@@ -20,6 +20,7 @@ import ../../Build/proofs/status_code.bend as Sc
 import ../../Build/proofs/status_most.bend as Sm
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
+import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_env.bend as En
 import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
@@ -92,7 +93,7 @@ def cells.more(-late: Bool, +l: Nat, +p: Nat, cs: Fi.Cells(late, l, p)) -> Fi.Ce
 def Kept(a: Fl.Atom, +c: Nat, +n: Nat, +es: Words(), +l: Nat, +r: Nat) -> Data:
   match a:
     case Fl.Atom.loc{+i}:
-      K.P2(En.Lt(i, n), En.Near(En.At(n, es, i), c, l, r))
+      K.P2(En.Lt(i, n), En.Near(Bw.At(n, es, i), c, l, r))
     case Fl.Atom.imm{v}:
       {Nat.is_le(En.Imm(v), c) == True{} : Bool}
 

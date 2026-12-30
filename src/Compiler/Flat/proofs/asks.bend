@@ -13,6 +13,8 @@ import ../../Face/impl.bend as Fc
 import ../impl.bend as Fa
 import ./kit.bend as Fk
 import ./cost.bend as C
+import ../../../Shared/proofs/view_pick.bend as P
+import ../../Code/proofs/view.bend as CdView
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
@@ -485,188 +487,84 @@ def near(a: Fa.Sym, b: Fa.Sym, c: Fa.Sym) -> Fa.Env():
 def loc(m: Nat) -> Fa.Sym:
   Fa.Sym.atom{Fl.Atom.loc{m}}
 
+def loc.eq(a: Cd.Atom, +i: Nat, h: Ok(C.Atom.is_loc(a, i))) -> {a == Cd.Atom.loc{i} : Cd.Atom}:
+  CdView.atom.at(0n, a, x => C.Atom.is_loc(x, i), x => {x == Cd.Atom.loc{i} : Cd.Atom}, h, {==}, +j => h0 => Equal.cong(Nat, Cd.Atom, n => Cd.Atom.loc{n}, j, i, K.eq.nat(j, i, h0)))
+
+def code.mask5(pr: Cd.Code -> Bool) -> Cd.Code -> Bool:
+  \{Cd.Code.ret: x => pr(Cd.Code.ret{x}); \{Cd.Code.lit: v => pr(Cd.Code.lit{v}); \{Cd.Code.eval: x => pr(Cd.Code.eval{x});
+  \{Cd.Code.app: d => f => x => pr(Cd.Code.app{d, f, x}); \{Cd.Code.apply: t => f => p => pr(Cd.Code.apply{t, f, p});
+  \{Cd.Code.call: k => as => pr(Cd.Code.call{k, as}); \{Cd.Code.jump: k => pr(Cd.Code.jump{k});
+  \{Cd.Code.push: f => as => c0 => pr(Cd.Code.push{f, as, c0}); \{Cd.Code.tup: q => x => y => c0 => pr(Cd.Code.tup{q, x, y, c0});
+  \{Cd.Code.con: x => y => c0 => pr(Cd.Code.con{x, y, c0}); \{Cd.Code.clo: d => f => as => c0 => pr(Cd.Code.clo{d, f, as, c0});
+  \{Cd.Code.exp: f => as => c0 => pr(Cd.Code.exp{f, as, c0}); \{Cd.Code.pap: k => d => x => c0 => pr(Cd.Code.pap{k, d, x, c0});
+  \{Cd.Code.open: x => c0 => False{}; \{Cd.Code.split: d => x => c0 => False{}; \{Cd.Code.unpair: x => c0 => False{};
+  \{Cd.Code.data: x => c0 => pr(Cd.Code.data{x, c0}); \{Cd.Code.mat: x => k => h0 => m0 => pr(Cd.Code.mat{x, k, h0, m0});
+  \{Cd.Code.case: x => k => n => h0 => m0 => False{}; \{Cd.Code.rfl: x => c0 => pr(Cd.Code.rfl{x, c0});
+  \{Cd.Code.min: x => y => pr(Cd.Code.min{x, y}); \{Cd.Code.cut: as => c0 => pr(Cd.Code.cut{as, c0});
+  \{Cd.Code.more: x => h0 => m0 => pr(Cd.Code.more{x, h0, m0}); \{Cd.Code.stuck: False{}; \{}}}}}}}}}}}}}}}}}}}}}}}}}
+
+def code.keep(c: Cd.Code, -pr: Cd.Code -> Bool, -G: Cd.Code -> Type,
+  h: {pr(c) == True{} : Bool},
+  e: {code.mask5(pr) == CdView.code.no() : Cd.Code -> Bool},
+  hopen: @+a: Cd.Atom -> @+d: Cd.Code -> {pr(Cd.Code.open{a, d}) == True{} : Bool} -> G(Cd.Code.open{a, d}),
+  hsplit: @+q: Bool -> @+a: Cd.Atom -> @+d: Cd.Code -> {pr(Cd.Code.split{q, a, d}) == True{} : Bool} -> G(Cd.Code.split{q, a, d}),
+  hunpair: @+a: Cd.Atom -> @+d: Cd.Code -> {pr(Cd.Code.unpair{a, d}) == True{} : Bool} -> G(Cd.Code.unpair{a, d}),
+  hcase: @+a: Cd.Atom -> @+k: List<&2, Word(8n)> -> @+l: Nat -> @+d1: Cd.Code -> @+d2: Cd.Code -> {pr(Cd.Code.case{a, k, l, d1, d2}) == True{} : Bool} -> G(Cd.Code.case{a, k, l, d1, d2}),
+  hstuck: {pr(Cd.Code.stuck{}) == True{} : Bool} -> G(Cd.Code.stuck{})) -> G(c):
+  match c:
+    case Cd.Code.open{+a, +d}: hopen(a, d, h)
+    case Cd.Code.split{+q, +a, +d}: hsplit(q, a, d, h)
+    case Cd.Code.unpair{+a, +d}: hunpair(a, d, h)
+    case Cd.Code.case{+a, +k, +l, +d1, +d2}: hcase(a, k, l, d1, d2, h)
+    case Cd.Code.stuck{}: hstuck(h)
+    case Cd.Code.ret{+x}: K.ff(G(Cd.Code.ret{x}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.ret{x}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.lit{+v}: K.ff(G(Cd.Code.lit{v}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.lit{v}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.eval{+x}: K.ff(G(Cd.Code.eval{x}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.eval{x}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.app{+d, +f, +x}: K.ff(G(Cd.Code.app{d, f, x}), %Equal.cong(Cd.Code -> Bool, Bool, f0 => f0(Cd.Code.app{d, f, x}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.apply{+t, +f, +p}: K.ff(G(Cd.Code.apply{t, f, p}), %Equal.cong(Cd.Code -> Bool, Bool, f0 => f0(Cd.Code.apply{t, f, p}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.call{+k, +as}: K.ff(G(Cd.Code.call{k, as}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.call{k, as}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.jump{+k}: K.ff(G(Cd.Code.jump{k}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.jump{k}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.push{+f, +as, +c0}: K.ff(G(Cd.Code.push{f, as, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f0 => f0(Cd.Code.push{f, as, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.tup{+q, +x, +y, +c0}: K.ff(G(Cd.Code.tup{q, x, y, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.tup{q, x, y, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.con{+x, +y, +c0}: K.ff(G(Cd.Code.con{x, y, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.con{x, y, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.clo{+d, +f, +as, +c0}: K.ff(G(Cd.Code.clo{d, f, as, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f0 => f0(Cd.Code.clo{d, f, as, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.exp{+f, +as, +c0}: K.ff(G(Cd.Code.exp{f, as, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f0 => f0(Cd.Code.exp{f, as, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.pap{+k, +d, +x, +c0}: K.ff(G(Cd.Code.pap{k, d, x, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.pap{k, d, x, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.data{+x, +c0}: K.ff(G(Cd.Code.data{x, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.data{x, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.mat{+x, +k, +h0, +m0}: K.ff(G(Cd.Code.mat{x, k, h0, m0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.mat{x, k, h0, m0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.rfl{+x, +c0}: K.ff(G(Cd.Code.rfl{x, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.rfl{x, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.min{+x, +y}: K.ff(G(Cd.Code.min{x, y}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.min{x, y}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.cut{+as, +c0}: K.ff(G(Cd.Code.cut{as, c0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.cut{as, c0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+    case Cd.Code.more{+x, +h0, +m0}: K.ff(G(Cd.Code.more{x, h0, m0}), %Equal.cong(Cd.Code -> Bool, Bool, f => f(Cd.Code.more{x, h0, m0}), code.mask5(pr), CdView.code.no(), e) : {_ == True{} : Bool} h)
+
 # the code d, with the level m as its value 3
 def takes.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +b: Fa.Sym, +c: Fa.Sym, +m: Nat, +t: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, e: Ok(C.Code.takes(d))) ->
   Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n):
-  match d:
-    case Cd.Code.stuck{}:
-      {==}
-    case Cd.Code.split{+q, Cd.Atom.loc{3n}, +d2}:
-      with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(2n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 2n+n, bs, u), d3 => Fa.Split.code(q, Fl.Atom.loc{m}, n, d3), m, 5n, +c2 => split.needs(Fa.Code.needs_pair(c2, n, 8n), q, m, c2))
-    case Cd.Code.unpair{Cd.Atom.loc{3n}, +d2}:
-      with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(3n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 3n+n, bs, u), d3 => Fl.Code.unpair{Fl.Atom.loc{m}, d3}, m, 5n, +c2 => K.eq.refl(m))
-    case Cd.Code.case{Cd.Atom.loc{3n}, +k, +l, +d2, +d3}:
+  code.keep(d, C.Code.takes, x => Flat.needs(Fa.Code.flat(x, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e, {==},
+    +a0 => +d2 => e0 => K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{a0, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e0),
+    +q => +a0 => +d2 => e0 =>
+      %Equal.sym(Cd.Atom, a0, Cd.Atom.loc{3n}, loc.eq(a0, 3n, e0)) : Flat.needs(Fa.Code.flat(Cd.Code.split{q, _, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n)
+      with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(2n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 2n+n, bs, u), d3 => Fa.Split.code(q, Fl.Atom.loc{m}, n, d3), m, 5n, +c2 => split.needs(Fa.Code.needs_pair(c2, n, 8n), q, m, c2)),
+    +a0 => +d2 => e0 =>
+      %Equal.sym(Cd.Atom, a0, Cd.Atom.loc{3n}, loc.eq(a0, 3n, e0)) : Flat.needs(Fa.Code.flat(Cd.Code.unpair{_, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n)
+      with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(3n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 3n+n, bs, u), d3 => Fl.Code.unpair{Fl.Atom.loc{m}, d3}, m, 5n, +c2 => K.eq.refl(m)),
+    +a0 => +k => +l => +d2 => +d3 => e0 =>
+      %Equal.sym(Cd.Atom, a0, Cd.Atom.loc{3n}, loc.eq(a0, 3n, e0)) : Flat.needs(Fa.Code.flat(Cd.Code.case{_, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n)
       or.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(l, 1n+n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), Nat.add(l, 1n+n), bs, u), bs2 => u2 => Fa.Code.flat(d3, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), 1n+n, bs2, u2),
-        ch => cm => Fl.Code.norm{Fl.Atom.loc{m}, Fl.Code.arm{Fl.Atom.loc{n}, k, l, ch, Fl.Code.stuck{}, cm}}, m, 5n, +ch => +cm => K.eq.refl(m))
-    case Cd.Code.split{+q, Cd.Atom.lab{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.lab{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.lab{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.lab{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.lab{+g}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.lab{g}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.rfl{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.rfl{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.rfl{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.rfl{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.rfl{}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.rfl{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.opq{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.opq{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.opq{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.opq{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.opq{}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.opq{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.nil{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.nil{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.nil{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.nil{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.nil{}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.nil{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.glo{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.glo{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.glo{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.glo{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.glo{+g}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.glo{g}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.bad{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.bad{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.bad{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.bad{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.bad{}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.bad{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{0n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{0n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{0n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{0n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.loc{0n}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{0n}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{1n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{1n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{1n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{1n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.loc{1n}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{1n}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{2n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{2n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{2n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{2n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.loc{2n}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{2n}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{4n+(+g)}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{4n+g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{4n+(+g)}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{4n+g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.case{Cd.Atom.loc{4n+(+g)}, +k, +l, +d2, +d3}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{4n+g}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.ret{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.ret{za}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.lit{+zv}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.lit{zv}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.eval{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.eval{za}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.app{+zd, +zf, +zx}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.app{zd, zf, zx}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.apply{+zt, +zf, +zp}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.apply{zt, zf, zp}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.call{+zk, +zas}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.call{zk, zas}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.jump{+zk}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.jump{zk}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.push{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.push{zf, zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.tup{+zq, +za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.tup{zq, za, zb, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.con{+za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.con{za, zb, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.clo{+zd, +zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.clo{zd, zf, zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.exp{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.exp{zf, zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.pap{+zk, +zd, +za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.pap{zk, zd, za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.open{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.data{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.data{za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.mat{+za, +zk, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.mat{za, zk, zh, zm}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.rfl{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.rfl{za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.min{+za, +zb}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.min{za, zb}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.cut{+zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.cut{zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.more{+za, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.more{za, zh, zm}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+        ch => cm => Fl.Code.norm{Fl.Atom.loc{m}, Fl.Code.arm{Fl.Atom.loc{n}, k, l, ch, Fl.Code.stuck{}, cm}}, m, 5n, +ch => +cm => K.eq.refl(m)),
+    e0 => {==})
 
 # the code d, with the level m as the head of its value 1
 def front.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +i: Nat, +m: Nat, +t: Fa.Sym, +c: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, e: Ok(C.Code.is_front(d))) ->
   Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n):
-  match d:
-    case Cd.Code.stuck{}:
-      {==}
-    case Cd.Code.open{Cd.Atom.loc{1n}, +d2}:
-      takes.needs(d2, h, ns, a, Fa.Sym.list{i, loc(m), t}, c, m, t, n, bs, u, e)
-    case Cd.Code.open{Cd.Atom.lab{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.lab{g}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.rfl{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.rfl{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.opq{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.opq{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.nil{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.nil{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.glo{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.glo{g}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.bad{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.bad{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.loc{0n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.loc{0n}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.loc{2n+(+g)}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.loc{2n+g}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.ret{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.ret{za}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.lit{+zv}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.lit{zv}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.eval{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.eval{za}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.app{+zd, +zf, +zx}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.app{zd, zf, zx}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.apply{+zt, +zf, +zp}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.apply{zt, zf, zp}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.call{+zk, +zas}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.call{zk, zas}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.jump{+zk}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.jump{zk}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.push{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.push{zf, zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.tup{+zq, +za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.tup{zq, za, zb, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.con{+za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.con{za, zb, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.clo{+zd, +zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.clo{zd, zf, zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.exp{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.exp{zf, zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.pap{+zk, +zd, +za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.pap{zk, zd, za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+zd, +za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{zd, za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.data{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.data{za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.mat{+za, +zk, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.mat{za, zk, zh, zm}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.case{+za, +zk, +zn, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{za, zk, zn, zh, zm}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.rfl{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.rfl{za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.min{+za, +zb}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.min{za, zb}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.cut{+zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.cut{zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.more{+za, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.more{za, zh, zm}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+  code.keep(d, C.Code.is_front, x => Flat.needs(Fa.Code.flat(x, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e, {==},
+    +a0 => +d2 => +e0 =>
+      %Equal.sym(Cd.Atom, a0, Cd.Atom.loc{1n}, loc.eq(a0, 1n, K.and.l(C.Atom.is_loc(a0, 1n), C.Code.takes(d2), e0))) : Flat.needs(Fa.Code.flat(Cd.Code.open{_, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n)
+      takes.needs(d2, h, ns, a, Fa.Sym.list{i, loc(m), t}, c, m, t, n, bs, u, K.and.r(C.Atom.is_loc(a0, 1n), C.Code.takes(d2), e0)),
+    +q => +a0 => +d2 => e0 => K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, a0, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e0),
+    +a0 => +d2 => e0 => K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{a0, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e0),
+    +a0 => +k => +l => +d2 => +d3 => e0 => K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{a0, k, l, d2, d3}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e0),
+    e0 => {==})
 
 # A split, three lists and a cut
 # ------------------------------
@@ -734,23 +632,6 @@ def yes.rm(+q: Bool, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a8
       with.rm(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(s0, Fa.Sym.atom{a}, s2), loc(n)), loc(1n+n)), 2n+n, bs, u), d2 => Fl.Code.open{a, d2}, Nat.add(6n, k), Nat.add(6n, k), most,
         free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, Fa.Sym.atom{a}, s2, loc(n), loc(1n+n), 2n+n, bs, u, k, most, b, f, ih), +c => w => w)
 
-def loc.eq(a: Cd.Atom, +i: Nat, h: Ok(C.Atom.is_loc(a, i))) -> {a == Cd.Atom.loc{i} : Cd.Atom}:
-  match a:
-    case Cd.Atom.loc{+j}:
-      Equal.cong(Nat, Cd.Atom, n => Cd.Atom.loc{n}, j, i, K.eq.nat(j, i, h))
-    case Cd.Atom.lab{+g}:
-      K.ff({Cd.Atom.lab{g} == Cd.Atom.loc{i} : Cd.Atom}, h)
-    case Cd.Atom.rfl{}:
-      K.ff({Cd.Atom.rfl{} == Cd.Atom.loc{i} : Cd.Atom}, h)
-    case Cd.Atom.opq{}:
-      K.ff({Cd.Atom.opq{} == Cd.Atom.loc{i} : Cd.Atom}, h)
-    case Cd.Atom.nil{}:
-      K.ff({Cd.Atom.nil{} == Cd.Atom.loc{i} : Cd.Atom}, h)
-    case Cd.Atom.glo{+g}:
-      K.ff({Cd.Atom.glo{g} == Cd.Atom.loc{i} : Cd.Atom}, h)
-    case Cd.Atom.bad{}:
-      K.ff({Cd.Atom.bad{} == Cd.Atom.loc{i} : Cd.Atom}, h)
-
 def no.rm(+a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
   +b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) -> Rm(Fa.Code.flat(Twin(a1, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(38n, k), most):
   +c = {Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}} : Cd.Code}
@@ -782,249 +663,89 @@ def twin.rm(v: Bool, +a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd
 # Codes
 # -----
 
+def code.def3(-R: Type, d: Cd.Code -> R) -> Cd.Code -> R:
+  \{Cd.Code.ret: x => d(Cd.Code.ret{x}); \{Cd.Code.lit: v => d(Cd.Code.lit{v}); \{Cd.Code.eval: x => d(Cd.Code.eval{x});
+  \{Cd.Code.app: d0 => f => x => d(Cd.Code.app{d0, f, x}); \{Cd.Code.apply: t => f => p => d(Cd.Code.apply{t, f, p});
+  \{Cd.Code.call: k => as => d(Cd.Code.call{k, as}); \{Cd.Code.jump: k => d(Cd.Code.jump{k});
+  \{Cd.Code.push: f => as => c0 => d(Cd.Code.push{f, as, c0}); \{Cd.Code.tup: q => x => y => c0 => d(Cd.Code.tup{q, x, y, c0});
+  \{Cd.Code.con: x => y => c0 => d(Cd.Code.con{x, y, c0}); \{Cd.Code.clo: d0 => f => as => c0 => d(Cd.Code.clo{d0, f, as, c0});
+  \{Cd.Code.exp: f => as => c0 => d(Cd.Code.exp{f, as, c0}); \{Cd.Code.pap: k => d0 => x => c0 => d(Cd.Code.pap{k, d0, x, c0});
+  \{Cd.Code.open: x => c0 => d(Cd.Code.open{x, c0}); \{Cd.Code.split: d0 => x => c0 => d(Cd.Code.split{d0, x, c0});
+  \{Cd.Code.unpair: x => c0 => d(Cd.Code.unpair{x, c0}); \{Cd.Code.data: x => c0 => d(Cd.Code.data{x, c0});
+  \{Cd.Code.mat: x => k => h0 => m0 => d(Cd.Code.mat{x, k, h0, m0}); \{Cd.Code.case: x => k => n => h0 => m0 => d(Cd.Code.case{x, k, n, h0, m0});
+  \{Cd.Code.rfl: x => c0 => d(Cd.Code.rfl{x, c0}); \{Cd.Code.min: x => y => d(Cd.Code.min{x, y});
+  \{Cd.Code.cut: as => c0 => d(Cd.Code.cut{as, c0}); \{Cd.Code.more: x => h0 => m0 => d(Cd.Code.more{x, h0, m0});
+  \{Cd.Code.stuck: d(Cd.Code.stuck{}); \{}}}}}}}}}}}}}}}}}}}}}}}}}
+
+def code.mask3(+idx: Nat, -R: Type, f: Cd.Code -> R, d: Cd.Code -> R) -> Cd.Code -> R:
+  \{Cd.Code.ret: +x => f(Cd.Code.ret{x}); \{Cd.Code.lit: +v => f(Cd.Code.lit{v}); \{Cd.Code.eval: +x => f(Cd.Code.eval{x});
+  \{Cd.Code.app: +d0 => +fn => +x => f(Cd.Code.app{d0, fn, x}); \{Cd.Code.apply: +t => +fn => +p => f(Cd.Code.apply{t, fn, p});
+  \{Cd.Code.call: +k => +as => f(Cd.Code.call{k, as}); \{Cd.Code.jump: +k => f(Cd.Code.jump{k});
+  \{Cd.Code.push: +fn => +as => +c0 => f(Cd.Code.push{fn, as, c0}); \{Cd.Code.tup: +q => +x => +y => +c0 => f(Cd.Code.tup{q, x, y, c0});
+  \{Cd.Code.con: +x => +y => +c0 => P.mask.f(Nat.is_eq(idx, 1n), R, f(Cd.Code.con{x, y, c0}), d(Cd.Code.con{x, y, c0}));
+  \{Cd.Code.clo: +d0 => +fn => +as => +c0 => f(Cd.Code.clo{d0, fn, as, c0}); \{Cd.Code.exp: +fn => +as => +c0 => f(Cd.Code.exp{fn, as, c0});
+  \{Cd.Code.pap: +k => +d0 => +x => +c0 => f(Cd.Code.pap{k, d0, x, c0}); \{Cd.Code.open: +x => +c0 => f(Cd.Code.open{x, c0});
+  \{Cd.Code.split: +d0 => +x => +c0 => P.mask.f(Nat.is_eq(idx, 0n), R, f(Cd.Code.split{d0, x, c0}), d(Cd.Code.split{d0, x, c0}));
+  \{Cd.Code.unpair: +x => +c0 => f(Cd.Code.unpair{x, c0}); \{Cd.Code.data: +x => +c0 => f(Cd.Code.data{x, c0});
+  \{Cd.Code.mat: +x => +k => +h0 => +m0 => f(Cd.Code.mat{x, k, h0, m0}); \{Cd.Code.case: +x => +k => +n => +h0 => +m0 => f(Cd.Code.case{x, k, n, h0, m0});
+  \{Cd.Code.rfl: +x => +c0 => f(Cd.Code.rfl{x, c0}); \{Cd.Code.min: +x => +y => f(Cd.Code.min{x, y});
+  \{Cd.Code.cut: +as => +c0 => P.mask.f(Nat.is_eq(idx, 2n), R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}));
+  \{Cd.Code.more: +x => +h0 => +m0 => f(Cd.Code.more{x, h0, m0}); \{Cd.Code.stuck: f(Cd.Code.stuck{}); \{}}}}}}}}}}}}}}}}}}}}}}}}}
+
+def Code.Hit3(idx: Nat, -R: Type, f: Cd.Code -> R, G: Cd.Code -> R -> Type) -> Type:
+  match idx:
+    case 0n: @+q: Bool -> @+a: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.split{q, a, c0}, f(Cd.Code.split{q, a, c0}))
+    case 1n: @+x: Cd.Atom -> @+y: Cd.Atom -> @+c0: Cd.Code -> G(Cd.Code.con{x, y, c0}, f(Cd.Code.con{x, y, c0}))
+    case 2n: @+as: List<&2, Cd.Atom> -> @+c0: Cd.Code -> G(Cd.Code.cut{as, c0}, f(Cd.Code.cut{as, c0}))
+    case _: Unit
+
+def code.at3(+idx: Nat, -R: Type, c: Cd.Code, -f: Cd.Code -> R, -d: Cd.Code -> R, -G: Cd.Code -> R -> Type,
+  hd: @+x: Cd.Code -> G(x, d(x)),
+  e: {code.mask3(idx, R, f, d) == code.def3(R, d) : Cd.Code -> R},
+  hit: Code.Hit3(idx, R, f, G)) -> G(c, f(c)):
+  match c:
+    case Cd.Code.split{+q, +a, +c0}: P.at.f(idx, 0n, R, f(Cd.Code.split{q, a, c0}), d(Cd.Code.split{q, a, c0}), r => G(Cd.Code.split{q, a, c0}, r), n => Code.Hit3(n, R, f, G), hd(Cd.Code.split{q, a, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.split{q, a, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e), hit, h => h(q, a, c0))
+    case Cd.Code.con{+x, +y, +c0}: P.at.f(idx, 1n, R, f(Cd.Code.con{x, y, c0}), d(Cd.Code.con{x, y, c0}), r => G(Cd.Code.con{x, y, c0}, r), n => Code.Hit3(n, R, f, G), hd(Cd.Code.con{x, y, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.con{x, y, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e), hit, h => h(x, y, c0))
+    case Cd.Code.cut{+as, +c0}: P.at.f(idx, 2n, R, f(Cd.Code.cut{as, c0}), d(Cd.Code.cut{as, c0}), r => G(Cd.Code.cut{as, c0}, r), n => Code.Hit3(n, R, f, G), hd(Cd.Code.cut{as, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.cut{as, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e), hit, h => h(as, c0))
+    case Cd.Code.ret{+x}: %Equal.sym(R, f(Cd.Code.ret{x}), d(Cd.Code.ret{x}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.ret{x}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.ret{x}, _); hd(Cd.Code.ret{x})
+    case Cd.Code.lit{+v}: %Equal.sym(R, f(Cd.Code.lit{v}), d(Cd.Code.lit{v}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.lit{v}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.lit{v}, _); hd(Cd.Code.lit{v})
+    case Cd.Code.eval{+x}: %Equal.sym(R, f(Cd.Code.eval{x}), d(Cd.Code.eval{x}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.eval{x}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.eval{x}, _); hd(Cd.Code.eval{x})
+    case Cd.Code.app{+d0, +fn, +x}: %Equal.sym(R, f(Cd.Code.app{d0, fn, x}), d(Cd.Code.app{d0, fn, x}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.app{d0, fn, x}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.app{d0, fn, x}, _); hd(Cd.Code.app{d0, fn, x})
+    case Cd.Code.apply{+t, +fn, +p}: %Equal.sym(R, f(Cd.Code.apply{t, fn, p}), d(Cd.Code.apply{t, fn, p}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.apply{t, fn, p}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.apply{t, fn, p}, _); hd(Cd.Code.apply{t, fn, p})
+    case Cd.Code.call{+k, +as}: %Equal.sym(R, f(Cd.Code.call{k, as}), d(Cd.Code.call{k, as}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.call{k, as}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.call{k, as}, _); hd(Cd.Code.call{k, as})
+    case Cd.Code.jump{+k}: %Equal.sym(R, f(Cd.Code.jump{k}), d(Cd.Code.jump{k}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.jump{k}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.jump{k}, _); hd(Cd.Code.jump{k})
+    case Cd.Code.push{+fn, +as, +c0}: %Equal.sym(R, f(Cd.Code.push{fn, as, c0}), d(Cd.Code.push{fn, as, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.push{fn, as, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.push{fn, as, c0}, _); hd(Cd.Code.push{fn, as, c0})
+    case Cd.Code.tup{+q, +x, +y, +c0}: %Equal.sym(R, f(Cd.Code.tup{q, x, y, c0}), d(Cd.Code.tup{q, x, y, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.tup{q, x, y, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.tup{q, x, y, c0}, _); hd(Cd.Code.tup{q, x, y, c0})
+    case Cd.Code.clo{+d0, +fn, +as, +c0}: %Equal.sym(R, f(Cd.Code.clo{d0, fn, as, c0}), d(Cd.Code.clo{d0, fn, as, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.clo{d0, fn, as, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.clo{d0, fn, as, c0}, _); hd(Cd.Code.clo{d0, fn, as, c0})
+    case Cd.Code.exp{+fn, +as, +c0}: %Equal.sym(R, f(Cd.Code.exp{fn, as, c0}), d(Cd.Code.exp{fn, as, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.exp{fn, as, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.exp{fn, as, c0}, _); hd(Cd.Code.exp{fn, as, c0})
+    case Cd.Code.pap{+k, +d0, +x, +c0}: %Equal.sym(R, f(Cd.Code.pap{k, d0, x, c0}), d(Cd.Code.pap{k, d0, x, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.pap{k, d0, x, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.pap{k, d0, x, c0}, _); hd(Cd.Code.pap{k, d0, x, c0})
+    case Cd.Code.open{+x, +c0}: %Equal.sym(R, f(Cd.Code.open{x, c0}), d(Cd.Code.open{x, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.open{x, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.open{x, c0}, _); hd(Cd.Code.open{x, c0})
+    case Cd.Code.unpair{+x, +c0}: %Equal.sym(R, f(Cd.Code.unpair{x, c0}), d(Cd.Code.unpair{x, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.unpair{x, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.unpair{x, c0}, _); hd(Cd.Code.unpair{x, c0})
+    case Cd.Code.data{+x, +c0}: %Equal.sym(R, f(Cd.Code.data{x, c0}), d(Cd.Code.data{x, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.data{x, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.data{x, c0}, _); hd(Cd.Code.data{x, c0})
+    case Cd.Code.mat{+x, +k, +h0, +m0}: %Equal.sym(R, f(Cd.Code.mat{x, k, h0, m0}), d(Cd.Code.mat{x, k, h0, m0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.mat{x, k, h0, m0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.mat{x, k, h0, m0}, _); hd(Cd.Code.mat{x, k, h0, m0})
+    case Cd.Code.case{+x, +k, +n, +h0, +m0}: %Equal.sym(R, f(Cd.Code.case{x, k, n, h0, m0}), d(Cd.Code.case{x, k, n, h0, m0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.case{x, k, n, h0, m0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.case{x, k, n, h0, m0}, _); hd(Cd.Code.case{x, k, n, h0, m0})
+    case Cd.Code.rfl{+x, +c0}: %Equal.sym(R, f(Cd.Code.rfl{x, c0}), d(Cd.Code.rfl{x, c0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.rfl{x, c0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.rfl{x, c0}, _); hd(Cd.Code.rfl{x, c0})
+    case Cd.Code.min{+x, +y}: %Equal.sym(R, f(Cd.Code.min{x, y}), d(Cd.Code.min{x, y}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.min{x, y}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.min{x, y}, _); hd(Cd.Code.min{x, y})
+    case Cd.Code.more{+x, +h0, +m0}: %Equal.sym(R, f(Cd.Code.more{x, h0, m0}), d(Cd.Code.more{x, h0, m0}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.more{x, h0, m0}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.more{x, h0, m0}, _); hd(Cd.Code.more{x, h0, m0})
+    case Cd.Code.stuck{}: %Equal.sym(R, f(Cd.Code.stuck{}), d(Cd.Code.stuck{}), Equal.cong(Cd.Code -> R, R, g => g(Cd.Code.stuck{}), code.mask3(idx, R, f, d), code.def3(R, d), e)) : G(Cd.Code.stuck{}, _); hd(Cd.Code.stuck{})
+
+def open.far.zs(+a: Cd.Atom, +q1: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, zs: List<&2, Cd.Atom>, +d5: Cd.Code) ->
+  {C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{zs, d5}}}}}}, False{}) == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{zs, d5}}}}}, False{}) : Nat}:
+  match zs:
+    case Nil{}: {==}
+    case Con{_, Nil{}}: {==}
+    case Con{_, Con{_, Nil{}}}: {==}
+    case Con{_, Con{_, Con{_, Nil{}}}}: {==}
+    case Con{_, Con{_, Con{_, Con{_, _}}}}: {==}
+
 # the cost of an open looks at the code after it only right after a cut
-def open.far(a: Cd.Atom, d: Cd.Code) -> {C.Code.cost(Cd.Code.open{a, d}, False{}) == C.Code.cost(d, False{}) : Nat}:
-  match d:
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{Con{_, Con{_, Con{_, Nil{}}}}, _}}}}}:
-      {==}
-    case Cd.Code.ret{_}:
-      {==}
-    case Cd.Code.lit{_}:
-      {==}
-    case Cd.Code.eval{_}:
-      {==}
-    case Cd.Code.app{_, _, _}:
-      {==}
-    case Cd.Code.apply{_, _, _}:
-      {==}
-    case Cd.Code.call{_, _}:
-      {==}
-    case Cd.Code.jump{_}:
-      {==}
-    case Cd.Code.push{_, _, _}:
-      {==}
-    case Cd.Code.tup{_, _, _, _}:
-      {==}
-    case Cd.Code.con{_, _, _}:
-      {==}
-    case Cd.Code.clo{_, _, _, _}:
-      {==}
-    case Cd.Code.exp{_, _, _}:
-      {==}
-    case Cd.Code.pap{_, _, _, _}:
-      {==}
-    case Cd.Code.open{_, _}:
-      {==}
-    case Cd.Code.unpair{_, _}:
-      {==}
-    case Cd.Code.data{_, _}:
-      {==}
-    case Cd.Code.mat{_, _, _, _}:
-      {==}
-    case Cd.Code.case{_, _, _, _, _}:
-      {==}
-    case Cd.Code.rfl{_, _}:
-      {==}
-    case Cd.Code.min{_, _}:
-      {==}
-    case Cd.Code.cut{_, _}:
-      {==}
-    case Cd.Code.more{_, _, _}:
-      {==}
-    case Cd.Code.stuck{}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.ret{_}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.lit{_}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.eval{_}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.app{_, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.apply{_, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.call{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.jump{_}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.push{_, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.tup{_, _, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.clo{_, _, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.exp{_, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.pap{_, _, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.open{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.split{_, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.unpair{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.data{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.mat{_, _, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.case{_, _, _, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.rfl{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.min{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.cut{_, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.more{_, _, _}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.stuck{}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.ret{_}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.lit{_}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.eval{_}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.app{_, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.apply{_, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.call{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.jump{_}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.push{_, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.tup{_, _, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.clo{_, _, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.exp{_, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.pap{_, _, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.open{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.split{_, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.unpair{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.data{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.mat{_, _, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.case{_, _, _, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.rfl{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.min{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.cut{_, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.more{_, _, _}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.stuck{}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.ret{_}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.lit{_}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.eval{_}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.app{_, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.apply{_, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.call{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.jump{_}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.push{_, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.tup{_, _, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.clo{_, _, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.exp{_, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.pap{_, _, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.open{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.split{_, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.unpair{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.data{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.mat{_, _, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.case{_, _, _, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.rfl{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.min{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{_, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.more{_, _, _}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.stuck{}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.ret{_}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.lit{_}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.eval{_}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.app{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.apply{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.call{_, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.jump{_}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.push{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.tup{_, _, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.clo{_, _, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.exp{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.pap{_, _, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.open{_, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.split{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.unpair{_, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.data{_, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.mat{_, _, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.case{_, _, _, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.rfl{_, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.min{_, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.more{_, _, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.stuck{}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{Nil{}, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{Con{_, Nil{}}, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{Con{_, Con{_, Nil{}}}, _}}}}}:
-      {==}
-    case Cd.Code.split{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{Con{_, Con{_, Con{_, Con{_, _}}}}, _}}}}}:
-      {==}
+def open.far(+a: Cd.Atom, d: Cd.Code) -> {C.Code.cost(Cd.Code.open{a, d}, False{}) == C.Code.cost(d, False{}) : Nat}:
+  code.at3(0n, Nat, d, x => C.Code.cost(Cd.Code.open{a, x}, False{}), x => C.Code.cost(x, False{}), x => r => {r == C.Code.cost(x, False{}) : Nat}, +x => {==}, {==},
+    +q1 => +a3 => +d1 => code.at3(1n, Nat, d1, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, x}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, x}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, x}, False{}) : Nat}, +x => {==}, {==},
+      +x1 => +y1 => +d2 => code.at3(1n, Nat, d2, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, False{}) : Nat}, +x => {==}, {==},
+        +x2 => +y2 => +d3 => code.at3(1n, Nat, d3, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, False{}) : Nat}, +x => {==}, {==},
+          +a5 => +a8 => +d4 => code.at3(2n, Nat, d4, x => C.Code.cost(Cd.Code.open{a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}}, False{}), x => C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}), x => r => {r == C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}) : Nat}, +x => {==}, {==},
+            +zs => +d5 => open.far.zs(a, q1, a3, x1, y1, x2, y2, a5, a8, zs, d5))))))
 
 # what is known of the environment of a code: it is right after a cut of three values, or
 # it can be any one
@@ -1050,354 +771,255 @@ def other(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa
   ih: @+env2: Fa.Env() -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, env2, m, bs, u), k, most)) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, env, n, bs, u), k, most):
   open.rm(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), k, most, +s => +t => +n2 => ih(Fa.Env.push(Fa.Env.push(env, s), t), n2))
 
-def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, l: Under(c, most), +b: Lows(bs, most)) ->
-  Rm(Fa.Code.flat(c, Fa.Place{h, ns}, View.env(v), n, bs, u), C.Code.cost(c, View.is_near(v)), most):
-  match c v:
-    case Cd.Code.ret{_} _:
+def StepIH.zs(zs: List<&2, Cd.Atom>, +d5: Cd.Code, w: Cd.Code -> Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+  match zs:
+    case Con{_, Con{_, Con{_, Nil{}}}}:
+      @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d5, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), C.Code.cost(d5, True{}), most)
+    case +zs0:
+      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(w(Cd.Code.cut{zs0, d5}), Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(w(Cd.Code.cut{zs0, d5}), False{}), most)
+
+def StepIH(c: Cd.Code, step: Nat, w: Cd.Code -> Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+  match c step:
+    case Cd.Code.split{+q1, +a3, +d1} 0n:
+      StepIH(d1, 1n, x => w(Cd.Code.split{q1, a3, x}), h, ns, bs, u, most)
+    case Cd.Code.con{+x1, +y1, +d2} 1n:
+      StepIH(d2, 2n, x => w(Cd.Code.con{x1, y1, x}), h, ns, bs, u, most)
+    case Cd.Code.con{+x2, +y2, +d3} 2n:
+      StepIH(d3, 3n, x => w(Cd.Code.con{x2, y2, x}), h, ns, bs, u, most)
+    case Cd.Code.con{+a5, +a8, +d4} 3n:
+      StepIH(d4, 4n, x => w(Cd.Code.con{a5, a8, x}), h, ns, bs, u, most)
+    case Cd.Code.cut{+zs, +d5} 4n:
+      StepIH.zs(zs, d5, w, h, ns, bs, u, most)
+    case +c0 _:
+      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(w(c0), Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(w(c0), False{}), most)
+
+def OpenGoal(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+  StepIH(d, 0n, x => x, h, ns, bs, u, most) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), C.Code.cost(Cd.Code.open{a, d}, True{}), most)
+
+def OpenDef(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+  (@+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(d, False{}), most)) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), C.Code.cost(d, False{}), most)
+
+def open.near.zs(+a: Cd.Atom, +q1: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, zs: List<&2, Cd.Atom>, +d5: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, +b: Lows(bs, most)) ->
+  OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{zs, d5}}}}}, h, ns, s0, s1, s2, n, bs, u, most):
+  match zs:
+    case Nil{}:
+      +c0 = {Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Nil{}, d5}}}}} : Cd.Code}
+      ih => other(a, c0, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(c0, False{}), most, ih)
+    case Con{+z1, Nil{}}:
+      +c0 = {Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Nil{}}, d5}}}}} : Cd.Code}
+      ih => other(a, c0, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(c0, False{}), most, ih)
+    case Con{+z1, Con{+z2, Nil{}}}:
+      +c0 = {Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, d5}}}}} : Cd.Code}
+      ih => other(a, c0, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(c0, False{}), most, ih)
+    case Con{+z1, Con{+a9, Con{+z3, Nil{}}}}:
+      ih => twin.rm(C.Atom.is_loc(a, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5), a, q1, a3, x1, y1, x2, y2, a5, a8, z1, a9, z3, d5, h, ns, s0, s1, s2, n, bs, u, C.Code.cost(d5, True{}), most, {==}, b, ih)
+    case Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}:
+      +c0 = {Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, d5}}}}} : Cd.Code}
+      ih => other(a, c0, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(c0, False{}), most, ih)
+
+def open.near.rm(+a: Cd.Atom, d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, +b: Lows(bs, most)) ->
+  OpenGoal(a, d, h, ns, s0, s1, s2, n, bs, u, most):
+  code.at3(0n, Type, d, x => OpenGoal(a, x, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, x, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
+    +x => ih => other(a, x, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(x, False{}), most, ih), {==},
+    +q1 => +a3 => +d1 => code.at3(1n, Type, d1, x => OpenGoal(a, Cd.Code.split{q1, a3, x}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, x}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
+      +x => ih => other(a, Cd.Code.split{q1, a3, x}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, x}, False{}), most, ih), {==},
+      +x1 => +y1 => +d2 => code.at3(1n, Type, d2, x => OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
+        +x => ih => other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, x}}, False{}), most, ih), {==},
+        +x2 => +y2 => +d3 => code.at3(1n, Type, d3, x => OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
+          +x => ih => other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, x}}}, False{}), most, ih), {==},
+          +a5 => +a8 => +d4 => code.at3(2n, Type, d4, x => OpenGoal(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, s0, s1, s2, n, bs, u, most), x => OpenDef(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, s0, s1, s2, n, bs, u, most), x => T => T,
+            +x => ih => other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, x}}}}, False{}), most, ih), {==},
+            +zs => +d5 => open.near.zs(a, q1, a3, x1, y1, x2, y2, a5, a8, zs, d5, h, ns, s0, s1, s2, n, bs, u, most, b))))))
+
+type Mode is Data:
+  Mode.rm{v: View}
+  Mode.ih{step: Nat}
+
+def ModeArg(m: Mode, w: Cd.Code -> Cd.Code, c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+  match m:
+    case Mode.rm{_}:
+      Unit
+    case Mode.ih{_}:
+      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(w(c), Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(w(c), False{}), most)
+
+def ModeRet(m: Mode, w: Cd.Code -> Cd.Code, +c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+  match m:
+    case Mode.rm{+v}:
+      Rm(Fa.Code.flat(c, Fa.Place{h, ns}, View.env(v), n, bs, u), C.Code.cost(c, View.is_near(v)), most)
+    case Mode.ih{step}:
+      StepIH(c, step, w, h, ns, bs, u, most)
+
+def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, -w: Cd.Code -> Cd.Code, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, +l: Under(c, most), +b: Lows(bs, most), arg: ModeArg(m, w, c, h, ns, bs, u, most)) ->
+  ModeRet(m, w, c, h, ns, n, bs, u, most):
+  match c m:
+    case Cd.Code.ret{_} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.eval{_} _:
+    case Cd.Code.eval{_} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.app{_, _, _} _:
+    case Cd.Code.app{_, _, _} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.apply{_, _, _} _:
+    case Cd.Code.apply{_, _, _} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.min{_, _} _:
+    case Cd.Code.min{_, _} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.jump{_} _:
+    case Cd.Code.jump{_} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.stuck{} _:
+    case Cd.Code.stuck{} Mode.rm{_}:
       ({==}, b)
-    case Cd.Code.lit{+x} _:
-      +w = Nat.double(C.Val.pairs(x))
-      (%Equal.sym(Nat, Fl.Code.room(Fa.Lit.code(x, n, a => m => Fl.Code.ret{a})), Lit.words(x, 0n), lit.room(x, n, a => m => Fl.Code.ret{a}, 0n, +a => +m => {==})) : {Nat.is_le(_, w) == True{} : Bool}
-        %K.add.zero(w) : {Nat.is_le(Lit.words(x, 0n), _) == True{} : Bool}
+    case Cd.Code.lit{+x} Mode.rm{_}:
+      +w0 = Nat.double(C.Val.pairs(x))
+      (%Equal.sym(Nat, Fl.Code.room(Fa.Lit.code(x, n, a => m0 => Fl.Code.ret{a})), Lit.words(x, 0n), lit.room(x, n, a => m0 => Fl.Code.ret{a}, 0n, +a => +m0 => {==})) : {Nat.is_le(_, w0) == True{} : Bool}
+        %K.add.zero(w0) : {Nat.is_le(Lit.words(x, 0n), _) == True{} : Bool}
         lit.le(x, 0n), b)
-    case Cd.Code.call{+k, +as} +w:
-      +xs = Fa.Atoms.flat(View.env(w), as)
-      (%atoms.length(View.env(w), as) : {Nat.is_le(Fl.Code.room(Fa.Call.code(Fa.Atoms.fit(Fa.Place.args(Fa.Place{h, ns}, k), xs), k, xs, n)), Nat.double(_)) == True{} : Bool}
+    case Cd.Code.call{+k, +as} Mode.rm{+v}:
+      +xs = Fa.Atoms.flat(View.env(v), as)
+      (%atoms.length(View.env(v), as) : {Nat.is_le(Fl.Code.room(Fa.Call.code(Fa.Atoms.fit(Fa.Place.args(Fa.Place{h, ns}, k), xs), k, xs, n)), Nat.double(_)) == True{} : Bool}
         call.rm(Fa.Atoms.fit(Fa.Place.args(Fa.Place{h, ns}, k), xs), k, xs, n), b)
-    case Cd.Code.push{+f, +as, +d} +w:
+    case Cd.Code.push{+f, +as, +d} Mode.rm{+v}:
       (y, l2) = l
       (lf, ld) = l2
-      push.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(w), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm(f, h, ns, View.any{Fa.Env.of(as2)}, n2, bs, u, most, lf, b), +bs2 => +u2 => z => flat.rm(d, h, ns, View.any{View.env(w)}, n, bs2, u2, most, ld, z))
-    case Cd.Code.clo{+q, +f, +as, +d} +w:
+      push.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(v), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
+        caps.of(View.env(v), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, x => x, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs2, u2, most, ld, z, Unit{}))
+    case Cd.Code.clo{+q, +f, +as, +d} Mode.rm{+v}:
       (y, l2) = l
       (lf, ld) = l2
-      clo.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, q, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(w), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm(f, h, ns, View.any{Fa.Env.of(as2)}, n2, bs, u, most, lf, b), +bs2 => +u2 => +z => +a => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.atom{a})}, n2, bs2, u2, most, ld, z))
-    case Cd.Code.exp{+f, +as, +d} +w:
+      clo.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(v), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, q, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
+        caps.of(View.env(v), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, x => x, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => +z => +a => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.atom{a})}}, x => x, n2, bs2, u2, most, ld, z, Unit{}))
+    case Cd.Code.exp{+f, +as, +d} Mode.rm{+v}:
       (y, l2) = l
       (lf, ld) = l2
-      exp.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 0n, Nil{}), Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(w), as, 0n, Nil{}), y, +as2 => +n2 => flat.rm(f, h, ns, View.any{Fa.Env.of(as2)}, n2, bs, u, most, lf, b), +bs2 => +u2 => +z => +a => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.atom{a})}, n2, bs2, u2, most, ld, z))
-    case Cd.Code.tup{+q, +a, +a2, +d} +w:
-      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(w), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(View.env(w), a), Fa.Atom.flat(View.env(w), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm(d, h, ns, View.any{Fa.Env.level(View.env(w), n)}, 1n+n, bs, u, most, l, b), +c2 => x => x)
-    case Cd.Code.con{+a, +a2, +d} +w:
-      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.list{n, Fa.Env.sym(View.env(w), a), Fa.Env.sym(View.env(w), a2)}), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(View.env(w), a), Fa.Atom.flat(View.env(w), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.list{n, Fa.Env.sym(View.env(w), a), Fa.Env.sym(View.env(w), a2)})}, 1n+n, bs, u, most, l, b), +c2 => x => x)
-    case Cd.Code.pap{+k, +q, +a, +d} +w:
-      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(w), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, q), [Fa.Atom.flat(View.env(w), a)]}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm(d, h, ns, View.any{Fa.Env.level(View.env(w), n)}, 1n+n, bs, u, most, l, b), +c2 => x => x)
-    case Cd.Code.split{+q, +a, +d} +w:
-      +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(2n, n, View.env(w)), 2n+n, bs, u)
+      exp.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(v), as), 0n, Nil{}), Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
+        caps.of(View.env(v), as, 0n, Nil{}), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, x => x, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => +z => +a => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.atom{a})}}, x => x, n2, bs2, u2, most, ld, z, Unit{}))
+    case Cd.Code.tup{+q, +a, +a2, +d} Mode.rm{+v}:
+      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(v), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(View.env(v), a), Fa.Atom.flat(View.env(v), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.level(View.env(v), n)}}, x => x, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
+    case Cd.Code.con{+a, +a2, +d} Mode.rm{+v}:
+      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.list{n, Fa.Env.sym(View.env(v), a), Fa.Env.sym(View.env(v), a2)}), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(View.env(v), a), Fa.Atom.flat(View.env(v), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.list{n, Fa.Env.sym(View.env(v), a), Fa.Env.sym(View.env(v), a2)})}}, x => x, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
+    case Cd.Code.pap{+k, +q, +a, +d} Mode.rm{+v}:
+      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(v), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, q), [Fa.Atom.flat(View.env(v), a)]}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.level(View.env(v), n)}}, x => x, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
+    case Cd.Code.split{+q, +a, +d} Mode.rm{+v}:
+      +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(2n, n, View.env(v)), 2n+n, bs, u)
       +k = C.Code.cost(d, False{})
-      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(w), a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(w), a), n, d2)), ({==}, b),
-        with.rm(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(w), a), n, d2), k, Nat.add(32n, k), most, flat.rm(d, h, ns, View.any{Fa.Env.levels(2n, n, View.env(w))}, 2n+n, bs, u, most, l, b), +c2 => x => split.le(Fa.Code.needs_pair(c2, n, 8n), q, Fa.Atom.flat(View.env(w), a), c2, k, x)))
-    case Cd.Code.unpair{+a, +d} +w:
-      +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(3n, n, View.env(w)), 3n+n, bs, u)
+      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2)), ({==}, b),
+        with.rm(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2), k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(2n, n, View.env(v))}}, x => x, 2n+n, bs, u, most, l, b, Unit{}), +c2 => x => split.le(Fa.Code.needs_pair(c2, n, 8n), q, Fa.Atom.flat(View.env(v), a), c2, k, x)))
+    case Cd.Code.unpair{+a, +d} Mode.rm{+v}:
+      +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(3n, n, View.env(v)), 3n+n, bs, u)
       +k = C.Code.cost(d, False{})
-      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(w), a), bs, u, z => Fa.Flat.with(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(w), a), d2}), ({==}, b), with.rm(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(w), a), d2}, k, Nat.add(32n, k), most, flat.rm(d, h, ns, View.any{Fa.Env.levels(3n, n, View.env(w))}, 3n+n, bs, u, most, l, b), +c2 => x => x))
-    case Cd.Code.data{+a, +d} +w:
-      +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs, u)
+      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}), ({==}, b), with.rm(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}, k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(3n, n, View.env(v))}}, x => x, 3n+n, bs, u, most, l, b, Unit{}), +c2 => x => x))
+    case Cd.Code.data{+a, +d} Mode.rm{+v}:
+      +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k = C.Code.cost(d, False{})
-      +y = flat.rm(d, h, ns, View.any{View.env(w)}, n, bs, u, most, l, b)
-      Fk.test.any(z => Rm(z, k, most), Fa.Atom.flat(View.env(w), a), v2 => Fl.Val.is_data(v2), bs, u, z => r, d2 => Fl.Code.data{Fa.Atom.flat(View.env(w), a), d2}, (K.le.of_zero(k), b), y, with.rm(r, d2 => Fl.Code.data{Fa.Atom.flat(View.env(w), a), d2}, k, k, most, y, +c2 => x => x))
-    case Cd.Code.rfl{+a, +d} +w:
-      +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs, u)
+      +y = {flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l, b, Unit{}) : Rm(r, k, most)}
+      Fk.test.any(z => Rm(z, k, most), Fa.Atom.flat(View.env(v), a), v2 => Fl.Val.is_data(v2), bs, u, z => r, d2 => Fl.Code.data{Fa.Atom.flat(View.env(v), a), d2}, (K.le.of_zero(k), b), y, with.rm(r, d2 => Fl.Code.data{Fa.Atom.flat(View.env(v), a), d2}, k, k, most, y, +c2 => x => x))
+    case Cd.Code.rfl{+a, +d} Mode.rm{+v}:
+      +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k = C.Code.cost(d, False{})
-      +y = flat.rm(d, h, ns, View.any{View.env(w)}, n, bs, u, most, l, b)
-      Fk.test.any(z => Rm(z, k, most), Fa.Atom.flat(View.env(w), a), v2 => Fa.Val.is_rfl(v2), bs, u, z => r, d2 => Fl.Code.rfl{Fa.Atom.flat(View.env(w), a), d2}, (K.le.of_zero(k), b), y, with.rm(r, d2 => Fl.Code.rfl{Fa.Atom.flat(View.env(w), a), d2}, k, k, most, y, +c2 => x => x))
-    case Cd.Code.more{+a, +c1, +c2} +w:
+      +y = {flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l, b, Unit{}) : Rm(r, k, most)}
+      Fk.test.any(z => Rm(z, k, most), Fa.Atom.flat(View.env(v), a), v2 => Fa.Val.is_rfl(v2), bs, u, z => r, d2 => Fl.Code.rfl{Fa.Atom.flat(View.env(v), a), d2}, (K.le.of_zero(k), b), y, with.rm(r, d2 => Fl.Code.rfl{Fa.Atom.flat(View.env(v), a), d2}, k, k, most, y, +c2 => x => x))
+    case Cd.Code.more{+a, +c1, +c2} Mode.rm{+v}:
       (l1, l20) = l
       +l2 = l20
-      +r = Fa.Code.flat(c1, Fa.Place{h, ns}, View.env(w), n, bs, u)
+      +r = Fa.Code.flat(c1, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k1 = C.Code.cost(c1, False{})
       +k2 = C.Code.cost(c2, False{})
-      +m = Nat.max(k1, k2)
-      +y = flat.rm(c1, h, ns, View.any{View.env(w)}, n, bs, u, most, l1, b)
-      Fk.more.any(z => Rm(z, m, most), Fa.Env.sym(View.env(w), a), z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(w), a), ch, cm}), up(r, k1, m, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs, u), k2, m, most, flat.rm(c2, h, ns, View.any{View.env(w)}, n, bs, u, most, l2, b), max.r(k1, k2)),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(w), a), ch, cm}, k1, k2, m, most, y, +bs2 => +u2 => z => flat.rm(c2, h, ns, View.any{View.env(w)}, n, bs2, u2, most, l2, z), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
-    case Cd.Code.mat{+a, +j, +c1, +c2} +w:
+      +m0 = Nat.max(k1, k2)
+      +y = {flat.rm.go(c1, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l1, b, Unit{}) : Rm(r, k1, most)}
+      Fk.more.any(z => Rm(z, m0, most), Fa.Env.sym(View.env(v), a), z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(v), a), ch, cm}), up(r, k1, m0, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), k2, m0, most, flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l2, b, Unit{}), max.r(k1, k2)),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(v), a), ch, cm}, k1, k2, m0, most, y, +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs2, u2, most, l2, z, Unit{}), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
+    case Cd.Code.mat{+a, +j, +c1, +c2} Mode.rm{+v}:
       (l1, l20) = l
       +l2 = l20
-      +r = Fa.Code.flat(c1, Fa.Place{h, ns}, View.env(w), n, bs, u)
+      +r = Fa.Code.flat(c1, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k1 = C.Code.cost(c1, False{})
       +k2 = C.Code.cost(c2, False{})
-      +m = Nat.max(k1, k2)
-      +y = flat.rm(c1, h, ns, View.any{View.env(w)}, n, bs, u, most, l1, b)
-      Fk.mat.any(z => Rm(z, m, most), Fa.Atom.flat(View.env(w), a), j, bs, u, z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(w), a), j, ch, cm}), (K.le.of_zero(m), b), up(r, k1, m, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs, u), k2, m, most, flat.rm(c2, h, ns, View.any{View.env(w)}, n, bs, u, most, l2, b), max.r(k1, k2)),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(w), a), j, ch, cm}, k1, k2, m, most, y, +bs2 => +u2 => z => flat.rm(c2, h, ns, View.any{View.env(w)}, n, bs2, u2, most, l2, z), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
-    case Cd.Code.case{+a, +j, +i, +c1, +c2} +w:
+      +m0 = Nat.max(k1, k2)
+      +y = {flat.rm.go(c1, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l1, b, Unit{}) : Rm(r, k1, most)}
+      Fk.mat.any(z => Rm(z, m0, most), Fa.Atom.flat(View.env(v), a), j, bs, u, z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(v), a), j, ch, cm}), (K.le.of_zero(m0), b), up(r, k1, m0, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), k2, m0, most, flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l2, b, Unit{}), max.r(k1, k2)),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(v), a), j, ch, cm}, k1, k2, m0, most, y, +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs2, u2, most, l2, z, Unit{}), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
+    case Cd.Code.case{+a, +j, +i, +c1, +c2} Mode.rm{+v}:
       (l1, l2) = l
-      +r = Fa.Code.flat(c1, Fa.Place{h, ns}, Fa.Env.levels(i, 1n+n, View.env(w)), Nat.add(i, 1n+n), bs, u)
+      +r = Fa.Code.flat(c1, Fa.Place{h, ns}, Fa.Env.levels(i, 1n+n, View.env(v)), Nat.add(i, 1n+n), bs, u)
       +k1 = C.Code.cost(c1, False{})
       +k2 = C.Code.cost(c2, False{})
       +x0 = Fl.Arm.room(j, i)
-      +m = Nat.max(Nat.add(x0, k1), k2)
-      Fk.apart.any(z => Rm(z, Nat.add(24n, m), most), Fa.Atom.flat(View.env(w), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(w), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(w), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(24n, m), most, flat.rm(c1, h, ns, View.any{Fa.Env.levels(i, 1n+n, View.env(w))}, Nat.add(i, 1n+n), bs, u, most, l1, b), +bs2 => +u2 => z => flat.rm(c2, h, ns, View.any{View.env(w)}, 1n+n, bs2, u2, most, l2, z),
+      +m0 = Nat.max(Nat.add(x0, k1), k2)
+      Fk.apart.any(z => Rm(z, Nat.add(24n, m0), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(24n, m0), most, flat.rm.go(c1, h, ns, Mode.rm{View.any{Fa.Env.levels(i, 1n+n, View.env(v))}}, x => x, Nat.add(i, 1n+n), bs, u, most, l1, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, 1n+n, bs2, u2, most, l2, z, Unit{}),
           +ch => +cm => x => z => max.two(Nat.add(x0, Fl.Code.room(ch)), Fl.Code.room(cm), Nat.add(x0, k1), k2, K.le.mono(x0, Fl.Code.room(ch), k1, x), z)))
-    case Cd.Code.cut{Nil{}, +d} +w:
-      flat.rm(d, h, ns, View.any{Fa.Env.cut(Nil{}, View.env(w), Lv.Levels.none(Fa.Sym))}, n, bs, u, most, l, b)
-    case Cd.Code.cut{Con{+z1, Nil{}}, +d} +w:
-      flat.rm(d, h, ns, View.any{Fa.Env.cut([z1], View.env(w), Lv.Levels.none(Fa.Sym))}, n, bs, u, most, l, b)
-    case Cd.Code.cut{Con{+z1, Con{+z2, Nil{}}}, +d} +w:
-      flat.rm(d, h, ns, View.any{Fa.Env.cut([z1, z2], View.env(w), Lv.Levels.none(Fa.Sym))}, n, bs, u, most, l, b)
-    case Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}, +d} +w:
-      flat.rm(d, h, ns, View.any{Fa.Env.cut(Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, View.env(w), Lv.Levels.none(Fa.Sym))}, n, bs, u, most, l, b)
-    case Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Nil{}}}}, +d} +w:
-      flat.rm(d, h, ns, View.near{Fa.Env.sym(View.env(w), z1), Fa.Env.sym(View.env(w), z2), Fa.Env.sym(View.env(w), z3)}, n, bs, u, most, l, b)
-    case Cd.Code.open{+a, +d} View.any{+env}:
+    case Cd.Code.cut{Nil{}, +d} Mode.rm{+v}:
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Nil{}, View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+    case Cd.Code.cut{Con{+z1, Nil{}}, +d} Mode.rm{+v}:
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut([z1], View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+    case Cd.Code.cut{Con{+z1, Con{+z2, Nil{}}}, +d} Mode.rm{+v}:
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut([z1, z2], View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+    case Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}, +d} Mode.rm{+v}:
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+    case Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Nil{}}}}, +d} Mode.rm{+v}:
+      flat.rm.go(d, h, ns, Mode.rm{View.near{Fa.Env.sym(View.env(v), z1), Fa.Env.sym(View.env(v), z2), Fa.Env.sym(View.env(v), z3)}}, x => x, n, bs, u, most, l, b, Unit{})
+    case Cd.Code.open{+a, +d} Mode.rm{View.any{+env}}:
       %Equal.sym(Nat, C.Code.cost(Cd.Code.open{a, d}, False{}), C.Code.cost(d, False{}), open.far(a, d)) : Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, env, n, bs, u), _, most)
       open.rm(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), C.Code.cost(d, False{}), most,
-        +s => +t => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(Fa.Env.push(env, s), t)}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a1, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.cut{Con{+z1, Con{+a9, Con{+z3, Nil{}}}}, +d}}}}}} View.near{+s0, +s1, +s2}:
-      twin.rm(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d), a1, q1, a3, x1, y1, x2, y2, a5, a8, z1, a9, z3, d, h, ns, s0, s1, s2, n, bs, u, C.Code.cost(d, True{}), most, {==}, b,
-        +t0 => +t1 => +t2 => +m => flat.rm(d, h, ns, View.near{t0, t1, t2}, m, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.ret{+za}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.ret{za}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.ret{za}, False{}), most, +env => +n2 => flat.rm(Cd.Code.ret{za}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.lit{+zv}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.lit{zv}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.lit{zv}, False{}), most, +env => +n2 => flat.rm(Cd.Code.lit{zv}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.eval{+za}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.eval{za}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.eval{za}, False{}), most, +env => +n2 => flat.rm(Cd.Code.eval{za}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.app{+zd, +zf, +zx}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.app{zd, zf, zx}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.app{zd, zf, zx}, False{}), most, +env => +n2 => flat.rm(Cd.Code.app{zd, zf, zx}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.apply{+zt, +zf, +zp}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.apply{zt, zf, zp}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.apply{zt, zf, zp}, False{}), most, +env => +n2 => flat.rm(Cd.Code.apply{zt, zf, zp}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.call{+zk, +zas}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.call{zk, zas}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.call{zk, zas}, False{}), most, +env => +n2 => flat.rm(Cd.Code.call{zk, zas}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.jump{+zk}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.jump{zk}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.jump{zk}, False{}), most, +env => +n2 => flat.rm(Cd.Code.jump{zk}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.push{+zf, +zas, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.push{zf, zas, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.push{zf, zas, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.push{zf, zas, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.tup{+zq, +za, +zb, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.tup{zq, za, zb, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.tup{zq, za, zb, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.tup{zq, za, zb, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.con{+za, +zb, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.con{za, zb, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.con{za, zb, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.con{za, zb, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.clo{+zd, +zf, +zas, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.clo{zd, zf, zas, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.clo{zd, zf, zas, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.clo{zd, zf, zas, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.exp{+zf, +zas, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.exp{zf, zas, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.exp{zf, zas, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.exp{zf, zas, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.pap{+zk, +zd, +za, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.pap{zk, zd, za, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.pap{zk, zd, za, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.pap{zk, zd, za, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.open{+za, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.open{za, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.open{za, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.open{za, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.unpair{+za, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.unpair{za, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.unpair{za, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.unpair{za, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.data{+za, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.data{za, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.data{za, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.data{za, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.mat{+za, +zk, +zh, +zm}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.mat{za, zk, zh, zm}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.mat{za, zk, zh, zm}, False{}), most, +env => +n2 => flat.rm(Cd.Code.mat{za, zk, zh, zm}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.case{+za, +zk, +zn, +zh, +zm}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.case{za, zk, zn, zh, zm}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.case{za, zk, zn, zh, zm}, False{}), most, +env => +n2 => flat.rm(Cd.Code.case{za, zk, zn, zh, zm}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.rfl{+za, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.rfl{za, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.rfl{za, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.rfl{za, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.min{+za, +zb}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.min{za, zb}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.min{za, zb}, False{}), most, +env => +n2 => flat.rm(Cd.Code.min{za, zb}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.cut{+zas, +zc}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.cut{zas, zc}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.cut{zas, zc}, False{}), most, +env => +n2 => flat.rm(Cd.Code.cut{zas, zc}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.more{+za, +zh, +zm}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.more{za, zh, zm}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.more{za, zh, zm}, False{}), most, +env => +n2 => flat.rm(Cd.Code.more{za, zh, zm}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.stuck{}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.stuck{}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.stuck{}, False{}), most, +env => +n2 => flat.rm(Cd.Code.stuck{}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.ret{+za}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.ret{za}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.ret{za}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.ret{za}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.lit{+zv}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.lit{zv}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.lit{zv}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.lit{zv}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.eval{+za}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.eval{za}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.eval{za}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.eval{za}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.app{+zd, +zf, +zx}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.app{zd, zf, zx}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.app{zd, zf, zx}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.app{zd, zf, zx}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.apply{+zt, +zf, +zp}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.apply{zt, zf, zp}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.apply{zt, zf, zp}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.apply{zt, zf, zp}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.call{+zk, +zas}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.call{zk, zas}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.call{zk, zas}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.call{zk, zas}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.jump{+zk}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.jump{zk}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.jump{zk}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.jump{zk}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.push{+zf, +zas, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.push{zf, zas, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.push{zf, zas, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.push{zf, zas, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.tup{+zq, +za, +zb, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.tup{zq, za, zb, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.tup{zq, za, zb, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.tup{zq, za, zb, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.clo{+zd, +zf, +zas, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.clo{zd, zf, zas, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.clo{zd, zf, zas, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.clo{zd, zf, zas, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.exp{+zf, +zas, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.exp{zf, zas, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.exp{zf, zas, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.exp{zf, zas, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.pap{+zk, +zd, +za, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.pap{zk, zd, za, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.pap{zk, zd, za, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.pap{zk, zd, za, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.open{+za, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.open{za, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.open{za, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.open{za, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.split{+zd, +za, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.split{zd, za, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.split{zd, za, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.split{zd, za, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.unpair{+za, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.unpair{za, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.unpair{za, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.unpair{za, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.data{+za, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.data{za, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.data{za, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.data{za, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.mat{+za, +zk, +zh, +zm}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.mat{za, zk, zh, zm}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.mat{za, zk, zh, zm}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.mat{za, zk, zh, zm}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.case{+za, +zk, +zn, +zh, +zm}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.case{za, zk, zn, zh, zm}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.case{za, zk, zn, zh, zm}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.case{za, zk, zn, zh, zm}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.rfl{+za, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.rfl{za, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.rfl{za, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.rfl{za, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.min{+za, +zb}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.min{za, zb}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.min{za, zb}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.min{za, zb}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.cut{+zas, +zc}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.cut{zas, zc}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.cut{zas, zc}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.cut{zas, zc}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.more{+za, +zh, +zm}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.more{za, zh, zm}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.more{za, zh, zm}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.more{za, zh, zm}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.stuck{}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.stuck{}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.stuck{}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.stuck{}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.ret{+za}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.ret{za}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.ret{za}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.ret{za}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.lit{+zv}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.lit{zv}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.lit{zv}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.lit{zv}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.eval{+za}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.eval{za}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.eval{za}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.eval{za}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.app{+zd, +zf, +zx}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.app{zd, zf, zx}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.app{zd, zf, zx}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.app{zd, zf, zx}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.apply{+zt, +zf, +zp}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.apply{zt, zf, zp}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.apply{zt, zf, zp}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.apply{zt, zf, zp}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.call{+zk, +zas}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.call{zk, zas}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.call{zk, zas}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.call{zk, zas}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.jump{+zk}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.jump{zk}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.jump{zk}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.jump{zk}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.push{+zf, +zas, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.push{zf, zas, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.push{zf, zas, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.push{zf, zas, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.tup{+zq, +za, +zb, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.tup{zq, za, zb, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.tup{zq, za, zb, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.tup{zq, za, zb, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.clo{+zd, +zf, +zas, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.clo{zd, zf, zas, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.clo{zd, zf, zas, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.clo{zd, zf, zas, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.exp{+zf, +zas, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.exp{zf, zas, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.exp{zf, zas, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.exp{zf, zas, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.pap{+zk, +zd, +za, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.pap{zk, zd, za, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.pap{zk, zd, za, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.pap{zk, zd, za, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.open{+za, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.open{za, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.open{za, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.open{za, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.split{+zd, +za, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.split{zd, za, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.split{zd, za, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.split{zd, za, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.unpair{+za, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.unpair{za, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.unpair{za, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.unpair{za, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.data{+za, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.data{za, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.data{za, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.data{za, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.mat{+za, +zk, +zh, +zm}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.mat{za, zk, zh, zm}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.mat{za, zk, zh, zm}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.mat{za, zk, zh, zm}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.case{+za, +zk, +zn, +zh, +zm}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.case{za, zk, zn, zh, zm}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.case{za, zk, zn, zh, zm}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.case{za, zk, zn, zh, zm}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.rfl{+za, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.rfl{za, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.rfl{za, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.rfl{za, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.min{+za, +zb}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.min{za, zb}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.min{za, zb}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.min{za, zb}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.cut{+zas, +zc}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.cut{zas, zc}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.cut{zas, zc}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.cut{zas, zc}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.more{+za, +zh, +zm}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.more{za, zh, zm}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.more{za, zh, zm}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.more{za, zh, zm}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.stuck{}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.stuck{}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.stuck{}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.stuck{}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.ret{+za}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.ret{za}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.ret{za}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.ret{za}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.lit{+zv}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.lit{zv}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.lit{zv}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.lit{zv}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.eval{+za}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.eval{za}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.eval{za}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.eval{za}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.app{+zd, +zf, +zx}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.app{zd, zf, zx}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.app{zd, zf, zx}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.app{zd, zf, zx}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.apply{+zt, +zf, +zp}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.apply{zt, zf, zp}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.apply{zt, zf, zp}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.apply{zt, zf, zp}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.call{+zk, +zas}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.call{zk, zas}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.call{zk, zas}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.call{zk, zas}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.jump{+zk}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.jump{zk}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.jump{zk}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.jump{zk}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.push{+zf, +zas, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.push{zf, zas, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.push{zf, zas, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.push{zf, zas, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.tup{+zq, +za, +zb, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.tup{zq, za, zb, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.tup{zq, za, zb, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.tup{zq, za, zb, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.clo{+zd, +zf, +zas, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.clo{zd, zf, zas, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.clo{zd, zf, zas, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.clo{zd, zf, zas, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.exp{+zf, +zas, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.exp{zf, zas, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.exp{zf, zas, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.exp{zf, zas, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.pap{+zk, +zd, +za, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.pap{zk, zd, za, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.pap{zk, zd, za, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.pap{zk, zd, za, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.open{+za, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.open{za, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.open{za, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.open{za, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.split{+zd, +za, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.split{zd, za, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.split{zd, za, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.split{zd, za, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.unpair{+za, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.unpair{za, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.unpair{za, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.unpair{za, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.data{+za, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.data{za, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.data{za, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.data{za, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.mat{+za, +zk, +zh, +zm}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.mat{za, zk, zh, zm}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.mat{za, zk, zh, zm}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.mat{za, zk, zh, zm}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.case{+za, +zk, +zn, +zh, +zm}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.case{za, zk, zn, zh, zm}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.case{za, zk, zn, zh, zm}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.case{za, zk, zn, zh, zm}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.rfl{+za, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.rfl{za, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.rfl{za, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.rfl{za, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.min{+za, +zb}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.min{za, zb}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.min{za, zb}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.min{za, zb}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.cut{+zas, +zc}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.cut{zas, zc}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.cut{zas, zc}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.cut{zas, zc}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.more{+za, +zh, +zm}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.more{za, zh, zm}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.more{za, zh, zm}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.more{za, zh, zm}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.stuck{}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.stuck{}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.stuck{}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.stuck{}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.ret{+za}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.ret{za}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.ret{za}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.ret{za}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.lit{+zv}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.lit{zv}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.lit{zv}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.lit{zv}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.eval{+za}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.eval{za}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.eval{za}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.eval{za}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.app{+zd, +zf, +zx}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.app{zd, zf, zx}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.app{zd, zf, zx}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.app{zd, zf, zx}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.apply{+zt, +zf, +zp}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.apply{zt, zf, zp}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.apply{zt, zf, zp}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.apply{zt, zf, zp}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.call{+zk, +zas}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.call{zk, zas}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.call{zk, zas}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.call{zk, zas}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.jump{+zk}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.jump{zk}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.jump{zk}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.jump{zk}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.push{+zf, +zas, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.push{zf, zas, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.push{zf, zas, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.push{zf, zas, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.tup{+zq, +za, +zb, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.tup{zq, za, zb, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.tup{zq, za, zb, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.tup{zq, za, zb, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.con{+za, +zb, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.con{za, zb, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.con{za, zb, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.con{za, zb, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.clo{+zd, +zf, +zas, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.clo{zd, zf, zas, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.clo{zd, zf, zas, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.clo{zd, zf, zas, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.exp{+zf, +zas, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.exp{zf, zas, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.exp{zf, zas, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.exp{zf, zas, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.pap{+zk, +zd, +za, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.pap{zk, zd, za, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.pap{zk, zd, za, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.pap{zk, zd, za, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.open{+za, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.open{za, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.open{za, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.open{za, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.split{+zd, +za, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.split{zd, za, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.split{zd, za, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.split{zd, za, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.unpair{+za, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.unpair{za, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.unpair{za, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.unpair{za, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.data{+za, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.data{za, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.data{za, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.data{za, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.mat{+za, +zk, +zh, +zm}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.mat{za, zk, zh, zm}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.mat{za, zk, zh, zm}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.mat{za, zk, zh, zm}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.case{+za, +zk, +zn, +zh, +zm}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.case{za, zk, zn, zh, zm}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.case{za, zk, zn, zh, zm}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.case{za, zk, zn, zh, zm}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.rfl{+za, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.rfl{za, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.rfl{za, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.rfl{za, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.min{+za, +zb}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.min{za, zb}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.min{za, zb}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.min{za, zb}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.more{+za, +zh, +zm}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.more{za, zh, zm}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.more{za, zh, zm}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.more{za, zh, zm}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.stuck{}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.stuck{}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.stuck{}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.stuck{}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.cut{Nil{}, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Nil{}, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Nil{}, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Nil{}, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.cut{Con{+z1, Nil{}}, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Nil{}}, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Nil{}}, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Nil{}}, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.cut{Con{+z1, Con{+z2, Nil{}}}, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
-    case Cd.Code.open{+a, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}, +zc}}}}}} View.near{+s0, +s1, +s2}:
-      other(a, Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, zc}}}}}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, zc}}}}}, False{}), most, +env => +n2 => flat.rm(Cd.Code.split{q1, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, zc}}}}}, h, ns, View.any{env}, n2, bs, u, most, l, b))
+        +s => +t => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(Fa.Env.push(env, s), t)}}, x => x, n2, bs, u, most, l, b, Unit{}))
+    case Cd.Code.open{+a, +d} Mode.rm{View.near{+s0, +s1, +s2}}:
+      open.near.rm(a, d, h, ns, s0, s1, s2, n, bs, u, most, b,
+        flat.rm.go(d, h, ns, Mode.ih{0n}, x => x, n, bs, u, most, l, b,
+          +env => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{env}}, x => x, n2, bs, u, most, l, b, Unit{})))
+    case Cd.Code.split{+q1, +a3, +d1} Mode.ih{0n}:
+      flat.rm.go(d1, h, ns, Mode.ih{1n}, x => w(Cd.Code.split{q1, a3, x}), n, bs, u, most, l, b, arg)
+    case Cd.Code.split{_, _, _} Mode.ih{1n+_}:
+      arg
+    case Cd.Code.con{+x1, +y1, +d2} Mode.ih{1n}:
+      flat.rm.go(d2, h, ns, Mode.ih{2n}, x => w(Cd.Code.con{x1, y1, x}), n, bs, u, most, l, b, arg)
+    case Cd.Code.con{+x2, +y2, +d3} Mode.ih{2n}:
+      flat.rm.go(d3, h, ns, Mode.ih{3n}, x => w(Cd.Code.con{x2, y2, x}), n, bs, u, most, l, b, arg)
+    case Cd.Code.con{+a5, +a8, +d4} Mode.ih{3n}:
+      flat.rm.go(d4, h, ns, Mode.ih{4n}, x => w(Cd.Code.con{a5, a8, x}), n, bs, u, most, l, b, arg)
+    case Cd.Code.con{_, _, _} Mode.ih{0n}:
+      arg
+    case Cd.Code.con{_, _, _} Mode.ih{4n+_}:
+      arg
+    case Cd.Code.cut{Con{_, Con{_, Con{_, Nil{}}}}, +d5} Mode.ih{4n}:
+      +_ = arg(Lv.Levels.none(Fa.Sym), 0n)
+      +t0 => +t1 => +t2 => +m0 => flat.rm.go(d5, h, ns, Mode.rm{View.near{t0, t1, t2}}, x => x, m0, bs, u, most, l, b, Unit{})
+    case Cd.Code.cut{Nil{}, _} Mode.ih{4n}:
+      arg
+    case Cd.Code.cut{Con{_, Nil{}}, _} Mode.ih{4n}:
+      arg
+    case Cd.Code.cut{Con{_, Con{_, Nil{}}}, _} Mode.ih{4n}:
+      arg
+    case Cd.Code.cut{Con{_, Con{_, Con{_, Con{_, _}}}}, _} Mode.ih{4n}:
+      arg
+    case Cd.Code.cut{_, _} Mode.ih{0n}:
+      arg
+    case Cd.Code.cut{_, _} Mode.ih{1n}:
+      arg
+    case Cd.Code.cut{_, _} Mode.ih{2n}:
+      arg
+    case Cd.Code.cut{_, _} Mode.ih{3n}:
+      arg
+    case Cd.Code.cut{_, _} Mode.ih{5n+_}:
+      arg
+    case Cd.Code.ret{_} Mode.ih{_}: arg
+    case Cd.Code.lit{_} Mode.ih{_}: arg
+    case Cd.Code.eval{_} Mode.ih{_}: arg
+    case Cd.Code.app{_, _, _} Mode.ih{_}: arg
+    case Cd.Code.apply{_, _, _} Mode.ih{_}: arg
+    case Cd.Code.call{_, _} Mode.ih{_}: arg
+    case Cd.Code.jump{_} Mode.ih{_}: arg
+    case Cd.Code.push{_, _, _} Mode.ih{_}: arg
+    case Cd.Code.tup{_, _, _, _} Mode.ih{_}: arg
+    case Cd.Code.clo{_, _, _, _} Mode.ih{_}: arg
+    case Cd.Code.exp{_, _, _} Mode.ih{_}: arg
+    case Cd.Code.pap{_, _, _, _} Mode.ih{_}: arg
+    case Cd.Code.open{_, _} Mode.ih{_}: arg
+    case Cd.Code.unpair{_, _} Mode.ih{_}: arg
+    case Cd.Code.data{_, _} Mode.ih{_}: arg
+    case Cd.Code.mat{_, _, _, _} Mode.ih{_}: arg
+    case Cd.Code.case{_, _, _, _, _} Mode.ih{_}: arg
+    case Cd.Code.rfl{_, _} Mode.ih{_}: arg
+    case Cd.Code.min{_, _} Mode.ih{_}: arg
+    case Cd.Code.more{_, _, _} Mode.ih{_}: arg
+    case Cd.Code.stuck{} Mode.ih{_}: arg
+
+def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, l: Under(c, most), +b: Lows(bs, most)) ->
+  Rm(Fa.Code.flat(c, Fa.Place{h, ns}, View.env(v), n, bs, u), C.Code.cost(c, View.is_near(v)), most):
+  flat.rm.go(c, h, ns, Mode.rm{v}, x => x, n, bs, u, most, l, b, Unit{})

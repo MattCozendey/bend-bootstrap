@@ -76,12 +76,12 @@ def Exp.only(e: Nt.Exp, +xs: N.Keys()) -> Data:
       K.P2(Field.only(Nt.Special.of(k), xs), Exp.only(x, xs))
     case Nt.Exp.byte{_, _}:
       No()
-    case Nt.Exp.op{Nt.Op.left{}, x, _}:
-      Exp.only(x, xs)
-    case Nt.Exp.op{Nt.Op.right{}, x, _}:
-      Exp.only(x, xs)
-    case Nt.Exp.op{Nt.Op.count{}, x, _}:
-      Exp.only(x, xs)
+    case Nt.Exp.op{Nt.Op.left{}, x, y}:
+      K.P2(Exp.only(x, xs), Exp.only(y, xs))
+    case Nt.Exp.op{Nt.Op.right{}, x, y}:
+      K.P2(Exp.only(x, xs), Exp.only(y, xs))
+    case Nt.Exp.op{Nt.Op.count{}, x, y}:
+      K.P2(Exp.only(x, xs), Exp.only(y, xs))
     case Nt.Exp.op{_, _, _}:
       No()
     case Nt.Exp.if{o, x, y, a, b}:

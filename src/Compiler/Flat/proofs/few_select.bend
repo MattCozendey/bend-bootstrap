@@ -487,9 +487,9 @@ def arm.none(s: Sl.Fields, +r: Nat, +k: N.Key(), e: Nt.Exp, +n: Nat, +env: Sl.En
 def half(d: Bool, +l: Nat, -xs: N.Keys()) -> E.Exp.only(Sl.Exp.half(l, d), xs):
   match d:
     case True{}:
-      (Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{}))))
+      (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), Unit{}))))
     case False{}:
-      (Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{}))))
+      (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), Unit{}))))
 
 def Halves(+l: Nat) -> Nt.Ins -> Nt.Ins:
   c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}
@@ -588,10 +588,10 @@ def seen(t: Sl.Tree, +e: Nt.Exp, -xs: N.Keys(), h: Seen.only(t, xs), +he: E.Exp.
       he
     case Sl.Tree.leaf{}:
       (a, b) = h
-      (Unit{}, (he, (Unit{}, ((Unit{}, (he, (Unit{}, (a, b)))), he))))
+      (Unit{}, (he, (Unit{}, ((Unit{}, ((he, Unit{}), (Unit{}, (a, b)))), he))))
     case Sl.Tree.node{}:
       (a, b) = h
-      (Unit{}, (he, (Unit{}, ((Unit{}, (he, (Unit{}, (a, b)))), he))))
+      (Unit{}, (he, (Unit{}, ((Unit{}, ((he, Unit{}), (Unit{}, (a, b)))), he))))
 
 def arm.ins(only: Bool, -k: N.Key(), -n: Nat, -e: Nt.Exp, -a: Nt.Ins, -b: Nt.Ins, -c: Nt.Ins, -xs: N.Keys(), +hk: N.In(xs, k), +he: E.Exp.only(e, xs), ha: E.Ins.only(a, xs), hb: E.Ins.only(b, xs), hc: E.Ins.only(c, xs)) -> E.Ins.only(Sl.Arm.ins(only, k, n, e, a, b, c), xs):
   match only:

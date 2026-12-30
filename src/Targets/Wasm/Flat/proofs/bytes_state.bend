@@ -16,6 +16,7 @@ import ../../../../Compiler/Naive/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/run_levels.bend as L
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
+import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_env.bend as En
 import ./bytes_fits.bend as Fi
 import ./bytes_flat.bend as Ft
@@ -72,7 +73,7 @@ def more(-env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>,
 
 # the last word
 def last(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +x: Nat, +l: Nat, +r: Nat, h: En.Near(e, x, l, r)) -> En.Know.fits(By.Know.at{x}, Fa.Sym.atom{Fl.Atom.loc{n}}, 1n+n, Con{e, es}, l, r):
-  (K.le.lt(n, 1n+n, K.le.refl(1n+n)), (%Equal.sym(Nt.Exp, En.At(1n+n, Con{e, es}, n), e, En.at.new(n, es, e)) : En.Near(_, x, l, r); h : En.Near(En.At(1n+n, Con{e, es}, n), x, l, r)))
+  (K.le.lt(n, 1n+n, K.le.refl(1n+n)), (%Equal.sym(Nt.Exp, Bw.At(1n+n, Con{e, es}, n), e, Bw.at.new(n, es, e)) : En.Near(_, x, l, r); h : En.Near(Bw.At(1n+n, Con{e, es}, n), x, l, r)))
 
 def one(-k: By.Know, -s: Fa.Sym, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: En.Know.fits(k, s, n, es, l, r)) -> En.Rel([k], [s], n, es, l, r):
   (h, Unit{})
@@ -138,21 +139,6 @@ def unpair(+env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp
 # The arm of a constructor
 # ------------------------
 
-# n levels from i on
-def Levels(n: Nat, +i: Nat) -> Syms():
-  match n:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      Con{Fa.Sym.atom{Fl.Atom.loc{i}}, Levels(p, 1n+i)}
-
-def levels.is(n: Nat, +i: Nat, +env: Fa.Env()) -> {Fa.Env.levels(n, i, env) == L.pushes(Fa.Sym, Levels(n, i), env) : Fa.Env()}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      levels.is(p, 1n+i, Fa.Env.level(env, i))
-
 # ws are q words, and x bytes push each of them
 def Words(ws: List<&2, Nt.Exp>, q: Nat, +x: Nat, +l: Nat, +r: Nat) -> Data:
   match ws q:
@@ -163,26 +149,26 @@ def Words(ws: List<&2, Nt.Exp>, q: Nat, +x: Nat, +l: Nat, +r: Nat) -> Data:
     case _ _:
       Empty
 
-def words.keep(ws: List<&2, Nt.Exp>, q: Nat, +k: By.Know, +s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -x: Nat, +l: Nat, +r: Nat, w: Words(ws, q, x, l, r), h: En.Know.fits(k, s, n, es, l, r)) -> En.Know.fits(k, s, Nat.add(q, n), Ca.Envs(ws, es), l, r):
+def words.keep(ws: List<&2, Nt.Exp>, q: Nat, +k: By.Know, +s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -x: Nat, +l: Nat, +r: Nat, w: Words(ws, q, x, l, r), h: En.Know.fits(k, s, n, es, l, r)) -> En.Know.fits(k, s, Nat.add(q, n), Bw.Envs(ws, es), l, r):
   match ws q:
     case Nil{} 0n:
       h
     case Con{+e, +rest} 1n+(+p):
       (_, v) = w
-      %K.add.succ(p, n) : En.Know.fits(k, s, _, Ca.Envs(rest, Con{e, es}), l, r)
+      %K.add.succ(p, n) : En.Know.fits(k, s, _, Bw.Envs(rest, Con{e, es}), l, r)
       words.keep(rest, p, k, s, 1n+n, Con{e, es}, x, l, r, v, keep(k, s, n, es, e, l, r, h))
     case Nil{} 1n+_:
       match w:
     case Con{_, _} 0n:
       match w:
 
-def words.is(ws: List<&2, Nt.Exp>, q: Nat, -env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, -x: Nat, +l: Nat, +r: Nat, w: Words(ws, q, x, l, r), h: Is(env, kn, n, es, l, r)) -> Is(env, kn, Nat.add(q, n), Ca.Envs(ws, es), l, r):
+def words.is(ws: List<&2, Nt.Exp>, q: Nat, -env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, -x: Nat, +l: Nat, +r: Nat, w: Words(ws, q, x, l, r), h: Is(env, kn, n, es, l, r)) -> Is(env, kn, Nat.add(q, n), Bw.Envs(ws, es), l, r):
   match ws q:
     case Nil{} 0n:
       h
     case Con{+e, +rest} 1n+(+p):
       (_, v) = w
-      %K.add.succ(p, n) : Is(env, kn, _, Ca.Envs(rest, Con{e, es}), l, r)
+      %K.add.succ(p, n) : Is(env, kn, _, Bw.Envs(rest, Con{e, es}), l, r)
       words.is(rest, p, env, kn, 1n+n, Con{e, es}, x, l, r, v, word(env, kn, n, es, e, l, l, r, K.le.refl(l), h))
     case Nil{} 1n+_:
       match w:
@@ -190,13 +176,13 @@ def words.is(ws: List<&2, Nt.Exp>, q: Nat, -env: Fa.Env(), +kn: List<&2, By.Know
       match w:
 
 # the new levels are these words
-def words.rel(ws: List<&2, Nt.Exp>, q: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, w: Words(ws, q, 5n+r, l, r)) -> En.Rel(By.Loads.know(q, r), Levels(q, n), Nat.add(q, n), Ca.Envs(ws, es), l, r):
+def words.rel(ws: List<&2, Nt.Exp>, q: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, w: Words(ws, q, 5n+r, l, r)) -> En.Rel(By.Loads.know(q, r), Bw.Levels(q, n), Nat.add(q, n), Bw.Envs(ws, es), l, r):
   match ws q:
     case Nil{} 0n:
       Unit{}
     case Con{+e, +rest} 1n+(+p):
       (h, +v) = w
-      %K.add.succ(p, n) : En.Rel(By.Loads.know(1n+p, r), Levels(1n+p, n), _, Ca.Envs(rest, Con{e, es}), l, r)
+      %K.add.succ(p, n) : En.Rel(By.Loads.know(1n+p, r), Bw.Levels(1n+p, n), _, Bw.Envs(rest, Con{e, es}), l, r)
       (words.keep(rest, p, By.Know.load(r), Fa.Sym.atom{Fl.Atom.loc{n}}, 1n+n, Con{e, es}, 5n+r, l, r, v, last(n, es, e, 5n+r, l, r, h)), words.rel(rest, p, 1n+n, Con{e, es}, l, r, v))
     case Nil{} 1n+_:
       match w:
@@ -229,14 +215,14 @@ def words.locs(q: Nat, +i: Nat, +l: Nat, +r: Nat, u: {Nat.is_le(Nat.add(q, i), l
       +g = u
       (near.set(i, l, r, K.le.lt(i, l, K.le.trans(1n+i, 1n+Nat.add(p, i), l, more.i(p, i), g))), words.locs(p, 1n+i, l, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, l) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), l) == True{} : Bool})))
 
-def arm.words(f: Sl.Fields, +q: Nat, +l: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}) -> Words(Ca.Arm.words(f, q, l), q, 5n+r, Ca.Arm.l(f, q, l), r):
+def arm.words(f: Sl.Fields, +q: Nat, +l: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}) -> Words(Bw.Arm.words(f, q, l), q, 5n+r, Bw.Arm.l(f, q, l), r):
   match f:
     case Sl.Fields.load{}:
       words.loads(q, l, 0n, r, few)
     case Sl.Fields.let{}:
       words.locs(q, 1n+l, Nat.add(q, 1n+l), r, K.le.refl(Nat.add(q, 1n+l)))
 
-def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> {Nat.is_le(1n+l, Ca.Arm.l(f, q, l)) == True{} : Bool}:
+def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> {Nat.is_le(1n+l, Bw.Arm.l(f, q, l)) == True{} : Bool}:
   match f:
     case Sl.Fields.load{}:
       K.le.refl(1n+l)
@@ -245,12 +231,12 @@ def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> {Nat.is_le(1n+l, Ca.Arm.l(f, q, l))
 
 # the fields of a constructor, whose word is the local l
 def arm(+f: Sl.Fields, +q: Nat, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, +few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) ->
-  Is(Fa.Env.levels(q, 1n+n, env), By.Env.with(kn, By.Loads.know(q, r)), Nat.add(q, 1n+n), Ca.Arm.es(f, q, l, es), Ca.Arm.l(f, q, l), r):
+  Is(Fa.Env.levels(q, 1n+n, env), By.Env.with(kn, By.Loads.know(q, r)), Nat.add(q, 1n+n), Bw.Arm.es(f, q, l, es), Bw.Arm.l(f, q, l), r):
   +e = {Nt.Exp.loc{l} : Nt.Exp}
-  +m = Ca.Arm.l(f, q, l)
-  +ws = Ca.Arm.words(f, q, l)
-  %Equal.sym(Fa.Env(), Fa.Env.levels(q, 1n+n, env), L.pushes(Fa.Sym, Levels(q, 1n+n), env), levels.is(q, 1n+n, env)) : Is(_, By.Env.with(kn, By.Loads.know(q, r)), Nat.add(q, 1n+n), Ca.Arm.es(f, q, l, es), m, r)
-  adds(env, kn, Nat.add(q, 1n+n), Ca.Envs(ws, Con{e, es}), m, r, By.Loads.know(q, r), Levels(q, 1n+n),
+  +m = Bw.Arm.l(f, q, l)
+  +ws = Bw.Arm.words(f, q, l)
+  %Equal.sym(Fa.Env(), Fa.Env.levels(q, 1n+n, env), L.pushes(Fa.Sym, Bw.Levels(q, 1n+n), env), Bw.levels.is(q, 1n+n, env)) : Is(_, By.Env.with(kn, By.Loads.know(q, r)), Nat.add(q, 1n+n), Bw.Arm.es(f, q, l, es), m, r)
+  adds(env, kn, Nat.add(q, 1n+n), Bw.Envs(ws, Con{e, es}), m, r, By.Loads.know(q, r), Bw.Levels(q, 1n+n),
     words.is(ws, q, env, kn, 1n+n, Con{e, es}, 5n+r, m, r, arm.words(f, q, l, r, few), word(env, kn, n, es, e, l, m, r, K.le.trans(l, 1n+l, m, next(l), arm.l(f, q, l)), st)),
     words.rel(ws, q, 1n+n, Con{e, es}, m, r, arm.words(f, q, l, r, few)))
 
@@ -303,7 +289,7 @@ def near.first(+r: Nat) -> {Nat.is_le(1n+Nat.min(1n, r), 2n) == True{} : Bool}:
 def Const(k: By.Know, v: Fl.Val) -> Data:
   match k:
     case By.Know.lab{}:
-      {En.Val.is_lab(v) == True{} : Bool}
+      {Bw.Val.is_lab(v) == True{} : Bool}
     case By.Know.nil{}:
       {v == Fl.Val.nil{} : Fl.Val}
     case By.Know.imm{}:

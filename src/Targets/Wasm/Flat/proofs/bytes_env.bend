@@ -17,6 +17,7 @@ import ../../Emit/impl.bend as Em
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/run_levels.bend as L
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
+import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_piece.bend as Pi
 import ./bytes_fits.bend as Fi
 
@@ -25,44 +26,6 @@ def Le(a: Nat, b: Nat) -> Data:
 
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
-
-# Select's environment
-# --------------------
-#
-# This part alone knows how Select keeps it.
-
-# the word at the level i, of the n words es
-def At(n: Nat, es: List<&2, Nt.Exp>, i: Nat) -> Nt.Exp:
-  Sl.Env.at(Sl.Env{n, es}, i)
-
-def sub.self(n: Nat) -> {Nat.sub(n, n) == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      sub.self(p)
-
-def sub.less(n: Nat, i: Nat, h: Lt(i, n)) -> {1n+Nat.sub(n, 1n+i) == Nat.sub(n, i) : Nat}:
-  match n i:
-    case 0n 0n:
-      K.ff({1n+Nat.sub(0n, 1n) == Nat.sub(0n, 0n) : Nat}, h)
-    case 0n 1n+(+ip):
-      K.ff({1n+Nat.sub(0n, 2n+ip) == Nat.sub(0n, 1n+ip) : Nat}, h)
-    case 1n+(+np) 0n:
-      %Equal.sym(Nat, Nat.sub(np, 0n), np, K.sub.zero(np)) : {1n+_ == Nat.sub(1n+np, 0n) : Nat}
-      {==}
-    case 1n+np 1n+ip:
-      sub.less(np, ip, h)
-
-# the new level
-def at.new(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp) -> {At(1n+n, Con{e, es}, n) == e : Nt.Exp}:
-  %Equal.sym(Nat, Nat.sub(n, n), 0n, sub.self(n)) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == e : Nt.Exp}
-  {==}
-
-# the levels before it stay
-def at.old(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +i: Nat, h: Lt(i, n)) -> {At(1n+n, Con{e, es}, i) == At(n, es, i) : Nt.Exp}:
-  %sub.less(n, i, h) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == At(n, es, i) : Nt.Exp}
-  {==}
 
 # Words that are cheap to push
 # ----------------------------
@@ -133,54 +96,18 @@ def near.up(e: Nt.Exp, +n: Nat, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) 
 def Imm(v: Fl.Val) -> Nat:
   Pi.Z(Em.Wd.put(Sl.Wd.of(v), Nil{}))
 
-def Val.is_lab(v: Fl.Val) -> Bool:
-  match v:
-    case Fl.Val.lab{_}:
-      True{}
-    case _:
-      False{}
-
-def lab.elim(-P: Fl.Val -> Data, v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}, f: @+q: List<&2, Word(8n)> -> P(Fl.Val.lab{q})) -> P(v):
-  match v:
-    case Fl.Val.lab{+q}:
-      f(q)
-    case Fl.Val.rfl{}:
-      K.ff(P(Fl.Val.rfl{}), h)
-    case Fl.Val.opq{}:
-      K.ff(P(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+q, +a, +b}:
-      K.ff(P(Fl.Val.tup{q, a, b}), h)
-    case Fl.Val.ctor{+a, +b}:
-      K.ff(P(Fl.Val.ctor{a, b}), h)
-    case Fl.Val.nat{+n}:
-      K.ff(P(Fl.Val.nat{n}), h)
-    case Fl.Val.u32{+n}:
-      K.ff(P(Fl.Val.u32{n}), h)
-    case Fl.Val.word{+m, +w}:
-      K.ff(P(Fl.Val.word{m, w}), h)
-    case Fl.Val.odd{+n}:
-      K.ff(P(Fl.Val.odd{n}), h)
-    case Fl.Val.fun{+a, +b}:
-      K.ff(P(Fl.Val.fun{a, b}), h)
-    case Fl.Val.exp{+a, +b}:
-      K.ff(P(Fl.Val.exp{a, b}), h)
-    case Fl.Val.nil{}:
-      K.ff(P(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a, +b}:
-      K.ff(P(Fl.Val.con{a, b}), h)
-
-def lab.imm(v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}) -> {Nat.is_le(Imm(v), 8n) == True{} : Bool}:
-  lab.elim(x => {Nat.is_le(Imm(x), 8n) == True{} : Bool}, v, h, +q => {==})
+def lab.imm(v: Fl.Val, h: {Bw.Val.is_lab(v) == True{} : Bool}) -> {Nat.is_le(Imm(v), 8n) == True{} : Bool}:
+  Bw.lab.elim(x => {Nat.is_le(Imm(x), 8n) == True{} : Bool}, v, h, +q => {==})
 
 # k is so of the level that Flat has as s: es are the words of the n values, and l locals are set
 def Know.fits(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat) -> Data:
   match k s:
     case By.Know.at{x} Fa.Sym.atom{Fl.Atom.loc{+i}}:
-      K.P2(Lt(i, n), Near(At(n, es, i), x, l, r))
+      K.P2(Lt(i, n), Near(Bw.At(n, es, i), x, l, r))
     case By.Know.list{a, b} Fa.Sym.list{+i, x, y}:
-      K.P2(K.P2(Lt(i, n), Near(At(n, es, i), 1n+r, l, r)), K.P2(Know.fits(a, x, n, es, l, r), Know.fits(b, y, n, es, l, r)))
+      K.P2(K.P2(Lt(i, n), Near(Bw.At(n, es, i), 1n+r, l, r)), K.P2(Know.fits(a, x, n, es, l, r), Know.fits(b, y, n, es, l, r)))
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{v}}:
-      {Val.is_lab(v) == True{} : Bool}
+      {Bw.Val.is_lab(v) == True{} : Bool}
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{v}}:
       {v == Fl.Val.nil{} : Fl.Val}
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{v}}:
@@ -189,9 +116,9 @@ def Know.fits(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r
       Empty
 
 def know.elim(-P: By.Know -> Fa.Sym -> Type, k: By.Know, s: Fa.Sym, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: Know.fits(k, s, n, es, l, r),
-  fa: @+x: Nat -> @+i: Nat -> Lt(i, n) -> Near(At(n, es, i), x, l, r) -> P(By.Know.at{x}, Fa.Sym.atom{Fl.Atom.loc{i}}),
-  fl: @+a: By.Know -> @+b: By.Know -> @+i: Nat -> @+y: Fa.Sym -> @+z: Fa.Sym -> Lt(i, n) -> Near(At(n, es, i), 1n+r, l, r) -> Know.fits(a, y, n, es, l, r) -> Know.fits(b, z, n, es, l, r) -> P(By.Know.list{a, b}, Fa.Sym.list{i, y, z}),
-  fb: @+v: Fl.Val -> {Val.is_lab(v) == True{} : Bool} -> P(By.Know.lab{}, Fa.Sym.atom{Fl.Atom.imm{v}}),
+  fa: @+x: Nat -> @+i: Nat -> Lt(i, n) -> Near(Bw.At(n, es, i), x, l, r) -> P(By.Know.at{x}, Fa.Sym.atom{Fl.Atom.loc{i}}),
+  fl: @+a: By.Know -> @+b: By.Know -> @+i: Nat -> @+y: Fa.Sym -> @+z: Fa.Sym -> Lt(i, n) -> Near(Bw.At(n, es, i), 1n+r, l, r) -> Know.fits(a, y, n, es, l, r) -> Know.fits(b, z, n, es, l, r) -> P(By.Know.list{a, b}, Fa.Sym.list{i, y, z}),
+  fb: @+v: Fl.Val -> {Bw.Val.is_lab(v) == True{} : Bool} -> P(By.Know.lab{}, Fa.Sym.atom{Fl.Atom.imm{v}}),
   fn: @+v: Fl.Val -> {v == Fl.Val.nil{} : Fl.Val} -> P(By.Know.nil{}, Fa.Sym.atom{Fl.Atom.imm{v}}),
   fi: @+v: Fl.Val -> {Nat.is_le(Imm(v), 8n) == True{} : Bool} -> P(By.Know.imm{}, Fa.Sym.atom{Fl.Atom.imm{v}})) -> P(k, s):
   match k s:
@@ -240,10 +167,10 @@ def Rel(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.E
       Empty
 
 # it stays so with one value more, and with more locals
-def at.up(+i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, h: K.P2(Lt(i, n), Near(At(n, es, i), x, l, r))) ->
-  K.P2(Lt(i, 1n+n), Near(At(1n+n, Con{e, es}, i), x, m, r)):
+def at.up(+i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, h: K.P2(Lt(i, n), Near(Bw.At(n, es, i), x, l, r))) ->
+  K.P2(Lt(i, 1n+n), Near(Bw.At(1n+n, Con{e, es}, i), x, m, r)):
   (+a, b) = h
-  (K.lt.le.lt(i, n, 1n+n, a, K.le.succ(n, n, K.le.refl(n))), (%Equal.sym(Nt.Exp, At(1n+n, Con{e, es}, i), At(n, es, i), at.old(n, es, e, i, a)) : Near(_, x, m, r); near.up(At(n, es, i), x, l, m, r, g, b) : Near(At(1n+n, Con{e, es}, i), x, m, r)))
+  (K.lt.le.lt(i, n, 1n+n, a, K.le.succ(n, n, K.le.refl(n))), (%Equal.sym(Nt.Exp, Bw.At(1n+n, Con{e, es}, i), Bw.At(n, es, i), Bw.at.old(n, es, e, i, a)) : Near(_, x, m, r); near.up(Bw.At(n, es, i), x, l, m, r, g, b) : Near(Bw.At(1n+n, Con{e, es}, i), x, m, r)))
 
 def Next.n(u: Maybe<&2, Nt.Exp>, n: Nat) -> Nat:
   match u:
@@ -259,14 +186,14 @@ def Next.es(u: Maybe<&2, Nt.Exp>, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
     case None{}:
       es
 
-def at.go(u: Maybe<&2, Nt.Exp>, +i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: K.P2(Lt(i, n), Near(At(n, es, i), x, l, r))) ->
-  K.P2(Lt(i, Next.n(u, n)), Near(At(Next.n(u, n), Next.es(u, es), i), x, m, r)):
+def at.go(u: Maybe<&2, Nt.Exp>, +i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: K.P2(Lt(i, n), Near(Bw.At(n, es, i), x, l, r))) ->
+  K.P2(Lt(i, Next.n(u, n)), Near(Bw.At(Next.n(u, n), Next.es(u, es), i), x, m, r)):
   match u:
     case Some{+e}:
       at.up(i, x, n, es, e, l, m, r, g, h)
     case None{}:
       (a, b) = h
-      (a, near.up(At(n, es, i), x, l, m, r, g, b))
+      (a, near.up(Bw.At(n, es, i), x, l, m, r, g, b))
 
 def know.go(k: By.Know, s: Fa.Sym, +u: Maybe<&2, Nt.Exp>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: Know.fits(k, s, n, es, l, r)) -> Know.fits(k, s, Next.n(u, n), Next.es(u, es), m, r):
   match k s:
@@ -384,7 +311,7 @@ def atom.fits(a: Cd.Atom, +kn: List<&2, By.Know>, +xs: List<&2, Fa.Sym>, -n: Nat
       {==}
 
 # so the word that Select pushes for it is as cheap as its price
-def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, h: Know.fits(k, s, n, es, l, r)) -> Near(Sl.Atom.exp(Sl.Env{n, es}, Fa.Sym.at(s)), By.Price(k, r), l, r):
+def know.cheap(k: By.Know, s: Fa.Sym, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: Know.fits(k, s, n, es, l, r)) -> Near(Sl.Atom.exp(Sl.Env{n, es}, Fa.Sym.at(s)), By.Price(k, r), l, r):
   know.elim(k0 => s0 => Near(Sl.Atom.exp(Sl.Env{n, es}, Fa.Sym.at(s0)), By.Price(k0, r), l, r), k, s, n, es, l, r, h,
     +x => +i => a => b => b,
     +a => +b => +i => +y => +z => u => v => h2 => h3 => v,

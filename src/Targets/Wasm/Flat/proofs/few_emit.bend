@@ -497,13 +497,16 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Few.Exp.only(e, xs)
     case Nt.Exp.op{Nt.Op.slot{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.slot{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.left{}, +x, +y}:
-      exp(x, at, Em.Op.fin(Nt.Op.left{}, Em.At.tmp(at), ps), xs, h, g)
+      (hx, _) = h
+      exp(x, at, Em.Op.fin(Nt.Op.left{}, Em.At.tmp(at), ps), xs, hx, g)
     case Nt.Exp.op{Nt.Op.right{}, +x, +y}:
-      exp(x, at, Em.Op.fin(Nt.Op.right{}, Em.At.tmp(at), ps), xs, h, g)
+      (hx, _) = h
+      exp(x, at, Em.Op.fin(Nt.Op.right{}, Em.At.tmp(at), ps), xs, hx, g)
     case Nt.Exp.op{Nt.Op.from{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.from{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.count{}, +x, +y}:
-      exp(x, at, Em.Op.fin(Nt.Op.count{}, Em.At.tmp(at), ps), xs, h, g)
+      (hx, _) = h
+      exp(x, at, Em.Op.fin(Nt.Op.count{}, Em.At.tmp(at), ps), xs, hx, g)
     case Nt.Exp.op{Nt.Op.arr{}, +x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.arr{}, x, y}, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.num{}, +x, +y}:

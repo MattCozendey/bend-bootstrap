@@ -20,6 +20,7 @@ import ../impl.bend as Fa
 import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
+import ../../Flow/proofs/view.bend as Fv
 
 # The labels of naive codes
 # -------------------------
@@ -469,355 +470,37 @@ def pack.u32(n: Nat, -w: Word(n), -k: N.Key(), -vs: Fl.Val, -xs: N.Keys(), h: N.
     case 33n+_:
       h
 
+def pack.hit(+idx: Nat, v: Fl.Val, -k: N.Key(), -xs: N.Keys(), -f: Fl.Val -> Fl.Val, -d: Fl.Val -> Fl.Val,
+  e: {Fv.val.mask_f(idx, Fl.Val, f, x => Fl.Val.ctor{k, d(x)}) == Fv.val.def_f(Fl.Val, x => Fl.Val.ctor{k, d(x)}) : Fl.Val -> Fl.Val},
+  hit: Fv.Val.HitF(idx, Fl.Val, f, x => r => N.In(xs, k) -> S.Val.only(r, xs)),
+  h: N.In(xs, k)) -> S.Val.only(f(v), xs):
+  Fv.val.at.f(idx, Fl.Val, v, f, x => Fl.Val.ctor{k, d(x)}, x => r => N.In(xs, k) -> S.Val.only(r, xs), +x => h0 => h0, e, hit)(h)
+
 def pack.of(s: Nt.Special, -k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Val.pack.of(s, k, vs), xs):
-  match s vs:
-    case Nt.Special.zero{} Fl.Val.lab{_}:
-      h
-    case Nt.Special.zero{} Fl.Val.rfl{}:
-      h
-    case Nt.Special.zero{} Fl.Val.opq{}:
-      h
-    case Nt.Special.zero{} Fl.Val.tup{_, _, _}:
-      h
-    case Nt.Special.zero{} Fl.Val.ctor{_, _}:
-      h
-    case Nt.Special.zero{} Fl.Val.nat{_}:
-      h
-    case Nt.Special.zero{} Fl.Val.u32{_}:
-      h
-    case Nt.Special.zero{} Fl.Val.word{_, _}:
-      h
-    case Nt.Special.zero{} Fl.Val.odd{_}:
-      h
-    case Nt.Special.zero{} Fl.Val.fun{_, _}:
-      h
-    case Nt.Special.zero{} Fl.Val.exp{_, _}:
-      h
-    case Nt.Special.zero{} Fl.Val.nil{}:
-      Unit{}
-    case Nt.Special.zero{} Fl.Val.con{_, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.lab{_}:
-      h
-    case Nt.Special.succ{} Fl.Val.rfl{}:
-      h
-    case Nt.Special.succ{} Fl.Val.opq{}:
-      h
-    case Nt.Special.succ{} Fl.Val.tup{_, _, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.ctor{_, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.nat{_}:
-      h
-    case Nt.Special.succ{} Fl.Val.u32{_}:
-      h
-    case Nt.Special.succ{} Fl.Val.word{_, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.odd{_}:
-      h
-    case Nt.Special.succ{} Fl.Val.fun{_, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.exp{_, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.nil{}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.lab{_}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.rfl{}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.opq{}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.tup{_, _, _}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.ctor{_, _}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.lab{_}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.rfl{}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.opq{}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.tup{_, _, _}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.ctor{_, _}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.nat{_}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.u32{_}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.word{_, _}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.odd{_}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.fun{_, _}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.exp{_, _}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, xs, h)
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.con{_, _}}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.u32{_}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.word{_, _}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.odd{_}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.fun{_, _}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.exp{_, _}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.nil{}, _}:
-      h
-    case Nt.Special.succ{} Fl.Val.con{Fl.Val.con{_, _}, _}:
-      h
-    case Nt.Special.wnil{} Fl.Val.lab{_}:
-      h
-    case Nt.Special.wnil{} Fl.Val.rfl{}:
-      h
-    case Nt.Special.wnil{} Fl.Val.opq{}:
-      h
-    case Nt.Special.wnil{} Fl.Val.tup{_, _, _}:
-      h
-    case Nt.Special.wnil{} Fl.Val.ctor{_, _}:
-      h
-    case Nt.Special.wnil{} Fl.Val.nat{_}:
-      h
-    case Nt.Special.wnil{} Fl.Val.u32{_}:
-      h
-    case Nt.Special.wnil{} Fl.Val.word{_, _}:
-      h
-    case Nt.Special.wnil{} Fl.Val.odd{_}:
-      h
-    case Nt.Special.wnil{} Fl.Val.fun{_, _}:
-      h
-    case Nt.Special.wnil{} Fl.Val.exp{_, _}:
-      h
-    case Nt.Special.wnil{} Fl.Val.nil{}:
-      Unit{}
-    case Nt.Special.wnil{} Fl.Val.con{_, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.lab{_}:
-      h
-    case Nt.Special.wcon{} Fl.Val.rfl{}:
-      h
-    case Nt.Special.wcon{} Fl.Val.opq{}:
-      h
-    case Nt.Special.wcon{} Fl.Val.tup{_, _, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.ctor{_, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.nat{_}:
-      h
-    case Nt.Special.wcon{} Fl.Val.u32{_}:
-      h
-    case Nt.Special.wcon{} Fl.Val.word{_, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.odd{_}:
-      h
-    case Nt.Special.wcon{} Fl.Val.fun{_, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.exp{_, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.nil{}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.lab{_}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.rfl{}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.opq{}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.tup{_, _, _}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.lab{_}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.rfl{}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.opq{}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.ctor{_, _}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nat{_}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.u32{_}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.word{_, _}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.odd{_}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.fun{_, _}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.exp{_, _}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.lab{_}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.rfl{}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.opq{}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.tup{_, _, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.ctor{_, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.nat{_}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.u32{_}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.word{_, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.odd{_}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.fun{_, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.exp{_, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.nil{}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.lab{_}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.rfl{}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.opq{}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.tup{_, _, _}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.ctor{_, _}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.nat{_}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.u32{_}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.opq{}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.tup{_, _, _}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.ctor{_, _}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.nat{_}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.u32{_}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.word{_, _}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.odd{_}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.fun{_, _}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.exp{_, _}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h)
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.con{_, _}}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.odd{_}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.fun{_, _}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.exp{_, _}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.nil{}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.con{_, _}, _}}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.con{_, _}}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.nat{_}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.u32{_}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.word{_, _}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.odd{_}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.fun{_, _}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.exp{_, _}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.nil{}, _}:
-      h
-    case Nt.Special.wcon{} Fl.Val.con{Fl.Val.con{_, _}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.lab{_}:
-      h
-    case Nt.Special.u32{} Fl.Val.rfl{}:
-      h
-    case Nt.Special.u32{} Fl.Val.opq{}:
-      h
-    case Nt.Special.u32{} Fl.Val.tup{_, _, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.ctor{_, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.nat{_}:
-      h
-    case Nt.Special.u32{} Fl.Val.u32{_}:
-      h
-    case Nt.Special.u32{} Fl.Val.word{_, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.odd{_}:
-      h
-    case Nt.Special.u32{} Fl.Val.fun{_, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.exp{_, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.nil{}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.lab{_}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.rfl{}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.opq{}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.tup{_, _, _}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.ctor{_, _}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.nat{_}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.u32{_}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.opq{}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.tup{_, _, _}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.ctor{_, _}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.nat{_}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.u32{_}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.word{_, _}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.odd{_}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.fun{_, _}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.exp{_, _}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}:
-      pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, xs, h)
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.con{_, _}}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.odd{_}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.fun{_, _}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.exp{_, _}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.nil{}, _}:
-      h
-    case Nt.Special.u32{} Fl.Val.con{Fl.Val.con{_, _}, _}:
-      h
-    case Nt.Special.none{} _:
+  match s:
+    case Nt.Special.zero{}:
+      pack.hit(11n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.zero{}, k, x), x => x, {==}, h0 => Unit{}, h)
+    case Nt.Special.succ{}:
+      pack.hit(12n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.succ{}, k, x), x => x, {==},
+        +a => +b => h0 => pack.hit(5n, a, k, xs, x => Fl.Val.pack.of(Nt.Special.succ{}, k, Fl.Val.con{x, b}), x => Fl.Val.con{x, b}, {==},
+          +n => h1 => pack.hit(11n, b, k, xs, x => Fl.Val.pack.of(Nt.Special.succ{}, k, Fl.Val.con{Fl.Val.nat{n}, x}), x => Fl.Val.con{Fl.Val.nat{n}, x}, {==},
+            h2 => pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, xs, h2), h1), h0), h)
+    case Nt.Special.wnil{}:
+      pack.hit(11n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.wnil{}, k, x), x => x, {==}, h0 => Unit{}, h)
+    case Nt.Special.wcon{}:
+      pack.hit(12n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, x), x => x, {==},
+        +a => +b => h0 => pack.hit(4n, a, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{x, b}), x => Fl.Val.con{x, b}, {==},
+          +j => +vs1 => h1 => pack.hit(11n, vs1, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, x}, b}), x => Fl.Val.con{Fl.Val.ctor{j, x}, b}, {==},
+            h2 => pack.hit(12n, b, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, x}), x => Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, x}, {==},
+              +c => +d => h3 => pack.hit(7n, c, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{x, d}}), x => Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{x, d}}, {==},
+                +n => +w => h4 => pack.hit(11n, d, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, x}}), x => Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, x}}, {==},
+                  h5 => pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h5), h4), h3), h2), h1), h0), h)
+    case Nt.Special.u32{}:
+      pack.hit(12n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.u32{}, k, x), x => x, {==},
+        +a => +b => h0 => pack.hit(7n, a, k, xs, x => Fl.Val.pack.of(Nt.Special.u32{}, k, Fl.Val.con{x, b}), x => Fl.Val.con{x, b}, {==},
+          +n => +w => h1 => pack.hit(11n, b, k, xs, x => Fl.Val.pack.of(Nt.Special.u32{}, k, Fl.Val.con{Fl.Val.word{n, w}, x}), x => Fl.Val.con{Fl.Val.word{n, w}, x}, {==},
+            h2 => pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, xs, h2), h1), h0), h)
+    case Nt.Special.none{}:
       h
 
 def bind(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Maybe<&2, Fl.Val>, -xs: N.Keys(), h: @+v: Fl.Val -> Opt.only(f(v), xs)) -> Opt.only(Maybe.bind(&2, Fl.Val, Fl.Val, m, f), xs):

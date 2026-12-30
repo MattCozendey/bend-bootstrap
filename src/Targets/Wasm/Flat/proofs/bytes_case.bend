@@ -15,6 +15,7 @@ import ../../Link/proofs/locals.bend as Lc
 import ../../../../Compiler/Naive/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
+import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_env.bend as En
 import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
@@ -28,73 +29,6 @@ def Le(a: Nat, b: Nat) -> Data:
 
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
-
-# The words of the fields
-# -----------------------
-
-# the words es0 after the words es, whose last one comes first
-def Envs(es0: List<&2, Nt.Exp>, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
-  match es0:
-    case Nil{}:
-      es
-    case Con{e, rest}:
-      Envs(rest, Con{e, es})
-
-def loads.with(r: Nat, +l: Nat, +i: Nat, +n: Nat, +es: List<&2, Nt.Exp>) -> {Sl.Env.with(Sl.Exp.loads(r, l, i), Sl.Env{n, es}) == Sl.Env{Nat.add(r, n), Envs(Sl.Exp.loads(r, l, i), es)} : Sl.Env}:
-  match r:
-    case 0n:
-      {==}
-    case 1n+(+q):
-      %K.add.succ(q, n) : {Sl.Env.with(Sl.Exp.loads(q, l, 1n+i), Sl.Env{1n+n, Con{Nt.Exp.load{Nt.Exp.loc{l}, i}, es}}) == Sl.Env{_, Envs(Sl.Exp.loads(q, l, 1n+i), Con{Nt.Exp.load{Nt.Exp.loc{l}, i}, es})} : Sl.Env}
-      loads.with(q, l, 1n+i, 1n+n, Con{Nt.Exp.load{Nt.Exp.loc{l}, i}, es})
-
-def locs.with(r: Nat, +i: Nat, +n: Nat, +es: List<&2, Nt.Exp>) -> {Sl.Env.with(Sl.Exp.locs(r, i, Nil{}), Sl.Env{n, es}) == Sl.Env{Nat.add(r, n), Envs(Sl.Exp.locs(r, i, Nil{}), es)} : Sl.Env}:
-  match r:
-    case 0n:
-      {==}
-    case 1n+(+q):
-      %K.add.succ(q, n) : {Sl.Env.with(Sl.Exp.locs(q, 1n+i, Nil{}), Sl.Env{1n+n, Con{Nt.Exp.loc{i}, es}}) == Sl.Env{_, Envs(Sl.Exp.locs(q, 1n+i, Nil{}), Con{Nt.Exp.loc{i}, es})} : Sl.Env}
-      locs.with(q, 1n+i, 1n+n, Con{Nt.Exp.loc{i}, es})
-
-# the words of the arm, and how many locals it has: the word itself is the local l
-def Arm.words(f: Sl.Fields, r: Nat, +l: Nat) -> List<&2, Nt.Exp>:
-  match f:
-    case Sl.Fields.load{}:
-      Sl.Exp.loads(r, l, 0n)
-    case Sl.Fields.let{}:
-      Sl.Exp.locs(r, 1n+l, Nil{})
-
-def Arm.es(f: Sl.Fields, r: Nat, +l: Nat, es: List<&2, Nt.Exp>) -> List<&2, Nt.Exp>:
-  Envs(Arm.words(f, r, l), Con{Nt.Exp.loc{l}, es})
-
-def Arm.l(f: Sl.Fields, r: Nat, l: Nat) -> Nat:
-  match f:
-    case Sl.Fields.load{}:
-      1n+l
-    case Sl.Fields.let{}:
-      Nat.add(r, 1n+l)
-
-def Lets(f: Sl.Fields, n: Nat, r: Nat) -> Nat:
-  match f:
-    case Sl.Fields.load{}:
-      0n
-    case Sl.Fields.let{}:
-      By.Lets.cost(n, r)
-
-def lets.cost(s: Nt.Special, +n: Nat, +r: Nat) -> {By.Fields.cost(s, n, r) == Lets(Sl.Fields.of(s), n, r) : Nat}:
-  match s:
-    case Nt.Special.none{}:
-      {==}
-    case Nt.Special.zero{}:
-      {==}
-    case Nt.Special.succ{}:
-      {==}
-    case Nt.Special.wnil{}:
-      {==}
-    case Nt.Special.wcon{}:
-      {==}
-    case Nt.Special.u32{}:
-      {==}
 
 # Fields that are locals
 # ----------------------
@@ -145,22 +79,12 @@ def fields.gen(g: Sl.Gen, +r: Nat, +z: Fi.Cls, +l: Nat, +t: U32, +w: Pi.Reg, +j:
 # Arrays
 # ------
 
-def Tree.fields(t: Sl.Tree, f: Sl.Fields) -> Sl.Fields:
-  match t:
-    case Sl.Tree.none{}:
-      f
-    case _:
-      Sl.Fields.let{}
 
-# the fields of j, with r of them: those of an array are locals
-def Arm.f(+j: List<&2, Word(8n)>, r: Nat) -> Sl.Fields:
-  Tree.fields(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)))
 
-# what these fields cost, and what the test of an array costs more
 def Arm.cost(t: Sl.Tree, f: Sl.Fields, n: Nat, +r: Nat) -> Nat:
   match t:
     case Sl.Tree.none{}:
-      Lets(f, n, r)
+      Bw.Lets(f, n, r)
     case _:
       Nat.add(120n, Nat.mul(18n, r))
 
@@ -271,30 +195,30 @@ def halves.gen(g: Sl.Gen, +z: Fi.Cls, +l: Nat, +t: U32, +w: Pi.Reg, +s: Nat, +b:
 # -------
 
 def arm.fits(tr: Sl.Tree, f: Sl.Fields, +r: Nat, +j: List<&2, Word(8n)>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +d: Fl.Code, +z: Fi.Cls, +l: Nat, +t: U32, +w: Pi.Reg, +s: Nat, +b: Nat, +few: {Nat.is_le(Nat.add(r, 0n), 16n) == True{} : Bool}, ok: Tree.ok(tr, r),
-  h: Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(r, 1n+n), Arm.es(Tree.fields(tr, f), r, l, es)}, k, Arm.l(Tree.fields(tr, f), r, l)), z, Arm.l(Tree.fields(tr, f), r, l), t, w, 0n, s, b)) ->
+  h: Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(r, 1n+n), Bw.Arm.es(Bw.Tree.fields(tr, f), r, l, es)}, k, Bw.Arm.l(Bw.Tree.fields(tr, f), r, l)), z, Bw.Arm.l(Bw.Tree.fields(tr, f), r, l), t, w, 0n, s, b)) ->
   Fi.Gen.fits(Sl.Arm.gen(f, tr, r, j, Nt.Exp.loc{l}, 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d, env, k, m)), z, 1n+l, t, w, 0n, s, Nat.add(Arm.cost(tr, f, r, Fi.Cls.r(z)), b)):
   match tr f:
     case Sl.Tree.none{} Sl.Fields.load{}:
-      %Equal.sym(Sl.Env, Sl.Env.with(Sl.Exp.loads(r, l, 0n), Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}), Sl.Env{Nat.add(r, 1n+n), Envs(Sl.Exp.loads(r, l, 0n), Con{Nt.Exp.loc{l}, es})}, loads.with(r, l, 0n, 1n+n, Con{Nt.Exp.loc{l}, es})) :
+      %Equal.sym(Sl.Env, Sl.Env.with(Sl.Exp.loads(r, l, 0n), Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}), Sl.Env{Nat.add(r, 1n+n), Bw.Envs(Sl.Exp.loads(r, l, 0n), Con{Nt.Exp.loc{l}, es})}, Bw.loads.with(r, l, 0n, 1n+n, Con{Nt.Exp.loc{l}, es})) :
         Fi.Gen.fits(Sl.Code.gen(d, _, k, 1n+l), z, 1n+l, t, w, 0n, s, b)
       h
     case Sl.Tree.none{} Sl.Fields.let{}:
-      %Equal.sym(Sl.Env, Sl.Env.with(Sl.Exp.locs(r, 1n+l, Nil{}), Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}), Sl.Env{Nat.add(r, 1n+n), Envs(Sl.Exp.locs(r, 1n+l, Nil{}), Con{Nt.Exp.loc{l}, es})}, locs.with(r, 1n+l, 1n+n, Con{Nt.Exp.loc{l}, es})) :
+      %Equal.sym(Sl.Env, Sl.Env.with(Sl.Exp.locs(r, 1n+l, Nil{}), Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}), Sl.Env{Nat.add(r, 1n+n), Bw.Envs(Sl.Exp.locs(r, 1n+l, Nil{}), Con{Nt.Exp.loc{l}, es})}, Bw.locs.with(r, 1n+l, 1n+n, Con{Nt.Exp.loc{l}, es})) :
         Fi.Gen.fits(Sl.Gen.with(Sl.Code.gen(d, _, k, Nat.add(r, 1n+l)), 0n, c => Sl.Ins.fields(r, j, Nt.Exp.loc{l}, 0n, c)), z, 1n+l, t, w, 0n, s, Nat.add(By.Lets.cost(r, Fi.Cls.r(z)), b))
-      fields.gen(Sl.Code.gen(d, Sl.Env{Nat.add(r, 1n+n), Envs(Sl.Exp.locs(r, 1n+l, Nil{}), Con{Nt.Exp.loc{l}, es})}, k, Nat.add(r, 1n+l)), r, z, 1n+l, t, w, j, Nt.Exp.loc{l}, s, b, h, En.near.loc(l, Fi.Cls.r(z)), few)
+      fields.gen(Sl.Code.gen(d, Sl.Env{Nat.add(r, 1n+n), Bw.Envs(Sl.Exp.locs(r, 1n+l, Nil{}), Con{Nt.Exp.loc{l}, es})}, k, Nat.add(r, 1n+l)), r, z, 1n+l, t, w, j, Nt.Exp.loc{l}, s, b, h, En.near.loc(l, Fi.Cls.r(z)), few)
     case Sl.Tree.node{} Sl.Fields.load{}:
-      halves.gen(Sl.Code.gen(d, Sl.Env{3n+n, Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, 3n+l), z, l, t, w, s, b, (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Arm.es(Sl.Fields.let{}, _, l, es)}, k, Arm.l(Sl.Fields.let{}, _, l)), z, Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(2n, 1n+n), Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, Arm.l(Sl.Fields.let{}, 2n, l)), z, Arm.l(Sl.Fields.let{}, 2n, l), t, w, 0n, s, b)))
+      halves.gen(Sl.Code.gen(d, Sl.Env{3n+n, Bw.Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, 3n+l), z, l, t, w, s, b, (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Bw.Arm.es(Sl.Fields.let{}, _, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, _, l)), z, Bw.Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(2n, 1n+n), Bw.Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, 2n, l)), z, Bw.Arm.l(Sl.Fields.let{}, 2n, l), t, w, 0n, s, b)))
     case Sl.Tree.node{} Sl.Fields.let{}:
-      halves.gen(Sl.Code.gen(d, Sl.Env{3n+n, Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, 3n+l), z, l, t, w, s, b, (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Arm.es(Sl.Fields.let{}, _, l, es)}, k, Arm.l(Sl.Fields.let{}, _, l)), z, Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(2n, 1n+n), Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, Arm.l(Sl.Fields.let{}, 2n, l)), z, Arm.l(Sl.Fields.let{}, 2n, l), t, w, 0n, s, b)))
+      halves.gen(Sl.Code.gen(d, Sl.Env{3n+n, Bw.Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, 3n+l), z, l, t, w, s, b, (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Bw.Arm.es(Sl.Fields.let{}, _, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, _, l)), z, Bw.Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(2n, 1n+n), Bw.Arm.es(Sl.Fields.let{}, 2n, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, 2n, l)), z, Bw.Arm.l(Sl.Fields.let{}, 2n, l), t, w, 0n, s, b)))
     case Sl.Tree.leaf{} Sl.Fields.load{}:
-      +g = Sl.Code.gen(d, Sl.Env{2n+n, Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, 2n+l)
+      +g = Sl.Code.gen(d, Sl.Env{2n+n, Bw.Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, 2n+l)
       Fi.gen.up(Sl.Gen.with(g, Sl.Row.most(), c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}), z, 1n+l, t, w, 0n, s, Nat.add(Nat.add(60n, Nat.mul(9n, Fi.Cls.r(z))), b), Nat.add(Nat.add(120n, Nat.mul(18n, Fi.Cls.r(z))), b),
-        leaf.gen(g, z, l, 1n+l, t, w, s, b, K.le.succ(l, l, K.le.refl(l)), (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Arm.es(Sl.Fields.let{}, _, l, es)}, k, Arm.l(Sl.Fields.let{}, _, l)), z, Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(1n, 1n+n), Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, Arm.l(Sl.Fields.let{}, 1n, l)), z, Arm.l(Sl.Fields.let{}, 1n, l), t, w, 0n, s, b))),
+        leaf.gen(g, z, l, 1n+l, t, w, s, b, K.le.succ(l, l, K.le.refl(l)), (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Bw.Arm.es(Sl.Fields.let{}, _, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, _, l)), z, Bw.Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(1n, 1n+n), Bw.Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, 1n, l)), z, Bw.Arm.l(Sl.Fields.let{}, 1n, l), t, w, 0n, s, b))),
         Li.lin([Fi.Cls.r(z), b], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{60n}, Li.Ex.mul{9n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==}, {==}))
     case Sl.Tree.leaf{} Sl.Fields.let{}:
-      +g = Sl.Code.gen(d, Sl.Env{2n+n, Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, 2n+l)
+      +g = Sl.Code.gen(d, Sl.Env{2n+n, Bw.Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, 2n+l)
       Fi.gen.up(Sl.Gen.with(g, Sl.Row.most(), c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}), z, 1n+l, t, w, 0n, s, Nat.add(Nat.add(60n, Nat.mul(9n, Fi.Cls.r(z))), b), Nat.add(Nat.add(120n, Nat.mul(18n, Fi.Cls.r(z))), b),
-        leaf.gen(g, z, l, 1n+l, t, w, s, b, K.le.succ(l, l, K.le.refl(l)), (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Arm.es(Sl.Fields.let{}, _, l, es)}, k, Arm.l(Sl.Fields.let{}, _, l)), z, Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(1n, 1n+n), Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, Arm.l(Sl.Fields.let{}, 1n, l)), z, Arm.l(Sl.Fields.let{}, 1n, l), t, w, 0n, s, b))),
+        leaf.gen(g, z, l, 1n+l, t, w, s, b, K.le.succ(l, l, K.le.refl(l)), (%ok : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(_, 1n+n), Bw.Arm.es(Sl.Fields.let{}, _, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, _, l)), z, Bw.Arm.l(Sl.Fields.let{}, _, l), t, w, 0n, s, b); h : Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{Nat.add(1n, 1n+n), Bw.Arm.es(Sl.Fields.let{}, 1n, l, es)}, k, Bw.Arm.l(Sl.Fields.let{}, 1n, l)), z, Bw.Arm.l(Sl.Fields.let{}, 1n, l), t, w, 0n, s, b))),
         Li.lin([Fi.Cls.r(z), b], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{60n}, Li.Ex.mul{9n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==}, {==}))
 
 # The case
@@ -326,16 +250,16 @@ def case.gen(gh: Sl.Gen, gm: Sl.Gen, only: Bool, +tr: Sl.Tree, +z: Fi.Cls, +l: N
 
 # the same in Flat, with any bound that has room
 def case.fits(rr: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +z: Fi.Cls, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +a: Fl.Atom, +j: List<&2, Word(8n)>, +r: Nat, +na: Nat, +b: Nat, +b1: Nat, +b2: Nat, +room: {Nat.is_le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(b1, b2)), b) == True{} : Bool}, +few: Lt(r, 16n), +ha: En.Near(Ft.Wd(n, es, a), na, l, Fi.Cls.r(z)),
-  +h1: Fi.Fits(rr, z, Nat.add(r, 1n+n), Arm.es(Arm.f(j, r), r, l, es), k, Arm.l(Arm.f(j, r), r, l), t, w, 0n, b1), h2: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Fi.Fits(next(bs, u), z, 1n+n, Con{Nt.Exp.loc{l}, es}, k, 1n+l, t, w, 0n, Nat.add(b2, Fi.Load(bs)))) ->
+  +h1: Fi.Fits(rr, z, Nat.add(r, 1n+n), Bw.Arm.es(Bw.Arm.f(j, r), r, l, es), k, Bw.Arm.l(Bw.Arm.f(j, r), r, l), t, w, 0n, b1), h2: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Fi.Fits(next(bs, u), z, 1n+n, Con{Nt.Exp.loc{l}, es}, k, 1n+l, t, w, 0n, Nat.add(b2, Fi.Load(bs)))) ->
   Fi.Fits(Fa.Flat.or(rr, next, ch => cm => Fl.Code.norm{a, Fl.Code.arm{Fl.Atom.loc{n}, j, r, ch, Fl.Code.stuck{}, cm}}), z, n, es, k, l, t, w, 0n, b):
   +c = Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Seen(Sl.Tree.named(j), Fi.Cls.r(z))))
   +v = Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))
-  Tw.or.fits(rr, next, ch => cm => Fl.Code.norm{a, Fl.Code.arm{Fl.Atom.loc{n}, j, r, ch, Fl.Code.stuck{}, cm}}, z, n, es, k, l, Nat.add(r, 1n+n), Arm.es(Arm.f(j, r), r, l, es), Arm.l(Arm.f(j, r), r, l), 1n+n, Con{Nt.Exp.loc{l}, es}, 1n+l, t, w, 0n, 0n, b, b1, b2, h1, h2,
-    s1 => s2 => g1 => g2 => Fi.stuck.fits(z, False{}, l, t, w, 0n, s2, b, ({==}, K.le.of_zero(Nat.mul(24n, l))), Li.lin([By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z)), s1, s2, b1, b2, na, Fi.Cls.r(z), v, b, Seen(Sl.Tree.named(j), Fi.Cls.r(z))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{96n}, Li.Ex.mul{10n, Li.Ex.v{6n}}}, Li.Ex.mul{3n, Li.Ex.v{5n}}}, Li.Ex.mul{2n, Li.Ex.v{9n}}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{8n}, {==}, ({==}, (Fi.load.of(Sl.Gen{Sl.Ins.stuck(), 0n}, z, Arm.l(Arm.f(j, r), r, l), t, w, 0n, s1, b1, g1), (Fi.load.of(Sl.Gen{Sl.Ins.stuck(), 0n}, z, 1n+l, t, w, 0n, s2, Nat.add(b2, s1), g2), (room, {==})))))),
+  Tw.or.fits(rr, next, ch => cm => Fl.Code.norm{a, Fl.Code.arm{Fl.Atom.loc{n}, j, r, ch, Fl.Code.stuck{}, cm}}, z, n, es, k, l, Nat.add(r, 1n+n), Bw.Arm.es(Bw.Arm.f(j, r), r, l, es), Bw.Arm.l(Bw.Arm.f(j, r), r, l), 1n+n, Con{Nt.Exp.loc{l}, es}, 1n+l, t, w, 0n, 0n, b, b1, b2, h1, h2,
+    s1 => s2 => g1 => g2 => Fi.stuck.fits(z, False{}, l, t, w, 0n, s2, b, ({==}, K.le.of_zero(Nat.mul(24n, l))), Li.lin([By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z)), s1, s2, b1, b2, na, Fi.Cls.r(z), v, b, Seen(Sl.Tree.named(j), Fi.Cls.r(z))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{96n}, Li.Ex.mul{10n, Li.Ex.v{6n}}}, Li.Ex.mul{3n, Li.Ex.v{5n}}}, Li.Ex.mul{2n, Li.Ex.v{9n}}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{8n}, {==}, ({==}, (Fi.load.of(Sl.Gen{Sl.Ins.stuck(), 0n}, z, Bw.Arm.l(Bw.Arm.f(j, r), r, l), t, w, 0n, s1, b1, g1), (Fi.load.of(Sl.Gen{Sl.Ins.stuck(), 0n}, z, 1n+l, t, w, 0n, s2, Nat.add(b2, s1), g2), (room, {==})))))),
     d1 => d2 => s1 => s2 => g1 => g2 =>
-      (%Equal.sym(Nt.Exp, En.At(1n+n, Con{Nt.Exp.loc{l}, es}, n), Nt.Exp.loc{l}, En.at.new(n, es, Nt.Exp.loc{l})) : Fi.Gen.fits(Sl.Gen.with(Sl.Gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, _, 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d1, env, k, m)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(d2, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, k, 1n+l), ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, d2, Fl.Atom.loc{n}, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), _), ch, co, cm)), 24n, d => Sl.Ins.norm(Ft.Wd(n, es, a), d)), z, l, t, w, 0n, s2, b);
+      (%Equal.sym(Nt.Exp, Bw.At(1n+n, Con{Nt.Exp.loc{l}, es}, n), Nt.Exp.loc{l}, Bw.at.new(n, es, Nt.Exp.loc{l})) : Fi.Gen.fits(Sl.Gen.with(Sl.Gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, _, 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d1, env, k, m)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(d2, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, k, 1n+l), ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, d2, Fl.Atom.loc{n}, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), _), ch, co, cm)), 24n, d => Sl.Ins.norm(Ft.Wd(n, es, a), d)), z, l, t, w, 0n, s2, b);
         Fi.gen.up(Sl.Gen.with(Sl.Gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, Nt.Exp.loc{l}, 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d1, env, k, m)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(d2, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, k, 1n+l), ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, d2, Fl.Atom.loc{n}, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), Nt.Exp.loc{l}), ch, co, cm)), 24n, d => Sl.Ins.norm(Ft.Wd(n, es, a), d)), z, l, t, w, 0n, s2, Nat.add(c, Nat.add(Nat.add(v, b1), b2)), b,
           case.gen(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, Nt.Exp.loc{l}, 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d1, env, k, m)), Sl.Code.gen(d2, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, k, 1n+l), Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, d2, Fl.Atom.loc{n}, j, r), Sl.Tree.named(j), z, l, t, w, j, r, Ft.Wd(n, es, a), na, s1, s2, Nat.add(v, b1), b2, few, ha,
             arm.fits(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, j, n, es, k, d1, z, l, t, w, s1, b1, (%Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : {Nat.is_le(_, 16n) == True{} : Bool}; K.lt.weak(r, 16n, few) : {Nat.is_le(Nat.add(r, 0n), 16n) == True{} : Bool}), tree.ok(j, r), g1), g2),
           Li.lin([c, v, b1, b2, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}, {==}, (room, {==})))
-        : Fi.Gen.fits(Sl.Gen.with(Sl.Gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, En.At(1n+n, Con{Nt.Exp.loc{l}, es}, n), 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d1, env, k, m)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(d2, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, k, 1n+l), ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, d2, Fl.Atom.loc{n}, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), En.At(1n+n, Con{Nt.Exp.loc{l}, es}, n)), ch, co, cm)), 24n, d => Sl.Ins.norm(Ft.Wd(n, es, a), d)), z, l, t, w, 0n, s2, b)))
+        : Fi.Gen.fits(Sl.Gen.with(Sl.Gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, Bw.At(1n+n, Con{Nt.Exp.loc{l}, es}, n), 1n+l, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, env => m => Sl.Code.gen(d1, env, k, m)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(d2, Sl.Env{1n+n, Con{Nt.Exp.loc{l}, es}}, k, 1n+l), ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, d2, Fl.Atom.loc{n}, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), Bw.At(1n+n, Con{Nt.Exp.loc{l}, es}, n)), ch, co, cm)), 24n, d => Sl.Ins.norm(Ft.Wd(n, es, a), d)), z, l, t, w, 0n, s2, b)))

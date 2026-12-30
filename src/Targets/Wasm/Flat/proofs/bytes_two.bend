@@ -16,6 +16,7 @@ import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 import ./bytes_flat.bend as Ft
+import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bwk
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
@@ -45,102 +46,10 @@ def within.two(+a: Nat, +m1: Nat, +m2: Nat, +z: Fi.Cls, +l: Nat, +l1: Nat, +l2: 
         Li.lin([y, g0, s2, c, b1, b2, x1, g1, x2, g2, s1], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{10n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{10n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, {==}, (Fi.imp.e(Fi.Go(z, e1, t, w), Nat.is_le(Nat.add(Nat.add(x1, g1), s1), b1), p4, Fi.go.less(z, e1, e, t, w, u1, g)), (Fi.imp.e(Fi.Go(z, e2, t, w), Nat.is_le(Nat.add(Nat.add(x2, g2), s2), Nat.add(b2, s1)), q4, Fi.go.less(z, e2, e, t, w, u2, g)), (Fi.imp.e(Fi.Go(z, e, t, w), Nat.is_le(Nat.add(y, g0), Nat.add(c, Nat.add(Nat.add(x1, g1), Nat.add(x2, g2)))), st, g), {==})))))))
 
 # the choice of Flat between two codes: when both are stuck, what holds of a stuck one is known
-def or.any(-A: Fl.Code -> Data, -B: Fl.Code -> Data, -P: Fl.Code -> Data, c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, a: A(c), b: B(d), x: @a: A(Fl.Code.stuck{}) -> @b: B(Fl.Code.stuck{}) -> P(Fl.Code.stuck{}), y: P(f(c, d))) -> P(Fa.Code.or(c, d, f)):
-  match c d:
-    case Fl.Code.stuck{} Fl.Code.stuck{}:
-      x(a, b)
-    case Fl.Code.stuck{} Fl.Code.op{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.push{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.open{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.split{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.unpair{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.pair{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.data{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.rfl{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.mat{_, _, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.norm{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.arm{_, _, _, _, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.more{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.num{_, _, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.ret{_}:
-      y
-    case Fl.Code.stuck{} Fl.Code.eval{_}:
-      y
-    case Fl.Code.stuck{} Fl.Code.app{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.apply{_, _, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.jump{_, _}:
-      y
-    case Fl.Code.stuck{} Fl.Code.min{_, _}:
-      y
-    case Fl.Code.op{_, _} _:
-      y
-    case Fl.Code.push{_, _, _} _:
-      y
-    case Fl.Code.open{_, _} _:
-      y
-    case Fl.Code.split{_, _, _} _:
-      y
-    case Fl.Code.unpair{_, _} _:
-      y
-    case Fl.Code.pair{_, _, _} _:
-      y
-    case Fl.Code.data{_, _} _:
-      y
-    case Fl.Code.rfl{_, _} _:
-      y
-    case Fl.Code.mat{_, _, _, _} _:
-      y
-    case Fl.Code.norm{_, _} _:
-      y
-    case Fl.Code.arm{_, _, _, _, _, _} _:
-      y
-    case Fl.Code.more{_, _, _} _:
-      y
-    case Fl.Code.num{_, _, _, _} _:
-      y
-    case Fl.Code.test{_, _, _, _, _} _:
-      y
-    case Fl.Code.len{_, _, _} _:
-      y
-    case Fl.Code.at{_, _, _, _, _} _:
-      y
-    case Fl.Code.put{_, _, _, _, _, _} _:
-      y
-    case Fl.Code.ret{_} _:
-      y
-    case Fl.Code.eval{_} _:
-      y
-    case Fl.Code.app{_, _, _} _:
-      y
-    case Fl.Code.apply{_, _, _} _:
-      y
-    case Fl.Code.jump{_, _} _:
-      y
-    case Fl.Code.min{_, _} _:
-      y
+def or.any(-A: Fl.Code -> Data, -B: Fl.Code -> Data, -P: Fl.Code -> Data, +c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, a: A(c), b: B(d), x: @a: A(Fl.Code.stuck{}) -> @b: B(Fl.Code.stuck{}) -> P(Fl.Code.stuck{}), y: P(f(c, d))) -> P(Fa.Code.or(c, d, f)):
+  Bwk.code.or.elim(P, c, d, f,
+    e1 => e2 => x((%e1 : A(_); a : A(Fl.Code.stuck{})), (%e2 : B(_); b : B(Fl.Code.stuck{}))),
+    +c0 => +d0 => e1 => e2 => (%e1 : P(f(_, d0)); %e2 : P(f(c, _)); y : P(f(c0, d0))))
 
 def or.of(rr: Fa.Flat, +d1: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, +z: Fi.Cls, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +n1: Nat, +es1: List<&2, Nt.Exp>, +l1: Nat, +n2: Nat, +es2: List<&2, Nt.Exp>, +l2: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +p1: Nat, +b: Nat, +b1: Nat, +b2: Nat, +s1: Nat, +h1: Fi.Gen.fits(Sl.Code.gen(d1, Sl.Env{n1, es1}, k, l1), z, l1, t, w, p1, s1, b1), +h2: Fi.Fits(rr, z, n2, es2, k, l2, t, w, p1, Nat.add(b2, s1)),
   st: @+s1: Nat -> @+s2: Nat -> @h1: Fi.Gen.fits(Sl.Gen{Sl.Ins.stuck(), 0n}, z, l1, t, w, p1, s1, b1) -> @h2: Fi.Gen.fits(Sl.Gen{Sl.Ins.stuck(), 0n}, z, l2, t, w, p1, s2, Nat.add(b2, s1)) -> Fi.Gen.fits(Sl.Gen{Sl.Ins.stuck(), 0n}, z, l, t, w, p, s2, b),
