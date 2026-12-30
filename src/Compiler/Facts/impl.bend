@@ -220,10 +220,13 @@ def Look.if(seen: Bool, k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
     case False{}:
       Look.of(Nm.Trie.get(Bk.Def, k, t))
 
-def Walk.seen(w: Walk, k: List<&2, Word(8n)>) -> Bool:
+def Walk.seen.at(w: Walk, k: List<&2, Word(8n)>, h: U32) -> Bool:
   match w:
     case Walk{seen, _, _, _}:
-      Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, seen))
+      Maybe.is_some(&2, Unit, Nm.Trie.hashed(Unit, k, seen, h))
+
+def Walk.seen(w: Walk, +k: List<&2, Word(8n)>) -> Bool:
+  Walk.seen.at(w, k, Nm.Name.hash(k))
 
 def Walk.look(w: Walk, +k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
   Look.if(Walk.seen(w, k), k, t)
@@ -509,12 +512,15 @@ def Stop.of(l: Maybe<&2, Link>) -> Stop:
     case None{}:
       Stop.none{}
 
-def Stop.if(seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
+def Stop.look(h: U32, seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
   match seen:
     case True{}:
       Stop.old{}
     case False{}:
-      Stop.of(Nm.Trie.get(Link, k, ls))
+      Stop.of(Nm.Trie.hashed(Link, k, ls, h))
+
+def Stop.if(seen: Bool, +k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
+  Stop.look(Nm.Name.hash(k), seen, k, ls)
 
 def Stop.runs(l: Stop) -> List<&2, List<&2, Word(8n)>>:
   match l:
@@ -523,14 +529,17 @@ def Stop.runs(l: Stop) -> List<&2, List<&2, Word(8n)>>:
     case _:
       Nil{}
 
-def Stop.enter(l: Stop, k: List<&2, Word(8n)>, w: Walk) -> Walk:
+def Stop.mark(+h: U32, l: Stop, k: List<&2, Word(8n)>, w: Walk) -> Walk:
   match l w:
     case Stop.new{_, _, rest} Walk{seen, out, more, ok}:
-      Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, seen), out, Names.join(rest, more), ok}
+      Walk{Nm.Trie.put(Unit, seen, h, h, k, Some{Unit{}}), out, Names.join(rest, more), ok}
     case Stop.old{} w0:
       w0
     case Stop.none{} w0:
       Walk.fail(w0)
+
+def Stop.enter(l: Stop, +k: List<&2, Word(8n)>, w: Walk) -> Walk:
+  Stop.mark(Nm.Name.hash(k), l, k, w)
 
 def Stop.leave(l: Stop, w: Walk) -> Walk:
   match l w:
@@ -546,8 +555,9 @@ def Links.go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ls: Nm.Trie<Link>, +w: W
     case 0n Con{_, _}:
       Walk.fail(w)
     case 1n++p Con{+k, rest}:
-      +l = Stop.if(Walk.seen(w, k), k, ls)
-      Links.go(1n+p, rest, ls, Stop.leave(l, Links.go(p, Stop.runs(l), ls, Stop.enter(l, k, w))))
+      +h = Nm.Name.hash(k)
+      +l = Stop.look(h, Walk.seen.at(w, k, h), k, ls)
+      Links.go(1n+p, rest, ls, Stop.leave(l, Links.go(p, Stop.runs(l), ls, Stop.mark(h, l, k, w))))
 
 def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Walk) -> Walk:
   match m w:
