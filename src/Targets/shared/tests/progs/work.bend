@@ -9,6 +9,10 @@ type Got is Data:
 type Two is Data:
   Two{a: Got, b: Got}
 
+# stands above one, so that both books of ../../../Pair/tests/gate.ts have their defs in the same order
+def two() -> U32:
+  2
+
 # what a leaf counts as. ../../../Pair/tests/gate.ts makes a second book, where it is 2
 def one() -> U32:
   1
@@ -91,7 +95,7 @@ def four(+d: Nat, +n: Nat, +i: U32) -> Got:
       leaf(n, i)
     case 1n+p:
       +j = U32.shln(i, 2n)
-      a b c e = four(p, n, j) four(p, n, U32.add(j, 1)) four(p, n, U32.add(j, 2)) four(p, n, U32.add(j, 3))
+      a b c e = four(p, n, j) four(p, n, U32.add(j, 1)) four(p, n, U32.add(j, two())) four(p, n, U32.add(j, 3))
       join(join(a, b), join(c, e))
 
 def shape(s: Nat, d: Nat, n: Nat, i: U32) -> Got:
