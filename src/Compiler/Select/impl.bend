@@ -1764,9 +1764,6 @@ def Exp.kept(+e: Nt.Exp, x: Nt.Exp) -> Nt.Exp:
 def Exp.scalar(+e: Nt.Exp, x: Nt.Exp) -> Nt.Exp:
   Exp.when(Nt.Test.data{}, e, Exp.any(), Nt.Exp.if{Nt.Test.ptr{}, e, Exp.any(), Nt.Exp.imm{Nt.Wd.nil{}}, Exp.arr(e, Nt.Exp.imm{Nt.Wd.nil{}}, x)})
 
-def Ins.both(a: Nt.Exp, b: Nt.Exp, n: Nat, k: Nt.Exp) -> Nt.Ins:
-  Nt.Ins.cell{Nt.Cell.ctor{Name.tuple(), 2n}, [a, b], Ins.give(Nt.Exp.loc{n}, k)}
-
 def Exp.num(e: Nt.Exp) -> Nt.Exp:
   Exp.one(Nt.Op.num{}, e)
 

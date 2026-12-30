@@ -151,13 +151,6 @@ def move.other(+old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Word(8n)>, +us: Nm
 # All users
 # ---------
 
-def all.good(js: List<&2, List<&2, Word(8n)>>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +s: Eg.Picked, +g: St.Good(s)) -> St.Good(Eg.Users.all(js, us, s)):
-  match js:
-    case Nil{}:
-      g
-    case Con{+j, +rest}:
-      all.good(rest, us, Eg.Picked.adds(Eg.Users.get(us, j), s), St.adds.good(Eg.Users.get(us, j), s, g))
-
 def all.keep(js: List<&2, List<&2, Word(8n)>>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +s: Eg.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Users.all(js, us, s)), k):
   match js:
     case Nil{}:

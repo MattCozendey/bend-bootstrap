@@ -16,9 +16,6 @@ import ./walk_val.bend as W
 import ./tree_num.bend as Tn
 import ./tree_flow.bend as Tf
 
-def No() -> Maybe<&2, Fl.Val>:
-  None{}
-
 # Numbers
 # -------
 

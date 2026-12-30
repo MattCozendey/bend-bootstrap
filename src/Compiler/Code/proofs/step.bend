@@ -14,12 +14,6 @@ import ./vals.bend as V
 # Tools
 # -----
 
-def T() -> K.Sort:
-  K.Sort.term{}
-
-def L() -> K.Sort:
-  K.Sort.list{}
-
 def bool.is(b: Bool) -> Type:
   match b:
     case True{}:

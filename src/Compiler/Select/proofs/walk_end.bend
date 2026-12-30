@@ -8,20 +8,12 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
-import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
-import ./sim_heap.bend as Sh
 import ./sim_val.bend as Sv
 import ./sim_end.bend as Sn
-import ./sim_call.bend as Sc
-import ./sim_atoms.bend as Sa
-import ./sim_op.bend as So
-import ./sim_ctor.bend as Ct
-import ./sim_array.bend as Ar
 import ./sim_tail.bend as Tl
-import ./walk_val.bend as W
 import ./walk_flow.bend as Wf
 
 # A return
@@ -63,25 +55,3 @@ def give(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +s: Fl.State, +v: Fl.Val, +
 
 # The pair of two values
 # ----------------------
-
-def pair.good(+a: Fl.Val, +b: Fl.Val, ta: Ss.T(Fl.Val.is_term(a)), ga: Ss.T(Re.Val.is_good(a, Re.Place.value{})), tb: Ss.T(Fl.Val.is_term(b)), gb: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(W.Both(a, b), Re.Place.value{})):
-  Ct.ctor.good(Sl.Name.tuple(), Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, {==}, Ct.two.good(a, b, ta, ga, tb, gb))
-
-def pair.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +s: Fl.State, +a: Fl.Val, +b: Fl.Val, +n: Nat, +l: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +room: Ss.Here.room(h, 2n), +wa: Nt.Wd, +wb: Nt.Wd, +wk: Nt.Wd,
-  +ta: Ss.T(Fl.Val.is_term(a)), +ga: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), r: Returns(x, s, W.Both(a, b), fs),
-  +data: {Nt.Wd.all_data([wa, wb]) == Fl.Val.is_data.go(Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, True{}) : Bool}, +w: Nt.Wd, +i: Ss.Here, +new: {Nt.Wds.get(Nt.Wds.snoc(ls, w), n) == Some{w} : Maybe<&2, Nt.Wd>}, +low: {Nt.Wds.get(Nt.Wds.snoc(ls, w), l) == Some{wk} : Maybe<&2, Nt.Wd>},
-  live: Ss.Here.live(x, i), +after: Ss.Here.after(2n, h, i), +holds: Ss.Here.holds(i, Gc.Tree.cell{Nt.Cell.ctor{Sl.Name.tuple(), 2n}, Nt.Wd.all_data([wa, wb]), Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b))}, w)) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Nt.Ins.run(p, Sl.Ins.give(Nt.Exp.loc{n}, Nt.Exp.loc{l}), Nt.Wds.snoc(ls, w), Ss.Here.state(i), Ss.Fix.fs(x))):
-  +hv = {(%data : Ss.Here.holds(i, Gc.Tree.cell{Nt.Cell.ctor{Sl.Name.tuple(), 2n}, _, Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b))}, w); holds) : Ss.Here.holds(i, Re.Tree.of(W.Both(a, b)), w)}
-  give(x, fine, p, s, W.Both(a, b), Nt.Exp.loc{n}, Nt.Exp.loc{l}, Nt.Wds.snoc(ls, w), i, (live, Sh.room.after(2n, h, i, after, 0n, room)), w, Ar.loc.exp(i, n, Nt.Wds.snoc(ls, w), w, new), hv, {==}, pair.good(a, b, ta, ga, tb, gb), fs, gf, wk, Ar.loc.exp(i, l, Nt.Wds.snoc(ls, w), wk, low), Sh.keep(2n, h, i, after, Re.Frames.tree(fs), wk, hk), r,
-    Sv.tree.word(Re.Tree.of(W.Both(a, b)), i, w, {==}, hv))
-
-def pair(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +s: Fl.State, +a: Fl.Val, +b: Fl.Val, +ea: Nt.Exp, +eb: Nt.Exp, +n: Nat, +l: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +wa: Nt.Wd, +wb: Nt.Wd, +wk: Nt.Wd,
-  +ea2: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{wa} : Maybe<&2, Nt.Wd>}, +eb2: {Nt.State.exp(Ss.Here.state(h), eb, ls) == Some{wb} : Maybe<&2, Nt.Wd>}, new: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), n) == Some{w} : Maybe<&2, Nt.Wd>}, low: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), l) == Some{wk} : Maybe<&2, Nt.Wd>},
-  +ha: Ss.Here.holds(h, Re.Tree.of(a), wa), +hb: Ss.Here.holds(h, Re.Tree.of(b), wb), +ta: Ss.T(Fl.Val.is_term(a)), +ga: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +tb: Ss.T(Fl.Val.is_term(b)), +gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk),
-  +r: Returns(x, s, W.Both(a, b), fs)) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Nt.Ins.run(p, Sl.Ins.both(ea, eb, n, Nt.Exp.loc{l}), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  +all = So.all.two(h, Re.Tree.of(a), Re.Tree.of(b), wa, wb, ha, hb)
-  Sa.cell.use(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Nt.Cell.ctor{Sl.Name.tuple(), 2n}, [ea, eb], Sl.Ins.give(Nt.Exp.loc{n}, Nt.Exp.loc{l}), ls, h, Ss.Fix.fs(x), [wa, wb], Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), Sc.exps.con(h, ea, [eb], ls, wa, [wb], ea2, Sc.exps.one(h, eb, ls, wb, eb2)),
-    Sh.cell(x, fine, h, live, Nt.Cell.ctor{Sl.Name.tuple(), 2n}, [wa, wb], Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), all, Ct.ctor.shape(Sl.Name.tuple(), 2n, [wa, wb], {==}, {==}, {==}), room),
-    +w => +i => live2 => after => holds => pair.at(x, fine, p, s, a, b, n, l, ls, h, room, wa, wb, wk, ta, ga, tb, gb, fs, gf, hk, r, Sa.all.data(h, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, [wa, wb], Ct.two.good(a, b, ta, ga, tb, gb), all), w, i, new(w), low(w), live2, after, holds))

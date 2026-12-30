@@ -27,9 +27,6 @@ import ../../../../Compiler/Build/proofs/kit.bend as K
 import ./walk_label.bend as Lb
 import ./walk_codes.bend as Cd
 
-def Bs() -> Data:
-  List<&2, Word(8n)>
-
 def Got.named() -> Data:
   Maybe<&2, Dc.Wasm.Decoded<List<&2, Sp.Named>>>
 

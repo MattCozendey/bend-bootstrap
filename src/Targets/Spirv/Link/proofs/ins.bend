@@ -632,10 +632,6 @@ def prog_env.top1(+ev: Env, +m: Mm.Buffers, henv: Env.pe(ev, m)) -> Li.Le(1n, En
 def env_ok.top1(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m, d)) -> Li.Le(1n, Env.top(ev)):
   prog_env.top1(ev, m, env_ok.pe(ev, cl, m, d, eo))
 
-def prog_env.fits24(+ev: Env, +m: Mm.Buffers, henv: Env.pe(ev, m)) -> {N.fits(24n, Env.top(ev)) == True{} : Bool}:
-  (_, (_, (h24, _))) = henv
-  h24
-
 def env_ok.bools(+ev: Env) -> Ln.Bools(Ex.Nums.ls(Env.n(ev))):
   Ln.bools.ok(Env.ls(ev))
 

@@ -151,10 +151,6 @@ def both.other(+u: Tb.Tab(), +x: Em.Instr, +rest: List<&2, Em.Instr>, hb: {Tk.In
 def both(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Toks.in(Tk.toks(xs, ts), u)) -> K.P2(Names(xs, u), Lo.Toks.in(ts, u)):
   Tk.Code.ind(~Tb.Tab(), ~Both.P, ~both.nil, ~both.if, ~both.when, ~both.loop, ~both.other, u, xs, ts, h)
 
-# what comes after the tokens of a code
-def later(+xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Toks.in(Tk.toks(xs, ts), u)) -> Lo.Toks.in(ts, u):
-  K.p2.snd(Names(xs, u), Lo.Toks.in(ts, u), both(xs, ts, u, h))
-
 # the labels of a code are those of its tokens
 def names(+xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Toks.in(Tk.toks(xs, ts), u)) -> Names(xs, u):
   K.p2.fst(Names(xs, u), Lo.Toks.in(ts, u), both(xs, ts, u, h))

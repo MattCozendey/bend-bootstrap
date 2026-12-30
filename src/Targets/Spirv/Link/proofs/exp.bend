@@ -264,12 +264,6 @@ def peel.steps(ss: List<&2, Cd.Step>, +h: U32, +k: U32, +r: Cd.Out) -> Peel(Cd.S
 def peel.exp(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) -> Peel(Cd.Exp.put(e, d, t, r), r):
   peel.prefix(Cd.Exp.put(e, d, t, r), r, Pf.oe.exp(e, d, t, r))
 
-def peel.field(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) -> Peel(Cd.Field.put(s, i, x, d, r), r):
-  peel.prefix(Cd.Field.put(s, i, x, d, r), r, Pf.oe.field(s, i, x, d, r))
-
-def peel.need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out) -> Peel(Cd.Exp.need(e, ok, t, r), r):
-  peel.prefix(Cd.Exp.need(e, ok, t, r), r, Pf.oe.need(e, ok, t, r))
-
 # Nat.max and Out.top monotonicity
 # --------------------------------
 
@@ -4851,13 +4845,6 @@ def TestVal1(+o: Nt.Test, +n: Re.Nums) -> Type:
   Re.Is(n, xw, xl, xh) -> Re.Is(n, yw, yl, yh) ->
   {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>} ->
   StepsEval(Cd.Test.steps(o, xr, yr), n, m, fp, top, res)
-
-# Universal aliases for single-node callers
-def OpTurn(+n: Re.Nums) -> Type:
-  @+o: Nt.Op -> OpTurn1(o, n)
-
-def TestVal(+n: Re.Nums) -> Type:
-  @+o: Nt.Test -> TestVal1(o, n)
 
 # Structural witness tree matching e (affine-safe: each node consumes its witness at most once)
 def ExpWits(e: Nt.Exp, +n: Re.Nums) -> Type:

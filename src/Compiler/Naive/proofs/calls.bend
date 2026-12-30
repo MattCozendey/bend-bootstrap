@@ -147,24 +147,3 @@ def def.data(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8
 # --------------------
 #
 # A session goes on with a part of the last value: the k of its Do{req, k}.
-
-def t.q(t: Bk.Term, d: Bk.Quan) -> Bk.Quan:
-  match t:
-    case Bk.Term.Tup{q, _, _}:
-      q
-    case _:
-      d
-
-def t.a(t: Bk.Term, d: Bk.Term) -> Bk.Term:
-  match t:
-    case Bk.Term.Tup{_, a, _}:
-      a
-    case _:
-      d
-
-def t.b(t: Bk.Term, d: Bk.Term) -> Bk.Term:
-  match t:
-    case Bk.Term.Tup{_, _, b}:
-      b
-    case _:
-      d

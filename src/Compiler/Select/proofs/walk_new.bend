@@ -42,7 +42,6 @@ import ./walk_runs.bend as Rn
 import ./walk_row.bend as Rw
 import ./walk_test.bend as Wx
 import ./walk_wrong.bend as Wr
-import ./walk_go.bend as Go
 import ./walk_fast.bend as Fa
 
 # Tests

@@ -18,9 +18,7 @@ import ../../Link/proofs/num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
 import ../../Link/proofs/num_edit.bend as E
 import ../../../shared/proofs/label_cells.bend as La
-import ../../Link/proofs/num_first.bend as Fi
 import ./status_code.bend as Sc
-import ./status_labs.bend as Sb
 import ../../../../Shared/proofs/order.bend as Ord
 
 def Len(ks: La.Names()) -> Nat:
@@ -192,12 +190,6 @@ def of.len(os: La.Ops()) -> {Len(La.Of(os)) == List.length(&2, La.Op, os) : Nat}
         {Len(La.Of(head <> tail)) == 1n+_ : Nat}
       {==}
 
-# FACT: n operations give at most n labels that are not the first with their bits
-def linear(+os: La.Ops()) -> {Nat.is_le(Len(Lb.Labels.others(La.Run(os))), List.length(&2, La.Op, os)) == True{} : Bool}:
-  +js = Lb.Labels.others(La.Run(os))
-  %of.len(os) : {Nat.is_le(Len(js), _) == True{} : Bool}
-  pigeon(js, La.Of(os), La.others.is(os), others.here(js, os, S.self.all(~La.Name(), ~Lb.Name.cmp, ~La.name.flip, ~La.name.trans, ~La.name.refl, js, La.others.is(os))))
-
 # The objects of a program
 # ------------------------
 
@@ -208,24 +200,3 @@ def Labs(ps: List<&2, Nb.Part>) -> Nat:
       0n
     case Con{Nb.Part{_, o}, rest}:
       Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Labs(rest))
-
-def parts.len(ps: List<&2, Nb.Part>, +r: La.Ops()) -> {Nat.is_le(List.length(&2, La.Op, Fi.Parts.ops(ps, r)), Nat.add(Labs(ps), List.length(&2, La.Op, r))) == True{} : Bool}:
-  match ps:
-    case Nil{}:
-      K.le.refl(List.length(&2, La.Op, r))
-    case Con{Nb.Part{_, +o}, +rest}:
-      +t = Lk.Obj.labels(o)
-      +c = Sc.Trie.count(Ob.Place, t)
-      +n = List.length(&2, La.Op, r)
-      +x = List.length(&2, La.Op, Fi.Parts.ops(rest, La.More(Ob.Place, t, r)))
-      Li.lin([x, Labs(rest), c, n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, ((%Sb.ops.len(t, r) : {Nat.is_le(x, Nat.add(Labs(rest), _)) == True{} : Bool}; parts.len(rest, La.More(Ob.Place, t, r))), {==}))
-
-# FACT: a program with the runtime rt and the parts ps
-def others(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Nat.is_le(Len(Lb.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, ps)))), Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Labs(ps))) == True{} : Bool}:
-  +os = Fi.Program.ops(rt, ps)
-  +t = Lk.Obj.labels(rt)
-  +c = Sc.Trie.count(Ob.Place, t)
-  +q = Fi.Parts.ops(ps, Nil{})
-  +x = Len(Lb.Labels.others(La.Run(os)))
-  %Equal.sym(Lb.Labels, Lk.Linked.labels(Nb.Parts.linked(rt, ps)), La.Run(os), Fi.first.labels(rt, ps)) : {Nat.is_le(Len(Lb.Labels.others(_)), Nat.add(c, Labs(ps))) == True{} : Bool}
-  Li.lin([x, c, List.length(&2, La.Op, q), Labs(ps)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, ((%Sb.ops.len(t, q) : {Nat.is_le(x, _) == True{} : Bool}; linear(os)), (parts.len(ps, Nil{}), {==})))

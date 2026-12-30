@@ -26,9 +26,6 @@ import ./walk_read.bend as Rd
 import ./walk_zip.bend as Zp
 import ./walk_secs.bend as Se
 
-def Bs() -> Data:
-  List<&2, Word(8n)>
-
 # The reader
 # ----------
 

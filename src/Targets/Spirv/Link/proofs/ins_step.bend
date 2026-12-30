@@ -822,9 +822,6 @@ def out.top.call.ge(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat,
 def out.top.ins_code.ge(+c: Nt.Ins, +n: Nat, +r: Cd.Out) -> Li.Le(Ex.Out.top(r), Ex.Out.top(Cd.Ins.code(c, n, r))):
   oe.top(Cd.Ins.code(c, n, r), r, oe.ins_code(c, n, r))
 
-def peel.call(+es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out) -> Ex.Peel(Cd.Call.put(es, f, d, i, t, r), r):
-  oe.peel(Cd.Call.put(es, f, d, i, t, r), r, oe.call(es, f, d, i, t, r))
-
 def peel.grow(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out) -> Ex.Peel(Cd.Grow.put(b, x, d, t, r), r):
   oe.peel(Cd.Grow.put(b, x, d, t, r), r, oe.grow(b, x, d, t, r))
 
@@ -833,9 +830,6 @@ def peel.ins_code(+c: Nt.Ins, +n: Nat, +r: Cd.Out) -> Ex.Peel(Cd.Ins.code(c, n, 
 
 def iwo.drop_ins_code(+c: Nt.Ins, +t: Nat, +r: Cd.Out, +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(Cd.Ins.code(c, t, r)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
   oe.iwo(Cd.Ins.code(c, t, r), r, oe.ins_code(c, t, r), n, hi)
-
-def iwo.drop_need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
-  oe.iwo(Cd.Exp.need(e, ok, t, r), r, oe.need(e, ok, t, r), n, hi)
 
 def iwo.drop_call(+es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(Cd.Call.put(es, f, d, i, t, r)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
   oe.iwo(Cd.Call.put(es, f, d, i, t, r), r, oe.call(es, f, d, i, t, r), n, hi)
@@ -6217,49 +6211,6 @@ def ret.code5(+n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt
     exp.need.of_code(e, True{}, t, r1, n, top, two, ws_m, gs_r, pg, U32.to_nat(most), Nil{}, vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, we, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv,
       Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most, hsi), hvs_t, ht_top, htop_o, hsp, hbool, hu, hv, hoke, ev,
       Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most, hsi), hb, at))
-
-def go.far5.of(+n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +kn: Nat, +rxs: List<&2, Cd.Instr>, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +io: Sp.Streams, +most: U32,
-  +hsi: Ic.StateInv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  hs: Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m0 => Sigma<&2, &2, U32, kc2 =>
-    K.P2(L.Le(k0, 2n),
-      K.P2(Bl.Same3(m, m0),
-        K.P2(Ct.Same125(m, m0),
-          K.P2(Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2),
-            K.P2(Sp.Inv(n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m0),
-              Sp.InFrame(Md.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io))))))>>>) ->
-  Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m0 => Sigma<&2, &2, U32, kc2 =>
-    K.P2(L.Le(k0, 2n),
-      K.P2(Bl.Same3(m, m0),
-        K.P2(Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2),
-          K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m0, most),
-            Sp.InFrame(Md.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io)))))>>>:
-  (+k0, (+m0, (+kc2, (hk0, (s3, (s125, (hb2, (hi2, at2)))))))) = hs
-  (k0, (m0, (kc2, (hk0, (s3, (hb2, (state_inv.of_same125(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, vs, cs, cs, bank, bank, m, m0, most, s125, hi2, hsi), at2)))))))
-
-def go.far5(+n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +kn: Nat, +cnt: U32, +top_r: Nat, +rxs: List<&2, Cd.Instr>, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +io: Sp.Streams, +most: U32,
-  +ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, rxs)) : U32},
-  +hle: Li.Le(kn, List.length(&2, Cd.Instr, rxs)),
-  +htop: Li.Le(1n, top), +hvs: Li.Le(Nv.Wds.length(vs), top),
-  +hsp: Li.Le(1n+Fr.Depth(cs), 16n),
-  +hsi: Ic.StateInv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  hb: Bl.Block(Ex.Out.xs(Cd.Go(U32.from_nat(kn), Cd.Out{cnt, top_r, rxs})), n, m, pc, kc),
-  at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io)) ->
-  Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m0 => Sigma<&2, &2, U32, kc2 =>
-    K.P2(L.Le(k0, 2n),
-      K.P2(Bl.Same3(m, m0),
-        K.P2(Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2),
-          K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m0, most),
-            Sp.InFrame(Md.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io)))))>>>:
-  go.far5.of(n, top, two, ws_m, gs_r, pg, vs, cs, bank, kn, rxs, c, m, pc, acc, io, most, hsi,
-    Ct.go.far(n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, kn, cnt, top_r, rxs, c, m, pc, kc, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most,
-      ecnt, hle, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hvs, hsp,
-      Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at))
 
 # ======================================================================================
 # Section 5: Single-Instruction `StateInv` Adapters for `ins.bend`

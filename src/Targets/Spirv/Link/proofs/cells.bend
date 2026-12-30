@@ -2851,9 +2851,6 @@ def wd.flagged.bit4(w: Nt.Wd, n: Re.Nums, +lo: U32, +hi: U32,
     case Nt.Wd.raw{_} _ hf0 _:
       K.ff({U32.and(hi, 16) == 0 : U32}, hf0)
 
-def word.adc.zero(n: Nat, w: Word(n)) -> {Word.adc(n, w, Word.zero(n), False{}, False{}) == w : Word(n)}:
-  Wd.adc.zero(n, w)
-
 # Adding 16 cannot carry into the high bits if the data flag was clear.
 def flags.set(+w: Word(4n), +r: Word(27n)) ->
   {U32.add(U32{Wd.cat(4n, 28n, w, WCon{False{}, r})}, 16) == U32{Wd.cat(4n, 28n, w, WCon{True{}, r})} : U32}:

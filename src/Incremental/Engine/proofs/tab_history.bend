@@ -129,9 +129,6 @@ def keep.rest(-P: Ob.Obj -> Nm.Trie<Bk.Def> -> Bd.Known -> Nm.Trie<Co.Picked> ->
 def keep.defs(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.defs(Eg.Engine.keep(o, s, j, st)) == Eg.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   keep.rest(rt => ds => kn => ws => {ds == Eg.Engine.defs(st) : Nm.Trie<Bk.Def>}, o, s, j, st, {==})
 
-def keep.known(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.known(Eg.Engine.keep(o, s, j, st)) == Eg.Engine.known(st) : Bd.Known}:
-  keep.rest(rt => ds => kn => ws => {kn == Eg.Engine.known(st) : Bd.Known}, o, s, j, st, {==})
-
 def made.rest(-P: Ob.Obj -> Nm.Trie<Bk.Def> -> Bd.Known -> Nm.Trie<Co.Picked> -> Data, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, +p: P(Eg.Engine.runtime(st), Eg.Engine.defs(st), Eg.Engine.known(st), Eg.Engine.lookers(st))) ->
   P(Eg.Engine.runtime(Op.Got.state(Eg.Engine.made(st, s, k))), Eg.Engine.defs(Op.Got.state(Eg.Engine.made(st, s, k))), Eg.Engine.known(Op.Got.state(Eg.Engine.made(st, s, k))), Eg.Engine.lookers(Op.Got.state(Eg.Engine.made(st, s, k)))):
   made.case(x => P(Eg.Engine.runtime(x), Eg.Engine.defs(x), Eg.Engine.known(x), Eg.Engine.lookers(x)), s, k, st, p, +o => f => e => keep.rest(P, o, s, k, st, p))

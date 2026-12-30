@@ -15,15 +15,6 @@ def bool(b: Bool) -> C.Pl(Sp.T.bool(b)):
     case False{}:
       {==}
 
-def cmp(c: Cmp) -> C.Pl(Sp.T.cmp(c)):
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
-
 def nat(n: Nat) -> C.Pl(Sp.T.nat(n)):
   match n:
     case 0n:

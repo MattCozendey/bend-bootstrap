@@ -8,7 +8,6 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as Wd
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
@@ -141,10 +140,6 @@ def buffers.with.same(m: Mm.Buffers, +b: U32, +x: Mm.Buffer,
 
 def nat.lt.le.inv(+a: Nat, +b: Nat, h: Li.Le(1n+a, b)) -> Li.Le(a, b):
   Li.le([a, b], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (h, Unit{}), {==})
-
-def u32.le.of.nat(+a: U32, +b: U32, h: Li.Le(U32.to_nat(a), U32.to_nat(b))) -> {U32.is_le(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_le(a, b), Nat.is_le(U32.to_nat(a), U32.to_nat(b)), Na.le.to(a, b)) : {_ == True{} : Bool}
-  h
 
 def u32.inc.eq.add1(+x: U32) -> {U32.inc(x) == U32.add(x, 1) : U32}:
   +nx = U32.to_nat(x)

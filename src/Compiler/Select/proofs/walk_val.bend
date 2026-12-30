@@ -13,7 +13,6 @@ import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
-import ../../../Shared/proofs/u32.bend as U321
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -108,7 +107,3 @@ def half.double(n: Nat) -> {Q.half(Nat.double(n)) == n : Nat}:
 
 def Fits(+n: Nat) -> Data:
   T(N.fits(32n, n))
-
-def shr.size(+p: Nat, h: Fits(Size(1n+p))) -> {U32.shr(U.U(Size(1n+p))) == U.U(Size(p)) : U32}:
-  %half.double(Size(p)) : {U32.shr(U.U(Size(1n+p))) == U.U(_) : U32}
-  U321.shr.half(Size(1n+p), h)

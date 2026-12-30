@@ -5,7 +5,6 @@
 # gets to a return of the value that this function gives.
 
 import Base
-import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
@@ -16,7 +15,6 @@ import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/arr_tree.bend as At
 import ./walk_val.bend as W
-import ../../../Shared/proofs/u32.bend as U321
 
 # Steps
 # -----
@@ -201,183 +199,18 @@ def set.leaf.wrong(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +el
 # Numbers
 # -------
 
-def Half(+n: Nat) -> Nat:
-  Q.half(n)
-
-def is.low(+i: Nat, +k: Nat) -> Bool:
-  Nat.is_lt(i, Half(W.Size(k)))
-
-def low.lt(+i: Nat, +p: Nat, +fi: W.Fits(i), +f: W.Fits(W.Size(p))) -> {U32.is_lt(U.U(i), U32.shr(U.U(W.Size(p)))) == is.low(i, p) : Bool}:
-  %Equal.sym(U32, U32.shr(U.U(W.Size(p))), U.U(Half(W.Size(p))), U321.shr.half(W.Size(p), f)) : {U32.is_lt(U.U(i), _) == is.low(i, p) : Bool}
-  U321.lt.nat(i, Half(W.Size(p)), fi, N.fits.le(32n, Half(W.Size(p)), W.Size(p), Q.half.le(W.Size(p)), f))
-
-def get.low.n(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +ty: Fl.Val, +p: Nat, +i: Nat, +fs: List<&2, Fl.Frame>, +find: Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)), +f: W.Fits(W.Size(1n+p)), +fp: W.Fits(W.Size(p)), +fi: W.Fits(i)) ->
-  {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(True{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(i)}, E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}:
-  +one = W.shr.size(p, f)
-  %low.lt(i, p, fi, fp) : {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(True{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(i)}, E1(Fl.Val.bool(_), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  %one : {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(True{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{_}, E1(Fl.Val.u32{U.U(i)}, E1(Fl.Val.bool(U32.is_lt(U.U(i), U32.shr(_))), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  get.low(bs, h, l, r, x, y, ty, U.U(W.Size(1n+p)), U.U(i), fs, find)
-
-def get.high.n(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +ty: Fl.Val, +p: Nat, +i: Nat, +fs: List<&2, Fl.Frame>, +find: Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)), +f: W.Fits(W.Size(1n+p)), +fp: W.Fits(W.Size(p)), +le: W.T(Nat.is_le(W.Size(p), i)), +fj: W.Fits(Nat.sub(i, W.Size(p)))) ->
-  {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(False{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(Nat.sub(i, W.Size(p)))}, E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}:
-  +one = W.shr.size(p, f)
-  %low.lt(Nat.sub(i, W.Size(p)), p, fj, fp) : {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(False{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(Nat.sub(i, W.Size(p)))}, E1(Fl.Val.bool(_), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  %U.sub(i, W.Size(p), le) : {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(False{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{_}, E1(Fl.Val.bool(U32.is_lt(_, U32.shr(U.U(W.Size(p))))), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  %one : {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(False{}), Fl.Val.nil{}))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{_}, E1(Fl.Val.u32{U32.sub(U.U(i), _)}, E1(Fl.Val.bool(U32.is_lt(U32.sub(U.U(i), _), U32.shr(_))), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  get.high(bs, h, l, r, x, y, ty, U.U(W.Size(1n+p)), U.U(i), fs, find)
-
-def set.low.n(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +ty: Fl.Val, +p: Nat, +i: Nat, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +find: Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)), +f: W.Fits(W.Size(1n+p)), +fp: W.Fits(W.Size(p)), +fi: W.Fits(i)) ->
-  {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(True{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(i)}, E1(v, E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{})))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}:
-  +one = W.shr.size(p, f)
-  %low.lt(i, p, fi, fp) : {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(True{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(i)}, E1(v, E1(Fl.Val.bool(_), Fl.Val.nil{})))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  %one : {Fl.State.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(True{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(x, E1(Fl.Val.u32{_}, E1(Fl.Val.u32{U.U(i)}, E1(v, E1(Fl.Val.bool(U32.is_lt(U.U(i), U32.shr(_))), Fl.Val.nil{})))))), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  set.low(bs, h, l, r, x, y, ty, U.U(W.Size(1n+p)), U.U(i), v, fs, find)
-
-def set.high.n(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +ty: Fl.Val, +p: Nat, +i: Nat, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +find: Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)), +f: W.Fits(W.Size(1n+p)), +fp: W.Fits(W.Size(p)), +fi: W.Fits(i), +le: W.T(Nat.is_le(W.Size(p), i)), +fj: W.Fits(Nat.sub(i, W.Size(p)))) ->
-  {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(False{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(Nat.sub(i, W.Size(p)))}, E1(v, E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}:
-  +one = W.shr.size(p, f)
-  %low.lt(Nat.sub(i, W.Size(p)), p, fj, fp) : {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(False{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{U.U(Nat.sub(i, W.Size(p)))}, E1(v, E1(Fl.Val.bool(_), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  %U.sub(i, W.Size(p), le) : {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(False{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{U.U(W.Size(p))}, E1(Fl.Val.u32{_}, E1(v, E1(Fl.Val.bool(U32.is_lt(_, U32.shr(U.U(W.Size(p))))), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  %one : {Fl.State.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Node(x, y), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(False{}), Fl.Val.nil{})))))), fs}}) == Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(y, E1(Fl.Val.u32{_}, E1(Fl.Val.u32{U32.sub(U.U(i), _)}, E1(v, E1(Fl.Val.bool(U32.is_lt(U32.sub(U.U(i), _), U32.shr(_))), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(x, E1(ty, Fl.Val.nil{}))}, fs}}} : Fl.Step}
-  set.high(bs, h, l, r, x, y, ty, U.U(W.Size(1n+p)), U.U(i), v, fs, find)
-
 # All levels
 # ----------
-
-def le.double(n: Nat) -> W.T(Nat.is_le(n, Nat.double(n))):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      K.le.trans(1n+p, 1n+Nat.double(p), 2n+Nat.double(p), le.double(p), L.le.up(1n, 1n+Nat.double(p)))
-
-def fits.half(+p: Nat, +f: W.Fits(W.Size(1n+p))) -> W.Fits(W.Size(p)):
-  N.fits.le(32n, W.Size(p), W.Size(1n+p), le.double(W.Size(p)), f)
 
 # i is less than n
 def Lt(+i: Nat, +n: Nat) -> Data:
   W.T(Nat.is_le(1n+i, n))
-
-def fits.lt(+i: Nat, +n: Nat, h: Lt(i, n), f: W.Fits(n)) -> W.Fits(i):
-  N.fits.le(32n, i, n, K.le.trans(i, 1n+i, n, L.le.up(1n, i), h), f)
 
 # the place in the second half
 def rest.lt(+i: Nat, +n: Nat, +le: W.T(Nat.is_le(n, i)), h: Lt(i, Nat.double(n))) -> Lt(Nat.sub(i, n), n):
   +j = Nat.sub(i, n)
   +e = {K.le.sub(n, i, le) : {Nat.add(n, j) == i : Nat}}
   L.le.less(n, 1n+j, n, (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : W.T(Nat.is_le(_, Nat.add(n, n))); %Equal.sym(Nat, Nat.add(n, j), i, e) : W.T(Nat.is_le(1n+_, Nat.add(n, n))); %At.double.add(n) : W.T(Nat.is_le(1n+i, _)); h))
-
-def z.eq(+i: Nat, +p: Nat) -> {is.low(i, 1n+p) == Nat.is_lt(i, W.Size(p)) : Bool}:
-  Equal.cong(Nat, Bool, x => Nat.is_lt(i, x), Half(W.Size(1n+p)), W.Size(p), W.half.double(W.Size(p)))
-
-def at.if(b: Bool, +x: Fl.Val, +y: Fl.Val, a: K.P2(W.T(Fl.Val.is_term(x)), W.T(Fl.Val.is_data(x))), c: K.P2(W.T(Fl.Val.is_term(y)), W.T(Fl.Val.is_data(y)))) -> K.P2(W.T(Fl.Val.is_term(W.At.if(b, x, y))), W.T(Fl.Val.is_data(W.At.if(b, x, y)))):
-  match b:
-    case True{}:
-      a
-    case False{}:
-      c
-
-def at.term(k: Nat, t: Lf.Leaf<Fl.Val>, +i: Nat, +ist: W.T(W.Tr.is(k, t))) -> K.P2(W.T(Fl.Val.is_term(W.Tr.at(k, t, i))), W.T(Fl.Val.is_data(W.Tr.at(k, t, i)))):
-  match k t:
-    case 0n Lf.Leaf.one{+e}:
-      (K.and.l(Fl.Val.is_term(e), Fl.Val.is_data(e), ist), K.and.r(Fl.Val.is_term(e), Fl.Val.is_data(e), ist))
-    case 1n+(+p) Lf.Leaf.two{+x, +y}:
-      at.if(Nat.is_lt(i, Nt.Flat.size(p)), W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, Nt.Flat.size(p))), at.term(p, x, i, K.and.l(W.Tr.is(p, x), W.Tr.is(p, y), ist)), at.term(p, y, Nat.sub(i, Nt.Flat.size(p)), K.and.r(W.Tr.is(p, x), W.Tr.is(p, y), ist)))
-    case 0n Lf.Leaf.two{+x, +y}:
-      K.ff(K.P2(W.T(Fl.Val.is_term(W.Tr.at(0n, Lf.Leaf.two{x, y}, i))), W.T(Fl.Val.is_data(W.Tr.at(0n, Lf.Leaf.two{x, y}, i)))), ist)
-    case 1n+(+p) Lf.Leaf.one{+e}:
-      K.ff(K.P2(W.T(Fl.Val.is_term(W.Tr.at(1n+p, Lf.Leaf.one{e}, i))), W.T(Fl.Val.is_data(W.Tr.at(1n+p, Lf.Leaf.one{e}, i)))), ist)
-
-def term.of(+k: Nat, +t: Lf.Leaf<Fl.Val>, +i: Nat, +ist: W.T(W.Tr.is(k, t))) -> W.T(Fl.Val.is_term(W.Tr.at(k, t, i))):
-  K.p2.fst(W.T(Fl.Val.is_term(W.Tr.at(k, t, i))), W.T(Fl.Val.is_data(W.Tr.at(k, t, i))), at.term(k, t, i, ist))
-
-# a return of a half to its frame
-def back.low(+bs: List<&2, Fl.Block>, +l: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +el: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +tx: W.T(Fl.Val.is_term(x)), +ty2: W.T(Fl.Val.is_term(y)), +te: W.T(Fl.Val.is_term(el)), +find: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +t: Fl.Step,
-  r: Reach(bs, t, W.Both(x, el), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs})) -> Reach(bs, t, W.Both(Halves(True{}, x, y), el), fs):
-  reach.back(bs, t, W.Both(x, el), W.Both(Halves(True{}, x, y), el), Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs, r, +e => +a => +at =>
-    reach.run(1n, bs, Fl.Step.next{Fl.State{Fl.Code.ret{a}, e, Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}}, Fl.Step.next{Fl.State{Sl.Code.back(True{}), E1(W.Both(x, el), E1(y, E1(ty, Fl.Val.nil{}))), fs}}, W.Both(Halves(True{}, x, y), el), fs,
-      ret.enter(bs, e, a, W.Both(x, el), l, E1(y, E1(ty, Fl.Val.nil{})), fs, Fl.Block{l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})}, at, find),
-      (4n, (E1(W.Both(x, el), E1(y, E1(ty, E1(W.Both(x, el), E1(x, E1(el, E1(Halves(True{}, x, y), E1(W.Both(Halves(True{}, x, y), el), Fl.Val.nil{})))))))), (Sl.Loc(7n), (back.runs(True{}, bs, x, y, el, ty, fs, tx, ty2, te), {==}))))))
-
-# a return of a half to its frame
-def back.high(+bs: List<&2, Fl.Block>, +l: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +el: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +tx: W.T(Fl.Val.is_term(x)), +ty2: W.T(Fl.Val.is_term(y)), +te: W.T(Fl.Val.is_term(el)), +find: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(False{})), +t: Fl.Step,
-  r: Reach(bs, t, W.Both(x, el), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs})) -> Reach(bs, t, W.Both(Halves(False{}, x, y), el), fs):
-  reach.back(bs, t, W.Both(x, el), W.Both(Halves(False{}, x, y), el), Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs, r, +e => +a => +at =>
-    reach.run(1n, bs, Fl.Step.next{Fl.State{Fl.Code.ret{a}, e, Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}}, Fl.Step.next{Fl.State{Sl.Code.back(False{}), E1(W.Both(x, el), E1(y, E1(ty, Fl.Val.nil{}))), fs}}, W.Both(Halves(False{}, x, y), el), fs,
-      ret.enter(bs, e, a, W.Both(x, el), l, E1(y, E1(ty, Fl.Val.nil{})), fs, Fl.Block{l, Fl.Way.frame{}, 3n, Sl.Code.back(False{})}, at, find),
-      (4n, (E1(W.Both(x, el), E1(y, E1(ty, E1(W.Both(x, el), E1(x, E1(el, E1(Halves(False{}, x, y), E1(W.Both(Halves(False{}, x, y), el), Fl.Val.nil{})))))))), (Sl.Loc(7n), (back.runs(False{}, bs, x, y, el, ty, fs, tx, ty2, te), {==}))))))
-
-def get.go(b: Bool, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +p: Nat, +x: Lf.Leaf<Fl.Val>, +y: Lf.Leaf<Fl.Val>, +i: Nat, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +lt: Lt(i, W.Size(1n+p)), +f: W.Fits(W.Size(1n+p)), +ix: W.T(W.Tr.is(p, x)), +iy: W.T(W.Tr.is(p, y)), +find: Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)), +fl: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fr: Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})),
-  +e: {Nat.is_lt(i, W.Size(p)) == b : Bool},
-  low: Lt(i, W.Size(p)) -> Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(x), E1(W.Num(W.Size(p)), E1(W.Num(i), E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(x), W.Tr.at(p, x, i)), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}),
-  high: Lt(Nat.sub(i, W.Size(p)), W.Size(p)) -> Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(y), E1(W.Num(W.Size(p)), E1(W.Num(Nat.sub(i, W.Size(p))), E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(y), W.Tr.at(p, y, Nat.sub(i, W.Size(p)))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs})) ->
-  Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(b), Fl.Val.nil{}))))), fs}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.At.if(b, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, W.Size(p))))), fs):
-  match b:
-    case True{}:
-      +l1 = {K.lt.le(i, W.Size(p), e) : Lt(i, W.Size(p))}
-      reach.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(True{}), Fl.Val.nil{}))))), fs}}, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(x), E1(W.Num(W.Size(p)), E1(W.Num(i), E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.At.if(True{}, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, W.Size(p))))), fs,
-        get.low.n(bs, h, l, r, W.Tr.val(x), W.Tr.val(y), ty, p, i, fs, find, f, fits.half(p, f), fits.lt(i, W.Size(1n+p), lt, f)),
-        back.low(bs, l, W.Tr.val(x), W.Tr.val(y), W.Tr.at(p, x, i), ty, fs, W.val.term(x), W.val.term(y), term.of(p, x, i, ix), fl, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(x), E1(W.Num(W.Size(p)), E1(W.Num(i), E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{}))))), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, low(l1)))
-    case False{}:
-      +l2 = {K.lt.not(i, W.Size(p), e) : W.T(Nat.is_le(W.Size(p), i))}
-      +l3 = {rest.lt(i, W.Size(p), l2, lt) : Lt(Nat.sub(i, W.Size(p)), W.Size(p))}
-      reach.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(False{}), Fl.Val.nil{}))))), fs}}, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(y), E1(W.Num(W.Size(p)), E1(W.Num(Nat.sub(i, W.Size(p))), E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.At.if(False{}, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, W.Size(p))))), fs,
-        get.high.n(bs, h, l, r, W.Tr.val(x), W.Tr.val(y), ty, p, i, fs, find, f, fits.half(p, f), l2, fits.lt(Nat.sub(i, W.Size(p)), W.Size(p), l3, fits.half(p, f))),
-        back.high(bs, r, W.Tr.val(y), W.Tr.val(x), W.Tr.at(p, y, Nat.sub(i, W.Size(p))), ty, fs, W.val.term(y), W.val.term(x), term.of(p, y, Nat.sub(i, W.Size(p)), iy), fr, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(y), E1(W.Num(W.Size(p)), E1(W.Num(Nat.sub(i, W.Size(p))), E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{}))))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}}}, high(l3)))
-
-# the element i of an array of 2^k
-def get(k: Nat, t: Lf.Leaf<Fl.Val>, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +i: Nat, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +ist: W.T(W.Tr.is(k, t)), +lt: Lt(i, W.Size(k)), +f: W.Fits(W.Size(k)), +find: Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)), +fl: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fr: Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{}))) ->
-  Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(t), E1(W.Num(W.Size(k)), E1(W.Num(i), E1(Fl.Val.bool(is.low(i, k)), Fl.Val.nil{}))))), fs}}, W.Both(W.Tr.val(t), W.Tr.at(k, t, i)), fs):
-  match k t:
-    case 0n Lf.Leaf.one{+e}:
-      get.leaf(bs, h, l, r, e, ty, W.Num(W.Size(0n)), W.Num(i), Fl.Val.bool(is.low(i, 0n)), fs, K.and.l(Fl.Val.is_term(e), Fl.Val.is_data(e), ist), K.and.r(Fl.Val.is_term(e), Fl.Val.is_data(e), ist))
-    case 1n+(+p) Lf.Leaf.two{+x, +y}:
-      +ix = K.and.l(W.Tr.is(p, x), W.Tr.is(p, y), ist)
-      +iy = K.and.r(W.Tr.is(p, x), W.Tr.is(p, y), ist)
-      %Equal.sym(Bool, is.low(i, 1n+p), Nat.is_lt(i, W.Size(p)), z.eq(i, p)) : Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(_), Fl.Val.nil{}))))), fs}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.Tr.at(1n+p, Lf.Leaf.two{x, y}, i)), fs)
-      get.go(Nat.is_lt(i, W.Size(p)), bs, h, l, r, p, x, y, i, ty, fs, lt, f, ix, iy, find, fl, fr, {==},
-        lt2 => get(p, x, bs, h, l, r, i, ty, Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}, ix, lt2, fits.half(p, f), find, fl, fr),
-        lt2 => get(p, y, bs, h, l, r, Nat.sub(i, W.Size(p)), ty, Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}, iy, lt2, fits.half(p, f), find, fl, fr))
-    case 0n Lf.Leaf.two{+x, +y}:
-      K.ff(Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(0n)), E1(W.Num(i), E1(Fl.Val.bool(is.low(i, 0n)), Fl.Val.nil{}))))), fs}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.Tr.at(0n, Lf.Leaf.two{x, y}, i)), fs), ist)
-    case 1n+(+p) Lf.Leaf.one{+e}:
-      K.ff(Reach(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.one{e}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(Fl.Val.bool(is.low(i, 1n+p)), Fl.Val.nil{}))))), fs}}, W.Both(W.Tr.val(Lf.Leaf.one{e}), W.Tr.at(1n+p, Lf.Leaf.one{e}, i)), fs), ist)
-
-def set.go(b: Bool, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +p: Nat, +x: Lf.Leaf<Fl.Val>, +y: Lf.Leaf<Fl.Val>, +i: Nat, +v: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +lt: Lt(i, W.Size(1n+p)), +f: W.Fits(W.Size(1n+p)), +ix: W.T(W.Tr.is(p, x)), +iy: W.T(W.Tr.is(p, y)), +find: Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)), +fl: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fr: Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})),
-  +e: {Nat.is_lt(i, W.Size(p)) == b : Bool},
-  low: Lt(i, W.Size(p)) -> Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(x), E1(W.Num(W.Size(p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{})))))), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(W.Tr.put(p, x, i, v)), W.Tr.at(p, x, i)), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}),
-  high: Lt(Nat.sub(i, W.Size(p)), W.Size(p)) -> Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(y), E1(W.Num(W.Size(p)), E1(W.Num(Nat.sub(i, W.Size(p))), E1(v, E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(W.Tr.put(p, y, Nat.sub(i, W.Size(p)), v)), W.Tr.at(p, y, Nat.sub(i, W.Size(p)))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs})) ->
-  Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(b), Fl.Val.nil{})))))), fs}}, W.Both(W.Tr.val(W.Put.if(b, Lf.Leaf.two{W.Tr.put(p, x, i, v), y}, Lf.Leaf.two{x, W.Tr.put(p, y, Nat.sub(i, W.Size(p)), v)})), W.At.if(b, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, W.Size(p))))), fs):
-  match b:
-    case True{}:
-      +l1 = {K.lt.le(i, W.Size(p), e) : Lt(i, W.Size(p))}
-      reach.run(10n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(True{}), Fl.Val.nil{})))))), fs}}, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(x), E1(W.Num(W.Size(p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{})))))), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(W.Put.if(True{}, Lf.Leaf.two{W.Tr.put(p, x, i, v), y}, Lf.Leaf.two{x, W.Tr.put(p, y, Nat.sub(i, W.Size(p)), v)})), W.At.if(True{}, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, W.Size(p))))), fs,
-        set.low.n(bs, h, l, r, W.Tr.val(x), W.Tr.val(y), ty, p, i, v, fs, find, f, fits.half(p, f), fits.lt(i, W.Size(1n+p), lt, f)),
-        back.low(bs, l, W.Tr.val(W.Tr.put(p, x, i, v)), W.Tr.val(y), W.Tr.at(p, x, i), ty, fs, W.val.term(W.Tr.put(p, x, i, v)), W.val.term(y), term.of(p, x, i, ix), fl, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(x), E1(W.Num(W.Size(p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(is.low(i, p)), Fl.Val.nil{})))))), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, low(l1)))
-    case False{}:
-      +l2 = {K.lt.not(i, W.Size(p), e) : W.T(Nat.is_le(W.Size(p), i))}
-      +l3 = {rest.lt(i, W.Size(p), l2, lt) : Lt(Nat.sub(i, W.Size(p)), W.Size(p))}
-      reach.run(12n, bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(False{}), Fl.Val.nil{})))))), fs}}, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(y), E1(W.Num(W.Size(p)), E1(W.Num(Nat.sub(i, W.Size(p))), E1(v, E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(W.Put.if(False{}, Lf.Leaf.two{W.Tr.put(p, x, i, v), y}, Lf.Leaf.two{x, W.Tr.put(p, y, Nat.sub(i, W.Size(p)), v)})), W.At.if(False{}, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, W.Size(p))))), fs,
-        set.high.n(bs, h, l, r, W.Tr.val(x), W.Tr.val(y), ty, p, i, v, fs, find, f, fits.half(p, f), fits.lt(i, W.Size(1n+p), lt, f), l2, fits.lt(Nat.sub(i, W.Size(p)), W.Size(p), l3, fits.half(p, f))),
-        back.high(bs, r, W.Tr.val(W.Tr.put(p, y, Nat.sub(i, W.Size(p)), v)), W.Tr.val(x), W.Tr.at(p, y, Nat.sub(i, W.Size(p))), ty, fs, W.val.term(W.Tr.put(p, y, Nat.sub(i, W.Size(p)), v)), W.val.term(x), term.of(p, y, Nat.sub(i, W.Size(p)), iy), fr, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(y), E1(W.Num(W.Size(p)), E1(W.Num(Nat.sub(i, W.Size(p))), E1(v, E1(Fl.Val.bool(is.low(Nat.sub(i, W.Size(p)), p)), Fl.Val.nil{})))))), Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}}}, high(l3)))
-
-# the array with v in place of the element i, and this element
-def set(k: Nat, t: Lf.Leaf<Fl.Val>, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +i: Nat, +v: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +ist: W.T(W.Tr.is(k, t)), +lt: Lt(i, W.Size(k)), +f: W.Fits(W.Size(k)), +find: Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)), +fl: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fr: Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})), +tv: W.T(Fl.Val.is_term(v))) ->
-  Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(t), E1(W.Num(W.Size(k)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(is.low(i, k)), Fl.Val.nil{})))))), fs}}, W.Both(W.Tr.val(W.Tr.put(k, t, i, v)), W.Tr.at(k, t, i)), fs):
-  match k t:
-    case 0n Lf.Leaf.one{+e}:
-      set.leaf(bs, h, l, r, e, ty, W.Num(W.Size(0n)), W.Num(i), v, Fl.Val.bool(is.low(i, 0n)), fs, K.and.l(Fl.Val.is_term(e), Fl.Val.is_data(e), ist), tv)
-    case 1n+(+p) Lf.Leaf.two{+x, +y}:
-      +ix = K.and.l(W.Tr.is(p, x), W.Tr.is(p, y), ist)
-      +iy = K.and.r(W.Tr.is(p, x), W.Tr.is(p, y), ist)
-      %Equal.sym(Bool, is.low(i, 1n+p), Nat.is_lt(i, W.Size(p)), z.eq(i, p)) : Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(_), Fl.Val.nil{})))))), fs}}, W.Both(W.Tr.val(W.Tr.put(1n+p, Lf.Leaf.two{x, y}, i, v)), W.Tr.at(1n+p, Lf.Leaf.two{x, y}, i)), fs)
-      set.go(Nat.is_lt(i, W.Size(p)), bs, h, l, r, p, x, y, i, v, ty, fs, lt, f, ix, iy, find, fl, fr, {==},
-        lt2 => set(p, x, bs, h, l, r, i, v, ty, Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}, ix, lt2, fits.half(p, f), find, fl, fr, tv),
-        lt2 => set(p, y, bs, h, l, r, Nat.sub(i, W.Size(p)), v, ty, Con{Fl.Frame{r, E1(W.Tr.val(x), E1(ty, Fl.Val.nil{}))}, fs}, iy, lt2, fits.half(p, f), find, fl, fr, tv))
-    case 0n Lf.Leaf.two{+x, +y}:
-      K.ff(Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), E1(W.Num(W.Size(0n)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(is.low(i, 0n)), Fl.Val.nil{})))))), fs}}, W.Both(W.Tr.val(W.Tr.put(0n, Lf.Leaf.two{x, y}, i, v)), W.Tr.at(0n, Lf.Leaf.two{x, y}, i)), fs), ist)
-    case 1n+(+p) Lf.Leaf.one{+e}:
-      K.ff(Reach(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(W.Tr.val(Lf.Leaf.one{e}), E1(W.Num(W.Size(1n+p)), E1(W.Num(i), E1(v, E1(Fl.Val.bool(is.low(i, 1n+p)), Fl.Val.nil{})))))), fs}}, W.Both(W.Tr.val(W.Tr.put(1n+p, Lf.Leaf.one{e}, i, v)), W.Tr.at(1n+p, Lf.Leaf.one{e}, i)), fs), ist)
 
 # The size
 # --------
@@ -400,27 +233,6 @@ def sized.runs(+bs: List<&2, Fl.Block>, +g: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +n: N
   %shl(n) : {Fl.State.run(6n, bs, Fl.Step.next{Fl.State{Sl.Code.sized(g), E1(W.Both(x, W.Num(n)), E1(y, E1(ty, Fl.Val.nil{}))), fs}}) == Fl.Step.next{Fl.State{Fl.Code.ret{Sl.Loc(8n)}, E1(W.Both(x, W.Num(n)), E1(y, E1(ty, E1(W.Both(x, W.Num(n)), E1(x, E1(W.Num(n), E1(W.Node(x, y), E1(Fl.Val.u32{_}, E1(W.Both(W.Node(x, y), Fl.Val.u32{_}), Fl.Val.nil{}))))))))), fs}} : Fl.Step}
   %Equal.sym(Fl.Step, Fl.State.run(3n, bs, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(4n), Sl.Loc(1n)]}, Sl.Code.prim(Nt.Prim.u32_shl{}, 5n, Sl.Loc(5n), Sl.Code.both(6n, Sl.Loc(7n), 8n))}, E1(W.Both(x, W.Num(n)), E1(y, E1(ty, E1(W.Both(x, W.Num(n)), E1(x, E1(W.Num(n), Fl.Val.nil{})))))), fs}}), Fl.State.run(2n, bs, Fl.State.step.of(bs, Fl.State{Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(4n), Sl.Loc(1n)]}, Sl.Code.prim(Nt.Prim.u32_shl{}, 5n, Sl.Loc(5n), Sl.Code.both(6n, Sl.Loc(7n), 8n))}, E1(W.Both(x, W.Num(n)), E1(y, E1(ty, E1(W.Both(x, W.Num(n)), E1(x, E1(W.Num(n), Fl.Val.nil{})))))), fs})), step.of(bs, Fl.State{Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(4n), Sl.Loc(1n)]}, Sl.Code.prim(Nt.Prim.u32_shl{}, 5n, Sl.Loc(5n), Sl.Code.both(6n, Sl.Loc(7n), 8n))}, E1(W.Both(x, W.Num(n)), E1(y, E1(ty, E1(W.Both(x, W.Num(n)), E1(x, E1(W.Num(n), Fl.Val.nil{})))))), fs}, 2n, C2(x, y, tx, ty2))) : {_ == Fl.Step.next{Fl.State{Fl.Code.ret{Sl.Loc(8n)}, E1(W.Both(x, W.Num(n)), E1(y, E1(ty, E1(W.Both(x, W.Num(n)), E1(x, E1(W.Num(n), E1(W.Node(x, y), E1(Fl.Val.u32{U32.shl(U.U(n))}, E1(W.Both(W.Node(x, y), Fl.Val.u32{U32.shl(U.U(n))}), Fl.Val.nil{}))))))))), fs}} : Fl.Step}
   {==}
-
-def back.sized(+bs: List<&2, Fl.Block>, +l: Nt.Fn, +g: Nt.Fn, +x: Fl.Val, +y: Fl.Val, +n: Nat, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +tx: W.T(Fl.Val.is_term(x)), +ty2: W.T(Fl.Val.is_term(y)), +find: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.sized(g)), +t: Fl.Step,
-  r: Reach(bs, t, W.Both(x, W.Num(n)), Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs})) -> Reach(bs, t, W.Both(W.Node(x, y), W.Num(Nat.double(n))), fs):
-  reach.back(bs, t, W.Both(x, W.Num(n)), W.Both(W.Node(x, y), W.Num(Nat.double(n))), Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs, r, +e => +a => +at =>
-    reach.run(1n, bs, Fl.Step.next{Fl.State{Fl.Code.ret{a}, e, Con{Fl.Frame{l, E1(y, E1(ty, Fl.Val.nil{}))}, fs}}}, Fl.Step.next{Fl.State{Sl.Code.sized(g), E1(W.Both(x, W.Num(n)), E1(y, E1(ty, Fl.Val.nil{}))), fs}}, W.Both(W.Node(x, y), W.Num(Nat.double(n))), fs,
-      ret.enter(bs, e, a, W.Both(x, W.Num(n)), l, E1(y, E1(ty, Fl.Val.nil{})), fs, Fl.Block{l, Fl.Way.frame{}, 3n, Sl.Code.sized(g)}, at, find),
-      (6n, (E1(W.Both(x, W.Num(n)), E1(y, E1(ty, E1(W.Both(x, W.Num(n)), E1(x, E1(W.Num(n), E1(W.Node(x, y), E1(W.Num(Nat.double(n)), E1(W.Both(W.Node(x, y), W.Num(Nat.double(n))), Fl.Val.nil{}))))))))), (Sl.Loc(8n), (sized.runs(bs, g, x, y, n, ty, fs, tx, ty2), {==}))))))
-
-# an array and the number of its elements
-def size(k: Nat, t: Lf.Leaf<Fl.Val>, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +g: Nt.Fn, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +ist: W.T(W.Tr.is(k, t)), +find: Is.at(bs, h, Fl.Way.run{}, 2n, Sl.Code.size(h, l)), +fl: Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.sized(g))) ->
-  Reach(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Tr.val(t), Fl.Val.nil{})), fs}}, W.Both(W.Tr.val(t), W.Num(W.Size(k))), fs):
-  match k t:
-    case 0n Lf.Leaf.one{+e}:
-      size.leaf(bs, h, l, e, ty, fs)
-    case 1n+(+p) Lf.Leaf.two{+x, +y}:
-      reach.run(5n, bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), Fl.Val.nil{})), fs}}, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Tr.val(x), Fl.Val.nil{})), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.Num(W.Size(1n+p))), fs, size.node(bs, h, l, W.Tr.val(x), W.Tr.val(y), ty, fs, find),
-        back.sized(bs, l, g, W.Tr.val(x), W.Tr.val(y), W.Size(p), ty, fs, W.val.term(x), W.val.term(y), fl, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Tr.val(x), Fl.Val.nil{})), Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}}}, size(p, x, bs, h, l, g, ty, Con{Fl.Frame{l, E1(W.Tr.val(y), E1(ty, Fl.Val.nil{}))}, fs}, K.and.l(W.Tr.is(p, x), W.Tr.is(p, y), ist), find, fl)))
-    case 0n Lf.Leaf.two{+x, +y}:
-      K.ff(Reach(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Tr.val(Lf.Leaf.two{x, y}), Fl.Val.nil{})), fs}}, W.Both(W.Tr.val(Lf.Leaf.two{x, y}), W.Num(W.Size(0n))), fs), ist)
-    case 1n+(+p) Lf.Leaf.one{+e}:
-      K.ff(Reach(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Tr.val(Lf.Leaf.one{e}), Fl.Val.nil{})), fs}}, W.Both(W.Tr.val(Lf.Leaf.one{e}), W.Num(W.Size(1n+p))), fs), ist)
 
 # A new array
 # -----------

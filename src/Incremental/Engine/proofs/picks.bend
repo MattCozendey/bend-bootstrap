@@ -43,14 +43,6 @@ def misses.no(xs: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, 
     case Con{+j, +rest}:
       misses.if(Sd.Name.is_eq(j, i), j, rest, cs, i, {==}, n, h, x => misses.no(rest, cs, i, x, h))
 
-# FACT: what cs misses is not in it
-def misses.out(b: Bool, +xs: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, i), m: {Co.Picked.misses(xs, cs) == True{} : Bool}, e: {Co.Picked.has(cs, i) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Co.Picked.misses(xs, cs), False{}, Equal.sym(Bool, Co.Picked.misses(xs, cs), True{}, m), misses.no(xs, cs, i, n, e)))
-
 # Picked with a condition
 # -----------------------
 

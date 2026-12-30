@@ -24,9 +24,6 @@ def cons(x: Nt.Wd, +c: Nat, +x0: Word(c)) -> {Nt.Op.calc(Nt.Op.cons{}, x, Nt.Wd.
 def snoc(x: Nt.Wd, +c: Nat, +x0: Word(c)) -> {Nt.Op.calc(Nt.Op.snoc{}, x, Nt.Wd.word{c, x0}) == Nt.Op.snoc.of(Nt.Wd.bit(x), c, x0) : Maybe<&2, Nt.Wd>}:
   {==}
 
-def size(x: Nt.Wd, +t: Nt.Cell, +d: Bool, +a: Nat) -> {Nt.Op.calc(Nt.Op.size{}, x, Nt.Wd.ptr{t, d, a, False{}}) == Nt.Op.size.of(t, x) : Maybe<&2, Nt.Wd>}:
-  {==}
-
 def wd.view(y: Nt.Wd, +x: Nt.Wd, +k: List<&2, Word(8n)>, +c: Nat, +q: Bk.Quan, -P: Nt.Wd -> Type,
   ptr: @+t: Nt.Cell -> @+d: Bool -> @+a: Nat -> @+u: Bool -> P(Nt.Wd.ptr{t, d, a, u}),
   word: @+n: Nat -> @+w: Word(n) -> P(Nt.Wd.word{n, w}),

@@ -12,7 +12,6 @@ import ../../../Shared/proofs/sums.bend as U
 import ../../Native/proofs/limits.bend as Li
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_lin.bend as L
@@ -29,7 +28,6 @@ import ./sim_pt.bend as Sp
 import ./sim_val.bend as Sv
 import ./sim_end.bend as Sn
 import ./sim_run.bend as Sr
-import ./sim_test.bend as St
 import ./sim_flat.bend as Sf
 import ./sim_node.bend as Nd
 import ./sim_make.bend as Mk
@@ -39,7 +37,6 @@ import ./walk_tree.bend as Wt
 import ./walk_runs.bend as Rn
 import ./walk_test.bend as Wx
 import ./walk_wrong.bend as Wr
-import ./walk_go.bend as Go
 
 # Steps of Flow before the end
 # ----------------------------
@@ -146,22 +143,6 @@ def vs.at(+v: Fl.Val, +w: Nt.Wd, i: Hp.Ex(Sv.Ad, b => {w == Sv.Val.word(v, b) : 
 def vs.of(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +a: Has(h, v, w)) -> Wx.Vs(w):
   vs.at(v, w, has.word(h, v, w, a))
 
-def known.at(+v: Fl.Val, +w: Nt.Wd, +u: U32, +e: {w == Wx.Wu(u) : Nt.Wd}, i: Hp.Ex(Sv.Ad, b => {w == Sv.Val.word(v, b) : Nt.Wd})) -> Wx.Known(v, u):
-  match i:
-    case Tuple{+b, eb}:
-      Wx.known(v, b, u, Equal.trans(Nt.Wd, Sv.Val.word(v, b), w, Wx.Wu(u), Equal.sym(Nt.Wd, w, Sv.Val.word(v, b), eb), e))
-
-def known.of(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +a: Has(h, v, w), +u: U32, +e: {w == Wx.Wu(u) : Nt.Wd}) -> Wx.Known(v, u):
-  known.at(v, w, u, e, has.word(h, v, w, a))
-
-def flag.at(+v: Fl.Val, +w: Nt.Wd, +b: Bool, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +e: {Wx.T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, w) == Some{True{}} : Maybe<&2, Bool>}, i: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) -> Wx.Flag(v, b):
-  match i:
-    case Tuple{+a, ea}:
-      Wx.flag(v, a, b, good, (%ea : {Wx.T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, _) == Some{True{}} : Maybe<&2, Bool>}; e))
-
-def flag.of(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +a: Has(h, v, w), +b: Bool, +e: {Wx.T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, w) == Some{True{}} : Maybe<&2, Bool>}) -> Wx.Flag(v, b):
-  flag.at(v, w, b, has.good(h, v, w, a), e, has.word(h, v, w, a))
-
 # The start of get
 # ----------------
 
@@ -171,31 +152,6 @@ def kept.data(+v: Fl.Val, +w: Nt.Wd, k: Wx.Kept(v, w)) -> Ss.T(Fl.Val.is_data(v)
 
 # The test of the short way
 # -------------------------
-
-# the test says no, or it gives the word w
-def off(+x: Ss.Fix, +n: Nat, -t: Fl.Step, +e: Nt.Exp, +i: Nt.Ins, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, no: {Nt.State.exp(Ss.Here.state(h), e, ls) == Wx.Nil1() : Maybe<&2, Nt.Wd>}, slow: Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, c, ls, Ss.Here.state(h), Ss.Fix.fs(x)))) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.If(Nt.Test.arr{}, e, i, c), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  St.ends.same(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.If(Nt.Test.arr{}, e, i, c), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, ls, Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, False{}, Nt.Test.arr{}, e, i, c, ls, h, Ss.Fix.fs(x), Nt.Wd.nil{}, no, {==}), slow)
-
-def on(+x: Ss.Fix, +n: Nat, -t: Fl.Step, +e: Nt.Exp, +i: Nt.Ins, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, yes: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{Nt.Wd.arr{p, s, k, uw}} : Maybe<&2, Nt.Wd>}, fast: Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, i, ls, Ss.Here.state(h), Ss.Fix.fs(x)))) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.If(Nt.Test.arr{}, e, i, c), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  St.ends.same(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.If(Nt.Test.arr{}, e, i, c), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, i, ls, Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, True{}, Nt.Test.arr{}, e, i, c, ls, h, Ss.Fix.fs(x), Nt.Wd.arr{p, s, k, uw}, yes, {==}), fast)
-
-# what the words say of the numbers: the element i, and what the flag must be
-def Asks(+k: Nat, +n: Fl.Val, +i: Fl.Val, +z: Fl.Val, +w3: Nt.Wd) -> Data:
-  Hp.Ex(Nat, j => K.P2(W.Fits(j), K.P2(Wf.Lt(j, W.Size(k)), K.P2({w3 == Wx.Wu(U.U(j)) : Nt.Wd}, K.P2(Wx.Known(n, U.U(W.Size(k))), K.P2(Wx.Known(i, U.U(j)), Wx.Flag(z, U32.is_lt(U.U(j), U32.shr(U.U(W.Size(k)))))))))))
-
-def asks.at(+h: Ss.Here, +k: Nat, +fk: W.Fits(W.Size(k)), +n: Fl.Val, +i: Fl.Val, +z: Fl.Val, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +v2: Has(h, n, w2), +v3: Has(h, i, w3), +v4: Has(h, z, w4), +u: U32, +e2: {w2 == Wx.Wu(U.U(W.Size(k))) : Nt.Wd}, +e3: {w3 == Wx.Wu(u) : Nt.Wd}, +lt: {U32.is_lt(u, U.U(W.Size(k))) == True{} : Bool},
-  +e4: {Wx.T1(Nt.Test.exact{Nt.Name.bool(U32.is_lt(u, U32.shr(U.U(W.Size(k))))), 0n}, w4) == Some{True{}} : Maybe<&2, Bool>}, p: Go.Place(u)) -> Asks(k, n, i, z, w3):
-  match p:
-    case Tuple{+j, Tuple{+fj, Tuple{+ej, _}}}:
-      (j, (fj, (Go.lt.of(j, W.Size(k), fj, fk, (%ej : {U32.is_lt(_, U.U(W.Size(k))) == True{} : Bool}; lt)), ((%ej : {w3 == Wx.Wu(_) : Nt.Wd}; e3), (known.of(h, n, w2, v2, U.U(W.Size(k)), e2), (known.of(h, i, w3, v3, U.U(j), (%ej : {w3 == Wx.Wu(_) : Nt.Wd}; e3)),
-        flag.of(h, z, w4, v4, U32.is_lt(U.U(j), U32.shr(U.U(W.Size(k)))), (%ej : {Wx.T1(Nt.Test.exact{Nt.Name.bool(U32.is_lt(_, U32.shr(U.U(W.Size(k))))), 0n}, w4) == Some{True{}} : Maybe<&2, Bool>}; e4))))))))
-
-def asks(+h: Ss.Here, +k: Nat, +fk: W.Fits(W.Size(k)), +n: Fl.Val, +i: Fl.Val, +z: Fl.Val, +w2: Nt.Wd, +w3: Nt.Wd, +w4: Nt.Wd, +v2: Has(h, n, w2), +v3: Has(h, i, w3), +v4: Has(h, z, w4), f: Wx.Fits(U.U(W.Size(k)), w2, w3, w4)) -> Asks(k, n, i, z, w3):
-  match f:
-    case Tuple{+u, Tuple{+e2, Tuple{+e3, Tuple{+lt, e4}}}}:
-      asks.at(h, k, fk, n, i, z, w2, w3, w4, v2, v3, v4, u, e2, e3, lt, e4, Go.place(u))
 
 # Get, both ways
 # --------------

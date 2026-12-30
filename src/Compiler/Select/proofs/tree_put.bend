@@ -74,26 +74,12 @@ def Code() -> Nt.Ins:
 # What is known
 # -------------
 
-# the array v in w, the element y in u for the place i of n, and q steps after this one
-type All is Data:
-  All{x: Ss.Fix, h: Ss.Here, v: Fl.Val, w: Nt.Wd, n: Nat, i: Nat, y: Fl.Val, u: Nt.Wd, q: Nat}
-
-def Ok(a: All) -> Data:
-  match a:
-    case All{+x, +h, +v, +w, +n, +i, +y, +u, +q}:
-      Gc.And(Ss.Fix.fine(x), Jb.Ok(x, Jb.Job{v, w, n, i, y, u, Nil{}, Nt.Wd.nil{}, 32n, q, h}))
-
 # n: the word of the size, or any word when the code takes the size from a flat array
 def Args(+w: Nt.Wd, +n: Nt.Wd, +i: Nat, +u: Nt.Wd) -> List<&2, Nt.Wd>:
   [w, n, u, Tn.Wn(i)]
 
 def Room() -> Nat:
   144n
-
-def G(a: All, +c: Nt.Ins) -> Data:
-  match a:
-    case All{+x, +h, +v, +w, +n, +i, +y, +u, +q}:
-      Ts.Finds(x, Room(), h, Fl.Val.write(v, n, i, y), Tk.Run(x, 1n+q, c, Args(w, Tn.Wn(n), i, u), h))
 
 def Job(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat) -> Jb.Job:
   Jb.Job{v, w, n, i, y, u, Nil{}, Nt.Wd.nil{}, 32n, q, h}
