@@ -1,4 +1,5 @@
 import Base
+import ../../../../../../Shared/ctrl.bend as Ct
 import ../../../../../../Shared/shared.bend as Sd
 import ../../../../../../Shared/vec.bend as Vc
 
@@ -55,7 +56,7 @@ def V128.from_lanes_zero(+c: Nat, +k: Nat, ls: Vc.Vec(c, Word(k))) -> Word(Nat.m
 # vcvtop with half: lanes_[half(half, 0, c) : c])
 def V128.half(+c: Nat, +k: Nat, high: Bool, v: Word(Nat.mul(Nat.add(c, c), k))) -> Vc.Vec(c, Word(k)):
   +ls = V128.to_lanes(Nat.add(c, c), k, v)
-  Bool.pick(Vc.Vec(c, Word(k)), high, Vc.Vec.high(Word(k), c, c, ls), Vc.Vec.low(Word(k), c, c, ls))
+  Ct.Pick.lazy(Vc.Vec(c, Word(k)), high, _ => Vc.Vec.high(Word(k), c, c, ls), _ => Vc.Vec.low(Word(k), c, c, ls))
 
 def V128.extend.lanes(~n: Nat, ~d: Nat, +c: Nat, s: Bool, ls: Vc.Vec(c, Word(n))) -> Vc.Vec(c, Word(Nat.add(n, d))):
   Vc.Vec.zip(~Bool, ~Word(n), ~Word(Nat.add(n, d)), ~(s => w => Sd.Word.extend(n, d, s, w)), c,
@@ -228,30 +229,14 @@ def V128.dot(
 # Relaxed
 # -------
 
-# relaxed(R)[a0, a1, a2, a3] (spec 4.3.6), R = r; r above 3 gives a3
-def V128.relaxed(-A: Type, r: Nat, a0: A, a1: A, a2: A, a3: A) -> A:
-  match r:
-    case 0n:
-      a0
-    case 1n+p:
-      match p:
-        case 0n:
-          a1
-        case 1n+q:
-          match q:
-            case 0n:
-              a2
-            case 1n+e:
-              a3
-
 # ivrelaxed_swizzle_lane (spec 4.3.6) of the 16 lanes xs: lane j when j < 16;
 # 0 when j >= 128 (signed below 0); else, 0 (r False) or lane j mod 16
 # (r True)
 def V128.relaxed_swizzle.lane(+r: Bool, +xs: Vc.Vec(16n, Word(8n)), +j: Word(8n)) -> Word(8n):
   +i = Word.to_nat(8n, j)
-  Bool.pick(Word(8n), Nat.is_lt(i, 16n), Vc.Vec.get(Word(8n), 16n, xs, i, Word.zero(8n)),
-    Bool.pick(Word(8n), r && Bool.not(Sd.Word.msb(8n, j)), Vc.Vec.get(Word(8n), 16n, xs, Nat.mod(i, 16n), Word.zero(8n)),
-      Word.zero(8n)))
+  Ct.Pick.lazy(Word(8n), Nat.is_lt(i, 16n), _ => Vc.Vec.get(Word(8n), 16n, xs, i, Word.zero(8n)),
+    _ => Ct.Pick.lazy(Word(8n), r && Bool.not(Sd.Word.msb(8n, j)),
+      _ => Vc.Vec.get(Word(8n), 16n, xs, Nat.mod(i, 16n), Word.zero(8n)), _ => Word.zero(8n)))
 
 # ivrelaxed_swizzle (spec 4.3.6): relaxed_swizzle.lane of the lanes of a
 # and each lane of b
@@ -260,12 +245,12 @@ def V128.relaxed_swizzle(+r: Bool, a: Word(128n), b: Word(128n)) -> Word(128n):
     ~(r => xs => j => V128.relaxed_swizzle.lane(r, xs, j)), 16n, Vc.Vec.fill(Bool, 16n, r),
     Vc.Vec.fill(Vc.Vec(16n, Word(8n)), 16n, V128.to_lanes(16n, 8n, a)), V128.to_lanes(16n, 8n, b)))
 
-def V128.relaxed_trunc.of(-n: Nat, t: Maybe<&2, Word(n)>, r: Maybe<&2, Word(n)>, sat: Word(n)) -> Word(n):
+def V128.relaxed_trunc.of(-n: Nat, t: Maybe<&2, Word(n)>, r: Maybe<&2, Word(n)>, sat: Unit -> Word(n)) -> Word(n):
   match t r:
     case Some{i} _:
       i
     case None{} None{}:
-      sat
+      sat(Unit{})
     case None{} Some{x}:
       x
 
@@ -273,7 +258,7 @@ def V128.relaxed_trunc.lane(
   ~m: Nat, ~n: Nat, ~trunc: Word(m) -> Maybe<&2, Word(n)>, ~trunc_sat: Word(m) -> Word(n), r: Maybe<&2, Word(n)>,
   +z: Word(m)
 ) -> Word(n):
-  V128.relaxed_trunc.of(n, trunc(z), r, trunc_sat(z))
+  V128.relaxed_trunc.of(n, trunc(z), r, _ => trunc_sat(z))
 
 # relaxed_trunc^sx_{m,n} (spec 4.3.6) of each lane, with trunc the exact
 # truncation (None for a NaN or a value out of range) and trunc_sat: where
@@ -291,9 +276,11 @@ def V128.relaxed_trunc(
 # mul_add, when r is False; fma(z1, z2, z3) when True
 def V128.relaxed_madd(
   ~k: Nat, ~B: Data, ~mul_add: Word(k) -> Word(k) -> Word(k) -> B, ~fma: Word(k) -> Word(k) -> Word(k) -> B,
-  +c: Nat, r: Bool, +a: Word(Nat.mul(c, k)), +b: Word(Nat.mul(c, k)), +d: Word(Nat.mul(c, k))
+  +c: Nat, r: Bool, a: Word(Nat.mul(c, k)), b: Word(Nat.mul(c, k)), d: Word(Nat.mul(c, k))
 ) -> Vc.Vec(c, B):
-  Bool.pick(Vc.Vec(c, B), r, V128.zip3(~k, ~B, ~fma, c, a, b, d), V128.zip3(~k, ~B, ~mul_add, c, a, b, d))
+  match r:
+    case True{}: V128.zip3(~k, ~B, ~fma, c, a, b, d)
+    case False{}: V128.zip3(~k, ~B, ~mul_add, c, a, b, d)
 
 # frelaxed_nmadd_N (spec 4.3.6): relaxed_madd of -z1 (neg: fneg), z2 and z3
 def V128.relaxed_nmadd(
@@ -303,21 +290,31 @@ def V128.relaxed_nmadd(
 ) -> Vc.Vec(c, B):
   V128.relaxed_madd(~k, ~B, ~mul_add, ~fma, c, r, V128.ivunop(~k, ~neg, c, a), b, d)
 
+# The three alternatives to the ordinary minimum or maximum, indexed by R - 1.
+def V128.relaxed_minmax.alt(-k: Nat, i: Nat, na: Bool, nb: Bool, a: Word(k), b: Word(k), z: Word(k)) -> Word(k):
+  match i:
+    case 0n: a
+    case 1n: b
+    case _: Bool.pick(Word(k), na, b, Bool.pick(Word(k), nb, a, z))
+
 # frelaxed_min_N and frelaxed_max_N (spec 4.3.6), with op fmin or fmax, val
 # a value's bits as a result, and z the zero of their last result (-0 for
-# min, +0 for max): r picks R's result (V128.relaxed); the result NaN(n),
+# min, +0 for max): r picks R's result. The result NaN(n),
 # whose sign the spec leaves out, is that NaN operand as it is
 def V128.relaxed_minmax.lane(
   ~k: Nat, ~B: Data, ~is_nan: Word(k) -> Bool, ~op: Word(k) -> Word(k) -> B, ~val: Word(k) -> B, +z: Word(k),
   r: Nat, +a: Word(k), +b: Word(k)
 ) -> B:
-  +na = is_nan(a)
-  +nb = is_nan(b)
-  +zeros = Sd.Word.is_zero(k, Word.shl(k, a)) && Sd.Word.is_zero(k, Word.shl(k, b)) &&
-    Bool.xor(Sd.Word.msb(k, a), Sd.Word.msb(k, b))
-  Bool.pick(B, na || nb || zeros,
-    V128.relaxed(B, r, op(a, b), val(a), val(b), val(Bool.pick(Word(k), na, b, Bool.pick(Word(k), nb, a, z)))),
-    op(a, b))
+  match r:
+    case 0n:
+      op(a, b)
+    case 1n+i:
+      +na = is_nan(a)
+      +nb = is_nan(b)
+      +zeros = Sd.Word.is_zero(k, Word.shl(k, a)) && Sd.Word.is_zero(k, Word.shl(k, b)) &&
+        Bool.xor(Sd.Word.msb(k, a), Sd.Word.msb(k, b))
+      Ct.Pick.lazy(B, na || nb || zeros,
+        _ => val(V128.relaxed_minmax.alt(k, i, na, nb, a, b, z)), _ => op(a, b))
 
 # relaxed_min (spec 4.3.6, frelaxed_min_N) of each lane, with min fmin; r as
 # in relaxed_minmax.lane
@@ -342,9 +339,9 @@ def V128.relaxed_max(
 def V128.relaxed_q15mulr_s.lane(
   ~k: Nat, ~f: Word(k) -> Word(k) -> Word(k), r: Bool, +x: Word(k), +y: Word(k)
 ) -> Word(k):
-  Bool.pick(Word(k),
-    Cmp.is_eq(Word.cmp(k, x, Sd.Word.top(k))) && Cmp.is_eq(Word.cmp(k, y, Sd.Word.top(k))),
-    Bool.pick(Word(k), r, Sd.Word.top(k), Word.not(k, Sd.Word.top(k))), f(x, y))
+  +top = Sd.Word.top(k)
+  Ct.Pick.lazy(Word(k), Ct.And.then(Cmp.is_eq(Word.cmp(k, x, top)), _ => Cmp.is_eq(Word.cmp(k, y, top))),
+    _ => Bool.pick(Word(k), r, top, Word.not(k, top)), _ => f(x, y))
 
 # irelaxed_q15mulr_s_N (spec 4.3.6) of each lane, with f iq15mulr_sat_s:
 # for two lanes -2^(k-1), 2^(k-1) - 1 when r is False, -2^(k-1) when True
@@ -357,8 +354,10 @@ def V128.relaxed_q15mulr_s(
 
 # the mask of irelaxed_laneselect_N (spec 4.3.6), which ibitselect takes,
 # of each lane: m when r is False; each lane of m all its top bit when True
-def V128.relaxed_laneselect.mask(~k: Nat, +c: Nat, r: Bool, +m: Word(Nat.mul(c, k))) -> Word(Nat.mul(c, k)):
-  Bool.pick(Word(Nat.mul(c, k)), r, V128.ivunop(~k, ~(w => Sd.Word.fill(k, Sd.Word.msb(k, w))), c, m), m)
+def V128.relaxed_laneselect.mask(~k: Nat, +c: Nat, r: Bool, m: Word(Nat.mul(c, k))) -> Word(Nat.mul(c, k)):
+  match r:
+    case True{}: V128.ivunop(~k, ~(w => Sd.Word.fill(k, Sd.Word.msb(k, w))), c, m)
+    case False{}: m
 
 # vextbinop relaxed_dot_s (spec 4.3.5, 4.3.6): ivrelaxed_dot of the 2c lanes
 # of a and b, each extended by d bits, a's signed: when r is False, b's
@@ -371,9 +370,9 @@ def V128.relaxed_dot(
   a: Word(Nat.mul(Nat.double(c), n)), b: Word(Nat.mul(Nat.double(c), n))
 ) -> Word(Nat.mul(c, Nat.add(n, d))):
   +js = V128.dot.products(~n, ~d, ~mul, Nat.double(c), Bool.not(r), a, b)
-  V128.from_lanes(c, Nat.add(n, d), Bool.pick(Vc.Vec(c, Word(Nat.add(n, d))), r,
-    Vc.Vec.pairs(~Word(Nat.add(n, d)), ~Word(Nat.add(n, d)), ~add_sat, c, js),
-    Vc.Vec.pairs(~Word(Nat.add(n, d)), ~Word(Nat.add(n, d)), ~add, c, js)))
+  V128.from_lanes(c, Nat.add(n, d), Ct.Pick.lazy(Vc.Vec(c, Word(Nat.add(n, d))), r,
+    _ => Vc.Vec.pairs(~Word(Nat.add(n, d)), ~Word(Nat.add(n, d)), ~add_sat, c, js),
+    _ => Vc.Vec.pairs(~Word(Nat.add(n, d)), ~Word(Nat.add(n, d)), ~add, c, js)))
 
 # vextternop relaxed_dot_add_s (spec 4.3.5): i32x4.relaxed_dot_i8x16_i7x16_add_s,
 # the relaxed_dot of a and b to 8 lanes of 16 bits (mul16, add16, add_sat16
