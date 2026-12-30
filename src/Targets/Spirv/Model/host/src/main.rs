@@ -9,7 +9,7 @@
 //! --rounds: the turns and the lanes of one dispatch after another, from the start again at the end of the list.
 //! --stats: the last line of standard error is JSON.
 //! It exits with 0 at the end, 3 when no response is left, 4 out of memory, 5 with no result, 6 when the device allows less than
-//! the program or an option needs, 7 when the driver refuses the program, 1 for an error.
+//! the program or an option needs, 7 when the driver or its limits refuse the program, 1 for an error.
 mod gpu;
 mod module;
 use ash::vk;
@@ -235,7 +235,7 @@ unsafe fn run(a: &Args) -> R<i32> {
     for k in a.rounds.iter().map(|r| r.groups).chain(a.groups) { within("groups in a dispatch", k as u64, most_groups as u64)? }
     if let Some(n) = a.max_pages { within("pages in a buffer", n, most_pages)? }
     let code_pages = (code.len() as u64 * 4).div_ceil(PAGE);
-    within("pages of code", code_pages, most_pages)?;
+    within("pages of code", code_pages, most_pages).map_err(|x| Fault { code: 7, text: format!("refused: {}", x.text) })?;
     for m in &modules { module::check(m, &g.limits)? }
     let t0 = Instant::now();
     let mut h = Host::new(&g, a.max_pages.unwrap_or(8192).min(most_pages), a.stats)?;
