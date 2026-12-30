@@ -34,7 +34,13 @@ type Run = {
 type Result = { readonly file: string; readonly fresh: string; readonly expected: Bytes };
 type Ref = { readonly file: string; readonly words: number; readonly selected: readonly Selected[] };
 type Fan = { readonly callers: number; readonly sites: number; readonly words: number; readonly otherBytes: number; readonly work: number };
-type Selected = { readonly size: number; readonly sites: readonly number[]; readonly refs: readonly number[] };
+type Selected = {
+  readonly at: number;
+  readonly size: number;
+  readonly mix: boolean;
+  readonly sites: readonly number[];
+  readonly refs: readonly number[];
+};
 type Sequence = { readonly runs: readonly Run[]; readonly saved: readonly Result[]; readonly fan: Fan };
 type SamplePair = { readonly edited: Sequence; readonly fresh: Sequence };
 type Sample = { readonly edited: number; readonly fresh: number };
@@ -137,8 +143,13 @@ const getBook = (file: string, reach = false, full = false): Bytes => {
   return new Uint8Array(getLongBook(outcome.bytes));
 };
 
-const getCompiled = (file: string, full = false): Bytes =>
-  getTurn(getSession(SEED_MODULE), getBook(file, true, full));
+const getCompiled = (file: string, full = false): Bytes => {
+  const book = getBook(file, true, full);
+  Bun.gc(true);
+  const module = getTurn(getSession(SEED_MODULE), book);
+  console.log(full ? "Pack all" : "Release", file, book.length, "book bytes", module.length, "module bytes");
+  return module;
+};
 
 const getBytes = (defs: readonly Def[]): Bytes => Buffer.from(getBookBytes(defs), "latin1");
 
@@ -258,14 +269,14 @@ const getDelta = (edited: number, fresh: number) => ({
   edited, fresh, delta: edited - fresh, percent: 100 * (edited / fresh - 1),
 });
 
-const getShape = (raw: Buffer, at = 0, end = raw.length): readonly [readonly Selected[], number] => {
-  if (at >= end) return [[], at];
+const getShape = (raw: Buffer, at = 0, end = raw.length, pc = 5): readonly [readonly Selected[], number, number] => {
+  if (at >= end) return [[], at, pc];
   // A record has at least four words. Split at a byte in the middle and
   // read whole records up to it to bound the stack when the tree grows.
   if (end - at > 16) {
-    const [first, next] = getShape(raw, at, Math.floor((at + end) / 2));
-    const [second, last] = getShape(raw, next, end);
-    return [[...first, ...second], last];
+    const [first, next, word] = getShape(raw, at, Math.floor((at + end) / 2), pc);
+    const [second, last, limit] = getShape(raw, next, end, word);
+    return [[...first, ...second], last, limit];
   }
   const getField = (from: number) => {
     const end = from + 4 + raw.readUInt32LE(from);
@@ -278,10 +289,19 @@ const getShape = (raw: Buffer, at = 0, end = raw.length): readonly [readonly Sel
     const { name, entry, value, next } = getField(i);
     return getSites(next, entry && name === "mix" ? [...sites, value] : sites, [...refs, value]);
   };
-  const { name, value: size, next } = getField(at);
+  const { name, entry, value: size, next } = getField(at);
   const calls = getSites(next, [], []);
-  return [[{ size, sites: name === "mix" ? [] : calls.sites, refs: calls.refs }], calls.next];
+  const mix = entry && name === "mix";
+  return [[{ at: pc, size, mix, sites: name === "mix" ? [] : calls.sites, refs: calls.refs }], calls.next, pc + size];
 };
+
+// Compare the literal runs of a selected body. Its reference positions come
+// from the selector, so a literal with the same value as a PC stays literal.
+const isBody = ({ at, size, refs }: Selected, source: Buffer, code: Buffer, start: number): boolean =>
+  start >= 5 && 4 * (start + size) <= code.length && [0, ...refs.map((i) => i + 1)].every((lo, index) => {
+    const hi = refs[index] ?? size;
+    return source.subarray((at + lo) * 4, (at + hi) * 4).equals(code.subarray((start + lo) * 4, (start + hi) * 4));
+  });
 
 const getSequence = (
   server: WebAssembly.Module, label: string, revisions: readonly Revision[], refs: readonly Ref[],
@@ -290,8 +310,14 @@ const getSequence = (
   const session = getSession(server);
   const rows = getPieces();
   const initial: Pieces = new Map(["M", "H", "F"].map((kind) => [kind, rows.get(kind)!]));
-  type State = { readonly pieces: Pieces; readonly runs: readonly Run[]; readonly saved: readonly Result[]; readonly fan?: Fan };
-  const state = revisions.reduce<State>(({ pieces: before, runs, saved, fan }, { commands, program }, index) => {
+  type State = {
+    readonly pieces: Pieces;
+    readonly runs: readonly Run[];
+    readonly saved: readonly Result[];
+    readonly mixPc: number;
+    readonly fan?: Fan;
+  };
+  const state = revisions.reduce<State>(({ pieces: before, runs, saved, mixPc, fan }, { commands, program }, index) => {
     const start = performance.now();
     commands.forEach((q) => {
       if (getTurn(session, q)[0] !== 65) throw Error(`${label} edit ${index} rejected`);
@@ -313,31 +339,22 @@ const getSequence = (
     const code = getCode(module);
     const gap = code.length / 4 - 5 - ref.words;
     if (gap < 0 || 2 * gap > ref.words) throw Error(`${label} edit ${index}: ${gap} free vs ${ref.words} live words`);
-    if (packed || forced || index === 0) {
-      // A full pack reserves the optional page request after boot. Look up
-      // reference positions in the independent bodies, never by matching a PC
-      // against words which might also be literal numbers.
+    const mix = ref.selected.find((b) => b.mix);
+    const ordered = packed || forced || index === 0;
+    if (ordered) {
+      // The only reservation in a fresh pack follows boot.
       const source = getCode(readFileSync(ref.file));
       const turn = 5 + ref.selected[0]!.size;
-      const placed = ref.selected.reduce((at, { size, refs }) => {
-        const shift = at === 5 ? 0 : gap;
-        const end = at + size;
-        const last = refs.reduce((from, site) => {
-          const i = at + site;
-          const pc = source.readUInt32LE(i * 4);
-          if (!source.subarray(from * 4, i * 4).equals(code.subarray((from + shift) * 4, (i + shift) * 4)) ||
-              code.readUInt32LE((i + shift) * 4) !== (pc >= turn ? pc + gap : pc)) {
-            throw Error(`${label} packed edit ${index} differs from fresh order at word ${i}`);
-          }
-          return i + 1;
-        }, at);
-        if (!source.subarray(last * 4, end * 4).equals(code.subarray((last + shift) * 4, (end + shift) * 4))) {
-          throw Error(`${label} packed edit ${index} differs from fresh order after word ${last}`);
-        }
-        return end;
-      }, 5);
-      if (placed * 4 !== source.length || code.subarray(turn * 4, (turn + gap) * 4).some(Boolean)) {
-        throw Error(`${label} packed edit ${index} has a different body count or nonempty gap`);
+      const same = ref.selected.every((b) => {
+        const start = b.at === 5 ? 5 : b.at + gap;
+        return isBody(b, source, code, start) && b.refs.every((i) => {
+          const pc = source.readUInt32LE((b.at + i) * 4);
+          return code.readUInt32LE((start + i) * 4) === (pc >= turn ? pc + gap : pc);
+        });
+      });
+      const last = ref.selected.at(-1)!;
+      if (!same || (last.at + last.size) * 4 !== source.length || code.subarray(turn * 4, (turn + gap) * 4).some(Boolean)) {
+        throw Error(`${label} packed edit ${index} differs from fresh order`);
       }
     }
     const run = { index, editMs, joinMs, bytes, made, memory, gap, packed, reused };
@@ -347,30 +364,37 @@ const getSequence = (
     const file = save && round > 0 && !readFileSync(first).equals(module) ? getFile(`${stem}-run${round}.spirv`) : first;
     if (save && (round === 0 || file !== first)) writeFileSync(file, module);
     const next = {
-      pieces, runs: [...runs, run], fan,
+      pieces, runs: [...runs, run], fan, mixPc: ordered && mix ? mix.at + gap : mixPc,
       saved: save ? [...saved, { file, fresh: ref.file, expected: getExpected(program) }] : saved,
     };
-    if (index !== 1 || forced) return next;
+    if (ordered || fan || !mix || index % 4 !== 1) return next;
     const prior = getCode(getModule(before));
-    const counts = refs[0]!.selected.reduce(({ at, sites, callers, words }, b) => {
-      const repaired = b.sites.filter((i) => {
-        const position = (at + i) * 4;
-        const value = code.readUInt32LE(position);
-        return value !== 0 && prior.readUInt32LE(position) !== value;
-      }).length;
-      return { at: at + b.size + (at === 5 ? runs[0]!.gap : 0), sites: sites + b.sites.length,
-        callers: callers + Number(b.sites.length > 0), words: words + repaired };
-    }, { at: 5, sites: 0, callers: 0, words: 0 });
-    const { sites, callers, words } = counts;
-    const countPiece = Number(now.length !== old.length || packed);
+    const oldRef = refs[index - 1]!;
+    const was = oldRef.selected.find((b) => b.mix);
+    if (!was) return next;
+    const oldSource = getCode(readFileSync(oldRef.file));
+    const source = getCode(readFileSync(ref.file));
+    const callers = oldRef.selected.filter((b) => b.sites.length);
+    const sites = callers.reduce((n, b) => n + b.sites.length, 0);
+    // A prior growth may have fit in place. Locate the referring words
+    // independently of piece boundaries and of the order of previous edits.
+    const words = Array.from({ length: prior.length / 4 }, (_, i) => i).filter((i) => {
+      if (prior.readUInt32LE(i * 4) !== mixPc || (i >= mixPc && i < mixPc + was.size)) return false;
+      const pc = code.readUInt32LE(i * 4);
+      return pc !== mixPc && isBody(mix, source, code, pc) &&
+        callers.some((b) => b.sites.some((j) => isBody(b, oldSource, prior, i - j)));
+    }).length;
+    if (words === 0) return next;
+    const countPiece = Number(now.length !== old.length);
     const fixedPieces = ["M", "H"].filter((k) => pieces.get(k)!.blocks !== before.get(k)!.blocks);
     const headers = 9 * (sent.length + countPiece + fixedPieces.length);
     const otherBytes = bytes - words * 4;
-    console.log(label, { round, sites, callers, words, bytes, headers, pieces: sent.length, fixedPieces, otherBytes, made });
-    if (callers < program.callers) throw Error(`${label}: only ${callers} distinct callers selected`);
-    if (!words || packed) throw Error(`${label}: no local move`);
-    return { ...next, fan: { sites, callers, words, otherBytes, work: made.length } };
-  }, { pieces: initial, runs: [], saved: [] });
+    const measured = { sites, callers: callers.length, words, otherBytes, work: made.length };
+    console.log(label, { round, index, ...measured, bytes, headers, pieces: sent.length, fixedPieces, made });
+    if (callers.length < program.callers) throw Error(`${label}: only ${callers.length} distinct callers selected`);
+    return { ...next, fan: measured };
+  }, { pieces: initial, runs: [], saved: [], mixPc: 0 });
+  if (!forced && !state.fan) throw Error(`${label} had no local move`);
   writeFileSync(getFile(`${label}-${round}-${forced ? "packed" : "edited"}.json`), JSON.stringify(state.runs));
   return { runs: state.runs, saved: state.saved, fan: state.fan ?? { callers: 0, words: 0, sites: 0, otherBytes: 0, work: 0 } };
 };
