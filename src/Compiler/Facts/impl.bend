@@ -220,10 +220,10 @@ def Look.if(seen: Bool, k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
     case False{}:
       Look.of(Nm.Trie.get(Bk.Def, k, t))
 
-def Walk.seen.at(w: Walk, k: List<&2, Word(8n)>, h: U32) -> Bool:
+def Walk.seen.at(w: Walk, k: List<&2, Word(8n)>, +h: U32) -> Bool:
   match w:
     case Walk{seen, _, _, _}:
-      Maybe.is_some(&2, Unit, Nm.Trie.hashed(Unit, k, seen, h))
+      Maybe.is_some(&2, Unit, Nm.Trie.find(Unit, seen, h, h, k))
 
 def Walk.seen(w: Walk, +k: List<&2, Word(8n)>) -> Bool:
   Walk.seen.at(w, k, Nm.Name.hash(k))
@@ -512,12 +512,12 @@ def Stop.of(l: Maybe<&2, Link>) -> Stop:
     case None{}:
       Stop.none{}
 
-def Stop.look(h: U32, seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
+def Stop.look(+h: U32, seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
   match seen:
     case True{}:
       Stop.old{}
     case False{}:
-      Stop.of(Nm.Trie.hashed(Link, k, ls, h))
+      Stop.of(Nm.Trie.find(Link, ls, h, h, k))
 
 def Stop.if(seen: Bool, +k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
   Stop.look(Nm.Name.hash(k), seen, k, ls)

@@ -70,12 +70,13 @@ def Trie.find(-V: Data, t: Trie<V>, +b: U32, +h: U32, +k: List<&2, Word(8n)>) ->
     case Trie.node{i, j, v, lo, hi}:
       Find.if(V, Node.has(i, j, h, k), Bit.is_zero(b), v, u => Trie.find(V, lo, U32.shr(b), h, k), u => Trie.find(V, hi, U32.shr(b), h, k))
 
-# The caller already has the hash when one name visits several maps.
-def Trie.hashed(-V: Data, k: List<&2, Word(8n)>, t: Trie<V>, +h: U32) -> Maybe<&2, V>:
-  Trie.find(V, t, h, h, k)
-
 def Trie.get(-V: Data, +k: List<&2, Word(8n)>, t: Trie<V>) -> Maybe<&2, V>:
-  Trie.hashed(V, k, t, Name.hash(k))
+  match t:
+    case Trie.empty{}:
+      None{}
+    case Trie.node{i, j, v, lo, hi}:
+      +h = Name.hash(k)
+      Trie.find(V, Trie.node{i, j, v, lo, hi}, h, h, k)
 
 # Change
 # ------
