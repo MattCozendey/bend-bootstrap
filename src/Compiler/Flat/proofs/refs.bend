@@ -41,37 +41,27 @@ import ./select_refs.bend as Sr
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
 
-def and.map(+a1: Bool, +b1: Bool, +a2: Bool, +b2: Bool, +h: {a1 && b1 == True{} : Bool},
-  fa: {a1 == True{} : Bool} -> {a2 == True{} : Bool}, fb: {b1 == True{} : Bool} -> {b2 == True{} : Bool}) ->
-  {a2 && b2 == True{} : Bool}:
-  K.and.i(a2, b2, fa(K.and.l(a1, b1, h)), fb(K.and.r(a1, b1, h)))
-
-def and.map.r(+a: Bool, +b1: Bool, +b2: Bool, +h: {a && b1 == True{} : Bool},
-  fb: {b1 == True{} : Bool} -> {b2 == True{} : Bool}) ->
-  {a && b2 == True{} : Bool}:
-  K.and.i(a, b2, K.and.l(a, b1, h), fb(K.and.r(a, b1, h)))
-
 def and3.map(+a1: Bool, +b1: Bool, +c1: Bool, +a2: Bool, +b2: Bool, +c2: Bool,
   +h: {(a1 && b1) && c1 == True{} : Bool},
   fa: {a1 == True{} : Bool} -> {a2 == True{} : Bool},
   fb: {b1 == True{} : Bool} -> {b2 == True{} : Bool},
   fc: {c1 == True{} : Bool} -> {c2 == True{} : Bool}) ->
   {(a2 && b2) && c2 == True{} : Bool}:
-  and.map(a1 && b1, c1, a2 && b2, c2, h, h1 => and.map(a1, b1, a2, b2, h1, fa, fb), fc)
+  K.and.map(a1 && b1, c1, a2 && b2, c2, h, h1 => K.and.map(a1, b1, a2, b2, h1, fa, fb), fc)
 
 def and3.map.r(+a: Bool, +b1: Bool, +c1: Bool, +b2: Bool, +c2: Bool,
   +h: {(a && b1) && c1 == True{} : Bool},
   fb: {b1 == True{} : Bool} -> {b2 == True{} : Bool},
   fc: {c1 == True{} : Bool} -> {c2 == True{} : Bool}) ->
   {(a && b2) && c2 == True{} : Bool}:
-  and.map(a && b1, c1, a && b2, c2, h, h1 => and.map.r(a, b1, b2, h1, fb), fc)
+  and3.map(a, b1, c1, a, b2, c2, h, ha => ha, fb, fc)
 
 def and3.map.lr(+a1: Bool, +b: Bool, +c1: Bool, +a2: Bool, +c2: Bool,
   +h: {(a1 && b) && c1 == True{} : Bool},
   fa: {a1 == True{} : Bool} -> {a2 == True{} : Bool},
   fc: {c1 == True{} : Bool} -> {c2 == True{} : Bool}) ->
   {(a2 && b) && c2 == True{} : Bool}:
-  and.map(a1 && b, c1, a2 && b, c2, h, +h1 => K.and.i(a2, b, fa(K.and.l(a1, b, h1)), K.and.r(a1, b, h1)), fc)
+  and3.map(a1, b, c1, a2, b, c2, h, fa, hb => hb, fc)
 
 def Flat.bs(r: Fa.Flat) -> List<&2, Fl.Block>:
   match r:
@@ -257,24 +247,24 @@ def fl.val.ref_ok.mono(v: Fl.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Na
   {FlValRefOk(v, sg, own_h, b2) == True{} : Bool}:
   match v h:
     case Fl.Val.fun{+f, +vs} h0:
-      and.map(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1),
+      K.and.map(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1),
         FnRefOk(f, sg, own_h, b2), FlValRefOk(vs, sg, own_h, b2), h0,
         fn.ref_ok.mono(f, sg, own_h, b1, b2, hle),
         fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle))
     case Fl.Val.exp{+f, +vs} h0:
-      and.map(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1),
+      K.and.map(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1),
         FnRefOk(f, sg, own_h, b2), FlValRefOk(vs, sg, own_h, b2), h0,
         fn.ref_ok.mono(f, sg, own_h, b1, b2, hle),
         fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle))
     case Fl.Val.tup{_, +a, +b} h0:
-      and.map(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1),
+      K.and.map(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1),
         FlValRefOk(a, sg, own_h, b2), FlValRefOk(b, sg, own_h, b2), h0,
         fl.val.ref_ok.mono(a, sg, own_h, b1, b2, hle),
         fl.val.ref_ok.mono(b, sg, own_h, b1, b2, hle))
     case Fl.Val.ctor{_, +vs} h0:
       fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle, h0)
     case Fl.Val.con{+a, +b} h0:
-      and.map(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1),
+      K.and.map(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1),
         FlValRefOk(a, sg, own_h, b2), FlValRefOk(b, sg, own_h, b2), h0,
         fl.val.ref_ok.mono(a, sg, own_h, b1, b2, hle),
         fl.val.ref_ok.mono(b, sg, own_h, b1, b2, hle))
@@ -310,20 +300,38 @@ def fl.atoms.ref_ok.mono(as: List<&2, Fl.Atom>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt
   match as h:
     case Nil{} _:
       {==}
-    case Con{+a, +rest} +h0:
-      K.and.i(FlAtomRefOk(a, sg, own_h, b2), FlAtomsRefOk(rest, sg, own_h, b2),
-        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, K.and.l(FlAtomRefOk(a, sg, own_h, b1), FlAtomsRefOk(rest, sg, own_h, b1), h0)),
-        fl.atoms.ref_ok.mono(rest, sg, own_h, b1, b2, hle, K.and.r(FlAtomRefOk(a, sg, own_h, b1), FlAtomsRefOk(rest, sg, own_h, b1), h0)))
+    case Con{+a, +rest} h0:
+      K.and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomsRefOk(rest, sg, own_h, b1),
+        FlAtomRefOk(a, sg, own_h, b2), FlAtomsRefOk(rest, sg, own_h, b2), h0,
+        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.atoms.ref_ok.mono(rest, sg, own_h, b1, b2, hle))
+
+def fl.atom2.mono(+a: Fl.Atom, +b: Fl.Atom, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
+  +hle: Le(b1, b2), h: {FlAtomRefOk(a, sg, own_h, b1) && FlAtomRefOk(b, sg, own_h, b1) == True{} : Bool}) ->
+  {FlAtomRefOk(a, sg, own_h, b2) && FlAtomRefOk(b, sg, own_h, b2) == True{} : Bool}:
+  K.and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1),
+    FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h,
+    fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle))
+
+def fl.call.mono(+f: Nt.Fn, +as: List<&2, Fl.Atom>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
+  +hle: Le(b1, b2), h: {FnRefOk(f, sg, own_h, b1) && FlAtomsRefOk(as, sg, own_h, b1) == True{} : Bool}) ->
+  {FnRefOk(f, sg, own_h, b2) && FlAtomsRefOk(as, sg, own_h, b2) == True{} : Bool}:
+  K.and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1),
+    FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h,
+    fn.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle))
 
 def fl.op.ref_ok.mono(o: Fl.Op, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlOpRefOk(o, sg, own_h, b1) == True{} : Bool}) ->
   {FlOpRefOk(o, sg, own_h, b2) == True{} : Bool}:
   match o h:
-    case Fl.Op.tup{_, +a, +b} h0: and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0, h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, h2))
-    case Fl.Op.con{+a, +b} h0: and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0, h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, h2))
+    case Fl.Op.tup{_, +a, +b} h0:
+      fl.atom2.mono(a, b, sg, own_h, b1, b2, hle, h0)
+    case Fl.Op.con{+a, +b} h0:
+      fl.atom2.mono(a, b, sg, own_h, b1, b2, hle, h0)
     case Fl.Op.ctor{_, +as} h0: fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h0)
-    case Fl.Op.fun{+f, +as} h0: and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0, h1 => fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h2))
-    case Fl.Op.exp{+f, +as} h0: and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0, h1 => fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h2))
+    case Fl.Op.fun{+f, +as} h0:
+      fl.call.mono(f, as, sg, own_h, b1, b2, hle, h0)
+    case Fl.Op.exp{+f, +as} h0:
+      fl.call.mono(f, as, sg, own_h, b1, b2, hle, h0)
     case Fl.Op.prim{_, _, _} hf: hf
     case Fl.Op.pick{_, _, _, _, _} hf: hf
     case Fl.Op.whole{_} hf: hf
@@ -332,7 +340,7 @@ def fl.code.ac.mono(+a: Fl.Atom, +d: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.H
   hle: Le(b1, b2), ih: {FlCodeRefOk(d, sg, own_h, b1) == True{} : Bool} -> {FlCodeRefOk(d, sg, own_h, b2) == True{} : Bool},
   h: {FlAtomRefOk(a, sg, own_h, b1) && FlCodeRefOk(d, sg, own_h, b1) == True{} : Bool}) ->
   {FlAtomRefOk(a, sg, own_h, b2) && FlCodeRefOk(d, sg, own_h, b2) == True{} : Bool}:
-  and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
+  K.and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
     FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h,
     fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), ih)
 
@@ -341,7 +349,7 @@ def fl.code.ref_ok.mono(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: 
   {FlCodeRefOk(c, sg, own_h, b2) == True{} : Bool}:
   match c h:
     case Fl.Code.op{+o, +d} h0:
-      and.map(FlOpRefOk(o, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
+      K.and.map(FlOpRefOk(o, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
         FlOpRefOk(o, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
         fl.op.ref_ok.mono(o, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle))
     case Fl.Code.push{+f, +as, +d} h0:
@@ -371,7 +379,7 @@ def fl.code.ref_ok.mono(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: 
     case Fl.Code.norm{+a, +d} h0:
       fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
     case Fl.Code.arm{+a, _, _, +ch, +co, +cm} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1) && FlCodeRefOk(ch, sg, own_h, b1) && FlCodeRefOk(co, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
+      K.and.map(FlAtomRefOk(a, sg, own_h, b1) && FlCodeRefOk(ch, sg, own_h, b1) && FlCodeRefOk(co, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
         FlAtomRefOk(a, sg, own_h, b2) && FlCodeRefOk(ch, sg, own_h, b2) && FlCodeRefOk(co, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
         h123 => and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(co, sg, own_h, b1),
           FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(co, sg, own_h, b2), h123,
@@ -385,21 +393,13 @@ def fl.code.ref_ok.mono(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: 
     case Fl.Code.ret{+a} h0: fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h0)
     case Fl.Code.eval{+a} h0: fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h0)
     case Fl.Code.app{_, +f, +x} h0:
-      and.map(FlAtomRefOk(f, sg, own_h, b1), FlAtomRefOk(x, sg, own_h, b1),
-        FlAtomRefOk(f, sg, own_h, b2), FlAtomRefOk(x, sg, own_h, b2), h0,
-        fl.atom.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(x, sg, own_h, b1, b2, hle))
+      fl.atom2.mono(f, x, sg, own_h, b1, b2, hle, h0)
     case Fl.Code.apply{_, +f, +p} h0:
-      and.map(FlAtomRefOk(f, sg, own_h, b1), FlAtomRefOk(p, sg, own_h, b1),
-        FlAtomRefOk(f, sg, own_h, b2), FlAtomRefOk(p, sg, own_h, b2), h0,
-        fl.atom.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(p, sg, own_h, b1, b2, hle))
+      fl.atom2.mono(f, p, sg, own_h, b1, b2, hle, h0)
     case Fl.Code.jump{+f, +as} h0:
-      and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1),
-        FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0,
-        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle))
+      fl.call.mono(f, as, sg, own_h, b1, b2, hle, h0)
     case Fl.Code.min{+a, +b} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1),
-        FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0,
-        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle))
+      fl.atom2.mono(a, b, sg, own_h, b1, b2, hle, h0)
     case Fl.Code.stuck{} _: {==}
 
 def fl.blocks.ref_ok.mono(bs: List<&2, Fl.Block>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
@@ -513,135 +513,70 @@ def Cd0RefOk(c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n
     case Cd0.Code.stuck{}:
       True{}
 
-def cd0.k0.ok(k: Cv.Code.K0, +sg: Nm.Trie<Nv.Sig>) -> Bool:
-  match k:
-    case Cv.CK0.ret{a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK0.lit{_}: True{}
-    case Cv.CK0.eval{a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK0.app{_, f, x}: Cd0AtomRefOk(f, sg) && Cd0AtomRefOk(x, sg)
-    case Cv.CK0.apply{_, f, p}: Cd0AtomRefOk(f, sg) && Cd0AtomRefOk(p, sg)
-    case Cv.CK0.call{j, as}: Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, j, sg)) && Cd0AtomsRefOk(as, sg)
-    case Cv.CK0.jump{j}: Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, j, sg))
-    case Cv.CK0.min{a, b}: Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg)
-    case Cv.CK0.stuck{}: True{}
-
-def cd0.k1.ok(k: Cv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>) -> Bool:
-  match k:
-    case Cv.CK1.tup{_, a, b}: Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg)
-    case Cv.CK1.con{a, b}: Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg)
-    case Cv.CK1.pap{j, _, a}: PapOk(pap, j) && Cd0AtomRefOk(a, sg)
-    case Cv.CK1.open{a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK1.split{_, a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK1.unpair{a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK1.data{a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK1.rfl{a}: Cd0AtomRefOk(a, sg)
-    case Cv.CK1.cut{as}: Cd0AtomsRefOk(as, sg)
-
-def cd0.k2.ok(k: Cv.Code.K2, +sg: Nm.Trie<Nv.Sig>) -> Bool:
-  match k:
-    case Cv.CK2.mat{a, _}: Cd0AtomRefOk(a, sg)
-    case Cv.CK2.case{a, _, _}: Cd0AtomRefOk(a, sg)
-    case Cv.CK2.more{a}: Cd0AtomRefOk(a, sg)
-
-def cd0.blk.ok(k: Cv.Code.Blk, +sg: Nm.Trie<Nv.Sig>) -> Bool:
-  match k:
-    case Cv.CBlk.push{as}: Cd0AtomsRefOk(as, sg)
-    case Cv.CBlk.clo{_, as}: Cd0AtomsRefOk(as, sg)
-    case Cv.CBlk.exp{as}: Cd0AtomsRefOk(as, sg)
-
-def cd0.k1.weaken(k: Cv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>, h: {cd0.k1.ok(k, sg, None{}) == True{} : Bool}) -> {cd0.k1.ok(k, sg, pap) == True{} : Bool}:
-  match k h:
-    case Cv.CK1.pap{+j, _, +a} hf: K.ff({(PapOk(pap, j) && Cd0AtomRefOk(a, sg)) == True{} : Bool}, hf)
-    case Cv.CK1.tup{_, _, _} h0: h0
-    case Cv.CK1.con{_, _} h0: h0
-    case Cv.CK1.open{_} h0: h0
-    case Cv.CK1.split{_, _} h0: h0
-    case Cv.CK1.unpair{_} h0: h0
-    case Cv.CK1.data{_} h0: h0
-    case Cv.CK1.rfl{_} h0: h0
-    case Cv.CK1.cut{_} h0: h0
-
-type Cd0Ctx is Data:
-  Cd0Ctx{sg: Nm.Trie<Nv.Sig>, pap: Maybe<&2, List<&2, Word(8n)>>}
-
-def cd0.c.k0(c: Cd0Ctx, k: Cv.Code.K0) -> Bool:
-  match c:
-    case Cd0Ctx{sg, _}: cd0.k0.ok(k, sg)
-
-def cd0.c.k1(c: Cd0Ctx, k: Cv.Code.K1) -> Bool:
-  match c:
-    case Cd0Ctx{sg, pap}: cd0.k1.ok(k, sg, pap)
-
-def cd0.c.k1.none(c: Cd0Ctx, k: Cv.Code.K1) -> Bool:
-  match c:
-    case Cd0Ctx{sg, _}: cd0.k1.ok(k, sg, None{})
-
-def cd0.c.k1.weaken(c: Cd0Ctx, +k: Cv.Code.K1, h: {cd0.c.k1.none(c, k) == True{} : Bool}) -> {cd0.c.k1(c, k) == True{} : Bool}:
-  match c h:
-    case Cd0Ctx{sg, pap} h0: cd0.k1.weaken(k, sg, pap, h0)
-
-def cd0.c.k2(c: Cd0Ctx, k: Cv.Code.K2) -> Bool:
-  match c:
-    case Cd0Ctx{sg, _}: cd0.k2.ok(k, sg)
-
-def cd0.c.blk(c: Cd0Ctx, k: Cv.Code.Blk) -> Bool:
-  match c:
-    case Cd0Ctx{sg, _}: cd0.blk.ok(k, sg)
-
-def cd0.c.ok(c: Cd0Ctx, u: Cd0.Code) -> Bool:
-  match c:
-    case Cd0Ctx{sg, pap}: Cd0RefOk(u, sg, pap)
-
-def cd0.c.ok.whole(c: Cd0Ctx, u: Cd0.Code) -> Bool:
-  match c:
-    case Cd0Ctx{sg, pap}: Cd0RefOk(Cd0.Code.whole(u), sg, pap)
-
-def cd0.c.ok.none(c: Cd0Ctx, u: Cd0.Code) -> Bool:
-  match c:
-    case Cd0Ctx{sg, _}: Cd0RefOk(u, sg, None{})
-
-def cd0.c.ok.eq(+c: Cd0Ctx) ->
-  {Cv.code.def_f(Bool, cd0.c.ok(c)) == Cv.code.cata_step(~Cd0Ctx, ~Bool,
-    ~cd0.c.k0, ~(c0 => k => x => cd0.c.k1(c0, k) && x),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y), ~cd0.c.ok, c) : Cd0.Code -> Bool}:
-  match c:
-    case Cd0Ctx{_, _}: {==}
-
-def cd0.c.ok.whole.eq(+c: Cd0Ctx) ->
-  {Cv.code.def_f(Bool, cd0.c.ok.whole(c)) == Cv.code.cata_step(~Cd0Ctx, ~Bool,
-    ~cd0.c.k0, ~(c0 => k => x => cd0.c.k1(c0, k) && x),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y), ~cd0.c.ok.whole, c) : Cd0.Code -> Bool}:
-  match c:
-    case Cd0Ctx{_, _}: {==}
-
-def cd0.c.ok.none.eq(+c: Cd0Ctx) ->
-  {Cv.code.def_f(Bool, cd0.c.ok.none(c)) == Cv.code.cata_step(~Cd0Ctx, ~Bool,
-    ~cd0.c.k0, ~(c0 => k => x => cd0.c.k1.none(c0, k) && x),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y), ~cd0.c.ok.none, c) : Cd0.Code -> Bool}:
-  match c:
-    case Cd0Ctx{_, _}: {==}
-
 def cd0.ref_ok.whole(c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
   h: {Cd0RefOk(c, sg, pap) == True{} : Bool}) ->
   {Cd0RefOk(Cd0.Code.whole(c), sg, pap) == True{} : Bool}:
-  Cv.code.bool_imp(~Cd0Ctx,
-    ~cd0.c.k0, ~cd0.c.k0,
-    ~(c0 => k => x => cd0.c.k1(c0, k) && x),
-    ~(c0 => k => x => cd0.c.k1(c0, k) && x),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
-    ~cd0.c.ok, ~cd0.c.ok.whole,
-    ~cd0.c.ok.eq, ~cd0.c.ok.whole.eq,
-    ~(_ => _ => h0 => h0),
-    ~(+c0 => +k => +x1 => +x2 => ix => h0 => and.map.r(cd0.c.k1(c0, k), x1, x2, h0, ix)),
-    ~(+c0 => +k => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.r(cd0.c.k2(c0, k), x1, y1, x2, y2, h0, ix, iy)),
-    ~(+c0 => +k => _ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.lr(x1, cd0.c.blk(c0, k), y1, x2, y2, h0, ix, iy)),
-    c, Cd0Ctx{sg, pap}, h)
+  match c h:
+    case Cd0.Code.ret{_} h0: h0
+    case Cd0.Code.lit{_} _: {==}
+    case Cd0.Code.eval{_} h0: h0
+    case Cd0.Code.app{_, _, _} h0: h0
+    case Cd0.Code.apply{_, _, _} h0: h0
+    case Cd0.Code.call{_, _} h0: h0
+    case Cd0.Code.jump{_} h0: h0
+    case Cd0.Code.push{+f, +as, +d} h0:
+      and3.map.lr(Cd0RefOk(f, sg, pap), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap),
+        Cd0RefOk(Cd0.Code.whole(f), sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(f, sg, pap), cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.tup{_, +a, +b, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.con{+a, +b, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.clo{_, +f, +as, +d} h0:
+      and3.map.lr(Cd0RefOk(f, sg, pap), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap),
+        Cd0RefOk(Cd0.Code.whole(f), sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(f, sg, pap), cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.exp{+f, +as, +d} h0:
+      and3.map.lr(Cd0RefOk(f, sg, pap), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap),
+        Cd0RefOk(Cd0.Code.whole(f), sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(f, sg, pap), cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.pap{+k, _, +a, +d} h0:
+      K.and.map.r(PapOk(pap, k) && Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.more{+a, +ch, +cm} h0:
+      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap),
+        Cd0RefOk(Cd0.Code.whole(ch), sg, pap), Cd0RefOk(Cd0.Code.whole(cm), sg, pap), h0,
+        cd0.ref_ok.whole(ch, sg, pap), cd0.ref_ok.whole(cm, sg, pap))
+    case Cd0.Code.open{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.split{_, +a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.unpair{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.data{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.mat{+a, _, +ch, +cm} h0:
+      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap),
+        Cd0RefOk(Cd0.Code.whole(ch), sg, pap), Cd0RefOk(Cd0.Code.whole(cm), sg, pap), h0,
+        cd0.ref_ok.whole(ch, sg, pap), cd0.ref_ok.whole(cm, sg, pap))
+    case Cd0.Code.case{+a, _, _, +ch, +cm} h0:
+      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap),
+        Cd0RefOk(Cd0.Code.whole(ch), sg, pap), Cd0RefOk(Cd0.Code.whole(cm), sg, pap), h0,
+        cd0.ref_ok.whole(ch, sg, pap), cd0.ref_ok.whole(cm, sg, pap))
+    case Cd0.Code.rfl{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.min{_, _} h0: h0
+    case Cd0.Code.cut{+as, +d} h0:
+      K.and.map.r(Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
+        cd0.ref_ok.whole(d, sg, pap))
+    case Cd0.Code.stuck{} _: {==}
 
 def cd0.ref_ok.with(fd: Bool, +c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
   h: {Cd0RefOk(c, sg, pap) == True{} : Bool}) ->
@@ -653,21 +588,66 @@ def cd0.ref_ok.with(fd: Bool, +c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2
 def cd0.ref_ok.weaken(c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
   h: {Cd0RefOk(c, sg, None{}) == True{} : Bool}) ->
   {Cd0RefOk(c, sg, pap) == True{} : Bool}:
-  Cv.code.bool_imp(~Cd0Ctx,
-    ~cd0.c.k0, ~cd0.c.k0,
-    ~(c0 => k => x => cd0.c.k1.none(c0, k) && x),
-    ~(c0 => k => x => cd0.c.k1(c0, k) && x),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
-    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
-    ~cd0.c.ok.none, ~cd0.c.ok,
-    ~cd0.c.ok.none.eq, ~cd0.c.ok.eq,
-    ~(_ => _ => h0 => h0),
-    ~(+c0 => +k => +x1 => +x2 => ix => h0 => and.map(cd0.c.k1.none(c0, k), x1, cd0.c.k1(c0, k), x2, h0, h1 => cd0.c.k1.weaken(c0, k, h1), ix)),
-    ~(+c0 => +k => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.r(cd0.c.k2(c0, k), x1, y1, x2, y2, h0, ix, iy)),
-    ~(+c0 => +k => _ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.lr(x1, cd0.c.blk(c0, k), y1, x2, y2, h0, ix, iy)),
-    c, Cd0Ctx{sg, pap}, h)
+  match c h:
+    case Cd0.Code.ret{_} h0: h0
+    case Cd0.Code.lit{_} _: {==}
+    case Cd0.Code.eval{_} h0: h0
+    case Cd0.Code.app{_, _, _} h0: h0
+    case Cd0.Code.apply{_, _, _} h0: h0
+    case Cd0.Code.call{_, _} h0: h0
+    case Cd0.Code.jump{_} h0: h0
+    case Cd0.Code.push{+f, +as, +d} h0:
+      and3.map.lr(Cd0RefOk(f, sg, None{}), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}),
+        Cd0RefOk(f, sg, pap), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(f, sg, pap), cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.tup{_, +a, +b, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.con{+a, +b, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.clo{_, +f, +as, +d} h0:
+      and3.map.lr(Cd0RefOk(f, sg, None{}), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}),
+        Cd0RefOk(f, sg, pap), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(f, sg, pap), cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.exp{+f, +as, +d} h0:
+      and3.map.lr(Cd0RefOk(f, sg, None{}), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}),
+        Cd0RefOk(f, sg, pap), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(f, sg, pap), cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.pap{+k, +d0, +a, +d} hf:
+      K.ff({Cd0RefOk(Cd0.Code.pap{k, d0, a, d}, sg, pap) == True{} : Bool}, hf)
+    case Cd0.Code.more{+a, +ch, +cm} h0:
+      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, None{}), Cd0RefOk(cm, sg, None{}),
+        Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), h0,
+        cd0.ref_ok.weaken(ch, sg, pap), cd0.ref_ok.weaken(cm, sg, pap))
+    case Cd0.Code.open{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.split{_, +a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.unpair{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.data{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.mat{+a, _, +ch, +cm} h0:
+      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, None{}), Cd0RefOk(cm, sg, None{}),
+        Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), h0,
+        cd0.ref_ok.weaken(ch, sg, pap), cd0.ref_ok.weaken(cm, sg, pap))
+    case Cd0.Code.case{+a, _, _, +ch, +cm} h0:
+      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, None{}), Cd0RefOk(cm, sg, None{}),
+        Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), h0,
+        cd0.ref_ok.weaken(ch, sg, pap), cd0.ref_ok.weaken(cm, sg, pap))
+    case Cd0.Code.rfl{+a, +d} h0:
+      K.and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.min{_, _} h0: h0
+    case Cd0.Code.cut{+as, +d} h0:
+      K.and.map.r(Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0,
+        cd0.ref_ok.weaken(d, sg, pap))
+    case Cd0.Code.stuck{} _: {==}
 
 def OpRefOk(o: Nv.Op, +sg: Nm.Trie<Nv.Sig>) -> Bool:
   match o:
