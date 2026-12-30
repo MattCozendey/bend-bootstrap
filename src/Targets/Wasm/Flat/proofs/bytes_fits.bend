@@ -231,7 +231,7 @@ def cells.bits(+b: Nat, +l: Nat, +m: Nat, +p: Nat, +g: {Nat.is_le(l, m) == True{
   N.fits.le(Nat.add(5n, b), Nat.add(p, 16n), Nat.mul(24n, 1n+m), Li.lin([p, l, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{24n, Li.Ex.v{1n}}}, Li.Hy{24n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{16n}}, Li.Ex.mul{24n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, {==}, (c, (g, {==}))), U.fits.mul(5n, b, 24n, 1n+m, {==}, f))
 
 def pend.of(~b: Nat, ~o: Nat,
-  ~hr: @+x: Nat -> Ok(N.fits(Nat.add(b, 2n), x)) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(x)), o) == True{} : Bool},
+  ~hr: @+x: Nat -> @+fit: Ok(N.fits(Nat.add(b, 2n), x)) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(x)), o) == True{} : Bool},
   +p: Nat, +o2: {Nat.is_le(2n, o) == True{} : Bool},
   hs: @+x: Nat -> Ok(N.fits(Nat.add(b, 1n), x)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(x)), o) == True{} : Bool},
   +f: Ok(N.fits(b, Nat.add(p, 16n)))) -> Pi.Pend(o, p):
@@ -274,9 +274,9 @@ def ctx.of(+b: Nat, +r: Nat, +o: Nat, -late: Bool, +l: Nat, +m: Nat, +t: U32, +w
 def ctx(z: Cls, -late: Bool, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, +p: Nat, h: Ok(Go(z, m, t, w)), g: {Nat.is_le(l, m) == True{} : Bool}, c: Cells(late, l, p)) -> In.Ctx(Cls.r(z), Cls.o(z), late, t, w, p):
   match z:
     case Cls.small{}:
-      ctx.of(7n, 1n, 2n, late, l, m, t, w, p, h, g, c, f => pend.of(~12n, ~2n, ~(+x => q => Nu.room14(x, q)), p, {==}, +x => q => Nu.signed13(x, q), f))
+      ctx.of(7n, 1n, 2n, late, l, m, t, w, p, h, g, c, f => pend.of(~12n, ~2n, ~Nu.room14, p, {==}, +x => q => Nu.signed13(x, q), f))
     case Cls.mid{}:
-      ctx.of(14n, 2n, 3n, late, l, m, t, w, p, h, g, c, f => pend.of(~19n, ~3n, ~(+x => q => Nu.room21(x, q)), p, {==}, +x => q => Nu.signed20(x, q), f))
+      ctx.of(14n, 2n, 3n, late, l, m, t, w, p, h, g, c, f => pend.of(~19n, ~3n, ~Nu.room21, p, {==}, +x => q => Nu.signed20(x, q), f))
     case Cls.large{}:
       (some, _) = c
       (In.any(t), (reg.any(w), (some, pend.large(p))))
