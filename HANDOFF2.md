@@ -32,8 +32,35 @@ These counts cover tracked `src/**/*.bend` files. Count Unicode characters after
 | Second checkpoint | 2,060 | 690,035 | 39,089,767 | 582,723 | 35,782,594 |
 | Third checkpoint | 2,064 | 687,647 | 38,923,367 | 580,302 | 35,627,812 |
 | Fourth checkpoint | 2,067 | 685,723 | 38,845,330 | 578,776 | 35,557,774 |
+| Fifth checkpoint f25d753a | 2,072 | 685,527 | 38,677,074 | 578,545 | 35,388,463 |
+| Sixth checkpoint | 2,075 | 679,939 | 38,165,735 | 572,951 | 34,876,990 |
 
-The fourth checkpoint removes 9,215 lines and 787,779 non-whitespace characters relative to the parent. The reductions relative to main are 17.29% and 15.28%.
+Against main, the sixth checkpoint removes 149,161 lines (17.99%) and 7,687,349 non-whitespace characters (16.77%). Against the fifth it removes 5,588 lines, 511,339 characters and 517 top-level definitions net. This is still short of the requested pace. The three new proof files count against the savings. The separate audit utility under tools is outside the Bend totals.
+
+### Sixth checkpoint
+
+This batch touched 846 source files. The shared contexts in Solver replace repeated definition lists, names, marks and terms. Solver and Theory share the reference traversal and closedness proof. Compiler and target proofs reuse Native equality, flat value and instruction views, operation fit, and whole-code results. A common continuation handles the second step of Wasm operations. SPIR-V uses shared argument and tail contracts. The proof of the collector request bound keeps the upper limit symbolic and the status proof uses the layout witness directly. Both had exceeded 4.4 GB during checking.
+
+| Cluster | Lines removed | Non-whitespace characters removed | Declarations in repeated groups | Candidates for review |
+| --- | ---: | ---: | ---: | ---: |
+| Solver/Core | 1,006 | 84,100 | 466 | 385 |
+| Targets/Spirv/Link | 1,687 | 133,085 | 70 | 219 |
+| Compiler/Select | 356 | 29,597 | 187 | 51 |
+| Compiler/Drive | 687 | 20,341 | 150 | 66 |
+| Targets/Wasm/Link | 346 | 74,844 | 129 | 189 |
+| Compiler/Flat | 949 | 139,647 | 156 | 64 |
+| Compiler/Runtime | 9 | 17,557 | 77 | 32 |
+| Seven clusters | 5,040 | 499,171 | 1,235 | 1,006 |
+
+Run `python tools/refactor/domains.py` from the repository root. Pass `files` to list individual modules, `duplicates` to find groups and source locations, `candidates` to find possible reusable declarations, or `laws` to see direct references for each law. The audit covers 116 directories including tests and the protected contract. It counts 2,166 types, 369 laws, 58,257 proof-path definitions, 474 specification-path definitions and 11,555 other definitions. Paths are a proxy. Some proofs live alongside runtime code.
+
+The scan finds 756 groups across 992 files, comprising 1,697 proof definitions, 25 specification definitions, 438 other definitions and 32 types. No two laws match in full under this comparison. The candidate filter flags 1,885 declarations with at least four code lines and no recognized dependencies beyond themselves, Base and the shared pools. The columns overlap. Neither predicate establishes equivalence or safe removal. In particular, Compiler/Names is a byte-keyed map already used outside Compiler. The SPIR-V model has its own bit tree, but replacing it changes the model dependency graph and insertion costs. Wasm's edit merge drops a shadowed entry on equal keys, while stable sorting retains both. Only the run stack is common.
+
+Fresh reviews found strict validation in Incremental/Engine, repeated scans of growing rings in Front/Emit, and repeated reconstruction of colliding label buckets. Shared/set deletion leaves a false-valued node visible to the empty test. A pruning trial cost more instructions and words on the mixed sample and was discarded. Shared/wire also accepts a truncated length-prefixed field. These are open findings. No such runtime behavior was changed in this proof batch.
+
+The project checker passed 34,078 checks across all 846 changed files, using disjoint slices for SPIR-V laws and decode_prog. Preflight passed 846 files. Type checking passed 73. The remaining-law scan found zero missing laws, cycles, bad uses, double fills or duplicate definitions. The one reported placeholder is the parser's literal token. Law declarations, specifications, the solver contract and bend are unchanged. An isolated front-end rebuild produced the identical 26,202,819-byte Wasm binary with SHA-256 `de600fe9a611f75cccc187b4bbc14962860489f128013493f977ecdb6578eabe`. This establishes binary identity for that compiler. Whole-book timing parity remains unverified.
+
+The four Theory users of `term.data_ind` now emit individually in the diagnostic front end. After named callbacks for `words:app.w`, the whole-book U diagnostic reached `Compiler/Naive/proofs/raw:raw.tm` and stopped with “expected a term with no known type”. Whole-book emission remains open. No Lean or kernel checks ran in this batch.
 
 ### Fourth checkpoint
 
