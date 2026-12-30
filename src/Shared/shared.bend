@@ -220,15 +220,24 @@ def Byte.to_u32(b: Word(8n)) -> U32:
 def Byte.is_eq(a: Word(8n), b: Word(8n)) -> Bool:
   Cmp.is_eq(Word.cmp(8n, a, b))
 
+def Name.is_eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      Byte.is_eq(x, y) && Name.is_eq(xs, ys)
+    case _ _:
+      False{}
+
 # Stop as soon as the previous bytes differ.
-def Name.is_eq.go(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) -> Bool:
+def Name.same.go(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) -> Bool:
   match a hit b:
     case Nil{} True{} Nil{}:
       True{}
     case Con{x, xs} True{} Con{y, ys}:
-      Name.is_eq.go(xs, Byte.is_eq(x, y), ys)
+      Name.same.go(xs, Byte.is_eq(x, y), ys)
     case _ _ _:
       False{}
 
-def Name.is_eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
-  Name.is_eq.go(a, True{}, b)
+def Name.same(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
+  Name.same.go(a, True{}, b)

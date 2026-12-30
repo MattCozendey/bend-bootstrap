@@ -37,7 +37,7 @@ def Name.hash(k: List<&2, Word(8n)>) -> U32:
 def Same.if(same: Bool, j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Bool:
   match same:
     case True{}:
-      Sd.Name.is_eq(j, k)
+      Sd.Name.same(j, k)
     case False{}:
       False{}
 

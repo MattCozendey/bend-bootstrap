@@ -1,7 +1,6 @@
 import Base
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
@@ -57,7 +56,7 @@ def key_new(-l: Bool, -k: Ctx.Name(), +seen: Ctx.Marks(), el: Bo.True(l), f: Bo.
 def key_old(-l: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +seen: Ctx.Marks(), el: Bo.False(l), f: Bo.False(Y.Marks.has(Con{V.Lasts.byte(True{}), k}, seen))) ->
   Bo.False(Y.Marks.has(Con{V.Lasts.byte(True{}), k}, Y.Marks.put(Con{V.Lasts.byte(l), j}, seen))):
   %Equal.sym(Bool, l, False{}, el) : Bo.False(Y.Marks.has(Con{V.Lasts.byte(True{}), k}, Y.Marks.put(Con{V.Lasts.byte(_), j}, seen)))
-  Ck.marks_put(False{}, Con{V.Lasts.byte(False{}), j}, Con{V.Lasts.byte(True{}), k}, seen, False{}, f, Np.name.and(j, False{}, k))
+  Ck.marks_put(False{}, Con{V.Lasts.byte(False{}), j}, Con{V.Lasts.byte(True{}), k}, seen, False{}, f, {==})
 
 def once_step(l: Bool, +h: Sl.Hint, +rest: Hints(), +seen: Ctx.Marks(), +el: {V.Hint.lasts(h) == l : Bool}, f: Fresh(seen), hl: Bo.True(Bool.or(l, Last(rest))),
   go: Fresh(Y.Marks.put(V.Hint.key(h), seen)) -> Bo.True(Last(rest)) -> Bo.True(Last(V.Hints.once(rest, Y.Marks.put(V.Hint.key(h), seen))))) -> Bo.True(Last(V.Hints.once(Con{h, rest}, seen))):
