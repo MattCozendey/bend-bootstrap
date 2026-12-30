@@ -19,6 +19,7 @@ import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ../core.bend as Co
 import ./ops.bend as Op
 import ./turns.bend as Tn
@@ -49,6 +50,8 @@ def odd.more(g: G.Reg(), +i: Nt.Home, +os: List<&2, Nt.Home>, q: Tn.Odd(g, os)) 
       Unit{}
     case Con{Nb.Part{+h, +o}, +rest}:
       (a, b) = q
+      %Po.homes.or(i, os, h) :
+        K.P2({Bool.or(Lk.Home.keeps(h, o), _) == True{} : Bool}, Tn.Odd(rest, Con{i, os}))
       (or.more(Lk.Home.keeps(h, o), En.Home.is_eq(i, h), En.Homes.are_in(os, h), a), odd.more(rest, i, os, b))
 
 def odd.if(b: Bool, +h: Nt.Home, +os: List<&2, Nt.Home>, +g: G.Reg(), q: Tn.Odd(g, os)) -> Tn.Odd(g, En.Home.odd.if(b, h, os)):
@@ -65,8 +68,7 @@ def one.new(b: Bool, +h: Nt.Home, +o: Ob.Obj, +os: List<&2, Nt.Home>, e: {Lk.Hom
       {==}
     case False{}:
       %Equal.sym(Bool, Lk.Home.keeps(h, o), False{}, e) : {Bool.or(_, En.Homes.are_in(Con{h, os}, h)) == True{} : Bool}
-      %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Bool.or(Cmp.is_eq(_), En.Homes.are_in(os, h)) == True{} : Bool}
-      {==}
+      Po.homes.head(h, os, h, Po.home.same(h))
 
 def odd.set.if(c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +p: Ob.Obj, +rest: G.Reg(), -s: G.Reg(), +os: List<&2, Nt.Home>, n: One(h, o, os), a: One(i, p, os), b: Tn.Odd(rest, os), ih: Tn.Odd(s, os)) ->
   Tn.Odd(Lb.Sorted.set.if(Nb.Part, c, Nb.Part{h, o}, Nb.Part{i, p}, rest, u => s), os):

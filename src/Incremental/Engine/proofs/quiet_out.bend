@@ -17,6 +17,7 @@ import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ./sets.bend as St
 import ./turns.bend as Tn
 import ./prog_looked.bend as Pl
@@ -67,23 +68,23 @@ def add.keep(hidden: Bool, +j: Nt.Home, +us: Tn.Users(), m: En.Moves, +s: Nt.Sid
     case True{} En.Moves{+ks, +hs}:
       or.case(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(hs, Nt.Home.def{s, k}), T(Has(En.Moves{ks, Con{j, hs}}, s, k)), e,
         a => St.or.l(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), a),
-        b => St.or.r(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.or.r(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Homes.are_in(hs, Nt.Home.def{s, k}), b)))
+        b => St.or.r(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.tail(j, hs, Nt.Home.def{s, k}, b)))
     case False{} En.Moves{+ks, +hs}:
       +qs = En.Picked.adds(En.Home.users(j, us), ks)
       or.case(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(hs, Nt.Home.def{s, k}), T(Has(En.Moves{qs, Con{j, hs}}, s, k)), e,
         a => St.or.l(En.Names.has(En.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.adds.keep(En.Home.users(j, us), ks, k, a)),
-        b => St.or.r(En.Names.has(En.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.or.r(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Homes.are_in(hs, Nt.Home.def{s, k}), b)))
+        b => St.or.r(En.Names.has(En.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.tail(j, hs, Nt.Home.def{s, k}, b)))
 
 def add.here(hidden: Bool, +j: Nt.Home, +us: Tn.Users(), m: En.Moves, +s: Nt.Side, +k: Name(), +g: Good(m), e: T(Bool.or(En.Home.is_eq(j, Nt.Home.def{s, k}), Bool.and(Bool.not(hidden), En.Names.has(En.Home.users(j, us), k))))) -> T(Has(En.Moves.add(hidden, j, us, m), s, k)):
   match hidden m:
     case True{} En.Moves{+ks, +hs}:
       or.case(En.Home.is_eq(j, Nt.Home.def{s, k}), False{}, T(Has(En.Moves{ks, Con{j, hs}}, s, k)), e,
-        a => St.or.r(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.or.l(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Homes.are_in(hs, Nt.Home.def{s, k}), a)),
+        a => St.or.r(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.head(j, hs, Nt.Home.def{s, k}, a)),
         b => K.ff(T(Has(En.Moves{ks, Con{j, hs}}, s, k)), b))
     case False{} En.Moves{+ks, +hs}:
       +qs = En.Picked.adds(En.Home.users(j, us), ks)
       or.case(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Names.has(En.Home.users(j, us), k), T(Has(En.Moves{qs, Con{j, hs}}, s, k)), e,
-        a => St.or.r(En.Names.has(En.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.or.l(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Homes.are_in(hs, Nt.Home.def{s, k}), a)),
+        a => St.or.r(En.Names.has(En.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), Po.homes.head(j, hs, Nt.Home.def{s, k}, a)),
         b => St.or.l(En.Names.has(En.Picked.names(qs), k), En.Homes.are_in(Con{j, hs}, Nt.Home.def{s, k}), St.adds.here(En.Home.users(j, us), ks, k, g, b)))
 
 def move.good(f: Lk.Func, +us: Tn.Users(), +m: En.Moves, g: Good(m)) -> Good(En.Func.move(f, us, m)):
@@ -182,16 +183,16 @@ def in.l(xs: Homes(), +ys: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(xs, h))) -
     case Nil{}:
       K.ff(T(En.Homes.are_in(ys, h)), e)
     case Con{+i, +rest}:
-      or.case(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), T(En.Homes.are_in(Con{i, List.append(&2, Nt.Home, rest, ys)}, h)), e,
-        a => St.or.l(En.Home.is_eq(i, h), En.Homes.are_in(List.append(&2, Nt.Home, rest, ys), h), a),
-        b => St.or.r(En.Home.is_eq(i, h), En.Homes.are_in(List.append(&2, Nt.Home, rest, ys), h), in.l(rest, ys, h, b)))
+      Po.homes.case(i, rest, h, T(En.Homes.are_in(Con{i, List.append(&2, Nt.Home, rest, ys)}, h)), e,
+        a => Po.homes.head(i, List.append(&2, Nt.Home, rest, ys), h, a),
+        b => Po.homes.tail(i, List.append(&2, Nt.Home, rest, ys), h, in.l(rest, ys, h, b)))
 
 def in.r(xs: Homes(), +ys: Homes(), +h: Nt.Home, e: T(En.Homes.are_in(ys, h))) -> T(En.Homes.are_in(List.append(&2, Nt.Home, xs, ys), h)):
   match xs:
     case Nil{}:
       e
     case Con{+i, +rest}:
-      St.or.r(En.Home.is_eq(i, h), En.Homes.are_in(List.append(&2, Nt.Home, rest, ys), h), in.r(rest, ys, h, e))
+      Po.homes.tail(i, List.append(&2, Nt.Home, rest, ys), h, in.r(rest, ys, h, e))
 
 def homes.in(m: En.Moves, +r: Homes(), +s: Nt.Side, +k: Name(), e: T(Bool.or(Has(m, s, k), En.Homes.are_in(r, Nt.Home.def{s, k})))) -> T(En.Homes.are_in(En.Moves.homes(m, r), Nt.Home.def{s, k})):
   match m:
@@ -210,17 +211,13 @@ def edits.keep(es: List<&2, Lk.Edit>, +r: Homes(), +h: Nt.Home, e: T(En.Homes.ar
     case Nil{}:
       e
     case Con{Lk.Edit{+i, _, _}, +rest}:
-      edits.keep(rest, Con{i, r}, h, St.or.r(En.Home.is_eq(i, h), En.Homes.are_in(r, h), e))
-
-def self.is(+h: Nt.Home) -> T(En.Home.is_eq(h, h)):
-  %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : T(Cmp.is_eq(_))
-  {==}
+      edits.keep(rest, Con{i, r}, h, Po.homes.tail(i, r, h, e))
 
 def edits.in.if(b: Bool, +i: Nt.Home, +o: Maybe<&2, Ob.Obj>, +p: Maybe<&2, Ob.Obj>, +rest: List<&2, Lk.Edit>, +r: Homes(), +h: Nt.Home, eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, e: T(Maybe.is_some(&2, Lk.Edit, E.Edited.if(b, Lk.Edit{i, o, p}, E.Edited(rest, h)))),
   ih: T(Maybe.is_some(&2, Lk.Edit, E.Edited(rest, h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h))) -> T(En.Homes.are_in(En.Edits.homes(rest, Con{i, r}), h)):
   match b:
     case True{}:
-      edits.keep(rest, Con{i, r}, h, St.or.l(En.Home.is_eq(i, h), En.Homes.are_in(r, h), (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb)) : T(En.Home.is_eq(_, h)); self.is(h))))
+      edits.keep(rest, Con{i, r}, h, Po.homes.head(i, r, h, (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb)) : T(En.Home.is_eq(_, h)); Po.home.same(h))))
     case False{}:
       ih(e)
 

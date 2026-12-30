@@ -17,7 +17,7 @@ def are_in.has(hs: List<&2, Nt.Home>, +j: Nt.Home, e: Boo.True(En.Homes.are_in(h
   match hs:
     case Nil{}: e
     case Con{+i, +rest}:
-      Boo.or.map(En.Home.is_eq(i, j), En.Homes.are_in(rest, j), Nt.Home.is_eq(i, j), Bp.Homes.has(rest, j), e,
+      Boo.or.map(En.Home.is_eq(i, j), En.Homes.are_in(rest, j), Nt.Home.is_eq(i, j), Bp.Homes.has(rest, j), Po.homes.open(i, rest, j, e),
         q => (%Po.home.eq(i, j, q) : Boo.True(Nt.Home.is_eq(i, _)); H.home.refl(i)),
         q => are_in.has(rest, j, q))
 

@@ -25,6 +25,7 @@ import ../../../Targets/shared/proofs/walk_book.bend as Swb
 import ../../../Targets/Wasm/Build/proofs/walk_book.bend as Wb
 import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as Wo
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ./ops.bend as Op
 import ./laws.bend as La
 import ./prog_tabs.bend as T
@@ -240,6 +241,7 @@ def in.start(ss: List<&2, Nt.Home>, +h: Nt.Home, e: Boo.True(Bp.Homes.has(ss, h)
     case Nil{}:
       e
     case Con{+g, +rest}:
+      %Po.homes.or(g, rest, h) : Boo.True(_)
       in.if(Nt.Home.is_eq(g, h), g, h, rest, {==}, e, x => in.start(rest, h, x))
 
 def over.of(w: Wk.Seen<Ob.Obj>, +h: Nt.Home, +k: Nat, n: Boo.True(En.Obj.names(S.Seen.obj(Ob.Obj, w), h)), l: Boo.True(Nat.is_lt(S.Seen.rank(Ob.Obj, w), k))) -> Boo.True(En.Seen.is_over(Some{w}, h, k)):

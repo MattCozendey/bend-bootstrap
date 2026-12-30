@@ -272,7 +272,7 @@ def marked(+c: Cx, i: Nt.Home, +g: Given(c), d: T(E.Def.is(i)), e: T(En.Picked.h
       K.ff(T(En.Homes.are_in(Us(c), Nt.Home.rt{})), d)
     case Nt.Home.def{+s, +k}:
       +ks = En.Picked.names(Marks(c))
-      Pl.once.has(En.Names.homes(ks, Js(c)), Nt.Home.def{s, k}, {==}, Pl.names.homes(ks, Js(c), s, k, Po.in.l(En.Names.has(ks, k), En.Homes.are_in(Js(c), Nt.Home.def{s, k}), (%St.picked.has(Marks(c), k, good(c, g)) : T(_); e))))
+      Pl.once.has(En.Names.homes(ks, Js(c)), Nt.Home.def{s, k}, {==}, Pl.names.homes(ks, Js(c), s, k, Bo.or.l(En.Names.has(ks, k), En.Homes.are_in(Js(c), Nt.Home.def{s, k}), (%St.picked.has(Marks(c), k, good(c, g)) : T(_); e))))
 
 def quiet(+c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), n: F(En.Homes.are_in(Us(c), i))) -> F(En.Picked.has(Marks(c), En.Home.name(i))):
   not.by(En.Picked.has(Marks(c), En.Home.name(i)), En.Homes.are_in(Us(c), i), x => marked(c, i, g, d, x), n)
@@ -433,14 +433,6 @@ def free.now(+c: Cx, j: Nt.Home, +g: Given(c), e: T(En.Home.is_free(j, En.Engine
 # The users of a home
 # -------------------
 
-def uses.at(js: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Tn.Users(), +j: Nt.Home, u: Tn.Uses(js, k, us), e: T(En.Homes.are_in(js, j))) -> T(En.Names.has(En.Home.users(j, us), k)):
-  match js:
-    case Nil{}:
-      K.ff(T(En.Names.has(En.Home.users(j, us), k)), e)
-    case Con{+i, +rest}:
-      (a, b) = u
-      Bo.or.case(En.Home.is_eq(i, j), En.Homes.are_in(rest, j), T(En.Names.has(En.Home.users(j, us), k)), e, x => (%Po.home.eq(i, j, x) : T(En.Names.has(En.Home.users(_, us), k)); a), x => uses.at(rest, k, us, j, b, x))
-
 # FACT: a home that names j is among the homes of the users of j
 def user(+c: Cx, i: Nt.Home, +o: Ob.Obj, +e: {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}, +j: Nt.Home, in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j))) -> T(En.Homes.are_in(En.Names.homes(En.Home.users(j, En.Engine.users(New(c))), Nil{}), i)):
   match i:
@@ -448,7 +440,7 @@ def user(+c: Cx, i: Nt.Home, +o: Ob.Obj, +e: {En.Engine.object(i, New(c)) == Som
       K.none.some(Ob.Obj, T(En.Homes.are_in(En.Names.homes(En.Home.users(j, En.Engine.users(New(c))), Nil{}), Nt.Home.rt{})), o, e)
     case Nt.Home.def{+s, +k}:
       +ks = En.Home.users(j, En.Engine.users(New(c)))
-      Pl.names.homes(ks, Nil{}, s, k, Po.in.l(En.Names.has(ks, k), False{}, uses.at(Ob.Obj.homes(o, Nil{}), k, En.Engine.users(New(c)), j, La.the_users(Seed(c), Op.asks(Asks(c), Ops(c)), Nt.Home.def{s, k}, o, e), in)))
+      Pl.names.homes(ks, Nil{}, s, k, Bo.or.l(En.Names.has(ks, k), False{}, Po.uses.at(Ob.Obj.homes(o, Nil{}), k, En.Engine.users(New(c)), j, La.the_users(Seed(c), Op.asks(Asks(c), Ops(c)), Nt.Home.def{s, k}, o, e), in)))
 
 # Each home is there for another one
 # ----------------------------------
@@ -547,14 +539,14 @@ def gone.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p:
 def fits.if(b: Bool, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j)), +w: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c))), +eb: {Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)) == b : Bool}) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
   match b:
     case True{}:
-      Po.in.l(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), eb)
+      Bo.or.l(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), eb)
     case False{}:
-      Po.in.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), gone.if(En.Homes.are_in(Us(c), j), c, i, g, o, r, p, e, j, in, w, eb, {==}))
+      Bo.or.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), gone.if(En.Homes.are_in(Us(c), j), c, i, g, o, r, p, e, j, in, w, eb, {==}))
 
 # a home that i names, when i was not looked at
 def fits(+c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +q: Quiet(i, o, Last(c), Old(c)), +j: Nt.Home, +in: T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), j))) -> T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))):
   Bo.or.case(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Was(c)), En.Home.is_free(j, En.Engine.defs(Old(c))), T(Pl.Fits(j, Hs(c), En.Engine.defs(New(c)))), Pl.there.at(Ob.Obj.homes(o, Nil{}), Was(c), En.Engine.defs(Old(c)), j, quiet.there(i, o, Last(c), Old(c), q), in),
-    x => fits.if(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), c, i, g, o, r, p, e, j, in, x, {==}), x => Po.in.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), free.now(c, j, g, x)))
+    x => fits.if(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), c, i, g, o, r, p, e, j, in, x, {==}), x => Bo.or.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, Hs(c)), En.Home.is_free(j, En.Engine.defs(New(c))), free.now(c, j, g, x)))
 
 # js are homes of ls
 def Sub(js: List<&2, Nt.Home>, +ls: List<&2, Nt.Home>) -> Data:
@@ -570,14 +562,14 @@ def sub.con(js: List<&2, Nt.Home>, +ls: List<&2, Nt.Home>, +h: Nt.Home, s: Sub(j
       Unit{}
     case Con{+j, +rest}:
       (a, b) = s
-      (Po.in.r(En.Home.is_eq(h, j), En.Homes.are_in(ls, j), a), sub.con(rest, ls, h, b))
+      (Po.homes.tail(h, ls, j, a), sub.con(rest, ls, h, b))
 
 def sub.refl(js: List<&2, Nt.Home>) -> Sub(js, js):
   match js:
     case Nil{}:
       Unit{}
     case Con{+j, +rest}:
-      (Po.in.l(En.Home.is_eq(j, j), En.Homes.are_in(rest, j), Po.home.same(j)), sub.con(rest, rest, j, sub.refl(rest)))
+      (Po.homes.head(j, rest, j, Po.home.same(j)), sub.con(rest, rest, j, sub.refl(rest)))
 
 def there.out(js: List<&2, Nt.Home>, +c: Cx, +i: Nt.Home, +g: Given(c), +o: Ob.Obj, +r: Nat, +p: Maybe<&2, Nt.Home>, +e: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}, +q: Quiet(i, o, Last(c), Old(c)), s: Sub(js, Ob.Obj.homes(o, Nil{}))) -> T(En.Homes.are_there(js, Hs(c), En.Engine.defs(New(c)))):
   match js:

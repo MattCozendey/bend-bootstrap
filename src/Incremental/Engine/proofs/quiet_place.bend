@@ -14,7 +14,7 @@ import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
 import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
-import ./sets.bend as St
+import ./prog_one.bend as Po
 import ./one_tries.bend as Ot
 import ../../../Shared/tree.bend as Tr
 import ./quiet_out.bend as Q
@@ -120,28 +120,21 @@ def Spot.name(m: Maybe<&2, Spot>) -> Name():
     case None{}:
       Nil{}
 
-def homes.keep(t: Table(), +s: Nt.Side, +r: Q.Homes(), +h: Nt.Home, e: T(En.Homes.are_in(r, h))) -> T(En.Homes.are_in(Ob.Table.homes(s, t, r), h)):
-  match t:
-    case Nm.Trie.empty{}:
-      e
-    case Nm.Trie.node{_, +k, _, +lo, +hi}:
-      St.or.r(En.Home.is_eq(Nt.Home.def{s, k}, h), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), h), homes.keep(lo, s, Ob.Table.homes(s, hi, r), h, homes.keep(hi, s, r, h, e)))
-
 def homes.at(p: Ob.Place, t: Table(), +s: Nt.Side, +r: Q.Homes(), +h: U32, +k: Name(), +e: {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}) -> T(En.Homes.are_in(Ob.Table.homes(s, t, r), Nt.Home.def{s, k})):
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.here{} Nm.Trie.node{+i, +j, _, +lo, +hi}:
-      %Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Bool.or(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, _})))
-      St.or.l(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, j}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, j}), Q.self.is(Nt.Home.def{s, j}))
+      %Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(En.Homes.are_in(Con{Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r))}, Nt.Home.def{s, _}))
+      Po.homes.head(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, j}, Po.home.same(Nt.Home.def{s, j}))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.lo{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      St.or.r(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}), homes.at(q, lo, s, Ob.Table.homes(s, hi, r), h, k, e))
+      Po.homes.tail(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}, homes.at(q, lo, s, Ob.Table.homes(s, hi, r), h, k, e))
     case Ob.Place.hi{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.hi{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      St.or.r(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}), homes.keep(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, homes.at(q, hi, s, r, h, k, e)))
+      Po.homes.tail(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}, Po.table.rest(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, homes.at(q, hi, s, r, h, k, e)))
 
 def some.r(a: Nat, -b: Nat, e: T(Nat.is_lt(0n, b))) -> T(Nat.is_lt(0n, Nat.add(a, b))):
   match a:

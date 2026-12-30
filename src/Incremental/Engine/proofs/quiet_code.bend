@@ -27,6 +27,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/proofs/num.bend as Nu
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_homes.bend as Th
@@ -91,7 +92,7 @@ def own.way(m: Maybe<&2, Ob.Place>, +cs: P.Table(), +k: Name(), +nm: Name(), +p:
 
 def own.home(-nm: Name(), +k: Name(), e: {nm == k : Name()}) -> Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.call{}, k})):
   %Equal.sym(Name(), nm, k, e) : Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, _}, Nt.Home.def{Nt.Side.call{}, k}))
-  Q.self.is(Nt.Home.def{Nt.Side.call{}, k})
+  Po.home.same(Nt.Home.def{Nt.Side.call{}, k})
 
 def own.side(s: Nt.Side, o: Ob.Obj, +k: Name(), +nm: Name(), +p: Ob.Place, +hh: U32, +b: Nat, +at: {P.At(p, Tab(Nt.Side.call{}, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}, may: Yes(Lk.Place.may(Nt.Side.call{}, 1n+b, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) ->
   Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})):
@@ -193,23 +194,15 @@ def g.keeps(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, 
 # The numbers in its code
 # -----------------------
 
-def uses.at(js: Q.Homes(), +k: Name(), +us: Tn.Users(), +j: Nt.Home, u: Tn.Uses(js, k, us), e: Yes(En.Homes.are_in(js, j))) -> Yes(En.Names.has(En.Home.users(j, us), k)):
-  match js:
-    case Nil{}: K.ff(Yes(En.Names.has(En.Home.users(j, us), k)), e)
-    case Con{+i, +rest}:
-      (a, b) = u
-      Bo.or.case(En.Home.is_eq(i, j), En.Homes.are_in(rest, j), Yes(En.Names.has(En.Home.users(j, us), k)), e,
-        x => (%O.home.eq(i, j, E.is.eq(Lk.Home.cmp(i, j), x)) : Yes(En.Names.has(En.Home.users(_, us), k)); a), y => uses.at(rest, k, us, j, b, y))
-
 def tab.homes(s: Nt.Side, o: Ob.Obj, +p: Ob.Place, +hh: U32, +nm: Name(), at: {P.At(p, Tab(s, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}) -> Yes(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), Nt.Home.def{s, nm})):
   match s o:
     case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}}:
       P.homes.at(p, cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), hh, nm, at)
     case Nt.Side.value{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}}:
-      P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.value{}, nm}, P.homes.at(p, vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), hh, nm, at))
+      Po.table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.value{}, nm}, P.homes.at(p, vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), hh, nm, at))
     case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}}:
-      P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.tree{}, nm},
-        P.homes.keep(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), Nt.Home.def{Nt.Side.tree{}, nm}, P.homes.at(p, ts, Nt.Side.tree{}, Nil{}, hh, nm, at)))
+      Po.table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.tree{}, nm},
+        Po.table.rest(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), Nt.Home.def{Nt.Side.tree{}, nm}, P.homes.at(p, ts, Nt.Side.tree{}, Nil{}, hh, nm, at)))
 
 def near.if(hd: Bool, +j: Nt.Home, +v: Nat, +us: Tn.Users(), +s: Nt.Side, +k: Name(), eh: {Lk.Home.hides(j, v) == hd : Bool}, own: Yes(Lk.Home.hides(j, v)) -> Yes(En.Home.is_eq(j, Nt.Home.def{s, k})), has: Yes(En.Names.has(En.Home.users(j, us), k))) ->
   Yes(Bool.or(En.Home.is_eq(j, Nt.Home.def{s, k}), Bool.and(Bool.not(hd), En.Names.has(En.Home.users(j, us), k)))):
@@ -223,7 +216,7 @@ def May(+s2: Nt.Side, +w: Nat, +p: Ob.Place, +s: Nt.Side, +k: Name(), +o: Ob.Obj
 def near(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +s2: Nt.Side, +nm: Name(), +p: Ob.Place, +hh: U32, +at: {P.At(p, Tab(s2, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>},
   +v: Nat, +w: Nat, +key: {One.Key(v) == One.Key(w) : U32}, +low: Ol.Fits(v), +may: May(s2, w, p, s, k, o)) -> Yes(Q.Near(Nt.Home.def{s2, nm}, v, Tn.Turn.users(t), s, k)):
   near.if(Lk.Home.hides(Nt.Home.def{s2, nm}, v), Nt.Home.def{s2, nm}, v, Tn.Turn.users(t), s, k, {==}, hd => own.at(s2, v, w, o, s, k, nm, p, hh, key, low, at, hd, may),
-    uses.at(Ob.Obj.homes(o, Nil{}), k, Tn.Turn.users(t), Nt.Home.def{s2, nm}, g.uses(deep, t, u, ts, s, k, o, g), tab.homes(s2, o, p, hh, nm, at)))
+    Po.uses.at(Ob.Obj.homes(o, Nil{}), k, Tn.Turn.users(t), Nt.Home.def{s2, nm}, g.uses(deep, t, u, ts, s, k, o, g), tab.homes(s2, o, p, hh, nm, at)))
 
 def num.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +j: Nt.Home, +d: Ol.Def(j), +v: Nat, +low: Ol.Fits(v), +n: Yes(Q.Near(j, v, Tn.Turn.users(t), s, k))) ->
   {Me.Num(Lk.Linked.members(Now(t, u, ts)), j, v) == Me.Num(Lk.Linked.members(Old(u, ts)), j, v) : U32}:

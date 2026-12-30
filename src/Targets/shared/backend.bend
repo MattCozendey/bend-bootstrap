@@ -78,12 +78,17 @@ def Homes.once(hs: List<&2, Nt.Home>, +seen: Hm.Homes<Unit>) -> List<&2, Nt.Home
     case Con{+h, rest}:
       Homes.once.if(Wk.Homes.has(Unit, h, seen), h, seen, s => Homes.once(rest, s))
 
-def Homes.are_in.by(~eq: Nt.Home -> Nt.Home -> Bool, hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
-  match hs:
-    case Nil{}:
+def Homes.are_in.go(~eq: Nt.Home -> Nt.Home -> Bool, hs: List<&2, Nt.Home>, found: Bool, +h: Nt.Home) -> Bool:
+  match hs found:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{i, rest}:
-      Bool.or(eq(i, h), Homes.are_in.by(~eq, rest, h))
+    case Con{i, rest} False{}:
+      Homes.are_in.go(~eq, rest, eq(i, h), h)
+
+def Homes.are_in.by(~eq: Nt.Home -> Nt.Home -> Bool, hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
+  Homes.are_in.go(~eq, hs, False{}, h)
 
 def Homes.are_in(hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
   Homes.are_in.by(~Home.is_eq, hs, h)

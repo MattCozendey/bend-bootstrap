@@ -13,6 +13,7 @@ import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ../spec.bend as Sp
 import ./host_at.bend as A
 import ./host_looks.bend as L
@@ -120,4 +121,5 @@ def mem(hs: Fn.Homes(), +h: Nt.Home) -> Either<&2, &2, Fn.Mem(hs, h), {En.Homes.
     case Nil{}:
       Inr{{==}}
     case Con{+i, +rest}:
+      %Po.homes.or(i, rest, h) : Either<&2, &2, Fn.Mem(Con{i, rest}, h), {_ == False{} : Bool}>
       mem.if(En.Home.is_eq(i, h), i, rest, h, {==}, mem(rest, h))

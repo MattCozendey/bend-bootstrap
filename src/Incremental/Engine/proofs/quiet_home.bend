@@ -24,6 +24,7 @@ import ../../../Targets/Wasm/Link/proofs/num_again.bend as Ag
 import ../../../Targets/Wasm/Link/proofs/fn_laws.bend as Fl
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ../../../Book/Same/impl.bend as Se
 import ../../../Book/Same/proof.bend as Ps
 import ./sets.bend as St
@@ -106,8 +107,8 @@ def among.in(hs: Q.Homes(), +h: Nt.Home, e: Yes(Ag.Among(hs, h))) -> Yes(En.Home
       e
     case Con{+i, +rest}:
       Q.or.case(Cmp.is_eq(Lk.Home.cmp(h, i)), Ag.Among(rest, h), Yes(En.Homes.are_in(Con{i, rest}, h)), e,
-        a => St.or.l(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), a)) : Yes(En.Home.is_eq(_, h)); Q.self.is(h))),
-        b => St.or.r(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), among.in(rest, h, b)))
+        a => Po.homes.head(i, rest, h, (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), a)) : Yes(En.Home.is_eq(_, h)); Po.home.same(h))),
+        b => Po.homes.tail(i, rest, h, among.in(rest, h, b)))
 
 # The way of a home that stays
 # ----------------------------
@@ -179,7 +180,7 @@ def nums.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side
   +r = Qc.g.right(deep, t, u, ts, s, k, o, g)
   +ok = Gd.good.of(t, Con{u, ts}, deep, Qc.g.deep(deep, t, u, ts, s, k, o, g), r)
   +low = Fl.number.small(deep, l, g2, h, o, v, b, Gd.g.fits(deep, l, Tn.Turn.runtime(t), g2, ok), Gd.g.paged(deep, l, Tn.Turn.runtime(t), g2, ok), Qc.g.obj(deep, t, u, ts, s, k, o, g), f)
-  +n = {St.or.l(En.Home.is_eq(h, h), Bool.and(Bool.not(Lk.Home.hides(h, v)), En.Names.has(En.Home.users(h, Tn.Turn.users(t)), k)), Q.self.is(h)) : Yes(Q.Near(h, v, Tn.Turn.users(t), s, k))}
+  +n = {St.or.l(En.Home.is_eq(h, h), Bool.and(Bool.not(Lk.Home.hides(h, v)), En.Names.has(En.Home.users(h, Tn.Turn.users(t)), k)), Po.home.same(h)) : Yes(Q.Near(h, v, Tn.Turn.users(t), s, k))}
   +c = Ob.Body.filler()
   Qn.stays(deep, Qc.g.deep(deep, t, u, ts, s, k, o, g), t, u, ts, r, Qc.g.kept(deep, t, u, ts, s, k, o, g), h, {==}, v, low, c,
     Q.quiet.put(Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t), s, k, Qc.g.out(deep, t, u, ts, s, k, o, g), h, v, c, n),
