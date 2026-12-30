@@ -1,7 +1,7 @@
-# Facts about Wasm: numbers, their order and shifts
-# =================================================
+# Order and shifts of fixed-width numbers
+# =======================================
 #
-# from(w, n) of num.bend under comparisons and shifts; and a number of 32 bits
+# from(w, n) of num.bend under comparisons and shifts, and a 32-bit number
 # as the low half of 64 (half.bend).
 
 import Base
@@ -118,17 +118,6 @@ def eq.same(a: U32) -> {U32.is_eq(a, a) == True{} : Bool}:
       %Equal.sym(Cmp, Word.cmp(32n, x, x), EQ{}, W.cmp.same(32n, x)) : {Cmp.is_eq(_) == True{} : Bool}
       {==}
 
-def nlt(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(b, a) == False{} : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n++p 0n:
-      K.ff({Nat.is_lt(0n, 1n+p) == False{} : Bool}, h)
-    case 1n+p 1n+q:
-      nlt(p, q, h)
-
 def nle(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_lt(b, a) == False{} : Bool}:
   match a b:
     case 0n 0n:
@@ -190,7 +179,7 @@ def lt.not(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_lt(
   match a b:
     case U32{+x} U32{+y}:
       %Equal.sym(Cmp, Word.cmp(32n, y, x), Nat.cmp(N.to(32n, y), N.to(32n, x)), cmp.to(32n, y, x)) : {Cmp.is_lt(_) == False{} : Bool}
-      nlt(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}))
+      nle(N.to(32n, x), N.to(32n, y), K.lt.weak(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool})))
 
 def le.not(a: U32, b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> {U32.is_lt(b, a) == False{} : Bool}:
   match a b:

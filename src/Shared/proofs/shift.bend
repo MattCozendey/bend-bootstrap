@@ -1,5 +1,5 @@
-# Facts about Wasm: shifts of 64 bits
-# ===================================
+# Shifts of 64-bit words
+# ======================
 #
 # A shift by 32 bits or more moves one half into the other.
 
@@ -82,14 +82,12 @@ def shr_by.add(k: Nat, +j: Nat, +w: Word(64n)) -> {Sd.Word.shr_by(64n, Nat.add(k
 
 # left by 32 bits and k more: the high half goes
 def shl(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shl_by(64n, Nat.add(32n, k), H.W64(h, l)) == H.W64(U32.shln(l, k), 0) : Word(64n)}:
-  Equal.trans(Word(64n), Sd.Word.shl_by(64n, Nat.add(32n, k), H.W64(h, l)), Sd.Word.shl_by(64n, k, Sd.Word.shl_by(64n, 32n, H.W64(h, l))), H.W64(U32.shln(l, k), 0),
-    shl_by.add(32n, k, H.W64(h, l)),
-    (%Equal.sym(Word(64n), Sd.Word.shl_by(64n, 32n, H.W64(h, l)), H.W64(l, 0), shl32(h, l)) : {Sd.Word.shl_by(64n, k, _) == H.W64(U32.shln(l, k), 0) : Word(64n)};
-     shl.hi(k, l) : {Sd.Word.shl_by(64n, k, Sd.Word.shl_by(64n, 32n, H.W64(h, l))) == H.W64(U32.shln(l, k), 0) : Word(64n)}))
+  %Equal.sym(Word(64n), Sd.Word.shl_by(64n, Nat.add(32n, k), H.W64(h, l)), Sd.Word.shl_by(64n, k, Sd.Word.shl_by(64n, 32n, H.W64(h, l))), shl_by.add(32n, k, H.W64(h, l))) : {_ == H.W64(U32.shln(l, k), 0) : Word(64n)}
+  %Equal.sym(Word(64n), Sd.Word.shl_by(64n, 32n, H.W64(h, l)), H.W64(l, 0), shl32(h, l)) : {Sd.Word.shl_by(64n, k, _) == H.W64(U32.shln(l, k), 0) : Word(64n)}
+  shl.hi(k, l)
 
 # right by 32 bits and k more: the low half goes
 def shr(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shr_by(64n, Nat.add(32n, k), H.W64(h, l)) == H.W64(0, U32.shrn(h, k)) : Word(64n)}:
-  Equal.trans(Word(64n), Sd.Word.shr_by(64n, Nat.add(32n, k), H.W64(h, l)), Sd.Word.shr_by(64n, k, Sd.Word.shr_by(64n, 32n, H.W64(h, l))), H.W64(0, U32.shrn(h, k)),
-    shr_by.add(32n, k, H.W64(h, l)),
-    (%Equal.sym(Word(64n), Sd.Word.shr_by(64n, 32n, H.W64(h, l)), H.W64(0, h), shr32(h, l)) : {Sd.Word.shr_by(64n, k, _) == H.W64(0, U32.shrn(h, k)) : Word(64n)};
-     shr.lo(k, h) : {Sd.Word.shr_by(64n, k, Sd.Word.shr_by(64n, 32n, H.W64(h, l))) == H.W64(0, U32.shrn(h, k)) : Word(64n)}))
+  %Equal.sym(Word(64n), Sd.Word.shr_by(64n, Nat.add(32n, k), H.W64(h, l)), Sd.Word.shr_by(64n, k, Sd.Word.shr_by(64n, 32n, H.W64(h, l))), shr_by.add(32n, k, H.W64(h, l))) : {_ == H.W64(0, U32.shrn(h, k)) : Word(64n)}
+  %Equal.sym(Word(64n), Sd.Word.shr_by(64n, 32n, H.W64(h, l)), H.W64(0, h), shr32(h, l)) : {Sd.Word.shr_by(64n, k, _) == H.W64(0, U32.shrn(h, k)) : Word(64n)}
+  shr.lo(k, h)

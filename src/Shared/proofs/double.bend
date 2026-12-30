@@ -33,9 +33,8 @@ def mul.double(p: Nat, +x: Nat) -> {Nat.mul(p, Nat.double(x)) == Nat.double(Nat.
     case 0n:
       {==}
     case 1n++q:
-      Equal.trans(Nat, Nat.add(Nat.double(x), Nat.mul(q, Nat.double(x))), Nat.add(Nat.double(x), Nat.double(Nat.mul(q, x))), Nat.double(Nat.add(x, Nat.mul(q, x))),
-        Equal.cong(Nat, Nat, n => Nat.add(Nat.double(x), n), Nat.mul(q, Nat.double(x)), Nat.double(Nat.mul(q, x)), mul.double(q, x)),
-        Equal.sym(Nat, Nat.double(Nat.add(x, Nat.mul(q, x))), Nat.add(Nat.double(x), Nat.double(Nat.mul(q, x))), double.add(x, Nat.mul(q, x))))
+      %Equal.sym(Nat, Nat.double(Nat.add(x, Nat.mul(q, x))), Nat.add(Nat.double(x), Nat.double(Nat.mul(q, x))), double.add(x, Nat.mul(q, x))) : {Nat.add(Nat.double(x), Nat.mul(q, Nat.double(x))) == _ : Nat}
+      Equal.cong(Nat, Nat, n => Nat.add(Nat.double(x), n), Nat.mul(q, Nat.double(x)), Nat.double(Nat.mul(q, x)), mul.double(q, x))
 
 # the number of a word is a number
 def fits.to(+w: Nat, +x: Word(w)) -> {N.fits(w, N.to(w, x)) == True{} : Bool}:
@@ -46,38 +45,27 @@ def fits.u32(u: U32) -> {N.fits(32n, U32.to_nat(u)) == True{} : Bool}:
     case U32{+w}:
       fits.to(32n, w)
 
-# What a memory holds
-# -------------------
+# Bounds and halves
+# -----------------
 
-# n is below 2^w: it fits
-def lt.double(a: Nat, b: Nat, h: {Nat.is_lt(Nat.double(a), Nat.double(b)) == True{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      h
-    case 0n 1n+_:
+def fin.tf.lt(c: Cmp) -> {Cmp.is_lt(Word.cmp.fin(True{}, False{}, c)) == Cmp.is_lt(c) : Bool}:
+  match c:
+    case LT{}:
       {==}
-    case 1n+_ 0n:
-      h
-    case 1n+p 1n+q:
-      lt.double(p, q, h)
-
-def lt.odd(a: Nat, b: Nat, h: {Nat.is_lt(1n+Nat.double(a), Nat.double(b)) == True{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      h
-    case 0n 1n+_:
+    case EQ{}:
       {==}
-    case 1n+_ 0n:
-      h
-    case 1n+p 1n+q:
-      lt.odd(p, q, h)
+    case GT{}:
+      {==}
 
 def lt.unbit(b: Bool, +n: Nat, +k: Nat, h: {Nat.is_lt(Q.bit(b, n), Nat.double(k)) == True{} : Bool}) -> {Nat.is_lt(n, k) == True{} : Bool}:
   match b:
     case False{}:
-      lt.double(n, k, h)
+      %Q.cmp.even(n, k) : {Cmp.is_lt(_) == True{} : Bool}
+      h
     case True{}:
-      lt.odd(n, k, h)
+      %fin.tf.lt(Nat.cmp(n, k)) : {_ == True{} : Bool}
+      %Q.cmp.more(n, k) : {Cmp.is_lt(_) == True{} : Bool}
+      h
 
 def u32.number(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U32{N.from(32n, n)}) == n : Nat}:
   N.fits.eq(32n, n, h)

@@ -1,5 +1,5 @@
-# Link: numbers
-# =============
+# Naturals and U32 conversion
+# ===========================
 
 import Base
 import ./kit.bend as K
@@ -42,7 +42,8 @@ def min.zero(a: Nat) -> {Nat.min(a, 0n) == 0n : Nat}:
 def min.min(z: Nat, a: Nat, +w: Nat) -> {Nat.min(Nat.min(a, Nat.add(z, w)), z) == Nat.min(a, z) : Nat}:
   match z a:
     case 0n +b:
-      Equal.trans(Nat, Nat.min(Nat.min(b, w), 0n), 0n, Nat.min(b, 0n), min.zero(Nat.min(b, w)), Equal.sym(Nat, Nat.min(b, 0n), 0n, min.zero(b)))
+      %Equal.sym(Nat, Nat.min(Nat.min(b, w), 0n), 0n, min.zero(Nat.min(b, w))) : {_ == Nat.min(b, 0n) : Nat}
+      Equal.sym(Nat, Nat.min(b, 0n), 0n, min.zero(b))
     case 1n+y 0n:
       {==}
     case 1n+y 1n+b:
@@ -52,7 +53,9 @@ def min.min(z: Nat, a: Nat, +w: Nat) -> {Nat.min(Nat.min(a, Nat.add(z, w)), z) =
 def min.sub(z: Nat, a: Nat, +w: Nat) -> {Nat.sub(Nat.min(a, Nat.add(z, w)), z) == Nat.min(Nat.sub(a, z), w) : Nat}:
   match z a:
     case 0n +b:
-      Equal.trans(Nat, Nat.sub(Nat.min(b, w), 0n), Nat.min(b, w), Nat.min(Nat.sub(b, 0n), w), K.sub.zero(Nat.min(b, w)), Equal.sym(Nat, Nat.min(Nat.sub(b, 0n), w), Nat.min(b, w), Equal.cong(Nat, Nat, n => Nat.min(n, w), Nat.sub(b, 0n), b, K.sub.zero(b))))
+      %Equal.sym(Nat, Nat.sub(Nat.min(b, w), 0n), Nat.min(b, w), K.sub.zero(Nat.min(b, w))) : {_ == Nat.min(Nat.sub(b, 0n), w) : Nat}
+      %Equal.sym(Nat, Nat.sub(b, 0n), b, K.sub.zero(b)) : {Nat.min(b, w) == Nat.min(_, w) : Nat}
+      {==}
     case 1n+y 0n:
       {==}
     case 1n+y 1n+b:
@@ -77,9 +80,7 @@ def to.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
       N.eq.fits(32n, N.to(32n, w), Equal.cong(Word(32n), Nat, v => N.to(32n, v), N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
 
 def from.to(a: U32) -> {U32.from_nat(U32.to_nat(a)) == a : U32}:
-  match a:
-    case U32{+w}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, U32{w}, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
+  U321.back(a)
 
 def cmp.to(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
   match a b:

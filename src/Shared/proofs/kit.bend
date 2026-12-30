@@ -1,5 +1,5 @@
-# Facts about Wasm: the tools of the proofs
-# =========================================
+# Core proof tools
+# ================
 
 import Base
 

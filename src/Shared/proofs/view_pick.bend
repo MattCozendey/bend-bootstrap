@@ -1,54 +1,8 @@
-# Shared proofs: generic Pick / dispatch combinators
-# ==================================================
+# Shared proofs: generic indexed dispatch combinators
+# ===================================================
 
 import Base
 import ./kit.bend as K
-
-# Pick one arm where a Bool predicate holds; all other arms reduce to False{}
-def Pick(hit: Bool, -b: Bool, -G: Type) -> Type:
-  match hit:
-    case True{}:
-      @+t: {b == True{} : Bool} -> G
-    case False{}:
-      {b == False{} : Bool}
-
-def pick(hit: Bool, -b: Bool, -G: Type, h: {b == True{} : Bool}, a: Pick(hit, b, G)) -> G:
-  match hit:
-    case True{}:
-      a(h)
-    case False{}:
-      K.ff(G, (%a : {_ == True{} : Bool}; h))
-
-# Pick one arm where a Maybe equals Some{w}; all other arms reduce to None{}
-def PickM(hit: Bool, -A: Data, -m: Maybe<&2, A>, -w: A, -G: Type) -> Type:
-  match hit:
-    case True{}:
-      @h: {m == Some{w} : Maybe<&2, A>} -> G
-    case False{}:
-      {m == None{} : Maybe<&2, A>}
-
-def pick.m(hit: Bool, -A: Data, -m: Maybe<&2, A>, -w: A, -G: Type, h: {m == Some{w} : Maybe<&2, A>}, a: PickM(hit, A, m, w, G)) -> G:
-  match hit:
-    case True{}:
-      a(h)
-    case False{}:
-      K.none.some(A, G, w, (%a : {_ == Some{w} : Maybe<&2, A>}; h))
-
-# Pick one arm where a function f(v) differs from a default d(v); all other arms reduce to f(v) == d(v)
-def PickF(hit: Bool, -R: Type, -x: R, -d: R, G: Type) -> Type:
-  match hit:
-    case True{}:
-      G
-    case False{}:
-      {x == d : R}
-
-def pick.f(hit: Bool, -R: Type, -x: R, -d: R, -G: R -> Type, hd: G(d), a: PickF(hit, R, x, d, G(x))) -> G(x):
-  match hit:
-    case True{}:
-      a
-    case False{}:
-      %Equal.sym(R, x, d, a) : G(_)
-      hd
 
 # Single-hit Bool mask: returns False{} when hit is True{}, else b
 def mask.b(hit: Bool, b: Bool) -> Bool:

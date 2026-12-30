@@ -1,9 +1,8 @@
-# Facts about Wasm: shifts by a number, and signs
-# ===============================================
+# Shared proofs: shift amounts and signs on 32 and 64 bits
+# ========================================================
 #
-# A shift of 64 bits looks at the low 6 bits of the word that says by how much,
-# one of 32 bits at the low 5. The sign of a number of 64 bits is that of its
-# high half.
+# A shift of 64 bits uses the low 6 bits of the shift amount, and one of 32 bits
+# uses the low 5. The sign of a 64-bit word is that of its high 32-bit half.
 
 import Base
 import ../shared.bend as Sd
@@ -14,6 +13,7 @@ import ./half.bend as H
 import ./shift.bend as Sh
 import ./num.bend as N
 import ./numop.bend as Q
+import ./double.bend as Dou
 import ./u32.bend as U321
 
 # The amount
@@ -27,265 +27,81 @@ def Six(m: Nat, w: Word(m)) -> Word(6n):
     case 1n+p WCon{b, t}:
       WCon{b, Sd.Word.low(5n, 1n, Six(p, t))}
 
+def lt.odd.dbl(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(1n+Nat.double(a), Nat.double(b)) == True{} : Bool}:
+  match a b:
+    case 0n 0n:
+      K.ff({False{} == True{} : Bool}, h)
+    case 0n 1n+_:
+      {==}
+    case 1n++p 0n:
+      K.ff({False{} == True{} : Bool}, h)
+    case 1n+p 1n+q:
+      lt.odd.dbl(p, q, h)
+
+def to.lt(m: Nat, w: Word(m)) -> {Nat.is_lt(N.to(m, w), Q.times2(m, 1n)) == True{} : Bool}:
+  match m w:
+    case 0n WNil{}:
+      {==}
+    case 1n++p WCon{False{}, +t}:
+      %Q.times2.out(p, 1n) : {Nat.is_lt(Nat.double(N.to(p, t)), _) == True{} : Bool}
+      %Equal.sym(Cmp, Nat.cmp(Nat.double(N.to(p, t)), Nat.double(Q.times2(p, 1n))), Nat.cmp(N.to(p, t), Q.times2(p, 1n)), Q.cmp.even(N.to(p, t), Q.times2(p, 1n))) : {Cmp.is_lt(_) == True{} : Bool}
+      to.lt(p, t)
+    case 1n++p WCon{True{}, +t}:
+      %Q.times2.out(p, 1n) : {Nat.is_lt(1n+Nat.double(N.to(p, t)), _) == True{} : Bool}
+      lt.odd.dbl(N.to(p, t), Q.times2(p, 1n), to.lt(p, t))
+
+def to.top(m: Nat, w: Word(m)) -> {N.to(Nat.add(m, 1n), W.cat(m, 1n, w, WCon{True{}, WNil{}})) == Nat.add(Q.times2(m, 1n), N.to(m, w)) : Nat}:
+  match m w:
+    case 0n WNil{}:
+      {==}
+    case 1n++p WCon{False{}, +t}:
+      %Q.times2.out(p, 1n) : {Nat.double(N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}}))) == Nat.add(_, Nat.double(N.to(p, t))) : Nat}
+      %Dou.double.add(Q.times2(p, 1n), N.to(p, t)) : {Nat.double(N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}}))) == _ : Nat}
+      Equal.cong(Nat, Nat, k => Nat.double(k), N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}})), Nat.add(Q.times2(p, 1n), N.to(p, t)), to.top(p, t))
+    case 1n++p WCon{True{}, +t}:
+      %Q.times2.out(p, 1n) : {1n+Nat.double(N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}}))) == Nat.add(_, 1n+Nat.double(N.to(p, t))) : Nat}
+      %Equal.sym(Nat, Nat.add(Nat.double(Q.times2(p, 1n)), 1n+Nat.double(N.to(p, t))), 1n+Nat.add(Nat.double(Q.times2(p, 1n)), Nat.double(N.to(p, t))), K.add.succ(Nat.double(Q.times2(p, 1n)), Nat.double(N.to(p, t)))) :
+        {1n+Nat.double(N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}}))) == _ : Nat}
+      %Dou.double.add(Q.times2(p, 1n), N.to(p, t)) : {1n+Nat.double(N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}}))) == 1n+_ : Nat}
+      Equal.cong(Nat, Nat, k => 1n+Nat.double(k), N.to(Nat.add(p, 1n), W.cat(p, 1n, t, WCon{True{}, WNil{}})), Nat.add(Q.times2(p, 1n), N.to(p, t)), to.top(p, t))
+
+def ge.add(n: Nat, +v: Nat) -> {Nat.is_ge(Nat.add(n, v), n) == True{} : Bool}:
+  match n:
+    case 0n:
+      match v:
+        case 0n:
+          {==}
+        case 1n+_:
+          {==}
+    case 1n+p:
+      ge.add(p, v)
+
+def step.hi(+n: Nat, +v: Nat) -> {In.Int.mod_width.step(n, Nat.add(n, v)) == v : Nat}:
+  %Equal.sym(Bool, Nat.is_ge(Nat.add(n, v), n), True{}, ge.add(n, v)) : {Bool.pick(Nat, _, Nat.sub(Nat.add(n, v), n), Nat.add(n, v)) == v : Nat}
+  K.sub.add(n, v)
+
+def bit.add64(x: Bool, +n: Nat) -> {Q.bit(x, Nat.add(32n, n)) == Nat.add(64n, Q.bit(x, n)) : Nat}:
+  match x:
+    case False{}:
+      Dou.double.add(32n, n)
+    case True{}:
+      %Equal.sym(Nat, Nat.add(64n, 1n+Nat.double(n)), 1n+Nat.add(64n, Nat.double(n)), K.add.succ(64n, Nat.double(n))) : {1n+Nat.double(Nat.add(32n, n)) == _ : Nat}
+      Equal.cong(Nat, Nat, k => 1n+k, Nat.double(Nat.add(32n, n)), Nat.add(64n, Nat.double(n)), Dou.double.add(32n, n))
+
 # the value of the bits x, then the 6 bits w, less 64 when it is 64 or more
-def six.step(x: Bool, w: Word(6n)) -> {In.Int.mod_width.step(64n, Q.bit(x, N.to(6n, w))) == N.to(6n, WCon{x, Sd.Word.low(5n, 1n, w)}) : Nat}:
-  match x w:
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case False{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WNil{}}}}}}}:
-      {==}
-    case True{} WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WNil{}}}}}}}:
-      {==}
+def six.step(+x: Bool, w: Word(6n)) -> {In.Int.mod_width.step(64n, Q.bit(x, N.to(6n, w))) == N.to(6n, WCon{x, Sd.Word.low(5n, 1n, w)}) : Nat}:
+  match w:
+    case WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{False{}, WNil{}}}}}}}:
+      +lo = {WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WNil{}}}}}} : Word(5n)}
+      %Equal.sym(Nat, N.to(6n, Sd.Word.pad(5n, 1n, lo)), N.to(5n, lo), N.to.pad(5n, 1n, lo)) : {In.Int.mod_width.step(64n, Q.bit(x, _)) == N.to(6n, WCon{x, lo}) : Nat}
+      %Q.to.bit(5n, x, lo) : {In.Int.mod_width.step(64n, _) == N.to(6n, WCon{x, lo}) : Nat}
+      Q.amount.step(64n, N.to(6n, WCon{x, lo}), to.lt(6n, WCon{x, lo}))
+    case WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{True{}, WNil{}}}}}}}:
+      +lo = {WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WNil{}}}}}} : Word(5n)}
+      %Equal.sym(Nat, N.to(6n, W.cat(5n, 1n, lo, WCon{True{}, WNil{}})), Nat.add(32n, N.to(5n, lo)), to.top(5n, lo)) : {In.Int.mod_width.step(64n, Q.bit(x, _)) == N.to(6n, WCon{x, lo}) : Nat}
+      %Equal.sym(Nat, Q.bit(x, Nat.add(32n, N.to(5n, lo))), Nat.add(64n, Q.bit(x, N.to(5n, lo))), bit.add64(x, N.to(5n, lo))) : {In.Int.mod_width.step(64n, _) == N.to(6n, WCon{x, lo}) : Nat}
+      %Q.to.bit(5n, x, lo) : {In.Int.mod_width.step(64n, Nat.add(64n, _)) == N.to(6n, WCon{x, lo}) : Nat}
+      step.hi(64n, N.to(6n, WCon{x, lo}))
 
 def six.go(m: Nat, w: Word(m)) -> {In.Int.mod_width.go(64n, m, w) == N.to(6n, Six(m, w)) : Nat}:
   match m w:
@@ -311,80 +127,28 @@ def amount.low(+h: U32, +l: U32) -> {In.Int.mod_width(64n, H.W64(h, l)) == In.In
 
 # by a number k < 64 in the low half
 def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(32n, k) == True{} : Bool}) -> {In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))) == k : Nat}:
-  Equal.trans(Nat, In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))), k, amount.low(h, U32.from_nat(k)),
-    (%Equal.sym(Word(64n), H.W64(0, U32.from_nat(k)), N.from(64n, k), Q.wide(k, f)) : {In.Int.mod_width(64n, _) == k : Nat};
-     Q.amount(k, g, N.fits.more(32n, 32n, k, f))
-     : {In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))) == k : Nat}))
+  %Equal.sym(Nat, In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))), amount.low(h, U32.from_nat(k))) : {_ == k : Nat}
+  %Equal.sym(Word(64n), H.W64(0, U32.from_nat(k)), N.from(64n, k), Q.wide(k, f)) : {In.Int.mod_width(64n, _) == k : Nat}
+  Q.amount(k, g, N.fits.more(32n, 32n, k, f))
 
 # of a shift of 32 bits, by a constant
+def amount32.go(+n: Nat, h: {Nat.is_lt(n, 32n) == True{} : Bool}) -> {U32.to_nat(U32.and(U32.from_nat(n), 31)) == n : Nat}:
+  +h5 = N.fits.le(5n, n, 31n, K.lt.le(n, 32n, h), {==})
+  +w5 = N.from(5n, n)
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.to_nat(U32.and(_, 31)) == n : Nat}
+  %N.pad(n, 5n, 27n, h5) : {U32.to_nat(U32.and(U32{_}, 31)) == n : Nat}
+  %Equal.sym(Word(32n), Sd.Word.pad(5n, 27n, w5), W.cat(5n, 27n, w5, Word.zero(27n)), W.pad.cat(5n, 27n, w5)) : {N.to(32n, Word.and(32n, _, H.bits(31))) == n : Nat}
+  %Equal.sym(Word(32n), Word.and(32n, W.cat(5n, 27n, w5, Word.zero(27n)), W.cat(5n, 27n, W.ones(5n), Word.zero(27n))), W.cat(5n, 27n, w5, Word.zero(27n)), W.mask.low(5n, 27n, w5, Word.zero(27n))) : {N.to(32n, _) == n : Nat}
+  %W.pad.cat(5n, 27n, w5) : {N.to(32n, _) == n : Nat}
+  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(5n, 27n, w5)), N.to(5n, w5), N.to.pad(5n, 27n, w5)) : {_ == n : Nat}
+  N.fits.eq(5n, n, h5)
+
 def amount32(n: Nat, h: {Nat.is_lt(n, 32n) == True{} : Bool}) -> {U32.to_nat(U32.and(U32.from_nat(n), 31)) == n : Nat}:
   match n:
     case 0n:
       {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n++p:
-      K.lt.zero({U32.to_nat(U32.and(U32.from_nat(32n+p), 31)) == 32n+p : Nat}, p, h)
+    case 1n+(+p):
+      amount32.go(1n+p, h)
 
 # The low half of a shift
 # -----------------------
@@ -427,11 +191,9 @@ def shrn.zero(j: Nat) -> {U32.shrn(0, j) == 0 : U32}:
       Equal.cong(U32, U32, u => U32.shr(u), U32.shrn(0, p), 0, shrn.zero(p))
 
 def shrn.big(+l: U32, +j: Nat) -> {U32.shrn(l, Nat.add(32n, j)) == 0 : U32}:
-  Equal.trans(U32, U32.shrn(l, Nat.add(32n, j)), U32.shrn(0, j), 0,
-    K.p2.snd({0 == 0 : U32}, {U32.shrn(l, Nat.add(32n, j)) == U32.shrn(0, j) : U32}, H.inj(0, U32.shrn(l, Nat.add(32n, j)), 0, U32.shrn(0, j),
-      Equal.trans(Word(64n), H.W64(0, U32.shrn(l, Nat.add(32n, j))), Sd.Word.shr_by(64n, Nat.add(32n, j), H.W64(0, l)), H.W64(0, U32.shrn(0, j)),
-        Equal.sym(Word(64n), Sd.Word.shr_by(64n, Nat.add(32n, j), H.W64(0, l)), H.W64(0, U32.shrn(l, Nat.add(32n, j))), Sh.shr.lo(Nat.add(32n, j), l)), Sh.shr(j, 0, l)))),
-    shrn.zero(j))
+  +e = {(%Sh.shr.lo(Nat.add(32n, j), l) : {_ == H.W64(0, U32.shrn(0, j)) : Word(64n)}; Sh.shr(j, 0, l)) : {H.W64(0, U32.shrn(l, Nat.add(32n, j))) == H.W64(0, U32.shrn(0, j)) : Word(64n)}}
+  %Equal.sym(U32, U32.shrn(l, Nat.add(32n, j)), U32.shrn(0, j), K.p2.snd({0 == 0 : U32}, {U32.shrn(l, Nat.add(32n, j)) == U32.shrn(0, j) : U32}, H.inj(0, U32.shrn(l, Nat.add(32n, j)), 0, U32.shrn(0, j), e))) : {_ == 0 : U32}
+  shrn.zero(j)
 
 # Signs
 # -----
@@ -448,8 +210,9 @@ def msb.go.flip(p: Nat, b: Bool, t: Word(p)) -> {Sd.Word.msb(1n+p, Word.xor(1n+p
     case 0n False{} WNil{}:
       {==}
     case 1n++q +b0 WCon{+c, +u}:
-      Equal.trans(Bool, Sd.Word.msb(2n+q, WCon{Bool.xor(b0, False{}), Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))}), Sd.Word.msb(1n+q, Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))), Bool.not(Sd.Word.msb(1n+q, WCon{c, u})),
-        msb.tail(q, Bool.xor(b0, False{}), Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))), msb.go.flip(q, c, u))
+      %Equal.sym(Bool, Sd.Word.msb(2n+q, WCon{Bool.xor(b0, False{}), Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))}), Sd.Word.msb(1n+q, Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))),
+        msb.tail(q, Bool.xor(b0, False{}), Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q)))) : {_ == Bool.not(Sd.Word.msb(1n+q, WCon{c, u})) : Bool}
+      msb.go.flip(q, c, u)
 
 def sign.flip(u: U32) -> {H.sign(U32.xor(u, 2147483648)) == Bool.not(H.sign(u)) : Bool}:
   match u:

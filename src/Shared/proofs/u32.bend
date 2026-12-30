@@ -12,7 +12,7 @@ import ./numop.bend as Q
 import ./sums.bend as U
 import ./double.bend as Dou
 
-# the sign of a number, as the linker computes it
+# Sign bit as unsigned comparison against 2^31
 def sign.ge.of(c: Cmp, x: Bool, g: {Cmp.is_ge(c) == True{} : Bool}) -> {x == Cmp.is_ge(W.seq(Bool.cmp(x, True{}), c)) : Bool}:
   match x:
     case True{}:
@@ -66,26 +66,13 @@ def and.one(x: U32) -> {U32.and(x, 1) == Bool.to_u32(Bit(x)) : U32}:
       Equal.cong(Word(31n), U32, w => U32{WCon{False{}, w}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t))
 
 def u32.eq(a: U32, b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
-  match a b:
-    case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, w => U32{w}, x, y, W.eq.word(32n, x, y, W.is_eq.cmp(Word.cmp(32n, x, y), h)))
+  Q.eq.of(a, b, h)
 
-# In bounds
-# ---------
-#
-# The host asks whether the n bytes from a on are inside p pages, on numbers of
-# 32 bits; a + n may be 2^32.
+# Bounds and shifts
+# -----------------
 
 def lt.no(a: Nat, b: Nat, h: {Nat.is_le(b, a) == True{} : Bool}) -> {Nat.is_lt(a, b) == False{} : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n++q:
-      K.ff({Nat.is_lt(0n, 1n+q) == False{} : Bool}, h)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      lt.no(p, q, h)
+  Q.nle(b, a, h)
 
 def shr.half(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> {U32.shr(U.U(n)) == U.U(Q.half(n)) : U32}:
   %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.shr(_) == U.U(Q.half(n)) : U32}
@@ -140,10 +127,8 @@ def to.from(+k: Nat, +h: {N.fits(32n, k) == True{} : Bool}) -> {U32.to_nat(U32.f
 def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(b), r}
 
-# Items by index
-# --------------
-
 def back(u: U32) -> {U32.from_nat(U32.to_nat(u)) == u : U32}:
   match u:
     case U32{+x}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, U32{x}, N.u32.from(N.to(32n, x)), Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
+      %Equal.sym(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, N.u32.from(N.to(32n, x))) : {_ == U32{x} : U32}
+      Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x))

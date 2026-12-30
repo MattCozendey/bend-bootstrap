@@ -1,5 +1,5 @@
-# Facts about Wasm: words
-# =======================
+# Words of any width
+# ==================
 #
 # Words of any width, as Base computes with them: words in two parts, masks,
 # sums and differences with a carry, and the order.

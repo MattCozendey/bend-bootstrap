@@ -1,8 +1,8 @@
-# Facts about Wasm: 64 bits in two halves
-# =======================================
+# 64-bit words as two 32-bit halves
+# =================================
 #
 # W64(hi, lo) is the word of 64 bits whose halves are the numbers hi and lo.
-# These facts say what the instructions on 64 bits do with the halves.
+# These facts say what 64-bit operations do with the halves.
 
 import Base
 import ../shared.bend as Sd

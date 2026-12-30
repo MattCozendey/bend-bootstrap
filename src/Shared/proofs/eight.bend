@@ -1,5 +1,5 @@
-# Facts about Wasm: numbers in two halves
-# =======================================
+# Numbers in two halves and 8x scaling
+# ====================================
 #
 # When the halves h and l are the number n in 64 bits (Num), a comparison of halves
 # compares the numbers. An address is 8 times a number of 32 bits.
@@ -30,12 +30,12 @@ def cmp(+h1: U32, +l1: U32, +n: Nat, +h2: U32, +l2: U32, +m: Nat, p: Num(h1, l1,
   Q.cmp(64n, n, m, f, g)
 
 def eq(+h1: U32, +l1: U32, +n: Nat, +h2: U32, +l2: U32, +m: Nat, p: Num(h1, l1, n), q: Num(h2, l2, m)) -> {Bool.and(U32.is_eq(h1, h2), U32.is_eq(l1, l2)) == Nat.is_eq(n, m) : Bool}:
-  Equal.trans(Bool, Bool.and(U32.is_eq(h1, h2), U32.is_eq(l1, l2)), In.Int.is_eq(64n, H.W64(h1, l1), H.W64(h2, l2)), Nat.is_eq(n, m), Equal.sym(Bool, In.Int.is_eq(64n, H.W64(h1, l1), H.W64(h2, l2)), Bool.and(U32.is_eq(h1, h2), U32.is_eq(l1, l2)), H.is_eq(h1, l1, h2, l2)),
-    Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(64n, H.W64(h1, l1), H.W64(h2, l2)), Nat.cmp(n, m), cmp(h1, l1, n, h2, l2, m, p, q)))
+  %H.is_eq(h1, l1, h2, l2) : {_ == Nat.is_eq(n, m) : Bool}
+  Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(64n, H.W64(h1, l1), H.W64(h2, l2)), Nat.cmp(n, m), cmp(h1, l1, n, h2, l2, m, p, q))
 
 def lt(+h1: U32, +l1: U32, +n: Nat, +h2: U32, +l2: U32, +m: Nat, p: Num(h1, l1, n), q: Num(h2, l2, m)) -> {U321.Lt(h1, l1, h2, l2) == Nat.is_lt(n, m) : Bool}:
-  Equal.trans(Bool, U321.Lt(h1, l1, h2, l2), In.Int.is_lt_u(64n, H.W64(h1, l1), H.W64(h2, l2)), Nat.is_lt(n, m), Equal.sym(Bool, In.Int.is_lt_u(64n, H.W64(h1, l1), H.W64(h2, l2)), U321.Lt(h1, l1, h2, l2), H.is_lt(h1, l1, h2, l2)),
-    Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(64n, H.W64(h1, l1), H.W64(h2, l2)), Nat.cmp(n, m), cmp(h1, l1, n, h2, l2, m, p, q)))
+  %H.is_lt(h1, l1, h2, l2) : {_ == Nat.is_lt(n, m) : Bool}
+  Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(64n, H.W64(h1, l1), H.W64(h2, l2)), Nat.cmp(n, m), cmp(h1, l1, n, h2, l2, m, p, q))
 
 # a number of 32 bits
 def low(+n: Nat, +f: {N.fits(32n, n) == True{} : Bool}) -> Num(0, U.U(n), n):
@@ -71,5 +71,5 @@ def small.fits(+n: Nat, h: {N.fits(32n, Q.times2(3n, n)) == True{} : Bool}) -> {
 
 def small(+n: Nat, +h: {N.fits(32n, Q.times2(3n, n)) == True{} : Bool}) -> K.P2({U32.shrn(U.U(n), 29n) == 0 : U32}, {U32.shln(U.U(n), 3n) == U.U(Q.times2(3n, n)) : U32}):
   H.inj(U32.shrn(U.U(n), 29n), U32.shln(U.U(n), 3n), 0, U.U(Q.times2(3n, n)),
-    Equal.trans(Word(64n), H.W64(U32.shrn(U.U(n), 29n), U32.shln(U.U(n), 3n)), N.from(64n, Q.times2(3n, n)), H.W64(0, U.U(Q.times2(3n, n))), word(n, small.fits(n, h)),
-      Equal.sym(Word(64n), H.W64(0, U.U(Q.times2(3n, n))), N.from(64n, Q.times2(3n, n)), Q.wide(Q.times2(3n, n), h))))
+    (%Equal.sym(Word(64n), H.W64(0, U.U(Q.times2(3n, n))), N.from(64n, Q.times2(3n, n)), Q.wide(Q.times2(3n, n), h)) : {H.W64(U32.shrn(U.U(n), 29n), U32.shln(U.U(n), 3n)) == _ : Word(64n)};
+     word(n, small.fits(n, h))))

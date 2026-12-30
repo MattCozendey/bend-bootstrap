@@ -7,15 +7,8 @@ import ./kit.bend as K
 def True(-b: Bool) -> Data:
   {b == True{} : Bool}
 
-# Bools
-# -----
-
 def and.i(a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Bool.and(a, b)):
-  match a:
-    case True{}:
-      g
-    case False{}:
-      h
+  K.and.i(a, b, h, g)
 
 def or.r(a: Bool, -b: Bool, h: True(b)) -> True(Bool.or(a, b)):
   match a:
@@ -30,9 +23,6 @@ def or.l(a: Bool, -b: Bool, h: True(a)) -> True(Bool.or(a, b)):
       {==}
     case False{}:
       K.ff(True(b), h)
-
-# Bools
-# -----
 
 def or.case(a: Bool, -b: Bool, -G: Data, h: True(Bool.or(a, b)), f: @x: True(a) -> G, g: @x: True(b) -> G) -> G:
   match a:
@@ -89,3 +79,42 @@ def and.f.r(a: Bool, -b: Bool, h: {b == False{} : Bool}) -> {Bool.and(a, b) == F
       {==}
     case True{}:
       h
+
+def not.not(a: Bool) -> {Bool.not(Bool.not(a)) == a : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def and.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def or.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.or(Bool.or(a, b), c) == Bool.or(a, Bool.or(b, c)) : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def or.comm(a: Bool, b: Bool) -> {Bool.or(a, b) == Bool.or(b, a) : Bool}:
+  match a b:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+def not.or(a: Bool, -b: Bool) -> {Bool.not(Bool.or(a, b)) == Bool.and(Bool.not(a), Bool.not(b)) : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}

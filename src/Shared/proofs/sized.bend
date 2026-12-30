@@ -2,19 +2,12 @@
 # ==============================================
 #
 # What a function on words gives for n bits are the low n bits of what it gives for more
-# bits. So the instructions on 32 bits compute it.
+# bits.
 
 import Base
 import ../shared.bend as Sd
 import ./kit.bend as K
 import ./word.bend as W
-
-def Le(-n: Nat, -m: Nat) -> Data:
-  {Nat.is_le(n, m) == True{} : Bool}
-
-# the low n bits of the m bits w
-def Cut(+m: Nat, +n: Nat, w: Word(m)) -> Word(n):
-  Sd.Word.resize(m, n, w)
 
 # Sizes
 # -----
@@ -57,7 +50,8 @@ def same(n: Nat, w: Word(n)) -> {Sd.Word.resize(n, n, w) == w : Word(n)}:
 
 # n bits as m bits have these low bits
 def back(+m: Nat, +n: Nat, +w: Word(n), h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Sd.Word.resize(n, m, w)) == w : Word(n)}:
-  Equal.trans(Word(n), Sd.Word.resize(m, n, Sd.Word.resize(n, m, w)), Sd.Word.resize(n, n, w), w, cut.to(m, n, n, w, h), same(n, w))
+  %same(n, w) : {Sd.Word.resize(m, n, Sd.Word.resize(n, m, w)) == _ : Word(n)}
+  cut.to(m, n, n, w, h)
 
 # Bits
 # ----
@@ -234,42 +228,41 @@ def mul.pad(+n: Nat, m: Nat, k: Nat, a: Word(k), +b: Word(n), +c: Word(n), h: {N
 
 # With n bits to start from
 # -------------------------
+
+def bin.of(+m: Nat, +n: Nat, op: Word(n) -> Word(n) -> Word(n), +r: Word(n), +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool},
+  e: {r == op(Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), Sd.Word.resize(m, n, Sd.Word.resize(n, m, w))) : Word(n)}) -> {r == op(v, w) : Word(n)}:
+  %back(m, n, v, h) : {r == op(_, w) : Word(n)}
+  %back(m, n, w, h) : {r == op(Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), _) : Word(n)}
+  e
+
+def un.of(+m: Nat, +n: Nat, op: Word(n) -> Word(n), +r: Word(n), +v: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool},
+  e: {r == op(Sd.Word.resize(m, n, Sd.Word.resize(n, m, v))) : Word(n)}) -> {r == op(v) : Word(n)}:
+  %back(m, n, v, h) : {r == op(_) : Word(n)}
+  e
+
 def and.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.and(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.and(n, v, w) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.and(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.and(n, _, w) : Word(n)}
-  %back(m, n, w, h) : {Sd.Word.resize(m, n, Word.and(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.and(n, Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), _) : Word(n)}
-  and(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), h)
+  bin.of(m, n, a => b => Word.and(n, a, b), Sd.Word.resize(m, n, Word.and(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))), v, w, h, and(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), h))
 
 def or.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.or(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.or(n, v, w) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.or(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.or(n, _, w) : Word(n)}
-  %back(m, n, w, h) : {Sd.Word.resize(m, n, Word.or(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.or(n, Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), _) : Word(n)}
-  or(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), h)
+  bin.of(m, n, a => b => Word.or(n, a, b), Sd.Word.resize(m, n, Word.or(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))), v, w, h, or(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), h))
 
 def xor.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.xor(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.xor(n, v, w) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.xor(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.xor(n, _, w) : Word(n)}
-  %back(m, n, w, h) : {Sd.Word.resize(m, n, Word.xor(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.xor(n, Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), _) : Word(n)}
-  xor(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), h)
+  bin.of(m, n, a => b => Word.xor(n, a, b), Sd.Word.resize(m, n, Word.xor(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))), v, w, h, xor(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), h))
 
 def add.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.add(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.add(n, v, w) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.add(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.add(n, _, w) : Word(n)}
-  %back(m, n, w, h) : {Sd.Word.resize(m, n, Word.add(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.add(n, Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), _) : Word(n)}
-  adc(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), False{}, False{}, h)
+  bin.of(m, n, a => b => Word.add(n, a, b), Sd.Word.resize(m, n, Word.add(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))), v, w, h, adc(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), False{}, False{}, h))
 
 def sub.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.sub(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.sub(n, v, w) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.sub(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.sub(n, _, w) : Word(n)}
-  %back(m, n, w, h) : {Sd.Word.resize(m, n, Word.sub(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.sub(n, Sd.Word.resize(m, n, Sd.Word.resize(n, m, v)), _) : Word(n)}
-  adc(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), True{}, True{}, h)
+  bin.of(m, n, a => b => Word.sub(n, a, b), Sd.Word.resize(m, n, Word.sub(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))), v, w, h, adc(m, n, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), True{}, True{}, h))
 
 def not.of(+m: Nat, +n: Nat, +v: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.not(m, Sd.Word.resize(n, m, v))) == Word.not(n, v) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.not(m, Sd.Word.resize(n, m, v))) == Word.not(n, _) : Word(n)}
-  not(m, n, Sd.Word.resize(n, m, v), h)
+  un.of(m, n, a => Word.not(n, a), Sd.Word.resize(m, n, Word.not(m, Sd.Word.resize(n, m, v))), v, h, not(m, n, Sd.Word.resize(n, m, v), h))
 
 def inc.of(+m: Nat, +n: Nat, +v: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.inc(m, Sd.Word.resize(n, m, v))) == Word.inc(n, v) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.inc(m, Sd.Word.resize(n, m, v))) == Word.inc(n, _) : Word(n)}
-  inc(m, n, Sd.Word.resize(n, m, v), h)
+  un.of(m, n, a => Word.inc(n, a), Sd.Word.resize(m, n, Word.inc(m, Sd.Word.resize(n, m, v))), v, h, inc(m, n, Sd.Word.resize(n, m, v), h))
 
 def shl.of(+m: Nat, +n: Nat, +v: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.shl(m, Sd.Word.resize(n, m, v))) == Word.shl(n, v) : Word(n)}:
-  %back(m, n, v, h) : {Sd.Word.resize(m, n, Word.shl(m, Sd.Word.resize(n, m, v))) == Word.shl(n, _) : Word(n)}
-  shl(m, n, Sd.Word.resize(n, m, v), h)
+  un.of(m, n, a => Word.shl(n, a), Sd.Word.resize(m, n, Word.shl(m, Sd.Word.resize(n, m, v))), v, h, shl(m, n, Sd.Word.resize(n, m, v), h))
 
 def mul.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Word.mul(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.mul(n, v, w) : Word(n)}:
   %back(m, n, w, h) : {Sd.Word.resize(m, n, Word.mul(m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w))) == Word.mul.go(n, n, v, _, Word.zero(n)) : Word(n)}
@@ -278,7 +271,8 @@ def mul.of(+m: Nat, +n: Nat, +v: Word(n), +w: Word(n), +h: {Nat.is_le(n, m) == T
   mul.cut(m, n, m, Sd.Word.resize(n, m, v), Sd.Word.resize(n, m, w), Word.zero(m), h)
 
 def pad.of(+m: Nat, +n: Nat, +j: Nat, +w: Word(n), +h: {Nat.is_le(Nat.add(n, j), m) == True{} : Bool}) -> {Sd.Word.resize(m, Nat.add(n, j), Sd.Word.resize(n, m, w)) == Sd.Word.pad(n, j, w) : Word(Nat.add(n, j))}:
-  Equal.trans(Word(Nat.add(n, j)), Sd.Word.resize(m, Nat.add(n, j), Sd.Word.resize(n, m, w)), Sd.Word.resize(n, Nat.add(n, j), w), Sd.Word.pad(n, j, w), cut.to(m, n, Nat.add(n, j), w, h), W.resize.pad(n, j, w))
+  %W.resize.pad(n, j, w) : {Sd.Word.resize(m, Nat.add(n, j), Sd.Word.resize(n, m, w)) == _ : Word(Nat.add(n, j))}
+  cut.to(m, n, Nat.add(n, j), w, h)
 
 def le.sum(n: Nat, j: Nat, m: Nat, h: {Nat.is_le(Nat.add(n, j), m) == True{} : Bool}) -> {Nat.is_le(n, m) == True{} : Bool}:
   match n m:
@@ -292,4 +286,5 @@ def le.sum(n: Nat, j: Nat, m: Nat, h: {Nat.is_le(Nat.add(n, j), m) == True{} : B
       le.sum(p, j, q, h)
 
 def low.of(+m: Nat, +n: Nat, +j: Nat, +w: Word(Nat.add(n, j)), +h: {Nat.is_le(Nat.add(n, j), m) == True{} : Bool}) -> {Sd.Word.resize(m, n, Sd.Word.resize(Nat.add(n, j), m, w)) == Sd.Word.low(n, j, w) : Word(n)}:
-  Equal.trans(Word(n), Sd.Word.resize(m, n, Sd.Word.resize(Nat.add(n, j), m, w)), Sd.Word.resize(Nat.add(n, j), n, w), Sd.Word.low(n, j, w), cut.to(m, Nat.add(n, j), n, w, le.sum(n, j, m, h)), W.resize.low(n, j, w))
+  %W.resize.low(n, j, w) : {Sd.Word.resize(m, n, Sd.Word.resize(Nat.add(n, j), m, w)) == _ : Word(n)}
+  cut.to(m, Nat.add(n, j), n, w, le.sum(n, j, m, h))
