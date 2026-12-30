@@ -13,24 +13,20 @@ import ./gc_head.bend as Hd
 # Native's test of a new cell, for each first word
 # ------------------------------------------------
 
-def wd.eq(-R: Type, w: Nt.Wd, -f: Nt.Wd -> R, -d: Nt.Wd -> R,
-  e: {Nv.wd.mask_f(21n, R, f, d) == Nv.wd.def_f(R, d) : Nt.Wd -> R}) -> {f(w) == d(w) : R}:
-  Nv.wd.at.f(21n, R, w, f, d, x => r => {r == d(x) : R}, +_ => {==}, e, Unit{})
-
 def test.ctor(+k: List<&2, Word(8n)>, +m: Nat, +n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{w, rest}) == Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
-  wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{u, rest}), u => Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{u, rest})), {==})
+  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{u, rest}), u => Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{u, rest})), {==})
 
 def test.pair0(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)) : Bool}:
-  wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{u, rest}), _ => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)), {==})
+  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{u, rest}), _ => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)), {==})
 
 def test.pair1(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
-  wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{u, rest}), u => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{u, rest})), {==})
+  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{u, rest}), u => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{u, rest})), {==})
 
 def test.pair2(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
-  wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{u, rest}), u => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{u, rest})), {==})
+  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{u, rest}), u => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{u, rest})), {==})
 
 def test.con(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.con{}, n, Con{w, rest}) == Nat.is_eq(n, 2n) : Bool}:
-  wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.con{}, n, Con{u, rest}), _ => Nat.is_eq(n, 2n), {==})
+  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.con{}, n, Con{u, rest}), _ => Nat.is_eq(n, 2n), {==})
 
 # Words that hold trees
 # ---------------------
@@ -104,13 +100,13 @@ def len(ws: List<&2, Nt.Wd>) -> Nat:
 # the size of a cell with no header does not depend on its first word, but Bend asks for it
 
 def size.ctor(+k: List<&2, Word(8n)>, +m: Nat, w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.ctor{k, m}, w) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}:
-  wd.eq(Maybe<&2, Nt.Wd>, w, u => Nt.Op.size.of(Nt.Cell.ctor{k, m}, u), _ => Some{Nt.Wd.num{m}}, {==})
+  Nv.wd.eq(Maybe<&2, Nt.Wd>, w, u => Nt.Op.size.of(Nt.Cell.ctor{k, m}, u), _ => Some{Nt.Wd.num{m}}, {==})
 
 def size.pair(+q: Bk.Quan, w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.pair{q}, w) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}:
-  wd.eq(Maybe<&2, Nt.Wd>, w, u => Nt.Op.size.of(Nt.Cell.pair{q}, u), _ => Some{Nt.Wd.num{2n}}, {==})
+  Nv.wd.eq(Maybe<&2, Nt.Wd>, w, u => Nt.Op.size.of(Nt.Cell.pair{q}, u), _ => Some{Nt.Wd.num{2n}}, {==})
 
 def size.con(w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.con{}, w) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}:
-  wd.eq(Maybe<&2, Nt.Wd>, w, u => Nt.Op.size.of(Nt.Cell.con{}, u), _ => Some{Nt.Wd.num{2n}}, {==})
+  Nv.wd.eq(Maybe<&2, Nt.Wd>, w, u => Nt.Op.size.of(Nt.Cell.con{}, u), _ => Some{Nt.Wd.num{2n}}, {==})
 
 def two.size(-t: Nt.Cell, +n: Nat, -w: Nt.Wd, e: {n == 2n : Nat}, h: {Nt.Op.size.of(t, w) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}) -> Sized(t, n, w):
   %Equal.sym(Nat, n, 2n, e) : Sized(t, _, w)

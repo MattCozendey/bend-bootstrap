@@ -189,6 +189,11 @@ def wd.at.f(+idx: Nat, -R: Type, w: Nt.Wd, -f: Nt.Wd -> R, -d: Nt.Wd -> R, -G: N
     case Nt.Wd.slot{+a, +n}: P.at.f(idx, 19n, R, f(Nt.Wd.slot{a, n}), d(Nt.Wd.slot{a, n}), r => G(Nt.Wd.slot{a, n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.slot{a, n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.slot{a, n}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(a, n))
     case Nt.Wd.raw{+bs}: P.at.f(idx, 20n, R, f(Nt.Wd.raw{bs}), d(Nt.Wd.raw{bs}), r => G(Nt.Wd.raw{bs}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.raw{bs}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.raw{bs}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(bs))
 
+# Mask beyond the final constructor to compare on every wd shape.
+def wd.eq(-R: Type, w: Nt.Wd, -f: Nt.Wd -> R, -d: Nt.Wd -> R,
+  e: {wd.mask_f(21n, R, f, d) == wd.def_f(R, d) : Nt.Wd -> R}) -> {f(w) == d(w) : R}:
+  wd.at.f(21n, R, w, f, d, x => r => {r == d(x) : R}, +_ => {==}, e, Unit{})
+
 def wd.at(+idx: Nat, w: Nt.Wd, -pr: Nt.Wd -> Bool, -G: Nt.Wd -> Type,
   +h: {pr(w) == True{} : Bool},
   e: {wd.mask_f(idx, Bool, pr, _ => False{}) == wd.def_f(Bool, _ => False{}) : Nt.Wd -> Bool},
@@ -578,6 +583,11 @@ def test.at.f(+idx: Nat, -R: Type, o: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> 
     case Nt.Test.fwd{}: P.at.f(idx, 24n, R, f(Nt.Test.fwd{}), d(Nt.Test.fwd{}), r => G(Nt.Test.fwd{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.fwd{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.fwd{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
     case Nt.Test.arr{}: P.at.f(idx, 25n, R, f(Nt.Test.arr{}), d(Nt.Test.arr{}), r => G(Nt.Test.arr{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.arr{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.arr{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
     case Nt.Test.unique{}: P.at.f(idx, 26n, R, f(Nt.Test.unique{}), d(Nt.Test.unique{}), r => G(Nt.Test.unique{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.unique{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.unique{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
+
+# Mask beyond the final constructor to compare on every test shape.
+def test.eq(-R: Type, w: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> R,
+  e: {test.mask_f(27n, R, f, d) == test.def_f(R, d) : Nt.Test -> R}) -> {f(w) == d(w) : R}:
+  test.at.f(27n, R, w, f, d, x => r => {r == d(x) : R}, +_ => {==}, e, Unit{})
 
 # Category view on Nt.Test (8 groups)
 type Test.Cmp2 is Data:
