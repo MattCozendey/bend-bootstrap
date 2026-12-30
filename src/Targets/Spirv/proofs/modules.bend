@@ -16,7 +16,7 @@ import ../../../Shared/proofs/kit.bend as Wk
 import ../../../Compiler/Naive/turns.bend as Nu
 import ../../../Compiler/Naive/proofs/sessions.bend as Se
 import ../../../Compiler/Naive/proofs/kit.bend as K
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../../../Compiler/Select/proofs/spec.bend as Ss

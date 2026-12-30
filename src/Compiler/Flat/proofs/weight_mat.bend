@@ -11,7 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./weight_nums.bend as Nu
 import ./bytes.bend as By
 import ./weight_place.bend as Pc

@@ -8,7 +8,7 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R

@@ -9,7 +9,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
-import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/awake.bend as Aw

@@ -14,7 +14,7 @@ import ../impl.bend as Nv
 import ./kit.bend as K
 import ./nodes.bend as N
 import ./mask.bend as Mk
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 
 def sz(t: Bk.Term) -> Nat:
   Pg.Term.size(t)

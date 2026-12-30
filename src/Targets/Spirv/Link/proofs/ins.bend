@@ -14,7 +14,7 @@ import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
-import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd

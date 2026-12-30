@@ -2,7 +2,7 @@ import Base
 import ../../../../shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/u32.bend as U
-import ../../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/memory.bend as Mm
 import ../../../Model/shared/lane.bend as Ln

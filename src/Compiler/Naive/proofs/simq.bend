@@ -20,7 +20,7 @@ import ./state2.bend as S2
 import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./state3.bend as S3
 import ./simk.bend as Sk

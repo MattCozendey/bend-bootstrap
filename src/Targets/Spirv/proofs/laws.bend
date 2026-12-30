@@ -18,7 +18,7 @@ import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/half.bend as H
 import ../../../Compiler/Naive/proofs/kit.bend as K
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Naive/proofs/size.bend as Si
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Flow/spec.bend as Fs

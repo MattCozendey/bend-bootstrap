@@ -8,7 +8,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
 import ../../Link/proofs/locals.bend as Lc
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ./bytes_env.bend as En
 import ../../../../Compiler/Flat/proofs/bytes.bend as By

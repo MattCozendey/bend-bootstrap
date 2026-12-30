@@ -9,7 +9,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./weight_nums.bend as Nu
 import ./bytes.bend as By
 import ./weight_place.bend as Pc

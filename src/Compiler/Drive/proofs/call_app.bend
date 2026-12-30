@@ -6,7 +6,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/ctx.bend as Cc
 import ../../Naive/proofs/nodes.bend as N
 import ../../Native/impl.bend as Nt

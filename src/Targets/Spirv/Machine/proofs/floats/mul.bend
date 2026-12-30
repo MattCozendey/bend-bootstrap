@@ -17,7 +17,7 @@ import ../../impl.bend as Ma
 import ../run.bend as R
 import ../operand.bend as O
 import ../words.bend as Wo
-import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
@@ -649,7 +649,7 @@ def mul.comm(a: Nat, +b: Nat) -> Dg.Eq(Nat.mul(a, b), Nat.mul(b, a)):
 
 def mul.add.r(+x: Nat, +a: Nat, +b: Nat) -> Dg.Eq(Nat.mul(x, Nat.add(a, b)), Nat.add(Nat.mul(x, a), Nat.mul(x, b))):
   %Equal.sym(Nat, Nat.mul(x, Nat.add(a, b)), Nat.mul(Nat.add(a, b), x), mul.comm(x, Nat.add(a, b))) : Dg.Eq(_, Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
-  %Equal.sym(Nat, Nat.mul(Nat.add(a, b), x), Nat.add(Nat.mul(a, x), Nat.mul(b, x)), Li.mul.add(a, b, x)) : Dg.Eq(_, Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
+  %Equal.sym(Nat, Nat.mul(Nat.add(a, b), x), Nat.add(Nat.mul(a, x), Nat.mul(b, x)), Li.mul.add.l(a, b, x)) : Dg.Eq(_, Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
   %Equal.sym(Nat, Nat.mul(a, x), Nat.mul(x, a), mul.comm(a, x)) : Dg.Eq(Nat.add(_, Nat.mul(b, x)), Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
   Equal.cong(Nat, Nat, n => Nat.add(Nat.mul(x, a), n), Nat.mul(b, x), Nat.mul(x, b), mul.comm(b, x))
 

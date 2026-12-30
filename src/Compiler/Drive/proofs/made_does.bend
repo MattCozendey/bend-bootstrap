@@ -26,7 +26,7 @@ import ./call_does.bend as Do
 import ./step_words.bend as Sw
 import ./val_kit.bend as Vk
 import ./name_ops.bend as Os
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 
 # One operation
 # -------------

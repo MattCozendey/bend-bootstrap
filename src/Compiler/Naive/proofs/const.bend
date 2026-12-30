@@ -14,7 +14,7 @@ import ./nodes4.bend as L
 import ./ghost.bend as Gh
 import ./pend.bend as Pd
 import ./raw.bend as Rw
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./words.bend as Wd
 import ./peak.bend as Pk

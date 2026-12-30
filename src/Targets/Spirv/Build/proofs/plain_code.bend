@@ -23,7 +23,7 @@ import ../../../../Compiler/Levels/impl.bend as Lv
 import ../../../../Compiler/Levels/proofs/all.bend as La
 import ../../../../Compiler/Code/impl.bend as Cd0
 import ../../../../Compiler/Naive/impl.bend as Nv
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Naive/proofs/ghost.bend as Gh
 import ../../../../Compiler/Naive/proofs/sigs.bend as Sg
 import ../../../../Compiler/Native/impl.bend as Nt

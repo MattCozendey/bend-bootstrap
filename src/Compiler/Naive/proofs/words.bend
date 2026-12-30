@@ -17,7 +17,7 @@ import ./nodes.bend as N
 import ./nodes4.bend as L
 import ./kit.bend as K
 import ./ghost.bend as Gh
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 
 def w(v: Cd.Val) -> Nat:

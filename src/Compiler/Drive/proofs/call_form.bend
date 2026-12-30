@@ -12,7 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/nodes.bend as N
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Native/impl.bend as Nt
 import ../../Prims/impl.bend as Pm
 import ../../Prims/spec.bend as Ps

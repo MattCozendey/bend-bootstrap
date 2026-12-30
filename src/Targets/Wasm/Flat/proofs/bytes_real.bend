@@ -11,7 +11,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Face/impl.bend as Fc
 import ../../../../Compiler/Select/impl.bend as Sl
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ./bare.bend as Ba

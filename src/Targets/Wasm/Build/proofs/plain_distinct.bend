@@ -16,7 +16,7 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Naive/impl.bend as Nv
 import ../../../../Compiler/Naive/proofs/ghost.bend as Gh
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Face/impl.bend as Fc
 import ../../../../Compiler/Select/impl.bend as Sl

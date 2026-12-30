@@ -7,7 +7,7 @@
 import Base
 import ../Build/impl.bend as Bd
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ../../Shared/proofs/num.bend as N
 import ../../Shared/proofs/half.bend as Hf
 import ../Runtime/proofs/gc_num.bend as Nm

@@ -10,7 +10,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/num_form.bend as Fo
 import ../../Link/proofs/num_slots.bend as L

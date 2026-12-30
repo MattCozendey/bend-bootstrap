@@ -9,7 +9,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
-import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Code/impl.bend as Cd

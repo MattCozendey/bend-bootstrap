@@ -10,7 +10,7 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
-import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk

@@ -11,7 +11,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../Naive/proofs/kit.bend as K
 import ../../Shared/proofs/kit.bend as Wk
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 import ../../Shared/proofs/half.bend as H
 import ../Runtime/proofs/gc_num.bend as Nm

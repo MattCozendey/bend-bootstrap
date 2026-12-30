@@ -14,7 +14,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Face/impl.bend as Fc
 import ./bytes.bend as By
 import ./weight_place.bend as Pc

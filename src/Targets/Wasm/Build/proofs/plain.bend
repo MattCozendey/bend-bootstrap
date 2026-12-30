@@ -16,7 +16,7 @@ import ../../shared/proofs/access.bend as A
 import ../../../../Compiler/Face/impl.bend as Fc
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Naive/impl.bend as Nv
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../../Compiler/Runtime/impl.bend as Rt

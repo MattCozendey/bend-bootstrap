@@ -27,7 +27,7 @@ import ../../Machine/proofs/results.bend as Rs
 import ../../Machine/proofs/changes.bend as Ch
 import ../../Machine/proofs/tests.bend as Mt
 import ../../Machine/proofs/writes.bend as W
-import ../../../../Shared/proofs/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md

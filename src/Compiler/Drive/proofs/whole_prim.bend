@@ -18,7 +18,7 @@ import ../../Code/proofs/fine.bend as Fi
 import ../../Code/proofs/book.bend as Bo
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Prims/spec.bend as Ps
 import ../../Native/impl.bend as Nt
 import ../../../Shared/proofs/kit.bend as Kw

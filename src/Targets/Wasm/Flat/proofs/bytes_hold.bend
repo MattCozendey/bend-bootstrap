@@ -9,7 +9,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Code/impl.bend as Cd
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
 import ./bytes_env.bend as En

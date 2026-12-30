@@ -17,7 +17,7 @@ import ../../Naive/proofs/pick.bend as P
 import ../../Naive/proofs/nodes.bend as N
 import ../../Naive/proofs/mask.bend as Mk
 import ../../Naive/proofs/arity.bend as Ar
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/sigs.bend as Sg
 import ../../Face/impl.bend as Fc

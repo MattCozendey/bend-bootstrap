@@ -4,7 +4,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ./memory.bend as Me
 
 def size.is(+ds: List<&2, Bk.Def>) -> {Pg.Program.size.of(Some{ds}) == Pg.Form.size.defs(ds) : Nat}:

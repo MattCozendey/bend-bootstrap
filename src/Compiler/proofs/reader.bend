@@ -10,7 +10,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../Build/program.bend as Pr
 import ../Flat/proofs/plain.bend as Pl
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ./reader_spec.bend as Rd
 import ./reader_took.bend as T
 

@@ -14,7 +14,7 @@ import ../../Emit/impl.bend as Em
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/locals.bend as Lc
 import ../../../../Compiler/Select/impl.bend as Sl
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
 import ./bare.bend as Ba
 import ../../../../Compiler/Flat/proofs/bytes.bend as By

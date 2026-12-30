@@ -6,7 +6,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk

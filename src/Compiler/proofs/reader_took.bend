@@ -8,7 +8,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 
 # Bytes
 # -----

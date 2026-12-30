@@ -6,7 +6,7 @@ import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/divide.bend as Dv
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../Model/shared/memory.bend as Mm

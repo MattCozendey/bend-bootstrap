@@ -14,7 +14,7 @@ import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/spec.bend as Ss

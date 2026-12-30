@@ -14,7 +14,7 @@ import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../spec.bend as Sp
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./peak.bend as Pk
 import ./state.bend as S

@@ -12,7 +12,7 @@ import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/size.bend as Sz
 import ../../Code/proofs/view.bend as Vc
 import ../../../Book/proofs/view_term.bend as Vb

@@ -6,7 +6,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
-import ../../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
 import ./bytes_env.bend as En
 import ./bytes_piece.bend as Pi

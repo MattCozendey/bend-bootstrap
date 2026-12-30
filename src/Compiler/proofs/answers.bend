@@ -11,7 +11,7 @@ import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../Naive/turns.bend as Nu
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 import ../Naive/proofs/peak.bend as Pk
 import ../Naive/proofs/sessions.bend as Se

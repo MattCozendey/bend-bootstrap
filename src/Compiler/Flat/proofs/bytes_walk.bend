@@ -10,7 +10,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Levels/impl.bend as Lv
 import ../../Code/impl.bend as Cd
 import ../../Code/proofs/view.bend as Cv

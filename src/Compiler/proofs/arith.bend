@@ -8,7 +8,7 @@
 
 import Base
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 
 # a <= b, or b < a

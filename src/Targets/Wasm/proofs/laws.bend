@@ -13,7 +13,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
 import ../Model/impl.bend as Wa
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob

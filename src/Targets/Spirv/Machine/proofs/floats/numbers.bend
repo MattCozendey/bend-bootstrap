@@ -6,7 +6,7 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
 import ../operand.bend as O
-import ../../../../../Shared/proofs/linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
 
 # Numbers in words of 32 bits

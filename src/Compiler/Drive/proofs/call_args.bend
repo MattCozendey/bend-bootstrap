@@ -7,7 +7,7 @@ import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/nodes.bend as N
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc

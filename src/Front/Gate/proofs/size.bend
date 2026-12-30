@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Runtime/proofs/gc_num.bend as Nm
 import ../../../Compiler/proofs/reader_few.bend as Rf
 import ../../../Shared/proofs/half.bend as Hf

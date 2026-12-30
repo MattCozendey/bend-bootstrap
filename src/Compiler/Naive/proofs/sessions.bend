@@ -14,7 +14,7 @@ import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ../turns.bend as Nu
 import ./kit.bend as K
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Si
 import ./peak.bend as Pk
 import ./eval.bend as E

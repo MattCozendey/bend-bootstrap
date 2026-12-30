@@ -18,7 +18,7 @@ import ./nodes.bend as N
 import ./ghost.bend as Gh
 import ./pend.bend as Pd
 import ./ctx.bend as Cx
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./words.bend as Wd
 import ./peak.bend as Pk
