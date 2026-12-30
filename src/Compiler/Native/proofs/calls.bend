@@ -332,7 +332,7 @@ def ends(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +b: Nc.Beside, +f: N
   match w:
     case Inl{gone}:
       (g, r) = gone
-      Inl{(g, +fs => to.wrong(bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, ws}, fs}), Wa.St(c, Fl.Val.con{x, ws}, fs), en(fs), r(fs)))}
+      Inl{(g, +fs => to.wrong(bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, ws}, fs}), Wa.St(c, Fl.Val.con{x, ws}, fs), en(fs), (k, r(fs))))}
     case Inr{r}:
       Inr{comes(k, bs, hs, b, f, ws, x, c, q, en, e0, r)}
 

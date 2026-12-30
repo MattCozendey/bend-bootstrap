@@ -231,7 +231,8 @@ def cell.go(fu: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside,
         ih(d, Con{Fl.Val.length(e), hs}, Fl.Val.append(e, A.One(v)), Fl.Val.append(u, A.One(w)), js, js2, A.same.cell(hs, e, u, v, w, s),
           Te.terms.cell(g, e, u, v, w, A.same.length(hs, e, u, s), ts, Te.cell.term(e, u, o, v, w, hv, hw, c, q)), h))
     case False{}:
-      Inl{(not.terms(g, o, e, u, ts, c, fe, q), +fs => (1n, cell.step(bs, o, d, u, Wa.On(js2, fs), False{}, Some{w}, q, hw)))}
+      Inl{(not.terms(g, o, e, u, ts, c, fe, q), +fs => (%Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{Fl.Code.op{o, d}, u, Wa.On(js2, fs)}), Fl.Step.wrong{}, cell.step(bs, o, d, u, Wa.On(js2, fs), False{}, Some{w}, q, hw)) : {Fl.State.run(m, bs, _) == Fl.Step.wrong{} : Fl.Step};
+        Wa.run.wrong(m, bs)))}
 
 def cell.got(+m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +o: Fl.Op, +d: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +v: Fl.Val, w: Te.Got(Fl.Op.run(o, u)),
   +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), +p: A.F(Nc.Op.is_there(o, hs)), +c: A.T(Nc.Op.is_cell(o)), +fe: A.T(Fl.Op.is_fine(o, e)), +hv: {Fl.Op.run(o, e) == Some{v} : A.MV()},

@@ -30,9 +30,9 @@ def Like(b: Nc.Beside, r: Nc.Beside) -> Data:
 def Start(+r: Nc.Beside, fs: Ac.Fs()) -> Fl.Step:
   Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, fs))
 
-# from the state c, u on the frames js: g is false and it gets wrong
-def Gone(+bs: List<&2, Fl.Block>, +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs()) -> Type:
-  {g == False{} : Bool} & (@+fs: Ac.Fs() -> A.Ex(Nat, n => {Fl.State.run(n, bs, St(c, u, On(js, fs))) == Fl.Step.wrong{} : Fl.Step}))
+# from the state c, u on the frames js: g is false and it is wrong after k steps
+def Gone(+k: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs()) -> Type:
+  {g == False{} : Bool} & (@+fs: Ac.Fs() -> {Fl.State.run(k, bs, St(c, u, On(js, fs))) == Fl.Step.wrong{} : Fl.Step})
 
 # or it finds r, which is like b, and comes to it
 def Reached(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside) -> Type:
@@ -40,10 +40,17 @@ def Reached(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +c: Fl.Code, +u: 
     (@+fs: Ac.Fs() -> A.Ex(Nat, n => {Fl.State.run(n, bs, St(c, u, On(js, fs))) == Start(r, fs) : Fl.Step})))>
 
 def Walked(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside) -> Type:
-  Either<Gone(bs, g, c, u, js), Reached(k, bs, hs, c, u, js, b)>
+  Either<Gone(k, bs, g, c, u, js), Reached(k, bs, hs, c, u, js, b)>
 
 # The step before
 # ---------------
+
+def run.wrong(m: Nat, +bs: List<&2, Fl.Block>) -> {Fl.State.run(m, bs, Fl.Step.wrong{}) == Fl.Step.wrong{} : Fl.Step}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
 
 def run.up(+bs: List<&2, Fl.Block>, +s: Fl.State, +t: Fl.Step, +z: Fl.Step, e: {Fl.State.step(bs, s) == t : Fl.Step}, h: A.Ex(Nat, n => {Fl.State.run(n, bs, t) == z : Fl.Step})) ->
   A.Ex(Nat, n => {Fl.State.run(n, bs, Fl.Step.next{s}) == z : Fl.Step}):
@@ -63,7 +70,7 @@ def walked.up(+m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +hs2: Nc.Holes(
   match h:
     case Inl{x}:
       (e, r) = x
-      Inl{(e, +fs => run.up(bs, Fl.State{c, u, On(js, fs)}, St(c2, u2, On(js2, fs)), Fl.Step.wrong{}, w(fs), r(fs)))}
+      Inl{(e, +fs => (%Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, u, On(js, fs)}), St(c2, u2, On(js2, fs)), w(fs)) : {Fl.State.run(m, bs, _) == Fl.Step.wrong{} : Fl.Step}; r(fs)))}
     case Inr{r}:
       Inr{reached.up(m, bs, hs, hs2, c, u, js, c2, u2, js2, b, f, w, r)}
 
