@@ -76,7 +76,7 @@ def mark_refs(t: Bk.Term, +l: Ctx.Names()) -> {Y.Term.mark(t, V.Marks.of(l)) == 
     (%Equal.sym(Nm.Trie<Bool>, Y.Term.mark(u, V.Marks.of(l)), Tr.rfold(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), Unit{}, Tr.rtree(u), V.Marks.of(l)), Tr.mark_eq(u, V.Marks.of(l))) : {_ == V.Marks.of(Term.refs(u, l)) : Nm.Trie<Bool>}
       %Equal.sym(Ctx.Names(), Term.refs(u, l), Tr.rfold(~Unit, ~Ctx.Names(), ~refs_step, Unit{}, Tr.rtree(u), l), refs_eq(u, l)) : {Tr.rfold(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), Unit{}, Tr.rtree(u), V.Marks.of(l)) == V.Marks.of(_) : Nm.Trie<Bool>}
       Tr.rfold_sim(~Unit, ~Unit, ~Unit, ~Nm.Trie<Bool>, ~Ctx.Names(), ~(_ => _ => _ => Unit), ~(_ => k => m => Y.Marks.put(k, m)), ~refs_step, ~(_ => _ => _ => m => l0 => {m == V.Marks.of(l0) : Nm.Trie<Bool>}),
-        ~(_ => _ => _ => _ => k => m => l0 => e => (%Equal.sym(Nm.Trie<Bool>, m, V.Marks.of(l0), e) : {Y.Marks.put(k, _) == V.Marks.of(Con{k, l0}) : Nm.Trie<Bool>}; {==})),
+        ~(_ => _ => _ => _ => k => m => l0 => e => Equal.cong(Nm.Trie<Bool>, Nm.Trie<Bool>, y => Y.Marks.put(k, y), m, V.Marks.of(l0), e)),
         Unit{}, Unit{}, Unit{}, Unit{}, Tr.rtree(u), V.Marks.of(l), l, {==})))
 
 # Lists that hold lists
@@ -722,26 +722,49 @@ def ref_closed(b: Bool, +ds: Ctx.Defs(), +r: Ctx.Names(), +k: Ctx.Name(), +e: {Y
     case False{}:
       O.or_right(Th.Names.has(r, k), True{}, {==})
 
+type CoverCtx is Data:
+  CoverCtx{ds: Ctx.Defs(), r: Ctx.Names(), js: Ctx.Names()}
+
+def CoverCtx.holds(x: CoverCtx) -> Data:
+  match x:
+    case CoverCtx{ds, r, js}:
+      {Cover(js, r, Sl.Defs.names(Rev(ds))) == True{} : Bool}
+
+def CoverCtx.within(x: CoverCtx, _: Unit, t: Bk.Term) -> Bool:
+  match x:
+    case CoverCtx{_, _, js}:
+      Sl.Term.within(t, js)
+
+def CoverCtx.closed(x: CoverCtx, _: Unit, t: Bk.Term) -> Bool:
+  match x:
+    case CoverCtx{ds, r, _}:
+      Cl.Term.closed(t, V.Marks.of(r), H.Known(ds))
+
+def CoverCtx.has(x: CoverCtx, _: Unit, k: Ctx.Name()) -> Bool:
+  match x:
+    case CoverCtx{_, _, js}:
+      Th.Names.has(js, k)
+
+def CoverCtx.is_closed(x: CoverCtx, _: Unit, k: Ctx.Name()) -> Bool:
+  match x:
+    case CoverCtx{ds, r, _}:
+      Cl.Name.is_closed(k, V.Marks.of(r), H.Known(ds))
+
+def covered_ref(+x: CoverCtx, +c: CoverCtx.holds(x), +e: Unit, +k: Ctx.Name(),
+  +w: {CoverCtx.has(x, e, k) == True{} : Bool}) ->
+  {CoverCtx.is_closed(x, e, k) == CoverCtx.has(x, e, k) : Bool}:
+  match x:
+    case CoverCtx{+ds, +r, +js}:
+      %Equal.sym(Bool, Th.Names.has(js, k), True{}, w) : {Cl.Name.is_closed(k, V.Marks.of(r), H.Known(ds)) == _ : Bool}
+      %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(r)), Th.Names.has(r, k), Ck.marks(r, k)) : {Bool.or(_, Bool.not(Y.Marks.has(k, H.Known(ds)))) == True{} : Bool}
+      ref_closed(Y.Marks.has(k, H.Known(ds)), ds, r, k, {==}, cover_at(js, r, Sl.Defs.names(Rev(ds)), k, c, w))
+
 def term_closed(t: Bk.Term, +ds: Ctx.Defs(), +r: Ctx.Names(), +js: Ctx.Names(), +c: {Cover(js, r, Sl.Defs.names(Rev(ds))) == True{} : Bool}, +w: {Sl.Term.within(t, js) == True{} : Bool}) -> {Cl.Term.closed(t, V.Marks.of(r), H.Known(ds)) == True{} : Bool}:
   Vt.term.bool_imp(
-    ~K.P2(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names())),
-    ~(x => {Cover(K.p2.snd(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)), K.p2.fst(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)), Sl.Defs.names(Rev(K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)))) == True{} : Bool}),
-    ~Unit, ~False{}, ~True{}, ~(_ => e => e),
-    ~(x => _ => u => Sl.Term.within(u, K.p2.snd(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)))),
-    ~(x => _ => u => Cl.Term.closed(u, V.Marks.of(K.p2.fst(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))), H.Known(K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)))),
-    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
-    ~(x => _ => k => Th.Names.has(K.p2.snd(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)), k)),
-    ~(x => _ => k => Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))), H.Known(K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)))),
-    ~(_ => _ => _ => _ => _ => {==}),
-    ~(+x => +c0 => _ => +k => +w0 =>
-      %Equal.sym(Bool, Th.Names.has(K.p2.snd(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)), k), True{}, w0) : {Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Ctx.Names(), Ctx.Names(), K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))), H.Known(K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x))) == _ : Bool}
-      +d0 = K.p2.fst(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)
-      +rj = K.p2.snd(Ctx.Defs(), K.P2(Ctx.Names(), Ctx.Names()), x)
-      +r0 = K.p2.fst(Ctx.Names(), Ctx.Names(), rj)
-      +j0 = K.p2.snd(Ctx.Names(), Ctx.Names(), rj)
-      %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(r0)), Th.Names.has(r0, k), Ck.marks(r0, k)) : {Bool.or(_, Bool.not(Y.Marks.has(k, H.Known(d0)))) == True{} : Bool}
-      ref_closed(Y.Marks.has(k, H.Known(d0)), d0, r0, k, {==}, cover_at(j0, r0, Sl.Defs.names(Rev(d0)), k, c0, w0))),
-    t, (ds, (r, js)), c, Unit{}, w, {==}, {==})
+    ~CoverCtx, ~CoverCtx.holds, ~Unit, ~False{}, ~True{}, ~(_ => e => e),
+    ~CoverCtx.within, ~CoverCtx.closed, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
+    ~CoverCtx.has, ~CoverCtx.is_closed, ~(_ => _ => _ => _ => _ => {==}), ~covered_ref,
+    t, CoverCtx{ds, r, js}, c, Unit{}, w, {==}, {==})
 
 def keep_closed_if(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +xs: Ctx.Defs(), +ds: Ctx.Defs(), +r: Ctx.Names(), +js: Ctx.Names(), +c: {Cover(js, r, Sl.Defs.names(Rev(ds))) == True{} : Bool}, +w: {Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js))) == True{} : Bool}, +ih: {Cl.Defs.closed(xs, V.Marks.of(r), H.Known(ds)) == True{} : Bool}) ->
   {Cl.Defs.closed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, xs), V.Marks.of(r), H.Known(ds)) == True{} : Bool}:
