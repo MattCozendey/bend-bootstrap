@@ -39,16 +39,16 @@ def count(vs: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(vs, p)), l: Ss.T(List
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
     case Re.Place.held{}:
       Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
-        ~(_ => u => {Gc.Tree.count(Re.Val.tree(u, True{})) == Fl.Val.length(u) : Nat}), ~(_ => {==}),
-        ~(_ => _ => {==}),
-        ~(_ => a => b => hb => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b),
+        ~(_ => u => {Gc.Tree.count(Re.Val.tree(u, True{})) == Fl.Val.length(u) : Nat}), ~(+_ => {==}),
+        ~(+_ => +_ => {==}),
+        ~(+_ => +a => +b => +hb => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b),
           ih(Unit{}, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb)))),
         vs, Unit{}, h)
     case Re.Place.fields{}:
       Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.fields{})),
-        ~(_ => u => {Gc.Tree.count(Re.Val.tree(u, True{})) == Fl.Val.length(u) : Nat}), ~(_ => {==}),
-        ~(_ => _ => {==}),
-        ~(_ => a => b => hb => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b),
+        ~(_ => u => {Gc.Tree.count(Re.Val.tree(u, True{})) == Fl.Val.length(u) : Nat}), ~(+_ => {==}),
+        ~(+_ => +_ => {==}),
+        ~(+_ => +a => +b => +hb => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b),
           ih(Unit{}, K.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), hb)))),
         vs, Unit{}, h)
 
@@ -227,16 +227,23 @@ def apply(+t: Bool, +f: Fl.Val, +p: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T
     value(f, K.and.r(Fl.Val.is_term(f), Re.Val.is_good(f, Re.Place.value{}), K.and.l(Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}), Re.Val.is_good(p, Re.Place.value{}), K.and.l(Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}) && Re.Val.is_good(p, Re.Place.value{}), Re.Frames.are_good(fs), good)))),
     value(p, K.and.r(Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}), Re.Val.is_good(p, Re.Place.value{}), K.and.l(Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}) && Re.Val.is_good(p, Re.Place.value{}), Re.Frames.are_good(fs), good))), one(Re.Frames.tree(fs), Fs.Frames.words(fs), frames(fs, K.and.r(Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}) && Re.Val.is_good(p, Re.Place.value{}), Re.Frames.are_good(fs), good))))
 
+def append.Goal(z0: Gc.Tree, u: Fl.Val) -> Type:
+  {Gc.Tree.words(Re.Trees.append(Re.Val.tree(u, True{}), z0)) == Nat.add(Fs.Val.words(u, True{}), Gc.Tree.words(z0)) : Nat}
+
+def append.cons(+z0: Gc.Tree, +a: Fl.Val, +b: Fl.Val, +hb: {Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.held{}) == True{} : Bool},
+  ih: @+c1: Gc.Tree -> @+h1: {Re.Val.is_good(b, Re.Place.held{}) == True{} : Bool} -> append.Goal(c1, b)) ->
+  append.Goal(z0, Fl.Val.con{a, b}):
+  Equal.trans(Nat, Nat.add(Gc.Tree.words(Re.Tree.of(a)), Gc.Tree.words(Re.Trees.append(Re.Val.tree(b, True{}), z0))), Nat.add(Fs.Val.words(a, False{}), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z0))), Nat.add(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{})), Gc.Tree.words(z0)),
+      add.eq(Gc.Tree.words(Re.Tree.of(a)), Fs.Val.words(a, False{}), Gc.Tree.words(Re.Trees.append(Re.Val.tree(b, True{}), z0)), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z0)),
+        value(a, K.and.l(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb)),
+        ih(z0, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb))),
+      Equal.sym(Nat, Nat.add(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{})), Gc.Tree.words(z0)), Nat.add(Fs.Val.words(a, False{}), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z0))), K.add.assoc(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}), Gc.Tree.words(z0))))
+
 def append(vs: Fl.Val, +z: Gc.Tree, +h: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> {Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}:
   Vf.val.list.rec(~Gc.Tree, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
-    ~(z0 => u => {Gc.Tree.words(Re.Trees.append(Re.Val.tree(u, True{}), z0)) == Nat.add(Fs.Val.words(u, True{}), Gc.Tree.words(z0)) : Nat}), ~(_ => {==}),
-    ~(_ => _ => {==}),
-    ~(z0 => a => b => hb => ih =>
-      Equal.trans(Nat, Nat.add(Gc.Tree.words(Re.Tree.of(a)), Gc.Tree.words(Re.Trees.append(Re.Val.tree(b, True{}), z0))), Nat.add(Fs.Val.words(a, False{}), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z0))), Nat.add(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{})), Gc.Tree.words(z0)),
-        add.eq(Gc.Tree.words(Re.Tree.of(a)), Fs.Val.words(a, False{}), Gc.Tree.words(Re.Trees.append(Re.Val.tree(b, True{}), z0)), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z0)),
-          value(a, K.and.l(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb)),
-          ih(z0, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb))),
-        Equal.sym(Nat, Nat.add(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{})), Gc.Tree.words(z0)), Nat.add(Fs.Val.words(a, False{}), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z0))), K.add.assoc(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}), Gc.Tree.words(z0))))),
+    ~append.Goal, ~(+_ => {==}),
+    ~(+_ => +_ => {==}),
+    ~append.cons,
     vs, z, h)
 
 def run.sum(+a: Nat, +w: Nat, +b: Nat, +f: Nat, e: {a == Nat.add(w, b) : Nat}, g: Gc.Le(b, 2n+f)) -> Gc.Le(a, 2n+Nat.add(w, f)):
