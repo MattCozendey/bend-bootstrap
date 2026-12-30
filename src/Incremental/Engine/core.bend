@@ -7,6 +7,7 @@
 
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/ctrl.bend as Ct
 import ../../Book/impl.bend as Bk
 import ../../Book/Same/impl.bend as Sm
 import ../../Compiler/Names/impl.bend as Nm
@@ -1126,7 +1127,7 @@ def Home.is_missed(~O: Data, ~obj_names: O -> Nt.Home -> Bool, ~home_eq: Nt.Home
     case True{}:
       False{}
     case False{}:
-      Bool.not(Bool.and(Bool.not(Be.Homes.are_in.by(~home_eq, ss, h)), Homes.are_apart(~O, ~obj_names, Be.Names.homes(ks, Nil{}), h, hs)))
+      Ct.Or.then(Be.Homes.are_in.by(~home_eq, ss, h), u => Bool.not(Homes.are_apart(~O, ~obj_names, Be.Names.homes(ks, Nil{}), h, hs)))
 
 def Seen.is_fine(~O: Data, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~home_eq: Nt.Home -> Nt.Home -> Bool,
   m: Maybe<&2, Wk.Seen<O>>, +h: Nt.Home, +hs: Hm.Homes<Wk.Seen<O>>, +ss: List<&2, Nt.Home>, +ds: Nm.Trie<Bk.Def>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Bool:
