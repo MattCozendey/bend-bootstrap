@@ -11,6 +11,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/proofs/whole.bend as W
 import ../../Code/proofs/kinds.bend as Kc
 import ../../Code/proofs/run.bend as Rc
@@ -215,46 +216,10 @@ def ret.whole(+v: Cd.Val, fs: List<&2, Cd.Frame>) -> {W.Step.whole(Cd.Step.ret(v
       {==}
 
 def lwords.all(b: Cd.Val, +n: Nat, +r: Nat) -> {Sp.List.words(W.Val.all(b), n, r) == Sp.List.words(b, n, r) : Nat}:
-  match b:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, b, x => Sp.List.words(W.Val.all(x), n, r), x => Sp.List.words(x, n, r), {==})
 
 def ewords.all(a: Cd.Val, +n: Nat, +r: Nat) -> {Sp.Entry.words(W.Val.all(a), n, r) == Sp.Entry.words(a, n, r) : Nat}:
-  match a:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, a, x => Sp.Entry.words(W.Val.all(x), n, r), x => Sp.Entry.words(x, n, r), {==})
 
 # the whole of a value holds as many words
 def vwords.all(v: Cd.Val, +env: Bool) -> {Sp.Val.words(W.Val.all(v), env) == Sp.Val.words(v, env) : Nat}:

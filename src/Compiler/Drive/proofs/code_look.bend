@@ -6,6 +6,7 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -25,25 +26,7 @@ import ./val_den.bend as Vd
 # ------
 
 def clean.term(v: Cd.Val, h: R.True(Ks.Val.is_clean(v))) -> R.True(Ks.Val.is_term(v)):
-  match v:
-    case Cd.Val.nil{}:
-      h
-    case Cd.Val.con{_, _}:
-      h
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cases.when(Bool, v, Ks.Val.is_clean, Ks.Val.is_term, _ => True{}, h, {==})
 
 # the value v of K is at the atom a, as u
 def At(-a: Fl.Atom, -E: D.Env, -env: Fl.Val, -v: Cd.Val, -u: Fl.Val) -> Data:

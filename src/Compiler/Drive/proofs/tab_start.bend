@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -25,25 +26,7 @@ import ./tab_first.bend as Fi
 # -------
 
 def of.term(ys: Cd.Val, h: R.True(Ks.Val.is_term(ys))) -> {D.Rho.of(ys) == Nil{} : D.Rho()}:
-  match ys:
-    case Cd.Val.con{a, b}:
-      K.ff({Con{Some{a}, D.Rho.of(b)} == Nil{} : D.Rho()}, h)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cases.when(D.Rho(), ys, Ks.Val.is_term, D.Rho.of, _ => Nil{}, h, {==})
 
 def length.term(+vs: Fl.Val, +E: D.Env, +ys: Cd.Val, d: R.Is(D.Val.den(E, vs), ys), t: R.True(Fl.Val.is_term(vs))) -> {0n == D.Rho.length(D.Rho.of(ys)) : Nat}:
   %Equal.sym(D.Rho(), D.Rho.of(ys), Nil{}, of.term(ys, (%V.val.term(E, vs, ys, d) : R.True(_); t))) : {0n == D.Rho.length(_) : Nat}

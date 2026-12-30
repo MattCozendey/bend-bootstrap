@@ -5,6 +5,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
@@ -31,46 +32,10 @@ import ./test_ent.bend as En
 
 # only a pair can be taken apart
 def split.off(v: Cd.Val, -d: Bool, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {R.K.is_pair(v) == False{} : Bool}) -> {Cd.Step.split(d, v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.split(d, Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, v, R.K.is_pair, x => Cd.Step.split(d, x, c, e, fs), _ => Cd.Step.stuck{}, h, {==})
 
 def unpair.off(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {R.K.is_pair(v) == False{} : Bool}) -> {Cd.Step.unpair(v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.unpair(Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, v, R.K.is_pair, x => Cd.Step.unpair(x, c, e, fs), _ => Cd.Step.stuck{}, h, {==})
 
 # a pair is no function and no thunk
 def pair.open(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, h: R.Known(nd, R.Cx.env(x), env, r, Cd.Val.tup{q, y, z})) -> {R.Node.is_closure(nd) == False{} : Bool}:

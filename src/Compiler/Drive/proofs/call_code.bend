@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as Li
@@ -76,25 +77,7 @@ def code.call(+x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.Cx.env(x)), +k: List<&
 # -------------------------------
 
 def rest.no(-t: Bool, qs: Cd.Val, -gs: List<&2, Cd.Frame>, h: {Ap.is_con(qs) == False{} : Bool}) -> {Cd.Step.apply.rest(t, qs, gs) == gs : List<&2, Cd.Frame>}:
-  match qs:
-    case Cd.Val.con{+a, +b}:
-      K.ft({Cd.Step.apply.rest(t, Cd.Val.con{a, b}, gs) == gs : List<&2, Cd.Frame>}, h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
+  Cases.unless(List<&2, Cd.Frame>, qs, Ap.is_con, x => Cd.Step.apply.rest(t, x, gs), _ => gs, h, {==})
 
 # the frame that gives the rest p of the arguments, which is qs
 def rest.below(p: Dr.Sym, +t1: Bool, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +qs: Cd.Val, +d: R.Is(D.Sym.den(R.Cx.defs(x), r, p), qs)) ->

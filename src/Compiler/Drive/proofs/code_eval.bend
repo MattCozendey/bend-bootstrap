@@ -4,6 +4,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
@@ -107,25 +108,7 @@ def quan(v: Cd.Val) -> Bk.Quan:
 
 # the row of one value or more is a pair of the quantity Q1
 def row.quan(ys: Cd.Val) -> {Bk.Quan.Q1{} == quan(D.K.row(ys)) : Bk.Quan}:
-  match ys:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bk.Quan, ys, _ => Bk.Quan.Q1{}, x => quan(D.K.row(x)), {==})
 
 # the quantity that the optimizer sees of a pair that it built
 def node.quan(nd: Dr.Node, -i: Nat, -at: Maybe<&2, Fl.Atom>, -so: Dr.Sort, -up: Maybe<&2, Nat>, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h: R.Known(nd, R.Cx.env(x), env, r, v), op: {Dr.Look.is_open(Dr.Look.nam{i, Dr.Ent{at, nd, so, up}}) == True{} : Bool}) ->

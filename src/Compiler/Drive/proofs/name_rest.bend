@@ -8,6 +8,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -231,25 +232,7 @@ def rest.ok(+sy: Dr.Sym, +m: Nat, +so: Dr.Sort, +s: Dr.St, +x: R.Cx, +env: Fl.Va
 # ----
 
 def row.term(zs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(zs))):
-  match zs:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bool, zs, x => Ks.Val.is_term(D.K.row(x)), _ => True{}, {==})
 
 def pair.set(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), ht: R.TabOk(t, x, env, r), +i: Nat, +a: Dr.Sym, +b: Dr.Sym, +y: Cd.Val, +w: Cd.Val, ha: R.Is(D.Sym.den(R.Cx.defs(x), r, a), y), hb: R.Is(D.Sym.den(R.Cx.defs(x), r, b), w), ty: R.True(Ks.Val.is_term(y)), tw: R.True(Ks.Val.is_term(w)),
   hi: R.Is(D.Rho.at(r, i), Cd.Val.tup{Bk.Quan.Q1{}, y, w}), c: R.True(Ks.Val.is_clean(Cd.Val.tup{Bk.Quan.Q1{}, y, w}))) -> R.TabOk(Dr.Tab.set(t, i, Dr.Ent{None{}, Dr.Node.tup{Bk.Quan.Q1{}, a, b}, Dr.Sort.any{}, None{}}), x, env, r):

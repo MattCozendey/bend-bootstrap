@@ -5,6 +5,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
@@ -165,22 +166,4 @@ def mat.miss(+v: Cd.Val, +j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, -h: Cd.
   {==}
 
 def mat.none(v: Cd.Val, -k: List<&2, Word(8n)>, -h: Cd.Code, -m: Cd.Code, -xs: Cd.Val, -gs: List<&2, Cd.Frame>, e: {No.Val.is_lab(v) == False{} : Bool}) -> {Cd.Step.mat(v, k, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.mat(Cd.Val.lab{j}, k, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, e)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, v, No.Val.is_lab, x => Cd.Step.mat(x, k, h, m, xs, gs), _ => Cd.Step.stuck{}, e, {==})

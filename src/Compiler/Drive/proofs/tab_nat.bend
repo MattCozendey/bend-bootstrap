@@ -8,6 +8,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ./den.bend as D
@@ -309,25 +310,7 @@ def row.kids(xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> Le(cost(xs), own(D
       K.ff(Le(cost(Cd.Val.pap{k, d, vs}), own(D.K.row(Cd.Val.pap{k, d, vs}))), h)
 
 def row.term(xs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(xs))):
-  match xs:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Vc.val.eq(Bool, xs, x => Ks.Val.is_term(D.K.row(x)), _ => True{}, {==})
 
 # a value has at most as many words as when it is captured
 def one.le(+v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> Le(own(v), one(v)):

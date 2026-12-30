@@ -3,6 +3,7 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
@@ -134,25 +135,7 @@ def app.fun(+d: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +t: Dr.Tab, +sl: Bool, 
 # --------------------------------
 
 def words.con(z: Cd.Val, -n: Nat, -r: Nat, h: {S.is_nil(z) == False{} : Bool}) -> {Sp.List.words(z, n, r) == 2n+Nat.add(n, r) : Nat}:
-  match z:
-    case Cd.Val.nil{}:
-      K.ft({Sp.List.words(Cd.Val.nil{}, n, r) == 2n+Nat.add(n, r) : Nat}, h)
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cases.unless(Nat, z, S.is_nil, x => Sp.List.words(x, n, r), _ => 2n+Nat.add(n, r), h, {==})
 
 # the words of a def on the arguments xs
 

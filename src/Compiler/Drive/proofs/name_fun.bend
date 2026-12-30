@@ -8,6 +8,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
@@ -40,46 +41,12 @@ def Long(u: Nat, ys: Cd.Val) -> Data:
       Empty
 
 def nil.long(ys: Cd.Val, lo: Long(0n, ys), -G: Cd.Val -> Type, f: G(Cd.Val.nil{})) -> G(ys):
-  match ys:
-    case Cd.Val.nil{}:
-      f
-    case Cd.Val.lab{_}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.rfl{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.opq{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.tup{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.fun{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.exp{_, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.pap{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.con{_, _}:
-      Empty.absurd(G(ys), lo)
+  Vc.val.at.f(7n, Data, ys, x => Long(0n, x), _ => Empty, x => shape => shape -> G(x),
+    x => h => Empty.absurd(G(x), h), {==}, _ => f)(lo)
 
 def con.long(-p: Nat, ys: Cd.Val, lo: Long(1n+p, ys), -G: Cd.Val -> Type, f: @+y: Cd.Val -> @+b: Cd.Val -> @+l: Long(p, b) -> G(Cd.Val.con{y, b})) -> G(ys):
-  match ys:
-    case Cd.Val.con{+a, +b}:
-      f(a, b, lo)
-    case Cd.Val.lab{_}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.rfl{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.opq{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.tup{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.fun{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.exp{_, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.pap{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.nil{}:
-      Empty.absurd(G(ys), lo)
+  Vc.val.at.f(8n, Data, ys, x => Long(1n+p, x), _ => Empty, x => shape => @+h: shape -> G(x),
+    x => h => Empty.absurd(G(x), h), {==}, a => b => h => f(a, b, h))(lo)
 
 def long.k(u: Nat, +ys: Cd.Val, lo: Long(u, ys)) -> {Vf.Val.length(ys) == u : Nat}:
   match u:

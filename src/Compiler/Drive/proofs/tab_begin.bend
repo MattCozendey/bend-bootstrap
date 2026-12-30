@@ -8,6 +8,7 @@ import Base
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Face/impl.bend as Fc
@@ -140,46 +141,10 @@ def go.stands(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +k: Nat, 
 
 # what follows a value that is no list is the list itself
 def append.clean(xs: Cd.Val, -ys: Cd.Val, h: R.True(Ks.Val.is_clean(xs))) -> {Cd.Val.append(xs, ys) == ys : Cd.Val}:
-  match xs:
-    case Cd.Val.con{a, b}:
-      K.ff({Cd.Val.append(Cd.Val.con{a, b}, ys) == ys : Cd.Val}, h)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cases.when(Cd.Val, xs, Ks.Val.is_clean, x => Cd.Val.append(x, ys), _ => ys, h, {==})
 
 def append.term(xs: Cd.Val, -ys: Cd.Val, h: R.True(Ks.Val.is_term(xs))) -> {Cd.Val.append(xs, ys) == ys : Cd.Val}:
-  match xs:
-    case Cd.Val.con{a, b}:
-      K.ff({Cd.Val.append(Cd.Val.con{a, b}, ys) == ys : Cd.Val}, h)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cases.when(Cd.Val, xs, Ks.Val.is_term, x => Cd.Val.append(x, ys), _ => ys, h, {==})
 
 def append.imm(+u: Fl.Val, +E: D.Env, +xs: Cd.Val, -ys: Cd.Val, d: R.Is(D.Imm.den(D.Env.defs(E), u), xs), h: R.True(Fl.Val.is_term(u))) -> {Cd.Val.append(xs, ys) == ys : Cd.Val}:
   append.term(xs, ys, (%V.val.term(E, u, xs, V.val.imm(E, u, xs, d)) : R.True(_); h))

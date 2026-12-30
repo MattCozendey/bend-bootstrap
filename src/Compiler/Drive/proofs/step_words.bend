@@ -6,6 +6,7 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
@@ -97,46 +98,10 @@ def are_some(ys: Cd.Val) -> Bool:
       False{}
 
 def term.some(v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> R.True(Bool.not(is_empty(v))):
-  match v:
-    case Cd.Val.nil{}:
-      h
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
+  Cases.when(Bool, v, Ks.Val.is_term, x => Bool.not(is_empty(x)), _ => True{}, h, {==})
 
 def long.some(-n: Nat, v: Cd.Val, h: R.True(D.Val.is_long(1n+n, v))) -> R.True(Bool.not(is_empty(v))):
-  match v:
-    case Cd.Val.nil{}:
-      h
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
+  Cases.when(Bool, v, x => D.Val.is_long(1n+n, x), x => Bool.not(is_empty(x)), _ => True{}, h, {==})
 
 def fits.some(n: Nat, +v: Cd.Val, h: R.True(D.Val.fits(n, v))) -> R.True(Bool.not(is_empty(v))):
   match n:

@@ -10,6 +10,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -185,25 +186,7 @@ def terms.list(x: Cd.Val, h: R.True(Ks.Val.are_terms(x))) -> {Ks.Val.is_term(x) 
       ff({True{} == False{} : Bool}, h)
 
 def row.term(xs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(xs))):
-  match xs:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bool, xs, x => Ks.Val.is_term(D.K.row(x)), _ => True{}, {==})
 
 # Functions and thunks
 # --------------------

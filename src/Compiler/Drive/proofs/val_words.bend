@@ -5,6 +5,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
@@ -103,25 +104,7 @@ def is_nil(z: Cd.Val) -> Bool:
 
 # a list in K whose tail is not empty
 def tail.words(z: Cd.Val, +m: Nat, +s: Nat, e: {is_nil(z) == False{} : Bool}) -> {Sp.List.words(z, m, s) == 2n+Nat.add(m, s) : Nat}:
-  match z:
-    case Cd.Val.nil{}:
-      K.ft({m == 2n+Nat.add(m, s) : Nat}, e)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Nat, z, is_nil, x => Sp.List.words(x, m, s), _ => 2n+Nat.add(m, s), e, {==})
 
 # an entry of an environment of K
 def entry.le(y: Cd.Val, +n: Nat, +r: Nat, +s: Nat, h: Le(n, Sp.Val.words(y, False{})), g: Le(r, s)) -> Le(Nat.add(n, r), Sp.Entry.words(y, Sp.Val.words(y, False{}), s)):
