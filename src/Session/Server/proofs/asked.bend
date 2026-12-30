@@ -75,11 +75,11 @@ def cut.engine(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32, +sv: Sc.Server<En
     case Sc.Cut{_, Con{_, _}}: {==}
 
 # the server has the engine of the compile
-def compiled.engine(c: En.Compiled, +ps: P.Patches(), +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.compiled(c, ps, rev), sv) == Lg.Compiled.engine(c) : En.Engine}:
+def compiled.engine(c: En.Compiled, +ps: P.Patches(), +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.compiled(c, ps, rev), sv) == La.Compiled.engine(c) : En.Engine}:
   match c:
     case En.Compiled{+qs, +st, _}: cut.engine(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev, sv)
 
-def compiled.goes(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good: Lc.Good(c, n, h, Op.book(h), w)) -> Goes(Lg.Compiled.engine(c), n, Op.book(h)):
+def compiled.goes(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good: Lc.Good(c, n, h, Op.book(h), w)) -> Goes(La.Compiled.engine(c), n, Op.book(h)):
   match c:
     case En.Compiled{_, +st, _}:
       (_, x0) = good
@@ -112,7 +112,7 @@ def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: 
 
 # FACT: engine-level eliminator for any non-halt command
 def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sc.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +ds: Sp.Book(), no: F(Sp.Cmd.is_halt(k)),
-  on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds)), on_compile: P(Lg.Compiled.engine(En.Engine.compile(st)), ds)) ->
+  on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds)), on_compile: P(La.Compiled.engine(En.Engine.compile(st)), ds)) ->
   P(Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, k), Sc.Server{st, rev, ps}), Sp.Cmd.book(k, ds)):
   match k:
     case Sc.Cmd.load{+p}:
@@ -123,7 +123,7 @@ def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sc.Cmd, +st: En.Engine, +
       upsert.engine(P, Sh.Read.share(Bk.Book.read(p)), st, rev, ps, Sc.Server{st, rev, ps}, ds, on_same, on_move)
     case Sc.Cmd.remove{+k0}: on_move(Mv.Move.edit{[Inc.DefDelta.remove{k0}]})
     case Sc.Cmd.compile{}:
-      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), Lg.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sc.Server{st, rev, ps})) : P(_, ds)
+      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), La.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sc.Server{st, rev, ps})) : P(_, ds)
       on_compile
     case Sc.Cmd.next{}:
       %Equal.sym(En.Engine, Turn.engine(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev), Sc.Server{st, rev, ps}), st, cut.engine(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev, Sc.Server{st, rev, ps})) : P(_, ds)
@@ -169,9 +169,9 @@ def compile.done(sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book()
       (+us, y) = x
       (e, z) = y
       (+kept, eb) = z
-      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), Lg.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sc.Server{st, rev, ps})) : Lg.Has(_, n, ds)
-      %eb : Lg.Has(Lg.Compiled.engine(En.Engine.compile(st)), n, _)
-      %Equal.sym(En.Engine, st, Op.run(h, n), e) : Lg.Has(Lg.Compiled.engine(En.Engine.compile(_)), n, Op.book(h))
+      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), La.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sc.Server{st, rev, ps})) : Lg.Has(_, n, ds)
+      %eb : Lg.Has(La.Compiled.engine(En.Engine.compile(st)), n, _)
+      %Equal.sym(En.Engine, st, Op.run(h, n), e) : Lg.Has(La.Compiled.engine(En.Engine.compile(_)), n, Op.book(h))
       Lg.compile.has(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept)
 
 def step.quiet(sv: Sc.Server<En.Engine, Lk.Patch>, k: Sc.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : Bool}) -> {Turn.engine(Sv.Server.step(sv, k), sv) == Server.engine(sv) : En.Engine}:

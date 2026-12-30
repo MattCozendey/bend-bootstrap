@@ -19,6 +19,7 @@ import ./tables.bend as Tb
 import ./again.bend as Ag
 import ./ops.bend as Op
 import ./tab_history.bend as Hi
+import ../core.bend as Co
 
 def Name() -> Data: List<&2, Word(8n)>
 def M() -> Data: Maybe<&2, Bk.Def>
@@ -146,7 +147,7 @@ def map.got.ok(~val: Bk.Def -> Bk.Def, ~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>,
 def none.after(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), o: St.Out(Sp.Book.names(ds, ks), k)) -> St.Out(ks, k):
   match ds:
     case Nil{}: o
-    case Con{Bk.Def{+j, _, _, _}, +rest}: none.after(rest, ks, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o))
+    case Con{Bk.Def{+j, _, _, _}, +rest}: none.after(rest, ks, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(Sp.Book.names(rest, ks), k), o))
 
 def map.none.get(~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>,
   ~nil: @+k: Name() -> {Nm.Trie.get(Bk.Def, k, of(Nil{})) == None{} : M()},
@@ -156,10 +157,10 @@ def map.none.get(~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>,
     case Nil{}: nil(k)
     case Con{Bk.Def{+j, +t, +v, +b}, +rest}:
       Equal.trans(M(), Nm.Trie.get(Bk.Def, k, of(Con{Bk.Def{j, t, v, b}, rest})), Nm.Trie.get(Bk.Def, k, of(rest)), None{},
-        other(Bk.Def{j, t, v, b}, rest, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)),
-        map.none.get(~of, ~nil, ~other, rest, ks, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)))
+        other(Bk.Def{j, t, v, b}, rest, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Co.Names.has(Sp.Book.names(rest, ks), k), o)),
+        map.none.get(~of, ~nil, ~other, rest, ks, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(Sp.Book.names(rest, ks), k), o)))
 
-def agree.if(b: Bool, +j: Name(), +rest: List<&2, Name()>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, a: Sp.Books.agree(Con{j, rest}, ds, es),
+def agree.if(b: Bool, +j: Name(), +rest: List<&2, Name()>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Co.Names.has(rest, k)) == True{} : Bool}, a: Sp.Books.agree(Con{j, rest}, ds, es),
   next: St.In(rest, k) -> Sp.Books.agree(rest, ds, es) -> {El.Book.get(ds, k) == El.Book.get(es, k) : Maybe<Bk.Def>}) -> {El.Book.get(ds, k) == El.Book.get(es, k) : Maybe<Bk.Def>}:
   match b:
     case True{}:
@@ -179,7 +180,7 @@ def map.same.if(~val: Bk.Def -> Bk.Def, ~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>
   ~nil: @+k: Name() -> {Nm.Trie.get(Bk.Def, k, of(Nil{})) == None{} : M()},
   ~here: @+d: Bk.Def -> @+rs: List<&2, Bk.Def> -> {Nm.Trie.get(Bk.Def, Bd.Def.name(d), of(Con{d, rs})) == Some{val(d)} : M()},
   ~other: @+d: Bk.Def -> @+rs: List<&2, Bk.Def> -> @+k: Name() -> {Sd.Name.is_eq(Bd.Def.name(d), k) == False{} : Bool} -> {Nm.Trie.get(Bk.Def, k, of(Con{d, rs})) == Nm.Trie.get(Bk.Def, k, of(rs)) : M()},
-  b: Bool, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), +e: {Eg.Names.has(Sp.Book.names(ds, Sp.Book.names(es, Nil{})), k) == b : Bool}, a: Sp.Books.same(ds, es)) -> {Nm.Trie.get(Bk.Def, k, of(ds)) == Nm.Trie.get(Bk.Def, k, of(es)) : M()}:
+  b: Bool, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), +e: {Co.Names.has(Sp.Book.names(ds, Sp.Book.names(es, Nil{})), k) == b : Bool}, a: Sp.Books.same(ds, es)) -> {Nm.Trie.get(Bk.Def, k, of(ds)) == Nm.Trie.get(Bk.Def, k, of(es)) : M()}:
   match b:
     case True{}:
       %Equal.sym(M(), Nm.Trie.get(Bk.Def, k, of(ds)), got.val(~val, El.Book.get(ds, k)), map.got.ok(~val, ~of, ~nil, ~here, ~other, ds, k)) : {_ == Nm.Trie.get(Bk.Def, k, of(es)) : M()}
@@ -194,7 +195,7 @@ def map.same.get(~val: Bk.Def -> Bk.Def, ~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def
   ~here: @+d: Bk.Def -> @+rs: List<&2, Bk.Def> -> {Nm.Trie.get(Bk.Def, Bd.Def.name(d), of(Con{d, rs})) == Some{val(d)} : M()},
   ~other: @+d: Bk.Def -> @+rs: List<&2, Bk.Def> -> @+k: Name() -> {Sd.Name.is_eq(Bd.Def.name(d), k) == False{} : Bool} -> {Nm.Trie.get(Bk.Def, k, of(Con{d, rs})) == Nm.Trie.get(Bk.Def, k, of(rs)) : M()},
   +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), a: Sp.Books.same(ds, es)) -> {Nm.Trie.get(Bk.Def, k, of(ds)) == Nm.Trie.get(Bk.Def, k, of(es)) : M()}:
-  map.same.if(~val, ~of, ~nil, ~here, ~other, Eg.Names.has(Sp.Book.names(ds, Sp.Book.names(es, Nil{})), k), ds, es, k, {==}, a)
+  map.same.if(~val, ~of, ~nil, ~here, ~other, Co.Names.has(Sp.Book.names(ds, Sp.Book.names(es, Nil{})), k), ds, es, k, {==}, a)
 
 # Core defs map (Bd.Defs.of / Eg.Defs.edit)
 # -----------------------------------------

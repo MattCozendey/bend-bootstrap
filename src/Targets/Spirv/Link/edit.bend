@@ -69,7 +69,7 @@ def Runtime.homes(r: Runtime) -> List<&2, Nt.Home>:
 def Word.names(w: Cd.Word32, h: Nt.Home) -> Bool:
   match w:
     case Cd.Word32.fn{Nt.Fn.def{s, k, _}}:
-      Be.Home.is_eq(Nt.Home.def{s, k}, h)
+      Nt.Home.is_eq(Nt.Home.def{s, k}, h)
     case _:
       False{}
 

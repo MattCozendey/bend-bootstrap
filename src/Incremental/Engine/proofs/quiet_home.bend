@@ -41,6 +41,8 @@ import ./host_quiet.bend as Hq
 import ./quiet_out.bend as Q
 import ./quiet_num.bend as Qn
 import ./quiet_code.bend as Qc
+import ../../../Compiler/Native/proofs/same.bend as Same
+import ../core.bend as Co
 # the proofs of the laws that are used here
 
 def Name() -> Data:
@@ -108,7 +110,7 @@ def among.in(hs: Q.Homes(), +h: Nt.Home, e: Yes(Ag.Among(hs, h))) -> Yes(En.Home
       e
     case Con{+i, +rest}:
       Q.or.case(Cmp.is_eq(Lk.Home.cmp(h, i)), Ag.Among(rest, h), Yes(En.Homes.are_in(Con{i, rest}, h)), e,
-        a => Po.homes.head(i, rest, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), a)) : Yes(En.Home.is_eq(_, h)); Po.home.same(h))),
+        a => Po.homes.head(i, rest, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), a)) : Yes(Nt.Home.is_eq(_, h)); Same.home.refl(h))),
         b => Po.homes.tail(i, rest, h, among.in(rest, h, b)))
 
 # The way of a home that stays
@@ -181,7 +183,7 @@ def nums.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side
   +r = Qc.g.right(deep, t, u, ts, s, k, o, g)
   +ok = Gd.good.of(t, Con{u, ts}, deep, Qc.g.deep(deep, t, u, ts, s, k, o, g), r)
   +low = Fl.number.small(deep, l, g2, h, o, v, b, Gd.g.fits(deep, l, Tn.Turn.runtime(t), g2, ok), Gd.g.paged(deep, l, Tn.Turn.runtime(t), g2, ok), Qc.g.obj(deep, t, u, ts, s, k, o, g), f)
-  +n = {Bo.or.l(En.Home.is_eq(h, h), Bool.and(Bool.not(Lk.Home.hides(h, v)), En.Names.has(En.Home.users(h, Tn.Turn.users(t)), k)), Po.home.same(h)) : Yes(Q.Near(h, v, Tn.Turn.users(t), s, k))}
+  +n = {Bo.or.l(Nt.Home.is_eq(h, h), Bool.and(Bool.not(Lk.Home.hides(h, v)), Co.Names.has(Co.Home.users(h, Tn.Turn.users(t)), k)), Same.home.refl(h)) : Yes(Q.Near(h, v, Tn.Turn.users(t), s, k))}
   +c = Ob.Body.filler()
   Qn.stays(deep, Qc.g.deep(deep, t, u, ts, s, k, o, g), t, u, ts, r, Qc.g.kept(deep, t, u, ts, s, k, o, g), h, {==}, v, low, c,
     Q.quiet.put(Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t), s, k, Qc.g.out(deep, t, u, ts, s, k, o, g), h, v, c, n),

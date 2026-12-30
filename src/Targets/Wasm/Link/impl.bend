@@ -1,5 +1,4 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../shared/bytes.bend as By
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -217,20 +216,11 @@ def Same.if(same: Bool, rest: Unit -> Bool) -> Bool:
     case False{}:
       False{}
 
-def Home.same(h: Nt.Home, i: Nt.Home) -> Bool:
-  match h i:
-    case Nt.Home.rt{} Nt.Home.rt{}:
-      True{}
-    case Nt.Home.def{s, j} Nt.Home.def{t, k}:
-      Same.if(Nt.Side.is_eq(s, t), u => Sd.Name.is_eq(j, k))
-    case _ _:
-      False{}
-
 # whether f and g have the same place in this order: the names come last, and need no order
 def Func.same(f: Func, g: Func) -> Bool:
   match f g:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
-      Same.if(U32.is_eq(x, y), a => Same.if(Nat.is_eq(u, v), b => Home.same(h, i)))
+      Same.if(U32.is_eq(x, y), a => Same.if(Nat.is_eq(u, v), b => Nt.Home.is_eq(h, i)))
 
 # Forms
 # -----
@@ -1567,21 +1557,6 @@ def Homes.all(+ms: Hm.Homes<Member>) -> List<&2, Nt.Home>:
     case Hm.Homes{+cs, +vs, +ts}:
       Trie.homes(Nt.Side.call{}, cs, Hm.Homes{cs, vs, ts}, Trie.homes(Nt.Side.value{}, vs, Hm.Homes{cs, vs, ts}, Trie.homes(Nt.Side.tree{}, ts, Hm.Homes{cs, vs, ts}, Nil{})))
 
-def Homes.once.if(has: Bool, +h: Nt.Home, t: Hm.Homes<Unit>, next: Hm.Homes<Unit> -> List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  match has:
-    case True{}:
-      next(t)
-    case False{}:
-      Con{h, next(Hm.Homes.set(Unit, h, Some{Unit{}}, t))}
-
-# the homes hs but for those of t, each of them once
-def Homes.once(hs: List<&2, Nt.Home>, +t: Hm.Homes<Unit>) -> List<&2, Nt.Home>:
-  match hs:
-    case Nil{}:
-      Nil{}
-    case Con{+h, rest}:
-      Homes.once.if(Maybe.is_some(&2, Unit, Hm.Homes.get(Unit, h, t)), h, t, u => Homes.once(rest, u))
-
 # the edits that make the homes hs of ms out of nothing
 def Homes.edits(hs: List<&2, Nt.Home>, +ms: Hm.Homes<Member>) -> List<&2, Edit>:
   match hs:
@@ -1596,7 +1571,7 @@ def Step.whole(+m: Linked, +es: List<&2, Edit>, deep: Nat) -> Step:
 
 # the program m, which is made again
 def Step.anew(+m: Linked, deep: Nat) -> Step:
-  Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Hm.Homes.none(Unit)), Linked.members(m)), deep)
+  Step.whole(m, Homes.edits(Hm.Homes.once(Homes.all(Linked.members(m)), Hm.Homes.none(Unit)), Linked.members(m)), deep)
 
 def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>, deep: Nat) -> Step:
   match same:

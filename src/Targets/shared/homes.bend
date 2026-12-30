@@ -41,3 +41,18 @@ def Homes.set(-V: Data, h: Nt.Home, m: Maybe<&2, V>, ms: Homes<V>) -> Homes<V>:
       Homes{cs, vs, Nm.Trie.set(V, k, m, ts)}
     case Nt.Home.rt{} ms0:
       ms0
+
+def Homes.once.if(has: Bool, +h: Nt.Home, t: Homes<Unit>, next: Homes<Unit> -> List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  match has:
+    case True{}:
+      next(t)
+    case False{}:
+      Con{h, next(Homes.set(Unit, h, Some{Unit{}}, t))}
+
+# the homes hs but for those of t, each of them once
+def Homes.once(hs: List<&2, Nt.Home>, +t: Homes<Unit>) -> List<&2, Nt.Home>:
+  match hs:
+    case Nil{}:
+      Nil{}
+    case Con{+h, rest}:
+      Homes.once.if(Maybe.is_some(&2, Unit, Homes.get(Unit, h, t)), h, t, u => Homes.once(rest, u))

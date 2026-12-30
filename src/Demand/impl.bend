@@ -41,6 +41,7 @@ import ../Theory/suggest.bend as Sg
 import ./graph.bend as G
 import ./diagnose.bend as Dg
 import ../Targets/Wasm/Build/impl.bend as Bui
+import ../Incremental/Engine/core.bend as Co
 
 # On-demand supercompiler server
 # ==============================
@@ -475,7 +476,7 @@ def Defs.upserts_diff(new_ds: List<&2, Bk.Def>, +old_t: Nm.Trie<Bk.Def>, acc: Li
       acc
     case Con{Bk.Def{+k, +T, +v, +o}, rest}:
       +d : Bk.Def = Bk.Def{k, T, v, o}
-      Defs.upserts_diff(rest, old_t, Defs.upserts_diff.if(En.Def.same(Nm.Trie.get(Bk.Def, k, old_t), Some{d}), d, acc))
+      Defs.upserts_diff(rest, old_t, Defs.upserts_diff.if(Co.Def.same(Nm.Trie.get(Bk.Def, k, old_t), Some{d}), d, acc))
 
 def Defs.removes_diff.if(hit: Maybe<&2, Bk.Def>, k: X.Bytes, acc: List<&2, Inc.DefDelta>) -> List<&2, Inc.DefDelta>:
   match hit:
@@ -535,7 +536,7 @@ def Solver.diff_ordered.if(same: Bool, d2: Bk.Def, tail: List<&2, Sl.Change>) ->
 def Solver.diff_ordered(old_ds: List<&2, Bk.Def>, new_ds: List<&2, Bk.Def>) -> List<&2, Sl.Change>:
   match old_ds new_ds:
     case Con{d1, r1} Con{+d2, r2}:
-      Solver.diff_ordered.if(En.Def.same(Some{d1}, Some{d2}), d2, Solver.diff_ordered(r1, r2))
+      Solver.diff_ordered.if(Co.Def.same(Some{d1}, Some{d2}), d2, Solver.diff_ordered(r1, r2))
     case _ _:
       Nil{}
 

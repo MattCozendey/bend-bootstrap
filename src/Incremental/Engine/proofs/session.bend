@@ -47,27 +47,27 @@ def Pieces() -> Data:
 
 def with.last(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {En.Engine.last(En.Engine.linked(En.Engine.with(st, la), pl)) == la : Co.Last<Ob.Obj, Lk.Linked>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.with(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -lb: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.with(En.Engine.with(st, la), lb) == En.Engine.with(st, lb) : En.Engine}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.runtime(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.runtime(En.Engine.with(st, la)) == En.Engine.runtime(st) : Ob.Obj}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.defs(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.defs(En.Engine.with(st, la)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.known(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.known(En.Engine.with(st, la)) == En.Engine.known(st) : Bd.Known}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 # the program without the optimizer
@@ -75,6 +75,10 @@ def Bare(+st: En.Engine) -> Lk.Step:
   Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st)))
 
 # it does not rest on the last program
+# the program with no optimizer, s; or, when it is too large, the one that says so
+def Plain(b: Bool, +s: Lk.Step, +st: En.Engine) -> En.Compiled:
+  En.Compiled{En.Plain.if(b, s, En.Engine.runtime(st)), En.Engine.linked(En.Engine.with(st, En.Last.none()), True{}), True{}}
+
 def bare.with(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>) -> {Bare(st) == Bare(En.Engine.with(st, la)) : Lk.Step}:
   %Equal.sym(Ob.Obj, En.Engine.runtime(En.Engine.with(st, la)), En.Engine.runtime(st), with.runtime(st, la)) : {Bare(st) == Bui.Book.step(_, En.Engine.defs(En.Engine.with(st, la)), Bd.Known.plain(En.Engine.known(En.Engine.with(st, la)))) : Lk.Step}
   %Equal.sym(Nm.Trie<Bk.Def>, En.Engine.defs(En.Engine.with(st, la)), En.Engine.defs(st), with.defs(st, la)) : {Bare(st) == Bui.Book.step(En.Engine.runtime(st), _, Bd.Known.plain(En.Engine.known(En.Engine.with(st, la)))) : Lk.Step}

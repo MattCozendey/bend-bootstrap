@@ -26,11 +26,40 @@ A census of all 2,141 types by shape (counted): 618 proof-only records, 387 pair
 - What a slot holds: `Sort` (term, list), `Place` in `Select/proofs/rel` (value, held, fields), `Fit` in `Drive/proofs/den`.
 - A binary tree of leaves: `Shared/leaf:Leaf` and `Solver/Core/shelf:Tree`.
 
+### The same function under another big O
+
+Two functions can give the same output for the same input and look different, because one has an accumulator or an index and the other does not. No text comparison finds that pair. So for each recursive function, ask:
+
+1. What is the function without its accumulator? `f(xs, r)` is often `append(g(xs), r)`, and `g` is often in Base already.
+2. What does it look like in the smallest big O? If that form is not in Shared, does it belong there?
+3. Prove the fast form equal to the plain form one time, in Shared. Each law of a user is then a corollary on the plain form.
+
+A scan of 9,689 runtime definitions on 2026-12-30 found these. They are leads: read each one before you change it.
+
+- 15 functions are `List.reverse.go` of Base under another name (`Todos.rev`, `Choices.rev`, `Defs.back`, `Args.back`, `Blocks.rev`, `Bytes.rev`, `Put.lp.cat`, `Bools.turn`, `Back`, `Way.back` and others). `Edits.new`, `Edits.homes` and similar loops are a map and that function.
+- 4 functions add one item at the end of a list (`Syms.snoc`, `Wds.snoc`, `Fails.add`, `Defs.add`). Each call is O(n), so a loop of them is O(n^2).
+- 4 are `List.get`, 3 are `List.take`, 5 are "is this name in the list". `Code` and `Flow` have the same `Val.at`, `Val.snoc`, `Val.append` and `State.run`.
+- `Select` `Code.join` appends to its environment at each step of the walk: O(n^2) in the depth.
+- `Demand` reads the rest of the file again for each definition: O(n^2) in the size of a file. This is also the wrong-reach bug.
+- `Targets/Wasm/Link` `Changes.sets` and `Changes.cuts`, `label` `Names.sets` and `Names.cuts`, and `Delta.put.bodies` and `Delta.drop.bodies` are pairs that differ in one function only.
+
+### What makes a proof check explode
+
+The checker (`term_compare` in `bend.ts`) compares two terms as they are written. If they differ, it unfolds all of it, also the branches of a match that is stuck. So:
+
+- A step of the linker from a program that is known, such as the empty one, runs the linker. Make the start program a variable. `Compiled.walked` takes it as an argument for this reason.
+- A template (`~`) is checked again for each instance, with the real arguments. A proof for any target is not a proof that hides the target.
+- Give a lemma on a wrapper (`En.Engine.try` is `Co.Engine.try`) one time as an equation, and rewrite with it.
+
 ### No target is special
 
-Our solver runs in WASM, and that is the only thing that sets WASM apart. Each target must be as capable as the next: incremental edits, patches, server, and the same laws. So a law about edits, sessions or clients is stated and proven for any target, over a contract that the target fills, and never for WASM with a second copy for SPIR-V. Today the private engine in `Incremental/Engine/impl.bend` breaks this rule.
+Our solver runs in WASM, and that is the only thing that sets WASM apart. Each target must be as capable as the next: incremental edits, patches, server, and the same laws. So a law about edits, sessions or clients is stated and proven for any target, over a contract that the target fills, and never for WASM with a second copy for SPIR-V. The private WASM engine is gone: WASM and SPIR-V are now two instances of `Incremental/Engine/core.bend`. The laws are still stated for WASM only.
 
 A type with no parameters can be used as a bare name (tried on a small file). So `Engine` in `impl.bend` can be the generic engine at WASM's types, and the pinned text of `Engine/spec.bend` stays. `Compiled` has to stay a type of its own, since the spec matches on its constructor.
+
+Equal does not mean identical. Targets differ in shape and in tuned values: SPIR-V will have many lanes, and WASM has numbers tuned for V8. A target gives such a thing as a compile-time (`~`) parameter, which costs nothing at run time. Shared code never picks a tuned value itself. `Compiler/Runtime/impl.bend` breaks this today: it holds V8's `leap` (lines 86 to 89) and other tuned numbers, and SPIR-V takes them too. Make a parameter only where two targets really differ.
+
+SPIR-V lanes are planned. Keep `Targets/Spirv/Machine/batch.bend` and the lane relocation, although nothing uses them yet.
 
 What the engine proofs depend on (counted by names, 21,295 lines in 88 files): about 8,800 lines name WASM only by its types or by one to eight names. About 12,500 lines (`host_*`, `quiet_*`, `one_*` and others) are about the WASM linker, so they belong to `Targets/Wasm/Link`. That gives the contract: a target proves that its linker gives the host the module of the step, and the engine proves the rest once.
 
@@ -93,7 +122,6 @@ Do not inline the pass-throughs everywhere. That removes 2,535 lines but adds 20
 - A pair of targets is blocked by: WASM not being an instance of the core, piece kinds that differ per target, Demand naming WASM, and `fits`/`plain` being one Bool for both. One program split across targets needs more: a place for each home, a call between targets, and a combined model (owner).
 - `Engine/core.bend` holds a name set, two reverse indexes, a memo of solver answers and dynamic reachability besides the engine.
 - `Exp.put` and `Exp.need` in `Spirv/Code` build both branches through `Bool.pick`.
-- Owner: `Machine/batch.bend` and lane relocation (about 280 lines) have no user.
 - Owner: the theorems of `Spirv/Link/proofs/{edit,trail,patches,clean}` are plain defs, and main does not reach the SPIR-V engine. State them as laws, do not delete them.
 
 ### Front

@@ -42,7 +42,7 @@ def find.append(as: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +f: Nt.Fn) -> {
 # Homes
 # -----
 
-def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(Bool.and(a, b), True{}) == False{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == False{} : Bool}:
+def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(a, b) == False{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == False{} : Bool}:
   match a b:
     case True{} True{}:
       K.ft({c == False{} : Bool}, h)
@@ -55,7 +55,7 @@ def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(Bool.and(a, b), True{}) ==
 def home.other(h: Nt.Home, g: Nt.Home, +u: Nat, +v: Nat, e: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> {Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(g, v)) == False{} : Bool}:
   match h g:
     case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
-      and.third(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), Nat.is_eq(u, v), e)
+      and.third(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), Nat.is_eq(u, v), Equal.trans(Bool, Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)), Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), False{}, Same.home.and(s, t, k, j), e))
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       {==}
     case Nt.Home.rt{} Nt.Home.def{_, _}:

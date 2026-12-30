@@ -290,7 +290,7 @@ def among.has(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all)) -> T(
         case Inl{x}:
           (e, _) = x
           %Equal.sym(Nt.Home, g, h, e) : T(Bool.or(Nt.Home.is_eq(_, h), Fs.Parts.has(rest, h)))
-          %Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, Same.fn.refl(Nt.Home.fn(h, 0n))) : T(Bool.or(_, Fs.Parts.has(rest, h)))
+          %Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, Same.home.refl(h)) : T(Bool.or(_, Fs.Parts.has(rest, h)))
           {==}
         case Inr{j}:
           or.right(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), among.has(rest, h, all, j))

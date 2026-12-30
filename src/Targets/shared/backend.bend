@@ -5,7 +5,6 @@
 # the generic incremental engine and target backends. Never names any concrete target.
 
 import Base
-import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
@@ -14,19 +13,6 @@ import ./walk.bend as Wk
 
 # Homes
 # -----
-
-def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
-  match h i:
-    case Nt.Home.rt{} Nt.Home.rt{}:
-      True{}
-    case Nt.Home.def{Nt.Side.call{}, j} Nt.Home.def{Nt.Side.call{}, k}:
-      Sd.Name.is_eq(j, k)
-    case Nt.Home.def{Nt.Side.value{}, j} Nt.Home.def{Nt.Side.value{}, k}:
-      Sd.Name.is_eq(j, k)
-    case Nt.Home.def{Nt.Side.tree{}, j} Nt.Home.def{Nt.Side.tree{}, k}:
-      Sd.Name.is_eq(j, k)
-    case _ _:
-      False{}
 
 def Parent.is_eq.by(~eq: Nt.Home -> Nt.Home -> Bool, p: Maybe<&2, Nt.Home>, q: Maybe<&2, Nt.Home>) -> Bool:
   match p q:
@@ -57,23 +43,6 @@ def Homes.if(add: Bool, h: Nt.Home, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       Con{h, r}
     case False{}:
       r
-
-def Homes.once.if(has: Bool, +h: Nt.Home, seen: Hm.Homes<Unit>, more: Hm.Homes<Unit> -> List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  match has:
-    case True{}:
-      more(seen)
-    case False{}:
-      Con{h, more(Hm.Homes.set(Unit, h, Some{Unit{}}, seen))}
-
-# hs with each home of a def once, in order; drops Nt.Home.rt{}
-def Homes.once(hs: List<&2, Nt.Home>, +seen: Hm.Homes<Unit>) -> List<&2, Nt.Home>:
-  match hs:
-    case Nil{}:
-      Nil{}
-    case Con{Nt.Home.rt{}, rest}:
-      Homes.once(rest, seen)
-    case Con{+h, rest}:
-      Homes.once.if(Wk.Homes.has(Unit, h, seen), h, seen, s => Homes.once(rest, s))
 
 def Homes.are_in.go(~eq: Nt.Home -> Nt.Home -> Bool, hs: List<&2, Nt.Home>, found: Bool, +h: Nt.Home) -> Bool:
   match hs found:

@@ -27,6 +27,8 @@ import ./laws.bend as La
 import ./turns.bend as Tn
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Compiler/Native/proofs/same.bend as Same
+import ../core.bend as Co
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -34,62 +36,43 @@ def Name() -> Data:
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
 
-# Homes that are equal
-# --------------------
-
-def cmp.eq(c: Cmp, h: T(Cmp.is_eq(c))) -> {c == EQ{} : Cmp}:
-  match c:
-    case LT{}:
-      K.ff({LT{} == EQ{} : Cmp}, h)
-    case EQ{}:
-      {==}
-    case GT{}:
-      K.ff({GT{} == EQ{} : Cmp}, h)
-
-def home.eq(+h: Nt.Home, +i: Nt.Home, e: T(En.Home.is_eq(h, i))) -> {h == i : Nt.Home}:
-  O.home.eq(h, i, cmp.eq(Lk.Home.cmp(h, i), e))
-
-def home.same(+h: Nt.Home) -> T(En.Home.is_eq(h, h)):
-  %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : T(Cmp.is_eq(_))
-  {==}
-
 # The homes of a list
 # -------------------
 
 def homes.go(found: Bool, rest: List<&2, Nt.Home>, -h: Nt.Home) ->
-  {Bool.or(found, En.Homes.are_in(rest, h)) == Be.Homes.are_in.go(~En.Home.is_eq, rest, found, h) : Bool}:
+  {Bool.or(found, En.Homes.are_in(rest, h)) == Be.Homes.are_in.go(~Nt.Home.is_eq, rest, found, h) : Bool}:
   match found rest:
     case False{} _: {==}
     case True{} Nil{}: {==}
     case True{} Con{_, _}: {==}
 
 def homes.or(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home) ->
-  {Bool.or(En.Home.is_eq(i, h), En.Homes.are_in(rest, h)) == En.Homes.are_in(Con{i, rest}, h) : Bool}:
-  homes.go(En.Home.is_eq(i, h), rest, h)
+  {Bool.or(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h)) == En.Homes.are_in(Con{i, rest}, h) : Bool}:
+  homes.go(Nt.Home.is_eq(i, h), rest, h)
 
-def homes.head(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home, e: T(En.Home.is_eq(i, h))) -> T(En.Homes.are_in(Con{i, rest}, h)):
+def homes.head(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home, e: T(Nt.Home.is_eq(i, h))) -> T(En.Homes.are_in(Con{i, rest}, h)):
   %homes.or(i, rest, h) : T(_)
-  Bo.or.l(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), e)
+  Bo.or.l(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h), e)
 
 def homes.tail(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home, e: T(En.Homes.are_in(rest, h))) -> T(En.Homes.are_in(Con{i, rest}, h)):
   %homes.or(i, rest, h) : T(_)
-  Bo.or.r(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), e)
+  Bo.or.r(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h), e)
 
 def homes.open(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home, e: T(En.Homes.are_in(Con{i, rest}, h))) ->
-  T(Bool.or(En.Home.is_eq(i, h), En.Homes.are_in(rest, h))):
-  Equal.trans(Bool, Bool.or(En.Home.is_eq(i, h), En.Homes.are_in(rest, h)), En.Homes.are_in(Con{i, rest}, h), True{}, homes.or(i, rest, h), e)
+  T(Bool.or(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h))):
+  Equal.trans(Bool, Bool.or(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h)), En.Homes.are_in(Con{i, rest}, h), True{}, homes.or(i, rest, h), e)
 
 def homes.case(+i: Nt.Home, +rest: List<&2, Nt.Home>, +h: Nt.Home, -G: Data, e: T(En.Homes.are_in(Con{i, rest}, h)),
-  left: T(En.Home.is_eq(i, h)) -> G, right: T(En.Homes.are_in(rest, h)) -> G) -> G:
-  Bo.or.case(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), G, homes.open(i, rest, h, e), left, right)
+  left: T(Nt.Home.is_eq(i, h)) -> G, right: T(En.Homes.are_in(rest, h)) -> G) -> G:
+  Bo.or.case(Nt.Home.is_eq(i, h), En.Homes.are_in(rest, h), G, homes.open(i, rest, h, e), left, right)
 
-def uses.at(js: List<&2, Nt.Home>, +k: Name(), +us: Tn.Users(), +j: Nt.Home, u: Tn.Uses(js, k, us), e: T(En.Homes.are_in(js, j))) -> T(En.Names.has(En.Home.users(j, us), k)):
+def uses.at(js: List<&2, Nt.Home>, +k: Name(), +us: Tn.Users(), +j: Nt.Home, u: Tn.Uses(js, k, us), e: T(En.Homes.are_in(js, j))) -> T(Co.Names.has(Co.Home.users(j, us), k)):
   match js u:
     case Nil{} _:
-      K.ff(T(En.Names.has(En.Home.users(j, us), k)), e)
+      K.ff(T(Co.Names.has(Co.Home.users(j, us), k)), e)
     case Con{+i, +rest} Tuple{a, b}:
-      homes.case(i, rest, j, T(En.Names.has(En.Home.users(j, us), k)), e,
-        x => (%home.eq(i, j, x) : T(En.Names.has(En.Home.users(_, us), k)); a),
+      homes.case(i, rest, j, T(Co.Names.has(Co.Home.users(j, us), k)), e,
+        x => (%Same.home.eq(i, j, x) : T(Co.Names.has(Co.Home.users(_, us), k)); a),
         y => uses.at(rest, k, us, j, b, y))
 
 # The homes that an object names
@@ -124,11 +107,11 @@ def table.in(t: Nm.Trie<Ob.Place>, +s: Nt.Side, +r: List<&2, Nt.Home>, +b: U32, 
       K.ff(T(En.Homes.are_in(r, Nt.Home.def{s, k})), e)
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
       +more = Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r))
-      +one = {En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}) : Bool}
+      +one = {Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}) : Bool}
       +two = {En.Homes.are_in(more, Nt.Home.def{s, k}) : Bool}
       %homes.or(Nt.Home.def{s, j}, more, Nt.Home.def{s, k}) : T(_)
       is_node(Ob.Place, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(Ob.Place, lo, U32.shr(b), h, k), Nm.Trie.find(Ob.Place, hi, U32.shr(b), h, k), T(Bool.or(one, two)), e,
-        c => Bo.or.l(one, two, (%node.name(i, j, h, k, c) : T(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); home.same(Nt.Home.def{s, j}))),
+        c => Bo.or.l(one, two, (%node.name(i, j, h, k, c) : T(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); Same.home.refl(Nt.Home.def{s, j}))),
         a => Bo.or.r(one, two, table.in(lo, s, Ob.Table.homes(s, hi, r), U32.shr(b), h, k, a)),
         a => Bo.or.r(one, two, table.rest(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, table.in(hi, s, r, U32.shr(b), h, k, a))))
 
@@ -239,10 +222,10 @@ def reached.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o}
 # Homes that are named
 # --------------------
 
-def there.if(c: Bool, +j: Nt.Home, +h: Nt.Home, -r: Bool, +g: G.Reg(), +f: Nat, +ds: List<&2, Bk.Def>, ec: {En.Home.is_eq(j, h) == c : Bool}, in: T(Bool.or(c, r)), a: La.Unless(Prog(g, j), {La.Object(f, ds, j) == None{} : G.Obj()}), more: (T(r) -> La.Unless(Prog(g, h), {La.Object(f, ds, h) == None{} : G.Obj()}))) -> La.Unless(Prog(g, h), {La.Object(f, ds, h) == None{} : G.Obj()}):
+def there.if(c: Bool, +j: Nt.Home, +h: Nt.Home, -r: Bool, +g: G.Reg(), +f: Nat, +ds: List<&2, Bk.Def>, ec: {Nt.Home.is_eq(j, h) == c : Bool}, in: T(Bool.or(c, r)), a: La.Unless(Prog(g, j), {La.Object(f, ds, j) == None{} : G.Obj()}), more: (T(r) -> La.Unless(Prog(g, h), {La.Object(f, ds, h) == None{} : G.Obj()}))) -> La.Unless(Prog(g, h), {La.Object(f, ds, h) == None{} : G.Obj()}):
   match c:
     case True{}:
-      %home.eq(j, h, ec) : La.Unless(Prog(g, _), {La.Object(f, ds, _) == None{} : G.Obj()})
+      %Same.home.eq(j, h, ec) : La.Unless(Prog(g, _), {La.Object(f, ds, _) == None{} : G.Obj()})
       a
     case False{}:
       more(in)
@@ -253,7 +236,7 @@ def there.at(js: List<&2, Nt.Home>, +h: Nt.Home, in: T(En.Homes.are_in(js, h)), 
       K.ff(La.Unless(Prog(g, h), {La.Object(f, ds, h) == None{} : G.Obj()}), in)
     case Con{+j, +rest}:
       (a, b) = t
-      there.if(En.Home.is_eq(j, h), j, h, En.Homes.are_in(rest, h), g, f, ds, {==}, homes.open(j, rest, h, in), a, x => there.at(rest, h, x, g, f, ds, b))
+      there.if(Nt.Home.is_eq(j, h), j, h, En.Homes.are_in(rest, h), g, f, ds, {==}, homes.open(j, rest, h, in), a, x => there.at(rest, h, x, g, f, ds, b))
 
 def is_there(b: Bool, +o: Ob.Obj, -m: G.Obj(), u: La.Unless(b, {m == None{} : G.Obj()}), e: {m == Some{o} : G.Obj()}) -> T(b):
   match b:

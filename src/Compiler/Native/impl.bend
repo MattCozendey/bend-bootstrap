@@ -2480,8 +2480,14 @@ def Fun.all_valid(gs: List<&2, Fun>, +fs: List<&2, Fun>, +ds: List<&2, Nat>) -> 
     case Con{Fun{f, +n, c}, rest}:
       Nat.is_lt(n, Fun.limit()) && Ins.is_valid(c, n, fs, ds, Fn.depth(f, ds)) && Fun.all_valid(rest, fs, ds)
 
-def Home.is_eq(h: Home, g: Home) -> Bool:
-  Fn.is_eq(Home.fn(h, 0n), Home.fn(g, 0n))
+def Home.is_eq(h: Home, i: Home) -> Bool:
+  match h i:
+    case Home.rt{} Home.rt{}:
+      True{}
+    case Home.def{s, j} Home.def{t, k}:
+      Side.is_eq(s, t) && Sd.Name.is_eq(j, k)
+    case _ _:
+      False{}
 
 def Parts.has(ps: List<&2, Part>, +h: Home) -> Bool:
   match ps:

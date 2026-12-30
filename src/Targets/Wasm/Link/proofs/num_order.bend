@@ -12,6 +12,7 @@ import ../../../shared/label.bend as Lb
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../shared/proofs/label_names.bend as Ln
+import ../../../../Compiler/Native/proofs/same.bend as Same
 
 # Numbers
 # -------
@@ -110,6 +111,28 @@ def home.refl(h: Nt.Home) -> {Lk.Home.cmp(h, h) == EQ{} : Cmp}:
     case Nt.Home.def{+s, +k}:
       %Equal.sym(Cmp, Lb.Name.cmp(k, k), EQ{}, Ln.name.refl(k)) : {Ord.Cmp.or(_, u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(s))) == EQ{} : Cmp}
       K.cmp.refl(Lk.Side.rank(s))
+
+def home.by.no(c: Cmp, +h: Nt.Home, +i: Nt.Home, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {Nt.Home.is_eq(h, i) == False{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
+  match c:
+    case LT{}:
+      {==}
+    case EQ{}:
+      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Nt.Home.is_eq(h, i), True{}, Equal.sym(Bool, Nt.Home.is_eq(h, i), False{}, e), (%home.eq(h, i, ec) : {Nt.Home.is_eq(h, _) == True{} : Bool}; Same.home.refl(h))))
+    case GT{}:
+      {==}
+
+def home.by.if(b: Bool, +h: Nt.Home, +i: Nt.Home, e: {Nt.Home.is_eq(h, i) == b : Bool}) -> {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}:
+  match b:
+    case True{}:
+      %Same.home.eq(h, i, e) : {Cmp.is_eq(Lk.Home.cmp(h, _)) == True{} : Bool}
+      %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, home.refl(h)) : {Cmp.is_eq(_) == True{} : Bool}
+      {==}
+    case False{}:
+      home.by.no(Lk.Home.cmp(h, i), h, i, {==}, e)
+
+# the order and the equality of homes agree
+def home.by(+h: Nt.Home, +i: Nt.Home) -> {Cmp.is_eq(Lk.Home.cmp(h, i)) == Nt.Home.is_eq(h, i) : Bool}:
+  home.by.if(Nt.Home.is_eq(h, i), h, i, {==})
 
 def home.flip(h: Nt.Home, i: Nt.Home) -> {Lk.Home.cmp(i, h) == Ord1.flip(Lk.Home.cmp(h, i)) : Cmp}:
   match h i:

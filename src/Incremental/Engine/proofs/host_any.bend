@@ -5,11 +5,9 @@
 # when it had what the step can keep of o (part, free, fn). k says that it had it.
 
 import Base
-import ../../../Shared/proofs/word.bend as Wo
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
 import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -23,6 +21,7 @@ import ./host_nums.bend as M
 import ./host_join.bend as J
 import ./host_step.bend as St
 import ./host_sends.bend as Se
+import ../../../Compiler/Native/proofs/same.bend as Same
 
 # the old parts that the step can find
 def Old(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +fo: L.Parts(), +vo: L.Parts()) -> Data:
@@ -106,10 +105,10 @@ def fn(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(
 # Homes in a list
 # ---------------
 
-def mem.if(b: Bool, +i: Nt.Home, +rest: Fn.Homes(), +h: Nt.Home, eb: {En.Home.is_eq(i, h) == b : Bool}, ih: Either<&2, &2, Fn.Mem(rest, h), {En.Homes.are_in(rest, h) == False{} : Bool}>) -> Either<&2, &2, Fn.Mem(Con{i, rest}, h), {Bool.or(b, En.Homes.are_in(rest, h)) == False{} : Bool}>:
+def mem.if(b: Bool, +i: Nt.Home, +rest: Fn.Homes(), +h: Nt.Home, eb: {Nt.Home.is_eq(i, h) == b : Bool}, ih: Either<&2, &2, Fn.Mem(rest, h), {En.Homes.are_in(rest, h) == False{} : Bool}>) -> Either<&2, &2, Fn.Mem(Con{i, rest}, h), {Bool.or(b, En.Homes.are_in(rest, h)) == False{} : Bool}>:
   match b ih:
     case True{} _:
-      Inl{Inl{O.home.eq(i, h, Wo.is_eq.cmp(Lk.Home.cmp(i, h), eb))}}
+      Inl{Inl{Same.home.eq(i, h, eb)}}
     case False{} Inl{m}:
       Inl{Inr{m}}
     case False{} Inr{n}:
@@ -122,4 +121,4 @@ def mem(hs: Fn.Homes(), +h: Nt.Home) -> Either<&2, &2, Fn.Mem(hs, h), {En.Homes.
       Inr{{==}}
     case Con{+i, +rest}:
       %Po.homes.or(i, rest, h) : Either<&2, &2, Fn.Mem(Con{i, rest}, h), {_ == False{} : Bool}>
-      mem.if(En.Home.is_eq(i, h), i, rest, h, {==}, mem(rest, h))
+      mem.if(Nt.Home.is_eq(i, h), i, rest, h, {==}, mem(rest, h))

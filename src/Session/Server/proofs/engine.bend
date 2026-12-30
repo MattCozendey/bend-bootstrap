@@ -120,7 +120,7 @@ def status.sized(+rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +w: Nt.Wd, e: {rt == Ob.Obj
   whole.sized(Bui.Status.runtime(rt, w), Nil{}, Unit{}, with.sized(rt, rs, [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{w}}}], e), Unit{})
 
 # the program without the optimizer, s, or the one that says that it is too large
-def plain.sized(b: Bool, +s: Lk.Step, +st: En.Engine, +rs: List<&2, Nt.Fun>, h: P.All.sized(En.Step.whole(s)), e: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(Patches.of(En.Compiled.plain(b, s, st))):
+def plain.sized(b: Bool, +s: Lk.Step, +st: En.Engine, +rs: List<&2, Nt.Fun>, h: P.All.sized(En.Step.whole(s)), e: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(Patches.of(Se.Plain(b, s, st))):
   match b:
     case True{}:
       h
@@ -134,7 +134,7 @@ def bare.sized(+st: En.Engine, +rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +ds: List<&2,
 
 # the program of the turn t fits, or the plain one goes out (Lc.end.if)
 def end.sized(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +f: Nat, +ds: List<&2, Bk.Def>, +t: Tn.Turn, +us: Tn.Turns(), eq: {qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>}, fr: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), r: Tn.Right(us),
-  er: {Tn.Turn.runtime(t) == La.Start(rt, f, ds) : Ob.Obj}, eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(rt, f, ds) : G.Reg()}, +es: {rt == Ob.Obj.of(rs) : Ob.Obj}, ew: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}, plain: P.All.sized(En.Step.whole(Se.Bare(st)))) -> P.All.sized(Patches.of(En.Compiled.end(En.Compiled{qs, st, ok}))):
+  er: {Tn.Turn.runtime(t) == La.Start(rt, f, ds) : Ob.Obj}, eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(rt, f, ds) : G.Reg()}, +es: {rt == Ob.Obj.of(rs) : Ob.Obj}, ew: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}, plain: P.All.sized(En.Step.whole(Se.Bare(st)))) -> P.All.sized(Patches.of(En.Compiled.end(Co.Compiled{qs, st, ok}))):
   match ok:
     case True{}:
       %Equal.sym(List<&2, Lk.Patch>, qs, Tn.Turn.patches(t, us), eq) : P.All.sized(_)
@@ -153,9 +153,9 @@ def bare.plain(+n: Op.Seed, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +ds: 
     Equal.trans(Lk.Step, Se.Bare(En.Engine.with(Op.run(g, n), la)), Se.Bare(Op.run(g, n)), Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(n), 0n, ds), es), Equal.sym(Lk.Step, Se.Bare(Op.run(g, n)), Se.Bare(En.Engine.with(Op.run(g, n), la)), Se.bare.with(Op.run(g, n), la)), Lc.bare.of(Op.run(g, n), Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(n), 0n, ds), es), e)),
     f, eh, ew)
 
-def ends.sized(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, +same: Op.Same(ds, h), e: La.Ends(c, n, h, ds, ts)) -> P.All.sized(Patches.of(En.Compiled.end(c))):
+def ends.sized(c: La.Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, +same: Op.Same(ds, h), e: La.Ends(c, n, h, ds, ts)) -> P.All.sized(Patches.of(En.Compiled.end(c))):
   match c:
-    case En.Compiled{+qs, +st, +ok}:
+    case Co.Compiled{+qs, +st, +ok}:
       (+g, x1) = e
       (+la, x2) = x1
       (+t, x3) = x2
@@ -170,7 +170,7 @@ def ends.sized(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>,
       (+r, y8) = y7
       (+er, y9) = y8
       (+eh, _) = y9
-      %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : P.All.sized(Patches.of(En.Compiled.end(En.Compiled{qs, _, ok})))
+      %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : P.All.sized(Patches.of(En.Compiled.end(Co.Compiled{qs, _, ok})))
       end.sized(ok, qs, En.Engine.with(Op.run(g, n), la), Op.Seed.runtime(n), rs, Op.Seed.fuel(n), ds, t, us, eq, fr, r, er, eh, ew, Equal.trans(Ob.Obj, En.Engine.runtime(En.Engine.with(Op.run(g, n), la)), Op.Seed.runtime(n), Ob.Obj.of(rs), Lc.with.run(n, g, la), ew),
         bare.plain(n, g, la, ds, rs, ew, La.the_plain_program(n, g, ds, Lc.same.book(ds, g, h, ek, same))))
 

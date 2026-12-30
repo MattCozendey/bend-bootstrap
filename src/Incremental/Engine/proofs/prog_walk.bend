@@ -13,7 +13,6 @@ import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as Or
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
@@ -229,13 +228,13 @@ def held.at(qs: List<&2, H.Item<Ob.Obj>>, +h: Nt.Home, +v: Wk.Seen<Ob.Obj>, -ss:
       held.if(Nt.Home.is_eq(Nt.Home.def{s, k}, h), h, s, k, u, v, rest, ss, obj, {==}, (f, Unit{}), o0, r, n, e, x => held.at(rest, h, v, ss, obj, o0, x))
 
 def in.if(hit: Bool, +g: Nt.Home, +h: Nt.Home, -rest: List<&2, Nt.Home>, eh: {Nt.Home.is_eq(g, h) == hit : Bool}, e: Boo.True(Bool.or(hit, Bp.Homes.has(rest, h))), next: Boo.True(Bp.Homes.has(rest, h)) -> Boo.True(En.Homes.are_in(rest, h))) ->
-  Boo.True(Bool.or(En.Home.is_eq(g, h), En.Homes.are_in(rest, h))):
+  Boo.True(Bool.or(Nt.Home.is_eq(g, h), En.Homes.are_in(rest, h))):
   match hit:
     case True{}:
-      %Same.home.eq(g, h, eh) : Boo.True(Bool.or(En.Home.is_eq(g, _), En.Homes.are_in(rest, _)))
-      Boo.or.l(En.Home.is_eq(g, g), En.Homes.are_in(rest, g), (%Equal.sym(Cmp, Lk.Home.cmp(g, g), EQ{}, Or.home.refl(g)) : Boo.True(Cmp.is_eq(_)); {==}))
+      %Same.home.eq(g, h, eh) : Boo.True(Bool.or(Nt.Home.is_eq(g, _), En.Homes.are_in(rest, _)))
+      Boo.or.l(Nt.Home.is_eq(g, g), En.Homes.are_in(rest, g), Same.home.refl(g))
     case False{}:
-      Boo.or.r(En.Home.is_eq(g, h), En.Homes.are_in(rest, h), next(e))
+      Boo.or.r(Nt.Home.is_eq(g, h), En.Homes.are_in(rest, h), next(e))
 
 def in.start(ss: List<&2, Nt.Home>, +h: Nt.Home, e: Boo.True(Bp.Homes.has(ss, h))) -> Boo.True(En.Homes.are_in(ss, h)):
   match ss:

@@ -17,6 +17,7 @@ import ./ops.bend as Op
 import ./laws.bend as La
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/backend.bend as Be
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -107,7 +108,7 @@ def loss.again(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, r: Co.Loss<En.Engine,
       a
 
 def loss.home(+i: Nt.Home, +r: Co.Loss<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.home(i, r)), n, h):
-  loss.again(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Loss.homes(r)), i, r, n, h, a)
+  loss.again(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Co.Loss.homes(En.Engine, Ob.Obj, r)), i, r, n, h, a)
 
 def loss.all(ks: List<&2, Name()>, +r: Co.Loss<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.all(ks, r)), n, h):
   match ks:
@@ -124,21 +125,21 @@ def loss.all(ks: List<&2, Name()>, +r: Co.Loss<En.Engine, Ob.Obj>, +n: Op.Seed, 
 # The homes in doubt
 # ------------------
 
-def gone.if(b: Bool, +i: Nt.Home, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ts: List<&2, Nt.Home>, +st: Eng(), -next: Hm.Homes<Wk.Seen<Ob.Obj>> -> List<&2, Nt.Home> -> Walk(), all: (@+u: Hm.Homes<Wk.Seen<Ob.Obj>> -> @+ns: List<&2, Nt.Home> -> {State(next(u, ns)) == st : Eng()})) -> {State(En.Homes.gone.if(b, i, hs, ts, next)) == st : Eng()}:
+def gone.if(b: Bool, +i: Nt.Home, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ts: List<&2, Nt.Home>, +st: Eng(), -next: Hm.Homes<Wk.Seen<Ob.Obj>> -> List<&2, Nt.Home> -> Walk(), all: (@+u: Hm.Homes<Wk.Seen<Ob.Obj>> -> @+ns: List<&2, Nt.Home> -> {State(next(u, ns)) == st : Eng()})) -> {State(Co.Homes.gone.if(En.Engine, Ob.Obj, b, i, hs, ts, next)) == st : Eng()}:
   match b:
     case True{}:
       all(Hm.Homes.set(Wk.Seen<Ob.Obj>, i, None{}, hs))(Con{i, ts})
     case False{}:
       all(hs)(ts)
 
-def gone(ds: List<&2, Nt.Home>, +qs: Hm.Homes<Unit>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Homes.gone(ds, qs, hs, k, ts, st)) == st : Eng()}:
+def gone(ds: List<&2, Nt.Home>, +qs: Hm.Homes<Unit>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Eng()) -> {State(Co.Homes.gone(En.Engine, Ob.Obj, ds, qs, hs, k, ts, st)) == st : Eng()}:
   match ds:
     case Nil{}:
       {==}
     case Con{+i, +rest}:
-      gone.if(Wk.Homes.has(Unit, i, qs), i, hs, ts, st, u => ns => En.Homes.gone(rest, qs, u, k, ns, st), +u => +ns => gone(rest, qs, u, k, ns, st))
+      gone.if(Wk.Homes.has(Unit, i, qs), i, hs, ts, st, u => ns => Co.Homes.gone(En.Engine, Ob.Obj, rest, qs, u, k, ns, st), +u => +ns => gone(rest, qs, u, k, ns, st))
 
-def held(r: Co.Hold<Ob.Obj>, +ds: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Reach.held(r, ds, st)) == st : Eng()}:
+def held(r: Co.Hold<Ob.Obj>, +ds: List<&2, Nt.Home>, +st: Eng()) -> {State(Co.Reach.held(En.Engine, Ob.Obj, r, ds, st)) == st : Eng()}:
   match r:
     case Co.Hold{_, +hs, +k, +qs, +ts}:
       gone(ds, qs, hs, k, ts, st)
@@ -167,8 +168,8 @@ def loss.reach(+f: U32, r: Co.Loss<En.Engine, Ob.Obj>, +ss: List<&2, Nt.Home>, +
 def next(+f: U32, la: Co.Last<Ob.Obj, Lk.Linked>, +st: Eng(), +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(st, n, h)) -> Asked(State(En.Reach.next(f, la, st, ss)), n, h):
   match la:
     case Co.Last{_, +hs, +k, +ps, _, +ch}:
-      +r = {Co.Loss{Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, En.Homes.below(En.Homes.minus(ps, En.Homes.list(ss, Hm.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})} : Co.Loss<En.Engine, Ob.Obj>}
-      loss.reach(f, En.Loss.all(En.Picked.names(ch), r), ss, n, h, loss.all(En.Picked.names(ch), r, n, h, a))
+      +r = {Co.Loss{Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, En.Homes.below(Be.Homes.minus(ps, Be.Homes.list(ss, Hm.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})} : Co.Loss<En.Engine, Ob.Obj>}
+      loss.reach(f, En.Loss.all(Co.Picked.names(ch), r), ss, n, h, loss.all(Co.Picked.names(ch), r, n, h, a))
 
 # LAW: the search of the engine only asks for objects
 def La.the_search_only_asks(n, h, ss):

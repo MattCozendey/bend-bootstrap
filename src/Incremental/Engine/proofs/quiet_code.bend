@@ -42,6 +42,9 @@ import ./quiet_out.bend as Q
 import ./quiet_num.bend as Qn
 import ./quiet_label.bend as Ql
 import ./quiet_place.bend as P
+import ../../../Compiler/Native/proofs/same.bend as Same
+import ../core.bend as Co
+import ../../../Targets/shared/backend.bend as Be
 
 def Name() -> Data: List<&2, Word(8n)>
 def Yes(b: Bool) -> Data: {b == True{} : Bool}
@@ -90,26 +93,26 @@ def own.way(m: Maybe<&2, Ob.Place>, +cs: P.Table(), +k: Name(), +nm: Name(), +p:
         Equal.trans(Maybe<&2, P.Spot>, Some{P.Spot{hh, nm}}, P.At(p, cs), Some{P.Spot{Nm.Name.hash(k), k}}, Equal.sym(Maybe<&2, P.Spot>, P.At(p, cs), Some{P.Spot{hh, nm}}, at),
           (%Equal.sym(Ob.Place, p, r, P.place.eq(p, r, may)) : {P.At(_, cs) == Some{P.Spot{Nm.Name.hash(k), k}} : Maybe<&2, P.Spot>}; P.way.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, r, em))))
 
-def own.home(-nm: Name(), +k: Name(), e: {nm == k : Name()}) -> Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.call{}, k})):
-  %Equal.sym(Name(), nm, k, e) : Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, _}, Nt.Home.def{Nt.Side.call{}, k}))
-  Po.home.same(Nt.Home.def{Nt.Side.call{}, k})
+def own.home(-nm: Name(), +k: Name(), e: {nm == k : Name()}) -> Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.call{}, k})):
+  %Equal.sym(Name(), nm, k, e) : Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, _}, Nt.Home.def{Nt.Side.call{}, k}))
+  Same.home.refl(Nt.Home.def{Nt.Side.call{}, k})
 
 def own.side(s: Nt.Side, o: Ob.Obj, +k: Name(), +nm: Name(), +p: Ob.Place, +hh: U32, +b: Nat, +at: {P.At(p, Tab(Nt.Side.call{}, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}, may: Yes(Lk.Place.may(Nt.Side.call{}, 1n+b, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) ->
-  Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})):
+  Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})):
   match s o:
     case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, _, _}}: own.home(nm, k, own.way(Lk.Table.way(cs, Nm.Name.hash(k), Nm.Name.hash(k), k), cs, k, nm, p, hh, b, {==}, at, may))
-    case Nt.Side.value{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}: K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.value{}, k})), may)
-    case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}: K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.tree{}, k})), may)
+    case Nt.Side.value{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.value{}, k})), may)
+    case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.tree{}, k})), may)
 
 def own.at(s2: Nt.Side, v: Nat, w: Nat, +o: Ob.Obj, +s: Nt.Side, +k: Name(), +nm: Name(), +p: Ob.Place, +hh: U32, key: {One.Key(v) == One.Key(w) : U32}, low: Ol.Fits(v), at: {P.At(p, Tab(s2, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}, hd: Yes(Lk.Home.hides(Nt.Home.def{s2, nm}, v)),
-  may: Yes(Lk.Place.may(s2, w, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) -> Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})):
+  may: Yes(Lk.Place.may(s2, w, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) -> Yes(Nt.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})):
   match s2 v w:
-    case Nt.Side.call{} 0n _: K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), hd)
+    case Nt.Side.call{} 0n _: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), hd)
     case Nt.Side.call{} 1n++a 0n:
-      K.zero.succ(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), a, Equal.sym(Nat, 1n+a, 0n, Me.key.inj(1n+a, 0n, low, {==}, (%key : Yes(U32.is_eq(One.Key(1n+a), _)); Np.u32.refl(One.Key(1n+a))))))
+      K.zero.succ(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), a, Equal.sym(Nat, 1n+a, 0n, Me.key.inj(1n+a, 0n, low, {==}, (%key : Yes(U32.is_eq(One.Key(1n+a), _)); Np.u32.refl(One.Key(1n+a))))))
     case Nt.Side.call{} 1n++a 1n++b: own.side(s, o, k, nm, p, hh, b, at, may)
-    case Nt.Side.value{} _ _: K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.value{}, nm}, Nt.Home.def{s, k})), hd)
-    case Nt.Side.tree{} _ _: K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, nm}, Nt.Home.def{s, k})), hd)
+    case Nt.Side.value{} _ _: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.value{}, nm}, Nt.Home.def{s, k})), hd)
+    case Nt.Side.tree{} _ _: K.ff(Yes(Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, nm}, Nt.Home.def{s, k})), hd)
 
 def keyed(+f: Tr.Tree<U32>, +g: Tr.Tree<U32>, +w: Nat, h: @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Ob.Fns.at(f, v) == Ob.Fns.at(g, v) : U32}) -> {Ob.Fns.at(f, w) == Ob.Fns.at(g, w) : U32}:
   %One.low.key(w) : {Tr.Tree.at(~U32, ~0, f, _) == Tr.Tree.at(~U32, ~0, g, _) : U32}
@@ -158,12 +161,12 @@ def reg.if(-P: Nt.Home -> Ob.Obj -> Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: 
       w
     case GT{}: ih(e)
 
-def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us):
+def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us):
   match g:
-    case Nil{}: K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us), o, e)
+    case Nil{}: K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
       (a, b) = w
-      reg.if(i0 => q0 => Tn.Uses(Ob.Obj.homes(q0, Nil{}), En.Home.name(i0), us), Lk.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a, x => used.at(rest, us, h, o, b, x))
+      reg.if(i0 => q0 => Tn.Uses(Ob.Obj.homes(q0, Nil{}), Be.Home.name(i0), us), Lk.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a, x => used.at(rest, us, h, o, b, x))
 
 def odd.at(g: G.Reg(), +os: Q.Homes(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Odd(g, os), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}:
   match g:
@@ -204,11 +207,11 @@ def tab.homes(s: Nt.Side, o: Ob.Obj, +p: Ob.Place, +hh: U32, +nm: Name(), at: {P
       Po.table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.tree{}, nm},
         Po.table.rest(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), Nt.Home.def{Nt.Side.tree{}, nm}, P.homes.at(p, ts, Nt.Side.tree{}, Nil{}, hh, nm, at)))
 
-def near.if(hd: Bool, +j: Nt.Home, +v: Nat, +us: Tn.Users(), +s: Nt.Side, +k: Name(), eh: {Lk.Home.hides(j, v) == hd : Bool}, own: Yes(Lk.Home.hides(j, v)) -> Yes(En.Home.is_eq(j, Nt.Home.def{s, k})), has: Yes(En.Names.has(En.Home.users(j, us), k))) ->
-  Yes(Bool.or(En.Home.is_eq(j, Nt.Home.def{s, k}), Bool.and(Bool.not(hd), En.Names.has(En.Home.users(j, us), k)))):
+def near.if(hd: Bool, +j: Nt.Home, +v: Nat, +us: Tn.Users(), +s: Nt.Side, +k: Name(), eh: {Lk.Home.hides(j, v) == hd : Bool}, own: Yes(Lk.Home.hides(j, v)) -> Yes(Nt.Home.is_eq(j, Nt.Home.def{s, k})), has: Yes(Co.Names.has(Co.Home.users(j, us), k))) ->
+  Yes(Bool.or(Nt.Home.is_eq(j, Nt.Home.def{s, k}), Bool.and(Bool.not(hd), Co.Names.has(Co.Home.users(j, us), k)))):
   match hd:
-    case True{}: Bo.or.l(En.Home.is_eq(j, Nt.Home.def{s, k}), False{}, own(eh))
-    case False{}: Bo.or.r(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Names.has(En.Home.users(j, us), k), has)
+    case True{}: Bo.or.l(Nt.Home.is_eq(j, Nt.Home.def{s, k}), False{}, own(eh))
+    case False{}: Bo.or.r(Nt.Home.is_eq(j, Nt.Home.def{s, k}), Co.Names.has(Co.Home.users(j, us), k), has)
 
 def May(+s2: Nt.Side, +w: Nat, +p: Ob.Place, +s: Nt.Side, +k: Name(), +o: Ob.Obj) -> Data:
   Yes(Lk.Place.may(s2, w, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))

@@ -30,7 +30,7 @@ import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 
 # the users of the homes that a program names, when the engine has its objects
-def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, Ec.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):
+def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, Ec.Last{l, hs, k, ss, os, Ec.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):
   match g:
     case Nil{}:
       Unit{}
@@ -74,7 +74,7 @@ def none.rank(-r: Nat, -p: Nat, -G: Type, a: {r == 0n : Nat}, b: {r == 1n+p : Na
 # st0: the engine after the search, which asked it for the homes as
 def tested(b: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +t: Tn.Turn, +us: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +kept: La.Kept(n, h, Con{t, us}), +as: List<&2, Nt.Home>, +js: List<&2, Nt.Home>, +ps: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat,
   +fine: {En.Homes.are_program(La.Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(La.Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), Ob.Obj.homes(rt, Nil{}), Op.run(Op.asks(as, h), n)) == b : Bool}) ->
-  La.Ends(En.Compiled.if(b, La.Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(La.Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), k, Op.run(Op.asks(as, h), n), En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us}):
+  La.Ends(La.Compiled.if(b, La.Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(La.Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), k, Op.run(Op.asks(as, h), n), En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us}):
   match b:
     case True{}:
       +la = En.Engine.last(Op.run(h, n))
@@ -85,7 +85,7 @@ def tested(b: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.
       +os = En.Edits.odd(es, En.Last.odd(la))
       +ss = Ob.Obj.homes(rt, Nil{})
       +ts = {Con{t, us} : Tn.Turns()}
-      (g, (Ec.Last{Lk.Step.linked(Lk.Linked.step(En.Last.linked(la), rt, es)), hs, k, ss, os, En.Picked.empty()}, (Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, (ts,
+      (g, (Ec.Last{Lk.Step.linked(Lk.Linked.step(En.Last.linked(la), rt, es)), hs, k, ss, os, Ec.Picked.empty()}, (Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, (ts,
         Of.out(n, h, ds, ts, g, ts, En.Last.linked(la), rt, es, os, hs, k, ss, Op.run(g, n), kept.linked(t, us, la, Op.run(h, n), kept), {==}, {==}, Op.asks.book(as, h), {==}, er, (as, {==}),
           tested.good(js0, hs, la, n, g, ds, t, us, rt, k, kept.right(t, us, la, Op.run(h, n), kept),
             La.a_tested_program(n, h, ds, same, t, us, kept, as, js, ps, ss, fine, Lk.Step.linked(Of.Step(rt, es, ts)), k, os)))))))
@@ -96,22 +96,22 @@ def tested(b: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.
 # ---------------------
 
 def reach.of(w: Wk.Walk<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +t: Tn.Turn, +us: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +kept: La.Kept(n, h, Con{t, us}),
-  q: Sigma<&2, &2, List<&2, Nt.Home>, as => {La.Walk.state(En.Engine, w) == Op.run(Op.asks(as, h), n) : En.Engine}>) -> La.Ends(En.Compiled.reach(w, En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us}):
+  q: Sigma<&2, &2, List<&2, Nt.Home>, as => {La.Walk.state(En.Engine, w) == Op.run(Op.asks(as, h), n) : En.Engine}>) -> La.Ends(La.Compiled.reach(w, En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us}):
   match w:
     case Wk.Walk{+xs, +ps, +k, +js, +st}:
       (+as, e) = q
-      %Equal.sym(En.Engine, st, Op.run(Op.asks(as, h), n), e) : La.Ends(En.Compiled.reach(Wk.Walk{xs, ps, k, js, _}, En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us})
+      %Equal.sym(En.Engine, st, Op.run(Op.asks(as, h), n), e) : La.Ends(La.Compiled.reach(Wk.Walk{xs, ps, k, js, _}, En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us})
       tested(En.Homes.are_program(La.Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(La.Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), Ob.Obj.homes(rt, Nil{}), Op.run(Op.asks(as, h), n)),
         n, h, ds, same, t, us, rt, er, kept, as, js, ps, k, {==})
 
 # r: the rank of the last program
 def start(r: Nat, ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +kept: La.Kept(n, h, ts), e: {En.Last.rank(En.Engine.last(Op.run(h, n))) == r : Nat}) ->
-  La.Ends(En.Compiled.start(r, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
+  La.Ends(La.Compiled.start(r, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
   match r ts:
     case 0n +us:
       Co.fresh(n, h, h, ds, same, us, rt, er, {==}, (Nil{}, {==}))
     case 1n++p Nil{}:
-      none.rank(En.Last.rank(En.Engine.last(Op.run(h, n))), p, La.Ends(En.Compiled.start(1n+p, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Nil{}), kept, e)
+      none.rank(En.Last.rank(En.Engine.last(Op.run(h, n))), p, La.Ends(La.Compiled.start(1n+p, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Nil{}), kept, e)
     case 1n+_ Con{+t, +us}:
       reach.of(En.Engine.reach(Op.run(h, n), Ob.Obj.homes(rt, Nil{})), n, h, ds, same, t, us, rt, er, kept, La.the_search_only_asks(n, h, Ob.Obj.homes(rt, Nil{})))
 

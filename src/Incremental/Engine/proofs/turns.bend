@@ -16,6 +16,8 @@ import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ../spec.bend as Sp
+import ../../../Targets/shared/backend.bend as Be
+import ../core.bend as Co
 
 def Users() -> Data:
   Nm.Trie<List<&2, List<&2, Word(8n)>>>
@@ -91,7 +93,7 @@ def Uses(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Users()) -> Data:
     case Nil{}:
       Unit
     case Con{i, rest}:
-      K.P2({En.Names.has(En.Home.users(i, us), k) == True{} : Bool}, Uses(rest, k, us))
+      K.P2({Co.Names.has(Co.Home.users(i, us), k) == True{} : Bool}, Uses(rest, k, us))
 
 # each home is among the users of the homes that its object names
 def Used(g: G.Reg(), +us: Users()) -> Data:
@@ -99,7 +101,7 @@ def Used(g: G.Reg(), +us: Users()) -> Data:
     case Nil{}:
       Unit
     case Con{Nb.Part{h, o}, rest}:
-      K.P2(Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us), Used(rest, us))
+      K.P2(Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), Used(rest, us))
 
 # each home names no hidden function of another one, or it is among os
 def Odd(g: G.Reg(), +os: List<&2, Nt.Home>) -> Data:

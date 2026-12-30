@@ -186,7 +186,7 @@ def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, eb: {Cmp.is_eq(
 # ---------------------------------
 
 def Once(+hs: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members()) -> List<&2, Lk.Edit>:
-  Lk.Homes.edits(Lk.Homes.once(hs, t), ms)
+  Lk.Homes.edits(Hm.Homes.once(hs, t), ms)
 
 def Took(+i: Nt.Home, +t: Hm.Homes<Unit>) -> Hm.Homes<Unit>:
   Hm.Homes.set(Unit, i, Some{Unit{}}, t)
@@ -195,7 +195,7 @@ def Rest(+i: Nt.Home, +ms: Me.Members(), +rest: Homes(), +t: Hm.Homes<Unit>) -> 
   Con{Lk.Edit{i, None{}, Me.Its(ms, i)}, Once(rest, Took(i, t), ms)}
 
 # the first home is there already, or it is new
-def once.first(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members()) -> {Lk.Homes.edits(Lk.Homes.once.if(b, i, t, u => Lk.Homes.once(rest, u)), ms) == Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}:
+def once.first(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members()) -> {Lk.Homes.edits(Hm.Homes.once.if(b, i, t, u => Hm.Homes.once(rest, u)), ms) == Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)) : List<&2, Lk.Edit>}:
   match b:
     case True{}:
       {==}

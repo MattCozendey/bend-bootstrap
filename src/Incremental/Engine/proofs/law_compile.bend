@@ -195,7 +195,7 @@ def Room(+n: Op.Seed) -> Data:
 # the engine st, whose program was too large, makes the plain one, s. la: the large program
 def plain.good(b: Bool, +s: Lk.Step, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +es: List<&2, Lk.Edit>, +ps: Se.Pieces(), +e: {s == Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(n), 0n, ds), es) : Lk.Step}, +bs: Bares(Op.Seed.runtime(n), ds, es),
   +eb: {Lk.Linked.fits(Lk.Step.linked(s)) == b : Bool}, +no: {Bui.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds)) == None{} : Se.Mod()}, +room: Room(n), +ek: {Op.book(g) == Op.book(h) : List<&2, Bk.Def>},
-  +er: {En.Engine.runtime(En.Engine.with(Op.run(g, n), la)) == Op.Seed.runtime(n) : Ob.Obj}) -> Good(En.Compiled.plain(b, s, En.Engine.with(Op.run(g, n), la)), n, h, ds, ps):
+  +er: {En.Engine.runtime(En.Engine.with(Op.run(g, n), la)) == Op.Seed.runtime(n) : Ob.Obj}) -> Good(Se.Plain(b, s, En.Engine.with(Op.run(g, n), la)), n, h, ds, ps):
   match b:
     case True{}:
       (bare.some(s, Op.Seed.runtime(n), Op.Seed.fuel(n), ds, es, ps, e, bs, eb, no), plain.goes(En.Step.whole(s), n, h, g, la, ps, ek))
@@ -213,10 +213,10 @@ def bare.of(+st: En.Engine, -s: Lk.Step, e: {Bui.Book.step(En.Engine.runtime(st)
 def right.more(+t: Tn.Turn, +us: Tn.Turns(), f: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), e: {Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) == True{} : Bool}, c: Tn.Chosen(t, us), r: Tn.Right(us)) -> Tn.Right(Con{t, us}):
   (f, (e, (c, r)))
 
-def end.true(+qs: List<&2, Lk.Patch>, +st: En.Engine) -> {En.Compiled{qs, En.Engine.linked(st, False{}), True{}} == En.Compiled.end(En.Compiled{qs, st, True{}}) : En.Compiled}:
+def end.true(+qs: List<&2, Lk.Patch>, +st: En.Engine) -> {En.Compiled{qs, En.Engine.linked(st, False{}), True{}} == En.Compiled.end(Co.Compiled{qs, st, True{}}) : En.Compiled}:
   {==}
 
-def end.false(+qs: List<&2, Lk.Patch>, +st: En.Engine) -> {En.Compiled.plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st) == En.Compiled.end(En.Compiled{qs, st, False{}}) : En.Compiled}:
+def end.false(+qs: List<&2, Lk.Patch>, +st: En.Engine) -> {Se.Plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st) == En.Compiled.end(Co.Compiled{qs, st, False{}}) : En.Compiled}:
   {==}
 
 def same.book(-ds: List<&2, Bk.Def>, -g: Op.Ops(), -h: Op.Ops(), e: {Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, s: Op.Same(ds, h)) -> Op.Same(ds, g):
@@ -240,7 +240,7 @@ def turned.false(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns
   +fits: {Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) == False{} : Bool}, +fr: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), +r: Tn.Right(us),
   +er: {Tn.Turn.runtime(t) == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()}, +room: Room(n),
   pl: Sigma<&2, &2, List<&2, Lk.Edit>, es => La.Plain(Op.run(g, n), n, ds, es)>) ->
-  Good(En.Compiled.plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(En.Engine.with(Op.run(g, n), la)))), Se.Bare(En.Engine.with(Op.run(g, n), la)), En.Engine.with(Op.run(g, n), la)), n, h, ds, Tn.Turns.pieces(ts, bs)):
+  Good(Se.Plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(En.Engine.with(Op.run(g, n), la)))), Se.Bare(En.Engine.with(Op.run(g, n), la)), En.Engine.with(Op.run(g, n), la)), n, h, ds, Tn.Turns.pieces(ts, bs)):
   (+es, p) = pl
   (p1, p2) = p
   +rt = Op.Seed.runtime(n)
@@ -255,7 +255,7 @@ def turned.false(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns
 def end.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +bs: Se.Pieces(), +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn, +us: Tn.Turns(), +e1: {st == En.Engine.with(Op.run(g, n), la) : En.Engine}, +ek: {Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, +a: La.After(us, ts),
   +eq: {qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>}, +eo: {ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, +fr: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), +ch: Tn.Chosen(t, us), +r: Tn.Right(us),
   +er: {Tn.Turn.runtime(t) == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()}, kept: La.Unless(Bool.not(ok), La.Kept(n, Last(False{}, la, g), Con{t, us})),
-  +room: Room(n), same: Op.Same(ds, h)) -> Good(En.Compiled.end(En.Compiled{qs, st, ok}), n, h, ds, Tn.Turns.pieces(ts, bs)):
+  +room: Room(n), same: Op.Same(ds, h)) -> Good(En.Compiled.end(Co.Compiled{qs, st, ok}), n, h, ds, Tn.Turns.pieces(ts, bs)):
   match ok:
     case True{}:
       %end.true(qs, st) : Good(_, n, h, ds, Tn.Turns.pieces(ts, bs))
@@ -264,12 +264,12 @@ def end.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: O
       turned.true(n, h, ds, ts, bs, g, la, t, us, ek, a, Equal.sym(Bool, True{}, Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo), fr, ch, r, er, eh, kept)
     case False{}:
       %end.false(qs, st) : Good(_, n, h, ds, Tn.Turns.pieces(ts, bs))
-      %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : Good(En.Compiled.plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(_))), Se.Bare(_), _), n, h, ds, Tn.Turns.pieces(ts, bs))
+      %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : Good(Se.Plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(_))), Se.Bare(_), _), n, h, ds, Tn.Turns.pieces(ts, bs))
       turned.false(n, h, ds, ts, bs, g, la, t, us, ek, Equal.sym(Bool, False{}, Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo), fr, r, er, eh, room, La.the_plain_program(n, g, ds, same.book(ds, g, h, ek, same)))
 
-def end.good(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +bs: Se.Pieces(), +room: Room(n), +same: Op.Same(ds, h), e: La.Ends(c, n, h, ds, ts)) -> Good(En.Compiled.end(c), n, h, ds, Tn.Turns.pieces(ts, bs)):
+def end.good(c: La.Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +bs: Se.Pieces(), +room: Room(n), +same: Op.Same(ds, h), e: La.Ends(c, n, h, ds, ts)) -> Good(En.Compiled.end(c), n, h, ds, Tn.Turns.pieces(ts, bs)):
   match c:
-    case En.Compiled{+qs, +st, +ok}:
+    case Co.Compiled{+qs, +st, +ok}:
       (+g, x1) = e
       (+la, x2) = x1
       (+t, x3) = x2

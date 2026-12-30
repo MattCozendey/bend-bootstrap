@@ -84,9 +84,9 @@ def Ended(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, pl: Bool) -> En.Engin
 
 def object.ended(i: Nt.Home, st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {En.Engine.object(i, Ended(st, la, pl)) == En.Engine.object(i, st) : G.Obj()}:
   match i st:
-    case Nt.Home.def{_, _} En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Nt.Home.def{_, _} Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
-    case Nt.Home.rt{} En.Engine{_, _, _, _, _, _, _, _, _}:
+    case Nt.Home.rt{} Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def present.ended(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, +pl: Bool, +s: Nt.Side, +k: List<&2, Word(8n)>, p: Present(st, s, k)) -> Present(Ended(st, la, pl), s, k):
@@ -106,40 +106,27 @@ def After(+st1: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>) -> 
   Sigma<&2, &2, List<&2, Nt.Home>, as => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Bool, pl =>
     K.P2({st1 == Ended(Op.run(Op.asks(as, h), n), la, pl) : En.Engine}, La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(Op.asks(as, h), n)))>>>
 
-def Compiled.engine(c: En.Compiled) -> En.Engine:
-  match c:
-    case En.Compiled{_, st, _}:
-      st
-
-def plain.engine(b: Bool, +s: Lk.Step, +st: En.Engine) -> {Compiled.engine(En.Compiled.plain(b, s, st)) == Ended(st, En.Last.none(), True{}) : En.Engine}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def after.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +e1: {st == En.Engine.with(Op.run(g, n), la) : En.Engine}, a: La.Asked(n, h, ds, g)) -> After(Compiled.engine(En.Compiled.end(En.Compiled{qs, st, ok})), n, h, ds):
+def after.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +e1: {st == En.Engine.with(Op.run(g, n), la) : En.Engine}, a: La.Asked(n, h, ds, g)) -> After(La.Compiled.engine(En.Compiled.end(Co.Compiled{qs, st, ok})), n, h, ds):
   match ok:
     case True{}:
       (q, d) = a
       (+as, eg0) = q
       +eg = {eg0 : {g == Op.asks(as, h) : Op.Ops()}}
-      %Lc.end.true(qs, st) : After(Compiled.engine(_), n, h, ds)
+      %Lc.end.true(qs, st) : After(La.Compiled.engine(_), n, h, ds)
       %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : After(En.Engine.linked(_, False{}), n, h, ds)
       (as, (la, (False{}, ((%eg : {Ended(Op.run(g, n), la, False{}) == Ended(Op.run(_, n), la, False{}) : En.Engine}; {==}), (%eg : La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(_, n)); d)))))
     case False{}:
       (q, d) = a
       (+as, eg0) = q
       +eg = {eg0 : {g == Op.asks(as, h) : Op.Ops()}}
-      %Lc.end.false(qs, st) : After(Compiled.engine(_), n, h, ds)
-      %Equal.sym(En.Engine, Compiled.engine(En.Compiled.plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st)), Ended(st, En.Last.none(), True{}), plain.engine(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st)) : After(_, n, h, ds)
+      %Lc.end.false(qs, st) : After(La.Compiled.engine(_), n, h, ds)
       %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : After(En.Engine.linked(En.Engine.with(_, En.Last.none()), True{}), n, h, ds)
       %Equal.sym(En.Engine, En.Engine.with(En.Engine.with(Op.run(g, n), la), En.Last.none()), En.Engine.with(Op.run(g, n), En.Last.none()), Se.with.with(Op.run(g, n), la, En.Last.none())) : After(En.Engine.linked(_, True{}), n, h, ds)
       (as, (En.Last.none(), (True{}, ((%eg : {Ended(Op.run(g, n), En.Last.none(), True{}) == Ended(Op.run(_, n), En.Last.none(), True{}) : En.Engine}; {==}), (%eg : La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(_, n)); d)))))
 
-def after.ends(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), e: La.Ends(c, n, h, ds, ts)) -> After(Compiled.engine(En.Compiled.end(c)), n, h, ds):
+def after.ends(c: La.Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), e: La.Ends(c, n, h, ds, ts)) -> After(La.Compiled.engine(En.Compiled.end(c)), n, h, ds):
   match c:
-    case En.Compiled{+qs, +st, +ok}:
+    case Co.Compiled{+qs, +st, +ok}:
       (+g, x1) = e
       (+la, x2) = x1
       (_, x3) = x2
@@ -158,8 +145,8 @@ def after.ends(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>,
       after.if(ok, qs, st, n, h, ds, g, la, e1, a)
 
 # FACT: a compile asks for objects, and ends with those of the whole program
-def compile.after(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +same: Op.Same(ds, h), kept: La.Kept(n, h, ts)) -> After(Compiled.engine(En.Engine.compile(Op.run(h, n))), n, h, ds):
-  %Lc.compile.is(Op.run(h, n)) : After(Compiled.engine(_), n, h, ds)
+def compile.after(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +same: Op.Same(ds, h), kept: La.Kept(n, h, ts)) -> After(La.Compiled.engine(En.Engine.compile(Op.run(h, n))), n, h, ds):
+  %Lc.compile.is(Op.run(h, n)) : After(La.Compiled.engine(_), n, h, ds)
   after.ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts, La.a_compile_is_a_turn(n, h, ds, same, ts, kept))
 
 # Programs
@@ -198,22 +185,22 @@ def Now(st: En.Engine) -> List<&2, Nt.Home>:
   Notes.now(En.Engine.notes(st))
 
 def Was(st: En.Engine) -> List<&2, Nt.Home>:
-  En.Notes.was(En.Engine.notes(st))
+  Co.Notes.was(En.Engine.notes(st))
 
 def was.ended(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {Was(Ended(st, la, pl)) == Now(st) : List<&2, Nt.Home>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
+    case Co.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
       {==}
 
 def now.ended(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {Now(Ended(st, la, pl)) == Nil{} : List<&2, Nt.Home>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
+    case Co.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
       {==}
 
 def now.move(+m: Mv.Move, +st: En.Engine) -> {Now(Mv.Move.run(m, st)) == Now(st) : List<&2, Nt.Home>}:
   {==}
 
-def notes.made(nt: Co.Notes, +w: Bool, +h: Nt.Home) -> {Notes.now(En.Notes.made(nt, w, h)) == Con{h, Notes.now(nt)} : List<&2, Nt.Home>}:
+def notes.made(nt: Co.Notes, +w: Bool, +h: Nt.Home) -> {Notes.now(Co.Notes.made(nt, w, h)) == Con{h, Notes.now(nt)} : List<&2, Nt.Home>}:
   match nt:
     case Co.Notes{_, _, _, _}:
       {==}

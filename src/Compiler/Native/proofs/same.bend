@@ -59,10 +59,31 @@ def fn.refl(f: Nt.Fn) -> {Nt.Fn.is_eq(f, f) == True{} : Bool}:
       K.and.i(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(i, i), K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), side.refl(s), Np.name.refl(k)), K.eq.refl(i))
     case Nt.Fn.rt{+i}: K.eq.refl(i)
 
+def home.and(s: Nt.Side, t: Nt.Side, -k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>) -> {Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)) == Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}) : Bool}:
+  match s t:
+    case Nt.Side.call{} Nt.Side.call{}:
+      {==}
+    case Nt.Side.call{} Nt.Side.value{}:
+      {==}
+    case Nt.Side.call{} Nt.Side.tree{}:
+      {==}
+    case Nt.Side.value{} Nt.Side.call{}:
+      {==}
+    case Nt.Side.value{} Nt.Side.value{}:
+      {==}
+    case Nt.Side.value{} Nt.Side.tree{}:
+      {==}
+    case Nt.Side.tree{} Nt.Side.call{}:
+      {==}
+    case Nt.Side.tree{} Nt.Side.value{}:
+      {==}
+    case Nt.Side.tree{} Nt.Side.tree{}:
+      {==}
+
 def home.eq(g: Nt.Home, h: Nt.Home, +e: {Nt.Home.is_eq(g, h) == True{} : Bool}) -> {g == h : Nt.Home}:
   match g h:
     case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
-      +d = {K.and.l(Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)), True{}, e) : {Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)) == True{} : Bool}}
+      +d = {Equal.trans(Bool, Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)), Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), True{}, home.and(s, t, k, j), e) : {Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)) == True{} : Bool}}
       %side.eq(s, t, K.and.l(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Home.def{s, k} == Nt.Home.def{_, j} : Nt.Home}
       %Np.name.eq(k, j, K.and.r(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Home.def{s, k} == Nt.Home.def{s, _} : Nt.Home}
       {==}
@@ -74,4 +95,12 @@ def home.eq(g: Nt.Home, h: Nt.Home, +e: {Nt.Home.is_eq(g, h) == True{} : Bool}) 
       K.ff({Nt.Home.rt{} == Nt.Home.def{s, k} : Nt.Home}, e)
 
 def home.refl(h: Nt.Home) -> {Nt.Home.is_eq(h, h) == True{} : Bool}:
-  fn.refl(Nt.Home.fn(h, 0n))
+  match h:
+    case Nt.Home.def{Nt.Side.call{}, +k}:
+      Np.name.refl(k)
+    case Nt.Home.def{Nt.Side.value{}, +k}:
+      Np.name.refl(k)
+    case Nt.Home.def{Nt.Side.tree{}, +k}:
+      Np.name.refl(k)
+    case Nt.Home.rt{}:
+      {==}

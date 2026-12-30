@@ -7966,7 +7966,7 @@ def homes.parts.has.in.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s0: Nt.S
         Fs.Parts.has(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)), Nt.Home.def{s, k}),
         FnIn(Nt.Fn.def{s, k, u}, Pt.Places.of(Ls.Funs.bodies(fs, rest_bs), at, t)), hhas1,
         +heq =>
-          +heq1 = K.and.l(Bool.and(Nt.Side.is_eq(s0, s), Sd.Name.is_eq(k0, k)), True{}, heq)
+          +heq1 = Equal.trans(Bool, Bool.and(Nt.Side.is_eq(s0, s), Sd.Name.is_eq(k0, k)), Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), True{}, Same.home.and(s0, s, k0, k), heq)
           +es : {s0 == s : Nt.Side} = Same.side.eq(s0, s, K.and.l(Nt.Side.is_eq(s0, s), Sd.Name.is_eq(k0, k), heq1))
           +ek : {k0 == k : List<&2, Word(8n)>} = Np.name.eq(k0, k, K.and.r(Nt.Side.is_eq(s0, s), Sd.Name.is_eq(k0, k), heq1))
           +em_eq : {Some{v0} == Some{v} : Maybe<Bk.Term>} =
@@ -8135,7 +8135,7 @@ def fn.ref_ok.to.in(f: Nt.Fn, +b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, 
         FnIn(Nt.Fn.def{s, k, u}, AllPt(b_boot, b_turn, rs, all, hs)), h0,
         +hl =>
           +heq = K.and.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s0, k0}), Nat.is_lt(u, bound), hl)
-          +heq1 = K.and.l(Bool.and(Nt.Side.is_eq(s, s0), Sd.Name.is_eq(k, k0)), True{}, heq)
+          +heq1 = Equal.trans(Bool, Bool.and(Nt.Side.is_eq(s, s0), Sd.Name.is_eq(k, k0)), Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s0, k0}), True{}, Same.home.and(s, s0, k, k0), heq)
           +hlt = K.and.r(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s0, k0}), Nat.is_lt(u, bound), hl)
           +es = Same.side.eq(s, s0, K.and.l(Nt.Side.is_eq(s, s0), Sd.Name.is_eq(k, k0), heq1))
           +ek = Np.name.eq(k, k0, K.and.r(Nt.Side.is_eq(s, s0), Sd.Name.is_eq(k, k0), heq1))

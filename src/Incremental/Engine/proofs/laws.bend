@@ -48,6 +48,7 @@ import ./ops.bend as Op
 import ./turns.bend as Tn
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Targets/shared/backend.bend as Be
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -125,7 +126,7 @@ def Unless(b: Bool, p: Data) -> Data:
 # that it names are there or have no def
 def Stays(+h: Nt.Home, +o: Ob.Obj, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la))) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la)), h, En.Last.homes(la), En.Last.start(la)) == True{} : Bool},
-    Unless(En.Picked.has(En.Last.changes(la), En.Home.name(h)), K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool}))))
+    Unless(Co.Picked.has(En.Last.changes(la), Be.Home.name(h)), K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool}))))
 
 def Stay(g: G.Reg(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   match g:
@@ -190,6 +191,33 @@ def Had(g: G.Reg(), +st: En.Engine) -> Data:
 def Asked(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops()) -> Data:
   K.P2(Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(as, h) : Op.Ops()}>, Had(Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(g, n)))
 
+# How a compile goes on
+# ---------------------
+
+# a step of the linker to a new program, before the test whether it fits
+def Tried() -> Data:
+  Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>
+
+def Compiled.engine(c: En.Compiled) -> En.Engine:
+  match c:
+    case En.Compiled{_, st, _}:
+      st
+
+def Compiled.walked(w: Wk.Walk<En.Engine, Ob.Obj>, +l: Lk.Linked, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
+  Co.Compiled.walked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~En.Edit.of, ~En.Link.step, w, l, rt, ss)
+
+def Compiled.fresh(+st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
+  Co.Compiled.fresh(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st, rt, ss)
+
+def Compiled.if(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
+  Co.Compiled.if(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, fine, ts, hs, k, st, la, rt, ss)
+
+def Compiled.reach(r: Wk.Walk<En.Engine, Ob.Obj>, +la: Co.Last<Ob.Obj, Lk.Linked>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
+  Co.Compiled.reach(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~En.Edit.of, ~En.Link.step, r, la, rt, ss)
+
+def Compiled.start(k: Nat, +st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
+  Co.Compiled.start(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~En.Edit.of, ~En.Link.step, k, st, rt, ss)
+
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
 def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
@@ -198,9 +226,9 @@ def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: 
       K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
         K.P2(Asked(n, h, ds, g), Unless(Bool.not(ok), Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
 
-def Ends(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
+def Ends(c: Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
   match c:
-    case En.Compiled{+qs, +st, +ok}:
+    case Co.Compiled{+qs, +st, +ok}:
       Sigma<&2, &2, Op.Ops(), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
 
 # LAW: a compile is one turn more, or the first one of a program from nothing. The program
@@ -291,7 +319,7 @@ law the_users:
   for +i: Nt.Home
   for +o: Ob.Obj
   for has: {En.Engine.object(i, Op.run(h, n)) == Some{o} : G.Obj()}
-  Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(i), En.Engine.users(Op.run(h, n)))
+  Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(i), En.Engine.users(Op.run(h, n)))
 
 # LAW: the engine keeps the object that it was asked for
 law an_object_is_kept:
@@ -318,7 +346,7 @@ def Free(js: List<&2, Nt.Home>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Bk.Def>) -> D
     case Nil{}:
       Unit
     case Con{+j, rest}:
-      K.P2(Unless(Bool.not(En.Home.is_free(j, ds)), {En.Home.is_free(j, es) == True{} : Bool}), Free(rest, ds, es))
+      K.P2(Unless(Bool.not(Be.Home.is_free(j, ds)), {Be.Home.is_free(j, es) == True{} : Bool}), Free(rest, ds, es))
 
 # LAW: a load or an edit marks each def whose objects go, and each one that names a home that
 # had no def and has one now
@@ -329,7 +357,7 @@ law a_quiet_def_stays:
   for +i: Nt.Home
   for +o: Ob.Obj
   for has: {En.Engine.object(i, Op.run(h, n)) == Some{o} : G.Obj()}
-  for quiet: {En.Picked.has(En.Last.changes(En.Engine.last(Op.run(Con{Op.Op.move{m}, h}, n))), En.Home.name(i)) == False{} : Bool}
+  for quiet: {Co.Picked.has(En.Last.changes(En.Engine.last(Op.run(Con{Op.Op.move{m}, h}, n))), Be.Home.name(i)) == False{} : Bool}
   K.P2({En.Engine.object(i, Op.run(Con{Op.Op.move{m}, h}, n)) == Some{o} : G.Obj()}, Free(Ob.Obj.homes(o, Nil{}), En.Engine.defs(Op.run(h, n)), En.Engine.defs(Op.run(Con{Op.Op.move{m}, h}, n))))
 
 # E. Programs
@@ -418,14 +446,14 @@ law the_search_only_asks:
 
 # the homes that the search looked at (js) and those of the defs that changed since la
 def Looked(+la: Co.Last<Ob.Obj, Lk.Linked>, +js: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), js), Hm.Homes.none(Unit))
+  Hm.Homes.once(Be.Names.homes(Co.Picked.names(En.Last.changes(la)), js), Hm.Homes.none(Unit))
 
 # hs is the program of the book ds after la, whose turns were ts. us: the homes that were
 # looked at; st: the engine now
 def Tested(+us: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +ts: Tn.Turns(), +f: Nat, +ds: List<&2, Bk.Def>, +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> Data:
   +es = En.Edits.of(us, En.Last.homes(la), hs, En.Last.changes(la), Nil{})
   +g = G.Reg.edits(es, Tn.Turns.homes(ts))
-  K.P2(E.Fair(es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), K.P2(Tn.Odd(g, En.Edits.odd(es, En.Last.odd(la))), Stay(g, Co.Last{l, hs, k, ss, os, En.Picked.empty()}, st))))
+  K.P2(E.Fair(es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), K.P2(Tn.Odd(g, En.Edits.odd(es, En.Last.odd(la))), Stay(g, Co.Last{l, hs, k, ss, os, Co.Picked.empty()}, st))))
 
 # LAW: whatever the search proposes (js, ps), it is the program when it passes the test
 law a_tested_program:

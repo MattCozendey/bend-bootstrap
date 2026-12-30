@@ -43,7 +43,7 @@ def Starts(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Bool:
 
 # the homes of the program m as the edits that make it
 def Again(+m: Lk.Linked) -> List<&2, Lk.Edit>:
-  Lk.Homes.edits(Lk.Homes.once(Lk.Homes.all(Lk.Linked.members(m)), Hm.Homes.none(Unit)), Lk.Linked.members(m))
+  Lk.Homes.edits(Hm.Homes.once(Lk.Homes.all(Lk.Linked.members(m)), Hm.Homes.none(Unit)), Lk.Linked.members(m))
 
 # m is made from nothing
 def Anew(+m: Lk.Linked, +deep: Nat) -> Lk.Step:

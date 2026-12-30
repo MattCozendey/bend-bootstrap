@@ -87,7 +87,7 @@ def Items.find(-O: Data, qs: List<&2, Item<O>>, +h: Nt.Home) -> Maybe<&2, Wk.See
 # ---------
 
 def same.trie(-O: Data, hit: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +v: Wk.Seen<O>, +t: Nm.Trie<Wk.Seen<O>>, e: {Sd.Name.is_eq(k, j) == hit : Bool}) ->
-  {Nm.Trie.get(Wk.Seen<O>, j, Nm.Trie.set(Wk.Seen<O>, k, Some{v}, t)) == Items.find.if(O, Bool.and(hit, True{}), v, u => Nm.Trie.get(Wk.Seen<O>, j, t)) : Maybe<&2, Wk.Seen<O>>}:
+  {Nm.Trie.get(Wk.Seen<O>, j, Nm.Trie.set(Wk.Seen<O>, k, Some{v}, t)) == Items.find.if(O, hit, v, u => Nm.Trie.get(Wk.Seen<O>, j, t)) : Maybe<&2, Wk.Seen<O>>}:
   match hit:
     case True{}:
       %Np.name.eq(k, j, e) : {Nm.Trie.get(Wk.Seen<O>, _, Nm.Trie.set(Wk.Seen<O>, k, Some{v}, t)) == Some{v} : Maybe<&2, Wk.Seen<O>>}

@@ -18,6 +18,7 @@ import ./prog_one.bend as Po
 import ./one_tries.bend as Ot
 import ../../../Shared/tree.bend as Tr
 import ./quiet_out.bend as Q
+import ../../../Compiler/Native/proofs/same.bend as Same
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -126,7 +127,7 @@ def homes.at(p: Ob.Place, t: Table(), +s: Nt.Side, +r: Q.Homes(), +h: U32, +k: N
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.here{} Nm.Trie.node{+i, +j, _, +lo, +hi}:
       %Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(En.Homes.are_in(Con{Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r))}, Nt.Home.def{s, _}))
-      Po.homes.head(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, j}, Po.home.same(Nt.Home.def{s, j}))
+      Po.homes.head(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, j}, Same.home.refl(Nt.Home.def{s, j}))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.lo{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:

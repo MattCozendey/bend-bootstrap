@@ -8,7 +8,6 @@ import ../Compiler/Names/proof.bend as Np
 import ../Shared/proofs/kit.bend as K
 import ../Shared/proofs/bools.bend as Bo
 import ../Shared/proofs/numop.bend as No
-import ../Incremental/Engine/impl.bend as En
 import ../Incremental/Engine/proofs/same.bend as Ism
 import ../Front/Term/impl.bend as T
 import ../Front/Text/impl.bend as X
@@ -34,6 +33,7 @@ import ./impl.bend as Dm
 import ./spec.bend as Sp
 import ../Shared/tree.bend as Tr
 import ../Shared/set.bend as Se
+import ../Incremental/Engine/core.bend as Co
 
 # Proofs of src/Demand/spec.bend
 # ==============================
@@ -293,7 +293,7 @@ def Sp.check_hints_sound(i, batch, implied, s, h, fuel, limits):
 # Proof of kept_check_equals_fresh_after_edits
 # --------------------------------------------
 
-def def_same_eq(+d1: Bk.Def, +d2: Bk.Def, +h: {En.Def.same(Some{d1}, Some{d2}) == True{} : Bool}) -> {d1 == d2 : Bk.Def}:
+def def_same_eq(+d1: Bk.Def, +d2: Bk.Def, +h: {Co.Def.same(Some{d1}, Some{d2}) == True{} : Bool}) -> {d1 == d2 : Bk.Def}:
   K.some.inj(Bk.Def, d1, d2, Ism.defs.eq(Some{d1}, Some{d2}, h))
 
 def count_if_add(b: Bool, n: Nat, m: Nat) -> {Sl.Defs.count.if(b, Nat.add(n, m)) == Nat.add(Sl.Defs.count.if(b, n), m) : Nat}:
@@ -561,7 +561,7 @@ def diff_ordered_step(
   +r1: List<&2, Bk.Def>,
   +r2: List<&2, Bk.Def>,
   +pre: List<&2, Bk.Def>,
-  es: {En.Def.same(Some{d1}, Some{d2}) == same : Bool},
+  es: {Co.Def.same(Some{d1}, Some{d2}) == same : Bool},
   hpre: {Sl.Defs.count(pre, Sl.Def.name(d2)) == 0n : Nat},
   hr1: {Sl.Defs.count(r1, Sl.Def.name(d2)) == 0n : Nat},
   ename: {Sl.Def.name(d1) == Sl.Def.name(d2) : X.Bytes},
@@ -647,7 +647,7 @@ def diff_ordered_go(
       +hps1 : {all_in_trie(List.append(&2, Bk.Def, pre, [d2]), Nm.Trie.set(Unit, k1, Some{Unit{}}, seen)) == True{} : Bool} =
         (%Equal.sym(X.Bytes, k1, k2, ek12) : {all_in_trie(List.append(&2, Bk.Def, pre, [Bk.Def{k2, t2, v2, o2}]), Nm.Trie.set(Unit, _, Some{Unit{}}, seen)) == True{} : Bool};
          all_in_trie_snoc(pre, seen, k2, t2, v2, o2, hps))
-      diff_ordered_step(En.Def.same(Some{d1}, Some{d2}), d1, d2, r1, r2, pre, {==}, hpre2, hr1_2, ek12,
+      diff_ordered_step(Co.Def.same(Some{d1}, Some{d2}), d1, d2, r1, r2, pre, {==}, hpre2, hr1_2, ek12,
         diff_ordered_go(r1, r2, List.append(&2, Bk.Def, pre, [d2]), Nm.Trie.set(Unit, k1, Some{Unit{}}, seen), hps1, hu_r, hseq_r))
 
 def diff_ordered_exact(

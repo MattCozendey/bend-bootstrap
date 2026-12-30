@@ -52,10 +52,10 @@ def Yes(b: Bool) -> Data: {b == True{} : Bool}
 # The group
 # ---------
 
-def have.is(ks: Sp.Names(), +k: List<&2, Word(8n)>) -> {Sp.Names.have(ks, k) == En.Names.has(ks, k) : Bool}:
+def have.is(ks: Sp.Names(), +k: List<&2, Word(8n)>) -> {Sp.Names.have(ks, k) == Co.Names.has(ks, k) : Bool}:
   match ks:
     case Nil{}: {==}
-    case Con{+j, +rest}: Equal.cong(Bool, Bool, x => Bool.or(Sd.Name.is_eq(j, k), x), Sp.Names.have(rest, k), En.Names.has(rest, k), have.is(rest, k))
+    case Con{+j, +rest}: Equal.cong(Bool, Bool, x => Bool.or(Sd.Name.is_eq(j, k), x), Sp.Names.have(rest, k), Co.Names.has(rest, k), have.is(rest, k))
 
 def in.of(+ks: Sp.Names(), +k: List<&2, Word(8n)>, h: Yes(Sp.Names.have(ks, k))) -> St.In(ks, k):
   %have.is(ks, k) : Yes(_)
@@ -68,7 +68,7 @@ def sub.of(js: Sp.Names(), +ks: Sp.Names(), +h: Yes(Sp.Names.are_in(js, ks))) ->
 
 def Defs(ds: Sp.Book()) -> Nm.Trie<Bk.Def>: Bd.Defs.of(ds)
 
-def core.names(d: Bk.Def) -> {En.Def.names(Some{Bd.Def.core(d)}) == Bd.Def.names(d) : Sp.Names()}:
+def core.names(d: Bk.Def) -> {Co.Def.names(Some{Bd.Def.core(d)}) == Bd.Def.names(d) : Sp.Names()}:
   match d:
     case Bk.Def{_, _, _, _}: {==}
 
@@ -77,20 +77,20 @@ def or.not(a: Bool, -b: Bool, h: Yes(Bool.or(Bool.not(a), b)), g: Yes(a)) -> Yes
     case True{}: h
     case False{}: K.ff(Yes(b), g)
 
-def apart.if(b: Bool, +d: Bk.Def, +rest: Sp.Book(), +ks: Sp.Names(), +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(Bd.Def.name(d), k) == b : Bool}, h: Yes(Bool.or(Bool.not(Sp.Names.have(ks, Bd.Def.name(d))), Sp.Names.are_in(Bd.Def.names(d), ks))), i: Yes(Sp.Names.have(ks, k)), more: St.Sub(En.Def.names(Nm.Trie.get(Bk.Def, k, Defs(rest))), ks)) ->
-  St.Sub(En.Def.names(Nm.Trie.get(Bk.Def, k, Defs(Con{d, rest}))), ks):
+def apart.if(b: Bool, +d: Bk.Def, +rest: Sp.Book(), +ks: Sp.Names(), +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(Bd.Def.name(d), k) == b : Bool}, h: Yes(Bool.or(Bool.not(Sp.Names.have(ks, Bd.Def.name(d))), Sp.Names.are_in(Bd.Def.names(d), ks))), i: Yes(Sp.Names.have(ks, k)), more: St.Sub(Co.Def.names(Nm.Trie.get(Bk.Def, k, Defs(rest))), ks)) ->
+  St.Sub(Co.Def.names(Nm.Trie.get(Bk.Def, k, Defs(Con{d, rest}))), ks):
   match b:
     case True{}:
-      %Np.name.eq(Bd.Def.name(d), k, e) : St.Sub(En.Def.names(Nm.Trie.get(Bk.Def, _, Defs(Con{d, rest}))), ks)
-      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, Bd.Def.name(d), Defs(Con{d, rest})), Some{Bd.Def.core(d)}, Np.get.same(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, Defs(rest))) : St.Sub(En.Def.names(_), ks)
-      %Equal.sym(Sp.Names(), En.Def.names(Some{Bd.Def.core(d)}), Bd.Def.names(d), core.names(d)) : St.Sub(_, ks)
+      %Np.name.eq(Bd.Def.name(d), k, e) : St.Sub(Co.Def.names(Nm.Trie.get(Bk.Def, _, Defs(Con{d, rest}))), ks)
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, Bd.Def.name(d), Defs(Con{d, rest})), Some{Bd.Def.core(d)}, Np.get.same(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, Defs(rest))) : St.Sub(Co.Def.names(_), ks)
+      %Equal.sym(Sp.Names(), Co.Def.names(Some{Bd.Def.core(d)}), Bd.Def.names(d), core.names(d)) : St.Sub(_, ks)
       sub.of(Bd.Def.names(d), ks, or.not(Sp.Names.have(ks, Bd.Def.name(d)), Sp.Names.are_in(Bd.Def.names(d), ks), h, (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d), k, Np.name.eq(Bd.Def.name(d), k, e)) : Yes(Sp.Names.have(ks, _)); i)))
     case False{}:
-      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Defs(Con{d, rest})), Nm.Trie.get(Bk.Def, k, Defs(rest)), Np.get.other(Bk.Def, k, Bd.Def.name(d), Some{Bd.Def.core(d)}, Defs(rest), Np.name.sym(Bd.Def.name(d), k, e))) : St.Sub(En.Def.names(_), ks)
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Defs(Con{d, rest})), Nm.Trie.get(Bk.Def, k, Defs(rest)), Np.get.other(Bk.Def, k, Bd.Def.name(d), Some{Bd.Def.core(d)}, Defs(rest), Np.name.sym(Bd.Def.name(d), k, e))) : St.Sub(Co.Def.names(_), ks)
       more
 
 # a def of the group uses names of the group
-def apart.at(ds: Sp.Book(), +ks: Sp.Names(), +k: List<&2, Word(8n)>, +a: Yes(Sp.Book.is_apart(ds, ks)), +i: Yes(Sp.Names.have(ks, k))) -> St.Sub(En.Def.names(Nm.Trie.get(Bk.Def, k, Defs(ds))), ks):
+def apart.at(ds: Sp.Book(), +ks: Sp.Names(), +k: List<&2, Word(8n)>, +a: Yes(Sp.Book.is_apart(ds, ks)), +i: Yes(Sp.Names.have(ks, k))) -> St.Sub(Co.Def.names(Nm.Trie.get(Bk.Def, k, Defs(ds))), ks):
   match ds:
     case Nil{}: Unit{}
     case Con{+d, +rest}:
@@ -98,7 +98,7 @@ def apart.at(ds: Sp.Book(), +ks: Sp.Names(), +k: List<&2, Word(8n)>, +a: Yes(Sp.
       apart.if(Sd.Name.is_eq(Bd.Def.name(d), k), d, rest, ks, k, {==}, K.and.l(x, Sp.Book.is_apart(rest, ks), a), i, apart.at(rest, ks, k, K.and.r(x, Sp.Book.is_apart(rest, ks), a), i))
 
 def have.of(+ks: Sp.Names(), +k: List<&2, Word(8n)>, h: St.In(ks, k)) -> Yes(Sp.Names.have(ks, k)):
-  %Equal.sym(Bool, Sp.Names.have(ks, k), En.Names.has(ks, k), have.is(ks, k)) : Yes(_)
+  %Equal.sym(Bool, Sp.Names.have(ks, k), Co.Names.has(ks, k), have.is(ks, k)) : Yes(_)
   h
 
 # FACT: such a group is closed
@@ -115,7 +115,7 @@ def closed.run(js: Sp.Names(), +ks: Sp.Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr
     case Nil{}: Unit{}
     case Con{+j, +rest}:
       (a, r) = c
-      ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, j, En.Engine.defs(Op.run(h, n))), Nm.Trie.get(Bk.Def, j, Defs(Op.book(h))), La.the_defs(n, h, Op.book(h), Ls.same.refl(Op.book(h)), j)) : St.Sub(En.Def.names(_), ks); a), closed.run(rest, ks, h, n, r))
+      ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, j, En.Engine.defs(Op.run(h, n))), Nm.Trie.get(Bk.Def, j, Defs(Op.book(h))), La.the_defs(n, h, Op.book(h), Ls.same.refl(Op.book(h)), j)) : St.Sub(Co.Def.names(_), ks); a), closed.run(rest, ks, h, n, r))
 
 # a book that keeps the group
 def closed.keeps(js: Sp.Names(), +ks: Sp.Names(), +ds: Sp.Book(), +es: Sp.Book(), c: Gr.Closed(js, ks, Defs(ds)), b: Sp.Book.keeps(js, ds, es)) -> Gr.Closed(js, ks, Defs(es)):
@@ -124,7 +124,7 @@ def closed.keeps(js: Sp.Names(), +ks: Sp.Names(), +ds: Sp.Book(), +es: Sp.Book()
     case Con{+j, +rest}:
       (a, r) = c
       (e, f) = b
-      ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, j, Defs(es)), Nm.Trie.get(Bk.Def, j, Defs(ds)), e) : St.Sub(En.Def.names(_), ks); a), closed.keeps(rest, ks, ds, es, r, f))
+      ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, j, Defs(es)), Nm.Trie.get(Bk.Def, j, Defs(ds)), e) : St.Sub(Co.Def.names(_), ks); a), closed.keeps(rest, ks, ds, es, r, f))
 
 # a move to such a book
 def stay.of(js: Sp.Names(), +h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, b: Sp.Book.keeps(js, Op.book(h), Op.book(Con{Op.Op.move{m}, h}))) -> Gm.Stay(js, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))):
@@ -180,10 +180,6 @@ def side.has(-h: Op.Ops(), -n: Op.Seed, -ks: Sp.Names(), -s: Nt.Side, -k: List<&
   (_, q) = p
   q
 
-def engines.same(c: En.Compiled) -> {Lg.Compiled.engine(c) == Gw.Compiled.engine(c) : En.Engine}:
-  match c:
-    case En.Compiled{_, _, _}: {==}
-
 def after.keeps(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, a: Gw.After(st1, n, h, ds), p: Gw.Present(Op.run(h, n), s, k)) -> Gw.Present(st1, s, k):
   (+as, x) = a
   (+la, y) = x
@@ -193,9 +189,8 @@ def after.keeps(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), +s: 
   Gw.present.ended(Op.run(Op.asks(as, h), n), la, pl, s, k, Gw.present.asks(as, h, n, s, k, p))
 
 # the engine after a compile
-def compile.engine(+h: Op.Ops(), +n: Op.Seed, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), sv) == Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))) : En.Engine}:
-  Equal.trans(En.Engine, Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), sv), Lg.Compiled.engine(En.Engine.compile(Op.run(h, n))), Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))),
-    Q.compiled.engine(En.Engine.compile(Op.run(h, n)), ps, rev, sv), engines.same(En.Engine.compile(Op.run(h, n))))
+def compile.engine(+h: Op.Ops(), +n: Op.Seed, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), sv) == La.Compiled.engine(En.Engine.compile(Op.run(h, n))) : En.Engine}:
+  Q.compiled.engine(En.Engine.compile(Op.run(h, n)), ps, rev, sv)
 
 # FACT: any command that keeps the group keeps its sides
 def step.keeps(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed, +us: Tn.Turns(), +kept: La.Kept(n, h, us), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(Op.book(h))), no: F(Sp.Cmd.is_halt(k)), b: Sp.Book.keeps(ks, Op.book(h), Sp.Cmd.book(k, Op.book(h))), +s: Nt.Side, +j: List<&2, Word(8n)>, +p: Side(h, n, ks, s, j)) ->
@@ -203,8 +198,7 @@ def step.keeps(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed
   Q.step.engine(st2 => ds2 => Sp.Book.keeps(ks, Op.book(h), ds2) -> Gw.Present(st2, s, j), k, Op.run(h, n), rev, ps, Op.book(h), no,
     _ => side.has(h, n, ks, s, j, p),
     +m => b2 => move.keeps(m, h, n, ks, cl, (%Equal.sym(Sp.Book(), Op.book(Con{Op.Op.move{m}, h}), Q.Move.book(m, Op.book(h)), Q.move.book.is(m, h)) : Sp.Book.keeps(ks, Op.book(h), _); b2), s, j, p),
-    _ => (%Equal.sym(En.Engine, Lg.Compiled.engine(En.Engine.compile(Op.run(h, n))), Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))), engines.same(En.Engine.compile(Op.run(h, n)))) : Gw.Present(_, s, j);
-      after.keeps(Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))), h, n, Op.book(h), s, j, Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept), side.has(h, n, ks, s, j, p))))(b)
+    _ => (after.keeps(La.Compiled.engine(En.Engine.compile(Op.run(h, n))), h, n, Op.book(h), s, j, Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept), side.has(h, n, ks, s, j, p))))(b)
 
 # the same for any server
 def server.keeps(sv: Sc.Server<En.Engine, Lk.Patch>, +k: Sc.Cmd, +n: Op.Seed, +ds: Sp.Book(), g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), no: F(Sp.Cmd.is_halt(k)), b: Sp.Book.keeps(ks, ds, Sp.Cmd.book(k, ds)), +s: Nt.Side, +j: List<&2, Word(8n)>, +i: St.In(ks, j), p: Gw.Present(Q.Server.engine(sv), s, j)) ->
@@ -304,8 +298,7 @@ def step.idle(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +h: Op.Ops(), +n: Op.Seed,
   Q.step.engine(st2 => _ => Idle(st2), k, Op.run(h, n), rev, ps, Op.book(h), no,
     z,
     +m => move.idle(m, Op.run(h, n), z),
-    (%Equal.sym(En.Engine, Lg.Compiled.engine(En.Engine.compile(Op.run(h, n))), Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))), engines.same(En.Engine.compile(Op.run(h, n)))) : Idle(_);
-      after.idle(Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))), h, n, Op.book(h), Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept))))
+    (after.idle(La.Compiled.engine(En.Engine.compile(Op.run(h, n))), h, n, Op.book(h), Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept))))
 
 def server.idle(sv: Sc.Server<En.Engine, Lk.Patch>, +k: Sc.Cmd, +n: Op.Seed, +ds: Sp.Book(), g: Q.Goes(Q.Server.engine(sv), n, ds), no: F(Sp.Cmd.is_halt(k)), z: Idle(Q.Server.engine(sv))) -> Idle(Q.Turn.engine(Sv.Server.step(sv, k), sv)):
   match sv:
@@ -374,7 +367,7 @@ def compiled.after(sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book
       (+kept, eb) = w
       (h, (e, (%eb : Gw.After(Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), n, h, _);
         %Equal.sym(En.Engine, st, Op.run(h, n), e) : Gw.After(Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(_), ps, rev), Sc.Server{_, rev, ps}), n, h, Op.book(h));
-        %Equal.sym(En.Engine, Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), Sc.Server{Op.run(h, n), rev, ps}), Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))), compile.engine(h, n, rev, ps, Sc.Server{Op.run(h, n), rev, ps})) : Gw.After(_, n, h, Op.book(h));
+        %Equal.sym(En.Engine, Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), Sc.Server{Op.run(h, n), rev, ps}), La.Compiled.engine(En.Engine.compile(Op.run(h, n))), compile.engine(h, n, rev, ps, Sc.Server{Op.run(h, n), rev, ps})) : Gw.After(_, n, h, Op.book(h));
         Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept))))
 
 # it has the objects of the whole program

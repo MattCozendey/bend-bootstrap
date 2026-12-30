@@ -11,6 +11,7 @@ import ../../shared/homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bui
 import ../../shared/walk.bend as Wk
 import ../../shared/build.bend as Tb
+import ../../shared/backend.bend as Be
 
 # Objects
 # -------
@@ -36,11 +37,7 @@ def Book.get(b: Bui.Book, h: Nt.Home) -> Wk.Got<Bui.Book, Ob.Obj>:
 
 # the homes ts of hs are all new
 def Edits.new(ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
-  match ts:
-    case Nil{}:
-      r
-    case Con{+h, rest}:
-      Edits.new(rest, hs, Con{Lk.Edit{h, None{}, Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, hs))}, r})
+  Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), ts, hs, r)
 
 # the program of the walk w, from nothing
 def Walk.step(w: Wk.Walk<Bui.Book, Ob.Obj>, rt: Ob.Obj) -> Lk.Step:
