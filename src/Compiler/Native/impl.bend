@@ -3,7 +3,6 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
-import ../Names/impl.bend as Nm
 import ../../Shared/f32.bend as F
 
 # Native
@@ -504,11 +503,11 @@ def Special.pick(may: Bool, +k: List<&2, Word(8n)>) -> Special:
     case False{}:
       Special.none{}
     case True{}:
-      Special.if(Nm.Name.same(k, Name.zero()), Special.zero{}, u =>
-      Special.if(Nm.Name.same(k, Name.succ()), Special.succ{}, u =>
-        Special.if(Nm.Name.same(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
-          Special.if(Nm.Name.same(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
-            Special.if(Nm.Name.same(k, Name.u32()), Special.u32{}, u => Special.none{})))))
+      Special.if(Sd.Name.is_eq(k, Name.zero()), Special.zero{}, u =>
+      Special.if(Sd.Name.is_eq(k, Name.succ()), Special.succ{}, u =>
+        Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
+          Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
+            Special.if(Sd.Name.is_eq(k, Name.u32()), Special.u32{}, u => Special.none{})))))
 
 # the compiler asks this for each label again and again, and nearly all are none of these
 def Special.of(+k: List<&2, Word(8n)>) -> Special:

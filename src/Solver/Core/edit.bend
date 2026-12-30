@@ -22,8 +22,6 @@ import ./ones.bend as O
 
 # The new book
 # ------------
-#
-# An edit reads the names of all defs, so these compare names with Nm.Name.same. Each stops at the def that it looks for
 
 def Book.find.if(is_here: Bool, d: Bk.Def, next: Unit -> Maybe<Bk.Def>) -> Maybe<Bk.Def>:
   match is_here:
@@ -38,7 +36,7 @@ def Book.find(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<Bk.Def>:
     case Nil{}:
       None{}
     case Con{+d, rest}:
-      Book.find.if(Nm.Name.same(L.Def.name(d), k), d, u => Book.find(rest, k))
+      Book.find.if(Sd.Name.is_eq(L.Def.name(d), k), d, u => Book.find(rest, k))
 
 # Sl.Defs.swap
 def Defs.swap(ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
@@ -46,7 +44,7 @@ def Defs.swap(ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
     case Nil{}:
       [d]
     case Con{+old, +tail}:
-      Sl.Defs.put.if(Nm.Name.same(L.Def.name(old), L.Def.name(d)), d, old, u => Defs.swap(tail, d), tail)
+      Sl.Defs.put.if(Sd.Name.is_eq(L.Def.name(old), L.Def.name(d)), d, old, u => Defs.swap(tail, d), tail)
 
 # Sl.Defs.before
 def Defs.before(ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
@@ -54,7 +52,7 @@ def Defs.before(ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>) -> Lis
     case Nil{}:
       [d]
     case Con{+old, +tail}:
-      Sl.Defs.before.if(Nm.Name.same(L.Def.name(old), k), d, old, u => Defs.before(tail, d, k), tail)
+      Sl.Defs.before.if(Sd.Name.is_eq(L.Def.name(old), k), d, old, u => Defs.before(tail, d, k), tail)
 
 # Sl.Defs.drop, of one name
 def Defs.drop(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
@@ -62,7 +60,7 @@ def Defs.drop(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
     case Nil{}:
       Nil{}
     case Con{+d, rest}:
-      Sl.Defs.drop.if(Nm.Name.same(k, L.Def.name(d)), d, Defs.drop(rest, k))
+      Sl.Defs.drop.if(Sd.Name.is_eq(k, L.Def.name(d)), d, Defs.drop(rest, k))
 
 # Sl.Defs.put. once: whether the book has two defs of the name of d (V.Names.of)
 def Defs.put(once: Maybe<&2, Bool>, ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
@@ -384,7 +382,7 @@ def Defs.next(ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>) -> Maybe<&2, List<&2
     case Nil{}:
       None{}
     case Con{d, +rest}:
-      Defs.next.if(Nm.Name.same(L.Def.name(d), n), rest, u => Defs.next(rest, n))
+      Defs.next.if(Sd.Name.is_eq(L.Def.name(d), n), rest, u => Defs.next(rest, n))
 
 # where a def goes: before the only def k, or to the end. none: the place is not told by one name
 type Spot is Data:

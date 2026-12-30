@@ -10,7 +10,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/swaps.bend as Sw
-import ../../Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/proofs/run_reduces.bend as RR
 import ../../Facts/proofs/used_names.bend as N
@@ -36,7 +35,7 @@ def env.known(xs: List<&2, Ev.Arg>, +e: List<&2, Bk.Term>, +N: List<&2, List<&2,
     case Nil{}:
       g
     case Con{Ev.Arg{_, +x}, +rest}:
-      env.known(rest, Con{x, e}, N, Np.and.r(N.known(x, N), R.args(rest, N), h), N.both(N.known(x, N), R.envs(e, N), Np.and.l(N.known(x, N), R.args(rest, N), h), g))
+      env.known(rest, Con{x, e}, N, K.and.r(N.known(x, N), R.args(rest, N), h), N.both(N.known(x, N), R.envs(e, N), K.and.l(N.known(x, N), R.args(rest, N), h), g))
 
 # the rule at the index i of rs has a known other side
 def at.known(rs: List<&2, Sw.Rule>, i: Nat, -r: Sw.Rule, +N: List<&2, List<&2, Word(8n)>>, +h: {Bs.known(rs, N) == True{} : Bool}, e: {Sw.Rules.at(rs, i) == Some{r} : Maybe<&2, Sw.Rule>}) ->
@@ -46,9 +45,9 @@ def at.known(rs: List<&2, Sw.Rule>, i: Nat, -r: Sw.Rule, +N: List<&2, List<&2, W
       K.none.some(Sw.Rule, {N.known(Rule.b(r), N) == True{} : Bool}, r, e)
     case Con{Sw.Rule{+first, +k, +n, +bs, +b, +A, +R}, +rest} 0n:
       %K.some.inj(Sw.Rule, Sw.Rule{first, k, n, bs, b, A, R}, r, e) : {N.known(Rule.b(_), N) == True{} : Bool}
-      Np.and.l(N.known(b, N), Bs.known(rest, N), h)
+      K.and.l(N.known(b, N), Bs.known(rest, N), h)
     case Con{Sw.Rule{+first, +k, +n, +bs, +b, +A, +R}, +rest} 1n+j:
-      at.known(rest, j, r, N, Np.and.r(N.known(b, N), Bs.known(rest, N), h), e)
+      at.known(rest, j, r, N, K.and.r(N.known(b, N), Bs.known(rest, N), h), e)
 
 # Terms
 # -----
@@ -120,28 +119,28 @@ def swap.known(+rs: List<&2, Sw.Rule>, t: Bk.Term, +N: List<&2, List<&2, Word(8n
       +a = {Bk.Term.App{q, f, x} : Bk.Term}
       pick.known(F.Call.swap(rs, Ev.Term.head(a), Ev.Term.args(a, Nil{})), w => Bk.Term.App{q, F.Term.swap(rs, f), F.Term.swap(rs, x)}, N,
         +u => e => call.known(rs, Ev.Term.head(a), Ev.Term.args(a, Nil{}), u, N, hb, R.spread(a, Nil{}, N, h, {==}), e),
-        N.both(N.known(F.Term.swap(rs, f), N), N.known(F.Term.swap(rs, x), N), swap.known(rs, f, N, hb, Np.and.l(N.known(f, N), N.known(x, N), h)), swap.known(rs, x, N, hb, Np.and.r(N.known(f, N), N.known(x, N), h))))
+        N.both(N.known(F.Term.swap(rs, f), N), N.known(F.Term.swap(rs, x), N), swap.known(rs, f, N, hb, K.and.l(N.known(f, N), N.known(x, N), h)), swap.known(rs, x, N, hb, K.and.r(N.known(f, N), N.known(x, N), h))))
     case Bk.Term.Ref{+k}:
       pick.known(F.Call.swap(rs, Bk.Term.Ref{k}, Nil{}), w => Bk.Term.Ref{k}, N, +u => e => call.known(rs, Bk.Term.Ref{k}, Nil{}, u, N, hb, {==}, e), h)
     case Bk.Term.Ann{+x, +T}:
-      N.both(N.known(F.Term.swap(rs, x), N), N.known(T, N), swap.known(rs, x, N, hb, Np.and.l(N.known(x, N), N.known(T, N), h)), Np.and.r(N.known(x, N), N.known(T, N), h))
+      N.both(N.known(F.Term.swap(rs, x), N), N.known(T, N), swap.known(rs, x, N, hb, K.and.l(N.known(x, N), N.known(T, N), h)), K.and.r(N.known(x, N), N.known(T, N), h))
     case Bk.Term.Let{+q, +v, +f}:
-      N.both(N.known(F.Term.swap(rs, v), N), N.known(F.Term.swap(rs, f), N), swap.known(rs, v, N, hb, Np.and.l(N.known(v, N), N.known(f, N), h)), swap.known(rs, f, N, hb, Np.and.r(N.known(v, N), N.known(f, N), h)))
+      N.both(N.known(F.Term.swap(rs, v), N), N.known(F.Term.swap(rs, f), N), swap.known(rs, v, N, hb, K.and.l(N.known(v, N), N.known(f, N), h)), swap.known(rs, f, N, hb, K.and.r(N.known(v, N), N.known(f, N), h)))
     case Bk.Term.Min{+a, +b}:
-      N.both(N.known(F.Term.swap(rs, a), N), N.known(F.Term.swap(rs, b), N), swap.known(rs, a, N, hb, Np.and.l(N.known(a, N), N.known(b, N), h)), swap.known(rs, b, N, hb, Np.and.r(N.known(a, N), N.known(b, N), h)))
+      N.both(N.known(F.Term.swap(rs, a), N), N.known(F.Term.swap(rs, b), N), swap.known(rs, a, N, hb, K.and.l(N.known(a, N), N.known(b, N), h)), swap.known(rs, b, N, hb, K.and.r(N.known(a, N), N.known(b, N), h)))
     case Bk.Term.Lam{+q, +f}:
       swap.known(rs, f, N, hb, h)
     case Bk.Term.Tup{+q, +a, +b}:
-      N.both(N.known(F.Term.swap(rs, a), N), N.known(F.Term.swap(rs, b), N), swap.known(rs, a, N, hb, Np.and.l(N.known(a, N), N.known(b, N), h)), swap.known(rs, b, N, hb, Np.and.r(N.known(a, N), N.known(b, N), h)))
+      N.both(N.known(F.Term.swap(rs, a), N), N.known(F.Term.swap(rs, b), N), swap.known(rs, a, N, hb, K.and.l(N.known(a, N), N.known(b, N), h)), swap.known(rs, b, N, hb, K.and.r(N.known(a, N), N.known(b, N), h)))
     case Bk.Term.Prj{+h0}:
       swap.known(rs, h0, N, hb, h)
     case Bk.Term.Mat{+k, +h0, +m}:
-      N.both(N.known(F.Term.swap(rs, h0), N), N.known(F.Term.swap(rs, m), N), swap.known(rs, h0, N, hb, Np.and.l(N.known(h0, N), N.known(m, N), h)), swap.known(rs, m, N, hb, Np.and.r(N.known(h0, N), N.known(m, N), h)))
+      N.both(N.known(F.Term.swap(rs, h0), N), N.known(F.Term.swap(rs, m), N), swap.known(rs, h0, N, hb, K.and.l(N.known(h0, N), N.known(m, N), h)), swap.known(rs, m, N, hb, K.and.r(N.known(h0, N), N.known(m, N), h)))
     case Bk.Term.Rwt{+e, +P, +f}:
-      +he = Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)
-      +hr = Np.and.r(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)
+      +he = K.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)
+      +hr = K.and.r(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)
       N.both(N.known(F.Term.swap(rs, e), N), Bool.and(N.known(P, N), N.known(F.Term.swap(rs, f), N)), swap.known(rs, e, N, hb, he),
-        N.both(N.known(P, N), N.known(F.Term.swap(rs, f), N), Np.and.l(N.known(P, N), N.known(f, N), hr), swap.known(rs, f, N, hb, Np.and.r(N.known(P, N), N.known(f, N), hr))))
+        N.both(N.known(P, N), N.known(F.Term.swap(rs, f), N), K.and.l(N.known(P, N), N.known(f, N), hr), swap.known(rs, f, N, hb, K.and.r(N.known(P, N), N.known(f, N), hr))))
     case Bk.Term.Var{+i}:
       h
     case Bk.Term.Typ{+q}:
@@ -199,7 +198,7 @@ def body.known(+rs: List<&2, Sw.Rule>, t: Bk.Term, +N: List<&2, List<&2, Word(8n
     case Bk.Term.Prj{+h0}:
       body.known(rs, h0, N, hb, h)
     case Bk.Term.Mat{+k, +h0, +m}:
-      N.both(N.known(F.Body.swap(rs, h0), N), N.known(F.Body.swap(rs, m), N), body.known(rs, h0, N, hb, Np.and.l(N.known(h0, N), N.known(m, N), h)), body.known(rs, m, N, hb, Np.and.r(N.known(h0, N), N.known(m, N), h)))
+      N.both(N.known(F.Body.swap(rs, h0), N), N.known(F.Body.swap(rs, m), N), body.known(rs, h0, N, hb, K.and.l(N.known(h0, N), N.known(m, N), h)), body.known(rs, m, N, hb, K.and.r(N.known(h0, N), N.known(m, N), h)))
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Var{+i}:
@@ -222,7 +221,7 @@ def body.known(+rs: List<&2, Sw.Rule>, t: Bk.Term, +N: List<&2, List<&2, Word(8n
           +a = {Bk.Term.App{q, f, Bk.Term.Var{v}} : Bk.Term}
           +u = {Bk.Term.App{q, F.Body.swap(rs, f), Bk.Term.Var{v}} : Bk.Term}
           node.known(Lv.Term.node(a), w => F.Node.keep(Lv.Term.node(u), a, u), w => F.Leaf.swap(rs, a), N,
-            keep.known(Lv.Term.node(u), a, u, N, h, N.both(N.known(F.Body.swap(rs, f), N), True{}, body.known(rs, f, N, hb, Np.and.l(N.known(f, N), True{}, h)), {==})),
+            keep.known(Lv.Term.node(u), a, u, N, h, N.both(N.known(F.Body.swap(rs, f), N), True{}, body.known(rs, f, N, hb, K.and.l(N.known(f, N), True{}, h)), {==})),
             leaf.known(rs, a, N, hb, h))
         case Bk.Term.Ref{+k2}:
           leaf.known(rs, Bk.Term.App{q, f, Bk.Term.Ref{k2}}, N, hb, h)
@@ -361,8 +360,8 @@ def or.known(m: Maybe<&2, Sw.Rule>, -other: Unit -> Maybe<&2, Sw.Rule>, +N: List
 def eq.known(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +l: F.Binders, E: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(E, N) == True{} : Bool}) -> {Rb.known(F.Rule.eq(ds, n, l, E), N) == True{} : Bool}:
   match E:
     case Bk.Term.Eql{+a, +b, +A}:
-      +ha = Np.and.l(N.known(a, N), Bool.and(N.known(b, N), N.known(A, N)), h)
-      +hb = Np.and.l(N.known(b, N), N.known(A, N), Np.and.r(N.known(a, N), Bool.and(N.known(b, N), N.known(A, N)), h))
+      +ha = K.and.l(N.known(a, N), Bool.and(N.known(b, N), N.known(A, N)), h)
+      +hb = K.and.l(N.known(b, N), N.known(A, N), K.and.r(N.known(a, N), Bool.and(N.known(b, N), N.known(A, N)), h))
       or.known(F.Rule.side(ds, n, True{}, l, a, b, A, Ev.Term.head(a)), u => F.Rule.side(ds, n, False{}, l, b, a, A, Ev.Term.head(b)), N,
         side.known(ds, n, True{}, l, a, b, A, Ev.Term.head(a), N, hb), side.known(ds, n, False{}, l, b, a, A, Ev.Term.head(b), N, ha))
     case Bk.Term.Var{+i2}:
@@ -416,7 +415,7 @@ def binders.body(T: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(T, N
   match T:
     case Bk.Term.All{+q, +D, +B}:
       %Equal.sym(Bk.Term, Binders.body(F.Binders.con(q, D, F.Binders.of(B))), Binders.body(F.Binders.of(B)), con.body(q, D, F.Binders.of(B))) : {N.known(_, N) == True{} : Bool}
-      binders.body(B, N, Np.and.r(N.known(D, N), N.known(B, N), h))
+      binders.body(B, N, K.and.r(N.known(D, N), N.known(B, N), h))
     case Bk.Term.Var{+i}:
       h
     case Bk.Term.Ref{+k}:
@@ -462,7 +461,7 @@ def binders.known(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, l: F.Binders, +
 def law.known(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, m: Maybe<Bk.Def>, +N: List<&2, List<&2, Word(8n)>>, +h: {R.defs(m, N) == True{} : Bool}) -> {Rb.known(F.Rule.law(ds, n, m), N) == True{} : Bool}:
   match m:
     case Some{Bk.Def{_, +T, +v, _}}:
-      binders.known(ds, n, F.Binders.of(T), N, binders.body(T, N, Np.and.l(N.known(T, N), N.known(v, N), h)))
+      binders.known(ds, n, F.Binders.of(T), N, binders.body(T, N, K.and.l(N.known(T, N), N.known(v, N), h)))
     case None{}:
       {==}
 
@@ -501,6 +500,6 @@ def rules.known(+ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>, +N: Lis
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      +hj = Np.and.l(R.defs(Ev.Book.get(ds, j), N), Laws.known(ds, rest, N), h)
+      +hj = K.and.l(R.defs(Ev.Book.get(ds, j), N), Laws.known(ds, rest, N), h)
       put.known(F.Rule.of(ds, j), F.Rules.of(ds, rest), N, held.known(ds, F.Rule.law(ds, j, Ev.Book.get(ds, j)), N, law.known(ds, j, Ev.Book.get(ds, j), N, hj)),
-        rules.known(ds, rest, N, Np.and.r(R.defs(Ev.Book.get(ds, j), N), Laws.known(ds, rest, N), h)))
+        rules.known(ds, rest, N, K.and.r(R.defs(Ev.Book.get(ds, j), N), Laws.known(ds, rest, N), h)))

@@ -10,7 +10,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
-import ../../Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../../Build/proofs/kit.bend as BK
 import ../impl.bend as F
@@ -61,7 +60,7 @@ def used.lawful(+k: U32, +ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>
         As.found.good(F.Used.book(T, out), k, ls, h),
         W.agree(out, out, F.Start.defs(T), ds, all, all, N.sub.refl(W.names(out))),
         N.sub.at(Con{Pg.Program.name.main(), js}, W.names(out), Pg.Program.name.main(), sub, {==}),
-        Np.and.r(N.has(W.names(out), Pg.Program.name.main()), N.sub(js, W.names(out)), sub)}
+        K.and.r(N.has(W.names(out), Pg.Program.name.main()), N.sub(js, W.names(out)), sub)}
 
 def walk.lawful(w: F.Walk, +k: U32, +n: Nat, +ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +T: Bk.Term,
   ew: {F.Used.walk.from(n, F.Defs.of(ds), Con{Pg.Program.name.main(), js}) == w : F.Walk}, +ls: F.Links,

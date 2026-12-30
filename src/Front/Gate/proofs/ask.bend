@@ -118,8 +118,8 @@ def left.good(rest: Tr.Defs(), +ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bo
       +w = As.Answer(rows, e, S, a, n)
       +gd = Gr.get.drop(i, S, d, more, er)
       +gb = mark.drop(q, w, b, s, eb)
-      put.good(Nm.Name.same(j, k), U32.is_eq(Sd.Byte.to_u32(b), 49), k, r, es, l => A.Names.left(more, l, s),
-        x => y => held(ds, ks, real, es, hd, rows, e, a, n, q, k, d, f, K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, gd), Nn.same.eq(j, k, x),
+      put.good(Sd.Name.is_eq(j, k), U32.is_eq(Sd.Byte.to_u32(b), 49), k, r, es, l => A.Names.left(more, l, s),
+        x => y => held(ds, ks, real, es, hd, rows, e, a, n, q, k, d, f, K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, gd), Nn.name.eq(j, k, x),
           (%As.byte.one(b, y) : {La.Bytes.at(w, q) == Some{_} : Maybe<&2, Word(8n)>}; K.p2.fst({La.Bytes.at(w, q) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), w, 1n+q) == s : Bs()}, gb))),
         l => z => left.good(more, ds, ks, real, es, hd, rows, e, a, n, 1n+q, f, l, s, step.at(a, q, S, more, K.p2.snd({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, gd)),
           K.p2.snd({La.Bytes.at(w, q) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), w, 1n+q) == s : Bs()}, gb), z), al)

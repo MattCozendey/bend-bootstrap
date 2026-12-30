@@ -7,11 +7,11 @@
 # the other.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../../../Theory/swaps.bend as Sw
-import ../../Names/proof.bend as Np
 import ../../Facts/proofs/used_names.bend as N
 import ../../Facts/proofs/used_run.bend as R
 import ../../Build/proofs/kit.bend as K
@@ -25,8 +25,8 @@ def defs.swapped(m: Maybe<Bk.Def>, +rs: List<&2, Sw.Rule>, +N: List<&2, List<&2,
     case None{}:
       {==}
     case Some{Bk.Def{_, +T, +v, _}}:
-      N.both(N.known(T, N), N.known(F.Body.swap(rs, v), N), Np.and.l(N.known(T, N), N.known(v, N), h),
-        Na.body.known(rs, v, N, hb, Np.and.r(N.known(T, N), N.known(v, N), h)))
+      N.both(N.known(T, N), N.known(F.Body.swap(rs, v), N), Kt.and.l(N.known(T, N), N.known(v, N), h),
+        Na.body.known(rs, v, N, hb, Kt.and.r(N.known(T, N), N.known(v, N), h)))
 
 # FACT: where ds and es agree, so do the compiled swapped ds and the checked swapped es
 def agree.fast(M: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +r: Sw.Rule, +more: List<&2, Sw.Rule>, +js: List<&2, List<&2, Word(8n)>>,
@@ -55,10 +55,10 @@ def laws.named(js: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      +at = R.at(N, j, N, ds, es, a, Np.and.l(N.has(N, j), N.sub(rest, N), h))
+      +at = R.at(N, j, N, ds, es, a, Kt.and.l(N.has(N, j), N.sub(rest, N), h))
       N.both(R.defs(Ev.Book.get(es, j), N), Na.Laws.known(es, rest, N),
         (%R.same(j, N, ds, es, at) : {R.defs(_, N) == True{} : Bool}; R.within(j, N, ds, es, at)),
-        laws.named(rest, N, ds, es, a, Np.and.r(N.has(N, j), N.sub(rest, N), h)))
+        laws.named(rest, N, ds, es, a, Kt.and.r(N.has(N, j), N.sub(rest, N), h)))
 
 # FACT: so a program runs in the compiled book as in the book that the gate checked, for the rules
 # that the gate reads in es

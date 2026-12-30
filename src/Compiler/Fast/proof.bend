@@ -181,7 +181,7 @@ def hit.if(c: Bool, +first: Bool, +j: List<&2, Word(8n)>, +n: List<&2, Word(8n)>
   Hit.Ok(Con{Sw.Rule{first, j, n, bs, b, A, R}, rest}, k, xs, F.Hit.if(c, Sw.Rule{first, j, n, bs, b, A, R}, u => F.Rules.hit(rest, k, xs))):
   match c:
     case True{}:
-      Tuple{{==}, Tuple{Np.name.eq(j, k, Np.and.l(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)), Np.and.r(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)}}
+      Tuple{{==}, Tuple{Np.name.eq(j, k, K.and.l(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)), K.and.r(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)}}
     case False{}:
       next.ok(Sw.Rule{first, j, n, bs, b, A, R}, rest, k, xs, F.Rules.hit(rest, k, xs), ih)
 

@@ -129,8 +129,8 @@ def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, 
     case Con{+k, +ks} Nil{}:
       K.ff(Placed(Con{k, ks}, S), h)
     case Con{+k, +ks} Con{Bk.Def{+j, +T, +v, +o}, +more}:
-      G.and.then(Nm.Name.same(j, k), u => F.Defs.begin(ks, more), Placed(Con{k, ks}, S), s => b =>
-        (placed.con(S, rows, e, a, n, q, List.length(&2, Tr.Name(), ks), k, Bk.Def{j, T, v, o}, more, m, f, en, es, Nn.same.eq(j, k, s)),
+      G.and.then(Sd.Name.is_eq(j, k), u => F.Defs.begin(ks, more), Placed(Con{k, ks}, S), s => b =>
+        (placed.con(S, rows, e, a, n, q, List.length(&2, Tr.Name(), ks), k, Bk.Def{j, T, v, o}, more, m, f, en, es, Nn.name.eq(j, k, s)),
           placed(ks, more, S, rows, e, a, n, 1n+q, m, f, Equal.trans(Nat, 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), n, Equal.sym(Nat, Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), K.add.succ(q, List.length(&2, Tr.Name(), ks))), en),
             (%Equal.sym(Nat, Nat.add(a, 1n+q), 1n+Nat.add(a, q), K.add.succ(a, q)) : {Lp.drop(_, S) == more : Tr.Defs()};
               K.p2.snd({List.get(&2, Bk.Def, S, Nat.add(a, q)) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+Nat.add(a, q), S) == more : Tr.Defs()}, G.get.drop(Nat.add(a, q), S, Bk.Def{j, T, v, o}, more, es))), b)), h)

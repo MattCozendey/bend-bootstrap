@@ -4,10 +4,10 @@
 # The constructor ANode of two values comes from Rt.node: a cell, or a flat array.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -111,17 +111,17 @@ def Is.of(+t: Sl.Tree, +k: List<&2, Word(8n)>, +n: Nat) -> Data:
     case Sl.Tree.none{}:
       Unit
 
-def of.leaf(b: Bool, +k: List<&2, Word(8n)>, e: {Nm.Name.same(k, Sl.Name.leaf()) == b : Bool}) -> Is.of(Sl.Tree.if(b, Sl.Tree.leaf{}), k, 1n):
+def of.leaf(b: Bool, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, Sl.Name.leaf()) == b : Bool}) -> Is.of(Sl.Tree.if(b, Sl.Tree.leaf{}), k, 1n):
   match b:
     case True{}:
-      (Np.same.eq(k, Sl.Name.leaf(), e), {==})
+      (Np.name.eq(k, Sl.Name.leaf(), e), {==})
     case False{}:
       Unit{}
 
-def of.node(b: Bool, +k: List<&2, Word(8n)>, e: {Nm.Name.same(k, Sl.Name.node()) == b : Bool}) -> Is.of(Sl.Tree.if(b, Sl.Tree.node{}), k, 2n):
+def of.node(b: Bool, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, Sl.Name.node()) == b : Bool}) -> Is.of(Sl.Tree.if(b, Sl.Tree.node{}), k, 2n):
   match b:
     case True{}:
-      (Np.same.eq(k, Sl.Name.node(), e), {==})
+      (Np.name.eq(k, Sl.Name.node(), e), {==})
     case False{}:
       Unit{}
 
@@ -131,9 +131,9 @@ def of(+k: List<&2, Word(8n)>, n: Nat) -> Is.of(Sl.Tree.of(k, n), k, n):
     case 0n:
       Unit{}
     case 1n:
-      of.leaf(Nm.Name.same(k, Sl.Name.leaf()), k, {==})
+      of.leaf(Sd.Name.is_eq(k, Sl.Name.leaf()), k, {==})
     case 2n:
-      of.node(Nm.Name.same(k, Sl.Name.node()), k, {==})
+      of.node(Sd.Name.is_eq(k, Sl.Name.node()), k, {==})
     case 3n+_:
       Unit{}
 

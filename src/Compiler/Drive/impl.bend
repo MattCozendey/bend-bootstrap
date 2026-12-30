@@ -646,7 +646,7 @@ def Atom.is_eq(a: Cd.Atom, b: Cd.Atom) -> Bool:
     case Cd.Atom.loc{i} Cd.Atom.loc{j}:
       Nat.is_eq(i, j)
     case Cd.Atom.lab{k} Cd.Atom.lab{l}:
-      Nm.Name.same(k, l)
+      Sd.Name.is_eq(k, l)
     case Cd.Atom.rfl{} Cd.Atom.rfl{}:
       True{}
     case Cd.Atom.opq{} Cd.Atom.opq{}:
@@ -654,7 +654,7 @@ def Atom.is_eq(a: Cd.Atom, b: Cd.Atom) -> Bool:
     case Cd.Atom.nil{} Cd.Atom.nil{}:
       True{}
     case Cd.Atom.glo{k} Cd.Atom.glo{l}:
-      Nm.Name.same(k, l)
+      Sd.Name.is_eq(k, l)
     case Cd.Atom.bad{} Cd.Atom.bad{}:
       True{}
     case _ _:
@@ -673,7 +673,7 @@ def Atoms.is_eq(as: List<&2, Cd.Atom>, bs: List<&2, Cd.Atom>) -> Bool:
 def Lit.is_eq(a: Cd.Val, b: Cd.Val) -> Bool:
   match a b:
     case Cd.Val.lab{k} Cd.Val.lab{l}:
-      Nm.Name.same(k, l)
+      Sd.Name.is_eq(k, l)
     case Cd.Val.rfl{} Cd.Val.rfl{}:
       True{}
     case Cd.Val.tup{p, x, y} Cd.Val.tup{q, z, w}:
@@ -694,11 +694,11 @@ def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
     case Cd.Code.apply{d, f, x} Cd.Code.apply{e, g, y}:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
     case Cd.Code.call{k, as} Cd.Code.call{l, bs}:
-      Bool.all(Nm.Name.same(k, l), u => Atoms.is_eq(as, bs))
+      Bool.all(Sd.Name.is_eq(k, l), u => Atoms.is_eq(as, bs))
     case Cd.Code.jump{k} Cd.Code.jump{l}:
-      Nm.Name.same(k, l)
+      Sd.Name.is_eq(k, l)
     case Cd.Code.pap{k, d, x, c} Cd.Code.pap{l, e, y, f}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(x, y), u => Bool.all(Nm.Name.same(k, l), u => Code.is_eq(c, f))))
+      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(x, y), u => Bool.all(Sd.Name.is_eq(k, l), u => Code.is_eq(c, f))))
     case Cd.Code.more{x, h, m} Cd.Code.more{y, i, n}:
       Bool.all(Atom.is_eq(x, y), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n)))
     case Cd.Code.push{f, as, c} Cd.Code.push{g, bs, d}:
@@ -720,9 +720,9 @@ def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
     case Cd.Code.data{x, c} Cd.Code.data{y, d}:
       Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d))
     case Cd.Code.mat{x, k, h, m} Cd.Code.mat{y, l, i, n}:
-      Bool.all(Atom.is_eq(x, y), u => Bool.all(Nm.Name.same(k, l), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n))))
+      Bool.all(Atom.is_eq(x, y), u => Bool.all(Sd.Name.is_eq(k, l), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n))))
     case Cd.Code.case{x, k, r, h, m} Cd.Code.case{y, l, s, i, n}:
-      Bool.all(Atom.is_eq(x, y), u => Bool.all(Nm.Name.same(k, l), u => Bool.all(Nat.is_eq(r, s), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n)))))
+      Bool.all(Atom.is_eq(x, y), u => Bool.all(Sd.Name.is_eq(k, l), u => Bool.all(Nat.is_eq(r, s), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n)))))
     case Cd.Code.rfl{x, c} Cd.Code.rfl{y, d}:
       Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d))
     case Cd.Code.min{x, y} Cd.Code.min{z, w}:
@@ -738,7 +738,7 @@ def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
 def Val.is_eq(a: Fl.Val, b: Fl.Val) -> Bool:
   match a b:
     case Fl.Val.lab{k} Fl.Val.lab{l}:
-      Nm.Name.same(k, l)
+      Sd.Name.is_eq(k, l)
     case Fl.Val.rfl{} Fl.Val.rfl{}:
       True{}
     case Fl.Val.opq{} Fl.Val.opq{}:
@@ -746,7 +746,7 @@ def Val.is_eq(a: Fl.Val, b: Fl.Val) -> Bool:
     case Fl.Val.nil{} Fl.Val.nil{}:
       True{}
     case Fl.Val.ctor{k, Fl.Val.nil{}} Fl.Val.ctor{l, Fl.Val.nil{}}:
-      Nm.Name.same(k, l)
+      Sd.Name.is_eq(k, l)
     case Fl.Val.nat{m} Fl.Val.nat{n}:
       Nat.is_eq(m, n)
     case Fl.Val.u32{x} Fl.Val.u32{y}:
@@ -790,9 +790,9 @@ def Node.is_eq(a: Node, b: Node) -> Bool:
     case Node.row{as} Node.row{bs}:
       Syms.is_eq(as, bs)
     case Node.ctor{k, as} Node.ctor{l, bs}:
-      Bool.all(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
+      Bool.all(Sd.Name.is_eq(k, l), u => Syms.is_eq(as, bs))
     case Node.pap{k, d, p} Node.pap{l, e, q}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Nm.Name.same(k, l), u => Sym.is_eq(p, q)))
+      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sd.Name.is_eq(k, l), u => Sym.is_eq(p, q)))
     case Node.fun{d, f, vs} Node.fun{e, g, ws}:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g)))
     case Node.exp{f, vs} Node.exp{g, ws}:
@@ -909,9 +909,9 @@ def Body.is_eq(a: Body, b: Body) -> Bool:
     case Body.fun{f, vs} Body.fun{g, ws}:
       Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g))
     case Body.pap{k, d, p} Body.pap{l, e, q}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sym.is_eq(p, q), u => Nm.Name.same(k, l)))
+      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sym.is_eq(p, q), u => Sd.Name.is_eq(k, l)))
     case Body.args{k, p} Body.args{l, q}:
-      Bool.all(Sym.is_eq(p, q), u => Nm.Name.same(k, l))
+      Bool.all(Sym.is_eq(p, q), u => Sd.Name.is_eq(k, l))
     case Body.frs{fs} Body.frs{gs}:
       Frs.is_eq(fs, gs)
     case Body.go{c, e, fs, m} Body.go{d, g, gs, n}:
@@ -2828,10 +2828,10 @@ def Ent.up(e: Ent) -> Maybe<&2, Nat>:
 def Ctor.same(e: Ent, k: List<&2, Word(8n)>, as: List<&2, Sym>) -> Bool:
   match e:
     case Ent{_, Node.ctor{l, bs}, _, _}:
-      Bool.all(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
+      Bool.all(Sd.Name.is_eq(k, l), u => Syms.is_eq(as, bs))
     # a number has no pairs of another quantity
     case Ent{_, Node.view{l, bs}, Sort.num{_}, _}:
-      Bool.all(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
+      Bool.all(Sd.Name.is_eq(k, l), u => Syms.is_eq(as, bs))
     case _:
       False{}
 
@@ -3466,7 +3466,7 @@ def Loop.round(l: Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>,
 def Ctx.loop(cx: Ctx, +k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
   match cx:
     case Ctx{_, d, Infos{_, l}}:
-      Loop.round(l, Nm.Name.same(Cd.Def.name(d), k), k, ds, xs, t)
+      Loop.round(l, Sd.Name.is_eq(Cd.Def.name(d), k), k, ds, xs, t)
 
 # end the state s with a call of the def k with the arguments xs. h: the block of the loop
 def St.self(h: Maybe<&2, Tpl>, +s: St, xs: List<&2, Sym>, k: List<&2, Word(8n)>) -> Act:
@@ -6091,7 +6091,7 @@ def Wish.case(w: Wish, next: Wish -> Wished) -> Wished:
 def Ctx.is_own(cx: Ctx, k: List<&2, Word(8n)>) -> Bool:
   match cx:
     case Ctx{_, d, _}:
-      Nm.Name.same(Cd.Def.name(d), k)
+      Sd.Name.is_eq(Cd.Def.name(d), k)
 
 # c: a code of the def, or of one in place of a call; es: its n values, the last one first; q: how
 # deep to look into other defs

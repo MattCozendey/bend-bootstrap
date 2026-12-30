@@ -8,7 +8,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -110,9 +109,6 @@ def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Val>, -G: Type, -x: Cd.Val, h: R
 # names that compare equal are equal
 def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: R.True(Sd.Name.is_eq(a, b))) -> {a == b : List<&2, Word(8n)>}:
   Np.name.eq(a, b, h)
-
-def same.eq(+a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>, +h: R.True(Nm.Name.same(a, b))) -> {a == b : List<&2, Word(8n)>}:
-  Np.same.eq(a, b, h)
 
 # Parts of values
 # ---------------

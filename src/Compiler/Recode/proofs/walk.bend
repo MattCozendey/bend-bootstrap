@@ -4,6 +4,7 @@
 # When Same.code takes d for c, d goes as c.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -29,7 +30,6 @@ import ./write.bend as Wt
 import ./pick.bend as Pk
 import ./end.bend as En
 import ./last.bend as La
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/proofs/same.bend as Sam
 
@@ -45,7 +45,7 @@ def sp3(+a: Bool, +b: Bool, -c: Bool, -R: Type, +h: Q.T(a && (b && c)), k: @+ha:
 def sp4(+a: Bool, +b: Bool, +c: Bool, -d: Bool, -R: Type, +h: Q.T(a && (b && (c && d))), k: @+ha: Q.T(a) -> @+hb: Q.T(b) -> @+hc: Q.T(c) -> @+hd: Q.T(d) -> R) -> R:
   sp3(b, c, d, R, K.and.r(a, b && (c && d), h), +hb => +hc => +hd => k(K.and.l(a, b && (c && d), h), hb, hc, hd))
 
-def kh(+ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +inv: Kn.Inv(ls, m, ks, e, g), +a: Fl.Atom, +a1: Fl.Atom, +h: Q.T(Rc.Atom.is(ls, a, a1))) -> Kn.Held(a, a1, e, g):
+def kh(+ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +inv: Kn.Inv(ls, m, ks, e, g), +a: Fl.Atom, +a1: Fl.Atom, +h: Q.T(Rc.Atom.is(ls, a, a1))) -> Kn.Held(e, a, g, a1):
   Kn.held(ls, a, a1, e, g, Kn.inv.ls(ls, m, ks, e, g, inv), h)
 
 def i.push(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +f: Nt.Fn, +l: Y.Atms(), +c: Fl.Code, +d0: Fl.Code, ihc: Sa.Ih(p, c), +h: Q.T(Rc.Is.push(ls, f, l, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks)))) -> Rn.Seg(p, St.At(Fl.Code.push{f, l, c}, e, F), St.At(d0, g, F)):
@@ -92,8 +92,8 @@ def i.rfl(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +
 def i.mat(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +a: Fl.Atom, +k: List<&2, Word(8n)>, +c: Fl.Code, +d: Fl.Code, +d0: Fl.Code, ihc: Sa.Ih(p, c), ihd: Sa.Ih(p, d), +h: Q.T(Rc.Is.mat(ls, a, k, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks))))) -> Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(d0, g, F)):
   sp3(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(d0, g, F)), h, +hp => +hc0 => +hd0 =>
     Is.mat(d0, ls, a, k, D => (@hc: Q.T(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(D), ls, m, ks)) -> @hd: Q.T(Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(D), ls, m, ks)) -> Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(D, g, F))), hp, +a1 => +k1 => +c2 => +d2 => +t0 => hc => hd =>
-      sp2(Rc.Atom.is(ls, a, a1), Nm.Name.same(k, k1), Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(Fl.Code.mat{a1, k1, c2, d2}, g, F)), t0, +ta => +tk =>
-        %Np.same.eq(k, k1, tk) : Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(Fl.Code.mat{a1, _, c2, d2}, g, F))
+      sp2(Rc.Atom.is(ls, a, a1), Sd.Name.is_eq(k, k1), Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(Fl.Code.mat{a1, k1, c2, d2}, g, F)), t0, +ta => +tk =>
+        %Np.name.eq(k, k1, tk) : Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), St.At(Fl.Code.mat{a1, _, c2, d2}, g, F))
         In.mat(p, ls, m, ks, e, g, F, inv, a, a1, k, c, c2, d, d2, kh(ls, m, ks, e, g, inv, a, a1, ta), Sa.go(p, c, c2, ls, m, ks, ihc, hc), Sa.go(p, d, d2, ls, m, ks, ihd, hd))))(hc0)(hd0))
 
 def i.norm(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +a: Fl.Atom, +c: Fl.Code, +d0: Fl.Code, ihc: Sa.Ih(p, c), +h: Q.T(Rc.Is.norm(ls, a, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks)))) -> Rn.Seg(p, St.At(Fl.Code.norm{a, c}, e, F), St.At(d0, g, F)):
@@ -104,8 +104,8 @@ def i.norm(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, 
 def i.arm(+p: Js.Twin, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +a: Fl.Atom, +k: List<&2, Word(8n)>, +n0: Nat, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, +d0: Fl.Code, ihc: Sa.Ih(p, c), iho: Sa.Ih(p, o), ihd: Sa.Ih(p, d), +h: Q.T(Rc.Is.arm(ls, a, k, n0, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks)))))) -> Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(d0, g, F)):
   sp4(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks), Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(d0, g, F)), h, +hp => +hc0 => +ho0 => +hd0 =>
     Is.arm(d0, ls, a, k, n0, D => (@hc: Q.T(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(D), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks)) -> @ho: Q.T(Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(D), ls, m, ks)) -> @hd: Q.T(Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(D), ls, m, ks)) -> Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(D, g, F))), hp, +a1 => +k1 => +n01 => +c2 => +o2 => +d2 => +t0 => hc => ho => hd =>
-      sp3(Rc.Atom.is(ls, a, a1), Nm.Name.same(k, k1), Nat.is_eq(n0, n01), Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(Fl.Code.arm{a1, k1, n01, c2, o2, d2}, g, F)), t0, +ta => +tk => +tn =>
-        %Np.same.eq(k, k1, tk) : Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(Fl.Code.arm{a1, _, n01, c2, o2, d2}, g, F))
+      sp3(Rc.Atom.is(ls, a, a1), Sd.Name.is_eq(k, k1), Nat.is_eq(n0, n01), Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(Fl.Code.arm{a1, k1, n01, c2, o2, d2}, g, F)), t0, +ta => +tk => +tn =>
+        %Np.name.eq(k, k1, tk) : Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(Fl.Code.arm{a1, _, n01, c2, o2, d2}, g, F))
         %K.eq.nat(n0, n01, tn) : Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), St.At(Fl.Code.arm{a1, k, _, c2, o2, d2}, g, F))
         In.arm(p, ls, m, ks, e, g, F, inv, a, a1, k, n0, c, c2, o, o2, d, d2, kh(ls, m, ks, e, g, inv, a, a1, ta), Sa.go(p, c, c2, Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks, ihc, hc), Sa.go(p, o, o2, ls, m, ks, iho, ho), Sa.go(p, d, d2, ls, m, ks, ihd, hd))))(hc0)(ho0)(hd0))
 
@@ -263,8 +263,7 @@ def walk(c0: Fl.Code, t: Rc.Mode, +p: Js.Twin, +ok: En.Ok(p), +d0: Fl.Code, +ls:
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       Wt.put(p, c, d, (+t1 => +d1 => +l1 => +m1 => +k1 => +e1 => +g1 => +F1 => +s1 => +h1 => +r1 => walk(c, t1, p, ok, d1, l1, m1, k1, e1, g1, F1, s1, h1, r1)), (+t1 => +d1 => +l1 => +m1 => +k1 => +e1 => +g1 => +F1 => +s1 => +h1 => +r1 => walk(d, t1, p, ok, d1, l1, m1, k1, e1, g1, F1, s1, h1, r1)), a, b, b2, x, v9, a9, x9, n9, s9, i9, l9, f9, zs, z, d0, ls, m, ks, e, g, F, s0, h, rr)
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
-      +R = Rn.Seg(p, St.At(Fl.Code.put{a, b, b2, x, c, d}, e, F), s0)
-      sp3(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), False{}, Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), R, h, _ => +hf => _ => K.ff(R, hf))
+      sp3(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), False{}, Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), Rn.Seg(p, St.At(Fl.Code.put{a, b, b2, x, c, d}, e, F), s0), h, _ => +hf => _ => K.ff(Rn.Seg(p, St.At(Fl.Code.put{a, b, b2, x, c, d}, e, F), s0), hf))
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{+v9, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       K.ff(Rn.Seg(p, St.At(Fl.Code.put{a, b, b2, x, c, d}, e, F), s0), h)
     case Fl.Code.ret{+a} t0:

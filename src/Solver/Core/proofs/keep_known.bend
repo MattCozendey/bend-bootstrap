@@ -149,15 +149,15 @@ def change_has(v: Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, -gone: Maybe<&2,
     case Some{O.One{+s, +shown, False{}}}: K.ff(Ctx.Is(O.One.stands(O.One.change(Some{O.One{s, shown, False{}}}, n, typed, True{}, gone))), h)
     case None{}: K.ff(Ctx.Is(False{}), h)
 
-def node_same(b: Bool, -j: R.Name(), -k: R.Name(), h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Nm.Name.same(j, k) == True{} : Bool}:
+def node_same(b: Bool, -j: R.Name(), -k: R.Name(), h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Sd.Name.is_eq(j, k) == True{} : Bool}:
   match b:
     case True{}: h
-    case False{}: K.ff({Nm.Name.same(j, k) == True{} : Bool}, h)
+    case False{}: K.ff({Sd.Name.is_eq(j, k) == True{} : Bool}, h)
 
 def change_step(has: Bool, zero: Bool, +i: U32, +j: R.Name(), +v: Maybe<&2, O.One>, -lo: Unit -> Maybe<&2, O.One>, -hi: Unit -> Maybe<&2, O.One>, -lo2: Unit -> Maybe<&2, O.One>, -hi2: Unit -> Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>, +h: U32, +k: R.Name(), eh: {Nm.Node.has(i, j, h, k) == has : Bool}, hf: Ctx.Is(O.Kept.far(gone, k)), l: Ctx.Is(O.One.stands(lo(Unit{}))) -> Ctx.Is(O.One.stands(lo2(Unit{}))), r: Ctx.Is(O.One.stands(hi(Unit{}))) -> Ctx.Is(O.One.stands(hi2(Unit{}))), x: Ctx.Is(O.One.stands(Nm.Find.if(O.One, has, zero, v, lo, hi)))) -> Ctx.Is(O.One.stands(Nm.Find.if(O.One, has, zero, O.One.change(v, n, typed, O.Kept.far(gone, j), gone), lo2, hi2))):
   match has zero:
     case True{} _:
-      +ej = Np.same.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh))
+      +ej = Np.name.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh))
       %Equal.sym(R.Name(), j, k, ej) : Ctx.Is(O.One.stands(O.One.change(v, n, typed, O.Kept.far(gone, _), gone)))
       %Equal.sym(Bool, O.Kept.far(gone, k), True{}, hf) : Ctx.Is(O.One.stands(O.One.change(v, n, typed, _, gone)))
       change_has(v, n, typed, gone, x)

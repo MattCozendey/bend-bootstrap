@@ -532,10 +532,10 @@ def less_step(has: Bool, zero: Bool, +i: U32, +j: Ctx.Name(), +v: Maybe<&2, Bool
   {Nm.Find.if(Bool, has, zero, O.Marks.less.if(Y.Marks.has(j, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, has, zero, v, lo, hi)) : Maybe<&2, Bool>}:
   match has zero:
     case True{} True{}:
-      %Equal.sym(Ctx.Name(), j, k, Np.same.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, True{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, True{}, v, lo, hi)) : Maybe<&2, Bool>}
+      %Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, True{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, True{}, v, lo, hi)) : Maybe<&2, Bool>}
       {==}
     case True{} False{}:
-      %Equal.sym(Ctx.Name(), j, k, Np.same.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, False{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, False{}, v, lo, hi)) : Maybe<&2, Bool>}
+      %Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, False{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, False{}, v, lo, hi)) : Maybe<&2, Bool>}
       {==}
     case False{} True{}:
       l

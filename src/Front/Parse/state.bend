@@ -347,7 +347,7 @@ def Alias.find(al: List<&2, Alias>, +k: X.Bytes) -> Maybe<&2, X.Bytes>:
     case Nil{}:
       None{}
     case Con{Alias{j, ns}, r}:
-      Alias.find.if(Nm.Name.same(j, k), ns, u => Alias.find(r, k))
+      Alias.find.if(Sd.Name.is_eq(j, k), ns, u => Alias.find(r, k))
 
 def World.alias(w: World, k: X.Bytes) -> Maybe<&2, X.Bytes>:
   match w:

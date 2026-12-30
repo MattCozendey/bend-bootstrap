@@ -4,8 +4,8 @@
 # By the structure of the block's code, for any environment whose words are valid.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
-import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -262,9 +262,9 @@ def ctor.ins(l: Nat, +es: List<&2, Nt.Exp>, +k: List<&2, Word(8n)>, +c: Nt.Ins, 
     case 0n:
       ctor.ok(Nt.Special.of(k), es, k, c, n, y, st, ps, fs, fe, h, hc)
     case 1n:
-      ctor.leaf(Nm.Name.same(k, Sl.Name.leaf()), es, k, c, n, y, st, ps, fs, fe, h, hc)
+      ctor.leaf(Sd.Name.is_eq(k, Sl.Name.leaf()), es, k, c, n, y, st, ps, fs, fe, h, hc)
     case 2n:
-      ctor.node(Nm.Name.same(k, Sl.Name.node()), es, k, c, n, y, st, ps, fs, fe, e, h, hc)
+      ctor.node(Sd.Name.is_eq(k, Sl.Name.node()), es, k, c, n, y, st, ps, fs, fe, e, h, hc)
     case 3n+_:
       ctor.ok(Nt.Special.of(k), es, k, c, n, y, st, ps, fs, fe, h, hc)
 

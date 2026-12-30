@@ -5,8 +5,8 @@
 # to the collector.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
-import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/head.bend as Nh
 import ../../Flow/impl.bend as Fl
@@ -201,9 +201,9 @@ def tree.room(+k: List<&2, Word(8n)>, r: Nat) -> {Tree.room(Sl.Tree.of(k, r)) ==
     case 0n:
       {==}
     case 1n:
-      tree.if(Nm.Name.same(k, Sl.Name.leaf()))
+      tree.if(Sd.Name.is_eq(k, Sl.Name.leaf()))
     case 2n:
-      tree.none(Nm.Name.same(k, Sl.Name.node()))
+      tree.none(Sd.Name.is_eq(k, Sl.Name.node()))
     case 3n+_:
       {==}
 

@@ -18,7 +18,6 @@ import ../../../Shared/proofs/order.bend as Ord
 import ../../../Shared/proofs/u32_group.bend as Gr
 import ../../../Program/impl.bend as Pg
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Nmp
 import ../../../Compiler/Native/impl.bend as Nt
 import ../word.bend as Wo
@@ -622,17 +621,16 @@ def may.false.ne(+k: List<&2, Word(8n)>, +t: List<&2, Word(8n)>, hm: {Nt.Special
   Nmp.name.ne(k, t, ek => K.ff(Empty, Equal.trans(Bool, False{}, Nt.Special.may(t), True{},
     (%ek : {False{} == Nt.Special.may(_) : Bool}; Equal.sym(Bool, Nt.Special.may(k), False{}, hm)), ht)))
 
-def same.false(+k: List<&2, Word(8n)>, +t: List<&2, Word(8n)>, e: {Nm.Name.same(k, t) == False{} : Bool}) -> {Sd.Name.is_eq(k, t) == False{} : Bool}:
-  %Nmp.same.is(k, t) : {_ == False{} : Bool}
+def same.false(+k: List<&2, Word(8n)>, +t: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, t) == False{} : Bool}) -> {Sd.Name.is_eq(k, t) == False{} : Bool}:
   e
 
 def special.step(b: Bool, +s: Nt.Special, +t: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, -r: Unit -> Nt.Special,
-  e: {Nm.Name.same(k, t) == b : Bool},
+  e: {Sd.Name.is_eq(k, t) == b : Bool},
   ht: {k == t : List<&2, Word(8n)>} -> SpecialIs(s, k),
   hf: {Sd.Name.is_eq(k, t) == False{} : Bool} -> SpecialIs(r(Unit{}), k)) -> SpecialIs(Nt.Special.if(b, s, r), k):
   match b e:
     case True{} e0:
-      ht(Nmp.same.eq(k, t, e0))
+      ht(Nmp.name.eq(k, t, e0))
     case False{} e0:
       hf(same.false(k, t, e0))
 
@@ -645,19 +643,19 @@ def special.pick.is(may: Bool, +k: List<&2, Word(8n)>, +hm: {Nt.Special.may(k) =
          (may.false.ne(k, Pg.Program.name.wcon(), hm0, {==}),
           may.false.ne(k, Nt.Name.u32(), hm0, {==})))))
     case True{} _:
-      special.step(Nm.Name.same(k, Nt.Name.zero()), Nt.Special.zero{}, Nt.Name.zero(), k,
-        u => Nt.Special.if(Nm.Name.same(k, Nt.Name.succ()), Nt.Special.succ{}, u2 => Nt.Special.if(Nm.Name.same(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u3 => Nt.Special.if(Nm.Name.same(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u4 => Nt.Special.if(Nm.Name.same(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{})))),
+      special.step(Sd.Name.is_eq(k, Nt.Name.zero()), Nt.Special.zero{}, Nt.Name.zero(), k,
+        u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.succ()), Nt.Special.succ{}, u2 => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u3 => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u4 => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{})))),
         {==}, q => q, f0 =>
-        special.step(Nm.Name.same(k, Nt.Name.succ()), Nt.Special.succ{}, Nt.Name.succ(), k,
-          u2 => Nt.Special.if(Nm.Name.same(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u3 => Nt.Special.if(Nm.Name.same(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u4 => Nt.Special.if(Nm.Name.same(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{}))),
+        special.step(Sd.Name.is_eq(k, Nt.Name.succ()), Nt.Special.succ{}, Nt.Name.succ(), k,
+          u2 => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u3 => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u4 => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{}))),
           {==}, q => q, f1 =>
-          special.step(Nm.Name.same(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, Pg.Program.name.wnil(), k,
-            u3 => Nt.Special.if(Nm.Name.same(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u4 => Nt.Special.if(Nm.Name.same(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{})),
+          special.step(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, Pg.Program.name.wnil(), k,
+            u3 => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u4 => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{})),
             {==}, q => q, f2 =>
-            special.step(Nm.Name.same(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, Pg.Program.name.wcon(), k,
-              u4 => Nt.Special.if(Nm.Name.same(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{}),
+            special.step(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, Pg.Program.name.wcon(), k,
+              u4 => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u5 => Nt.Special.none{}),
               {==}, q => q, f3 =>
-              special.step(Nm.Name.same(k, Nt.Name.u32()), Nt.Special.u32{}, Nt.Name.u32(), k, u5 => Nt.Special.none{},
+              special.step(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, Nt.Name.u32(), k, u5 => Nt.Special.none{},
                 {==}, q => q, f4 => (f0, (f1, (f2, (f3, f4)))))))))
 
 def special.of.is(+k: List<&2, Word(8n)>) -> SpecialIs(Nt.Special.of(k), k):

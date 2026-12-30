@@ -2,6 +2,7 @@
 # ======================================================
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
@@ -33,7 +34,6 @@ import ./gc_kept.bend as Ke
 import ./arr_kept.bend as Ak
 import ./gc_input.bend as Gin
 import ./gc_bytes.bend as By
-import ../../Names/impl.bend as Nm
 
 # A word holds a tree as in gc_spec.bend, where flat arrays can stand for some parts of the
 # tree. The names and the laws are those of gc_spec.bend and gc_heap.bend.
@@ -360,7 +360,7 @@ def keeps.trans(+m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.
 def Cell.is_solid(t: Nt.Cell) -> Bool:
   match t:
     case Nt.Cell.ctor{+k, +n}:
-      Bool.not(Nm.Name.same(k, Sl.Name.leaf()) && Nat.is_eq(n, 1n)) && Bool.not(Nm.Name.same(k, Sl.Name.node()) && Nat.is_eq(n, 2n))
+      Bool.not(Sd.Name.is_eq(k, Sl.Name.leaf()) && Nat.is_eq(n, 1n)) && Bool.not(Sd.Name.is_eq(k, Sl.Name.node()) && Nat.is_eq(n, 2n))
     case _:
       True{}
 

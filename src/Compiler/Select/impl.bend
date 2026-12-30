@@ -2,7 +2,6 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
-import ../Names/impl.bend as Nm
 import ../Code/impl.bend as Cd
 import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
@@ -352,9 +351,9 @@ def Name.node() -> List<&2, Word(8n)>:
 def Tree.of(k: List<&2, Word(8n)>, r: Nat) -> Tree:
   match r:
     case 1n:
-      Tree.if(Nm.Name.same(k, Name.leaf()), Tree.leaf{})
+      Tree.if(Sd.Name.is_eq(k, Name.leaf()), Tree.leaf{})
     case 2n:
-      Tree.if(Nm.Name.same(k, Name.node()), Tree.node{})
+      Tree.if(Sd.Name.is_eq(k, Name.node()), Tree.node{})
     case _:
       Tree.none{}
 
@@ -367,7 +366,7 @@ def Tree.or(t: Tree, u: Tree) -> Tree:
 
 # the same for a constructor k of any number of fields
 def Tree.named(+k: List<&2, Word(8n)>) -> Tree:
-  Tree.or(Tree.if(Nm.Name.same(k, Name.leaf()), Tree.leaf{}), Tree.if(Nm.Name.same(k, Name.node()), Tree.node{}))
+  Tree.or(Tree.if(Sd.Name.is_eq(k, Name.leaf()), Tree.leaf{}), Tree.if(Sd.Name.is_eq(k, Name.node()), Tree.node{}))
 
 def Exp.one(o: Nt.Op, e: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{o, e, Exp.any()}
@@ -554,7 +553,7 @@ def Arm.is_apart(same: Bool, o: Fl.Code, i: List<&2, Word(8n)>, j: List<&2, Word
     case True{}:
       Code.is_stuck(o)
     case False{}:
-      Bool.not(Nm.Name.same(i, j))
+      Bool.not(Sd.Name.is_eq(i, j))
 
 # whether c has no result when a is a constructor of the name j whose number of fields is not r;
 # n: how many cases it looks at
@@ -763,7 +762,7 @@ def Atom.same(a: Fl.Atom, b: Fl.Atom) -> Bool:
     case Fl.Atom.loc{i} Fl.Atom.loc{j}:
       Nat.is_eq(i, j)
     case Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}} Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.nil{}}}:
-      Nm.Name.same(j, k)
+      Sd.Name.is_eq(j, k)
     case Fl.Atom.imm{Fl.Val.nat{m}} Fl.Atom.imm{Fl.Val.nat{n}}:
       Nat.is_eq(m, n)
     case Fl.Atom.imm{Fl.Val.u32{x}} Fl.Atom.imm{Fl.Val.u32{y}}:
@@ -796,7 +795,7 @@ def Prim.same(p: Nt.Prim, q: Nt.Prim) -> Bool:
 def Op.same(o: Fl.Op, p: Fl.Op) -> Bool:
   match o p:
     case Fl.Op.ctor{j, as} Fl.Op.ctor{k, bs}:
-      Nm.Name.same(j, k) && Atoms.same(as, bs)
+      Sd.Name.is_eq(j, k) && Atoms.same(as, bs)
     case Fl.Op.prim{p1, a, b} Fl.Op.prim{q1, c, d}:
       Prim.same(p1, q1) && (Atom.same(a, c) && Atom.same(b, d))
     case Fl.Op.pick{Nt.Rel.lt{}, a, b, x, y} Fl.Op.pick{Nt.Rel.lt{}, c, d, z, w}:
@@ -816,7 +815,7 @@ def Code.same(c: Fl.Code, d: Fl.Code) -> Bool:
     case Fl.Code.norm{a, c2} Fl.Code.norm{b, d2}:
       Atom.same(a, b) && Code.same(c2, d2)
     case Fl.Code.arm{a, j, m, h, o, e} Fl.Code.arm{b, k, n, h2, o2, e2}:
-      Atom.same(a, b) && (Nm.Name.same(j, k) && (Nat.is_eq(m, n) && (Code.same(h, h2) && (Code.same(o, o2) && Code.same(e, e2)))))
+      Atom.same(a, b) && (Sd.Name.is_eq(j, k) && (Nat.is_eq(m, n) && (Code.same(h, h2) && (Code.same(o, o2) && Code.same(e, e2)))))
     case Fl.Code.num{Nt.Num.u32{}, a, h, m} Fl.Code.num{Nt.Num.u32{}, b, h2, m2}:
       Atom.same(a, b) && (Code.same(h, h2) && Code.same(m, m2))
     case Fl.Code.test{Nt.Rel.eq{}, a, b, h, m} Fl.Code.test{Nt.Rel.eq{}, c1, d1, h2, m2}:
@@ -1330,7 +1329,7 @@ def Sym.code(s: Sym, f: List<&2, Word(8n)> -> List<&2, Fl.Atom> -> Fl.Code, g: U
 
 # the case for the constructor j of the atoms as
 def Arm.code(+j: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +k: List<&2, Word(8n)>, r: Nat, h: List<&2, Sym> -> Fl.Code, o: Unit -> Fl.Code, m: Unit -> Fl.Code) -> Fl.Code:
-  Arm.pick(Nm.Name.same(j, k), Nat.is_eq(List.length(&2, Fl.Atom, as), r), u => h(Syms.atoms(as)), o, m)
+  Arm.pick(Sd.Name.is_eq(j, k), Nat.is_eq(List.length(&2, Fl.Atom, as), r), u => h(Syms.atoms(as)), o, m)
 
 def Bool.code(b: Bool, h: Unit -> Fl.Code, m: Unit -> Fl.Code) -> Fl.Code:
   match b:

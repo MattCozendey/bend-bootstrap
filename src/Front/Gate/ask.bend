@@ -178,7 +178,7 @@ def Left.put(is_left: Bool, k: List<&2, Word(8n)>, js: Names()) -> Names():
 def Names.left(ds: List<&2, Bk.Def>, js: Names(), bs: List<&2, Word(8n)>) -> Names():
   match ds js bs:
     case Con{Bk.Def{j, _, _, _}, rest} Con{+k, r} Con{b, s}:
-      +same = Nm.Name.same(j, k)
+      +same = Sd.Name.is_eq(j, k)
       Left.put(Bool.and(same, Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 49))), k, Names.left(rest, Left.rest(same, Con{k, r}), s))
     case _ js _:
       js
@@ -189,7 +189,7 @@ def Defs.place(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n: Nat) -> Nat:
     case Nil{}:
       n
     case Con{Bk.Def{j, _, _, _}, rest}:
-      Bool.pick(Unit -> Nat, Nm.Name.same(j, k), u => n, u => Defs.place(rest, k, 1n+n))(Unit{})
+      Bool.pick(Unit -> Nat, Sd.Name.is_eq(j, k), u => n, u => Defs.place(rest, k, 1n+n))(Unit{})
 
 def Names.last(js: Names(), k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match js:

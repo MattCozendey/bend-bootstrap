@@ -37,39 +37,39 @@ def decl.eq(a: I.Decl, b: I.Decl, +h: {R.Decl.is_eq(a, b) == True{} : Bool}) -> 
       %Np.name.eq(k, j, h) : {I.Decl{k, False{}} == I.Decl{_, False{}} : I.Decl}
       {==}
     case I.Decl{k, True{}} I.Decl{j, False{}}:
-      Np.ft({I.Decl{k, True{}} == I.Decl{j, False{}} : I.Decl}, h)
+      K.ff({I.Decl{k, True{}} == I.Decl{j, False{}} : I.Decl}, h)
     case I.Decl{k, False{}} I.Decl{j, True{}}:
-      Np.ft({I.Decl{k, False{}} == I.Decl{j, True{}} : I.Decl}, h)
+      K.ff({I.Decl{k, False{}} == I.Decl{j, True{}} : I.Decl}, h)
 
 def decls.eq.ok(a: List<&2, I.Decl>, b: List<&2, I.Decl>, ok: Bool, h: {R.Decls.is_eq.go(a, b, ok) == True{} : Bool}) -> {ok == True{} : Bool}:
   match a b ok:
     case _ _ True{}:
       {==}
     case Nil{} Nil{} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
     case Nil{} Con{_, _} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
     case Con{_, _} Nil{} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
     case Con{_, _} Con{_, _} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
 
 def decls.eq.go(a: List<&2, I.Decl>, b: List<&2, I.Decl>, ok: Bool, +h: {R.Decls.is_eq.go(a, b, ok) == True{} : Bool}) -> {a == b : List<&2, I.Decl>}:
   match a b ok:
     case Nil{} Nil{} False{}:
-      Np.ft({Nil{} == Nil{} : List<&2, I.Decl>}, h)
+      K.ff({Nil{} == Nil{} : List<&2, I.Decl>}, h)
     case Nil{} Con{e, q} False{}:
-      Np.ft({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
+      K.ff({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
     case Con{d, r} Nil{} False{}:
-      Np.ft({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
+      K.ff({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
     case Con{d, r} Con{e, q} False{}:
-      Np.ft({Con{d, r} == Con{e, q} : List<&2, I.Decl>}, h)
+      K.ff({Con{d, r} == Con{e, q} : List<&2, I.Decl>}, h)
     case Nil{} Nil{} True{}:
       {==}
     case Nil{} Con{e, q} True{}:
-      Np.ft({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
+      K.ff({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
     case Con{d, r} Nil{} True{}:
-      Np.ft({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
+      K.ff({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
     case Con{+d, +r} Con{+e, +q} True{}:
       +hd = decl.eq(d, e, decls.eq.ok(r, q, R.Decl.is_eq(d, e), h))
       +hr = decls.eq.go(r, q, R.Decl.is_eq(d, e), h)
@@ -84,26 +84,26 @@ def items.same.ok(ys: List<&2, I.Item>, xs: List<&2, I.Item>, ok: Bool, h: {R.It
     case _ _ True{}:
       {==}
     case Nil{} Nil{} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
     case Nil{} Con{_, _} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
     case Con{I.Item{_, _}, _} Nil{} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
     case Con{I.Item{_, _}, _} Con{I.Item{_, _}, _} False{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      K.ff({False{} == True{} : Bool}, h)
 
 def items.same.tail(ys: List<&2, I.Item>, xs: List<&2, I.Item>, ok: Bool, h: {R.Items.same.go(ys, xs, ok) == True{} : Bool}) -> {R.Items.same(ys, xs) == True{} : Bool}:
   match ys xs ok:
     case _ _ True{}:
       h
     case Nil{} Nil{} False{}:
-      Np.ft({R.Items.same(Nil{}, Nil{}) == True{} : Bool}, h)
+      K.ff({R.Items.same(Nil{}, Nil{}) == True{} : Bool}, h)
     case Nil{} Con{x, q} False{}:
-      Np.ft({R.Items.same(Nil{}, Con{x, q}) == True{} : Bool}, h)
+      K.ff({R.Items.same(Nil{}, Con{x, q}) == True{} : Bool}, h)
     case Con{I.Item{a, ds}, r} Nil{} False{}:
-      Np.ft({R.Items.same(Con{I.Item{a, ds}, r}, Nil{}) == True{} : Bool}, h)
+      K.ff({R.Items.same(Con{I.Item{a, ds}, r}, Nil{}) == True{} : Bool}, h)
     case Con{I.Item{a, ds}, r} Con{I.Item{b, es}, q} False{}:
-      Np.ft({R.Items.same(Con{I.Item{a, ds}, r}, Con{I.Item{b, es}, q}) == True{} : Bool}, h)
+      K.ff({R.Items.same(Con{I.Item{a, ds}, r}, Con{I.Item{b, es}, q}) == True{} : Bool}, h)
 
 def items.same.len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +h: {R.Items.same(ys, xs) == True{} : Bool})
   -> {List.length(&2, I.Item, ys) == List.length(&2, I.Item, xs) : Nat}:
@@ -111,9 +111,9 @@ def items.same.len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +h: {R.Items.same
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{I.Item{_, _}, _}:
-      Np.ft({0n == List.length(&2, I.Item, xs) : Nat}, h)
+      K.ff({0n == List.length(&2, I.Item, xs) : Nat}, h)
     case Con{I.Item{_, _}, _} Nil{}:
-      Np.ft({List.length(&2, I.Item, ys) == 0n : Nat}, h)
+      K.ff({List.length(&2, I.Item, ys) == 0n : Nat}, h)
     case Con{I.Item{_, +ds}, +r} Con{I.Item{_, +es}, +q}:
       Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, I.Item, r), List.length(&2, I.Item, q),
         items.same.len(r, q, items.same.tail(r, q, R.Decls.is_eq(ds, es), h)))
@@ -473,9 +473,9 @@ def known.add.same_overwrite(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, P
     case Nil{} Nil{} R.Known{_, _, _, _}:
       {==}
     case Nil{} Con{I.Item{_, _}, _} _:
-      Np.ft({Known.set_refs(b, R.Refs.set(xs, f, R.Known.n(b), first, end, Mb.Known.refs(b))) == R.Known.add(f, first, ns, al, xs, end, b) : R.Known}, hsame)
+      K.ff({Known.set_refs(b, R.Refs.set(xs, f, R.Known.n(b), first, end, Mb.Known.refs(b))) == R.Known.add(f, first, ns, al, xs, end, b) : R.Known}, hsame)
     case Con{I.Item{_, _}, _} Nil{} _:
-      Np.ft({Known.set_refs(R.Known.add(f, first, ns, al, ys, end, b), Mb.Known.refs(R.Known.add(f, first, ns, al, ys, end, b))) == b : R.Known}, hsame)
+      K.ff({Known.set_refs(R.Known.add(f, first, ns, al, ys, end, b), Mb.Known.refs(R.Known.add(f, first, ns, al, ys, end, b))) == b : R.Known}, hsame)
     case Con{I.Item{+aty, +dsy}, +ry} Con{I.Item{+atx, +dsx}, +rx} R.Known{+decls, +refs, +n, +ok}:
       +hds = decls.eq(dsy, dsx, items.same.ok(ry, rx, R.Decls.is_eq(dsy, dsx), hsame))
       +hsr = items.same.tail(ry, rx, R.Decls.is_eq(dsy, dsx), hsame)
@@ -589,7 +589,7 @@ def edges.drop.in(xs: List<&2, I.Item>, +i: U32, +t: Tr.Tree<Maybe<&2, List<&2, 
   match xs:
     case Nil{}:
       +hlt0 : {U32.is_lt(k, i) == True{} : Bool} = (%Oi.u32.add_zero(i) : {U32.is_lt(k, _) == True{} : Bool}; hlt)
-      Np.ft({Tr.Tree.get(~List<&2, U32>, t, k) == None{} : Maybe<&2, List<&2, U32>>},
+      K.ff({Tr.Tree.get(~List<&2, U32>, t, k) == None{} : Maybe<&2, List<&2, U32>>},
         Equal.trans(Bool, False{}, U32.is_lt(k, i), True{}, Equal.sym(Bool, U32.is_lt(k, i), False{}, Q.le.not(i, k, hge)), hlt0))
     case Con{_, +r}:
       +hi = K.and.l(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)

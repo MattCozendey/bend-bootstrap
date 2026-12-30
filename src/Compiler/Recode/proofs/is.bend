@@ -2,7 +2,7 @@
 # =====================================================
 
 import Base
-import ../../Names/impl.bend as Nm
+import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as V
@@ -34,13 +34,13 @@ def data(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, -G: Fl.Code -> Type, h: Q.T
 def rfl(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, -G: Fl.Code -> Type, h: Q.T(Rc.Is.rfl(ls, a, d0)), k: @+a1: Fl.Atom -> @+c2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1)) -> G(Fl.Code.rfl{a1, c2})) -> G(d0):
   V.code.at(7n, d0, z => Rc.Is.rfl(ls, a, z), G, h, {==}, k)
 
-def mat(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +j: List<&2, Word(8n)>, -G: Fl.Code -> Type, h: Q.T(Rc.Is.mat(ls, a, j, d0)), k: @+a1: Fl.Atom -> @+k1: List<&2, Word(8n)> -> @+c2: Fl.Code -> @+d2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1) && (Nm.Name.same(j, k1))) -> G(Fl.Code.mat{a1, k1, c2, d2})) -> G(d0):
+def mat(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +j: List<&2, Word(8n)>, -G: Fl.Code -> Type, h: Q.T(Rc.Is.mat(ls, a, j, d0)), k: @+a1: Fl.Atom -> @+k1: List<&2, Word(8n)> -> @+c2: Fl.Code -> @+d2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1) && (Sd.Name.is_eq(j, k1))) -> G(Fl.Code.mat{a1, k1, c2, d2})) -> G(d0):
   V.code.at(8n, d0, z => Rc.Is.mat(ls, a, j, z), G, h, {==}, k)
 
 def norm(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, -G: Fl.Code -> Type, h: Q.T(Rc.Is.norm(ls, a, d0)), k: @+a1: Fl.Atom -> @+c2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1)) -> G(Fl.Code.norm{a1, c2})) -> G(d0):
   V.code.at(9n, d0, z => Rc.Is.norm(ls, a, z), G, h, {==}, k)
 
-def arm(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +j: List<&2, Word(8n)>, +n0: Nat, -G: Fl.Code -> Type, h: Q.T(Rc.Is.arm(ls, a, j, n0, d0)), k: @+a1: Fl.Atom -> @+k1: List<&2, Word(8n)> -> @+n01: Nat -> @+c2: Fl.Code -> @+o2: Fl.Code -> @+d2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1) && (Nm.Name.same(j, k1) && (Nat.is_eq(n0, n01)))) -> G(Fl.Code.arm{a1, k1, n01, c2, o2, d2})) -> G(d0):
+def arm(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +j: List<&2, Word(8n)>, +n0: Nat, -G: Fl.Code -> Type, h: Q.T(Rc.Is.arm(ls, a, j, n0, d0)), k: @+a1: Fl.Atom -> @+k1: List<&2, Word(8n)> -> @+n01: Nat -> @+c2: Fl.Code -> @+o2: Fl.Code -> @+d2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1) && (Sd.Name.is_eq(j, k1) && (Nat.is_eq(n0, n01)))) -> G(Fl.Code.arm{a1, k1, n01, c2, o2, d2})) -> G(d0):
   V.code.at(10n, d0, z => Rc.Is.arm(ls, a, j, n0, z), G, h, {==}, k)
 
 def more(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, -G: Fl.Code -> Type, h: Q.T(Rc.Is.more(ls, a, d0)), k: @+a1: Fl.Atom -> @+c2: Fl.Code -> @+d2: Fl.Code -> @+t0: Q.T(Rc.Atom.is(ls, a, a1)) -> G(Fl.Code.more{a1, c2, d2})) -> G(d0):

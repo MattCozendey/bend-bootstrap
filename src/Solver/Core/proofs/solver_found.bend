@@ -47,15 +47,15 @@ def claim_eq(a: D.Claim, b: D.Claim, e: {D.Claim.is_eq(a, b) == True{} : Bool}) 
     case D.Claim.True{} D.Claim.True{}:
       {==}
     case D.Claim.Proven{} D.Claim.True{}:
-      Np.ft({D.Claim.Proven{} == D.Claim.True{} : D.Claim}, e)
+      K.ff({D.Claim.Proven{} == D.Claim.True{} : D.Claim}, e)
     case D.Claim.True{} D.Claim.Proven{}:
-      Np.ft({D.Claim.True{} == D.Claim.Proven{} : D.Claim}, e)
+      K.ff({D.Claim.True{} == D.Claim.Proven{} : D.Claim}, e)
 
 def position_eq(p: D.Position, q: D.Position, +e: {D.Position.is_eq(p, q) == True{} : Bool}) -> {p == q : D.Position}:
   match p q:
     case D.Position{+k, +c} D.Position{+n, +d}:
-      %Np.name.eq(k, n, Np.and.l(Sd.Name.is_eq(k, n), D.Claim.is_eq(c, d), e)) : {D.Position{k, c} == D.Position{_, d} : D.Position}
-      %claim_eq(c, d, Np.and.r(Sd.Name.is_eq(k, n), D.Claim.is_eq(c, d), e)) : {D.Position{k, c} == D.Position{k, _} : D.Position}
+      %Np.name.eq(k, n, K.and.l(Sd.Name.is_eq(k, n), D.Claim.is_eq(c, d), e)) : {D.Position{k, c} == D.Position{_, d} : D.Position}
+      %claim_eq(c, d, K.and.r(Sd.Name.is_eq(k, n), D.Claim.is_eq(c, d), e)) : {D.Position{k, c} == D.Position{k, _} : D.Position}
       {==}
 
 def Position.k(p: D.Position) -> Name():
@@ -265,9 +265,9 @@ def all_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +j: Nam
   match b:
     case True{}:
       %Np.name.eq(k, j, eb) : {V.Parts.has(ps, _) == True{} : Bool}
-      Np.and.l(V.Parts.has(ps, k), V.Parts.all(rest, ps), all)
+      K.and.l(V.Parts.has(ps, k), V.Parts.all(rest, ps), all)
     case False{}:
-      ih(Np.and.r(V.Parts.has(ps, k), V.Parts.all(rest, ps), all), h)
+      ih(K.and.r(V.Parts.has(ps, k), V.Parts.all(rest, ps), all), h)
 
 def all_has(ks: Names(), +ps: List<&2, V.Part>, +j: Name(), +all: {V.Parts.all(ks, ps) == True{} : Bool}, h: Has(ks, j)) -> {V.Parts.has(ps, j) == True{} : Bool}:
   match ks:
@@ -410,9 +410,9 @@ def known_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +os: 
   match b:
     case True{}:
       %Np.name.eq(k, j, eb) : {Bool.or(V.Parts.has(ps, _), O.Ones.has(os, _)) == True{} : Bool}
-      Np.and.l(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os), all)
+      K.and.l(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os), all)
     case False{}:
-      ih(Np.and.r(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os), all), h)
+      ih(K.and.r(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os), all), h)
 
 # each name of the question is in a part, or has a 1 that stands
 def known_has(ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, +j: Name(), +all: {V.Known.all(ks, ps, os) == True{} : Bool}, h: Has(ks, j)) -> {Bool.or(V.Parts.has(ps, j), O.Ones.has(os, j)) == True{} : Bool}:

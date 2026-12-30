@@ -9,7 +9,6 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
@@ -196,7 +195,7 @@ def when.yes(b: Bool, +m: Maybe<&2, Fl.Val>, +x: Fl.Val, h: {Fl.Val.when(b, m) =
       E.none.at(K.P2(W.T(False{}), {m == Some{x} : E.Mv()}), x, h)
 
 def name.is(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: W.T(Sd.Name.is_eq(j, k))) -> {j == k : List<&2, Word(8n)>}:
-  Np.same.eq(j, k, (%Equal.sym(Bool, Nm.Name.same(j, k), Sd.Name.is_eq(j, k), Np.same.is(j, k)) : {_ == True{} : Bool}; h))
+  Np.name.eq(j, k, h)
 
 def map.l(m: Maybe<&2, Fl.Val>, +o: Fl.Val, +x: Fl.Val, h: {Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, o), m) == Some{x} : E.Mv()}) -> Hp.Ex(Fl.Val, +y => K.P2({m == Some{y} : E.Mv()}, {W.Node(y, o) == x : Fl.Val})):
   match m:

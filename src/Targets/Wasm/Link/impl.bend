@@ -222,7 +222,7 @@ def Home.same(h: Nt.Home, i: Nt.Home) -> Bool:
     case Nt.Home.rt{} Nt.Home.rt{}:
       True{}
     case Nt.Home.def{s, j} Nt.Home.def{t, k}:
-      Same.if(Nt.Side.is_eq(s, t), u => Nm.Name.same(j, k))
+      Same.if(Nt.Side.is_eq(s, t), u => Sd.Name.is_eq(j, k))
     case _ _:
       False{}
 

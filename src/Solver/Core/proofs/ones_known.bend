@@ -639,18 +639,18 @@ def kept_known(+ds: Ctx.Defs(), +i: Nat, +k: Ctx.Name(), -d: Bk.Def, +nm: {L.Def
 # The ones of a book
 # ------------------
 
-def node_same(b: Bool, -j: Ctx.Name(), -k: Ctx.Name(), h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Nm.Name.same(j, k) == True{} : Bool}:
+def node_same(b: Bool, -j: Ctx.Name(), -k: Ctx.Name(), h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Sd.Name.is_eq(j, k) == True{} : Bool}:
   match b:
     case True{}:
       h
     case False{}:
-      K.ff({Nm.Name.same(j, k) == True{} : Bool}, h)
+      K.ff({Sd.Name.is_eq(j, k) == True{} : Bool}, h)
 
 def find_step(has: Bool, zero: Bool, +i: U32, +j: Ctx.Name(), +v: Maybe<&2, O.One>, -lo: Unit -> Maybe<&2, O.One>, -hi: Unit -> Maybe<&2, O.One>, -ds: Ctx.Defs(), +h: U32, +k: Ctx.Name(), eh: {Nm.Node.has(i, j, h, k) == has : Bool}, o: Sp.One.Ok(ds, j, v), l: Sp.One.Ok(ds, k, lo(Unit{})), r: Sp.One.Ok(ds, k, hi(Unit{}))) ->
   Sp.One.Ok(ds, k, Nm.Find.if(O.One, has, zero, v, lo, hi)):
   match has zero:
     case True{} _:
-      %Np.same.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh)) : Sp.One.Ok(ds, _, v)
+      %Np.name.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh)) : Sp.One.Ok(ds, _, v)
       o
     case False{} True{}:
       l

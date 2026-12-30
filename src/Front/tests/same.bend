@@ -41,7 +41,7 @@ def Def.claims(d: Bk.Def, e: Bk.Def) -> List<&2, Bk.Def>:
 def Def.adds(their: Maybe<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
   match their:
     case Some{+e}:
-      Bool.pick(List<&2, Bk.Def>, Nm.Name.same(Wr.Write.def(e, Nil{}), Wr.Write.def(d, Nil{})), Nil{}, Def.claims(e, d))
+      Bool.pick(List<&2, Bk.Def>, Sd.Name.is_eq(Wr.Write.def(e, Nil{}), Wr.Write.def(d, Nil{})), Nil{}, Def.claims(e, d))
     case None{}:
       [d]
 

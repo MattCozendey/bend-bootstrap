@@ -568,19 +568,19 @@ def sum.prj(+h: Bk.Term) -> {Nat.is_le(Nat.add(256n, Pc.Room(h)), Pc.Room(Bk.Ter
   room.fit(256n, [Pg.Form.size.term(h)], Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Pc.Room(h), Bk.Term.Prj{h}, {==}, {==}, Li.lin([Pg.Form.size.term(h)], Nil{}, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.mul{64n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}, {==}, {==}))
 
 # the name of an array has 5 bytes
-def name.leaf(b: Bool, c: Bool, +k: List<&2, Word(8n)>, +e1: {Nm.Name.same(k, Sl.Name.leaf()) == b : Bool}, +e2: {Nm.Name.same(k, Sl.Name.node()) == c : Bool}) -> {Nat.is_le(By.Tree.cost(Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{}))), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))) == True{} : Bool}:
+def name.leaf(b: Bool, c: Bool, +k: List<&2, Word(8n)>, +e1: {Sd.Name.is_eq(k, Sl.Name.leaf()) == b : Bool}, +e2: {Sd.Name.is_eq(k, Sl.Name.node()) == c : Bool}) -> {Nat.is_le(By.Tree.cost(Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{}))), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))) == True{} : Bool}:
   match b c:
     case True{} _:
-      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.leaf(), Np.same.eq(k, Sl.Name.leaf(), e1)) : {Nat.is_le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _)))) == True{} : Bool}
+      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.leaf(), Np.name.eq(k, Sl.Name.leaf(), e1)) : {Nat.is_le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _)))) == True{} : Bool}
       {==}
     case False{} True{}:
-      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.node(), Np.same.eq(k, Sl.Name.node(), e2)) : {Nat.is_le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _)))) == True{} : Bool}
+      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.node(), Np.name.eq(k, Sl.Name.node(), e2)) : {Nat.is_le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _)))) == True{} : Bool}
       {==}
     case False{} False{}:
       K.le.of_zero(Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k))))
 
 def name.most(+k: List<&2, Word(8n)>) -> {Nat.is_le(By.Tree.cost(Sl.Tree.named(k)), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))) == True{} : Bool}:
-  name.leaf(Nm.Name.same(k, Sl.Name.leaf()), Nm.Name.same(k, Sl.Name.node()), k, {==}, {==})
+  name.leaf(Sd.Name.is_eq(k, Sl.Name.leaf()), Sd.Name.is_eq(k, Sl.Name.node()), k, {==}, {==})
 
 def sum.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(h), Nat.add(By.Tree.cost(Sl.Tree.named(k)), Pc.Room(m)))), Pc.Room(Bk.Term.Mat{k, h, m})) == True{} : Bool}:
   room.fit(576n, [Pg.Form.size.term(h), Pg.Form.size.term(m), List.length(&2, Word(8n), k), By.Tree.cost(Sl.Tree.named(k))], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Nat.add(Pc.Room(h), Nat.add(By.Tree.cost(Sl.Tree.named(k)), Pc.Room(m))), Bk.Term.Mat{k, h, m}, {==}, {==}, Li.lin([Pg.Form.size.term(h), Pg.Form.size.term(m), List.length(&2, Word(8n), k), By.Tree.cost(Sl.Tree.named(k))], [Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.mul{72n, Li.Ex.v{2n}}}}], Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, (name.most(k), {==})))

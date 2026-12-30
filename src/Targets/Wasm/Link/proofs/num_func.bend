@@ -6,7 +6,6 @@
 
 import Base
 import ../../../../Shared/shared.bend as Sd
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
@@ -160,8 +159,8 @@ def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -
     case Nt.Home.def{s, j} Nt.Home.rt{}:
       K.ff({Nt.Home.def{s, j} == Nt.Home.rt{} : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      %side.eq(s, t, first(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{_, k} : Nt.Home}
-      %Np.same.eq(j, k, second(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{s, _} : Nt.Home}
+      %side.eq(s, t, first(Nt.Side.is_eq(s, t), Sd.Name.is_eq(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{_, k} : Nt.Home}
+      %Np.name.eq(j, k, second(Nt.Side.is_eq(s, t), Sd.Name.is_eq(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{s, _} : Nt.Home}
       {==}
 
 def home.refl(h: Nt.Home) -> {Lk.Home.same(h, h) == True{} : Bool}:
@@ -169,8 +168,7 @@ def home.refl(h: Nt.Home) -> {Lk.Home.same(h, h) == True{} : Bool}:
     case Nt.Home.rt{}:
       {==}
     case Nt.Home.def{+s, +k}:
-      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, side.refl(s)) : {Lk.Same.if(_, u => Nm.Name.same(k, k)) == True{} : Bool}
-      %Equal.sym(Bool, Nm.Name.same(k, k), Sd.Name.is_eq(k, k), Np.same.is(k, k)) : {_ == True{} : Bool}
+      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, side.refl(s)) : {Lk.Same.if(_, u => Sd.Name.is_eq(k, k)) == True{} : Bool}
       Np.name.refl(k)
 
 # functions that are equal have the same place in the order

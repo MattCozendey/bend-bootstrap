@@ -6,7 +6,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../Prims/proofs/kit.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
-import ../../Names/impl.bend as Na
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
@@ -129,13 +128,13 @@ def no.name.node(a: Bool, b: Bool, e: {b == False{} : Bool}) -> {Bool.not(a && F
 def solid.of(+k: List<&2, Word(8n)>, n: Nat, e: {Sl.Tree.of(k, n) == Sl.Tree.none{} : Sl.Tree}) -> {Ah.Cell.is_solid(Nt.Cell.ctor{k, n}) == True{} : Bool}:
   match n:
     case 0n:
-      no.name.two(Na.Name.same(k, Sl.Name.leaf()), Na.Name.same(k, Sl.Name.node()))
+      no.name.two(Sd.Name.is_eq(k, Sl.Name.leaf()), Sd.Name.is_eq(k, Sl.Name.node()))
     case 1n:
-      no.name.leaf(Na.Name.same(k, Sl.Name.leaf()), Na.Name.same(k, Sl.Name.node()), is.no(Na.Name.same(k, Sl.Name.leaf()), Sl.Tree.leaf{}, {==}, e))
+      no.name.leaf(Sd.Name.is_eq(k, Sl.Name.leaf()), Sd.Name.is_eq(k, Sl.Name.node()), is.no(Sd.Name.is_eq(k, Sl.Name.leaf()), Sl.Tree.leaf{}, {==}, e))
     case 2n:
-      no.name.node(Na.Name.same(k, Sl.Name.leaf()), Na.Name.same(k, Sl.Name.node()), is.no(Na.Name.same(k, Sl.Name.node()), Sl.Tree.node{}, {==}, e))
+      no.name.node(Sd.Name.is_eq(k, Sl.Name.leaf()), Sd.Name.is_eq(k, Sl.Name.node()), is.no(Sd.Name.is_eq(k, Sl.Name.node()), Sl.Tree.node{}, {==}, e))
     case 3n+_:
-      no.name.two(Na.Name.same(k, Sl.Name.leaf()), Na.Name.same(k, Sl.Name.node()))
+      no.name.two(Sd.Name.is_eq(k, Sl.Name.leaf()), Sd.Name.is_eq(k, Sl.Name.node()))
 
 def kind.eq(+i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +n: Nat, +r: Nat, ij: {i == j : List<&2, Word(8n)>}, nr: {n == r : Nat}, no: {Sl.Tree.of(j, r) == Sl.Tree.none{} : Sl.Tree}) -> {Sl.Tree.of(i, n) == Sl.Tree.none{} : Sl.Tree}:
   %Equal.sym(List<&2, Word(8n)>, i, j, ij) : {Sl.Tree.of(_, n) == Sl.Tree.none{} : Sl.Tree}
@@ -826,7 +825,7 @@ def arm.apart(same: Bool, +only: Bool, +i: List<&2, Word(8n)>, +q: Nat, +r: Nat,
       arm.pass(only, Sd.Name.is_eq(i1, i), i, r, Sl.Exp.seen(Sl.Tree.named(i), ea), z1, Sn.Gen.code(Sl.Code.gen(o, env, k, m)), z3, Sl.Ins.stuck(), n, ls, h, fs, Sk.Seen(Sl.Tree.named(i), w), Sk.seen.exp(Sl.Tree.named(i), h, ea, ls, w, g, named.known(w, i1, r, named)), named.ctor(w, i1, r, i, named), l => named.count(w, i1, r, i, named, l), named.exact.r(w, i1, r, i, named),
         _ => (%Equal.sym(Nt.Ins, Sn.Gen.code(Sl.Code.gen(o, env, k, m)), Sl.Ins.stuck(), stuck.code(o, env, k, m, t)) : {Nt.Ins.run(n, _, ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}; {==}), e3)
     case False{}:
-      +ne = {(%Equal.sym(List<&2, Word(8n)>, i1, j, ij) : {Sd.Name.is_eq(_, i) == False{} : Bool}; Np.name.sym(i, j, (%Np.same.is(i, j) : {_ == False{} : Bool}; not.false(Na.Name.same(i, j), t) : {Sd.Name.is_eq(i, j) == False{} : Bool}))) : {Sd.Name.is_eq(i1, i) == False{} : Bool}}
+      +ne = {(%Equal.sym(List<&2, Word(8n)>, i1, j, ij) : {Sd.Name.is_eq(_, i) == False{} : Bool}; Np.name.sym(i, j, (not.false(Sd.Name.is_eq(i, j), t) : {Sd.Name.is_eq(i, j) == False{} : Bool}))) : {Sd.Name.is_eq(i1, i) == False{} : Bool}}
       arm.pass(only, False{}, i, q, Sl.Exp.seen(Sl.Tree.named(i), ea), z1, Sn.Gen.code(Sl.Code.gen(o, env, k, m)), z3, Sl.Ins.stuck(), n, ls, h, fs, Sk.Seen(Sl.Tree.named(i), w), Sk.seen.exp(Sl.Tree.named(i), h, ea, ls, w, g, named.known(w, i1, r, named)), (%ne : {Nt.Test.run(Nt.Test.ctor{i}, Sk.Seen(Sl.Tree.named(i), w), Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; named.ctor(w, i1, r, i, named)), l => K.ff({Nt.Test.run(Nt.Test.count{i, q}, Sk.Seen(Sl.Tree.named(i), w), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, l), named.exact(w, i1, r, i, q, ne, named),
         l => K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(o, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, l), e3)
 

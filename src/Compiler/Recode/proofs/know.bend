@@ -4,9 +4,9 @@
 # e: the values of the old code; g: those of the new one.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -229,7 +229,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls
   V.op.diag(o, p, o0 => p0 => Rc.Op.is(ls, o0, p0), o0 => p0 => Ops(o0, p0, e, g), t, {==},
     +q0 => +a0 => +b0 => +q1 => +a1 => +b1 => +t0 => ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0)), Equal.cong(Bk.Quan, Fl.Op, z => Fl.Op.tup{z, a1, b1}, q0, q1, Q.quan.eq(q0, q1, K.and.l(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0))))),
     +a0 => +b0 => +a1 => +b1 => +t0 => ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, t0), {==})),
-    +k0 => +l0 => +k1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(List<&2, Word(8n)>, Fl.Op, z => Fl.Op.ctor{z, l1}, k0, k1, Np.same.eq(k0, k1, K.and.l(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t0))))),
+    +k0 => +l0 => +k1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Sd.Name.is_eq(k0, k1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(List<&2, Word(8n)>, Fl.Op, z => Fl.Op.ctor{z, l1}, k0, k1, Np.name.eq(k0, k1, K.and.l(Sd.Name.is_eq(k0, k1), Rc.Atoms.are(ls, l0, l1), t0))))),
     +f0 => +l0 => +f1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.fun{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0))))),
     +f0 => +l0 => +f1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.exp{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0))))),
     +p0 => +a0 => +b0 => +p1 => +a1 => +b1 => +t0 => ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Rc.Prim.same(p0, p1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0)), Equal.cong(Nt.Prim, Fl.Op, z => Fl.Op.prim{z, a1, b1}, p0, p1, Q.prim.eq(p0, p1, K.and.l(Rc.Prim.same(p0, p1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0))))),

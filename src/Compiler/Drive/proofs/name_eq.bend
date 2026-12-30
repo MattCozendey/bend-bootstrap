@@ -2,6 +2,7 @@
 # ===========================================
 
 import Base
+import ../../../Shared/proofs/numop.bend as Num
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -96,12 +97,6 @@ def word.inj(n: Nat, v: Word(n), w: Word(n), +h: {Word.to_nat(n, v) == Word.to_n
             {WCon{b, t} == WCon{b, _} : Word(1n+p)}
           {==}
 
-def u32.eq(a: U32, b: U32, h: R.True(U32.is_eq(a, b))) -> {a == b : U32}:
-  match a b:
-    case U32{data} U32{data1}:
-      %K.word.eq(32n, data, data1, h) : {U32{data} == U32{_} : U32}
-      {==}
-
 # Functions
 # ---------
 
@@ -154,7 +149,7 @@ def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : F
   match a:
     case Fl.Val.lab{+k}:
       Vf.val.at(0n, b, b0 => Dr.Val.is_eq(Fl.Val.lab{k}, b0), b0 => {Fl.Val.lab{k} == b0 : Fl.Val}, h, {==},
-        l => h0 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.lab{z}, k, l, K.same.eq(k, l, h0)))
+        l => h0 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.lab{z}, k, l, K.name.eq(k, l, h0)))
     case Fl.Val.rfl{}:
       Vf.val.at(1n, b, b0 => Dr.Val.is_eq(Fl.Val.rfl{}, b0), b0 => {Fl.Val.rfl{} == b0 : Fl.Val}, h, {==}, _ => {==})
     case Fl.Val.opq{}:
@@ -166,7 +161,7 @@ def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : F
         n => h0 => Equal.cong(Nat, Fl.Val, z => Fl.Val.nat{z}, m, n, N.eq.nat(m, n, h0)))
     case Fl.Val.u32{+x}:
       Vf.val.at(6n, b, b0 => Dr.Val.is_eq(Fl.Val.u32{x}, b0), b0 => {Fl.Val.u32{x} == b0 : Fl.Val}, h, {==},
-        y => h0 => Equal.cong(U32, Fl.Val, z => Fl.Val.u32{z}, x, y, u32.eq(x, y, h0)))
+        y => h0 => Equal.cong(U32, Fl.Val, z => Fl.Val.u32{z}, x, y, Num.eq.of(x, y, h0)))
     case Fl.Val.word{+m, +v}:
       Vf.val.at(7n, b, b0 => Dr.Val.is_eq(Fl.Val.word{m, v}, b0), b0 => {Fl.Val.word{m, v} == b0 : Fl.Val}, h, {==},
         n => w => h0 => all.use(Nat.is_eq(m, n), u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w)), {Fl.Val.word{m, v} == Fl.Val.word{n, w} : Fl.Val}, h0,
@@ -175,7 +170,7 @@ def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : F
       Vf.val.at(11n, vs, u => Dr.Val.is_eq(Fl.Val.ctor{k, u}, b), u => {Fl.Val.ctor{k, u} == b : Fl.Val}, h, {==},
         h0 => Vf.val.at(4n, b, b0 => Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, b0), b0 => {Fl.Val.ctor{k, Fl.Val.nil{}} == b0 : Fl.Val}, h0, {==},
           l => us => h1 => Vf.val.at(11n, us, u => Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, Fl.Val.ctor{l, u}), u => {Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, u} : Fl.Val}, h1, {==},
-            h2 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.ctor{z, Fl.Val.nil{}}, k, l, K.same.eq(k, l, h2)))))
+            h2 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.ctor{z, Fl.Val.nil{}}, k, l, K.name.eq(k, l, h2)))))
     case Fl.Val.fun{+f, +vs}:
       Vf.val.at(11n, vs, u => Dr.Val.is_eq(Fl.Val.fun{f, u}, b), u => {Fl.Val.fun{f, u} == b : Fl.Val}, h, {==},
         h0 => Vf.val.at(9n, b, b0 => Dr.Val.is_eq(Fl.Val.fun{f, Fl.Val.nil{}}, b0), b0 => {Fl.Val.fun{f, Fl.Val.nil{}} == b0 : Fl.Val}, h0, {==},

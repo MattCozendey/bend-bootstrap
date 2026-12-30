@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
@@ -40,18 +41,18 @@ def found.if(has: Bool, zero: Bool, +i: U32, +j: List<&2, Word(8n)>, +u: Maybe<&
   match has zero:
     case True{} _:
       +jk = has.eq(i, j, h, k, eh)
-      +vj = Np.name.eq(v, j, (%e : {Val.is(_, j) == True{} : Bool}; Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)))
+      +vj = Np.name.eq(v, j, (%e : {Val.is(_, j) == True{} : Bool}; K.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)))
       Equal.trans(List<&2, Word(8n)>, v, j, k, vj, jk)
     case False{} True{}:
-      rl(Np.and.l(Trie.is(lo), Trie.is(hi), Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)), e)
+      rl(K.and.l(Trie.is(lo), Trie.is(hi), K.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)), e)
     case False{} False{}:
-      rh(Np.and.r(Trie.is(lo), Trie.is(hi), Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)), e)
+      rh(K.and.r(Trie.is(lo), Trie.is(hi), K.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)), e)
 
 # so a value that find gives is the name it looks for
 def found(t: Nm.Trie<List<&2, Word(8n)>>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +v: List<&2, Word(8n)>, ok: Ok(t), e: {Nm.Trie.find(List<&2, Word(8n)>, t, b, h, k) == Some{v} : Maybe<&2, List<&2, Word(8n)>>}) -> {v == k : List<&2, Word(8n)>}:
   match t:
     case Nm.Trie.empty{}:
-      Np.ft({v == k : List<&2, Word(8n)>}, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => Maybe.is_some(&2, List<&2, Word(8n)>, m), None{}, Some{v}, e))
+      K.ff({v == k : List<&2, Word(8n)>}, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => Maybe.is_some(&2, List<&2, Word(8n)>, m), None{}, Some{v}, e))
     case Nm.Trie.node{+i, +j, +u, +lo, +hi}:
       found.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, u, lo, hi, b, h, k, v, {==}, ok,
         ol => el => found(lo, U32.shr(b), h, k, v, ol, el), oh => ek => found(hi, U32.shr(b), h, k, v, oh, ek), e)
@@ -63,15 +64,15 @@ def put.if(has: Bool, zero: Bool, +i: U32, +j: List<&2, Word(8n)>, +u: Maybe<&2,
   match has zero:
     case True{} _:
       +kj = Equal.sym(List<&2, Word(8n)>, j, k, has.eq(i, j, h, k, eh))
-      Bo.and.i(Sd.Name.is_eq(k, j), Bool.and(Trie.is(lo), Trie.is(hi)), (%kj : {Sd.Name.is_eq(k, _) == True{} : Bool}; Np.name.refl(k)), Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok))
+      Bo.and.i(Sd.Name.is_eq(k, j), Bool.and(Trie.is(lo), Trie.is(hi)), (%kj : {Sd.Name.is_eq(k, _) == True{} : Bool}; Np.name.refl(k)), K.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok))
     case False{} True{}:
-      +r = Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
-      Bo.and.i(Val.is(u, j), Bool.and(Trie.is(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), Trie.is(hi)), Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok),
-        Bo.and.i(Trie.is(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), Trie.is(hi), rl(Np.and.l(Trie.is(lo), Trie.is(hi), r)), Np.and.r(Trie.is(lo), Trie.is(hi), r)))
+      +r = K.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
+      Bo.and.i(Val.is(u, j), Bool.and(Trie.is(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), Trie.is(hi)), K.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok),
+        Bo.and.i(Trie.is(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), Trie.is(hi), rl(K.and.l(Trie.is(lo), Trie.is(hi), r)), K.and.r(Trie.is(lo), Trie.is(hi), r)))
     case False{} False{}:
-      +r = Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
-      Bo.and.i(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k}))), Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok),
-        Bo.and.i(Trie.is(lo), Trie.is(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k})), Np.and.l(Trie.is(lo), Trie.is(hi), r), rh(Np.and.r(Trie.is(lo), Trie.is(hi), r))))
+      +r = K.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
+      Bo.and.i(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k}))), K.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok),
+        Bo.and.i(Trie.is(lo), Trie.is(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k})), K.and.l(Trie.is(lo), Trie.is(hi), r), rh(K.and.r(Trie.is(lo), Trie.is(hi), r))))
 
 # a name put under itself keeps each value the name that it is under
 def ok.put(t: Nm.Trie<List<&2, Word(8n)>>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, ok: Ok(t)) -> Ok(Nm.Trie.put(List<&2, Word(8n)>, t, b, h, k, Some{k})):

@@ -10,7 +10,6 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Code/impl.bend as Cd
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
@@ -203,9 +202,9 @@ def sub.of(+j: List<&2, Word(8n)>, r: Nat) -> Tree.sub(Sl.Tree.of(j, r), Sl.Tree
     case 0n:
       sub.none(Sl.Tree.named(j))
     case 1n:
-      sub.leaf(Nm.Name.same(j, Sl.Name.leaf()), Nm.Name.same(j, Sl.Name.node()))
+      sub.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), Sd.Name.is_eq(j, Sl.Name.node()))
     case 2n:
-      sub.node(Nm.Name.same(j, Sl.Name.leaf()), Nm.Name.same(j, Sl.Name.node()))
+      sub.node(Sd.Name.is_eq(j, Sl.Name.leaf()), Sd.Name.is_eq(j, Sl.Name.node()))
     case 3n+_:
       sub.none(Sl.Tree.named(j))
 

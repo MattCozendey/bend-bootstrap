@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/proofs/kit.bend as K
 import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Names/proof.bend as Np
@@ -225,9 +226,9 @@ def host.irr(n: Nat, s: Maybe<&2, Bool>, t: Maybe<&2, X.Pack>, u: Maybe<&2, X.Pa
     case 1n+_ None{} Some{_} Some{_}:
       {==}
     case 1n+_ None{} None{} Some{_}:
-      Np.ft({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, e)
+      K.ff({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, e)
     case 1n+_ None{} Some{_} None{}:
-      Np.ft({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, Equal.sym(Bool, True{}, False{}, e))
+      K.ff({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, Equal.sym(Bool, True{}, False{}, e))
     case 1n+_ Some{_} _ _:
       {==}
 
@@ -271,21 +272,21 @@ def imp.eq(+i: L.Import, +j: L.Import, +h: {L.Import.is_eq(i, j) == True{} : Boo
     case L.Import.bad{} L.Import.bad{}:
       {==}
     case L.Import.file{+k, +a} L.Import.file{+k2, +a2}:
-      %Np.name.eq(k, k2, Np.and.l(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {L.Import.file{k, a} == L.Import.file{_, a2} : L.Import}
-      %Np.name.eq(a, a2, Np.and.r(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {L.Import.file{k, a} == L.Import.file{k, _} : L.Import}
+      %Np.name.eq(k, k2, K.and.l(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {L.Import.file{k, a} == L.Import.file{_, a2} : L.Import}
+      %Np.name.eq(a, a2, K.and.r(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {L.Import.file{k, a} == L.Import.file{k, _} : L.Import}
       {==}
     case L.Import.base{} L.Import.bad{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.base{} L.Import.file{_, _}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.bad{} L.Import.base{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.bad{} L.Import.file{_, _}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.file{_, _} L.Import.base{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.file{_, _} L.Import.bad{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
 
 def at.l(x: Bool, -f: Unit -> Bool, +e: {X.Bool.and_then(x, f) == True{} : Bool}) -> {x == True{} : Bool}:
   match x:
@@ -299,20 +300,20 @@ def at.r(x: Bool, -f: Unit -> Bool, +e: {X.Bool.and_then(x, f) == True{} : Bool}
     case True{}:
       e
     case False{}:
-      Np.ft({f(Unit{}) == True{} : Bool}, e)
+      K.ff({f(Unit{}) == True{} : Bool}, e)
 
 def ims.eq(+a: List<&2, L.Item>, +b: List<&2, L.Item>, +e: {L.Ims.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, L.Item>}:
   match a b:
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, _}:
-      Np.ft({a == b : List<&2, L.Item>}, e)
+      K.ff({a == b : List<&2, L.Item>}, e)
     case Con{_, _} Nil{}:
-      Np.ft({a == b : List<&2, L.Item>}, e)
+      K.ff({a == b : List<&2, L.Item>}, e)
     case Con{L.Item{+i, +at}, +r} Con{L.Item{+j, +bt}, +q}:
       +ab = at.l(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)
-      %u32.eq(at, bt, Np.and.l(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {Con{L.Item{i, at}, r} == Con{L.Item{j, _}, q} : List<&2, L.Item>}
-      %imp.eq(i, j, Np.and.r(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {Con{L.Item{i, at}, r} == Con{L.Item{_, at}, q} : List<&2, L.Item>}
+      %u32.eq(at, bt, K.and.l(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {Con{L.Item{i, at}, r} == Con{L.Item{j, _}, q} : List<&2, L.Item>}
+      %imp.eq(i, j, K.and.r(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {Con{L.Item{i, at}, r} == Con{L.Item{_, at}, q} : List<&2, L.Item>}
       %ims.eq(r, q, at.r(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)) : {Con{L.Item{i, at}, r} == Con{L.Item{i, at}, _} : List<&2, L.Item>}
       {==}
 
@@ -341,9 +342,9 @@ def fits.here(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, f: Maybe<&2, L.Fix>, t: Mayb
   -> Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}):
   match f t x:
     case None{} _ _:
-      Np.ft(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), same)
+      K.ff(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), same)
     case Some{_} None{} _:
-      Np.ft(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), had)
+      K.ff(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), had)
     case Some{L.Fix{+ims0, +xs0}} Some{_} L.Fix{+ims1, +xs1}:
       ((%ims.eq(ims0, ims1, same) : {L.Job.head{path, ns, ims0, Nil{}, L.Body.ix{xs1}} == L.Job.head{path, ns, _, Nil{}, L.Body.ix{xs1}} : L.Job}; {==}),
         +al => (%Equal.sym(Bool, Sd.Name.is_eq(path, path), True{}, Np.name.refl(path)) : {R.Scan{path, ns, al, L.Items.pick(_, xs1, xs0), 4294967295} == R.Scan{path, ns, al, xs1, 4294967295} : R.Scan}; {==}))

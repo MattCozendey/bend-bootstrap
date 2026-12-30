@@ -5,8 +5,8 @@
 # when the constructor can be a number.
 
 import Base
+import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
@@ -136,9 +136,9 @@ def tree.ok(+j: List<&2, Word(8n)>, r: Nat) -> Tree.ok(Sl.Tree.of(j, r), r):
     case 0n:
       Unit{}
     case 1n:
-      tree.leaf(Nm.Name.same(j, Sl.Name.leaf()))
+      tree.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()))
     case 2n:
-      tree.node(Nm.Name.same(j, Sl.Name.node()))
+      tree.node(Sd.Name.is_eq(j, Sl.Name.node()))
     case 3n+_:
       Unit{}
 

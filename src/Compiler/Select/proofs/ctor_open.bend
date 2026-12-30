@@ -26,7 +26,6 @@ import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
 import ./sim_pt.bend as Sp
 import ./sim_good.bend as Sg
-import ../../Names/impl.bend as Na
 import ./sim_seen.bend as Sk
 import ./sim_arm.bend as Sm
 import ./rt_kit.bend as Rk
@@ -171,9 +170,9 @@ def named.kind(+k: List<&2, Word(8n)>, r: Nat, nn: {Sl.Tree.named(k) == Sl.Tree.
     case 0n:
       {==}
     case 1n:
-      named.leaf(Na.Name.same(k, Sl.Name.leaf()), Sl.Tree.if(Na.Name.same(k, Sl.Name.node()), Sl.Tree.node{}), nn)
+      named.leaf(Sd.Name.is_eq(k, Sl.Name.leaf()), Sl.Tree.if(Sd.Name.is_eq(k, Sl.Name.node()), Sl.Tree.node{}), nn)
     case 2n:
-      named.node(Na.Name.same(k, Sl.Name.leaf()), Sl.Tree.if(Na.Name.same(k, Sl.Name.node()), Sl.Tree.node{}), nn)
+      named.node(Sd.Name.is_eq(k, Sl.Name.leaf()), Sl.Tree.if(Sd.Name.is_eq(k, Sl.Name.node()), Sl.Tree.node{}), nn)
     case 3n+_:
       {==}
 

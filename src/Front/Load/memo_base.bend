@@ -2,7 +2,6 @@ import Base
 import ../../Shared/proofs/kit.bend as K
 import ../../Shared/proofs/numop.bend as Q
 import ../../Compiler/Names/impl.bend as Nm
-import ../../Compiler/Names/proof.bend as Np
 import ../Text/impl.bend as X
 import ../Term/impl.bend as T
 import ../Parse/state.bend as S
@@ -241,7 +240,7 @@ def add.ref.in(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, S.Alias>, xs: L
   match xs b:
     case Nil{} R.Known{_, _, +n, _}:
       +hlt0 = {(%Oi.u32.add_zero(n) : {U32.is_lt(k, _) == True{} : Bool}; hlt) : {U32.is_lt(k, n) == True{} : Bool}}
-      Np.ft(Ref.owns(Tr.Tree.get(~R.Ref, Known.refs(b), k), f, first), Equal.trans(Bool, False{}, U32.is_lt(k, n), True{}, Equal.sym(Bool, U32.is_lt(k, n), False{}, Q.le.not(n, k, hge)), hlt0))
+      K.ff(Ref.owns(Tr.Tree.get(~R.Ref, Known.refs(b), k), f, first), Equal.trans(Bool, False{}, U32.is_lt(k, n), True{}, Equal.sym(Bool, U32.is_lt(k, n), False{}, Q.le.not(n, k, hge)), hlt0))
     case Con{I.Item{+at, +ds}, +r} R.Known{+decls, +refs, +n, +ok}:
       +hl = K.and.l(U32.is_lt(n, 4294967295), Range.ok(r, U32.add(n, 1)), hok)
       +hr = K.and.r(U32.is_lt(n, 4294967295), Range.ok(r, U32.add(n, 1)), hok)

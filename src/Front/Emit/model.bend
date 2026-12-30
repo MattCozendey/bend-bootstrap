@@ -1,6 +1,6 @@
 import Base
+import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
@@ -65,7 +65,7 @@ def Keys.has(ks: List<&2, X.Bytes>, +k: X.Bytes) -> Bool:
     case Nil{}:
       False{}
     case Con{j, r}:
-      E.Bool.or_else(Nm.Name.same(j, k), u => Keys.has(r, k))
+      E.Bool.or_else(Sd.Name.is_eq(j, k), u => Keys.has(r, k))
 
 def Hands.add(q: Bk.Quan, i: U32, A: T.Term, hs: List<&2, Hand>) -> List<&2, Hand>:
   match q:

@@ -50,9 +50,9 @@ def u32s.eq.of(a: List<&2, U32>, b: List<&2, U32>, +h: {u32s.is_eq(a, b) == True
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{y, q}:
-      Np.ft({Nil{} == Con{y, q} : List<&2, U32>}, h)
+      K.ff({Nil{} == Con{y, q} : List<&2, U32>}, h)
     case Con{x, r} Nil{}:
-      Np.ft({Con{x, r} == Nil{} : List<&2, U32>}, h)
+      K.ff({Con{x, r} == Nil{} : List<&2, U32>}, h)
     case Con{+x, +r} Con{+y, +q}:
       +hx = Q.eq.of(x, y, K.and.l(U32.is_eq(x, y), u32s.is_eq(r, q), h))
       +hr = u32s.eq.of(r, q, K.and.r(U32.is_eq(x, y), u32s.is_eq(r, q), h))
@@ -80,9 +80,9 @@ def maybe.bytes.eq.of(a: Maybe<&2, X.Bytes>, b: Maybe<&2, X.Bytes>, h: {maybe.by
     case None{} None{}:
       {==}
     case None{} Some{y}:
-      Np.ft({None{} == Some{y} : Maybe<&2, X.Bytes>}, h)
+      K.ff({None{} == Some{y} : Maybe<&2, X.Bytes>}, h)
     case Some{x} None{}:
-      Np.ft({Some{x} == None{} : Maybe<&2, X.Bytes>}, h)
+      K.ff({Some{x} == None{} : Maybe<&2, X.Bytes>}, h)
     case Some{+x} Some{+y}:
       Equal.cong(X.Bytes, Maybe<&2, X.Bytes>, z => Some{z}, x, y, Np.name.eq(x, y, h))
 
@@ -190,7 +190,7 @@ def slices.get.in(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t1: Tr
   match xs:
     case Nil{}:
       +hlt0 : {U32.is_lt(k, i) == True{} : Bool} = (%Oi.u32.add_zero(i) : {U32.is_lt(k, _) == True{} : Bool}; hlt)
-      Np.ft({Tr.Tree.get(~X.Bytes, t1, k) == Tr.Tree.get(~X.Bytes, t2, k) : Maybe<&2, X.Bytes>},
+      K.ff({Tr.Tree.get(~X.Bytes, t1, k) == Tr.Tree.get(~X.Bytes, t2, k) : Maybe<&2, X.Bytes>},
         Equal.trans(Bool, False{}, U32.is_lt(k, i), True{}, Equal.sym(Bool, U32.is_lt(k, i), False{}, Q.le.not(i, k, hge)), hlt0))
     case Con{I.Item{+a, _}, +r}:
       +hi = K.and.l(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
@@ -276,7 +276,7 @@ def texts.list_ok.false(es: List<&2, Ta.Entry<X.Bytes>>, +b: R.Known, +files: Tr
   -> Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, es) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>:
   match es:
     case Nil{}:
-      Np.ft(Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, Nil{}) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>,
+      K.ff(Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, Nil{}) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>,
         Equal.sym(Bool, True{}, False{}, hf))
     case Con{Ta.Entry{+k0, +bs0}, +r}:
       texts.list_ok.false.if(maybe.bytes.is_eq(Some{bs0}, Text.at(R.Known.ref(b, k0), files, all, k0)), k0, bs0, r, b, files, all, {==}, hf,
@@ -354,7 +354,7 @@ def edges.list_ok.false(es: List<&2, Ta.Entry<List<&2, U32>>>, +m0: R.Memo, +all
   -> Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, es) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>:
   match es:
     case Nil{}:
-      Np.ft(Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, Nil{}) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>,
+      K.ff(Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, Nil{}) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>,
         Equal.sym(Bool, True{}, False{}, hf))
     case Con{Ta.Entry{+k0, +ls0}, +r}:
       edges.list_ok.false.if(u32s.is_eq(ls0, R.Edges.of(m0, all, k0)), k0, ls0, r, m0, all, {==}, hf,
@@ -393,7 +393,7 @@ def edges.ok.of_good.bad(+m0: R.Memo, +all: Nm.Trie<X.Pack>, +t: Tr.Tree<Maybe<&
   -> {False{} == True{} : Bool}:
   (+k, (+ls, Ta.Both{+hget, +hbad})) = bad
   +eq : {ls == R.Edges.of(m0, all, k) : List<&2, U32>} = (%hget : S.Edge.Good(_, R.Edges.of(m0, all, k)); hg(k))
-  Np.ft({False{} == True{} : Bool}, Equal.trans(Bool, False{}, u32s.is_eq(ls, R.Edges.of(m0, all, k)), True{},
+  K.ff({False{} == True{} : Bool}, Equal.trans(Bool, False{}, u32s.is_eq(ls, R.Edges.of(m0, all, k)), True{},
     Equal.sym(Bool, u32s.is_eq(ls, R.Edges.of(m0, all, k)), False{}, hbad),
     (%Equal.sym(List<&2, U32>, ls, R.Edges.of(m0, all, k), eq) : {u32s.is_eq(_, R.Edges.of(m0, all, k)) == True{} : Bool}; u32s.eq.refl(R.Edges.of(m0, all, k)))))
 
@@ -455,7 +455,7 @@ def edges.ok.put.bad(+m0: R.Memo, +all: Nm.Trie<X.Pack>, +t: Tr.Tree<Maybe<&2, L
   -> {False{} == True{} : Bool}:
   (+k, (+ls, Ta.Both{+hget, +hbad})) = bad
   +eq = edges.ok.put.k(U32.is_eq(i, k), m0, all, t, i, es, k, ls, {==}, hok, hes, hget)
-  Np.ft({False{} == True{} : Bool}, Equal.trans(Bool, False{}, u32s.is_eq(ls, R.Edges.of(m0, all, k)), True{},
+  K.ff({False{} == True{} : Bool}, Equal.trans(Bool, False{}, u32s.is_eq(ls, R.Edges.of(m0, all, k)), True{},
     Equal.sym(Bool, u32s.is_eq(ls, R.Edges.of(m0, all, k)), False{}, hbad),
     (%Equal.sym(List<&2, U32>, ls, R.Edges.of(m0, all, k), eq) : {u32s.is_eq(_, R.Edges.of(m0, all, k)) == True{} : Bool}; u32s.eq.refl(R.Edges.of(m0, all, k)))))
 
@@ -599,7 +599,7 @@ def texts.slices.bad(+fs: List<&2, R.Scan>, +hok: {Mb.Files.ok(fs, 0, 0) == True
   +b = Memo.b(R.Memo.of(fs))
   +files = Memo.files(R.Memo.of(fs))
   +eq = texts.slices.k(U32.is_lt(k, first), fs, hok, all, t, i, f, at, next, first, path, ns, al, xs, end, k, bs, {==}, hr, hfile, hrng, ht, hget)
-  Np.ft({False{} == True{} : Bool}, Equal.trans(Bool, False{}, maybe.bytes.is_eq(Some{bs}, Text.at(R.Known.ref(b, k), files, all, k)), True{},
+  K.ff({False{} == True{} : Bool}, Equal.trans(Bool, False{}, maybe.bytes.is_eq(Some{bs}, Text.at(R.Known.ref(b, k), files, all, k)), True{},
     Equal.sym(Bool, maybe.bytes.is_eq(Some{bs}, Text.at(R.Known.ref(b, k), files, all, k)), False{}, hbad),
     (%Equal.sym(Maybe<&2, X.Bytes>, Some{bs}, Text.at(R.Known.ref(b, k), files, all, k), eq) : {maybe.bytes.is_eq(_, Text.at(R.Known.ref(b, k), files, all, k)) == True{} : Bool}; maybe.bytes.eq.refl(Text.at(R.Known.ref(b, k), files, all, k)))))
 
@@ -896,10 +896,10 @@ def walk.sim.go(n: Nat, +fs: List<&2, R.Scan>, +hok: {Mb.Files.ok(fs, 0, 0) == T
     case 1n+p R.Walk{+seen1, +texts1, Nil{}, +edges1} R.Walk{+seen2, +texts2, Nil{}, +edges2}:
       Ta.Both{hs, he1}
     case 1n+p R.Walk{+seen1, +texts1, Nil{}, +edges1} R.Walk{+seen2, +texts2, Con{i2, r2}, +edges2}:
-      Np.ft(Ta.Both<{seen1 == Walk.seen(R.Walk.go(1n+p, R.Walk{seen2, texts2, Con{i2, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : Se.Keys()}, {Edges.ok(R.Memo.of(fs), all, edges1) == True{} : Bool}>,
+      K.ff(Ta.Both<{seen1 == Walk.seen(R.Walk.go(1n+p, R.Walk{seen2, texts2, Con{i2, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : Se.Keys()}, {Edges.ok(R.Memo.of(fs), all, edges1) == True{} : Bool}>,
         Equal.cong(List<&2, U32>, Bool, z => is_nil_u32(z), Con{i2, r2}, Nil{}, Equal.sym(List<&2, U32>, Nil{}, Con{i2, r2}, htd)))
     case 1n+p R.Walk{+seen1, +texts1, Con{i1, r1}, +edges1} R.Walk{+seen2, +texts2, Nil{}, +edges2}:
-      Np.ft(Ta.Both<{Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == seen2 : Se.Keys()}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>,
+      K.ff(Ta.Both<{Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == seen2 : Se.Keys()}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>,
         Equal.cong(List<&2, U32>, Bool, z => is_nil_u32(z), Con{i1, r1}, Nil{}, htd))
     case 1n++p R.Walk{+seen1, +texts1, Con{+i1, +r1}, +edges1} R.Walk{+seen2, +texts2, Con{+i2, +r2}, +edges2}:
       +ei = Equal.cong(List<&2, U32>, U32, z => head_u32(z, i1), Con{i1, r1}, Con{i2, r2}, htd)
