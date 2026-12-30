@@ -2,6 +2,157 @@
 
 This branch starts at `feature/refactor-2` commit `d4dff66c`. Draft [PR 51](https://github.com/MattCozendey/bend-bootstrap/pull/51) tracks the parent branch. Read `AGENTS.md` and `README.md` before continuing. The previous batch plan and historical measurements remain in `git show d4dff66c:HANDOFF2.md`.
 
+## Semantic audit (2026-12-30, on `feature/refactor-2` from `8a410416`)
+
+The owner's goal, in short: simplify and keep each module to its own domain. Deduplication is only a part of it. Prune forced eagerness, forced sequentiality, modules with several concepts, and concepts of a higher domain. Laws, runtime and proofs may all be reshaped, but what the laws state keeps its strength. No loss in instruction count, allocated words, check time or compile time. Off the table: the Solver Contract, the `bend` submodule, and the book writer and reader. WASM and SPIR-V stay orthogonal and equally capable. A shared target interface must let a pair of targets be a target too (for example SPIR-V with WASM).
+
+Independent readers audited each area. **Everything below is a lead until its status says otherwise.** "Counted" and "read" are the reader's words, and line savings are guesses unless marked. Check a claim before you build on it.
+
+### How to judge a module (the owner's criterion)
+
+First across areas. For each domain, ask what is truly of the domain:
+
+1. Is a type secretly a Bool, a Maybe, a pair or another primitive?
+2. Is a shape with two (or three) values the same question as one that exists elsewhere?
+3. Can a law become a corollary of a more general law, proven once for the primitive?
+
+Then inside each area, and last inside Shared itself. The goal is a much smaller area of proof with stronger guarantees. Moving text or merging clones is not the goal.
+
+A census of all 2,141 types by shape (counted): 618 proof-only records, 387 pairs, 49 two-way sums with one field each, 20 three-way enums, 11 two-way enums. First suspects, read but not yet changed:
+
+- One plain pair, written again and again: `And` (`Solver/Core/solver_spec`), `Both` (`Solver/Core/proofs/array`, `Solver/Core/proofs/subst`, `Shared/proofs/tree_all`), and at a fixed type `Two` (`Shared/proofs/lin`) and `F` (`Compiler/Runtime/proofs/gc_lin`).
+- A Bool under another name: `Sort` (`Compiler/Code/proofs/kinds`), `Fields` (`Compiler/Select`), `Md` (`Solver/Core/proofs/live_comp`).
+- "b is false, or Q": `If`, `May` (`Solver/Core/proofs/state`) and `Mays` (`conv_ask`).
+- What a slot holds: `Sort` (term, list), `Place` in `Select/proofs/rel` (value, held, fields), `Fit` in `Drive/proofs/den`.
+- A binary tree of leaves: `Shared/leaf:Leaf` and `Solver/Core/shelf:Tree`.
+
+### No target is special
+
+Our solver runs in WASM, and that is the only thing that sets WASM apart. Each target must be as capable as the next: incremental edits, patches, server, and the same laws. So a law about edits, sessions or clients is stated and proven for any target, over a contract that the target fills, and never for WASM with a second copy for SPIR-V. Today the private engine in `Incremental/Engine/impl.bend` breaks this rule.
+
+A type with no parameters can be used as a bare name (tried on a small file). So `Engine` in `impl.bend` can be the generic engine at WASM's types, and the pinned text of `Engine/spec.bend` stays. `Compiled` has to stay a type of its own, since the spec matches on its constructor.
+
+What the engine proofs depend on (counted by names, 21,295 lines in 88 files): about 8,800 lines name WASM only by its types or by one to eight names. About 12,500 lines (`host_*`, `quiet_*`, `one_*` and others) are about the WASM linker, so they belong to `Targets/Wasm/Link`. That gives the contract: a target proves that its linker gives the host the module of the step, and the engine proves the rest once.
+
+### What a deletion must not take
+
+A def that nothing reaches is not always dead. `Solver/Core/proofs/solver_ties` proves that a silent solver breaks the laws, so it guards the laws against saying nothing. Nothing calls such a theorem. Before you delete, keep each def whose comment says LAW, FACT or O1 to O3, the claims of Theory, `hint_goals`, `part_law`, `names_once`, and `Front/Host` (it goes into user programs).
+
+Do not inline the pass-throughs everywhere. That removes 2,535 lines but adds 204,000 characters, since most are short names for long expressions. Inline one only when the text gets smaller.
+
+### How to work faster
+
+- Our own tools run natively on Windows. Only `chk.sh` needs WSL, because it runs the untrusted checker.
+- Build the demand server with `bun tools/compile.ts src/demand.bend OUT/demand.wasm` (45 s). With `BEND_DEMAND_WASM` set to it and `BEND_DEMAND_SOCK='\\.\pipe\NAME'`, `bun tools/server.ts load FILE` and `check --scope file --fuel 1000000 FILE` use our own solver. Measured on `Compiler/Recode/proofs/run.bend`: 3.4 s to load, 1.1 s to check. A long socket path does not work on Windows.
+- Clones up to renaming are only 1.6% of the text (550 KB of 35.2 MB), so merging clones cannot give the shrink.
+- `frozen/laws.txt` still has the paths from before the move to `src/Targets`. It was stale before this audit. The owner has to freeze it again at the end.
+
+### Plan, best first
+
+| # | Move | Why | Status |
+| --- | --- | --- | --- |
+| 1 | Inline the defs that only pass their parameters on (914 counted, 133 of them in `Incremental/Engine/impl.bend`) | no concept of their own | in progress |
+| 2 | **One incremental engine.** Make WASM an instance of `Engine/core.bend`, as SPIR-V is | `Engine/impl.bend` (829 lines) restates the core. The pinned `Engine/spec.bend` needs only `Engine`, `Compiled`, `open`, `load`, `edit`, `compile` | next |
+| 3 | Prove the incremental law once over a backend contract | 74 of 88 engine proof files name WASM. SPIR-V then gets the law too | open |
+| 4 | **One SPIR-V linker:** the batch link is a step from the empty one | `Spirv/Link/impl.bend` and `Link/edit.bend` are two linkers | open |
+| 5 | Containers to Shared: `Compiler/Names` (hash trie), `Compiler/Levels` (random-access list), the byte buffer of `Front/Emit/pack.bend` | generic, and used far outside the compiler. Names occur in pinned specs, so only their paths change | open |
+| 6 | Split `Compiler/Drive`: loop finder first (no proof names it), then code equality and hashes, then the memo table | about 1,100 foreign lines of 6,447 | open |
+| 7 | One drive loop: `Drive.run` and `Drive.fast` as instances of one def | `Drive.run` never runs, and each change is made twice | open |
+| 8 | Delete proof cones that nothing reaches | up to about 6,700 lines (counted by text, not by the checker) | open |
+| 9 | `Theory/suggest.bend` to Demand, `Compiler/Fast` to Theory | removes all of Theory's imports of the compiler and the front end | open |
+
+### Compiler: Code, Naive, Flow, Face, Prims, Native, Facts, Fast
+
+- The three intermediate forms (`Cd.Code`, `Fl.Code`, `Nt.Ins`) each earn their place.
+- Prims guesses a dependency's primitive and then compares ids. Fit it to the expected one instead: about 400 runtime lines (`Flt.id`, `Prim.id`). `Engine/core.bend:481` repeats the guess and must change too.
+- `Flow` `Code.fits` threads what is left through each case and repeats `Code.room`. State it as well-shaped and `room <= most`.
+- Facts: `Used.walk` and `Links.walk` are one walk. `Naive.Term.arity` is the length of `Face.Term.flags`.
+- Face `Term.left` builds constants that it then rejects, which is quadratic on deep terms. Test the label first.
+- Foreign: the collector's `Reg.*` in Native (to Runtime), array recognition in Face (to Prims), the solver client and groups in Facts.
+- Owner: "Arrays in types" in Facts (about 270 runtime and 1,425 proof lines) has no user but its own law.
+
+### Compiler: Drive, Select, Recode, Flat
+
+- Select holds two passes from Flow to Flow (array-walk joining, wrapped-index rewriting). They want a module of their own, and Select becomes about 900 lines. `Walk.of` is computed up to three times for one block.
+- The "new blocks go as old blocks" simulation is proven twice, in Select and in Recode. Make the block relation a parameter: about 450 proof lines.
+- A view of a Flow code (head, atoms, children) fits Recode. Do not use it in `Code.gen` or `Code.join`, since it allocates.
+- Do not merge Flat with Drive and Select: Flat is the fallback, and the law on programs that always fit rests on its size proofs. Do not make `World.has` finer.
+
+### SPIR-V, engine, session
+
+| | WASM | SPIR-V | To close the gap |
+| --- | --- | --- | --- |
+| Patches | only changed pages and functions | a change of size or a removal sends each slot again | canonical numbering |
+| Label reuse | sends only changed bodies | a new collision sends all | compare bodies before sending |
+| Home number | from a hash, not from history | by arrival, never freed | canonical numbering |
+| Server program | `src/server.bend` | code only, no program runs it | an entry with the target as a parameter |
+| Compile from Demand | yes, whole module | none | Demand's engine as a parameter |
+| Host joins patches | yes | none | one piece type in `Targets/shared` |
+| Laws | `right`, incremental, client, bytes, server, log, origin | only `right` | moves 2 to 4, then state them |
+
+- A pair of targets is blocked by: WASM not being an instance of the core, piece kinds that differ per target, Demand naming WASM, and `fits`/`plain` being one Bool for both. One program split across targets needs more: a place for each home, a call between targets, and a combined model (owner).
+- `Engine/core.bend` holds a name set, two reverse indexes, a memo of solver answers and dynamic reachability besides the engine.
+- `Exp.put` and `Exp.need` in `Spirv/Code` build both branches through `Bool.pick`.
+- Owner: `Machine/batch.bend` and lane relocation (about 280 lines) have no user.
+- Owner: the theorems of `Spirv/Link/proofs/{edit,trail,patches,clean}` are plain defs, and main does not reach the SPIR-V engine. State them as laws, do not delete them.
+
+### Front
+
+- The loader's walk is copied into Demand, where it has a bug. See Demand below.
+- Key reach items by file and local index instead of one global number: about 1,200 of 1,967 proof lines are about ranges and renumbering.
+- Build Book, compact and solver input from the packed term. `Db` and `Db.to_ker` then go, and the whole-book unpack in `front.bend:47` and `:73` too.
+- The gate is written twice, for WASM and for SPIR-V. Make the target a parameter.
+- `Short/impl.bend` serves command B only, and `ids.bend` writes the same format.
+- Owner: `kept_asks_exactly` proves equality, and the Load laws state less than that.
+- `Short/compact` writes 12 state fields again for each output byte.
+- Right as it is: Load's `walk` and `memo_*` are proofs, and `Solver/Program/compact.bend` is the reader of `Short/compact`.
+
+### Theory and proof kits
+
+- Proof bodies are 63% lemma calls, 16% case labels, 12% rewrites. Long defs are rare, and most of those are constructor tables.
+- One typing transport between books is written three times (`Front/Gate/proofs/fast_typed`, `Solver/Core/proofs/heads_typed`, `Theory/proofs/part_typed`).
+- 1,731 defs exist only to split a computed Bool with its equation. A shared split with an erased motive could replace many. Try 20 and time them. Use erased parameters, not `~`, since template proofs blocked emission.
+- Records of hypotheses alone gain little: exact repeated runs of parameters are 0.4% of the text.
+
+### Runtime, WASM, shared targets
+
+- Leave the WASM page allocator in WASM. `incremental_equals_fresh` needs numbers that do not depend on history, and SPIR-V slots only grow. What the linkers share is edits, the link result, home sets, label counts and the piece format.
+- `target`, `outcome`, `homes`, `walk` and `build` already allow a pair of targets. The piece format, `label` and `Runtime.Layout` do not, and neither do the pinned engine and server specs.
+- Plan item 2: pinned text names `Lk.Edit`, so `core` takes the edit type as a `~` parameter. The file header says that the unboxed types are deliberate, so measure.
+- Array set and fill have a slow path that does useful work only for scalars. A scalar case removes about 25 runtime and 500 to 900 proof lines, but changes all module bytes.
+- `Fo.Is` (the float mini-language) repeats instructions of `Em`: about 35 runtime and 200 to 350 proof lines, with the same bytes.
+- `Pages` is a `MonTree` and `Changes` a `BitTree`. `Parts.are_eq` and `Parts.same` are one equality.
+- An edit still costs the whole program when the collision list changes, when short names, page width or the runtime end change, and when the program is too large.
+- `Scope.go` has no runtime caller. The sorted set in `Targets/shared/label.bend` belongs in Shared.
+
+### Solver search, solver program, Demand
+
+- **Confirmed by reading both sides:** `Fill.visit` (`Demand/graph.bend:335`) gives an item the edges of all later items in its file, and `Item.bytes.scan` (`:789`) has the same fault for holes. The edges go into the kept memo and break `Memo.Good`. No law catches it, since `why_path_is_valid` holds for any graph. Call the loader's walk instead.
+- A partial hint carries a whole next instance, and `Solver/Program/reply.bend` diffs it back out. Send the choices: about 260 runtime and 600 proof lines. `Partial.True` is restated at equal strength (owner sees it).
+- Owner: nothing makes the hints `fix`, `cut` and `guess`. Owner: dominators in `hubs` (129 lines) have no law.
+- Demand keeps two copies of each book in a record of 14 fields. A compile solves the whole part again, although the session solved it already.
+- `search_kit`: five hand-written caches and two finders over bare addresses want one of each. Law heads and the goal table overlap from name number 137,856 on. That can lose proposals but not soundness.
+- Right as it is: proof search and program search are two searches, and the codecs of Program and Demand differ on purpose.
+
+### Emission is broken at `8a410416`, and it blocks our own judge
+
+- The whole book (`UNCHECKED=1 bun tools/compile.ts src/main.bend X.book`) stops after 128 s with "a term with no known type".
+- The demand server stops the same way on `Incremental/Engine/proofs/session.bend`. On `Compiler/Select/proofs/rt_fields.bend` it says "Compiler/Flow/proofs/view:val.list.rec: expected ~ arguments of the types of its parameters".
+- So `chk.sh` accepts templates that our parser cannot emit. Until this is repaired, no verdict on the whole book is possible, by our solver or by the kernel.
+
+### Solver, the checking half
+
+- No single change removes most of the 87,447 proof lines. The largest is about 3%, and all of these about 8 to 10%. The laws do not change.
+- One evidence store per def: "the core accepted this" lives in four forms (`parts`, `One`, `One.kept`, `Fails.clear`), each proven for each operation. About 250 runtime and 2,500 proof lines.
+- Two fallbacks are proven dead and still there: `Rest.names` (`solver.bend:159`) and `Parts.change` (`edit.bend:230`). About 150 runtime and 900 proof lines. Start here.
+- The look cache sits inside the state, so proofs need "equal but for the looks". Keep it beside `Compiled`: about 1,200 proof lines.
+- `Run.left` and `Turn.paid` are one debt. Three loops ask the core and collect letters. `count`, `wcount`, `dmc` and `mulc` in `eval.bend` are one scan. Five stamped caches are one. The shelf is a `BitTree`.
+- `solver.bend` holds nine concepts, and `solver_laws.bend` holds book edits that belong to `edit.bend`.
+
+### The size target
+
+The owner wants at least 50% below main: about 415,000 lines, so 265,000 more than at `8a410416`. The leads above add up to roughly 25,000 to 35,000 (a rough sum of guesses). They are worth doing, but they do not reach the target. Most of the text is in 57,492 proof defs.
+
 ## Scope and limits
 
 - Leave `src/solver_contract/` and the `bend` submodule unchanged. The submodule stays at `6dda2093ab084e21529e1906b3d0e55b8b5ebe50`. Never rebuild it or link it into a worktree.
