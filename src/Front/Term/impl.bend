@@ -205,14 +205,18 @@ def Term.args2(a: Term, b: Term) -> Term:
 # Environments
 # ------------
 
+# In a composition, a binding in d suffices. Do not walk e on a hit.
+def Env.has.go(e: Term, found: Bool, +i: U32) -> Bool:
+  match e found:
+    case Bnd{j, _, r} False{}:
+      Env.has.go(r, U32.is_eq(i, j), i)
+    case Cmp{e, d} False{}:
+      Env.has.go(e, Env.has.go(d, False{}, i), i)
+    case _ b:
+      b
+
 def Env.has(e: Term, +i: U32) -> Bool:
-  match e:
-    case Bnd{j, _, r}:
-      Bool.or(U32.is_eq(i, j), Env.has(r, i))
-    case Cmp{e, d}:
-      Bool.or(Env.has(d, i), Env.has(e, i))
-    case _:
-      False{}
+  Env.has.go(e, False{}, i)
 
 # the environment d with the values of e, and then e, as Env.sus gives it, but with no walk of d: the two go together as
 # they are, and a lookup takes a binding of d under e then (Env.sus of a Var). d is as long as the binders around it
@@ -352,21 +356,27 @@ def Term.push(e: Term, t: Term) -> Term:
     case e:
       Env.push(e, t)
 
-def Env.bind.if(same: Bool, +i: U32, x: Term, e: Term) -> Term:
-  match same:
+def Env.bind.if(bound: Bool, i: U32, x: Term, e: Term) -> Term:
+  match bound:
     case True{}:
-      e
-    case False{}:
       Bnd{i, x, e}
+    case False{}:
+      e
 
-def Env.bind.var(+i: U32, +j: U32, +e: Term) -> Term:
-  Env.bind.if(Bool.and(U32.is_eq(i, j), Bool.not(Env.has(e, i))), i, Var{j}, e)
+# Only a self-binding can be omitted, and only if it shadows nothing.
+def Env.bind.var(same: Bool, +i: U32, j: U32, +e: Term) -> Term:
+  match same:
+    case False{}:
+      Bnd{i, Var{j}, e}
+    case True{}:
+      Env.bind.if(Env.has(e, i), i, Var{j}, e)
 
 # e with the value x of i; as it is when it would give i itself
 def Env.bind(i: U32, x: Term, e: Term) -> Term:
   match x:
-    case Var{j}:
-      Env.bind.var(i, j, e)
+    case Var{+j}:
+      +i = i
+      Env.bind.var(U32.is_eq(i, j), i, j, e)
     case x:
       Bnd{i, x, e}
 
