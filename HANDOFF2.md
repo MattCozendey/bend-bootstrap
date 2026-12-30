@@ -37,23 +37,26 @@ Autopsy of remaining `src/`: `70,311` defs (avg `10.6` L/def — tens of thousan
 3. **Unified reflection + rewrite kit (`55k` L of manual `Equal.trans`/`cong` + `%`):** Unify `Shared/proofs/{lin,linear,u32_group}` + generic state-framing combinators so multi-step arithmetic & memory-framing chains collapse into 1-line calls.
 4. **Collapse shared compiler/target `impl`s:** One shared `~Backend` linker, `Wasm/Emit` vs `Spirv/Code` `Nt` lowering, `Model/` bit-trees (`Spirv/Model` `Tree`, `Wasm/Model` `Wasm.Bytes`), `Compiler/Levels` + `Drive:Env` -> `Shared/ralist`, `Compiler/Names:Trie` -> canonical parallel `Shared/trie`, `Val`/`Prim`/`Def` equalities.
 
-## 2. Current State (`feature/refactor-2` @ `73a1163`)
+## 2. Current State (`feature/refactor-2` @ `f5518cc`)
 
 ### Committed Size vs `main` (`44b0df73`)
-- **All `src/**/*.bend`:** `829,100` -> `~734,600` (**`~-94,500` net L / `-11.4%` committed**, right after adding `+4,700` L of Batch 3A foundation views/combinators + zero-closure runtime fixes that unlock `-188k` to `-263k` L across active Batch 3B!).
-- **`src/Shared/`:** `14,327 -> ~11,640` L (`-18.8%`); **`src/Targets/shared/`:** `6,810 -> ~6,825` L (including shared `word.bend` theorems for both Wasm & Spirv).
-- **Broken proofs in committed `HEAD` (`73a1163`):** **NONE (`0` failures)** — every committed wave verified `fail=0` file-by-file via `tools/bend-synth/chk.sh`.
+- **All `src/**/*.bend`:** `829,100` -> `~709,600` (**`~-119,500` net L / `-14.4%` committed**, plus `~-16.4k` L live across the other 5 active Batch 3B engineers -> **`693,184` L live = `-16.4%` vs `main`!**).
+- **Broken proofs in committed `HEAD` (`f5518cc`):** **NONE (`0` failures)** — every committed wave verified `fail=0` file-by-file via `tools/bend-synth/chk.sh`.
 - **Boundary leaks:** **0** non-`Shared` imports inside `src/Shared/`; **0** concrete-target (`Wasm`/`Spirv`) imports inside `src/Targets/shared/`. *(Remaining architectural note: `Targets/shared/target.bend` imports `Session/impl.bend` for frozen `T.Right` — needs coordinated spec/Lean move in final polish.)*
 
-### Verified Benchmarks vs `main` (`44b0df73`) — IMPORTANT REGRESSION ISOLATED & FIX IN FLIGHT
+### Verified Benchmarks vs `main` (`44b0df73`) — REGRESSION STEP 1 FIXED, STEP 2 QUEUED
 - **`head3` (`375eace`) vs `main`:** **`-0.59%` to `-1.18%` WASM instructions**, **`-0.35%` to `-0.59%` allocated words**, `100% SAME BYTES`, comptime `-5.2%`.
 - **Caught regression at `head4` (`7a0e5d0`) — 100% isolated by deterministic counters (`shared.bend`):**
-  - `30208a5` (`Shared/ctrl.bend` + `wire.bend` + `num/{int,float}`): **bit-exact `0` instruction delta** (`427,372,349` vs `427,372,349`).
-  - **Step 1 (`+3.86%` instr, `+3,342` words, `+220 KB` WASM):** `1f23a6e` (`Solver/Core` Wave 3 — `If`/`Or.then`/`And.then` lambda thunks in hot `search_*` loops, executed even on `U=` via `Front/Emit/solve.bend`). **`PROOFS` is replacing them with zero-closure direct single-scrutinee `match` in Batch 3B.**
-  - **Step 2 (`+5.09%` instr, `+11,319` words, `+1.28 MB` WASM):** `733a889` (`Shared/{tree,tree_nat,sort}.bend` 3-scrutinee `match` inside `~`-monomorphized defs). **Rule learned:** Bend's `Drive` inlines single-scrutinee `Tree.if` cleanly, whereas 3-scrutinee `match` inside `~`-monomorphized hot defs explodes WASM code & instructions. **Action:** restore clean single-scrutinee `Tree`/`Sort` (keeping `Way -> Path`, `bittree`, `set`, `vec`) right after Batch 3B Checkpoint 1 and re-benchmark to confirm `< main` on instructions, words, and binary size!
+  - `30208a5` (`Shared/ctrl.bend` + `wire.bend` + `num/{int,float}`): **bit-exact `0` instruction delta**.
+  - **Step 1 (`+3.86%` instr, `+220 KB` WASM, `1f23a6e`):** **FIXED in `f5518cc`!** All 12 `Solver/Core/*.bend` runtime files now have `0` `Ct.If`/`Or.then`/`And.then` closure thunks (replaced with zero-closure direct `match`/`*.go`).
+  - **Step 2 (`+5.09%` instr, `+1.28 MB` WASM, `733a889`):** `Shared/{tree,tree_nat,sort}.bend` 3-scrutinee `match` inside `~`-monomorphized defs. **Action:** restore clean single-scrutinee `Tree`/`Sort` (keeping `Way -> Path`, `bittree`, `set`, `vec`) right after Batch 3B lands, then re-benchmark to confirm `< main` on instructions, words, and binary size!
 - **Checktime:** Equal or dramatically faster across every compressed giant (`Spirv/Link/proofs/tests.bend` 9.5x; `Shared/proofs/bits.bend` 4.7x; `weight_lam.bend` 3.6x; `asks.bend` 2.4x; `Spirv/Machine/proofs/module.bend` >2x; `plain_frames` 48% faster; `plain_code` 35% faster; all 3A views check in `0.3s–0.4s`).
 
 ### Landed Milestones on `feature/refactor-2` (all `chk.sh` `fail=0`)
+- **Batch 3B Wave 1 (`f5518cc` — `PROOFS`, **`-24,985` net L**, `413/413` `fail=0`, `0` spec changes):**
+  - Eliminated 100% of `1f23a6e` closure-thunk regression across all 12 `Solver/Core/*.bend` runtime files (`live`, `turns`, `propose`, `search_*`, `small`, `solver`, `rest`).
+  - Decoupled `Solver/Core/proofs/hint_ask.bend` from unfolding `Sd.Name.is_eq` (1 of 4 blockers cleared).
+  - Created `Solver/Core/proofs/ctx.bend`, extended `kind_view.bend`, compressed `Solver/Core/proofs` (`-21,371` L), `Solver/Program/proofs` (`-1,113` L), `Theory/proofs` (`-2,501` L). (`PROOFS` now running Wave 2 deeper structural demolition!)
 - **Batch 3A Foundation & Critical Runtime Fixes (`1cffac0`, `b00ddf4`, `240343a`, `73a1163`):**
   - `SHARED` (`1cffac0`): single-pass `BitTree.add32` proved, `Shared/proofs/lin.bend` collapsed from 2 parallel engines into 1, 30+ missing proof combinators added to `Shared/proofs/{kit,bools,list,nat,u32}.bend`, fixed `Int.mod_width.step` eagerness; mapped exact 4 files blocking `Name.is_eq` short-circuiting (`Solver/Core/proofs/hint_ask:129`, `Spirv/Link/proofs/exp:3895`, `Drive/proofs/val_kit:161`, `Prims/proofs/kit:161`).
   - `LINK` (`b00ddf4`): NEW `Compiler/Native/proofs/view.bend` (`1,544` L, all 143 `Nt.{Cell,Wd,Exp,Ins,Test,Op,Prim}` ctors in `0.3s`), extended `Targets/shared/proofs/word.bend` (`0.4s`) for BOTH Wasm & Spirv, zero-closure `Targets/shared/place.bend`.
