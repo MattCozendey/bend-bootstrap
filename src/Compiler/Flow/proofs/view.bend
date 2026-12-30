@@ -229,13 +229,6 @@ def val.at.m(+idx: Nat, -A: Data, v: Fl.Val, -pr: Fl.Val -> Maybe<&2, A>, -w: A,
   hit: Val.HitF(idx, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u))) -> G(v):
   val.at.f(idx, Maybe<&2, A>, v, pr, _ => None{}, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u), u => hm => K.none.some(A, G(u), w, hm), e, hit)(h)
 
-def val.at.m2(+i0: Nat, +i1: Nat, -A: Data, v: Fl.Val, -pr: Fl.Val -> Maybe<&2, A>, -w: A, -G: Fl.Val -> Type,
-  +h: {pr(v) == Some{w} : Maybe<&2, A>},
-  e: {val.mask_f2(i0, i1, Maybe<&2, A>, pr, _ => None{}) == val.def_f(Maybe<&2, A>, _ => None{}) : Fl.Val -> Maybe<&2, A>},
-  h0: Val.HitF(i0, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u)),
-  h1: Val.HitF(i1, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u))) -> G(v):
-  val.at.f2(i0, i1, Maybe<&2, A>, v, pr, _ => None{}, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u), u => hm => K.none.some(A, G(u), w, hm), e, h0, h1)(h)
-
 # Eliminator for non-term Fl.Val (Fl.Val.is_term(v) == False{} -> odd / nil / con)
 def val.nonterm.elim(v: Fl.Val, -G: Fl.Val -> Type,
   h: {Fl.Val.is_term(v) == False{} : Bool},
@@ -836,43 +829,6 @@ def code.at.m2(+i0: Nat, +i1: Nat, -A: Data, c: Fl.Code, -pr: Fl.Code -> Maybe<&
 # Eliminators for Fl.Val.view (6 Some shapes + 1 uniform None fallback on 9 ctors)
 # ---------------------------------------------------------------------------------
 
-def val.view.elim(v: Fl.Val, -G: Fl.Val -> Maybe<&2, Fl.View> -> Type,
-  h_ctor: @+k: List<&2, Word(8n)> -> @+vs: Fl.Val -> G(Fl.Val.ctor{k, vs}, Some{Fl.View{k, vs}}),
-  h_zero: G(Fl.Val.nat{0n}, Some{Fl.View{Nt.Name.zero(), Fl.Val.nil{}}}),
-  h_succ: @+n: Nat -> G(Fl.Val.nat{1n+n}, Some{Fl.View{Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}}}),
-  h_u32: @+w: Word(32n) -> G(Fl.Val.u32{U32{w}}, Some{Fl.View{Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, w}, Fl.Val.nil{}}}}),
-  h_wnil: G(Fl.Val.word{0n, WNil{}}, Some{Fl.View{Pg.Program.name.wnil(), Fl.Val.nil{}}}),
-  h_wcon: @+n: Nat -> @+b: Bool -> @+w: Word(n) -> G(Fl.Val.word{1n+n, WCon{b, w}}, Some{Fl.View{Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(b), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}}}),
-  h_none: @+u: Fl.Val -> G(u, None{})) -> G(v, Fl.Val.view(v)):
-  match v:
-    case Fl.Val.ctor{+k, +vs}: h_ctor(k, vs)
-    case Fl.Val.nat{0n}: h_zero
-    case Fl.Val.nat{1n+(+n)}: h_succ(n)
-    case Fl.Val.u32{U32{+w}}: h_u32(w)
-    case Fl.Val.word{0n, WNil{}}: h_wnil
-    case Fl.Val.word{1n+(+n), WCon{+b, +w}}: h_wcon(n, b, w)
-    case Fl.Val.lab{+k}: h_none(Fl.Val.lab{k})
-    case Fl.Val.rfl{}: h_none(Fl.Val.rfl{})
-    case Fl.Val.opq{}: h_none(Fl.Val.opq{})
-    case Fl.Val.tup{+q, +a, +b}: h_none(Fl.Val.tup{q, a, b})
-    case Fl.Val.odd{+k}: h_none(Fl.Val.odd{k})
-    case Fl.Val.fun{+fn, +vs}: h_none(Fl.Val.fun{fn, vs})
-    case Fl.Val.exp{+fn, +vs}: h_none(Fl.Val.exp{fn, vs})
-    case Fl.Val.nil{}: h_none(Fl.Val.nil{})
-    case Fl.Val.con{+a, +b}: h_none(Fl.Val.con{a, b})
-
-def val.view.some(v: Fl.Val, -w: Fl.View, -G: Fl.Val -> Type,
-  +h: {Fl.Val.view(v) == Some{w} : Maybe<&2, Fl.View>},
-  h_ctor: @+k: List<&2, Word(8n)> -> @+vs: Fl.Val -> @+e: {Some{Fl.View{k, vs}} == Some{w} : Maybe<&2, Fl.View>} -> G(Fl.Val.ctor{k, vs}),
-  h_zero: @+e: {Some{Fl.View{Nt.Name.zero(), Fl.Val.nil{}}} == Some{w} : Maybe<&2, Fl.View>} -> G(Fl.Val.nat{0n}),
-  h_succ: @+n: Nat -> @+e: {Some{Fl.View{Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}}} == Some{w} : Maybe<&2, Fl.View>} -> G(Fl.Val.nat{1n+n}),
-  h_u32: @+u: Word(32n) -> @+e: {Some{Fl.View{Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, u}, Fl.Val.nil{}}}} == Some{w} : Maybe<&2, Fl.View>} -> G(Fl.Val.u32{U32{u}}),
-  h_wnil: @+e: {Some{Fl.View{Pg.Program.name.wnil(), Fl.Val.nil{}}} == Some{w} : Maybe<&2, Fl.View>} -> G(Fl.Val.word{0n, WNil{}}),
-  h_wcon: @+n: Nat -> @+b: Bool -> @+u: Word(n) -> @+e: {Some{Fl.View{Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(b), Fl.Val.con{Fl.Val.word{n, u}, Fl.Val.nil{}}}}} == Some{w} : Maybe<&2, Fl.View>} -> G(Fl.Val.word{1n+n, WCon{b, u}})) -> G(v):
-  val.view.elim(v, u => m => @+e: {m == Some{w} : Maybe<&2, Fl.View>} -> G(u),
-    h_ctor, h_zero, h_succ, h_u32, h_wnil, h_wcon,
-    u => hm => K.none.some(Fl.View, G(u), w, hm))(h)
-
 # Shared relation/accumulator cast helpers
 # ----------------------------------------
 
@@ -881,23 +837,6 @@ def rel_cast(-R1: Type, -R2: Type, -Rel: R1 -> R2 -> Type, -l: R1, -ls: R1, -r: 
   %Equal.sym(R1, l, ls, el) : Rel(_, r)
   %Equal.sym(R2, r, rs, er) : Rel(ls, _)
   h
-
-def acc_cast(-A: Data, -G: A -> Type, -x: A, -y: A, e: {x == y : A}, h: G(y)) -> G(x):
-  %Equal.sym(A, x, y, e) : G(_)
-  h
-
-def p2_map(-A: Data, -B: Data, -A2: Data, -B2: Data, fa: A -> A2, fb: B -> B2, p: K.P2(A, B)) -> K.P2(A2, B2):
-  (a, b) = p
-  (fa(a), fb(b))
-
-def p3_map(-A: Data, -B: Data, -D: Data, -A2: Data, -B2: Data, -D2: Data, fa: A -> A2, fb: B -> B2, fd: D -> D2, p: K.P2(A, K.P2(B, D))) -> K.P2(A2, K.P2(B2, D2)):
-  (a, (b, d)) = p
-  (fa(a), (fb(b), fd(d)))
-
-def p4_map(-A: Data, -B: Data, -D: Data, -E: Data, -A2: Data, -B2: Data, -D2: Data, -E2: Data,
-  fa: A -> A2, fb: B -> B2, fd: D -> D2, fe: E -> E2, p: K.P2(A, K.P2(B, K.P2(D, E)))) -> K.P2(A2, K.P2(B2, K.P2(D2, E2))):
-  (a, (b, (d, e))) = p
-  (fa(a), (fb(b), (fd(d), fe(e))))
 
 # Structural shape, catamorphism & accumulator kit for Fl.Val (13 ctors)
 # ----------------------------------------------------------------------
@@ -968,38 +907,6 @@ def val.cata_step(~C: Data, ~R: Type,
   \{Fl.Val.nil: f0(c, VK0.nil{});
   \{Fl.Val.con: a => b => fcon(c, F(c, a), F(c, b)); \{}}}}}}}}}}}}}}
 
-def val.cata_rel(~C: Data, ~R1: Type, ~R2: Type, ~Rel: C -> R1 -> R2 -> Type,
-  ~f0: C -> Val.K0 -> R1, ~g0: C -> Val.K0 -> R2,
-  ~ftup: C -> Bk.Quan -> R1 -> R1 -> R1, ~gtup: C -> Bk.Quan -> R2 -> R2 -> R2,
-  ~fctor: C -> List<&2, Word(8n)> -> R1 -> R1, ~gctor: C -> List<&2, Word(8n)> -> R2 -> R2,
-  ~ffun: C -> Nt.Fn -> R1 -> R1, ~gfun: C -> Nt.Fn -> R2 -> R2,
-  ~fexp: C -> Nt.Fn -> R1 -> R1, ~gexp: C -> Nt.Fn -> R2 -> R2,
-  ~fcon: C -> R1 -> R1 -> R1, ~gcon: C -> R2 -> R2 -> R2,
-  ~F: C -> Fl.Val -> R1, ~G: C -> Fl.Val -> R2,
-  ~eF: @+c: C -> {val.def_f(R1, F(c)) == val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c) : Fl.Val -> R1},
-  ~eG: @+c: C -> {val.def_f(R2, G(c)) == val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c) : Fl.Val -> R2},
-  ~h0: @+c: C -> @+k: Val.K0 -> Rel(c, f0(c, k), g0(c, k)),
-  ~htup: @+c: C -> @+q: Bk.Quan -> @-x1: R1 -> @-x2: R2 -> @-y1: R1 -> @-y2: R2 -> Rel(c, x1, x2) -> Rel(c, y1, y2) -> Rel(c, ftup(c, q, x1, y1), gtup(c, q, x2, y2)),
-  ~hctor: @+c: C -> @+k: List<&2, Word(8n)> -> @-x1: R1 -> @-x2: R2 -> Rel(c, x1, x2) -> Rel(c, fctor(c, k, x1), gctor(c, k, x2)),
-  ~hfun: @+c: C -> @+fn: Nt.Fn -> @-x1: R1 -> @-x2: R2 -> Rel(c, x1, x2) -> Rel(c, ffun(c, fn, x1), gfun(c, fn, x2)),
-  ~hexp: @+c: C -> @+fn: Nt.Fn -> @-x1: R1 -> @-x2: R2 -> Rel(c, x1, x2) -> Rel(c, fexp(c, fn, x1), gexp(c, fn, x2)),
-  ~hcon: @+c: C -> @-x1: R1 -> @-x2: R2 -> @-y1: R1 -> @-y2: R2 -> Rel(c, x1, x2) -> Rel(c, y1, y2) -> Rel(c, fcon(c, x1, y1), gcon(c, x2, y2)),
-  v: Fl.Val, +c: C) -> Rel(c, F(c, v), G(c, v)):
-  match v:
-    case Fl.Val.lab{+k}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.lab{k}), f0(c, VK0.lab{k}), G(c, Fl.Val.lab{k}), g0(c, VK0.lab{k}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.lab{k}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.lab{k}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.lab{k}))
-    case Fl.Val.rfl{}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.rfl{}), f0(c, VK0.rfl{}), G(c, Fl.Val.rfl{}), g0(c, VK0.rfl{}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.rfl{}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.rfl{}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.rfl{}))
-    case Fl.Val.opq{}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.opq{}), f0(c, VK0.opq{}), G(c, Fl.Val.opq{}), g0(c, VK0.opq{}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.opq{}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.opq{}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.opq{}))
-    case Fl.Val.nat{+n}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.nat{n}), f0(c, VK0.nat{n}), G(c, Fl.Val.nat{n}), g0(c, VK0.nat{n}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.nat{n}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.nat{n}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.nat{n}))
-    case Fl.Val.u32{U32{+w}}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.u32{U32{w}}), f0(c, VK0.u32{U32{w}}), G(c, Fl.Val.u32{U32{w}}), g0(c, VK0.u32{U32{w}}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.u32{U32{w}}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.u32{U32{w}}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.u32{U32{w}}))
-    case Fl.Val.word{+n, +w}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.word{n, w}), f0(c, VK0.word{n, w}), G(c, Fl.Val.word{n, w}), g0(c, VK0.word{n, w}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.word{n, w}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.word{n, w}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.word{n, w}))
-    case Fl.Val.odd{+k}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.odd{k}), f0(c, VK0.odd{k}), G(c, Fl.Val.odd{k}), g0(c, VK0.odd{k}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.odd{k}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.odd{k}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.odd{k}))
-    case Fl.Val.nil{}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.nil{}), f0(c, VK0.nil{}), G(c, Fl.Val.nil{}), g0(c, VK0.nil{}), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.nil{}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.nil{}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), h0(c, VK0.nil{}))
-    case Fl.Val.tup{+q, +a, +b}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.tup{q, a, b}), ftup(c, q, F(c, a), F(c, b)), G(c, Fl.Val.tup{q, a, b}), gtup(c, q, G(c, a), G(c, b)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.tup{q, a, b}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.tup{q, a, b}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), htup(c, q, F(c, a), G(c, a), F(c, b), G(c, b), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, a, c), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, b, c)))
-    case Fl.Val.ctor{+k, +vs}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.ctor{k, vs}), fctor(c, k, F(c, vs)), G(c, Fl.Val.ctor{k, vs}), gctor(c, k, G(c, vs)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.ctor{k, vs}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.ctor{k, vs}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), hctor(c, k, F(c, vs), G(c, vs), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, vs, c)))
-    case Fl.Val.fun{+fn, +vs}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.fun{fn, vs}), ffun(c, fn, F(c, vs)), G(c, Fl.Val.fun{fn, vs}), gfun(c, fn, G(c, vs)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.fun{fn, vs}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.fun{fn, vs}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), hfun(c, fn, F(c, vs), G(c, vs), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, vs, c)))
-    case Fl.Val.exp{+fn, +vs}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.exp{fn, vs}), fexp(c, fn, F(c, vs)), G(c, Fl.Val.exp{fn, vs}), gexp(c, fn, G(c, vs)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.exp{fn, vs}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.exp{fn, vs}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), hexp(c, fn, F(c, vs), G(c, vs), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, vs, c)))
-    case Fl.Val.con{+a, +b}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.con{a, b}), fcon(c, F(c, a), F(c, b)), G(c, Fl.Val.con{a, b}), gcon(c, G(c, a), G(c, b)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.con{a, b}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.con{a, b}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), hcon(c, F(c, a), G(c, a), F(c, b), G(c, b), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, a, c), val.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, b, c)))
-
 def val.cata_drel(~C: Data, ~R1: Data, ~R2: Data, ~Rel: C -> R1 -> R2 -> Type,
   ~f0: C -> Val.K0 -> R1, ~g0: C -> Val.K0 -> R2,
   ~ftup: C -> Bk.Quan -> R1 -> R1 -> R1, ~gtup: C -> Bk.Quan -> R2 -> R2 -> R2,
@@ -1032,31 +939,6 @@ def val.cata_drel(~C: Data, ~R1: Data, ~R2: Data, ~Rel: C -> R1 -> R2 -> Type,
     case Fl.Val.exp{+fn, +vs}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.exp{fn, vs}), fexp(c, fn, F(c, vs)), G(c, Fl.Val.exp{fn, vs}), gexp(c, fn, G(c, vs)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.exp{fn, vs}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.exp{fn, vs}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), hexp(c, fn, F(c, vs), G(c, vs), val.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, vs, c)))
     case Fl.Val.con{+a, +b}: rel_cast(R1, R2, Rel(c), F(c, Fl.Val.con{a, b}), fcon(c, F(c, a), F(c, b)), G(c, Fl.Val.con{a, b}), gcon(c, G(c, a), G(c, b)), Equal.cong(Fl.Val -> R1, R1, f => f(Fl.Val.con{a, b}), val.def_f(R1, F(c)), val.cata_step(~C, ~R1, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c), eF(c)), Equal.cong(Fl.Val -> R2, R2, f => f(Fl.Val.con{a, b}), val.def_f(R2, G(c)), val.cata_step(~C, ~R2, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c), eG(c)), hcon(c, F(c, a), G(c, a), F(c, b), G(c, b), val.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, a, c), val.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, b, c)))
 
-def val.cata_eq(~C: Data, ~R: Type,
-  ~f0: C -> Val.K0 -> R, ~g0: C -> Val.K0 -> R,
-  ~ftup: C -> Bk.Quan -> R -> R -> R, ~gtup: C -> Bk.Quan -> R -> R -> R,
-  ~fctor: C -> List<&2, Word(8n)> -> R -> R, ~gctor: C -> List<&2, Word(8n)> -> R -> R,
-  ~ffun: C -> Nt.Fn -> R -> R, ~gfun: C -> Nt.Fn -> R -> R,
-  ~fexp: C -> Nt.Fn -> R -> R, ~gexp: C -> Nt.Fn -> R -> R,
-  ~fcon: C -> R -> R -> R, ~gcon: C -> R -> R -> R,
-  ~F: C -> Fl.Val -> R, ~G: C -> Fl.Val -> R,
-  ~eF: @+c: C -> {val.def_f(R, F(c)) == val.cata_step(~C, ~R, ~f0, ~ftup, ~fctor, ~ffun, ~fexp, ~fcon, ~F, c) : Fl.Val -> R},
-  ~eG: @+c: C -> {val.def_f(R, G(c)) == val.cata_step(~C, ~R, ~g0, ~gtup, ~gctor, ~gfun, ~gexp, ~gcon, ~G, c) : Fl.Val -> R},
-  ~h0: @+c: C -> @+k: Val.K0 -> {f0(c, k) == g0(c, k) : R},
-  ~htup: @+c: C -> @+q: Bk.Quan -> @-x: R -> @-y: R -> {ftup(c, q, x, y) == gtup(c, q, x, y) : R},
-  ~hctor: @+c: C -> @+k: List<&2, Word(8n)> -> @-x: R -> {fctor(c, k, x) == gctor(c, k, x) : R},
-  ~hfun: @+c: C -> @+fn: Nt.Fn -> @-x: R -> {ffun(c, fn, x) == gfun(c, fn, x) : R},
-  ~hexp: @+c: C -> @+fn: Nt.Fn -> @-x: R -> {fexp(c, fn, x) == gexp(c, fn, x) : R},
-  ~hcon: @+c: C -> @-x: R -> @-y: R -> {fcon(c, x, y) == gcon(c, x, y) : R},
-  v: Fl.Val, +c: C) -> {F(c, v) == G(c, v) : R}:
-  val.cata_rel(~C, ~R, ~R, ~(_ => a => b => {a == b : R}), ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon, ~F, ~G, ~eF, ~eG, ~h0,
-    ~(c0 => q => x1 => x2 => y1 => y2 => ex => ey => (%Equal.sym(R, x1, x2, ex) : {ftup(c0, q, _, y1) == gtup(c0, q, x2, y2) : R}; %Equal.sym(R, y1, y2, ey) : {ftup(c0, q, x2, _) == gtup(c0, q, x2, y2) : R}; htup(c0, q, x2, y2))),
-    ~(c0 => k => x1 => x2 => ex => (%Equal.sym(R, x1, x2, ex) : {fctor(c0, k, _) == gctor(c0, k, x2) : R}; hctor(c0, k, x2))),
-    ~(c0 => fn => x1 => x2 => ex => (%Equal.sym(R, x1, x2, ex) : {ffun(c0, fn, _) == gfun(c0, fn, x2) : R}; hfun(c0, fn, x2))),
-    ~(c0 => fn => x1 => x2 => ex => (%Equal.sym(R, x1, x2, ex) : {fexp(c0, fn, _) == gexp(c0, fn, x2) : R}; hexp(c0, fn, x2))),
-    ~(c0 => x1 => x2 => y1 => y2 => ex => ey => (%Equal.sym(R, x1, x2, ex) : {fcon(c0, _, y1) == gcon(c0, x2, y2) : R}; %Equal.sym(R, y1, y2, ey) : {fcon(c0, x2, _) == gcon(c0, x2, y2) : R}; hcon(c0, x2, y2))),
-    v, c)
-
 def val.bool_imp(~C: Data,
   ~f0: C -> Val.K0 -> Bool, ~g0: C -> Val.K0 -> Bool,
   ~ftup: C -> Bk.Quan -> Bool -> Bool -> Bool, ~gtup: C -> Bk.Quan -> Bool -> Bool -> Bool,
@@ -1077,52 +959,6 @@ def val.bool_imp(~C: Data,
   val.cata_drel(~C, ~Bool, ~Bool, ~(_ => a => b => {a == True{} : Bool} -> {b == True{} : Bool}),
     ~f0, ~g0, ~ftup, ~gtup, ~fctor, ~gctor, ~ffun, ~gfun, ~fexp, ~gexp, ~fcon, ~gcon,
     ~P, ~Q, ~eP, ~eQ, ~h0, ~htup, ~hctor, ~hfun, ~hexp, ~hcon, v, c)(h)
-
-def val.acc_step(~C: Data, ~A: Data,
-  ~f0: C -> Val.K0 -> A -> A,
-  ~fctor: C -> List<&2, Word(8n)> -> A -> A,
-  ~ffn: C -> Nt.Fn -> A -> A,
-  ~F: C -> Fl.Val -> A -> A, +c: C, +a: A) -> Fl.Val -> A:
-  \{Fl.Val.lab: k => f0(c, VK0.lab{k}, a);
-  \{Fl.Val.rfl: f0(c, VK0.rfl{}, a);
-  \{Fl.Val.opq: f0(c, VK0.opq{}, a);
-  \{Fl.Val.tup: _ => x => y => F(c, x, F(c, y, a));
-  \{Fl.Val.ctor: k => vs => fctor(c, k, F(c, vs, a));
-  \{Fl.Val.nat: n => f0(c, VK0.nat{n}, a);
-  \{Fl.Val.u32: \{U32: w => f0(c, VK0.u32{U32{w}}, a); \{}};
-  \{Fl.Val.word: n => w => f0(c, VK0.word{n, w}, a);
-  \{Fl.Val.odd: k => f0(c, VK0.odd{k}, a);
-  \{Fl.Val.fun: fn => vs => ffn(c, fn, F(c, vs, a));
-  \{Fl.Val.exp: fn => vs => ffn(c, fn, F(c, vs, a));
-  \{Fl.Val.nil: f0(c, VK0.nil{}, a);
-  \{Fl.Val.con: x => y => F(c, x, F(c, y, a)); \{}}}}}}}}}}}}}}
-
-def val.acc_ind(~C: Data, ~A: Data,
-  ~f0: C -> Val.K0 -> A -> A,
-  ~fctor: C -> List<&2, Word(8n)> -> A -> A,
-  ~ffn: C -> Nt.Fn -> A -> A,
-  ~F: C -> Fl.Val -> A -> A,
-  ~G: C -> A -> A -> Type,
-  ~eF: @+c: C -> @+a: A -> {val.def_f(A, v => F(c, v, a)) == val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a) : Fl.Val -> A},
-  ~h0: @+c: C -> @+k: Val.K0 -> @+a: A -> G(c, a, f0(c, k, a)),
-  ~hctor: @+c: C -> @+k: List<&2, Word(8n)> -> @+a: A -> G(c, a, fctor(c, k, a)),
-  ~hfn: @+c: C -> @+fn: Nt.Fn -> @+a: A -> G(c, a, ffn(c, fn, a)),
-  ~ht: @+c: C -> @+a: A -> @+b: A -> @+d: A -> G(c, a, b) -> G(c, b, d) -> G(c, a, d),
-  v: Fl.Val, +c: C, +a: A) -> G(c, a, F(c, v, a)):
-  match v:
-    case Fl.Val.lab{+k}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.lab{k}, a), f0(c, VK0.lab{k}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.lab{k}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.lab{k}, a))
-    case Fl.Val.rfl{}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.rfl{}, a), f0(c, VK0.rfl{}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.rfl{}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.rfl{}, a))
-    case Fl.Val.opq{}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.opq{}, a), f0(c, VK0.opq{}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.opq{}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.opq{}, a))
-    case Fl.Val.nat{+n}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.nat{n}, a), f0(c, VK0.nat{n}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.nat{n}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.nat{n}, a))
-    case Fl.Val.u32{U32{+w}}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.u32{U32{w}}, a), f0(c, VK0.u32{U32{w}}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.u32{U32{w}}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.u32{U32{w}}, a))
-    case Fl.Val.word{+n, +w}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.word{n, w}, a), f0(c, VK0.word{n, w}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.word{n, w}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.word{n, w}, a))
-    case Fl.Val.odd{+k}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.odd{k}, a), f0(c, VK0.odd{k}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.odd{k}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.odd{k}, a))
-    case Fl.Val.nil{}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.nil{}, a), f0(c, VK0.nil{}, a), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.nil{}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), h0(c, VK0.nil{}, a))
-    case Fl.Val.tup{+q, +x, +y}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.tup{q, x, y}, a), F(c, x, F(c, y, a)), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.tup{q, x, y}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), ht(c, a, F(c, y, a), F(c, x, F(c, y, a)), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, y, c, a), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, x, c, F(c, y, a))))
-    case Fl.Val.ctor{+k, +vs}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.ctor{k, vs}, a), fctor(c, k, F(c, vs, a)), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.ctor{k, vs}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), ht(c, a, F(c, vs, a), fctor(c, k, F(c, vs, a)), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, vs, c, a), hctor(c, k, F(c, vs, a))))
-    case Fl.Val.fun{+fn, +vs}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.fun{fn, vs}, a), ffn(c, fn, F(c, vs, a)), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.fun{fn, vs}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), ht(c, a, F(c, vs, a), ffn(c, fn, F(c, vs, a)), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, vs, c, a), hfn(c, fn, F(c, vs, a))))
-    case Fl.Val.exp{+fn, +vs}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.exp{fn, vs}, a), ffn(c, fn, F(c, vs, a)), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.exp{fn, vs}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), ht(c, a, F(c, vs, a), ffn(c, fn, F(c, vs, a)), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, vs, c, a), hfn(c, fn, F(c, vs, a))))
-    case Fl.Val.con{+x, +y}: acc_cast(A, r => G(c, a, r), F(c, Fl.Val.con{x, y}, a), F(c, x, F(c, y, a)), Equal.cong(Fl.Val -> A, A, f => f(Fl.Val.con{x, y}), val.def_f(A, u => F(c, u, a)), val.acc_step(~C, ~A, ~f0, ~fctor, ~ffn, ~F, c, a), eF(c, a)), ht(c, a, F(c, y, a), F(c, x, F(c, y, a)), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, y, c, a), val.acc_ind(~C, ~A, ~f0, ~fctor, ~ffn, ~F, ~G, ~eF, ~h0, ~hctor, ~hfn, ~ht, x, c, F(c, y, a))))
 
 # Two-hit, Maybe & 8x8 diagonal eliminators on Fl.Op (8 constructors)
 # -------------------------------------------------------------------
@@ -1158,12 +994,6 @@ def op.at2(+i0: Nat, +i1: Nat, o: Fl.Op, -pr: Fl.Op -> Bool, -G: Fl.Op -> Type,
   h0: Op.HitF(i0, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u)),
   h1: Op.HitF(i1, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(o):
   op.at.f2(i0, i1, Bool, o, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, h0, h1)(h)
-
-def op.at.m(+idx: Nat, -A: Data, o: Fl.Op, -pr: Fl.Op -> Maybe<&2, A>, -w: A, -G: Fl.Op -> Type,
-  +h: {pr(o) == Some{w} : Maybe<&2, A>},
-  e: {op.mask_f(idx, Maybe<&2, A>, pr, _ => None{}) == op.def_f(Maybe<&2, A>, _ => None{}) : Fl.Op -> Maybe<&2, A>},
-  hit: Op.HitF(idx, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u))) -> G(o):
-  op.at.f(idx, Maybe<&2, A>, o, pr, _ => None{}, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u), u => hm => K.none.some(A, G(u), w, hm), e, hit)(h)
 
 def op.no2() -> Fl.Op -> Fl.Op -> Bool:
   \{Fl.Op.tup: _ => _ => _ => op.def_f(Bool, _ => False{});
@@ -1219,26 +1049,6 @@ type Code.K0 is Data:
   FK0.min{a: Fl.Atom, b: Fl.Atom}
   FK0.stuck{}
 
-def Code.K0.code(k: Code.K0) -> Fl.Code:
-  match k:
-    case FK0.ret{a}: Fl.Code.ret{a}
-    case FK0.eval{a}: Fl.Code.eval{a}
-    case FK0.app{b, fn, x}: Fl.Code.app{b, fn, x}
-    case FK0.apply{t, fn, p}: Fl.Code.apply{t, fn, p}
-    case FK0.jump{fn, as}: Fl.Code.jump{fn, as}
-    case FK0.min{a, b}: Fl.Code.min{a, b}
-    case FK0.stuck{}: Fl.Code.stuck{}
-
-def k0.by(-R: Type, fn0: R, fa1: Fl.Atom -> R, fa2: Fl.Atom -> Fl.Atom -> R, ffn: Nt.Fn -> List<&2, Fl.Atom> -> R, k: Code.K0) -> R:
-  match k:
-    case FK0.ret{a}: fa1(a)
-    case FK0.eval{a}: fa1(a)
-    case FK0.app{_, f, x}: fa2(f, x)
-    case FK0.apply{_, f, p}: fa2(f, p)
-    case FK0.jump{f, as}: ffn(f, as)
-    case FK0.min{a, b}: fa2(a, b)
-    case FK0.stuck{}: fn0
-
 type Code.K1 is Data:
   FK1.op{o: Fl.Op}
   FK1.push{fn: Nt.Fn, as: List<&2, Fl.Atom>}
@@ -1250,30 +1060,6 @@ type Code.K1 is Data:
   FK1.rfl{a: Fl.Atom}
   FK1.norm{a: Fl.Atom}
 
-def Code.K1.code(k: Code.K1, c: Fl.Code) -> Fl.Code:
-  match k:
-    case FK1.op{o}: Fl.Code.op{o, c}
-    case FK1.push{fn, as}: Fl.Code.push{fn, as, c}
-    case FK1.open{a}: Fl.Code.open{a, c}
-    case FK1.split{b, a}: Fl.Code.split{b, a, c}
-    case FK1.unpair{a}: Fl.Code.unpair{a, c}
-    case FK1.pair{b, a}: Fl.Code.pair{b, a, c}
-    case FK1.data{a}: Fl.Code.data{a, c}
-    case FK1.rfl{a}: Fl.Code.rfl{a, c}
-    case FK1.norm{a}: Fl.Code.norm{a, c}
-
-def k1.by(-R: Type, fop: Fl.Op -> R, fpush: Nt.Fn -> List<&2, Fl.Atom> -> R, fa1: Fl.Atom -> R, k: Code.K1) -> R:
-  match k:
-    case FK1.op{o}: fop(o)
-    case FK1.push{f, as}: fpush(f, as)
-    case FK1.open{a}: fa1(a)
-    case FK1.split{_, a}: fa1(a)
-    case FK1.unpair{a}: fa1(a)
-    case FK1.pair{_, a}: fa1(a)
-    case FK1.data{a}: fa1(a)
-    case FK1.rfl{a}: fa1(a)
-    case FK1.norm{a}: fa1(a)
-
 type Code.K2 is Data:
   FK2.mat{a: Fl.Atom, k: List<&2, Word(8n)>}
   FK2.more{a: Fl.Atom}
@@ -1282,58 +1068,6 @@ type Code.K2 is Data:
   FK2.len{a: Fl.Atom}
   FK2.at{a: Fl.Atom, n: Fl.Atom, i: Fl.Atom}
   FK2.put{a: Fl.Atom, n: Fl.Atom, i: Fl.Atom, x: Fl.Atom}
-
-def Code.K2.code(k: Code.K2, h: Fl.Code, m: Fl.Code) -> Fl.Code:
-  match k:
-    case FK2.mat{a, nm}: Fl.Code.mat{a, nm, h, m}
-    case FK2.more{a}: Fl.Code.more{a, h, m}
-    case FK2.num{t, a}: Fl.Code.num{t, a, h, m}
-    case FK2.test{r, a, b}: Fl.Code.test{r, a, b, h, m}
-    case FK2.len{a}: Fl.Code.len{a, h, m}
-    case FK2.at{a, n, i}: Fl.Code.at{a, n, i, h, m}
-    case FK2.put{a, n, i, x}: Fl.Code.put{a, n, i, x, h, m}
-
-def k2.atoms(-R: Type, fa1: Fl.Atom -> R, fa2: Fl.Atom -> Fl.Atom -> R, fa3: Fl.Atom -> Fl.Atom -> Fl.Atom -> R, fa4: Fl.Atom -> Fl.Atom -> Fl.Atom -> Fl.Atom -> R, k: Code.K2) -> R:
-  match k:
-    case FK2.mat{a, _}: fa1(a)
-    case FK2.more{a}: fa1(a)
-    case FK2.num{_, a}: fa1(a)
-    case FK2.test{_, a, b}: fa2(a, b)
-    case FK2.len{a}: fa1(a)
-    case FK2.at{a, n, i}: fa3(a, n, i)
-    case FK2.put{a, n, i, x}: fa4(a, n, i, x)
-
-def code.shape_ind(~C: Data, ~G: C -> Fl.Code -> Type,
-  ~h0: @+c: C -> @+k: Code.K0 -> G(c, Code.K0.code(k)),
-  ~h1: @+c: C -> @+k: Code.K1 -> @+d: Fl.Code -> G(c, d) -> G(c, Code.K1.code(k, d)),
-  ~h2: @+c: C -> @+k: Code.K2 -> @+h: Fl.Code -> @+m: Fl.Code -> G(c, h) -> G(c, m) -> G(c, Code.K2.code(k, h, m)),
-  ~harm: @+c: C -> @+a: Fl.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @+h: Fl.Code -> @+o: Fl.Code -> @+m: Fl.Code -> G(c, h) -> G(c, o) -> G(c, m) -> G(c, Fl.Code.arm{a, k, n, h, o, m}),
-  cd: Fl.Code, +c: C) -> G(c, cd):
-  match cd:
-    case Fl.Code.ret{+a}: h0(c, FK0.ret{a})
-    case Fl.Code.eval{+a}: h0(c, FK0.eval{a})
-    case Fl.Code.app{+b, +fn, +x}: h0(c, FK0.app{b, fn, x})
-    case Fl.Code.apply{+t, +fn, +p}: h0(c, FK0.apply{t, fn, p})
-    case Fl.Code.jump{+fn, +as}: h0(c, FK0.jump{fn, as})
-    case Fl.Code.min{+a, +b}: h0(c, FK0.min{a, b})
-    case Fl.Code.stuck{}: h0(c, FK0.stuck{})
-    case Fl.Code.op{+o, +d}: h1(c, FK1.op{o}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.push{+fn, +as, +d}: h1(c, FK1.push{fn, as}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.open{+a, +d}: h1(c, FK1.open{a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.split{+b, +a, +d}: h1(c, FK1.split{b, a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.unpair{+a, +d}: h1(c, FK1.unpair{a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.pair{+b, +a, +d}: h1(c, FK1.pair{b, a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.data{+a, +d}: h1(c, FK1.data{a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.rfl{+a, +d}: h1(c, FK1.rfl{a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.norm{+a, +d}: h1(c, FK1.norm{a}, d, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, d, c))
-    case Fl.Code.mat{+a, +k, +h, +m}: h2(c, FK2.mat{a, k}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.more{+a, +h, +m}: h2(c, FK2.more{a}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.num{+t, +a, +h, +m}: h2(c, FK2.num{t, a}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.test{+r, +a, +b, +h, +m}: h2(c, FK2.test{r, a, b}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.len{+a, +h, +m}: h2(c, FK2.len{a}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.at{+a, +n, +i, +h, +m}: h2(c, FK2.at{a, n, i}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.put{+a, +n, +i, +x, +h, +m}: h2(c, FK2.put{a, n, i, x}, h, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
-    case Fl.Code.arm{+a, +k, +n, +h, +o, +m}: harm(c, a, k, n, h, o, m, code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, h, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, o, c), code.shape_ind(~C, ~G, ~h0, ~h1, ~h2, ~harm, m, c))
 
 def code.cata_step(~C: Data, ~R: Type,
   ~f0: C -> Code.K0 -> R,
@@ -1365,46 +1099,6 @@ def code.cata_step(~C: Data, ~R: Type,
   \{Fl.Code.jump: fn => as => f0(c, FK0.jump{fn, as});
   \{Fl.Code.min: a => b => f0(c, FK0.min{a, b});
   \{Fl.Code.stuck: f0(c, FK0.stuck{}); \{}}}}}}}}}}}}}}}}}}}}}}}}}
-
-def code.cata_rel(~C: Data, ~R1: Type, ~R2: Type, ~Rel: C -> R1 -> R2 -> Type,
-  ~f0: C -> Code.K0 -> R1, ~g0: C -> Code.K0 -> R2,
-  ~f1: C -> Code.K1 -> R1 -> R1, ~g1: C -> Code.K1 -> R2 -> R2,
-  ~f2: C -> Code.K2 -> R1 -> R1 -> R1, ~g2: C -> Code.K2 -> R2 -> R2 -> R2,
-  ~farm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> R1 -> R1 -> R1 -> R1,
-  ~garm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> R2 -> R2 -> R2 -> R2,
-  ~F: C -> Fl.Code -> R1, ~G: C -> Fl.Code -> R2,
-  ~eF: @+c: C -> {code.def_f(R1, F(c)) == code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c) : Fl.Code -> R1},
-  ~eG: @+c: C -> {code.def_f(R2, G(c)) == code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c) : Fl.Code -> R2},
-  ~h0: @+c: C -> @+k: Code.K0 -> Rel(c, f0(c, k), g0(c, k)),
-  ~h1: @+c: C -> @+k: Code.K1 -> @-x1: R1 -> @-x2: R2 -> Rel(c, x1, x2) -> Rel(c, f1(c, k, x1), g1(c, k, x2)),
-  ~h2: @+c: C -> @+k: Code.K2 -> @-x1: R1 -> @-x2: R2 -> @-y1: R1 -> @-y2: R2 -> Rel(c, x1, x2) -> Rel(c, y1, y2) -> Rel(c, f2(c, k, x1, y1), g2(c, k, x2, y2)),
-  ~harm: @+c: C -> @+a: Fl.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @-x1: R1 -> @-x2: R2 -> @-y1: R1 -> @-y2: R2 -> @-z1: R1 -> @-z2: R2 -> Rel(c, x1, x2) -> Rel(c, y1, y2) -> Rel(c, z1, z2) -> Rel(c, farm(c, a, k, n, x1, y1, z1), garm(c, a, k, n, x2, y2, z2)),
-  cd: Fl.Code, +c: C) -> Rel(c, F(c, cd), G(c, cd)):
-  match cd:
-    case Fl.Code.ret{+a}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.ret{a}), f0(c, FK0.ret{a}), G(c, Fl.Code.ret{a}), g0(c, FK0.ret{a}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.ret{a}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.ret{a}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.ret{a}))
-    case Fl.Code.eval{+a}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.eval{a}), f0(c, FK0.eval{a}), G(c, Fl.Code.eval{a}), g0(c, FK0.eval{a}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.eval{a}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.eval{a}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.eval{a}))
-    case Fl.Code.app{+b, +fn, +x}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.app{b, fn, x}), f0(c, FK0.app{b, fn, x}), G(c, Fl.Code.app{b, fn, x}), g0(c, FK0.app{b, fn, x}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.app{b, fn, x}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.app{b, fn, x}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.app{b, fn, x}))
-    case Fl.Code.apply{+t, +fn, +p}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.apply{t, fn, p}), f0(c, FK0.apply{t, fn, p}), G(c, Fl.Code.apply{t, fn, p}), g0(c, FK0.apply{t, fn, p}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.apply{t, fn, p}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.apply{t, fn, p}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.apply{t, fn, p}))
-    case Fl.Code.jump{+fn, +as}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.jump{fn, as}), f0(c, FK0.jump{fn, as}), G(c, Fl.Code.jump{fn, as}), g0(c, FK0.jump{fn, as}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.jump{fn, as}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.jump{fn, as}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.jump{fn, as}))
-    case Fl.Code.min{+a, +b}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.min{a, b}), f0(c, FK0.min{a, b}), G(c, Fl.Code.min{a, b}), g0(c, FK0.min{a, b}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.min{a, b}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.min{a, b}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.min{a, b}))
-    case Fl.Code.stuck{}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.stuck{}), f0(c, FK0.stuck{}), G(c, Fl.Code.stuck{}), g0(c, FK0.stuck{}), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.stuck{}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.stuck{}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h0(c, FK0.stuck{}))
-    case Fl.Code.op{+o, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.op{o, d}), f1(c, FK1.op{o}, F(c, d)), G(c, Fl.Code.op{o, d}), g1(c, FK1.op{o}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.op{o, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.op{o, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.op{o}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.push{+fn, +as, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.push{fn, as, d}), f1(c, FK1.push{fn, as}, F(c, d)), G(c, Fl.Code.push{fn, as, d}), g1(c, FK1.push{fn, as}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.push{fn, as, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.push{fn, as, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.push{fn, as}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.open{+a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.open{a, d}), f1(c, FK1.open{a}, F(c, d)), G(c, Fl.Code.open{a, d}), g1(c, FK1.open{a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.open{a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.open{a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.open{a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.split{+b, +a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.split{b, a, d}), f1(c, FK1.split{b, a}, F(c, d)), G(c, Fl.Code.split{b, a, d}), g1(c, FK1.split{b, a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.split{b, a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.split{b, a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.split{b, a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.unpair{+a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.unpair{a, d}), f1(c, FK1.unpair{a}, F(c, d)), G(c, Fl.Code.unpair{a, d}), g1(c, FK1.unpair{a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.unpair{a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.unpair{a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.unpair{a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.pair{+b, +a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.pair{b, a, d}), f1(c, FK1.pair{b, a}, F(c, d)), G(c, Fl.Code.pair{b, a, d}), g1(c, FK1.pair{b, a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.pair{b, a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.pair{b, a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.pair{b, a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.data{+a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.data{a, d}), f1(c, FK1.data{a}, F(c, d)), G(c, Fl.Code.data{a, d}), g1(c, FK1.data{a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.data{a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.data{a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.data{a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.rfl{+a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.rfl{a, d}), f1(c, FK1.rfl{a}, F(c, d)), G(c, Fl.Code.rfl{a, d}), g1(c, FK1.rfl{a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.rfl{a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.rfl{a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.rfl{a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.norm{+a, +d}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.norm{a, d}), f1(c, FK1.norm{a}, F(c, d)), G(c, Fl.Code.norm{a, d}), g1(c, FK1.norm{a}, G(c, d)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.norm{a, d}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.norm{a, d}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h1(c, FK1.norm{a}, F(c, d), G(c, d), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, d, c)))
-    case Fl.Code.mat{+a, +k, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.mat{a, k, h, m}), f2(c, FK2.mat{a, k}, F(c, h), F(c, m)), G(c, Fl.Code.mat{a, k, h, m}), g2(c, FK2.mat{a, k}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.mat{a, k, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.mat{a, k, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.mat{a, k}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.more{+a, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.more{a, h, m}), f2(c, FK2.more{a}, F(c, h), F(c, m)), G(c, Fl.Code.more{a, h, m}), g2(c, FK2.more{a}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.more{a, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.more{a, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.more{a}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.num{+t, +a, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.num{t, a, h, m}), f2(c, FK2.num{t, a}, F(c, h), F(c, m)), G(c, Fl.Code.num{t, a, h, m}), g2(c, FK2.num{t, a}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.num{t, a, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.num{t, a, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.num{t, a}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.test{+r, +a, +b, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.test{r, a, b, h, m}), f2(c, FK2.test{r, a, b}, F(c, h), F(c, m)), G(c, Fl.Code.test{r, a, b, h, m}), g2(c, FK2.test{r, a, b}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.test{r, a, b, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.test{r, a, b, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.test{r, a, b}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.len{+a, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.len{a, h, m}), f2(c, FK2.len{a}, F(c, h), F(c, m)), G(c, Fl.Code.len{a, h, m}), g2(c, FK2.len{a}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.len{a, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.len{a, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.len{a}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.at{+a, +n, +i, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.at{a, n, i, h, m}), f2(c, FK2.at{a, n, i}, F(c, h), F(c, m)), G(c, Fl.Code.at{a, n, i, h, m}), g2(c, FK2.at{a, n, i}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.at{a, n, i, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.at{a, n, i, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.at{a, n, i}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.put{+a, +n, +i, +x, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.put{a, n, i, x, h, m}), f2(c, FK2.put{a, n, i, x}, F(c, h), F(c, m)), G(c, Fl.Code.put{a, n, i, x, h, m}), g2(c, FK2.put{a, n, i, x}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.put{a, n, i, x, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.put{a, n, i, x, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.put{a, n, i, x}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
-    case Fl.Code.arm{+a, +k, +n, +h, +o, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.arm{a, k, n, h, o, m}), farm(c, a, k, n, F(c, h), F(c, o), F(c, m)), G(c, Fl.Code.arm{a, k, n, h, o, m}), garm(c, a, k, n, G(c, h), G(c, o), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.arm{a, k, n, h, o, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.arm{a, k, n, h, o, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), harm(c, a, k, n, F(c, h), G(c, h), F(c, o), G(c, o), F(c, m), G(c, m), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, o, c), code.cata_rel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
 
 def code.cata_drel(~C: Data, ~R1: Data, ~R2: Data, ~Rel: C -> R1 -> R2 -> Type,
   ~f0: C -> Code.K0 -> R1, ~g0: C -> Code.K0 -> R2,
@@ -1446,41 +1140,6 @@ def code.cata_drel(~C: Data, ~R1: Data, ~R2: Data, ~Rel: C -> R1 -> R2 -> Type,
     case Fl.Code.put{+a, +n, +i, +x, +h, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.put{a, n, i, x, h, m}), f2(c, FK2.put{a, n, i, x}, F(c, h), F(c, m)), G(c, Fl.Code.put{a, n, i, x, h, m}), g2(c, FK2.put{a, n, i, x}, G(c, h), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.put{a, n, i, x, h, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.put{a, n, i, x, h, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), h2(c, FK2.put{a, n, i, x}, F(c, h), G(c, h), F(c, m), G(c, m), code.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
     case Fl.Code.arm{+a, +k, +n, +h, +o, +m}: rel_cast(R1, R2, Rel(c), F(c, Fl.Code.arm{a, k, n, h, o, m}), farm(c, a, k, n, F(c, h), F(c, o), F(c, m)), G(c, Fl.Code.arm{a, k, n, h, o, m}), garm(c, a, k, n, G(c, h), G(c, o), G(c, m)), Equal.cong(Fl.Code -> R1, R1, f => f(Fl.Code.arm{a, k, n, h, o, m}), code.def_f(R1, F(c)), code.cata_step(~C, ~R1, ~f0, ~f1, ~f2, ~farm, ~F, c), eF(c)), Equal.cong(Fl.Code -> R2, R2, f => f(Fl.Code.arm{a, k, n, h, o, m}), code.def_f(R2, G(c)), code.cata_step(~C, ~R2, ~g0, ~g1, ~g2, ~garm, ~G, c), eG(c)), harm(c, a, k, n, F(c, h), G(c, h), F(c, o), G(c, o), F(c, m), G(c, m), code.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, h, c), code.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, o, c), code.cata_drel(~C, ~R1, ~R2, ~Rel, ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0, ~h1, ~h2, ~harm, m, c)))
 
-def code.cata_eq(~C: Data, ~R: Type,
-  ~f0: C -> Code.K0 -> R, ~g0: C -> Code.K0 -> R,
-  ~f1: C -> Code.K1 -> R -> R, ~g1: C -> Code.K1 -> R -> R,
-  ~f2: C -> Code.K2 -> R -> R -> R, ~g2: C -> Code.K2 -> R -> R -> R,
-  ~farm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> R -> R -> R -> R,
-  ~garm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> R -> R -> R -> R,
-  ~F: C -> Fl.Code -> R, ~G: C -> Fl.Code -> R,
-  ~eF: @+c: C -> {code.def_f(R, F(c)) == code.cata_step(~C, ~R, ~f0, ~f1, ~f2, ~farm, ~F, c) : Fl.Code -> R},
-  ~eG: @+c: C -> {code.def_f(R, G(c)) == code.cata_step(~C, ~R, ~g0, ~g1, ~g2, ~garm, ~G, c) : Fl.Code -> R},
-  ~h0: @+c: C -> @+k: Code.K0 -> {f0(c, k) == g0(c, k) : R},
-  ~h1: @+c: C -> @+k: Code.K1 -> @-x: R -> {f1(c, k, x) == g1(c, k, x) : R},
-  ~h2: @+c: C -> @+k: Code.K2 -> @-x: R -> @-y: R -> {f2(c, k, x, y) == g2(c, k, x, y) : R},
-  ~harm: @+c: C -> @+a: Fl.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @-x: R -> @-y: R -> @-z: R -> {farm(c, a, k, n, x, y, z) == garm(c, a, k, n, x, y, z) : R},
-  cd: Fl.Code, +c: C) -> {F(c, cd) == G(c, cd) : R}:
-  code.cata_rel(~C, ~R, ~R, ~(_ => a => b => {a == b : R}), ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~F, ~G, ~eF, ~eG, ~h0,
-    ~(c0 => k => x1 => x2 => ex => (%Equal.sym(R, x1, x2, ex) : {f1(c0, k, _) == g1(c0, k, x2) : R}; h1(c0, k, x2))),
-    ~(c0 => k => x1 => x2 => y1 => y2 => ex => ey => (%Equal.sym(R, x1, x2, ex) : {f2(c0, k, _, y1) == g2(c0, k, x2, y2) : R}; %Equal.sym(R, y1, y2, ey) : {f2(c0, k, x2, _) == g2(c0, k, x2, y2) : R}; h2(c0, k, x2, y2))),
-    ~(c0 => a => k => n => x1 => x2 => y1 => y2 => z1 => z2 => ex => ey => ez => (%Equal.sym(R, x1, x2, ex) : {farm(c0, a, k, n, _, y1, z1) == garm(c0, a, k, n, x2, y2, z2) : R}; %Equal.sym(R, y1, y2, ey) : {farm(c0, a, k, n, x2, _, z1) == garm(c0, a, k, n, x2, y2, z2) : R}; %Equal.sym(R, z1, z2, ez) : {farm(c0, a, k, n, x2, y2, _) == garm(c0, a, k, n, x2, y2, z2) : R}; harm(c0, a, k, n, x2, y2, z2))),
-    cd, c)
-
-def code.cata_one(~C: Data, ~R: Data, ~P: C -> R -> Type,
-  ~f0: C -> Code.K0 -> R, ~f1: C -> Code.K1 -> R -> R, ~f2: C -> Code.K2 -> R -> R -> R,
-  ~farm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> R -> R -> R -> R, ~F: C -> Fl.Code -> R,
-  ~eF: @+c: C -> {code.def_f(R, F(c)) == code.cata_step(~C, ~R, ~f0, ~f1, ~f2, ~farm, ~F, c) : Fl.Code -> R},
-  ~h0: @+c: C -> @+k: Code.K0 -> P(c, f0(c, k)),
-  ~h1: @+c: C -> @+k: Code.K1 -> @+x: R -> P(c, x) -> P(c, f1(c, k, x)),
-  ~h2: @+c: C -> @+k: Code.K2 -> @+x: R -> @+y: R -> P(c, x) -> P(c, y) -> P(c, f2(c, k, x, y)),
-  ~harm: @+c: C -> @+a: Fl.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @+x: R -> @+y: R -> @+z: R -> P(c, x) -> P(c, y) -> P(c, z) -> P(c, farm(c, a, k, n, x, y, z)),
-  cd: Fl.Code, +c: C) -> P(c, F(c, cd)):
-  code.cata_drel(~C, ~R, ~Unit, ~(c0 => r => _ => P(c0, r)), ~f0, ~(_ => _ => Unit{}), ~f1, ~(_ => _ => _ => Unit{}),
-    ~f2, ~(_ => _ => _ => _ => Unit{}), ~farm, ~(_ => _ => _ => _ => _ => _ => _ => Unit{}), ~F, ~(_ => _ => Unit{}),
-    ~eF, ~(_ => {==}), ~h0, ~(c0 => k => x => _ => ih => h1(c0, k, x, ih)),
-    ~(c0 => k => x => _ => y => _ => ih1 => ih2 => h2(c0, k, x, y, ih1, ih2)),
-    ~(c0 => a => k => n => x => _ => y => _ => z => _ => ih1 => ih2 => ih3 => harm(c0, a, k, n, x, y, z, ih1, ih2, ih3)), cd, c)
-
 def code.bool_imp(~C: Data,
   ~f0: C -> Code.K0 -> Bool, ~g0: C -> Code.K0 -> Bool,
   ~f1: C -> Code.K1 -> Bool -> Bool, ~g1: C -> Code.K1 -> Bool -> Bool,
@@ -1497,100 +1156,3 @@ def code.bool_imp(~C: Data,
   cd: Fl.Code, +c: C, h: {P(c, cd) == True{} : Bool}) -> {Q(c, cd) == True{} : Bool}:
   code.cata_drel(~C, ~Bool, ~Bool, ~(_ => a => b => {a == True{} : Bool} -> {b == True{} : Bool}),
     ~f0, ~g0, ~f1, ~g1, ~f2, ~g2, ~farm, ~garm, ~P, ~Q, ~eP, ~eQ, ~h0, ~h1, ~h2, ~harm, cd, c)(h)
-
-def code.data_imp(~C: Data,
-  ~f0: C -> Code.K0 -> Data, ~g0: C -> Code.K0 -> Data,
-  ~f1: C -> Code.K1 -> Data, ~g1: C -> Code.K1 -> Data,
-  ~f2: C -> Code.K2 -> Data, ~g2: C -> Code.K2 -> Data,
-  ~fa: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> Data,
-  ~ga: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> Data,
-  ~P: C -> Fl.Code -> Data, ~Q: C -> Fl.Code -> Data,
-  ~eP: @+c: C -> {code.def_f(Data, P(c)) == code.cata_step(~C, ~Data, ~f0, ~(c0 => k => x => K.P2(f1(c0, k), x)), ~(c0 => k => x => y => K.P2(f2(c0, k), K.P2(x, y))), ~(c0 => a => k => n => x => y => z => K.P2(fa(c0, a, k, n), K.P2(x, K.P2(y, z)))), ~P, c) : Fl.Code -> Data},
-  ~eQ: @+c: C -> {code.def_f(Data, Q(c)) == code.cata_step(~C, ~Data, ~g0, ~(c0 => k => x => K.P2(g1(c0, k), x)), ~(c0 => k => x => y => K.P2(g2(c0, k), K.P2(x, y))), ~(c0 => a => k => n => x => y => z => K.P2(ga(c0, a, k, n), K.P2(x, K.P2(y, z)))), ~Q, c) : Fl.Code -> Data},
-  ~h0: @+c: C -> @+k: Code.K0 -> f0(c, k) -> g0(c, k),
-  ~h1: @+c: C -> @+k: Code.K1 -> f1(c, k) -> g1(c, k),
-  ~h2: @+c: C -> @+k: Code.K2 -> f2(c, k) -> g2(c, k),
-  ~ha: @+c: C -> @+a: Fl.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> fa(c, a, k, n) -> ga(c, a, k, n),
-  cd: Fl.Code, +c: C, h: P(c, cd)) -> Q(c, cd):
-  code.cata_rel(~C, ~Data, ~Data, ~(_ => A => B => A -> B),
-    ~f0, ~g0, ~(c0 => k => x => K.P2(f1(c0, k), x)), ~(c0 => k => x => K.P2(g1(c0, k), x)),
-    ~(c0 => k => x => y => K.P2(f2(c0, k), K.P2(x, y))), ~(c0 => k => x => y => K.P2(g2(c0, k), K.P2(x, y))),
-    ~(c0 => a => k => n => x => y => z => K.P2(fa(c0, a, k, n), K.P2(x, K.P2(y, z)))),
-    ~(c0 => a => k => n => x => y => z => K.P2(ga(c0, a, k, n), K.P2(x, K.P2(y, z)))),
-    ~P, ~Q, ~eP, ~eQ, ~h0,
-    ~(c0 => k => x1 => x2 => ih => p => p2_map(f1(c0, k), x1, g1(c0, k), x2, u => h1(c0, k, u), ih, p)),
-    ~(c0 => k => x1 => x2 => y1 => y2 => ih1 => ih2 => p => p3_map(f2(c0, k), x1, y1, g2(c0, k), x2, y2, u => h2(c0, k, u), ih1, ih2, p)),
-    ~(c0 => a => k => n => x1 => x2 => y1 => y2 => z1 => z2 => ih1 => ih2 => ih3 => p => p4_map(fa(c0, a, k, n), x1, y1, z1, ga(c0, a, k, n), x2, y2, z2, u => ha(c0, a, k, n, u), ih1, ih2, ih3, p)),
-    cd, c)(h)
-
-def code.acc_step(~C: Data, ~A: Data,
-  ~f0: C -> Code.K0 -> A -> A,
-  ~f1: C -> Code.K1 -> A -> A,
-  ~f2: C -> Code.K2 -> A -> A,
-  ~farm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> A -> A,
-  ~F: C -> Fl.Code -> A -> A, +c: C, +a: A) -> Fl.Code -> A:
-  \{Fl.Code.op: o => d => f1(c, FK1.op{o}, F(c, d, a));
-  \{Fl.Code.push: fn => as => d => f1(c, FK1.push{fn, as}, F(c, d, a));
-  \{Fl.Code.open: x => d => f1(c, FK1.open{x}, F(c, d, a));
-  \{Fl.Code.split: b => x => d => f1(c, FK1.split{b, x}, F(c, d, a));
-  \{Fl.Code.unpair: x => d => f1(c, FK1.unpair{x}, F(c, d, a));
-  \{Fl.Code.pair: b => x => d => f1(c, FK1.pair{b, x}, F(c, d, a));
-  \{Fl.Code.data: x => d => f1(c, FK1.data{x}, F(c, d, a));
-  \{Fl.Code.rfl: x => d => f1(c, FK1.rfl{x}, F(c, d, a));
-  \{Fl.Code.mat: x => k => h => m => f2(c, FK2.mat{x, k}, F(c, h, F(c, m, a)));
-  \{Fl.Code.norm: x => d => f1(c, FK1.norm{x}, F(c, d, a));
-  \{Fl.Code.arm: x => k => n => h => o => m => farm(c, x, k, n, F(c, h, F(c, o, F(c, m, a))));
-  \{Fl.Code.more: x => h => m => f2(c, FK2.more{x}, F(c, h, F(c, m, a)));
-  \{Fl.Code.num: t => x => h => m => f2(c, FK2.num{t, x}, F(c, h, F(c, m, a)));
-  \{Fl.Code.test: r => x => y => h => m => f2(c, FK2.test{r, x, y}, F(c, h, F(c, m, a)));
-  \{Fl.Code.len: x => h => m => f2(c, FK2.len{x}, F(c, h, F(c, m, a)));
-  \{Fl.Code.at: x => n => i => h => m => f2(c, FK2.at{x, n, i}, F(c, h, F(c, m, a)));
-  \{Fl.Code.put: x => n => i => y => h => m => f2(c, FK2.put{x, n, i, y}, F(c, h, F(c, m, a)));
-  \{Fl.Code.ret: x => f0(c, FK0.ret{x}, a);
-  \{Fl.Code.eval: x => f0(c, FK0.eval{x}, a);
-  \{Fl.Code.app: b => fn => x => f0(c, FK0.app{b, fn, x}, a);
-  \{Fl.Code.apply: t => fn => p => f0(c, FK0.apply{t, fn, p}, a);
-  \{Fl.Code.jump: fn => as => f0(c, FK0.jump{fn, as}, a);
-  \{Fl.Code.min: x => y => f0(c, FK0.min{x, y}, a);
-  \{Fl.Code.stuck: f0(c, FK0.stuck{}, a); \{}}}}}}}}}}}}}}}}}}}}}}}}}
-
-def code.acc_ind(~C: Data, ~A: Data,
-  ~f0: C -> Code.K0 -> A -> A,
-  ~f1: C -> Code.K1 -> A -> A,
-  ~f2: C -> Code.K2 -> A -> A,
-  ~farm: C -> Fl.Atom -> List<&2, Word(8n)> -> Nat -> A -> A,
-  ~F: C -> Fl.Code -> A -> A,
-  ~G: C -> A -> A -> Type,
-  ~eF: @+c: C -> @+a: A -> {code.def_f(A, cd => F(c, cd, a)) == code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a) : Fl.Code -> A},
-  ~h0: @+c: C -> @+k: Code.K0 -> @+a: A -> G(c, a, f0(c, k, a)),
-  ~h1: @+c: C -> @+k: Code.K1 -> @+a: A -> G(c, a, f1(c, k, a)),
-  ~h2: @+c: C -> @+k: Code.K2 -> @+a: A -> G(c, a, f2(c, k, a)),
-  ~harm: @+c: C -> @+x: Fl.Atom -> @+k: List<&2, Word(8n)> -> @+n: Nat -> @+a: A -> G(c, a, farm(c, x, k, n, a)),
-  ~ht: @+c: C -> @+a: A -> @+b: A -> @+d: A -> G(c, a, b) -> G(c, b, d) -> G(c, a, d),
-  cd: Fl.Code, +c: C, +a: A) -> G(c, a, F(c, cd, a)):
-  match cd:
-    case Fl.Code.ret{+x}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.ret{x}, a), f0(c, FK0.ret{x}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.ret{x}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.ret{x}, a))
-    case Fl.Code.eval{+x}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.eval{x}, a), f0(c, FK0.eval{x}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.eval{x}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.eval{x}, a))
-    case Fl.Code.app{+b, +fn, +x}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.app{b, fn, x}, a), f0(c, FK0.app{b, fn, x}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.app{b, fn, x}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.app{b, fn, x}, a))
-    case Fl.Code.apply{+t, +fn, +p}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.apply{t, fn, p}, a), f0(c, FK0.apply{t, fn, p}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.apply{t, fn, p}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.apply{t, fn, p}, a))
-    case Fl.Code.jump{+fn, +as}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.jump{fn, as}, a), f0(c, FK0.jump{fn, as}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.jump{fn, as}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.jump{fn, as}, a))
-    case Fl.Code.min{+x, +y}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.min{x, y}, a), f0(c, FK0.min{x, y}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.min{x, y}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.min{x, y}, a))
-    case Fl.Code.stuck{}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.stuck{}, a), f0(c, FK0.stuck{}, a), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.stuck{}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), h0(c, FK0.stuck{}, a))
-    case Fl.Code.op{+o, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.op{o, d}, a), f1(c, FK1.op{o}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.op{o, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.op{o}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.op{o}, F(c, d, a))))
-    case Fl.Code.push{+fn, +as, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.push{fn, as, d}, a), f1(c, FK1.push{fn, as}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.push{fn, as, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.push{fn, as}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.push{fn, as}, F(c, d, a))))
-    case Fl.Code.open{+x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.open{x, d}, a), f1(c, FK1.open{x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.open{x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.open{x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.open{x}, F(c, d, a))))
-    case Fl.Code.split{+b, +x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.split{b, x, d}, a), f1(c, FK1.split{b, x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.split{b, x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.split{b, x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.split{b, x}, F(c, d, a))))
-    case Fl.Code.unpair{+x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.unpair{x, d}, a), f1(c, FK1.unpair{x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.unpair{x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.unpair{x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.unpair{x}, F(c, d, a))))
-    case Fl.Code.pair{+b, +x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.pair{b, x, d}, a), f1(c, FK1.pair{b, x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.pair{b, x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.pair{b, x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.pair{b, x}, F(c, d, a))))
-    case Fl.Code.data{+x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.data{x, d}, a), f1(c, FK1.data{x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.data{x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.data{x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.data{x}, F(c, d, a))))
-    case Fl.Code.rfl{+x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.rfl{x, d}, a), f1(c, FK1.rfl{x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.rfl{x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.rfl{x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.rfl{x}, F(c, d, a))))
-    case Fl.Code.norm{+x, +d}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.norm{x, d}, a), f1(c, FK1.norm{x}, F(c, d, a)), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.norm{x, d}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, d, a), f1(c, FK1.norm{x}, F(c, d, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, d, c, a), h1(c, FK1.norm{x}, F(c, d, a))))
-    case Fl.Code.mat{+x, +k, +h, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.mat{x, k, h, m}, a), f2(c, FK2.mat{x, k}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.mat{x, k, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.mat{x, k}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.mat{x, k}, F(c, h, F(c, m, a)))))
-    case Fl.Code.more{+x, +h, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.more{x, h, m}, a), f2(c, FK2.more{x}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.more{x, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.more{x}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.more{x}, F(c, h, F(c, m, a)))))
-    case Fl.Code.num{+t, +x, +h, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.num{t, x, h, m}, a), f2(c, FK2.num{t, x}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.num{t, x, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.num{t, x}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.num{t, x}, F(c, h, F(c, m, a)))))
-    case Fl.Code.test{+r, +x, +y, +h, +m}: acc_cast(A, r0 => G(c, a, r0), F(c, Fl.Code.test{r, x, y, h, m}, a), f2(c, FK2.test{r, x, y}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.test{r, x, y, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.test{r, x, y}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.test{r, x, y}, F(c, h, F(c, m, a)))))
-    case Fl.Code.len{+x, +h, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.len{x, h, m}, a), f2(c, FK2.len{x}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.len{x, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.len{x}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.len{x}, F(c, h, F(c, m, a)))))
-    case Fl.Code.at{+x, +n, +i, +h, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.at{x, n, i, h, m}, a), f2(c, FK2.at{x, n, i}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.at{x, n, i, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.at{x, n, i}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.at{x, n, i}, F(c, h, F(c, m, a)))))
-    case Fl.Code.put{+x, +n, +i, +y, +h, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.put{x, n, i, y, h, m}, a), f2(c, FK2.put{x, n, i, y}, F(c, h, F(c, m, a))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.put{x, n, i, y, h, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, m, a)), f2(c, FK2.put{x, n, i, y}, F(c, h, F(c, m, a))), ht(c, a, F(c, m, a), F(c, h, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, m, a))), h2(c, FK2.put{x, n, i, y}, F(c, h, F(c, m, a)))))
-    case Fl.Code.arm{+x, +k, +n, +h, +o, +m}: acc_cast(A, r => G(c, a, r), F(c, Fl.Code.arm{x, k, n, h, o, m}, a), farm(c, x, k, n, F(c, h, F(c, o, F(c, m, a)))), Equal.cong(Fl.Code -> A, A, f => f(Fl.Code.arm{x, k, n, h, o, m}), code.def_f(A, u => F(c, u, a)), code.acc_step(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, c, a), eF(c, a)), ht(c, a, F(c, h, F(c, o, F(c, m, a))), farm(c, x, k, n, F(c, h, F(c, o, F(c, m, a)))), ht(c, a, F(c, o, F(c, m, a)), F(c, h, F(c, o, F(c, m, a))), ht(c, a, F(c, m, a), F(c, o, F(c, m, a)), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, m, c, a), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, o, c, F(c, m, a))), code.acc_ind(~C, ~A, ~f0, ~f1, ~f2, ~farm, ~F, ~G, ~eF, ~h0, ~h1, ~h2, ~harm, ~ht, h, c, F(c, o, F(c, m, a)))), harm(c, x, k, n, F(c, h, F(c, o, F(c, m, a))))))
-

@@ -233,69 +233,6 @@ type Term.K0 is Data:
   K0.Efq{}
   K0.Rfl{}
 
-def Term.K0.term(k: Term.K0) -> Bk.Term:
-  match k:
-    case K0.Ref{n}:
-      Bk.Term.Ref{n}
-    case K0.Enu{ks}:
-      Bk.Term.Enu{ks}
-    case K0.Lab{n}:
-      Bk.Term.Lab{n}
-    case K0.Efq{}:
-      Bk.Term.Efq{}
-    case K0.Rfl{}:
-      Bk.Term.Rfl{}
-
-def term.shape_ind(
-  ~E: Data,
-  ~up: Nat -> E -> E,
-  ~G: E -> Bk.Term -> Type,
-  ~hvar: @+e: E -> @+i: Nat -> G(e, Bk.Term.Var{i}),
-  ~hk0: @+e: E -> @+k: Term.K0 -> G(e, Term.K0.term(k)),
-  ~hk1: @+e: E -> @+d: Nat -> @+a: Bk.Term -> @-mk: (Bk.Term -> Bk.Term) -> G(up(d, e), a) -> G(e, mk(a)),
-  ~hk2: @+e: E -> @+d1: Nat -> @+d2: Nat -> @+a: Bk.Term -> @+b: Bk.Term -> @-mk: (Bk.Term -> Bk.Term -> Bk.Term) -> G(up(d1, e), a) -> G(up(d2, e), b) -> G(e, mk(a, b)),
-  ~hk3: @+e: E -> @+d1: Nat -> @+d2: Nat -> @+d3: Nat -> @+a: Bk.Term -> @+b: Bk.Term -> @+c: Bk.Term -> @-mk: (Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term) -> G(up(d1, e), a) -> G(up(d2, e), b) -> G(up(d3, e), c) -> G(e, mk(a, b, c)),
-  t: Bk.Term, +e: E) -> G(e, t):
-  match t:
-    case Bk.Term.Var{+i}:
-      hvar(e, i)
-    case Bk.Term.Ref{+k}:
-      hk0(e, K0.Ref{k})
-    case Bk.Term.Ann{+x, +T}:
-      hk2(e, 0n, 0n, x, T, u => v => Bk.Term.Ann{u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, x, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, T, up(0n, e)))
-    case Bk.Term.Let{+q, +v, +fn}:
-      hk2(e, 0n, 1n, v, fn, u => w => Bk.Term.Let{q, u, w}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, v, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(1n, e)))
-    case Bk.Term.Typ{+q}:
-      hk1(e, 0n, q, u => Bk.Term.Typ{u}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, q, up(0n, e)))
-    case Bk.Term.Min{+a, +b}:
-      hk2(e, 0n, 0n, a, b, u => v => Bk.Term.Min{u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, a, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, b, up(0n, e)))
-    case Bk.Term.All{+q, +A, +B}:
-      hk2(e, 0n, 1n, A, B, u => v => Bk.Term.All{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, A, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, B, up(1n, e)))
-    case Bk.Term.Lam{+q, +fn}:
-      hk1(e, 1n, fn, u => Bk.Term.Lam{q, u}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(1n, e)))
-    case Bk.Term.App{+q, +fn, +x}:
-      hk2(e, 0n, 0n, fn, x, u => v => Bk.Term.App{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, x, up(0n, e)))
-    case Bk.Term.Sig{+q, +A, +B}:
-      hk2(e, 0n, 1n, A, B, u => v => Bk.Term.Sig{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, A, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, B, up(1n, e)))
-    case Bk.Term.Tup{+q, +a, +b}:
-      hk2(e, 0n, 0n, a, b, u => v => Bk.Term.Tup{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, a, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, b, up(0n, e)))
-    case Bk.Term.Prj{+h}:
-      hk1(e, 0n, h, u => Bk.Term.Prj{u}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, h, up(0n, e)))
-    case Bk.Term.Enu{+ks}:
-      hk0(e, K0.Enu{ks})
-    case Bk.Term.Lab{+k}:
-      hk0(e, K0.Lab{k})
-    case Bk.Term.Mat{+k, +h, +m}:
-      hk2(e, 0n, 0n, h, m, u => v => Bk.Term.Mat{k, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, h, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, m, up(0n, e)))
-    case Bk.Term.Efq{}:
-      hk0(e, K0.Efq{})
-    case Bk.Term.Eql{+a, +b, +T}:
-      hk3(e, 0n, 0n, 0n, a, b, T, u => v => w => Bk.Term.Eql{u, v, w}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, a, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, b, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, T, up(0n, e)))
-    case Bk.Term.Rfl{}:
-      hk0(e, K0.Rfl{})
-    case Bk.Term.Rwt{+e0, +P0, +fn}:
-      hk3(e, 0n, 2n, 0n, e0, P0, fn, u => v => w => Bk.Term.Rwt{u, v, w}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, e0, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, P0, up(2n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(0n, e)))
-
 # Structural Term -> Term and Term -> Bool homomorphism combinators
 # -----------------------------------------------------------------
 
@@ -1338,12 +1275,6 @@ def term.at(+idx: Nat, t: Bk.Term, -pr: Bk.Term -> Bool, -G: Bk.Term -> Type,
   e: {term.mask_f(idx, Bool, pr, _ => False{}) == term.def_f(Bool, _ => False{}) : Bk.Term -> Bool},
   hit: Term.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(t):
   term.at.f(idx, Bool, t, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
-def term.at.m(+idx: Nat, -A: Data, t: Bk.Term, -pr: Bk.Term -> Maybe<&2, A>, -w: A, -G: Bk.Term -> Type,
-  +h: {pr(t) == Some{w} : Maybe<&2, A>},
-  e: {term.mask_f(idx, Maybe<&2, A>, pr, _ => None{}) == term.def_f(Maybe<&2, A>, _ => None{}) : Bk.Term -> Maybe<&2, A>},
-  hit: Term.HitF(idx, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u))) -> G(t):
-  term.at.f(idx, Maybe<&2, A>, t, pr, _ => None{}, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u), u => hm => K.none.some(A, G(u), w, hm), e, hit)(h)
 
 def term.at.type.b(t: Bk.Term, -pr: Bk.Term -> Bool, -G: Bk.Term -> Type,
   +h: {pr(t) == True{} : Bool},

@@ -55,36 +55,11 @@ def cell.at.f(+idx: Nat, -R: Type, t: Nt.Cell, -f: Nt.Cell -> R, -d: Nt.Cell -> 
     case Nt.Cell.exp{}: P.at.f(idx, 4n, R, f(Nt.Cell.exp{}), d(Nt.Cell.exp{}), r => G(Nt.Cell.exp{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.exp{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.exp{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
     case Nt.Cell.frame{}: P.at.f(idx, 5n, R, f(Nt.Cell.frame{}), d(Nt.Cell.frame{}), r => G(Nt.Cell.frame{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.frame{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.frame{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
 
-def cell.at(+idx: Nat, t: Nt.Cell, -pr: Nt.Cell -> Bool, -G: Nt.Cell -> Type,
-  +h: {pr(t) == True{} : Bool},
-  e: {cell.mask_f(idx, Bool, pr, _ => False{}) == cell.def_f(Bool, _ => False{}) : Nt.Cell -> Bool},
-  hit: Cell.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(t):
-  cell.at.f(idx, Bool, t, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
 type Cell.Unit is Data:
   Cell.Unit.con{}
   Cell.Unit.fun{}
   Cell.Unit.exp{}
   Cell.Unit.frame{}
-
-def Cell.Unit.cell(u: Cell.Unit) -> Nt.Cell:
-  match u:
-    case Cell.Unit.con{}: Nt.Cell.con{}
-    case Cell.Unit.fun{}: Nt.Cell.fun{}
-    case Cell.Unit.exp{}: Nt.Cell.exp{}
-    case Cell.Unit.frame{}: Nt.Cell.frame{}
-
-def cell.shape_elim(-G: Nt.Cell -> Type, t: Nt.Cell,
-  h_ctor: @+k: List<&2, Word(8n)> -> @+n: Nat -> G(Nt.Cell.ctor{k, n}),
-  h_pair: @+q: Bk.Quan -> G(Nt.Cell.pair{q}),
-  h_unit: @+u: Cell.Unit -> G(Cell.Unit.cell(u))) -> G(t):
-  match t:
-    case Nt.Cell.ctor{+k, +n}: h_ctor(k, n)
-    case Nt.Cell.pair{+q}: h_pair(q)
-    case Nt.Cell.con{}: h_unit(Cell.Unit.con{})
-    case Nt.Cell.fun{}: h_unit(Cell.Unit.fun{})
-    case Nt.Cell.exp{}: h_unit(Cell.Unit.exp{})
-    case Nt.Cell.frame{}: h_unit(Cell.Unit.frame{})
 
 # =========================================================================
 # 2. Nt.Wd (21 constructors)
@@ -354,37 +329,6 @@ def wd.shape_elim(-G: Nt.Wd -> Type, w: Nt.Wd,
     case Nt.Wd.raw{+bs}: h_met(Wd.Meta.raw{bs})
 
 # Eliminator for Nt.Wd.is_data(w) == True{} (8 data ctors; 13 others discharged)
-def wd.data_elim(-G: Nt.Wd -> Type, w: Nt.Wd, h: {Nt.Wd.is_data(w) == True{} : Bool},
-  h_ptr: @+t: Nt.Cell -> @+a: Nat -> @+u: Bool -> G(Nt.Wd.ptr{t, True{}, a, u}),
-  h_ctor: @+k: List<&2, Word(8n)> -> G(Nt.Wd.ctor{k}),
-  h_lab: @+k: List<&2, Word(8n)> -> G(Nt.Wd.lab{k}),
-  h_rfl: G(Nt.Wd.rfl{}),
-  h_num: @+x: Nt.Number -> G(Wd.Num.wd(x)),
-  h_arr: @+a: Nat -> @+s: Nat -> @+k: Nat -> @+u: Bool -> G(Nt.Wd.arr{a, s, k, u})) -> G(w):
-  match w h:
-    case Nt.Wd.ptr{+t, True{}, +a, +u} _: h_ptr(t, a, u)
-    case Nt.Wd.ptr{t, False{}, a, u} h0: K.ff(G(Nt.Wd.ptr{t, False{}, a, u}), h0)
-    case Nt.Wd.ctor{+k} _: h_ctor(k)
-    case Nt.Wd.lab{+k} _: h_lab(k)
-    case Nt.Wd.rfl{} _: h_rfl
-    case Nt.Wd.nat{+n} _: h_num(Nt.Number.nat{n})
-    case Nt.Wd.u32{+w0} _: h_num(Nt.Number.u32{U32{w0}})
-    case Nt.Wd.word{+n, +w0} _: h_num(Nt.Number.word{n, w0})
-    case Nt.Wd.arr{+a, +s, +k, +u} _: h_arr(a, s, k, u)
-    case Nt.Wd.odd{k} h0: K.ff(G(Nt.Wd.odd{k}), h0)
-    case Nt.Wd.opq{} h0: K.ff(G(Nt.Wd.opq{}), h0)
-    case Nt.Wd.nil{} h0: K.ff(G(Nt.Wd.nil{}), h0)
-    case Nt.Wd.fun{fn} h0: K.ff(G(Nt.Wd.fun{fn}), h0)
-    case Nt.Wd.exp{fn} h0: K.ff(G(Nt.Wd.exp{fn}), h0)
-    case Nt.Wd.none{} h0: K.ff(G(Nt.Wd.none{}), h0)
-    case Nt.Wd.hdr{n, fn} h0: K.ff(G(Nt.Wd.hdr{n, fn}), h0)
-    case Nt.Wd.fwd{a} h0: K.ff(G(Nt.Wd.fwd{a}), h0)
-    case Nt.Wd.adr{a} h0: K.ff(G(Nt.Wd.adr{a}), h0)
-    case Nt.Wd.num{n} h0: K.ff(G(Nt.Wd.num{n}), h0)
-    case Nt.Wd.flat{ws, ps} h0: K.ff(G(Nt.Wd.flat{ws, ps}), h0)
-    case Nt.Wd.slot{a, n} h0: K.ff(G(Nt.Wd.slot{a, n}), h0)
-    case Nt.Wd.raw{bs} h0: K.ff(G(Nt.Wd.raw{bs}), h0)
-
 # Eliminator separating u-bit words (ptr, arr) from the 19 non-u words
 def wd.u_elim(-G: Nt.Wd -> Type, w: Nt.Wd,
   h_ptr: @+t: Nt.Cell -> @+d: Bool -> @+a: Nat -> @+u: Bool -> G(Nt.Wd.ptr{t, d, a, u}),
@@ -464,57 +408,19 @@ def exp.at.f(+idx: Nat, -R: Type, ex: Nt.Exp, -f: Nt.Exp -> R, -d: Nt.Exp -> R, 
     case Nt.Exp.op{+o, +x, +y}: P.at.f(idx, 6n, R, f(Nt.Exp.op{o, x, y}), d(Nt.Exp.op{o, x, y}), r => G(Nt.Exp.op{o, x, y}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.op{o, x, y}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.op{o, x, y}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(o, x, y))
     case Nt.Exp.if{+o, +x, +y, +a, +b}: P.at.f(idx, 7n, R, f(Nt.Exp.if{o, x, y, a, b}), d(Nt.Exp.if{o, x, y, a, b}), r => G(Nt.Exp.if{o, x, y, a, b}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.if{o, x, y, a, b}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.if{o, x, y, a, b}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(o, x, y, a, b))
 
-def exp.at(+idx: Nat, ex: Nt.Exp, -pr: Nt.Exp -> Bool, -G: Nt.Exp -> Type,
-  +h: {pr(ex) == True{} : Bool},
-  e: {exp.mask_f(idx, Bool, pr, _ => False{}) == exp.def_f(Bool, _ => False{}) : Nt.Exp -> Bool},
-  hit: Exp.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(ex):
-  exp.at.f(idx, Bool, ex, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
 # Child-shape view and structural induction on Nt.Exp
 type Exp.Leaf is Data:
   Exp.Leaf.loc{i: Nat}
   Exp.Leaf.imm{w: Nt.Wd}
   Exp.Leaf.reg{i: Nat}
 
-def Exp.Leaf.exp(k: Exp.Leaf) -> Nt.Exp:
-  match k:
-    case Exp.Leaf.loc{i}: Nt.Exp.loc{i}
-    case Exp.Leaf.imm{w}: Nt.Exp.imm{w}
-    case Exp.Leaf.reg{i}: Nt.Exp.reg{i}
-
 type Exp.U1 is Data:
   Exp.U1.load{i: Nat}
   Exp.U1.field{k: List<&2, Word(8n)>, i: Nat}
 
-def Exp.U1.exp(k: Exp.U1, e: Nt.Exp) -> Nt.Exp:
-  match k:
-    case Exp.U1.load{i}: Nt.Exp.load{e, i}
-    case Exp.U1.field{nm, i}: Nt.Exp.field{nm, e, i}
-
 type Exp.U2 is Data:
   Exp.U2.byte{}
   Exp.U2.op{o: Nt.Op}
-
-def Exp.U2.exp(k: Exp.U2, x: Nt.Exp, y: Nt.Exp) -> Nt.Exp:
-  match k:
-    case Exp.U2.byte{}: Nt.Exp.byte{x, y}
-    case Exp.U2.op{o}: Nt.Exp.op{o, x, y}
-
-def exp.shape_ind(~G: Nt.Exp -> Type,
-  ~h0: @+k: Exp.Leaf -> G(Exp.Leaf.exp(k)),
-  ~h1: @+k: Exp.U1 -> @+e: Nt.Exp -> G(e) -> G(Exp.U1.exp(k, e)),
-  ~h2: @+k: Exp.U2 -> @+x: Nt.Exp -> @+y: Nt.Exp -> G(x) -> G(y) -> G(Exp.U2.exp(k, x, y)),
-  ~h4: @+o: Nt.Test -> @+x: Nt.Exp -> @+y: Nt.Exp -> @+a: Nt.Exp -> @+b: Nt.Exp -> G(x) -> G(y) -> G(a) -> G(b) -> G(Nt.Exp.if{o, x, y, a, b}),
-  ex: Nt.Exp) -> G(ex):
-  match ex:
-    case Nt.Exp.loc{+i}: h0(Exp.Leaf.loc{i})
-    case Nt.Exp.imm{+w}: h0(Exp.Leaf.imm{w})
-    case Nt.Exp.reg{+i}: h0(Exp.Leaf.reg{i})
-    case Nt.Exp.load{+e, +i}: h1(Exp.U1.load{i}, e, exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, e))
-    case Nt.Exp.field{+k, +e, +i}: h1(Exp.U1.field{k, i}, e, exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, e))
-    case Nt.Exp.byte{+x, +y}: h2(Exp.U2.byte{}, x, y, exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, x), exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, y))
-    case Nt.Exp.op{+o, +x, +y}: h2(Exp.U2.op{o}, x, y, exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, x), exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, y))
-    case Nt.Exp.if{+o, +x, +y, +a, +b}: h4(o, x, y, a, b, exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, x), exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, y), exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, a), exp.shape_ind(~G, ~h0, ~h1, ~h2, ~h4, b))
 
 # =========================================================================
 # 4. Nt.Ins (16 constructors)
@@ -600,12 +506,6 @@ def ins.at.f(+idx: Nat, -R: Type, c: Nt.Ins, -f: Nt.Ins -> R, -d: Nt.Ins -> R, -
     case Nt.Ins.ret{+e0}: P.at.f(idx, 14n, R, f(Nt.Ins.ret{e0}), d(Nt.Ins.ret{e0}), r => G(Nt.Ins.ret{e0}, r), j => Ins.HitF(j, R, f, G), hd(Nt.Ins.ret{e0}), Equal.cong(Nt.Ins -> R, R, g => g(Nt.Ins.ret{e0}), ins.mask_f(idx, R, f, d), ins.def_f(R, d), e), hit, h => h(e0))
     case Nt.Ins.trap{}: P.at.f(idx, 15n, R, f(Nt.Ins.trap{}), d(Nt.Ins.trap{}), r => G(Nt.Ins.trap{}, r), j => Ins.HitF(j, R, f, G), hd(Nt.Ins.trap{}), Equal.cong(Nt.Ins -> R, R, g => g(Nt.Ins.trap{}), ins.mask_f(idx, R, f, d), ins.def_f(R, d), e), hit, h => h)
 
-def ins.at(+idx: Nat, c: Nt.Ins, -pr: Nt.Ins -> Bool, -G: Nt.Ins -> Type,
-  +h: {pr(c) == True{} : Bool},
-  e: {ins.mask_f(idx, Bool, pr, _ => False{}) == ins.def_f(Bool, _ => False{}) : Nt.Ins -> Bool},
-  hit: Ins.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(c):
-  ins.at.f(idx, Bool, c, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
 # Child-shape view and structural induction on Nt.Ins (with binder-depth env)
 type Ins.Bind1 is Data:
   Ins.Bind1.let{}
@@ -614,76 +514,19 @@ type Ins.Bind1 is Data:
   Ins.Bind1.flat_get{}
   Ins.Bind1.flat_grow{}
 
-def Ins.Bind1.delta(k: Ins.Bind1) -> Nat:
-  match k:
-    case Ins.Bind1.set{_}: 0n
-    case _: 1n
-
-def Ins.Bind1.ins(k: Ins.Bind1, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
-  match k:
-    case Ins.Bind1.let{}: Nt.Ins.let{e, c}
-    case Ins.Bind1.set{i}: Nt.Ins.set{i, e, c}
-    case Ins.Bind1.grow{}: Nt.Ins.grow{e, c}
-    case Ins.Bind1.flat_get{}: Nt.Ins.flat_get{e, c}
-    case Ins.Bind1.flat_grow{}: Nt.Ins.flat_grow{e, c}
-
 type Ins.BindEs is Data:
   Ins.BindEs.cell{t: Nt.Cell}
   Ins.BindEs.call{u: Nat}
 
-def Ins.BindEs.ins(k: Ins.BindEs, es: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
-  match k:
-    case Ins.BindEs.cell{t}: Nt.Ins.cell{t, es, c}
-    case Ins.BindEs.call{u}: Nt.Ins.call{u, es, c}
-
 type Ins.Store2 is Data:
   Ins.Store2.store{i: Nat}
   Ins.Store2.flat_set{}
-
-def Ins.Store2.ins(k: Ins.Store2, a: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
-  match k:
-    case Ins.Store2.store{i}: Nt.Ins.store{a, i, e, c}
-    case Ins.Store2.flat_set{}: Nt.Ins.flat_set{a, e, c}
 
 type Ins.Tail is Data:
   Ins.Tail.jump{f: Nt.Fn, es: List<&2, Nt.Exp>}
   Ins.Tail.goto{i: Nt.Exp, es: List<&2, Nt.Exp>}
   Ins.Tail.ret{e: Nt.Exp}
   Ins.Tail.trap{}
-
-def Ins.Tail.ins(k: Ins.Tail) -> Nt.Ins:
-  match k:
-    case Ins.Tail.jump{fn, es}: Nt.Ins.jump{fn, es}
-    case Ins.Tail.goto{i, es}: Nt.Ins.goto{i, es}
-    case Ins.Tail.ret{e}: Nt.Ins.ret{e}
-    case Ins.Tail.trap{}: Nt.Ins.trap{}
-
-def ins.shape_ind(~E: Data, ~up: Nat -> E -> E, ~G: E -> Nt.Ins -> Type,
-  ~h_b1: @+env: E -> @+k: Ins.Bind1 -> @+e: Nt.Exp -> @+c: Nt.Ins -> G(up(Ins.Bind1.delta(k), env), c) -> G(env, Ins.Bind1.ins(k, e, c)),
-  ~h_bes: @+env: E -> @+k: Ins.BindEs -> @+es: List<&2, Nt.Exp> -> @+c: Nt.Ins -> G(up(1n, env), c) -> G(env, Ins.BindEs.ins(k, es, c)),
-  ~h_st2: @+env: E -> @+k: Ins.Store2 -> @+a: Nt.Exp -> @+e: Nt.Exp -> @+c: Nt.Ins -> G(up(0n, env), c) -> G(env, Ins.Store2.ins(k, a, e, c)),
-  ~h_put: @+env: E -> @+a: Nt.Exp -> @+x: Nt.Exp -> @+e: Nt.Exp -> @+c: Nt.Ins -> G(up(0n, env), c) -> G(env, Nt.Ins.put{a, x, e, c}),
-  ~h_if: @+env: E -> @+o: Nt.Test -> @+x: Nt.Exp -> @+y: Nt.Exp -> @+h: Nt.Ins -> @+m: Nt.Ins -> G(up(0n, env), h) -> G(up(0n, env), m) -> G(env, Nt.Ins.if{o, x, y, h, m}),
-  ~h_fix: @+env: E -> @+o: Nt.Test -> @+x: Nt.Exp -> @+y: Nt.Exp -> @+a: Nt.Exp -> @+u: Nat -> @+es: List<&2, Nt.Exp> -> @+c: Nt.Ins -> G(up(1n, env), c) -> G(env, Nt.Ins.fix{o, x, y, a, u, es, c}),
-  ~h_tail: @+env: E -> @+k: Ins.Tail -> G(env, Ins.Tail.ins(k)),
-  c: Nt.Ins, +env: E) -> G(env, c):
-  match c:
-    case Nt.Ins.let{+e, +c0}: h_b1(env, Ins.Bind1.let{}, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.set{+i, +e, +c0}: h_b1(env, Ins.Bind1.set{i}, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(0n, env)))
-    case Nt.Ins.grow{+e, +c0}: h_b1(env, Ins.Bind1.grow{}, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.flat_get{+e, +c0}: h_b1(env, Ins.Bind1.flat_get{}, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.flat_grow{+e, +c0}: h_b1(env, Ins.Bind1.flat_grow{}, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.cell{+t, +es, +c0}: h_bes(env, Ins.BindEs.cell{t}, es, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.call{+u, +es, +c0}: h_bes(env, Ins.BindEs.call{u}, es, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.store{+a, +i, +e, +c0}: h_st2(env, Ins.Store2.store{i}, a, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(0n, env)))
-    case Nt.Ins.flat_set{+a, +e, +c0}: h_st2(env, Ins.Store2.flat_set{}, a, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(0n, env)))
-    case Nt.Ins.put{+a, +x, +e, +c0}: h_put(env, a, x, e, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(0n, env)))
-    case Nt.Ins.if{+o, +x, +y, +h0, +m}: h_if(env, o, x, y, h0, m, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, h0, up(0n, env)), ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, m, up(0n, env)))
-    case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +c0}: h_fix(env, o, x, y, a, u, es, c0, ins.shape_ind(~E, ~up, ~G, ~h_b1, ~h_bes, ~h_st2, ~h_put, ~h_if, ~h_fix, ~h_tail, c0, up(1n, env)))
-    case Nt.Ins.jump{+fn, +es}: h_tail(env, Ins.Tail.jump{fn, es})
-    case Nt.Ins.goto{+i, +es}: h_tail(env, Ins.Tail.goto{i, es})
-    case Nt.Ins.ret{+e}: h_tail(env, Ins.Tail.ret{e})
-    case Nt.Ins.trap{}: h_tail(env, Ins.Tail.trap{})
 
 # =========================================================================
 # 5. Nt.Test (27 constructors)
@@ -814,21 +657,10 @@ def test.at.f(+idx: Nat, -R: Type, o: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> 
     case Nt.Test.arr{}: P.at.f(idx, 25n, R, f(Nt.Test.arr{}), d(Nt.Test.arr{}), r => G(Nt.Test.arr{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.arr{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.arr{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
     case Nt.Test.unique{}: P.at.f(idx, 26n, R, f(Nt.Test.unique{}), d(Nt.Test.unique{}), r => G(Nt.Test.unique{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.unique{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.unique{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
 
-def test.at(+idx: Nat, o: Nt.Test, -pr: Nt.Test -> Bool, -G: Nt.Test -> Type,
-  +h: {pr(o) == True{} : Bool},
-  e: {test.mask_f(idx, Bool, pr, _ => False{}) == test.def_f(Bool, _ => False{}) : Nt.Test -> Bool},
-  hit: Test.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(o):
-  test.at.f(idx, Bool, o, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
 # Category view on Nt.Test (8 groups)
 type Test.Cmp2 is Data:
   Test.Cmp2.eq{}
   Test.Cmp2.lt{}
-
-def Test.Cmp2.test(x: Test.Cmp2) -> Nt.Test:
-  match x:
-    case Test.Cmp2.eq{}: Nt.Test.eq{}
-    case Test.Cmp2.lt{}: Nt.Test.lt{}
 
 type Test.Ctor is Data:
   Test.Ctor.is_ctor{}
@@ -836,43 +668,19 @@ type Test.Ctor is Data:
   Test.Ctor.count{k: List<&2, Word(8n)>, n: Nat}
   Test.Ctor.exact{k: List<&2, Word(8n)>, n: Nat}
 
-def Test.Ctor.test(x: Test.Ctor) -> Nt.Test:
-  match x:
-    case Test.Ctor.is_ctor{}: Nt.Test.is_ctor{}
-    case Test.Ctor.ctor{k}: Nt.Test.ctor{k}
-    case Test.Ctor.count{k, n}: Nt.Test.count{k, n}
-    case Test.Ctor.exact{k, n}: Nt.Test.exact{k, n}
-
 type Test.Pair is Data:
   Test.Pair.is_pair{}
   Test.Pair.pair{q: Bk.Quan}
   Test.Pair.live{}
 
-def Test.Pair.test(x: Test.Pair) -> Nt.Test:
-  match x:
-    case Test.Pair.is_pair{}: Nt.Test.is_pair{}
-    case Test.Pair.pair{q}: Nt.Test.pair{q}
-    case Test.Pair.live{}: Nt.Test.live{}
-
 type Test.Code is Data:
   Test.Code.fun{}
   Test.Code.exp{}
-
-def Test.Code.test(x: Test.Code) -> Nt.Test:
-  match x:
-    case Test.Code.fun{}: Nt.Test.fun{}
-    case Test.Code.exp{}: Nt.Test.exp{}
 
 type Test.Lab is Data:
   Test.Lab.is_lab{}
   Test.Lab.lab{k: List<&2, Word(8n)>}
   Test.Lab.same{}
-
-def Test.Lab.test(x: Test.Lab) -> Nt.Test:
-  match x:
-    case Test.Lab.is_lab{}: Nt.Test.is_lab{}
-    case Test.Lab.lab{k}: Nt.Test.lab{k}
-    case Test.Lab.same{}: Nt.Test.same{}
 
 type Test.Atom is Data:
   Test.Atom.rfl{}
@@ -880,25 +688,11 @@ type Test.Atom is Data:
   Test.Atom.con{}
   Test.Atom.none{}
 
-def Test.Atom.test(x: Test.Atom) -> Nt.Test:
-  match x:
-    case Test.Atom.rfl{}: Nt.Test.rfl{}
-    case Test.Atom.nil{}: Nt.Test.nil{}
-    case Test.Atom.con{}: Nt.Test.con{}
-    case Test.Atom.none{}: Nt.Test.none{}
-
 type Test.Num is Data:
   Test.Num.small{}
   Test.Num.bits{}
   Test.Num.num{t: Nt.Num}
   Test.Num.rel{r: Nt.Rel}
-
-def Test.Num.test(x: Test.Num) -> Nt.Test:
-  match x:
-    case Test.Num.small{}: Nt.Test.small{}
-    case Test.Num.bits{}: Nt.Test.bits{}
-    case Test.Num.num{t}: Nt.Test.num{t}
-    case Test.Num.rel{r}: Nt.Test.rel{r}
 
 type Test.Meta is Data:
   Test.Meta.ptr{}
@@ -906,52 +700,6 @@ type Test.Meta is Data:
   Test.Meta.fwd{}
   Test.Meta.arr{}
   Test.Meta.unique{}
-
-def Test.Meta.test(x: Test.Meta) -> Nt.Test:
-  match x:
-    case Test.Meta.ptr{}: Nt.Test.ptr{}
-    case Test.Meta.data{}: Nt.Test.data{}
-    case Test.Meta.fwd{}: Nt.Test.fwd{}
-    case Test.Meta.arr{}: Nt.Test.arr{}
-    case Test.Meta.unique{}: Nt.Test.unique{}
-
-def test.cat_elim(-G: Nt.Test -> Type, o: Nt.Test,
-  h_cmp: @+x: Test.Cmp2 -> G(Test.Cmp2.test(x)),
-  h_ctr: @+x: Test.Ctor -> G(Test.Ctor.test(x)),
-  h_pr: @+x: Test.Pair -> G(Test.Pair.test(x)),
-  h_cod: @+x: Test.Code -> G(Test.Code.test(x)),
-  h_lab: @+x: Test.Lab -> G(Test.Lab.test(x)),
-  h_atm: @+x: Test.Atom -> G(Test.Atom.test(x)),
-  h_num: @+x: Test.Num -> G(Test.Num.test(x)),
-  h_met: @+x: Test.Meta -> G(Test.Meta.test(x))) -> G(o):
-  match o:
-    case Nt.Test.eq{}: h_cmp(Test.Cmp2.eq{})
-    case Nt.Test.lt{}: h_cmp(Test.Cmp2.lt{})
-    case Nt.Test.is_ctor{}: h_ctr(Test.Ctor.is_ctor{})
-    case Nt.Test.ctor{+k}: h_ctr(Test.Ctor.ctor{k})
-    case Nt.Test.count{+k, +n}: h_ctr(Test.Ctor.count{k, n})
-    case Nt.Test.exact{+k, +n}: h_ctr(Test.Ctor.exact{k, n})
-    case Nt.Test.is_pair{}: h_pr(Test.Pair.is_pair{})
-    case Nt.Test.pair{+q}: h_pr(Test.Pair.pair{q})
-    case Nt.Test.live{}: h_pr(Test.Pair.live{})
-    case Nt.Test.fun{}: h_cod(Test.Code.fun{})
-    case Nt.Test.exp{}: h_cod(Test.Code.exp{})
-    case Nt.Test.is_lab{}: h_lab(Test.Lab.is_lab{})
-    case Nt.Test.lab{+k}: h_lab(Test.Lab.lab{k})
-    case Nt.Test.same{}: h_lab(Test.Lab.same{})
-    case Nt.Test.rfl{}: h_atm(Test.Atom.rfl{})
-    case Nt.Test.nil{}: h_atm(Test.Atom.nil{})
-    case Nt.Test.con{}: h_atm(Test.Atom.con{})
-    case Nt.Test.none{}: h_atm(Test.Atom.none{})
-    case Nt.Test.small{}: h_num(Test.Num.small{})
-    case Nt.Test.bits{}: h_num(Test.Num.bits{})
-    case Nt.Test.num{+t}: h_num(Test.Num.num{t})
-    case Nt.Test.rel{+r}: h_num(Test.Num.rel{r})
-    case Nt.Test.ptr{}: h_met(Test.Meta.ptr{})
-    case Nt.Test.data{}: h_met(Test.Meta.data{})
-    case Nt.Test.fwd{}: h_met(Test.Meta.fwd{})
-    case Nt.Test.arr{}: h_met(Test.Meta.arr{})
-    case Nt.Test.unique{}: h_met(Test.Meta.unique{})
 
 # =========================================================================
 # 6. Nt.Op (35 constructors)
@@ -1133,30 +881,11 @@ type Op.Tag is Data:
   Op.Tag.fwd{}
   Op.Tag.size{}
 
-def Op.Tag.op(x: Op.Tag) -> Nt.Op:
-  match x:
-    case Op.Tag.q1{}: Nt.Op.q1{}
-    case Op.Tag.label{}: Nt.Op.label{}
-    case Op.Tag.build{}: Nt.Op.build{}
-    case Op.Tag.odd{}: Nt.Op.odd{}
-    case Op.Tag.data{}: Nt.Op.data{}
-    case Op.Tag.move{}: Nt.Op.move{}
-    case Op.Tag.adr{}: Nt.Op.adr{}
-    case Op.Tag.fwd{}: Nt.Op.fwd{}
-    case Op.Tag.size{}: Nt.Op.size{}
-
 type Op.Pack is Data:
   Op.Pack.succ{}
   Op.Pack.cons{}
   Op.Pack.snoc{}
   Op.Pack.to_u32{}
-
-def Op.Pack.op(x: Op.Pack) -> Nt.Op:
-  match x:
-    case Op.Pack.succ{}: Nt.Op.succ{}
-    case Op.Pack.cons{}: Nt.Op.cons{}
-    case Op.Pack.snoc{}: Nt.Op.snoc{}
-    case Op.Pack.to_u32{}: Nt.Op.to_u32{}
 
 type Op.Addr is Data:
   Op.Addr.plus{}
@@ -1164,14 +893,6 @@ type Op.Addr is Data:
   Op.Addr.at{}
   Op.Addr.span{}
   Op.Addr.slot{}
-
-def Op.Addr.op(x: Op.Addr) -> Nt.Op:
-  match x:
-    case Op.Addr.plus{}: Nt.Op.plus{}
-    case Op.Addr.minus{}: Nt.Op.minus{}
-    case Op.Addr.at{}: Nt.Op.at{}
-    case Op.Addr.span{}: Nt.Op.span{}
-    case Op.Addr.slot{}: Nt.Op.slot{}
 
 type Op.Arith is Data:
   Op.Arith.add{}
@@ -1182,16 +903,6 @@ type Op.Arith is Data:
   Op.Arith.mul{}
   Op.Arith.u32_of_num{}
 
-def Op.Arith.op(x: Op.Arith) -> Nt.Op:
-  match x:
-    case Op.Arith.add{}: Nt.Op.add{}
-    case Op.Arith.sub{}: Nt.Op.sub{}
-    case Op.Arith.half{}: Nt.Op.half{}
-    case Op.Arith.words{}: Nt.Op.words{}
-    case Op.Arith.num{}: Nt.Op.num{}
-    case Op.Arith.mul{}: Nt.Op.mul{}
-    case Op.Arith.u32_of_num{}: Nt.Op.u32_of_num{}
-
 type Op.Arr is Data:
   Op.Arr.left{}
   Op.Arr.right{}
@@ -1199,71 +910,11 @@ type Op.Arr is Data:
   Op.Arr.count{}
   Op.Arr.arr{}
 
-def Op.Arr.op(x: Op.Arr) -> Nt.Op:
-  match x:
-    case Op.Arr.left{}: Nt.Op.left{}
-    case Op.Arr.right{}: Nt.Op.right{}
-    case Op.Arr.from{}: Nt.Op.from{}
-    case Op.Arr.count{}: Nt.Op.count{}
-    case Op.Arr.arr{}: Nt.Op.arr{}
-
 type Op.Own is Data:
   Op.Own.share{}
   Op.Own.keep{}
   Op.Own.own{}
   Op.Own.fresh{}
-
-def Op.Own.op(x: Op.Own) -> Nt.Op:
-  match x:
-    case Op.Own.share{}: Nt.Op.share{}
-    case Op.Own.keep{}: Nt.Op.keep{}
-    case Op.Own.own{}: Nt.Op.own{}
-    case Op.Own.fresh{}: Nt.Op.fresh{}
-
-def op.cat_elim(-G: Nt.Op -> Type, o: Nt.Op,
-  h_tag: @+x: Op.Tag -> G(Op.Tag.op(x)),
-  h_pck: @+x: Op.Pack -> G(Op.Pack.op(x)),
-  h_prm: @+p: Nt.Prim -> G(Nt.Op.prim{p}),
-  h_adr: @+x: Op.Addr -> G(Op.Addr.op(x)),
-  h_ari: @+x: Op.Arith -> G(Op.Arith.op(x)),
-  h_arr: @+x: Op.Arr -> G(Op.Arr.op(x)),
-  h_own: @+x: Op.Own -> G(Op.Own.op(x))) -> G(o):
-  match o:
-    case Nt.Op.q1{}: h_tag(Op.Tag.q1{})
-    case Nt.Op.label{}: h_tag(Op.Tag.label{})
-    case Nt.Op.build{}: h_tag(Op.Tag.build{})
-    case Nt.Op.odd{}: h_tag(Op.Tag.odd{})
-    case Nt.Op.data{}: h_tag(Op.Tag.data{})
-    case Nt.Op.move{}: h_tag(Op.Tag.move{})
-    case Nt.Op.adr{}: h_tag(Op.Tag.adr{})
-    case Nt.Op.fwd{}: h_tag(Op.Tag.fwd{})
-    case Nt.Op.size{}: h_tag(Op.Tag.size{})
-    case Nt.Op.succ{}: h_pck(Op.Pack.succ{})
-    case Nt.Op.cons{}: h_pck(Op.Pack.cons{})
-    case Nt.Op.snoc{}: h_pck(Op.Pack.snoc{})
-    case Nt.Op.to_u32{}: h_pck(Op.Pack.to_u32{})
-    case Nt.Op.prim{+p}: h_prm(p)
-    case Nt.Op.plus{}: h_adr(Op.Addr.plus{})
-    case Nt.Op.minus{}: h_adr(Op.Addr.minus{})
-    case Nt.Op.at{}: h_adr(Op.Addr.at{})
-    case Nt.Op.span{}: h_adr(Op.Addr.span{})
-    case Nt.Op.slot{}: h_adr(Op.Addr.slot{})
-    case Nt.Op.add{}: h_ari(Op.Arith.add{})
-    case Nt.Op.sub{}: h_ari(Op.Arith.sub{})
-    case Nt.Op.half{}: h_ari(Op.Arith.half{})
-    case Nt.Op.words{}: h_ari(Op.Arith.words{})
-    case Nt.Op.num{}: h_ari(Op.Arith.num{})
-    case Nt.Op.mul{}: h_ari(Op.Arith.mul{})
-    case Nt.Op.u32_of_num{}: h_ari(Op.Arith.u32_of_num{})
-    case Nt.Op.left{}: h_arr(Op.Arr.left{})
-    case Nt.Op.right{}: h_arr(Op.Arr.right{})
-    case Nt.Op.from{}: h_arr(Op.Arr.from{})
-    case Nt.Op.count{}: h_arr(Op.Arr.count{})
-    case Nt.Op.arr{}: h_arr(Op.Arr.arr{})
-    case Nt.Op.share{}: h_own(Op.Own.share{})
-    case Nt.Op.keep{}: h_own(Op.Own.keep{})
-    case Nt.Op.own{}: h_own(Op.Own.own{})
-    case Nt.Op.fresh{}: h_own(Op.Own.fresh{})
 
 # =========================================================================
 # 7. Nt.Prim (30 constructors)
