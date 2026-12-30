@@ -620,7 +620,7 @@ def back.of(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe
   match h:
     case Inl{x}:
       (+n, w) = x
-      Empty.absurd(Back(~limits, p, i, rs, m), safe(~limits, n, w))
+      Empty.absurd(Back(~limits, p, i, rs, m), safe(n, w))
     case Inr{x}:
       (+a, x1) = x
       (_, x2) = x1
@@ -635,12 +635,12 @@ def never.of(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, saf
   match h:
     case Inl{x}:
       (+n, v) = x
-      safe(~limits, n, v)
+      safe(n, v)
     case Inr{x}:
       (+a, x1) = x
       (_, x2) = x1
       (y, _) = x2
-      safe(~limits, a, Equal.trans(Nt.End, Fs.Flow.run(a, p, i, rs), Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Nt.End.wrong{}, y, w))
+      safe(a, Equal.trans(Nt.End, Fs.Flow.run(a, p, i, rs), Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Nt.End.wrong{}, y, w))
 
 def never(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, s: Fs.Safe(p, i, rs), +w: {Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs) == Nt.End.wrong{} : Nt.End}) -> Empty:
   never.of(~limits, p, i, rs, m, s, w, whole.bwd(~limits, p, ok, i, rs, m, not.more(Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Nt.End.wrong{}, w, {==})))
