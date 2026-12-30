@@ -176,6 +176,11 @@ def same_vals.view(u: Bk.Term) -> List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -
 def same_vals.Goal(u: Bk.Term, r: List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)) -> Type:
   @+ds0: List<&2, Bk.Def> -> @+ps0: List<&2, Bk.Def> -> @+kt0: Pt.Term.Kept(u, ds0, ps0) -> @+a0: Bool -> {K.p2.fst(Bool, Bool, r(ds0, ps0, a0)) == K.p2.snd(Bool, Bool, r(ds0, ps0, a0)) : Bool}
 
+def same_vals.ref(+k: List<&2, Word(8n)>) -> same_vals.Goal(Bk.Term.Ref{k}, same_vals.view(Bk.Term.Ref{k})):
+  +ds => +ps => +kt => +a =>
+    %same_walk(Bk.Term.Ref{k}, ds, ps, kt) : {Ev.Eval.vals.ref(a, Ev.Eval.callWalk(ds, Bk.Term.Ref{k})) == Ev.Eval.vals.ref(a, _) : Bool}
+    {==}
+
 def same_vals.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
   ihf: same_vals.Goal(z1, same_vals.view(z1)), ihx: same_vals.Goal(z2, same_vals.view(z2))) -> same_vals.Goal(Bk.Term.App{z0, z1, z2}, same_vals.view(Bk.Term.App{z0, z1, z2})):
   +ds0 => +ps0 => +kt0 => +a0 =>
@@ -193,7 +198,7 @@ def same_vals(t: Bk.Term, +ds: List<&2, Bk.Def>, +ps: List<&2, Bk.Def>, +kt: Pt.
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)), ~same_vals.view,
     ~(u => ds0 => _ => a0 => (Ev.Eval.vals(ds0, u, a0), Ev.Eval.vals(ds0, u, a0))), ~same_vals.Goal,
     ~(_ => _ => _ => _ => _ => {==}), ~{==},
-    ~(z0 => ds0 => ps0 => kt0 => a0 => (%same_walk(Bk.Term.Ref{z0}, ds0, ps0, kt0) : {Ev.Eval.vals.ref(a0, Ev.Eval.callWalk(ds0, Bk.Term.Ref{z0})) == Ev.Eval.vals.ref(a0, _) : Bool}; {==})),
+    ~same_vals.ref,
     ~same_vals.app,
     ~same_vals.on_tup, t)(ds, ps, kt, a)
 
