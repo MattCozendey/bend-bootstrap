@@ -1,5 +1,4 @@
 import Base
-import ../../Shared/proofs/nums.bend as Nu
 
 # a Bool as a type: True is Unit, False is Empty
 def is_true(b: Bool) -> Type:
@@ -46,4 +45,4 @@ def word_cmp_refl(n: Nat, w: Word(n)) -> {Word.cmp(n, w, w) == EQ{}: Cmp}:
 def u32_le_refl(+a: U32) -> {U32.is_le(a, a) == True{}: Bool}:
   match a:
     case U32{+w}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(Nu.n32(), w, w), EQ{}, word_cmp_refl(Nu.n32(), w))
+      Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(32n, w, w), EQ{}, word_cmp_refl(32n, w))

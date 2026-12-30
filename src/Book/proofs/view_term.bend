@@ -5,7 +5,6 @@ import Base
 import ../impl.bend as Bk
 import ../../Shared/proofs/kit.bend as K
 import ../../Shared/proofs/view_pick.bend as P
-import ../../Shared/proofs/nums.bend as Nu
 
 # Single-hit function dispatch on Bk.Term (19 constructors)
 # 0:Var 1:Ref 2:Ann 3:Let 4:Typ 5:Min 6:All 7:Lam 8:App 9:Sig
@@ -53,9 +52,9 @@ def term.mask_f(+idx: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Ter
   \{Bk.Term.Lab: +k => P.mask.f(Nat.is_eq(idx, 13n), R, f(Bk.Term.Lab{k}), d(Bk.Term.Lab{k}));
   \{Bk.Term.Mat: +k => +h => +m => P.mask.f(Nat.is_eq(idx, 14n), R, f(Bk.Term.Mat{k, h, m}), d(Bk.Term.Mat{k, h, m}));
   \{Bk.Term.Efq: P.mask.f(Nat.is_eq(idx, 15n), R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}));
-  \{Bk.Term.Eql: +a => +b => +T => P.mask.f(Nat.is_eq(idx, Nu.n16()), R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}));
-  \{Bk.Term.Rfl: P.mask.f(Nat.is_eq(idx, Nu.n17()), R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}));
-  \{Bk.Term.Rwt: +e => +P0 => +fn => P.mask.f(Nat.is_eq(idx, Nu.n18()), R, f(Bk.Term.Rwt{e, P0, fn}), d(Bk.Term.Rwt{e, P0, fn})); \{}}}}}}}}}}}}}}}}}}}}
+  \{Bk.Term.Eql: +a => +b => +T => P.mask.f(Nat.is_eq(idx, 16n), R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}));
+  \{Bk.Term.Rfl: P.mask.f(Nat.is_eq(idx, 17n), R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}));
+  \{Bk.Term.Rwt: +e => +P0 => +fn => P.mask.f(Nat.is_eq(idx, 18n), R, f(Bk.Term.Rwt{e, P0, fn}), d(Bk.Term.Rwt{e, P0, fn})); \{}}}}}}}}}}}}}}}}}}}}
 
 def Term.HitF(idx: Nat, -R: Type, f: Bk.Term -> R, G: Bk.Term -> R -> Type) -> Type:
   match idx:
@@ -118,11 +117,11 @@ def term.at.f(+idx: Nat, -R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> 
     case Bk.Term.Efq{}:
       P.at.f(idx, 15n, R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}), r => G(Bk.Term.Efq{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Efq{}), P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}), hit, h => h)
     case Bk.Term.Eql{+a, +b, +T}:
-      P.at.f(idx, Nu.n16(), R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}), hit, h => h(a, b, T))
+      P.at.f(idx, 16n, R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}), hit, h => h(a, b, T))
     case Bk.Term.Rfl{}:
-      P.at.f(idx, Nu.n17(), R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}), hit, h => h)
+      P.at.f(idx, 17n, R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}), hit, h => h)
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      P.at.f(idx, Nu.n18(), R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}), hit, h => h(e0, P0, fn))
+      P.at.f(idx, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}), hit, h => h(e0, P0, fn))
 
 def term.except(+idx: Nat, -R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
   e: {term.sees(R, term.mask_f(idx, R, f, g)) == term.sees(R, term.def_f(R, g)) : Bk.Term -> R -> Type},
@@ -134,7 +133,7 @@ def term.Same(-R: Type, -f: Bk.Term -> R, -g: Bk.Term -> R) -> Data:
 
 def term.eq(-R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
   e: term.Same(R, f, g)) -> {f(v) == g(v) : R}:
-  term.at.f(Nu.n19(), R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
+  term.at.f(19n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
 
 def term.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
   \{Bk.Term.Var: +i => P.mask.f(Bool.or(Nat.is_eq(i0, 0n), Nat.is_eq(i1, 0n)), R, f(Bk.Term.Var{i}), d(Bk.Term.Var{i}));
@@ -153,9 +152,9 @@ def term.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R)
   \{Bk.Term.Lab: +k => P.mask.f(Bool.or(Nat.is_eq(i0, 13n), Nat.is_eq(i1, 13n)), R, f(Bk.Term.Lab{k}), d(Bk.Term.Lab{k}));
   \{Bk.Term.Mat: +k => +h => +m => P.mask.f(Bool.or(Nat.is_eq(i0, 14n), Nat.is_eq(i1, 14n)), R, f(Bk.Term.Mat{k, h, m}), d(Bk.Term.Mat{k, h, m}));
   \{Bk.Term.Efq: P.mask.f(Bool.or(Nat.is_eq(i0, 15n), Nat.is_eq(i1, 15n)), R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}));
-  \{Bk.Term.Eql: +a => +b => +T => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n16()), Nat.is_eq(i1, Nu.n16())), R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}));
-  \{Bk.Term.Rfl: P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n17()), Nat.is_eq(i1, Nu.n17())), R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}));
-  \{Bk.Term.Rwt: +e => +P0 => +fn => P.mask.f(Bool.or(Nat.is_eq(i0, Nu.n18()), Nat.is_eq(i1, Nu.n18())), R, f(Bk.Term.Rwt{e, P0, fn}), d(Bk.Term.Rwt{e, P0, fn})); \{}}}}}}}}}}}}}}}}}}}}
+  \{Bk.Term.Eql: +a => +b => +T => P.mask.f(Bool.or(Nat.is_eq(i0, 16n), Nat.is_eq(i1, 16n)), R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}));
+  \{Bk.Term.Rfl: P.mask.f(Bool.or(Nat.is_eq(i0, 17n), Nat.is_eq(i1, 17n)), R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}));
+  \{Bk.Term.Rwt: +e => +P0 => +fn => P.mask.f(Bool.or(Nat.is_eq(i0, 18n), Nat.is_eq(i1, 18n)), R, f(Bk.Term.Rwt{e, P0, fn}), d(Bk.Term.Rwt{e, P0, fn})); \{}}}}}}}}}}}}}}}}}}}}
 
 def term.at.f2(+i0: Nat, +i1: Nat, -R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
@@ -195,11 +194,11 @@ def term.at.f2(+i0: Nat, +i1: Nat, -R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: B
     case Bk.Term.Efq{}:
       P.at.f2(i0, i1, 15n, R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}), r => G(Bk.Term.Efq{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Efq{}), P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}), h0, h1, h => h)
     case Bk.Term.Eql{+a, +b, +T}:
-      P.at.f2(i0, i1, Nu.n16(), R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}), h0, h1, h => h(a, b, T))
+      P.at.f2(i0, i1, 16n, R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}), h0, h1, h => h(a, b, T))
     case Bk.Term.Rfl{}:
-      P.at.f2(i0, i1, Nu.n17(), R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}), h0, h1, h => h)
+      P.at.f2(i0, i1, 17n, R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}), h0, h1, h => h)
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      P.at.f2(i0, i1, Nu.n18(), R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}), h0, h1, h => h(e0, P0, fn))
+      P.at.f2(i0, i1, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}), h0, h1, h => h(e0, P0, fn))
 
 def Tup.Sub(~G: Bk.Term -> Type, t: Bk.Term) -> Type:
   match t:
