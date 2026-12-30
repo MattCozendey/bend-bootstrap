@@ -82,18 +82,42 @@ def Turned(t: Wm.Wasm.Turn, -fx: Ex.Wasm.Fixed) -> Data:
     case _:
       Unit
 
-def out.halt(r: Maybe<&2, List<&2, Word(8n)>>, -fx: Ex.Wasm.Fixed) -> Turned(Wm.Wasm.turn.out_halt(r), fx):
+def out.halt(r: Wm.Wasm.Outcome, -fx: Ex.Wasm.Fixed) -> Turned(Wm.Wasm.turn.out_halt(r), fx):
   match r:
-    case Some{_}:
+    case Wm.Wasm.Outcome.result{_}:
       Unit{}
-    case None{}:
+    case Wm.Wasm.Outcome.out_of_memory{}:
+      Unit{}
+    case Wm.Wasm.Outcome.out_of_stack{}:
+      Unit{}
+    case Wm.Wasm.Outcome.refused{}:
+      Unit{}
+    case Wm.Wasm.Outcome.no_result{}:
+      Unit{}
+    case Wm.Wasm.Outcome.unsupported{}:
+      Unit{}
+    case Wm.Wasm.Outcome.trap{}:
+      Unit{}
+    case Wm.Wasm.Outcome.not_done{}:
       Unit{}
 
-def out.effect(r: Maybe<&2, List<&2, Word(8n)>>, -fx: Ex.Wasm.Fixed, -inst: Wm.Wasm.Instance, -left: Nat, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.out_effect(r, inst, left), fx):
+def out.effect(r: Wm.Wasm.Outcome, -fx: Ex.Wasm.Fixed, -inst: Wm.Wasm.Instance, -left: Nat, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.out_effect(r, inst, left), fx):
   match r:
-    case Some{_}:
+    case Wm.Wasm.Outcome.result{_}:
       h
-    case None{}:
+    case Wm.Wasm.Outcome.out_of_memory{}:
+      Unit{}
+    case Wm.Wasm.Outcome.out_of_stack{}:
+      Unit{}
+    case Wm.Wasm.Outcome.refused{}:
+      Unit{}
+    case Wm.Wasm.Outcome.no_result{}:
+      Unit{}
+    case Wm.Wasm.Outcome.unsupported{}:
+      Unit{}
+    case Wm.Wasm.Outcome.trap{}:
+      Unit{}
+    case Wm.Wasm.Outcome.not_done{}:
       Unit{}
 
 def status(zero: Bool, one: Bool, two: Bool, three: Bool, +inst: Wm.Wasm.Instance, -left: Nat, -fx: Ex.Wasm.Fixed, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.status(zero, one, two, three, inst, left), fx):

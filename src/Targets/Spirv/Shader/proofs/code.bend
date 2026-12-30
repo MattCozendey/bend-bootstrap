@@ -323,25 +323,11 @@ def either(b: Bool, -N: Type, +f: F.Fix, +yes: U32, +no: U32, +vs: List<&2, U32>
     case False{}:
       J.jump.le(f, no, vs, m, r2, Nat.max(r1, r2), max.r(r1, r2), y(h)(z))
 
-def case.find.pick(cs: List<&2, Sx.Case>, b: Bool, +to: U32, +w: Word(Nu.n64()), +d: U32) ->
-  {Ln.Case.find.go(cs, b, to, w, d) == Bool.pick(U32, b, to, Ln.Case.find(cs, w, d)) : U32}:
-  match cs b:
-    case Nil{} True{}: {==}
-    case Con{_, _} True{}: {==}
-    case Nil{} False{}: {==}
-    case Con{Sx.Case{_, _}, _} False{}: {==}
-
 def to.case(-a: Sh.Code, +cs: Sh.Code, i: U32, +k: U32, +g: U32, +j: U32) -> {To(Sh.Code.case{a, cs}, i, k, g, j) == Bool.pick(U32, U32.is_eq(i, k), U32.inc(j), To(cs, U32.inc(i), k, g, U32.inc(j))) : U32}:
   match i:
     case U32{+w}:
-      +p = I.Int.is_eq(Nu.n64(), Sd.Word.pad(Nu.n32(), Nu.n32(), w), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)))
-      Equal.trans(U32,
-        Ln.Case.find.go(Tt.Cases.list(cs, U32.inc(U32{w}), U32.inc(j)), p, U32.inc(j), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)), g),
-        Bool.pick(U32, p, U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
-        Bool.pick(U32, U32.is_eq(U32{w}, k), U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
-        case.find.pick(Tt.Cases.list(cs, U32.inc(U32{w}), U32.inc(j)), p, U32.inc(j), Sd.Word.pad(32n, 32n, Me.Word.of(k)), g),
-        Equal.cong(Bool, U32, b => Bool.pick(U32, b, U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
-          p, U32.is_eq(U32{w}, k), S.case.is(U32{w}, k)))
+      Equal.cong(Bool, U32, b => Bool.pick(U32, b, U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
+        I.Int.is_eq(Nu.n64(), Sd.Word.pad(Nu.n32(), Nu.n32(), w), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k))), U32.is_eq(U32{w}, k), S.case.is(U32{w}, k))
 
 def St.is(-f: F.Fix, -t: Tt.Tail, -r: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +s: Me.St, h: {Some{Me.St{vs, m}} == Some{s} : Maybe<&2, Me.St>}, next: J.Then(f, t, St.vs(s), St.bs(s), r)) -> J.Then(f, t, vs, m, r):
   %Equal.sym(Me.St, Me.St{vs, m}, s, T.some.inj(Me.St, Me.St{vs, m}, s, h)) : J.Then(f, t, St.vs(_), St.bs(_), r)

@@ -81,17 +81,6 @@ def The.obj(+n: Nat, +ds: List<&2, Bk.Def>, g: Nt.Home) -> Maybe<&2, Ob.Obj>:
   P.The(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, n, ds, g)
 
 # x, when the tests before it hold
-def names.if(a: Bool, b: Bool, c: Bool, -x: Bool, f: @p: Boo.True(a) -> @q: {b == False{} : Bool} -> @r: Boo.True(c) -> Boo.True(x)) -> Boo.True(Bool.or(Bool.not(a), Bool.or(b, Bool.or(Bool.not(c), x)))):
-  match a b c:
-    case False{} _ _:
-      {==}
-    case True{} True{} _:
-      {==}
-    case True{} False{} False{}:
-      {==}
-    case True{} False{} True{}:
-      f({==}, {==}, {==})
-
 def start.if(a: Bool, b: Bool, -x: Bool, f: @p: Boo.True(a) -> @r: Boo.True(b) -> Boo.True(x)) -> Boo.True(Bool.or(Bool.not(Bool.and(a, b)), x)):
   match a b:
     case False{} _:
@@ -101,18 +90,18 @@ def start.if(a: Bool, b: Bool, -x: Bool, f: @p: Boo.True(a) -> @r: Boo.True(b) -
     case True{} True{}:
       f({==}, {==})
 
-# the object of the blocks bs of the home h names what these name, but for h
-def names(+h: Nt.Home, +bs: List<&2, Fl.Block>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Boo.True(P.Names(~Tune.limits(), Ob.Obj, Bui.Obj.homes, Ob.Obj.of, h, bs, s, k)):
-  names.if(Fs.Blocks.are_of(bs, h, 0n), Nt.Home.is_eq(h, Nt.Home.def{s, k}), Fun.Funs.has(Sl.Home.funs(~Tune.limits(), bs), s, k), Bp.Homes.has(Bui.Obj.homes(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs))), Nt.Home.def{s, k}),
-    o => e => x => Wo.obj.homes(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), s, k, Wo.funs.has(Sl.Home.funs(~Tune.limits(), bs), Ob.Obj.empty(), s, k, Boo.or.l(Fun.Funs.has(Sl.Home.funs(~Tune.limits(), bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), x), Jn.home.apart(~Tune.limits(), bs, h, 0n, s, k, o, e))))
+# the object of the functions fs names what these name
+def names(+fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Boo.True(P.Names(Ob.Obj, Bui.Obj.homes, Ob.Obj.of, fs, s, k)):
+  start.if(Fun.Funs.are_apart(fs, s, k), Fun.Funs.has(fs, s, k), Bp.Homes.has(Bui.Obj.homes(Ob.Obj.of(fs)), Nt.Home.def{s, k}),
+    o => x => Wo.obj.homes(Ob.Obj.of(fs), s, k, Wo.funs.has(fs, Ob.Obj.empty(), s, k, Boo.or.l(Fun.Funs.has(fs, s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), x), Fun.apart.of(fs, s, k, o))))
 
-# the object of the runtime rt, with the functions of the blocks bs
-def Start.of(rt: Ob.Obj, bs: List<&2, Fl.Block>) -> List<&2, Nt.Home>:
-  Bui.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(~Tune.limits(), bs)))
+# the object of the runtime rt, with the functions fs
+def Start.of(rt: Ob.Obj, fs: List<&2, Nt.Fun>) -> List<&2, Nt.Home>:
+  Bui.Obj.homes(Lk.Runtime.with(rt, fs))
 
-def start.names(+rt: Ob.Obj, +bs: List<&2, Fl.Block>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Boo.True(Bool.or(Bool.not(Bool.and(Fs.Blocks.are_of(bs, Nt.Home.rt{}, Fs.Prog.start()), Fun.Funs.has(Sl.Home.funs(~Tune.limits(), bs), s, k))), Bp.Homes.has(Start.of(rt, bs), Nt.Home.def{s, k}))):
-  start.if(Fs.Blocks.are_of(bs, Nt.Home.rt{}, Fs.Prog.start()), Fun.Funs.has(Sl.Home.funs(~Tune.limits(), bs), s, k), Bp.Homes.has(Start.of(rt, bs), Nt.Home.def{s, k}),
-    o => x => Wo.obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(~Tune.limits(), bs)), s, k, Wo.with.start(rt, Sl.Home.funs(~Tune.limits(), bs), s, k, x, Jn.home.apart(~Tune.limits(), bs, Nt.Home.rt{}, Fs.Prog.start(), s, k, o, {==}))))
+def start.names(+rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Boo.True(Bool.or(Bool.not(Bool.and(Fun.Funs.are_apart(fs, s, k), Fun.Funs.has(fs, s, k))), Bp.Homes.has(Start.of(rt, fs), Nt.Home.def{s, k}))):
+  start.if(Fun.Funs.are_apart(fs, s, k), Fun.Funs.has(fs, s, k), Bp.Homes.has(Start.of(rt, fs), Nt.Home.def{s, k}),
+    o => x => Wo.obj.homes(Lk.Runtime.with(rt, fs), s, k, Wo.with.start(rt, fs, s, k, x, Fun.apart.of(fs, s, k, o))))
 
 # the homes that start the walk: those of the runtime, with the functions that start the program
 def Start.homes(+rt: Ob.Obj, +kn: Bd.Known) -> List<&2, Nt.Home>:

@@ -56,10 +56,25 @@ def Gls.values(gs: List<&2, List<&2, C.As>>) -> List<&2, Sx.Wasm.Value>:
     case _:
       Nil{}
 
-def eval.const(x: C.As, -s: Ex.Wasm.Store, -n: U32, h: {Mv.As.is_const(x) == True{} : Bool}) ->
-  {Wm.Wasm.eval(Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}:
-  Mv.As.const.elim(x, x => {Wm.Wasm.eval(Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}, h,
+def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Bool}) -> {Wm.Wasm.eval(C.As.code([x], Nil{}), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}:
+  Mv.As.const.elim(x, x => {Wm.Wasm.eval(C.As.code([x], Nil{}), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}, h,
     _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => {==}, _ => {==})
+
+def with.twice(s: Ex.Wasm.Store, -a: List<&2, Sx.Wasm.Value>, -b: List<&2, Sx.Wasm.Value>) ->
+  {Ex.Wasm.Store.with_globals(Ex.Wasm.Store.with_globals(s, a), b) == Ex.Wasm.Store.with_globals(s, b) : Ex.Wasm.Store}:
+  match s:
+    case Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
+      {==}
+
+def with.get(s: Ex.Wasm.Store, -a: List<&2, Sx.Wasm.Value>) -> {Ex.Wasm.Store.globals(Ex.Wasm.Store.with_globals(s, a)) == a : List<&2, Sx.Wasm.Value>}:
+  match s:
+    case Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
+      {==}
+
+def with.same(s: Ex.Wasm.Store) -> {Ex.Wasm.Store.with_globals(s, Ex.Wasm.Store.globals(s)) == s : Ex.Wasm.Store}:
+  match s:
+    case Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
+      {==}
 
 def Vals() -> Data:
   List<&2, Sx.Wasm.Value>
@@ -67,28 +82,30 @@ def Vals() -> Data:
 def app(xs: Vals(), ys: Vals()) -> Vals():
   List.append(&2, Sx.Wasm.Value, xs, ys)
 
-def globals.rev(gs: List<&2, List<&2, C.As>>, +s: Ex.Wasm.Store, +rev: Vals(), +n: U32, +h: {Mv.Gls.const(gs) == True{} : Bool}) ->
-  {Wm.Wasm.globals.rev(It.Gls.globals(gs), s, rev, n) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(gs)))} : Maybe<&2, Ex.Wasm.Store>}:
+def globals(gs: List<&2, List<&2, C.As>>, +s: Ex.Wasm.Store, +h: {Mv.Gls.const(gs) == True{} : Bool}) ->
+  {Wm.Wasm.globals(It.Gls.globals(gs), s) == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Gls.values(gs)))} : Maybe<&2, Ex.Wasm.Store>}:
   match gs:
     case Nil{}:
+      %Equal.sym(Vals(), app(Ex.Wasm.Store.globals(s), Nil{}), Ex.Wasm.Store.globals(s), K.app.nil(Sx.Wasm.Value, Ex.Wasm.Store.globals(s))) : {Some{s} == Some{Ex.Wasm.Store.with_globals(s, _)} : Maybe<&2, Ex.Wasm.Store>}
+      %Equal.sym(Ex.Wasm.Store, Ex.Wasm.Store.with_globals(s, Ex.Wasm.Store.globals(s)), s, with.same(s)) : {Some{s} == Some{_} : Maybe<&2, Ex.Wasm.Store>}
       {==}
     case Con{Con{+x, Nil{}}, +rest}:
       +v = S.V(As.value(x))
-      +ctx = Ex.Wasm.Store.with_globals(s, rev)
-      %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Wm.Wasm.eval(Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n), ctx), Some{v}, eval.const(x, ctx, n, K.and.l(Mv.As.is_const(x), Mv.Gls.const(rest), h))) :
-        {Maybe.bind(&2, Sx.Wasm.Value, Ex.Wasm.Store, _, w => Wm.Wasm.globals.rev(It.Gls.globals(rest), s, Con{w, rev}, U32.inc(n))) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
-      globals.rev(rest, s, Con{v, rev}, U32.inc(n), K.and.r(Mv.As.is_const(x), Mv.Gls.const(rest), h))
+      +t = Wm.Wasm.with_global(s, v)
+      %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Wm.Wasm.eval(C.As.code([x], Nil{}), s), Some{v}, eval.const(x, s, K.and.l(Mv.As.is_const(x), Mv.Gls.const(rest), h))) :
+        {Maybe.bind(&2, Sx.Wasm.Value, Ex.Wasm.Store, _, w => Wm.Wasm.globals(It.Gls.globals(rest), Wm.Wasm.with_global(s, w))) == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
+      %Equal.sym(Maybe<&2, Ex.Wasm.Store>, Wm.Wasm.globals(It.Gls.globals(rest), t), Some{Ex.Wasm.Store.with_globals(t, app(Ex.Wasm.Store.globals(t), Gls.values(rest)))}, globals(rest, t, K.and.r(Mv.As.is_const(x), Mv.Gls.const(rest), h))) :
+        {_ == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
+      %Equal.sym(Vals(), Ex.Wasm.Store.globals(t), app(Ex.Wasm.Store.globals(s), [v]), with.get(s, app(Ex.Wasm.Store.globals(s), [v]))) :
+        {Some{Ex.Wasm.Store.with_globals(t, app(_, Gls.values(rest)))} == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
+      %Equal.sym(Vals(), app(app(Ex.Wasm.Store.globals(s), [v]), Gls.values(rest)), app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)}), K.app.assoc(Sx.Wasm.Value, Ex.Wasm.Store.globals(s), [v], Gls.values(rest))) :
+        {Some{Ex.Wasm.Store.with_globals(t, _)} == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
+      Equal.cong(Ex.Wasm.Store, Maybe<&2, Ex.Wasm.Store>, u => Some{u}, Ex.Wasm.Store.with_globals(t, app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)})), Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)})),
+        with.twice(s, app(Ex.Wasm.Store.globals(s), [v]), app(Ex.Wasm.Store.globals(s), Con{v, Gls.values(rest)})))
     case Con{Nil{}, +rest}:
-      K.ff({Wm.Wasm.globals.rev(It.Gls.globals(Con{Nil{}, rest}), s, rev, n) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(Con{Nil{}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
+      K.ff({Wm.Wasm.globals(It.Gls.globals(Con{Nil{}, rest}), s) == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Gls.values(Con{Nil{}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
     case Con{Con{+x, Con{+y, +zs}}, +rest}:
-      K.ff({Wm.Wasm.globals.rev(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), s, rev, n) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(Con{Con{x, Con{y, zs}}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
-
-def globals(gs: List<&2, List<&2, C.As>>, +s: Ex.Wasm.Store, +h: {Mv.Gls.const(gs) == True{} : Bool}) ->
-  {Wm.Wasm.globals(It.Gls.globals(gs), s) == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Gls.values(gs)))} : Maybe<&2, Ex.Wasm.Store>}:
-  +all = gs
-  %K.rev.rev(Sx.Wasm.Value, Ex.Wasm.Store.globals(s), Nil{}, Gls.values(all)) :
-    {Wm.Wasm.globals(It.Gls.globals(gs), s) == Some{Ex.Wasm.Store.with_globals(s, _)} : Maybe<&2, Ex.Wasm.Store>}
-  globals.rev(all, s, List.reverse(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s)), U32.from_nat(List.length(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s))), h)
+      K.ff({Wm.Wasm.globals(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), s) == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Gls.values(Con{Con{x, Con{y, zs}}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
 
 # The element segment
 # -------------------

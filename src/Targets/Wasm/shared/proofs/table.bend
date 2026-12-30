@@ -279,11 +279,11 @@ def entry(+n: Nat, +i: Nat, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}, +h: {Na
   +refs = Refs.write(Funcs(n, 0n), 0n, Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}})
   +hi = N.fits.le(Nu.n32(), i, n, K.lt.weak(i, n, h), hn)
   %Equal.sym(Word(Nu.n64()), Ex.Wasm.addr(Ms.Num(i)), N.from(Nu.n64(), i), Ms.addr(i, hi)) :
-    {Ex.Wasm.table.entry.if(Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), _, Ex.Wasm.one()), refs, _) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
+    {Bool.pick(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.fits64(H.W64(0, U32.from_nat(n)), _, Ex.Wasm.one()), Some{Ex.Wasm.Refs.get(refs, _)}, None{}) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
   %Equal.sym(Word(Nu.n64()), H.W64(0, U32.from_nat(n)), N.from(Nu.n64(), n), Q.wide(n, hn)) :
-    {Ex.Wasm.table.entry.if(Ex.Wasm.fits64(_, N.from(Nu.n64(), i), N.from(Nu.n64(), 1n)), refs, N.from(Nu.n64(), i)) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
+    {Bool.pick(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.fits64(_, N.from(Nu.n64(), i), N.from(Nu.n64(), 1n)), Some{Refs.at(refs, i)}, None{}) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
   %Equal.sym(Bool, Ex.Wasm.fits64(N.from(Nu.n64(), n), N.from(Nu.n64(), i), N.from(Nu.n64(), 1n)), True{},
     inside(n, i, 1n, small32(n, hn), (%K.add.comm(1n, i) : {Nat.is_le(_, n) == True{} : Bool}; K.lt.le(i, n, h) : {Nat.is_le(Nat.add(i, 1n), n) == True{} : Bool}))) :
-    {Ex.Wasm.table.entry.if(_, refs, N.from(Nu.n64(), i)) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
+    {Bool.pick(Maybe<&2, Sx.Wasm.Value>, _, Some{Refs.at(refs, i)}, None{}) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
   Equal.cong(Sx.Wasm.Value, Maybe<&2, Sx.Wasm.Value>, v => Some{v}, Refs.at(refs, i), Sx.Wasm.Value.func{U32.from_nat(i)},
     entry.at(n, i, hn, h))
