@@ -31,6 +31,7 @@ import ../../Link/spec.bend as Ls
 import ../../../shared/build.bend as Tb
 import ../../../shared/proofs/build.bend as Br
 import ./walk_prog.bend as Wp
+import ./status.bend as St
 import ../impl.bend as C
 import ../spec.bend as Sp
 import ../program.bend as P
@@ -155,48 +156,60 @@ def fallback(+n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>,
       {C.Bodies.bytes.of(Lk.Box{}, C.Book.bodies.of(Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), _), C.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
      e))
 
+# The box, the runtime and the limit stay variables here: with the concrete
+# box the checker unfolds the machine.
+def fast.of(+r: C.BoxFuns, +b: Lk.Box, +rs: List<&2, Nt.Fun>, +defs: Nm.Trie<Bk.Def>, +kn: Bd.Known, +w: List<&2, Word(8n)>,
+  own: {r == C.BoxFuns{b, rs} : C.BoxFuns},
+  e: {C.BoxFuns.fast(r, defs, kn) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  {C.Bodies.bytes.of(b, C.Book.bodies.of(rs, defs, kn), C.Locals.few()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
+  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, C.Bodies.bytes.of(b, C.Book.bodies.of(rs, defs, kn), C.Locals.few()),
+    C.BoxFuns.fast(C.BoxFuns{b, rs}, defs, kn), fast.same(b, rs, defs, kn)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %own : {C.BoxFuns.fast(_, defs, kn) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  e
+
+def plain.of(+r: C.BoxFuns, +b: Lk.Box, +rs: List<&2, Nt.Fun>, +defs: Nm.Trie<Bk.Def>, +kn: Bd.Known, +most: U32, +w: List<&2, Word(8n)>,
+  own: {r == C.BoxFuns{b, rs} : C.BoxFuns}, limit: {C.Locals.most.of(b) == most : U32},
+  e: {C.BoxFuns.plain(r, defs, kn) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  {C.Bodies.bytes.of(b, C.Book.bodies.of(rs, defs, kn), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
+  %limit : {C.Bodies.bytes.of(b, C.Book.bodies.of(rs, defs, kn), _) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, C.Bodies.bytes.of(b, C.Book.bodies.of(rs, defs, kn), C.Locals.most.of(b)),
+    C.BoxFuns.plain(C.BoxFuns{b, rs}, defs, kn), plain.same(b, rs, defs, kn)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %own : {C.BoxFuns.plain(_, defs, kn) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  e
+
+def own.box() -> {C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}) == C.BoxFuns{Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{})} : C.BoxFuns}:
+  Equal.sym(C.BoxFuns, C.BoxFuns{Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{})}, C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), box.same(Bd.Own{}))
+
 def book.ok(+n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, +e: {C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Witness(n, ds, w):
   book(n, ds, w, as.bytes(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Some{w}, e),
     program(n, ds, C.Locals.few(), w,
-      (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>,
-        C.Bodies.bytes.of(Lk.Box{}, C.Book.bodies.of(Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), C.Locals.few()),
-        C.BoxFuns.fast(C.BoxFuns{Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{})}, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)),
-        fast.same(Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds))) :
-        {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
-       %Equal.sym(C.BoxFuns, C.BoxFuns{Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{})}, C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), box.same(Bd.Own{})) :
-        {C.BoxFuns.fast(_, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
-       e)))
+      fast.of(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds), w, own.box(), e)))
 
 def plain.ok(+n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, f: Sp.Origin.fast_failed(n, ds), +e: {C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Witness(n, ds, w):
   plain(n, ds, w, f, as.bytes(C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), Some{w}, e),
     fallback(n, ds, w,
-      (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>,
-        C.Bodies.bytes.of(Lk.Box{}, C.Book.bodies.of(Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), C.Locals.most.of(Lk.Box{})),
-        C.BoxFuns.plain(C.BoxFuns{Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{})}, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))),
-        plain.same(Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds)))) :
-        {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
-       %Equal.sym(C.BoxFuns, C.BoxFuns{Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{})}, C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), box.same(Bd.Own{})) :
-        {C.BoxFuns.plain(_, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
-       e)))
+      plain.of(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Lk.Box{}, Bd.Own.funs(~Tune.layout(), Bd.Own{}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds)), C.Locals.most(), w, own.box(), {==}, e)))
 
 def status.ok(+n: Nat, +ds: List<&2, Bk.Def>, f: Sp.Origin.fast_failed(n, ds), e: {C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Witness(n, ds, C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory())):
   status(n, ds, f, as.bytes(C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), None{}, e))
 
+# The three modules stay variables here, and the later two know that the first is missing.
+def steps(-Q: List<&2, Word(8n)> -> Type, -A: Type, +m1: Maybe<&2, List<&2, Word(8n)>>, +m2: Maybe<&2, List<&2, Word(8n)>>, -q: List<&2, Word(8n)>,
+  fell: ({m1 == None{} : Maybe<&2, List<&2, Word(8n)>>} -> A),
+  h1: (@+w: List<&2, Word(8n)> -> {m1 == Some{w} : Maybe<&2, List<&2, Word(8n)>>} -> Unit -> Q(w)),
+  h2: (@+w: List<&2, Word(8n)> -> {m2 == Some{w} : Maybe<&2, List<&2, Word(8n)>>} -> A -> Q(w)),
+  hq: ({m2 == None{} : Maybe<&2, List<&2, Word(8n)>>} -> A -> Q(q))) ->
+  Q(Bd.Module.first(m1, u => Bd.Module.first(m2, v => q))):
+  Br.ladder.one(Q, Unit, Unit{}, m1, m1, Bd.Module.first(m2, v => q), {==}, h1,
+    f => u => Br.ladder.one(Q, A, fell(f), m2, m2, q, {==}, h2, hq))
+
 def cases(+n: Nat, +ds: List<&2, Bk.Def>) -> Witness(n, ds,
-  Bd.Module.first(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), u =>
-    Bd.Module.first(C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), v => C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory())))):
-  Br.ladder.one(w => Witness(n, ds, w), Unit, Unit{},
-    C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)),
-    C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)),
-    Bd.Module.first(C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), v => C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory())), {==},
+  Bd.Module.first(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), u => Bd.Module.first(C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), v => C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory())))):
+  steps(w => Witness(n, ds, w), Sp.Origin.fast_failed(n, ds), C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory()),
+    f => as.bytes(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), None{}, f),
     +w => e => u => book.ok(n, ds, w, e),
-    f => u => Br.ladder.one(w => Witness(n, ds, w), Sp.Origin.fast_failed(n, ds),
-      as.bytes(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), None{}, f),
-      C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))),
-      C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))),
-      C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory()), {==},
-      +w => e => g => plain.ok(n, ds, w, g, e),
-      e => g => status.ok(n, ds, g, e)))
+    +w => e => g => plain.ok(n, ds, w, g, e),
+    e => g => status.ok(n, ds, g, e))
 
 def built(+r: C.BoxFuns, +n: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(C.BoxFuns.fast(r, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), u =>
