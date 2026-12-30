@@ -5,6 +5,7 @@
 # is in the world from then on.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -38,13 +39,13 @@ def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World 
     case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, +pl}} Tuple{Tuple{a, Tuple{b, _}}, Tuple{_, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
 
-def plain.does(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, f: W.World.fits(w, t, lo), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
-  Do.Does(Dr.Plain.jump(w, cx, t, next), cx, x, q, p, env, fs):
+def plain.does(~limits: Cfg.Limits, w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, f: W.World.fits(w, t, lo), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
+  Do.Does(Dr.Plain.jump(~limits, w, cx, t, next), cx, x, q, p, env, fs):
   match w f:
     case Dr.World{+v, +ms, +td, +z, Some{+u}} Tuple{a, Tuple{b, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
     case Dr.World{+v, +ms, +td, +z, None{}} +f0:
-      plain.new(Dr.World.place(Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, Dr.World{v, ms, td, z, None{}}, x, q, p, env, fs, F.place.go(Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, f0), k)
+      plain.new(Dr.World.place(~limits, Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, Dr.World{v, ms, td, z, None{}}, x, q, p, env, fs, F.place.go(~limits, Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, f0), k)
 
 # Guards
 # ------

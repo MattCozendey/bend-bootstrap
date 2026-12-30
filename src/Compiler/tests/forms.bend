@@ -9,7 +9,7 @@ import ../Native/impl.bend as Nt
 import ../../Targets/Wasm/Emit/impl.bend as Em
 import ../../Targets/Wasm/Object/impl.bend as Ob
 import ../../Targets/Wasm/Link/impl.bend as Lk
-import ../Runtime/impl.bend as Rt
+import ../Build/impl.bend as Bd
 import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # the opcode after o. A new opcode makes this match incomplete
@@ -148,5 +148,5 @@ def Modules.bytes(ws: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
 
 # a module with them, and the one that only says a status, which has the runtime alone
 def main(+i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  +rt = Ob.Obj.of(Rt.Runtime.funs())
+  +rt = Bui.Own.runtime(Bd.Own{})
   Modules.bytes([Lk.Linked.bytes(Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, [Lk.Edit{Nt.Home.def{Nt.Side.call{}, Name.x()}, None{}, Some{Forms.obj()}}]))), Bui.Status.module(rt, Nt.Status.none())])

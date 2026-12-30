@@ -2,6 +2,7 @@
 # ==============================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
@@ -196,10 +197,10 @@ def split.two(w: Maybe<&2, Fl.Two>, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: Li
       (1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.split(d, v, c2, xs, gs), Cd.Step.stuck{}, k, split.off(v, d, c2, xs, gs, l)))
 
 # the program takes the name i apart
-def split.new(+d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
+def split.new(~limits: Cfg.Limits, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +v: Cd.Val, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(e0, x, i, env, r, v),
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}) -> R.Act.is(Dr.St.split.new(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e, i, e0, t), x, env):
-  Ac.use.ok(e0, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}) -> R.Act.is(Dr.St.split.new(~limits, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e, i, e0, t), x, env):
+  Ac.use.ok(~limits, e0, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
     a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env), en, q,
       u => p1 => d0 => tt => ((%Lo.ran.split(d, a, env, u, p1, tt) : R.Ran.is(_, x, split.next(d, a0, c2, e, fs, t, o, i, e0));
         split.two(Fl.Val.two(u), d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k, V.val.two(R.Cx.env(x), u, v, d0))), Ru.ever.none(x))))

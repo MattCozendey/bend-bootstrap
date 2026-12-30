@@ -5,6 +5,7 @@
 # ../spec.bend.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../spec.bend as Ls
 import ./source.bend as So
@@ -13,7 +14,7 @@ import ./linked.bend as Li
 import ../../../../Compiler/Runtime/program.bend as Rup
 
 def Valid(-c: Rup.Source, -ds: List<&2, Nat>) -> Data:
-  {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
 
 def Ls.a_session_ends_only_as_its_program_does(c, ds, w, valid, made, f, i, as, m, gs, a, cs, x):
   +v = {valid : Valid(c, ds)}

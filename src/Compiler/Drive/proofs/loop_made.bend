@@ -4,6 +4,7 @@
 # It is there before the rounds, with the templates of the two blocks that it goes to.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
@@ -62,16 +63,16 @@ def block.start(r2: Dr.Placed, +u: Nat, +w1: Dr.World, +k: List<&2, Word(8n)>, +
           +e2 = {G.find.more(w1, w, 1n, u, Dr.Loop.tpl(k, Con{e, r}, ks), g, dn, eu) : {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}}
           two.start(u, v, w, k, e, r, ks, d, ns, h, t0, lk, f, e2, ev, Pn.find.from(W.World.todos(w), Dr.World.count(w), 1n, u, Dr.Loop.tpl(k, Con{e, r}, ks), dn, e2), Pn.find.from(W.World.todos(w), Dr.World.count(w), 1n, v, Dr.Loop.plain(k, Con{e, r}), dn, ev))
 
-def placed.start(r1: Dr.Placed, -w0: Dr.World, +k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}, p: Wf.Placed.fits(r1, Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, w0)) ->
-  Started(Dr.Loop.placed(r1, Dr.Loop.plain(k, Con{e, r}), ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
+def placed.start(~limits: Cfg.Limits, r1: Dr.Placed, -w0: Dr.World, +k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}, p: Wf.Placed.fits(r1, Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, w0)) ->
+  Started(Dr.Loop.placed(~limits, r1, Dr.Loop.plain(k, Con{e, r}), ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
   match r1:
     case Dr.Placed{+u, +w}:
       match p:
         case (f, (_, e0)):
           +eu = {e0 : {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}}
-          block.start(Dr.World.place(w, Dr.Loop.plain(k, Con{e, r})), u, w, k, e, r, ks, d, ns, h, t0, lk, eu, Wf.place.go(w, Dr.Loop.plain(k, Con{e, r}), t0, 1n, f))
+          block.start(Dr.World.place(~limits, w, Dr.Loop.plain(k, Con{e, r})), u, w, k, e, r, ks, d, ns, h, t0, lk, eu, Wf.place.go(~limits, w, Dr.Loop.plain(k, Con{e, r}), t0, 1n, f))
 
 # LEMMA: the first block of a loop is this one
-def first.start(+k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +z: Nat, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}) ->
-  Started(Dr.Loop.first(k, Con{e, r}, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, Dr.Def.world(1n, z), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
-  placed.start(Dr.World.place(Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks)), Dr.Def.world(1n, z), k, e, r, ks, d, ns, h, t0, lk, Wf.place.go(Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, ({==}, (Unit{}, Unit{}))))
+def first.start(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +z: Nat, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}) ->
+  Started(Dr.Loop.first(~limits, k, Con{e, r}, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, Dr.Def.world(1n, z), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
+  placed.start(~limits, Dr.World.place(~limits, Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks)), Dr.Def.world(1n, z), k, e, r, ks, d, ns, h, t0, lk, Wf.place.go(~limits, Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, ({==}, (Unit{}, Unit{}))))

@@ -6,6 +6,7 @@
 # same values.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/proofs/lin.bend as Li
 import ../../../Book/impl.bend as Bk
@@ -98,19 +99,19 @@ def gives.skip(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec
       gives.skip(rest, ds, ts, u)
 
 # the templates after those of the calls
-def others(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> List<&2, D.Spec>:
-  List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
+def others(~limits: Cfg.Limits, n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> List<&2, D.Spec>:
+  List.append(&2, D.Spec, B.Start.specs(~limits, ds), B.Homes.specs(~limits, hs, n, ds))
 
-def start.spec(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Spec.at(B.Book.env(n, ds, hs), start.fn()) == Some{start.tpl(ds)} : Maybe<&2, Dr.Tpl>}:
-  find.skip(Bw.Book.made(ds), ds, others(n, ds, hs), Fs.Prog.start())
+def start.spec(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Spec.at(B.Book.env(~limits, n, ds, hs), start.fn()) == Some{start.tpl(ds)} : Maybe<&2, Dr.Tpl>}:
+  find.skip(Bw.Book.made(ds), ds, others(~limits, n, ds, hs), Fs.Prog.start())
 
-def start.gets(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Fn.gets(B.Book.env(n, ds, hs), start.fn()) == D.Fit.of{False{}, [0n]} : D.Fit}:
-  gets.skip(Bw.Book.made(ds), ds, others(n, ds, hs), Fs.Prog.start())
+def start.gets(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Fn.gets(B.Book.env(~limits, n, ds, hs), start.fn()) == D.Fit.of{False{}, [0n]} : D.Fit}:
+  gets.skip(Bw.Book.made(ds), ds, others(~limits, n, ds, hs), Fs.Prog.start())
 
-def start.gives(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {N.Fn.gives(B.Book.env(n, ds, hs), start.fn()) == False{} : Bool}:
-  %Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(B.Book.env(n, ds, hs), start.fn()), Some{start.tpl(ds)}, start.spec(n, ds, hs)) :
-    {N.Tpl.gives(_, z => N.Fn.said(start.fn(), y => N.Specs.gives(N.Env.specs(B.Book.env(n, ds, hs)), start.fn()))) == False{} : Bool}
-  gives.skip(Bw.Book.made(ds), ds, others(n, ds, hs), Fs.Prog.start())
+def start.gives(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {N.Fn.gives(B.Book.env(~limits, n, ds, hs), start.fn()) == False{} : Bool}:
+  %Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(B.Book.env(~limits, n, ds, hs), start.fn()), Some{start.tpl(ds)}, start.spec(~limits, n, ds, hs)) :
+    {N.Tpl.gives(_, z => N.Fn.said(start.fn(), y => N.Specs.gives(N.Env.specs(B.Book.env(~limits, n, ds, hs)), start.fn()))) == False{} : Bool}
+  gives.skip(Bw.Book.made(ds), ds, others(~limits, n, ds, hs), Fs.Prog.start())
 
 def start.run(+E: D.Env, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> R.Cx:
   R.Cx{E, Sp.Book.begin(ds, i), W.own(Ti.bytes(i)), 0n, Nil{}, False{}}
@@ -146,43 +147,43 @@ def start.words(+E: D.Env, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> W.L
   %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, start.env(i)), Some{start.list(i)}, start.den(E, i)) : W.Le(D.Tpl.words.of(_, Fl.Way.run{}, b, Dr.Tab.args(1n), D.Env.defs(E), Nil{}), 4n+W.own(Ti.bytes(i)))
   W.le.trans(Nat.add(W.one(Ti.bytes(i)), 0n), 1n+W.own(Ti.bytes(i)), 4n+W.own(Ti.bytes(i)), start.size(i), W.le.more(3n, W.own(Ti.bytes(i))))
 
-def start.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: List<&2, Word(8n)>) -> N.Place(D.Fn.gets(B.Book.env(n, ds, hs), start.fn()), start.tpl(ds), start.run(B.Book.env(n, ds, hs), ds, i), 0n, start.env(i), Nil{}):
-  +E = B.Book.env(n, ds, hs)
+def start.place(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: List<&2, Word(8n)>) -> N.Place(D.Fn.gets(B.Book.env(~limits, n, ds, hs), start.fn()), start.tpl(ds), start.run(B.Book.env(~limits, n, ds, hs), ds, i), 0n, start.env(i), Nil{}):
+  +E = B.Book.env(~limits, n, ds, hs)
   +w = W.own(Ti.bytes(i))
-  ((%Equal.sym(D.Fit, D.Fn.gets(E, start.fn()), D.Fit.of{False{}, [0n]}, start.gets(n, ds, hs)) : {D.Tpl.pos.if(_, start.tpl(ds), E, start.env(i), Nil{}) == Some{Sp.Book.begin(ds, i)} : Maybe<&2, Cd.Step>}; start.pos(E, ds, i)),
+  ((%Equal.sym(D.Fit, D.Fn.gets(E, start.fn()), D.Fit.of{False{}, [0n]}, start.gets(~limits, n, ds, hs)) : {D.Tpl.pos.if(_, start.tpl(ds), E, start.env(i), Nil{}) == Some{Sp.Book.begin(ds, i)} : Maybe<&2, Cd.Step>}; start.pos(E, ds, i)),
     (first.held(E, Sp.Book.begin(ds, i), w, 4n, D.Tpl.words(start.tpl(ds), E, start.env(i), Nil{}), start.words(E, ds, i)),
       (start.list(i), (start.den(E, i), first.held(E, Sp.Book.begin(ds, i), w, 5n, R.Gives(start.list(i), Nil{}),
         W.le.trans(R.Gives(start.list(i), Nil{}), 1n+w, 5n+w, start.size(i), W.le.more(4n, w)))))))
 
-def start.begins(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: List<&2, Word(8n)>) -> N.Begins(start.fn(), start.tpl(ds), start.run(B.Book.env(n, ds, hs), ds, i), 0n, start.env(i), Nil{}, Nil{}):
-  +E = B.Book.env(n, ds, hs)
-  (start.spec(n, ds, hs), ((%Equal.sym(Bool, N.Fn.gives(E, start.fn()), False{}, start.gives(n, ds, hs)) : N.Below(E, _, Nil{}, Nil{}); ({==}, {==})), (start.place(n, ds, hs, i), Unit{})))
+def start.begins(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: List<&2, Word(8n)>) -> N.Begins(start.fn(), start.tpl(ds), start.run(B.Book.env(~limits, n, ds, hs), ds, i), 0n, start.env(i), Nil{}, Nil{}):
+  +E = B.Book.env(~limits, n, ds, hs)
+  (start.spec(~limits, n, ds, hs), ((%Equal.sym(Bool, N.Fn.gives(E, start.fn()), False{}, start.gives(~limits, n, ds, hs)) : N.Below(E, _, Nil{}, Nil{}); ({==}, {==})), (start.place(~limits, n, ds, hs, i), Unit{})))
 
-def jump.begins(+p: Fs.Prog, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, has: S.Has(p, B.Book.env(n, ds, hs)), +i: List<&2, Word(8n)>) ->
-  S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(None{}, i)), p, start.run(B.Book.env(n, ds, hs), ds, i), 0n, 8n):
-  +E = B.Book.env(n, ds, hs)
+def jump.begins(~limits: Cfg.Limits, +p: Fs.Prog, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, has: S.Has(p, B.Book.env(~limits, n, ds, hs)), +i: List<&2, Word(8n)>) ->
+  S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(None{}, i)), p, start.run(B.Book.env(~limits, n, ds, hs), ds, i), 0n, 8n):
+  +E = B.Book.env(~limits, n, ds, hs)
   +bs = Fs.Prog.blocks(p)
   Se.step.mk(bs, Fs.Turn.start(None{}, i), Fl.Step.enter(Fl.Block.find(bs, start.fn()), Fl.Way.run{}, start.env(i), Nil{}), p, start.run(E, ds, i), 0n, 8n, {==}, {==},
-    En.enter.right(p, start.run(E, ds, i), start.fn(), start.tpl(ds), Fl.Way.run{}, start.env(i), Nil{}, Nil{}, 0n, 0n, 8n, En.found(p, E, has, start.fn(), start.tpl(ds), {==}, start.spec(n, ds, hs)), {==}, {==}, {==}, start.begins(n, ds, hs, i)))
+    En.enter.right(p, start.run(E, ds, i), start.fn(), start.tpl(ds), Fl.Way.run{}, start.env(i), Nil{}, Nil{}, 0n, 0n, 8n, En.found(p, E, has, start.fn(), start.tpl(ds), {==}, start.spec(~limits, n, ds, hs)), {==}, {==}, {==}, start.begins(~limits, n, ds, hs, i)))
 
 # The law
 # -------
 
-def begins(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, ok: Bp.Homes.are_ok(n, ds, hs), h: B.Waiting(k, u, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs)), +i: List<&2, Word(8n)>) ->
-  S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), u, i), 0n, 8n):
+def begins(~limits: Cfg.Limits, k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, ok: Bp.Homes.are_ok(~limits, n, ds, hs), h: B.Waiting(k, u, B.Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs)), +i: List<&2, Word(8n)>) ->
+  S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(~limits, n, ds, hs), B.Turn.cx(B.Book.env(~limits, n, ds, hs), u, i), 0n, 8n):
   match k u:
     case Some{+f} Some{+g}:
-      +p = Bp.Book.prog(n, ds, hs)
-      +E = B.Book.env(n, ds, hs)
+      +p = Bp.Book.prog(~limits, n, ds, hs)
+      +E = B.Book.env(~limits, n, ds, hs)
       +g2 = N.Val.with(Bw.Book.found(ds), g)
       %own.with(Bw.Book.found(ds), g) : S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(Some{f}, i)), p, R.Cx{E, Cd.Step.app(Bw.Book.made(ds), False{}, g2, Ti.bytes(i), Nil{}), Nat.add(_, W.own(Ti.bytes(i))), 0n, Nil{}, False{}}, 0n, 8n)
-      call.begins(p, E, B.book.has(n, ds, hs, ok), f, g2, i, h)
+      call.begins(p, E, B.book.has(~limits, n, ds, hs, ok), f, g2, i, h)
     case None{} None{}:
-      jump.begins(Bp.Book.prog(n, ds, hs), n, ds, hs, B.book.has(n, ds, hs, ok), i)
+      jump.begins(~limits, Bp.Book.prog(~limits, n, ds, hs), n, ds, hs, B.book.has(~limits, n, ds, hs, ok), i)
     case Some{+f} None{}:
-      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(Some{f}, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), None{}, i), 0n, 8n), h)
+      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), Fs.Turn.start(Some{f}, i)), Bp.Book.prog(~limits, n, ds, hs), B.Turn.cx(B.Book.env(~limits, n, ds, hs), None{}, i), 0n, 8n), h)
     case None{} Some{+g}:
-      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(None{}, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), Some{g}, i), 0n, 8n), h)
+      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), Fs.Turn.start(None{}, i)), Bp.Book.prog(~limits, n, ds, hs), B.Turn.cx(B.Book.env(~limits, n, ds, hs), Some{g}, i), 0n, 8n), h)
 
-def B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i):
-  begins(k, u, n, ds, hs, ok, h, i)
+def B.turn.begins(limits, n, ds, hs, ok, js, k, u, w, h, i):
+  begins(~limits, k, u, n, ds, hs, ok, h, i)

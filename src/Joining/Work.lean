@@ -23,7 +23,7 @@ def againOf (before edits : List (List UInt8)) : Term :=
 
 -- Reply.put(Reply.made{ms}): the bytes of the reply that tells the sides ms
 def madeReply (ms : Term) : Term :=
-  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.made" [ms])
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_core_3a_Reply.made" [ms])
 
 -- Work.is_new(ms, ks, rt, Known.of(n, ds), ds): none of the sides ms is one of a def of ks that the program of the book ds has
 def newOf (n ms : Term) (ks : List (List UInt8)) (ds : Term) : Term :=

@@ -2,6 +2,7 @@
 # =====================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
@@ -50,25 +51,25 @@ def push.made(a: Dr.AbsFrs, res: Dr.Pushes, -sl: Bool, +x: R.Cx, -env: Fl.Val, -
       Unit{}
 
 # the frames fs in one block, on the older ones, which are js
-def push.any(+fs: List<&2, Dr.Fr>, res: Dr.Pushes, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +js: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, js), hs),
-  l: W.Le(2n+Nat.add(F.cost(fs, R.Cx.defs(x), r), Sp.Frames.words(js)), Sp.Frames.words(hs)), g: T.Pushes.make(res, x, env, r, gs, js)) -> T.Pushes.make(Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, fs, sl), u => res), x, env, r, gs, hs):
-  push.made(Dr.Abs.frs(t, fs, Dr.Mark.one{}, Dr.Abs.hole()), res, sl, x, env, r, Some{Nil{}}, gs, js, hs, F.cost(fs, R.Cx.defs(x), r),
-    F.frs.ok(fs, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, tk, Some{Nil{}}, 0n, js, hs, d, M.start.hole(x, env, r)), l, g)
+def push.any(~limits: Cfg.Limits, +fs: List<&2, Dr.Fr>, res: Dr.Pushes, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +js: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, js), hs),
+  l: W.Le(2n+Nat.add(F.cost(fs, R.Cx.defs(x), r), Sp.Frames.words(js)), Sp.Frames.words(hs)), g: T.Pushes.make(res, x, env, r, gs, js)) -> T.Pushes.make(Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, fs, sl), u => res), x, env, r, gs, hs):
+  push.made(Dr.Abs.frs(~limits, t, fs, Dr.Mark.one{}, Dr.Abs.hole()), res, sl, x, env, r, Some{Nil{}}, gs, js, hs, F.cost(fs, R.Cx.defs(x), r),
+    F.frs.ok(~limits, fs, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, tk, Some{Nil{}}, 0n, js, hs, d, M.start.hole(x, env, r)), l, g)
 
 # the first frames in one block, and the older ones
-def push.step(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +top: List<&2, Dr.Fr>, +old: List<&2, Dr.Fr>, res: Dr.Pushes, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>,
+def push.step(~limits: Cfg.Limits, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +top: List<&2, Dr.Fr>, +old: List<&2, Dr.Fr>, res: Dr.Pushes, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>,
   s: Sigma<&2, &2, List<&2, Cd.Frame>, js => R.P2(L.FramesAre(D.Frs.den(R.Cx.defs(x), r, old, gs), js), L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top}, js), hs))>,
   g: @+js: List<&2, Cd.Frame> -> L.FramesAre(D.Frs.den(R.Cx.defs(x), r, old, gs), js) -> T.Pushes.make(res, x, env, r, gs, js)) ->
-  T.Pushes.make(Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, top}, sl), u => res), x, env, r, gs, hs):
+  T.Pushes.make(Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, top}, sl), u => res), x, env, r, gs, hs):
   (+js, (b, c0)) = s
   +c = {c0 : L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top}, js), hs)}
-  push.any(Con{Dr.Fr{f, vs, mk}, top}, res, t, sl, x, env, r, tk, gs, js, hs, c, F.more.words(f, vs, mk, top, R.Cx.defs(x), r, js, hs, c, i => j => F.frs.words(top, R.Cx.defs(x), r, js, i, j)), g(js, b))
+  push.any(~limits, Con{Dr.Fr{f, vs, mk}, top}, res, t, sl, x, env, r, tk, gs, js, hs, c, F.more.words(f, vs, mk, top, R.Cx.defs(x), r, js, hs, c, i => j => F.frs.words(top, R.Cx.defs(x), r, js, i, j)), g(js, b))
 
 # how many frames go with the first one
-def More(+vs: List<&2, Dr.Sym>, +rest: List<&2, Dr.Fr>) -> Nat:
-  Dr.Frs.count(rest, False{}, Nat.sub(Dr.Frs.room(), Nat.max(1n, Dr.Syms.weight(vs))))
+def More(~limits: Cfg.Limits, +vs: List<&2, Dr.Sym>, +rest: List<&2, Dr.Fr>) -> Nat:
+  Dr.Frs.count(rest, False{}, Nat.sub(Cfg.limit(~Dr.Frs.room(limits)), Nat.max(1n, Dr.Syms.weight(vs))))
 
-def count.is(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>) -> {Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, rest}, True{}, Dr.Frs.room()) == 1n+More(vs, rest) : Nat}:
+def count.is(~limits: Cfg.Limits, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>) -> {Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, rest}, True{}, Cfg.limit(~Dr.Frs.room(limits))) == 1n+More(~limits, vs, rest) : Nat}:
   {==}
 
 def take.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.take(&2, Dr.Fr, Con{f, rest}, 1n+k) == Con{f, List.take(&2, Dr.Fr, rest, k)} : List<&2, Dr.Fr>}:
@@ -77,15 +78,15 @@ def take.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.take(&2, Dr.Fr,
 def drop.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.drop(&2, Dr.Fr, Con{f, rest}, 1n+k) == List.drop(&2, Dr.Fr, rest, k) : List<&2, Dr.Fr>}:
   {==}
 
-def step.is(+m: Nat, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool) ->
-  {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))) : Dr.Pushes}:
-  %take.is(Dr.Fr{f, vs, mk}, rest, More(vs, rest)) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, _, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))) : Dr.Pushes}
-  %drop.is(Dr.Fr{f, vs, mk}, rest, More(vs, rest)) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, 1n+More(vs, rest)), sl), u => Dr.Frs.pushes(m, t, sl, _)) : Dr.Pushes}
-  %count.is(f, vs, mk, rest) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _), sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _))) : Dr.Pushes}
-  Fu.push.is(m, t, sl, Dr.Fr{f, vs, mk}, rest)
+def step.is(~limits: Cfg.Limits, +m: Nat, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool) ->
+  {Dr.Frs.pushes(~limits, 1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(~limits, vs, rest))}, sl), u => Dr.Frs.pushes(~limits, m, t, sl, List.drop(&2, Dr.Fr, rest, More(~limits, vs, rest)))) : Dr.Pushes}:
+  %take.is(Dr.Fr{f, vs, mk}, rest, More(~limits, vs, rest)) : {Dr.Frs.pushes(~limits, 1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, _, sl), u => Dr.Frs.pushes(~limits, m, t, sl, List.drop(&2, Dr.Fr, rest, More(~limits, vs, rest)))) : Dr.Pushes}
+  %drop.is(Dr.Fr{f, vs, mk}, rest, More(~limits, vs, rest)) : {Dr.Frs.pushes(~limits, 1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, 1n+More(~limits, vs, rest)), sl), u => Dr.Frs.pushes(~limits, m, t, sl, _)) : Dr.Pushes}
+  %count.is(~limits, f, vs, mk, rest) : {Dr.Frs.pushes(~limits, 1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _), sl), u => Dr.Frs.pushes(~limits, m, t, sl, List.drop(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _))) : Dr.Pushes}
+  Fu.push.is(~limits, m, t, sl, Dr.Fr{f, vs, mk}, rest)
 
-def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, gs), hs)) ->
-  T.Pushes.make(Dr.Frs.pushes(n, t, sl, fs), x, env, r, gs, hs):
+def pushes(~limits: Cfg.Limits, n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, gs), hs)) ->
+  T.Pushes.make(Dr.Frs.pushes(~limits, n, t, sl, fs), x, env, r, gs, hs):
   match n fs:
     case 0n Nil{}:
       e
@@ -94,10 +95,10 @@ def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: F
     case 0n Con{_, _}:
       Unit{}
     case 1n+(+m) Con{Dr.Fr{+f, +vs, +mk}, +rest}:
-      +k = More(vs, rest)
-      %Equal.sym(Dr.Pushes, Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}), Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))), step.is(m, f, vs, mk, rest, t, sl)) : T.Pushes.make(_, x, env, r, gs, hs)
-      push.step(f, vs, mk, List.take(&2, Dr.Fr, rest, k), List.drop(&2, Dr.Fr, rest, k), Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, k)), t, sl, x, env, r, tk, gs, hs,
-        M.frs.split(Con{Dr.Fr{f, vs, mk}, rest}, 1n+k, R.Cx.defs(x), r, gs, hs, e), js => b => pushes(m, List.drop(&2, Dr.Fr, rest, k), t, sl, x, env, r, tk, gs, js, b))
+      +k = More(~limits, vs, rest)
+      %Equal.sym(Dr.Pushes, Dr.Frs.pushes(~limits, 1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}), Dr.Made.push(Dr.Frs.tpl(~limits, t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(~limits, vs, rest))}, sl), u => Dr.Frs.pushes(~limits, m, t, sl, List.drop(&2, Dr.Fr, rest, More(~limits, vs, rest)))), step.is(~limits, m, f, vs, mk, rest, t, sl)) : T.Pushes.make(_, x, env, r, gs, hs)
+      push.step(~limits, f, vs, mk, List.take(&2, Dr.Fr, rest, k), List.drop(&2, Dr.Fr, rest, k), Dr.Frs.pushes(~limits, m, t, sl, List.drop(&2, Dr.Fr, rest, k)), t, sl, x, env, r, tk, gs, hs,
+        M.frs.split(Con{Dr.Fr{f, vs, mk}, rest}, 1n+k, R.Cx.defs(x), r, gs, hs, e), js => b => pushes(~limits, m, List.drop(&2, Dr.Fr, rest, k), t, sl, x, env, r, tk, gs, js, b))
 
-def T.pushes.ok(t, x, env, r, h, n, sl, fs, gs, hs, e):
-  pushes(n, fs, t, sl, x, env, r, h, gs, hs, e)
+def T.pushes.ok(limits, t, x, env, r, h, n, sl, fs, gs, hs, e):
+  pushes(~limits, n, fs, t, sl, x, env, r, h, gs, hs, e)

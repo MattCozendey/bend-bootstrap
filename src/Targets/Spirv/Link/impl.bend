@@ -1,4 +1,5 @@
 import Base
+import ../tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/ctrl.bend as Ct
 import ../../../Compiler/Names/impl.bend as Nm
@@ -52,7 +53,7 @@ def Regs.fill(ws: List<&2, Nt.Wd>, +i: U32, r: Cd.Out) -> Cd.Out:
 
 # n: the pages of control that the frames need
 def Boot.out.of(regs: List<&2, Nt.Wd>, +n: U32) -> Cd.Out:
-  +pages = U32.from_nat(Rt.Start.pages())
+  +pages = U32.from_nat(Rt.Start.pages(~Tune.layout()))
   +o1 = Regs.fill(regs, 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Fn.turn()}, 0n, 0n, Stop(5, End())))
   +o2 = Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Reg.answer(),
     Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Reg.answer(), o1))))))
@@ -281,7 +282,7 @@ def Box.words(b: Box) -> List<&2, U32>:
 def Box.regs(b: Box) -> List<&2, Nt.Wd>:
   match b:
     case Box{}:
-      Rp.Start.regs()
+      Rp.Start.regs(~Tune.layout())
 
 def Box.limit(b: Box) -> U32:
   match b:

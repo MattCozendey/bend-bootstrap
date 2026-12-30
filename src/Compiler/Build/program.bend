@@ -6,6 +6,7 @@
 # and what the laws of the stages say of it.
 
 import Base
+import ../shared.bend as Cfg
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
@@ -30,44 +31,44 @@ def Opt.blocks(o: Dr.Opt) -> List<&2, Fl.Block>:
       bs
 
 # the blocks that start the program of a book of which kn is known
-def Start.blocks(kn: Bd.Known) -> List<&2, Fl.Block>:
+def Start.blocks(~limits: Cfg.Limits, kn: Bd.Known) -> List<&2, Fl.Block>:
   match kn:
     case Bd.Known{_, sg, ifs, _}:
-      Fa.Start.flat(Rt.Rt.start(), Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main()))
+      Fa.Start.flat(Rt.Rt.start(), Bd.Scope.infos(Bd.Scope.of(~limits, [Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main()))
 
 # those of the side s of the def d
-def Def.blocks(kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> List<&2, Fl.Block>:
+def Def.blocks(~limits: Cfg.Limits, kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> List<&2, Fl.Block>:
   match kn:
     case Bd.Known{n, sg, +ifs, fd}:
-      Opt.blocks(Bd.Def.opt(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d))
+      Opt.blocks(Bd.Def.opt(~limits, s, n, fd, sg, Bd.Scope.of(~limits, Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d))
 
-def Part.con(d: Maybe<&2, Bk.Def>, h: Nt.Home, s: Nt.Side, kn: Bd.Known, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+def Part.con(~limits: Cfg.Limits, d: Maybe<&2, Bk.Def>, h: Nt.Home, s: Nt.Side, kn: Bd.Known, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match d:
     case Some{d0}:
-      Con{Fs.Part{h, Def.blocks(kn, s, d0)}, ps}
+      Con{Fs.Part{h, Def.blocks(~limits, kn, s, d0)}, ps}
     case None{}:
       ps
 
-def Home.con(+h: Nt.Home, t: Nm.Trie<Bk.Def>, kn: Bd.Known, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+def Home.con(~limits: Cfg.Limits, +h: Nt.Home, t: Nm.Trie<Bk.Def>, kn: Bd.Known, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match h:
     case Nt.Home.def{+s, +k}:
-      Part.con(Nm.Trie.get(Bk.Def, k, t), Nt.Home.def{s, k}, s, kn, ps)
+      Part.con(~limits, Nm.Trie.get(Bk.Def, k, t), Nt.Home.def{s, k}, s, kn, ps)
     case Nt.Home.rt{}:
       ps
 
 # the parts of the homes hs that have a def in t
-def Homes.parts(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Fs.Part>:
+def Homes.parts(~limits: Cfg.Limits, hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Fs.Part>:
   match hs:
     case Nil{}:
       Nil{}
     case Con{h, rest}:
-      Home.con(h, t, kn, Homes.parts(rest, t, kn))
+      Home.con(~limits, h, t, kn, Homes.parts(~limits, rest, t, kn))
 
 # the program of the book ds with the homes hs, where the optimizer may put n defs in
 # place of calls, in each object
-def Book.prog(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Fs.Prog:
-  +kn = Bd.Known.of(n, ds)
-  Fs.Prog{Start.blocks(kn), Homes.parts(hs, Bd.Defs.of(ds), kn)}
+def Book.prog(~limits: Cfg.Limits, n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Fs.Prog:
+  +kn = Bd.Known.of(~limits, n, ds)
+  Fs.Prog{Start.blocks(~limits, kn), Homes.parts(~limits, hs, Bd.Defs.of(ds), kn)}
 
 # Names
 # -----
@@ -226,8 +227,8 @@ def Prog.is_closed(p: Fs.Prog, +t: Nm.Trie<Bk.Def>) -> Bool:
       Homes.within(Blocks.homes(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))), t, ps)
 
 # the homes hs are a program of the book ds
-def Homes.are_ok(n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Data:
-  {Homes.are_once(hs) && Prog.is_closed(Book.prog(n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
+def Homes.are_ok(~limits: Cfg.Limits, n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Data:
+  {Homes.are_once(hs) && Prog.is_closed(Book.prog(~limits, n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
 
 # Sizes
 # -----
@@ -247,21 +248,23 @@ def Book.nodes(ds: List<&2, Bk.Def>) -> Nat:
 # LAW: the program is well formed, when the book has fewer than 2^25 nodes, as each one that
 # the compiler takes
 law prog.is_ok:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for small: {Nat.is_lt(Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}
   for +hs: List<&2, Nt.Home>
-  for ok: Homes.are_ok(n, ds, hs)
-  {Fs.Prog.is_ok(Book.prog(n, ds, hs)) == True{} : Bool}
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  {Fs.Prog.is_ok(Book.prog(~limits, n, ds, hs)) == True{} : Bool}
 
 # LAW: a block asks for few words: at most as many as the optimizer allows, and four for
 # each node of the book in its data form
 law prog.room:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +hs: List<&2, Nt.Home>
-  for ok: Homes.are_ok(n, ds, hs)
-  {Nat.is_le(Fs.Blocks.room(Fs.Prog.blocks(Book.prog(n, ds, hs))), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))) == True{} : Bool}
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  {Nat.is_le(Fs.Blocks.room(Fs.Prog.blocks(Book.prog(~limits, n, ds, hs))), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))) == True{} : Bool}
 
 # e is a result, or a request with no answer
 def End.is_answer(e: Nt.End) -> Bool:
@@ -275,48 +278,52 @@ def End.is_answer(e: Nt.End) -> Bool:
 
 # LAW: what the blocks answer, the plain code of the book does
 law prog.sound:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +hs: List<&2, Nt.Home>
-  for ok: Homes.are_ok(n, ds, hs)
+  for ok: Homes.are_ok(~limits, n, ds, hs)
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +m: Nat
-  for said: {End.is_answer(Fs.Flow.run(m, Book.prog(n, ds, hs), i, rs)) == True{} : Bool}
+  for said: {End.is_answer(Fs.Flow.run(m, Book.prog(~limits, n, ds, hs), i, rs)) == True{} : Bool}
   exs k: Nat
-  {Nu.Book.session(k, ds, i, rs) == Fs.Flow.run(m, Book.prog(n, ds, hs), i, rs) : Nt.End}
+  {Nu.Book.session(k, ds, i, rs) == Fs.Flow.run(m, Book.prog(~limits, n, ds, hs), i, rs) : Nt.End}
 
 # LAW: what the plain code of the book answers, the blocks do
 law prog.complete:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +hs: List<&2, Nt.Home>
-  for ok: Homes.are_ok(n, ds, hs)
+  for ok: Homes.are_ok(~limits, n, ds, hs)
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +k: Nat
   for said: {End.is_answer(Nu.Book.session(k, ds, i, rs)) == True{} : Bool}
   exs m: Nat
-  {Fs.Flow.run(m, Book.prog(n, ds, hs), i, rs) == Nu.Book.session(k, ds, i, rs) : Nt.End}
+  {Fs.Flow.run(m, Book.prog(~limits, n, ds, hs), i, rs) == Nu.Book.session(k, ds, i, rs) : Nt.End}
 
 # LAW: the blocks are never wrong
 law prog.safe:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +hs: List<&2, Nt.Home>
-  for ok: Homes.are_ok(n, ds, hs)
+  for ok: Homes.are_ok(~limits, n, ds, hs)
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
-  Fs.Safe(Book.prog(n, ds, hs), i, rs)
+  Fs.Safe(Book.prog(~limits, n, ds, hs), i, rs)
 
 # LAW: the blocks hold at most 8 words more than the plain code
 law prog.words:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +hs: List<&2, Nt.Home>
-  for ok: Homes.are_ok(n, ds, hs)
+  for ok: Homes.are_ok(~limits, n, ds, hs)
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +m: Nat
   exs k: Nat
-  {Nat.is_le(Fs.Flow.words(m, Book.prog(n, ds, hs), i, rs), 8n+Nu.Book.words(k, ds, i, rs)) == True{} : Bool}
+  {Nat.is_le(Fs.Flow.words(m, Book.prog(~limits, n, ds, hs), i, rs), 8n+Nu.Book.words(k, ds, i, rs)) == True{} : Bool}

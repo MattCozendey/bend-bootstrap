@@ -1,4 +1,5 @@
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Compiler/Native/proofs/same.bend as Ns
 import ../../../shared/proofs/fit.bend as Fit
 import ../../../../Shared/proofs/max.bend as Mx
@@ -886,7 +887,7 @@ def ProgBody(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nu
                 Bl.Block(Ex.Out.xs(out), n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(out))), 2n)))))))))>
 
 def prog.valid.funs(c: Rp.Source, +ds: List<&2, Nat>,
-  h: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool}) ->
+  h: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}) ->
   {Nt.Fun.all_valid(Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool}:
   match c h:
     case Rp.Source{+rs, +ss, +ps} +h0:
@@ -944,7 +945,7 @@ def prog_env.lookup.of(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat,
     body_in.unpack(out, f, arity, n, m, count_ok.ins_code(body, arity, Cd.Out{0, arity, Nil{}}, {==}), hbi0))
 
 def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
-  +hval: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
+  +hval: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
   +hloc: Pk.BodiesLocalsLe(Ls.Source.bodies(c), top),
   +hlab: Ln.BodiesLabels(Ls.Source.bodies(c), n),
   +hbi: Ly.BodiesIn(Ls.Source.bodies(c), n, m),

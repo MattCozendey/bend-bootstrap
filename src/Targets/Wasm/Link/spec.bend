@@ -6,6 +6,7 @@
 # They hold for any functions that make a valid program (Nt.Program.is_valid).
 
 import Base
+import ../tuning.bend as Tune
 import ../../shared/outcome.bend as Oc
 import ../Model/impl.bend as Wa
 import ../../../Program/impl.bend as Pg
@@ -71,7 +72,7 @@ law a_session_ends_only_as_its_program_does:
   for +c: Rup.Source
   for +ds: List<&2, Nat>
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +f: Nat
   for +i: List<&2, Word(8n)>
@@ -81,8 +82,8 @@ law a_session_ends_only_as_its_program_does:
   for +a: Bool
   for +cs: List<&2, Nat>
   for +x: List<&2, Bool>
-  {Rup.Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(f, c, i, as, m, gs)) : Oc.Outcome} |
+  {Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs)) : Oc.Outcome} |
     {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.not_done{} : Oc.Outcome} |
     {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome} |
     {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}
@@ -94,7 +95,7 @@ law a_session_ends_when_its_program_does:
   for +c: Rup.Source
   for +ds: List<&2, Nat>
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +n: Nat
   for +as: List<&2, List<&2, Word(8n)>>
@@ -105,8 +106,8 @@ law a_session_ends_when_its_program_does:
   for +a: Bool
   for +cs: List<&2, Nat>
   for +x: List<&2, Bool>
-  for known: {End.is_known(Rup.Source.run(n, c, i, as, m, gs)) == True{} : Bool}
-  {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(n, c, i, as, m, gs)) : Oc.Outcome} |
+  for known: {End.is_known(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) == True{} : Bool}
+  {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) : Oc.Outcome} |
     ({a == False{} : Bool} &
       {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}) |
     ({Wa.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} &
@@ -118,7 +119,7 @@ law a_session_is_in_the_subset:
   for +c: Rup.Source
   for +ds: List<&2, Nat>
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +f: Nat
   for +i: List<&2, Word(8n)>

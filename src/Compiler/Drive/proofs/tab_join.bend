@@ -2,6 +2,7 @@
 # ==========================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -58,17 +59,17 @@ def join.made(b: Dr.AbsFrs, +a: Fl.Atom, +sl: Bool, +x: R.Cx, -env: Fl.Val, -r: 
     case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{_}, False{}}}:
       Unit{}
 
-def join.ok(f: Dr.Fr, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +sl: Bool, +fs: List<&2, Dr.Fr>, +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{f, fs}, gs), hs), +a: Fl.Atom, +v: Cd.Val,
+def join.ok(~limits: Cfg.Limits, f: Dr.Fr, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +sl: Bool, +fs: List<&2, Dr.Fr>, +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{f, fs}, gs), hs), +a: Fl.Atom, +v: Cd.Val,
   k: Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), v))>, w: R.True(Ks.Val.is_term(v))) ->
-  T.Made.jumps(T.Made.first(Dr.Frs.tpl(t, Fl.Way.run{}, Con{f, fs}, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs)):
+  T.Made.jumps(T.Made.first(Dr.Frs.tpl(~limits, t, Fl.Way.run{}, Con{f, fs}, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs)):
   match f:
     case Dr.Fr{+c, +vs, +mk}:
       (+u, (hu, hv)) = k
-      %Equal.sym(Dr.Made, Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl), Dr.Frs.made(Dr.Abs.frs(t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), Fl.Way.run{}, sl), Fu.one.is(t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl)) :
+      %Equal.sym(Dr.Made, Dr.Frs.tpl(~limits, t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl), Dr.Frs.made(Dr.Abs.frs(~limits, t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), Fl.Way.run{}, sl), Fu.one.is(~limits, t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl)) :
         T.Made.jumps(T.Made.first(_, a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
-      join.made(Dr.Abs.frs(t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), a, sl, x, env, r, Some{Nil{}}, gs, hs, F.cost(Con{Dr.Fr{c, vs, mk}, fs}, R.Cx.defs(x), r), u, v, hu, hv, w,
-        F.frs.ok(Con{Dr.Fr{c, vs, mk}, fs}, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, gs, hs, e, M.start.hole(x, env, r)),
+      join.made(Dr.Abs.frs(~limits, t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), a, sl, x, env, r, Some{Nil{}}, gs, hs, F.cost(Con{Dr.Fr{c, vs, mk}, fs}, R.Cx.defs(x), r), u, v, hu, hv, w,
+        F.frs.ok(~limits, Con{Dr.Fr{c, vs, mk}, fs}, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, gs, hs, e, M.start.hole(x, env, r)),
         F.more.words(c, vs, mk, fs, R.Cx.defs(x), r, gs, hs, e, i => j => F.frs.words(fs, R.Cx.defs(x), r, gs, i, j)))
 
-def T.join.ok(t, x, env, r, h, sl, f, fs, gs, hs, e, a, v, k, w):
-  join.ok(f, t, x, env, r, h, sl, fs, gs, hs, e, a, v, N.vals.at(Fl.Atom.val(env, a), R.Cx.env(x), v, k), w)
+def T.join.ok(limits, t, x, env, r, h, sl, f, fs, gs, hs, e, a, v, k, w):
+  join.ok(~limits, f, t, x, env, r, h, sl, fs, gs, hs, e, a, v, N.vals.at(Fl.Atom.val(env, a), R.Cx.env(x), v, k), w)

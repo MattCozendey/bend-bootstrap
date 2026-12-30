@@ -5,6 +5,7 @@
 # the linker keeps are those of the bytes that it writes.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../shared/leb.bend as Lb
 import ../../shared/bytes.bend as By
@@ -137,9 +138,9 @@ def four.app(+a: Bs(), +b: Bs(), +c: Bs(), +d: Bs(), +x: Bs(), +y: Bs(), +s: Bs(
 
 # Module.table and Module.bytes, unfolded once: Bend compares no byte of the start of the module
 def table.is(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +r: Bs()) ->
-  {Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
+  {Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(~Tune.layout()), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Tune.layout())), Md.Section(7, Md.Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r)))))))) == Md.Module.table(n, alloc, run, z, r) : List<&2, Word(8n)>}:
-  K.heads.eq(Word(8n), Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
+  K.heads.eq(Word(8n), Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(~Tune.layout()), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Tune.layout())), Md.Section(7, Md.Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r)))))))), Md.Module.table(n, alloc, run, z, r), {==})
 
 def tables.is(+n: Nat, +alloc: Nat, +run: Nat, +r: Bs()) ->
@@ -155,9 +156,9 @@ def table.app(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +s: Bs()) -> {Then(Md.Mo
   +m = Nat.add(5n, Nat.add(Ob.Uleb.size(n), z))
   %table.is(n, alloc, run, z, s) : {Then(Md.Module.table(n, alloc, run, z, Nil{}), s) == _ : Bs()}
   %table.is(n, alloc, run, z, Nil{}) :
-    {Then(_, s) == Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
+    {Then(_, s) == Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(~Tune.layout()), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Tune.layout())), Md.Section(7, Md.Exports.content(alloc, run),
       By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))))))) : Bs()}
-  four.app(By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Exports.content(alloc, run),
+  four.app(By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(~Tune.layout()), By.Puts([0, 1], Nil{}))), Md.Globals.content(Md.Regs.start(Tune.layout())), Md.Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{})))), By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))), s, last.app(m, n, s))
 
 # Sizes of numbers

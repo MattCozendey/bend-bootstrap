@@ -6,6 +6,7 @@
 # two agree for each object that Object writes: each name of a table is found in it.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -114,17 +115,17 @@ def side.full(t: Nt.Side, +j: Fun.Name(), tb: Ob.Tables, h: Full(tb)) -> Full(O.
 def of.full(+fs: List<&2, Nt.Fun>) -> Full(O.Obj.tabs(Ob.Obj.of(fs))):
   O.tabs.funs(~(tb => Full(tb)), ~(+ls => +cs => +vs => +ts => +nm => x => x), ~(+t0 => +nm => +tb => x => side.full(t0, nm, tb, x)), fs, Ob.Obj.empty(), (Unit{}, (Unit{}, Unit{})))
 
-def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)))):
+def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Wk.Out.of(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, o, ks)))):
   match o:
     case Dr.Opt{+bs, _}:
-      of.full(Sl.Home.funs(bs))
+      of.full(Sl.Home.funs(~Tune.limits(), bs))
 
 # FACT: one finds each def that the object of a def lists
 def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d)))):
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      +r = Bd.Scope.of(Bd.Def.names(d), ifs)
-      opt.full(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
+      +r = Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs)
+      opt.full(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
 
 # Homes
 # -----

@@ -6,6 +6,7 @@
 # bytes at its end are the same, since the solver's types say that main gives bytes.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -231,9 +232,9 @@ def run.whole(+n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) ->
 
 # O3b (facts): when our solver finds the book, the value v at the end of its run gives the
 # bytes o just when its whole does. With W.bytes.whole, the whole run gives the same result
-def bytes.found(+m: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, +o: List<&2, Word(8n)>,
-  +fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool},
+def bytes.found(~limits: Cfg.Limits, +m: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, +o: List<&2, Word(8n)>,
+  +fd: {Bd.Known.found(Bd.Known.of(~limits, m, ds)) == True{} : Bool},
   h: {Sp.Book.run(n, ds, i) == Cd.Step.done{v} : Cd.Step},
   b: {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
   {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  Wf.found.bytes(m, ds, i, n, v, o, fd, found.whole(ds, fd), h, b)
+  Wf.found.bytes(~limits, m, ds, i, n, v, o, fd, found.whole(ds, fd), h, b)
