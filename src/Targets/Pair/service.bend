@@ -117,10 +117,10 @@ def Service.cancel(k: P.Key(), cancel: Bool, m: Maybe<&2, J.Job>) -> D.Cmd:
     case None{}:
       D.Cmd.idle{}
 
-def Worker.close(w: Worker, +k: P.Key(), cancel: Bool) -> Worker:
+def Worker.close(w: Worker, +k: P.Key(), +cancel: Bool) -> Worker:
   match w:
     case Worker{slot, g, +js, c}:
-      Worker{slot, g, J.Jobs.remove(js, k), J.Mail.close(c, k, Service.cancel(k, cancel, J.Jobs.get(js, k)))}
+      Worker{slot, g, J.Jobs.remove(js, k, cancel), J.Mail.close(c, k, Service.cancel(k, cancel, J.Jobs.get(js, k)))}
 
 def Service.close(s: Service, k: P.Key(), cancel: Bool) -> Service:
   match s:
@@ -129,7 +129,18 @@ def Service.close(s: Service, k: P.Key(), cancel: Bool) -> Service:
     case Service.live{w}:
       Service.live{Worker.close(w, k, cancel)}
     case Service.closed{slot, js}:
-      Service.closed{slot, J.Jobs.remove(js, k)}
+      Service.closed{slot, J.Jobs.remove(js, k, cancel)}
+    case other:
+      other
+
+def Service.returned(s: Service, release: P.Pool -> P.Pool) -> Service:
+  match s:
+    case Service.live{Worker{slot, g, js, mail}}:
+      Service.live{Worker{slot, g, J.Jobs.returned(js, release), mail}}
+    case Service.flight{Worker{slot, g, js, mail}}:
+      Service.flight{Worker{slot, g, J.Jobs.returned(js, release), mail}}
+    case Service.closed{slot, js}:
+      Service.closed{slot, J.Jobs.returned(js, release)}
     case other:
       other
 

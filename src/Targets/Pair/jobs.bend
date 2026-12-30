@@ -76,10 +76,23 @@ def Job.free(job: Maybe<&2, Job>, slots: P.Pool) -> P.Pool:
     case _:
       slots
 
-def Jobs.remove(+js: Jobs, +k: P.Key()) -> Jobs:
+# A joined result moves its existing pin into the caller's held set.
+def Job.closed(cancel: Bool, table: Bt.BitTree<Job>, k: P.Key(), slots: P.Pool) -> P.Pool:
+  match cancel:
+    case True{}:
+      Job.free(P.Index.get(~Job, table, k), slots)
+    case False{}:
+      slots
+
+def Jobs.returned(js: Jobs, release: P.Pool -> P.Pool) -> Jobs:
+  match js:
+    case Jobs{table, slots, args, inputs, seen, runs}:
+      Jobs{table, release(slots), args, inputs, seen, runs}
+
+def Jobs.remove(+js: Jobs, +k: P.Key(), cancel: Bool) -> Jobs:
   match js:
     case Jobs{+table, slots, args, inputs, seen, runs}:
-      Jobs{P.Index.del(~Job, table, k), Job.free(P.Index.get(~Job, table, k), slots), P.Index.del(~P.CacheTag, args, k),
+      Jobs{P.Index.del(~Job, table, k), Job.closed(cancel, table, k, slots), P.Index.del(~P.CacheTag, args, k),
         P.Pool.release(Jobs.tag(js, k), inputs), seen, P.Index.del(~Unit, runs, k)}
 
 def Jobs.free(table: Bt.BitTree<Job>, slots: P.Pool) -> P.Pool:
