@@ -233,7 +233,7 @@ runPair(
 );
 runPair("a user that leaves", { responses: 1 }, { session: getAlone(getWasmMachine(roundsModule), input, 1) });
 
-// copies: the first request of rounds.bend, found in the first pages of its memory, stays the same while the machine goes on
+// copies: the first request of rounds.bend, found in the first pages that have it, stays the same while the machine goes on
 const getCopied = (getMachine: () => Machine, at: number, size: number): Uint8Array => {
   const script = getScripted(function* (length) {
     yield [OPEN, 0, PART, 0, 0, length, RUN, 0, WAIT, 0, COPY, 0, at, size, RUN, 0, WAIT, 0];
@@ -244,7 +244,11 @@ const getCopied = (getMachine: () => Machine, at: number, size: number): Uint8Ar
 };
 ([["WASM", () => getWasmMachine(roundsModule)], ["SPIR-V", () => getGpu({}, roundsProgram)]] as const).forEach(([name, getMachine]) => {
   const request = Buffer.from(right.said[0]!, "hex");
-  const at = Buffer.from(getCopied(getMachine, 0, PAGE)).indexOf(request);
+  // 1 page, 2, 4 and so on, up to 64 MiB
+  const at = Array.from({ length: 11 }, (_, k) => PAGE * 2 ** k).reduce(
+    (found, size) => (found >= 0 ? found : Buffer.from(getCopied(getMachine, 0, size)).indexOf(request)),
+    -1,
+  );
   const copy = Buffer.from(getCopied(getMachine, at, request.length));
   check(`a copy from ${name}`, at >= 0 && copy.equals(request), `${copy.length} bytes from ${at}`);
 });
