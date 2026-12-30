@@ -86,21 +86,31 @@ def wn.on(xs: List<&2, El.Arg>, +u: Bk.Term, +e: List<&2, Bk.Term>, +v: Bk.Term,
     case Nil{}: hnil(h)
     case Con{El.Arg{+q, +x}, +rest}: hcon(q, x, rest, hx, h)
 
+def WalkG(u: Bk.Term, w: @+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> W.WR) -> Type:
+  @+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> @+v: Bk.Term -> @-e2: List<&2, Bk.Term> ->
+      @+he: {nds(e) == True{} : Bool} -> @+hx: {ndx(xs) == True{} : Bool} -> {w(e, xs) == W.WR.waits{v, e2} : W.WR} -> WN(u, xs, v)
+
+def wn.lambda(+p: Bk.Quan, +f: Bk.Term, ih: WalkG(f, W.WP(f))) ->
+  WalkG(Bk.Term.Lam{p, f}, W.WP(Bk.Term.Lam{p, f})):
+  +e => +xs => +v => e2 => +he => +hx => h0 =>
+      wn.on(xs, Bk.Term.Lam{p, f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Lam{p, f}, e, v, e2, {==}, g),
+        +q => +x => +rest => +hx0 => g => wn.lam(El.Quan.binds(p, q, x), f, rest, v, e2, W.WP(f, Con{x, e}, rest), g, hr => ih(Con{x, e}, rest, v, e2, K.and.i(nd(x), nds(e), K.and.l(nd(x), ndx(rest), hx0), he), K.and.r(nd(x), ndx(rest), hx0), hr)), h0)
+
+def wn.apply(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: WalkG(f, W.WP(f))) ->
+  WalkG(Bk.Term.App{q, f, x}, W.WP(Bk.Term.App{q, f, x})):
+  +e => +xs => +v => e2 => +he => +hx =>
+      Vt.term.at.f(0n, W.WR, x, x0 => W.WP(Bk.Term.App{q, f, x0}, e, xs), x0 => W.WR.leaf{Bk.Term.App{q, f, x0}, e, xs}, x0 => r => @h0: {r == W.WR.waits{v, e2} : W.WR} -> WN(Bk.Term.App{q, f, x0}, xs, v),
+        +x0 => h0 => leaf.no(WN(Bk.Term.App{q, f, x0}, xs, v), Bk.Term.App{q, f, x0}, e, xs, v, e2, h0), {==},
+        +i => h0 => wn.app(El.Term.takes(El.Term.head(f)), f, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}), Bk.Term.App{q, f, Bk.Term.Var{i}}, e, xs, h0,
+          g => ih(e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, he, K.and.i(nd(El.Env.sub(e, i)), ndx(xs), nd.sub(e, i, he), hx), g)))
+
 def wn(u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +v: Bk.Term, -e2: List<&2, Bk.Term>, +he: {nds(e) == True{} : Bool}, +hx: {ndx(xs) == True{} : Bool}, h: {W.WP(u, e, xs) == W.WR.waits{v, e2} : W.WR}) -> WN(u, xs, v):
   Vt.term.walk_ind(
     ~(@+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> W.WR),
     ~(u => +e => +xs => W.WP(u, e, xs)), ~(u => +e => +xs => W.WR.leaf{u, e, xs}),
-    ~(u => w => @+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> @+v: Bk.Term -> @-e2: List<&2, Bk.Term> ->
-      @+he: {nds(e) == True{} : Bool} -> @+hx: {ndx(xs) == True{} : Bool} -> {w(e, xs) == W.WR.waits{v, e2} : W.WR} -> WN(u, xs, v)),
+    ~WalkG,
     ~(+u => +e => +xs => +v => e2 => _ => _ => h => leaf.no(WN(u, xs, v), u, e, xs, v, e2, h)), ~{==},
-    ~(+p => +f => ih => +e => +xs => +v => e2 => +he => +hx => h0 =>
-      wn.on(xs, Bk.Term.Lam{p, f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Lam{p, f}, e, v, e2, {==}, g),
-        +q => +x => +rest => +hx0 => g => wn.lam(El.Quan.binds(p, q, x), f, rest, v, e2, W.WP(f, Con{x, e}, rest), g, hr => ih(Con{x, e}, rest, v, e2, K.and.i(nd(x), nds(e), K.and.l(nd(x), ndx(rest), hx0), he), K.and.r(nd(x), ndx(rest), hx0), hr)), h0)),
-    ~(+q => +f => +x => ih => +e => +xs => +v => e2 => +he => +hx =>
-      Vt.term.at.f(0n, W.WR, x, x0 => W.WP(Bk.Term.App{q, f, x0}, e, xs), x0 => W.WR.leaf{Bk.Term.App{q, f, x0}, e, xs}, x0 => r => @h0: {r == W.WR.waits{v, e2} : W.WR} -> WN(Bk.Term.App{q, f, x0}, xs, v),
-        +x0 => h0 => leaf.no(WN(Bk.Term.App{q, f, x0}, xs, v), Bk.Term.App{q, f, x0}, e, xs, v, e2, h0), {==},
-        +i => h0 => wn.app(El.Term.takes(El.Term.head(f)), f, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}), Bk.Term.App{q, f, Bk.Term.Var{i}}, e, xs, h0,
-          g => ih(e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, he, K.and.i(nd(El.Env.sub(e, i)), ndx(xs), nd.sub(e, i, he), hx), g)))),
+    ~wn.lambda, ~wn.apply,
     ~(+f => _ => +e => +xs => +v => e2 => _ => +hx => h0 =>
       wn.on(xs, Bk.Term.Prj{f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Prj{f}, e, v, e2, {==}, g),
         +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Prj{f}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Prj{f}, e, Con{El.Arg{q, x}, rest}), Ev.prj.wn(x, f, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isT(x), nd.t(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0)),

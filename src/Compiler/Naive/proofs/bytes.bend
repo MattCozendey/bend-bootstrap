@@ -188,10 +188,16 @@ def gd.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: Lis
 def GdG(u: Bk.Term, b: Bool) -> Type:
   @+sg: Nm.Trie<Nv.Sig> -> @-ds: List<&2, Bk.Def> -> @+h: {b == True{} : Bool} -> GD<u, sg, ds>
 
+def gd.pair(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, iha: GdG(a, isd(a)), ihb: GdG(b, isd(b))) ->
+  GdG(Bk.Term.Tup{q, a, b}, isd(Bk.Term.Tup{q, a, b})):
+  +sg => ds => +h => gd.tup(q, a, b, sg, ds,
+    iha(sg, ds, K.and.l(isd(a), isd(b), h)),
+    ihb(sg, ds, K.and.r(isd(a), isd(b), h)))
+
 def gd.ok(t: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +h: {isd(t) == True{} : Bool}) -> GD<t, sg, ds>:
   Vt.term.data_ind(~Bool, ~isd, ~(_ => False{}), ~GdG,
     ~(+u => +sg0 => ds0 => +h0 => K.ff(GD<u, sg0, ds0>, h0)), ~{==},
-    ~(+q => +a => +b => iha => ihb => +sg0 => ds0 => +h0 => gd.tup(q, a, b, sg0, ds0, iha(sg0, ds0, K.and.l(isd(a), isd(b), h0)), ihb(sg0, ds0, K.and.r(isd(a), isd(b), h0)))),
+    ~gd.pair,
     ~(_ => _ => _ => _ => GD.mk{{==}, {==}, {==}, {==}}),
     ~(_ => _ => _ => GD.mk{{==}, {==}, {==}, {==}}),
     t)(sg, ds, h)

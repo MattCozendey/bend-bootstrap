@@ -117,11 +117,6 @@ def few.app(n: Maybe<&2, Nat>, +l: Nat, h: {few(Nv.Arity.app(n), l) == True{} : 
       {==}
 
 # a term whose head is no node takes no argument
-def ar.G(u: Bk.Term, r: Sigma<Bool, _ => Maybe<&2, Nat>>) -> Type:
-  match r:
-    case Tuple{b, m}:
-      {b == False{} : Bool} -> {m == Some{0n} : Maybe<&2, Nat>}
-
 def ar.app(+q: Bk.Quan, +f: Bk.Term, x: Bk.Term, ih: {El.Term.takes(El.Term.head(f)) == False{} : Bool} -> {Nv.Term.arity(f) == Some{0n} : Maybe<&2, Nat>}, h: {El.Term.takes(El.Term.head(Bk.Term.App{q, f, x})) == False{} : Bool}) ->
   {Nv.Term.arity(Bk.Term.App{q, f, x}) == Some{0n} : Maybe<&2, Nat>}:
   Vt.term.at.f(0n, Maybe<&2, Nat>, x,
@@ -131,16 +126,45 @@ def ar.app(+q: Bk.Quan, +f: Bk.Term, x: Bk.Term, ih: {El.Term.takes(El.Term.head
     _ => h0 => Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, n => Nv.Arity.app(n), Nv.Term.arity(f), Some{0n}, ih(h0)))(h)
 
 def ar.zero(t: Bk.Term, h: {El.Term.takes(El.Term.head(t)) == False{} : Bool}) -> {Nv.Term.arity(t) == Some{0n} : Maybe<&2, Nat>}:
-  Vt.term.walk_ind(~Sigma<Bool, _ => Maybe<&2, Nat>>,
-    ~(u => Tuple{El.Term.takes(El.Term.head(u)), Nv.Term.arity(u)}),
-    ~(_ => Tuple{False{}, Some{0n}}), ~ar.G,
-    ~(_ => _ => {==}), ~{==},
-    ~(+q => +b => _ => h0 => K.ft({Nv.Term.arity(Bk.Term.Lam{q, b}) == Some{0n} : Maybe<&2, Nat>}, h0)),
-    ~(+q => +f => +x => ih => h0 => ar.app(q, f, x, ih, h0)),
-    ~(+b => _ => h0 => K.ft({Nv.Term.arity(Bk.Term.Prj{b}) == Some{0n} : Maybe<&2, Nat>}, h0)),
-    ~(+k => +a => +b => _ => _ => h0 => K.ft({Nv.Term.arity(Bk.Term.Mat{k, a, b}) == Some{0n} : Maybe<&2, Nat>}, h0)),
-    ~(h0 => K.ft({Nv.Term.arity(Bk.Term.Efq{}) == Some{0n} : Maybe<&2, Nat>}, h0)),
-    t, h)
+  match t:
+    case Bk.Term.App{q, +f, x}:
+      ar.app(q, f, x, h0 => ar.zero(f, h0), h)
+    case Bk.Term.Lam{q, b}:
+      K.ft({Nv.Term.arity(Bk.Term.Lam{q, b}) == Some{0n} : Maybe<&2, Nat>}, h)
+    case Bk.Term.Prj{b}:
+      K.ft({Nv.Term.arity(Bk.Term.Prj{b}) == Some{0n} : Maybe<&2, Nat>}, h)
+    case Bk.Term.Mat{k, a, b}:
+      K.ft({Nv.Term.arity(Bk.Term.Mat{k, a, b}) == Some{0n} : Maybe<&2, Nat>}, h)
+    case Bk.Term.Efq{}:
+      K.ft({Nv.Term.arity(Bk.Term.Efq{}) == Some{0n} : Maybe<&2, Nat>}, h)
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, _, _}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
 
 def nl.if(b: Bool, r: W.WR, h: {is_leaf(r) == False{} : Bool}) -> {is_leaf(W.WP.if(b, r)) == False{} : Bool}:
   match b:

@@ -322,15 +322,25 @@ def is_ref(u: Bk.Term) -> Bool:
     case _:
       False{}
 
+def SpineG(v: Bk.Term, fl: Bool) -> Type:
+  @+sg0: Nm.Trie<Nv.Sig> -> @+tn0: List<&2, Bool> -> {apps(v) == fl : Bool} ->
+  @-k2: List<&2, Word(8n)> -> @-n2: List<&2, Bool> -> @-r2: Nat -> @h2: {S.spn(Nv.Term.out(sg0, v, tn0, None{}, None{}, Nil{})) == Nv.Spine.of{k2, n2, r2} : Nv.Spine} -> SGT(sg0, k2, n2, r2)
+
+def spg.more(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: SpineG(f, apps(f))) ->
+  SpineG(Bk.Term.App{q, f, x}, apps(Bk.Term.App{q, f, x})):
+  +sg0 => +tn0 => _ => k2 => n2 => r2 => h2 =>
+    spg.app(sg0, tn0, q, f, x, k2, n2, r2, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn0), h2,
+      k3 => n3 => r3 => h3 => ih(sg0, tn0, {==}, k3, n3, r3, h3))
+
 # k is a function that takes the arguments
 def spg(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, -k: List<&2, Word(8n)>, -n: List<&2, Bool>, -r: Nat, h: {S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})) == Nv.Spine.of{k, n, r} : Nv.Spine}) -> SGT(sg, k, n, r):
   Vt.term.app_ind(~Bool, ~apps, ~is_ref,
-    ~(v => fl => @+sg0: Nm.Trie<Nv.Sig> -> @+tn0: List<&2, Bool> -> {apps(v) == fl : Bool} -> @-k2: List<&2, Word(8n)> -> @-n2: List<&2, Bool> -> @-r2: Nat -> @h2: {S.spn(Nv.Term.out(sg0, v, tn0, None{}, None{}, Nil{})) == Nv.Spine.of{k2, n2, r2} : Nv.Spine} -> SGT(sg0, k2, n2, r2)),
+    ~SpineG,
     ~(+v => +sg0 => +tn0 => ha => k2 => n2 => r2 => h2 => Vt.term.at.f(1n, Bool, v, is_ref, _ => False{},
       w => fl => {apps(w) == fl : Bool} -> {S.spn(Nv.Term.out(sg0, w, tn0, None{}, None{}, Nil{})) == Nv.Spine.of{k2, n2, r2} : Nv.Spine} -> SGT(sg0, k2, n2, r2),
       +w => ha0 => h0 => spg.no(w, sg0, tn0, k2, n2, r2, ha0, h0), {==},
       +k0 => _ => h0 => spg.ref(Nm.Trie.get(Nv.Sig, k0, sg0), k0, sg0, k2, n2, r2, {==}, h0))(ha, h2)),
     ~{==},
-    ~(+q => +f => +x => ih => +sg0 => +tn0 => _ => k2 => n2 => r2 => h2 => spg.app(sg0, tn0, q, f, x, k2, n2, r2, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn0), h2, k3 => n3 => r3 => h3 => ih(sg0, tn0, {==}, k3, n3, r3, h3))),
+    ~spg.more,
     u)(sg, tn, {==}, k, n, r, h)
 
