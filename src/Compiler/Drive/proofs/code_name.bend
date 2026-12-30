@@ -76,7 +76,7 @@ def big.ok(big: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +
       (r, (n, h))
 
 def trim.ok(~limits: Cfg.Limits, +s: Dr.St, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n), k: R.Named(r, i)) -> R.Right(Dr.St.trim(~limits, s, t, i), x, env):
-  big.ok(Nat.is_eq(Dr.Tab.left(Dr.Node.room(limits, Dr.Ent.node(Dr.Tab.at(t, i))), t, [Dr.Sym.nam{i}]), 0n), s, x, env, r, n, i, h, k)
+  big.ok(Nat.is_eq(Dr.Tab.left(Dr.Node.room(~limits, Dr.Ent.node(Dr.Tab.at(t, i))), t, [Dr.Sym.nam{i}]), 0n), s, x, env, r, n, i, h, k)
 
 # s goes on with the code c2, whose environment gets the value v that m names
 def named.next(~limits: Cfg.Limits, m: Dr.Named, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n),

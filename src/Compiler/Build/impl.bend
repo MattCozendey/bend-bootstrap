@@ -164,7 +164,7 @@ def Scope.infos(r: Scope) -> Nm.Trie<Fc.Info>:
       ns
 
 # at most how many names a scope looks at, past those in the term of its def
-def Scope.room(limits: Cfg.Limits) -> Nat:
+def Scope.room(limits: Cfg.Limits) -> Cfg.Count():
   match limits:
     case Cfg.Limits{_, _, _, _, _, _, n, _}:
       n
@@ -240,7 +240,7 @@ def Scope.run(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r
 
 # the scope of a def with the names js in its term
 def Scope.of(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
-  Scope.run(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Scope.room(limits)), js, ifs, Scope.empty())
+  Scope.run(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Scope.room(limits))), js, ifs, Scope.empty())
 
 # Objects
 # -------

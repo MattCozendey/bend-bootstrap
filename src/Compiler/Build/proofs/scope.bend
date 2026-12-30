@@ -72,4 +72,4 @@ def go.same(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g:
 def of.same(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g: Nm.Trie<Bd.Iface>, +e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.of(~limits, js, f)), f, g)) -> {Bd.Scope.of(~limits, js, f) == Bd.Scope.of(~limits, js, g) : Bd.Scope}:
   %Equal.sym(Bd.Scope, Bd.Scope.of(~limits, js, f), Srn.Of(~limits, js, f), Srn.of.is(~limits, js, f)) : {_ == Bd.Scope.of(~limits, js, g) : Bd.Scope}
   %Equal.sym(Bd.Scope, Bd.Scope.of(~limits, js, g), Srn.Of(~limits, js, g), Srn.of.is(~limits, js, g)) : {Srn.Of(~limits, js, f) == _ : Bd.Scope}
-  go.same(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room(limits)), js, f, g, Bd.Scope.empty(), (%Srn.of.is(~limits, js, f) : K.Same(Bd.Iface, Bd.Scope.names(_), f, g); e))
+  go.same(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Bd.Scope.room(limits))), js, f, g, Bd.Scope.empty(), (%Srn.of.is(~limits, js, f) : K.Same(Bd.Iface, Bd.Scope.names(_), f, g); e))

@@ -313,6 +313,6 @@ def frs.grew(~limits: Cfg.Limits, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark,
     case Nil{}:
       grew.refl(b, lo, hi)
     case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
-      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(~limits, t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(~limits, t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
-      frs.next(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, vs, b), f, mk, c => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, c), b, lo, hi, h, syms.grew(~limits, Dr.Abs.fuel(limits), t, False{}, vs, b, lo, hi, h),
+      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(~limits, t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(~limits, t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
+      frs.next(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, vs, b), f, mk, c => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, c), b, lo, hi, h, syms.grew(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, vs, b, lo, hi, h),
         c => l => frs.grew(~limits, rest, t, Dr.Mark.some{}, c, lo, hi, l))

@@ -36,9 +36,9 @@ def Opt.blocks(o: Dr.Opt) -> List<&2, Fl.Block>:
 def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
   match s lg:
     case Nt.Side.call{} Some{cs}:
-      Dr.Blocks.replayed(Dr.Def.calls(~Tune.limits(), d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Tune.limits(), Fc.Def.size(d))))
+      Dr.Blocks.replayed(Dr.Def.calls(~Tune.limits(), d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
     case Nt.Side.value{} Some{cs}:
-      Dr.Blocks.replayed(Dr.Def.values(~Tune.limits(), d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Tune.limits(), Fc.Def.size(d))))
+      Dr.Blocks.replayed(Dr.Def.values(~Tune.limits(), d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
     case s0 _:
       Some{Opt.blocks(Bd.Side.opt(~Tune.limits(), s0, 0n, ns, i, d))}
 

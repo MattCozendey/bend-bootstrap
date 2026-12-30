@@ -101,7 +101,7 @@ def fun.any(~limits: Cfg.Limits, +n: Nat, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r
   fun.made(Dr.Abs.syms(~limits, n, t, True{}, vs, Dr.Abs.hole()), d, f, x, env, r, Some{Nil{}}, xs, S.syms.ok(~limits, n, t, True{}, vs, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, xs, e, start.hole(x, env, r)))
 
 def T.fun.tpl(limits, t, x, env, r, h, d, f, vs, xs, e):
-  fun.any(~limits, Dr.Abs.fuel(limits), t, x, env, r, h, d, f, vs, xs, e)
+  fun.any(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, x, env, r, h, d, f, vs, xs, e)
 
 def bool.same(d: Bool) -> R.True(Nt.Bool.is_eq(d, d)):
   match d:
@@ -136,7 +136,7 @@ def pap.any(~limits: Cfg.Limits, +n: Nat, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r
     Vk.con.mk(D.Sym.den(R.Cx.defs(x), r, p), Some{Cd.Val.nil{}}, xs, Cd.Val.nil{}, e, {==}), start.hole(x, env, r)))
 
 def T.pap.tpl(limits, t, x, env, r, h, k, d, p, xs, e):
-  pap.any(~limits, Dr.Abs.fuel(limits), t, x, env, r, h, k, d, p, xs, e)
+  pap.any(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, x, env, r, h, k, d, p, xs, e)
 
 def exp.made(a: Dr.AbsSyms, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +xs: Cd.Val, h: A.SymsOut(a, x, env, r, False{}, q, xs, Nat.add(W.cost(xs), 0n))) -> T.Made.closes(Dr.Exp.made(a, f), x, env, r, Cd.Val.exp{f, xs}):
   match a:
@@ -157,7 +157,7 @@ def exp.any(~limits: Cfg.Limits, +n: Nat, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r
   exp.made(Dr.Abs.syms(~limits, n, t, True{}, vs, Dr.Abs.start()), f, x, env, r, Some{Nil{}}, xs, S.syms.ok(~limits, n, t, True{}, vs, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, xs, e, start.none(x, env, r)))
 
 def T.exp.tpl(limits, t, x, env, r, h, f, vs, xs, e):
-  exp.any(~limits, Dr.Abs.fuel(limits), t, x, env, r, h, f, vs, xs, e)
+  exp.any(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, x, env, r, h, f, vs, xs, e)
 
 # Frames
 # ------

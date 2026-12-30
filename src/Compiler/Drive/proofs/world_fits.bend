@@ -103,9 +103,9 @@ def memos.add(~limits: Cfg.Limits, ms: Dr.Memos, +b: U32, +r: Dr.Read, +n: Nat, 
       ((k, Unit{}), (Unit{}, Unit{}))
     case Dr.Memos.node{+i, +ms0, +lo, +hi}:
       Ki.p3.use(W.Memo.fit(ms0, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.add(~limits, Dr.Memos.node{i, ms0, lo, hi}, b, r, n, m), td), f, fn => fl => fh =>
-        pick.fit(U32.is_eq(i, Dr.Read.hash(r)), Dr.Memos.join(Bool.or(Dr.Read.is_all(r), Nat.is_lt(List.length(&2, Dr.Memo, ms0), Dr.Memos.limit(limits))), i, n, ms0, m, lo, hi),
+        pick.fit(U32.is_eq(i, Dr.Read.hash(r)), Dr.Memos.join(Bool.or(Dr.Read.is_all(r), Nat.is_lt(List.length(&2, Dr.Memo, ms0), Cfg.limit(~Dr.Memos.limit(limits)))), i, n, ms0, m, lo, hi),
           Dr.Bit.pick(~Dr.Memos, Dr.Bit.is_zero(b), y => Dr.Memos.node{i, ms0, Dr.Memos.add(~limits, lo, U32.shr(b), r, n, m), hi}, y => Dr.Memos.node{i, ms0, lo, Dr.Memos.add(~limits, hi, U32.shr(b), r, n, m)}), td,
-          memos.join(Bool.or(Dr.Read.is_all(r), Nat.is_lt(List.length(&2, Dr.Memo, ms0), Dr.Memos.limit(limits))), i, n, ms0, m, lo, hi, td, k, fn, fl, fh),
+          memos.join(Bool.or(Dr.Read.is_all(r), Nat.is_lt(List.length(&2, Dr.Memo, ms0), Cfg.limit(~Dr.Memos.limit(limits)))), i, n, ms0, m, lo, hi, td, k, fn, fl, fh),
           pick.fit(Dr.Bit.is_zero(b), Dr.Memos.node{i, ms0, Dr.Memos.add(~limits, lo, U32.shr(b), r, n, m), hi}, Dr.Memos.node{i, ms0, lo, Dr.Memos.add(~limits, hi, U32.shr(b), r, n, m)}, td,
             (fn, (memos.add(~limits, lo, U32.shr(b), r, n, m, td, fl, k), fh)), (fn, (fl, memos.add(~limits, hi, U32.shr(b), r, n, m, td, fh, k))))))
     case Dr.Memos.more{+i, +eq, +lo, +hi}:
@@ -214,12 +214,12 @@ def world.find(~limits: Cfg.Limits, w: Dr.World, +h: Dr.Tpl, -t: Dr.Tpl, -lo: Na
         case Tuple{fst, snd}:
           match snd:
             case Tuple{fst1, snd1}:
-              memos.find(~limits, ms, Dr.Tpl.hash(h), Dr.Tpl.hash(h), Dr.Read.first(limits), h, td, fst1)
+              memos.find(~limits, ms, Dr.Tpl.hash(h), Dr.Tpl.hash(h), Cfg.limit(~Dr.Read.first(limits)), h, td, fst1)
 
 # w gets the block u of the template h
 def new.of(~limits: Cfg.Limits, +u: Nat, +ms: Dr.Memos, +td: List<&2, Dr.Todo>, +z: Nat, +pl: Maybe<&2, Nat>, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, +d: R.True(W.Todos.go_down(Con{Dr.Todo{u, h}, td}, 1n+u, lo)), +e: {W.Todos.find(Con{Dr.Todo{u, h}, td}, u) == Some{h} : Maybe<&2, Dr.Tpl>},
   m: W.Memos.fit(ms, td), p: W.Plain.fits(pl, td, t)) -> Placed.fits(Dr.World.new(~limits, Dr.World{u, ms, td, z, pl}, h), h, t, lo, Dr.World{u, ms, td, z, pl}):
-  ((d, (memos.add(~limits, ms, Dr.Tpl.hash(h), Dr.Read{Dr.Tpl.hash(h), False{}}, Dr.Read.first(limits), Dr.Memo.tpl{h, Some{u}}, Con{Dr.Todo{u, h}, td}, memos.more(ms, [Dr.Todo{u, h}], td, 1n+u, lo, d, m), e), plain.more(pl, t, [Dr.Todo{u, h}], td, 1n+u, lo, d, p))), (([Dr.Todo{u, h}], {==}), e))
+  ((d, (memos.add(~limits, ms, Dr.Tpl.hash(h), Dr.Read{Dr.Tpl.hash(h), False{}}, Cfg.limit(~Dr.Read.first(limits)), Dr.Memo.tpl{h, Some{u}}, Con{Dr.Todo{u, h}, td}, memos.more(ms, [Dr.Todo{u, h}], td, 1n+u, lo, d, m), e), plain.more(pl, t, [Dr.Todo{u, h}], td, 1n+u, lo, d, p))), (([Dr.Todo{u, h}], {==}), e))
 
 def world.new(~limits: Cfg.Limits, w: Dr.World, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, f: W.World.fits(w, t, lo)) -> Placed.fits(Dr.World.new(~limits, w, h), h, t, lo, w):
   match w:
@@ -253,7 +253,7 @@ def Acted.same(r: Dr.Acted, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World) -> Data:
 def world.memo(~limits: Cfg.Limits, w: Dr.World, +h: U32, +m: Dr.Memo, -a: Dr.Act, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo), k: W.Memo.fits(m, W.World.todos(w))) -> Acted.same(Dr.Acted{a, Dr.World.memo(~limits, w, h, m)}, t, lo, w):
   match w:
     case Dr.World{u, ms, td, z, pl}:
-      {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{Tuple{f1, Tuple{memos.add(~limits, ms, h, Dr.Read{h, False{}}, Dr.Read.first(limits), m, td, f21, k), f22}}, {==}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Acted.same(Dr.Acted{a, Dr.World.memo(~limits, Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f2)} : W.World.fits(Dr.World{u, ms, td, z, pl}, t, lo) -> Acted.same(Dr.Acted{a, Dr.World.memo(~limits, Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f)
+      {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{Tuple{f1, Tuple{memos.add(~limits, ms, h, Dr.Read{h, False{}}, Cfg.limit(~Dr.Read.first(limits)), m, td, f21, k), f22}}, {==}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Acted.same(Dr.Acted{a, Dr.World.memo(~limits, Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f2)} : W.World.fits(Dr.World{u, ms, td, z, pl}, t, lo) -> Acted.same(Dr.Acted{a, Dr.World.memo(~limits, Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f)
 
 def go.same(~limits: Cfg.Limits, copy: Bool, +s: Dr.St, +t1: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.go(~limits, copy, s, t1, as, w), t, lo, w):
   match copy:
@@ -297,7 +297,7 @@ def recall.if(~limits: Cfg.Limits, few: Bool, +s: Dr.St, +t1: Dr.Tpl, +as: List<
 def recall.made(~limits: Cfg.Limits, m: Dr.Made, +s: Dr.St, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.made(~limits, m, s, w), t, lo, w):
   match m:
     case Dr.Made.ok{+t1, +as}:
-      recall.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Dr.Jump.limit(limits)), s, t1, as, w, t, lo, f)
+      recall.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Cfg.limit(~Dr.Jump.limit(limits))), s, t1, as, w, t, lo, f)
     case Dr.Made.miss{_, _}:
       (f, {==})
     case Dr.Made.no{}:

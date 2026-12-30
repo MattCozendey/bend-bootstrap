@@ -142,9 +142,9 @@ def fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.fit
 def of.code(~limits: Cfg.Limits, copy: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.of(~limits, copy, c) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match copy:
     case True{}:
-      Equal.cong(Maybe<&2, Fc.Body>, Cd.Def, m => def.of(m, c), Some{Fc.Body{1n+Fc.Body.limit(limits), c}}, Some{Fc.Body{z, d}}, h)
+      Equal.cong(Maybe<&2, Fc.Body>, Cd.Def, m => def.of(m, c), Some{Fc.Body{1n+Cfg.limit(~Fc.Body.limit(limits)), c}}, Some{Fc.Body{z, d}}, h)
     case False{}:
-      fit.code(Nat.is_le(Fc.Def.size(c), Fc.Body.limit(limits)), Fc.Def.size(c), c, z, d, h)
+      fit.code(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.limit(limits))), Fc.Def.size(c), c, z, d, h)
 
 # a body of a def that calls itself is no other body
 def rec.fit.not_def(ok: Bool, -y: Nat, -c: Cd.Def) -> {is_def(Fc.Body.rec.fit(ok, y, c)) == False{} : Bool}:
@@ -157,7 +157,7 @@ def rec.fit.not_def(ok: Bool, -y: Nat, -c: Cd.Def) -> {is_def(Fc.Body.rec.fit(ok
 def rec.not_def(~limits: Cfg.Limits, r: Bool, +c: Cd.Def) -> {is_def(Fc.Body.rec.if(~limits, r, y => c)) == False{} : Bool}:
   match r:
     case True{}:
-      rec.fit.not_def(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit(limits)), Fc.Def.size(c), c)
+      rec.fit.not_def(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.rec.limit(limits))), Fc.Def.size(c), c)
     case False{}:
       {==}
 
@@ -201,7 +201,7 @@ def of.not_rec(~limits: Cfg.Limits, copy: Bool, +c: Cd.Def) -> {is_rec(Fc.Body.o
     case True{}:
       {==}
     case False{}:
-      fit.not_rec(Nat.is_le(Fc.Def.size(c), Fc.Body.limit(limits)), Fc.Def.size(c), c)
+      fit.not_rec(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.limit(limits))), Fc.Def.size(c), c)
 
 def rec.fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.rec.fit(ok, y, c) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match ok:
@@ -213,7 +213,7 @@ def rec.fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body
 def rec.if.code(~limits: Cfg.Limits, r: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.rec.if(~limits, r, y => c) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match r:
     case True{}:
-      rec.fit.code(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit(limits)), Fc.Def.size(c), c, z, d, h)
+      rec.fit.code(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.rec.limit(limits))), Fc.Def.size(c), c, z, d, h)
     case False{}:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => is_rec(m), None{}, Some{Fc.Body.rec{z, d}}, h))
 
@@ -229,7 +229,7 @@ def body.rec(~limits: Cfg.Limits, m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r:
 
 # Face's test for a def that calls itself, as Def.body asks it
 def Rec(~limits: Cfg.Limits, +v: Bk.Term, +k: List<&2, Word(8n)>) -> Unit -> Bool:
-  u => Bool.and(Nat.is_lt(0n, Fc.Term.left(v, Nil{}, Fc.Term.rec.limit(limits))), Fc.Term.has(v, k))
+  u => Bool.and(Nat.is_lt(0n, Fc.Term.left(v, Nil{}, Cfg.limit(~Fc.Term.rec.limit(limits)))), Fc.Term.has(v, k))
 
 def info.is(m: Maybe<&2, Fc.Info>) -> Bool:
   match m:
@@ -260,7 +260,7 @@ def info.code.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8
       +j = info(~limits, ds, k, v)
       +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, info.lookup(~limits, ds, k, Some{core(k, v)}, e)), h)) : {j == i : Fc.Info}}
       Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, Some{d}, g,
-        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit(limits)))), Fc.Copy.is(k), Rec(~limits, v, k), code(ds, k, v), z, d,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Cfg.limit(~Fc.Term.limit(limits))))), Fc.Copy.is(k), Rec(~limits, v, k), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}))))
 
 # LAW: a def that can go in place of its calls is the one that K has
@@ -276,7 +276,7 @@ def info.rec.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n
       +j = info(~limits, ds, k, v)
       +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, info.lookup(~limits, ds, k, Some{core(k, v)}, e)), h)) : {j == i : Fc.Info}}
       Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, Some{d}, g,
-        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.rec(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit(limits)))), Fc.Copy.is(k), Rec(~limits, v, k), code(ds, k, v), z, d,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.rec(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Cfg.limit(~Fc.Term.limit(limits))))), Fc.Copy.is(k), Rec(~limits, v, k), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}))))
 
 # the same for a def that calls itself, whose body goes only in place of a call that knows all

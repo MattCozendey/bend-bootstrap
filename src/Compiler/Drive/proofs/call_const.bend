@@ -334,9 +334,9 @@ def fit.val(ok: Bool, -z: Nat, -c: Cd.Def, -X: Type, -x: Fl.Val, h: {Fc.Body.fit
 def of.val(~limits: Cfg.Limits, copy: Bool, +c: Cd.Def, -X: Type, -x: Fl.Val, h: {Fc.Body.of(~limits, copy, c) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> X:
   match copy:
     case True{}:
-      K.ff(X, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => val.is(m), Some{Fc.Body{1n+Fc.Body.limit(limits), c}}, Some{Fc.Body.val{x}}, h))
+      K.ff(X, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => val.is(m), Some{Fc.Body{1n+Cfg.limit(~Fc.Body.limit(limits)), c}}, Some{Fc.Body.val{x}}, h))
     case False{}:
-      fit.val(Nat.is_le(Fc.Def.size(c), Fc.Body.limit(limits)), Fc.Def.size(c), c, X, x, h)
+      fit.val(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.limit(limits))), Fc.Def.size(c), c, X, x, h)
 
 def rec.fit.not_val(ok: Bool, -y: Nat, -c: Cd.Def) -> {val.is(Fc.Body.rec.fit(ok, y, c)) == False{} : Bool}:
   match ok:
@@ -348,7 +348,7 @@ def rec.fit.not_val(ok: Bool, -y: Nat, -c: Cd.Def) -> {val.is(Fc.Body.rec.fit(ok
 def rec.not_val(~limits: Cfg.Limits, r: Bool, +c: Cd.Def) -> {val.is(Fc.Body.rec.if(~limits, r, y => c)) == False{} : Bool}:
   match r:
     case True{}:
-      rec.fit.not_val(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit(limits)), Fc.Def.size(c), c)
+      rec.fit.not_val(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.rec.limit(limits))), Fc.Def.size(c), c)
     case False{}:
       {==}
 
@@ -417,7 +417,7 @@ def const.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n
     case Df.Found.def{+v, bv, _, e}:
       +j = Df.info(~limits, ds, k, v)
       +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, Df.info.lookup(~limits, ds, k, Some{Df.core(k, v)}, e)), h)) : {j == i : Fc.Info}}
-      const.of(ds, k, v, x, kf, bv, body.val(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit(limits)))), Fc.Copy.is(k), Df.Rec(~limits, v, k), Df.code(ds, k, v), x,
+      const.of(ds, k, v, x, kf, bv, body.val(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Cfg.limit(~Fc.Term.limit(limits))))), Fc.Copy.is(k), Df.Rec(~limits, v, k), Df.code(ds, k, v), x,
         (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>})))
 
 # FACT 1b: the constants

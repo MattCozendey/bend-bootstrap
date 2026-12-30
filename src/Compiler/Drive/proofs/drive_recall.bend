@@ -122,7 +122,7 @@ def top.miss(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&
   ks: Sigma<&2, &2, List<&2, Dr.Sym>, e0 => Sigma<&2, &2, Cd.Val, ys => R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)>>) -> R.Named(r, i):
   Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(~limits, fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
     {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(~limits, fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}), R.Named(r, i),
-    Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Dr.Frs.room(limits)), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
+    Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Cfg.limit(~Dr.Frs.room(limits))), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
     gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(~limits, fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
       {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(~limits, fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, R.Named(r, i), q,
       a => a2 => Le.miss.of(~limits, i, g, t, x, env, r, T.Way.is_first(Fl.Way.run{}), gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs, ks,
@@ -140,7 +140,7 @@ def made.ok(~limits: Cfg.Limits, m: Dr.Made, +c: Cd.Code, +e: List<&2, Dr.Sym>, 
   q: {Dr.St.made(~limits, Dr.St.topped(~limits, Dr.St{Dr.Run.code{c, e}, fs, t, o})) == m : Dr.Made}) -> Acted.right(Dr.Recall.made(~limits, m, Dr.St{Dr.Run.code{c, e}, fs, t, o}, w), x, env):
   match m:
     case Dr.Made.ok{+g, +as}:
-      few.ok(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Dr.Jump.limit(limits)), Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as, w, x, env, (r, (n, h)), Ou.leave.run(~limits, Dr.Run.code{c, e}, fs, t, o, x, env, r, n, h, g, as, q))
+      few.ok(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Cfg.limit(~Dr.Jump.limit(limits))), Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as, w, x, env, (r, (n, h)), Ou.leave.run(~limits, Dr.Run.code{c, e}, fs, t, o, x, env, r, n, h, g, as, q))
     case Dr.Made.miss{+i, +g}:
       Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i, code.miss(~limits, c, e, fs, t, o, x, env, r, n, h, i, g, (%Fu.top.is(~limits, c, e, fs, t, o) : {_ == Dr.Made.miss{i, g} : Dr.Made}; q)))
     case Dr.Made.no{}:

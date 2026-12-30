@@ -194,7 +194,7 @@ def miss.code(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<
     tb => at => _ => l => _ => _ => St.here.use(c, e, fs, t, o, x, r, n, R.Named(r, i), at,
       xs => hs => b => d => k => Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(~limits, fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
         {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(~limits, fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}), R.Named(r, i),
-        Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Dr.Frs.room(limits)), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
+        Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Cfg.limit(~Dr.Frs.room(limits))), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
         gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(~limits, fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
           {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(~limits, fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, R.Named(r, i), q,
           _ => a2 => Le.miss.of(~limits, i, g, t, x, env, r, T.Way.is_first(Fl.Way.run{}), gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs, Le.held.use(Dr.Mode.start(o), fs, x, r, n, l),
@@ -248,4 +248,4 @@ def act.if(~limits: Cfg.Limits, small: Bool, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, 
 def A.act.ok(limits, x, cx, hc, s, env, r, n, h, hn, hm, hk):
   match s:
     case Dr.St{+u, +fs, +t, +o}:
-      act.if(~limits, Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit(limits)), z => Bool.not(Dr.St.can_leave(Dr.St{u, fs, t, o}))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)
+      act.if(~limits, Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(t), Cfg.limit(~Dr.Block.limit(limits))), z => Bool.not(Dr.St.can_leave(Dr.St{u, fs, t, o}))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)

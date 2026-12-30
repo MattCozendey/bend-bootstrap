@@ -217,9 +217,9 @@ def name.ok(~limits: Cfg.Limits, +i: Nat, +at: Maybe<&2, Fl.Atom>, +nd: Dr.Node,
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.eval{a}, xs, gs}} : Cd.Step}, +v: Cd.Val, +d: R.Is(Cd.Atom.val(R.Cx.defs(x), xs, a), v), +s: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, a)), v),
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.eval(v, gs) : Cd.Step},
   +kn: R.Known(nd, R.Cx.env(x), env, r, v), +le: {Dr.Tab.look(t, Dr.Atom.sym(e, a)) == Dr.Look.nam{i, Dr.Ent{at, nd, so, up}} : Dr.Look}) ->
-  R.Act.is(Dr.Eval.data(~limits, Dr.Tab.data(Dr.Data.limit(limits), t, [Dr.Atom.sym(e, a)]), Dr.Look.nam{i, Dr.Ent{at, nd, so, up}}, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a)), x, env):
-  data.if(~limits, Dr.Tab.data(Dr.Data.limit(limits), t, [Dr.Atom.sym(e, a)]), Dr.Look.nam{i, Dr.Ent{at, nd, so, up}}, a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k,
-    Da.dat.all(Dr.Data.limit(limits), [Dr.Atom.sym(e, a)], t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.eval{a}, e}, fs, t, o, x, env, r, n, h), Sy.one(v), Sy.syms.one(Dr.Atom.sym(e, a), R.Cx.defs(x), r, v, s)),
+  R.Act.is(Dr.Eval.data(~limits, Dr.Tab.data(Cfg.limit(~Dr.Data.limit(limits)), t, [Dr.Atom.sym(e, a)]), Dr.Look.nam{i, Dr.Ent{at, nd, so, up}}, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a)), x, env):
+  data.if(~limits, Dr.Tab.data(Cfg.limit(~Dr.Data.limit(limits)), t, [Dr.Atom.sym(e, a)]), Dr.Look.nam{i, Dr.Ent{at, nd, so, up}}, a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k,
+    Da.dat.all(Cfg.limit(~Dr.Data.limit(limits)), [Dr.Atom.sym(e, a)], t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.eval{a}, e}, fs, t, o, x, env, r, n, h), Sy.one(v), Sy.syms.one(Dr.Atom.sym(e, a), R.Cx.defs(x), r, v, s)),
     (%le : A.Parts.is(Dr.Look.parts(_, t), Dr.Atom.sym(e, a), x, env, r, v); A.parts.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.eval{a}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), v, s)),
     c => node.quan(nd, i, at, so, up, x, env, r, v, kn, c))
 

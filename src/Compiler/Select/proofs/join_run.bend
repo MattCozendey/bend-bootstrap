@@ -32,7 +32,7 @@ def Wrong(+p: Fs.Prog, +s: Fl.Step) -> Data:
 
 # the code that joining gives the block
 def Block.joined(~limits: Cfg.Limits, +h: Nt.Home, +all: Bs(), +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code) -> Fl.Code:
-  Sl.Walk.code(Sl.Walk.of(h, all, Fl.Block{f, w, n, c}), Sl.Code.join(~limits, Sl.Join.limit(limits), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all))
+  Sl.Walk.code(Sl.Walk.of(h, all, Fl.Block{f, w, n, c}), Sl.Code.join(~limits, Cfg.limit(~Sl.Join.limit(limits)), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all))
 
 def At(~limits: Cfg.Limits, +p: Fs.Prog, +h: Nt.Home, +all: Bs(), b: Fl.Block, +vs: Fl.Val, +F: Y.Frs(), +s: Fl.Step, +t: Fl.Step) -> Data:
   match b:

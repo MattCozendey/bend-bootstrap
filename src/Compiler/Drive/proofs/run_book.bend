@@ -80,14 +80,14 @@ def Def.specs(~limits: Cfg.Limits, s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +d
     case Nt.Side.call{} 1n+p:
       +cx = S.Def.ctx(~limits, ds, Nt.Side.call{}, d)
       +z = Fc.Def.size(S.Def.code(ds, d))
-      Blocks.specs(Dr.Def.calls(~limits, S.Def.code(ds, d), S.Def.info(~limits, ds, d), cx, Dr.Oracle.of(~limits, 1n+p, z), Dr.Acts.of(limits, z)), cx,
+      Blocks.specs(Dr.Def.calls(~limits, S.Def.code(ds, d), S.Def.info(~limits, ds, d), cx, Dr.Oracle.of(~limits, 1n+p, z), Dr.Acts.of(~limits, z)), cx,
         u => Fx.Side.specs(Nt.Side.call{}, Def.own(~limits, ds, d), Dr.Info.ds(S.Def.info(~limits, ds, d)), S.Def.code(ds, d)))
     case Nt.Side.value{} 0n:
       Fx.Side.specs(Nt.Side.value{}, Def.own(~limits, ds, d), Dr.Info.ds(S.Def.info(~limits, ds, d)), S.Def.code(ds, d))
     case Nt.Side.value{} 1n+p:
       +cx = S.Def.ctx(~limits, ds, Nt.Side.value{}, d)
       +z = Fc.Def.size(S.Def.code(ds, d))
-      Blocks.specs(Dr.Def.values(~limits, S.Def.code(ds, d), S.Def.info(~limits, ds, d), cx, Dr.Oracle.of(~limits, 1n+p, z), Dr.Acts.of(limits, z)), cx,
+      Blocks.specs(Dr.Def.values(~limits, S.Def.code(ds, d), S.Def.info(~limits, ds, d), cx, Dr.Oracle.of(~limits, 1n+p, z), Dr.Acts.of(~limits, z)), cx,
         u => Fx.Side.specs(Nt.Side.value{}, Def.own(~limits, ds, d), Dr.Info.ds(S.Def.info(~limits, ds, d)), S.Def.code(ds, d)))
     case Nt.Side.tree{} _:
       Fx.Side.specs(Nt.Side.tree{}, Def.scope(~limits, ds, d), Dr.Info.ds(S.Def.info(~limits, ds, d)), S.Def.code(ds, d))

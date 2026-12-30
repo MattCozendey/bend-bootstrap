@@ -58,13 +58,13 @@ def tail.ret(~limits: Cfg.Limits, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, 
 def join.goto(~limits: Cfg.Limits, +y: Dr.Sym, +f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, x, env, r, n),
   +w: R.Went(Dr.Mode.goes(o), x, n), +v: Cd.Val, +hs: List<&2, Cd.Frame>, +k: {R.Cx.at(x, n) == Cd.Step.ret(v, hs) : Cd.Step}, +m: R.Held(x, n, 4n, R.Hands(v, hs)), +gs: List<&2, Cd.Frame>, a: St.Below(Dr.Frs.older(~limits, Con{f, fs}), x, r, gs),
   +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +j: T.Jumps(g, as, False{}, x, env, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))) ->
-  R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Dr.Abs.fuel(limits), t, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}), Dr.Frs.older(~limits, Con{f, fs})), Dr.Mode.goes(o), Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, Dr.End.goto{g, as}), x, env):
-  Ta.push.ok(~limits, Dr.Abs.fuel(limits), Dr.Run.val{y}, Con{f, fs}, t, o, Dr.Mode.goes(o), Dr.Frs.older(~limits, Con{f, fs}), Dr.End.goto{g, as}, x, env, r, n, h, gs, a,
+  R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}), Dr.Frs.older(~limits, Con{f, fs})), Dr.Mode.goes(o), Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, Dr.End.goto{g, as}), x, env):
+  Ta.push.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), Dr.Run.val{y}, Con{f, fs}, t, o, Dr.Mode.goes(o), Dr.Frs.older(~limits, Con{f, fs}), Dr.End.goto{g, as}, x, env, r, n, h, gs, a,
     q => Ta.enters.of(g, as, False{}, x, env, gs, Cd.Step.ret(v, hs), R.Hands(v, hs), j, n, went.now(Dr.Mode.goes(o), x, n, w, q), k, m))
 
 def join.few(~limits: Cfg.Limits, few: Bool, +y: Dr.Sym, +f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, x, env, r, n),
   +g: Dr.Tpl, +as: List<&2, Fl.Atom>,
-  j: R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Dr.Abs.fuel(limits), t, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}), Dr.Frs.older(~limits, Con{f, fs})), Dr.Mode.goes(o), Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, Dr.End.goto{g, as}), x, env)) ->
+  j: R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}), Dr.Frs.older(~limits, Con{f, fs})), Dr.Mode.goes(o), Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, Dr.End.goto{g, as}), x, env)) ->
   R.Act.is(Dr.St.join.if(~limits, few, Dr.St{Dr.Run.val{y}, Con{f, fs}, t, o}, y, g, as), x, env):
   match few:
     case True{}:
@@ -80,7 +80,7 @@ def join.made(~limits: Cfg.Limits, m: Dr.Made, +y: Dr.Sym, +f: Cd.Code, +vs: Lis
   R.Act.is(Dr.St.join.made(~limits, m, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, [at]), x, env):
   match m:
     case Dr.Made.ok{+g, +bs}:
-      join.few(~limits, Nat.is_le(List.length(&2, Fl.Atom, Con{at, bs}), Dr.Jump.limit(limits)), y, Dr.Fr{f, vs, mk}, fs, t, o, x, env, r, n, h, g, Con{at, bs},
+      join.few(~limits, Nat.is_le(List.length(&2, Fl.Atom, Con{at, bs}), Cfg.limit(~Dr.Jump.limit(limits))), y, Dr.Fr{f, vs, mk}, fs, t, o, x, env, r, n, h, g, Con{at, bs},
         join.goto(~limits, y, Dr.Fr{f, vs, mk}, fs, t, o, x, env, r, n, h, w, v, hs, k, l, gs, a, g, Con{at, bs}, j))
     case Dr.Made.miss{+i, _}:
       Ac.task.act(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, x, env, r, n, h, i, j)
@@ -108,7 +108,7 @@ def join.one(~limits: Cfg.Limits, as: List<&2, Fl.Atom>, +y: Dr.Sym, +f: Cd.Code
       Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(~limits, Con{Dr.Fr{f, vs, mk}, fs}), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
         {D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top.rest(~limits, f, vs, mk, fs)}, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}),
         R.Act.is(Dr.St.join.made(~limits, Dr.Frs.tpl(~limits, t, Fl.Way.run{}, Con{Dr.Fr{f, vs, mk}, top.rest(~limits, f, vs, mk, fs)}, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, [at]), x, env),
-        Ta.frs.part(Con{Dr.Fr{f, vs, mk}, fs}, Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, fs}, True{}, Dr.Frs.room(limits)), R.Cx.defs(x), r, R.Cx.frames(x), hs, a),
+        Ta.frs.part(Con{Dr.Fr{f, vs, mk}, fs}, Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, fs}, True{}, Cfg.limit(~Dr.Frs.room(limits))), R.Cx.defs(x), r, R.Cx.frames(x), hs, a),
         gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(~limits, Con{Dr.Fr{f, vs, mk}, fs}), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
           {D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top.rest(~limits, f, vs, mk, fs)}, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>},
           R.Act.is(Dr.St.join.made(~limits, Dr.Frs.tpl(~limits, t, Fl.Way.run{}, Con{Dr.Fr{f, vs, mk}, top.rest(~limits, f, vs, mk, fs)}, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, [at]), x, env), q,

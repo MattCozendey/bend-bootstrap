@@ -341,11 +341,11 @@ def go.env(~limits: Cfg.Limits, a: Dr.AbsSyms, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Co
 
 # the words of the values that K held, by those of the list that they make
 def env.size(~limits: Cfg.Limits, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +e0: List<&2, Dr.Sym>, +ys: Cd.Val, h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)) -> W.Le(Wi.size(Dr.Env.atoms(~limits, t, e0), R.Cx.env(x), env), W.cost(ys)):
-  %Equal.sym(List<&2, Fl.Atom>, Dr.Env.atoms(~limits, t, e0), List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start()))), Fu.atoms.is(~limits, t, e0)) : W.Le(Wi.size(_, R.Cx.env(x), env), W.cost(ys))
-  %Equal.sym(Nat, Wi.size(List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start()))), R.Cx.env(x), env), Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Wi.size.rev(Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env)) : W.Le(_, W.cost(ys))
-  W.le.to(Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
-    atoms.size(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
-      S.syms.ok(~limits, Dr.Abs.fuel(limits), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), Kt.add.zero(W.cost(ys)))
+  %Equal.sym(List<&2, Fl.Atom>, Dr.Env.atoms(~limits, t, e0), List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start()))), Fu.atoms.is(~limits, t, e0)) : W.Le(Wi.size(_, R.Cx.env(x), env), W.cost(ys))
+  %Equal.sym(Nat, Wi.size(List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start()))), R.Cx.env(x), env), Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Wi.size.rev(Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env)) : W.Le(_, W.cost(ys))
+  W.le.to(Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
+    atoms.size(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
+      S.syms.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), Kt.add.zero(W.cost(ys)))
 
 # n: how deep the visit may go. The number itself is large, so the proof is about any one
 def go.any(~limits: Cfg.Limits, +n: Nat, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +e0: List<&2, Dr.Sym>, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +xs: Cd.Val, +ys: Cd.Val,
@@ -356,6 +356,6 @@ def go.any(~limits: Cfg.Limits, +n: Nat, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +e
 
 def T.go.ok(limits, t, x, env, r, h, w, c, e, xs, he, sl, fs, gs, hs, hf, e0, ys, h0):
   +tk = {h : R.TabOk(t, x, env, r)}
-  %Equal.sym(Dr.Made, Dr.Go.tpl(~limits, t, w, T.Way.abs(w), c, e, fs, sl), Dr.Go.made.env(~limits, Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, e, T.Way.abs(w)), t, w, c, fs, sl), Fu.go.is(~limits, t, w, T.Way.abs(w), c, e, fs, sl)) :
+  %Equal.sym(Dr.Made, Dr.Go.tpl(~limits, t, w, T.Way.abs(w), c, e, fs, sl), Dr.Go.made.env(~limits, Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, e, T.Way.abs(w)), t, w, c, fs, sl), Fu.go.is(~limits, t, w, T.Way.abs(w), c, e, fs, sl)) :
     T.Made.jumps(T.Made.kept(~limits, _, t, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs))
-  go.any(~limits, Dr.Abs.fuel(limits), t, w, c, e, fs, sl, e0, x, env, r, tk, gs, hs, xs, ys, he, hf, env.size(~limits, t, x, env, r, tk, e0, ys, h0))
+  go.any(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, w, c, e, fs, sl, e0, x, env, r, tk, gs, hs, xs, ys, he, hf, env.size(~limits, t, x, env, r, tk, e0, ys, h0))

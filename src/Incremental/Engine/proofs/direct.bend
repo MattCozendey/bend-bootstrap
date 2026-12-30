@@ -2,6 +2,7 @@
 # ==============================================
 
 import Base
+import ../../../Compiler/shared.bend as Cfg
 import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
@@ -142,4 +143,4 @@ def go.direct(js: List<&2, List<&2, Word(8n)>>, +m: Nat, +f: Nm.Trie<Bd.Iface>, 
 # FACT: the names js of a def are among those of its scope
 def direct(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +j: List<&2, Word(8n)>, i: St.In(js, j)) -> St.In(Bd.Scope.names(Bd.Scope.of(~Tune.limits(), js, f)), j):
   %Equal.sym(Bd.Scope, Bd.Scope.of(~Tune.limits(), js, f), Srn.Of(~Tune.limits(), js, f), Srn.of.is(~Tune.limits(), js, f)) : St.In(Bd.Scope.names(_), j)
-  go.direct(js, Bd.Scope.room(Tune.limits()), f, Bd.Scope.empty(), {==}, j, i)
+  go.direct(js, Cfg.limit(~Bd.Scope.room(Tune.limits())), f, Bd.Scope.empty(), {==}, j, i)
