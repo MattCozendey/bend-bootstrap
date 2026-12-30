@@ -6,7 +6,7 @@ import ./search_kit.bend as K
 import ./search_goal.bend as G
 import ./search_run.bend as Sr
 import ./search_make.bend as M
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 
 # Search: a body for a program from its laws
 # ==========================================
@@ -145,7 +145,7 @@ def Holes.get(hs: List<&2, Hole>, +k: U32) -> Hole:
     case Nil{}:
       Hole.none()
     case Con{Hole{+j, t, marks, call}, rest}:
-      Wi.If(~Hole, U32.is_eq(j, k), u => Hole{j, t, marks, call}, u => Holes.get(rest, k))
+      Ct.If(~Hole, U32.is_eq(j, k), u => Hole{j, t, marks, call}, u => Holes.get(rest, k))
 
 def Holes.first(hs: List<&2, Hole>) -> Hole:
   match hs:
@@ -159,7 +159,7 @@ def Holes.less(hs: List<&2, Hole>, +k: U32) -> List<&2, Hole>:
     case Nil{}:
       Nil{}
     case Con{Hole{+j, +t, +marks, +call}, +rest}:
-      Wi.If(~List<&2, Hole>, U32.is_eq(j, k), u => rest, u => Con{Hole{j, t, marks, call}, Holes.less(rest, k)})
+      Ct.If(~List<&2, Hole>, U32.is_eq(j, k), u => rest, u => Con{Hole{j, t, marks, call}, Holes.less(rest, k)})
 
 # the new holes, which have the names from k down; they have no body yet
 type Opened is Type:
@@ -213,13 +213,13 @@ def Dues.first(ws: List<&2, M.Due>) -> U32:
     case Nil{}:
       0
     case Con{M.Due{_, _, +h}, rest}:
-      Wi.If(~U32, U32.is_lt(2, h), u => h, u => Dues.first(rest))
+      Ct.If(~U32, U32.is_lt(2, h), u => h, u => Dues.first(rest))
 
 # k: the hole that got a body last, or 0 at the start
 def Next.of(q: K.Q, +w: Want, +open: List<&2, Hole>, +ws: List<&2, M.Due>, +some: U32, +size: U32, +k: U32) -> Next:
   match w:
     case Want{_, _, _, _, _, _, _, +all}:
-      +more = Wi.If(~U32, U32.is_zero(k), u => 0, u => Holes.cost(open))
+      +more = Ct.If(~U32, U32.is_zero(k), u => 0, u => Holes.cost(open))
       +none = List.is_empty(&2, Hole, open)
       K.If(Next, Bool.or(U32.is_lt(size, U32.add(some, more)), Bool.and(none, U32.is_lt(some, size))), q,
         q => Next{q, 0, Nil{}},

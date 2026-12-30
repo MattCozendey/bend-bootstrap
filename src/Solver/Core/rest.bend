@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/ctrl.bend as Ct
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 
@@ -238,18 +239,10 @@ def Index.reach(x: Index, +ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Seen>:
 # ----------------------------------
 
 def Or.then(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      True{}
-    case False{}:
-      b(Unit{})
+  Ct.Or.then(a, b)
 
 def And.then(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      False{}
+  Ct.And.then(a, b)
 
 def Names.meet(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
   match ks:

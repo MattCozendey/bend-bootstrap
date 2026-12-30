@@ -5,7 +5,7 @@ import ./search_goal.bend as G
 import ./search_law.bend as Lw
 import ./search_class.bend as Cl
 import ./search_close.bend as Cs
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 import ./rest.bend as Y
 
 # Search: ways to build a goal
@@ -106,7 +106,7 @@ def Way.put(ws: List<&2, Way>, +w: Way, +n: U32) -> List<&2, Way>:
     case Nil{}:
       Con{w, Nil{}}
     case Con{+v, +rest}:
-      Wi.If(~List<&2, Way>, U32.is_le(Way.open(v), n), u => Con{w, Con{v, rest}}, u => Con{v, Way.put(rest, w, n)})
+      Ct.If(~List<&2, Way>, U32.is_le(Way.open(v), n), u => Con{w, Con{v, rest}}, u => Con{v, Way.put(rest, w, n)})
 
 def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, +out: List<&2, Way>) -> Ways:
   match ws:
@@ -120,7 +120,7 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
       # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
       # context for each one (self + 2)
       +mv: List<&2, Way> = Way.put(out, w, open)
-      Rule.put(rest, q, e, t, self, Wi.If(~List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), u => mv, u => Way.put(mv, Way.rule{e, t, rts, U32.add(self, 2)}, open))))
+      Rule.put(rest, q, e, t, self, Ct.If(~List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), u => mv, u => Way.put(mv, Way.rule{e, t, rts, U32.add(self, 2)}, open))))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last

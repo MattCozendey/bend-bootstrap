@@ -7,7 +7,7 @@ import ../Text/impl.bend as X
 import ../Emit/kernel.bend as Kr
 import ../../Shared/tree.bend as Tr
 import ../../Shared/set.bend as Se
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 
 # Compact
 # =======
@@ -95,7 +95,7 @@ def Key.same(a: List<&2, U32>, b: List<&2, U32>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{x, r} Con{y, s}:
-      Wi.If(~Bool, U32.is_eq(x, y), u => Key.same(r, s), u => False{})
+      Ct.If(~Bool, U32.is_eq(x, y), u => Key.same(r, s), u => False{})
     case _ _:
       False{}
 
@@ -108,7 +108,7 @@ def Entries.find(es: List<&2, Entry>, +k: List<&2, U32>) -> Maybe<&2, U32>:
     case Nil{}:
       None{}
     case Con{Entry{j, i}, r}:
-      Wi.If(~Maybe<&2, U32>, Key.same(j, k), u => Some{i}, u => Entries.find(r, k))
+      Ct.If(~Maybe<&2, U32>, Key.same(j, k), u => Some{i}, u => Entries.find(r, k))
 
 def Got.at(m: Maybe<&2, U32>, +k: List<&2, U32>, +h: U32, es: List<&2, Entry>, +z: U32, +a: An, s: St) -> Got:
   match m s:

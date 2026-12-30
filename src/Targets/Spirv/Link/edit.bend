@@ -9,6 +9,7 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Shared/ctrl.bend as Ct
 import ../../../Shared/wire.bend as Wi
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/tree_nat.bend as Tn
@@ -325,12 +326,12 @@ def Top.resolve(drop_top: Bool, top: Nat, bs: Tr.Tree<Maybe<&2, Cd.Body>>) -> Na
 
 def Patches.of(+full: Bool, send_m: Bool, top_changed: Bool, count_changed: Bool, b: Lk.Box, +top: U32, +count: Nat,
   +dirty: List<&2, Nat>, +bs: Tr.Tree<Maybe<&2, Cd.Body>>, +ps: Pl.Places, +ls: Lb.Labels) -> List<&2, Patch>:
-  +tail = Wi.If(~List<&2, Patch>, Bool.or(full, count_changed), u => [Patch{78, U32.from_nat(count), Nil{}}], u => Nil{})
-  +body = Wi.If(~List<&2, Patch>, full,
+  +tail = Ct.If(~List<&2, Patch>, Bool.or(full, count_changed), u => [Patch{78, U32.from_nat(count), Nil{}}], u => Nil{})
+  +body = Ct.If(~List<&2, Patch>, full,
     u => Slots.all.go(count, 0n, bs, ps, ls, tail),
     u => Slots.dirty(dirty, bs, ps, ls, tail))
-  +hdr = Wi.If(~List<&2, Patch>, Bool.or(full, top_changed), u => Con{Patch{72, 0, Header.words(top)}, body}, u => body)
-  Wi.If(~List<&2, Patch>, send_m, u => Con{Machine.patch(b), hdr}, u => hdr)
+  +hdr = Ct.If(~List<&2, Patch>, Bool.or(full, top_changed), u => Con{Patch{72, 0, Header.words(top)}, body}, u => body)
+  Ct.If(~List<&2, Patch>, send_m, u => Con{Machine.patch(b), hdr}, u => hdr)
 
 def Boot.body(b: Lk.Box, n: U32) -> Cd.Body:
   Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(b), Lk.Frames.pages(n)), Lk.Fn.boot(), 0n)
@@ -346,9 +347,9 @@ def Step.emit(d: Delta, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)
       +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
       +same_labs = Sm.Names.same(old_others, Lb.Labels.others(ls))
       +full = Bool.or(was_empty, Bool.or(shifted, Bool.not(same_labs)))
-      +lack = Wi.If(~Bool, full, u => Tree.lack(bs, ps), u => Slots.lack.dirty(dirty, bs, ps))
+      +lack = Ct.If(~Bool, full, u => Tree.lack(bs, ps), u => Slots.lack.dirty(dirty, bs, ps))
       +fits = Bool.not(lack) && Nat.is_le(top, U32.to_nat(cap)) && Lk.Labels.fit(ls) && Nat.is_le(Nat.add(5n, U32.to_nat(Places.total(ps))), U32.to_nat(Lk.Box.limit(b)))
-      +patches = Wi.If(~List<&2, Patch>, fits,
+      +patches = Ct.If(~List<&2, Patch>, fits,
         u => Patches.of(full, was_empty, top_changed, Bool.not(Nat.is_eq(count, old_count)), b, U32.from_nat(top), count, dirty, bs, ps, ls),
         u => Nil{})
       Be.LinkOut{patches, Linked{ps, ls, bs, top, start, True{}, b}, Nil{}, fits}
@@ -359,7 +360,7 @@ def Step.finish(d: Delta, +old_top: Nat, +old_count: Nat, +old_others: List<&2, 
     case Delta{+ps0, +ls0, +bs0, +top0, drop_top, +shifted0, +dirty0, _}:
       +top1 = Top.resolve(drop_top, top0, bs0)
       +top_changed = Bool.or(was_empty, Bool.not(Nat.is_eq(top1, old_top)))
-      Step.emit(Wi.If(~Delta, top_changed,
+      Step.emit(Ct.If(~Delta, top_changed,
         u => Delta.put.body(Boot.body(b, U32.from_nat(top1)), Delta{ps0, ls0, bs0, top1, False{}, shifted0, dirty0, False{}}),
         u => Delta{ps0, ls0, bs0, top1, False{}, shifted0, dirty0, False{}}),
         old_count, old_others, was_empty, top_changed, b, start, most)
@@ -375,7 +376,7 @@ def Linked.step(old: Linked, +r: Runtime, es: List<&2, Be.Edit<List<&2, Cd.Body>
       +old_count = Places.count(ps0)
       +old_others = Lb.Labels.others(ls0)
       +d0 = Delta.init(ps0, ls0, bs0, top0)
-      +d1 = Wi.If(~Delta, was_empty,
+      +d1 = Ct.If(~Delta, was_empty,
         u => Delta.put.bodies(Runtime.rt(r), Delta.put.body(Turn.body(), Delta.put.body(Boot.body(b, U32.from_nat(top0)), d0))),
         u => Delta.drop.bodies(old_start, d0))
       +d2 = Delta.edits(es, Delta.put.bodies(Runtime.start(r), d1))

@@ -7,6 +7,7 @@
 
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/ctrl.bend as Ct
 import ../../Shared/wire.bend as Wi
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
@@ -191,14 +192,14 @@ def Cmd.log.read(p: List<&2, Word(8n)>) -> Cmd:
       Cmd.bad{}
 
 def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
-  Wi.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
-    Wi.If(~Cmd, U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
-      Wi.If(~Cmd, U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
-        Wi.If(~Cmd, U32.is_eq(b, 67), u => Cmd.compile{}, u =>
-          Wi.If(~Cmd, U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
-            Wi.If(~Cmd, U32.is_eq(b, 78), u => Cmd.next{}, u =>
-              Wi.If(~Cmd, U32.is_eq(b, 72), u => Cmd.halt{}, u =>
-                Wi.If(~Cmd, U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
+  Ct.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Ct.If(~Cmd, U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Ct.If(~Cmd, U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Ct.If(~Cmd, U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Ct.If(~Cmd, U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Ct.If(~Cmd, U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Ct.If(~Cmd, U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Ct.If(~Cmd, U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
 
 def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
   match p:

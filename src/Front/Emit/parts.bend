@@ -14,7 +14,7 @@ import ./model.bend as M
 import ./items.bend as I
 import ../../Shared/tree.bend as Tr
 import ../../Shared/set.bend as Se
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 import ../../Shared/sort.bend as So
 
 # Parts of the emission
@@ -395,9 +395,9 @@ def Ride.tags.go(ls: List<&2, U32>, +ts: Se.Keys(), +acc: Se.Keys()) -> Se.Keys(
     case Nil{}:
       acc
     case Con{+l, r}:
-      +acc1 = Wi.If(~Se.Keys(), Se.Keys.has(ts, l),
+      +acc1 = Ct.If(~Se.Keys(), Se.Keys.has(ts, l),
         u => Se.Keys.add(Se.Keys.add(acc, l), U32.add(l, 1)),
-        u => Wi.If(~Se.Keys(), Bool.and(Bool.not(U32.is_zero(l)), Se.Keys.has(ts, U32.sub(l, 1))),
+        u => Ct.If(~Se.Keys(), Bool.and(Bool.not(U32.is_zero(l)), Se.Keys.has(ts, U32.sub(l, 1))),
           u1 => Se.Keys.add(Se.Keys.add(acc, U32.sub(l, 1)), l),
           u1 => Se.Keys.add(acc, l)))
       Ride.tags.go(r, ts, acc1)
@@ -418,14 +418,14 @@ def Levels.any_in(ls: List<&2, U32>, +ks: Se.Keys()) -> Bool:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Wi.If(~Bool, Se.Keys.has(ks, l), u => True{}, u => Levels.any_in(r, ks))
+      Ct.If(~Bool, Se.Keys.has(ks, l), u => True{}, u => Levels.any_in(r, ks))
 
 def Levels.any_used(ls: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>) -> Bool:
   match ls:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Wi.If(~Bool, Level.has(us, l), u => True{}, u => Levels.any_used(r, us))
+      Ct.If(~Bool, Level.has(us, l), u => True{}, u => Levels.any_used(r, us))
 
 def Levels.without(ls: List<&2, U32>, +ks: Se.Keys()) -> List<&2, U32>:
   match ls:
@@ -494,7 +494,7 @@ def Ride.more(+i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scop
   +ls = Levels.without(Known.levels(k), vs)
   do S.C<Se.Keys()>:
     hit : Bool <- S.C.if(Bool, Levels.any_used(ls, us), u => Ride.typed(Known.type(k), Ride.vars(U32.to_nat(i), vs, s), Sc.Scope.d(s)), u => S.C.pure(Bool, False{}))
-    return Wi.If(~Se.Keys(), hit, u => Se.Keys.adds(ls, vs), u => vs)
+    return Ct.If(~Se.Keys(), hit, u => Se.Keys.adds(ls, vs), u => vs)
 
 def Ride.mores(n: Nat, +i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(Se.Keys()):
   match n:
@@ -636,12 +636,12 @@ def Self.levels.go(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: Se.Keys()) -> 
   match t:
     case Kr.Ker.app{q, f, +x}:
       +ls1 = Self.levels.go(x, k, Nil{}, ls)
-      +here1 = Wi.If(~List<&2, U32>, T.Quan.is_none(q), u => here, u => Levels.add(Kr.Ker.level(x), here))
+      +here1 = Ct.If(~List<&2, U32>, T.Quan.is_none(q), u => here, u => Levels.add(Kr.Ker.level(x), here))
       Self.levels.go(f, k, here1, ls1)
     case Kr.Ker.use{_, x}:
       Self.levels.go(x, k, here, ls)
     case Kr.Ker.ref{j}:
-      Wi.If(~Se.Keys(), U32.is_eq(j, k), u => Se.Keys.adds(here, ls), u => ls)
+      Ct.If(~Se.Keys(), U32.is_eq(j, k), u => Se.Keys.adds(here, ls), u => ls)
     case Kr.Ker.ann{x, X}:
       Self.levels.go(x, k, Nil{}, Self.levels.go(X, k, Nil{}, ls))
     case Kr.Ker.let{_, _, v, f}:

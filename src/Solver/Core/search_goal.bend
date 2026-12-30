@@ -2,7 +2,7 @@ import Base
 import ./store.bend as S
 import ./check.bend as Ch
 import ./search_kit.bend as K
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 
 # Goals
 # =====
@@ -108,7 +108,7 @@ def Vars.get(vs: List<&2, V>, +x: U32) -> V:
     case Nil{}:
       V.none()
     case Con{V{+v, t, u, org, sub}, rest}:
-      Wi.If(~V, U32.is_eq(v, x), u0 => V{v, t, u, org, sub}, u0 => Vars.get(rest, x))
+      Ct.If(~V, U32.is_eq(v, x), u0 => V{v, t, u, org, sub}, u0 => Vars.get(rest, x))
 
 # the types of the levels from l on, up to n more, the last one first
 def Vars.types(n: Nat, +vs: List<&2, V>, +l: U32, ts: List<&2, Ch.Ty>) -> List<&2, Ch.Ty>:

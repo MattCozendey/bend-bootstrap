@@ -1,5 +1,5 @@
 import Base
-import ../../../Shared/wire.bend as Wi
+import ../../../Shared/ctrl.bend as Ct
 import ./ones_known.bend as Ok
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -340,7 +340,7 @@ def all_bs(r: C.Reply, +small: Bool, +ds: Defs()) -> Tells<V.Ran.all(r, small, d
   match r:
     case C.Reply{+bs, c}:
       +more = V.Bytes.drop(12n, bs)
-      Tells{V.Core.shown(ds, Wi.If(~Real(), small, u => Nm.Trie.empty{}, u => V.Skip.of(ds, more, Nm.Trie.empty{})), V.Tells.of(small, ds), 0, c), {==}}
+      Tells{V.Core.shown(ds, Ct.If(~Real(), small, u => Nm.Trie.empty{}, u => V.Skip.of(ds, more, Nm.Trie.empty{})), V.Tells.of(small, ds), 0, c), {==}}
 
 def tells_bs(-x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> {Ran.bs(x) == bs : Bytes()}:
   match t:

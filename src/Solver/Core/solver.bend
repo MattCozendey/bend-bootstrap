@@ -14,7 +14,7 @@ import ./shelf.bend as Sh
 import ./ones.bend as O
 import ./small.bend as Q
 import ./write.bend as Wr
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 
 # Solver
 # ======
@@ -1420,7 +1420,7 @@ type Ran is Data:
 def Skip.put(b: Maybe<&2, Word(8n)>, k: List<&2, Word(8n)>, +skip: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match b:
     case Some{b}:
-      Wi.If(~Nm.Trie<Bool>, Byte.is_one(b), u => skip, u => Y.Marks.put(k, skip))
+      Ct.If(~Nm.Trie<Bool>, Byte.is_one(b), u => skip, u => Y.Marks.put(k, skip))
     case None{}:
       skip
 
@@ -1457,7 +1457,7 @@ def Ran.all(r: C.Reply, +small: Bool, +ds: List<&2, Bk.Def>) -> Ran:
   match r:
     case C.Reply{bs, c}:
       +bs = Bytes.drop(12n, bs)
-      Ran{bs, Core.shown(ds, Wi.If(~Nm.Trie<Bool>, small, u => Nm.Trie.empty{}, u => Skip.of(ds, bs, Nm.Trie.empty{})), Tells.of(small, ds), 0, c)}
+      Ran{bs, Core.shown(ds, Ct.If(~Nm.Trie<Bool>, small, u => Nm.Trie.empty{}, u => Skip.of(ds, bs, Nm.Trie.empty{})), Tells.of(small, ds), 0, c)}
 
 # the letters of the part, and what was read for the ones that it asked for
 def Part.ran(small: Bool, n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Ran:

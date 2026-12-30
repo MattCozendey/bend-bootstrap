@@ -9,7 +9,7 @@ import ../Parse/impl.bend as P
 import ./index.bend as I
 import ./reach.bend as R
 import ../../Shared/tree.bend as Tr
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 
 # Files
 # =====
@@ -242,7 +242,7 @@ def Words.clean(ks: Segs) -> Segs:
     case Con{Nil{}, r}:
       Words.clean(r)
     case Con{Con{+b, k}, r}:
-      Wi.If(~Segs, U32.is_eq(Sd.Byte.to_u32(b), 35), u => Nil{}, u => Con{Con{b, k}, Words.clean(r)})
+      Ct.If(~Segs, U32.is_eq(Sd.Byte.to_u32(b), 35), u => Nil{}, u => Con{Con{b, k}, Words.clean(r)})
 
 def Line.of_if(hit: Bool, ws: Segs) -> Line:
   match hit:

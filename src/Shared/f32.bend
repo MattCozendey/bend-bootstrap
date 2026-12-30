@@ -4,9 +4,8 @@ import ./num/float.bend as Fl
 # The arithmetic of F32
 # =====================
 #
-# On the 32 bits of a float, by the functions that define the instructions of WebAssembly (23n and 8n: how many bits of a
-# binary32 are its fraction and its exponent). Rounding is to nearest, ties to even, and each NaN that an operation gives
-# is 0x7fc00000 (README 5.3). A program has these functions in place of the operations of Base (../Front/Host/float.bend).
+# IEEE-754 binary32 arithmetic on 32-bit words (23 fraction bits, 8 exponent bits).
+# Rounding is to nearest, ties to even, and every NaN result is canonicalized to 0x7fc00000.
 
 def Float32.bits(x: U32) -> Word(32n):
   match x:
@@ -62,7 +61,7 @@ def Float32.trunc(x: Word(32n)) -> Word(32n):
 def Float32.convert(x: Word(32n)) -> Word(32n):
   Fl.Float.convert_u(23n, 8n, 32n, x)
 
-# an operation that is one instruction of WebAssembly
+# a primitive binary32 operation
 type Flo is Data:
   Flo.add{}
   Flo.sub{}

@@ -1,22 +1,10 @@
-# wire: shared binary wire codec and control helpers
-# ==================================================
+# wire: shared binary wire codec
+# ==============================
 #
-# Shared little-endian u32 and length-prefixed byte encoding/decoding used by
-# Session/Server and Demand.
+# Little-endian u32 and length-prefixed byte encoding and decoding.
 
 import Base
 import ./shared.bend as Sd
-
-# Control
-# -------
-
-# lazy branch on a Bool (compile-time type ~A, zero runtime overhead)
-def If(~A: Data, hit: Bool, yes: Unit -> A, no: Unit -> A) -> A:
-  match hit:
-    case True{}:
-      yes(Unit{})
-    case False{}:
-      no(Unit{})
 
 # Encoding
 # --------
@@ -27,8 +15,30 @@ def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Put.u32(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
 
-def Put.lp(+bs: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Put.u32(U32.from_nat(List.length(&2, Word(8n), bs)), List.append(&2, Word(8n), bs, r))
+type PutLp is Data:
+  PutLp{len: U32, rev: List<&2, Word(8n)>}
+
+def Put.lp.rev(bs: List<&2, Word(8n)>, n: U32, acc: List<&2, Word(8n)>) -> PutLp:
+  match bs:
+    case Nil{}:
+      PutLp{n, acc}
+    case Con{b, rest}:
+      Put.lp.rev(rest, U32.add(n, 1), Con{b, acc})
+
+def Put.lp.cat(rev: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match rev:
+    case Nil{}:
+      r
+    case Con{b, rest}:
+      Put.lp.cat(rest, Con{b, r})
+
+def Put.lp.fin(p: PutLp, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match p:
+    case PutLp{n, rev}:
+      Put.u32(n, Put.lp.cat(rev, r))
+
+def Put.lp(bs: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put.lp.fin(Put.lp.rev(bs, 0, Nil{}), r)
 
 def Bool.byte(b: Bool) -> U32:
   match b:
@@ -59,21 +69,22 @@ def Read.u32(bs: List<&2, Word(8n)>) -> Maybe<&2, RdU32>:
 type RdBytes is Data:
   RdBytes{bs: List<&2, Word(8n)>, rest: List<&2, Word(8n)>}
 
-def Bytes.take_drop(n: Nat, bs: List<&2, Word(8n)>, acc: List<&2, Word(8n)>) -> RdBytes:
-  match n bs:
-    case 0n rest:
-      RdBytes{List.reverse(&2, Word(8n), acc), rest}
-    case 1n+p Con{b, rest}:
-      Bytes.take_drop(p, rest, Con{b, acc})
-    case 1n+_ Nil{}:
+def Bytes.take_drop(bs: List<&2, Word(8n)>, done: Bool, n: U32, acc: List<&2, Word(8n)>) -> RdBytes:
+  match bs done:
+    case Nil{} _:
       RdBytes{List.reverse(&2, Word(8n), acc), Nil{}}
+    case Con{b, rest} True{}:
+      RdBytes{List.reverse(&2, Word(8n), acc), Con{b, rest}}
+    case Con{b, rest} False{}:
+      +n1 = U32.sub(n, 1)
+      Bytes.take_drop(rest, U32.is_zero(n1), n1, Con{b, acc})
 
 def Read.lp.of(m: Maybe<&2, RdU32>) -> Maybe<&2, RdBytes>:
   match m:
     case None{}:
       None{}
-    case Some{RdU32{len, rest}}:
-      Some{Bytes.take_drop(U32.to_nat(len), rest, Nil{})}
+    case Some{RdU32{+len, rest}}:
+      Some{Bytes.take_drop(rest, U32.is_zero(len), len, Nil{})}
 
 def Read.lp(bs: List<&2, Word(8n)>) -> Maybe<&2, RdBytes>:
   Read.lp.of(Read.u32(bs))

@@ -2,6 +2,7 @@ import Base
 import ../Shared/shared.bend as Sd
 import ../Shared/tree.bend as Tr
 import ../Shared/sort.bend as So
+import ../Shared/ctrl.bend as Ct
 import ../Shared/wire.bend as Wi
 import ../Book/impl.bend as Bk
 import ../Targets/Wasm/impl.bend as C
@@ -328,20 +329,20 @@ def Cmd.read.next(m: Maybe<&2, Wi.RdU32>) -> Cmd:
       Cmd.next{None{}}
 
 def Cmd.of(+b: U32, +p: X.Bytes) -> Cmd:
-  Wi.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
-    Wi.If(~Cmd, U32.is_eq(b, 69), u => Cmd.read.edit(Wi.Read.lp(p)), u =>
-      Wi.If(~Cmd, U32.is_eq(b, 67), u => Cmd.read.u32_lp(fuel => entry => Cmd.compile{NonEmpty.or(entry, X.Bytes.of("main")), fuel}, Wi.Read.u32(p)), u =>
-        Wi.If(~Cmd, U32.is_eq(b, 75), u => Cmd.read.check(p), u =>
-          Wi.If(~Cmd, U32.is_eq(b, 83), u => Cmd.read.u32_lp(fuel => target => Cmd.synth{target, fuel}, Wi.Read.u32(p)), u =>
-            Wi.If(~Cmd, U32.is_eq(b, 72), u => Cmd.read.lp1(Cmd.read.holes_of, Wi.Read.lp(p)), u =>
-              Wi.If(~Cmd, U32.is_eq(b, 68), u => Cmd.read.lp1(path => Cmd.diagnose{path}, Wi.Read.lp(p)), u =>
-                Wi.If(~Cmd, U32.is_eq(b, 84), u => Cmd.read.u32_lp(top_k => target => Cmd.cost{target, top_k}, Wi.Read.u32(p)), u =>
-                  Wi.If(~Cmd, U32.is_eq(b, 85), u => Cmd.read.u32_lp(top_k => entry => Cmd.hubs{NonEmpty.or(entry, X.Bytes.of("main")), top_k}, Wi.Read.u32(p)), u =>
-                    Wi.If(~Cmd, U32.is_eq(b, 87), u => Cmd.read.why(Wi.Read.lp(p)), u =>
-                      Wi.If(~Cmd, U32.is_eq(b, 71), u => Cmd.read.u32_lp(fuel => root => Cmd.suggest{NonEmpty.or(root, X.Bytes.of("main")), fuel}, Wi.Read.u32(p)), u =>
-                        Wi.If(~Cmd, U32.is_eq(b, 73), u => Cmd.status{}, u =>
-                          Wi.If(~Cmd, U32.is_eq(b, 78), u => Cmd.read.next(Wi.Read.u32(p)), u =>
-                            Wi.If(~Cmd, U32.is_eq(b, 81), u => Cmd.halt{}, u => Cmd.bad{}))))))))))))))
+  Ct.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Ct.If(~Cmd, U32.is_eq(b, 69), u => Cmd.read.edit(Wi.Read.lp(p)), u =>
+      Ct.If(~Cmd, U32.is_eq(b, 67), u => Cmd.read.u32_lp(fuel => entry => Cmd.compile{NonEmpty.or(entry, X.Bytes.of("main")), fuel}, Wi.Read.u32(p)), u =>
+        Ct.If(~Cmd, U32.is_eq(b, 75), u => Cmd.read.check(p), u =>
+          Ct.If(~Cmd, U32.is_eq(b, 83), u => Cmd.read.u32_lp(fuel => target => Cmd.synth{target, fuel}, Wi.Read.u32(p)), u =>
+            Ct.If(~Cmd, U32.is_eq(b, 72), u => Cmd.read.lp1(Cmd.read.holes_of, Wi.Read.lp(p)), u =>
+              Ct.If(~Cmd, U32.is_eq(b, 68), u => Cmd.read.lp1(path => Cmd.diagnose{path}, Wi.Read.lp(p)), u =>
+                Ct.If(~Cmd, U32.is_eq(b, 84), u => Cmd.read.u32_lp(top_k => target => Cmd.cost{target, top_k}, Wi.Read.u32(p)), u =>
+                  Ct.If(~Cmd, U32.is_eq(b, 85), u => Cmd.read.u32_lp(top_k => entry => Cmd.hubs{NonEmpty.or(entry, X.Bytes.of("main")), top_k}, Wi.Read.u32(p)), u =>
+                    Ct.If(~Cmd, U32.is_eq(b, 87), u => Cmd.read.why(Wi.Read.lp(p)), u =>
+                      Ct.If(~Cmd, U32.is_eq(b, 71), u => Cmd.read.u32_lp(fuel => root => Cmd.suggest{NonEmpty.or(root, X.Bytes.of("main")), fuel}, Wi.Read.u32(p)), u =>
+                        Ct.If(~Cmd, U32.is_eq(b, 73), u => Cmd.status{}, u =>
+                          Ct.If(~Cmd, U32.is_eq(b, 78), u => Cmd.read.next(Wi.Read.u32(p)), u =>
+                            Ct.If(~Cmd, U32.is_eq(b, 81), u => Cmd.halt{}, u => Cmd.bad{}))))))))))))))
 
 def Cmd.read(p: X.Bytes) -> Cmd:
   match p:
@@ -872,7 +873,7 @@ def Check.finish_cost(
   match cp meta:
     case CostPair{cs1, cn1} Meta{k, kp, sd, st, so, sr, _, _, _, en, ed, et, el, rev}:
       +meta1 : Meta = Meta{k, kp, sd, st, so, sr, sh1, cs1, cn1, en, ed, et, el, rev}
-      +reply = Wi.If(~X.Bytes, is_synth,
+      +reply = Ct.If(~X.Bytes, is_synth,
         u => Put.synth.row(rows, target, done, left, spent),
         u => Wi.Put(82, Wi.Put.bool(done, Wi.Put.u32(left, Wi.Put.u32(spent, Wi.Put.u32(U32.from_nat(List.length(&2, Sl.Row, rows)), Put.rows.go(rows, ntab, Nil{})))))))
       Check.finish_done(done, reply, meta1, sess, names, target, is_synth, given)
@@ -982,7 +983,7 @@ def Check.with_emitted(
       Turn.do{Put.err(why), Demand{m0, sk_opt, Cursor.none{}}}
     case Emitted.ok{+ds} Meta{k, kp, +old_ds, _, +old_open, _, sh, cs, cn, en, ed, et, el, +rev}:
       +new_t = Defs.trie(ds, Nm.Trie.empty{})
-      +knames = Wi.If(~List<&2, X.Bytes>, filter, u => Kernel.present(names, new_t), u => Kernel.names(names, new_t))
+      +knames = Ct.If(~List<&2, X.Bytes>, filter, u => Kernel.present(names, new_t), u => Kernel.names(names, new_t))
       +kopen = Kernel.names(open, new_t)
       sk1 = Solver.sync_book(old_ds, old_open, sk_opt, ds, kopen, fuel)
       +meta1 : Meta = Meta{k, kp, ds, new_t, kopen, rev, sh, cs, cn, en, ed, et, el, rev}
@@ -1091,7 +1092,7 @@ def Compile.emitted(em: Emitted, is_main: Bool, meta: Meta, sk_opt: Maybe<&1, F.
     case Emitted.err{why}:
       Turn.do{Put.err(why), Demand{meta, sk_opt, Cursor.none{}}}
     case Emitted.ok{+ds}:
-      +part = Wi.If(~List<&2, Bk.Def>, is_main, u => Gp.Book.part(ds), u => ds)
+      +part = Ct.If(~List<&2, Bk.Def>, is_main, u => Gp.Book.part(ds), u => ds)
       Compile.gated(Ga.Book.left(part), part, meta, sk_opt)
 
 def Compile.asked(asked: L.Asked, is_main: Bool, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:

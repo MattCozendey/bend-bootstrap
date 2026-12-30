@@ -14,7 +14,7 @@ import ../../Shared/tree.bend as Tr
 import ../../Shared/set.bend as Se
 import ../../Shared/queue.bend as Qu
 import ../../Shared/sort.bend as So
-import ../../Shared/wire.bend as Wi
+import ../../Shared/ctrl.bend as Ct
 
 # Items
 # =====
@@ -42,9 +42,9 @@ def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
     case Con{+b, r}:
       +c = Sd.Byte.to_u32(b)
       +t = Bytes.tt(r, False{})
-      Wi.If(~X.Bytes, Code.is_plain(c, first), u => Con{b, t}, u =>
+      Ct.If(~X.Bytes, Code.is_plain(c, first), u => Con{b, t}, u =>
         +u0 = Sd.Byte.from_u32(95)
-        Con{u0, Wi.If(~X.Bytes, U32.is_eq(c, 95), u1 => Con{u0, t}, u1 => Hex.code(c, Con{u0, t}))})
+        Con{u0, Ct.If(~X.Bytes, U32.is_eq(c, 95), u1 => Con{u0, t}, u1 => Hex.code(c, Con{u0, t}))})
 
 # the kernel's name for the name k of the source
 def Name.tt.got(m: Maybe<&2, U32>, +k: U32) -> S.C(U32):
@@ -81,7 +81,7 @@ def Fresh.go(n: Nat, +k: X.Bytes, +i: U32) -> S.C(U32):
       S.C.out(U32, "too many defs of one name")
     case 1n+p:
       do S.C<U32>:
-        +j : U32 <- S.C.name(Wi.If(~X.Bytes, U32.is_zero(i), u => k, u => X.Bytes.cat(k, X.Bytes.cat(X.Bytes.of("_"), X.Bytes.num(i)))))
+        +j : U32 <- S.C.name(Ct.If(~X.Bytes, U32.is_zero(i), u => k, u => X.Bytes.cat(k, X.Bytes.cat(X.Bytes.of("_"), X.Bytes.num(i)))))
         +m : S.Em <- Em.get
         S.C.if(U32, Em.taken(m, j), u => Fresh.go(p, k, U32.add(i, 1)), u => S.C.bind(Unit, U32, Em.set(Em.take(m, j)), u => S.C.pure(U32, j)))
 
@@ -371,7 +371,7 @@ def Items.def(st: List<&2, S.Item>) -> Maybe<&2, U32>:
     case Con{S.Item{_, _, True{}, _}, _}:
       None{}
     case Con{S.Item{_, k, False{}, cols}, r}:
-      Wi.If(~Maybe<&2, U32>, Cols.any(cols), u => Items.def(r), u => Some{k})
+      Ct.If(~Maybe<&2, U32>, Cols.any(cols), u => Items.def(r), u => Some{k})
 
 # how many instances of templates go out in that def, one in the other
 def Items.nested(st: List<&2, S.Item>) -> Nat:
@@ -379,7 +379,7 @@ def Items.nested(st: List<&2, S.Item>) -> Nat:
     case Nil{}:
       0n
     case Con{S.Item{_, _, _, cols}, r}:
-      Wi.If(~Nat, Cols.any(cols), u => 1n+Items.nested(r), u => 0n)
+      Ct.If(~Nat, Cols.any(cols), u => 1n+Items.nested(r), u => 0n)
 
 def Em.group(m: S.Em, k: U32) -> Maybe<&2, S.Group>:
   match m:
@@ -667,7 +667,7 @@ def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
 
 def U32s.add(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
   +js = ks
-  Wi.If(~List<&2, U32>, C.U32s.has(js, k), u => js, u => List.append(&2, U32, js, [k]))
+  Ct.If(~List<&2, U32>, C.U32s.has(js, k), u => js, u => List.append(&2, U32, js, [k]))
 
 def U32s.adds(ks: List<&2, U32>, js: List<&2, U32>) -> List<&2, U32>:
   match ks:
