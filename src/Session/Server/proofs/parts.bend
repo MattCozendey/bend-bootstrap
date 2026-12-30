@@ -16,6 +16,7 @@ import ../../../Targets/Wasm/Build/proofs/walk_codes.bend as Cd
 import ../../../Incremental/Engine/spec.bend as Is
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv
+import ../core.bend as Sc
 import ../spec.bend as Sp
 import ./wire.bend as W
 
@@ -70,9 +71,9 @@ def host.all(xs: Patches(), +r: Pieces(), +c: Pieces()) -> {Is.Host.pieces(All(x
         host.all(rest, List.append(&2, Lk.Piece, Lk.Patch.pieces(x), r), c), host.app(Lk.Patch.pieces(x), r, Host(rest, c)))
 
 # what it has after the first part of a cut and then all others
-def Cut.host(k: Sv.Cut, +c: Pieces()) -> Pieces():
+def Cut.host(k: Sc.Cut<Lk.Patch>, +c: Pieces()) -> Pieces():
   match k:
-    case Sv.Cut{xs, ps}:
+    case Sc.Cut{xs, ps}:
       Is.Host.patches(ps, Host(xs, c))
 
 # FACT: a cut loses and moves nothing

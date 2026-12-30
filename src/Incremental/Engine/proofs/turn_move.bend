@@ -19,6 +19,7 @@ import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ../core.bend as Co
 import ./sets.bend as St
 import ./moves.bend as Mv
 import ./ops.bend as Op
@@ -46,15 +47,15 @@ def set.quiet(b: Bool, +j: Name(), +t: Nm.Trie<Unit>, +k: Name(), e: {Sd.Name.is
       %Np.get.other(Unit, k, j, Some{Unit{}}, t, e) : {Maybe.is_some(&2, Unit, _) == False{} : Bool}
       h
 
-def if.quiet(b: Bool, +j: Name(), s: En.Picked, +k: Name(), h: {En.Picked.has(En.Picked.if(b, j, s), k) == False{} : Bool}) -> {En.Picked.has(s, k) == False{} : Bool}:
+def if.quiet(b: Bool, +j: Name(), s: Co.Picked, +k: Name(), h: {En.Picked.has(En.Picked.if(b, j, s), k) == False{} : Bool}) -> {En.Picked.has(s, k) == False{} : Bool}:
   match b s:
     case True{} _:
       h
-    case False{} En.Picked{_, +t}:
+    case False{} Co.Picked{_, +t}:
       set.quiet(Sd.Name.is_eq(k, j), j, t, k, {==}, h)
 
 # a set with more names has the ones that it had
-def adds.quiet(js: List<&2, Name()>, +s: En.Picked, +k: Name(), h: {En.Picked.has(En.Picked.adds(js, s), k) == False{} : Bool}) -> {En.Picked.has(s, k) == False{} : Bool}:
+def adds.quiet(js: List<&2, Name()>, +s: Co.Picked, +k: Name(), h: {En.Picked.has(En.Picked.adds(js, s), k) == False{} : Bool}) -> {En.Picked.has(s, k) == False{} : Bool}:
   match js:
     case Nil{}:
       h
@@ -65,16 +66,16 @@ def adds.quiet(js: List<&2, Name()>, +s: En.Picked, +k: Name(), h: {En.Picked.ha
 # ----------------
 
 # a and b differ in their marks at most, and b has no mark that a does not have
-def Alike(-a: En.Last, -b: En.Last) -> Data:
+def Alike(-a: Co.Last<Ob.Obj, Lk.Linked>, -b: Co.Last<Ob.Obj, Lk.Linked>) -> Data:
   K.P2({En.Last.linked(a) == En.Last.linked(b) : Lk.Linked}, K.P2({En.Last.homes(a) == En.Last.homes(b) : Hm.Homes<Wk.Seen<Ob.Obj>>}, K.P2({En.Last.rank(a) == En.Last.rank(b) : Nat},
     K.P2({En.Last.start(a) == En.Last.start(b) : List<&2, Nt.Home>}, {En.Last.odd(a) == En.Last.odd(b) : List<&2, Nt.Home>}))))
 
-def alike.changed(-js: List<&2, Name()>, la: En.Last) -> Alike(En.Last.changed(js, la), la):
+def alike.changed(-js: List<&2, Name()>, la: Co.Last<Ob.Obj, Lk.Linked>) -> Alike(En.Last.changed(js, la), la):
   match la:
-    case En.Last{_, _, _, _, _, _}:
+    case Co.Last{_, _, _, _, _, _}:
       ({==}, ({==}, ({==}, ({==}, {==}))))
 
-def alike.trans(-a: En.Last, -b: En.Last, -c: En.Last, p: Alike(a, b), q: Alike(b, c)) -> Alike(a, c):
+def alike.trans(-a: Co.Last<Ob.Obj, Lk.Linked>, -b: Co.Last<Ob.Obj, Lk.Linked>, -c: Co.Last<Ob.Obj, Lk.Linked>, p: Alike(a, b), q: Alike(b, c)) -> Alike(a, c):
   (p1, r1) = p
   (p2, r2) = r1
   (p3, r3) = r2
@@ -87,48 +88,48 @@ def alike.trans(-a: En.Last, -b: En.Last, -c: En.Last, p: Alike(a, b), q: Alike(
     (Equal.trans(Nat, En.Last.rank(a), En.Last.rank(b), En.Last.rank(c), p3, q3), (Equal.trans(List<&2, Nt.Home>, En.Last.start(a), En.Last.start(b), En.Last.start(c), p4, q4),
       Equal.trans(List<&2, Nt.Home>, En.Last.odd(a), En.Last.odd(b), En.Last.odd(c), p5, q5)))))
 
-def quiet.changed(+js: List<&2, Name()>, la: En.Last, +k: Name(), h: {En.Picked.has(En.Last.changes(En.Last.changed(js, la)), k) == False{} : Bool}) -> {En.Picked.has(En.Last.changes(la), k) == False{} : Bool}:
+def quiet.changed(+js: List<&2, Name()>, la: Co.Last<Ob.Obj, Lk.Linked>, +k: Name(), h: {En.Picked.has(En.Last.changes(En.Last.changed(js, la)), k) == False{} : Bool}) -> {En.Picked.has(En.Last.changes(la), k) == False{} : Bool}:
   match la:
-    case En.Last{_, _, _, _, _, +ch}:
+    case Co.Last{_, _, _, _, _, +ch}:
       adds.quiet(js, ch, k, h)
 
 # b is a with some defs marked, twice
-def Moved(-b: En.Last, -a: En.Last) -> Data:
-  Sigma<&2, &2, List<&2, Name()>, js => Sigma<&2, &2, List<&2, Name()>, ks => {b == En.Last.changed(ks, En.Last.changed(js, a)) : En.Last}>>
+def Moved(-b: Co.Last<Ob.Obj, Lk.Linked>, -a: Co.Last<Ob.Obj, Lk.Linked>) -> Data:
+  Sigma<&2, &2, List<&2, Name()>, js => Sigma<&2, &2, List<&2, Name()>, ks => {b == En.Last.changed(ks, En.Last.changed(js, a)) : Co.Last<Ob.Obj, Lk.Linked>}>>
 
-def renewed(+js: List<&2, Name()>, +r: En.Ifaces, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: En.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.renew(js, r, st, ds, sg, fs, fd)), En.Engine.last(st)):
+def renewed(+js: List<&2, Name()>, +r: Co.Ifaces, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: Co.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.renew(js, r, st, ds, sg, fs, fd)), En.Engine.last(st)):
   (js, (En.Picked.names(En.Users.all(En.Ifaces.changed(r), En.Engine.users(st), En.Picked.empty())), {==}))
 
-def moved.of(+js: List<&2, Name()>, +ss: En.Picked, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: En.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.move.of(js, ss, st, ds, sg, fs, fd)), En.Engine.last(st)):
-  renewed(js, En.Ifaces.redo(js, En.Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(En.Engine.known(st))), sg, ss, En.Ifaces{Bd.Known.ifaces(En.Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
+def moved.of(+js: List<&2, Name()>, +ss: Co.Picked, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: Co.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.move.of(js, ss, st, ds, sg, fs, fd)), En.Engine.last(st)):
+  renewed(js, En.Ifaces.redo(js, En.Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(En.Engine.known(st))), sg, ss, Co.Ifaces{Bd.Known.ifaces(En.Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 def moved(+m: Mv.Move, +st: En.Engine) -> Moved(En.Engine.last(Mv.Move.run(m, st)), En.Engine.last(st)):
-  +r = En.Diff.of(Mv.Move.names(m, st), En.Engine.defs(st), Bd.Known.sigs(En.Engine.known(st)), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), En.Diff{En.Picked.empty(), En.Picked.empty()})
+  +r = En.Diff.of(Mv.Move.names(m, st), En.Engine.defs(st), Bd.Known.sigs(En.Engine.known(st)), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Co.Diff{En.Picked.empty(), En.Picked.empty()})
   +ts = Mv.Move.types(m, st)
   +a = En.Facts.move(En.Types.same(Mv.Move.names(m, st), En.Engine.types(st), ts), Mv.Move.names(m, st), ts, Bd.Known.found(En.Engine.known(st)), En.Facts.kept(En.Engine.facts(st)))
-  moved.of(En.Engine.redo(Nt.Bool.is_eq(En.Answer.fd(a), Bd.Known.found(En.Engine.known(st))), En.Engine.again(r, st), st, Mv.Move.defs(m, st)), En.Diff.sigs(r), st, Mv.Move.defs(m, st), Mv.Move.sigs(m, st), En.Facts{ts, En.Answer.kept(a)}, En.Answer.fd(a))
+  moved.of(En.Engine.redo(Nt.Bool.is_eq(En.Answer.fd(a), Bd.Known.found(En.Engine.known(st))), En.Engine.again(r, st), st, Mv.Move.defs(m, st)), En.Diff.sigs(r), st, Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Co.Facts{ts, En.Answer.kept(a)}, En.Answer.fd(a))
 
-def moved.alike(-b: En.Last, +a: En.Last, h: Moved(b, a)) -> Alike(b, a):
+def moved.alike(-b: Co.Last<Ob.Obj, Lk.Linked>, +a: Co.Last<Ob.Obj, Lk.Linked>, h: Moved(b, a)) -> Alike(b, a):
   (+js, r) = h
   (+ks, e) = r
-  %Equal.sym(En.Last, b, En.Last.changed(ks, En.Last.changed(js, a)), e) : Alike(_, a)
+  %Equal.sym(Co.Last<Ob.Obj, Lk.Linked>, b, En.Last.changed(ks, En.Last.changed(js, a)), e) : Alike(_, a)
   alike.trans(En.Last.changed(ks, En.Last.changed(js, a)), En.Last.changed(js, a), a, alike.changed(ks, En.Last.changed(js, a)), alike.changed(js, a))
 
-def moved.quiet(-b: En.Last, +a: En.Last, +k: Name(), h: Moved(b, a), g: {En.Picked.has(En.Last.changes(b), k) == False{} : Bool}) -> {En.Picked.has(En.Last.changes(a), k) == False{} : Bool}:
+def moved.quiet(-b: Co.Last<Ob.Obj, Lk.Linked>, +a: Co.Last<Ob.Obj, Lk.Linked>, +k: Name(), h: Moved(b, a), g: {En.Picked.has(En.Last.changes(b), k) == False{} : Bool}) -> {En.Picked.has(En.Last.changes(a), k) == False{} : Bool}:
   (+js, r) = h
   (+ks, e) = r
   quiet.changed(js, a, k, quiet.changed(ks, En.Last.changed(js, a), k, (%e : {En.Picked.has(En.Last.changes(_), k) == False{} : Bool}; g)))
 
 # the marks are a set that adds has made
-def changed.good(+js: List<&2, Name()>, la: En.Last, g: St.Good(En.Last.changes(la))) -> St.Good(En.Last.changes(En.Last.changed(js, la))):
+def changed.good(+js: List<&2, Name()>, la: Co.Last<Ob.Obj, Lk.Linked>, g: St.Good(En.Last.changes(la))) -> St.Good(En.Last.changes(En.Last.changed(js, la))):
   match la:
-    case En.Last{_, _, _, _, _, +ch}:
+    case Co.Last{_, _, _, _, _, +ch}:
       St.adds.good(js, ch, g)
 
-def moved.good(-b: En.Last, +a: En.Last, h: Moved(b, a), g: St.Good(En.Last.changes(a))) -> St.Good(En.Last.changes(b)):
+def moved.good(-b: Co.Last<Ob.Obj, Lk.Linked>, +a: Co.Last<Ob.Obj, Lk.Linked>, h: Moved(b, a), g: St.Good(En.Last.changes(a))) -> St.Good(En.Last.changes(b)):
   (+js, r) = h
   (+ks, e) = r
-  %Equal.sym(En.Last, b, En.Last.changed(ks, En.Last.changed(js, a)), e) : St.Good(En.Last.changes(_))
+  %Equal.sym(Co.Last<Ob.Obj, Lk.Linked>, b, En.Last.changed(ks, En.Last.changed(js, a)), e) : St.Good(En.Last.changes(_))
   changed.good(ks, En.Last.changed(js, a), changed.good(js, a, g))
 
 # One home

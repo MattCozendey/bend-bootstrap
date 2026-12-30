@@ -40,6 +40,7 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../impl.bend as En
+import ../core.bend as Co
 import ../spec.bend as Sp
 import ./sets.bend as St
 import ./moves.bend as Mv
@@ -122,11 +123,11 @@ def Unless(b: Bool, p: Data) -> Data:
 # the home h, with the object o, is there for the start or for a home before it that names
 # it. When its def did not change since then, the engine has the same object, and the homes
 # that it names are there or have no def
-def Stays(+h: Nt.Home, +o: Ob.Obj, +la: En.Last, +st: En.Engine) -> Data:
+def Stays(+h: Nt.Home, +o: Ob.Obj, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la))) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, h, En.Last.homes(la)), h, En.Last.homes(la), En.Last.start(la)) == True{} : Bool},
     Unless(En.Picked.has(En.Last.changes(la), En.Home.name(h)), K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool}))))
 
-def Stay(g: G.Reg(), +la: En.Last, +st: En.Engine) -> Data:
+def Stay(g: G.Reg(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   match g:
     case Nil{}:
       Unit
@@ -148,7 +149,7 @@ def Table(hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +g: G.Reg()) -> Data:
       K.P2(Only(cs, Nt.Side.call{}, Hm.Homes{cs, vs, ts}, g), K.P2(Only(vs, Nt.Side.value{}, Hm.Homes{cs, vs, ts}, g), Only(ts, Nt.Side.tree{}, Hm.Homes{cs, vs, ts}, g)))
 
 # the engine st, whose last program is la, had these turns since it made one from nothing
-def Kept.in(ts: Tn.Turns(), +la: En.Last, +st: En.Engine) -> Data:
+def Kept.in(ts: Tn.Turns(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   match ts:
     case Nil{}:
       {En.Last.rank(la) == 0n : Nat}
@@ -191,7 +192,7 @@ def Asked(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops()) -> Dat
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
-def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +la: En.Last, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
+def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
   K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
     K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us),
       K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
@@ -200,7 +201,7 @@ def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: 
 def Ends(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
   match c:
     case En.Compiled{+qs, +st, +ok}:
-      Sigma<&2, &2, Op.Ops(), g => Sigma<&2, &2, En.Last, la => Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
+      Sigma<&2, &2, Op.Ops(), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
 
 # LAW: a compile is one turn more, or the first one of a program from nothing. The program
 # has the homes that a fresh compile of the book has
@@ -416,15 +417,15 @@ law the_search_only_asks:
   Sigma<&2, &2, List<&2, Nt.Home>, as => {Walk.state(En.Engine, En.Engine.reach(Op.run(h, n), ss)) == Op.run(Op.asks(as, h), n) : En.Engine}>
 
 # the homes that the search looked at (js) and those of the defs that changed since la
-def Looked(+la: En.Last, +js: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+def Looked(+la: Co.Last<Ob.Obj, Lk.Linked>, +js: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   Lk.Homes.once(En.Names.homes(En.Picked.names(En.Last.changes(la)), js), Hm.Homes.none(Unit))
 
 # hs is the program of the book ds after la, whose turns were ts. us: the homes that were
 # looked at; st: the engine now
-def Tested(+us: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +la: En.Last, +st: En.Engine, +ts: Tn.Turns(), +f: Nat, +ds: List<&2, Bk.Def>, +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> Data:
+def Tested(+us: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +ts: Tn.Turns(), +f: Nat, +ds: List<&2, Bk.Def>, +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> Data:
   +es = En.Edits.of(us, En.Last.homes(la), hs, En.Last.changes(la), Nil{})
   +g = G.Reg.edits(es, Tn.Turns.homes(ts))
-  K.P2(E.Fair(es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), K.P2(Tn.Odd(g, En.Edits.odd(es, En.Last.odd(la))), Stay(g, En.Last{l, hs, k, ss, os, En.Picked.empty()}, st))))
+  K.P2(E.Fair(es, Tn.Turns.homes(ts)), K.P2(Program(g, hs, ss, f, ds), K.P2(Tn.Odd(g, En.Edits.odd(es, En.Last.odd(la))), Stay(g, Co.Last{l, hs, k, ss, os, En.Picked.empty()}, st))))
 
 # LAW: whatever the search proposes (js, ps), it is the program when it passes the test
 law a_tested_program:

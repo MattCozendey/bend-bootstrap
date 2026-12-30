@@ -13,7 +13,7 @@ import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Solver/Core/shelf.bend as Sh
 import ../../../Solver/Core/small.bend as Sb
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ../../../Book/Same/impl.bend as Se
 import ./same.bend as Sm
 import ../../../Book/Same/proof.bend as Ps

@@ -6,7 +6,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 
 # Bools
 # -----

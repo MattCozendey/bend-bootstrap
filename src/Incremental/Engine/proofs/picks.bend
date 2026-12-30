@@ -13,6 +13,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Shared/proofs/kit.bend as Kt
 import ../impl.bend as Eg
+import ../core.bend as Co
 import ./sets.bend as St
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/Wasm/Object/impl.bend as Ob
@@ -31,7 +32,7 @@ def and.no.r(a: Bool, -b: Bool, h: {b == False{} : Bool}) -> {Bool.and(a, b) == 
     case False{}:
       {==}
 
-def misses.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +i: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, i) == b : Bool}, n: {Bool.or(b, Eg.Names.has(rest, i)) == True{} : Bool}, h: {Eg.Picked.has(cs, i) == True{} : Bool},
+def misses.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, i) == b : Bool}, n: {Bool.or(b, Eg.Names.has(rest, i)) == True{} : Bool}, h: {Eg.Picked.has(cs, i) == True{} : Bool},
   next: St.In(rest, i) -> {Eg.Picked.misses(rest, cs) == False{} : Bool}) -> {Eg.Picked.misses(Con{j, rest}, cs) == False{} : Bool}:
   match b:
     case True{}:
@@ -42,7 +43,7 @@ def misses.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +
       and.no.r(Bool.not(Eg.Picked.has(cs, j)), Eg.Picked.misses(rest, cs), next(n))
 
 # FACT: cs does not miss names one of which it has
-def misses.no(xs: Names(), +cs: Eg.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, i), +h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Picked.misses(xs, cs) == False{} : Bool}:
+def misses.no(xs: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, i), +h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Picked.misses(xs, cs) == False{} : Bool}:
   match xs:
     case Nil{}:
       K.ff({True{} == False{} : Bool}, n)
@@ -50,7 +51,7 @@ def misses.no(xs: Names(), +cs: Eg.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, 
       misses.if(Sd.Name.is_eq(j, i), j, rest, cs, i, {==}, n, h, x => misses.no(rest, cs, i, x, h))
 
 # FACT: what cs misses is not in it
-def misses.out(b: Bool, +xs: Names(), +cs: Eg.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, i), m: {Eg.Picked.misses(xs, cs) == True{} : Bool}, e: {Eg.Picked.has(cs, i) == b : Bool}) -> {b == False{} : Bool}:
+def misses.out(b: Bool, +xs: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, i), m: {Eg.Picked.misses(xs, cs) == True{} : Bool}, e: {Eg.Picked.has(cs, i) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
@@ -60,40 +61,40 @@ def misses.out(b: Bool, +xs: Names(), +cs: Eg.Picked, +i: List<&2, Word(8n)>, n:
 # Picked with a condition
 # -----------------------
 
-def unless.good(no: Bool, +k: List<&2, Word(8n)>, +s: Eg.Picked, +g: St.Good(s)) -> St.Good(Eg.Picked.unless(no, k, s)):
+def unless.good(no: Bool, +k: List<&2, Word(8n)>, +s: Co.Picked, +g: St.Good(s)) -> St.Good(Eg.Picked.unless(no, k, s)):
   match no:
     case True{}:
       g
     case False{}:
       St.add.good(k, s, g)
 
-def unless.keep(no: Bool, +j: List<&2, Word(8n)>, +s: Eg.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Picked.unless(no, j, s)), k):
+def unless.keep(no: Bool, +j: List<&2, Word(8n)>, +s: Co.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Picked.unless(no, j, s)), k):
   match no:
     case True{}:
       h
     case False{}:
       St.add.keep(j, s, k, h)
 
-def unless.here(no: Bool, +k: List<&2, Word(8n)>, +s: Eg.Picked, +g: St.Good(s), n: {no == False{} : Bool}) -> St.In(Eg.Picked.names(Eg.Picked.unless(no, k, s)), k):
+def unless.here(no: Bool, +k: List<&2, Word(8n)>, +s: Co.Picked, +g: St.Good(s), n: {no == False{} : Bool}) -> St.In(Eg.Picked.names(Eg.Picked.unless(no, k, s)), k):
   match no:
     case True{}:
       K.ft(St.In(Eg.Picked.names(s), k), n)
     case False{}:
       St.add.here(k, s, g)
 
-def add.other.if(b: Bool, +j: List<&2, Word(8n)>, s: Eg.Picked, +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.if(b, j, s)), k):
+def add.other.if(b: Bool, +j: List<&2, Word(8n)>, s: Co.Picked, +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.if(b, j, s)), k):
   match b s:
-    case True{} Eg.Picked{_, _}:
+    case True{} Co.Picked{_, _}:
       o
-    case False{} Eg.Picked{+ks, _}:
+    case False{} Co.Picked{+ks, _}:
       %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, n) : {Bool.or(_, Eg.Names.has(ks, k)) == False{} : Bool}
       o
 
 # another name than j is not put in
-def add.other(+j: List<&2, Word(8n)>, +s: Eg.Picked, +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.add(j, s)), k):
+def add.other(+j: List<&2, Word(8n)>, +s: Co.Picked, +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.add(j, s)), k):
   add.other.if(Eg.Picked.has(s, j), j, s, k, n, o)
 
-def unless.other(no: Bool, +j: List<&2, Word(8n)>, +s: Eg.Picked, +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.unless(no, j, s)), k):
+def unless.other(no: Bool, +j: List<&2, Word(8n)>, +s: Co.Picked, +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.unless(no, j, s)), k):
   match no:
     case True{}:
       o
@@ -107,21 +108,21 @@ def unless.other(no: Bool, +j: List<&2, Word(8n)>, +s: Eg.Picked, +k: List<&2, W
 def Looks(+ds: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Names():
   Eg.Prims.names(ds, k)
 
-def looks.good(ks: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +g: St.Good(s)) -> St.Good(Eg.Picked.looks(ks, cs, ds, s)):
+def looks.good(ks: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +g: St.Good(s)) -> St.Good(Eg.Picked.looks(ks, cs, ds, s)):
   match ks:
     case Nil{}:
       g
     case Con{+k, +rest}:
       looks.good(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Looks(ds, k), cs), k, s), unless.good(Eg.Picked.misses(Looks(ds, k), cs), k, s, g))
 
-def looks.keep(js: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Picked.looks(js, cs, ds, s)), k):
+def looks.keep(js: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Picked.looks(js, cs, ds, s)), k):
   match js:
     case Nil{}:
       h
     case Con{+j, +rest}:
       looks.keep(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Looks(ds, j), cs), j, s), k, unless.keep(Eg.Picked.misses(Looks(ds, j), cs), j, s, k, h))
 
-def looks.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, n: {Eg.Picked.misses(Looks(ds, k), cs) == False{} : Bool},
+def looks.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, n: {Eg.Picked.misses(Looks(ds, k), cs) == False{} : Bool},
   next: St.In(rest, k) -> St.In(Eg.Picked.names(Eg.Picked.looks(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Looks(ds, j), cs), j, s))), k)) -> St.In(Eg.Picked.names(Eg.Picked.looks(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Looks(ds, j), cs), j, s))), k):
   match b:
     case True{}:
@@ -131,14 +132,14 @@ def looks.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +d
       next(i)
 
 # FACT: a def of ks that asks for a name of cs is put in
-def looks.here(ks: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), i: St.In(ks, k), +n: {Eg.Picked.misses(Looks(ds, k), cs) == False{} : Bool}) -> St.In(Eg.Picked.names(Eg.Picked.looks(ks, cs, ds, s)), k):
+def looks.here(ks: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), i: St.In(ks, k), +n: {Eg.Picked.misses(Looks(ds, k), cs) == False{} : Bool}) -> St.In(Eg.Picked.names(Eg.Picked.looks(ks, cs, ds, s)), k):
   match ks:
     case Nil{}:
       K.ff(St.In(Eg.Picked.names(s), k), i)
     case Con{+j, +rest}:
       looks.if(Sd.Name.is_eq(j, k), j, rest, cs, ds, s, k, g, {==}, i, n, x => looks.here(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Looks(ds, j), cs), j, s), k, unless.good(Eg.Picked.misses(Looks(ds, j), cs), j, s, g), x, n))
 
-def looks.miss.if(b: Bool, +j: List<&2, Word(8n)>, +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Picked.misses(Looks(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.unless(Eg.Picked.misses(Looks(ds, j), cs), j, s)), k):
+def looks.miss.if(b: Bool, +j: List<&2, Word(8n)>, +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Picked.misses(Looks(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.unless(Eg.Picked.misses(Looks(ds, j), cs), j, s)), k):
   match b:
     case True{}:
       %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.Out(Eg.Picked.names(Eg.Picked.unless(Eg.Picked.misses(Looks(ds, _), cs), _, s)), k)
@@ -148,7 +149,7 @@ def looks.miss.if(b: Bool, +j: List<&2, Word(8n)>, +cs: Eg.Picked, +ds: Nm.Trie<
       unless.other(Eg.Picked.misses(Looks(ds, j), cs), j, s, k, e, o)
 
 # FACT: a def that asks for no name of cs is not put in
-def looks.miss(js: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +m: {Eg.Picked.misses(Looks(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.looks(js, cs, ds, s)), k):
+def looks.miss(js: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, +m: {Eg.Picked.misses(Looks(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.looks(js, cs, ds, s)), k):
   match js:
     case Nil{}:
       o
@@ -162,21 +163,21 @@ def looks.miss(js: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked,
 def Calls(+ds: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Names():
   Eg.Def.names(Nm.Trie.get(Bk.Def, k, ds))
 
-def calls.good(ks: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +g: St.Good(s)) -> St.Good(Eg.Picked.calls(ks, cs, ds, s)):
+def calls.good(ks: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +g: St.Good(s)) -> St.Good(Eg.Picked.calls(ks, cs, ds, s)):
   match ks:
     case Nil{}:
       g
     case Con{+k, +rest}:
       calls.good(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Calls(ds, k), cs), k, s), unless.good(Eg.Picked.misses(Calls(ds, k), cs), k, s, g))
 
-def calls.keep(js: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Picked.calls(js, cs, ds, s)), k):
+def calls.keep(js: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(s), k)) -> St.In(Eg.Picked.names(Eg.Picked.calls(js, cs, ds, s)), k):
   match js:
     case Nil{}:
       h
     case Con{+j, +rest}:
       calls.keep(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Calls(ds, j), cs), j, s), k, unless.keep(Eg.Picked.misses(Calls(ds, j), cs), j, s, k, h))
 
-def calls.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, n: {Eg.Picked.misses(Calls(ds, k), cs) == False{} : Bool},
+def calls.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, n: {Eg.Picked.misses(Calls(ds, k), cs) == False{} : Bool},
   next: St.In(rest, k) -> St.In(Eg.Picked.names(Eg.Picked.calls(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Calls(ds, j), cs), j, s))), k)) -> St.In(Eg.Picked.names(Eg.Picked.calls(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Calls(ds, j), cs), j, s))), k):
   match b:
     case True{}:
@@ -186,14 +187,14 @@ def calls.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +d
       next(i)
 
 # FACT: a def of ks that asks for a name of cs is put in
-def calls.here(ks: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), i: St.In(ks, k), +n: {Eg.Picked.misses(Calls(ds, k), cs) == False{} : Bool}) -> St.In(Eg.Picked.names(Eg.Picked.calls(ks, cs, ds, s)), k):
+def calls.here(ks: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, +g: St.Good(s), i: St.In(ks, k), +n: {Eg.Picked.misses(Calls(ds, k), cs) == False{} : Bool}) -> St.In(Eg.Picked.names(Eg.Picked.calls(ks, cs, ds, s)), k):
   match ks:
     case Nil{}:
       K.ff(St.In(Eg.Picked.names(s), k), i)
     case Con{+j, +rest}:
       calls.if(Sd.Name.is_eq(j, k), j, rest, cs, ds, s, k, g, {==}, i, n, x => calls.here(rest, cs, ds, Eg.Picked.unless(Eg.Picked.misses(Calls(ds, j), cs), j, s), k, unless.good(Eg.Picked.misses(Calls(ds, j), cs), j, s, g), x, n))
 
-def calls.miss.if(b: Bool, +j: List<&2, Word(8n)>, +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Picked.misses(Calls(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.unless(Eg.Picked.misses(Calls(ds, j), cs), j, s)), k):
+def calls.miss.if(b: Bool, +j: List<&2, Word(8n)>, +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Picked.misses(Calls(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.unless(Eg.Picked.misses(Calls(ds, j), cs), j, s)), k):
   match b:
     case True{}:
       %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.Out(Eg.Picked.names(Eg.Picked.unless(Eg.Picked.misses(Calls(ds, _), cs), _, s)), k)
@@ -203,7 +204,7 @@ def calls.miss.if(b: Bool, +j: List<&2, Word(8n)>, +cs: Eg.Picked, +ds: Nm.Trie<
       unless.other(Eg.Picked.misses(Calls(ds, j), cs), j, s, k, e, o)
 
 # FACT: a def that asks for no name of cs is not put in
-def calls.miss(js: Names(), +cs: Eg.Picked, +ds: Nm.Trie<Bk.Def>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +m: {Eg.Picked.misses(Calls(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.calls(js, cs, ds, s)), k):
+def calls.miss(js: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +k: List<&2, Word(8n)>, +m: {Eg.Picked.misses(Calls(ds, k), cs) == True{} : Bool}, o: St.Out(Eg.Picked.names(s), k)) -> St.Out(Eg.Picked.names(Eg.Picked.calls(js, cs, ds, s)), k):
   match js:
     case Nil{}:
       o
@@ -227,40 +228,40 @@ def hit.first(b: Bool, +k: List<&2, Word(8n)>, +ks: Names(), h: {b == True{} : B
     case False{}:
       K.ff(St.In(ks, k), h)
 
-def hit.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Eg.Picked, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, h: {Eg.Entry.hit(Nm.Trie.get(Eg.Entry, k, es), cs) == True{} : Bool},
+def hit.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, h: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == True{} : Bool},
   next: St.In(rest, k) -> St.In(Eg.Names.hit(rest, cs, es), k)) -> St.In(Eg.Names.hit(Con{j, rest}, cs, es), k):
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.In(Eg.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, _, es), cs), _, Eg.Names.hit(rest, cs, es)), k)
-      hit.first(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, k, es), cs), k, Eg.Names.hit(rest, cs, es), h)
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.In(Eg.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, _, es), cs), _, Eg.Names.hit(rest, cs, es)), k)
+      hit.first(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs), k, Eg.Names.hit(rest, cs, es), h)
     case False{}:
-      hit.put(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, j, es), cs), j, Eg.Names.hit(rest, cs, es), k, next(i))
+      hit.put(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, Eg.Names.hit(rest, cs, es), k, next(i))
 
 # FACT: a def of ks with an object that comes from a name of cs goes
-def hit.here(ks: Names(), +cs: Eg.Picked, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, i: St.In(ks, k), +h: {Eg.Entry.hit(Nm.Trie.get(Eg.Entry, k, es), cs) == True{} : Bool}) -> St.In(Eg.Names.hit(ks, cs, es), k):
+def hit.here(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, i: St.In(ks, k), +h: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == True{} : Bool}) -> St.In(Eg.Names.hit(ks, cs, es), k):
   match ks:
     case Nil{}:
       K.ff(St.In(Nil{}, k), i)
     case Con{+j, +rest}:
       hit.if(Sd.Name.is_eq(j, k), j, rest, cs, es, k, {==}, i, h, x => hit.here(rest, cs, es, k, x, h))
 
-def out.hit(+o: Wk.Out<Ob.Obj>, +cs: Eg.Picked, +i: List<&2, Word(8n)>, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Out.hit(Some{o}, cs) == True{} : Bool}:
+def out.hit(+o: Wk.Out<Ob.Obj>, +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Out.hit(Some{o}, cs) == True{} : Bool}:
   %Equal.sym(Bool, Eg.Picked.misses(Wk.Out.names(Ob.Obj, o), cs), False{}, misses.no(Wk.Out.names(Ob.Obj, o), cs, i, n, h)) : {Bool.not(_) == True{} : Bool}
   {==}
 
-def three(c: Maybe<&2, Wk.Out<Ob.Obj>>, v: Maybe<&2, Wk.Out<Ob.Obj>>, t: Maybe<&2, Wk.Out<Ob.Obj>>, +cs: Eg.Picked) -> Bool:
+def three(c: Maybe<&2, Wk.Out<Ob.Obj>>, v: Maybe<&2, Wk.Out<Ob.Obj>>, t: Maybe<&2, Wk.Out<Ob.Obj>>, +cs: Co.Picked) -> Bool:
   Bool.or(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs))
 
 # FACT: an entry with an object that comes from a name of cs
-def entry.hit(e: Maybe<&2, Eg.Entry>, s: Nt.Side, +o: Wk.Out<Ob.Obj>, +cs: Eg.Picked, +i: List<&2, Word(8n)>, eo: {Eg.Entry.out(e, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Entry.hit(e, cs) == True{} : Bool}:
+def entry.hit(e: Maybe<&2, Co.Entry<Ob.Obj>>, s: Nt.Side, +o: Wk.Out<Ob.Obj>, +cs: Co.Picked, +i: List<&2, Word(8n)>, eo: {Eg.Entry.out(e, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Entry.hit(e, cs) == True{} : Bool}:
   match e s:
-    case Some{Eg.Entry{_, +c, +v, +t}} Nt.Side.call{}:
+    case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.call{}:
       %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, c, Some{o}, eo) : {three(_, v, t, cs) == True{} : Bool}
       St.or.l(Bool.or(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs), St.or.l(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs), out.hit(o, cs, i, n, h)))
-    case Some{Eg.Entry{_, +c, +v, +t}} Nt.Side.value{}:
+    case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.value{}:
       %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, v, Some{o}, eo) : {three(c, _, t, cs) == True{} : Bool}
       St.or.l(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs)), Eg.Out.hit(t, cs), St.or.r(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h)))
-    case Some{Eg.Entry{_, +c, +v, +t}} Nt.Side.tree{}:
+    case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.tree{}:
       %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, t, Some{o}, eo) : {three(c, v, _, cs) == True{} : Bool}
       St.or.r(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h))
     case None{} _:
@@ -275,31 +276,31 @@ def hit.other(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +k: List<&2, Word(8
       o
 
 # a def that does not use the names does not go
-def hit.out(ks: Names(), +cs: Eg.Picked, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Eg.Names.hit(ks, cs, es), k):
+def hit.out(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Eg.Names.hit(ks, cs, es), k):
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      hit.other(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, j, es), cs), j, Eg.Names.hit(rest, cs, es), k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), hit.out(rest, cs, es, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)))
+      hit.other(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, Eg.Names.hit(rest, cs, es), k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), hit.out(rest, cs, es, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)))
 
-def dropped.out(wide: Bool, +ks: Names(), +cs: Names(), +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Eg.Names.dropped(wide, ks, cs, es), k):
+def dropped.out(wide: Bool, +ks: Names(), +cs: Names(), +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Eg.Names.dropped(wide, ks, cs, es), k):
   match wide:
     case False{}:
       o
     case True{}:
       hit.out(ks, Eg.Picked.of(cs), es, k, o)
 
-def hit.miss.if(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +cs: Eg.Picked, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Entry.hit(Nm.Trie.get(Eg.Entry, k, es), cs) == False{} : Bool}, o: St.Out(ks, k)) -> St.Out(Eg.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, j, es), cs), j, ks), k):
+def hit.miss.if(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == False{} : Bool}, o: St.Out(ks, k)) -> St.Out(Eg.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, ks), k):
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.Out(Eg.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, _, es), cs), _, ks), k)
-      %Equal.sym(Bool, Eg.Entry.hit(Nm.Trie.get(Eg.Entry, k, es), cs), False{}, m) : St.Out(Eg.Names.hit.if(_, k, ks), k)
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.Out(Eg.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, _, es), cs), _, ks), k)
+      %Equal.sym(Bool, Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs), False{}, m) : St.Out(Eg.Names.hit.if(_, k, ks), k)
       o
     case False{}:
-      hit.other(Eg.Entry.hit(Nm.Trie.get(Eg.Entry, j, es), cs), j, ks, k, e, o)
+      hit.other(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, ks, k, e, o)
 
 # FACT: a def without such an object stays
-def hit.miss(ks: Names(), +cs: Eg.Picked, +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +m: {Eg.Entry.hit(Nm.Trie.get(Eg.Entry, k, es), cs) == False{} : Bool}) -> St.Out(Eg.Names.hit(ks, cs, es), k):
+def hit.miss(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +m: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == False{} : Bool}) -> St.Out(Eg.Names.hit(ks, cs, es), k):
   match ks:
     case Nil{}:
       {==}

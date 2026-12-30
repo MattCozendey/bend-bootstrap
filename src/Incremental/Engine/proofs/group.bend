@@ -17,7 +17,7 @@ import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/scope_run.bend as Srn
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ./sets.bend as St
 import ./picks.bend as Pk
 import ../../../Compiler/Prims/proofs/rn_name.bend as Rn

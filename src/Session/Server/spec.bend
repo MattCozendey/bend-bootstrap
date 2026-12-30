@@ -17,6 +17,7 @@ import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
+import ./core.bend as Sc
 import ../../Targets/Wasm/Build/impl.bend as Bui
 import ../../Targets/shared/walk.bend as Wk
 import ../../Targets/Wasm/Build/spec.bend as BuiSpec
@@ -54,13 +55,13 @@ def Book.loaded(b: Maybe<Book()>, ds: Book()) -> Book():
       ds
 
 # the book after the command c, when it was ds
-def Cmd.book(c: Sv.Cmd, ds: Book()) -> Book():
+def Cmd.book(c: Sc.Cmd, ds: Book()) -> Book():
   match c:
-    case Sv.Cmd.load{p}:
+    case Sc.Cmd.load{p}:
       Book.loaded(Bk.Book.read(p), ds)
-    case Sv.Cmd.upsert{p}:
+    case Sc.Cmd.upsert{p}:
       Book.upserted(Bk.Book.read(p), ds)
-    case Sv.Cmd.remove{k}:
+    case Sc.Cmd.remove{k}:
       Inc.Book.apply_deltas(ds, [Inc.DefDelta.remove{k}])
     case _:
       ds
@@ -73,9 +74,9 @@ def Requests.book(qs: List<&2, Bytes()>, ds: Book()) -> Book():
     case Con{q, rest}:
       Requests.book(rest, Cmd.book(Sv.Cmd.read(q), ds))
 
-def Cmd.is_compile(c: Sv.Cmd) -> Bool:
+def Cmd.is_compile(c: Sc.Cmd) -> Bool:
   match c:
-    case Sv.Cmd.compile{}:
+    case Sc.Cmd.compile{}:
       True{}
     case _:
       False{}
@@ -103,15 +104,15 @@ def Next() -> Bytes():
 
 # what the host of the session l gets when it sends the requests qs: a reply for each, which
 # is empty when the session has ended before it
-def Live.replies(qs: List<&2, Bytes()>, l: Sv.Live) -> List<&2, Bytes()>:
+def Live.replies(qs: List<&2, Bytes()>, l: Sc.Live) -> List<&2, Bytes()>:
   match qs l:
-    case Con{q, rest} Sv.Do{r, k}:
+    case Con{q, rest} Sc.Do{r, k}:
       Con{r, Live.replies(rest, k(q))}
-    case Con{_, rest} Sv.End{}:
-      Con{Nil{}, Live.replies(rest, Sv.End{})}
-    case Nil{} Sv.Do{r, _}:
+    case Con{_, rest} Sc.End{}:
+      Con{Nil{}, Live.replies(rest, Sc.End{})}
+    case Nil{} Sc.Do{r, _}:
       [r]
-    case Nil{} Sv.End{}:
+    case Nil{} Sc.End{}:
       [Nil{}]
 
 # those of a new server. t: how many requests it takes at all
@@ -213,9 +214,9 @@ law a_client_has_the_fresh_module:
   for small: {Replies.are_small(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
   {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bui.Book.build(Bui.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
 
-def Cmd.is_halt(c: Sv.Cmd) -> Bool:
+def Cmd.is_halt(c: Sc.Cmd) -> Bool:
   match c:
-    case Sv.Cmd.halt{}:
+    case Sc.Cmd.halt{}:
       True{}
     case _:
       False{}
@@ -287,11 +288,11 @@ def Log(value: Bool, k: List<&2, Word(8n)>) -> Bytes():
   Con{Letter(71), Con{Letter(Side.letter(value)), k}}
 
 # whether the requests only ask for parts or logs
-def Cmd.is_quiet(c: Sv.Cmd) -> Bool:
+def Cmd.is_quiet(c: Sc.Cmd) -> Bool:
   match c:
-    case Sv.Cmd.next{}:
+    case Sc.Cmd.next{}:
       True{}
-    case Sv.Cmd.log{_, _}:
+    case Sc.Cmd.log{_, _}:
       True{}
     case _:
       False{}
@@ -314,8 +315,8 @@ def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: 
     Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
       Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
         Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
-          {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
-    Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+          {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
 
 # the requests before, then C, then the requests quiet, and then G for one side of the def k
 def Requests.log(before: List<&2, Bytes()>, quiet: List<&2, Bytes()>, value: Bool, k: List<&2, Word(8n)>) -> List<&2, Bytes()>:
@@ -428,5 +429,5 @@ law an_untouched_group_is_not_optimized_again:
   for +edits: List<&2, Bytes()>
   for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
   exs ms: List<&2, Sv.Made>
-  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
   {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}

@@ -14,6 +14,7 @@ import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../impl.bend as En
+import ../core.bend as Co
 import ../spec.bend as Sp
 import ./ops.bend as Op
 import ./turns.bend as Tn
@@ -73,7 +74,7 @@ def fresh.of(w: Wk.Walk<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), +c: Op.Op
       (+e, r2) = r1
       (+fair, r3) = r2
       (+prog, had) = r3
-      (Op.asks(as, c), (En.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(xs, hs, Nil{}))), hs, k, Ob.Obj.homes(rt, Nil{}), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), En.Picked.empty()}, (Tn.Turn{rt, Bui.Edits.new(xs, hs, Nil{}), En.Engine.users(st), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{})}, (Nil{},
+      (Op.asks(as, c), (Co.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(xs, hs, Nil{}))), hs, k, Ob.Obj.homes(rt, Nil{}), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), En.Picked.empty()}, (Tn.Turn{rt, Bui.Edits.new(xs, hs, Nil{}), En.Engine.users(st), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{})}, (Nil{},
         Of.out(n, h, ds, ts, Op.asks(as, c), Nil{}, Lk.Linked.empty(), rt, Bui.Edits.new(xs, hs, Nil{}), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), hs, k, Ob.Obj.homes(rt, Nil{}), st, none.linked(), {==}, e, Equal.trans(List<&2, Bk.Def>, Op.book(Op.asks(as, c)), Op.book(c), Op.book(h), Op.asks.book(as, c), eb), Unit{}, er, asks.more(as, c, h, ec),
           new.good(Nil{}, Bui.Edits.new(xs, hs, Nil{}), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), hs, k, n, Op.asks(as, c), ds, asks.same(as, c, ds, same), rt, fair, Unit{}, Unit{}, prog, Nw.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}, Nil{}, Unit{}), had))))))
 

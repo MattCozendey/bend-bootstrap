@@ -23,6 +23,7 @@ import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ../core.bend as Co
 import ../spec.bend as Sp
 import ./sets.bend as St
 import ./ops.bend as Op
@@ -102,10 +103,10 @@ def Old(+c: Cx) -> En.Engine:
 def New(+c: Cx) -> En.Engine:
   Op.run(Op.asks(Asks(c), Ops(c)), Seed(c))
 
-def Last(+c: Cx) -> En.Last:
+def Last(+c: Cx) -> Co.Last<Ob.Obj, Lk.Linked>:
   En.Engine.last(Old(c))
 
-def Marks(+c: Cx) -> En.Picked:
+def Marks(+c: Cx) -> Co.Picked:
   En.Last.changes(Last(c))
 
 # the homes that were looked at, and the tables before and now
@@ -143,19 +144,19 @@ def given.fine(+c: Cx, g: Given(c)) -> T(En.Homes.are_program(Us(c), Hs(c), Was(
   (_, (_, a)) = g
   a
 
-def kept.good(-t: Tn.Turn, -r: Tn.Turns(), -la: En.Last, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> St.Good(En.Last.changes(la)):
+def kept.good(-t: Tn.Turn, -r: Tn.Turns(), -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> St.Good(En.Last.changes(la)):
   (_, (_, (_, (_, (a, _))))) = k
   a
 
-def kept.table(-t: Tn.Turn, -r: Tn.Turns(), -la: En.Last, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> La.Table(En.Last.homes(la), Tn.Turns.homes(Con{t, r})):
+def kept.table(-t: Tn.Turn, -r: Tn.Turns(), -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> La.Table(En.Last.homes(la), Tn.Turns.homes(Con{t, r})):
   (_, (_, (_, (_, (_, (a, _)))))) = k
   a
 
-def kept.stay(-t: Tn.Turn, -r: Tn.Turns(), -la: En.Last, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> La.Stay(Tn.Turns.homes(Con{t, r}), la, st):
+def kept.stay(-t: Tn.Turn, -r: Tn.Turns(), -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> La.Stay(Tn.Turns.homes(Con{t, r}), la, st):
   (_, (_, (_, (_, (_, (_, a)))))) = k
   a
 
-def kept.odd(-t: Tn.Turn, -r: Tn.Turns(), -la: En.Last, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> Tn.Odd(Tn.Turns.homes(Con{t, r}), En.Last.odd(la)):
+def kept.odd(-t: Tn.Turn, -r: Tn.Turns(), -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, k: La.Kept.in(Con{t, r}, la, st)) -> Tn.Odd(Tn.Turns.homes(Con{t, r}), En.Last.odd(la)):
   (_, (_, (a, _))) = k
   a
 
@@ -190,7 +191,7 @@ def looked.fine(+c: Cx, g: Given(c)) -> T(En.Homes.are_fine(Us(c), Hs(c), Was(c)
 # A home of the last program
 # --------------------------
 
-def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +la: En.Last, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()},
+def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<&2, Nb.Part>, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => m)) == Some{o} : G.Obj()},
   a: La.Stays(i, q, la, st), more: ({G.Its(m) == Some{o} : G.Obj()} -> La.Stays(h, o, la, st))) -> La.Stays(h, o, la, st):
   match c:
     case LT{}:
@@ -202,7 +203,7 @@ def stay.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, -m: Maybe<
     case GT{}:
       more(e)
 
-def stay.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G.Obj()}, +la: En.Last, +st: En.Engine, s: La.Stay(gs, la, st)) -> La.Stays(h, o, la, st):
+def stay.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G.Obj()}, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, s: La.Stay(gs, la, st)) -> La.Stays(h, o, la, st):
   match gs:
     case Nil{}:
       K.none.some(Ob.Obj, La.Stays(h, o, la, st), o, e)
@@ -210,16 +211,16 @@ def stay.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : 
       (a, b) = s
       stay.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), la, st, {==}, e, a, x => stay.at(rest, h, o, x, la, st, b))
 
-def stays.seen(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, s: La.Stays(i, o, la, st)) -> {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la))) == Some{o} : G.Obj()}:
+def stays.seen(-i: Nt.Home, -o: Ob.Obj, -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, s: La.Stays(i, o, la, st)) -> {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la))) == Some{o} : G.Obj()}:
   (a, _) = s
   a
 
-def stays.held(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, s: La.Stays(i, o, la, st)) -> T(En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la)), i, En.Last.homes(la), En.Last.start(la))):
+def stays.held(-i: Nt.Home, -o: Ob.Obj, -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, s: La.Stays(i, o, la, st)) -> T(En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(la)), i, En.Last.homes(la), En.Last.start(la))):
   (_, (a, _)) = s
   a
 
 # what a home without a mark has
-def Quiet(+i: Nt.Home, +o: Ob.Obj, +la: En.Last, +st: En.Engine) -> Data:
+def Quiet(+i: Nt.Home, +o: Ob.Obj, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> Data:
   K.P2({En.Engine.object(i, st) == Some{o} : G.Obj()}, T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st))))
 
 def unless.no(b: Bool, -p: Data, e: F(b), h: La.Unless(b, p)) -> p:
@@ -229,7 +230,7 @@ def unless.no(b: Bool, -p: Data, e: F(b), h: La.Unless(b, p)) -> p:
     case False{}:
       h
 
-def stays.quiet(+i: Nt.Home, +o: Ob.Obj, +la: En.Last, +st: En.Engine, q: F(En.Picked.has(En.Last.changes(la), En.Home.name(i))), s: La.Stays(i, o, la, st)) -> Quiet(i, o, la, st):
+def stays.quiet(+i: Nt.Home, +o: Ob.Obj, +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, q: F(En.Picked.has(En.Last.changes(la), En.Home.name(i))), s: La.Stays(i, o, la, st)) -> Quiet(i, o, la, st):
   (_, (_, a)) = s
   unless.no(En.Picked.has(En.Last.changes(la), En.Home.name(i)), Quiet(i, o, la, st), q, a)
 
@@ -321,11 +322,11 @@ def object.asks(as: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +i: Nt.Home, +
 def old.quiet(+c: Cx, +i: Nt.Home, +g: Given(c), +d: T(E.Def.is(i)), +n: F(En.Homes.are_in(Us(c), i)), +s: Wk.Seen<Ob.Obj>, +o: Ob.Obj, +e: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)) == Some{s} : Maybe<&2, Wk.Seen<Ob.Obj>>}, eo: {Wk.Seen.obj(Ob.Obj, Some{s}) == Some{o} : G.Obj()}) -> Quiet(i, o, Last(c), Old(c)):
   stays.quiet(i, o, Last(c), Old(c), quiet(c, i, g, d, n), was.stays(c, i, g, s, o, Equal.trans(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Some{s}, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Hs(c)), Hm.Homes.get(Wk.Seen<Ob.Obj>, i, Was(c)), new.out(c, i, d, n)), e), eo))
 
-def quiet.object(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, q: Quiet(i, o, la, st)) -> {En.Engine.object(i, st) == Some{o} : G.Obj()}:
+def quiet.object(-i: Nt.Home, -o: Ob.Obj, -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, q: Quiet(i, o, la, st)) -> {En.Engine.object(i, st) == Some{o} : G.Obj()}:
   (a, _) = q
   a
 
-def quiet.there(-i: Nt.Home, -o: Ob.Obj, -la: En.Last, -st: En.Engine, q: Quiet(i, o, la, st)) -> T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st))):
+def quiet.there(-i: Nt.Home, -o: Ob.Obj, -la: Co.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, q: Quiet(i, o, la, st)) -> T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st))):
   (_, a) = q
   a
 
@@ -359,7 +360,7 @@ def got.object(i: Nt.Home, +st: En.Engine, +o: Ob.Obj, e: {En.Engine.object(i, s
     case Nt.Home.rt{}:
       e
     case Nt.Home.def{+s, +k}:
-      got.object.if(En.Entry.out(Nm.Trie.get(En.Entry, k, En.Engine.entries(st)), s), s, k, st, o, e)
+      got.object.if(En.Entry.out(Nm.Trie.get(Co.Entry<Ob.Obj>, k, En.Engine.entries(st)), s), s, k, st, o, e)
 
 # FACT: this object is the one of a fresh compile
 def compiled(+c: Cx, +i: Nt.Home, g: Given(c), +o: Ob.Obj, e: {En.Engine.object(i, New(c)) == Some{o} : G.Obj()}) -> {Obj(c, i) == Some{o} : G.Obj()}:

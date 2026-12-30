@@ -17,6 +17,7 @@ import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ../core.bend as Co
 import ./sets.bend as St
 import ./moves.bend as Mv
 import ./ops.bend as Op
@@ -62,7 +63,7 @@ def map.some(x: Maybe<&2, Wk.Out<Ob.Obj>>, -y: Maybe<&2, Wk.Out<Ob.Obj>>, +ob: O
 def move.with(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +ob: Ob.Obj,
   +e: {En.Engine.object(Nt.Home.def{s, k}, Op.run(h, n)) == Some{ob} : G.Obj()}, q: Sigma<&2, &2, Wk.Out<Ob.Obj>, o => {En.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}>) -> Present(Mv.Move.run(m, Op.run(h, n)), s, k):
   (+o, +eo) = q
-  (ob, (%Equal.sym(Maybe<&2, En.Entry>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), Gm.entry.stays(h, n, m, ks, cl, u, sq, k, i, s, o, eo)) : {Maybe.map(&2, Wk.Out<Ob.Obj>, Ob.Obj, x => Wk.Out.obj(Ob.Obj, x), En.Entry.out(_, s)) == Some{ob} : G.Obj()}; e))
+  (ob, (%Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), Gm.entry.stays(h, n, m, ks, cl, u, sq, k, i, s, o, eo)) : {Maybe.map(&2, Wk.Out<Ob.Obj>, Ob.Obj, x => Wk.Out.obj(Ob.Obj, x), En.Entry.out(_, s)) == Some{ob} : G.Obj()}; e))
 
 # FACT: and so does a move that leaves its group as it is, and what our solver says
 def present.move(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +ks: List<&2, List<&2, Word(8n)>>, +cl: Gr.Closed(ks, ks, En.Engine.defs(Op.run(h, n))), +u: Gm.Stay(ks, En.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))), +sq: {Ag.Same(m, Op.run(h, n)) == True{} : Bool}, +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, p: Present(Op.run(h, n), s, k)) ->
@@ -78,21 +79,21 @@ def absent(-G: Type, +st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>, e: {En
 # The end of a compile
 # --------------------
 
-def Ended(+st: En.Engine, +la: En.Last, pl: Bool) -> En.Engine:
+def Ended(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, pl: Bool) -> En.Engine:
   En.Engine.linked(En.Engine.with(st, la), pl)
 
-def object.ended(i: Nt.Home, st: En.Engine, -la: En.Last, -pl: Bool) -> {En.Engine.object(i, Ended(st, la, pl)) == En.Engine.object(i, st) : G.Obj()}:
+def object.ended(i: Nt.Home, st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {En.Engine.object(i, Ended(st, la, pl)) == En.Engine.object(i, st) : G.Obj()}:
   match i st:
     case Nt.Home.def{_, _} En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
     case Nt.Home.rt{} En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def present.ended(+st: En.Engine, +la: En.Last, +pl: Bool, +s: Nt.Side, +k: List<&2, Word(8n)>, p: Present(st, s, k)) -> Present(Ended(st, la, pl), s, k):
+def present.ended(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, +pl: Bool, +s: Nt.Side, +k: List<&2, Word(8n)>, p: Present(st, s, k)) -> Present(Ended(st, la, pl), s, k):
   (+o, e) = p
   (o, Equal.trans(G.Obj(), En.Engine.object(Nt.Home.def{s, k}, Ended(st, la, pl)), En.Engine.object(Nt.Home.def{s, k}, st), Some{o}, object.ended(Nt.Home.def{s, k}, st, la, pl), e))
 
-def had.ended(g: G.Reg(), +st: En.Engine, +la: En.Last, +pl: Bool, h: La.Had(g, st)) -> La.Had(g, Ended(st, la, pl)):
+def had.ended(g: G.Reg(), +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, +pl: Bool, h: La.Had(g, st)) -> La.Had(g, Ended(st, la, pl)):
   match g:
     case Nil{}:
       Unit{}
@@ -102,7 +103,7 @@ def had.ended(g: G.Reg(), +st: En.Engine, +la: En.Last, +pl: Bool, h: La.Had(g, 
 
 # the engine st1 after a compile of the engine of the operations h, whose book is ds
 def After(+st1: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>) -> Data:
-  Sigma<&2, &2, List<&2, Nt.Home>, as => Sigma<&2, &2, En.Last, la => Sigma<&2, &2, Bool, pl =>
+  Sigma<&2, &2, List<&2, Nt.Home>, as => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Bool, pl =>
     K.P2({st1 == Ended(Op.run(Op.asks(as, h), n), la, pl) : En.Engine}, La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(Op.asks(as, h), n)))>>>
 
 def Compiled.engine(c: En.Compiled) -> En.Engine:
@@ -117,7 +118,7 @@ def plain.engine(b: Bool, +s: Lk.Step, +st: En.Engine) -> {Compiled.engine(En.Co
     case False{}:
       {==}
 
-def after.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops(), +la: En.Last, +e1: {st == En.Engine.with(Op.run(g, n), la) : En.Engine}, a: La.Asked(n, h, ds, g)) -> After(Compiled.engine(En.Compiled.end(En.Compiled{qs, st, ok})), n, h, ds):
+def after.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +e1: {st == En.Engine.with(Op.run(g, n), la) : En.Engine}, a: La.Asked(n, h, ds, g)) -> After(Compiled.engine(En.Compiled.end(En.Compiled{qs, st, ok})), n, h, ds):
   match ok:
     case True{}:
       (q, d) = a
@@ -188,9 +189,9 @@ def had.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G
 # The sides that are made
 # -----------------------
 
-def Notes.now(nt: En.Notes) -> List<&2, Nt.Home>:
+def Notes.now(nt: Co.Notes) -> List<&2, Nt.Home>:
   match nt:
-    case En.Notes{_, _, now, _}:
+    case Co.Notes{_, _, now, _}:
       now
 
 def Now(st: En.Engine) -> List<&2, Nt.Home>:
@@ -199,26 +200,26 @@ def Now(st: En.Engine) -> List<&2, Nt.Home>:
 def Was(st: En.Engine) -> List<&2, Nt.Home>:
   En.Notes.was(En.Engine.notes(st))
 
-def was.ended(st: En.Engine, -la: En.Last, -pl: Bool) -> {Was(Ended(st, la, pl)) == Now(st) : List<&2, Nt.Home>}:
+def was.ended(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {Was(Ended(st, la, pl)) == Now(st) : List<&2, Nt.Home>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _, _}:
+    case En.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
       {==}
 
-def now.ended(st: En.Engine, -la: En.Last, -pl: Bool) -> {Now(Ended(st, la, pl)) == Nil{} : List<&2, Nt.Home>}:
+def now.ended(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {Now(Ended(st, la, pl)) == Nil{} : List<&2, Nt.Home>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _, _}:
+    case En.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
       {==}
 
 def now.move(+m: Mv.Move, +st: En.Engine) -> {Now(Mv.Move.run(m, st)) == Now(st) : List<&2, Nt.Home>}:
   {==}
 
-def notes.made(nt: En.Notes, +w: Bool, +h: Nt.Home) -> {Notes.now(En.Notes.made(nt, w, h)) == Con{h, Notes.now(nt)} : List<&2, Nt.Home>}:
+def notes.made(nt: Co.Notes, +w: Bool, +h: Nt.Home) -> {Notes.now(En.Notes.made(nt, w, h)) == Con{h, Notes.now(nt)} : List<&2, Nt.Home>}:
   match nt:
-    case En.Notes{_, _, _, _}:
+    case Co.Notes{_, _, _, _}:
       {==}
 
 # a side that is made comes into the list
-def now.of(+new: En.Picked, +w: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep.of(new, w, o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:
+def now.of(+new: Co.Picked, +w: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep.of(new, w, o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:
   notes.made(En.Engine.notes(st), w, Nt.Home.def{s, j})
 
 def now.keep(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: En.Engine) -> {Now(En.Engine.keep(o, s, j, st)) == Con{Nt.Home.def{s, j}, Now(st)} : List<&2, Nt.Home>}:

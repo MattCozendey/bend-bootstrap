@@ -16,6 +16,7 @@ import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ../core.bend as Ec
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
@@ -29,7 +30,7 @@ import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 
 # the users of the homes that a program names, when the engine has its objects
-def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, En.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):
+def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, Ec.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):
   match g:
     case Nil{}:
       Unit{}
@@ -41,11 +42,11 @@ def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Hm.Homes<Wk.
       (La.the_users(n, h, i, o, has), used(rest, n, h, l, hs, k, ss, os, y))
 
 # what the turns say of the last program la of the engine st
-def kept.linked(-t: Tn.Turn, -us: Tn.Turns(), -la: En.Last, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> {En.Last.linked(la) == Tn.Turns.linked(Con{t, us}) : Lk.Linked}:
+def kept.linked(-t: Tn.Turn, -us: Tn.Turns(), -la: Ec.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> {En.Last.linked(la) == Tn.Turns.linked(Con{t, us}) : Lk.Linked}:
   (r, _) = q
   r
 
-def kept.right(-t: Tn.Turn, -us: Tn.Turns(), -la: En.Last, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> Tn.Right(Con{t, us}):
+def kept.right(-t: Tn.Turn, -us: Tn.Turns(), -la: Ec.Last<Ob.Obj, Lk.Linked>, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> Tn.Right(Con{t, us}):
   (_, q1) = q
   (r, _) = q1
   r
@@ -55,7 +56,7 @@ def tested.of(+es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.S
   (fair, ((used(Of.Homes(es, Con{t, us}), n, g, Lk.Step.linked(Of.Step(rt, es, Con{t, us})), hs, k, Ob.Obj.homes(rt, Nil{}), os, stay), odd), (right, (prog, (odd, stay)))))
 
 # what turn_of.bend asks of a program that passed the test. js: the homes that were looked at
-def tested.good(+js: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +la: En.Last, +n: Op.Seed, +g: Op.Ops(), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +us: Tn.Turns(), +rt: Ob.Obj, +k: Nat, right: Tn.Right(Con{t, us}),
+def tested.good(+js: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +la: Ec.Last<Ob.Obj, Lk.Linked>, +n: Op.Seed, +g: Op.Ops(), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +us: Tn.Turns(), +rt: Ob.Obj, +k: Nat, right: Tn.Right(Con{t, us}),
   q: La.Tested(js, hs, Ob.Obj.homes(rt, Nil{}), la, Op.run(g, n), Con{t, us}, Op.Seed.fuel(n), ds, Lk.Step.linked(Of.Step(rt, En.Edits.of(js, En.Last.homes(la), hs, En.Last.changes(la), Nil{}), Con{t, us})), k, En.Edits.odd(En.Edits.of(js, En.Last.homes(la), hs, En.Last.changes(la), Nil{}), En.Last.odd(la)))) ->
   Of.Good(n, ds, Op.run(g, n), rt, En.Edits.of(js, En.Last.homes(la), hs, En.Last.changes(la), Nil{}), En.Edits.odd(En.Edits.of(js, En.Last.homes(la), hs, En.Last.changes(la), Nil{}), En.Last.odd(la)), hs, k, Con{t, us}):
   (fair, r1) = q
@@ -84,7 +85,7 @@ def tested(b: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.
       +os = En.Edits.odd(es, En.Last.odd(la))
       +ss = Ob.Obj.homes(rt, Nil{})
       +ts = {Con{t, us} : Tn.Turns()}
-      (g, (En.Last{Lk.Step.linked(Lk.Linked.step(En.Last.linked(la), rt, es)), hs, k, ss, os, En.Picked.empty()}, (Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, (ts,
+      (g, (Ec.Last{Lk.Step.linked(Lk.Linked.step(En.Last.linked(la), rt, es)), hs, k, ss, os, En.Picked.empty()}, (Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, (ts,
         Of.out(n, h, ds, ts, g, ts, En.Last.linked(la), rt, es, os, hs, k, ss, Op.run(g, n), kept.linked(t, us, la, Op.run(h, n), kept), {==}, {==}, Op.asks.book(as, h), {==}, er, (as, {==}),
           tested.good(js0, hs, la, n, g, ds, t, us, rt, k, kept.right(t, us, la, Op.run(h, n), kept),
             La.a_tested_program(n, h, ds, same, t, us, kept, as, js, ps, ss, fine, Lk.Step.linked(Of.Step(rt, es, ts)), k, os)))))))

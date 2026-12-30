@@ -16,6 +16,7 @@ import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ../core.bend as Co
 import ../spec.bend as Sp
 import ./moves.bend as Mv
 import ./ops.bend as Op
@@ -34,7 +35,7 @@ import ../../../Targets/shared/walk.bend as Wk
 def made.defs(+st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {En.Engine.defs(Op.Got.state(En.Engine.made(st, s, k))) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   Hi.made.rest(rt => ds => kn => ws => {ds == En.Engine.defs(st) : Nm.Trie<Bk.Def>}, s, k, st, {==})
 
-def last.defs(st: En.Engine, -pl: Bool, -la: En.Last) -> {En.Engine.defs(En.Engine.linked(En.Engine.with(st, la), pl)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
+def last.defs(st: En.Engine, -pl: Bool, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.defs(En.Engine.linked(En.Engine.with(st, la), pl)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:
     case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}

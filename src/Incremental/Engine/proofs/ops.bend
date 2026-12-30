@@ -14,6 +14,8 @@ import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../impl.bend as Inc
 import ../impl.bend as En
+import ../core.bend as Co
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../spec.bend as Sp
 import ./moves.bend as Mv
 import ../../../Targets/Wasm/Build/impl.bend as Bui
@@ -24,7 +26,7 @@ type Op is Data:
   # the engine was asked for the side s of the def k
   Op.made{s: Nt.Side, k: List<&2, Word(8n)>}
   # a compile ended with the program la; pl: it was too large
-  Op.last{pl: Bool, la: En.Last}
+  Op.last{pl: Bool, la: Co.Last<Ob.Obj, Lk.Linked>}
 
 def Ops() -> Data:
   List<&2, Op>

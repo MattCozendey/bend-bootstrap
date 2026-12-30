@@ -23,6 +23,8 @@ import ../../Incremental/Engine/proofs/ops.bend as Op
 import ../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../../Incremental/Engine/proofs/room.bend as Ro
 import ./impl.bend as Sv
+import ./core.bend as Sc
+import ../../Targets/Wasm/Link/impl.bend as Lk
 import ./spec.bend as Sp
 import ./proofs/after.bend as A
 import ./proofs/before.bend as B
@@ -39,7 +41,7 @@ import ../../Targets/Wasm/Build/impl.bend as Bui
 def open.is(+rt: Ob.Obj, +n: Nat) -> {Op.run(Nil{}, Op.Seed{n, rt}) == En.Engine.open(rt, n) : En.Engine}:
   {==}
 
-def server.is(+o: Bd.Own, +n: Nat) -> {Sv.Server{En.Engine.open(Bui.Own.runtime(o), n), 0, Nil{}} == Sv.Server.open(o, n) : Sv.Server}:
+def server.is(+o: Bd.Own, +n: Nat) -> {Sc.Server{En.Engine.open(Bui.Own.runtime(o), n), 0, Nil{}} == Sv.Server.open(o, n) : Sc.Server<En.Engine, Lk.Patch>}:
   {==}
 
 def replies.is(qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sv.Server.open(o, n)) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
@@ -50,10 +52,10 @@ def replies.is(qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, 
       {==}
 
 # FACT: the replies of a new server
-def new.is(+qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
-  %replies.is(qs, t, o, n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == _ : A.List.of()}
-  %server.is(o, n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == A.Answers(qs, t, _) : A.List.of()}
-  %open.is(Bui.Own.runtime(o), n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == A.Answers(qs, t, Sv.Server{_, 0, Nil{}}) : A.List.of()}
+def new.is(+qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
+  %replies.is(qs, t, o, n) : {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == _ : A.List.of()}
+  %server.is(o, n) : {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == A.Answers(qs, t, _) : A.List.of()}
+  %open.is(Bui.Own.runtime(o), n) : {A.Answers(qs, t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == A.Answers(qs, t, Sc.Server{_, 0, Nil{}}) : A.List.of()}
   {==}
 
 # FACT: how many requests a server takes after these does not change its replies to them. So the
@@ -95,9 +97,9 @@ def yes.of(+b: Bool, h: {b == True{} : Bool}) -> B.Yes(b):
 
 # FACT: before.good for a server with any seed
 def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed, +fs: List<&2, Nt.Fun>, +b: B.Base.of(s, fs), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
-  +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}))),
-  +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}})))) ->
-  {B.Module(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}), Nil{}) == Bui.Book.build(Op.Seed.runtime(s), Op.Seed.fuel(s), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}:
+  +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Nil{}}))),
+  +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Nil{}})))) ->
+  {B.Module(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Nil{}}), Nil{}) == Bui.Book.build(Op.Seed.runtime(s), Op.Seed.fuel(s), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}:
   B.before.good(before, t, after, s, fs, Nil{}, Nil{}, Nil{}, 0, Nil{}, Nil{}, b, ({==}, ({==}, Unit{})), once, done, small)
 
 # FACT: its statement in the words of the law
@@ -112,19 +114,19 @@ def good.words(+rs: A.List.of(), +n: Nat, +rt: Ob.Obj, +before: A.List.of(),
 
 # FACT: rs are the replies of a new server to these requests
 def asked.is(+before: A.List.of(), +after: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
-  {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})) : A.List.of()}:
-  %asks.is(before, after) : {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, _) : A.List.of()}
+  {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})) : A.List.of()}:
+  %asks.is(before, after) : {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, Bui.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, _) : A.List.of()}
   new.is(B.Asks(before, after), t, o, n)
 
 def good.new(+before: A.List.of(), +after: A.List.of(), +t: Nat, +n: Nat, +rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +b: B.Base.of(Op.Seed{n, rt}, fs), +rs: A.List.of(),
-  +a: {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}) == rs : A.List.of()},
+  +a: {A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}) == rs : A.List.of()},
   +once: {Sp.Requests.have_compile(after) == False{} : Bool}, +done: {Sp.Replies.are_done(rs) == True{} : Bool}, +small: {Sp.Replies.are_small(rs) == True{} : Bool}) ->
   {Sp.Client.module(rs) == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
   %a : {Sp.Client.module(_) == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  good.words(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), n, rt, before,
+  good.words(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), n, rt, before,
     good.any(before, after, t, Op.Seed{n, rt}, fs, b, once,
-      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_done(_)); yes.of(Sp.Replies.are_done(rs), done)),
-      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_small(_)); yes.of(Sp.Replies.are_small(rs), small))))
+      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_done(_)); yes.of(Sp.Replies.are_done(rs), done)),
+      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_small(_)); yes.of(Sp.Replies.are_small(rs), small))))
 
 # Laws
 # ----
@@ -154,11 +156,11 @@ def Sp.the_server_tells_the_log(o, n, t, before, on, quiet, only, value, k):
   +rt = Bui.Own.runtime(o)
   %serves.is(t, o, n, qs) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
   %new.is(qs, m, o, n) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
-  tells.as(Sp.Replies.last(A.Answers(qs, m, Sv.Server{Op.run(Nil{}, s), 0, Nil{}})), Op.Seed.runtime(s), rt, Op.Seed.fuel(s), n, b, Sp.Side.of(value), k, {==}, {==},
-    Q.all.told(before, quiet, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
+  tells.as(Sp.Replies.last(A.Answers(qs, m, Sc.Server{Op.run(Nil{}, s), 0, Nil{}})), Op.Seed.runtime(s), rt, Op.Seed.fuel(s), n, b, Sp.Side.of(value), k, {==}, {==},
+    Q.all.told(before, quiet, t, Sc.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
 
 def untouched.of(+l: Sp.Bytes(), +o: Bd.Own, +n: Nat, +ks: Sp.Names(), +b: Sp.Book(), q: U.Told(l, Op.Seed{n, Bui.Own.runtime(o)}, ks, b)) ->
-  Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sv.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, b), b) == True{} : Bool}>>:
+  Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sc.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, b), b) == True{} : Bool}>>:
   (ms, x) = q
   (told, new) = x
   (ms, (told, new))
@@ -170,4 +172,4 @@ def Sp.an_untouched_group_is_not_optimized_again(o, n, t, before, on, ks, apart,
   +b = Sp.Requests.book(before, Nil{})
   untouched.of(Sp.Replies.last(Sp.Server.serves(t, o, n, qs)), o, n, ks, b,
     (%new.is(qs, m, o, n) : U.Told(Sp.Replies.last(_), s, ks, b);
-     U.told(before, edits, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Ro.room(o), on, ks, apart, keep, (Nil{}, (Nil{}, ({==}, ({==}, {==})))), {==})))
+     U.told(before, edits, t, Sc.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Ro.room(o), on, ks, apart, keep, (Nil{}, (Nil{}, ({==}, ({==}, {==})))), {==})))

@@ -14,7 +14,7 @@ import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Compiler/Build/proofs/code.bend as Co
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ./sets.bend as St
 import ./same.bend as Sm
 import ../../../Book/Same/proof.bend as Ps

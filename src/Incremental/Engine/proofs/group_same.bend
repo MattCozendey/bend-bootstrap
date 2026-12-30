@@ -10,7 +10,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ../../../Book/Same/impl.bend as Sm
 import ./sets.bend as St
 import ./diff.bend as Df

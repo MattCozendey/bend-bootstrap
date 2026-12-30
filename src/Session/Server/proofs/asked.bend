@@ -24,6 +24,7 @@ import ../../../Incremental/Engine/proofs/laws.bend as La
 import ../../../Incremental/Engine/proofs/law_compile.bend as Lc
 import ../../../Incremental/Engine/proofs/law_steps.bend as Ls
 import ../impl.bend as Sv
+import ../core.bend as Sc
 import ../share.bend as Sh
 import ./share.bend as Ss
 import ../spec.bend as Sp
@@ -44,11 +45,11 @@ def F(b: Bool) -> Data: {b == False{} : Bool}
 def Goes(+st: En.Engine, +n: Op.Seed, +ds: Sp.Book()) -> Data:
   Sigma<&2, &2, Op.Ops(), g => Sigma<&2, &2, Tn.Turns(), us => K.P2({st == Op.run(g, n) : En.Engine}, K.P2(La.Kept(n, g, us), {Op.book(g) == ds : Sp.Book()}))>>
 
-def Server.engine(sv: Sv.Server) -> En.Engine:
+def Server.engine(sv: Sc.Server<En.Engine, Lk.Patch>) -> En.Engine:
   match sv:
-    case Sv.Server{st, _, _}: st
+    case Sc.Server{st, _, _}: st
 
-def Turn.engine(t: Sv.Turn, sv: Sv.Server) -> En.Engine:
+def Turn.engine(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, sv: Sc.Server<En.Engine, Lk.Patch>) -> En.Engine:
   Server.engine(Z.Turn.server(t, sv))
 
 def Move.book(m: Mv.Move, ds: Sp.Book()) -> Sp.Book():
@@ -68,13 +69,13 @@ def same.goes(+n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), kept: La.Kept(n, h, us
   (h, (us, ({==}, (kept, {==}))))
 
 # a part leaves the engine as it is
-def cut.engine(k: Sv.Cut, +st: En.Engine, +rev: U32, +sv: Sv.Server) -> {Turn.engine(Sv.Server.cut(k, st, rev), sv) == st : En.Engine}:
+def cut.engine(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.cut(k, st, rev), sv) == st : En.Engine}:
   match k:
-    case Sv.Cut{_, Nil{}}: {==}
-    case Sv.Cut{_, Con{_, _}}: {==}
+    case Sc.Cut{_, Nil{}}: {==}
+    case Sc.Cut{_, Con{_, _}}: {==}
 
 # the server has the engine of the compile
-def compiled.engine(c: En.Compiled, +ps: P.Patches(), +rev: U32, +sv: Sv.Server) -> {Turn.engine(Sv.Server.compiled(c, ps, rev), sv) == Lg.Compiled.engine(c) : En.Engine}:
+def compiled.engine(c: En.Compiled, +ps: P.Patches(), +rev: U32, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Turn.engine(Sv.Server.compiled(c, ps, rev), sv) == Lg.Compiled.engine(c) : En.Engine}:
   match c:
     case En.Compiled{+qs, +st, _}: cut.engine(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev, sv)
 
@@ -93,14 +94,14 @@ def compiled.goes(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), goo
 # Requests
 # --------
 
-def load.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +sv: Sv.Server, +ds: Sp.Book(),
+def load.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>, +ds: Sp.Book(),
   on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds))) ->
   P(Turn.engine(Sv.Server.load(b, st, rev, ps), sv), Sp.Book.loaded(b, ds)):
   match b:
     case Some{+es}: on_move(Mv.Move.load{es})
     case None{}: on_same
 
-def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +sv: Sv.Server, +ds: Sp.Book(),
+def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +sv: Sc.Server<En.Engine, Lk.Patch>, +ds: Sp.Book(),
   on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds))) ->
   P(Turn.engine(Sv.Server.upsert(b, st, rev, ps), sv), Sp.Book.upserted(b, ds)):
   match b:
@@ -110,50 +111,50 @@ def upsert.engine(-P: En.Engine -> Sp.Book() -> Type, b: Maybe<Sp.Book()>, +st: 
     case None{}: on_same
 
 # FACT: engine-level eliminator for any non-halt command
-def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sv.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +ds: Sp.Book(), no: F(Sp.Cmd.is_halt(k)),
+def step.engine(-P: En.Engine -> Sp.Book() -> Type, k: Sc.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +ds: Sp.Book(), no: F(Sp.Cmd.is_halt(k)),
   on_same: P(st, ds), on_move: @+m: Mv.Move -> P(Mv.Move.run(m, st), Move.book(m, ds)), on_compile: P(Lg.Compiled.engine(En.Engine.compile(st)), ds)) ->
-  P(Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, k), Sv.Server{st, rev, ps}), Sp.Cmd.book(k, ds)):
+  P(Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, k), Sc.Server{st, rev, ps}), Sp.Cmd.book(k, ds)):
   match k:
-    case Sv.Cmd.load{+p}:
-      %Ss.share.same(Bk.Book.read(p)) : P(Turn.engine(Sv.Server.load(Sh.Read.share(Bk.Book.read(p)), st, rev, ps), Sv.Server{st, rev, ps}), Sp.Book.loaded(_, ds))
-      load.engine(P, Sh.Read.share(Bk.Book.read(p)), st, rev, ps, Sv.Server{st, rev, ps}, ds, on_same, on_move)
-    case Sv.Cmd.upsert{+p}:
-      %Ss.share.same(Bk.Book.read(p)) : P(Turn.engine(Sv.Server.upsert(Sh.Read.share(Bk.Book.read(p)), st, rev, ps), Sv.Server{st, rev, ps}), Sp.Book.upserted(_, ds))
-      upsert.engine(P, Sh.Read.share(Bk.Book.read(p)), st, rev, ps, Sv.Server{st, rev, ps}, ds, on_same, on_move)
-    case Sv.Cmd.remove{+k0}: on_move(Mv.Move.edit{[Inc.DefDelta.remove{k0}]})
-    case Sv.Cmd.compile{}:
-      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sv.Server{st, rev, ps}), Lg.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sv.Server{st, rev, ps})) : P(_, ds)
+    case Sc.Cmd.load{+p}:
+      %Ss.share.same(Bk.Book.read(p)) : P(Turn.engine(Sv.Server.load(Sh.Read.share(Bk.Book.read(p)), st, rev, ps), Sc.Server{st, rev, ps}), Sp.Book.loaded(_, ds))
+      load.engine(P, Sh.Read.share(Bk.Book.read(p)), st, rev, ps, Sc.Server{st, rev, ps}, ds, on_same, on_move)
+    case Sc.Cmd.upsert{+p}:
+      %Ss.share.same(Bk.Book.read(p)) : P(Turn.engine(Sv.Server.upsert(Sh.Read.share(Bk.Book.read(p)), st, rev, ps), Sc.Server{st, rev, ps}), Sp.Book.upserted(_, ds))
+      upsert.engine(P, Sh.Read.share(Bk.Book.read(p)), st, rev, ps, Sc.Server{st, rev, ps}, ds, on_same, on_move)
+    case Sc.Cmd.remove{+k0}: on_move(Mv.Move.edit{[Inc.DefDelta.remove{k0}]})
+    case Sc.Cmd.compile{}:
+      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), Lg.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sc.Server{st, rev, ps})) : P(_, ds)
       on_compile
-    case Sv.Cmd.next{}:
-      %Equal.sym(En.Engine, Turn.engine(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev), Sv.Server{st, rev, ps}), st, cut.engine(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev, Sv.Server{st, rev, ps})) : P(_, ds)
+    case Sc.Cmd.next{}:
+      %Equal.sym(En.Engine, Turn.engine(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev), Sc.Server{st, rev, ps}), st, cut.engine(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev, Sc.Server{st, rev, ps})) : P(_, ds)
       on_same
-    case Sv.Cmd.log{_, _}: on_same
-    case Sv.Cmd.work{}: on_same
-    case Sv.Cmd.halt{}: K.ft(P(st, ds), no)
-    case Sv.Cmd.bad{}: on_same
+    case Sc.Cmd.log{_, _}: on_same
+    case Sc.Cmd.work{}: on_same
+    case Sc.Cmd.halt{}: K.ft(P(st, ds), no)
+    case Sc.Cmd.bad{}: on_same
 
 # FACT: any command but a halt
-def step.goes(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +room: Lc.Room(n), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k))) ->
-  Goes(Turn.engine(Sv.Server.step(Sv.Server{Op.run(h, n), rev, ps}, k), Sv.Server{Op.run(h, n), rev, ps}), n, Sp.Cmd.book(k, Op.book(h))):
+def step.goes(k: Sc.Cmd, +rev: U32, +ps: P.Patches(), +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +room: Lc.Room(n), +kept: La.Kept(n, h, us), no: F(Sp.Cmd.is_halt(k))) ->
+  Goes(Turn.engine(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k), Sc.Server{Op.run(h, n), rev, ps}), n, Sp.Cmd.book(k, Op.book(h))):
   step.engine(st2 => ds2 => Goes(st2, n, ds2), k, Op.run(h, n), rev, ps, Op.book(h), no,
     same.goes(n, h, us, kept),
     +m => move.goes(m, n, h, us, Move.book(m, Op.book(h)), kept, move.book.is(m, h)),
     compiled.goes(En.Engine.compile(Op.run(h, n)), n, h, Tn.Turns.pieces(us, Nil{}), Lc.compile.good(n, h, Op.book(h), us, Nil{}, room, Ls.same.refl(Op.book(h)), kept)))
 
 # the same for any server. k: the command
-def server.goes(sv: Sv.Server, +k: Sv.Cmd, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), no: F(Sp.Cmd.is_halt(k))) -> Goes(Turn.engine(Sv.Server.step(sv, k), sv), n, Sp.Cmd.book(k, ds)):
+def server.goes(sv: Sc.Server<En.Engine, Lk.Patch>, +k: Sc.Cmd, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), no: F(Sp.Cmd.is_halt(k))) -> Goes(Turn.engine(Sv.Server.step(sv, k), sv), n, Sp.Cmd.book(k, ds)):
   match sv:
-    case Sv.Server{+st, +rev, +ps}:
+    case Sc.Server{+st, +rev, +ps}:
       (+h, x) = g
       (+us, y) = x
       (e, z) = y
       (+kept, eb) = z
-      %eb : Goes(Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, k), Sv.Server{st, rev, ps}), n, Sp.Cmd.book(k, _))
-      %Equal.sym(En.Engine, st, Op.run(h, n), e) : Goes(Turn.engine(Sv.Server.step(Sv.Server{_, rev, ps}, k), Sv.Server{_, rev, ps}), n, Sp.Cmd.book(k, Op.book(h)))
+      %eb : Goes(Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, k), Sc.Server{st, rev, ps}), n, Sp.Cmd.book(k, _))
+      %Equal.sym(En.Engine, st, Op.run(h, n), e) : Goes(Turn.engine(Sv.Server.step(Sc.Server{_, rev, ps}, k), Sc.Server{_, rev, ps}), n, Sp.Cmd.book(k, Op.book(h)))
       step.goes(k, rev, ps, n, h, us, room, kept, no)
 
 # FACT: any requests but a halt
-def run.goes(xs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(xs))) -> Goes(Server.engine(Z.Run(xs, sv)), n, Sp.Requests.book(xs, ds)):
+def run.goes(xs: A.List.of(), +sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(xs))) -> Goes(Server.engine(Z.Run(xs, sv)), n, Sp.Requests.book(xs, ds)):
   match xs:
     case Nil{}: g
     case Con{+q, +rest}:
@@ -161,32 +162,32 @@ def run.goes(xs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room
       run.goes(rest, Z.Turn.server(Sv.Server.step(sv, k), sv), n, Sp.Cmd.book(k, ds), room, server.goes(sv, k, n, ds, room, g, Bo.or.f.l(Sp.Cmd.is_halt(k), Sp.Requests.have_halt(rest), on)), Bo.or.f.r(Sp.Cmd.is_halt(k), Sp.Requests.have_halt(rest), on))
 
 # FACT: a compile makes the program
-def compile.done(sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), g: Goes(Server.engine(sv), n, ds)) -> Lg.Has(Turn.engine(Sv.Server.step(sv, Sv.Cmd.compile{}), sv), n, ds):
+def compile.done(sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book(), g: Goes(Server.engine(sv), n, ds)) -> Lg.Has(Turn.engine(Sv.Server.step(sv, Sc.Cmd.compile{}), sv), n, ds):
   match sv:
-    case Sv.Server{+st, +rev, +ps}:
+    case Sc.Server{+st, +rev, +ps}:
       (+h, x) = g
       (+us, y) = x
       (e, z) = y
       (+kept, eb) = z
-      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sv.Server{st, rev, ps}), Lg.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sv.Server{st, rev, ps})) : Lg.Has(_, n, ds)
+      %Equal.sym(En.Engine, Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sc.Server{st, rev, ps}), Lg.Compiled.engine(En.Engine.compile(st)), compiled.engine(En.Engine.compile(st), ps, rev, Sc.Server{st, rev, ps})) : Lg.Has(_, n, ds)
       %eb : Lg.Has(Lg.Compiled.engine(En.Engine.compile(st)), n, _)
       %Equal.sym(En.Engine, st, Op.run(h, n), e) : Lg.Has(Lg.Compiled.engine(En.Engine.compile(_)), n, Op.book(h))
       Lg.compile.has(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept)
 
-def step.quiet(sv: Sv.Server, k: Sv.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : Bool}) -> {Turn.engine(Sv.Server.step(sv, k), sv) == Server.engine(sv) : En.Engine}:
+def step.quiet(sv: Sc.Server<En.Engine, Lk.Patch>, k: Sc.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : Bool}) -> {Turn.engine(Sv.Server.step(sv, k), sv) == Server.engine(sv) : En.Engine}:
   match sv k:
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.next{}: cut.engine(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev, Sv.Server{st, rev, ps})
-    case Sv.Server{_, _, _} Sv.Cmd.log{_, _}: {==}
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.load{+p}: K.ff({Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.load{p}), Sv.Server{st, rev, ps}) == st : En.Engine}, only)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.upsert{+p}: K.ff({Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.upsert{p}), Sv.Server{st, rev, ps}) == st : En.Engine}, only)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.remove{+p}: K.ff({Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.remove{p}), Sv.Server{st, rev, ps}) == st : En.Engine}, only)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.compile{}: K.ff({Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.compile{}), Sv.Server{st, rev, ps}) == st : En.Engine}, only)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.halt{}: K.ff({st == st : En.Engine}, only)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.work{}: K.ff({st == st : En.Engine}, only)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.bad{}: K.ff({st == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.next{}: cut.engine(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev, Sc.Server{st, rev, ps})
+    case Sc.Server{_, _, _} Sc.Cmd.log{_, _}: {==}
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.load{+p}: K.ff({Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, Sc.Cmd.load{p}), Sc.Server{st, rev, ps}) == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.upsert{+p}: K.ff({Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, Sc.Cmd.upsert{p}), Sc.Server{st, rev, ps}) == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.remove{+p}: K.ff({Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, Sc.Cmd.remove{p}), Sc.Server{st, rev, ps}) == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.compile{}: K.ff({Turn.engine(Sv.Server.step(Sc.Server{st, rev, ps}, Sc.Cmd.compile{}), Sc.Server{st, rev, ps}) == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.halt{}: K.ff({st == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.work{}: K.ff({st == st : En.Engine}, only)
+    case Sc.Server{+st, +rev, +ps} Sc.Cmd.bad{}: K.ff({st == st : En.Engine}, only)
 
 # FACT: the requests for parts and logs keep the engine
-def quiet.engine(qs: A.List.of(), +sv: Sv.Server, +only: {Sp.Requests.are_quiet(qs) == True{} : Bool}) -> {Server.engine(Z.Run(qs, sv)) == Server.engine(sv) : En.Engine}:
+def quiet.engine(qs: A.List.of(), +sv: Sc.Server<En.Engine, Lk.Patch>, +only: {Sp.Requests.are_quiet(qs) == True{} : Bool}) -> {Server.engine(Z.Run(qs, sv)) == Server.engine(sv) : En.Engine}:
   match qs:
     case Nil{}: {==}
     case Con{+q, +rest}:
@@ -195,17 +196,17 @@ def quiet.engine(qs: A.List.of(), +sv: Sv.Server, +only: {Sp.Requests.are_quiet(
       Equal.trans(En.Engine, Server.engine(Z.Run(rest, sw)), Server.engine(sw), Server.engine(sv), quiet.engine(rest, sw, K.and.r(Sp.Cmd.is_quiet(k), Sp.Requests.are_quiet(rest), only)), step.quiet(sv, k, K.and.l(Sp.Cmd.is_quiet(k), Sp.Requests.are_quiet(rest), only)))
 
 # they are no halt
-def quiet.on(k: Sv.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : Bool}) -> F(Sp.Cmd.is_halt(k)):
+def quiet.on(k: Sc.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : Bool}) -> F(Sp.Cmd.is_halt(k)):
   match k:
-    case Sv.Cmd.halt{}: K.ff({True{} == False{} : Bool}, only)
-    case Sv.Cmd.load{_}: {==}
-    case Sv.Cmd.upsert{_}: {==}
-    case Sv.Cmd.remove{_}: {==}
-    case Sv.Cmd.compile{}: {==}
-    case Sv.Cmd.next{}: {==}
-    case Sv.Cmd.log{_, _}: {==}
-    case Sv.Cmd.work{}: {==}
-    case Sv.Cmd.bad{}: {==}
+    case Sc.Cmd.halt{}: K.ff({True{} == False{} : Bool}, only)
+    case Sc.Cmd.load{_}: {==}
+    case Sc.Cmd.upsert{_}: {==}
+    case Sc.Cmd.remove{_}: {==}
+    case Sc.Cmd.compile{}: {==}
+    case Sc.Cmd.next{}: {==}
+    case Sc.Cmd.log{_, _}: {==}
+    case Sc.Cmd.work{}: {==}
+    case Sc.Cmd.bad{}: {==}
 
 def quiets.on(qs: A.List.of(), +only: {Sp.Requests.are_quiet(qs) == True{} : Bool}) -> F(Sp.Requests.have_halt(qs)):
   match qs:
@@ -221,7 +222,7 @@ def app.on(xs: A.List.of(), +ys: A.List.of(), +on: F(Sp.Requests.have_halt(xs)),
       +a = Sp.Cmd.is_halt(Sv.Cmd.read(q))
       Bo.or.f.i(a, Sp.Requests.have_halt(List.append(&2, Sp.Bytes(), rest, ys)), Bo.or.f.l(a, Sp.Requests.have_halt(rest), on), app.on(rest, ys, Bo.or.f.r(a, Sp.Requests.have_halt(rest), on), more))
 
-def run.app(xs: A.List.of(), +ys: A.List.of(), +sv: Sv.Server) -> {Z.Run(List.append(&2, Sp.Bytes(), xs, ys), sv) == Z.Run(ys, Z.Run(xs, sv)) : Sv.Server}:
+def run.app(xs: A.List.of(), +ys: A.List.of(), +sv: Sc.Server<En.Engine, Lk.Patch>) -> {Z.Run(List.append(&2, Sp.Bytes(), xs, ys), sv) == Z.Run(ys, Z.Run(xs, sv)) : Sc.Server<En.Engine, Lk.Patch>}:
   match xs:
     case Nil{}: {==}
     case Con{+q, +rest}: run.app(rest, ys, Z.Turn.server(Sv.Server.step(sv, Sv.Cmd.read(q)), sv))
@@ -234,7 +235,7 @@ def last.con(rs: A.List.of(), +l: Sp.Bytes(), h: {A.some(rs) == True{} : Bool}) 
     case Nil{}: K.ff({Sp.Replies.last(Con{l, Nil{}}) == Sp.Replies.last(Nil{}) : Sp.Bytes()}, h)
     case Con{_, _}: {==}
 
-def answers.some(qs: A.List.of(), t: Nat, +sv: Sv.Server, h: {A.some(qs) == True{} : Bool}) -> {A.some(A.Answers(qs, t, sv)) == True{} : Bool}:
+def answers.some(qs: A.List.of(), t: Nat, +sv: Sc.Server<En.Engine, Lk.Patch>, h: {A.some(qs) == True{} : Bool}) -> {A.some(A.Answers(qs, t, sv)) == True{} : Bool}:
   match qs t:
     case Nil{} _: K.ff({A.some(Nil{}) == True{} : Bool}, h)
     case Con{+q, +rest} 0n:
@@ -246,13 +247,13 @@ def answers.some(qs: A.List.of(), t: Nat, +sv: Sv.Server, h: {A.some(qs) == True
       {==}
 
 # a turn, and no request after it
-def rest.none(t: Sv.Turn, +l: Sp.Bytes(), +m: Nat) -> {Sp.Replies.last(Con{l, A.Turn.rest(t, Nil{}, m)}) == l : Sp.Bytes()}:
+def rest.none(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +l: Sp.Bytes(), +m: Nat) -> {Sp.Replies.last(Con{l, A.Turn.rest(t, Nil{}, m)}) == l : Sp.Bytes()}:
   match t:
-    case Sv.Turn.halt{_}: {==}
-    case Sv.Turn.do{_, _}: {==}
+    case Sc.Turn.halt{_}: {==}
+    case Sc.Turn.do{_, _}: {==}
 
 # FACT: the last one of the replies to xs and q is that of the server after xs to q
-def last.reply(xs: A.List.of(), +q: Sp.Bytes(), +t: Nat, +sv: Sv.Server, +on: F(Sp.Requests.have_halt(xs))) ->
+def last.reply(xs: A.List.of(), +q: Sp.Bytes(), +t: Nat, +sv: Sc.Server<En.Engine, Lk.Patch>, +on: F(Sp.Requests.have_halt(xs))) ->
   {Sp.Replies.last(A.Answers(List.append(&2, Sp.Bytes(), xs, [q]), Nat.add(Z.Len(List.append(&2, Sp.Bytes(), xs, [q])), t), sv)) == C.Turn.bytes(Sv.Server.step(Z.Run(xs, sv), Sv.Cmd.read(q))) : Sp.Bytes()}:
   match xs:
     case Nil{}:
@@ -274,7 +275,7 @@ def last.reply(xs: A.List.of(), +q: Sp.Bytes(), +t: Nat, +sv: Sv.Server, +on: F(
 # Logs
 # ----
 
-def read.log(value: Bool, +k: List<&2, Word(8n)>) -> {Sv.Cmd.read(Sp.Log(value, k)) == Sv.Cmd.log{Sp.Side.of(value), k} : Sv.Cmd}:
+def read.log(value: Bool, +k: List<&2, Word(8n)>) -> {Sv.Cmd.read(Sp.Log(value, k)) == Sc.Cmd.log{Sp.Side.of(value), k} : Sc.Cmd}:
   match value:
     case True{}: {==}
     case False{}: {==}
@@ -285,9 +286,9 @@ def side.of(value: Bool) -> {Lg.Side(Sp.Side.of(value)) == True{} : Bool}:
     case False{}: {==}
 
 # the reply of the server sv to the request
-def reply.of(sv: Sv.Server, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Lg.Says(En.Engine.log(Server.engine(sv), s, k)) == C.Turn.bytes(Sv.Server.step(sv, Sv.Cmd.log{s, k})) : Sp.Bytes()}:
+def reply.of(sv: Sc.Server<En.Engine, Lk.Patch>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Lg.Says(En.Engine.log(Server.engine(sv), s, k)) == C.Turn.bytes(Sv.Server.step(sv, Sc.Cmd.log{s, k})) : Sp.Bytes()}:
   match sv:
-    case Sv.Server{_, _, _}:
+    case Sc.Server{_, _, _}:
       {==}
 
 # one state of the compiler with two names: else the kernel evaluates both
@@ -295,28 +296,28 @@ def used.is(+n: Op.Seed, +ds: Sp.Book()) -> {Lg.Kn(Maybe.is_some(&2, Sp.Bytes(),
   {==}
 
 # FACT: the reply of a server that knows the program of the book ds
-def told(+sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +value: Bool, +k: List<&2, Word(8n)>, has: Lg.Has(Server.engine(sv), n, ds)) ->
+def told(+sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book(), +value: Bool, +k: List<&2, Word(8n)>, has: Lg.Has(Server.engine(sv), n, ds)) ->
   Sp.Tells(C.Turn.bytes(Sv.Server.step(sv, Sv.Cmd.read(Sp.Log(value, k)))), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, Sp.Side.of(value), k):
   +s = Sp.Side.of(value)
-  %Equal.sym(Sv.Cmd, Sv.Cmd.read(Sp.Log(value, k)), Sv.Cmd.log{s, k}, read.log(value, k)) : Sp.Tells(C.Turn.bytes(Sv.Server.step(sv, _)), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, s, k)
+  %Equal.sym(Sc.Cmd, Sv.Cmd.read(Sp.Log(value, k)), Sc.Cmd.log{s, k}, read.log(value, k)) : Sp.Tells(C.Turn.bytes(Sv.Server.step(sv, _)), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, s, k)
   %reply.of(sv, s, k) : Sp.Tells(_, Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, s, k)
   %used.is(n, ds) : Sp.Tells(Lg.Says(En.Engine.log(Server.engine(sv), s, k)), Op.Seed.runtime(n), _, ds, s, k)
   Lg.tells(Server.engine(sv), n, ds, s, k, side.of(value), has)
 
 # FACT: any requests but a halt, then C, then requests for parts and logs
-def all.done(+before: A.List.of(), +quiet: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(before)), +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}) ->
+def all.done(+before: A.List.of(), +quiet: A.List.of(), +sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(before)), +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}) ->
   Lg.Has(Server.engine(Z.Run(List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), quiet}), sv)), n, Sp.Requests.book(before, ds)):
   +sw = Z.Run(before, sv)
-  %Equal.sym(Sv.Server, Z.Run(List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), quiet}), sv), Z.Run(Con{Sp.Compile(), quiet}, sw), run.app(before, Con{Sp.Compile(), quiet}, sv)) : Lg.Has(Server.engine(_), n, Sp.Requests.book(before, ds))
+  %Equal.sym(Sc.Server<En.Engine, Lk.Patch>, Z.Run(List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), quiet}), sv), Z.Run(Con{Sp.Compile(), quiet}, sw), run.app(before, Con{Sp.Compile(), quiet}, sv)) : Lg.Has(Server.engine(_), n, Sp.Requests.book(before, ds))
   %A.read.compile() : Lg.Has(Server.engine(Z.Run(quiet, Z.Turn.server(Sv.Server.step(sw, _), sw))), n, Sp.Requests.book(before, ds))
-  %Equal.sym(En.Engine, Server.engine(Z.Run(quiet, Z.Turn.server(Sv.Server.step(sw, Sv.Cmd.compile{}), sw))), Turn.engine(Sv.Server.step(sw, Sv.Cmd.compile{}), sw), quiet.engine(quiet, Z.Turn.server(Sv.Server.step(sw, Sv.Cmd.compile{}), sw), only)) : Lg.Has(_, n, Sp.Requests.book(before, ds))
+  %Equal.sym(En.Engine, Server.engine(Z.Run(quiet, Z.Turn.server(Sv.Server.step(sw, Sc.Cmd.compile{}), sw))), Turn.engine(Sv.Server.step(sw, Sc.Cmd.compile{}), sw), quiet.engine(quiet, Z.Turn.server(Sv.Server.step(sw, Sc.Cmd.compile{}), sw), only)) : Lg.Has(_, n, Sp.Requests.book(before, ds))
   compile.done(sw, n, Sp.Requests.book(before, ds), run.goes(before, sv, n, ds, room, g, on))
 
 def log.is(+before: A.List.of(), +quiet: A.List.of(), +value: Bool, +k: List<&2, Word(8n)>) -> {List.append(&2, Sp.Bytes(), List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), quiet}), [Sp.Log(value, k)]) == Sp.Requests.log(before, quiet, value, k) : A.List.of()}:
   K.app.assoc(Sp.Bytes(), before, Con{Sp.Compile(), quiet}, [Sp.Log(value, k)])
 
 # FACT: and then for the log of one side
-def all.told(+before: A.List.of(), +quiet: A.List.of(), +t: Nat, +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +value: Bool, +k: List<&2, Word(8n)>, +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(before)), +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}) ->
+def all.told(+before: A.List.of(), +quiet: A.List.of(), +t: Nat, +sv: Sc.Server<En.Engine, Lk.Patch>, +n: Op.Seed, +ds: Sp.Book(), +value: Bool, +k: List<&2, Word(8n)>, +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(before)), +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}) ->
   Sp.Tells(Sp.Replies.last(A.Answers(Sp.Requests.log(before, quiet, value, k), Nat.add(Z.Len(Sp.Requests.log(before, quiet, value, k)), t), sv)), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), Sp.Requests.book(before, ds)), Sp.Requests.book(before, ds), Sp.Side.of(value), k):
   +xs = List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), quiet})
   +q = Sp.Log(value, k)

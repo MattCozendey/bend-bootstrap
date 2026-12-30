@@ -16,7 +16,7 @@ import ../../../Solver/Core/shelf.bend as Sh
 import ../../../Solver/Core/small.bend as Sb
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ./sets.bend as St
 import ./tables.bend as Tb
 

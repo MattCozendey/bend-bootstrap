@@ -12,6 +12,7 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as En
+import ../core.bend as Co
 import ./ops.bend as Op
 import ./laws.bend as La
 import ../../../Targets/Wasm/Build/impl.bend as Bui
@@ -86,9 +87,9 @@ def go.asked(f: Nat, w: Walk(), +n: Op.Seed, +h: Op.Ops(), a: Asked(State(w), n,
 # The defs that changed
 # ---------------------
 
-def Loss.state(r: En.Loss) -> Eng():
+def Loss.state(r: Co.Loss<En.Engine, Ob.Obj>) -> Eng():
   match r:
-    case En.Loss{w, _}:
+    case Co.Loss{w, _}:
       State(w)
 
 def loss.got(g: Wk.Got<Eng(), Ob.Obj>, +i: Nt.Home, +o: Ob.Obj, +k: Nat, +p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +m: Nat, +ts: List<&2, Nt.Home>, +ls: List<&2, Nt.Home>) -> {Loss.state(En.Loss.got(g, i, o, k, p, js, hs, m, ts, ls)) == Op.Got.state(g) : Eng()}:
@@ -98,17 +99,17 @@ def loss.got(g: Wk.Got<Eng(), Ob.Obj>, +i: Nt.Home, +o: Ob.Obj, +k: Nat, +p: May
     case Wk.Got{None{}, _}:
       {==}
 
-def loss.again(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, r: En.Loss, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.again(m, i, r)), n, h):
+def loss.again(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, r: Co.Loss<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.again(m, i, r)), n, h):
   match m r:
-    case Some{Wk.Seen{+o, +k, +p}} En.Loss{Wk.Walk{+js, +hs, +c, +ts, +st}, +ls}:
+    case Some{Wk.Seen{+o, +k, +p}} Co.Loss{Wk.Walk{+js, +hs, +c, +ts, +st}, +ls}:
       asked.eq(Loss.state(En.Loss.got(En.Engine.get(st, i), i, o, k, p, js, hs, c, ts, ls)), Op.Got.state(En.Engine.get(st, i)), n, h, loss.got(En.Engine.get(st, i), i, o, k, p, js, hs, c, ts, ls), asked.get(st, i, n, h, a))
-    case None{} En.Loss{_, _}:
+    case None{} Co.Loss{_, _}:
       a
 
-def loss.home(+i: Nt.Home, +r: En.Loss, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.home(i, r)), n, h):
+def loss.home(+i: Nt.Home, +r: Co.Loss<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.home(i, r)), n, h):
   loss.again(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Loss.homes(r)), i, r, n, h, a)
 
-def loss.all(ks: List<&2, Name()>, +r: En.Loss, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.all(ks, r)), n, h):
+def loss.all(ks: List<&2, Name()>, +r: Co.Loss<En.Engine, Ob.Obj>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(Loss.state(En.Loss.all(ks, r)), n, h):
   match ks:
     case Nil{}:
       a
@@ -137,36 +138,36 @@ def gone(ds: List<&2, Nt.Home>, +qs: Hm.Homes<Unit>, +hs: Hm.Homes<Wk.Seen<Ob.Ob
     case Con{+i, +rest}:
       gone.if(Wk.Homes.has(Unit, i, qs), i, hs, ts, st, u => ns => En.Homes.gone(rest, qs, u, k, ns, st), +u => +ns => gone(rest, qs, u, k, ns, st))
 
-def held(r: En.Hold, +ds: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Reach.held(r, ds, st)) == st : Eng()}:
+def held(r: Co.Hold<Ob.Obj>, +ds: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Reach.held(r, ds, st)) == st : Eng()}:
   match r:
-    case En.Hold{_, +hs, +k, +qs, +ts}:
+    case Co.Hold{_, +hs, +k, +qs, +ts}:
       gone(ds, qs, hs, k, ts, st)
 
-def doubt(d: En.Doubt, +ss: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Reach.doubt(d, ss, hs, k, ts, st)) == st : Eng()}:
+def doubt(d: Co.Doubt, +ss: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Eng()) -> {State(En.Reach.doubt(d, ss, hs, k, ts, st)) == st : Eng()}:
   match d:
-    case En.Doubt{_, +qs, +ds}:
-      held(En.Hold.all(ds, En.Engine.users(st), En.Hold.go(32n, En.Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, qs, ts})), ds, st)
+    case Co.Doubt{_, +qs, +ds}:
+      held(En.Hold.all(ds, En.Engine.users(st), En.Hold.go(32n, Co.Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, qs, ts})), ds, st)
 
 # FACT: this part of the search does not touch the engine
 def lose(w: Walk(), +ls: List<&2, Nt.Home>, +ss: List<&2, Nt.Home>) -> {State(En.Reach.lose(w, ls, ss)) == State(w) : Eng()}:
   match w:
     case Wk.Walk{_, +hs, +k, +ts, +st}:
-      doubt(En.Doubt.go(32n, hs, En.Doubt{ls, Hm.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
+      doubt(En.Doubt.go(32n, hs, Co.Doubt{ls, Hm.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
 
 # The search
 # ----------
 
 # f: the rounds of the walk
-def loss.reach(+f: U32, r: En.Loss, +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(State(En.Loss.reach(f, r, ss)), n, h):
+def loss.reach(+f: U32, r: Co.Loss<En.Engine, Ob.Obj>, +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(State(En.Loss.reach(f, r, ss)), n, h):
   match r:
-    case En.Loss{+w, +ls}:
+    case Co.Loss{+w, +ls}:
       +v = Wk.Walk.go(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, U32.to_nat(f), w)
       asked.eq(State(En.Reach.lose(v, ls, ss)), State(v), n, h, lose(v, ls, ss), go.asked(U32.to_nat(f), w, n, h, a))
 
-def next(+f: U32, la: En.Last, +st: Eng(), +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(st, n, h)) -> Asked(State(En.Reach.next(f, la, st, ss)), n, h):
+def next(+f: U32, la: Co.Last<Ob.Obj, Lk.Linked>, +st: Eng(), +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(st, n, h)) -> Asked(State(En.Reach.next(f, la, st, ss)), n, h):
   match la:
-    case En.Last{_, +hs, +k, +ps, _, +ch}:
-      +r = {En.Loss{Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, En.Homes.below(En.Homes.minus(ps, En.Homes.list(ss, Hm.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})} : En.Loss}
+    case Co.Last{_, +hs, +k, +ps, _, +ch}:
+      +r = {Co.Loss{Wk.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, En.Homes.below(En.Homes.minus(ps, En.Homes.list(ss, Hm.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})} : Co.Loss<En.Engine, Ob.Obj>}
       loss.reach(f, En.Loss.all(En.Picked.names(ch), r), ss, n, h, loss.all(En.Picked.names(ch), r, n, h, a))
 
 # LAW: the search of the engine only asks for objects

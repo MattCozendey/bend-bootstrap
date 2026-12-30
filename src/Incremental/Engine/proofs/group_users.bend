@@ -14,6 +14,8 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Shared/proofs/kit.bend as Kt
 import ../impl.bend as Eg
+import ../core.bend as Co
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ./sets.bend as St
 import ./users.bend as Us
 import ./picks.bend as Pk
@@ -155,7 +157,7 @@ def or.map(a: Bool, -b: Bool, +c: Bool, h: Yes(Bool.or(a, b)), f: Yes(b) -> Yes(
     case False{}:
       f(h)
 
-def others.sub(js: Names(), +s: Eg.Picked, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.others(js, s), i)) -> St.In(js, i):
+def others.sub(js: Names(), +s: Co.Picked, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.others(js, s), i)) -> St.In(js, i):
   match js:
     case Nil{}:
       h
@@ -163,10 +165,10 @@ def others.sub(js: Names(), +s: Eg.Picked, +i: List<&2, Word(8n)>, h: St.In(Eg.P
       or.map(Sd.Name.is_eq(j, i), Eg.Names.has(Eg.Picked.others(rest, s), i), Eg.Names.has(rest, i), others.if(Eg.Picked.has(s, j), j, Eg.Picked.others(rest, s), i, h), x => others.sub(rest, s, i, x))
 
 # FACT: another def is a user as before
-def move.other(+old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +n: {Sd.Name.is_eq(k, x) == False{} : Bool}, h: Yes(Us.Reg(Eg.Users.move(old, new, k, us), i, x))) -> Yes(Us.Reg(us, i, x)):
+def move.other(+old: Co.Picked, +new: Co.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +n: {Sd.Name.is_eq(k, x) == False{} : Bool}, h: Yes(Us.Reg(Eg.Users.move(old, new, k, us), i, x))) -> Yes(Us.Reg(us, i, x)):
   drop.inv(Eg.Picked.others(Eg.Picked.names(old), new), k, us, i, x, add.other(Eg.Picked.others(Eg.Picked.names(new), old), k, Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, x, n, h))
 
-def mine.new(b: Bool, c: Bool, +old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +gn: St.Good(new), +e: {Eg.Names.has(Eg.Picked.others(Eg.Picked.names(new), old), i) == b : Bool}, +f: {Eg.Picked.has(new, i) == c : Bool},
+def mine.new(b: Bool, c: Bool, +old: Co.Picked, +new: Co.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +gn: St.Good(new), +e: {Eg.Names.has(Eg.Picked.others(Eg.Picked.names(new), old), i) == b : Bool}, +f: {Eg.Picked.has(new, i) == c : Bool},
   h: Yes(Bool.or(b, Us.Reg(Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k))), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Picked.names(old), i)) -> St.In(Eg.Picked.names(new), i):
   match b c:
     case True{} _:
@@ -179,41 +181,41 @@ def mine.new(b: Bool, c: Bool, +old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Wo
         drop.mine(Eg.Picked.others(Eg.Picked.names(old), new), k, us, i, St.others.in(Eg.Picked.names(old), new, i, f, r(drop.inv(Eg.Picked.others(Eg.Picked.names(old), new), k, us, i, k, g))))))
 
 # FACT: k is a user of the new names alone
-def move.mine(+old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +gn: St.Good(new), h: Yes(Us.Reg(Eg.Users.move(old, new, k, us), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Picked.names(old), i)) -> St.In(Eg.Picked.names(new), i):
+def move.mine(+old: Co.Picked, +new: Co.Picked, +k: List<&2, Word(8n)>, +us: Table(), +i: List<&2, Word(8n)>, +gn: St.Good(new), h: Yes(Us.Reg(Eg.Users.move(old, new, k, us), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Picked.names(old), i)) -> St.In(Eg.Picked.names(new), i):
   mine.new(Eg.Names.has(Eg.Picked.others(Eg.Picked.names(new), old), i), Eg.Picked.has(new, i), old, new, k, us, i, gn, {==}, {==},
     add.mine(Eg.Picked.others(Eg.Picked.names(new), old), k, Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, h), r)
 
 # After a move
 # ------------
 
-def renew.out(js: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Eg.Entry>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +o: St.Out(js, k), h: Yes(Us.Reg(Eg.Users.renew(js, ds, es, us), i, k))) -> Yes(Us.Reg(us, i, k)):
+def renew.out(js: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +o: St.Out(js, k), h: Yes(Us.Reg(Eg.Users.renew(js, ds, es, us), i, k))) -> Yes(Us.Reg(us, i, k)):
   match js:
     case Nil{}:
       h
     case Con{+j, +rest}:
-      move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))), En.Renewed(ds, j, Nm.Trie.get(Eg.Entry, j, es)), j, us, i, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o),
+      move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es))), En.Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), j, us, i, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o),
         renew.out(rest, ds, es, En.Moved(ds, es, j, us), i, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), h))
 
-def renew.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Eg.Entry>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, n: Yes(Bool.or(b, Eg.Names.has(rest, k))), u: St.Once(Con{j, rest}),
-  h: Yes(Us.Reg(Eg.Users.renew(rest, ds, es, En.Moved(ds, es, j, us)), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i),
-  next: St.In(rest, k) -> St.Once(rest) -> Yes(Us.Reg(Eg.Users.renew(rest, ds, es, En.Moved(ds, es, j, us)), i, k)) -> (Yes(Us.Reg(En.Moved(ds, es, j, us), i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i)) -> St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Eg.Entry, k, es))), i)) ->
-  St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Eg.Entry, k, es))), i):
+def renew.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, n: Yes(Bool.or(b, Eg.Names.has(rest, k))), u: St.Once(Con{j, rest}),
+  h: Yes(Us.Reg(Eg.Users.renew(rest, ds, es, En.Moved(ds, es, j, us)), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i),
+  next: St.In(rest, k) -> St.Once(rest) -> Yes(Us.Reg(Eg.Users.renew(rest, ds, es, En.Moved(ds, es, j, us)), i, k)) -> (Yes(Us.Reg(En.Moved(ds, es, j, us), i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i)) -> St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, es))), i)) ->
+  St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, es))), i):
   match b:
     case True{}:
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
-      %Np.name.eq(j, k, e) : St.In(Eg.Picked.names(En.Renewed(ds, _, Nm.Trie.get(Eg.Entry, _, es))), i)
-      move.mine(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))), En.Renewed(ds, j, Nm.Trie.get(Eg.Entry, j, es)), j, us, i, En.renewed.good(Nm.Trie.get(Bk.Def, j, ds), Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))),
+      %Np.name.eq(j, k, e) : St.In(Eg.Picked.names(En.Renewed(ds, _, Nm.Trie.get(Co.Entry<Ob.Obj>, _, es))), i)
+      move.mine(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es))), En.Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), j, us, i, En.renewed.good(Nm.Trie.get(Bk.Def, j, ds), Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es))),
         renew.out(rest, ds, es, En.Moved(ds, es, j, us), i, j, K.p2.fst(St.Out(rest, j), St.Once(rest), u), (%q : Yes(Us.Reg(Eg.Users.renew(rest, ds, es, En.Moved(ds, es, j, us)), i, _)); h)),
-        x => St.of.here(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es)), i, (%q : St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, _, es)), i); r((%Np.name.eq(j, k, e) : Yes(Us.Reg(us, i, _)); x)))))
+        x => St.of.here(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), i, (%q : St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, _, es)), i); r((%Np.name.eq(j, k, e) : Yes(Us.Reg(us, i, _)); x)))))
     case False{}:
-      next(n, K.p2.snd(St.Out(rest, j), St.Once(rest), u), h, x => r(move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))), En.Renewed(ds, j, Nm.Trie.get(Eg.Entry, j, es)), j, us, i, k, e, x)))
+      next(n, K.p2.snd(St.Out(rest, j), St.Once(rest), u), h, x => r(move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es))), En.Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), j, us, i, k, e, x)))
 
 # FACT: a def that is done again is a user of its new names alone
-def renew.in(js: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Eg.Entry>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, n: St.In(js, k), u: St.Once(js), h: Yes(Us.Reg(Eg.Users.renew(js, ds, es, us), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i)) ->
-  St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Eg.Entry, k, es))), i):
+def renew.in(js: Names(), +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +us: Table(), +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, n: St.In(js, k), u: St.Once(js), h: Yes(Us.Reg(Eg.Users.renew(js, ds, es, us), i, k)), r: Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i)) ->
+  St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, es))), i):
   match js:
     case Nil{}:
-      K.ff(St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Eg.Entry, k, es))), i), n)
+      K.ff(St.In(Eg.Picked.names(En.Renewed(ds, k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, es))), i), n)
     case Con{+j, +rest}:
       renew.if(Sd.Name.is_eq(j, k), j, rest, ds, es, us, i, k, {==}, n, u, h, r, x => y => z => w => renew.in(rest, ds, es, En.Moved(ds, es, j, us), i, k, x, y, z, w))
 
@@ -238,7 +240,7 @@ def exact.keep(b: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>,
         (%Hi.kept.users(o, s, j, st) : Yes(Us.Reg(_, i, j)); (%q : Yes(Us.Reg(Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), i, _)); h)),
         x => St.of.here(Eg.Entry.names(Ag.Entry.at(st, j)), i, (%q : St.In(Eg.Entry.names(Ag.Entry.at(st, _)), i); ih((%Np.name.eq(j, k, e) : Yes(Us.Reg(Eg.Engine.users(st), i, _)); x)))))
     case False{}:
-      %Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(st, k), Hi.kept.other(o, s, j, st, k, e)) : St.In(Eg.Entry.names(_), i)
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(st, k), Hi.kept.other(o, s, j, st, k, e)) : St.In(Eg.Entry.names(_), i)
       ih(move.other(Eg.Picked.of(Eg.Entry.names(Ag.Entry.at(st, j))), Hi.New(o, j, st), j, Eg.Engine.users(st), i, k, e, (%Hi.kept.users(o, s, j, st) : Yes(Us.Reg(_, i, k)); h)))
 
 # FACT: a user of a name has it among its names
@@ -252,7 +254,7 @@ def exact.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>, +i: List<&2, Word
       Hi.made.case(st => Yes(Us.Reg(Eg.Engine.users(st), i, k)) -> St.In(Eg.Entry.names(Ag.Entry.at(st, k)), i), s, j, Op.run(rest, n), x => exact.ok(rest, n, k, i, x),
         +o => f => e => x => exact.keep(Sd.Name.is_eq(j, k), o, s, j, Op.run(rest, n), k, i, {==}, x, y => exact.ok(rest, n, k, i, y)))(u)
     case Con{Op.Op.last{+pl, +la}, +rest}:
-      Hi.last.case(rt => ds => kn => es => us => ws => Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i), Op.run(rest, n), pl, la, x => exact.ok(rest, n, k, i, x))(u)
+      Hi.last.case(rt => ds => kn => es => us => ws => Yes(Us.Reg(us, i, k)) -> St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i), Op.run(rest, n), pl, la, x => exact.ok(rest, n, k, i, x))(u)
 
 # Names of entries
 # ----------------
@@ -265,26 +267,26 @@ def Has(o: Maybe<&2, Wk.Out<Ob.Obj>>, +x: List<&2, Word(8n)>) -> Bool:
       False{}
 
 # whether an object of the entry e comes from the name x
-def Comes(e: Maybe<&2, Eg.Entry>, +x: List<&2, Word(8n)>) -> Bool:
+def Comes(e: Maybe<&2, Co.Entry<Ob.Obj>>, +x: List<&2, Word(8n)>) -> Bool:
   match e:
-    case Some{Eg.Entry{_, c, v, t}}:
+    case Some{Co.Entry{_, c, v, t}}:
       Bool.or(Has(c, x), Bool.or(Has(v, x), Has(t, x)))
     case None{}:
       False{}
 
-def Old(e: Maybe<&2, Eg.Entry>) -> Eg.Entry:
-  Maybe.default(&2, Eg.Entry, e, Eg.Entry.empty(Nil{}))
+def Old(e: Maybe<&2, Co.Entry<Ob.Obj>>) -> Co.Entry<Ob.Obj>:
+  Maybe.default(&2, Co.Entry<Ob.Obj>, e, Eg.Entry.empty(Nil{}))
 
-def comes.old(e: Maybe<&2, Eg.Entry>, +x: List<&2, Word(8n)>) -> {Comes(Some{Old(e)}, x) == Comes(e, x) : Bool}:
+def comes.old(e: Maybe<&2, Co.Entry<Ob.Obj>>, +x: List<&2, Word(8n)>) -> {Comes(Some{Old(e)}, x) == Comes(e, x) : Bool}:
   match e:
     case Some{_}:
       {==}
     case None{}:
       {==}
 
-def out.old(e: Maybe<&2, Eg.Entry>, s: Nt.Side) -> {Eg.Entry.out(Some{Old(e)}, s) == Eg.Entry.out(e, s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
+def out.old(e: Maybe<&2, Co.Entry<Ob.Obj>>, s: Nt.Side) -> {Eg.Entry.out(Some{Old(e)}, s) == Eg.Entry.out(e, s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match e s:
-    case Some{Eg.Entry{_, _, _, _}} _:
+    case Some{Co.Entry{_, _, _, _}} _:
       {==}
     case None{} Nt.Side.call{}:
       {==}
@@ -293,19 +295,19 @@ def out.old(e: Maybe<&2, Eg.Entry>, s: Nt.Side) -> {Eg.Entry.out(Some{Old(e)}, s
     case None{} Nt.Side.tree{}:
       {==}
 
-def used.with(e: Eg.Entry, s: Nt.Side, -o: Wk.Out<Ob.Obj>, +ks: Names()) -> {Eg.Entry.used(Some{Eg.Entry.with(e, s, o, ks)}) == ks : Names()}:
+def used.with(e: Co.Entry<Ob.Obj>, s: Nt.Side, -o: Wk.Out<Ob.Obj>, +ks: Names()) -> {Eg.Entry.used(Some{Eg.Entry.with(e, s, o, ks)}) == ks : Names()}:
   match e s:
-    case Eg.Entry{_, _, _, _} Nt.Side.call{}:
+    case Co.Entry{_, _, _, _} Nt.Side.call{}:
       {==}
-    case Eg.Entry{_, Some{_}, _, _} Nt.Side.value{}:
+    case Co.Entry{_, Some{_}, _, _} Nt.Side.value{}:
       {==}
-    case Eg.Entry{_, None{}, _, _} Nt.Side.value{}:
+    case Co.Entry{_, None{}, _, _} Nt.Side.value{}:
       {==}
-    case Eg.Entry{_, Some{_}, _, _} Nt.Side.tree{}:
+    case Co.Entry{_, Some{_}, _, _} Nt.Side.tree{}:
       {==}
-    case Eg.Entry{_, None{}, Some{_}, _} Nt.Side.tree{}:
+    case Co.Entry{_, None{}, Some{_}, _} Nt.Side.tree{}:
       {==}
-    case Eg.Entry{_, None{}, None{}, _} Nt.Side.tree{}:
+    case Co.Entry{_, None{}, None{}, _} Nt.Side.tree{}:
       {==}
 
 # a new object in place of none
@@ -353,21 +355,21 @@ def has.none(o: Maybe<&2, Wk.Out<Ob.Obj>>, +x: List<&2, Word(8n)>, e: {o == None
   {==}
 
 # FACT: a name of the new object o, or of an old one
-def comes.with(e: Eg.Entry, s: Nt.Side, +o: Wk.Out<Ob.Obj>, -ks: Names(), +x: List<&2, Word(8n)>, z: {Eg.Entry.out(Some{e}, s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, h: Yes(Bool.or(Eg.Names.has(Wk.Out.names(Ob.Obj, o), x), Comes(Some{e}, x)))) -> Yes(Comes(Some{Eg.Entry.with(e, s, o, ks)}, x)):
+def comes.with(e: Co.Entry<Ob.Obj>, s: Nt.Side, +o: Wk.Out<Ob.Obj>, -ks: Names(), +x: List<&2, Word(8n)>, z: {Eg.Entry.out(Some{e}, s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, h: Yes(Bool.or(Eg.Names.has(Wk.Out.names(Ob.Obj, o), x), Comes(Some{e}, x)))) -> Yes(Comes(Some{Eg.Entry.with(e, s, o, ks)}, x)):
   match e s:
-    case Eg.Entry{_, +c, +v, +t} Nt.Side.call{}:
+    case Co.Entry{_, +c, +v, +t} Nt.Side.call{}:
       three.new(Eg.Names.has(Wk.Out.names(Ob.Obj, o), x), Has(c, x), Has(v, x), Has(t, x), h, has.none(c, x, z))
-    case Eg.Entry{_, +c, +v, +t} Nt.Side.value{}:
+    case Co.Entry{_, +c, +v, +t} Nt.Side.value{}:
       swap(Eg.Names.has(Wk.Out.names(Ob.Obj, o), x), Has(c, x), Has(v, x), Has(t, x), h, has.none(v, x, z))
-    case Eg.Entry{_, +c, +v, +t} Nt.Side.tree{}:
+    case Co.Entry{_, +c, +v, +t} Nt.Side.tree{}:
       swap3(Eg.Names.has(Wk.Out.names(Ob.Obj, o), x), Has(c, x), Has(v, x), Has(t, x), h, has.none(t, x, z))
 
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
 
-def notes.wide(nt: Eg.Notes, +w: Bool, +h: Nt.Home) -> {Eg.Notes.wide(Eg.Notes.made(nt, w, h)) == Bool.or(w, Eg.Notes.wide(nt)) : Bool}:
+def notes.wide(nt: Co.Notes, +w: Bool, +h: Nt.Home) -> {Eg.Notes.wide(Eg.Notes.made(nt, w, h)) == Bool.or(w, Eg.Notes.wide(nt)) : Bool}:
   match nt:
-    case Eg.Notes{_, _, _, _}:
+    case Co.Notes{_, _, _, _}:
       {==}
 
 def kept.wide(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Engine.is_wide(Eg.Engine.keep(o, s, j, st)) == Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)) : Bool}:
@@ -375,13 +377,13 @@ def kept.wide(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: Eg.E
   notes.wide(Eg.Engine.notes(st), Hi.Wide(Hi.Fits(o, j, st)), Nt.Home.def{s, j})
 
 # another name than that of the def itself
-def new.inv(f: Eg.Fit, +o: Wk.Out<Ob.Obj>, +j: List<&2, Word(8n)>, +st: Eg.Engine, +x: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, x) == False{} : Bool}, w: No(Hi.Wide(f)), h: St.In(Eg.Picked.names(Hi.New.if(f, o, j, st)), x)) -> St.In(Eg.Picked.names(Hi.From(o, j, st)), x):
+def new.inv(f: Co.Fit, +o: Wk.Out<Ob.Obj>, +j: List<&2, Word(8n)>, +st: Eg.Engine, +x: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, x) == False{} : Bool}, w: No(Hi.Wide(f)), h: St.In(Eg.Picked.names(Hi.New.if(f, o, j, st)), x)) -> St.In(Eg.Picked.names(Hi.From(o, j, st)), x):
   match f:
-    case Eg.Fit.all{}:
+    case Co.Fit.all{}:
       h
-    case Eg.Fit.own{}:
+    case Co.Fit.own{}:
       St.or.rest(Sd.Name.is_eq(j, x), Eg.Names.has(Eg.Picked.names(Hi.From(o, j, st)), x), St.add.inv.if(Eg.Picked.has(Hi.From(o, j, st), j), j, Hi.From(o, j, st), x, h), n)
-    case Eg.Fit.no{}:
+    case Co.Fit.no{}:
       K.ft(St.In(Eg.Picked.names(Hi.From(o, j, st)), x), w)
 
 # the names of the object o and the old ones
@@ -401,13 +403,13 @@ def narrow.keep(b: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>
       +v = {(%kept.wide(o, s, j, st) : No(_); w) : No(Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)))}
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
       %Np.name.eq(j, k, e) : Yes(Comes(Ag.Entry.at(Eg.Engine.keep(o, s, j, st), _), x))
-      %Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), j), Some{Hi.Kept(o, s, j, st)}, Hi.kept.here(o, s, j, st)) : Yes(Comes(_, x))
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), j), Some{Hi.Kept(o, s, j, st)}, Hi.kept.here(o, s, j, st)) : Yes(Comes(_, x))
       narrow.here(o, s, j, st, x, (%q : {Sd.Name.is_eq(_, x) == False{} : Bool}; nx), v, z,
         (%used.with(Old(Ag.Entry.at(st, j)), s, o, Eg.Picked.names(Hi.New(o, j, st))) : St.In(_, x); %Hi.kept.here(o, s, j, st) : St.In(Eg.Entry.used(_), x); %q : St.In(Eg.Entry.used(Ag.Entry.at(Eg.Engine.keep(o, s, j, st), _)), x); h),
         a => c => (%q : Yes(Comes(Ag.Entry.at(st, _), x)); ih(a, (%Np.name.eq(j, k, e) : St.In(Eg.Entry.used(Ag.Entry.at(st, _)), x); c))))
     case False{}:
       +v = {(%kept.wide(o, s, j, st) : No(_); w) : No(Bool.or(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st)))}
-      %Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(st, k), Hi.kept.other(o, s, j, st, k, e)) : Yes(Comes(_, x))
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(st, k), Hi.kept.other(o, s, j, st, k, e)) : Yes(Comes(_, x))
       ih(St.or.no.r(Hi.Wide(Hi.Fits(o, j, st)), Eg.Engine.is_wide(st), v), (%Hi.kept.other(o, s, j, st, k, e) : St.In(Eg.Entry.used(_), x); h))
 
 # an entry without objects
@@ -418,27 +420,27 @@ def bare.used(ks: Names()) -> {Eg.Entry.used(Eg.Entry.bare(ks)) == Nil{} : Names
     case Con{_, _}:
       {==}
 
-def none.used(e: Maybe<&2, Eg.Entry>, c: {Eg.Entry.out(e, Nt.Side.call{}) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, v: {Eg.Entry.out(e, Nt.Side.value{}) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, t: {Eg.Entry.out(e, Nt.Side.tree{}) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) -> {Eg.Entry.used(e) == Nil{} : Names()}:
+def none.used(e: Maybe<&2, Co.Entry<Ob.Obj>>, c: {Eg.Entry.out(e, Nt.Side.call{}) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, v: {Eg.Entry.out(e, Nt.Side.value{}) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, t: {Eg.Entry.out(e, Nt.Side.tree{}) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) -> {Eg.Entry.used(e) == Nil{} : Names()}:
   match e:
     case None{}:
       {==}
-    case Some{Eg.Entry{+ks, None{}, None{}, None{}}}:
+    case Some{Co.Entry{+ks, None{}, None{}, None{}}}:
       {==}
-    case Some{Eg.Entry{+ks, Some{+o}, _, _}}:
+    case Some{Co.Entry{+ks, Some{+o}, _, _}}:
       Kt.none.some(Wk.Out<Ob.Obj>, {ks == Nil{} : Names()}, o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, None{}, c))
-    case Some{Eg.Entry{+ks, None{}, Some{+o}, _}}:
+    case Some{Co.Entry{+ks, None{}, Some{+o}, _}}:
       Kt.none.some(Wk.Out<Ob.Obj>, {ks == Nil{} : Names()}, o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, None{}, v))
-    case Some{Eg.Entry{+ks, None{}, None{}, Some{+o}}}:
+    case Some{Co.Entry{+ks, None{}, None{}, Some{+o}}}:
       Kt.none.some(Wk.Out<Ob.Obj>, {ks == Nil{} : Names()}, o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, None{}, t))
 
-def drop.here(b: Bool, +js: Names(), +es: Nm.Trie<Eg.Entry>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +e: {Eg.Names.has(js, k) == b : Bool}, h: St.In(Eg.Entry.used(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es))), x), ih: St.In(Eg.Entry.used(Nm.Trie.get(Eg.Entry, k, es)), x) -> Yes(Comes(Nm.Trie.get(Eg.Entry, k, es), x))) ->
-  Yes(Comes(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), x)):
+def drop.here(b: Bool, +js: Names(), +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +e: {Eg.Names.has(js, k) == b : Bool}, h: St.In(Eg.Entry.used(Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(js, es))), x), ih: St.In(Eg.Entry.used(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), x) -> Yes(Comes(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), x))) ->
+  Yes(Comes(Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(js, es)), x)):
   match b:
     case False{}:
-      %Equal.sym(Maybe<&2, Eg.Entry>, Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), Nm.Trie.get(Eg.Entry, k, es), En.drop.out(js, es, k, e)) : Yes(Comes(_, x))
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(js, es)), Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), En.drop.out(js, es, k, e)) : Yes(Comes(_, x))
       ih((%En.drop.out(js, es, k, e) : St.In(Eg.Entry.used(_), x); h))
     case True{}:
-      K.ff(Yes(Comes(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), x)), (%none.used(Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(js, es)), En.drop.in(js, es, k, Nt.Side.call{}, e), En.drop.in(js, es, k, Nt.Side.value{}, e), En.drop.in(js, es, k, Nt.Side.tree{}, e)) : St.In(_, x); h))
+      K.ff(Yes(Comes(Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(js, es)), x)), (%none.used(Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(js, es)), En.drop.in(js, es, k, Nt.Side.call{}, e), En.drop.in(js, es, k, Nt.Side.value{}, e), En.drop.in(js, es, k, Nt.Side.tree{}, e)) : St.In(_, x); h))
 
 def move.wide(+m: Mv.Move, +st: Eg.Engine) -> {Eg.Engine.is_wide(Mv.Move.run(m, st)) == Eg.Engine.is_wide(st) : Bool}:
   {==}
@@ -446,16 +448,16 @@ def move.wide(+m: Mv.Move, +st: Eg.Engine) -> {Eg.Engine.is_wide(Mv.Move.run(m, 
 def narrow.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, +e: {Eg.Names.has(Ag.Again(m, st), k) == b : Bool}, h: St.In(Eg.Entry.used(Ag.Entry.at(Mv.Move.run(m, st), k)), x), ih: St.In(Eg.Entry.used(Ag.Entry.at(st, k)), x) -> Yes(Comes(Ag.Entry.at(st, k), x))) -> Yes(Comes(Ag.Entry.at(Mv.Move.run(m, st), k), x)):
   match b:
     case True{}:
-      +ks = Eg.Picked.names(En.Renewed(Mv.Move.defs(m, st), k, Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st)))))
+      +ks = Eg.Picked.names(En.Renewed(Mv.Move.defs(m, st), k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st)))))
       K.ff(Yes(Comes(Ag.Entry.at(Mv.Move.run(m, st), k), x)), (%bare.used(ks) : St.In(_, x);
         %En.renew.in(Ag.Again(m, st), Mv.Move.defs(m, st), Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st)), k, e, Ag.again.once(m, st)) : St.In(Eg.Entry.used(_), x); h))
     case False{}:
-      %Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Mv.Move.run(m, st), k), Nm.Trie.get(Eg.Entry, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st))), Hi.entry.stays(m, st, k, e)) : Yes(Comes(_, x))
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Mv.Move.run(m, st), k), Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st))), Hi.entry.stays(m, st, k, e)) : Yes(Comes(_, x))
       drop.here(Eg.Names.has(Ag.Dropped(m, st), k), Ag.Dropped(m, st), Eg.Engine.entries(st), k, x, {==}, (%Hi.entry.stays(m, st, k, e) : St.In(Eg.Entry.used(_), x); h), ih)
 
-def last.wide(st: Eg.Engine, -pl: Bool, -la: Eg.Last) -> {Eg.Engine.is_wide(Eg.Engine.linked(Eg.Engine.with(st, la), pl)) == Eg.Engine.is_wide(st) : Bool}:
+def last.wide(st: Eg.Engine, -pl: Bool, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {Eg.Engine.is_wide(Eg.Engine.linked(Eg.Engine.with(st, la), pl)) == Eg.Engine.is_wide(st) : Bool}:
   match st:
-    case Eg.Engine{_, _, _, _, _, _, Eg.Notes{_, _, _, _}, _, _}:
+    case Eg.Engine{_, _, _, _, _, _, Co.Notes{_, _, _, _}, _, _}:
       {==}
 
 # FACT: when no object names another def that it does not come from, the names of an entry with
@@ -472,4 +474,4 @@ def narrow.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>, +x: List<&2, Wor
         +o => f => z => +a => c => narrow.keep(Sd.Name.is_eq(j, k), o, s, j, Op.run(rest, n), k, x, nx, {==}, z, a, c, y => d => narrow.ok(rest, n, k, x, nx, y, d)))(w, u)
     case Con{Op.Op.last{+pl, +la}, +rest}:
       +v = {(%last.wide(Op.run(rest, n), pl, la) : No(_); w) : No(Eg.Engine.is_wide(Op.run(rest, n)))}
-      Hi.last.case(rt => ds => kn => es => us => ws => St.In(Eg.Entry.used(Nm.Trie.get(Eg.Entry, k, es)), x) -> Yes(Comes(Nm.Trie.get(Eg.Entry, k, es), x)), Op.run(rest, n), pl, la, y => narrow.ok(rest, n, k, x, nx, v, y))(u)
+      Hi.last.case(rt => ds => kn => es => us => ws => St.In(Eg.Entry.used(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), x) -> Yes(Comes(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), x)), Op.run(rest, n), pl, la, y => narrow.ok(rest, n, k, x, nx, v, y))(u)

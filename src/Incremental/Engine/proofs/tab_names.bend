@@ -12,6 +12,7 @@ import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
+import ../core.bend as Co
 import ./sets.bend as St
 import ./users.bend as Us
 import ./moves.bend as Mv
@@ -27,7 +28,7 @@ import ../../../Targets/shared/walk.bend as Wk
 # The names of an entry with a new object
 # ----------------------------------------
 
-def homes.keep(hs: List<&2, Nt.Home>, +r: Eg.Picked, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(r), i)) -> St.In(Eg.Picked.names(Eg.Homes.names(hs, r)), i):
+def homes.keep(hs: List<&2, Nt.Home>, +r: Co.Picked, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(r), i)) -> St.In(Eg.Picked.names(Eg.Homes.names(hs, r)), i):
   match hs:
     case Nil{}:
       h
@@ -36,13 +37,13 @@ def homes.keep(hs: List<&2, Nt.Home>, +r: Eg.Picked, +i: List<&2, Word(8n)>, h: 
     case Con{Nt.Home.rt{}, +rest}:
       homes.keep(rest, r, i, h)
 
-def new.keep(f: Eg.Fit, +o: Wk.Out<Ob.Obj>, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(Hi.From(o, j, st)), i)) -> St.In(Eg.Picked.names(Hi.New.if(f, o, j, st)), i):
+def new.keep(f: Co.Fit, +o: Wk.Out<Ob.Obj>, +j: List<&2, Word(8n)>, +st: Eg.Engine, +i: List<&2, Word(8n)>, h: St.In(Eg.Picked.names(Hi.From(o, j, st)), i)) -> St.In(Eg.Picked.names(Hi.New.if(f, o, j, st)), i):
   match f:
-    case Eg.Fit.all{}:
+    case Co.Fit.all{}:
       h
-    case Eg.Fit.own{}:
+    case Co.Fit.own{}:
       St.add.keep(j, Hi.From(o, j, st), i, h)
-    case Eg.Fit.no{}:
+    case Co.Fit.no{}:
       homes.keep(Hi.Homes(o), Hi.From(o, j, st), i, h)
 
 # those that the object o comes from
@@ -114,7 +115,7 @@ def term.keep(b: Bool, +o: Wk.Out<Ob.Obj>, +s: Nt.Side, +j: List<&2, Word(8n)>, 
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Eg.Entry.names(Ag.Entry.at(Eg.Engine.keep(o, s, j, st), j)), Eg.Picked.names(Hi.New(o, j, st)), Hi.kept.names(o, s, j, st)) : St.In(_, i)
       new.out(o, j, st, i, term.made(Ag.Def.at(st, j), Eg.Engine.known(st), s, o, i, (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.In(Eg.Def.names(Ag.Def.at(st, _)), i); u : St.In(Eg.Def.names(Ag.Def.at(st, j)), i)), f))
     case False{}:
-      %Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(st, k), Hi.kept.other(o, s, j, st, k, e)) : St.In(Eg.Entry.names(_), i)
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(o, s, j, st), k), Ag.Entry.at(st, k), Hi.kept.other(o, s, j, st, k, e)) : St.In(Eg.Entry.names(_), i)
       ih(u)
 
 # FACT: a def uses the names in its term
@@ -128,13 +129,13 @@ def term.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>, +i: List<&2, Word(
       Hi.made.case(st => St.In(Eg.Def.names(Ag.Def.at(st, k)), i) -> St.In(Eg.Entry.names(Ag.Entry.at(st, k)), i), s, j, Op.run(rest, n), x => term.ok(rest, n, k, i, x),
         +o => f => e => x => term.keep(Sd.Name.is_eq(j, k), o, s, j, Op.run(rest, n), k, i, {==}, f, (%Hi.keep.defs(o, s, j, Op.run(rest, n)) : St.In(Eg.Def.names(Nm.Trie.get(Bk.Def, k, _)), i); x : St.In(Eg.Def.names(Ag.Def.at(Op.run(rest, n), k)), i)), y => term.ok(rest, n, k, i, y)))(u)
     case Con{Op.Op.last{+pl, +la}, +rest}:
-      Hi.last.case(rt => ds => kn => es => us => ws => St.In(Eg.Def.names(Nm.Trie.get(Bk.Def, k, ds)), i) -> St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i), Op.run(rest, n), pl, la, x => term.ok(rest, n, k, i, x))(u)
+      Hi.last.case(rt => ds => kn => es => us => ws => St.In(Eg.Def.names(Nm.Trie.get(Bk.Def, k, ds)), i) -> St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i), Op.run(rest, n), pl, la, x => term.ok(rest, n, k, i, x))(u)
 
 # What a primitive comes from
 # ---------------------------
 
 # k looks at each of the names js, or is it
-def Seen.all(js: List<&2, List<&2, Word(8n)>>, -ws: Nm.Trie<Eg.Picked>, -k: List<&2, Word(8n)>) -> Data:
+def Seen.all(js: List<&2, List<&2, Word(8n)>>, -ws: Nm.Trie<Co.Picked>, -k: List<&2, Word(8n)>) -> Data:
   match js:
     case Nil{}:
       Unit
@@ -161,7 +162,7 @@ def seen.again(js: List<&2, List<&2, Word(8n)>>, +m: Mv.Move, +st: Eg.Engine, +g
       Tuple{Us.looks.here(Ag.Again(m, st), Mv.Move.defs(m, st), Eg.Engine.lookers(st), g, k, j, e, K.p2.fst(St.In(Eg.Prims.names(Mv.Move.defs(m, st), k), j), St.Sub(rest, Eg.Prims.names(Mv.Move.defs(m, st), k)), s)),
         seen.again(rest, m, st, g, k, e, K.p2.snd(St.In(Eg.Prims.names(Mv.Move.defs(m, st), k), j), St.Sub(rest, Eg.Prims.names(Mv.Move.defs(m, st), k)), s))}
 
-def seen.keep(js: List<&2, List<&2, Word(8n)>>, +as: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +ws: Nm.Trie<Eg.Picked>, +k: List<&2, Word(8n)>, +s: Seen.all(js, ws, k)) -> Seen.all(js, Eg.Lookers.adds(as, ds, ws), k):
+def seen.keep(js: List<&2, List<&2, Word(8n)>>, +as: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +ws: Nm.Trie<Co.Picked>, +k: List<&2, Word(8n)>, +s: Seen.all(js, ws, k)) -> Seen.all(js, Eg.Lookers.adds(as, ds, ws), k):
   match js:
     case Nil{}:
       Unit{}
@@ -194,7 +195,7 @@ def looks.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +g: Us.Looks.good(Eg.Engine
       %Pr.names.same(Eg.Engine.defs(st), Mv.Move.defs(m, st), k, looked.stay(Eg.Prims.names(Eg.Engine.defs(st), k), m, st, k, e, St.sub.refl(Eg.Prims.names(Eg.Engine.defs(st), k)), ih)) : Seen.all(_, Eg.Engine.lookers(Mv.Move.run(m, st)), k)
       seen.keep(Eg.Prims.names(Eg.Engine.defs(st), k), Ag.Again(m, st), Mv.Move.defs(m, st), Eg.Engine.lookers(st), k, ih)
 
-def look.self(+k: List<&2, Word(8n)>, -ws: Nm.Trie<Eg.Picked>) -> {Bool.or(Sd.Name.is_eq(k, k), Us.LookReg(ws, k, k)) == True{} : Bool}:
+def look.self(+k: List<&2, Word(8n)>, -ws: Nm.Trie<Co.Picked>) -> {Bool.or(Sd.Name.is_eq(k, k), Us.LookReg(ws, k, k)) == True{} : Bool}:
   %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.or(_, Us.LookReg(ws, k, k)) == True{} : Bool}
   {==}
 

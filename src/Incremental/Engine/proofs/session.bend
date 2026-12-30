@@ -21,6 +21,7 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Targets/Wasm/Build/proofs/walk_orig.bend as Wo
 import ../../impl.bend as Inc
 import ../impl.bend as En
+import ../core.bend as Co
 import ../../../Book/Same/impl.bend as Sm
 import ../spec.bend as Sp
 import ./ops.bend as Op
@@ -44,27 +45,27 @@ def Pieces() -> Data:
 # Engines
 # -------
 
-def with.last(st: En.Engine, -la: En.Last, -pl: Bool) -> {En.Engine.last(En.Engine.linked(En.Engine.with(st, la), pl)) == la : En.Last}:
+def with.last(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {En.Engine.last(En.Engine.linked(En.Engine.with(st, la), pl)) == la : Co.Last<Ob.Obj, Lk.Linked>}:
   match st:
     case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def with.with(st: En.Engine, -la: En.Last, -lb: En.Last) -> {En.Engine.with(En.Engine.with(st, la), lb) == En.Engine.with(st, lb) : En.Engine}:
+def with.with(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -lb: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.with(En.Engine.with(st, la), lb) == En.Engine.with(st, lb) : En.Engine}:
   match st:
     case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def with.runtime(st: En.Engine, -la: En.Last) -> {En.Engine.runtime(En.Engine.with(st, la)) == En.Engine.runtime(st) : Ob.Obj}:
+def with.runtime(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.runtime(En.Engine.with(st, la)) == En.Engine.runtime(st) : Ob.Obj}:
   match st:
     case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def with.defs(st: En.Engine, -la: En.Last) -> {En.Engine.defs(En.Engine.with(st, la)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
+def with.defs(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.defs(En.Engine.with(st, la)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:
     case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def with.known(st: En.Engine, -la: En.Last) -> {En.Engine.known(En.Engine.with(st, la)) == En.Engine.known(st) : Bd.Known}:
+def with.known(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.known(En.Engine.with(st, la)) == En.Engine.known(st) : Bd.Known}:
   match st:
     case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
@@ -74,7 +75,7 @@ def Bare(+st: En.Engine) -> Lk.Step:
   Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st)))
 
 # it does not rest on the last program
-def bare.with(+st: En.Engine, +la: En.Last) -> {Bare(st) == Bare(En.Engine.with(st, la)) : Lk.Step}:
+def bare.with(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>) -> {Bare(st) == Bare(En.Engine.with(st, la)) : Lk.Step}:
   %Equal.sym(Ob.Obj, En.Engine.runtime(En.Engine.with(st, la)), En.Engine.runtime(st), with.runtime(st, la)) : {Bare(st) == Bui.Book.step(_, En.Engine.defs(En.Engine.with(st, la)), Bd.Known.plain(En.Engine.known(En.Engine.with(st, la)))) : Lk.Step}
   %Equal.sym(Nm.Trie<Bk.Def>, En.Engine.defs(En.Engine.with(st, la)), En.Engine.defs(st), with.defs(st, la)) : {Bare(st) == Bui.Book.step(En.Engine.runtime(st), _, Bd.Known.plain(En.Engine.known(En.Engine.with(st, la)))) : Lk.Step}
   %Equal.sym(Bd.Known, En.Engine.known(En.Engine.with(st, la)), En.Engine.known(st), with.known(st, la)) : {Bare(st) == Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(_)) : Lk.Step}

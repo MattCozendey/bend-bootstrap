@@ -8,7 +8,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Prims/impl.bend as Pm
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 
 # whether the def c is p, when f is what its body says; and then whether the next
 # ones are what they should be

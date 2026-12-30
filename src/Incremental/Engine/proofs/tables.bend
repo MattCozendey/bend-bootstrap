@@ -10,7 +10,7 @@ import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../impl.bend as Inc
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ./sets.bend as St
 
 # A fresh compile

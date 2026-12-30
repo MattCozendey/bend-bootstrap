@@ -11,6 +11,8 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
+import ../core.bend as Co
+import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ./sets.bend as St
 import ./users.bend as Us
 import ./picks.bend as Pk
@@ -31,19 +33,19 @@ def Sigs(st: Eg.Engine) -> Nm.Trie<Nv.Sig>:
 def Ifs(st: Eg.Engine) -> Nm.Trie<Bd.Iface>:
   Bd.Known.ifaces(Eg.Engine.known(st))
 
-def Entry.at(st: Eg.Engine, +k: List<&2, Word(8n)>) -> Maybe<&2, Eg.Entry>:
-  Nm.Trie.get(Eg.Entry, k, Eg.Engine.entries(st))
+def Entry.at(st: Eg.Engine, +k: List<&2, Word(8n)>) -> Maybe<&2, Co.Entry<Ob.Obj>>:
+  Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Engine.entries(st))
 
 # what the move m of st finds: the names that differ, the defs that it does again,
 # the Iface, and the defs whose objects it drops
-def Diff0() -> Eg.Diff:
-  Eg.Diff{Eg.Picked.empty(), Eg.Picked.empty()}
+def Diff0() -> Co.Diff:
+  Co.Diff{Eg.Picked.empty(), Eg.Picked.empty()}
 
-def Found(+m: Mv.Move, +st: Eg.Engine) -> Eg.Diff:
+def Found(+m: Mv.Move, +st: Eg.Engine) -> Co.Diff:
   Eg.Diff.of(Mv.Move.names(m, st), Eg.Engine.defs(st), Sigs(st), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Diff0())
 
 # what our solver says of the defs after the move, and whether it said so before
-def Answer(+m: Mv.Move, +st: Eg.Engine) -> Eg.Answer:
+def Answer(+m: Mv.Move, +st: Eg.Engine) -> Co.Answer:
   Eg.Facts.move(Eg.Types.same(Mv.Move.names(m, st), Eg.Engine.types(st), Mv.Move.types(m, st)), Mv.Move.names(m, st), Mv.Move.types(m, st), Bd.Known.found(Eg.Engine.known(st)), Eg.Facts.kept(Eg.Engine.facts(st)))
 
 def Fd(+m: Mv.Move, +st: Eg.Engine) -> Bool:
@@ -59,8 +61,8 @@ def Inside(+m: Mv.Move, +st: Eg.Engine) -> List<&2, List<&2, Word(8n)>>:
 def Again(+m: Mv.Move, +st: Eg.Engine) -> List<&2, List<&2, Word(8n)>>:
   Eg.Engine.redo(Same(m, st), Inside(m, st), st, Mv.Move.defs(m, st))
 
-def Redone(+m: Mv.Move, +st: Eg.Engine) -> Eg.Ifaces:
-  Eg.Ifaces.redo(Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Fd(m, st), Same(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Found(m, st)), Eg.Ifaces{Ifs(st), Nil{}})
+def Redone(+m: Mv.Move, +st: Eg.Engine) -> Co.Ifaces:
+  Eg.Ifaces.redo(Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Fd(m, st), Same(m, st), Mv.Move.sigs(m, st), Eg.Diff.sigs(Found(m, st)), Co.Ifaces{Ifs(st), Nil{}})
 
 # the defs that use a name with another Iface
 def Marked(+m: Mv.Move, +st: Eg.Engine) -> List<&2, List<&2, Word(8n)>>:
@@ -84,7 +86,7 @@ def found.goods(+m: Mv.Move, +st: Eg.Engine) -> Df.Goods(Found(m, st)):
   Df.of.goods(Mv.Move.names(m, st), Eg.Engine.defs(st), Sigs(st), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Diff0(), Tuple{St.good.empty(), St.good.empty()})
 
 # the defs with another def, and then those that name one with another signature
-def Inner(+m: Mv.Move, +st: Eg.Engine) -> Eg.Picked:
+def Inner(+m: Mv.Move, +st: Eg.Engine) -> Co.Picked:
   Eg.Picked.calls(Eg.Picked.names(Eg.Users.all(Df.Ss(Found(m, st)), Eg.Engine.users(st), Eg.Picked.empty())), Eg.Diff.sigs(Found(m, st)), Eg.Engine.defs(st), Eg.Diff.defs(Found(m, st)))
 
 def defs.good(+m: Mv.Move, +st: Eg.Engine) -> St.Good(Eg.Diff.defs(Found(m, st))):
@@ -130,7 +132,7 @@ def inside.def(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: St.In(Df.
 def again.def(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: St.In(Df.Ds(Found(m, st)), k)) -> St.In(Again(m, st), k):
   inside.again(m, st, k, inside.def(m, st, k, h))
 
-def picked.in(+s: Eg.Picked, +i: List<&2, Word(8n)>, g: St.Good(s), h: St.In(Eg.Picked.names(s), i)) -> {Eg.Picked.has(s, i) == True{} : Bool}:
+def picked.in(+s: Co.Picked, +i: List<&2, Word(8n)>, g: St.Good(s), h: St.In(Eg.Picked.names(s), i)) -> {Eg.Picked.has(s, i) == True{} : Bool}:
   Equal.trans(Bool, Eg.Picked.has(s, i), Eg.Names.has(Eg.Picked.names(s), i), True{}, St.picked.has(s, i, g), h)
 
 # a def that looks at one

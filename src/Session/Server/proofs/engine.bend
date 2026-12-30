@@ -21,6 +21,7 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Targets/Wasm/Build/proofs/walk_sound.bend as Wl
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Incremental/Engine/impl.bend as En
+import ../../../Incremental/Engine/core.bend as Co
 import ../../../Incremental/Engine/proofs/ops.bend as Op
 import ../../../Incremental/Engine/proofs/turns.bend as Tn
 import ../../../Incremental/Engine/proofs/laws.bend as La
@@ -144,7 +145,7 @@ def end.sized(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +rt: Ob.Obj, +r
       plain.sized(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st, rs, plain, ew)
 
 # the plain program of the engine after the operations g, whatever its last program was
-def bare.plain(+n: Op.Seed, +g: Op.Ops(), +la: En.Last, +ds: List<&2, Bk.Def>, +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, h: Sigma<&2, &2, List<&2, Lk.Edit>, es => La.Plain(Op.run(g, n), n, ds, es)>) -> P.All.sized(En.Step.whole(Se.Bare(En.Engine.with(Op.run(g, n), la)))):
+def bare.plain(+n: Op.Seed, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, h: Sigma<&2, &2, List<&2, Lk.Edit>, es => La.Plain(Op.run(g, n), n, ds, es)>) -> P.All.sized(En.Step.whole(Se.Bare(En.Engine.with(Op.run(g, n), la)))):
   (+es, p) = h
   (e, q) = p
   (f, eh) = q

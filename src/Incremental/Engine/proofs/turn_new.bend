@@ -19,6 +19,7 @@ import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ../core.bend as Co
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
@@ -198,7 +199,7 @@ def there(js: List<&2, Nt.Home>, +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +s
 
 # FACT: a program whose objects the engine has, stays
 def stay(gs: G.Reg(), +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>, +all: La.Reached(g, g, hs, ss, Op.Seed.fuel(n), ds),
-  r: La.Reached(gs, g, hs, ss, Op.Seed.fuel(n), ds), d: La.Had(gs, Op.run(h, n))) -> La.Stay(gs, En.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n)):
+  r: La.Reached(gs, g, hs, ss, Op.Seed.fuel(n), ds), d: La.Had(gs, Op.run(h, n))) -> La.Stay(gs, Co.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n)):
   match gs:
     case Nil{}:
       Unit{}
