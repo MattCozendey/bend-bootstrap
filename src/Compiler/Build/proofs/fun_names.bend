@@ -5,6 +5,7 @@ import Base
 import ../../Native/impl.bend as Nt
 import ../program.bend as Bp
 import ./kit.bend as K
+import ../../../Shared/proofs/kit.bend as Sk
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -86,3 +87,26 @@ def Funs.apart(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name()) -> Data:
       Unit
     case Con{f, rest}:
       K.P2({Fun.is(f, s, k) == False{} : Bool}, Funs.apart(rest, s, k))
+
+# the same as one Bool, which a template can take
+def Funs.are_apart(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name()) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{f, rest}:
+      Bool.and(Bool.not(Fun.is(f, s, k)), Funs.are_apart(rest, s, k))
+
+def apart.is(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name(), h: Funs.apart(fs, s, k)) -> {Funs.are_apart(fs, s, k) == True{} : Bool}:
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{+f, +rest}:
+      (e, r) = h
+      Sk.and.i(Bool.not(Fun.is(f, s, k)), Funs.are_apart(rest, s, k), (%Equal.sym(Bool, Fun.is(f, s, k), False{}, e) : {Bool.not(_) == True{} : Bool}; {==}), apart.is(rest, s, k, r))
+
+def apart.of(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name(), +h: {Funs.are_apart(fs, s, k) == True{} : Bool}) -> Funs.apart(fs, s, k):
+  match fs:
+    case Nil{}:
+      Unit{}
+    case Con{+f, +rest}:
+      (Sk.not.t(Fun.is(f, s, k), Sk.and.l(Bool.not(Fun.is(f, s, k)), Funs.are_apart(rest, s, k), h)), apart.of(rest, s, k, Sk.and.r(Bool.not(Fun.is(f, s, k)), Funs.are_apart(rest, s, k), h)))

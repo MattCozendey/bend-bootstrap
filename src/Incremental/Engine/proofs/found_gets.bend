@@ -69,47 +69,61 @@ def alike.at(-V: Data, +t: Nm.Trie<V>, +u: Nm.Trie<V>, a: Alike(V, t, u), +k: Li
 def At(l: Links(), k: List<&2, Word(8n)>) -> Maybe<&2, Fx.Link>:
   Nm.Trie.get(Fx.Link, k, l)
 
-def stop.if(b: Bool, +k: List<&2, Word(8n)>, +l: Links(), +m: Links(), a: Alike(Fx.Link, l, m)) -> {Fx.Stop.if(b, k, l) == Fx.Stop.if(b, k, m) : Fx.Stop}:
+# the stop at a name of links that are those of the defs t
+def stop.if(b: Bool, +k: List<&2, Word(8n)>, +l: Links(), +t: Defs(), a: Alike(Fx.Link, l, Fx.Trie.links(t))) -> {Fx.Stop.if(b, k, l) == Li.Stop.at(Fx.Look.if(b, k, t)) : Fx.Stop}:
   match b:
     case True{}:
       {==}
     case False{}:
-      %alike.at(Fx.Link, l, m, a, k) : {Fx.Stop.of(At(l, k)) == Fx.Stop.of(_) : Fx.Stop}
-      {==}
+      %Np.get.find(Fx.Link, k, l) : {Fx.Stop.of(_) == Li.Stop.at(Fx.Look.of(Nm.Trie.get(Bk.Def, k, t))) : Fx.Stop}
+      %Equal.sym(Maybe<&2, Fx.Link>, At(l, k), At(Fx.Trie.links(t), k), alike.at(Fx.Link, l, Fx.Trie.links(t), a, k)) : {Fx.Stop.of(_) == Li.Stop.at(Fx.Look.of(Nm.Trie.get(Bk.Def, k, t))) : Fx.Stop}
+      %Equal.sym(Maybe<&2, Fx.Link>, At(Fx.Trie.links(t), k), Fx.Link.may(Nm.Trie.get(Bk.Def, k, t)), Li.get.links(t, k)) : {Fx.Stop.of(_) == Li.Stop.at(Fx.Look.of(Nm.Trie.get(Bk.Def, k, t))) : Fx.Stop}
+      Li.stop.may(Nm.Trie.get(Bk.Def, k, t))
 
-def go.same(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +w: Fx.Walk, +a: Alike(Fx.Link, l, m)) -> {Fx.Links.go(n, ks, l, w) == Fx.Links.go(n, ks, m, w) : Fx.Walk}:
+def go.same(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +g: Links(), +t: Defs(), +w: Fx.Walk, +a: Alike(Fx.Link, g, Fx.Trie.links(t))) -> {Fx.Links.go(n, Fx.Runs.of(ks), g, Li.Visit.of(w)) == Li.Visit.of(Fx.Walk.go(n, ks, t, w)) : Fx.Visit}:
   match n ks:
     case 0n Nil{}:
       {==}
     case 1n+_ Nil{}:
       {==}
     case 0n Con{_, _}:
-      {==}
+      Li.visit.fail(w)
     case 1n++p Con{+k, +rest}:
-      +s = Fx.Stop.if(Fx.Walk.seen(w, k), k, l)
-      +v = Fx.Stop.leave(s, Fx.Links.go(p, Fx.Stop.runs(s), l, Fx.Stop.enter(s, k, w)))
-      %stop.if(Fx.Walk.seen(w, k), k, l, m, a) :
-        {Fx.Links.go(1n+p, rest, l, v) == Fx.Links.go(1n+p, rest, m, Fx.Stop.leave(_, Fx.Links.go(p, Fx.Stop.runs(_), m, Fx.Stop.enter(_, k, w)))) : Fx.Walk}
-      %go.same(p, Fx.Stop.runs(s), l, m, Fx.Stop.enter(s, k, w), a) :
-        {Fx.Links.go(1n+p, rest, l, v) == Fx.Links.go(1n+p, rest, m, Fx.Stop.leave(s, _)) : Fx.Walk}
-      go.same(1n+p, rest, l, m, v, a)
+      +l = Fx.Walk.look(w, k, t)
+      +y = Fx.Walk.enter(l, k, w)
+      +x = Fx.Walk.go(p, Fx.Look.names(l), t, y)
+      +z = Fx.Walk.leave(l, x)
+      %Equal.sym(Bool, Fx.Visit.has(Li.Visit.of(w), k, Nm.Name.hash(k)), Fx.Walk.seen(w, k), Li.visit.has(w, k)) :
+        {Fx.Links.go(1n+p, Fx.Runs.of(rest), g, Fx.Stop.leave(Fx.Stop.if(_, k, g), Fx.Links.go(p, Fx.Stop.runs(Fx.Stop.if(_, k, g)), g, Fx.Stop.enter(Fx.Stop.if(_, k, g), k, Li.Visit.of(w))))) == Li.Visit.of(Fx.Walk.go(1n+p, rest, t, z)) : Fx.Visit}
+      %Equal.sym(Fx.Stop, Fx.Stop.if(Fx.Walk.seen(w, k), k, g), Li.Stop.at(l), stop.if(Fx.Walk.seen(w, k), k, g, t, a)) :
+        {Fx.Links.go(1n+p, Fx.Runs.of(rest), g, Fx.Stop.leave(_, Fx.Links.go(p, Fx.Stop.runs(_), g, Fx.Stop.enter(_, k, Li.Visit.of(w))))) == Li.Visit.of(Fx.Walk.go(1n+p, rest, t, z)) : Fx.Visit}
+      %Equal.sym(Fx.Runs, Fx.Stop.runs(Li.Stop.at(l)), Fx.Runs.of(Fx.Look.names(l)), Li.stop.runs(l)) :
+        {Fx.Links.go(1n+p, Fx.Runs.of(rest), g, Fx.Stop.leave(Li.Stop.at(l), Fx.Links.go(p, _, g, Fx.Stop.enter(Li.Stop.at(l), k, Li.Visit.of(w))))) == Li.Visit.of(Fx.Walk.go(1n+p, rest, t, z)) : Fx.Visit}
+      %Equal.sym(Fx.Visit, Fx.Stop.enter(Li.Stop.at(l), k, Li.Visit.of(w)), Li.Visit.of(y), Li.stop.enter(l, k, w)) :
+        {Fx.Links.go(1n+p, Fx.Runs.of(rest), g, Fx.Stop.leave(Li.Stop.at(l), Fx.Links.go(p, Fx.Runs.of(Fx.Look.names(l)), g, _))) == Li.Visit.of(Fx.Walk.go(1n+p, rest, t, z)) : Fx.Visit}
+      %Equal.sym(Fx.Visit, Fx.Links.go(p, Fx.Runs.of(Fx.Look.names(l)), g, Li.Visit.of(y)), Li.Visit.of(x), go.same(p, Fx.Look.names(l), g, t, y, a)) :
+        {Fx.Links.go(1n+p, Fx.Runs.of(rest), g, Fx.Stop.leave(Li.Stop.at(l), _)) == Li.Visit.of(Fx.Walk.go(1n+p, rest, t, z)) : Fx.Visit}
+      %Equal.sym(Fx.Visit, Fx.Stop.leave(Li.Stop.at(l), Li.Visit.of(x)), Li.Visit.of(z), Li.stop.leave(l, x)) :
+        {Fx.Links.go(1n+p, Fx.Runs.of(rest), g, _) == Li.Visit.of(Fx.Walk.go(1n+p, rest, t, z)) : Fx.Visit}
+      go.same(1n+p, rest, g, t, z, a)
 
-def rounds.same(c: Nat, +n: Nat, +l: Links(), +m: Links(), w: Fx.Walk, +a: Alike(Fx.Link, l, m)) -> {Fx.Links.rounds(c, n, l, w) == Fx.Links.rounds(c, n, m, w) : Fx.Walk}:
-  match c w:
+def rounds.same(m: Nat, +n: Nat, +g: Links(), +t: Defs(), w: Fx.Walk, +a: Alike(Fx.Link, g, Fx.Trie.links(t))) -> {Fx.Links.rounds(m, n, g, Li.Visit.of(w)) == Fx.Walk.rounds(m, n, t, w) : Fx.Walk}:
+  match m w:
     case 0n Fx.Walk{_, _, Nil{}, _}:
       {==}
     case 1n+_ Fx.Walk{_, _, Nil{}, _}:
       {==}
-    case 0n Fx.Walk{_, _, Con{_, _}, _}:
-      {==}
-    case 1n++d Fx.Walk{+seen, +out, Con{+k, +ks}, +ok}:
-      %go.same(n, Con{k, ks}, l, m, Fx.Walk{seen, out, Nil{}, ok}, a) :
-        {Fx.Links.rounds(d, n, l, Fx.Links.go(n, Con{k, ks}, l, Fx.Walk{seen, out, Nil{}, ok})) == Fx.Links.rounds(d, n, m, _) : Fx.Walk}
-      rounds.same(d, n, l, m, Fx.Links.go(n, Con{k, ks}, l, Fx.Walk{seen, out, Nil{}, ok}), a)
+    case 0n Fx.Walk{seen, out, Con{k, +ks}, _}:
+      Equal.cong(List<&2, List<&2, Word(8n)>>, Fx.Walk, u => Fx.Walk{seen, out, Con{k, u}, False{}}, Fx.Runs.names(Fx.Runs.of(ks)), ks, Li.runs.names(ks))
+    case 1n++l Fx.Walk{+seen, +out, Con{+k, +ks}, +ok}:
+      %Equal.sym(Fx.Visit, Fx.Links.go(n, Fx.Runs.of(Con{k, ks}), g, Li.Visit.of(Fx.Walk{seen, out, Nil{}, ok})), Li.Visit.of(Fx.Walk.go(n, Con{k, ks}, t, Fx.Walk{seen, out, Nil{}, ok})), go.same(n, Con{k, ks}, g, t, Fx.Walk{seen, out, Nil{}, ok}, a)) :
+        {Fx.Links.rounds(l, n, g, _) == Fx.Walk.rounds(l, n, t, Fx.Walk.go(n, Con{k, ks}, t, Fx.Walk{seen, out, Nil{}, ok})) : Fx.Walk}
+      rounds.same(l, n, g, t, Fx.Walk.go(n, Con{k, ks}, t, Fx.Walk{seen, out, Nil{}, ok}), a)
 
 # FACT: so the walk from main, and the book that the solver gets, are the same
-def walk.same(+n: Nat, +l: Links(), +m: Links(), a: Alike(Fx.Link, l, m)) -> {Fx.Links.walk(n, l) == Fx.Links.walk(n, m) : Fx.Walk}:
-  rounds.same(n, n, l, m, Fx.Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}}, a)
+def walk.same(+n: Nat, +l: Links(), +t: Defs(), a: Alike(Fx.Link, l, Fx.Trie.links(t))) -> {Fx.Links.walk(n, l) == Fx.Links.walk(n, Fx.Trie.links(t)) : Fx.Walk}:
+  Equal.trans(Fx.Walk, Fx.Links.walk(n, l), Fx.Used.walk(n, t), Fx.Links.walk(n, Fx.Trie.links(t)), rounds.same(n, n, l, t, Fx.Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}}, a),
+    Equal.sym(Fx.Walk, Fx.Links.walk(n, Fx.Trie.links(t)), Fx.Used.walk(n, t), Li.walk(n, t)))
 
 # The links that are put in
 # -------------------------
@@ -339,27 +353,27 @@ def walk.asks(w: Fx.Walk, +T: Bk.Term, x: Fx.Links, y: Fx.Links, a: Links.Same(x
       Unit{}
 
 # for any room n, so that Bend does not count that of the compiler
-def main.asks(d: Maybe<&2, Fx.Link>, +n: Nat, +l: Links(), +m: Links(), +a: Alike(Fx.Link, l, m), +e: {Fx.Walk.room() == n : Nat}, +x: Fx.Links, +y: Fx.Links, s: Links.Same(x, y)) -> Asks(Fx.Main.question(d, l, x), Fx.Main.question(d, m, y)):
+def main.asks(d: Maybe<&2, Fx.Link>, +n: Nat, +l: Links(), +t: Defs(), +a: Alike(Fx.Link, l, Fx.Trie.links(t)), +e: {Fx.Walk.room() == n : Nat}, +x: Fx.Links, +y: Fx.Links, s: Links.Same(x, y)) -> Asks(Fx.Main.question(d, l, x), Fx.Main.question(d, Fx.Trie.links(t), y)):
   match d:
     case None{}:
       Unit{}
     case Some{Fx.Link{Bk.Def{_, +T, _, _}, _, _, _, _, _, _, _}}:
-      %Equal.sym(Nat, Fx.Walk.room(), n, e) : Asks(Fx.Walk.question(T, Fx.Links.walk(_, l), x), Fx.Walk.question(T, Fx.Links.walk(_, m), y))
-      %walk.same(n, l, m, a) : Asks(Fx.Walk.question(T, Fx.Links.walk(n, l), x), Fx.Walk.question(T, _, y))
+      %Equal.sym(Nat, Fx.Walk.room(), n, e) : Asks(Fx.Walk.question(T, Fx.Links.walk(_, l), x), Fx.Walk.question(T, Fx.Links.walk(_, Fx.Trie.links(t)), y))
+      %walk.same(n, l, t, a) : Asks(Fx.Walk.question(T, Fx.Links.walk(n, l), x), Fx.Walk.question(T, _, y))
       walk.asks(Fx.Links.walk(n, l), T, x, y, s)
 
 # FACT: our solver says the same of links that are alike
-def links.found(+k: U32, +l: Links(), +m: Links(), +a: Alike(Fx.Link, l, m)) -> {Fx.Question.is_found(k, Fx.Links.question(l)) == Fx.Question.is_found(k, Fx.Links.question(m)) : Bool}:
+def links.found(+k: U32, +l: Links(), +t: Defs(), +a: Alike(Fx.Link, l, Fx.Trie.links(t))) -> {Fx.Question.is_found(k, Fx.Links.question(l)) == Fx.Question.is_found(k, Fx.Links.question(Fx.Trie.links(t))) : Bool}:
   +d = At(l, Pg.Program.name.main())
-  asks.same(Fx.Links.question(l), Fx.Links.question(m), k,
-    (%alike.at(Fx.Link, l, m, a, Pg.Program.name.main()) : Asks(Fx.Main.question(d, l, Fx.Links.on(Fx.Link.starts(d), l)), Fx.Main.question(_, m, Fx.Links.on(Fx.Link.starts(_), m)));
-      main.asks(d, Fx.Walk.room(), l, m, a, {==}, Fx.Links.on(Fx.Link.starts(d), l), Fx.Links.on(Fx.Link.starts(d), m), on.same(Fx.Link.starts(d), l, m, a))))
+  asks.same(Fx.Links.question(l), Fx.Links.question(Fx.Trie.links(t)), k,
+    (%alike.at(Fx.Link, l, Fx.Trie.links(t), a, Pg.Program.name.main()) : Asks(Fx.Main.question(d, l, Fx.Links.on(Fx.Link.starts(d), l)), Fx.Main.question(_, Fx.Trie.links(t), Fx.Links.on(Fx.Link.starts(_), Fx.Trie.links(t))));
+      main.asks(d, Fx.Walk.room(), l, t, a, {==}, Fx.Links.on(Fx.Link.starts(d), l), Fx.Links.on(Fx.Link.starts(d), Fx.Trie.links(t)), on.same(Fx.Link.starts(d), l, Fx.Trie.links(t), a))))
 
-def links.whole(+l: Links(), +m: Links(), +a: Alike(Fx.Link, l, m)) -> {Fx.Question.whole(Fx.Links.question(l)) == Fx.Question.whole(Fx.Links.question(m)) : Bool}:
+def links.whole(+l: Links(), +t: Defs(), +a: Alike(Fx.Link, l, Fx.Trie.links(t))) -> {Fx.Question.whole(Fx.Links.question(l)) == Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))) : Bool}:
   +d = At(l, Pg.Program.name.main())
-  asks.whole(Fx.Links.question(l), Fx.Links.question(m),
-    (%alike.at(Fx.Link, l, m, a, Pg.Program.name.main()) : Asks(Fx.Main.question(d, l, Fx.Links.on(Fx.Link.starts(d), l)), Fx.Main.question(_, m, Fx.Links.on(Fx.Link.starts(_), m)));
-      main.asks(d, Fx.Walk.room(), l, m, a, {==}, Fx.Links.on(Fx.Link.starts(d), l), Fx.Links.on(Fx.Link.starts(d), m), on.same(Fx.Link.starts(d), l, m, a))))
+  asks.whole(Fx.Links.question(l), Fx.Links.question(Fx.Trie.links(t)),
+    (%alike.at(Fx.Link, l, Fx.Trie.links(t), a, Pg.Program.name.main()) : Asks(Fx.Main.question(d, l, Fx.Links.on(Fx.Link.starts(d), l)), Fx.Main.question(_, Fx.Trie.links(t), Fx.Links.on(Fx.Link.starts(_), Fx.Trie.links(t))));
+      main.asks(d, Fx.Walk.room(), l, t, a, {==}, Fx.Links.on(Fx.Link.starts(d), l), Fx.Links.on(Fx.Link.starts(d), Fx.Trie.links(t)), on.same(Fx.Link.starts(d), l, Fx.Trie.links(t), a))))
 
 # The defs
 # --------
@@ -382,13 +396,13 @@ def if.same(k: Nat, +t: Defs(), +u: Defs(), a: Alike(Bk.Def, t, u)) -> {Fx.Found
     case 0n:
       {==}
     case 1n++p:
-      links.found(U32.from_nat(1n+p), Fx.Trie.links(t), Fx.Trie.links(u), links.all(Names(Fx.Link, Fx.Trie.links(t), Fx.Trie.links(u)), t, u, a))
+      links.found(U32.from_nat(1n+p), Fx.Trie.links(t), u, links.all(Names(Fx.Link, Fx.Trie.links(t), Fx.Trie.links(u)), t, u, a))
 
 def Found(+t: Defs()) -> Bool:
   Bool.and(Fx.Found.if(Bd.Known.work(t), x => t), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))))
 
 def whole.same(+t: Defs(), +u: Defs(), a: Alike(Bk.Def, t, u)) -> {Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))) == Fx.Question.whole(Fx.Links.question(Fx.Trie.links(u))) : Bool}:
-  links.whole(Fx.Trie.links(t), Fx.Trie.links(u), links.all(Names(Fx.Link, Fx.Trie.links(t), Fx.Trie.links(u)), t, u, a))
+  links.whole(Fx.Trie.links(t), u, links.all(Names(Fx.Link, Fx.Trie.links(t), Fx.Trie.links(u)), t, u, a))
 
 # FACT: our solver says the same of maps that are alike
 def found.same(+t: Defs(), +u: Defs(), +a: Alike(Bk.Def, t, u)) -> {Found(t) == Found(u) : Bool}:

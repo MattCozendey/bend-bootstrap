@@ -89,7 +89,7 @@ def Names.wrong (m : Names) (B S : Book) : List String :=
   (S.defs.filter fun d => match (if d.k == "main" then some (serverMain m.session) else (Book.get B (m.there d.k)).map m.here) with
     | some e => !(e.k == d.k && e.T == d.T && e.v == d.v && e.o == d.o && (d.k == "main" || d.v.refsIn (· != "main")))
     | none => true).map (·.k) ++
-  (if (Book.get S "main").isSome && swaps m.out && swaps m.into && m.there "Do" == "Session_2f_Server_2f_impl_3a_Do" &&
+  (if (Book.get S "main").isSome && swaps m.out && swaps m.into && m.there "Do" == "Session_2f_Server_2f_core_3a_Do" &&
       m.there m.session == "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" then [] else ["main"])
 
 -- the names at the same places of two terms, and then r
@@ -163,7 +163,7 @@ private theorem server_get (h : m.wrong B S = []) (hk : Book.get S k = some d) :
 
 -- and of the names
 private theorem names_ok (h : m.wrong B S = []) : (Book.get S "main").isSome = true ∧ swaps m.out = true ∧ swaps m.into = true ∧
-    m.there "Do" = "Session_2f_Server_2f_impl_3a_Do" ∧ m.there m.session = "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" := by
+    m.there "Do" = "Session_2f_Server_2f_core_3a_Do" ∧ m.there m.session = "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" := by
   have h2 := (List.append_eq_nil_iff.1 h).2
   split at h2
   · rename_i c; simpa [and_assoc] using c
@@ -328,7 +328,7 @@ theorem runs_start (h : m.wrong B S = []) (r : Runs S (start q) v) : Runs S (ses
 
 -- the program answers its host as the session of main.bend's book does
 theorem talk_start (h : missing B S = []) (k : Talk S "Do" (start q) qs rs) :
-    Talk B "Session_2f_Server_2f_impl_3a_Do" (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) qs rs := by
+    Talk B "Session_2f_Server_2f_core_3a_Do" (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) qs rs := by
   have k : Talk S "Do" (sessionAt (names B S).session q) qs rs := by
     cases k with
     | last r => exact .last (runs_start h r)
@@ -346,7 +346,7 @@ theorem talk_start (h : missing B S = []) (k : Talk S "Do" (start q) qs rs) :
 -- Server.replies(turns, Own{}, fuel, qs): what a client gets of the program
 def serverReplies (qs : Term) : Term := repliesOf serverTurns serverFuel qs
 
-theorem live_replies (cl : Book.Closed B) (hS : Contains B serverVersion) (k : Talk B "Session_2f_Server_2f_impl_3a_Do" t qs rs) :
+theorem live_replies (cl : Book.Closed B) (hS : Contains B serverVersion) (k : Talk B "Session_2f_Server_2f_core_3a_Do" t qs rs) :
     Pars B (App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Live.replies") (Form.texts qs)) t) (Form.texts rs) := by
   have hk := sv hS «serverVersion.Session_2f_Server_2f_spec_3a_Live.replies»
   induction k with
@@ -359,17 +359,24 @@ theorem live_replies (cl : Book.Closed B) (hS : Contains B serverVersion) (k : T
 
 -- the replies that the law speaks of are those of the program
 theorem server_replies (cl : Book.Closed B) (hS : Contains B serverVersion)
-    (k : Talk B "Session_2f_Server_2f_impl_3a_Do" (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) qs rs) :
+    (k : Talk B "Session_2f_Server_2f_core_3a_Do" (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) qs rs) :
     Pars B (serverReplies (Form.texts (q :: qs))) (Form.texts rs) := by
   have hk := sv hS «serverVersion.Session_2f_Server_2f_spec_3a_Server.replies»
   have hr := sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Live.run»
+  have hl := sv hS «serverVersion.Session_2f_Server_2f_core_3a_Live.run.qvvvvv_1»
+  have hs := sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Server.session.qvvv_1»
   refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _), (Q1, _)]) cl hk
     (u := App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Live.replies") (Form.texts qs)) (sessionAt "Session_2f_Server_2f_impl_3a_Live.run" q))
     (by simp only [«serverVersion.Session_2f_Server_2f_spec_3a_Server.replies», sessionAt]; walks)) ?_
   refine pars_trans (pars_app .refl (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _)]) cl hr
-    (u := sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q)
+    (u := sessionAt "Session_2f_Server_2f_core_3a_Live.run.qvvvvv_1" q)
     (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Live.run», sessionAt]; walks))) ?_
-  exact live_replies cl hS k
+  refine pars_trans (pars_app .refl (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _)]) cl hl
+    (u := sessionAt "Session_2f_Server_2f_core_3a_Server.session.qvvvvvvvv_3" q)
+    (by simp only [«serverVersion.Session_2f_Server_2f_core_3a_Live.run.qvvvvv_1», sessionAt]; walks))) ?_
+  -- the session of the program goes to the same one
+  exact to_plain (pars_app .refl (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _)]) cl hs
+    (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Server.session.qvvv_1», sessionAt]; walks))) (live_replies cl hS k) plain_texts
 
 -- the program takes 2^32 - 1 requests
 theorem turns_pars (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) :
@@ -426,7 +433,10 @@ theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersi
   have hC : Contains B compileVersion := Law.holds h
   have h1 := hC «compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile» (by simp [compileVersion])
   have h2 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build» (by simp [compileVersion])
-  have h3 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of» (by simp [compileVersion])
+  have h3 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvv_1» (by simp [compileVersion])
+  have h4 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvv_1» (by simp [compileVersion])
+  have h5 := hC «compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvv_1» (by simp [compileVersion])
+  have h6 := hC «compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build» (by simp [compileVersion])
   have r := (hB.compiles hw).pars cl
   rw [compileOf, impl_compile] at r
   -- the reader gives the book back
@@ -435,17 +445,29 @@ theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersi
   have n : impl "Book.read" = "Book_2f_impl_3a_Book.read" := by rw [← impl_names.2.2.2.2.2.2.1, impl_impl]
   have rd : Pars B (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))) (Form.some (bookForm bk)) := by
     simpa [Rename.term, n, bookForm] using rd.pars cl
+  -- Book.build is that of any target, with WASM's functions
+  refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q2, _)]) cl h6
+    (u := App Q2 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Book.build.qvvvv_2") runtimeOf) serverFuel) (bookForm bk))
+    (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build»]; walks; exact data_iff.2 (Rename.data_term data_defs))) ?_
   refine to_plain (t := App Q2 (Ref "Targets_2f_Wasm_2f_impl_3a_Compiler.compile") (bytes (write bk))) ?_ r plain_bytes
   refine pars_trans (pars_call (xs := [(Q2, _)]) cl h1 (u := App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build") serverFuel) (bytes (write bk)))
     (by simp only [«compileVersion.Targets_2f_Wasm_2f_impl_3a_Compiler.compile», serverFuel]; walks)) ?_
   refine pars_trans (pars_call (xs := [(Q1, _), (Q2, _)]) cl h2
-    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of") own)
-      (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.are__few") (bytes (write bk))) (Ref "U32.lit0"))) serverFuel)
-      (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))))
+    (u := App Q2 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvv_1") own) serverFuel) (bytes (write bk)))
     (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build»]; walks)) ?_
-  refine pars_trans (pars_app (pars_app (pars_app .refl (few cl hb hC l)) .refl) rd) ?_
-  exact pars_call (xs := [(Q2, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, Form.some (bookForm bk))]) cl h3
-    (by simp only [«compileVersion.Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build.of», freshOf, runtimeOf, Form.some]; walks_num)
+  refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q2, _)]) cl h3
+    (u := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvv_1") own)
+      (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.are__few") (bytes (write bk))) (Ref "U32.lit0"))) serverFuel) (bytes (write bk)))
+    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.qvvvvvv_1»]; walks)) ?_
+  -- the size is asked before the bytes are read
+  refine pars_trans (pars_app (pars_app (pars_app .refl (few cl hb hC l)) .refl) .refl) ?_
+  refine pars_trans (pars_call (xs := [(Q1, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, bytes (write bk))]) cl h4
+    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvv_1") own) (Form.bool true)) serverFuel)
+      (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))))
+    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.read.qvvvvvv_1»]; walks_num)) ?_
+  refine pars_trans (pars_app .refl rd) ?_
+  exact pars_call (xs := [(Q2, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, Form.some (bookForm bk))]) cl h5
+    (by simp only [«compileVersion.Targets_2f_shared_2f_build_3a_Bytes.build.of.qvvvvvv_1», runtimeOf, Form.some]; walks_num)
 
 end Server
 
@@ -536,7 +558,7 @@ sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Tru
   obtain ⟨_, hi⟩ := self_host hc hB hs hw
   obtain ⟨m, hm⟩ := hc.compiles_build hB' hi
   have talks {qs rs} (h : Serves B w qs rs) : ∃ q more, qs = q :: more ∧
-      Server.Talk B "Session_2f_Server_2f_impl_3a_Do" (Server.sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) more rs := by
+      Server.Talk B "Session_2f_Server_2f_core_3a_Do" (Server.sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) more rs := by
     obtain ⟨f, e, q, more, rfl, r⟩ := h
     obtain ⟨ns, t⟩ := (hc.wasm_is_right hB' hm).1 _ _ _ _ _ r
     exact ⟨q, more, rfl, Server.talk_start hS (Server.talk_of_trace (trace_in hB' cl hb hE t))⟩

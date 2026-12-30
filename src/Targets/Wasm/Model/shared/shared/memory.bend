@@ -70,12 +70,52 @@ def Word.pred(n: Nat, w: Word(n)) -> Maybe<&2, Word(n)>:
 
 # the byte at the address of the d low bits of w (the k bits above them are
 # past the tree's depth)
-def Wasm.Bytes.get.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), m: Wasm.Bytes()) -> Word(8n):
-  Bt.BitTree.get_low_or(~Word(8n), ~Word.zero(8n), d, k, w, m)
+def Wasm.Bytes.get.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), +m: Wasm.Bytes()) -> Word(8n):
+  match d:
+    case 0n:
+      match m:
+        case Bt.BitTree.leaf{b}:
+          b
+        case _:
+          Word.zero(8n)
+    case 1n+p:
+      match w:
+        case WCon{bit, t}:
+          match bit:
+            case False{}:
+              match m:
+                case Bt.BitTree.node{lo, hi}:
+                  Wasm.Bytes.get.go(p, k, t, lo)
+                case _:
+                  Word.zero(8n)
+            case True{}:
+              match m:
+                case Bt.BitTree.node{lo, hi}:
+                  Wasm.Bytes.get.go(p, k, t, hi)
+                case _:
+                  Word.zero(8n)
 
 # the bytes with b at the address of the d low bits of w
 def Wasm.Bytes.set.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), m: Wasm.Bytes(), b: Word(8n)) -> Wasm.Bytes():
-  Bt.BitTree.set_low(Word(8n), d, k, w, b, m)
+  match d:
+    case 0n:
+      Bt.BitTree.leaf{b}
+    case 1n+p:
+      match w:
+        case WCon{bit, t}:
+          match bit:
+            case False{}:
+              match m:
+                case Bt.BitTree.node{lo, hi}:
+                  Bt.BitTree.node{Wasm.Bytes.set.go(p, k, t, lo, b), hi}
+                case _:
+                  Bt.BitTree.node{Wasm.Bytes.set.go(p, k, t, Bt.BitTree.none{}, b), Bt.BitTree.none{}}
+            case True{}:
+              match m:
+                case Bt.BitTree.node{lo, hi}:
+                  Bt.BitTree.node{lo, Wasm.Bytes.set.go(p, k, t, hi, b)}
+                case _:
+                  Bt.BitTree.node{Bt.BitTree.none{}, Wasm.Bytes.set.go(p, k, t, Bt.BitTree.none{}, b)}
 
 # the byte at address a, in the bytes of a memory whose addresses have 64
 # bits when is64, else 32
@@ -140,7 +180,7 @@ def Wasm.Mem.fits(p: Word(64n), start: Word(80n), len: Word(64n)) -> Bool:
 # whose addresses have 64 bits when is64; its type is valid (spec 3.2: min
 # is at most 2^16 pages for 32-bit addresses, 2^48 for 64-bit ones)
 def Wasm.Mem.alloc(is64: Bool, min: Word(64n), max: Maybe<&2, Word(64n)>) -> Wasm.Mem:
-  Wasm.Mem{is64, min, max, Wasm.Bytes.zero()}
+  Wasm.Mem{is64, min, max, Bt.BitTree.none{}}
 
 def Wasm.Mem.load.if(ok: Bool, k: Nat, is64: Bool, m: Wasm.Bytes(), a: Word(64n)) -> Maybe<&2, Word(Wasm.Bytes.bits(k))>:
   match ok:

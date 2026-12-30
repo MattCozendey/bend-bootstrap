@@ -190,7 +190,7 @@ def add.sub(ms: Names(), +n: Name(), +ks: Names(), s: St.Sub(ms, ks), +i: St.In(
     case Nil{}: Tuple{i, Unit{}}
     case Con{+m, +rest}:
       (a, +r) = s
-      add.sub.if(Sd.Name.is_eq(m, n), m, rest, Pm.Names.add(rest, n), ks, a, r, add.sub(rest, n, ks, r, i))
+      add.sub.if(Sd.Name.same(m, n), m, rest, Pm.Names.add(rest, n), ks, a, r, add.sub(rest, n, ks, r, i))
 
 def join.sub(ns: Names(), +ms: Names(), +ks: Names(), s: St.Sub(ns, ks), t: St.Sub(ms, ks)) -> St.Sub(Pm.Names.join(ns, ms), ks):
   match ns:

@@ -46,7 +46,7 @@ def compiled.on(c: En.Compiled, +ps: P.Pending(), +rev: U32) -> Yes(Goes.on(Sv.S
 
 # FACT: only a halt ends the session
 def step.on(sv: Sc.Server<En.Engine, Lk.Patch>, c: Sc.Cmd, no: {G.Cmd.is_halt(c) == False{} : Bool}) -> Yes(Goes.on(Sv.Server.step(sv, c))):
-  F.step.on(~En.Engine, ~Lk.Patch, ~Sv.Made, ~(ds0 => s => En.Engine.load(ds0, s)), ~(es0 => s => En.Engine.edit(es0, s)), ~Sv.Compile.turn,
+  F.step.on(~En.Engine, ~Lk.Patch, ~Sv.Made, ~En.Engine.load, ~En.Engine.edit, ~Sv.Compile.turn,
     ~(s => sd => k => En.Engine.log(s, sd, k)), ~(s => Sv.Engine.made(s)), ~Lk.Patch.room, ~Lk.Patch.put,
     st => +ps => +rev => compiled.on(En.Engine.compile(st), ps, rev), sv, c, no)
 

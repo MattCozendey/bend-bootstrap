@@ -69,13 +69,13 @@ def Server.open(o: Bd.Own, n: Nat) -> Sc.Server<En.Engine, Lk.Patch>:
   Sc.Server.open(En.Engine, Lk.Patch, En.Engine.open(Bui.Own.runtime(o), n))
 
 def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: Q.Queue<Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
-  Sc.Server.load(~En.Engine, ~Lk.Patch, ~Made, ~(ds0 => s => En.Engine.load(ds0, s)), ds, st, rev, ps)
+  Sc.Server.load(~En.Engine, ~Lk.Patch, ~Made, ~En.Engine.load, ds, st, rev, ps)
 
 def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
   Sc.Defs.upserts(ds)
 
 def Server.upsert(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: Q.Queue<Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
-  Sc.Server.upsert(~En.Engine, ~Lk.Patch, ~Made, ~(es0 => s => En.Engine.edit(es0, s)), ds, st, rev, ps)
+  Sc.Server.upsert(~En.Engine, ~Lk.Patch, ~Made, ~En.Engine.edit, ds, st, rev, ps)
 
 def Server.cut(c: Sc.Cut<Lk.Patch>, st: En.Engine, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Sc.Server.cut(~En.Engine, ~Lk.Patch, ~Made, ~Lk.Patch.put, c, st, rev)
@@ -93,8 +93,8 @@ def Compile.turn(st: En.Engine, ps: Q.Queue<Lk.Patch>, rev: U32) -> Sc.Turn<En.E
 
 def Server.step(sv: Sc.Server<En.Engine, Lk.Patch>, c: Sc.Cmd) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Sc.Server.step(~En.Engine, ~Lk.Patch, ~Made,
-    ~(ds0 => s => En.Engine.load(ds0, s)),
-    ~(es0 => s => En.Engine.edit(es0, s)),
+    ~En.Engine.load,
+    ~En.Engine.edit,
     ~Compile.turn,
     ~(s => sd => k => En.Engine.log(s, sd, k)),
     ~(s => Engine.made(s)),

@@ -51,7 +51,7 @@ def frees(ss: List<&2, Lk.Slot>, ts: List<&2, Lk.Slot>, +i: U32, +r: P.Patches()
     case Nil{} Con{+t, +more}:
       free.if(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), frees(Nil{}, more, U32.inc(i), r, h))
     case Con{+s, +rest} Con{+t, +more}:
-      free.if(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), frees(rest, more, U32.inc(i), r, h))
+      free.if(Lk.Slot.was_free(s), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), frees(rest, more, U32.inc(i), r, h))
 
 def part.if(same: Bool, +ss: List<&2, Lk.Slot>, q: Lk.Part, +n: Lk.Naming, +r: P.Patches(), h: P.All.sized(r)) -> P.All.sized(Lk.Part.patch.if(same, ss, q, n, r)):
   match same q:

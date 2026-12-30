@@ -21,6 +21,8 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Flat/impl.bend as Fa
+import ../../../../Compiler/Build/proofs/start_funs.bend as Csf
 import ../../../../Compiler/Runtime/proofs/gc_num.bend as Gn
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Object/impl.bend as Ob
@@ -181,6 +183,8 @@ def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.pu
   +ns = {Nm.Trie.empty{} : Nm.Trie<Fc.Info>}
   +g = Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Bd.Known.sigs(kn))
   %Ws.with.made(rs, Bd.Start.funs(kn)) : Pr.Small(_)
+  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(Bd.Known.sigs(kn), Pg.Program.name.main()))), Csf.funs.is(~Tune.limits(), kn, ns)) :
+    Pr.Small(Ws.Made(List.append(&2, Em.Body, Oj.Funs.put(rs), List.append(&2, Em.Body, Oj.Funs.put(_), Ws.Ends()))))
   Pr.both(Oj.Funs.put(rs), Pr.Start.of(ns, g), h, m, Pr.start.little(ns, g))
 
 # The walk of a book

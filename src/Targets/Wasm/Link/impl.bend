@@ -1866,8 +1866,15 @@ def Rows.none() -> Ob.Rows:
 def Free.patch(i: U32) -> Patch:
   Patch.fn{i, Ob.Body.filler(), Rows.none()}
 
-def Slot.free.if(same: Bool, t: Slot, i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
-  match same t:
+def Slot.was_free(s: Slot) -> Bool:
+  match s:
+    case Slot.free{}:
+      True{}
+    case Slot.fn{_}:
+      False{}
+
+def Slot.free.if(was_free: Bool, t: Slot, i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
+  match was_free t:
     case False{} Slot.free{}:
       Con{Free.patch(i), r}
     case _ _:
@@ -1880,15 +1887,15 @@ def Slots.frees(ss: List<&2, Slot>, ts: List<&2, Slot>, +i: U32, r: List<&2, Pat
       r
     case Nil{} Con{t, more}:
       Slot.free.if(False{}, t, i, Slots.frees(Nil{}, more, U32.inc(i), r))
-    case Con{s, rest} Con{+t, more}:
-      Slot.free.if(Slot.is_same(s, t), t, i, Slots.frees(rest, more, U32.inc(i), r))
+    case Con{s, rest} Con{t, more}:
+      Slot.free.if(Slot.was_free(s), t, i, Slots.frees(rest, more, U32.inc(i), r))
 
 def Slots.are_same(ss: List<&2, Slot>, ts: List<&2, Slot>) -> Bool:
   match ss ts:
     case Nil{} Nil{}:
       True{}
-    case Con{s, +rest} Con{t, +more}:
-      Bool.and(Slot.is_same(s, t), Slots.are_same(rest, more))
+    case Con{s, rest} Con{t, more}:
+      Same.if(Slot.is_same(s, t), u => Slots.are_same(rest, more))
     case _ _:
       False{}
 
