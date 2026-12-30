@@ -314,7 +314,7 @@ def seen.in(w: F.Walk, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -P: List<&
     case F.Walk{+s, +o, +m, +b} Inv{sv, lo, es}:
       %seen(L, k) : {_ == True{} : Bool}
       %sv : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, _)) == True{} : Bool}
-      h
+      Np.to.get(Unit, v => {Maybe.is_some(&2, Unit, v) == True{} : Bool}, k, s, h)
 
 def sub.one(+k: List<&2, Word(8n)>, +L: List<&2, List<&2, Word(8n)>>, h: {N.has(L, k) == True{} : Bool}) -> {N.sub(Con{k, Nil{}}, L) == True{} : Bool}:
   N.both(N.has(L, k), True{}, h, {==})

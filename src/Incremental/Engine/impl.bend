@@ -141,10 +141,10 @@ def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Co.Picked, +st: Engine
 def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>) -> Engine:
   Co.Engine.move(Ob.Obj, Ob.Obj, Lk.Linked, js, st, ds, sg, ts)
 
-def Engine.edit(+es: List<&2, Inc.DefDelta>, +st: Engine) -> Engine:
+def Engine.edit(es: List<&2, Inc.DefDelta>, st: Engine) -> Engine:
   Co.Engine.edit(Ob.Obj, Ob.Obj, Lk.Linked, es, st)
 
-def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
+def Engine.load(ds: List<&2, Bk.Def>, st: Engine) -> Engine:
   Co.Engine.load(Ob.Obj, Ob.Obj, Lk.Linked, ds, st)
 
 def Engine.keep.of(+new: Co.Picked, wide: Bool, o: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
