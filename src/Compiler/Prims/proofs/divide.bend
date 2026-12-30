@@ -52,99 +52,43 @@ def live(t: Bk.Term) -> W.A:
 # Terms without variables
 # -----------------------
 
+type Edit is Data:
+  Edit.shift{d: Nat, cutoff: Nat}
+  Edit.subst{env: List<&2, Bk.Term>, depth: Nat}
+
+def edit(op: Edit, t: Bk.Term) -> Bk.Term:
+  match op:
+    case Edit.shift{d, c}:
+      El.Term.shift(t, d, c)
+    case Edit.subst{e, d}:
+      El.Term.subst(t, e, d)
+
+def Unchanged(-op: Edit, -t: Bk.Term) -> Data:
+  {edit(op, t) == t : Bk.Term}
+
+def edit.label(+op: Edit, +k: List<&2, Word(8n)>, h: {True{} == True{} : Bool}) -> Unchanged(op, Bk.Term.Lab{k}):
+  match op:
+    case Edit.shift{_, _}:
+      {==}
+    case Edit.subst{_, _}:
+      {==}
+
+def edit.pair(+op: Edit, +a: Bk.Term, +b: Bk.Term, x: Unchanged(op, a), y: Unchanged(op, b)) ->
+    Unchanged(op, Bk.Term.Tup{Bk.Quan.Q1{}, a, b}):
+  match op:
+    case Edit.shift{+d, +c}:
+      C.pair.eq(El.Term.shift(a, d, c), a, El.Term.shift(b, d, c), b, x, y)
+    case Edit.subst{+e, +d}:
+      C.pair.eq(El.Term.subst(a, e, d), a, El.Term.subst(b, e, d), b, x, y)
+
+def edit.plain(+op: Edit, t: Bk.Term, +h: C.Pl(t)) -> Unchanged(op, t):
+  C.tree.ind(~C.any.label, ~Edit, ~(o => u => Unchanged(o, u)), ~edit.label, ~edit.pair, op, t, h)
+
 def shift.plain(t: Bk.Term, +d: Nat, +c0: Nat, +h: C.Pl(t)) -> {El.Term.shift(t, d, c0) == t : Bk.Term}:
-  match t:
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      %Equal.sym(Bk.Term, El.Term.shift(a, d, c0), a, shift.plain(a, d, c0, K.and.l(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, El.Term.shift(b, d, c0)} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, El.Term.shift(b, d, c0), b, shift.plain(b, d, c0, K.and.r(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, d, c0) == Bk.Term.Tup{Bk.Quan.Q0{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, d, c0) == Bk.Term.Tup{Bk.Quan.Q2{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Var{+a}:
-      K.ff({El.Term.shift(Bk.Term.Var{a}, d, c0) == Bk.Term.Var{a} : Bk.Term}, h)
-    case Bk.Term.Ref{+a}:
-      K.ff({El.Term.shift(Bk.Term.Ref{a}, d, c0) == Bk.Term.Ref{a} : Bk.Term}, h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Ann{a, b}, d, c0) == Bk.Term.Ann{a, b} : Bk.Term}, h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Let{a, b, c}, d, c0) == Bk.Term.Let{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Typ{+a}:
-      K.ff({El.Term.shift(Bk.Term.Typ{a}, d, c0) == Bk.Term.Typ{a} : Bk.Term}, h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Min{a, b}, d, c0) == Bk.Term.Min{a, b} : Bk.Term}, h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.All{a, b, c}, d, c0) == Bk.Term.All{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Lam{a, b}, d, c0) == Bk.Term.Lam{a, b} : Bk.Term}, h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.App{a, b, c}, d, c0) == Bk.Term.App{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Sig{a, b, c}, d, c0) == Bk.Term.Sig{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Prj{+a}:
-      K.ff({El.Term.shift(Bk.Term.Prj{a}, d, c0) == Bk.Term.Prj{a} : Bk.Term}, h)
-    case Bk.Term.Enu{+a}:
-      K.ff({El.Term.shift(Bk.Term.Enu{a}, d, c0) == Bk.Term.Enu{a} : Bk.Term}, h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Mat{a, b, c}, d, c0) == Bk.Term.Mat{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Efq{}:
-      K.ff({El.Term.shift(Bk.Term.Efq{}, d, c0) == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Eql{a, b, c}, d, c0) == Bk.Term.Eql{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Rfl{}:
-      K.ff({El.Term.shift(Bk.Term.Rfl{}, d, c0) == Bk.Term.Rfl{} : Bk.Term}, h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Rwt{a, b, c}, d, c0) == Bk.Term.Rwt{a, b, c} : Bk.Term}, h)
+  edit.plain(Edit.shift{d, c0}, t, h)
 
 def subst.plain(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +h: C.Pl(t)) -> {El.Term.subst(t, e, d) == t : Bk.Term}:
-  match t:
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      %Equal.sym(Bk.Term, El.Term.subst(a, e, d), a, subst.plain(a, e, d, K.and.l(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, El.Term.subst(b, e, d)} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, El.Term.subst(b, e, d), b, subst.plain(b, e, d, K.and.r(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, e, d) == Bk.Term.Tup{Bk.Quan.Q0{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, e, d) == Bk.Term.Tup{Bk.Quan.Q2{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Var{+a}:
-      K.ff({El.Term.subst(Bk.Term.Var{a}, e, d) == Bk.Term.Var{a} : Bk.Term}, h)
-    case Bk.Term.Ref{+a}:
-      K.ff({El.Term.subst(Bk.Term.Ref{a}, e, d) == Bk.Term.Ref{a} : Bk.Term}, h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Ann{a, b}, e, d) == Bk.Term.Ann{a, b} : Bk.Term}, h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Let{a, b, c}, e, d) == Bk.Term.Let{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Typ{+a}:
-      K.ff({El.Term.subst(Bk.Term.Typ{a}, e, d) == Bk.Term.Typ{a} : Bk.Term}, h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Min{a, b}, e, d) == Bk.Term.Min{a, b} : Bk.Term}, h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.All{a, b, c}, e, d) == Bk.Term.All{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Lam{a, b}, e, d) == Bk.Term.Lam{a, b} : Bk.Term}, h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.App{a, b, c}, e, d) == Bk.Term.App{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Sig{a, b, c}, e, d) == Bk.Term.Sig{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Prj{+a}:
-      K.ff({El.Term.subst(Bk.Term.Prj{a}, e, d) == Bk.Term.Prj{a} : Bk.Term}, h)
-    case Bk.Term.Enu{+a}:
-      K.ff({El.Term.subst(Bk.Term.Enu{a}, e, d) == Bk.Term.Enu{a} : Bk.Term}, h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Mat{a, b, c}, e, d) == Bk.Term.Mat{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Efq{}:
-      K.ff({El.Term.subst(Bk.Term.Efq{}, e, d) == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Eql{a, b, c}, e, d) == Bk.Term.Eql{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Rfl{}:
-      K.ff({El.Term.subst(Bk.Term.Rfl{}, e, d) == Bk.Term.Rfl{} : Bk.Term}, h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Rwt{a, b, c}, e, d) == Bk.Term.Rwt{a, b, c} : Bk.Term}, h)
+  edit.plain(Edit.subst{e, d}, t, h)
 
 # a plain term in the body of a let
 def up(t: Bk.Term) -> Bk.Term:
