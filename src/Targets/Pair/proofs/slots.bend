@@ -116,3 +116,96 @@ def reuse.here(+i: Nat, +next: Nat, +rest: List<&2, Nat>, +old: Maybe<&2, H.Back
 def reuse.other(+i: Nat, +j: Nat, +next: Nat, +rest: List<&2, Nat>, +old: Maybe<&2, H.Backing>, apart: {Nat.is_eq(i, j) == False{} : Bool}, h: Slot.Valid(Con{i, rest}, j, next, old)) -> Slot.Valid(rest, j, next, old):
   %apart : {Slot.mark(_, Maybe.is_some(&2, H.Backing, old), b => Slot.ok(rest, j, next, b)) == True{} : Bool}
   h
+
+def fresh.at(b: Bool, +live: H.Regions(), +k: Nat, +v: H.Backing, +i: Nat, +same: {Nat.is_eq(k, i) == b : Bool}, ok: Slots(live, Nil{}, k)) -> Slot.Valid(Nil{}, i, 1n+k, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i)):
+  match b:
+    case True{}:
+      %K.eq.nat(k, i, same) : Slot.Valid(Nil{}, _, 1n+k, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), _))
+      %Equal.sym(Maybe<&2, H.Backing>, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), k), Some{v},
+        Tp.get.same(~H.Backing, live, k, v)) : Slot.Valid(Nil{}, k, 1n+k, _)
+      K.lt.next(k)
+    case False{}:
+      %Equal.sym(Maybe<&2, H.Backing>, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i),
+        Tn.Tree.nat.get(~H.Backing, live, i), Tp.get.other(~H.Backing, live, k, i, v, same)) : Slot.Valid(Nil{}, i, 1n+k, _)
+      fresh.other(i, k, Tn.Tree.nat.get(~H.Backing, live, i), ok(i))
+
+def reused.at(b: Bool, +live: H.Regions(), +k: Nat, +xs: List<&2, Nat>, +next: Nat, +v: H.Backing, +i: Nat, +same: {Nat.is_eq(k, i) == b : Bool}, ok: Slots(live, Con{k, xs}, next)) -> Slot.Valid(xs, i, next, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i)):
+  match b:
+    case True{}:
+      %K.eq.nat(k, i, same) : Slot.Valid(xs, _, next, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), _))
+      %Equal.sym(Maybe<&2, H.Backing>, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), k), Some{v},
+        Tp.get.same(~H.Backing, live, k, v)) : Slot.Valid(xs, k, next, _)
+      reuse.here(k, next, xs, Tn.Tree.nat.get(~H.Backing, live, k), v, ok(k))
+    case False{}:
+      %Equal.sym(Maybe<&2, H.Backing>, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i),
+        Tn.Tree.nat.get(~H.Backing, live, i), Tp.get.other(~H.Backing, live, k, i, v, same)) : Slot.Valid(xs, i, next, _)
+      reuse.other(k, i, next, xs, Tn.Tree.nat.get(~H.Backing, live, i), same, ok(i))
+
+def issued.valid(+t: C.Table, +owner: Maybe<&2, Nat>, a: Nat, n: Nat, ok: Table.Valid(t)) -> Issued.valid(C.Table.issue(t, owner, a, n)):
+  match t:
+    case C.Table{live, Nil{}, +next, stamp, top}:
+      +addr = Bool.pick(Nat, Maybe.is_some(&2, Nat, owner), a, top)
+      +i => fresh.at(Nat.is_eq(next, i), live, next, H.Backing{owner, stamp, addr, n}, i, {==}, ok)
+    case C.Table{live, Con{+k, xs}, next, stamp, top}:
+      +addr = Bool.pick(Nat, Maybe.is_some(&2, Nat, owner), a, top)
+      +i => reused.at(Nat.is_eq(k, i), live, k, xs, next, H.Backing{owner, stamp, addr, n}, i, {==}, ok)
+
+def release.at(b: Bool, +live: H.Regions(), +k: Nat, +xs: List<&2, Nat>, +next: Nat, +i: Nat, +v: H.Backing, made: {Tn.Tree.nat.get(~H.Backing, live, k) == Some{v} : Maybe<&2, H.Backing>}, +same: {Nat.is_eq(k, i) == b : Bool}, ok: Slots(live, xs, next)) -> Slot.Valid(Con{k, xs}, i, next, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.set(~Maybe<&2, H.Backing>, ~None{}, live, k, None{}), i)):
+  match b:
+    case True{}:
+      %K.eq.nat(k, i, same) : Slot.Valid(Con{k, xs}, _, next, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.set(~Maybe<&2, H.Backing>, ~None{}, live, k, None{}), _))
+      %Equal.sym(Maybe<&2, H.Backing>, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.set(~Maybe<&2, H.Backing>, ~None{}, live, k, None{}), k), None{},
+        Tp.nat.same(~Maybe<&2, H.Backing>, ~None{}, live, k, None{})) : Slot.Valid(Con{k, xs}, k, next, _)
+      %Equal.sym(Bool, Nat.is_eq(k, k), True{}, K.eq.refl(k)) : {Slot.mark(_, False{}, b => Slot.ok(xs, k, next, b)) == True{} : Bool}
+      %made : Slot.Valid(xs, k, next, _)
+      ok(k)
+    case False{}:
+      %Equal.sym(Maybe<&2, H.Backing>, Tn.Tree.nat.get(~H.Backing, Tn.Tree.nat.set(~Maybe<&2, H.Backing>, ~None{}, live, k, None{}), i),
+        Tn.Tree.nat.get(~H.Backing, live, i), Tp.nat.other(~Maybe<&2, H.Backing>, ~None{}, live, k, i, None{}, same)) : Slot.Valid(Con{k, xs}, i, next, _)
+      %Equal.sym(Bool, Nat.is_eq(k, i), False{}, same) :
+        {Slot.mark(_, Maybe.is_some(&2, H.Backing, Tn.Tree.nat.get(~H.Backing, live, i)), b => Slot.ok(xs, i, next, b)) == True{} : Bool}
+      ok(i)
+
+def release.if(ok: Bool, +live: H.Regions(), +k: Nat, +xs: List<&2, Nat>, +next: Nat, stamp: Nat, top: Nat, local: List<&2, Nat>, +v: H.Backing, made: {Tn.Tree.nat.get(~H.Backing, live, k) == Some{v} : Maybe<&2, H.Backing>}, valid: Slots(live, xs, next)) -> Released(stamp, Bool.pick(Maybe<&2, C.Changed>, ok, Some{C.Changed{C.Table{Tn.Tree.nat.set(~Maybe<&2, H.Backing>, ~None{}, live, k, None{}), Con{k, xs}, next, stamp, top}, local}}, None{})):
+  match ok:
+    case True{}:
+      R => part => part(+i => release.at(Nat.is_eq(k, i), live, k, xs, next, i, v, made, {==}, valid))({==})
+    case False{}:
+      Unit{}
+
+def release.one(+t: C.Table, +ls: List<&2, Nat>, +k: Nat, g: Nat, n: Nat, +old: Maybe<&2, H.Backing>, made: {Tn.Tree.nat.get(~H.Backing, C.Table.live(t), k) == old : Maybe<&2, H.Backing>}, ok: Table.Valid(t)) -> Released(Table.fresh(t), C.Changed.drop(C.Changed{t, ls}, k, g, n, old)):
+  match t old:
+    case C.Table{live, xs, next, stamp, top} Some{H.Backing{+owner, +version, +a, +length}}:
+      remove = Bool.pick(List<&2, Nat>, Maybe.is_some(&2, Nat, owner), ls, Con{a, ls})
+      release.if(Nat.is_eq(g, version) && Nat.is_eq(n, length), live, k, xs, next, stamp, top, remove,
+        H.Backing{owner, version, a, length}, made, ok)
+    case C.Table{_, _, _, _, _} None{}:
+      Unit{}
+
+def release.test(b: Bool, +s: Nat, +result: Maybe<&2, C.Changed>, ok: Released(s, result)) -> Released(s, Bool.pick(Maybe<&2, C.Changed>, b, result, None{})):
+  match b:
+    case True{}:
+      ok
+    case False{}:
+      Unit{}
+
+def release.all(xs: List<&2, H.Range>, +s: Nat, +c: Maybe<&2, C.Changed>, ok: Released(s, c)) -> Released(s, C.Changed.apply(xs, c)):
+  match xs c:
+    case Nil{} _:
+      ok
+    case Con{H.Range{+k, +g, 0n, +n}, +rest} Some{C.Changed{+t, +ls}}:
+      ok(Released(s, C.Changed.apply(rest, C.Changed.drop(C.Changed{t, ls}, k, g, n,
+        Tn.Tree.nat.get(~H.Backing, C.Table.live(t), k)))), valid => eq =>
+        release.all(rest, s, C.Changed.drop(C.Changed{t, ls}, k, g, n, Tn.Tree.nat.get(~H.Backing, C.Table.live(t), k)),
+          (%eq : Released(_, C.Changed.drop(C.Changed{t, ls}, k, g, n, Tn.Tree.nat.get(~H.Backing, C.Table.live(t), k)));
+            release.one(t, ls, k, g, n, Tn.Tree.nat.get(~H.Backing, C.Table.live(t), k), {==}, valid))))
+    case Con{H.Range{_, _, 0n, _}, _} None{}:
+      Unit{}
+    case Con{H.Range{_, _, 1n+_, _}, _} _:
+      Unit{}
+
+def release.valid(+t: C.Table, change: H.Change, ok: Table.Valid(t)) -> Released(Table.fresh(t), C.Table.change(t, change)):
+  match change:
+    case H.Change{keep, +drop}:
+      release.test(C.Table.keep(keep, t), Table.fresh(t), C.Changed.apply(drop, Some{C.Changed{t, Nil{}}}),
+        release.all(drop, Table.fresh(t), Some{C.Changed{t, Nil{}}}, R => part => part(ok)({==})))
