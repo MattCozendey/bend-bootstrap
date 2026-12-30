@@ -157,7 +157,7 @@ def count.is(+ds: List<&2, Bool>, -c: Cd.Code) -> {Dr.Tpl.count(Dr.Def.entry(ds,
 
 # d has the first argument e, and the others r
 def block.open(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), +u: Nat, +v: Nat, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>},
-  +na: {Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)) == Con{e, r} : List<&2, Bool>}, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, +ou: W.Own(R.Cx.env(x), fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)), +ov: W.Own(R.Cx.env(x), fu(k, v), Dr.Loop.plain(k, Con{e, r})),
+  +na: {D.Args.of(D.Env.book(R.Cx.env(x)), k) == Con{e, r} : List<&2, Bool>}, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, +ou: W.Own(R.Cx.env(x), fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)), +ov: W.Own(R.Cx.env(x), fu(k, v), Dr.Loop.plain(k, Con{e, r})),
   cl: R.Held(x, n, 4n, R.Step.size(R.Cx.at(x, n))), o: Ma.Open(Con{e, r}, Dr.Def.code(d), x, n, env, fs, kf)) -> N.Runs(p, x, n, 3n, Fl.State{code(k, Con{e, r}, ks, u, v), env, fs}):
   (+ys, o1) = o
   (+dy, o2) = o1
@@ -176,7 +176,7 @@ def block.open(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool
     held.at(c, x, n, Ta.zip(ds, ys), kf, Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, ys), kf), Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, ys)), kf}}, k0, g), cl), 3n, {==})
 
 def block.at(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), +u: Nat, +v: Nat, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>},
-  +na: {Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)) == Con{e, r} : List<&2, Bool>}, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, mine: W.Own(R.Cx.env(x), f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d))), +ou: W.Own(R.Cx.env(x), fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)),
+  +na: {D.Args.of(D.Env.book(R.Cx.env(x)), k) == Con{e, r} : List<&2, Bool>}, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, mine: W.Own(R.Cx.env(x), f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d))), +ou: W.Own(R.Cx.env(x), fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)),
   +ov: W.Own(R.Cx.env(x), fu(k, v), Dr.Loop.plain(k, Con{e, r})), +b: N.Begins(f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d)), x, n, env, fs, kf)) -> N.Runs(p, x, n, 3n, Fl.State{code(k, Con{e, r}, ks, u, v), env, fs}):
   (_, b1) = b
   (_, b2) = b1
@@ -184,14 +184,14 @@ def block.at(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool, 
   block.open(~limits, k, d, e, r, ks, u, v, p, x, n, env, fs, kf, hd, na, lk, ou, ov, cl, Ma.open(Con{e, r}, Dr.Def.code(d), k, x, n, env, fs, kf, mine, b))
 
 def block.of(~limits: Cfg.Limits, +E: D.Env, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), +u: Nat, +v: Nat, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +q: {R.Cx.env(x) == E : D.Env}, hd: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>},
-  na: {Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)) == Con{e, r} : List<&2, Bool>}, lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, mine: W.Own(E, f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d))), ou: W.Own(E, fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)), ov: W.Own(E, fu(k, v), Dr.Loop.plain(k, Con{e, r})),
+  na: {D.Args.of(D.Env.book(E), k) == Con{e, r} : List<&2, Bool>}, lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, mine: W.Own(E, f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d))), ou: W.Own(E, fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)), ov: W.Own(E, fu(k, v), Dr.Loop.plain(k, Con{e, r})),
   b: N.Begins(f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d)), x, n, env, fs, kf)) -> N.Runs(p, x, n, 3n, Fl.State{code(k, Con{e, r}, ks, u, v), env, fs}):
   +s = Equal.sym(D.Env, R.Cx.env(x), E, q)
-  block.at(~limits, k, d, e, r, ks, u, v, p, x, n, env, fs, kf, (%s : {Cd.Def.find(D.Env.defs(_), k) == Some{d} : Maybe<&2, Cd.Def>}; hd), (%s : {Fc.Info.args(D.Info.of(~limits, D.Env.book(_), k)) == Con{e, r} : List<&2, Bool>}; na), lk,
+  block.at(~limits, k, d, e, r, ks, u, v, p, x, n, env, fs, kf, (%s : {Cd.Def.find(D.Env.defs(_), k) == Some{d} : Maybe<&2, Cd.Def>}; hd), (%s : {D.Args.of(D.Env.book(_), k) == Con{e, r} : List<&2, Bool>}; na), lk,
     (%s : W.Own(_, f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d))); mine), (%s : W.Own(_, fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)); ou), (%s : W.Own(_, fu(k, v), Dr.Loop.plain(k, Con{e, r})); ov), b)
 
 # LEMMA: it does what K does
-def block.right(~limits: Cfg.Limits, +E: D.Env, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), +u: Nat, +v: Nat, +p: Fs.Prog, +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>}, +na: {Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)) == Con{e, r} : List<&2, Bool>},
+def block.right(~limits: Cfg.Limits, +E: D.Env, +k: List<&2, Word(8n)>, +d: Cd.Def, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), +u: Nat, +v: Nat, +p: Fs.Prog, +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>}, +na: {D.Args.of(D.Env.book(E), k) == Con{e, r} : List<&2, Bool>},
   +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == 1n+F.len(r) : Nat}, +mine: W.Own(E, f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d))), +ou: W.Own(E, fu(k, u), Dr.Loop.tpl(k, Con{e, r}, ks)), +ov: W.Own(E, fu(k, v), Dr.Loop.plain(k, Con{e, r}))) ->
   N.Block.right(p, E, f0(k), Dr.Def.entry(Con{e, r}, Dr.Def.code(d)), code(k, Con{e, r}, ks, u, v)):
   x => n => env => fs => kf => q => b => real => block.of(~limits, E, k, d, e, r, ks, u, v, p, x, n, env, fs, kf, q, hd, na, lk, mine, ou, ov, b)

@@ -237,9 +237,9 @@ def tree.nil(u: Nat, -k: List<&2, Word(8n)>, -t: Dr.Tpl, -G: Type, e: {D.Tree.tp
 
 # cd: the code of the def k. A def without arguments has no such functions
 def tree.of(~limits: Cfg.Limits, cd: Cd.Def, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +u: Nat, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, -ts: List<&2, D.Spec>, +t: Dr.Tpl, +q: {Cd.Def.find(Bw.Book.made(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}, +nm: {k == Cd.Def.name(cd) : List<&2, Word(8n)>},
-  e: {D.Tree.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}, a: Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, cd), ts)) -> Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
+  e: {D.Tree.tpl(D.Args.of(ds, k), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}, a: Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, cd), ts)) -> Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
   match cd:
     case Cd.Def.run{+j, +c}:
       tree.nil(u, k, t, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t), (%Cf.run.flags(ds, k, j, c, q) : {D.Tree.tpl(_, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; e))
     case Cd.Def.fun{+j, +x, +c}:
-      tree.two(Fc.Info.args(D.Info.of(~limits, ds, k)), u, k, x, c, ns, as, ts, t, e, (%Equal.sym(List<&2, Word(8n)>, k, j, nm) : Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{_, x, c}), ts); a))
+      tree.two(D.Args.of(ds, k), u, k, x, c, ns, as, ts, t, e, (%Equal.sym(List<&2, Word(8n)>, k, j, nm) : Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{_, x, c}), ts); a))

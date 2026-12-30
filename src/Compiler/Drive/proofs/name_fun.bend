@@ -198,7 +198,7 @@ def part.den(+u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +k: List<&2, Word(8n)>, 
         W.le.trans(Sp.Cell.words(D.Held.size(ys)), Sp.Cell.words(W.one(Ta.zip(ds, ys))), W.own(v), W.cell.mono(D.Held.size(ys), W.one(Ta.zip(ds, ys)), size.one(ds, u, ys, lo, d, g)), W.pap.cell(k, d, Ta.zip(ds, ys))))))
 
 # LEMMA: the def k of the arguments ds, with the values vs of the first u ones
-def value.den(~limits: Cfg.Limits, E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +d: Bool, +vs: Fl.Val, eds: {Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)) == ds : List<&2, Bool>}, +lo: Long(u, ys), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>},
+def value.den(~limits: Cfg.Limits, E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +d: Bool, +vs: Fl.Val, eds: {D.Args.of(D.Env.book(E), k) == ds : List<&2, Bool>}, +lo: Long(u, ys), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>},
   t: R.True(Ks.Val.are_terms(ys)), +dv: R.Is(D.Val.den(E, vs), ys)) -> R.Is(D.Val.den(E, Fl.Val.fun{Nt.Fn.value(k, u), vs}), Cd.Val.pap{k, d, Ta.zip(ds, ys)}):
   match E:
     case D.Env{+bk, +ts}:
@@ -206,7 +206,7 @@ def value.den(~limits: Cfg.Limits, E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +d
       +f = {Nt.Fn.def{Nt.Side.value{}, k, u} : Nt.Fn}
       +v = {Cd.Val.pap{k, d, Ta.zip(ds, ys)} : Cd.Val}
       %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E0, vs), Some{ys}, dv) : R.Is(D.Fun.den(D.Spec.at(E0, f), D.Env.defs(E0), D.Fn.gets(E0, f), vs, _), v)
-      %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(~limits, bk, k)), ds, eds) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, u), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
+      %Equal.sym(List<&2, Bool>, D.Args.of(bk, k), ds, eds) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, u), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
       %Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, ds, u), Some{d}, g) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl.of(_, k, u, ds), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
       part.den(u, ds, ys, k, d, D.Env.defs(E0), vs, lo, g, t, Equal.trans(Nat, Fl.Val.length(vs), Vf.Val.length(ys), u, Equal.sym(Nat, Vf.Val.length(ys), Fl.Val.length(vs), Vm.length.same(vs, E0, ys, dv)), long.k(u, ys, lo)))
 

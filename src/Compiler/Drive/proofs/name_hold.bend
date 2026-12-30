@@ -13,6 +13,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
+import ./call_defs.bend as Df
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_syms.bend as Sm
@@ -98,7 +99,7 @@ def fun.run(-env: Fl.Val, -as: List<&2, Fl.Atom>, -f: Nt.Fn, -vs: Fl.Val, e: {Fl
   {==}
 
 # the values at the atoms as are the first u arguments ys of k
-def pap.does(~limits: Cfg.Limits, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +k: List<&2, Word(8n)>, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +xs: Cd.Val, +as: List<&2, Fl.Atom>, eds: {Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, sp: O.Spread(as, R.Cx.env(x), env, ys),
+def pap.does(~limits: Cfg.Limits, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +k: List<&2, Word(8n)>, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +xs: Cd.Val, +as: List<&2, Fl.Atom>, eds: {D.Args.of(D.Env.book(R.Cx.env(x)), k) == ds : List<&2, Bool>}, sp: O.Spread(as, R.Cx.env(x), env, ys),
   t: R.True(Ks.Val.are_terms(ys)), +b: {xs == Ta.zip(ds, ys) : Cd.Val}, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, +l: F.Long(u, ys), st: @w: Fl.Val -> O.Stores(so, Cd.Val.pap{k, d, xs}, w)) -> O.Does(Fl.Op.fun{Nt.Fn.value(k, u), as}, Dr.Node.pap{k, d, p}, so, x, env, Cd.Val.pap{k, d, xs}):
   match sp:
     case (+vs, (+e, dv)):
@@ -110,7 +111,7 @@ def ent.sorted(+nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, -x: R.Cx, -i: Na
     case (_, (_, (_, (g, _)))):
       g
 
-def pap.last(~limits: Cfg.Limits, +ss: List<&2, Dr.Sym>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: R.Cx, +eds: {Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
+def pap.last(~limits: Cfg.Limits, +ss: List<&2, Dr.Sym>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: R.Cx, +eds: {D.Args.of(D.Env.book(R.Cx.env(x)), k) == ds : List<&2, Bool>}, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
   +i: Nat, +xs: Cd.Val, +hi: R.Is(D.Rho.at(r, i), Cd.Val.pap{k, d, xs}), +e: {Dr.Tab.at(Dr.St.tab(s), i) == Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up} : Dr.Ent}, +he: R.EntOk(Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up}, x, i, env, r, Cd.Val.pap{k, d, xs}),
   +ys: Cd.Val, a: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), ys), +b: {xs == Ta.zip(ds, ys) : Cd.Val}, +g: {List.get(&2, Bool, ds, List.length(&2, Dr.Sym, ss)) == Some{d} : Maybe<&2, Bool>}, +l: F.Long(List.length(&2, Dr.Sym, ss), ys)) ->
   R.Act.is(Dr.St.build.got(Dr.Tab.atoms(Dr.St.tab(s), ss), s, i, Dr.Node.pap{k, d, p}, as => Fl.Op.fun{Nt.Fn.value(k, List.length(&2, Dr.Sym, ss)), as}), x, env):
@@ -120,7 +121,7 @@ def pap.last(~limits: Cfg.Limits, +ss: List<&2, Dr.Sym>, +ds: List<&2, Bool>, +k
     +as => e2 => sp => t2 => pap.does(~limits, u, ds, ys, k, d, p, so, x, env, xs, as, eds, sp, t2, b, g, l, w => no.num(so, x, i, env, Cd.Val.pap{k, d, xs}, {==}, ent.sorted(Dr.Node.pap{k, d, p}, so, up, x, i, env, r, Cd.Val.pap{k, d, xs}, he), w)))
 
 # the arguments are the symbols ss
-def pap.got(~limits: Cfg.Limits, +ss: List<&2, Dr.Sym>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: R.Cx, +eds: {Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
+def pap.got(~limits: Cfg.Limits, +ss: List<&2, Dr.Sym>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: R.Cx, +eds: {D.Args.of(D.Env.book(R.Cx.env(x)), k) == ds : List<&2, Bool>}, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
   +i: Nat, +xs: Cd.Val, +hi: R.Is(D.Rho.at(r, i), Cd.Val.pap{k, d, xs}), +e: {Dr.Tab.at(Dr.St.tab(s), i) == Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up} : Dr.Ent}, +he: R.EntOk(Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up}, x, i, env, r, Cd.Val.pap{k, d, xs}), q: F.Prefix(ds, ss, d, xs, R.Cx.defs(x), r)) ->
   R.Act.is(Dr.St.build.got(Dr.Tab.atoms(Dr.St.tab(s), ss), s, i, Dr.Node.pap{k, d, p}, as => Fl.Op.fun{Nt.Fn.value(k, List.length(&2, Dr.Sym, ss)), as}), x, env):
   match q:
@@ -128,7 +129,7 @@ def pap.got(~limits: Cfg.Limits, +ss: List<&2, Dr.Sym>, +ds: List<&2, Bool>, +k:
       pap.last(~limits, ss, ds, k, x, eds, d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, ys, a, b, g, l)
 
 # m: the symbols of the arguments, when they are the first ones of the def
-def pap.at(~limits: Cfg.Limits, m: Maybe<&2, List<&2, Dr.Sym>>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: R.Cx, +eds: {Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
+def pap.at(~limits: Cfg.Limits, m: Maybe<&2, List<&2, Dr.Sym>>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: R.Cx, +eds: {D.Args.of(D.Env.book(R.Cx.env(x)), k) == ds : List<&2, Bool>}, +d: Bool, +p: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.St, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n),
   +i: Nat, +xs: Cd.Val, +hi: R.Is(D.Rho.at(r, i), Cd.Val.pap{k, d, xs}), +e: {Dr.Tab.at(Dr.St.tab(s), i) == Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up} : Dr.Ent}, +he: R.EntOk(Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up}, x, i, env, r, Cd.Val.pap{k, d, xs}), +a: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs),
   em: {Dr.Args.prefix(ds, d, p) == m : Maybe<&2, List<&2, Dr.Sym>>}) -> R.Act.is(Dr.St.build.pap(~limits, m, s, i, k, d, p), x, env):
   match m:
@@ -146,7 +147,7 @@ def pap.known(~limits: Cfg.Limits, j: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>
   R.Act.is(Dr.St.build.pap(~limits, Dr.Args.prefix(Fc.Info.args(j), d, p), s, i, k, d, p), x, env):
   match j:
     case Some{+j0}:
-      pap.at(~limits, Dr.Args.prefix(Fc.Info.args(Some{j0}), d, p), Fc.Info.args(Some{j0}), k, x, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k), Some{j0}, hj), d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, a, {==})
+      pap.at(~limits, Dr.Args.prefix(Fc.Info.args(Some{j0}), d, p), Fc.Info.args(Some{j0}), k, x, Df.args.info(~limits, D.Env.book(R.Cx.env(x)), k, j0, hj), d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, a, {==})
     case None{}:
       %no.args(d, p) : R.Act.is(Dr.St.build.pap(~limits, _, s, i, k, d, p), x, env)
       pap.none(~limits, k, d, p, s, x, env, r, n, h, i, xs, hi, a)

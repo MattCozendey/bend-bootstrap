@@ -82,6 +82,10 @@ def args.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) 
   {D.Args.of(ds, k) == Fc.Info.args(D.Info.of(~limits, ds, k)) : List<&2, Bool>}:
   args.made(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
 
+def args.info(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}) ->
+  {D.Args.of(ds, k) == Fc.Info.args(Some{i}) : List<&2, Bool>}:
+  Equal.trans(List<&2, Bool>, D.Args.of(ds, k), Fc.Info.args(D.Info.of(~limits, ds, k)), Fc.Info.args(Some{i}), args.of(~limits, ds, k), Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(~limits, ds, k), Some{i}, h))
+
 type Found<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
   # the book has no such def
   Found.none{f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>}, i: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}}

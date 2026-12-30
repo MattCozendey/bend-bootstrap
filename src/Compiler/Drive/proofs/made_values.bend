@@ -19,6 +19,7 @@ import ../../Flat/impl.bend as Fa
 import ../impl.bend as Dr
 import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
+import ./call_defs.bend as Df
 import ./rel.bend as R
 import ./run_spec.bend as W
 import ./code_kit.bend as Ki
@@ -223,8 +224,8 @@ def last.done(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +d0: Bk.Def, +E: D.Env
   W.Block.done(p, E, Nt.Fn.def{Nt.Side.value{}, Mc.name(ds, d0), i}, last.block(Mc.name(ds, d0), d, i)):
   (Dr.Def.part(Mc.name(ds, d0), d, i, all(~limits, ds, d0)), (Fa.Val.code(True{}, Mc.name(ds, d0), i, Nil{}), ((own, Equal.cong(Nat, Fl.Block, n => Fl.Block{Nt.Fn.value(Mc.name(ds, d0), i), Fl.Way.fun{d}, n, Fa.Val.code(True{}, Mc.name(ds, d0), i, Nil{})}, 1n+i, Dr.Tpl.count(Dr.Def.part(Mc.name(ds, d0), d, i, all(~limits, ds, d0))),
       Equal.sym(Nat, Dr.Tpl.count(Dr.Def.part(Mc.name(ds, d0), d, i, all(~limits, ds, d0))), 1n+i, Equal.cong(Dr.Tab, Nat, z => Dr.Tab.vals(z), Dr.Tab.args(1n+i), Ml.tab(i), Go.args.tab(1n+i))))),
-    Ml.last.right(~limits, E, all(~limits, ds, d0), Mc.name(ds, d0), d, i, W.Def.code(ds, d0), p, Nil{}, hd, Equal.trans(List<&2, Bool>, Fc.Info.args(D.Info.of(~limits, D.Env.book(E), Mc.name(ds, d0))), Fc.Info.args(Some{W.Def.info(~limits, ds, d0)}), all(~limits, ds, d0),
-      Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, m => Fc.Info.args(m), D.Info.of(~limits, D.Env.book(E), Mc.name(ds, d0)), Some{W.Def.info(~limits, ds, d0)}, hi), Ma.ds.args(W.Def.info(~limits, ds, d0))), g, l, calls))))
+    Ml.last.right(~limits, E, all(~limits, ds, d0), Mc.name(ds, d0), d, i, W.Def.code(ds, d0), p, Nil{}, hd, Equal.trans(List<&2, Bool>, D.Args.of(D.Env.book(E), Mc.name(ds, d0)), Fc.Info.args(Some{W.Def.info(~limits, ds, d0)}), all(~limits, ds, d0),
+      Df.args.info(~limits, D.Env.book(E), Mc.name(ds, d0), W.Def.info(~limits, ds, d0), hi), Ma.ds.args(W.Def.info(~limits, ds, d0))), g, l, calls))))
 
 # the block of an argument before the last one
 def part.done(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +d0: Bk.Def, +E: D.Env, +p: Fs.Prog, +w0: Dr.World, +w: Dr.World, +u: Nat, +b: Fl.Block, gr: W.World.grows(w0, w), own: W.Todos.own(W.World.todos(w), ctx(~limits, ds, d0), E), cm: W.Ctx.made(~limits, ctx(~limits, ds, d0), E), h: Part(~limits, b, u, Mc.name(ds, d0), all(~limits, ds, d0), ctx(~limits, ds, d0), List.length(&2, Bool, all(~limits, ds, d0)), w0),

@@ -146,9 +146,9 @@ def own.call(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)
     (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, f), Some{t}, a) : {N.Tpl.gives(_, z => N.Specs.gives(ts, f)) == False{} : Bool}; gives.of(t, z => N.Specs.gives(ts, f), c)))))
 
 # a def that waits for more than u arguments has the template of value(k,u) itself
-def own.value(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +v: {D.Value.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u) == None{} : Maybe<&2, Dr.Tpl>}, h: F.At(ts, Nt.Fn.def{Nt.Side.value{}, k, u}, t, D.Fit.terms{}, False{})) ->
+def own.value(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +v: {D.Value.tpl(D.Args.of(ds, k), k, u) == None{} : Maybe<&2, Dr.Tpl>}, h: F.At(ts, Nt.Fn.def{Nt.Side.value{}, k, u}, t, D.Fit.terms{}, False{})) ->
   S.Own(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, u}, t):
   (a, (_, c)) = h
   +f = {Nt.Fn.def{Nt.Side.value{}, k, u} : Nt.Fn}
-  +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Value.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u), None{}, v) : {D.Tpl.or(_, z => D.Spec.find(ts, f)) == Some{t} : Maybe<&2, Dr.Tpl>}; a) : {D.Spec.at(D.Env{ds, ts}, f) == Some{t} : Maybe<&2, Dr.Tpl>}}
+  +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Value.tpl(D.Args.of(ds, k), k, u), None{}, v) : {D.Tpl.or(_, z => D.Spec.find(ts, f)) == Some{t} : Maybe<&2, Dr.Tpl>}; a) : {D.Spec.at(D.Env{ds, ts}, f) == Some{t} : Maybe<&2, Dr.Tpl>}}
   (a2, ({==}, ({==}, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(D.Env{ds, ts}, f), Some{t}, a2) : {N.Tpl.gives(_, z => N.Specs.gives(ts, f)) == False{} : Bool}; gives.of(t, z => N.Specs.gives(ts, f), c)))))

@@ -139,7 +139,7 @@ def value.at(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, 
     (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, at) : Fi.There(W.Side.blocks(~limits, _, Nt.Side.value{}, Bd.Known.of(~limits, n, ds)), Nt.Fn.value(k, u), t);
       Fi.value.part(~limits, n, n, {==}, ds, hs, d, at, u, t, def.all(~limits, n, ds, hs, Nt.Side.value{}, k, d, (ok, (at, p))), e, s)))
 
-def value.zero(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +d: Bk.Def, a: Asks(~limits, n, ds, hs, Nt.Side.value{}, k, d), +u: Nat, +t: Dr.Tpl, +e: {D.Value.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
+def value.zero(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +d: Bk.Def, a: Asks(~limits, n, ds, hs, Nt.Side.value{}, k, d), +u: Nat, +t: Dr.Tpl, +e: {D.Value.tpl(D.Args.of(ds, k), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   Fi.There(Blocks(~limits, n, ds, hs), Nt.Fn.value(k, u), t):
   (ok, (+at, p)) = a
   +g = {Kn.name(~limits, ds, k, d, at) : {k == Ow.Name(ds, d) : List<&2, Word(8n)>}}
@@ -152,7 +152,7 @@ def value.zero(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2
 # Lists of arguments
 # ------------------
 
-def tree.zero(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +d: Bk.Def, +a: Asks(~limits, n, ds, hs, Nt.Side.tree{}, k, d), +u: Nat, +t: Dr.Tpl, e: {D.Tree.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
+def tree.zero(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +d: Bk.Def, +a: Asks(~limits, n, ds, hs, Nt.Side.tree{}, k, d), +u: Nat, +t: Dr.Tpl, e: {D.Tree.tpl(D.Args.of(ds, k), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   Fi.There(Blocks(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
   +at = {asks.at(~limits, n, ds, hs, Nt.Side.tree{}, k, d, a) : S.Def.at(ds, k, d)}
   list.has(~limits, n, ds, hs, Nt.Side.tree{}, k, d, a, u, t, T.le.zero(u),
@@ -233,10 +233,10 @@ def def.case(~limits: Cfg.Limits, s: Nt.Side, u: Nat, +n: Nat, +ds: List<&2, Bk.
     case Nt.Side.call{} 1n+(+v):
       list.has(~limits, n, ds, hs, Nt.Side.call{}, k, d, a, 1n+v, t, T.le.zero(v), e)
     case Nt.Side.value{} +v:
-      Lo.or.first(D.Value.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, v), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.value(k, v)), t, Fi.There(Blocks(~limits, n, ds, hs), Nt.Fn.value(k, v), t), e,
+      Lo.or.first(D.Value.tpl(D.Args.of(ds, k), k, v), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.value(k, v)), t, Fi.There(Blocks(~limits, n, ds, hs), Nt.Fn.value(k, v), t), e,
         x => value.zero(~limits, n, ds, hs, k, d, a, v, t, x), y => list.has(~limits, n, ds, hs, Nt.Side.value{}, k, d, a, v, t, T.le.zero(v), y))
     case Nt.Side.tree{} +v:
-      Lo.or.first(D.Tree.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, v), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, v}), t, Fi.There(Blocks(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, v}, t), e,
+      Lo.or.first(D.Tree.tpl(D.Args.of(ds, k), k, v), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, v}), t, Fi.There(Blocks(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, v}, t), e,
         x => tree.zero(~limits, n, ds, hs, k, d, a, v, t, x), y => list.has(~limits, n, ds, hs, Nt.Side.tree{}, k, d, a, v, t, T.le.zero(v), y))
 
 # a name without a def has no template
@@ -246,11 +246,11 @@ def none.case(~limits: Cfg.Limits, -G: Type, s: Nt.Side, +u: Nat, +n: Nat, +ds: 
     case Nt.Side.call{}:
       Kn.unknown(~limits, G, n, ds, hs, Nt.Side.call{}, k, u, t, g, f, e)
     case Nt.Side.value{}:
-      Lo.or.first(D.Value.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.value(k, u)), t, G, e,
-        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Value.tpl(Fc.Info.args(D.Info.made(~limits, _, ds)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(~limits, G, n, ds, hs, Nt.Side.value{}, k, u, t, g, f, y))
+      Lo.or.first(D.Value.tpl(D.Args.of(ds, k), k, u), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.value(k, u)), t, G, e,
+        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Value.tpl(D.Args.made(_), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(~limits, G, n, ds, hs, Nt.Side.value{}, k, u, t, g, f, y))
     case Nt.Side.tree{}:
-      Lo.or.first(D.Tree.tpl(Fc.Info.args(D.Info.of(~limits, ds, k)), k, u), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, u}), t, G, e,
-        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Tree.tpl(Fc.Info.args(D.Info.made(~limits, _, ds)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(~limits, G, n, ds, hs, Nt.Side.tree{}, k, u, t, g, f, y))
+      Lo.or.first(D.Tree.tpl(D.Args.of(ds, k), k, u), D.Spec.find(H.Tpls(~limits, n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, u}), t, G, e,
+        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Tree.tpl(D.Args.made(_), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(~limits, G, n, ds, hs, Nt.Side.tree{}, k, u, t, g, f, y))
 
 def has.of(~limits: Cfg.Limits, f: Nt.Fn, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs), +t: Dr.Tpl, +h: R.True(Bp.Homes.within([Bp.Fn.home(f)], Bd.Defs.of(ds), W.Parts.of(~limits, hs, n, ds))),
   +e: {D.Spec.at(B.Book.env(~limits, n, ds, hs), f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Fi.There(Blocks(~limits, n, ds, hs), f, t):

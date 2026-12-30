@@ -86,13 +86,12 @@ def ds.args(i: Fc.Info) -> {Fc.Info.args(Some{i}) == Dr.Info.ds(i) : List<&2, Bo
     case Fc.Info{_, _, _, _, _}:
       {==}
 
-def known.args(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(~limits, ds, k, d)) -> {Fc.Info.args(D.Info.of(~limits, ds, k)) == Dr.Info.ds(S.Def.info(~limits, ds, d)) : List<&2, Bool>}:
+def known.args(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(~limits, ds, k, d)) -> {D.Args.of(ds, k) == Dr.Info.ds(S.Def.info(~limits, ds, d)) : List<&2, Bool>}:
   (_, (i, _)) = h
-  %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{S.Def.info(~limits, ds, d)}, i) : {Fc.Info.args(_) == Dr.Info.ds(S.Def.info(~limits, ds, d)) : List<&2, Bool>}
-  ds.args(S.Def.info(~limits, ds, d))
+  Equal.trans(List<&2, Bool>, D.Args.of(ds, k), Fc.Info.args(Some{S.Def.info(~limits, ds, d)}), Dr.Info.ds(S.Def.info(~limits, ds, d)), Cf.args.info(~limits, ds, k, S.Def.info(~limits, ds, d), i), ds.args(S.Def.info(~limits, ds, d)))
 
 # the arguments of the def d are those of its name
-def args(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {Fc.Info.args(D.Info.of(~limits, ds, k)) == Dr.Info.ds(S.Def.info(~limits, ds, d)) : List<&2, Bool>}:
+def args(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, at: S.Def.at(ds, k, d)) -> {D.Args.of(ds, k) == Dr.Info.ds(S.Def.info(~limits, ds, d)) : List<&2, Bool>}:
   known.args(~limits, ds, k, d, Mn.known(~limits, ds, k, d, at))
 
 def known.code(~limits: Cfg.Limits, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, h: Mn.Known(~limits, ds, k, d)) -> {Cd.Def.find(Bw.Book.made(ds), k) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}:

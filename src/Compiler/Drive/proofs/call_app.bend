@@ -242,13 +242,13 @@ def Flags(ds: List<&2, Bool>, -e: Bool) -> Data:
     case Con{e2, _}: {e2 == e : Bool}
     case Nil{}: Unit
 
-def flags.of(~limits: Cfg.Limits, i: Maybe<&2, Fc.Info>, -E: D.Env, -k: List<&2, Word(8n)>, +e: Bool, kn: Ca.Known(~limits, i, E, k), h: Df.Starts(Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)), e)) -> Flags(Fc.Info.args(i), e):
+def flags.of(~limits: Cfg.Limits, i: Maybe<&2, Fc.Info>, +E: D.Env, +k: List<&2, Word(8n)>, +e: Bool, kn: Ca.Known(~limits, i, E, k), h: Df.Starts(D.Args.of(D.Env.book(E), k), e)) -> Flags(Fc.Info.args(i), e):
   match i:
     case None{}: Unit{}
     case Some{Fc.Info{+ds, +w, +b, +a, +il}}:
       (+rest, q) = h
-      %Equal.sym(List<&2, Bool>, ds, Con{e, rest}, Equal.trans(List<&2, Bool>, ds, Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)), Con{e, rest},
-        Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)), ds, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(~limits, D.Env.book(E), k), Some{Fc.Info{ds, w, b, a, il}}, kn)), q)) : Flags(_, e)
+      %Equal.sym(List<&2, Bool>, ds, Con{e, rest}, Equal.trans(List<&2, Bool>, ds, D.Args.of(D.Env.book(E), k), Con{e, rest},
+        Equal.sym(List<&2, Bool>, D.Args.of(D.Env.book(E), k), ds, Df.args.info(~limits, D.Env.book(E), k, Fc.Info{ds, w, b, a, il}, kn)), q)) : Flags(_, e)
       {==}
 
 def glo.ok(~limits: Cfg.Limits, ds: List<&2, Bool>, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +v: Cd.Val,
@@ -360,7 +360,7 @@ def imm.fun(~limits: Cfg.Limits, fn: Nt.Fn, vs: Fl.Val, +cx: Dr.Ctx, +d: Bool, +
         _ => _ => tail.ok(~limits, d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s), {==},
         li0 => glo.use(Cd.Def.find(R.Cx.defs(x), k), z => @+s0: At(d, f, y, fs, x, r, n, z, v, gs) -> @+kn: Ca.Known(~limits, Dr.Ctx.info(cx, k), R.Cx.env(x), k) ->
             R.Act.is(Dr.St.call.glo(~limits, Fc.Info.args(Dr.Ctx.info(cx, k)), cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k, y), x, env), u, li0,
-          j => e => c => q => s0 => kn => Ki.p2.use({j == k : List<&2, Word(8n)>}, Df.Starts(Fc.Info.args(D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k)), e),
+          j => e => c => q => s0 => kn => Ki.p2.use({j == k : List<&2, Word(8n)>}, Df.Starts(D.Args.of(D.Env.book(R.Cx.env(x)), k), e),
             R.Act.is(Dr.St.call.glo(~limits, Fc.Info.args(Dr.Ctx.info(cx, k)), cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k, y), x, env), Df.fun.flags(D.Env.book(R.Cx.env(x)), k, j, e, c, q),
             jk => fl => glo.ok(~limits, Fc.Info.args(Dr.Ctx.info(cx, k)), cx, d, e, f, y, fs, t, o, x, env, r, n, h, k, v, gs, (%jk : At(d, f, y, fs, x, r, n, Cd.Val.pap{_, e, Cd.Val.nil{}}, v, gs); s0),
               flags.of(~limits, Dr.Ctx.info(cx, k), R.Cx.env(x), k, e, kn, fl), own, kn, fine)))(s, kc(k)))(li)

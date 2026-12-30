@@ -20,6 +20,7 @@ import ../../Build/impl.bend as Bd
 import ../impl.bend as Dr
 import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
+import ./call_defs.bend as Df
 import ./rel.bend as R
 import ./run.bend as N
 import ./run_spec.bend as W
@@ -148,7 +149,7 @@ def first.loop(~limits: Cfg.Limits, +as: List<&2, Bool>, +ds: List<&2, Bk.Def>, 
   (Dr.Def.entry(Con{e, r}, c), (Lf.code(k, Con{e, r}, ks, u, v),
     (((%en : W.Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, Dr.Def.entry(_, c)); mine), Equal.cong(Nat, Fl.Block, n => Fl.Block{Nt.Fn.def{Nt.Side.call{}, k, 0n}, Fl.Way.run{}, n, Lf.code(k, Con{e, r}, ks, u, v)}, F.len(Con{e, r}), Dr.Tpl.count(Dr.Def.entry(Con{e, r}, c)), Equal.sym(Nat, Dr.Tpl.count(Dr.Def.entry(Con{e, r}, c)), F.len(Con{e, r}), Lf.count.is(Con{e, r}, c)))),
       Lf.block.right(~limits, E, k, W.Def.code(ds, d), e, r, ks, u, v, p, hd,
-        Equal.trans(List<&2, Bool>, Fc.Info.args(D.Info.of(~limits, D.Env.book(E), k)), Fc.Info.args(Some{W.Def.info(~limits, ds, d)}), Con{e, r}, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, m => Fc.Info.args(m), D.Info.of(~limits, D.Env.book(E), k), Some{W.Def.info(~limits, ds, d)}, hi),
+        Equal.trans(List<&2, Bool>, D.Args.of(D.Env.book(E), k), Fc.Info.args(Some{W.Def.info(~limits, ds, d)}), Con{e, r}, Df.args.info(~limits, D.Env.book(E), k, W.Def.info(~limits, ds, d), hi),
           Equal.trans(List<&2, Bool>, Fc.Info.args(Some{W.Def.info(~limits, ds, d)}), Dr.Info.ds(W.Def.info(~limits, ds, d)), Con{e, r}, Ma.ds.args(W.Def.info(~limits, ds, d)), en)),
         (%er : {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(_) : Nat}; lk), (%en : W.Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, Dr.Def.entry(_, c)); mine),
         (%er : W.Own(E, Lf.fu(k, u), Dr.Loop.tpl(k, _, ks)); G.own.find(W.World.todos(w), 1n+u, Dr.Loop.tpl(k, as, ks), ctx(~limits, ds, d, l), E, G.find.more(w0, w, 1n, 1n+u, Dr.Loop.tpl(k, as, ks), g, dn, fu), own)),
