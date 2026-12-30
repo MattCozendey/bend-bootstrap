@@ -77,3 +77,64 @@ def header(+bs: T.Bytes(), field: Maybe<&2, F.Field>, e: {F.Field.read(bs) == fi
       Unit{}
     case Some{F.Field{+n, +xs}}:
       taken(bs, n, xs, Q.Cut.take(n, xs, Nil{}), e, take(n, xs, Nil{}))
+
+# Each record consumes three fields and one header. Prefix relates the
+# bytes before a run of records to the bytes still to be read.
+def Item(bs: T.Bytes(), r: Nat, a: Nat, n: Nat, head: T.Bytes(), tail: T.Bytes()) -> Type:
+  Sigma<T.Bytes(), +x => Field(bs, r, x) &
+    Sigma<T.Bytes(), +y => Field(x, a, y) &
+      Sigma<T.Bytes(), +z => Field(y, n, z) & Header(z, head, tail)>>>
+
+def Prefix(first: T.Bytes(), rev: List<&2, Q.Entry>, tail: T.Bytes()) -> Type:
+  match rev:
+    case Nil{}:
+      {first == tail : T.Bytes()}
+    case Con{Q.Entry{r, a, n, head}, rest}:
+      Sigma<T.Bytes(), +before => Prefix(first, rest, before) & Item(before, r, a, n, head, tail)>
+
+def Seen(first: T.Bytes(), next: Maybe<&2, Q.Read>) -> Type:
+  match next:
+    case None{}:
+      Unit
+    case Some{Q.Read{rev, tail}}:
+      Prefix(first, rev, tail)
+
+def add(+first: T.Bytes(), rev: List<&2, Q.Entry>, before: T.Bytes(), h: Prefix(first, rev, before),
+  r: Nat, x: T.Bytes(), er: Field(before, r, x), a: Nat, y: T.Bytes(), ea: Field(x, a, y),
+  n: Nat, z: T.Bytes(), en: Field(y, n, z), cut: Maybe<&2, Q.Cut>, ok: Got(z, cut)) ->
+  Seen(first, Q.Read.add(rev, r, a, n, cut)):
+  match cut:
+    case None{}:
+      Unit{}
+    case Some{Q.Cut{_, _}}:
+      (before, (h, (x, (er, (y, (ea, (z, (en, ok))))))))
+
+def size(+first: T.Bytes(), rev: List<&2, Q.Entry>, before: T.Bytes(), h: Prefix(first, rev, before),
+  r: Nat, x: T.Bytes(), er: Field(before, r, x), a: Nat, +y: T.Bytes(), ea: Field(x, a, y),
+  f: Maybe<&2, F.Field>, e: {F.Field.read(y) == f : Maybe<&2, F.Field>}) ->
+  Seen(first, Q.Read.size(rev, r, a, f)):
+  match f:
+    case None{}:
+      Unit{}
+    case Some{F.Field{n, +z}}:
+      add(first, rev, before, h, r, x, er, a, y, ea, n, z, e, Q.Cut.read(F.Field.read(z)),
+        header(z, F.Field.read(z), {==}))
+
+def address(+first: T.Bytes(), rev: List<&2, Q.Entry>, before: T.Bytes(), h: Prefix(first, rev, before),
+  r: Nat, +x: T.Bytes(), er: Field(before, r, x),
+  f: Maybe<&2, F.Field>, e: {F.Field.read(x) == f : Maybe<&2, F.Field>}) ->
+  Seen(first, Q.Read.address(rev, r, f)):
+  match f:
+    case None{}:
+      Unit{}
+    case Some{F.Field{a, +y}}:
+      size(first, rev, before, h, r, x, er, a, y, e, F.Field.read(y), {==})
+
+def receiver(+first: T.Bytes(), rev: List<&2, Q.Entry>, +before: T.Bytes(), h: Prefix(first, rev, before),
+  f: Maybe<&2, F.Field>, e: {F.Field.read(before) == f : Maybe<&2, F.Field>}) ->
+  Seen(first, Q.Read.receiver(rev, f)):
+  match f:
+    case None{}:
+      Unit{}
+    case Some{F.Field{r, +x}}:
+      address(first, rev, before, h, r, x, e, F.Field.read(x), {==})
