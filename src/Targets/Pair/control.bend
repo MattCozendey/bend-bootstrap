@@ -153,3 +153,72 @@ def Link.pick(l: Maybe<&2, Link>, request: H.Request) -> Maybe<&2, Pick>:
       Some{Link.decide(link, d)}
     case _ _:
       None{}
+
+type Chosen is Data:
+  Chosen{links: Links(), answer: H.Answer}
+
+def Links.with(links: Links(), key: Nat, value: Pick) -> Chosen:
+  match value:
+    case Pick{l, answer}:
+      Chosen{Tn.Tree.nat.add(~Link, links, key, l), answer}
+
+def Links.at(+links: Links(), +key: Nat, q: H.Request) -> Maybe<&2, Chosen>:
+  Maybe.map(&2, Pick, Chosen, pair => Links.with(links, key, pair), Link.pick(Tn.Tree.nat.get(~Link, links, key), q))
+
+def Links.choose(t: Links(), +q: H.Request) -> Maybe<&2, Chosen>:
+  match q:
+    case H.Request.links{k}:
+      Links.at(t, k, q)
+    case H.Request.decision{k, _}:
+      Links.at(t, k, q)
+    case _:
+      None{}
+
+# Prune an empty path whenever a host reference is released. The values
+# passed by the host are references. This never descends into their contents.
+def Tree.node(~X: Data, x: Maybe<&2, X>, l: Tr.Tree<Maybe<&2, X>>, r: Tr.Tree<Maybe<&2, X>>) -> Tr.Tree<Maybe<&2, X>>:
+  match x l r:
+    case None{} Tr.Tree.none{} Tr.Tree.none{}:
+      Tr.Tree.none{}
+    case here lo hi:
+      Tr.Tree.node{here, lo, hi}
+
+def Tree.erase(~X: Data, m: Tr.Tree<Maybe<&2, X>>, index: Nat) -> Tr.Tree<Maybe<&2, X>>:
+  match m index:
+    case Tr.Tree.none{} _:
+      Tr.Tree.none{}
+    case Tr.Tree.node{_, l, r} 0n:
+      Tree.node(~X, None{}, l, r)
+    case Tr.Tree.node{+x, +l, +r} 1n+(+p):
+      Bool.pick(Unit -> Tr.Tree<Maybe<&2, X>>, Tn.Nat.is_even(p),
+        _ => Tree.node(~X, x, Tree.erase(~X, l, Nat.div(p, 2n)), r),
+        _ => Tree.node(~X, x, l, Tree.erase(~X, r, Nat.div(p, 2n))))(Unit{})
+
+def Tree.release(~X: Data, drops: List<&2, Nat>, t: Tr.Tree<Maybe<&2, X>>) -> Tr.Tree<Maybe<&2, X>>:
+  match drops:
+    case Nil{}:
+      t
+    case Con{a, rest}:
+      Tree.release(~X, rest, Tree.erase(~X, t, a))
+
+# Shutdown stops only the slots which are still running. The host joins
+# each unmap before destroying its stores. It ignores the pending answers.
+def Ports.cancel(p: Maybe<&2, H.Port>, k: Nat, ps: H.Ports()) -> Maybe<&2, H.Ports()>:
+  match p:
+    case Some{H.Port.running{_}}:
+      H.Ports.stop(ps, k)
+    case _:
+      Some{ps}
+
+def Ports.walk(xs: H.Ports(), +at: Nat, +by: Nat, state: Maybe<&2, H.Ports()>) -> Maybe<&2, H.Ports()>:
+  match xs state:
+    case Tr.Tree.none{} final:
+      final
+    case Tr.Tree.node{p, l, r} Some{ps}:
+      +d = Nat.add(by, by)
+      Ports.walk(r, Nat.add(at, d), d, Ports.walk(l, Nat.add(at, by), d, Ports.cancel(p, at, ps)))
+    case _ None{}:
+      None{}
+
+def Ports.stop(+ps: H.Ports()) -> Bool:
+  Maybe.is_some(&2, H.Ports(), Ports.walk(ps, 0n, 1n, Some{ps}))
