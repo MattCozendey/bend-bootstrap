@@ -287,7 +287,7 @@ def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known,
   match ms:
     case Nil{}:
       True{}
-    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+    case Con{Sc.Made{+s, +k, _, _, _}, rest}:
       Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
 
 # LAW, an untouched group is not optimized again: ks are the names of a group of defs that use

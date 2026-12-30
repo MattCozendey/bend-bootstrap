@@ -37,13 +37,11 @@ def Patches.put(xs: List<&2, Lk.Patch>, r: List<&2, Word(8n)>) -> List<&2, Word(
 # Work report
 # -----------
 
-type Made is Data:
-  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+def Made() -> Data:
+  Sc.Made
 
 def Made.put(m: Made, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match m:
-    case Made{s, k, n, size, cs}:
-      Sc.Made.put.fields(s, k, n, size, cs, r)
+  Sc.Made.put(m, r)
 
 def Obj.count(o: Ob.Obj) -> Nat:
   match o:
@@ -56,10 +54,10 @@ def Obj.size(o: Ob.Obj) -> Nat:
       size
 
 def Made.of(s: Nt.Side, k: List<&2, Word(8n)>, o: Maybe<&2, Wk.Out<Ob.Obj>>) -> Made:
-  Sc.Made.of(~Ob.Obj, ~Made, ~(s0 => k0 => n => sz => cs => Made{s0, k0, n, sz, cs}), ~Obj.count, ~Obj.size, s, k, o)
+  Sc.Made.of(~Ob.Obj, ~Made, ~(s0 => k0 => n => sz => cs => Sc.Made{s0, k0, n, sz, cs}), ~Obj.count, ~Obj.size, s, k, o)
 
 def Homes.made(hs: List<&2, Nt.Home>, +es: Nm.Trie<Ec.Entry<Ob.Obj>>, r: List<&2, Made>) -> List<&2, Made>:
-  Sc.Homes.made(~Ob.Obj, ~Made, ~(s0 => k0 => n => sz => cs => Made{s0, k0, n, sz, cs}), ~Obj.count, ~Obj.size, hs, es, r)
+  Sc.Homes.made(~Ob.Obj, ~Made, ~(s0 => k0 => n => sz => cs => Sc.Made{s0, k0, n, sz, cs}), ~Obj.count, ~Obj.size, hs, es, r)
 
 def Engine.made(+st: En.Engine) -> List<&2, Made>:
   Homes.made(Ec.Notes.was(En.Engine.notes(st)), En.Engine.entries(st), Nil{})
