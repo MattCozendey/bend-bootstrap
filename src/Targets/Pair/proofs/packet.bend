@@ -3,6 +3,8 @@
 
 import Base
 import ../packet.bend as Q
+import ../Model/bind.bend as B
+import ../../../Shared/tree_nat.bend as Tn
 import ../Model/impl.bend as F
 import ../Model/host.bend as H
 import ../../shared/target.bend as T
@@ -195,3 +197,12 @@ def reject(+bs: T.Bytes(), m: Maybe<&2, Q.Packet>, bad: @p: Q.Packet -> Well(bs,
 def malformed(+bs: T.Bytes(), bad: @p: Q.Packet -> Well(bs, p) -> Empty) ->
   {Q.Packet.read(bs) == None{} : Maybe<&2, Q.Packet>}:
   reject(bs, Q.Packet.read(bs), bad, packet(bs, Q.Cut.read(F.Field.read(bs)), header(bs, F.Field.read(bs), {==})))
+
+def unsupported(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: B.E(~X), +k: Nat,
+  ports: H.Ports(), x: X, +bs: T.Bytes(), bad: @p: Q.Packet -> Well(bs, p) -> Empty) ->
+  {B.publish(~X, ~read, e, k, ports, H.Pulse.reply{x, bs}) == H.Response{e, H.Answer.unsupported{}} : H.Response<B.E(~X)>}:
+  %Equal.sym(Maybe<&2, Q.Packet>, Q.Packet.read(bs), None{}, malformed(bs, bad)) :
+    {Maybe.default(&2, H.Response<B.E(~X)>, Maybe.map(&2, Q.Packet, H.Response<B.E(~X)>,
+      q => B.publish.packet(~X, ~read, x, e, k, q, Tn.Tree.nat.get(~H.Port, ports, k)), _), H.Response{e, H.Answer.unsupported{}})
+      == H.Response{e, H.Answer.unsupported{}} : H.Response<B.E(~X)>}
+  {==}
