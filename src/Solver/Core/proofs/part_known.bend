@@ -118,8 +118,8 @@ def within_meet(t: Bk.Term, +cs: Ctx.Names(), +ks: Ctx.Names(), +a: {Sl.Term.wit
     (%Equal.sym(Bool, Sl.Term.within(u, Meet(cs, ks)), Tr.rand(~Ctx.Names(), ~False{}, ~(js => k => Th.Names.has(js, k)), Meet(cs, ks), Tr.rtree(u)), Tr.within_eq(Meet(cs, ks), u)) : {_ == True{} : Bool}
       Tr.rand2_imp(~Ctx.Names(), ~Ctx.Names(), ~Ctx.Names(), ~Unit, ~(cs0 => ks0 => cq => _ => {cq == Meet(cs0, ks0) : Ctx.Names()}), ~False{}, ~False{}, ~False{},
         ~(js => k => Th.Names.has(js, k)), ~(js => k => Th.Names.has(js, k)), ~(js => k => Th.Names.has(js, k)),
-        ~(cs0 => ks0 => cq => _ => eq => k => ha => hb => (%Equal.sym(Ctx.Names(), cq, Meet(cs0, ks0), eq) : {Th.Names.has(_, k) == True{} : Bool}; meet_has(cs0, ks0, k, ha, hb))),
-        cs, ks, Meet(cs, ks), Unit{}, {==}, Tr.rtree(u), (%Tr.within_eq(cs, u) : {_ == True{} : Bool}; a0), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; b0))))(a, b)
+        ~(b => {b == True{} : Bool}), ~(cs0 => ks0 => cq => _ => eq => k => ha => hb => (%Equal.sym(Ctx.Names(), cq, Meet(cs0, ks0), eq) : {Th.Names.has(_, k) == True{} : Bool}; meet_has(cs0, ks0, k, ha, hb))),
+        {==}, cs, ks, Meet(cs, ks), Unit{}, {==}, Tr.rtree(u), (%Tr.within_eq(cs, u) : {_ == True{} : Bool}; a0), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; b0))))(a, b)
 
 # A part of a part
 # ----------------

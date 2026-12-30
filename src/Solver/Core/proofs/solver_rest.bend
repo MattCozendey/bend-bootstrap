@@ -108,8 +108,8 @@ def refs_within(t: Bk.Term, +l: Ctx.Names(), +js: Ctx.Names(), +h: In(Term.refs(
     (%Equal.sym(Bool, Sl.Term.within(u, js), Tr.rand(~Ctx.Names(), ~False{}, ~(js0 => k => Th.Names.has(js0, k)), js, Tr.rtree(u)), Tr.within_eq(js, u)) : {_ == True{} : Bool}
       Tr.rfold_to_and(~Unit, ~Ctx.Names(), ~Ctx.Names(), ~False{}, ~refs_step, ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => l0 => In(l0, js0)),
         ~(_ => js0 => k => l0 => y => K.and.r(Th.Names.has(js0, k), Th.Names.within(l0, js0), y)),
-        ~(_ => js0 => k => l0 => y => K.and.l(Th.Names.has(js0, k), Th.Names.within(l0, js0), y)),
-        Unit{}, js, Tr.rtree(u), l, (%refs_eq(u, l) : In(_, js); h0))))(h)
+        ~(b => {b == True{} : Bool}), ~(_ => js0 => k => l0 => y => K.and.l(Th.Names.has(js0, k), Th.Names.within(l0, js0), y)),
+        {==}, Unit{}, js, Tr.rtree(u), l, (%refs_eq(u, l) : In(_, js); h0))))(h)
 
 # One pass
 # --------

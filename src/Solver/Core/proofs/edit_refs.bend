@@ -166,13 +166,18 @@ def out_has(ks: Names(), +gone: Nm.Trie<Bool>, +k: Name(), h: {Th.Names.has(ks, 
     case Con{+j, +more}:
       out_step(Y.Marks.has(j, gone), Sd.Name.is_eq(j, k), j, more, k, h, {==}, gone, {==}, hg, E.Names.out(more, gone), x => out_has(more, gone, k, x, hg))
 
+def out_ref(+ks: Names(), +gone: Nm.Trie<Bool>, +cq: Names(), +eq: {cq == E.Names.out(ks, gone) : Names()}, +k: Name(),
+  +hw: {Th.Names.has(ks, k) == True{} : Bool}, +hg: {Y.Marks.has(k, gone) == False{} : Bool}) -> {Th.Names.has(cq, k) == True{} : Bool}:
+  %Equal.sym(Names(), cq, E.Names.out(ks, gone), eq) : {Th.Names.has(_, k) == True{} : Bool}
+  out_has(ks, gone, k, hw, hg)
+
 def within_rest(t: Bk.Term, +ks: Names(), +gone: Nm.Trie<Bool>, +w: Within(t, ks), +h: {E.Term.hits(t, gone) == False{} : Bool}) -> Within(t, E.Names.out(ks, gone)):
   Tr.with_term(t, u => @+w0: Within(u, ks) -> @+h0: {E.Term.hits(u, gone) == False{} : Bool} -> Within(u, E.Names.out(ks, gone)), +u => +w0 => +h0 =>
     (%Equal.sym(Bool, Sl.Term.within(u, E.Names.out(ks, gone)), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), E.Names.out(ks, gone), Tr.rtree(u)), Tr.within_eq(E.Names.out(ks, gone), u)) : {_ == True{} : Bool}
       Tr.rand_no_or_imp(~Names(), ~Nm.Trie<Bool>, ~Names(), ~(ks0 => g0 => cq => {cq == E.Names.out(ks0, g0) : Names()}), ~False{}, ~False{},
         ~(ks0 => k => Th.Names.has(ks0, k)), ~(g0 => k => Y.Marks.has(k, g0)), ~(ks0 => k => Th.Names.has(ks0, k)),
-        ~(ks0 => g0 => cq => eq => k => hw => hg => (%Equal.sym(Names(), cq, E.Names.out(ks0, g0), eq) : {Th.Names.has(_, k) == True{} : Bool}; out_has(ks0, g0, k, hw, hg))),
-        ks, gone, E.Names.out(ks, gone), {==}, Tr.rtree(u), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; w0), (%Tr.hits_eq(gone, u) : {_ == False{} : Bool}; h0))))(w, h)
+        ~(b => {b == True{} : Bool}), ~out_ref,
+        {==}, ks, gone, E.Names.out(ks, gone), {==}, Tr.rtree(u), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; w0), (%Tr.hits_eq(gone, u) : {_ == False{} : Bool}; h0))))(w, h)
 
 # a term that names only js, of which none is in gone, does not name one in gone
 def Apart(js: Names(), gone: Nm.Trie<Bool>) -> Data:

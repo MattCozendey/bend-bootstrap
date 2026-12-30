@@ -135,8 +135,8 @@ def sn_within(t: Bk.Term, +l: Names(), +js: Names(), +h: O.In(Sn(t, l), js)) -> 
     (%Equal.sym(Bool, Sl.Term.within(u, js), Tr.rand(~Names(), ~False{}, ~(js0 => k => Th.Names.has(js0, k)), js, Tr.rtree(u)), Tr.within_eq(js, u)) : {_ == True{} : Bool}
       Tr.rfold_to_and(~Unit, ~Names(), ~Names(), ~False{}, ~sn_step, ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => l0 => O.In(l0, js0)),
         ~(_ => js0 => k => l0 => y => add_tail(Th.Names.has(l0, k), k, l0, js0, y)),
-        ~(_ => js0 => k => l0 => y => add_has(Th.Names.has(l0, k), k, l0, js0, {==}, y)),
-        Unit{}, js, Tr.rtree(u), l, (%sn_eq(u, l) : O.In(_, js); h0))))(h)
+        ~(b => {b == True{} : Bool}), ~(_ => js0 => k => l0 => y => add_has(Th.Names.has(l0, k), k, l0, js0, {==}, y)),
+        {==}, Unit{}, js, Tr.rtree(u), l, (%sn_eq(u, l) : O.In(_, js); h0))))(h)
 
 # Names that a closed term names
 # ------------------------------

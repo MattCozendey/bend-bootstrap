@@ -405,8 +405,8 @@ def term_out(t: Bk.Term, +ks: Ctx.Names(), +g: Nm.Trie<Bool>, +hw: Ctx.Is(Sl.Ter
     (%Equal.sym(Bool, Sl.Term.within(u, Out(ks, g)), Tr.rand(~Ctx.Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), Out(ks, g), Tr.rtree(u)), Tr.within_eq(Out(ks, g), u)) : {_ == True{} : Bool}
       Tr.rand_no_or_imp(~Ctx.Names(), ~Nm.Trie<Bool>, ~Ctx.Names(), ~(ks0 => g0 => cq => {cq == Out(ks0, g0) : Ctx.Names()}), ~False{}, ~False{},
         ~(ks0 => k => Th.Names.has(ks0, k)), ~(g0 => k => Y.Marks.has(k, g0)), ~(ks0 => k => Th.Names.has(ks0, k)),
-        ~(ks0 => g0 => cq => eq => k => h1 => h2 => (%Equal.sym(Ctx.Names(), cq, Out(ks0, g0), eq) : {Th.Names.has(_, k) == True{} : Bool}; out_has(ks0, g0, k, h1, h2))),
-        ks, g, Out(ks, g), {==}, Tr.rtree(u), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; hw0), (%Tr.hits_eq(g, u) : {_ == False{} : Bool}; hc0))))(hw, hc)
+        ~(b => {b == True{} : Bool}), ~(ks0 => g0 => cq => eq => k => h1 => h2 => (%Equal.sym(Ctx.Names(), cq, Out(ks0, g0), eq) : {Th.Names.has(_, k) == True{} : Bool}; out_has(ks0, g0, k, h1, h2))),
+        {==}, ks, g, Out(ks, g), {==}, Tr.rtree(u), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; hw0), (%Tr.hits_eq(g, u) : {_ == False{} : Bool}; hc0))))(hw, hc)
 
 def closed_step(a: Bool, b: Bool, +m: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +x: Ctx.Defs(), +y: Ctx.Defs(), +ks: Ctx.Names(), +g: Nm.Trie<Bool>, ea: {Th.Names.has(ks, m) == a : Bool}, eb: {Th.Names.has(Out(ks, g), m) == b : Bool},
   +hc: Ctx.Is(Sl.Defs.within(D.Defs.keep.if(a, Bk.Def{m, T, v, o}, x), ks)), st: Lf.Stay<g, Bk.Def{m, T, v, o}, Lf.Clean(g, Bk.Def{m, T, v, o})>, ih: Ctx.Is(Sl.Defs.within(x, ks)) -> Ctx.Is(Sl.Defs.within(y, Out(ks, g)))) ->
