@@ -18,6 +18,7 @@ import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/frag.bend as Fg
 import ./place.bend as Pc
 import ./rels.bend as Rl
+import ./tag.bend as Tg
 import ./sim_op.bend as Op
 import ../../../../Shared/proofs/double.bend as Dou
 
@@ -59,73 +60,8 @@ def no_carry(+a: Nat, +b: Nat, +f: {N.fits(32n, Nat.add(a, b)) == True{} : Bool}
 
 # the kind of a Word with one more bit
 def more(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> {H.plus(Rl.Hw(c), 128, False{}) == Rl.Hw(1n+c) : U32}:
-  match c:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n++j:
-      K.lt.zero({H.plus(Rl.Hw(32n+j), 128, False{}) == Rl.Hw(33n+j) : U32}, j, h)
+  Tg.at.lt(32n, c, U32, +i => H.plus(Rl.Hw(i), 128, False{}), +i => Rl.Hw(1n+i), h,
+    Tg.same(32n, U32, +i => Rl.Hw(1n+i)))
 
 def plus.zero(+h: U32) -> {H.plus(0, h, False{}) == h : U32}:
   %Equal.sym(U32, H.plus(0, h, False{}), U32.add(0, h), H.plus.f(0, h)) : {_ == h : U32}
@@ -230,73 +166,8 @@ def Snoc.lo(+hy: U32, +ly: U32, +b: U32, +a: Nat) -> U32:
 
 # the code finds how many bits the Word has
 def amount(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> {Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(c), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(c), 7n), 18)) == c : Nat}:
-  match c:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n++j:
-      K.lt.zero({Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(32n+j), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(32n+j), 7n), 18)) == 32n+j : Nat}, j, h)
+  Tg.at.lt(32n, c, Nat, +i => Fg.Amount(H.minus(0, 0, U32.is_ge(U32.shrn(Rl.Hw(i), 7n), 18)), U32.sub(U32.shrn(Rl.Hw(i), 7n), 18)), +i => i, h,
+    Tg.same(32n, Nat, +i => i))
 
 def snoc.of(+hy: U32, +c: Nat, +b: Nat, +v: Nat, +fb: {N.fits(32n, b) == True{} : Bool}, +f: {N.fits(32n, Nat.add(v, Q.times2(c, b))) == True{} : Bool}) ->
   K.P2({Snoc.hi(hy, U.U(v), U.U(b), c) == H.plus(hy, 128, False{}) : U32}, {Snoc.lo(hy, U.U(v), U.U(b), c) == U.U(Nat.add(v, Q.times2(c, b))) : U32}):

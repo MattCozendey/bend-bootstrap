@@ -215,75 +215,8 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
 # ---------------
 
 def word.few(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> Tg.Few(Em.Kind.word(m)):
-  match m:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++q:
-      K.ff(Tg.Few(Em.Kind.word(33n+q)), h)
+  Tg.at(33n, m, Bool, +i => U32.is_lt(Em.Kind.word(i), 33554432), +i => True{}, h,
+    Tg.same(33n, Bool, +i => True{}))
 
 def hdr.bits(a: Word(18n)) -> Tg.Few(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 6n))):
   match a:

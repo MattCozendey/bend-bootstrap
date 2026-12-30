@@ -47,139 +47,15 @@ def u32.and.comm(a: U32, b: U32) -> {U32.and(a, b) == U32.and(b, a) : U32}:
 
 # of a pointer to a cell of fewer than 16 words
 def cell.flag(d: Bool, m: Nat, u: Bool, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Flag(d) : U32}:
-  match d m u:
-    case True{} 0n False{}:
-      {==}
-    case True{} 0n True{}:
-      {==}
-    case True{} 1n False{}:
-      {==}
-    case True{} 1n True{}:
-      {==}
-    case True{} 2n False{}:
-      {==}
-    case True{} 2n True{}:
-      {==}
-    case True{} 3n False{}:
-      {==}
-    case True{} 3n True{}:
-      {==}
-    case True{} 4n False{}:
-      {==}
-    case True{} 4n True{}:
-      {==}
-    case True{} 5n False{}:
-      {==}
-    case True{} 5n True{}:
-      {==}
-    case True{} 6n False{}:
-      {==}
-    case True{} 6n True{}:
-      {==}
-    case True{} 7n False{}:
-      {==}
-    case True{} 7n True{}:
-      {==}
-    case True{} 8n False{}:
-      {==}
-    case True{} 8n True{}:
-      {==}
-    case True{} 9n False{}:
-      {==}
-    case True{} 9n True{}:
-      {==}
-    case True{} 10n False{}:
-      {==}
-    case True{} 10n True{}:
-      {==}
-    case True{} 11n False{}:
-      {==}
-    case True{} 11n True{}:
-      {==}
-    case True{} 12n False{}:
-      {==}
-    case True{} 12n True{}:
-      {==}
-    case True{} 13n False{}:
-      {==}
-    case True{} 13n True{}:
-      {==}
-    case True{} 14n False{}:
-      {==}
-    case True{} 14n True{}:
-      {==}
-    case True{} 15n False{}:
-      {==}
-    case True{} 15n True{}:
-      {==}
-    case True{} 16n++m0 +u0:
-      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(True{}, 16n+m0)), 16) == Flag(True{}) : U32}, m0, h)
-    case False{} 0n False{}:
-      {==}
-    case False{} 0n True{}:
-      {==}
-    case False{} 1n False{}:
-      {==}
-    case False{} 1n True{}:
-      {==}
-    case False{} 2n False{}:
-      {==}
-    case False{} 2n True{}:
-      {==}
-    case False{} 3n False{}:
-      {==}
-    case False{} 3n True{}:
-      {==}
-    case False{} 4n False{}:
-      {==}
-    case False{} 4n True{}:
-      {==}
-    case False{} 5n False{}:
-      {==}
-    case False{} 5n True{}:
-      {==}
-    case False{} 6n False{}:
-      {==}
-    case False{} 6n True{}:
-      {==}
-    case False{} 7n False{}:
-      {==}
-    case False{} 7n True{}:
-      {==}
-    case False{} 8n False{}:
-      {==}
-    case False{} 8n True{}:
-      {==}
-    case False{} 9n False{}:
-      {==}
-    case False{} 9n True{}:
-      {==}
-    case False{} 10n False{}:
-      {==}
-    case False{} 10n True{}:
-      {==}
-    case False{} 11n False{}:
-      {==}
-    case False{} 11n True{}:
-      {==}
-    case False{} 12n False{}:
-      {==}
-    case False{} 12n True{}:
-      {==}
-    case False{} 13n False{}:
-      {==}
-    case False{} 13n True{}:
-      {==}
-    case False{} 14n False{}:
-      {==}
-    case False{} 14n True{}:
-      {==}
-    case False{} 15n False{}:
-      {==}
-    case False{} 15n True{}:
-      {==}
-    case False{} 16n++m0 +u0:
-      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(False{}, 16n+m0)), 16) == Flag(False{}) : U32}, m0, h)
+  match d u:
+    case False{} False{}:
+      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(False{}, Em.Wd.ptr.flags(False{}, i)), 16), +i => 0, h, Tg.same(16n, U32, +i => 0))
+    case False{} True{}:
+      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(True{}, Em.Wd.ptr.flags(False{}, i)), 16), +i => 0, h, Tg.same(16n, U32, +i => 0))
+    case True{} False{}:
+      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(False{}, Em.Wd.ptr.flags(True{}, i)), 16), +i => 16, h, Tg.same(16n, U32, +i => 16))
+    case True{} True{}:
+      Tg.at.lt(16n, m, U32, +i => U32.and(Tg.Owned(True{}, Em.Wd.ptr.flags(True{}, i)), 16), +i => 16, h, Tg.same(16n, U32, +i => 16))
 
 # a high part of three bits has no flag
 def high.none(x: U32) -> {U32.and(16, U32.shrn(x, 29n)) == 0 : U32}:

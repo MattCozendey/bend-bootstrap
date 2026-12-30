@@ -18,6 +18,7 @@ import ./look.bend as Lk
 import ./compare.bend as Cm
 import ./place.bend as Pc
 import ./rels.bend as Rl
+import ./tag.bend as Tg
 import ./sim_op.bend as Op
 import ./sim_op3.bend as Wo
 import ./sim_prim.bend as Pn
@@ -112,73 +113,8 @@ def first(+c: Nat, +b0: Bool, +x0: Word(c), +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els
         Pc.frag(p, Em.Special.field(Nt.Special.wcon{}, 0n, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), 0}}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16), 0}}, Fg.Fr.get{}, Fg.Fr.as{C.As.op{C.Op.wrap{}}}, Fg.Fr.as{C.As.i32{1}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.op{C.Op.select{}}}], st, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), Con{Fg.El.w{Bool.pick(U32, b0, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), Bool.pick(U32, b0, 0, 0)}, st}, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), r, {==}, {==}))))))
 
 def less(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> {H.minus(Rl.Hw(1n+c), 128, True{}) == Rl.Hw(c) : U32}:
-  match c:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n++j:
-      K.lt.zero({H.minus(Rl.Hw(33n+j), 128, True{}) == Rl.Hw(32n+j) : U32}, j, h)
+  Tg.at.lt(32n, c, U32, +i => H.minus(Rl.Hw(1n+i), 128, True{}), +i => Rl.Hw(i), h,
+    Tg.same(32n, U32, +i => Rl.Hw(i)))
 
 def rest.of(+hx: U32, +lx: U32, +k: U32, e: {H.minus(hx, 128, True{}) == k : U32}) -> K.P2({U32.or(H.minus(U32.and(hx, 4294967295), 128, U32.is_ge(U32.and(lx, 0), 0)), Fg.Shr.hi(1n, U32.and(hx, 0), U32.and(lx, 4294967295))) == k : U32}, {U32.or(U32.sub(U32.and(lx, 0), 0), Fg.Shr.lo(1n, U32.and(hx, 0), U32.and(lx, 4294967295))) == U32.shr(lx) : U32}):
   %Equal.sym(U32, U32.and(hx, 4294967295), hx, H.u32.and.ones(hx)) : K.P2({U32.or(H.minus(_, 128, U32.is_ge(U32.and(lx, 0), 0)), Fg.Shr.hi(1n, U32.and(hx, 0), U32.and(lx, 4294967295))) == k : U32}, {U32.or(U32.sub(U32.and(lx, 0), 0), Fg.Shr.lo(1n, U32.and(hx, 0), U32.and(lx, 4294967295))) == U32.shr(lx) : U32})

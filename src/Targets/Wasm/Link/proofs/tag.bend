@@ -17,6 +17,33 @@ import ../../shared/proofs/fixed.bend as Fx
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/word.bend as WoP
 
+# A table of equalities for the finite ranges of widths and flag values.
+# For concrete n the checker reduces one entry for each index below n.
+def Cases(n: Nat, -A: Data, -x: @+i: Nat -> A, -y: @+i: Nat -> A) -> Data:
+  match n:
+    case 0n: {True{} == True{} : Bool}
+    case 1n+p: K.P2({x(0n) == y(0n) : A}, Cases(p, A, +i => x(1n+i), +i => y(1n+i)))
+
+def same(n: Nat, -A: Data, -x: @+i: Nat -> A) -> Cases(n, A, x, x):
+  match n:
+    case 0n: {==}
+    case 1n+p: ({==}, same(p, A, +i => x(1n+i)))
+
+def at(n: Nat, i: Nat, -A: Data, -x: @+j: Nat -> A, -y: @+j: Nat -> A,
+    bound: {Nat.is_le(1n+i, n) == True{} : Bool}, cs: Cases(n, A, x, y)) -> {x(i) == y(i) : A}:
+  match n i:
+    case 0n +j: K.ff({x(j) == y(j) : A}, bound)
+    case 1n+p 0n:
+      (first, _) = cs
+      first
+    case 1n+p 1n+j:
+      (_, rest) = cs
+      at(p, j, A, +k => x(1n+k), +k => y(1n+k), bound, rest)
+
+def at.lt(+n: Nat, +i: Nat, -A: Data, -x: @+j: Nat -> A, -y: @+j: Nat -> A,
+    bound: {Nat.is_lt(i, n) == True{} : Bool}, cs: Cases(n, A, x, y)) -> {x(i) == y(i) : A}:
+  at(n, i, A, x, y, K.lt.le(i, n, bound), cs)
+
 # Bits
 # ----
 

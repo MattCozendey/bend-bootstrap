@@ -22,6 +22,7 @@ import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/frag.bend as Fg
 import ./place.bend as Pc
 import ./rels.bend as Rl
+import ./tag.bend as Tg
 import ./sim_op.bend as Op
 import ./sim_op3.bend as Wo
 import ../../../../Shared/proofs/u32.bend as U321
@@ -200,150 +201,16 @@ def u32_word(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32,
     Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{4224, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{2192, lx}, st}, h, l, Con{Fg.El.w{H.plus(2192, 4224, H.carry(lx, 0)), U32.add(lx, 0)}, st}, h, l, r, {==}, {==}))
 
 def nat.down(c: Nat, h: {Nat.is_le(c, 32n) == True{} : Bool}) -> {H.minus(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), True{}) == 2064 : U32}:
-  match c:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++j:
-      K.ff({H.minus(Rl.Hw(33n+j), Em.Hi(U32.add(2, U32.from_nat(33n+j)), 0), True{}) == 2064 : U32}, h)
+  Tg.at(33n, c, U32, +i => H.minus(Rl.Hw(i), Em.Hi(U32.add(2, U32.from_nat(i)), 0), True{}), +i => 2064, h,
+    Tg.same(33n, U32, +i => 2064))
 
 def word_nat(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +c: Nat, +g: {Nat.is_le(c, 32n) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_nat{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, 2064, lx, st):
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_nat{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, st, H.minus(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0), 2064, lx, down(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), 2064, lx, nat.down(c, g)), H.u32.sub.zero(lx),
     Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_nat{c}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{Em.Hi(U32.add(2, U32.from_nat(c)), 0), 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}], Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, Con{Fg.El.w{H.minus(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0)}, st}, h, l, r, {==}, {==}))
 
 def u32.down(c: Nat, h: {Nat.is_le(c, 32n) == True{} : Bool}) -> {H.minus(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), True{}) == 2192 : U32}:
-  match c:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n:
-      {==}
-    case 25n:
-      {==}
-    case 26n:
-      {==}
-    case 27n:
-      {==}
-    case 28n:
-      {==}
-    case 29n:
-      {==}
-    case 30n:
-      {==}
-    case 31n:
-      {==}
-    case 32n:
-      {==}
-    case 33n++j:
-      K.ff({H.minus(Rl.Hw(33n+j), Em.Hi(U32.add(1, U32.from_nat(33n+j)), 0), True{}) == 2192 : U32}, h)
+  Tg.at(33n, c, U32, +i => H.minus(Rl.Hw(i), Em.Hi(U32.add(1, U32.from_nat(i)), 0), True{}), +i => 2192, h,
+    Tg.same(33n, U32, +i => 2192))
 
 def word_u32(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +c: Nat, +g: {Nat.is_le(c, 32n) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_u32{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, 2192, lx, st):
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_u32{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, st, H.minus(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0), 2192, lx, down(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), 2192, lx, u32.down(c, g)), H.u32.sub.zero(lx),
