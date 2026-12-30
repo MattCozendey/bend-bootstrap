@@ -17,6 +17,8 @@ import Base
 import ../../Book/impl.bend as Bk
 import ../../Targets/Wasm/Object/impl.bend as Ob
 import ./impl.bend as En
+import ../../Targets/Wasm/spec.bend as Wa
+import ../../Session/Server/contract.bend as G
 import ./spec.bend as Sp
 import ./proofs/ops.bend as Op
 import ./proofs/turns.bend as Tn
@@ -66,6 +68,10 @@ def fresh.good(+rt: Ob.Obj, +n: Nat, +xs: Ls.Steps(), +ds: List<&2, Bk.Def>, +sa
   %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, ds) : Se.Bytes()}
   Ls.steps.good(xs, Op.Seed{n, rt}, Nil{}, ds, Nil{}, Nil{}, room, same, {==})
 
+def incremental() -> G.Incremental(~Wa.After, ~Wa.Fresh, ~Wa.Same):
+  +o => +n => +xs => +ds => +same =>
+  as.list(Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), Bui.Book.build(Bui.Own.runtime(o), n, ds), fresh.good(Bui.Own.runtime(o), n, xs, ds, same, Ro.room(o)))
+
 # LAW
 def Sp.incremental_equals_fresh(o, n, xs, ds, same):
-  as.list(Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), Bui.Book.build(Bui.Own.runtime(o), n, ds), fresh.good(Bui.Own.runtime(o), n, xs, ds, same, Ro.room(o)))
+  incremental()(o, n, xs, ds, same)

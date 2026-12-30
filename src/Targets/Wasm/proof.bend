@@ -12,6 +12,7 @@ import ../../Incremental/Engine/spec.bend as Is
 import ../../Incremental/Engine/steps.bend as St
 import ../../Incremental/Engine/proof.bend as Ip
 import ../../Session/Server/spec.bend as Sv
+import ../../Session/Server/contract.bend as G
 import ../../Session/Server/proof.bend as SvProof
 import ../../Compiler/Build/impl.bend as Bd
 import ./Build/impl.bend as Bui
@@ -64,15 +65,23 @@ def build_same_books(+o: Bd.Own, +n: Nat, +b: List<&2, Bk.Def>, +ds: List<&2, Bk
     Equal.sym(List<&2, Word(8n)>, m, Bui.Book.build(Bui.Own.runtime(o), n, b), Is.incremental_equals_fresh(o, n, xs, b, books_same_refl(b))),
     Is.incremental_equals_fresh(o, n, xs, ds, same))
 
-def S.incremental_is_right(o, n, xs, p, ds, read, few, same):
+def incremental() -> G.Incremental.right(~S.After, ~S.Right):
+  +o => +n => +xs => +p => +ds => +read => +few => +same =>
   module_right_of_eq(o, n, p, ds, read, few,
     Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})),
     Is.incremental_equals_fresh(o, n, xs, ds, same))
 
-def S.a_client_has_a_right_module(o, n, t, before, after, p, ds, once, done, small, read, few, same):
+def client() -> G.Client.right(~S.Live, ~Sv.Client.module, ~S.Right):
+  +o => +n => +t => +before => +after => +p => +ds => once => done => small => +read => +few => +same =>
   +b = Sv.Requests.book(before, Nil{})
   +w = Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after})))
   module_right_of_eq(o, n, p, ds, read, few, w,
     Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, b), Bui.Book.build(Bui.Own.runtime(o), n, ds),
       Sv.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small),
       build_same_books(o, n, b, ds, same)))
+
+def S.incremental_is_right(o, n, xs, p, ds, read, few, same):
+  incremental()(o, n, xs, p, ds, read, few, same)
+
+def S.a_client_has_a_right_module(o, n, t, before, after, p, ds, once, done, small, read, few, same):
+  client()(o, n, t, before, after, p, ds, once, done, small, read, few, same)
