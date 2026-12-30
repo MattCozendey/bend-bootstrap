@@ -6,6 +6,7 @@
 # next compile makes the module of a fresh compile (before.good).
 
 import Base
+import ../../../Shared/queue.bend as Qu
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
@@ -41,8 +42,8 @@ def Yes(b: Bool) -> Data:
 
 # the engine st has had the operations g and the turns us, and what waits (qs) and what the
 # client has (c) are the pieces of these turns
-def State(+st: En.Engine, +qs: P.Patches(), +c: P.Pieces(), +n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces()) -> Data:
-  K.P2({st == Op.run(g, n) : En.Engine}, K.P2(La.Kept(n, g, us), K.P2({Is.Host.patches(qs, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, K.P2(P.All.sized(qs), {Op.book(g) == ds : Sp.Book()}))))
+def State(+st: En.Engine, +qs: P.Pending(), +c: P.Pieces(), +n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces()) -> Data:
+  K.P2({st == Op.run(g, n) : En.Engine}, K.P2(La.Kept(n, g, us), K.P2({Is.Host.patches(P.Waiting(qs), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, K.P2(P.All.sized(P.Waiting(qs)), {Op.book(g) == ds : Sp.Book()}))))
 
 # after the turn tn the engine has the book ds
 def Moved(tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +c: P.Pieces(), +n: Op.Seed, +ds: Sp.Book()) -> Data:
@@ -54,16 +55,16 @@ def Moved(tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +c: P.Pieces(), +n: Op.Seed
       Sigma<&2, &2, Op.Ops(), g => Sigma<&2, &2, Tn.Turns(), us => Sigma<&2, &2, P.Pieces(), bs => State(st, qs, c2, n, ds, g, us, bs)>>>
 
 # one move more
-def move.moved(+m: Mv.Move, +x: U32, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Patches(), +c: P.Pieces(), +ds: Sp.Book(), kept: La.Kept(n, h, us), e: {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(ps),
+def move.moved(+m: Mv.Move, +x: U32, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Pending(), +c: P.Pieces(), +ds: Sp.Book(), kept: La.Kept(n, h, us), e: {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(P.Waiting(ps)),
   eb: {Op.book(Con{Op.Op.move{m}, h}) == ds : Sp.Book()}) -> Moved(Sc.Turn.do{Sc.Reply.ack{x}, Sc.Server{Mv.Move.run(m, Op.run(h, n)), rev, ps}}, c, n, ds):
   (Con{Op.Op.move{m}, h}, (us, (bs, ({==}, (La.a_move_keeps_the_turns(n, h, m, us, kept), (e, (s, eb)))))))
 
 # no move
-def same.moved(+r: Sc.Reply<Sv.Made>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Patches(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(ps), q: {Sp.Reply.pieces(Sv.Reply.put(r)) == Nil{} : P.Pieces()}) ->
+def same.moved(+r: Sc.Reply<Sv.Made>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Pending(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(P.Waiting(ps)), q: {Sp.Reply.pieces(Sv.Reply.put(r)) == Nil{} : P.Pieces()}) ->
   Moved(Sc.Turn.do{r, Sc.Server{Op.run(h, n), rev, ps}}, c, n, Op.book(h)):
-  (h, (us, (bs, ({==}, (kept, ((%Equal.sym(P.Pieces(), Sp.Reply.pieces(Sv.Reply.put(r)), Nil{}, q) : {Is.Host.patches(ps, Is.Host.pieces(_, c)) == Tn.Turns.pieces(us, bs) : P.Pieces()}; e), (s, {==})))))))
+  (h, (us, (bs, ({==}, (kept, ((%Equal.sym(P.Pieces(), Sp.Reply.pieces(Sv.Reply.put(r)), Nil{}, q) : {Is.Host.patches(P.Waiting(ps), Is.Host.pieces(_, c)) == Tn.Turns.pieces(us, bs) : P.Pieces()}; e), (s, {==})))))))
 
-def load.moved(b: Maybe<Sp.Book()>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Patches(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(ps)) ->
+def load.moved(b: Maybe<Sp.Book()>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Pending(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(P.Waiting(ps))) ->
   Moved(Sv.Server.load(b, Op.run(h, n), rev, ps), c, n, Sp.Book.loaded(b, Op.book(h))):
   match b:
     case Some{+es}:
@@ -78,7 +79,7 @@ def takes.is(es: List<&2, Bk.Def>) -> {Sv.Defs.upserts(es) == Sp.Book.takes(es) 
     case Con{+d, +rest}:
       Equal.cong(List<&2, Inc.DefDelta>, List<&2, Inc.DefDelta>, x => Con{Inc.DefDelta.upsert{d}, x}, Sv.Defs.upserts(rest), Sp.Book.takes(rest), takes.is(rest))
 
-def upsert.moved(b: Maybe<Sp.Book()>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Patches(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(ps)) ->
+def upsert.moved(b: Maybe<Sp.Book()>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Pending(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(P.Waiting(ps))) ->
   Moved(Sv.Server.upsert(b, Op.run(h, n), rev, ps), c, n, Sp.Book.upserted(b, Op.book(h))):
   match b:
     case Some{+es}:
@@ -96,28 +97,35 @@ def sized.app(as: P.Patches(), +bs: P.Patches(), h: P.All.sized(as), g: P.All.si
       (x, sized.app(rest, bs, y, g))
 
 # a part of the patches ps goes out
-def cut.moved(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), h: C.Goes(Sv.Server.cut(k, st, rev), ps, c), e1: {st == Op.run(g, n) : En.Engine}, kept: La.Kept(n, g, us), e: {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, eb: {Op.book(g) == ds : Sp.Book()}) ->
+def cut.moved(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +n: Op.Seed, +ds: Sp.Book(), +g: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), h: C.Goes(Sv.Server.cut(k, st, rev), ps, c), e1: {st == Op.run(g, n) : En.Engine}, kept: La.Kept(n, g, us), e: {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, eb: {Op.book(g) == ds : Sp.Book()}) ->
   Moved(Sv.Server.cut(k, st, rev), c, n, ds):
   match k:
-    case Sc.Cut{+xs, Nil{}}:
+    case Sc.Cut{+xs, Qu.Queue{Nil{}, Nil{}}}:
       (a, x) = h
       (s, _) = x
-      (g, (us, (bs, (e1, (kept, (Equal.trans(P.Pieces(), Is.Host.patches(Nil{}, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(Sc.Reply.module{Sv.Patches.put(xs, Nil{})})), c)), Is.Host.patches(ps, c), Tn.Turns.pieces(us, bs), a, e), (s, eb)))))))
-    case Sc.Cut{+xs, Con{+p, +rest}}:
+      (g, (us, (bs, (e1, (kept, (Equal.trans(P.Pieces(), Is.Host.patches(Nil{}, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(Sc.Reply.module{Sv.Patches.put(xs, Nil{})})), c)), Is.Host.patches(P.Waiting(ps), c), Tn.Turns.pieces(us, bs), a, e), (s, eb)))))))
+    case Sc.Cut{+xs, Qu.Queue{Con{+p, +rest}, +bt}}:
       (a, x) = h
       (s, _) = x
-      (g, (us, (bs, (e1, (kept, (Equal.trans(P.Pieces(), Is.Host.patches(Con{p, rest}, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(Sc.Reply.part{Sv.Patches.put(xs, Nil{})})), c)), Is.Host.patches(ps, c), Tn.Turns.pieces(us, bs), a, e), (s, eb)))))))
+      (g, (us, (bs, (e1, (kept, (Equal.trans(P.Pieces(), Is.Host.patches(P.Waiting(Qu.Queue{Con{p, rest}, bt}), Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(Sc.Reply.part{Sv.Patches.put(xs, Nil{})})), c)), Is.Host.patches(P.Waiting(ps), c), Tn.Turns.pieces(us, bs), a, e), (s, eb)))))))
+    case Sc.Cut{+xs, Qu.Queue{Nil{}, Con{+p, +rest}}}:
+      (a, x) = h
+      (s, _) = x
+      (g, (us, (bs, (e1, (kept, (Equal.trans(P.Pieces(), Is.Host.patches(P.Waiting(Qu.Queue{Nil{}, Con{p, rest}}), Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(Sc.Reply.part{Sv.Patches.put(xs, Nil{})})), c)), Is.Host.patches(P.Waiting(ps), c), Tn.Turns.pieces(us, bs), a, e), (s, eb)))))))
 
 # what the compile c gives goes behind the patches ps that wait
-def Behind(ps: P.Patches(), c: En.Compiled) -> P.Patches():
-  List.append(&2, Lk.Patch, ps, Eg.Patches.of(c))
+def Behind(ps: P.Pending(), c: En.Compiled) -> P.Pending():
+  Sv.Patches.enqueue(ps, Eg.Patches.of(c))
 
-def compiled.goes(c: En.Compiled, +ps: P.Patches(), +rev: U32, +cl: P.Pieces(), h: P.All.sized(ps), g: P.All.sized(Eg.Patches.of(c)), f: C.Small(C.Turn.bytes(Sv.Server.compiled(c, ps, rev)))) -> C.Goes(Sv.Server.compiled(c, ps, rev), Behind(ps, c), cl):
+def compiled.goes(c: En.Compiled, +ps: P.Pending(), +rev: U32, +cl: P.Pieces(), h: P.All.sized(P.Waiting(ps)), g: P.All.sized(Eg.Patches.of(c)), f: C.Small(C.Turn.bytes(Sv.Server.compiled(c, ps, rev)))) -> C.Goes(Sv.Server.compiled(c, ps, rev), Behind(ps, c), cl):
   match c:
     case En.Compiled{+qs, +st, _}:
-      C.cut.goes(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), st, rev, cl, sized.app(ps, qs, h, g), f)
+      C.cut.goes(Sv.Patches.enqueue(ps, qs), Sv.Reply.room(), st, rev, cl, (
+        %Equal.sym(P.Patches(), P.Waiting(Sv.Patches.enqueue(ps, qs)), K.app(Lk.Patch, P.Waiting(ps), qs), P.enqueue.is(ps, qs)) :
+          P.All.sized(_)
+        sized.app(P.Waiting(ps), qs, h, g)), f)
 
-def compiled.moved(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ps: P.Patches(), +rev: U32, +cl: P.Pieces(), +w: P.Pieces(), +e: {Is.Host.patches(ps, cl) == w : P.Pieces()}, g: C.Goes(Sv.Server.compiled(c, ps, rev), Behind(ps, c), cl), good: Lc.Good(c, n, h, Op.book(h), w)) ->
+def compiled.moved(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ps: P.Pending(), +rev: U32, +cl: P.Pieces(), +w: P.Pieces(), +e: {Is.Host.patches(P.Waiting(ps), cl) == w : P.Pieces()}, g: C.Goes(Sv.Server.compiled(c, ps, rev), Behind(ps, c), cl), good: Lc.Good(c, n, h, Op.book(h), w)) ->
   Moved(Sv.Server.compiled(c, ps, rev), cl, n, Op.book(h)):
   match c:
     case En.Compiled{+qs, +st, +ok}:
@@ -128,8 +136,8 @@ def compiled.moved(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ps: P.Patches(), 
       (+e1, x4) = x3
       (+ek, x5) = x4
       (+ep, k) = x5
-      cut.moved(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev, List.append(&2, Lk.Patch, ps, qs), cl, n, Op.book(h), g2, us, bs, g, e1, k,
-        Equal.trans(P.Pieces(), Is.Host.patches(List.append(&2, Lk.Patch, ps, qs), cl), Is.Host.patches(qs, Is.Host.patches(ps, cl)), Tn.Turns.pieces(us, bs), P.patches.app(ps, qs, cl), (%Equal.sym(P.Pieces(), Is.Host.patches(ps, cl), w, e) : {Is.Host.patches(qs, _) == Tn.Turns.pieces(us, bs) : P.Pieces()}; ep)), ek)
+      cut.moved(Sv.Patches.cut(Sv.Patches.enqueue(ps, qs), Sv.Reply.room(), Nil{}), st, rev, Sv.Patches.enqueue(ps, qs), cl, n, Op.book(h), g2, us, bs, g, e1, k,
+        Equal.trans(P.Pieces(), Is.Host.patches(P.Waiting(Sv.Patches.enqueue(ps, qs)), cl), Is.Host.patches(qs, Is.Host.patches(P.Waiting(ps), cl)), Tn.Turns.pieces(us, bs), P.enqueue.host(ps, qs, cl), (%Equal.sym(P.Pieces(), Is.Host.patches(P.Waiting(ps), cl), w, e) : {Is.Host.patches(qs, _) == Tn.Turns.pieces(us, bs) : P.Pieces()}; ep)), ek)
 
 # one type with two names, for variables: else Bend evaluates both sides
 def as.bytes(-a: Sp.Bytes(), -b: Sp.Bytes(), h: {a == b : Se.Bytes()}) -> {a == b : Sp.Bytes()}:
@@ -144,10 +152,10 @@ def good.module(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good:
       as.bytes(Is.Host.join(Is.Host.patches(qs, w)), Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)), a)
 
 # and with those that wait too. p: that module, which Bend must not evaluate
-def behind.module(+c: En.Compiled, +ps: P.Patches(), +cl: P.Pieces(), +w: P.Pieces(), +p: Sp.Bytes(), +e: {Is.Host.patches(ps, cl) == w : P.Pieces()}, a: {Is.Host.join(Is.Host.patches(Eg.Patches.of(c), w)) == p : Sp.Bytes()}) -> {Is.Host.join(Is.Host.patches(Behind(ps, c), cl)) == p : Sp.Bytes()}:
+def behind.module(+c: En.Compiled, +ps: P.Pending(), +cl: P.Pieces(), +w: P.Pieces(), +p: Sp.Bytes(), +e: {Is.Host.patches(P.Waiting(ps), cl) == w : P.Pieces()}, a: {Is.Host.join(Is.Host.patches(Eg.Patches.of(c), w)) == p : Sp.Bytes()}) -> {Is.Host.join(Is.Host.patches(P.Waiting(Behind(ps, c)), cl)) == p : Sp.Bytes()}:
   +qs = Eg.Patches.of(c)
-  %Equal.sym(P.Pieces(), Is.Host.patches(List.append(&2, Lk.Patch, ps, qs), cl), Is.Host.patches(qs, Is.Host.patches(ps, cl)), P.patches.app(ps, qs, cl)) : {Is.Host.join(_) == p : Sp.Bytes()}
-  %Equal.sym(P.Pieces(), Is.Host.patches(ps, cl), w, e) : {Is.Host.join(Is.Host.patches(qs, _)) == p : Sp.Bytes()}
+  %Equal.sym(P.Pieces(), Is.Host.patches(P.Waiting(Sv.Patches.enqueue(ps, qs)), cl), Is.Host.patches(qs, Is.Host.patches(P.Waiting(ps), cl)), P.enqueue.host(ps, qs, cl)) : {Is.Host.join(_) == p : Sp.Bytes()}
+  %Equal.sym(P.Pieces(), Is.Host.patches(P.Waiting(ps), cl), w, e) : {Is.Host.join(Is.Host.patches(qs, _)) == p : Sp.Bytes()}
   a
 
 def Module(rs: A.List.of(), +c: P.Pieces()) -> Sp.Bytes():
@@ -161,8 +169,8 @@ def as.module(-rs: A.List.of(), -c: P.Pieces(), -p: Sp.Bytes(), h: {A.Module(rs,
 # -----
 
 # what is known of a server that goes on: its engine, what waits, and what the client has
-def Held(+n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Patches(), +c: P.Pieces()) -> Data:
-  K.P2(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)))
+def Held(+n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Pending(), +c: P.Pieces()) -> Data:
+  K.P2(La.Kept(n, h, us), K.P2({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps))))
 
 # the runtime is an object of some functions, and fits into a module
 def Base.of(+n: Op.Seed, +rs: List<&2, Nt.Fun>) -> Data:
@@ -176,26 +184,26 @@ def sized.of(+n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), 
   (ew, _) = b
   Eg.compile.sized(n, h, us, rs, ew, kept)
 
-def compile.goes(+n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev)))) ->
+def compile.goes(+n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev)))) ->
   C.Goes(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), Behind(ps, En.Engine.compile(Op.run(h, n))), c):
   (kept, x) = w
   (_, s) = x
   compiled.goes(En.Engine.compile(Op.run(h, n)), ps, rev, c, s, sized.of(n, rs, h, us, b, kept), f)
 
-def compile.moved(+n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev)))) ->
+def compile.moved(+n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev)))) ->
   Moved(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), c, n, Op.book(h)):
   +g = {compile.goes(n, rs, h, us, bs, rev, ps, c, b, w, f) : C.Goes(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), Behind(ps, En.Engine.compile(Op.run(h, n))), c)}
-  +kept = {K.p2.fst(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)), w) : La.Kept(n, h, us)}
-  +e = {K.p2.fst({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps), K.p2.snd(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)), w)) : {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}}
+  +kept = {K.p2.fst(La.Kept(n, h, us), K.P2({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps))), w) : La.Kept(n, h, us)}
+  +e = {K.p2.fst({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps)), K.p2.snd(La.Kept(n, h, us), K.P2({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps))), w)) : {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}}
   compiled.moved(En.Engine.compile(Op.run(h, n)), n, h, ps, rev, c, Tn.Turns.pieces(us, bs), e, g, good.of(n, rs, h, us, bs, b, kept))
 
-def next.moved(+n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), Op.run(h, n), rev)))) ->
+def next.moved(+n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), Op.run(h, n), rev)))) ->
   Moved(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), Op.run(h, n), rev), c, n, Op.book(h)):
   (kept, x) = w
   (e, +s) = x
   cut.moved(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), Op.run(h, n), rev, ps, c, n, Op.book(h), h, us, bs, C.cut.goes(ps, Sv.Reply.room(), Op.run(h, n), rev, c, s, f), {==}, kept, e, {==})
 
-def log.moved(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Patches(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(ps)) ->
+def log.moved(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +ps: P.Pending(), +c: P.Pieces(), kept: La.Kept(n, h, us), e: {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, s: P.All.sized(P.Waiting(ps))) ->
   Moved(Sc.Turn.do{Sv.Reply.of(lg), Sc.Server{Op.run(h, n), rev, ps}}, c, n, Op.book(h)):
   match lg:
     case Some{Some{+cs}}:
@@ -206,7 +214,7 @@ def log.moved(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, +rev: U32, +n: Op.S
       same.moved(Sc.Reply.unknown{}, rev, n, h, us, bs, ps, c, kept, e, s, {==})
 
 # FACT: any command
-def step.moved(k: Sc.Cmd, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k)))) ->
+def step.moved(k: Sc.Cmd, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), f: C.Small(C.Turn.bytes(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k)))) ->
   Moved(Sv.Server.step(Sc.Server{Op.run(h, n), rev, ps}, k), c, n, Sp.Cmd.book(k, Op.book(h))):
   match k:
     case Sc.Cmd.load{+p}:
@@ -248,7 +256,7 @@ def step.moved(k: Sc.Cmd, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us:
 # the turn tn, and then the requests qs
 def turn.good(tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +qs: A.List.of(), +m: Nat, +c: P.Pieces(), +n: Op.Seed, +ds: Sp.Book(), +p: Sp.Bytes(), mv: Moved(tn, c, n, ds), +done: Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), A.Turn.rest(tn, qs, m)})), +small: Yes(Sp.Replies.are_small(A.Turn.rest(tn, qs, m))),
   +more: {A.some(qs) == True{} : Bool},
-  ih: @+g: Op.Ops() -> @+us: Tn.Turns() -> @+bs: P.Pieces() -> @+rev: U32 -> @+ps: P.Patches() -> @+c2: P.Pieces() -> @+w2: Held(n, g, us, bs, ps, c2) -> @+eb: {Op.book(g) == ds : Sp.Book()} ->
+  ih: @+g: Op.Ops() -> @+us: Tn.Turns() -> @+bs: P.Pieces() -> @+rev: U32 -> @+ps: P.Pending() -> @+c2: P.Pieces() -> @+w2: Held(n, g, us, bs, ps, c2) -> @+eb: {Op.book(g) == ds : Sp.Book()} ->
     @+d2: Yes(Sp.Replies.are_done(A.Answers(qs, m, Sc.Server{Op.run(g, n), rev, ps}))) -> @+s2: Yes(Sp.Replies.are_small(A.Answers(qs, m, Sc.Server{Op.run(g, n), rev, ps}))) -> {Module(A.Answers(qs, m, Sc.Server{Op.run(g, n), rev, ps}), c2) == p : Sp.Bytes()}) ->
   {Module(Con{C.Turn.bytes(tn), A.Turn.rest(tn, qs, m)}, c) == p : Sp.Bytes()}:
   match tn:
@@ -287,7 +295,7 @@ def late.of(-G: Data, +q: Sp.Bytes(), +rest: A.List.of(), +as: A.List.of(), +sv:
   late(G, q, rest, sv, (%e : Yes(Sp.Replies.are_done(A.Answers(_, 0n, sv))); done))
 
 # C, when the engine has had the operations h
-def compile.good(+after: A.List.of(), +m: Nat, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
+def compile.good(+after: A.List.of(), +m: Nat, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +done: Yes(Sp.Replies.are_done(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sc.Server{Op.run(h, n), rev, ps}))), +small: Yes(Sp.Replies.are_small(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sc.Server{Op.run(h, n), rev, ps})))) ->
   {Module(A.Answers(Con{Sp.Compile(), after}, 1n+m, Sc.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}:
   +st = Op.run(h, n)
@@ -299,8 +307,8 @@ def compile.good(+after: A.List.of(), +m: Nat, +n: Op.Seed, +rs: List<&2, Nt.Fun
   +f = Nt.Nat.fits(List.length(&2, Word(8n), C.Turn.bytes(tn)))
   +r = Sp.Replies.are_small(A.Turn.rest(tn, after, m))
   +g = {compile.goes(n, rs, h, us, bs, rev, ps, c, b, w, K.and.l(f, r, s)) : C.Goes(tn, Behind(ps, ce), c)}
-  +kept = {K.p2.fst(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)), w) : La.Kept(n, h, us)}
-  +e = {K.p2.fst({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps), K.p2.snd(La.Kept(n, h, us), K.P2({Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(ps)), w)) : {Is.Host.patches(ps, c) == Tn.Turns.pieces(us, bs) : P.Pieces()}}
+  +kept = {K.p2.fst(La.Kept(n, h, us), K.P2({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps))), w) : La.Kept(n, h, us)}
+  +e = {K.p2.fst({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps)), K.p2.snd(La.Kept(n, h, us), K.P2({Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}, P.All.sized(P.Waiting(ps))), w)) : {Is.Host.patches(P.Waiting(ps), c) == Tn.Turns.pieces(us, bs) : P.Pieces()}}
   %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), after}, 1n+m, Sc.Server{st, rev, ps}), Con{C.Turn.bytes(tn), A.Turn.rest(tn, after, m)}, a) : {Module(_, c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
   +p = Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h))
   as.module(Con{C.Turn.bytes(tn), A.Turn.rest(tn, after, m)}, c, p, A.turn.good(tn, after, m, Behind(ps, ce), c, p, behind.module(ce, ps, c, Tn.Turns.pieces(us, bs), p, e, good.module(ce, n, h, Tn.Turns.pieces(us, bs), good.of(n, rs, h, us, bs, b, kept))), g, d, K.and.r(f, r, s),
@@ -316,7 +324,7 @@ def small.rest(+tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +qs: A.List.of(), +m:
 # the same for the requests as and the book bk. These are names for Asks(xs, after) and
 # Sp.Requests.book(xs, Op.book(h)): with those themselves in the claim, a checker computes the
 # module on both sides, to compare the claim for Con{q, rest} with that of the step
-def before.of(xs: A.List.of(), t: Nat, +as: A.List.of(), +bk: Sp.Book(), +after: A.List.of(), +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
+def before.of(xs: A.List.of(), t: Nat, +as: A.List.of(), +bk: Sp.Book(), +after: A.List.of(), +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +ea: {as == Asks(xs, after) : A.List.of()}, +eb: {Sp.Requests.book(xs, Op.book(h)) == bk : Sp.Book()}, +done: Yes(Sp.Replies.are_done(A.Answers(as, t, Sc.Server{Op.run(h, n), rev, ps}))), +small: Yes(Sp.Replies.are_small(A.Answers(as, t, Sc.Server{Op.run(h, n), rev, ps})))) ->
   {Module(A.Answers(as, t, Sc.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), bk) : Sp.Bytes()}:
   match xs t:
@@ -345,7 +353,7 @@ def before.of(xs: A.List.of(), t: Nat, +as: A.List.of(), +bk: Sp.Book(), +after:
           before.of(rest, m, qs, bk, after, n, rs, g, us2, bs2, rev2, ps2, c2, b, w2, once, {==}, (%Equal.sym(Sp.Book(), Op.book(g), ds, eg) : {Sp.Requests.book(rest, _) == bk : Sp.Book()}; {eb : {Sp.Requests.book(rest, ds) == bk : Sp.Book()}}), d2, s2))
 
 # FACT: any requests, then C, then any others but C
-def before.good(+xs: A.List.of(), +t: Nat, +after: A.List.of(), +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
+def before.good(+xs: A.List.of(), +t: Nat, +after: A.List.of(), +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us: Tn.Turns(), +bs: P.Pieces(), +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +b: Base.of(n, rs), +w: Held(n, h, us, bs, ps, c), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +done: Yes(Sp.Replies.are_done(A.Answers(Asks(xs, after), t, Sc.Server{Op.run(h, n), rev, ps}))), +small: Yes(Sp.Replies.are_small(A.Answers(Asks(xs, after), t, Sc.Server{Op.run(h, n), rev, ps})))) ->
   {Module(A.Answers(Asks(xs, after), t, Sc.Server{Op.run(h, n), rev, ps}), c) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Sp.Requests.book(xs, Op.book(h))) : Sp.Bytes()}:
   before.of(xs, t, Asks(xs, after), Sp.Requests.book(xs, Op.book(h)), after, n, rs, h, us, bs, rev, ps, c, b, w, once, {==}, {==}, done, small)

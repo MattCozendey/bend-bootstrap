@@ -5,6 +5,7 @@
 # are enough (whole.done).
 
 import Base
+import ../../../Shared/queue.bend as Qu
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Bo
@@ -42,19 +43,20 @@ def Goes.on(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>) -> Bool:
 
 def cut.on(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32) -> Yes(Goes.on(Sv.Server.cut(k, st, rev))):
   match k:
-    case Sc.Cut{_, Nil{}}: {==}
-    case Sc.Cut{_, Con{_, _}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Nil{}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Con{_, _}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Con{_, _}, _}}: {==}
 
-def compiled.on(c: En.Compiled, +ps: P.Patches(), +rev: U32) -> Yes(Goes.on(Sv.Server.compiled(c, ps, rev))):
+def compiled.on(c: En.Compiled, +ps: P.Pending(), +rev: U32) -> Yes(Goes.on(Sv.Server.compiled(c, ps, rev))):
   match c:
-    case En.Compiled{+qs, +st, _}: cut.on(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev)
+    case En.Compiled{+qs, +st, _}: cut.on(Sv.Patches.cut(Sv.Patches.enqueue(ps, qs), Sv.Reply.room(), Nil{}), st, rev)
 
-def load.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) -> Yes(Goes.on(Sv.Server.load(b, st, rev, ps))):
+def load.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Pending()) -> Yes(Goes.on(Sv.Server.load(b, st, rev, ps))):
   match b:
     case Some{_}: {==}
     case None{}: {==}
 
-def upsert.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) -> Yes(Goes.on(Sv.Server.upsert(b, st, rev, ps))):
+def upsert.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Pending()) -> Yes(Goes.on(Sv.Server.upsert(b, st, rev, ps))):
   match b:
     case Some{_}: {==}
     case None{}: {==}
@@ -131,47 +133,99 @@ def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sc.Server<En.Engine, Lk.Pa
 # Parts
 # -----
 
-def Count(ps: P.Patches()) -> Nat: List.length(&2, Lk.Patch, ps)
+def Count(ps: P.Pending()) -> Nat: List.length(&2, Lk.Patch, P.Waiting(ps))
 
-def Cut.rest(k: Sc.Cut<Lk.Patch>) -> P.Patches():
+def Cut.rest(k: Sc.Cut<Lk.Patch>) -> P.Pending():
   match k:
     case Sc.Cut{_, ps}: ps
 
-def cut.le(ps: P.Patches(), room: Nat, +r: P.Patches()) -> Yes(Nat.is_le(Count(Cut.rest(Sv.Patches.cut(ps, room, r))), Count(ps))):
-  match ps room:
-    case Nil{} _: {==}
-    case Con{+p, +rest} 0n: K.le.refl(1n+Count(rest))
-    case Con{+p, +rest} 1n++m:
-      K.le.succ(Count(Cut.rest(Sv.Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}))), Count(rest), cut.le(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}))
+def Ready(rotations: Nat, back: P.Patches()) -> Data:
+  match rotations back:
+    case 0n Con{_, _}:
+      Yes(False{})
+    case _ _:
+      Unit
+
+def cut.le.go(rotations: Nat, front: P.Patches(), back: P.Patches(), room: Nat, +r: P.Patches()) ->
+  Yes(Nat.is_le(Count(Cut.rest(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, rotations, front, back, room, r))), Count(Qu.Queue{front, back}))):
+  match rotations front back room:
+    case 1n++n Nil{} Con{+p, +ps} +left:
+      +bs = K.rev(Lk.Patch, Con{p, ps}, Nil{})
+      %K.app.nil(Lk.Patch, bs) :
+        Yes(Nat.is_le(Count(Cut.rest(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, n, bs, Nil{}, left, r))), K.len(Lk.Patch, _)))
+      cut.le.go(n, bs, Nil{}, left, r)
+    case +n Con{+p, +rest} +tail 1n++m:
+      +left = Nat.sub(1n+m, Lk.Patch.room(p))
+      K.le.succ(Count(Cut.rest(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, n, rest, tail, left, Con{p, r}))),
+        Count(Qu.Queue{rest, tail}), cut.le.go(n, rest, tail, left, Con{p, r}))
+    case 1n+_ Nil{} Nil{} _:
+      {==}
+    case 0n Nil{} +ys _:
+      K.le.refl(Count(Qu.Queue{Nil{}, ys}))
+    case _ Con{+p, +xs} +ys 0n:
+      K.le.refl(Count(Qu.Queue{Con{p, xs}, ys}))
+
+def cut.le(ps: P.Pending(), +room: Nat, +r: P.Patches()) -> Yes(Nat.is_le(Count(Cut.rest(Sv.Patches.cut(ps, room, r))), Count(ps))):
+  match ps:
+    case Qu.Queue{+f, +b}:
+      cut.le.go(1n, f, b, room, r)
+
+def ready.none(n: Nat) -> Ready(n, Nil{}):
+  match n:
+    case 0n: Unit{}
+    case 1n+_: Unit{}
+
+def cut.less.go(rotations: Nat, front: P.Patches(), back: P.Patches(), room: Nat, +k: Nat, pos: Yes(Nat.is_lt(0n, room)),
+  h: Yes(Nat.is_le(Count(Qu.Queue{front, back}), 1n+k)), ok: Ready(rotations, back)) ->
+  Yes(Nat.is_le(Count(Cut.rest(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, rotations, front, back, room, Nil{}))), k)):
+  match rotations front back room:
+    case 1n++n Nil{} Con{+p, +ps} +left:
+      +bs = K.rev(Lk.Patch, Con{p, ps}, Nil{})
+      cut.less.go(n, bs, Nil{}, left, k, pos,
+        (%Equal.sym(P.Patches(), K.app(Lk.Patch, bs, Nil{}), bs, K.app.nil(Lk.Patch, bs)) : Yes(Nat.is_le(K.len(Lk.Patch, _), 1n+k)); h), ready.none(n))
+    case +n Con{+p, +rest} +tail 1n++m:
+      +left = Nat.sub(1n+m, Lk.Patch.room(p))
+      K.le.trans(Count(Cut.rest(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, n, rest, tail, left, Con{p, Nil{}}))),
+        Count(Qu.Queue{rest, tail}), k, cut.le.go(n, rest, tail, left, Con{p, Nil{}}), h)
+    case 1n+_ Nil{} Nil{} _:
+      K.le.of_zero(k)
+    case 0n Nil{} Nil{} _:
+      K.le.of_zero(k)
+    case 0n Nil{} Con{+p, +ps} _:
+      K.ff(Yes(Nat.is_le(Count(Qu.Queue{Nil{}, Con{p, ps}}), k)), ok)
+    case _ Con{+p, +xs} +ys 0n:
+      K.ff(Yes(Nat.is_le(Count(Qu.Queue{Con{p, xs}, ys}), k)), pos)
 
 # FACT: a part takes a patch when there is one
-def cut.less(ps: P.Patches(), room: Nat, +k: Nat, pos: Yes(Nat.is_lt(0n, room)), h: Yes(Nat.is_le(Count(ps), 1n+k))) -> Yes(Nat.is_le(Count(Cut.rest(Sv.Patches.cut(ps, room, Nil{}))), k)):
-  match ps room:
-    case Nil{} _: K.le.of_zero(k)
-    case Con{+p, +rest} 0n: K.ff(Yes(Nat.is_le(1n+Count(rest), k)), pos)
-    case Con{+p, +rest} 1n++m:
-      K.le.trans(Count(Cut.rest(Sv.Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, Nil{}}))), Count(rest), k, cut.le(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, Nil{}}), h)
+def cut.less(ps: P.Pending(), +room: Nat, +k: Nat, pos: Yes(Nat.is_lt(0n, room)), h: Yes(Nat.is_le(Count(ps), 1n+k))) -> Yes(Nat.is_le(Count(Cut.rest(Sv.Patches.cut(ps, room, Nil{}))), k)):
+  match ps:
+    case Qu.Queue{+f, +b}:
+      cut.less.go(1n, f, b, room, k, pos, h, Unit{})
 
 # FACT: a part that leaves nothing is a last one
 def cut.end(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32) -> Yes(Bool.or(Bool.not(C.None.left(Cut.rest(k))), Sp.Reply.is_last(C.Turn.bytes(Sv.Server.cut(k, st, rev))))):
   match k:
-    case Sc.Cut{_, Nil{}}: {==}
-    case Sc.Cut{_, Con{_, _}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Nil{}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Con{_, _}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Con{_, _}, _}}: {==}
 
 def cut.server(k: Sc.Cut<Lk.Patch>, +st: En.Engine, +rev: U32, +qs: A.List.of(), +m: Nat) -> {A.Turn.rest(Sv.Server.cut(k, st, rev), qs, m) == A.Answers(qs, m, Sc.Server{st, rev, Cut.rest(k)}) : A.List.of()}:
   match k:
-    case Sc.Cut{_, Nil{}}: {==}
-    case Sc.Cut{_, Con{_, _}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Nil{}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Nil{}, Con{_, _}}}: {==}
+    case Sc.Cut{_, Qu.Queue{Con{_, _}, _}}: {==}
 
 def Nexts(m: Nat) -> A.List.of(): List.replicate(Sp.Bytes(), m, Sp.Next())
 
-def none.end(ps: P.Patches(), +l: Sp.Bytes(), h: Yes(Nat.is_le(Count(ps), 0n)), z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) -> Yes(Sp.Reply.is_last(l)):
+def none.end(ps: P.Pending(), +l: Sp.Bytes(), h: Yes(Nat.is_le(Count(ps), 0n)), z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) -> Yes(Sp.Reply.is_last(l)):
   match ps:
-    case Nil{}: z
-    case Con{_, _}: K.ff(Yes(Sp.Reply.is_last(l)), h)
+    case Qu.Queue{Nil{}, Nil{}}: z
+    case Qu.Queue{Con{_, _}, _}: K.ff(Yes(Sp.Reply.is_last(l)), h)
+    case Qu.Queue{Nil{}, Con{+p, +ps}}:
+      K.ff(Yes(Sp.Reply.is_last(l)), (%K.rev.len(Lk.Patch, Con{p, ps}, Nil{}) : Yes(Nat.is_le(_, 0n)); h))
 
 # FACT: as many N as patches wait. l: the reply before them
-def parts.done(m: Nat, +t: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches(), +l: Sp.Bytes(), +h: Yes(Nat.is_le(Count(ps), m)), +z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) ->
+def parts.done(m: Nat, +t: Nat, +st: En.Engine, +rev: U32, +ps: P.Pending(), +l: Sp.Bytes(), +h: Yes(Nat.is_le(Count(ps), m)), +z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) ->
   Yes(Sp.Replies.are_done(Con{l, A.Answers(Nexts(m), Nat.add(Len(Nexts(m)), t), Sc.Server{st, rev, ps})})):
   match m:
     case 0n:
@@ -185,16 +239,16 @@ def parts.done(m: Nat, +t: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches(), +l:
       parts.done(k, t, st, rev, Cut.rest(c), C.Turn.bytes(tn), cut.less(ps, Sv.Reply.room(), k, {==}, h), cut.end(c, st, rev))
 
 # the patches that wait after the compile c
-def Behind(ps: P.Patches(), c: En.Compiled) -> P.Patches():
+def Behind(ps: P.Pending(), c: En.Compiled) -> P.Pending():
   match c:
     case En.Compiled{qs, _, _}:
-      List.append(&2, Lk.Patch, ps, qs)
+      Sv.Patches.enqueue(ps, qs)
 
-def compiled.done(c: En.Compiled, +ps: P.Patches(), +rev: U32, +t: Nat) ->
+def compiled.done(c: En.Compiled, +ps: P.Pending(), +rev: U32, +t: Nat) ->
   Yes(Sp.Replies.are_done(Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(Count(Behind(ps, c))), Nat.add(Len(Nexts(Count(Behind(ps, c)))), t))})):
   match c:
     case En.Compiled{+qs, +st, _}:
-      +as = List.append(&2, Lk.Patch, ps, qs)
+      +as = Sv.Patches.enqueue(ps, qs)
       +k = Sv.Patches.cut(as, Sv.Reply.room(), Nil{})
       +m = Count(as)
       +n = Nat.add(Len(Nexts(m)), t)
