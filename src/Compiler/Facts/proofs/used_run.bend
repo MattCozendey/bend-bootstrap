@@ -392,7 +392,7 @@ def vals.same(t: Bk.Term, b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&
   Vt.term.vals_ind(
     ~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> P2(Bool)),
     ~(u => ds0 => es0 => b0 => Tuple{El.Eval.vals(ds0, u, b0), El.Eval.vals(es0, u, b0)}),
-    ~(u => _ => _ => b0 => Tuple{El.Eval.vals(Nil{}, u, b0), El.Eval.vals(Nil{}, u, b0)}),
+    ~(u => _ => _ => b0 => (+r = El.Eval.vals(Nil{}, u, b0); Tuple{r, r})),
     ~ValsG,
     ~(_ => _ => _ => _ => _ => _ => _ => {==}),
     ~vals.ref,

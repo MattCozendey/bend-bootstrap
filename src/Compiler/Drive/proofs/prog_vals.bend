@@ -423,13 +423,15 @@ def LookGoal(v: Fl.Val) -> Type:
   @+n: Nat -> @+i: Nat -> @+bk: Nm.Trie<Bk.Def> -> @+ps: List<&2, Fs.Part> -> Ok(v, bk, ps) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps))
 
 # an element of an array
-def look.in(v: Fl.Val, +n: Nat, +i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps)):
-  Vf.val.ind(~LookGoal,
-    ~(u => ih => n0 => i0 => b0 => p0 => h0 => Vf.look.elim(u, n0, i0, w => r => Vf.Sub(LookGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
+def look.step(+u: Fl.Val, ih: Vf.Sub(LookGoal, u)) -> LookGoal(u):
+  +n0 => +i0 => +b0 => +p0 => h0 => Vf.look.elim(u, n0, i0, w => r => Vf.Sub(LookGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
       k => x => _ => h1 => when.in(Bool.and(Bool.and(Bool.and(Sd.Name.is_eq(k, Fl.Name.leaf()), Nat.is_eq(n0, 1n)), Nat.is_eq(i0, 0n)), Fl.Val.is_data(x)), Some{x}, b0, p0, K.and.l(H.Val.in(x, b0, p0), True{}, h1)),
       k => a => b => s => h1 => Vf.sub.node(~LookGoal, k, a, b, R.True(May.in(Fl.Val.look(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}, n0, i0), b0, p0)), s,
         ga => gb => look.node(k, a, b, n0, i0, b0, p0, h1, ha => ga(Nt.Nat.half(n0), i0, b0, p0, ha), hb => gb(Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)), b0, p0, hb))),
-      _ => _ => _ => {==})(ih, h0)), v)(n, i, bk, ps, h)
+      _ => _ => _ => {==})(ih, h0)
+
+def look.in(v: Fl.Val, +n: Nat, +i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps)):
+  Vf.val.ind(~LookGoal, ~look.step, v)(n, i, bk, ps, h)
 
 def node.in(+a: Fl.Val, +b: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(a, bk, ps), g: Ok(b, bk, ps)) -> Ok(Fl.Node.val(a, b), bk, ps):
   K.and.i(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h, K.and.i(H.Val.in(b, bk, ps), True{}, g, {==}))
@@ -451,10 +453,12 @@ def WriteGoal(v: Fl.Val) -> Type:
   @+n: Nat -> @+i: Nat -> @+x: Fl.Val -> @+bk: Nm.Trie<Bk.Def> -> @+ps: List<&2, Fs.Part> -> Ok(v, bk, ps) -> @+g: Ok(x, bk, ps) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps))
 
 # an array with another element
-def write.in(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps), +g: Ok(x, bk, ps)) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps)):
-  Vf.val.ind(~WriteGoal,
-    ~(u => ih => n0 => i0 => x0 => b0 => p0 => h0 => g0 => Vf.write.elim(u, n0, i0, x0, w => r => Vf.Sub(WriteGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
+def write.step(+u: Fl.Val, ih: Vf.Sub(WriteGoal, u)) -> WriteGoal(u):
+  +n0 => +i0 => +x0 => +b0 => +p0 => h0 => +g0 => Vf.write.elim(u, n0, i0, x0, w => r => Vf.Sub(WriteGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
       k => _ => _ => _ => when.in(Bool.and(Bool.and(Sd.Name.is_eq(k, Fl.Name.leaf()), Nat.is_eq(n0, 1n)), Nat.is_eq(i0, 0n)), Some{Fl.Val.ctor{Fl.Name.leaf(), Fl.Val.con{x0, Fl.Val.nil{}}}}, b0, p0, K.and.i(H.Val.in(x0, b0, p0), True{}, g0, {==})),
       k => a => b => s => h1 => Vf.sub.node(~WriteGoal, k, a, b, R.True(May.in(Fl.Val.write(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}, n0, i0, x0), b0, p0)), s,
         ga => gb => write.node(k, a, b, n0, i0, x0, b0, p0, h1, ha => ga(Nt.Nat.half(n0), i0, x0, b0, p0, ha, g0), hb => gb(Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)), x0, b0, p0, hb, g0))),
-      _ => _ => _ => {==})(ih, h0)), v)(n, i, x, bk, ps, h, g)
+      _ => _ => _ => {==})(ih, h0)
+
+def write.in(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps), +g: Ok(x, bk, ps)) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps)):
+  Vf.val.ind(~WriteGoal, ~write.step, v)(n, i, x, bk, ps, h, g)
