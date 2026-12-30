@@ -189,7 +189,7 @@ def bind.comes(+bs: List<&2, Fl.Block>, +c: Fl.Code, +c2: Fl.Code, +vs: Fl.Val, 
   Comes(bs, c, e, js, c2, Fl.Val.append(e0, vs), hs, js, f, fs):
   (Fl.Val.append(e, vs), (A.same.append(hs, e0, e, vs, s), g(e, s, Ex.Below(js, f, fs))))
 
-def act.one(o: Ac.Act, +bs: List<&2, Fl.Block>, +n: Nat, +c: Fl.Code, +e0: Fl.Val, +hs: Nc.Holes(), +js: Ac.Fs(), r: Ac.Act.ok(o, c0 => Ac.Good(Some{hs}, c0)) & ActEq(o, bs, c, hs, e0), ih: Later(bs, n)) ->
+def act.one(o: Ac.Act, +bs: List<&2, Fl.Block>, +n: Nat, +c: Fl.Code, +e0: Fl.Val, +hs: Nc.Holes(), +js: Ac.Fs(), r: Ac.Act.ok(o, c0 => k0 => Ac.Good(Ac.Want.free{hs}, c0, k0)) & ActEq(o, bs, c, hs, e0), ih: Later(bs, n)) ->
   One(bs, 1n+n, c, e0, hs, js):
   match o:
     case Ac.Act.stay{+c2}:
@@ -216,7 +216,7 @@ def out.of(o: Ex.Out, +bs: List<&2, Fl.Block>, +n: Nat, +c: Fl.Code, +e0: Fl.Val
     case Ex.Out.wrong{}:
       wrong.one(bs, n, c, e0, hs, js, g)
 
-def inner.one(+bs: List<&2, Fl.Block>, +n: Nat, +c: Fl.Code, +e0: Fl.Val, +hs: Nc.Holes(), +js: Ac.Fs(), i: Ac.Instr(bs, c, hs, e0, c0 => Ac.Good(Some{hs}, c0)), ih: Later(bs, n)) -> One(bs, 1n+n, c, e0, hs, js):
+def inner.one(+bs: List<&2, Fl.Block>, +n: Nat, +c: Fl.Code, +e0: Fl.Val, +hs: Nc.Holes(), +js: Ac.Fs(), i: Ac.Instr(bs, c, hs, e0, c0 => k0 => Ac.Good(Ac.Want.free{hs}, c0, k0)), ih: Later(bs, n)) -> One(bs, 1n+n, c, e0, hs, js):
   (o, r) = i
   act.one(o, bs, n, c, e0, hs, js, r, ih)
 
@@ -235,52 +235,52 @@ def step.one(+bs: List<&2, Fl.Block>, +l: Nat, c: Fl.Code, +e0: Fl.Val, +hs: Nc.
       push.one(Fl.Atom.vals(e0, as), bs, l, g, as, d, e0, hs, js, {==}, t, r, ih)
     case Fl.Code.op{+o, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.op{o, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.op{o, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.op{o, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.op{o, d}, t, r), ih)
     case Fl.Code.open{+a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.open{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.open{a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.open{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.open{a, d}, t, r), ih)
     case Fl.Code.split{+z, +a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.split{z, a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.split{z, a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.split{z, a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.split{z, a, d}, t, r), ih)
     case Fl.Code.unpair{+a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.unpair{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.unpair{a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.unpair{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.unpair{a, d}, t, r), ih)
     case Fl.Code.pair{+z, +a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.pair{z, a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.pair{z, a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.pair{z, a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.pair{z, a, d}, t, r), ih)
     case Fl.Code.data{+a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.data{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.data{a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.data{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.data{a, d}, t, r), ih)
     case Fl.Code.rfl{+a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.rfl{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.rfl{a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.rfl{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.rfl{a, d}, t, r), ih)
     case Fl.Code.mat{+a, +k, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.mat{a, k, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.mat{a, k, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.mat{a, k, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.mat{a, k, h, m}, t, r), ih)
     case Fl.Code.norm{+a, +d}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.norm{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.norm{a, d}, t, r), ih)
+      inner.one(bs, l, Fl.Code.norm{a, d}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.norm{a, d}, t, r), ih)
     case Fl.Code.arm{+a, +k, +n, +h, +o, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.arm{a, k, n, h, o, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.arm{a, k, n, h, o, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.arm{a, k, n, h, o, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.arm{a, k, n, h, o, m}, t, r), ih)
     case Fl.Code.more{+a, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.more{a, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.more{a, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.more{a, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.more{a, h, m}, t, r), ih)
     case Fl.Code.num{+z, +a, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.num{z, a, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.num{z, a, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.num{z, a, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.num{z, a, h, m}, t, r), ih)
     case Fl.Code.len{+a, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.len{a, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.len{a, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.len{a, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.len{a, h, m}, t, r), ih)
     case Fl.Code.test{+z, +a, +b, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.test{z, a, b, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.test{z, a, b, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.test{z, a, b, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.test{z, a, b, h, m}, t, r), ih)
     case Fl.Code.at{+a, +n, +i, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.at{a, n, i, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.at{a, n, i, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.at{a, n, i, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.at{a, n, i, h, m}, t, r), ih)
     case Fl.Code.put{+a, +n, +i, +x, +h, +m}:
       (t, r) = q
-      inner.one(bs, l, Fl.Code.put{a, n, i, x, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Some{hs}, Fl.Code.put{a, n, i, x, h, m}, t, r), ih)
+      inner.one(bs, l, Fl.Code.put{a, n, i, x, h, m}, e0, hs, js, Ac.inner(bs, hs, e0, Ac.Want.free{hs}, Fl.Code.put{a, n, i, x, h, m}, t, r), ih)
     case Fl.Code.ret{+a}:
       out.one(bs, l, Fl.Code.ret{a}, e0, hs, js, Ex.ret.leaves(bs, hs, e0, js, a, q), ih)
     case Fl.Code.eval{+a}:

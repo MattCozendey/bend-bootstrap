@@ -93,7 +93,7 @@ def Walk(+m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside) -> Type:
 # An instruction that uses no hole
 # --------------------------------
 
-def nexts.none(c: Fl.Code) -> Ac.Nexts(c, None{}):
+def nexts.none(c: Fl.Code) -> Ac.Nexts(c, Ac.Want.none{}):
   match c:
     case Fl.Code.mat{_, _, _, _}:
       (Unit{}, Unit{})
@@ -144,8 +144,8 @@ def nexts.none(c: Fl.Code) -> Ac.Nexts(c, None{}):
     case Fl.Code.stuck{}:
       Unit{}
 
-def None.good() -> Fl.Code -> Data:
-  c0 => Ac.Good(None{}, c0)
+def None.good() -> Fl.Code -> Nat -> Data:
+  c0 => k0 => Ac.Good(Ac.Want.none{}, c0, k0)
 
 def act.of(-bs: List<&2, Fl.Block>, -c: Fl.Code, -hs: Nc.Holes(), -e: Fl.Val, i: Ac.Instr(bs, c, hs, e, None.good())) -> Ac.Act:
   (o, _) = i
@@ -159,12 +159,12 @@ def act.eq(-bs: List<&2, Fl.Block>, -c: Fl.Code, -hs: Nc.Holes(), -e: Fl.Val, i:
 
 # what the instruction c does with e
 def Does(+bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +t: A.T(Ac.Head(c, hs))) -> Ac.Act:
-  act.of(bs, c, hs, e, Ac.inner(bs, hs, e, None{}, c, t, nexts.none(c)))
+  act.of(bs, c, hs, e, Ac.inner(bs, hs, e, Ac.Want.none{}, c, t, nexts.none(c)))
 
 def does(+bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +t: A.T(Ac.Head(c, hs)), +o: Ac.Act, q: {Does(bs, c, hs, e, t) == o : Ac.Act}, +u: Fl.Val, s: A.Same(hs, e, u), +fs: Ac.Fs()) ->
   {Fl.State.step(bs, Fl.State{c, u, fs}) == Ac.Act.step(o, u, fs) : Fl.Step}:
   %q : {Fl.State.step(bs, Fl.State{c, u, fs}) == Ac.Act.step(_, u, fs) : Fl.Step}
-  act.eq(bs, c, hs, e, Ac.inner(bs, hs, e, None{}, c, t, nexts.none(c)), u, s, fs)
+  act.eq(bs, c, hs, e, Ac.inner(bs, hs, e, Ac.Want.none{}, c, t, nexts.none(c)), u, s, fs)
 
 # the walk goes one step on, with the same holes
 def Goes(+m: Nat, +bs: List<&2, Fl.Block>, +c: Fl.Code, +hs: Nc.Holes()) -> Type:
