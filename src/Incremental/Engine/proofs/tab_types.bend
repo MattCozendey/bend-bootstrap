@@ -4,6 +4,7 @@
 # The same as tab_books.bend, for the map that only our solver reads.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/proofs/bools.bend as Bop
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
@@ -360,7 +361,7 @@ def steps.same(+ds: List<&2, Bk.Def>) -> {Fx.Trie.steps(Bd.Defs.of(ds)) == Fx.Tr
   steps.core(El.Book.get(ds, k))
 
 # FACT: and it is the one of a fresh compile
-def found.fresh(+h: Op.Ops(), +n: Op.Seed, +f: Nat, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Known.found(Eg.Engine.known(Op.run(h, n))) == Bd.Known.found(Bd.Known.of(f, ds)) : Bool}:
+def found.fresh(+h: Op.Ops(), +n: Op.Seed, +f: Nat, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Known.found(Eg.Engine.known(Op.run(h, n))) == Bd.Known.found(Bd.Known.of(~Tune.limits(), f, ds)) : Bool}:
   +t = Eg.Engine.types(Op.run(h, n))
   +u = Fx.Defs.of(ds)
   %Equal.sym(Bool, Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds), Bool.and(Fx.Book.is_found(Bd.Known.work(Bd.Defs.of(ds)), ds), Fx.Book.is_whole(ds)), Fb.book.found_whole.eq(Bd.Known.work(Bd.Defs.of(ds)), ds)) : {Bd.Known.found(Eg.Engine.known(Op.run(h, n))) == _ : Bool}

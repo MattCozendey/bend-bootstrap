@@ -4,6 +4,7 @@
 # Scope.of walks with Scope.run. It gives what Scope.go gives, which the other proofs are about.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Names/impl.bend as Nm
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Bd
@@ -50,9 +51,9 @@ def run.is(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r: 
       run.is(p, Bd.Names.queue(Con{l, ls}, Nil{}), f, Bd.Scope{ns, ks, Nil{}})
 
 # the scope that Scope.go gives
-def Of(+js: List<&2, List<&2, Word(8n)>>, f: Nm.Trie<Bd.Iface>) -> Bd.Scope:
-  Bd.Scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, f, Bd.Scope.empty())
+def Of(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, f: Nm.Trie<Bd.Iface>) -> Bd.Scope:
+  Bd.Scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Bd.Scope.room(limits))), js, f, Bd.Scope.empty())
 
 # FACT: Scope.of is Scope.go from nothing
-def of.is(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>) -> {Bd.Scope.of(js, f) == Of(js, f) : Bd.Scope}:
-  run.is(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, f, Bd.Scope.empty())
+def of.is(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>) -> {Bd.Scope.of(~limits, js, f) == Of(~limits, js, f) : Bd.Scope}:
+  run.is(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Bd.Scope.room(limits))), js, f, Bd.Scope.empty())

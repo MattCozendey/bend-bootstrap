@@ -6,6 +6,7 @@
 # homes that it names. These, and get, are arguments of templates, so that no target pays for them.
 
 import Base
+import ../../Compiler/shared.bend as Cfg
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Naive/impl.bend as Nv
@@ -43,24 +44,24 @@ def Out.names(-O: Data, o: Out<O>) -> List<&2, List<&2, Word(8n)>>:
     case Out{_, _, ks}:
       ks
 
-def Out.of(~O: Data, ~of: List<&2, Nt.Fun> -> O, o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out<O>:
+def Out.of(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out<O>:
   match o:
     case Dr.Opt{bs, lg}:
-      Out{of(Sl.Home.funs(bs)), lg, ks}
+      Out{of(Sl.Home.funs(~limits, bs)), lg, ks}
 
-def Def.out(~O: Data, ~of: List<&2, Nt.Fun> -> O, s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bd.Scope, i: Fc.Info, d: Bk.Def) -> Out<O>:
-  Out.of(~O, ~of, Bd.Def.opt(s, n, fd, sg, r, i, d), Bd.Scope.names(r))
+def Def.out(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bd.Scope, i: Fc.Info, d: Bk.Def) -> Out<O>:
+  Out.of(~limits, ~O, ~of, Bd.Def.opt(~limits, s, n, fd, sg, r, i, d), Bd.Scope.names(r))
 
 # the object of the side s of the def d
-def Known.out(~O: Data, ~of: List<&2, Nt.Fun> -> O, kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Out<O>:
+def Known.out(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Out<O>:
   match kn:
     case Bd.Known{n, sg, +ifs, fd}:
-      Def.out(~O, ~of, s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
+      Def.out(~limits, ~O, ~of, s, n, fd, sg, Bd.Scope.of(~limits, Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
 
-def Known.made(~O: Data, ~of: List<&2, Nt.Fun> -> O, d: Maybe<&2, Bk.Def>, kn: Bd.Known, s: Nt.Side) -> Maybe<&2, Out<O>>:
+def Known.made(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, d: Maybe<&2, Bk.Def>, kn: Bd.Known, s: Nt.Side) -> Maybe<&2, Out<O>>:
   match d:
     case Some{d0}:
-      Some{Known.out(~O, ~of, kn, s, d0)}
+      Some{Known.out(~limits, ~O, ~of, kn, s, d0)}
     case None{}:
       None{}
 
@@ -120,15 +121,15 @@ def Program.walk(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> 
   Walk.go(~S, ~O, ~homes, ~get, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), Walk{Bd.Homes.wants(ss, None{}, Nil{}), Hm.Homes.none(Seen<O>), 0n, Nil{}, st})
 
 # the objects of a book, from nothing
-def Book.made(~O: Data, ~of: List<&2, Nt.Fun> -> O, +b: Bd.Book, s: Nt.Side, +k: List<&2, Word(8n)>) -> Got<Bd.Book, O>:
+def Book.made(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, +b: Bd.Book, s: Nt.Side, +k: List<&2, Word(8n)>) -> Got<Bd.Book, O>:
   match b:
     case Bd.Book{ds, kn}:
-      Got{Known.made(~O, ~of, Nm.Trie.get(Bk.Def, k, ds), kn, s), b}
+      Got{Known.made(~limits, ~O, ~of, Nm.Trie.get(Bk.Def, k, ds), kn, s), b}
 
-def Book.get(~O: Data, ~of: List<&2, Nt.Fun> -> O, b: Bd.Book, h: Nt.Home) -> Got<Bd.Book, O>:
+def Book.get(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, b: Bd.Book, h: Nt.Home) -> Got<Bd.Book, O>:
   match h:
     case Nt.Home.def{s, k}:
-      Book.made(~O, ~of, b, s, k)
+      Book.made(~limits, ~O, ~of, b, s, k)
     case Nt.Home.rt{}:
       Got{None{}, b}
 

@@ -6,6 +6,7 @@
 # accepts it.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../Module/impl.bend as Md
@@ -73,10 +74,10 @@ def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(f
   +hx: {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, fs)) == True{} : Bool}, +hc: {N.fits(32n, 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {In.Mod.fine(Mp.Mod(w, fs, a, r, ns)) == True{} : Bool}:
   (h1, h2) = h
   +m = Mp.Mod(w, fs, a, r, ns)
-  +rg = Mp.Regs(Md.Regs.start(Rt.Layout.main()))
+  +rg = Mp.Regs(Md.Regs.start(Tune.layout()))
   +xs = Mp.Exports(a, r)
   +ok = {K.and.i(It.Tys.ok(Mp.Types(w)), F.Fns.ok(fs) && (It.Gls.ok(rg) && It.Xps.ok(xs)), types.ok(w, hw), K.and.i(F.Fns.ok(fs), It.Gls.ok(rg) && It.Xps.ok(xs), h2, {==})) : {M.Mod.ok(m) == True{} : Bool}}
-  +va = {K.and.i(Mv.Fns.valid(fs, Mv.Mod.cn(m)), Mv.Gls.const(rg) && (U32.is_le(U32.from_nat(Rt.Start.pages()), 65536) && Mv.Xps.valid(xs, List.length(&2, F.Fn, fs))), h1, hx) : {Mv.Mod.valid(m) == True{} : Bool}}
+  +va = {K.and.i(Mv.Fns.valid(fs, Mv.Mod.cn(m)), Mv.Gls.const(rg) && (U32.is_le(U32.from_nat(Rt.Start.pages(~Tune.layout())), 65536) && Mv.Xps.valid(xs, List.length(&2, F.Fn, fs))), h1, hx) : {Mv.Mod.valid(m) == True{} : Bool}}
   fine.of(m, K.and.i(M.Mod.ok(m), Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)), ok, K.and.i(Mv.Mod.valid(m), Sc.Secs.fit(M.Mod.secs(m)), va, Si.fit(w, fs, a, r, ns, hw, hn, hc, hs))))
 
 # The module of a program

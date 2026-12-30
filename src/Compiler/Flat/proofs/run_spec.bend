@@ -5,6 +5,7 @@
 # from each right start its code comes to an end that is right.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
@@ -53,8 +54,8 @@ def Trees(-p: Fs.Prog, -E: D.Env) -> Type:
     @h: R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})) -> R.P2(Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E), Joined.in(p, k))
 
 # what ns says of a def is true
-def Infos.are_true(-ns: Nm.Trie<Fc.Info>, -E: D.Env) -> Type:
-  @+k: List<&2, Word(8n)> -> R.Info.part(Nm.Trie.get(Fc.Info, k, ns), D.Info.of(D.Env.book(E), k))
+def Infos.are_true(~limits: Cfg.Limits, -ns: Nm.Trie<Fc.Info>, -E: D.Env) -> Type:
+  @+k: List<&2, Word(8n)> -> R.Info.part(Nm.Trie.get(Fc.Info, k, ns), D.Info.of(~limits, D.Env.book(E), k))
 
 # the program p has each home that the code of b names
 def Block.in(b: Fl.Block, -E: D.Env, -p: Fs.Prog) -> Data:
@@ -77,21 +78,22 @@ def Entry(-E: D.Env, -k: List<&2, Word(8n)>, -d: Bk.Def) -> Data:
 # LAW: each plain block of the side s of a def is right. as: the arguments that its calls
 # give at once
 law side.right:
+  for ~limits: Cfg.Limits
   for +E: D.Env
   for +k: List<&2, Word(8n)>
   for +d: Bk.Def
   for at: S.Def.at(D.Env.book(E), k, d)
   for +s: Nt.Side
   for +ns: Nm.Trie<Fc.Info>
-  for infos: Infos.are_true(ns, E)
-  for own: Has(Ps.Side.specs(s, ns, Dr.Info.ds(S.Def.info(D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), E)
+  for infos: Infos.are_true(~limits, ns, E)
+  for own: Has(Ps.Side.specs(s, ns, Dr.Info.ds(S.Def.info(~limits, D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), E)
   for calls: S.Entries(E)
   for first: Entry(E, k, d)
   for +p: Fs.Prog
   for trees: Trees(p, E)
   for +u: Nat
   for +b: Fl.Block
-  for has: {List.get(&2, Fl.Block, Pl.Side.blocks(s, ns, Dr.Info.ds(S.Def.info(D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), u) == Some{b} : Maybe<&2, Fl.Block>}
+  for has: {List.get(&2, Fl.Block, Pl.Side.blocks(s, ns, Dr.Info.ds(S.Def.info(~limits, D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), u) == Some{b} : Maybe<&2, Fl.Block>}
   for within: Block.in(b, E, p)
   Done(p, E, Nt.Fn.def{s, k, u}, b)
 
@@ -100,9 +102,10 @@ def Start.code(E: D.Env) -> Cd.Code:
 
 # LAW: so is each block that starts a program
 law start.right:
+  for ~limits: Cfg.Limits
   for +E: D.Env
   for +ns: Nm.Trie<Fc.Info>
-  for infos: Infos.are_true(ns, E)
+  for infos: Infos.are_true(~limits, ns, E)
   for own: Has(Ps.Start.specs(Rt.Rt.start(), ns, Start.code(E)), E)
   for calls: S.Entries(E)
   for +p: Fs.Prog
@@ -118,6 +121,7 @@ law start.right:
 
 # LAW: when a side of a def has the template of a block, Flat makes this block
 law side.has:
+  for ~limits: Cfg.Limits
   for +ds: List<&2, Bk.Def>
   for +k: List<&2, Word(8n)>
   for +d: Bk.Def

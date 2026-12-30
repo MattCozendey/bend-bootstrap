@@ -1863,7 +1863,7 @@ def Names.add(ms: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>) -> List<
     case Nil{}:
       [n]
     case Con{+m, +rest}:
-      Names.add.if(Sd.Name.is_eq(m, n), m, rest, u => Names.add(rest, n))
+      Names.add.if(Sd.Name.same(m, n), m, rest, u => Names.add(rest, n))
 
 # ms, with the names of ns that it does not have
 def Names.join(ns: List<&2, List<&2, Word(8n)>>, ms: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
@@ -1898,7 +1898,7 @@ def Ren.at(is_x: Bool, is_y: Bool, x: List<&2, Word(8n)>, y: List<&2, Word(8n)>,
 def Ren.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match a b:
     case Con{+x, as} Con{+y, bs}:
-      Ren.at(Sd.Name.is_eq(k, x), Sd.Name.is_eq(k, y), x, y, u => Ren.go(as, bs, k))
+      Ren.at(Sd.Name.same(k, x), Sd.Name.same(k, y), x, y, u => Ren.go(as, bs, k))
     case _ _:
       k
 
@@ -1961,7 +1961,7 @@ def Names.has(ns: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
     case Nil{}:
       False{}
     case Con{n, rest}:
-      Bool.or(Sd.Name.is_eq(n, k), Names.has(rest, k))
+      Bool.or(Sd.Name.same(n, k), Names.has(rest, k))
 
 # the labels that the terms of numbers and quantities are made of
 def Ren.kept() -> List<&2, List<&2, Word(8n)>>:
@@ -2014,7 +2014,7 @@ def Ren.ok.step(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>
     case Nil{} Nil{} True{}:
       True{}
     case Con{+x, +as} Con{+y, +bs} True{}:
-      Ren.ok.step(as, bs, Ren.ok.head(Sd.Name.is_eq(x, y), x, y, as, bs))
+      Ren.ok.step(as, bs, Ren.ok.head(Sd.Name.same(x, y), x, y, as, bs))
     case _ _ _:
       False{}
 

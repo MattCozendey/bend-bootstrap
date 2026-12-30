@@ -6,6 +6,7 @@
 # then converting to Lk.Frames.pages without unfolding large runtime or memory constants.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
@@ -265,22 +266,22 @@ def frames.pages.le(+S: Nat, +L: Nat, +m: Word(64n), +top: Nat,
 # ------------------------------------------------------------------------------
 
 def prog.source.eq(+ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) ->
-  {Ss.Prog.source(Bup.Book.prog(0n, ds, hs)) == Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))} : Rup.Source}:
+  {Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs)) == Rup.Source{Rt.Runtime.funs.of(Tune.layout()), Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))} : Rup.Source}:
   Se.source.same(
-    Ss.Prog.source(Bup.Book.prog(0n, ds, hs)),
-    Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))},
-    (Se.runtime.eq(), ({==}, {==})))
+    Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs)),
+    Rup.Source{Rt.Runtime.funs.of(Tune.layout()), Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))},
+    (Se.runtime.eq(~Tune.layout()), ({==}, {==})))
 
 def le.tight() -> Le(5256n, 8192n):
   {==}
 
 def source.top.le.of(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>,
   hrst: Plc.Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n)) ->
-  Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rup.Source{rs, Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)),
+  Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rup.Source{rs, Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n)),
      Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 8192n)):
-  +sf = Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds)))
+  +sf = Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +base = Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))
-  +pb = Ls.Parts.bodies(Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))), base)
+  +pb = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))), base)
   +hp = Plc.parts.both(ds, hs, base, 8n,
     Li.lin([Pg.Form.size.defs(ds)], Nil{}, Li.Ex.k{128n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{5256n}}, {==}, {==}),
     +a0 => ha0 => Plc.base.top.le(rs, ds, a0, hrst, ha0))
@@ -295,16 +296,16 @@ def source.top.le.of(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +hs: List<&2,
 def program.plain.frames.of(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +L: Nat, +m: Word(64n),
   hrst: Plc.Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n),
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}) ->
-  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Rup.Source{rs, Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)))), Ls.Pages(m)) == True{} : Bool}:
+  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Rup.Source{rs, Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n)))), Ls.Pages(m)) == True{} : Bool}:
   frames.pages.le(Pg.Form.size.defs(ds), L, m,
-    Lk.Bodies.top(Ls.Source.bodies(Rup.Source{rs, Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n),
+    Lk.Bodies.top(Ls.Source.bodies(Rup.Source{rs, Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n),
     source.top.le.of(rs, ds, hs, hrst), big)
 
 # FACT: Spb.program.plain.frames
 def Spb.program.plain.frames(ds, hs, hs.ok, L, m, big):
   %Equal.sym(Rup.Source,
-    Ss.Prog.source(Bup.Book.prog(0n, ds, hs)),
-    Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))},
+    Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs)),
+    Rup.Source{Rt.Runtime.funs.of(Tune.layout()), Sl.Home.funs(~Tune.limits(), Bup.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bup.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))},
     prog.source.eq(ds, hs)) :
     {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(_), 8n)))), Ls.Pages(m)) == True{} : Bool}
-  program.plain.frames.of(Rt.Runtime.funs.of(Rt.Layout.main()), ds, hs, L, m, Plc.rt.top.le(Rt.Layout.main()), big)
+  program.plain.frames.of(Rt.Runtime.funs.of(Tune.layout()), ds, hs, L, m, Plc.rt.top.le(Tune.layout()), big)

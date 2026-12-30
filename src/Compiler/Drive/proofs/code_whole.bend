@@ -5,6 +5,7 @@
 # makes the pair of the quantity Q1 of the components of that pair.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
@@ -161,14 +162,14 @@ def tup.bind(+x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.S
    Ru.ever.none(x))
 
 # the name i stands for the pair of the quantity q of u and v
-def tup.hit(+x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.hit(~limits: Cfg.Limits, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +i: Nat, +q: Bk.Quan, +mi: R.Is(D.Rho.at(r, i), Cd.Val.tup{q, u, v}), +live: {Cd.Quan.is_dead(q) == False{} : Bool}) ->
-  R.Act.is(Dr.St.use(Dr.Tab.at(t, i), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), i, a0 => Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}), x, env):
+  R.Act.is(Dr.St.use(~limits, Dr.Tab.at(t, i), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), i, a0 => Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}), x, env):
   +tb = St.tab.of(Dr.Run.code{Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e}, fs, t, o, x, env, r, n, h)
   +en = T.tab.at(t, x, env, r, tb, i, Cd.Val.tup{q, u, v}, mi)
   +cl = En.ent.clean(Dr.Tab.at(t, i), x, i, env, r, Cd.Val.tup{q, u, v}, en)
-  Ac.use.ok(Dr.Tab.at(t, i), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), i, a0 => Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}, x, env, r, n, h, (Cd.Val.tup{q, u, v}, mi),
+  Ac.use.ok(~limits, Dr.Tab.at(t, i), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), i, a0 => Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}, x, env, r, n, h, (Cd.Val.tup{q, u, v}, mi),
     a0 => q0 => Lo.place.use(Dr.Tab.at(t, i), a0, x, i, env, r, Cd.Val.tup{q, u, v}, R.Act.is(Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}, x, env), en, q0,
       F => pF => dF => tF => tup.bind(x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, q, live, cl, a0, F, pF, dF, tF)))
 
@@ -178,31 +179,31 @@ def some.eq(-a: Cd.Val, -b: Cd.Val, e: {Some{a} == Some{b} : Maybe<&2, Cd.Val>})
 
 # what the optimizer knows of the name of a: the first component of the pair that the name i
 # stands for, whose second component is the name j
-def known.of(+x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def known.of(~limits: Cfg.Limits, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +i: Nat, +j: Nat, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, mi: R.Is(D.Rho.at(r, i), Cd.Val.tup{q, y, z}), +live: {Cd.Quan.is_dead(q) == False{} : Bool},
-  eu: {u == y : Cd.Val}, oth: R.Is(D.Rho.at(r, j), z), s2: R.Is(D.Rho.at(r, j), v)) -> R.Act.is(Dr.St.use(Dr.Tab.at(t, i), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), i, a0 => Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}), x, env):
+  eu: {u == y : Cd.Val}, oth: R.Is(D.Rho.at(r, j), z), s2: R.Is(D.Rho.at(r, j), v)) -> R.Act.is(Dr.St.use(~limits, Dr.Tab.at(t, i), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), i, a0 => Dr.Act.bind{Dr.Bind.op{Fl.Op.whole{a0}}, Dr.St.go(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, Dr.Syms.snoc(e, Dr.Sym.nam{Dr.Tab.names(t)}), Dr.Tab.new(t, Dr.Node.any{}, Dr.Sort.any{}, None{}))}), x, env):
   +zv = some.eq(z, v, Equal.trans(Maybe<&2, Cd.Val>, Some{z}, D.Rho.at(r, j), Some{v}, Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(r, j), Some{z}, oth), s2))
-  tup.hit(x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, q, (%zv : R.Is(D.Rho.at(r, i), Cd.Val.tup{q, u, _}); (%Equal.sym(Cd.Val, u, y, eu) : R.Is(D.Rho.at(r, i), Cd.Val.tup{q, _, z}); mi)), live)
+  tup.hit(~limits, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, q, (%zv : R.Is(D.Rho.at(r, i), Cd.Val.tup{q, u, _}); (%Equal.sym(Cd.Val, u, y, eu) : R.Is(D.Rho.at(r, i), Cd.Val.tup{q, _, z}); mi)), live)
 
-def known.use(+x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def known.use(~limits: Cfg.Limits, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +i: Nat, +j: Nat, +kb: Nat, ej: {j == kb : Nat}, kn: R.Known(Dr.Node.part{Dr.Sym.nam{i}, True{}, Some{j}}, R.Cx.env(x), env, r, u), s2: R.Is(D.Rho.at(r, kb), v)) ->
-  R.Act.is(Dr.St.tup(Some{Dr.Sym.nam{i}}, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  R.Act.is(Dr.St.tup(~limits, Some{Dr.Sym.nam{i}}, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   (+q, k1) = kn
   (+y, k2) = k1
   (+z, k3) = k2
   (mi, k4) = k3
   (live, k5) = k4
   (eu, oth) = k5
-  known.of(x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, j, q, y, z, mi, live, eu, oth, (%Equal.sym(Nat, j, kb, ej) : R.Is(D.Rho.at(r, _), v); s2))
+  known.of(~limits, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, j, q, y, z, mi, live, eu, oth, (%Equal.sym(Nat, j, kb, ej) : R.Is(D.Rho.at(r, _), v); s2))
 
 # the name s0 of the pair, when the optimizer knows the name of a as the first component of it
-def tup.src(s0: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.src(~limits: Cfg.Limits, s0: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +j: Nat, +so: Dr.Sort, +up: Maybe<&2, Nat>, +kb: Nat, ej: {j == kb : Nat},
-  li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Rho.at(r, kb), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Some{s0}, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Rho.at(r, kb), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Some{s0}, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match s0:
     case Dr.Sym.nam{+i}:
       (_, l1) = li
@@ -210,62 +211,62 @@ def tup.src(s0: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: Li
       (_, n1) = en
       (_, n2) = n1
       (kn, _) = n2
-      known.use(x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, j, kb, ej, kn, s2)
+      known.use(~limits, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, j, kb, ej, kn, s2)
     case Dr.Sym.imm{+w}:
       old
     case Dr.Sym.con{+y1, +y2}:
       old
 
-def tup.same(c: Bool, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.same(~limits: Cfg.Limits, c: Bool, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +s0: Dr.Sym, +j: Nat, +so: Dr.Sort, +up: Maybe<&2, Nat>, +kb: Nat, ec: {Nat.is_eq(j, kb) == c : Bool},
-  li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Rho.at(r, kb), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Dr.Pair.whole.if(c, s0), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Rho.at(r, kb), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole.if(c, s0), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match c:
     case True{}:
-      tup.src(s0, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, j, so, up, kb, Kt.eq.nat(j, kb, ec), li, s2, old)
+      tup.src(~limits, s0, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, j, so, up, kb, Kt.eq.nat(j, kb, ec), li, s2, old)
     case False{}:
       old
 
 # the symbol y of b
-def tup.sym(y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.sym(~limits: Cfg.Limits, y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s0: Dr.Sym, +j: Nat, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s0: Dr.Sym, +j: Nat, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, Some{j}}, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match y:
     case Dr.Sym.nam{+kb}:
-      tup.same(Nat.is_eq(j, kb), x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, s0, j, so, up, kb, {==}, li, s2, old)
+      tup.same(~limits, Nat.is_eq(j, kb), x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, s0, j, so, up, kb, {==}, li, s2, old)
     case Dr.Sym.imm{+w}:
       old
     case Dr.Sym.con{+y1, +y2}:
       old
 
-def tup.other(m: Maybe<&2, Nat>, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.other(~limits: Cfg.Limits, m: Maybe<&2, Nat>, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s0: Dr.Sym, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, m}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, m}, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s0: Dr.Sym, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, m}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, True{}, m}, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match m:
     case Some{+j}:
-      tup.sym(y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, j, li, s2, old)
+      tup.sym(~limits, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, j, li, s2, old)
     case None{}:
       old
 
-def tup.first(fst: Bool, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.first(~limits: Cfg.Limits, fst: Bool, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s0: Dr.Sym, +m: Maybe<&2, Nat>, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, fst, m}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, fst, m}, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s0: Dr.Sym, +m: Maybe<&2, Nat>, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, fst, m}, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, Dr.Node.part{s0, fst, m}, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match fst:
     case True{}:
-      tup.other(m, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, li, s2, old)
+      tup.other(~limits, m, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, li, s2, old)
     case False{}:
       old
 
-def tup.node(nd: Dr.Node, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.node(~limits: Cfg.Limits, nd: Dr.Node, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, nd, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) -> R.Act.is(Dr.St.tup(Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, nd, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, +ia: Nat, +at0: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, li: T.Look.is(Dr.Look.nam{ia, Dr.Ent{at0, nd, so, up}}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) -> R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole(Dr.Look.nam{ia, Dr.Ent{at0, nd, so, up}}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match nd:
     case Dr.Node.part{+s0, +fst, +m}:
-      tup.first(fst, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, m, li, s2, old)
+      tup.first(~limits, fst, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, m, li, s2, old)
     case Dr.Node.any{}:
       old
     case Dr.Node.tup{+q0, +a1, +b1}:
@@ -297,35 +298,35 @@ def tup.node(nd: Dr.Node, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: C
     case Dr.Node.pick{+r0, +a1, +b1, +x0, +y0}:
       old
 
-def tup.ent(en: Dr.Ent, +ia: Nat, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.ent(~limits: Cfg.Limits, en: Dr.Ent, +ia: Nat, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, li: T.Look.is(Dr.Look.nam{ia, en}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Dr.Pair.whole(Dr.Look.nam{ia, en}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, li: T.Look.is(Dr.Look.nam{ia, en}, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole(Dr.Look.nam{ia, en}, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match en:
     case Dr.Ent{+at0, +nd, +so, +up}:
-      tup.node(nd, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, li, s2, old)
+      tup.node(~limits, nd, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, li, s2, old)
 
 # what the optimizer knows of a and b: the look l0 of a, and the symbol y of b
-def tup.look(l0: Dr.Look, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.look(~limits: Cfg.Limits, l0: Dr.Look, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, li: T.Look.is(l0, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
-  R.Act.is(Dr.St.tup(Dr.Pair.whole(l0, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{Bk.Quan.Q1{}, u, v}), gs}} : Cd.Step}, li: T.Look.is(l0, Dr.Atom.sym(e, a), x, env, r, u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(Bk.Quan.Q1{}, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) ->
+  R.Act.is(Dr.St.tup(~limits, Dr.Pair.whole(l0, y), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match l0:
     case Dr.Look.nam{+ia, +en}:
-      tup.ent(en, ia, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, li, s2, old)
+      tup.ent(~limits, en, ia, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, li, s2, old)
     case Dr.Look.imm{+w}:
       old
     case Dr.Look.con{+a1, +b1}:
       old
 
 # the tup of the quantity q of a and b
-def tup.act(q: Bk.Quan, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def tup.act(~limits: Cfg.Limits, q: Bk.Quan, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.tup{q, a, b, c2}, e, fs, t, o), x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +l: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +u: Cd.Val, +v: Cd.Val,
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, Cd.Val.snoc(xs, Cd.Val.tup{q, u, v}), gs}} : Cd.Step}, s1: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, a)), u), s2: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, b)), v),
-  old: R.Right(Dr.St.named(Sp.at(Cd.Code.tup{q, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(q, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) -> A.Code.right(Cd.Code.tup{q, a, b, c2}, e, fs, t, o, cx, x, env):
+  old: R.Right(Dr.St.named(~limits, Sp.at(Cd.Code.tup{q, a, b, c2}, e, fs, t, o), c2, e, Dr.Pair.named(q, t, Dr.Atom.sym(e, a), Dr.Atom.sym(e, b))), x, env)) -> A.Code.right(~limits, Cd.Code.tup{q, a, b, c2}, e, fs, t, o, cx, x, env):
   match q:
     case Bk.Quan.Q1{}:
-      tup.look(Dr.Tab.look(t, Dr.Atom.sym(e, a)), Dr.Atom.sym(e, b), x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k,
+      tup.look(~limits, Dr.Tab.look(t, Dr.Atom.sym(e, a)), Dr.Atom.sym(e, b), x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k,
         T.look.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), u, s1), s2, old)
     case Bk.Quan.Q0{}:
       old

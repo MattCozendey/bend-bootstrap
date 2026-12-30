@@ -5,6 +5,7 @@
 # the place of its template.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
@@ -205,13 +206,13 @@ def args.den(l: Dr.Sym, +d: Bool, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(
 def Found(-kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -c: Cd.Code) -> Data:
   Sigma<&2, &2, Cd.Def, d => R.P2({Cd.Def.find(kd, k) == Some{d} : Maybe<&2, Cd.Def>}, {Dr.Fun.code(d) == Some{c} : Maybe<&2, Cd.Code>})>
 
-def found.if(own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, e: {Sd.Name.is_eq(Cd.Def.name(d), k) == own : Bool}, o: {Cd.Def.find(D.Env.defs(E), Cd.Def.name(d)) == Some{d} : Maybe<&2, Cd.Def>}, h: R.Info.part(i, D.Info.of(D.Env.book(E), k)),
+def found.if(~limits: Cfg.Limits, own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, e: {Sd.Name.is_eq(Cd.Def.name(d), k) == own : Bool}, o: {Cd.Def.find(D.Env.defs(E), Cd.Def.name(d)) == Some{d} : Maybe<&2, Cd.Def>}, h: R.Info.part(i, D.Info.of(~limits, D.Env.book(E), k)),
   q: {Dr.Ctx.code.if(own, d, i) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
   match own i:
     case True{} _:
       (d, ((%Vk.name.eq(Cd.Def.name(d), k, e) : {Cd.Def.find(D.Env.defs(E), _) == Some{d} : Maybe<&2, Cd.Def>}; o), q))
     case False{} Some{Fc.Info{+ds, +w, Some{Fc.Body{+z, +f}}, +a, +il}}:
-      (f, (Is.info.code(D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, f}}, a, il}, h, z, f, {==}), q))
+      (f, (Is.info.code(~limits, D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, f}}, a, il}, h, z, f, {==}), q))
     case False{} Some{Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
     case False{} Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}}:
@@ -221,14 +222,14 @@ def found.if(own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&
     case False{} None{}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
 
-def found.of(cx: Dr.Ctx, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, o: R.Ctx.own(cx, E), h: R.Name.known(cx, E, k), q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
+def found.of(~limits: Cfg.Limits, cx: Dr.Ctx, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, o: R.Ctx.own(cx, E), h: R.Name.known(~limits, cx, E, k), q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
   match cx:
     case Dr.Ctx{+n, +d, +ns}:
-      found.if(Sd.Name.is_eq(Cd.Def.name(d), k), Dr.Ctx.info(Dr.Ctx{n, d, ns}, k), d, E, k, c, {==}, o, h, q)
+      found.if(~limits, Sd.Name.is_eq(Cd.Def.name(d), k), Dr.Ctx.info(Dr.Ctx{n, d, ns}, k), d, E, k, c, {==}, o, h, q)
 
-def found(+cx: Dr.Ctx, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, h: R.Ctx.fits(cx, E), q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
+def found(~limits: Cfg.Limits, +cx: Dr.Ctx, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, h: R.Ctx.fits(~limits, cx, E), q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
   (o, f) = h
-  found.of(cx, E, k, c, o, f(k), q)
+  found.of(~limits, cx, E, k, c, o, f(k), q)
 
 def call.def(d: Cd.Def, -c: Cd.Code, -ys: Cd.Val, -kf: List<&2, Cd.Frame>, h: {Dr.Fun.code(d) == Some{c} : Maybe<&2, Cd.Code>}) -> {Cd.Step.call(Some{d}, ys, kf) == Cd.Step.next{Cd.State{c, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} : Cd.Step}:
   match d:
@@ -278,35 +279,35 @@ def right.of(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +pl: Bool,
   (a, b) = h
   (r, (R.Cx.start(x), (tk, (a, (W.le.refl(R.Cx.start(x)), (b, (Unit{}, Equal.sym(Bool, R.Cx.plain(x), pl, p))))))))
 
-def pap.start(m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool},
+def pap.start(~limits: Cfg.Limits, m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool},
   h: Place(Dr.Body.pap{k, d, l}, x, r, R.Cx.start(x)), g: Words(Dr.Body.pap{k, d, l}, w, t, x, r, R.Cx.start(x)), +s: Dr.St, q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == m : Maybe<&2, Cd.Code>}, e: {Dr.Pap.start(m, Dr.Args.snoc(l, d, Dr.Sym.nam{0n}), t, sl, pl) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
   match m:
     case Some{+c}:
       %K.some.inj(Dr.St, Dr.Fun.start(c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})], t, sl, pl), s, e) : R.Right(_, x, env)
-      right.of(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, t, sl, pl, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, env, r, tk, p, pap.stands(c, k, d, l, w, t, x, env, r, R.Cx.start(x), tk, found(cx, R.Cx.env(x), k, c, hc, q), h, g))
+      right.of(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, t, sl, pl, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, env, r, tk, p, pap.stands(c, k, d, l, w, t, x, env, r, R.Cx.start(x), tk, found(~limits, cx, R.Cx.env(x), k, c, hc, q), h, g))
     case None{}:
       K.none.some(Dr.St, R.Right(s, x, env), s, e)
 
-def args.start(m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool},
+def args.start(~limits: Cfg.Limits, m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool},
   h: Place(Dr.Body.args{k, l}, x, r, R.Cx.start(x)), g: Words(Dr.Body.args{k, l}, w, t, x, r, R.Cx.start(x)), +s: Dr.St, q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == m : Maybe<&2, Cd.Code>}, e: {Dr.Pap.start(m, l, t, sl, pl) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
   match m:
     case Some{+c}:
       %K.some.inj(Dr.St, Dr.Fun.start(c, [l], t, sl, pl), s, e) : R.Right(_, x, env)
-      right.of(Dr.Run.code{c, [l]}, Nil{}, t, sl, pl, Some{[l]}, x, env, r, tk, p, args.stands(c, k, l, w, t, x, r, R.Cx.start(x), found(cx, R.Cx.env(x), k, c, hc, q), h, g))
+      right.of(Dr.Run.code{c, [l]}, Nil{}, t, sl, pl, Some{[l]}, x, env, r, tk, p, args.stands(c, k, l, w, t, x, r, R.Cx.start(x), found(~limits, cx, R.Cx.env(x), k, c, hc, q), h, g))
     case None{}:
       K.none.some(Dr.St, R.Right(s, x, env), s, e)
 
 # f: the first values of the template stand for something
-def body.start(b: Dr.Body, +w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool}, f: @+k: Nat -> Firsts(Dr.Tab.first(t, w, k), x, r),
+def body.start(~limits: Cfg.Limits, b: Dr.Body, +w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool}, f: @+k: Nat -> Firsts(Dr.Tab.first(t, w, k), x, r),
   h: Place(b, x, r, R.Cx.start(x)), g: Words(b, w, t, x, r, R.Cx.start(x)), +s: Dr.St, e: {Dr.Body.start(b, w, cx, t, sl, pl) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
   match b:
     case Dr.Body.fun{+c, +vs}:
       %K.some.inj(Dr.St, Dr.Fun.start(c, Dr.Syms.snoc(vs, Dr.Sym.nam{0n}), t, sl, pl), s, e) : R.Right(_, x, env)
       right.of(Dr.Run.code{c, Dr.Syms.snoc(vs, Dr.Sym.nam{0n})}, Nil{}, t, sl, pl, Some{Dr.Syms.snoc(vs, Dr.Sym.nam{0n})}, x, env, r, tk, p, fun.stands(c, vs, w, t, x, r, R.Cx.start(x), h, g))
     case Dr.Body.pap{+k, +d, +l}:
-      pap.start(Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k), k, d, l, w, t, sl, pl, x, env, r, cx, hc, tk, p, h, g, s, {==}, e)
+      pap.start(~limits, Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k), k, d, l, w, t, sl, pl, x, env, r, cx, hc, tk, p, h, g, s, {==}, e)
     case Dr.Body.args{+k, +l}:
-      args.start(Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k), k, l, w, t, sl, pl, x, env, r, cx, hc, tk, p, h, g, s, {==}, e)
+      args.start(~limits, Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k), k, l, w, t, sl, pl, x, env, r, cx, hc, tk, p, h, g, s, {==}, e)
     case Dr.Body.frs{+fs}:
       %K.some.inj(Dr.St, Dr.St{Dr.Run.val{Dr.Sym.nam{0n}}, fs, t, Dr.Mode.new(sl, pl, None{})}, s, e) : R.Right(_, x, env)
       right.of(Dr.Run.val{Dr.Sym.nam{0n}}, fs, t, sl, pl, None{}, x, env, r, tk, p, frs.stands(fs, w, t, x, r, R.Cx.start(x), h, g))
@@ -336,32 +337,32 @@ def held.slack(-x: R.Cx, -n: Nat, +a: Nat, +b: Nat, +w: Nat, l: W.Le(a, b), h: R
   (first, (+u, (c, k))) = h
   (first, (u, (c, W.le.trans(w, Nat.add(a, u), Nat.add(b, u), k, W.le.add(a, b, u, u, l, W.le.refl(u))))))
 
-def start.fit(+w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
+def start.fit(~limits: Cfg.Limits, +w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(~limits, sl, n) : Bool}, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(~limits, sl, n)) == Some{s} : Maybe<&2, Dr.St>},
   +d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))), t: R.True(Ks.Val.are_terms(ys)), f: Kn.Fit(False{}, es, m, n, env), h: Place(b, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x)),
   g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (_, (+a, (+en, ef))) = f
   +c = W.cost(ys)
   +k = Sp.Frames.words(R.Cx.frames(x))
-  body.start(b, w, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), cx, hc,
+  body.start(~limits, b, w, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(~limits, sl, n), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), cx, hc,
     Ri.tab.right(es, m, n, x, env, ys, Nat.add(c, k), (R.Cx.start(x), held.slack(x, R.Cx.start(x), 5n, 8n, Nat.add(c, k), {==}, l)), W.le.to(c, Nat.add(k, c), Nat.add(c, k), W.le.more(k, c), Kt.add.comm(k, c)), d, t, a, ef, en), p,
     j => firsts.of(w, es, m, n, j, x, ys, a, Equal.trans(Nat, n, Fl.Val.length(env), D.Rho.length(D.Rho.of(ys)), en, St.den.length(env, R.Cx.env(x), ys, d))), h, g, s, e)
 
-def start.when(+w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
+def start.when(~limits: Cfg.Limits, +w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(~limits, sl, n) : Bool}, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(~limits, sl, n)) == Some{s} : Maybe<&2, Dr.St>},
   d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))),
   a: R.P2(R.True(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env))), Place(b, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))), g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (+f, h) = a
-  start.fit(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l, K.and.l(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f),
+  start.fit(~limits, w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l, K.and.l(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f),
     Kn.fit.parts(False{}, es, m, n, env, K.and.r(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f)), h, g)
 
-def start.tpl(t: Dr.Tpl, +x: R.Cx, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +cx: Dr.Ctx, +s: Dr.St, p: {R.Cx.plain(x) == T.Tpl.has_plain(t) : Bool}, h: R.Starts(t, x, env, fs), hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Tpl.start(t, cx) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
+def start.tpl(~limits: Cfg.Limits, t: Dr.Tpl, +x: R.Cx, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +cx: Dr.Ctx, +s: Dr.St, p: {R.Cx.plain(x) == T.Tpl.has_plain(~limits, t) : Bool}, h: R.Starts(t, x, env, fs), hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), e: {Dr.Tpl.start(~limits, t, cx) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
   match t:
     case Dr.Tpl{+w, +b, Dr.Tab{+es, +m, +n}, +sl}:
       (_, (a, (g, (+ys, (d0, l))))) = h
       +d = {d0 : R.Is(D.Val.den(R.Cx.env(x), env), ys)}
-      start.when(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l,
+      start.when(~limits, w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l,
         when.use(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env)), u => D.Body.pos(b, R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x)),
           (%d : L.StepIs(D.Tpl.pos.of(_, D.Fit.terms{}, b, Dr.Tab{es, m, n}, R.Cx.defs(x), env, R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x))); a)),
         (%d : R.Held(x, R.Cx.start(x), 4n, D.Tpl.words.of(_, w, b, Dr.Tab{es, m, n}, R.Cx.defs(x), R.Cx.frames(x))); g))
 
-def T.start.ok(t, x, p, env, fs, h, cx, hc, s, e):
-  start.tpl(t, x, env, fs, cx, s, p, h, hc, e)
+def T.start.ok(limits, t, x, p, env, fs, h, cx, hc, s, e):
+  start.tpl(~limits, t, x, env, fs, cx, s, p, h, hc, e)

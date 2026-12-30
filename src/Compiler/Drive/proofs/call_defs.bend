@@ -5,6 +5,7 @@
 # the body of the first def of this name (found).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
@@ -62,26 +63,46 @@ def code(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd.Def:
   Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))
 
 # what Build knows of it
-def info(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Fc.Info:
-  Fc.Def.info(core(k, v), u => code(ds, k, v), Pm.Prims.at(Bd.Defs.of(ds), k))
+def info(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Fc.Info:
+  Fc.Def.info(~limits, core(k, v), u => code(ds, k, v), Pm.Prims.at(Bd.Defs.of(ds), k))
+
+def info.lookup(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +m: Maybe<&2, Bk.Def>, h: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}) ->
+  {D.Info.of(~limits, ds, k) == D.Info.made(~limits, m, ds) : Maybe<&2, Fc.Info>}:
+  Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(~limits, z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), m, h)
+
+def args.made(~limits: Cfg.Limits, m: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) ->
+  {D.Args.made(m) == Fc.Info.args(D.Info.made(~limits, m, ds)) : List<&2, Bool>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{Bk.Def{_, _, _, _}}:
+      {==}
+
+def args.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
+  {D.Args.of(ds, k) == Fc.Info.args(D.Info.of(~limits, ds, k)) : List<&2, Bool>}:
+  args.made(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
+
+def args.info(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}) ->
+  {D.Args.of(ds, k) == Fc.Info.args(Some{i}) : List<&2, Bool>}:
+  Equal.trans(List<&2, Bool>, D.Args.of(ds, k), Fc.Info.args(D.Info.of(~limits, ds, k)), Fc.Info.args(Some{i}), args.of(~limits, ds, k), Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(~limits, ds, k), Some{i}, h))
 
 type Found<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Data:
   # the book has no such def
-  Found.none{f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>}, i: {D.Info.of(ds, k) == None{} : Maybe<&2, Fc.Info>}}
+  Found.none{f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>}, i: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}}
   # the first one has the body v
   Found.def{v: Bk.Term, b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, f: {Cd.Def.find(Bw.Book.made(ds), k) == Some{code(ds, k, v)} : Maybe<&2, Cd.Def>},
-    i: {D.Info.of(ds, k) == Some{info(ds, k, v)} : Maybe<&2, Fc.Info>}}
+    i: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{core(k, v)} : Maybe<&2, Bk.Def>}}
 
 def found.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Gh.bod(El.Book.get(ds, k)) == m : Maybe<Bk.Term>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == Bw.Maybe.with(Bw.Book.found(ds), Sg.dfm(m, Nv.Sigs.of(ds), k)) : Maybe<&2, Cd.Def>},
   +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == core.of(m, k) : Maybe<&2, Bk.Def>}) -> Found<ds, k>:
   match m:
     case None{}:
-      Found.none{f, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g)}
+      Found.none{f, g}
     case Some{+v}:
       +w = {Bw.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), core(k, v))) : Cd.Def}
       +f2 = {Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{w}, Some{code(ds, k, v)}, f,
         Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, z => Some{z}, w, code(ds, k, v), Equal.sym(Cd.Def, code(ds, k, v), w, Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))))) : {Cd.Def.find(Bw.Book.made(ds), k) == Some{code(ds, k, v)} : Maybe<&2, Cd.Def>}}
-      Found.def{v, e, f2, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{core(k, v)}, g)}
+      Found.def{v, e, f2, g}
 
 # K's def k is the naive one, whole when our solver found the book
 def find.dfm(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
@@ -118,12 +139,12 @@ def fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.fit
     case False{}:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => is_def(m), None{}, Some{Fc.Body{z, d}}, h))
 
-def of.code(copy: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.of(copy, c) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
+def of.code(~limits: Cfg.Limits, copy: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.of(~limits, copy, c) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match copy:
     case True{}:
-      Equal.cong(Maybe<&2, Fc.Body>, Cd.Def, m => def.of(m, c), Some{Fc.Body{1n+Fc.Body.limit(), c}}, Some{Fc.Body{z, d}}, h)
+      Equal.cong(Maybe<&2, Fc.Body>, Cd.Def, m => def.of(m, c), Some{Fc.Body{1n+Cfg.limit(~Fc.Body.limit(limits)), c}}, Some{Fc.Body{z, d}}, h)
     case False{}:
-      fit.code(Nat.is_le(Fc.Def.size(c), Fc.Body.limit()), Fc.Def.size(c), c, z, d, h)
+      fit.code(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.limit(limits))), Fc.Def.size(c), c, z, d, h)
 
 # a body of a def that calls itself is no other body
 def rec.fit.not_def(ok: Bool, -y: Nat, -c: Cd.Def) -> {is_def(Fc.Body.rec.fit(ok, y, c)) == False{} : Bool}:
@@ -133,23 +154,23 @@ def rec.fit.not_def(ok: Bool, -y: Nat, -c: Cd.Def) -> {is_def(Fc.Body.rec.fit(ok
     case False{}:
       {==}
 
-def rec.not_def(r: Bool, +c: Cd.Def) -> {is_def(Fc.Body.rec.if(r, y => c)) == False{} : Bool}:
+def rec.not_def(~limits: Cfg.Limits, r: Bool, +c: Cd.Def) -> {is_def(Fc.Body.rec.if(~limits, r, y => c)) == False{} : Bool}:
   match r:
     case True{}:
-      rec.fit.not_def(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit()), Fc.Def.size(c), c)
+      rec.fit.not_def(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.rec.limit(limits))), Fc.Def.size(c), c)
     case False{}:
       {==}
 
-def body.code(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.const(m, u => Fc.Body.pick(b, copy, r, y => c)) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
+def body.code(~limits: Cfg.Limits, m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.const(m, u => Fc.Body.pick(~limits, b, copy, r, y => c)) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match m b:
     case Some{+x} _:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_def(m0), Some{Fc.Body.val{x}}, Some{Fc.Body{z, d}}, h))
     case None{} True{}:
-      of.code(copy, c, z, d, h)
+      of.code(~limits, copy, c, z, d, h)
     case None{} False{}:
       +q = r(Unit{})
-      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_def(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, is_def(Fc.Body.rec.if(q, y => c)), False{}, rec.not_def(q, c)),
-        Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_def(m0), Fc.Body.rec.if(q, y => c), Some{Fc.Body{z, d}}, h)))
+      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_def(Fc.Body.rec.if(~limits, q, y => c)), True{}, Equal.sym(Bool, is_def(Fc.Body.rec.if(~limits, q, y => c)), False{}, rec.not_def(~limits, q, c)),
+        Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_def(m0), Fc.Body.rec.if(~limits, q, y => c), Some{Fc.Body{z, d}}, h)))
 
 # The bodies of defs that call themselves
 # ---------------------------------------
@@ -175,12 +196,12 @@ def fit.not_rec(ok: Bool, -y: Nat, -c: Cd.Def) -> {is_rec(Fc.Body.fit(ok, y, c))
     case False{}:
       {==}
 
-def of.not_rec(copy: Bool, +c: Cd.Def) -> {is_rec(Fc.Body.of(copy, c)) == False{} : Bool}:
+def of.not_rec(~limits: Cfg.Limits, copy: Bool, +c: Cd.Def) -> {is_rec(Fc.Body.of(~limits, copy, c)) == False{} : Bool}:
   match copy:
     case True{}:
       {==}
     case False{}:
-      fit.not_rec(Nat.is_le(Fc.Def.size(c), Fc.Body.limit()), Fc.Def.size(c), c)
+      fit.not_rec(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.limit(limits))), Fc.Def.size(c), c)
 
 def rec.fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.rec.fit(ok, y, c) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match ok:
@@ -189,26 +210,26 @@ def rec.fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body
     case False{}:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => is_rec(m), None{}, Some{Fc.Body.rec{z, d}}, h))
 
-def rec.if.code(r: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.rec.if(r, y => c) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
+def rec.if.code(~limits: Cfg.Limits, r: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.rec.if(~limits, r, y => c) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match r:
     case True{}:
-      rec.fit.code(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit()), Fc.Def.size(c), c, z, d, h)
+      rec.fit.code(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.rec.limit(limits))), Fc.Def.size(c), c, z, d, h)
     case False{}:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => is_rec(m), None{}, Some{Fc.Body.rec{z, d}}, h))
 
-def body.rec(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.const(m, u => Fc.Body.pick(b, copy, r, y => c)) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
+def body.rec(~limits: Cfg.Limits, m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.const(m, u => Fc.Body.pick(~limits, b, copy, r, y => c)) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match m b:
     case Some{+x} _:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_rec(m0), Some{Fc.Body.val{x}}, Some{Fc.Body.rec{z, d}}, h))
     case None{} True{}:
-      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_rec(Fc.Body.of(copy, c)), True{}, Equal.sym(Bool, is_rec(Fc.Body.of(copy, c)), False{}, of.not_rec(copy, c)),
-        Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_rec(m0), Fc.Body.of(copy, c), Some{Fc.Body.rec{z, d}}, h)))
+      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_rec(Fc.Body.of(~limits, copy, c)), True{}, Equal.sym(Bool, is_rec(Fc.Body.of(~limits, copy, c)), False{}, of.not_rec(~limits, copy, c)),
+        Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_rec(m0), Fc.Body.of(~limits, copy, c), Some{Fc.Body.rec{z, d}}, h)))
     case None{} False{}:
-      rec.if.code(r(Unit{}), c, z, d, h)
+      rec.if.code(~limits, r(Unit{}), c, z, d, h)
 
 # Face's test for a def that calls itself, as Def.body asks it
-def Rec(+v: Bk.Term, +k: List<&2, Word(8n)>) -> Unit -> Bool:
-  u => Bool.and(Nat.is_lt(0n, Fc.Term.left(v, Nil{}, Fc.Term.rec.limit())), Fc.Term.has(v, k))
+def Rec(~limits: Cfg.Limits, +v: Bk.Term, +k: List<&2, Word(8n)>) -> Unit -> Bool:
+  u => Bool.and(Nat.is_lt(0n, Fc.Term.left(v, Nil{}, Cfg.limit(~Fc.Term.rec.limit(limits)))), Fc.Term.has(v, k))
 
 def info.is(m: Maybe<&2, Fc.Info>) -> Bool:
   match m:
@@ -230,39 +251,39 @@ def info.inj(+i: Fc.Info, -j: Fc.Info, e: {Some{i} == Some{j} : Maybe<&2, Fc.Inf
 def info.no(-X: Type, -i: Fc.Info, e: {None{} == Some{i} : Maybe<&2, Fc.Info>}) -> X:
   K.ff(X, Equal.cong(Maybe<&2, Fc.Info>, Bool, m => info.is(m), None{}, Some{i}, e))
 
-def info.code.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}, f: Found<ds, k>) ->
+def info.code.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}, f: Found<ds, k>) ->
   {Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}:
   match f:
     case Found.none{_, e}:
-      info.no({Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, e), h))
+      info.no({Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, info.lookup(~limits, ds, k, None{}, e)), h))
     case Found.def{+v, _, g, e}:
-      +j = info(ds, k, v)
-      +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
+      +j = info(~limits, ds, k, v)
+      +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, info.lookup(~limits, ds, k, Some{core(k, v)}, e)), h)) : {j == i : Fc.Info}}
       Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, Some{d}, g,
-        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), Rec(v, k), code(ds, k, v), z, d,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Cfg.limit(~Fc.Term.limit(limits))))), Fc.Copy.is(k), Rec(~limits, v, k), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}))))
 
 # LAW: a def that can go in place of its calls is the one that K has
-def Is.info.code(ds, k, i, h, z, d, b):
-  info.code.of(ds, k, i, h, z, d, b, found(ds, k))
+def Is.info.code(limits, ds, k, i, h, z, d, b):
+  info.code.of(~limits, ds, k, i, h, z, d, b, found(ds, k))
 
-def info.rec.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}, f: Found<ds, k>) ->
+def info.rec.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}, f: Found<ds, k>) ->
   {Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}:
   match f:
     case Found.none{_, e}:
-      info.no({Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, e), h))
+      info.no({Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, info.lookup(~limits, ds, k, None{}, e)), h))
     case Found.def{+v, _, g, e}:
-      +j = info(ds, k, v)
-      +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
+      +j = info(~limits, ds, k, v)
+      +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, info.lookup(~limits, ds, k, Some{core(k, v)}, e)), h)) : {j == i : Fc.Info}}
       Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, Some{d}, g,
-        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.rec(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), Rec(v, k), code(ds, k, v), z, d,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.rec(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Cfg.limit(~Fc.Term.limit(limits))))), Fc.Copy.is(k), Rec(~limits, v, k), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}))))
 
 # the same for a def that calls itself, whose body goes only in place of a call that knows all
 # its arguments
-def info.rec(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) ->
+def info.rec(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, -z: Nat, -d: Cd.Def, b: {Is.Info.body(i) == Some{Fc.Body.rec{z, d}} : Maybe<&2, Fc.Body>}) ->
   {Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}:
-  info.rec.of(ds, k, i, h, z, d, b, found(ds, k))
+  info.rec.of(~limits, ds, k, i, h, z, d, b, found(ds, k))
 
 # The arguments
 # -------------
@@ -331,12 +352,12 @@ def fun.via(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List
   flags.of(Nv.Term.is_fun(v), ds, k, v, j, d, c0, e0)
 
 def fun.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) ->
-  K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)):
+  K.P2({j == k : List<&2, Word(8n)>}, Starts(D.Args.of(ds, k), d)):
   match f:
     case Found.none{e, _}:
-      code.no(K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, None{}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), None{}, e), h))
+      code.no(K.P2({j == k : List<&2, Word(8n)>}, Starts(D.Args.of(ds, k), d)), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, None{}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), None{}, e), h))
     case Found.def{+v, _, e, g}:
-      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{info(ds, k, v)}, g) : K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(_), d))
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{core(k, v)}, g) : K.P2({j == k : List<&2, Word(8n)>}, Starts(D.Args.made(_), d))
       +ec = {code.inj(code(ds, k, v), Cd.Def.fun{j, d, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{code(ds, k, v)}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.fun{j, d, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, e), h)) : {code(ds, k, v) == Cd.Def.fun{j, d, c} : Cd.Def}}
       +n0 = {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) : Cd.Def}
       fun.via(ds, k, v, j, d, Bw.with.fun(Bw.Book.found(ds), n0, j, d, c, Equal.trans(Cd.Def, Bw.Def.with(Bw.Book.found(ds), n0), code(ds, k, v), Cd.Def.fun{j, d, c}, Equal.sym(Cd.Def, code(ds, k, v), Bw.Def.with(Bw.Book.found(ds), n0), Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))), ec)))
@@ -344,7 +365,7 @@ def fun.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8
 # FACT 1a: when K's def k is a function, the arguments that Build knows of it start with the
 # dead flag that K's def has
 def fun.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.fun{j, d, c}} : Maybe<&2, Cd.Def>}) ->
-  K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Info.args(D.Info.of(ds, k)), d)):
+  K.P2({j == k : List<&2, Word(8n)>}, Starts(D.Args.of(ds, k), d)):
   fun.found(ds, k, j, d, c, h, found(ds, k))
 
 def run.of(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List<&2, Word(8n)>, +c: Cd.Code, h: {Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v) == Cd.Def.run{j, c} : Cd.Def}) -> {Fc.Def.args(b, v) == Nil{} : List<&2, Bool>}:
@@ -361,17 +382,17 @@ def run.via(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List
   (+c0, e0) = p
   run.of(Nv.Term.is_fun(v), ds, k, v, j, c0, e0)
 
-def run.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) -> {Fc.Info.args(D.Info.of(ds, k)) == Nil{} : List<&2, Bool>}:
+def run.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}, f: Found<ds, k>) -> {D.Args.of(ds, k) == Nil{} : List<&2, Bool>}:
   match f:
     case Found.none{_, g}:
-      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g) : {Fc.Info.args(_) == Nil{} : List<&2, Bool>}
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g) : {D.Args.made(_) == Nil{} : List<&2, Bool>}
       {==}
     case Found.def{+v, _, e, g}:
-      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{info(ds, k, v)}, g) : {Fc.Info.args(_) == Nil{} : List<&2, Bool>}
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{core(k, v)}, g) : {D.Args.made(_) == Nil{} : List<&2, Bool>}
       +ec = {code.inj(code(ds, k, v), Cd.Def.run{j, c}, Equal.trans(Maybe<&2, Cd.Def>, Some{code(ds, k, v)}, Cd.Def.find(Bw.Book.made(ds), k), Some{Cd.Def.run{j, c}}, Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{code(ds, k, v)}, e), h)) : {code(ds, k, v) == Cd.Def.run{j, c} : Cd.Def}}
       +n0 = {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) : Cd.Def}
       run.via(ds, k, v, j, Bw.with.run(Bw.Book.found(ds), n0, j, c, Equal.trans(Cd.Def, Bw.Def.with(Bw.Book.found(ds), n0), code(ds, k, v), Cd.Def.run{j, c}, Equal.sym(Cd.Def, code(ds, k, v), Bw.Def.with(Bw.Book.found(ds), n0), Bw.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), core(k, v))), ec)))
 
 # FACT 1a: Build knows of no arguments of a def that is no function
-def run.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}) -> {Fc.Info.args(D.Info.of(ds, k)) == Nil{} : List<&2, Bool>}:
+def run.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +c: Cd.Code, +h: {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cd.Def.run{j, c}} : Maybe<&2, Cd.Def>}) -> {D.Args.of(ds, k) == Nil{} : List<&2, Bool>}:
   run.found(ds, k, j, c, h, found(ds, k))

@@ -6,6 +6,7 @@
 # gives None{} for one that stands for nothing.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/tree_nat.bend as Tn
 import ../../../Shared/shared.bend as Sd
@@ -377,17 +378,27 @@ def Env.book(E: Env) -> List<&2, Bk.Def>:
 def Env.defs(E: Env) -> List<&2, Cd.Def>:
   Bw.Book.made(Env.book(E))
 
+def Args.made(d: Maybe<&2, Bk.Def>) -> List<&2, Bool>:
+  match d:
+    case Some{Bk.Def{_, _, +v, _}}:
+      Fc.Def.args(Nv.Term.is_fun(v), v)
+    case None{}:
+      Nil{}
+
+def Args.of(ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> List<&2, Bool>:
+  Args.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)))
+
 # what is known of the def d of the book ds, as Build computes it
-def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
+def Info.made(~limits: Cfg.Limits, d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
   match d:
     case Some{+d0}:
-      Some{Fc.Def.info(d0, u => Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
+      Some{Fc.Def.info(~limits, d0, u => Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
     case None{}:
       None{}
 
 # what is known of the def k of the book ds
-def Info.of(+ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
-  Info.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
+def Info.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
+  Info.made(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
 
 def Spec.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -471,9 +482,9 @@ def Spec.at(E: Env, f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
     case Env{_, ts} Nt.Fn.rt{+u}:
       Tpl.or(Rt.tpl(u), z => Spec.find(ts, Nt.Fn.rt{u}))
     case Env{bk, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
-      Tpl.or(Value.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
+      Tpl.or(Value.tpl(Args.of(bk, k), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
     case Env{bk, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
-      Tpl.or(Tree.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
+      Tpl.or(Tree.tpl(Args.of(bk, k), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
     case Env{_, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
       Spec.find(ts, Nt.Fn.def{Nt.Side.call{}, k, u})
 

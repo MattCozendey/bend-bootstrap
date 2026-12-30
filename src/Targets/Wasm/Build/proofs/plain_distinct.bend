@@ -7,6 +7,7 @@
 # satisfy 8 * others <= 8 * count(rt) + 56 + size(ds).
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/bools.bend as Bo
 import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/shared.bend as Sd
@@ -297,19 +298,19 @@ def side.pick(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Fn.Key(), +v: Bk.Term, th: 
     case Nt.Side.call{}:
       (a, _) = th
       +bs = Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs), Pe.side(~Tune.limits(), Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
       a
     case Nt.Side.value{}:
       (_, r) = th
       (a, _) = r
       +bs = Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs), Pe.side(~Tune.limits(), Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
       a
     case Nt.Side.tree{}:
       (_, r) = th
       (_, a) = r
       +bs = Wa.Blocks(ds, Nt.Side.tree{}, Cf.core(k, v))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs), Pe.side(~Tune.limits(), Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
       a
 
 def side.keys(+s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Fn.Key(), +v: Bk.Term) -> Fk.Keys(Lk.Obj.labels(Wa.Obj(ds, s, Cf.core(k, v))), Fe.Names(v)):

@@ -4,6 +4,7 @@
 # Part D of laws.bend.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -311,17 +312,17 @@ def entry.same(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +d: St.Out(A
     En.drop.out(Ag.Dropped(m, st), Eg.Engine.entries(st), k, Pk.dropped.out(Eg.Engine.is_wide(st), Ag.Marked(m, st), Co.Ifaces.changed(Ag.Redone(m, st)), Eg.Engine.entries(st), k, d)))
 
 # a name without a def has no Iface, and only such a one
-def iface.none(d: Maybe<&2, Bk.Def>, +fd: Bool, +f: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, e: {Co.Iface.of(d, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}) -> {Bool.not(Maybe.is_some(&2, Bk.Def, d)) == True{} : Bool}:
+def iface.none(d: Maybe<&2, Bk.Def>, +fd: Bool, +f: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, e: {Co.Iface.of(~Tune.limits(), d, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}) -> {Bool.not(Maybe.is_some(&2, Bk.Def, d)) == True{} : Bool}:
   match d:
     case Some{+d0}:
-      Empty.absurd({False{} == True{} : Bool}, (%Equal.sym(Maybe<&2, Bd.Iface>, Some{Bd.Def.iface(fd, f, t, d0)}, None{}, e) : (m => Bool.pick(Type, Maybe.is_some(&2, Bd.Iface, m), Empty, Unit))(_); Unit{} : Empty))
+      Empty.absurd({False{} == True{} : Bool}, (%Equal.sym(Maybe<&2, Bd.Iface>, Some{Bd.Def.iface(~Tune.limits(), fd, f, t, d0)}, None{}, e) : (m => Bool.pick(Type, Maybe.is_some(&2, Bd.Iface, m), Empty, Unit))(_); Unit{} : Empty))
     case None{}:
       {==}
 
-def none.iface(d: Maybe<&2, Bk.Def>, -fd: Bool, -f: Nm.Trie<Nv.Sig>, -t: Nm.Trie<Bk.Def>, e: {Bool.not(Maybe.is_some(&2, Bk.Def, d)) == True{} : Bool}) -> {Co.Iface.of(d, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}:
+def none.iface(d: Maybe<&2, Bk.Def>, -fd: Bool, -f: Nm.Trie<Nv.Sig>, -t: Nm.Trie<Bk.Def>, e: {Bool.not(Maybe.is_some(&2, Bk.Def, d)) == True{} : Bool}) -> {Co.Iface.of(~Tune.limits(), d, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}:
   match d:
     case Some{+d0}:
-      K.ff({Co.Iface.of(Some{d0}, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}, e)
+      K.ff({Co.Iface.of(~Tune.limits(), Some{d0}, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}, e)
     case None{}:
       {==}
 
@@ -332,12 +333,12 @@ def free.stays(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +
   iface.none(Nm.Trie.get(Bk.Def, j, Mv.Move.defs(m, Op.run(h, n))), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)),
     (%Oj.ifs.ok(Con{Op.Op.move{m}, h}, n, j) : {_ == None{} : Maybe<&2, Bd.Iface>};
       Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Co.Ifaces.trie(Ag.Redone(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), None{},
-        If.redo.changed(Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Ag.Fd(m, Op.run(h, n)), Ag.Same(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Co.Diff.sigs(Ag.Found(m, Op.run(h, n))), Co.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, j,
+        If.redo.changed(~Tune.limits(), Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Ag.Fd(m, Op.run(h, n)), Ag.Same(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Co.Diff.sigs(Ag.Found(m, Op.run(h, n))), Co.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, j,
           Ag.not.in(Co.Names.has(Co.Ifaces.changed(Ag.Redone(m, Op.run(h, n))), j), Co.Names.has(Ag.Marked(m, Op.run(h, n)), k),
             x => Us.all.here(Co.Ifaces.changed(Ag.Redone(m, Op.run(h, n))), Eg.Engine.users(Op.run(h, n)), Co.Picked.empty(), j, k, St.good.empty(), x, Hi.users.ok(h, n, k, j, u)), d)),
-        Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Co.Iface.of(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), None{}, Oj.ifs.ok(h, n, j),
+        Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), None{}, Oj.ifs.ok(h, n, j),
           none.iface(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), e))) :
-      {Co.Iface.of(Nm.Trie.get(Bk.Def, j, Mv.Move.defs(m, Op.run(h, n))), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) == None{} : Maybe<&2, Bd.Iface>}))
+      {Co.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, j, Mv.Move.defs(m, Op.run(h, n))), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) == None{} : Maybe<&2, Bd.Iface>}))
 
 def unless.not(b: Bool, -P: Data, p: {b == True{} : Bool} -> P) -> La.Unless(Bool.not(b), P):
   match b:

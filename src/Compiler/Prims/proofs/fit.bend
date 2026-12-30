@@ -37,7 +37,7 @@ def add.hd(ms: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>, -k: List<&2
     case Nil{}:
       K.ns2(List<&2, Word(8n)>, k, {Some{n} == Some{k} : Maybe<&2, List<&2, Word(8n)>>}, h)
     case Con{+m, +rest}:
-      add.hd.if(Sd.Name.is_eq(m, n), m, rest, u => Pm.Names.add(rest, n), k, h)
+      add.hd.if(Sd.Name.same(m, n), m, rest, u => Pm.Names.add(rest, n), k, h)
 
 # the names that a body calls come after the name of the def
 def join.hd(ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, h: {hd(ms) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}) -> {hd(Pm.Names.join(ns, ms)) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}:

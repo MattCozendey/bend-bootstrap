@@ -1,5 +1,4 @@
 import Base
-import ../shared.bend as Sd
 import ../bittree.bend as Bt
 import ./kit.bend as K
 
@@ -7,7 +6,7 @@ import ./kit.bend as K
 # ===============================
 #
 # Complete equational theory for fixed-depth sparse binary bit-trees:
-# get/set/del/other/same, zero-default get_or/get_low_or/set_low, parallel
+# get/set/del/other/same, zero-default get_or, parallel
 # merge, canonical extensionality, and MonTree measure invariants.
 
 # Key inequality and congruence helpers
@@ -189,8 +188,8 @@ def get.del.other(-V: Data, d: Nat, j: Word(d), k: Word(d), t: Bt.BitTree<V>,
     case 1n+_ WCon{False{}, _} WCon{True{}, _} Bt.BitTree.leaf{_}: {==}
     case 1n+_ WCon{True{}, _} WCon{False{}, _} Bt.BitTree.leaf{_}: {==}
 
-# Zero-default and low-bit views
-# ------------------------------
+# Zero-default views
+# ------------------
 
 def get_or.eq(~V: Data, ~z: V, d: Nat, k: Word(d), t: Bt.BitTree<V>) ->
   {Bt.BitTree.get_or(~V, ~z, d, k, t) == K.Maybe.or_else(V, Bt.BitTree.get(V, d, k, t), z) : V}:
@@ -225,36 +224,6 @@ def get_or.other(~V: Data, ~z: V, +d: Nat, +j: Word(d), +k: Word(d), +x: V, +t: 
   %Equal.sym(V, Bt.BitTree.get_or(~V, ~z, d, j, t), K.Maybe.or_else(V, Bt.BitTree.get(V, d, j, t), z), get_or.eq(~V, ~z, d, j, t)) : {K.Maybe.or_else(V, Bt.BitTree.get(V, d, j, Bt.BitTree.set(V, d, k, x, t)), z) == _ : V}
   %get.other(V, d, j, k, x, t, h) : {K.Maybe.or_else(V, Bt.BitTree.get(V, d, j, Bt.BitTree.set(V, d, k, x, t)), z) == K.Maybe.or_else(V, _, z) : V}
   {==}
-
-def get_low_or.eq(~V: Data, ~z: V, d: Nat, +k: Nat, w: Word(Nat.add(d, k)), t: Bt.BitTree<V>) ->
-  {Bt.BitTree.get_low_or(~V, ~z, d, k, w, t) == Bt.BitTree.get_or(~V, ~z, d, Sd.Word.low(d, k, w), t) : V}:
-  match d:
-    case 0n:
-      match t:
-        case Bt.BitTree.none{}: {==}
-        case Bt.BitTree.leaf{_}: {==}
-        case Bt.BitTree.node{_, _}: {==}
-    case 1n+p:
-      match w t:
-        case WCon{False{}, r} Bt.BitTree.node{lo, _}: get_low_or.eq(~V, ~z, p, k, r, lo)
-        case WCon{True{}, r} Bt.BitTree.node{_, hi}: get_low_or.eq(~V, ~z, p, k, r, hi)
-        case WCon{False{}, _} Bt.BitTree.none{}: {==}
-        case WCon{True{}, _} Bt.BitTree.none{}: {==}
-        case WCon{False{}, _} Bt.BitTree.leaf{_}: {==}
-        case WCon{True{}, _} Bt.BitTree.leaf{_}: {==}
-
-def set_low.eq(-V: Data, d: Nat, +k: Nat, w: Word(Nat.add(d, k)), +x: V, t: Bt.BitTree<V>) ->
-  {Bt.BitTree.set_low(V, d, k, w, x, t) == Bt.BitTree.set(V, d, Sd.Word.low(d, k, w), x, t) : Bt.BitTree<V>}:
-  match d:
-    case 0n: {==}
-    case 1n++p:
-      match w t:
-        case WCon{False{}, +r} Bt.BitTree.node{+lo, +hi}: node.eq.l(V, Bt.BitTree.set_low(V, p, k, r, x, lo), Bt.BitTree.set(V, p, Sd.Word.low(p, k, r), x, lo), hi, set_low.eq(V, p, k, r, x, lo))
-        case WCon{True{}, +r} Bt.BitTree.node{+lo, +hi}: node.eq.r(V, Bt.BitTree.set_low(V, p, k, r, x, hi), Bt.BitTree.set(V, p, Sd.Word.low(p, k, r), x, hi), lo, set_low.eq(V, p, k, r, x, hi))
-        case WCon{False{}, +r} Bt.BitTree.none{}: node.eq.l(V, Bt.BitTree.set_low(V, p, k, r, x, Bt.BitTree.none{}), Bt.BitTree.set(V, p, Sd.Word.low(p, k, r), x, Bt.BitTree.none{}), Bt.BitTree.none{}, set_low.eq(V, p, k, r, x, Bt.BitTree.none{}))
-        case WCon{True{}, +r} Bt.BitTree.none{}: node.eq.r(V, Bt.BitTree.set_low(V, p, k, r, x, Bt.BitTree.none{}), Bt.BitTree.set(V, p, Sd.Word.low(p, k, r), x, Bt.BitTree.none{}), Bt.BitTree.none{}, set_low.eq(V, p, k, r, x, Bt.BitTree.none{}))
-        case WCon{False{}, +r} Bt.BitTree.leaf{_}: node.eq.l(V, Bt.BitTree.set_low(V, p, k, r, x, Bt.BitTree.none{}), Bt.BitTree.set(V, p, Sd.Word.low(p, k, r), x, Bt.BitTree.none{}), Bt.BitTree.none{}, set_low.eq(V, p, k, r, x, Bt.BitTree.none{}))
-        case WCon{True{}, +r} Bt.BitTree.leaf{_}: node.eq.r(V, Bt.BitTree.set_low(V, p, k, r, x, Bt.BitTree.none{}), Bt.BitTree.set(V, p, Sd.Word.low(p, k, r), x, Bt.BitTree.none{}), Bt.BitTree.none{}, set_low.eq(V, p, k, r, x, Bt.BitTree.none{}))
 
 # Depth well-formedness and parallel merge
 # ----------------------------------------

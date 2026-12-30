@@ -5,6 +5,7 @@
 # of its defs, the engine keeps their entries, with all objects (entry.stays).
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -102,14 +103,14 @@ def if.other(b: Bool, +j: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Co.Ifa
       o
 
 # a name that is not done again does not change
-def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Co.Picked, +r: Co.Ifaces, +k: List<&2, Word(8n)>, +n: St.Out(js, k), o: St.Out(Co.Ifaces.changed(r), k)) -> St.Out(Co.Ifaces.changed(Co.Ifaces.redo(js, es, ds, fd, same, sg, ss, r)), k):
+def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Co.Picked, +r: Co.Ifaces, +k: List<&2, Word(8n)>, +n: St.Out(js, k), o: St.Out(Co.Ifaces.changed(r), k)) -> St.Out(Co.Ifaces.changed(Co.Ifaces.redo(~Tune.limits(), js, es, ds, fd, same, sg, ss, r)), k):
   match js:
     case Nil{}:
       o
     case Con{+j, +rest}:
       +d = Nm.Trie.get(Bk.Def, j, ds)
       +e = Nm.Trie.get(Bk.Def, j, es)
-      +i = Co.Iface.of(d, fd, sg, ds)
+      +i = Co.Iface.of(~Tune.limits(), d, fd, sg, ds)
       redo.other(rest, es, ds, fd, same, sg, ss, Co.Ifaces.step(j, i, e, d, ss, same, r), k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), n),
         if.other(Co.Iface.same(Nm.Trie.get(Bd.Iface, j, Co.Ifaces.trie(r)), i, u => Bool.and(same, Co.Small.same(e, d, ss))), j, i, r, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), n), o))
 
@@ -128,8 +129,8 @@ def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed
       Unit{}
     case Con{+j, +rest}:
       (a, r) = c
-      Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Co.Iface.of(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
-          Gr.iface.names(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
+      Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
+          Gr.iface.names(~Tune.limits(), Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
 
 # Objects
 # -------
@@ -138,7 +139,7 @@ def made.sub(d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Wk.Out<Ob.Obj
   match d:
     case Some{+d0}:
       %Equal.sym(Names(), Wk.Out.names(Ob.Obj, o), Na.Scoped(d0, kn), Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, Bui.Known.made(Some{d0}, kn, s), e))) : St.Sub(_, ks)
-      Gr.scoped.sub(Bd.Def.names(d0), Bd.Known.ifaces(kn), ks, c, u)
+      Gr.scoped.sub(~Tune.limits(), Bd.Def.names(d0), Bd.Known.ifaces(kn), ks, c, u)
     case None{}:
       Kt.none.some(Wk.Out<Ob.Obj>, St.Sub(Wk.Out.names(Ob.Obj, o), ks), o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, None{}, e))
 
