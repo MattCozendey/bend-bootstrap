@@ -1,4 +1,5 @@
 import Base
+import ../../../shared/proofs/word.bend as Wp
 import ../../../shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
@@ -7,8 +8,8 @@ import ../../../../Shared/proofs/nat.bend as Na
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
-import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rp
@@ -26,13 +27,13 @@ import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ../spec.bend as Ls
+import ./contracts.bend as Ic
 import ./buffers.bend as Bf
 import ./rel.bend as Re
 import ./decode.bend as De
 import ./frames.bend as Fr
 import ./block.bend as Bl
 import ./step.bend as Sp
-import ./refs.bend as Rf
 import ./layout.bend as Ly
 import ./nums.bend as Ln
 import ./prog_ok.bend as Pk
@@ -56,9 +57,7 @@ import ./turn.bend as Tu
 # ---------------------------------------------------------------------------------
 
 def Program.funs(c: Rp.Source) -> List<&2, Nt.Fun>:
-  match c:
-    case Rp.Source{rs, ss, ps}:
-      List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps))
+  Ic.Program.funs(c)
 
 def le.add(a: Nat, +b: Nat, +c: Nat, +d: Nat, h1: L.Le(a, b), h2: L.Le(c, d)) -> L.Le(Nat.add(a, c), Nat.add(b, d)):
   match a b h1:
@@ -138,18 +137,11 @@ def steps.prefix.on(+j: Nat, +k: Nat, +c: Md.Cfg, +most: U32,
       (%Equal.sym(Nat, Nat.add(j, Nat.sub(k, j)), k, esum) : {Md.Steps(_, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}; hon))
   steps.prefix.on.go(Md.Steps(j, c, most), Nat.sub(k, j), most, vs, mb, b, r, h1)
 
-# Section 2: AllTrue(oks) equivalence for Native programs (used by open-driver law)
+# Section 2: Ic.AllTrue(oks) equivalence for Native programs (used by open-driver law)
 # ---------------------------------------------------------------------------------
 
-def AllTrue(bs: List<&2, Bool>) -> Data:
-  match bs:
-    case Nil{}:
-      Unit
-    case Con{b, rest}:
-      K.P2({b == True{} : Bool}, AllTrue(rest))
-
-def all_true.app(xs: List<&2, Bool>, +ys: List<&2, Bool>, hx: AllTrue(xs), hy: AllTrue(ys)) ->
-  AllTrue(List.append(&2, Bool, xs, ys)):
+def all_true.app(xs: List<&2, Bool>, +ys: List<&2, Bool>, hx: Ic.AllTrue(xs), hy: Ic.AllTrue(ys)) ->
+  Ic.AllTrue(List.append(&2, Bool, xs, ys)):
   match xs hx:
     case Nil{} _:
       hy
@@ -157,14 +149,14 @@ def all_true.app(xs: List<&2, Bool>, +ys: List<&2, Bool>, hx: AllTrue(xs), hy: A
       (eb, all_true.app(rest, ys, hr, hy))
 
 def OpenAllTrue(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>) -> Data:
-  Bool.pick(Data, Sv.Spirv.grants(gs), AllTrue(oks), Unit)
+  Ic.OpenAllTrue(gs, oks)
 
 def open_all_true.get(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>,
-  ho: OpenAllTrue(gs, oks), +hgr: {Sv.Spirv.grants(gs) == True{} : Bool}) -> AllTrue(oks):
-  %hgr : Bool.pick(Data, _, AllTrue(oks), Unit)
+  ho: OpenAllTrue(gs, oks), +hgr: {Sv.Spirv.grants(gs) == True{} : Bool}) -> Ic.AllTrue(oks):
+  %hgr : Bool.pick(Data, _, Ic.AllTrue(oks), Unit)
   ho
 
-def open_all_true.nil.if(b: Bool) -> Bool.pick(Data, b, AllTrue(Nil{}), Unit):
+def open_all_true.nil.if(b: Bool) -> Bool.pick(Data, b, Ic.AllTrue(Nil{}), Unit):
   match b:
     case True{}:
       Unit{}
@@ -180,7 +172,7 @@ def open_all_true.app.if(b: Bool, +gs1: List<&2, Maybe<&2, Nat>>, +gs2: List<&2,
   hk: Gr.GrantsKept(gs1, gs2),
   h1: OpenAllTrue(gs1, oks1),
   h2: OpenAllTrue(gs2, oks2)) ->
-  Bool.pick(Data, b, AllTrue(List.append(&2, Bool, oks1, oks2)), Unit):
+  Bool.pick(Data, b, Ic.AllTrue(List.append(&2, Bool, oks1, oks2)), Unit):
   match b eb:
     case True{} +e1:
       all_true.app(oks1, oks2, open_all_true.get(gs1, oks1, h1, e1), open_all_true.get(gs2, oks2, h2, Gr.grants.kept(gs1, gs2, hk, e1)))
@@ -206,7 +198,7 @@ def grants.kept.trans(+gs1: List<&2, Maybe<&2, Nat>>, +gs2: List<&2, Maybe<&2, N
   h12: Gr.GrantsKept(gs1, gs2), h23: Gr.GrantsKept(gs2, gs3)) -> Gr.GrantsKept(gs1, gs3):
   grants.kept.trans.if(Sv.Spirv.grants(gs1), gs1, gs2, gs3, {==}, h12, h23)
 
-# Relation between Native results under AllTrue(oks) vs Nil{}
+# Relation between Native results under Ic.AllTrue(oks) vs Nil{}
 def ResRel(r1: Nt.Res, r2: Nt.Res) -> Data:
   match r1 r2:
     case Nt.Res.ret{w1, Nt.State{m1, g1, p1, x1, o1}} Nt.Res.ret{w2, Nt.State{m2, g2, p2, x2, o2}}:
@@ -215,7 +207,7 @@ def ResRel(r1: Nt.Res, r2: Nt.Res) -> Data:
           K.P2({g1 == g2 : List<&2, Nt.Wd>},
             K.P2({p1 == p2 : Nat},
               K.P2({x1 == x2 : Nat},
-                K.P2(AllTrue(o1), {o2 == Nil{} : List<&2, Bool>}))))))
+                K.P2(Ic.AllTrue(o1), {o2 == Nil{} : List<&2, Bool>}))))))
     case Nt.Res.trap{} Nt.Res.trap{}:
       Unit
     case Nt.Res.wrong{} Nt.Res.wrong{}:
@@ -350,7 +342,7 @@ def res.then.ret(+w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: Na
   -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
   hr: ResRel(Nt.Res.ret{w1, Nt.State{m1, g1, p1, x1, o1}}, Nt.Res.ret{w2, Nt.State{m2, g2, p2, x2, o2}}),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
-    AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
+    Ic.AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   ResRel(f1(w1)(Nt.State{m1, g1, p1, x1, o1}), f2(w2)(Nt.State{m2, g2, p2, x2, o2})):
   (+ew, (+em, (+eg, (+ep, (+ex, (+ho1, eo2)))))) = hr
   %ew : ResRel(f1(w1)(Nt.State{m1, g1, p1, x1, o1}), f2(_)(Nt.State{m2, g2, p2, x2, o2}))
@@ -393,7 +385,7 @@ def res.rel.elim(r1: Nt.Res, r2: Nt.Res, -P: Nt.Res -> Nt.Res -> Data, hr: ResRe
 def res.then.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
   hr: ResRel(r1, r2),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
-    AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
+    Ic.AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)):
   res.rel.elim(r1, r2, a => b => ResRel(Nt.Res.then(a, f1), Nt.Res.then(b, f2)), hr,
     +w1 => +m1 => +g1 => +p1 => +x1 => +o1 => +w2 => +m2 => +g2 => +p2 => +x2 => +o2 => h =>
@@ -401,7 +393,7 @@ def res.then.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: 
     Unit{}, Unit{}, Unit{})
 
 def res.need.if.rel(none: Maybe<&2, Bool>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +g: List<&2, Nt.Wd>, +p: Nat, +x: Nat, +o: List<&2, Bool>,
-  ho: AllTrue(o), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
+  ho: Ic.AllTrue(o), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
   go: ResRel(f1(w)(Nt.State{m, g, p, x, o}), f2(w)(Nt.State{m, g, p, x, Nil{}}))) ->
   ResRel(Nt.Res.need.if(none, w, Nt.State{m, g, p, x, o}, f1), Nt.Res.need.if(none, w, Nt.State{m, g, p, x, Nil{}}, f2)):
   match none:
@@ -417,7 +409,7 @@ def res.need.ret(+w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: Na
   -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
   hr: ResRel(Nt.Res.ret{w1, Nt.State{m1, g1, p1, x1, o1}}, Nt.Res.ret{w2, Nt.State{m2, g2, p2, x2, o2}}),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
-    AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
+    Ic.AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.need.if(Nt.Test.run(Nt.Test.none{}, w1, w1), w1, Nt.State{m1, g1, p1, x1, o1}, f1),
          Nt.Res.need.if(Nt.Test.run(Nt.Test.none{}, w2, w2), w2, Nt.State{m2, g2, p2, x2, o2}, f2)):
   (+ew, (+em, (+eg, (+ep, (+ex, (+ho1, eo2)))))) = hr
@@ -438,7 +430,7 @@ def res.need.ret(+w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: Na
 def res.need.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
   hr: ResRel(r1, r2),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
-    AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
+    Ic.AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)):
   res.rel.elim(r1, r2, a => b => ResRel(Nt.Res.need(a, f1), Nt.Res.need(b, f2)), hr,
     +w1 => +m1 => +g1 => +p1 => +x1 => +o1 => +w2 => +m2 => +g2 => +p2 => +x2 => +o2 => h =>
@@ -447,8 +439,8 @@ def res.need.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: 
 
 def state.cell.if.rel(ok: Bool, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +h: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
   -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
-  go: ResRel(f1(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.State{Nt.Mem.put(ws, m, h), Con{Nt.Wd.adr{Nat.add(List.length(&2, Nt.Wd, ws), h)}, gs}, pg, max, oks}),
-             f2(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.State{Nt.Mem.put(ws, m, h), Con{Nt.Wd.adr{Nat.add(List.length(&2, Nt.Wd, ws), h)}, gs}, pg, max, Nil{}}))) ->
+  go: ResRel(f1(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.State{Nt.Mem.put(ws, m, h), Con{Nt.Wd.adr{Nat.add(Nv.Wds.length(ws), h)}, gs}, pg, max, oks}),
+             f2(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.State{Nt.Mem.put(ws, m, h), Con{Nt.Wd.adr{Nat.add(Nv.Wds.length(ws), h)}, gs}, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.made(Nt.State.cell.if(ok, t, ws, h, m, gs, pg, max, oks), f1),
          Nt.Res.made(Nt.State.cell.if(ok, t, ws, h, m, gs, pg, max, Nil{}), f2)):
   match ok:
@@ -467,7 +459,7 @@ def state.cell.rel.wd(w0: Nt.Wd, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +m: List<&2,
     ResRel(Nt.Res.made(Nt.State.cell(Nt.State{m, Con{x, rest}, pg, max, oks}, t, ws), f1),
            Nt.Res.made(Nt.State.cell(Nt.State{m, Con{x, rest}, pg, max, Nil{}}, t, ws), f2)),
     x => Unit, x => T => T, x => Unit{}, {==}, +h =>
-      +n = List.length(&2, Nt.Wd, ws)
+      +n = Nv.Wds.length(ws)
       state.cell.if.rel(Nat.is_lt(Nt.Flat.at(), h) && Nat.is_le(Nat.add(n, h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(t, n, ws),
         t, ws, h, m, rest, pg, max, oks, f1, f2,
         go(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.Mem.put(ws, m, h))(Con{Nt.Wd.adr{Nat.add(n, h)}, rest})))
@@ -527,8 +519,8 @@ def state.flat.of.rel(w: Maybe<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt
       go(x)
 
 def state.grow.if.rel(in: Bool, +k: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, oks: List<&2, Bool>,
-  ht: AllTrue(oks), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
-  go: @+w: Nt.Wd -> @+pg2: Nat -> @+oks2: List<&2, Bool> -> AllTrue(oks2) ->
+  ht: Ic.AllTrue(oks), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
+  go: @+w: Nt.Wd -> @+pg2: Nat -> @+oks2: List<&2, Bool> -> Ic.AllTrue(oks2) ->
     ResRel(f1(w)(Nt.State{m, gs, pg2, max, oks2}), f2(w)(Nt.State{m, gs, pg2, max, Nil{}}))) ->
   ResRel(Nt.Res.made(Nt.State.grow.if(in, k, m, gs, pg, max, oks), f1),
          Nt.Res.made(Nt.State.grow.if(in, k, m, gs, pg, max, Nil{}), f2)):
@@ -543,8 +535,8 @@ def state.grow.if.rel(in: Bool, +k: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.W
       go(Nt.Wd.num{pg})(Nat.add(k, pg))(rest)(hrest)
 
 def state.flat.grow.if.rel(in: Bool, +k: Nat, +f: Nt.Wd, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, oks: List<&2, Bool>,
-  ht: AllTrue(oks), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
-  go: @+w: Nt.Wd -> @+m2: List<&2, Nt.Wd> -> @+oks2: List<&2, Bool> -> AllTrue(oks2) ->
+  ht: Ic.AllTrue(oks), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
+  go: @+w: Nt.Wd -> @+m2: List<&2, Nt.Wd> -> @+oks2: List<&2, Bool> -> Ic.AllTrue(oks2) ->
     ResRel(f1(w)(Nt.State{m2, gs, pg, max, oks2}), f2(w)(Nt.State{m2, gs, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.made(Nt.State.flat.grow.if(in, k, f, m, gs, pg, max, oks), f1),
          Nt.Res.made(Nt.State.flat.grow.if(in, k, f, m, gs, pg, max, Nil{}), f2)):
@@ -558,9 +550,9 @@ def state.flat.grow.if.rel(in: Bool, +k: Nat, +f: Nt.Wd, +m: List<&2, Nt.Wd>, +g
         f2(Nt.Wd.num{Nt.Flat.pages(f)})(Nt.State{Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(f), Nat.add(k, Nt.Flat.pages(f))}), gs, pg, max, Nil{}}))
       go(Nt.Wd.num{Nt.Flat.pages(f)})(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(f), Nat.add(k, Nt.Flat.pages(f))}))(rest)(hrest)
 
-# LAW: Nt.Ins.run under AllTrue(oks) matches Nt.Ins.run under Nil{}
+# LAW: Nt.Ins.run under Ic.AllTrue(oks) matches Nt.Ins.run under Nil{}
 def ins.run.all_true(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +fs: List<&2, Nt.Fun>,
-  +ht: AllTrue(oks)) ->
+  +ht: Ic.AllTrue(oks)) ->
   ResRel(Nt.Ins.run(n, c, ls, Nt.State{m, gs, pg, max, oks}, fs), Nt.Ins.run(n, c, ls, Nt.State{m, gs, pg, max, Nil{}}, fs)):
   match n c:
     case +n0 Nt.Ins.let{+e, +d}:
@@ -641,11 +633,11 @@ def ins.run.all_true(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd
       Unit{}
     case 1n+(+p) Nt.Ins.call{+f, +es, +d}:
       res.words.rel(Nt.Exp.runs(es, ls, m, gs, pg),
-        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
           b => Nt.Res.then(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
-        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
           b => Nt.Res.then(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
-        +ws => res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+        +ws => res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
           b => Nt.Res.then(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
           b => Nt.Res.then(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
           +b => res.then.rel(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs),
@@ -663,17 +655,17 @@ def ins.run.all_true(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd
       res.fix.rel(Nt.Exp.test.run(o, Nt.Exp.run(x, ls, m, gs, pg), Nt.Exp.run(y, ls, m, gs, pg)), Nt.Exp.run(a, ls, m, gs, pg),
         w => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), Nt.State{m, gs, pg, max, oks}, fs),
         w => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), Nt.State{m, gs, pg, max, Nil{}}, fs),
-        u => Nt.Res.words(Nt.Exp.runs(es, ls, m, gs, pg), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+        u => Nt.Res.words(Nt.Exp.runs(es, ls, m, gs, pg), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
           b => Nt.Res.need(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))),
-        u => Nt.Res.words(Nt.Exp.runs(es, ls, m, gs, pg), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+        u => Nt.Res.words(Nt.Exp.runs(es, ls, m, gs, pg), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
           b => Nt.Res.need(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))),
         +w => ins.run.all_true(1n+p, d, Nt.Wds.snoc(ls, w), m, gs, pg, max, oks, fs, ht),
         res.words.rel(Nt.Exp.runs(es, ls, m, gs, pg),
-          +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+          +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
             b => Nt.Res.need(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
-          +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+          +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
             b => Nt.Res.need(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
-          +ws => res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)),
+          +ws => res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), Nv.Wds.length(ws)),
             b => Nt.Res.need(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
             b => Nt.Res.need(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
             +b => res.need.rel(Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs), Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs),
@@ -685,9 +677,9 @@ def ins.run.all_true(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd
       Unit{}
     case 1n+p Nt.Ins.jump{+f, +es}:
       res.words.rel(Nt.Exp.runs(es, ls, m, gs, pg),
-        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs)),
-        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs)),
-        +ws => res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)),
+        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs)),
+        +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs)),
+        +ws => res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)),
           b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs),
           b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs),
           +b => ins.run.all_true(p, b, ws, m, gs, pg, max, oks, fs, ht)))
@@ -695,12 +687,12 @@ def ins.run.all_true(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd
       Unit{}
     case 1n+p Nt.Ins.goto{+i, +es}:
       res.words.rel(Nt.Exp.runs(es, ls, m, gs, pg),
-        +ws => Nt.Res.word(Nt.Exp.run(i, ls, m, gs, pg), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs))),
-        +ws => Nt.Res.word(Nt.Exp.run(i, ls, m, gs, pg), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs))),
+        +ws => Nt.Res.word(Nt.Exp.run(i, ls, m, gs, pg), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), Nv.Wds.length(ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs))),
+        +ws => Nt.Res.word(Nt.Exp.run(i, ls, m, gs, pg), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), Nv.Wds.length(ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs))),
         +ws => res.word.rel(Nt.Exp.run(i, ls, m, gs, pg),
-          x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs)),
-          x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs)),
-          +x => res.goto.rel(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws),
+          x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), Nv.Wds.length(ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs)),
+          x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), Nv.Wds.length(ws), b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs)),
+          +x => res.goto.rel(Nt.Fun.named(fs, Nt.Wd.fn(x)), Nv.Wds.length(ws),
             b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, oks}, fs),
             b => Nt.Ins.run(p, b, ws, Nt.State{m, gs, pg, max, Nil{}}, fs),
             +b => ins.run.all_true(p, b, ws, m, gs, pg, max, oks, fs, ht))))
@@ -712,36 +704,20 @@ def ins.run.all_true(n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd
     case _ Nt.Ins.trap{}:
       Unit{}
 
+# Only an ask carries a continuation state. Its unused success tickets
+# are all true and may be dropped. Every other turn must agree exactly.
 def TurnRel(t1: Nt.Turn, t2: Nt.Turn) -> Data:
-  match t1 t2:
-    case Nt.Turn.halt{o1} Nt.Turn.halt{o2}:
-      {o1 == o2 : Re.Bs()}
-    case Nt.Turn.ask{q1, Nt.State{m1, g1, p1, x1, o1}} Nt.Turn.ask{q2, Nt.State{m2, g2, p2, x2, o2}}:
-      K.P2({q1 == q2 : Re.Bs()},
-        K.P2({m1 == m2 : List<&2, Nt.Wd>},
-          K.P2({g1 == g2 : List<&2, Nt.Wd>},
-            K.P2({p1 == p2 : Nat},
-              K.P2({x1 == x2 : Nat},
-                K.P2(AllTrue(o1), {o2 == Nil{} : List<&2, Bool>}))))))
-    case Nt.Turn.memory{} Nt.Turn.memory{}:
-      Unit
-    case Nt.Turn.none{} Nt.Turn.none{}:
-      Unit
-    case Nt.Turn.trap{} Nt.Turn.trap{}:
-      Unit
-    case Nt.Turn.wrong{} Nt.Turn.wrong{}:
-      Unit
-    case Nt.Turn.more{} Nt.Turn.more{}:
-      Unit
-    case _ _:
-      Empty
+  match t1:
+    case Nt.Turn.ask{q, Nt.State{m, g, p, x, oks}}:
+      K.P2(Ic.AllTrue(oks), {Nt.Turn.ask{q, Nt.State{m, g, p, x, Nil{}}} == t2 : Nt.Turn})
+    case t: {t == t2 : Nt.Turn}
 
 def turn.then.ret(+w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: Nat, +x1: Nat, +o1: List<&2, Bool>,
   +w2: Nt.Wd, +m2: List<&2, Nt.Wd>, +g2: List<&2, Nt.Wd>, +p2: Nat, +x2: Nat, +o2: List<&2, Bool>,
   -f1: Nt.Wd -> Nt.State -> Nt.Turn, -f2: Nt.Wd -> Nt.State -> Nt.Turn,
   hr: ResRel(Nt.Res.ret{w1, Nt.State{m1, g1, p1, x1, o1}}, Nt.Res.ret{w2, Nt.State{m2, g2, p2, x2, o2}}),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
-    AllTrue(oks) -> TurnRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
+    Ic.AllTrue(oks) -> TurnRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   TurnRel(f1(w1)(Nt.State{m1, g1, p1, x1, o1}), f2(w2)(Nt.State{m2, g2, p2, x2, o2})):
   (+ew, (+em, (+eg, (+ep, (+ex, (+ho1, eo2)))))) = hr
   %ew : TurnRel(f1(w1)(Nt.State{m1, g1, p1, x1, o1}), f2(_)(Nt.State{m2, g2, p2, x2, o2}))
@@ -755,49 +731,49 @@ def turn.then.ret(+w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: N
 def turn.then.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Turn, -f2: Nt.Wd -> Nt.State -> Nt.Turn,
   hr: ResRel(r1, r2),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
-    AllTrue(oks) -> TurnRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
+    Ic.AllTrue(oks) -> TurnRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)):
   res.rel.elim(r1, r2, a => b => TurnRel(Nt.Turn.then(a, f1), Nt.Turn.then(b, f2)), hr,
     +w1 => +m1 => +g1 => +p1 => +x1 => +o1 => +w2 => +m2 => +g2 => +p2 => +x2 => +o2 => h =>
       turn.then.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h, go),
-    Unit{}, Unit{}, Unit{})
+    {==}, {==}, {==})
 
 def turn.read.rel(bs: Maybe<&2, Re.Bs()>, -f1: Re.Bs() -> Nt.Turn, -f2: Re.Bs() -> Nt.Turn,
   go: @+x: Re.Bs() -> TurnRel(f1(x), f2(x))) -> TurnRel(Nt.Turn.read(bs, f1), Nt.Turn.read(bs, f2)):
   match bs:
     case None{}:
-      Unit{}
+      {==}
     case Some{+x}:
       go(x)
 
 def turn.status.num(k: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
-  ht: AllTrue(oks)) ->
+  ht: Ic.AllTrue(oks)) ->
   TurnRel(Nt.Turn.status(Nt.Wd.num{k}, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(Nt.Wd.num{k}, Nt.State{m, gs, pg, max, Nil{}})):
   match k:
     case 0n:
       turn.read.rel(Nt.Mem.read(m, pg, Nt.Mem.get(m, 0n)), bs => Nt.Turn.halt{bs}, bs => Nt.Turn.halt{bs}, +bs => {==})
     case 1n:
-      Unit{}
+      {==}
     case 2n:
-      Unit{}
+      {==}
     case 3n:
       turn.read.rel(Nt.Mem.read(m, pg, Nt.Mem.get(m, 0n)),
         bs => Nt.Turn.ask{bs, Nt.State{m, gs, pg, max, oks}},
         bs => Nt.Turn.ask{bs, Nt.State{m, gs, pg, max, Nil{}}},
-        +bs => ({==}, ({==}, ({==}, ({==}, ({==}, (ht, {==})))))))
+        +bs => (ht, {==}))
     case 4n+_:
-      Unit{}
+      {==}
 
 def turn.status.rel(w: Nt.Wd, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
-  ht: AllTrue(oks)) ->
+  ht: Ic.AllTrue(oks)) ->
   TurnRel(Nt.Turn.status(w, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(w, Nt.State{m, gs, pg, max, Nil{}})):
   Nv.wd.at.f(16n, Data, w, x => TurnRel(Nt.Turn.status(x, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(x, Nt.State{m, gs, pg, max, Nil{}})),
-    x => Unit, x => T => T, x => Unit{}, {==}, +k => turn.status.num(k, m, gs, pg, max, oks, ht))
+    _ => {Nt.Turn.wrong{} == Nt.Turn.wrong{} : Nt.Turn}, _ => T => T, _ => {==}, {==}, +k => turn.status.num(k, m, gs, pg, max, oks, ht))
 
 def turn.alloced.rel(w: Nt.Wd, -f1: Nat -> Nt.Turn, -f2: Nat -> Nt.Turn,
   go: @+a: Nat -> TurnRel(f1(a), f2(a))) -> TurnRel(Nt.Turn.alloced(w, f1), Nt.Turn.alloced(w, f2)):
-  Nv.wd.at.f(15n, Data, w, x => TurnRel(Nt.Turn.alloced(x, f1), Nt.Turn.alloced(x, f2)),
-    x => Unit, x => T => T, x => Unit{}, {==}, +a => go(a))
+  Nv.wd.at.f2(12n, 15n, Data, w, x => TurnRel(Nt.Turn.alloced(x, f1), Nt.Turn.alloced(x, f2)),
+    _ => {Nt.Turn.wrong{} == Nt.Turn.wrong{} : Nt.Turn}, _ => T => T, _ => {==}, {==}, {==}, +a => go(a))
 
 def turn.write.if.rel(ok: Bool, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
   -f1: Nt.State -> Nt.Turn, -f2: Nt.State -> Nt.Turn,
@@ -808,7 +784,7 @@ def turn.write.if.rel(ok: Bool, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: 
     case True{}:
       go
     case False{}:
-      Unit{}
+      {==}
 
 def turn.sized.rel(ok: Bool, -f1: Unit -> Nt.Turn, -f2: Unit -> Nt.Turn,
   go: TurnRel(f1(Unit{}), f2(Unit{}))) -> TurnRel(Nt.Turn.sized(ok, f1), Nt.Turn.sized(ok, f2)):
@@ -816,26 +792,26 @@ def turn.sized.rel(ok: Bool, -f1: Unit -> Nt.Turn, -f2: Unit -> Nt.Turn,
     case True{}:
       go
     case False{}:
-      Unit{}
+      {==}
 
 def turn.call.rel(+n: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +fs: List<&2, Nt.Fun>,
-  ht: AllTrue(oks), -f1: Nt.Wd -> Nt.State -> Nt.Turn, -f2: Nt.Wd -> Nt.State -> Nt.Turn,
+  ht: Ic.AllTrue(oks), -f1: Nt.Wd -> Nt.State -> Nt.Turn, -f2: Nt.Wd -> Nt.State -> Nt.Turn,
   go: @+w: Nt.Wd -> @+m2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat -> @+max2: Nat -> @+oks2: List<&2, Bool> ->
-    AllTrue(oks2) -> TurnRel(f1(w)(Nt.State{m2, gs2, pg2, max2, oks2}), f2(w)(Nt.State{m2, gs2, pg2, max2, Nil{}}))) ->
+    Ic.AllTrue(oks2) -> TurnRel(f1(w)(Nt.State{m2, gs2, pg2, max2, oks2}), f2(w)(Nt.State{m2, gs2, pg2, max2, Nil{}}))) ->
   TurnRel(Nt.Turn.call(n, u, ws, Nt.State{m, gs, pg, max, oks}, fs, f1),
           Nt.Turn.call(n, u, ws, Nt.State{m, gs, pg, max, Nil{}}, fs, f2)):
   turn.then.rel(
-    Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(n, c, ws, Nt.State{m, gs, pg, max, oks}, fs)),
-    Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(n, c, ws, Nt.State{m, gs, pg, max, Nil{}}, fs)),
+    Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), c => Nt.Ins.run(n, c, ws, Nt.State{m, gs, pg, max, oks}, fs)),
+    Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), c => Nt.Ins.run(n, c, ws, Nt.State{m, gs, pg, max, Nil{}}, fs)),
     f1, f2,
-    res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)),
+    res.code.rel(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)),
       c => Nt.Ins.run(n, c, ws, Nt.State{m, gs, pg, max, oks}, fs),
       c => Nt.Ins.run(n, c, ws, Nt.State{m, gs, pg, max, Nil{}}, fs),
       +c => ins.run.all_true(n, c, ws, m, gs, pg, max, oks, fs, ht)),
     go)
 
 def program.turn.all_true(+n: Nat, p: Nt.Program, +i: Re.Bs(), +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
-  ht: AllTrue(oks)) ->
+  ht: Ic.AllTrue(oks)) ->
   TurnRel(Nt.Program.turn(n, p, i, Nt.State{m, gs, pg, max, oks}), Nt.Program.turn(n, p, i, Nt.State{m, gs, pg, max, Nil{}})):
   match p:
     case Nt.Program{+ps, +alloc, +run, _, _}:
@@ -862,154 +838,36 @@ def program.turn.all_true(+n: Nat, p: Nt.Program, +i: Re.Bs(), +m: List<&2, Nt.W
 
 def program.turns.ask(rs: Md.Bytes(),
   +q1: Re.Bs(), +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: Nat, +x1: Nat, +o1: List<&2, Bool>,
-  +q2: Re.Bs(), +m2: List<&2, Nt.Wd>, +g2: List<&2, Nt.Wd>, +p2: Nat, +x2: Nat, +o2: List<&2, Bool>,
-  +n: Nat, +p: Nt.Program,
-  hr: TurnRel(Nt.Turn.ask{q1, Nt.State{m1, g1, p1, x1, o1}}, Nt.Turn.ask{q2, Nt.State{m2, g2, p2, x2, o2}}),
+  +n: Nat, +p: Nt.Program, ho1: Ic.AllTrue(o1),
   rec: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+ta: Nt.Turn -> @+tb: Nt.Turn ->
     @+ers: {rs == Con{r, rest} : Md.Bytes()} -> TurnRel(ta, tb) ->
     {Nt.Program.turns(rest, ta, n, p) == Nt.Program.turns(rest, tb, n, p) : Nt.End}) ->
   {Nt.Program.turns(rs, Nt.Turn.ask{q1, Nt.State{m1, g1, p1, x1, o1}}, n, p) ==
-   Nt.Program.turns(rs, Nt.Turn.ask{q2, Nt.State{m2, g2, p2, x2, o2}}, n, p) : Nt.End}:
+   Nt.Program.turns(rs, Nt.Turn.ask{q1, Nt.State{m1, g1, p1, x1, Nil{}}}, n, p) : Nt.End}:
   match rs rec:
-    case Nil{} _:
-      (+eq, _) = hr
-      Equal.cong(Re.Bs(), Nt.End, q => Nt.End.yield{[q]}, q1, q2, eq)
+    case Nil{} _: {==}
     case Con{+r, +rest} rec0:
-      (+eq, (+em, (+eg, (+ep, (+ex, (ho1, eo2)))))) = hr
-      %eq : {Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p)) ==
-             Nt.End.after(_, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m2, g2, p2, x2, o2}), n, p)) : Nt.End}
-      %em : {Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p)) ==
-             Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{_, g2, p2, x2, o2}), n, p)) : Nt.End}
-      %eg : {Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p)) ==
-             Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, _, p2, x2, o2}), n, p)) : Nt.End}
-      %ep : {Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p)) ==
-             Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, _, x2, o2}), n, p)) : Nt.End}
-      %ex : {Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p)) ==
-             Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, _, o2}), n, p)) : Nt.End}
-      %Equal.sym(List<&2, Bool>, o2, Nil{}, eo2) : {Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p)) ==
-             Nt.End.after(q1, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, _}), n, p)) : Nt.End}
       Equal.cong(Nt.End, Nt.End, e => Nt.End.after(q1, e),
         Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}), n, p),
         Nt.Program.turns(rest, Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, Nil{}}), n, p),
         rec0(r)(rest)(Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, o1}))(Nt.Program.turn(n, p, r, Nt.State{m1, g1, p1, x1, Nil{}}))({==})(
           program.turn.all_true(n, p, r, m1, g1, p1, x1, o1, ho1)))
 
-def turns.halt.eq(rs: Md.Bytes(), +o: Re.Bs(), +nf: Nat, +prog: Nt.Program) ->
-  {Nt.Program.turns(rs, Nt.Turn.halt{o}, nf, prog) == Nt.End.halt{Nil{}, o} : Nt.End}:
-  match rs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def program.turns.go(+rs: Md.Bytes(), t1: Nt.Turn, t2: Nt.Turn, +n: Nat, +p: Nt.Program, hr: TurnRel(t1, t2),
+def program.turns.go(+rs: Md.Bytes(), t1: Nt.Turn, +t2: Nt.Turn, +n: Nat, +p: Nt.Program, hr: TurnRel(t1, t2),
   rec: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+ta: Nt.Turn -> @+tb: Nt.Turn ->
     @+ers: {rs == Con{r, rest} : Md.Bytes()} -> TurnRel(ta, tb) ->
     {Nt.Program.turns(rest, ta, n, p) == Nt.Program.turns(rest, tb, n, p) : Nt.End}) ->
   {Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}:
-  match t1 t2 hr:
-    case Nt.Turn.halt{+o1} Nt.Turn.halt{+o2} eo:
-      Equal.trans(Nt.End, Nt.Program.turns(rs, Nt.Turn.halt{o1}, n, p), Nt.End.halt{Nil{}, o1}, Nt.Program.turns(rs, Nt.Turn.halt{o2}, n, p),
-        turns.halt.eq(rs, o1, n, p),
-        Equal.trans(Nt.End, Nt.End.halt{Nil{}, o1}, Nt.End.halt{Nil{}, o2}, Nt.Program.turns(rs, Nt.Turn.halt{o2}, n, p),
-          Equal.cong(Re.Bs(), Nt.End, o => Nt.End.halt{Nil{}, o}, o1, o2, eo),
-          Equal.sym(Nt.End, Nt.Program.turns(rs, Nt.Turn.halt{o2}, n, p), Nt.End.halt{Nil{}, o2}, turns.halt.eq(rs, o2, n, p))))
-    case Nt.Turn.halt{_} Nt.Turn.ask{_, _} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.halt{_} Nt.Turn.memory{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.halt{_} Nt.Turn.none{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.halt{_} Nt.Turn.trap{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.halt{_} Nt.Turn.wrong{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.halt{_} Nt.Turn.more{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.ask{+q1, Nt.State{+m1, +g1, +p1, +x1, +o1}} Nt.Turn.ask{+q2, Nt.State{+m2, +g2, +p2, +x2, +o2}} h0:
-      program.turns.ask(rs, q1, m1, g1, p1, x1, o1, q2, m2, g2, p2, x2, o2, n, p, h0, rec)
-    case Nt.Turn.ask{_, _} Nt.Turn.halt{_} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.ask{_, _} Nt.Turn.memory{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.ask{_, _} Nt.Turn.none{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.ask{_, _} Nt.Turn.trap{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.ask{_, _} Nt.Turn.wrong{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.ask{_, _} Nt.Turn.more{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.memory{} Nt.Turn.memory{} _:
-      {==}
-    case Nt.Turn.memory{} Nt.Turn.halt{_} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.memory{} Nt.Turn.ask{_, _} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.memory{} Nt.Turn.none{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.memory{} Nt.Turn.trap{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.memory{} Nt.Turn.wrong{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.memory{} Nt.Turn.more{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.none{} Nt.Turn.none{} _:
-      {==}
-    case Nt.Turn.none{} Nt.Turn.halt{_} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.none{} Nt.Turn.ask{_, _} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.none{} Nt.Turn.memory{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.none{} Nt.Turn.trap{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.none{} Nt.Turn.wrong{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.none{} Nt.Turn.more{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.trap{} Nt.Turn.trap{} _:
-      {==}
-    case Nt.Turn.trap{} Nt.Turn.halt{_} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.trap{} Nt.Turn.ask{_, _} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.trap{} Nt.Turn.memory{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.trap{} Nt.Turn.none{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.trap{} Nt.Turn.wrong{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.trap{} Nt.Turn.more{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.wrong{} Nt.Turn.wrong{} _:
-      {==}
-    case Nt.Turn.wrong{} Nt.Turn.halt{_} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.wrong{} Nt.Turn.ask{_, _} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.wrong{} Nt.Turn.memory{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.wrong{} Nt.Turn.none{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.wrong{} Nt.Turn.trap{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.wrong{} Nt.Turn.more{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.more{} Nt.Turn.more{} _:
-      {==}
-    case Nt.Turn.more{} Nt.Turn.halt{_} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.more{} Nt.Turn.ask{_, _} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.more{} Nt.Turn.memory{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.more{} Nt.Turn.none{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.more{} Nt.Turn.trap{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
-    case Nt.Turn.more{} Nt.Turn.wrong{} e:
-      Empty.absurd({Nt.Program.turns(rs, t1, n, p) == Nt.Program.turns(rs, t2, n, p) : Nt.End}, e)
+  match t1 hr:
+    case Nt.Turn.ask{+q, Nt.State{+m, +g, +pg, +x, +oks}} Tuple{ho, e}:
+      %e : {Nt.Program.turns(rs, Nt.Turn.ask{q, Nt.State{m, g, pg, x, oks}}, n, p) == Nt.Program.turns(rs, _, n, p) : Nt.End}
+      program.turns.ask(rs, q, m, g, pg, x, oks, n, p, ho, rec)
+    case Nt.Turn.halt{+o} e: Equal.cong(Nt.Turn, Nt.End, t => Nt.Program.turns(rs, t, n, p), Nt.Turn.halt{o}, t2, e)
+    case Nt.Turn.memory{} e: Equal.cong(Nt.Turn, Nt.End, t => Nt.Program.turns(rs, t, n, p), Nt.Turn.memory{}, t2, e)
+    case Nt.Turn.none{} e: Equal.cong(Nt.Turn, Nt.End, t => Nt.Program.turns(rs, t, n, p), Nt.Turn.none{}, t2, e)
+    case Nt.Turn.trap{} e: Equal.cong(Nt.Turn, Nt.End, t => Nt.Program.turns(rs, t, n, p), Nt.Turn.trap{}, t2, e)
+    case Nt.Turn.wrong{} e: Equal.cong(Nt.Turn, Nt.End, t => Nt.Program.turns(rs, t, n, p), Nt.Turn.wrong{}, t2, e)
+    case Nt.Turn.more{} e: Equal.cong(Nt.Turn, Nt.End, t => Nt.Program.turns(rs, t, n, p), Nt.Turn.more{}, t2, e)
 
 def bs.is_nil(zs: Md.Bytes()) -> Bool:
   match zs:
@@ -1053,9 +911,9 @@ def program.run.if.eq(ok: Bool, -f1: Unit -> Nt.End, -f2: Unit -> Nt.End, h: {f1
     case False{}:
       {==}
 
-# LAW: When AllTrue(oks), Nt.Program.run gives the exact same result as with oks = Nil{}
+# LAW: When Ic.AllTrue(oks), Nt.Program.run gives the exact same result as with oks = Nil{}
 def program.run.all_true(+n: Nat, p: Nt.Program, +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
-  ht: AllTrue(oks)) ->
+  ht: Ic.AllTrue(oks)) ->
   {Nt.Program.run(n, p, i, rs, max, oks) == Nt.Program.run(n, p, i, rs, max, Nil{}) : Nt.End}:
   match p:
     case Nt.Program{+ps, +alloc, +run, +gs, +pages}:
@@ -1071,27 +929,12 @@ def program.run.all_true(+n: Nat, p: Nt.Program, +i: Re.Bs(), +rs: Md.Bytes(), +
 
 # Program-level certificate (constant across the whole session, preserved by Bl.Same3)
 def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers) -> Data:
-  +bs = Ls.Source.bodies(c)
-  +n : Re.Nums = Re.Nums{ps, ls}
-  K.P2({Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
-    K.P2(Li.Le(8n, top),
-      K.P2({N.fits(24n, top) == True{} : Bool},
-        K.P2(Pk.BodiesLocalsLe(bs, top),
-          K.P2(Ln.BodiesPlaces(bs, n),
-            K.P2(Ln.LabelsOk(ls),
-              K.P2(Ln.BodiesLabels(bs, n),
-                K.P2(Ln.DistinctKeys(bs),
-                  Ly.BodiesIn(bs, n, m)))))))))
+  Ic.ProgEnv(c, ds, top, ps, ls, m)
 
 # Per-state machine invariant (bundles Sp.Inv, word 5 == 0, FlatZero, SizeBound 1 & 2, pg >= 1, len(gs) <= 8)
 def StateInv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +max: Nat,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +most: U32) -> Data:
-  K.P2(Sp.Inv(n, top, two, Nt.State{ws, gs_r, pg, max, Nil{}}, vs, cs, bank, m),
-    K.P2(Ov.Reads(m, 0, 5, 0),
-      K.P2(Ce.FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
-        K.P2(Gr.SizeBound(m, 1, most),
-          K.P2(Gr.SizeBound(m, 2, most),
-            K.P2(Li.Le(1n, pg), Li.Le(List.length(&2, Nt.Wd, gs_r), 8n)))))))
+  Ic.StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)
 
 def CallWrong(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
@@ -1100,11 +943,7 @@ def CallWrong(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, 
 
 def CallMore(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
-  K.P2(OpenAllTrue(gs, oks),
-    K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.more{} : Nt.Res},
-      Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
-        Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-          K.P2(L.Le(nf, k), {Md.Steps(k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>>))
+  Ic.CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, most, oks)
 
 def CallTrap(+bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
@@ -1150,9 +989,9 @@ def ExecFn(+c_src: Rp.Source, +nf: Nat, +fb: Nat) -> Type:
   {U32.is_lt(most, 65536) == True{} : Bool} ->
   ProgEnv(c_src, ds, top, ps, ls, m) ->
   Re.Place.at(Re.Nums{ps, ls}, Nt.Fn.rt{u}, at_f) ->
-  {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, List.length(&2, Nt.Wd, vs_args), body}} : Maybe<&2, Nt.Fun>} ->
-  F.At(m, 3, U32.add(pc_call, 3), U32.from_nat(List.length(&2, Nt.Wd, vs_caller))) ->
-  Li.Le(1n+List.length(&2, Nt.Wd, vs_caller), top) ->
+  {Nt.Fun.find(Program.funs(c_src), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, Nv.Wds.length(vs_args), body}} : Maybe<&2, Nt.Fun>} ->
+  F.At(m, 3, U32.add(pc_call, 3), U32.from_nat(Nv.Wds.length(vs_caller))) ->
+  Li.Le(1n+Nv.Wds.length(vs_caller), top) ->
   StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws, gs_r, pg, U32.to_nat(most),
     vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most) ->
   Aw.At(cfg, m, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, top, False{})), U32.from_nat(Fr.Alt(1n, top, False{})),
@@ -1229,57 +1068,12 @@ def prog_env.same3(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places,
   (hv, (ht8, (ht24, (hloc, (hbp, (hlok, (hbl, (hdist, bodies.in.same3(Ls.Source.bodies(c), Re.Nums{ps, ls}, m, m2, s3, hin)))))))))
 
 # Finding a function's Place.at from Fun.find + Ly.BodiesIn(Source.bodies(c), n, m)
-def side.is_eq.true(s1: Nt.Side, s2: Nt.Side, +k: List<&2, Word(8n)>, +i: Nat, +h1: List<&2, Word(8n)>, +j: Nat,
-  +h: {Nt.Fn.is_eq(Nt.Fn.def{s1, k, i}, Nt.Fn.def{s2, h1, j}) == True{} : Bool}) ->
-  {Nt.Fn.def{s1, k, i} == Nt.Fn.def{s2, h1, j} : Nt.Fn}:
-  match s1 s2 h:
-    case Nt.Side.call{} Nt.Side.call{} +h0:
-      +ek = Nmp.name.eq(k, h1, K.and.l(Sd.Name.is_eq(k, h1), Nat.is_eq(i, j), h0))
-      +ei = K.eq.nat(i, j, K.and.r(Sd.Name.is_eq(k, h1), Nat.is_eq(i, j), h0))
-      %ek : {Nt.Fn.def{Nt.Side.call{}, k, i} == Nt.Fn.def{Nt.Side.call{}, _, j} : Nt.Fn}
-      %ei : {Nt.Fn.def{Nt.Side.call{}, k, i} == Nt.Fn.def{Nt.Side.call{}, k, _} : Nt.Fn}
-      {==}
-    case Nt.Side.value{} Nt.Side.value{} +h0:
-      +ek = Nmp.name.eq(k, h1, K.and.l(Sd.Name.is_eq(k, h1), Nat.is_eq(i, j), h0))
-      +ei = K.eq.nat(i, j, K.and.r(Sd.Name.is_eq(k, h1), Nat.is_eq(i, j), h0))
-      %ek : {Nt.Fn.def{Nt.Side.value{}, k, i} == Nt.Fn.def{Nt.Side.value{}, _, j} : Nt.Fn}
-      %ei : {Nt.Fn.def{Nt.Side.value{}, k, i} == Nt.Fn.def{Nt.Side.value{}, k, _} : Nt.Fn}
-      {==}
-    case Nt.Side.tree{} Nt.Side.tree{} +h0:
-      +ek = Nmp.name.eq(k, h1, K.and.l(Sd.Name.is_eq(k, h1), Nat.is_eq(i, j), h0))
-      +ei = K.eq.nat(i, j, K.and.r(Sd.Name.is_eq(k, h1), Nat.is_eq(i, j), h0))
-      %ek : {Nt.Fn.def{Nt.Side.tree{}, k, i} == Nt.Fn.def{Nt.Side.tree{}, _, j} : Nt.Fn}
-      %ei : {Nt.Fn.def{Nt.Side.tree{}, k, i} == Nt.Fn.def{Nt.Side.tree{}, k, _} : Nt.Fn}
-      {==}
-    case Nt.Side.call{} Nt.Side.value{} hf:
-      K.ff({Nt.Fn.def{Nt.Side.call{}, k, i} == Nt.Fn.def{Nt.Side.value{}, h1, j} : Nt.Fn}, hf)
-    case Nt.Side.call{} Nt.Side.tree{} hf:
-      K.ff({Nt.Fn.def{Nt.Side.call{}, k, i} == Nt.Fn.def{Nt.Side.tree{}, h1, j} : Nt.Fn}, hf)
-    case Nt.Side.value{} Nt.Side.call{} hf:
-      K.ff({Nt.Fn.def{Nt.Side.value{}, k, i} == Nt.Fn.def{Nt.Side.call{}, h1, j} : Nt.Fn}, hf)
-    case Nt.Side.value{} Nt.Side.tree{} hf:
-      K.ff({Nt.Fn.def{Nt.Side.value{}, k, i} == Nt.Fn.def{Nt.Side.tree{}, h1, j} : Nt.Fn}, hf)
-    case Nt.Side.tree{} Nt.Side.call{} hf:
-      K.ff({Nt.Fn.def{Nt.Side.tree{}, k, i} == Nt.Fn.def{Nt.Side.call{}, h1, j} : Nt.Fn}, hf)
-    case Nt.Side.tree{} Nt.Side.value{} hf:
-      K.ff({Nt.Fn.def{Nt.Side.tree{}, k, i} == Nt.Fn.def{Nt.Side.value{}, h1, j} : Nt.Fn}, hf)
-
-def fn.is_eq.true(f: Nt.Fn, g: Nt.Fn, +h: {Nt.Fn.is_eq(f, g) == True{} : Bool}) -> {f == g : Nt.Fn}:
-  match f g h:
-    case Nt.Fn.def{+s1, +k, +i} Nt.Fn.def{+s2, +h1, +j} +h0:
-      side.is_eq.true(s1, s2, k, i, h1, j, h0)
-    case Nt.Fn.rt{+i} Nt.Fn.rt{+j} h0:
-      Equal.cong(Nat, Nt.Fn, x => Nt.Fn.rt{x}, i, j, K.eq.nat(i, j, h0))
-    case Nt.Fn.def{+s1, +k, +i} Nt.Fn.rt{+j} hf:
-      K.ff({Nt.Fn.def{s1, k, i} == Nt.Fn.rt{j} : Nt.Fn}, hf)
-    case Nt.Fn.rt{+i} Nt.Fn.def{+s2, +h1, +j} hf:
-      K.ff({Nt.Fn.rt{i} == Nt.Fn.def{s2, h1, j} : Nt.Fn}, hf)
 
 def fun.is_at.fn(d: Nt.Fun, +f: Nt.Fn, h: {Nt.Fun.is_at(d, f) == True{} : Bool}) ->
   Sigma<&2, &2, Nat, ar => Sigma<&2, &2, Nt.Ins, bd => {d == Nt.Fun{f, ar, bd} : Nt.Fun}>>:
   match d h:
     case Nt.Fun{+g, +ar, +bd} h0:
-      (ar, (bd, Equal.cong(Nt.Fn, Nt.Fun, fn => Nt.Fun{fn, ar, bd}, g, f, fn.is_eq.true(g, f, h0))))
+      (ar, (bd, Equal.cong(Nt.Fn, Nt.Fun, fn => Nt.Fun{fn, ar, bd}, g, f, Same.fn.eq(g, f, h0))))
 
 def fun.find.if.some(hit: Bool, +d: Nt.Fun, +f: Nt.Fn, -rest: Unit -> Maybe<&2, Nt.Fun>, +x: Nt.Fun,
   ehit: {Nt.Fun.is_at(d, f) == hit : Bool},
@@ -1503,24 +1297,24 @@ def flat_zero.of.none(+m: Mm.Buffers, mb: Maybe<&2, Mm.Buffer>, +eb: {Mm.Buffers
 def state_inv.same_mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +max: Nat,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffers, +most: U32,
   +sm: Tu.SameMem(m, m2),
-  +fz: Ce.FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
+  +fz: Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   +sb1: Gr.SizeBound(m, 1, most), +sb2: Gr.SizeBound(m, 2, most),
-  +hpg1: Li.Le(1n, pg), +hgs: Li.Le(List.length(&2, Nt.Wd, gs_r), 8n),
+  +hpg1: Li.Le(1n, pg), +hgs: Li.Le(Nv.Wds.length(gs_r), 8n),
   +hinv2: Sp.Inv(n, top, two, Nt.State{ws, gs_r, pg, max, Nil{}}, vs, cs, bank, m2),
   +r5_2: Ov.Reads(m2, 0, 5, 0)) ->
   StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m2, most):
   (+e2, +es1) = sm
   +es2 : {W.Size(m2, 2) == W.Size(m, 2) : Maybe<&2, U32>} =
     Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.map(&2, Mm.Buffer, U32, b => Mm.Buffer.size(b), mb), Mm.Buffers.at(m2, 2), Mm.Buffers.at(m, 2), e2)
-  (hinv2, (r5_2, (Ce.flat.zero.move(m, m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))), e2, fz),
+  (hinv2, (r5_2, (Ce.flat.zero.move(m, m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))), e2, fz),
     (Gr.size.bound.same(m, m2, 1, most, es1, sb1), (Gr.size.bound.same(m, m2, 2, most, es2, sb2), (hpg1, hgs))))))
 
 def state_inv.put_bytes(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +max: Nat,
   +a0: Nat, +x: Re.Bs(), +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffers, +most: U32,
   +sm: Tu.SameMem(m, m2),
-  +fz: Ce.FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
+  +fz: Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   +sb1: Gr.SizeBound(m, 1, most), +sb2: Gr.SizeBound(m, 2, most),
-  +hpg1: Li.Le(1n, pg), +hgs: Li.Le(List.length(&2, Nt.Wd, gs_r), 8n),
+  +hpg1: Li.Le(1n, pg), +hgs: Li.Le(Nv.Wds.length(gs_r), 8n),
   +hinv2: Sp.Inv(n, top, two, Nt.State{Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), gs_r, pg, max, Nil{}}, vs, cs, bank, m2),
   +r5_2: Ov.Reads(m2, 0, 5, 0)) ->
   StateInv(n, top, two, Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), gs_r, pg, max, vs, cs, bank, m2, most):
@@ -1528,62 +1322,11 @@ def state_inv.put_bytes(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>,
   +es2 : {W.Size(m2, 2) == W.Size(m, 2) : Maybe<&2, U32>} =
     Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.map(&2, Mm.Buffer, U32, b => Mm.Buffer.size(b), mb), Mm.Buffers.at(m2, 2), Mm.Buffers.at(m, 2), e2)
   +efl = Tu.mem.get.put.gt1(Nt.Bytes.words(x), ws, a0)
-  +fz2 : Ce.FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), Nt.Flat.at())))) =
+  +fz2 : Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), Nt.Flat.at())))) =
     (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), Nt.Flat.at()), Nt.Mem.get(ws, Nt.Flat.at()), efl) :
-      Ce.FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(_)));
-     Ce.flat.zero.move(m, m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))), e2, fz))
+      Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(_)));
+     Ce.flat.zero.move(m, m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))), e2, fz))
   (hinv2, (r5_2, (fz2, (Gr.size.bound.same(m, m2, 1, most, es1, sb1), (Gr.size.bound.same(m, m2, 2, most, es2, sb2), (hpg1, hgs))))))
-
-def state_inv.inv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) ->
-  Sp.Inv(n, top, two, Nt.State{ws, gs_r, pg, max, Nil{}}, vs, cs, bank, m):
-  (hi, _) = h
-  hi
-
-def state_inv.r5(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Ov.Reads(m, 0, 5, 0):
-  (_, (r5, _)) = h
-  r5
-
-def state_inv.fz(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) ->
-  Ce.FlatZero(m, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))):
-  (_, (_, (fz, _))) = h
-  fz
-
-def state_inv.sb1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Gr.SizeBound(m, 1, most):
-  (_, (_, (_, (sb1, _)))) = h
-  sb1
-
-def state_inv.sb2(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Gr.SizeBound(m, 2, most):
-  (_, (_, (_, (_, (sb2, _))))) = h
-  sb2
-
-def state_inv.pg1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Li.Le(1n, pg):
-  (_, (_, (_, (_, (_, (hpg1, _)))))) = h
-  hpg1
-
-def state_inv.gs(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, +most: U32,
-  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Li.Le(List.length(&2, Nt.Wd, gs_r), 8n):
-  (_, (_, (_, (_, (_, (_, hgs)))))) = h
-  hgs
 
 def boot.pages.le(+regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +max: Nat, +m: Mm.Buffers, +most: U32,
   hinv: Sp.Inv(n, top, two, Bt.Boot.state.of(regs, max, Nil{}), Nil{}, Nil{}, True{}, m),
@@ -1667,12 +1410,12 @@ def with.yield(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
   go(k)(hk)(ey)
 
 def with.ask(-R: Type, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +bank: Bool, +s_out: Nt.State, +q: Re.Bs(),
-  -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), -most: U32,
-  h: Tu.TurnAsk.at(b, n, top, two, at_turn, bank, s_out, q, c, m, acc, gs, xs, qs, most),
+  -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -io: Sp.Streams, -most: U32,
+  h: Tu.TurnAsk.at(b, n, top, two, at_turn, bank, s_out, q, c, m, acc, io, most),
   go: @+k: Nat -> @+m2: Mm.Buffers -> L.Le(k, b) -> @+s3: Bl.Same3(m, m2) -> @+sm: Tu.SameMem(m, m2) ->
     @+r5: Ov.Reads(m2, 0, 5, 0) -> @+hinv: Sp.Inv(n, top, two, s_out, Nil{}, Nil{}, Bool.not(bank), m2) ->
     Aw.At(Md.Steps(k, c, most), m2, U32.add(at_turn, 1),
-      U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, two, acc, gs, xs, Con{q, qs}) -> R) -> R:
+      U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, two, acc, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}) -> R) -> R:
   (+k, (+m2, (hk, (+s3, (+sm, (+r5, (+hinv, hat))))))) = h
   go(k)(m2)(hk)(s3)(sm)(r5)(hinv)(hat)
 
@@ -1796,11 +1539,11 @@ def prog.turn.eq(c_src: Rp.Source, +nf: Nat, +x: Re.Bs(), +s: Nt.State) ->
 
 def turn.call.step(+nf: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +body: Nt.Ins,
   -f: Nt.Wd -> Nt.State -> Nt.Turn,
-  +hfind: {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, List.length(&2, Nt.Wd, ws), body}} : Maybe<&2, Nt.Fun>}) ->
+  +hfind: {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, Nv.Wds.length(ws), body}} : Maybe<&2, Nt.Fun>}) ->
   {Nt.Turn.call(nf, u, ws, s, fs, f) == Nt.Turn.then(Nt.Ins.run(nf, body, ws, s, fs), f) : Nt.Turn}:
-  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, Nt.Fn.rt{u}), Some{Nt.Fun{Nt.Fn.rt{u}, List.length(&2, Nt.Wd, ws), body}}, hfind) :
-    {Nt.Turn.then(Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(nf, c, ws, s, fs)), f) == Nt.Turn.then(Nt.Ins.run(nf, body, ws, s, fs), f) : Nt.Turn}
-  %Equal.sym(Bool, Nat.is_eq(List.length(&2, Nt.Wd, ws), List.length(&2, Nt.Wd, ws)), True{}, K.eq.refl(List.length(&2, Nt.Wd, ws))) :
+  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, Nt.Fn.rt{u}), Some{Nt.Fun{Nt.Fn.rt{u}, Nv.Wds.length(ws), body}}, hfind) :
+    {Nt.Turn.then(Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c => Nt.Ins.run(nf, c, ws, s, fs)), f) == Nt.Turn.then(Nt.Ins.run(nf, body, ws, s, fs), f) : Nt.Turn}
+  %Equal.sym(Bool, Nat.is_eq(Nv.Wds.length(ws), Nv.Wds.length(ws)), True{}, K.eq.refl(Nv.Wds.length(ws))) :
     {Nt.Turn.then(Nt.Res.code(Nt.Fun.code.if(_, body), c => Nt.Ins.run(nf, c, ws, s, fs)), f) == Nt.Turn.then(Nt.Ins.run(nf, body, ws, s, fs), f) : Nt.Turn}
   {==}
 
@@ -1893,7 +1636,7 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +bound: Nat, +nf: Nat, +c_src: 
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(List.length(&2, Nt.Wd, gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
   +hk_pre: L.Le(k_pre, b_pre), +hb_le: L.Le(Nat.add(b_pre, 9n), bound),
   +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hoat: OpenAllTrue(gs_0, oks_pre),
@@ -2141,13 +1884,13 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(List.length(&2, Nt.Wd, gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), TurnStepBound(fb)),
   +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hgk02: Gr.GrantsKept(gs_0, gs_2), +hoat: OpenAllTrue(gs_0, oks_pre),
-  +fz2: Ce.FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))),
+  +fz2: Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))),
   +sb1_2: Gr.SizeBound(m2, 1, most), +sb2_2: Gr.SizeBound(m2, 2, most),
   +henv2: ProgEnv(c_src, ds, top, ps, ls, m2),
   eturn: @+tail: List<&2, Bool> ->
@@ -2176,7 +1919,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
       +two = U32.mul(2, U32.from_nat(top))
       +tb = TurnStepBound(fb)
       with.ask(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
-        15n, n, top, two, at_turn, bank, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, q_out, cfg2, m2, 4294967295, gs_2, rs, qs, most,
+        15n, n, top, two, at_turn, bank, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, q_out, cfg2, m2, 4294967295, Sp.Streams{gs_2, rs, qs}, most,
         Tu.turn.after.run.ask(Re.Nums{ps, ls}, top, two, at_turn, ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank, q_out,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, hpl_turn, erd0, r5_2, hinv2, hbl9, hat2),
         +k_a => +m3 => hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => hat3 =>
@@ -2207,7 +1950,7 @@ def turn.after.run.wrong(+fb: Nat, +nf: Nat, +c_src: Rp.Source, +x: Re.Bs(), +rs
     turns.of.turn(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), Nt.Turn.wrong{}, nf, prog, et_nil),
     turns.wrong(rs, nf, prog))}))
 
-def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
+def turn.after.run.code(status: Nat, +fb: Nat,
   +nf: Nat, +c_src: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +at_turn: U32,
   +ws2: List<&2, Nt.Wd>, +gs2: List<&2, Nt.Wd>, +pg2: Nat,
   +w_len: Nt.Wd, +w_adr: Nt.Wd, +bank: Bool, +x: Re.Bs(), +rs: Md.Bytes(),
@@ -2215,26 +1958,26 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(List.length(&2, Nt.Wd, gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), TurnStepBound(fb)),
   +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hgk02: Gr.GrantsKept(gs_0, gs_2), +hoat: OpenAllTrue(gs_0, oks_pre),
-  +fz2: Ce.FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))),
+  +fz2: Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))),
   +sb1_2: Gr.SizeBound(m2, 1, most), +sb2_2: Gr.SizeBound(m2, 2, most),
   +henv2: ProgEnv(c_src, ds, top, ps, ls, m2),
   eturn: @+tail: List<&2, Bool> ->
     {Nt.Program.turn(nf, Rp.Source.program(c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_pre, tail)}) ==
-     Nt.Turn.status(w_st, Nt.State{ws2, gs2, pg2, U32.to_nat(most), tail}) : Nt.Turn},
+     Nt.Turn.status(Nt.Wd.num{status}, Nt.State{ws2, gs2, pg2, U32.to_nat(most), tail}) : Nt.Turn},
   r5_2: Ov.Reads(m2, 0, 5, 0),
-  hinv2: Sp.Inv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, [w_len, w_adr, w_st], Nil{}, bank, m2),
+  hinv2: Sp.Inv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, [w_len, w_adr, Nt.Wd.num{status}], Nil{}, bank, m2),
   hbl9: Bl.Block(Tu.Turn.tail(), Re.Nums{ps, ls}, m2, pc9, kc9),
   hat2: Aw.At(cfg2, m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, rs, qs),
   next_turn: NextState(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, ws2, gs2, pg2, gs_2)) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
-  match w_st eturn hinv2:
-    case Nt.Wd.num{0n} et0 hi0:
+  match status eturn hinv2:
+    case 0n et0 hi0:
       +prog = Rp.Source.program(c_src)
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
@@ -2248,7 +1991,7 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
       turn.after.run.read0(Nt.Mem.read(ws2, pg2, Nt.Mem.get(ws2, 0n)), TurnsBound(rs, fb), nf, c_src,
         Re.Nums{ps, ls}, top, two, ws2, gs2, pg2, w_len, w_adr, bank, x, rs, cfg0, cfg2, m2, pc9, kc9, gs_0, gs_2, qs, most,
         k_pre, b_pre, oks_pre, ws_0, gs_0_r, pg_0, htop5, hgs2, hpg2, hk_pre, hb9, ecfg, hoat, et_nil, {==}, r5_2, hi0, hbl9, hat2)
-    case Nt.Wd.num{1n} et0 hi0:
+    case 1n et0 hi0:
       +prog = Rp.Source.program(c_src)
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
@@ -2281,7 +2024,7 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
                    Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog),
                    Equal.sym(Nt.End, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog), Nt.End.memory{}, e_end))))))}})))
-    case Nt.Wd.num{2n} et0 hi0:
+    case 2n et0 hi0:
       +prog = Rp.Source.program(c_src)
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
@@ -2318,52 +2061,12 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.none{},
                    Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog),
                    Equal.sym(Nt.End, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog), Nt.End.none{}, e_end))))))}})))
-    case Nt.Wd.num{3n} et0 hi0:
+    case 3n et0 hi0:
       turn.after.run.read3(Nt.Mem.read(ws2, pg2, Nt.Mem.get(ws2, 0n)), fb, nf, c_src, ds, top, ps, ls, at_turn,
         ws2, gs2, pg2, w_len, w_adr, bank, x, rs, cfg0, cfg2, m2, pc9, kc9, gs_0, gs_2, qs, most,
         k_pre, b_pre, oks_pre, ws_0, gs_0_r, pg_0, htop5, hgs2, hpg2, hpl_turn, hbl_turn, hk_pre, hbp_le, ecfg,
         hgk02, hoat, fz2, sb1_2, sb2_2, henv2, et0, {==}, r5_2, hi0, hbl9, hat2, next_turn)
-    case Nt.Wd.num{4n+_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.ptr{_, _, _, _} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.ctor{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.odd{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.lab{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.rfl{} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.opq{} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.nil{} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.nat{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.word{_, _} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.u32{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.fun{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.exp{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.none{} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.hdr{_, _} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.fwd{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.adr{_} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.arr{_, _, _, _} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.flat{_, _} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.slot{_, _} et0 _:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
-    case Nt.Wd.raw{_} et0 _:
+    case 4n+_ et0 _:
       turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_pre, hoat, et0)
 
 # Handling Rt.run's CallOut
@@ -2480,13 +2183,13 @@ def turn.after.run.call(+fb: Nat,
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
       +vs2 = Nt.Wds.snoc([Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}], w_st)
-      +hinv2 = state_inv.inv(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
-      +r5_2 = state_inv.r5(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
-      +fz2 = state_inv.fz(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
-      +sb1_2 = state_inv.sb1(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
-      +sb2_2 = state_inv.sb2(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
-      +hpg2 = state_inv.pg1(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
-      +hgs2 = state_inv.gs(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +hinv2 = Ic.state_inv.inv(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +r5_2 = Ic.state_inv.r5(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +fz2 = Ic.state_inv.fz(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +sb1_2 = Ic.state_inv.sb1(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +sb2_2 = Ic.state_inv.sb2(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +hpg2 = Ic.state_inv.pg1(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
+      +hgs2 = Ic.state_inv.gs8(n, top, two, ws2, gs2, pg2, U32.to_nat(most), vs2, Nil{}, bank, m2, most, hsi2)
       +oks_12 = List.append(&2, Bool, oks_1, oks_2)
       +k_all = Nat.add(k_pre, k_r)
       +b_all = Nat.add(b_pre, fb)
@@ -2495,14 +2198,28 @@ def turn.after.run.call(+fb: Nat,
           Hs.steps.add(k_pre, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_r, c, most), Md.Steps(k_pre, cfg0, most), cfg_r, ecfg))
       +hat2 : Aw.At(Md.Steps(k_r, cfg_r, most), m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs) =
         (%epc9 : Aw.At(Md.Steps(k_r, cfg_r, most), m2, _, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs); hat2_0)
-      turn.after.run.dispatch(w_st, fb, nf, c_src, ds, top, ps, ls, at_turn, ws2, gs2, pg2,
-        Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}, bank, x, rs,
-        cfg0, Md.Steps(k_r, cfg_r, most), m2, pc9, kc9, gs_0, gs_2, qs, most,
-        k_all, b_all, oks_12, ws_0, gs_0_r, pg_0, htop5, hgs2, hpg2, hpl_turn,
-        Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m_r, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_r, hbl_turn_r),
-        le.add(k_pre, b_pre, k_r, fb, hk_pre, hk_r), hbp_le, ec_all,
-        grants.kept.trans(gs_0, gs_1, gs_2, hgk01, hgk12), open_all_true.app(gs_0, gs_1, oks_1, oks_2, hgk01, hoat1, hoat2),
-        fz2, sb1_2, sb2_2, prog_env.same3(c_src, ds, top, ps, ls, m_r, m2, s3_r, henv_r),
+      +hoat12 = open_all_true.app(gs_0, gs_1, oks_1, oks_2, hgk01, hoat1, hoat2)
+      Nv.wd.at.f(16n, Nt.State -> Nt.Turn, w_st, w => t => Nt.Turn.status(w, t), _ => _ => Nt.Turn.wrong{},
+        w => f =>
+          (@+tail: List<&2, Bool> ->
+            {Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_12, tail)}) ==
+             f(Nt.State{ws2, gs2, pg2, U32.to_nat(most), tail}) : Nt.Turn}) ->
+          Sp.Inv(n, top, two, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}},
+            [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}, w], Nil{}, bank, m2) ->
+          SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
+        _ => et => _ => turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_12, hoat12, et), {==},
+        +status => et => inv =>
+          turn.after.run.code(status, fb, nf, c_src, ds, top, ps, ls, at_turn, ws2, gs2, pg2,
+            Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}, bank, x, rs,
+            cfg0, Md.Steps(k_r, cfg_r, most), m2, pc9, kc9, gs_0, gs_2, qs, most,
+            k_all, b_all, oks_12, ws_0, gs_0_r, pg_0, htop5, hgs2, hpg2, hpl_turn,
+            Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m_r, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_r, hbl_turn_r),
+            le.add(k_pre, b_pre, k_r, fb, hk_pre, hk_r), hbp_le, ec_all,
+            grants.kept.trans(gs_0, gs_1, gs_2, hgk01, hgk12), hoat12,
+            fz2, sb1_2, sb2_2, prog_env.same3(c_src, ds, top, ps, ls, m_r, m2, s3_r, henv_r),
+            et, r5_2, inv, Bl.block.same3(Tu.Turn.tail(), Re.Nums{ps, ls}, m_r, m2, pc9, kc9, s3_r, hbl9_r), hat2,
+            +r => +rest => +q_out => +m3 => +cfg3 => +ers => he3 => hb3 => hs3 => ha3 =>
+              next_turn(r)(rest)(q_out)(ws2)(gs2)(pg2)(m3)(gs_2)(cfg3)(ers)(he3)(hb3)(hs3)(ha3)))(
         +tail => Equal.trans(Nt.Turn,
           Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_12, tail)}),
           Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_1, List.append(&2, Bool, oks_2, tail))}),
@@ -2518,10 +2235,7 @@ def turn.after.run.call(+fb: Nat,
             Equal.cong(Nt.Res, Nt.Turn, r => Nt.Turn.then(r, st => t3 => Nt.Turn.status(st, t3)),
               Nt.Ins.run(nf, body_run, [Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}],
                 Nt.State{Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0), gs1, pg1, U32.to_nat(most), List.append(&2, Bool, oks_2, tail)}, fs),
-              Nt.Res.ret{w_st, Nt.State{ws2, gs2, pg2, U32.to_nat(most), tail}}, f_run_eq(tail)))),
-        r5_2, hinv2, Bl.block.same3(Tu.Turn.tail(), Re.Nums{ps, ls}, m_r, m2, pc9, kc9, s3_r, hbl9_r), hat2,
-        +r => +rest => +q_out => +m3 => +cfg3 => +ers => he3 => hb3 => hs3 => ha3 =>
-          next_turn(r)(rest)(q_out)(ws2)(gs2)(pg2)(m3)(gs_2)(cfg3)(ers)(he3)(hb3)(hs3)(ha3))
+              Nt.Res.ret{w_st, Nt.State{ws2, gs2, pg2, U32.to_nat(most), tail}}, f_run_eq(tail)))))(hinv2)
 
 # Helper: splitting `Nat.is_lt(1n, a) && Mem.has_bytes(a, len, pg1)` after Rt.alloc returns Wd.adr{a}
 def gt1.split(a: Nat, h: {Nat.is_lt(1n, a) == True{} : Bool}) -> Sigma<&2, &2, Nat, a0 => {a == 2n+a0 : Nat}>:
@@ -2579,7 +2293,7 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
       +fs = Program.funs(c_src)
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
-      +hgs1 = state_inv.gs(n, top, two, ws1, gs1, pg1, U32.to_nat(most), [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{a}], Nil{}, bank, m1, most, hsi1)
+      +hgs1 = Ic.state_inv.gs8(n, top, two, ws1, gs1, pg1, U32.to_nat(most), [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{a}], Nil{}, bank, m1, most, hsi1)
       +hgt1 = K.and.l(Nat.is_lt(1n, a), Nt.Mem.has_bytes(a, List.length(&2, Word(8n), x), pg1), eok_t)
       +hhb0 = K.and.r(Nat.is_lt(1n, a), Nt.Mem.has_bytes(a, List.length(&2, Word(8n), x), pg1), eok_t)
       with.gt1(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
@@ -2674,22 +2388,34 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
     Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs),
   next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
-  match w_al hsi1 eturn:
-    case Nt.Wd.none{} +hsi1_0 et0:
+  Nv.wd.at.f2(12n, 15n, (Nat -> Nt.Turn) -> Nt.Turn, w_al, w => f => Nt.Turn.alloced(w, f), _ => _ => Nt.Turn.wrong{},
+    w => out =>
+      StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws1, gs1, pg1, U32.to_nat(most),
+        [Nt.Wd.num{List.length(&2, Word(8n), x)}, w], Nil{}, bank, m1, most) ->
+      (@+tail: List<&2, Bool> ->
+        {Nt.Program.turn(nf, Rp.Source.program(c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_1, tail)}) ==
+         out(+a => Nt.Turn.state(Nt.State.write(Nt.State{ws1, gs1, pg1, U32.to_nat(most), tail}, a, x),
+           t2 => Nt.Turn.call(nf, Rt.Rt.run(), [Nt.Wd.adr{a}, Nt.Wd.num{List.length(&2, Word(8n), x)}], t2, Program.funs(c_src), st => t3 => Nt.Turn.status(st, t3)))) : Nt.Turn}) ->
+      Bl.Block(Tu.Turn.xs3(), Re.Nums{ps, ls}, m1, pc3, kc3) ->
+      Aw.At(cfg1, m1, pc3, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0,
+        U32.mul(2, U32.from_nat(top)), 4294967295, gs_1, Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs) ->
+      SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
+    _ => _ => et => _ => _ => turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et), {==},
+    +hsi1_0 => et0 => block => at =>
       +prog = Rp.Source.program(c_src)
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
       +vs1 : List<&2, Nt.Wd> = [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.none{}]
-      +hinv1 = state_inv.inv(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
-      +r5_1 = state_inv.r5(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
-      +hgs1 = state_inv.gs(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
+      +hinv1 = Ic.state_inv.inv(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
+      +r5_1 = Ic.state_inv.r5(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
+      +hgs1 = Ic.state_inv.gs8(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
       +tb = TurnStepBound(fb)
       +htb_le = tb.le.turns(rs, fb)
       with.oom(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
         5n, cfg1, most,
         Tu.turn.after.alloc.oom(Re.Nums{ps, ls}, top, two, Nt.State{ws1, gs1, pg1, U32.to_nat(most), Nil{}}, List.length(&2, Word(8n), x), bank,
           cfg1, m1, pc3, kc3, 4294967295, gs_1, Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs, most,
-          htop5, hgs1, r5_1, hinv1, hbl3_1, hat1),
+          htop5, hgs1, r5_1, hinv1, block, at),
         +k_o => hk_o => eo =>
           +et_nil : {Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}) == Nt.Turn.memory{} : Nt.Turn} =
             (%K.app.nil(Bool, oks_1) : {Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), _}) == Nt.Turn.memory{} : Nt.Turn}; et0(Nil{}))
@@ -2714,51 +2440,13 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                  eo,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
                    Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog),
-                   Equal.sym(Nt.End, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog), Nt.End.memory{}, e_end))))))}})))
-    case Nt.Wd.adr{+a} +hsi1_a et0:
+                   Equal.sym(Nt.End, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog), Nt.End.memory{}, e_end))))))}}))),
+    +a => +hsi1_a => et0 => block => at =>
       turn.after.alloc.write(Nat.is_lt(1n, a) && Nt.Mem.has_bytes(a, List.length(&2, Word(8n), x), pg1),
         fb, nf, c_src, exec_run, ds, top, ps, ls, at_turn, at_run, body_run, ws1, gs1, pg1, a, bank, x, rs,
         cfg0, cfg1, m1, pc3, kc3, gs_0, gs_1, qs, most, k_pre, b_pre, oks_1, ws_0, gs_0_r, pg_0,
-        hmost_lt, htop24, htop5, hlen_fit, hpl_turn, hpl_run, hfind_run, hbl_turn1, hbl3_1, hk_pre, hbp_le, ecfg,
-        hgk01, hoat1, henv1, {==}, et0, hsi1_a, hat1, next_turn)
-    case Nt.Wd.ptr{_, _, _, _} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.ctor{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.odd{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.lab{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.rfl{} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.opq{} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.nil{} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.nat{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.word{_, _} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.u32{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.fun{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.exp{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.hdr{_, _} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.fwd{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.num{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.arr{_, _, _, _} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.flat{_, _} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.slot{_, _} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
-    case Nt.Wd.raw{_} _ et0:
-      turn.after.run.wrong(fb, nf, c_src, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most, oks_1, hoat1, et0)
+        hmost_lt, htop24, htop5, hlen_fit, hpl_turn, hpl_run, hfind_run, hbl_turn1, block, hk_pre, hbp_le, ecfg,
+        hgk01, hoat1, henv1, {==}, et0, hsi1_a, at, next_turn))(hsi1)(eturn)(hbl3_1)(hat1)
 
 # Handling Rt.alloc's CallOut
 def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecFn(c_src, nf, fb),
@@ -2930,12 +2618,12 @@ def run.turn.alloc(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair: ExecPair(c_
       +fs = Program.funs(c_src)
       +n : Re.Nums = Re.Nums{ps, ls}
       +two = U32.mul(2, U32.from_nat(top))
-      +hgs = state_inv.gs(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, Nil{}, bank, m, most, hsi)
+      +hgs = Ic.state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, Nil{}, bank, m, most, hsi)
       +pc = U32.add(at_turn, 1)
       +kc = U32.add(pc, 76)
       +hlen_fit : {N.fits(32n, List.length(&2, Word(8n), x)) == True{} : Bool} =
         Equal.trans(Bool, N.fits(32n, List.length(&2, Word(8n), x)), Nt.Nat.fits(List.length(&2, Word(8n), x)), True{},
-          Equal.sym(Bool, Nt.Nat.fits(List.length(&2, Word(8n), x)), N.fits(32n, List.length(&2, Word(8n), x)), Rf.fits.u32.nat(List.length(&2, Word(8n), x))), hyes)
+          Equal.sym(Bool, Nt.Nat.fits(List.length(&2, Word(8n), x)), N.fits(32n, List.length(&2, Word(8n), x)), Wp.nat.fits.eq(List.length(&2, Word(8n), x))), hyes)
       +pc2 = U32.add(U32.add(pc, 4), 4)
       +kc2 = U32.add(U32.add(kc, 4), 0)
       +pc3 = U32.add(pc2, 4)
@@ -3117,7 +2805,7 @@ def bodies.len.at(+regs: List<&2, Nt.Wd>, +top: Nat, +c: Rp.Source) ->
     bodies.len.out(Lk.Turn.out(), Lk.Fn.turn(), 0n, Ls.Source.bodies(c), bodies.len.source(c)))
 
 def CompiledProgOf(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
-  +regs: List<&2, Nt.Wd>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +linked: List<&2, U32>) -> Data:
+  +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +linked: List<&2, U32>) -> Data:
   Sigma<&2, &2, U32, at_turn => Sigma<&2, &2, U32, at_alloc => Sigma<&2, &2, U32, at_run =>
     Sigma<&2, &2, Nt.Ins, body_alloc => Sigma<&2, &2, Nt.Ins, body_run =>
       K.P2({w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) : List<&2, Word(8n)>},
@@ -3144,11 +2832,11 @@ def CompiledProg(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>) 
                   Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
                       Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c_src)}},
                   ps, ls) : List<&2, U32>},
-                  CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked))))>>>>>
+                  CompiledProgOf(c_src, ds, w, top, ps, ls, linked))))>>>>>
 
 def with.compiled.of(A: Type, +c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
-  +regs: List<&2, Nt.Wd>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +linked: List<&2, U32>,
-  h: CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked),
+  +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +linked: List<&2, U32>,
+  h: CompiledProgOf(c_src, ds, w, top, ps, ls, linked),
   k: @+at_turn: U32 -> @+at_alloc: U32 -> @+at_run: U32 -> @+body_alloc: Nt.Ins -> @+body_run: Nt.Ins ->
     {w == Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) : List<&2, Word(8n)>} ->
     Dp.CodeFits(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)) ->
@@ -3187,7 +2875,7 @@ def with.compiled(A: Type, +c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, W
     ProgEnv(c_src, ds, top, ps, ls, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))) ->
     Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) -> A) -> A:
   (+regs, (+top, (+ps, (+ls, (+linked, (eregs, (etop, (elinked, hof)))))))) = h
-  with.compiled.of(A, c_src, ds, w, regs, top, ps, ls, linked, hof, k(regs)(top)(ps)(ls)(linked)(eregs)(etop)(elinked))
+  with.compiled.of(A, c_src, ds, w, top, ps, ls, linked, hof, k(regs)(top)(ps)(ls)(linked)(eregs)(etop)(elinked))
 
 def with.code.fits(A: Type, +code: List<&2, U32>, h: Dp.CodeFits(code),
   k: @+lim: U32 -> {lim == 1073725440 : U32} -> {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool} -> A) -> A:
@@ -3383,7 +3071,7 @@ def labels.prog.free(A: Type, +b1: Cd.Body, +b2: Cd.Body, +bs: List<&2, Cd.Body>
           Ln.BodiesLabels(bs, Re.Nums{ps, _}); hbl_bs)))
 
 def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
-  +regs: List<&2, Nt.Wd>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
+  +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
   +ps: Pl.Places, +ls: Lb.Labels, +linked: List<&2, U32>,
   +valid: {Nt.Program.is_valid(Rp.Source.program(c_src), ds) == True{} : Bool},
   eb_turn: {b_turn == Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n) : Cd.Body},
@@ -3399,21 +3087,21 @@ def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word
   hlack: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps) == False{} : Bool},
   hlfit: {Lk.Labels.fit(ls) == True{} : Bool},
   +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
-  CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked):
-  with.bodies.in.all(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
+  CompiledProgOf(c_src, ds, w, top, ps, ls, linked):
+  with.bodies.in.all(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
     Re.Nums{ps, ls}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
     link.places.free(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, ls, linked,
       Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), eps, elinked, hlen_all, hdist,
       code.drop5(U32.mul(2, U32.from_nat(top)), linked, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
         Dp.first.code(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim))),
     hb_turn => +hbin_bs =>
-      with.out.body.in(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), Lk.Turn.out(), Lk.Fn.turn(), 0n,
+      with.out.body.in(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), Lk.Turn.out(), Lk.Fn.turn(), 0n,
         Re.Nums{ps, ls}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
         (%eb_turn : Ly.BodyIn(Re.Nums{ps, ls}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), _); hb_turn),
         +at_turn => hpl_turn => hcd_turn =>
-          with.valid.funs(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), c_src, valid.funs(c_src, ds, valid),
+          with.valid.funs(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), c_src, valid.funs(c_src, ds, valid),
             +body_alloc => +hfind_alloc => +body_run => +hfind_run =>
-              with.place(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.alloc()},
+              with.place(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.alloc()},
                 body.in.place(Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc, Re.Nums{ps, ls},
                   Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
                   body.in.of.source(c_src, Re.Nums{ps, ls}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
@@ -3423,7 +3111,7 @@ def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word
                       fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.alloc()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.alloc()}, 1n, body_alloc}, hfind_alloc)),
                     hbin_bs)),
                 +at_alloc => hpl_alloc =>
-                  with.place(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.run()},
+                  with.place(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), Re.Nums{ps, ls}, Nt.Fn.rt{Rt.Rt.run()},
                     body.in.place(Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run, Re.Nums{ps, ls},
                       Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
                       body.in.of.source(c_src, Re.Nums{ps, ls}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
@@ -3433,10 +3121,10 @@ def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word
                           fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, hfind_run)),
                         hbin_bs)),
                     +at_run => hpl_run =>
-                      with.bodies.lack(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src), ps, ls,
+                      with.bodies.lack(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src), ps, ls,
                         Ln.bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, ls, hlack),
                         hbp_bs =>
-                          labels.prog.free(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
+                          labels.prog.free(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
                             ps, ls, els, hlfit,
                             hlok => hbl_bs =>
                               (at_turn, (at_alloc, (at_run, (body_alloc, (body_run,
@@ -3469,7 +3157,7 @@ def compiled.prog.mk(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
     ((%eb_boot : {linked == Lk.Bodies.link(Con{_, Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c_src)}}, ps, ls) : List<&2, U32>};
       %eb_turn : {linked == Lk.Bodies.link(Con{b_boot, Con{_, Ls.Source.bodies(c_src)}}, ps, ls) : List<&2, U32>};
       elinked),
-     compiled.prog.inner(c_src, ds, w, regs, top, b_boot, b_turn, ps, ls, linked, valid, eb_turn, eps, els, elinked,
+     compiled.prog.inner(c_src, ds, w, top, b_boot, b_turn, ps, ls, linked, valid, eb_turn, eps, els, elinked,
        (%Equal.sym(Cd.Body, b_boot, Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), eb_boot) :
           Ly.BodiesLen(Con{_, Con{b_turn, Ls.Source.bodies(c_src)}});
         %Equal.sym(Cd.Body, b_turn, Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), eb_turn) :
@@ -3692,10 +3380,10 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
           +most = Sv.Spirv.most(m)
           +hmost_lt = Dp.most.lt65536(m)
           +emost = Dp.most.to_nat(m)
-          +elen_regs : {List.length(&2, Nt.Wd, regs) == 8n : Nat} =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
-          +hgs_regs : Li.Le(List.length(&2, Nt.Wd, regs), 8n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(List.length(&2, Nt.Wd, _), 8n); {==})
+          +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
+          +hgs_regs : Li.Le(Nv.Wds.length(regs), 8n) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==})
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, ls}); Bt.start.regs.ok(Re.Nums{ps, ls}))
           with.code.fits(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
@@ -3848,10 +3536,10 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
           +groups = U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
           +k_max = Nat.add(48n, TurnsBound(rs, fb))
           +f = Lw.Bound(k_max, groups)
-          +elen_regs : {List.length(&2, Nt.Wd, regs) == 8n : Nat} =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
-          +hgs_regs : Li.Le(List.length(&2, Nt.Wd, regs), 8n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(List.length(&2, Nt.Wd, _), 8n); {==})
+          +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
+          +hgs_regs : Li.Le(Nv.Wds.length(regs), 8n) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==})
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, ls}); Bt.start.regs.ok(Re.Nums{ps, ls}))
           with.code.fits(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, turns, k, order), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
@@ -4104,8 +3792,8 @@ def run.enough.branch(has33: Bool, +fb: Nat,
           +groups = U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
           +k_max = Nat.add(48n, TurnsBound(rs, fb))
           +f = Lw.Bound(k_max, groups)
-          +elen_regs : {List.length(&2, Nt.Wd, regs) == 8n : Nat} =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
+          +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, ls}); Bt.start.regs.ok(Re.Nums{ps, ls}))
           +eshort : {Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}) == Nt.End.memory{} : Nt.End} =
@@ -4150,10 +3838,10 @@ def run.enough.branch(has33: Bool, +fb: Nat,
           +groups = U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
           +k_max = Nat.add(48n, TurnsBound(rs, fb))
           +f = Lw.Bound(k_max, groups)
-          +elen_regs : {List.length(&2, Nt.Wd, regs) == 8n : Nat} =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {List.length(&2, Nt.Wd, _) == 8n : Nat}; {==})
-          +hgs_regs : Li.Le(List.length(&2, Nt.Wd, regs), 8n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(List.length(&2, Nt.Wd, _), 8n); {==})
+          +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
+          +hgs_regs : Li.Le(Nv.Wds.length(regs), 8n) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==})
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(), eregs) : Bt.AllOk(_, Re.Nums{ps, ls}); Bt.start.regs.ok(Re.Nums{ps, ls}))
           +h33_most : Li.Le(Rt.Start.pages(), U32.to_nat(most)) = (%Equal.sym(Nat, U32.to_nat(most), Ls.Pages(m), emost) : Li.Le(Rt.Start.pages(), _); h33_pg)

@@ -17,7 +17,6 @@ import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../shared/proofs/host.bend as Ho
 import ../../../../Shared/proofs/eight.bend as Ei
-import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./tag.bend as Tg
 import ./rel.bend as Re
@@ -25,6 +24,8 @@ import ./look.bend as Lk
 import ./kinds.bend as Kd
 import ./equal.bend as Eq
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../shared/proofs/fit.bend as Fit
 
 # Generic single- and double-hit Nt.Wd dispatchers for Maybe Bool
 # ---------------------------------------------------------------
@@ -75,7 +76,7 @@ def small.no(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), t: {Lk.Wd.
 
 def small.nat(+c: Nat, +f: {Nt.Nat.fits(c) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(c), 4294967295) == Bool.not(Nt.Nat.is_top(c)) : Bool}:
   %Equal.sym(Bool, Nt.Nat.is_top(c), Bool.not(Nt.Nat.fits(1n+c)), Lm.top(c, f)) : {U32.is_lt(U32.from_nat(c), 4294967295) == Bool.not(_) : Bool}
-  %Equal.sym(Bool, Bool.not(Bool.not(Nt.Nat.fits(1n+c))), Nt.Nat.fits(1n+c), U.not.not(Nt.Nat.fits(1n+c))) : {U32.is_lt(U32.from_nat(c), 4294967295) == _ : Bool}
+  %Equal.sym(Bool, Bool.not(Bool.not(Nt.Nat.fits(1n+c))), Nt.Nat.fits(1n+c), Bo.not.not(Nt.Nat.fits(1n+c))) : {U32.is_lt(U32.from_nat(c), 4294967295) == _ : Bool}
   %Equal.sym(Bool, Nt.Nat.fits(1n+c), N.fits(32n, 1n+c), Lm.fits.eq(1n+c)) : {U32.is_lt(U32.from_nat(c), 4294967295) == _ : Bool}
   Q.below.top(c, Lm.fits(c, f))
 
@@ -108,7 +109,7 @@ def small(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(
     case Nt.Wd.nil{}: small.no(Nt.Wd.nil{}, n, m, o, {==}, b, {==}, e)
     case Nt.Wd.nat{+c}:
       (e1, _) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.nat{c}), 2064), 0), U32.is_lt(Re.Lw(n, Nt.Wd.nat{c}), 4294967295)), Bool.not(Nt.Nat.is_top(c)), b, small.nat(c, Re.fit.if(Nt.Nat.fits(c), Nt.Wd.nat{c}, Nt.Wd.nat{c}, e1)), K.some.inj(Bool, Bool.not(Nt.Nat.is_top(c)), b, e))
+      Equal.trans(Bool, Bool.and(U32.is_eq(U32.sub(Re.Hi(n, Nt.Wd.nat{c}), 2064), 0), U32.is_lt(Re.Lw(n, Nt.Wd.nat{c}), 4294967295)), Bool.not(Nt.Nat.is_top(c)), b, small.nat(c, Fit.cond(Nt.Nat.fits(c), Nt.Wd.nat{c}, Nt.Wd.nat{c}, e1)), K.some.inj(Bool, Bool.not(Nt.Nat.is_top(c)), b, e))
     case Nt.Wd.word{+c, +x0}: small.no(Nt.Wd.word{c, x0}, n, m, o, {==}, b, Kd.word.ne(c, 16, Kd.size(n, c, x0, o), {==}), e)
     case Nt.Wd.u32{+x0}: small.no(Nt.Wd.u32{x0}, n, m, o, {==}, b, {==}, e)
     case Nt.Wd.fun{+f}: small.no(Nt.Wd.fun{f}, n, m, o, {==}, b, {==}, e)
@@ -128,17 +129,17 @@ def small(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(
 
 def adr.fits(+a: Nat, -n: Nu.Nums, k: Re.Ok(n, Nt.Wd.adr{a})) -> {N.fits(32n, a) == True{} : Bool}:
   (e, _) = k
-  Lm.fits(a, Re.fit.if(Nt.Nat.fits(a), Nt.Wd.adr{a}, Nt.Wd.adr{a}, e))
+  Lm.fits(a, Fit.cond(Nt.Nat.fits(a), Nt.Wd.adr{a}, Nt.Wd.adr{a}, e))
 
 def num.fits(+a: Nat, -n: Nu.Nums, k: Re.Ok(n, Nt.Wd.num{a})) -> {N.fits(32n, a) == True{} : Bool}:
   (e, _) = k
-  Lm.fits(a, Re.fit.if(Nt.Nat.fits(a), Nt.Wd.num{a}, Nt.Wd.num{a}, e))
+  Lm.fits(a, Fit.cond(Nt.Nat.fits(a), Nt.Wd.num{a}, Nt.Wd.num{a}, e))
 
 def nat.fits(+a: Nat, -n: Nu.Nums, k: Re.Ok(n, Nt.Wd.nat{a})) -> {N.fits(32n, a) == True{} : Bool}:
   (e, _) = k
-  Lm.fits(a, Re.fit.if(Nt.Nat.fits(a), Nt.Wd.nat{a}, Nt.Wd.nat{a}, e))
+  Lm.fits(a, Fit.cond(Nt.Nat.fits(a), Nt.Wd.nat{a}, Nt.Wd.nat{a}, e))
 
-def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.eq{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
+def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.eq{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
   wd.some2(15n, 16n, x, u => Nt.Test.run(Nt.Test.eq{}, u, y), b, u => Re.Is(n, u, hx, lx) -> Re.Is(n, y, hy, ly) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, e, {==},
     +a => e1 => rx1 => ry1 => wd.some(15n, y, v => Nt.Test.run(Nt.Test.eq{}, Nt.Wd.adr{a}, v), b, v => Re.Is(n, v, hy, ly) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, e1, {==},
       +a2 => e2 => ry2 => on.is(n, Nt.Wd.adr{a}, Nt.Wd.adr{a2}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {Bool.and(U32.is_eq(u1, u2), U32.is_eq(v1, v2)) == b : Bool}, rx1, ry2,
@@ -150,7 +151,7 @@ def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32,
         kx => ky => Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.num{c}), Re.Hi(n, Nt.Wd.num{c2})), U32.is_eq(Re.Lw(n, Nt.Wd.num{c}), Re.Lw(n, Nt.Wd.num{c2}))), Nat.is_eq(c, c2), b,
           Ei.eq(0, U.U(c), c, 0, U.U(c2), c2, Ei.low(c, num.fits(c, n, kx)), Ei.low(c2, num.fits(c2, n, ky))), K.some.inj(Bool, Nat.is_eq(c, c2), b, e2))))(ry1))(rx, ry)
 
-def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.lt{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
+def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.lt{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
   wd.some2(15n, 16n, x, u => Nt.Test.run(Nt.Test.lt{}, u, y), b, u => Re.Is(n, u, hx, lx) -> Re.Is(n, y, hy, ly) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}, e, {==},
     +a => e1 => rx1 => ry1 => wd.some(15n, y, v => Nt.Test.run(Nt.Test.lt{}, Nt.Wd.adr{a}, v), b, v => Re.Is(n, v, hy, ly) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}, e1, {==},
       +a2 => e2 => ry2 => on.is(n, Nt.Wd.adr{a}, Nt.Wd.adr{a2}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {U321.Lt(u1, v1, u2, v2) == b : Bool}, rx1, ry2,

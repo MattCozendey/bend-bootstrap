@@ -13,7 +13,6 @@ import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../shared/proofs/code.bend as C
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/step.bend as S
 import ../../shared/proofs/run.bend as R
 import ../../shared/proofs/memstep.bend as Ms
@@ -71,7 +70,7 @@ def let(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt
 
 def le.first(+d: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(1n+Nat.add(d, a), Nat.add(d, Nat.add(a, Nat.add(b, 1n)))) == True{} : Bool}:
   %K.add.succ(d, a) : {Nat.is_le(_, Nat.add(d, Nat.add(a, Nat.add(b, 1n)))) == True{} : Bool}
-  K.le.mono(d, 1n+a, Nat.add(a, Nat.add(b, 1n)), (%K.add.comm(a, 1n) : {Nat.is_le(_, Nat.add(a, Nat.add(b, 1n))) == True{} : Bool}; K.le.mono(a, 1n, Nat.add(b, 1n), Co.add.r(b, 1n)) : {Nat.is_le(1n+a, Nat.add(a, Nat.add(b, 1n))) == True{} : Bool}))
+  K.le.mono(d, 1n+a, Nat.add(a, Nat.add(b, 1n)), (%K.add.comm(a, 1n) : {Nat.is_le(_, Nat.add(a, Nat.add(b, 1n))) == True{} : Bool}; K.le.mono(a, 1n, Nat.add(b, 1n), K.le.right(b, 1n)) : {Nat.is_le(1n+a, Nat.add(a, Nat.add(b, 1n))) == True{} : Bool}))
 
 def le.second(+d: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(1n+Nat.add(d, b), Nat.add(d, Nat.add(a, Nat.add(b, 1n)))) == True{} : Bool}:
   %K.add.swap(a, b, 1n) : {Nat.is_le(1n+Nat.add(d, b), Nat.add(d, _)) == True{} : Bool}

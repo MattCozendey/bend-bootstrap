@@ -332,7 +332,7 @@ def imp.true(a: Bool) -> {Lc.Imp(a, True{}) == True{} : Bool}:
       {==}
 
 def body.check(b: Bool, +p: Bool, +g: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  +e: {Lc.Cells(c, False{}) == b : Bool}, +f: {N.fits(32n, 2n+m) == True{} : Bool}, +hm: {Nat.is_lt(U32.to_nat(U32.from_nat(m)), 2n+m) == True{} : Bool}, +hj: {Nat.is_lt(U32.to_nat(U32.from_nat(1n+m)), 2n+m) == True{} : Bool}, +hs: Ex.Locals(n, Ad.Lim.at{2n+m}),
+  +e: {Lc.Cells(c, False{}) == b : Bool}, +hm: {Nat.is_lt(U32.to_nat(U32.from_nat(m)), 2n+m) == True{} : Bool}, +hj: {Nat.is_lt(U32.to_nat(U32.from_nat(1n+m)), 2n+m) == True{} : Bool}, +hs: Ex.Locals(n, Ad.Lim.at{2n+m}),
   +ll: {Nat.is_le(Lc.Last(c, n, 0n), 2n+m) == True{} : Bool}) -> Ad.Whole(Wrap(p, Inner(Em.Seen{U32.from_nat(m), b}, U32.from_nat(n), c, Me(p, g, n))), Ad.Cx{cn, ns, Ad.Lim.at{2n+m}, [[C.i64()]]}, Co.Ins.binds(c)):
   match b:
     case False{}:
@@ -352,7 +352,7 @@ def body.if(+b: Bool, +p: Bool, +g: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: Nat, +cn: V.
   +hs = {(K.le.trans(n, m, k, hn, K.le.succ(m, 1n+m, K.le.succ(m, m, K.le.refl(m)))), f) : Ex.Locals(n, Ad.Lim.at{k})}
   +ll = {(%Equal.sym(Nat, Lc.Last(c, n, 0n), m, hm) : {Nat.is_lt(_, k) == True{} : Bool}; lt : {Nat.is_lt(Lc.Last(c, n, 0n), k) == True{} : Bool}) : {Nat.is_lt(Lc.Last(c, n, 0n), k) == True{} : Bool}}
   fine.of(Wrap(p, Inner(Em.Seen{t, b}, U32.from_nat(n), c, Me(p, g, n))), l, n, k, Em.Type.words(n), cn, ns, Co.Ins.binds(c), ht, declared(m, n, hn, f),
-    body.check(b, p, g, c, n, m, cn, ns, fs, ds, d, w, h, v, e, f, Ex.has.at(m, k, lt, f), Ex.has.at(1n+m, k, K.le.lt(1n+m, k, K.le.refl(k)), f), hs, K.lt.weak(Lc.Last(c, n, 0n), k, ll)))
+    body.check(b, p, g, c, n, m, cn, ns, fs, ds, d, w, h, v, e, Ex.has.at(m, k, lt, f), Ex.has.at(1n+m, k, K.le.lt(1n+m, k, K.le.refl(k)), f), hs, K.lt.weak(Lc.Last(c, n, 0n), k, ll)))
 
 def two(+a: Nat, +b: Nat) -> {Nat.add(a, 2n+b) == 2n+Nat.add(a, b) : Nat}:
   Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), K.add.succ(a, 1n+b), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add.succ(a, b)))

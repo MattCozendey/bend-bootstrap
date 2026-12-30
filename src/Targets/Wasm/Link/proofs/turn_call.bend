@@ -6,6 +6,7 @@
 # alloc, run: the two exports.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -155,20 +156,11 @@ def asked(g: Bool, +r: Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.C
       any(r, p, fx, c0, a, o, n, cs, (Cl.small.if(Do.Holds(cs), cs, 2n, {==}, {==}, eg), (s, (List.drop(&2, Nat, cs, 1n), Cl.into(fx, c0, c1, e2, a, Nat.add(z, 2n), 0n, pre,
         Equal.trans(R.Cfg, R.Cfg.step(fx, c1), Ca.called(S.Env.top(Nil{}, cs), Ca.Callee(body, vs), Rest(), Nil{}, ls, s), e2, st, Ca.refused(S.Env.top(Nil{}, cs), Ca.Callee(body, vs), Rest(), Nil{}, ls, s, eg)), K.le.of_zero(Nat.add(z, 2n)))))))
 
-def min.le(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  match a b:
-    case 0n +b0:
-      K.le.of_zero(b0)
-    case 1n+_ 0n:
-      {==}
-    case 1n+x 1n+y:
-      min.le(x, y)
-
 # an export and any function of the runtime are few enough calls
 def depth(+u: Nat, +ds: List<&2, Nat>) -> {Nat.is_le(Nat.add(Nt.Fn.depth(Nt.Fn.rt{u}, ds), 2n), Pg.Program.frames()) == True{} : Bool}:
   +d = Nt.Fn.depth(Nt.Fn.rt{u}, ds)
   %K.add.comm(2n, d) : {Nat.is_le(_, Pg.Program.frames()) == True{} : Bool}
-  min.le(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), Nt.Call.limit()), Nt.Call.limit())
+  Mx.min.r(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), Nt.Call.limit()), Nt.Call.limit())
 
 # Native's call of the function u of the runtime with the words us
 def Native(p: Nat, u: Nat, +us: Sa.Wds(), s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:

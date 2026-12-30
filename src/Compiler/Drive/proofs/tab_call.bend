@@ -2,7 +2,10 @@
 # ========================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -34,28 +37,18 @@ def syms.snoc(e: List<&2, Dr.Sym>, +s: Dr.Sym, +kd: List<&2, Cd.Def>, +p: D.Rho(
         y => zs => i => j => Vk.con.mk(D.Sym.den(kd, p, c), D.Syms.den(kd, p, Dr.Syms.snoc(rest, s)), y, Cd.Val.snoc(zs, v), i, syms.snoc(rest, s, kd, p, zs, v, j, g)))
 
 def cost.snoc(xs: Cd.Val, +v: Cd.Val) -> W.Le(W.cost(Cd.Val.snoc(xs, v)), Nat.add(W.one(v), W.cost(xs))):
-  match xs:
-    case Cd.Val.con{+a, +b}:
-      %Equal.sym(Nat, W.cost(Cd.Val.con{a, Cd.Val.snoc(b, v)}), Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), W.entry.add(a, W.own(a), W.cost(Cd.Val.snoc(b, v)))) : W.Le(_, Nat.add(W.one(v), W.cost(Cd.Val.con{a, b})))
-      %Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))) : W.Le(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(v), _))
-      W.le.to(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(a), Nat.add(W.one(v), W.cost(b))), Nat.add(W.one(v), Nat.add(W.one(a), W.cost(b))),
-        W.le.add(W.one(a), W.one(a), W.cost(Cd.Val.snoc(b, v)), Nat.add(W.one(v), W.cost(b)), W.le.refl(W.one(a)), cost.snoc(b, v)), W.add.swap(W.one(a), W.one(v), W.cost(b)))
-    case Cd.Val.nil{}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.nil{})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.nil{}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.nil{}))))
-    case Cd.Val.lab{+k}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.lab{k})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.lab{k}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.lab{k}))))
-    case Cd.Val.rfl{}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.rfl{})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.rfl{}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.rfl{}))))
-    case Cd.Val.opq{}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.opq{})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.opq{}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.opq{}))))
-    case Cd.Val.tup{+q, +a, +b}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.tup{q, a, b})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.tup{q, a, b}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.tup{q, a, b}))))
-    case Cd.Val.fun{+d, +f, +vs}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.fun{d, f, vs})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.fun{d, f, vs}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.fun{d, f, vs}))))
-    case Cd.Val.exp{+f, +vs}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.exp{f, vs})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.exp{f, vs}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.exp{f, vs}))))
-    case Cd.Val.pap{+k, +d, +vs}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.pap{k, d, vs})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.pap{k, d, vs}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.pap{k, d, vs}))))
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => xs => @+v: Cd.Val -> W.Le(W.cost(Cd.Val.snoc(xs, v)), Nat.add(W.one(v), W.cost(xs)))),
+    ~(_ => xs => @+v: Cd.Val -> W.Le(W.one(v), Nat.add(W.one(v), W.cost(xs)))),
+    ~(_ => _ => result => result),
+    ~(_ => xs => +v => W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), Kt.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))),
+    ~(_ => +a => +b => ih => +v =>
+      (%Equal.sym(Nat, W.cost(Cd.Val.con{a, Cd.Val.snoc(b, v)}), Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), W.entry.add(a, W.own(a), W.cost(Cd.Val.snoc(b, v)))) : W.Le(_, Nat.add(W.one(v), W.cost(Cd.Val.con{a, b})));
+       %Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))) : W.Le(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(v), _));
+       W.le.to(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(a), Nat.add(W.one(v), W.cost(b))), Nat.add(W.one(v), Nat.add(W.one(a), W.cost(b))),
+       W.le.add(W.one(a), W.one(a), W.cost(Cd.Val.snoc(b, v)), Nat.add(W.one(v), W.cost(b)), W.le.refl(W.one(a)), ih(v)), W.add.swap(W.one(a), W.one(v), W.cost(b))))),
+    ~(_ => {==}), Unit{}, xs)(v)
+
 
 # The words of a call
 # -------------------
@@ -63,7 +56,7 @@ def cost.snoc(xs: Cd.Val, +v: Cd.Val) -> W.Le(W.cost(Cd.Val.snoc(xs, v)), Nat.ad
 # (v + u) + n is u + (v + n)
 
 def turn(+v: Nat, +u: Nat, +n: Nat) -> {Nat.add(Nat.add(v, u), n) == Nat.add(u, Nat.add(v, n)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(v, u), n), Nat.add(v, Nat.add(u, n)), Nat.add(u, Nat.add(v, n)), W.add.assoc(v, u, n), W.add.swap(v, u, n))
+  Equal.trans(Nat, Nat.add(Nat.add(v, u), n), Nat.add(v, Nat.add(u, n)), Nat.add(u, Nat.add(v, n)), Kt.add.assoc(v, u, n), W.add.swap(v, u, n))
 
 # what a call of u with v may take, on frames of n words
 
@@ -80,7 +73,7 @@ def most.gives(+ys: Cd.Val, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, m: 
     W.le.from(Nat.add(Nat.add(W.own(v), W.own(u)), Sp.Frames.words(kf)), Nat.add(W.own(u), Nat.add(W.own(v), Sp.Frames.words(kf))), Most(u, v, kf), turn(W.own(v), W.own(u), Sp.Frames.words(kf)), W.le.more(4n, Nat.add(W.own(u), Nat.add(W.own(v), Sp.Frames.words(kf))))))
 
 def one.le(+v: Cd.Val) -> W.Le(W.one(v), 1n+W.own(v)):
-  W.le.to(W.one(v), 1n+Nat.add(W.own(v), 0n), 1n+W.own(v), W.entry.le(v, W.own(v), 0n), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(W.own(v), 0n), W.own(v), W.add.zero(W.own(v))))
+  W.le.to(W.one(v), 1n+Nat.add(W.own(v), 0n), 1n+W.own(v), W.entry.le(v, W.own(v), 0n), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(W.own(v), 0n), W.own(v), Kt.add.zero(W.own(v))))
 
 def Calls(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -u: Cd.Val, -a: Fl.Val, -v: Cd.Val, -kf: List<&2, Cd.Frame>) -> Type:
   &t: Dr.Tpl -> &d: Bool -> R.P3({o == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way},
@@ -143,12 +136,12 @@ def args(+xs: Cd.Val) -> Nat:
   Sp.List.words(xs, 0n, W.own(xs))
 
 def two.in(+a: Nat, +b: Nat) -> {2n+Nat.add(a, b) == Nat.add(a, 2n+b) : Nat}:
-  Equal.sym(Nat, Nat.add(a, 2n+b), 2n+Nat.add(a, b), Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), W.add.succ(a, 1n+b), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(a, 1n+b), 1n+Nat.add(a, b), W.add.succ(a, b))))
+  Equal.sym(Nat, Nat.add(a, 2n+b), 2n+Nat.add(a, b), Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), Kt.add.succ(a, 1n+b), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(a, 1n+b), 1n+Nat.add(a, b), Kt.add.succ(a, b))))
 
 def args.con(+a: Cd.Val, b: Cd.Val) -> {args(Cd.Val.con{a, b}) == 2n+Nat.add(W.own(a), args(b)) : Nat}:
   match b:
     case Cd.Val.nil{}:
-      Equal.cong(Nat, Nat, i => 2n+i, W.own(a), Nat.add(W.own(a), 0n), Equal.sym(Nat, Nat.add(W.own(a), 0n), W.own(a), W.add.zero(W.own(a))))
+      Equal.cong(Nat, Nat, i => 2n+i, W.own(a), Nat.add(W.own(a), 0n), Equal.sym(Nat, Nat.add(W.own(a), 0n), W.own(a), Kt.add.zero(W.own(a))))
     case Cd.Val.con{+x, +y}:
       Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.con{x, y})), Nat.add(W.own(a), 2n+W.own(Cd.Val.con{x, y})), two.in(W.own(a), W.own(Cd.Val.con{x, y})))
     case Cd.Val.lab{+k}:
@@ -174,7 +167,7 @@ def Snoc(-s: Dr.Sym, -kd: List<&2, Cd.Def>, -p: D.Rho(), -xs: Cd.Val, -v: Cd.Val
 def snoc.end(+d: Bool, -kd: List<&2, Cd.Def>, -p: D.Rho(), +xs: Cd.Val, +v: Cd.Val, h: R.Is(D.Rho.at(p, 0n), v)) -> Snoc(Dr.Sym.con{Dr.Sym.quan(d), Dr.Sym.con{Dr.Sym.nam{0n}, Dr.Sym.nil()}}, kd, p, xs, v):
   (Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}},
     ((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(p, 0n), Some{v}, h) : R.Is(Cd.Atom.vals.con(Some{Cd.Val.lab{Cd.Name.quan(d)}}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}})), Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}); {==}),
-      ({==}, W.le.from(W.own(v), Nat.add(W.own(v), 0n), Nat.add(W.own(v), args(xs)), Equal.sym(Nat, Nat.add(W.own(v), 0n), W.own(v), W.add.zero(W.own(v))), W.le.add(W.own(v), W.own(v), 0n, args(xs), W.le.refl(W.own(v)), W.le.zero(args(xs)))))))
+      ({==}, W.le.from(W.own(v), Nat.add(W.own(v), 0n), Nat.add(W.own(v), args(xs)), Equal.sym(Nat, Nat.add(W.own(v), 0n), W.own(v), Kt.add.zero(W.own(v))), W.le.add(W.own(v), W.own(v), 0n, args(xs), W.le.refl(W.own(v)), W.le.zero(args(xs)))))))
 
 def snoc.con(-s: Dr.Sym, -t: Dr.Sym, -kd: List<&2, Cd.Def>, -p: D.Rho(), +a: Cd.Val, +b: Cd.Val, +v: Cd.Val, i: R.Is(D.Sym.den(kd, p, s), a), h: Snoc(t, kd, p, b, v)) -> Snoc(Dr.Sym.con{s, t}, kd, p, Cd.Val.con{a, b}, v):
   (+z, (e, (n, l))) = h
@@ -183,7 +176,7 @@ def snoc.con(-s: Dr.Sym, -t: Dr.Sym, -kd: List<&2, Cd.Def>, -p: D.Rho(), +a: Cd.
       (%Equal.sym(Nat, args(Cd.Val.con{a, b}), 2n+Nat.add(W.own(a), args(b)), args.con(a, b)) : W.Le(2n+Nat.add(W.own(a), W.own(z)), 2n+Nat.add(W.own(v), _));
         W.le.trans(Nat.add(W.own(a), W.own(z)), Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
           W.le.add(W.own(a), W.own(a), W.own(z), 2n+Nat.add(W.own(v), args(b)), W.le.refl(W.own(a)), l),
-          W.le.eq(Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
+          Li.eq.le(Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
             Equal.trans(Nat, Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
               Equal.sym(Nat, 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), two.in(W.own(a), Nat.add(W.own(v), args(b)))),
               Equal.trans(Nat, 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), 2n+Nat.add(W.own(v), Nat.add(W.own(a), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),

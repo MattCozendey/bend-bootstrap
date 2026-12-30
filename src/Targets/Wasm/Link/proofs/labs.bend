@@ -14,11 +14,11 @@ import ../../shared/proofs/frag.bend as Fg
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./place.bend as Pc
-import ./good.bend as Go
 import ./limit.bend as Li
 import ./uses.bend as Us
 import ../../shared/proofs/code.bend as C
 import ./low.bend as Lo
+import ../../../shared/proofs/fit.bend as Fit
 
 # Labels
 # ------
@@ -75,7 +75,7 @@ def some.fit(m: Maybe<&2, Nt.Wd>, +w: Nt.Wd, e: {Nt.Wd.fit(w) == m : Maybe<&2, N
   match m:
     case Some{+x}:
       +ee = {e : {Nt.Wd.fit(w) == Some{x} : Maybe<&2, Nt.Wd>}}
-      Equal.trans(Maybe<&2, Nt.Wd>, Nt.Wd.fit(w), Some{x}, Some{w}, ee, Equal.sym(Maybe<&2, Nt.Wd>, Some{w}, Some{x}, Go.same(w, x, ee)))
+      Equal.trans(Maybe<&2, Nt.Wd>, Nt.Wd.fit(w), Some{x}, Some{w}, ee, Equal.sym(Maybe<&2, Nt.Wd>, Some{w}, Some{x}, Fit.same(w, x, ee)))
     case None{}:
       K.ff({Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, h)
 

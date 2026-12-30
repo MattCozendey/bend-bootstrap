@@ -125,7 +125,7 @@ def range.zero(b: Bool, +cs: Lk.Changes) -> {Lk.Changes.list(Lk.Range.if(b, cs, 
     case False{}:
       {==}
 
-def pick.eq(-A: Data, b: Bool, -x: Lk.Changes, -y: Lk.Changes, -v: Lk.Changes, -w: Lk.Changes, l: {Lk.Changes.list(x) == Lk.Changes.list(v) : Changes()}, h: {Lk.Changes.list(y) == Lk.Changes.list(w) : Changes()}) ->
+def pick.eq(b: Bool, -x: Lk.Changes, -y: Lk.Changes, -v: Lk.Changes, -w: Lk.Changes, l: {Lk.Changes.list(x) == Lk.Changes.list(v) : Changes()}, h: {Lk.Changes.list(y) == Lk.Changes.list(w) : Changes()}) ->
   {Lk.Changes.list(Bool.pick(Lk.Changes, b, x, y)) == Lk.Changes.list(Bool.pick(Lk.Changes, b, v, w)) : Changes()}:
   match b:
     case True{}:
@@ -141,7 +141,7 @@ def range.succ(b: Bool, +e: Nat, +cs: Lk.Changes, +p: Nat, -lo: Lk.Changes -> Lk
     case True{}:
       {==}
     case False{}:
-      pick.eq(Unit, Nat.is_lt(p, Lk.Pages.half(e)), Cell(e, lo(Lk.Changes.lo(cs)), p), Cell(e, hi(Lk.Changes.hi(cs)), Nat.sub(p, Lk.Pages.half(e))), Cell(e, Lk.Changes.lo(cs), p), Cell(e, Lk.Changes.hi(cs), Nat.sub(p, Lk.Pages.half(e))), l, h)
+      pick.eq(Nat.is_lt(p, Lk.Pages.half(e)), Cell(e, lo(Lk.Changes.lo(cs)), p), Cell(e, hi(Lk.Changes.hi(cs)), Nat.sub(p, Lk.Pages.half(e))), Cell(e, Lk.Changes.lo(cs), p), Cell(e, Lk.Changes.hi(cs), Nat.sub(p, Lk.Pages.half(e))), l, h)
 
 def range.ch(d: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +p: Nat) -> {Ch(d, Lk.Changes.range(d, o, n, cs), p) == Ch(d, cs, p) : Changes()}:
   match d:
@@ -237,8 +237,7 @@ def leaf.funcs(n: Nat, +fs: Fns(), +a: U32, +y: Lk.Layout, +deep: Nat, +p: Nat, 
     case 1n+_:
       of.funcs(fs, Lk.Layout.places(y))
 
-def pair.leaf(b: Bool, +e: Nat, +l: Lk.Pages, +h: Lk.Pages, +p: Nat, -cs: Changes(), -ds: Changes(), -t: Lk.Pages, -u: Lk.Pages, +eb: {Nat.is_lt(p, Lk.Pages.half(e)) == b : Bool},
-  x: {b == True{} : Bool} -> {Fs(e, l, p) == Lk.Funcs.edit(cs, Lk.Pages.funcs(t)) : Fns()},
+def pair.leaf(b: Bool, +e: Nat, +l: Lk.Pages, +h: Lk.Pages, +p: Nat, -cs: Changes(), -ds: Changes(), -t: Lk.Pages, -u: Lk.Pages, x: {b == True{} : Bool} -> {Fs(e, l, p) == Lk.Funcs.edit(cs, Lk.Pages.funcs(t)) : Fns()},
   y: {b == False{} : Bool} -> {Fs(e, h, Nat.sub(p, Lk.Pages.half(e))) == Lk.Funcs.edit(ds, Lk.Pages.funcs(u)) : Fns()}) ->
   {Lk.Pages.funcs(Bool.pick(Lk.Pages, b, Leaf(e, Lk.Pages.lo(Lk.Pages.pair(l, h)), p), Leaf(e, Lk.Pages.hi(Lk.Pages.pair(l, h)), Nat.sub(p, Lk.Pages.half(e))))) ==
     Lk.Funcs.edit(Bool.pick(Changes(), b, cs, ds), Lk.Pages.funcs(Bool.pick(Lk.Pages, b, t, u))) : Fns()}:
@@ -274,8 +273,7 @@ def change.node(+e: Nat, +t: Lk.Pages, +cs: Lk.Changes, +n: Nat, +a: U32, +y: Lk
     list.pick(Nat.is_lt(p, Lk.Pages.half(e)), Cell(e, Lk.Changes.lo(cs), p), Cell(e, Lk.Changes.hi(cs), Nat.sub(p, Lk.Pages.half(e))))) :
     {Fs(1n+e, Lk.Pages.pair(Lk.Pages.change(e, Lk.Pages.lo(t), Lk.Changes.lo(cs), n, a, y, deep), Lk.Pages.change(e, Lk.Pages.hi(t), Lk.Changes.hi(cs), Nat.sub(n, Lk.Pages.half(e)), U32.add(a, U32.shln(1, e)), y, deep)), p) == Lk.Funcs.edit(_, Fs(1n+e, t, p)) : Fns()}
   pair.leaf(Nat.is_lt(p, Lk.Pages.half(e)), e, Lk.Pages.change(e, Lk.Pages.lo(t), Lk.Changes.lo(cs), n, a, y, deep), Lk.Pages.change(e, Lk.Pages.hi(t), Lk.Changes.hi(cs), Nat.sub(n, Lk.Pages.half(e)), U32.add(a, U32.shln(1, e)), y, deep), p,
-    Ch(e, Lk.Changes.lo(cs), p), Ch(e, Lk.Changes.hi(cs), Nat.sub(p, Lk.Pages.half(e))), Leaf(e, Lk.Pages.lo(t), p), Leaf(e, Lk.Pages.hi(t), Nat.sub(p, Lk.Pages.half(e))), {==},
-    b => l, b => r(rest.in(Lk.Pages.half(e), p, n, h, b)))
+    Ch(e, Lk.Changes.lo(cs), p), Ch(e, Lk.Changes.hi(cs), Nat.sub(p, Lk.Pages.half(e))), Leaf(e, Lk.Pages.lo(t), p), Leaf(e, Lk.Pages.hi(t), Nat.sub(p, Lk.Pages.half(e))), b => l, b => r(rest.in(Lk.Pages.half(e), p, n, h, b)))
 
 def change.none(d: Nat, -t: Lk.Pages, -n: Nat, -a: U32, -y: Lk.Layout, -deep: Nat, -p: Nat) -> {Fs(d, Lk.Pages.change(d, t, Lk.Changes.none{}, n, a, y, deep), p) == Fs(d, t, p) : Fns()}:
   match d:

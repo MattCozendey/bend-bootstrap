@@ -12,6 +12,48 @@ import ../../Book/proofs/view_term.bend as Vt
 # Swapped terms with terms put in
 # ===============================
 
+# Every term is a swap of itself.
+def refl(-rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Swap<rs, t, t>:
+  match t:
+    case Bk.Term.Var{+z0}:
+      Sw.Swap.var{z0, {==}, {==}}
+    case Bk.Term.Ref{+z0}:
+      Sw.Swap.ref{z0, {==}, {==}}
+    case Bk.Term.Ann{+z0, +z1}:
+      Sw.Swap.ann{z0, z0, z1, z1, refl(rs, z0), {==}, {==}}
+    case Bk.Term.Let{+z0, +z1, +z2}:
+      Sw.Swap.lett{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
+    case Bk.Term.Typ{+z0}:
+      Sw.Swap.type{Bk.Term.Typ{z0}, Bk.Term.Typ{z0}, {==}, {==}, {==}, {==}}
+    case Bk.Term.Min{+z0, +z1}:
+      Sw.Swap.min{z0, z0, z1, z1, refl(rs, z0), refl(rs, z1), {==}, {==}}
+    case Bk.Term.All{+z0, +z1, +z2}:
+      Sw.Swap.type{Bk.Term.All{z0, z1, z2}, Bk.Term.All{z0, z1, z2}, {==}, {==}, {==}, {==}}
+    case Bk.Term.Lam{+z0, +z1}:
+      Sw.Swap.lam{z0, z1, z1, refl(rs, z1), {==}, {==}}
+    case Bk.Term.App{+z0, +z1, +z2}:
+      Sw.Swap.app{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
+    case Bk.Term.Sig{+z0, +z1, +z2}:
+      Sw.Swap.type{Bk.Term.Sig{z0, z1, z2}, Bk.Term.Sig{z0, z1, z2}, {==}, {==}, {==}, {==}}
+    case Bk.Term.Tup{+z0, +z1, +z2}:
+      Sw.Swap.tup{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
+    case Bk.Term.Prj{+z0}:
+      Sw.Swap.prj{z0, z0, refl(rs, z0), {==}, {==}}
+    case Bk.Term.Enu{+z0}:
+      Sw.Swap.type{Bk.Term.Enu{z0}, Bk.Term.Enu{z0}, {==}, {==}, {==}, {==}}
+    case Bk.Term.Lab{+z0}:
+      Sw.Swap.lab{z0, {==}, {==}}
+    case Bk.Term.Mat{+z0, +z1, +z2}:
+      Sw.Swap.mat{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
+    case Bk.Term.Efq{}:
+      Sw.Swap.efq{{==}, {==}}
+    case Bk.Term.Eql{+z0, +z1, +z2}:
+      Sw.Swap.type{Bk.Term.Eql{z0, z1, z2}, Bk.Term.Eql{z0, z1, z2}, {==}, {==}, {==}, {==}}
+    case Bk.Term.Rfl{}:
+      Sw.Swap.rfl{{==}, {==}}
+    case Bk.Term.Rwt{+z0, +z1, +z2}:
+      Sw.Swap.rwt{z0, z0, z1, z1, z2, z2, refl(rs, z0), refl(rs, z2), {==}, {==}}
+
 # The arguments of a call
 # -----------------------
 
@@ -60,26 +102,15 @@ def sub.map(e: List<&2, Bk.Term>, i: Nat, -s: List<&2, Bk.Term>, -d: Nat, h: {Na
     case Con{x, _} 0n: {==}
     case Con{_, rest} 1n+j: sub.map(rest, j, s, d, h)
 
-def lt.add(i: Nat, k: Nat, -d: Nat, h: {Nat.is_lt(i, k) == True{} : Bool}) -> {Nat.is_lt(i, Nat.add(k, d)) == True{} : Bool}:
-  match i k:
-    case +i 0n: K.lt.zero({Nat.is_lt(i, d) == True{} : Bool}, i, h)
-    case 0n 1n+_: {==}
-    case 1n+j 1n+l: lt.add(j, l, d, h)
-
 def lift.low(+s: List<&2, Bk.Term>, +d: Nat, +i: Nat, h: {Nat.is_lt(i, d) == True{} : Bool}) -> {Bk.Term.Var{i} == Ev.Term.lift(s, d, i) : Bk.Term}:
   %MS.lift_eq(s, d, i) : {Bk.Term.Var{i} == _ : Bk.Term}
   %Equal.sym(Bool, Nat.is_lt(i, d), True{}, h) : {Bk.Term.Var{i} == Ev.Term.lift.at(_, i, Ev.Term.shift(Ev.Env.sub(s, Nat.sub(i, d)), d, 0n)) : Bk.Term}
   {==}
 
-def add.comm(a: Nat, +b: Nat) -> {Nat.add(a, b) == Nat.add(b, a) : Nat}:
-  match a:
-    case 0n: Equal.sym(Nat, Nat.add(b, 0n), b, K.add.zero(b))
-    case 1n+(+p): (%Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), K.add.succ(b, p)) : {1n+Nat.add(p, b) == _ : Nat}; %add.comm(p, b) : {1n+Nat.add(p, b) == 1n+_ : Nat}; {==})
-
 def fill.var(b: Bool, +i: Nat, +e: List<&2, Bk.Term>, +s: List<&2, Bk.Term>, +k: Nat, +d: Nat, +eb: {Nat.is_lt(i, k) == b : Bool}, h: {Nat.is_lt(i, Nat.add(k, List.length(&2, Bk.Term, e))) == True{} : Bool}) -> {Ev.Term.subst(Ev.Term.lift.at(b, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n)), s, Nat.add(k, d)) == Ev.Term.lift.at(b, i, Ev.Term.shift(Ev.Env.sub(Env.map(e, s, d), Nat.sub(i, k)), k, 0n)) : Bk.Term}:
   match b:
-    case True{}: Equal.sym(Bk.Term, Bk.Term.Var{i}, Ev.Term.lift(s, Nat.add(k, d), i), lift.low(s, Nat.add(k, d), i, lt.add(i, k, d, eb)))
-    case False{}: (%sub.map(e, Nat.sub(i, k), s, d, Sb.lt.less(k, i, List.length(&2, Bk.Term, e), eb, h)) : {Ev.Term.subst(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n), s, Nat.add(k, d)) == Ev.Term.shift(_, k, 0n) : Bk.Term}; %add.comm(d, k) : {Ev.Term.subst(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n), s, _) == Ev.Term.shift(Ev.Term.subst(Ev.Env.sub(e, Nat.sub(i, k)), s, d), k, 0n) : Bk.Term}; MS.subst_shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n, s, d))
+    case True{}: Equal.sym(Bk.Term, Bk.Term.Var{i}, Ev.Term.lift(s, Nat.add(k, d), i), lift.low(s, Nat.add(k, d), i, K.lt.add(i, k, d, eb)))
+    case False{}: (%sub.map(e, Nat.sub(i, k), s, d, Sb.lt.less(k, i, List.length(&2, Bk.Term, e), eb, h)) : {Ev.Term.subst(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n), s, Nat.add(k, d)) == Ev.Term.shift(_, k, 0n) : Bk.Term}; %K.add.comm(d, k) : {Ev.Term.subst(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n), s, _) == Ev.Term.shift(Ev.Term.subst(Ev.Env.sub(e, Nat.sub(i, k)), s, d), k, 0n) : Bk.Term}; MS.subst_shift(Ev.Env.sub(e, Nat.sub(i, k)), k, 0n, s, d))
 
 def fill.v(+e: List<&2, Bk.Term>, +s: List<&2, Bk.Term>, +d: Nat, +k: Nat, +i: Nat, h: {Nat.is_lt(i, Nat.add(k, List.length(&2, Bk.Term, e))) == True{} : Bool}) -> {Ev.Term.subst(Ev.Term.lift(e, k, i), s, Nat.add(k, d)) == Ev.Term.lift(Env.map(e, s, d), k, i) : Bk.Term}:
   %MS.lift_eq(e, k, i) : {Ev.Term.subst(_, s, Nat.add(k, d)) == Ev.Term.lift(Env.map(e, s, d), k, i) : Bk.Term}

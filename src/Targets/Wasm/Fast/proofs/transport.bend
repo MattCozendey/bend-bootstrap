@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Book/impl.bend as Bk
 import ../../../../Eval/impl.bend as El
 import ../../../../Program/impl.bend as Pg
@@ -60,7 +61,7 @@ def do_in(+rq: Bk.Term, +k: Bk.Term, +N: Names(),
   h: {N.known(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Ss.Session.name.do()}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{Pg.Program.name.unit()}}}}, N) == True{} : Bool}) ->
   {N.known(k, N) == True{} : Bool}:
   +b = Bool.and(N.known(k, N), True{})
-  K.and.l(N.known(k, N), True{}, K.and.r(N.known(rq, N), b, K.and.r(True{}, Bool.and(N.known(rq, N), b), h)))
+  Kt.and.l(N.known(k, N), True{}, K.and.r(N.known(rq, N), b, K.and.r(True{}, Bool.and(N.known(rq, N), b), h)))
 
 def isdo_in(-v: Bk.Term, -req: List<&2, Word(8n)>, +k: Bk.Term, +N: Names(), hv: {N.known(v, N) == True{} : Bool}, x: SE.IsDo<v, req, k>) -> {N.known(k, N) == True{} : Bool}:
   match x:
@@ -315,9 +316,9 @@ def gate_is(+ds: List<&2, Bk.Def>, +r: Sw.Rule, +more: List<&2, Sw.Rule>, o: Ope
       +D = Cl.Book.is_live(fs)
       +E = En.Book.is_short(fs)
       +g : {Bool.and(Bool.and(Bool.and(Bool.and(A, B), C), D), E) == True{} : Bool} = (%er : {F.Gate.fits(js, es, _) == True{} : Bool}; fits)
-      +g4 = K.and.l(Bool.and(Bool.and(Bool.and(A, B), C), D), E, g)
-      +g3 = K.and.l(Bool.and(Bool.and(A, B), C), D, g4)
-      +g2 = K.and.l(Bool.and(A, B), C, g3)
+      +g4 = Kt.and.l(Bool.and(Bool.and(Bool.and(A, B), C), D), E, g)
+      +g3 = Kt.and.l(Bool.and(Bool.and(A, B), C), D, g4)
+      +g2 = Kt.and.l(Bool.and(A, B), C, g3)
       +nw = then_l(Fx.Defs.are_new(es, Nm.Trie.empty{}), u => Fx.Groups.are_found(U32.from_nat(1n+p), Fx.Groups.of(es), Fx.Defs.shelf(es), ls), found)
       Gate.Is{js, es, ls, laws.pin(ds, js, es, ls, eq),
         Sw.Swapped{K.p2.fst(Cl.Defs.Typed(es, es), {Cl.Book.is_live(es) == True{} : Bool}, Br.found.typed(U32.from_nat(1n+p), es, ls, found)), K.p2.snd(Cl.Defs.Typed(es, es), {Cl.Book.is_live(es) == True{} : Bool}, Br.found.typed(U32.from_nat(1n+p), es, ls, found)),

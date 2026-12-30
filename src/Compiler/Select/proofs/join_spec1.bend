@@ -22,6 +22,7 @@ import ../../../Shared/proofs/numop.bend as No
 import ./join_base.bend as Ba
 import ./join_step.bend as St
 import ./join_ins.bend as In
+import ../../Flow/proofs/view.bend as Fv
 
 # what a constructor without a cell is
 def pair.is(+k: List<&2, Word(8n)>, +as: Y.Atms(), +g: Fl.Val, +w: Fl.Val, -Goal: Type, s: Y.Is(Sl.Sym.ctor{k, as}, g, w),
@@ -109,33 +110,12 @@ def i.data(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Na
     m => g1 => bs => j => v => data.if(Sl.Atom.is_u32(ks, Sl.Atoms.nth(bs, 0n)), p, z, h, all, G, m, env, ks, ws, e, g1, F, j, a, Sl.Atoms.nth(bs, 0n), c, ihc, Y.nth([a], e, bs, g1, 0n, v), {==}))
 
 def num.val(w: Fl.Val, h: E.T(Fl.Val.is_num(Nt.Num.u32{}, w))) -> G.Is.u32(w):
-  match w:
-    case Fl.Val.u32{+x}:
-      (x, {==})
-    case Fl.Val.nat{+x}:
-      K.ff(G.Is.u32(Fl.Val.nat{x}), h)
-    case Fl.Val.word{+x, +y}:
-      K.ff(G.Is.u32(Fl.Val.word{x, y}), h)
-    case Fl.Val.lab{+a1}:
-      K.ff(G.Is.u32(Fl.Val.lab{a1}), h)
-    case Fl.Val.rfl{}:
-      K.ff(G.Is.u32(Fl.Val.rfl{}), h)
-    case Fl.Val.opq{}:
-      K.ff(G.Is.u32(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      K.ff(G.Is.u32(Fl.Val.tup{a1, a2, a3}), h)
-    case Fl.Val.ctor{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.ctor{a1, a2}), h)
-    case Fl.Val.odd{+a1}:
-      K.ff(G.Is.u32(Fl.Val.odd{a1}), h)
-    case Fl.Val.fun{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.fun{a1, a2}), h)
-    case Fl.Val.exp{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.exp{a1, a2}), h)
-    case Fl.Val.nil{}:
-      K.ff(G.Is.u32(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.con{a1, a2}), h)
+  Fv.val.at.f(6n, Data, w,
+    it => E.T(Fl.Val.is_num(Nt.Num.u32{}, it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> G.Is.u32(it),
+    +it => h => K.ff(G.Is.u32(it), h), {==},
+    +x => h => (x, {==}))(h)
 
 def num.has(w: Fl.Val, +k: Nat, +ks: La.Ks(), +g: Fl.Val, q: {Fl.Val.at(g, k) == Some{w} : E.Mv()}, u: G.Is.u32(w), l: Y.Knowns(ks, g)) -> Y.Knowns(Con{Sl.Known.u32{k}, ks}, g):
   match u:

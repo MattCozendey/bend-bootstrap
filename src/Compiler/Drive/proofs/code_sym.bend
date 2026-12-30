@@ -7,6 +7,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
 import ../../Flat/impl.bend as Fa
@@ -121,46 +122,26 @@ def three(a: Cd.Val, b: Cd.Val, c: Cd.Val) -> Cd.Val:
   Cd.Val.con{a, two(b, c)}
 
 def append.two(xs: Cd.Val, +a: Cd.Val, +b: Cd.Val) -> {Cd.Val.append(xs, two(a, b)) == Cd.Val.snoc(Cd.Val.snoc(xs, a), b) : Cd.Val}:
-  match xs:
-    case Cd.Val.con{+y, +rest}:
-      Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, two(a, b)), Cd.Val.snoc(Cd.Val.snoc(rest, a), b), append.two(rest, a, b))
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => xs => @+a: Cd.Val -> @+b: Cd.Val -> {Cd.Val.append(xs, two(a, b)) == Cd.Val.snoc(Cd.Val.snoc(xs, a), b) : Cd.Val}),
+    ~(_ => _ => @+a: Cd.Val -> @+b: Cd.Val -> {two(a, b) == two(a, b) : Cd.Val}),
+    ~(_ => _ => result => result),
+    ~(_ => _ => +a => +b => {==}),
+    ~(_ => +y => +rest => ih => +a => +b =>
+      Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, two(a, b)), Cd.Val.snoc(Cd.Val.snoc(rest, a), b), ih(a, b))),
+    ~(_ => {==}), Unit{}, xs)(a, b)
+
 
 def append.three(xs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +c: Cd.Val) -> {Cd.Val.append(xs, three(a, b, c)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(xs, a), b), c) : Cd.Val}:
-  match xs:
-    case Cd.Val.con{+y, +rest}:
-      Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, three(a, b, c)), Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(rest, a), b), c), append.three(rest, a, b, c))
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => xs => @+a: Cd.Val -> @+b: Cd.Val -> @+c: Cd.Val -> {Cd.Val.append(xs, three(a, b, c)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(xs, a), b), c) : Cd.Val}),
+    ~(_ => _ => @+a: Cd.Val -> @+b: Cd.Val -> @+c: Cd.Val -> {three(a, b, c) == three(a, b, c) : Cd.Val}),
+    ~(_ => _ => result => result),
+    ~(_ => _ => +a => +b => +c => {==}),
+    ~(_ => +y => +rest => ih => +a => +b => +c =>
+      Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, three(a, b, c)), Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(rest, a), b), c), ih(a, b, c))),
+    ~(_ => {==}), Unit{}, xs)(a, b, c)
+
 
 def syms.one(+a: Dr.Sym, +kd: List<&2, Cd.Def>, +r: D.Rho(), +u: Cd.Val, h: R.Is(D.Sym.den(kd, r, a), u)) -> R.Is(D.Syms.den(kd, r, [a]), one(u)):
   con.mk(D.Sym.den(kd, r, a), Some{Cd.Val.nil{}}, u, Cd.Val.nil{}, h, {==})

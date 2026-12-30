@@ -22,6 +22,7 @@ import ../../shared/proofs/frag.bend as Fg
 import ./place.bend as Pc
 import ./sim_op.bend as Op
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/bools.bend as Bo
 
 # Nats
 # ----
@@ -53,7 +54,7 @@ def sum.of(+a: Nat, +c: Nat, +y: U32, +ey: {y == U32.from_nat(c) : U32}, +fa: {N
   +m = Nat.add(a, c)
   %Equal.sym(U32, y, U.U(c), ey) : K.P2({Sum.hi(a, _) == Nh(Nt.Nat.fits(m)) : U32}, {Sum.lo(a, _) == Nl(Nt.Nat.fits(m), m) : U32})
   %Equal.sym(Bool, Nt.Nat.fits(m), N.fits(32n, m), Lm.fits.eq(m)) : K.P2({Sum.hi(a, U.U(c)) == Nh(_) : U32}, {Sum.lo(a, U.U(c)) == Nl(_, m) : U32})
-  %U.not.not(N.fits(32n, m)) : K.P2({Sum.hi(a, U.U(c)) == Nh(_) : U32}, {Sum.lo(a, U.U(c)) == Nl(_, m) : U32})
+  %Bo.not.not(N.fits(32n, m)) : K.P2({Sum.hi(a, U.U(c)) == Nh(_) : U32}, {Sum.lo(a, U.U(c)) == Nl(_, m) : U32})
   %U.carry(a, c, fa, fc) : K.P2({Sum.hi(a, U.U(c)) == Nh(Bool.not(_)) : U32}, {Sum.lo(a, U.U(c)) == Nl(Bool.not(_), m) : U32})
   %U.add(a, c) : K.P2({Sum.hi(a, U.U(c)) == Nh(Bool.not(H.carry(U.U(a), U.U(c)))) : U32}, {Sum.lo(a, U.U(c)) == Bool.pick(U32, Bool.not(H.carry(U.U(a), U.U(c))), _, 4294967295) : U32})
   sum.if(H.carry(U.U(a), U.U(c)), U32.add(U.U(a), U.U(c)))
@@ -99,7 +100,7 @@ def sub.none(a: Nat, c: Nat, h: {Nat.is_le(c, a) == False{} : Bool}) -> {Nat.sub
     case 1n+p 1n+q:
       sub.none(p, q, h)
 
-def diff.if(b: Bool, +a: Nat, +c: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +e: {Nat.is_le(c, a) == b : Bool}) ->
+def diff.if(b: Bool, +a: Nat, +c: Nat, +e: {Nat.is_le(c, a) == b : Bool}) ->
   K.P2({U32.or(Bool.pick(U32, Bool.not(H.sign(Bool.pick(U32, b, 0, 4294967295))), Bool.pick(U32, b, 0, 4294967295), 0), 2064) == 2064 : U32}, {U32.or(Bool.pick(U32, Bool.not(H.sign(Bool.pick(U32, b, 0, 4294967295))), U32.sub(U32.from_nat(a), U32.from_nat(c)), 0), 0) == U32.from_nat(Nat.sub(a, c)) : U32}):
   match b:
     case True{}:
@@ -127,7 +128,7 @@ def diff(+a: Nat, +c: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(
     K.P2({U32.or(Bool.pick(U32, Bool.not(H.sign(Bool.pick(U32, Cmp.is_ge(_), 0, 4294967295))), Bool.pick(U32, Cmp.is_ge(_), 0, 4294967295), 0), 2064) == 2064 : U32}, {U32.or(Bool.pick(U32, Bool.not(H.sign(Bool.pick(U32, Cmp.is_ge(_), 0, 4294967295))), U32.sub(U32.from_nat(a), U32.from_nat(c)), 0), 0) == U32.from_nat(Nat.sub(a, c)) : U32})
   %Equal.sym(Bool, Cmp.is_ge(Nat.cmp(a, c)), Nat.is_le(c, a), ge.le(a, c)) :
     K.P2({U32.or(Bool.pick(U32, Bool.not(H.sign(Bool.pick(U32, _, 0, 4294967295))), Bool.pick(U32, _, 0, 4294967295), 0), 2064) == 2064 : U32}, {U32.or(Bool.pick(U32, Bool.not(H.sign(Bool.pick(U32, _, 0, 4294967295))), U32.sub(U32.from_nat(a), U32.from_nat(c)), 0), 0) == U32.from_nat(Nat.sub(a, c)) : U32})
-  diff.if(Nat.is_le(c, a), a, c, fa, fc, {==})
+  diff.if(Nat.is_le(c, a), a, c, {==})
 
 def nat_sub(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +c: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.nat_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2064, U32.from_nat(c)}, Con{Fg.El.w{2064, U32.from_nat(a)}, st}}, h, l, ps, 2064, U32.from_nat(Nat.sub(a, c)), st):
   Op.both(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.nat_sub{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2064, U32.from_nat(c)}, Con{Fg.El.w{2064, U32.from_nat(a)}, st}}, h, l, ps, st, Diff.hi(a, c), Diff.lo(a, c), 2064, U32.from_nat(Nat.sub(a, c)), diff(a, c, fa, fc),
@@ -137,7 +138,7 @@ def nat_sub(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +c: Nat, +fa: {N.fits(32n, a) == T
 def Prod(x: U32, y: U32) -> Word(64n):
   Word.mul(64n, H.W64(0, x), H.W64(0, y))
 
-def prod.if(b: Bool, +p: Nat, +w: Word(64n), +ew: {w == N.from(64n, p) : Word(64n)}, +g: {N.fits(64n, p) == True{} : Bool}, +e: {N.fits(32n, p) == b : Bool}) ->
+def prod.if(b: Bool, +p: Nat, +w: Word(64n), +ew: {w == N.from(64n, p) : Word(64n)}, +e: {N.fits(32n, p) == b : Bool}) ->
   K.P2({Bool.pick(U32, b, U32.or(H.hi(w), 2064), 4294967295) == Nh(b) : U32}, {Bool.pick(U32, b, U32.or(H.lo(w), 0), 4294967295) == Nl(b, p) : U32}):
   match b:
     case True{}:
@@ -157,7 +158,7 @@ def prod.of(+a: Nat, +c: Nat, +x: U32, +y: U32, +ex: {x == U32.from_nat(a) : U32
   +z = {(%Equal.sym(Word(64n), w, N.from(64n, p), ew) : {U32.is_zero(H.hi(_)) == N.fits(32n, p) : Bool}; U.hi.zero(p, g) : {U32.is_zero(H.hi(w)) == N.fits(32n, p) : Bool}) : {U32.is_zero(H.hi(w)) == N.fits(32n, p) : Bool}}
   %Equal.sym(Bool, U32.is_zero(H.hi(w)), N.fits(32n, p), z) : K.P2({Bool.pick(U32, _, U32.or(H.hi(w), 2064), 4294967295) == Nh(Nt.Nat.fits(p)) : U32}, {Bool.pick(U32, _, U32.or(H.lo(w), 0), 4294967295) == Nl(Nt.Nat.fits(p), p) : U32})
   %Equal.sym(Bool, Nt.Nat.fits(p), N.fits(32n, p), Lm.fits.eq(p)) : K.P2({Bool.pick(U32, N.fits(32n, p), U32.or(H.hi(w), 2064), 4294967295) == Nh(_) : U32}, {Bool.pick(U32, N.fits(32n, p), U32.or(H.lo(w), 0), 4294967295) == Nl(_, p) : U32})
-  prod.if(N.fits(32n, p), p, w, ew, g, {==})
+  prod.if(N.fits(32n, p), p, w, ew, {==})
 
 def low.mid(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Put.low(ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, 0, lx, st):
   Op.as(p, Em.Put.low(ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, U32.and(hx, 0), U32.and(lx, 4294967295), 0, lx, H.u32.and.zero(hx), H.u32.and.ones(lx),

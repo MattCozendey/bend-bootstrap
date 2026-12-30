@@ -7,13 +7,13 @@
 
 import Base
 import ../../../Shared/tree.bend as Tr
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/kit.bend as Kt
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flow/proof.bend as Fp
@@ -108,21 +108,9 @@ def all.to(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, +bs0: List<&2, Fl.Bloc
 # Names
 # -----
 
-def side.refl(s: Nt.Side) -> R.True(Nt.Side.is_eq(s, s)):
-  match s:
-    case Nt.Side.call{}: {==}
-    case Nt.Side.value{}: {==}
-    case Nt.Side.tree{}: {==}
-
-def fn.refl(f: Nt.Fn) -> R.True(Nt.Fn.is_eq(f, f)):
-  match f:
-    case Nt.Fn.def{+s, +k, +i}:
-      K.and.i(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(i, i), K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), side.refl(s), Np.name.refl(k)), Nu.nat.same(i))
-    case Nt.Fn.rt{+i}: Nu.nat.same(i)
-
 def tpl.at(t: Dr.Tpl, +f: Nt.Fn, -c: Fl.Code) -> R.True(Fl.Block.is_at(Dr.Tpl.block(t, f, c), f)):
   match t:
-    case Dr.Tpl{_, _, _, _}: fn.refl(f)
+    case Dr.Tpl{_, _, _, _}: Same.fn.refl(f)
 
 def made.at(-b: Fl.Block, +u: Nat, +t: Dr.Tpl, +o: Nt.Home, -d: Cd.Def, -ns: Dr.Infos, -lo: Nat, -w: Dr.World, m: W.Block.made(b, u, t, Dr.Ctx{o, d, ns}, lo, w)) -> R.True(Fl.Block.is_at(b, Nt.Home.fn(o, u))):
   match m:
@@ -350,7 +338,7 @@ def Entry.good(r: Dr.Blocks, -o: Nt.Home, -n: Nat) -> Data:
     case Dr.Blocks{None{}, _, _}: Unit
 
 def entry.one(+f: Nt.Fn, +n: Nat, -c: Fl.Code, +m: Nat, e: {n == m : Nat}) -> R.True(Fs.Block.takes(Fl.Block.find([Fl.Block{f, Fl.Way.run{}, n, c}], f), m)):
-  %Equal.sym(Bool, Nt.Fn.is_eq(f, f), True{}, fn.refl(f)) : R.True(Fs.Block.takes(Fl.Block.find.if(_, Fl.Block{f, Fl.Way.run{}, n, c}, u => None{}), m))
+  %Equal.sym(Bool, Nt.Fn.is_eq(f, f), True{}, Same.fn.refl(f)) : R.True(Fs.Block.takes(Fl.Block.find.if(_, Fl.Block{f, Fl.Way.run{}, n, c}, u => None{}), m))
   %e : R.True(Nat.is_eq(n, _))
   Nu.nat.same(n)
 
@@ -375,7 +363,7 @@ def arith.good(r: Dr.Placed, +ts: List<&2, Nt.Num>, +c: Fc.Does, +b: Dr.Body, +t
     case Dr.Placed{+u, +w}:
       match p:
         case (f, (_, e)):
-          (O.good.of(w, t0, 1n, f), ((fn.refl(Nt.Home.fn(o, 0n)), Unit{}), (guards.to(ts, 0n, Fl.Code.jump{Nt.Home.fn(o, u), Dr.Levels.of(Dr.Tab.vals(t2), 0n)}, Dr.Does.code(c, Dr.Tab.vals(t2)), Dr.Ctx{o, d, ns}, W.World.todos(w),
+          (O.good.of(w, t0, 1n, f), ((Same.fn.refl(Nt.Home.fn(o, 0n)), Unit{}), (guards.to(ts, 0n, Fl.Code.jump{Nt.Home.fn(o, u), Dr.Levels.of(Dr.Tab.vals(t2), 0n)}, Dr.Does.code(c, Dr.Tab.vals(t2)), Dr.Ctx{o, d, ns}, W.World.todos(w),
             (True{}, (u, (Dr.Tpl{Fl.Way.run{}, b, t2, sl}, ({==}, (e, levels.takes(b, t2, sl)))))), does.to(c, Dr.Tab.vals(t2), Dr.Ctx{o, d, ns}, W.World.todos(w))), Unit{})))
 
 def arith.entry(r: Dr.Placed, -ts: List<&2, Nt.Num>, -c: Fc.Does, +n: Nat, +o: Nt.Home, -d: Cd.Def, -ns: Dr.Infos, -h: Dr.Chooser, +m: Nat, e: {n == m : Nat}) -> Entry.good(Dr.Arith.worker(r, ts, c, Dr.Ctx{o, d, ns}, n, h), o, m):
@@ -416,7 +404,7 @@ def loop.block(r2: Dr.Placed, +u: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Boo
         case (+f, (g, ev)):
           +n = List.length(&2, Bool, as)
           +e2 = {G.find.more(w1, w, 1n, u, Dr.Loop.tpl(k, as, ks), g, O.good.down(w, t0, 1n, O.good.of(w, t0, 1n, f)), eu) : {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, as, ks)} : Maybe<&2, Dr.Tpl>}}
-          (O.good.of(w, t0, 1n, f), ((fn.refl(Nt.Home.fn(o, 0n)), Unit{}), (kinds.to(ks, 0n, Fl.Code.jump{Nt.Home.fn(o, v), Dr.Levels.of(n, 0n)}, Fl.Code.jump{Nt.Home.fn(o, u), Dr.Levels.of(n, 0n)}, Dr.Ctx{o, d, ns}, W.World.todos(w),
+          (O.good.of(w, t0, 1n, f), ((Same.fn.refl(Nt.Home.fn(o, 0n)), Unit{}), (kinds.to(ks, 0n, Fl.Code.jump{Nt.Home.fn(o, v), Dr.Levels.of(n, 0n)}, Fl.Code.jump{Nt.Home.fn(o, u), Dr.Levels.of(n, 0n)}, Dr.Ctx{o, d, ns}, W.World.todos(w),
             (True{}, (v, (Dr.Loop.plain(k, as), ({==}, (ev, takes.vals(Dr.Body.args{k, Dr.Args.zip(as, Dr.Sym.nams(n, 0n))}, Dr.Tab.args(n), True{}, n, entry.vals(as))))))),
             (True{}, (u, (Dr.Loop.tpl(k, as, ks), ({==}, (e2, tpl.takes.n(k, as, ks, n, e))))))), Unit{})))
 
@@ -730,7 +718,7 @@ def own.takes(-cx: Dr.Ctx, -k: List<&2, Word(8n)>, i: Fc.Info, +as: List<&2, Fl.
 def last.good(+x: Bool, +i: Nat, +k: List<&2, Word(8n)>, +d: Cd.Def, +ns: Dr.Infos, +bs: List<&2, Fl.Block>, -w: Dr.World, -h: Dr.Chooser, -t0: Dr.Tpl, -lo: Nat, +j: Fc.Info, +e: {1n+i == lo : Nat}, a: {Dr.Ctx.info(Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, k) == Some{j} : Maybe<&2, Fc.Info>},
   b: {List.length(&2, Bool, Dr.Info.ds(j)) == lo : Nat}, f: W.World.fits(Dr.World.plain(w, None{}), t0, lo), g: L.Down(bs, Nt.Home.def{Nt.Side.value{}, k}, i), c: Blocks.to(bs, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, W.World.todos(w))) ->
   First.good(Dr.Blocks{Some{Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{x}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}}, w, h}, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, t0, lo, Nt.Home.def{Nt.Side.value{}, k}):
-  (f, ((%e : L.Down(Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{x}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}, Nt.Home.def{Nt.Side.value{}, k}, _); (fn.refl(Nt.Fn.value(k, i)), g)),
+  (f, ((%e : L.Down(Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{x}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}, Nt.Home.def{Nt.Side.value{}, k}, _); (Same.fn.refl(Nt.Fn.value(k, i)), g)),
     ((False{}, (k, ({==}, own.takes(Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, d, ns}, k, j, Fa.Vals.atoms(i), lo, a, b, Equal.trans(Nat, List.length(&2, Fl.Atom, Fa.Vals.atoms(i)), 1n+i, lo, levels.length(i, 1n), e))))), c)))
 
 # the functions that the def k is with its first arguments, from the first i ones on

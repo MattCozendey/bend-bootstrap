@@ -5,6 +5,7 @@
 # out names nothing (Rc.Op.is_plain).
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -13,7 +14,6 @@ import ../../Recode/impl.bend as Rc
 import ../../Recode/proofs/eq.bend as Q
 import ../../Recode/proofs/is.bend as Is
 import ../../Recode/proofs/shape.bend as Sh
-import ../../Select/impl.bend as Sl
 import ../../Select/proofs/join_sym.bend as Y
 import ./kit.bend as K
 import ./walk_sel.bend as S
@@ -41,7 +41,7 @@ def atoms(+ls: Rc.Levels(), as: Y.Atms(), bs: Y.Atms(), +s: Nt.Side, +k: Fun.Nam
     case Nil{} Nil{}:
       h
     case Con{+a, +r} Con{+b, +q}:
-      Boo.or.map(S.Atom.has(a, s, k), S.Atoms.has(r, s, k), S.Atom.has(b, s, k), S.Atoms.has(q, s, k), h, x => atom(ls, a, b, s, k, K.and.l(Rc.Atom.is(ls, a, b), Rc.Atoms.are(ls, r, q), t), x), x => atoms(ls, r, q, s, k, K.and.r(Rc.Atom.is(ls, a, b), Rc.Atoms.are(ls, r, q), t), x))
+      Boo.or.map(S.Atom.has(a, s, k), S.Atoms.has(r, s, k), S.Atom.has(b, s, k), S.Atoms.has(q, s, k), h, x => atom(ls, a, b, s, k, Kt.and.l(Rc.Atom.is(ls, a, b), Rc.Atoms.are(ls, r, q), t), x), x => atoms(ls, r, q, s, k, K.and.r(Rc.Atom.is(ls, a, b), Rc.Atoms.are(ls, r, q), t), x))
     case Nil{} Con{+b, +q}:
       K.ff(Boo.True(S.Atoms.has(Con{b, q}, s, k)), t)
     case Con{+a, +r} Nil{}:
@@ -52,10 +52,10 @@ def fn(+f: Nt.Fn, +g: Nt.Fn, +s: Nt.Side, +k: Fun.Name(), t: Q.T(Nt.Fn.is_eq(f, 
   h
 
 def atom.two(+ls: Rc.Levels(), +a: Fl.Atom, +b: Fl.Atom, +a1: Fl.Atom, +b1: Fl.Atom, +s: Nt.Side, +k: Fun.Name(), +t: Q.T(Rc.Atom.is(ls, a, a1) && Rc.Atom.is(ls, b, b1)), h: Boo.True(Bool.or(S.Atom.has(a, s, k), S.Atom.has(b, s, k)))) -> Boo.True(Bool.or(S.Atom.has(a1, s, k), S.Atom.has(b1, s, k))):
-  Boo.or.map(S.Atom.has(a, s, k), S.Atom.has(b, s, k), S.Atom.has(a1, s, k), S.Atom.has(b1, s, k), h, x => atom(ls, a, a1, s, k, K.and.l(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1), t), x), x => atom(ls, b, b1, s, k, K.and.r(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1), t), x))
+  Boo.or.map(S.Atom.has(a, s, k), S.Atom.has(b, s, k), S.Atom.has(a1, s, k), S.Atom.has(b1, s, k), h, x => atom(ls, a, a1, s, k, Kt.and.l(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1), t), x), x => atom(ls, b, b1, s, k, K.and.r(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1), t), x))
 
 def fn.atoms(+ls: Rc.Levels(), +f: Nt.Fn, +l: Y.Atms(), +f1: Nt.Fn, +l1: Y.Atms(), +s: Nt.Side, +k: Fun.Name(), +t: Q.T(Nt.Fn.is_eq(f, f1) && Rc.Atoms.are(ls, l, l1)), h: Boo.True(Bool.or(Fun.Fn.is(f, s, k), S.Atoms.has(l, s, k)))) -> Boo.True(Bool.or(Fun.Fn.is(f1, s, k), S.Atoms.has(l1, s, k))):
-  Boo.or.map(Fun.Fn.is(f, s, k), S.Atoms.has(l, s, k), Fun.Fn.is(f1, s, k), S.Atoms.has(l1, s, k), h, x => fn(f, f1, s, k, K.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t), x), x => atoms(ls, l, l1, s, k, K.and.r(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t), x))
+  Boo.or.map(Fun.Fn.is(f, s, k), S.Atoms.has(l, s, k), Fun.Fn.is(f1, s, k), S.Atoms.has(l1, s, k), h, x => fn(f, f1, s, k, Kt.and.l(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t), x), x => atoms(ls, l, l1, s, k, K.and.r(Nt.Fn.is_eq(f, f1), Rc.Atoms.are(ls, l, l1), t), x))
 
 def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.T(Rc.Op.is(ls, o, p)), h: Boo.True(S.Op.has(o, s, k))) -> Boo.True(S.Op.has(p, s, k)):
   Vf.op.diag(o, p, o0 => p0 => Rc.Op.is(ls, o0, p0), o0 => p0 => Boo.True(S.Op.has(o0, s, k)) -> Boo.True(S.Op.has(p0, s, k)), t, {==},
@@ -104,7 +104,7 @@ def atom.plain(a: Fl.Atom, +s: Nt.Side, +k: Fun.Name(), -G: Type, t: Q.T(Rc.Atom
 def op.plain(o: Fl.Op, +s: Nt.Side, +k: Fun.Name(), -G: Data, +t: Q.T(Rc.Op.is_plain(o)), h: Boo.True(S.Op.has(o, s, k))) -> G:
   Vf.op.at2(5n, 6n, o, Rc.Op.is_plain, u => Boo.True(S.Op.has(u, s, k)) -> G, t, {==},
     _ => _ => _ => _ => h0 => K.ff(G, h0),
-    _ => _ => _ => +x => +y => +t0 => h0 => Boo.or.case(S.Atom.has(x, s, k), S.Atom.has(y, s, k), G, h0, q => atom.plain(x, s, k, G, K.and.l(Rc.Atom.is_plain(x), Rc.Atom.is_plain(y), t0), q), q => atom.plain(y, s, k, G, K.and.r(Rc.Atom.is_plain(x), Rc.Atom.is_plain(y), t0), q)))(h)
+    _ => _ => _ => +x => +y => +t0 => h0 => Boo.or.case(S.Atom.has(x, s, k), S.Atom.has(y, s, k), G, h0, q => atom.plain(x, s, k, G, Kt.and.l(Rc.Atom.is_plain(x), Rc.Atom.is_plain(y), t0), q), q => atom.plain(y, s, k, G, K.and.r(Rc.Atom.is_plain(x), Rc.Atom.is_plain(y), t0), q)))(h)
 
 # The codes in an instruction
 # ---------------------------
@@ -220,13 +220,13 @@ def three(d: Fl.Code, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(S.Code.has(Rc.Cod
 # -----------------
 
 def sp2(+a: Bool, +b: Bool, -R: Type, +h: Q.T(a && b), k: @+ha: Q.T(a) -> Q.T(b) -> R) -> R:
-  k(K.and.l(a, b, h), K.and.r(a, b, h))
+  k(Kt.and.l(a, b, h), K.and.r(a, b, h))
 
 def sp3(+a: Bool, +b: Bool, +c: Bool, -R: Type, +h: Q.T(a && (b && c)), k: @+ha: Q.T(a) -> Q.T(b) -> Q.T(c) -> R) -> R:
-  sp2(b, c, R, K.and.r(a, b && c, h), hb => hc => k(K.and.l(a, b && c, h), hb, hc))
+  sp2(b, c, R, K.and.r(a, b && c, h), hb => hc => k(Kt.and.l(a, b && c, h), hb, hc))
 
 def sp4(+a: Bool, +b: Bool, +c: Bool, +d: Bool, -R: Type, +h: Q.T(a && (b && (c && d))), k: Q.T(a) -> Q.T(b) -> Q.T(c) -> Q.T(d) -> R) -> R:
-  sp3(b, c, d, R, K.and.r(a, b && (c && d), h), hb => hc => hd => k(K.and.l(a, b && (c && d), h), hb, hc, hd))
+  sp3(b, c, d, R, K.and.r(a, b && (c && d), h), hb => hc => hd => k(Kt.and.l(a, b && (c && d), h), hb, hc, hd))
 
 def or3(+a: Bool, +b: Bool, +c: Bool, -R: Data, h: Boo.True(Bool.or(a, Bool.or(b, c))), fa: Boo.True(a) -> R, fb: Boo.True(b) -> R, fc: Boo.True(c) -> R) -> R:
   Boo.or.case(a, Bool.or(b, c), R, h, fa, y => Boo.or.case(b, c, R, y, fb, fc))
@@ -263,13 +263,13 @@ def u.rfl(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +s: Nt.Side, +k: Fun.Name(
   Is.rfl(d0, ls, a, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +c2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), S.Code.has(c2, s, k), atom(ls, a, a1, s, k, t0, g)))(g)
 
 def u.mat(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +j2: List<&2, Word(8n)>, +s: Nt.Side, +k: Fun.Name(), h: Q.T(Rc.Is.mat(ls, a, j2, d0)), g: Boo.True(S.Atom.has(a, s, k))) -> Boo.True(S.Code.has(d0, s, k)):
-  Is.mat(d0, ls, a, j2, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +k1 => +c2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), S.Code.has(d2, s, k)), atom(ls, a, a1, s, k, K.and.l(Rc.Atom.is(ls, a, a1), Sd.Name.is_eq(j2, k1), t0), g)))(g)
+  Is.mat(d0, ls, a, j2, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +k1 => +c2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), S.Code.has(d2, s, k)), atom(ls, a, a1, s, k, Kt.and.l(Rc.Atom.is(ls, a, a1), Sd.Name.is_eq(j2, k1), t0), g)))(g)
 
 def u.norm(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +s: Nt.Side, +k: Fun.Name(), h: Q.T(Rc.Is.norm(ls, a, d0)), g: Boo.True(S.Atom.has(a, s, k))) -> Boo.True(S.Code.has(d0, s, k)):
   Is.norm(d0, ls, a, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +c2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), S.Code.has(c2, s, k), atom(ls, a, a1, s, k, t0, g)))(g)
 
 def u.arm(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +j2: List<&2, Word(8n)>, +n0: Nat, +s: Nt.Side, +k: Fun.Name(), h: Q.T(Rc.Is.arm(ls, a, j2, n0, d0)), g: Boo.True(S.Atom.has(a, s, k))) -> Boo.True(S.Code.has(d0, s, k)):
-  Is.arm(d0, ls, a, j2, n0, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +k1 => +n01 => +c2 => +o2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), Bool.or(S.Code.has(o2, s, k), S.Code.has(d2, s, k))), atom(ls, a, a1, s, k, K.and.l(Rc.Atom.is(ls, a, a1), Sd.Name.is_eq(j2, k1) && (Nat.is_eq(n0, n01)), t0), g)))(g)
+  Is.arm(d0, ls, a, j2, n0, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +k1 => +n01 => +c2 => +o2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), Bool.or(S.Code.has(o2, s, k), S.Code.has(d2, s, k))), atom(ls, a, a1, s, k, Kt.and.l(Rc.Atom.is(ls, a, a1), Sd.Name.is_eq(j2, k1) && (Nat.is_eq(n0, n01)), t0), g)))(g)
 
 def u.more(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +s: Nt.Side, +k: Fun.Name(), h: Q.T(Rc.Is.more(ls, a, d0)), g: Boo.True(S.Atom.has(a, s, k))) -> Boo.True(S.Code.has(d0, s, k)):
   Is.more(d0, ls, a, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +c2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), S.Code.has(d2, s, k)), atom(ls, a, a1, s, k, t0, g)))(g)
@@ -281,7 +281,7 @@ def u.len(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +s: Nt.Side, +k: Fun.Name(
   Is.len(d0, ls, a, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +c2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), S.Code.has(d2, s, k)), atom(ls, a, a1, s, k, t0, g)))(g)
 
 def u.at(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +b: Fl.Atom, +b2: Fl.Atom, +s: Nt.Side, +k: Fun.Name(), h: Q.T(Rc.Is.at(ls, a, b, b2, d0)), g: Boo.True(S.Atom.has(a, s, k))) -> Boo.True(S.Code.has(d0, s, k)):
-  Is.at(d0, ls, a, b, b2, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +b1 => +b21 => +c2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), S.Code.has(d2, s, k)), atom(ls, a, a1, s, k, K.and.l(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1) && Rc.Atom.is(ls, b2, b21), t0), g)))(g)
+  Is.at(d0, ls, a, b, b2, D => (@g: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +b1 => +b21 => +c2 => +d2 => +t0 => g => Boo.or.l(S.Atom.has(a1, s, k), Bool.or(S.Code.has(c2, s, k), S.Code.has(d2, s, k)), atom(ls, a, a1, s, k, Kt.and.l(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1) && Rc.Atom.is(ls, b2, b21), t0), g)))(g)
 
 def u.put(d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +b: Fl.Atom, +b2: Fl.Atom, +x: Fl.Atom, +s: Nt.Side, +k: Fun.Name(), h: Q.T(Rc.Is.put(ls, a, b, b2, x, d0)), g: Boo.True(Bool.or(S.Atom.has(a, s, k), S.Atom.has(x, s, k)))) -> Boo.True(S.Code.has(d0, s, k)):
   Is.put(d0, ls, a, b, b2, x, D => (@g: Boo.True(Bool.or(S.Atom.has(a, s, k), S.Atom.has(x, s, k))) -> Boo.True(S.Code.has(D, s, k))), h, +a1 => +b1 => +b21 => +x1 => +c2 => +d2 => +t0 => g =>
@@ -398,8 +398,8 @@ def near.last(+d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +m: Nat, +w: Rc.Wrap,
 
 def near.atom(+d0: Fl.Code, +ls: Rc.Levels(), +a: Fl.Atom, +m: Nat, +w: Rc.Wrap, +s: Nt.Side, +k: Fun.Name(), q: {Rc.Mode.near(ls, a, d0, m) == Some{w} : Maybe<&2, Rc.Wrap>}, h: Boo.True(S.Atom.has(a, s, k))) -> Boo.True(S.Code.has(d0, s, k)):
   Sh.near(d0, D => (@h: Boo.True(S.Atom.has(a, s, k)) -> Boo.True(S.Code.has(D, s, k))), ls, a, m, w, q,
-    +b => +k0 => +x => +d1 => +a2 => +f => +d2 => +t => +u => h => read.atom(b, k0, x, d1, a2, f, d2, ls, a, s, k, K.and.l(Rc.Atom.is(ls, a, b), Fl.Atom.is_nil(k0) && (Rc.Atom.is(ls, a, a2) && Rc.Atom.is_there(x, m)), t), h),
-    +b => +k0 => +x => +v0 => +d1 => +a2 => +f => +d2 => +t => +u => h => write.atom(b, k0, x, v0, d1, a2, f, d2, ls, a, s, k, K.and.l(Rc.Atom.is(ls, a, b), Fl.Atom.is_nil(k0) && (Rc.Atom.is(ls, a, a2) && (Rc.Atom.is_there(x, m) && Rc.Atom.is_there(v0, m))), t), h))(h)
+    +b => +k0 => +x => +d1 => +a2 => +f => +d2 => +t => +u => h => read.atom(b, k0, x, d1, a2, f, d2, ls, a, s, k, Kt.and.l(Rc.Atom.is(ls, a, b), Fl.Atom.is_nil(k0) && (Rc.Atom.is(ls, a, a2) && Rc.Atom.is_there(x, m)), t), h),
+    +b => +k0 => +x => +v0 => +d1 => +a2 => +f => +d2 => +t => +u => h => write.atom(b, k0, x, v0, d1, a2, f, d2, ls, a, s, k, Kt.and.l(Rc.Atom.is(ls, a, b), Fl.Atom.is_nil(k0) && (Rc.Atom.is(ls, a, a2) && (Rc.Atom.is_there(x, m) && Rc.Atom.is_there(v0, m))), t), h))(h)
 
 def g.len(mo: Maybe<&2, Rc.Wrap>, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +a: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +d0: Fl.Code, +s: Nt.Side, +k: Fun.Name(), ihc: Go(c, s, k), ihd: Go(d, s, k), +q: {Rc.Mode.near(ls, a, d0, m) == mo : Maybe<&2, Rc.Wrap>}, +h: Q.T(Rc.Near.if(mo, u => Rc.Is.len(ls, a, d0) && (Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), w => Rc.Same.code(c, Rc.Mode.wrap{w}, Rc.Code.one(d0), Rc.Levels.add(ls, None{}), m, ks) && Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(Rc.Code.two(d0)), ls, m, ks))), g: Boo.True(Bool.or(S.Atom.has(a, s, k), Bool.or(S.Code.has(c, s, k), S.Code.has(d, s, k))))) -> Boo.True(S.Code.has(d0, s, k)):
   match mo:
@@ -501,14 +501,14 @@ def walk(c0: Fl.Code, t: Rc.Mode, +d0: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: 
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, +got, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       sp3(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), Boo.True(Four(d0, f9, a9, None{}, s, k)), h, hw => hc => hd =>
         or3(S.Atom.has(a, s, k), S.Code.has(c, s, k), S.Code.has(d, s, k), Boo.True(Four(d0, f9, a9, None{}, s, k)), g,
-          y => four.a(d0, f9, a9, None{}, s, k, atom(ls, a, a9, s, k, K.and.l(Rc.Atom.is(ls, a, a9), Rc.Atom.is_loc(b, n9) && Rc.Level.has(i9, b2), hw), y)),
+          y => four.a(d0, f9, a9, None{}, s, k, atom(ls, a, a9, s, k, Kt.and.l(Rc.Atom.is(ls, a, a9), Rc.Atom.is_loc(b, n9) && Rc.Level.has(i9, b2), hw), y)),
           y => four.d(d0, f9, a9, None{}, s, k, walk(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks, s, k, hc, y)),
           y => four.f(d0, f9, a9, None{}, s, k, walk(d, Rc.Mode.same{}, f9, zs, z, ks, s, k, hd, y))))
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       +w1 = {Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z} : Rc.Wrap}
       sp4(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Is.at(zs, a, b, b2, f9), Rc.Same.code(c, Rc.Mode.wrap{w1}, d0, Rc.Levels.add(ls, None{}), m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks), Boo.True(Four(d0, f9, a9, Some{v9}, s, k)), h, hw => _ => hc => hd =>
         or3(S.Atom.has(a, s, k), S.Code.has(c, s, k), S.Code.has(d, s, k), Boo.True(Four(d0, f9, a9, Some{v9}, s, k)), g,
-          y => four.a(d0, f9, a9, Some{v9}, s, k, atom(ls, a, a9, s, k, K.and.l(Rc.Atom.is(ls, a, a9), Rc.Atom.is_loc(b, n9) && Rc.Level.has(i9, b2), hw), y)),
+          y => four.a(d0, f9, a9, Some{v9}, s, k, atom(ls, a, a9, s, k, Kt.and.l(Rc.Atom.is(ls, a, a9), Rc.Atom.is_loc(b, n9) && Rc.Level.has(i9, b2), hw), y)),
           y => four.sub(d0, f9, a9, Some{v9}, s, k, walk(c, Rc.Mode.wrap{w1}, d0, Rc.Levels.add(ls, None{}), m, ks, s, k, hc, y)),
           y => four.f(d0, f9, a9, Some{v9}, s, k, two(f9, s, k, walk(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks, s, k, hd, y)))))
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
@@ -523,7 +523,7 @@ def walk(c0: Fl.Code, t: Rc.Mode, +d0: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: 
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       sp4(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Atom.is(ls, x, v9), Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), Boo.True(Four(d0, f9, a9, Some{v9}, s, k)), h, hw => hx => hc => hd =>
         or4(S.Atom.has(a, s, k), S.Atom.has(x, s, k), S.Code.has(c, s, k), S.Code.has(d, s, k), Boo.True(Four(d0, f9, a9, Some{v9}, s, k)), g,
-          y => four.a(d0, f9, a9, Some{v9}, s, k, atom(ls, a, a9, s, k, K.and.l(Rc.Atom.is(ls, a, a9), Rc.Atom.is_loc(b, n9) && Rc.Level.has(i9, b2), hw), y)),
+          y => four.a(d0, f9, a9, Some{v9}, s, k, atom(ls, a, a9, s, k, Kt.and.l(Rc.Atom.is(ls, a, a9), Rc.Atom.is_loc(b, n9) && Rc.Level.has(i9, b2), hw), y)),
           y => four.v(d0, f9, a9, Some{v9}, s, k, atom(ls, x, v9, s, k, hx, y)),
           y => four.d(d0, f9, a9, Some{v9}, s, k, walk(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks, s, k, hc, y)),
           y => four.f(d0, f9, a9, Some{v9}, s, k, walk(d, Rc.Mode.same{}, f9, zs, z, ks, s, k, hd, y))))

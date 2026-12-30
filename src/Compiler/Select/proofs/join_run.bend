@@ -18,6 +18,7 @@ import ./walk_wrong.bend as Wr
 import ./join_env.bend as E
 import ./join_sym.bend as Y
 import ./join_got.bend as G
+import ../../Flow/proofs/view.bend as Fv
 
 def Bs() -> Data:
   List<&2, Fl.Block>
@@ -32,15 +33,15 @@ def Wrong(+p: Fs.Prog, +s: Fl.Step) -> Data:
 def Block.joined(+h: Nt.Home, +all: Bs(), +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code) -> Fl.Code:
   Sl.Walk.code(Sl.Walk.of(h, all, Fl.Block{f, w, n, c}), Sl.Code.join(Sl.Join.limit(), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all))
 
-# s starts a block of p and t the same block joined
-def Entry(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
-  Hp.Ex(Nt.Home, +h => Hp.Ex(Bs(), +all => Hp.Ex(Fl.Block, +b => Hp.Ex(Fl.Val, +vs => Hp.Ex(Y.Frs(), +F => At(p, h, all, b, vs, F, s, t))))))
-
 def At(+p: Fs.Prog, +h: Nt.Home, +all: Bs(), b: Fl.Block, +vs: Fl.Val, +F: Y.Frs(), +s: Fl.Step, +t: Fl.Step) -> Data:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
       K.P2(Js.In(p, h, all), K.P2({Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{f, w, n, c}} : Maybe<&2, Fl.Block>}, K.P2({n == Fl.Val.length(vs) : Nat},
         K.P2({s == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}, {t == Fl.Step.next{Fl.State{Block.joined(h, all, f, w, n, c), vs, F}} : Fl.Step}))))
+
+# s starts a block of p and t the same block joined
+def Entry(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
+  Hp.Ex(Nt.Home, +h => Hp.Ex(Bs(), +all => Hp.Ex(Fl.Block, +b => Hp.Ex(Fl.Val, +vs => Hp.Ex(Y.Frs(), +F => At(p, h, all, b, vs, F, s, t))))))
 
 def R(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
   Gc.Alt({s == t : Fl.Step}, Entry(p, s, t))
@@ -53,13 +54,6 @@ def Seg(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
 
 # Numbers
 # -------
-
-def max.zero(a: Nat) -> {Nat.max(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def le.max.l(a: Nat, b: Nat) -> E.T(Nat.is_le(a, Nat.max(a, b))):
   match a b:
@@ -248,23 +242,12 @@ def index.both(+p: Fs.Prog, +a: Fl.Atom, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&2, F
 # -----
 
 def ops.one(o: Fl.Op, +p: Fs.Prog, +s: Fl.Step, +c: Fl.Code, +g: Fl.Val, +G: Y.Frs(), +v: Fl.Val, r: {Fl.Op.run(o, g) == Some{v} : E.Mv()}, f: E.T(Fl.Op.is_fine(o, g)), y: G.Is.ctor(o), k: Seg(p, s, Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, v), G}})) -> Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}):
-  match o:
-    case Fl.Op.ctor{+x, +as}:
-      new.do(p, s, Fl.State{Fl.Code.op{Fl.Op.ctor{x, as}, c}, g, G}, {==}, f, (%Equal.sym(E.Mv(), Fl.Op.run(Fl.Op.ctor{x, as}, g), Some{v}, r) : Seg(p, s, Fl.Step.with(_, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, w), G}})); k))
-    case Fl.Op.tup{+a, +b, +d}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.tup{a, b, d}, c}, g, G}}), y)
-    case Fl.Op.con{+a, +b}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.con{a, b}, c}, g, G}}), y)
-    case Fl.Op.fun{+a, +b}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.fun{a, b}, c}, g, G}}), y)
-    case Fl.Op.exp{+a, +b}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.exp{a, b}, c}, g, G}}), y)
-    case Fl.Op.prim{+a, +b, +d}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.prim{a, b, d}, c}, g, G}}), y)
-    case Fl.Op.pick{+a, +b, +d, +x, +z}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.pick{a, b, d, x, z}, c}, g, G}}), y)
-    case Fl.Op.whole{+a}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.whole{a}, c}, g, G}}), y)
+  Fv.op.at.f(2n, Data, o,
+    it => G.Is.ctor(it),
+    _ => Empty,
+    it => result => @r: {Fl.Op.run(it, g) == Some{v} : E.Mv()} -> @f: E.T(Fl.Op.is_fine(it, g)) -> @y: result -> @k: Seg(p, s, Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, v), G}}) -> Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{it, c}, g, G}}),
+    +it => r => f => y => k => Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{it, c}, g, G}}), y), {==},
+    +x => +as => r => f => y => k => new.do(p, s, Fl.State{Fl.Code.op{Fl.Op.ctor{x, as}, c}, g, G}, {==}, f, (%Equal.sym(E.Mv(), Fl.Op.run(Fl.Op.ctor{x, as}, g), Some{v}, r) : Seg(p, s, Fl.Step.with(_, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, w), G}})); k)))(r, f, y, k)
 
 def ops(os: G.Oper(), +p: Fs.Prog, +s: Fl.Step, +c: Fl.Code, +g: Fl.Val, +G: Y.Frs(), +g1: Fl.Val, h: G.Ops(os, g, g1), k: Seg(p, s, Fl.Step.next{Fl.State{c, g1, G}})) -> Seg(p, s, Fl.Step.next{Fl.State{Sl.Ops.code(os, c), g, G}}):
   match os:

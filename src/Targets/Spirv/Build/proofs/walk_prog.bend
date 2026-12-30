@@ -108,7 +108,7 @@ def part.bodies(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: 
       %Equal.sym(Bs(), o, Sb.Obj.of(fs), Wb.obj.blocks(~Bs(), ~(gs => Sb.Obj.of(gs)), kn, s, d, o, e)) : {List.append(&2, Cd.Body, _, q) == Ls.Funs.bodies(fs, q) : Bs()}
       Equal.trans(Bs(), List.append(&2, Cd.Body, Sb.Funs.bodies(fs, Nil{}), q), Sb.Funs.bodies(fs, q), Ls.Funs.bodies(fs, q), funs.bodies.app(fs, Nil{}, q), funs.bodies.same(fs, q))
     case None{}:
-      Wb.none.some(Bs(), {List.append(&2, Cd.Body, o, Ls.Parts.bodies(Ss.Parts.native(ps), r)) == Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(None{}, Nt.Home.def{s, k}, s, kn, ps)), r) : Bs()}, o, e)
+      K.none.some(Bs(), {List.append(&2, Cd.Body, o, Ls.Parts.bodies(Ss.Parts.native(ps), r)) == Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(None{}, Nt.Home.def{s, k}, s, kn, ps)), r) : Bs()}, o, e)
 
 def seen.or(v: Wk.Seen<Bs()>) -> {Maybe.default(&2, Bs(), Wk.Seen.obj(Bs(), Some{v}), Nil{}) == S.Seen.obj(Bs(), v) : Bs()}:
   match v:
@@ -290,5 +290,3 @@ def prog.of(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +w: List<&2, Word(8n)>,
 # LAW: a compiled SPIR-V program of the book ds is that of its program with some closed homes hs
 def Spb.program.prog(n, ds, most, w, e):
   prog.of(n, ds, most, w, walk.from.subst(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), n, ds, So.runtime.eq(), walk.from(Rt.Runtime.funs.of(Rt.Layout.main()), n, ds)), e)
-
-

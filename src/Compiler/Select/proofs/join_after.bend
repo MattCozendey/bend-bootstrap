@@ -19,11 +19,9 @@ import ./join_sym.bend as Y
 import ./join_got.bend as G
 import ./join_run.bend as Rn
 import ./join_last.bend as La
-import ./join_end.bend as En
 import ./join_base.bend as Ba
 import ./walk_val.bend as W
 import ./walk_wrong.bend as Wr
-import ./walk_flow.bend as Wf
 import ./join_walk.bend as Wk
 
 def St(+c: Fl.Code, +e: Fl.Val, +F: Y.Frs()) -> Fl.State:
@@ -75,7 +73,7 @@ def runs(k: Nat, +p: Fs.Prog, s: Fl.Step, +t: Fl.Step, h: Rn.Seg(p, Fl.State.run
 def One(+y: Fl.Val, +x: Fl.Val) -> Fl.Val:
   Ba.One(W.Both(y, x))
 
-def ret.fine(+bs: Rn.Bs(), +a: Fl.Atom, +e: Fl.Val, +y: Fl.Val, +x: Fl.Val, F: Y.Frs(), +q: {Fl.Atom.val(e, a) == Some{W.Both(y, x)} : E.Mv()}) -> E.T(Fl.Ret.is_fine(e, a, F)):
+def ret.fine(+a: Fl.Atom, +e: Fl.Val, +y: Fl.Val, +x: Fl.Val, F: Y.Frs(), +q: {Fl.Atom.val(e, a) == Some{W.Both(y, x)} : E.Mv()}) -> E.T(Fl.Ret.is_fine(e, a, F)):
   match F:
     case Nil{}:
       E.term.put(e, a, W.Both(y, x), q, {==})
@@ -91,7 +89,7 @@ def fine.one(+y: Fl.Val, +x: Fl.Val, F: Y.Frs()) -> E.T(Fl.Ret.is_fine(One(y, x)
 
 def ret.step(+bs: Rn.Bs(), +a: Fl.Atom, +e: Fl.Val, +y: Fl.Val, +x: Fl.Val, +F: Y.Frs(), +q: {Fl.Atom.val(e, a) == Some{W.Both(y, x)} : E.Mv()}) -> {Fl.State.step(bs, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F)) == Fl.State.step(bs, St(Fl.Code.ret{a}, e, F)) : Fl.Step}:
   %Rn.fine.step(bs, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), fine.one(y, x, F)) : {_ == Fl.State.step(bs, St(Fl.Code.ret{a}, e, F)) : Fl.Step}
-  %Rn.fine.step(bs, St(Fl.Code.ret{a}, e, F), ret.fine(bs, a, e, y, x, F, q)) : {Fl.Step.ret(bs, W.Both(y, x), F) == _ : Fl.Step}
+  %Rn.fine.step(bs, St(Fl.Code.ret{a}, e, F), ret.fine(a, e, y, x, F, q)) : {Fl.Step.ret(bs, W.Both(y, x), F) == _ : Fl.Step}
   %Equal.sym(E.Mv(), Fl.Atom.val(e, a), Some{W.Both(y, x)}, q) : {Fl.Step.ret(bs, W.Both(y, x), F) == Fl.Step.with(_, v => Fl.Step.ret(bs, v, F)) : Fl.Step}
   {==}
 

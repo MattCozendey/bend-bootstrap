@@ -9,11 +9,12 @@ import ./subst.bend as Su
 import ./eval_job.bend as J
 import ./eval_need.bend as Ne
 import ./eval_rest.bend as Re
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Labels and pairs that a rule makes
 # ==================================
 
-def lab_is(-c: St.Ctx, -w: Mg.Rows, +k: U32, -n: Mg.Name, e: {Mg.Names.get(St.Ctx.N(c), k) == n : Mg.Name}, h: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, h2: {U32.is_lt(k, 16777216) == True{} : Bool}) -> St.Is(c, w, S.Ref.lab(k), Bk.Term.Lab{n}):
+def lab_is(-c: St.Ctx, -w: Mg.Rows, +k: U32, -n: Mg.Name, e: {Mg.Names.get(St.Ctx.N(c), k) == n : Mg.Name}, h: Bo.True(Mg.Names.has(St.Ctx.N(c), k)), h2: Bo.True(U32.is_lt(k, 16777216))) -> St.Is(c, w, S.Ref.lab(k), Bk.Term.Lab{n}):
   %e : St.Is(c, w, S.Ref.lab(k), Bk.Term.Lab{_})
   Sl.is_lab(c, w, k, h, h2)
 

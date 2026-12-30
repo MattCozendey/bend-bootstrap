@@ -189,17 +189,17 @@ def cells.in(n: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +e
 def some.inj(+a: Nt.Wd, +b: Nt.Wd, -o: Maybe<&2, Nt.Wd>, e: {o == Some{a} : Maybe<&2, Nt.Wd>}, +f: {o == Some{b} : Maybe<&2, Nt.Wd>}) -> {a == b : Nt.Wd}:
   K.some.inj(Nt.Wd, a, b, (%e : {_ == Some{b} : Maybe<&2, Nt.Wd>}; f))
 
-def cells.same(+s: Nt.State, us: List<&2, Nt.Wd>, ws: List<&2, Nt.Wd>, +a: Nat, +len: {List.length(&2, Nt.Wd, us) == List.length(&2, Nt.Wd, ws) : Nat}, h: Aw.Cells(s, us, a), k: Aw.Cells(s, ws, a)) -> {us == ws : List<&2, Nt.Wd>}:
+def cells.same(+s: Nt.State, us: List<&2, Nt.Wd>, ws: List<&2, Nt.Wd>, +a: Nat, +len: {Nv.Wds.length(us) == Nv.Wds.length(ws) : Nat}, h: Aw.Cells(s, us, a), k: Aw.Cells(s, ws, a)) -> {us == ws : List<&2, Nt.Wd>}:
   match us ws h k:
     case Nil{} Nil{} _ _:
       {==}
     case Con{+u, +us1} Con{+w, +ws1} Tuple{Tuple{_, e}, h1} Tuple{Tuple{_, f}, k1}:
       %some.inj(u, w, Aw.State.at(s, a), e, f) : {Con{u, us1} == Con{_, ws1} : List<&2, Nt.Wd>}
-      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, x => Con{u, x}, us1, ws1, cells.same(s, us1, ws1, 1n+a, K.succ.inj(List.length(&2, Nt.Wd, us1), List.length(&2, Nt.Wd, ws1), len), h1, k1))
+      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, x => Con{u, x}, us1, ws1, cells.same(s, us1, ws1, 1n+a, K.succ.inj(Nv.Wds.length(us1), Nv.Wds.length(ws1), len), h1, k1))
     case Nil{} Con{+w, +ws1} _ _:
-      K.zero.succ({Nil{} == Con{w, ws1} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, ws1), len)
+      K.zero.succ({Nil{} == Con{w, ws1} : List<&2, Nt.Wd>}, Nv.Wds.length(ws1), len)
     case Con{+u, +us1} Nil{} _ _:
-      K.zero.succ({Con{u, us1} == Nil{} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, us1), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, us1), 0n, len))
+      K.zero.succ({Con{u, us1} == Nil{} : List<&2, Nt.Wd>}, Nv.Wds.length(us1), Equal.sym(Nat, 1n+Nv.Wds.length(us1), 0n, len))
 
 # where a cell starts, and that it ends in the memory
 def Placed(+a: Nat, +n: Nat, +end: Nat) -> Data:
@@ -237,7 +237,7 @@ def old.start(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2
 
 # the words of a cell of a constructor with the trees ys
 def Found(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +k: List<&2, Word(8n)>, +n: Nat, +ds: List<&2, A.Blk>, +xs: Gc.Tree, +a: Nat) -> Data:
-  Gc.And({List.length(&2, Nt.Wd, Hp.Mem.words(n, m, a)) == n : Nat}, Gc.And(Gc.Le(1n, n), Gc.And(Placed(a, n, Gc.Regs.end(r)), Says.all(ds, xs, Hp.Mem.words(n, m, a)))))
+  Gc.And({Nv.Wds.length(Hp.Mem.words(n, m, a)) == n : Nat}, Gc.And(Gc.Le(1n, n), Gc.And(Placed(a, n, Gc.Regs.end(r)), Says.all(ds, xs, Hp.Mem.words(n, m, a)))))
 
 def num.get(x: Maybe<&2, Nt.Wd>) -> Nat:
   match x:
@@ -381,7 +381,7 @@ def Whole.cell(z: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat) -> Data:
     case Gc.Tree.cell{+t, +d, +xs}: Gc.And({t == Nt.Cell.ctor{k, n} : Nt.Cell}, Wholes(xs))
     case _: Unit
 
-def inside.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +a: Nat,
+def inside.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +a: Nat,
   +inner: Inner(Gc.Tree.cell{t, d, xs}), h: Open(y, m, r, t, d, xs, k, n, e, a)) -> Ash.Inside(Hp.State.of(m, r, g), Nt.Cell.ctor{k, n}, a):
   (+et, (_, (+ds, (len, (+some, (+pl, says)))))) = h
   +two = {L.fst(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(2n, a)}
@@ -396,18 +396,18 @@ def inside.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m
       (cells.in(n, m, r, g, end, {==}, cap, a, le1), says.values(ds, xs, Hp.Mem.words(n, m, a), ws, says))))))
 
 # no leaf is a pointer
-def leaf.sp(-G: Data, -v: Nt.Wd, -m: List<&2, Nt.Wd>, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, -t: Nt.Cell, -e: Bool, -a: Nat, +ou: Bool, h: Gc.And({v == Nt.Wd.ptr{t, e, a, ou} : Nt.Wd}, {False{} == True{} : Bool})) -> G:
+def leaf.sp(-G: Data, -v: Nt.Wd, -t: Nt.Cell, -e: Bool, -a: Nat, +ou: Bool, h: Gc.And({v == Nt.Wd.ptr{t, e, a, ou} : Nt.Wd}, {False{} == True{} : Bool})) -> G:
   (_, p) = h
   K.ff(G, p)
 
 def leaf.no(-G: Data, +v: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +t: Nt.Cell, +e: Bool, +a: Nat, +ou: Bool, h: Ah.Holds(Gc.Tree.leaf{v}, m, new, old, Nt.Wd.ptr{t, e, a, ou})) -> G:
-  leaf.sp(G, v, m, new, old, t, e, a, ou, Ah.leaf(v, m, new, old, Nt.Wd.ptr{t, e, a, ou}, h))
+  leaf.sp(G, v, t, e, a, ou, Ah.leaf(v, m, new, old, Nt.Wd.ptr{t, e, a, ou}, h))
 
 def inside.cell(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), z: Gc.Tree, u: Nt.Cell, +e: Bool, +a: Nat, +ou: Bool,
   +inner: Inner(z), +whole: Ss.T(Nd.Is.whole(z)), h: Ah.Holds(z, m, new, old, Nt.Wd.ptr{u, e, a, ou})) -> Ash.Inside(Hp.State.of(m, r, g), u, a):
   match z u inner whole h:
     case Gc.Tree.cell{+t, +d, +xs} Nt.Cell.ctor{+k, +n} in _ h0:
-      inside.of(y, fine, q, max, m, r, g, new, old, live, t, d, xs, k, n, e, a, in, open(y, fine, m, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, d, xs, k, n, e, a, ou, h0))
+      inside.of(y, q, max, m, r, g, new, old, live, t, d, xs, k, n, e, a, in, open(y, fine, m, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, d, xs, k, n, e, a, ou, h0))
     case Gc.Tree.leaf{+v} Nt.Cell.ctor{+k, +n} _ _ h0: leaf.no(Ash.Inside(Hp.State.of(m, r, g), Nt.Cell.ctor{k, n}, a), v, m, new, old, Nt.Cell.ctor{k, n}, e, a, ou, h0)
     case Gc.Tree.nil{} Nt.Cell.ctor{+k, +n} _ w0 _: K.ff(Ash.Inside(Hp.State.of(m, r, g), Nt.Cell.ctor{k, n}, a), w0)
     case Gc.Tree.con{+x, +ys} Nt.Cell.ctor{+k, +n} _ w0 _: K.ff(Ash.Inside(Hp.State.of(m, r, g), Nt.Cell.ctor{k, n}, a), w0)
@@ -456,7 +456,7 @@ def row.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Reg
   +pg = Gr.live.pages(y, q, max, r, g, new, old, live)
   +le1 = {(%pg : Gc.Le(Nat.add(n, a), _); le) : Gc.Le(Nat.add(n, a), end)}
   +us = {Hp.Mem.words(n, m, a) : List<&2, Nt.Wd>}
-  +eq = {cells.same(Hp.State.of(m, r, g), us, w, a, Equal.trans(Nat, List.length(&2, Nt.Wd, us), n, List.length(&2, Nt.Wd, w), len, Equal.sym(Nat, List.length(&2, Nt.Wd, w), n, lw)), cells.in(n, m, r, g, end, {==}, cap, a, le1), cells) : {us == w : List<&2, Nt.Wd>}}
+  +eq = {cells.same(Hp.State.of(m, r, g), us, w, a, Equal.trans(Nat, Nv.Wds.length(us), n, Nv.Wds.length(w), len, Equal.sym(Nat, Nv.Wds.length(w), n, lw)), cells.in(n, m, r, g, end, {==}, cap, a, le1), cells) : {us == w : List<&2, Nt.Wd>}}
   %Equal.sym(Nt.Cell, t, Nt.Cell.ctor{k, n}, et) : {Gc.Tree.cell{_, d, xs} == A.Row.tree(A.Sh{k, n, True{}}, w) : Gc.Tree}
   %Equal.sym(Bool, d, True{}, ed) : {Gc.Tree.cell{Nt.Cell.ctor{k, n}, _, xs} == A.Row.tree(A.Sh{k, n, True{}}, w) : Gc.Tree}
   Equal.cong(Gc.Tree, Gc.Tree, z => Gc.Tree.cell{Nt.Cell.ctor{k, n}, True{}, z}, xs, A.Row.leaves(w), says.row(ds, xs, w, (%eq : Says.all(ds, xs, _); says), sc))

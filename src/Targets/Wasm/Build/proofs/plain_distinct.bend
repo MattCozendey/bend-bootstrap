@@ -7,6 +7,8 @@
 # satisfy 8 * others <= 8 * count(rt) + 56 + size(ds).
 
 import Base
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Eval/impl.bend as El
@@ -39,7 +41,6 @@ import ../../../shared/label.bend as Slb
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
-import ../../Link/proofs/num_edit.bend as E
 import ../../../shared/proofs/label_cells.bend as La
 import ../../Link/proofs/num_first.bend as Fi
 import ./status_code.bend as Sc
@@ -350,7 +351,7 @@ def in.mem.if(b: Bool, +x: Fn.Key(), +rest: Fn.Keys(), +k: Fn.Key(), e: {Sd.Name
       %Equal.sym(Cmp, Slb.Name.cmp(x, x), EQ{}, La.name.refl(x)) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, x)) == True{} : Bool}
       {==}
     case False{}:
-      Lb.or.right(Cmp.is_eq(Slb.Name.cmp(k, x)), La.Mem(rest, k), ih(h))
+      Bo.or.r(Cmp.is_eq(Slb.Name.cmp(k, x)), La.Mem(rest, k), ih(h))
 
 def in.mem(xs: Fn.Keys(), +k: Fn.Key(), h: Fn.In(xs, k)) -> {La.Mem(xs, k) == True{} : Bool}:
   match xs:
@@ -364,14 +365,14 @@ def mem.cat.l(xs: La.Names(), +ys: La.Names(), +k: La.Name(), h: {La.Mem(xs, k) 
     case Nil{}:
       K.ff({La.Mem(ys, k) == True{} : Bool}, h)
     case Con{+x, +rest}:
-      Lb.or.map(Cmp.is_eq(Slb.Name.cmp(k, x)), La.Mem(rest, k), La.Mem(Fk.Cat(rest, ys), k), h, q => mem.cat.l(rest, ys, k, q))
+      Bo.or.map.r(Cmp.is_eq(Slb.Name.cmp(k, x)), La.Mem(rest, k), La.Mem(Fk.Cat(rest, ys), k), h, q => mem.cat.l(rest, ys, k, q))
 
 def mem.cat.r(xs: La.Names(), +ys: La.Names(), +k: La.Name(), h: {La.Mem(ys, k) == True{} : Bool}) -> {La.Mem(Fk.Cat(xs, ys), k) == True{} : Bool}:
   match xs:
     case Nil{}:
       h
     case Con{+x, +rest}:
-      Lb.or.right(Cmp.is_eq(Slb.Name.cmp(k, x)), La.Mem(Fk.Cat(rest, ys), k), mem.cat.r(rest, ys, k, h))
+      Bo.or.r(Cmp.is_eq(Slb.Name.cmp(k, x)), La.Mem(Fk.Cat(rest, ys), k), mem.cat.r(rest, ys, k, h))
 
 def cat.assoc(xs: La.Names(), +ys: La.Names(), +zs: La.Names()) -> {Fk.Cat(Fk.Cat(xs, ys), zs) == Fk.Cat(xs, Fk.Cat(ys, zs)) : La.Names()}:
   match xs:
@@ -430,7 +431,7 @@ def within.more.l(xs: La.Names(), +y: La.Name(), +ys: La.Names(), h: Lb.Within(x
       Unit{}
     case Con{+x, +rest}:
       (hx, hrest) = h
-      (Lb.or.right(Cmp.is_eq(Slb.Name.cmp(x, y)), La.Mem(ys, x), hx), within.more.l(rest, y, ys, hrest))
+      (Bo.or.r(Cmp.is_eq(Slb.Name.cmp(x, y)), La.Mem(ys, x), hx), within.more.l(rest, y, ys, hrest))
 
 def within.self(xs: La.Names()) -> Lb.Within(xs, xs):
   match xs:
@@ -450,7 +451,7 @@ def within.cat.l(xs: La.Names(), +ys: La.Names(), +zs: La.Names(), h: Lb.Within(
 def mem.within.if(b: Bool, +x: La.Name(), +rest: La.Names(), +ys: La.Names(), +k: La.Name(), eb: {Cmp.is_eq(Slb.Name.cmp(k, x)) == b : Bool}, h: {Bool.or(b, La.Mem(rest, k)) == True{} : Bool}, hx: {La.Mem(ys, x) == True{} : Bool}, ih: {La.Mem(rest, k) == True{} : Bool} -> {La.Mem(ys, k) == True{} : Bool}) -> {La.Mem(ys, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(La.Name(), k, x, O.name.eq(k, x, E.is.eq(Slb.Name.cmp(k, x), eb))) : {La.Mem(ys, _) == True{} : Bool}
+      %Equal.sym(La.Name(), k, x, O.name.eq(k, x, Wo.is_eq.cmp(Slb.Name.cmp(k, x), eb))) : {La.Mem(ys, _) == True{} : Bool}
       hx
     case False{}:
       ih(h)

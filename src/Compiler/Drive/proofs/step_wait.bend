@@ -6,6 +6,8 @@
 # with the same code does.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
@@ -57,7 +59,7 @@ def app.waits(E: D.Env) -> Waits(E, Fl.Rt.app(), Cd.Code.app{False{}, Cd.Atom.lo
 # -------------------
 
 def held.le(+a: Nat, +k: Nat) -> W.Le(2n+Nat.add(1n+Nat.add(a, 0n), k), 2n+Nat.add(1n+a, k)):
-  W.le.add(1n+Nat.add(a, 0n), 1n+a, k, k, W.le.eq(Nat.add(a, 0n), a, W.add.zero(a)), W.le.refl(k))
+  W.le.add(1n+Nat.add(a, 0n), 1n+a, k, k, Li.eq.le(Nat.add(a, 0n), a, Kt.add.zero(a)), W.le.refl(k))
 
 def when.mk(-ok: Bool, -v: Unit -> Maybe<&2, List<&2, Cd.Frame>>, -y: List<&2, Cd.Frame>, h: R.True(ok), g: {v(Unit{}) == Some{y} : Maybe<&2, List<&2, Cd.Frame>>}) -> {D.Frame.when(ok, v) == Some{y} : Maybe<&2, List<&2, Cd.Frame>>}:
   %Equal.sym(Bool, ok, True{}, h) : {D.Frame.when(_, v) == Some{y} : Maybe<&2, List<&2, Cd.Frame>>}

@@ -506,7 +506,7 @@ def flags.few(n: Nat, few: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {Nat.is_le(S
     case 13n: {==}
     case 14n: {==}
     case 15n: {==}
-    case 16n++j: Pi.no.less({Nat.is_le(Sc.Sleb.room(10n, 0, U32.or(Em.Flag.ptr(), U32.from_nat(16n+j))), 1n) == True{} : Bool}, j, few)
+    case 16n++j: K.lt.zero({Nat.is_le(Sc.Sleb.room(10n, 0, U32.or(Em.Flag.ptr(), U32.from_nat(16n+j))), 1n) == True{} : Bool}, j, few)
 
 def few.is(n: Nat, few: {Nat.is_lt(1n+n, 16n) == True{} : Bool}) -> {Nat.is_lt(n, 15n) == True{} : Bool}:
   few

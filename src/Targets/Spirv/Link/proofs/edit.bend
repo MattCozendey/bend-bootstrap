@@ -11,6 +11,8 @@
 #      and program bytes as fresh linking (Lk.Bodies.link / Spc.Code.bytes.box).
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Bls
@@ -165,44 +167,9 @@ def bodies.get.other(+t: Ed.Bodies.Tree(), +i: Nat, +j: Nat, +b: Maybe<&2, Cd.Bo
   bodies.get.other.u32(t, U32.from_nat(i), U32.from_nat(j), b, hne)
 
 # Nat.max algebra for MonTree measure == Lk.Bodies.top
-def nat.le.trans(a: Nat, b: Nat, c: Nat, h1: {Nat.is_le(a, b) == True{} : Bool}, h2: {Nat.is_le(b, c) == True{} : Bool}) -> {Nat.is_le(a, c) == True{} : Bool}:
-  match a b c h1 h2:
-    case 0n _ 0n _ _: {==}
-    case 0n _ 1n+_ _ _: {==}
-    case 1n+p 0n _ h10 _: K.ff({Nat.is_le(1n+p, c) == True{} : Bool}, h10)
-    case 1n+p 1n+q 0n _ h20: K.ff({Nat.is_le(1n+p, 0n) == True{} : Bool}, h20)
-    case 1n+p 1n+q 1n+r h10 h20: nat.le.trans(p, q, r, h10, h20)
-
-def nat.max.le.l(a: Nat, b: Nat) -> {Nat.is_le(a, Nat.max(a, b)) == True{} : Bool}:
-  match a b:
-    case 0n 0n: {==}
-    case 0n 1n+_: {==}
-    case 1n+p 0n: K.le.refl(p)
-    case 1n+p 1n+q: nat.max.le.l(p, q)
-
-def nat.max.le.r(a: Nat, b: Nat) -> {Nat.is_le(b, Nat.max(a, b)) == True{} : Bool}:
-  match a b:
-    case _ 0n: {==}
-    case 0n 1n+q: K.le.refl(q)
-    case 1n+p 1n+q: nat.max.le.r(p, q)
-
-def nat.max.lub(a: Nat, b: Nat, c: Nat, ha: {Nat.is_le(a, c) == True{} : Bool}, hb: {Nat.is_le(b, c) == True{} : Bool}) -> {Nat.is_le(Nat.max(a, b), c) == True{} : Bool}:
-  match a b c ha hb:
-    case 0n _ _ _ hb0: hb0
-    case 1n+p 0n _ ha0 _: ha0
-    case 1n+p 1n+q 0n ha0 _: K.ff({Nat.is_le(1n+Nat.max(p, q), 0n) == True{} : Bool}, ha0)
-    case 1n+p 1n+q 1n+r ha0 hb0: nat.max.lub(p, q, r, ha0, hb0)
-
-def nat.le.antisym(a: Nat, b: Nat, h1: {Nat.is_le(a, b) == True{} : Bool}, h2: {Nat.is_le(b, a) == True{} : Bool}) -> {a == b : Nat}:
-  match a b h1 h2:
-    case 0n 0n _ _: {==}
-    case 0n 1n+q _ h20: K.ff({0n == 1n+q : Nat}, h20)
-    case 1n+p 0n h10 _: K.ff({1n+p == 0n : Nat}, h10)
-    case 1n+p 1n+q h10 h20: Equal.cong(Nat, Nat, x => 1n+x, p, q, nat.le.antisym(p, q, h10, h20))
-
 def body.top8.ge8(b: Maybe<&2, Cd.Body>) -> {Nat.is_le(8n, Ed.Body.top8(b)) == True{} : Bool}:
   match b:
-    case Some{Cd.Body{_, k, _, _}}: nat.max.le.r(k, 8n)
+    case Some{Cd.Body{_, k, _, _}}: Mx.max.r(k, 8n)
     case None{}: {==}
 
 def tree.top.ge8(t: Ed.Bodies.Tree(), hv: TreeOk(t)) -> {Nat.is_le(8n, Ed.Bodies.top(t)) == True{} : Bool}:
@@ -211,7 +178,7 @@ def tree.top.ge8(t: Ed.Bodies.Tree(), hv: TreeOk(t)) -> {Nat.is_le(8n, Ed.Bodies
     case Bt.MonTree.leaf{b} _: body.top8.ge8(Ed.Slot.body(b))
     case Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{hl, _}}:
       %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(8n, Ed.Measure.top(_)) == True{} : Bool}
-      nat.le.trans(8n, Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), tree.top.ge8(lo, hl), nat.max.le.l(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
+      K.le.trans(8n, Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), tree.top.ge8(lo, hl), Mx.max.l(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
 
 def tree.top.ge_at(d: Nat, w: Word(d), t: Ed.Bodies.Tree(), hv: TreeOk(t)) ->
   {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, d, w, t))), Ed.Bodies.top(t)) == True{} : Bool}:
@@ -221,12 +188,12 @@ def tree.top.ge_at(d: Nat, w: Word(d), t: Ed.Bodies.Tree(), hv: TreeOk(t)) ->
     case 0n WNil{} Bt.MonTree.node{+m, +lo, +hi} hv0: tree.top.ge8(Bt.MonTree.node{m, lo, hi}, hv0)
     case 1n++p WCon{False{}, +r} Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{hl, _}}:
       %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, lo))), Ed.Measure.top(_)) == True{} : Bool}
-      nat.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, lo))), Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
-        tree.top.ge_at(p, r, lo, hl), nat.max.le.l(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
+      K.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, lo))), Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
+        tree.top.ge_at(p, r, lo, hl), Mx.max.l(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
     case 1n++p WCon{True{}, +r} Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{_, hr}}:
       %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, hi))), Ed.Measure.top(_)) == True{} : Bool}
-      nat.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, hi))), Ed.Bodies.top(hi), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
-        tree.top.ge_at(p, r, hi, hr), nat.max.le.r(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
+      K.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, hi))), Ed.Bodies.top(hi), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
+        tree.top.ge_at(p, r, hi, hr), Mx.max.r(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
     case 1n+_ WCon{_, _} Bt.MonTree.none{} _: {==}
     case 1n+_ WCon{_, _} Bt.MonTree.leaf{b} _: body.top8.ge8(Ed.Slot.body(b))
 
@@ -252,7 +219,7 @@ def bodies.top.le_bound(t: Ed.Bodies.Tree(), hv: TreeOk(t), +bound: Nat, +h8: {N
     case Bt.MonTree.leaf{_} _ hb: hb
     case Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{hl, hr}} Tuple{al, ar}:
       %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(Ed.Measure.top(_), bound) == True{} : Bool}
-      nat.max.lub(Ed.Bodies.top(lo), Ed.Bodies.top(hi), bound, bodies.top.le_bound(lo, hl, bound, h8, al), bodies.top.le_bound(hi, hr, bound, h8, ar))
+      Mx.max.le(Ed.Bodies.top(lo), Ed.Bodies.top(hi), bound, bodies.top.le_bound(lo, hl, bound, h8, al), bodies.top.le_bound(hi, hr, bound, h8, ar))
 
 # Active body list extracted from slots 0..count-1
 def ConsMay(mb: Maybe<&2, Cd.Body>, rest: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
@@ -269,7 +236,7 @@ def lk.top.ge_init(bs: List<&2, Cd.Body>, +m: Nat) -> {Nat.is_le(m, Lk.Bodies.to
   match bs:
     case Nil{}: K.le.refl(m)
     case Con{Cd.Body{_, +k, _, _}, +rest}:
-      nat.le.trans(m, Nat.max(k, m), Lk.Bodies.top(rest, Nat.max(k, m)), nat.max.le.r(k, m), lk.top.ge_init(rest, Nat.max(k, m)))
+      K.le.trans(m, Nat.max(k, m), Lk.Bodies.top(rest, Nat.max(k, m)), Mx.max.r(k, m), lk.top.ge_init(rest, Nat.max(k, m)))
 
 def slots.bodies.top.step(mb: Maybe<&2, Cd.Body>, +rest: List<&2, Cd.Body>, +bound: Nat, +m: Nat,
   hm: {Nat.is_le(m, bound) == True{} : Bool}, hb: {Nat.is_le(Ed.Body.top8(mb), bound) == True{} : Bool},
@@ -278,8 +245,8 @@ def slots.bodies.top.step(mb: Maybe<&2, Cd.Body>, +rest: List<&2, Cd.Body>, +bou
   match mb hb:
     case None{} _: rec(m, hm)
     case Some{Cd.Body{_, +k, _, _}} +hb0:
-      +hk = nat.le.trans(k, Nat.max(k, 8n), bound, nat.max.le.l(k, 8n), hb0)
-      rec(Nat.max(k, m), nat.max.lub(k, m, bound, hk, hm))
+      +hk = K.le.trans(k, Nat.max(k, 8n), bound, Mx.max.l(k, 8n), hb0)
+      rec(Nat.max(k, m), Mx.max.le(k, m, bound, hk, hm))
 
 def slots.bodies.top.le(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +hv: TreeOk(bs), +m: Nat, hm: {Nat.is_le(m, Ed.Bodies.top(bs)) == True{} : Bool}) ->
   {Nat.is_le(Lk.Bodies.top(Slots.bodies(n, i, bs), m), Ed.Bodies.top(bs)) == True{} : Bool}:
@@ -293,7 +260,7 @@ def slots.bodies.top.le(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +hv: TreeOk(bs),
 def bodies.top.eq_list(+count: Nat, +bs: Ed.Bodies.Tree(), +hv: TreeOk(bs),
   hall: TreeAllLe(bs, Lk.Bodies.top(Slots.bodies(count, 0n, bs), 8n))) ->
   {Ed.Bodies.top(bs) == Lk.Bodies.top(Slots.bodies(count, 0n, bs), 8n) : Nat}:
-  nat.le.antisym(Ed.Bodies.top(bs), Lk.Bodies.top(Slots.bodies(count, 0n, bs), 8n),
+  Li.le.eq(Ed.Bodies.top(bs), Lk.Bodies.top(Slots.bodies(count, 0n, bs), 8n),
     bodies.top.le_bound(bs, hv, Lk.Bodies.top(Slots.bodies(count, 0n, bs), 8n), lk.top.ge_init(Slots.bodies(count, 0n, bs), 8n), hall),
     slots.bodies.top.le(count, 0n, bs, hv, 8n, tree.top.ge8(bs, hv)))
 
@@ -462,13 +429,6 @@ def nat.ne.u32(+i: Nat, +j: Nat, hi: {N.fits(32n, i) == True{} : Bool}, hj: {N.f
   %Equal.sym(Cmp, Word.cmp(32n, N.from(32n, i), N.from(32n, j)), Nat.cmp(i, j), Q.cmp(32n, i, j, hi, hj)) : {Cmp.is_eq(_) == False{} : Bool}
   hne
 
-def nat.lt.ne(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
-  match a b h:
-    case 0n 0n h0: K.ff({Nat.is_eq(0n, 0n) == False{} : Bool}, h0)
-    case 0n 1n+_ _: {==}
-    case 1n+p 0n h0: K.ff({Nat.is_eq(1n+p, 0n) == False{} : Bool}, h0)
-    case 1n+p 1n+q h0: nat.lt.ne(p, q, h0)
-
 def slots.all.step(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +r: List<&2, Ed.Patch>,
   +ms: List<&2, U32>, +hd: List<&2, U32>, +sl: Bt.BitTree<List<&2, U32>>, +cnt: Nat) ->
   {Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, r), Host{ms, hd, sl, cnt}) ==
@@ -504,11 +464,6 @@ def host.slot.other(+sl: Bt.BitTree<List<&2, U32>>, +k: Nat, +i: Nat, +ws: List<
     Bt.BitTree.get32(List<&2, U32>, sl, U32.from_nat(k)),
     Btp.get32.other(List<&2, U32>, U32.from_nat(k), U32.from_nat(i), ws, sl, nat.ne.u32(k, i, hfk, hfi, hne)))
 
-def nat.lt.self(i: Nat) -> {Nat.is_lt(i, 1n+i) == True{} : Bool}:
-  match i:
-    case 0n: {==}
-    case 1n+p: nat.lt.self(p)
-
 def slots.all.lt(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
   +hf: {N.fits(32n, Nat.add(i, n)) == True{} : Bool}, +hk: {Nat.is_lt(k, i) == True{} : Bool}) ->
   {Host.slot(Slots.put_all(n, i, bs, ps, ls, sl), k) == Host.slot(sl, k) : List<&2, U32>}:
@@ -521,7 +476,7 @@ def slots.all.lt(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb
       +hfk = N.fits.le(32n, k, i, K.lt.weak(k, i, hk), hfi)
       Equal.trans(List<&2, U32>, Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), k), Host.slot(sl0, k), Host.slot(sl, k),
         slots.all.lt(m, 1n+i, bs, ps, ls, sl0, k, hf1, K.lt.succ(k, i, hk)),
-        host.slot.other(sl, k, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls), hfk, hfi, nat.lt.ne(k, i, hk)))
+        host.slot.other(sl, k, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls), hfk, hfi, K.lt.ne(k, i, hk)))
 
 def Machine.words(+b: Lk.Box) -> List<&2, U32>:
   Con{1, Con{U32.from_nat(List.length(&2, U32, Lk.Box.words(b))), Lk.Box.words(b)}}
@@ -562,7 +517,7 @@ def slots.all.match(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls:
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))
       +hf1 : {N.fits(32n, Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(32n, _) == True{} : Bool}; hf)
       (Equal.trans(List<&2, U32>, Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), i), Host.slot(sl0, i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls),
-         slots.all.lt(m, 1n+i, bs, ps, ls, sl0, i, hf1, nat.lt.self(i)),
+         slots.all.lt(m, 1n+i, bs, ps, ls, sl0, i, hf1, K.lt.next(i)),
          host.slot.set(sl, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))),
        slots.all.match(m, 1n+i, bs, ps, ls, sl0, hf1))
 

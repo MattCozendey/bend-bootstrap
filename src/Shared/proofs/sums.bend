@@ -97,9 +97,6 @@ def carry.hi(c: Bool) -> {U32.is_zero(H.plus(0, 0, c)) == Bool.not(c) : Bool}:
     case False{}:
       {==}
 
-def not.not(a: Bool) -> {Bool.not(Bool.not(a)) == a : Bool}:
-  Bs.not.not(a)
-
 # a sum carries when it has more than 32 bits
 def carry(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, b) == True{} : Bool}) -> {H.carry(U(a), U(b)) == Bool.not(N.fits(32n, Nat.add(a, b))) : Bool}:
   +c = H.carry(U(a), U(b))

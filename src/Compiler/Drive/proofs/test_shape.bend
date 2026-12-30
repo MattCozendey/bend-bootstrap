@@ -30,6 +30,7 @@ import ./test_hit.bend as Hi
 import ./test_spot.bend as Pl
 import ./test_step.bend as Ts
 import ./test_arm.bend as Am
+import ./view_dr.bend as Vd
 
 # The pair
 # --------
@@ -142,39 +143,14 @@ def shaped.tab(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, 
 
 # a pair is no closure
 def pair.open(nd: Dr.Node, +E: D.Env, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h: R.Known(nd, E, env, r, v), d: R.True(R.K.is_pair(v))) -> {R.Node.is_closure(nd) == False{} : Bool}:
-  match nd:
-    case Dr.Node.fun{+d0, +f0, +vs0}:
-      K.map.use(D.Syms.den(D.Env.defs(E), r, vs0), z => Cd.Val.fun{d0, f0, z}, w => R.True(R.K.is_pair(w)) -> {True{} == False{} : Bool}, v, h, zs => p => d2 => K.ff({True{} == False{} : Bool}, d2))(d)
-    case Dr.Node.pap{+k0, +d0, +p0}:
-      K.map.use(D.Sym.den(D.Env.defs(E), r, p0), z => Cd.Val.pap{k0, d0, z}, w => R.True(R.K.is_pair(w)) -> {True{} == False{} : Bool}, v, h, zs => p => d2 => K.ff({True{} == False{} : Bool}, d2))(d)
-    case Dr.Node.exp{+f0, +vs0}:
-      K.map.use(D.Syms.den(D.Env.defs(E), r, vs0), z => Cd.Val.exp{f0, z}, w => R.True(R.K.is_pair(w)) -> {True{} == False{} : Bool}, v, h, zs => p => d2 => K.ff({True{} == False{} : Bool}, d2))(d)
-    case Dr.Node.any{}:
-      {==}
-    case Dr.Node.tup{_, _, _}:
-      {==}
-    case Dr.Node.row{_}:
-      {==}
-    case Dr.Node.ctor{_, _}:
-      {==}
-    case Dr.Node.norm{_}:
-      {==}
-    case Dr.Node.view{_, _}:
-      {==}
-    case Dr.Node.two{_, _, _}:
-      {==}
-    case Dr.Node.part{_, _, _}:
-      {==}
-    case Dr.Node.rest{_, _}:
-      {==}
-    case Dr.Node.tail{_, _, _}:
-      {==}
-    case Dr.Node.open{_}:
-      {==}
-    case Dr.Node.prim{_, _, _}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _}:
-      {==}
+  Vd.node.closure_or(nd, Data,
+    it => {R.Node.is_closure(it) == False{} : Bool},
+    _ => {False{} == False{} : Bool},
+    it => result => @h: R.Known(it, E, env, r, v) -> @d: R.True(R.K.is_pair(v)) -> result,
+    _ => h => d => {==}, {==},
+    +d0 => +f0 => +vs0 => h => d => K.map.use(D.Syms.den(D.Env.defs(E), r, vs0), z => Cd.Val.fun{d0, f0, z}, w => R.True(R.K.is_pair(w)) -> {True{} == False{} : Bool}, v, h, zs => p => d2 => K.ff({True{} == False{} : Bool}, d2))(d),
+    +k0 => +d0 => +p0 => h => d => K.map.use(D.Sym.den(D.Env.defs(E), r, p0), z => Cd.Val.pap{k0, d0, z}, w => R.True(R.K.is_pair(w)) -> {True{} == False{} : Bool}, v, h, zs => p => d2 => K.ff({True{} == False{} : Bool}, d2))(d),
+    +f0 => +vs0 => h => d => K.map.use(D.Syms.den(D.Env.defs(E), r, vs0), z => Cd.Val.exp{f0, z}, w => R.True(R.K.is_pair(w)) -> {True{} == False{} : Bool}, v, h, zs => p => d2 => K.ff({True{} == False{} : Bool}, d2))(d))(h, d)
 
 # s: the state that goes on when the label is k
 def shaped.ok(+s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +j0: Nat, +k: List<&2, Word(8n)>, +x0: Nat, +y0: Nat, +z0: Nat, +q: Bk.Quan, +b: Cd.Val, +dq: {Cd.Quan.is_dead(q) == False{} : Bool},

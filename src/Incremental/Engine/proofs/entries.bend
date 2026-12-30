@@ -2,6 +2,7 @@
 # =================================================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -13,7 +14,6 @@ import ../impl.bend as Eg
 import ../core.bend as Co
 import ./sets.bend as St
 import ./users.bend as Us
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/walk.bend as Wk
 
@@ -78,8 +78,8 @@ def drop.out(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +
       {==}
     case Con{+j, +rest}:
       Equal.trans(Maybe<&2, Co.Entry<Ob.Obj>>, Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(rest, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es))), Nm.Trie.get(Co.Entry<Ob.Obj>, k, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es)), Nm.Trie.get(Co.Entry<Ob.Obj>, k, es),
-        drop.out(rest, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)),
-        Np.get.other(Co.Entry<Ob.Obj>, k, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es, Np.name.sym(j, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))))
+        drop.out(rest, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es), k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)),
+        Np.get.other(Co.Entry<Ob.Obj>, k, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es, Np.name.sym(j, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))))
 
 def drop.none.if(b: Bool, +j: List<&2, Word(8n)>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +s: Nt.Side, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Eg.Entry.out(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
   {Eg.Entry.out(Nm.Trie.get(Co.Entry<Ob.Obj>, k, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Bare(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), es)), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}:
@@ -140,8 +140,8 @@ def renew.out(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Tr
     case Con{+j, +rest}:
       Equal.trans(Maybe<&2, Co.Entry<Ob.Obj>>, Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.renew(rest, ds, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es))),
         Nm.Trie.get(Co.Entry<Ob.Obj>, k, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es)), Nm.Trie.get(Co.Entry<Ob.Obj>, k, es),
-        renew.out(rest, ds, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)),
-        Np.get.other(Co.Entry<Ob.Obj>, k, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es, Np.name.sym(j, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))))
+        renew.out(rest, ds, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es), k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)),
+        Np.get.other(Co.Entry<Ob.Obj>, k, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es, Np.name.sym(j, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))))
 
 def renew.in.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, u: St.Once(Con{j, rest}),
   next: St.In(rest, k) -> St.Once(rest) -> {Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.renew(rest, ds, Nm.Trie.set(Co.Entry<Ob.Obj>, j, Eg.Entry.bare(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)))), es))) ==
@@ -181,8 +181,8 @@ def uses.out(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Tri
     case Nil{}:
       h
     case Con{+j, +rest}:
-      uses.out(rest, ds, es, Moved(ds, es, j, us), i, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o),
-        Us.move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es))), Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), j, us, i, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), h))
+      uses.out(rest, ds, es, Moved(ds, es, j, us), i, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o),
+        Us.move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es))), Renewed(ds, j, Nm.Trie.get(Co.Entry<Ob.Obj>, j, es)), j, us, i, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), h))
 
 def uses.in.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +i: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool},
   n: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, u: St.Once(Con{j, rest}), h: St.In(Eg.Picked.names(Renewed(ds, k, Nm.Trie.get(Co.Entry<Ob.Obj>, k, es))), i), r: St.In(Eg.Entry.names(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es)), i) -> {Us.Reg(us, i, k) == True{} : Bool},

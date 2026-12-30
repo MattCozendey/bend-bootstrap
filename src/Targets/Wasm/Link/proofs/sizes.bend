@@ -4,6 +4,7 @@
 # When the code and the names do (fit).
 
 import Base
+import ../../../../Shared/proofs/bits.bend as Bi
 import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -64,10 +65,6 @@ def uleb.size(+x: U32, +r: Bs()) -> {Nat.is_le(F.len(L.Uleb(x, r)), 5n+F.len(r))
 def le.app(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: {Nat.is_le(a, Nat.add(b, c)) == True{} : Bool}, g: {Nat.is_le(c, d) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(b, d)) == True{} : Bool}:
   K.le.trans(a, Nat.add(b, c), Nat.add(b, d), h, K.le.mono(b, c, d, g))
 
-def both.le(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: {Nat.is_le(a, c) == True{} : Bool}, g: {Nat.is_le(b, d) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), Nat.add(c, d)) == True{} : Bool}:
-  K.le.trans(Nat.add(a, b), Nat.add(a, d), Nat.add(c, d), K.le.mono(a, b, d, g),
-    (%K.add.comm(d, a) : {Nat.is_le(_, Nat.add(c, d)) == True{} : Bool}; %K.add.comm(d, c) : {Nat.is_le(Nat.add(d, a), _) == True{} : Bool}; K.le.mono(d, a, c, h) : {Nat.is_le(Nat.add(a, d), Nat.add(c, d)) == True{} : Bool}))
-
 # numbers
 def nums.size(xs: List<&2, U32>) -> {Nat.is_le(F.len(It.Nums.bytes(xs, Nil{})), Nat.mul(List.length(&2, U32, xs), 5n)) == True{} : Bool}:
   match xs:
@@ -104,7 +101,7 @@ def words.size(n: Nat, +i: Nat, +b: Nat, +h: {Nat.is_le(Nat.add(n, 8n+i), b) == 
       +q = {(%Equal.sym(Nat, Nat.add(p, 9n+i), 1n+Nat.add(p, 8n+i), K.add.succ(p, 8n+i)) : {Nat.is_le(_, b) == True{} : Bool}; h : {Nat.is_le(Nat.add(p, 9n+i), b) == True{} : Bool}) : {Nat.is_le(Nat.add(p, 9n+i), b) == True{} : Bool}}
       +z = Nat.mul(p, b)
       +one = {K.le.trans(8n+i, Nat.add(1n+p, 8n+i), b, (%K.add.comm(8n+i, 1n+p) : {Nat.is_le(8n+i, _) == True{} : Bool}; K.le.add(8n+i, 1n+p) : {Nat.is_le(8n+i, Nat.add(1n+p, 8n+i)) == True{} : Bool}), h) : {Nat.is_le(8n+i, b) == True{} : Bool}}
-      K.le.trans(F.len(It.Ty.bytes(It.Ty{i, True{}}, m)), Nat.add(8n+i, F.len(m)), Nat.add(b, z), ty.size(i, m), both.le(8n+i, F.len(m), b, z, one, words.size(p, 1n+i, b, q)))
+      K.le.trans(F.len(It.Ty.bytes(It.Ty{i, True{}}, m)), Nat.add(8n+i, F.len(m)), Nat.add(b, z), ty.size(i, m), Bi.le.add2(8n+i, F.len(m), b, z, one, words.size(p, 1n+i, b, q)))
 
 # Numbers of 32 bits
 # ------------------
@@ -114,7 +111,7 @@ def mul.le(p: Nat, +x: Nat, +y: Nat, +h: {Nat.is_le(x, y) == True{} : Bool}) -> 
     case 0n:
       {==}
     case 1n++q:
-      both.le(x, Nat.mul(q, x), y, Nat.mul(q, y), h, mul.le(q, x, y, h))
+      Bi.le.add2(x, Nat.mul(q, x), y, Nat.mul(q, y), h, mul.le(q, x, y, h))
 
 # 2^k times a number of w bits
 def mul.fits(+k: Nat, +w: Nat, +p: Nat, +x: Nat, h: {Nat.is_le(x, Q.times2(k, 1n)) == True{} : Bool}, g: {N.fits(w, p) == True{} : Bool}) -> {N.fits(Nat.add(k, w), Nat.mul(p, x)) == True{} : Bool}:
@@ -141,8 +138,8 @@ def types.fit(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {
   +z = Nat.mul(w, b)
   +s1 = {words.size(w, 0n, b, K.le.mono(w, 8n, 16n, {==})) : {Nat.is_le(F.len(m), z) == True{} : Bool}}
   +s2 = {K.le.trans(F.len(L.Uleb(j, c)), 16n+F.len(m), 16n+z, uleb.size(j, c), s1) : {Nat.is_le(F.len(L.Uleb(j, c)), 16n+z) == True{} : Bool}}
-  +s3 = {both.le(16n, z, b, z, (%K.add.comm(16n, w) : {Nat.is_le(16n, _) == True{} : Bool}; K.le.add(16n, w) : {Nat.is_le(16n, b) == True{} : Bool}), K.le.refl(z)) : {Nat.is_le(16n+z, Nat.add(b, z)) == True{} : Bool}}
-  +fb = {K.le.trans(b, Nat.add(Nt.Fun.limit(), 16n), Q.times2(16n, 1n), both.le(w, 16n, Nt.Fun.limit(), 16n, h, {==}), limit.type()) : {Nat.is_le(b, Q.times2(16n, 1n)) == True{} : Bool}}
+  +s3 = {Bi.le.add2(16n, z, b, z, (%K.add.comm(16n, w) : {Nat.is_le(16n, _) == True{} : Bool}; K.le.add(16n, w) : {Nat.is_le(16n, b) == True{} : Bool}), K.le.refl(z)) : {Nat.is_le(16n+z, Nat.add(b, z)) == True{} : Bool}}
+  +fb = {K.le.trans(b, Nat.add(Nt.Fun.limit(), 16n), Q.times2(16n, 1n), Bi.le.add2(w, 16n, Nt.Fun.limit(), 16n, h, {==}), limit.type()) : {Nat.is_le(b, Q.times2(16n, 1n)) == True{} : Bool}}
   N.fits.le(32n, F.len(L.Uleb(j, c)), Nat.mul(1n+w, b), K.le.trans(F.len(L.Uleb(j, c)), 16n+z, Nat.add(b, z), s2, s3), mul.fits(16n, 16n, 1n+w, b, fb, N.fits.le(16n, 1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h), limit.words())))
 
 # 5 bytes for each of n numbers of functions, and some more

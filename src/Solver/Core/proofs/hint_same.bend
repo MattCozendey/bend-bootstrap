@@ -18,12 +18,14 @@ import ./solver_page.bend as P
 import ./solver_turn.bend as Tt
 import ./solver_went.bend as Wt
 import ./solver_rows.bend as Rw
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # What the core knows stays through the search and the looks
 # ==========================================================
 
 def Asks() -> Data:
-  List<&2, List<&2, List<&2, Word(8n)>>>
+  List<&2, Ctx.Names()>
 
 def Qs() -> Data:
   List<&2, D.Question>
@@ -38,7 +40,7 @@ def Same(c: V.Compiled, t: V.Tried) -> Data:
 # Something is known of each question
 # -----------------------------------
 
-def Settled(a: V.Ask, open: List<&2, List<&2, Word(8n)>>, t: V.Tried) -> Data:
+def Settled(a: V.Ask, open: Ctx.Names(), t: V.Tried) -> Data:
   match a:
     case V.Ask.goals{ks}:
       Wa.Of(ks, open, t)
@@ -54,7 +56,7 @@ def Quiet(qs: Qs(), +i: D.Instance, +t: V.Tried) -> Data:
 
 # the fuel ended, or something is known of each question
 type Ended<-i: D.Instance, -qs: Qs(), -t: V.Tried, -fuel: U32> is Data:
-  Ended.paid{z: {U32.is_zero(fuel) == True{} : Bool}}
+  Ended.paid{z: Bo.True(U32.is_zero(fuel))}
   Ended.quiet{h: Quiet(qs, i, t)}
 
 def ended_to(-i: D.Instance, -qs: Qs(), +t: V.Tried, +c: V.Compiled, -fuel: U32, e: Same(c, t), h: Ended<i, qs, t, fuel>) -> Ended<i, qs, Core(c), fuel>:
@@ -69,12 +71,12 @@ def with_same(c: V.Compiled, -t: V.Turn) -> {Core(T.Compiled.with(c, t)) == Core
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def found_same(c: V.Compiled, -t: V.Tried, -ks: List<&2, List<&2, Word(8n)>>) -> {Core(T.Compiled.found(c, t, ks)) == Core(c) : V.Tried}:
+def found_same(c: V.Compiled, -t: V.Tried, -ks: Ctx.Names()) -> {Core(T.Compiled.found(c, t, ks)) == Core(c) : V.Tried}:
   match c:
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def judged_same(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat) -> {Core(T.Compiled.judged(j, c, t, cs, goals, step)) == Core(c) : V.Tried}:
+def judged_same(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>, -goals: Ctx.Defs(), -step: Nat) -> {Core(T.Compiled.judged(j, c, t, cs, goals, step)) == Core(c) : V.Tried}:
   match j:
     case T.Judged.found{w}:
       found_same(c, w, T.Turn.ks(t))
@@ -128,7 +130,7 @@ def of_same(m: Maybe<&2, V.Turn>, +c: V.Compiled, +fuel: U32, price: U32 -> U32)
 def turn_same(+c: V.Compiled, +asks: Asks(), +fuel: U32, price: U32 -> U32) -> Next.Same(T.Compiled.turn(c, asks, fuel, price), Core(c)):
   of_same(T.Turns.pick(asks, T.Compiled.turns(c)), c, fuel, price)
 
-def give_same(+c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Pr.Proposal>) -> {Core(T.Compiled.give(c, ks, ps)) == Core(c) : V.Tried}:
+def give_same(+c: V.Compiled, +ks: Ctx.Names(), +ps: List<&2, Pr.Proposal>) -> {Core(T.Compiled.give(c, ks, ps)) == Core(c) : V.Tried}:
   with_same(c, T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(c), ks)), T.Turns.get(T.Compiled.turns(c), ks), ps))
 
 # the compiled instance is still one of the instance, and its core knows t
@@ -144,12 +146,12 @@ def went_ok(-i: D.Instance, -c: V.Compiled, -fuel: U32, -c2: V.Compiled, -fuel2:
 def To(-X: Type, i: D.Instance, t: V.Tried, R: F.Step<X> -> Type) -> Type:
   @c: V.Compiled -> @held: P.Held(X) -> @fuel: U32 -> @more: Bool -> Kept<i, t, c> -> R(F.Step{c, held, fuel, more})
 
-def asked(-X: Type, +i: D.Instance, -t: V.Tried, +c: V.Compiled, +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +filled: List<&2, Sl.Choice>, r: X & List<&2, Pr.Proposal>, h: Kept<i, t, c>, -R: F.Step<X> -> Type, k: To(X, i, t, R)) -> R(F.Step.asked(X, r, c, ks, filled, fuel)):
+def asked(-X: Type, +i: D.Instance, -t: V.Tried, +c: V.Compiled, +fuel: U32, +ks: Ctx.Names(), +filled: List<&2, Sl.Choice>, r: X & List<&2, Pr.Proposal>, h: Kept<i, t, c>, -R: F.Step<X> -> Type, k: To(X, i, t, R)) -> R(F.Step.asked(X, r, c, ks, filled, fuel)):
   match r h:
     case Tuple{x, +ps} Kept{+r, e}:
       k(T.Compiled.give(c, ks, ps), Some{F.Held{x, ks, filled}}, fuel, U32.is_lt(0, fuel), Kept{went_ok(i, c, fuel, T.Compiled.give(c, ks, ps), fuel, Wt.give_ok(i, c, r, fuel, ks, ps)), Equal.trans(V.Tried, Core(T.Compiled.give(c, ks, ps)), Core(c), t, give_same(c, ks, ps), e)})
 
-def next(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, x: T.Next, +i: D.Instance, -t: V.Tried, +c: V.Compiled, held: P.Held(X), +fuel: U32, -R: F.Step<X> -> Type, e: Kept<i, t, c>, h: Next.Same(x, t), w: Tt.Turned(i, c, fuel, x), k: To(X, i, t, R)) -> R(F.Step.of(~X, ~make, ~edit, ~propose, x, c, held, fuel)):
+def next(~X: Type, ~make: Ctx.Defs() -> X, ~edit: X -> Sl.Change -> Ctx.Defs() -> X, ~propose: X -> Ctx.Names() -> U32 -> X & List<&2, Pr.Proposal>, x: T.Next, +i: D.Instance, -t: V.Tried, +c: V.Compiled, held: P.Held(X), +fuel: U32, -R: F.Step<X> -> Type, e: Kept<i, t, c>, h: Next.Same(x, t), w: Tt.Turned(i, c, fuel, x), k: To(X, i, t, R)) -> R(F.Step.of(~X, ~make, ~edit, ~propose, x, c, held, fuel)):
   match x:
     case T.Next.done{}:
       k(c, held, fuel, False{}, e)
@@ -192,7 +194,7 @@ def steps_go(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, more: Bool, +i: D.Instance
 def Ends(-X: Type, i: D.Instance, qs: Qs(), R: F.Step<X> -> Type) -> Type:
   @c: V.Compiled -> @held: P.Held(X) -> @fuel: U32 -> @more: Bool -> Sp.Represents(c, i) -> Ended<i, qs, Core(c), fuel> -> R(F.Step{c, held, fuel, more})
 
-def zero_nat(+a: U32, h: {U32.is_zero(a) == True{} : Bool}) -> {U32.to_nat(a) == 0n : Nat}:
+def zero_nat(+a: U32, h: Bo.True(U32.is_zero(a))) -> {U32.to_nat(a) == 0n : Nat}:
   %Equal.sym(U32, a, 0, Cv.is_nil(a, h)) : {U32.to_nat(_) == 0n : Nat}
   {==}
 
@@ -211,7 +213,7 @@ def end_kept(-X: Type, -i: D.Instance, -qs: Qs(), +t: V.Tried, +c: V.Compiled, h
     case Kept{r, e}:
       k(c, held, fuel, more, r, ended_to(i, qs, t, c, fuel, e, q))
 
-def steps_all(~X: Type, ~ops: Ops.Proposer<X>, again: Bool, m: Nat, +i: D.Instance, +c: V.Compiled, +fuel: U32, held: P.Held(X), +qs: Qs(), +r: Sp.Represents(c, i), h: Ended<i, qs, Core(c), fuel>, em: {U32.is_zero(fuel) == True{} : Bool} -> {m == 0n : Nat}, -R: F.Step<X> -> Type, k: Ends(X, i, qs, R)) ->
+def steps_all(~X: Type, ~ops: Ops.Proposer<X>, again: Bool, m: Nat, +i: D.Instance, +c: V.Compiled, +fuel: U32, held: P.Held(X), +qs: Qs(), +r: Sp.Represents(c, i), h: Ended<i, qs, Core(c), fuel>, em: Bo.True(U32.is_zero(fuel)) -> {m == 0n : Nat}, -R: F.Step<X> -> Type, k: Ends(X, i, qs, R)) ->
   R(Ops.Steps.all(~X, ~ops, again, m, c, held, qs, fuel)):
   match again m h:
     case True{} 1n+m Ended.quiet{+q}:
@@ -253,7 +255,7 @@ def paid(~X: Type, ~ops: Ops.Proposer<X>, p: V.Paid, held: P.Held(X), +i: D.Inst
 
 # the page after the work y, which is split once
 def paid_y(~X: Type, ~ops: Ops.Proposer<X>, y: V.Paid & V.Stay, -c: V.Compiled, held: P.Held(X), +i: D.Instance, +batch: Qs(), +next: Nat, +again: Bool, -fuel: U32, +limits: Contract.Limits,
-  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, hs: Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, y), i>,
+  w: Rw.Went<i, c, fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>,
   e: Ended<i, batch, Core(P.Paid.c(Pair.fst(V.Paid, V.Stay, y))), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))>, -R: P.Solved(X) -> Type, k: Pages(X, i, batch, limits, R)) ->
   R(Ops.Solver.page.paid(~X, ~ops, y, held, P.Limits.m(limits), P.Limits.room(limits), batch, D.Questions.drop(next, batch), next, again)):
   match y limits:
@@ -277,4 +279,4 @@ def page_ends(~X: Type, ~ops: Ops.Proposer<X>, s: F.Session<X>, +i: D.Instance, 
       %Equal.sym(Qs(), left, D.Questions.drop(next, asked), el) : R(Ops.Solver.page(~X, ~ops, F.Session{V.Session{c, asked, _, next, again}, held, st}, fuel, l))
       %Equal.sym(Qs(), asked, batch, eb) : R(Ops.Solver.page(~X, ~ops, F.Session{V.Session{c, _, D.Questions.drop(next, _), next, again}, held, st}, fuel, l))
       core(c, again, st, r, hs, y => R(Ops.Solver.page.paid(~X, ~ops, y, held, P.Limits.m(l), P.Limits.room(l), batch, D.Questions.drop(next, batch), next, again)),
-        y => w => s2 => e => paid_y(~X, ~ops, y, c, held, i, batch, next, again, fuel, l, w, s2, e, R, k))
+        y => w => s2 => e => paid_y(~X, ~ops, y, c, held, i, batch, next, again, fuel, l, w, e, R, k))

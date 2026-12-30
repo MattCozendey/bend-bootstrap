@@ -5,11 +5,11 @@
 # when it had what the step can keep of o (part, free, fn). k says that it had it.
 
 import Base
+import ../../../Shared/proofs/word.bend as Wo
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -109,7 +109,7 @@ def fn(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(
 def mem.if(b: Bool, +i: Nt.Home, +rest: Fn.Homes(), +h: Nt.Home, eb: {En.Home.is_eq(i, h) == b : Bool}, ih: Either<&2, &2, Fn.Mem(rest, h), {En.Homes.are_in(rest, h) == False{} : Bool}>) -> Either<&2, &2, Fn.Mem(Con{i, rest}, h), {Bool.or(b, En.Homes.are_in(rest, h)) == False{} : Bool}>:
   match b ih:
     case True{} _:
-      Inl{Inl{O.home.eq(i, h, E.is.eq(Lk.Home.cmp(i, h), eb))}}
+      Inl{Inl{O.home.eq(i, h, Wo.is_eq.cmp(Lk.Home.cmp(i, h), eb))}}
     case False{} Inl{m}:
       Inl{Inr{m}}
     case False{} Inr{n}:

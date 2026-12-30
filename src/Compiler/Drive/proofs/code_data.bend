@@ -5,6 +5,8 @@
 # knows, up to a name whose value only the program has.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -19,8 +21,6 @@ import ./val_kit.bend as Vk
 import ./code_sym.bend as Sy
 # the laws of other packages that the proofs use are filled in these files
 import ./tab_names.bend as Tn
-import ./val_imm.bend as Vi
-import ./val_den.bend as Vd
 import ../../Code/proofs/view.bend as Cv
 import ./view_dr.bend as Dv
 
@@ -35,67 +35,33 @@ def all_data(xs: Cd.Val) -> Bool:
     case _:
       True{}
 
-def and.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def append.data(xs: Cd.Val, +ys: Cd.Val) -> {all_data(Cd.Val.append(xs, ys)) == Bool.and(all_data(xs), all_data(ys)) : Bool}:
-  match xs:
-    case Cd.Val.con{+a, +b}:
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => xs => @+ys: Cd.Val -> {all_data(Cd.Val.append(xs, ys)) == Bool.and(all_data(xs), all_data(ys)) : Bool}),
+    ~(_ => _ => @+ys: Cd.Val -> {all_data(ys) == all_data(ys) : Bool}),
+    ~(_ => _ => result => result),
+    ~(_ => _ => +ys => {==}),
+    ~(_ => +a => +b => ih => +ys =>
       Equal.trans(Bool, Bool.and(Cd.Val.is_data(a), all_data(Cd.Val.append(b, ys))), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)),
-        Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), all_data(Cd.Val.append(b, ys)), Bool.and(all_data(b), all_data(ys)), append.data(b, ys)),
-        Equal.sym(Bool, Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), and.assoc(Cd.Val.is_data(a), all_data(b), all_data(ys))))
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
+        Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), all_data(Cd.Val.append(b, ys)), Bool.and(all_data(b), all_data(ys)), ih(ys)),
+        Equal.sym(Bool, Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bo.and.assoc(Cd.Val.is_data(a), all_data(b), all_data(ys))))),
+    ~(_ => {==}), Unit{}, xs)(ys)
 
-def and.true(b: Bool) -> {Bool.and(b, True{}) == b : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def one.data(+v: Cd.Val) -> {all_data(Sy.one(v)) == Cd.Val.is_data(v) : Bool}:
-  and.true(Cd.Val.is_data(v))
+  Kt.and.t(Cd.Val.is_data(v))
 
 # the pairs of the values xs
 def row.data(xs: Cd.Val) -> {Cd.Val.is_data(D.K.row(xs)) == all_data(xs) : Bool}:
-  match xs:
-    case Cd.Val.con{+a, +b}:
-      Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), Cd.Val.is_data(D.K.row(b)), all_data(b), row.data(b))
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
+  Cv.val.con.rec(~Unit, ~Data,
+    ~(_ => xs => {Cd.Val.is_data(D.K.row(xs)) == all_data(xs) : Bool}),
+    ~(_ => _ => {True{} == True{} : Bool}),
+    ~(_ => _ => result => result),
+    ~(_ => _ => {==}),
+    ~(_ => +a => +b => ih =>
+      Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), Cd.Val.is_data(D.K.row(b)), all_data(b), ih)),
+    ~(_ => {==}), Unit{}, xs)
+
 
 # pairs with live first components, which end with the label ()
 def end.data(ok: Bool, -k: List<&2, Word(8n)>, -xs: Cd.Val, h: R.Is(Cd.Val.fields.end(ok), xs)) -> {Cd.Val.is_data(Cd.Val.lab{k}) == all_data(xs) : Bool}:
@@ -270,17 +236,10 @@ def Dat.is(d: Dr.Dat, -r: D.Rho(), -b: Bool) -> Data:
     case Dr.Dat.far{}:
       Unit
 
-def or.off(b: Bool) -> {Bool.and(b, False{}) == False{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def and.not(a: Bool, b: Bool) -> {Bool.and(Bool.and(a, b), Bool.not(a)) == False{} : Bool}:
   match a:
     case True{}:
-      or.off(b)
+      Kt.and.f(b)
     case False{}:
       {==}
 

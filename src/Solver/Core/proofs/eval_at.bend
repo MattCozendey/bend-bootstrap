@@ -1,5 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Theory/proofs/free.bend as Fr
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as Kt
 import ../store.bend as S
@@ -13,6 +14,8 @@ import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./kind_way.bend as KW
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The machine at a head
 # =====================
@@ -61,7 +64,7 @@ def end_here(
 
 def stuck_if(
   -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
-  +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, py: Sp.Args.Is(c, w, ys, YS)
+  +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, py: Sp.Args.Is(c, w, ys, YS)
 ) -> J.Stepped<c, w, m, T0, E.Stuck.if(b, St.st(m), t0, h, xs, t, l, ys)>:
   match b he wa:
     case True{} he _:
@@ -75,7 +78,7 @@ def stuck_if(
 # the call does not go on
 def stuck(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
-  +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, py: Sp.Args.Is(c, w, ys, YS)
+  +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, py: Sp.Args.Is(c, w, ys, YS)
 ) -> J.Stepped<c, w, m, T0, E.Stuck.of(St.st(m), t0, h, xs, t, l, ys)>:
   stuck_if(c, w, S.Ref.is(h, S.K.REF()), m, ok, hc, T0, t0, h, xs, H, XS, he, t, l, ys, T, ES, YS, wa, py)
 
@@ -89,7 +92,7 @@ def want_known(
     case True{} _:
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.at{t, t, E.Args.nil{}, T, Nil{}, {==}, J.Here{pt, pt, tt, Sp.Args.nil{{==}, {==}}, St.May.yes{Rn.same(St.Ctx.ds(c), T)}}}}
     case False{} Es.Known.none{e}:
-      Kt.ft(J.Stepped<c, w, m, T, E.Job.done{St.st(m), x}>, (%e : {U32.is_zero(_) == False{} : Bool}; eb))
+      Kt.ft(J.Stepped<c, w, m, T, E.Job.done{St.st(m), x}>, (%e : Bo.False(U32.is_zero(_)); eb))
     case False{} Es.Known.some{X, pr, tr, q}:
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.done{x, X, {==}, pr, tr, q}}
 
@@ -113,13 +116,13 @@ def want(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +T: Bk
 # ------------------------
 
 def tight_l(+a: Nat, +b: Nat, h: {Mg.Most(a, b) == 0n : Nat}) -> {a == 0n : Nat}:
-  Kt.le.zero(a, Rn.most_l(a, b, 0n, (%Equal.sym(Nat, Mg.Most(a, b), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==})))
+  Kt.le.zero(a, Fr.most_l(a, b, 0n, (%Equal.sym(Nat, Mg.Most(a, b), 0n, h) : Bo.True(Nat.is_le(_, 0n)); {==})))
 
 def tight_r(+a: Nat, +b: Nat, h: {Mg.Most(a, b) == 0n : Nat}) -> {b == 0n : Nat}:
-  Kt.le.zero(b, Rn.most_r(a, b, 0n, (%Equal.sym(Nat, Mg.Most(a, b), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==})))
+  Kt.le.zero(b, Fr.most_r(a, b, 0n, (%Equal.sym(Nat, Mg.Most(a, b), 0n, h) : Bo.True(Nat.is_le(_, 0n)); {==})))
 
-def one_less(a: Nat, h: {Nat.sub(a, 1n) == 0n : Nat}) -> {Nat.is_le(a, 1n) == True{} : Bool}:
-  Rn.less_up(a, 0n, (%Equal.sym(Nat, Nat.sub(a, 1n), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))
+def one_less(a: Nat, h: {Nat.sub(a, 1n) == 0n : Nat}) -> Bo.True(Nat.is_le(a, 1n)):
+  Fr.under(1n, a, 0n, (%Equal.sym(Nat, Nat.sub(a, 1n), 0n, h) : Bo.True(Nat.is_le(_, 0n)); {==}))
 
 # A def unfolds
 # -------------
@@ -137,7 +140,7 @@ def Start(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>
   J.Walk<c, w, m, H, XS, t, Nil{}, T, Nil{}, XS>
 
 def covers_tight(-T: Bk.Term, h: Sl.Tight(T)) -> Su.Covers(T, Nil{}):
-  %Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}
+  %Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : Bo.True(Nat.is_le(_, 0n))
   {==}
 
 def start_body(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +XS: List<&2, Sp.Call>, +t: U32, +k: Mg.Name, +n: Mg.Name, +T: Bk.Term, +V: Bk.Term, +o: Bool,
@@ -160,7 +163,7 @@ def unfold_if(
     case False{} _ _:
       end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
     case True{} _ Bodied.none{e}:
-      Kt.ft(J.Stepped<c, w, m, T0, E.Unfold.if(True{}, fast, St.st(m), t0, h, xs, body, fw)>, Equal.sym(Bool, False{}, True{}, (%e : {Bool.not(U32.is_zero(_)) == True{} : Bool}; es)))
+      Kt.ft(J.Stepped<c, w, m, T0, E.Unfold.if(True{}, fast, St.st(m), t0, h, xs, body, fw)>, Equal.sym(Bool, False{}, True{}, (%e : Bo.True(Bool.not(U32.is_zero(_))); es)))
     case True{} True{} Bodied.some{k, n, T, V, o, eH, g, pb, tb, ru}:
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.fast{t0, h, xs, U32.to_nat(fw), body, H, XS, {==}, he, J.Fast{k, n, T, V, o, fw, eH, g, pb, tb, {==}, Kt.not.t(U32.is_zero(fw), ez), ru}}}
     case True{} False{} Bodied.some{+k, +n, +T, +V, +o, eH, g, pb, tb, ru}:
@@ -195,7 +198,7 @@ def bodied(-c: St.Ctx, -w: Mg.Rows, -H: Bk.Term, -b: U32, -x: U32, -fw: U32, o: 
       s
 
 # a closed term needs no index
-def closed_tight(+V: Bk.Term, h: {St.Closed(V) == True{} : Bool}) -> Sl.Tight(V):
+def closed_tight(+V: Bk.Term, h: Bo.True(St.Closed(V))) -> Sl.Tight(V):
   Kt.eq.nat(Mg.Term.loose(V), 0n, Kt.and.l(Nat.is_eq(Mg.Term.loose(V), 0n), Mg.Term.below(V, 0n), h))
 
 def part_none(o: Bool) -> {Es.Part(True{}, o, S.Def{0, 0, 0, 0}) == 0 : U32}:
@@ -205,7 +208,7 @@ def part_none(o: Bool) -> {Es.Part(True{}, o, S.Def{0, 0, 0, 0}) == 0 : U32}:
     case False{}:
       {==}
 
-def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +o: Bool, -x: S.Def, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, so: {Bool.and(St.Shut(St.Ctx.N(c)), o) == False{} : Bool}, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>:
+def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +o: Bool, -x: S.Def, cu: Bo.False(Mg.Names.cut(St.Ctx.N(c), k)), so: Bo.False(Bool.and(St.Shut(St.Ctx.N(c)), o)), d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>:
   match d:
     case St.DefOk.none{ex}:
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
@@ -223,7 +226,7 @@ def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Name
 
 def unfold_got(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>,
-  he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>, -r: E.Got, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, v: Es.Viewed<c, w, m, k, True{}, r>
+  he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>, -r: E.Got, cu: Bo.False(Mg.Names.cut(St.Ctx.N(c), k)), v: Es.Viewed<c, w, m, k, True{}, r>
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(r, t0, h, xs)>:
   match v:
     case Es.Viewed{+x, d, +m2, +o, e, so, +ok, +la}:
@@ -235,7 +238,7 @@ def unfold_got(
           J.here_later(c, w, m, w, m2, T0, t0, h, xs, Bk.Term.Ref{n}, XS, la, he), def_bodied(c, w, k, n, en, o, x, cu, so, d)))
 
 def unfold(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +k: U32, +n: Mg.Name, en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool},
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +k: U32, +n: Mg.Name, en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>, hk: Bo.True(Mg.Names.has(St.Ctx.N(c), k)), cu: Bo.False(Mg.Names.cut(St.Ctx.N(c), k)),
   he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(E.Def.body(St.st(m), k), t0, h, xs)>:
   %Es.ask_body(St.st(m), k) : J.Stepped<c, w, m, T0, E.Unfold.of(_, t0, h, xs)>
@@ -268,12 +271,12 @@ def moved_ran(
             J.may_calls(c, m2, XS, H, T, J.may_both(m2, J.Runs(c, H, Z), {T == Z : Bk.Term}, J.Runs(c, H, T), Sl.may_later(w, m, w2, m2, J.Runs(c, H, Z), la, g), qt,
               a => b => (%Equal.sym(Bk.Term, T, Z, b) : J.Runs(c, H, _); a))))}}}
 
-def no_args(-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -XS: List<&2, Sp.Call>, p: Sp.Args.Is(c, w, xs, XS), h: {E.Args.are_none(xs) == True{} : Bool}) -> {XS == Nil{} : List<&2, Sp.Call>}:
+def no_args(-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -XS: List<&2, Sp.Call>, p: Sp.Args.Is(c, w, xs, XS), h: Bo.True(E.Args.are_none(xs))) -> {XS == Nil{} : List<&2, Sp.Call>}:
   match p:
     case Sp.Args.nil{e, eq}:
       eq
     case Sp.Args.arg{q, x, rest, X, more, e, px, tx, hq, p, eq}:
-      Kt.ft({XS == Nil{} : List<&2, Sp.Call>}, Equal.sym(Bool, False{}, True{}, (%e : {E.Args.are_none(_) == True{} : Bool}; h)))
+      Kt.ft({XS == Nil{} : List<&2, Sp.Call>}, Equal.sym(Bool, False{}, True{}, (%e : Bo.True(E.Args.are_none(_)); h)))
 
 def at_tree(
   -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
@@ -301,7 +304,7 @@ def name_of(H: Bk.Term) -> Mg.Name:
 
 def at_ref(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
-  lk: {Mg.Leaf.ok(St.Ctx.N(c), 3n, h) == True{} : Bool}, +eH: {H == Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))} : Bk.Term}, cu: {Mg.Names.cut(St.Ctx.N(c), S.Ref.at(h)) == False{} : Bool}
+  lk: Bo.True(Mg.Leaf.ok(St.Ctx.N(c), 3n, h)), +eH: {H == Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))} : Bk.Term}, cu: Bo.False(Mg.Names.cut(St.Ctx.N(c), S.Ref.at(h)))
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(E.Def.body(St.st(m), S.Ref.at(h)), t0, h, xs)>:
   +n = name_of(H)
   +en: {n == Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)) : Mg.Name} = Equal.cong(Bk.Term, Mg.Name, x => name_of(x), H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))}, eH)
@@ -389,7 +392,7 @@ def at_spine(
       at_kind(c, w, Mg.Knd(h), m, ok, hc, T0, t0, h, xs, H, XS, J.Here{p0, ph, th, px, (%Equal.sym(Bk.Term, Sp.Calls(XS, H), Z, eq) : St.May<m, J.Runs(c, T0, _)>; q)}, Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph))
 
 # no step is left
-def over(-c: St.Ctx, -w: Mg.Rows, m: St.M, ok: St.Ok<c, w, m>, -T0: Bk.Term, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> J.Stepped<c, w, m, T0, E.Job.done{St.st(m), S.RFL()}>:
+def over(-c: St.Ctx, -w: Mg.Rows, m: St.M, ok: St.Ok<c, w, m>, -T0: Bk.Term, e: Bo.True(U32.is_zero(St.M.left(m)))) -> J.Stepped<c, w, m, T0, E.Job.done{St.st(m), S.RFL()}>:
   +m = m
   J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.done{S.RFL(), Bk.Term.Rfl{}, {==}, Sl.is_rfl(c, w), {==}, St.May.dead{e}}}
 

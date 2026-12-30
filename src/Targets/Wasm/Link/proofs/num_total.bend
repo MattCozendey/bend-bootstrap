@@ -5,6 +5,7 @@
 # and it is nowhere when the program does not have it (total).
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -119,11 +120,6 @@ def then.times(xs: F.Fns(), +ys: F.Fns(), +z: Lk.Func) -> {C.Fns.times(Ti.Then(x
       %Equal.sym(Nat, C.Fns.times(Ti.Then(rest, ys), z), Nat.add(C.Fns.times(rest, z), C.Fns.times(ys, z)), then.times(rest, ys, z)) : {C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), _) == Nat.add(C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z)), C.Fns.times(ys, z)) : Nat}
       Equal.sym(Nat, Nat.add(C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z)), C.Fns.times(ys, z)), C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), Nat.add(C.Fns.times(rest, z), C.Fns.times(ys, z))), C.hit.add(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z), C.Fns.times(ys, z)))
 
-def four(+a: Nat, +b: Nat, +c: Nat, +d: Nat) -> {Nat.add(Nat.add(a, b), Nat.add(c, d)) == Nat.add(Nat.add(a, c), Nat.add(b, d)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(a, b), Nat.add(c, d)), Nat.add(a, Nat.add(b, Nat.add(c, d))), Nat.add(Nat.add(a, c), Nat.add(b, d)), K.add.assoc(a, b, Nat.add(c, d)),
-    Equal.trans(Nat, Nat.add(a, Nat.add(b, Nat.add(c, d))), Nat.add(a, Nat.add(c, Nat.add(b, d))), Nat.add(Nat.add(a, c), Nat.add(b, d)), Equal.cong(Nat, Nat, n => Nat.add(a, n), Nat.add(b, Nat.add(c, d)), Nat.add(c, Nat.add(b, d)), K.add.swap(c, b, d)),
-      Equal.sym(Nat, Nat.add(Nat.add(a, c), Nat.add(b, d)), Nat.add(a, Nat.add(c, Nat.add(b, d))), K.add.assoc(a, c, Nat.add(b, d)))))
-
 # two sides of a tree
 def node.tot(+e: Nat, +t: Lk.Pages, +z: Lk.Func, p: {t == Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)) : Lk.Pages}) -> {Tot(1n+e, t, z) == Nat.add(Tot(e, Lk.Pages.lo(t), z), Tot(e, Lk.Pages.hi(t), z)) : Nat}:
   +l = Lk.Pages.lo(t)
@@ -131,7 +127,7 @@ def node.tot(+e: Nat, +t: Lk.Pages, +z: Lk.Func, p: {t == Lk.Pages.pair(Lk.Pages
   %Equal.sym(F.Fns(), Ti.Plain(t), Ti.Then(Ti.Plain(l), Ti.Plain(h)), Ti.plain.node(t, p)) : {Nat.add(Nat.add(W.TTimes(e, l, z), W.TTimes(e, h, z)), C.Fns.times(_, z)) == Nat.add(Tot(e, l, z), Tot(e, h, z)) : Nat}
   %Equal.sym(Nat, C.Fns.times(Ti.Then(Ti.Plain(l), Ti.Plain(h)), z), Nat.add(C.Fns.times(Ti.Plain(l), z), C.Fns.times(Ti.Plain(h), z)), then.times(Ti.Plain(l), Ti.Plain(h), z)) :
     {Nat.add(Nat.add(W.TTimes(e, l, z), W.TTimes(e, h, z)), _) == Nat.add(Tot(e, l, z), Tot(e, h, z)) : Nat}
-  four(W.TTimes(e, l, z), W.TTimes(e, h, z), C.Fns.times(Ti.Plain(l), z), C.Fns.times(Ti.Plain(h), z))
+  Li.swap(W.TTimes(e, l, z), W.TTimes(e, h, z), C.Fns.times(Ti.Plain(l), z), C.Fns.times(Ti.Plain(h), z))
 
 # the page at the end of a way
 def page.tot(+ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),

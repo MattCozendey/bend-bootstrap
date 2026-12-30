@@ -2,6 +2,8 @@
 # ============================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -45,8 +47,8 @@ def iface.eq(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, -s: Bool, +h: {Eg.I
     case None{} Some{Bd.Iface{Fc.Info{_, _, _, _, _}, _}}:
       K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
     case Some{Bd.Iface{Fc.Info{+xd, +xw, None{}, None{}, +xl}, Nil{}}} Some{Bd.Iface{Fc.Info{+yd, +yw, None{}, None{}, +yl}, Nil{}}}:
-      %Sm.flags.eq(xd, yd, K.and.l(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{_, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
-      %Ps.nat.eq(xw, yw, K.and.r(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, _, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
+      %Sm.flags.eq(xd, yd, Kt.and.l(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), Kt.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{_, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
+      %Ps.nat.eq(xw, yw, K.and.r(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), Kt.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, _, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
       %Sm.bool.eq(xl, yl, K.and.r(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h)) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, _}, Nil{}}} : Maybe<&2, Bd.Iface>}
       {==}
     case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
@@ -164,14 +166,14 @@ def if.cs(b: Bool, +k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifaces
     case True{} r0:
       o
     case False{} Eg.Ifaces{+ifs, +cs}:
-      St.or.no.r(Sd.Name.is_eq(k, j), Eg.Names.has(cs, j), o)
+      Bo.or.f.r(Sd.Name.is_eq(k, j), Eg.Names.has(cs, j), o)
 
 def if.changed(b: Bool, +k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifaces, +j: List<&2, Word(8n)>, o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.if(b, k, i, r)), j)) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.if(b, k, i, r))) == Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) : Maybe<&2, Bd.Iface>}:
   match b r:
     case True{} r0:
       {==}
     case False{} Eg.Ifaces{+ifs, +cs}:
-      Np.get.other(Bd.Iface, j, k, i, ifs, Np.name.sym(k, j, St.or.no.l(Sd.Name.is_eq(k, j), Eg.Names.has(cs, j), o)))
+      Np.get.other(Bd.Iface, j, k, i, ifs, Np.name.sym(k, j, Bo.or.f.l(Sd.Name.is_eq(k, j), Eg.Names.has(cs, j), o)))
 
 def redo.cs(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +same: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.redo(js, es, ds, fd, same, sg, ss, r)), j)) -> St.Out(Eg.Ifaces.changed(r), j):
   match js:
@@ -196,7 +198,7 @@ def redo.out(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Tri
       {==}
     case Con{+k, +rest}:
       Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.redo(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r)))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r))), Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)),
-        redo.out(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r), j, St.or.no.r(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)), if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(same, Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r, j, St.or.no.l(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)))
+        redo.out(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, same, r), j, Bo.or.f.r(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)), if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), u => Bool.and(same, Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss))), k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), r, j, Bo.or.f.l(Sd.Name.is_eq(k, j), Eg.Names.has(rest, j), o)))
 
 # the signatures of the names in the def of k are what they were, when the test of
 # small defs says so
@@ -206,7 +208,7 @@ def Local(-k: List<&2, Word(8n)>, -ds: Nm.Trie<Bk.Def>, -fg: Nm.Trie<Nv.Sig>, -s
 def small.same(+d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Eg.Picked, +fd: Bool, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>,
   l: {Eg.Picked.misses(Eg.Def.names(e), ss) == True{} : Bool} -> K.Same(Nv.Sig, Eg.Def.names(e), fg, sg), +s: {Eg.Small.same(d, e, ss) == True{} : Bool},
   p: {Iface.arith(Eg.Iface.of(d, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(e, fd, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fd, fg, es) == Eg.Iface.of(e, fd, sg, ds) : Maybe<&2, Bd.Iface>}:
-  +x = Sm.defs.eq(d, e, K.and.l(Eg.Def.same(d, e), Eg.Picked.misses(Eg.Def.names(e), ss), s))
+  +x = Sm.defs.eq(d, e, Kt.and.l(Eg.Def.same(d, e), Eg.Picked.misses(Eg.Def.names(e), ss), s))
   %Equal.sym(Maybe<&2, Bk.Def>, d, e, x) : {Eg.Iface.of(_, fd, fg, es) == Eg.Iface.of(e, fd, sg, ds) : Maybe<&2, Bd.Iface>}
   small.eq(e, fd, fg, sg, es, ds, l(K.and.r(Eg.Def.same(d, e), Eg.Picked.misses(Eg.Def.names(e), ss), s)), (%x : {Iface.arith(Eg.Iface.of(_, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(e, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)
 
@@ -216,7 +218,7 @@ def step.here(b: Bool, +k: List<&2, Word(8n)>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Tri
     case True{} +r0:
       iface.eq(Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), Bool.and(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss)), e, +s => p => q =>
         +o = Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fe, fg, es), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es), old,
-          Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), x, fg, es), fe, fd, fd.eq(fd, fe, K.and.l(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s))))
+          Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), x, fg, es), fe, fd, fd.eq(fd, fe, Kt.and.l(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s))))
         Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), o,
           small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, fd, fg, sg, es, ds, l, K.and.r(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s), (%o : {Iface.arith(_) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)))
     case False{} Eg.Ifaces{+ifs, +cs}:

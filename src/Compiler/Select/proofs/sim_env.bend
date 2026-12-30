@@ -7,6 +7,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Sl
@@ -68,15 +69,15 @@ def get.snoc(ls: List<&2, Nt.Wd>, +i: Nat, +x: Nt.Wd, +w: Nt.Wd, h: {Nt.Wds.get(
     case Con{_, _} 0n: h
     case Con{_, rest} 1n+p: get.snoc(rest, p, x, w, h)
 
-def get.last(ls: List<&2, Nt.Wd>, +x: Nt.Wd) -> {Nt.Wds.get(Nt.Wds.snoc(ls, x), List.length(&2, Nt.Wd, ls)) == Some{x} : Maybe<&2, Nt.Wd>}:
+def get.last(ls: List<&2, Nt.Wd>, +x: Nt.Wd) -> {Nt.Wds.get(Nt.Wds.snoc(ls, x), Nv.Wds.length(ls)) == Some{x} : Maybe<&2, Nt.Wd>}:
   match ls:
     case Nil{}: {==}
     case Con{_, rest}: get.last(rest, x)
 
-def length.snoc(ls: List<&2, Nt.Wd>, +x: Nt.Wd) -> {List.length(&2, Nt.Wd, Nt.Wds.snoc(ls, x)) == 1n+List.length(&2, Nt.Wd, ls) : Nat}:
+def length.snoc(ls: List<&2, Nt.Wd>, +x: Nt.Wd) -> {Nv.Wds.length(Nt.Wds.snoc(ls, x)) == 1n+Nv.Wds.length(ls) : Nat}:
   match ls:
     case Nil{}: {==}
-    case Con{_, +rest}: Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, Nt.Wds.snoc(rest, x)), 1n+List.length(&2, Nt.Wd, rest), length.snoc(rest, x))
+    case Con{_, +rest}: Equal.cong(Nat, Nat, n => 1n+n, Nv.Wds.length(Nt.Wds.snoc(rest, x)), 1n+Nv.Wds.length(rest), length.snoc(rest, x))
 
 # what an expression holds, it holds with one more local, and after new cells
 def load.next(e: Nt.Exp, +i: Nat, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.Here, -a: Nat, +after: Ss.Here.after(a, h, k), +x: Nt.Wd, holds: Load.holds(e, i, z, ls, h)) -> Load.holds(e, i, z, Nt.Wds.snoc(ls, x), k):

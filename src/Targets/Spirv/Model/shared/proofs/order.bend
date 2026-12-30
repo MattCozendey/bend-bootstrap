@@ -125,7 +125,7 @@ def turn.one(s: Maybe<&2, Ln.Stepped>, +p: Nat, +ks: List<&2, Nat>, +c: Ln.Code,
     case None{} e:
       Empty.absurd(Turned(c, bs, 1n+Nat.add(p, Sum(ks)), Ds.Run.unsupported{}), e)
     case Some{Ln.Stepped{None{}, +ds}} e:
-      (ks, (ls, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{ls, x}, ds, bs, e), Dv.le.right(p, Sum(ks))), q)))
+      (ks, (ls, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{ls, x}, ds, bs, e), K.le.right(p, Sum(ks))), q)))
     case Some{Ln.Stepped{Some{+m}, +ds}} Tuple{e, g}:
       (Con{p, ks}, (Con{m, ls}, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{Con{m, ls}, x}, ds, bs, e), K.le.refl(Nat.add(p, Sum(ks)))), (g, q))))
 
@@ -159,7 +159,7 @@ def work(s: Maybe<&2, Ln.Stepped>, +p: Nat, +q: Nat, +ks: List<&2, Nat>, +c: Ln.
     case None{} x:
       Empty.absurd(Empty, x)
     case Some{Ln.Stepped{None{}, +ds}} x:
-      Inr{(ks, ((x, K.le.trans(Sum(ks), Nat.add(p, Sum(ks)), q, Dv.le.right(p, Sum(ks)), e)), g))}
+      Inr{(ks, ((x, K.le.trans(Sum(ks), Nat.add(p, Sum(ks)), q, K.le.right(p, Sum(ks)), e)), g))}
     case Some{Ln.Stepped{Some{+m}, +ds}} x:
       Inl{(p, (ks, ((x, e), g)))}
 

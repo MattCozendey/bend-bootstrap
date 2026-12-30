@@ -8,7 +8,6 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Model/shared/memory.bend as Mm
@@ -983,7 +982,7 @@ def pure.zn(-G: Type, sa: Bool, +b: U32, +sb: Bool, +eb: Nat, +gb: Nat, +hb: Vi.
       +h1 = {(%Equal.sym(U32, b, Vi.X(sb, Cl.Size(eb, gb)), szb) : {Vi.Abs(_) == Gr.U(Cl.Size(eb, gb)) : U32}; Vi.abs(sb, Cl.Size(eb, gb), allb)) : {Vi.Abs(b) == Gr.U(Cl.Size(eb, gb)) : U32}}
       +h2 = {(%h1 : {U32.is_lt(0, _) == False{} : Bool};
               %Cm.abs.zero(sa) : {U32.is_lt(_, Vi.Abs(b)) == False{} : Bool}; hord) : {U32.is_lt(0, Gr.U(Cl.Size(eb, gb))) == False{} : Bool}}
-      +hl = Li.le([Cl.Size(eb, gb), gb], [Li.Two{Li.E.k{1n}, Li.E.v{1n}}, Li.Two{Li.E.v{1n}, Li.E.v{0n}}], Li.E.k{1n}, Li.E.v{0n}, (pos.lt.zero(gb, someb), (Dv.le.right(Q.times2(23n, eb), gb), Unit{})), {==})
+      +hl = Li.le([Cl.Size(eb, gb), gb], [Li.Two{Li.E.k{1n}, Li.E.v{1n}}, Li.Two{Li.E.v{1n}, Li.E.v{0n}}], Li.E.k{1n}, Li.E.v{0n}, (pos.lt.zero(gb, someb), (K.le.right(Q.times2(23n, eb), gb), Unit{})), {==})
       +ht = Nu.lt.yes(0n, Cl.Size(eb, gb), {==}, Nu.small(31n, Cl.Size(eb, gb), {==}, allb), hl)
       K.ft(G, Equal.trans(Bool, True{}, U32.is_lt(0, Gr.U(Cl.Size(eb, gb))), False{}, Equal.sym(Bool, U32.is_lt(0, Gr.U(Cl.Size(eb, gb))), True{}, ht), h2))
 

@@ -6,6 +6,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
@@ -130,7 +131,7 @@ def tight.room(-x: Ss.Fix, -h: Ss.Here, t: Ss.Here.tight(x, h)) -> Ss.Here.room(
   room
 
 # a cell has words
-def shape.some(t: Nt.Cell, ws: List<&2, Nt.Wd>, +shape: Hp.Cell.shape(t, ws)) -> Ss.T(Nat.is_lt(0n, List.length(&2, Nt.Wd, ws))):
+def shape.some(t: Nt.Cell, ws: List<&2, Nt.Wd>, +shape: Hp.Cell.shape(t, ws)) -> Ss.T(Nat.is_lt(0n, Nv.Wds.length(ws))):
   match t ws:
     case +t0 Con{_, _}:
       {==}
@@ -214,7 +215,7 @@ def load(x: Ss.Fix, fine: Ss.Fix.fine(x), +h: Ss.Here, live: Ss.Here.live(x, h),
 # the new cell of the kind t, whose words hold the trees zs
 def Made.here(+x: Ss.Fix, +h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(Ss.Here, k => Gc.And({Nt.State.cell(Ss.Here.state(h), t, ws) == Nt.Made{w, Ss.Here.state(k)} : Nt.Made},
-    Gc.And(Ss.Here.live(x, k), Gc.And(Ss.Here.after(List.length(&2, Nt.Wd, ws), h, k), Ss.Here.holds(k, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w))))))
+    Gc.And(Ss.Here.live(x, k), Gc.And(Ss.Here.after(Nv.Wds.length(ws), h, k), Ss.Here.holds(k, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w))))))
 
 def le.up(b: Nat, +c: Nat) -> Gc.Le(c, Nat.add(b, c)):
   match b:
@@ -231,30 +232,30 @@ def cell.most(+y: Rt.Layout, r: Gc.Regs, +n: Nat, h: Gc.Regs.room(r, n)) -> Gc.L
 # the heap after a new cell of n words
 def Here.made(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>) -> Ss.Here:
   +a = Gc.Regs.hp(r)
-  +n = List.length(&2, Nt.Wd, ws)
+  +n = Nv.Wds.length(ws)
   +small = Hp.Regs.is_small(y, r)
   Ss.Here{Nt.Mem.put(ws, m, a), Hp.Regs.at(r, Nat.add(n, a)), g, Hp.New.add(small, Gc.Spot{a, n}, new), Hp.Old.add(small, Gc.Spot{a, n}, old)}
 
 def made.state(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +t: Nt.Cell, +ws: List<&2, Nt.Wd>,
-  e: {Nt.State.cell(Hp.State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r))), g)} : Nt.Made}) ->
+  e: {Nt.State.cell(Hp.State.of(m, r, g), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r))), g)} : Nt.Made}) ->
   {Nt.State.cell(Ss.Here.state(Ss.Here{m, r, g, new, old}), t, ws) == Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Gc.Regs.hp(r), True{}}, Ss.Here.state(Here.made(y, m, r, g, new, old, ws))} : Nt.Made}:
   e
 
 def made.after(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>,
-  keeps: Ah.Keeps(m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, new),
-    Hp.Old.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, old))) ->
-  Ss.Here.after(List.length(&2, Nt.Wd, ws), Ss.Here{m, r, g, new, old}, Here.made(y, m, r, g, new, old, ws)):
-  +b = Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r))
+  keeps: Ah.Keeps(m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, new),
+    Hp.Old.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, old))) ->
+  Ss.Here.after(Nv.Wds.length(ws), Ss.Here{m, r, g, new, old}, Here.made(y, m, r, g, new, old, ws)):
+  +b = Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r))
   (keeps, (Ah.asked.refl(g), (b, ({==}, K.le.refl(b)))))
 
 def made.holds(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>, +z: Gc.Tree, +w: Nt.Wd,
-  h: Ah.Holds(z, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, new),
-    Hp.Old.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, old), w)) -> Ss.Here.holds(Here.made(y, m, r, g, new, old, ws), z, w):
+  h: Ah.Holds(z, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, new),
+    Hp.Old.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, old), w)) -> Ss.Here.holds(Here.made(y, m, r, g, new, old, ws), z, w):
   h
 
 def made.live(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>,
-  live: Hp.Live(y, q, max, Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r))), g, Hp.New.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, new),
-    Hp.Old.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, old)), flats: Ah.Flats(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), max)) -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, Here.made(y, m, r, g, new, old, ws)):
+  live: Hp.Live(y, q, max, Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r))), g, Hp.New.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, new),
+    Hp.Old.add(Hp.Regs.is_small(y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, old)), flats: Ah.Flats(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), max)) -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, Here.made(y, m, r, g, new, old, ws)):
   (a, b) = live
   (+ds, f) = flats
   ((a, b), (ds, f))
@@ -269,10 +270,10 @@ def cell.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: 
 
 # an instruction makes a cell
 def cell(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws),
-  +room: Ss.Here.room(h, List.length(&2, Nt.Wd, ws))) -> Made.here(x, h, t, ws, zs):
+  +room: Ss.Here.room(h, Nv.Wds.length(ws))) -> Made.here(x, h, t, ws, zs):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
-      cell.of(y, q, max, st, ps, m, r, g, new, old, t, ws, zs, Ah.flats.put(ws, m, Gc.Regs.hp(r), max, Ah.low.hp(y, layout, q, max, r, g, new, old, live.out(y, q, max, st, ps, m, r, g, new, old, live)), live.flats(y, q, max, st, ps, m, r, g, new, old, live)), Ah.cell(y, layout, q, max, m, r, g, new, old, live.out(y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, holds, shape, cell.most(y, r, List.length(&2, Nt.Wd, ws), room)))
+      cell.of(y, q, max, st, ps, m, r, g, new, old, t, ws, zs, Ah.flats.put(ws, m, Gc.Regs.hp(r), max, Ah.low.hp(y, layout, q, max, r, g, new, old, live.out(y, q, max, st, ps, m, r, g, new, old, live)), live.flats(y, q, max, st, ps, m, r, g, new, old, live)), Ah.cell(y, layout, q, max, m, r, g, new, old, live.out(y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, holds, shape, cell.most(y, r, Nv.Wds.length(ws), room)))
 
 # a word that holds a cell is a pointer
 def pointer.cell(h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Here.cell(h, t, d, zs, w)) -> Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd})):

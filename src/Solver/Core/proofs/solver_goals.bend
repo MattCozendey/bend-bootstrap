@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bop
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -35,27 +36,17 @@ def puts(as: Fi.Names(), +s: Ctx.Marks()) -> Ctx.Marks():
     case Con{+a, rest}: Y.Marks.put(a, puts(rest, s))
 
 def Off(s: Ctx.Marks(), +k: Fi.Name()) -> Data:
-  {Y.Marks.has(k, s) == False{} : Bool}
+  Bop.False(Y.Marks.has(k, s))
 
-def off_of(b: Bool, c: Bool, -d: Bool, h: {Bool.or(b, c) == False{} : Bool}, go: {c == False{} : Bool} -> {d == False{} : Bool}) -> {Bool.or(b, d) == False{} : Bool}:
+def off_of(b: Bool, c: Bool, -d: Bool, h: Bop.False(Bool.or(b, c)), go: Bop.False(c) -> Bop.False(d)) -> Bop.False(Bool.or(b, d)):
   match b:
-    case True{}: K.ft({True{} == False{} : Bool}, h)
+    case True{}: K.ft(Bop.False(True{}), h)
     case False{}: go(h)
-
-def off_right(b: Bool, -c: Bool, h: {Bool.or(b, c) == False{} : Bool}) -> {c == False{} : Bool}:
-  match b:
-    case True{}: K.ft({c == False{} : Bool}, h)
-    case False{}: h
 
 def off_less(as: Fi.Names(), +k: Fi.Name(), +s: Ctx.Marks(), +j: Fi.Name(), h: Off(puts(as, Y.Marks.put(k, s)), j)) -> Off(puts(as, s), j):
   match as:
-    case Nil{}: off_right(Sd.Name.is_eq(k, j), Y.Marks.has(j, s), (%Ef.put_is(k, s, j) : {_ == False{} : Bool}; h))
-    case Con{+a, +rest}: %Equal.sym(Bool, Y.Marks.has(j, Y.Marks.put(a, puts(rest, s))), Bool.or(Sd.Name.is_eq(a, j), Y.Marks.has(j, puts(rest, s))), Ef.put_is(a, puts(rest, s), j)) : {_ == False{} : Bool}; off_of(Sd.Name.is_eq(a, j), Y.Marks.has(j, puts(rest, Y.Marks.put(k, s))), Y.Marks.has(j, puts(rest, s)), (%Ef.put_is(a, puts(rest, Y.Marks.put(k, s)), j) : {_ == False{} : Bool}; h), x => off_less(rest, k, s, j, x))
-
-def not_off(b: Bool, h: Ctx.Is(Bool.not(b))) -> {b == False{} : Bool}:
-  match b:
-    case True{}: K.ff({True{} == False{} : Bool}, h)
-    case False{}: {==}
+    case Nil{}: Bop.or.f.r(Sd.Name.is_eq(k, j), Y.Marks.has(j, s), (%Ef.put_is(k, s, j) : Bop.False(_); h))
+    case Con{+a, +rest}: %Equal.sym(Bool, Y.Marks.has(j, Y.Marks.put(a, puts(rest, s))), Bool.or(Sd.Name.is_eq(a, j), Y.Marks.has(j, puts(rest, s))), Ef.put_is(a, puts(rest, s), j)) : Bop.False(_); off_of(Sd.Name.is_eq(a, j), Y.Marks.has(j, puts(rest, Y.Marks.put(k, s))), Y.Marks.has(j, puts(rest, s)), (%Ef.put_is(a, puts(rest, Y.Marks.put(k, s)), j) : Bop.False(_); h), x => off_less(rest, k, s, j, x))
 
 def fit_go_eq(rest: Ctx.Defs(), seen: Bool, +s: Ctx.Marks()) -> {T.Goals.fit.go(rest, seen, s) == Bool.and(Bool.not(seen), T.Goals.fit(rest, s)) : Bool}:
   match rest seen:
@@ -64,43 +55,43 @@ def fit_go_eq(rest: Ctx.Defs(), seen: Bool, +s: Ctx.Marks()) -> {T.Goals.fit.go(
     case Nil{} False{}: {==}
     case Con{Bk.Def{_, _, _, _}, _} False{}: {==}
 
-def fit_less(ds: Ctx.Defs(), +as: Fi.Names(), +k: Fi.Name(), +s: Ctx.Marks(), +h: Ctx.Is(T.Goals.fit(ds, puts(as, Y.Marks.put(k, s))))) -> Ctx.Is(T.Goals.fit(ds, puts(as, s))):
+def fit_less(ds: Ctx.Defs(), +as: Fi.Names(), +k: Fi.Name(), +s: Ctx.Marks(), +h: Bop.True(T.Goals.fit(ds, puts(as, Y.Marks.put(k, s))))) -> Bop.True(T.Goals.fit(ds, puts(as, s))):
   match ds:
     case Nil{}: {==}
     case Con{Bk.Def{+j, _, _, _}, +rest}:
       +s1 = puts(as, Y.Marks.put(k, s))
       +s0 = puts(as, s)
-      +h0 = {(%fit_go_eq(rest, Y.Marks.has(j, s1), Y.Marks.put(j, s1)) : Ctx.Is(_); h) : Ctx.Is(Bool.and(Bool.not(Y.Marks.has(j, s1)), T.Goals.fit(rest, Y.Marks.put(j, s1))))}
+      +h0 = {(%fit_go_eq(rest, Y.Marks.has(j, s1), Y.Marks.put(j, s1)) : Bop.True(_); h) : Bop.True(Bool.and(Bool.not(Y.Marks.has(j, s1)), T.Goals.fit(rest, Y.Marks.put(j, s1))))}
       +a = Bool.not(Y.Marks.has(j, s1))
       +b = T.Goals.fit(rest, Y.Marks.put(j, s1))
-      %Equal.sym(Bool, T.Goals.fit.go(rest, Y.Marks.has(j, s0), Y.Marks.put(j, s0)), Bool.and(Bool.not(Y.Marks.has(j, s0)), T.Goals.fit(rest, Y.Marks.put(j, s0))), fit_go_eq(rest, Y.Marks.has(j, s0), Y.Marks.put(j, s0))) : Ctx.Is(_)
-      K.and.i(Bool.not(Y.Marks.has(j, s0)), T.Goals.fit(rest, Y.Marks.put(j, s0)), Pl.not_true(Y.Marks.has(j, s0), off_less(as, k, s, j, not_off(Y.Marks.has(j, s1), K.and.l(a, b, h0)))), fit_less(rest, Con{j, as}, k, s, K.and.r(a, b, h0)))
+      %Equal.sym(Bool, T.Goals.fit.go(rest, Y.Marks.has(j, s0), Y.Marks.put(j, s0)), Bool.and(Bool.not(Y.Marks.has(j, s0)), T.Goals.fit(rest, Y.Marks.put(j, s0))), fit_go_eq(rest, Y.Marks.has(j, s0), Y.Marks.put(j, s0))) : Bop.True(_)
+      K.and.i(Bool.not(Y.Marks.has(j, s0)), T.Goals.fit(rest, Y.Marks.put(j, s0)), Bop.not.of_false(Y.Marks.has(j, s0), off_less(as, k, s, j, K.not.t(Y.Marks.has(j, s1), K.and.l(a, b, h0)))), fit_less(rest, Con{j, as}, k, s, K.and.r(a, b, h0)))
 
 # The goals that stand before a def
 # ---------------------------------
 
-def place_fit(at: Maybe<&2, Fi.Name()>, x: T.Placed, +k: Fi.Name(), +t: Bk.Term, +s: Ctx.Marks(), +h: Ctx.Is(Bool.not(Y.Marks.has(k, s))), +g: Ctx.Is(T.Goals.fit(Sp.News.defs(T.Placed.new(x)), Y.Marks.put(k, s)))) -> Ctx.Is(T.Goals.fit(Sp.News.defs(T.Placed.new(T.Placed.put(at, k, t, x))), s)):
+def place_fit(at: Maybe<&2, Fi.Name()>, x: T.Placed, +k: Fi.Name(), +t: Bk.Term, +s: Ctx.Marks(), +h: Bop.True(Bool.not(Y.Marks.has(k, s))), +g: Bop.True(T.Goals.fit(Sp.News.defs(T.Placed.new(x)), Y.Marks.put(k, s)))) -> Bop.True(T.Goals.fit(Sp.News.defs(T.Placed.new(T.Placed.put(at, k, t, x))), s)):
   match at x:
     case None{} T.Placed{+new, _}: fit_less(Sp.News.defs(new), Nil{}, k, s, g)
-    case Some{_} T.Placed{+new, _}: %Equal.sym(Bool, T.Goals.fit.go(Sp.News.defs(new), Y.Marks.has(k, s), Y.Marks.put(k, s)), Bool.and(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(Sp.News.defs(new), Y.Marks.put(k, s))), fit_go_eq(Sp.News.defs(new), Y.Marks.has(k, s), Y.Marks.put(k, s))) : Ctx.Is(_); K.and.i(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(Sp.News.defs(new), Y.Marks.put(k, s)), h, g)
+    case Some{_} T.Placed{+new, _}: %Equal.sym(Bool, T.Goals.fit.go(Sp.News.defs(new), Y.Marks.has(k, s), Y.Marks.put(k, s)), Bool.and(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(Sp.News.defs(new), Y.Marks.put(k, s))), fit_go_eq(Sp.News.defs(new), Y.Marks.has(k, s), Y.Marks.put(k, s))) : Bop.True(_); K.and.i(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(Sp.News.defs(new), Y.Marks.put(k, s)), h, g)
 
-def placed_fit(gs: Ctx.Defs(), +us: List<&2, T.Use>, +s: Ctx.Marks(), +h: Ctx.Is(T.Goals.fit(gs, s))) -> Ctx.Is(T.Goals.fit(Sp.News.defs(T.Placed.new(T.Goals.place(gs, us))), s)):
+def placed_fit(gs: Ctx.Defs(), +us: List<&2, T.Use>, +s: Ctx.Marks(), +h: Bop.True(T.Goals.fit(gs, s))) -> Bop.True(T.Goals.fit(Sp.News.defs(T.Placed.new(T.Goals.place(gs, us))), s)):
   match gs:
     case Nil{}: {==}
     case Con{Bk.Def{+k, +t, _, _}, +rest}:
-      +h0 = {(%fit_go_eq(rest, Y.Marks.has(k, s), Y.Marks.put(k, s)) : Ctx.Is(_); h) : Ctx.Is(Bool.and(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(rest, Y.Marks.put(k, s))))}
+      +h0 = {(%fit_go_eq(rest, Y.Marks.has(k, s), Y.Marks.put(k, s)) : Bop.True(_); h) : Bop.True(Bool.and(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(rest, Y.Marks.put(k, s))))}
       +a = Bool.not(Y.Marks.has(k, s))
       +b = T.Goals.fit(rest, Y.Marks.put(k, s))
       place_fit(T.Uses.first(T.Placed.uses(T.Goals.place(rest, us)), k), T.Goals.place(rest, us), k, t, s, K.and.l(a, b, h0), placed_fit(rest, us, Y.Marks.put(k, s), K.and.r(a, b, h0)))
 
-def fit_apart(new: Fi.News(), +own: Fi.Names(), +s: Ctx.Marks(), +e: {s == V.Names.of(own) : Ctx.Marks()}, +h: Ctx.Is(T.Goals.fit(Sp.News.defs(new), s))) -> Pl.Apart(Sh.News.names(new), own):
+def fit_apart(new: Fi.News(), +own: Fi.Names(), +s: Ctx.Marks(), +e: {s == V.Names.of(own) : Ctx.Marks()}, +h: Bop.True(T.Goals.fit(Sp.News.defs(new), s))) -> Pl.Apart(Sh.News.names(new), own):
   match new:
     case Nil{}: {==}
     case Con{Sh.New{Bk.Def{+k, _, _, _}, _}, +rest}:
-      +h0 = {(%fit_go_eq(Sp.News.defs(rest), Y.Marks.has(k, s), Y.Marks.put(k, s)) : Ctx.Is(_); h) : Ctx.Is(Bool.and(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(Sp.News.defs(rest), Y.Marks.put(k, s))))}
+      +h0 = {(%fit_go_eq(Sp.News.defs(rest), Y.Marks.has(k, s), Y.Marks.put(k, s)) : Bop.True(_); h) : Bop.True(Bool.and(Bool.not(Y.Marks.has(k, s)), T.Goals.fit(Sp.News.defs(rest), Y.Marks.put(k, s))))}
       +a = Bool.not(Y.Marks.has(k, s))
       +b = T.Goals.fit(Sp.News.defs(rest), Y.Marks.put(k, s))
-      K.and.i(Bool.not(Th.Names.has(own, k)), Sl.Names.apart(Sh.News.names(rest), own), (%Bo.named(own, k) : Ctx.Is(Bool.not(_)); %e : Ctx.Is(Bool.not(Y.Marks.has(k, _))); K.and.l(a, b, h0)), fit_apart(rest, own, s, e, fit_less(Sp.News.defs(rest), Nil{}, k, s, K.and.r(a, b, h0))))
+      K.and.i(Bool.not(Th.Names.has(own, k)), Sl.Names.apart(Sh.News.names(rest), own), (%Bo.named(own, k) : Bop.True(Bool.not(_)); %e : Bop.True(Bool.not(Y.Marks.has(k, _))); K.and.l(a, b, h0)), fit_apart(rest, own, s, e, fit_less(Sp.News.defs(rest), Nil{}, k, s, K.and.r(a, b, h0))))
 
 def Uses.names(us: List<&2, T.Use>) -> Fi.Names():
   match us:
@@ -162,7 +153,7 @@ def placed_in(gs: Ctx.Defs(), +us: List<&2, T.Use>, +own: Fi.Names(), +h: Pl.In(
 
 # the goals that a try takes
 type Taken<-own: Fi.Names(), -s: Ctx.Marks(), -new: Fi.News()> is Data:
-  Taken{fit: Ctx.Is(T.Goals.fit(Sp.News.defs(new), s)), places: Pl.In(Sh.News.places(new), own)}
+  Taken{fit: Bop.True(T.Goals.fit(Sp.News.defs(new), s)), places: Pl.In(Sh.News.places(new), own)}
 
 def places_of(+x: T.Placed, -own: Fi.Names(), h: Places(x, own)) -> Pl.In(Sh.News.places(T.Placed.new(x)), own):
   match h:

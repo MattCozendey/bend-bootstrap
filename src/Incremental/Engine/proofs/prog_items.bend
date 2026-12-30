@@ -5,7 +5,9 @@
 # program is a list of homes in their order (num_reg.bend). Both have the same objects: get.
 
 import Base
+import ../../../Shared/proofs/word.bend as Wo
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/label.bend as Lb
@@ -51,13 +53,13 @@ def reg.edits(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nb.Part>) -> {G.Reg.edi
 
 def home.ne(+i: Nt.Home, +h: Nt.Home, +e: {Nt.Home.is_eq(i, h) == False{} : Bool}) -> {Cmp.is_eq(Lk.Home.cmp(h, i)) == False{} : Bool}:
   E.not.by(Cmp.is_eq(Lk.Home.cmp(h, i)), x =>
-    (%H.home.refl(i) : {_ == False{} : Bool};
-     (%Or.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), x)) : {Nt.Home.is_eq(i, _) == False{} : Bool}; e)))
+    (%Same.home.refl(i) : {_ == False{} : Bool};
+     (%Or.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), x)) : {Nt.Home.is_eq(i, _) == False{} : Bool}; e)))
 
 def home.ne.l(+i: Nt.Home, +h: Nt.Home, +e: {Nt.Home.is_eq(i, h) == False{} : Bool}) -> {Cmp.is_eq(Lk.Home.cmp(i, h)) == False{} : Bool}:
   E.not.by(Cmp.is_eq(Lk.Home.cmp(i, h)), x =>
-    (%H.home.refl(i) : {_ == False{} : Bool};
-     (%Equal.sym(Nt.Home, i, h, Or.home.eq(i, h, E.is.eq(Lk.Home.cmp(i, h), x))) : {Nt.Home.is_eq(i, _) == False{} : Bool}; e)))
+    (%Same.home.refl(i) : {_ == False{} : Bool};
+     (%Equal.sym(Nt.Home, i, h, Or.home.eq(i, h, Wo.is_eq.cmp(Lk.Home.cmp(i, h), x))) : {Nt.Home.is_eq(i, _) == False{} : Bool}; e)))
 
 # Objects
 # -------
@@ -71,7 +73,7 @@ def get.if(hit: Bool, +i: Nt.Home, +h: Nt.Home, +v: Wk.Seen<Ob.Obj>, +x: G.Obj()
   {Sr.At(Ob.Obj, Lk.Home.cmp(h, i), Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, H.Items.find.if(Ob.Obj, hit, v, u => m)) : G.Obj()}:
   match hit:
     case True{}:
-      %H.home.eq(i, h, e) : {Sr.At(Ob.Obj, Lk.Home.cmp(_, i), Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, Some{v}) : G.Obj()}
+      %Same.home.eq(i, h, e) : {Sr.At(Ob.Obj, Lk.Home.cmp(_, i), Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, Some{v}) : G.Obj()}
       %Equal.sym(Cmp, Lk.Home.cmp(i, i), EQ{}, Or.home.refl(i)) : {Sr.At(Ob.Obj, _, Some{S.Seen.obj(Ob.Obj, v)}, x) == Wk.Seen.obj(Ob.Obj, Some{v}) : G.Obj()}
       obj.some(v)
     case False{}:

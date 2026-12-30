@@ -6,8 +6,8 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as S
 import ../../../../Shared/proofs/double.bend as Dou
-import ../../../../Shared/proofs/bits.bend as B
 import ../../../../Shared/proofs/u32.bend as U
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Model/shared/shared/proofs/tree.bend as T
 import ../../Model/shared/lane.bend as Ln
 
@@ -66,7 +66,7 @@ def Four(i: U32) -> U32:
 def mul.four(+k: Nat) -> {Nat.mul(k, 4n) == Q.times2(2n, k) : Nat}:
   %Equal.sym(Nat, Nat.mul(k, 4n), Nat.double(Nat.mul(k, 2n)), Dou.mul.double(k, 2n)) : {_ == Q.times2(2n, k) : Nat}
   %Equal.sym(Nat, Nat.mul(k, 2n), Nat.double(Nat.mul(k, 1n)), Dou.mul.double(k, 1n)) : {Nat.double(_) == Q.times2(2n, k) : Nat}
-  %Equal.sym(Nat, Nat.mul(k, 1n), k, B.mul.one(k)) : {Nat.double(Nat.double(_)) == Q.times2(2n, k) : Nat}
+  %Equal.sym(Nat, Nat.mul(k, 1n), k, Li.mul.one(k)) : {Nat.double(Nat.double(_)) == Q.times2(2n, k) : Nat}
   {==}
 
 def four.of(+k: Nat) -> {Four(U32{N.from(32n, k)}) == U32{N.from(32n, Q.times2(2n, k))} : U32}:

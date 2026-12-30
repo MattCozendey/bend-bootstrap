@@ -2,6 +2,7 @@
 # ===========================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -66,7 +67,7 @@ def frs.next(a: Dr.AbsSyms, next: Dr.Abs -> Dr.AbsFrs, +f: Cd.Code, +mk: Dr.Mark
 def cost.con(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +xs: Cd.Val, +w: Nat, i: R.Is(D.Syms.den(kd, r, vs), xs)) ->
   {Nat.add(cost(rest, kd, r), Nat.add(W.cost(xs), w)) == Nat.add(cost(Con{Dr.Fr{f, vs, mk}, rest}, kd, r), w) : Nat}:
   %Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, r, vs), Some{xs}, i) : {Nat.add(cost(rest, kd, r), Nat.add(W.cost(xs), w)) == Nat.add(Nat.add(D.Maybe.words(_, True{}), cost(rest, kd, r)), w) : Nat}
-  %Equal.sym(Nat, Nat.add(Nat.add(W.cost(xs), cost(rest, kd, r)), w), Nat.add(W.cost(xs), Nat.add(cost(rest, kd, r), w)), W.add.assoc(W.cost(xs), cost(rest, kd, r), w)) : {Nat.add(cost(rest, kd, r), Nat.add(W.cost(xs), w)) == _ : Nat}
+  %Equal.sym(Nat, Nat.add(Nat.add(W.cost(xs), cost(rest, kd, r)), w), Nat.add(W.cost(xs), Nat.add(cost(rest, kd, r), w)), Kt.add.assoc(W.cost(xs), cost(rest, kd, r), w)) : {Nat.add(cost(rest, kd, r), Nat.add(W.cost(xs), w)) == _ : Nat}
   W.add.swap(cost(rest, kd, r), W.cost(xs), w)
 
 # the frames of a template for the frames fs of the state, which stand for hs
@@ -93,7 +94,7 @@ def more.words(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2,
   cons.use(f, D.Syms.den(kd, r, vs), D.Frs.den(kd, r, rest, kf), z => W.Le(2n+Nat.add(cost(Con{Dr.Fr{f, vs, mk}, rest}, kd, r), Sp.Frames.words(kf)), Sp.Frames.words(z)), hs, d,
     xs => js => i => j => (%Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, r, vs), Some{xs}, i) : W.Le(2n+Nat.add(Nat.add(D.Maybe.words(_, True{}), cost(rest, kd, r)), Sp.Frames.words(kf)), 2n+Nat.add(W.cost(xs), Sp.Frames.words(js)));
       W.le.from(Nat.add(Nat.add(W.cost(xs), cost(rest, kd, r)), Sp.Frames.words(kf)), Nat.add(W.cost(xs), Nat.add(cost(rest, kd, r), Sp.Frames.words(kf))), Nat.add(W.cost(xs), Sp.Frames.words(js)),
-        W.add.assoc(W.cost(xs), cost(rest, kd, r), Sp.Frames.words(kf)), W.le.add(W.cost(xs), W.cost(xs), Nat.add(cost(rest, kd, r), Sp.Frames.words(kf)), Sp.Frames.words(js), W.le.refl(W.cost(xs)), g(js, j)))))
+        Kt.add.assoc(W.cost(xs), cost(rest, kd, r), Sp.Frames.words(kf)), W.le.add(W.cost(xs), W.cost(xs), Nat.add(cost(rest, kd, r), Sp.Frames.words(kf)), Sp.Frames.words(js), W.le.refl(W.cost(xs)), g(js, j)))))
 
 # two words for each frame, and those of its list
 def frs.words(fs: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: L.FramesAre(D.Frs.den(kd, r, fs, kf), hs)) -> W.Le(Nat.add(cost(fs, kd, r), Sp.Frames.words(kf)), Sp.Frames.words(hs)):

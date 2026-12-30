@@ -93,7 +93,7 @@ def its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), 
       (g, Equal.trans(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wa.Obj(ds, s, d), Swb.obj.blocks(~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, kn, s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e)),
         Equal.cong(List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Home.funs(bs)), Bp.Def.blocks(kn, s, d), Wa.Blocks(ds, s, d), plain.is(s, ds, k, v, g))))
     case None{}:
-      Swb.none.some(Ob.Obj, Empty, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
+      K.none.some(Ob.Obj, Empty, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
 
 def its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, e: {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its(ds, s, k, o):
   its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, Cf.get(ds, k), e)

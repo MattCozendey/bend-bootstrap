@@ -76,7 +76,7 @@ def move.mid(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32
   Op.as(p, Em.Op.mid(Nt.Op.move{}, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, U32.and(hx, 4294967295), U32.and(lx, 0), hx, 0, H.u32.and.ones(hx), H.u32.and.zero(lx),
     Pc.frag(p, Em.Op.mid(Nt.Op.move{}, ps), ps, [Fg.Fr.as{C.As.mask{C.Mask.high{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{U32.and(hx, 4294967295), U32.and(lx, 0)}, st}, h, l, r, {==}, {==}))
 
-def move(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +a: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, hx, Op.Al(a), st):
+def move(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +a: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, hx, Op.Al(a), st):
   Op.as(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, st, U32.or(hx, Op.Ah(a)), U32.or(0, Op.Al(a)), hx, Op.Al(a), (%Equal.sym(U32, Op.Ah(a), 0, high0(a, f)) : {U32.or(hx, _) == hx : U32}; H.u32.or.zero(hx) : {U32.or(hx, Op.Ah(a)) == hx : U32}), H.u32.zero.or(Op.Al(a)),
     Pc.frag(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, Con{Fg.El.w{U32.or(hx, Op.Ah(a)), U32.or(0, Op.Al(a))}, st}, h, l, r, {==}, {==}))
 

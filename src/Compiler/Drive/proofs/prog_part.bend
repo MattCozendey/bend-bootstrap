@@ -17,6 +17,7 @@ import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/sigs.bend as Sg
 import ../../Prims/impl.bend as Pm
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
@@ -197,7 +198,7 @@ def side.fit(s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>,
 def flat.first(r: Fa.Flat, +f: Nt.Fn, +n: Nat, -then: List<&2, Fl.Block>) -> O.Takes(Fa.Flat.blocks(r, f, n, then), f, n):
   match r:
     case Fa.Flat{c, bs, _}:
-      %Equal.sym(Bool, Nt.Fn.is_eq(f, f), True{}, O.fn.refl(f)) : R.True(Fs.Block.takes(Fl.Block.find.if(_, Fl.Block{f, Fl.Way.run{}, n, c}, u => Fl.Block.find(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{})), f)), n))
+      %Equal.sym(Bool, Nt.Fn.is_eq(f, f), True{}, Same.fn.refl(f)) : R.True(Fs.Block.takes(Fl.Block.find.if(_, Fl.Block{f, Fl.Way.run{}, n, c}, u => Fl.Block.find(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{})), f)), n))
       Nu.nat.same(n)
 
 # the plain block for the calls takes the arguments, and the one of a code to run nothing

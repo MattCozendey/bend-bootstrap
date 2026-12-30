@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -11,7 +12,6 @@ import ../shelf.bend as Sh
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
-import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_reach.bend as Re
 import ./shelf_tree.bend as Tr
@@ -30,12 +30,12 @@ def Ats() -> Data:
   Nm.Trie<List<&2, List<&2, Bool>>>
 
 # the set of names, as the solver makes it
-def all_marks(ks: Ctx.Names()) -> {V.Marks.of(ks) == Tr.Marks(ks) : Nm.Trie<Bool>}:
+def all_marks(ks: Ctx.Names()) -> {V.Marks.of(ks) == Tr.Marks(ks) : Ctx.Marks()}:
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      Equal.cong(Nm.Trie<Bool>, Nm.Trie<Bool>, s => Nm.Trie.set(Bool, j, Some{True{}}, s), V.Marks.of(rest), Tr.Marks(rest), all_marks(rest))
+      Equal.cong(Ctx.Marks(), Ctx.Marks(), s => Nm.Trie.set(Bool, j, Some{True{}}, s), V.Marks.of(rest), Tr.Marks(rest), all_marks(rest))
 
 # Bodies and new defs
 # -------------------
@@ -50,52 +50,38 @@ def Choices() -> Data:
 def Places(+cs: Choices(), +new: News()) -> Ctx.Names():
   Re.Join(Sh.News.places(new), Sh.Choices.names(cs))
 
-def or_no_l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({True{} == False{} : Bool}, h)
-    case False{}:
-      {==}
-
-def or_no_r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
-
-def join_no_l(a: Ctx.Names(), +b: Ctx.Names(), +k: Ctx.Name(), +h: {Th.Names.has(Re.Join(a, b), k) == False{} : Bool}) -> {Th.Names.has(a, k) == False{} : Bool}:
+def join_no_l(a: Ctx.Names(), +b: Ctx.Names(), +k: Ctx.Name(), +h: Bo.False(Th.Names.has(Re.Join(a, b), k))) -> Bo.False(Th.Names.has(a, k)):
   match a:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, or_no_l(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), h)) : {Bool.or(_, Th.Names.has(rest, k)) == False{} : Bool}
-      join_no_l(rest, b, k, or_no_r(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), h))
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Bo.or.f.l(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), h)) : Bo.False(Bool.or(_, Th.Names.has(rest, k)))
+      join_no_l(rest, b, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), h))
 
-def join_no_r(a: Ctx.Names(), +b: Ctx.Names(), +k: Ctx.Name(), +h: {Th.Names.has(Re.Join(a, b), k) == False{} : Bool}) -> {Th.Names.has(b, k) == False{} : Bool}:
+def join_no_r(a: Ctx.Names(), +b: Ctx.Names(), +k: Ctx.Name(), +h: Bo.False(Th.Names.has(Re.Join(a, b), k))) -> Bo.False(Th.Names.has(b, k)):
   match a:
     case Nil{}:
       h
     case Con{+j, +rest}:
-      join_no_r(rest, b, k, or_no_r(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), h))
+      join_no_r(rest, b, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), h))
 
 # a def of another name gets no new body
-def choice_no(cs: Choices(), +k: Ctx.Name(), +v: Bk.Term, +h: {Th.Names.has(Sh.Choices.names(cs), k) == False{} : Bool}) -> {Sh.Choice.get(cs, k, v) == v : Bk.Term}:
+def choice_no(cs: Choices(), +k: Ctx.Name(), +v: Bk.Term, +h: Bo.False(Th.Names.has(Sh.Choices.names(cs), k))) -> {Sh.Choice.get(cs, k, v) == v : Bk.Term}:
   match cs:
     case Nil{}:
       {==}
     case Con{Sl.Choice{+j, +w}, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, or_no_l(Sd.Name.is_eq(j, k), Th.Names.has(Sh.Choices.names(rest), k), h)) : {D.World.body.if(_, w, Sh.Choice.get(rest, k, v)) == v : Bk.Term}
-      choice_no(rest, k, v, or_no_r(Sd.Name.is_eq(j, k), Th.Names.has(Sh.Choices.names(rest), k), h))
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Bo.or.f.l(Sd.Name.is_eq(j, k), Th.Names.has(Sh.Choices.names(rest), k), h)) : {D.World.body.if(_, w, Sh.Choice.get(rest, k, v)) == v : Bk.Term}
+      choice_no(rest, k, v, Bo.or.f.r(Sd.Name.is_eq(j, k), Th.Names.has(Sh.Choices.names(rest), k), h))
 
 # and no new def before it
-def news_no(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +h: {Th.Names.has(Sh.News.places(new), k) == False{} : Bool}) -> {Sh.News.put(new, k, r) == r : Ctx.Defs()}:
+def news_no(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +h: Bo.False(Th.Names.has(Sh.News.places(new), k))) -> {Sh.News.put(new, k, r) == r : Ctx.Defs()}:
   match new:
     case Nil{}:
       {==}
     case Con{Sh.New{+d, +j}, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, or_no_l(Sd.Name.is_eq(j, k), Th.Names.has(Sh.News.places(rest), k), h)) : {Sh.News.put.if(_, d, Sh.News.put(rest, k, r)) == r : Ctx.Defs()}
-      news_no(rest, k, r, or_no_r(Sd.Name.is_eq(j, k), Th.Names.has(Sh.News.places(rest), k), h))
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Bo.or.f.l(Sd.Name.is_eq(j, k), Th.Names.has(Sh.News.places(rest), k), h)) : {Sh.News.put.if(_, d, Sh.News.put(rest, k, r)) == r : Ctx.Defs()}
+      news_no(rest, k, r, Bo.or.f.r(Sd.Name.is_eq(j, k), Th.Names.has(Sh.News.places(rest), k), h))
 
 def put_app_if(b: Bool, -d: Bk.Def, -x: Ctx.Defs(), -m: Ctx.Defs(), -y: Ctx.Defs(), h: {Tr.Onto(x, m) == y : Ctx.Defs()}) -> {Tr.Onto(Sh.News.put.if(b, d, x), m) == Sh.News.put.if(b, d, y) : Ctx.Defs()}:
   match b:
@@ -121,12 +107,12 @@ def with_app(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +m: Ctx.Defs()) -> {T
         put_app(new, k, Con{d, Sh.Defs.with(rest, cs, new)}, Sh.Defs.with(m, cs, new)),
         Equal.cong(Ctx.Defs(), Ctx.Defs(), z => Sh.News.put(new, k, Con{d, z}), Tr.Onto(Sh.Defs.with(rest, cs, new), Sh.Defs.with(m, cs, new)), Sh.Defs.with(Tr.Onto(rest, m), cs, new), with_app(rest, cs, new, m)))
 
-def with_none(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +m: Ctx.Defs(), +h: {Tr.NoneIn(ds, Places(cs, new)) == True{} : Bool}) -> {Tr.Onto(ds, Sh.Defs.with(m, cs, new)) == Sh.Defs.with(Tr.Onto(ds, m), cs, new) : Ctx.Defs()}:
+def with_none(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +m: Ctx.Defs(), +h: Bo.True(Tr.NoneIn(ds, Places(cs, new)))) -> {Tr.Onto(ds, Sh.Defs.with(m, cs, new)) == Sh.Defs.with(Tr.Onto(ds, m), cs, new) : Ctx.Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      +hk = Ctx.not_true(Th.Names.has(Places(cs, new), k), K.and.l(Bool.not(Th.Names.has(Places(cs, new), k)), Tr.NoneIn(rest, Places(cs, new)), h))
+      +hk = K.not.t(Th.Names.has(Places(cs, new), k), K.and.l(Bool.not(Th.Names.has(Places(cs, new), k)), Tr.NoneIn(rest, Places(cs, new)), h))
       %Equal.sym(Bk.Term, Sh.Choice.get(cs, k, v), v, choice_no(cs, k, v, join_no_r(Sh.News.places(new), Sh.Choices.names(cs), k, hk))) : {Con{Bk.Def{k, T, v, o}, Tr.Onto(rest, Sh.Defs.with(m, cs, new))} == Sh.News.put(new, k, Con{Bk.Def{k, T, _, o}, Sh.Defs.with(Tr.Onto(rest, m), cs, new)}) : Ctx.Defs()}
       %Equal.sym(Ctx.Defs(), Sh.News.put(new, k, Con{Bk.Def{k, T, v, o}, Sh.Defs.with(Tr.Onto(rest, m), cs, new)}), Con{Bk.Def{k, T, v, o}, Sh.Defs.with(Tr.Onto(rest, m), cs, new)}, news_no(new, k, Con{Bk.Def{k, T, v, o}, Sh.Defs.with(Tr.Onto(rest, m), cs, new)}, join_no_l(Sh.News.places(new), Sh.Choices.names(cs), k, hk))) :
         {Con{Bk.Def{k, T, v, o}, Tr.Onto(rest, Sh.Defs.with(m, cs, new))} == _ : Ctx.Defs()}
@@ -213,7 +199,7 @@ def defs_get(ds: Ctx.Defs(), +x: Y.Index, +k: Ctx.Name()) -> {At2(Y.Index.defs(d
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       +mid = Y.Index.defs(rest, x)
       %Equal.sym(Ctx.Names(), Y.Def.refs(T, v), Re.Ns(T, v), Re.ns_is(T, v)) : {At2(Y.Index.put(n, _, mid), k) == Re.Spec.if(Sd.Name.is_eq(n, k), Re.Ns(T, v), Spec2(rest, k, At2(x, k))) : Re.Found()}
-      %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Re.Ix.refs(Y.Index.put(n, Re.Ns(T, v), mid)), Nm.Trie.set(Ctx.Names(), n, Some{Re.Join(Re.Ns(T, v), Y.Refs.list(Nm.Trie.get(Ctx.Names(), n, Re.Ix.refs(mid))))}, Re.Ix.refs(mid)), Re.put_refs(mid, n, Re.Ns(T, v))) :
+      %Equal.sym(Nm.Trie<Ctx.Names()>, Re.Ix.refs(Y.Index.put(n, Re.Ns(T, v), mid)), Nm.Trie.set(Ctx.Names(), n, Some{Re.Join(Re.Ns(T, v), Y.Refs.list(Nm.Trie.get(Ctx.Names(), n, Re.Ix.refs(mid))))}, Re.Ix.refs(mid)), Re.put_refs(mid, n, Re.Ns(T, v))) :
         {Nm.Trie.get(Ctx.Names(), k, _) == Re.Spec.if(Sd.Name.is_eq(n, k), Re.Ns(T, v), Spec2(rest, k, At2(x, k))) : Re.Found()}
       Re.spec_put(Sd.Name.is_eq(n, k), n, k, Re.Ns(T, v), Re.Ix.refs(mid), Spec2(rest, k, At2(x, k)), {==}, defs_get(rest, x, k))
 
@@ -238,7 +224,7 @@ def list_two(ds: Ctx.Defs(), +k: Ctx.Name()) -> {Y.Refs.list(Spec2(ds, k, Some{N
     case Con{Bk.Def{+n, +T, +v, _}, +rest}:
       list_if(Sd.Name.is_eq(n, k), Re.Ns(T, v), Spec2(rest, k, Some{Nil{}}), Re.Spec(rest, k), list_two(rest, k))
 
-def some_if(b: Bool, -js: Ctx.Names(), -m: Re.Found(), -m2: Re.Found(), -r: Bool, l: {Y.Refs.list(m) == Y.Refs.list(m2) : Ctx.Names()}, h: {Bool.or(b, r) == True{} : Bool}, go: {r == True{} : Bool} -> {m == m2 : Re.Found()}) -> {Re.Spec.if(b, js, m) == Re.Spec.if(b, js, m2) : Re.Found()}:
+def some_if(b: Bool, -js: Ctx.Names(), -m: Re.Found(), -m2: Re.Found(), -r: Bool, l: {Y.Refs.list(m) == Y.Refs.list(m2) : Ctx.Names()}, h: Bo.True(Bool.or(b, r)), go: Bo.True(r) -> {m == m2 : Re.Found()}) -> {Re.Spec.if(b, js, m) == Re.Spec.if(b, js, m2) : Re.Found()}:
   match b:
     case True{}:
       Equal.cong(Ctx.Names(), Re.Found(), x => Some{Re.Join(js, x)}, Y.Refs.list(m), Y.Refs.list(m2), l)
@@ -246,7 +232,7 @@ def some_if(b: Bool, -js: Ctx.Names(), -m: Re.Found(), -m2: Re.Found(), -r: Bool
       go(h)
 
 # a name that is emptied first has the same names after, when a def has it
-def some_two(ds: Ctx.Defs(), +k: Ctx.Name(), h: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Spec2(ds, k, Some{Nil{}}) == Re.Spec(ds, k) : Re.Found()}:
+def some_two(ds: Ctx.Defs(), +k: Ctx.Name(), h: Bo.True(Th.Names.has(Sl.Defs.names(ds), k))) -> {Spec2(ds, k, Some{Nil{}}) == Re.Spec(ds, k) : Re.Found()}:
   match ds:
     case Nil{}:
       K.ff({Some{Nil{}} == None{} : Re.Found()}, h)
@@ -260,7 +246,7 @@ def Pick(b: Bool, x: Re.Found(), y: Re.Found()) -> Re.Found():
     case False{}:
       y
 
-def turn(+a: Ctx.Name(), +b: Ctx.Name(), h: {Sd.Name.is_eq(a, b) == False{} : Bool}) -> {Sd.Name.is_eq(b, a) == False{} : Bool}:
+def turn(+a: Ctx.Name(), +b: Ctx.Name(), h: Bo.False(Sd.Name.is_eq(a, b))) -> Bo.False(Sd.Name.is_eq(b, a)):
   Np.name.sym(a, b, h)
 
 # the defs of one name change only its names
@@ -294,7 +280,7 @@ def spec_one(ds: Ctx.Defs(), +k: Ctx.Name(), +j: Ctx.Name(), +m: Re.Found()) -> 
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       one_if(Sd.Name.is_eq(k, n), Sd.Name.is_eq(k, j), n, k, j, T, v, o, rest, m, {==}, {==}, spec_one(rest, k, j, m))
 
-def drop_refs(+k: Ctx.Name(), x: Y.Index) -> {Re.Ix.refs(Y.Index.drop(k, x)) == Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x)) : Nm.Trie<List<&2, List<&2, Word(8n)>>>}:
+def drop_refs(+k: Ctx.Name(), x: Y.Index) -> {Re.Ix.refs(Y.Index.drop(k, x)) == Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x)) : Nm.Trie<Ctx.Names()>}:
   match x:
     case Y.Index{_, _}:
       {==}
@@ -303,11 +289,11 @@ def again_if(b: Bool, +D0: Ctx.Defs(), +k: Ctx.Name(), +x: Y.Index, +j: Ctx.Name
   match b:
     case True{}:
       %Np.name.eq(k, j, e) : {Spec2(D0, _, At2(Y.Index.drop(k, x), _)) == Spec2(D0, _, Some{Nil{}}) : Re.Found()}
-      %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Re.Ix.refs(Y.Index.drop(k, x)), Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x)), drop_refs(k, x)) : {Spec2(D0, k, Nm.Trie.get(Ctx.Names(), k, _)) == Spec2(D0, k, Some{Nil{}}) : Re.Found()}
+      %Equal.sym(Nm.Trie<Ctx.Names()>, Re.Ix.refs(Y.Index.drop(k, x)), Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x)), drop_refs(k, x)) : {Spec2(D0, k, Nm.Trie.get(Ctx.Names(), k, _)) == Spec2(D0, k, Some{Nil{}}) : Re.Found()}
       %Equal.sym(Re.Found(), Nm.Trie.get(Ctx.Names(), k, Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x))), Some{Nil{}}, Np.get.same(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x))) : {Spec2(D0, k, _) == Spec2(D0, k, Some{Nil{}}) : Re.Found()}
       {==}
     case False{}:
-      %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Re.Ix.refs(Y.Index.drop(k, x)), Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x)), drop_refs(k, x)) : {Nm.Trie.get(Ctx.Names(), j, _) == At2(x, j) : Re.Found()}
+      %Equal.sym(Nm.Trie<Ctx.Names()>, Re.Ix.refs(Y.Index.drop(k, x)), Nm.Trie.set(Ctx.Names(), k, Some{Nil{}}, Re.Ix.refs(x)), drop_refs(k, x)) : {Nm.Trie.get(Ctx.Names(), j, _) == At2(x, j) : Re.Found()}
       Np.get.other(Ctx.Names(), j, k, Some{Nil{}}, Re.Ix.refs(x), turn(k, j, e))
 
 def again_one(+D0: Ctx.Defs(), +k: Ctx.Name(), +x: Y.Index, +j: Ctx.Name()) -> {At2(Y.Index.again(k, D.Defs.keep(D0, [k]), x), j) == Pick(Sd.Name.is_eq(k, j), Spec2(D0, j, Some{Nil{}}), At2(x, j)) : Re.Found()}:
@@ -359,14 +345,14 @@ def again_is(ks: Ctx.Names(), +t: Sh.Tree, +at: Ats(), +D0: Ctx.Defs(), +ed: {Sh
 def Ks(ds: Ctx.Defs()) -> Ctx.Names():
   Sl.Defs.names(ds)
 
-def has_def(b: Bool, +d: Bk.Def, -r: Ctx.Defs(), +j: Ctx.Name(), h: {Th.Names.has(Ks(r), j) == True{} : Bool}) -> {Th.Names.has(Ks(Sh.News.put.if(b, d, r)), j) == True{} : Bool}:
+def has_def(b: Bool, +d: Bk.Def, -r: Ctx.Defs(), +j: Ctx.Name(), h: Bo.True(Th.Names.has(Ks(r), j))) -> Bo.True(Th.Names.has(Ks(Sh.News.put.if(b, d, r)), j)):
   match b d:
     case True{} Bk.Def{+n, _, _, _}:
-      O.or_right(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), h)
+      Bo.or.r(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), h)
     case False{} _:
       h
 
-def put_has(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), +h: {Th.Names.has(Ks(r), j) == True{} : Bool}) -> {Th.Names.has(Ks(Sh.News.put(new, k, r)), j) == True{} : Bool}:
+def put_has(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), +h: Bo.True(Th.Names.has(Ks(r), j))) -> Bo.True(Th.Names.has(Ks(Sh.News.put(new, k, r)), j)):
   match new:
     case Nil{}:
       h
@@ -374,12 +360,12 @@ def put_has(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), +h: {Th
       has_def(Sd.Name.is_eq(i, k), d, Sh.News.put(rest, k, r), j, put_has(rest, k, r, j, h))
 
 # what a book names it names with the changes too
-def with_has(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), h: {Th.Names.has(Ks(ds), j) == True{} : Bool}) -> {Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j) == True{} : Bool}:
+def with_has(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), h: Bo.True(Th.Names.has(Ks(ds), j))) -> Bo.True(Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j)):
   match ds:
     case Nil{}:
       h
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      put_has(new, k, Con{Bk.Def{k, T, Sh.Choice.get(cs, k, v), o}, Sh.Defs.with(rest, cs, new)}, j, Re.join_if(Sd.Name.is_eq(k, j), Th.Names.has(Ks(rest), j), Th.Names.has(Ks(Sh.Defs.with(rest, cs, new)), j), h, y => with_has(rest, cs, new, j, y)))
+      put_has(new, k, Con{Bk.Def{k, T, Sh.Choice.get(cs, k, v), o}, Sh.Defs.with(rest, cs, new)}, j, Bo.or.map.r(Sd.Name.is_eq(k, j), Th.Names.has(Ks(rest), j), Th.Names.has(Ks(Sh.Defs.with(rest, cs, new)), j), h, y => with_has(rest, cs, new, j, y)))
 
 # some new def of the name j stands before the def k
 def Puts(new: News(), +k: Ctx.Name(), +j: Ctx.Name()) -> Bool:
@@ -389,67 +375,67 @@ def Puts(new: News(), +k: Ctx.Name(), +j: Ctx.Name()) -> Bool:
     case Con{Sh.New{d, i}, rest}:
       Bool.or(Bool.and(Sd.Name.is_eq(i, k), Sd.Name.is_eq(Sh.Def.name(d), j)), Puts(rest, k, j))
 
-def puts_if(a: Bool, b: Bool, -c: Bool, +d: Bk.Def, -r: Ctx.Defs(), +j: Ctx.Name(), eb: {Sd.Name.is_eq(Sh.Def.name(d), j) == b : Bool}, h: {Bool.or(Bool.and(a, b), c) == True{} : Bool}, go: {c == True{} : Bool} -> {Th.Names.has(Ks(r), j) == True{} : Bool})
-  -> {Th.Names.has(Ks(Sh.News.put.if(a, d, r)), j) == True{} : Bool}:
+def puts_if(a: Bool, b: Bool, -c: Bool, +d: Bk.Def, -r: Ctx.Defs(), +j: Ctx.Name(), eb: {Sd.Name.is_eq(Sh.Def.name(d), j) == b : Bool}, h: Bo.True(Bool.or(Bool.and(a, b), c)), go: Bo.True(c) -> Bo.True(Th.Names.has(Ks(r), j)))
+  -> Bo.True(Th.Names.has(Ks(Sh.News.put.if(a, d, r)), j)):
   match a b d:
     case True{} True{} Bk.Def{+n, _, _, _}:
-      N.or.l(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), eb)
+      Bo.or.l(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), eb)
     case True{} False{} Bk.Def{+n, _, _, _}:
-      O.or_right(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), go(h))
+      Bo.or.r(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), go(h))
     case False{} _ _:
       go(h)
 
-def puts_put(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), h: {Puts(new, k, j) == True{} : Bool}) -> {Th.Names.has(Ks(Sh.News.put(new, k, r)), j) == True{} : Bool}:
+def puts_put(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), h: Bo.True(Puts(new, k, j))) -> Bo.True(Th.Names.has(Ks(Sh.News.put(new, k, r)), j)):
   match new:
     case Nil{}:
-      K.ff({Th.Names.has(Ks(r), j) == True{} : Bool}, h)
+      K.ff(Bo.True(Th.Names.has(Ks(r), j)), h)
     case Con{Sh.New{+d, +i}, +rest}:
       puts_if(Sd.Name.is_eq(i, k), Sd.Name.is_eq(Sh.Def.name(d), j), Puts(rest, k, j), d, Sh.News.put(rest, k, r), j, {==}, h, y => puts_put(rest, k, r, j, y))
 
-def puts_with_if(b: Bool, +n: Ctx.Name(), +k: Ctx.Name(), +j: Ctx.Name(), +new: News(), +x: Ctx.Defs(), -c: Bool, e: {Sd.Name.is_eq(n, k) == b : Bool}, hp: {Puts(new, k, j) == True{} : Bool}, h: {Bool.or(b, c) == True{} : Bool},
-  go: {c == True{} : Bool} -> {Puts(new, k, j) == True{} : Bool} -> {Th.Names.has(Ks(x), j) == True{} : Bool}) -> {Th.Names.has(Ks(Sh.News.put(new, n, x)), j) == True{} : Bool}:
+def puts_with_if(b: Bool, +n: Ctx.Name(), +k: Ctx.Name(), +j: Ctx.Name(), +new: News(), +x: Ctx.Defs(), -c: Bool, e: {Sd.Name.is_eq(n, k) == b : Bool}, hp: Bo.True(Puts(new, k, j)), h: Bo.True(Bool.or(b, c)),
+  go: Bo.True(c) -> Bo.True(Puts(new, k, j)) -> Bo.True(Th.Names.has(Ks(x), j))) -> Bo.True(Th.Names.has(Ks(Sh.News.put(new, n, x)), j)):
   match b:
     case True{}:
-      puts_put(new, n, x, j, (%Equal.sym(Ctx.Name(), n, k, Np.name.eq(n, k, e)) : {Puts(new, _, j) == True{} : Bool}; hp))
+      puts_put(new, n, x, j, (%Equal.sym(Ctx.Name(), n, k, Np.name.eq(n, k, e)) : Bo.True(Puts(new, _, j)); hp))
     case False{}:
       put_has(new, n, x, j, go(h, hp))
 
-def tail_has(-d: Bk.Def, +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: Ctx.Defs(), +j: Ctx.Name(), e: {d == Bk.Def{n, T, v, o} : Bk.Def}, h: {Th.Names.has(Ks(r), j) == True{} : Bool}) -> {Th.Names.has(Ks(Con{d, r}), j) == True{} : Bool}:
-  %Equal.sym(Bk.Def, d, Bk.Def{n, T, v, o}, e) : {Th.Names.has(Ks(Con{_, r}), j) == True{} : Bool}
-  O.or_right(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), h)
+def tail_has(-d: Bk.Def, +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: Ctx.Defs(), +j: Ctx.Name(), e: {d == Bk.Def{n, T, v, o} : Bk.Def}, h: Bo.True(Th.Names.has(Ks(r), j))) -> Bo.True(Th.Names.has(Ks(Con{d, r}), j)):
+  %Equal.sym(Bk.Def, d, Bk.Def{n, T, v, o}, e) : Bo.True(Th.Names.has(Ks(Con{_, r}), j))
+  Bo.or.r(Sd.Name.is_eq(n, j), Th.Names.has(Ks(r), j), h)
 
-def puts_with(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +k: Ctx.Name(), +j: Ctx.Name(), h: {Th.Names.has(Ks(ds), k) == True{} : Bool}, hp: {Puts(new, k, j) == True{} : Bool}) -> {Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j) == True{} : Bool}:
+def puts_with(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +k: Ctx.Name(), +j: Ctx.Name(), h: Bo.True(Th.Names.has(Ks(ds), k)), hp: Bo.True(Puts(new, k, j))) -> Bo.True(Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j)):
   match ds:
     case Nil{}:
-      K.ff({Th.Names.has(Nil{}, j) == True{} : Bool}, h)
+      K.ff(Bo.True(Th.Names.has(Nil{}, j)), h)
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       puts_with_if(Sd.Name.is_eq(n, k), n, k, j, new, Con{Bk.Def{n, T, Sh.Choice.get(cs, n, v), o}, Sh.Defs.with(rest, cs, new)}, Th.Names.has(Ks(rest), k), {==}, hp, h,
         y => z => tail_has(Bk.Def{n, T, Sh.Choice.get(cs, n, v), o}, n, T, Sh.Choice.get(cs, n, v), o, Sh.Defs.with(rest, cs, new), j, {==}, puts_with(rest, cs, new, k, j, y, z)))
 
 type Put<-ns: Ctx.Names(), -new: News(), -j: Ctx.Name()> is Data:
-  Put{k: Ctx.Name(), hk: {Th.Names.has(ns, k) == True{} : Bool}, hp: {Puts(new, k, j) == True{} : Bool}}
+  Put{k: Ctx.Name(), hk: Bo.True(Th.Names.has(ns, k)), hp: Bo.True(Puts(new, k, j))}
 
 def put_more(-ns: Ctx.Names(), +d: Bk.Def, +i: Ctx.Name(), +rest: News(), +j: Ctx.Name(), x: Put<ns, rest, j>) -> Put<ns, Con{Sh.New{d, i}, rest}, j>:
   match x:
     case Put{+k, hk, hp}:
-      Put{k, hk, O.or_right(Bool.and(Sd.Name.is_eq(i, k), Sd.Name.is_eq(Sh.Def.name(d), j)), Puts(rest, k, j), hp)}
+      Put{k, hk, Bo.or.r(Bool.and(Sd.Name.is_eq(i, k), Sd.Name.is_eq(Sh.Def.name(d), j)), Puts(rest, k, j), hp)}
 
-def put_if(b: Bool, -ns: Ctx.Names(), +d: Bk.Def, +i: Ctx.Name(), +rest: News(), +j: Ctx.Name(), eb: {Sd.Name.is_eq(Sh.Def.name(d), j) == b : Bool}, hi: {Th.Names.has(ns, i) == True{} : Bool}, h: {Bool.or(b, Th.Names.has(Sh.News.names(rest), j)) == True{} : Bool},
-  go: {Th.Names.has(Sh.News.names(rest), j) == True{} : Bool} -> Put<ns, rest, j>) -> Put<ns, Con{Sh.New{d, i}, rest}, j>:
+def put_if(b: Bool, -ns: Ctx.Names(), +d: Bk.Def, +i: Ctx.Name(), +rest: News(), +j: Ctx.Name(), eb: {Sd.Name.is_eq(Sh.Def.name(d), j) == b : Bool}, hi: Bo.True(Th.Names.has(ns, i)), h: Bo.True(Bool.or(b, Th.Names.has(Sh.News.names(rest), j))),
+  go: Bo.True(Th.Names.has(Sh.News.names(rest), j)) -> Put<ns, rest, j>) -> Put<ns, Con{Sh.New{d, i}, rest}, j>:
   match b:
     case True{}:
-      Put{i, hi, N.or.l(Bool.and(Sd.Name.is_eq(i, i), Sd.Name.is_eq(Sh.Def.name(d), j)), Puts(rest, i, j), K.and.i(Sd.Name.is_eq(i, i), Sd.Name.is_eq(Sh.Def.name(d), j), Np.name.refl(i), eb))}
+      Put{i, hi, Bo.or.l(Bool.and(Sd.Name.is_eq(i, i), Sd.Name.is_eq(Sh.Def.name(d), j)), Puts(rest, i, j), K.and.i(Sd.Name.is_eq(i, i), Sd.Name.is_eq(Sh.Def.name(d), j), Np.name.refl(i), eb))}
     case False{}:
       put_more(ns, d, i, rest, j, go(h))
 
-def put_at(new: News(), +ns: Ctx.Names(), +j: Ctx.Name(), +hn: {Th.Names.within(Sh.News.places(new), ns) == True{} : Bool}, h: {Th.Names.has(Sh.News.names(new), j) == True{} : Bool}) -> Put<ns, new, j>:
+def put_at(new: News(), +ns: Ctx.Names(), +j: Ctx.Name(), +hn: Bo.True(Th.Names.within(Sh.News.places(new), ns)), h: Bo.True(Th.Names.has(Sh.News.names(new), j))) -> Put<ns, new, j>:
   match new:
     case Nil{}:
       K.ff(Put<ns, Nil{}, j>, h)
     case Con{Sh.New{+d, +i}, +rest}:
       put_if(Sd.Name.is_eq(Sh.Def.name(d), j), ns, d, i, rest, j, {==}, K.and.l(Th.Names.has(ns, i), Th.Names.within(Sh.News.places(rest), ns), hn), h, y => put_at(rest, ns, j, K.and.r(Th.Names.has(ns, i), Th.Names.within(Sh.News.places(rest), ns), hn), y))
 
-def put_with(+ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), x: Put<Ks(ds), new, j>) -> {Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j) == True{} : Bool}:
+def put_with(+ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), x: Put<Ks(ds), new, j>) -> Bo.True(Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j)):
   match x:
     case Put{+k, hk, hp}:
       puts_with(ds, cs, new, k, j, hk, hp)
@@ -458,7 +444,7 @@ def put_with(+ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), x: P
 def Fresh(+cs: Choices(), +new: News()) -> Ctx.Names():
   Re.Join(Sh.News.names(new), Sh.Choices.names(cs))
 
-def either(a: Bool, -b: Bool, -c: Bool, h: {Bool.or(a, b) == True{} : Bool}, f: {a == True{} : Bool} -> {c == True{} : Bool}, g: {b == True{} : Bool} -> {c == True{} : Bool}) -> {c == True{} : Bool}:
+def either(a: Bool, -b: Bool, -c: Bool, h: Bo.True(Bool.or(a, b)), f: Bo.True(a) -> Bo.True(c), g: Bo.True(b) -> Bo.True(c)) -> Bo.True(c):
   match a:
     case True{}:
       f(h)
@@ -479,15 +465,15 @@ def join_or(a: Ctx.Names(), +b: Ctx.Names(), +k: Ctx.Name()) -> {Th.Names.has(Re
     case Con{+j, +rest}:
       or_three(Sd.Name.is_eq(j, k), Th.Names.has(Re.Join(rest, b), k), Th.Names.has(rest, k), Th.Names.has(b, k), join_or(rest, b, k))
 
-def fresh_in(+ds: Ctx.Defs(), +cs: Choices(), +new: News(), +hc: {Th.Names.within(Sh.Choices.names(cs), Ks(ds)) == True{} : Bool}, +hn: {Th.Names.within(Sh.News.places(new), Ks(ds)) == True{} : Bool}, +j: Ctx.Name(), h: {Th.Names.has(Fresh(cs, new), j) == True{} : Bool})
-  -> {Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j) == True{} : Bool}:
-  either(Th.Names.has(Sh.News.names(new), j), Th.Names.has(Sh.Choices.names(cs), j), Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j), (%join_or(Sh.News.names(new), Sh.Choices.names(cs), j) : {_ == True{} : Bool}; h),
+def fresh_in(+ds: Ctx.Defs(), +cs: Choices(), +new: News(), +hc: Bo.True(Th.Names.within(Sh.Choices.names(cs), Ks(ds))), +hn: Bo.True(Th.Names.within(Sh.News.places(new), Ks(ds))), +j: Ctx.Name(), h: Bo.True(Th.Names.has(Fresh(cs, new), j)))
+  -> Bo.True(Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j)):
+  either(Th.Names.has(Sh.News.names(new), j), Th.Names.has(Sh.Choices.names(cs), j), Th.Names.has(Ks(Sh.Defs.with(ds, cs, new)), j), (%join_or(Sh.News.names(new), Sh.Choices.names(cs), j) : Bo.True(_); h),
     y => put_with(ds, cs, new, j, put_at(new, Ks(ds), j, hn, y)), y => with_has(ds, cs, new, j, O.has_in(Sh.Choices.names(cs), Ks(ds), j, hc, y)))
 
 # What did not change
 # -------------------
 
-def spec_new_if(b: Bool, +d: Bk.Def, +r: Ctx.Defs(), +j: Ctx.Name(), e: {Sd.Name.is_eq(Sh.Def.name(d), j) == False{} : Bool}) -> {Re.Spec(Sh.News.put.if(b, d, r), j) == Re.Spec(r, j) : Re.Found()}:
+def spec_new_if(b: Bool, +d: Bk.Def, +r: Ctx.Defs(), +j: Ctx.Name(), e: Bo.False(Sd.Name.is_eq(Sh.Def.name(d), j))) -> {Re.Spec(Sh.News.put.if(b, d, r), j) == Re.Spec(r, j) : Re.Found()}:
   match b d:
     case True{} Bk.Def{+n, +T, +v, _}:
       %Equal.sym(Bool, Sd.Name.is_eq(n, j), False{}, e) : {Re.Spec.if(_, Re.Ns(T, v), Re.Spec(r, j)) == Re.Spec(r, j) : Re.Found()}
@@ -495,24 +481,24 @@ def spec_new_if(b: Bool, +d: Bk.Def, +r: Ctx.Defs(), +j: Ctx.Name(), e: {Sd.Name
     case False{} _:
       {==}
 
-def spec_put_no(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), +h: {Th.Names.has(Sh.News.names(new), j) == False{} : Bool}) -> {Re.Spec(Sh.News.put(new, k, r), j) == Re.Spec(r, j) : Re.Found()}:
+def spec_put_no(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +j: Ctx.Name(), +h: Bo.False(Th.Names.has(Sh.News.names(new), j))) -> {Re.Spec(Sh.News.put(new, k, r), j) == Re.Spec(r, j) : Re.Found()}:
   match new:
     case Nil{}:
       {==}
     case Con{Sh.New{+d, +i}, +rest}:
       Equal.trans(Re.Found(), Re.Spec(Sh.News.put.if(Sd.Name.is_eq(i, k), d, Sh.News.put(rest, k, r)), j), Re.Spec(Sh.News.put(rest, k, r), j), Re.Spec(r, j),
-        spec_new_if(Sd.Name.is_eq(i, k), d, Sh.News.put(rest, k, r), j, or_no_l(Sd.Name.is_eq(Sh.Def.name(d), j), Th.Names.has(Sh.News.names(rest), j), h)), spec_put_no(rest, k, r, j, or_no_r(Sd.Name.is_eq(Sh.Def.name(d), j), Th.Names.has(Sh.News.names(rest), j), h)))
+        spec_new_if(Sd.Name.is_eq(i, k), d, Sh.News.put(rest, k, r), j, Bo.or.f.l(Sd.Name.is_eq(Sh.Def.name(d), j), Th.Names.has(Sh.News.names(rest), j), h)), spec_put_no(rest, k, r, j, Bo.or.f.r(Sd.Name.is_eq(Sh.Def.name(d), j), Th.Names.has(Sh.News.names(rest), j), h)))
 
-def spec_body(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +cs: Choices(), +j: Ctx.Name(), -m: Re.Found(), -m2: Re.Found(), +e: {Sd.Name.is_eq(k, j) == b : Bool}, h: {Th.Names.has(Sh.Choices.names(cs), j) == False{} : Bool}, ih: {m == m2 : Re.Found()})
+def spec_body(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +cs: Choices(), +j: Ctx.Name(), -m: Re.Found(), -m2: Re.Found(), +e: {Sd.Name.is_eq(k, j) == b : Bool}, h: Bo.False(Th.Names.has(Sh.Choices.names(cs), j)), ih: {m == m2 : Re.Found()})
   -> {Re.Spec.if(b, Re.Ns(T, Sh.Choice.get(cs, k, v)), m) == Re.Spec.if(b, Re.Ns(T, v), m2) : Re.Found()}:
   match b:
     case True{}:
-      %Equal.sym(Bk.Term, Sh.Choice.get(cs, k, v), v, choice_no(cs, k, v, (%Equal.sym(Ctx.Name(), k, j, Np.name.eq(k, j, e)) : {Th.Names.has(Sh.Choices.names(cs), _) == False{} : Bool}; h))) : {Re.Spec.if(True{}, Re.Ns(T, _), m) == Re.Spec.if(True{}, Re.Ns(T, v), m2) : Re.Found()}
+      %Equal.sym(Bk.Term, Sh.Choice.get(cs, k, v), v, choice_no(cs, k, v, (%Equal.sym(Ctx.Name(), k, j, Np.name.eq(k, j, e)) : Bo.False(Th.Names.has(Sh.Choices.names(cs), _)); h))) : {Re.Spec.if(True{}, Re.Ns(T, _), m) == Re.Spec.if(True{}, Re.Ns(T, v), m2) : Re.Found()}
       Equal.cong(Re.Found(), Re.Found(), x => Re.Spec.if(True{}, Re.Ns(T, v), x), m, m2, ih)
     case False{}:
       ih
 
-def spec_with(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), +h: {Th.Names.has(Fresh(cs, new), j) == False{} : Bool}) -> {Re.Spec(Sh.Defs.with(ds, cs, new), j) == Re.Spec(ds, j) : Re.Found()}:
+def spec_with(ds: Ctx.Defs(), +cs: Choices(), +new: News(), +j: Ctx.Name(), +h: Bo.False(Th.Names.has(Fresh(cs, new), j))) -> {Re.Spec(Sh.Defs.with(ds, cs, new), j) == Re.Spec(ds, j) : Re.Found()}:
   match ds:
     case Nil{}:
       {==}
@@ -592,7 +578,7 @@ def again_n(ks: Ctx.Names(), +D0: Ctx.Defs(), +out: Ctx.Names(), +x: Y.Index, h:
       again_n(rest, D0, out, Y.Index.again(k, one, x), (%Equal.sym(Nat, Re.Ix.n(Y.Index.again(k, one, x)), Nat.add(L(one), Re.Ix.n(x)), one_n(one, k, x)) : Re.LeP(Re.Left(D0, Re.Join(rest, out)), _);
         K.le.trans(Re.Left(D0, Re.Join(rest, out)), Nat.add(L(one), a), Nat.add(L(one), Re.Ix.n(x)), left_two(D0, k, Re.Join(rest, out)), K.le.mono(L(one), a, Re.Ix.n(x), h))))
 
-def new_cost(b: Bool, +d: Bk.Def, +r: Ctx.Defs(), +out: Ctx.Names(), e: {Th.Names.has(out, Sh.Def.name(d)) == True{} : Bool}) -> {Re.Left(Sh.News.put.if(b, d, r), out) == Re.Left(r, out) : Nat}:
+def new_cost(b: Bool, +d: Bk.Def, +r: Ctx.Defs(), +out: Ctx.Names(), e: Bo.True(Th.Names.has(out, Sh.Def.name(d)))) -> {Re.Left(Sh.News.put.if(b, d, r), out) == Re.Left(r, out) : Nat}:
   match b d:
     case True{} Bk.Def{+n, +T, +v, _}:
       %Equal.sym(Bool, Th.Names.has(out, n), True{}, e) : {Re.Cost(_, Re.Ns(T, v), Re.Left(r, out)) == Re.Left(r, out) : Nat}
@@ -608,10 +594,10 @@ def left_news(new: News(), +k: Ctx.Name(), +r: Ctx.Defs(), +out: Ctx.Names(), +h
       Equal.trans(Nat, Re.Left(Sh.News.put.if(Sd.Name.is_eq(i, k), d, Sh.News.put(rest, k, r)), out), Re.Left(Sh.News.put(rest, k, r), out), Re.Left(r, out),
         new_cost(Sd.Name.is_eq(i, k), d, Sh.News.put(rest, k, r), out, K.and.l(Th.Names.has(out, Sh.Def.name(d)), Th.Names.within(Sh.News.names(rest), out), h)), left_news(rest, k, r, out, K.and.r(Th.Names.has(out, Sh.Def.name(d)), Th.Names.within(Sh.News.names(rest), out), h)))
 
-def not_in(a: Bool, -b: Bool, e: {b == False{} : Bool}, go: {a == True{} : Bool} -> {b == True{} : Bool}) -> {a == False{} : Bool}:
+def not_in(a: Bool, -b: Bool, e: Bo.False(b), go: Bo.True(a) -> Bo.True(b)) -> Bo.False(a):
   match a:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, go({==})), e))
+      K.ft(Bo.False(True{}), Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, go({==})), e))
     case False{}:
       {==}
 
@@ -652,12 +638,12 @@ def less_app(ds: Ctx.Defs(), +n: Ctx.Name(), +m: Ctx.Defs()) -> {Tr.Onto(Less(ds
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       less_app_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, Less(rest, n), Less(m, n), Less(Tr.Onto(rest, m), n), less_app(rest, n, m))
 
-def less_none(ds: Ctx.Defs(), +n: Ctx.Name(), +m: Ctx.Defs(), +h: {Tr.NoneIn(ds, [n]) == True{} : Bool}) -> {Tr.Onto(ds, Less(m, n)) == Less(Tr.Onto(ds, m), n) : Ctx.Defs()}:
+def less_none(ds: Ctx.Defs(), +n: Ctx.Name(), +m: Ctx.Defs(), +h: Bo.True(Tr.NoneIn(ds, [n]))) -> {Tr.Onto(ds, Less(m, n)) == Less(Tr.Onto(ds, m), n) : Ctx.Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %Equal.sym(Bool, Th.Names.has([n], k), False{}, Ctx.not_true(Th.Names.has([n], k), K.and.l(Bool.not(Th.Names.has([n], k)), Tr.NoneIn(rest, [n]), h))) : {Con{Bk.Def{k, T, v, o}, Tr.Onto(rest, Less(m, n))} == Sl.Defs.drop.if(_, Bk.Def{k, T, v, o}, Less(Tr.Onto(rest, m), n)) : Ctx.Defs()}
+      %Equal.sym(Bool, Th.Names.has([n], k), False{}, K.not.t(Th.Names.has([n], k), K.and.l(Bool.not(Th.Names.has([n], k)), Tr.NoneIn(rest, [n]), h))) : {Con{Bk.Def{k, T, v, o}, Tr.Onto(rest, Less(m, n))} == Sl.Defs.drop.if(_, Bk.Def{k, T, v, o}, Less(Tr.Onto(rest, m), n)) : Ctx.Defs()}
       Equal.cong(Ctx.Defs(), Ctx.Defs(), z => Con{Bk.Def{k, T, v, o}, z}, Tr.Onto(rest, Less(m, n)), Less(Tr.Onto(rest, m), n), less_none(rest, n, m, K.and.r(Bool.not(Th.Names.has([n], k)), Tr.NoneIn(rest, [n]), h)))
 
 def less_no_tree(t: Sh.Tree, +n: Ctx.Name(), +m: Ctx.Defs(), h: Tr.Fit(t, Sh.Ways.none{}, [n])) -> {Sh.Tree.defs(t, Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Ctx.Defs()}:
@@ -686,8 +672,8 @@ def tree_less(t: Sh.Tree, w: Sh.Ways, +n: Ctx.Name(), +m: Ctx.Defs(), h: Tr.Fit(
 def AtLess(+n: Ctx.Name(), +at: Ats()) -> Ats():
   Nm.Trie.set(List<&2, List<&2, Bool>>, n, None{}, at)
 
-def in_less(+n: Ctx.Name(), +at: Ats(), +k: Ctx.Name(), +p: Way(), ne: {Th.Names.has([n], k) == False{} : Bool}, i: Tr.In<Sh.At.get(at, k), p>) -> Tr.In<Sh.At.get(AtLess(n, at), k), p>:
-  %Equal.sym(Maybe<&2, List<&2, Way()>>, Nm.Trie.get(List<&2, List<&2, Bool>>, k, AtLess(n, at)), Nm.Trie.get(List<&2, List<&2, Bool>>, k, at), Np.get.other(List<&2, List<&2, Bool>>, k, n, None{}, at, turn(n, k, or_no_l(Sd.Name.is_eq(n, k), False{}, ne)))) : Tr.In<Sh.At.list(_), p>
+def in_less(+n: Ctx.Name(), +at: Ats(), +k: Ctx.Name(), +p: Way(), ne: Bo.False(Th.Names.has([n], k)), i: Tr.In<Sh.At.get(at, k), p>) -> Tr.In<Sh.At.get(AtLess(n, at), k), p>:
+  %Equal.sym(Maybe<&2, List<&2, Way()>>, Nm.Trie.get(List<&2, List<&2, Bool>>, k, AtLess(n, at)), Nm.Trie.get(List<&2, List<&2, Bool>>, k, at), Np.get.other(List<&2, List<&2, Bool>>, k, n, None{}, at, turn(n, k, Bo.or.f.l(Sd.Name.is_eq(n, k), False{}, ne)))) : Tr.In<Sh.At.list(_), p>
   i
 
 def less_all_if(b: Bool, +d: Bk.Def, +n: Ctx.Name(), -r: Ctx.Defs(), +at: Ats(), +p: Way(), e: {Th.Names.has([n], Sh.Def.name(d)) == b : Bool}, i: Tr.In<Sh.At.get(at, Sh.Def.name(d)), p>, h: Tr.AllIn(r, AtLess(n, at), p)) -> Tr.AllIn(Sl.Defs.drop.if(b, d, r), AtLess(n, at), p):
@@ -704,12 +690,12 @@ def less_all(ds: Ctx.Defs(), +n: Ctx.Name(), +at: Ats(), +p: Way(), h: Tr.AllIn(
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} Tuple{i, more}:
       less_all_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, n, Less(rest, n), at, p, {==}, i, less_all(rest, n, at, p, more))
 
-def none_all(ds: Ctx.Defs(), +n: Ctx.Name(), +at: Ats(), +p: Way(), +hn: {Tr.NoneIn(ds, [n]) == True{} : Bool}, h: Tr.AllIn(ds, at, p)) -> Tr.AllIn(ds, AtLess(n, at), p):
+def none_all(ds: Ctx.Defs(), +n: Ctx.Name(), +at: Ats(), +p: Way(), +hn: Bo.True(Tr.NoneIn(ds, [n])), h: Tr.AllIn(ds, at, p)) -> Tr.AllIn(ds, AtLess(n, at), p):
   match ds h:
     case Nil{} _:
       Unit{}
     case Con{+d, +rest} Tuple{i, more}:
-      (in_less(n, at, Sh.Def.name(d), p, Ctx.not_true(Th.Names.has([n], Sh.Def.name(d)), K.and.l(Bool.not(Th.Names.has([n], Sh.Def.name(d))), Tr.NoneIn(rest, [n]), hn)), i),
+      (in_less(n, at, Sh.Def.name(d), p, K.not.t(Th.Names.has([n], Sh.Def.name(d)), K.and.l(Bool.not(Th.Names.has([n], Sh.Def.name(d))), Tr.NoneIn(rest, [n]), hn)), i),
         none_all(rest, n, at, p, K.and.r(Bool.not(Th.Names.has([n], Sh.Def.name(d))), Tr.NoneIn(rest, [n]), hn), more))
 
 def none_inv(t: Sh.Tree, +n: Ctx.Name(), +back: Way(), +at: Ats(), f: Tr.Fit(t, Sh.Ways.none{}, [n]), h: Tr.Inv(t, back, at)) -> Tr.Inv(t, back, AtLess(n, at)):
@@ -756,7 +742,7 @@ def cut_same(c: Bool, b: Bool, -js: Ctx.Names(), -m: Re.Found(), e: {b == c : Bo
     case False{} True{}:
       K.ft({m == Some{Re.Join(js, Y.Refs.list(m))} : Re.Found()}, e)
 
-def cut_out(c: Bool, b: Bool, -js: Ctx.Names(), -m: Re.Found(), no: {c == True{} : Bool} -> {b == False{} : Bool}) -> {Re.Spec.if(b, js, Cut(c, m)) == Cut(c, Re.Spec.if(b, js, m)) : Re.Found()}:
+def cut_out(c: Bool, b: Bool, -js: Ctx.Names(), -m: Re.Found(), no: Bo.True(c) -> Bo.False(b)) -> {Re.Spec.if(b, js, Cut(c, m)) == Cut(c, Re.Spec.if(b, js, m)) : Re.Found()}:
   match c b:
     case False{} _:
       {==}
@@ -773,7 +759,7 @@ def spec_less_if(a: Bool, +n: Ctx.Name(), +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Te
         cut_same(Sd.Name.is_eq(n, j), Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j), (%Np.name.eq(n, k, ea) : {Sd.Name.is_eq(_, j) == Sd.Name.is_eq(n, j) : Bool}; {==})))
     case False{}:
       %Equal.sym(Re.Found(), Re.Spec(Less(rest, n), j), Cut(Sd.Name.is_eq(n, j), Re.Spec(rest, j)), ih) : {Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(T, v), _) == Cut(Sd.Name.is_eq(n, j), Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j))) : Re.Found()}
-      cut_out(Sd.Name.is_eq(n, j), Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j), y => (%Np.name.eq(n, j, y) : {Sd.Name.is_eq(k, _) == False{} : Bool}; turn(n, k, ea)))
+      cut_out(Sd.Name.is_eq(n, j), Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j), y => (%Np.name.eq(n, j, y) : Bo.False(Sd.Name.is_eq(k, _)); turn(n, k, ea)))
 
 def spec_less(ds: Ctx.Defs(), +n: Ctx.Name(), +j: Ctx.Name()) -> {Re.Spec(Less(ds, n), j) == Cut(Sd.Name.is_eq(n, j), Re.Spec(ds, j)) : Re.Found()}:
   match ds:
@@ -800,7 +786,7 @@ def n_less(x: Sh.Shelf, -n: Ctx.Name()) -> {Re.Ix.n(Sh.Shelf.x(Sh.Shelf.less(x, 
     case Sh.Shelf{t, at, Y.Index{refs, m}, by}:
       {==}
 
-def less_cost(b: Bool, +d: Bk.Def, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Ctx.Defs(), +l: Nat, +ih: Re.LeP(L(r), l)) -> Re.LeP(L(Sl.Defs.drop.if(b, Bk.Def{k, T, v, o}, r)), 1n+Nat.add(Re.Len(Re.Ns(T, v)), l)):
+def less_cost(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Ctx.Defs(), +l: Nat, +ih: Re.LeP(L(r), l)) -> Re.LeP(L(Sl.Defs.drop.if(b, Bk.Def{k, T, v, o}, r)), 1n+Nat.add(Re.Len(Re.Ns(T, v)), l)):
   match b:
     case True{}:
       +js = Re.Ns(T, v)
@@ -813,7 +799,7 @@ def less_left(ds: Ctx.Defs(), +n: Ctx.Name()) -> Re.LeP(L(Less(ds, n)), L(ds)):
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      less_cost(Th.Names.has([n], k), Bk.Def{k, T, v, o}, k, T, v, o, Less(rest, n), L(rest), less_left(rest, n))
+      less_cost(Th.Names.has([n], k), k, T, v, o, Less(rest, n), L(rest), less_left(rest, n))
 
 # A def at the end
 # ----------------
@@ -832,7 +818,7 @@ def add_tree(t: Sh.Tree, +m: Ctx.Defs(), +d: Bk.Def) -> {Sh.Tree.defs(t, Sl.Defs
     case Sh.Tree.node{+l, +r}:
       Tr.take_two(Sh.Tree.defs(r, Sl.Defs.add(m, d)), Sl.Defs.add(Sh.Tree.defs(r, m), d), Sl.Defs.add(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), d), x => Sh.Tree.defs(l, x), add_tree(r, m, d), add_tree(l, Sh.Tree.defs(r, m), d))
 
-def spec_add(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Ctx.Name(), +h: {Sd.Name.is_eq(n, j) == False{} : Bool}) -> {Re.Spec(Sl.Defs.add(ds, Bk.Def{n, T, v, o}), j) == Re.Spec(ds, j) : Re.Found()}:
+def spec_add(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Ctx.Name(), +h: Bo.False(Sd.Name.is_eq(n, j))) -> {Re.Spec(Sl.Defs.add(ds, Bk.Def{n, T, v, o}), j) == Re.Spec(ds, j) : Re.Found()}:
   match ds:
     case Nil{}:
       %Equal.sym(Bool, Sd.Name.is_eq(n, j), False{}, h) : {Re.Spec.if(_, Re.Ns(T, v), None{}) == None{} : Re.Found()}
@@ -840,19 +826,12 @@ def spec_add(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
     case Con{Bk.Def{+k, +S, +u, _}, +rest}:
       Equal.cong(Re.Found(), Re.Found(), m => Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(S, u), m), Re.Spec(Sl.Defs.add(rest, Bk.Def{n, T, v, o}), j), Re.Spec(rest, j), spec_add(rest, n, T, v, o, j, h))
 
-def add_has(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Ctx.Name(), +h: {Sd.Name.is_eq(n, j) == True{} : Bool}) -> {Th.Names.has(Ks(Sl.Defs.add(ds, Bk.Def{n, T, v, o})), j) == True{} : Bool}:
+def add_has(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Ctx.Name(), +h: Bo.True(Sd.Name.is_eq(n, j))) -> Bo.True(Th.Names.has(Ks(Sl.Defs.add(ds, Bk.Def{n, T, v, o})), j)):
   match ds:
     case Nil{}:
-      Tr.or.l(Sd.Name.is_eq(n, j), False{}, h)
+      Bo.or.l(Sd.Name.is_eq(n, j), False{}, h)
     case Con{Bk.Def{+k, _, _, _}, +rest}:
-      Tr.or.r(Sd.Name.is_eq(k, j), Th.Names.has(Ks(Sl.Defs.add(rest, Bk.Def{n, T, v, o})), j), add_has(rest, n, T, v, o, j, h))
-
-def only_one(b: Bool, h: {Bool.or(b, False{}) == True{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
+      Bo.or.r(Sd.Name.is_eq(k, j), Th.Names.has(Ks(Sl.Defs.add(rest, Bk.Def{n, T, v, o})), j), add_has(rest, n, T, v, o, j, h))
 
 def cost_up(b: Bool, +js: Ctx.Names(), +l: Nat, +l2: Nat, +ih: Re.LeP(l, l2)) -> Re.LeP(Re.Cost(b, js, l), 1n+Nat.add(Re.Len(js), l2)):
   match b:
@@ -861,7 +840,7 @@ def cost_up(b: Bool, +js: Ctx.Names(), +l: Nat, +l2: Nat, +ih: Re.LeP(l, l2)) ->
     case False{}:
       K.le.mono(Re.Len(js), l, l2, ih)
 
-def left_add(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +out: Ctx.Names(), +h: {Th.Names.has(out, n) == True{} : Bool}) -> Re.LeP(Re.Left(Sl.Defs.add(ds, Bk.Def{n, T, v, o}), out), L(ds)):
+def left_add(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +out: Ctx.Names(), +h: Bo.True(Th.Names.has(out, n))) -> Re.LeP(Re.Left(Sl.Defs.add(ds, Bk.Def{n, T, v, o}), out), L(ds)):
   match ds:
     case Nil{}:
       %Equal.sym(Bool, Th.Names.has(out, n), True{}, h) : Re.LeP(Re.Cost(_, Re.Ns(T, v), 0n), 0n)
@@ -869,8 +848,8 @@ def left_add(ds: Ctx.Defs(), +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
     case Con{Bk.Def{+k, +S, +u, _}, +rest}:
       cost_up(Th.Names.has(out, k), Re.Ns(S, u), Re.Left(Sl.Defs.add(rest, Bk.Def{n, T, v, o}), out), L(rest), left_add(rest, n, T, v, o, out, h))
 
-def name_self(+n: Ctx.Name()) -> {Bool.or(Sd.Name.is_eq(n, n), False{}) == True{} : Bool}:
-  Tr.or.l(Sd.Name.is_eq(n, n), False{}, Np.name.refl(n))
+def name_self(+n: Ctx.Name()) -> Bo.True(Bool.or(Sd.Name.is_eq(n, n), False{})):
+  Bo.or.l(Sd.Name.is_eq(n, n), False{}, Np.name.refl(n))
 
 # A shelf with its book
 # ---------------------
@@ -956,7 +935,7 @@ def ok_take(-x: Sh.Shelf, +ds: Ctx.Defs(), +ks: Ctx.Names(), h: Ok<x, ds>) -> {S
     case Ok{+t, +at, +ix, +by, e, ed, +inv}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf{t, at, ix, by}, e) : {Sh.Shelf.take(_, ks, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : Ctx.Defs()}
       %ed : {Sh.Tree.take(t, Sh.Ways.of(ks, at), V.Marks.of(ks), Nil{}) == D.Defs.keep(_, ks) : Ctx.Defs()}
-      %Equal.sym(Nm.Trie<Bool>, V.Marks.of(ks), Tr.Marks(ks), all_marks(ks)) : {Sh.Tree.take(t, Sh.Ways.of(ks, at), _, Nil{}) == D.Defs.keep(Sh.Tree.defs(t, Nil{}), ks) : Ctx.Defs()}
+      %Equal.sym(Ctx.Marks(), V.Marks.of(ks), Tr.Marks(ks), all_marks(ks)) : {Sh.Tree.take(t, Sh.Ways.of(ks, at), _, Nil{}) == D.Defs.keep(Sh.Tree.defs(t, Nil{}), ks) : Ctx.Defs()}
       Tr.tree_take(t, Sh.Ways.of(ks, at), ks, Nil{}, Tr.fit(t, Nil{}, ks, at, inv))
 
 def ok_defs(-x: Sh.Shelf, -ds: Ctx.Defs(), h: Ok<x, ds>) -> {Sh.Shelf.defs(x) == ds : Ctx.Defs()}:
@@ -994,7 +973,7 @@ def users_x(x: Sh.Shelf) -> {Sh.Shelf.x(Sh.Shelf.users(x)) == Sh.Shelf.x(x) : Y.
     case Sh.Shelf{t, at, ix, by}:
       {==}
 
-def pick_if(b: Bool, +D0: Ctx.Defs(), +ds0: Ctx.Defs(), +j: Ctx.Name(), t: {b == True{} : Bool} -> {Th.Names.has(Ks(D0), j) == True{} : Bool}, f: {b == False{} : Bool} -> {Re.Spec(D0, j) == Re.Spec(ds0, j) : Re.Found()}) -> {Pick(b, Spec2(D0, j, Some{Nil{}}), Re.Spec(ds0, j)) == Re.Spec(D0, j) : Re.Found()}:
+def pick_if(b: Bool, +D0: Ctx.Defs(), +ds0: Ctx.Defs(), +j: Ctx.Name(), t: Bo.True(b) -> Bo.True(Th.Names.has(Ks(D0), j)), f: Bo.False(b) -> {Re.Spec(D0, j) == Re.Spec(ds0, j) : Re.Found()}) -> {Pick(b, Spec2(D0, j, Some{Nil{}}), Re.Spec(ds0, j)) == Re.Spec(D0, j) : Re.Found()}:
   match b:
     case True{}:
       some_two(D0, j, t({==}))
@@ -1037,7 +1016,7 @@ def serves_go(-x: Sh.Shelf, -ds0a: Ctx.Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Ct
       %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.end(x0, d)), Again([n], D0, Sh.Shelf.x(x0)), index_end(x0, ds0, d, shelf_ok(x0, ds0, p))) : {At2(_, j) == Re.Spec(D0, j) : Re.Found()}
       %Equal.sym(Re.Found(), At2(Again([n], D0, Sh.Shelf.x(x0)), j), Pick(Th.Names.has([n], j), Spec2(D0, j, Some{Nil{}}), At2(Sh.Shelf.x(x0), j)), again_all([n], D0, Sh.Shelf.x(x0), j)) : {_ == Re.Spec(D0, j) : Re.Found()}
       %Equal.sym(Re.Found(), At2(Sh.Shelf.x(x0), j), Re.Spec(ds0, j), serves_go(x0, ds0, p, ds0, {==}, j)) : {Pick(Th.Names.has([n], j), Spec2(D0, j, Some{Nil{}}), _) == Re.Spec(D0, j) : Re.Found()}
-      pick_if(Th.Names.has([n], j), D0, ds0, j, y => add_has(ds0, n, T, v, o, j, only_one(Sd.Name.is_eq(n, j), y)), y => spec_add(ds0, n, T, v, o, j, or_no_l(Sd.Name.is_eq(n, j), False{}, y)))
+      pick_if(Th.Names.has([n], j), D0, ds0, j, y => add_has(ds0, n, T, v, o, j, Bo.or.only(Sd.Name.is_eq(n, j), y)), y => spec_add(ds0, n, T, v, o, j, Bo.or.f.l(Sd.Name.is_eq(n, j), False{}, y)))
     case Sp.For.users{+x0, p, ex}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.users(x0), ex) : {At2(Sh.Shelf.x(_), j) == Re.Spec(ds, j) : Re.Found()}
       %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.users(x0)), Sh.Shelf.x(x0), users_x(x0)) : {At2(_, j) == Re.Spec(ds, j) : Re.Found()}

@@ -16,7 +16,6 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_names.bend as Tn
-import ./val_spec.bend as V
 import ./val_kit.bend as K
 import ./name_pair.bend as N
 import ./name_op.bend as O
@@ -143,25 +142,13 @@ def list.none(i: Nat, -x: Cd.Val, -w: Cd.Val, -G: Type, e: {R.K.live(x) == None{
       K.no.use(G, w, (%Tn.rest.none(p) : R.Is(_, w); (%e : R.Is(R.K.rest(p, _), w); h)))
 
 def rest.term(+i: Nat, x: Cd.Val, -w: Cd.Val, h: R.Is(R.K.rest(i, Some{x}), w)) -> R.True(Ks.Val.is_term(x)):
-  match x:
-    case Cd.Val.nil{}:
-      list.none(i, Cd.Val.nil{}, w, R.True(Ks.Val.is_term(Cd.Val.nil{})), {==}, h)
-    case Cd.Val.con{+a, +b}:
-      list.none(i, Cd.Val.con{a, b}, w, R.True(Ks.Val.is_term(Cd.Val.con{a, b})), {==}, h)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
+  Vc.val.at.f2(7n, 8n, Data, x,
+    it => R.True(Ks.Val.is_term(it)),
+    _ => {True{} == True{} : Bool},
+    it => result => @h: R.Is(R.K.rest(i, Some{it}), w) -> result,
+    _ => h => {==}, {==},
+    h => list.none(i, Cd.Val.nil{}, w, R.True(Ks.Val.is_term(Cd.Val.nil{})), {==}, h),
+    +a => +b => h => list.none(i, Cd.Val.con{a, b}, w, R.True(Ks.Val.is_term(Cd.Val.con{a, b})), {==}, h))(h)
 
 # what follows i fields of a symbol is clean
 def sym.rest(m: Maybe<&2, Cd.Val>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), ht: R.TabOk(t, x, env, r), +s: Dr.Sym, +i: Nat, -w: Cd.Val, e: {D.Sym.den(R.Cx.defs(x), r, s) == m : Maybe<&2, Cd.Val>}, +h: R.Is(R.K.rest(i, m), w)) -> R.True(Ks.Val.is_clean(w)):

@@ -288,8 +288,7 @@ def closed_subst.v(+e: List<&2, Bk.Term>, +c: {Env.closed(e) == True{} : Bool}, 
 
 def closed_subst.index(+e: List<&2, Bk.Term>, +c: {Env.closed(e) == True{} : Bool}, +d: Nat, +i: Nat,
   +h: {Nat.is_lt(i, Nat.add(d, List.length(&2, Bk.Term, e))) == True{} : Bool}) ->
-  {Th.Term.is_closed(Ev.Term.lift(e, d, i), d) == Nat.is_lt(i, Nat.add(d, List.length(&2, Bk.Term, e))) : Bool}:
-  %Equal.sym(Bool, Nat.is_lt(i, Nat.add(d, List.length(&2, Bk.Term, e))), True{}, h) : {Th.Term.is_closed(Ev.Term.lift(e, d, i), d) == _ : Bool}
+  {Th.Term.is_closed(Ev.Term.lift(e, d, i), d) == True{} : Bool}:
   closed_subst.v(e, c, d, i, h)
 
 # a term with no free variable but those of e is closed when closed terms are put in for them
@@ -302,7 +301,7 @@ def closed_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +c: {Env.closed(e)
     ~(e0 => d0 => i => Th.Term.is_closed(Ev.Term.lift(e0, d0, i), d0)),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~closed_subst.index,
-    ~(_ => _ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => h => h),
     t, e, c, d, h, {==}, {==})
 
 # Alive

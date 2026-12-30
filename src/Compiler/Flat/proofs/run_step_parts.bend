@@ -19,6 +19,7 @@ import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run_spec.bend as S
 import ../../Drive/proofs/prog_homes.bend as H
 import ../../Drive/proofs/tab_kit.bend as Tk
+import ./run_step_kit.bend as Sk
 import ../impl.bend as Fa
 import ./specs.bend as Ps
 import ./run_kind.bend as K
@@ -66,23 +67,18 @@ def part.in(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.In
 # ---------------------------
 
 # Flat leaves out an instruction f before a code that is stuck
+def stuck.in(-c: Fl.Code, -p: Fs.Prog, -E: D.Env, e: {c == Fl.Code.stuck{} : Fl.Code}) -> In(c, p, E):
+  %Equal.sym(Fl.Code, c, Fl.Code.stuck{}, e) : In(_, p, E)
+  {==}
+
 def with.in(c: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa.Code.with(c, f), p, E), k: @h: In(f(c), p, E) -> In(c, p, E)) -> In(c, p, E):
-  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.with(u, f), u => f(u),
-    u => r => In(r, p, E) -> (In(f(u), p, E) -> In(u, p, E)) -> In(u, p, E),
-    _ => h0 => k0 => k0(h0), {==}, _ => _ => {==})(h, k)
+  Sk.with.use(c, f, u => In(u, p, E) -> In(c, p, E), e => _ => stuck.in(c, p, E, e), k)(h)
 
 def or.first(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa.Code.or(c, d, f), p, E), k: @h: In(f(c, d), p, E) -> In(c, p, E)) -> In(c, p, E):
-  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d),
-    u => r => In(r, p, E) -> (In(f(u, d), p, E) -> In(u, p, E)) -> In(u, p, E),
-    _ => h0 => k0 => k0(h0), {==}, _ => _ => {==})(h, k)
+  Sk.or.use(c, d, f, u => In(u, p, E) -> In(c, p, E), e => _ => _ => stuck.in(c, p, E, e), k)(h)
 
 def or.second(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa.Code.or(c, d, f), p, E), k: @h: In(f(c, d), p, E) -> In(d, p, E)) -> In(d, p, E):
-  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d),
-    u => r => In(r, p, E) -> (In(f(u, d), p, E) -> In(d, p, E)) -> In(d, p, E),
-    _ => h0 => k0 => k0(h0), {==},
-    h0 => k0 => Fv.code.at.f(23n, Fl.Code, d, v => Fa.Code.or(Fl.Code.stuck{}, v, f), v => f(Fl.Code.stuck{}, v),
-      v => r => In(r, p, E) -> (In(f(Fl.Code.stuck{}, v), p, E) -> In(v, p, E)) -> In(v, p, E),
-      _ => h1 => k1 => k1(h1), {==}, _ => _ => {==})(h0, k0))(h, k)
+  Sk.or.use(c, d, f, u => In(u, p, E) -> In(d, p, E), _ => e => _ => stuck.in(d, p, E, e), k)(h)
 
 # One code after the instruction
 # ------------------------------

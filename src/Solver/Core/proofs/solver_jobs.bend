@@ -19,6 +19,7 @@ import ./ones_known.bend as Ok
 import ./solver_check.bend as Ck
 import ../../../Shared/proofs/double.bend as Dou
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A new job is right
 # ==================
@@ -28,27 +29,27 @@ import ./ctx.bend as Ctx
 # What is known already
 # ---------------------
 
-def left_if(b: Bool, +k: Ctx.Name(), +m: Ctx.Names(), +rest: Ctx.Names(), +ih: Ctx.Is(Th.Names.within(m, rest)), go: Ctx.Is(Th.Names.within(m, rest)) -> Ctx.Is(Th.Names.within(m, Con{k, rest})), hk: Ctx.Is(Th.Names.has(Con{k, rest}, k))) -> Ctx.Is(Th.Names.within(V.Names.known.if(b, k, m), Con{k, rest})):
+def left_if(b: Bool, +k: Ctx.Name(), +m: Ctx.Names(), +rest: Ctx.Names(), +ih: Bo.True(Th.Names.within(m, rest)), go: Bo.True(Th.Names.within(m, rest)) -> Bo.True(Th.Names.within(m, Con{k, rest})), hk: Bo.True(Th.Names.has(Con{k, rest}, k))) -> Bo.True(Th.Names.within(V.Names.known.if(b, k, m), Con{k, rest})):
   match b:
     case True{}:
       K.and.i(Th.Names.has(Con{k, rest}, k), Th.Names.within(m, Con{k, rest}), hk, go(ih))
     case False{}:
       go(ih)
 
-def within_more(m: Ctx.Names(), +k: Ctx.Name(), +rest: Ctx.Names(), +h: Ctx.Is(Th.Names.within(m, rest))) -> Ctx.Is(Th.Names.within(m, Con{k, rest})):
+def within_more(m: Ctx.Names(), +k: Ctx.Name(), +rest: Ctx.Names(), +h: Bo.True(Th.Names.within(m, rest))) -> Bo.True(Th.Names.within(m, Con{k, rest})):
   match m:
     case Nil{}:
       {==}
     case Con{+j, +more}:
       K.and.i(Th.Names.has(Con{k, rest}, j), Th.Names.within(more, Con{k, rest}),
-        (%Equal.sym(Bool, Th.Names.has(rest, j), True{}, K.and.l(Th.Names.has(rest, j), Th.Names.within(more, rest), h)) : Ctx.Is(Bool.or(Sd.Name.is_eq(k, j), _)); K.or.t(Sd.Name.is_eq(k, j))),
+        (%Equal.sym(Bool, Th.Names.has(rest, j), True{}, K.and.l(Th.Names.has(rest, j), Th.Names.within(more, rest), h)) : Bo.True(Bool.or(Sd.Name.is_eq(k, j), _)); K.or.t(Sd.Name.is_eq(k, j))),
         within_more(more, k, rest, K.and.r(Th.Names.has(rest, j), Th.Names.within(more, rest), h)))
 
-def has_first(+k: Ctx.Name(), -rest: Ctx.Names()) -> Ctx.Is(Th.Names.has(Con{k, rest}, k)):
-  %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : Ctx.Is(Bool.or(_, Th.Names.has(rest, k)))
+def has_first(+k: Ctx.Name(), -rest: Ctx.Names()) -> Bo.True(Th.Names.has(Con{k, rest}, k)):
+  %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : Bo.True(Bool.or(_, Th.Names.has(rest, k)))
   {==}
 
-def known_within(ks: Ctx.Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>) -> Ctx.Is(Th.Names.within(V.Names.known(ks, ps, ones), ks)):
+def known_within(ks: Ctx.Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>) -> Bo.True(Th.Names.within(V.Names.known(ks, ps, ones), ks)):
   match ks:
     case Nil{}:
       {==}
@@ -58,15 +59,15 @@ def known_within(ks: Ctx.Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>) 
 def Got(+ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +k: Ctx.Name()) -> Bool:
   Bool.or(V.Parts.has(ps, k), O.Ones.has(ones, k))
 
-def eq_if(b: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, -r: Bool, e: {Sd.Name.is_eq(j, k) == b : Bool}, hj: Ctx.Is(Got(ps, ones, j)), h: Ctx.Is(Bool.or(b, r)), go: Ctx.Is(r) -> Ctx.Is(Got(ps, ones, k))) -> Ctx.Is(Got(ps, ones, k)):
+def eq_if(b: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, -r: Bool, e: {Sd.Name.is_eq(j, k) == b : Bool}, hj: Bo.True(Got(ps, ones, j)), h: Bo.True(Bool.or(b, r)), go: Bo.True(r) -> Bo.True(Got(ps, ones, k))) -> Bo.True(Got(ps, ones, k)):
   match b:
     case True{}:
-      %Np.name.eq(j, k, e) : Ctx.Is(Got(ps, ones, _))
+      %Np.name.eq(j, k, e) : Bo.True(Got(ps, ones, _))
       hj
     case False{}:
       go(h)
 
-def got_if(b: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +m: Ctx.Names(), e: {Got(ps, ones, j) == b : Bool}, h: Ctx.Is(Th.Names.has(V.Names.known.if(b, j, m), k)), go: Ctx.Is(Th.Names.has(m, k)) -> Ctx.Is(Got(ps, ones, k))) -> Ctx.Is(Got(ps, ones, k)):
+def got_if(b: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +m: Ctx.Names(), e: {Got(ps, ones, j) == b : Bool}, h: Bo.True(Th.Names.has(V.Names.known.if(b, j, m), k)), go: Bo.True(Th.Names.has(m, k)) -> Bo.True(Got(ps, ones, k))) -> Bo.True(Got(ps, ones, k)):
   match b:
     case True{}:
       eq_if(Sd.Name.is_eq(j, k), j, k, ps, ones, Th.Names.has(m, k), {==}, e, h, go)
@@ -74,14 +75,14 @@ def got_if(b: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +ps: List<&2, V.Part>, +ones
       go(h)
 
 # a name that is not asked for has a part or a 1 of its own
-def known_got(ks: Ctx.Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +k: Ctx.Name(), h: Ctx.Is(Th.Names.has(V.Names.known(ks, ps, ones), k))) -> Ctx.Is(Got(ps, ones, k)):
+def known_got(ks: Ctx.Names(), +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +k: Ctx.Name(), h: Bo.True(Th.Names.has(V.Names.known(ks, ps, ones), k))) -> Bo.True(Got(ps, ones, k)):
   match ks:
     case Nil{}:
-      K.ff(Ctx.Is(Got(ps, ones, k)), h)
+      K.ff(Bo.True(Got(ps, ones, k)), h)
     case Con{+j, +rest}:
       got_if(Got(ps, ones, j), j, k, ps, ones, V.Names.known(rest, ps, ones), {==}, h, x => known_got(rest, ps, ones, k, x))
 
-def one_known(b: Bool, -ds: Ctx.Defs(), -i: Nat, e: Ctx.Is(b), x: Sp.Known.if(b, ds, i)) -> Sp.Known<ds, i>:
+def one_known(b: Bool, -ds: Ctx.Defs(), -i: Nat, e: Bo.True(b), x: Sp.Known.if(b, ds, i)) -> Sp.Known<ds, i>:
   match b:
     case True{}:
       x
@@ -96,7 +97,7 @@ def Some.name(m: Maybe<&2, Bk.Def>, k: Ctx.Name()) -> Ctx.Name():
       k
 
 # the def at n places after the index i, when the one there has a name of ks
-def from_known(-ds: Ctx.Defs(), rest: Ctx.Defs(), n: Nat, +ks: Ctx.Names(), +i: Nat, -j: Nat, +d: Bk.Def, ej: {Nat.add(n, i) == j : Nat}, at: {List.get(&2, Bk.Def, rest, n) == Some{d} : Maybe<&2, Bk.Def>}, hk: Ctx.Is(Th.Names.has(ks, L.Def.name(d))), xs: Sp.KnownsIn(ds, ks, i, rest)) -> Sp.Known<ds, j>:
+def from_known(-ds: Ctx.Defs(), rest: Ctx.Defs(), n: Nat, +ks: Ctx.Names(), +i: Nat, -j: Nat, +d: Bk.Def, ej: {Nat.add(n, i) == j : Nat}, at: {List.get(&2, Bk.Def, rest, n) == Some{d} : Maybe<&2, Bk.Def>}, hk: Bo.True(Th.Names.has(ks, L.Def.name(d))), xs: Sp.KnownsIn(ds, ks, i, rest)) -> Sp.Known<ds, j>:
   match rest n xs:
     case Nil{} n _:
       K.ff(Sp.Known<ds, j>, Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Maybe.is_some(&2, Bk.Def, m), None{}, Some{d}, at))
@@ -106,32 +107,32 @@ def from_known(-ds: Ctx.Defs(), rest: Ctx.Defs(), n: Nat, +ks: Ctx.Names(), +i: 
     case Con{Bk.Def{k, T, v, o}, more} 1n+(+m) Sp.And{_, xs}:
       from_known(ds, more, m, ks, 1n+i, j, d, Equal.trans(Nat, Nat.add(m, 1n+i), 1n+Nat.add(m, i), j, K.add.succ(m, i), ej), at, hk, xs)
 
-def at_known(+ds: Ctx.Defs(), +ks: Ctx.Names(), +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, hk: Ctx.Is(Th.Names.has(ks, L.Def.name(d))), xs: Sp.KnownsIn(ds, ks, 0n, ds)) -> Sp.Known<ds, i>:
+def at_known(+ds: Ctx.Defs(), +ks: Ctx.Names(), +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, hk: Bo.True(Th.Names.has(ks, L.Def.name(d))), xs: Sp.KnownsIn(ds, ks, 0n, ds)) -> Sp.Known<ds, i>:
   from_known(ds, ds, i, ks, 0n, i, d, K.add.zero(i), at, hk, xs)
 
-def part_known(p: V.Part, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Ctx.Is(V.Part.has(p, L.Def.name(d))), ok: Sp.Part.In(ds, p)) -> Sp.Known<ds, i>:
+def part_known(p: V.Part, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Bo.True(V.Part.has(p, L.Def.name(d))), ok: Sp.Part.In(ds, p)) -> Sp.Known<ds, i>:
   match p ok:
     case V.Part{+ks, s} Sp.And{em, x}:
       at_known(ds, ks, i, d, at,
         Equal.trans(Bool, Th.Names.has(ks, L.Def.name(d)), Y.Marks.has(L.Def.name(d), V.Marks.of(ks)), True{}, Equal.sym(Bool, Y.Marks.has(L.Def.name(d), V.Marks.of(ks)), Th.Names.has(ks, L.Def.name(d)), Ck.marks(ks, L.Def.name(d))),
-          (%em : Ctx.Is(Y.Marks.has(L.Def.name(d), _)); h)),
+          (%em : Bo.True(Y.Marks.has(L.Def.name(d), _)); h)),
         Pk.knowns(ds, ks, x))
 
-def part_if(b: Bool, +p: V.Part, +rest: Bool, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, e: {V.Part.has(p, L.Def.name(d)) == b : Bool}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Ctx.Is(Bool.or(b, rest)), ok: Sp.Part.In(ds, p), go: Ctx.Is(rest) -> Sp.Known<ds, i>) -> Sp.Known<ds, i>:
+def part_if(b: Bool, +p: V.Part, +rest: Bool, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, e: {V.Part.has(p, L.Def.name(d)) == b : Bool}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Bo.True(Bool.or(b, rest)), ok: Sp.Part.In(ds, p), go: Bo.True(rest) -> Sp.Known<ds, i>) -> Sp.Known<ds, i>:
   match b:
     case True{}:
       part_known(p, ds, i, d, at, e, ok)
     case False{}:
       go(h)
 
-def parts_known(ps: List<&2, V.Part>, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Ctx.Is(V.Parts.has(ps, L.Def.name(d))), ok: Sp.Every(V.Part, ps, p => Sp.Part.In(ds, p))) -> Sp.Known<ds, i>:
+def parts_known(ps: List<&2, V.Part>, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Bo.True(V.Parts.has(ps, L.Def.name(d))), ok: Sp.Every(V.Part, ps, p => Sp.Part.In(ds, p))) -> Sp.Known<ds, i>:
   match ps ok:
     case Nil{} _:
       K.ff(Sp.Known<ds, i>, h)
     case Con{+p, +rest} Sp.And{x, xs}:
       part_if(V.Part.has(p, L.Def.name(d)), p, V.Parts.has(rest, L.Def.name(d)), ds, i, d, {==}, at, h, x, y => parts_known(rest, ds, i, d, at, y, xs))
 
-def got_known(b: Bool, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, e: {V.Parts.has(ps, L.Def.name(d)) == b : Bool}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Ctx.Is(Bool.or(b, O.Ones.has(ones, L.Def.name(d)))),
+def got_known(b: Bool, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +ds: Ctx.Defs(), +i: Nat, +d: Bk.Def, e: {V.Parts.has(ps, L.Def.name(d)) == b : Bool}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Bo.True(Bool.or(b, O.Ones.has(ones, L.Def.name(d)))),
   ok: Sp.Every(V.Part, ps, p => Sp.Part.In(ds, p)), os: Sp.Ones.Ok(ds, ones)) -> Sp.Known<ds, i>:
   match b:
     case True{}:
@@ -139,7 +140,7 @@ def got_known(b: Bool, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +ds: Ctx.De
     case False{}:
       Ok.known_of(ds, ones, L.Def.name(d), i, d, at, {==}, h, os)
 
-def known_if(b: Bool, -ds: Ctx.Defs(), -i: Nat, go: Ctx.Is(b) -> Sp.Known<ds, i>) -> Sp.Known.if(b, ds, i):
+def known_if(b: Bool, -ds: Ctx.Defs(), -i: Nat, go: Bo.True(b) -> Sp.Known<ds, i>) -> Sp.Known.if(b, ds, i):
   match b:
     case True{}:
       go({==})
@@ -166,7 +167,7 @@ def none_known(-ds: Ctx.Defs(), rest: Ctx.Defs(), -i: Nat) -> Sp.KnownsIn(ds, Ni
 # ---------
 
 def OldOk(+ds: Ctx.Defs(), +p: V.Part, +step: Nat, +old: V.Part) -> Data:
-  Sp.And<Sp.And<Sp.Part.Marked(old), Ctx.Is(Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)))>, Sp.And<Ctx.Is(Th.Names.within(Sp.Part.ks(old), Sp.Part.ks(p))), Sp.KnownsIn(ds, Sp.Part.ks(old), 0n, ds)>>
+  Sp.And<Sp.And<Sp.Part.Marked(old), Bo.True(Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)))>, Sp.And<Bo.True(Th.Names.within(Sp.Part.ks(old), Sp.Part.ks(p))), Sp.KnownsIn(ds, Sp.Part.ks(old), 0n, ds)>>
 
 def old_ok(step: Nat, p: V.Part, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +ds: Ctx.Defs(), ok: Sp.Every(V.Part, ps, p => Sp.Part.In(ds, p)), os: Sp.Ones.Ok(ds, ones)) -> OldOk(ds, p, step, V.Part.known(step, ps, ones, p)):
   match step p:

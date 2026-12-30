@@ -35,17 +35,17 @@ def way(path: Bool, on: Bool, z: Pc.Size, +i: Nat, +m: Nat, +t: Bool, +rest: Ma.
   {Nat.is_le(Nat.add(Pc.Path.pay(path, m, z), Ma.Big(on, z)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z), Pc.Path.pay(on, i, z)))) == True{} : Bool}:
   match path on z:
     case True{} True{} Pc.Size.small{}:
-      Li.lin([m, i], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{588n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.mul{278n, Li.Ex.v{1n}}}}, {==}, (h, {==}))
+      Li.lin([m, i], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{588n}}, Li.Ex.add{Li.Ex.k{998n}, Li.Ex.mul{278n, Li.Ex.v{1n}}}, {==}, (h, {==}))
     case True{} True{} Pc.Size.mid{}:
-      Li.lin([m, i], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{630n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.mul{273n, Li.Ex.v{1n}}}}, {==}, (h, {==}))
+      Li.lin([m, i], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{630n}}, Li.Ex.add{Li.Ex.k{998n}, Li.Ex.mul{273n, Li.Ex.v{1n}}}, {==}, (h, {==}))
     case True{} True{} Pc.Size.large{}:
-      Li.lin([m, i], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{539n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.mul{12n, Li.Ex.v{1n}}}}, {==}, (h, {==}))
+      Li.lin([m, i], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{539n}}, Li.Ex.add{Li.Ex.k{Nu.n896()}, Li.Ex.mul{12n, Li.Ex.v{1n}}}, {==}, (h, {==}))
     case True{} False{} Pc.Size.small{}:
-      Li.lin([m], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{396n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.k{0n}}}, {==}, (h, {==}))
+      Li.lin([m], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{396n}}, Li.Ex.k{998n}, {==}, (h, {==}))
     case True{} False{} Pc.Size.mid{}:
-      Li.lin([m], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{406n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.k{0n}}}, {==}, (h, {==}))
+      Li.lin([m], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{406n}}, Li.Ex.k{998n}, {==}, (h, {==}))
     case True{} False{} Pc.Size.large{}:
-      Li.lin([m], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{534n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.k{0n}}}, {==}, (h, {==}))
+      Li.lin([m], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{534n}}, Li.Ex.k{Nu.n896()}, {==}, (h, {==}))
     case False{} True{} +z0:
       K.ff({Nat.is_le(Nat.add(Pc.Path.pay(False{}, m, z0), Ma.Big(True{}, z0)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, False{}, s, z0), Pc.Path.pay(True{}, i, z0)))) == True{} : Bool}, h)
     case False{} False{} Pc.Size.small{}:

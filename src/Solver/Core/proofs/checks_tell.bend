@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
@@ -10,7 +11,6 @@ import ../solver_spec.bend as Sp
 import ./checks_go.bend as Go
 import ./checks_last.bend as Ls
 import ./checks_run.bend as Ru
-import ./solver_out.bend as O
 import ./solver_over.bend as Ov
 import ./ctx.bend as Ctx
 
@@ -121,14 +121,14 @@ def put_rest(b: Bool, -cs: List<&2, Sl.Choice>, -k: Ctx.Name(), +c: Word(8n), -r
     case False{}:
       l
 
-def whys_rest(why: List<&2, V.Why>, +cs: List<&2, Sl.Choice>, +s: Nm.Trie<Bool>, +rest: Hints(), -h: Sl.Hint, l: Lists(rest, h)) -> Lists(V.Whys.hints(why, cs, s, rest), h):
+def whys_rest(why: List<&2, V.Why>, +cs: List<&2, Sl.Choice>, +s: Ctx.Marks(), +rest: Hints(), -h: Sl.Hint, l: Lists(rest, h)) -> Lists(V.Whys.hints(why, cs, s, rest), h):
   match why:
     case Nil{}:
       l
     case Con{V.Why{_, +k, +b}, +more}:
       whys_rest(more, cs, s, V.Why.put.hint(Y.Marks.has(k, s), cs, k, b, rest), h, put_rest(Y.Marks.has(k, s), cs, k, b, rest, h, l))
 
-def whys_mem(why: List<&2, V.Why>, +cs: List<&2, Sl.Choice>, +s: Nm.Trie<Bool>, +rest: Hints(), +j: Nat, +k: Ctx.Name(), +b: Word(8n), m: Mem<V.Why{j, k, b}, why>, +hk: {Y.Marks.has(k, s) == True{} : Bool}, +hb: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}) ->
+def whys_mem(why: List<&2, V.Why>, +cs: List<&2, Sl.Choice>, +s: Ctx.Marks(), +rest: Hints(), +j: Nat, +k: Ctx.Name(), +b: Word(8n), m: Mem<V.Why{j, k, b}, why>, +hk: Bo.True(Y.Marks.has(k, s)), +hb: Bo.True(Sl.Letter.refuses(Sd.Byte.to_u32(b)))) ->
   Lists(V.Whys.hints(why, cs, s, rest), Sl.Hint.refused{cs, k, b}):
   match why m:
     case Nil{} Mem.here{more, e}:
@@ -145,13 +145,13 @@ def whys_mem(why: List<&2, V.Why>, +cs: List<&2, Sl.Choice>, +s: Nm.Trie<Bool>, 
       whys_mem(more, cs, s, V.Why.put.hint(Y.Marks.has(k0, s), cs, k0, b0, rest), j, k, b,
         (%Equal.sym(List<&2, V.Why>, more, more2, Equal.cong(List<&2, V.Why>, List<&2, V.Why>, z => Whys.tail(z), Con{V.Why{j0, k0, b0}, more}, Con{y, more2}, e)) : Mem<V.Why{j, k, b}, _>; m), hk, hb)
 
-def failed_mem(f: V.Failed, +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), +j: Nat, +k: Ctx.Name(), +b: Word(8n), hs: {V.Job.serves(V.Failed.j(f), ks, c, open) == True{} : Bool}, +ec: {Ru.Job.choices(V.Failed.j(f)) == Nil{} : List<&2, Sl.Choice>},
-  m: Mem<V.Why{j, k, b}, Ls.Failed.why(f)>, +hk: {Y.Marks.has(k, V.Part.s(c)) == True{} : Bool}, +hb: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}) -> Lists(V.Failed.hints(f, ks, c, open), Sl.Hint.refused{Nil{}, k, b}):
+def failed_mem(f: V.Failed, +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), +j: Nat, +k: Ctx.Name(), +b: Word(8n), hs: Bo.True(V.Job.serves(V.Failed.j(f), ks, c, open)), +ec: {Ru.Job.choices(V.Failed.j(f)) == Nil{} : List<&2, Sl.Choice>},
+  m: Mem<V.Why{j, k, b}, Ls.Failed.why(f)>, +hk: Bo.True(Y.Marks.has(k, V.Part.s(c))), +hb: Bo.True(Sl.Letter.refuses(Sd.Byte.to_u32(b)))) -> Lists(V.Failed.hints(f, ks, c, open), Sl.Hint.refused{Nil{}, k, b}):
   match f:
     case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, _}:
       %Equal.sym(Bool, V.Job.serves(V.Job{asked, p, old, step, choices, fit}, ks, c, open), True{}, hs) : Lists(V.Failed.hints.if(Bool.and(Bool.or(fit, Bool.not(V.Choices.any(choices))), _), choices, why, c), Sl.Hint.refused{Nil{}, k, b})
       %Equal.sym(List<&2, Sl.Choice>, choices, Nil{}, ec) : Lists(V.Failed.hints.if(Bool.and(Bool.or(fit, Bool.not(V.Choices.any(_))), True{}), _, why, c), Sl.Hint.refused{Nil{}, k, b})
-      %Equal.sym(Bool, Bool.or(fit, True{}), True{}, O.or_right(fit, True{}, {==})) : Lists(V.Failed.hints.if(Bool.and(_, True{}), Nil{}, why, c), Sl.Hint.refused{Nil{}, k, b})
+      %Equal.sym(Bool, Bool.or(fit, True{}), True{}, Bo.or.r(fit, True{}, {==})) : Lists(V.Failed.hints.if(Bool.and(_, True{}), Nil{}, why, c), Sl.Hint.refused{Nil{}, k, b})
       whys_mem(why, Nil{}, V.Part.s(c), Nil{}, j, k, b, m, hk, hb)
 
 # The hints of all runs
@@ -168,27 +168,27 @@ def said_mem(fs: Go.Fs(), +f: V.Failed, +ks: Ctx.Names(), +c: V.Part, +open: Ctx
     case Con{+x, +rest} Ls.Among.next{y, more, e, m}:
       app_r(V.Failed.hints(x, ks, c, open), V.Fails.said(rest, ks, c, open), h, said_mem(rest, f, ks, c, open, h, (%Equal.sym(Go.Fs(), rest, more, fail_tail(x, rest, y, more, e)) : Ls.Among<f, _>; m), l))
 
-def told_mem(fs: Go.Fs(), +f: V.Failed, +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), m: Ls.Among<f, fs>, hs: {V.Job.serves(V.Failed.j(f), ks, c, open) == True{} : Bool}) -> {V.Fails.told(fs, ks, c, open) == True{} : Bool}:
+def told_mem(fs: Go.Fs(), +f: V.Failed, +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), m: Ls.Among<f, fs>, hs: Bo.True(V.Job.serves(V.Failed.j(f), ks, c, open))) -> Bo.True(V.Fails.told(fs, ks, c, open)):
   match fs m:
     case Nil{} Ls.Among.here{more, e}:
-      no_fail({V.Fails.told(Nil{}, ks, c, open) == True{} : Bool}, f, more, e)
+      no_fail(Bo.True(V.Fails.told(Nil{}, ks, c, open)), f, more, e)
     case Nil{} Ls.Among.next{y, more, e, _}:
-      no_fail({V.Fails.told(Nil{}, ks, c, open) == True{} : Bool}, y, more, e)
+      no_fail(Bo.True(V.Fails.told(Nil{}, ks, c, open)), y, more, e)
     case Con{+x, +rest} Ls.Among.here{more, e}:
-      Ls.or_left(V.Job.serves(V.Failed.j(x), ks, c, open), V.Fails.told(rest, ks, c, open), (%Equal.sym(V.Failed, x, f, fail_head(x, rest, f, more, e)) : {V.Job.serves(V.Failed.j(_), ks, c, open) == True{} : Bool}; hs))
+      Bo.or.l(V.Job.serves(V.Failed.j(x), ks, c, open), V.Fails.told(rest, ks, c, open), (%Equal.sym(V.Failed, x, f, fail_head(x, rest, f, more, e)) : Bo.True(V.Job.serves(V.Failed.j(_), ks, c, open)); hs))
     case Con{+x, +rest} Ls.Among.next{y, more, e, m}:
-      Ls.or_right(V.Job.serves(V.Failed.j(x), ks, c, open), V.Fails.told(rest, ks, c, open), told_mem(rest, f, ks, c, open, (%Equal.sym(Go.Fs(), rest, more, fail_tail(x, rest, y, more, e)) : Ls.Among<f, _>; m), hs))
+      Bo.or.r(V.Job.serves(V.Failed.j(x), ks, c, open), V.Fails.told(rest, ks, c, open), told_mem(rest, f, ks, c, open, (%Equal.sym(Go.Fs(), rest, more, fail_tail(x, rest, y, more, e)) : Ls.Among<f, _>; m), hs))
 
-def clear_mem(fs: Go.Fs(), +f: V.Failed, +ks: Ctx.Names(), +c: V.Part, m: Ls.Among<f, fs>, hs: {V.Failed.clears(f, ks, c) == True{} : Bool}) -> {V.Fails.clear(fs, ks, c) == True{} : Bool}:
+def clear_mem(fs: Go.Fs(), +f: V.Failed, +ks: Ctx.Names(), +c: V.Part, m: Ls.Among<f, fs>, hs: Bo.True(V.Failed.clears(f, ks, c))) -> Bo.True(V.Fails.clear(fs, ks, c)):
   match fs m:
     case Nil{} Ls.Among.here{more, e}:
-      no_fail({V.Fails.clear(Nil{}, ks, c) == True{} : Bool}, f, more, e)
+      no_fail(Bo.True(V.Fails.clear(Nil{}, ks, c)), f, more, e)
     case Nil{} Ls.Among.next{y, more, e, _}:
-      no_fail({V.Fails.clear(Nil{}, ks, c) == True{} : Bool}, y, more, e)
+      no_fail(Bo.True(V.Fails.clear(Nil{}, ks, c)), y, more, e)
     case Con{+x, +rest} Ls.Among.here{more, e}:
-      Ls.or_left(V.Failed.clears(x, ks, c), V.Fails.clear(rest, ks, c), (%Equal.sym(V.Failed, x, f, fail_head(x, rest, f, more, e)) : {V.Failed.clears(_, ks, c) == True{} : Bool}; hs))
+      Bo.or.l(V.Failed.clears(x, ks, c), V.Fails.clear(rest, ks, c), (%Equal.sym(V.Failed, x, f, fail_head(x, rest, f, more, e)) : Bo.True(V.Failed.clears(_, ks, c)); hs))
     case Con{+x, +rest} Ls.Among.next{y, more, e, m}:
-      Ls.or_right(V.Failed.clears(x, ks, c), V.Fails.clear(rest, ks, c), clear_mem(rest, f, ks, c, (%Equal.sym(Go.Fs(), rest, more, fail_tail(x, rest, y, more, e)) : Ls.Among<f, _>; m), hs))
+      Bo.or.r(V.Failed.clears(x, ks, c), V.Fails.clear(rest, ks, c), clear_mem(rest, f, ks, c, (%Equal.sym(Go.Fs(), rest, more, fail_tail(x, rest, y, more, e)) : Ls.Among<f, _>; m), hs))
 
 # No hint of a run that serves the question has a choice
 # -----------------------------------------------------
@@ -219,7 +219,7 @@ def put_bare(is_in: Bool, +k: Ctx.Name(), +b: Word(8n), -rest: Hints(), a: Bares
     case False{}:
       a
 
-def whys_bare(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: Hints(), a: Bares(rest)) -> Bares(V.Whys.hints(why, Nil{}, s, rest)):
+def whys_bare(why: List<&2, V.Why>, +s: Ctx.Marks(), +rest: Hints(), a: Bares(rest)) -> Bares(V.Whys.hints(why, Nil{}, s, rest)):
   match why:
     case Nil{}:
       a
@@ -293,20 +293,20 @@ def put_seen(seen: Bool, -h: Sl.Hint, -rest: Hints(), -r: Sl.Hint, l: Lists(rest
       Inr{l}
 
 # the hint at the head is the one that we look for
-def once_here(+h: Sl.Hint, +rest: Hints(), +seen: Ctx.Marks(), +k: Ctx.Name(), +b: Word(8n), e: {h == R(k, b) : Sl.Hint}, +hn: {Y.Marks.has(Key(k, b), seen) == False{} : Bool}) -> Lists(V.Hints.once(Con{h, rest}, seen), R(k, b)):
+def once_here(+h: Sl.Hint, +rest: Hints(), +seen: Ctx.Marks(), +k: Ctx.Name(), +b: Word(8n), e: {h == R(k, b) : Sl.Hint}, +hn: Bo.False(Y.Marks.has(Key(k, b), seen))) -> Lists(V.Hints.once(Con{h, rest}, seen), R(k, b)):
   %Equal.sym(Sl.Hint, h, R(k, b), e) : Lists(V.Hints.once(Con{_, rest}, seen), R(k, b))
   %Equal.sym(Bool, Y.Marks.has(Key(k, b), seen), False{}, hn) : Lists(V.Hint.put(_, R(k, b), V.Hints.once(rest, Y.Marks.put(Key(k, b), seen))), R(k, b))
   Inl{{==}}
 
-def once_next(same: Bool, +h: Sl.Hint, +rest: Hints(), +seen: Ctx.Marks(), +k: Ctx.Name(), +b: Word(8n), es: {Sd.Name.is_eq(Key(k, b), V.Hint.key(h)) == same : Bool}, a: Bare(h), +hn: {Y.Marks.has(Key(k, b), seen) == False{} : Bool},
-  go: {Y.Marks.has(Key(k, b), Y.Marks.put(V.Hint.key(h), seen)) == False{} : Bool} -> Lists(V.Hints.once(rest, Y.Marks.put(V.Hint.key(h), seen)), R(k, b))) -> Lists(V.Hints.once(Con{h, rest}, seen), R(k, b)):
+def once_next(same: Bool, +h: Sl.Hint, +rest: Hints(), +seen: Ctx.Marks(), +k: Ctx.Name(), +b: Word(8n), es: {Sd.Name.is_eq(Key(k, b), V.Hint.key(h)) == same : Bool}, a: Bare(h), +hn: Bo.False(Y.Marks.has(Key(k, b), seen)),
+  go: Bo.False(Y.Marks.has(Key(k, b), Y.Marks.put(V.Hint.key(h), seen))) -> Lists(V.Hints.once(rest, Y.Marks.put(V.Hint.key(h), seen)), R(k, b))) -> Lists(V.Hints.once(Con{h, rest}, seen), R(k, b)):
   match same:
     case True{}:
       once_here(h, rest, seen, k, b, key_same(h, k, b, a, Equal.sym(Ctx.Name(), Key(k, b), V.Hint.key(h), Np.name.eq(Key(k, b), V.Hint.key(h), es))), hn)
     case False{}:
       put_seen(Y.Marks.has(V.Hint.key(h), seen), h, V.Hints.once(rest, Y.Marks.put(V.Hint.key(h), seen)), R(k, b), go(Ov.put_other(Key(k, b), V.Hint.key(h), seen, es, hn)))
 
-def once_mem(hs: Hints(), +seen: Ctx.Marks(), +k: Ctx.Name(), +b: Word(8n), a: Bares(hs), l: Lists(hs, R(k, b)), +hn: {Y.Marks.has(Key(k, b), seen) == False{} : Bool}) -> Lists(V.Hints.once(hs, seen), R(k, b)):
+def once_mem(hs: Hints(), +seen: Ctx.Marks(), +k: Ctx.Name(), +b: Word(8n), a: Bares(hs), l: Lists(hs, R(k, b)), +hn: Bo.False(Y.Marks.has(Key(k, b), seen))) -> Lists(V.Hints.once(hs, seen), R(k, b)):
   match hs a l:
     case Nil{} _ l:
       Empty.absurd(Lists(V.Hints.once(Nil{}, seen), R(k, b)), l)

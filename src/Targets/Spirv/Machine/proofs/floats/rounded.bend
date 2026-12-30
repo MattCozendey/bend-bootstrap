@@ -4,10 +4,7 @@ import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
-import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Shader/proofs/meaning.bend as Me
@@ -66,7 +63,7 @@ def below.if(c: Bool, +y: Nat, +d: Nat, +fy: Nu.Fits(y), +fd: Ne.Fits(31n, d), +
     case True{}:
       {==}
     case False{}:
-      +s = {(%Equal.sym(Nat, 0n, Nat.add(y, d), zero.of(Nat.add(y, d), Su.fits.sum(y, d, 31n, high.fits(y, fy, e), fd), z)) : Li.Le(d, _); Dv.le.right(y, d)) : Li.Le(d, 0n)}
+      +s = {(%Equal.sym(Nat, 0n, Nat.add(y, d), zero.of(Nat.add(y, d), Su.fits.sum(y, d, 31n, high.fits(y, fy, e), fd), z)) : Li.Le(d, _); K.le.right(y, d)) : Li.Le(d, 0n)}
       Pu.le.not(1n, 0n, {False{} == True{} : Bool}, {==}, K.le.trans(1n, d, 0n, l, s))
 
 def below(+u: U32, +d: Nat, +fd: Ne.Fits(31n, d), +l: Li.Le(1n, d), +z: {0 == U32.add(u, Gr.U(d)) : U32}) -> {U32.is_ge(u, 2147483648) == True{} : Bool}:

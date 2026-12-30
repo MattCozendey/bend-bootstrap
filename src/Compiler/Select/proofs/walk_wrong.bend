@@ -91,18 +91,18 @@ def size.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.
 def new.count(n: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +v: Fl.Val, +fs: List<&2, Fl.Frame>, h1: None.num(n)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(n, E1(v, Fl.Val.nil{}))), fs}}):
   nonnum.wrong(n, 1n, bs, u => Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(u, E1(v, Fl.Val.nil{}))), fs}}, h1, {==})
 
-def new.zero(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(v)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}):
+def new.zero(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(v)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}):
   no.wrong(v, 2n, bs, u => Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(u, Fl.Val.nil{}))), fs}}, h1, _ => {==}, {==}, _ => _ => {==})
 
-def new.more(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +p: Nat, +fs: List<&2, Fl.Frame>, h1: No(v)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}):
+def new.more(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +ty: Fl.Val, +p: Nat, +fs: List<&2, Fl.Frame>, h1: No(v)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}):
   no.wrong(v, 2n, bs, u => Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(u, Fl.Val.nil{}))), fs}}, h1, _ => {==}, {==}, _ => _ => {==})
 
 def new.value(+n: Nat, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +v: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(v)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{n}, E1(v, Fl.Val.nil{}))), fs}}):
   match n:
     case 0n:
-      new.zero(v, bs, h, l, r, ty, fs, h1)
+      new.zero(v, bs, h, l, ty, fs, h1)
     case 1n+(+p):
-      new.more(v, bs, h, l, r, ty, p, fs, h1)
+      new.more(v, bs, h, l, ty, p, fs, h1)
 
 # The value to put
 # ----------------

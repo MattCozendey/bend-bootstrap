@@ -1,7 +1,6 @@
 import Base
 import ../../../../shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/shared/syntax.bend as Sx
 import ../../../Model/shared/memory.bend as Mm
@@ -66,7 +65,7 @@ def add.fifty_six(+c: Nat) -> {28n+Nat.add(28n, c) == Nat.add(56n, c) : Nat}:
   {==}
 
 def room.of(+words: Nat, +n: Nat, +j: Nat, +c: Nat, +x: Nat, +few: L.Le(Nat.add(56n, c), words), +hc: L.Le(x, Nat.mul(1n+n, c))) -> L.Le(Nat.add(56n, x), Nat.mul(1n+n, words)):
-  fold(56n, c, words, n, x, hc, few, K.le.trans(c, Nat.add(56n, c), words, Dv.le.right(56n, c), few))
+  fold(56n, c, words, n, x, hc, few, K.le.trans(c, Nat.add(56n, c), words, K.le.right(56n, c), few))
 
 def room(+words: Nat, +n: Nat, +j: Nat, +few: L.Le(Lw.Single(), words), +h: L.Le(j, 1n+n)) -> L.Le(Nat.add(56n, T.Cost(j)), Nat.mul(1n+n, words)):
   +e = Equal.trans(Nat, Lw.Single(), 28n+Nat.add(28n, T.Cost(1n)), Nat.add(56n, T.Cost(1n)), single.def(Unit{}), add.fifty_six(T.Cost(1n)))

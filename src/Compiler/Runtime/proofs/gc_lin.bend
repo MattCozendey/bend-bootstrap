@@ -85,3 +85,35 @@ def lin(+env: List<&2, Nat>, +a: E, +b: E, +fs: List<&2, F>, h: Facts(fs, env), 
 
 def ring(+env: List<&2, Nat>, +a: E, +b: E, g: {E.is_le(a, b) == True{} : Bool}, h: {E.is_le(b, a) == True{} : Bool}) -> {E.val(a, env) == E.val(b, env) : Nat}:
   Li.le.eq(E.val(a, env), E.val(b, env), ex.le(a, b, env, g), ex.le(b, a, env, h))
+
+# Array and heap intervals
+# ------------------------
+#
+# Each block occupies one interval. Its header fields lie before the
+# end, and shifting a field by the base preserves its strict upper bound.
+
+def le.trim(+lo: Nat, +hi: Nat, +base: Nat, +end: Nat, order: Li.Le(lo, hi), h: Li.Le(Nat.add(hi, base), end)) ->
+  Li.Le(Nat.add(lo, base), end):
+  tr(Nat.add(lo, base), Nat.add(hi, base), end, le.right(lo, hi, base, order), h)
+
+def le.skip(+offset: Nat, +gap: Nat, +base: Nat, +end: Nat, h: Li.Le(Nat.add(offset, Nat.add(gap, base)), end)) ->
+  Li.Le(Nat.add(offset, base), end):
+  tr(Nat.add(offset, base), Nat.add(offset, Nat.add(gap, base)), end,
+    K.le.mono(offset, base, Nat.add(gap, base), le.up(gap, base)), h)
+
+def le.regroup(+a: Nat, +b: Nat, +c: Nat, +end: Nat, h: Li.Le(Nat.add(Nat.add(a, b), c), end)) ->
+  Li.Le(Nat.add(a, Nat.add(b, c)), end):
+  %K.add.assoc(a, b, c) : Li.Le(_, end)
+  h
+
+def le.slide(+offset: Nat, +base: Nat, +i: Nat, +end: Nat, h: Li.Le(Nat.add(Nat.add(offset, base), i), end)) ->
+  Li.Le(Nat.add(base, Nat.add(offset, i)), end):
+  %K.add.swap(base, offset, i) : Li.Le(_, end)
+  le.regroup(offset, base, i, end, h)
+
+def le.inside(+i: Nat, +n: Nat, +base: Nat, +end: Nat, idx: Li.Le(1n+i, n), fits: Li.Le(Nat.add(n, base), end)) ->
+  Li.Le(1n+Nat.add(i, base), end):
+  le.trim(1n+i, n, base, end, idx, fits)
+
+def le.cycle(+a: Nat, +b: Nat, h: Li.Le(1n+a, b), g: Li.Le(b, a)) -> Li.Le(1n, 0n):
+  lin([a, b], C{1n}, C{0n}, [F{P{C{1n}, V{0n}}, V{1n}}, F{V{1n}, V{0n}}], (h, (g, Unit{})), {==})

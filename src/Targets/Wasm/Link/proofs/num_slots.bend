@@ -382,7 +382,7 @@ def code(ss: Ss(), +ns: Ns(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked
       %e : {Ob.Body.bytes(b, Lk.Homes.row(hm, a, ts, t0), Lk.Slots.code(rest, ts, t0, Nb.Slots.code(ns, rt, ps, l, r))) == Ob.Body.bytes(b, _, Nb.Slots.code(Nb.Slots.of(rest, ns), rt, ps, l, r)) : B.Bs()}
       Equal.cong(B.Bs(), B.Bs(), x => Ob.Body.bytes(b, Lk.Homes.row(hm, a, ts, t0), x), Lk.Slots.code(rest, ts, t0, Nb.Slots.code(ns, rt, ps, l, r)), Nb.Slots.code(Nb.Slots.of(rest, ns), rt, ps, l, r), code(rest, ns, rt, ps, l, ts, t0, r, k))
 
-def size.fn(+h: Nt.Home, +u: Nat, +b: Ob.Body, +rest: Ss(), +ns: Ns(), ih: {Nb.Slots.size(Nb.Slots.of(rest, ns)) == Nat.add(Lk.Slots.size(rest), Nb.Slots.size(ns)) : Nat}) ->
+def size.fn(+b: Ob.Body, +rest: Ss(), +ns: Ns(), ih: {Nb.Slots.size(Nb.Slots.of(rest, ns)) == Nat.add(Lk.Slots.size(rest), Nb.Slots.size(ns)) : Nat}) ->
   {Nat.add(Ob.Body.room(b), Nb.Slots.size(Nb.Slots.of(rest, ns))) == Nat.add(Nat.add(Lk.Body.room(b), Lk.Slots.size(rest)), Nb.Slots.size(ns)) : Nat}:
   %B.body.room(b) : {Nat.add(_, Nb.Slots.size(Nb.Slots.of(rest, ns))) == Nat.add(Nat.add(Lk.Body.room(b), Lk.Slots.size(rest)), Nb.Slots.size(ns)) : Nat}
   %Equal.sym(Nat, Nb.Slots.size(Nb.Slots.of(rest, ns)), Nat.add(Lk.Slots.size(rest), Nb.Slots.size(ns)), ih) : {Nat.add(Lk.Body.room(b), _) == Nat.add(Nat.add(Lk.Body.room(b), Lk.Slots.size(rest)), Nb.Slots.size(ns)) : Nat}
@@ -400,7 +400,7 @@ def size(ss: Ss(), +ns: Ns(), o: Owned(ss)) -> {Nb.Slots.size(Nb.Slots.of(ss, ns
       (e, k) = o
       %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, e)) :
         {Nb.Slots.size(Nb.Slots.of(Con{Lk.Slot.fn{_}, rest}, ns)) == Nat.add(Lk.Slots.size(Con{Lk.Slot.fn{_}, rest}), Nb.Slots.size(ns)) : Nat}
-      size.fn(F.H(f), F.U(f), F.B(f), rest, ns, size(rest, ns, k))
+      size.fn(F.B(f), rest, ns, size(rest, ns, k))
 
 # The larger of two
 # -----------------

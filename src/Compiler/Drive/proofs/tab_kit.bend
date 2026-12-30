@@ -2,6 +2,7 @@
 # ===========================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/vals.bend as Vs
@@ -118,13 +119,6 @@ def lift2(-F: Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val>, m: Ma
 # Numbers
 # -------
 
-def sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def lt.zero(-G: Type, i: Nat, h: R.True(Nat.is_lt(i, 0n))) -> G:
   match i:
     case 0n:
@@ -155,7 +149,7 @@ def spot(l: Nat, i: Nat, h: R.True(Nat.is_lt(i, 1n+l))) -> Sigma<&2, &2, Bool, b
     case 0n 1n+j:
       lt.zero(Sigma<&2, &2, Bool, b => Spot(b, 0n, 1n+j)>, j, h)
     case 1n+(+k) 0n:
-      (False{}, (Equal.cong(Nat, Nat, n => 1n+n, k, Nat.sub(k, 0n), Equal.sym(Nat, Nat.sub(k, 0n), k, sub.zero(k))), {==}))
+      (False{}, (Equal.cong(Nat, Nat, n => 1n+n, k, Nat.sub(k, 0n), Equal.sym(Nat, Nat.sub(k, 0n), k, Kt.sub.zero(k))), {==}))
     case 1n+(+k) 1n+(+j):
       spot.up(k, j, spot(k, j, h))
 

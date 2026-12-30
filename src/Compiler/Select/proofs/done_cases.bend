@@ -96,7 +96,7 @@ def at.no(z: Bool, +a: Fl.Val, +b: Fl.Val) -> {Dr.List.at(False{}, z, Fl.Val.con
     case True{}: {==}
     case False{}: {==}
 
-def at.nil(c: Bool, z: Bool, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, Pg.Program.name.con()) == c : Bool}, +f: {Sd.Name.is_eq(k, Pg.Program.name.nil()) == z : Bool}) -> List.case(Some{Fl.View{k, Fl.Val.nil{}}}):
+def at.nil(z: Bool, +k: List<&2, Word(8n)>, +f: {Sd.Name.is_eq(k, Pg.Program.name.nil()) == z : Bool}) -> List.case(Some{Fl.View{k, Fl.Val.nil{}}}):
   match z:
     case True{}:
       Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.con())), Inl{(K.and.i(Sd.Name.is_eq(k, Pg.Program.name.nil()), True{}, f, {==}),
@@ -131,7 +131,7 @@ def list.one(ws: Fl.Val, +k: List<&2, Word(8n)>, +a: Fl.Val, +good: Ss.T(Re.Val.
 
 def list.fields(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> List.case(Some{Fl.View{k, vs}}):
   Vf.val.list_elim(vs, u => Re.Val.is_good(u, Re.Place.fields{}), u => List.case(Some{Fl.View{k, u}}), good, {==},
-    _ => at.nil(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), k, {==}, {==}),
+    _ => at.nil(Sd.Name.is_eq(k, Pg.Program.name.nil()), k, {==}),
     c0 => c1 => g => list.one(c1, k, c0, Rk.field.rest(c0, c1, g)))
 
 # LEMMA: one of the three

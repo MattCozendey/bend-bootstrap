@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -19,17 +20,17 @@ import ./gc_fits.bend as Ft
 # ----------
 
 def Cell.test(+r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>) -> Bool:
-  +n = List.length(&2, Nt.Wd, ws)
+  +n = Nv.Wds.length(ws)
   Bool.and(Bool.and(Nat.is_lt(Nt.Flat.at(), Sp.Regs.hp(r)), Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))), Nt.Cell.fits(t, n, ws))
 
 def cell.run(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +h: {Cell.test(r, g, t, ws) == True{} : Bool}) ->
   {Nt.State.cell(Hp.State.of(m, r, g), t, ws) ==
-    Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Sp.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r))), g)} : Nt.Made}:
+    Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Sp.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.Regs.at(r, Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r))), g)} : Nt.Made}:
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
       %Equal.sym(Bool, Cell.test(Sp.Regs{hp, lim, from, to, top, full, end, next}, g, t, ws), True{}, h) :
         {Nt.State.cell.if(_, t, ws, hp, m, [Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next], Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) ==
-          Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), hp, True{}}, Hp.State.of(Nt.Mem.put(ws, m, hp), Sp.Regs{Nat.add(List.length(&2, Nt.Wd, ws), hp), lim, from, to, top, full, end, next}, g)} : Nt.Made}
+          Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), hp, True{}}, Hp.State.of(Nt.Mem.put(ws, m, hp), Sp.Regs{Nat.add(Nv.Wds.length(ws), hp), lim, from, to, top, full, end, next}, g)} : Nt.Made}
       {==}
 
 # the first word that was written
@@ -50,9 +51,9 @@ def hp.most(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, -new: List<&2, 
       x
 
 def cell.test(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old),
-  +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), +room: Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) ->
+  +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) ->
   {Cell.test(r, g, t, ws) == True{} : Bool}:
-  +n = List.length(&2, Nt.Wd, ws)
+  +n = Nv.Wds.length(ws)
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
   +a = Nat.is_lt(Nt.Flat.at(), Sp.Regs.hp(r))
   +b = Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))
@@ -64,14 +65,14 @@ def cell.test(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m
     Z.shape.fits(t, ws, Z.all.flagged(xs, m, new, old, ws, holds), shape))
 
 # the words of the new cell hold its trees
-def cell.list(+m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +cnt: {List.length(&2, Nt.Wd, ws) == Sp.Tree.count(xs) : Nat},
+def cell.list(+m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +cnt: {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat},
   held: Sp.Holds.all(xs, Nt.Mem.put(ws, m, a), new, old, ws)) -> Sp.Holds.list(xs, Nt.Mem.put(ws, m, a), new, old, a):
   Hp.holds.words(xs, Nt.Mem.put(ws, m, a), new, old, a,
     (%cnt : Sp.Holds.all(xs, Nt.Mem.put(ws, m, a), new, old, Hp.Mem.words(_, Nt.Mem.put(ws, m, a), a));
-     %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(List.length(&2, Nt.Wd, ws), Nt.Mem.put(ws, m, a), a), ws, Hp.put.words(ws, m, a)) : Sp.Holds.all(xs, Nt.Mem.put(ws, m, a), new, old, _);
+     %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(Nv.Wds.length(ws), Nt.Mem.put(ws, m, a), a), ws, Hp.put.words(ws, m, a)) : Sp.Holds.all(xs, Nt.Mem.put(ws, m, a), new, old, _);
      held : Sp.Holds.all(xs, Nt.Mem.put(ws, m, a), new, old, Hp.Mem.words(Sp.Tree.count(xs), Nt.Mem.put(ws, m, a), a))))
 
-def cell.size(+t: Nt.Cell, +m: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +k: Nat, +a: Nat, cnt: {List.length(&2, Nt.Wd, ws) == k : Nat}, +some: Sp.Le(1n, Z.len(ws)),
+def cell.size(+t: Nt.Cell, +m: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +k: Nat, +a: Nat, cnt: {Nv.Wds.length(ws) == k : Nat}, +some: Sp.Le(1n, Z.len(ws)),
   h: {Nt.Op.size.of(t, Z.first(ws)) == Some{Nt.Wd.num{Z.len(ws)}} : Maybe<&2, Nt.Wd>}) -> {Nt.Op.size.of(t, Nt.Mem.get(Nt.Mem.put(ws, m, a), a)) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Mem.put(ws, m, a), a), Z.first(ws), first.put(ws, m, a, some)) : {Nt.Op.size.of(t, _) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}
   %cnt : {Nt.Op.size.of(t, Z.first(ws)) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}
@@ -84,27 +85,27 @@ def cell.some(+k: Nat, -n: Nat, e: {n == k : Nat}, h: Sp.Le(1n, n)) -> Sp.Le(1n,
 # the pointer to it
 def cell.holds(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old),
   +t: Nt.Cell, +d: Bool, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +held: Sp.Holds.all(xs, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), new, old, ws), sized: Z.Sized(t, Z.len(ws), Z.first(ws)),
-  +cnt: {List.length(&2, Nt.Wd, ws) == Sp.Tree.count(xs) : Nat}) ->
-  Sp.Holds(Sp.Tree.cell{t, d, xs}, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, new),
-    Hp.Old.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), List.length(&2, Nt.Wd, ws)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), True{}}):
+  +cnt: {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat}) ->
+  Sp.Holds(Sp.Tree.cell{t, d, xs}, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.New.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Nv.Wds.length(ws)}, new),
+    Hp.Old.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Nv.Wds.length(ws)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), True{}}):
   (+some, size) = sized
   +a = Sp.Regs.hp(r)
   +m2 = Nt.Mem.put(ws, m, a)
   +small = Hp.Regs.is_small(y, r)
-  %Equal.sym(Nat, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), cnt) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m2, Hp.New.add(small, Sp.Spot{a, _}, new), Hp.Old.add(small, Sp.Spot{a, _}, old), Nt.Wd.ptr{t, d, a, True{}})
+  %Equal.sym(Nat, Nv.Wds.length(ws), Sp.Tree.count(xs), cnt) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m2, Hp.New.add(small, Sp.Spot{a, _}, new), Hp.Old.add(small, Sp.Spot{a, _}, old), Nt.Wd.ptr{t, d, a, True{}})
   Hp.up.holds(y, fine, q, max, m2, r, g, new, old, live, t, d, xs, cell.list(m, new, old, ws, xs, a, cnt, held), cell.size(t, m, ws, Sp.Tree.count(xs), a, cnt, some, size),
-    cell.some(Sp.Tree.count(xs), List.length(&2, Nt.Wd, ws), cnt, some), True{})
+    cell.some(Sp.Tree.count(xs), Nv.Wds.length(ws), cnt, some), True{})
 
 def cell.keeps(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +ws: List<&2, Nt.Wd>,
-  +room: Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Hp.Keeps(m, new, old, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), new, old):
+  +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Hp.Keeps(m, new, old, Nt.Mem.put(ws, m, Sp.Regs.hp(r)), new, old):
   +a = Sp.Regs.hp(r)
-  +n = List.length(&2, Nt.Wd, ws)
+  +n = Nv.Wds.length(ws)
   +ap = Ce.hp.apart(y, fine, r, new, old, fit, a, n, K.le.refl(a), Inl{room})
   Hp.put(m, new, old, ws, a, Ce.low.of(y, fine, r, new, old, fit), L.fst(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n), ap), L.snd(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n), ap))
 
 def Hp.cell(y, fine, q, max, m, r, g, new, old, live, t, ws, xs, holds, shape, room):
   +a = Sp.Regs.hp(r)
-  +n = List.length(&2, Nt.Wd, ws)
+  +n = Nv.Wds.length(ws)
   +m2 = Nt.Mem.put(ws, m, a)
   +small = Hp.Regs.is_small(y, r)
   +p = {Sp.Spot{a, n} : Sp.Spot}

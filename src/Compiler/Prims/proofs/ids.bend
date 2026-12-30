@@ -2,6 +2,7 @@
 # ====================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../impl.bend as Pm
 
 # the primitives, as Prim.id counts them
@@ -473,24 +474,6 @@ def id.inj(+p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.id(p) == Pm.Prim.id(q) : Nat}) 
   %Equal.sym(Nat, Pm.Prim.id(p), Pm.Prim.id(q), h) : {nth(all(), _) == q : Pm.Prim}
   id.nth(q)
 
-def and.l(a: Bool, b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def and.r(a: Bool, b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      match b:
-        case True{}:
-          {==}
-        case False{}:
-          h
-
 def all.b(~P: @+x: Pm.Prim -> Bool, ps: List<&2, Pm.Prim>) -> Bool:
   match ps:
     case Nil{}:
@@ -503,9 +486,9 @@ def nth.all(~P: @+x: Pm.Prim -> Bool, ps: List<&2, Pm.Prim>, n: Nat, h: {all.b(P
     case Nil{} _:
       h0
     case Con{+p, +rest} 0n:
-      and.l(P(p), all.b(P, rest), h)
+      Kt.and.l(P(p), all.b(P, rest), h)
     case Con{+p, +rest} 1n+m:
-      nth.all(P, rest, m, and.r(P(p), all.b(P, rest), h), h0)
+      nth.all(P, rest, m, Kt.and.r(P(p), all.b(P, rest), h), h0)
 
 def at.all(~P: @+x: Pm.Prim -> Bool, -p: Pm.Prim, a: At<p>, h: {all.b(P, all()) == True{} : Bool}, h0: {P(Pm.Prim.nat_add{}) == True{} : Bool}) -> {P(p) == True{} : Bool}:
   match a:

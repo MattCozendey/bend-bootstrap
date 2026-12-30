@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -21,7 +22,8 @@ import ./live_comp.bend as Cp
 import ./known_terms.bend as Kn
 import ./live_called.bend as Cl
 import ./kind_view.bend as Kv
-import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The head of a call that may be there
 # ====================================
@@ -29,17 +31,10 @@ import ../../../Shared/proofs/double.bend as Dou
 # Places in the book
 # ------------------
 
-def cmp_shift(C: Nat, -a: Nat, -b: Nat) -> {Nat.cmp(Nat.add(C, a), Nat.add(C, b)) == Nat.cmp(a, b) : Cmp}:
-  match C:
-    case 0n:
-      {==}
-    case 1n+p:
-      cmp_shift(p, a, b)
-
 def cmp_flip(+C: Nat, +a: Nat, +b: Nat) -> {Nat.cmp(Nat.add(a, C), Nat.add(b, C)) == Nat.cmp(a, b) : Cmp}:
   %Equal.sym(Nat, Nat.add(a, C), Nat.add(C, a), K.add.comm(a, C)) : {Nat.cmp(_, Nat.add(b, C)) == Nat.cmp(a, b) : Cmp}
   %Equal.sym(Nat, Nat.add(b, C), Nat.add(C, b), K.add.comm(b, C)) : {Nat.cmp(Nat.add(C, a), _) == Nat.cmp(a, b) : Cmp}
-  cmp_shift(C, a, b)
+  Na.cmp.add(C, a, b)
 
 def order_go(+C: Nat, +L: Nat, +a: Nat, +s: Nat, +j: Nat, +i: Nat, ea: {Nat.add(a, L) == Nat.add(j, C) : Nat}, es: {Nat.add(s, L) == Nat.add(i, C) : Nat}) -> {Nat.cmp(a, s) == Nat.cmp(j, i) : Cmp}:
   %cmp_flip(C, j, i) : {Nat.cmp(a, s) == _ : Cmp}
@@ -47,11 +42,6 @@ def order_go(+C: Nat, +L: Nat, +a: Nat, +s: Nat, +j: Nat, +i: Nat, ea: {Nat.add(
   %Equal.sym(Nat, Nat.add(a, L), Nat.add(j, C), ea) : {Nat.cmp(_, Nat.add(s, L)) == Nat.cmp(Nat.add(j, C), Nat.add(i, C)) : Cmp}
   %Equal.sym(Nat, Nat.add(s, L), Nat.add(i, C), es) : {Nat.cmp(Nat.add(j, C), _) == Nat.cmp(Nat.add(j, C), Nat.add(i, C)) : Cmp}
   {==}
-
-def cmp_u(+a: U32, +b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
-  %R.u_to(a) : {U32.cmp(_, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}
-  %R.u_to(b) : {U32.cmp(U.U(U32.to_nat(a)), _) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}
-  U.cmp(U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(b))
 
 def Off(a: Nat, n: Nat) -> Nat:
   match a:
@@ -79,8 +69,8 @@ def order_x(+x: U32, -L: Nat, +a: Nat, +s: Nat, +j: Nat, +i: Nat, +ea: {Nat.add(
     (%St.whole_is(x, i) : {Nat.add(s, L) == Nat.add(i, _) : Nat}; es))
 
 # the places of two defs are in the order of their indexes
-def order(-ds: List<&2, Bk.Def>, +a: U32, +s: U32, +j: Nat, +i: Nat, ea: St.Placed(ds, a, j), es: St.Placed(ds, s, i)) -> {U32.cmp(a, s) == Nat.cmp(j, i) : Cmp}:
-  Equal.trans(Cmp, U32.cmp(a, s), Nat.cmp(U32.to_nat(a), U32.to_nat(s)), Nat.cmp(j, i), cmp_u(a, s),
+def order(-ds: Ctx.Defs(), +a: U32, +s: U32, +j: Nat, +i: Nat, ea: St.Placed(ds, a, j), es: St.Placed(ds, s, i)) -> {U32.cmp(a, s) == Nat.cmp(j, i) : Cmp}:
+  Equal.trans(Cmp, U32.cmp(a, s), Nat.cmp(U32.to_nat(a), U32.to_nat(s)), Nat.cmp(j, i), Na.cmp.to(a, s),
     order_x(16777216, List.length(&2, Bk.Def, ds), U32.to_nat(a), U32.to_nat(s), j, i, ea, es))
 
 # Reading the def of a name
@@ -94,7 +84,7 @@ def place_is(+m: St.M, +k: U32) -> {L.Place.of(St.st(m), k) == L.Place{St.st(m),
           L.Place{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}), L.Def.place(P.At(S.Def, defs, k))} : L.Place}
       {==}
 
-def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, r: Nat, -p: Nat, o: St.DefsOk(N, ds, w, defs, Nat.add(r, 1n+p))) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
+def defs_go(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, r: Nat, -p: Nat, o: St.DefsOk(N, ds, w, defs, Nat.add(r, 1n+p))) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
   match r:
     case 0n:
       Ar.Both{l, _} = o
@@ -103,7 +93,7 @@ def defs_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.D
       Ar.Both{_, t} = o
       defs_go(N, ds, w, defs, q, p, t)
 
-def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, +n: Nat, +p: Nat, h: R.Tr(Nat.is_lt(p, n)), o: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
+def defs_at(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, +n: Nat, +p: Nat, h: R.Tr(Nat.is_lt(p, n)), o: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>:
   defs_go(N, ds, w, defs, Nat.sub(n, 1n+p), p,
     (%(Equal.sym(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), n, Equal.trans(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), Nat.add(1n+p, Nat.sub(n, 1n+p)), n, K.add.comm(Nat.sub(n, 1n+p), 1n+p), K.le.sub(1n+p, n, K.lt.le(p, n, h)))) : {n == Nat.add(Nat.sub(n, 1n+p), 1n+p) : Nat}) : St.DefsOk(N, ds, w, defs, _);
      o))
@@ -142,7 +132,7 @@ def state_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +k: U32, hk
 # Answers
 # -------
 
-def said_yes(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, f: A -> B, b: Bool, q: St.If<b, St.May<m, A>>) -> St.If<b, St.May<m, B>>:
+def said_yes(-m: St.M, -A: Data, -B: Data, f: A -> B, b: Bool, q: St.If<b, St.May<m, A>>) -> St.If<b, St.May<m, B>>:
   match q:
     case St.If.no{e}:
       St.If.no{e}
@@ -154,7 +144,7 @@ def said_yes(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, f: A -> B, b: Bool, q: S
 def said_map(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool, -A: Data, -B: Data, f: A -> B, z: St.Said<c, w, m, r, A>) -> St.Said<c, w, m, r, B>:
   match z:
     case St.Said{w2, +m2, +b, e, ok, la, q}:
-      St.Said{w2, m2, b, e, ok, la, said_yes(w2, m2, A, B, f, b, q)}
+      St.Said{w2, m2, b, e, ok, la, said_yes(m2, A, B, f, b, q)}
 
 def lt_eo(-x: Cmp, h: {x == LT{} : Cmp}) -> R.Tr(Cmp.is_lt(x)):
   Equal.cong(Cmp, Bool, Cmp.is_lt, x, LT{}, h)
@@ -176,7 +166,7 @@ def way_go(cu: Cmp, -c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.C
       said_map(c, w, m, L.Down.go(S.Steps.of(l), L.Down{0n, St.st(m), xs, L.Guard.cols(g)}, g, l, 0), Cl.Dq(0n, ys, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n), R.Tr(Cmp.is_lt(Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n))),
         h => lt_eo(Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n), h), Cl.down(S.Steps.of(l), 0n, xs, L.Guard.cols(g), c, i, hc, no, g, k, l, hu, ho, fa, 0, w, m, ok, ys, pa, {==}))
 
-def head_open(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat, -nm: Mg.Name, -xs: List<&2, Ev.Arg>) ->
+def head_open(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat, -nm: Mg.Name, -xs: List<&2, Ev.Arg>) ->
   R.Bl(Lv.Term.called.at(Lv.Book.index(ds, nm), i, u => Lv.Arg.descend(xs, R.gd(N, ds, i, g, k), 0n)), Lv.Term.called.head(Bk.Term.Ref{nm}, xs, R.gd(N, ds, i, g, k))):
   match g:
     case L.Guard{depth, tags, cols, n, hits}:
@@ -184,7 +174,7 @@ def head_open(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat,
 
 # the call names the def x of the number q
 def def_go(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +xs: E.Args, -ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>,
-  +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -q: U32, -x: S.Def, z: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, q, x>, cu: {Mg.Names.cut(St.Ctx.N(c), q) == False{} : Bool}
+  +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -q: U32, -x: S.Def, z: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, q, x>, cu: Bo.False(Mg.Names.cut(St.Ctx.N(c), q))
 ) -> St.Said<c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(x)}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), q)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n)))>:
   match z:
     case St.DefOk.none{e}:
@@ -228,8 +218,8 @@ def Head.takes(+kd: U32) -> Bool:
   Bool.or(U32.is_lt(U32.sub(kd, 9), 4), U32.is_eq(kd, S.K.APL()))
 
 type Headed<-N: Mg.Names, -h: U32, -H: Bk.Term, -way: Nat, -tk: Bool> is Data:
-  Head.ref{ew: {way == 0n : Nat}, ht: {False{} == tk : Bool}, ha: {Mg.Names.has(N, S.Ref.at(h)) == True{} : Bool}, hu: {Mg.Names.cut(N, S.Ref.at(h)) == False{} : Bool}, eq: {H == Bk.Term.Ref{Mg.Names.get(N, S.Ref.at(h))} : Bk.Term}}
-  Head.no{ew: {way == 1n : Nat}, hn: {Quiet(H) == True{} : Bool}, ht: {Ev.Term.takes(H) == tk : Bool}}
+  Head.ref{ew: {way == 0n : Nat}, ht: {False{} == tk : Bool}, ha: Bo.True(Mg.Names.has(N, S.Ref.at(h))), hu: Bo.False(Mg.Names.cut(N, S.Ref.at(h))), eq: {H == Bk.Term.Ref{Mg.Names.get(N, S.Ref.at(h))} : Bk.Term}}
+  Head.no{ew: {way == 1n : Nat}, hn: Bo.True(Quiet(H)), ht: {Ev.Term.takes(H) == tk : Bool}}
   Head.halt{ew: {way == 2n : Nat}}
 
 def free_no(x: U32, h: R.Tr(Mg.Name.below(Mg.Free.name(x), 0n)), -G: Type) -> G:
@@ -242,10 +232,10 @@ def quiet_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, z: R.Fa(Nat.is_eq(
     case 1n+p:
       {==}
 
-def takes_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, z: R.Fa(Nat.is_eq(n, 0n))) -> {Ev.Term.takes(Mg.Sucs(n, s, u, X)) == False{} : Bool}:
+def takes_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, z: R.Fa(Nat.is_eq(n, 0n))) -> Bo.False(Ev.Term.takes(Mg.Sucs(n, s, u, X))):
   match n:
     case 0n:
-      K.ft({Ev.Term.takes(X) == False{} : Bool}, z)
+      K.ft(Bo.False(Ev.Term.takes(X)), z)
     case 1n+p:
       {==}
 
@@ -294,7 +284,7 @@ def head_of(k: Nat, -N: Mg.Names, -w: Mg.Rows, +h: U32, -H: Bk.Term, ek: {U.U(k)
       Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 13n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 13n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(13n)) : Bool}; {==})}
     case 14n Mg.View1b{m, +a, b, c, X, r, px, +ok, +eq}:
       %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : R.Tr(Quiet(_)); quiet_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok))))), (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : {Ev.Term.takes(_) == False{} : Bool}; takes_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok)))))}
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : R.Tr(Quiet(_)); quiet_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok))))), (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : Bo.False(Ev.Term.takes(_)); takes_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok)))))}
     case 15n Mg.View0{ok, +eq, cu0}:
       %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
       Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 15n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 15n, S.Ref.at(h)), eq) : {Ev.Term.takes(_) == Head.takes(U.U(15n)) : Bool}; {==})}

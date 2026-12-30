@@ -85,12 +85,12 @@ def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) 
       +w = Nt.Mem.get(m, a1)
       +le = L.fst(Sp.Le(Nat.add(1n+p0, a1), b1), Sp.Le(Nat.add(1n+p0, b1), end), fine)
       +hi = L.snd(Sp.Le(Nat.add(1n+p0, a1), b1), Sp.Le(Nat.add(1n+p0, b1), end), fine)
-      +hi1 = L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (hi, Unit{}), {==})
+      +hi1 = L.le.skip(1n, p0, b1, end, hi)
       +m2 = Nt.Wds.set(m, b1, w)
       +ls = {[Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{1n+Nat.add(i, p0)}] : List<&2, Nt.Wd>}
       +rest = words.run(j0, 1n+i, p0, q, all, (%K.add.succ(i, p0) : {_ == all : Nat}; sum : {1n+Nat.add(i, p0) == all : Nat}), m2, r, g, fs, a, b, end, e, c,
         (L.lin([p0, a1, b1], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}),
-          L.lin([p0, b1, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hi, Unit{}), {==})), two,
+          L.le.slide(1n, p0, b1, end, hi)), two,
         Equal.trans(Nat, Nat.add(j0, 1n+i), 1n+Nat.add(j0, i), 4n, K.add.succ(j0, i), four), next)
       %Equal.sym(Nat, Nat.add(i, 1n+p0), 1n+Nat.add(i, p0), K.add.succ(i, p0)) : Rest(1n+j0, i, 1n+p0, q, m, r, g, fs, a, b, _)
       Inr{(O.some(Bool, Nat.is_eq(1n+Nat.add(i, p0), i), False{}, M.ne.gt(1n+Nat.add(i, p0), i, K.le.add(i, p0))),

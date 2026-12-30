@@ -24,6 +24,7 @@ import ./call_state.bend as Cs
 import ./call_args.bend as Ca
 import ./call_app.bend as Ap
 import ./call_jump.bend as Ju
+import ../../Code/proofs/view.bend as Cv
 
 # After the step of K
 # -------------------
@@ -289,55 +290,15 @@ def code.apply(+x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: 
 
 def calls.ok(c: Cd.Code, +x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k), ic: R.True(A.Code.is_call(c)), +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +w: R.Fine(x, 1n+n)) -> A.Code.right(c, e, fs, t, o, cx, x, env):
-  match c:
-    case Cd.Code.app{+d, +f, +a}:
-      code.app(x, cx, own, kc, d, f, a, e, fs, t, o, env, r, n, h, w)
-    case Cd.Code.apply{+t1, +f, +p}:
-      code.apply(x, cx, own, kc, t1, f, p, e, fs, t, o, env, r, n, h, w)
-    case Cd.Code.call{+k, +as}:
-      code.call(x, cx, own, k, kc(k), as, e, fs, t, o, env, r, n, h, w)
-    case Cd.Code.jump{+k}:
-      Ju.code.jump(x, cx, k, kc(k), e, fs, t, o, env, r, n, h, w)
-    case Cd.Code.ret{_}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.lit{_}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.eval{_}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.push{_, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.tup{_, _, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.con{_, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.clo{_, _, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.exp{_, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.pap{_, _, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.open{_, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.split{_, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.unpair{_, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.data{_, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.mat{_, _, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.case{_, _, _, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.rfl{_, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.min{_, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.cut{_, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.more{_, _, _}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.stuck{}:
-      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+  Cv.code.at.f4(3n, 4n, 5n, 6n, Data, c,
+    it => R.True(A.Code.is_call(it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @own: R.Ctx.own(cx, R.Cx.env(x)) -> @kc: (@+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k)) -> @ic: result -> @+h: R.StOk(Dr.St{Dr.Run.code{it, e}, fs, t, o}, x, env, r, n) -> A.Code.right(it, e, fs, t, o, cx, x, env),
+    +it => own => kc => ic => +h => K.ff(A.Code.right(it, e, fs, t, o, cx, x, env), ic), {==},
+    +d => +f => +a => own => kc => ic => +h => code.app(x, cx, own, kc, d, f, a, e, fs, t, o, env, r, n, h, w),
+    +t1 => +f => +p => own => kc => ic => +h => code.apply(x, cx, own, kc, t1, f, p, e, fs, t, o, env, r, n, h, w),
+    +k => +as => own => kc => ic => +h => code.call(x, cx, own, k, kc(k), as, e, fs, t, o, env, r, n, h, w),
+    +k => own => kc => ic => +h => Ju.code.jump(x, cx, k, kc(k), e, fs, t, o, env, r, n, h, w))(own, kc, ic, h)
 
 # LAW: what the optimizer does with an instruction that calls is right
 def A.code.calls(x, cx, hc, c, ic, e, fs, t, o, env, r, n, h, hn, hm):

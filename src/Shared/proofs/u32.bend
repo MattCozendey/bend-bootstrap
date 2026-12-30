@@ -157,8 +157,5 @@ def cmp.gt.ne(c: Cmp, h: {Cmp.is_gt(c) == True{} : Bool}) -> {Cmp.is_eq(c) == Fa
     case EQ{}: K.ff({True{} == False{} : Bool}, h)
     case GT{}: {==}
 
-def u32.ne.of.lt(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_eq(a, b) == False{} : Bool}:
-  cmp.lt.ne(U32.cmp(a, b), h)
-
 def u32.ne.of.gt(+a: U32, +b: U32, h: {U32.is_gt(a, b) == True{} : Bool}) -> {U32.is_eq(a, b) == False{} : Bool}:
   cmp.gt.ne(U32.cmp(a, b), h)

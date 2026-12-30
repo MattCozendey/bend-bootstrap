@@ -214,7 +214,7 @@ def both(-A: Data, -B: Data, -C: Data, h: Either<&2, &2, A, B>) -> Either<&2, &2
     case Inr{x}:
       Inr{Inl{x}}
 
-def late(-A: Data, -B: Data, -C: Data, -g: Nat, -b: Nat, -v: Wm.Wasm.Invoked, h: Either<&2, &2, Early(g, b, v), B>) -> Either<&2, &2, A, Either<&2, &2, B, {v == Wm.Wasm.Invoked.not_done{} : Wm.Wasm.Invoked}>>:
+def late(-A: Data, -B: Data, -g: Nat, -b: Nat, -v: Wm.Wasm.Invoked, h: Either<&2, &2, Early(g, b, v), B>) -> Either<&2, &2, A, Either<&2, &2, B, {v == Wm.Wasm.Invoked.not_done{} : Wm.Wasm.Invoked}>>:
   match h:
     case Inl{x}:
       (e, _) = x
@@ -242,7 +242,7 @@ def seen(r: Nt.Res, +k: Nat, +g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +o
     case Nt.Res.more{}:
       match h:
         case Inl{x}:
-          late({Nat.is_le(g, k) == False{} : Bool}, Refused(cs, Got(g, fx, c)), Unit, g, b, Got(g, fx, c), refuse(g, b, fx, c, cs, hc, x))
+          late({Nat.is_le(g, k) == False{} : Bool}, Refused(cs, Got(g, fx, c)), g, b, Got(g, fx, c), refuse(g, b, fx, c, cs, hc, x))
         case Inr{x}:
           long.if(Nat.is_le(g, k), k, g, fx, c, cs, {==}, x)
 

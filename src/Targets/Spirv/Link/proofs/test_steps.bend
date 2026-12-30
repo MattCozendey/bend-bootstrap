@@ -7,7 +7,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 
-def count.is.len.go(b: Bool, +x: Cd.Ref, +y: Cd.Ref, +u: U32) ->
+def count.is.len.go(b: Bool, +x: Cd.Ref, +u: U32) ->
   {List.length(&2, Cd.Step, Bool.pick(List<&2, Cd.Step>, b, [Cd.Step.need{Ma.Op.high{}, x, Cd.Const(47, u)}], Cd.Never(x))) == 1n : Nat}:
   match b:
     case True{}: {==}
@@ -16,7 +16,7 @@ def count.is.len.go(b: Bool, +x: Cd.Ref, +y: Cd.Ref, +u: U32) ->
 def count.is.len1(n: Nat, +x: Cd.Ref) -> {List.length(&2, Cd.Step, Cd.Count.is(n, x)) == 1n : Nat}:
   match n:
     case 0n: {==}
-    case 1n++p: count.is.len.go(Nat.is_lt(p, 15n), x, x, U32.or(32, U32.from_nat(1n+p)))
+    case 1n++p: count.is.len.go(Nat.is_lt(p, 15n), x, U32.or(32, U32.from_nat(1n+p)))
 
 def cell.is.len.go(b: Bool, +k: List<&2, Word(8n)>, +x: Cd.Ref, +u: U32) ->
   {List.length(&2, Cd.Step, Bool.pick(List<&2, Cd.Step>, b, [Cd.Step.need{Ma.Op.high{}, x, Cd.Ref.const{Cd.Word32.k{4294967215}, Cd.Word32.high{k, u}}}], Cd.Never(x))) == 1n : Nat}:

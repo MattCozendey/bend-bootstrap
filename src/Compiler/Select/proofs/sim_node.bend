@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Runtime/impl.bend as Rt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -14,7 +15,6 @@ import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_new.bend as Gn
 import ../../Runtime/proofs/gc_steps.bend as Gt
-import ../../Runtime/proofs/gc_size.bend as Gz
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_state.bend as As
@@ -211,17 +211,17 @@ def space.regs(+m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: Li
       (hp, ([Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next], ({==}, h)))
 
 def space.each(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old),
-  +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +shape: Hp.Cell.shape(t, ws), +room: Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), h: Ah.Holds.each(zs, m, new, old, ws)) -> Aj.Space(Hp.State.of(m, r, g), t, ws):
+  +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +shape: Hp.Cell.shape(t, ws), +room: Gc.Le(Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), h: Ah.Holds.each(zs, m, new, old, ws)) -> Aj.Space(Hp.State.of(m, r, g), t, ws):
   match h:
     case Inl{p}:
       space.regs(m, r, g, t, ws, Gn.cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, zs, p, shape, room))
     case Inr{Tuple{+ds, Tuple{_, Tuple{+ys, Tuple{_, p}}}}}:
       space.regs(m, r, g, t, ws, Gn.cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, ys, p, shape, room))
 
-def space(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws), +room: Ss.Here.room(h, List.length(&2, Nt.Wd, ws))) -> Aj.Space(Ss.Here.state(h), t, ws):
+def space(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws), +room: Ss.Here.room(h, Nv.Wds.length(ws))) -> Aj.Space(Ss.Here.state(h), t, ws):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
-      space.each(y, layout, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, shape, Sh.cell.most(y, r, List.length(&2, Nt.Wd, ws), room), Ah.all.each(zs, m, new, old, ws, holds))
+      space.each(y, layout, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, shape, Sh.cell.most(y, r, Nv.Wds.length(ws), room), Ah.all.each(zs, m, new, old, ws, holds))
 
 # the flat arrays of the heap
 def Flats(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>) -> Data:
@@ -481,13 +481,13 @@ def cell.if.mem(ok: Bool, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +hp: Nat, +m: List<
 def cell.mem(h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Nt.State, e: {Nt.State.cell(Ss.Here.state(h), t, ws) == Nt.Made{w, u} : Nt.Made}) -> {State.mem(u) == Nt.Mem.put(ws, Sf.Here.mem(h), Here.hp(h)) : List<&2, Nt.Wd>}:
   match h:
     case Ss.Here{+m, Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}, Hp.Eng{+pages, +max, +oks}, _, _}:
-      +n = List.length(&2, Nt.Wd, ws)
+      +n = Nv.Wds.length(ws)
       cell.if.mem(Nat.is_lt(Nt.Flat.at(), hp) && Nat.is_le(Nat.add(n, hp), Nat.mul(pages, Nt.Page.words())) && Nt.Cell.fits(t, n, ws), t, ws, hp, m, [Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next], pages, max, oks, w, u, e)
 
-def stays.cell(+h: Ss.Here, +t: Nt.Cell, +v: List<&2, Nt.Wd>, +few: Gc.Le(List.length(&2, Nt.Wd, v), Sl.Row.most()), +w: Nt.Wd, +u: Nt.State, c: {Nt.State.cell(Ss.Here.state(h), t, v) == Nt.Made{w, u} : Nt.Made}) -> Stays(h, Nt.Res.ret{w, u}):
+def stays.cell(+h: Ss.Here, +t: Nt.Cell, +v: List<&2, Nt.Wd>, +few: Gc.Le(Nv.Wds.length(v), Sl.Row.most()), +w: Nt.Wd, +u: Nt.State, c: {Nt.State.cell(Ss.Here.state(h), t, v) == Nt.Made{w, u} : Nt.Made}) -> Stays(h, Nt.Res.ret{w, u}):
   +a = Nat.add(8n, Here.hp(h))
   %Equal.sym(List<&2, Nt.Wd>, State.mem(u), Nt.Mem.put(v, Sf.Here.mem(h), Here.hp(h)), cell.mem(h, t, v, w, u, c)) : {Hp.Mem.words(16n, _, a) == Hp.Mem.words(16n, Sf.Here.mem(h), a) : List<&2, Nt.Wd>}
-  M.put.high(v, 16n, Sf.Here.mem(h), Here.hp(h), a, Sw.le.right(List.length(&2, Nt.Wd, v), Sl.Row.most(), Here.hp(h), few))
+  M.put.high(v, 16n, Sf.Here.mem(h), Here.hp(h), a, Sw.le.right(Nv.Wds.length(v), Sl.Row.most(), Here.hp(h), few))
 
 def stays.self(h: Ss.Here, +w: Nt.Wd) -> Stays(h, Nt.Res.ret{w, Ss.Here.state(h)}):
   match h:
@@ -502,7 +502,7 @@ def stays.reads(+h: Ss.Here, t: A.Sh, +v: List<&2, Nt.Wd>, sh: A.Sh.fine(t), row
     case A.Sh{+k, +n, True{}} Tuple{+len, _} Tuple{+w, Tuple{+u, Tuple{c, er}}}:
       +hi = L.snd(Gc.Le(1n, n), Gc.Le(n, Sl.Row.most()), Sw.row.shape(k, n, sh))
       %Equal.sym(Nt.Res, o, Nt.Res.ret{w, u}, er) : Stays(h, _)
-      stays.cell(h, Nt.Cell.ctor{k, n}, v, (%Equal.sym(Nat, List.length(&2, Nt.Wd, v), n, len) : Gc.Le(_, Sl.Row.most()); hi), w, u, c)
+      stays.cell(h, Nt.Cell.ctor{k, n}, v, (%Equal.sym(Nat, Nv.Wds.length(v), n, len) : Gc.Le(_, Sl.Row.most()); hi), w, u, c)
 
 def stays.leaf(+h: Ss.Here, +r: Nt.Res, -z: Gc.Tree, l: An.Leafs(Ss.Here.state(h), r, z)) -> Stays(h, r):
   (+t, (+v, (reads, (q, (sh, row))))) = l

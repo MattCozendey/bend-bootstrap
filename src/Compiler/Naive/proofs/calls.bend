@@ -9,6 +9,7 @@
 # final.bend is imported only for the fills of the laws of ../spec.bend.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
@@ -20,7 +21,6 @@ import ./nodes.bend as N
 import ./nodes2.bend as M
 import ./ghost.bend as Gh
 import ./ghost2.bend as G2
-import ./pend.bend as Pd
 import ./state.bend as S
 import ./enter.bend as En
 import ./bytes.bend as By
@@ -36,7 +36,7 @@ def Part(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -v: Cd.Val, -t: Bk.Term) -> Data:
 
 def of.part(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -v: Cd.Val, -t: Bk.Term, +h: Tn.Of(ds, v, t)) -> Part(ds, q, v, t):
   (+g, +hf, +hw, +ev, +et) = h
-  (g, Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hf), hw, ev, et)
+  (g, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hf), hw, ev, et)
 
 # the value of a live argument
 def part.of(+ds: List<&2, Bk.Def>, +q: Bk.Quan, hq: {Cd.Quan.is_dead(q) == False{} : Bool}, -v: Cd.Val, -t: Bk.Term, +h: Part(ds, q, v, t)) -> Tn.Of(ds, v, t):

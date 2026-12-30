@@ -5,6 +5,7 @@
 # with the object of its functions; first: also the runtime.
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -35,15 +36,6 @@ def Each(ps: List<&2, Nt.Part>, +qs: Parts()) -> Data:
 # Homes that are new
 # ------------------
 
-def is.eq(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
-  match c:
-    case LT{}:
-      K.ff({LT{} == EQ{} : Cmp}, h)
-    case EQ{}:
-      {==}
-    case GT{}:
-      K.ff({GT{} == EQ{} : Cmp}, h)
-
 def among.more(b: Bool, -o: Ob.Obj, -m: Maybe<&2, Ob.Obj>, h: {Maybe.is_some(&2, Ob.Obj, m) == True{} : Bool}) -> {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(b, o, u => m)) == True{} : Bool}:
   match b:
     case True{}:
@@ -66,7 +58,7 @@ def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), e: {Nb.Home.is_eq(i, 
   match b:
     case True{}:
       Equal.trans(Bool, True{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), True{}, a),
-        (%O.home.eq(i, h, is.eq(Lk.Home.cmp(i, h), e)) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; n))
+        (%O.home.eq(i, h, Wo.is_eq.cmp(Lk.Home.cmp(i, h), e)) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; n))
     case False{}:
       {==}
 

@@ -21,6 +21,7 @@ import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Code/impl.bend as Cd0
 import ../../../../Compiler/Naive/impl.bend as Nv
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
@@ -704,7 +705,7 @@ def has.ok.drop(+x: Nt.Home, +rest: List<&2, Nt.Home>, +k0: N.Key(), +bc: Bool, 
 
 def has.self.ff(-G: Type, +h: Nt.Home, +rest: List<&2, Nt.Home>, hf: {Bp.Homes.has(Con{h, rest}, h) == False{} : Bool}) -> G:
   K.ft(G, Equal.trans(Bool, True{}, Nt.Home.is_eq(h, h), False{},
-    Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, We.home.refl(h)),
+    Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, Same.home.refl(h)),
     We.or.false.l(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h), hf)))
 
 def split.side.go(s: Nt.Side, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Trie<Bk.Def>, +rest: List<&2, Nt.Home>,

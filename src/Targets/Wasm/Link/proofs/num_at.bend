@@ -7,6 +7,8 @@
 # slot or without a place, and those without a place have slots at the end.
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -46,7 +48,7 @@ def Found(+w: Maybe<&2, U32>, +c: Nat, +n: Nat, +t: Nat, +ns: L.Ns(), +z: Lk.Fun
 def known.eq(+qs: Kn.Homes(), +z: Lk.Func, +f: Lk.Func, hz: Kn.Known(qs, z), hf: Kn.Known(qs, f), +e: {Cmp.is_eq(Lk.Func.cmp(z, f)) == True{} : Bool}) -> {Some{Nb.Slot.fn{F.H(f), F.U(f), F.B(f)}} == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}:
   match hz hf:
     case Tuple{+o, Tuple{+fo, go1}} Tuple{+p, Tuple{fp, gp}}:
-      +q = E.is.eq(Lk.Func.cmp(z, f), e)
+      +q = Wo.is_eq.cmp(Lk.Func.cmp(z, f), e)
       +go = {go1 : {List.get(&2, Ob.Body, Lk.Obj.bodies(o), F.U(z)) == Some{F.B(z)} : Maybe<&2, Ob.Body>}}
       %F.same.h(z, f, q) : {Some{Nb.Slot.fn{_, F.U(f), F.B(f)}} == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}
       %F.same.u(z, f, q) : {Some{Nb.Slot.fn{F.H(z), _, F.B(f)}} == Some{Nb.Slot.fn{F.H(z), F.U(z), F.B(z)}} : Maybe<&2, Nb.Slot>}
@@ -201,19 +203,10 @@ def over.times(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +g: W.Good(deep, l)) -> {
       (%Equal.sym(R.Fns(), Lk.Pages.over(t, Nil{}), Ti.Then(p, Nil{}), Ti.over(deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, t, Nil{}, g)) : {Mn.Of(_, z) == Mn.Of(p, z) : Nat};
        Equal.trans(Nat, Mn.Of(Ti.Then(p, Nil{}), z), Nat.add(Mn.Of(p, z), 0n), Mn.Of(p, z), Mn.then.of(p, Nil{}, z), K.add.zero(Mn.Of(p, z))))))
 
-def cancel(c: Nat, +a: Nat, +b: Nat, h: {Nat.add(a, c) == Nat.add(b, c) : Nat}) -> {a == b : Nat}:
-  match c:
-    case 0n:
-      %K.add.zero(a) : {_ == b : Nat}
-      %K.add.zero(b) : {Nat.add(a, 0n) == _ : Nat}
-      h
-    case 1n++p:
-      cancel(p, a, b, Equal.cong(Nat, Nat, m => Mn.Prev(m), 1n+Nat.add(a, p), 1n+Nat.add(b, p), (%K.add.succ(a, p) : {_ == 1n+Nat.add(b, p) : Nat}; (%K.add.succ(b, p) : {Nat.add(a, 1n+p) == _ : Nat}; h))))
-
 # FACT: the parts after the runtime have z as often as the pages
 def tail.times(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +g: W.Good(deep, l)) -> {Times(W.Tail(deep, l), z) == Mn.Of(Ti.Flat(deep, Lk.Linked.pages(l)), z) : Nat}:
   +t = Lk.Linked.pages(l)
-  cancel(Mn.Of(Ti.Plain(t), z), Times(W.Tail(deep, l), z), Mn.Of(Ti.Flat(deep, t), z),
+  Li.cancel(Mn.Of(Ti.Plain(t), z), Times(W.Tail(deep, l), z), Mn.Of(Ti.Flat(deep, t), z),
     (%over.times(deep, l, z, g) : {Nat.add(Times(W.Tail(deep, l), z), Mn.Of(Ti.Plain(t), z)) == Nat.add(Mn.Of(Ti.Flat(deep, t), z), _) : Nat};
      times.tree(deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, t, [Lk.Linked.over(l)], z, g)))
 

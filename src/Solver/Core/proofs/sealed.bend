@@ -4,6 +4,7 @@ import ../../../Theory/impl.bend as Th
 import ../../spec.bend as D
 import ./heads_typed.bend as Hd
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The book with a head in the place of each opaque body
 # =====================================================
@@ -11,7 +12,7 @@ import ./ctx.bend as Ctx
 # What is typed there rests on no opaque body (../laws.bend, Law.Seals).
 
 def Defs() -> Data:
-  List<&2, Bk.Def>
+  Ctx.Defs()
 
 def Sealed.def(o: Bool, +k: Ctx.Name(), T: Bk.Term, v: Bk.Term) -> Bk.Def:
   match o:
@@ -41,8 +42,8 @@ def Def.flag(ds: Defs(), i: Nat) -> Bool:
 # The core said 1 of the def at j in the book bs, where it rests on the defs S. These are the defs T of another book, with
 # heads for some. Then the 1 rests on no opaque body of T, but when the def itself is opaque. o: it is opaque there
 type Seal<-bs: Defs(), -j: Nat, -S: Defs(), -T: Defs(), -o: Bool> is Data:
-  Seal.opaque{e: {o == True{} : Bool}}
-  Seal.both{e: {Def.flag(bs, j) == False{} : Bool}, h: Hd.Heads(Sealed(S), Sealed(T))}
+  Seal.opaque{e: Bo.True(o)}
+  Seal.both{e: Bo.False(Def.flag(bs, j)), h: Hd.Heads(Sealed(S), Sealed(T))}
   Seal.whole{h: Hd.Heads(S, Sealed(T))}
 
 # Parts

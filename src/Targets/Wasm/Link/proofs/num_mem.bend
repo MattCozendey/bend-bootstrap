@@ -5,6 +5,7 @@
 # numbers of some functions change (numbers.num, numbers.obj).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np
@@ -150,7 +151,7 @@ def number.obj.if(b: Bool, +f: Lk.Func, +i: U32, +ms: Members(), +h: Nt.Home, eb
   {Its(Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms), h) == Its(ms, h) : G.Obj()}:
   match b:
     case True{}:
-      %O.home.eq(h, F.H(f), E.is.eq(Lk.Home.cmp(h, F.H(f)), eb)) : {Its(Hm.Homes.set(Lk.Member, _, Lk.Member.numbered(Hm.Homes.get(Lk.Member, _, ms), F.U(f), i), ms), h) == Its(ms, h) : G.Obj()}
+      %O.home.eq(h, F.H(f), Wo.is_eq.cmp(Lk.Home.cmp(h, F.H(f)), eb)) : {Its(Hm.Homes.set(Lk.Member, _, Lk.Member.numbered(Hm.Homes.get(Lk.Member, _, ms), F.U(f), i), ms), h) == Its(ms, h) : G.Obj()}
       %Equal.sym(Maybe<&2, Lk.Member>, Hm.Homes.get(Lk.Member, h, Hm.Homes.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms)), Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i),
         get.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms, d)) : {Lk.Member.obj(_) == Its(ms, h) : G.Obj()}
       numbered.obj(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i)
@@ -228,7 +229,7 @@ def number.num.if(b: Bool, +f: Lk.Func, +i: U32, +ms: Members(), +h: Nt.Home, +u
   {Num(Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms), h, u) == Got(Its(ms, h), At(Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, b0), f)), i), Num(ms, h, u)) : U32}:
   match b:
     case True{}:
-      +e = O.home.eq(h, F.H(f), E.is.eq(Lk.Home.cmp(h, F.H(f)), eb))
+      +e = O.home.eq(h, F.H(f), Wo.is_eq.cmp(Lk.Home.cmp(h, F.H(f)), eb))
       %e : {Num(Hm.Homes.set(Lk.Member, _, Lk.Member.numbered(Hm.Homes.get(Lk.Member, _, ms), F.U(f), i), ms), h, u) == Got(Its(ms, h), At(Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, b0), f)), i), Num(ms, h, u)) : U32}
       %Equal.sym(Maybe<&2, Lk.Member>, Hm.Homes.get(Lk.Member, h, Hm.Homes.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms)), Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i),
         get.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms, d)) :

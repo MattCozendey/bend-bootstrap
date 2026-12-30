@@ -17,6 +17,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./val_kit.bend as K
 import ./val_pack.bend as P
+import ../../Flow/proofs/view.bend as Fv
 
 # Lists of constants
 # ------------------
@@ -94,34 +95,12 @@ def u32.shown(x: U32, -kd: List<&2, Cd.Def>) -> Shown(Fl.Val.view(Fl.Val.u32{x})
       {==}
 
 def ctor.shown(+k: List<&2, Word(8n)>, vs: Fl.Val, -kd: List<&2, Cd.Def>, -v: Fl.Val, h: {Fc.Val.flat(Fl.Val.ctor{k, vs}) == Some{v} : Maybe<&2, Fl.Val>}) -> Shown(Fl.Val.view(Fl.Val.ctor{k, vs}), kd, v):
-  match vs:
-    case Fl.Val.nil{}:
-      %K.some.inj(Fl.Val, Fl.Val.ctor{k, Fl.Val.nil{}}, v, h) : Shown(Some{Fl.View{k, Fl.Val.nil{}}}, kd, _)
-      {==}
-    case Fl.Val.lab{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.lab{r0}}}, kd, v), v, h)
-    case Fl.Val.rfl{}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.rfl{}}}, kd, v), v, h)
-    case Fl.Val.opq{}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.opq{}}}, kd, v), v, h)
-    case Fl.Val.tup{+r0, +r1, +r2}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.tup{r0, r1, r2}}}, kd, v), v, h)
-    case Fl.Val.ctor{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.ctor{r0, r1}}}, kd, v), v, h)
-    case Fl.Val.nat{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.nat{r0}}}, kd, v), v, h)
-    case Fl.Val.u32{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.u32{r0}}}, kd, v), v, h)
-    case Fl.Val.word{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.word{r0, r1}}}, kd, v), v, h)
-    case Fl.Val.odd{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.odd{r0}}}, kd, v), v, h)
-    case Fl.Val.fun{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.fun{r0, r1}}}, kd, v), v, h)
-    case Fl.Val.exp{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.exp{r0, r1}}}, kd, v), v, h)
-    case Fl.Val.con{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.con{r0, r1}}}, kd, v), v, h)
+  Fv.val.at.f(11n, Data, vs,
+    it => {Fc.Val.flat(Fl.Val.ctor{k, it}) == Some{v} : Maybe<&2, Fl.Val>},
+    _ => {None{} == Some{v} : Maybe<&2, Fl.Val>},
+    it => result => @h: result -> Shown(Fl.Val.view(Fl.Val.ctor{k, it}), kd, v),
+    +it => h => K.none.some(Fl.Val, Shown(Some{Fl.View{k, it}}, kd, v), v, h), {==},
+    h => (%K.some.inj(Fl.Val, Fl.Val.ctor{k, Fl.Val.nil{}}, v, h) : Shown(Some{Fl.View{k, Fl.Val.nil{}}}, kd, _); {==}))(h)
 
 # a value that is flat is the constructor that it shows
 def flat.shown(p: Fl.Val, -kd: List<&2, Cd.Def>, -v: Fl.Val, h: {Fc.Val.flat(p) == Some{v} : Maybe<&2, Fl.Val>}) -> Shown(Fl.Val.view(p), kd, v):

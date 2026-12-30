@@ -1,14 +1,12 @@
 import Base
-import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../Model/shared/memory.bend as Mm
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
-import ../../Machine/proofs/operand.bend as O
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
@@ -222,7 +220,7 @@ def instrs.block.step(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32,
       mode.words.len(x, at, Cd.Mode.words(my, Nil{})),
       Equal.cong(U32, U32, z => U32.add(Cd.Mode.size(mx), z), U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my, Nil{}))), Cd.Mode.size(my),
         Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my, Nil{}))), U32.add(Cd.Mode.size(my), 0), Cd.Mode.size(my),
-          mode.words.len(y, a2, Nil{}), Bl.u32.add.zero(Cd.Mode.size(my)))))
+          mode.words.len(y, a2, Nil{}), H.u32.add.zero(Cd.Mode.size(my)))))
   +eks2 : {U32.from_nat(List.length(&2, Cd.Word32, ks2)) == U32.add(Bl.Mode.consts(mx, my), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32} =
     Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, ks2)),
       U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))),
@@ -259,7 +257,7 @@ def instrs.block.go(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
     Bl.Block(xs, n, m, pc, U32.add(pc, at))):
   match xs h:
     case Nil{} h0:
-      ((%Equal.sym(U32, U32.add(pc, 0), pc, Bl.u32.add.zero(pc)) : De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, _); h0), Unit{})
+      ((%Equal.sym(U32, U32.add(pc, 0), pc, H.u32.add.zero(pc)) : De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, _); h0), Unit{})
     case Con{Cd.Instr{+o, +x, +y, +e, +d}, +rest} h0:
       +mx = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(mx))
@@ -297,7 +295,7 @@ def instrs.block(+xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
   h: De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), n, Nil{}), m, pc)) ->
   Bl.Block(xs, n, m, pc, U32.add(pc, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))):
   +hat = Equal.sym(U32, U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), 0), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n),
-    Bl.u32.add.zero(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))
+    H.u32.add.zero(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))
   instrs.block.of(xs, n, m, pc, instrs.block.go(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}, n, m, pc, hat, h))
 
 # Out.body -> arity word + Bl.Block

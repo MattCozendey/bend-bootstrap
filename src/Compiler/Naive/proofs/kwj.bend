@@ -2,6 +2,7 @@
 # ===================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -13,7 +14,6 @@ import ./nodes.bend as N
 import ./nodes2.bend as M
 import ./ghost.bend as Gh
 import ./ghost2.bend as G2
-import ./eval.bend as E
 import ./evn.bend as Ev
 import ./pend.bend as Pd
 import ./kwt.bend as Kt
@@ -31,7 +31,7 @@ def and.dead(q: Bk.Quan, -c: Bool, h: {Cd.Quan.is_dead(q) == True{} : Bool}) -> 
 def and.no(-l: Bool, c: Bool, +b: Bool, h: {c == False{} : Bool}, e: {l == b : Bool}) -> {Bool.and(l, c) == False{} : Bool}:
   %Equal.sym(Bool, l, b, e) : {Bool.and(_, c) == False{} : Bool}
   %Equal.sym(Bool, c, False{}, h) : {Bool.and(b, _) == False{} : Bool}
-  E.and.f(b)
+  Ktp.and.f(b)
 
 # One argument
 # ------------

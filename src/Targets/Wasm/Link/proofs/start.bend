@@ -25,7 +25,6 @@ import ../../shared/proofs/access.bend as A
 import ../../../../Shared/proofs/eight.bend as Ei
 import ../../shared/proofs/func.bend as F
 import ../../shared/proofs/code.bend as C
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/step.bend as S
 import ../../shared/proofs/grow.bend as Gw
 import ../../shared/proofs/inst.bend as In
@@ -206,7 +205,7 @@ def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +
   +old = Nat.add(x0, x1)
   +full = Nat.add(x3, old)
   +end = Nat.mul(x4, Nt.Page.words())
-  +ls = {K.le.trans(x2, x1, old, a4, Co.add.r(x0, x1)) : {Nat.is_le(x2, old) == True{} : Bool}}
+  +ls = {K.le.trans(x2, x1, old, a4, K.le.right(x0, x1)) : {Nat.is_le(x2, old) == True{} : Bool}}
   +fo = {U.fits.sum(x0, x1, 20n, few(start, a1), few(nursery, a2)) : {N.fits(21n, old) == True{} : Bool}}
   +fo9 = {N.fits.more(21n, 8n, old, fo) : {N.fits(29n, old) == True{} : Bool}}
   +eo = {sum.is(x0, x1, start, nursery, U321.back(start), U321.back(nursery)) : Is(old, U32.add(start, nursery))}

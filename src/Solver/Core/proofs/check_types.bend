@@ -15,6 +15,8 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./eval.bend as El
 import ./check_base.bend as B
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # Types in their weak heads
 # =========================
@@ -22,14 +24,14 @@ import ./check_base.bend as B
 # Rows
 # ----
 
-def kind_is(+t: U32, +k: U32, h: {S.Ref.is(t, k) == True{} : Bool}) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
+def kind_is(+t: U32, +k: U32, h: Bo.True(S.Ref.is(t, k))) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), k, Q.eq.of(S.Ref.kind(t), k, h))
 
 # the state and the row of t, which has two parts
 type Row2<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   Row2{
     n: U32, a: U32, b: U32, d: U32, X: Bk.Term, Y: Bk.Term, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View},
-    px: St.Is(c, w, a, X), py: St.Is(c, w, b, Y), ok: {Mg.Row.ab.ok(k, n, a, Y) == True{} : Bool}, eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
+    px: St.Is(c, w, a, X), py: St.Is(c, w, b, Y), ok: Bo.True(Mg.Row.ab.ok(k, n, a, Y)), eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
 
 def row2.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View2<St.Ctx.N(c), w, t, k, T>) -> Row2<c, w, m, t, k, T>:
   match v:
@@ -57,7 +59,7 @@ def row1(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.
 type Row1b<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   Row1b{
     n: U32, a: U32, b: U32, d: U32, X: Bk.Term, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View},
-    px: St.Is(c, w, b, X), ok: {Mg.Row.b.ok(k, a, X) == True{} : Bool}, eq: {T == Mg.Made1(St.Ctx.N(c), k, n, a, X) : Bk.Term}}
+    px: St.Is(c, w, b, X), ok: Bo.True(Mg.Row.b.ok(k, a, X)), eq: {T == Mg.Made1(St.Ctx.N(c), k, n, a, X) : Bk.Term}}
 
 def row1b.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View1b<St.Ctx.N(c), w, t, k, T>) -> Row1b<c, w, m, t, k, T>:
   match v:
@@ -71,7 +73,7 @@ def row1b(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk
 type Row2b<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   Row2b{
     n: U32, a: U32, b: U32, d: U32, X: Bk.Term, Y: Bk.Term, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View},
-    px: St.Is(c, w, b, X), py: St.Is(c, w, d, Y), ok: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
+    px: St.Is(c, w, b, X), py: St.Is(c, w, d, Y), ok: Bo.True(Mg.Names.has(St.Ctx.N(c), a)), eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
 
 def row2b.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View2b<St.Ctx.N(c), w, t, k, T>) -> Row2b<c, w, m, t, k, T>:
   match v:
@@ -99,7 +101,7 @@ def row3(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.
 # ----------
 
 def tight_covers(-T: Bk.Term, h: Sl.Tight(T)) -> Su.Covers(T, Nil{}):
-  %Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}
+  %Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : Bo.True(Nat.is_le(_, 0n))
   {==}
 
 def valued_tight(-c: St.Ctx, -w: Mg.Rows, -t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), h: Sl.Tight(T)) -> B.Valued<c, w, t, Nil{}, T>:
@@ -172,13 +174,13 @@ def quan_same(+n: U32) -> {Mg.Quan.of(S.Quan.of(n)) == Mg.Quan.of(n) : Bk.Quan}:
   Equal.cong(U32, Bk.Quan, x => Mg.Quan.up(U32.to_nat(x)), S.Quan.of(S.Quan.of(n)), S.Quan.of(n), quan_is(n))
 
 # the parts of a binder {A, C} that needs no index beside es
-def bind_a(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: {Nat.is_le(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n) == True{} : Bool}) -> {Nat.is_le(Mg.Term.loose(A), n) == True{} : Bool}:
+def bind_a(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: Bo.True(Nat.is_le(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n))) -> Bo.True(Nat.is_le(Mg.Term.loose(A), n)):
   Fr.most_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n), n, h)
 
-def bind_b(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: {Nat.is_le(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n) == True{} : Bool}) -> {Nat.is_le(Mg.Term.loose(C), 1n+n) == True{} : Bool}:
+def bind_b(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: Bo.True(Nat.is_le(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n))) -> Bo.True(Nat.is_le(Mg.Term.loose(C), 1n+n)):
   Fr.under(1n, Mg.Term.loose(C), n, Fr.most_r(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n), n, h))
 
-def run_trans(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: MF.Run<ds, a, b>, s: MF.Run<ds, b, d>) -> MF.Run<ds, a, d>:
+def run_trans(-ds: Ctx.Defs(), -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: MF.Run<ds, a, b>, s: MF.Run<ds, b, d>) -> MF.Run<ds, a, d>:
   match r:
     case MF.Run.refl{e}:
       %Equal.sym(Bk.Term, a, b, e) : MF.Run<ds, _, d>
@@ -186,7 +188,7 @@ def run_trans(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: M
     case MF.Run.step{+m, p, rest}:
       MF.Run.step{m, p, run_trans(ds, m, b, d, rest, s)}
 
-def run_next(-ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: St.May<m, MF.Run<ds, a, b>>, s: St.May<m2, MF.Run<ds, b, d>>) -> St.May<m2, MF.Run<ds, a, d>>:
+def run_next(-ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: St.May<m, MF.Run<ds, a, b>>, s: St.May<m2, MF.Run<ds, b, d>>) -> St.May<m2, MF.Run<ds, a, d>>:
   B.may_two(m2, MF.Run<ds, a, b>, MF.Run<ds, b, d>, MF.Run<ds, a, d>, r => s => run_trans(ds, a, b, d, r, s), Sl.may_later(w, m, w2, m2, MF.Run<ds, a, b>, la, r), s)
 
 # r is a ∀ to which R runs, or it has the quantity 4
@@ -198,7 +200,7 @@ type FunGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Fun, -R: Bk.Term> is Data:
     so: St.May<m2, MF.Run<St.Ctx.ds(c), R, Bk.Term.All{Mg.Quan.of(q), D, K0}>>}
 
 def fun_row(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T: Bk.Term, +es: List<&2, Bk.Term>, +pe: Su.Env(c, w, e, es),
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
   +cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, r: Row2<c, w, m, t, 17n, T>
 ) -> FunGot<c, w, m, Ch.Fun.view(S.Row.view(St.st(m), t), e), R>:
   match r:
@@ -254,7 +256,7 @@ type SigGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Sig, -R: Bk.Term> is Data:
     so: St.May<m2, MF.Run<St.Ctx.ds(c), R, Bk.Term.Sig{Mg.Quan.of(q), D, K0}>>}
 
 def sig_row(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T: Bk.Term, +es: List<&2, Bk.Term>, +pe: Su.Env(c, w, e, es),
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
   +cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, r: Row2<c, w, m, t, 18n, T>
 ) -> SigGot<c, w, m, Ch.Sig.view(S.Row.view(St.st(m), t), e), R>:
   match r:

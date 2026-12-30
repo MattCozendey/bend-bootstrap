@@ -8,6 +8,16 @@ import ../ctrl.bend as Ct
 def True(-b: Bool) -> Data:
   {b == True{} : Bool}
 
+def False(-b: Bool) -> Data:
+  {b == False{} : Bool}
+
+def same(a: Bool, b: Bool, f: True(a) -> True(b), g: True(b) -> True(a)) -> {a == b : Bool}:
+  match a b:
+    case True{} True{}: {==}
+    case True{} False{}: Equal.sym(Bool, False{}, True{}, f({==}))
+    case False{} True{}: g({==})
+    case False{} False{}: {==}
+
 # With both witnesses in hand the operands are needed only in the type.
 def and.i(-a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Bool.and(a, b)):
   %Equal.sym(Bool, a, True{}, h) : True(Bool.and(_, b))
@@ -96,12 +106,6 @@ def or.f.i(a: Bool, -b: Bool, ha: {a == False{} : Bool}, hb: {b == False{} : Boo
       hb
     case True{}:
       K.ft({Bool.or(True{}, b) == False{} : Bool}, ha)
-
-def or.no.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  or.f.l(a, b, h)
-
-def or.no.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  or.f.r(a, b, h)
 
 def not.f(a: Bool, h: {Bool.not(a) == False{} : Bool}) -> {a == True{} : Bool}:
   match a:

@@ -1,0 +1,127 @@
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/num.bend as N
+import ../../Model/impl.bend as Sv
+import ../../Model/shared/memory.bend as Mm
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
+import ../../../../Compiler/Runtime/program.bend as Rp
+import ../../Shader/proofs/lane.bend as L
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/over.bend as Ov
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
+import ../spec.bend as Ls
+import ./rel.bend as Re
+import ./frames.bend as Fr
+import ./step.bend as Sp
+import ./nums.bend as Ln
+import ./layout.bend as Ly
+import ./cells.bend as Ce
+import ./grow.bend as Gw
+import ./prog_ok.bend as Pk
+
+# Instruction and session contracts
+# =================================
+#
+# Both simulations use the same source functions, heap bounds and grant
+# condition. Keeping these projections here avoids converting witnesses
+# each time a simulated call returns to the driver.
+
+def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers) -> Data:
+  +bs = Ls.Source.bodies(c)
+  +n : Re.Nums = Re.Nums{ps, ls}
+  K.P2({Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
+    K.P2(Li.Le(8n, top),
+      K.P2({N.fits(24n, top) == True{} : Bool},
+        K.P2(Pk.BodiesLocalsLe(bs, top),
+          K.P2(Ln.BodiesPlaces(bs, n),
+            K.P2(Ln.LabelsOk(ls),
+              K.P2(Ln.BodiesLabels(bs, n),
+                K.P2(Ln.DistinctKeys(bs),
+                  Ly.BodiesIn(bs, n, m)))))))))
+
+def StateInv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32) -> Data:
+  K.P2(Sp.Inv(n, top, two, Nt.State{ws, gs_r, pg, max, Nil{}}, vs, cs, bank, m),
+    K.P2(Ov.Reads(m, 0, 5, 0),
+      K.P2(Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
+        K.P2(Gw.SizeBound(m, 1, most),
+          K.P2(Gw.SizeBound(m, 2, most),
+            K.P2(Li.Le(1n, pg), Li.Le(Nv.Wds.length(gs_r), 8n)))))))
+
+def AllTrue(bs: List<&2, Bool>) -> Data:
+  match bs:
+    case Nil{}:
+      Unit
+    case Con{b, rest}:
+      K.P2({b == True{} : Bool}, AllTrue(rest))
+
+def OpenAllTrue(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>) -> Data:
+  Bool.pick(Data, Sv.Spirv.grants(gs), AllTrue(oks), Unit)
+
+def CallMore(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
+  K.P2(OpenAllTrue(gs, oks),
+    K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.more{} : Nt.Res},
+      Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
+        Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
+          K.P2(L.Le(nf, k), {Md.Steps(k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>>))
+
+def Program.funs(c: Rp.Source) -> List<&2, Nt.Fun>:
+  match c:
+    case Rp.Source{rs, ss, ps}:
+      List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps))
+
+def state_inv.inv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) ->
+  Sp.Inv(n, top, two, Nt.State{ws, gs_r, pg, max, Nil{}}, vs, cs, bank, m):
+  (hi, _) = h
+  hi
+
+def state_inv.r5(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Ov.Reads(m, 0, 5, 0):
+  (_, (r5, _)) = h
+  r5
+
+def state_inv.fz(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) ->
+  Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))):
+  (_, (_, (fz, _))) = h
+  fz
+
+def state_inv.sb1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Gw.SizeBound(m, 1, most):
+  (_, (_, (_, (sb1, _)))) = h
+  sb1
+
+def state_inv.sb2(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Gw.SizeBound(m, 2, most):
+  (_, (_, (_, (_, (sb2, _))))) = h
+  sb2
+
+def state_inv.pg1(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Li.Le(1n, pg):
+  (_, (_, (_, (_, (_, (pg1, _)))))) = h
+  pg1
+
+def state_inv.gs8(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+  +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +m: Mm.Buffers, +most: U32,
+  h: StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m, most)) -> Li.Le(Nv.Wds.length(gs_r), 8n):
+  (_, (_, (_, (_, (_, (_, gs8)))))) = h
+  gs8

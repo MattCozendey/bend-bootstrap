@@ -4,6 +4,7 @@
 # In any program of blocks, and for any layout of the memory whose sums have 32 bits.
 
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/half.bend as H
 import ../../Native/impl.bend as Nt
@@ -92,7 +93,7 @@ def main.fits() -> V.T(Layout.fits(Rt.Layout.main())):
   fits.of(Rt.Layout.main(), {==})
 
 def lit.ok(+a: U32) -> V.T(Nt.Nat.fits(U32.to_nat(a))):
-  Fit.fits.of(U32.to_nat(a), M.lit.fits(a))
+  Fit.fits.of(U32.to_nat(a), Na.to.fits(a))
 
 def start.ok(y: Rt.Layout) -> V.T(Nt.Nat.fits(Rt.Layout.start(y))):
   match y:

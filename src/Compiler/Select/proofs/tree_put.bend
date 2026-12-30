@@ -20,10 +20,8 @@ import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_state.bend as As
 import ../../Runtime/proofs/arr_els.bend as Ae
-import ../../Runtime/proofs/arr_tree.bend as At
 import ../../Runtime/proofs/arr_shape.bend as Ash
 import ../../Runtime/proofs/arr_write.bend as Aw
-import ../../Runtime/proofs/arr_fast.bend as Aq
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -140,7 +138,7 @@ def old(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s:
 # The new version
 # ---------------
 
-def hop.after(+a: Nat, +h: Ss.Here, +k: Ss.Here, +one: Ss.Here.after(0n, h, k)) -> Ss.Here.after(Room(), h, Th.Hop(k)):
+def hop.after(+h: Ss.Here, +k: Ss.Here, +one: Ss.Here.after(0n, h, k)) -> Ss.Here.after(Room(), h, Th.Hop(k)):
   Jb.after.le(8n, Room(), h, Th.Hop(k), {==}, Rk.after.join(0n, 8n, h, k, Th.Hop(k), one, Th.hop.after(k)))
 
 # the state t is that of the heap k, and hp is 8 words further
@@ -150,7 +148,7 @@ def made.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +z: Fl.Val, +fz: Tk.
   +e = {K.some.inj(Nt.Wd, Th.Next.wd(k), hw, (%Th.next.of(k, Nil{}, Th.hp.fits(x, fine, k, live, room2)) : {_ == Some{hw} : Maybe<&2, Nt.Wd>}; next)) : {Th.Next.wd(k) == hw : Nt.Wd}}
   %e : Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{w, Nt.State.set(Ss.Here.state(k), Nt.Reg.hp(), _)})
   %Equal.sym(Nt.State, Nt.State.set(Ss.Here.state(k), Nt.Reg.hp(), Th.Next.wd(k)), Ss.Here.state(Th.Hop(k)), Th.set.of(k)) : Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{w, _})
-  (fz, (w, (Th.Hop(k), ({==}, (Th.hop.live(x, fine, k, live, room2), (hop.after(0n, h, k, after), Th.hop.holds(k, Re.Tree.of(z), w, holds)))))))
+  (fz, (w, (Th.Hop(k), ({==}, (Th.hop.live(x, fine, k, live, room2), (hop.after(h, k, after), Th.hop.holds(k, Re.Tree.of(z), w, holds)))))))
 
 def made(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +room: Ss.Here.room(h, 8n), +z: Fl.Val, +fz: Tk.Fine(z), +hw: Nt.Wd, +t: Nt.State, +xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +next: Aw.Next.is(t, Nil{}, hw), +arr: A.Arr(xs, a, 0n, k, Re.Tree.of(z)), g: Sf.After(x, h, t, xs)) ->
   Ts.Finds(x, Room(), h, Some{z}, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, Nt.State.set(t, Nt.Reg.hp(), hw)}):
@@ -195,8 +193,8 @@ def scalar.here(h: Ss.Here, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +u: Nt.Wd, +vs: W
 # ---------
 
 # the code that writes, or goes the long way
-def write.code(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +aa: Nt.Wd, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +i: Nat, +fi: W.Fits(i), +u: Nt.Wd, +su: {A.Wd.is_scalar(u) == True{} : Bool}, +q: Nat, +z: Fl.Val, +fz: Tk.Fine(z),
-  +ez: {Re.Tree.of(z) == Aw.Put.tree(k, i, u, sh, s, es) : Gc.Tree}, +head: Aw.Head(p, s, k, es, i), +sees: A.Dir.sees(ds, p, sh, es), +long: Ts.Finds(x, Room(), h, Some{z}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, uw}, Aw.Cnt(Nt.Wd.arr{p, s, k, uw}), Tn.Wn(i), u, Nt.Wd.nil{}], h)),
+def write.code(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +aa: Nt.Wd, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +i: Nat, +u: Nt.Wd, +q: Nat, +z: Fl.Val, +fz: Tk.Fine(z),
+  +ez: {Re.Tree.of(z) == Aw.Put.tree(k, i, u, sh, s, es) : Gc.Tree}, +long: Ts.Finds(x, Room(), h, Some{z}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, uw}, Aw.Cnt(Nt.Wd.arr{p, s, k, uw}), Tn.Wn(i), u, Nt.Wd.nil{}], h)),
   g: Hp.Ex(Nt.Res, r => Gc.And(D.Does(Aw.Write.code(), q, Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), Ss.Here.state(h), Ss.Fix.fs(x), r), Aw.Out(Aw.At(q, p, s, k, uw, aa, Tn.Wn(i), u, Ss.Here.state(h), Ss.Fix.fs(x), ds, Ss.Fix.max(x), sh, es, i, Th.Next.wd(h)), r)))) ->
   Ts.Finds(x, Room(), h, Some{z}, Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h)):
   match g:
@@ -254,7 +252,7 @@ def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk
   +head = {(l1, (len, deep)) : Aw.Head(p, s, k, es, i)}
   +long = {(%e : Ts.Finds(x, Room(), h, _, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, uw}, Aw.Cnt(Nt.Wd.arr{p, s, k, uw}), Tn.Wn(i), u, Nt.Wd.nil{}], h)); down.flat(x, fine, h, W.Tr.val(t), p, s, k, uw, i, y, u, q, ok)) : Ts.Finds(x, Room(), h, Some{W.Tr.val(t2)}, Ss.Helper.run(x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, uw}, Aw.Cnt(Nt.Wd.arr{p, s, k, uw}), Tn.Wn(i), u, Nt.Wd.nil{}], h))}
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Some{W.Tr.val(t2)}, e) : Ts.Finds(x, Room(), h, _, Tk.Run(x, 1n+q, Aw.Write.code(), ls, h))
-  write.code(x, fine, h, live, room, ds, f, aa, p, s, k, uw, sh, es, i, fi, u, su, q, W.Tr.val(t2), tr.fine(k, t2, tz, has2), tr.tree(k, t2, tz, has2), head, sees, long,
+  write.code(x, fine, h, live, room, ds, f, aa, p, s, k, uw, sh, es, i, u, q, W.Tr.val(t2), tr.fine(k, t2, tz, has2), tr.tree(k, t2, tz, has2), long,
     Aw.write.run(q, p, s, k, uw, aa, Tn.Wn(i), u, st, Ss.Fix.fs(x), ds, Ss.Fix.max(x), sh, es, i, Th.Next.wd(h),
       (Th.next.of(h, Nil{}, Th.hp.fits(x, fine, h, live, room)), (Fa.num.run(U.U(i), i, fi, Fa.to.fits(i, fi)), (({==}, (su, Unit{})), (As.flat.cap(fl, ds, Ss.Fix.max(x), Nd.flats.most(x, h, ds, f), now), now)))), head, sees))
 # LAW: a write of a flat array that has the element i. The second local is of no use

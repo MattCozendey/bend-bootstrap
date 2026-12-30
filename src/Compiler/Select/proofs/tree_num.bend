@@ -127,19 +127,8 @@ def fits.twice(+n: Nat, +f: W.Fits(n)) -> W.Fits(Nat.double(Nt.Nat.half(n))):
 def fits.lt(+i: Nat, +n: Nat, +lt: Lt(i, n), +f: W.Fits(n)) -> W.Fits(i):
   N.fits.le(32n, i, n, K.lt.weak(i, n, lt), f)
 
-def sub.le(i: Nat, h: Nat) -> {Nat.is_le(Nat.sub(i, h), i) == True{} : Bool}:
-  match i h:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+(+p) 0n:
-      K.le.refl(1n+p)
-    case 1n+(+p) 1n+(+q):
-      K.le.succ(Nat.sub(p, q), p, sub.le(p, q))
-
 def fits.sub(+i: Nat, +h: Nat, +f: W.Fits(i)) -> W.Fits(Nat.sub(i, h)):
-  N.fits.le(32n, Nat.sub(i, h), i, sub.le(i, h), f)
+  N.fits.le(32n, Nat.sub(i, h), i, K.sub.le(i, h), f)
 
 # Powers of 2
 # -----------

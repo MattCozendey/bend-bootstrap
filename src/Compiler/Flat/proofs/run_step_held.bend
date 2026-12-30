@@ -5,6 +5,8 @@
 # thunk or frame as K has, and it holds no more words than K does: no captured list is empty.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -30,6 +32,7 @@ import ./run_env.bend as Re
 import ./run_code.bend as C
 import ./run_shapes.bend as Sh
 import ./run_step_env.bend as Se
+import ../../Code/proofs/view.bend as Cv
 
 # One level
 # ---------
@@ -44,35 +47,22 @@ def One(a: Fl.Atom, -n: Nat, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
       R.P3(R.Is(D.Vals.den(Fl.Val.at(env, i), E), x), R.True(D.Val.fits(n, x)), W.Le(1n+W.own(x), W.one(x)))
 
 def next.le(+n: Nat) -> W.Le(1n+n, 1n+Nat.add(n, 0n)):
-  W.le.eq(1n+n, 1n+Nat.add(n, 0n), Equal.cong(Nat, Nat, m => 1n+m, n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, W.add.zero(n))))
+  Li.eq.le(1n+n, 1n+Nat.add(n, 0n), Equal.cong(Nat, Nat, m => 1n+m, n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n))))
 
 def long.words(+n: Nat, x: Cd.Val, h: R.True(D.Val.is_long(1n+n, x))) -> W.Le(1n+W.own(x), W.one(x)):
-  match x:
-    case Cd.Val.con{+a, +b}:
-      next.le(W.own(Cd.Val.con{a, b}))
-    case Cd.Val.lab{+k}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.lab{k}), W.one(Cd.Val.lab{k})), h)
-    case Cd.Val.rfl{}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.rfl{}), W.one(Cd.Val.rfl{})), h)
-    case Cd.Val.opq{}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.opq{}), W.one(Cd.Val.opq{})), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.tup{q, a, b}), W.one(Cd.Val.tup{q, a, b})), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.fun{d, f, vs}), W.one(Cd.Val.fun{d, f, vs})), h)
-    case Cd.Val.exp{+f, +vs}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.exp{f, vs}), W.one(Cd.Val.exp{f, vs})), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.pap{k, d, vs}), W.one(Cd.Val.pap{k, d, vs})), h)
-    case Cd.Val.nil{}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.nil{}), W.one(Cd.Val.nil{})), h)
+  Cv.val.at.f(8n, Data, x,
+    it => R.True(D.Val.is_long(1n+n, it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> W.Le(1n+W.own(it), W.one(it)),
+    +it => h => Tk.ff(W.Le(1n+W.own(it), W.one(it)), h), {==},
+    +a => +b => h => next.le(W.own(Cd.Val.con{a, b})))(h)
 
 # a level that Kd lets a block capture is one of these
 def one.of(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, +s: K.Sh, e: {K.Sh.held(Some{Re.Lv.sh(l)}) == Some{s} : Maybe<&2, K.Sh>}, i: Re.Lv.is(l, E, env, x)) -> One(Ps.Lv.at(l), Ps.Lv.size(l), E, env, x):
   match l:
     case Ps.Lv.term{Fl.Atom.loc{+j}}:
       (a, +t) = i
-      (a, (t, W.le.eq(1n+W.own(x), W.one(x), Equal.sym(Nat, W.one(x), 1n+W.own(x), W.one.term(x, t)))))
+      (a, (t, Li.eq.le(1n+W.own(x), W.one(x), Equal.sym(Nat, W.one(x), 1n+W.own(x), W.one.term(x, t)))))
     case Ps.Lv.term{Fl.Atom.imm{+v}}:
       ((a, _), _) = i
       a
@@ -124,25 +114,12 @@ def all.use(X: Cd.Val, -l: Ps.Lv, -rest: List<&2, Ps.Lv>, -E: D.Env, -env: Fl.Va
       Empty.absurd(G(Cd.Val.nil{}), h0)
 
 def all.nil(X: Cd.Val, -E: D.Env, -env: Fl.Val, -G: Cd.Val -> Type, h: All(Nil{}, E, env, X), f: G(Cd.Val.nil{})) -> G(X):
-  match X:
-    case Cd.Val.nil{}:
-      f
-    case Cd.Val.lab{+k}:
-      Empty.absurd(G(Cd.Val.lab{k}), h)
-    case Cd.Val.rfl{}:
-      Empty.absurd(G(Cd.Val.rfl{}), h)
-    case Cd.Val.opq{}:
-      Empty.absurd(G(Cd.Val.opq{}), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      Empty.absurd(G(Cd.Val.fun{d, f, vs}), h)
-    case Cd.Val.exp{+f, +vs}:
-      Empty.absurd(G(Cd.Val.exp{f, vs}), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      Empty.absurd(G(Cd.Val.pap{k, d, vs}), h)
-    case Cd.Val.con{+x, +ys}:
-      Empty.absurd(G(Cd.Val.con{x, ys}), h)
+  Cv.val.at.f(7n, Data, X,
+    it => All(Nil{}, E, env, it),
+    _ => Empty,
+    it => result => @h: result -> G(it),
+    +it => h => Empty.absurd(G(it), h), {==},
+    h => f)(h)
 
 def held.use(m: Maybe<&2, K.Sh>, -G: Type, -s: K.Sh, p: {K.Sh.held(m) == Some{s} : Maybe<&2, K.Sh>}, f: @+t: K.Sh -> @+e: {m == Some{t} : Maybe<&2, K.Sh>} -> @+p: {K.Sh.held(Some{t}) == Some{s} : Maybe<&2, K.Sh>} -> G) -> G:
   match m:

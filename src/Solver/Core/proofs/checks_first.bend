@@ -9,6 +9,7 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ./checks_go.bend as Go
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The first page of a session
 # ===========================
@@ -19,21 +20,21 @@ import ./ctx.bend as Ctx
 def Fs() -> Data:
   List<&2, V.Failed>
 
-def serves_one(b: Bool, +n: Nat, +r: Nat, h: {b == True{} : Bool}) -> Go.Le(1n, Nat.max(V.Nat.if(b, 1n+n, 0n), r)):
+def serves_one(b: Bool, +n: Nat, +r: Nat, h: Bo.True(b)) -> Go.Le(1n, Nat.max(V.Nat.if(b, 1n+n, 0n), r)):
   match b:
     case True{}:
       K.le.trans(1n, 1n+n, Nat.max(1n+n, r), K.le.of_zero(n), Go.max_l(1n+n, r))
     case False{}:
       K.ff(Go.Le(1n, Nat.max(0n, r)), h)
 
-def or_two(a: Bool, -b: Bool, -G: Type, h: {Bool.or(a, b) == True{} : Bool}, l: {a == True{} : Bool} -> G, r: {b == True{} : Bool} -> G) -> G:
+def or_two(a: Bool, -b: Bool, -G: Type, h: Bo.True(Bool.or(a, b)), l: Bo.True(a) -> G, r: Bo.True(b) -> G) -> G:
   match a:
     case True{}:
       l({==})
     case False{}:
       r(h)
 
-def told_step(fs: Fs(), +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), h: {V.Fails.told(fs, ks, c, open) == True{} : Bool}) -> Go.Le(1n, V.Fails.step(fs, ks, c, open)):
+def told_step(fs: Fs(), +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), h: Bo.True(V.Fails.told(fs, ks, c, open))) -> Go.Le(1n, V.Fails.step(fs, ks, c, open)):
   match fs:
     case Nil{}:
       K.ff(Go.Le(1n, 0n), h)
@@ -44,21 +45,21 @@ def told_step(fs: Fs(), +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), h: {V.
         e => K.le.trans(1n, r, Nat.max(V.Nat.if(sv, 1n+V.Failed.step(f), 0n), r), told_step(rest, ks, c, open, e), Go.max_r(V.Nat.if(sv, 1n+V.Failed.step(f), 0n), r)))
 
 # what is known without a larger run comes of a run that serves
-def enough_serves(same: Bool, fit: Bool, any: Bool, inside: Bool, m: Bool, -x: Bool, h: {Bool.and(Bool.and(fit, Bool.or(False{}, Bool.not(any))), Bool.and(inside, x)) == True{} : Bool}) ->
-  {Bool.or(same, Bool.and(fit, Bool.and(inside, Bool.or(Bool.not(any), m)))) == True{} : Bool}:
+def enough_serves(same: Bool, fit: Bool, any: Bool, inside: Bool, m: Bool, -x: Bool, h: Bo.True(Bool.and(Bool.and(fit, Bool.or(False{}, Bool.not(any))), Bool.and(inside, x)))) ->
+  Bo.True(Bool.or(same, Bool.and(fit, Bool.and(inside, Bool.or(Bool.not(any), m))))):
   match same fit any inside:
     case True{} _ _ _:
       {==}
     case False{} False{} _ _:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff(Bo.True(False{}), h)
     case False{} True{} True{} _:
-      K.ff({Bool.and(inside, m) == True{} : Bool}, h)
+      K.ff(Bo.True(Bool.and(inside, m)), h)
     case False{} True{} False{} False{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff(Bo.True(False{}), h)
     case False{} True{} False{} True{}:
       {==}
 
-def enough_step(fs: Fs(), +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), h: {V.Fails.enough(False{}, fs, ks, False{}) == True{} : Bool}) -> Go.Le(1n, V.Fails.step(fs, ks, c, open)):
+def enough_step(fs: Fs(), +ks: Ctx.Names(), +c: V.Part, +open: Ctx.Names(), h: Bo.True(V.Fails.enough(False{}, fs, ks, False{}))) -> Go.Le(1n, V.Fails.step(fs, ks, c, open)):
   match fs:
     case Nil{}:
       K.ff(Go.Le(1n, 0n), h)
@@ -80,11 +81,11 @@ type Start<-ws: List<&2, V.Want>, -ks: Ctx.Names(), -out: Data> is Data:
   Start.one{step: Nat, e: {ws == [V.Want{ks, step}] : List<&2, V.Want>}}
 
 # settled, or there is a failure
-type Out<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Ctx.Names(), -open: Ctx.Names(), -over: Nm.Trie<Bool>> is Data:
+type Out<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Ctx.Names(), -open: Ctx.Names(), -over: Ctx.Marks()> is Data:
   Out.all{e: {Go.Wanted(True{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}}
   Out.some{h: Go.Le(1n, V.Fails.step(fs, ks, V.Names.part(ks, x), open))}
 
-def clear_all(more: Bool, -near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), en: {near == True{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == True{} : Bool}) ->
+def clear_all(more: Bool, -near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), en: Bo.True(near), ec: Bo.True(V.Fails.clear(fs, ks, V.Names.part(ks, x)))) ->
   {V.Want.read(more, near, True{}, x, fs, ks, open, Nil{}) == Nil{} : List<&2, V.Want>}:
   match more:
     case True{}:
@@ -94,7 +95,7 @@ def clear_all(more: Bool, -near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Ctx.Names()
       %Equal.sym(Bool, V.Fails.clear(fs, ks, V.Names.part(ks, x)), True{}, ec) : {V.Want.if(Bool.or(_, V.Fails.are_done(True{}, fs, ks, V.Names.part(ks, x), open)), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}) == Nil{} : List<&2, V.Want>}
       {==}
 
-def start_done(clear: Bool, told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), +over: Nm.Trie<Bool>, +en: {V.Fails.near(fs, ks) == True{} : Bool}, +ep: {V.Known.all(ks, ps, os) == False{} : Bool},
+def start_done(clear: Bool, told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), +over: Ctx.Marks(), +en: Bo.True(V.Fails.near(fs, ks)), +ep: Bo.False(V.Known.all(ks, ps, os)),
   ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == clear : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == told : Bool}) ->
   Start<V.Want.if(Bool.or(clear, told), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>:
   match clear told:
@@ -106,7 +107,7 @@ def start_done(clear: Bool, told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os
     case False{} False{}:
       Start.one{V.Fails.step(fs, ks, V.Names.part(ks, x), open), {==}}
 
-def start_if(proven: Bool, enough: Bool, near: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}, +ep: {V.Known.all(ks, ps, os) == proven : Bool},
+def start_if(proven: Bool, enough: Bool, near: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), +over: Ctx.Marks(), +hm: Bo.False(Y.Names.meet(ks, over)), +ep: {V.Known.all(ks, ps, os) == proven : Bool},
   +ee: {V.Fails.enough(False{}, fs, ks, False{}) == enough : Bool}, +en: {V.Fails.near(fs, ks) == near : Bool}) -> Start<V.Want.look(proven, False{}, x, fs, ks, open, over, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>:
   match proven enough near:
     case True{} _ _:
@@ -126,13 +127,13 @@ def start_if(proven: Bool, enough: Bool, near: Bool, +x: Sh.Shelf, +ps: List<&2,
       %Equal.sym(Bool, V.Fails.near(fs, ks), True{}, en) : Start<V.Want.read(False{}, _, False{}, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
       start_done(V.Fails.clear(fs, ks, V.Names.part(ks, x)), V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, os, fs, ks, open, over, en, ep, {==}, {==})
 
-def start(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}) -> Start<Go.Wanted(False{}, x, ps, os, fs, ks, open, over), ks, Out<x, ps, os, fs, ks, open, over>>:
+def start(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Ctx.Names(), +open: Ctx.Names(), +over: Ctx.Marks(), +hm: Bo.False(Y.Names.meet(ks, over))) -> Start<Go.Wanted(False{}, x, ps, os, fs, ks, open, over), ks, Out<x, ps, os, fs, ks, open, over>>:
   start_if(V.Known.all(ks, ps, os), V.Fails.enough(False{}, fs, ks, False{}), V.Fails.near(fs, ks), x, ps, os, fs, ks, open, over, hm, {==}, {==}, {==})
 
 # The first page
 # --------------
 
-def out_stage(+w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Ctx.Names(), +open: Ctx.Names(), +over: Nm.Trie<Bool>, e: {Go.Wanted(False{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}, o: Out<x, ps, os, fs, ks, open, over>) ->
+def out_stage(+w: Ctx.Terms(), +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Ctx.Names(), +open: Ctx.Names(), +over: Ctx.Marks(), e: {Go.Wanted(False{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}, o: Out<x, ps, os, fs, ks, open, over>) ->
   Go.Stage<ks, open, over, 1n, V.Tried{w, x, ps, os, fs, rs, g}>:
   match o:
     case Out.all{f}:

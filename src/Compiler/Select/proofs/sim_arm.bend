@@ -896,7 +896,7 @@ def odd.count(+j: List<&2, Word(8n)>, +r: Nat, +i1: List<&2, Word(8n)>, _: Ss.T(
   seen.odd(Sl.Tree.named(j), Nt.Test.count{j, r}, i1)
 
 # for a pair of this name that is no constructor
-def arm.odd(+i1: List<&2, Word(8n)>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +j: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +live: Ss.Here.live(x, Sp.Pt.h(pt)), +ge: Ss.T(Re.Val.is_good(Sp.Pt.e(pt), Re.Place.held{})), +ea: Nt.Exp, +b: Fl.Atom, +eb: {Sp.Pt.exp(pt, b) == ea : Nt.Exp}, +a: Sv.Ad, +g: {Nt.State.exp(Sp.Pt.state(pt), ea, Sp.Pt.ls(pt)) == Some{Nt.Wd.odd{i1}} : Maybe<&2, Nt.Wd>}, i2: Sn.Sim(x, n, o, pt), i3: Sn.Sim(x, n, d, pt)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.arm(Fl.Val.odd{i1}, j, r, c, o, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn.Pt.run(x, pt, n, Arm.ins(pt, b, j, r, c, o, d, ea))):
+def arm.odd(+i1: List<&2, Word(8n)>, +x: Ss.Fix, +n: Nat, +j: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, +pt: Sp.Pt, +ea: Nt.Exp, +b: Fl.Atom, +eb: {Sp.Pt.exp(pt, b) == ea : Nt.Exp}, +g: {Nt.State.exp(Sp.Pt.state(pt), ea, Sp.Pt.ls(pt)) == Some{Nt.Wd.odd{i1}} : Maybe<&2, Nt.Wd>}, i2: Sn.Sim(x, n, o, pt), i3: Sn.Sim(x, n, d, pt)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.arm(Fl.Val.odd{i1}, j, r, c, o, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn.Pt.run(x, pt, n, Arm.ins(pt, b, j, r, c, o, d, ea))):
   +us = {Fl.Val.nil{} : Fl.Val}
   +b1 = Sd.Name.is_eq(i1, j)
   +b2 = {False{} : Bool}
@@ -914,7 +914,7 @@ def arm.use(v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +j: List<&2, 
     case Fl.Val.u32{U32{+w1}}: arm.view(Fl.Val.u32{U32{w1}}, Nt.Name.u32(), x, fine, n, j, r, c, o, d, room, pt, at, big, live, ge, ea, b, eb, a, {==}, good, holds, g, hw, {==}, {==}, ih, i2, i3)
     case Fl.Val.word{0n, +w1}: arm.view(Fl.Val.word{0n, w1}, Pg.Program.name.wnil(), x, fine, n, j, r, c, o, d, room, pt, at, big, live, ge, ea, b, eb, a, {==}, good, holds, g, hw, {==}, {==}, ih, i2, i3)
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}}: arm.view(Fl.Val.word{1n+n1, WCon{c1, w1}}, Pg.Program.name.wcon(), x, fine, n, j, r, c, o, d, room, pt, at, big, live, ge, ea, b, eb, a, {==}, good, holds, g, hw, {==}, {==}, ih, i2, i3)
-    case Fl.Val.odd{+k1}: arm.odd(k1, x, fine, n, j, r, c, o, d, room, pt, at, live, ge, ea, b, eb, a, g, i2, i3)
+    case Fl.Val.odd{+k1}: arm.odd(k1, x, n, j, r, c, o, d, pt, ea, b, eb, g, i2, i3)
     case Fl.Val.lab{_}: Inl{(0n, {==})}
     case Fl.Val.rfl{}: Inl{(0n, {==})}
     case Fl.Val.opq{}: Inl{(0n, {==})}

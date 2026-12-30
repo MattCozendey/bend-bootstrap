@@ -25,6 +25,8 @@ import ./check_want.bend as Wt
 import ./check_quan.bend as Qn
 import ./check_lam.bend as Lm
 import ./check_value.bend as V
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # Σ against its kind
 # ==================
@@ -36,12 +38,12 @@ type Kinds<-c: St.Ctx, -Y: Bk.Term, -G: Bk.Term> is Data:
 type IsTyp<-R0: Bk.Term> is Data:
   IsTyp{g: Bk.Term, e: {R0 == Bk.Term.Typ{g} : Bk.Term}}
 
-def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: List<&2, Bk.Term>, -R0: Bk.Term, eT: {R0 == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row1<c, w, m, t, 19n, T0>) -> IsTyp<R0>:
+def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: Ctx.Terms(), -R0: Bk.Term, eT: {R0 == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row1<c, w, m, t, 19n, T0>) -> IsTyp<R0>:
   match r:
     case T.Row1{n, a, b, d, +V, ev, pa, eq}:
       IsTyp{J.At(V, es), (%eq : {R0 == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}
 
-def typ_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -e: List<&2, U32>, -R0: Bk.Term, h: {S.Ref.is(t, 19) == True{} : Bool}, p: B.Valued<c, w, t, e, R0>) -> IsTyp<R0>:
+def typ_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -e: List<&2, U32>, -R0: Bk.Term, h: Bo.True(S.Ref.is(t, 19)), p: B.Valued<c, w, t, e, R0>) -> IsTyp<R0>:
   match p:
     case B.Valued{+T0, +es, +pt, _, _, eT}:
       typ_row(c, w, m, t, T0, es, R0, eT, T.row1(c, w, m, ok, t, T0, pt, 19n, T.kind_is(t, 19, h), {==}))
@@ -61,7 +63,7 @@ def sig_soft_a(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +q: Bk.
     case J.Soft{g, x, y}:
       J.Soft{g, K.and.l(Mg.Term.below(A, FT.Cells.len(cs)), Mg.Term.below(D, FT.Cells.len(cs)), x), P.kindof_low(q, G, FT.Cells.len(cs), low_kind(c, so, FT.Cells.len(cs), Y, G, k, y))}
 
-def sig_soft_b(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +G: Bk.Term, s: J.Soft<c, cs, Bk.Term.Sig{q, A, Ev.Term.subst(D, xs, 1n)}, Y>, k: Kinds<c, Y, G>) ->
+def sig_soft_b(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +G: Bk.Term, s: J.Soft<c, cs, Bk.Term.Sig{q, A, Ev.Term.subst(D, xs, 1n)}, Y>, k: Kinds<c, Y, G>) ->
   J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), A}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), G>:
   match s:
     case J.Soft{g, +x, y}:
@@ -69,7 +71,7 @@ def sig_soft_b(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: Li
         FT.below_more(FT.Cells.len(cs), G, low_kind(c, so, FT.Cells.len(cs), Y, G, k, y)))
 
 def sig_typ(
-  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +g: Bk.Term, bD: FT.Below(FT.Cells.len(cs), Ev.Term.subst(D, xs, 1n)), bg: FT.Below(FT.Cells.len(cs), Bk.Term.Typ{g}),
+  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +g: Bk.Term, bD: FT.Below(FT.Cells.len(cs), Ev.Term.subst(D, xs, 1n)), bg: FT.Below(FT.Cells.len(cs), Bk.Term.Typ{g}),
   r: MF.Run<St.Ctx.ds(c), Y, Bk.Term.Typ{g}>, p: Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(q, Bk.Term.Typ{g})), J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Bk.Term.Typ{g})>
 ) -> J.Holds(c, cs, J.At(Bk.Term.Sig{q, A, D}, xs), Y):
   match p:
@@ -77,7 +79,7 @@ def sig_typ(
       R.back(c, so, cs, J.At(Bk.Term.Sig{q, A, D}, xs), Y, Bk.Term.Typ{g}, r, R.sig(c, cs, xs, q, A, D, g, bD, bg, p1, p2))
 
 def sig_is(
-  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +G: Bk.Term, s: Su.Both<J.Soft<c, cs, J.At(Bk.Term.Sig{q, A, D}, xs), Y>, Kinds<c, Y, G>>,
+  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +G: Bk.Term, s: Su.Both<J.Soft<c, cs, J.At(Bk.Term.Sig{q, A, D}, xs), Y>, Kinds<c, Y, G>>,
   p: Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(q, G)), J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), G)>
 ) -> J.Holds(c, cs, J.At(Bk.Term.Sig{q, A, D}, xs), Y):
   match s:
@@ -87,7 +89,7 @@ def sig_is(
         (%e : Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(q, _)), J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), _)>; p))
 
 def sig_go(
-  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), -y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, hq: B.IsQuan(q), +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), +g: U32, +G: Bk.Term, +pg: St.Is(c, w, g, G), +tg: Sl.Tight(G), +k: St.May<m, Kinds<c, Y, G>>,
   u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), A, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.both{St.st(m), cx, a, Ch.Ex.of(Ch.Kind.of(q, g)), Ch.Cx.bind(cx, a, Ch.Cx.e(cx)), b, Ch.Ex.of(g)}, Q>:
@@ -110,7 +112,7 @@ def sig_go(
             s => p => sig_is(c, P.solid(c, ba), cs, xs, Mg.Quan.of(q), A, D, Y, G, s, p))})
 
 def sig_inst(
-  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), +R0: Bk.Term, +kt: IsTyp<R0>, +r: St.May<m, MF.Run<St.Ctx.ds(c), Y, R0>>,
   -v: S.St & U32, z: St.Ran<c, w, m, v, G => Sl.Tight(G), G => {G == R0 : Bk.Term}>, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), A, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Sig.kind(v, q, cx, a, b), Q>:
@@ -123,7 +125,7 @@ def sig_inst(
           P.check_later(c, w, m, w2, m2, la, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), A, D}, Y, Q, u)))
 
 def sig_if(
-  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), +t: U32, eb: {S.Ref.is(t, 19) == b0 : Bool}, +e: List<&2, U32>, +R0: Bk.Term, +pv: B.Valued<c, w, t, e, R0>, +r: St.May<m, MF.Run<St.Ctx.ds(c), Y, R0>>,
   u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), A, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Sig.kind.if(b0, St.st(m), t, e, q, cx, a, b), Q>:
@@ -134,7 +136,7 @@ def sig_if(
       sig_inst(c, ba, w, m, cx, ro, y, cs, xs, Y, Q, q, hq, a, b, A, D, pa, pb, R0, typ_of(c, w, m, ok, t, e, R0, eb, pv), r, E.Inst.of(St.st(m), t, e), T.inst_valued(c, w, m, ok, hc, t, e, R0, pv), u)
 
 def sig(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), -r: Ch.Got, g: Wt.Wanted<c, w, m, r, Y>,
   u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), A, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Sig.kind.got(r, q, cx, a, b), Q>:
@@ -163,7 +165,7 @@ def tup_soft_b(+c: St.Ctx, +cs: FT.Cells(), +q: Bk.Quan, +A: Bk.Term, +Z: Bk.Ter
         V.low_inst(FT.Cells.len(cs), K0, X0, A, e, K.and.r(Mg.Term.below(D, FT.Cells.len(cs)), Mg.Term.below(K0, FT.Cells.len(cs)), y), K.and.l(Mg.Term.below(A, FT.Cells.len(cs)), Mg.Term.below(Z, FT.Cells.len(cs)), x))}
 
 def tup_is(
-  +c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +A: Bk.Term, +Z: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +X0: Bk.Term, e: {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term},
+  +c: St.Ctx, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +A: Bk.Term, +Z: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +X0: Bk.Term, e: {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term},
   p: Su.Both<J.Holds(c, cs, J.At(A, xs), D), J.Holds(c, cs, J.At(Z, xs), Ev.Term.inst(K0, X0))>
 ) -> J.Holds(c, cs, J.At(Bk.Term.Tup{q, A, Z}, xs), Bk.Term.Sig{q, D, K0}):
   match p:
@@ -171,7 +173,7 @@ def tup_is(
       R.tup(c, cs, xs, q, A, Z, D, K0, p1, (%e : J.Holds(c, cs, J.At(Z, xs), _); p2))
 
 def tup_go(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: Bk.Quan, +a: U32, +b: U32, +A: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, Z), +named: Bool, +d: U32, +p: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, pd: B.Valued<c, w, d, e, D>, pk: B.AtIs<c, w, named, p, e, K0>,
   +x: U32, +X0: Bk.Term, px: St.Is(c, w, x, X0), tx: Sl.Tight(X0), +eq: St.May<m, {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term}>, h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.both{St.st(m), cx, a, Ch.Ex.ty{d, e}, cx, b, Ch.Ex.ty{p, Con{x, e}}}, Q>:
@@ -192,7 +194,7 @@ def at_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St
   B.cod_later(c, w, m, w2, m2, la, Ch.Cod.at{named, p, e}, K0, k)
 
 def tup_value(
-  +c: St.Ctx, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: Bk.Quan, +a: U32, +b: U32, +A: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, Z), +named: Bool, +d: U32, +p: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, pd: B.Valued<c, w, d, e, D>, pk: B.AtIs<c, w, named, p, e, K0>,
   -r: S.St & U32, z: Cd.Tupled<c, w, m, r, K0, J.At(A, xs)>, h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.parts(r, cx, a, b, d, p, e), Q>:
@@ -204,7 +206,7 @@ def tup_value(
           B.valued_later(c, w, m, w2, m2, la, d, e, D, pd), at_later(c, w, m, w2, m2, la, named, p, e, K0, pk), x, X0, px, tx, eq, Lm.headed_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q, h)))
 
 def tup_px(
-  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: Bk.Quan, +a: U32, +b: U32, +A: Bk.Term, +Z: Bk.Term, +pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, Z), +named: Bool, +d: U32, +p: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, pd: B.Valued<c, w, d, e, D>, +pk: B.AtIs<c, w, named, p, e, K0>,
   h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.parts(Ch.Cx.value(named, St.st(m), cx, a), cx, a, b, d, p, e), Q>:
@@ -214,7 +216,7 @@ def tup_px(
         V.cx_value(named, c, hc, w, m, ok, cx, cs, xs, pc, p, e, K0, pk, a, A, pa, Fr.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv)), Lm.Headed{pc, cv, so, back})
 
 def tup_if(
-  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, +r0: U32, eb: {U32.is_eq(q, r0) == b0 : Bool}, +a: U32, +b: U32, +A: Bk.Term, +Z: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, Z), +named: Bool, +d: U32, +p: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, +pd: B.Valued<c, w, d, e, D>, +pk: B.AtIs<c, w, named, p, e, K0>,
   h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Bk.Term.Sig{Mg.Quan.of(r0), D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.if(b0, St.st(m), named, cx, a, b, d, p, e), Q>:
@@ -226,7 +228,7 @@ def tup_if(
         (%Equal.sym(U32, q, r0, NO.eq.of(q, r0, eb)) : Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Bk.Term.Sig{Mg.Quan.of(_), D, K0}, Q>; h))
 
 def tup(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, hq: B.IsQuan(q), +a: U32, +b: U32, +A: Bk.Term, +Z: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, Z), -r: Ch.Sig, g: T.SigGot<c, w, m, r, Y>,
   u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.sig(r, q, cx, a, b), Q>:

@@ -14,6 +14,7 @@ import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Naive/impl.bend as Nv
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Face/impl.bend as Fc
 import ../../../../Compiler/Select/impl.bend as Sl
@@ -127,7 +128,7 @@ def none(qs: Qs(), +g: Nt.Home, +a: Nat, h: {H.Items.find(Ob.Obj, qs, g) == None
 def once.if(b: Bool, +s: Nt.Side, +k: Key(), +g: Nt.Home, +a: Nat, +rest: Qs(), eb: {Nt.Home.is_eq(Nt.Home.def{s, k}, g) == b : Bool}, n: {H.Items.find(Ob.Obj, rest, Nt.Home.def{s, k}) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, ih: {Nat.is_le(At(g, a, rest), a) == True{} : Bool}) -> {Nat.is_le(Nat.add(Pick(b, a), At(g, a, rest)), a) == True{} : Bool}:
   match b:
     case True{}:
-      Li.lin([At(g, a, rest), a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(Ob.Obj, rest, _) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}; n)), {==}))
+      Li.lin([At(g, a, rest), a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (none(rest, g, a, (%Same.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(Ob.Obj, rest, _) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}; n)), {==}))
     case False{}:
       ih
 
@@ -159,13 +160,13 @@ def Side.of(s: Nt.Side, a: Nat, b: Nat, c: Nat) -> Nat:
 def own(s: Nt.Side, +k: Key(), +a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(Side.of(s, a, b, c), Nat.add(Pick(Eq(s, Nt.Side.call{}, k, k), a), Nat.add(Pick(Eq(s, Nt.Side.value{}, k, k), b), Pick(Eq(s, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}:
   match s:
     case Nt.Side.call{}:
-      %Equal.sym(Bool, Eq(Nt.Side.call{}, Nt.Side.call{}, k, k), True{}, H.home.refl(Nt.Home.def{Nt.Side.call{}, k})) : {Nat.is_le(a, Nat.add(Pick(_, a), Nat.add(Pick(Eq(Nt.Side.call{}, Nt.Side.value{}, k, k), b), Pick(Eq(Nt.Side.call{}, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}
+      %Equal.sym(Bool, Eq(Nt.Side.call{}, Nt.Side.call{}, k, k), True{}, Same.home.refl(Nt.Home.def{Nt.Side.call{}, k})) : {Nat.is_le(a, Nat.add(Pick(_, a), Nat.add(Pick(Eq(Nt.Side.call{}, Nt.Side.value{}, k, k), b), Pick(Eq(Nt.Side.call{}, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}
       Li.lin([a, Pick(Eq(Nt.Side.call{}, Nt.Side.value{}, k, k), b), Pick(Eq(Nt.Side.call{}, Nt.Side.tree{}, k, k), c)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==})
     case Nt.Side.value{}:
-      %Equal.sym(Bool, Eq(Nt.Side.value{}, Nt.Side.value{}, k, k), True{}, H.home.refl(Nt.Home.def{Nt.Side.value{}, k})) : {Nat.is_le(b, Nat.add(Pick(Eq(Nt.Side.value{}, Nt.Side.call{}, k, k), a), Nat.add(Pick(_, b), Pick(Eq(Nt.Side.value{}, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}
+      %Equal.sym(Bool, Eq(Nt.Side.value{}, Nt.Side.value{}, k, k), True{}, Same.home.refl(Nt.Home.def{Nt.Side.value{}, k})) : {Nat.is_le(b, Nat.add(Pick(Eq(Nt.Side.value{}, Nt.Side.call{}, k, k), a), Nat.add(Pick(_, b), Pick(Eq(Nt.Side.value{}, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}
       Li.lin([b, Pick(Eq(Nt.Side.value{}, Nt.Side.call{}, k, k), a), Pick(Eq(Nt.Side.value{}, Nt.Side.tree{}, k, k), c)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, {==})
     case Nt.Side.tree{}:
-      %Equal.sym(Bool, Eq(Nt.Side.tree{}, Nt.Side.tree{}, k, k), True{}, H.home.refl(Nt.Home.def{Nt.Side.tree{}, k})) : {Nat.is_le(c, Nat.add(Pick(Eq(Nt.Side.tree{}, Nt.Side.call{}, k, k), a), Nat.add(Pick(Eq(Nt.Side.tree{}, Nt.Side.value{}, k, k), b), Pick(_, c)))) == True{} : Bool}
+      %Equal.sym(Bool, Eq(Nt.Side.tree{}, Nt.Side.tree{}, k, k), True{}, Same.home.refl(Nt.Home.def{Nt.Side.tree{}, k})) : {Nat.is_le(c, Nat.add(Pick(Eq(Nt.Side.tree{}, Nt.Side.call{}, k, k), a), Nat.add(Pick(Eq(Nt.Side.tree{}, Nt.Side.value{}, k, k), b), Pick(_, c)))) == True{} : Bool}
       Li.lin([c, Pick(Eq(Nt.Side.tree{}, Nt.Side.call{}, k, k), a), Pick(Eq(Nt.Side.tree{}, Nt.Side.value{}, k, k), b)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}}, {==}, {==})
 
 def side.of(~Z: Bk.Def -> Ob.Obj -> Nat, s: Nt.Side, +all: List<&2, Bk.Def>, +d: Bk.Def) -> {Of(~Z, all, s, d) == Side.of(s, Of(~Z, all, Nt.Side.call{}, d), Of(~Z, all, Nt.Side.value{}, d), Of(~Z, all, Nt.Side.tree{}, d)) : Nat}:

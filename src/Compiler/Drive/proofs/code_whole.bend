@@ -5,6 +5,7 @@
 # makes the pair of the quantity Q1 of the components of that pair.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -27,7 +28,6 @@ import ./code_look.bend as Lo
 import ./code_two.bend as Tw
 import ./test_ent.bend as En
 # the laws of other packages that the proofs use are filled in these files
-import ./val_view.bend as Vv
 
 # The value
 # ---------
@@ -176,17 +176,6 @@ def some.eq(-a: Cd.Val, -b: Cd.Val, e: {Some{a} == Some{b} : Maybe<&2, Cd.Val>})
   %e : {a == Maybe.default(&2, Cd.Val, _, Cd.Val.nil{}) : Cd.Val}
   {==}
 
-def nat.eq(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 1n+(+a1) 1n+(+b1):
-      Equal.cong(Nat, Nat, z => 1n+z, a1, b1, nat.eq(a1, b1, h))
-    case 0n 1n+(+b1):
-      K.ff({0n == 1n+b1 : Nat}, h)
-    case 1n+(+a1) 0n:
-      K.ff({1n+a1 == 0n : Nat}, h)
-
 # what the optimizer knows of the name of a: the first component of the pair that the name i
 # stands for, whose second component is the name j
 def known.of(+x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
@@ -234,7 +223,7 @@ def tup.same(c: Bool, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List
   R.Act.is(Dr.St.tup(Dr.Pair.whole.if(c, s0), Sp.at(Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e, fs, t, o), a, b, c2, e), x, env):
   match c:
     case True{}:
-      tup.src(s0, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, j, so, up, kb, nat.eq(j, kb, ec), li, s2, old)
+      tup.src(s0, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, j, so, up, kb, Kt.eq.nat(j, kb, ec), li, s2, old)
     case False{}:
       old
 

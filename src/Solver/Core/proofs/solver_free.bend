@@ -13,7 +13,7 @@ import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_went.bend as Wt
 import ./solver_seen.bend as Se
-import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Law.Once: what a page has told costs no fuel again
 # ==================================================
@@ -35,7 +35,7 @@ def one_said(+c: V.Compiled, +q: D.Question, +limits: Contract.Limits, allowed: 
   {V.Page.at(P.The(c, [q], 0n, limits), 0n) == Some{V.Say.of(c, q, P.Limits.room(limits))} : Maybe<&2, V.Say>}:
   says_pred(limits, c, q, An.pred(P.Limits.m(limits), Contract.Limits.max_answers_per_page(limits), {==}, allowed))
 
-def Nothing(-X: Type, s: F.Session<X>) -> Type:
+def Nothing(-X: Type) -> Type:
   Empty
 
 # Q holds of the first page of the one question
@@ -43,7 +43,7 @@ def First(~X: Type, ~ops: Ops.Proposer<X>, c: V.Compiled, held: P.Held(X), st: V
   Sl.Pages.Say(1n, Ops.solver(~X, ~ops), F.Session{V.Session{c, [q], [q], 0n, False{}}, held, st}, fuel, limits, Q)
 
 def First.Of(~X: Type, ~ops: Ops.Proposer<X>, x: P.Solved(X), -Q: V.Page -> Type) -> Type:
-  Sl.Solved.Say(Ops.solver(~X, ~ops), x, Q, s => Nothing(X, s))
+  Sl.Solved.Say(Ops.solver(~X, ~ops), x, Q, s => Nothing(X))
 
 # with no fuel, the core does nothing and the first page lists what c says
 def first_is(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled, -held: P.Held(X), -st: V.Stay, +q: D.Question, +limits: Contract.Limits) ->
@@ -55,7 +55,7 @@ def first_is(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled, -held: P.Held(X), 
 def first(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled, -held: P.Held(X), -st: V.Stay, +q: D.Question, +limits: Contract.Limits, -Q: V.Page -> Type, h: Q(P.The(P.Seen(c, [q], limits), [q], 0n, limits))) -> First(~X, ~ops, c, held, st, q, 0, limits, Q):
   %Equal.sym(P.Solved(X), Ops.Solver.page(~X, ~ops, F.Session{V.Session{c, [q], [q], 0n, False{}}, held, st}, 0, limits), P.After(X, F.Step{c, held, 0, False{}}, [q], [q], 0n, False{}, limits, st), first_is(~X, ~ops, c, held, st, q, limits)) : First.Of(~X, ~ops, _, Q)
   P.after(X, c, held, 0, False{}, [q], [q], 0n, False{}, limits, st, x => First.Of(~X, ~ops, x, Q),
-    P.on_page(~X, ~ops, D.Questions.drop(P.Limits.m(limits), [q]), P.Seen(c, [q], limits), held, [q], Nat.add(0n, P.Limits.m(limits)), False{}, P.The(P.Seen(c, [q], limits), [q], 0n, limits), 0, st, Q, s => Nothing(X, s), h))
+    P.on_page(~X, ~ops, D.Questions.drop(P.Limits.m(limits), [q]), P.Seen(c, [q], limits), held, [q], Nat.add(0n, P.Limits.m(limits)), False{}, P.The(P.Seen(c, [q], limits), [q], 0n, limits), 0, st, Q, s => Nothing(X), h))
 
 def page_back(~X: Type, ~ops: Ops.Proposer<X>, rest: List<&2, D.Question>, -c: V.Compiled, -held: P.Held(X), -batch: List<&2, D.Question>, -next: Nat, -again: Bool, -page: V.Page, -fuel: U32, -st: V.Stay, -Q: V.Page -> Type,
   h: First.Of(~X, ~ops, F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held, st), Q)) -> Q(page):
@@ -80,14 +80,14 @@ def first_back(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled, -held: P.Held(X)
 # News that counts stays
 # ----------------------
 
-def found_is(y: V.Say, h: Ctx.Is(Y.Is.found(y))) -> {Sp.Say.verdict(y) == Contract.Verdict.Found{} : Contract.Verdict}:
+def found_is(y: V.Say, h: Bo.True(Y.Is.found(y))) -> {Sp.Say.verdict(y) == Contract.Verdict.Found{} : Contract.Verdict}:
   match y:
     case V.Say.found{_}:
       {==}
     case V.Say.unknown{hs}:
       K.ff({Contract.Verdict.Unknown{} == Contract.Verdict.Found{} : Contract.Verdict}, h)
 
-def verdict_stays(y: V.Say, +y2: V.Say, -v: Contract.Verdict, s: Sl.Sure(v), ev: {Sp.Say.verdict(y) == v : Contract.Verdict}, go: Ctx.Is(Y.Is.found(y)) -> Ctx.Is(Y.Is.found(y2))) -> {Sp.Say.verdict(y2) == v : Contract.Verdict}:
+def verdict_stays(y: V.Say, +y2: V.Say, -v: Contract.Verdict, s: Sl.Sure(v), ev: {Sp.Say.verdict(y) == v : Contract.Verdict}, go: Bo.True(Y.Is.found(y)) -> Bo.True(Y.Is.found(y2))) -> {Sp.Say.verdict(y2) == v : Contract.Verdict}:
   match y:
     case V.Say.found{_}:
       Equal.trans(Contract.Verdict, Sp.Say.verdict(y2), Contract.Verdict.Found{}, v, found_is(y2, go({==})), ev)

@@ -9,6 +9,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ./valid.bend as V
+import ../../Flow/proofs/view.bend as Fv
 
 # More locals
 # -----------
@@ -219,33 +220,12 @@ def fit.some(b: Bool, w: Nt.Wd, h: V.T(b)) -> V.T(Maybe.is_some(&2, Nt.Wd, Nt.Op
       h
 
 def wd.fun(vs: Fl.Val, +w: Nt.Wd, h: V.T(Nt.Wd.is_const(w))) -> V.T(Nt.Wd.is_const(Sl.Wd.fun(vs, w))):
-  match vs:
-    case Fl.Val.nil{}:
-      h
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
+  Fv.val.at.f(11n, Data, vs,
+    it => V.T(Nt.Wd.is_const(Sl.Wd.fun(it, w))),
+    _ => {True{} == True{} : Bool},
+    _ => result => @h: V.T(Nt.Wd.is_const(w)) -> result,
+    _ => h => {==}, {==},
+    h => h)(h)
 
 # the word of a value that has no cell may stand in a code
 def wd.of(v: Fl.Val, h: V.T(Fl.Val.is_flat(v))) -> V.T(Nt.Wd.is_const(Sl.Wd.of(v))):

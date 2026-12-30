@@ -37,7 +37,7 @@ def below.add(b: Bool, +ks: Nm.Trie<Nat>, +c: Nat, +k: Pn.Key(), +j: Pn.Key(),
     case True{}:
       %Equal.sym(Pn.Key(), k, j, Np.name.eq(k, j, e)) : Pn.Below(Nm.Trie.get(Nat, _, Nm.Trie.set(Nat, j, Some{c}, ks)), 1n+c)
       %Equal.sym(Maybe<&2, Nat>, Nm.Trie.get(Nat, j, Nm.Trie.set(Nat, j, Some{c}, ks)), Some{c}, Np.get.same(Nat, j, Some{c}, ks)) : Pn.Below(_, 1n+c)
-      Pn.lt.next(c)
+      K.lt.next(c)
     case False{}:
       %Equal.sym(Maybe<&2, Nat>, Nm.Trie.get(Nat, k, Nm.Trie.set(Nat, j, Some{c}, ks)), Nm.Trie.get(Nat, k, ks), Np.get.other(Nat, k, j, Some{c}, ks, e)) : Pn.Below(_, 1n+c)
       Pn.below.more(Nm.Trie.get(Nat, k, ks), c, h)
@@ -240,14 +240,6 @@ def bounded(-old: Slots, -s: Slots, h: Trail<old, s>) -> Bounded(s):
         (g, bounded(old, Slots{p, t, js}, prev)(g))
 
 # An index below the new limit that is not the appended index was already present.
-def below.before(i: Nat, c: Nat, hi: {Nat.is_lt(i, 1n+c) == True{} : Bool}, ne: {Nat.is_eq(i, c) == False{} : Bool}) ->
-  {Nat.is_lt(i, c) == True{} : Bool}:
-  match i c:
-    case 0n 0n: K.ft({Nat.is_lt(0n, 0n) == True{} : Bool}, ne)
-    case 0n 1n+_: {==}
-    case 1n++a 0n: K.lt.zero({Nat.is_lt(1n+a, 0n) == True{} : Bool}, a, hi)
-    case 1n+a 1n+b: below.before(a, b, hi, ne)
-
 def Had(s: Slots, +i: Nat, b: Maybe<&2, Cd.Body>) -> Data:
   match s:
     case Slots{p, t, _}: K.P2({Nat.is_lt(i, Ed.Places.count(p)) == True{} : Bool}, {Ed.Bodies.get(t, i) == b : Maybe<&2, Cd.Body>})
@@ -282,7 +274,7 @@ def clean(-old: Slots, -s: Slots, +i: Nat, h: Trail<old, s>) -> Clean(old, s, i)
         +j = Ed.Places.count(p)
         +ne = Bls.or.f.l(Nat.is_eq(i, j), J.InDirty(js, i), hc)
         +rest = Bls.or.f.r(Nat.is_eq(i, j), J.InDirty(js, i), hc)
-        +before = below.before(i, j, (%count.add(p, k, n, idx) : {Nat.is_lt(i, _) == True{} : Bool}; hi), ne)
+        +before = K.lt.before(i, j, (%count.add(p, k, n, idx) : {Nat.is_lt(i, _) == True{} : Bool}; hi), ne)
         +g = fits.before(p, k, n, idx, f)
         had.other(old, i, t, j, Some{b}, fits.index(i, j, before, g), g, ne, clean(old, Slots{p, t, js}, i, prev)(g, before, rest))
 

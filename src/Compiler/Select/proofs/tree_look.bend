@@ -4,6 +4,7 @@
 # What Flow finds in an array of 2^k elements, when it asks for n elements and the element i.
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
@@ -25,20 +26,12 @@ def half.twice(+n: Nat) -> {Nt.Nat.half(Nat.double(n)) == n : Nat}:
   %Tn.half.same(Nat.double(n)) : {_ == n : Nat}
   W.half.double(n)
 
-def add.twice(n: Nat) -> {Nat.add(n, n) == Nat.double(n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {1n+_ == 2n+Nat.double(p) : Nat}
-      Equal.cong(Nat, Nat, x => 2n+x, Nat.add(p, p), Nat.double(p), add.twice(p))
-
 # n is even, and not 0
 def Half.when(+n: Nat, +h: Nat) -> Bool:
   Nat.is_lt(0n, h) && Nat.is_eq(n, Nat.double(h))
 
 def half.is(+n: Nat, +h: Nat) -> {Fl.Half.is(n, h) == Half.when(n, h) : Bool}:
-  Equal.cong(Nat, Bool, x => Nat.is_lt(0n, h) && Nat.is_eq(n, x), Nat.add(h, h), Nat.double(h), add.twice(h))
+  Equal.cong(Nat, Bool, x => Nat.is_lt(0n, h) && Nat.is_eq(n, x), Nat.add(h, h), Nat.double(h), Li.twice(h))
 
 def some.lt(h: Nat, e: {Nat.is_le(1n, h) == True{} : Bool}) -> {Nat.is_lt(0n, h) == True{} : Bool}:
   match h:
@@ -88,7 +81,7 @@ def lt.cancel(s: Nat, +a: Nat, +b: Nat, h: Tn.Lt(Nat.add(s, a), Nat.add(s, b))) 
 def twice.lt(+i: Nat, +s: Nat, +lt: Tn.Lt(i, Nat.double(s)), +ge: {Nat.is_lt(i, s) == False{} : Bool}) -> Tn.Lt(Nat.sub(i, s), s):
   +le = {K.lt.not(i, s, ge) : {Nat.is_le(s, i) == True{} : Bool}}
   +e = {K.le.sub(s, i, le) : {Nat.add(s, Nat.sub(i, s)) == i : Nat}}
-  lt.cancel(s, Nat.sub(i, s), s, (%Equal.sym(Nat, Nat.add(s, Nat.sub(i, s)), i, e) : Tn.Lt(_, Nat.add(s, s)); %Equal.sym(Nat, Nat.add(s, s), Nat.double(s), add.twice(s)) : Tn.Lt(i, _); lt))
+  lt.cancel(s, Nat.sub(i, s), s, (%Equal.sym(Nat, Nat.add(s, Nat.sub(i, s)), i, e) : Tn.Lt(_, Nat.add(s, s)); %Equal.sym(Nat, Nat.add(s, s), Nat.double(s), Li.twice(s)) : Tn.Lt(i, _); lt))
 
 def ge.cancel(s: Nat, +a: Nat, +b: Nat, h: {Nat.is_lt(Nat.add(s, a), Nat.add(s, b)) == False{} : Bool}) -> {Nat.is_lt(a, b) == False{} : Bool}:
   match s:
@@ -110,7 +103,7 @@ def big(+i: Nat, +s: Nat, +ge: {Nat.is_lt(i, Nat.double(s)) == False{} : Bool}) 
 def twice.ge(+i: Nat, +s: Nat, +ge: {Nat.is_lt(i, Nat.double(s)) == False{} : Bool}) -> {Nat.is_lt(Nat.sub(i, s), s) == False{} : Bool}:
   +le = {K.lt.not(i, s, big(i, s, ge)) : {Nat.is_le(s, i) == True{} : Bool}}
   +e = {K.le.sub(s, i, le) : {Nat.add(s, Nat.sub(i, s)) == i : Nat}}
-  ge.cancel(s, Nat.sub(i, s), s, (%Equal.sym(Nat, Nat.add(s, Nat.sub(i, s)), i, e) : {Nat.is_lt(_, Nat.add(s, s)) == False{} : Bool}; %Equal.sym(Nat, Nat.add(s, s), Nat.double(s), add.twice(s)) : {Nat.is_lt(i, _) == False{} : Bool}; ge))
+  ge.cancel(s, Nat.sub(i, s), s, (%Equal.sym(Nat, Nat.add(s, Nat.sub(i, s)), i, e) : {Nat.is_lt(_, Nat.add(s, s)) == False{} : Bool}; %Equal.sym(Nat, Nat.add(s, s), Nat.double(s), Li.twice(s)) : {Nat.is_lt(i, _) == False{} : Bool}; ge))
 
 def Same(+a: Fl.Val, +c: Fl.Val, r: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
   r
@@ -317,4 +310,3 @@ def put.hit(k: Nat, t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +v: 
       K.ff({Fl.Val.write(W.Tr.val(Lf.Leaf.two{a, b}), W.Size(0n), i, v) == Some{W.Tr.val(W.Tr.put(0n, Lf.Leaf.two{a, b}, i, v))} : Maybe<&2, Fl.Val>}, ist)
     case 1n+(+p) Lf.Leaf.one{+e}:
       K.ff({Fl.Val.write(W.Tr.val(Lf.Leaf.one{e}), W.Size(1n+p), i, v) == Some{W.Tr.val(W.Tr.put(1n+p, Lf.Leaf.one{e}, i, v))} : Maybe<&2, Fl.Val>}, ist)
-

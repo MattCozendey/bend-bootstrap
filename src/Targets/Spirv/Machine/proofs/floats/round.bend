@@ -9,12 +9,12 @@ import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/amount.bend as Am
-import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
 import ../words.bend as Wo
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../../Shared/proofs/bools.bend as Bo
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne
@@ -145,7 +145,7 @@ def lose.by(+k: Nat, +n: Nat, +h: Nu.Fits(n)) -> {Lose.by(Gr.U(n), k) == Gr.U(Dg
     {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(_))) == Gr.U(Dg.Lose(k, n)) : U32}
   %Equal.sym(Bool, Nat.is_eq(Q.times2(k, Q.halved(k, n)), n), Bool.not(Dg.Lost(k, n)), lost(k, n)) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(_))) == Gr.U(Dg.Lose(k, n)) : U32}
   %Equal.sym(Nat, Dg.Lose(k, n), Dg.Jam(Dg.Lost(k, n), Q.halved(k, n)), lose.is(k, n)) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(Bool.not(Dg.Lost(k, n))))) == Gr.U(_) : U32}
-  %Equal.sym(Bool, Bool.not(Bool.not(Dg.Lost(k, n))), Dg.Lost(k, n), Su.not.not(Dg.Lost(k, n))) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(_)) == Gr.U(Dg.Jam(Dg.Lost(k, n), Q.halved(k, n))) : U32}
+  %Equal.sym(Bool, Bool.not(Bool.not(Dg.Lost(k, n))), Dg.Lost(k, n), Bo.not.not(Dg.Lost(k, n))) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(_)) == Gr.U(Dg.Jam(Dg.Lost(k, n), Q.halved(k, n))) : U32}
   or.bit(Dg.Lost(k, n), Q.halved(k, n))
 
 # by at most 31 digits

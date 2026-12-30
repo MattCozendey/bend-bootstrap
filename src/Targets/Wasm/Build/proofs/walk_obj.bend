@@ -6,11 +6,13 @@
 # names of these tables.
 
 import Base
+import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np
 import ../../shared/leb.bend as Lb
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../Emit/impl.bend as Em
 import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
@@ -20,7 +22,6 @@ import ../../Link/proofs/toks.bend as To
 import ../../Link/proofs/out.bend as Ot
 import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/kit.bend as K
-import ../../../shared/proofs/walk_homes.bend as H
 import ../../../shared/proofs/walk_ends.bend as E
 import ./walk_names.bend as N
 import ./walk_ins.bend as I
@@ -67,7 +68,7 @@ def plain.has(as: Toks(), +bs: Toks(), +s: Nt.Side, +k: Fun.Name(), +hp: {To.Tok
   match as:
     case Nil{}: h
     case Con{+t, +rest}:
-      plain.tok(t, List.append(&2, To.Tok, rest, bs), s, k, K.and.l(To.Tok.is_plain(t), To.Toks.plain(rest), hp),
+      plain.tok(t, List.append(&2, To.Tok, rest, bs), s, k, Kt.and.l(To.Tok.is_plain(t), To.Toks.plain(rest), hp),
         plain.has(rest, bs, s, k, K.and.r(To.Tok.is_plain(t), To.Toks.plain(rest), hp), h))
 
 def fn.has(f: Nt.Fn, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Fun.Fn.is(f, s, k), Toks.has(ts, s, k)))) -> Boo.True(Toks.has(To.toks.fn(f, ts), s, k)):
@@ -407,7 +408,7 @@ def name.of(h: Nt.Home) -> Fun.Name():
     case Nt.Home.rt{}: Nil{}
 
 def fn.new(+t: Nt.Side, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), e: Boo.True(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}))) -> Boo.True(Out.has(Ob.Out.def(t, j, f, o), s, k)):
-  %H.home.eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}, e) : Boo.True(Out.has(Ob.Out.def(t, j, f, o), side.of(_), name.of(_)))
+  %Same.home.eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}, e) : Boo.True(Out.has(Ob.Out.def(t, j, f, o), side.of(_), name.of(_)))
   def.new(t, o, f, j)
 
 def step.fn(+t: Nt.Side, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, +rest: Toks(), +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Bool.or(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(rest, s, k)), Out.has(o, s, k)))) -> Boo.True(Bool.or(Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, f, o), s, k))):
@@ -493,7 +494,7 @@ def homes.keep(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +g: Nt.Home, h: Boo
 
 def same.home(+s: Nt.Side, +j: Fun.Name(), +k: Fun.Name(), e: {Sd.Name.is_eq(j, k) == True{} : Bool}) -> Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k})):
   %Np.name.eq(j, k, e) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _}))
-  H.home.refl(Nt.Home.def{s, j})
+  Same.home.refl(Nt.Home.def{s, j})
 
 # a name with a place is there, wherever its node is
 def homes.find(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +b: U32, +h: U32, +k: Fun.Name(), e: Boo.True(Maybe.is_some(&2, Ob.Place, Nm.Trie.find(Ob.Place, t, b, h, k)))) -> Boo.True(Bp.Homes.has(Ob.Table.homes(s, t, r), Nt.Home.def{s, k})):

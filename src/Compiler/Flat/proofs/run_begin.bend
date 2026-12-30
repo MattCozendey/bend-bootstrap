@@ -26,6 +26,7 @@ import ./run_kind.bend as K
 import ./run_env.bend as Re
 import ./run_shapes.bend as Sh
 import ./run_step_env.bend as Se
+import ../../Code/proofs/view.bend as Cv
 
 # One value
 # ---------
@@ -154,25 +155,12 @@ def drop.first(i: Nat, ys: Cd.Val, +y: Cd.Val, +z: Cd.Val, e: {drop(i, ys) == Cd
 
 # a list of values that fits n and ns has a first one
 def fit.first(v: Cd.Val, +n: Nat, +ns: List<&2, Nat>, +h: R.True(D.Vals.fit.of(Con{n, ns}, v))) -> Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>:
-  match v:
-    case Cd.Val.con{+a, +b}:
-      (a, (b, ({==}, (B.and.l(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h), B.and.r(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h)))))
-    case Cd.Val.nil{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.nil{} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.lab{+k}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.lab{k} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.rfl{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.rfl{} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.opq{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.opq{} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.tup{+q, +a, +b}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.tup{q, a, b} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.fun{d, f, vs} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.exp{+f, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.exp{f, vs} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.pap{k, d, vs} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+  Cv.val.at.f(8n, Data, v,
+    it => R.True(D.Vals.fit.of(Con{n, ns}, it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @+h: result -> Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({it == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>,
+    +it => +h => B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({it == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h), {==},
+    +a => +b => +h => (a, (b, ({==}, (B.and.l(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h), B.and.r(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h))))))(h)
 
 # the value j is the first one after i values
 def loc.step(+n: Nat, +ns: List<&2, Nat>, +i: Nat, +j: Nat, +ys: Cd.Val, +x: Cd.Val, ej: {j == i : Nat}, a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
@@ -207,7 +195,7 @@ def nil.plain(-v: Fl.Val, ev: {v == Fl.Val.nil{} : Fl.Val}) -> R.True(Re.Imm.is_
 # Captured values
 # ---------------
 
-def loc.done(+x: Cd.Val, +Y: Cd.Val, +rest: List<&2, Ps.Lv>, +i: Nat, +j: Nat, -n: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, d: R.Is(D.Val.den(E, env), ys), a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
+def loc.done(+x: Cd.Val, +Y: Cd.Val, +rest: List<&2, Ps.Lv>, +i: Nat, +j: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, d: R.Is(D.Val.den(E, env), ys), a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
   h: R.P2(R.True(D.Val.fits(0n, x)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys)))), k: R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys))) -> Re.Lvs.are(rest, E, env, Y)) ->
   Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Cd.Val.con{x, Y}):
   (f, g) = h
@@ -232,7 +220,7 @@ def caught.are(xs: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Va
       +r = D.Rho.of(ys)
       +f = {fit.first(drop(i, ys), 0n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(0n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
       Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Z), X, e,
-        x => Y => a => b => loc.done(x, Y, rest, i, j, 0n, E, env, ys, d, a, loc.step(0n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f), g => caught.are(rest, 1n+i, E, env, ys, Y, d, g, k, b)))
+        x => Y => a => b => loc.done(x, Y, rest, i, j, E, env, ys, d, a, loc.step(0n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f), g => caught.are(rest, 1n+i, E, env, ys, Y, d, g, k, b)))
     case Con{Ps.Lv.term{Fl.Atom.imm{+v}}, +rest}:
       ((hp, ht), +k) = hc
       Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.imm{v}}, rest}, E, env, Z), X, e,

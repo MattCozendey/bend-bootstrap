@@ -18,6 +18,7 @@ import ./solver_part.bend as Pt
 import ./solver_reach.bend as Re
 import ./solver_rest.bend as R
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The price is fair
 # =================
@@ -28,77 +29,77 @@ import ./ctx.bend as Ctx
 # The bodies that the book gives
 # ------------------------------
 
-def kept_two(+T: Bk.Term, +v: Bk.Term, +ks: Ctx.Names(), +rest: Bool, +h: Ctx.Is(Bool.and(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), rest))) -> Sp.And<Ctx.Is(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))), Ctx.Is(rest)>:
+def kept_two(+T: Bk.Term, +v: Bk.Term, +ks: Ctx.Names(), +rest: Bool, +h: Bo.True(Bool.and(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), rest))) -> Sp.And<Bo.True(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))), Bo.True(rest)>:
   Sp.And{K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), rest, h), K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), rest, h)}
 
 # one def of the book: its terms are in ks when it is in ks, and so are the others
-def head(b: Bool, +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +kept: Ctx.Defs(), +ks: Ctx.Names(), h: Ctx.Is(Sl.Defs.within(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, kept), ks))) -> Sp.And<Ctx.Is(Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), Ctx.Is(Sl.Defs.within(kept, ks))>:
+def head(b: Bool, +n: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +kept: Ctx.Defs(), +ks: Ctx.Names(), h: Bo.True(Sl.Defs.within(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, kept), ks))) -> Sp.And<Bo.True(Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), Bo.True(Sl.Defs.within(kept, ks))>:
   match b:
     case True{}:
       kept_two(T, v, ks, Sl.Defs.within(kept, ks), h)
     case False{}:
       Sp.And{{==}, h}
 
-def has_same(b: Bool, -A: Bool, h: Ctx.Is(Bool.or(Bool.not(b), A)), hk: Ctx.Is(b)) -> Ctx.Is(A):
+def has_same(b: Bool, -A: Bool, h: Bo.True(Bool.or(Bool.not(b), A)), hk: Bo.True(b)) -> Bo.True(A):
   match b:
     case True{}:
       h
     case False{}:
-      K.ff(Ctx.Is(A), hk)
+      K.ff(Bo.True(A), hk)
 
-def pick_if(b: Bool, +n: Ctx.Name(), +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -rest: Ctx.Defs(), +ks: Ctx.Names(), +e: {Sd.Name.is_eq(n, k) == b : Bool}, hk: Ctx.Is(Th.Names.has(ks, k)), h: Ctx.Is(Bool.or(Bool.not(Th.Names.has(ks, n)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), go: Ctx.Is(Sl.Term.within(V.Given.body(Ev.Book.get(rest, k)), ks))) ->
-  Ctx.Is(Sl.Term.within(V.Given.body(Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k))), ks)):
+def pick_if(b: Bool, +n: Ctx.Name(), +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -rest: Ctx.Defs(), +ks: Ctx.Names(), +e: {Sd.Name.is_eq(n, k) == b : Bool}, hk: Bo.True(Th.Names.has(ks, k)), h: Bo.True(Bool.or(Bool.not(Th.Names.has(ks, n)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), go: Bo.True(Sl.Term.within(V.Given.body(Ev.Book.get(rest, k)), ks))) ->
+  Bo.True(Sl.Term.within(V.Given.body(Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k))), ks)):
   match b:
     case True{}:
-      K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), has_same(Th.Names.has(ks, n), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), h, (%Equal.sym(Ctx.Name(), n, k, Np.name.eq(n, k, e)) : Ctx.Is(Th.Names.has(ks, _)); hk)))
+      K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), has_same(Th.Names.has(ks, n), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), h, (%Equal.sym(Ctx.Name(), n, k, Np.name.eq(n, k, e)) : Bo.True(Th.Names.has(ks, _)); hk)))
     case False{}:
       go
 
-def get_two(+n: Ctx.Name(), +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -rest: Ctx.Defs(), +ks: Ctx.Names(), hk: Ctx.Is(Th.Names.has(ks, k)), x: Sp.And<Ctx.Is(Bool.or(Bool.not(Th.Names.has(ks, n)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), Ctx.Is(Sl.Defs.within(D.Defs.keep(rest, ks), ks))>,
-  go: Ctx.Is(Sl.Defs.within(D.Defs.keep(rest, ks), ks)) -> Ctx.Is(Sl.Term.within(V.Given.body(Ev.Book.get(rest, k)), ks))) -> Ctx.Is(Sl.Term.within(V.Given.body(Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(rest, k))), ks)):
+def get_two(+n: Ctx.Name(), +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -rest: Ctx.Defs(), +ks: Ctx.Names(), hk: Bo.True(Th.Names.has(ks, k)), x: Sp.And<Bo.True(Bool.or(Bool.not(Th.Names.has(ks, n)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), Bo.True(Sl.Defs.within(D.Defs.keep(rest, ks), ks))>,
+  go: Bo.True(Sl.Defs.within(D.Defs.keep(rest, ks), ks)) -> Bo.True(Sl.Term.within(V.Given.body(Ev.Book.get(rest, k)), ks))) -> Bo.True(Sl.Term.within(V.Given.body(Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(rest, k))), ks)):
   match x:
     case Sp.And{a, b}:
       pick_if(Sd.Name.is_eq(n, k), n, k, T, v, o, rest, ks, {==}, hk, a, go(b))
 
-def get_in(ds: Ctx.Defs(), +ks: Ctx.Names(), +k: Ctx.Name(), +hk: Ctx.Is(Th.Names.has(ks, k)), h: Ctx.Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks))) -> Ctx.Is(Sl.Term.within(V.Given.body(Ev.Book.get(ds, k)), ks)):
+def get_in(ds: Ctx.Defs(), +ks: Ctx.Names(), +k: Ctx.Name(), +hk: Bo.True(Th.Names.has(ks, k)), h: Bo.True(Sl.Defs.within(D.Defs.keep(ds, ks), ks))) -> Bo.True(Sl.Term.within(V.Given.body(Ev.Book.get(ds, k)), ks)):
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       get_two(n, k, T, v, o, rest, ks, hk, head(Th.Names.has(ks, n), n, T, v, o, D.Defs.keep(rest, ks), ks, h), y => get_in(rest, ks, k, hk, y))
 
-def same_get(b: Bool, +n: Ctx.Name(), +k: Ctx.Name(), -x: Ctx.Name() -> Bk.Term, -y: Bk.Term, +ks: Ctx.Names(), e: {Sd.Name.is_eq(n, k) == b : Bool}, hx: Ctx.Is(Sl.Term.within(x(k), ks)), hy: Ctx.Is(Sl.Term.within(y, ks))) -> Ctx.Is(Sl.Term.within(D.World.body.if(b, x(n), y), ks)):
+def same_get(b: Bool, +n: Ctx.Name(), +k: Ctx.Name(), -x: Ctx.Name() -> Bk.Term, -y: Bk.Term, +ks: Ctx.Names(), e: {Sd.Name.is_eq(n, k) == b : Bool}, hx: Bo.True(Sl.Term.within(x(k), ks)), hy: Bo.True(Sl.Term.within(y, ks))) -> Bo.True(Sl.Term.within(D.World.body.if(b, x(n), y), ks)):
   match b:
     case True{}:
-      %Equal.sym(Ctx.Name(), n, k, Np.name.eq(n, k, e)) : Ctx.Is(Sl.Term.within(x(_), ks))
+      %Equal.sym(Ctx.Name(), n, k, Np.name.eq(n, k, e)) : Bo.True(Sl.Term.within(x(_), ks))
       hx
     case False{}:
       hy
 
 # the body that a hole gets is one of the book
-def body_in(open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +k: Ctx.Name(), +v: Bk.Term, +hk: Ctx.Is(Th.Names.has(ks, k)), +h: Ctx.Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), hv: Ctx.Is(Sl.Term.within(v, ks))) -> Ctx.Is(Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks)):
+def body_in(open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +k: Ctx.Name(), +v: Bk.Term, +hk: Bo.True(Th.Names.has(ks, k)), +h: Bo.True(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), hv: Bo.True(Sl.Term.within(v, ks))) -> Bo.True(Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks)):
   match open:
     case Nil{}:
       hv
     case Con{+n, +rest}:
       same_get(Sd.Name.is_eq(n, k), n, k, j => V.Given.body(Ev.Book.get(ds, j)), D.World.body(rest, V.World.given(rest, ds), k, v), ks, {==}, get_in(ds, ks, k, hk, h), body_in(rest, ds, ks, k, v, hk, h, hv))
 
-def fill_if(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +e: {Th.Names.has(ks, k) == b : Bool}, +h: Ctx.Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), +hd: Ctx.Is(Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))))) ->
-  Ctx.Is(Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks)))):
+def fill_if(b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +e: {Th.Names.has(ks, k) == b : Bool}, +h: Bo.True(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), +hd: Bo.True(Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))))) ->
+  Bo.True(Bool.or(Bool.not(b), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks)))):
   match b:
     case False{}:
       {==}
     case True{}:
       K.and.i(Sl.Term.within(T, ks), Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks), K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), hd), body_in(open, ds, ks, k, v, e, h, K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), hd)))
 
-def fill_two(+k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Ctx.Defs(), +open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +h: Ctx.Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), x: Sp.And<Ctx.Is(Bool.or(Bool.not(Th.Names.has(ks, k)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), Ctx.Is(Sl.Defs.within(D.Defs.keep(rest, ks), ks))>,
-  go: Ctx.Is(Sl.Defs.within(D.Defs.keep(rest, ks), ks)) -> Ctx.Is(R.Closed(D.Defs.fill(rest, open, V.World.given(open, ds)), ks, ks))) -> Ctx.Is(Bool.and(Bool.or(Bool.not(Th.Names.has(ks, k)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks))), R.Closed(D.Defs.fill(rest, open, V.World.given(open, ds)), ks, ks))):
+def fill_two(+k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Ctx.Defs(), +open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +h: Bo.True(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), x: Sp.And<Bo.True(Bool.or(Bool.not(Th.Names.has(ks, k)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)))), Bo.True(Sl.Defs.within(D.Defs.keep(rest, ks), ks))>,
+  go: Bo.True(Sl.Defs.within(D.Defs.keep(rest, ks), ks)) -> Bo.True(R.Closed(D.Defs.fill(rest, open, V.World.given(open, ds)), ks, ks))) -> Bo.True(Bool.and(Bool.or(Bool.not(Th.Names.has(ks, k)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks))), R.Closed(D.Defs.fill(rest, open, V.World.given(open, ds)), ks, ks))):
   match x:
     case Sp.And{a, b}:
       K.and.i(Bool.or(Bool.not(Th.Names.has(ks, k)), Bool.and(Sl.Term.within(T, ks), Sl.Term.within(D.World.body(open, V.World.given(open, ds), k, v), ks))), R.Closed(D.Defs.fill(rest, open, V.World.given(open, ds)), ks, ks), fill_if(Th.Names.has(ks, k), k, T, v, open, ds, ks, {==}, h, a), go(b))
 
 # a closed part of the book is closed in that world too
-def fill_closed(xs: Ctx.Defs(), +open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +h: Ctx.Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), hx: Ctx.Is(Sl.Defs.within(D.Defs.keep(xs, ks), ks))) -> Ctx.Is(R.Closed(D.Defs.fill(xs, open, V.World.given(open, ds)), ks, ks)):
+def fill_closed(xs: Ctx.Defs(), +open: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +h: Bo.True(Sl.Defs.within(D.Defs.keep(ds, ks), ks)), hx: Bo.True(Sl.Defs.within(D.Defs.keep(xs, ks), ks))) -> Bo.True(R.Closed(D.Defs.fill(xs, open, V.World.given(open, ds)), ks, ks)):
   match xs:
     case Nil{}:
       {==}
@@ -136,7 +137,7 @@ def price_low(t: V.Tried, +ks: Ctx.Names(), +open: Ctx.Names()) -> Go.Le(Wo.Pric
       K.le.trans(V.Runs.least(rs, 0n, ks, c, open, Wo.Own(x, ps, os, ks)), Wo.Own(x, ps, os, ks), V.Part.size(c), least_low(rs, 0n, ks, c, open, Wo.Own(x, ps, os, ks)), size_low(c, V.Part.known(0n, ps, os, c)))
 
 # ks: the names that the question asks for. js: a closed part of the book that has them
-def fair(+book: Ctx.Defs(), +open: Ctx.Names(), +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(open, book) : List<&2, Bk.Term>}, sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, V.Tried.world(t))>, +ks: Ctx.Names(), +js: Ctx.Names(), hk: O.In(ks, js), +hc: Ctx.Is(Sl.Defs.within(D.Defs.keep(book, js), js))) ->
+def fair(+book: Ctx.Defs(), +open: Ctx.Names(), +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(open, book) : Ctx.Terms()}, sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, V.Tried.world(t))>, +ks: Ctx.Names(), +js: Ctx.Names(), hk: O.In(ks, js), +hc: Bo.True(Sl.Defs.within(D.Defs.keep(book, js), js))) ->
   Go.Le(Wo.Price(ks, open, t), List.length(&2, Bk.Def, D.Defs.keep(book, js))):
   +x = V.Tried.x(t)
   +w = V.World.given(open, book)

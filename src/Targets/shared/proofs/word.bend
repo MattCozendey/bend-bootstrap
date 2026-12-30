@@ -5,6 +5,7 @@
 # Wo.Kind.word(m) bounds, Nt.Special.of specification, and HiShape extractors.
 
 import Base
+import ../../../Shared/proofs/divide.bend as Dv
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/word.bend as W
@@ -45,10 +46,6 @@ def Pad24(wk: Word(24n)) -> Word(32n):
 def Pad4(w: Word(4n)) -> Word(32n):
   W.cat(4n, 28n, w, Word.zero(28n))
 
-def u32.as_from(+x: U32) -> {x == U32{N.from(32n, U32.to_nat(x))} : U32}:
-  %U321.back(x) : {_ == U32{N.from(32n, U32.to_nat(x))} : U32}
-  N.u32.from(U32.to_nat(x))
-
 def from.pad(+n: Nat, +m: Nat, +k: Nat, +h: {N.fits(n, k) == True{} : Bool}) ->
   {N.from(Nat.add(n, m), k) == W.cat(n, m, N.from(n, k), Word.zero(m)) : Word(Nat.add(n, m))}:
   %N.pad(k, n, m, h) : {_ == W.cat(n, m, N.from(n, k), Word.zero(m)) : Word(Nat.add(n, m))}
@@ -88,11 +85,11 @@ def high.cat7(+wk: Word(25n), +wf: Word(7n)) -> {Wo.High(U32{Pad25(wk)}, U32{Pad
   {==}
 
 def u32.pad7(+x: U32, +h: {N.fits(7n, U32.to_nat(x)) == True{} : Bool}) -> {x == U32{Pad7(N.from(7n, U32.to_nat(x)))} : U32}:
-  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, u32.as_from(x)) : {_ == U32{Pad7(N.from(7n, U32.to_nat(x)))} : U32}
+  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, Dv.U32.nat(x)) : {_ == U32{Pad7(N.from(7n, U32.to_nat(x)))} : U32}
   Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, U32.to_nat(x)), Pad7(N.from(7n, U32.to_nat(x))), from.pad(7n, 25n, U32.to_nat(x), h))
 
 def u32.pad25(+x: U32, +h: {N.fits(25n, U32.to_nat(x)) == True{} : Bool}) -> {x == U32{Pad25(N.from(25n, U32.to_nat(x)))} : U32}:
-  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, u32.as_from(x)) : {_ == U32{Pad25(N.from(25n, U32.to_nat(x)))} : U32}
+  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, Dv.U32.nat(x)) : {_ == U32{Pad25(N.from(25n, U32.to_nat(x)))} : U32}
   Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, U32.to_nat(x)), Pad25(N.from(25n, U32.to_nat(x))), from.pad(25n, 7n, U32.to_nat(x), h))
 
 def u32.pad4(+m: Nat, +hm: {N.fits(4n, m) == True{} : Bool}) -> {U32.from_nat(m) == U32{Pad4(N.from(4n, m))} : U32}:
@@ -420,8 +417,8 @@ def nat.sub.le.self(+a: Nat, +k: Nat, hle: {Nat.is_le(a, k) == True{} : Bool}) -
 
 def u32.sub.to_nat(+k: U32, +a: U32, +h: {U32.is_le(a, k) == True{} : Bool}) -> {U32.to_nat(U32.sub(k, a)) == Nat.sub(U32.to_nat(k), U32.to_nat(a)) : Nat}:
   +hle = Q.le.nat(a, k, h)
-  %Equal.sym(U32, k, U32{N.from(32n, U32.to_nat(k))}, u32.as_from(k)) : {U32.to_nat(U32.sub(_, a)) == Nat.sub(U32.to_nat(k), U32.to_nat(a)) : Nat}
-  %Equal.sym(U32, a, U32{N.from(32n, U32.to_nat(a))}, u32.as_from(a)) : {U32.to_nat(U32.sub(U32{N.from(32n, U32.to_nat(k))}, _)) == Nat.sub(U32.to_nat(k), U32.to_nat(a)) : Nat}
+  %Equal.sym(U32, k, U32{N.from(32n, U32.to_nat(k))}, Dv.U32.nat(k)) : {U32.to_nat(U32.sub(_, a)) == Nat.sub(U32.to_nat(k), U32.to_nat(a)) : Nat}
+  %Equal.sym(U32, a, U32{N.from(32n, U32.to_nat(a))}, Dv.U32.nat(a)) : {U32.to_nat(U32.sub(U32{N.from(32n, U32.to_nat(k))}, _)) == Nat.sub(U32.to_nat(k), U32.to_nat(a)) : Nat}
   %Equal.sym(Word(32n), Word.sub(32n, N.from(32n, U32.to_nat(k)), N.from(32n, U32.to_nat(a))), N.from(32n, Nat.sub(U32.to_nat(k), U32.to_nat(a))), N.sub.le(U32.to_nat(k), U32.to_nat(a), 32n, hle)) :
     {U32.to_nat(U32{_}) == Nat.sub(U32.to_nat(k), U32.to_nat(a)) : Nat}
   N.fits.eq(32n, Nat.sub(U32.to_nat(k), U32.to_nat(a)), N.fits.le(32n, Nat.sub(U32.to_nat(k), U32.to_nat(a)), U32.to_nat(k), nat.sub.le.self(U32.to_nat(a), U32.to_nat(k), hle), Do.fits.u32(k)))
@@ -1371,4 +1368,3 @@ def fit.some_ok(ok: Bool, -w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(ok, 
   match ok h:
     case True{} _: {==}
     case False{} h0: h0
-

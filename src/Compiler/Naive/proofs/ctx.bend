@@ -2,6 +2,7 @@
 # ================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ./kit.bend as K
@@ -303,7 +304,7 @@ def plug.no.go(c: C, +ds: List<&2, Bk.Def>, +t: Bk.Term, +h: COk(c, ds), +e: {El
         hl, E.vl.none(ds, f, hf), hf, e, v),
        (%Equal.sym(Bool, El.Eval.vals(ds, t, False{}), False{}, v) : {Bool.and(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), _)), El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, t}))) == False{} : Bool};
         (%Equal.sym(Bool, El.Quan.live(q), True{}, hl) : {Bool.and(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(_), False{})), El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, t}))) == False{} : Bool};
-         (%Equal.sym(Bool, Bool.and(El.Eval.vals(ds, f, True{}), False{}), False{}, E.and.f(El.Eval.vals(ds, f, True{}))) : {Bool.and(_, El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, t}))) == False{} : Bool}; {==}
+         (%Equal.sym(Bool, Bool.and(El.Eval.vals(ds, f, True{}), False{}), False{}, Kt.and.f(El.Eval.vals(ds, f, True{}))) : {Bool.and(_, El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, t}))) == False{} : Bool}; {==}
           : {Bool.and(Bool.and(El.Eval.vals(ds, f, True{}), False{}), El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, t}))) == False{} : Bool})
          : {Bool.and(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), False{})), El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, t}))) == False{} : Bool})
          : {El.Eval.vals(ds, Bk.Term.App{q, f, t}, False{}) == False{} : Bool}))
@@ -314,7 +315,7 @@ def plug.no.go(c: C, +ds: List<&2, Bk.Def>, +t: Bk.Term, +h: COk(c, ds), +e: {El
     case C.tupa{+q, +a}:
       (no.tupa(q, ds, a, t, h, e),
        (%Equal.sym(Bool, El.Eval.vals(ds, t, False{}), False{}, v) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, a, False{})), _) == False{} : Bool};
-        E.and.f(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, a, False{}))) : {El.Eval.vals(ds, Bk.Term.Tup{q, a, t}, False{}) == False{} : Bool}))
+        Kt.and.f(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, a, False{}))) : {El.Eval.vals(ds, Bk.Term.Tup{q, a, t}, False{}) == False{} : Bool}))
     case C.rwt{P, f}:
       ((%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, t), None{}, e) : {El.Eval.step.rwt(t, P, f, _, El.Eval.vals(ds, t, False{})) == None{} : Maybe<Bk.Term>};
         (%Equal.sym(Bool, El.Eval.vals(ds, t, False{}), False{}, v) : {El.Eval.step.rwt(t, P, f, None{}, _) == None{} : Maybe<Bk.Term>}; {==}

@@ -9,6 +9,7 @@ import Base
 import ../../../../Book/impl.bend as Bk
 import ../../shared/bytes.bend as By
 import ../../../../Shared/proofs/num.bend as Nw
+import ../../../../Shared/proofs/kit.bend as K1
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
@@ -167,7 +168,7 @@ def made.sized(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Ob.Obj, e: 
       %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Swb.obj.blocks(~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, e)) : So.Bodies.sized(Lk.Obj.bodies(_))
       So.bodies.sized(Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), So.of.sized(Sl.Home.funs(Bp.Def.blocks(kn, s, d))))
     case None{}:
-      Swb.none.some(Ob.Obj, So.Bodies.sized(Lk.Obj.bodies(o)), o, e)
+      K1.none.some(Ob.Obj, So.Bodies.sized(Lk.Obj.bodies(o)), o, e)
 
 def items.sized(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nu.Part>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -ss: List<&2, Nt.Home>, h: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g)), g: So.Parts.sized(r)) -> So.Parts.sized(Wb.Items.parts(qs, r)):
   match qs:

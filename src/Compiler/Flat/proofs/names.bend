@@ -6,13 +6,12 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Shared/shared.bend as Sd
-import ../../Prims/proofs/kit.bend as Pk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
@@ -40,28 +39,6 @@ def Is(r: Fa.Flat, +h: Nt.Home, +m: Nat) -> Data:
     case Fa.Flat{_, bs, u}:
       Down(bs, h, m, u)
 
-# Names
-# -----
-
-def side.refl(s: Nt.Side) -> Ok(Nt.Side.is_eq(s, s)):
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
-
-def fn.def(+s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat) -> Ok(Nt.Fn.is_eq(Nt.Fn.def{s, k, u}, Nt.Fn.def{s, k, u})):
-  K.and.i(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(u, u), K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), side.refl(s), Pk.name.refl(k)), K.eq.refl(u))
-
-def fn.refl(h: Nt.Home, +u: Nat) -> Ok(Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, u))):
-  match h:
-    case Nt.Home.rt{}:
-      K.eq.refl(u)
-    case Nt.Home.def{+s, +k}:
-      fn.def(s, k, u)
-
 # The parts of Code.flat
 # ----------------------
 
@@ -85,7 +62,7 @@ def block.is(r: Fa.Flat, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, w: Fl.Way, n: Nat, 
   g: @+f: Nt.Fn -> @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> Is(next(f, bs, u), h, m)) -> Is(Fa.Flat.block(r, Fa.Place{h, ns}, w, n, next), h, m):
   match r:
     case Fa.Flat{+c, +bs, +u}:
-      g(Nt.Home.fn(h, u), Con{Fl.Block{Nt.Home.fn(h, u), w, n, c}, bs}, 1n+u, (fn.refl(h, u), x))
+      g(Nt.Home.fn(h, u), Con{Fl.Block{Nt.Home.fn(h, u), w, n, c}, bs}, 1n+u, (Same.fn.refl(Nt.Home.fn(h, u)), x))
 
 def push.is(r: Fa.Caps, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, -m: Nat,
   x: @+as: List<&2, Fl.Atom> -> @+n: Nat -> Is(body(as, n), h, m), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> Is(rest(bs, u), h, m)) -> Is(Fa.Flat.push(r, Fa.Place{h, ns}, body, rest), h, m):
@@ -246,16 +223,16 @@ def tree.is(r: Fa.Flat, +k: List<&2, Word(8n)>, x: Is(r, Nt.Home.def{Nt.Side.tre
       +b = {Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}} : Fl.Block}
       +bs3 = {Con{b, new} : List<&2, Fl.Block>}
       +bs2 = {Con{Fa.Block.pap(k, True{}), bs3} : List<&2, Fl.Block>}
-      con.is(Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, c}, Con{Fa.Block.pap(k, False{}), bs2}, h, 0n, fn.def(Nt.Side.tree{}, k, 0n),
-        con.is(Fa.Block.pap(k, False{}), bs2, h, 1n, fn.def(Nt.Side.tree{}, k, 1n), con.is(Fa.Block.pap(k, True{}), bs3, h, 2n, fn.def(Nt.Side.tree{}, k, 2n),
-          con.is(b, new, h, 3n, fn.def(Nt.Side.tree{}, k, 3n), rev.is(bs, Nil{}, h, 4n, u, x, {==})))))
+      con.is(Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, c}, Con{Fa.Block.pap(k, False{}), bs2}, h, 0n, Same.fn.refl(Nt.Fn.def{Nt.Side.tree{}, k, 0n}),
+        con.is(Fa.Block.pap(k, False{}), bs2, h, 1n, Same.fn.refl(Nt.Fn.def{Nt.Side.tree{}, k, 1n}), con.is(Fa.Block.pap(k, True{}), bs3, h, 2n, Same.fn.refl(Nt.Fn.def{Nt.Side.tree{}, k, 2n}),
+          con.is(b, new, h, 3n, Same.fn.refl(Nt.Fn.def{Nt.Side.tree{}, k, 3n}), rev.is(bs, Nil{}, h, 4n, u, x, {==})))))
 
 def values.is(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>) -> Ok(Fs.Blocks.are_of(Fa.Vals.blocks(ds, k, i, all), Nt.Home.def{Nt.Side.value{}, k}, i)):
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      con.is(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)}, Fa.Vals.blocks(rest, k, 1n+i, all), Nt.Home.def{Nt.Side.value{}, k}, i, fn.def(Nt.Side.value{}, k, i), values.is(rest, k, 1n+i, all))
+      con.is(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)}, Fa.Vals.blocks(rest, k, 1n+i, all), Nt.Home.def{Nt.Side.value{}, k}, i, Same.fn.refl(Nt.Fn.def{Nt.Side.value{}, k, i}), values.is(rest, k, 1n+i, all))
 
 # Defs
 # ----
@@ -264,11 +241,11 @@ def side.is(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -
   match s d:
     case Nt.Side.call{} Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
-      con.is(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)}, Nil{}, Nt.Home.def{Nt.Side.call{}, k}, 0n, fn.def(Nt.Side.call{}, k, 0n), {==})
+      con.is(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)}, Nil{}, Nt.Home.def{Nt.Side.call{}, k}, 0n, Same.fn.refl(Nt.Fn.def{Nt.Side.call{}, k, 0n}), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       +h = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])
-      run.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, h, 0n, flat.is(c, h, ns, env, 0n, Nil{}, 1n, 1n, {==}), fn.def(Nt.Side.call{}, k, 0n))
+      run.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, h, 0n, flat.is(c, h, ns, env, 0n, Nil{}, 1n, 1n, {==}), Same.fn.refl(Nt.Fn.def{Nt.Side.call{}, k, 0n}))
     case Nt.Side.value{} Cd.Def.fun{+k, _, _}:
       values.is(ds, k, 0n, ds)
     case Nt.Side.value{} Cd.Def.run{+k, _}:

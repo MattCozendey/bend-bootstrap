@@ -24,6 +24,7 @@ import ./solver_laws_st.bend as Lst
 import ./solver_adds.bend as Ad
 import ./solver_core.bend as Co
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Law.Takes: a new session takes a search over
 # ============================================
@@ -47,13 +48,13 @@ def stays_idle(+c: V.Compiled, +qs: List<&2, D.Question>, +again: Bool, -st: V.S
   Equal.cong(V.Paid & V.Stay, V.Stay, z => Pair.snd(V.Paid, V.Stay, z), V.Compiled.work(c, 0, qs, again, st), (V.Paid{c, 0}, st), idle(c, qs, again, st))
 
 # the page of the new session with the fuel, from s3 that is near the instance s2 of the last one, with the same core that stays
-def goes_at(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +over: Nm.Trie<Bool>, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +tt: Sp.Tried.Ok(i, t), +w1: Ad.Wld(i, t), +s3: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, -next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
-  +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)), f3: Al.Fit<i, s3>, nr: U.Near(Al.Comp(i, over, t, more, turns), s3),
+def goes_at(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +over: Ctx.Marks(), +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +tt: Sp.Tried.Ok(i, t), +w1: Ad.Wld(i, t), +s3: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, -next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
+  +cm: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)), f3: Al.Fit<i, s3>, nr: U.Near(Al.Comp(i, over, t, more, turns), s3),
   h: Ad.HasNext(~X, ~ops, P.After(X, P.Work(~X, ~ops, Pair.fst(V.Paid, V.Stay, Ad.Of(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)), i, over, more, turns, b)), held, batch, True{}), batch, left, next, True{}, l1, Pair.snd(V.Paid, V.Stay, Ad.Of(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)), i, over, more, turns, b))), q, n)) ->
   Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held, Ad.S0(cm, pk, i)}, b, l3), q, n):
   +d = Al.Comp(i, over, G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), more, turns)
   +u = U32.min(U32.from_nat(Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))), b)
-  +hy : Ctx.Is(Nat.is_le(Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), U32.to_nat(b))) = Br.all_least(U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), Ad.S0(cm, pk, i))
+  +hy : Bo.True(Nat.is_le(Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), U32.to_nat(b))) = Br.all_least(U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), Ad.S0(cm, pk, i))
   +oy : Sp.Tried.Ok(i, G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))) = (%Ad.worked_is(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))) : Wk.Worked.Ok(i, _); Ad.w_ok(i, t, Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)), Ad.went(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i), tt, Ad.ok_at(cm, pk, i, closed, read, fi), w1)))
   +cp = {Ad.Copy{pk, closed, Lst.Copy{cm, {==}, read}, fi} : Ad.Copy<Ad.S0(cm, pk, i), i>}
   h2 : Ad.HasNext(~X, ~ops, P.After(X, P.Work(~X, ~ops, Pair.fst(V.Paid, V.Stay, Ad.Of((V.Worked{Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))}, Ad.Snd(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), i, over, more, turns, b)), held, batch, True{}), batch, left, next, True{}, l1, Pair.snd(V.Paid, V.Stay, Ad.Of((V.Worked{Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))}, Ad.Snd(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), i, over, more, turns, b))), q, n) = (%Ad.pair_of(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))) : Ad.HasNext(~X, ~ops, P.After(X, P.Work(~X, ~ops, Pair.fst(V.Paid, V.Stay, Ad.Of(_, i, over, more, turns, b)), held, batch, True{}), batch, left, next, True{}, l1, Pair.snd(V.Paid, V.Stay, Ad.Of(_, i, over, more, turns, b))), q, n); h)
@@ -63,7 +64,7 @@ def goes_at(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +over: Nm.Trie<Bool
     (%Ad.all_run(~X, ~ops, U32.to_nat(u), d, held, batch, u, {==}) : Ad.HasNext(~X, ~ops, P.After(X, _, batch, left, next, True{}, l1, Ad.Snd(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), q, n); h2), batch, 0n)
 
 def goes_fit(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +s2: V.Compiled, +w2: Ad.Wld(i, Al.Compiled.t(s2)), f: Al.Fit<i, s2>, +s3: V.Compiled, f3: Al.Fit<i, s3>, nr: U.Near(s2, s3), held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
-  +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)),
+  +cm: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)),
   h: Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, F.Session{V.Session{s2, batch, left, next, True{}}, held, Ad.S0(cm, pk, i)}, b, l1), q, n)) ->
   Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held, Ad.S0(cm, pk, i)}, b, l3), q, n):
   match f:
@@ -74,7 +75,7 @@ def goes_fit(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +s2: V.Compiled, +
          %P.paged(~X, ~ops, s2, held, batch, left, next, True{}, b, l1, Ad.S0(cm, pk, i)) : Ad.HasNext(~X, ~ops, _, q, n); h))
 
 def goes(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +s2: V.Compiled, +r2: Sp.Represents(s2, i), +s3: V.Compiled, f3: Al.Fit<i, s3>, nr: U.Near(s2, s3), held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
-  +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)),
+  +cm: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)),
   h: Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, F.Session{V.Session{s2, batch, left, next, True{}}, held, Ad.S0(cm, pk, i)}, b, l1), q, n)) ->
   Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held, Ad.S0(cm, pk, i)}, b, l3), q, n):
   goes_fit(~X, ~ops, i, s2, Ad.rep_world(i, s2, r2), Al.fit_of(i, s2, r2), s3, f3, nr, held, batch, left, next, b, l1, l3, q, n, k, cm, pk, closed, read, fi, h)
@@ -93,7 +94,7 @@ def New(~X: Type, ~ops: Ops.Proposer<X>, d: F.Kept<X>, batch: List<&2, D.Questio
   Sl.Takes.Next(Ops.solver(~X, ~ops), Ops.Solver.page(~X, ~ops, F.Solver.start(~X, d, batch, implied), 0, l2), s => Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, s, b, l3), q, n))
 
 def took_at(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +s2: V.Compiled, +r2: Sp.Represents(s2, i), held: Held(X), +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, +left: List<&2, D.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
-  +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)),
+  +cm: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)),
   h: Ad.HasNext(~X, ~ops, Ops.Solver.page(~X, ~ops, F.Session{V.Session{s2, batch, left, next, True{}}, held, Ad.S0(cm, pk, i)}, b, l1), q, n)) -> New(~X, ~ops, F.Kept{s2, held, Ad.S0(cm, pk, i)}, batch, implied, b, l2, l3, q, n):
   match l2:
     case Contract.Limits{+m, +w, +cs, +ks}:
@@ -137,7 +138,7 @@ def ends(~X: Type, ~ops: Ops.Proposer<X>, rest: List<&2, D.Question>, again: Boo
       e => K.ft(Then(~X, ~ops, F.Session{V.Session{s2, batch, Con{x, more}, next, False{}}, held, st}, batch, implied, b, l1, l2, l3, q, n), Equal.sym(Bool, False{}, True{}, e))
 
 def takes_at(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), held: Held(X), +asked: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +a: U32, +b: U32, +l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, -implied: Contract.ImpliedVerdict, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
-  +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i))) ->
+  +cm: Maybe<&2, Lst.Cmds()>, +pk: Ctx.Names(), +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i))) ->
   Sl.Takes.Next(Ops.solver(~X, ~ops), Ops.Solver.page(~X, ~ops, F.Session{V.Session{c, asked, left, next, again}, held, Ad.S0(cm, pk, i)}, a, l0), s => Then(~X, ~ops, s, asked, implied, b, l1, l2, l3, q, n)):
   match l0:
     case Contract.Limits{+m, +w, +cs, +ks}:

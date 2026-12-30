@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -104,17 +105,17 @@ def places.down(ps: List<&2, Sp.Spot>, +hi: Nat, +qs: List<&2, Sp.Spot>, +rest: 
 def Slid(+n: Nat, +x: Nat, +lo: Nat, +at: Nat, +m: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   Nt.Mem.put(Sl.Shift.words(x, at, Hp.Mem.words(n, m, at)), m, lo)
 
-def shift.len(ws: List<&2, Nt.Wd>, +x: Nat, +to: Nat) -> {List.length(&2, Nt.Wd, Sl.Shift.words(x, to, ws)) == List.length(&2, Nt.Wd, ws) : Nat}:
+def shift.len(ws: List<&2, Nt.Wd>, +x: Nat, +to: Nat) -> {Nv.Wds.length(Sl.Shift.words(x, to, ws)) == Nv.Wds.length(ws) : Nat}:
   match ws:
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, Nt.Wd, Sl.Shift.words(x, to, rest)), List.length(&2, Nt.Wd, rest), shift.len(rest, x, to))
+      Equal.cong(Nat, Nat, k => 1n+k, Nv.Wds.length(Sl.Shift.words(x, to, rest)), Nv.Wds.length(rest), shift.len(rest, x, to))
 
 def slid.words(+n: Nat, +x: Nat, +lo: Nat, +at: Nat, +m: List<&2, Nt.Wd>) -> {Hp.Mem.words(n, Slid(n, x, lo, at, m), lo) == Sl.Shift.words(x, at, Hp.Mem.words(n, m, at)) : List<&2, Nt.Wd>}:
   +ws = Hp.Mem.words(n, m, at)
   +vs = Sl.Shift.words(x, at, ws)
-  %Equal.trans(Nat, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, ws), n, shift.len(ws, x, at), Li.len.words(n, m, at)) : {Hp.Mem.words(_, Nt.Mem.put(vs, m, lo), lo) == vs : List<&2, Nt.Wd>}
+  %Equal.trans(Nat, Nv.Wds.length(vs), Nv.Wds.length(ws), n, shift.len(ws, x, at), Li.len.words(n, m, at)) : {Hp.Mem.words(_, Nt.Mem.put(vs, m, lo), lo) == vs : List<&2, Nt.Wd>}
   Hp.put.words(vs, m, lo)
 
 # all lists at at are now at lo; zs are all the words from at to top. The cells rest below lo
@@ -134,7 +135,7 @@ def slid.list(+xs: Sp.Tree, +zs: Sp.Tree, +x: Nat, +lo: Nat, +at: Nat, +top: Nat
   +fo = Yo.shut.out(rest, lo0, lo, at, top, top, shut, la, K.le.trans(lo, at, top, la, tt))
   +xl = {(%ex : Sp.Le(x, _); K.le.add(x, lo)) : Sp.Le(x, at)}
   +fq = fit.shift(ns, x, at, top, xl, K.le.trans(x, at, top, xl, tt), fit)
-  +keeps = Dn.keeps.wide(qs, rest, m, m3, Hp.put(m, Nil{}, rest, vs, lo, four, Unit{}, Sm.out.apart(rest, lo, lo, lo, Yo.shut.out(rest, lo0, lo, lo, lo, lo, shut, K.le.refl(lo), K.le.refl(lo)), lo, List.length(&2, Nt.Wd, vs), K.le.refl(lo))))
+  +keeps = Dn.keeps.wide(qs, rest, m, m3, Hp.put(m, Nil{}, rest, vs, lo, four, Unit{}, Sm.out.apart(rest, lo, lo, lo, Yo.shut.out(rest, lo0, lo, lo, lo, lo, shut, K.le.refl(lo), K.le.refl(lo)), lo, Nv.Wds.length(vs), K.le.refl(lo))))
   +mv = Dw.moves.of(n, n, x, at, top, sum, m, at, m3, lo, slid.words(n, x, lo, at, m), Dw.words.of(zs, x, at, top, m, ns, rest, at, fit, fo, fa, hz))
   +sim = {(fa, (fit, (fo, (places.down(ns, top, qs, rest, Nat.sub(at, x), Nat.sub(top, x), lo, lo, n, x, lo, at, top, m, m3, ex, sum, fit, K.le.refl(top), Kp.more.refl(qs), (fq, Yo.shut.out(rest, lo0, lo, lo, lo, lo, shut, K.le.refl(lo), K.le.refl(lo))), mv), keeps)))) : Sm.Sim(at, top, top, f, m, m3, ns, rest, cs)}
   Sm.sim.at(xs, at, top, top, f, m, m3, ns, rest, cs, sim, Sp.At.list{at}, Sp.At.list{lo}, W.moves.take(n, Sp.Tree.count(xs), at, top, f, m, at, m3, lo, le, mv), Yo.turn(xs, m, ns, rest, lo0, lo, top, fit.down(ns, lo, at, top, la, fit), shut, Sp.At.list{at}, hx))

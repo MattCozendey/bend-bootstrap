@@ -2,6 +2,7 @@
 # =========================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -189,7 +190,7 @@ def ap(t: Bool, q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: 
   ew: {S.mw(s) == S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)) : Nat}) -> S.Res<ds, kf, s>:
   match t q:
     case False{} +q0:
-      ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, False{}, q0, x, xs, ha, w, b0, k0, ea, et, ew, Pd.or.r(Cd.Quan.is_dead(q0), True{}, {==}))
+      ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, False{}, q0, x, xs, ha, w, b0, k0, ea, et, ew, Bo.or.r(Cd.Quan.is_dead(q0), True{}, {==}))
     case True{} Bk.Quan.Q0{}:
       ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, True{}, Bk.Quan.Q0{}, x, xs, ha, w, b0, k0, ea, et, ew, {==})
     case True{} Bk.Quan.Q1{}:
@@ -200,4 +201,3 @@ def ap(t: Bool, q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: 
 def r.app(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>, +ha: S.AOk(Con{Pd.AI{t, q, x}, xs}, t, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.app{t, q, x, xs}, fs}}>:
   ap(t, q, ds, kf, S.Cf.ret{g, Con{S.Fr.app{t, q, x, xs}, fs}}, fs, {==}, hf, g, hg, hw, x, xs, ha, K.rw2(Gh.val(Nv.Sigs.of(ds), g), Pd.plx(Nv.Sigs.of(ds), Con{Pd.AI{t, q, x}, xs}), S.kfs(Nv.Sigs.of(ds), fs, kf)),
     Bd.apply(fs, ds, kf, g, Con{Pd.AI{t, q, x}, xs}, hf, Wd.val(g, ds, Nv.Sigs.of(ds), hw), Bd.av.of(Con{Pd.AI{t, q, x}, xs}, t, ds, Nv.Sigs.of(ds), ha)), (0n, {==}), {==}, {==}, {==})
-

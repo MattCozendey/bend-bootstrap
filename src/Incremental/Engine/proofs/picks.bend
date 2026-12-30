@@ -5,6 +5,7 @@
 # then looks at the def itself, or at its objects. Here: what these tests say.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -15,7 +16,6 @@ import ../../../Shared/proofs/kit.bend as Kt
 import ../impl.bend as Eg
 import ../core.bend as Co
 import ./sets.bend as St
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/walk.bend as Wk
 
@@ -25,13 +25,6 @@ def Names() -> Data:
 # Misses
 # ------
 
-def and.no.r(a: Bool, -b: Bool, h: {b == False{} : Bool}) -> {Bool.and(a, b) == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
 def misses.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, i) == b : Bool}, n: {Bool.or(b, Eg.Names.has(rest, i)) == True{} : Bool}, h: {Eg.Picked.has(cs, i) == True{} : Bool},
   next: St.In(rest, i) -> {Eg.Picked.misses(rest, cs) == False{} : Bool}) -> {Eg.Picked.misses(Con{j, rest}, cs) == False{} : Bool}:
   match b:
@@ -40,7 +33,7 @@ def misses.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +
       %Equal.sym(Bool, Eg.Picked.has(cs, i), True{}, h) : {Bool.and(Bool.not(_), Eg.Picked.misses(rest, cs)) == False{} : Bool}
       {==}
     case False{}:
-      and.no.r(Bool.not(Eg.Picked.has(cs, j)), Eg.Picked.misses(rest, cs), next(n))
+      Bo.and.f.r(Bool.not(Eg.Picked.has(cs, j)), Eg.Picked.misses(rest, cs), next(n))
 
 # FACT: cs does not miss names one of which it has
 def misses.no(xs: Names(), +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(xs, i), +h: {Eg.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Picked.misses(xs, cs) == False{} : Bool}:
@@ -257,13 +250,13 @@ def entry.hit(e: Maybe<&2, Co.Entry<Ob.Obj>>, s: Nt.Side, +o: Wk.Out<Ob.Obj>, +c
   match e s:
     case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.call{}:
       %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, c, Some{o}, eo) : {three(_, v, t, cs) == True{} : Bool}
-      St.or.l(Bool.or(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs), St.or.l(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs), out.hit(o, cs, i, n, h)))
+      Bo.or.l(Bool.or(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs), Bo.or.l(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs), out.hit(o, cs, i, n, h)))
     case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.value{}:
       %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, v, Some{o}, eo) : {three(c, _, t, cs) == True{} : Bool}
-      St.or.l(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs)), Eg.Out.hit(t, cs), St.or.r(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h)))
+      Bo.or.l(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs)), Eg.Out.hit(t, cs), Bo.or.r(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h)))
     case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.tree{}:
       %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, t, Some{o}, eo) : {three(c, v, _, cs) == True{} : Bool}
-      St.or.r(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h))
+      Bo.or.r(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h))
     case None{} _:
       Kt.none.some(Wk.Out<Ob.Obj>, {False{} == True{} : Bool}, o, eo)
 
@@ -281,7 +274,7 @@ def hit.out(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: Lis
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      hit.other(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, Eg.Names.hit(rest, cs, es), k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), hit.out(rest, cs, es, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)))
+      hit.other(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, Eg.Names.hit(rest, cs, es), k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o), hit.out(rest, cs, es, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o)))
 
 def dropped.out(wide: Bool, +ks: Names(), +cs: Names(), +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Eg.Names.dropped(wide, ks, cs, es), k):
   match wide:

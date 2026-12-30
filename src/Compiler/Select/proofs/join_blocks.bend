@@ -7,11 +7,10 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Drive/proofs/name_eq.bend as Ne
 import ../../Drive/proofs/prog_find.bend as P
-import ../../Drive/proofs/prog_opt.bend as O
 import ../../Drive/proofs/run_blocks.bend as Bs
 import ../impl.bend as Sl
 import ./join_env.bend as E
@@ -47,7 +46,7 @@ def Name.of(b: Fl.Block) -> Nt.Fn:
 def at.name(b: Fl.Block, +f: Nt.Fn, h: T(Fl.Block.is_at(b, f))) -> {Name.of(b) == f : Nt.Fn}:
   match b:
     case Fl.Block{+g, _, _, _}:
-      Ne.fn.eq(g, f, h)
+      Same.fn.eq(g, f, h)
 
 # an open list has the home of its first block
 def open.home(bs: Bls(), +h: Nt.Home, +u: Nat, +n: T(Fs.Blocks.are_of(bs, h, u)), o: T(Sl.Blocks.are_open(bs))) -> {Sl.Blocks.home(bs) == h : Nt.Home}:
@@ -291,7 +290,7 @@ def among.has(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all)) -> T(
         case Inl{x}:
           (e, _) = x
           %Equal.sym(Nt.Home, g, h, e) : T(Bool.or(Nt.Home.is_eq(_, h), Fs.Parts.has(rest, h)))
-          %Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, O.fn.refl(Nt.Home.fn(h, 0n))) : T(Bool.or(_, Fs.Parts.has(rest, h)))
+          %Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, Same.fn.refl(Nt.Home.fn(h, 0n))) : T(Bool.or(_, Fs.Parts.has(rest, h)))
           {==}
         case Inr{j}:
           or.right(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), among.has(rest, h, all, j))
@@ -317,7 +316,7 @@ def other.go(z: Bool, +g: Nt.Home, +h: Nt.Home, +rest: Pts(), +e: {Nt.Home.is_eq
       {==}
     case True{}:
       K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Fs.Parts.has(rest, h), False{}, Equal.sym(Bool, Fs.Parts.has(rest, h), True{}, b),
-        (%P.home.eq(g, h, e) : {Fs.Parts.has(rest, _) == False{} : Bool}; a)))
+        (%Same.home.eq(g, h, e) : {Fs.Parts.has(rest, _) == False{} : Bool}; a)))
 
 def among.find(ps: Pts(), +h: Nt.Home, +all: Bls(), +u: Nat, i: J.Among(ps, h, all), +n: T(Fs.Parts.are_named(ps))) -> {Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) == Fl.Block.find(all, Nt.Home.fn(h, u)) : May()}:
   match ps:
@@ -366,7 +365,7 @@ def At(+all: Bls(), +f: Nt.Fn, +h: Nt.Home, +b: Fl.Block) -> Data:
 def at.if(z: Bool, +all: Bls(), +f: Nt.Fn, +h: Nt.Home, +b: Fl.Block, +q: {Nt.Fn.is_eq(f, Nt.Home.fn(h, Sl.Fn.num(f))) == z : Bool}, e: {Sl.Block.at.if(z, List.get(&2, Fl.Block, all, Sl.Fn.num(f))) == Some{b} : May()}) -> At(all, f, h, b):
   match z:
     case True{}:
-      (Ne.fn.eq(f, Nt.Home.fn(h, Sl.Fn.num(f)), q), e)
+      (Same.fn.eq(f, Nt.Home.fn(h, Sl.Fn.num(f)), q), e)
     case False{}:
       K.none.some(Fl.Block, At(all, f, h, b), b, e)
 

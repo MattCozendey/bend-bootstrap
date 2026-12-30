@@ -32,8 +32,7 @@ import ./special_join.bend as J
 import ./special_list.bend as L
 import ./special_tree.bend as Tr
 # the laws of other packages that the proofs use are filled in these files
-import ../../Drive/proofs/val_den.bend as Vd
-import ../../Drive/proofs/val_words.bend as Vw
+import ../../Code/proofs/view.bend as Cv
 
 # Words
 # -----
@@ -99,25 +98,12 @@ def cells.ge(a: Fl.Val, +h: R.True(J.is_list(a))) -> Ki.Le(J.cells(a), 2n+Fs.Val
 
 # the list xs of K, with a value, when another value holds it
 def in.eq(xs: Cd.Val, h: R.True(D.Val.is_long(1n, xs))) -> {Wo.in(xs) == 2n+Wo.one(xs) : Nat}:
-  match xs:
-    case Cd.Val.con{+a, +b}:
-      {==}
-    case Cd.Val.nil{}:
-      K.ff({Wo.in(Cd.Val.nil{}) == 2n+Wo.one(Cd.Val.nil{}) : Nat}, h)
-    case Cd.Val.lab{+r0}:
-      K.ff({Wo.in(Cd.Val.lab{r0}) == 2n+Wo.one(Cd.Val.lab{r0}) : Nat}, h)
-    case Cd.Val.rfl{}:
-      K.ff({Wo.in(Cd.Val.rfl{}) == 2n+Wo.one(Cd.Val.rfl{}) : Nat}, h)
-    case Cd.Val.opq{}:
-      K.ff({Wo.in(Cd.Val.opq{}) == 2n+Wo.one(Cd.Val.opq{}) : Nat}, h)
-    case Cd.Val.tup{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.tup{r0, r1, r2}) == 2n+Wo.one(Cd.Val.tup{r0, r1, r2}) : Nat}, h)
-    case Cd.Val.fun{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.fun{r0, r1, r2}) == 2n+Wo.one(Cd.Val.fun{r0, r1, r2}) : Nat}, h)
-    case Cd.Val.exp{+r0, +r1}:
-      K.ff({Wo.in(Cd.Val.exp{r0, r1}) == 2n+Wo.one(Cd.Val.exp{r0, r1}) : Nat}, h)
-    case Cd.Val.pap{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.pap{r0, r1, r2}) == 2n+Wo.one(Cd.Val.pap{r0, r1, r2}) : Nat}, h)
+  Cv.val.at.f(8n, Data, xs,
+    it => R.True(D.Val.is_long(1n, it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> {Wo.in(it) == 2n+Wo.one(it) : Nat},
+    +it => h => K.ff({Wo.in(it) == 2n+Wo.one(it) : Nat}, h), {==},
+    +a => +b => h => {==})(h)
 
 # all that the program has while it joins the lists: at most 4 words more than K's list and
 # the frames

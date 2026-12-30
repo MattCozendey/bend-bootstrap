@@ -6,6 +6,7 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Shared/proofs/kit.bend as K
 import ./heads_typed.bend as Hd
+import ./ctx.bend as Ctx
 
 # The live check in a book with heads
 # ===================================
@@ -16,7 +17,7 @@ import ./heads_typed.bend as Hd
 # The descent
 # -----------
 
-def guard_at(+x: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat, +path: List<&2, Bool>) -> {Lv.Guard.at(Lv.Guard{ds, i, cols, tags, hits}, j, path, x) == Lv.Guard.at(Lv.Guard{ds2, i2, cols, tags, hits}, j, path, x) : Bool}:
+def guard_at(+x: Bk.Term, +ds: Ctx.Defs(), +i: Nat, +ds2: Ctx.Defs(), +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat, +path: List<&2, Bool>) -> {Lv.Guard.at(Lv.Guard{ds, i, cols, tags, hits}, j, path, x) == Lv.Guard.at(Lv.Guard{ds2, i2, cols, tags, hits}, j, path, x) : Bool}:
   Vt.term.at.f(0n, Bool, x, t => Lv.Guard.at(Lv.Guard{ds, i, cols, tags, hits}, j, path, t), t => Lv.Guard.at(Lv.Guard{ds2, i2, cols, tags, hits}, j, path, t), t => r => {r == Lv.Guard.at(Lv.Guard{ds2, i2, cols, tags, hits}, j, path, t) : Bool}, +_ => {==}, {==}, +_ => {==})
 
 def fields_go(a: Bool, -f: Unit -> Lv.Walked, -g: Unit -> Lv.Walked, ef: {f(Unit{}) == g(Unit{}) : Lv.Walked}) -> {Lv.Pat.walk.fields(a, f) == Lv.Pat.walk.fields(a, g) : Lv.Walked}:
@@ -73,7 +74,7 @@ def visit_same(z: Bool, a: Unit -> Lv.Walked, -b: Unit -> Lv.Walked, -f: Unit ->
     case True{}: ef
     case False{}: found_same(a(Unit{}), b(Unit{}), ea, f, g, ef)
 
-def walk_fields(+a: Lv.Pat, +b: Lv.Pat, step: Nat, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat, +path: List<&2, Bool>, +x: Bk.Term,
+def walk_fields(+a: Lv.Pat, +b: Lv.Pat, step: Nat, +ds: Ctx.Defs(), +i: Nat, +ds2: Ctx.Defs(), +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat, +path: List<&2, Bool>, +x: Bk.Term,
   ih_a: @+xa: Bk.Term -> {Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, Lv.Guard{ds, i, cols, tags, hits}, j, Con{False{}, path}, xa) == Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, Lv.Guard{ds2, i2, cols, tags, hits}, j, Con{False{}, path}, xa) : Lv.Walked},
   ih_b: @+xb: Bk.Term -> {Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, Lv.Guard{ds, i, cols, tags, hits}, j, Con{True{}, path}, xb) == Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, Lv.Guard{ds2, i2, cols, tags, hits}, j, Con{True{}, path}, xb) : Lv.Walked}
 ) -> {Lv.Pat.walk(Lv.Pat.pair{a, b}, step, Lv.Walk.fields{}, Lv.Guard{ds, i, cols, tags, hits}, j, path, x) == Lv.Pat.walk(Lv.Pat.pair{a, b}, step, Lv.Walk.fields{}, Lv.Guard{ds2, i2, cols, tags, hits}, j, path, x) : Lv.Walked}:
@@ -87,7 +88,7 @@ def walk_fields(+a: Lv.Pat, +b: Lv.Pat, step: Nat, +ds: List<&2, Bk.Def>, +i: Na
       +g2: Lv.Guard = Lv.Guard{ds2, i2, cols, tags, hits}
       Vt.term.at.f(10n, K.P2(Lv.Walked, Lv.Walked), x, u => (Lv.Pat.walk(Lv.Pat.pair{a, b}, 1n+z, Lv.Walk.fields{}, g1, j, path, u), Lv.Pat.walk(Lv.Pat.pair{a, b}, 1n+z, Lv.Walk.fields{}, g2, j, path, u)), u => (Lv.Pat.walk.fields(Lv.Guard.at(g1, j, path, u), _ => Lv.Walked.bad{path}), Lv.Pat.walk.fields(Lv.Guard.at(g2, j, path, u), _ => Lv.Walked.bad{path})), u => p => {K.p2.fst(Lv.Walked, Lv.Walked, p) == K.p2.snd(Lv.Walked, Lv.Walked, p) : Lv.Walked}, +u => fields_same(Lv.Guard.at(g1, j, path, u), Lv.Guard.at(g2, j, path, u), guard_at(u, ds, i, ds2, i2, cols, tags, hits, j, path), _ => Lv.Walked.bad{path}, _ => Lv.Walked.bad{path}, {==}), {==}, +q => +xa => +xb => fields_same(Lv.Guard.at(g1, j, path, Bk.Term.Tup{q, xa, xb}), Lv.Guard.at(g2, j, path, Bk.Term.Tup{q, xa, xb}), guard_at(Bk.Term.Tup{q, xa, xb}, ds, i, ds2, i2, cols, tags, hits, j, path), _ => Lv.Pat.walk.pair(Lv.Pat.walk.first(Ev.Quan.live(q), _ => Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, g1, j, Con{False{}, path}, xa), _ => Lv.Guard.at(g1, j, Con{False{}, path}, xa)), Con{False{}, path}, c => Lv.Pat.walk.then(c, Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, g1, j, Con{True{}, path}, xb))), _ => Lv.Pat.walk.pair(Lv.Pat.walk.first(Ev.Quan.live(q), _ => Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, g2, j, Con{False{}, path}, xa), _ => Lv.Guard.at(g2, j, Con{False{}, path}, xa)), Con{False{}, path}, c => Lv.Pat.walk.then(c, Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, g2, j, Con{True{}, path}, xb))), pair_same(Lv.Pat.walk.first(Ev.Quan.live(q), _ => Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, g1, j, Con{False{}, path}, xa), _ => Lv.Guard.at(g1, j, Con{False{}, path}, xa)), Lv.Pat.walk.first(Ev.Quan.live(q), _ => Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, g2, j, Con{False{}, path}, xa), _ => Lv.Guard.at(g2, j, Con{False{}, path}, xa)), first_same(Ev.Quan.live(q), _ => Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, g1, j, Con{False{}, path}, xa), _ => Lv.Pat.walk(a, 1n, Lv.Walk.cmp{}, g2, j, Con{False{}, path}, xa), _ => Lv.Guard.at(g1, j, Con{False{}, path}, xa), _ => Lv.Guard.at(g2, j, Con{False{}, path}, xa), ih_a(xa), guard_at(xa, ds, i, ds2, i2, cols, tags, hits, j, Con{False{}, path})), Con{False{}, path}, c => Lv.Pat.walk.then(c, Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, g1, j, Con{True{}, path}, xb)), c => Lv.Pat.walk.then(c, Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, g2, j, Con{True{}, path}, xb)), +c => Equal.cong(Lv.Walked, Lv.Walked, v => Lv.Pat.walk.then(c, v), Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, g1, j, Con{True{}, path}, xb), Lv.Pat.walk(b, 0n, Lv.Walk.fields{}, g2, j, Con{True{}, path}, xb), ih_b(xb)))))
 
-def walk(+p: Lv.Pat, step: Nat, mode: Lv.Walk, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat, +path: List<&2, Bool>, +x: Bk.Term) -> {Lv.Pat.walk(p, step, mode, Lv.Guard{ds, i, cols, tags, hits}, j, path, x) == Lv.Pat.walk(p, step, mode, Lv.Guard{ds2, i2, cols, tags, hits}, j, path, x) : Lv.Walked}:
+def walk(+p: Lv.Pat, step: Nat, mode: Lv.Walk, +ds: Ctx.Defs(), +i: Nat, +ds2: Ctx.Defs(), +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat, +path: List<&2, Bool>, +x: Bk.Term) -> {Lv.Pat.walk(p, step, mode, Lv.Guard{ds, i, cols, tags, hits}, j, path, x) == Lv.Pat.walk(p, step, mode, Lv.Guard{ds2, i2, cols, tags, hits}, j, path, x) : Lv.Walked}:
   match p step mode:
     case Lv.Pat.hole{} 0n Lv.Walk.cmp{}: {==}
     case Lv.Pat.pair{_, _} 0n Lv.Walk.cmp{}: {==}
@@ -111,7 +112,7 @@ def of_same(m: Maybe<&2, Bool>, l: Bool, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {
     case None{} True{}: {==}
     case None{} False{}: {==}
 
-def arg_same(+q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat) -> {Lv.Arg.cmp(Lv.Guard{ds, i, cols, tags, hits}, j, Ev.Arg{q, x}) == Lv.Arg.cmp(Lv.Guard{ds2, i2, cols, tags, hits}, j, Ev.Arg{q, x}) : Cmp}:
+def arg_same(+q: Bk.Quan, +x: Bk.Term, +ds: Ctx.Defs(), +i: Nat, +ds2: Ctx.Defs(), +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat) -> {Lv.Arg.cmp(Lv.Guard{ds, i, cols, tags, hits}, j, Ev.Arg{q, x}) == Lv.Arg.cmp(Lv.Guard{ds2, i2, cols, tags, hits}, j, Ev.Arg{q, x}) : Cmp}:
   of_same(Lv.Cols.at(cols, j), Ev.Quan.live(q), _ => Lv.Pat.cmp(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), Lv.Guard{ds, i, cols, tags, hits}, j, Nil{}, x), _ => Lv.Pat.cmp(Lv.Guard.pat(Lv.Guard{ds2, i2, cols, tags, hits}, j), Lv.Guard{ds2, i2, cols, tags, hits}, j, Nil{}, x), Equal.cong(Lv.Walked, Cmp, w => Lv.Walked.cmp(w), Lv.Pat.walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, Lv.Guard{ds, i, cols, tags, hits}, j, Nil{}, x), Lv.Pat.walk(Lv.Guard.pat(Lv.Guard{ds2, i2, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, Lv.Guard{ds2, i2, cols, tags, hits}, j, Nil{}, x), walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, ds, i, ds2, i2, cols, tags, hits, j, Nil{}, x)))
 
 def pick_go(c: Cmp, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {Lv.Arg.descend.pick(c, f) == Lv.Arg.descend.pick(c, g) : Cmp}:
@@ -124,7 +125,7 @@ def pick_same(+c: Cmp, -d: Cmp, e: {c == d : Cmp}, -f: Unit -> Cmp, -g: Unit -> 
   %e : {Lv.Arg.descend.pick(c, f) == Lv.Arg.descend.pick(_, g) : Cmp}
   pick_go(c, f, g, ef)
 
-def descend(xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat) -> {Lv.Arg.descend(xs, Lv.Guard{ds, i, cols, tags, hits}, j) == Lv.Arg.descend(xs, Lv.Guard{ds2, i2, cols, tags, hits}, j) : Cmp}:
+def descend(xs: List<&2, Ev.Arg>, +ds: Ctx.Defs(), +i: Nat, +ds2: Ctx.Defs(), +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat) -> {Lv.Arg.descend(xs, Lv.Guard{ds, i, cols, tags, hits}, j) == Lv.Arg.descend(xs, Lv.Guard{ds2, i2, cols, tags, hits}, j) : Cmp}:
   match xs:
     case Nil{}: {==}
     case Con{Ev.Arg{+q, +x}, +rest}: pick_same(Lv.Arg.cmp(Lv.Guard{ds, i, cols, tags, hits}, j, Ev.Arg{q, x}), Lv.Arg.cmp(Lv.Guard{ds2, i2, cols, tags, hits}, j, Ev.Arg{q, x}), arg_same(q, x, ds, i, ds2, i2, cols, tags, hits, j), _ => Lv.Arg.descend(rest, Lv.Guard{ds, i, cols, tags, hits}, 1n+j), _ => Lv.Arg.descend(rest, Lv.Guard{ds2, i2, cols, tags, hits}, 1n+j), descend(rest, ds, i, ds2, i2, cols, tags, hits, 1n+j))
@@ -136,7 +137,7 @@ def index_go(b: Bool, -m: Maybe<&2, Nat>, -m2: Maybe<&2, Nat>, e: {m == m2 : May
   %e : {Lv.Book.index.if(b, m) == Lv.Book.index.if(b, _) : Maybe<&2, Nat>}
   {==}
 
-def index(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, hd: Hd.Heads(ds, ds2), +k: List<&2, Word(8n)>) -> {Lv.Book.index(ds, k) == Lv.Book.index(ds2, k) : Maybe<&2, Nat>}:
+def index(ds: Ctx.Defs(), ds2: Ctx.Defs(), hd: Hd.Heads(ds, ds2), +k: Ctx.Name()) -> {Lv.Book.index(ds, k) == Lv.Book.index(ds2, k) : Maybe<&2, Nat>}:
   match ds ds2 hd:
     case Nil{} Nil{} _: {==}
     case Con{Bk.Def{+k1, _, _, _}, +rest} Con{Bk.Def{+k2, _, _, _}, +rest2} Tuple{ek, Tuple{_, Tuple{_, hd}}}: %ek : {Lv.Book.index.if(Sd.Name.is_eq(k1, k), Lv.Book.index(rest, k)) == Lv.Book.index.if(Sd.Name.is_eq(_, k), Lv.Book.index(rest2, k)) : Maybe<&2, Nat>}; index_go(Sd.Name.is_eq(k1, k), Lv.Book.index(rest, k), Lv.Book.index(rest2, k), index(rest, rest2, hd, k))
@@ -158,10 +159,10 @@ def at_same(m: Maybe<&2, Nat>, +i: Nat, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f
     case None{}: {==}
     case Some{+n}: or_same(Nat.is_lt(n, i), _ => Lv.Term.called.own(Nat.is_eq(n, i), f), _ => Lv.Term.called.own(Nat.is_eq(n, i), g), own_same(Nat.is_eq(n, i), f, g, ef))
 
-def head_same(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>) -> {Lv.Term.called.head(t, xs, Lv.Guard{ds, i, cols, tags, hits}) == Lv.Term.called.head(t, xs, Lv.Guard{ds2, i, cols, tags, hits}) : Bool}:
+def head_same(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>) -> {Lv.Term.called.head(t, xs, Lv.Guard{ds, i, cols, tags, hits}) == Lv.Term.called.head(t, xs, Lv.Guard{ds2, i, cols, tags, hits}) : Bool}:
   Vt.term.at.f(1n, Bool, t, u => Lv.Term.called.head(u, xs, Lv.Guard{ds, i, cols, tags, hits}), u => Lv.Term.called.head(u, xs, Lv.Guard{ds2, i, cols, tags, hits}), u => r => {r == Lv.Term.called.head(u, xs, Lv.Guard{ds2, i, cols, tags, hits}) : Bool}, +_ => {==}, {==}, +k => (%index(ds, ds2, hd, k) : {Lv.Term.called.at(Lv.Book.index(ds, k), i, _ => Lv.Arg.descend(xs, Lv.Guard{ds, i, cols, tags, hits}, 0n)) == Lv.Term.called.at(_, i, _ => Lv.Arg.descend(xs, Lv.Guard{ds2, i, cols, tags, hits}, 0n)) : Bool}; at_same(Lv.Book.index(ds, k), i, _ => Lv.Arg.descend(xs, Lv.Guard{ds, i, cols, tags, hits}, 0n), _ => Lv.Arg.descend(xs, Lv.Guard{ds2, i, cols, tags, hits}, 0n), descend(xs, ds, i, ds2, i, cols, tags, hits, 0n))))
 
-def called(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>) -> {Lv.Term.called(Lv.Guard{ds, i, cols, tags, hits}, t) == Lv.Term.called(Lv.Guard{ds2, i, cols, tags, hits}, t) : Bool}:
+def called(+t: Bk.Term, +ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>) -> {Lv.Term.called(Lv.Guard{ds, i, cols, tags, hits}, t) == Lv.Term.called(Lv.Guard{ds2, i, cols, tags, hits}, t) : Bool}:
   head_same(Ev.Term.head(t), Ev.Term.args(t, Nil{}), ds, ds2, hd, i, cols, tags, hits)
 
 def and_same(+a: Bool, -b: Bool, +c: Bool, -d: Bool, e: {a == b : Bool}, f: {c == d : Bool}) -> {Bool.and(a, c) == Bool.and(b, d) : Bool}:
@@ -172,7 +173,7 @@ def and_same(+a: Bool, -b: Bool, +c: Bool, -d: Bool, e: {a == b : Bool}, f: {c =
 # The check
 # ---------
 
-def live(t: Bk.Term, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +top: Bool) -> {Lv.Term.live(t, Lv.Guard{ds, i, cols, tags, hits}, top) == Lv.Term.live(t, Lv.Guard{ds2, i, cols, tags, hits}, top) : Bool}:
+def live(t: Bk.Term, +ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +top: Bool) -> {Lv.Term.live(t, Lv.Guard{ds, i, cols, tags, hits}, top) == Lv.Term.live(t, Lv.Guard{ds2, i, cols, tags, hits}, top) : Bool}:
   match t:
     case Bk.Term.Var{_}: {==}
     case Bk.Term.Ref{+k}: or_same(Bool.not(top), _ => Lv.Term.called(Lv.Guard{ds, i, cols, tags, hits}, Bk.Term.Ref{k}), _ => Lv.Term.called(Lv.Guard{ds2, i, cols, tags, hits}, Bk.Term.Ref{k}), called(Bk.Term.Ref{k}, ds, ds2, hd, i, cols, tags, hits))
@@ -205,14 +206,14 @@ def tree_app(b: Bool, -f: Unit -> Bool, -f2: Unit -> Bool, -l: Unit -> Bool, -l2
     case True{}: ef
     case False{}: el
 
-def tree_app_arg(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>,
+def tree_app_arg(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>,
   ih: @+i1: Nat -> {Lv.Term.tree(f, Lv.Guard{ds, i, cols, tags, hits}, Con{Lv.Tags.at(tags, i1), ps}) == Lv.Term.tree(f, Lv.Guard{ds2, i, cols, tags, hits}, Con{Lv.Tags.at(tags, i1), ps}) : Bool}
 ) -> {Lv.Term.tree(Bk.Term.App{q, f, x}, Lv.Guard{ds, i, cols, tags, hits}, ps) == Lv.Term.tree(Bk.Term.App{q, f, x}, Lv.Guard{ds2, i, cols, tags, hits}, ps) : Bool}:
   +g1: Lv.Guard = Lv.Guard{ds, i, cols, tags, hits}
   +g2: Lv.Guard = Lv.Guard{ds2, i, cols, tags, hits}
   Vt.term.at.f(0n, K.P2(Bool, Bool), x, u => (Lv.Term.tree(Bk.Term.App{q, f, u}, g1, ps), Lv.Term.tree(Bk.Term.App{q, f, u}, g2, ps)), u => (Lv.Term.live(Bk.Term.App{q, f, u}, g1, True{}), Lv.Term.live(Bk.Term.App{q, f, u}, g2, True{})), u => p => {K.p2.fst(Bool, Bool, p) == K.p2.snd(Bool, Bool, p) : Bool}, +u => live(Bk.Term.App{q, f, u}, ds, ds2, hd, i, cols, tags, hits, True{}), {==}, +i1 => tree_app(Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{i1}}), _ => Lv.Term.tree(f, g1, Con{Lv.Tags.at(tags, i1), ps}), _ => Lv.Term.tree(f, g2, Con{Lv.Tags.at(tags, i1), ps}), _ => Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{i1}}, g1, True{}), _ => Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{i1}}, g2, True{}), ih(i1), live(Bk.Term.App{q, f, Bk.Term.Var{i1}}, ds, ds2, hd, i, cols, tags, hits, True{})))
 
-def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>) -> {Lv.Term.tree(t, Lv.Guard{ds, i, cols, tags, hits}, ps) == Lv.Term.tree(t, Lv.Guard{ds2, i, cols, tags, hits}, ps) : Bool}:
+def tree(t: Bk.Term, +ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>) -> {Lv.Term.tree(t, Lv.Guard{ds, i, cols, tags, hits}, ps) == Lv.Term.tree(t, Lv.Guard{ds2, i, cols, tags, hits}, ps) : Bool}:
   match t ps:
     case Bk.Term.Lam{+q, +f} Nil{}: and_same(Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Lv.Term.tree(f, Lv.Guard{ds, i, Lv.Cols.add(cols, Ev.Quan.live(q)), Con{Some{Lv.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}, hits}, Nil{}), Lv.Term.tree(f, Lv.Guard{ds2, i, Lv.Cols.add(cols, Ev.Quan.live(q)), Con{Some{Lv.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}, hits}, Nil{}), {==}, tree(f, ds, ds2, hd, i, Lv.Cols.add(cols, Ev.Quan.live(q)), Con{Some{Lv.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}, hits, Nil{}))
     case Bk.Term.Lam{+q, +f} Con{+p1, +rest}: and_same(Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Lv.Term.tree(f, Lv.Guard{ds, i, cols, Con{p1, tags}, hits}, rest), Lv.Term.tree(f, Lv.Guard{ds2, i, cols, Con{p1, tags}, hits}, rest), {==}, tree(f, ds, ds2, hd, i, cols, Con{p1, tags}, hits, rest))
@@ -239,5 +240,5 @@ def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Head
     case Bk.Term.Rwt{+e1, +P1, +f1} _: live(Bk.Term.Rwt{e1, P1, f1}, ds, ds2, hd, i, cols, tags, hits, True{})
 
 # a def is live in a book with heads when it is live with any bodies in their place, and the other way
-def is_live(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +v: Bk.Term) -> {Lv.Def.is_live(ds, i, v) == Lv.Def.is_live(ds2, i, v) : Bool}:
+def is_live(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Hd.Heads(ds, ds2), +i: Nat, +v: Bk.Term) -> {Lv.Def.is_live(ds, i, v) == Lv.Def.is_live(ds2, i, v) : Bool}:
   tree(v, ds, ds2, hd, i, Nil{}, Nil{}, Nil{}, Nil{})

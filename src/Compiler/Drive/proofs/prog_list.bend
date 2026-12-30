@@ -6,8 +6,10 @@
 # block for each name.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flow/proof.bend as Fp
@@ -15,7 +17,6 @@ import ../../Flat/impl.bend as Fa
 import ../impl.bend as Dr
 import ./rel.bend as R
 import ./val_kit.bend as K
-import ./name_eq.bend as E
 import ./code_kit.bend as Ki
 import ./prog_find.bend as P
 
@@ -33,18 +34,11 @@ def eq.less(v: Nat, u: Nat, h: Ki.Le(1n+v, u)) -> {Nat.is_eq(v, u) == False{} : 
     case 1n+(+p) 1n+(+q):
       eq.less(p, q, h)
 
-def and.false(a: Bool, b: Bool, h: {b == False{} : Bool}) -> {Bool.and(a, b) == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
 # two functions of a home with other numbers
 def home.other(h: Nt.Home, +v: Nat, +u: Nat, e: {Nat.is_eq(v, u) == False{} : Bool}) -> {Nt.Fn.is_eq(Nt.Home.fn(h, v), Nt.Home.fn(h, u)) == False{} : Bool}:
   match h:
     case Nt.Home.def{+s, +k}:
-      and.false(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(v, u), e)
+      Bo.and.f.r(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(v, u), e)
     case Nt.Home.rt{}:
       e
 
@@ -85,7 +79,7 @@ def down.none(bs: List<&2, Fl.Block>, +h: Nt.Home, m: Nat, +u: Nat, d: Down(bs, 
 def same.name(b: Fl.Block, +f: Nt.Fn, +g: Nt.Fn, h: R.True(Fl.Block.is_at(b, f)), k: R.True(Fl.Block.is_at(b, g))) -> {f == g : Nt.Fn}:
   match b:
     case Fl.Block{+j, _, _, _}:
-      Equal.trans(Nt.Fn, f, j, g, Equal.sym(Nt.Fn, j, f, E.fn.eq(j, f, h)), E.fn.eq(j, g, k))
+      Equal.trans(Nt.Fn, f, j, g, Equal.sym(Nt.Fn, j, f, Same.fn.eq(j, f, h)), Same.fn.eq(j, g, k))
 
 # the turned list has the names of its places
 def rev.names(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Nt.Home, m: Nat, d: Down(bs, h, m), g: R.True(Fs.Blocks.are_of(r, h, m))) -> R.True(Fs.Blocks.are_of(Fa.Blocks.rev(bs, r), h, 0n)):

@@ -206,7 +206,7 @@ def view.one(m: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>, +x: Fl.Val, l: View.
     case Some{Fl.View{+j, +ws}}: ctor.one(ws, k, x, j, l)
     case None{}: {==}
 
-def tup.one(q: Bk.Quan, +c0: Fl.Val, +c1: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +good: Ss.T(Re.Val.is_good(Fl.Val.tup{q, c0, c1}, Re.Place.value{}))) ->
+def tup.one(q: Bk.Quan, +c0: Fl.Val, +c1: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val) ->
   {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Fs.Val.live(Fl.Val.tup{q, c0, c1})) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Strict.fields(14n, Fl.Val.tup{q, c0, c1}))) : Fs.Turn}:
   match q:
     case Bk.Quan.Q0{}: {==}
@@ -220,7 +220,7 @@ def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +good: Ss.T(Re.Val.
     u => r => @+g: Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> PairT.eq(r),
     u => g => view.one(Fl.Val.view(u), k, x, view.list(u, g)), {==},
     c0 => _ => end.one(Sd.Name.is_eq(c0, Pg.Program.name.unit()), k, x),
-    q => c0 => c1 => g => tup.one(q, c0, c1, k, x, g))(good)
+    q => c0 => c1 => g => tup.one(q, c0, c1, k, x))(good)
 
 # a constructor of one field right after the label; b: it is a leaf of an array
 def rest.other(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val, +ws: Fl.Val, h: {Dr.Is.last(ws) == True{} : Bool}) -> {Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}))) : Fs.Turn}:

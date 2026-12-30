@@ -359,7 +359,7 @@ def Both(+a: Maybe<&2, Ln.Lane>, +b: Maybe<&2, List<&2, Ln.Lane>>) -> Maybe<&2, 
   Maybe.bind(&2, Ln.Lane, List<&2, Ln.Lane>, a, l => Maybe.map(&2, List<&2, Ln.Lane>, List<&2, Ln.Lane>, ls => Con{l, ls}, b))
 
 def next.fits(+p: Nat, +n: Nat, +m: Nat, h: L.Le(Nat.add(1n+p, n), m)) -> L.Le(1n+n, m):
-  K.le.trans(1n+n, 1n+Nat.add(p, n), m, Dv.le.right(p, n), h)
+  K.le.trans(1n+n, 1n+Nat.add(p, n), m, K.le.right(p, n), h)
 
 def lanes.next(+p: Nat, +n: U32, +m: Sx.Module, +c: Ln.Code, +s: Sx.Three, +turns: Nat) ->
   {Ds.Lanes.new(1n+p, n, m, c, s, turns) == Both(Ds.Lane.start(m, c, n, Ds.Which.of(n, s, Ds.Module.size(m)), turns), Ds.Lanes.new(p, U32.inc(n), m, c, s, turns)) : Maybe<&2, List<&2, Ln.Lane>>}:

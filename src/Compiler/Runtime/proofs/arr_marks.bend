@@ -148,7 +148,7 @@ def clear.up(+p: Nat, +k: Nat, +x: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.
   +ws1 = Nt.Flat.sets(ws, x, w)
   +r = {Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}
   (Con{Am.Put{x, w}, ps}, (t, (ran.put(s, ws, pg, x, w, Clear.run(k, 1n+x, e, s1, fs), Clear.run(1n+k, x, e, s, fs), t, ps,
-      clear.step(s, k, x, e, ws, pg, r, fs, found, hf, c, L.lin([p, x, e], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(p, x), e, ee), Unit{}), {==}), hi, er), (er, more)),
+      clear.step(s, k, x, e, ws, pg, r, fs, found, hf, c, L.le.skip(1n, p, x, e, L.le.eq(1n+Nat.add(p, x), e, ee)), hi, er), (er, more)),
     ((Inr{K.le.refl(x)}, Am.out.less(ps, 0n, 1n+x, 0n, x, {==}, L.le.up(1n, x), out)), (Inl{Am.is.out(ps, ws1, 0n, 1n+x, x, w, K.le.of_zero(x), K.le.refl(1n+x), out, Am.sets.same(ws, x, w))}, bits)))))
 
 # LAW: Rt.tidy.clear makes the n words from x on marks, and changes no word before them
@@ -411,7 +411,7 @@ def scans.turned(+rest: List<&2, Nt.Wd>, +q: Nat, +y: Nat, +e: Nat, +ws: List<&2
 def scans.lt(-v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, -s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> Sp.Le(1n+x, y):
   (_, (_, (+ey, _))) = h
   +n = M.len(rest)
-  L.lin([n, x, y], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(n, x), y, ey), Unit{}), {==})
+  L.le.skip(1n, n, x, y, L.le.eq(1n+Nat.add(n, x), y, ey))
 
 def scans.pages(-vs: List<&2, Nt.Wd>, -x: Nat, +y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, +s: Nt.State, +pages: Nat, h: Scans(vs, x, y, e, ws, s, pages), le: Sp.Le(y, Nat.mul(pages, Nt.Page.words()))) -> Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())):
   (_, (_, (_, p))) = h

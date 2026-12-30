@@ -10,6 +10,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
@@ -123,7 +124,7 @@ def sides.keep(+s: Nt.Side, ks: List<&2, Name()>, +r: List<&2, Nt.Home>, +h: Nt.
 def sides.if(hit: Bool, +s: Nt.Side, +j: Name(), +k: Name(), -r: Bool, -n: Bool, eq: {Sd.Name.is_eq(j, k) == hit : Bool}, e: Boo.True(Bool.or(hit, n)), f: @x: Boo.True(n) -> Boo.True(r)) -> Boo.True(Bool.or(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r)):
   match hit:
     case True{}:
-      Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r, (%Np.name.eq(j, k, eq) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); H.home.refl(Nt.Home.def{s, j})))
+      Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r, (%Np.name.eq(j, k, eq) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); Same.home.refl(Nt.Home.def{s, j})))
     case False{}:
       Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r, f(e))
 
@@ -164,7 +165,7 @@ def less(hs: List<&2, Nt.Home>, +h: Nt.Home) -> List<&2, Nt.Home>:
 def home.ne(+g: Nt.Home, +h: Nt.Home, b: Bool, +eb: {Nt.Home.is_eq(h, g) == b : Bool}, e: {Nt.Home.is_eq(g, h) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, (%H.home.refl(h) : {_ == False{} : Bool}; (%Equal.sym(Nt.Home, h, g, H.home.eq(h, g, eb)) : {Nt.Home.is_eq(_, h) == False{} : Bool}; e)))
+      K.ft({True{} == False{} : Bool}, (%Same.home.refl(h) : {_ == False{} : Bool}; (%Equal.sym(Nt.Home, h, g, Same.home.eq(h, g, eb)) : {Nt.Home.is_eq(_, h) == False{} : Bool}; e)))
     case False{}:
       {==}
 
@@ -187,7 +188,7 @@ def less.has.if(hit: Bool, +x: Nt.Home, +g: Nt.Home, +h: Nt.Home, +rest: List<&2
   Boo.True(Bp.Homes.has(less.if(hit, x, rest, u => less(rest, h)), g)):
   match hit:
     case True{}:
-      +ne : {Nt.Home.is_eq(x, g) == False{} : Bool} = (%Equal.sym(Nt.Home, x, h, H.home.eq(x, h, eq)) : {Nt.Home.is_eq(_, g) == False{} : Bool}; home.ne(g, h, Nt.Home.is_eq(h, g), {==}, n))
+      +ne : {Nt.Home.is_eq(x, g) == False{} : Bool} = (%Equal.sym(Nt.Home, x, h, Same.home.eq(x, h, eq)) : {Nt.Home.is_eq(_, g) == False{} : Bool}; home.ne(g, h, Nt.Home.is_eq(h, g), {==}, n))
       %ne : Boo.True(Bool.or(_, Bp.Homes.has(rest, g)))
       e
     case False{}:

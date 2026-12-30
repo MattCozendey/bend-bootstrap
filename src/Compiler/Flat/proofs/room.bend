@@ -177,22 +177,13 @@ def zip.few(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> {Nat.is_le(List.length
     case Con{_, +ds2} Nil{}:
       K.le.of_zero(Nat.double(1n+List.length(&2, Bool, ds2)))
 
-def double.le(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
-  match a b:
-    case 0n +b0:
-      K.le.of_zero(Nat.double(b0))
-    case 1n+(+p) 1n+(+q):
-      double.le(p, q, h)
-    case 1n+(+p) 0n:
-      K.ff({Nat.is_le(Nat.double(1n+p), 0n) == True{} : Bool}, h)
-
 # a call that gives its arguments as a list
 def args.low(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, few: {Nat.is_le(List.length(&2, Bool, ds), 19n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Args.code(k, ds, xs, n)), 76n) == True{} : Bool}:
   +as = Fa.Args.zip(ds, xs)
   +l = List.length(&2, Fl.Atom, as)
   %Equal.sym(Nat, Fl.Code.room(Fa.Args.code(k, ds, xs, n)), Nat.add(Nat.double(l), 0n), A.list.room(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +a => +i => {==})) : {Nat.is_le(_, 76n) == True{} : Bool}
   %Equal.sym(Nat, Nat.add(Nat.double(l), 0n), Nat.double(l), K.add.zero(Nat.double(l))) : {Nat.is_le(_, 76n) == True{} : Bool}
-  double.le(l, 38n, K.le.trans(l, Nat.double(List.length(&2, Bool, ds)), 38n, zip.few(ds, xs), double.le(List.length(&2, Bool, ds), 19n, few)))
+  K.double.le(l, 38n, K.le.trans(l, Nat.double(List.length(&2, Bool, ds)), 38n, zip.few(ds, xs), K.double.le(List.length(&2, Bool, ds), 19n, few)))
 
 def val.low(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, few: {Nat.is_le(List.length(&2, Bool, all), 19n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 76n) == True{} : Bool}:
   match last:

@@ -5,6 +5,7 @@
 # which says nothing.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
@@ -24,13 +25,6 @@ def Round.ok(r: F.Round) -> Bool:
     case F.Round{_, ok}:
       ok
 
-def and.assoc(a: Bool, +b: Bool, +c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # a round over ds finds what Defs.check finds
 def round.ok(ds: List<&2, Bk.Def>, +old: Nm.Trie<F.Fam>, +t: Nm.Trie<F.Fam>, +b: Bool) -> {Round.ok(F.Defs.round(ds, old, F.Round{t, b})) == Bool.and(b, Defs.check(ds, old)) : Bool}:
   match ds:
@@ -41,7 +35,7 @@ def round.ok(ds: List<&2, Bk.Def>, +old: Nm.Trie<F.Fam>, +t: Nm.Trie<F.Fam>, +b:
         Bool.and(Bool.and(b, F.Fam.le(F.Def.fam(d, old), Nm.Trie.get(F.Fam, F.Def.name(d), old))), Defs.check(rest, old)),
         Bool.and(b, Bool.and(F.Fam.le(F.Def.fam(d, old), Nm.Trie.get(F.Fam, F.Def.name(d), old)), Defs.check(rest, old))),
         round.ok(rest, old, F.Round.next(F.Def.fam(d, old), F.Def.name(d), t), Bool.and(b, F.Fam.le(F.Def.fam(d, old), Nm.Trie.get(F.Fam, F.Def.name(d), old)))),
-        and.assoc(b, F.Fam.le(F.Def.fam(d, old), Nm.Trie.get(F.Fam, F.Def.name(d), old)), Defs.check(rest, old)))
+        Bo.and.assoc(b, F.Fam.le(F.Def.fam(d, old), Nm.Trie.get(F.Fam, F.Def.name(d), old)), Defs.check(rest, old)))
 
 def fam.ok(-a: Maybe<&2, F.Fam>, b: Maybe<&2, F.Fam>, h: {F.Fam.le(a, b) == True{} : Bool}) -> {S.Fam.ok(a, b) == True{} : Bool}:
   match b:

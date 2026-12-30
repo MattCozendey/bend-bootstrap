@@ -2,7 +2,6 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
@@ -122,6 +121,14 @@ def Starts(xs: Bs(), ys: Bs()) -> Data:
 
 def Whole(+n: Nums, +w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
   K.P2(Ok(n, w), K.P2({lo == Lo(n, Cd.Wd.ref(w)) : U32}, {hi == Hi(n, Cd.Wd.ref(w)) : U32}))
+
+def whole.lo(+n: Nums, +w: Nt.Wd, +lo: U32, +hi: U32, r: Whole(n, w, lo, hi)) -> {lo == Lo(n, Cd.Wd.ref(w)) : U32}:
+  (_, (el, _)) = r
+  el
+
+def whole.hi(+n: Nums, +w: Nt.Wd, +lo: U32, +hi: U32, r: Whole(n, w, lo, hi)) -> {hi == Hi(n, Cd.Wd.ref(w)) : U32}:
+  (_, (_, eh)) = r
+  eh
 
 def Is(+n: Nums, w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
   match w:

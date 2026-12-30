@@ -60,7 +60,7 @@ def exp(e: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w:
     case Nt.Exp.reg{+i}:
       Sr.reg(p, i, ps, st, h, l, r, w, hp, ws, m, gs, pages, s, ew, v)
     case Nt.Exp.load{+x, +i}:
-      Sc.load(Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), {==}, i, p, ps, st, h, l, w, r, md, hp, ws, m, gs, pages, few, s, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, Em.Put.load(i, ps)), c => ec => exp(x, p, Em.Put.load(i, ps), st, h, l, c, r, md, hp, ws, m, gs, pages, few, s, g, v, ec), ew)
+      Sc.load(Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), {==}, i, p, ps, st, h, l, w, r, hp, ws, m, gs, pages, few, s, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, Em.Put.load(i, ps)), c => ec => exp(x, p, Em.Put.load(i, ps), st, h, l, c, r, md, hp, ws, m, gs, pages, few, s, g, v, ec), ew)
     case Nt.Exp.field{+k, +x, +i}:
       (+gx, +gf) = g
       Sc.field(Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), {==}, k, i, p, ps, st, h, l, w, r, md, gf, hp, ws, m, gs, pages, few, s, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, Em.Field.put(Nt.Special.of(k), i, Pc.Pl.t(p), ps)), c => ec => exp(x, p, Em.Field.put(Nt.Special.of(k), i, Pc.Pl.t(p), ps), st, h, l, c, r, md, hp, ws, m, gs, pages, few, s, gx, v, ec), ew)

@@ -26,7 +26,6 @@ import ./answers.bend as An
 import ./arith.bend as Ar
 import ./big.bend as Bg
 import ./core.bend as Co
-import ../Select/proofs/join_laws.bend as RunsFill
 import ../Runtime/program.bend as Rup
 
 # Numbers
@@ -39,20 +38,10 @@ def le.of(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> Li.Le(a, b
 def le.to(-a: Nat, -b: Nat, h: Li.Le(a, b)) -> {Nat.is_le(a, b) == True{} : Bool}:
   h
 
-def mul.comm(a: Nat, +b: Nat) -> {Nat.mul(a, b) == Nat.mul(b, a) : Nat}:
-  match a:
-    case 0n:
-      Equal.sym(Nat, Nat.mul(b, 0n), 0n, Li.mul.zero(b))
-    case 1n++p:
-      Equal.trans(Nat, Nat.add(b, Nat.mul(p, b)), Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)), Nat.mul(b, 1n+p),
-        (%Equal.sym(Nat, Nat.mul(b, 1n), b, Li.mul.one(b)) : {Nat.add(b, Nat.mul(p, b)) == Nat.add(_, Nat.mul(b, p)) : Nat}; Equal.cong(Nat, Nat, n => Nat.add(b, n), Nat.mul(p, b), Nat.mul(b, p), mul.comm(p, b))
-          : {Nat.add(b, Nat.mul(p, b)) == Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)) : Nat}),
-        Equal.sym(Nat, Nat.mul(b, 1n+p), Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)), Li.mul.add.r(b, 1n, p)))
-
 # the bytes and the words of so many pages
 def pages.words(+max: Nat, +a: Nat, +w: Nat, e: {Nat.mul(8n, w) == a : Nat}) -> Li.Le(Nat.mul(a, max), Nat.mul(8n, Nat.mul(max, w))):
   %e : Li.Le(Nat.mul(_, max), Nat.mul(8n, Nat.mul(max, w)))
-  %Equal.sym(Nat, Nat.mul(max, w), Nat.mul(w, max), mul.comm(max, w)) : Li.Le(Nat.mul(Nat.mul(8n, w), max), Nat.mul(8n, _))
+  %Equal.sym(Nat, Nat.mul(max, w), Nat.mul(w, max), Li.mul.flip(max, w)) : Li.Le(Nat.mul(Nat.mul(8n, w), max), Nat.mul(8n, _))
   %Li.mul.mul(8n, w, max) : Li.Le(_, Nat.mul(8n, Nat.mul(w, max)))
   Si.le.refl(Nat.mul(8n, Nat.mul(w, max)))
 

@@ -6,6 +6,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -78,7 +79,7 @@ def Made.go(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>,
 
 def cell.use(-x: Ss.Fix, -y: Nat, -k: Nat, +n: Nat, -s: Fl.Step, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, -zs: Gc.Tree,
   exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, made: Sh.Made.here(x, h, t, ws, zs),
-  go: @+w: Nt.Wd -> @+i: Ss.Here -> Ss.Here.live(x, i) -> Ss.Here.after(List.length(&2, Nt.Wd, ws), h, i) -> Ss.Here.holds(i, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
+  go: @+w: Nt.Wd -> @+i: Ss.Here -> Ss.Here.live(x, i) -> Ss.Here.after(Nv.Wds.length(ws), h, i) -> Ss.Here.holds(i, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
     Ss.Ends(x, y, k, n, s, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(i), fs))) -> Ss.Ends(x, y, k, n, s, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), fs)):
   match made:
     case Tuple{+w, Tuple{+i, Tuple{g, Tuple{live, Tuple{after, holds}}}}}:
@@ -162,40 +163,40 @@ def vals.length(as: List<&2, Fl.Atom>, +e: Fl.Val, +vs: Fl.Val, h: {Fl.Atom.vals
       vals.length.of(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), vs, List.length(&2, Fl.Atom, rest), vals.con(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), vs, h), +us => e2 => vals.length(rest, e, us, e2))
 
 # the words that hold the trees of the list vs are as many
-def all.length.of(vs: Fl.Val, ws: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ah.Holds.all(Re.Val.tree(vs, True{}), ms, new, old, ws)) -> {List.length(&2, Nt.Wd, ws) == Fl.Val.length(vs) : Nat}:
+def all.length.of(vs: Fl.Val, ws: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ah.Holds.all(Re.Val.tree(vs, True{}), ms, new, old, ws)) -> {Nv.Wds.length(ws) == Fl.Val.length(vs) : Nat}:
   match vs ws all:
     case Fl.Val.con{+a, +b} Con{_, +more} Tuple{_, r}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, more), Fl.Val.length(b), all.length.of(b, more, ms, new, old, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), good), r))
+      Equal.cong(Nat, Nat, n => 1n+n, Nv.Wds.length(more), Fl.Val.length(b), all.length.of(b, more, ms, new, old, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), good), r))
     case Fl.Val.nil{} Nil{} _:
       {==}
     case Fl.Val.con{+a, +b} Nil{} r:
       Empty.absurd({0n == 1n+Fl.Val.length(b) : Nat}, r)
     case Fl.Val.nil{} Con{+w, +more} r:
-      Empty.absurd({1n+List.length(&2, Nt.Wd, more) == 0n : Nat}, r)
+      Empty.absurd({1n+Nv.Wds.length(more) == 0n : Nat}, r)
     case Fl.Val.lab{+k1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.lab{k1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.lab{k1}) : Nat}, good)
     case Fl.Val.rfl{} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.rfl{}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.rfl{}) : Nat}, good)
     case Fl.Val.opq{} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.opq{}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.opq{}) : Nat}, good)
     case Fl.Val.tup{+q1, +a1, +b1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.tup{q1, a1, b1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.tup{q1, a1, b1}) : Nat}, good)
     case Fl.Val.ctor{+k1, +vs1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.ctor{k1, vs1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.ctor{k1, vs1}) : Nat}, good)
     case Fl.Val.nat{+n1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.nat{n1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.nat{n1}) : Nat}, good)
     case Fl.Val.u32{+u1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.u32{u1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.u32{u1}) : Nat}, good)
     case Fl.Val.word{+n1, +w1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.word{n1, w1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.word{n1, w1}) : Nat}, good)
     case Fl.Val.odd{+k1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.odd{k1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.odd{k1}) : Nat}, good)
     case Fl.Val.fun{+f1, +vs1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.fun{f1, vs1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.fun{f1, vs1}) : Nat}, good)
     case Fl.Val.exp{+f1, +vs1} +ws0 _:
-      K.ff({List.length(&2, Nt.Wd, ws0) == Fl.Val.length(Fl.Val.exp{f1, vs1}) : Nat}, good)
+      K.ff({Nv.Wds.length(ws0) == Fl.Val.length(Fl.Val.exp{f1, vs1}) : Nat}, good)
 
-def all.length(h: Ss.Here, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ss.Here.all(h, Re.Val.tree(vs, True{}), ws)) -> {List.length(&2, Nt.Wd, ws) == Fl.Val.length(vs) : Nat}:
+def all.length(h: Ss.Here, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ss.Here.all(h, Re.Val.tree(vs, True{}), ws)) -> {Nv.Wds.length(ws) == Fl.Val.length(vs) : Nat}:
   match h:
     case Ss.Here{+ms, _, _, +new, +old}:
       all.length.of(vs, ws, ms, new, old, good, all)

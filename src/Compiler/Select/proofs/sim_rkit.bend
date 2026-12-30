@@ -4,8 +4,6 @@
 import Base
 import ../../Flow/proofs/view.bend as Vf
 import ../../../Shared/proofs/kit.bend as K
-import ../../Code/impl.bend as Cd
-import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -81,7 +79,7 @@ def give.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, fs: List<&2, Fl.Frame>) -> {F
     case Con{Fl.Frame{_, _}, _}:
       {==}
 
-def eval.not(+bs: List<&2, Fl.Block>, v: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {Fl.Val.is_data(v) == False{} : Bool}) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v, fs)) : Fl.Step}:
+def eval.not(+bs: List<&2, Fl.Block>, v: Fl.Val, +fs: List<&2, Fl.Frame>) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v, fs)) : Fl.Step}:
   Vf.val.eq(Fl.Step, v,
     v => Fl.Step.eval(bs, v, fs),
     v => Ss.Call.step(bs, Ss.Eval.call(False{}, v, fs)), {==})
@@ -92,7 +90,7 @@ def eval.if(b: Bool, +bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame
       %Equal.sym(Bool, Fl.Val.is_data(v), True{}, e) : {Fl.Step.eval.if(_, bs, v, fs) == Ss.Call.step(bs, Ss.Give.call(v, fs)) : Fl.Step}
       give.step(bs, v, fs)
     case False{}:
-      eval.not(bs, v, fs, e)
+      eval.not(bs, v, fs)
 
 # the call that evaluates v does what Flow does for it
 def eval.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(Fl.Val.is_data(v), v, fs)) : Fl.Step}:

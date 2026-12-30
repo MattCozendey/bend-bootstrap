@@ -5,18 +5,17 @@
 # Here are the four laws of src/Targets/Spirv/spec.bend for every n.
 
 import Base
+import ../../../Shared/proofs/max.bend as Mx
 import ../../shared/outcome.bend as Oc
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
 import ../Model/impl.bend as Sv
-import ../../../Shared/proofs/kit.bend as Wk
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/nat.bend as Na
-import ../../../Shared/proofs/half.bend as H
 import ../../../Compiler/Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Naive/proofs/size.bend as Si
@@ -40,6 +39,9 @@ import ../Machine/proofs/host/proof.bend as HostFill
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
 import ../Link/spec.bend as Ls
+import ../Link/proofs/prog_ok.bend as Pk
+import ../Link/proofs/session.bend as Link
+import ../Link/proofs/decode_prog.bend as Dp
 import ../Build/impl.bend as Sb
 import ../Build/program.bend as Spb
 import ../Build/proofs/status.bend as Bt
@@ -170,20 +172,20 @@ def pages.ge_few(+ds: List<&2, Bk.Def>, +l: Nat, +m: Word(64n),
   {Nat.is_le(257n, Ls.Pages(m)) == True{} : Bool}:
   pages.ge_few.go(Ls.Pages(m), Pg.Form.size.defs(ds), l, defs.size.pos(ds), big, Ar.total(257n, Ls.Pages(m)))
 
-# Extract top <= U32.to_nat(most) from Bodies.bytes(bs, most) == Some{w}
-def bytes.top.le.go(b: Bool, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +n: U32, +lim: U32, +bx: Lk.Box, +w: Mo.Bytes(),
-  h: {Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Ls.Code.bytes.box(bx, ws), Lk.Program.code.go(b, regs, bs, n, lim)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  {b == True{} : Bool}:
-  match b h:
-    case True{} _:
-      {==}
-    case False{} e:
-      Wk.none.some(List<&2, Word(8n)>, {False{} == True{} : Bool}, w, e)
+# Successful byte emission already certifies the local bound. Project it
+# without opening the register file, boot code or the machine word table.
+def prog.top.le(+bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>,
+  h: Pk.ProgOkClosed(bs, most, code)) -> Li.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(most)):
+  (_, (_, (_, (_, (_, (_, (_, (bound, _)))))))) = h
+  bound
 
-def bytes.top.le(+bs: List<&2, Cd.Body>, +most: U32, +w: Mo.Bytes(),
-  h: {Ls.Bodies.bytes(bs, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))) == True{} : Bool}:
-  bytes.top.le.go(Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))), Rp.Start.regs(), bs, U32.from_nat(Lk.Bodies.top(bs, 8n)), Lk.Code.limit(), Lk.Box{}, w, h)
+def source.top.le(+c: Rp.Source, +most: U32, +w: Mo.Bytes(),
+  made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
+  Li.Le(Lk.Bodies.top(Ls.Source.bodies(c), 8n), U32.to_nat(most)):
+  Link.with.source.bytes(Li.Le(Lk.Bodies.top(Ls.Source.bodies(c), 8n), U32.to_nat(most)),
+    c, most, w, Dp.source.bytes.of(c, most, w, made),
+    +code => hc => _ => _ =>
+      prog.top.le(Ls.Source.bodies(c), most, code, Pk.program.code.ok(Ls.Source.bodies(c), most, code, hc)))
 
 # Monotonicity of Word.shr / U32.shrn on 32-bit words (no big Nat expansion)
 def fin.le.drop(x: Bool, y: Bool, c: Cmp, h: {Cmp.is_le(Word.cmp.fin(x, y, c)) == True{} : Bool}) -> {Cmp.is_le(c) == True{} : Bool}:
@@ -294,15 +296,6 @@ def frames.pages.few(+k: Nat, h: {Nat.is_le(k, U32.to_nat(65536)) == True{} : Bo
 # Spirv.need > 65536 * 65535 whenever size >= 4,186,112 (= 511 * 8192 = 511 * 131072 / 16)
 # -----------------------------------------------------------------------------------------
 
-def min.le.r(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  match a b:
-    case 0n +b0:
-      Wk.le.of_zero(b0)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      min.le.r(p, q)
-
 def over.spirv(+s: Nat, +l: Nat, +b: Nat, +u: Nat, +w: Nat, +t: Nat, +y: Nat, +q: Nat,
   +e: {Nat.mul(32n, 2048n) == q : Nat},
   +ew: {Nat.mul(16n, u) == w : Nat},
@@ -342,7 +335,7 @@ def le.step(n: Nat) -> Li.Le(n, 1n+n):
 
 def pages.twice(+m: Word(64n)) -> Li.Le(Nat.mul(2n, Ls.Pages(m)), U32.to_nat(131072)):
   +h1 : Li.Le(Ls.Pages(m), 65536n) =
-    Si.le.trans(Ls.Pages(m), 65535n, 65536n, min.le.r(Word.to_nat(64n, m), 65535n), le.step(65535n))
+    Si.le.trans(Ls.Pages(m), 65535n, 65536n, Mx.min.r(Word.to_nat(64n, m), 65535n), le.step(65535n))
   Si.le.trans(Nat.mul(2n, Ls.Pages(m)), Nat.mul(2n, 65536n), U32.to_nat(131072),
     mul.le.l(2n, Ls.Pages(m), 65536n, h1), Hu.two())
 
@@ -409,20 +402,6 @@ def quick.size(+ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.
 def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
   Sbu.quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(4186111), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(4186111)), quick.size(ds, no), h => holds.large(w, ds, h))
 
-def source.bytes.bodies(+c: Rp.Source, +most: U32, +w: Mo.Bytes(),
-  h: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  {Ls.Bodies.bytes(Ls.Source.bodies(c), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
-  h
-
-def cap.few() -> {Bool.pick(U32, U32.is_lt(Sb.Locals.few(), 16777216), Sb.Locals.few(), 16777215) == 65536 : U32}:
-  {==}
-
-def bytes.top.le.few(+bs: List<&2, Cd.Body>, +w: Mo.Bytes(),
-  h: {Ls.Bodies.bytes(bs, Sb.Locals.few()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(65536)) == True{} : Bool}:
-  %cap.few() : {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(_)) == True{} : Bool}
-  bytes.top.le(bs, Sb.Locals.few(), w, h)
-
 def frames.fit.few(+c: Rp.Source, +ds: List<&2, Bk.Def>, +most: U32, +w: Mo.Bytes(),
   +made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   efew: {most == Sb.Locals.few() : U32}, +m: Word(64n), +l: Nat,
@@ -430,7 +409,7 @@ def frames.fit.few(+c: Rp.Source, +ds: List<&2, Bk.Def>, +most: U32, +w: Mo.Byte
   {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n)))), Ls.Pages(m)) == True{} : Bool}:
   +made2 : {Ls.Source.bytes(c, Sb.Locals.few()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>} =
     (%efew : {Ls.Source.bytes(c, _) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; made)
-  +htop = bytes.top.le.few(Ls.Source.bodies(c), w, source.bytes.bodies(c, Sb.Locals.few(), w, made2))
+  +htop = source.top.le(c, Sb.Locals.few(), w, made2)
   Si.le.trans(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n)))),
     257n, Ls.Pages(m), frames.pages.few(Lk.Bodies.top(Ls.Source.bodies(c), 8n), htop),
     pages.ge_few(ds, l, m, big))

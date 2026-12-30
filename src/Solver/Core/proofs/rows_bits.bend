@@ -2,10 +2,10 @@ import Base
 import ../store.bend as S
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/list.bend as L
 import ../../../Shared/proofs/word.bend as W
 import ./meaning.bend as Mg
 import ./store_bits.bend as B
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The places of rows, bit by bit
 # ==============================
@@ -40,12 +40,12 @@ def at_c(-i: U32, s: B.Shape24<i>) -> {S.Ref.at(U32.or(i, 2147483648)) == i : U3
       %Equal.sym(U32, U32.or(B.W24(iw), B.WTop(True{})), WIdx(iw, True{}), widx_or(iw, True{})) : {S.Ref.at(_) == B.W24(iw) : U32}
       B.at_cat(iw, W.cat(7n, 1n, Word.zero(7n), WCon{True{}, WNil{}}))
 
-def new_c(+i: U32, s: B.Shape24<i>) -> {Mg.Ref.is_new(U32.or(i, 2147483648)) == True{} : Bool}:
-  %Equal.sym(Bool, Mg.Ref.is_new(U32.or(i, 2147483648)), B.Top(U32.or(i, 2147483648)), B.is_top(U32.or(i, 2147483648))) : {_ == True{} : Bool}
-  %Equal.sym(Bool, B.Top(U32.or(i, 2147483648)), Bool.or(B.Top(i), True{}), B.top_or(i, 2147483648)) : {_ == True{} : Bool}
+def new_c(+i: U32) -> Bo.True(Mg.Ref.is_new(U32.or(i, 2147483648))):
+  %Equal.sym(Bool, Mg.Ref.is_new(U32.or(i, 2147483648)), B.Top(U32.or(i, 2147483648)), B.is_top(U32.or(i, 2147483648))) : Bo.True(_)
+  %Equal.sym(Bool, B.Top(U32.or(i, 2147483648)), Bool.or(B.Top(i), True{}), B.top_or(i, 2147483648)) : Bo.True(_)
   K.or.t(B.Top(i))
 
-def new_b(-i: U32, s: B.Shape24<i>) -> {Mg.Ref.is_new(i) == False{} : Bool}:
+def new_b(-i: U32, s: B.Shape24<i>) -> Bo.False(Mg.Ref.is_new(i)):
   B.fits24_new.go(i, s)
 
 def at_b(-i: U32, s: B.Shape24<i>) -> {S.Ref.at(i) == i : U32}:
@@ -65,7 +65,7 @@ def ref_split8(+k: Word(5n), +l: Word(2n), +n: Bool) ->
      %Equal.sym(B.BL(), B.wlist(3n, W.cat(2n, 1n, l, WCon{n, WNil{}})), B.app(B.wlist(2n, l), Con{n, Nil{}}), B.wlist_cat(2n, 1n, l, WCon{n, WNil{}})) : {B.app(B.wlist(5n, k), _) == B.wlist(8n, W.cat(7n, 1n, W.cat(5n, 2n, k, l), WCon{n, WNil{}})) : B.BL()};
      %Equal.sym(B.BL(), B.wlist(8n, W.cat(7n, 1n, W.cat(5n, 2n, k, l), WCon{n, WNil{}})), B.app(B.wlist(7n, W.cat(5n, 2n, k, l)), Con{n, Nil{}}), B.wlist_cat(7n, 1n, W.cat(5n, 2n, k, l), WCon{n, WNil{}})) : {B.app(B.wlist(5n, k), B.app(B.wlist(2n, l), Con{n, Nil{}})) == _ : B.BL()};
      %Equal.sym(B.BL(), B.wlist(7n, W.cat(5n, 2n, k, l)), B.app(B.wlist(5n, k), B.wlist(2n, l)), B.wlist_cat(5n, 2n, k, l)) : {B.app(B.wlist(5n, k), B.app(B.wlist(2n, l), Con{n, Nil{}})) == B.app(_, Con{n, Nil{}}) : B.BL()};
-     Equal.sym(B.BL(), B.app(B.app(B.wlist(5n, k), B.wlist(2n, l)), Con{n, Nil{}}), B.app(B.wlist(5n, k), B.app(B.wlist(2n, l), Con{n, Nil{}})), L.app.assoc(Bool, B.wlist(5n, k), B.wlist(2n, l), Con{n, Nil{}}))))
+     Equal.sym(B.BL(), B.app(B.app(B.wlist(5n, k), B.wlist(2n, l)), Con{n, Nil{}}), B.app(B.wlist(5n, k), B.app(B.wlist(2n, l), Con{n, Nil{}})), K.app.assoc(Bool, B.wlist(5n, k), B.wlist(2n, l), Con{n, Nil{}}))))
 
 # the place and bit 31 of a number that a row is made with
 def idx_raw(-k: U32, -i: U32, -l: U32, +n: Bool, sk: B.Shape5<k>, si: B.Shape24<i>, sl: B.Shape2<l>) -> {Mg.Idx(B.Ref.raw(k, i, l, B.New(n))) == U32.or(i, B.New(n)) : U32}:
@@ -133,43 +133,43 @@ def far_cat(+lo: Word(29n), +hi: Word(3n)) -> {U32.and(U32{W.cat(29n, 3n, lo, hi
   B.u32_eq(Word.and(32n, W.cat(29n, 3n, lo, hi), W.cat(29n, 3n, Word.zero(29n), W.ones(3n))), W.cat(29n, 3n, Word.zero(29n), hi),
     B.u_and_cat(29n, 3n, lo, Word.zero(29n), hi, W.ones(3n), Word.zero(29n), hi, W.and.zero(29n, lo), W.and.ones(3n, hi)))
 
-def far_top(b29: Bool, b30: Bool, b31: Bool, h: {U32.is_zero(U32{W.cat(29n, 3n, Word.zero(29n), WCon{b29, WCon{b30, WCon{b31, WNil{}}}})}) == True{} : Bool}) -> {b31 == False{} : Bool}:
+def far_top(b29: Bool, b30: Bool, b31: Bool, h: Bo.True(U32.is_zero(U32{W.cat(29n, 3n, Word.zero(29n), WCon{b29, WCon{b30, WCon{b31, WNil{}}}})}))) -> Bo.False(b31):
   match b29 b30 b31:
     case True{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff(Bo.False(True{}), h)
     case True{} True{} False{}:
       {==}
     case True{} False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff(Bo.False(True{}), h)
     case True{} False{} False{}:
       {==}
     case False{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff(Bo.False(True{}), h)
     case False{} True{} False{}:
       {==}
     case False{} False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff(Bo.False(True{}), h)
     case False{} False{} False{}:
       {==}
 
-def far_new.w(+lo: Word(29n), hi: Word(3n), h: {U32.is_zero(U32.and(U32{W.cat(29n, 3n, lo, hi)}, 3758096384)) == True{} : Bool}) -> {Mg.Ref.is_new(U32{W.cat(29n, 3n, lo, hi)}) == False{} : Bool}:
+def far_new.w(+lo: Word(29n), hi: Word(3n), h: Bo.True(U32.is_zero(U32.and(U32{W.cat(29n, 3n, lo, hi)}, 3758096384)))) -> Bo.False(Mg.Ref.is_new(U32{W.cat(29n, 3n, lo, hi)})):
   match hi:
     case WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}:
       +h3: Word(3n) = WCon{b29, WCon{b30, WCon{b31, WNil{}}}}
       +e31: {W.cat(31n, 1n, W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), WCon{b31, WNil{}}) == W.cat(29n, 3n, lo, h3) : Word(32n)} =
         B.cat_assoc_w(29n, 2n, 1n, lo, WCon{b29, WCon{b30, WNil{}}}, WCon{b31, WNil{}}, W.cat(31n, 1n, W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), WCon{b31, WNil{}}), W.cat(29n, 3n, lo, h3), {==}, {==})
-      %e31 : {Mg.Ref.is_new(U32{_}) == False{} : Bool}
+      %e31 : Bo.False(Mg.Ref.is_new(U32{_}))
       Equal.trans(Bool, Mg.Ref.is_new(U32{W.cat(31n, 1n, W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), WCon{b31, WNil{}})}),
         b31, False{},
         Equal.trans(Bool, Mg.Ref.is_new(U32{W.cat(31n, 1n, W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), WCon{b31, WNil{}})}),
           B.Top(U32{W.cat(31n, 1n, W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), WCon{b31, WNil{}})}), b31,
           B.is_top(U32{W.cat(31n, 1n, W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), WCon{b31, WNil{}})}),
           B.top_cat(W.cat(29n, 2n, lo, WCon{b29, WCon{b30, WNil{}}}), b31)),
-        far_top(b29, b30, b31, (%far_cat(lo, h3) : {U32.is_zero(_) == True{} : Bool}; h)))
+        far_top(b29, b30, b31, (%far_cat(lo, h3) : Bo.True(U32.is_zero(_)); h)))
 
 # a number of the book or of its arena has no bit 31
-def far_new(x: U32, h: {U32.is_zero(U32.and(x, 3758096384)) == True{} : Bool}) -> {Mg.Ref.is_new(x) == False{} : Bool}:
+def far_new(x: U32, h: Bo.True(U32.is_zero(U32.and(x, 3758096384)))) -> Bo.False(Mg.Ref.is_new(x)):
   match x:
     case U32{+w}:
-      %W.cat.eta(29n, 3n, w) : {Mg.Ref.is_new(U32{_}) == False{} : Bool}
-      far_new.w(Sd.Word.low(29n, 3n, w), Sd.Word.high(29n, 3n, w), (%Equal.sym(Word(32n), W.cat(29n, 3n, Sd.Word.low(29n, 3n, w), Sd.Word.high(29n, 3n, w)), w, W.cat.eta(29n, 3n, w)) : {U32.is_zero(U32.and(U32{_}, 3758096384)) == True{} : Bool}; h))
+      %W.cat.eta(29n, 3n, w) : Bo.False(Mg.Ref.is_new(U32{_}))
+      far_new.w(Sd.Word.low(29n, 3n, w), Sd.Word.high(29n, 3n, w), (%Equal.sym(Word(32n), W.cat(29n, 3n, Sd.Word.low(29n, 3n, w), Sd.Word.high(29n, 3n, w)), w, W.cat.eta(29n, 3n, w)) : Bo.True(U32.is_zero(U32.and(U32{_}, 3758096384))); h))

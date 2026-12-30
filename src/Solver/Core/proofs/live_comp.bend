@@ -14,6 +14,7 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./live_rel.bend as R
 import ./kind_view.bend as Kv
+import ./ctx.bend as Ctx
 
 # How an argument compares to a column
 # ====================================
@@ -39,11 +40,11 @@ def at_w(a: Bool, -b: Bool, e: R.Bl(a, b)) -> AtW(Bool.pick(Nat, a, 0n, 1n), b):
 def At(+c: St.Ctx, i: Nat, g: L.Guard, k: Nat, j: U32, p: L.Path, X: Bk.Term) -> Bool:
   Lv.Guard.at(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), R.pth(p), X)
 
-def var_piece(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, +g: L.Guard, +k: Nat, +l: U32, +j: U32, +p: L.Path, +v: U32, h: R.Under(g, k, l)) -> R.Bl(L.Tag.is(L.Guard.tag(g, l, v), j, p), Lv.Piece.is(Lv.Tags.at(Lv.Guard.tags(R.gd(N, ds, i, g, k)), U32.to_nat(v)), U32.to_nat(j), R.pth(p))):
+def var_piece(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, +g: L.Guard, +k: Nat, +l: U32, +j: U32, +p: L.Path, +v: U32, h: R.Under(g, k, l)) -> R.Bl(L.Tag.is(L.Guard.tag(g, l, v), j, p), Lv.Piece.is(Lv.Tags.at(Lv.Guard.tags(R.gd(N, ds, i, g, k)), U32.to_nat(v)), U32.to_nat(j), R.pth(p))):
   %R.tag_at(N, ds, i, g, k, l, v, h) : R.Bl(L.Tag.is(L.Guard.tag(g, l, v), j, p), Lv.Piece.is(_, U32.to_nat(j), R.pth(p)))
   R.tag_is(L.Guard.tag(g, l, v), j, p)
 
-def at_var(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -p: R.Steps, -v: Nat) -> R.Bl(Lv.Piece.is(Lv.Tags.at(Lv.Guard.tags(R.gd(N, ds, i, g, k)), v), j, p), Lv.Guard.at(R.gd(N, ds, i, g, k), j, p, Bk.Term.Var{v})):
+def at_var(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -p: R.Steps, -v: Nat) -> R.Bl(Lv.Piece.is(Lv.Tags.at(Lv.Guard.tags(R.gd(N, ds, i, g, k)), v), j, p), Lv.Guard.at(R.gd(N, ds, i, g, k), j, p, Bk.Term.Var{v})):
   match g:
     case L.Guard{depth, tags, cols, n, hits}: {==}
 
@@ -60,10 +61,10 @@ def Tags(g: L.Guard) -> List<&2, L.Tag>:
     case L.Guard{depth, tags, cols, n, hits}: tags
 
 # the parts of the guard of the kernel
-def Open(+N: Mg.Names, ds: List<&2, Bk.Def>, i: Nat, +g: L.Guard, k: Nat) -> Lv.Guard:
+def Open(+N: Mg.Names, ds: Ctx.Defs(), i: Nat, +g: L.Guard, k: Nat) -> Lv.Guard:
   Lv.Guard{ds, i, L.Bools.turn(Cols(g), Nil{}), R.Nones(k, R.tgs(Tags(g))), R.hs(N, R.Ghits(g))}
 
-def open_is(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat) -> {Open(N, ds, i, g, k) == R.gd(N, ds, i, g, k) : Lv.Guard}:
+def open_is(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat) -> {Open(N, ds, i, g, k) == R.gd(N, ds, i, g, k) : Lv.Guard}:
   match g:
     case L.Guard{depth, tags, cols, n, hits}: {==}
 
@@ -104,7 +105,7 @@ def not_t(a: Bool, h: R.Tr(Bool.not(a))) -> R.Fa(a):
 def run_nz(+a: U32, -X: Bk.Term, h: R.Tr(Mg.Row.b.ok(14n, a, X))) -> R.Fa(U32.is_zero(a)):
   not_t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), h))
 
-def at_not_piece(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -n: Nat, -j: Nat, -p: R.Steps, +X: Bk.Term, h: R.Tr(Kv.NotPiece(X))) -> R.Fa(Lv.Guard.at(R.gd(N, ds, i, g, n), j, p, X)):
+def at_not_piece(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -n: Nat, -j: Nat, -p: R.Steps, +X: Bk.Term, h: R.Tr(Kv.NotPiece(X))) -> R.Fa(Lv.Guard.at(R.gd(N, ds, i, g, n), j, p, X)):
   match g:
     case L.Guard{depth, tags, cols, gn, hits}: Vt.term.at.f2(0n, 13n, Bool, X, u => Lv.Guard.at(Lv.Guard{ds, i, L.Bools.turn(cols, Nil{}), R.Nones(n, R.tgs(tags)), R.hs(N, hits)}, j, p, u), _ => False{}, u => r => R.Tr(Kv.NotPiece(u)) -> R.Fa(r), +_ => _ => {==}, {==}, +v => h0 => K.ff(R.Fa(Lv.Guard.at(Lv.Guard{ds, i, L.Bools.turn(cols, Nil{}), R.Nones(n, R.tgs(tags)), R.hs(N, hits)}, j, p, Bk.Term.Var{v})), h0), +k => h0 => K.ff(R.Fa(Lv.Guard.at(Lv.Guard{ds, i, L.Bools.turn(cols, Nil{}), R.Nones(n, R.tgs(tags)), R.hs(N, hits)}, j, p, Bk.Term.Lab{k})), h0))(h)
 
@@ -134,11 +135,11 @@ def way_other(+k: Nat, -x: U32, -g: L.Guard, -l: U32, -j: U32, -p: L.Path, +h: R
   %Equal.sym(Bool, Nat.is_eq(k, 4n), False{}, e4) : {Bool.pick(Nat, _, 2n, 1n) == 1n : Nat}
   {==}
 
-def piece_15(-c: St.Ctx, -w: Mg.Rows, -i: Nat, +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, -X: Bk.Term, +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), v: Mg.View0<St.Ctx.N(c), x, 15n, X>) -> AtW(Way(15n, x, g, l, j, p), At(c, i, g, n, j, p, X)):
+def piece_15(-c: St.Ctx, -i: Nat, +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, -X: Bk.Term, +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), v: Mg.View0<St.Ctx.N(c), x, 15n, X>) -> AtW(Way(15n, x, g, l, j, p), At(c, i, g, n, j, p, X)):
   match v:
     case Mg.View0{+ok, eq, _}: %Equal.sym(Bk.Term, X, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}, eq) : AtW(Way(15n, x, g, l, j, p), At(c, i, g, n, j, p, _)); at_w(L.Is.go(1n, x, g, l, j, p), At(c, i, g, n, j, p, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}), at_lab(c, i, no, g, n, l, x, j, p, ho, K.and.r(S.Ref.is_closed(x), Mg.Names.has(St.Ctx.N(c), S.Ref.at(x)), K.and.r(Bool.not(Mg.Ref.is_new(x)), Bool.and(S.Ref.is_closed(x), Mg.Names.has(St.Ctx.N(c), S.Ref.at(x))), ok))))
 
-def piece_23(-c: St.Ctx, -w: Mg.Rows, -i: Nat, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, -X: Bk.Term, +hu: R.Under(g, n, l), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> AtW(Way(23n, x, g, l, j, p), At(c, i, g, n, j, p, X)):
+def piece_23(-c: St.Ctx, -i: Nat, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +p: L.Path, +x: U32, -X: Bk.Term, +hu: R.Under(g, n, l), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> AtW(Way(23n, x, g, l, j, p), At(c, i, g, n, j, p, X)):
   match v:
     case Mg.View0{_, eq, _}: %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : AtW(Way(23n, x, g, l, j, p), At(c, i, g, n, j, p, _)); at_w(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), At(c, i, g, n, j, p, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}), (%at_var(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, U32.to_nat(j), R.pth(p), U32.to_nat(S.Ref.at(x))) : R.Bl(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), _); var_piece(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, l, j, p, S.Ref.at(x), hu)))
 
@@ -148,8 +149,8 @@ def piece_kp(+k: Nat, kp: Kv.KPiece<k>, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +no: S
   match kp:
     case Kv.KP.k0{+e}: %Equal.sym(Nat, k, 0n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); Empty.absurd(AtW(Way(0n, x, g, l, j, p), At(c, i, g, n, j, p, X)), (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
     case Kv.KP.k4{e}: %Equal.sym(Nat, k, 4n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); Unit{}
-    case Kv.KP.k15{+e}: %Equal.sym(Nat, k, 15n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_15(c, w, i, no, g, n, l, j, p, x, X, ho, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
-    case Kv.KP.k23{+e}: %Equal.sym(Nat, k, 23n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_23(c, w, i, g, n, l, j, p, x, X, hu, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
+    case Kv.KP.k15{+e}: %Equal.sym(Nat, k, 15n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_15(c, i, no, g, n, l, j, p, x, X, ho, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
+    case Kv.KP.k23{+e}: %Equal.sym(Nat, k, 23n, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); piece_23(c, i, g, n, l, j, p, x, X, hu, (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
     case Kv.KP.k24{+j0, +e}: %Equal.sym(Nat, k, 24n+j0, e) : AtW(Way(_, x, g, l, j, p), At(c, i, g, n, j, p, X)); Empty.absurd(AtW(Way(24n+j0, x, g, l, j, p), At(c, i, g, n, j, p, X)), (%e : Mg.Viewed(St.Ctx.N(c), w, x, Mg.Form(_), _, X); v))
     case Kv.KP.other{+h}: %Equal.sym(Nat, Way(k, x, g, l, j, p), 1n, way_other(k, x, g, l, j, p, h)) : AtW(_, At(c, i, g, n, j, p, X)); bare_go(k, c, w, i, g, n, j, p, x, X, h, v)
 
@@ -271,7 +272,7 @@ def may_trans(-m: St.M, -a: Lv.Walked, -b: Lv.Walked, -d: Lv.Walked, x: St.May<m
     case St.May.yes{p} St.May.dead{e}: St.May.dead{e}
     case St.May.yes{p} St.May.yes{q}: St.May.yes{Equal.trans(Lv.Walked, a, b, d, p, q)}
 
-def glue(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -G: Lv.Guard, -j: Nat, -V: Lv.Walked, -V2: Lv.Walked, -o: Md, -r: L.Order, la: St.Later<w, m, w2, m2>, q: St.May<m2, We(V, V2)>, z: Compd<c, w2, m2, r, V2, o>) -> Compd<c, w, m, r, V, o>:
+def glue(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -V: Lv.Walked, -V2: Lv.Walked, -o: Md, -r: L.Order, la: St.Later<w, m, w2, m2>, q: St.May<m2, We(V, V2)>, z: Compd<c, w2, m2, r, V2, o>) -> Compd<c, w, m, r, V, o>:
   match z:
     case Compd{w3, m3, way, bad, e, wl, ok, +la2, q2}: Compd{w3, m3, way, bad, e, wl, ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2), may_trans(m3, V, V2, Fit(o, way, bad), Sl.may_later(w2, m2, w3, m3, We(V, V2), la2, q), q2)}
 
@@ -281,7 +282,7 @@ def Go(-c: St.Ctx, -r: L.Comp -> L.Order, -G: Lv.Guard, -j: Nat) -> Type:
 
 def go_next(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Comp -> L.Order, -G: Lv.Guard, -j: Nat, -C: L.Comp, -V: Lv.Walked, -o: Md, k: Go(c, r, G, j), x: Next<c, w, m, C, G, j, V, o>) -> Compd<c, w, m, r(C), V, o>:
   match x:
-    case Next{w2, +m2, +J, e, eo, jo, +ok, la, q}: %Equal.sym(L.Comp, C, co(m2, J), e) : Compd<c, w, m, r(_), V, o>; %eo : Compd<c, w, m, r(co(m2, J)), V, _>; glue(c, w, m, w2, m2, G, j, V, Val(G, j, J), Mode(J), r(co(m2, J)), la, q, k(w2, m2, ok, J, jo))
+    case Next{w2, +m2, +J, e, eo, jo, +ok, la, q}: %Equal.sym(L.Comp, C, co(m2, J), e) : Compd<c, w, m, r(_), V, o>; %eo : Compd<c, w, m, r(co(m2, J)), V, _>; glue(c, w, m, w2, m2, V, Val(G, j, J), Mode(J), r(co(m2, J)), la, q, k(w2, m2, ok, J, jo))
 
 # Fields
 # ------
@@ -381,7 +382,7 @@ def tup_val(-G: Lv.Guard, -j: Nat, +a: L.Pat, +b: L.Pat, +at: L.Path, +q: U32, h
   %Equal.sym(Bk.Term, X, Bk.Term.Tup{Mg.Quan.of(q), A, B}, e) : We(Lv.Pat.walk(R.pt(L.Pat.pair{a, b}), 0n, Lv.Walk.fields{}, G, j, R.pth(at), _), PairV(Ev.Quan.live(Mg.Quan.of(q)), R.pt(a), R.pt(b), G, j, R.pth(at), A, B))
   fields_f(Lv.Guard.at(G, j, R.pth(at), Bk.Term.Tup{Mg.Quan.of(q), A, B}), u => PairV(Ev.Quan.live(Mg.Quan.of(q)), R.pt(a), R.pt(b), G, j, R.pth(at), A, B), (%e : R.Fa(Lv.Guard.at(G, j, R.pth(at), _)); h))
 
-def if_go(pair: Bool, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +hu: R.Under(g, n, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +a: L.Pat, +b: L.Pat, +at: L.Path, +x: U32, +X: Bk.Term, -lv: Bool, -y: U32, -z: U32, px: St.Is(c, w, x, X), hf: R.Fa(S.Ref.is(x, S.K.FLT())), h: R.Fa(At(c, i, g, n, j, at, X)), +ep: {S.Ref.is_pair(x) == pair : Bool}) -> Next<c, w, m, L.Fields.if(Bool.pick(Nat, pair, 2n, 0n), St.st(m), lv, a, b, at, y, z), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>:
+def if_go(pair: Bool, -c: St.Ctx, -i: Nat, +g: L.Guard, +n: Nat, +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +a: L.Pat, +b: L.Pat, +at: L.Path, +x: U32, +X: Bk.Term, -lv: Bool, -y: U32, -z: U32, px: St.Is(c, w, x, X), hf: R.Fa(S.Ref.is(x, S.K.FLT())), h: R.Fa(At(c, i, g, n, j, at, X)), +ep: {S.Ref.is_pair(x) == pair : Bool}) -> Next<c, w, m, L.Fields.if(Bool.pick(Nat, pair, 2n, 0n), St.st(m), lv, a, b, at, y, z), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>:
   match pair:
     case True{}: halted(c, w, m, U32.to_nat(j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), S.St.halt(St.st(m)), Md.fields{}, at, Sl.halt(c, w, m, ok))
     case False{}: stay(c, w, m, ok, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Jb.done{Md.fields{}, 2n, at}, {==}, bad_at(Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), At(c, i, g, n, j, at, X), R.pth(at), walk_flat(R.pt(a), R.pt(b), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), R.pth(at), X, notup(c, w, x, X, px, ep, hf)), h))
@@ -391,9 +392,9 @@ def may_tup(-m: St.M, -G: Lv.Guard, -j: Nat, +a: L.Pat, +b: L.Pat, +at: L.Path, 
     case St.May.dead{e}: St.May.dead{e}
     case St.May.yes{e}: St.May.yes{tup_val(G, j, a, b, at, q, hq, x, y, X, A, B, h, e)}
 
-def parts_go(-c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +hu: R.Under(g, n, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +a: L.Pat, +b: L.Pat, +at: L.Path, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), +hf: R.Fa(S.Ref.is(x, S.K.FLT())), +h: R.Fa(At(c, i, g, n, j, at, X)), -r: S.Parts, z: Sl.Parted<c, w, m, r, X>) -> Next<c, w, m, L.Fields.parts(S.Ref.is_pair(x), r, a, b, at), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>:
+def parts_go(-c: St.Ctx, -i: Nat, +g: L.Guard, +n: Nat, +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +a: L.Pat, +b: L.Pat, +at: L.Path, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), +hf: R.Fa(S.Ref.is(x, S.K.FLT())), +h: R.Fa(At(c, i, g, n, j, at, X)), -r: S.Parts, z: Sl.Parted<c, w, m, r, X>) -> Next<c, w, m, L.Fields.parts(S.Ref.is_pair(x), r, a, b, at), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>:
   match z:
-    case Sl.Parted.no{+q, y, z, e, hq}: %Equal.sym(S.Parts, r, S.Parts{St.st(m), q, y, z}, e) : Next<c, w, m, L.Fields.parts(S.Ref.is_pair(x), _, a, b, at), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>; %Equal.sym(Bool, U32.is_lt(q, 3), False{}, hq) : Next<c, w, m, L.Fields.if(Bool.pick(Nat, _, 1n, Bool.pick(Nat, S.Ref.is_pair(x), 2n, 0n)), St.st(m), S.Quan.live(q), a, b, at, y, z), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>; if_go(S.Ref.is_pair(x), c, i, hc, no, g, n, l, j, hu, ho, w, m, ok, a, b, at, x, X, S.Quan.live(q), y, z, px, hf, h, {==})
+    case Sl.Parted.no{+q, y, z, e, hq}: %Equal.sym(S.Parts, r, S.Parts{St.st(m), q, y, z}, e) : Next<c, w, m, L.Fields.parts(S.Ref.is_pair(x), _, a, b, at), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>; %Equal.sym(Bool, U32.is_lt(q, 3), False{}, hq) : Next<c, w, m, L.Fields.if(Bool.pick(Nat, _, 1n, Bool.pick(Nat, S.Ref.is_pair(x), 2n, 0n)), St.st(m), S.Quan.live(q), a, b, at, y, z), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>; if_go(S.Ref.is_pair(x), c, i, g, n, j, w, m, ok, a, b, at, x, X, S.Quan.live(q), y, z, px, hf, h, {==})
     case Sl.Parted.yes{w2, +m2, +q, +y, +z, +A, +B, e, ok2, la, +hq, pa, pb, ta, tb, q2}:
       %Equal.sym(S.Parts, r, S.Parts{St.st(m2), q, y, z}, e) : Next<c, w, m, L.Fields.parts(S.Ref.is_pair(x), _, a, b, at), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>
       %Equal.sym(Bool, U32.is_lt(q, 3), True{}, hq) : Next<c, w, m, L.Fields.if(Bool.pick(Nat, _, 1n, Bool.pick(Nat, S.Ref.is_pair(x), 2n, 0n)), St.st(m2), S.Quan.live(q), a, b, at, y, z), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.pair{a, b}, at, x, X}), Md.fields{}>
@@ -410,15 +411,15 @@ def flt_go(b: Bool, f: Bool, h: {Bool.pick(Nat, b, 0n, Bool.pick(Nat, f, 2n, 1n)
     case False{} True{}: K.ff(R.Fa(True{}), Equal.cong(Nat, Bool, x => Nat.is_eq(x, 1n), 2n, 1n, h))
     case b False{}: {==}
 
-def pat_go(p: L.Pat, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +hu: R.Under(g, n, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +at: L.Path, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), hf: R.Fa(S.Ref.is(x, S.K.FLT())), h: R.Fa(At(c, i, g, n, j, at, X))) -> Next<c, w, m, L.Fields.pat(p, St.st(m), at, x), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{p, at, x, X}), Md.fields{}>:
+def pat_go(p: L.Pat, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +g: L.Guard, +n: Nat, +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +at: L.Path, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), hf: R.Fa(S.Ref.is(x, S.K.FLT())), h: R.Fa(At(c, i, g, n, j, at, X))) -> Next<c, w, m, L.Fields.pat(p, St.st(m), at, x), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{p, at, x, X}), Md.fields{}>:
   match p:
     case L.Pat.hole{}: stay(c, w, m, ok, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.hole{}, at, x, X}), Jb.done{Md.fields{}, 2n, at}, {==}, bad_at(Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{L.Pat.hole{}, at, x, X}), At(c, i, g, n, j, at, X), R.pth(at), walk_hole(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), R.pth(at), X), h))
-    case L.Pat.pair{+a, +b}: parts_go(c, i, hc, no, g, n, l, j, hu, ho, w, m, ok, a, b, at, x, X, px, hf, h, S.Parts.of(St.st(m), x), Sl.parts(c, w, m, ok, x, X, px, older(c, hc, x)))
+    case L.Pat.pair{+a, +b}: parts_go(c, i, g, n, j, w, m, ok, a, b, at, x, X, px, hf, h, S.Parts.of(St.st(m), x), Sl.parts(c, w, m, ok, x, X, px, older(c, hc, x)))
 
-def fields_step(way: Nat, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +hu: R.Under(g, n, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: L.Pat, +at: L.Path, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), hw: AtW(way, At(c, i, g, n, j, at, X)), ew: {L.Piece.way(x, g, l, j, at) == way : Nat}) -> Next<c, w, m, L.Fields.of(way, St.st(m), p, at, x), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{p, at, x, X}), Md.fields{}>:
+def fields_step(way: Nat, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +g: L.Guard, +n: Nat, +l: U32, +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: L.Pat, +at: L.Path, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), hw: AtW(way, At(c, i, g, n, j, at, X)), ew: {L.Piece.way(x, g, l, j, at) == way : Nat}) -> Next<c, w, m, L.Fields.of(way, St.st(m), p, at, x), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{p, at, x, X}), Md.fields{}>:
   match way:
     case 0n: stay(c, w, m, ok, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{p, at, x, X}), Jb.done{Md.fields{}, 0n, L.Path.nil{}}, {==}, walk_at(R.pt(p), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), R.pth(at), X, hw))
-    case 1n: pat_go(p, c, i, hc, no, g, n, l, j, hu, ho, w, m, ok, at, x, X, px, flt_go(L.Is.piece(x, g, l, j, at), S.Ref.is(x, S.K.FLT()), ew), hw)
+    case 1n: pat_go(p, c, i, hc, g, n, j, w, m, ok, at, x, X, px, flt_go(L.Is.piece(x, g, l, j, at), S.Ref.is(x, S.K.FLT()), ew), hw)
     case 2n+k: halted(c, w, m, U32.to_nat(j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.fields{p, at, x, X}), S.St.halt(St.st(m)), Md.fields{}, at, Sl.halt(c, w, m, ok))
 
 def first_t(-t: Bool, -at: R.Steps, -r: Cmp -> Lv.Walked, e: R.Tr(t)) -> We(Lv.Pat.walk.pair(Lv.Walked.bool{t}, at, r), r(EQ{})):
@@ -429,7 +430,7 @@ def first_f(-t: Bool, -at: R.Steps, -r: Cmp -> Lv.Walked, e: R.Fa(t)) -> We(Lv.P
   %Equal.sym(Bool, t, False{}, e) : We(Lv.Pat.walk.pair(Lv.Walked.bool{_}, at, r), Lv.Walked.bad{at})
   {==}
 
-def first_step(way: Nat, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +n: Nat, +l: U32, +j: U32, +hu: R.Under(g, n, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: L.Pat, +q: L.Pat, +at: L.Path, +x: U32, +y: U32, +A: Bk.Term, +B: Bk.Term, px: St.Is(c, w, x, A), py: St.Is(c, w, y, B), hw: AtW(way, At(c, i, g, n, j, L.First(at), A))) -> Next<c, w, m, L.First.dead(way, St.st(m), q, at, y), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.first{False{}, p, q, at, x, y, A, B}), Md.fields{}>:
+def first_step(way: Nat, -c: St.Ctx, -i: Nat, +g: L.Guard, +n: Nat, +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: L.Pat, +q: L.Pat, +at: L.Path, +x: U32, +y: U32, +A: Bk.Term, +B: Bk.Term, py: St.Is(c, w, y, B), hw: AtW(way, At(c, i, g, n, j, L.First(at), A))) -> Next<c, w, m, L.First.dead(way, St.st(m), q, at, y), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.first{False{}, p, q, at, x, y, A, B}), Md.fields{}>:
   match way:
     case 0n: stay(c, w, m, ok, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.first{False{}, p, q, at, x, y, A, B}), Jb.rest{False{}, q, at, y, B}, py, first_t(At(c, i, g, n, j, L.First(at), A), Con{False{}, R.pth(at)}, o => Lv.Pat.walk.then(o, Lv.Pat.walk(R.pt(q), 0n, Lv.Walk.fields{}, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Con{True{}, R.pth(at)}, B)), hw))
     case 1n: stay(c, w, m, ok, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Jb.first{False{}, p, q, at, x, y, A, B}), Jb.done{Md.fields{}, 2n, L.First(at)}, {==}, first_f(At(c, i, g, n, j, L.First(at), A), Con{False{}, R.pth(at)}, o => Lv.Pat.walk.then(o, Lv.Pat.walk(R.pt(q), 0n, Lv.Walk.fields{}, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, n), U32.to_nat(j), Con{True{}, R.pth(at)}, B)), hw))
@@ -620,13 +621,13 @@ def comp(n: Nat, J: Jb, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<
       go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Piece.next(L.Comp.run(p, L.Comp.fields{St.st(m), q, at, x}, g, l, j), q, at, x), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.piece{q, at, x, X}), Md.cmp{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2), piece_then(c, w, m, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), q, at, x, X, px, L.Comp.run(p, L.Comp.fields{St.st(m), q, at, x}, g, l, j), comp(p, Jb.fields{q, at, x, X}, c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, px)))
     case 1n++p Jb.fields{+q, +at, +x, +X}:
       +jo = jo
-      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Fields.of(L.Piece.way(x, g, l, j, at), St.st(m), q, at, x), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.fields{q, at, x, X}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2), fields_step(L.Piece.way(x, g, l, j, at), c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, q, at, x, X, jo, piece(c, w, i, no, g, k, l, j, at, x, X, hu, ho, jo), {==}))
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Fields.of(L.Piece.way(x, g, l, j, at), St.st(m), q, at, x), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.fields{q, at, x, X}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2), fields_step(L.Piece.way(x, g, l, j, at), c, i, hc, g, k, l, j, w, m, ok, q, at, x, X, jo, piece(c, w, i, no, g, k, l, j, at, x, X, hu, ho, jo), {==}))
     case 1n++p Jb.first{True{}, +a, +q, +at, +x, +y, +A, +B}:
       +jo = jo
       go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.First.next(L.Comp.run(p, L.Comp.piece{St.st(m), a, L.First(at), x}, g, l, j), q, at, y), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.first{True{}, a, q, at, x, y, A, B}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2), first_then(c, w, m, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), a, q, at, x, y, A, B, R.snd(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), L.Comp.run(p, L.Comp.piece{St.st(m), a, L.First(at), x}, g, l, j), comp(p, Jb.piece{a, L.First(at), x, A}, c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo))))
     case 1n++p Jb.first{False{}, +a, +q, +at, +x, +y, +A, +B}:
       +jo = jo
-      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.First.dead(L.Piece.way(x, g, l, j, L.First(at)), St.st(m), q, at, y), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.first{False{}, a, q, at, x, y, A, B}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2), first_step(L.Piece.way(x, g, l, j, L.First(at)), c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, a, q, at, x, y, A, B, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), R.snd(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), piece(c, w, i, no, g, k, l, j, L.First(at), x, A, hu, ho, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo))))
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.First.dead(L.Piece.way(x, g, l, j, L.First(at)), St.st(m), q, at, y), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.first{False{}, a, q, at, x, y, A, B}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2), first_step(L.Piece.way(x, g, l, j, L.First(at)), c, i, g, k, j, w, m, ok, a, q, at, x, y, A, B, R.snd(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), piece(c, w, i, no, g, k, l, j, L.First(at), x, A, hu, ho, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo))))
     case 1n++p Jb.rest{+less, +q, +at, +y, +B}: rest_then(c, w, m, less, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.fields{q, L.Second(at), y, B}), L.Comp.run(p, L.Comp.fields{St.st(m), q, L.Second(at), y}, g, l, j), comp(p, Jb.fields{q, L.Second(at), y, B}, c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, jo))
     case 1n++p Jb.visit{+bad, L.Pat.hole{}, +at, +x, +X}: Compd{w, m, 2n, bad, {==}, {==}, ok, Sl.later_refl(w, m), St.May.yes{{==}}}
     case 1n++p Jb.visit{+bad, L.Pat.pair{+a, +q}, +at, +x, +X}:

@@ -136,16 +136,9 @@ def big.when(b: Bool, +u: U32, e: {b == False{} : Bool}) -> {Nt.Wd.nil{} == Ts.S
     case False{}:
       {==}
 
-def lt.none(k: Nat) -> {Nat.is_lt(k, 0n) == False{} : Bool}:
-  match k:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def big.lt(k: Nat, +m: Nat, +e: {m == 31n : Nat}) -> {Nat.is_lt(Nat.add(m, 1n+k), 32n) == False{} : Bool}:
   %Equal.sym(Nat, m, 31n, e) : {Nat.is_lt(Nat.add(_, 1n+k), 32n) == False{} : Bool}
-  lt.none(k)
+  K.lt.none(k)
 
 def big.depth(d: Maybe<&2, Nat>, +m: Nat, +e: {m == 31n : Nat}) -> {Nt.Wd.nil{} == Ts.Size.wd(Fl.Size.of(Up(m, Fl.Depth.node(True{}, d)))) : Nt.Wd}:
   match d:
@@ -331,15 +324,14 @@ def prod.end(b: Bool, +j: Nat, +eb: {Nat.is_lt(j, 32n) == b : Bool}, +e: Nat, +n
         (%Equal.sym(U32, U.U(W.Size(j)), 0, size.big(j, eb)) : {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Ts.Wu(_), Tn.Wn(0n)) == Some{True{}} : Maybe<&2, Bool>}; {==}),
         Tk.ret(r => Said(e, 0n, Some{j}, h, n, r), x, n, Rt.W(Nt.Wd.nil{}), ls, h, Nt.Wd.nil{}, Tk.imm(h, Nt.Wd.nil{}, ls), said.last(e, 0n, Some{j}, h, n, Nt.Wd.nil{}, big.when(Nat.is_lt(j, 32n), U32.from_nat(W.Size(j)), eb))))
 
-def flat.prod(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n), +ed: {Fl.Val.depth(v) == Some{k} : Maybe<&2, Nat>}) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Prod.code()):
+def flat.prod(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +ed: {Fl.Val.depth(v) == Some{k} : Maybe<&2, Nat>}) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Prod.code()):
   +w = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
   %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(v), Some{k}, ed) : Said(e, m, _, h, n, Tk.Run(x, n, Prod.code(), Args(w, m), h))
   Tk.let(r => Said(e, m, Some{k}, h, n, r), x, n, Rt.Op.u32(Nt.Prim.u32_mul{}, Rt.L(1n), Sl.Exp.count(Rt.L(0n))), Prod.test(), Args(w, m), h, Tn.Wn(W.Size(Nat.add(m, k))),
     Rk.exp.op(h, Nt.Op.prim{Nt.Prim.u32_mul{}}, Rt.L(1n), Sl.Exp.count(Rt.L(0n)), Args(w, m), Tn.Wn(W.Size(m)), Tn.Wn(W.Size(k)), Some{Tn.Wn(W.Size(Nat.add(m, k)))}, loc1(h, w, m), Tk.count(h, Rt.L(0n), Args(w, m), p, s, k, uw, loc0(h, w, m)), op.mul(m, k, Tn.fits.pow(m, m.le(e, m, em)))),
     prod.end(Nat.is_lt(Nat.add(m, k), 32n), Nat.add(m, k), {==}, e, n, x, h, w, m))
 
-def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n),
-  +holds: Ss.Here.holds(h, Re.Tree.of(v), Nt.Wd.arr{p, s, k, uw}), +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +ev: {v == W.Tr.val(t) : Fl.Val}, ih: Before(e, x, h, m)) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Flat.code()):
+def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +le: Gc.Le(k, 31n), +t: Lf.Leaf<Fl.Val>, +ist: Ss.T(W.Tr.is(k, t)), +ev: {v == W.Tr.val(t) : Fl.Val}) -> G(x, h, e, m, v, Nt.Wd.arr{p, s, k, uw}, n, Flat.code()):
   match m:
     case 0n:
       flat.first(e, n, x, h, v, p, s, k, uw, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist)))
@@ -347,22 +339,22 @@ def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.
       +w = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
       Tk.two(r => Said(e, 1n+q, Fl.Val.depth(v), h, n, r), x, n, False{}, Nt.Test.rel{Nt.Rel.eq{}}, Rt.L(1n), Rt.One(), Nt.Ins.ret{Sl.Exp.count(Rt.L(0n))}, Prod.code(), Args(w, 1n+q), h, Tn.Wn(W.Size(1n+q)), Tn.Wn(1n),
         loc1(h, w, 1n+q), Tk.imm(h, Tn.Wn(1n), Args(w, 1n+q)), one.no(q, Tn.fits.pow(1n+q, m.le(e, 1n+q, em))),
-        flat.prod(e, n, x, h, 1n+q, em, v, p, s, k, uw, le, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist))))
+        flat.prod(e, n, x, h, 1n+q, em, v, p, s, k, uw, (%Equal.sym(Fl.Val, v, W.Tr.val(t), ev) : {Fl.Val.depth(_) == Some{k} : Maybe<&2, Nat>}; Tv.depth(k, t, ist))))
 
-def flat(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), f: Tv.Flat(x, h, v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Code()):
+def flat(+e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +w: Nt.Wd, f: Tv.Flat(x, h, v, w)) -> G(x, h, e, m, v, w, n, Code()):
   match f:
     case Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{_, Tuple{_, Tuple{+deep, Tuple{_, Tuple{+ea, Tuple{+ist, _}}}}}}}}}}}}}}}}:
       %Equal.sym(Nt.Wd, w, Nt.Wd.arr{p, s, k, uw}, ew) : G(x, h, e, m, v, _, n, Code())
       Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(h, Nt.Wd.arr{p, s, k, uw}, m), {==},
         Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code(), Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(h, Nt.Wd.arr{p, s, k, uw}, m), {==},
-          flat.of(m, e, n, x, fine, h, live, em, v, good, p, s, k, uw, Tv.deep.lt(k, deep), (%ew : Ss.Here.holds(h, Re.Tree.of(v), _); holds), t, ist, ea, ih)))
+          flat.of(m, e, n, x, h, em, v, p, s, k, uw, Tv.deep.lt(k, deep), t, ist, ea)))
 
 def view(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), i: Tv.View(x, h, v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Code()):
   match i:
     case Inl{+deep}:
       cell.of(e, n, x, fine, h, live, m, em, v, term, good, w, holds, deep, Tk.kind(h, v, w, term, good, deep, holds), ih)
     case Inr{f}:
-      flat(e, n, x, fine, h, live, m, em, v, good, w, holds, f, ih)
+      flat(e, n, x, h, m, em, v, w, f)
 
 def step(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, f: Tk.Fine(v), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), ih: Before(e, x, h, m)) -> Says(x, h, e, m, v, w, n):
   match f:

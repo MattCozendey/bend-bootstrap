@@ -5,6 +5,7 @@
 # argument is the body substituted with the argument in front of the environment.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
@@ -13,65 +14,12 @@ import ./kit.bend as K
 # Nat
 # ---
 
-def lt_zero(+a: Nat) -> {Nat.is_lt(a, 0n) == False{} : Bool}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      {==}
-
-def add_zero(+a: Nat) -> {Nat.add(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, 0n), p, add_zero(p))
-
-def add_succ(+a: Nat, +b: Nat) -> {Nat.add(a, 1n+b) == 1n+Nat.add(a, b) : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, 1n+b), 1n+Nat.add(p, b), add_succ(p, b))
-
-def add_comm(+a: Nat, +b: Nat) -> {Nat.add(a, b) == Nat.add(b, a) : Nat}:
-  match a:
-    case 0n:
-      Equal.sym(Nat, Nat.add(b, 0n), b, add_zero(b))
-    case 1n+p:
-      Equal.trans(Nat, 1n+Nat.add(p, b), 1n+Nat.add(b, p), Nat.add(b, 1n+p),
-        Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, b), Nat.add(b, p), add_comm(p, b)),
-        Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), add_succ(b, p)))
-
-def sub_add(+k: Nat, +j: Nat) -> {Nat.sub(Nat.add(k, j), k) == j : Nat}:
-  match k:
-    case 0n:
-      match j:
-        case 0n:
-          {==}
-        case 1n+jp:
-          {==}
-    case 1n+p:
-      sub_add(p, j)
-
 def lt_add_self(+k: Nat, +j: Nat) -> {Nat.is_lt(Nat.add(k, j), k) == False{} : Bool}:
   match k:
     case 0n:
-      lt_zero(j)
+      Kt.lt.none(j)
     case 1n+p:
       lt_add_self(p, j)
-
-def lt_add_r(+a: Nat, +b: Nat, +k: Nat, +h: {Nat.is_lt(a, b) == True{} : Bool}) ->
-  {Nat.is_lt(a, Nat.add(b, k)) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      K.ff({Nat.is_lt(0n, k) == True{} : Bool}, h)
-    case 0n 1n+bp:
-      {==}
-    case 1n+ap 0n:
-      K.ff({Nat.is_lt(1n+ap, k) == True{} : Bool}, h)
-    case 1n+ap 1n+bp:
-      lt_add_r(ap, bp, k, h)
 
 def lt_pred(+i: Nat, +k: Nat, +h: {Nat.is_lt(i, 1n+k) == False{} : Bool}) -> {Nat.is_lt(i, k) == False{} : Bool}:
   match i k:
@@ -98,17 +46,17 @@ def add_sub(+i: Nat, +c: Nat, +h: {Nat.is_lt(i, c) == False{} : Bool}) -> {Nat.a
 def arith1(+c: Nat, +d: Nat, +j: Nat) -> {Nat.add(Nat.add(c, j), d) == Nat.add(Nat.add(c, d), j) : Nat}:
   match c:
     case 0n:
-      add_comm(j, d)
+      Kt.add.comm(j, d)
     case 1n+p:
       Equal.cong(Nat, Nat, n => 1n+n, Nat.add(Nat.add(p, j), d), Nat.add(Nat.add(p, d), j), arith1(p, d, j))
 
 def arith2(+c: Nat, +d: Nat, +j: Nat) -> {Nat.add(Nat.add(c, j), 1n+d) == Nat.add(Nat.add(c, d), 1n+j) : Nat}:
   match c:
     case 0n:
-      Equal.trans(Nat, Nat.add(j, 1n+d), 1n+Nat.add(j, d), Nat.add(d, 1n+j), add_succ(j, d),
+      Equal.trans(Nat, Nat.add(j, 1n+d), 1n+Nat.add(j, d), Nat.add(d, 1n+j), Kt.add.succ(j, d),
         Equal.trans(Nat, 1n+Nat.add(j, d), 1n+Nat.add(d, j), Nat.add(d, 1n+j),
-          Equal.cong(Nat, Nat, n => 1n+n, Nat.add(j, d), Nat.add(d, j), add_comm(j, d)),
-          Equal.sym(Nat, Nat.add(d, 1n+j), 1n+Nat.add(d, j), add_succ(d, j))))
+          Equal.cong(Nat, Nat, n => 1n+n, Nat.add(j, d), Nat.add(d, j), Kt.add.comm(j, d)),
+          Equal.sym(Nat, Nat.add(d, 1n+j), 1n+Nat.add(d, j), Kt.add.succ(d, j))))
     case 1n+p:
       Equal.cong(Nat, Nat, n => 1n+n, Nat.add(Nat.add(p, j), 1n+d), Nat.add(Nat.add(p, d), 1n+j), arith2(p, d, j))
 
@@ -120,7 +68,7 @@ def shift_zero.var(lt: Bool, +i: Nat) -> {El.Term.shift.at(lt, i, 0n) == i : Nat
     case True{}:
       {==}
     case False{}:
-      add_zero(i)
+      Kt.add.zero(i)
 
 def shift_zero(+t: Bk.Term, +c: Nat) -> {El.Term.shift(t, 0n, c) == t : Bk.Term}:
   Vt.term.hom_eq_n(~Unit, ~Nat, ~Nat.add,
@@ -140,7 +88,7 @@ def lift_lt(+es: List<&2, Bk.Term>, +D: Nat, +i: Nat, +h: {Nat.is_lt(i, D) == Tr
   match D:
     case 0n:
       K.ff({El.Term.lift(es, 0n, i) == Bk.Term.Var{i} : Bk.Term},
-        Equal.trans(Bool, False{}, Nat.is_lt(i, 0n), True{}, Equal.sym(Bool, Nat.is_lt(i, 0n), False{}, lt_zero(i)), h))
+        Equal.trans(Bool, False{}, Nat.is_lt(i, 0n), True{}, Equal.sym(Bool, Nat.is_lt(i, 0n), False{}, Kt.lt.none(i)), h))
     case 1n+p:
       %Equal.sym(Bool, Nat.is_lt(i, 1n+p), True{}, h) :
         {El.Term.lift.at(_, i, El.Term.shift(El.Env.sub(es, Nat.sub(i, 1n+p)), 1n+p, 0n)) == Bk.Term.Var{i} : Bk.Term}
@@ -155,17 +103,17 @@ def lift_hi(+x: Bk.Term, +D: Nat, +m: Nat) ->
       %Equal.sym(Bool, Nat.is_lt(Nat.add(1n+p, 1n+m), 1n+p), False{}, lt_add_self(1n+p, 1n+m)) :
         {El.Term.lift.at(_, Nat.add(1n+p, 1n+m), El.Term.shift(El.Env.sub(Con{x, Nil{}}, Nat.sub(Nat.add(1n+p, 1n+m), 1n+p)), 1n+p, 0n)) ==
           Bk.Term.Var{Nat.add(1n+p, m)} : Bk.Term}
-      %Equal.sym(Nat, Nat.sub(Nat.add(1n+p, 1n+m), 1n+p), 1n+m, sub_add(1n+p, 1n+m)) :
+      %Equal.sym(Nat, Nat.sub(Nat.add(1n+p, 1n+m), 1n+p), 1n+m, Kt.sub.add(1n+p, 1n+m)) :
         {El.Term.shift(El.Env.sub(Con{x, Nil{}}, _), 1n+p, 0n) == Bk.Term.Var{Nat.add(1n+p, m)} : Bk.Term}
-      %Equal.sym(Bool, Nat.is_lt(m, 0n), False{}, lt_zero(m)) :
+      %Equal.sym(Bool, Nat.is_lt(m, 0n), False{}, Kt.lt.none(m)) :
         {Bk.Term.Var{El.Term.shift.at(_, m, 1n+p)} == Bk.Term.Var{Nat.add(1n+p, m)} : Bk.Term}
-      Equal.cong(Nat, Bk.Term, n => Bk.Term.Var{n}, Nat.add(m, 1n+p), Nat.add(1n+p, m), add_comm(m, 1n+p))
+      Equal.cong(Nat, Bk.Term, n => Bk.Term.Var{n}, Nat.add(m, 1n+p), Nat.add(1n+p, m), Kt.add.comm(m, 1n+p))
 
 def shsub.var(lt: Bool, +x: Bk.Term, +c: Nat, +d: Nat, +i: Nat, +e: {Nat.is_lt(i, c) == lt : Bool}) ->
   {El.Term.lift(Con{x, Nil{}}, Nat.add(c, d), El.Term.shift.at(lt, i, 1n+d)) == Bk.Term.Var{El.Term.shift.at(lt, i, d)} : Bk.Term}:
   match lt:
     case True{}:
-      lift_lt(Con{x, Nil{}}, Nat.add(c, d), i, lt_add_r(i, c, d, e))
+      lift_lt(Con{x, Nil{}}, Nat.add(c, d), i, Kt.lt.add(i, c, d, e))
     case False{}:
       %add_sub(i, c, e) :
         {El.Term.lift(Con{x, Nil{}}, Nat.add(c, d), Nat.add(_, 1n+d)) == Bk.Term.Var{Nat.add(_, d)} : Bk.Term}
@@ -216,7 +164,7 @@ def es_lo(+x: Bk.Term, +e: List<&2, Bk.Term>, +k: Nat, +i: Nat, +h: {Nat.is_lt(i
       {==}
     case 0n 1n+ip:
       K.ff({El.Env.sub(Con{x, Nil{}}, 1n+ip) == El.Env.sub(Con{x, e}, 1n+ip) : Bk.Term},
-        Equal.trans(Bool, False{}, Nat.is_lt(ip, 0n), True{}, Equal.sym(Bool, Nat.is_lt(ip, 0n), False{}, lt_zero(ip)), h))
+        Equal.trans(Bool, False{}, Nat.is_lt(ip, 0n), True{}, Equal.sym(Bool, Nat.is_lt(ip, 0n), False{}, Kt.lt.none(ip)), h))
     case 1n+kp 1n+ip:
       es_lo(x, e, kp, ip, h)
 
@@ -245,7 +193,7 @@ def sc.lo(+x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +h: {Nat.is_lt(i
           {==}
         case 1n+ip:
           K.ff({El.Env.sub(Con{x, Nil{}}, 1n+ip) == El.Env.sub(Con{x, e}, 1n+ip) : Bk.Term},
-            Equal.trans(Bool, False{}, Nat.is_lt(ip, 0n), True{}, Equal.sym(Bool, Nat.is_lt(ip, 0n), False{}, lt_zero(ip)), h))
+            Equal.trans(Bool, False{}, Nat.is_lt(ip, 0n), True{}, Equal.sym(Bool, Nat.is_lt(ip, 0n), False{}, Kt.lt.none(ip)), h))
     case 1n+p:
       %es_lo(x, e, 1n+p, i, h) :
         {El.Term.lift.at(Nat.is_lt(i, 1n+p), i, El.Term.shift(El.Env.sub(Con{x, Nil{}}, Nat.sub(i, 1n+p)), 1n+p, 0n)) ==

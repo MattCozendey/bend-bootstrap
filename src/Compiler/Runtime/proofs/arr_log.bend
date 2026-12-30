@@ -168,7 +168,7 @@ def chunk.code(+fs: List<&2, Nt.Fun>, h: Chunk.found(fs)) -> Chunk.code(fs):
   (a, _) = h
   a
 
-def chunk.done(+q: Nat, +n: Nat, +m: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +le: Sp.Le(n, m), +c: Nat, +mv: As.Moves(s, u),
+def chunk.done(+q: Nat, +n: Nat, +m: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +le: Sp.Le(n, m), +c: Nat, +mv: As.Moves(s, u),
   +ra: {Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{Nt.Wd.num{c}, u} : Nt.Res}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(u))), +hi: Sp.Le(3n+c, A.Flat.end(Nt.State.flat(u))),
   h: Ak.Taken(ds, max, Chunk.s3(u, Nt.State.flat(u), Rt.Log.chunk(), c), Ak.Take.run(1n+q, c, Rt.Log.chunk(), Chunk.s3(u, Nt.State.flat(u), Rt.Log.chunk(), c), fs), c, New(m))) -> Got(ds, max, n, s, Chunk.run(2n+q, s, fs)):
   (+v, (+e, (mt, (+xs, (+flat, (+has, af)))))) = h
@@ -198,7 +198,7 @@ def chunk.end(+q: Nat, +n: Nat, +m: Nat, +e: {3n+m == Rt.Log.chunk() : Nat}, +ds
       +es = Equal.sym(Nat, 3n+m, z, e)
       +three = {(%e : Sp.Le(3n, _); K.le.of_zero(m)) : Sp.Le(3n, z)}
       +s3 = Chunk.s3(u, f, z, c)
-      chunk.done(q, n, m, ds, max, s, u, fs, found, hm, le, c, mv, r1, cap, L.lin([Rt.Log.chunk(), c, A.Flat.end(f)], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.C{3n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (three, (hi, Unit{})), {==}),
+      chunk.done(q, n, m, ds, max, s, u, fs, found, le, c, mv, r1, cap, L.lin([Rt.Log.chunk(), c, A.Flat.end(f)], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.C{3n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (three, (hi, Unit{})), {==}),
         Ak.take.run(q, y, c, z, Head(z, c), ds, max, s3, f, fs, chunk.take(fs, found), s3.flat(u, f, z, c), cap, +a => +zs => Unit{}, flat, place, head.inside(z, c, three), (%e : Ak.Ready(y, c, _, Am.Puts(Head(_, c), Nt.Flat.ws(f))); head.ready(m, c, Nt.Flat.ws(f))), hi))
 
 def chunk.run(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max),

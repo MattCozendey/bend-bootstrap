@@ -7,6 +7,7 @@
 # (code), and as many as the object counts (size).
 
 import Base
+import ../../../../Shared/proofs/kit.bend as Kt
 import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -475,15 +476,6 @@ def Instr.plain.rw(+v: Em.Instr, +as: List<&2, Tok>, -R: Type, -f: Em.Instr -> R
   %Equal.sym(R, f(v), d(v), e) : G(v, _)
   hd(v, as, hp, eq)
 
-def Bool.pick.t(b: Bool, A: Type, B: Type) -> Type:
-  match b:
-    case True{}: A
-    case False{}: B
-
-def tt.t(-A: Type, h: {True{} == False{} : Bool}) -> A:
-  %Equal.sym(Bool, True{}, False{}, h) : Bool.pick.t(_, A, Unit)
-  Unit{}
-
 def Instr.is_blk(v: Em.Instr) -> Bool:
   match v:
     case Em.Instr.if{_, _}: True{}
@@ -523,9 +515,9 @@ def Instr.plain(v: Em.Instr, -R: Type, -f: Em.Instr -> R, -d: Em.Instr -> R, -G:
     case Em.Instr.br{+u}: Instr.plain.rw(Em.Instr.br{u}, [Tok.byte{12}, Tok.uleb{u}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.br{u}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
     case Em.Instr.jump{+fn}: h_jump(fn)
     case Em.Instr.goto{+t}: Instr.plain.rw(Em.Instr.goto{t}, [Tok.byte{19}, Tok.uleb{t}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.goto{t}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.if{+a, +b}: tt.t(G(Em.Instr.if{a, b}, f(Em.Instr.if{a, b})), hb)
-    case Em.Instr.when{+a}: tt.t(G(Em.Instr.when{a}, f(Em.Instr.when{a})), hb)
-    case Em.Instr.loop{+a}: tt.t(G(Em.Instr.loop{a}, f(Em.Instr.loop{a})), hb)
+    case Em.Instr.if{+a, +b}: Kt.ft(G(Em.Instr.if{a, b}, f(Em.Instr.if{a, b})), hb)
+    case Em.Instr.when{+a}: Kt.ft(G(Em.Instr.when{a}, f(Em.Instr.when{a})), hb)
+    case Em.Instr.loop{+a}: Kt.ft(G(Em.Instr.loop{a}, f(Em.Instr.loop{a})), hb)
     case Em.Instr.flo{+o, +t}: Instr.plain.rw(Em.Instr.flo{o, t}, toks.flo(Fo.Flo.code(o), t, Nil{}), R, f, d, G, plain.flo.ok(Fo.Flo.code(o), t), +rest => +ts => plain.flo.eq(Fo.Flo.code(o), t, toks(rest, ts)), hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flo{o, t}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
     case Em.Instr.flat_grow{}: Instr.plain.rw(Em.Instr.flat_grow{}, [Tok.byte{64}, Tok.byte{1}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flat_grow{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
     case Em.Instr.flat_store{}: Instr.plain.rw(Em.Instr.flat_store{}, [Tok.byte{55}, Tok.byte{67}, Tok.byte{1}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flat_store{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))

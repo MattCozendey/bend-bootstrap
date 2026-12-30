@@ -6,7 +6,9 @@
 # constructor.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as Nk
 import ../../../Shared/proofs/lin.bend as Li
@@ -38,26 +40,16 @@ def sum(xs: Cd.Val) -> Nat:
       0n
 
 def sum.append(us: Cd.Val, +ws: Cd.Val) -> {sum(Cd.Val.append(us, ws)) == Nat.add(sum(us), sum(ws)) : Nat}:
-  match us:
-    case Cd.Val.con{+a, +b}:
-      %Equal.sym(Nat, sum(Cd.Val.append(b, ws)), Nat.add(sum(b), sum(ws)), sum.append(b, ws)) : {Nat.add(Wo.one(a), _) == Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)) : Nat}
-      Equal.sym(Nat, Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)), Nat.add(Wo.one(a), Nat.add(sum(b), sum(ws))), W.add.assoc(Wo.one(a), sum(b), sum(ws)))
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => us => @+ws: Cd.Val -> {sum(Cd.Val.append(us, ws)) == Nat.add(sum(us), sum(ws)) : Nat}),
+    ~(_ => _ => @+ws: Cd.Val -> {sum(ws) == sum(ws) : Nat}),
+    ~(_ => _ => result => result),
+    ~(_ => _ => +ws => {==}),
+    ~(_ => +a => +b => ih => +ws =>
+      (%Equal.sym(Nat, sum(Cd.Val.append(b, ws)), Nat.add(sum(b), sum(ws)), ih(ws)) : {Nat.add(Wo.one(a), _) == Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)) : Nat};
+       Equal.sym(Nat, Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)), Nat.add(Wo.one(a), Nat.add(sum(b), sum(ws))), Kt.add.assoc(Wo.one(a), sum(b), sum(ws))))),
+    ~(_ => {==}), Unit{}, us)(ws)
+
 
 def entry.le(a: Cd.Val, +s: Nat, +w: Nat, h: Ki.Le(s, w)) -> Ki.Le(Nat.add(Wo.one(a), s), Sp.Entry.words(a, Wo.one(a), w)):
   match a:

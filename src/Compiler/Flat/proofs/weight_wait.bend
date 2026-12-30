@@ -5,6 +5,7 @@
 # cut down to the variables of the code (Nv.Code.wait).
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -21,17 +22,6 @@ def Le(a: Nat, b: Nat) -> Data:
 # Masks
 # -----
 
-def or.bool(a: Bool, b: Bool) -> {Bool.or(a, b) == Bool.or(b, a) : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
 def or.comm(a: Pc.Mask(), b: Pc.Mask()) -> {Nv.Mask.or(a, b) == Nv.Mask.or(b, a) : Pc.Mask()}:
   match a b:
     case Nil{} Nil{}:
@@ -41,7 +31,7 @@ def or.comm(a: Pc.Mask(), b: Pc.Mask()) -> {Nv.Mask.or(a, b) == Nv.Mask.or(b, a)
     case Con{_, _} Nil{}:
       {==}
     case Con{+x, +xs} Con{+y, +ys}:
-      %or.bool(x, y) : {Con{Bool.or(x, y), Nv.Mask.or(xs, ys)} == Con{_, Nv.Mask.or(ys, xs)} : Pc.Mask()}
+      %Bo.or.comm(x, y) : {Con{Bool.or(x, y), Nv.Mask.or(xs, ys)} == Con{_, Nv.Mask.or(ys, xs)} : Pc.Mask()}
       Equal.cong(Pc.Mask(), Pc.Mask(), t => Con{Bool.or(x, y), t}, Nv.Mask.or(xs, ys), Nv.Mask.or(ys, xs), or.comm(xs, ys))
 
 # The frame

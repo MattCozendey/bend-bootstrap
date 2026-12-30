@@ -2,6 +2,7 @@
 # =============================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -33,20 +34,13 @@ import ../../../Targets/shared/walk.bend as Wk
 # Signatures of the names in a term
 # ---------------------------------
 
-def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{}:
-      {==}
-
 # names that the set of other signatures misses have the same signatures
 def local.sigs(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +u: {Eg.Picked.misses(xs, Eg.Diff.sigs(Ag.Found(m, Op.run(h, n)))) == True{} : Bool}) -> K.Same(Nv.Sig, xs, Ag.Sigs(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n))):
   match xs:
     case Nil{}:
       Unit{}
     case Con{+j, +rest}:
-      +o = not.true(Eg.Picked.has(Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), j), K.and.l(Bool.not(Eg.Picked.has(Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), j)), Eg.Picked.misses(rest, Eg.Diff.sigs(Ag.Found(m, Op.run(h, n)))), u))
+      +o = Kt.not.t(Eg.Picked.has(Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), j), Kt.and.l(Bool.not(Eg.Picked.has(Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), j)), Eg.Picked.misses(rest, Eg.Diff.sigs(Ag.Found(m, Op.run(h, n)))), u))
       Tuple{Ag.sig.stays(m, Op.run(h, n), j,
           (%St.picked.has(Eg.Diff.sigs(Ag.Found(m, Op.run(h, n))), j, K.p2.snd(St.Good(Eg.Diff.defs(Ag.Found(m, Op.run(h, n)))), St.Good(Eg.Diff.sigs(Ag.Found(m, Op.run(h, n)))), Ag.found.goods(m, Op.run(h, n)))) : {_ == False{} : Bool}; o : St.Out(Df.Ss(Ag.Found(m, Op.run(h, n))), j)),
           Hi.sigs.ok(h, n, j)),

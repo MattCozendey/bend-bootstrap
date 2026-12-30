@@ -7,6 +7,7 @@ import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./eval_runs.bend as R
 import ./eval_num.bend as Nu
+import ../../../Shared/proofs/bools.bend as Bo
 
 # U32.from_nat of a number
 # ========================
@@ -52,7 +53,7 @@ def mat_pair(-ds: R.Ds, +q: Bk.Quan, +k: Mg.Name, +h: Bk.Term, +m: Bk.Term, +b: 
     R.split(ds, q, Q1(), M, Bk.Term.Lab{k}, b),
     R.app_f(ds, q, Bk.Term.App{q, M, Bk.Term.Lab{k}}, h, b, R.hit(ds, q, k, h, m)))
 
-def mat_miss(-ds: R.Ds, +q: Bk.Quan, +k: Mg.Name, +j: Mg.Name, +g: Bk.Term, +h: Bk.Term, +m: Bk.Term, +b: Bk.Term, e: {Sd.Name.is_eq(k, j) == False{} : Bool}) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Prj{Bk.Term.Mat{j, g, Bk.Term.Mat{k, h, m}}}, Both(Bk.Term.Lab{k}, b)}, Bk.Term.App{q, h, b}):
+def mat_miss(-ds: R.Ds, +q: Bk.Quan, +k: Mg.Name, +j: Mg.Name, +g: Bk.Term, +h: Bk.Term, +m: Bk.Term, +b: Bk.Term, e: Bo.False(Sd.Name.is_eq(k, j))) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Prj{Bk.Term.Mat{j, g, Bk.Term.Mat{k, h, m}}}, Both(Bk.Term.Lab{k}, b)}, Bk.Term.App{q, h, b}):
   +M = {Bk.Term.Mat{k, h, m} : Bk.Term}
   +N = {Bk.Term.Mat{j, g, M} : Bk.Term}
   +L = {Bk.Term.Lab{k} : Bk.Term}

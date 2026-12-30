@@ -97,9 +97,11 @@ def bind_at(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Term>,
     case Con{+y, +more} Nil{} _ +v: Empty.absurd(Pass(rs, q, Ev.Env.sub(Con{y, more}, v), Ev.Env.sub(Nil{}, v)), r)
     case Con{+y, +more} Con{+y2, +more2} Nil{} +v: Empty.absurd(Pass(rs, q, Ev.Env.sub(Con{y, more}, v), Ev.Env.sub(Con{y2, more2}, v)), r)
     case Con{+x, _} Con{+x2, _} Con{+b, _} 0n:
-      (s, r1) = r; (c, r2) = r1; (c2, r3) = r2; (f, _) = r3; (s, (c, (c2, when_flag(q, b, Seen(rs, x2, x), al, f))))
+      (s, (c, (c2, (f, _)))) = r
+      (s, (c, (c2, when_flag(q, b, Seen(rs, x2, x), al, f))))
     case Con{_, rest} Con{_, rest2} Con{_, more} 1n+i:
-      (_, r1) = r; (_, r2) = r1; (_, r3) = r2; (_, r4) = r3; bind_at(rs, rest, rest2, more, i, q, r4, hv, al)
+      (_, (_, (_, (_, r4)))) = r
+      bind_at(rs, rest, rest2, more, i, q, r4, hv, al)
 
 def binds_envs(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Term>, G: List<&2, Bool>, r: Binds(rs, e, e2, G)) -> SS.Envs(rs, e, e2):
   match e e2 G:
@@ -108,7 +110,8 @@ def binds_envs(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Ter
     case Con{+y, +more} Nil{} _: Empty.absurd(SS.Envs(rs, Con{y, more}, Nil{}), r)
     case Con{+y, +more} Con{+y2, +more2} Nil{}: Empty.absurd(SS.Envs(rs, Con{y, more}, Con{y2, more2}), r)
     case Con{+x, rest} Con{+x2, rest2} Con{_, more}:
-      (s, r1) = r; (c, r2) = r1; (c2, r3) = r2; (_, r4) = r3; (s, (c, (c2, binds_envs(rs, rest, rest2, more, r4))))
+      (s, (c, (c2, (_, r4)))) = r
+      (s, (c, (c2, binds_envs(rs, rest, rest2, more, r4))))
 
 def spine_swap(-rs: List<&2, Sw.Rule>, xs: List<&2, Ev.Arg>, xs2: List<&2, Ev.Arg>, +f: Bk.Term, +f2: Bk.Term, s: Sw.Swap<rs, f, f2>, r: Passes(rs, xs, xs2)) -> Sw.Swap<rs, Ev.Term.spine(xs, f), Ev.Term.spine(xs2, f2)>:
   match xs xs2:
@@ -116,7 +119,7 @@ def spine_swap(-rs: List<&2, Sw.Rule>, xs: List<&2, Ev.Arg>, xs2: List<&2, Ev.Ar
     case Nil{} Con{+y, +more}: Empty.absurd(Sw.Swap<rs, f, Ev.Term.spine(Con{y, more}, f2)>, r)
     case Con{+y, +more} Nil{}: Empty.absurd(Sw.Swap<rs, Ev.Term.spine(Con{y, more}, f), f2>, r)
     case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+p, +x2}, +rest2}:
-      (e, r1) = r; (ps, r2) = r1; (sx, _) = ps
+      (e, ((sx, _), r2)) = r
       %e : Sw.Swap<rs, Ev.Term.spine(rest, Bk.Term.App{q, f, x}), Ev.Term.spine(rest2, Bk.Term.App{_, f2, x2})>
       spine_swap(rs, rest, rest2, Bk.Term.App{q, f, x}, Bk.Term.App{q, f2, x2}, Sw.Swap.app{q, f, f2, x, x2, s, sx, {==}, {==}}, r2)
 
@@ -132,19 +135,36 @@ def data_part(q: Bk.Quan, -m: Bool, -n: Bool, -D: Data, h: {Bool.or(Bool.not(Ev.
 def seen_data.tup(-rs0: List<&2, Sw.Rule>, +q: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term, -x0: Bk.Term, s0: Seen(rs0, Bk.Term.Tup{q, a2, b2}, x0), +hh: {Ev.Term.is_data(Bk.Term.Tup{q, a2, b2}) == True{} : Bool},
     iha: @-rs1: List<&2, Sw.Rule> -> @-x1: Bk.Term -> Seen(rs1, a2, x1) -> {Ev.Term.is_data(a2) == True{} : Bool} -> {Ev.Term.is_data(x1) == True{} : Bool},
     ihb: @-rs1: List<&2, Sw.Rule> -> @-x1: Bk.Term -> Seen(rs1, b2, x1) -> {Ev.Term.is_data(b2) == True{} : Bool} -> {Ev.Term.is_data(x1) == True{} : Bool}) -> {Ev.Term.is_data(x0) == True{} : Bool}:
-  (+a, s1) = s0; (+b, s2) = s1; (ex, s3) = s2; (_, s4) = s3; (wa, s5) = s4; (_, sb) = s5
+  (+a, (+b, (ex, (_, (wa, (_, sb)))))) = s0
   (%Equal.sym(Bk.Term, x0, Bk.Term.Tup{q, a, b}, ex) : {Ev.Term.is_data(_) == True{} : Bool};
   K.and.i(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Term.is_data(a)), Ev.Term.is_data(b),
     data_part(q, Ev.Term.is_data(a2), Ev.Term.is_data(a), Seen(rs0, a2, a), K.and.l(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Term.is_data(a2)), Ev.Term.is_data(b2), hh), wa, (sa => ha => iha(rs0, a, sa, ha))),
     ihb(rs0, b, sb, K.and.r(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Term.is_data(a2)), Ev.Term.is_data(b2), hh))))
 
+def seen_data.goal(z: Bk.Term, b: Bool) -> Type:
+  @-rs0: List<&2, Sw.Rule> -> @-x0: Bk.Term -> Seen(rs0, z, x0) -> {b == True{} : Bool} -> {Ev.Term.is_data(x0) == True{} : Bool}
+
+def seen_data.on_pair(+q: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term,
+  iha: seen_data.goal(a2, Ev.Term.is_data(a2)), ihb: seen_data.goal(b2, Ev.Term.is_data(b2))) ->
+  seen_data.goal(Bk.Term.Tup{q, a2, b2}, Ev.Term.is_data(Bk.Term.Tup{q, a2, b2})):
+  rs0 => x0 => s0 => hh => seen_data.tup(rs0, q, a2, b2, x0, s0, hh, iha, ihb)
+
+def seen_data.on_other(+z: Bk.Term) -> seen_data.goal(z, False{}):
+  rs0 => x0 => _ => h0 => K.ff({Ev.Term.is_data(x0) == True{} : Bool}, h0)
+
+def seen_data.on_lab(+z0: List<&2, Word(8n)>) -> seen_data.goal(Bk.Term.Lab{z0}, True{}):
+  rs0 => x0 => s0 => _ => (%Equal.sym(Bk.Term, x0, Bk.Term.Lab{z0}, s0) : {Ev.Term.is_data(_) == True{} : Bool}; {==})
+
+def seen_data.on_rfl(u: Unit) -> seen_data.goal(Bk.Term.Rfl{}, True{}):
+  rs0 => x0 => s0 => _ => (%Equal.sym(Bk.Term, x0, Bk.Term.Rfl{}, s0) : {Ev.Term.is_data(_) == True{} : Bool}; {==})
+
 def seen_data(-rs: List<&2, Sw.Rule>, u: Bk.Term, -x: Bk.Term, s: Seen(rs, u, x), h: {Ev.Term.is_data(u) == True{} : Bool}) -> {Ev.Term.is_data(x) == True{} : Bool}:
-  Vt.term.data_ind(~Bool, ~Ev.Term.is_data, ~_ => False{},
-    ~z => b => (@-rs0: List<&2, Sw.Rule> -> @-x0: Bk.Term -> Seen(rs0, z, x0) -> {b == True{} : Bool} -> {Ev.Term.is_data(x0) == True{} : Bool}),
-    ~+z => rs0 => x0 => _ => h0 => K.ff({Ev.Term.is_data(x0) == True{} : Bool}, h0), ~{==},
-    ~+q => +a2 => +b2 => iha => ihb => rs0 => x0 => s0 => hh => seen_data.tup(rs0, q, a2, b2, x0, s0, hh, iha, ihb),
-    ~+z0 => rs0 => x0 => s0 => _ => (%Equal.sym(Bk.Term, x0, Bk.Term.Lab{z0}, s0) : {Ev.Term.is_data(_) == True{} : Bool}; {==}),
-    ~rs0 => x0 => s0 => _ => (%Equal.sym(Bk.Term, x0, Bk.Term.Rfl{}, s0) : {Ev.Term.is_data(_) == True{} : Bool}; {==}), u)(rs, x, s, h)
+  Vt.term.data_ind(~Bool, ~Ev.Term.is_data, ~Vt.term.no_data, ~seen_data.goal,
+    ~seen_data.on_other,
+    ~{==},
+    ~seen_data.on_pair,
+    ~seen_data.on_lab,
+    ~seen_data.on_rfl, u)(rs, x, s, h)
 
 def fits_same(-rs: List<&2, Sw.Rule>, q: Bk.Quan, -x: Bk.Term, +x2: Bk.Term, w: When(q, Seen(rs, x2, x)), h: {Ev.Quan.fits(q, x2) == True{} : Bool}) -> {Ev.Quan.fits(q, x) == True{} : Bool}:
   match q:
@@ -225,7 +245,8 @@ def at_leaf(-rs: List<&2, Sw.Rule>, +b: Bk.Term, +b2: Bk.Term, +e: List<&2, Bk.T
 def lam_same(-rs: List<&2, Sw.Rule>, +p: Bk.Quan, +q: Bk.Quan, +f: Bk.Term, +f2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +G: List<&2, Bool>, +x: Bk.Term, +x2: Bk.Term, +rest: List<&2, Ev.Arg>, +rest2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, +er: Binds(rs, e, e2, G), +px: Pass(rs, q, x, x2), ar: Passes(rs, rest, rest2),
     g: {Ev.Quan.binds(p, q, x2) == True{} : Bool} & {Ev.Eval.walk(f2, Con{x2, e2}, rest2) == Some{r2} : Maybe<Maybe<Bk.Term>>},
     rec: @er: Binds(rs, Con{x, e}, Con{x2, e2}, Con{Ev.Quan.live(p), G}) -> @ar: Passes(rs, rest, rest2) -> @h: {Ev.Eval.walk(f2, Con{x2, e2}, rest2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(f, Con{x, e}, rest), r2>) -> Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, Con{Ev.Arg{q, x}, rest}), r2>:
-  (+s, p1) = px; (+c, p2) = p1; (+c2, +w) = p2; (+hb, h) = g
+  (+s, (+c, (+c2, +w))) = px
+  (+hb, h) = g
   +hx = {binds_same(rs, p, q, x, x2, w, hb) : {Ev.Quan.binds(p, q, x) == True{} : Bool}}
   if_walked(rs, Ev.Quan.binds(p, q, x), Ev.Eval.walk(f, Con{x, e}, rest), r2, hx, rec((s, (c, (c2, (flag_in(Ev.Quan.live(p), q, Seen(rs, x2, x), RL.binds.live(p, q, x, hx), w), er)))), ar, h))
 
@@ -236,12 +257,12 @@ def at_lam(-rs: List<&2, Sw.Rule>, +p: Bk.Quan, +f: Bk.Term, +f2: Bk.Term, +e: L
     case Nil{} Con{+y, +more}: Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, Nil{}), r2>, ar)
     case Con{+y, +more} Nil{}: Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, Con{y, more}), r2>, ar)
     case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, +x2}, +rest2}:
-      (+eq, a1) = ar; (px, a2) = a1
+      (+eq, (px, a2)) = ar
       lam_same(rs, p, q, f, f2, e, e2, G, x, x2, rest, rest2, r2, er, px, a2, if_split(Ev.Quan.binds(p, q, x2), Ev.Eval.walk(f2, Con{x2, e2}, rest2), r2, (%Equal.sym(Bk.Quan, q, q2, eq) : {Ev.Eval.walk(Bk.Term.Lam{p, f2}, e2, Con{Ev.Arg{_, x2}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>}; h)), rec(x, x2, rest, rest2))
 
 def prj_pair(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +q: Bk.Quan, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +x: Bk.Term, +r: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term, +rest: List<&2, Ev.Arg>, +rest2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, +cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, +cx2: {Th.Term.is_closed(Bk.Term.Tup{r, a2, b2}, 0n) == True{} : Bool}, se: Seen(rs, Bk.Term.Tup{r, a2, b2}, x), ar: Passes(rs, rest, rest2), +hq: {Ev.Quan.live(q) == True{} : Bool}, h: {Ev.Eval.walk(g2, e2, Con{Ev.Arg{Ev.Quan.fld(r, q), a2}, Con{Ev.Arg{q, b2}, rest2}}) == Some{r2} : Maybe<Maybe<Bk.Term>>},
     rec: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(g2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(g, e, xs), r2>) -> Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>:
-  (+a, s1) = se; (+b, s2) = s1; (+ex, s3) = s2; (sa, s4) = s3; (wa, s5) = s4; (sb, wb) = s5
+  (+a, (+b, (+ex, (sa, (wa, (sb, wb)))))) = se
   (%Equal.sym(Bk.Term, x, Bk.Term.Tup{r, a, b}, ex) : Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, _}, rest}), r2>;
   +ct = {(%ex : {Th.Term.is_closed(_, 0n) == True{} : Bool}; cx) : {Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)) == True{} : Bool}};
   if_walked(rs, Ev.Quan.live(q), Ev.Eval.walk(g, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}), r2, hq, rec(Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, Con{Ev.Arg{Ev.Quan.fld(r, q), a2}, Con{Ev.Arg{q, b2}, rest2}},
@@ -256,7 +277,7 @@ def prj_same(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +q: Bk.Quan, +e:
 
 def at_prj.tup(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +q: Bk.Quan, +q2: Bk.Quan, +x: Bk.Term, +r: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term, +rest: List<&2, Ev.Arg>, +rest2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, ar0: Passes(rs, Con{Ev.Arg{q, x}, rest}, Con{Ev.Arg{q2, Bk.Term.Tup{r, a2, b2}}, rest2}), h0: {Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{q2, Bk.Term.Tup{r, a2, b2}}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>},
     rec: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(g2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(g, e, xs), r2>) -> Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>:
-  (+eq, a1) = ar0; (px, a2_) = a1; (_, p1) = px; (cx, p2) = p1; (cx2, w) = p2
+  (+eq, ((_, (cx, (cx2, w))), a2_)) = ar0
   prj_same(rs, g, g2, q, e, e2, x, r, a2, b2, rest, rest2, r2, cx, cx2, w, a2_, if_split(Ev.Quan.live(q), Ev.Eval.walk(g2, e2, Con{Ev.Arg{Ev.Quan.fld(r, q), a2}, Con{Ev.Arg{q, b2}, rest2}}), r2, (%Equal.sym(Bk.Quan, q, q2, eq) : {Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{_, Bk.Term.Tup{r, a2, b2}}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>}; h0)), rec)
 
 def at_prj(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +xs2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, ar: Passes(rs, xs, xs2), h: {Ev.Eval.walk(Bk.Term.Prj{g2}, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>},
@@ -285,7 +306,7 @@ def mat_same(-rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: B
     pick_same(Sd.Name.is_eq(j, k), rs, k, g, g2, m, m2, q, j, e, e2, rest, rest2, r2, when_in(q, Seen(rs, Bk.Term.Lab{j}, Bk.Term.Lab{j}), {==}), ar, h, rh, rm)))
 
 def at_mat.lab(-rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +q: Bk.Quan, +q2: Bk.Quan, +x: Bk.Term, +j: List<&2, Word(8n)>, +rest: List<&2, Ev.Arg>, +rest2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, ar0: Passes(rs, Con{Ev.Arg{q, x}, rest}, Con{Ev.Arg{q2, Bk.Term.Lab{j}}, rest2}), h0: {Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{q2, Bk.Term.Lab{j}}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>}, rh: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(g2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(g, e, xs), r2>, rm: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(m2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(m, e, xs), r2>) -> Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>:
-  (+eq, a1) = ar0; (px, ar2) = a1; (_, p1) = px; (_, p2) = p1; (_, w) = p2
+  (+eq, ((_, (_, (_, w))), ar2)) = ar0
   mat_same(rs, k, g, g2, m, m2, q, j, e, e2, x, rest, rest2, r2, w, ar2, if_split(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(g2, e2, rest2), Ev.Eval.walk(m2, e2, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest2})), r2, (%Equal.sym(Bk.Quan, q, q2, eq) : {Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{_, Bk.Term.Lab{j}}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>}; h0)), rh, rm)
 
 def at_mat(-rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +xs2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, ar: Passes(rs, xs, xs2), h: {Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>}, rh: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(g2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(g, e, xs), r2>, rm: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(m2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(m, e, xs), r2>) -> Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>:

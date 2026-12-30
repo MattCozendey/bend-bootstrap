@@ -87,7 +87,7 @@ def Valid(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
   K.P2({Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool}, K.P2({Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n) == True{} : Bool}, {Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n) == True{} : Bool}))
 
 def made(+ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h1: Nu.Made(n), h2: Sl.Placed(fs, ss, n), h3: Sl.From(ss, fs),
-  h4: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, h5: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}, +h6: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool},
+  h4: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, +h6: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool},
   +h7: {Fi.Below(fs, w) == True{} : Bool}, +h8: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +h9: {N.fits(32n, 5n+F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}, +h10: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}, +h11: {Sl.At(ss, 2n+r) == Some{Sl.Slot.load{}} : Maybe<&2, Sl.Slot>},
   v: Valid(fs, ds)) -> {In.Mod.fine(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)) == True{} : Bool}:
   (v1, v2) = v
@@ -121,4 +121,4 @@ def fine(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: Sl.Good(l, 
       (h9, k10) = k9
       (h10, h11) = k10
       %Sl.mod.is(ss, n, w, a, r, ns) : {In.Mod.fine(_) == True{} : Bool}
-      made(ss, n, w, a, r, ns, fs, ds, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, v)
+      made(ss, n, w, a, r, ns, fs, ds, h1, h2, h3, h4, h6, h7, h8, h9, h10, h11, v)

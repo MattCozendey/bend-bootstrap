@@ -30,6 +30,7 @@ import ./short.bend as Sh
 import ./seen.bend as Se
 import ./sim_test.bend as St
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../shared/proofs/word.bend as Wo
 
 # Whole words
 # -----------
@@ -65,7 +66,7 @@ def compare(-p: Pc.Pl, -ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st
   %same : Sh.Fin(p, code, Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
   run
 
-def rel.bit(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.bit{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
+def rel.bit(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.bit{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
   %Rl.bit(x, Pc.Pl.n(p), hx, lx, y, b, rx, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
   Sh.bit(p, ps, hx, lx, st, h, l, r)
 
@@ -86,13 +87,6 @@ def bool.of(x: Nt.Wd) -> {Bool.or(Ct.Bare(x, Nt.Name.bool(True{})), Ct.Bare(x, N
   Nv.wd.at.f(1n, Bool, x, v => Bool.or(Ct.Bare(v, Nt.Name.bool(True{})), Ct.Bare(v, Nt.Name.bool(False{}))), v => Maybe.is_some(&2, Bool, Nt.Wd.bit(v)),
     v => b => {b == Maybe.is_some(&2, Bool, Nt.Wd.bit(v)) : Bool}, _ => {==}, {==},
     +k => unbit.if(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())))
-
-def ok.out(c: Bool, -a: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(c, a) == Some{b} : Maybe<&2, Bool>}) -> {a == Some{b} : Maybe<&2, Bool>}:
-  match c:
-    case True{}:
-      e
-    case False{}:
-      K.none.some(Bool, {a == Some{b} : Maybe<&2, Bool>}, b, e)
 
 def sort.bits(s: Nt.Sort, -v: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.bits{}, s), v) == Some{b} : Maybe<&2, Bool>}) -> {Nt.Sort.is_value(s) == True{} : Bool}:
   match s:
@@ -206,7 +200,7 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
       %Equal.sym(Bool, Ra.Range(Em.Flat.kind(sx, kx), 18, 32), False{}, Ra.past(Em.Flat.kind(sx, kx), 18n, 32n, Re.arr.big(n, ax, sx, kx, uw1691, Se.Whole.ok(n, Nt.Wd.arr{ax, sx, kx, uw1691}, hy, ly, ry)), {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
 
-def bits.fin(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, +ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, b, st):
+def bits.fin(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, +ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, b, st):
   +n = Pc.Pl.n(p)
-  %bits.of(y, x, n, m, b, hy, ly, ry, ok.out(Nt.Test.is_ok(Nt.Test.bits{}, Nt.Wd.sort(x)), Nt.Test.calc(Nt.Test.bits{}, x, y), b, e)) : Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, _, st)
+  %bits.of(y, x, n, m, b, hy, ly, ry, K.p2.snd({Nt.Test.is_ok(Nt.Test.bits{}, Nt.Wd.sort(x)) == True{} : Bool}, {Nt.Test.calc(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, Wo.test.run.ok_out(Nt.Test.is_ok(Nt.Test.bits{}, Nt.Wd.sort(x)), Nt.Test.calc(Nt.Test.bits{}, x, y), b, e))) : Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, _, st)
   Pc.frag(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 18}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 32}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, Con{Fg.El.t{Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(U32.shrn(hy, 7n), 18, 32))}, st}, h, l, r, {==}, {==})

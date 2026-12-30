@@ -6,6 +6,7 @@
 # run_spec.bend.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
@@ -28,7 +29,6 @@ import ../../Drive/proofs/prog_homes.bend as H
 import ../../Drive/proofs/call_defs.bend as Df
 import ../../Drive/proofs/made_last.bend as Ml
 import ../../Drive/proofs/tab_kit.bend as B
-import ../../Drive/proofs/tab_nat.bend as W
 import ../impl.bend as Fa
 import ./specs.bend as Ps
 import ./plain.bend as Pl
@@ -42,9 +42,6 @@ import ./run_places.bend as Pa
 import ./run_here.bend as He
 import ./run_done.bend as Do
 # these files fill the laws of run_kind.bend and run_special.bend
-import ./run_defs.bend as Rd
-import ./special_pap.bend as Sq
-import ./special_tree.bend as Sr
 import ./special_args.bend as Sa
 import ../../Build/proofs/whole.bend as Bw
 
@@ -103,7 +100,7 @@ def each.done(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, i: Nat, +u: Nat, +b
       site.done(s, b, u, h, ns, E, p, infos, calls, trees, (%e : Pa.Site.is(s, _, u, h, ns, E, D.Env.defs(E)); a1), within)
     case Con{_, ss2} Con{_, bs2} 1n+(+j):
       (_, a2) = a
-      %W.add.succ(j, u) : Pr.Done(p, E, Nt.Home.fn(h, _), b)
+      %Ktp.add.succ(j, u) : Pr.Done(p, E, Nt.Home.fn(h, _), b)
       each.done(ss2, bs2, j, 1n+u, b, h, ns, E, p, infos, calls, trees, a2, has, within)
 
 # Homes
@@ -210,7 +207,7 @@ def vals.get(ds: List<&2, Bool>, u: Nat, +k: List<&2, Word(8n)>, +i: Nat, +all: 
     case Con{+d, +rest} 0n:
       (d, (rest, ({==}, ({==}, B.some.inj(Fl.Block, Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)}, b, has)))))
     case Con{+d, +rest} 1n+(+j):
-      %W.add.succ(j, i) : Part(Con{d, rest}, k, _, all, 1n+j, b)
+      %Ktp.add.succ(j, i) : Part(Con{d, rest}, k, _, all, 1n+j, b)
       part.next(d, rest, k, Nat.add(j, 1n+i), all, j, b, vals.get(rest, j, k, 1n+i, all, b, has))
 
 def last.lt(u: Nat, +m: Nat) -> R.True(Nat.is_lt(u, Nat.add(u, 1n+m))):
@@ -242,7 +239,7 @@ def part.done(rest: List<&2, Bool>, +d: Bool, +k: List<&2, Word(8n)>, +dead: Boo
       +pc = Fa.Val.code(True{}, k, u, ds)
       +t = Dr.Def.part(k, d, u, ds)
       done.mk(p, E, Nt.Fn.value(k, u), b, t, pc, value.at(E, k, u, ds, d, na, g), part.block(k, d, u, ds, pc, b, e),
-        Ml.last.right(E, ds, k, d, u, Cd.Def.fun{k, dead, c}, p, ds, hd, na, g, (%W.add.zero(u) : {List.length(&2, Bool, ds) == 1n+_ : Nat}; ln), calls))
+        Ml.last.right(E, ds, k, d, u, Cd.Def.fun{k, dead, c}, p, ds, hd, na, g, (%Ktp.add.zero(u) : {List.length(&2, Bool, ds) == 1n+_ : Nat}; ln), calls))
     case Con{+r, +rest2}:
       +pc = Fa.Val.code(False{}, k, u, ds)
       +x = {Fl.Block{Nt.Fn.value(k, u), Fl.Way.fun{d}, 1n+u, pc} : Fl.Block}
@@ -311,7 +308,7 @@ def tree.rest(-E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, h: Sp
       a
 
 def add.back(i: Nat, +m: Nat) -> {Nat.add(i, m) == Nat.add(m, i) : Nat}:
-  W.add.comm(i, m)
+  Ktp.add.comm(i, m)
 
 # the blocks of the tree of a function
 def tree.done(u: Nat, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +b: Fl.Block, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +p: Fs.Prog, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>}, +kn: Known.name(E, k),
@@ -395,7 +392,7 @@ def fun.side(s: Nt.Side, +E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.
     case Nt.Side.call{}:
       hd => df => own => first => has => fun.call(E, k, dead, c, as, p, u, b, calls, trees, kn, na, within, hd, first, has)
     case Nt.Side.value{}:
-      hd => df => own => first => has => value.of(k, dead, c, b, as, u, E, p, calls, trees, hd, kn, na, (%W.add.zero(u) : Part(as, k, _, as, u, b); vals.get(as, u, k, 0n, as, b, has)), within)
+      hd => df => own => first => has => value.of(k, dead, c, b, as, u, E, p, calls, trees, hd, kn, na, (%Ktp.add.zero(u) : Part(as, k, _, as, u, b); vals.get(as, u, k, 0n, as, b, has)), within)
     case Nt.Side.tree{}:
       hd => df => own => first => has => tree.done(u, k, dead, c, b, ns, E, p, infos, calls, trees, hd, kn, Pa.fun.fit(k, dead, c, D.Env.defs(E), df), own,
         get.eq(Fa.Def.tree(ns, Cd.Def.fun{k, dead, c}), Con{Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n)}, List.append(&2, Fl.Block, Pa.Tree.own(k), St.Code.blocks(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n))}, u, b,
@@ -462,7 +459,7 @@ def start.done(u: Nat, +z: Nat, +c: Cd.Code, +b: Fl.Block, +ns: Nm.Trie<Fc.Info>
         Do.run.right(c, Pa.Start.levels(), False{}, False{}, Nt.Fn.rt{z}, p, E, Nt.Home.rt{}, ns, infos, calls, trees, 1n+z, ({==}, Unit{}), s, (fit, (o, in.eq(b, x, E, p, ex, within)))))
     case 1n+(+i):
       (_, o) = own
-      %W.add.succ(i, z) : Pr.Done(p, E, Nt.Fn.rt{_}, b)
+      %Ktp.add.succ(i, z) : Pr.Done(p, E, Nt.Fn.rt{_}, b)
       each.done(Ps.Code.sites(c, Pa.Start.levels(), 1n), St.Code.blocks(c, Fa.Place{Nt.Home.rt{}, ns}, Pa.Start.levels(), 1n, 1n+z), i, 1n+z, b, Nt.Home.rt{}, ns, E, p, infos, calls, trees,
         Pa.each.is(c, Nt.Home.rt{}, ns, E, D.Env.defs(E), Pa.Start.levels(), 1n, 1n+z, False{}, fit, o), has, within)
 

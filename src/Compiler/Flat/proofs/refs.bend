@@ -23,6 +23,7 @@ import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/sigs.bend as Sg
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flow/proofs/view.bend as Fv
@@ -70,14 +71,6 @@ def Flat.bs(r: Fa.Flat) -> List<&2, Fl.Block>:
 def Flat.u(r: Fa.Flat) -> Nat:
   match r:
     case Fa.Flat{_, _, u}: u
-
-def lt.zero.absurd(-P: Type, n: Nat, h: {Nat.is_lt(n, 0n) == True{} : Bool}) -> P:
-  match n h:
-    case 0n hf: K.ff(P, hf)
-    case 1n+_ hf: K.ff(P, hf)
-
-def home.refl(h: Nt.Home) -> {Nt.Home.is_eq(h, h) == True{} : Bool}:
-  Na.fn.refl(h, 0n)
 
 def down.u_eq(bs: List<&2, Fl.Block>, +h: Nt.Home, +m: Nat, u: Nat, hd: Na.Down(bs, h, m, u)) -> {u == Nat.add(m, List.length(&2, Fl.Block, bs)) : Nat}:
   match bs u hd:
@@ -1493,7 +1486,7 @@ def home.fn.def.ref_ok(+s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +sg: Nm.Tri
   Boo.or.l(Bool.and(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Nat.is_lt(u, 1n+u)),
     Bool.and(Nat.is_eq(u, 0n), SideSigOk(s, Nm.Trie.get(Nv.Sig, k, sg))),
     K.and.i(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Nat.is_lt(u, 1n+u),
-      home.refl(Nt.Home.def{s, k}), K.le.lt(u, 1n+u, K.le.refl(1n+u))))
+      Same.home.refl(Nt.Home.def{s, k}), K.le.lt(u, 1n+u, K.le.refl(1n+u))))
 
 def flat.block.ref_ok.end(r2: Fa.Flat, +u0: Nat, +u1: Nat, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home,
   hle1: Le(u0, u1), res: FlatRefOk(r2, sg, own_h, u1)) -> FlatRefOk(r2, sg, own_h, u0):
@@ -1815,10 +1808,6 @@ def lit.number.ref_ok(v: Cd0.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat
       _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==},
       +k => lit.number.if.ref_ok(Nt.Special.of(k), Cd0.Val.tup{q, Cd0.Val.lab{k}, b}, sg, own_h, u)))
 
-def and.i.e(-a: Bool, -b: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
-  hb
-
 def lit.or.ref_ok(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code,
   +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat,
   hx: MaybeValRefOk(x, sg, own_h, u),
@@ -1843,7 +1832,7 @@ def lit.code.ref_ok(v: Cd0.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, +sg: Nm
         sg, own_h, u, lit.number.ref_ok(Cd0.Val.tup{q, a, b}, sg, own_h, u), hgo,
         hgo2 => lit.code.ref_ok(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), sg, own_h, u,
           +x => +n2 => hx => lit.code.ref_ok(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, sg, own_h, u,
-            +y => +n3 => hy => and.i.e(FlAtomRefOk(x, sg, own_h, u) && FlAtomRefOk(y, sg, own_h, u), FlCodeRefOk(go(Fl.Atom.loc{n3}, 1n+n3), sg, own_h, u),
+            +y => +n3 => hy => K.and.i(FlAtomRefOk(x, sg, own_h, u) && FlAtomRefOk(y, sg, own_h, u), FlCodeRefOk(go(Fl.Atom.loc{n3}, 1n+n3), sg, own_h, u),
               K.and.i(FlAtomRefOk(x, sg, own_h, u), FlAtomRefOk(y, sg, own_h, u), hx, hy), hgo2(Fl.Atom.loc{n3}, 1n+n3, {==})))))
     case Cd0.Val.rfl{}:
       hgo(Fl.Atom.imm{Fl.Val.rfl{}}, n, {==})
@@ -1898,7 +1887,7 @@ def fn.pap.ref_ok(pap: Maybe<&2, List<&2, Word(8n)>>, +s: Nt.Side, +k0: List<&2,
       +ek : {k == j : List<&2, Word(8n)>} = Np.name.eq(k, j, heq)
       +hheq : {Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, k}, Nt.Home.def{s, k0}) == True{} : Bool} =
         (%Equal.sym(List<&2, Word(8n)>, k, j, ek) : {Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, _}, Nt.Home.def{s, k0}) == True{} : Bool};
-         %eh : {Nt.Home.is_eq(_, Nt.Home.def{s, k0}) == True{} : Bool}; home.refl(Nt.Home.def{s, k0}))
+         %eh : {Nt.Home.is_eq(_, Nt.Home.def{s, k0}) == True{} : Bool}; Same.home.refl(Nt.Home.def{s, k0}))
       fn.pap.ref_ok.d(d, s, k0, k, u, sg, hheq, h4)
 
 def code.flat.ref_ok(c: Cd0.Code, +s: Nt.Side, +k0: List<&2, Word(8n)>, +ns: Nm.Trie<Fc.Info>, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
@@ -2124,7 +2113,6 @@ def code.flat.ref_ok(c: Cd0.Code, +s: Nt.Side, +k0: List<&2, Word(8n)>, +ns: Nm.
     case Cd0.Code.stuck{} _:
       (K.le.refl(u), ({==}, hbs))
 
-
 # Part 6b.4b: Def.run no-pap (run.term.ref_ok), def.blocks.ref_ok, and source.lack
 # --------------------------------------------------------------------------------
 
@@ -2135,13 +2123,6 @@ def EnvLen(env: Fa.Env()) -> Nat:
 
 def EnvAt(env: Fa.Env(), i: Nat) -> Fa.Sym:
   Lv.Levels.at(Fa.Sym, env, i, Fa.Sym.imm(Fl.Val.nil{}))
-
-def nat.sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def nat.pred(n: Nat) -> Nat:
   match n:
@@ -2158,7 +2139,7 @@ def lt.add.sub(i: Nat, n: Nat, hlt: {Nat.is_lt(i, n) == True{} : Bool}) ->
     case 1n+(+p) 0n hf:
       K.ff({1n+Nat.add(1n+p, Nat.sub(0n, 2n+p)) == 0n : Nat}, hf)
     case 0n 1n+(+q) _:
-      Equal.cong(Nat, Nat, z => 1n+z, Nat.sub(q, 0n), q, nat.sub.zero(q))
+      Equal.cong(Nat, Nat, z => 1n+z, Nat.sub(q, 0n), q, K.sub.zero(q))
     case 1n+(+p) 1n+(+q) h0:
       Equal.cong(Nat, Nat, x => 1n+x, 1n+Nat.add(p, Nat.sub(q, 1n+p)), q, lt.add.sub(p, q, h0))
 
@@ -2341,7 +2322,7 @@ def flat.open.stuck(s: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
         {Fa.Flat.with(_, d => Fl.Code.open{a, d}) == Fa.Flat.stuck(bs, u) : Fa.Flat}
       {==}
 
-def two_bad.p_unpair(+fd: Bool, +o: Fa.Place, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
+def two_bad.p_unpair(+o: Fa.Place, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
   +m: Nat, +i_p: Nat, +p_rest: Fa.Sym, +c2: Cd0.Code,
   elen: {EnvLen(env) == m : Nat},
   ep: {EnvAt(env, 1n) == Fa.Sym.list{i_p, BadSym(), p_rest} : Fa.Sym}) ->
@@ -2355,7 +2336,7 @@ def two_bad.p_unpair(+fd: Bool, +o: Fa.Place, +env: Fa.Env(), +n: Nat, +bs: List
     {Fa.Flat.apart(Fa.Sym.at(_), bs, u, z => Fa.Flat.with(Fa.Code.flat(c2, o, Fa.Env.levels(3n, n, Fa.Env.push(Fa.Env.push(env, BadSym()), p_rest)), 3n+n, bs, u), d => Fl.Code.unpair{Fa.Sym.at(_), d})) == Fa.Flat.stuck(bs, u) : Fa.Flat}
   {==}
 
-def two_bad.p_split(+fd: Bool, +q: Bool, +o: Fa.Place, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
+def two_bad.p_split(+q: Bool, +o: Fa.Place, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
   +i_p: Nat, +p_rest: Fa.Sym, +c2: Cd0.Code,
   elen: {EnvLen(env) == 3n : Nat},
   ep: {EnvAt(env, 1n) == Fa.Sym.list{i_p, BadSym(), p_rest} : Fa.Sym}) ->
@@ -2417,7 +2398,7 @@ def two_bad.entry_open(p: Nat, +e_atom: Cd0.Atom, +m: Nat, +ops: List<&2, Nv.Op>
                   +ep2 : {EnvAt(Fa.Env.push(Fa.Env.push(env, x), y), 1n) == Fa.Sym.list{i_p, BadSym(), p_rest} : Fa.Sym} =
                     Equal.trans(Fa.Sym, EnvAt(Fa.Env.push(Fa.Env.push(env, x), y), 1n), EnvAt(env, 1n), Fa.Sym.list{i_p, BadSym(), p_rest},
                       env.at.push2.old(env, x, y, 1n, hlt1), ep)
-                  two_bad.p_unpair(False{}, o, Fa.Env.push(Fa.Env.push(env, x), y), n2, bs, u, 2n+m, i_p, p_rest, tail, elen2, ep2))))
+                  two_bad.p_unpair(o, Fa.Env.push(Fa.Env.push(env, x), y), n2, bs, u, 2n+m, i_p, p_rest, tail, elen2, ep2))))
     case 1n+(+q):
       two_bad.entry_open(q, Cd0.Atom.loc{1n+m}, 2n+m, Con{Nv.Op.open{e_atom}, ops}, o, env0, n0, bs, u, i_p, p_rest, mk, hmk,
         K.le.succ(3n, 1n+m, K.le.succ(3n, m, hm3)),
@@ -2489,7 +2470,7 @@ def two_bad.mat.go(o_m: Nv.Mode, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>
             Who.Code.with(fd, Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, c_in}),
             Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, Who.Code.with(fd, c_in)},
             code.with.split(fd, False{}, Cd0.Atom.loc{3n}, c_in)))
-      +ef = two_bad.p_split(fd, False{}, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, i_p, p_rest, Who.Code.with(fd, c_in), elen, ep)
+      +ef = two_bad.p_split(False{}, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, i_p, p_rest, Who.Code.with(fd, c_in), elen, ep)
       %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Nv.Atom.p(), Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, c_in}}),
         Cd0.Code.open{Nv.Atom.p(), Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, Who.Code.with(fd, c_in)}}, ew) :
         FlatRefOk(Fa.Code.flat(_, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u)
@@ -2561,7 +2542,7 @@ def two_bad.lam.out(ob: Nv.Out, +q: Bk.Quan, +fd: Bool, +s: Nt.Side, +k0: List<&
             Who.Code.with(fd, Cd0.Code.split{Cd0.Quan.is_dead(q), Cd0.Atom.loc{3n}, c_in}),
             Cd0.Code.split{Cd0.Quan.is_dead(q), Cd0.Atom.loc{3n}, Who.Code.with(fd, c_in)},
             code.with.split(fd, Cd0.Quan.is_dead(q), Cd0.Atom.loc{3n}, c_in)))
-      +ef = two_bad.p_split(fd, Cd0.Quan.is_dead(q), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, i_p, p_rest, Who.Code.with(fd, c_in), elen, ep)
+      +ef = two_bad.p_split(Cd0.Quan.is_dead(q), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, i_p, p_rest, Who.Code.with(fd, c_in), elen, ep)
       %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Nv.Atom.p(), Cd0.Code.split{Cd0.Quan.is_dead(q), Cd0.Atom.loc{3n}, c_in}}),
         Cd0.Code.open{Nv.Atom.p(), Cd0.Code.split{Cd0.Quan.is_dead(q), Cd0.Atom.loc{3n}, Who.Code.with(fd, c_in)}}, ew) :
         FlatRefOk(Fa.Code.flat(_, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u)
@@ -2591,7 +2572,7 @@ def two_bad.prj.out(oh: Nv.Out, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>,
             Who.Code.with(fd, Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, c_in}),
             Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, Who.Code.with(fd, c_in)},
             code.with.split(fd, False{}, Cd0.Atom.loc{3n}, c_in)))
-      +ef = two_bad.p_split(fd, False{}, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, i_p, p_rest, Who.Code.with(fd, c_in), elen, ep)
+      +ef = two_bad.p_split(False{}, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, i_p, p_rest, Who.Code.with(fd, c_in), elen, ep)
       %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Nv.Atom.p(), Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, c_in}}),
         Cd0.Code.open{Nv.Atom.p(), Cd0.Code.split{False{}, Cd0.Atom.loc{3n}, Who.Code.with(fd, c_in)}}, ew) :
         FlatRefOk(Fa.Code.flat(_, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u)
@@ -2623,7 +2604,7 @@ def two_bad.call_arg.v(v: Maybe<&2, Nat>, +fd: Bool, +s: Nt.Side, +k0: List<&2, 
             Who.Code.with(fd, Cd0.Code.unpair{Cd0.Atom.loc{3n}, c_tail}),
             Cd0.Code.unpair{Cd0.Atom.loc{3n}, Who.Code.with(fd, c_tail)},
             code.with.unpair(fd, Cd0.Atom.loc{3n}, c_tail)))
-      +ef = two_bad.p_unpair(fd, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, 3n, i_p, p_rest, Who.Code.with(fd, c_tail), elen, ep)
+      +ef = two_bad.p_unpair(Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u, 3n, i_p, p_rest, Who.Code.with(fd, c_tail), elen, ep)
       %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Nv.Atom.p(), Cd0.Code.unpair{Cd0.Atom.loc{3n}, c_tail}}),
         Cd0.Code.open{Nv.Atom.p(), Cd0.Code.unpair{Cd0.Atom.loc{3n}, Who.Code.with(fd, c_tail)}}, ew) :
         FlatRefOk(Fa.Code.flat(_, Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u)
@@ -3468,7 +3449,7 @@ def ops.entry.bad(p: Nat, k: Nat, +e_atom: Cd0.Atom, +e_sym: Fa.Sym, +m: Nat, +o
     OpsCont(Ops.ops(Nv.Ops.entry(p, e_atom, m, ops)), fd, s, k0, ns, sg, env0, n0, bs0, u0, env2, n) -> P) -> P:
   match p k hlt hbl:
     case +p0 0n hf _:
-      lt.zero.absurd(P, p0, hf)
+      K.lt.zero(P, p0, hf)
     case 0n 1n+(+k2) _ hbl0:
       bad_list.uncons(k2, e_sym, hbl0, P, +i_l => +a => +b => +esl => ea => _ =>
         +own_h : Nt.Home = Nt.Home.def{s, k0}
@@ -4871,7 +4852,6 @@ def term.is_fun.false.waits(v: Bk.Term, h: {Nv.Term.is_fun(v) == False{} : Bool}
         _ => p => {K.p2.fst(Bool, Bool, p) == False{} : Bool} -> {K.p2.snd(Bool, Bool, p) == False{} : Bool},
         +_ => _ => {==}, {==}, +_ => h0 => h0))(h)
 
-
 def blocks.rev.len(bs: List<&2, Fl.Block>, +acc: List<&2, Fl.Block>) ->
   {List.length(&2, Fl.Block, Fa.Blocks.rev(bs, acc)) == Nat.add(List.length(&2, Fl.Block, bs), List.length(&2, Fl.Block, acc)) : Nat}:
   match bs:
@@ -5033,7 +5013,6 @@ def def.with.run.raw(fd: Bool, +k: List<&2, Word(8n)>, +c: Cd0.Code) ->
 def def.blocks.ref_ok.go(takes: Bool, +ar: Maybe<&2, Nat>, +fd: Bool, s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>,
   +k: List<&2, Word(8n)>, +v: Bk.Term,
   et: {Nv.Term.is_fun(v) == takes : Bool},
-  ear: {Nv.Term.arity(v) == ar : Maybe<&2, Nat>},
   eg: {Nm.Trie.get(Nv.Sig, k, sg) == Some{Nv.Sig.of(takes, ar)} : Maybe<&2, Nv.Sig>}) ->
   {FlBlocksRefOk(Pl.Side.blocks(s, ns, Fc.Def.args(takes, v), Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.of(takes, ar), sg, k, v))),
     sg, Nt.Home.def{s, k},
@@ -5123,7 +5102,7 @@ def def.blocks.ref_ok.go(takes: Bool, +ar: Maybe<&2, Nat>, +fd: Bool, s: Nt.Side
             Boo.or.l(Bool.and(Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, k}, Nt.Home.def{Nt.Side.tree{}, k}), Nat.is_lt(3n, u1)),
               Bool.and(False{}, Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))),
               K.and.i(Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, k}, Nt.Home.def{Nt.Side.tree{}, k}), Nat.is_lt(3n, u1),
-                home.refl(Nt.Home.def{Nt.Side.tree{}, k}), K.lt.le.lt(3n, 4n, u1, {==}, hle4)))
+                Same.home.refl(Nt.Home.def{Nt.Side.tree{}, k}), K.lt.le.lt(3n, 4n, u1, {==}, hle4)))
           +htree : {FnRefOk(Nt.Fn.tree(k), sg, Nt.Home.def{Nt.Side.tree{}, k}, u1) == True{} : Bool} =
             Boo.or.r(Bool.and(Nt.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, k}, Nt.Home.def{Nt.Side.tree{}, k}), Nat.is_lt(0n, u1)),
               Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), hfun)
@@ -5156,9 +5135,7 @@ def def.blocks.ref_ok.go(takes: Bool, +ar: Maybe<&2, Nat>, +fd: Bool, s: Nt.Side
 def def.blocks.ref_ok(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term,
   eg: {Nm.Trie.get(Nv.Sig, k, sg) == Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))} : Maybe<&2, Nv.Sig>}) ->
   {FlBlocksRefOk(Who.Blocks(fd, s, sg, ns, Cf.core(k, v)), sg, Nt.Home.def{s, k}, List.length(&2, Fl.Block, Who.Blocks(fd, s, sg, ns, Cf.core(k, v)))) == True{} : Bool}:
-  def.blocks.ref_ok.go(Nv.Term.is_fun(v), Nv.Term.arity(v), fd, s, sg, ns, k, v, {==}, {==}, eg)
-
-
+  def.blocks.ref_ok.go(Nv.Term.is_fun(v), Nv.Term.arity(v), fd, s, sg, ns, k, v, {==}, eg)
 
 # Bridge: FlCodeRefOk + Homes.within -> Sr.FlCodeOk (zero templates!)
 # -------------------------------------------------------------------

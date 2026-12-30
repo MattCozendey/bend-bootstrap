@@ -4,17 +4,6 @@ import ./kit.bend as K
 # List and split/join (F(a ++ b)) laws
 # ====================================
 
-def app.nil(-A: Data, xs: List<&2, A>) -> {List.append(&2, A, xs, Nil{}) == xs : List<&2, A>}:
-  K.app.nil(A, xs)
-
-def app.assoc(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +zs: List<&2, A>) ->
-  {List.append(&2, A, List.append(&2, A, xs, ys), zs) == List.append(&2, A, xs, List.append(&2, A, ys, zs)) : List<&2, A>}:
-  K.app.assoc(A, xs, ys, zs)
-
-def len.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
-  {List.length(&2, A, List.append(&2, A, xs, ys)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, ys)) : Nat}:
-  K.len.app(A, xs, ys)
-
 def len.snoc(-A: Data, xs: List<&2, A>, +x: A) ->
   {List.length(&2, A, List.append(&2, A, xs, [x])) == 1n+List.length(&2, A, xs) : Nat}:
   match xs:
@@ -23,17 +12,9 @@ def len.snoc(-A: Data, xs: List<&2, A>, +x: A) ->
     case Con{_, +r}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, A, List.append(&2, A, r, [x])), 1n+List.length(&2, A, r), len.snoc(A, r, x))
 
-def append.len(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
-  {List.length(&2, A, List.append(&2, A, xs, ys)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, ys)) : Nat}:
-  K.len.app(A, xs, ys)
-
 def snoc.len(-A: Data, xs: List<&2, A>, +x: A) ->
   {List.length(&2, A, List.append(&2, A, xs, [x])) == 1n+List.length(&2, A, xs) : Nat}:
   len.snoc(A, xs, x)
-
-def rev.go.len(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
-  {List.length(&2, A, List.reverse.go(&2, A, xs, ys)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, ys)) : Nat}:
-  K.rev.len(A, xs, ys)
 
 def rev.len(-A: Data, +xs: List<&2, A>) ->
   {List.length(&2, A, List.reverse(&2, A, xs)) == List.length(&2, A, xs) : Nat}:
@@ -81,20 +62,6 @@ def get.rev.at(-A: Data, +xs: List<&2, A>, +x: A, +rest: List<&2, A>) ->
   %K.rev.app(A, xs, Nil{}, Con{x, rest}) : {List.get(&2, A, _, List.length(&2, A, xs)) == Some{x} : Maybe<&2, A>}
   %rev.len(A, xs) : {List.get(&2, A, List.append(&2, A, List.reverse(&2, A, xs), Con{x, rest}), _) == Some{x} : Maybe<&2, A>}
   get.app.at(A, List.reverse(&2, A, xs), x, rest)
-
-def take.zero(-A: Data, ys: List<&2, A>) -> {List.take(&2, A, ys, 0n) == Nil{} : List<&2, A>}:
-  K.take.zero(A, ys)
-
-def take.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
-  {List.take(&2, A, List.append(&2, A, xs, ys), List.length(&2, A, xs)) == xs : List<&2, A>}:
-  K.take.app(A, xs, ys)
-
-def drop.zero(-A: Data, ys: List<&2, A>) -> {List.drop(&2, A, ys, 0n) == ys : List<&2, A>}:
-  K.drop.zero(A, ys)
-
-def drop.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
-  {List.drop(&2, A, List.append(&2, A, xs, ys), List.length(&2, A, xs)) == ys : List<&2, A>}:
-  K.drop.app(A, xs, ys)
 
 # Generic split/join for any function F that threads state left-to-right over a list:
 #   F(c, [], s) = s

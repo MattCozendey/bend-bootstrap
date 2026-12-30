@@ -14,6 +14,7 @@ import ./costs_want.bend as Wa
 import ./solver_break.bend as Br
 import ./solver_letters.bend as Le
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The price of a question, and what its work does with fuel
 # =========================================================
@@ -29,7 +30,7 @@ def Blank(+ks: Ctx.Names(), +open: Ctx.Names(), t: V.Tried) -> Data:
     case V.Tried{_, x, ps, os, fs, _, _}:
       Wa.Blank<x, ps, os, fs, ks, open>
 
-def Marked(+ks: Ctx.Names(), +open: Ctx.Names(), +over: Nm.Trie<Bool>, t: V.Tried) -> Data:
+def Marked(+ks: Ctx.Names(), +open: Ctx.Names(), +over: Ctx.Marks(), t: V.Tried) -> Data:
   Wa.Marked(ks, V.Tried.x(t), open, over)
 
 def Own(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +ks: Ctx.Names()) -> Nat:
@@ -82,7 +83,7 @@ type Pays<-w: V.Work, -t: V.Tried, -i: S.Instance, -ks: Ctx.Names()> is Data:
     m: Go.Le(left, Price(ks, Sl.Instance.open(i), Go.Runs(t, rest))),
     fit: Go.Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i), 0n, V.Run{j, left})}
 
-def price_runs(t: V.Tried, -ks: Ctx.Names(), -open: Ctx.Names(), -j: V.Job, -l: Nat, -rest: Runs()) -> {V.Tried.wait(Go.Runs(t, rest), V.Run{j, l}) == Go.Runs(t, Con{V.Run{j, l}, rest}) : V.Tried}:
+def price_runs(t: V.Tried, -j: V.Job, -l: Nat, -rest: Runs()) -> {V.Tried.wait(Go.Runs(t, rest), V.Run{j, l}) == Go.Runs(t, Con{V.Run{j, l}, rest}) : V.Tried}:
   match t:
     case V.Tried{_, _, _, _, _, _, _}:
       {==}
@@ -92,7 +93,7 @@ def serves_any(j: V.Job, -a: Nat, -b: Nat, -ks: Ctx.Names(), -c: V.Part, -open: 
     case V.Job{_, _, _, _, _, _}:
       h
 
-def less_is(-r: V.Run, sv: Bool, le: Bool, +l: Nat, -p: Nat, hs: {sv == True{} : Bool}, hl: {le == True{} : Bool}) -> {V.Nat.if(Bool.and(sv, le), l, p) == l : Nat}:
+def less_is(sv: Bool, le: Bool, +l: Nat, -p: Nat, hs: Bo.True(sv), hl: Bo.True(le)) -> {V.Nat.if(Bool.and(sv, le), l, p) == l : Nat}:
   match sv le:
     case True{} True{}:
       {==}
@@ -108,7 +109,7 @@ def price_wait(t: V.Tried, +ks: Ctx.Names(), +open: Ctx.Names(), +j: V.Job, +lef
     case V.Tried{_, +x, +ps, +os, _, _, _}:
       +c = V.Names.part(ks, x)
       +p = V.Runs.least(rest, 0n, ks, c, open, Own(x, ps, os, ks))
-      less_is(V.Run{j, l}, V.Run.serves(V.Run{j, l}, 0n, ks, c, open), Nat.is_le(l, p), l, p, serves_any(j, left, l, ks, c, open, hs), K.le.trans(l, left, p, hl, hm))
+      less_is(V.Run.serves(V.Run{j, l}, 0n, ks, c, open), Nat.is_le(l, p), l, p, serves_any(j, left, l, ks, c, open, hs), K.le.trans(l, left, p, hl, hm))
 
 def leasts(rs: Runs(), +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +ks: Ctx.Names()) ->
   {V.Run.left(V.Taken.r(V.Runs.take(rs, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), New(i, x, ps, os, ks)))) == V.Runs.least(rs, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), Own(x, ps, os, ks)) : Nat}:
@@ -116,7 +117,7 @@ def leasts(rs: Runs(), +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os:
   %new_left(i, x, ps, os, ks) : {V.Run.left(V.Taken.r(V.Runs.take(rs, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), New(i, x, ps, os, ks)))) == V.Runs.least(rs, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), _) : Nat}
   left_is(rs, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), New(i, x, ps, os, ks))
 
-def pays_of(-t0: V.Taken, +i: S.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Go.Fs(), +rs: Runs(), +g: Nm.Trie<V.Glance>, +ks: Ctx.Names(),
+def pays_of(-t0: V.Taken, +i: S.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Go.Fs(), +rs: Runs(), +g: Nm.Trie<V.Glance>, +ks: Ctx.Names(),
   et: {t0 == V.Runs.take(rs, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), New(i, x, ps, os, ks)) : V.Taken}, l: Br.Least<t0, 0n, ks, V.Names.part(ks, x), Sl.Instance.open(i), New(i, x, ps, os, ks)>, f: Go.Good(x, ks, V.Names.part(ks, x), Sl.Instance.open(i), 0n, t0)) ->
   Pays<V.Work.taken(t0, w, x, ps, os, fs, g), Go.Tr(w, x, ps, os, fs, rs, g), i, ks>:
   match l:
@@ -132,7 +133,7 @@ def pays_of(-t0: V.Taken, +i: S.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +
         (%leasts(rest, i, x, ps, os, ks) : Go.Le(left, _); m), (%e : Go.Good(x, ks, c, open, 0n, _); f)}
 
 # one want
-def want_pays(i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Go.Fs(), +rs: Runs(), +g: Nm.Trie<V.Glance>, +ks: Ctx.Names(), hs: Sp.Every(V.Run, rs, r => Go.Waits(x, r))) ->
+def want_pays(i: S.Instance, +over: Ctx.Marks(), +w: Ctx.Terms(), +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Go.Fs(), +rs: Runs(), +g: Nm.Trie<V.Glance>, +ks: Ctx.Names(), hs: Sp.Every(V.Run, rs, r => Go.Waits(x, r))) ->
   Pays<V.Work.want([V.Want{ks, 0n}], i, over, w, x, ps, os, fs, rs, g), Go.Tr(w, x, ps, os, fs, rs, g), i, ks>:
   match i:
     case S.Instance{+book, +open}:
@@ -140,7 +141,7 @@ def want_pays(i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh
       +ws = {[V.Want{ks, 0n}] : List<&2, V.Want>}
       +c = V.Names.part(ks, x)
       +new = New(ii, x, ps, os, ks)
-      %Equal.sym(Ctx.Names(), List.append(&2, List<&2, Word(8n)>, ks, Nil{}), ks, Go.app_nil(ks)) :
+      %Equal.sym(Ctx.Names(), List.append(&2, Ctx.Name(), ks, Nil{}), ks, Go.app_nil(ks)) :
         Pays<V.Work.taken(V.Runs.best(rs, 0n, V.Job.pick(V.Job.of(_, 0n, ii, x, ps, os), u => V.Wants.plain(ws, over), ks, 0n, ii, x, ps, os), open), w, x, ps, os, fs, g), Go.Tr(w, x, ps, os, fs, rs, g), ii, ks>
       %Equal.sym(V.Job, V.Job.pick(V.Job.of(ks, 0n, ii, x, ps, os), u => V.Wants.plain(ws, over), ks, 0n, ii, x, ps, os), V.Job.of(ks, 0n, ii, x, ps, os),
           Go.pick_same(V.Job.of(ks, 0n, ii, x, ps, os), u => V.Wants.plain(ws, over), ks, 0n, ii, x, ps, os, {==}, Go.plain_if(Y.Names.meet(ks, over), ks))) :
@@ -150,12 +151,12 @@ def want_pays(i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh
         Go.take_good(rs, x, ks, c, open, 0n, new, hs, Go.new_fit(ks, 0n, ii, x, ps, os, open)))
 
 # the work of a page that asks for no more than each question needs
-def pays(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), b: Blank(ks, Sl.Instance.open(i), t), hm: Marked(ks, Sl.Instance.open(i), over, t), hs: Go.Rests(t)) -> Pays<Go.Wo(t, i, names, over, q, False{}), t, i, ks>:
+def pays(t: V.Tried, +i: S.Instance, +names: Ctx.Marks(), +over: Ctx.Marks(), +q: S.Question, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), b: Blank(ks, Sl.Instance.open(i), t), hm: Marked(ks, Sl.Instance.open(i), over, t), hs: Go.Rests(t)) -> Pays<Go.Wo(t, i, names, over, q, False{}), t, i, ks>:
   match t:
     case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
       +open = Sl.Instance.open(i)
       %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), [V.Want{ks, 0n}],
-          Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), Go.Wanted(False{}, x, ps, os, fs, ks, open, over), [V.Want{ks, 0n}], Go.wanted_is(False{}, i, names, over, q, False{}, x, ps, os, fs, ks, ea), Wa.wanted(x, ps, os, fs, ks, open, over, hm, b))) :
+          Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, os, fs, open, over), Go.Wanted(False{}, x, ps, os, fs, ks, open, over), [V.Want{ks, 0n}], Go.wanted_is(False{}, i, names, over, q, x, ps, os, fs, ks, ea), Wa.wanted(x, ps, os, fs, ks, open, over, hm, b))) :
         Pays<V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, open, over), i, over, w, x, ps, os, fs, rs, g), Go.Tr(w, x, ps, os, fs, rs, g), i, ks>
       want_pays(i, over, w, x, ps, os, fs, rs, g, ks, hs)
 
@@ -165,7 +166,7 @@ def pays(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>
 # A part of it is paid
 # --------------------
 
-def go_wait(p: Nat, +l: Nat, +j: V.Job, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, -st: V.Stay) -> {Go.Go(p, V.Work.run{t, V.Run{j, Nat.add(p, 1n+l)}}, i, names, over, q, False{}, st) == V.Worked{0n, V.Tried.wait(t, V.Run{j, 1n+l})} : V.Worked}:
+def go_wait(p: Nat, +l: Nat, +j: V.Job, +t: V.Tried, +i: S.Instance, +names: Ctx.Marks(), +over: Ctx.Marks(), +q: S.Question, -st: V.Stay) -> {Go.Go(p, V.Work.run{t, V.Run{j, Nat.add(p, 1n+l)}}, i, names, over, q, False{}, st) == V.Worked{0n, V.Tried.wait(t, V.Run{j, 1n+l})} : V.Worked}:
   match p:
     case 0n:
       {==}
@@ -195,7 +196,7 @@ def add_le(p: Nat, +l: Nat) -> Go.Le(l, Nat.add(p, l)):
     case 1n++m:
       K.le.succ(l, Nat.add(m, l), add_le(m, l))
 
-def part(p: Nat, +l: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Ctx.Names(), +el: {Price(ks, Sl.Instance.open(i), t) == Nat.add(p, 1n+l) : Nat}, w: Pays<Go.Wo(t, i, names, over, q, False{}), t, i, ks>, -fits: Unit -> Bool, -st: V.Stay) ->
+def part(p: Nat, +l: Nat, +t: V.Tried, +i: S.Instance, +names: Ctx.Marks(), +over: Ctx.Marks(), +q: S.Question, +ks: Ctx.Names(), +el: {Price(ks, Sl.Instance.open(i), t) == Nat.add(p, 1n+l) : Nat}, w: Pays<Go.Wo(t, i, names, over, q, False{}), t, i, ks>, -fits: Unit -> Bool, -st: V.Stay) ->
   Less<Go.All(p, t, i, names, over, q, False{}, fits, st), t, ks, Sl.Instance.open(i), 1n+l>:
   match p w:
     case 0n _:
@@ -207,4 +208,4 @@ def part(p: Nat, +l: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +o
       %Equal.sym(Nat, left, 1n+Nat.add(m, 1n+l), en) : Less<Go.Worked.t(Go.Go(1n+m, V.Work.run{Go.Runs(t, rest), V.Run{j, _}}, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names([q], names)))), t, ks, open, 1n+l>
       %Equal.sym(V.Worked, Go.Go(1n+m, V.Work.run{Go.Runs(t, rest), V.Run{j, 1n+Nat.add(m, 1n+l)}}, i, names, over, q, False{}, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names([q], names))), V.Worked{0n, V.Tried.wait(Go.Runs(t, rest), V.Run{j, 1n+l})}, go_wait(1n+m, l, j, Go.Runs(t, rest), i, names, over, q, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names([q], names)))) :
         Less<Go.Worked.t(_), t, ks, open, 1n+l>
-      Less{Con{V.Run{j, 1n+l}, rest}, price_runs(t, ks, open, j, 1n+l, rest), price_wait(t, ks, open, j, left, 1n+l, rest, s, (%Equal.sym(Nat, left, 1n+Nat.add(m, 1n+l), en) : Go.Le(1n+l, _); add_le(1n+m, 1n+l)), hm)}
+      Less{Con{V.Run{j, 1n+l}, rest}, price_runs(t, j, 1n+l, rest), price_wait(t, ks, open, j, left, 1n+l, rest, s, (%Equal.sym(Nat, left, 1n+Nat.add(m, 1n+l), en) : Go.Le(1n+l, _); add_le(1n+m, 1n+l)), hm)}

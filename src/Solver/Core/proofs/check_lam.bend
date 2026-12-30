@@ -20,6 +20,8 @@ import ./check_cx.bend as X
 import ./check_step.bend as P
 import ./check_quan.bend as Qn
 import ./check_bind.bend as Bi
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # λ against ∀
 # ===========
@@ -45,11 +47,11 @@ def shown_run(
   P.shown(w, m, J.Holds(c, cs, X0, Y), Q, b, MF.Run<St.Ctx.ds(c), Y, R0>, r, J.Holds(c, cs, X0, R0), r => p => R.back(c, so, cs, X0, Y, R0, r, p))
 
 # what is there after the head of the type
-type Headed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -T0: Bk.Term, -R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type Headed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: Ctx.Terms(), -T0: Bk.Term, -R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   Headed{px: B.CxIs(c, w, cx, cs, xs), cv: Su.Covers(T0, xs), so: St.May<m, J.Soft<c, cs, J.At(T0, xs), R0>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), R0), Q)}
 
 def headed_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   h: Headed<c, w, m, cx, cs, xs, T0, R0, Q>
 ) -> Headed<c, w2, m2, cx, cs, xs, T0, R0, Q>:
   match h:
@@ -58,7 +60,7 @@ def headed_later(
 
 # the job with the head of the type
 def check_run(
-  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, +R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +r: St.May<m2, MF.Run<St.Ctx.ds(c), Y, R0>>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> Headed<c, w2, m2, cx, cs, xs, T0, R0, Q>:
   match u:
@@ -70,7 +72,7 @@ def check_run(
 # λ
 # -
 
-def lam_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +p: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +Y2: Bk.Term, s: J.Soft<c, cs, J.At(Bk.Term.Lam{q, F}, xs), Bk.Term.All{p, D, K0}>, e: {Y2 == Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))) : Bk.Term}) ->
+def lam_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +p: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +Y2: Bk.Term, s: J.Soft<c, cs, J.At(Bk.Term.Lam{q, F}, xs), Bk.Term.All{p, D, K0}>, e: {Y2 == Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))) : Bk.Term}) ->
   J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y2>:
   match s:
     case J.Soft{g, x, +y}:
@@ -83,7 +85,7 @@ def dom_soft(+c: St.Ctx, +cs: FT.Cells(), -X0: Bk.Term, +p: Bk.Quan, +D: Bk.Term
     case J.Soft{g, _, y}:
       J.Soft{g, all_dom(FT.Cells.len(cs), p, D, K0, y), {==}}
 
-def lam_soft2(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +p: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +Y2: Bk.Term,
+def lam_soft2(+c: St.Ctx, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +p: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +Y2: Bk.Term,
   s: Su.Both<J.Soft<c, cs, J.At(Bk.Term.Lam{q, F}, xs), Bk.Term.All{p, D, K0}>, {Y2 == Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))) : Bk.Term}>
 ) -> J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y2>:
   match s:
@@ -95,11 +97,11 @@ def lam_dom(+c: St.Ctx, +cs: FT.Cells(), -X0: Bk.Term, +p: Bk.Quan, +D: Bk.Term,
     case Su.Both{s, _}:
       dom_soft(c, cs, X0, p, D, K0, s)
 
-def lam_cov(+F: Bk.Term, +n: Nat, h: {Nat.is_le(Nat.sub(Mg.Term.loose(F), 1n), n) == True{} : Bool}) -> {Nat.is_le(Mg.Term.loose(F), 1n+n) == True{} : Bool}:
+def lam_cov(+F: Bk.Term, +n: Nat, h: Bo.True(Nat.is_le(Nat.sub(Mg.Term.loose(F), 1n), n))) -> Bo.True(Nat.is_le(Mg.Term.loose(F), 1n+n)):
   T.bind_b(Bk.Term.Rfl{}, F, n, h)
 
 def lam_is(
-  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +p: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +Y2: Bk.Term, el: {Ev.Quan.lives_as(p, q) == True{} : Bool},
+  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +p: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +Y2: Bk.Term, el: Bo.True(Ev.Quan.lives_as(p, q)),
   s: Su.Both<J.Soft<c, cs, J.At(Bk.Term.Lam{q, F}, xs), Bk.Term.All{p, D, K0}>, {Y2 == Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))) : Bk.Term}>,
   p2: Su.Both<Bi.DataOf<c, cs, q, D>, J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y2)>
 ) -> J.Holds(c, cs, J.At(Bk.Term.Lam{q, F}, xs), Bk.Term.All{p, D, K0}):
@@ -108,8 +110,8 @@ def lam_is(
       R.lam(c, so, cs, xs, q, p, D, W, F, K0, Y2, e, el, r, pd, x, all_cod(FT.Cells.len(cs), p, D, K0, y), pf)
 
 def lam_at(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +q: U32, hq: B.IsQuan(q), +f: U32, +F: Bk.Term, pf: St.Is(c, w, f, F), +p: Bk.Quan, +d: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, +pd: B.Valued<c, w, d, e, D>, +el: {Ev.Quan.lives_as(p, Mg.Quan.of(q)) == True{} : Bool},
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +q: U32, hq: B.IsQuan(q), +f: U32, +F: Bk.Term, pf: St.Is(c, w, f, F), +p: Bk.Quan, +d: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, +pd: B.Valued<c, w, d, e, D>, +el: Bo.True(Ev.Quan.lives_as(p, Mg.Quan.of(q))),
   +y2: Ch.Ex, +Y2: Bk.Term, py: B.ExIs(c, w, y2, Y2), +px: B.CxIs(c, w, cx, cs, xs), cv: Su.Covers(Bk.Term.Lam{Mg.Quan.of(q), F}, xs),
   +so: St.May<m, Su.Both<J.Soft<c, cs, J.At(Bk.Term.Lam{Mg.Quan.of(q), F}, xs), Bk.Term.All{p, D, K0}>, {Y2 == Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))) : Bk.Term}>>,
   back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Lam{Mg.Quan.of(q), F}, xs), Bk.Term.All{p, D, K0}), Q)
@@ -127,8 +129,8 @@ def lam_at(
         s => p2 => lam_is(c, P.solid(c, ba), cs, xs, Mg.Quan.of(q), F, p, D, K0, Y2, el, s, p2))})
 
 def lam_go(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +p: Bk.Quan, +d: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, +pd: B.Valued<c, w, d, e, D>, +el: {Ev.Quan.lives_as(p, Mg.Quan.of(q)) == True{} : Bool},
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +p: Bk.Quan, +d: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, +pd: B.Valued<c, w, d, e, D>, +el: Bo.True(Ev.Quan.lives_as(p, Mg.Quan.of(q))),
   -r: Ch.Want, g: Cd.Went<c, w, m, r, Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs)))>, h: Headed<c, w, m, cx, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), F}, Bk.Term.All{p, D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Lam.want(r, q, cx, f, d, e), Q>:
   match g h:
@@ -143,7 +145,7 @@ def lam_go(
           J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, J.At(Bk.Term.Lam{Mg.Quan.of(q), F}, xs), Bk.Term.All{p, D, K0}), Q, back)))
 
 def lam_if(
-  b: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Room(cx), +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +p: U32, hp: B.IsQuan(p), eb: {Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(q, 1))) == b : Bool}, +d: U32, +e: List<&2, U32>, +k: Ch.Cod, +D: Bk.Term, +K0: Bk.Term, +pd: B.Valued<c, w, d, e, D>,
   pk: B.CodIs(c, w, k, K0), h: Headed<c, w, m, cx, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), F}, Bk.Term.All{Mg.Quan.of(p), D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Lam.if(b, St.st(m), q, cx, f, d, e, k), Q>:
@@ -155,7 +157,7 @@ def lam_if(
       J.no(c, w, m, ok, Q)
 
 def lam(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), -y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), -r: Ch.Fun, g: T.FunGot<c, w, m, r, Y>, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), F}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Lam.fun(r, q, cx, f), Q>:
   match g:

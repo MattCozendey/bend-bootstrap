@@ -82,7 +82,7 @@ def rel.no(-G: Type, +r: Nt.Rel, +u: Nt.Wd, +y: Nt.Wd, -b: Bool, hno: {Nt.Wd.num
   +e1 : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.rel{r}, Nt.Wd.sort(u)), None{}) == Some{b} : Maybe<&2, Bool>} = (%hno : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.rel{r}, Nt.Wd.sort(u)), Nt.Rel.maybe(r, _, Nt.Wd.number(y))) == Some{b} : Maybe<&2, Bool>}; e)
   K.none.some(Bool, G, b, (%run.if.none(Nt.Test.is_ok(Nt.Test.rel{r}, Nt.Wd.sort(u))) : {_ == Some{b} : Maybe<&2, Bool>}; e1))
 
-def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
+def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
   Vw.by(x, u => Re.Is(n, u, hx, lx) -> Re.Is(n, y, hy, ly) -> {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, u, y) == Some{b} : Maybe<&2, Bool>} -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool},
     +c => rx1 => ry1 => e1 => Cm.wd.some(7n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.nat{c}, v), b, v => Re.Is(n, v, hy, ly) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, e1, {==},
       +c2 => e2 => ry2 => Cm.on.is(n, Nt.Wd.nat{c}, Nt.Wd.nat{c2}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {Bool.and(U32.is_eq(u1, u2), U32.is_eq(v1, v2)) == b : Bool}, rx1, ry2,
@@ -95,7 +95,7 @@ def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32,
         kx => ky => word.eq(Nat.is_eq(c, c2), c, x0, c2, x1, b, Kd.size(n, c, x0, kx), Kd.size(n, c2, x1, ky), {==}, e2)))(ry1),
     +u => hno => _ => _ => e1 => rel.no({Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, Nt.Rel.eq{}, u, y, b, hno, e1))(rx, ry, e)
 
-def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
+def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
   Vw.by(x, u => Re.Is(n, u, hx, lx) -> Re.Is(n, y, hy, ly) -> {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, u, y) == Some{b} : Maybe<&2, Bool>} -> {U321.Lt(hx, lx, hy, ly) == b : Bool},
     +c => rx1 => ry1 => e1 => Cm.wd.some(7n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.nat{c}, v), b, v => Re.Is(n, v, hy, ly) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}, e1, {==},
       +c2 => e2 => ry2 => Cm.on.is(n, Nt.Wd.nat{c}, Nt.Wd.nat{c2}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {U321.Lt(u1, v1, u2, v2) == b : Bool}, rx1, ry2,

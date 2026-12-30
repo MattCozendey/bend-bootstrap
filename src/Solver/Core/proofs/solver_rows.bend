@@ -8,6 +8,7 @@ import ../solver_spec.bend as Sp
 import ./proposer.bend as Ops
 import ./solver_page.bend as P
 import ./solver_say.bend as Y
+import ../../../Shared/proofs/bools.bend as Bo
 
 # What a page says, and of what
 # =============================
@@ -116,7 +117,7 @@ def session_of(-X: Type, rest: List<&2, D.Question>, +c: V.Compiled, held: P.Hel
 # The work of a page, from the compiled instance c with some fuel to c2 with the fuel that is left: it is still of the
 # instance, and all that c says, c2 says
 type Went<-i: D.Instance, -c: V.Compiled, -fuel: U32, -c2: V.Compiled, -fuel2: U32> is Type:
-  Went{r: Sp.Represents(c2, i), le: {U32.is_le(fuel2, fuel) == True{} : Bool}, more: @q: D.Question -> @room: Bool -> @room2: Bool -> Y.More<V.Say.of(c, q, room), V.Say.of(c2, q, room2)>}
+  Went{r: Sp.Represents(c2, i), le: Bo.True(U32.is_le(fuel2, fuel)), more: @q: D.Question -> @room: Bool -> @room2: Bool -> Y.More<V.Say.of(c, q, room), V.Say.of(c2, q, room2)>}
 
 # R holds of a step, when it holds of each step that the work can come to
 def Works(-X: Type, i: D.Instance, c: V.Compiled, fuel: U32, s: F.Step<X>) -> Type:

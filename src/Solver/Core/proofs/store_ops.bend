@@ -2,6 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/bools.bend as Bo
 import ../store.bend as S
 import ./meaning.bend as Mg
 import ./state.bend as St
@@ -71,11 +72,11 @@ def top_lt(n: Nat, a: Word(1n+n)) -> {Cmp.is_lt(Word.cmp(1n+n, a, Top(n))) == Cm
 def old_lt(t: U32) -> {U32.is_lt(t, 2147483648) == Bool.not(Mg.Ref.is_new(t)) : Bool}:
   match t:
     case U32{+w}:
-      %Equal.sym(Bool, Bool.not(Bool.not(U32.is_zero(U32.and(U32{w}, 2147483648)))), U32.is_zero(U32.and(U32{w}, 2147483648)), U.not.not(U32.is_zero(U32.and(U32{w}, 2147483648)))) : {U32.is_lt(U32{w}, 2147483648) == _ : Bool}
+      %Equal.sym(Bool, Bool.not(Bool.not(U32.is_zero(U32.and(U32{w}, 2147483648)))), U32.is_zero(U32.and(U32{w}, 2147483648)), Bo.not.not(U32.is_zero(U32.and(U32{w}, 2147483648)))) : {U32.is_lt(U32{w}, 2147483648) == _ : Bool}
       top_lt(31n, w)
 
-def old_not(+t: U32, h: {U32.is_lt(t, 2147483648) == True{} : Bool}) -> {Bool.not(Mg.Ref.is_new(t)) == True{} : Bool}:
-  %old_lt(t) : {_ == True{} : Bool}
+def old_not(+t: U32, h: Bo.True(U32.is_lt(t, 2147483648))) -> Bo.True(Bool.not(Mg.Ref.is_new(t))):
+  %old_lt(t) : Bo.True(_)
   h
 
 # One part
@@ -107,7 +108,7 @@ def one_at(
            %nl : {U32.to_nat(S.U32.less(l, U.U(Mg.Dep(k)))) == Nat.sub(_, Mg.Dep(k)) : Nat};
            Lo.less(l, Mg.Dep(k), Tw.dep_fits(k))),
           Lo.less_24(l, Mg.Dep(k), Tw.dep_fits(k), fl), Tw.older_or(a, 0, St.Ctx.checks(c), oa, Tw.older_zero(c, kn)),
-          (%Equal.sym(Bool, Mg.Term.below(Mg.Made1(St.Ctx.N(c), k, q, a, A), 0n), Mg.Term.below(A, 0n), Tw.below_one(k, St.Ctx.N(c), q, a, A, 0n, f)) : {Bool.or(Mg.Ref.is_new(U32.or(a, 0)), _) == True{} : Bool};
+          (%Equal.sym(Bool, Mg.Term.below(Mg.Made1(St.Ctx.N(c), k, q, a, A), 0n), Mg.Term.below(A, 0n), Tw.below_one(k, St.Ctx.N(c), q, a, A, 0n, f)) : Bo.True(Bool.or(Mg.Ref.is_new(U32.or(a, 0)), _));
            Tw.old_right(a, Mg.Term.below(A, 0n), na))))
 
 def one(
@@ -149,7 +150,7 @@ def three_c(
            %nj : {U32.to_nat(U32.max(l, j)) == Mg.Most(U32.to_nat(l), _) : Nat};
            Lo.max(l, j)),
           Lo.max_24(l, j, fl, fj), Tw.older_or(a, U32.or(b, d), St.Ctx.checks(c), oa, Tw.older_or(b, d, St.Ctx.checks(c), ob, od)),
-          (%Equal.sym(Bool, Mg.Term.below(Mg.Made3(k, A, D, E), 0n), Bool.and(Mg.Term.below(A, 0n), Bool.and(Mg.Term.below(D, 0n), Mg.Term.below(E, 0n))), Tw.below_three(k, A, D, E, 0n, f)) : {Bool.or(Mg.Ref.is_new(U32.or(a, U32.or(b, d))), _) == True{} : Bool};
+          (%Equal.sym(Bool, Mg.Term.below(Mg.Made3(k, A, D, E), 0n), Bool.and(Mg.Term.below(A, 0n), Bool.and(Mg.Term.below(D, 0n), Mg.Term.below(E, 0n))), Tw.below_three(k, A, D, E, 0n, f)) : Bo.True(Bool.or(Mg.Ref.is_new(U32.or(a, U32.or(b, d))), _));
            Tw.old_or(a, U32.or(b, d), Mg.Term.below(A, 0n), Bool.and(Mg.Term.below(D, 0n), Mg.Term.below(E, 0n)), na, Tw.old_or(b, d, Mg.Term.below(D, 0n), Mg.Term.below(E, 0n), nb, nd)))))
 
 def three(
@@ -163,14 +164,14 @@ def three(
 # One step less
 # -------------
 
-def step_le(b: Bool, +l: U32, e: {U32.is_zero(l) == b : Bool}) -> {Nat.is_le(U32.to_nat(Bool.pick(U32, b, 0, U32.sub(l, 1))), U32.to_nat(l)) == True{} : Bool}:
+def step_le(b: Bool, +l: U32, e: {U32.is_zero(l) == b : Bool}) -> Bo.True(Nat.is_le(U32.to_nat(Bool.pick(U32, b, 0, U32.sub(l, 1))), U32.to_nat(l))):
   match b:
     case True{}:
       K.le.of_zero(U32.to_nat(l))
     case False{}:
       Mk.pred_le(l, e)
 
-def step_dead(b: Bool, -l: U32) -> {Bool.or(Bool.not(b), U32.is_zero(Bool.pick(U32, b, 0, U32.sub(l, 1)))) == True{} : Bool}:
+def step_dead(b: Bool, -l: U32) -> Bo.True(Bool.or(Bool.not(b), U32.is_zero(Bool.pick(U32, b, 0, U32.sub(l, 1))))):
   match b:
     case True{}:
       {==}
@@ -189,4 +190,3 @@ def app_if(
       Tw.two(c, w, m, ok, 2n, q, a, b, A, D, {==}, hq, pa, pb, oa, ob, na, nb, ev)
     case False{}:
       Tw.two(c, w, m, ok, 1n, q, a, b, A, D, {==}, hq, pa, pb, oa, ob, na, nb, Equal.cong(Bool, Bool, z => Bool.not(z), Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())), False{}, ev))
-

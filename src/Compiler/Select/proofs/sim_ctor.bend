@@ -6,6 +6,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as Vf
 import ../impl.bend as Sl
@@ -42,8 +43,8 @@ def ctor.tree(+k0: List<&2, Word(8n)>, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Na
   %Equal.sym(Bool, Nt.Wd.all_data(ws), Fl.Val.is_data.go(vs, True{}), data) : {Gc.Tree.cell{Nt.Cell.ctor{k0, Fl.Val.length(vs)}, _, Re.Val.tree(vs, True{})} == Re.Tree.of(Fl.Val.ctor{k0, vs}) : Gc.Tree}
   ctor.eq(Fl.Val.length(vs), k0, Fl.Val.is_data(Fl.Val.ctor{k0, vs}), Re.Val.tree(vs, True{}), pos)
 
-def ctor.shape(+k0: List<&2, Word(8n)>, +n: Nat, +ws: List<&2, Nt.Wd>, len: {n == List.length(&2, Nt.Wd, ws) : Nat}, low: Ss.T(Nat.is_lt(0n, List.length(&2, Nt.Wd, ws))), high: Ss.T(Nat.is_lt(List.length(&2, Nt.Wd, ws), 16n))) -> Hp.Cell.shape(Nt.Cell.ctor{k0, n}, ws):
-  (len, (K.lt.le(0n, List.length(&2, Nt.Wd, ws), low), K.lt.le(List.length(&2, Nt.Wd, ws), 16n, high)))
+def ctor.shape(+k0: List<&2, Word(8n)>, +n: Nat, +ws: List<&2, Nt.Wd>, len: {n == Nv.Wds.length(ws) : Nat}, low: Ss.T(Nat.is_lt(0n, Nv.Wds.length(ws))), high: Ss.T(Nat.is_lt(Nv.Wds.length(ws), 16n))) -> Hp.Cell.shape(Nt.Cell.ctor{k0, n}, ws):
+  (len, (K.lt.le(0n, Nv.Wds.length(ws), low), K.lt.le(Nv.Wds.length(ws), 16n, high)))
 
 def ctor.good(+k0: List<&2, Word(8n)>, +vs: Fl.Val, high: Ss.T(Nat.is_lt(Fl.Val.length(vs), 16n)), terms: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(Fl.Val.ctor{k0, vs}, Re.Place.value{})):
   K.and.i(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), high, terms)
@@ -53,11 +54,11 @@ def plain.go(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2, Word(8n)>
   Sn.Pt.goal(x, n, d, pt, Fl.Val.ctor{k0, vs}, Nt.Ins.cell{Nt.Cell.ctor{k0, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as))}, Sp.Pt.exps(pt, as), Sn.Pt.bind(pt, d)}):
   match w:
     case Tuple{+good, Tuple{+ws, Tuple{g, +all}}}:
-      +lw = Equal.trans(Nat, List.length(&2, Nt.Wd, ws), Fl.Val.length(vs), List.length(&2, Fl.Atom, as), Sa.all.length(Sp.Pt.h(pt), vs, ws, good, all), len)
+      +lw = Equal.trans(Nat, Nv.Wds.length(ws), Fl.Val.length(vs), List.length(&2, Fl.Atom, as), Sa.all.length(Sp.Pt.h(pt), vs, ws, good, all), len)
       +le = Sa.exps.length(as, Sp.Pt.env(pt))
       So.cell.op(x, fine, n, d, List.length(&2, Fl.Atom, as), room, pt, at, Fl.Val.ctor{k0, vs}, Nt.Cell.ctor{k0, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as))}, Sp.Pt.exps(pt, as), ws, Re.Val.tree(vs, True{}), g, all,
-        ctor.shape(k0, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as)), ws, Equal.trans(Nat, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as)), List.length(&2, Fl.Atom, as), List.length(&2, Nt.Wd, ws), le, Equal.sym(Nat, List.length(&2, Nt.Wd, ws), List.length(&2, Fl.Atom, as), lw)),
-          (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws), List.length(&2, Fl.Atom, as), lw) : Ss.T(Nat.is_lt(0n, _)); low), (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws), List.length(&2, Fl.Atom, as), lw) : Ss.T(Nat.is_lt(_, 16n)); high)),
+        ctor.shape(k0, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as)), ws, Equal.trans(Nat, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as)), List.length(&2, Fl.Atom, as), Nv.Wds.length(ws), le, Equal.sym(Nat, Nv.Wds.length(ws), List.length(&2, Fl.Atom, as), lw)),
+          (%Equal.sym(Nat, Nv.Wds.length(ws), List.length(&2, Fl.Atom, as), lw) : Ss.T(Nat.is_lt(0n, _)); low), (%Equal.sym(Nat, Nv.Wds.length(ws), List.length(&2, Fl.Atom, as), lw) : Ss.T(Nat.is_lt(_, 16n)); high)),
         ctor.tree(k0, vs, ws, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as)), Equal.trans(Nat, List.length(&2, Nt.Exp, Sp.Pt.exps(pt, as)), List.length(&2, Fl.Atom, as), Fl.Val.length(vs), le, Equal.sym(Nat, Fl.Val.length(vs), List.length(&2, Fl.Atom, as), len)), (%Equal.sym(Nat, Fl.Val.length(vs), List.length(&2, Fl.Atom, as), len) : Ss.T(Nat.is_lt(0n, _)); low), Sa.all.data(Sp.Pt.h(pt), vs, ws, terms, all)),
         lw, ctor.good(k0, vs, (%Equal.sym(Nat, Fl.Val.length(vs), List.length(&2, Fl.Atom, as), len) : Ss.T(Nat.is_lt(_, 16n)); high), terms), ih)
 
@@ -126,7 +127,7 @@ def box.go(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +k0: List<&2, Word(8n)>, +
 # -------
 
 # the code goes on with the number w0 in a new local, which is the value v
-def fix.num(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +v: Fl.Val, +flat: Ss.T(Fl.Val.is_flat(v)), +o: Nt.Test, +ex: Nt.Exp, +ey: Nt.Exp, +er: Nt.Exp, +u0: Nat, +es: List<&2, Nt.Exp>,
+def fix.num(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +v: Fl.Val, +flat: Ss.T(Fl.Val.is_flat(v)), +o: Nt.Test, +ex: Nt.Exp, +ey: Nt.Exp, +er: Nt.Exp, +u0: Nat, +es: List<&2, Nt.Exp>,
   t: {Nt.State.test(Sp.Pt.state(pt), o, ex, ey, Sp.Pt.ls(pt)) == Some{True{}} : Maybe<&2, Bool>}, g: {Nt.State.exp(Sp.Pt.state(pt), er, Sp.Pt.ls(pt)) == Some{Sl.Wd.of(v)} : Maybe<&2, Nt.Wd>}, ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, v, Nt.Ins.fix{o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d)}):
   St.ends.same(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), Sn.Pt.run(x, pt, n, Nt.Ins.fix{o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d)}), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Sl.Wd.of(v)), Sp.Pt.state(pt), Ss.Fix.fs(x)),
     Sr.run.fix.has(n, o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x), Sl.Wd.of(v), t, g),
@@ -172,7 +173,7 @@ def succ.nat(b: Bool, +n1: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0:
     case False{}:
       +more = top.false(Nt.Nat.fits(n1), Nt.Nat.fits(1n+n1), good, eb)
       %Equal.sym(Bool, Nt.Nat.is_top(n1), False{}, eb) : Sn.Pt.goal(x, n, d, pt, Fl.Pack.nat(_, n1, k0, Fl.Val.con{Fl.Val.nat{n1}, Fl.Val.nil{}}), Sl.Ctor.special(Nt.Special.succ{}, k0, [Sp.Pt.exp(pt, a)], Sn.Pt.bind(pt, d)))
-      fix.num(x, fine, n, d, 1n, room, pt, at, Fl.Val.nat{1n+n1}, more, Nt.Test.small{}, Sp.Pt.exp(pt, a), Sl.Exp.any(), Nt.Exp.op{Nt.Op.succ{}, Sp.Pt.exp(pt, a), Sl.Exp.any()}, Sl.Rt.box(Nt.Special.succ{}), [Sp.Pt.exp(pt, a)],
+      fix.num(x, n, d, 1n, room, pt, at, Fl.Val.nat{1n+n1}, more, Nt.Test.small{}, Sp.Pt.exp(pt, a), Sl.Exp.any(), Nt.Exp.op{Nt.Op.succ{}, Sp.Pt.exp(pt, a), Sl.Exp.any()}, Sl.Rt.box(Nt.Special.succ{}), [Sp.Pt.exp(pt, a)],
         Sn.test.one(Sp.Pt.h(pt), Nt.Test.small{}, Sp.Pt.exp(pt, a), Sp.Pt.ls(pt), Nt.Wd.nat{n1}, True{}, g, (%Equal.sym(Bool, Nt.Nat.is_top(n1), False{}, eb) : {Some{Bool.not(_)} == Some{True{}} : Maybe<&2, Bool>}; {==})),
         So.op.one(Sp.Pt.h(pt), Nt.Op.succ{}, Sp.Pt.exp(pt, a), Sp.Pt.ls(pt), Nt.Wd.nat{n1}, Some{Nt.Wd.nat{1n+n1}}, g, (%Equal.sym(Bool, Nt.Nat.fits(1n+n1), True{}, more) : {Nt.Op.fit(_, Nt.Wd.nat{1n+n1}) == Some{Nt.Wd.nat{1n+n1}} : Maybe<&2, Nt.Wd>}; {==})), ih)
     case True{}:
@@ -217,8 +218,8 @@ def u32.box(+u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2
     (%Equal.sym(Nt.Special, Nt.Special.of(k0), Nt.Special.u32{}, es) : Ss.T(Ss.Box.is(_)); {==}), (%Equal.sym(Nt.Special, Nt.Special.of(k0), Nt.Special.u32{}, es) : {1n == Ss.Box.takes(_) : Nat}; {==}),
     one.good(u, term, good), ctor.good(k0, Fl.Val.con{u, Fl.Val.nil{}}, {==}, one.good(u, term, good)), ih)
 
-def u32.full(+w1: Word(32n), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2, Word(8n)>, +es: {Nt.Special.of(k0) == Nt.Special.u32{} : Nt.Special}, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(1n, room)), +i: Sv.Ad, +term: Ss.T(Fl.Val.is_term(Fl.Val.word{32n, w1})), +good: Ss.T(Re.Val.is_good(Fl.Val.word{32n, w1}, Re.Place.value{})), +g: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(Fl.Val.word{32n, w1}, i)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.word{32n, w1}), Sv.Val.word(Fl.Val.word{32n, w1}, i)), ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, Fl.Val.u32{U32{w1}}, Sl.Ctor.special(Nt.Special.u32{}, k0, [Sp.Pt.exp(pt, a)], Sn.Pt.bind(pt, d))):
-  fix.num(x, fine, n, d, 1n, room, pt, at, Fl.Val.u32{U32{w1}}, {==}, Nt.Test.num{Nt.Num.word{32n}}, Sp.Pt.exp(pt, a), Sl.Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, Sp.Pt.exp(pt, a), Sl.Exp.any()}, Sl.Rt.box(Nt.Special.u32{}), [Sp.Pt.exp(pt, a)],
+def u32.full(+w1: Word(32n), +x: Ss.Fix, +n: Nat, +k0: List<&2, Word(8n)>, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(1n, room)), +i: Sv.Ad, +g: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(Fl.Val.word{32n, w1}, i)} : Maybe<&2, Nt.Wd>}, ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, Fl.Val.u32{U32{w1}}, Sl.Ctor.special(Nt.Special.u32{}, k0, [Sp.Pt.exp(pt, a)], Sn.Pt.bind(pt, d))):
+  fix.num(x, n, d, 1n, room, pt, at, Fl.Val.u32{U32{w1}}, {==}, Nt.Test.num{Nt.Num.word{32n}}, Sp.Pt.exp(pt, a), Sl.Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, Sp.Pt.exp(pt, a), Sl.Exp.any()}, Sl.Rt.box(Nt.Special.u32{}), [Sp.Pt.exp(pt, a)],
     Sn.test.one(Sp.Pt.h(pt), Nt.Test.num{Nt.Num.word{32n}}, Sp.Pt.exp(pt, a), Sp.Pt.ls(pt), Nt.Wd.word{32n, w1}, True{}, g, {==}),
     So.op.one(Sp.Pt.h(pt), Nt.Op.to_u32{}, Sp.Pt.exp(pt, a), Sp.Pt.ls(pt), Nt.Wd.word{32n, w1}, Some{Nt.Wd.u32{w1}}, g, (%Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, w1), w1, resize.same(32n, w1)) : {Some{Nt.Wd.u32{_}} == Some{Nt.Wd.u32{w1}} : Maybe<&2, Nt.Wd>}; {==})), ih)
 
@@ -226,7 +227,7 @@ def u32.word(n1: Nat, +w1: Word(n1), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat,
   Vf.pack.u32.elim(n1, w1, k0, m0 => u0 => Fl.Val.con{Fl.Val.word{m0, u0}, Fl.Val.nil{}},
     m0 => u0 => r => @+t0: Ss.T(Fl.Val.is_term(Fl.Val.word{m0, u0})) -> @+g0: Ss.T(Re.Val.is_good(Fl.Val.word{m0, u0}, Re.Place.value{})) -> @+e0: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(Fl.Val.word{m0, u0}, i)} : Maybe<&2, Nt.Wd>} -> @+h0: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.word{m0, u0}), Sv.Val.word(Fl.Val.word{m0, u0}, i)) -> (Sn.Continue(x, n, d, room)) ->
       Sn.Pt.goal(x, n, d, pt, r, Sl.Ctor.special(Nt.Special.u32{}, k0, [Sp.Pt.exp(pt, a)], Sn.Pt.bind(pt, d))),
-    u0 => t0 => g0 => e0 => h0 => ih0 => u32.full(u0, x, fine, n, k0, es, a, d, room, pt, at, i, t0, g0, e0, h0, ih0),
+    u0 => t0 => g0 => e0 => h0 => ih0 => u32.full(u0, x, n, k0, a, d, room, pt, at, i, e0, ih0),
     m0 => u0 => ne => t0 => g0 => e0 => h0 => ih0 => u32.box(Fl.Val.word{m0, u0}, x, fine, n, k0, es, a, d, room, pt, at, i, t0, g0, e0, h0, ne, ih0))(term, good, g, holds, ih)
 
 def u32.go(u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2, Word(8n)>, +es: {Nt.Special.of(k0) == Nt.Special.u32{} : Nt.Special}, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(1n, room)), +i: Sv.Ad, +term: Ss.T(Fl.Val.is_term(u)), +good: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +g: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(u, i)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(u), Sv.Val.word(u, i)), ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, Fl.Val.pack.of(Nt.Special.u32{}, k0, Fl.Val.con{u, Fl.Val.nil{}}), Sl.Ctor.special(Nt.Special.u32{}, k0, [Sp.Pt.exp(pt, a)], Sn.Pt.bind(pt, d))):
@@ -257,7 +258,7 @@ def bits.sort(+w: Nt.Wd, +y: Nt.Wd, +b: Bool, e: {Nt.Wd.sort(w) == Nt.Sort.value
   %Equal.sym(Nt.Sort, Nt.Wd.sort(w), Nt.Sort.value{}, e) : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.bits{}, _), Nt.Test.calc(Nt.Test.bits{}, w, y)) == Some{b} : Maybe<&2, Bool>}
   t
 
-def bits.ctor(n: Nat, +k1: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +w: Nt.Wd, +m: Maybe<&2, Bool>, +a: Sv.Ad) -> {Nt.Test.calc(Nt.Test.bits{}, w, Sv.Tree.word(Re.Ctor.tree(n, k1, d, xs), a)) == Some{False{}} : Maybe<&2, Bool>}:
+def bits.ctor(n: Nat, +k1: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +w: Nt.Wd, +a: Sv.Ad) -> {Nt.Test.calc(Nt.Test.bits{}, w, Sv.Tree.word(Re.Ctor.tree(n, k1, d, xs), a)) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
     case 0n:
       {==}
@@ -289,7 +290,7 @@ def bits.calc(v: Fl.Val, +w: Nt.Wd, +m: Maybe<&2, Bool>, +a: Sv.Ad, term: Ss.T(F
     case Fl.Val.tup{+q1, +a1, +b1}:
       {==}
     case Fl.Val.ctor{+k1, +vs1}:
-      bits.ctor(Fl.Val.length(vs1), k1, Fl.Val.is_data(Fl.Val.ctor{k1, vs1}), Re.Val.tree(vs1, True{}), w, m, a)
+      bits.ctor(Fl.Val.length(vs1), k1, Fl.Val.is_data(Fl.Val.ctor{k1, vs1}), Re.Val.tree(vs1, True{}), w, a)
     case Fl.Val.nat{+n1}:
       {==}
     case Fl.Val.u32{U32{+u1}}:
@@ -328,9 +329,9 @@ def word.fits(+n1: Nat, h: Ss.T(Nat.is_lt(n1, 32n))) -> Ss.T(Nat.is_le(1n+n1, 32
   K.lt.le(n1, 32n, h)
 
 # the bit c1 before the Word w1
-def wcon.full(+j1: List<&2, Word(8n)>, +n1: Nat, +w1: Word(n1), +c1: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2, Word(8n)>, +es: {Nt.Special.of(k0) == Nt.Special.wcon{} : Nt.Special}, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)), +i: Sv.Ad, +j: Sv.Ad, +eb: Ss.T(Nat.is_lt(n1, 32n)), +em: {Pg.Program.unbit(j1) == Some{c1} : Maybe<&2, Bool>}, +t1: Ss.T(Fl.Val.is_term(Fl.Val.ctor{j1, Fl.Val.nil{}})), +t2: Ss.T(Fl.Val.is_term(Fl.Val.word{n1, w1})), +o1: Ss.T(Re.Val.is_good(Fl.Val.ctor{j1, Fl.Val.nil{}}, Re.Place.value{})), +o2: Ss.T(Re.Val.is_good(Fl.Val.word{n1, w1}, Re.Place.value{})), +g1: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(Fl.Val.ctor{j1, Fl.Val.nil{}}, i)} : Maybe<&2, Nt.Wd>}, +g2: {Sp.Pt.eval(pt, b) == Some{Sv.Val.word(Fl.Val.word{n1, w1}, j)} : Maybe<&2, Nt.Wd>}, +h1: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.ctor{j1, Fl.Val.nil{}}), Sv.Val.word(Fl.Val.ctor{j1, Fl.Val.nil{}}, i)), +h2: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.word{n1, w1}), Sv.Val.word(Fl.Val.word{n1, w1}, j)), ih: Sn.Continue(x, n, d, room)) ->
+def wcon.full(+j1: List<&2, Word(8n)>, +n1: Nat, +w1: Word(n1), +c1: Bool, +x: Ss.Fix, +n: Nat, +k0: List<&2, Word(8n)>, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)), +i: Sv.Ad, +j: Sv.Ad, +eb: Ss.T(Nat.is_lt(n1, 32n)), +em: {Pg.Program.unbit(j1) == Some{c1} : Maybe<&2, Bool>}, +g1: {Sp.Pt.eval(pt, a) == Some{Sv.Val.word(Fl.Val.ctor{j1, Fl.Val.nil{}}, i)} : Maybe<&2, Nt.Wd>}, +g2: {Sp.Pt.eval(pt, b) == Some{Sv.Val.word(Fl.Val.word{n1, w1}, j)} : Maybe<&2, Nt.Wd>}, ih: Sn.Continue(x, n, d, room)) ->
   Sn.Pt.goal(x, n, d, pt, Fl.Val.word{1n+n1, WCon{c1, w1}}, Sl.Ctor.special(Nt.Special.wcon{}, k0, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d))):
-  fix.num(x, fine, n, d, 2n, room, pt, at, Fl.Val.word{1n+n1, WCon{c1, w1}}, word.fits(n1, eb), Nt.Test.bits{}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Nt.Exp.op{Nt.Op.cons{}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)}, Sl.Rt.box(Nt.Special.wcon{}), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)],
+  fix.num(x, n, d, 2n, room, pt, at, Fl.Val.word{1n+n1, WCon{c1, w1}}, word.fits(n1, eb), Nt.Test.bits{}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Nt.Exp.op{Nt.Op.cons{}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)}, Sl.Rt.box(Nt.Special.wcon{}), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)],
     Sw.test.two(Sp.Pt.h(pt), Nt.Test.bits{}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.ls(pt), Nt.Wd.ctor{j1}, Nt.Wd.word{n1, w1}, True{}, g1, g2,
       (%Equal.sym(Maybe<&2, Bool>, Pg.Program.unbit(j1), Some{c1}, em) : {Some{Maybe.is_some(&2, Bool, _) && Nat.is_lt(n1, 32n)} == Some{True{}} : Maybe<&2, Bool>};
         %Equal.sym(Bool, Nat.is_lt(n1, 32n), True{}, eb) : {Some{True{} && _} == Some{True{}} : Maybe<&2, Bool>}; {==})),
@@ -344,7 +345,7 @@ def wcon.word(b0: Bool, m0: Maybe<&2, Bool>, +j1: List<&2, Word(8n)>, +n1: Nat, 
     case True{} Some{+c1}:
       %Equal.sym(Bool, Nat.is_lt(n1, 32n), True{}, eb) : Sn.Pt.goal(x, n, d, pt, Fl.Pack.con(_, j1, n1, w1, k0, Fl.Val.con{Fl.Val.ctor{j1, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n1, w1}, Fl.Val.nil{}}}), Sl.Ctor.special(Nt.Special.wcon{}, k0, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)))
       %Equal.sym(Maybe<&2, Bool>, Pg.Program.unbit(j1), Some{c1}, em) : Sn.Pt.goal(x, n, d, pt, Fl.Pack.con.if(_, n1, w1, k0, Fl.Val.con{Fl.Val.ctor{j1, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n1, w1}, Fl.Val.nil{}}}), Sl.Ctor.special(Nt.Special.wcon{}, k0, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)))
-      wcon.full(j1, n1, w1, c1, x, fine, n, k0, es, a, b, d, room, pt, at, i, j, eb, em, t1, t2, o1, o2, g1, g2, h1, h2, ih)
+      wcon.full(j1, n1, w1, c1, x, n, k0, a, b, d, room, pt, at, i, j, eb, em, g1, g2, ih)
     case True{} None{}:
       %Equal.sym(Bool, Nat.is_lt(n1, 32n), True{}, eb) : Sn.Pt.goal(x, n, d, pt, Fl.Pack.con(_, j1, n1, w1, k0, Fl.Val.con{Fl.Val.ctor{j1, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n1, w1}, Fl.Val.nil{}}}), Sl.Ctor.special(Nt.Special.wcon{}, k0, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)))
       %Equal.sym(Maybe<&2, Bool>, Pg.Program.unbit(j1), None{}, em) : Sn.Pt.goal(x, n, d, pt, Fl.Pack.con.if(_, n1, w1, k0, Fl.Val.con{Fl.Val.ctor{j1, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n1, w1}, Fl.Val.nil{}}}), Sl.Ctor.special(Nt.Special.wcon{}, k0, [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)))

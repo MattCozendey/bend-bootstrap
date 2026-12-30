@@ -169,7 +169,7 @@ def from.exp(+y: Rt.Layout, +hp: Nat, +n: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(
   +de = K.le.trans(d, hp, end, Sl.sub.le(hp, s, st), he)
   +p2 = Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{hp}, Nt.Wd.adr{s})
   Ps.one(Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(n, top)}}, p2), Nt.Wd.adr{Ga.Gather.arg(y, hp, n, top)}, Sl.both(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(n, top)}}, p2, Nt.Wd.adr{Nat.add(n, top)}, Nt.Wd.num{d}, Some{Nt.Wd.adr{Ga.Gather.arg(y, hp, n, top)}},
-    {==}, O.span(hp, s, st, Ft.below(d, end, c, de)), O.plus(Nat.add(n, top), d, Ft.near(Nat.add(d, Nat.add(n, top)), end, c, Rm.room.sum(d, n, top, end, U32.to_nat(Sp.Ask.most()), de, Mj.ask.few(n, few), te)))))
+    {==}, O.span(hp, s, st, Ft.below(d, end, c, de)), O.plus(Nat.add(n, top), d, Ft.near(Nat.add(d, Nat.add(n, top)), end, c, Rm.room.sum(d, n, top, end, U32.to_nat(Sp.Ask.most()), de, Mj.ask.few(n, Sp.Ask.most(), few, {==}), te)))))
 
 def from.of(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve.from()}) == Some{Rt.Fun.reserve.from(y)} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: List<&2, Nt.Wd>,
   +hp: Nat, +hp0: Nat, +lim0: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +top0: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, 40n), +te: Sp.Le(top, end), +st: Sp.Le(Rt.Layout.start(y), hp), +he: Sp.Le(hp, end),

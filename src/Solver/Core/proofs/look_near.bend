@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
@@ -16,7 +17,6 @@ import ./edit_refs.bend as Er
 import ./edit_users.bend as Eu
 import ./solver_check.bend as Ck
 import ./solver_loop.bend as Lp
-import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_part.bend as Pt
 import ./solver_reach.bend as Re
@@ -30,7 +30,7 @@ import ./ctx.bend as Ctx
 # A name k of a def is in the part of the names js when one of js rests on k, and only then (meets).
 
 def Has(a: Ctx.Names(), k: Ctx.Name()) -> Data:
-  {Th.Names.has(a, k) == True{} : Bool}
+  Bo.True(Th.Names.has(a, k))
 
 # Lists
 # -----
@@ -55,31 +55,31 @@ def apart_left(a: Ctx.Names(), +b: Ctx.Names(), +s: Ctx.Marks(), h: Er.Apart(Re.
     case Nil{} _: Unit{}
     case Con{+j, +rest} Sp.And{h, more}: Sp.And{h, apart_left(rest, b, s, more)}
 
-def meet_not(js: Ctx.Names(), +s: Ctx.Marks(), h: Er.Apart(js, s)) -> Ctx.No(Y.Names.meet(js, s)):
+def meet_not(js: Ctx.Names(), +s: Ctx.Marks(), h: Er.Apart(js, s)) -> Bo.False(Y.Names.meet(js, s)):
   match js h:
     case Nil{} _: {==}
-    case Con{+j, +rest} Sp.And{h, more}: %Equal.sym(Bool, Y.Marks.has(j, s), False{}, h) : Ctx.No(Y.Names.meet.go(rest, _, s)); meet_not(rest, s, more)
+    case Con{+j, +rest} Sp.And{h, more}: %Equal.sym(Bool, Y.Marks.has(j, s), False{}, h) : Bo.False(Y.Names.meet.go(rest, _, s)); meet_not(rest, s, more)
 
-def or_no(a: Bool, -b: Bool, h: Ctx.No(Bool.or(a, b))) -> Sp.And<Ctx.No(a), Ctx.No(b)>:
+def or_no(a: Bool, -b: Bool, h: Bo.False(Bool.or(a, b))) -> Sp.And<Bo.False(a), Bo.False(b)>:
   match a:
-    case True{}: K.ft(Sp.And<Ctx.No(True{}), Ctx.No(b)>, h)
+    case True{}: K.ft(Sp.And<Bo.False(True{}), Bo.False(b)>, h)
     case False{}: Sp.And{{==}, h}
 
-def not_meet_two(-j: Ctx.Name(), -rest: Ctx.Names(), -s: Ctx.Marks(), h: Sp.And<Ctx.No(Y.Marks.has(j, s)), Ctx.No(Y.Names.meet(rest, s))>, go: Ctx.No(Y.Names.meet(rest, s)) -> Er.Apart(rest, s)) -> Er.Apart(Con{j, rest}, s):
+def not_meet_two(-j: Ctx.Name(), -rest: Ctx.Names(), -s: Ctx.Marks(), h: Sp.And<Bo.False(Y.Marks.has(j, s)), Bo.False(Y.Names.meet(rest, s))>, go: Bo.False(Y.Names.meet(rest, s)) -> Er.Apart(rest, s)) -> Er.Apart(Con{j, rest}, s):
   match h:
     case Sp.And{a, b}: Sp.And{a, go(b)}
 
 # The part has no name that rests on k when js has none
 # -----------------------------------------------------
 
-def not_meet(js: Ctx.Names(), +s: Ctx.Marks(), h: Ctx.No(Y.Names.meet(js, s))) -> Er.Apart(js, s):
+def not_meet(js: Ctx.Names(), +s: Ctx.Marks(), h: Bo.False(Y.Names.meet(js, s))) -> Er.Apart(js, s):
   match js:
     case Nil{}: Unit{}
     case Con{+j, +rest}:
       +h = h
       not_meet_two(j, rest, s, Sp.And{Ck.meet_go_l(Y.Marks.has(j, s), rest, s, h), Ck.meet_go_r(Y.Marks.has(j, s), rest, s, h)}, g => not_meet(rest, s, g))
 
-def out_if(b: Bool, m: Re.Found(), +k: Ctx.Name(), +more: Ctx.Names(), +y: Y.Seen, +s: Ctx.Marks(), ha: Ctx.No(Y.Marks.has(k, s)), hm: Er.Apart(more, s), hy: Er.Apart(Y.Seen.ks(y), s), hj: Er.Apart(Y.Refs.list(m), s), -G: Type, go: @+todo: Ctx.Names() -> @+y2: Y.Seen -> {Y.Reach.if(b, m, k, more, y) == Y.Reach{todo, y2} : Y.Reach} -> Er.Apart(todo, s) -> Er.Apart(Y.Seen.ks(y2), s) -> G) -> G:
+def out_if(b: Bool, m: Re.Found(), +k: Ctx.Name(), +more: Ctx.Names(), +y: Y.Seen, +s: Ctx.Marks(), ha: Bo.False(Y.Marks.has(k, s)), hm: Er.Apart(more, s), hy: Er.Apart(Y.Seen.ks(y), s), hj: Er.Apart(Y.Refs.list(m), s), -G: Type, go: @+todo: Ctx.Names() -> @+y2: Y.Seen -> {Y.Reach.if(b, m, k, more, y) == Y.Reach{todo, y2} : Y.Reach} -> Er.Apart(todo, s) -> Er.Apart(Y.Seen.ks(y2), s) -> G) -> G:
   match b m y:
     case False{} Some{+js} Y.Seen{+out, +t}: go(Re.Join(js, more), Y.Seen{Con{k, out}, Y.Marks.put(k, t)}, {==}, apart_join(js, more, s, hj, hm), Sp.And{ha, hy})
     case False{} None{} +y: go(more, y, {==}, hm, hy)
@@ -101,7 +101,7 @@ def go_out(n: Nat, todo: Ctx.Names(), +y: Y.Seen, +x: Sh.Shelf, +ds: Ctx.Defs(),
     case 1n+_ Nil{} _: %some_seen(y, r, e) : Er.Apart(Y.Seen.ks(_), s); hy
     case 0n Con{_, _} _: K.ff(Er.Apart(Y.Seen.ks(r), s), Equal.cong(Maybe<&2, Y.Seen>, Bool, m => Maybe.is_some(&2, Y.Seen, m), None{}, Some{r}, e))
     case 1n+m Con{+j, +more} Sp.And{hj, hm}:
-      +hj : Ctx.No(Y.Marks.has(j, s)) = hj
+      +hj : Bo.False(Y.Marks.has(j, s)) = hj
       +refs = Eu.Rf(x)
       +b = Y.Seen.has(y, j)
       +q = Nm.Trie.get(Ctx.Names(), j, refs)
@@ -114,14 +114,14 @@ def go_out(n: Nat, todo: Ctx.Names(), +y: Y.Seen, +x: Sh.Shelf, +ds: Ctx.Defs(),
 def All(+ds: Ctx.Defs(), +js: Ctx.Names()) -> Ctx.Names():
   Re.Join(js, R.Of(ds, js))
 
-def or_two(a: Bool, -b: Bool, -G: Data, h: {Bool.or(a, b) == True{} : Bool}, x: {a == True{} : Bool} -> G, y: {b == True{} : Bool} -> G) -> G:
+def or_two(a: Bool, -b: Bool, -G: Data, h: Bo.True(Bool.or(a, b)), x: Bo.True(a) -> G, y: Bo.True(b) -> G) -> G:
   match a:
     case True{}: x({==})
     case False{}: y(h)
 
 # a name of All that a def has is in the part
 def all_part(+ds: Ctx.Defs(), +js: Ctx.Names(), +i: Ctx.Name(), h: Has(All(ds, js), i), +hd: Has(Re.Ks(ds), i)) -> Has(R.Of(ds, js), i):
-  or_two(Th.Names.has(js, i), Th.Names.has(R.Of(ds, js), i), Has(R.Of(ds, js), i), (%join_or(js, R.Of(ds, js), i) : {_ == True{} : Bool}; h), h => R.names_asked(ds, js, i, h, hd), h => h)
+  or_two(Th.Names.has(js, i), Th.Names.has(R.Of(ds, js), i), Has(R.Of(ds, js), i), (%join_or(js, R.Of(ds, js), i) : Bo.True(_); h), h => R.names_asked(ds, js, i, h, hd), h => h)
 
 def refs_there(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +i: Ctx.Name(), +k: Ctx.Name(), +hr: Has(Eu.Refs(Eu.Rf(x), i), k)) -> Has(Y.Refs.list(Re.Spec(ds, i)), k):
   %Sf.serves(x, ds, p, i) : Has(Y.Refs.list(_), k)
@@ -134,28 +134,28 @@ def user_def(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +i: Ctx.Nam
 def all_refs(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +i: Ctx.Name(), +k: Ctx.Name(), +hr: Has(Eu.Refs(Eu.Rf(x), i), k), +hk: Has(Re.Ks(ds), k), hi: Has(All(ds, js), i)) -> Has(All(ds, js), k):
   +r = R.Of(ds, js)
   +l = Y.Refs.list(Re.Spec(ds, i))
-  Re.join_has_r(js, r, k, Re.two_in(k, l, r, Re.Ks(ds), hk, N.or.l(Th.Names.has(l, k), Bool.not(Th.Names.has(Re.Ks(ds), k)), refs_there(x, ds, p, i, k, hr)), Re.spec_cover(ds, i, r, ds, all_part(ds, js, i, hi, user_def(x, ds, p, i, k, hr)), R.names_closed(ds, js))))
+  Re.join_has_r(js, r, k, Re.two_in(k, l, r, Re.Ks(ds), hk, Bo.or.l(Th.Names.has(l, k), Bool.not(Th.Names.has(Re.Ks(ds), k)), refs_there(x, ds, p, i, k, hr)), Re.spec_cover(ds, i, r, ds, all_part(ds, js, i, hi, user_def(x, ds, p, i, k, hr)), R.names_closed(ds, js))))
 
 # defs that are none of the names a
 def Outs(ks: Ctx.Names(), +a: Ctx.Names(), +ds: Ctx.Defs()) -> Data:
-  Sp.Every(Ctx.Name(), ks, k => Sp.And<Ctx.No(Th.Names.has(a, k)), Has(Re.Ks(ds), k)>)
+  Sp.Every(Ctx.Name(), ks, k => Sp.And<Bo.False(Th.Names.has(a, k)), Has(Re.Ks(ds), k)>)
 
-def user_out(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +i: Ctx.Name(), +k: Ctx.Name(), eb: {Th.Names.has(All(ds, js), i) == b : Bool}, +hr: Has(Eu.Refs(Eu.Rf(x), i), k), +hk: Has(Re.Ks(ds), k), hn: Ctx.No(Th.Names.has(All(ds, js), k))) -> Ctx.No(Th.Names.has(All(ds, js), i)):
+def user_out(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +i: Ctx.Name(), +k: Ctx.Name(), eb: {Th.Names.has(All(ds, js), i) == b : Bool}, +hr: Has(Eu.Refs(Eu.Rf(x), i), k), +hk: Has(Re.Ks(ds), k), hn: Bo.False(Th.Names.has(All(ds, js), k))) -> Bo.False(Th.Names.has(All(ds, js), i)):
   match b:
-    case True{}: K.ft(Ctx.No(Th.Names.has(All(ds, js), i)), (%all_refs(x, ds, p, js, i, k, hr, hk, eb) : {_ == False{} : Bool}; hn))
+    case True{}: K.ft(Bo.False(Th.Names.has(All(ds, js), i)), (%all_refs(x, ds, p, js, i, k, hr, hk, eb) : Bo.False(_); hn))
     case False{}: eb
 
-def near_if(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +i: Ctx.Name(), +k: Ctx.Name(), -rest: Ctx.Names(), +hr: {Th.Names.has(Eu.Refs(Eu.Rf(x), i), k) == b : Bool}, +hk: Has(Re.Ks(ds), k), hn: Ctx.No(Th.Names.has(All(ds, js), k)), h: Outs(rest, All(ds, js), ds)) -> Outs(U.Near.if(b, i, rest), All(ds, js), ds):
+def near_if(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +i: Ctx.Name(), +k: Ctx.Name(), -rest: Ctx.Names(), +hr: {Th.Names.has(Eu.Refs(Eu.Rf(x), i), k) == b : Bool}, +hk: Has(Re.Ks(ds), k), hn: Bo.False(Th.Names.has(All(ds, js), k)), h: Outs(rest, All(ds, js), ds)) -> Outs(U.Near.if(b, i, rest), All(ds, js), ds):
   match b:
     case True{}: Sp.And{Sp.And{user_out(Th.Names.has(All(ds, js), i), x, ds, p, js, i, k, {==}, hr, hk, hn), user_def(x, ds, p, i, k, hr)}, h}
     case False{}: h
 
-def near_out(us: Ctx.Names(), +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +more: Ctx.Names(), +hk: Has(Re.Ks(ds), k), +hn: Ctx.No(Th.Names.has(All(ds, js), k)), h: Outs(more, All(ds, js), ds)) -> Outs(Eu.Near(us, k, Eu.Rf(x), more), All(ds, js), ds):
+def near_out(us: Ctx.Names(), +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +more: Ctx.Names(), +hk: Has(Re.Ks(ds), k), +hn: Bo.False(Th.Names.has(All(ds, js), k)), h: Outs(more, All(ds, js), ds)) -> Outs(Eu.Near(us, k, Eu.Rf(x), more), All(ds, js), ds):
   match us:
     case Nil{}: h
     case Con{+i, +rest}: near_if(Th.Names.has(Eu.Refs(Eu.Rf(x), i), k), x, ds, p, js, i, k, Eu.Near(rest, k, Eu.Rf(x), more), {==}, hk, hn, near_out(rest, x, ds, p, js, k, more, hk, hn, h))
 
-def todo_out(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +by: Eu.Index(), +more: Ctx.Names(), +hk: Has(Re.Ks(ds), k), +hn: Ctx.No(Th.Names.has(All(ds, js), k)), h: Outs(more, All(ds, js), ds)) -> Outs(Eu.Todo(b, k, by, Eu.Rf(x), more), All(ds, js), ds):
+def todo_out(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +by: Eu.Index(), +more: Ctx.Names(), +hk: Has(Re.Ks(ds), k), +hn: Bo.False(Th.Names.has(All(ds, js), k)), h: Outs(more, All(ds, js), ds)) -> Outs(Eu.Todo(b, k, by, Eu.Rf(x), more), All(ds, js), ds):
   match b:
     case True{}: h
     case False{}: near_out(U.Users.get(k, by), x, ds, p, js, k, more, hk, hn, h)
@@ -166,28 +166,28 @@ def go_all(n: Nat, todo: Ctx.Names(), +t: Ctx.Marks(), +by: Eu.Index(), +s: Ctx.
     case 1n+_ Nil{} _: %Eu.some_is(t, s, e) : Er.Apart(All(ds, js), _); ha
     case 0n Con{_, _} _: K.ff(Er.Apart(All(ds, js), s), Equal.cong(Maybe<&2, Ctx.Marks()>, Bool, m => Maybe.is_some(&2, Ctx.Marks(), m), None{}, Some{s}, e))
     case 1n+m Con{+k, +more} Sp.And{Sp.And{hn, hk}, hm}:
-      +hn : Ctx.No(Th.Names.has(All(ds, js), k)) = hn
+      +hn : Bo.False(Th.Names.has(All(ds, js), k)) = hn
       go_all(m, Eu.Todo(Y.Marks.has(k, t), k, by, Eu.Rf(x), more), Y.Marks.put(k, t), by, s, x, ds, p, js, e, Lf.apart_put(All(ds, js), k, t, ha, hn), todo_out(Y.Marks.has(k, t), x, ds, p, js, k, by, more, hk, hn, hm))
 
-def walk_all(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), w: Eu.Walk<x, k, s>, hk: Has(Re.Ks(ds), k), hn: Ctx.No(Th.Names.has(All(ds, js), k))) -> Er.Apart(All(ds, js), s):
+def walk_all(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), w: Eu.Walk<x, k, s>, hk: Has(Re.Ks(ds), k), hn: Bo.False(Th.Names.has(All(ds, js), k))) -> Er.Apart(All(ds, js), s):
   match w:
     case Eu.Walk{+m, +by, _, e}: go_all(1n+m, [k], Nm.Trie.empty{}, by, s, x, ds, p, js, e, Lf.apart_empty(All(ds, js)), Sp.And{Sp.And{hn, hk}, Unit{}})
 
 # Both
 # ----
 
-def not_all(b: Bool, +ds: Ctx.Defs(), +js: Ctx.Names(), +k: Ctx.Name(), +hk: Has(Re.Ks(ds), k), eb: {Th.Names.has(All(ds, js), k) == b : Bool}, hn: Ctx.No(Th.Names.has(R.Of(ds, js), k))) -> Ctx.No(b):
+def not_all(b: Bool, +ds: Ctx.Defs(), +js: Ctx.Names(), +k: Ctx.Name(), +hk: Has(Re.Ks(ds), k), eb: {Th.Names.has(All(ds, js), k) == b : Bool}, hn: Bo.False(Th.Names.has(R.Of(ds, js), k))) -> Bo.False(b):
   match b:
-    case True{}: %all_part(ds, js, k, eb, hk) : {_ == False{} : Bool}; hn
+    case True{}: %all_part(ds, js, k, eb, hk) : Bo.False(_); hn
     case False{}: {==}
 
-def not_of(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), eb: {Th.Names.has(R.Of(ds, js), k) == b : Bool}, hn: Ctx.No(Th.Names.has(Pt.C(x, js), k))) -> Ctx.No(b):
+def not_of(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), eb: {Th.Names.has(R.Of(ds, js), k) == b : Bool}, hn: Bo.False(Th.Names.has(Pt.C(x, js), k))) -> Bo.False(b):
   match b:
-    case True{}: %O.has_in(R.Of(ds, js), Pt.C(x, js), k, Pt.more(x, ds, p, js), eb) : {_ == False{} : Bool}; hn
+    case True{}: %O.has_in(R.Of(ds, js), Pt.C(x, js), k, Pt.more(x, ds, p, js), eb) : Bo.False(_); hn
     case False{}: {==}
 
-def in_apart(ks: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), a: Er.Apart(ks, s), h: Has(ks, k)) -> Ctx.No(Y.Marks.has(k, s)):
-  Er.every_has(ks, k, i => Ctx.No(Y.Marks.has(i, s)), a, h)
+def in_apart(ks: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), a: Er.Apart(ks, s), h: Has(ks, k)) -> Bo.False(Y.Marks.has(k, s)):
+  Er.every_has(ks, k, i => Bo.False(Y.Marks.has(i, s)), a, h)
 
 def part_got(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), w: Eu.Walk<x, k, s>, hj: Er.Apart(js, s), g: Lp.Reached<ds, js, Y.Index.reach(Sh.Shelf.x(x), js)>) -> Er.Apart(Pt.C(x, js), s):
   match g:
@@ -196,26 +196,26 @@ def part_got(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Na
 def part_out(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), w: Eu.Walk<x, k, s>, hj: Er.Apart(js, s)) -> Er.Apart(Pt.C(x, js), s):
   part_got(x, ds, p, js, k, s, w, hj, Lp.reached(x, ds, p, js))
 
-def yes(b: Bool, -q: Bool, eb: {q == b : Bool}, no: Ctx.No(q) -> Empty) -> {q == True{} : Bool}:
+def yes(b: Bool, -q: Bool, eb: {q == b : Bool}, no: Bo.False(q) -> Empty) -> Bo.True(q):
   match b:
     case True{}: eb
-    case False{}: Empty.absurd({q == True{} : Bool}, no(eb))
+    case False{}: Empty.absurd(Bo.True(q), no(eb))
 
 # the part of js has the def k when one of js rests on it, and only then
 def meets(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), +w: Eu.Walk<x, k, s>, +hk: Has(Re.Ks(ds), k)) -> {Y.Names.meet(js, s) == Th.Names.has(Pt.C(x, js), k) : Bool}:
-  Re.same_if(Y.Names.meet(js, s), Th.Names.has(Pt.C(x, js), k), h => yes(Th.Names.has(Pt.C(x, js), k), Th.Names.has(Pt.C(x, js), k), {==}, no => K.ft(Empty, (%h : {_ == False{} : Bool}; meet_not(js, s, apart_left(js, R.Of(ds, js), s, walk_all(x, ds, p, js, k, s, w, hk, (not_all(Th.Names.has(All(ds, js), k), ds, js, k, hk, {==}, not_of(Th.Names.has(R.Of(ds, js), k), x, ds, p, js, k, {==}, no))))))))), h => yes(Y.Names.meet(js, s), Y.Names.meet(js, s), {==}, no => K.ft(Empty, (%Eu.gone_n(x, k, s, w, Eu.Rf(x), {==}) : {_ == False{} : Bool}; in_apart(Pt.C(x, js), k, s, part_out(x, ds, p, js, k, s, w, not_meet(js, s, no)), h)))))
+  Re.same_if(Y.Names.meet(js, s), Th.Names.has(Pt.C(x, js), k), h => yes(Th.Names.has(Pt.C(x, js), k), Th.Names.has(Pt.C(x, js), k), {==}, no => K.ft(Empty, (%h : Bo.False(_); meet_not(js, s, apart_left(js, R.Of(ds, js), s, walk_all(x, ds, p, js, k, s, w, hk, (not_all(Th.Names.has(All(ds, js), k), ds, js, k, hk, {==}, not_of(Th.Names.has(R.Of(ds, js), k), x, ds, p, js, k, {==}, no))))))))), h => yes(Y.Names.meet(js, s), Y.Names.meet(js, s), {==}, no => K.ft(Empty, (%Eu.gone_n(x, k, s, w, Eu.Rf(x), {==}) : Bo.False(_); in_apart(Pt.C(x, js), k, s, part_out(x, ds, p, js, k, s, w, not_meet(js, s, no)), h)))))
 
 # What is known of a name
 # -----------------------
 
-def meet_none(js: Ctx.Names()) -> Ctx.No(Y.Names.meet(js, Nm.Trie.empty{})):
+def meet_none(js: Ctx.Names()) -> Bo.False(Y.Names.meet(js, Nm.Trie.empty{})):
   match js:
     case Nil{}: {==}
-    case Con{+j, +rest}: %Equal.sym(Bool, Y.Marks.has(j, Nm.Trie.empty{}), False{}, Ck.marks_empty(j)) : Ctx.No(Y.Names.meet.go(rest, _, Nm.Trie.empty{})); meet_none(rest)
+    case Con{+j, +rest}: %Equal.sym(Bool, Y.Marks.has(j, Nm.Trie.empty{}), False{}, Ck.marks_empty(j)) : Bo.False(Y.Names.meet.go(rest, _, Nm.Trie.empty{})); meet_none(rest)
 
-def no_def(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), eb: {Th.Names.has(Pt.C(x, js), k) == b : Bool}, hn: Ctx.No(Th.Names.has(Re.Ks(ds), k))) -> Ctx.No(Th.Names.has(Pt.C(x, js), k)):
+def no_def(b: Bool, +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +k: Ctx.Name(), eb: {Th.Names.has(Pt.C(x, js), k) == b : Bool}, hn: Bo.False(Th.Names.has(Re.Ks(ds), k))) -> Bo.False(Th.Names.has(Pt.C(x, js), k)):
   match b:
-    case True{}: K.ft(Ctx.No(Th.Names.has(Pt.C(x, js), k)), (%O.has_in(Pt.C(x, js), Re.Ks(ds), k, Pt.known(x, ds, p, js), eb) : {_ == False{} : Bool}; hn))
+    case True{}: K.ft(Bo.False(Th.Names.has(Pt.C(x, js), k)), (%O.has_in(Pt.C(x, js), Re.Ks(ds), k, Pt.known(x, ds, p, js), eb) : Bo.False(_); hn))
     case False{}: eb
 
 # m: what the defs k name, if there is one
@@ -275,7 +275,7 @@ def nears_two(+k: Ctx.Name(), +rest: Ctx.Names(), +ns: Nears(), +x: Sh.Shelf, +d
 # of the names ks, the ones that the part of js has
 def nears_at(ks: Ctx.Names(), +ns: Nears(), +x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx.Names(), +i: Ctx.Name(), e: {V.Nears.of(ks, x) == Some{ns} : Maybe<&2, Nears()>}) -> {Th.Names.has(V.Nears.at(ns, js), i) == Bool.and(Th.Names.has(ks, i), Th.Names.has(Pt.C(x, js), i)) : Bool}:
   match ks:
-    case Nil{}: (%e : {Th.Names.has(V.Nears.at(nears_or(_), js), i) == False{} : Bool}; {==})
+    case Nil{}: (%e : Bo.False(Th.Names.has(V.Nears.at(nears_or(_), js), i)); {==})
     case Con{+k, +rest}: nears_two(k, rest, ns, x, ds, p, js, i, split(k, V.Near.of(V.Index.has(Sh.Shelf.x(x), k), x, k), V.Nears.of(rest, x), ns, e), +more => e => nears_at(rest, more, x, ds, p, js, i, e))
 
 # The sets of two parts say the same of the names l
@@ -415,19 +415,19 @@ def same_fails(-fs: Fs(), -open: Ctx.Names(), -bad: Hs(), -a: Ctx.Marks(), -b: C
   match h:
     case Sp.And{hf, _}: hf
 
-def fuel_limit(told: Bool, hs: Hs(), -l: Unit -> Hs(), -a: Unit -> Sl.Hint, h: {told == True{} : Bool}) -> {V.Limit.if(hs, l) == V.Fuel.if(told, hs, l, a) : Hs()}:
+def fuel_limit(told: Bool, hs: Hs(), -l: Unit -> Hs(), -a: Unit -> Sl.Hint, h: Bo.True(told)) -> {V.Limit.if(hs, l) == V.Fuel.if(told, hs, l, a) : Hs()}:
   match told hs:
     case True{} Nil{}: {==}
     case True{} Con{_, _}: {==}
     case False{} hs: K.ff({V.Limit.if(hs, l) == V.Fuel.if(False{}, hs, l, a) : Hs()}, h)
 
-def look_if(clear: Bool, -ks: Ctx.Names(), told: Bool, hs: Hs(), -l: Unit -> Hs(), -a: Unit -> Sl.Hint, h: {told == True{} : Bool}) -> {V.Glance.if(clear, ks, u => V.Limit.if(hs, l)) == V.Glance.if(clear, ks, u => V.Fuel.if(told, hs, l, a)) : V.Glance}:
+def look_if(clear: Bool, -ks: Ctx.Names(), told: Bool, hs: Hs(), -l: Unit -> Hs(), -a: Unit -> Sl.Hint, h: Bo.True(told)) -> {V.Glance.if(clear, ks, u => V.Limit.if(hs, l)) == V.Glance.if(clear, ks, u => V.Fuel.if(told, hs, l, a)) : V.Glance}:
   match clear:
     case True{}: {==}
     case False{}: Equal.cong(Hs(), V.Glance, z => V.Glance{ks, False{}, z}, V.Limit.if(hs, l), V.Fuel.if(told, hs, l, a), fuel_limit(told, hs, l, a, h))
 
 # of a question of which a run told something, the look needs no fuel hint
-def look_told(t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: Hs(), +ks: Ctx.Names(), h: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}) -> {V.Glance.told(t, open, names, bad, ks, V.Names.part(ks, V.Tried.x(t))) == V.Glance.of(t, open, names, bad, ks) : V.Glance}:
+def look_told(t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: Hs(), +ks: Ctx.Names(), h: Bo.True(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open))) -> {V.Glance.told(t, open, names, bad, ks, V.Names.part(ks, V.Tried.x(t))) == V.Glance.of(t, open, names, bad, ks) : V.Glance}:
   match t:
     case V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs}:
       +c = V.Names.part(ks, x)
@@ -456,7 +456,7 @@ def same_near(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Ctx.N
   %part_users(ks, x) : Same(fs, open, bad, At(ns, ks), V.Marks.of(Sp.Part.ks(_)))
   told_same(fs, open, bad, At(ns, ks), V.Marks.of(Pt.C(Sh.Shelf.users(x), ks)), alike(V.Told.names(fs, open, bad), V.Told.names(fs, open, bad), ns, Sh.Shelf.users(x), ds, Sp.For.users{x, p, {==}}, ks, of, O.in_self(V.Told.names(fs, open, bad))))
 
-def put_look(told: Bool, +t: V.Tried, +ks: Ctx.Names(), -a: V.Glance, -b: V.Glance, h: {told == True{} : Bool} -> {a == b : V.Glance}) -> {V.Tried.glance.put(told, u => a, t, ks) == V.Tried.glance.put(told, u => b, t, ks) : V.Tried}:
+def put_look(told: Bool, +t: V.Tried, +ks: Ctx.Names(), -a: V.Glance, -b: V.Glance, h: Bo.True(told) -> {a == b : V.Glance}) -> {V.Tried.glance.put(told, u => a, t, ks) == V.Tried.glance.put(told, u => b, t, ks) : V.Tried}:
   match told:
     case True{}: Equal.cong(V.Glance, V.Tried, z => V.Tried.glance.put(True{}, u => z, t, ks), a, b, h({==}))
     case False{}: {==}

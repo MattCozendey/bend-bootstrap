@@ -5,6 +5,7 @@
 # each function of the program, when a run calls it.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -74,19 +75,10 @@ def room.next(+ws: Sa.Wds(), +w: Nt.Wd, +c: Nt.Ins, +t: U32, +b: Bool, +b2: Bool
 # The depth of a call
 # -------------------
 
-def min.r(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  match a b:
-    case 0n +b0:
-      K.le.of_zero(b0)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      min.r(p, q)
-
 def depth.limit(g: Nt.Fn, +ds: List<&2, Nat>) -> {Nat.is_le(Nt.Fn.depth(g, ds), Nt.Call.limit()) == True{} : Bool}:
   match g:
     case Nt.Fn.rt{+u}:
-      min.r(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), Nt.Call.limit()), Nt.Call.limit())
+      Mx.min.r(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), Nt.Call.limit()), Nt.Call.limit())
     case Nt.Fn.def{_, _, _}:
       {==}
 
@@ -143,17 +135,17 @@ def ins.valid.here(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt
   %Equal.sym(Nat, Sa.Len(us0), k1, el) : {Nt.Ins.is_valid(c1, _, fs, ds, Nt.Fn.depth(f0, ds)) == True{} : Bool}
   here.valid(fx, o, n, fs, ds, f0, k1, c1, here)
 
-def InsFun(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +md: Nu.Made(n), +wo: Wl.World(fs, fx, o, n, fs, ds)) -> Kind(&1):
+def InsFun(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Kind(&1):
   @+c1: Nt.Ins -> @+dd1: Nat -> @+bs1: En.Labels() -> @+fr0: Do.Frames() -> @+cs0: Do.Asks() -> @+ls1: Pc.Values() -> @+t1: U32 -> @+gl0: Pc.Values() -> @+mem0: Ms.Two -> @+h1: U32 -> @+l1: U32 -> @+us0: Sa.Wds() -> @+m1: Sa.Wds() -> @+gs1: Sa.Wds() -> @+pages1: Nat -> @+max1: Nat -> @+oks1: List<&2, Bool> -> @+hp1: Em.Hp -> @+tl1: En.Blocks(bs1) -> @+lv1: Li.Live(fx, n, hp1, us0, ls1, t1, gl0, mem0, m1, gs1, pages1, max1) -> @+v1: {Nt.Ins.is_valid(c1, Sa.Len(us0), fs, ds, dd1) == True{} : Bool} -> @+lb1: Wl.Ins.labs(c1, n) -> @+rm1: {Cd.Ins.room(c1, Sa.Len(us0), Ad.Lim.at{U32.to_nat(t1)}, Ce.Hp.is_local(hp1)) == True{} : Bool} -> @+dep1: {Nat.is_le(Nat.add(dd1, 1n+List.length(&2, Ex.Wasm.Frame, fr0)), Pg.Program.frames()) == True{} : Bool} -> @+me1: Em.Self -> @+rd1: St.Again(me1, fs, n, bs1, t1) ->
     En.Code(Nt.Ins.run(p, c1, us0, Nt.State{m1, gs1, pages1, max1, oks1}, fs), p, fx, o, n, Wl.Most(p, fs, n), bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, pages1, oks1, Em.Ins.code(c1, U32.from_nat(Sa.Len(us0)), Em.At{t1, hp1}, me1))
 
-def mk.calls(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +md: Nu.Made(n), +wo: Wl.World(fs, fx, o, n, fs, ds), go: InsFun(p, fx, o, n, fs, ds, md, wo)) -> Ic.Calls(p, fx, o, n, fs, ds):
+def mk.calls(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, go: InsFun(p, fx, o, n, fs, ds)) -> Ic.Calls(p, fx, o, n, fs, ds):
   f0 => k1 => c1 => us0 => xs0 => s0 => gl0 => mem0 => fr0 => cs0 => +ef => +here => row => +el => gb => +dep =>
     entered(s0, f0, k1, c1, us0, xs0, p, fx, o, n, fr0, cs0, gl0, mem0, fs, ds, ef, here, row, el, gb,
       m1 => gs1 => pages1 => max1 => oks1 => me1 => bs1 => tl1 => hp1 => ls1 => t1 => h1 => l1 => rd1 => lv1 => rm1 =>
         go(c1, Nt.Fn.depth(f0, ds), bs1, fr0, cs0, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, lv1, ins.valid.here(fx, o, n, fs, ds, f0, k1, c1, us0, el, here), here.labs(fx, o, n, fs, ds, f0, k1, c1, here), rm1, dep, me1, rd1))
 
-def mk.again(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +md: Nu.Made(n), +wo: Wl.World(fs, fx, o, n, fs, ds), go: InsFun(p, fx, o, n, fs, ds, md, wo)) -> Ag.Rounds(p, fx, o, n, fs, ds):
+def mk.again(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, go: InsFun(p, fx, o, n, fs, ds)) -> Ag.Rounds(p, fx, o, n, fs, ds):
   f0 => k1 => c1 => us0 => ls0 => h0 => l0 => m0 => gs0 => pages0 => max0 => oks0 => gl0 => mem0 => fr0 => cs0 => +ef => +eb => +here => a0 => +el => r0 => gb => +dep =>
     again(f0, k1, c1, us0, ls0, h0, l0, p, fx, o, n, fr0, cs0, gl0, mem0, m0, gs0, pages0, max0, oks0, fs, ds, ef, eb, here, a0, el, r0, gb,
       me1 => bs1 => tl1 => hp1 => ls1 => t1 => h1 => l1 => rd1 => lv1 => rm1 =>
@@ -203,7 +195,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +vd = Nt.Ins.is_valid(d, Sa.Len(ws), fs, ds, dd)
       +vae = K.and.l(va && ve, vd, v)
       +lbe = K.p2.snd(La.Labs(a, n), K.P2(La.Labs(e, n), Wl.Ins.labs(d, n)), lb)
-      Is.store(Nt.Exp.run(a, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(a, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), i, e, k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(a, Em.At{t, hp}, cd), tail, tl, md, lv,
+      Is.store(Nt.Exp.run(a, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(a, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), i, e, k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(a, Em.At{t, hp}, cd), tail, lv,
         w => ew => ins.exp(rx, md, lv, a, cd, Nil{}, h, l, w, K.p2.fst(La.Labs(a, n), K.P2(La.Labs(e, n), Wl.Ins.labs(d, n)), lb), K.and.l(va, ve, vae), ew),
         w => ew => y => h2 => l2 => ins.exp(rx, md, lv, e, Con{Em.Instr.store{Em.Eight(i)}, tail}, Con{Fg.El.u{y}, Nil{}}, h2, l2, w, K.p2.fst(La.Labs(e, n), Wl.Ins.labs(d, n), lbe), K.and.r(va, ve, vae), ew),
         m2 => mem2 => h2 => l2 => lv2 => ins(k0, d, fs, ds, dd, fx, o, n, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, ws, m2, gs, pages, max, oks, hp, tl, md, wo, lv2, K.and.r(va && ve, vd, v), K.p2.snd(La.Labs(e, n), Wl.Ins.labs(d, n), lbe), rm, fr, me, rd))
@@ -213,7 +205,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +tail = Em.Ins.code(d, U32.from_nat(Sa.Len(ws)), Em.At{t, Em.Hp.whole(hp)}, me)
       +ve = K.and.r(Nat.is_lt(0n, 8n), Nt.Exp.is_valid(e, Sa.Len(ws)), K.and.l(Nat.is_lt(0n, 8n) && Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Ins.is_valid(d, Sa.Len(ws), fs, ds, dd), v))
       +vd = K.and.r(Nat.is_lt(0n, 8n) && Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Ins.is_valid(d, Sa.Len(ws), fs, ds, dd), v)
-      Ig.set.hp(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Em.Hp.set(hp, tail)), tail, tl, md, lv,
+      Ig.set.hp(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Em.Hp.set(hp, tail)), tail, lv,
         w => ew => ins.exp(rx, md, lv, e, Em.Hp.set(hp, tail), Nil{}, h, l, w, K.p2.fst(La.Labs(e, n), Wl.Ins.labs(d, n), lb), ve, ew),
         w => gl2 => ls2 => h2 => l2 => lv2 => ins(k0, d, fs, ds, dd, fx, o, n, bs, callers, cs, base, ls2, t, gl2, mem, h2, l2, ws, m, Nt.Wds.set(gs, 0n, w), pages, max, oks, Em.Hp.whole(hp), tl, md, wo, lv2, vd, K.p2.snd(La.Labs(e, n), Wl.Ins.labs(d, n), lb),
           (%Equal.sym(Bool, Ce.Hp.is_local(Em.Hp.whole(hp)), Ce.Hp.is_local(hp), Cd.whole.local(hp)) : {Cd.Ins.room(d, Sa.Len(ws), Ad.Lim.at{U32.to_nat(t)}, _) == True{} : Bool}; rm : {Cd.Ins.room(d, Sa.Len(ws), Ad.Lim.at{U32.to_nat(t)}, Ce.Hp.is_local(Em.Hp.whole(hp))) == True{} : Bool}), fr, me, rd))
@@ -222,7 +214,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +rx = {En.Run{k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, ws, m, gs, pages, max, oks, hp} : En.Run}
       +tail = Em.Ins.code(d, U32.from_nat(Sa.Len(ws)), Em.At{t, hp}, me)
       +vje = K.and.l(Nat.is_lt(1n+j, 8n) && Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Ins.is_valid(d, Sa.Len(ws), fs, ds, dd), v)
-      Ig.set.reg(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), j, k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.reg_set{U32.from_nat(1n+j)}, tail}), tail, tl, md, lv,
+      Ig.set.reg(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), j, k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.reg_set{U32.from_nat(1n+j)}, tail}), tail, lv,
         K.and.l(Nat.is_lt(1n+j, 8n), Nt.Exp.is_valid(e, Sa.Len(ws)), vje),
         w => ew => ins.exp(rx, md, lv, e, Con{Em.Instr.reg_set{U32.from_nat(1n+j)}, tail}, Nil{}, h, l, w, K.p2.fst(La.Labs(e, n), Wl.Ins.labs(d, n), lb), K.and.r(Nat.is_lt(1n+j, 8n), Nt.Exp.is_valid(e, Sa.Len(ws)), vje), ew),
         w => gl2 => h2 => l2 => lv2 => ins(k0, d, fs, ds, dd, fx, o, n, bs, callers, cs, base, ls, t, gl2, mem, h2, l2, ws, m, Nt.Wds.set(gs, 1n+j, w), pages, max, oks, hp, tl, md, wo, lv2, K.and.r(Nat.is_lt(1n+j, 8n) && Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Ins.is_valid(d, Sa.Len(ws), fs, ds, dd), v), K.p2.snd(La.Labs(e, n), Wl.Ins.labs(d, n), lb), rm, fr, me, rd))
@@ -240,7 +232,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +vax = K.and.l(va && vx, ve, vaxe)
       +lbx = K.p2.snd(La.Labs(a, n), K.P2(La.Labs(x, n), K.P2(La.Labs(e, n), Wl.Ins.labs(d, n))), lb)
       +lbe = K.p2.snd(La.Labs(x, n), K.P2(La.Labs(e, n), Wl.Ins.labs(d, n)), lbx)
-      Ip.put(Nt.Exp.run(a, ws, m, gs, pages), Nt.Exp.run(a, ws, m, gs, pages), {==}, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), {==}, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), e, k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(a, Em.At{t, hp}, cx), cx, tail, tl, md, lv,
+      Ip.put(Nt.Exp.run(a, ws, m, gs, pages), Nt.Exp.run(a, ws, m, gs, pages), {==}, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), {==}, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.run(e, ws, m, gs, pages), {==}, s2 => Nt.Ins.run(k0, d, ws, s2, fs), e, k0, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(a, Em.At{t, hp}, cx), cx, tail, lv,
         w => ew => ins.exp(rx, md, lv, a, cx, Nil{}, h, l, w, K.p2.fst(La.Labs(a, n), K.P2(La.Labs(x, n), K.P2(La.Labs(e, n), Wl.Ins.labs(d, n))), lb), K.and.l(va, vx, vax), ew),
         w => ew => st => h2 => l2 => ins.exp(rx, md, lv, x, ce, st, h2, l2, w, K.p2.fst(La.Labs(x, n), K.P2(La.Labs(e, n), Wl.Ins.labs(d, n)), lbx), K.and.r(va, vx, vax), ew),
         w => ew => y => h2 => l2 => ins.exp(rx, md, lv, e, Con{Em.Instr.store8{}, tail}, Con{Fg.El.u{y}, Nil{}}, h2, l2, w, K.p2.fst(La.Labs(e, n), Wl.Ins.labs(d, n), lbe), K.and.r(va && vx, ve, vaxe), ew),
@@ -337,7 +329,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +lbe = K.p2.snd(La.Labs(a, n), K.P2(Wl.Exps.labs(es, n), Wl.Ins.labs(d, n)), lba)
       +rl = K.and.l(Cd.Lim.at(Ad.Lim.at{U32.to_nat(t)}, Sa.Len(ws)), Cd.Ins.room(d, 1n+Sa.Len(ws), Ad.Lim.at{U32.to_nat(t)}, Ce.Hp.is_local(hp)), rm)
       +rr = K.and.r(Cd.Lim.at(Ad.Lim.at{U32.to_nat(t)}, Sa.Len(ws)), Cd.Ins.room(d, 1n+Sa.Len(ws), Ad.Lim.at{U32.to_nat(t)}, Ce.Hp.is_local(hp)), rm)
-      sub = mk.calls(p, fx, o, n, fs, ds, md, wo, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
+      sub = mk.calls(p, fx, o, n, fs, ds, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
       Ix.fix(q, x, y, a, u, es, d, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, Em.Ins.code(d, U32.inc(U32.from_nat(Sa.Len(ws))), Em.At{t, Em.Hp.whole(hp)}, me), sub, wo, md, K.p2.fst(Wl.Exps.labs(es, n), Wl.Ins.labs(d, n), lbe), K.and.r(vt && va, ve, v3), rl, K.p2.fst(Wl.Test.labs(q, x, y, n), K.P2(La.Labs(a, n), K.P2(Wl.Exps.labs(es, n), Wl.Ins.labs(d, n))), lb), K.and.l(vt, va, v2), K.p2.fst(La.Labs(a, n), K.P2(Wl.Exps.labs(es, n), Wl.Ins.labs(d, n)), lba), K.and.r(vt, va, v2), lv,
         Cl.frames.next(Nt.Fn.depth(Nt.Fn.rt{u}, ds), dd, List.length(&2, Ex.Wasm.Frame, callers), Pg.Program.frames(), K.and.r(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, ds), dd), K.and.r(vt && va && ve, vc, v4)), fr),
         f0 => d0 => e0 => Wl.cost(fs, f0, d0, n, Wl.Most(p, fs, n), e0),
@@ -355,7 +347,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +vec = K.and.l(ve && vc, vd, v)
       +rl = K.and.l(Cd.Lim.at(Ad.Lim.at{U32.to_nat(t)}, Sa.Len(ws)), Cd.Ins.room(d, 1n+Sa.Len(ws), Ad.Lim.at{U32.to_nat(t)}, Ce.Hp.is_local(hp)), rm)
       +rr = K.and.r(Cd.Lim.at(Ad.Lim.at{U32.to_nat(t)}, Sa.Len(ws)), Cd.Ins.room(d, 1n+Sa.Len(ws), Ad.Lim.at{U32.to_nat(t)}, Ce.Hp.is_local(hp)), rm)
-      sub = mk.calls(p, fx, o, n, fs, ds, md, wo, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
+      sub = mk.calls(p, fx, o, n, fs, ds, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
       Ik.call(es, u, d, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, Em.Ins.code(d, U32.inc(U32.from_nat(Sa.Len(ws))), Em.At{t, Em.Hp.whole(hp)}, me), sub, wo, md, K.p2.fst(Wl.Exps.labs(es, n), Wl.Ins.labs(d, n), lb), K.and.l(ve, vc, vec), rl, lv,
         Cl.frames.next(Nt.Fn.depth(Nt.Fn.rt{u}, ds), dd, List.length(&2, Ex.Wasm.Frame, callers), Pg.Program.frames(), K.and.r(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, ds), dd), K.and.r(ve, vc, vec)), fr),
         f0 => d0 => e0 => Wl.cost(fs, f0, d0, n, Wl.Most(p, fs, n), e0),
@@ -368,10 +360,10 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +vi = Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es))
       +vd = Nat.is_le(Nt.Fn.depth(f, ds), dd)
       Ag.jump(me, Nt.Exp.runs(es, ws, m, gs, pages), f, es, p, fx, o, n, Wl.Most(1n+p, fs, n), bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds,
-        mk.calls(p, fx, o, n, fs, ds, md, wo, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1)), wo, md, lb, K.and.l(ve, vi, K.and.l(ve && vi, vd, v)), {==}, lv,
+        mk.calls(p, fx, o, n, fs, ds, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1)), wo, md, lb, K.and.l(ve, vi, K.and.l(ve && vi, vd, v)), {==}, lv,
         Cl.frames.same(Nt.Fn.depth(f, ds), dd, List.length(&2, Ex.Wasm.Frame, callers), Pg.Program.frames(), K.and.r(ve && vi, vd, v), fr),
         f0 => d0 => e0 => Wl.cost(fs, f0, d0, n, Wl.Most(p, fs, n), e0),
-        mk.again(p, fx, o, n, fs, ds, md, wo, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1)), rd)
+        mk.again(p, fx, o, n, fs, ds, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1)), rd)
     case 0n Nt.Ins.goto{_, _}:
       Inr{{==}}
     case 1n++p Nt.Ins.goto{+e, +es}:
@@ -381,7 +373,7 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
       +vd = Nat.is_le(Nt.Call.limit(), dd)
       +v3 = K.and.l(ve && ves && va, vd, v)
       +v2 = K.and.l(ve && ves, va, v3)
-      sub = mk.calls(p, fx, o, n, fs, ds, md, wo, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
+      sub = mk.calls(p, fx, o, n, fs, ds, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
       Io.goto(Nt.Exp.runs(es, ws, m, gs, pages), es, e, p, fx, o, n, Wl.Most(1n+p, fs, n), bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, sub, wo, md, K.p2.snd(Wl.Exps.labs(es, n), La.Labs(e, n), lb), K.and.l(ve, ves, v2), K.p2.fst(Wl.Exps.labs(es, n), La.Labs(e, n), lb), K.and.r(ve, ves, v2), {==}, lv,
         g1 => Cl.frames.same(Nt.Fn.depth(g1, ds), dd, List.length(&2, Ex.Wasm.Frame, callers), Pg.Program.frames(), K.le.trans(Nt.Fn.depth(g1, ds), Nt.Call.limit(), dd, depth.limit(g1, ds), K.and.r(ve && ves && va, vd, v)), fr),
         f0 => d0 => e0 => Wl.cost(fs, f0, d0, n, Wl.Most(p, fs, n), e0), K.and.r(ve && ves, va, v3))
@@ -390,4 +382,4 @@ def ins(k: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +dd: Nat, 
 # -------------
 
 def calls(+p: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +wo: Wl.World(fs, fx, o, n, fs, ds), +md: Nu.Made(n)) -> Ic.Calls(p, fx, o, n, fs, ds):
-  mk.calls(p, fx, o, n, fs, ds, md, wo, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))
+  mk.calls(p, fx, o, n, fs, ds, c1 => dd1 => bs1 => fr0 => cs0 => ls1 => t1 => gl0 => mem0 => h1 => l1 => us0 => m1 => gs1 => pages1 => max1 => oks1 => hp1 => tl1 => lv1 => v1 => lb1 => rm1 => dep1 => me1 => rd1 => ins(p, c1, fs, ds, dd1, fx, o, n, bs1, fr0, cs0, Nil{}, ls1, t1, gl0, mem0, h1, l1, us0, m1, gs1, pages1, max1, oks1, hp1, tl1, md, wo, lv1, v1, lb1, rm1, dep1, me1, rd1))

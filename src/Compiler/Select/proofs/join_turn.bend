@@ -2,8 +2,8 @@
 # ========================================
 
 import Base
+import ../../../Shared/proofs/max.bend as Mx
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
@@ -122,18 +122,6 @@ def stretch(+p: Fs.Prog, +ok: En.Ok(p), +s: Fl.Step, +t: Fl.Step, r: Rn.R(p, s, 
 # A run
 # -----
 
-def max.assoc(a: Nat, b: Nat, c: Nat) -> {Nat.max(a, Nat.max(b, c)) == Nat.max(Nat.max(a, b), c) : Nat}:
-  match a b c:
-    case 1n+x 1n+y 1n+z:
-      %Equal.sym(Nat, Nat.max(x, Nat.max(y, z)), Nat.max(Nat.max(x, y), z), max.assoc(x, y, z)) : {1n+_ == 1n+Nat.max(Nat.max(x, y), z) : Nat}
-      {==}
-    case 0n +y +z:
-      {==}
-    case 1n+x 0n +z:
-      {==}
-    case 1n+x 1n+y 0n:
-      {==}
-
 def done.words(b: Nat, +bs: Rn.Bs(), +v: Fl.Val) -> {0n == Fs.Run.words(b, bs, Fl.Step.done{v}) : Nat}:
   match b:
     case 0n:
@@ -163,7 +151,7 @@ def words.add(a: Nat, +b: Nat, +bs: Rn.Bs(), s: Fl.Step) -> {Fs.Run.words(Nat.ad
     case 1n++m Fl.Step.next{+u}:
       %Equal.sym(Nat, Fs.Run.words(Nat.add(m, b), bs, Fl.State.step(bs, u)), Nat.max(Fs.Run.words(m, bs, Fl.State.step(bs, u)), Fs.Run.words(b, bs, Fl.State.run(m, bs, Fl.State.step(bs, u)))), words.add(m, b, bs, Fl.State.step(bs, u))) :
         {Nat.max(Fs.State.words(u), _) == Nat.max(Nat.max(Fs.State.words(u), Fs.Run.words(m, bs, Fl.State.step(bs, u))), Fs.Run.words(b, bs, Fl.State.run(m, bs, Fl.State.step(bs, u)))) : Nat}
-      max.assoc(Fs.State.words(u), Fs.Run.words(m, bs, Fl.State.step(bs, u)), Fs.Run.words(b, bs, Fl.State.run(m, bs, Fl.State.step(bs, u))))
+      Mx.max.assoc(Fs.State.words(u), Fs.Run.words(m, bs, Fl.State.step(bs, u)), Fs.Run.words(b, bs, Fl.State.run(m, bs, Fl.State.step(bs, u))))
     case 0n Fl.Step.done{_}:
       {==}
     case 0n Fl.Step.stuck{}:

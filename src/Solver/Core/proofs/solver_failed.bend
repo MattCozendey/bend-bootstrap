@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -25,10 +26,10 @@ import ./ctx.bend as Ctx
 def Filled(i: D.Instance, w: Ctx.Terms()) -> Ctx.Defs():
   D.Instance.fill(i, w)
 
-def fill_known(i: D.Instance, +w: Ctx.Terms()) -> {H.Known(Filled(i, w)) == H.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}:
+def fill_known(i: D.Instance, +w: Ctx.Terms()) -> {H.Known(Filled(i, w)) == H.Known(Sl.Instance.book(i)) : Ctx.Marks()}:
   match i:
     case D.Instance{+book, +open}:
-      Equal.cong(Ctx.Names(), Nm.Trie<Bool>, x => V.Names.of(x), Sl.Defs.names(H.Fill(book, open, w)), Sl.Defs.names(book), H.fill_names(book, open, w))
+      Equal.cong(Ctx.Names(), Ctx.Marks(), x => V.Names.of(x), Sl.Defs.names(H.Fill(book, open, w)), Sl.Defs.names(book), H.fill_names(book, open, w))
 
 def names_fill(i: D.Instance, +w: Ctx.Terms()) -> {Sl.Defs.names(Filled(i, w)) == Sl.Defs.names(Sl.Instance.book(i)) : Ctx.Names()}:
   match i:
@@ -40,15 +41,8 @@ def Heard.why(x: V.Heard) -> List<&2, V.Why>:
     case V.Heard{why, _}:
       why
 
-def or_false(a: Bool, h: {Bool.or(a, False{}) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def closed_at(+i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +ks: Ctx.Names()) -> {H.Closed(i, w, Pt.C(x, ks)) == True{} : Bool}:
-  %fill_known(i, w) : {Cl.Defs.closed(H.Kept(i, w, Pt.C(x, ks)), V.Marks.of(Pt.C(x, ks)), _) == True{} : Bool}
+def closed_at(+i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +ks: Ctx.Names()) -> Bo.True(H.Closed(i, w, Pt.C(x, ks))):
+  %fill_known(i, w) : Bo.True(Cl.Defs.closed(H.Kept(i, w, Pt.C(x, ks)), V.Marks.of(Pt.C(x, ks)), _))
   Pt.closed(x, Filled(i, w), sf, ks)
 
 # the job for some names, written out
@@ -63,7 +57,7 @@ def job_is(+i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D
   %Equal.sym(Ctx.Defs(), V.Part.book(p, x), H.Kept(i, w, Pt.C(x, ks)), Pt.book_is(x, Filled(i, w), sf, ks)) : {V.Job.with(ks, old, step, p, _, Sl.Instance.open(i)) == Made(i, w, x, ks, old, step) : V.Job}
   {==}
 
-def heard_whys(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, x: V.Heard, -y: V.Heard, e: {x == y : V.Heard}, h: Rn.Heard.Ok(ds, old, x)) -> H.Whys(ds, Heard.why(y)):
+def heard_whys(-ds: Ctx.Defs(), -old: Ctx.Marks(), x: V.Heard, -y: V.Heard, e: {x == y : V.Heard}, h: Rn.Heard.Ok(ds, old, x)) -> H.Whys(ds, Heard.why(y)):
   match x h:
     case V.Heard{_, _} Rn.Heard.Of{w, _}:
       %e : H.Whys(ds, Heard.why(_))
@@ -85,7 +79,7 @@ def whys_of(+i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, 
   heard_if(Y.Names.in(V.Part.ks(p), V.Part.s(old)), x, p, old, step, why, sure, e)
 
 # Choices that fit the holes and the names of a part fit the ones of the book
-def fit_more(cs: List<&2, Sl.Choice>, +open: Ctx.Names(), +a: Ctx.Names(), +b: Ctx.Names(), +hi: O.In(a, b), +h: {Sl.Choices.fit(cs, open, a) == True{} : Bool}) -> {Sl.Choices.fit(cs, open, b) == True{} : Bool}:
+def fit_more(cs: List<&2, Sl.Choice>, +open: Ctx.Names(), +a: Ctx.Names(), +b: Ctx.Names(), +hi: O.In(a, b), +h: Bo.True(Sl.Choices.fit(cs, open, a))) -> Bo.True(Sl.Choices.fit(cs, open, b)):
   match cs:
     case Nil{}:
       {==}
@@ -97,12 +91,12 @@ def fit_more(cs: List<&2, Sl.Choice>, +open: Ctx.Names(), +a: Ctx.Names(), +b: C
       K.and.i(Bool.and(o, Th.Names.has(b, k)), Sl.Choices.fit(rest, Sl.Names.drop(open, k), b),
         K.and.i(o, Th.Names.has(b, k), K.and.l(o, Th.Names.has(a, k), t), O.has_in(a, b, k, hi, K.and.r(o, Th.Names.has(a, k), t))), fit_more(rest, Sl.Names.drop(open, k), a, b, hi, K.and.r(oa, m, h)))
 
-def fit_any(cs: List<&2, Sl.Choice>, +f: Bool, +open: Ctx.Names(), +a: Ctx.Names(), +b: Ctx.Names(), +hi: O.In(a, b), h: {Bool.or(Bool.and(f, Sl.Choices.fit(cs, open, a)), Bool.not(V.Choices.any(cs))) == True{} : Bool}) -> {Sl.Choices.fit(cs, open, b) == True{} : Bool}:
+def fit_any(cs: List<&2, Sl.Choice>, +f: Bool, +open: Ctx.Names(), +a: Ctx.Names(), +b: Ctx.Names(), +hi: O.In(a, b), h: Bo.True(Bool.or(Bool.and(f, Sl.Choices.fit(cs, open, a)), Bool.not(V.Choices.any(cs))))) -> Bo.True(Sl.Choices.fit(cs, open, b)):
   match cs:
     case Nil{}:
       {==}
     case Con{+c, +rest}:
-      fit_more(Con{c, rest}, open, a, b, hi, K.and.r(f, Sl.Choices.fit(Con{c, rest}, open, a), or_false(Bool.and(f, Sl.Choices.fit(Con{c, rest}, open, a)), h)))
+      fit_more(Con{c, rest}, open, a, b, hi, K.and.r(f, Sl.Choices.fit(Con{c, rest}, open, a), Bo.or.only(Bool.and(f, Sl.Choices.fit(Con{c, rest}, open, a)), h)))
 
 def kept_names(+i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +ks: Ctx.Names()) -> O.In(Sl.Defs.names(H.Kept(i, w, Pt.C(x, ks))), Sl.Defs.names(Sl.Instance.book(i))):
   +c = Pt.C(x, ks)
@@ -134,8 +128,8 @@ def made_true(+i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x
 # def rests on. A def that it did not accept gives a hint with the whole book as its part
 
 # what the core that stays said of a def that it did not accept
-type Said.Kept<-ds: Ctx.Defs(), -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
-  Said.Kept{j: Nat, at: Sp.Def.At<ds, j, k>, h: {Sd.Byte.is_eq(b, Sd.Byte.from_u32(49)) == False{} : Bool}, told: Sl.Told<ds, j, b>}
+type Said.Kept<-ds: Ctx.Defs(), -k: Ctx.Name(), -b: Word(8n)> is Data:
+  Said.Kept{j: Nat, at: Sp.Def.At<ds, j, k>, h: Bo.False(Sd.Byte.is_eq(b, Sd.Byte.from_u32(49))), told: Sl.Told<ds, j, b>}
 
 def Kept.Why(-ds: Ctx.Defs(), y: V.Why) -> Data:
   match y:
@@ -145,19 +139,19 @@ def Kept.Why(-ds: Ctx.Defs(), y: V.Why) -> Data:
 def Kept.Whys(-ds: Ctx.Defs(), why: List<&2, V.Why>) -> Data:
   Sp.Every(V.Why, why, y => Kept.Why(ds, y))
 
-def not_one(b: Bool, +c: Bool, h: {Bool.and(c, Bool.not(b)) == True{} : Bool}) -> {b == False{} : Bool}:
+def not_one(b: Bool, +c: Bool, h: Bo.True(Bool.and(c, Bool.not(b)))) -> Bo.False(b):
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, K.and.r(c, Bool.not(True{}), h))
+      K.ff(Bo.False(True{}), K.and.r(c, Bool.not(True{}), h))
     case False{}:
       {==}
 
-def put_at(-ds: Ctx.Defs(), -k: List<&2, Word(8n)>, -b: Word(8n), -j: Nat, -why: List<&2, V.Why>, s: Sp.Said.At<ds, k, b>, h: {V.Byte.is_one(b) == False{} : Bool}, x: Kept.Whys(ds, why)) -> Kept.Whys(ds, Con{V.Why{j, k, b}, why}):
+def put_at(-ds: Ctx.Defs(), -k: Ctx.Name(), -b: Word(8n), -j: Nat, -why: List<&2, V.Why>, s: Sp.Said.At<ds, k, b>, h: Bo.False(V.Byte.is_one(b)), x: Kept.Whys(ds, why)) -> Kept.Whys(ds, Con{V.Why{j, k, b}, why}):
   match s:
     case Sp.Said.At{n, at, told}:
       Sp.And{Said.Kept{n, at, h, told}, x}
 
-def put_said(old: Bool, -ds: Ctx.Defs(), +k: List<&2, Word(8n)>, +j: Nat, +b: Word(8n), +c: Bool, -why: List<&2, V.Why>, s: Sp.Said.if(old, ds, k, b), hb: {Bool.and(c, Bool.not(V.Byte.is_one(b))) == True{} : Bool},
+def put_said(old: Bool, -ds: Ctx.Defs(), +k: Ctx.Name(), +j: Nat, +b: Word(8n), +c: Bool, -why: List<&2, V.Why>, s: Sp.Said.if(old, ds, k, b), hb: Bo.True(Bool.and(c, Bool.not(V.Byte.is_one(b)))),
   x: Kept.Whys(ds, why)) -> Kept.Whys(ds, Con{V.Why{j, k, b}, why}):
   match old:
     case True{}:
@@ -165,7 +159,7 @@ def put_said(old: Bool, -ds: Ctx.Defs(), +k: List<&2, Word(8n)>, +j: Nat, +b: Wo
     case False{}:
       put_at(ds, k, b, j, why, s, not_one(V.Byte.is_one(b), c, hb), x)
 
-def put_ok(bad: Bool, old: Bool, -ds: Ctx.Defs(), +k: List<&2, Word(8n)>, +j: Nat, +b: Word(8n), +c: Bool, -why: List<&2, V.Why>, eb: {Bool.and(c, Bool.not(V.Byte.is_one(b))) == bad : Bool}, s: Sp.Said.if(old, ds, k, b),
+def put_ok(bad: Bool, old: Bool, -ds: Ctx.Defs(), +k: Ctx.Name(), +j: Nat, +b: Word(8n), +c: Bool, -why: List<&2, V.Why>, eb: {Bool.and(c, Bool.not(V.Byte.is_one(b))) == bad : Bool}, s: Sp.Said.if(old, ds, k, b),
   x: Kept.Whys(ds, why)) -> Kept.Whys(ds, V.Why.put(bad, k, j, b, why)):
   match bad:
     case True{}:
@@ -174,7 +168,7 @@ def put_ok(bad: Bool, old: Bool, -ds: Ctx.Defs(), +k: List<&2, Word(8n)>, +j: Na
       x
 
 # the defs that the core that stays did not accept, among the defs rest from the index from on
-def heard_kept(rest: Ctx.Defs(), bs: List<&2, Word(8n)>, +from: Nat, why: List<&2, V.Why>, sure: Bool, -ds: Ctx.Defs(), +old: Nm.Trie<Bool>, said: Sp.Said.all(ds, rest, old, bs), x: Kept.Whys(ds, why)) ->
+def heard_kept(rest: Ctx.Defs(), bs: Ctx.Name(), +from: Nat, why: List<&2, V.Why>, sure: Bool, -ds: Ctx.Defs(), +old: Ctx.Marks(), said: Sp.Said.all(ds, rest, old, bs), x: Kept.Whys(ds, why)) ->
   Kept.Whys(ds, Sp.Heard.why(V.Heard.of(rest, bs, from, why, sure))):
   match rest bs said:
     case Nil{} _ _:
@@ -201,25 +195,25 @@ def choices_nil(ds: Ctx.Defs()) -> {V.Choices.of(ds, Nil{}) == Nil{} : List<&2, 
     case Con{Bk.Def{+k, T, +v, o}, +rest}:
       choices_nil(rest)
 
-def names_nil(ks: Ctx.Names(), h: {V.Names.none(ks) == True{} : Bool}) -> {ks == Nil{} : Ctx.Names()}:
+def names_nil(ks: Ctx.Names(), h: Bo.True(V.Names.none(ks))) -> {ks == Nil{} : Ctx.Names()}:
   match ks:
     case Nil{}:
       {==}
     case Con{y, more}:
       K.ff({Con{y, more} == Nil{} : Ctx.Names()}, h)
 
-def kept_said(+k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Ctx.Defs(), +ps: Ctx.Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool},
+def kept_said(+k: Ctx.Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Ctx.Defs(), +ps: Ctx.Names(), +wb: Bo.True(Sl.Defs.within(D.Defs.keep(book, ps), ps)),
   y: Said.Kept<D.Defs.keep(book, ps), k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(True{}, Nil{}, k, b, rest)):
   match y:
     case Said.Kept{+j, +at, +h, +told}:
       +F = D.Defs.keep(D.Defs.fill(book, Nil{}, Nil{}), ps)
       +eF : {D.Defs.keep(book, ps) == F : Ctx.Defs()} = Equal.cong(Ctx.Defs(), Ctx.Defs(), d => D.Defs.keep(d, ps), book, D.Defs.fill(book, Nil{}, Nil{}), Equal.sym(Ctx.Defs(), D.Defs.fill(book, Nil{}, Nil{}), book, fill_open(book, Nil{})))
       Sp.And{H.said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), D.Instance{book, Nil{}}, Nil{}, k, b, {==}, h,
-        Sp.Said.Of{Nil{}, ps, j, (%eF : {Sl.Defs.within(_, ps) == True{} : Bool}; wb), Equal.sym(List<&2, Sl.Choice>, V.Choices.of(F, Nil{}), Nil{}, choices_nil(F)), {==},
+        Sp.Said.Of{Nil{}, ps, j, (%eF : Bo.True(Sl.Defs.within(_, ps)); wb), Equal.sym(List<&2, Sl.Choice>, V.Choices.of(F, Nil{}), Nil{}, choices_nil(F)), {==},
           (%eF : Sp.Def.At<_, j, k>; at), (%eF : Sl.Told<_, j, b>; told)}), a}
 
 # the core that stays did not accept the def k: a hint with the part ps that the core got as its part
-def kept_put(is_in: Bool, +k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Ctx.Defs(), +ps: Ctx.Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool},
+def kept_put(is_in: Bool, +k: Ctx.Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Ctx.Defs(), +ps: Ctx.Names(), +wb: Bo.True(Sl.Defs.within(D.Defs.keep(book, ps), ps)),
   y: Said.Kept<D.Defs.keep(book, ps), k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(is_in, Nil{}, k, b, rest)):
   match is_in:
     case True{}:
@@ -227,7 +221,7 @@ def kept_put(is_in: Bool, +k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, 
     case False{}:
       a
 
-def kept_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, +book: Ctx.Defs(), +ps: Ctx.Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool}, x: Kept.Whys(D.Defs.keep(book, ps), why),
+def kept_all(why: List<&2, V.Why>, +s: Ctx.Marks(), +rest: List<&2, Sl.Hint>, +book: Ctx.Defs(), +ps: Ctx.Names(), +wb: Bo.True(Sl.Defs.within(D.Defs.keep(book, ps), ps)), x: Kept.Whys(D.Defs.keep(book, ps), why),
   a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Whys.hints(why, Nil{}, s, rest)):
   match why x:
     case Nil{} _:
@@ -235,19 +229,19 @@ def kept_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, 
     case Con{V.Why{+j, +k, +b}, +more} Sp.And{y, z}:
       kept_all(more, s, V.Why.put.hint(Y.Marks.has(k, s), Nil{}, k, b, rest), book, ps, wb, z, kept_put(Y.Marks.has(k, s), k, b, rest, book, ps, wb, y, a))
 
-def kept_nil(+book: Ctx.Defs(), +open: Ctx.Names(), +w: Ctx.Terms(), +cs: Ctx.Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +eo: {open == Nil{} : Ctx.Names()}, +ps: Ctx.Names(),
-  +wb: {Sl.Defs.within(D.Defs.keep(D.Defs.fill(book, open, w), ps), ps) == True{} : Bool}, x: Kept.Whys(D.Defs.keep(D.Defs.fill(book, open, w), ps), why)) ->
+def kept_nil(+book: Ctx.Defs(), +open: Ctx.Names(), +w: Ctx.Terms(), +cs: Ctx.Names(), +why: List<&2, V.Why>, +s: Ctx.Marks(), +eo: {open == Nil{} : Ctx.Names()}, +ps: Ctx.Names(),
+  +wb: Bo.True(Sl.Defs.within(D.Defs.keep(D.Defs.fill(book, open, w), ps), ps)), x: Kept.Whys(D.Defs.keep(D.Defs.fill(book, open, w), ps), why)) ->
   H.Listed(D.Instance{book, open}, V.Whys.hints(why, V.Choices.of(D.Defs.keep(D.Defs.fill(book, open, w), cs), open), s, Nil{})):
   +K = D.Defs.keep(D.Defs.fill(book, Nil{}, w), cs)
   +ef : {D.Defs.keep(D.Defs.fill(book, Nil{}, w), ps) == D.Defs.keep(book, ps) : Ctx.Defs()} = Equal.cong(Ctx.Defs(), Ctx.Defs(), d => D.Defs.keep(d, ps), D.Defs.fill(book, Nil{}, w), book, fill_open(book, w))
   %Equal.sym(Ctx.Names(), open, Nil{}, eo) : H.Listed(D.Instance{book, _}, V.Whys.hints(why, V.Choices.of(D.Defs.keep(D.Defs.fill(book, _, w), cs), _), s, Nil{}))
   %Equal.sym(List<&2, Sl.Choice>, V.Choices.of(K, Nil{}), Nil{}, choices_nil(K)) : H.Listed(D.Instance{book, Nil{}}, V.Whys.hints(why, _, s, Nil{}))
-  kept_all(why, s, Nil{}, book, ps, (%ef : {Sl.Defs.within(_, ps) == True{} : Bool}; (%eo : {Sl.Defs.within(D.Defs.keep(D.Defs.fill(book, _, w), ps), ps) == True{} : Bool}; wb)),
+  kept_all(why, s, Nil{}, book, ps, (%ef : Bo.True(Sl.Defs.within(_, ps)); (%eo : Bo.True(Sl.Defs.within(D.Defs.keep(D.Defs.fill(book, _, w), ps), ps)); wb)),
     (%ef : Kept.Whys(_, why); (%eo : Kept.Whys(D.Defs.keep(D.Defs.fill(book, _, w), ps), why); x)), Unit{})
 
 # The hints of the core that stays, in an instance that fits it: it has no hole, so its book is filled as it is, and
 # no choice is made. ps: the closed part that the core got
-def kept_inst(i: D.Instance, +w: Ctx.Terms(), +cs: Ctx.Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +fits: Sp.Fits(i), +ps: Ctx.Names(), +wb: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ps), ps) == True{} : Bool},
+def kept_inst(i: D.Instance, +w: Ctx.Terms(), +cs: Ctx.Names(), +why: List<&2, V.Why>, +s: Ctx.Marks(), +fits: Sp.Fits(i), +ps: Ctx.Names(), +wb: Bo.True(Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ps), ps)),
   x: Kept.Whys(D.Defs.keep(D.Instance.fill(i, w), ps), why)) -> H.Listed(i, V.Whys.hints(why, H.Chosen(i, w, cs), s, Nil{})):
   match i:
     case D.Instance{+book, +open}:

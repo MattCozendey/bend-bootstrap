@@ -5,6 +5,7 @@ import ./numop.bend as Q
 import ./tree_key.bend as Tb
 import ../tree.bend as Tr
 import ./order_inc.bend as Oi
+import ./half.bend as H
 
 # Exact enumeration of all reachable entries in a finite the tables of src/Shared/tree.bend
 # ============================================================
@@ -27,12 +28,6 @@ def entry.v(-V: Data, e: Entry<V>) -> V:
   match e:
     case Entry{_, v}:
       v
-
-def none_ne_some(-A: Data, -G: Type, +x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
-  K.none.some(A, G, x, h)
-
-def some_inj(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  K.some.inj(A, x, y, h)
 
 def word.msb(w: Nat, x: Word(1n+w)) -> Bool:
   match w x:
@@ -179,7 +174,7 @@ def u32.not_z_zero.go(b: Bool, +x: Word(32n), e: {U32.is_zero(U32{x}) == b : Boo
     case False{}:
       {==}
     case True{}:
-      +eq = Equal.cong(U32, Word(32n), u => Tb.u32.val(u), U32{x}, 0, Q.eq.of(U32{x}, 0, e))
+      +eq = Equal.cong(U32, Word(32n), u => H.bits(u), U32{x}, 0, Q.eq.of(U32{x}, 0, e))
       K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(32n, Word.zero(32n)), True{},
         Equal.sym(Bool, Tb.word.is_z(32n, Word.zero(32n)), False{}, (%eq : {Tb.word.is_z(32n, _) == False{} : Bool}; hz)),
         Tb.word.is_z.zero(32n)))
@@ -192,9 +187,6 @@ def u32.inc_sub(+x: Word(32n)) -> {Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n
   Equal.trans(Word(32n), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Word.add(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n)), x,
     Equal.sym(Word(32n), Word.add(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n)), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Oi.word.inc_add(32n, Word.sub(32n, x, N.from(32n, 1n)))),
     N.sub.add(32n, x, N.from(32n, 1n), True{}))
-
-def bool.not_t(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  K.not.t(b, h)
 
 def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(32n), +k: U32,
   +ec: {Bool.and(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, WCon{odd, word.init(31n, x)}))) == c : Bool},

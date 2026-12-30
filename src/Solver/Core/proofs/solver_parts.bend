@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Shared/proofs/kit.bend as K
@@ -13,7 +14,6 @@ import ./solver_closed.bend as Cl
 import ./solver_every.bend as E
 import ./solver_hints.bend as H
 import ./solver_letters.bend as Le
-import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_rest.bend as R
 import ./solver_told.bend as To
@@ -24,7 +24,7 @@ import ./ctx.bend as Ctx
 # ===========================================
 
 def Has(a: Ctx.Names(), k: Ctx.Name()) -> Data:
-  {Th.Names.has(a, k) == True{} : Bool}
+  Bo.True(Th.Names.has(a, k))
 
 # A part has only names of defs
 # -----------------------------
@@ -65,7 +65,7 @@ def names_known(+ds: Ctx.Defs(), +ks: Ctx.Names()) -> O.In(R.Of(ds, ks), Sl.Defs
 # The part of fewer names
 # -----------------------
 
-def there_if(b: Bool, +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +k: Ctx.Name(), +e: {Th.Names.has(ks, k) == b : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, hd: Has(Sl.Defs.names(ds), k)) -> {Bool.or(Bool.not(b), Th.Names.has(r, k)) == True{} : Bool}:
+def there_if(b: Bool, +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +k: Ctx.Name(), +e: {Th.Names.has(ks, k) == b : Bool}, +cv: Bo.True(R.Cover(ks, r, Sl.Defs.names(ds))), hd: Has(Sl.Defs.names(ds), k)) -> Bo.True(Bool.or(Bool.not(b), Th.Names.has(r, k))):
   match b:
     case True{}:
       R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(ks, r, Sl.Defs.names(ds), k, cv, e), hd)
@@ -73,11 +73,11 @@ def there_if(b: Bool, +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +k: Ct
       {==}
 
 # js: the names in r, and the names ks. A name of js that a def has is in r
-def in_part(+ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +k: Ctx.Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, r), ks), k)) -> Has(r, k):
+def in_part(+ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: Bo.True(Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds))), +cv: Bo.True(R.Cover(ks, r, Sl.Defs.names(ds))), +k: Ctx.Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, r), ks), k)) -> Has(r, k):
   To.defs_in(D.Defs.keep(ds, r), ks, r, H.Known(ds), k, hc, H.is_known(ds, k, hd), there_if(Th.Names.has(ks, k), ds, ks, r, k, {==}, cv, hd), h)
 
-def js_closed(xs: Ctx.Defs(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +js: Ctx.Names(), +ej: {js == To.Refs(D.Defs.keep(ds, r), ks) : Ctx.Names()}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool},
-  +hn: O.In(Sl.Defs.names(xs), Sl.Defs.names(ds)), +h: O.In(To.Refs(D.Defs.keep(xs, r), ks), js)) -> {R.Closed(xs, js, js) == True{} : Bool}:
+def js_closed(xs: Ctx.Defs(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: Bo.True(Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds))), +js: Ctx.Names(), +ej: {js == To.Refs(D.Defs.keep(ds, r), ks) : Ctx.Names()}, +cv: Bo.True(R.Cover(ks, r, Sl.Defs.names(ds))),
+  +hn: O.In(Sl.Defs.names(xs), Sl.Defs.names(ds)), +h: O.In(To.Refs(D.Defs.keep(xs, r), ks), js)) -> Bo.True(R.Closed(xs, js, js)):
   match xs:
     case Nil{}:
       {==}
@@ -87,11 +87,11 @@ def js_closed(xs: Ctx.Defs(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names()
       K.and.i(Bool.or(Bool.not(Th.Names.has(js, k)), W), R.Closed(rest, js, js),
         R.closed_less(Th.Names.has(js, k), Th.Names.has(r, k), W,
           y => in_part(ds, ks, r, hc, cv, k, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn), (%ej : Has(_, k); y)),
-          E.And.l({Bool.or(Bool.not(Th.Names.has(r, k)), W) == True{} : Bool}, O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)),
+          E.And.l(Bo.True(Bool.or(Bool.not(Th.Names.has(r, k)), W)), O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)),
         js_closed(rest, ds, ks, r, hc, js, ej, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn),
-          E.And.r({Bool.or(Bool.not(Th.Names.has(r, k)), W) == True{} : Bool}, O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)))
+          E.And.r(Bo.True(Bool.or(Bool.not(Th.Names.has(r, k)), W)), O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)))
 
-def both_in(xs: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +hd: O.In(xs, Sl.Defs.names(ds)), +hj: O.In(xs, To.Refs(D.Defs.keep(ds, r), ks))) -> O.In(xs, r):
+def both_in(xs: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: Bo.True(Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds))), +cv: Bo.True(R.Cover(ks, r, Sl.Defs.names(ds))), +hd: O.In(xs, Sl.Defs.names(ds)), +hj: O.In(xs, To.Refs(D.Defs.keep(ds, r), ks))) -> O.In(xs, r):
   match xs:
     case Nil{}:
       {==}
@@ -102,23 +102,23 @@ def both_in(xs: Ctx.Names(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(),
         both_in(rest, ds, ks, r, hc, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hd), K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), hj)))
 
 # the part of ks is in each list r that has the names of its defs, and the names ks, as far as defs have them
-def closed_less(+ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(R.Of(ds, ks), r):
+def closed_less(+ds: Ctx.Defs(), +ks: Ctx.Names(), +r: Ctx.Names(), +hc: Bo.True(Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds))), +cv: Bo.True(R.Cover(ks, r, Sl.Defs.names(ds)))) -> O.In(R.Of(ds, ks), r):
   +js = To.Refs(D.Defs.keep(ds, r), ks)
   both_in(R.Of(ds, ks), ds, ks, r, hc, cv, names_known(ds, ks),
     R.names_least(ds, ks, js, To.refs_low(D.Defs.keep(ds, r), ks, js, O.in_self(js)), js_closed(ds, ds, ks, r, hc, js, {==}, cv, O.in_self(Sl.Defs.names(ds)), O.in_self(js))))
 
-def cover_sub(xs: Ctx.Names(), +r: Ctx.Names(), +ns: Ctx.Names(), +h: O.In(xs, r)) -> {R.Cover(xs, r, ns) == True{} : Bool}:
+def cover_sub(xs: Ctx.Names(), +r: Ctx.Names(), +ns: Ctx.Names(), +h: O.In(xs, r)) -> Bo.True(R.Cover(xs, r, ns)):
   match xs:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      K.and.i(R.Cover.one(k, r, ns), R.Cover(rest, r, ns), N.or.l(Th.Names.has(r, k), Bool.not(Th.Names.has(ns, k)), K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), h)), cover_sub(rest, r, ns, K.and.r(Th.Names.has(r, k), Th.Names.within(rest, r), h)))
+      K.and.i(R.Cover.one(k, r, ns), R.Cover(rest, r, ns), Bo.or.l(Th.Names.has(r, k), Bool.not(Th.Names.has(ns, k)), K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), h)), cover_sub(rest, r, ns, K.and.r(Th.Names.has(r, k), Th.Names.within(rest, r), h)))
 
 # The letters of a run
 # --------------------
 
 # a letter for each def, when their number fits
-def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Ctx.Defs(), +h: {Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})) == True{} : Bool}) -> {List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})) == List.length(&2, Bk.Def, Con{d, rest}) : Nat}:
+def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Ctx.Defs(), +h: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})))) -> {List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})) == List.length(&2, Bk.Def, Con{d, rest}) : Nat}:
   Equal.trans(Nat, List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), To.letters_len(n, Con{d, rest}),
     To.some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, Con{d, rest}), h)))
 
@@ -152,7 +152,7 @@ def heard_every(ds: Ctx.Defs(), bs: Ctx.Name(), -P: V.Why -> Data, +from: Nat, +
       put_every(bad, P, La.Def.name(d), from, b, why,
         heard_every(rest, more, P, 1n+from, V.Why.put(bad, La.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)), h))
 
-def put_here(+b: Word(8n), -P: V.Why -> Data, +k: Ctx.Name(), +from: Nat, +why: List<&2, V.Why>, +no: {V.Byte.is_one(b) == False{} : Bool}, +hf: {V.Index.fits(from) == True{} : Bool},
+def put_here(+b: Word(8n), -P: V.Why -> Data, +k: Ctx.Name(), +from: Nat, +why: List<&2, V.Why>, +no: Bo.False(V.Byte.is_one(b)), +hf: Bo.True(V.Index.fits(from)),
   h: Sp.Every(V.Why, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), k, from, b, why), P)) -> P(V.Why{from, k, b}):
   E.And.l(P(V.Why{from, k, b}), Sp.Every(V.Why, why, P),
     (%no : Sp.Every(V.Why, V.Why.put(Bool.and(True{}, Bool.not(_)), k, from, b, why), P);
@@ -160,7 +160,7 @@ def put_here(+b: Word(8n), -P: V.Why -> Data, +k: Ctx.Name(), +from: Nat, +why: 
 
 # so what holds of all that is told holds of each def with another letter than 1
 def heard_at(ds: Ctx.Defs(), bs: Ctx.Name(), j: Nat, -P: V.Why -> Data, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +d: Bk.Def, +b: Word(8n), +hd: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>},
-  +hb: {La.Bytes.at(bs, j) == Some{b} : Maybe<&2, Word(8n)>}, +no: {V.Byte.is_one(b) == False{} : Bool}, +hf: {Nu.fits(32n, Nat.add(from, j)) == True{} : Bool}, h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> P(V.Why{Nat.add(from, j), La.Def.name(d), b}):
+  +hb: {La.Bytes.at(bs, j) == Some{b} : Maybe<&2, Word(8n)>}, +no: Bo.False(V.Byte.is_one(b)), +hf: Bo.True(Nu.fits(32n, Nat.add(from, j))), h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> P(V.Why{Nat.add(from, j), La.Def.name(d), b}):
   match ds bs j:
     case Nil{} _ _:
       K.none.some(Bk.Def, P(V.Why{Nat.add(from, j), La.Def.name(d), b}), d, hd)
@@ -170,9 +170,9 @@ def heard_at(ds: Ctx.Defs(), bs: Ctx.Name(), j: Nat, -P: V.Why -> Data, +from: N
       %Equal.sym(Nat, Nat.add(from, 0n), from, K.add.zero(from)) : P(V.Why{_, La.Def.name(d), b})
       %K.some.inj(Bk.Def, d2, d, hd) : P(V.Why{from, La.Def.name(_), b})
       %K.some.inj(Word(8n), b2, b, hb) : P(V.Why{from, La.Def.name(d2), _})
-      put_here(b2, P, La.Def.name(d2), from, why, (%Equal.sym(Word(8n), b2, b, K.some.inj(Word(8n), b2, b, hb)) : {V.Byte.is_one(_) == False{} : Bool}; no), Le.index_fits(from, (%K.add.zero(from) : {Nu.fits(32n, _) == True{} : Bool}; hf)),
+      put_here(b2, P, La.Def.name(d2), from, why, (%Equal.sym(Word(8n), b2, b, K.some.inj(Word(8n), b2, b, hb)) : Bo.False(V.Byte.is_one(_)); no), Le.index_fits(from, (%K.add.zero(from) : Bo.True(Nu.fits(32n, _)); hf)),
         heard_every(rest, more, P, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b2))), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), h))
     case Con{+d2, +rest} Con{+b2, +more} 1n++p:
       %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), K.add.succ(from, p)) : P(V.Why{_, La.Def.name(d), b})
       heard_at(rest, more, p, P, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b2))), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), d, b, hd, hb, no,
-        (%K.add.succ(from, p) : {Nu.fits(32n, _) == True{} : Bool}; hf), h)
+        (%K.add.succ(from, p) : Bo.True(Nu.fits(32n, _)); hf), h)

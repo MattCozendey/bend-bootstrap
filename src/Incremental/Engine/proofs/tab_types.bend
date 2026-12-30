@@ -4,6 +4,8 @@
 # The same as tab_books.bend, for the map that only our solver reads.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bop
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
@@ -30,7 +32,6 @@ import ./tab_history.bend as Hi
 import ./tab_books.bend as Bo
 import ./found_gets.bend as Fg
 import ./kept.bend as Ke
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/walk.bend as Wk
 
@@ -52,21 +53,21 @@ def defs.none(ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +k: List<
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Fx.Defs.of(Con{d, rest})), Nm.Trie.get(Bk.Def, k, Fx.Defs.of(rest)), def.rest(d, rest, k, St.or.no.l(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))) : {_ == None{} : Maybe<&2, Bk.Def>}
-      defs.none(rest, js, k, St.or.no.r(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Fx.Defs.of(Con{d, rest})), Nm.Trie.get(Bk.Def, k, Fx.Defs.of(rest)), def.rest(d, rest, k, Bop.or.f.l(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))) : {_ == None{} : Maybe<&2, Bk.Def>}
+      defs.none(rest, js, k, Bop.or.f.r(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))
 
 def edit.out(es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +o: St.Out(Eg.Edits.names(es), k)) -> {Nm.Trie.get(Bk.Def, k, Eg.Types.edit(es, t)) == Nm.Trie.get(Bk.Def, k, t) : Maybe<&2, Bk.Def>}:
   match es:
     case Nil{}:
       {==}
     case Con{Inc.DefDelta.upsert{+d}, +rest}:
-      +n = St.or.no.l(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Edits.names(rest), k), o)
+      +n = Bop.or.f.l(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Edits.names(rest), k), o)
       %Np.get.other(Bk.Def, k, Bd.Def.name(d), Some{d}, t, Np.name.sym(Bd.Def.name(d), k, n)) : {Nm.Trie.get(Bk.Def, k, Eg.Types.edit(rest, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{d}, t))) == _ : Maybe<&2, Bk.Def>}
-      edit.out(rest, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{d}, t), k, St.or.no.r(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Edits.names(rest), k), o))
+      edit.out(rest, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{d}, t), k, Bop.or.f.r(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Edits.names(rest), k), o))
     case Con{Inc.DefDelta.remove{+j}, +rest}:
-      +n = St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Edits.names(rest), k), o)
+      +n = Bop.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Edits.names(rest), k), o)
       %Np.get.other(Bk.Def, k, j, None{}, t, Np.name.sym(j, k, n)) : {Nm.Trie.get(Bk.Def, k, Eg.Types.edit(rest, Nm.Trie.set(Bk.Def, j, None{}, t))) == _ : Maybe<&2, Bk.Def>}
-      edit.out(rest, Nm.Trie.set(Bk.Def, j, None{}, t), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Edits.names(rest), k), o))
+      edit.out(rest, Nm.Trie.set(Bk.Def, j, None{}, t), k, Bop.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Edits.names(rest), k), o))
 
 def edits.same(es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: {Nm.Trie.get(Bk.Def, k, t) == Nm.Trie.get(Bk.Def, k, Fx.Defs.of(ds)) : Maybe<&2, Bk.Def>}) ->
   {Nm.Trie.get(Bk.Def, k, Eg.Types.edit(es, t)) == Nm.Trie.get(Bk.Def, k, Fx.Defs.of(Inc.Book.apply_deltas.go(es, ds))) : Maybe<&2, Bk.Def>}:
@@ -170,7 +171,7 @@ def types.in(js: List<&2, List<&2, Word(8n)>>, +t: Fg.Defs(), +u: Fg.Defs(), +k:
       K.ff({Nm.Trie.get(Bk.Def, k, t) == Nm.Trie.get(Bk.Def, k, u) : D()}, i)
     case Con{+j, +rest}:
       +b = Eg.Def.same(Nm.Trie.get(Bk.Def, j, t), Nm.Trie.get(Bk.Def, j, u))
-      Fg.same.con(Bk.Def, Sd.Name.is_eq(j, k), j, rest, t, u, k, {==}, i, Sm.defs.eq(Nm.Trie.get(Bk.Def, j, t), Nm.Trie.get(Bk.Def, j, u), K.and.l(b, Eg.Types.same(rest, t, u), s)),
+      Fg.same.con(Bk.Def, Sd.Name.is_eq(j, k), j, rest, t, u, k, {==}, i, Sm.defs.eq(Nm.Trie.get(Bk.Def, j, t), Nm.Trie.get(Bk.Def, j, u), Kt.and.l(b, Eg.Types.same(rest, t, u), s)),
         x => types.in(rest, t, u, k, x, K.and.r(b, Eg.Types.same(rest, t, u), s)))
 
 def move.if(b: Bool, +m: Mv.Move, +h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>, +e: {Eg.Names.has(Mv.Move.names(m, Op.run(h, n)), k) == b : Bool}, +s: {Eg.Types.same(Mv.Move.names(m, Op.run(h, n)), Eg.Engine.types(Op.run(h, n)), Mv.Move.types(m, Op.run(h, n))) == True{} : Bool}) ->
@@ -200,9 +201,9 @@ def renew.out(js: List<&2, List<&2, Word(8n)>>, +t: Nm.Trie<Bk.Def>, +ls: Nm.Tri
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Np.get.other(Fx.Link, k, j, Fx.Link.may(Nm.Trie.get(Bk.Def, j, t)), ls, Np.name.sym(j, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))) :
+      %Np.get.other(Fx.Link, k, j, Fx.Link.may(Nm.Trie.get(Bk.Def, j, t)), ls, Np.name.sym(j, k, Bop.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))) :
         {Nm.Trie.get(Fx.Link, k, Eg.Links.renew(rest, t, Nm.Trie.set(Fx.Link, j, Fx.Link.may(Nm.Trie.get(Bk.Def, j, t)), ls))) == _ : Maybe<&2, Fx.Link>}
-      renew.out(rest, t, Nm.Trie.set(Fx.Link, j, Fx.Link.may(Nm.Trie.get(Bk.Def, j, t)), ls), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))
+      renew.out(rest, t, Nm.Trie.set(Fx.Link, j, Fx.Link.may(Nm.Trie.get(Bk.Def, j, t)), ls), k, Bop.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), o))
 
 # once the link of k is right, it stays right
 def renew.right.if(b: Bool, +j: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>, +ls: Nm.Trie<Fx.Link>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Nm.Trie.get(Fx.Link, k, ls) == Fx.Link.may(Nm.Trie.get(Bk.Def, k, t)) : Maybe<&2, Fx.Link>}) ->

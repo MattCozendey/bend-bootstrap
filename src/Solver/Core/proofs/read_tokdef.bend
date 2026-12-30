@@ -25,6 +25,8 @@ import ./read_stack.bend as Ss
 import ./read_token.bend as Rt
 import ./read_tokname.bend as Tn
 import ./read_tokmore.bend as Tm
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # A def
 # =====
@@ -44,32 +46,32 @@ def put_full(m: St.M, +dn: Nat, +k: U32, -x: S.Def, f: P.Full(S.Def, dn, St.Worl
     case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
       P.with_full(S.Def, dn, defs, k, x, f)
 
-def room_more(+q: Nat, +fl: {Nu.fits(32n, q) == True{} : Bool}, h: {U32.is_lt(U.U(q), R.DEFS()) == True{} : Bool}) -> {Nu.fits(32n, 1n+q) == True{} : Bool}:
+def room_more(+q: Nat, +fl: Bo.True(Nu.fits(32n, q)), h: Bo.True(U32.is_lt(U.U(q), R.DEFS()))) -> Bo.True(Nu.fits(32n, 1n+q)):
   Equal.trans(Bool, Nu.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), Nu.fits(32n, 1n+q), Q.below.top(q, fl)), Q.lt.trans(U.U(q), R.DEFS(), 4294967295, h, {==}))
 
-type Put<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -d: Nat> is Data:
+type Put<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -d: Nat> is Data:
   Put{ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m)}
 
-def as_put(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -d: Nat, b: Ar.Both<St.Ok<Rr.Cx(N, ds, d), w, m>, Rr.Plain(m)>) -> Put<N, ds, w, m, d>:
+def as_put(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -d: Nat, b: Ar.Both<St.Ok<Rr.Cx(N, ds, d), w, m>, Rr.Plain(m)>) -> Put<N, ds, w, m, d>:
   match b:
     case Ar.Both{ok, pl}:
       Put{ok, pl}
 
-def tm_solid(-N: Mg.Names, no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Ss.Tm<N, w, t, T>) -> {Mg.Term.below(T, 0n) == True{} : Bool}:
+def tm_solid(-N: Mg.Names, no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Ss.Tm<N, w, t, T>) -> Bo.True(Mg.Term.below(T, 0n)):
   match p:
     case Ss.Tm{p, o}:
       Si.old(N, no, w, t, T, p, o)
 
-def env_put(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, p: Put<N, ds, w, m, d>, tb: Rn.Tb<n, l, N, dn>, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m))),
-  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, fi: Rr.Firsts<N, w>, sd: Fr.Solid(ds), kn: Rt.KnOk(kp, N, w)) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>:
+def env_put(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, p: Put<N, ds, w, m, d>, tb: Rn.Tb<n, l, N, dn>, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m))),
+  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds))), fi: Rr.Firsts<N, w>, sd: Fr.Solid(ds), kn: Rt.KnOk(kp, N, w)) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>:
   match p:
     case Put{ok, pl}:
       Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}
 
-def put_ok(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: {Mg.Names.has(N, k) == True{} : Bool}, g: {Mg.Names.get(N, k) == K : Mg.Name},
-  pt: Ss.Tm<N, w, t, T>, pb: Ss.Tm<N, w, b, v>, ct: {S.Ref.is_closed(t) == True{} : Bool}, cb: {S.Ref.is_closed(b) == True{} : Bool},
-  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, pl: Rr.Plain(m), lt: {U32.is_lt(count, R.DEFS()) == True{} : Bool}) ->
+def put_ok(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
+  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: Bo.True(Mg.Names.has(N, k)), g: {Mg.Names.get(N, k) == K : Mg.Name},
+  pt: Ss.Tm<N, w, t, T>, pb: Ss.Tm<N, w, b, v>, ct: Bo.True(S.Ref.is_closed(t)), cb: Bo.True(S.Ref.is_closed(b)),
+  ec: {count == U.U(List.length(&2, Bk.Def, ds)) : U32}, fl: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds))), pl: Rr.Plain(m), lt: Bo.True(U32.is_lt(count, R.DEFS()))) ->
   Put<N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), d>:
   match pt pb:
     case Ss.Tm{pt, nt} Ss.Tm{pb, nb}:
@@ -79,24 +81,24 @@ def put_ok(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM
       %Equal.sym(U32, count, c0, ec) : Put<N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, Dx(_, t, b, o)), d>
       %fl_pick(o) : Put<N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), c0), t, b, _}), d>
       as_put(N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), c0), t, b, Bool.pick(U32, o, 1, 0)}), d,
-        Rk.ok_def(N, ds, w, d, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), pl, k, t, b, o, T, v, hk, pt, pb, ct, cb, nt, nb, (%ec : {U32.is_lt(_, R.DEFS()) == True{} : Bool}; lt), fl))
+        Rk.ok_def(N, ds, w, d, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), pl, k, t, b, o, T, v, hk, pt, pb, ct, cb, nt, nb, (%ec : Bo.True(U32.is_lt(_, R.DEFS())); lt), fl))
 
-def put_env(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: {Mg.Names.has(N, k) == True{} : Bool}, g: {Mg.Names.get(N, k) == K : Mg.Name},
-  +pt: Ss.Tm<N, w, t, T>, +pb: Ss.Tm<N, w, b, v>, ct: {S.Ref.is_closed(t) == True{} : Bool}, cb: {S.Ref.is_closed(b) == True{} : Bool},
-  hs: {Mg.Name.below(K, 0n) == True{} : Bool}, hv: {Mg.Term.below(v, 0n) == True{} : Bool}, +lt: {U32.is_lt(count, R.DEFS()) == True{} : Bool}, e: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
+def put_env(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
+  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: Bo.True(Mg.Names.has(N, k)), g: {Mg.Names.get(N, k) == K : Mg.Name},
+  +pt: Ss.Tm<N, w, t, T>, +pb: Ss.Tm<N, w, b, v>, ct: Bo.True(S.Ref.is_closed(t)), cb: Bo.True(S.Ref.is_closed(b)),
+  hs: Bo.True(Mg.Name.below(K, 0n)), hv: Bo.True(Mg.Term.below(v, 0n)), +lt: Bo.True(U32.is_lt(count, R.DEFS())), e: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
   Rt.Env<N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), n, l, U32.inc(count), d, dn, kp>:
   match e:
     case Rt.Env{ok, tb, fd, +pl, +ec, +fl, fi, sd, kn}:
       env_put(N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), n, l, U32.inc(count), d, dn, kp,
-        put_ok(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, pt, pb, ct, cb, ec, fl, pl, lt), tb, put_full(m, dn, k, Dx(count, t, b, o), fd),
+        put_ok(N, ds, w, m, n, l, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, pt, pb, ct, cb, ec, fl, pl, lt), tb, put_full(m, dn, k, Dx(count, t, b, o), fd),
         (%Equal.sym(U32, count, U.U(List.length(&2, Bk.Def, ds)), ec) : {U32.inc(_) == U.U(1n+List.length(&2, Bk.Def, ds)) : U32}; Rn.inc_u(List.length(&2, Bk.Def, ds))),
-        room_more(List.length(&2, Bk.Def, ds), fl, (%ec : {U32.is_lt(_, R.DEFS()) == True{} : Bool}; lt)), fi,
+        room_more(List.length(&2, Bk.Def, ds), fl, (%ec : Bo.True(U32.is_lt(_, R.DEFS())); lt)), fi,
         Rd.and_both(Mg.Name.below(K, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(ds)), hs, Rd.and_both(Mg.Term.below(v, 0n), Fr.Book.solid(ds), hv, sd)), kn)
 
-def def_on(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  c1: Bool, c2: Bool, c3: Bool, +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: {Mg.Names.has(N, k) == True{} : Bool}, g: {Mg.Names.get(N, k) == K : Mg.Name},
-  pt: Ss.Tm<N, w, t, T>, +pb: Ss.Tm<N, w, b, v>, hs: {Mg.Name.below(K, 0n) == True{} : Bool}, ct: {S.Ref.is_closed(t) == c1 : Bool}, cb: {S.Ref.is_closed(b) == c2 : Bool}, lt: {U32.is_lt(count, R.DEFS()) == c3 : Bool}) ->
+def def_on(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
+  c1: Bool, c2: Bool, c3: Bool, +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: Bo.True(Mg.Names.has(N, k)), g: {Mg.Names.get(N, k) == K : Mg.Name},
+  pt: Ss.Tm<N, w, t, T>, +pb: Ss.Tm<N, w, b, v>, hs: Bo.True(Mg.Name.below(K, 0n)), ct: {S.Ref.is_closed(t) == c1 : Bool}, cb: {S.Ref.is_closed(b) == c2 : Bool}, lt: {U32.is_lt(count, R.DEFS()) == c3 : Bool}) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Reader.def(R.Named{Da.na(n), k}, Bool.and(Bool.and(c1, c2), c3), St.st(m), Ar.arr(U32, order), count, Nil{}, Ss.Fl(o), b, t), d, dn, kp>:
   match c1 c2 c3:
     case False{} _ _:
@@ -112,27 +114,27 @@ def def_on(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM
       +no = Lb.names_ok(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en))
       Rt.Tk.on{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}, {==},
         Rt.On{N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, x), n, l, [0], P.With(U32, order, count, k), U32.inc(count), {==},
-          put_env(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, pt, pb, ct, cb, hs, tm_solid(N, no, w, b, v, pb), lt, en),
+          put_env(N, ds, w, m, n, l, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, pt, pb, ct, cb, hs, tm_solid(N, no, w, b, v, pb), lt, en),
           Ar.Both{{==}, Ar.Both{{==}, {==}}}}}
 
-def def_two(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: {Mg.Names.has(N, k) == True{} : Bool}, g: {Mg.Names.get(N, k) == K : Mg.Name},
-  hs: {Mg.Name.below(K, 0n) == True{} : Bool}, pb: Ss.Tm<N, w, b, v>, y: Tm.Two<Ss.Tm<N, w, t, T>, Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, [0], N, ds, w, l)>) ->
+def def_two(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
+  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: Bo.True(Mg.Names.has(N, k)), g: {Mg.Names.get(N, k) == K : Mg.Name},
+  hs: Bo.True(Mg.Name.below(K, 0n)), pb: Ss.Tm<N, w, b, v>, y: Tm.Two<Ss.Tm<N, w, t, T>, Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, [0], N, ds, w, l)>) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Reader.def(R.Named{Da.na(n), k}, Bool.and(Bool.and(S.Ref.is_closed(t), S.Ref.is_closed(b)), U32.is_lt(count, R.DEFS())), St.st(m), Ar.arr(U32, order), count, Nil{}, Ss.Fl(o), b, t), d, dn, kp>:
   match y:
     case Tm.Two{pt, s}:
       def_on(N, ds, w, m, n, l, order, count, d, dn, kp, en, S.Ref.is_closed(t), S.Ref.is_closed(b), U32.is_lt(count, R.DEFS()), k, K, t, b, o, T, v, hk, g, pt, pb, hs, {==}, {==}, {==})
 
-def def_one(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: {Mg.Names.has(N, k) == True{} : Bool}, g: {Mg.Names.get(N, k) == K : Mg.Name},
-  hs: {Mg.Name.below(K, 0n) == True{} : Bool}, y: Tm.Two<Ss.Tm<N, w, b, v>, Ss.Top<Con{t, [0]}, x => Ss.Tm<N, w, x, T>, r => Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, r, N, ds, w, l)>>) ->
+def def_one(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
+  +k: U32, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, hk: Bo.True(Mg.Names.has(N, k)), g: {Mg.Names.get(N, k) == K : Mg.Name},
+  hs: Bo.True(Mg.Name.below(K, 0n)), y: Tm.Two<Ss.Tm<N, w, b, v>, Ss.Top<Con{t, [0]}, x => Ss.Tm<N, w, x, T>, r => Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, r, N, ds, w, l)>>) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Reader.def(R.Named{Da.na(n), k}, Bool.and(Bool.and(S.Ref.is_closed(t), S.Ref.is_closed(b)), U32.is_lt(count, R.DEFS())), St.st(m), Ar.arr(U32, order), count, Nil{}, Ss.Fl(o), b, t), d, dn, kp>:
   match y:
     case Tm.Two{pb, z}:
       def_two(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, hs, pb, Tm.un_top(x => Ss.Tm<N, w, x, T>, r => Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, r, N, ds, w, l), t, [0], z))
 
-def named_def(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term,
-  hs: {Mg.Name.below(K, 0n) == True{} : Bool}, x: Tn.Nd<ds, w, m, l, count, d, dn, kp, K, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.defs{ds}, Nil{}}}}, Con{b, Con{t, [0]}}, r>) ->
+def named_def(-r: R.Named, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term,
+  hs: Bo.True(Mg.Name.below(K, 0n)), x: Tn.Nd<ds, w, m, l, count, d, dn, kp, K, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.defs{ds}, Nil{}}}}, Con{b, Con{t, [0]}}, r>) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Reader.closed(r, Bool.and(S.Ref.is_closed(t), S.Ref.is_closed(b)), St.st(m), Ar.arr(U32, order), count, Nil{}, Ss.Fl(o), b, t), d, dn, kp>:
   match x:
     case Tn.Nd.no{+n, eq, z}:
@@ -142,7 +144,7 @@ def named_def(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.
       def_one(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, K, t, b, o, T, v, h, g, hs,
         Tm.un_top(x => Ss.Tm<N, w, x, v>, r => Ss.Top<r, x => Ss.Tm<N, w, x, T>, r => Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, r, N, ds, w, l)>, b, Con{t, [0]}, sk))
 
-def t_defs(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_defs(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.defs(its), R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.defs(u), u => R.Token.of(12n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
@@ -158,7 +160,7 @@ def t_defs(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM
 
 # the parts of a def are on the stack
 
-def t_def(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_def(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.def(its), R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
   Rt.pop_case(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.def(u), u => R.Token.of(13n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),

@@ -693,7 +693,7 @@ def branch(+xs: List<&2, C.As>, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.E
   R.trans(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), Nat.add(Co.Cost(xs, z), r), r, Co.Cost(ws, z),
     R.block(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Co.Cost(xs, z), r, p,
       S.end(fx, e, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Vals(st, base)), 0n), k, Vals(st1, base), put(ls, t, S.V(H.W64(h1, l1))), s)),
-    R.wide(fx, Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), w, Co.Cost(ws, z), r, Co.Cost(ws, z), q, Co.add.r(j, w), K.le.refl(Co.Cost(ws, z))))
+    R.wide(fx, Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), w, Co.Cost(ws, z), r, Co.Cost(ws, z), q, K.le.right(j, w), K.le.refl(Co.Cost(ws, z))))
 
 def if.run(m: Maybe<&2, Mc>, c: Bool, +a: List<&2, Fr>, +b: List<&2, Fr>, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat,
   +q: {Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st, hi, lo), Fr.exec(b, st, hi, lo)) == m : Maybe<&2, Mc>}, eq: {Then.mc(m, st1 => h => l => Fr.exec(rest, st1, h, l)) == Some{m2} : Maybe<&2, Mc>},

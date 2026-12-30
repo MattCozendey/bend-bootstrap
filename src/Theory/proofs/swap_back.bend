@@ -124,8 +124,30 @@ def data.pair(-rs: List<&2, Sw.Rule>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -x2
     case Paired{+a2, +b2, +e, sa, sb}: (%Equal.sym(Bk.Term, x2, Bk.Term.Tup{q, a2, b2}, e) : {Ev.Term.is_data(_) == True{} : Bool}; K.and.i(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Term.is_data(a2)), Ev.Term.is_data(b2), data.part(q, rs, a, a2, sa, K.and.l(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Term.is_data(a)), Ev.Term.is_data(b), h), fa), fb(b2, sb, K.and.r(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Term.is_data(a)), Ev.Term.is_data(b), h))))
 
 # data goes to data
+def data.goal(z: Bk.Term, b: Bool) -> Type:
+  @-rs0: List<&2, Sw.Rule> -> @-x20: Bk.Term -> Sw.Swap<rs0, z, x20> -> {b == True{} : Bool} -> {Ev.Term.is_data(x20) == True{} : Bool}
+
+def data.on_pair(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
+  iha: data.goal(a, Ev.Term.is_data(a)), ihb: data.goal(b, Ev.Term.is_data(b))) ->
+  data.goal(Bk.Term.Tup{q, a, b}, Ev.Term.is_data(Bk.Term.Tup{q, a, b})):
+  rs0 => x20 => w0 => h0 => data.pair(rs0, q, a, b, x20, tup(rs0, Bk.Term.Tup{q, a, b}, x20, w0, q, a, b, {==}), h0, (z2 => sa => ha => iha(rs0, z2, sa, ha)), (z2 => sb => hb => ihb(rs0, z2, sb, hb)))
+
+def data.on_other(+z: Bk.Term) -> data.goal(z, False{}):
+  rs0 => x20 => _ => h0 => K.ff({Ev.Term.is_data(x20) == True{} : Bool}, h0)
+
+def data.on_lab(+k: List<&2, Word(8n)>) -> data.goal(Bk.Term.Lab{k}, True{}):
+  rs0 => x20 => w0 => _ => (%Equal.sym(Bk.Term, x20, Bk.Term.Lab{k}, lab(rs0, Bk.Term.Lab{k}, x20, w0, k, {==})) : {Ev.Term.is_data(_) == True{} : Bool}; {==})
+
+def data.on_rfl(u: Unit) -> data.goal(Bk.Term.Rfl{}, True{}):
+  rs0 => x20 => w0 => _ => (%Equal.sym(Bk.Term, x20, Bk.Term.Rfl{}, rfl(rs0, Bk.Term.Rfl{}, x20, w0, Unit{}, {==})) : {Ev.Term.is_data(_) == True{} : Bool}; {==})
+
 def data(-rs: List<&2, Sw.Rule>, x: Bk.Term, -x2: Bk.Term, w: Sw.Swap<rs, x, x2>, h: {Ev.Term.is_data(x) == True{} : Bool}) -> {Ev.Term.is_data(x2) == True{} : Bool}:
-  Vt.term.data_ind(~Bool, ~Ev.Term.is_data, ~_ => False{}, ~z => b => (@-rs0: List<&2, Sw.Rule> -> @-x20: Bk.Term -> Sw.Swap<rs0, z, x20> -> {b == True{} : Bool} -> {Ev.Term.is_data(x20) == True{} : Bool}), ~+z => rs0 => x20 => _ => h0 => K.ff({Ev.Term.is_data(x20) == True{} : Bool}, h0), ~{==}, ~+q => +a => +b => iha => ihb => rs0 => x20 => w0 => h0 => data.pair(rs0, q, a, b, x20, tup(rs0, Bk.Term.Tup{q, a, b}, x20, w0, q, a, b, {==}), h0, (z2 => sa => ha => iha(rs0, z2, sa, ha)), (z2 => sb => hb => ihb(rs0, z2, sb, hb))), ~+k => rs0 => x20 => w0 => _ => (%Equal.sym(Bk.Term, x20, Bk.Term.Lab{k}, lab(rs0, Bk.Term.Lab{k}, x20, w0, k, {==})) : {Ev.Term.is_data(_) == True{} : Bool}; {==}), ~rs0 => x20 => w0 => _ => (%Equal.sym(Bk.Term, x20, Bk.Term.Rfl{}, rfl(rs0, Bk.Term.Rfl{}, x20, w0, Unit{}, {==})) : {Ev.Term.is_data(_) == True{} : Bool}; {==}), x)(rs, x2, w, h)
+  Vt.term.data_ind(~Bool, ~Ev.Term.is_data, ~Vt.term.no_data, ~data.goal,
+    ~data.on_other,
+    ~{==},
+    ~data.on_pair,
+    ~data.on_lab,
+    ~data.on_rfl, x)(rs, x2, w, h)
 
 def fits(-rs: List<&2, Sw.Rule>, q: Bk.Quan, +x: Bk.Term, -x2: Bk.Term, w: Sw.Swap<rs, x, x2>, h: {Ev.Quan.fits(q, x) == True{} : Bool}) -> {Ev.Quan.fits(q, x2) == True{} : Bool}:
   match q:

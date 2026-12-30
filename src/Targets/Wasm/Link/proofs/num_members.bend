@@ -303,7 +303,7 @@ def parts.tree(d: Nat, t: Lk.Pages, +n: Nat, +p: Nat, +a: U32, +y: Lk.Layout, +v
 # --------
 
 # the puts of a step are functions of the program, each with a number that fits
-def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.Layout, +es: List<&2, Lk.Edit>, +g2: G.Reg(), +dp: Hs.Deep(deep), +s2: Ol.Small(g2), +r2: Pa.Right(deep, g2, c, v, Pa.New(deep, b, c, v, t, es))) ->
+def step.fine(+deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layout, +v: Lk.Layout, +es: List<&2, Lk.Edit>, +g2: G.Reg(), +s2: Ol.Small(g2), +r2: Pa.Right(deep, g2, c, v, Pa.New(deep, b, c, v, t, es))) ->
   Me.Fines(Given(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c))):
   +x = Pa.New(deep, b, c, v, t, es)
   +tf = Pu.tree.fine(deep, x, U32.to_nat(c), 0n, v, deep, g2, c, 0n, s2, Pa.right.good(deep, g2, c, v, x, r2), Pa.right.sound(deep, g2, c, v, x, r2))
@@ -328,7 +328,7 @@ def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: 
       +rv = Sp.turned(deep, g, n, y, v, t, st, Sp.paged.right(deep, g, l, p))
       +r2 = Pa.new.right(deep, g, b, c, v, t, es, dp, rv, gi, fr, Sp.room.of(St.Count(g2), m, em, few))
       Equal.trans(G.Obj(), Me.Its(Lk.Members.numbers(Given(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c)), Ol.Now(es, ms)), h), Me.Its(Ol.Now(es, ms), h), G.Get(g2, h),
-        Me.numbers.obj(Given(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c)), Ol.Now(es, ms), h, d, step.fine(deep, t, b, c, y, v, es, g2, dp, small.of(g2, m, em, few), r2)),
+        Me.numbers.obj(Given(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c)), Ol.Now(es, ms), h, d, step.fine(deep, t, b, c, y, v, es, g2, small.of(g2, m, em, few), r2)),
         Ol.old.obj(es, g, ms, h, d, gi, small.of(g, n, en, so), fr, oo))
 
 # The place of a function among the parts

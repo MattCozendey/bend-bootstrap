@@ -143,7 +143,7 @@ def guard.if(b: Bool, +u: Nt.Num, +w: Fl.Val, +a: Fl.Atom, +nd: Dr.Node, +so: Dr
     case False{}:
       Unit{}
 
-def ent.built(-e0: Dr.Ent, -at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v)) -> R.Built(at, nd, R.Cx.env(x), env, v):
+def ent.built(-at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v)) -> R.Built(at, nd, R.Cx.env(x), env, v):
   (_, h1) = h
   (b, _) = h1
   b
@@ -165,7 +165,7 @@ def guard.ent(e0: Dr.Ent, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: L
       %Equal.sym(Maybe<&2, Fl.Atom>, at, Some{a}, qa) : R.Guard.is(Fl.Atom.val(env, a), u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{_, nd, Dr.Sort.num{u}, up})))
       Ki.sig.use(Fl.Val, w => R.P2({Fl.Atom.val(env, a) == Some{w} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), w), v)),
         R.Guard.is(Fl.Atom.val(env, a), u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{Some{a}, nd, Dr.Sort.num{u}, up}))),
-        built.at(a, nd, x, env, v, ent.built(e0, Some{a}, nd, so, up, x, i, env, r, v, k2)),
+        built.at(a, nd, x, env, v, ent.built(Some{a}, nd, so, up, x, i, env, r, v, k2)),
         w => p => Ki.p2.use({Fl.Atom.val(env, a) == Some{w} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), w), v),
           R.Guard.is(Fl.Atom.val(env, a), u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{Some{a}, nd, Dr.Sort.num{u}, up}))), p,
           e => d => (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{w}, e) : R.Guard.is(_, u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{Some{a}, nd, Dr.Sort.num{u}, up})));

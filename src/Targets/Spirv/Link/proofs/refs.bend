@@ -1,9 +1,12 @@
 import Base
+import ../../../../Shared/proofs/double.bend as Dou
+import ../../../shared/proofs/word.bend as Wp
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
@@ -21,23 +24,12 @@ import ./frames.bend as Fr
 # Pointer shift arithmetic: Low8(a) >> 2 == At(a)
 # -----------------------------------------------
 
-def fits.u32.nat(+n: Nat) -> {Nt.Nat.fits(n) == N.fits(32n, n) : Bool}:
-  %Equal.sym(U32, U32.from_nat(n), Gr.U(n), N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == N.fits(32n, n) : Bool}
-  {==}
-
 def fits8.fits(+a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}:
   %Q.times2.out(2n, a) : {N.fits(32n, _) == True{} : Bool}
   %Q.times2.out(1n, a) : {N.fits(32n, Nat.double(_)) == True{} : Bool}
   %Q.times2.out(0n, a) : {N.fits(32n, Nat.double(Nat.double(_))) == True{} : Bool}
   Equal.trans(Bool, N.fits(32n, Nat.double(Nat.double(Nat.double(a)))), Nt.Nat.fits8(a), True{},
-    Equal.sym(Bool, Nt.Nat.fits8(a), N.fits(32n, Nat.double(Nat.double(Nat.double(a)))), fits.u32.nat(Nat.double(Nat.double(Nat.double(a))))), h)
-
-def op.fit.true(+b: Bool, +w: Nt.Wd, +v: Nt.Wd, h: {Nt.Op.fit(b, w) == Some{v} : Maybe<&2, Nt.Wd>}) -> {b == True{} : Bool}:
-  match b h:
-    case True{} _:
-      {==}
-    case False{} h0:
-      K.none.some(Nt.Wd, {False{} == True{} : Bool}, v, h0)
+    Equal.sym(Bool, Nt.Nat.fits8(a), N.fits(32n, Nat.double(Nat.double(Nat.double(a)))), Wp.nat.fits.eq(Nat.double(Nat.double(Nat.double(a))))), h)
 
 def half.double(x: Nat) -> {Q.half(Nat.double(x)) == x : Nat}:
   match x:
@@ -65,13 +57,6 @@ def low8.right2(+a: Nat, +h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) ->
     Nu.right(2n, Q.times2(3n, a), h),
     Equal.cong(Nat, U32, x => Gr.U(x), Q.halved(2n, Q.times2(3n, a)), Nat.double(a), halved2.times2_3(a)))
 
-def double.add(a: Nat, +i: Nat) -> {Nat.double(Nat.add(a, i)) == Nat.add(Nat.double(a), Nat.double(i)) : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, x => 2n+x, Nat.double(Nat.add(p, i)), Nat.add(Nat.double(p), Nat.double(i)), double.add(p, i))
-
 # LAW: (Low8(a) >> 2) + (i << 1) == At(a + i)
 def cell.addr(+a: Nat, +i: Nat, +h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) ->
   {U32.add(O.Right(Cd.Low8(a), 2n), O.Left(U32.from_nat(i), 1n)) == St.At(Nat.add(a, i)) : U32}:
@@ -79,7 +64,7 @@ def cell.addr(+a: Nat, +i: Nat, +h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bo
   %Equal.sym(U32, St.At(a), Gr.U(Nat.double(a)), St.at.u(a)) : {U32.add(_, St.At(i)) == St.At(Nat.add(a, i)) : U32}
   %Equal.sym(U32, St.At(i), Gr.U(Nat.double(i)), St.at.u(i)) : {U32.add(Gr.U(Nat.double(a)), _) == St.At(Nat.add(a, i)) : U32}
   %Equal.sym(U32, St.At(Nat.add(a, i)), Gr.U(Nat.double(Nat.add(a, i))), St.at.u(Nat.add(a, i))) : {U32.add(Gr.U(Nat.double(a)), Gr.U(Nat.double(i))) == _ : U32}
-  %Equal.sym(Nat, Nat.double(Nat.add(a, i)), Nat.add(Nat.double(a), Nat.double(i)), double.add(a, i)) :
+  %Equal.sym(Nat, Nat.double(Nat.add(a, i)), Nat.add(Nat.double(a), Nat.double(i)), Dou.double.add(a, i)) :
     {U32.add(Gr.U(Nat.double(a)), Gr.U(Nat.double(i))) == Gr.U(_) : U32}
   Equal.sym(U32, Gr.U(Nat.add(Nat.double(a), Nat.double(i))), U32.add(Gr.U(Nat.double(a)), Gr.U(Nat.double(i))), Gr.nat(Nat.double(a), Nat.double(i)))
 
@@ -135,18 +120,18 @@ def buf.in.slot(+m: Mm.Buffers, +b: U32, +q: Nat, +k: Nat,
   +fq: {N.fits(16n, q) == True{} : Bool},
   +ltq: Li.Le(1n+k, Q.times2(13n, q))) ->
   K.P2(W.In(m, b, St.At(k)), W.In(m, b, U32.add(St.At(k), 1))):
-  +f30q = Fr.fits.times2(14n, 16n, q, fq)
+  +f30q = Dou.fits.times2(14n, 16n, q, fq)
   +f32q = Nu.small(30n, Q.times2(14n, q), {==}, f30q)
   +le0 : Li.Le(1n+Nat.double(k), Q.times2(14n, q)) =
     (%Q.times2.out(13n, q) : Li.Le(1n+Nat.double(k), _);
-     %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Fr.dbl.add(k)) : Li.Le(1n+_, Nat.double(Q.times2(13n, q)));
-     %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), Nat.add(Q.times2(13n, q), Q.times2(13n, q)), Fr.dbl.add(Q.times2(13n, q))) : Li.Le(1n+Nat.add(k, k), _);
+     %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Q.twice(k)) : Li.Le(1n+_, Nat.double(Q.times2(13n, q)));
+     %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), Nat.add(Q.times2(13n, q), Q.times2(13n, q)), Q.twice(Q.times2(13n, q))) : Li.Le(1n+Nat.add(k, k), _);
      Li.le([k, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}],
        Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ltq, (ltq, Unit{})), {==}))
   +le1 : Li.Le(2n+Nat.double(k), Q.times2(14n, q)) =
     (%Q.times2.out(13n, q) : Li.Le(2n+Nat.double(k), _);
-     %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Fr.dbl.add(k)) : Li.Le(2n+_, Nat.double(Q.times2(13n, q)));
-     %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), Nat.add(Q.times2(13n, q), Q.times2(13n, q)), Fr.dbl.add(Q.times2(13n, q))) : Li.Le(2n+Nat.add(k, k), _);
+     %Equal.sym(Nat, Nat.double(k), Nat.add(k, k), Q.twice(k)) : Li.Le(2n+_, Nat.double(Q.times2(13n, q)));
+     %Equal.sym(Nat, Nat.double(Q.times2(13n, q)), Nat.add(Q.times2(13n, q), Q.times2(13n, q)), Q.twice(Q.times2(13n, q))) : Li.Le(2n+Nat.add(k, k), _);
      Li.le([k, Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}],
        Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ltq, (ltq, Unit{})), {==}))
   +f30_0 = N.fits.le(30n, Nat.double(k), Q.times2(14n, q), Li.le([Nat.double(k), Q.times2(14n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (le0, Unit{}), {==}), f30q)
@@ -178,16 +163,16 @@ def buf.can(+m: Mm.Buffers, +b: U32, +q: Nat, +k: Nat, +lo: U32, +hi: U32,
 
 def words.put.below(ws: List<&2, Nt.Wd>, +m: Mm.Buffers, +b: U32, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat,
   +p: W.Put(m, b, St.At(k), l0, h0, m2), +hk: {N.fits(31n, k) == True{} : Bool},
-  +hf: {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, ws), i)) == True{} : Bool},
+  +hf: {N.fits(31n, Nat.add(Nv.Wds.length(ws), i)) == True{} : Bool},
   +hlt: Li.Le(1n+k, i), h: St.Words(ws, n, m, b, i)) -> St.Words(ws, n, m2, b, i):
   match ws h:
     case Nil{} _:
       Unit{}
     case Con{+w, +rest} Tuple{x, more}:
-      +hi = N.fits.le(31n, i, 1n+Nat.add(List.length(&2, Nt.Wd, rest), i),
-        Li.le([i, List.length(&2, Nt.Wd, rest)], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==}), hf)
+      +hi = N.fits.le(31n, i, 1n+Nat.add(Nv.Wds.length(rest), i),
+        Li.le([i, Nv.Wds.length(rest)], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==}), hf)
       +hne = Equal.trans(Bool, Nat.is_eq(i, k), Nat.is_eq(k, i), False{}, Q.neq.sym(i, k), K.lt.ne(k, i, K.le.lt(k, i, hlt)))
-      +hf2 = {(%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+i), 1n+Nat.add(List.length(&2, Nt.Wd, rest), i), K.add.succ(List.length(&2, Nt.Wd, rest), i)) : {N.fits(31n, _) == True{} : Bool}; hf) : {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, rest), 1n+i)) == True{} : Bool}}
+      +hf2 = {(%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(31n, _) == True{} : Bool}; hf) : {N.fits(31n, Nat.add(Nv.Wds.length(rest), 1n+i)) == True{} : Bool}}
       (St.word.put.at(m, b, k, l0, h0, m2, n, w, i, p, hk, hi, hne, x),
        words.put.below(rest, m, b, k, l0, h0, m2, n, 1n+i, p, hk, hf2, K.le.succ(1n+k, i, hlt), more))
 
@@ -203,7 +188,7 @@ def words.put.set.go(ws: List<&2, Nt.Wd>, k: Nat, +m: Mm.Buffers, +b: U32, +q: N
   +f31q: {N.fits(31n, Q.times2(13n, q)) == True{} : Bool},
   +hfk: {N.fits(31n, Nat.add(k, i)) == True{} : Bool},
   +hki: Li.Le(1n+Nat.add(k, i), Q.times2(13n, q)),
-  +hf: {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, ws), i)) == True{} : Bool},
+  +hf: {N.fits(31n, Nat.add(Nv.Wds.length(ws), i)) == True{} : Bool},
   hr: Re.Is(n, w, l0, h0), h: St.Words(ws, n, m, b, i)) -> St.Words(Nt.Wds.set(ws, k, w), n, m2, b, i):
   match ws k h:
     case Nil{} 0n _:
@@ -219,14 +204,14 @@ def words.put.set.go(ws: List<&2, Nt.Wd>, k: Nat, +m: Mm.Buffers, +b: U32, +q: N
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : Li.Le(1n+_, Q.times2(13n, q)); hki),
          N.fits.le(31n, 1n+i, Q.times2(13n, q), hi_lt, f31q), hr, Unit{}))
     case Con{_, +rest} 0n Tuple{_, more}:
-      +hf2 = {(%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+i), 1n+Nat.add(List.length(&2, Nt.Wd, rest), i), K.add.succ(List.length(&2, Nt.Wd, rest), i)) : {N.fits(31n, _) == True{} : Bool}; hf) : {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, rest), 1n+i)) == True{} : Bool}}
+      +hf2 = {(%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(31n, _) == True{} : Bool}; hf) : {N.fits(31n, Nat.add(Nv.Wds.length(rest), 1n+i)) == True{} : Bool}}
       ((l0, (h0, (hr, W.puts.there(m, b, St.At(i), l0, h0, m2, St.at.ne.next(i, hfk), p)))),
        words.put.below(rest, m, b, i, l0, h0, m2, n, 1n+i, p, hfk, hf2, K.le.refl(1n+i), more))
     case Con{+v, +rest} 1n++j Tuple{x, more}:
       +hi = N.fits.le(31n, i, 1n+Nat.add(j, i), Li.le([i, j], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==}), hfk)
       +hne = K.lt.ne(i, 1n+Nat.add(j, i), K.le.lt(i, 1n+Nat.add(j, i), Li.le([i, j], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==})))
       +ek = K.add.succ(j, i)
-      +hf2 = {(%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+i), 1n+Nat.add(List.length(&2, Nt.Wd, rest), i), K.add.succ(List.length(&2, Nt.Wd, rest), i)) : {N.fits(31n, _) == True{} : Bool}; hf) : {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, rest), 1n+i)) == True{} : Bool}}
+      +hf2 = {(%Equal.sym(Nat, Nat.add(Nv.Wds.length(rest), 1n+i), 1n+Nat.add(Nv.Wds.length(rest), i), K.add.succ(Nv.Wds.length(rest), i)) : {N.fits(31n, _) == True{} : Bool}; hf) : {N.fits(31n, Nat.add(Nv.Wds.length(rest), 1n+i)) == True{} : Bool}}
       (St.word.put.at(m, b, 1n+Nat.add(j, i), l0, h0, m2, n, v, i, p, hfk, hi, hne, x),
        words.put.set.go(rest, j, m, b, q, l0, h0, m2, n, w, 1n+i,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : W.Put(m, b, St.At(_), l0, h0, m2); p),
@@ -242,9 +227,9 @@ def words.put.set(ws: List<&2, Nt.Wd>, +k: Nat, +m: Mm.Buffers, +b: U32, +q: Nat
   +sz: {W.Size(m2, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
   +fq: {N.fits(16n, q) == True{} : Bool},
   +hki: Li.Le(1n+Nat.add(k, i), Q.times2(13n, q)),
-  +hf: {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, ws), i)) == True{} : Bool},
+  +hf: {N.fits(31n, Nat.add(Nv.Wds.length(ws), i)) == True{} : Bool},
   hr: Re.Is(n, w, l0, h0), h: St.Words(ws, n, m, b, i)) -> St.Words(Nt.Wds.set(ws, k, w), n, m2, b, i):
-  +f29q = Fr.fits.times2(13n, 16n, q, fq)
+  +f29q = Dou.fits.times2(13n, 16n, q, fq)
   +f31q = {N.fits.more(29n, 2n, Q.times2(13n, q), f29q) : {N.fits(31n, Q.times2(13n, q)) == True{} : Bool}}
   +hfk = N.fits.le(31n, Nat.add(k, i), Q.times2(13n, q), Li.le([Nat.add(k, i), Q.times2(13n, q)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hki, Unit{}), {==}), f31q)
   words.put.set.go(ws, k, m, b, q, l0, h0, m2, n, w, i, p, sz, fq, f31q, hfk, hki, hf, hr, h)

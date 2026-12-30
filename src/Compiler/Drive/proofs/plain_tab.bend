@@ -31,7 +31,7 @@ def Plain(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +n: Nat, g: Maybe<&2, Dr.Ent
 
 # the last entry, which Ents.plain reads first
 def last(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat) -> {Tn.Tree.nat.get(~Dr.Ent, es, Nat.sub(p, 0n)) == Tn.Tree.nat.get(~Dr.Ent, es, p) : Maybe<&2, Dr.Ent>}:
-  Equal.cong(Nat, Maybe<&2, Dr.Ent>, z => Tn.Tree.nat.get(~Dr.Ent, es, z), Nat.sub(p, 0n), p, K.sub.zero(p))
+  Equal.cong(Nat, Maybe<&2, Dr.Ent>, z => Tn.Tree.nat.get(~Dr.Ent, es, z), Nat.sub(p, 0n), p, Wk.sub.zero(p))
 
 def IhR(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat) -> Type:
   @+j: Nat -> @+k: R.True(D.Ents.are_right(es, p, j)) -> R.True(D.Ents.are_right(Dr.Ents.plain(es, p, j), p, j))

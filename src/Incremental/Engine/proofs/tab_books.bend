@@ -2,6 +2,7 @@
 # ================================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
@@ -145,7 +146,7 @@ def map.got.ok(~val: Bk.Def -> Bk.Def, ~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>,
 def none.after(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), o: St.Out(Sp.Book.names(ds, ks), k)) -> St.Out(ks, k):
   match ds:
     case Nil{}: o
-    case Con{Bk.Def{+j, _, _, _}, +rest}: none.after(rest, ks, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o))
+    case Con{Bk.Def{+j, _, _, _}, +rest}: none.after(rest, ks, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o))
 
 def map.none.get(~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>,
   ~nil: @+k: Name() -> {Nm.Trie.get(Bk.Def, k, of(Nil{})) == None{} : M()},
@@ -155,8 +156,8 @@ def map.none.get(~of: List<&2, Bk.Def> -> Nm.Trie<Bk.Def>,
     case Nil{}: nil(k)
     case Con{Bk.Def{+j, +t, +v, +b}, +rest}:
       Equal.trans(M(), Nm.Trie.get(Bk.Def, k, of(Con{Bk.Def{j, t, v, b}, rest})), Nm.Trie.get(Bk.Def, k, of(rest)), None{},
-        other(Bk.Def{j, t, v, b}, rest, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)),
-        map.none.get(~of, ~nil, ~other, rest, ks, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)))
+        other(Bk.Def{j, t, v, b}, rest, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)),
+        map.none.get(~of, ~nil, ~other, rest, ks, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)))
 
 def agree.if(b: Bool, +j: Name(), +rest: List<&2, Name()>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, a: Sp.Books.agree(Con{j, rest}, ds, es),
   next: St.In(rest, k) -> Sp.Books.agree(rest, ds, es) -> {El.Book.get(ds, k) == El.Book.get(es, k) : Maybe<Bk.Def>}) -> {El.Book.get(ds, k) == El.Book.get(es, k) : Maybe<Bk.Def>}:

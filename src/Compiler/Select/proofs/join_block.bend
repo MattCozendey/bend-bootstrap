@@ -23,45 +23,24 @@ import ./join_end.bend as En
 import ./join_base.bend as Ba
 import ./walk_val.bend as W
 import ./walk_wrong.bend as Wr
-import ./walk_flow.bend as Wf
 import ./join_walk.bend as Wk
 import ./join_facts.bend as Fa
 import ./join_after.bend as Af
 import ./join_next.bend as Ne
 import ./join_code.bend as Co
+import ../../Flow/proofs/view.bend as Fv
 
 # A size
 # ------
 
 # what follows the values of a block does not count
 def snoc.end(j: Fl.Val, +x: Fl.Val, hl: {Nat.is_eq(0n, Fl.Val.length(j)) == True{} : Bool}) -> {Fl.Val.con{x, Fl.Val.nil{}} == Fl.Val.snoc(j, x) : Fl.Val}:
-  match j:
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.con{x, Fl.Val.nil{}} == Fl.Val.snoc(j, x) : Fl.Val}, hl)
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Fv.val.at.f(12n, Data, j,
+    it => {Fl.Val.con{x, Fl.Val.nil{}} == Fl.Val.snoc(it, x) : Fl.Val},
+    it => {Fl.Val.snoc(it, x) == Fl.Val.snoc(it, x) : Fl.Val},
+    it => result => @hl: {Nat.is_eq(0n, Fl.Val.length(it)) == True{} : Bool} -> result,
+    _ => hl => {==}, {==},
+    head => rest => hl => K.ff({Fl.Val.con{x, Fl.Val.nil{}} == Fl.Val.snoc(Fl.Val.con{head, rest}, x) : Fl.Val}, hl))(hl)
 
 def bind.same(m: E.Mv(), +c: Fl.Code, +v0: Fl.Val, +v1: Fl.Val, +j: Fl.Val, +F: Y.Frs(), +hl: {Nat.is_eq(0n, Fl.Val.length(j)) == True{} : Bool}) -> {Fl.Step.bind(m, c, Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F) == Fl.Step.bind(m, c, Fl.Val.con{v0, Fl.Val.con{v1, j}}, F) : Fl.Step}:
   match m:
@@ -78,7 +57,7 @@ def if.same(b: Bool, +bs: Rn.Bs(), +a: Fl.State, +d: Fl.State, h: {Fl.State.step
     case False{}:
       {==}
 
-def size.same(+p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +u: Nat, +k: Nt.Fn, +c1: Fl.Code, +v0: Fl.Val, +v1: Fl.Val, +j: Fl.Val, +F: Y.Frs(), +hl: {Nat.is_eq(0n, Fl.Val.length(j)) == True{} : Bool}) -> {Fl.State.step(Js.Raw(p), Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}) == Fl.State.step(Js.Raw(p), Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}) : Fl.Step}:
+def size.same(+p: Fs.Prog, +h: Nt.Home, +f: Nt.Fn, +u: Nat, +v0: Fl.Val, +v1: Fl.Val, +j: Fl.Val, +F: Y.Frs(), +hl: {Nat.is_eq(0n, Fl.Val.length(j)) == True{} : Bool}) -> {Fl.State.step(Js.Raw(p), Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}) == Fl.State.step(Js.Raw(p), Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}) : Fl.Step}:
   if.same(Fl.Val.is_term(v1), Js.Raw(p), Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}, bind.same(Fl.Val.norm(v1), Sl.Code.only(2n, Sl.Name.leaf(), 1n, Sl.Code.both(2n, Fl.Atom.imm{Fl.Val.u32{1}}, 4n), Sl.Code.only(2n, Sl.Name.node(), 2n, Fl.Code.push{Nt.Home.fn(h, u), [Sl.Loc(4n), Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(0n), Sl.Loc(3n)]}}, Fl.Code.stuck{})), v0, v1, j, F, hl))
 
 def wrong.like(+p: Fs.Prog, +a: Fl.State, +d: Fl.State, +s: {Fl.State.step(Js.Raw(p), a) == Fl.State.step(Js.Raw(p), d) : Fl.Step}, w: Rn.Wrong(p, Fl.Step.next{a})) -> Rn.Wrong(p, Fl.Step.next{d}):
@@ -101,7 +80,7 @@ def size.of(m: E.Mv(), +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +u: N
       base
     case Some{+x}:
       %snoc.end(j, x, hl) : Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F), Ba.At(Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, _}}, F))
-      Af.like(p, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}, Ba.At(Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.con{x, Fl.Val.nil{}}}}, F), size.same(p, ok, h, f, u, k, c1, v0, v1, j, F, hl), {==},
+      Af.like(p, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}, Ba.At(Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.con{x, Fl.Val.nil{}}}}, F), size.same(p, h, f, u, v0, v1, j, F, hl), {==},
         size.end(p, ok, v0, v1, x, F, Wk.sz.st(f, Nt.Home.fn(h, u), v1, v0, F), t1, Ne.is.u32(x, Ne.size.go(v1, x, Wk.size.of(Fl.Val.depth(v1), x, qs))), Wk.size(v1, Js.Raw(p), f, Nt.Home.fn(h, u), k, v0, F, x, fd1, fd2, qs)))
 
 def size.or(b: Bool, +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +u: Nat, +k: Nt.Fn, +c1: Fl.Code, +v0: Fl.Val, +v1: Fl.Val, +j: Fl.Val, +F: Y.Frs(), +hl: {Nat.is_eq(0n, Fl.Val.length(j)) == True{} : Bool}, +fd1: Fa.Found(p, f, Fl.Way.run{}, 2n, Sl.Code.size(f, Nt.Home.fn(h, u))), +fd2: Fa.Found(p, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Sl.Code.sized(k)), +hb: {Fl.Val.is_term(v1) == b : Bool}, base: Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F), Ba.At(c1, Fl.Val.con{v0, Fl.Val.con{v1, j}}, F))) -> Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, Fl.Val.con{v0, Fl.Val.con{v1, j}}, F)):
@@ -109,7 +88,7 @@ def size.or(b: Bool, +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +u: Nat
     case True{}:
       Rn.new.do(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F), Fl.State{Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}, {==}, hb, size.of(Fl.Val.size(v1), p, ok, h, f, u, k, c1, v0, v1, j, F, hl, fd1, fd2, hb, {==}, base))
     case False{}:
-      Inl{wrong.like(p, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}, size.same(p, ok, h, f, u, k, c1, v0, v1, j, F, hl), Wr.size.array(v1, Js.Raw(p), f, Nt.Home.fn(h, u), f, v0, F, hb))}
+      Inl{wrong.like(p, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.nil{}}}, F}, Fl.State{Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F}, size.same(p, h, f, u, v0, v1, j, F, hl), Wr.size.array(v1, Js.Raw(p), f, Nt.Home.fn(h, u), f, v0, F, hb))}
 
 def size.at(+p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +u: Nat, +k: Nt.Fn, +c1: Fl.Code, +v0: Fl.Val, +v1: Fl.Val, +j: Fl.Val, +F: Y.Frs(), +hl: {Nat.is_eq(0n, Fl.Val.length(j)) == True{} : Bool}, +fd1: Fa.Found(p, f, Fl.Way.run{}, 2n, Sl.Code.size(f, Nt.Home.fn(h, u))), +fd2: Fa.Found(p, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Sl.Code.sized(k)), base: Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F), Ba.At(c1, Fl.Val.con{v0, Fl.Val.con{v1, j}}, F))) -> Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), Fl.Val.con{v0, Fl.Val.con{v1, j}}, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, Fl.Val.con{v0, Fl.Val.con{v1, j}}, F)):
   size.or(Fl.Val.is_term(v1), p, ok, h, f, u, k, c1, v0, v1, j, F, hl, fd1, fd2, {==}, base)

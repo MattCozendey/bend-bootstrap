@@ -14,9 +14,7 @@ import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
 import ../words.bend as Wo
-import ../../../../../Shared/proofs/u32.bend as Uu
 import ../../../../../Shared/proofs/eight.bend as Ei
-import ../../../../../Shared/proofs/bits.bend as Bi
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
@@ -343,7 +341,7 @@ def view.nan(+s: Bool, +t: Nat, +f: Nat, +ht: {255n == t : Nat}, +hf: Ne.Fits(23
   }
 
 def most(+k: Nat, +t: Nat, e: {8n == k : Nat}, h: Ne.Fits(8n, t)) -> Li.Le(1n+t, Q.times2(k, 1n)):
-  %Bi.mul.one(1n+t) : Li.Le(_, Q.times2(k, 1n))
+  %Li.mul.one(1n+t) : Li.Le(_, Q.times2(k, 1n))
   Su.mul.le(k, t, 1n, (%e : Ne.Fits(_, t); h))
 
 def view.high(z: Bool, +s: Bool, +t: Nat, +f: Nat, +ht: {255n == t : Nat}, +hf: Ne.Fits(23n, f), +e: {Nat.is_eq(f, 0n) == z : Bool}) -> View<X(s, Cl.Size(t, f))>:

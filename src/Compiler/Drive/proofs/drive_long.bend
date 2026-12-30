@@ -14,6 +14,7 @@ import ../impl.bend as Dr
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_kit.bend as Tk
+import ../../Flow/proofs/view.bend as Fv
 
 # Lists
 # -----
@@ -90,33 +91,12 @@ def after.norm(t: Maybe<&2, Fl.Val>, +env: Fl.Val, +env0: Fl.Val, m: T.Longer(en
       Unit{}
 
 def after.rfl(v: Fl.Val, -env: Fl.Val, -env0: Fl.Val, m: T.Longer(env0, env)) -> After(Fl.Step.rfl(v, Fl.State{Fl.Code.stuck{}, env, Nil{}}), env0):
-  match v:
-    case Fl.Val.rfl{}:
-      m
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
+  Fv.val.at.f(1n, Data, v,
+    it => After(Fl.Step.rfl(it, Fl.State{Fl.Code.stuck{}, env, Nil{}}), env0),
+    _ => Unit,
+    _ => result => result,
+    _ => Unit{}, {==},
+    m)
 
 def bind.after(b: Dr.Bind, +env: Fl.Val, +env0: Fl.Val, +m: T.Longer(env0, env)) -> After(Fl.State.step(Nil{}, Fl.State{Dr.Bind.code(b, Fl.Code.stuck{}), env, Nil{}}), env0):
   match b:

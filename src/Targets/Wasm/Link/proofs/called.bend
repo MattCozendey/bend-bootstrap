@@ -15,7 +15,6 @@ import ../../../../Program/impl.bend as Pg
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../shared/proofs/run.bend as R
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/memstep.bend as Ms
 import ../../shared/proofs/calls.bend as Ca
 import ./nums.bend as Nu
@@ -130,7 +129,7 @@ def frames.same(+x: Nat, +d: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(x, d) == True{
   K.le.trans(Nat.add(x, 1n+c), Nat.add(d, 1n+c), m, (%K.add.comm(1n+c, x) : {Nat.is_le(_, Nat.add(d, 1n+c)) == True{} : Bool}; %K.add.comm(1n+c, d) : {Nat.is_le(Nat.add(1n+c, x), _) == True{} : Bool}; K.le.mono(1n+c, x, d, h) : {Nat.is_le(Nat.add(x, 1n+c), Nat.add(d, 1n+c)) == True{} : Bool}), g)
 
 def frames.few(+x: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(Nat.add(x, 2n+c), m) == True{} : Bool}) -> {Nat.is_le(2n+c, m) == True{} : Bool}:
-  K.le.trans(2n+c, Nat.add(x, 2n+c), m, Co.add.r(x, 2n+c), h)
+  K.le.trans(2n+c, Nat.add(x, 2n+c), m, K.le.right(x, 2n+c), h)
 
 # A tail call
 # -----------

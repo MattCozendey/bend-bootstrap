@@ -3,8 +3,8 @@
 
 import Base
 import ../../../Shared/proofs/numop.bend as Num
-import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./rel.bend as R
@@ -97,39 +97,6 @@ def word.inj(n: Nat, v: Word(n), w: Word(n), +h: {Word.to_nat(n, v) == Word.to_n
             {WCon{b, t} == WCon{b, _} : Word(1n+p)}
           {==}
 
-# Functions
-# ---------
-
-def side.eq(s: Nt.Side, t: Nt.Side, h: R.True(Nt.Side.is_eq(s, t))) -> {s == t : Nt.Side}:
-  match s t:
-    case Nt.Side.call{} Nt.Side.call{}: {==}
-    case Nt.Side.call{} Nt.Side.value{}: K.ff({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
-    case Nt.Side.call{} Nt.Side.tree{}: K.ff({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
-    case Nt.Side.value{} Nt.Side.call{}: K.ff({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
-    case Nt.Side.value{} Nt.Side.value{}: {==}
-    case Nt.Side.value{} Nt.Side.tree{}: K.ff({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.call{}: K.ff({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.value{}: K.ff({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.tree{}: {==}
-
-def fn.eq(f: Nt.Fn, g: Nt.Fn, +h: R.True(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}:
-  match f g:
-    case Nt.Fn.def{+s, +k, +i} Nt.Fn.def{+t, +j, +l}:
-      +a = Nt.Side.is_eq(s, t)
-      +b = Sd.Name.is_eq(k, j)
-      +c = Nat.is_eq(i, l)
-      %side.eq(s, t, K.and.l(a, b, K.and.l(Bool.and(a, b), c, h))) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{_, j, l} : Nt.Fn}
-      %K.name.eq(k, j, K.and.r(a, b, K.and.l(Bool.and(a, b), c, h))) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{s, _, l} : Nt.Fn}
-      %N.eq.nat(i, l, K.and.r(Bool.and(a, b), c, h)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{s, k, _} : Nt.Fn}
-      {==}
-    case Nt.Fn.rt{+i} Nt.Fn.rt{+j}:
-      %N.eq.nat(i, j, h) : {Nt.Fn.rt{i} == Nt.Fn.rt{_} : Nt.Fn}
-      {==}
-    case Nt.Fn.def{+s, +k, +i} Nt.Fn.rt{+j}:
-      K.ff({Nt.Fn.def{s, k, i} == Nt.Fn.rt{j} : Nt.Fn}, h)
-    case Nt.Fn.rt{+i} Nt.Fn.def{+t, +j, +l}:
-      K.ff({Nt.Fn.rt{i} == Nt.Fn.def{t, j, l} : Nt.Fn}, h)
-
 # Constants
 # ---------
 
@@ -175,12 +142,12 @@ def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : F
       Vf.val.at(11n, vs, u => Dr.Val.is_eq(Fl.Val.fun{f, u}, b), u => {Fl.Val.fun{f, u} == b : Fl.Val}, h, {==},
         h0 => Vf.val.at(9n, b, b0 => Dr.Val.is_eq(Fl.Val.fun{f, Fl.Val.nil{}}, b0), b0 => {Fl.Val.fun{f, Fl.Val.nil{}} == b0 : Fl.Val}, h0, {==},
           g => us => h1 => Vf.val.at(11n, us, u => Dr.Val.is_eq(Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Val.fun{g, u}), u => {Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, u} : Fl.Val}, h1, {==},
-            h2 => Equal.cong(Nt.Fn, Fl.Val, z => Fl.Val.fun{z, Fl.Val.nil{}}, f, g, fn.eq(f, g, h2)))))
+            h2 => Equal.cong(Nt.Fn, Fl.Val, z => Fl.Val.fun{z, Fl.Val.nil{}}, f, g, Same.fn.eq(f, g, h2)))))
     case Fl.Val.exp{+f, +vs}:
       Vf.val.at(11n, vs, u => Dr.Val.is_eq(Fl.Val.exp{f, u}, b), u => {Fl.Val.exp{f, u} == b : Fl.Val}, h, {==},
         h0 => Vf.val.at(10n, b, b0 => Dr.Val.is_eq(Fl.Val.exp{f, Fl.Val.nil{}}, b0), b0 => {Fl.Val.exp{f, Fl.Val.nil{}} == b0 : Fl.Val}, h0, {==},
           g => us => h1 => Vf.val.at(11n, us, u => Dr.Val.is_eq(Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Val.exp{g, u}), u => {Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, u} : Fl.Val}, h1, {==},
-            h2 => Equal.cong(Nt.Fn, Fl.Val, z => Fl.Val.exp{z, Fl.Val.nil{}}, f, g, fn.eq(f, g, h2)))))
+            h2 => Equal.cong(Nt.Fn, Fl.Val, z => Fl.Val.exp{z, Fl.Val.nil{}}, f, g, Same.fn.eq(f, g, h2)))))
     case Fl.Val.tup{+q, +x, +y}:
       K.ff({Fl.Val.tup{q, x, y} == b : Fl.Val}, h)
     case Fl.Val.odd{+k}:

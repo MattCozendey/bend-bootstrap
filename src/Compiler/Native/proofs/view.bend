@@ -12,6 +12,10 @@ import ../impl.bend as Nt
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/view_pick.bend as P
 
+# Local slots and native register banks both count words.
+def Wds.length(xs: List<&2, Nt.Wd>) -> Nat:
+  List.length(&2, Nt.Wd, xs)
+
 # =========================================================================
 # 1. Nt.Cell (6 constructors)
 # 0:ctor 1:pair 2:con 3:fun 4:exp 5:frame

@@ -9,6 +9,7 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
 import ./top_data.bend as Da
+import ./ctx.bend as Ctx
 
 # What the last check read
 # ========================
@@ -16,9 +17,9 @@ import ./top_data.bend as Da
 # The command R gives back the core as it was: it only reads the log and the defs.
 
 type Same<-log: Lf.Leaf<U32>, -defs: Lf.Leaf<S.Def>, -r: C.Reads> is Data:
-  Same{l: List<&2, Word(8n)>, e: {r == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l} : C.Reads}}
+  Same{l: Ctx.Name(), e: {r == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l} : C.Reads}}
 
-def key(+log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +i: U32, +count: U32, +open: Bool, +l: List<&2, Word(8n)>) ->
+def key(+log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +i: U32, +count: U32, +open: Bool, +l: Ctx.Name()) ->
   {C.Reads.key(Array.get(U32, Ar.arr(U32, log), i), Ar.arr(S.Def, defs), count, open, l)
     == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), C.Bytes.four(C.Read.of(P.At(U32, log, i), P.At(S.Def, defs, U32.shrn(P.At(U32, log, i), 1n)), count, open), l)} : C.Reads}:
   +k = P.At(U32, log, i)
@@ -29,7 +30,7 @@ def key(+log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +i: U32, +count: U32, +open: 
     {C.Reads.def(_, Ar.arr(U32, log), k, count, open, l) == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), C.Bytes.four(C.Read.of(k, x, count, open), l)} : C.Reads}
   {==}
 
-def add(n: Nat, +log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +count: U32, +open: Bool, +l: List<&2, Word(8n)>) ->
+def add(n: Nat, +log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +count: U32, +open: Bool, +l: Ctx.Name()) ->
   Same<log, defs, C.Reads.add(n, count, open, C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l})>:
   match n:
     case 0n:

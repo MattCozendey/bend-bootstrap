@@ -9,6 +9,7 @@ import ../../Program/impl.bend as Pg
 import ../../Solver/spec.bend as Sv
 import ../rewrites.bend as Rw
 import ./typed_data.bend as TD
+import ./swap_subst.bend as SS
 import ./swap_run.bend as SN
 import ./quans.bend as QN
 import ./run_live.bend as RL
@@ -87,47 +88,6 @@ def bytes.go(-t: Bk.Term, s: Rt.Bytes<t>, h: {K.Maybe.is(List<&2, Word(8n)>, Pg.
 def bytes(t: Bk.Term, h: {K.Maybe.is(List<&2, Word(8n)>, Pg.Program.unbytes(t)) == True{} : Bool}) -> {Sv.Term.is_plain(t) == True{} : Bool}:
   bytes.go(t, Rt.bytes(t), h)
 
-def refl(-rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Swap<rs, t, t>:
-  match t:
-    case Bk.Term.Var{+z0}:
-      Sw.Swap.var{z0, {==}, {==}}
-    case Bk.Term.Ref{+z0}:
-      Sw.Swap.ref{z0, {==}, {==}}
-    case Bk.Term.Ann{+z0, +z1}:
-      Sw.Swap.ann{z0, z0, z1, z1, refl(rs, z0), {==}, {==}}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      Sw.Swap.lett{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
-    case Bk.Term.Typ{+z0}:
-      Sw.Swap.type{Bk.Term.Typ{z0}, Bk.Term.Typ{z0}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Min{+z0, +z1}:
-      Sw.Swap.min{z0, z0, z1, z1, refl(rs, z0), refl(rs, z1), {==}, {==}}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      Sw.Swap.type{Bk.Term.All{z0, z1, z2}, Bk.Term.All{z0, z1, z2}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Lam{+z0, +z1}:
-      Sw.Swap.lam{z0, z1, z1, refl(rs, z1), {==}, {==}}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      Sw.Swap.app{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      Sw.Swap.type{Bk.Term.Sig{z0, z1, z2}, Bk.Term.Sig{z0, z1, z2}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      Sw.Swap.tup{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
-    case Bk.Term.Prj{+z0}:
-      Sw.Swap.prj{z0, z0, refl(rs, z0), {==}, {==}}
-    case Bk.Term.Enu{+z0}:
-      Sw.Swap.type{Bk.Term.Enu{z0}, Bk.Term.Enu{z0}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Lab{+z0}:
-      Sw.Swap.lab{z0, {==}, {==}}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      Sw.Swap.mat{z0, z1, z1, z2, z2, refl(rs, z1), refl(rs, z2), {==}, {==}}
-    case Bk.Term.Efq{}:
-      Sw.Swap.efq{{==}, {==}}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      Sw.Swap.type{Bk.Term.Eql{z0, z1, z2}, Bk.Term.Eql{z0, z1, z2}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Rfl{}:
-      Sw.Swap.rfl{{==}, {==}}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      Sw.Swap.rwt{z0, z0, z1, z1, z2, z2, refl(rs, z0), refl(rs, z2), {==}, {==}}
-
 # Programs
 # --------
 
@@ -174,7 +134,7 @@ def gives(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +t: Bk.Term, -o: List<&2
       runs(es, t, v, o, b, f(v, is_bytes(v, o, b), (n, e)))
 
 def same(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -T: Bk.Term, +t: Bk.Term, +p: TD.TypedD<ds, Nil{}, t, T>, +l: {Cl.Term.is_live(ds, t) == True{} : Bool}, l2: {Cl.Term.is_live(es, t) == True{} : Bool}) -> Sw.Same<ds, rs, es, T, t, t>:
-  Sw.Same{t, TD.ConvD.refl(ds, t), p, p, l, l, l2, refl(rs, t)}
+  Sw.Same{t, TD.ConvD.refl(ds, t), p, p, l, l, l2, SS.refl(rs, t)}
 
 # main at any live quantity runs as main at 1
 def start_nrm(+q: Bk.Quan, +i: List<&2, Word(8n)>, h: {Ev.Quan.live(q) == True{} : Bool}) -> {QN.nrm(Sw.Main.at(q, i)) == QN.nrm(Pg.Program.start(i)) : Bk.Term}:

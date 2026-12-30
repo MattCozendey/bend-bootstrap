@@ -7,6 +7,7 @@
 # (Whole) is data, so a proof can use it at every step.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
@@ -31,7 +32,6 @@ import ./prog_within.bend as W
 import ./step_end.bend as Se
 import ./step_next.bend as Sx
 import ./run_prog_block.bend as Pb
-import ./run_prog_has.bend as Ph
 
 # The program of a book
 # ---------------------
@@ -384,9 +384,9 @@ def ends.later(d: Nat, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, real: N.Real(x), +n:
   h: S.Step.right(Fl.Step.next{s}, p, x, m, t), l: T.Le(N, Nat.add(n, d))) -> Ends(Fl.Step.next{s}, p):
   match d:
     case 0n:
-      late(Ends(Fl.Step.next{s}, p), s, p, x, real, m, t, N, o, T.le.trans(N, n, m, T.le.to(N, Nat.add(n, 0n), n, l, T.add.zero(n)), T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), a)), h)
+      late(Ends(Fl.Step.next{s}, p), s, p, x, real, m, t, N, o, T.le.trans(N, n, m, T.le.to(N, Nat.add(n, 0n), n, l, Kt.add.zero(n)), T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), a)), h)
     case 1n+(+d0):
-      less(Fl.Step.next{s}, m, t, i, h, T.le.trans(N, 1n+Nat.add(n, d0), Nat.add(m, d0), T.le.to(N, Nat.add(n, 1n+d0), 1n+Nat.add(n, d0), l, T.add.succ(n, d0)), T.le.add(1n+n, m, d0, d0, a, T.le.refl(d0))), lt)
+      less(Fl.Step.next{s}, m, t, i, h, T.le.trans(N, 1n+Nat.add(n, d0), Nat.add(m, d0), T.le.to(N, Nat.add(n, 1n+d0), 1n+Nat.add(n, d0), l, Kt.add.succ(n, d0)), T.le.add(1n+n, m, d0, d0, a, T.le.refl(d0))), lt)
 
 # r: a step that is right, where K is after m steps, later than a block of the rank q that
 # started after n steps (side: further on). b: more than the rank q

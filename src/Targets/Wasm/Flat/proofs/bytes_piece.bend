@@ -446,13 +446,6 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
         case True{}:
           wd.const(Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, x), Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), Nil{}), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x), Em.Wd.put(Nt.Wd.arr{ax, sx, kx, True{}}, x), {==}), h)
 
-def no.less(-G: Type, j: Nat, h: {Nat.is_lt(j, 0n) == True{} : Bool}) -> G:
-  match j:
-    case 0n:
-      K.ff(G, h)
-    case 1n+_:
-      K.ff(G, h)
-
 # the offset of one of the first 16 words of a cell
 def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(Em.Eight(i)), 1n) == True{} : Bool}:
   match i:
@@ -489,7 +482,7 @@ def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.
     case 15n:
       {==}
     case 16n++j:
-      no.less({Nat.is_le(Lk.Uleb.room(Em.Eight(16n+j)), 1n) == True{} : Bool}, j, h)
+      K.lt.zero({Nat.is_le(Lk.Uleb.room(Em.Eight(16n+j)), 1n) == True{} : Bool}, j, h)
 
 def none(-G: Type, h: Empty) -> G:
   match h:

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../store.bend as S
@@ -6,12 +7,11 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./kind_view.bend as Kv
 
-
 import ./known_terms.bend as Kt
 
-import ./store_mk.bend as Mk
 import ./read_named.bend as Rn
 import ./part_cut.bend as Pc
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The mark that no check opens an opaque def
 # =========================================
@@ -31,7 +31,7 @@ def Shuts(N: Mg.Names) -> Mg.Names:
     case Con{k, rest}:
       Con{Marked(k), rest}
 
-def marked(k: Mg.Name) -> {Mg.Cut.at(Marked(k), 0n) == True{} : Bool}:
+def marked(k: Mg.Name) -> Bo.True(Mg.Cut.at(Marked(k), 0n)):
   match k:
     case Nil{}:
       {==}
@@ -45,10 +45,10 @@ def marked_at(k: Mg.Name, -i: Nat) -> {Mg.Cut.at(Marked(k), 1n+i) == Mg.Cut.at(k
     case Con{_, _}:
       {==}
 
-def shut_is(-N: Mg.Names, s: Pc.Split<N>) -> {St.Shut(Shuts(N)) == True{} : Bool}:
+def shut_is(-N: Mg.Names, s: Pc.Split<N>) -> Bo.True(St.Shut(Shuts(N))):
   match s:
     case Pc.Split{k0, A, e}:
-      %Equal.sym(Mg.Names, N, Con{k0, A}, e) : {St.Shut(Shuts(_)) == True{} : Bool}
+      %Equal.sym(Mg.Names, N, Con{k0, A}, e) : Bo.True(St.Shut(Shuts(_)))
       marked(k0)
 
 # the cuts are the same
@@ -59,10 +59,10 @@ def cut_go(-N: Mg.Names, s: Pc.Split<N>, -x: U32, q: Pc.Pred<x>) -> {Mg.Names.cu
       %Equal.sym(Nat, U32.to_nat(x), 1n+i, ei) : {Mg.Cut.at(Marked(k0), _) == Mg.Cut.at(k0, _) : Bool}
       marked_at(k0, i)
 
-def cut_shut(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}) -> {Mg.Names.cut(Shuts(N), x) == Mg.Names.cut(N, x) : Bool}:
+def cut_shut(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: Bo.True(Mg.Names.has(N, x))) -> {Mg.Names.cut(Shuts(N), x) == Mg.Names.cut(N, x) : Bool}:
   cut_go(N, s, x, Pc.pred(N, x, h))
 
-def is_open(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}, cu: {Mg.Names.cut(N, x) == False{} : Bool}) -> {Mg.Names.cut(Shuts(N), x) == False{} : Bool}:
+def is_open(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: Bo.True(Mg.Names.has(N, x)), cu: Bo.False(Mg.Names.cut(N, x))) -> Bo.False(Mg.Names.cut(Shuts(N), x)):
   Equal.trans(Bool, Mg.Names.cut(Shuts(N), x), Mg.Names.cut(N, x), False{}, cut_shut(N, s, x, h), cu)
 
 def shut_go(-N: Mg.Names, s: Pc.Split<N>, -x: U32, q: Pc.Pred<x>) -> {Mg.Names.get(Shuts(N), x) == Mg.Names.get(N, x) : Mg.Name}:
@@ -72,7 +72,7 @@ def shut_go(-N: Mg.Names, s: Pc.Split<N>, -x: U32, q: Pc.Pred<x>) -> {Mg.Names.g
       %Equal.sym(Nat, U32.to_nat(x), 1n+i, ei) : {Mg.Names.go(Shuts(Con{k0, A}), _) == Mg.Names.go(Con{k0, A}, _) : Mg.Name}
       {==}
 
-def get_shut(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}) -> {Mg.Names.get(Shuts(N), x) == Mg.Names.get(N, x) : Mg.Name}:
+def get_shut(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: Bo.True(Mg.Names.has(N, x))) -> {Mg.Names.get(Shuts(N), x) == Mg.Names.get(N, x) : Mg.Name}:
   shut_go(N, s, x, Pc.pred(N, x, h))
 
 def len_shut(-N: Mg.Names, s: Pc.Split<N>) -> {List.length(&2, Mg.Name, N) == List.length(&2, Mg.Name, Shuts(N)) : Nat}:
@@ -81,8 +81,8 @@ def len_shut(-N: Mg.Names, s: Pc.Split<N>) -> {List.length(&2, Mg.Name, N) == Li
       %Equal.sym(Mg.Names, N, Con{k0, A}, e) : {List.length(&2, Mg.Name, _) == List.length(&2, Mg.Name, Shuts(_)) : Nat}
       {==}
 
-def has_shut(-N: Mg.Names, s: Pc.Split<N>, -x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}) -> {Mg.Names.has(Shuts(N), x) == True{} : Bool}:
-  %len_shut(N, s) : {Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)) == True{} : Bool}
+def has_shut(-N: Mg.Names, s: Pc.Split<N>, -x: U32, h: Bo.True(Mg.Names.has(N, x))) -> Bo.True(Mg.Names.has(Shuts(N), x)):
+  %len_shut(N, s) : Bo.True(Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)))
   h
 
 def names_shut(-N: Mg.Names, no: St.NamesOk<N>) -> St.NamesOk<Shuts(N)>:
@@ -91,10 +91,10 @@ def names_shut(-N: Mg.Names, no: St.NamesOk<N>) -> St.NamesOk<Shuts(N)>:
       +A = List.append(&2, Mg.Name, Kt.Kt.names(), more)
       St.NamesOk{Marked(k0), more, (%Equal.sym(Mg.Names, N, Con{k0, A}, eq) : {Shuts(_) == Con{Marked(k0), A} : Mg.Names}; {==}), df, so}
 
-def leaf_ok_shut(+k: Nat, -N: Mg.Names, n: Pc.Split<N>, +t: U32, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> {Mg.Leaf.ok(Shuts(N), k, t) == True{} : Bool}:
+def leaf_ok_shut(+k: Nat, -N: Mg.Names, n: Pc.Split<N>, +t: U32, +ok: Bo.True(Mg.Leaf.ok(N, k, t))) -> Bo.True(Mg.Leaf.ok(Shuts(N), k, t)):
   Kv.leaf_ok_map(k, N, Shuts(N), t, ok, h => has_shut(N, n, S.Ref.at(t), h))
 
-def leaf_is_shut(+k: Nat, -N: Mg.Names, n: Pc.Split<N>, +t: U32, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> {Mg.Leaf(N, k, S.Ref.at(t)) == Mg.Leaf(Shuts(N), k, S.Ref.at(t)) : Bk.Term}:
+def leaf_is_shut(+k: Nat, -N: Mg.Names, n: Pc.Split<N>, +t: U32, +ok: Bo.True(Mg.Leaf.ok(N, k, t))) -> {Mg.Leaf(N, k, S.Ref.at(t)) == Mg.Leaf(Shuts(N), k, S.Ref.at(t)) : Bk.Term}:
   Kv.leaf_eq_map(k, N, Shuts(N), t, ok, h => get_shut(N, n, S.Ref.at(t), h))
 
 def labs_shut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -ls: List<&2, Mg.Name>, p: Mg.Labs<N, w, t, ls>) -> Mg.Labs<Shuts(N), w, t, ls>:
@@ -105,7 +105,7 @@ def labs_shut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -ls: List<&2,
       Mg.Labs.more{m, a, b, c, js, in, km, has_shut(N, n, a, na), ne, labs_shut(N, n, w, Mg.Idx(b), js, p),
         (%Equal.sym(Mg.Name, Mg.Names.get(Shuts(N), a), Mg.Names.get(N, a), get_shut(N, n, a, na)) : {ls == Con{_, js} : List<&2, Mg.Name>}; eq)}
 
-def leaf_open(k: Nat, -N: Mg.Names, s: Pc.Split<N>, +t: U32, ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, cu: {Mg.Leaf.cut(N, k, t) == False{} : Bool}) -> {Mg.Leaf.cut(Shuts(N), k, t) == False{} : Bool}:
+def leaf_open(k: Nat, -N: Mg.Names, s: Pc.Split<N>, +t: U32, ok: Bo.True(Mg.Leaf.ok(N, k, t)), cu: Bo.False(Mg.Leaf.cut(N, k, t))) -> Bo.False(Mg.Leaf.cut(Shuts(N), k, t)):
   match k:
     case 0n:
       {==}
@@ -114,18 +114,18 @@ def leaf_open(k: Nat, -N: Mg.Names, s: Pc.Split<N>, +t: U32, ok: {Mg.Leaf.ok(N, 
     case 2n:
       {==}
     case 3n:
-      is_open(N, s, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)), cu)
+      is_open(N, s, S.Ref.at(t), Ktp.and.r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Ktp.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)), cu)
     case 4n+j:
       {==}
 
-def leaf_shut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, Mg.Knd(t), t) == True{} : Bool}, eq: {T == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term}, cu: {Mg.Leaf.cut(N, Mg.Knd(t), t) == False{} : Bool}) -> Mg.Is<Shuts(N), w, t, T>:
+def leaf_shut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, +ok: Bo.True(Mg.Leaf.ok(N, Mg.Knd(t), t)), eq: {T == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term}, cu: Bo.False(Mg.Leaf.cut(N, Mg.Knd(t), t))) -> Mg.Is<Shuts(N), w, t, T>:
   Mg.Is.leaf{f, leaf_ok_shut(Mg.Knd(t), N, n, t, ok), Equal.trans(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), Mg.Leaf(Shuts(N), Mg.Knd(t), S.Ref.at(t)), eq, leaf_is_shut(Mg.Knd(t), N, n, t, ok)), leaf_open(Mg.Knd(t), N, n, t, ok, cu)}
 
 def is_shut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, lt: Pc.Live<t>) -> Mg.Is<Shuts(N), w, t, T>:
   match p lt:
     case Mg.Is.leaf{f, ok, eq, cu} Pc.Live{+u, +e}:
       %e : Mg.Is<Shuts(N), w, _, T>
-      leaf_shut(N, n, w, u, T, (%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.cut(N, Mg.Knd(_), _) == False{} : Bool}; cu))
+      leaf_shut(N, n, w, u, T, (%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), (%Equal.sym(U32, u, t, e) : Bo.True(Mg.Leaf.ok(N, Mg.Knd(_), _)); ok), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq), (%Equal.sym(U32, u, t, e) : Bo.False(Mg.Leaf.cut(N, Mg.Knd(_), _)); cu))
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, px, +eq} Pc.Live{+u, +e}:
       Mg.Is.a{m, a, b, c, X, f, r, is_shut_go(N, no, n, w, a, X, px, Pc.Live{a, {==}}),
         Equal.trans(Bk.Term, T, Mg.Made1(N, Mg.Knd(t), m, a, X), Mg.Made1(Shuts(N), Mg.Knd(t), m, a, X), eq, (%e : {Mg.Made1(N, Mg.Knd(_), m, a, X) == Mg.Made1(Shuts(N), Mg.Knd(_), m, a, X) : Bk.Term}; Rn.made_one(Mg.Knd(u), N, Shuts(N), m, a, X, get_shut(N, n, 5, Rn.has_5(N, no)), get_shut(N, n, 4, Rn.has_4(N, no)))))}

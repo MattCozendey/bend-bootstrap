@@ -6,6 +6,7 @@
 # of another shape (run_spec.bend: run.sane).
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as Sk
 import ../../Code/impl.bend as Cd
@@ -93,7 +94,7 @@ def no.tail(z: Cd.Val, -k: Kd.Form, -kd: List<&2, Cd.Def>, -t: Bool, -u: Cd.Val,
 # -------------------
 
 def list.one(+y: Cd.Val, +z: Cd.Val) -> {W.one(Cd.Val.con{y, z}) == 1n+W.own(Cd.Val.con{y, z}) : Nat}:
-  Equal.cong(Nat, Nat, i => 1n+i, Nat.add(W.own(Cd.Val.con{y, z}), 0n), W.own(Cd.Val.con{y, z}), W.add.zero(W.own(Cd.Val.con{y, z})))
+  Equal.cong(Nat, Nat, i => 1n+i, Nat.add(W.own(Cd.Val.con{y, z}), 0n), W.own(Cd.Val.con{y, z}), Sk.add.zero(W.own(Cd.Val.con{y, z})))
 
 def list.fits(E: D.Env, t: Bool, +y: Cd.Val, +z: Cd.Val, h: R.True(Ks.Val.are_terms(Cd.Val.con{y, z}))) -> R.True(D.Vals.fit(D.Fn.gets(E, Fl.Rt.apply(t)), Cd.Val.con{Cd.Val.con{y, z}, Cd.Val.nil{}})):
   match E t:
@@ -131,18 +132,18 @@ def rest.below(rest: Fl.Val, +t: Bool, +E: D.Env, +fs: List<&2, Fl.Frame>, +zs: 
 # -----
 
 def three.in(+a: Nat, +b: Nat) -> {Nat.add(a, 3n+b) == 3n+Nat.add(a, b) : Nat}:
-  Equal.trans(Nat, Nat.add(a, 3n+b), 1n+Nat.add(a, 2n+b), 3n+Nat.add(a, b), W.add.succ(a, 2n+b), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(a, 2n+b), 2n+Nat.add(a, b), Equal.sym(Nat, 2n+Nat.add(a, b), Nat.add(a, 2n+b), Ca.two.in(a, b))))
+  Equal.trans(Nat, Nat.add(a, 3n+b), 1n+Nat.add(a, 2n+b), 3n+Nat.add(a, b), Sk.add.succ(a, 2n+b), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(a, 2n+b), 2n+Nat.add(a, b), Equal.sym(Nat, 2n+Nat.add(a, b), Nat.add(a, 2n+b), Ca.two.in(a, b))))
 
 # o: the words of the list of the other arguments, which gets a frame; f: those of the frames
 def some.words(+y: Nat, +o: Nat, +f: Nat) -> W.Le(Nat.add(y, 2n+Nat.add(1n+Nat.add(o, 0n), f)), Nat.add(2n+(2n+Nat.add(y, o)), f)):
   W.le.from(Nat.add(y, 3n+Nat.add(Nat.add(o, 0n), f)), 3n+Nat.add(y, Nat.add(Nat.add(o, 0n), f)), 4n+Nat.add(Nat.add(y, o), f), three.in(y, Nat.add(Nat.add(o, 0n), f)),
     W.le.trans(Nat.add(y, Nat.add(Nat.add(o, 0n), f)), Nat.add(Nat.add(y, o), f), 1n+Nat.add(Nat.add(y, o), f),
       W.le.to(Nat.add(y, Nat.add(Nat.add(o, 0n), f)), Nat.add(y, Nat.add(o, f)), Nat.add(Nat.add(y, o), f),
-        W.le.add(y, y, Nat.add(Nat.add(o, 0n), f), Nat.add(o, f), W.le.refl(y), W.le.add(Nat.add(o, 0n), o, f, f, W.le.eq(Nat.add(o, 0n), o, W.add.zero(o)), W.le.refl(f))), Equal.sym(Nat, Nat.add(Nat.add(y, o), f), Nat.add(y, Nat.add(o, f)), W.add.assoc(y, o, f))),
+        W.le.add(y, y, Nat.add(Nat.add(o, 0n), f), Nat.add(o, f), W.le.refl(y), W.le.add(Nat.add(o, 0n), o, f, f, Li.eq.le(Nat.add(o, 0n), o, Sk.add.zero(o)), W.le.refl(f))), Equal.sym(Nat, Nat.add(Nat.add(y, o), f), Nat.add(y, Nat.add(o, f)), Sk.add.assoc(y, o, f))),
       W.le.s(Nat.add(Nat.add(y, o), f), Nat.add(Nat.add(y, o), f), W.le.refl(Nat.add(Nat.add(y, o), f)))))
 
 def none.words(+y: Nat, +o: Nat, +f: Nat) -> W.Le(Nat.add(y, f), Nat.add(2n+(2n+Nat.add(y, o)), f)):
-  W.le.trans(Nat.add(y, f), Nat.add(Nat.add(y, o), f), 4n+Nat.add(Nat.add(y, o), f), W.le.add(y, Nat.add(y, o), f, f, W.le.to(y, Nat.add(o, y), Nat.add(y, o), W.le.more(o, y), W.add.comm(o, y)), W.le.refl(f)), W.le.more(4n, Nat.add(Nat.add(y, o), f)))
+  W.le.trans(Nat.add(y, f), Nat.add(Nat.add(y, o), f), 4n+Nat.add(Nat.add(y, o), f), W.le.add(y, Nat.add(y, o), f, f, W.le.to(y, Nat.add(o, y), Nat.add(y, o), W.le.more(o, y), Sk.add.comm(o, y)), W.le.refl(f)), W.le.more(4n, Nat.add(Nat.add(y, o), f)))
 
 # the first argument y, and the frame with the others, have no more words than the whole list
 def rest.words(zs: Cd.Val, -j: List<&2, Word(8n)>, -t: Bool, +y: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Hands(y, Cd.Step.apply.rest(t, zs, kf)), R.Hands(Cd.Val.con{Cd.Val.lab{j}, Cd.Val.con{y, zs}}, kf)):

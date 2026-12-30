@@ -5,6 +5,8 @@
 # (Dr.Def.part), when the optimizer knows that they are its first ones (Dr.Args.prefix).
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
@@ -87,7 +89,7 @@ def zip.den(ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, lo: Long(u, ys), +kd: List<
 def cell.le(z: Cd.Val, +a: Nat) -> W.Le(Nat.add(a, W.own(z)), Sp.List.words(z, a, W.own(z))):
   match z:
     case Cd.Val.nil{}:
-      W.le.eq(Nat.add(a, 0n), a, W.add.zero(a))
+      Li.eq.le(Nat.add(a, 0n), a, Kt.add.zero(a))
     case Cd.Val.lab{+a0}:
       W.le.more(2n, Nat.add(a, W.own(Cd.Val.lab{a0})))
     case Cd.Val.rfl{}:
@@ -151,7 +153,7 @@ def names.are(+kd: List<&2, Cd.Def>, +u: Nat, +ys: Cd.Val, lo: Long(u, ys)) -> {
   Go.seq.all(1n+u, kd, Con{None{}, D.Rho.of(ys)}, Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(D.Rho.of(ys)), u, long.rho(u, ys, lo)))
 
 def own.next(+n: Nat) -> W.Le(n, 1n+Nat.add(n, 0n)):
-  W.le.s(n, Nat.add(n, 0n), W.le.eq(n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, W.add.zero(n))))
+  W.le.s(n, Nat.add(n, 0n), Li.eq.le(n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n))))
 
 def one.own(z: Cd.Val) -> W.Le(W.own(z), W.one(z)):
   match z:

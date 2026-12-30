@@ -157,22 +157,11 @@ def Built(xs: Atoms(), +env: Os.Env(), +r: Nat) -> Nat:
     case Con{x, rest}:
       Nat.add(Nat.add(Nat.add(14n, Nat.mul(2n, r)), By.Atom.price(x, env, r)), Built(rest, env, r))
 
-def lt.with(i: Nat, n: Nat, +m: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}) -> {Nat.is_lt(i, Nat.add(n, m)) == True{} : Bool}:
-  match i n:
-    case 0n 0n:
-      K.ff({Nat.is_lt(0n, m) == True{} : Bool}, h)
-    case 1n+(+j) 0n:
-      K.ff({Nat.is_lt(1n+j, m) == True{} : Bool}, h)
-    case 0n 1n+_:
-      {==}
-    case 1n+j 1n+p:
-      lt.with(j, p, m, h)
-
 def old.with(x: Cd.Atom, +env: Os.Env(), +more: Os.Env(), h: Pc.Ok(Ws.Atom.is_old(x, Os.size(env)))) -> Pc.Ok(Ws.Atom.is_old(x, Os.size(Os.with(env, more)))):
   match x:
     case Cd.Atom.loc{+i}:
       %Equal.sym(Nat, Os.size(Os.with(env, more)), Nat.add(Os.size(env), Os.size(more)), Os.size.with(env, more)) : {Nat.is_lt(i, _) == True{} : Bool}
-      lt.with(i, Os.size(env), Os.size(more), h)
+      K.lt.add(i, Os.size(env), Os.size(more), h)
     case Cd.Atom.lab{_}:
       {==}
     case Cd.Atom.rfl{}:

@@ -6,9 +6,12 @@
 # same values.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/whole.bend as WN
 import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
@@ -33,7 +36,6 @@ import ./step_end.bend as Se
 import ./turn_input.bend as Ti
 import ./turn_last.bend as Tl
 import ./run_prog_has.bend as Ph
-import ./whole_prim.bend as Wp
 
 # K holds w words at the start of its run
 def first.held(+E: D.Env, -s: Cd.Step, +w: Nat, +c: Nat, +v: Nat, l: W.Le(v, Nat.add(c, w))) -> R.Held(R.Cx{E, s, w, 0n, Nil{}, False{}}, 0n, c, v):
@@ -45,7 +47,7 @@ def first.held(+E: D.Env, -s: Cd.Step, +w: Nat, +c: Nat, +v: Nat, l: W.Le(v, Nat
 def own.with(fd: Bool, +g: Cd.Val) -> {W.own(N.Val.with(fd, g)) == W.own(g) : Nat}:
   match fd:
     case True{}:
-      Wp.vwords.all(g, False{})
+      WN.vwords(g, False{})
     case False{}:
       {==}
 
@@ -60,7 +62,7 @@ def call.begins(+p: Fs.Prog, +E: D.Env, has: S.Has(p, E), +f: Fl.Val, +g: Cd.Val
   Se.step.mk(bs, Fs.Turn.start(Some{f}, i), Fl.Step.app(bs, False{}, f, a, Nil{}), p, call.run(E, g, i), 0n, 8n, Equal.trans(Bool, Fl.Val.is_term(f), Ks.Val.is_term(g), True{}, V.val.term(E, f, g, d), t), {==},
     Ap.app.goes(p, call.run(E, g, i), has, f, a, False{}, Nil{}, g, y, Nil{}, 0n, 8n, Tl.within.ok(f, E, p, h), d, Ti.input(E, i), Ti.bytes.term(i), ({==}, {==}),
       (0n, ((False{}, ({==}, {==})), ({==}, first.held(E, Cd.Step.app(D.Env.defs(E), False{}, g, y, Nil{}), Nat.add(W.own(g), W.own(y)), 0n, Nat.add(W.own(g), Nat.add(W.own(y), 0n)),
-        W.le.add(W.own(g), W.own(g), Nat.add(W.own(y), 0n), W.own(y), W.le.refl(W.own(g)), W.le.eq(Nat.add(W.own(y), 0n), W.own(y), W.add.zero(W.own(y))))))))))
+        W.le.add(W.own(g), W.own(g), Nat.add(W.own(y), 0n), W.own(y), W.le.refl(W.own(g)), Li.eq.le(Nat.add(W.own(y), 0n), W.own(y), Kt.add.zero(W.own(y))))))))))
 
 # The first turn
 # --------------
@@ -137,7 +139,7 @@ def start.pos(+E: D.Env, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> {D.Tp
 
 # the word of the environment, and those of the input
 def start.size(+i: List<&2, Word(8n)>) -> W.Le(Nat.add(W.one(Ti.bytes(i)), 0n), 1n+W.own(Ti.bytes(i))):
-  W.le.eq(Nat.add(W.one(Ti.bytes(i)), 0n), 1n+W.own(Ti.bytes(i)), Equal.trans(Nat, Nat.add(W.one(Ti.bytes(i)), 0n), W.one(Ti.bytes(i)), 1n+W.own(Ti.bytes(i)), W.add.zero(W.one(Ti.bytes(i))), W.one.term(Ti.bytes(i), Ti.bytes.term(i))))
+  Li.eq.le(Nat.add(W.one(Ti.bytes(i)), 0n), 1n+W.own(Ti.bytes(i)), Equal.trans(Nat, Nat.add(W.one(Ti.bytes(i)), 0n), W.one(Ti.bytes(i)), 1n+W.own(Ti.bytes(i)), Kt.add.zero(W.one(Ti.bytes(i))), W.one.term(Ti.bytes(i), Ti.bytes.term(i))))
 
 def start.words(+E: D.Env, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> W.Le(D.Tpl.words(start.tpl(ds), E, start.env(i), Nil{}), 4n+W.own(Ti.bytes(i))):
   +b = {Dr.Body.go{Nv.Book.start(Nv.Sigs.of(ds), Pg.Program.name.main()), [Dr.Sym.nam{0n}], Nil{}, 1n} : Dr.Body}

@@ -140,40 +140,40 @@ def ctor.of(s: Nt.Special, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U
       +n = Pc.Pl.n(p)
       +fl = Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.zero{}, k, 0, Nil{}, n, g0))
       +ee = or.eq(Bool.and(U32.is_eq(hx, 2064), U32.is_eq(lx, 0)), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Is(Nt.Special.zero{}, x), Ct.Lab(x, k), b, Fi.zero(x, n, hx, lx, m, w, v), fl,
-        (%Equal.sym(Tb.Key(), k, Nt.Name.zero(), sy) : {Bool.or(Ct.Is(Nt.Special.zero{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.zero(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
+        (%Equal.sym(Tb.Key(), k, Nt.Name.zero(), sy) : {Bool.or(Ct.Is(Nt.Special.zero{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.zero(x, y, b, (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
       %ee : Sh.Fin(p, Em.Is.ctor(Nt.Special.zero{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
       Pc.frag(p, Em.Is.ctor(Nt.Special.zero{}, k, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{2064, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.or(Bool.and(U32.is_eq(hx, 2064), U32.is_eq(lx, 0)), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)))}, st}, hx, lx, r, {==}, {==})
     case Nt.Special.succ{} sy g0:
       +n = Pc.Pl.n(p)
       +fl = Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.succ{}, k, 0, Nil{}, n, g0))
       +ee = or.eq(Ct.Next(hx, lx), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, k), b, Fi.succ(x, n, hx, lx, m, w, v), fl,
-        (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.succ(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
+        (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.succ(x, y, b, (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
       %ee : Sh.Fin(p, Em.Is.ctor(Nt.Special.succ{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
       Pc.frag(p, Em.Is.ctor(Nt.Special.succ{}, k, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{2064, 1}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 4294967295}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.or(Ct.Next(hx, lx), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)))}, st}, hx, lx, r, {==}, {==})
     case Nt.Special.wnil{} sy g0:
       +n = Pc.Pl.n(p)
       +fl = Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.wnil{}, k, 0, Nil{}, n, g0))
       +ee = or.eq(Bool.and(U32.is_eq(hx, 2320), U32.is_eq(lx, 0)), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, k), b, Fi.wnil(x, n, hx, lx, m, w, v), fl,
-        (%Equal.sym(Tb.Key(), k, Pg.Program.name.wnil(), sy) : {Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.wnil(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
+        (%Equal.sym(Tb.Key(), k, Pg.Program.name.wnil(), sy) : {Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.wnil(x, y, b, (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
       %ee : Sh.Fin(p, Em.Is.ctor(Nt.Special.wnil{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
       Pc.frag(p, Em.Is.ctor(Nt.Special.wnil{}, k, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{2320, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.or(Bool.and(U32.is_eq(hx, 2320), U32.is_eq(lx, 0)), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)))}, st}, hx, lx, r, {==}, {==})
     case Nt.Special.wcon{} sy g0:
       +n = Pc.Pl.n(p)
       +fl = Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.wcon{}, k, 0, Nil{}, n, g0))
       +ee = or.eq(Ra.Range(U32.shrn(hx, 7n), 19, 32), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, k), b, Fi.wcon(x, n, hx, lx, m, w, v), fl,
-        (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.wcon(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
+        (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.wcon(x, y, b, (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
       %ee : Sh.Fin(p, Em.Is.ctor(Nt.Special.wcon{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
       Pc.frag(p, Em.Is.ctor(Nt.Special.wcon{}, k, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 19}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 32}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.or(Ra.Range(U32.shrn(hx, 7n), 19, 32), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)))}, st}, hx, lx, r, {==}, {==})
     case Nt.Special.u32{} sy g0:
       +n = Pc.Pl.n(p)
       +fl = Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.u32{}, k, 0, Nil{}, n, g0))
       +ee = or.eq(U32.is_eq(U32.shrn(hx, 7n), 17), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, k), b, Fi.u32(x, n, hx, lx, m, w, v), fl,
-        (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.u32(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
+        (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, _)) == b : Bool}; Ac.ctor.u32(x, y, b, (%sy : {Nt.Test.run(Nt.Test.ctor{_}, x, y) == Some{b} : Maybe<&2, Bool>}; e))))
       %ee : Sh.Fin(p, Em.Is.ctor(Nt.Special.u32{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
       Pc.frag(p, Em.Is.ctor(Nt.Special.u32{}, k, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 17}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.or(U32.is_eq(U32.shrn(hx, 7n), 17), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)))}, st}, hx, lx, r, {==}, {==})
     case Nt.Special.none{} sy g0:
       +n = Pc.Pl.n(p)
-      +ee = Equal.trans(Bool, U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Lab(x, k), b, Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.none{}, k, 0, Nil{}, n, g0)), Ac.none(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), k, sy, e))
+      +ee = Equal.trans(Bool, U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k)), Ct.Lab(x, k), b, Fi.label(x, n, hx, lx, m, w, v, k, ctor.uk(Nt.Special.none{}, k, 0, Nil{}, n, g0)), Ac.none(x, y, b, k, sy, e))
       %ee : Sh.Fin(p, Em.Is.ctor(Nt.Special.none{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
       Pc.frag(p, Em.Is.ctor(Nt.Special.none{}, k, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k))}, st}, h, l, r, {==}, {==})
 
@@ -184,7 +184,7 @@ def count.none.q(few: Bool, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: 
   match few hq:
     case True{} hq0:
       +n = Pc.Pl.n(p)
-      frag.counts(p, ps, hx, lx, st, h, l, b, q, r, Equal.trans(Bool, U32.is_eq(U32.and(hx, 47), Tg.Count(1n+q)), Ct.Counts(x, 1n+q), b, Fi.counts(x, n, hx, lx, m, w, v, 1n+q, hq0), An.none.some(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), k, says, q, hq0, e)))
+      frag.counts(p, ps, hx, lx, st, h, l, b, q, r, Equal.trans(Bool, U32.is_eq(U32.and(hx, 47), Tg.Count(1n+q)), Ct.Counts(x, 1n+q), b, Fi.counts(x, n, hx, lx, m, w, v, 1n+q, hq0), An.none.some(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), k, says, q, e)))
     case False{} hq0:
       +n = Pc.Pl.n(p)
       frag.count.many(p, ps, hx, lx, st, h, l, b, q, r, Equal.trans(Bool, U321.Lt(hx, lx, 0, 0), False{}, b, Fi.never(hx, lx), An.none.many(x, y, b, n, Se.Whole.ok(n, x, hx, lx, w), k, says, q, hq0, e)))
@@ -236,35 +236,35 @@ def count.of(s: Nt.Special, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.
       count.sp(Nat.is_eq(0n, i), 0n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, {==}, e,
         +e0 => frag.same0(p, ps, hx, lx, st, h, l, b, r, or.eq(U321.Lt(hx, lx, 8192, 0), U32.is_eq(U32.and(hx, 63), 16), Ct.Packed(x), Ct.Plain(x), b, Fi.packed(x, n, hx, lx, m, w, v), Fi.plain(x, n, hx, lx, m, w, v), An.zero.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)))),
         +d0 => +e0 => An.zero.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)),
-        +q => +hq => +dq => +eq => An.zero.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
+        +q => +hq => +dq => +eq => An.zero.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
         +q => +hq => +dq => +eq => An.zero.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.succ{} sy:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w)
       count.sp(Nat.is_eq(1n, i), 1n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, {==}, e,
         +e0 => frag.samek(p, ps, hx, lx, st, h, l, b, 0n, r, or.eq(U321.Lt(hx, lx, 8192, 0), U32.is_eq(U32.and(hx, 47), Tg.Count(1n)), Ct.Packed(x), Ct.Counts(x, 1n), b, Fi.packed(x, n, hx, lx, m, w, v), Fi.counts(x, n, hx, lx, m, w, v, 1n, {==}), An.succ.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)))),
         +d0 => +e0 => An.succ.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)),
-        +q => +hq => +dq => +eq => An.succ.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
+        +q => +hq => +dq => +eq => An.succ.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
         +q => +hq => +dq => +eq => An.succ.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.wnil{} sy:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w)
       count.sp(Nat.is_eq(0n, i), 0n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, {==}, e,
         +e0 => frag.same0(p, ps, hx, lx, st, h, l, b, r, or.eq(U321.Lt(hx, lx, 8192, 0), U32.is_eq(U32.and(hx, 63), 16), Ct.Packed(x), Ct.Plain(x), b, Fi.packed(x, n, hx, lx, m, w, v), Fi.plain(x, n, hx, lx, m, w, v), An.wnil.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)))),
         +d0 => +e0 => An.wnil.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)),
-        +q => +hq => +dq => +eq => An.wnil.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
+        +q => +hq => +dq => +eq => An.wnil.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
         +q => +hq => +dq => +eq => An.wnil.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.wcon{} sy:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w)
       count.sp(Nat.is_eq(2n, i), 2n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, {==}, e,
         +e0 => frag.samek(p, ps, hx, lx, st, h, l, b, 1n, r, or.eq(U321.Lt(hx, lx, 8192, 0), U32.is_eq(U32.and(hx, 47), Tg.Count(2n)), Ct.Packed(x), Ct.Counts(x, 2n), b, Fi.packed(x, n, hx, lx, m, w, v), Fi.counts(x, n, hx, lx, m, w, v, 2n, {==}), An.wcon.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.count{_, 2n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)))),
         +d0 => +e0 => An.wcon.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)),
-        +q => +hq => +dq => +eq => An.wcon.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
+        +q => +hq => +dq => +eq => An.wcon.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
         +q => +hq => +dq => +eq => An.wcon.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.u32{} sy:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w)
       count.sp(Nat.is_eq(1n, i), 1n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, {==}, e,
         +e0 => frag.samek(p, ps, hx, lx, st, h, l, b, 0n, r, or.eq(U321.Lt(hx, lx, 8192, 0), U32.is_eq(U32.and(hx, 47), Tg.Count(1n)), Ct.Packed(x), Ct.Counts(x, 1n), b, Fi.packed(x, n, hx, lx, m, w, v), Fi.counts(x, n, hx, lx, m, w, v, 1n, {==}), An.u32.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)))),
         +d0 => +e0 => An.u32.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.count{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0)),
-        +q => +hq => +dq => +eq => An.u32.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
+        +q => +hq => +dq => +eq => An.u32.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)),
         +q => +hq => +dq => +eq => An.u32.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.count{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.none{} sy:
       count.none(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, sy, e)
@@ -325,8 +325,8 @@ def exact.of(s: Nt.Special, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.
           %ee : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.zero{}, k, 0n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
           Pc.frag(p, Em.Is.exact.if(True{}, Nt.Special.zero{}, k, 0n, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{2064, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{8192, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(n, k), 16), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.and(Bool.or(Bool.and(U32.is_eq(hx, 2064), U32.is_eq(lx, 0)), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k))), Bool.or(U321.Lt(hx, lx, 8192, 0), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(n, k), 16)), U32.is_eq(lx, 0))))}, st}, hx, lx, r, {==}, {==}),
         +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Nt.Name.zero(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.zero.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
-        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Nt.Name.zero(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.zero.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
-        +q => +hq => +dq => +eq => Ae.zero.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
+        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Nt.Name.zero(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.zero.some(x, y, b, n, ok, q, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
+        +q => +hq => +dq => +eq => Ae.zero.many(x, y, b, n, ok, q, hq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.succ{} sy g0:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w); +vs = Ct.seen(x, v)
       exact.sp(Nat.is_eq(1n, i), Nt.Special.succ{}, 1n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, g0, {==}, e,
@@ -335,8 +335,8 @@ def exact.of(s: Nt.Special, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.
             (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, _)), Bool.or(Ct.Packed(x), Ct.Celled(x, _, 1n))) == b : Bool}; Ae.succ.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))))
           %ee : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.succ{}, k, 1n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
           Pc.frag(p, Em.Is.exact.if(True{}, Nt.Special.succ{}, k, 1n, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{2064, 1}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 4294967295}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{8192, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.mask{C.Mask.no_data{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(n, k), Tg.Count(1n)), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.and(Bool.or(Ct.Next(hx, lx), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k))), Bool.or(U321.Lt(hx, lx, 8192, 0), Bool.and(U32.is_eq(U32.and(hx, 4294967215), Em.Hi(Nu.Lab(n, k), Tg.Count(1n))), U32.is_eq(U32.and(lx, 0), 0))))}, st}, hx, lx, r, {==}, {==}),
-        +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.succ.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
-        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.succ.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
+        +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.succ.zero(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
+        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Nt.Name.succ(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.succ.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
         +q => +hq => +dq => +eq => Ae.succ.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.wnil{} sy g0:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w); +vs = Ct.seen(x, v)
@@ -347,8 +347,8 @@ def exact.of(s: Nt.Special, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.
           %ee : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.wnil{}, k, 0n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
           Pc.frag(p, Em.Is.exact.if(True{}, Nt.Special.wnil{}, k, 0n, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{2320, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{8192, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(n, k), 16), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.and(Bool.or(Bool.and(U32.is_eq(hx, 2320), U32.is_eq(lx, 0)), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k))), Bool.or(U321.Lt(hx, lx, 8192, 0), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(n, k), 16)), U32.is_eq(lx, 0))))}, st}, hx, lx, r, {==}, {==}),
         +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wnil(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.wnil.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
-        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wnil(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.wnil.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
-        +q => +hq => +dq => +eq => Ae.wnil.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
+        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wnil(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.wnil.some(x, y, b, n, ok, q, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
+        +q => +hq => +dq => +eq => Ae.wnil.many(x, y, b, n, ok, q, hq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.wcon{} sy g0:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w); +vs = Ct.seen(x, v)
       exact.sp(Nat.is_eq(2n, i), Nt.Special.wcon{}, 2n, i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, g0, {==}, e,
@@ -357,8 +357,8 @@ def exact.of(s: Nt.Special, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.
             (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, _)), Bool.or(Ct.Packed(x), Ct.Celled(x, _, 2n))) == b : Bool}; Ae.wcon.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.exact{_, 2n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))))
           %ee : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.wcon{}, k, 2n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
           Pc.frag(p, Em.Is.exact.if(True{}, Nt.Special.wcon{}, k, 2n, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 19}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 32}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{8192, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.mask{C.Mask.no_data{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(n, k), Tg.Count(2n)), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.and(Bool.or(Ra.Range(U32.shrn(hx, 7n), 19, 32), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k))), Bool.or(U321.Lt(hx, lx, 8192, 0), Bool.and(U32.is_eq(U32.and(hx, 4294967215), Em.Hi(Nu.Lab(n, k), Tg.Count(2n))), U32.is_eq(U32.and(lx, 0), 0))))}, st}, hx, lx, r, {==}, {==}),
-        +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.wcon.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
-        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.wcon.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
+        +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.wcon.zero(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
+        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Pg.Program.name.wcon(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.wcon.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
         +q => +hq => +dq => +eq => Ae.wcon.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.u32{} sy g0:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w); +vs = Ct.seen(x, v)
@@ -368,12 +368,12 @@ def exact.of(s: Nt.Special, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.
             (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, _)), Bool.or(Ct.Packed(x), Ct.Celled(x, _, 1n))) == b : Bool}; Ae.u32.same(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))))
           %ee : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.u32{}, k, 1n, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
           Pc.frag(p, Em.Is.exact.if(True{}, Nt.Special.u32{}, k, 1n, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 17}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.four{Nu.Lab(n, k)}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.i64{8192, 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.mask{C.Mask.no_data{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(n, k), Tg.Count(1n)), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.and(Bool.or(U32.is_eq(U32.shrn(hx, 7n), 17), U32.is_eq(U32.shrn(hx, 7n), Nu.Lab(n, k))), Bool.or(U321.Lt(hx, lx, 8192, 0), Bool.and(U32.is_eq(U32.and(hx, 4294967215), Em.Hi(Nu.Lab(n, k), Tg.Count(1n))), U32.is_eq(U32.and(lx, 0), 0))))}, st}, hx, lx, r, {==}, {==}),
-        +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.u32.zero(x, y, b, n, ok, d0, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
-        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.u32.some(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
+        +d0 => +e0 => (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Ct.Bare(x, _) == b : Bool}; Ae.u32.zero(x, y, b, n, ok, (%sy : {Nt.Test.run(Nt.Test.exact{_, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}; e0))),
+        +q => +hq => +dq => +eq => (%Equal.sym(Tb.Key(), k, Nt.Name.u32(), sy) : {Ct.Celled(x, _, 1n+q) == b : Bool}; Ae.u32.some(x, y, b, n, ok, q, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq))),
         +q => +hq => +dq => +eq => Ae.u32.many(x, y, b, n, ok, q, hq, dq, (%sy : {Nt.Test.run(Nt.Test.exact{_, 1n+q}, x, y) == Some{b} : Maybe<&2, Bool>}; eq)))
     case Nt.Special.none{} sy g0:
       +n = Pc.Pl.n(p); +ok = Se.Whole.ok(n, x, hx, lx, w)
       exact.cell(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, g0, e,
         +e0 => Ae.none.zero(x, y, b, n, ok, k, sy, e0),
-        +q => +hq => +eq => Ae.none.some(x, y, b, n, ok, k, sy, q, hq, eq),
+        +q => +hq => +eq => Ae.none.some(x, y, b, n, ok, k, sy, q, eq),
         +q => +hq => +eq => Ae.none.many(x, y, b, n, ok, k, sy, q, hq, eq))

@@ -5,6 +5,7 @@
 # the words of its value of K (val_spec.bend: val.words), and K held these.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
@@ -25,7 +26,6 @@ import ./tab_names.bend as N2
 import ./tab_call.bend as Ca
 import ./step_place.bend as Pl
 # the laws of other packages that the proofs use are filled in these files
-import ./val_words.bend as Vw
 
 # Words
 # -----
@@ -62,7 +62,7 @@ def gets.ever(-x: R.Cx, -n: Nat, -p: Cd.Step, +c: Nat, +w: Nat, +v: Nat, k: W.Le
 def both.ever(+x: R.Cx, +a: Nat, +b: Nat, -g: Bool, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, -n: Nat, -p: Cd.Step, l: W.Le(a, Sp.Val.words(u, False{})), k: W.Le(b, Sp.Val.words(v, False{})), h: N.Below(R.Cx.env(x), g, fs, kf),
   r: N.Gets(x, n, p, 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> R.Ever(x, Nat.add(Nat.add(a, b), Fs.Frames.words(fs))):
   gets.ever(x, n, p, 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), Nat.add(Nat.add(a, b), Fs.Frames.words(fs)), {==},
-    W.le.from(Nat.add(Nat.add(a, b), Fs.Frames.words(fs)), Nat.add(a, Nat.add(b, Fs.Frames.words(fs))), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), W.add.assoc(a, b, Fs.Frames.words(fs)),
+    W.le.from(Nat.add(Nat.add(a, b), Fs.Frames.words(fs)), Nat.add(a, Nat.add(b, Fs.Frames.words(fs))), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), Kt.add.assoc(a, b, Fs.Frames.words(fs)),
       W.le.add(a, Sp.Val.words(u, False{}), Nat.add(b, Fs.Frames.words(fs)), R.Hands(v, kf), l, hands.words(R.Cx.env(x), b, g, fs, v, kf, k, h))), r)
 
 def rets.ever(+x: R.Cx, -n: Nat, +v: Fl.Val, +fs: List<&2, Fl.Frame>, h: N.Rets(x, n, v, fs)) -> R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(fs))):
@@ -183,7 +183,7 @@ def one.some(v: Cd.Val, h: R.True(Bool.not(is_empty(v)))) -> {W.one(v) == 1n+W.o
     case Cd.Val.nil{}:
       K.ff({W.one(Cd.Val.nil{}) == 1n+W.own(Cd.Val.nil{}) : Nat}, h)
     case Cd.Val.con{+a, +b}:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(W.own(Cd.Val.con{a, b}), 0n), W.own(Cd.Val.con{a, b}), W.add.zero(W.own(Cd.Val.con{a, b})))
+      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(W.own(Cd.Val.con{a, b}), 0n), W.own(Cd.Val.con{a, b}), Kt.add.zero(W.own(Cd.Val.con{a, b})))
     case Cd.Val.lab{+i}:
       W.one.term(Cd.Val.lab{i}, {==})
     case Cd.Val.rfl{}:
@@ -244,7 +244,7 @@ def frame.sum(+a: Nat, +n: Nat, +b: Nat, +c: Nat, +y: Nat, +z: Nat, +k: Nat, l: 
   W.le.from(Nat.add(a, 2n+Nat.add(Nat.add(n, b), c)), 2n+Nat.add(a, Nat.add(Nat.add(n, b), c)), 4n+Nat.add(Nat.add(y, z), k), Equal.sym(Nat, 2n+Nat.add(a, Nat.add(Nat.add(n, b), c)), Nat.add(a, 2n+Nat.add(Nat.add(n, b), c)), Ca.two.in(a, Nat.add(Nat.add(n, b), c))),
     W.le.trans(Nat.add(a, Nat.add(Nat.add(n, b), c)), Nat.add(Nat.add(y, z), k), 2n+Nat.add(Nat.add(y, z), k),
       W.le.to(Nat.add(a, Nat.add(Nat.add(n, b), c)), Nat.add(y, Nat.add(z, k)), Nat.add(Nat.add(y, z), k), W.le.add(a, y, Nat.add(Nat.add(n, b), c), Nat.add(z, k), l, W.le.add(Nat.add(n, b), z, c, k, i, j)),
-        Equal.sym(Nat, Nat.add(Nat.add(y, z), k), Nat.add(y, Nat.add(z, k)), W.add.assoc(y, z, k))),
+        Equal.sym(Nat, Nat.add(Nat.add(y, z), k), Nat.add(y, Nat.add(z, k)), Kt.add.assoc(y, z, k))),
       W.le.more(2n, Nat.add(Nat.add(y, z), k))))
 
 def frame.words(+E: D.Env, -g: Nt.Fn, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, Fl.Val.con{v, vs}), ys), t: R.True(are_some(ys)), j: W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf))) ->

@@ -40,7 +40,7 @@ def kept(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +j:
       (s1, s2) = s
       +has = {(%K.add.comm(i, a) : A.Has(pages, _); Nm.bound.has(Sa.Len(ur), i, a, pages, b) : A.Has(pages, Nat.add(a, i))) : A.Has(pages, Nat.add(a, i))}
       (Equal.trans(Word(64n), A.Mem.word(Nat.add(a, i), A.Mem.set(Nat.add(a, j), mem, v)), A.Mem.word(Nat.add(a, i), mem), H.W64(hi, lo), Sa.word.other(Nat.add(a, j), Nat.add(a, i), pages, mem, v, few, hj, has, apart(a, j, i, l)), s1),
-        kept(er, ur, xr, a, 1n+i, j, pages, mem, v, n, few, fit2, Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), b), K.lt.le.lt(j, i, 1n+i, l, K.lt.weak(i, 1n+i, Sa.next(i))), hj, s2))
+        kept(er, ur, xr, a, 1n+i, j, pages, mem, v, n, few, fit2, Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), b), K.lt.le.lt(j, i, 1n+i, l, K.lt.weak(i, 1n+i, K.lt.next(i))), hj, s2))
     case Nil{} Nil{} Con{+x, +xr}:
       K.ff(Stored(Con{x, xr}, a, i, A.Mem.set(Nat.add(a, j), mem, v)), fit)
     case Nil{} Con{+w, +ur} +xs0:
@@ -63,7 +63,7 @@ def stored(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +
       (_, +fit2) = fit
       +has = {(%K.add.comm(i, a) : A.Has(pages, _); Nm.bound.has(Sa.Len(ur), i, a, pages, b) : A.Has(pages, Nat.add(a, i))) : A.Has(pages, Nat.add(a, i))}
       +b2 = Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), b)
-      (A.word.set(Nat.add(a, i), Nm.Store(xr, a, 1n+i, mem), H.W64(hi, lo)), kept(er, ur, xr, a, 1n+i, i, pages, Nm.Store(xr, a, 1n+i, mem), H.W64(hi, lo), n, few, fit2, b2, Sa.next(i), has, stored(er, ur, xr, a, 1n+i, pages, mem, n, few, fit2, b2)))
+      (A.word.set(Nat.add(a, i), Nm.Store(xr, a, 1n+i, mem), H.W64(hi, lo)), kept(er, ur, xr, a, 1n+i, i, pages, Nm.Store(xr, a, 1n+i, mem), H.W64(hi, lo), n, few, fit2, b2, K.lt.next(i), has, stored(er, ur, xr, a, 1n+i, pages, mem, n, few, fit2, b2)))
     case Nil{} Nil{} Con{+x, +xr}:
       K.ff(Stored(Con{x, xr}, a, i, Nm.Store(Con{x, xr}, a, i, mem)), fit)
     case Nil{} Con{+w, +ur} +xs0:

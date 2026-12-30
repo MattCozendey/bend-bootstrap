@@ -7,6 +7,7 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
@@ -117,7 +118,7 @@ def find.if(-O: Data, hit: Bool, +i: Nt.Home, +g: Nt.Home, -u: Wk.Seen<O>, -v: W
   match hit:
     case True{}:
       Sk.none.some(Wk.Seen<O>, {Some{u} == Some{v} : Maybe<&2, Wk.Seen<O>>}, v,
-        (%n : {_ == Some{v} : Maybe<&2, Wk.Seen<O>>}; (%Equal.sym(Nt.Home, i, g, H.home.eq(i, g, eq)) : {H.Items.find(O, ms, _) == Some{v} : Maybe<&2, Wk.Seen<O>>}; e)))
+        (%n : {_ == Some{v} : Maybe<&2, Wk.Seen<O>>}; (%Equal.sym(Nt.Home, i, g, Same.home.eq(i, g, eq)) : {H.Items.find(O, ms, _) == Some{v} : Maybe<&2, Wk.Seen<O>>}; e)))
     case False{}:
       e
 
@@ -203,7 +204,7 @@ def sub.refl(hs: List<&2, Nt.Home>) -> Sub(hs, hs):
     case Nil{}:
       Unit{}
     case Con{+x, +rest}:
-      (Boo.or.l(Nt.Home.is_eq(x, x), Bp.Homes.has(rest, x), H.home.refl(x)), sub.weak(rest, rest, x, sub.refl(rest)))
+      (Boo.or.l(Nt.Home.is_eq(x, x), Bp.Homes.has(rest, x), Same.home.refl(x)), sub.weak(rest, rest, x, sub.refl(rest)))
 
 # the homes hs that the object of h names are wanted for h
 def wants.add(~O: Data, ~homes: O -> List<&2, Nt.Home>, hs: List<&2, Nt.Home>, +h: Nt.Home, +v: Wk.Seen<O>, +r: List<&2, Bd.Want>, -qs: List<&2, H.Item<O>>, -ss: List<&2, Nt.Home>, +e: {H.Items.find(O, qs, h) == Some{v} : Maybe<&2, Wk.Seen<O>>}, s: Sub(hs, homes(Seen.obj(O, v))), k: Wants.ok(O, homes, r, qs, ss)) ->
@@ -237,7 +238,7 @@ def cov.if(a: Bool, e: Bool, b: Bool, f: Bool, -n: Bool, +b2: Bool, +f2: Bool, c
 def cov.step(-O: Data, +g: Nt.Home, +h: Nt.Home, -p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: List<&2, Bd.Want>, +hs: List<&2, Nt.Home>, +q: Maybe<&2, Nt.Home>, +new: List<&2, H.Item<O>>, +qs: List<&2, H.Item<O>>, -obj: Nt.Home -> Maybe<&2, O>,
   d: Boo.True(Done(O, h, more(O, new, qs), obj(h))), c: Boo.True(Cov(O, g, Con{Bd.Want{h, p}, js}, ns, qs, obj(g)))) -> Boo.True(Cov(O, g, js, Bd.Homes.wants(hs, q, ns), more(O, new, qs), obj(g))):
   cov.if(Wants.has(js, g), Nt.Home.is_eq(h, g), Wants.has(ns, g), Maybe.is_some(&2, Wk.Seen<O>, H.Items.find(O, qs, g)), Bool.not(Maybe.is_some(&2, O, obj(g))), Wants.has(Bd.Homes.wants(hs, q, ns), g), Maybe.is_some(&2, Wk.Seen<O>, H.Items.find(O, more(O, new, qs), g)),
-    c, +x => (%H.home.eq(h, g, x) : Boo.True(Done(O, _, more(O, new, qs), obj(_))); d), y => wants.in(hs, q, ns, g, Boo.or.r(Bp.Homes.has(hs, g), Wants.has(ns, g), y)), z => has.keep(O, new, qs, g, z))
+    c, +x => (%Same.home.eq(h, g, x) : Boo.True(Done(O, _, more(O, new, qs), obj(_))); d), y => wants.in(hs, q, ns, g, Boo.or.r(Bp.Homes.has(hs, g), Wants.has(ns, g), y)), z => has.keep(O, new, qs, g, z))
 
 def covers.step(-O: Data, gs: List<&2, Nt.Home>, +h: Nt.Home, -p: Maybe<&2, Nt.Home>, +js: List<&2, Bd.Want>, +ns: List<&2, Bd.Want>, +hs: List<&2, Nt.Home>, +q: Maybe<&2, Nt.Home>, +new: List<&2, H.Item<O>>, +qs: List<&2, H.Item<O>>, -obj: Nt.Home -> Maybe<&2, O>,
   +d: Boo.True(Done(O, h, more(O, new, qs), obj(h))), c: Covers(O, gs, Con{Bd.Want{h, p}, js}, ns, qs, obj)) -> Covers(O, gs, js, Bd.Homes.wants(hs, q, ns), more(O, new, qs), obj):

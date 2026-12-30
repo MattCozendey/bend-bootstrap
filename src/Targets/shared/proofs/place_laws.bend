@@ -60,15 +60,12 @@ def Ok(t: Pl.Sums) -> Data:
 # Lists of sizes
 # --------------
 
-def add.assoc(+a: U32, +b: U32, +c: U32) -> {U32.add(U32.add(a, b), c) == U32.add(a, U32.add(b, c)) : U32}:
-  Gr.eq(Nil{}, [a, b, c], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.v{2n}}, Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.v{1n}, Gr.G.v{2n}}}, {==})
-
 def sum.app(xs: Xs(), +ys: Xs()) -> {Sum(K.app(U32, xs, ys)) == U32.add(Sum(xs), Sum(ys)) : U32}:
   match xs:
     case Nil{}:
       Equal.sym(U32, U32.add(0, Sum(ys)), Sum(ys), Gr.zero.l(Sum(ys)))
     case Con{+x, +rest}:
-      %Equal.sym(U32, U32.add(U32.add(x, Sum(rest)), Sum(ys)), U32.add(x, U32.add(Sum(rest), Sum(ys))), add.assoc(x, Sum(rest), Sum(ys))) : {U32.add(x, Sum(K.app(U32, rest, ys))) == _ : U32}
+      %Equal.sym(U32, U32.add(U32.add(x, Sum(rest)), Sum(ys)), U32.add(x, U32.add(Sum(rest), Sum(ys))), Gr.assoc(x, Sum(rest), Sum(ys))) : {U32.add(x, Sum(K.app(U32, rest, ys))) == _ : U32}
       Equal.cong(U32, U32, s => U32.add(x, s), Sum(K.app(U32, rest, ys)), U32.add(Sum(rest), Sum(ys)), sum.app(rest, ys))
 
 def upto.lo(xs: Xs(), +ys: Xs(), i: Nat, h: {Nat.is_lt(i, K.len(U32, xs)) == True{} : Bool}) -> {Upto(K.app(U32, xs, ys), i) == Upto(xs, i) : U32}:
@@ -89,7 +86,7 @@ def upto.hi(xs: Xs(), +ys: Xs(), i: Nat, h: {Nat.is_lt(i, K.len(U32, xs)) == Fal
       K.ft({0 == U32.add(U32.add(x, Sum(rest)), Upto(ys, 0n)) : U32}, h)
     case Con{+x, +rest} 1n++p:
       +q = Upto(ys, Nat.sub(p, K.len(U32, rest)))
-      %Equal.sym(U32, U32.add(U32.add(x, Sum(rest)), q), U32.add(x, U32.add(Sum(rest), q)), add.assoc(x, Sum(rest), q)) : {U32.add(x, Upto(K.app(U32, rest, ys), p)) == _ : U32}
+      %Equal.sym(U32, U32.add(U32.add(x, Sum(rest)), q), U32.add(x, U32.add(Sum(rest), q)), Gr.assoc(x, Sum(rest), q)) : {U32.add(x, Upto(K.app(U32, rest, ys), p)) == _ : U32}
       Equal.cong(U32, U32, s => U32.add(x, s), Upto(K.app(U32, rest, ys), p), U32.add(Sum(rest), q), upto.hi(rest, ys, p, h))
 
 def put.lo(xs: Xs(), +ys: Xs(), i: Nat, +n: U32, h: {Nat.is_lt(i, K.len(U32, xs)) == True{} : Bool}) -> {Put(K.app(U32, xs, ys), i, n) == K.app(U32, Put(xs, i, n), ys) : Xs()}:

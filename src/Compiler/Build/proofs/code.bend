@@ -4,6 +4,7 @@
 # It looks only at the signatures of the names in the def's term.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -67,14 +68,14 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
       Equal.cong(Nv.Out, Nv.Out, x0 => Nv.Out.leaf(ds, me, Nv.Ann.out(x0)), Nv.Term.out(sf, x, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, x, tn, None{}, None{}, Nil{}),
         out.same(x, ks, sf, sh, eq, tn, None{}, None{}, Nil{}))
     case Bk.Term.Let{+q, +v, +f}:
-      K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Let.out(q, x0, y0)),
+      Kt.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Let.out(q, x0, y0)),
         Nv.Term.out(sf, v, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, v, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}), Nv.Term.out(sh, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}),
         out.same(v, Bd.Term.names(f, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(f, ks, sf, sh, names.rest(v, Bd.Term.names(f, ks), Nv.Sig, sf, sh, eq), Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}))
     case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+a, +b}:
-      K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Min.out(x0, y0)),
+      Kt.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Min.out(x0, y0)),
         Nv.Term.out(sf, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, b, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, b, tn, None{}, None{}, Nil{}),
         out.same(a, Bd.Term.names(b, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(b, ks, sf, sh, names.rest(a, Bd.Term.names(b, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
@@ -88,14 +89,14 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
       +tk = Nv.Head.takes(hd, f)
       +dead = Cd.Quan.is_dead(q)
       +o = Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), dead), x, tn)
-      K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.App.out(me, o, dead, ds, x0, y0),
+      Kt.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.App.out(me, o, dead, ds, x0, y0),
         Nv.Term.out(sf, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sh, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sf, x, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, x, tn, None{}, None{}, Nil{}),
         out.same(f, Bd.Term.names(x, ks), sf, sh, eq, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)),
         out.same(x, ks, sf, sh, names.rest(f, Bd.Term.names(x, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
     case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
-      K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Tup.out(q, x0, y0)),
+      Kt.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Tup.out(q, x0, y0)),
         Nv.Term.out(sf, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, b, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, b, tn, None{}, None{}, Nil{}),
         out.same(a, Bd.Term.names(b, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(b, ks, sf, sh, names.rest(a, Bd.Term.names(b, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
@@ -109,7 +110,7 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
     case Bk.Term.Mat{+k, +h, +m}:
       +ds1 = Nv.Pend.some(ds)
       +o = Nv.Mat.mode(ds1, Nv.Mat.fields(h))
-      K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Mat.out(me, ds, o, k, x0, y0),
+      Kt.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Mat.out(me, ds, o, k, x0, y0),
         Nv.Term.out(sf, h, tn, me, None{}, Nv.Mat.hit(o, ds1)), Nv.Term.out(sh, h, tn, me, None{}, Nv.Mat.hit(o, ds1)), Nv.Term.out(sf, m, tn, me, None{}, Nv.Mat.miss(o, ds1)), Nv.Term.out(sh, m, tn, me, None{}, Nv.Mat.miss(o, ds1)),
         out.same(h, Bd.Term.names(m, ks), sf, sh, eq, tn, me, None{}, Nv.Mat.hit(o, ds1)),
         out.same(m, ks, sf, sh, names.rest(h, Bd.Term.names(m, ks), Nv.Sig, sf, sh, eq), tn, me, None{}, Nv.Mat.miss(o, ds1)))
@@ -120,7 +121,7 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+e, _, +f}:
-      K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Rwt.out(x0, y0)),
+      Kt.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Rwt.out(x0, y0)),
         Nv.Term.out(sf, e, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, e, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, f, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, f, tn, None{}, None{}, Nil{}),
         out.same(e, Bd.Term.names(f, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(f, ks, sf, sh, names.rest(e, Bd.Term.names(f, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))

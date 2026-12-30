@@ -75,7 +75,7 @@ def shift.pr(sc: ShiftC, c: Nat, k: List<&2, Word(8n)>) -> Bool:
 def shift(t: Bk.Term, +d: Nat, +c: Nat, +N: List<&2, List<&2, Word(8n)>>, +hh: {N.known(t, N) == True{} : Bool}) -> {N.known(El.Term.shift(t, d, c), N) == True{} : Bool}:
   Vt.term.bool_imp(~ShiftC, ~(_ => Unit), ~Nat, ~True{}, ~True{}, ~(n => e => Nat.add(n, e)),
     ~shift.p, ~shift.q, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.pr,
-    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => h => h), ~(_ => _ => _ => _ => h => h),
     t, ShiftC{d, N}, Unit{}, c, hh, {==}, {==})
 
 def sub(e: List<&2, Bk.Term>, i: Nat, +N: List<&2, List<&2, Word(8n)>>, +h: {envs(e, N) == True{} : Bool}) -> {N.known(El.Env.sub(e, i), N) == True{} : Bool}:
@@ -137,7 +137,7 @@ def subst.hv(sc: SubstC, +w: SubstW(sc), +d: Nat, +i: Nat, +h: {True{} == True{}
 def subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +N: List<&2, List<&2, Word(8n)>>, +hh: {N.known(t, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}) -> {N.known(El.Term.subst(t, e, d), N) == True{} : Bool}:
   Vt.term.bool_imp(~SubstC, ~SubstW, ~Nat, ~True{}, ~True{}, ~(n => e0 => Nat.add(n, e0)),
     ~subst.p, ~subst.q, ~(_ => _ => _ => True{}), ~subst.qv, ~subst.pr, ~subst.pr,
-    ~(+sc => +w => +c0 => +i => +h => subst.hv(sc, w, c0, i, h)), ~(_ => _ => _ => _ => _ => {==}),
+    ~(+sc => +w => +c0 => +i => +h => subst.hv(sc, w, c0, i, h)), ~(_ => _ => _ => _ => h => h),
     t, SubstC{e, N}, g, d, hh, {==}, {==})
 
 def inst(+f: Bk.Term, +v: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}, g: {N.known(v, N) == True{} : Bool}) -> {N.known(El.Term.inst(f, v), N) == True{} : Bool}:

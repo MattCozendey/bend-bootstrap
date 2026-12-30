@@ -2,6 +2,7 @@
 # =====================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -26,7 +27,7 @@ def push.den(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -ps: List<&2, Dr.Push>, -E: D.E
 
 # the words of the captured values, when the visit started with none
 def frame.of(+n: Nat, +a: Nat, +b: Nat, +c: Nat, h: W.Le(n, Nat.add(a, 0n)), g: W.Le(2n+Nat.add(a, b), c)) -> W.Le(2n+Nat.add(n, b), c):
-  W.le.trans(2n+Nat.add(n, b), 2n+Nat.add(a, b), c, W.le.add(n, a, b, b, W.le.to(n, Nat.add(a, 0n), a, h, W.add.zero(a)), W.le.refl(b)), g)
+  W.le.trans(2n+Nat.add(n, b), 2n+Nat.add(a, b), c, W.le.add(n, a, b, b, W.le.to(n, Nat.add(a, 0n), a, h, Kt.add.zero(a)), W.le.refl(b)), g)
 
 # res: the pushes of the older frames, which are js
 def push.made(a: Dr.AbsFrs, res: Dr.Pushes, -sl: Bool, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +gs: List<&2, Cd.Frame>, +js: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +w: Nat, h: F.FrsOut(a, x, env, r, True{}, q, js, hs, Nat.add(w, 0n)),

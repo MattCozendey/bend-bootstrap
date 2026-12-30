@@ -122,12 +122,12 @@ def rest.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs,
       +m2 = Nt.Wds.set(m, b1, x)
       +ls = {[Nt.Wd.ptr{t, d, a, o}, v, Nt.Wd.num{1n+Nat.add(i, p0)}, Nt.Wd.adr{b}, Nt.Wd.ptr{t, d, b, o}] : List<&2, Nt.Wd>}
       +code = Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(3n), Rt.L(2n), Nt.Ins.ret{Rt.L(4n)}, Call())
-      +rest = rest.run(j0, 1n+i, p0, q, m2, r, g, fs, copy, t, d, o, a, b, v, end, e, c, (L.lin([p0, a1, b1], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}), L.lin([p0, b1, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hi, Unit{}), {==})), two,
+      +rest = rest.run(j0, 1n+i, p0, q, m2, r, g, fs, copy, t, d, o, a, b, v, end, e, c, (L.lin([p0, a1, b1], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}), L.le.slide(1n, p0, b1, end, hi)), two,
         Equal.trans(Nat, Nat.add(j0, 1n+i), 1n+Nat.add(j0, i), 4n, K.add.succ(j0, i), four), K.le.trans(1n+p0, 2n+p0, q, K.le.succ(p0, p0, K.le.refl(p0)), h))
       %Equal.sym(Nat, Nat.add(i, 1n+p0), 1n+Nat.add(i, p0), K.add.succ(i, p0)) : Rest(1n+j0, i, 1n+p0, q, m, r, g, fs, t, d, o, a, b, v, _)
       Inr{(O.some(Bool, Nat.is_eq(1n+Nat.add(i, p0), i), False{}, M.ne.gt(1n+Nat.add(i, p0), i, K.le.add(i, p0))),
         (b1, (x, (Hp.State.of(m2, r, g), ({==}, (O.load.ptr(m, Hp.Eng.pages(g), end, t, d, a, o, i, e, L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (le, (hi, Unit{})), {==})),
-          (O.store(m, r, g, end, b1, x, e, L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (hi, Unit{}), {==}), K.le.trans(2n, b, b1, two, L.le.up(i, b))),
+          (O.store(m, r, g, end, b1, x, e, L.le.skip(1n, p0, b1, end, hi), K.le.trans(2n, b, b1, two, L.le.up(i, b))),
             (%Cp.step(p0, m, a1, b1, le) : D.Does(code, q, ls, Hp.State.of(m2, r, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, b, o}, Hp.State.of(_, r, g)}); rest
               : D.Does(code, q, ls, Hp.State.of(m2, r, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, b, o}, Hp.State.of(Cp.Copied(1n+p0, m, a1, b1), r, g)})))))))))}
 
@@ -147,11 +147,11 @@ def move.new(+q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +p: Nat, +m: Lis
   +m1 = Nt.Wds.set(m, top, v)
   +m2 = Nt.Wds.set(m1, a, f)
   +la = L.lin([p, a, top, end], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}], (le, (hi, Unit{})), {==})
-  +lt = L.lin([p, a, top, end], L.P{L.C{1n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}], (hi, Unit{}), {==})
+  +lt = L.le.skip(1n, p, top, end, hi)
   +lp = L.lin([p, a, top, end], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}], (hi, Unit{}), {==})
   +code = Rt.Copy.words(3n, 1n, Rt.L(0n), Rt.L(3n), Rt.L(2n), Nt.Ins.ret{Rt.L(4n)}, Call())
   +ls = {[w, v, Nt.Wd.num{1n+p}, Nt.Wd.adr{top}, Nt.Wd.ptr{t, d, top, o}] : List<&2, Nt.Wd>}
-  +two2 = K.le.trans(2n, a, top, two, K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), L.lin([p, a, top], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (le, Unit{}), {==})))
+  +two2 = K.le.trans(2n, a, top, two, K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), L.le.skip(1n, p, a, top, le)))
   +rest = rest.run(3n, 1n, p, q, m2, r2, g, fs, copy, t, d, o, a, top, v, end, e, c, (L.lin([p, a, top], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (le, Unit{}), {==}), L.lin([p, a, top, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}], (hi, Unit{}), {==})), two2, {==}, h)
   +same = Equal.trans(List<&2, Nt.Wd>, Cp.Copied(p, m2, 1n+a, 1n+top), Nt.Wds.set(Cp.Copied(p, m1, 1n+a, 1n+top), a, f), Mem.moved(1n+p, m, a, top),
     copied.mark(p, m1, a, f, 1n+a, 1n+top, K.le.refl(1n+a), L.lin([p, a, top], L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (le, Unit{}), {==})),

@@ -6,6 +6,7 @@
 # same values at the same place of K, and has a smaller rank.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/tree_nat.bend as STn
 import ../../Code/impl.bend as Cd
@@ -26,7 +27,6 @@ import ./run_kit.bend as Kt
 import ./code_kit.bend as Ki
 import ./tab_less.bend as L
 import ./world_grows.bend as G
-import ./world_fits.bend as F
 import ./world_rounds.bend as Wr
 import ./step_place.bend as Pl
 import ./plain_tab.bend as Pt
@@ -425,7 +425,7 @@ def or.r(a: Bool, -b: Bool, h: R.True(b)) -> R.True(Bool.or(a, b)):
 
 # at the same place of K, a block of a smaller rank comes later
 def later.same(+n: Nat, +q: Nat, +r: Nat, h: R.True(Nat.is_lt(r, q))) -> R.True(N.Later(n, n, q, r)):
-  or.r(Nat.is_lt(n, n), Bool.and(Nat.is_eq(n, n), Nat.is_lt(r, q)), Tk.and.i(Nat.is_eq(n, n), Nat.is_lt(r, q), F.nat.same(n), h))
+  or.r(Nat.is_lt(n, n), Bool.and(Nat.is_eq(n, n), Nat.is_lt(r, q)), Tk.and.i(Nat.is_eq(n, n), Nat.is_lt(r, q), Ktp.eq.refl(n), h))
 
 # the block g has numbers that the plain version tests no more
 def plain.later(sl: Bool, +w: Fl.Way, +b: Dr.Body, +t2: Dr.Tab, +g: Nt.Fn, +f: Nt.Fn, +n: Nat, h: R.True(Dr.Plain.fits(sl, Dr.Tab.vals(t2))), e: {N.Fn.rank(f) == 0n : Nat}) ->

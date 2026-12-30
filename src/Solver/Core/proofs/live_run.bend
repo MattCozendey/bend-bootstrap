@@ -130,7 +130,7 @@ def run_live(-c: St.Ctx, -i: Nat, +d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -w:
   W.Run<c, d, w, m, r, R.Tr(Lv.Def.is_live(St.Ctx.ds(c), i, V))>:
   match z:
     case W.Run{w2, +m2, us2, +b, e, ok, la, fu2, q}:
-      W.Run{w2, m2, us2, b, e, ok, la, fu2, Rf.said_yes(w2, m2, W.Trail(c, d, i, us, First(v, V)), R.Tr(Lv.Def.is_live(St.Ctx.ds(c), i, V)), x => is_live(c, i, d, hd, us, fu, v, V, x), b, q)}
+      W.Run{w2, m2, us2, b, e, ok, la, fu2, Rf.said_yes(m2, W.Trail(c, d, i, us, First(v, V)), R.Tr(Lv.Def.is_live(St.Ctx.ds(c), i, V)), x => is_live(c, i, d, hd, us, fu, v, V, x), b, q)}
 
 # the live check of the def at the index i
 def live_d(-c: St.Ctx, +d: Nat, +i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +us: Lf.Leaf<U32>, +fu: P.Full(U32, d, us), +v: U32, +V: Bk.Term, pv: St.Is(c, w, v, V), cv: R.Tr(St.Closed(V))) ->

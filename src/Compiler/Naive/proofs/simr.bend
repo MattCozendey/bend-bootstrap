@@ -2,6 +2,7 @@
 # ========================================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
@@ -11,7 +12,6 @@ import ./pick.bend as P
 import ./ghost.bend as Gh
 import ./weight.bend as Wt
 import ./ctx.bend as Cx
-import ./pend.bend as Pd
 import ./raw.bend as Rw
 import ./rawk.bend as Rk
 import ./state.bend as S
@@ -29,14 +29,14 @@ import ./simc.bend as Sc
 # -----
 
 def r.fun(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +q: Bk.Quan, +f: Gh.G, hff: {Gh.full(f) == True{} : Bool}, +hfw: Gh.wf(f, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.fun{q, f}, fs}}>:
-  S.Res.go{S.Cf.cal{f, q, g, fs}, {==}, (hff, hfw, Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, hf), K.rw2(Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), Bd.bl(K.rw2(Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), ds, S.Cf.ret{g, Con{S.Fr.fun{q, f}, fs}}, S.Cf.cal{f, q, g, fs}, kf, Bd.ret2(fs, ds, kf, Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), g), Gh.tm(f), Gh.tm(g), Bk.Term.App{q, Gh.tm(f), Gh.tm(g)}, hf, Wd.val(f, ds, Nv.Sigs.of(ds), hfw), Wd.val(g, ds, Nv.Sigs.of(ds), hw), Bd.up(Nat.add(Sz.sz(Gh.tm(f)), Sz.sz(Gh.tm(g)))))), (0n, {==}),
+  S.Res.go{S.Cf.cal{f, q, g, fs}, {==}, (hff, hfw, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, hf), K.rw2(Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), Bd.bl(K.rw2(Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), ds, S.Cf.ret{g, Con{S.Fr.fun{q, f}, fs}}, S.Cf.cal{f, q, g, fs}, kf, Bd.ret2(fs, ds, kf, Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), g), Gh.tm(f), Gh.tm(g), Bk.Term.App{q, Gh.tm(f), Gh.tm(g)}, hf, Wd.val(f, ds, Nv.Sigs.of(ds), hfw), Wd.val(g, ds, Nv.Sigs.of(ds), hw), Bd.up(Nat.add(Sz.sz(Gh.tm(f)), Sz.sz(Gh.tm(g)))))), (0n, {==}),
     S3.rv.lift(ds, fs, hf, Bk.Term.App{q, Gh.tm(f), Gh.tm(g)}, 2n+S.fw(fs), Bk.Term.App{q, Gh.tm(f), Gh.tm(g)}, 1n+S.fw(fs), Cx.Pg.same{{==}, 0n, {==}})}
 
 def r.fun0(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +q: Bk.Quan, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.fun0{q, k, v}, fs}}>:
   (_, ht) = hd
   +A = {Gh.G.arg{q, g, Gh.G.nil{}} : Gh.G}
   +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
-  +hr = {(Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, {==}) : Gh.wa(A, ds)}
+  +hr = {(Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, {==}) : Gh.wa(A, ds)}
   Sc.cal.k(ds, kf, S.Cf.ret{g, Con{S.Fr.fun0{q, k, v}, fs}}, k, v, A, fs, En.call(ds, k, v, q, g, Gh.G.nil{}, kf2, S.fw(fs), hd, hr, S2.nl(Gh.G.nil{}, v, ht, {==})), {==}, hf, hd, hr, S3.ref.vl(k, v, ds, hd),
     K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), Bd.call(fs, ds, kf, A, k, hf, hr), (1n, {==}), {==}, {==}, 1n, {==})
 
@@ -81,14 +81,13 @@ def r.tupa(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&
     S3.rv.lift(ds, fs, hf, Bk.Term.Tup{q, Gh.tm(a), Gh.tm(g)}, 1n+S.fw(fs), Bk.Term.Tup{q, Gh.tm(a), Gh.tm(g)}, S.fw(fs), Cx.Pg.same{{==}, 0n, {==}})}
 
 def r.tupb(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +q: Bk.Quan, +b: Bk.Term, +es: Gh.G, hs: Gh.we(es, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.tupb{q, b, es}, fs}}>:
-  S.Res.go{S.Cf.ev{b, es, Con{S.Fr.tupa{q, g}, fs}}, {==}, (hs, (Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.tupb{q, b, es}, fs}}, S.Cf.ev{b, es, Con{S.Fr.tupa{q, g}, fs}}, kf), (1n, {==}),
+  S.Res.go{S.Cf.ev{b, es, Con{S.Fr.tupa{q, g}, fs}}, {==}, (hs, (Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.tupb{q, b, es}, fs}}, S.Cf.ev{b, es, Con{S.Fr.tupa{q, g}, fs}}, kf), (1n, {==}),
     S3.rv.lift(ds, fs, hf, Bk.Term.Tup{q, Gh.tm(g), El.Term.subst(b, Gh.te(es), 0n)}, 1n+Wt.uw(b, Wt.gws(es), 1n+S.fw(fs)), Bk.Term.Tup{q, Gh.tm(g), El.Term.subst(b, Gh.te(es), 0n)}, Wt.uw(b, Wt.gws(es), 1n+S.fw(fs)), Cx.Pg.same{{==}, 0n, {==}})}
 
 def r.rawb(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +q: Bk.Quan, +b: Gh.G, +hb: Gh.wf(b, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.rawb{q, b}, fs}}>:
-  S3.go.raw(ds, kf, S.Cf.ret{g, Con{S.Fr.rawb{q, b}, fs}}, b, Con{S.Fr.tupa{q, g}, fs}, {==}, hb, ((Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw), hf), K.rw(Gh.val(Nv.Sigs.of(ds), b), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.tupa{q, g}, fs}, kf)), Bd.ret(Con{S.Fr.tupa{q, g}, fs}, ds, kf, Gh.val(Nv.Sigs.of(ds), b), Gh.tm(b), ((Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw), hf), Wd.val(b, ds, Nv.Sigs.of(ds), hb)), (1n, {==}),
+  S3.go.raw(ds, kf, S.Cf.ret{g, Con{S.Fr.rawb{q, b}, fs}}, b, Con{S.Fr.tupa{q, g}, fs}, {==}, hb, ((Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw), hf), K.rw(Gh.val(Nv.Sigs.of(ds), b), S.kfs(Nv.Sigs.of(ds), Con{S.Fr.tupa{q, g}, fs}, kf)), Bd.ret(Con{S.Fr.tupa{q, g}, fs}, ds, kf, Gh.val(Nv.Sigs.of(ds), b), Gh.tm(b), ((Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw), hf), Wd.val(b, ds, Nv.Sigs.of(ds), hb)), (1n, {==}),
     S3.rv.lift(ds, fs, hf, Bk.Term.Tup{q, Gh.tm(g), Gh.tm(b)}, 2n+Nat.add(Wt.gw(b), S.fw(fs)), Bk.Term.Tup{q, Gh.tm(g), Gh.tm(b)}, Nat.add(Wt.gw(b), 1n+S.fw(fs)), Cx.Pg.same{{==}, 0n, Equal.cong(Nat, Nat, n => 1n+n, 1n+Nat.add(Wt.gw(b), S.fw(fs)), Nat.add(Wt.gw(b), 1n+S.fw(fs)), Equal.sym(Nat, Nat.add(Wt.gw(b), 1n+S.fw(fs)), 1n+Nat.add(Wt.gw(b), S.fw(fs)), K.add_succ(Wt.gw(b), S.fw(fs))))}))
 
 def r.minb(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +b: Bk.Term, +es: Gh.G, hs: Gh.we(es, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.minb{b, es}, fs}}>:
   S.Res.go{S.Cf.ev{b, es, Con{S.Fr.mina{g}, fs}}, {==}, (hs, (hg, hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.minb{b, es}, fs}}, S.Cf.ev{b, es, Con{S.Fr.mina{g}, fs}}, kf), (1n, {==}),
     S3.rv.lift(ds, fs, hf, Bk.Term.Min{Gh.tm(g), El.Term.subst(b, Gh.te(es), 0n)}, 1n+Wt.uw(b, Wt.gws(es), S.fw(fs)), Bk.Term.Min{Gh.tm(g), El.Term.subst(b, Gh.te(es), 0n)}, Wt.uw(b, Wt.gws(es), S.fw(fs)), Cx.Pg.same{{==}, 0n, {==}})}
-

@@ -5,6 +5,7 @@
 # mask, and else it has a value at least, since no mask ends with False{}.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../Naive/impl.bend as Nv
 import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
@@ -49,17 +50,6 @@ def or.nil(a: List<&2, Bool>) -> {Nv.Mask.or(a, Nil{}) == a : List<&2, Bool>}:
     case Con{_, _}:
       {==}
 
-def bool.comm(x: Bool, y: Bool) -> {Bool.or(x, y) == Bool.or(y, x) : Bool}:
-  match x y:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
 def or.comm(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nv.Mask.or(a, b) == Nv.Mask.or(b, a) : List<&2, Bool>}:
   match a b:
     case Nil{} Nil{}:
@@ -69,7 +59,7 @@ def or.comm(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nv.Mask.or(a, b) == Nv.Mas
     case Con{_, _} Nil{}:
       {==}
     case Con{+x, +xs} Con{+y, +ys}:
-      %Equal.sym(Bool, Bool.or(x, y), Bool.or(y, x), bool.comm(x, y)) : {Con{_, Nv.Mask.or(xs, ys)} == Con{Bool.or(y, x), Nv.Mask.or(ys, xs)} : List<&2, Bool>}
+      %Equal.sym(Bool, Bool.or(x, y), Bool.or(y, x), Bo.or.comm(x, y)) : {Con{_, Nv.Mask.or(xs, ys)} == Con{Bool.or(y, x), Nv.Mask.or(ys, xs)} : List<&2, Bool>}
       Equal.cong(List<&2, Bool>, List<&2, Bool>, m => Con{Bool.or(y, x), m}, Nv.Mask.or(xs, ys), Nv.Mask.or(ys, xs), or.comm(xs, ys))
 
 # a union has the variables of its first part

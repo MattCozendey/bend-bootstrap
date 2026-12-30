@@ -11,6 +11,7 @@ import ../users.bend as U
 import ../shelf.bend as Sh
 import ./edit_left.bend as Lf
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The walk of who names a name is never none
 # ==========================================
@@ -20,7 +21,7 @@ import ./ctx.bend as Ctx
 # few looks.
 
 def Index() -> Data:
-  Nm.Trie<List<&2, List<&2, Word(8n)>>>
+  Nm.Trie<Ctx.Names()>
 
 def W(t: Index()) -> Nat:
   U.Users.weight(t)
@@ -96,7 +97,7 @@ def weight_set(+k: Ctx.Name(), t: Index()) -> {Nat.add(W(Nm.Trie.set(Ctx.Names()
 # The walk
 # --------
 
-def near_if(b: Bool, -j: Ctx.Name(), +r: Ctx.Names(), +x: Nat, h: {Nat.is_le(Len(r), x) == True{} : Bool}) -> {Nat.is_le(Len(U.Near.if(b, j, r)), 1n+x) == True{} : Bool}:
+def near_if(b: Bool, -j: Ctx.Name(), +r: Ctx.Names(), +x: Nat, h: Bo.True(Nat.is_le(Len(r), x))) -> Bo.True(Nat.is_le(Len(U.Near.if(b, j, r)), 1n+x)):
   match b:
     case True{}:
       h
@@ -104,7 +105,7 @@ def near_if(b: Bool, -j: Ctx.Name(), +r: Ctx.Names(), +x: Nat, h: {Nat.is_le(Len
       K.le.succ(Len(r), x, h)
 
 # the names that Users.near adds are of js
-def near_len(js: Ctx.Names(), +k: Ctx.Name(), +refs: Index(), +more: Ctx.Names()) -> {Nat.is_le(Len(U.Users.near(js, k, refs, more)), Nat.add(Len(js), Len(more))) == True{} : Bool}:
+def near_len(js: Ctx.Names(), +k: Ctx.Name(), +refs: Index(), +more: Ctx.Names()) -> Bo.True(Nat.is_le(Len(U.Users.near(js, k, refs, more)), Nat.add(Len(js), Len(more)))):
   match js:
     case Nil{}:
       K.le.refl(Len(more))
@@ -120,33 +121,26 @@ def Rest(by: Index(), vs: Ctx.Names()) -> Index():
       Nm.Trie.set(Ctx.Names(), v, None{}, Rest(by, more))
 
 def Marked(vs: Ctx.Names(), s: Ctx.Marks()) -> Data:
-  Sp.Every(Ctx.Name(), vs, v => {Y.Marks.has(v, s) == True{} : Bool})
-
-def or_true(a: Bool) -> {Bool.or(a, True{}) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  Sp.Every(Ctx.Name(), vs, v => Bo.True(Y.Marks.has(v, s)))
 
 def marked_put(vs: Ctx.Names(), +k: Ctx.Name(), +s: Ctx.Marks(), m: Marked(vs, s)) -> Marked(vs, Y.Marks.put(k, s)):
   match vs m:
     case Nil{} _:
       Unit{}
     case Con{+v, more} Sp.And{hv, hm}:
-      +hv2 : {Y.Marks.has(v, Y.Marks.put(k, s)) == True{} : Bool} = (%Equal.sym(Bool, Y.Marks.has(v, Y.Marks.put(k, s)), Bool.or(Sd.Name.is_eq(k, v), Y.Marks.has(v, s)), Lf.put_is(k, s, v)) : {_ == True{} : Bool}; (%Equal.sym(Bool, Y.Marks.has(v, s), True{}, hv) : {Bool.or(Sd.Name.is_eq(k, v), _) == True{} : Bool}; or_true(Sd.Name.is_eq(k, v))))
+      +hv2 : Bo.True(Y.Marks.has(v, Y.Marks.put(k, s))) = (%Equal.sym(Bool, Y.Marks.has(v, Y.Marks.put(k, s)), Bool.or(Sd.Name.is_eq(k, v), Y.Marks.has(v, s)), Lf.put_is(k, s, v)) : Bo.True(_); (%Equal.sym(Bool, Y.Marks.has(v, s), True{}, hv) : Bo.True(Bool.or(Sd.Name.is_eq(k, v), _)); K.or.t(Sd.Name.is_eq(k, v))))
       Sp.And{hv2, marked_put(more, k, s, hm)}
 
-def ne_if(b: Bool, +j: Ctx.Name(), +v: Ctx.Name(), +s: Ctx.Marks(), eb: {Sd.Name.is_eq(j, v) == b : Bool}, hj: {Y.Marks.has(j, s) == False{} : Bool}, hv: {Y.Marks.has(v, s) == True{} : Bool}) -> {Sd.Name.is_eq(j, v) == False{} : Bool}:
+def ne_if(b: Bool, +j: Ctx.Name(), +v: Ctx.Name(), +s: Ctx.Marks(), eb: {Sd.Name.is_eq(j, v) == b : Bool}, hj: Bo.False(Y.Marks.has(j, s)), hv: Bo.True(Y.Marks.has(v, s))) -> Bo.False(Sd.Name.is_eq(j, v)):
   match b:
     case True{}:
       +e = Np.name.eq(j, v, eb)
-      K.ft({Sd.Name.is_eq(j, v) == False{} : Bool}, (%hv : {_ == False{} : Bool}; (%e : {Y.Marks.has(_, s) == False{} : Bool}; hj)))
+      K.ft(Bo.False(Sd.Name.is_eq(j, v)), (%hv : Bo.False(_); (%e : Bo.False(Y.Marks.has(_, s)); hj)))
     case False{}:
       eb
 
 # a name that is not found still has its users in Rest
-def rest_get(vs: Ctx.Names(), +by: Index(), +s: Ctx.Marks(), +j: Ctx.Name(), m: Marked(vs, s), +hj: {Y.Marks.has(j, s) == False{} : Bool}) -> {Nm.Trie.get(Ctx.Names(), j, Rest(by, vs)) == Nm.Trie.get(Ctx.Names(), j, by) : Maybe<&2, Ctx.Names()>}:
+def rest_get(vs: Ctx.Names(), +by: Index(), +s: Ctx.Marks(), +j: Ctx.Name(), m: Marked(vs, s), +hj: Bo.False(Y.Marks.has(j, s))) -> {Nm.Trie.get(Ctx.Names(), j, Rest(by, vs)) == Nm.Trie.get(Ctx.Names(), j, by) : Maybe<&2, Ctx.Names()>}:
   match vs m:
     case Nil{} _:
       {==}
@@ -155,8 +149,8 @@ def rest_get(vs: Ctx.Names(), +by: Index(), +s: Ctx.Marks(), +j: Ctx.Name(), m: 
         Np.get.other(Ctx.Names(), j, v, None{}, Rest(by, more), ne_if(Sd.Name.is_eq(j, v), j, v, s, {==}, hj, hv)), rest_get(more, by, s, j, hm, hj))
 
 # a new name: its users go into todo, and out of Rest
-def new_fits(+k: Ctx.Name(), +more: Ctx.Names(), +by: Index(), +refs: Index(), +left: Index(), +m: Nat, h: {Nat.is_le(Nat.add(Len(more), W(left)), m) == True{} : Bool}, el: {Nm.Trie.get(Ctx.Names(), k, left) == Nm.Trie.get(Ctx.Names(), k, by) : Maybe<&2, Ctx.Names()>}) ->
-  {Nat.is_le(Nat.add(Len(U.Users.near(U.Users.get(k, by), k, refs, more)), W(Nm.Trie.set(Ctx.Names(), k, None{}, left))), m) == True{} : Bool}:
+def new_fits(+k: Ctx.Name(), +more: Ctx.Names(), +by: Index(), +refs: Index(), +left: Index(), +m: Nat, h: Bo.True(Nat.is_le(Nat.add(Len(more), W(left)), m)), el: {Nm.Trie.get(Ctx.Names(), k, left) == Nm.Trie.get(Ctx.Names(), k, by) : Maybe<&2, Ctx.Names()>}) ->
+  Bo.True(Nat.is_le(Nat.add(Len(U.Users.near(U.Users.get(k, by), k, refs, more)), W(Nm.Trie.set(Ctx.Names(), k, None{}, left))), m)):
   +t = Len(U.Users.near(U.Users.get(k, by), k, refs, more))
   +a = Len(U.Users.get(k, by))
   +w = W(Nm.Trie.set(Ctx.Names(), k, None{}, left))
@@ -164,19 +158,19 @@ def new_fits(+k: Ctx.Name(), +more: Ctx.Names(), +by: Index(), +refs: Index(), +
   +es : {Nat.add(w, Nat.add(a, Len(more))) == Nat.add(Len(more), W(left)) : Nat} =
     (%K.add.assoc(w, a, Len(more)) : {_ == Nat.add(Len(more), W(left)) : Nat};
       (%ew : {Nat.add(Nat.add(w, a), Len(more)) == Nat.add(Len(more), _) : Nat}; K.add.comm(Nat.add(w, a), Len(more))))
-  +hw : {Nat.is_le(Nat.add(w, t), Nat.add(Len(more), W(left))) == True{} : Bool} = (%es : {Nat.is_le(Nat.add(w, t), _) == True{} : Bool}; K.le.mono(w, t, Nat.add(a, Len(more)), near_len(U.Users.get(k, by), k, refs, more)))
-  %Equal.sym(Nat, Nat.add(t, w), Nat.add(w, t), K.add.comm(t, w)) : {Nat.is_le(_, m) == True{} : Bool}
+  +hw : Bo.True(Nat.is_le(Nat.add(w, t), Nat.add(Len(more), W(left)))) = (%es : Bo.True(Nat.is_le(Nat.add(w, t), _)); K.le.mono(w, t, Nat.add(a, Len(more)), near_len(U.Users.get(k, by), k, refs, more)))
+  %Equal.sym(Nat, Nat.add(t, w), Nat.add(w, t), K.add.comm(t, w)) : Bo.True(Nat.is_le(_, m))
   K.le.trans(Nat.add(w, t), Nat.add(Len(more), W(left)), m, hw, h)
 
-def has_put(+k: Ctx.Name(), +s: Ctx.Marks()) -> {Y.Marks.has(k, Y.Marks.put(k, s)) == True{} : Bool}:
-  %Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(k, s)), Bool.or(Sd.Name.is_eq(k, k), Y.Marks.has(k, s)), Lf.put_is(k, s, k)) : {_ == True{} : Bool}
-  %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.or(_, Y.Marks.has(k, s)) == True{} : Bool}
+def has_put(+k: Ctx.Name(), +s: Ctx.Marks()) -> Bo.True(Y.Marks.has(k, Y.Marks.put(k, s))):
+  %Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(k, s)), Bool.or(Sd.Name.is_eq(k, k), Y.Marks.has(k, s)), Lf.put_is(k, s, k)) : Bo.True(_)
+  %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : Bo.True(Bool.or(_, Y.Marks.has(k, s)))
   {==}
 
-def step_some(b: Bool, +k: Ctx.Name(), +more: Ctx.Names(), +s: Ctx.Marks(), +by: Index(), +refs: Index(), +vs: Ctx.Names(), +m: Nat, eb: {Y.Marks.has(k, s) == b : Bool}, h: {Nat.is_le(Nat.add(Len(more), W(Rest(by, vs))), m) == True{} : Bool}, +ms: Marked(vs, s),
-  old: @h0: {Nat.is_le(Nat.add(Len(more), W(Rest(by, vs))), m) == True{} : Bool} -> @m0: Marked(vs, Y.Marks.put(k, s)) -> {Maybe.is_some(&2, Ctx.Marks(), U.Users.go(m, more, Y.Marks.put(k, s), by, refs)) == True{} : Bool},
-  new: @h0: {Nat.is_le(Nat.add(Len(U.Users.near(U.Users.get(k, by), k, refs, more)), W(Rest(by, Con{k, vs}))), m) == True{} : Bool} -> @m0: Marked(Con{k, vs}, Y.Marks.put(k, s)) -> {Maybe.is_some(&2, Ctx.Marks(), U.Users.go(m, U.Users.near(U.Users.get(k, by), k, refs, more), Y.Marks.put(k, s), by, refs)) == True{} : Bool}) ->
-  {Maybe.is_some(&2, Ctx.Marks(), U.Users.go(m, U.Todo.if(b, more, u => U.Users.near(U.Users.get(k, by), k, refs, more)), Y.Marks.put(k, s), by, refs)) == True{} : Bool}:
+def step_some(b: Bool, +k: Ctx.Name(), +more: Ctx.Names(), +s: Ctx.Marks(), +by: Index(), +refs: Index(), +vs: Ctx.Names(), +m: Nat, eb: {Y.Marks.has(k, s) == b : Bool}, h: Bo.True(Nat.is_le(Nat.add(Len(more), W(Rest(by, vs))), m)), +ms: Marked(vs, s),
+  old: @h0: Bo.True(Nat.is_le(Nat.add(Len(more), W(Rest(by, vs))), m)) -> @m0: Marked(vs, Y.Marks.put(k, s)) -> Bo.True(Maybe.is_some(&2, Ctx.Marks(), U.Users.go(m, more, Y.Marks.put(k, s), by, refs))),
+  new: @h0: Bo.True(Nat.is_le(Nat.add(Len(U.Users.near(U.Users.get(k, by), k, refs, more)), W(Rest(by, Con{k, vs}))), m)) -> @m0: Marked(Con{k, vs}, Y.Marks.put(k, s)) -> Bo.True(Maybe.is_some(&2, Ctx.Marks(), U.Users.go(m, U.Users.near(U.Users.get(k, by), k, refs, more), Y.Marks.put(k, s), by, refs)))) ->
+  Bo.True(Maybe.is_some(&2, Ctx.Marks(), U.Users.go(m, U.Todo.if(b, more, u => U.Users.near(U.Users.get(k, by), k, refs, more)), Y.Marks.put(k, s), by, refs))):
   match b:
     case True{}:
       old(h, marked_put(vs, k, s, ms))
@@ -184,13 +178,13 @@ def step_some(b: Bool, +k: Ctx.Name(), +more: Ctx.Names(), +s: Ctx.Marks(), +by:
       new(new_fits(k, more, by, refs, Rest(by, vs), m, h, rest_get(vs, by, s, k, ms, eb)), Sp.And{has_put(k, s), marked_put(vs, k, s, ms)})
 
 # with as many looks as todo and the users that are left, the walk ends
-def go_some(n: Nat, todo: Ctx.Names(), +s: Ctx.Marks(), +by: Index(), +refs: Index(), +vs: Ctx.Names(), h: {Nat.is_le(Nat.add(Len(todo), W(Rest(by, vs))), n) == True{} : Bool}, +ms: Marked(vs, s)) ->
-  {Maybe.is_some(&2, Ctx.Marks(), U.Users.go(n, todo, s, by, refs)) == True{} : Bool}:
+def go_some(n: Nat, todo: Ctx.Names(), +s: Ctx.Marks(), +by: Index(), +refs: Index(), +vs: Ctx.Names(), h: Bo.True(Nat.is_le(Nat.add(Len(todo), W(Rest(by, vs))), n)), +ms: Marked(vs, s)) ->
+  Bo.True(Maybe.is_some(&2, Ctx.Marks(), U.Users.go(n, todo, s, by, refs))):
   match n todo:
     case _ Nil{}:
       {==}
     case 0n Con{_, _}:
-      K.ff({Maybe.is_some(&2, Ctx.Marks(), U.Users.go(0n, todo, s, by, refs)) == True{} : Bool}, h)
+      K.ff(Bo.True(Maybe.is_some(&2, Ctx.Marks(), U.Users.go(0n, todo, s, by, refs))), h)
     case 1n++m Con{+k, +more}:
       step_some(Y.Marks.has(k, s), k, more, s, by, refs, vs, m, {==}, h, ms,
         h0 => m0 => go_some(m, more, Y.Marks.put(k, s), by, refs, vs, h0, m0),
@@ -202,7 +196,7 @@ def go_some(n: Nat, todo: Ctx.Names(), +s: Ctx.Marks(), +by: Index(), +refs: Ind
 type Is.Some<-m: Maybe<&2, Ctx.Marks()>> is Data:
   Is.Some{g: Ctx.Marks(), e: {m == Some{g} : Maybe<&2, Ctx.Marks()>}}
 
-def some_of(m: Maybe<&2, Ctx.Marks()>, h: {Maybe.is_some(&2, Ctx.Marks(), m) == True{} : Bool}) -> Is.Some<m>:
+def some_of(m: Maybe<&2, Ctx.Marks()>, h: Bo.True(Maybe.is_some(&2, Ctx.Marks(), m))) -> Is.Some<m>:
   match m:
     case Some{+g}:
       Is.Some{g, {==}}

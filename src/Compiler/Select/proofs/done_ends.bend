@@ -265,7 +265,7 @@ def ask.turn(+v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.P
     Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Da.Ask.of(Dr.Read(v)), Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1), Da.ask.read(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good)), (%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : {Da.Ask.of(_) == Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1) : Fs.Turn}; Dc.do.ask(k, f0, f1, ek))))
 
 # the request goes to Rt.output, with f1 in Reg.next
-def ask.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: Ss.Here.holds(c, Re.Tree.of(f0), w3), h4: Ss.Here.holds(c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
+def ask.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: Ss.Here.holds(c, Re.Tree.of(f0), w3), h4: Ss.Here.holds(c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
   t: Gc.And({Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1) : Fs.Turn})) -> Goal(x, v, n, Rf.Runs(x, n, Out.code(Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Here.keep(c, w4))):
   match p0 p1 t:
     case Tuple{g0, Tuple{s0, l0}} Tuple{g1, _} Tuple{eb, ask}:
@@ -277,7 +277,7 @@ def ask.second(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss
   match p s:
     case Tuple{p0, p1} Tuple{+w4, Tuple{e4, h4}}:
       goal.eq(x, v, n, Rf.Runs(x, n, Ask.code(Layout.of(x)), [w, v0, u], c), Rf.Runs(x, n, Out.code(Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Here.keep(c, w4)), ask.run(x, n, c, w, v0, u, w3, w4, e3, e4),
-        ask.last(x, fine, n, v, good, c, live, a, frame, need, w, v0, u, f0, f1, w3, w4, h3, h4, p0, p1, ask.turn(v, good, k, f0, f1, ec, ek)))
+        ask.last(x, fine, n, v, c, live, a, frame, need, w, v0, u, f0, f1, w3, w4, h3, h4, p0, p1, ask.turn(v, good, k, f0, f1, ec, ek)))
 
 def ask.first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: Co.Opened(c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +label: Ss.T(Nt.Label.is(Sv.View.label(Dr.Read(v)), Sn.Session.name.do())), +at1: {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}, s: Sm.Field(c, [w, v0, u], Rt.L(2n), Sn.Session.name.do(), 0n, f0)) -> Goal(x, v, n, Rf.Runs(x, n, Ask.code(Layout.of(x)), [w, v0, u], c)):
   match s:

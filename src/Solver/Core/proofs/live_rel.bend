@@ -15,15 +15,17 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The guards of the core as guards of the kernel
 # ==============================================
 
 def Tr(-b: Bool) -> Data:
-  {b == True{} : Bool}
+  Bo.True(b)
 
 def Fa(-b: Bool) -> Data:
-  {b == False{} : Bool}
+  Bo.False(b)
 
 def Bl(-a: Bool, -b: Bool) -> Data:
   {a == b : Bool}
@@ -142,15 +144,15 @@ def HitsOk(-N: Mg.Names, h: L.Hits) -> Data:
     case L.Hits.at{_, _, k, rest}: Ar.Both<Tr(Mg.Names.has(N, k)), HitsOk(N, rest)>
 
 # g under k binders more
-def gd(N: Mg.Names, ds: List<&2, Bk.Def>, i: Nat, g: L.Guard, k: Nat) -> Lv.Guard:
+def gd(N: Mg.Names, ds: Ctx.Defs(), i: Nat, g: L.Guard, k: Nat) -> Lv.Guard:
   match g:
     case L.Guard{depth, tags, cols, n, hits}: Lv.Guard{ds, i, L.Bools.turn(cols, Nil{}), Nones(k, tgs(tags)), hs(N, hits)}
 
-def gd_bind(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat) -> {Lv.Guard.bind(gd(N, ds, i, g, k), None{}) == gd(N, ds, i, g, 1n+k) : Lv.Guard}:
+def gd_bind(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat) -> {Lv.Guard.bind(gd(N, ds, i, g, k), None{}) == gd(N, ds, i, g, 1n+k) : Lv.Guard}:
   match g:
     case L.Guard{depth, tags, cols, n, hits}: {==}
 
-def gd_tag(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -p: L.Tag) -> {Lv.Guard.bind(gd(N, ds, i, g, 0n), tg(p)) == gd(N, ds, i, L.Guard.bind(g, p), 0n) : Lv.Guard}:
+def gd_tag(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -p: L.Tag) -> {Lv.Guard.bind(gd(N, ds, i, g, 0n), tg(p)) == gd(N, ds, i, L.Guard.bind(g, p), 0n) : Lv.Guard}:
   match g:
     case L.Guard{depth, tags, cols, n, hits}: {==}
 
@@ -173,7 +175,7 @@ def pat_hits(-N: Mg.Names, h: L.Hits, +j: U32, +p: L.Pat) -> {pt(L.Pat.hits(h, j
     case L.Hits.nil{}: {==}
     case L.Hits.at{+i, +path, +k, +rest}: %eq_u(i, j) : {pt(L.Pat.hits(rest, j, L.Pat.if(U32.is_eq(i, j), path, p))) == Lv.Pat.of_hits(hs(N, rest), U32.to_nat(j), Lv.Pat.ins.if(_, pth(path), pt(p))) : Lv.Pat}; %if_ins(U32.is_eq(i, j), path, p) : {pt(L.Pat.hits(rest, j, L.Pat.if(U32.is_eq(i, j), path, p))) == Lv.Pat.of_hits(hs(N, rest), U32.to_nat(j), _) : Lv.Pat}; pat_hits(N, rest, j, L.Pat.if(U32.is_eq(i, j), path, p))
 
-def gd_pat(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, +k: Nat, +j: U32) -> {pt(L.Guard.pat(g, j)) == Lv.Guard.pat(gd(N, ds, i, g, k), U32.to_nat(j)) : Lv.Pat}:
+def gd_pat(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, +k: Nat, +j: U32) -> {pt(L.Guard.pat(g, j)) == Lv.Guard.pat(gd(N, ds, i, g, k), U32.to_nat(j)) : Lv.Pat}:
   match g:
     case L.Guard{+depth, +tags, +cols, +n, +hits}: %Equal.sym(Lv.Pat, Lv.Pat.of_tags(Nones(k, tgs(tags)), U32.to_nat(j), Lv.Pat.hole{}), Lv.Pat.of_tags(tgs(tags), U32.to_nat(j), Lv.Pat.hole{}), pat_nones(k, tgs(tags), U32.to_nat(j), Lv.Pat.hole{})) : {pt(L.Pat.hits(hits, j, L.Pat.tags(tags, j, L.Pat.hole{}))) == Lv.Pat.of_hits(hs(N, hits), U32.to_nat(j), _) : Lv.Pat}; %pat_tags(tags, j, L.Pat.hole{}) : {pt(L.Pat.hits(hits, j, L.Pat.tags(tags, j, L.Pat.hole{}))) == Lv.Pat.of_hits(hs(N, hits), U32.to_nat(j), _) : Lv.Pat}; pat_hits(N, hits, j, L.Pat.tags(tags, j, L.Pat.hole{}))
 
@@ -230,7 +232,7 @@ def under_sub(+depth: U32, +k: Nat, +l: U32, +h: {U32.to_nat(l) == Nat.add(U32.t
 def under_fits(+depth: U32, +k: Nat, +l: U32, +h: {U32.to_nat(l) == Nat.add(U32.to_nat(depth), k) : Nat}) -> Tr(N.fits(32n, k)):
   N.fits.part(U32.to_nat(depth), 32n, k, (%h : Tr(N.fits(32n, _)); Dou.fits.u32(l)))
 
-def tag_if(b: Bool, +tags: List<&2, L.Tag>, +i: U32, +k: Nat, +fk: Tr(N.fits(32n, k)), +e: {Nat.is_lt(U32.to_nat(i), k) == b : Bool}) -> {tg(L.Tag.if(b, tags, U32.sub(i, U.U(k)))) == Past(b, tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}:
+def tag_if(b: Bool, +tags: List<&2, L.Tag>, +i: U32, +k: Nat, +e: {Nat.is_lt(U32.to_nat(i), k) == b : Bool}) -> {tg(L.Tag.if(b, tags, U32.sub(i, U.U(k)))) == Past(b, tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}:
   match b:
     case True{}: {==}
     case False{}:
@@ -240,7 +242,7 @@ def tag_if(b: Bool, +tags: List<&2, L.Tag>, +i: U32, +k: Nat, +fk: Tr(N.fits(32n
       %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(n, k))), Nat.sub(n, k), U321.to.from(Nat.sub(n, k), N.fits.le(32n, Nat.sub(n, k), n, sub_le(n, k), Dou.fits.u32(i)))) : {tg(L.Tags.get(tags, _)) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
       tags_get(tags, Nat.sub(n, k))
 
-def tag_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -d: Nat, g: L.Guard, +k: Nat, +l: U32, +i: U32, h: Under(g, k, l)) -> {tg(L.Guard.tag(g, l, i)) == Lv.Tags.at(Lv.Guard.tags(gd(N, ds, d, g, k)), U32.to_nat(i)) : Maybe<&2, Lv.Piece>}:
+def tag_at(-N: Mg.Names, -ds: Ctx.Defs(), -d: Nat, g: L.Guard, +k: Nat, +l: U32, +i: U32, h: Under(g, k, l)) -> {tg(L.Guard.tag(g, l, i)) == Lv.Tags.at(Lv.Guard.tags(gd(N, ds, d, g, k)), U32.to_nat(i)) : Maybe<&2, Lv.Piece>}:
   match g:
     case L.Guard{+depth, +tags, cols, n, hits}:
       +h = h
@@ -248,7 +250,7 @@ def tag_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -d: Nat, g: L.Guard, +k: Nat, +l
       %Equal.sym(Maybe<&2, Lv.Piece>, Lv.Tags.at(Nones(k, tgs(tags)), U32.to_nat(i)), Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)), at_nones(k, tgs(tags), U32.to_nat(i))) : {tg(L.Tag.if(U32.is_lt(i, U32.sub(l, depth)), tags, U32.sub(i, U32.sub(l, depth)))) == _ : Maybe<&2, Lv.Piece>}
       %Equal.sym(U32, U32.sub(l, depth), U.U(k), under_sub(depth, k, l, h)) : {tg(L.Tag.if(U32.is_lt(i, _), tags, U32.sub(i, _))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
       %Equal.sym(Bool, U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), k), (%U321.to.from(k, fk) : Bl(U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), _)); lt_u(i, U.U(k))) ) : {tg(L.Tag.if(_, tags, U32.sub(i, U.U(k)))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
-      tag_if(Nat.is_lt(U32.to_nat(i), k), tags, i, k, fk, {==})
+      tag_if(Nat.is_lt(U32.to_nat(i), k), tags, i, k, {==})
 
 def tag_is(t: L.Tag, +j: U32, +p: L.Path) -> Bl(L.Tag.is(t, j, p), Lv.Piece.is(tg(t), U32.to_nat(j), pth(p))):
   match t:

@@ -5,14 +5,15 @@
 # Rt.array.get gives.
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
-import ./gc_num.bend as Gn
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
@@ -84,26 +85,26 @@ def test.does(s: Nt.State, +q: Nat, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +a: Nat, 
 def Ls8(+wa: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +a: Nat, +tw: Nt.Wd, +u: Nat, +r: Nat, +z: Nat, +xs: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   List.append(&2, Nt.Wd, [wa, nn, ii, Nt.Wd.adr{a}, tw, Nt.Wd.num{u}, Nt.Wd.num{r}, Nt.Wd.adr{z}], xs)
 
-def get.snoc(xs: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nt.Wds.get(Nt.Wds.snoc(xs, w), List.length(&2, Nt.Wd, xs)) == Some{w} : Maybe<&2, Nt.Wd>}:
+def get.snoc(xs: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nt.Wds.get(Nt.Wds.snoc(xs, w), Nv.Wds.length(xs)) == Some{w} : Maybe<&2, Nt.Wd>}:
   match xs:
     case Nil{}:
       {==}
     case Con{_, +rest}:
       get.snoc(rest, w)
 
-def len.snoc(xs: List<&2, Nt.Wd>, +w: Nt.Wd) -> {List.length(&2, Nt.Wd, Nt.Wds.snoc(xs, w)) == 1n+List.length(&2, Nt.Wd, xs) : Nat}:
+def len.snoc(xs: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nv.Wds.length(Nt.Wds.snoc(xs, w)) == 1n+Nv.Wds.length(xs) : Nat}:
   match xs:
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, Nt.Wds.snoc(rest, w)), 1n+List.length(&2, Nt.Wd, rest), len.snoc(rest, w))
+      Equal.cong(Nat, Nat, n => 1n+n, Nv.Wds.length(Nt.Wds.snoc(rest, w)), 1n+Nv.Wds.length(rest), len.snoc(rest, w))
 
 # LAW: the copy of the fields w, which are at z from j on, makes the cell that Rt.array.cell makes
 def copy.does(w: List<&2, Nt.Wd>, +xs: List<&2, Nt.Wd>, +j: Nat, +wa: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +a: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +u: Nat, +z: Nat, +h: Nat,
   +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +q: Nat,
-  +lx: {List.length(&2, Nt.Wd, xs) == j : Nat}, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +cm: Ft.Cap(Sp.Pages.most(), Ace.Words(pages)),
-  +sum: {Nat.add(List.length(&2, Nt.Wd, w), j) == r : Nat}, +one: Sp.Le(1n, r), +hi: Sp.Le(Nat.add(r, z), A.Flat.end(f)), +lo: Sp.Le(2n, h), +room: Sp.Le(Nat.add(r, h), Ace.Words(pages)), +in: A.Row.in(w, Nt.Flat.ws(f), Nat.add(j, z))) ->
-  D.Does(Rt.Row.copy(List.length(&2, Nt.Wd, w), j, Rt.L(4n), Rt.L(7n), 8n+j), q, Ls8(wa, nn, ii, a, A.Sh.wd(A.Sh{k, r, True{}}, b), u, r, z, xs), Ace.St(m, h, gs, pages, max, oks), fs,
+  +lx: {Nv.Wds.length(xs) == j : Nat}, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +cm: Ft.Cap(Sp.Pages.most(), Ace.Words(pages)),
+  +sum: {Nat.add(Nv.Wds.length(w), j) == r : Nat}, +one: Sp.Le(1n, r), +hi: Sp.Le(Nat.add(r, z), A.Flat.end(f)), +lo: Sp.Le(2n, h), +room: Sp.Le(Nat.add(r, h), Ace.Words(pages)), +in: A.Row.in(w, Nt.Flat.ws(f), Nat.add(j, z))) ->
+  D.Does(Rt.Row.copy(Nv.Wds.length(w), j, Rt.L(4n), Rt.L(7n), 8n+j), q, Ls8(wa, nn, ii, a, A.Sh.wd(A.Sh{k, r, True{}}, b), u, r, z, xs), Ace.St(m, h, gs, pages, max, oks), fs,
     Nt.Res.ret{Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, h, True{}}, Ace.St(Nt.Mem.put(w, m, Nat.add(j, h)), Nat.add(r, h), gs, pages, max, oks)}):
   match w in:
     case Nil{} _:
@@ -115,7 +116,7 @@ def copy.does(w: List<&2, Nt.Wd>, +xs: List<&2, Nt.Wd>, +j: Nat, +wa: Nt.Wd, +nn
         O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, h, False{}}, Nt.Nat.fits8(h), Ft.eight(h, Ace.Words(pages), cm, in1)), {==}, O.fit.yes(pw, Nt.Nat.fits8(h), Ft.eight(h, Ace.Words(pages), cm, in1))), (Nt.Wd.adr{Nat.add(j, h)}, (Ao.plus(h, j, Nat.add(j, h), {==}, fj), (pw, (gp,
         Equal.cong(Nat, Nt.Res, x => Nt.Res.ret{pw, Ace.St(m, x, gs, pages, max, oks)}, Nat.add(j, h), Nat.add(r, h), Equal.cong(Nat, Nat, y => Nat.add(y, h), j, r, sum))))))))
     case Con{+v, +rest} Tuple{+has, +more}:
-      +n = List.length(&2, Nt.Wd, rest)
+      +n = Nv.Wds.length(rest)
       +end = A.Flat.end(f)
       +y = Nat.add(j, h)
       +m2 = Nt.Wds.set(m, y, v)
@@ -127,7 +128,7 @@ def copy.does(w: List<&2, Nt.Wd>, +xs: List<&2, Nt.Wd>, +j: Nat, +wa: Nt.Wd, +nn
       +y1 = {M.ne.gt(y, 1n, L.lin([h, j], L.C{2n}, L.P{L.V{1n}, L.V{0n}}, [L.F{L.C{2n}, L.V{0n}}], (lo, Unit{}), {==})) : {Nat.is_eq(y, 1n) == False{} : Bool}}
       +s0 = {Ace.St(m, h, gs, pages, max, oks) : Nt.State}
       +gv = {(%lx : {Nt.Wds.get(Nt.Wds.snoc(xs, v), _) == Some{v} : Maybe<&2, Nt.Wd>}; get.snoc(xs, v)) : {Nt.Wds.get(Nt.Wds.snoc(xs, v), j) == Some{v} : Maybe<&2, Nt.Wd>}}
-      +lx2 = {Equal.trans(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(xs, v)), 1n+List.length(&2, Nt.Wd, xs), 1n+j, len.snoc(xs, v), Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Nt.Wd, xs), j, lx)) : {List.length(&2, Nt.Wd, Nt.Wds.snoc(xs, v)) == 1n+j : Nat}}
+      +lx2 = {Equal.trans(Nat, Nv.Wds.length(Nt.Wds.snoc(xs, v)), 1n+Nv.Wds.length(xs), 1n+j, len.snoc(xs, v), Equal.cong(Nat, Nat, x => 1n+x, Nv.Wds.length(xs), j, lx)) : {Nv.Wds.length(Nt.Wds.snoc(xs, v)) == 1n+j : Nat}}
       (v, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{z}, Nt.Wd.num{j}), Nat.add(j, z), v, hf, Ao.plus(z, j, Nat.add(j, z), {==}, fz), inz, has),
         (y, (v, (Ace.St(m2, h, gs, pages, max, oks), (Ace.place.to(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{h}, Nt.Wd.num{j}), y, Ao.plus(h, j, y, {==}, fy)), (gv,
           (Ace.store.to(Nt.Mem.has(y, pages), Nat.is_eq(y, Nt.Flat.at()), y, v, h, m, gs, pages, max, oks, K.le.lt(y, Ace.Words(pages), yb), y1),
@@ -192,7 +193,7 @@ def el.does(s: Nt.State, +q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: N
 def Read.of(+q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +t: A.Sh, +ea: List<&2, A.Row()>, +j: Nat) -> Data:
   Hp.Ex(Nt.Res, u => Sp.And(D.Does(Read.code(), q, ls, s, fs, u), Ace.Got(t, ea, j, s, u)))
 
-def one.in(v: A.Row(), +ws: List<&2, Nt.Wd>, +x: Nat, len: {List.length(&2, Nt.Wd, v) == 1n : Nat}, in: A.Row.in(v, ws, x)) -> A.Is(ws, x, A.Row.head(v)):
+def one.in(v: A.Row(), +ws: List<&2, Nt.Wd>, +x: Nat, len: {Nv.Wds.length(v) == 1n : Nat}, in: A.Row.in(v, ws, x)) -> A.Is(ws, x, A.Row.head(v)):
   match v in:
     case Nil{} _:
       K.ff(A.Is(ws, x, A.Row.head(Nil{})), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 0n, 1n, len))
@@ -208,7 +209,7 @@ def Copy.of(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt
 
 # the element j of a block of rows, at the newest version: a copy of its fields
 def copy.read1(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +top: Nat, +v: A.Row(), +ea: List<&2, A.Row()>, +m: List<&2, Nt.Wd>, +h: Nat, +rest: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +fs: List<&2, Nt.Fun>,
-  +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(Nt.State{m, Con{Nt.Wd.adr{h}, rest}, pages, max, oks}))), +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +len: {List.length(&2, Nt.Wd, v) == r : Nat}, +fv: A.Row.fine(v),
+  +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(Nt.State{m, Con{Nt.Wd.adr{h}, rest}, pages, max, oks}))), +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +len: {Nv.Wds.length(v) == r : Nat}, +fv: A.Row.fine(v),
   +one: Sp.Le(1n, r), +most: Sp.Le(r, Sl.Row.most()), +in: A.Row.in(v, Nt.Flat.ws(Nt.State.flat(Nt.State{m, Con{Nt.Wd.adr{h}, rest}, pages, max, oks})), Nat.add(Nat.mul(Nat.add(i, s0), r), 3n+b)),
   +hz: Sp.Le(Nat.add(r, Nat.add(Nat.mul(Nat.add(i, s0), r), 3n+b)), A.Flat.end(Nt.State.flat(Nt.State{m, Con{Nt.Wd.adr{h}, rest}, pages, max, oks}))), +cm: Ft.Cap(Sp.Pages.most(), Ace.Words(pages)), +lo: Sp.Le(2n, h), +ro: Sp.Le(Nat.add(Sl.Row.most(), h), Ace.Words(pages))) -> Copy.of(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, ea, Nt.State{m, Con{Nt.Wd.adr{h}, rest}, pages, max, oks}, fs):
   +f = Nt.State.flat(Nt.State{m, Con{Nt.Wd.adr{h}, rest}, pages, max, oks})
@@ -241,7 +242,7 @@ def copy.read1(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii:
   +pe = Ao.op.at(Nt.Op.plus{}, e3, em, Nt.Wd.adr{3n+b}, Nt.Wd.num{x}, Some{Nt.Wd.adr{z}}, p3, pm, Ao.plus(3n+b, x, z, {==}, Ft.below(z, end, c, lz)))
   +ls = {Ls8(w, nn, ii, a, tw, top, r, z, Nil{}) : List<&2, Nt.Wd>}
   +dc = copy.does(v, Nil{}, 0n, w, nn, ii, a, k, r, b, top, z, h, m, rest, pages, max, oks, f, fs, q, {==}, {==}, c, cm,
-    Equal.trans(Nat, Nat.add(List.length(&2, Nt.Wd, v), 0n), List.length(&2, Nt.Wd, v), r, K.add.zero(List.length(&2, Nt.Wd, v)), len), one, hz, lo, rr, in)
+    Equal.trans(Nat, Nat.add(Nv.Wds.length(v), 0n), Nv.Wds.length(v), r, K.add.zero(Nv.Wds.length(v)), len), one, hz, lo, rr, in)
   +dr = {(%len : D.Does(Rt.Row.copy(_, 0n, Rt.L(4n), Rt.L(7n), 8n), q, ls, s1, fs, Nt.Res.ret{pw, s2}); dc) : D.Does(Rt.Row.copy(r, 0n, Rt.L(4n), Rt.L(7n), 8n), q, ls, s1, fs, Nt.Res.ret{pw, s2})}
   +dh = copy.hit(s1, q, w, nn, ii, a, tw, top, r, z, fs, Nt.Res.ret{pw, s2}, Read.slow(), one, most, dr)
   +fr = Ft.below(r, Ace.Words(pages), cm, K.le.trans(r, Nat.add(r, h), Ace.Words(pages), K.le.add(r, h), rr))
@@ -261,7 +262,7 @@ def room.of(s: Nt.State, +room: Ace.Roomy(s)) -> Room.of(s):
       (m, (h, (rest, (pages, (max, (oks, (Equal.cong(List<&2, Nt.Wd>, Nt.State, g => Nt.State{m, g, pages, max, oks}, gs, Con{Nt.Wd.adr{h}, rest}, eg), (cm, (lo, ro)))))))))
 
 def copy.read2(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +top: Nat, +v: A.Row(), +ea: List<&2, A.Row()>, s: Nt.State, +fs: List<&2, Nt.Fun>,
-  +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))), +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +len: {List.length(&2, Nt.Wd, v) == r : Nat}, +fv: A.Row.fine(v),
+  +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))), +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +len: {Nv.Wds.length(v) == r : Nat}, +fv: A.Row.fine(v),
   +one: Sp.Le(1n, r), +most: Sp.Le(r, Sl.Row.most()), +in: A.Row.in(v, Nt.Flat.ws(Nt.State.flat(s)), Nat.add(Nat.mul(Nat.add(i, s0), r), 3n+b)),
   +hz: Sp.Le(Nat.add(r, Nat.add(Nat.mul(Nat.add(i, s0), r), 3n+b)), A.Flat.end(Nt.State.flat(s))), +x: Room.of(s)) -> Copy.of(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, ea, s, fs):
   (+m, (+h, (+rest, (+pages, (+max, (+oks, (+es, (+cm, (+lo, +ro))))))))) = x
@@ -272,7 +273,7 @@ def copy.read2(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii:
     copy.read1(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, v, ea, m, h, rest, pages, max, oks, fs, ni, c2, get, len, fv, one, most, in2, hz2, cm, lo, ro))
 
 def copy.read(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +top: Nat, +v: A.Row(), +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>,
-  +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))), +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +len: {List.length(&2, Nt.Wd, v) == r : Nat}, +fv: A.Row.fine(v),
+  +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))), +get: {A.Els.get(ea, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>}, +len: {Nv.Wds.length(v) == r : Nat}, +fv: A.Row.fine(v),
   +one: Sp.Le(1n, r), +most: Sp.Le(r, Sl.Row.most()), +in: A.Row.in(v, Nt.Flat.ws(Nt.State.flat(s)), Nat.add(Nat.mul(Nat.add(i, s0), r), 3n+b)),
   +hz: Sp.Le(Nat.add(r, Nat.add(Nat.mul(Nat.add(i, s0), r), 3n+b)), A.Flat.end(Nt.State.flat(s))), +room: Ace.Roomy(s)) -> Copy.of(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, ea, s, fs):
   copy.read2(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, v, ea, s, fs, ni, c, get, len, fv, one, most, in, hz, room.of(s, room))
@@ -293,23 +294,23 @@ def copy.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: 
   +hz = {L.lin([r, Nat.mul(j, r), Nat.mul(n, r), b, end], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.C{3n}, L.V{3n}}}}, L.V{4n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}], (ml, (hi, Unit{})), {==}) :
     Sp.Le(Nat.add(r, Nat.add(Nat.mul(j, r), 3n+b)), end)}
   copy.read(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, v, ea, s, fs, ni, c, (%ee : {A.Els.get(_, j) == Some{v} : Maybe<&2, A.Row()>}; get),
-    L.fst({List.length(&2, Nt.Wd, v) == r : Nat}, A.Row.fine(v), fine), L.snd({List.length(&2, Nt.Wd, v) == r : Nat}, A.Row.fine(v), fine), one, most,
+    L.fst({Nv.Wds.length(v) == r : Nat}, A.Row.fine(v), fine), L.snd({Nv.Wds.length(v) == r : Nat}, A.Row.fine(v), fine), one, most,
     Ae.els.at(r, es, Nt.Flat.ws(Nt.State.flat(s)), 3n+b, j, v, ein, get), hz, room)
 
 # the element j of a block of scalars
 def el.in(+f: Nt.Wd, +es: List<&2, A.Row()>, +b: Nat, +j: Nat, +v: A.Row(), +in: A.Els.in(1n, es, Nt.Flat.ws(f), 3n+b), +fe: A.Els.fine(1n, es), +get: {A.Els.get(es, j) == Some{v} : Maybe<&2, A.Row()>}) -> A.Is(Nt.Flat.ws(f), Nat.add(j, 3n+b), A.Row.head(v)):
-  one.in(v, Nt.Flat.ws(f), Nat.add(j, 3n+b), Ast.set.len(1n, v, Ae.fine.get(1n, es, j, v, fe, get)), (%Gn.mul.one(j) : A.Row.in(v, Nt.Flat.ws(f), Nat.add(_, 3n+b)); Ae.els.at(1n, es, Nt.Flat.ws(f), 3n+b, j, v, in, get)))
+  one.in(v, Nt.Flat.ws(f), Nat.add(j, 3n+b), Ast.set.len(1n, v, Ae.fine.get(1n, es, j, v, fe, get)), (%Li.mul.one(j) : A.Row.in(v, Nt.Flat.ws(f), Nat.add(_, 3n+b)); Ae.els.at(1n, es, Nt.Flat.ws(f), 3n+b, j, v, in, get)))
 
 def el.end(+es: List<&2, A.Row()>, +kb: Nat, +b: Nat, +j: Nat, +end: Nat, +len: {A.Els.len(es) == Nt.Flat.size(kb) : Nat}, +lt: Sp.Le(1n+j, A.Els.len(es)), +hi: Sp.Le(Nat.add(A.Block.size(1n, Nt.Flat.size(kb)), b), end)) -> Sp.Le(1n+Nat.add(j, 3n+b), end):
   +n = Nt.Flat.size(kb)
   +l1 = {(%len : Sp.Le(1n+j, _); lt) : Sp.Le(1n+j, n)}
-  +h1 = {(%Gn.mul.one(n) : Sp.Le(3n+Nat.add(_, b), end); hi) : Sp.Le(3n+Nat.add(n, b), end)}
+  +h1 = {(%Li.mul.one(n) : Sp.Le(3n+Nat.add(_, b), end); hi) : Sp.Le(3n+Nat.add(n, b), end)}
   L.lin([j, b, n, end], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.P{L.V{2n}, L.V{1n}}}, L.V{3n}}], (l1, (h1, Unit{})), {==})
 
 def Slow(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +i: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +t: A.Sh, +ea: List<&2, A.Row()>) -> Data:
   Ace.Got(t, ea, Nat.add(i, s0), s, Ace.Get.run(q, Nt.Wd.arr{a, s0, k0, ou}, i, s, fs))
 
-def el.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r0: Nat, +b: Nat, +kb: Nat, +es: List<&2, A.Row()>, +ea: List<&2, A.Row()>, +top: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == f : Nt.Wd}, +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +ee: {es == ea : List<&2, A.Row()>},
+def el.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r0: Nat, +b: Nat, +es: List<&2, A.Row()>, +ea: List<&2, A.Row()>, +top: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == f : Nt.Wd}, +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +ee: {es == ea : List<&2, A.Row()>},
   +in: Sp.Le(1n+Nat.add(Nat.add(i, s0), 3n+b), A.Flat.end(f)), +ein: A.Els.in(1n, es, Nt.Flat.ws(f), 3n+b), +fe: A.Els.fine(1n, es), g: Hp.Ex(A.Row(), v => {A.Els.get(es, Nat.add(i, s0)) == Some{v} : Maybe<&2, A.Row()>})) ->
   Hp.Ex(Nt.Res, r => Sp.And(D.Does(Read.row(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(A.Sh{k, r0, False{}}, b), top), s, fs, r), Ace.Got(A.Sh{k, r0, False{}}, ea, Nat.add(i, s0), s, r))):
   (+v, get0) = g
@@ -318,7 +319,7 @@ def el.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt
 
 # the version a is the newest one of its block
 def top.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +t: A.Sh, +b: Nat, +kb: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +ea: List<&2, A.Row()>, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == f : Nt.Wd}, +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
-  +is0: Al.Block.is(A.Blk{t, kb, es, us}, b, Nt.Flat.ws(f), A.Flat.end(f)), +ee: {es == ea : List<&2, A.Row()>}, +lt: Sp.Le(1n+Nat.add(i, s0), A.Els.len(ea)), slow: Slow(q, a, s0, k0, ou, i, s, fs, t, ea), +room: Ace.Roomy(s)) ->
+  +is0: Al.Block.is(A.Blk{t, kb, es, us}, b, Nt.Flat.ws(f), A.Flat.end(f)), +ee: {es == ea : List<&2, A.Row()>}, +lt: Sp.Le(1n+Nat.add(i, s0), A.Els.len(ea)), +room: Ace.Roomy(s)) ->
   Hp.Ex(Nt.Res, r => Sp.And(D.Does(Read.row(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), A.Olds.top(us, 2n+b)), s, fs, r), Ace.Got(t, ea, Nat.add(i, s0), s, r))):
   match t:
     case A.Sh{+k, +r0, True{}}:
@@ -334,7 +335,7 @@ def top.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: N
       +e1 = {Equal.cong(A.Sh, Nat, x => A.Sh.r(x), A.Sh{k, r0, False{}}, A.Sh.one(), Ace.sh.one(k, r0, fsh)) : {r0 == 1n : Nat}}
       +j = Nat.add(i, s0)
       +lt2 = {(%Equal.sym(List<&2, A.Row()>, es, ea, ee) : Sp.Le(1n+j, A.Els.len(_)); lt) : Sp.Le(1n+j, A.Els.len(es))}
-      el.goes(q, a, s0, k0, ou, nn, ii, i, k, r0, b, kb, es, ea, A.Olds.top(us, 2n+b), s, f, fs, hf, ni, c, ee, el.end(es, kb, b, j, A.Flat.end(f), len, lt2, (%e1 : Sp.Le(Nat.add(A.Block.size(_, Nt.Flat.size(kb)), b), A.Flat.end(f)); hi)), (%e1 : A.Els.in(_, es, Nt.Flat.ws(f), 3n+b); ein), (%e1 : A.Els.fine(_, es); fe), Ae.get.some(es, j, lt2))
+      el.goes(q, a, s0, k0, ou, nn, ii, i, k, r0, b, es, ea, A.Olds.top(us, 2n+b), s, f, fs, hf, ni, c, ee, el.end(es, kb, b, j, A.Flat.end(f), len, lt2, (%e1 : Sp.Le(Nat.add(A.Block.size(_, Nt.Flat.size(kb)), b), A.Flat.end(f)); hi)), (%e1 : A.Els.in(_, es, Nt.Flat.ws(f), 3n+b); ein), (%e1 : A.Els.fine(_, es); fe), Ae.get.some(es, j, lt2))
 
 def ver.top(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +t: A.Sh, +b: Nat, +top: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +fu: {Nt.Nat.fits(top) == True{} : Bool}, +e: {Nat.is_eq(top, a) == True{} : Bool},
   g: Hp.Ex(Nt.Res, r => Sp.And(D.Does(Read.row(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), top), s, fs, r), Ace.Got(t, ea, Nat.add(i, s0), s, r)))) -> Hp.Ex(Nt.Res, r => Sp.And(D.Does(Read.test(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), top), s, fs, r), Ace.Got(t, ea, Nat.add(i, s0), s, r))):
@@ -347,7 +348,7 @@ def ver.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: N
   Hp.Ex(Nt.Res, r => Sp.And(D.Does(Read.test(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), A.Olds.top(us, 2n+b)), s, fs, r), Ace.Got(t, ea, Nat.add(i, s0), s, r))):
   match h:
     case Inl{+e}:
-      ver.top(q, a, s0, k0, ou, nn, ii, i, t, b, A.Olds.top(us, 2n+b), ea, s, fs, fu, e, top.goes(q, a, s0, k0, ou, nn, ii, i, t, b, kb, es, us, ea, s, f, fs, hf, ni, c, is0, Ag.vers.top(us, es, 2n+b, a, ea, e, at), lt, slow, room))
+      ver.top(q, a, s0, k0, ou, nn, ii, i, t, b, A.Olds.top(us, 2n+b), ea, s, fs, fu, e, top.goes(q, a, s0, k0, ou, nn, ii, i, t, b, kb, es, us, ea, s, f, fs, hf, ni, c, is0, Ag.vers.top(us, es, 2n+b, a, ea, e, at), lt, room))
     case Inr{+e}:
       +u = Ace.Get.run(q, Nt.Wd.arr{a, s0, k0, ou}, i, s, fs)
       (u, (test.does(s, q, Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), A.Olds.top(us, 2n+b), fs, u, fu, Inr{(e, slow.does(s, q, Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), A.Olds.top(us, 2n+b), i, fs, ni))}), slow))

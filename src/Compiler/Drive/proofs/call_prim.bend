@@ -5,6 +5,7 @@
 # are live, and K gives for its call what Eval gives (one, two, three).
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Tv
@@ -136,12 +137,12 @@ def end.on.by(fd: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Te
     case True{}:
       +kd = Nv.Book.code(ds)
       %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, True{}, Nv.Sigs.of(ds)), W.Defs.whole(kd), Bw.code.whole(ds, Nv.Sigs.of(ds))) : O.Gets(_, Cd.Step.call(Cd.Def.find(_, k), xs, kf), r, kf)
-      +ff2 = {Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Wp.Def.may(Cd.Def.find(kd, k)), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}},
-        Wp.find.whole(kd, k), Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, z => Wp.Def.may(z), Cd.Def.find(kd, k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}}, ff)) : {Cd.Def.find(W.Defs.whole(kd), k) == Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}} : Maybe<&2, Cd.Def>}}
+      +ff2 = {Kt.sym_trans(Maybe<&2, Cd.Def>, W.Df.whole(Cd.Def.find(kd, k)), Cd.Def.find(W.Defs.whole(kd), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}},
+        W.find(kd, k), Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, z => W.Df.whole(z), Cd.Def.find(kd, k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}}, ff)) : {Cd.Def.find(W.Defs.whole(kd), k) == Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}} : Maybe<&2, Cd.Def>}}
       %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}}, ff2) : O.Gets(W.Defs.whole(kd), Cd.Step.call(_, xs, kf), r, kf)
       +wp = {([Kc.Sort.list{}], Kc.Sort.term{}, (wx, Unit{}), find.df(kd, kd, k, Nv.Term.is_dead_fun(v), c, Bo.book.k(ds), ff), {==}) : Kc.Wp(Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, kd)}
       +ew = {Equal.trans(Cd.Step, Cd.State.run(j, W.Defs.whole(kd), W.Step.whole(Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}})), W.Step.whole(Cd.State.run(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}})), Cd.Step.done{W.Val.all(r)},
-        Wp.run.whole(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, Bo.book.k(ds), wp),
+        Bw.run.go(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, Bo.book.k(ds), wp),
         Equal.cong(Cd.Step, Cd.Step, z => W.Step.whole(z), Cd.State.run(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}), Cd.Step.done{r}, e0)) :
         {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{W.Val.all(xs), Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{W.Val.all(r)} : Cd.Step}}
       +ew2 = {(%hx : {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{_, Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{r} : Cd.Step}; (%hr : {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{W.Val.all(xs), Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{_} : Cd.Step}; ew)) : {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), P.en1(xs), Nil{}}}) == Cd.Step.done{r} : Cd.Step}}

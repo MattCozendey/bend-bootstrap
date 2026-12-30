@@ -1,11 +1,13 @@
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
+import ../../../shared/proofs/word.bend as Wp
+import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/double.bend as Do
 import ../../../../Compiler/Names/impl.bend as Nm
@@ -130,26 +132,6 @@ def keys.to.places.distinct(+bs: List<&2, Cd.Body>, h: Nu.DistinctKeys(bs)) ->
 # 2. Structural bounds on Lk.Bodies.top and 24-bit Cap
 # ----------------------------------------------------
 
-def nat.le.max.l(a: Nat, b: Nat) -> Li.Le(a, Nat.max(a, b)):
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      K.le.refl(a)
-    case 1n+p 1n+q:
-      nat.le.max.l(p, q)
-
-def nat.le.max.r(a: Nat, b: Nat) -> Li.Le(b, Nat.max(a, b)):
-  match a b:
-    case 0n _:
-      K.le.refl(b)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      nat.le.max.r(p, q)
-
 # LAW: Bodies.top(bs, m) >= m
 def bodies.top.ge(bs: List<&2, Cd.Body>, +m: Nat) -> Li.Le(m, Lk.Bodies.top(bs, m)):
   match bs:
@@ -157,7 +139,7 @@ def bodies.top.ge(bs: List<&2, Cd.Body>, +m: Nat) -> Li.Le(m, Lk.Bodies.top(bs, 
       K.le.refl(m)
     case Con{Cd.Body{_, +k, _, _}, +rest}:
       K.le.trans(m, Nat.max(k, m), Lk.Bodies.top(rest, Nat.max(k, m)),
-        nat.le.max.r(k, m), bodies.top.ge(rest, Nat.max(k, m)))
+        Mx.max.r(k, m), bodies.top.ge(rest, Nat.max(k, m)))
 
 # Every body in bs has locals <= top
 def BodiesLocalsLe(bs: List<&2, Cd.Body>, +top: Nat) -> Data:
@@ -174,81 +156,19 @@ def bodies.top.locals(bs: List<&2, Cd.Body>, +m: Nat) -> BodiesLocalsLe(bs, Lk.B
       Unit{}
     case Con{Cd.Body{_, +k, _, _}, +rest}:
       (K.le.trans(k, Nat.max(k, m), Lk.Bodies.top(rest, Nat.max(k, m)),
-         nat.le.max.l(k, m), bodies.top.ge(rest, Nat.max(k, m))),
+         Mx.max.l(k, m), bodies.top.ge(rest, Nat.max(k, m))),
        bodies.top.locals(rest, Nat.max(k, m)))
 
 # 24-bit U32 -> N.fits(24n, U32.to_nat(x)) without unary Nat unfolding
-def bits.of(x: U32) -> Word(32n):
-  match x:
-    case U32{w}:
-      w
-
-def Pad24(w: Word(24n)) -> Word(32n):
-  W.cat(24n, 8n, w, Word.zero(8n))
-
-def lt.one.fin(b: Bool, c: Cmp, +w: Word(7n), hge: {Cmp.is_ge(c) == True{} : Bool},
-  h: {Cmp.is_lt(Word.cmp.fin(b, True{}, c)) == True{} : Bool}) ->
-  K.P2({b == False{} : Bool}, {c == EQ{} : Cmp}):
-  match b c hge h:
-    case _ LT{} hge0 _:
-      K.ff(K.P2({b == False{} : Bool}, {LT{} == EQ{} : Cmp}), hge0)
-    case _ GT{} _ h0:
-      K.ff(K.P2({b == False{} : Bool}, {GT{} == EQ{} : Cmp}), h0)
-    case False{} EQ{} _ _:
-      ({==}, {==})
-    case True{} EQ{} _ h0:
-      K.ff(K.P2({True{} == False{} : Bool}, {EQ{} == EQ{} : Cmp}), h0)
-
-def lt.one8.of(+b: Bool, +t: Word(7n), p: K.P2({b == False{} : Bool}, {Word.cmp(7n, t, Word.zero(7n)) == EQ{} : Cmp})) ->
-  {WCon{b, t} == Word.zero(8n) : Word(8n)}:
-  (eb, ec) = p
-  W.con2.eq(7n, b, False{}, t, Word.zero(7n), eb, W.eq.word(7n, t, Word.zero(7n), ec))
-
-def lt.one8(w: Word(8n), h: {Cmp.is_lt(Word.cmp(8n, w, WCon{True{}, Word.zero(7n)})) == True{} : Bool}) ->
-  {w == Word.zero(8n) : Word(8n)}:
-  match w h:
-    case WCon{+b, +t} h0:
-      lt.one8.of(b, t, lt.one.fin(b, Word.cmp(7n, t, Word.zero(7n)), t, U321.ge.zero(7n, t), h0))
-
-def seq.lt.hi(c: Cmp, d: Cmp, hd: {Cmp.is_ge(d) == True{} : Bool}, h: {Cmp.is_lt(W.seq(c, d)) == True{} : Bool}) ->
-  {Cmp.is_lt(c) == True{} : Bool}:
-  match c d hd h:
-    case LT{} _ _ _:
-      {==}
-    case GT{} _ _ h0:
-      K.ff({False{} == True{} : Bool}, h0)
-    case EQ{} LT{} hd0 _:
-      K.ff({False{} == True{} : Bool}, hd0)
-    case EQ{} EQ{} _ h0:
-      K.ff({False{} == True{} : Bool}, h0)
-    case EQ{} GT{} _ h0:
-      K.ff({False{} == True{} : Bool}, h0)
-
-def lt24.pad(x: U32, h: {U32.is_lt(x, 16777216) == True{} : Bool}) -> {x == U32{Pad24(Sd.Word.low(24n, 8n, bits.of(x)))} : U32}:
-  match x:
-    case U32{+w}:
-      +lo = Sd.Word.low(24n, 8n, w)
-      +hi = Sd.Word.high(24n, 8n, w)
-      +ew = W.cat.eta(24n, 8n, w)
-      +h1 : {Cmp.is_lt(Word.cmp(32n, W.cat(24n, 8n, lo, hi), W.cat(24n, 8n, Word.zero(24n), WCon{True{}, Word.zero(7n)}))) == True{} : Bool} =
-        (%Equal.sym(Word(32n), W.cat(24n, 8n, lo, hi), w, ew) : {Cmp.is_lt(Word.cmp(32n, _, W.cat(24n, 8n, Word.zero(24n), WCon{True{}, Word.zero(7n)}))) == True{} : Bool}; h)
-      +h2 : {Cmp.is_lt(W.seq(Word.cmp(8n, hi, WCon{True{}, Word.zero(7n)}), Word.cmp(24n, lo, Word.zero(24n)))) == True{} : Bool} =
-        (%W.cmp.cat(24n, 8n, lo, Word.zero(24n), hi, WCon{True{}, Word.zero(7n)}) : {Cmp.is_lt(_) == True{} : Bool}; h1)
-      +ehi = lt.one8(hi, seq.lt.hi(Word.cmp(8n, hi, WCon{True{}, Word.zero(7n)}), Word.cmp(24n, lo, Word.zero(24n)), U321.ge.zero(24n, lo), h2))
-      Equal.cong(Word(32n), U32, v => U32{v}, w, Pad24(lo),
-        Equal.trans(Word(32n), w, W.cat(24n, 8n, lo, hi), W.cat(24n, 8n, lo, Word.zero(8n)),
-          Equal.sym(Word(32n), W.cat(24n, 8n, lo, hi), w, ew),
-          Equal.cong(Word(8n), Word(32n), v => W.cat(24n, 8n, lo, v), hi, Word.zero(8n), ehi)))
-
-def pad24.fits(+w: Word(24n)) -> {N.fits(24n, U32.to_nat(U32{Pad24(w)})) == True{} : Bool}:
+def pad24.fits(+w: Word(24n)) -> {N.fits(24n, U32.to_nat(U32{Wp.Pad24(w)})) == True{} : Bool}:
   %W.pad.cat(24n, 8n, w) : {N.fits(24n, N.to(32n, _)) == True{} : Bool}
   %Equal.sym(Nat, N.to(32n, Sd.Word.pad(24n, 8n, w)), N.to(24n, w), N.to.pad(24n, 8n, w)) : {N.fits(24n, _) == True{} : Bool}
   Do.fits.to(24n, w)
 
 # LAW: x < 2^24 implies N.fits(24n, U32.to_nat(x)) == True
 def lt24.fits(+x: U32, h: {U32.is_lt(x, 16777216) == True{} : Bool}) -> {N.fits(24n, U32.to_nat(x)) == True{} : Bool}:
-  %Equal.sym(U32, x, U32{Pad24(Sd.Word.low(24n, 8n, bits.of(x)))}, lt24.pad(x, h)) : {N.fits(24n, U32.to_nat(_)) == True{} : Bool}
-  pad24.fits(Sd.Word.low(24n, 8n, bits.of(x)))
+  %Equal.sym(U32, x, U32{Wp.Pad24(Sd.Word.low(24n, 8n, H.bits(x)))}, Wp.lt24.pad(x, h)) : {N.fits(24n, U32.to_nat(_)) == True{} : Bool}
+  pad24.fits(Sd.Word.low(24n, 8n, H.bits(x)))
 
 def Cap(+most: U32) -> U32:
   Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
@@ -265,15 +185,6 @@ def cap.lt24.if(b: Bool, +most: U32, e: {U32.is_lt(most, 16777216) == b : Bool})
 def cap.lt24(+most: U32) -> {U32.is_lt(Cap(most), 16777216) == True{} : Bool}:
   cap.lt24.if(U32.is_lt(most, 16777216), most, {==})
 
-def nat.not.lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == False{} : Bool}) -> Li.Le(b, a):
-  match a b h:
-    case _ 0n _:
-      {==}
-    case 0n 1n+q hf:
-      K.ft(Li.Le(1n+q, 0n), hf)
-    case 1n+p 1n++q h0:
-      nat.not.lt.le(p, q, h0)
-
 def cap.le.most.if(b: Bool, +most: U32, +lo: U32, +hi: U32,
   +hlt: {U32.is_lt(lo, hi) == True{} : Bool},
   e: {U32.is_lt(most, hi) == b : Bool}) ->
@@ -284,7 +195,7 @@ def cap.le.most.if(b: Bool, +most: U32, +lo: U32, +hi: U32,
     case False{} hf:
       +hnf : {Nat.is_lt(U32.to_nat(most), U32.to_nat(hi)) == False{} : Bool} =
         (%Na.lt.to(most, hi) : {_ == False{} : Bool}; hf)
-      +hge : Li.Le(U32.to_nat(hi), U32.to_nat(most)) = nat.not.lt.le(U32.to_nat(most), U32.to_nat(hi), hnf)
+      +hge : Li.Le(U32.to_nat(hi), U32.to_nat(most)) = K.lt.not(U32.to_nat(most), U32.to_nat(hi), hnf)
       K.le.trans(U32.to_nat(lo), U32.to_nat(hi), U32.to_nat(most),
         K.lt.weak(U32.to_nat(lo), U32.to_nat(hi), Nu.u32.lt.to_nat(lo, hi, hlt)), hge)
 

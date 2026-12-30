@@ -275,7 +275,7 @@ def con.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, 
     loads.of(x, n, 0n, Rest.code(), Dz.Args(w, a, By.len(bs), st1, w4), h, f0, Co.open.field(u, 0n, x, fine, h, live, Dz.Args(w, a, By.len(bs), st1, w4), Rt.L(4n), Pg.Program.name.con(), f0, w4, Rk.exp.loc(h, 4n, Dz.Args(w, a, By.len(bs), st1, w4), w4, {==}), label, at0, {==}, opn)))
 
 # the end of the list
-def nil.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs: List<&2, Word(8n)>, +v: Fl.Val, +w: Nt.Wd, +w4: Nt.Wd, +h: Ss.Here, +eb: {Fs.Val.bytes(v) == Some{Nil{}} : Maybe<&2, List<&2, Word(8n)>>}, +r0: Nt.Res, s: Hp.Ex(Ss.Here, k => Gc.And({r0 == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(k)) == Some{bs} : Maybe<&2, List<&2, Word(8n)>>}, Gc.And(Ss.Here.live(x, k), Dl.Here.next(k, z)))))) -> Dn.Goal(x, z, st1, bs, v, n, r0):
+def nil.goal(+x: Ss.Fix, +n: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs: List<&2, Word(8n)>, +v: Fl.Val, +eb: {Fs.Val.bytes(v) == Some{Nil{}} : Maybe<&2, List<&2, Word(8n)>>}, +r0: Nt.Res, s: Hp.Ex(Ss.Here, k => Gc.And({r0 == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(k)) == Some{bs} : Maybe<&2, List<&2, Word(8n)>>}, Gc.And(Ss.Here.live(x, k), Dl.Here.next(k, z)))))) -> Dn.Goal(x, z, st1, bs, v, n, r0):
   match s:
     case Tuple{+k, Tuple{e, Tuple{read, rest}}}:
       Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Some{Nil{}}, eb) : Dn.Out(x, z, st1, bs, _, r0);
@@ -289,7 +289,7 @@ def read.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2,
       +u = Dr.Val.read(v)
       %Equal.sym(Nt.Res, Rf.Runs(x, n, Read.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), Rf.Runs(x, n, Last.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(x, n, False{}, Pg.Program.name.con(), 2n, Con.code(), Last.code(), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, no)) : Dn.Goal(x, z, st1, bs, v, n, _)
       %Equal.sym(Nt.Res, Rf.Runs(x, n, Last.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), Rf.Runs(x, n, Dz.Nil.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(x, n, True{}, Pg.Program.name.nil(), 0n, Dz.Nil.code(), Sl.Ins.stuck(), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, yes)) : Dn.Goal(x, z, st1, bs, v, n, _)
-      nil.goal(x, fine, n, a, z, st1, bs, v, w, w4, h, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Dr.List.of(Dr.Read(v)), Some{Nil{}}, Dr.bytes.read(v), eb), Rf.Runs(x, n, Dz.Nil.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), nil.here(n, x, h, a, z, bs, fine, ready, w, st1, w4))
+      nil.goal(x, n, z, st1, bs, v, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Dr.List.of(Dr.Read(v)), Some{Nil{}}, Dr.bytes.read(v), eb), Rf.Runs(x, n, Dz.Nil.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), nil.here(n, x, h, a, z, bs, fine, ready, w, st1, w4))
     case Inr{Tuple{+no, Inr{Tuple{+not, eb}}}}:
       +u = Dr.Val.read(v)
       %Equal.sym(Nt.Res, Rf.Runs(x, n, Read.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), Rf.Runs(x, n, Last.code(), Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(x, n, False{}, Pg.Program.name.con(), 2n, Con.code(), Last.code(), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, no)) : Dn.Goal(x, z, st1, bs, v, n, _)

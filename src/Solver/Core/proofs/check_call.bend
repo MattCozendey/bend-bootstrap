@@ -21,6 +21,7 @@ import ./check_quan.bend as Qn
 import ./check_lam.bend as Lm
 import ./check_let.bend as Le
 import ./check_rwt.bend as Rw
+import ./ctx.bend as Ctx
 
 # The type of a function that is not known by its parts
 # ===================================================
@@ -33,7 +34,7 @@ type AllGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Fun, -R: Bk.Term> is Data:
     so: St.May<m2, MF.Run<St.Ctx.ds(c), R, Bk.Term.All{Mg.Quan.of(q), D, K0}>>}
 
 def all_row(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T0: Bk.Term, +es: List<&2, Bk.Term>, +pe: Su.Env(c, w, e, es),
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T0: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
   +cv: Su.Covers(T0, es), eT: {R == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row2<c, w, m, t, 17n, T0>
 ) -> AllGot<c, w, m, Ch.Fun.view(S.Row.view(St.st(m), t), e), R>:
   match r:
@@ -75,13 +76,13 @@ def all_got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Got, -R: Bk.Term, p: T.Got
 # A call
 # ------
 
-type CallIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -x: U32, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -q: U32, -F: Bk.Term, -V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type CallIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -x: U32, -cs: FT.Cells(), -xs: Ctx.Terms(), -q: U32, -F: Bk.Term, -V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   CallIs{
     hq: B.IsQuan(q), px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, x, V), cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, V}, xs),
     so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Q)}
 
 def call_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: CallIs<c, w, m, cx, x, cs, xs, q, F, V, Q>
 ) -> CallIs<c, w2, m2, cx, x, cs, xs, q, F, V, Q>:
   match u:
@@ -104,7 +105,7 @@ def argd_of(
         Su.Both{Lm.all_cod(FT.Cells.len(cs), q, D, K0, ba), R.run(c, so, cs, F, R0, Bk.Term.All{q, D, K0}, r, p)}}
 
 def call_if(
-  b0: Bool, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +p: U32, eb: {U32.is_eq(p, q) == b0 : Bool}, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +D: Bk.Term, +K0: Bk.Term, +R0: Bk.Term, pd: B.Valued<c, w, d, e, D>, pk: B.AtIs<c, w, named, k, e, K0>,
   +a: St.May<m, Le.Typ1(c, cs, J.At(F, xs), R0)>, r: St.May<m, MF.Run<St.Ctx.ds(c), R0, Bk.Term.All{Mg.Quan.of(p), D, K0}>>, u: CallIs<c, w, m, cx, x, cs, xs, q, F, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Call.if(b0, St.st(m), cx, x, d, e, Ch.Cod.at{named, k, e}), Q>:
@@ -126,7 +127,7 @@ def call_none(+q: U32, hq: B.IsQuan(q), -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: S
   J.no(c, w, m, ok, Q)
 
 def call_fun(
-  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +R0: Bk.Term, a: St.May<m, Le.Typ1(c, cs, J.At(F, xs), R0)>, -r: Ch.Fun, p: AllGot<c, w, m, r, R0>, u: CallIs<c, w, m, cx, x, cs, xs, q, F, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Call.fun(r, q, cx, x), Q>:
   match p u:
@@ -154,7 +155,7 @@ def call_zero(
   call_idle(c, w, m, cx, x, q, hq, Ch.Got.type(St.st(m), 0, e), Q, Rw.idle(c, w, m, ok, e, 0, {==}))
 
 def call_got(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, p: J.NZ<t, J.Inferred<c, w, m, t, e, cs, J.At(F, xs)>>, u: CallIs<c, w, m, cx, x, cs, xs, q, F, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(Ch.Got.type(St.st(m), t, e)), q, cx, x), Q>:
   match p u:
@@ -164,7 +165,7 @@ def call_got(
       call_fun(c, ba, w, m, cx, x, cs, xs, q, F, V, Q, R0, a, Ch.Fun.got(Ch.Got.type(St.st(m), t, e)), all_got(c, w, m, Ch.Got.type(St.st(m), t, e), R0, T.got_type(c, w, m, ok, hc, ba, t, e, R0, pr)), u)
 
 def call_next(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -g: Ch.Got, p: J.Res<c, w, m, g, Le.Typed1(c, cs, J.At(F, xs))>, u: CallIs<c, w, m, cx, x, cs, xs, q, F, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Call.next(g, cx, q, x), Q>:
   match p:

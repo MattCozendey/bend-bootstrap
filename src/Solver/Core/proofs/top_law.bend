@@ -28,6 +28,8 @@ import ./read_on.bend as Ro
 import ./top_reads.bend as Rs
 import ./rows_facts.bend as Rf
 import ./sealed_twice.bend as Sw
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # Laws
 # ====
@@ -35,11 +37,11 @@ import ./sealed_twice.bend as Sw
 # Between the commands
 # --------------------
 
-type CoreOk<-bs: List<&2, Word(8n)>, -c: C.Core> is Data:
+type CoreOk<-bs: Ctx.Name(), -c: C.Core> is Data:
   CoreOk.read{h: Re.Read<bs, c>}
   CoreOk.ask{h: As.Asking<bs, c>}
 
-def freeze_read(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> As.Asking<bs, C.Core.freeze(c)>:
+def freeze_read(-bs: Ctx.Name(), -c: C.Core, h: Re.Read<bs, c>) -> As.Asking<bs, C.Core.freeze(c)>:
   match h:
     case Re.Read.shut{h}:
       As.Asking.dull{Sh.shut_freeze(c, h)}
@@ -48,21 +50,21 @@ def freeze_read(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> As.As
     case Re.Read.on{h}:
       Re.freeze(bs, c, h)
 
-def freeze(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> As.Asking<bs, C.Core.freeze(c)>:
+def freeze(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>) -> As.Asking<bs, C.Core.freeze(c)>:
   match h:
     case CoreOk.read{h}:
       freeze_read(bs, c, h)
     case CoreOk.ask{h}:
       Sh.ask_freeze(bs, c, h)
 
-def lost_text(z: Bool, -bs: List<&2, Word(8n)>, -c: C.Core, o: By.Open<c>, l: By.Never<bs>, +xs: List<&2, Word(8n)>, ez: {By.is_even(xs) == z : Bool}) -> Re.Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
+def lost_text(z: Bool, -bs: Ctx.Name(), -c: C.Core, o: By.Open<c>, l: By.Never<bs>, +xs: Ctx.Name(), ez: {By.is_even(xs) == z : Bool}) -> Re.Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
   match z:
     case True{}:
       Re.Read.lost{By.open_text(c, o, xs), By.lost_more(bs, l, xs, ez)}
     case False{}:
       Re.Read.shut{By.open_odd(c, o, xs, ez)}
 
-def text_read(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>, +xs: List<&2, Word(8n)>) -> Re.Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
+def text_read(-bs: Ctx.Name(), -c: C.Core, h: Re.Read<bs, c>, +xs: Ctx.Name()) -> Re.Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
   match h:
     case Re.Read.shut{h}:
       Re.Read.shut{Sh.shut_text(c, h, xs)}
@@ -71,7 +73,7 @@ def text_read(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>, +xs: List<
     case Re.Read.on{h}:
       Re.text(bs, c, h, xs)
 
-def text(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, +xs: List<&2, Word(8n)>) -> Re.Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
+def text(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>, +xs: Ctx.Name()) -> Re.Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
   match h:
     case CoreOk.read{h}:
       text_read(bs, c, h, xs)
@@ -85,7 +87,7 @@ def text(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, +xs: List<&2, Wo
 # The commands
 # ------------
 
-def read_shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> As.Shape<c>:
+def read_shape(-bs: Ctx.Name(), -c: C.Core, h: Re.Read<bs, c>) -> As.Shape<c>:
   match h:
     case Re.Read.shut{Sh.Shut{r, us, room, known, steps, most, reads, _, e}}:
       As.Shape{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads, e}
@@ -94,7 +96,7 @@ def read_shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> As.Sha
     case Re.Read.on{h}:
       Re.shape(bs, c, h)
 
-def shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> As.Shape<c>:
+def shape(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>) -> As.Shape<c>:
   match h:
     case CoreOk.read{h}:
       read_shape(bs, c, h)
@@ -102,7 +104,7 @@ def shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> As.Shape<c>:
       As.shape(bs, c, h)
 
 # the core of each state as Data
-def ask_core(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> Da.CoOf<c>:
+def ask_core(-bs: Ctx.Name(), -c: C.Core, k: As.Asking<bs, c>) -> Da.CoOf<c>:
   match k:
     case As.Asking.dull{As.Any{m, n, st, order, count, us, room, known, steps, most, reads, e}}:
       Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, True{}}, us, room, known, False{}, steps, most, reads}, e}
@@ -116,7 +118,7 @@ def on_core(-c: C.Core, -r: R.Reader, us: Lf.Leaf<U32>, room: U32, known: Kn.Kno
     case Da.ReOf{x, q}:
       Da.CoOf{Da.CD{x, us, room, known, False{}, 0, 0, 0}, (%q : {c == C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}; e)}
 
-def read_core(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> Da.CoOf<c>:
+def read_core(-bs: Ctx.Name(), -c: C.Core, h: Re.Read<bs, c>) -> Da.CoOf<c>:
   match h:
     case Re.Read.shut{Sh.Shut{r, us, room, known, steps, most, reads, _, e}}:
       Da.CoOf{Da.CD{r, us, room, known, False{}, steps, most, reads}, e}
@@ -125,7 +127,7 @@ def read_core(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> Da.CoOf
     case Re.Read.on{Ro.Reading{_, _, _, its, _, d, dn, r, known, us, room, on, _, _, e}}:
       on_core(c, r, us, room, known, e, Ro.on_of(its, r, d, dn, Some{known}, on))
 
-def core_of(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> Da.CoOf<c>:
+def core_of(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>) -> Da.CoOf<c>:
   match h:
     case CoreOk.read{h}:
       read_core(bs, c, h)
@@ -157,7 +159,7 @@ def sized(r: C.Num, -c: C.Core, h: As.Shape<c>) -> Re.Read<Nil{}, La.Reply.core(
 # A new era of facts
 # ------------------
 
-def dead_same(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
+def dead_same(b: Bool) -> Bo.True(Bool.or(Bool.not(b), b)):
   match b:
     case True{}:
       {==}
@@ -168,28 +170,28 @@ def dead_same(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
 def fo_era(+x: St.Ctx, o: Bool, -v: St.World, eo: {St.World.open(v) == o : Bool}) -> St.Facts<St.Ctx.ds(Co.After(x, o)), v>:
   match x o:
     case St.Ctx{k, N, +ds, w0, d} True{}:
-      St.Facts.off{(%Equal.sym(Bool, St.World.open(v), True{}, eo) : {Bool.or(_, U32.is_zero(St.World.era(v))) == True{} : Bool}; {==})}
+      St.Facts.off{(%Equal.sym(Bool, St.World.open(v), True{}, eo) : Bo.True(Bool.or(_, U32.is_zero(St.World.era(v)))); {==})}
     case St.Ctx{k, N, +ds, w0, d} False{}:
       St.Facts.on{Sw.sealed_twice(ds)}
 
-def weaks_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+def weaks_era(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
   +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool, ws: St.Weaks<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, weak>) -> St.Weaks<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, weak>:
   Sk.weaks_up(N, ds, w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, dead_same(U32.is_zero(left)), weak, ws)
 
-def sames_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+def sames_era(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
   +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool, fo: St.Facts<ds, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>, sa: St.Sames<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}>) -> St.Sames<N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>:
   Rf.sames_fo(N, ds, w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, {==}, fo,
     Sk.sames_up(N, ds, w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, dead_same(U32.is_zero(left)), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, sa))
 
-def mk_same(-m: St.M, -m2: St.M, -k: Bool, em: {St.M.mask(m) == St.M.mask(m2) : U32}, h: {Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), k) == True{} : Bool}) -> {Bool.or(Bool.not(U32.is_eq(St.M.mask(m2), S.Mask.small())), k) == True{} : Bool}:
-  %em : {Bool.or(Bool.not(U32.is_eq(_, S.Mask.small())), k) == True{} : Bool}
+def mk_same(-m: St.M, -m2: St.M, -k: Bool, em: {St.M.mask(m) == St.M.mask(m2) : U32}, h: Bo.True(Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), k))) -> Bo.True(Bool.or(Bool.not(U32.is_eq(St.M.mask(m2), S.Mask.small())), k)):
+  %em : Bo.True(Bool.or(Bool.not(U32.is_eq(_, S.Mask.small())), k))
   h
 
 def ok_era_at(
   -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
   +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +top: U32, +era: U32, +open: Bool,
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}>,
-  hc: {St.Ctx.checks(c) == True{} : Bool}, fo: St.Facts<St.Ctx.ds(c), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>
+  hc: Bo.True(St.Ctx.checks(c)), fo: St.Facts<St.Ctx.ds(c), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}>
 ) -> St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}>:
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, fr2, et, tm, b0, ob, dn2, fd2, fn2, ln2, de2}, St.WorldOk{hb, dn, fd, fn, ln, de, sa, so}}:
@@ -199,14 +201,14 @@ def ok_era_at(
     case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
       I.tt_ff(St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}>, St.Ctx.checks(c), hc, e)
 
-def ok_era1(+x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: {St.Ctx.checks(Co.After(x, o)) == True{} : Bool}, eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
+def ok_era1(+x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: Bo.True(St.Ctx.checks(Co.After(x, o))), eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
   St.Ok<Co.After(x, o), w, As.M.era(True{}, m)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +top, +era, +open}}:
       ok_era_at(Co.After(x, o), w, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, top, era, open, ok, hc,
         fo_era(x, o, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, eo))
 
-def ok_era(one: Bool, +x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: {St.Ctx.checks(Co.After(x, o)) == True{} : Bool}, eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
+def ok_era(one: Bool, +x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: Bo.True(St.Ctx.checks(Co.After(x, o))), eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
   St.Ok<Co.After(x, o), w, As.M.era(one, m)>:
   match one:
     case True{}:
@@ -236,7 +238,7 @@ def checking_era(+x: St.Ctx, +one: Bool, -c: C.Core, k: Co.Checking<x, c>) -> Co
       Co.Checking{w, As.M.era(one, m), us, order, n, count, bad, room, known, steps, most, reads, {==}, fx, o,
         ok_era(one, x, o, w, m, ok, Co.after_checks(x, o, Co.fixed_hc(x, fx)), eo), era_open(one, m, o, eo), era_defs(one, x, m, sd), fu, ec, nb, er}
 
-def ask_era(-bs: List<&2, Word(8n)>, +one: Bool, -c: C.Core, k: As.Asking<bs, c>) -> As.Asking<bs, C.Core.era(one, c)>:
+def ask_era(-bs: Ctx.Name(), +one: Bool, -c: C.Core, k: As.Asking<bs, c>) -> As.Asking<bs, C.Core.era(one, c)>:
   match k:
     case As.Asking.dull{k}:
       As.Asking.dull{As.any_era(False{}, True{}, one, c, k)}
@@ -246,20 +248,20 @@ def ask_era(-bs: List<&2, Word(8n)>, +one: Bool, -c: C.Core, k: As.Asking<bs, c>
       As.Asking.good{x, er, checking_era(x, one, c, k)}
 
 # a question gives an answer for each def, and the core that takes the next command
-def asked(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, +from: U32, +n: U32) -> As.Answers<bs, C.Core.check(U32.to_nat(n), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(c))}), from>:
+def asked(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>, +from: U32, +n: U32) -> As.Answers<bs, C.Core.check(U32.to_nat(n), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(c))}), from>:
   As.ask_all(U32.to_nat(n), bs, from, Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(c)), ask_era(bs, U32.is_eq(n, 1), C.Core.freeze(c), freeze(bs, c, h)), Unit{})
 
-def ask_count(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, +from: U32, r: C.Num) -> As.Asking<bs, La.Reply.core(C.Core.ask.count(c, from, r))>:
+def ask_count(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>, +from: U32, r: C.Num) -> As.Asking<bs, La.Reply.core(C.Core.ask.count(c, from, r))>:
   match r:
     case C.Num{+n, _}:
       As.reply_core(bs, C.Core.check(U32.to_nat(n), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(c))}), from, asked(bs, c, h, from, n))
 
-def ask(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, r: C.Num) -> As.Asking<bs, La.Reply.core(C.Core.ask(c, r))>:
+def ask(-bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>, r: C.Num) -> As.Asking<bs, La.Reply.core(C.Core.ask(c, r))>:
   match r:
     case C.Num{+from, rest}:
       ask_count(bs, c, h, from, C.Num.next(rest))
 
-def go(z1: Bool, z2: Bool, z3: Bool, z4: Bool, -bs: List<&2, Word(8n)>, -c: C.Core, +h: CoreOk<bs, c>, +xs: List<&2, Word(8n)>) ->
+def go(z1: Bool, z2: Bool, z3: Bool, z4: Bool, -bs: Ctx.Name(), -c: C.Core, +h: CoreOk<bs, c>, +xs: Ctx.Name()) ->
   CoreOk<La.Command.book.if(z1, z2, xs, bs), La.Reply.core(C.Core.go(Bool.pick(Nat, z1, 0n, Bool.pick(Nat, z2, 1n, Bool.pick(Nat, z3, 2n, Bool.pick(Nat, z4, 3n, 4n)))), xs, c))>:
   match z1 z2 z3 z4:
     case True{} _ _ _:
@@ -274,7 +276,7 @@ def go(z1: Bool, z2: Bool, z3: Bool, z4: Bool, -bs: List<&2, Word(8n)>, -c: C.Co
     case False{} False{} False{} False{}:
       h
 
-def run(i: List<&2, Word(8n)>, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> CoreOk<La.Command.book(i, bs), La.Reply.core(C.Core.run(i, c))>:
+def run(i: Ctx.Name(), -bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>) -> CoreOk<La.Command.book(i, bs), La.Reply.core(C.Core.run(i, c))>:
   match i:
     case Nil{}:
       h
@@ -282,7 +284,7 @@ def run(i: List<&2, Word(8n)>, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs
       +x = Sd.Byte.to_u32(b)
       go(U32.is_eq(x, 73), U32.is_eq(x, 66), U32.is_eq(x, 67), U32.is_eq(x, 82), bs, c, h, xs)
 
-def after(cs: List<&2, List<&2, Word(8n)>>, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> CoreOk<La.Commands.book(cs, bs), La.Core.after(cs, c)>:
+def after(cs: Ctx.Names(), -bs: Ctx.Name(), -c: C.Core, h: CoreOk<bs, c>) -> CoreOk<La.Commands.book(cs, bs), La.Core.after(cs, c)>:
   match cs:
     case Nil{}:
       h

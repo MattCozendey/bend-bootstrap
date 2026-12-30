@@ -6,6 +6,7 @@ import ./kit.bend as K
 import ./num.bend as N
 import ./numop.bend as Q
 import ./u32.bend as U321
+import ./double.bend as Dou
 
 def cmp.add(z: Nat, -a: Nat, -b: Nat) -> {Nat.cmp(Nat.add(z, a), Nat.add(z, b)) == Nat.cmp(a, b) : Cmp}:
   match z:
@@ -75,9 +76,7 @@ def min.rest(+z: Nat, +w: Nat, +a: Nat, +b: Nat, h: {Nat.min(a, Nat.add(z, w)) =
 # ----------------
 
 def to.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
-  match a:
-    case U32{+w}:
-      N.eq.fits(32n, N.to(32n, w), Equal.cong(Word(32n), Nat, v => N.to(32n, v), N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
+  Dou.fits.u32(a)
 
 def from.to(a: U32) -> {U32.from_nat(U32.to_nat(a)) == a : U32}:
   U321.back(a)
@@ -142,33 +141,3 @@ def low.le(u: Nat, +w: Nat) -> {Nat.is_le(N.to(w, N.from(w, u)), u) == True{} : 
 def bits.le(+u: Nat) -> {Nat.is_le(U32.to_nat(U32.from_nat(u)), u) == True{} : Bool}:
   %Equal.sym(U32, U32.from_nat(u), U32{N.from(32n, u)}, N.u32.from(u)) : {Nat.is_le(U32.to_nat(_), u) == True{} : Bool}
   low.le(u, 32n)
-
-# Order and fits combinators
-# --------------------------
-
-def le.zero(b: Nat) -> {Nat.is_le(0n, b) == True{} : Bool}:
-  K.le.of_zero(b)
-
-def le.s(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(1n+a, 1n+b) == True{} : Bool}:
-  h
-
-def lt.zero.absurd(-G: Type, a: Nat, h: {Nat.is_lt(a, 0n) == True{} : Bool}) -> G:
-  K.lt.zero(G, a, h)
-
-def le.trans(a: Nat, b: Nat, c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(b, c) == True{} : Bool}) -> {Nat.is_le(a, c) == True{} : Bool}:
-  K.le.trans(a, b, c, h, g)
-
-def lt.trans(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
-  K.lt.le.lt(a, b, c, h, K.lt.weak(b, c, g))
-
-def le.lt.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
-  K.le.lt(a, c, K.le.trans(1n+a, 1n+b, c, h, K.lt.le(b, c, g)))
-
-def fits.le(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, f: {N.fits(32n, b) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  U321.fits.le(a, b, h, f)
-
-def fits.p(+a: Nat, f: {N.fits(32n, 1n+a) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  U321.fits.p(a, f)
-
-def fits.a(+a: Nat, +b: Nat, f: {N.fits(32n, Nat.add(a, b)) == True{} : Bool}) -> {N.fits(32n, a) == True{} : Bool}:
-  U321.fits.a(a, b, f)

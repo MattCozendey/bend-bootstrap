@@ -25,14 +25,6 @@ def Ok(b: Bool) -> Data:
 # Numbers
 # -------
 
-# b is at most what it is with a more
-def le.more(a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
-  match a:
-    case 0n:
-      K.le.refl(b)
-    case 1n+(+p):
-      K.le.succ(b, Nat.add(p, b), le.more(p, b))
-
 def le.sum(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(c, d) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, c), Nat.add(b, d)) == True{} : Bool}:
   K.le.trans(Nat.add(a, c), Nat.add(a, d), Nat.add(b, d), K.le.mono(a, c, d, g),
     %Equal.sym(Nat, Nat.add(a, d), Nat.add(d, a), K.add.comm(a, d)) : {Nat.is_le(_, Nat.add(b, d)) == True{} : Bool}
@@ -211,7 +203,7 @@ def hold.rm(as: List<&2, Fl.Atom>, +w: Fl.Val, +op: Fl.Op, +n: Nat, rest: Fl.Ato
   g: @+a: Fl.Atom -> @+i: Nat -> Rm(rest(a, i), m, most)) -> Rm(Fa.Flat.hold(as, w, op, n, rest), Nat.add(k, m), most):
   match as:
     case Nil{}:
-      up(rest(Fl.Atom.imm{w}, n), m, Nat.add(k, m), most, g(Fl.Atom.imm{w}, n), le.more(k, m))
+      up(rest(Fl.Atom.imm{w}, n), m, Nat.add(k, m), most, g(Fl.Atom.imm{w}, n), K.le.right(k, m))
     case Con{_, _}:
       with.rm(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{op, c}, m, Nat.add(k, m), most, g(Fl.Atom.loc{n}, 1n+n), +c => w => le.sum(Fl.Op.room(op), k, Fl.Code.room(c), m, h, w))
 
@@ -317,7 +309,7 @@ def lit.le(v: Cd.Val, +m: Nat) -> {Nat.is_le(Lit.words(v, m), Nat.add(Nat.double
       +pa = Nat.double(C.Val.pairs(a))
       +pb = Nat.double(C.Val.pairs(b))
       +w = Lit.words(b, 2n+m)
-      lit.pick(Fc.Lit.number(Cd.Val.tup{q, a, b}), m, u => Lit.words(a, w), Nat.add(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m), le.more(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m),
+      lit.pick(Fc.Lit.number(Cd.Val.tup{q, a, b}), m, u => Lit.words(a, w), Nat.add(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m), K.le.right(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m),
         %two.words(C.Val.pairs(a), C.Val.pairs(b), m) : {Nat.is_le(Lit.words(a, w), _) == True{} : Bool}
         K.le.trans(Lit.words(a, w), Nat.add(pa, w), Nat.add(pa, Nat.add(pb, 2n+m)), lit.le(a, w), K.le.mono(pa, w, Nat.add(pb, 2n+m), lit.le(b, 2n+m))))
     case Cd.Val.lab{_}: K.le.refl(m)
@@ -470,7 +462,7 @@ def Cut(x: Cd.Atom, y: Cd.Atom, z: Cd.Atom, d: Cd.Code) -> Cd.Code:
 def split.le(b: Bool, -q: Bool, -a: Fl.Atom, +d: Fl.Code, +k: Nat, h: {Nat.is_le(Fl.Code.room(d), k) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Split.code.if(b, q, a, d)), Nat.add(32n, k)) == True{} : Bool}:
   match b:
     case True{}:
-      K.le.trans(Fl.Code.room(d), k, Nat.add(32n, k), h, le.more(32n, k))
+      K.le.trans(Fl.Code.room(d), k, Nat.add(32n, k), h, K.le.right(32n, k))
     case False{}:
       h
 

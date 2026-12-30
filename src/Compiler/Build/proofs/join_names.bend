@@ -10,6 +10,7 @@
 # that comes in place may lose names: it is a block of its own too.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
@@ -94,7 +95,7 @@ def append.plain(env: List<&2, Sl.Sym>, +r: List<&2, Sl.Sym>, +h: Boo.True(Syms.
     case Nil{}:
       g
     case Con{+y, +rest}:
-      Boo.and.i(Sym.is_atom(y), Syms.are_atoms(List.append(&2, Sl.Sym, rest, r)), K.and.l(Sym.is_atom(y), Syms.are_atoms(rest), h), append.plain(rest, r, K.and.r(Sym.is_atom(y), Syms.are_atoms(rest), h), g))
+      Boo.and.i(Sym.is_atom(y), Syms.are_atoms(List.append(&2, Sl.Sym, rest, r)), Kt.and.l(Sym.is_atom(y), Syms.are_atoms(rest), h), append.plain(rest, r, K.and.r(Sym.is_atom(y), Syms.are_atoms(rest), h), g))
 
 def more.plain(+env: List<&2, Sl.Sym>, +r: Nat, +n: Nat, +h: Boo.True(Syms.are_atoms(env))) -> Boo.True(Syms.are_atoms(Sl.Syms.more(env, r, n))):
   append.plain(env, Sl.Syms.atoms(Sl.Locs.from(r, n)), h, atoms.plain(Sl.Locs.from(r, n)))
@@ -113,7 +114,7 @@ def get.plain(env: List<&2, Sl.Sym>, i: Nat, +h: Boo.True(Syms.are_atoms(env))) 
     case Nil{} 1n+_:
       {==}
     case Con{+y, +rest} 0n:
-      K.and.l(Sym.is_atom(y), Syms.are_atoms(rest), h)
+      Kt.and.l(Sym.is_atom(y), Syms.are_atoms(rest), h)
     case Con{+y, +rest} 1n+p:
       get.plain(rest, p, K.and.r(Sym.is_atom(y), Syms.are_atoms(rest), h))
 
@@ -497,7 +498,7 @@ def better.bare(a: Fl.Block, +b: Fl.Block, +m: U32, h: Be.Better(a, b, m), +g: B
           g
         case Inr{Tuple{+d, Tuple{_, Tuple{+t, e}}}}:
           %e : Boo.True(B.Block.is_bare(_))
-          B.block.fits(Fl.Block{f, w, n, d}, m, Be.small.fits(f, w, n, d, m, K.and.l(Fl.Way.fits(w, n), B.Code.is_bare(c), g), t))
+          B.block.fits(Fl.Block{f, w, n, d}, m, Be.small.fits(f, w, n, d, m, Kt.and.l(Fl.Way.fits(w, n), B.Code.is_bare(c), g), t))
 
 def all.bare(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, h: Be.All(as, bs, m), +g: Boo.True(B.Blocks.are_bare(as))) -> Boo.True(B.Blocks.are_bare(bs)):
   match as bs:
@@ -505,7 +506,7 @@ def all.bare(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, h: Be.All(
       {==}
     case Con{+a, +r} Con{+b, +q}:
       (x, y) = h
-      Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(q), better.bare(a, b, m, x, K.and.l(B.Block.is_bare(a), B.Blocks.are_bare(r), g)), all.bare(r, q, m, y, K.and.r(B.Block.is_bare(a), B.Blocks.are_bare(r), g)))
+      Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(q), better.bare(a, b, m, x, Kt.and.l(B.Block.is_bare(a), B.Blocks.are_bare(r), g)), all.bare(r, q, m, y, K.and.r(B.Block.is_bare(a), B.Blocks.are_bare(r), g)))
     case Nil{} Con{+b, +q}:
       Empty.absurd(Boo.True(B.Blocks.are_bare(Con{b, q})), h)
     case Con{+a, +r} Nil{}:
@@ -524,7 +525,7 @@ def fit.bare(bs: List<&2, Fl.Block>, +h: Boo.True(Sl.Blocks.fit(bs))) -> Boo.Tru
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(rest), B.block.fits(b, Sl.Join.room(), K.and.l(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(rest), h)), fit.bare(rest, K.and.r(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(rest), h)))
+      Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(rest), B.block.fits(b, Sl.Join.room(), Kt.and.l(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(rest), h)), fit.bare(rest, K.and.r(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(rest), h)))
 
 def if.bare(fit: Bool, +js: List<&2, Fl.Block>, -bs: List<&2, Fl.Block>, e: {Sl.Blocks.fit(js) == fit : Bool}, h: Boo.True(B.Blocks.are_bare(bs))) -> Boo.True(B.Blocks.are_bare(Sl.Joined.if(fit, js, bs))):
   match fit:
@@ -554,7 +555,7 @@ def go.of(bs: List<&2, Fl.Block>, +g: Nt.Home, +all: List<&2, Fl.Block>, +h: Nt.
       e
     case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
       +b = {Fl.Block{f, w, n, c} : Fl.Block}
-      Boo.and.i(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(Sl.Blocks.join.go(rest, g, all), h, 1n+u), K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e),
+      Boo.and.i(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(Sl.Blocks.join.go(rest, g, all), h, 1n+u), Kt.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e),
         go.of(rest, g, all, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e)))
 
 def fit.of(fit: Bool, -js: List<&2, Fl.Block>, -bs: List<&2, Fl.Block>, -h: Nt.Home, -u: Nat, g: Boo.True(Fs.Blocks.are_of(js, h, u)), e: Boo.True(Fs.Blocks.are_of(bs, h, u))) -> Boo.True(Fs.Blocks.are_of(Sl.Joined.if(fit, js, bs), h, u)):

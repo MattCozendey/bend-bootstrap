@@ -24,12 +24,14 @@ import ./read_named.bend as Rn
 import ./read_def.bend as Rd
 import ./read_end.bend as Re
 import ./read_begin.bend as Rb
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # What the store keeps while the book is read
 # ===========================================
 
 # more steps, for more of the book
-def fill(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>) ->
+def fill(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>) ->
   St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
   Fz.fill(N, ds, w, d, m, ok)
 
@@ -50,9 +52,9 @@ def labs_named(-N: Mg.Names, +no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, -t: U
   Rn.labs_named(N, Rn.names_of(N, no), k, w, t, ks, p)
 
 def ok_named(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, +k: Mg.Name,
-  nk: {Th.Names.has(Rest(N), k) == False{} : Bool}, so: {Mg.Name.below(k, 0n) == True{} : Bool},
-  +dn: Nat, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m))), ln: {Nat.is_lt(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool}
+  +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, +k: Mg.Name,
+  nk: Bo.False(Th.Names.has(Rest(N), k)), so: Bo.True(Mg.Name.below(k, 0n)),
+  +dn: Nat, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m))), ln: Bo.True(Nat.is_lt(List.length(&2, Mg.Name, N), P.Pow(dn)))
 ) -> St.Ok<Rr.Cx(Named(N, k), ds, d), w, m>:
   Rn.ok_named(N, ds, w, d, m, ok, k, nk, so, dn, fd, ln)
 
@@ -61,11 +63,11 @@ def ok_named(
 
 # T and v are its type and its body, and o its flag
 def ok_def(
-  +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m),
-  +k: U32, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, +hk: {Mg.Names.has(N, k) == True{} : Bool},
-  pt: Mg.Is<N, w, t, T>, pb: Mg.Is<N, w, b, v>, ct: {S.Ref.is_closed(t) == True{} : Bool}, cb: {S.Ref.is_closed(b) == True{} : Bool},
-  nt: {Mg.Ref.is_new(t) == False{} : Bool}, nb: {Mg.Ref.is_new(b) == False{} : Bool},
-  ln: {U32.is_lt(U.U(List.length(&2, Bk.Def, ds)), R.DEFS()) == True{} : Bool}, fl: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}
+  +N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m),
+  +k: U32, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term, +hk: Bo.True(Mg.Names.has(N, k)),
+  pt: Mg.Is<N, w, t, T>, pb: Mg.Is<N, w, b, v>, ct: Bo.True(S.Ref.is_closed(t)), cb: Bo.True(S.Ref.is_closed(b)),
+  nt: Bo.False(Mg.Ref.is_new(t)), nb: Bo.False(Mg.Ref.is_new(b)),
+  ln: Bo.True(U32.is_lt(U.U(List.length(&2, Bk.Def, ds)), R.DEFS())), fl: Bo.True(Nu.fits(32n, List.length(&2, Bk.Def, ds)))
 ) -> Ar.Both<
   St.Ok<Rr.Cx(N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, d), w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), U.U(List.length(&2, Bk.Def, ds))), t, b, Bool.pick(U32, o, 1, 0)})>,
   Rr.Plain(Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), U.U(List.length(&2, Bk.Def, ds))), t, b, Bool.pick(U32, o, 1, 0)}))>:
@@ -75,13 +77,13 @@ def ok_def(
 # -------------------------
 
 def freeze(
-  +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m),
+  +N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m),
   +known: Kn.Known, kn: Rr.KnownOk<N, w, known>, fi: Rr.Firsts<N, w>, so: Fr.Solid(ds)
 ) -> Rr.Frozen<N, ds, w, d, C.St.freeze(C.St.known(St.st(m), known))>:
   Re.freeze(N, ds, w, d, m, ok, pl, known, kn, fi, so)
 
 def begin(
-  +rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
-  hn: {Nat.is_le(names, 24n) == True{} : Bool}, +h4: {Nat.is_le(5n, names) == True{} : Bool}
+  +rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, 24n)), hb: Bo.True(Nat.is_le(book, 24n)), hs: Bo.False(Nat.is_eq(book, 12n)),
+  hn: Bo.True(Nat.is_le(names, 24n)), +h4: Bo.True(Nat.is_le(5n, names))
 ) -> Rr.Begun<rows, names, C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>:
   Rb.begin(rows, book, names, hr, hb, hs, hn, h4)

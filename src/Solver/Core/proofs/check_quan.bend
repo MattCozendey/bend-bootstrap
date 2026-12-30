@@ -10,6 +10,8 @@ import ./meaning.bend as Mg
 import ./store_bits.bend as SB
 import ./check_base.bend as B
 import ./check_cod.bend as Cd
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # Quantities as numbers
 # =====================
@@ -30,24 +32,24 @@ def two.of(-q: U32, s: SB.Shape2<q>) -> Two<q>:
 def two(+q: U32, h: B.IsQuan(q)) -> Two<q>:
   two.of(q, Cd.quan_shape(q, h))
 
-def live.at(b0: Bool, b1: Bool, h: {Ch.Quan.is_live(V2(b0, b1)) == True{} : Bool}) -> {Ev.Quan.live(Mg.Quan.of(V2(b0, b1))) == True{} : Bool}:
+def live.at(b0: Bool, b1: Bool, h: Bo.True(Ch.Quan.is_live(V2(b0, b1)))) -> Bo.True(Ev.Quan.live(Mg.Quan.of(V2(b0, b1)))):
   match b0 b1:
     case True{} True{}:
-      K.ff({Ev.Quan.live(Mg.Quan.of(V2(True{}, True{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.live(Mg.Quan.of(V2(True{}, True{})))), h)
     case True{} False{}:
       {==}
     case False{} True{}:
       {==}
     case False{} False{}:
-      K.ff({Ev.Quan.live(Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.live(Mg.Quan.of(V2(False{}, False{})))), h)
 
-def live.go(+q: U32, s: Two<q>, h: {Ch.Quan.is_live(q) == True{} : Bool}) -> {Ev.Quan.live(Mg.Quan.of(q)) == True{} : Bool}:
+def live.go(+q: U32, s: Two<q>, h: Bo.True(Ch.Quan.is_live(q))) -> Bo.True(Ev.Quan.live(Mg.Quan.of(q))):
   match s:
     case Two{+b0, +b1, +e}:
-      %Equal.sym(U32, q, V2(b0, b1), e) : {Ev.Quan.live(Mg.Quan.of(_)) == True{} : Bool}
-      live.at(b0, b1, (%e : {Ch.Quan.is_live(_) == True{} : Bool}; h))
+      %Equal.sym(U32, q, V2(b0, b1), e) : Bo.True(Ev.Quan.live(Mg.Quan.of(_)))
+      live.at(b0, b1, (%e : Bo.True(Ch.Quan.is_live(_)); h))
 
-def live(+q: U32, hq: B.IsQuan(q), h: {Ch.Quan.is_live(q) == True{} : Bool}) -> {Ev.Quan.live(Mg.Quan.of(q)) == True{} : Bool}:
+def live(+q: U32, hq: B.IsQuan(q), h: Bo.True(Ch.Quan.is_live(q))) -> Bo.True(Ev.Quan.live(Mg.Quan.of(q))):
   live.go(q, two(q, hq), h)
 
 # 4 stands for no quantity
@@ -76,16 +78,16 @@ def four_not(+q: U32, hq: B.IsQuan(q)) -> {False{} == U32.is_eq(4, q) : Bool}:
   four_not.go(q, two(q, hq))
 
 # λ at q for a ∀ at p
-def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a0, a1), 3), U32.is_eq(U32.min(V2(a0, a1), 1), U32.min(V2(b0, b1), 1))) == True{} : Bool}) -> {Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(b0, b1))) == True{} : Bool}:
+def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: Bo.True(Bool.and(U32.is_lt(V2(a0, a1), 3), U32.is_eq(U32.min(V2(a0, a1), 1), U32.min(V2(b0, b1), 1))))) -> Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(b0, b1)))):
   match a0 a1 b0 b1:
     case True{} True{} True{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(True{}, True{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(True{}, True{})))), h)
     case True{} True{} True{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(True{}, False{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(True{}, False{})))), h)
     case True{} True{} False{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(False{}, True{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(False{}, True{})))), h)
     case True{} True{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(False{}, False{})))), h)
     case True{} False{} True{} True{}:
       {==}
     case True{} False{} True{} False{}:
@@ -93,7 +95,7 @@ def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a
     case True{} False{} False{} True{}:
       {==}
     case True{} False{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, False{})), Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, False{})), Mg.Quan.of(V2(False{}, False{})))), h)
     case False{} True{} True{} True{}:
       {==}
     case False{} True{} True{} False{}:
@@ -101,24 +103,24 @@ def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a
     case False{} True{} False{} True{}:
       {==}
     case False{} True{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, True{})), Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, True{})), Mg.Quan.of(V2(False{}, False{})))), h)
     case False{} False{} True{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(True{}, True{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(True{}, True{})))), h)
     case False{} False{} True{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(True{}, False{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(True{}, False{})))), h)
     case False{} False{} False{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(False{}, True{}))) == True{} : Bool}, h)
+      K.ff(Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(False{}, True{})))), h)
     case False{} False{} False{} False{}:
       {==}
 
-def lives.go(+p: U32, +q: U32, s: Two<p>, t: Two<q>, h: {Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(q, 1))) == True{} : Bool}) -> {Ev.Quan.lives_as(Mg.Quan.of(p), Mg.Quan.of(q)) == True{} : Bool}:
+def lives.go(+p: U32, +q: U32, s: Two<p>, t: Two<q>, h: Bo.True(Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(q, 1))))) -> Bo.True(Ev.Quan.lives_as(Mg.Quan.of(p), Mg.Quan.of(q))):
   match s t:
     case Two{+a0, +a1, +e} Two{+b0, +b1, +f}:
-      %Equal.sym(U32, p, V2(a0, a1), e) : {Ev.Quan.lives_as(Mg.Quan.of(_), Mg.Quan.of(q)) == True{} : Bool}
-      %Equal.sym(U32, q, V2(b0, b1), f) : {Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(_)) == True{} : Bool}
-      lives.at(a0, a1, b0, b1, (%e : {Bool.and(U32.is_lt(_, 3), U32.is_eq(U32.min(_, 1), U32.min(V2(b0, b1), 1))) == True{} : Bool}; (%f : {Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(_, 1))) == True{} : Bool}; h)))
+      %Equal.sym(U32, p, V2(a0, a1), e) : Bo.True(Ev.Quan.lives_as(Mg.Quan.of(_), Mg.Quan.of(q)))
+      %Equal.sym(U32, q, V2(b0, b1), f) : Bo.True(Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(_)))
+      lives.at(a0, a1, b0, b1, (%e : Bo.True(Bool.and(U32.is_lt(_, 3), U32.is_eq(U32.min(_, 1), U32.min(V2(b0, b1), 1)))); (%f : Bo.True(Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(_, 1)))); h)))
 
-def lives(+p: U32, +q: U32, hp: B.IsQuan(p), hq: B.IsQuan(q), h: {Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(q, 1))) == True{} : Bool}) -> {Ev.Quan.lives_as(Mg.Quan.of(p), Mg.Quan.of(q)) == True{} : Bool}:
+def lives(+p: U32, +q: U32, hp: B.IsQuan(p), hq: B.IsQuan(q), h: Bo.True(Bool.and(U32.is_lt(p, 3), U32.is_eq(U32.min(p, 1), U32.min(q, 1))))) -> Bo.True(Ev.Quan.lives_as(Mg.Quan.of(p), Mg.Quan.of(q))):
   lives.go(p, q, two(p, hp), two(q, hq), h)
 
 # the first field of a pair at p, used at q
@@ -224,10 +226,10 @@ def Is.q2(q: Bk.Quan) -> Bool:
 
 # no domain needs to be Data at q, or n is False
 type Free<-q: Bk.Quan, -n: Bool> is Data:
-  Free.quan{e: {Is.q2(q) == False{} : Bool}}
-  Free.other{e: {n == False{} : Bool}}
+  Free.quan{e: Bo.False(Is.q2(q))}
+  Free.other{e: Bo.False(n)}
 
-def asks_no.at(b0: Bool, b1: Bool, n: Bool, h: {Bool.and(U32.is_gt(V2(b0, b1), 1), n) == False{} : Bool}) -> Free<Mg.Quan.of(V2(b0, b1)), n>:
+def asks_no.at(b0: Bool, b1: Bool, n: Bool, h: Bo.False(Bool.and(U32.is_gt(V2(b0, b1), 1), n))) -> Free<Mg.Quan.of(V2(b0, b1)), n>:
   match b0 b1:
     case True{} True{}:
       Free.other{h}
@@ -238,16 +240,16 @@ def asks_no.at(b0: Bool, b1: Bool, n: Bool, h: {Bool.and(U32.is_gt(V2(b0, b1), 1
     case False{} False{}:
       Free.quan{{==}}
 
-def asks_no.go(+q: U32, s: Two<q>, +n: Bool, h: {Bool.and(U32.is_gt(q, 1), n) == False{} : Bool}) -> Free<Mg.Quan.of(q), n>:
+def asks_no.go(+q: U32, s: Two<q>, +n: Bool, h: Bo.False(Bool.and(U32.is_gt(q, 1), n))) -> Free<Mg.Quan.of(q), n>:
   match s:
     case Two{+b0, +b1, +e}:
       %Equal.sym(U32, q, V2(b0, b1), e) : Free<Mg.Quan.of(_), n>
-      asks_no.at(b0, b1, n, (%e : {Bool.and(U32.is_gt(_, 1), n) == False{} : Bool}; h))
+      asks_no.at(b0, b1, n, (%e : Bo.False(Bool.and(U32.is_gt(_, 1), n)); h))
 
-def asks_no(+q: U32, hq: B.IsQuan(q), +n: Bool, h: {Bool.and(U32.is_gt(q, 1), n) == False{} : Bool}) -> Free<Mg.Quan.of(q), n>:
+def asks_no(+q: U32, hq: B.IsQuan(q), +n: Bool, h: Bo.False(Bool.and(U32.is_gt(q, 1), n))) -> Free<Mg.Quan.of(q), n>:
   asks_no.go(q, two(q, hq), n, h)
 
-def data_unit(q: Bk.Quan, e: {Is.q2(q) == False{} : Bool}, -ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -A: Bk.Term) -> TD.TypedD.data(ds, G, q, A):
+def data_unit(q: Bk.Quan, e: Bo.False(Is.q2(q)), -ds: Ctx.Defs(), -G: Ctx.Terms(), -A: Bk.Term) -> TD.TypedD.data(ds, G, q, A):
   match q:
     case Bk.Quan.Q0{}:
       Unit{}
@@ -256,7 +258,7 @@ def data_unit(q: Bk.Quan, e: {Is.q2(q) == False{} : Bool}, -ds: List<&2, Bk.Def>
     case Bk.Quan.Q2{}:
       K.ft(TD.TypedD.data(ds, G, Bk.Quan.Q2{}, A), e)
 
-def data_any(q: Bk.Quan, -ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -A: Bk.Term, p: TD.TypedD<ds, G, A, Th.Term.T2()>) -> TD.TypedD.data(ds, G, q, A):
+def data_any(q: Bk.Quan, -ds: Ctx.Defs(), -G: Ctx.Terms(), -A: Bk.Term, p: TD.TypedD<ds, G, A, Th.Term.T2()>) -> TD.TypedD.data(ds, G, q, A):
   match q:
     case Bk.Quan.Q0{}:
       Unit{}

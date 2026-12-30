@@ -13,6 +13,8 @@ import ./impl.bend as I
 
 
 import ./known_terms.bend as Kt
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The state while the book is read
 # ================================
@@ -20,11 +22,11 @@ import ./known_terms.bend as Kt
 # What the store has of the names N, the defs ds and the rows w, before the stack and the names of the reader.
 
 # the context while the book is read
-def Cx(+N: Mg.Names, ds: List<&2, Bk.Def>, d: Nat) -> St.Ctx:
+def Cx(+N: Mg.Names, ds: Ctx.Defs(), d: Nat) -> St.Ctx:
   St.Ctx{False{}, N, ds, Nil{}, d}
 
 # and when its defs are checked
-def Cy(+N: Mg.Names, ds: List<&2, Bk.Def>, w: Mg.Rows, d: Nat) -> St.Ctx:
+def Cy(+N: Mg.Names, ds: Ctx.Defs(), w: Mg.Rows, d: Nat) -> St.Ctx:
   St.Ctx{True{}, N, ds, w, d}
 
 # the names that each book has: the number 0, and those of Kt.names
@@ -62,8 +64,8 @@ type KnownOk<-N: Mg.Names, -w: Mg.Rows, -k: Kn.Known> is Data:
 # ---------------------------
 
 # the store s is ready for the check of the defs
-type Frozen<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -d: Nat, -s: S.St> is Data:
-  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>, eo: {St.World.open(St.M.w(m2)) == True{} : Bool}}
+type Frozen<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -d: Nat, -s: S.St> is Data:
+  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>, eo: Bo.True(St.World.open(St.M.w(m2)))}
 
 # a new store, with the terms that each book has first
 type Begun<-d: Nat, -dn: Nat, -r: S.St & U32> is Data:

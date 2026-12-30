@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Shared/proofs/kit.bend as K
 import ../solver_laws.bend as Sl
@@ -7,12 +8,13 @@ import ../solver_spec.bend as Sp
 import ./proposer.bend as Ops
 import ./solver_last.bend as O
 import ./solver_reads.bend as Re
+import ./ctx.bend as Ctx
 
 # What a page tells of a question, as a fact of its answer
 # ========================================================
 
 def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
+  Bo.True(b)
 
 # found, or an unknown with a hint that lasts
 def Good(y: V.Say) -> Bool:
@@ -99,9 +101,9 @@ def last_in(hs: List<&2, Sl.Hint>, -h: Sl.Hint, +hl: Is(V.Hint.lasts(h)), l: Sl.
     case Nil{} l:
       Empty.absurd(Is(False{}), l)
     case Con{x, rest} Inl{e}:
-      O.or_left(V.Hint.lasts(x), O.Last(rest), (%Equal.sym(Sl.Hint, x, h, e) : Is(V.Hint.lasts(_)); hl))
+      Bo.or.l(V.Hint.lasts(x), O.Last(rest), (%Equal.sym(Sl.Hint, x, h, e) : Is(V.Hint.lasts(_)); hl))
     case Con{x, +rest} Inr{l}:
-      O.or_right(V.Hint.lasts(x), O.Last(rest), last_in(rest, h, hl, l))
+      Bo.or.r(V.Hint.lasts(x), O.Last(rest), last_in(rest, h, hl, l))
 
 def Lasting(hs: List<&2, Sl.Hint>) -> Type:
   Sigma<Sl.Hint, h => Sigma<Sl.Hint.Lasts(h), _ => Sl.Lists(Sl.Hint, hs, h)>>
@@ -194,7 +196,7 @@ def on_lasting(-p: V.Page, -at: Nat, h: Sl.Hint, hl: Sl.Hint.Lasts(h), g: Hintin
     case Hinting{+y, e, l}:
       On{y, e, good_of(y, h, lasts(h, hl), l)}
 
-def on_cost(-p: V.Page, -at: Nat, -k: List<&2, Word(8n)>, -units: U32, g: Hinting<p, at, Sl.Hint.fuel{k, units}>) -> On<p, at, Sl.News.cost{k, units}>:
+def on_cost(-p: V.Page, -at: Nat, -k: Ctx.Name(), -units: U32, g: Hinting<p, at, Sl.Hint.fuel{k, units}>) -> On<p, at, Sl.News.cost{k, units}>:
   match g:
     case Hinting{y, e, l}:
       On{y, e, l}

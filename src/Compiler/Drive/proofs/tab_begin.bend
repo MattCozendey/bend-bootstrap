@@ -5,6 +5,7 @@
 # the place of its template.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
@@ -30,7 +31,6 @@ import ./tab_start.bend as St
 import ./tab_call.bend as C
 import ./tab_right.bend as Ri
 # the laws of other packages that the proofs use are filled in these files
-import ./call_defs.bend as Cf
 
 # Places
 # ------
@@ -243,7 +243,7 @@ def call.found(-kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -c: Cd.Code, -ys: 
   %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(kd, k), Some{d}, e) : {Cd.Step.call(_, ys, kf) == Cd.Step.next{Cd.State{c, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} : Cd.Step}
   call.def(d, c, ys, kf, g)
 
-def pap.at(+c: Cd.Code, -k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -n: Nat, +xs: Cd.Val, +v: Cd.Val, e: {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Args(d, xs, v), R.Cx.frames(x)) == R.Cx.at(x, n) : Cd.Step}, +a: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Args.snoc(l, d, Dr.Sym.nam{0n})), Args(d, xs, v)),
+def pap.at(+c: Cd.Code, -k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +x: R.Cx, +r: D.Rho(), -n: Nat, +xs: Cd.Val, +v: Cd.Val, e: {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Args(d, xs, v), R.Cx.frames(x)) == R.Cx.at(x, n) : Cd.Step}, +a: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Args.snoc(l, d, Dr.Sym.nam{0n})), Args(d, xs, v)),
   q: Found(R.Cx.defs(x), k, c), g: Words(Dr.Body.pap{k, d, l}, w, t, x, r, n)) -> Stands(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, r, n):
   +b = {Vk.con.mk(D.Sym.den(R.Cx.defs(x), r, Dr.Args.snoc(l, d, Dr.Sym.nam{0n})), Some{Cd.Val.nil{}}, Args(d, xs, v), Cd.Val.nil{}, a, {==}) : R.Is(D.Syms.den(R.Cx.defs(x), r, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]), Cd.Val.con{Args(d, xs, v), Cd.Val.nil{}})}
   code.stands(c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})], Nil{}, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})], x, r, n, Cd.Val.con{Args(d, xs, v), Cd.Val.nil{}}, R.Cx.frames(x), Cd.Val.con{Args(d, xs, v), Cd.Val.nil{}}, {==}, b, b,
@@ -255,7 +255,7 @@ def pap.stands(+c: Cd.Code, +k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sym, -w: Fl
   Stands(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, r, n):
   {two.use(D.Sym.den(R.Cx.defs(x), r, l), D.Rho.at(r, 0n), xs => v => Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Args(d, xs, v), R.Cx.frames(x)),
     R.TabOk(t, x, env, r) -> Found(R.Cx.defs(x), k, c) -> Words(Dr.Body.pap{k, d, l}, w, t, x, r, n) -> Stands(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, r, n), R.Cx.at(x, n), h,
-    xs => v => i => j => e => a => b => m => pap.at(c, k, d, l, w, t, x, env, r, n, xs, v, e, args.den(l, d, t, x, env, r, a, xs, v, i, j), b, m))
+    xs => v => i => j => e => a => b => m => pap.at(c, k, d, l, w, t, x, r, n, xs, v, e, args.den(l, d, t, x, env, r, a, xs, v, i, j), b, m))
     : R.TabOk(t, x, env, r) -> Found(R.Cx.defs(x), k, c) -> Words(Dr.Body.pap{k, d, l}, w, t, x, r, n) -> Stands(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, r, n)}(tk, q, g)
 
 def args.at(+c: Cd.Code, -k: List<&2, Word(8n)>, +l: Dr.Sym, -w: Fl.Way, -t: Dr.Tab, +x: R.Cx, +r: D.Rho(), -n: Nat, +xs: Cd.Val, e: {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, R.Cx.frames(x)) == R.Cx.at(x, n) : Cd.Step}, a: R.Is(D.Sym.den(R.Cx.defs(x), r, l), xs),
@@ -343,7 +343,7 @@ def start.fit(+w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat,
   +c = W.cost(ys)
   +k = Sp.Frames.words(R.Cx.frames(x))
   body.start(b, w, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys)), cx, hc,
-    Ri.tab.right(es, m, n, x, env, ys, Nat.add(c, k), (R.Cx.start(x), held.slack(x, R.Cx.start(x), 5n, 8n, Nat.add(c, k), {==}, l)), W.le.to(c, Nat.add(k, c), Nat.add(c, k), W.le.more(k, c), W.add.comm(k, c)), d, t, a, ef, en), p,
+    Ri.tab.right(es, m, n, x, env, ys, Nat.add(c, k), (R.Cx.start(x), held.slack(x, R.Cx.start(x), 5n, 8n, Nat.add(c, k), {==}, l)), W.le.to(c, Nat.add(k, c), Nat.add(c, k), W.le.more(k, c), Kt.add.comm(k, c)), d, t, a, ef, en), p,
     j => firsts.of(w, es, m, n, j, x, ys, a, Equal.trans(Nat, n, Fl.Val.length(env), D.Rho.length(D.Rho.of(ys)), en, St.den.length(env, R.Cx.env(x), ys, d))), h, g, s, e)
 
 def start.when(+w: Fl.Way, +b: Dr.Body, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},

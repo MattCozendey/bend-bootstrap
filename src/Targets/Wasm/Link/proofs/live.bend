@@ -53,7 +53,7 @@ def few(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, +lim: Word(64n), +el: {Ex.Wa
 
 def next.ne(+a: Nat, +b: Nat, e: {b == 1n+a : Nat}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   %Equal.sym(Nat, b, 1n+a, e) : {Nat.is_eq(a, _) == False{} : Bool}
-  K.lt.ne(a, 1n+a, Sa.next(a))
+  K.lt.ne(a, 1n+a, K.lt.next(a))
 
 def apart(hp: Em.Hp, +t: U32, -ls: Pc.Values(), h: HpAt(hp, t, ls)) -> Sa.Hp.apart(hp, t):
   match hp:

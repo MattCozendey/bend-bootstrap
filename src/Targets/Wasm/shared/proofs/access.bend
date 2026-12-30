@@ -6,6 +6,7 @@
 # Q.times2(3n, x) is 8x, and Q.times2(16n, p) the bytes of p pages.
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/shared.bend as Sd
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../../../Shared/proofs/kit.bend as K
@@ -35,17 +36,10 @@ def times2.twice(j: Nat, +k: Nat, +n: Nat) -> {Q.times2(Nat.add(j, k), n) == Q.t
     case 1n+p:
       times2.twice(p, k, Nat.double(n))
 
-def mul.one(p: Nat) -> {Nat.mul(p, 1n) == p : Nat}:
-  match p:
-    case 0n:
-      {==}
-    case 1n++q:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.mul(q, 1n), q, mul.one(q))
-
 def mul.times2(k: Nat, +p: Nat) -> {Nat.mul(p, Q.times2(k, 1n)) == Q.times2(k, p) : Nat}:
   match k:
     case 0n:
-      mul.one(p)
+      Li.mul.one(p)
     case 1n++j:
       %Q.times2.out(j, 1n) : {Nat.mul(p, _) == Q.times2(1n+j, p) : Nat}
       %Q.times2.out(j, p) : {Nat.mul(p, Nat.double(Q.times2(j, 1n))) == _ : Nat}

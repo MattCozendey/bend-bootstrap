@@ -8,6 +8,7 @@ import Base
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -51,16 +52,15 @@ def TabIs(t: Dr.Tab, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Va
       TabIs.of(D.Ix.list(es, m), D.Ents.are_right(es, m, n), m, n, hole, kd, us, ys, p)
 
 def of.snoc(ys: Cd.Val, +v: Cd.Val) -> {D.Rho.of(Cd.Val.snoc(ys, v)) == D.Rho.snoc(D.Rho.of(ys), Some{v}) : D.Rho()}:
-  match ys:
-    case Cd.Val.con{+a, +b}: Equal.cong(D.Rho(), D.Rho(), q => Con{Some{a}, q}, D.Rho.of(Cd.Val.snoc(b, v)), D.Rho.snoc(D.Rho.of(b), Some{v}), of.snoc(b, v))
-    case Cd.Val.nil{}: {==}
-    case Cd.Val.lab{_}: {==}
-    case Cd.Val.rfl{}: {==}
-    case Cd.Val.opq{}: {==}
-    case Cd.Val.tup{_, _, _}: {==}
-    case Cd.Val.fun{_, _, _}: {==}
-    case Cd.Val.exp{_, _}: {==}
-    case Cd.Val.pap{_, _, _}: {==}
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => ys => @+v: Cd.Val -> {D.Rho.of(Cd.Val.snoc(ys, v)) == D.Rho.snoc(D.Rho.of(ys), Some{v}) : D.Rho()}),
+    ~(_ => _ => @+v: Cd.Val -> {Con{Some{v}, Nil{}} == Con{Some{v}, Nil{}} : D.Rho()}),
+    ~(_ => _ => result => result),
+    ~(_ => _ => +v => {==}),
+    ~(_ => +a => +b => ih => +v =>
+      Equal.cong(D.Rho(), D.Rho(), q => Con{Some{a}, q}, D.Rho.of(Cd.Val.snoc(b, v)), D.Rho.snoc(D.Rho.of(b), Some{v}), ih(v))),
+    ~(_ => {==}), Unit{}, ys)(v)
+
 
 def stand.snoc(hole: Bool, +ys: Cd.Val, +v: Cd.Val) -> {Stand(hole, Cd.Val.snoc(ys, v)) == D.Rho.snoc(Stand(hole, ys), Some{v}) : D.Rho()}:
   match hole:

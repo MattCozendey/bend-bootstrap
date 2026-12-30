@@ -9,6 +9,7 @@
 # functions of the runtime to compare two of them, and count up to the largest input.
 
 import Base
+import ../../Shared/proofs/max.bend as Mx
 import ../../Book/impl.bend as Bk
 import ../../Session/impl.bend as Sn
 import ../Naive/turns.bend as Nu
@@ -24,20 +25,9 @@ import ../Runtime/program.bend as Rup
 # Engines
 # -------
 
-def min.le(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      min.le(p, q)
-
 # at most how many pages an engine gives
 def pages.fit(+m: Word(64n)) -> Ss.Pages.fit(Nat.min(Word.to_nat(64n, m), 65536n)):
-  min.le(Word.to_nat(64n, m), 65536n)
+  Mx.min.r(Word.to_nat(64n, m), 65536n)
 
 # Ends
 # ----

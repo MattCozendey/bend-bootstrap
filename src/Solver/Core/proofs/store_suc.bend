@@ -20,6 +20,7 @@ import ./store_is.bend as Si
 import ./store_ops.bend as Op
 import ./store_mat.bend as Ma
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Successors, and the pair that is one
 # ====================================
@@ -27,21 +28,21 @@ import ../../../Shared/proofs/u32.bend as U321
 # The number of a run and one before it
 # -------------------------------------
 
-def or_left(a: Bool, -b: Bool, h: {Bool.not(Bool.or(a, b)) == True{} : Bool}) -> {Bool.not(a) == True{} : Bool}:
+def or_left(a: Bool, -b: Bool, h: Bo.True(Bool.not(Bool.or(a, b)))) -> Bo.True(Bool.not(a)):
   match a:
     case True{}:
       h
     case False{}:
       {==}
 
-def or_right(a: Bool, -b: Bool, h: {Bool.not(Bool.or(a, b)) == True{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
+def or_right(a: Bool, -b: Bool, h: Bo.True(Bool.not(Bool.or(a, b)))) -> Bo.True(Bool.not(b)):
   match a:
     case True{}:
-      Ar.no({Bool.not(b) == True{} : Bool}, h)
+      Ar.no(Bo.True(Bool.not(b)), h)
     case False{}:
       h
 
-def low_or(d: Nat, w: Nat, x: Word(w), y: Word(w), h: {B.Low(d, w, Word.or(w, x, y)) == True{} : Bool}) -> K.P2({B.Low(d, w, x) == True{} : Bool}, {B.Low(d, w, y) == True{} : Bool}):
+def low_or(d: Nat, w: Nat, x: Word(w), y: Word(w), h: Bo.True(B.Low(d, w, Word.or(w, x, y)))) -> K.P2(Bo.True(B.Low(d, w, x)), Bo.True(B.Low(d, w, y))):
   match d w x y:
     case 0n 0n WNil{} WNil{}:
       ({==}, {==})
@@ -49,10 +50,10 @@ def low_or(d: Nat, w: Nat, x: Word(w), y: Word(w), h: {B.Low(d, w, Word.or(w, x,
       ({==}, {==})
     case 0n 1n++p WCon{+a, +t} WCon{+b, +u}:
       +h2 = h
-      +g = low_or(0n, p, t, u, Mk.and_r(Bool.not(Bool.or(a, b)), B.Low(0n, p, Word.or(p, t, u)), h2))
-      +s = Mk.and_l(Bool.not(Bool.or(a, b)), B.Low(0n, p, Word.or(p, t, u)), h2)
-      (Si.and_two(Bool.not(a), B.Low(0n, p, t), or_left(a, b, s), K.p2.fst({B.Low(0n, p, t) == True{} : Bool}, {B.Low(0n, p, u) == True{} : Bool}, g)),
-       Si.and_two(Bool.not(b), B.Low(0n, p, u), or_right(a, b, s), K.p2.snd({B.Low(0n, p, t) == True{} : Bool}, {B.Low(0n, p, u) == True{} : Bool}, g)))
+      +g = low_or(0n, p, t, u, K.and.r(Bool.not(Bool.or(a, b)), B.Low(0n, p, Word.or(p, t, u)), h2))
+      +s = K.and.l(Bool.not(Bool.or(a, b)), B.Low(0n, p, Word.or(p, t, u)), h2)
+      (K.and.i(Bool.not(a), B.Low(0n, p, t), or_left(a, b, s), K.p2.fst(Bo.True(B.Low(0n, p, t)), Bo.True(B.Low(0n, p, u)), g)),
+       K.and.i(Bool.not(b), B.Low(0n, p, u), or_right(a, b, s), K.p2.snd(Bo.True(B.Low(0n, p, t)), Bo.True(B.Low(0n, p, u)), g)))
     case 1n++e 1n++p WCon{a, +t} WCon{b, +u}:
       low_or(e, p, t, u, h)
 
@@ -74,8 +75,8 @@ def sum_lt(+a: Nat, +b: Nat, +p: Nat, h: {Nat.is_lt(a, p) == True{} : Bool}, g: 
     (%Equal.sym(Nat, Nat.add(a, p), Nat.add(p, a), K.add.comm(a, p)) : {Nat.is_le(_, Nat.add(p, p)) == True{} : Bool};
      K.le.mono(p, a, p, K.lt.weak(a, p, h))))
 
-def pow_fits(+d: Nat, h: {Nat.is_le(1n+d, 32n) == True{} : Bool}) -> {N.fits(32n, P.Pow(d)) == True{} : Bool}:
-  %K.le.sub(1n+d, 32n, h) : {N.fits(_, P.Pow(d)) == True{} : Bool}
+def pow_fits(+d: Nat, h: {Nat.is_le(1n+d, 32n) == True{} : Bool}) -> Bo.True(N.fits(32n, P.Pow(d))):
+  %K.le.sub(1n+d, 32n, h) : Bo.True(N.fits(_, P.Pow(d)))
   N.fits.more(1n+d, Nat.sub(32n, 1n+d), P.Pow(d), Kp.pow_fits_go(d))
 
 # the sum of two numbers of d bits
@@ -97,7 +98,7 @@ def sum(+n: U32, +k: U32, +d: Nat, hd: {Nat.is_le(2n+d, 32n) == True{} : Bool}, 
 
 # below 2^d
 def one_lt(+d: Nat, +x: U32, g: {Nat.is_lt(d, 32n) == True{} : Bool}, h: {Nat.is_lt(U32.to_nat(x), P.Pow(d)) == True{} : Bool}) -> {U32.is_lt(x, U32{Si.One(d, 32n)}) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(x, U32{Si.One(d, 32n)}), Nat.is_lt(U32.to_nat(x), U32.to_nat(U32{Si.One(d, 32n)})), Nn.lt.to(x, U32{Si.One(d, 32n)})) : {_ == True{} : Bool}
+  %Equal.sym(Bool, U32.is_lt(x, U32{Si.One(d, 32n)}), Nat.is_lt(U32.to_nat(x), U32.to_nat(U32{Si.One(d, 32n)})), Nn.lt.to(x, U32{Si.One(d, 32n)})) : Bo.True(_)
   %Equal.sym(Nat, U32.to_nat(U32{Si.One(d, 32n)}), P.Pow(d), Si.one_nat(d, 32n, g)) : {Nat.is_lt(U32.to_nat(x), _) == True{} : Bool}
   h
 
@@ -124,7 +125,7 @@ def le_add(a: Nat, +b: Nat, h: {Nat.add(a, b) == 0n : Nat}) -> {a == 0n : Nat}:
       Lo.nat_no({1n+p == 0n : Nat}, Nat.add(p, b), h)
 
 # not 0
-def more_go(b: Bool, +n: U32, +k: U32, e: {U32.is_zero(U32.add(n, k)) == b : Bool}, s: {U32.to_nat(U32.add(n, k)) == Nat.add(U32.to_nat(n), U32.to_nat(k)) : Nat}, z: {U32.is_zero(n) == False{} : Bool}) -> {b == False{} : Bool}:
+def more_go(b: Bool, +n: U32, +k: U32, e: {U32.is_zero(U32.add(n, k)) == b : Bool}, s: {U32.to_nat(U32.add(n, k)) == Nat.add(U32.to_nat(n), U32.to_nat(k)) : Nat}, z: {U32.is_zero(n) == False{} : Bool}) -> Bo.False(b):
   match b:
     case False{}:
       {==}
@@ -147,13 +148,6 @@ def most_zero(a: Nat) -> {Mg.Most(a, 0n) == a : Nat}:
     case 1n+a:
       {==}
 
-def and_true(a: Bool) -> {Bool.and(a, True{}) == a : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def loose_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term) -> {Mg.Term.loose(Mg.Sucs(n, s, u, X)) == Mg.Term.loose(X) : Nat}:
   match n:
     case 0n:
@@ -168,7 +162,7 @@ def below_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +l: Nat) -> {Mg.Te
       {==}
     case 1n++n:
       %Equal.sym(Bool, Mg.Term.below(Mg.Sucs(n, s, u, X), l), Mg.Term.below(X, l), below_sucs(n, s, u, X, l)) : {Bool.and(_, True{}) == Mg.Term.below(X, l) : Bool}
-      and_true(Mg.Term.below(X, l))
+      K.and.t(Mg.Term.below(X, l))
 
 def sucs_add(m: Nat, +n: Nat, -s: Mg.Name, -u: Mg.Name, -x: Bk.Term) -> {Mg.Sucs(m, s, u, Mg.Sucs(n, s, u, x)) == Mg.Sucs(Nat.add(m, n), s, u, x) : Bk.Term}:
   match m:
@@ -177,23 +171,16 @@ def sucs_add(m: Nat, +n: Nat, -s: Mg.Name, -u: Mg.Name, -x: Bk.Term) -> {Mg.Sucs
     case 1n++m:
       Equal.cong(Bk.Term, Bk.Term, y => Mg.Suc(s, u, y), Mg.Sucs(m, s, u, Mg.Sucs(n, s, u, x)), Mg.Sucs(Nat.add(m, n), s, u, x), sucs_add(m, n, s, u, x))
 
-def no_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      Equal.sym(Bool, False{}, True{}, h)
-    case False{}:
-      {==}
-
 # a count has no bit 31
-def count_new(+n: U32, h: {U32.is_lt(n, 2147483648) == True{} : Bool}) -> {Mg.Ref.is_new(n) == False{} : Bool}:
-  no_true(Mg.Ref.is_new(n), Op.old_not(n, h))
+def count_new(+n: U32, h: {U32.is_lt(n, 2147483648) == True{} : Bool}) -> Bo.False(Mg.Ref.is_new(n)):
+  K.not.t(Mg.Ref.is_new(n), Op.old_not(n, h))
 
-def count_ok(+n: U32, h: {U32.is_lt(n, 2147483648) == True{} : Bool}, z: {U32.is_zero(n) == False{} : Bool}, -X: Bk.Term) -> {Mg.Row.b.ok(14n, n, X) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_zero(n), False{}, z) : {Bool.and(Bool.not(_), U32.is_lt(n, 2147483648)) == True{} : Bool}
+def count_ok(+n: U32, h: {U32.is_lt(n, 2147483648) == True{} : Bool}, z: {U32.is_zero(n) == False{} : Bool}, -X: Bk.Term) -> Bo.True(Mg.Row.b.ok(14n, n, X)):
+  %Equal.sym(Bool, U32.is_zero(n), False{}, z) : Bo.True(Bool.and(Bool.not(_), U32.is_lt(n, 2147483648)))
   h
 
 def run_done(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +n: U32, +a: U32, +A: Bk.Term, ha: {Mg.Row.b.ok(14n, n, A) == True{} : Bool},
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +n: U32, +a: U32, +A: Bk.Term, ha: Bo.True(Mg.Row.b.ok(14n, n, A)),
   pa: St.Is(c, w, a, A), g: Tw.Built<c, w, m, r, 0, 14n, n, a, 0, Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>
 ) -> Tw.Done<c, w, m, r, Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>:
   match g:
@@ -202,7 +189,7 @@ def run_done(
     case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, eq, en, r}}:
       Tw.Done.yes{w2, m2, t, e, ok, la, ol,
         Mg.Is.b{mm, n, a, 0, A, (%Equal.sym(Nat, Mg.Knd(t), 14n, ek) : {Mg.Form(_) == 2n : Nat}; {==}), r, Tw.up(c, w, m, w2, m2, la, a, A, pa),
-          (%Equal.sym(Nat, Mg.Knd(t), 14n, ek) : {Mg.Row.b.ok(_, n, A) == True{} : Bool}; ha),
+          (%Equal.sym(Nat, Mg.Knd(t), 14n, ek) : Bo.True(Mg.Row.b.ok(_, n, A)); ha),
           (%Equal.sym(Nat, Mg.Knd(t), 14n, ek) : {Mg.Made1(St.Ctx.N(c), 14n, 0, n, A) == Mg.Made1(St.Ctx.N(c), _, mm, n, A) : Bk.Term}; {==})}}
 
 # a row of n successors
@@ -219,7 +206,7 @@ def run_at(
         Tw.build(c, w, m, ok, 14n, 0, n, a, 0, l, Mg.Made1(St.Ctx.N(c), 14n, 0, n, A), {==}, Tw.kind_ok(14n, {==}),
           (%Equal.sym(Nat, Mg.Term.loose(Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)), Mg.Term.loose(A), loose_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), A)) : {U32.to_nat(l) == _ : Nat}; nl), fl,
           Tw.older_or(n, U32.or(a, 0), St.Ctx.checks(c), Ma.older_small(c, kn, n, nn), Tw.older_or(a, 0, St.Ctx.checks(c), oa, Tw.older_zero(c, kn))),
-          (%Equal.sym(Bool, Mg.Term.below(Mg.Made1(St.Ctx.N(c), 14n, 0, n, A), 0n), Mg.Term.below(A, 0n), below_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), A, 0n)) : {Bool.or(Mg.Ref.is_new(U32.or(n, U32.or(a, 0))), _) == True{} : Bool};
+          (%Equal.sym(Bool, Mg.Term.below(Mg.Made1(St.Ctx.N(c), 14n, 0, n, A), 0n), Mg.Term.below(A, 0n), below_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), A, 0n)) : Bo.True(Bool.or(Mg.Ref.is_new(U32.or(n, U32.or(a, 0))), _));
            Ma.old_small(n, U32.or(a, 0), Mg.Term.below(A, 0n), nn, Tw.old_right(a, Mg.Term.below(A, 0n), na)))))
 
 def run_of(
@@ -231,7 +218,7 @@ def run_of(
 # The parts of a row
 # ------------------
 
-def old_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), e: {Mg.Ref.is_new(t) == b : Bool}) -> {Bool.or(b, Mg.Term.below(T, 0n)) == True{} : Bool}:
+def old_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), e: {Mg.Ref.is_new(t) == b : Bool}) -> Bo.True(Bool.or(b, Mg.Term.below(T, 0n))):
   match b:
     case True{}:
       {==}
@@ -243,14 +230,14 @@ def old(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.T
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       old_if(Mg.Ref.is_new(t), c, w, no, t, T, p, {==})
 
-def bits_l(k: Bool, p: Bool, -q: Bool, h: {Bool.or(k, Bool.not(Bool.or(p, q))) == True{} : Bool}) -> {Bool.or(k, Bool.not(p)) == True{} : Bool}:
+def bits_l(k: Bool, p: Bool, -q: Bool, h: Bo.True(Bool.or(k, Bool.not(Bool.or(p, q))))) -> Bo.True(Bool.or(k, Bool.not(p))):
   match k:
     case True{}:
       {==}
     case False{}:
       or_left(p, q, h)
 
-def bits_r(k: Bool, p: Bool, -q: Bool, h: {Bool.or(k, Bool.not(Bool.or(p, q))) == True{} : Bool}) -> {Bool.or(k, Bool.not(q)) == True{} : Bool}:
+def bits_r(k: Bool, p: Bool, -q: Bool, h: Bo.True(Bool.or(k, Bool.not(Bool.or(p, q))))) -> Bo.True(Bool.or(k, Bool.not(q))):
   match k:
     case True{}:
       {==}
@@ -263,19 +250,19 @@ type Olders<-c: St.Ctx, -a: U32, -b: U32> is Data:
 def olders(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>, +a: U32, +b: U32, h: St.Older(c, U32.or(a, b))) -> Olders<c, a, b>:
   match kn:
     case Mk.Knows{+x, +e}:
-      +g: {Bool.or(x, Bool.not(Bool.or(Mg.Ref.is_new(a), Mg.Ref.is_new(b)))) == True{} : Bool} =
-        (%Tw.new_or(a, b) : {Bool.or(x, Bool.not(_)) == True{} : Bool};
-         %Equal.sym(Bool, x, St.Ctx.checks(c), e) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, b)))) == True{} : Bool};
+      +g: Bo.True(Bool.or(x, Bool.not(Bool.or(Mg.Ref.is_new(a), Mg.Ref.is_new(b))))) =
+        (%Tw.new_or(a, b) : Bo.True(Bool.or(x, Bool.not(_)));
+         %Equal.sym(Bool, x, St.Ctx.checks(c), e) : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, b)))));
          h)
-      Olders{(%e : {Bool.or(_, Bool.not(Mg.Ref.is_new(a))) == True{} : Bool}; bits_l(x, Mg.Ref.is_new(a), Mg.Ref.is_new(b), g)),
-        (%e : {Bool.or(_, Bool.not(Mg.Ref.is_new(b))) == True{} : Bool}; bits_r(x, Mg.Ref.is_new(a), Mg.Ref.is_new(b), g))}
+      Olders{(%e : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(a)))); bits_l(x, Mg.Ref.is_new(a), Mg.Ref.is_new(b), g)),
+        (%e : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(b)))); bits_r(x, Mg.Ref.is_new(a), Mg.Ref.is_new(b), g))}
 
 def whole_older(-c: St.Ctx, -w: Mg.Rows, -m: St.M, kn: Mk.Knows<St.Ctx.checks(c)>, -i: U32, +mm: U32, +a: U32, +b: U32, +cc: U32, o: R.Whole<St.Ctx.checks(c), w, St.M.rows(m), i, mm, a, b, cc>) -> St.Older(c, U32.or(a, U32.or(b, cc))):
   match kn o:
     case Mk.Knows{+x, +e} R.Whole{next, eo, op, nx, _, _}:
-      %e : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))) == True{} : Bool}
-      Mk.and_l(Bool.or(x, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)),
-        (%Equal.sym(Bool, x, St.Ctx.checks(c), e) : {St.Parts.ok(_, mm, a, b, cc) == True{} : Bool}; op))
+      %e : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))))
+      K.and.l(Bool.or(x, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)),
+        (%Equal.sym(Bool, x, St.Ctx.checks(c), e) : Bo.True(St.Parts.ok(_, mm, a, b, cc)); op))
 
 # what a row says of its parts
 type Row2<-c: St.Ctx, -m: St.M, -t: U32, -mm: U32, -a: U32, -b: U32, -cc: U32> is Data:
@@ -310,7 +297,7 @@ def suc_zero(
 # a run whose term needs no index
 def suc_join(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +n: U32, +k: U32, +y: U32, +Y: Bk.Term, -A: Bk.Term, hz: {U32.is_zero(n) == False{} : Bool},
-  +py: St.Is(c, w, y, Y), oy: St.Older(c, y), ty: {S.Ref.is_closed(y) == True{} : Bool}, j: Joined<n, k>, eq: {A == Mg.Made1(St.Ctx.N(c), 14n, 0, k, Y) : Bk.Term}
+  +py: St.Is(c, w, y, Y), oy: St.Older(c, y), ty: Bo.True(S.Ref.is_closed(y)), j: Joined<n, k>, eq: {A == Mg.Made1(St.Ctx.N(c), 14n, 0, k, Y) : Bk.Term}
 ) -> Tw.Done<c, w, m, S.Mk.suc.at((St.st(m), 0), U32.add(n, k), y), Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>:
   match j:
     case Joined{+e, l}:
@@ -328,8 +315,8 @@ def suc_joins(
 ) -> Tw.Done<c, w, m, S.Mk.suc.join(b, St.st(m), n, a, k, y), Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>:
   match b:
     case True{}:
-      suc_join(c, w, m, ok, n, k, y, Y, A, hz, py, oy, Mk.and_l(S.Ref.is_closed(y), U32.is_lt(U32.or(n, k), 536870912), eb),
-        joined(n, k, Mk.and_r(S.Ref.is_closed(y), U32.is_lt(U32.or(n, k), 536870912), eb)), eq)
+      suc_join(c, w, m, ok, n, k, y, Y, A, hz, py, oy, K.and.l(S.Ref.is_closed(y), U32.is_lt(U32.or(n, k), 536870912), eb),
+        joined(n, k, K.and.r(S.Ref.is_closed(y), U32.is_lt(U32.or(n, k), 536870912), eb)), eq)
     case False{}:
       run_of(c, w, m, ok, n, a, A, hn, hz, pa, oa, na)
 
@@ -374,12 +361,12 @@ def suc(
 type Looks<-a: U32, -q: U32, -b: U32> is Data:
   Looks{a: {a == S.Lab.succ() : U32}, q: {q == 1 : U32}, b: {Mg.Knd(b) == 13n : Nat}}
 
-def looks(+a: U32, +q: U32, +b: U32, +h: {Bool.and(Bool.and(U32.is_eq(a, S.Lab.succ()), U32.is_eq(q, 1)), S.Ref.is(b, S.K.TUP())) == True{} : Bool}) -> Looks<a, q, b>:
+def looks(+a: U32, +q: U32, +b: U32, +h: Bo.True(Bool.and(Bool.and(U32.is_eq(a, S.Lab.succ()), U32.is_eq(q, 1)), S.Ref.is(b, S.K.TUP())))) -> Looks<a, q, b>:
   +x = U32.is_eq(a, S.Lab.succ())
   +y = U32.is_eq(q, 1)
-  +g = Mk.and_l(Bool.and(x, y), S.Ref.is(b, S.K.TUP()), h)
-  Looks{Q.eq.of(a, S.Lab.succ(), Mk.and_l(x, y, g)), Q.eq.of(q, 1, Mk.and_r(x, y, g)),
-    Equal.cong(U32, Nat, z => U32.to_nat(z), S.Ref.kind(b), 13, Q.eq.of(S.Ref.kind(b), 13, Mk.and_r(Bool.and(x, y), S.Ref.is(b, S.K.TUP()), h)))}
+  +g = K.and.l(Bool.and(x, y), S.Ref.is(b, S.K.TUP()), h)
+  Looks{Q.eq.of(a, S.Lab.succ(), K.and.l(x, y, g)), Q.eq.of(q, 1, K.and.r(x, y, g)),
+    Equal.cong(U32, Nat, z => U32.to_nat(z), S.Ref.kind(b), 13, Q.eq.of(S.Ref.kind(b), 13, K.and.r(Bool.and(x, y), S.Ref.is(b, S.K.TUP()), h)))}
 
 # the terms of two labels
 def label_of(-c: St.Ctx, -t: U32, -T: Bk.Term, -i: U32, ea: {S.Ref.at(t) == i : U32}, v: Mg.View0<St.Ctx.N(c), t, 15n, T>) -> {T == Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), i)} : Bk.Term}:
@@ -408,9 +395,9 @@ def tup_if(
 ) -> Tw.Done<c, w, m, S.Mk.tup.if(b, St.st(m), x, d), Bk.Term.Tup{Bk.Quan.Q1{}, A, D}>:
   match b:
     case True{}:
-      +eu = Q.eq.of(u, S.Lab.unit(), Mk.and_r(U32.is_eq(S.Quan.of(mm), 1), U32.is_eq(u, S.Lab.unit()), eb))
+      +eu = Q.eq.of(u, S.Lab.unit(), K.and.r(U32.is_eq(S.Quan.of(mm), 1), U32.is_eq(u, S.Lab.unit()), eb))
       tup_suc(c, w, m, S.Mk.suc(St.st(m), 1, x), mm, A, D, X, Z, label_is(c, w, S.Lab.succ(), A, 5, {==}, {==}, pa), ed,
-        Q.eq.of(S.Quan.of(mm), 1, Mk.and_l(U32.is_eq(S.Quan.of(mm), 1), U32.is_eq(u, S.Lab.unit()), eb)),
+        Q.eq.of(S.Quan.of(mm), 1, K.and.l(U32.is_eq(S.Quan.of(mm), 1), U32.is_eq(u, S.Lab.unit()), eb)),
         label_is(c, w, S.Lab.unit(), Z, 4, {==}, {==}, (%eu : St.Is(c, w, _, Z); pu)),
         suc(c, w, m, ok, 1, x, X, {==}, px, ox, old(c, w, m, ok, x, X, px)))
     case False{}:

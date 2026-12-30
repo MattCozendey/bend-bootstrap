@@ -6,7 +6,8 @@
 # of the program, each once (again.get, again.fair).
 
 import Base
-import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -177,7 +178,7 @@ def take.other(+h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, a: {Cmp.is_eq(Lk.Ho
 def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, th: {Taken(t, h) == True{} : Bool}, ti: {Taken(t, i) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, Taken(t, h), False{}, Equal.sym(Bool, Taken(t, h), True{}, th), (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb))) : {Taken(t, _) == False{} : Bool}; ti))
+      Equal.trans(Bool, True{}, Taken(t, h), False{}, Equal.sym(Bool, Taken(t, h), True{}, th), (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), eb))) : {Taken(t, _) == False{} : Bool}; ti))
     case False{}:
       {==}
 
@@ -217,7 +218,7 @@ def none.if(b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Me
 def took.taken(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Hm.Homes<Unit>, +d: Def(h), +eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, th: {Taken(t, h) == True{} : Bool}) -> {Taken(Took(i, t), h) == True{} : Bool}:
   match b:
     case True{}:
-      %O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb)) : {Taken(Took(_, t), h) == True{} : Bool}
+      %O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), eb)) : {Taken(Took(_, t), h) == True{} : Bool}
       take.same(h, t, d)
     case False{}:
       Equal.trans(Bool, Taken(Took(i, t), h), Taken(t, h), True{}, take.other(h, i, t, eb), th)
@@ -270,10 +271,10 @@ def after.if(c: Bool, b: Bool, +i: Nt.Home, +rest: Homes(), +t: Hm.Homes<Unit>, 
   {G.After(Bool.pick(List<&2, Lk.Edit>, b, Once(rest, t, ms), Rest(i, ms, rest, t)), h, None{}) == Me.Its(ms, h) : G.Obj()}:
   match c b:
     case True{} True{}:
-      K.ft({G.After(Once(rest, t, ms), h, None{}) == Me.Its(ms, h) : G.Obj()}, Equal.trans(Bool, True{}, Taken(t, h), False{}, Equal.sym(Bool, Taken(t, h), True{}, (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), ec))) : {Taken(t, _) == True{} : Bool}; eb)), th))
+      K.ft({G.After(Once(rest, t, ms), h, None{}) == Me.Its(ms, h) : G.Obj()}, Equal.trans(Bool, True{}, Taken(t, h), False{}, Equal.sym(Bool, Taken(t, h), True{}, (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), ec))) : {Taken(t, _) == True{} : Bool}; eb)), th))
     case True{} False{}:
-      +q = O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), ec))
-      %Equal.sym(Cmp, Lk.Home.cmp(h, i), EQ{}, E.is.eq(Lk.Home.cmp(h, i), ec)) : {G.After(Once(rest, Took(i, t), ms), h, S.At(Ob.Obj, _, Me.Its(ms, i), None{})) == Me.Its(ms, h) : G.Obj()}
+      +q = O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), ec))
+      %Equal.sym(Cmp, Lk.Home.cmp(h, i), EQ{}, Wo.is_eq.cmp(Lk.Home.cmp(h, i), ec)) : {G.After(Once(rest, Took(i, t), ms), h, S.At(Ob.Obj, _, Me.Its(ms, i), None{})) == Me.Its(ms, h) : G.Obj()}
       %q : {G.After(Once(rest, Took(_, t), ms), h, Me.Its(ms, _)) == Me.Its(ms, h) : G.Obj()}
       E.after.quiet(Once(rest, Took(h, t), ms), h, Me.Its(ms, h), once.none(rest, Took(h, t), ms, h, d, take.same(h, t, d)))
     case False{} True{}:
@@ -295,20 +296,6 @@ def once.after(hs: Homes(), +t: Hm.Homes<Unit>, +ms: Me.Members(), +h: Nt.Home, 
 # All homes of a program
 # ----------------------
 
-def or.l(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ft({b == True{} : Bool}, Equal.sym(Bool, False{}, True{}, h))
-
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def All(+s: Nt.Side, +t: Nm.Trie<Lk.Member>, +ms: Me.Members(), +r: Homes()) -> Homes():
   Lk.Trie.homes(s, t, ms, r)
 
@@ -317,7 +304,7 @@ def in.keep(t: Nm.Trie<Lk.Member>, +s: Nt.Side, +ms: Me.Members(), +r: Homes(), 
     case Nm.Trie.empty{}:
       e
     case Nm.Trie.node{_, +k, _, +lo, +hi}:
-      or.r(Cmp.is_eq(Lk.Home.cmp(h, Nt.Home.def{s, k})), Among(All(s, lo, ms, All(s, hi, ms, r)), h), in.keep(lo, s, ms, All(s, hi, ms, r), h, in.keep(hi, s, ms, r, h, e)))
+      Bo.or.r(Cmp.is_eq(Lk.Home.cmp(h, Nt.Home.def{s, k})), Among(All(s, lo, ms, All(s, hi, ms, r)), h), in.keep(lo, s, ms, All(s, hi, ms, r), h, in.keep(hi, s, ms, r, h, e)))
 
 def in.node(has: Bool, zero: Bool, +s: Nt.Side, +ms: Me.Members(), +r: Homes(), +j: U32, +l: O.Name(), +g: U32, +k: O.Name(), +lo: Nm.Trie<Lk.Member>, +hi: Nm.Trie<Lk.Member>, -v: Got(), -a: Got(), -b: Got(), eh: {Nm.Node.has(j, l, g, k) == has : Bool},
   il: {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(a)) == True{} : Bool} -> {Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}) == True{} : Bool},
@@ -326,13 +313,13 @@ def in.node(has: Bool, zero: Bool, +s: Nt.Side, +ms: Me.Members(), +r: Homes(), 
   {Bool.or(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k})) == True{} : Bool}:
   match has zero:
     case True{} _:
-      or.l(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}),
+      Bo.or.l(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}),
         (%Equal.sym(O.Name(), l, k, Np.name.eq(l, k, Np.same.t(U32.is_eq(j, g), l, k, eh))) : {Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, _})) == True{} : Bool};
          %Equal.sym(Cmp, Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, k}), EQ{}, O.home.refl(Nt.Home.def{s, k})) : {Cmp.is_eq(_) == True{} : Bool}; {==}))
     case False{} True{}:
-      or.r(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}), il(e))
+      Bo.or.r(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}), il(e))
     case False{} False{}:
-      or.r(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}), in.keep(lo, s, ms, All(s, hi, ms, r), Nt.Home.def{s, k}, ih(e)))
+      Bo.or.r(Cmp.is_eq(Lk.Home.cmp(Nt.Home.def{s, k}, Nt.Home.def{s, l})), Among(All(s, lo, ms, All(s, hi, ms, r)), Nt.Home.def{s, k}), in.keep(lo, s, ms, All(s, hi, ms, r), Nt.Home.def{s, k}, ih(e)))
 
 # a home that one finds is in the list of all
 def in.trie(t: Nm.Trie<Lk.Member>, +s: Nt.Side, +ms: Me.Members(), +r: Homes(), +c: U32, +g: U32, +k: O.Name(), e: {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(Nm.Trie.find(Lk.Member, t, c, g, k))) == True{} : Bool}) -> {Among(All(s, t, ms, r), Nt.Home.def{s, k}) == True{} : Bool}:
@@ -361,9 +348,9 @@ def in.all(ms: Me.Members(), h: Nt.Home, e: {Maybe.is_some(&2, Ob.Obj, Me.Its(ms
 def cares.if(b: Bool, +ms: Me.Members(), +h: Nt.Home, eb: {Maybe.is_some(&2, Ob.Obj, Me.Its(ms, h)) == b : Bool}) -> {Bool.or(Among(Lk.Homes.all(ms), h), Bool.not(b)) == True{} : Bool}:
   match b:
     case True{}:
-      or.l(Among(Lk.Homes.all(ms), h), False{}, in.all(ms, h, eb))
+      Bo.or.l(Among(Lk.Homes.all(ms), h), False{}, in.all(ms, h, eb))
     case False{}:
-      or.r(Among(Lk.Homes.all(ms), h), True{}, {==})
+      Bo.or.r(Among(Lk.Homes.all(ms), h), True{}, {==})
 
 def defs.trie(t: Nm.Trie<Lk.Member>, +s: Nt.Side, +ms: Me.Members(), +r: Homes(), dr: Defs(r)) -> Defs(All(s, t, ms, r)):
   match t:

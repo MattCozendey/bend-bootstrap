@@ -23,6 +23,8 @@ import ./top_shut.bend as Ts
 import ./solver_letters.bend as Le
 import ./write.bend as Wp
 import ./solver_hints.bend as H
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The core's letter for a limit
 # =============================
@@ -73,7 +75,7 @@ def dull_one(-c: C.Core, k: As.Any<False{}, True{}, c>, +i: U32) -> Dull<C.Core.
 # The session
 # -----------
 
-def Session(ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+def Session(ds: Ctx.Defs()) -> Ctx.Names():
   [Con{Sd.Byte.from_u32(66), W.Write.book(ds)}]
 
 def end_one(-t: C.Tell, h: Dull<t>) -> {La.Bytes.at(La.Reply.bytes(C.Reply.end(C.Reply.put(t, Nil{}))), 12n) == Some{Sd.Byte.from_u32(63)} : Maybe<&2, Word(8n)>}:
@@ -87,23 +89,23 @@ def shut_one(-c: C.Core, h: Ts.Shut<c>) -> {La.Bytes.at(La.Reply.bytes(C.Core.ru
   end_one(C.Core.one(C.Core.era(True{}, C.Core.freeze(c)), 0), dull_one(C.Core.era(True{}, C.Core.freeze(c)), As.any_era(False{}, True{}, True{}, C.Core.freeze(c), Ts.shut_freeze(c, h)), 0))
 
 # the core says `?` of the first def of each book
-def told(+ds: List<&2, Bk.Def>) -> Sl.Told<ds, 0n, Sd.Byte.from_u32(63)>:
+def told(+ds: Ctx.Defs()) -> Sl.Told<ds, 0n, Sd.Byte.from_u32(63)>:
   Sl.Told{Session(ds), 0, 1, 0n, Wp.read_write(ds), {==}, shut_one(La.Reply.core(C.Core.text(C.Core.first(), W.Write.book(ds))), Ts.shut_text(C.Core.first(), Ts.shut_first(), W.Write.book(ds)))}
 
 # what it says of a closed part whose choices fit is true
-def limit_of(ds: List<&2, Bk.Def>, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>, +ed: {ds == H.Kept(i, w, ks) : List<&2, Bk.Def>}, +c: {H.Closed(i, w, ks) == True{} : Bool}, +fit: {H.Fits(i, w, ks) == True{} : Bool}) ->
+def limit_of(ds: Ctx.Defs(), +i: D.Instance, +w: Ctx.Terms(), +ks: Ctx.Names(), +ed: {ds == H.Kept(i, w, ks) : Ctx.Defs()}, +c: Bo.True(H.Closed(i, w, ks)), +fit: Bo.True(H.Fits(i, w, ks))) ->
   H.Listed(i, V.Limit.hints(ds, Sl.Instance.open(i))):
   match ds:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      +all : List<&2, Bk.Def> = Con{Bk.Def{k, T, v, o}, rest}
-      Sp.And{Sp.And{{==}, H.said_part(i, w, H.Outer(i, w, ks), all, k, Sd.Byte.from_u32(63), 0n, Equal.trans(List<&2, Bk.Def>, all, H.Kept(i, w, ks), H.Kept(i, w, H.Outer(i, w, ks)), ed, H.outer_keep(i, w, ks)),
-        (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Defs.within(_, H.Outer(i, w, ks)) == True{} : Bool}; H.outer_within(i, w, ks, c)),
-        (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Choices.fit(V.Choices.of(_, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}; fit),
+      +all : Ctx.Defs() = Con{Bk.Def{k, T, v, o}, rest}
+      Sp.And{Sp.And{{==}, H.said_part(i, w, H.Outer(i, w, ks), all, k, Sd.Byte.from_u32(63), 0n, Equal.trans(Ctx.Defs(), all, H.Kept(i, w, ks), H.Kept(i, w, H.Outer(i, w, ks)), ed, H.outer_keep(i, w, ks)),
+        (%Equal.sym(Ctx.Defs(), all, H.Kept(i, w, ks), ed) : Bo.True(Sl.Defs.within(_, H.Outer(i, w, ks))); H.outer_within(i, w, ks, c)),
+        (%Equal.sym(Ctx.Defs(), all, H.Kept(i, w, ks), ed) : Bo.True(Sl.Choices.fit(V.Choices.of(_, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i)))); fit),
         Sp.Def.At{Bk.Def{k, T, v, o}, {==}, {==}}, told(all))}, Unit{}}
 
-def limit_ok(+i: D.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>, +c: {H.Closed(i, w, ks) == True{} : Bool}, +fit: {H.Fits(i, w, ks) == True{} : Bool}) -> H.Listed(i, V.Limit.hints(H.Kept(i, w, ks), Sl.Instance.open(i))):
+def limit_ok(+i: D.Instance, +w: Ctx.Terms(), +ks: Ctx.Names(), +c: Bo.True(H.Closed(i, w, ks)), +fit: Bo.True(H.Fits(i, w, ks))) -> H.Listed(i, V.Limit.hints(H.Kept(i, w, ks), Sl.Instance.open(i))):
   limit_of(H.Kept(i, w, ks), i, w, ks, {==}, c, fit)
 
 # There is a hint
@@ -116,14 +118,14 @@ def Some_(-A: Data, xs: List<&2, A>) -> Bool:
     case Con{_, _}:
       True{}
 
-def limit_some(ds: List<&2, Bk.Def>, -open: List<&2, List<&2, Word(8n)>>, h: {Some_(Bk.Def, ds) == True{} : Bool}) -> {Some_(Sl.Hint, V.Limit.hints(ds, open)) == True{} : Bool}:
+def limit_some(ds: Ctx.Defs(), -open: Ctx.Names(), h: Bo.True(Some_(Bk.Def, ds))) -> Bo.True(Some_(Sl.Hint, V.Limit.hints(ds, open))):
   match ds:
     case Nil{}:
       h
     case Con{Bk.Def{_, _, _, _}, _}:
       {==}
 
-def fuel_some(told: Bool, hs: List<&2, Sl.Hint>, -limit: Unit -> List<&2, Sl.Hint>, -fuel: Unit -> Sl.Hint, h: {Some_(Sl.Hint, limit(Unit{})) == True{} : Bool}) -> {Some_(Sl.Hint, V.Fuel.if(told, hs, limit, fuel)) == True{} : Bool}:
+def fuel_some(told: Bool, hs: List<&2, Sl.Hint>, -limit: Unit -> List<&2, Sl.Hint>, -fuel: Unit -> Sl.Hint, h: Bo.True(Some_(Sl.Hint, limit(Unit{})))) -> Bo.True(Some_(Sl.Hint, V.Fuel.if(told, hs, limit, fuel))):
   match told hs:
     case True{} Con{_, _}:
       {==}
@@ -133,8 +135,8 @@ def fuel_some(told: Bool, hs: List<&2, Sl.Hint>, -limit: Unit -> List<&2, Sl.Hin
       {==}
 
 # when the names rest on some def, there is a hint
-def hints_some(t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +ks: List<&2, List<&2, Word(8n)>>, +c: V.Part, h: {Some_(Bk.Def, V.Part.book(c, V.Tried.x(t))) == True{} : Bool}) ->
-  {Some_(Sl.Hint, V.Tried.hints(t, open, names, bad, ks, c)) == True{} : Bool}:
+def hints_some(t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: List<&2, Sl.Hint>, +ks: Ctx.Names(), +c: V.Part, h: Bo.True(Some_(Bk.Def, V.Part.book(c, V.Tried.x(t))))) ->
+  Bo.True(Some_(Sl.Hint, V.Tried.hints(t, open, names, bad, ks, c))):
   match t:
     case V.Tried{_, +x, +ps, +ones, +fs, +runs, _}:
       fuel_some(V.Fails.told(fs, ks, c, open), V.Names.hints(ks, names, bad, fs, c, open), u => V.Limit.hints(V.Part.book(c, x), open),

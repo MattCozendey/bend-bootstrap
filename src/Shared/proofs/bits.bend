@@ -13,6 +13,8 @@ import ./numop.bend as Q
 import ./half.bend as H
 import ./double.bend as Dou
 import ./sums.bend as Su
+import ./lin.bend as Li
+import ./sized.bend as Sz
 
 # The count
 # ---------
@@ -520,13 +522,6 @@ def rep.shl(+k: Nat, +b: Nat, +h: {N.fits(8n, Nat.double(b)) == True{} : Bool}) 
   %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Q.twice(b)) : {Word.add(n, x, x) == Rep(k, _) : Word(n)}
   rep.add(k, b, b, (%Q.twice(b) : {N.fits(8n, _) == True{} : Bool}; h))
 
-def mul.zero.w(+n: Nat, k: Nat, +b: Word(n), +acc: Word(n)) -> {Word.mul.go(n, k, Word.zero(k), b, acc) == acc : Word(n)}:
-  match k:
-    case 0n:
-      {==}
-    case 1n+p:
-      mul.zero.w(n, p, Word.shl(n, b), acc)
-
 def times2.pos(p: Nat) -> {Nat.is_le(1n, Q.times2(p, 1n)) == True{} : Bool}:
   match p:
     case 0n:
@@ -542,13 +537,6 @@ def le.mul1(a: Nat, +b: Nat, h: {Nat.is_le(1n, a) == True{} : Bool}) -> {Nat.is_
       K.ff({Nat.is_le(b, 0n) == True{} : Bool}, h)
     case 1n+p:
       K.le.add(b, Nat.mul(p, b))
-
-def mul.one(s: Nat) -> {Nat.mul(s, 1n) == s : Nat}:
-  match s:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.mul(p, 1n), p, mul.one(p))
 
 def rep.mul.go(+k: Nat, m: Nat, w: Word(m), +b: Nat, +s: Nat,
   +hs: {Nat.is_le(Nat.add(s, Nat.mul(N.to(m, w), b)), 32n) == True{} : Bool},
@@ -596,7 +584,7 @@ def rep.mul(+k: Nat, +s: Nat, +c: Nat, +hsc: {Nat.is_le(Nat.add(s, c), 32n) == T
   +h4 = N.fits.le(4n, c, 8n, hc, {==})
   +vc = N.from(4n, c)
   +ec = N.fits.eq(4n, c, h4)
-  +em = Equal.trans(Nat, Nat.mul(N.to(4n, vc), 1n), N.to(4n, vc), c, mul.one(N.to(4n, vc)), ec)
+  +em = Equal.trans(Nat, Nat.mul(N.to(4n, vc), 1n), N.to(4n, vc), c, Li.mul.one(N.to(4n, vc)), ec)
   +h0 = {(%Equal.sym(Nat, Nat.mul(N.to(4n, vc), 1n), c, em) : {Nat.is_le(Nat.add(s, _), 32n) == True{} : Bool}; hsc) : {Nat.is_le(Nat.add(s, Nat.mul(N.to(4n, vc), 1n)), 32n) == True{} : Bool}}
   %pad.cat(4n, 4n, c, h4) : {Word.mul.go(n, 8n, _, Rep(k, 1n), Rep(k, s)) == Rep(k, Nat.add(s, c)) : Word(n)}
   %Equal.sym(Word(n), Word.mul.go(n, 8n, W.cat(4n, 4n, vc, Word.zero(4n)), Rep(k, 1n), Rep(k, s)),
@@ -604,7 +592,7 @@ def rep.mul(+k: Nat, +s: Nat, +c: Nat, +hsc: {Nat.is_le(Nat.add(s, c), 32n) == T
     mul.cat(n, 4n, 4n, vc, Word.zero(4n), Rep(k, 1n), Rep(k, s))) : {_ == Rep(k, Nat.add(s, c)) : Word(n)}
   %Equal.sym(Word(n), Word.mul.go(n, 4n, Word.zero(4n), Up(n, 4n, Rep(k, 1n)), Word.mul.go(n, 4n, vc, Rep(k, 1n), Rep(k, s))),
     Word.mul.go(n, 4n, vc, Rep(k, 1n), Rep(k, s)),
-    mul.zero.w(n, 4n, Up(n, 4n, Rep(k, 1n)), Word.mul.go(n, 4n, vc, Rep(k, 1n), Rep(k, s)))) : {_ == Rep(k, Nat.add(s, c)) : Word(n)}
+    Sz.mul.zero(n, 4n, Up(n, 4n, Rep(k, 1n)), Word.mul.go(n, 4n, vc, Rep(k, 1n), Rep(k, s)))) : {_ == Rep(k, Nat.add(s, c)) : Word(n)}
   %em : {Word.mul.go(n, 4n, vc, Rep(k, 1n), Rep(k, s)) == Rep(k, Nat.add(s, _)) : Word(n)}
   rep.mul.go(k, 4n, vc, 1n, s, h0, {==})
 
@@ -1044,13 +1032,6 @@ def by.some(l: Nat, s: Nat, +k: Nat, e: {Less.by(l, s) == 1n+k : Nat}) -> {l == 
     case 1n+(+q) 1n+(+p):
       Equal.cong(Nat, Nat, x => 1n+x, q, Nat.add(p, 1n+k), by.some(q, p, k, (%by.pred(1n+q, p) : {_ == 1n+k : Nat}; e)))
 
-def mul.none(s: Nat) -> {Nat.mul(s, 0n) == 0n : Nat}:
-  match s:
-    case 0n:
-      {==}
-    case 1n+p:
-      mul.none(p)
-
 def le.cut(s: Nat, +a: Nat, +b: Nat, h: {Nat.is_le(Nat.add(s, a), Nat.add(s, b)) == True{} : Bool}) -> {Nat.is_le(a, b) == True{} : Bool}:
   match s:
     case 0n:
@@ -1069,7 +1050,7 @@ def Prev(k: Nat) -> Nat:
     case 1n+p:
       Pow(p)
 
-def step.is(+p: Nat, +u: U32, +b: Nat, +s: Nat, +c: Bool, +d: Nat, +hs: {U32.to_nat(U32.shln(1, p)) == s : Nat}, +e: {Less.by(Le32(u), s) == d : Nat}) -> {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(d)) : Nat}:
+def step.is(+p: Nat, +u: U32, +b: Nat, +s: Nat, +d: Nat, +hs: {U32.to_nat(U32.shln(1, p)) == s : Nat}, +e: {Less.by(Le32(u), s) == d : Nat}) -> {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(d)) : Nat}:
   %e : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(_)) : Nat}
   %len.shrn(u, s) : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(_)) : Nat}
   %ne.is(U32.shrn(u, s)) : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, _) : Nat}
@@ -1093,8 +1074,8 @@ def log.go(k: Nat, +u: U32, +b: Nat, d: Nat, +e: {Less.by(Le32(u), Prev(k)) == d
     case 1n+(+p) 0n:
       +s = Pow(p)
       +want = Nat.add(b, pred(Le32(u)))
-      %Equal.sym(Nat, U32.log2.go(1n+p, u, b), Step(p, u, b, s, False{}), step.is(p, u, b, s, False{}, 0n, pow.is(p, g), e)) : {_ == want : Nat}
-      %Equal.sym(Nat, Nat.mul(s, 0n), 0n, mul.none(s)) : {U32.log2.go(p, U32.shrn(u, _), Nat.add(b, _)) == want : Nat}
+      %Equal.sym(Nat, U32.log2.go(1n+p, u, b), Step(p, u, b, s, False{}), step.is(p, u, b, s, 0n, pow.is(p, g), e)) : {_ == want : Nat}
+      %Equal.sym(Nat, Nat.mul(s, 0n), 0n, Li.mul.zero(s)) : {U32.log2.go(p, U32.shrn(u, _), Nat.add(b, _)) == want : Nat}
       %Equal.sym(Nat, Nat.add(b, 0n), b, K.add.zero(b)) : {U32.log2.go(p, u, _) == want : Nat}
       log.go(p, u, b, Less.by(Le32(u), Prev(p)), {==}, by.none(Le32(u), s, e), K.le.succ(p, 4n, g))
     case 1n+(+p) 1n+(+j):
@@ -1103,8 +1084,8 @@ def log.go(k: Nat, +u: U32, +b: Nat, d: Nat, +e: {Less.by(Le32(u), Prev(k)) == d
       +want = Nat.add(b, pred(Le32(u)))
       +lv = {Equal.trans(Nat, Le32(v), Less.by(Le32(u), s), 1n+j, len.shrn(u, s), e) : {Le32(v) == 1n+j : Nat}}
       +lu = {by.some(Le32(u), s, j, e) : {Le32(u) == Nat.add(s, 1n+j) : Nat}}
-      %Equal.sym(Nat, U32.log2.go(1n+p, u, b), Step(p, u, b, s, True{}), step.is(p, u, b, s, True{}, 1n+j, pow.is(p, g), e)) : {_ == want : Nat}
-      %Equal.sym(Nat, Nat.mul(s, 1n), s, mul.one(s)) : {U32.log2.go(p, U32.shrn(u, _), Nat.add(b, _)) == want : Nat}
+      %Equal.sym(Nat, U32.log2.go(1n+p, u, b), Step(p, u, b, s, True{}), step.is(p, u, b, s, 1n+j, pow.is(p, g), e)) : {_ == want : Nat}
+      %Equal.sym(Nat, Nat.mul(s, 1n), s, Li.mul.one(s)) : {U32.log2.go(p, U32.shrn(u, _), Nat.add(b, _)) == want : Nat}
       %Equal.sym(Nat, U32.log2.go(p, v, Nat.add(b, s)), Nat.add(Nat.add(b, s), pred(Le32(v))),
         log.go(p, v, Nat.add(b, s), Less.by(Le32(v), Prev(p)), {==},
           (%Equal.sym(Nat, Le32(v), 1n+j, lv) : {Nat.is_le(_, s) == True{} : Bool};
@@ -1267,13 +1248,6 @@ def ctz(+u: U32) -> {In.Int.ctz(64n, H.W64(1, u)) == H.W64(0, U32.from_nat(U32.c
   %tz.cat(32n, 31n, w) : {In.Int.ctz(64n, H.W64(1, u)) == N.from(64n, _) : Word(64n)}
   ctz.is(64n, H.W64(1, u))
 
-def flip.of(+a: Nat, +t: Nat, +m: Nat, e: {Nat.add(t, a) == Nat.add(m, a) : Nat}) -> {t == m : Nat}:
-  %K.sub.add(a, t) : {_ == m : Nat}
-  %K.add.comm(t, a) : {Nat.sub(_, a) == m : Nat}
-  %Equal.sym(Nat, Nat.add(t, a), Nat.add(m, a), e) : {Nat.sub(_, a) == m : Nat}
-  %K.add.comm(a, m) : {Nat.sub(_, a) == m : Nat}
-  K.sub.add(a, m)
-
 def xor.ones.sum(n: Nat, w: Word(n)) -> {Nat.add(N.to(n, Word.xor(n, W.ones(n), w)), 1n+N.to(n, w)) == Q.times2(n, 1n) : Nat}:
   match n w:
     case 0n WNil{}:
@@ -1302,7 +1276,7 @@ def flip(+k: Nat, +t: Nat, +h: {Nat.is_le(k, 31n) == True{} : Bool}, +e: {Nat.ad
   +wx = Word.xor(6n, W.ones(6n), wk)
   +m = N.to(6n, wx)
   +esum = {(%N.fits.eq(6n, k, hk) : {Nat.add(m, 1n+_) == 64n : Nat}; xor.ones.sum(6n, wk)) : {Nat.add(m, 1n+k) == 64n : Nat}}
-  +et = flip.of(1n+k, t, m, Equal.trans(Nat, Nat.add(t, 1n+k), 64n, Nat.add(m, 1n+k), e, Equal.sym(Nat, Nat.add(m, 1n+k), 64n, esum)))
+  +et = Li.cancel(1n+k, t, m, Equal.trans(Nat, Nat.add(t, 1n+k), 64n, Nat.add(m, 1n+k), e, Equal.sym(Nat, Nat.add(m, 1n+k), 64n, esum)))
   +hm = Dou.fits.to(6n, wx)
   %Equal.sym(Nat, t, m, et) : {N.from(64n, _) == H.W64(0, U32.xor(63, U32.from_nat(k))) : Word(64n)}
   %Equal.sym(U32, U32.from_nat(k), U32{N.from(32n, k)}, N.u32.from(k)) : {N.from(64n, m) == H.W64(0, U32.xor(63, _)) : Word(64n)}

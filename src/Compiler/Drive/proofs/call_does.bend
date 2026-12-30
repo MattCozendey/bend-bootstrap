@@ -48,14 +48,14 @@ def kind.if(b: Bool, -z: Nt.Number, -t: Nt.Num, h: R.True(Nt.Num.is_eq(Nt.Num.of
     case False{}:
       {==}
 
-def tail.kind(+m: Nat, +n: Nat, -w: Word(n), e: {Nat.is_eq(m, n) == True{} : Bool}) -> R.True(Nat.is_eq(n, m)):
+def tail.kind(+m: Nat, +n: Nat, e: {Nat.is_eq(m, n) == True{} : Bool}) -> R.True(Nat.is_eq(n, m)):
   %Vn.eq.nat(m, n, e) : R.True(Nat.is_eq(_, m))
   Vn.nat.same(m)
 
 def tail.if(b: Bool, +m: Nat, +n: Nat, +w: Word(n), e: {Nat.is_eq(m, n) == b : Bool}) -> R.True(Gives(Nt.Number.if(b, Nt.Number.word{n, w}), Nt.Num.word{m})):
   match b:
     case True{}:
-      tail.kind(m, n, w, e)
+      tail.kind(m, n, e)
     case False{}:
       {==}
 

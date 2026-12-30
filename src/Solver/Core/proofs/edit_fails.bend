@@ -1,9 +1,9 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Compiler/Names/impl.bend as Nm
 import ../../spec.bend as D
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
@@ -51,10 +51,10 @@ def Why.k(w: V.Why) -> R.Name():
 def gone_not(-ks: R.Names(), -gone: Lf.Gone(), -n: R.Name(), h: Lf.In(gone, n), x: Le.Stays<ks, gone, n>) -> Empty:
   Cr.yes_no(Empty, Y.Marks.has(n, gone), h, Le.stays_not(ks, gone, n, x))
 
-def why_step(b: Bool, +n: R.Name(), +cs: R.Names(), eb: {Y.Marks.has(n, V.Marks.of(cs)) == b : Bool}, go: {Th.Names.has(cs, n) == True{} : Bool} -> Empty) -> {b == False{} : Bool}:
+def why_step(b: Bool, +n: R.Name(), +cs: R.Names(), eb: {Y.Marks.has(n, V.Marks.of(cs)) == b : Bool}, go: Bo.True(Th.Names.has(cs, n)) -> Empty) -> Bo.False(b):
   match b:
     case True{}:
-      Empty.absurd({True{} == False{} : Bool}, go((%Ck.marks(cs, n) : {_ == True{} : Bool}; eb)))
+      Empty.absurd(Bo.False(True{}), go((%Ck.marks(cs, n) : Bo.True(_); eb)))
     case False{}:
       {==}
 
@@ -63,7 +63,7 @@ def none_left(why: Whys(), +ks: R.Names(), +gone: Lf.Gone(), +h: Sp.Every(V.Why,
     case Nil{} _:
       {==}
     case Con{V.Why{_, +n, _}, +rest} Sp.And{a, b}:
-      R.or_no(Y.Marks.has(n, V.Marks.of(E.Names.out(ks, gone))), V.Whys.meet(rest, V.Marks.of(E.Names.out(ks, gone))),
+      Bo.or.f.i(Y.Marks.has(n, V.Marks.of(E.Names.out(ks, gone))), V.Whys.meet(rest, V.Marks.of(E.Names.out(ks, gone))),
         why_step(Y.Marks.has(n, V.Marks.of(E.Names.out(ks, gone))), n, E.Names.out(ks, gone), {==}, x => gone_not(ks, gone, n, a, Le.out_in(ks, gone, n, x))),
         none_left(rest, ks, gone, b))
 
@@ -109,8 +109,8 @@ def pair_in(+ds: Ctx.Defs(), +ks: R.Names(), +k: R.Name(), +T: Bk.Term, +v: Bk.T
 def left_step(b: Bool, m: Bool, +ds: Ctx.Defs(), +ks: R.Names(), +gone: Lf.Gone(), +k: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +i: Nat, +a: Ctx.Defs(), -r: Ctx.Defs(), eb: {Th.Names.has(ks, k) == b : Bool}, em: {Th.Names.has(E.Names.out(ks, gone), k) == m : Bool},
   +at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, kp: {Pb.kept(ds, i, ks) == b : Bool}, f: Cr.Fact.if(m, ds, ks, i), +hr: Cr.Rests(ds, ks, D.Defs.keep.if(b, Bk.Def{k, T, v, o}, a)),
   x: Sp.Every(Bk.Def, D.Defs.keep.if(b, Bk.Def{k, T, v, o}, a), d => Lf.Stay<gone, d, Lf.Clean(gone, d)>),
-  go: Cr.Rests(ds, ks, a) -> Sp.Every(Bk.Def, a, d => Lf.Stay<gone, d, Lf.Clean(gone, d)>) -> {Sl.Defs.within(r, E.Names.out(ks, gone)) == True{} : Bool}) ->
-  {Sl.Defs.within(D.Defs.keep.if(m, Bk.Def{k, T, v, o}, r), E.Names.out(ks, gone)) == True{} : Bool}:
+  go: Cr.Rests(ds, ks, a) -> Sp.Every(Bk.Def, a, d => Lf.Stay<gone, d, Lf.Clean(gone, d)>) -> Bo.True(Sl.Defs.within(r, E.Names.out(ks, gone)))) ->
+  Bo.True(Sl.Defs.within(D.Defs.keep.if(m, Bk.Def{k, T, v, o}, r), E.Names.out(ks, gone))):
   match b m x:
     case True{} True{} Sp.And{x, xs}:
       +w = pair_in(ds, ks, k, T, v, o, a, hr, Cr.fact_within(ds, ks, i, k, T, v, o, at, kp, f))
@@ -120,12 +120,12 @@ def left_step(b: Bool, m: Bool, +ds: Ctx.Defs(), +ks: R.Names(), +gone: Lf.Gone(
     case True{} False{} Sp.And{_, xs}:
       go(tail_rests(ds, ks, k, T, v, o, a, hr), xs)
     case False{} True{} _:
-      K.ff({Sl.Defs.within(Con{Bk.Def{k, T, v, o}, r}, E.Names.out(ks, gone)) == True{} : Bool}, (%eb : {_ == True{} : Bool}; Le.out_kept(ks, gone, k, Le.out_in(ks, gone, k, em))))
+      K.ff(Bo.True(Sl.Defs.within(Con{Bk.Def{k, T, v, o}, r}, E.Names.out(ks, gone))), (%eb : Bo.True(_); Le.out_kept(ks, gone, k, Le.out_in(ks, gone, k, em))))
     case False{} False{} x:
       go(hr, x)
 
 def left_within(+ds: Ctx.Defs(), rest: Ctx.Defs(), +i: Nat, +ks: R.Names(), +gone: Lf.Gone(), +e: {Pa.drop(ds, i) == rest : Ctx.Defs()}, fs: Cr.Facts(ds, ks, E.Names.out(ks, gone), i, rest), hr: Cr.Rests(ds, ks, D.Defs.keep(rest, ks)),
-  x: Sp.Every(Bk.Def, D.Defs.keep(rest, ks), d => Lf.Stay<gone, d, Lf.Clean(gone, d)>)) -> {Sl.Defs.within(D.Defs.keep(rest, E.Names.out(ks, gone)), E.Names.out(ks, gone)) == True{} : Bool}:
+  x: Sp.Every(Bk.Def, D.Defs.keep(rest, ks), d => Lf.Stay<gone, d, Lf.Clean(gone, d)>)) -> Bo.True(Sl.Defs.within(D.Defs.keep(rest, E.Names.out(ks, gone)), E.Names.out(ks, gone))):
   match rest fs:
     case Nil{} _:
       {==}
@@ -133,14 +133,14 @@ def left_within(+ds: Ctx.Defs(), rest: Ctx.Defs(), +i: Nat, +ks: R.Names(), +gon
       left_step(Th.Names.has(ks, k), Th.Names.has(E.Names.out(ks, gone), k), ds, ks, gone, k, T, v, o, i, D.Defs.keep(r, ks), D.Defs.keep(r, E.Names.out(ks, gone)), {==}, {==}, Pp.drop_get(ds, i, Bk.Def{k, T, v, o}, r, e),
         Pa.kept_drop(ds, i, ks, k, T, v, o, r, e), f, hr, x, h => y => left_within(ds, r, 1n+i, ks, gone, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), fr, h, y))
 
-def out_less_if(m: Bool, +j: R.Name(), +a: R.Names(), +all: R.Names(), hj: {Th.Names.has(all, j) == True{} : Bool}, h: {Th.Names.within(a, all) == True{} : Bool}) -> {Th.Names.within(E.Names.out.if(m, j, a), all) == True{} : Bool}:
+def out_less_if(m: Bool, +j: R.Name(), +a: R.Names(), +all: R.Names(), hj: Bo.True(Th.Names.has(all, j)), h: Bo.True(Th.Names.within(a, all))) -> Bo.True(Th.Names.within(E.Names.out.if(m, j, a), all)):
   match m:
     case True{}:
       h
     case False{}:
       K.and.i(Th.Names.has(all, j), Th.Names.within(a, all), hj, h)
 
-def out_less(ks: R.Names(), +all: R.Names(), +gone: Lf.Gone(), +h: {Th.Names.within(ks, all) == True{} : Bool}) -> {Th.Names.within(E.Names.out(ks, gone), all) == True{} : Bool}:
+def out_less(ks: R.Names(), +all: R.Names(), +gone: Lf.Gone(), +h: Bo.True(Th.Names.within(ks, all))) -> Bo.True(Th.Names.within(E.Names.out(ks, gone), all)):
   match ks:
     case Nil{}:
       {==}
@@ -172,7 +172,7 @@ def Job.p(j: V.Job) -> V.Part:
     case V.Job{_, p, _, _, _, _}:
       p
 
-def fails_step(sure: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +ks: R.Names(), +s: Nm.Trie<Bool>, +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: Whys(), +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>,
+def fails_step(sure: Bool, +i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +ks: R.Names(), +s: Ctx.Marks(), +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: Whys(), +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>,
   ej: {V.Job{asked, V.Part{ks, s}, old, step, ch, fit} == Sp.Job.over(asked, old, step, i, x) : V.Job}, mo: Sp.Part.Marked(old), xs: Sp.KnownsIn(D.Instance.fill(i, w), Sp.Part.ks(old), 0n, D.Instance.fill(i, w)),
   h: Sp.Heard.Of<i, w, x, V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, V.Heard{why, sure}>, r: Sp.Every(V.Part, E.Fails.parts(rest, D.Instance.fill(i, w), parts), p => Sp.Part.In(D.Instance.fill(i, w), p))) ->
   Sp.Every(V.Part, E.Fails.parts(Con{V.Failed{V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, why, sure}, rest}, D.Instance.fill(i, w), parts), p => Sp.Part.In(D.Instance.fill(i, w), p)):
@@ -182,7 +182,7 @@ def fails_step(sure: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, 
       +ep : {V.Part{ks, s} == Pt.P(x, asked) : V.Part} = Equal.cong(V.Job, V.Part, j => Job.p(j), V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, Sp.Job.over(asked, old, step, i, x), ej)
       +ek : {ks == Pt.C(x, asked) : R.Names()} = Equal.cong(V.Part, R.Names(), p => Sp.Part.ks(p), V.Part{ks, s}, Pt.P(x, asked), ep)
       +m : Sp.Part.Marked(V.Part{ks, s}) = (%Equal.sym(V.Part, V.Part{ks, s}, Pt.P(x, asked), ep) : Sp.Part.Marked(_); Pt.marked(x, ds, sf, asked))
-      %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), m) : Sp.Every(V.Part, E.Parts.put(E.Names.out(ks, Lf.Out(Sh.Defs.part(ds, _), V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), p => Sp.Part.In(ds, p))
+      %Equal.sym(Ctx.Marks(), s, V.Marks.of(ks), m) : Sp.Every(V.Part, E.Parts.put(E.Names.out(ks, Lf.Out(Sh.Defs.part(ds, _), V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), p => Sp.Part.In(ds, p))
       %Equal.sym(Ctx.Defs(), Sh.Defs.part(ds, V.Marks.of(ks)), D.Defs.keep(ds, ks), Ck.part_keep(ds, ks)) : Sp.Every(V.Part, E.Parts.put(E.Names.out(ks, Lf.Out(_, V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), p => Sp.Part.In(ds, p))
       put_part(Left(ds, ks, why), ds, E.Fails.parts(rest, ds, parts),
         left_piece(ds, ks, Sp.Part.ks(old), why, (%Equal.sym(R.Names(), ks, Pt.C(x, asked), ek) : Cr.Rests(ds, _, D.Defs.keep(ds, _)); Pt.closed(x, ds, sf, asked)), xs,
@@ -190,7 +190,7 @@ def fails_step(sure: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, 
     case False{}:
       r
 
-def fails_parts(fs: List<&2, V.Failed>, +parts: List<&2, V.Part>, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x, f)), ps: Sp.Every(V.Part, parts, p => Sp.Part.In(D.Instance.fill(i, w), p))) ->
+def fails_parts(fs: List<&2, V.Failed>, +parts: List<&2, V.Part>, +i: D.Instance, +w: Ctx.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x, f)), ps: Sp.Every(V.Part, parts, p => Sp.Part.In(D.Instance.fill(i, w), p))) ->
   Sp.Every(V.Part, E.Fails.parts(fs, D.Instance.fill(i, w), parts), p => Sp.Part.In(D.Instance.fill(i, w), p)):
   match fs ok:
     case Nil{} _:

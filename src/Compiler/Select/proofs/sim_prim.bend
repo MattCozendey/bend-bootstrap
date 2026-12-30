@@ -326,10 +326,10 @@ def prim.run(+p: Nt.Prim, +u: Fl.Val, +v: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, +y: Nt.N
 # The code
 # --------
 
-def prim.point(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +z: Nt.Number, +good: Ss.T(Number.good(z)), ih: Sn.Continue(x, n, d, room)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Number.val(z)), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Sl.Wd.of(Fl.Number.val(z))), Sp.Pt.state(pt), Ss.Fix.fs(x))):
+def prim.point(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +z: Nt.Number, +good: Ss.T(Number.good(z)), ih: Sn.Continue(x, n, d, room)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Number.val(z)), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Sl.Wd.of(Fl.Number.val(z))), Sp.Pt.state(pt), Ss.Fix.fs(x))):
   Sa.bind.point(x, n, d, 0n, room, pt, at, Fl.Number.val(z), Sp.Pt.h(pt), Sa.at.live(x, room, pt, at), Sh.after.refl(Sp.Pt.h(pt)), Sl.Wd.of(Fl.Number.val(z)), Sp.flat.holds(Fl.Number.val(z), Sp.Pt.h(pt), number.flat(z, good)), Sp.flat.good(Fl.Number.val(z), number.flat(z, good)), ih)
 
-def flat.some(z: Nt.Number, good: Ss.T(Number.good(z))) -> {Nt.Test.run(Nt.Test.none{}, Sl.Wd.of(Fl.Number.val(z)), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
+def flat.some(z: Nt.Number) -> {Nt.Test.run(Nt.Test.none{}, Sl.Wd.of(Fl.Number.val(z)), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
   match z:
     case Nt.Number.nat{_}:
       {==}
@@ -347,18 +347,18 @@ def Prim.exp(+pt: Sp.Pt, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.prim{p}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)}
 
 # a number that a word holds, in a new local
-def prim.fits(grows: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +z: Nt.Number, +good: Ss.T(Number.good(z)), +g: {Nt.State.exp(Sp.Pt.state(pt), Prim.exp(pt, p, a, b), Sp.Pt.ls(pt)) == Some{Sl.Wd.of(Fl.Number.val(z))} : Maybe<&2, Nt.Wd>}, ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, Fl.Number.val(z), Nt.Ins.let{Prim.exp(pt, p, a, b), Sl.Prim.ins(grows, Sp.Pt.n(pt), Sn.Pt.bind(pt, d))}):
+def prim.fits(grows: Bool, +x: Ss.Fix, +n: Nat, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +z: Nt.Number, +good: Ss.T(Number.good(z)), +g: {Nt.State.exp(Sp.Pt.state(pt), Prim.exp(pt, p, a, b), Sp.Pt.ls(pt)) == Some{Sl.Wd.of(Fl.Number.val(z))} : Maybe<&2, Nt.Wd>}, ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, Fl.Number.val(z), Nt.Ins.let{Prim.exp(pt, p, a, b), Sl.Prim.ins(grows, Sp.Pt.n(pt), Sn.Pt.bind(pt, d))}):
   match grows:
     case False{}:
       St.ends.same(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Number.val(z)), Sn.Pt.run(x, pt, n, Nt.Ins.let{Prim.exp(pt, p, a, b), Sl.Prim.ins(False{}, Sp.Pt.n(pt), Sn.Pt.bind(pt, d))}), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Sl.Wd.of(Fl.Number.val(z))), Sp.Pt.state(pt), Ss.Fix.fs(x)), Sr.run.let(n, Prim.exp(pt, p, a, b), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x), Sl.Wd.of(Fl.Number.val(z)), g),
-        prim.point(x, fine, n, p, a, b, d, room, pt, at, z, good, ih))
+        prim.point(x, n, d, room, pt, at, z, good, ih))
     case True{}:
       +w = Sl.Wd.of(Fl.Number.val(z))
       +c2 = {Sl.Prim.ins(True{}, Sp.Pt.n(pt), Sn.Pt.bind(pt, d)) : Nt.Ins}
       St.ends.same(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Number.val(z)), Sn.Pt.run(x, pt, n, Nt.Ins.let{Prim.exp(pt, p, a, b), Sl.Prim.ins(True{}, Sp.Pt.n(pt), Sn.Pt.bind(pt, d))}), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.state(pt), Ss.Fix.fs(x)),
         Equal.trans(Nt.Res, Sn.Pt.run(x, pt, n, Nt.Ins.let{Prim.exp(pt, p, a, b), Sl.Prim.ins(True{}, Sp.Pt.n(pt), Sn.Pt.bind(pt, d))}), Nt.Ins.run(n, c2, Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.state(pt), Ss.Fix.fs(x)), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.state(pt), Ss.Fix.fs(x)), Sr.run.let(n, Prim.exp(pt, p, a, b), c2, Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x), w, g),
-          St.run.one(n, False{}, Nt.Test.none{}, Sp.Pt.loc(pt), Sl.Ins.memory(), Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.h(pt), Ss.Fix.fs(x), w, Sa.at.new(x, room, pt, at, w, Sp.Pt.h(pt)), flat.some(z, good))),
-        prim.point(x, fine, n, p, a, b, d, room, pt, at, z, good, ih))
+          St.run.one(n, False{}, Nt.Test.none{}, Sp.Pt.loc(pt), Sl.Ins.memory(), Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.h(pt), Ss.Fix.fs(x), w, Sa.at.new(x, room, pt, at, w, Sp.Pt.h(pt)), flat.some(z))),
+        prim.point(x, n, d, room, pt, at, z, good, ih))
 
 # the run is too short for the end, or there is no more memory
 def More.or(+x: Ss.Fix, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
@@ -414,7 +414,7 @@ def prim.not(g0: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, 
 def prim.if(b0: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +z: Nt.Number, +y: Nt.Number, +y2: Nt.Number, +eb: {Number.good(z) == b0 : Bool}, gy: Ss.T(Number.good(y)), er: {Nt.Prim.run(p, y, y2) == Some{z} : Maybe<&2, Nt.Number>}, g: {Nt.State.exp(Sp.Pt.state(pt), Prim.exp(pt, p, a, b), Sp.Pt.ls(pt)) == Nt.Wd.fit(Nt.Number.wd(z)) : Maybe<&2, Nt.Wd>}, ev: {Fl.Op.run(Fl.Op.prim{p, a, b}, Sp.Pt.e(pt)) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}, ih: Sn.Continue(x, n, d, room)) -> Gc.Alt(Sn.Pt.goal(x, n, d, pt, Fl.Number.val(z), Prim.ins(pt, p, a, b, d)), Ss.Ends.memory(x, Sn.Pt.step(pt, Fl.Code.op{Fl.Op.prim{p, a, b}, d}), Sn.Pt.run(x, pt, n, Prim.ins(pt, p, a, b, d)))):
   match b0:
     case True{}:
-      Inl{prim.fits(Sl.Prim.grows(p), x, fine, n, p, a, b, d, room, pt, at, z, eb, Equal.trans(Maybe<&2, Nt.Wd>, Nt.State.exp(Sp.Pt.state(pt), Prim.exp(pt, p, a, b), Sp.Pt.ls(pt)), Nt.Wd.fit(Nt.Number.wd(z)), Some{Sl.Wd.of(Fl.Number.val(z))}, g,
+      Inl{prim.fits(Sl.Prim.grows(p), x, n, p, a, b, d, room, pt, at, z, eb, Equal.trans(Maybe<&2, Nt.Wd>, Nt.State.exp(Sp.Pt.state(pt), Prim.exp(pt, p, a, b), Sp.Pt.ls(pt)), Nt.Wd.fit(Nt.Number.wd(z)), Some{Sl.Wd.of(Fl.Number.val(z))}, g,
         (%Equal.sym(Nt.Wd, Nt.Number.wd(z), Sl.Wd.of(Fl.Number.val(z)), number.wd(z, eb)) : {Nt.Wd.fit(_) == Some{Sl.Wd.of(Fl.Number.val(z))} : Maybe<&2, Nt.Wd>}; number.fit(z, eb))), ih)}
     case False{}:
       more.lift(x, n, Sn.Pt.step(pt, Fl.Code.op{Fl.Op.prim{p, a, b}, d}), Sn.Pt.next(pt, d, Fl.Number.val(z)), Sn.Pt.run(x, pt, n, Prim.ins(pt, p, a, b, d)), prim.not(Sl.Prim.grows(p), x, fine, n, p, a, b, d, room, pt, at, z, y, y2, {==}, eb, gy, er, g, ev))
@@ -450,7 +450,7 @@ def prim.go(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom
     case Tuple{+i, Tuple{o1, Tuple{g1, _}}} Tuple{+j, Tuple{_, Tuple{g2, _}}} Tuple{+y, Tuple{+z, Tuple{en, Tuple{er, q}}}}:
       prim.last(x, fine, n, p, a, b, d, room, pt, at, u, v, t, ev, second, i, j, o1, g1, g2, y, z, en, er, q, ih)
 
-def second.is(+p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +v: Fl.Val, +ev: {Fl.Atom.val(e, b) == Some{v} : Maybe<&2, Fl.Val>}, h: Ss.T(Fl.Second.is_fine(Nt.Prim.is_two(p), e, b))) -> Ss.T(Su.Second.ok(Nt.Prim.is_two(p), v)):
+def second.is(+p: Nt.Prim, +b: Fl.Atom, +e: Fl.Val, +v: Fl.Val, +ev: {Fl.Atom.val(e, b) == Some{v} : Maybe<&2, Fl.Val>}, h: Ss.T(Fl.Second.is_fine(Nt.Prim.is_two(p), e, b))) -> Ss.T(Su.Second.ok(Nt.Prim.is_two(p), v)):
   %ev : Ss.T(Su.Second.ok(Nt.Prim.is_two(p), Sw.Val.or(_)))
   %Sw.second.eq(Nt.Prim.is_two(p), e, b) : Ss.T(_)
   h
@@ -458,7 +458,7 @@ def second.is(+p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +v: Fl.Val, +ev
 def prim.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +fits: Ss.T(Fl.Op.fits(Fl.Op.prim{p, a, b})), +t: Fl.Val, +ev: {Fl.Op.run(Fl.Op.prim{p, a, b}, Sp.Pt.e(pt)) == Some{t} : Maybe<&2, Fl.Val>}, terms: Ss.T(Fl.Op.is_fine(Fl.Op.prim{p, a, b}, Sp.Pt.e(pt))), i: So.Both(Sp.Pt.val(pt, a), Sp.Pt.val(pt, b), x => y => Fl.Prim.run(p, x, y), t), ih: Sn.Continue(x, n, d, room)) -> Gc.Alt(Sn.Pt.goal(x, n, d, pt, t, Prim.ins(pt, p, a, b, d)), Ss.Ends.memory(x, Sn.Pt.step(pt, Fl.Code.op{Fl.Op.prim{p, a, b}, d}), Sn.Pt.run(x, pt, n, Prim.ins(pt, p, a, b, d)))):
   match i:
     case Tuple{+u, Tuple{+v, Tuple{+e1, Tuple{+e2, e3}}}}:
-      prim.go(x, fine, n, p, a, b, d, room, pt, at, u, v, t, ev, second.is(p, a, b, Sp.Pt.e(pt), v, e2, terms),
+      prim.go(x, fine, n, p, a, b, d, room, pt, at, u, v, t, ev, second.is(p, b, Sp.Pt.e(pt), v, e2, terms),
         St.given.word(pt, a, u, Sn.atom.word(a, pt, x, fine, room, at, K.and.r(Nt.Op.is_valid(Nt.Op.prim{p}), Fl.Atom.fits(a), K.and.l(Nt.Op.is_valid(Nt.Op.prim{p}) && Fl.Atom.fits(a), Fl.Atom.fits(b), fits)), u, e1)),
         St.given.word(pt, b, v, Sn.atom.word(b, pt, x, fine, room, at, K.and.r(Nt.Op.is_valid(Nt.Op.prim{p}) && Fl.Atom.fits(a), Fl.Atom.fits(b), fits), v, e2)), inv(Fl.Val.number(u), p, Fl.Number.or(Fl.Val.number(v)), t, e3), ih)
 
@@ -530,7 +530,7 @@ def rel.second(+e: Fl.Val, +r: Nt.Rel, +b: Fl.Atom, +w: Fl.Val, +ew: {Fl.Atom.va
   %Sw.second.eq(Nt.Rel.is_two(r), e, b) : Ss.T(_)
   h
 
-def pick.go(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +y1: Fl.Atom, +y2: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +v: Fl.Val, +u: Fl.Val, +w: Fl.Val, +c: Bool, ec: {Fl.Rel.run(r, u, w) == Some{c} : Maybe<&2, Bool>}, second: Ss.T(Su.Second.ok(Nt.Rel.is_two(r), w)), i1: Hp.Ex(Sv.Ad, j => St.Given(pt, a, u, j)), i2: Hp.Ex(Sv.Ad, j => St.Given(pt, b, w, j)),
+def pick.go(+x: Ss.Fix, +n: Nat, +r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +y1: Fl.Atom, +y2: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +v: Fl.Val, +u: Fl.Val, +w: Fl.Val, +c: Bool, ec: {Fl.Rel.run(r, u, w) == Some{c} : Maybe<&2, Bool>}, second: Ss.T(Su.Second.ok(Nt.Rel.is_two(r), w)), i1: Hp.Ex(Sv.Ad, j => St.Given(pt, a, u, j)), i2: Hp.Ex(Sv.Ad, j => St.Given(pt, b, w, j)),
   i3: Hp.Ex(Sv.Ad, j => St.Given(pt, Fl.Pick.atom(c, y1, y2), v, j)), ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, v, Nt.Ins.let{Nt.Exp.if{Nt.Test.rel{r}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.exp(pt, y1), Sp.Pt.exp(pt, y2)}, Sn.Pt.bind(pt, d)}):
   match i1 i2 i3:
     case Tuple{+i, Tuple{_, Tuple{g1, _}}} Tuple{+j, Tuple{_, Tuple{g2, _}}} Tuple{+l, Tuple{good, Tuple{g3, holds}}}:
@@ -542,7 +542,7 @@ def pick.go(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom,
 def pick.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +y1: Fl.Atom, +y2: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +fits: Ss.T(Fl.Op.fits(Fl.Op.pick{r, a, b, y1, y2})), +v: Fl.Val, terms: Ss.T(Fl.Op.is_fine(Fl.Op.pick{r, a, b, y1, y2}, Sp.Pt.e(pt))), i: Picked(Sp.Pt.e(pt), r, Sp.Pt.val(pt, a), Sp.Pt.val(pt, b), y1, y2, v), ih: Sn.Continue(x, n, d, room)) -> Sn.Pt.goal(x, n, d, pt, v, Nt.Ins.let{Nt.Exp.if{Nt.Test.rel{r}, Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b), Sp.Pt.exp(pt, y1), Sp.Pt.exp(pt, y2)}, Sn.Pt.bind(pt, d)}):
   match i:
     case Tuple{+u, Tuple{+w, Tuple{+c, Tuple{+e1, Tuple{+e2, Tuple{e3, e4}}}}}}:
-      pick.go(x, fine, n, r, a, b, y1, y2, d, room, pt, at, v, u, w, c, e3, rel.second(Sp.Pt.e(pt), r, b, w, e2, terms),
+      pick.go(x, n, r, a, b, y1, y2, d, room, pt, at, v, u, w, c, e3, rel.second(Sp.Pt.e(pt), r, b, w, e2, terms),
         St.given.word(pt, a, u, Sn.atom.word(a, pt, x, fine, room, at, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), K.and.l(Fl.Atom.fits(a) && Fl.Atom.fits(b), Fl.Atom.fits(y1), K.and.l(Fl.Atom.fits(a) && Fl.Atom.fits(b) && Fl.Atom.fits(y1), Fl.Atom.fits(y2), fits))), u, e1)),
         St.given.word(pt, b, w, Sn.atom.word(b, pt, x, fine, room, at, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), K.and.l(Fl.Atom.fits(a) && Fl.Atom.fits(b), Fl.Atom.fits(y1), K.and.l(Fl.Atom.fits(a) && Fl.Atom.fits(b) && Fl.Atom.fits(y1), Fl.Atom.fits(y2), fits))), w, e2)),
         St.given.word(pt, Fl.Pick.atom(c, y1, y2), v, Sn.atom.word(Fl.Pick.atom(c, y1, y2), pt, x, fine, room, at, pick.fits(c, y1, y2, K.and.r(Fl.Atom.fits(a) && Fl.Atom.fits(b), Fl.Atom.fits(y1), K.and.l(Fl.Atom.fits(a) && Fl.Atom.fits(b) && Fl.Atom.fits(y1), Fl.Atom.fits(y2), fits)),

@@ -131,21 +131,21 @@ def fin(o: Nt.Test, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx
         ok => Eq.lab(x, Pc.Pl.n(p), y, b, m, k, K.p2.fst(Nu.Used(Pc.Pl.n(p), k), Unit, g), ok, e), Sh.lab(p, k, ps, hx, lx, st, h, l, r))
     case Nt.Test.eq{}:
       Su.compare(p, ps, hx, lx, hy, ly, st, h, l, b, Em.Put.eq(ps), Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)),
-        Cm.eq(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e), Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r))
+        Cm.eq(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, rx, ry, e), Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r))
     case Nt.Test.lt{}:
       Su.compare(p, ps, hx, lx, hy, ly, st, h, l, b, Em.Put.lt(ps), U321.Lt(hx, lx, hy, ly),
-        Cm.lt(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e), Sh.lt(p, ps, hx, lx, hy, ly, st, h, l, r))
+        Cm.lt(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, rx, ry, e), Sh.lt(p, ps, hx, lx, hy, ly, st, h, l, r))
     case Nt.Test.same{}:
       Su.compare(p, ps, hx, lx, hy, ly, st, h, l, b, Em.Put.eq(ps), Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)),
         Cm.same(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e), Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r))
     case Nt.Test.rel{Nt.Rel.eq{}}:
       Su.compare(p, ps, hx, lx, hy, ly, st, h, l, b, Em.Put.eq(ps), Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)),
-        Rl.eq(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e), Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r))
+        Rl.eq(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, rx, ry, e), Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r))
     case Nt.Test.rel{Nt.Rel.lt{}}:
       Su.compare(p, ps, hx, lx, hy, ly, st, h, l, b, Em.Put.lt(ps), U321.Lt(hx, lx, hy, ly),
-        Rl.lt(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e), Sh.lt(p, ps, hx, lx, hy, ly, st, h, l, r))
-    case Nt.Test.rel{Nt.Rel.bit{}}: Su.rel.bit(p, ps, x, y, hx, lx, st, h, l, b, r, m, rx, e)
-    case Nt.Test.bits{}: Su.bits.fin(p, ps, x, y, hx, lx, st, h, l, b, r, m, rx, e, hy, ly, ry)
+        Rl.lt(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, rx, ry, e), Sh.lt(p, ps, hx, lx, hy, ly, st, h, l, r))
+    case Nt.Test.rel{Nt.Rel.bit{}}: Su.rel.bit(p, ps, x, y, hx, lx, st, h, l, b, r, rx, e)
+    case Nt.Test.bits{}: Su.bits.fin(p, ps, x, y, st, h, l, b, r, m, e, hy, ly, ry)
     case Nt.Test.ctor{+k}: Sc.ctor.of(Nt.Special.of(k), p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, Nt.Test.ctor{k}, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.ctor(x, k, y, b, e), k, Sp.says(k), g, e)
     case Nt.Test.count{+k, +i}: Sc.count.of(Nt.Special.of(k), i, p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, Nt.Test.count{k, i}, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.count(x, k, i, y, b, e), k, Sp.says(k), e)
     case Nt.Test.exact{+k, +i}: Sc.exact.of(Nt.Special.of(k), i, p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, Nt.Test.exact{k, i}, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.exact(x, k, i, y, b, e), k, Sp.says(k), g, e)

@@ -4,6 +4,7 @@
 # This is so for fewer than 2^27 functions: Form.pages does not overflow then.
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
@@ -39,25 +40,13 @@ def mul.u32(+a: Nat, +b: Nat, +h: {N.fits(32n, a) == True{} : Bool}) -> {U32.mul
   %Equal.sym(U32, U32.from_nat(Nat.mul(a, b)), U32{N.from(32n, Nat.mul(a, b))}, N.u32.from(Nat.mul(a, b))) : {U32.mul(U32{N.from(32n, a)}, U32{N.from(32n, b)}) == _ : U32}
   Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.mul(a, b)), U.mul(32n, a, b, h))
 
-def mul.split(n: Nat, +a: Nat, +b: Nat) -> {Nat.mul(n, Nat.add(a, b)) == Nat.add(Nat.mul(n, a), Nat.mul(n, b)) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      %Equal.sym(Nat, Nat.mul(p, Nat.add(a, b)), Nat.add(Nat.mul(p, a), Nat.mul(p, b)), mul.split(p, a, b)) : {Nat.add(Nat.add(a, b), _) == Nat.add(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b))) : Nat}
-      Equal.trans(Nat, Nat.add(Nat.add(a, b), Nat.add(Nat.mul(p, a), Nat.mul(p, b))), Nat.add(a, Nat.add(b, Nat.add(Nat.mul(p, a), Nat.mul(p, b)))), Nat.add(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b))),
-        K.add.assoc(a, b, Nat.add(Nat.mul(p, a), Nat.mul(p, b))),
-        Equal.trans(Nat, Nat.add(a, Nat.add(b, Nat.add(Nat.mul(p, a), Nat.mul(p, b)))), Nat.add(a, Nat.add(Nat.mul(p, a), Nat.add(b, Nat.mul(p, b)))), Nat.add(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b))),
-          Equal.cong(Nat, Nat, m => Nat.add(a, m), Nat.add(b, Nat.add(Nat.mul(p, a), Nat.mul(p, b))), Nat.add(Nat.mul(p, a), Nat.add(b, Nat.mul(p, b))), K.add.swap(Nat.mul(p, a), b, Nat.mul(p, b))),
-          Equal.sym(Nat, Nat.add(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b))), Nat.add(a, Nat.add(Nat.mul(p, a), Nat.add(b, Nat.mul(p, b)))), K.add.assoc(a, Nat.mul(p, a), Nat.add(b, Nat.mul(p, b))))))
-
 def sixteen(+n: Nat, +h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(31n, Nat.mul(n, 16n)) == True{} : Bool}:
   %Equal.sym(Nat, Nat.mul(n, Q.times2(4n, 1n)), Q.times2(4n, n), A.mul.times2(4n, n)) : {N.fits(31n, _) == True{} : Bool}
   Dou.fits.times2(4n, 27n, n, h)
 
 # no overflow
 def sum.fits(+n: Nat, +k: Nat, +hn: {N.fits(27n, n) == True{} : Bool}, +hk: {N.fits(29n, k) == True{} : Bool}) -> {N.fits(32n, Nat.add(Nat.mul(n, 19n), k)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.mul(n, 19n), Nat.add(Nat.mul(n, 16n), Nat.mul(n, 3n)), mul.split(n, 16n, 3n)) : {N.fits(32n, Nat.add(_, k)) == True{} : Bool}
+  %Equal.sym(Nat, Nat.mul(n, 19n), Nat.add(Nat.mul(n, 16n), Nat.mul(n, 3n)), Li.mul.add.r(n, 16n, 3n)) : {N.fits(32n, Nat.add(_, k)) == True{} : Bool}
   %Equal.sym(Nat, Nat.add(Nat.add(Nat.mul(n, 16n), Nat.mul(n, 3n)), k), Nat.add(Nat.mul(n, 16n), Nat.add(Nat.mul(n, 3n), k)), K.add.assoc(Nat.mul(n, 16n), Nat.mul(n, 3n), k)) : {N.fits(32n, _) == True{} : Bool}
   U.fits.sum(Nat.mul(n, 16n), Nat.add(Nat.mul(n, 3n), k), 31n, sixteen(n, hn), N.fits.more(30n, 1n, Nat.add(Nat.mul(n, 3n), k), U.fits.sum(Nat.mul(n, 3n), k, 29n, U.fits.mul(27n, 2n, n, 3n, hn, {==}), hk)))
 

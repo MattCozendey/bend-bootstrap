@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -16,7 +17,6 @@ import ./sim_env.bend as Se
 import ./sim_pt.bend as Sp
 import ./sim_arm.bend as Sm
 import ./sim_open.bend as Op
-import ./sim_atoms.bend as Sa
 import ../../Flow/proofs/view.bend as Vf
 
 # Words that hold a list of trees
@@ -140,20 +140,20 @@ def rel.of(+vs: Fl.Val, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here
 
 # the values vs are in the locals from i on, and the frame is in the next one
 def Locs(+vs: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
-  Gc.And(Each(vs, Sl.Exp.locs(Fl.Val.length(vs), i, Nil{}), ls, h), Gc.And(Se.Exp.holds(Nt.Exp.loc{Nat.add(Fl.Val.length(vs), i)}, zk, ls, h), {List.length(&2, Nt.Wd, ws) == 1n+Fl.Val.length(vs) : Nat}))
+  Gc.And(Each(vs, Sl.Exp.locs(Fl.Val.length(vs), i, Nil{}), ls, h), Gc.And(Se.Exp.holds(Nt.Exp.loc{Nat.add(Fl.Val.length(vs), i)}, zk, ls, h), {Nv.Wds.length(ws) == 1n+Fl.Val.length(vs) : Nat}))
 
 def locs.last(+i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, all: Head(h, zk, Gc.Tree.nil{}, ws)) -> Locs(Fl.Val.nil{}, i, ls, h, zk, ws):
   match all:
     case Tuple{+w, Tuple{+more, Tuple{+q, Tuple{hw, hs}}}}:
       (Unit{}, ((w, (drop.get(ls, i, w, more, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w, more}, e, q)), hw)),
-        (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more}, q) : {List.length(&2, Nt.Wd, _) == 1n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, hs)) : {1n+List.length(&2, Nt.Wd, _) == 1n : Nat}; {==})))
+        (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more}, q) : {Nv.Wds.length(_) == 1n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, hs)) : {1n+Nv.Wds.length(_) == 1n : Nat}; {==})))
 
 def locs.step(+u: Fl.Val, +rest: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == Con{w, more} : List<&2, Nt.Wd>}, q: {ws == Con{w, more} : List<&2, Nt.Wd>}, hw: Ss.Here.holds(h, Re.Tree.of(u), w), next: Locs(rest, 1n+i, ls, h, zk, more)) ->
   Locs(Fl.Val.con{u, rest}, i, ls, h, zk, ws):
   match next:
     case Tuple{each, Tuple{hk, len}}:
       (((w, (drop.get(ls, i, w, more, e), hw)), each), ((%K.add.succ(Fl.Val.length(rest), i) : Se.Exp.holds(Nt.Exp.loc{_}, zk, ls, h); hk),
-        (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more}, q) : {List.length(&2, Nt.Wd, _) == 2n+Fl.Val.length(rest) : Nat}; Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Nt.Wd, more), 1n+Fl.Val.length(rest), len))))
+        (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more}, q) : {Nv.Wds.length(_) == 2n+Fl.Val.length(rest) : Nat}; Equal.cong(Nat, Nat, x => 1n+x, Nv.Wds.length(more), 1n+Fl.Val.length(rest), len))))
 
 def locs.con(+u: Fl.Val, +rest: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, all: Head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws),
   next: @+more: List<&2, Nt.Wd> -> {Wds.drop(ls, 1n+i) == more : List<&2, Nt.Wd>} -> Ss.Here.all(h, Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), more) -> Locs(rest, 1n+i, ls, h, zk, more)) -> Locs(Fl.Val.con{u, rest}, i, ls, h, zk, ws):
@@ -302,17 +302,17 @@ def frame.point(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), s
 
 # the words after the argument of a function
 def Flag(+d: Bool, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
-  Hp.Ex(Nt.Wd, k0 => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{k0, more} : List<&2, Nt.Wd>}, Gc.And({2n+List.length(&2, Nt.Wd, ws) == Sl.Fun.words(d) : Nat}, Ss.Here.holds(h, zk, k0)))))
+  Hp.Ex(Nt.Wd, k0 => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{k0, more} : List<&2, Nt.Wd>}, Gc.And({2n+Nv.Wds.length(ws) == Sl.Fun.words(d) : Nat}, Ss.Here.holds(h, zk, k0)))))
 
 def flag.live(+h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Head(h, zk, Gc.Tree.nil{}, ws)) -> Flag(False{}, h, zk, ws):
   match i:
     case Tuple{+k0, Tuple{+more, Tuple{+q, Tuple{a, b}}}}:
-      (k0, (more, (q, ((%Equal.sym(List<&2, Nt.Wd>, ws, Con{k0, more}, q) : {2n+List.length(&2, Nt.Wd, _) == 3n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, b)) : {3n+List.length(&2, Nt.Wd, _) == 3n : Nat}; {==}), a))))
+      (k0, (more, (q, ((%Equal.sym(List<&2, Nt.Wd>, ws, Con{k0, more}, q) : {2n+Nv.Wds.length(_) == 3n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, b)) : {3n+Nv.Wds.length(_) == 3n : Nat}; {==}), a))))
 
 def flag.dead(+h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Two(h, zk, Gc.Tree.leaf{Nt.Wd.nil{}}, ws)) -> Flag(True{}, h, zk, ws):
   match i:
     case Tuple{+k0, Tuple{+y, Tuple{+q, Tuple{a, _}}}}:
-      (k0, ([y], (q, ((%Equal.sym(List<&2, Nt.Wd>, ws, [k0, y], q) : {2n+List.length(&2, Nt.Wd, _) == 4n : Nat}; {==}), a))))
+      (k0, ([y], (q, ((%Equal.sym(List<&2, Nt.Wd>, ws, [k0, y], q) : {2n+Nv.Wds.length(_) == 4n : Nat}; {==}), a))))
 
 def flag(d: Bool, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, all: Ss.Here.all(h, Re.Flag.trees(d, zk), ws)) -> Flag(d, h, zk, ws):
   match d:
@@ -323,14 +323,14 @@ def flag(d: Bool, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, all: Ss.Here.
 
 # the words of a function: its cell, its argument and the frame, and one more for a dead argument
 def Three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
-  Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, y => Hp.Ex(Nt.Wd, k0 => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{w, Con{y, Con{k0, more}}} : List<&2, Nt.Wd>}, Gc.And({List.length(&2, Nt.Wd, Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat},
+  Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, y => Hp.Ex(Nt.Wd, k0 => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{w, Con{y, Con{k0, more}}} : List<&2, Nt.Wd>}, Gc.And({Nv.Wds.length(Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat},
     Gc.And(Ss.Here.holds(h, z1, w), Gc.And(Ss.Here.holds(h, z2, y), Ss.Here.holds(h, zk, k0)))))))))
 
 def three.last(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more1: List<&2, Nt.Wd>, q1: {ws == Con{w, more1} : List<&2, Nt.Wd>}, a: Ss.Here.holds(h, z1, w), +y: Nt.Wd, +more2: List<&2, Nt.Wd>, q2: {more1 == Con{y, more2} : List<&2, Nt.Wd>}, b: Ss.Here.holds(h, z2, y),
   i: Flag(d, h, zk, more2)) -> Three(d, h, z1, z2, zk, ws):
   match i:
     case Tuple{+k0, Tuple{+more, Tuple{+q3, Tuple{len, c}}}}:
-      (w, (y, (k0, (more, ((%q3 : {ws == Con{w, Con{y, _}} : List<&2, Nt.Wd>}; %q2 : {ws == Con{w, _} : List<&2, Nt.Wd>}; q1), ((%q3 : {2n+List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}; len), (a, (b, c))))))))
+      (w, (y, (k0, (more, ((%q3 : {ws == Con{w, Con{y, _}} : List<&2, Nt.Wd>}; %q2 : {ws == Con{w, _} : List<&2, Nt.Wd>}; q1), ((%q3 : {2n+Nv.Wds.length(_) == Sl.Fun.words(d) : Nat}; len), (a, (b, c))))))))
 
 def three.more(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more1: List<&2, Nt.Wd>, q1: {ws == Con{w, more1} : List<&2, Nt.Wd>}, a: Ss.Here.holds(h, z1, w), i: Head(h, z2, Re.Flag.trees(d, zk), more1)) -> Three(d, h, z1, z2, zk, ws):
   match i:
@@ -342,7 +342,7 @@ def three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: 
     case Tuple{+w, Tuple{+more1, Tuple{q1, Tuple{a, r}}}}:
       three.more(d, h, z1, z2, zk, ws, w, more1, q1, a, head(h, z2, Re.Flag.trees(d, zk), more1, r))
 
-def fun.point.of(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +k0: Nt.Wd, +more: List<&2, Nt.Wd>, len: {List.length(&2, Nt.Wd, Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat}, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), +a: Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f, cs}), w),
+def fun.point.of(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +k0: Nt.Wd, +more: List<&2, Nt.Wd>, len: {Nv.Wds.length(Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat}, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), +a: Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f, cs}), w),
   b: Ss.Here.holds(h, Re.Tree.of(u), y), c: Ss.Here.holds(h, Re.Frames.tree(fs), k0)) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), Con{w, Con{y, Con{k0, more}}}, h, Fl.Val.con{u, cs}, fs}, room):
   (live, (space, (len, (rel.of(Fl.Val.con{u, cs}, Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n), Con{w, Con{y, Con{k0, more}}}, h, good,
       ((y, ({==}, b)), fun.each(cs, f, Con{w, Con{y, Con{k0, more}}}, h, w, {==}, a, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(cs, Re.Place.held{}), good)))), ((k0, ({==}, c)), (good, gf))))))
@@ -425,25 +425,25 @@ def start(w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.H
 # How many words
 # --------------
 
-def count.run(+vs: Fl.Val, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Locs(vs, 0n, ls, h, zk, ws)) -> {List.length(&2, Nt.Wd, ws) == 1n+Fl.Val.length(vs) : Nat}:
+def count.run(+vs: Fl.Val, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Locs(vs, 0n, ls, h, zk, ws)) -> {Nv.Wds.length(ws) == 1n+Fl.Val.length(vs) : Nat}:
   match i:
     case Tuple{_, Tuple{_, len}}:
       len
 
-def count.two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Two(h, z1, z2, ws)) -> {List.length(&2, Nt.Wd, ws) == 2n : Nat}:
+def count.two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Two(h, z1, z2, ws)) -> {Nv.Wds.length(ws) == 2n : Nat}:
   match i:
     case Tuple{+w, Tuple{+y, Tuple{q, _}}}:
-      %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : {List.length(&2, Nt.Wd, _) == 2n : Nat}
+      %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : {Nv.Wds.length(_) == 2n : Nat}
       {==}
 
-def count.three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Three(d, h, z1, z2, zk, ws)) -> {List.length(&2, Nt.Wd, ws) == Sl.Fun.words(d) : Nat}:
+def count.three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Three(d, h, z1, z2, zk, ws)) -> {Nv.Wds.length(ws) == Sl.Fun.words(d) : Nat}:
   match i:
     case Tuple{+w, Tuple{+y, Tuple{+k0, Tuple{+more, Tuple{q, Tuple{len, _}}}}}}:
-      %Equal.sym(List<&2, Nt.Wd>, ws, Con{w, Con{y, Con{k0, more}}}, q) : {List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}
+      %Equal.sym(List<&2, Nt.Wd>, ws, Con{w, Con{y, Con{k0, more}}}, q) : {Nv.Wds.length(_) == Sl.Fun.words(d) : Nat}
       len
 
 # the words of a call are as many as the function of its way takes
-def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: Ss.Here.all(h, Re.Block.trees(w, f, vs, fs), ws)) -> {List.length(&2, Nt.Wd, ws) == Way.words(w, Fl.Val.length(vs)) : Nat}:
+def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: Ss.Here.all(h, Re.Block.trees(w, f, vs, fs), ws)) -> {Nv.Wds.length(ws) == Way.words(w, Fl.Val.length(vs)) : Nat}:
   match w vs:
     case Fl.Way.run{} +vs0:
       count.run(vs0, ws, h, Re.Frames.tree(fs), ws, locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
@@ -451,12 +451,12 @@ def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn
       count.two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
     case Fl.Way.fun{+d} +vs0:
       Vf.val.at(12n, vs0, u => Ss.Way.suits(Fl.Way.fun{d}, u),
-        u => Ss.Here.all(h, Re.Block.trees(Fl.Way.fun{d}, f, u, fs), ws) -> {List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(u)) : Nat},
+        u => Ss.Here.all(h, Re.Block.trees(Fl.Way.fun{d}, f, u, fs), ws) -> {Nv.Wds.length(ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(u)) : Nat},
         suits, {==},
         u => cs => _ => a0 => count.three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, a0))))(all)
     case Fl.Way.frame{} +vs0:
       Vf.val.at(12n, vs0, u => Ss.Way.suits(Fl.Way.frame{}, u),
-        u => Ss.Here.all(h, Re.Block.trees(Fl.Way.frame{}, f, u, fs), ws) -> {List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(u)) : Nat},
+        u => Ss.Here.all(h, Re.Block.trees(Fl.Way.frame{}, f, u, fs), ws) -> {Nv.Wds.length(ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(u)) : Nat},
         suits, {==},
         v => hs => _ => a0 => count.two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, a0))))(all)
 

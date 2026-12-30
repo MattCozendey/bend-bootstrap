@@ -24,6 +24,7 @@ import ./low.bend as Lo
 import ./tag.bend as Tg
 import ./flat.bend as Ft
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../shared/proofs/fit.bend as Fit
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -129,13 +130,6 @@ def own(+n: Nu.Nums, w: Nt.Wd, h: Ok(n, w)) -> Is(n, w, Hi(n, w), Lw(n, w)):
 # What fits
 # ---------
 
-def fit.if(b: Bool, -w: Nt.Wd, -v: Nt.Wd, h: {Nt.Op.fit(b, w) == Some{v} : Maybe<&2, Nt.Wd>}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.none.some(Nt.Wd, {False{} == True{} : Bool}, v, h)
-
 # Labels
 # ------
 
@@ -181,7 +175,7 @@ def lab.eq(+n: Nu.Nums, +j: Tb.Key(), +k: Tb.Key(), m: Nu.Made(n), uj: Nu.Used(n
 
 def arr.fits(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +u: Bool, o: Ok(n, Nt.Wd.arr{a, s, k, u})) -> {Nt.Flat.fits(s, k) == True{} : Bool}:
   (e, _) = o
-  K.and.r(Nt.Nat.fits8(a), Nt.Flat.fits(s, k), fit.if(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, Nt.Wd.arr{a, s, k, u}, e))
+  K.and.r(Nt.Nat.fits8(a), Nt.Flat.fits(s, k), Fit.cond(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, Nt.Wd.arr{a, s, k, u}, e))
 
 def arr.few(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +u: Bool, o: Ok(n, Nt.Wd.arr{a, s, k, u})) -> Tg.Few(Em.Flat.kind(s, k)):
   Ft.few(s, k, arr.fits(n, a, s, k, u, o))

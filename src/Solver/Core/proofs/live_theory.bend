@@ -11,6 +11,7 @@ import ../../../Shared/proofs/sums.bend as U
 import ./meaning.bend as Mg
 import ./array.bend as Ar
 import ./places.bend as P
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A walk over the terms of a body
 # ===============================
@@ -94,8 +95,8 @@ def Parts(T: Bk.Term, +l: Nat, -g: Lv.Guard, rest: Items) -> Items:
 # a call of a whole term is one that may be there
 def Calls(top: Bool, T: Bk.Term, -g: Lv.Guard) -> Data:
   match top T:
-    case True{} Bk.Term.App{q, f, x}: {Lv.Term.called(g, Bk.Term.App{q, f, x}) == True{} : Bool}
-    case True{} Bk.Term.Ref{k}: {Lv.Term.called(g, Bk.Term.Ref{k}) == True{} : Bool}
+    case True{} Bk.Term.App{q, f, x}: Bo.True(Lv.Term.called(g, Bk.Term.App{q, f, x}))
+    case True{} Bk.Term.Ref{k}: Bo.True(Lv.Term.called(g, Bk.Term.Ref{k}))
     case _ _: Unit
 
 # it is no node of a case tree
@@ -118,39 +119,39 @@ type Spent<-us: Lf.Leaf<U32>, -v: Nat, -us2: Lf.Leaf<U32>> is Data:
 
 # one of the quantity q
 type Taken<-q: Bk.Quan, -us: Lf.Leaf<U32>, -v: Nat, -us2: Lf.Leaf<U32>> is Data:
-  Taken.dead{h: {Ev.Quan.live(q) == False{} : Bool}, e: {us2 == us : Lf.Leaf<U32>}}
-  Taken.live{h: {Ev.Quan.live(q) == True{} : Bool}, p: Spent<us, v, us2>}
+  Taken.dead{h: Bo.False(Ev.Quan.live(q)), e: {us2 == us : Lf.Leaf<U32>}}
+  Taken.live{h: Bo.True(Ev.Quan.live(q)), p: Spent<us, v, us2>}
 
 # the array has 2^d places
 type Trace<-d: Nat, -us: Lf.Leaf<U32>, -its: Items> is Data:
   Tr.nil{e: {its == Nil{} : Items}}
   Tr.var{
     l: Nat, -g: Lv.Guard, top: Bool, i: Nat, v: Nat, rest: Items, us2: Lf.Leaf<U32>, e: {its == Con{It.term{l, g, top, Bk.Term.Var{i}}, rest} : Items},
-    el: {l == 1n+Nat.add(v, i) : Nat}, hv: {Nat.is_lt(v, P.Pow(d)) == True{} : Bool}, p: Spent<us, v, us2>, t: Trace<d, us2, rest>}
+    el: {l == 1n+Nat.add(v, i) : Nat}, hv: Bo.True(Nat.is_lt(v, P.Pow(d))), p: Spent<us, v, us2>, t: Trace<d, us2, rest>}
   Tr.part{
-    l: Nat, -g: Lv.Guard, top: Bool, T: Bk.Term, rest: Items, e: {its == Con{It.term{l, g, top, T}, rest} : Items}, hp: {Plain(T) == True{} : Bool},
+    l: Nat, -g: Lv.Guard, top: Bool, T: Bk.Term, rest: Items, e: {its == Con{It.term{l, g, top, T}, rest} : Items}, hp: Bo.True(Plain(T)),
     hc: Calls(top, T, g), t: Trace<d, us, Parts(T, l, g, rest)>}
   Tr.suc{
     l: Nat, -g: Lv.Guard, top: Bool, n: Nat, -s: Mg.Name, -u: Mg.Name, X: Bk.Term, rest: Items,
     e: {its == Con{It.term{l, g, top, Mg.Sucs(1n+n, s, u, X)}, rest} : Items}, t: Trace<d, us, Con{It.term{l, g, True{}, X}, rest}>}
   Tr.lam{
     l: Nat, -g: Lv.Guard, top: Bool, q: U32, f: Bk.Term, rest: Items, e: {its == Con{It.term{l, g, top, Bk.Term.Lam{Mg.Quan.up(U32.to_nat(q)), f}}, rest} : Items},
-    hl: {Nat.is_lt(l, P.Pow(d)) == True{} : Bool}, le: {Its.le(rest, l) == True{} : Bool},
+    hl: Bo.True(Nat.is_lt(l, P.Pow(d))), le: Bo.True(Its.le(rest, l)),
     t: Trace<d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, rest}>}
   Tr.let{
     l: Nat, -g: Lv.Guard, top: Bool, q: U32, x: Bk.Term, f: Bk.Term, rest: Items,
     e: {its == Con{It.term{l, g, top, Bk.Term.Let{Mg.Quan.up(U32.to_nat(q)), x, f}}, rest} : Items},
-    hl: {Nat.is_lt(l, P.Pow(d)) == True{} : Bool}, le: {Its.le(rest, l) == True{} : Bool},
+    hl: Bo.True(Nat.is_lt(l, P.Pow(d))), le: Bo.True(Its.le(rest, l)),
     t: Trace<d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, Live.if(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest)}>}
   Tr.leaf{
     l: Nat, -g: Lv.Guard, -ps: List<&2, Maybe<&2, Lv.Piece>>, T: Bk.Term, rest: Items, e: {its == Con{It.tree{l, g, ps, T}, rest} : Items},
-    h: {Leafy(T) == True{} : Bool}, t: Trace<d, us, Con{It.term{l, g, True{}, T}, rest}>}
+    h: Bo.True(Leafy(T)), t: Trace<d, us, Con{It.term{l, g, True{}, T}, rest}>}
   Tr.efq{l: Nat, -g: Lv.Guard, -ps: List<&2, Maybe<&2, Lv.Piece>>, rest: Items, e: {its == Con{It.tree{l, g, ps, Bk.Term.Efq{}}, rest} : Items}, t: Trace<d, us, rest>}
   Tr.tlam{
     l: Nat, -g: Lv.Guard, -ps: List<&2, Maybe<&2, Lv.Piece>>, q: U32, f: Bk.Term, -n: Lv.Next, rest: Items,
     e: {its == Con{It.tree{l, g, ps, Bk.Term.Lam{Mg.Quan.up(U32.to_nat(q)), f}}, rest} : Items},
     en: {n == Lv.Guard.next(g, ps, Ev.Quan.live(Mg.Quan.up(U32.to_nat(q)))) : Lv.Next},
-    hl: {Nat.is_lt(l, P.Pow(d)) == True{} : Bool}, le: {Its.le(rest, l) == True{} : Bool},
+    hl: Bo.True(Nat.is_lt(l, P.Pow(d))), le: Bo.True(Its.le(rest, l)),
     t: Trace<d, P.With(U32, us, U.U(l), q), Con{It.tree{1n+l, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n), f}, rest}>}
   Tr.tprj{
     l: Nat, -g: Lv.Guard, -ps: List<&2, Maybe<&2, Lv.Piece>>, h: Bk.Term, -n: Lv.Next, rest: Items,
@@ -162,8 +163,8 @@ type Trace<-d: Nat, -us: Lf.Leaf<U32>, -its: Items> is Data:
     t: Trace<d, us, Con{It.tree{l, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n), h}, Con{It.tree{l, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}, m}, rest}}>}
   Tr.node{
     l: Nat, -g: Lv.Guard, -ps: List<&2, Maybe<&2, Lv.Piece>>, q: Bk.Quan, f: Bk.Term, i: Nat, v: Nat, rest: Items, us2: Lf.Leaf<U32>,
-    e: {its == Con{It.tree{l, g, ps, Bk.Term.App{q, f, Bk.Term.Var{i}}}, rest} : Items}, h: {Ev.Term.takes(Ev.Term.head(f)) == True{} : Bool},
-    el: {l == 1n+Nat.add(v, i) : Nat}, hv: {Nat.is_lt(v, P.Pow(d)) == True{} : Bool}, p: Taken<q, us, v, us2>,
+    e: {its == Con{It.tree{l, g, ps, Bk.Term.App{q, f, Bk.Term.Var{i}}}, rest} : Items}, h: Bo.True(Ev.Term.takes(Ev.Term.head(f))),
+    el: {l == 1n+Nat.add(v, i) : Nat}, hv: Bo.True(Nat.is_lt(v, P.Pow(d))), p: Taken<q, us, v, us2>,
     t: Trace<d, us2, Con{It.tree{l, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}, f}, rest}>}
 
 # Uses of parts
@@ -239,7 +240,7 @@ def none_uses(c: Bool, -T: Bk.Term, +l: Nat, +v: Nat, +r: Nat, h: Eq(0n, Lv.Term
     case False{}: {==}
 
 # the parts have the uses of the term
-def parts_uses(T: Bk.Term, +l: Nat, -g: Lv.Guard, +rest: Items, +v: Nat, h: {Plain(T) == True{} : Bool}) -> Eq(Cnt(Parts(T, l, g, rest), v), Nat.add(Uses(T, l, v), Cnt(rest, v))):
+def parts_uses(T: Bk.Term, +l: Nat, -g: Lv.Guard, +rest: Items, +v: Nat, h: Bo.True(Plain(T))) -> Eq(Cnt(Parts(T, l, g, rest), v), Nat.add(Uses(T, l, v), Cnt(rest, v))):
   match T:
     case Bk.Term.Var{+i}: K.ff(Eq(Cnt(rest, v), Nat.add(Uses(Bk.Term.Var{i}, l, v), Cnt(rest, v))), h)
     case Bk.Term.Let{+q, +x, +f}: K.ff(Eq(Cnt(rest, v), Nat.add(Uses(Bk.Term.Let{q, x, f}, l, v), Cnt(rest, v))), h)
@@ -271,10 +272,10 @@ def sucs_uses(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +i: Nat) -> Eq(Lv.T
 # ------
 
 def Tr(-b: Bool) -> Data:
-  {b == True{} : Bool}
+  Bo.True(b)
 
 def Fa(-b: Bool) -> Data:
-  {b == False{} : Bool}
+  Bo.False(b)
 
 # no item of a list under at most l binders uses the variable of the level v from l on
 def none_if(-T: Bk.Term, -l: Nat, -v: Nat, -r: Nat, b: Bool, h: Fa(b), e: Eq(r, 0n)) -> Eq(Nat.add(Uses.if(b, T, l, v), r), 0n):

@@ -2,6 +2,7 @@
 # ============================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
@@ -199,7 +200,7 @@ def Up(-x: Nat, -F: Nat) -> Data:
 
 def up.uw(+u: Bk.Term, +ws: List<&2, Nat>, +a: Nat) -> Up(Wt.uw(u, ws, a), a):
   +d = Wt.uw(u, ws, 0n)
-  (d, Equal.trans(Nat, Wt.uw(u, ws, a), Nat.add(a, d), Nat.add(d, a), (%K.add_zero(a) : {Wt.uw(u, ws, _) == Nat.add(a, d) : Nat}; Wt.uw.add(a, u, ws, 0n) : {Wt.uw(u, ws, a) == Nat.add(a, d) : Nat}), Ssb.add_comm(a, d)))
+  (d, Equal.trans(Nat, Wt.uw(u, ws, a), Nat.add(a, d), Nat.add(d, a), (%K.add_zero(a) : {Wt.uw(u, ws, _) == Nat.add(a, d) : Nat}; Wt.uw.add(a, u, ws, 0n) : {Wt.uw(u, ws, a) == Nat.add(a, d) : Nat}), Ktp.add.comm(a, d)))
 
 def up.trans(+x: Nat, +y: Nat, +z: Nat, p: Up(x, y), q: Up(y, z)) -> Up(x, z):
   (+d, e) = p

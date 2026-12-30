@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -330,36 +331,36 @@ def or_eq(
 def within_eq(+ks: List<&2, Ctx.Name()>, t: Bk.Term) -> {Sl.Term.within(t, ks) == rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, rtree(t)) : Bool}:
   and_eq(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ~(ks0 => t0 => Sl.Term.within(t0, ks0)), ks, t, {==})
 
-def closed_p(+p: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), +k: Ctx.Name()) -> Bool:
+def closed_p(+p: K.P2(Ctx.Marks(), Ctx.Marks()), +k: Ctx.Name()) -> Bool:
   (+s, +ns) = p
   Cl.Name.is_closed(k, s, ns)
 
-def closed_f(+p: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), t: Bk.Term) -> Bool:
+def closed_f(+p: K.P2(Ctx.Marks(), Ctx.Marks()), t: Bk.Term) -> Bool:
   (+s, +ns) = p
   Cl.Term.closed(t, s, ns)
 
-def closed_e(+p: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>)) -> {Vt.term.def_f(Bool, closed_f(p)) == Vt.term.bstep(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~Unit, ~True{}, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => closed_p(c0, k)), ~(c0 => _ => t0 => closed_f(c0, t0)), p, Unit{}) : Bk.Term -> Bool}:
+def closed_e(+p: K.P2(Ctx.Marks(), Ctx.Marks())) -> {Vt.term.def_f(Bool, closed_f(p)) == Vt.term.bstep(~K.P2(Ctx.Marks(), Ctx.Marks()), ~Unit, ~True{}, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => closed_p(c0, k)), ~(c0 => _ => t0 => closed_f(c0, t0)), p, Unit{}) : Bk.Term -> Bool}:
   (s0, n0) = p
   {==}
 
-def closed_eq(+s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>, t: Bk.Term) -> {Cl.Term.closed(t, s, names) == rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~closed_p, (s, names), rtree(t)) : Bool}:
-  and_eq(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~closed_p, ~closed_f, (s, names), t, closed_e((s, names)))
+def closed_eq(+s: Ctx.Marks(), +names: Ctx.Marks(), t: Bk.Term) -> {Cl.Term.closed(t, s, names) == rand(~K.P2(Ctx.Marks(), Ctx.Marks()), ~True{}, ~closed_p, (s, names), rtree(t)) : Bool}:
+  and_eq(~K.P2(Ctx.Marks(), Ctx.Marks()), ~True{}, ~closed_p, ~closed_f, (s, names), t, closed_e((s, names)))
 
 def names_it_eq(+k: Ctx.Name(), t: Bk.Term) -> {Sp.Term.names_it(t, k) == ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), k, rtree(t)) : Bool}:
   or_eq(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), ~(k0 => t0 => Sp.Term.names_it(t0, k0)), k, {==}, t)
 
-def hits_eq(+s: Nm.Trie<Bool>, t: Bk.Term) -> {E.Term.hits(t, s) == ror(~Nm.Trie<Bool>, ~(s0 => k => Y.Marks.has(k, s0)), s, rtree(t)) : Bool}:
-  or_eq(~Nm.Trie<Bool>, ~(s0 => k => Y.Marks.has(k, s0)), ~(s0 => t0 => E.Term.hits(t0, s0)), s, {==}, t)
+def hits_eq(+s: Ctx.Marks(), t: Bk.Term) -> {E.Term.hits(t, s) == ror(~Ctx.Marks(), ~(s0 => k => Y.Marks.has(k, s0)), s, rtree(t)) : Bool}:
+  or_eq(~Ctx.Marks(), ~(s0 => k => Y.Marks.has(k, s0)), ~(s0 => t0 => E.Term.hits(t0, s0)), s, {==}, t)
 
 def seen_eq(t: Bk.Term, -x: Y.Seen) -> {Y.Term.seen(t, x) == rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, rtree(t), x) : Y.Seen}:
   fold_eq(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), ~(_ => t0 => s => Y.Term.seen(t0, s)), Unit{}, {==}, t, x)
 
-def mark_eq(t: Bk.Term, -s: Nm.Trie<Bool>) -> {Y.Term.mark(t, s) == rfold(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), Unit{}, rtree(t), s) : Nm.Trie<Bool>}:
-  fold_eq(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), ~(_ => t0 => m => Y.Term.mark(t0, m)), Unit{}, {==}, t, s)
+def mark_eq(t: Bk.Term, -s: Ctx.Marks()) -> {Y.Term.mark(t, s) == rfold(~Unit, ~Ctx.Marks(), ~(_ => k => m => Y.Marks.put(k, m)), Unit{}, rtree(t), s) : Ctx.Marks()}:
+  fold_eq(~Unit, ~Ctx.Marks(), ~(_ => k => m => Y.Marks.put(k, m)), ~(_ => t0 => m => Y.Term.mark(t0, m)), Unit{}, {==}, t, s)
 
-def bad_eq(+names: Nm.Trie<Bool>, t: Bk.Term, -rest: Maybe<&2, V.Misnamed>) ->
-  {V.Term.bad(t, names, rest) == rfold(~Nm.Trie<Bool>, ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), names, rtree(t), rest) : Maybe<&2, V.Misnamed>}:
-  fold_eq(~Nm.Trie<Bool>, ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), ~(ns => t0 => r => V.Term.bad(t0, ns, r)), names, {==}, t, rest)
+def bad_eq(+names: Ctx.Marks(), t: Bk.Term, -rest: Maybe<&2, V.Misnamed>) ->
+  {V.Term.bad(t, names, rest) == rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), names, rtree(t), rest) : Maybe<&2, V.Misnamed>}:
+  fold_eq(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), ~(ns => t0 => r => V.Term.bad(t0, ns, r)), names, {==}, t, rest)
 
 # RTree proof combinators (4 cases each)
 # --------------------------------------
@@ -420,8 +421,8 @@ def rfold_sim(
 def rfold_and_fwd(
   ~Cf: Data, ~Cp: Data, ~E: Data, ~S: Data, ~r: Bool,
   ~step: @+c: Cf -> @+k: Ctx.Name() -> @+s: S -> S, ~p: @+c: Cp -> @+k: Ctx.Name() -> Bool, ~P: Cf -> Cp -> E -> S -> Type,
-  ~hstep: @+cf: Cf -> @+cp: Cp -> @+e: E -> @+k: Ctx.Name() -> @+s: S -> @+hp: {p(cp, k) == True{} : Bool} -> P(cf, cp, e, s) -> P(cf, cp, e, step(cf, k, s)),
-  +cf: Cf, +cp: Cp, +e: E, x: RTree, +s: S, +hw: {rand(~Cp, ~r, ~p, cp, x) == True{} : Bool}, h: P(cf, cp, e, s)) -> P(cf, cp, e, rfold(~Cf, ~S, ~step, cf, x, s)):
+  ~hstep: @+cf: Cf -> @+cp: Cp -> @+e: E -> @+k: Ctx.Name() -> @+s: S -> @+hp: Bo.True(p(cp, k)) -> P(cf, cp, e, s) -> P(cf, cp, e, step(cf, k, s)),
+  +cf: Cf, +cp: Cp, +e: E, x: RTree, +s: S, +hw: Bo.True(rand(~Cp, ~r, ~p, cp, x)), h: P(cf, cp, e, s)) -> P(cf, cp, e, rfold(~Cf, ~S, ~step, cf, x, s)):
   match x:
     case RTree.nil{}:
       h
@@ -443,7 +444,7 @@ def rfold_to_and(
   ~step: @+c: Cf -> @+k: Ctx.Name() -> @+s: S -> S, ~p: @+c: Cp -> @+k: Ctx.Name() -> Bool, ~P: Cf -> Cp -> S -> Data,
   ~hback: @+cf: Cf -> @+cp: Cp -> @+k: Ctx.Name() -> @+s: S -> P(cf, cp, step(cf, k, s)) -> P(cf, cp, s),
   ~Yes: Bool -> Data, ~href: @+cf: Cf -> @+cp: Cp -> @+k: Ctx.Name() -> @+s: S -> @+h: P(cf, cp, step(cf, k, s)) -> Yes(p(cp, k)),
-  +hy: {Yes == (b => {b == True{} : Bool}) : Bool -> Data}, +cf: Cf, +cp: Cp, x: RTree, +s: S, +h: P(cf, cp, rfold(~Cf, ~S, ~step, cf, x, s))) -> {rand(~Cp, ~r, ~p, cp, x) == True{} : Bool}:
+  +hy: {Yes == (b => Bo.True(b)) : Bool -> Data}, +cf: Cf, +cp: Cp, x: RTree, +s: S, +h: P(cf, cp, rfold(~Cf, ~S, ~step, cf, x, s))) -> Bo.True(rand(~Cp, ~r, ~p, cp, x)):
   match x:
     case RTree.nil{}:
       {==}
@@ -452,7 +453,7 @@ def rfold_to_and(
       href(cf, cp, k, s, h)
     case RTree.two{+a, +b}:
       +sb = rfold(~Cf, ~S, ~step, cf, b, s)
-      Vt.and_i(rand(~Cp, ~r, ~p, cp, a), rand(~Cp, ~r, ~p, cp, b),
+      K.and.i(rand(~Cp, ~r, ~p, cp, a), rand(~Cp, ~r, ~p, cp, b),
         rfold_to_and(~Cf, ~Cp, ~S, ~r, ~step, ~p, ~P, ~hback, ~Yes, ~href, hy, cf, cp, a, sb, h),
         rfold_to_and(~Cf, ~Cp, ~S, ~r, ~step, ~p, ~P, ~hback, ~Yes, ~href, hy, cf, cp, b, s, rfold_back(~Cf, ~Cp, ~S, ~step, ~P, ~hback, cf, cp, a, sb, h)))
     case RTree.tri{+a, +b, +c0}:
@@ -467,9 +468,9 @@ def rfold_to_and(
 def rand2_imp(
   ~C1: Data, ~C2: Data, ~Cq: Data, ~E: Data, ~W: C1 -> C2 -> Cq -> E -> Data, ~r1: Bool, ~r2: Bool, ~rq: Bool,
   ~p1: @+c: C1 -> @+k: Ctx.Name() -> Bool, ~p2: @+c: C2 -> @+k: Ctx.Name() -> Bool, ~q: @+c: Cq -> @+k: Ctx.Name() -> Bool,
-  ~Yes: Bool -> Data, ~href: @+c1: C1 -> @+c2: C2 -> @+cq: Cq -> @+e: E -> @+w: W(c1, c2, cq, e) -> @+k: Ctx.Name() -> @+h1: {p1(c1, k) == True{} : Bool} -> @+h2: {p2(c2, k) == True{} : Bool} -> Yes(q(cq, k)),
-  +hy: {Yes == (b => {b == True{} : Bool}) : Bool -> Data}, +c1: C1, +c2: C2, +cq: Cq, +e: E, +w: W(c1, c2, cq, e), x: RTree, +h1: {rand(~C1, ~r1, ~p1, c1, x) == True{} : Bool}, +h2: {rand(~C2, ~r2, ~p2, c2, x) == True{} : Bool}) ->
-  {rand(~Cq, ~rq, ~q, cq, x) == True{} : Bool}:
+  ~Yes: Bool -> Data, ~href: @+c1: C1 -> @+c2: C2 -> @+cq: Cq -> @+e: E -> @+w: W(c1, c2, cq, e) -> @+k: Ctx.Name() -> @+h1: Bo.True(p1(c1, k)) -> @+h2: Bo.True(p2(c2, k)) -> Yes(q(cq, k)),
+  +hy: {Yes == (b => Bo.True(b)) : Bool -> Data}, +c1: C1, +c2: C2, +cq: Cq, +e: E, +w: W(c1, c2, cq, e), x: RTree, +h1: Bo.True(rand(~C1, ~r1, ~p1, c1, x)), +h2: Bo.True(rand(~C2, ~r2, ~p2, c2, x))) ->
+  Bo.True(rand(~Cq, ~rq, ~q, cq, x)):
   match x:
     case RTree.nil{}:
       {==}
@@ -477,22 +478,18 @@ def rand2_imp(
       %hy : _(q(cq, k))
       href(c1, c2, cq, e, w, k, h1, h2)
     case RTree.two{+a, +b}:
-      Vt.bg2(rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), {Bool.and(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b)) == True{} : Bool}, h1,
-        +a1 => +b1 => Vt.bg2(rand(~C2, ~r2, ~p2, c2, a), rand(~C2, ~r2, ~p2, c2, b), {Bool.and(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b)) == True{} : Bool}, h2,
-          +a2 => +b2 => Vt.and_i(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, a, a1, a2), rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, b, b1, b2))))
+      Vt.bg2(rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), Bo.True(Bool.and(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b))), h1,
+        +a1 => +b1 => Vt.bg2(rand(~C2, ~r2, ~p2, c2, a), rand(~C2, ~r2, ~p2, c2, b), Bo.True(Bool.and(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b))), h2,
+          +a2 => +b2 => K.and.i(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, a, a1, a2), rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, b, b1, b2))))
     case RTree.tri{+a, +b, +c0}:
-      Vt.bg3(r1, rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), rand(~C1, ~r1, ~p1, c1, c0), {Vt.and3(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0)) == True{} : Bool}, h1,
-        +a1 => +b1 => +d1 => Vt.bg3(r2, rand(~C2, ~r2, ~p2, c2, a), rand(~C2, ~r2, ~p2, c2, b), rand(~C2, ~r2, ~p2, c2, c0), {Vt.and3(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0)) == True{} : Bool}, h2,
+      Vt.bg3(r1, rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), rand(~C1, ~r1, ~p1, c1, c0), Bo.True(Vt.and3(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0))), h1,
+        +a1 => +b1 => +d1 => Vt.bg3(r2, rand(~C2, ~r2, ~p2, c2, a), rand(~C2, ~r2, ~p2, c2, b), rand(~C2, ~r2, ~p2, c2, c0), Bo.True(Vt.and3(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0))), h2,
           +a2 => +b2 => +d2 => Vt.and3_i(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0),
             rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, a, a1, a2),
             rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, b, b1, b2),
             rand2_imp(~C1, ~C2, ~Cq, ~E, ~W, ~r1, ~r2, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, e, w, c0, d1, d2))))
 
-def or_no_i(a: Bool, -b: Bool, ha: {a == False{} : Bool}, hb: {b == False{} : Bool}) -> {Bool.or(a, b) == False{} : Bool}:
-  %Equal.sym(Bool, a, False{}, ha) : {Bool.or(_, b) == False{} : Bool}
-  hb
-
-def or_yes(a: Bool, -b: Bool, -G: Type, h: {Bool.or(a, b) == True{} : Bool}, l: {a == True{} : Bool} -> G, r: {b == True{} : Bool} -> G) -> G:
+def or_yes(a: Bool, -b: Bool, -G: Type, h: Bo.True(Bool.or(a, b)), l: Bo.True(a) -> G, r: Bo.True(b) -> G) -> G:
   match a:
     case True{}:
       l({==})
@@ -502,9 +499,9 @@ def or_yes(a: Bool, -b: Bool, -G: Type, h: {Bool.or(a, b) == True{} : Bool}, l: 
 def rand_no_or_imp(
   ~C1: Data, ~C2: Data, ~Cq: Data, ~W: C1 -> C2 -> Cq -> Data, ~r1: Bool, ~rq: Bool,
   ~p1: @+c: C1 -> @+k: Ctx.Name() -> Bool, ~p2: @+c: C2 -> @+k: Ctx.Name() -> Bool, ~q: @+c: Cq -> @+k: Ctx.Name() -> Bool,
-  ~Yes: Bool -> Data, ~href: @+c1: C1 -> @+c2: C2 -> @+cq: Cq -> @+w: W(c1, c2, cq) -> @+k: Ctx.Name() -> @+h1: {p1(c1, k) == True{} : Bool} -> @+h2: {p2(c2, k) == False{} : Bool} -> Yes(q(cq, k)),
-  +hy: {Yes == (b => {b == True{} : Bool}) : Bool -> Data}, +c1: C1, +c2: C2, +cq: Cq, +w: W(c1, c2, cq), x: RTree, +h1: {rand(~C1, ~r1, ~p1, c1, x) == True{} : Bool}, +h2: {ror(~C2, ~p2, c2, x) == False{} : Bool}) ->
-  {rand(~Cq, ~rq, ~q, cq, x) == True{} : Bool}:
+  ~Yes: Bool -> Data, ~href: @+c1: C1 -> @+c2: C2 -> @+cq: Cq -> @+w: W(c1, c2, cq) -> @+k: Ctx.Name() -> @+h1: Bo.True(p1(c1, k)) -> @+h2: Bo.False(p2(c2, k)) -> Yes(q(cq, k)),
+  +hy: {Yes == (b => Bo.True(b)) : Bool -> Data}, +c1: C1, +c2: C2, +cq: Cq, +w: W(c1, c2, cq), x: RTree, +h1: Bo.True(rand(~C1, ~r1, ~p1, c1, x)), +h2: Bo.False(ror(~C2, ~p2, c2, x))) ->
+  Bo.True(rand(~Cq, ~rq, ~q, cq, x)):
   match x:
     case RTree.nil{}:
       {==}
@@ -512,40 +509,40 @@ def rand_no_or_imp(
       %hy : _(q(cq, k))
       href(c1, c2, cq, w, k, h1, h2)
     case RTree.two{+a, +b}:
-      Vt.bg2(rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), {Bool.and(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b)) == True{} : Bool}, h1,
-        +a1 => +b1 => Vt.and_i(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b),
-          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, a, a1, Ctx.or_no_l(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b), h2)),
-          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, b, b1, Ctx.or_no_r(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b), h2))))
+      Vt.bg2(rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), Bo.True(Bool.and(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b))), h1,
+        +a1 => +b1 => K.and.i(rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b),
+          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, a, a1, Bo.or.f.l(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b), h2)),
+          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, b, b1, Bo.or.f.r(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b), h2))))
     case RTree.tri{+a, +b, +c0}:
-      +hbc = Ctx.or_no_r(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)), h2)
-      Vt.bg3(r1, rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), rand(~C1, ~r1, ~p1, c1, c0), {Vt.and3(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0)) == True{} : Bool}, h1,
+      +hbc = Bo.or.f.r(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)), h2)
+      Vt.bg3(r1, rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), rand(~C1, ~r1, ~p1, c1, c0), Bo.True(Vt.and3(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0))), h1,
         +a1 => +b1 => +d1 => Vt.and3_i(rq, rand(~Cq, ~rq, ~q, cq, a), rand(~Cq, ~rq, ~q, cq, b), rand(~Cq, ~rq, ~q, cq, c0),
-          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, a, a1, Ctx.or_no_l(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)), h2)),
-          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, b, b1, Ctx.or_no_l(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0), hbc)),
-          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, c0, d1, Ctx.or_no_r(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0), hbc))))
+          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, a, a1, Bo.or.f.l(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)), h2)),
+          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, b, b1, Bo.or.f.l(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0), hbc)),
+          rand_no_or_imp(~C1, ~C2, ~Cq, ~W, ~r1, ~rq, ~p1, ~p2, ~q, ~Yes, ~href, hy, c1, c2, cq, w, c0, d1, Bo.or.f.r(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0), hbc))))
 
 def rand_to_no_or(
   ~C1: Data, ~C2: Data, ~W: C1 -> C2 -> Data, ~r1: Bool, ~p1: @+c: C1 -> @+k: Ctx.Name() -> Bool, ~p2: @+c: C2 -> @+k: Ctx.Name() -> Bool,
-  ~href: @+c1: C1 -> @+c2: C2 -> @+w: W(c1, c2) -> @+k: Ctx.Name() -> @+h1: {p1(c1, k) == True{} : Bool} -> {p2(c2, k) == False{} : Bool},
-  +c1: C1, +c2: C2, +w: W(c1, c2), x: RTree, +h1: {rand(~C1, ~r1, ~p1, c1, x) == True{} : Bool}) -> {ror(~C2, ~p2, c2, x) == False{} : Bool}:
+  ~href: @+c1: C1 -> @+c2: C2 -> @+w: W(c1, c2) -> @+k: Ctx.Name() -> @+h1: Bo.True(p1(c1, k)) -> Bo.False(p2(c2, k)),
+  +c1: C1, +c2: C2, +w: W(c1, c2), x: RTree, +h1: Bo.True(rand(~C1, ~r1, ~p1, c1, x))) -> Bo.False(ror(~C2, ~p2, c2, x)):
   match x:
     case RTree.nil{}:
       {==}
     case RTree.ref{+k}:
       href(c1, c2, w, k, h1)
     case RTree.two{+a, +b}:
-      Vt.bg2(rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), {Bool.or(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b)) == False{} : Bool}, h1,
-        +a1 => +b1 => or_no_i(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, a, a1), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, b, b1)))
+      Vt.bg2(rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), Bo.False(Bool.or(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b))), h1,
+        +a1 => +b1 => Bo.or.f.i(ror(~C2, ~p2, c2, a), ror(~C2, ~p2, c2, b), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, a, a1), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, b, b1)))
     case RTree.tri{+a, +b, +c0}:
-      Vt.bg3(r1, rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), rand(~C1, ~r1, ~p1, c1, c0), {Bool.or(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0))) == False{} : Bool}, h1,
-        +a1 => +b1 => +d1 => or_no_i(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)),
+      Vt.bg3(r1, rand(~C1, ~r1, ~p1, c1, a), rand(~C1, ~r1, ~p1, c1, b), rand(~C1, ~r1, ~p1, c1, c0), Bo.False(Bool.or(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)))), h1,
+        +a1 => +b1 => +d1 => Bo.or.f.i(ror(~C2, ~p2, c2, a), Bool.or(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0)),
           rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, a, a1),
-          or_no_i(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, b, b1), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, c0, d1))))
+          Bo.or.f.i(ror(~C2, ~p2, c2, b), ror(~C2, ~p2, c2, c0), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, b, b1), rand_to_no_or(~C1, ~C2, ~W, ~r1, ~p1, ~p2, ~href, c1, c2, w, c0, d1))))
 
 def rand_or_yes(
   ~C1: Data, ~C2: Data, ~r1: Bool, ~p1: @+c: C1 -> @+k: Ctx.Name() -> Bool, ~p2: @+c: C2 -> @+k: Ctx.Name() -> Bool, ~G: C1 -> C2 -> Type,
-  ~href: @+c1: C1 -> @+c2: C2 -> @+k: Ctx.Name() -> @+h1: {p1(c1, k) == True{} : Bool} -> @+h2: {p2(c2, k) == True{} : Bool} -> G(c1, c2),
-  +c1: C1, +c2: C2, x: RTree, +h1: {rand(~C1, ~r1, ~p1, c1, x) == True{} : Bool}, h2: {ror(~C2, ~p2, c2, x) == True{} : Bool}) -> G(c1, c2):
+  ~href: @+c1: C1 -> @+c2: C2 -> @+k: Ctx.Name() -> @+h1: Bo.True(p1(c1, k)) -> @+h2: Bo.True(p2(c2, k)) -> G(c1, c2),
+  +c1: C1, +c2: C2, x: RTree, +h1: Bo.True(rand(~C1, ~r1, ~p1, c1, x)), h2: Bo.True(ror(~C2, ~p2, c2, x))) -> G(c1, c2):
   match x:
     case RTree.nil{}:
       K.ff(G(c1, c2), h2)

@@ -26,6 +26,7 @@ import ./code_act.bend as Ac
 import ./code_look.bend as Lo
 import ./code_two.bend as Tw
 import ./test_ent.bend as En
+import ./view_dr.bend as Vd
 
 # Pairs
 # -----
@@ -39,39 +40,14 @@ def unpair.off(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {
 
 # a pair is no function and no thunk
 def pair.open(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, h: R.Known(nd, R.Cx.env(x), env, r, Cd.Val.tup{q, y, z})) -> {R.Node.is_closure(nd) == False{} : Bool}:
-  match nd:
-    case Dr.Node.fun{+d, +f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{d, f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==})
-    case Dr.Node.pap{+j, +d, +a}:
-      Vk.map.use(D.Sym.den(R.Cx.defs(x), r, a), z => Cd.Val.pap{j, d, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==})
-    case Dr.Node.exp{+f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==})
-    case Dr.Node.any{}:
-      {==}
-    case Dr.Node.tup{_, _, _}:
-      {==}
-    case Dr.Node.row{_}:
-      {==}
-    case Dr.Node.ctor{_, _}:
-      {==}
-    case Dr.Node.norm{_}:
-      {==}
-    case Dr.Node.view{_, _}:
-      {==}
-    case Dr.Node.two{_, _, _}:
-      {==}
-    case Dr.Node.part{_, _, _}:
-      {==}
-    case Dr.Node.rest{_, _}:
-      {==}
-    case Dr.Node.tail{_, _, _}:
-      {==}
-    case Dr.Node.open{_}:
-      {==}
-    case Dr.Node.prim{_, _, _}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _}:
-      {==}
+  Vd.node.closure_or(nd, Data,
+    it => {R.Node.is_closure(it) == False{} : Bool},
+    _ => {False{} == False{} : Bool},
+    it => result => @h: R.Known(it, R.Cx.env(x), env, r, Cd.Val.tup{q, y, z}) -> result,
+    _ => h => {==}, {==},
+    +d => +f => +vs => h => Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{d, f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==}),
+    +j => +d => +a => h => Vk.map.use(D.Sym.den(R.Cx.defs(x), r, a), z => Cd.Val.pap{j, d, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==}),
+    +f => +vs => h => Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==}))(h)
 
 # The label of a pair that the optimizer knows
 # --------------------------------------------

@@ -6,6 +6,7 @@
 # number (old.stays), and one that is not has none (old.goes).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -57,7 +58,7 @@ def then.if(t: Bool, +h: Nt.Home, +i: Nt.Home, +o: G.Obj(), +p: G.Obj(), +rest: 
   {Get(Lk.Edits.members(rest, Hm.Homes.set(Lk.Member, i, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited.if(t, Lk.Edit{i, o, p}, E.Edited(rest, h)), Get(ms, h)) : Got()}:
   match t:
     case True{}:
-      +hi = O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), et))
+      +hi = O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), et))
       %hi : {Get(Lk.Edits.members(rest, Hm.Homes.set(Lk.Member, _, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, _, ms)), ms)), h) == Lk.Edit.member(p, Get(ms, h)) : Got()}
       +m = Hm.Homes.set(Lk.Member, h, Lk.Edit.member(p, Hm.Homes.get(Lk.Member, h, ms)), ms)
       Equal.trans(Got(), Get(Lk.Edits.members(rest, m), h), Get(m, h), Lk.Edit.member(p, Get(ms, h)), quiet(rest, m, h, (%Equal.sym(Nt.Home, h, i, hi) : {E.Edited(rest, _) == None{} : E.Edit()}; q)),
@@ -139,10 +140,6 @@ def zeros.last(fs: F.Fns(), +z: Lk.Func) -> {Me.Last(Zeros(fs), z) == At0(E.In(f
 def Small(+g: G.Reg()) -> Data:
   {N.fits(27n, St.Count(g)) == True{} : Bool}
 
-def le.r(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
-  %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
-  K.le.add(b, a)
-
 def count.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, ih: {Nat.is_le(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest)) == True{} : Bool}) ->
   {Nat.is_le(Lk.Maybe.count(G.Its(Lb.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
   match c:
@@ -151,7 +148,7 @@ def count.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, ih: {
     case EQ{}:
       K.le.add(Lk.Obj.count(o), St.Count(rest))
     case GT{}:
-      K.le.trans(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest), Nat.add(Lk.Obj.count(o), St.Count(rest)), ih, le.r(Lk.Obj.count(o), St.Count(rest)))
+      K.le.trans(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest), Nat.add(Lk.Obj.count(o), St.Count(rest)), ih, K.le.right(Lk.Obj.count(o), St.Count(rest)))
 
 # a home has no more functions than the program
 def count.le(g: G.Reg(), +h: Nt.Home) -> {Nat.is_le(Lk.Maybe.count(G.Get(g, h)), St.Count(g)) == True{} : Bool}:

@@ -49,7 +49,7 @@ def wds.len(ws: Sa.Wds(), i: Nat, -w: Nt.Wd, e: {Nt.Wds.get(ws, i) == Some{w} : 
       wds.len(rest, p, w, e)
 
 def ne.flip(+a: Nat, +b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(b, a) == False{} : Bool}:
-  Equal.trans(Bool, Nat.is_eq(b, a), Nat.is_eq(a, b), False{}, Sa.eq.flip(b, a), K.lt.ne(a, b, h))
+  Equal.trans(Bool, Nat.is_eq(b, a), Nat.is_eq(a, b), False{}, Q.neq.sym(b, a), K.lt.ne(a, b, h))
 
 # the local i of the code is not the local t
 def loc(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +s: Sa.Sees(p, hp, ws, m, gs, pages), +e: {Nt.Wds.get(ws, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->

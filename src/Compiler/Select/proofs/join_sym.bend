@@ -296,23 +296,12 @@ def op.hold(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +v: Fl.Val
       one.hold(Fl.Atom.val(e, x), w => Fl.Val.whole(w), g, Sl.Atoms.nth(bs, 0n), v, nth([x], e, bs, g, 0n, h), r)
 
 def on.self(o: Fl.Op) -> {Sl.Op.on(o, Sl.Op.atoms(o)) == o : Fl.Op}:
-  match o:
-    case Fl.Op.tup{_, _, _}:
-      {==}
-    case Fl.Op.con{_, _}:
-      {==}
-    case Fl.Op.whole{_}:
-      {==}
-    case Fl.Op.ctor{_, _}:
-      {==}
-    case Fl.Op.fun{_, _}:
-      {==}
-    case Fl.Op.exp{_, _}:
-      {==}
-    case Fl.Op.prim{_, _, _}:
-      {==}
-    case Fl.Op.pick{_, _, _, _, _}:
-      {==}
+  Fv.op.at.f(8n, Data, o,
+    it => {Sl.Op.on(it, Sl.Op.atoms(it)) == it : Fl.Op},
+    it => {it == it : Fl.Op},
+    _ => result => result,
+    _ => {==}, {==},
+    Unit{})
 
 def op.ext(+o: Fl.Op, +g: Fl.Val, +g2: Fl.Val, +v: Fl.Val, x: E.Ext(g, g2), r: {Fl.Op.run(o, g) == Some{v} : E.Mv()}) -> {Fl.Op.run(o, g2) == Some{v} : E.Mv()}:
   %on.self(o) : {Fl.Op.run(_, g2) == Some{v} : E.Mv()}

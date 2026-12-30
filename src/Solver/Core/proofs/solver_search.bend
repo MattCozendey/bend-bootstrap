@@ -9,6 +9,7 @@ import ../turns.bend as T
 import ../search.bend as F
 import ./solver_split.bend as Q
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The search over a page break
 # ============================
@@ -19,7 +20,7 @@ def Turns() -> Data:
   List<&2, V.Turn>
 
 def Asks() -> Data:
-  List<&2, List<&2, List<&2, Word(8n)>>>
+  List<&2, Ctx.Names()>
 
 def Proposals() -> Data:
   List<&2, Pr.Proposal>
@@ -51,7 +52,7 @@ def Act(enough: Bool, +t: V.Turn, +c: V.Compiled, need: U32, +fuel: U32) -> T.Ne
     case False{}:
       T.Next.wait{T.Compiled.with(c, T.Turn.pay(t, fuel))}
 
-def act_try(b: Bool, -t: V.Turn, -c: V.Compiled, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat, -rest: List<&2, V.Try>, -need: U32, -fuel: U32, e: {Con{V.Try{cs, goals, step}, rest} == T.Turn.left(t) : List<&2, V.Try>}) ->
+def act_try(b: Bool, -t: V.Turn, -c: V.Compiled, -cs: List<&2, Sl.Choice>, -goals: Ctx.Defs(), -step: Nat, -rest: List<&2, V.Try>, -need: U32, -fuel: U32, e: {Con{V.Try{cs, goals, step}, rest} == T.Turn.left(t) : List<&2, V.Try>}) ->
   {T.Next.pay(b, c, t, need, fuel, c2 => t2 => fuel2 => T.Next.went{T.Compiled.tried(T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(t), T.Turn.ks(t)), c2, t2, cs, goals, step, rest, V.Compiled.i(c)), fuel2}) == Act(b, t, c, need, fuel) : T.Next}:
   match b:
     case True{}:
@@ -144,7 +145,7 @@ def found_paid(c: V.Compiled, +ks: Ctx.Names(), -u: V.Turn, -w: V.Tried, eu: {T.
         T.Turns.put(turns, V.Turn{ks, Nil{}, 0, U32.inc(T.LAST()), Nil{}, Nil{}, 0, T.Best.none(), T.Best.none()}),
         Q.put_put_ks(turns, ks, u, V.Turn{ks, Nil{}, 0, U32.inc(T.LAST()), Nil{}, Nil{}, 0, T.Best.none(), T.Best.none()}, eu, {==}))
 
-def judged_paid(j: T.Judged, c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat, -rest: List<&2, V.Try>) ->
+def judged_paid(j: T.Judged, c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl.Choice>, -goals: Ctx.Defs(), -step: Nat, -rest: List<&2, V.Try>) ->
   {T.Compiled.judged(j, T.Compiled.with(c, T.Turn.pay(t, f)), T.Turn.rest(T.Turn.pay(t, f), rest), cs, goals, step) == T.Compiled.judged(j, c, T.Turn.rest(t, rest), cs, goals, step) : V.Compiled}:
   match j t:
     case T.Judged.found{world} V.Turn{+ks, filled, n, m, left, hints, paid, stay, split}:
@@ -158,7 +159,7 @@ def judged_paid(j: T.Judged, c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl
     case T.Judged.refused{new} V.Turn{+ks, filled, n, m, left, hints, paid, stay, split}:
       with_with(c, ks, V.Turn{ks, filled, n, m, left, hints, U32.add(paid, f), stay, split}, V.Turn{ks, filled, n, m, rest, List.append(&2, Sl.Hint, hints, new), 0, stay, split}, {==}, {==})
 
-def tried_paid(+x: T.Trial, +c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat, -rest: List<&2, V.Try>, +i: S.Instance) ->
+def tried_paid(+x: T.Trial, +c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl.Choice>, -goals: Ctx.Defs(), -step: Nat, -rest: List<&2, V.Try>, +i: S.Instance) ->
   {T.Compiled.tried(x, T.Compiled.with(c, T.Turn.pay(t, f)), T.Turn.pay(t, f), cs, goals, step, rest, i) == T.Compiled.tried(x, c, t, cs, goals, step, rest, i) : V.Compiled}:
   match t:
     case V.Turn{+ks, +filled, +n, +m, +left, +hints, +paid, +stay, +split}:
@@ -181,14 +182,14 @@ def keeps_if(b: Bool, c: V.Compiled, -u: V.Turn, -qs: List<&2, S.Question>) -> {
 def keeps_with(+c: V.Compiled, +u: V.Turn, -qs: List<&2, S.Question>) -> Keeps(c, T.Compiled.with(c, u), qs):
   keeps_if(Nat.is_eq(F.Compiled.found(c), F.Compiled.found(T.Compiled.with(c, u))), c, u, qs)
 
-def one_more(ts: List<&2, V.Tried>, -w: V.Tried) -> Ctx.No(Nat.is_eq(List.length(&2, V.Tried, ts), List.length(&2, V.Tried, List.append(&2, V.Tried, ts, [w])))):
+def one_more(ts: List<&2, V.Tried>, -w: V.Tried) -> Bo.False(Nat.is_eq(List.length(&2, V.Tried, ts), List.length(&2, V.Tried, List.append(&2, V.Tried, ts, [w])))):
   match ts:
     case Nil{}:
       {==}
     case Con{_, ts}:
       one_more(ts, w)
 
-def found_more(c: V.Compiled, -w: V.Tried, -ks: Ctx.Names()) -> Ctx.No(Nat.is_eq(F.Compiled.found(c), F.Compiled.found(T.Compiled.found(c, w, ks)))):
+def found_more(c: V.Compiled, -w: V.Tried, -ks: Ctx.Names()) -> Bo.False(Nat.is_eq(F.Compiled.found(c), F.Compiled.found(T.Compiled.found(c, w, ks)))):
   match c:
     case V.Compiled{_, _, _, _, _, _, more, _}:
       one_more(more, w)
@@ -197,7 +198,7 @@ def keeps_found(+c: V.Compiled, -w: V.Tried, -ks: Ctx.Names(), -qs: List<&2, S.Q
   %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c), F.Compiled.found(T.Compiled.found(c, w, ks))), False{}, found_more(c, w, ks)) : {F.Asks.now(_, T.Compiled.asks(c, qs), T.Compiled.found(c, w, ks), qs) == T.Compiled.asks(T.Compiled.found(c, w, ks), qs) : Asks()}
   {==}
 
-def keeps_judged(j: T.Judged, +c: V.Compiled, +t: V.Turn, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, -qs: List<&2, S.Question>) -> Keeps(c, T.Compiled.judged(j, c, t, cs, goals, step), qs):
+def keeps_judged(j: T.Judged, +c: V.Compiled, +t: V.Turn, +cs: List<&2, Sl.Choice>, +goals: Ctx.Defs(), +step: Nat, -qs: List<&2, S.Question>) -> Keeps(c, T.Compiled.judged(j, c, t, cs, goals, step), qs):
   match j:
     case T.Judged.found{world}:
       keeps_found(c, world, T.Turn.ks(t), qs)
@@ -233,7 +234,7 @@ def give_ks(kept: Bool, t: V.Turn, -ps: Proposals()) -> {T.Turn.ks(T.Turn.give(k
 def get_with(c: V.Compiled, +u: V.Turn, +ks: Ctx.Names(), e: {T.Turn.ks(u) == ks : Ctx.Names()}) -> {T.Turns.get(T.Compiled.turns(T.Compiled.with(c, u)), ks) == u : V.Turn}:
   match c:
     case V.Compiled{_, _, _, _, _, _, _, +turns}:
-      Q.get_put_same(turns, u, ks, (%Equal.sym(Ctx.Names(), T.Turn.ks(u), ks, e) : Ctx.Is(V.Names.same(_, ks)); Q.same_refl(ks)))
+      Q.get_put_same(turns, u, ks, (%Equal.sym(Ctx.Names(), T.Turn.ks(u), ks, e) : Bo.True(V.Names.same(_, ks)); Q.same_refl(ks)))
 
 # what a proposer gives does the same after it
 def give_paid(+c: V.Compiled, +t: V.Turn, +f: U32, -ps: Proposals(), +e: {T.Turns.get(T.Compiled.turns(c), T.Turn.ks(t)) == t : V.Turn}) ->
@@ -265,7 +266,7 @@ def with_i(c: V.Compiled, -u: V.Turn) -> {V.Compiled.i(T.Compiled.with(c, u)) ==
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def try_paid(+c: V.Compiled, +t: V.Turn, +f: U32, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, -rest: List<&2, V.Try>) ->
+def try_paid(+c: V.Compiled, +t: V.Turn, +f: U32, +cs: List<&2, Sl.Choice>, +goals: Ctx.Defs(), +step: Nat, -rest: List<&2, V.Try>) ->
   {T.Compiled.tried(T.Compiled.trial(T.Compiled.with(c, T.Turn.pay(t, f)), V.Try{cs, goals, step}, T.Turn.filled(T.Turn.pay(t, f)), T.Turn.ks(T.Turn.pay(t, f))), T.Compiled.with(c, T.Turn.pay(t, f)), T.Turn.pay(t, f), cs, goals, step, rest, V.Compiled.i(T.Compiled.with(c, T.Turn.pay(t, f)))) ==
     T.Compiled.tried(T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(t), T.Turn.ks(t)), c, t, cs, goals, step, rest, V.Compiled.i(c)) : V.Compiled}:
   +x = T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(t), T.Turn.ks(t))

@@ -5,6 +5,7 @@
 # (step.paged). The pages of the empty program are (empty.paged).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -60,7 +61,7 @@ def layout.eq(y: Lk.Layout, z: Lk.Layout, h: {Lk.Layout.is_eq(y, z) == True{} : 
   match y z:
     case Lk.Layout{+r, +v} Lk.Layout{+s, +w}:
       +g = {h : {Bool.and(U32.is_eq(r, s), Nat.is_eq(v, w)) == True{} : Bool}}
-      %Ord.u32.eq(r, s, E.is.eq(U32.cmp(r, s), K.and.l(U32.is_eq(r, s), Nat.is_eq(v, w), g))) : {Lk.Layout{r, v} == Lk.Layout{_, w} : Lk.Layout}
+      %Ord.u32.eq(r, s, Wo.is_eq.cmp(U32.cmp(r, s), K.and.l(U32.is_eq(r, s), Nat.is_eq(v, w), g))) : {Lk.Layout{r, v} == Lk.Layout{_, w} : Lk.Layout}
       %K.eq.nat(v, w, K.and.r(U32.is_eq(r, s), Nat.is_eq(v, w), g)) : {Lk.Layout{r, v} == Lk.Layout{r, _} : Lk.Layout}
       {==}
 

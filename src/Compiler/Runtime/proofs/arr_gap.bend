@@ -22,7 +22,6 @@ import ./arr_dir.bend as Ad
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
 import ./arr_get.bend as Ag
-import ./arr_els.bend as Ae
 import ./arr_take.bend as Ak
 import ./arr_seal.bend as Ase
 import ./arr_room.bend as Ar
@@ -99,7 +98,7 @@ def next.blk(s: Nt.State, +q: Nat, +b: Nat, +t: A.Sh, +n: Nat, +p: Nat, +f: Nt.W
       +end = A.Flat.end(f)
       +wb = {Nt.Wd.adr{b} : Nt.Wd}
       +hz = {hi : Sp.Le(Nat.add(3n+Nat.mul(n, r), b), end)}
-      +in2 = {L.lin([b, end, Nat.mul(n, r)], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hz, Unit{}), {==}) : Sp.Le(3n+b, end)}
+      +in2 = {L.le.skip(3n, Nat.mul(n, r), b, end, hz) : Sp.Le(3n+b, end)}
       +in1 = {K.le.trans(2n+b, 3n+b, end, L.le.up(1n, 2n+b), in2) : Sp.Le(2n+b, end)}
       +in0 = {K.le.trans(1n+b, 2n+b, end, L.le.up(1n, 1n+b), in1) : Sp.Le(1n+b, end)}
       +zz = {K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi) : Sp.Le(z, end)}
@@ -277,7 +276,7 @@ def find.here(s: Nt.State, +q: Nat, +b: Nat, +e: Nat, +n: Nat, +g: Nat, +f: Nt.W
       +end = A.Flat.end(f)
       +wb = {Nt.Wd.adr{b} : Nt.Wd}
       +y = {2n+Nat.add(g, b) : Nat}
-      +inb = {L.lin([b, end, g], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{2n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], (hi, Unit{}), {==}) : Sp.Le(2n+b, end)}
+      +inb = {L.le.skip(2n, g, b, end, hi) : Sp.Le(2n+b, end)}
       +in0 = {K.le.trans(1n+b, 2n+b, end, L.le.up(1n, 1n+b), inb) : Sp.Le(1n+b, end)}
       +in3 = {K.le.trans(4n, 8n, end, {==}, K.le.trans(8n, b, end, low, K.le.trans(b, 1n+b, end, L.le.up(1n, b), in0))) : Sp.Le(4n, end)}
       +nb = {Ao.num.adr(b, Ft.below(b, end, c, K.le.trans(b, 1n+b, end, L.le.up(1n, b), in0))) : {Nt.Op.run(Nt.Op.span{}, wb, Nt.Wd.adr{0n}) == Some{Nt.Wd.num{b}} : Maybe<&2, Nt.Wd>}}
@@ -374,7 +373,7 @@ def find.gap(+q: Nat, +b: Nat, +ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.
       +hi = {hi0 : Sp.Le(2n+Nat.add(g, b), A.Flat.end(f))}
       +end = A.Flat.end(f)
       find.pass(q, b, y, 2n+g, ds, max, n, s, f, fs, steps, K.le.of_zero(g), {==}, bd, ih, +o => h =>
-        find.small(s, q, b, y, A.Dir.end(ds), n, g, f, fs, o, found, hf, c, lt, L.lin([b, g, end], L.P{L.C{2n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (hi, Unit{}), {==}), fn, i0, i1, small,
+        find.small(s, q, b, y, A.Dir.end(ds), n, g, f, fs, o, found, hf, c, lt, L.le.skip(2n, g, b, end, hi), fn, i0, i1, small,
           next.at(q, b, A.Gap{g}, s, f, fs, find.next(fs, found), hf, c, some, Unit{}, ((Unit{}, (i0, i1)), (low, hi))), h))
 
 def find.at(+q: Nat, +b: Nat, +ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Find.found(fs), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +fn: {Nt.Nat.fits(2n+n) == True{} : Bool}, +hf: {Nt.State.flat(s) == f : Nt.Wd},
@@ -546,7 +545,7 @@ def room.go(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f:
   +i0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{A.Dir.end(ds)}), +v: Nat, +i6: A.Is(Nt.Flat.ws(f), 6n, Nt.Wd.num{v}), +b: Nat, +g: Nat, +i2: A.Is(Nt.Flat.ws(f), 2n, Nt.Wd.num{b}), +i3: A.Is(Nt.Flat.ws(f), 3n, Nt.Wd.num{2n+Nat.add(g, b)}), +low: Sp.Le(8n, b), +hi: Sp.Le(2n+Nat.add(g, b), A.Flat.end(f)), +lt: Sp.Le(1n+g, n), +r: Nt.Res,
   goes: @+o: Nt.Res -> {r == o : Nt.Res} -> Sp.Alt(Sp.And(Sp.Le(1n+v, 2n+n), {Ar.High.run(q, n, s, fs) == o : Nt.Res}), Sp.And(Sp.Le(2n+n, v), {Find.run(q, 2n+Nat.add(g, b), A.Dir.end(ds), n, s, fs) == o : Nt.Res})), h: Roomed(ds, max, n, s, r)) -> Roomed(ds, max, n, s, Room.run(1n+q, n, s, fs)):
   +end = A.Flat.end(f)
-  +in2 = {L.lin([b, end, g], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{2n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], (hi, Unit{}), {==}) : Sp.Le(2n+b, end)}
+  +in2 = {L.le.skip(2n, g, b, end, hi) : Sp.Le(2n+b, end)}
   roomed.of(ds, max, n, s, s, r, Room.run(1n+q, n, s, fs), As.moves.refl(s), h, +o => e => room.look(s, q, n, b, 2n+Nat.add(g, b), v, A.Dir.end(ds), f, fs, o, found, hf, in8, c, fn,
     Ft.near(2n+Nat.add(n, b), end, c, far.sum(n, b, end, U32.to_nat(Sp.Ask.most()), ask, in2)), i0, i2, i3, i6, K.le.trans(1n, 8n, b, {==}, low), hi, Ar.flat.end(f, ds, max, flat),
     L.lin([n, g, b], L.P{L.C{1n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], (lt, Unit{}), {==}), goes(o, e)))

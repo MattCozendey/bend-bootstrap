@@ -17,6 +17,8 @@ import ./check_base.bend as B
 import ./check_cod.bend as Cd
 import ./check_job.bend as J
 import ./check_cx.bend as X
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The type of a second part, with the value of the first
 # ======================================================
@@ -42,7 +44,7 @@ def value_made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K0: Bk.Term, 
 
 # the value of the term a of cx, or none when K0 does not need it
 def cx_value(
-  named: Bool, -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -cs: FT.Cells(), +xs: List<&2, Bk.Term>, px: B.CxIs(c, w, cx, cs, xs),
+  named: Bool, -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -cs: FT.Cells(), +xs: Ctx.Terms(), px: B.CxIs(c, w, cx, cs, xs),
   +p: U32, +e: List<&2, U32>, +K0: Bk.Term, k: B.AtIs<c, w, named, p, e, K0>, +a: U32, +A: Bk.Term, pa: St.Is(c, w, a, A), cv: Su.Covers(A, xs)
 ) -> Cd.Tupled<c, w, m, Ch.Cx.value(named, St.st(m), cx, a), K0, J.At(A, xs)>:
   match named:
@@ -59,11 +61,11 @@ def low_inst(+l: Nat, +K0: Bk.Term, +X0: Bk.Term, +Z: Bk.Term, e: {Ev.Term.inst(
 # A let's variable
 # ----------------
 
-def is_nil(+x: U32, h: {U32.is_zero(x) == True{} : Bool}) -> {x == 0 : U32}:
+def is_nil(+x: U32, h: Bo.True(U32.is_zero(x))) -> {x == 0 : U32}:
   NO.eq.of(x, 0, h)
 
 # no step is left: there is no new row
-def flt_dead(+m: St.M, +l: U32, +a: U32, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m), S.RFL()) : S.St & U32}:
+def flt_dead(+m: St.M, +l: U32, +a: U32, e: Bo.True(U32.is_zero(St.M.left(m)))) -> {S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m), S.RFL()) : S.St & U32}:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
       %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.RFL()) : S.St & U32}
@@ -71,7 +73,7 @@ def flt_dead(+m: St.M, +l: U32, +a: U32, e: {U32.is_zero(St.M.left(m)) == True{}
 
 def flt(
   -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
-  hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Sl.Tight(A), ba: St.May<m, FT.Below(U32.to_nat(l), A)>
+  hl: Bo.True(U32.is_lt(l, 16777216)), pa: St.Is(c, w, a, A), ta: Sl.Tight(A), ba: St.May<m, FT.Below(U32.to_nat(l), A)>
 ) -> Sl.made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
   match ba:
     case St.May.yes{b}:

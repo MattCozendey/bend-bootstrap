@@ -16,6 +16,7 @@ import ../../shared/proofs/fixed.bend as Fx
 import ./nums.bend as Nu
 import ./limit.bend as Li
 import ./adds.bend as Ad
+import ../../../shared/proofs/word.bend as Wo
 
 # Small numbers
 # -------------
@@ -170,13 +171,6 @@ def eight(+n: Nat, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx) -> Ad.Adds(Em.Eight.pu
   +x = U32.from_nat(n)
   i64(U32.shrn(x, 29n), U32.shln(x, 3n), ps, vs, c, shrn.plus(x))
 
-def fit.word(ok: Bool, -w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(ok, w)) == True{} : Bool}) -> {ok == True{} : Bool}:
-  match ok:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 # a word that a code may have
 def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) == True{} : Bool}) -> Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c):
   match w:
@@ -197,7 +191,7 @@ def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) =
     case Nt.Wd.nat{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.word{+n, +w0}:
-      word(n, w0, ps, vs, c, fit.word(Nat.is_le(n, 32n), Nt.Wd.word{n, w0}, h))
+      word(n, w0, ps, vs, c, Wo.fit.some_ok(Nat.is_le(n, 32n), Nt.Wd.word{n, w0}, h))
     case Nt.Wd.u32{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.fun{+f}:

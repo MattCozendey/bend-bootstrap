@@ -26,12 +26,13 @@ import ./ops_nat.bend as Bt
 import ./uses.bend as Us
 import ./ops_view.bend as Vw
 import ./op_put.bend as OpPut
+import ../../../shared/proofs/fit.bend as Fit
 
 # With a constant
 # ---------------
 
 def num.fits(+j: Nat, h: {Nt.Wd.is_const(Nt.Wd.num{j}) == True{} : Bool}) -> {N.fits(32n, j) == True{} : Bool}:
-  Lm.fits(j, Re.fit.if(Nt.Nat.fits(j), Nt.Wd.num{j}, Nt.Wd.num{j}, La.some.fit(Nt.Wd.fit(Nt.Wd.num{j}), Nt.Wd.num{j}, {==}, h)))
+  Lm.fits(j, Fit.cond(Nt.Nat.fits(j), Nt.Wd.num{j}, Nt.Wd.num{j}, La.some.fit(Nt.Wd.fit(Nt.Wd.num{j}), Nt.Wd.num{j}, {==}, h)))
 
 def by.run(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +o: Nt.Op, +yw: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +xs: Pc.Is(),
   ih: @+y: Nt.Wd -> @ey: {x0 == Some{y} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, qs, st, y),
@@ -39,7 +40,7 @@ def by.run(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2,
   +e: {Nt.Exp.op.run(o, a, Some{yw}) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, xs, st, h, l, ps, st, w):
   match a:
     case Some{+y}:
-      +q = {Go.calc(o, y, yw, w, e) : K.P2({Nt.Op.calc(o, y, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>})}
+      +q = {Fit.calc(o, y, yw, w, e) : K.P2({Nt.Op.calc(o, y, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>})}
       Sc.seq(p, xs, st, h, l, qs, st, y, ps, st, w, ih(y, ea), hx => lx => rx => h2 => l2 => Sc.good.gets(p, qs, Con{Fg.El.w{hx, lx}, st}, h2, l2, ps, st, w, step(y, hx, lx, rx, h2, l2, K.p2.fst({Nt.Op.calc(o, y, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, q), K.p2.snd({Nt.Op.calc(o, y, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, q))))
     case None{}:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
@@ -50,7 +51,7 @@ def by.plus.of(+a: Nat, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.
   +fv = {Go.fit(v, w, e, f) : {Nt.Wd.fit(v) == Some{v} : Maybe<&2, Nt.Wd>}}
   Go.of(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, v, w, e,
     Go.one(x => y => Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{x, y}, st}, h, l, ps, v, st), hx, lx, Op.Ah(a), Op.Al(a), qx,
-      ((fv, Unit{}), Op.plus.by(p, ps, a, j, Cm.adr.fits(a, Pc.Pl.n(p), ox), fj, Lm.fits(Nat.add(j, a), Re.fit.if(Nt.Nat.fits(Nat.add(j, a)), v, v, fv)), st, h, l, r))))
+      ((fv, Unit{}), Op.plus.by(p, ps, a, j, Cm.adr.fits(a, Pc.Pl.n(p), ox), fj, Lm.fits(Nat.add(j, a), Fit.cond(Nt.Nat.fits(Nat.add(j, a)), v, v, fv)), st, h, l, r))))
 
 def by.plus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.plus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   Vw.at(15n, Nt.Wd, x, v => Nt.Op.calc(Nt.Op.plus{}, v, Nt.Wd.num{j}), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Eight.put(j, Em.Put.add(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e, {==}, +a => +ea => +ra => by.plus.of(a, j, fj, p, ps, hx, lx, st, h, l, w, r, ra, ea, f))(rx)
@@ -58,12 +59,12 @@ def by.plus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: P
 def by.minus.of(+a: Nat, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.adr{a}, hx, lx), +e: {Nt.Op.fit(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   (+ox, +qx) = rx
   +v = {Nt.Wd.adr{Nat.sub(a, j)} : Nt.Wd}
-  +tk = Go.take(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, e)
+  +tk = Fit.take(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, e)
   +e1 = {Go.it(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, tk) : {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}}
   +fv = {Go.fit(v, w, e1, f) : {Nt.Wd.fit(v) == Some{v} : Maybe<&2, Nt.Wd>}}
   Go.of(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, v, w, e1,
     Go.one(x => y => Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{x, y}, st}, h, l, ps, v, st), hx, lx, Op.Ah(a), Op.Al(a), qx,
-      ((fv, Unit{}), Op.minus.by(p, ps, a, j, Cm.adr.fits(a, Pc.Pl.n(p), ox), fj, Go.ok(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, tk), Lm.fits(Nat.sub(a, j), Re.fit.if(Nt.Nat.fits(Nat.sub(a, j)), v, v, fv)), st, h, l, r))))
+      ((fv, Unit{}), Op.minus.by(p, ps, a, j, Cm.adr.fits(a, Pc.Pl.n(p), ox), fj, Go.ok(Nat.is_le(j, a), Nt.Wd.adr{Nat.sub(a, j)}, w, tk), Lm.fits(Nat.sub(a, j), Fit.cond(Nt.Nat.fits(Nat.sub(a, j)), v, v, fv)), st, h, l, r))))
 
 def by.minus.any(x: Nt.Wd, +j: Nat, +fj: {N.fits(32n, j) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.minus{}, x, Nt.Wd.num{j}) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   Vw.at(15n, Nt.Wd, x, v => Nt.Op.calc(Nt.Op.minus{}, v, Nt.Wd.num{j}), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Eight.put(j, Em.Put.sub(ps)), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e, {==}, +a => +ea => +ra => by.minus.of(a, j, fj, p, ps, hx, lx, st, h, l, w, r, ra, ea, f))(rx)

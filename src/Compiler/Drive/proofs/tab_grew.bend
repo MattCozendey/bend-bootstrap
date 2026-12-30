@@ -68,13 +68,6 @@ def lt.no(n: Nat, hi: Nat, h: W.Le(hi, n)) -> {Nat.is_lt(n, hi) == False{} : Boo
     case 1n+m 1n+i:
       lt.no(m, i, h)
 
-def and.no(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def names.add(t: Dr.Tab, +nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, -lo: Nat, -hi: Nat) -> {Names(Dr.Tab.add(t, Dr.Ent{None{}, nd, so, up}), lo, hi) == Names(t, lo, hi) : List<&2, Dr.Sym>}:
   match t:
     case Dr.Tab{+es, +m, _}:
@@ -89,7 +82,7 @@ def names.new(t: Dr.Tab, +so: Dr.Sort, +lo: Nat, +hi: Nat, h: W.Le(hi, Dr.Tab.va
       %Equal.sym(Maybe<&2, Dr.Ent>, Tn.Tree.nat.get(~Dr.Ent, Tn.Tree.nat.add(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), m), Some{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}}, Ti.get.same(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}})) :
         {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, Dr.Ents.first.go(m, Tn.Tree.nat.add(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
       %Equal.sym(Bool, Nat.is_lt(n, hi), False{}, lt.no(n, hi, h)) : {Dr.First.if(Bool.and(Nat.is_le(lo, n), _), m, Dr.Ents.first.go(m, Tn.Tree.nat.add(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
-      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, n), False{}), False{}, and.no(Nat.is_le(lo, n))) : {Dr.First.if(_, m, Dr.Ents.first.go(m, Tn.Tree.nat.add(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
+      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, n), False{}), False{}, Wk.and.f(Nat.is_le(lo, n))) : {Dr.First.if(_, m, Dr.Ents.first.go(m, Tn.Tree.nat.add(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
       Tv.first.agree(Tn.Tree.nat.add(~Dr.Ent, es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), es, m, lo, hi, Tv.agree.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, m, Wk.le.refl(m)))
 
 def vals.new(t: Dr.Tab, -so: Dr.Sort) -> W.Le(Dr.Tab.vals(t), Dr.Tab.vals(Dr.Tab.new(t, Dr.Node.any{}, so, None{}))):

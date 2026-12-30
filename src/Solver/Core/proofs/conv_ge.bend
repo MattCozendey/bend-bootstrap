@@ -22,6 +22,8 @@ import ./eval.bend as El
 import ./conv_heads.bend as Ch
 import ./conv_start.bend as Cg
 import ./conv_run.bend as Cr
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The run of the quantities
 # =========================
@@ -33,8 +35,8 @@ import ./conv_run.bend as Cr
 
 # Q follows from both claims, or from one of them
 type Joins<-m: St.M, -all: Bool, -A: Data, -B: Data, -Q: Data> is Type:
-  Joins.both{e: {all == True{} : Bool}, i: Ca.Mays<m, A -> B -> Q>}
-  Joins.any{e: {all == False{} : Bool}, i: Ca.Mays<m, Ch.Side<A, B> -> Q>}
+  Joins.both{e: Bo.True(all), i: Ca.Mays<m, A -> B -> Q>}
+  Joins.any{e: Bo.False(all), i: Ca.Mays<m, Ch.Side<A, B> -> Q>}
 
 def joins_later(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -all: Bool, -A: Data, -B: Data, -Q: Data, j: Joins<m, all, A, B, Q>) -> Joins<m2, all, A, B, Q>:
   match j:
@@ -109,7 +111,7 @@ def is_q2(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), +
 # ------
 
 # g is the smaller one of two
-def min_left(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>, v: Mg.View2<St.Ctx.N(c), w, g, 8n, G>) -> Ged<c, w, m, Cv.Ge.min(S.Row.view(St.st(m), g), True{}, l, h), Q>:
+def min_left(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>, v: Mg.View2<St.Ctx.N(c), w, g, 8n, G>) -> Ged<c, w, m, Cv.Ge.min(S.Row.view(St.st(m), g), True{}, l, h), Q>:
   match v:
     case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +k1, +eq1}:
       %Equal.sym(S.View, S.Row.view(St.st(m), g), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, g, m1, a1, b1, c1, G, r1)) : Ged<c, w, m, Cv.Ge.min(_, True{}, l, h), Q>
@@ -118,7 +120,7 @@ def min_left(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Che
       Ged{w, m, ok, Sl.later_refl(w, m), Ge.Of.two{l, True{}, a1, h, b1, h, X1, H, Y1, H, {==}, Ca.One{pa1, Cp.most_zl(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_l(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, oh, Ca.One{pb1, Cp.most_zr(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_r(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, oh,
         Joins.both{{==}, Cp.mays_map(m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, TD.AboveD<St.Ctx.ds(c), X1, H> -> TD.AboveD<St.Ctx.ds(c), Y1, H> -> Q, i, f => p => q => f(TD.AboveD.min{X1, Y1, p, q, eq1}))}}}
 
-def side_min(-ds: List<&2, Bk.Def>, +G: Bk.Term, +H: Bk.Term, +X: Bk.Term, +Y: Bk.Term, e: {H == Bk.Term.Min{X, Y} : Bk.Term}, s: Ch.Side<TD.AboveD<ds, G, X>, TD.AboveD<ds, G, Y>>) -> TD.AboveD<ds, G, H>:
+def side_min(-ds: Ctx.Defs(), +G: Bk.Term, +H: Bk.Term, +X: Bk.Term, +Y: Bk.Term, e: {H == Bk.Term.Min{X, Y} : Bk.Term}, s: Ch.Side<TD.AboveD<ds, G, X>, TD.AboveD<ds, G, Y>>) -> TD.AboveD<ds, G, H>:
   match s:
     case Ch.Side.l{p}:
       TD.AboveD.min_a{X, Y, p, e}
@@ -126,7 +128,7 @@ def side_min(-ds: List<&2, Bk.Def>, +G: Bk.Term, +H: Bk.Term, +X: Bk.Term, +Y: B
       TD.AboveD.min_b{X, Y, p, e}
 
 # h is
-def min_right(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>, v: Mg.View2<St.Ctx.N(c), w, h, 8n, H>) -> Ged<c, w, m, Cv.Ge.min(S.Row.view(St.st(m), h), False{}, l, g), Q>:
+def min_right(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>, v: Mg.View2<St.Ctx.N(c), w, h, 8n, H>) -> Ged<c, w, m, Cv.Ge.min(S.Row.view(St.st(m), h), False{}, l, g), Q>:
   match v:
     case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +k1, +eq1}:
       %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, h, m1, a1, b1, c1, H, r1)) : Ged<c, w, m, Cv.Ge.min(_, False{}, l, g), Q>
@@ -135,12 +137,12 @@ def min_right(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Ch
       Ged{w, m, ok, Sl.later_refl(w, m), Ge.Of.two{l, False{}, g, a1, g, b1, G, X1, G, Y1, {==}, og, Ca.One{pa1, Cp.most_zl(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_l(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, og, Ca.One{pb1, Cp.most_zr(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_r(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)},
         Joins.any{{==}, Cp.mays_map(m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, Ch.Side<TD.AboveD<St.Ctx.ds(c), G, X1>, TD.AboveD<St.Ctx.ds(c), G, Y1>> -> Q, i, f => s => f(side_min(St.Ctx.ds(c), G, H, X1, Y1, eq1, s)))}}}
 
-def knd_min(+t: U32, h: {S.Ref.is(t, S.K.MIN()) == True{} : Bool}) -> {Mg.Knd(t) == 8n : Nat}:
+def knd_min(+t: U32, h: Bo.True(S.Ref.is(t, S.K.MIN()))) -> {Mg.Knd(t) == 8n : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), 8, Nq.eq.of(S.Ref.kind(t), 8, h))
 
 # it holds by the labels
 def by_label(-c: St.Ctx, -w: Mg.Rows, -G: Bk.Term, -H: Bk.Term, +g: U32, +h: U32, pg: St.Is(c, w, g, G), ph: St.Is(c, w, h, H), +q: Quans<St.Ctx.N(c)>,
-  x: Bool, +ex: {U32.is_eq(g, S.Q2()) == x : Bool}, y: Bool, +ey: {U32.is_eq(h, S.Q0()) == y : Bool}, z: Bool, +ez: {U32.is_eq(h, S.Q1()) == z : Bool}, t: {Bool.or(x, Bool.or(y, z)) == True{} : Bool}
+  x: Bool, +ex: {U32.is_eq(g, S.Q2()) == x : Bool}, y: Bool, +ey: {U32.is_eq(h, S.Q0()) == y : Bool}, z: Bool, +ez: {U32.is_eq(h, S.Q1()) == z : Bool}, t: Bo.True(Bool.or(x, Bool.or(y, z)))
 ) -> TD.AboveD<St.Ctx.ds(c), G, H>:
   match x y z:
     case True{} _ _:
@@ -164,9 +166,9 @@ def go(
 ) -> Ged<c, w, m, Cv.Ge.go(Bool.pick(Nat, x, 0n, Bool.pick(Nat, y, 1n, Bool.pick(Nat, z, 2n, 3n))), St.st(m), l, g, h), Q>:
   match x y z:
     case True{} _ _:
-      min_left(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, Q, i, Mg.Is.view(St.Ctx.N(c), w, g, G, Ca.one_p(c, w, m, l, g, G, og), 8n, knd_min(g, ex)))
+      min_left(c, w, m, ok, l, g, h, G, H, og, oh, Q, i, Mg.Is.view(St.Ctx.N(c), w, g, G, Ca.one_p(c, w, m, l, g, G, og), 8n, knd_min(g, ex)))
     case False{} True{} _:
-      min_right(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, Q, i, Mg.Is.view(St.Ctx.N(c), w, h, H, Ca.one_p(c, w, m, l, h, H, oh), 8n, knd_min(h, ey)))
+      min_right(c, w, m, ok, l, g, h, G, H, og, oh, Q, i, Mg.Is.view(St.Ctx.N(c), w, h, H, Ca.one_p(c, w, m, l, h, H, oh), 8n, knd_min(h, ey)))
     case False{} False{} True{}:
       ged_done(c, w, m, ok, Q, True{}, St.If.yes{Ca.mays_use(m, TD.AboveD<St.Ctx.ds(c), G, H>, Q, i, St.May.yes{
         by_label(c, w, G, H, g, h, Ca.one_p(c, w, m, l, g, G, og), Ca.one_p(c, w, m, l, h, H, oh), quans(c, w, m, ok), U32.is_eq(g, S.Q2()), {==}, U32.is_eq(h, S.Q0()), {==}, U32.is_eq(h, S.Q1()), {==}, ez)})})
@@ -200,7 +202,7 @@ def ask(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c
 # The run
 # -------
 
-def ged_ask(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>) -> Ged<c, w, m, Cv.Ge.ask{St.st(m), l, g, h}, Q>:
+def ged_ask(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>) -> Ged<c, w, m, Cv.Ge.ask{St.st(m), l, g, h}, Q>:
   Ged{w, m, ok, Sl.later_refl(w, m), Ge.Of.ask{l, g, h, G, H, {==}, og, oh, i}}
 
 # after the first question, whose claim is A
@@ -213,13 +215,13 @@ def next_if(
     case False{} Joins.both{e, i} _ _:
       Ar.no(Ged<c, w, m, Cv.Ge.next.if(False{}, y, St.st(m), l, g, h), Q>, e)
     case True{} Joins.both{e, i} True{} q:
-      ged_ask(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, Q, Ca.mays_app(m, A, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, i, Cr.if_true(St.May<m, A>, q)))
+      ged_ask(c, w, m, ok, l, g, h, G, H, og, oh, Q, Ca.mays_app(m, A, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, i, Cr.if_true(St.May<m, A>, q)))
     case True{} Joins.both{e, i} False{} _:
       ged_done(c, w, m, ok, Q, False{}, St.If.no{{==}})
     case False{} Joins.any{e, i} True{} q:
       ged_done(c, w, m, ok, Q, True{}, St.If.yes{Ca.mays_use(m, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>>, Q, i, Ca.may_map(m, A, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>>, Cr.if_true(St.May<m, A>, q), x => Ch.Side.l{x}))})
     case False{} Joins.any{e, i} False{} _:
-      ged_ask(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, Q, Cp.mays_map(m, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>> -> Q, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, i, f => x => f(Ch.Side.r{x})))
+      ged_ask(c, w, m, ok, l, g, h, G, H, og, oh, Q, Cp.mays_map(m, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>> -> Q, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, i, f => x => f(Ch.Side.r{x})))
 
 def next(
   +c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -A: Data, -Q: Data, +all: Bool, j: Joins<m, all, A, TD.AboveD<St.Ctx.ds(c), G, H>, Q>, -r: S.St & Bool, x: St.Said<c, w, m, r, A>
@@ -263,7 +265,7 @@ def step(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(
       %Equal.sym(Cv.Ge, k, Cv.Ge.two{St.st(m), l, all, g, h, x, y}, e) : St.Said<c, w, m, Cv.Ge.run(1n+p, _), Q>
       run_ged(c, w, m, p, ih, Cv.Ge.next(Cv.Ge.run(p, Cv.Ge.ask{St.st(m), l, g, h}), all, l, x, y), Q,
         next(c, w, m, hc, ba, l, x, y, X, Y, ox, oy, TD.AboveD<St.Ctx.ds(c), G, H>, Q, all, j, Cv.Ge.run(p, Cv.Ge.ask{St.st(m), l, g, h}),
-          run_ged(c, w, m, p, ih2, Cv.Ge.ask{St.st(m), l, g, h}, TD.AboveD<St.Ctx.ds(c), G, H>, ged_ask(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, TD.AboveD<St.Ctx.ds(c), G, H>, Ca.Mays.yes{x => x}))))
+          run_ged(c, w, m, p, ih2, Cv.Ge.ask{St.st(m), l, g, h}, TD.AboveD<St.Ctx.ds(c), G, H>, ged_ask(c, w, m, ok, l, g, h, G, H, og, oh, TD.AboveD<St.Ctx.ds(c), G, H>, Ca.Mays.yes{x => x}))))
 
 def run(n: Nat, +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, -k: Cv.Ge, -Q: Data, o: Ge.Of<c, w, m, k, Q>) -> St.Said<c, w, m, Cv.Ge.run(n, k), Q>:
   match n:

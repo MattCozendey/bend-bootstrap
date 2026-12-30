@@ -17,6 +17,7 @@ import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
 import ./few_flat.bend as F
+import ../../Code/proofs/view.bend as Cv
 
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
@@ -55,21 +56,12 @@ def Gives(o: Nv.Ops, +xs: N.Keys()) -> Data:
       K.P2(Ops.only(ops, xs), F.Atom.only(a, xs))
 
 def and.i(a: Cd.Atom, -xs: N.Keys(), -P: Data, h: F.Atom.only(a, xs), g: P) -> F.And(a, xs, P):
-  match a:
-    case Cd.Atom.lab{_}:
-      (h, g)
-    case Cd.Atom.loc{_}:
-      g
-    case Cd.Atom.rfl{}:
-      g
-    case Cd.Atom.opq{}:
-      g
-    case Cd.Atom.nil{}:
-      g
-    case Cd.Atom.glo{_}:
-      g
-    case Cd.Atom.bad{}:
-      g
+  Cv.atom.at.f(1n, Data, a,
+    it => F.And(it, xs, P),
+    _ => P,
+    it => result => @h: F.Atom.only(it, xs) -> @g: P -> result,
+    _ => h => g => g, {==},
+    _ => h => g => (h, g))(h, g)
 
 def ands.i(as: List<&2, Cd.Atom>, -xs: N.Keys(), -P: Data, h: Atoms.only(as, xs), g: P) -> F.Ands(as, xs, P):
   match as:

@@ -6,6 +6,7 @@
 # a new name makes the table one larger, and it hits an entry more.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/proof.bend as Np
@@ -41,15 +42,8 @@ def Sub(ys: Keys(), +xs: Keys()) -> Data:
     case Con{+y, rest}:
       K.P2(In(xs, y), Sub(rest, xs))
 
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def in.more(+x: Key(), +xs: Keys(), +k: Key(), h: In(xs, k)) -> In(Con{x, xs}, k):
-  or.r(Sd.Name.is_eq(x, k), has(xs, k), h)
+  Bo.or.r(Sd.Name.is_eq(x, k), has(xs, k), h)
 
 def in.first(+x: Key(), -xs: Keys()) -> In(Con{x, xs}, x):
   %Equal.sym(Bool, Sd.Name.is_eq(x, x), True{}, Np.name.refl(x)) : {Bool.or(_, has(xs, x)) == True{} : Bool}

@@ -5,6 +5,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/word.bend as W
 import ../label.bend as Lb
 import ./label_names.bend as O
 import ./label_cells.bend as La
@@ -38,21 +39,10 @@ def cmp.same(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Sd.Name.is_eq(j
   O.name.refl(k)
 
 # the two ways to compare names say the same
-def same.if(a: Bool, b: Bool, f: {a == True{} : Bool} -> {b == True{} : Bool}, g: {b == True{} : Bool} -> {a == True{} : Bool}) -> {a == b : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      Equal.sym(Bool, False{}, True{}, f({==}))
-    case False{} True{}:
-      g({==})
-    case False{} False{}:
-      {==}
-
 def same.names(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>) -> {Sd.Name.is_eq(j, k) == Cmp.is_eq(Lb.Name.cmp(k, j)) : Bool}:
-  same.if(Sd.Name.is_eq(j, k), Cmp.is_eq(Lb.Name.cmp(k, j)),
+  Boo.same(Sd.Name.is_eq(j, k), Cmp.is_eq(Lb.Name.cmp(k, j)),
     h => Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Lb.Name.cmp(k, j), EQ{}, cmp.same(j, k, h)),
-    h => (%O.name.eq(k, j, La.is.eq(Lb.Name.cmp(k, j), h)) : {Sd.Name.is_eq(_, k) == True{} : Bool}; Np.name.refl(k)))
+    h => (%O.name.eq(k, j, W.is_eq.cmp(Lb.Name.cmp(k, j), h)) : {Sd.Name.is_eq(_, k) == True{} : Bool}; Np.name.refl(k)))
 
 def Skip(here: Bool, n: Nat) -> Nat:
   match here:

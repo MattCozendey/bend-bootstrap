@@ -26,13 +26,6 @@ def lt.zero.ff(u: Nat, hf: {Nat.is_lt(u, 0n) == True{} : Bool}) -> {False{} == T
     case 0n h0: h0
     case 1n+_ h0: h0
 
-def lt.succ.ne(u: Nat, p: Nat, hlt: {Nat.is_lt(u, 1n+p) == True{} : Bool}, hne: {Nat.is_eq(u, p) == False{} : Bool}) -> {Nat.is_lt(u, p) == True{} : Bool}:
-  match u p hlt hne:
-    case 0n 0n _ hf: K.ff({False{} == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hf))
-    case 0n 1n+_ _ _: {==}
-    case 1n+u0 0n hf _: K.ff({False{} == True{} : Bool}, lt.zero.ff(u0, hf))
-    case 1n+u0 1n+p0 h0 h1: lt.succ.ne(u0, p0, h0, h1)
-
 def rt.ok.get.step(-PF: @+f: Nt.Fn -> Data, b: Bool, +u: Nat, +p: Nat,
   eb: {Nat.is_eq(u, p) == b : Bool},
   hp: PF(Nt.Fn.rt{p}), hlt: {Nat.is_lt(u, 1n+p) == True{} : Bool},
@@ -42,7 +35,7 @@ def rt.ok.get.step(-PF: @+f: Nt.Fn -> Data, b: Bool, +u: Nat, +p: Nat,
       %Equal.sym(Nat, u, p, K.eq.nat(u, p, heq)) : PF(Nt.Fn.rt{_})
       hp
     case False{} hne:
-      ih(lt.succ.ne(u, p, hlt, hne))
+      ih(K.lt.before(u, p, hlt, hne))
 
 def rt.ok.get(-PF: @+f: Nt.Fn -> Data, n: Nat, +u: Nat, h: RtOk(PF, n), hlt: {Nat.is_lt(u, n) == True{} : Bool}) -> PF(Nt.Fn.rt{u}):
   match n h hlt:

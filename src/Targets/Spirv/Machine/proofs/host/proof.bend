@@ -1,7 +1,6 @@
 import Base
 import ../../../../shared/outcome.bend as Oc
 import ../../../../../Shared/proofs/kit.bend as K
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/shared/syntax.bend as Sx
@@ -39,7 +38,7 @@ def less(m: Nat) -> L.Le(Nat.mul(K.pred(m), 71n), Nat.mul(m, 71n)):
     case 0n:
       {==}
     case 1n++p:
-      Dv.le.right(71n, Nat.mul(p, 71n))
+      K.le.right(71n, Nat.mul(p, 71n))
 
 # c: what a turn costs; q: 71 for each lane
 def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.mul(1n+j, c)), +h3: L.Le(p, q)) ->
@@ -136,7 +135,7 @@ def ends.whole(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single()
   p2: K.P2({n == 1n+Nat.add(j, k) : Nat}, {M.Steps(k, M.Over(Some{s}, R.Later(ts, gs, xs, qs), most), most) == M.Cfg.end{o} : M.Cfg})) -> {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Oc.Outcome}:
   match p1 p2:
     case Tuple{+a, +run} Tuple{+d, +e}:
-      ends.next(n, words, g, most, o, j, k, (%Equal.sym(Nat, n, 1n+Nat.add(j, k), d) : L.Le(1n+k, _); Dv.le.right(j, k)), Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), f,
+      ends.next(n, words, g, most, o, j, k, (%Equal.sym(Nat, n, 1n+Nat.add(j, k), d) : L.Le(1n+k, _); K.le.right(j, k)), Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), f,
         (%d : L.Le(Lw.Bound(_, g), f); enough), ih, R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, M.Cfg.end{o}, one, a, run, e))
 
 def ends.at(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +o: Oc.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, g), f), ih: Ih(n, words, g, most, o),
@@ -296,7 +295,7 @@ def early.run(+f: Nat, +g: Nat, +h: Sv.Spirv.Host, +code: List<&2, U32>, +order:
 
 def Lw.early(words, groups, most, code, order, turns, grows, ins, k, f, o, few, some, e):
   early.run(f, Lw.Bound(k, groups), Lw.Host(words, groups, most), code, order, turns, grows, ins, o,
-    Lw.ends(words, groups, most, code, order, turns, grows, ins, k, Nat.add(f, Lw.Bound(k, groups)), o, few, some, e, Dv.le.right(f, Lw.Bound(k, groups))))
+    Lw.ends(words, groups, most, code, order, turns, grows, ins, k, Nat.add(f, Lw.Bound(k, groups)), o, few, some, e, K.le.right(f, Lw.Bound(k, groups))))
 
 def Lw.goes_on(words, groups, most, code, order, turns, grows, ins, f, vs, m, b, r, few, some, e):
   run.is(f, Lw.Host(words, groups, most), code, order, turns, grows, ins, Oc.Outcome.not_done{},

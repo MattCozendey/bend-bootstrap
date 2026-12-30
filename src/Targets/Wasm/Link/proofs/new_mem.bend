@@ -9,7 +9,6 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
 import ../../shared/proofs/access.bend as A
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/frag.bend as Fg
 import ./nums.bend as Nu
 import ./rel.bend as Re
@@ -56,7 +55,7 @@ def put.past(us: Sa.Wds(), +a: Nat, +i: Nat, +j: Nat, +m: Sa.Wds(), +w: Nt.Wd, +
       {==}
     case Con{+x, +rest}:
       Equal.trans(Sa.Wds(), Nt.Wds.set(Put(rest, a, 1n+i, Nt.Wds.set(m, j, w)), Nat.add(i, a), x), Nt.Wds.set(Nt.Wds.set(Put(rest, a, 1n+i, m), j, w), Nat.add(i, a), x), Nt.Wds.set(Nt.Wds.set(Put(rest, a, 1n+i, m), Nat.add(i, a), x), j, w),
-        Equal.cong(Sa.Wds(), Sa.Wds(), y => Nt.Wds.set(y, Nat.add(i, a), x), Put(rest, a, 1n+i, Nt.Wds.set(m, j, w)), Nt.Wds.set(Put(rest, a, 1n+i, m), j, w), put.past(rest, a, 1n+i, j, m, w, K.lt.le.lt(j, Nat.add(i, a), 1n+Nat.add(i, a), l, K.lt.weak(Nat.add(i, a), 1n+Nat.add(i, a), Sa.next(Nat.add(i, a)))))),
+        Equal.cong(Sa.Wds(), Sa.Wds(), y => Nt.Wds.set(y, Nat.add(i, a), x), Put(rest, a, 1n+i, Nt.Wds.set(m, j, w)), Nt.Wds.set(Put(rest, a, 1n+i, m), j, w), put.past(rest, a, 1n+i, j, m, w, K.lt.le.lt(j, Nat.add(i, a), 1n+Nat.add(i, a), l, K.lt.weak(Nat.add(i, a), 1n+Nat.add(i, a), K.lt.next(Nat.add(i, a)))))),
         set.swap(Put(rest, a, 1n+i, m), j, Nat.add(i, a), w, x, K.lt.ne(j, Nat.add(i, a), l)))
 
 def put.native(us: Sa.Wds(), +a: Nat, +i: Nat, +m: Sa.Wds()) -> {Nt.Mem.put(us, m, Nat.add(i, a)) == Put(us, a, i, m) : Sa.Wds()}:
@@ -65,7 +64,7 @@ def put.native(us: Sa.Wds(), +a: Nat, +i: Nat, +m: Sa.Wds()) -> {Nt.Mem.put(us, 
       {==}
     case Con{+w, +rest}:
       Equal.trans(Sa.Wds(), Nt.Mem.put(rest, Nt.Wds.set(m, Nat.add(i, a), w), 1n+Nat.add(i, a)), Put(rest, a, 1n+i, Nt.Wds.set(m, Nat.add(i, a), w)), Nt.Wds.set(Put(rest, a, 1n+i, m), Nat.add(i, a), w),
-        put.native(rest, a, 1n+i, Nt.Wds.set(m, Nat.add(i, a), w)), put.past(rest, a, 1n+i, Nat.add(i, a), m, w, Sa.next(Nat.add(i, a))))
+        put.native(rest, a, 1n+i, Nt.Wds.set(m, Nat.add(i, a), w)), put.past(rest, a, 1n+i, Nat.add(i, a), m, w, K.lt.next(Nat.add(i, a))))
 
 # The words of the expressions
 # ----------------------------
@@ -93,7 +92,7 @@ def bound.next(+k: Nat, +i: Nat, +a: Nat, +b: Nat, h: {Nat.is_le(1n+Nat.add(k, N
   h
 
 def bound.has(+k: Nat, +i: Nat, +a: Nat, +pages: Nat, h: {Nat.is_le(1n+Nat.add(k, Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}) -> A.Has(pages, Nat.add(i, a)):
-  K.lt.le.lt(Nat.add(i, a), 1n+Nat.add(k, Nat.add(i, a)), A.Pages.words(pages), K.le.lt(Nat.add(i, a), 1n+Nat.add(k, Nat.add(i, a)), Co.add.r(k, Nat.add(i, a))), h)
+  K.lt.le.lt(Nat.add(i, a), 1n+Nat.add(k, Nat.add(i, a)), A.Pages.words(pages), K.le.lt(Nat.add(i, a), 1n+Nat.add(k, Nat.add(i, a)), K.le.right(k, Nat.add(i, a))), h)
 
 def put.one(+w: Nt.Wd, +hi: U32, +lo: U32, +a: Nat, +i: Nat, +pages: Nat, +m: Sa.Wds(), +mem: Mm.Wasm.Bytes(), -n: Nu.Nums, +few: A.Few(pages), +has: A.Has(pages, Nat.add(i, a)), ri: Re.Is(n, w, hi, lo), r: K.P2(Sa.InMem(m, 0n, pages), Sa.Mems(m, 0n, mem, n))) ->
   K.P2(Sa.InMem(Nt.Wds.set(m, Nat.add(i, a), w), 0n, pages), Sa.Mems(Nt.Wds.set(m, Nat.add(i, a), w), 0n, A.Mem.set(Nat.add(a, i), mem, H.W64(hi, lo)), n)):

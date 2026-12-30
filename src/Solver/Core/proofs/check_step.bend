@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
@@ -18,6 +19,7 @@ import ./check_base.bend as B
 import ./check_cod.bend as Cd
 import ./check_job.bend as J
 import ./check_rules.bend as R
+import ./ctx.bend as Ctx
 
 # What the steps share
 # ====================
@@ -69,7 +71,7 @@ def is_qs(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, ba: Sl.Base<c>)
 
 # a type that needs no value
 def closed_ty(-c: St.Ctx, -w: Mg.Rows, -t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), h: Sl.Tight(T), e: {T == J.At(T, Nil{}) : Bk.Term}) -> B.Valued<c, w, t, Nil{}, T>:
-  B.Valued{T, Nil{}, pt, Unit{}, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}), e}
+  B.Valued{T, Nil{}, pt, Unit{}, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : Bo.True(Nat.is_le(_, 0n)); {==}), e}
 
 def ty_t1(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, ba: Sl.Base<c>) -> B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>:
   closed_ty(c, w, S.T1(), Th.Term.T1(), is_t1(c, w, m, ok, ba), {==}, {==})
@@ -84,13 +86,13 @@ def ty_qs(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, ba: Sl.Base<c>)
 # -----------------
 
 # what holds of T in cx, and what is to follow when its type is found
-type ToInfer<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -T: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type ToInfer<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: Ctx.Terms(), -T: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   ToInfer{
     px: B.CxIs(c, w, cx, cs, xs), cv: Su.Covers(T, xs), so: St.May<m, J.Soft<c, cs, J.At(T, xs), Bk.Term.Rfl{}>>,
     back: J.FinT(c, w, m, cs, J.At(T, xs), Q)}
 
 # or when it has the type y
-type ToCheck<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -y: Ch.Ex, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -T: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type ToCheck<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -y: Ch.Ex, -cs: FT.Cells(), -xs: Ctx.Terms(), -T: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   ToCheck{
     px: B.CxIs(c, w, cx, cs, xs), cv: Su.Covers(T, xs), py: B.ExIs(c, w, y, Y), so: St.May<m, J.Soft<c, cs, J.At(T, xs), Y>>,
     back: J.Fin(w, m, J.Holds(c, cs, J.At(T, xs), Y), Q)}
@@ -133,16 +135,16 @@ def any_row(+m: St.M, +t: U32) -> AnyRow<m, t>:
 # Below a level, and the values that are there
 # --------------------------------------------
 
-def len(xs: List<&2, Bk.Term>) -> Nat:
+def len(xs: Ctx.Terms()) -> Nat:
   List.length(&2, Bk.Term, xs)
 
 # the body F with the value x
-def low_body(+F: Bk.Term, +x: Bk.Term, +xs: List<&2, Bk.Term>, +l: Nat, hF: FT.Below(l, Ev.Term.subst(F, xs, 1n)), hx: FT.Below(1n+l, x)) -> FT.Below(1n+l, J.At(F, Con{x, xs})):
+def low_body(+F: Bk.Term, +x: Bk.Term, +xs: Ctx.Terms(), +l: Nat, hF: FT.Below(l, Ev.Term.subst(F, xs, 1n)), hx: FT.Below(1n+l, x)) -> FT.Below(1n+l, J.At(F, Con{x, xs})):
   %Equal.sym(Bk.Term, J.At(F, Con{x, xs}), Ev.Term.inst(Ev.Term.subst(F, xs, 1n), x), R.body_is(F, x, xs)) : FT.Below(1n+l, _)
   Fr.below_inst(Ev.Term.subst(F, xs, 1n), x, 1n+l, FT.below_more(l, Ev.Term.subst(F, xs, 1n), hF), hx)
 
 # the soft facts under a new variable of the type D
-def soft_bind(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +D: Bk.Term, +F: Bk.Term, +Y: Bk.Term, g: FT.Good(St.Ctx.ds(c), cs), bD: FT.Below(FT.Cells.len(cs), D), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bY: FT.Below(1n+FT.Cells.len(cs), Y)) ->
+def soft_bind(+c: St.Ctx, +cs: FT.Cells(), +xs: Ctx.Terms(), +D: Bk.Term, +F: Bk.Term, +Y: Bk.Term, g: FT.Good(St.Ctx.ds(c), cs), bD: FT.Below(FT.Cells.len(cs), D), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bY: FT.Below(1n+FT.Cells.len(cs), Y)) ->
   J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y>:
   J.Soft{FT.good_free(St.Ctx.ds(c), cs, FT.Cells.len(cs), {==}, D, bD, g), low_body(F, Fr.Term.free(FT.Cells.len(cs)), xs, FT.Cells.len(cs), bF, Fr.below_free(FT.Cells.len(cs))), bY}
 
@@ -188,7 +190,7 @@ def kindof_low(q: Bk.Quan, -G: Bk.Term, -l: Nat, h: FT.Below(l, G)) -> FT.Below(
 # ------------
 
 def infer_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), +T: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: ToInfer<c, w, m, cx, cs, xs, T, Q>
 ) -> ToInfer<c, w2, m2, cx, cs, xs, T, Q>:
   match u:
@@ -196,7 +198,7 @@ def infer_later(
       ToInfer{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T, xs), Bk.Term.Rfl{}>, la, so), J.fint_later(c, w, m, w2, m2, la, cs, J.At(T, xs), Q, back)}
 
 def check_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: ToCheck<c, w, m, cx, y, cs, xs, T, Y, Q>
 ) -> ToCheck<c, w2, m2, cx, y, cs, xs, T, Y, Q>:
   match u:
@@ -204,20 +206,13 @@ def check_later(
       ToCheck{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, B.ex_later(c, w, m, w2, m2, la, y, Y, py), Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T, xs), Y>, la, so),
         J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, J.At(T, xs), Y), Q, back)}
 
-def not_not(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.ft({False{} == True{} : Bool}, h)
-
 # a step that goes on has room for one binder more
-def not_deep(b: Bool, +cx: Ch.Cx, h: {Bool.or(b, Ch.Cx.is_deep(cx)) == False{} : Bool}) -> {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}:
+def not_deep(b: Bool, +cx: Ch.Cx, h: Bo.False(Bool.or(b, Ch.Cx.is_deep(cx)))) -> Bo.True(U32.is_lt(Ch.Cx.l(cx), S.LEVELS())):
   match b:
     case True{}:
-      K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, h)
+      K.ft(Bo.True(U32.is_lt(Ch.Cx.l(cx), S.LEVELS())), h)
     case False{}:
-      not_not(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
+      Bo.not.f(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
 
 # An answer of yes or no
 # ----------------------

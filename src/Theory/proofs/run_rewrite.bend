@@ -181,8 +181,30 @@ def canon_tup(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Bo
     case TupAt{+A, +B, pa, pb, +cT}: canon_tup.is(ds, book, live, q, a, b, w, T, A, B, pa, pb, cT, lq, pw, vw, c, VF.is_tup(ds, book, live, w, q, A, B, at_conv(ds, w, T, Bk.Term.Sig{q, A, B}, pw, cT), vw), iha, ihb)
 
 # a value that converts with a plain term of its type is that term (Lean: readback)
+def canon.goal(z: Bk.Term, b: Bool) -> Type:
+  @+ds0: List<&2, Bk.Def> -> @+bk0: Cl.Defs.Typed(ds0, ds0) -> @+lv0: {Cl.Book.is_live(ds0) == True{} : Bool} -> @+h0: {b == True{} : Bool} -> Canon(ds0, z)
+
+def canon.on_pair(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
+  iha: canon.goal(a, Sv.Term.is_plain(a)), ihb: canon.goal(b, Sv.Term.is_plain(b))) ->
+  canon.goal(Bk.Term.Tup{q, a, b}, Sv.Term.is_plain(Bk.Term.Tup{q, a, b})):
+  +ds0 => +bk0 => +lv0 => +h0 => (w => T => pu => pw => vw => c => canon_tup(ds0, bk0, lv0, q, a, b, w, T, K.and.l(Ev.Quan.live(q), Sv.Term.is_plain(a), K.and.l(Ev.Quan.live(q) && Sv.Term.is_plain(a), Sv.Term.is_plain(b), h0)), pw, vw, c, tup_at(ds0, T, q, a, b, RG.gen(ds0, Nil{}, Bk.Term.Tup{q, a, b}, T, pu, T, {==})), iha(ds0, bk0, lv0, K.and.r(Ev.Quan.live(q), Sv.Term.is_plain(a), K.and.l(Ev.Quan.live(q) && Sv.Term.is_plain(a), Sv.Term.is_plain(b), h0))), ihb(ds0, bk0, lv0, K.and.r(Ev.Quan.live(q) && Sv.Term.is_plain(a), Sv.Term.is_plain(b), h0))))
+
+def canon.on_other(+z: Bk.Term) -> canon.goal(z, False{}):
+  +ds0 => _ => _ => +h0 => K.ff(Canon(ds0, z), h0)
+
+def canon.on_lab(+k: List<&2, Word(8n)>) -> canon.goal(Bk.Term.Lab{k}, True{}):
+  +ds0 => +bk0 => +lv0 => _ => (w => T => pu => pw => vw => c => canon_lab(ds0, bk0, lv0, k, w, T, pw, vw, c, lab_at(ds0, T, k, RG.gen(ds0, Nil{}, Bk.Term.Lab{k}, T, pu, T, {==}))))
+
+def canon.on_rfl(u: Unit) -> canon.goal(Bk.Term.Rfl{}, True{}):
+  +ds0 => +bk0 => +lv0 => _ => (w => T => pu => pw => vw => c => canon_rfl(ds0, bk0, lv0, w, T, pw, vw, rfl_at(ds0, T, RG.gen(ds0, Nil{}, Bk.Term.Rfl{}, T, pu, T, {==}))))
+
 def canon(+u: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +hu: {Sv.Term.is_plain(u) == True{} : Bool}) -> Canon(ds, u):
-  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{}, ~z => b => (@+ds0: List<&2, Bk.Def> -> @+bk0: Cl.Defs.Typed(ds0, ds0) -> @+lv0: {Cl.Book.is_live(ds0) == True{} : Bool} -> @+h0: {b == True{} : Bool} -> Canon(ds0, z)), ~+z => +ds0 => _ => _ => +h0 => K.ff(Canon(ds0, z), h0), ~{==}, ~+q => +a => +b => iha => ihb => +ds0 => +bk0 => +lv0 => +h0 => (w => T => pu => pw => vw => c => canon_tup(ds0, bk0, lv0, q, a, b, w, T, K.and.l(Ev.Quan.live(q), Sv.Term.is_plain(a), K.and.l(Ev.Quan.live(q) && Sv.Term.is_plain(a), Sv.Term.is_plain(b), h0)), pw, vw, c, tup_at(ds0, T, q, a, b, RG.gen(ds0, Nil{}, Bk.Term.Tup{q, a, b}, T, pu, T, {==})), iha(ds0, bk0, lv0, K.and.r(Ev.Quan.live(q), Sv.Term.is_plain(a), K.and.l(Ev.Quan.live(q) && Sv.Term.is_plain(a), Sv.Term.is_plain(b), h0))), ihb(ds0, bk0, lv0, K.and.r(Ev.Quan.live(q) && Sv.Term.is_plain(a), Sv.Term.is_plain(b), h0)))), ~+k => +ds0 => +bk0 => +lv0 => _ => (w => T => pu => pw => vw => c => canon_lab(ds0, bk0, lv0, k, w, T, pw, vw, c, lab_at(ds0, T, k, RG.gen(ds0, Nil{}, Bk.Term.Lab{k}, T, pu, T, {==})))), ~+ds0 => +bk0 => +lv0 => _ => (w => T => pu => pw => vw => c => canon_rfl(ds0, bk0, lv0, w, T, pw, vw, rfl_at(ds0, T, RG.gen(ds0, Nil{}, Bk.Term.Rfl{}, T, pu, T, {==})))), u)(ds, book, live, hu)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~Vt.term.no_data, ~canon.goal,
+    ~canon.on_other,
+    ~{==},
+    ~canon.on_pair,
+    ~canon.on_lab,
+    ~canon.on_rfl, u)(ds, book, live, hu)
 
 # A term that is closed under n binders once v is put in is closed under one more
 # --------------------------------------------------------------------------------
@@ -199,8 +221,7 @@ def open_shut.var(+v: Bk.Term, +k: Nat, +d: Nat, +i: Nat, w: MS.Tri<i, k>, h: {T
 
 def open_shut(+t: Bk.Term, +v: Bk.Term, +k: Nat, +d: Nat, +h: {Th.Term.is_closed(Ev.Term.subst(t, Con{v, Nil{}}, k), Nat.add(k, d)) == True{} : Bool}) -> {Th.Term.is_closed(t, 1n+Nat.add(k, d)) == True{} : Bool}:
   Vt.term.bool_imp(~K.P2(Bk.Term, Nat), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add, ~(x => k0 => u => Th.Term.is_closed(Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, Nat, x), Nil{}}, k0), Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(x => k0 => u => Th.Term.is_closed(u, 1n+Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(x => k0 => i => Th.Term.is_closed(Ev.Term.lift(Con{K.p2.fst(Bk.Term, Nat, x), Nil{}}, k0, i), Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(x => k0 => i => Nat.is_lt(i, 1n+Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(+x => _ => +k0 => +i => +h0 =>
-      %Equal.sym(Bool, Th.Term.is_closed(Ev.Term.lift(Con{K.p2.fst(Bk.Term, Nat, x), Nil{}}, k0, i), Nat.add(k0, K.p2.snd(Bk.Term, Nat, x))), True{}, h0) : {Nat.is_lt(i, 1n+Nat.add(k0, K.p2.snd(Bk.Term, Nat, x))) == _ : Bool}
-      open_shut.var(K.p2.fst(Bk.Term, Nat, x), k0, K.p2.snd(Bk.Term, Nat, x), i, MS.Tri.of(i, k0), h0)), ~(_ => _ => _ => _ => _ => {==}), t, (v, d), Unit{}, k, h, {==}, {==})
+      open_shut.var(K.p2.fst(Bk.Term, Nat, x), k0, K.p2.snd(Bk.Term, Nat, x), i, MS.Tri.of(i, k0), h0)), ~(_ => _ => _ => _ => h => h), t, (v, d), Unit{}, k, h, {==}, {==})
 
 # A typed term is closed under its context
 # ----------------------------------------

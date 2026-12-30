@@ -11,6 +11,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Targets/Wasm/Emit/impl.bend as Em
@@ -20,7 +21,6 @@ import ../../../Targets/Wasm/Link/proofs/out.bend as Ot
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Targets/shared/proofs/walk_homes.bend as H
 import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as O
 import ../impl.bend as En
 import ../../../Shared/proofs/bools.bend as Boo
@@ -177,7 +177,7 @@ def names.if(hit: Bool, +j: Nt.Home, -rest: List<&2, Nt.Home>, -o: Ob.Obj, +h: N
   next: Boo.True(Bp.Homes.has(rest, h)) -> Boo.True(En.Obj.names(o, h))) -> Boo.True(En.Obj.names(o, h)):
   match hit:
     case True{}:
-      %H.home.eq(j, h, e) : Boo.True(En.Obj.names(o, _))
+      %Same.home.eq(j, h, e) : Boo.True(En.Obj.names(o, _))
       a
     case False{}:
       next(has)

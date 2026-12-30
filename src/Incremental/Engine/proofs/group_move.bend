@@ -5,6 +5,7 @@
 # of its defs, the engine keeps their entries, with all objects (entry.stays).
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -109,8 +110,8 @@ def redo.other(js: Names(), +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Boo
       +d = Nm.Trie.get(Bk.Def, j, ds)
       +e = Nm.Trie.get(Bk.Def, j, es)
       +i = Eg.Iface.of(d, fd, sg, ds)
-      redo.other(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(j, i, e, d, ss, same, r), k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n),
-        if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), i, u => Bool.and(same, Eg.Small.same(e, d, ss))), j, i, r, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n), o))
+      redo.other(rest, es, ds, fd, same, sg, ss, Eg.Ifaces.step(j, i, e, d, ss, same, r), k, Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n),
+        if.other(Eg.Iface.same(Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)), i, u => Bool.and(same, Eg.Small.same(e, d, ss))), j, i, r, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(rest, k), n), o))
 
 def changed.far(js: Names(), +m: Mv.Move, +st: Eg.Engine, f: Gr.Far(js, Ag.Again(m, st))) -> Gr.Far(js, Eg.Ifaces.changed(Ag.Redone(m, st))):
   match js:
@@ -222,13 +223,6 @@ def out.miss(c: Maybe<&2, Wk.Out<Ob.Obj>>, +h: Op.Ops(), +n: Op.Seed, +ks: Names
     case None{}:
       {==}
 
-def or.no(a: Bool, b: Bool, h: {a == False{} : Bool}, g: {b == False{} : Bool}) -> {Bool.or(a, b) == False{} : Bool}:
-  match a:
-    case False{}:
-      g
-    case True{}:
-      h
-
 # no object of the def k comes from a name of cs
 def entry.miss(e: Maybe<&2, Co.Entry<Ob.Obj>>, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), +cl: Gr.Closed(ks, ks, Eg.Engine.defs(Op.run(h, n))), +k: List<&2, Word(8n)>, +i: St.In(ks, k), +cs: Co.Picked, +g: St.Good(cs), +f: Gr.Far(ks, Eg.Picked.names(cs)), +ee: {Ag.Entry.at(Op.run(h, n), k) == e : Maybe<&2, Co.Entry<Ob.Obj>>}) -> {Eg.Entry.hit(e, cs) == False{} : Bool}:
   match e:
@@ -236,8 +230,8 @@ def entry.miss(e: Maybe<&2, Co.Entry<Ob.Obj>>, +h: Op.Ops(), +n: Op.Seed, +ks: N
       {==}
     case Some{Co.Entry{+js, +c, +v, +t}}:
       +en = {Some{Co.Entry{js, c, v, t}} : Maybe<&2, Co.Entry<Ob.Obj>>}
-      or.no(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs),
-        or.no(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs),
+      Bo.or.f.i(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs),
+        Bo.or.f.i(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs),
           out.miss(c, h, n, ks, cl, k, i, Nt.Side.call{}, cs, g, f, (%Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Op.run(h, n), k), en, ee) : {Eg.Entry.out(_, Nt.Side.call{}) == c : Maybe<&2, Wk.Out<Ob.Obj>>}; {==})),
           out.miss(v, h, n, ks, cl, k, i, Nt.Side.value{}, cs, g, f, (%Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Op.run(h, n), k), en, ee) : {Eg.Entry.out(_, Nt.Side.value{}) == v : Maybe<&2, Wk.Out<Ob.Obj>>}; {==}))),
         out.miss(t, h, n, ks, cl, k, i, Nt.Side.tree{}, cs, g, f, (%Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Op.run(h, n), k), en, ee) : {Eg.Entry.out(_, Nt.Side.tree{}) == t : Maybe<&2, Wk.Out<Ob.Obj>>}; {==})))

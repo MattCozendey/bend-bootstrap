@@ -6,6 +6,7 @@
 # of the runtime waits for it.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -32,14 +33,13 @@ import ./step_enter.bend as En
 import ./step_ret.bend as Re
 import ./step_wait.bend as Wa
 # the laws of other packages that the proofs use are filled in these files
-import ./val_den.bend as Vd
 import ./val_view.bend as Vv
 
 # Data
 # ----
 
 def lt.more(+n: Nat, +m: Nat, +j: Nat, h: R.True(Nat.is_lt(n, m))) -> R.True(Nat.is_lt(n, 1n+Nat.add(m, j))):
-  Rk.lt.le(n, m, 1n+Nat.add(m, j), h, W.le.s(m, Nat.add(m, j), W.le.to(m, Nat.add(j, m), Nat.add(m, j), W.le.more(j, m), W.add.comm(j, m))))
+  Rk.lt.le(n, m, 1n+Nat.add(m, j), h, W.le.s(m, Nat.add(m, j), W.le.to(m, Nat.add(j, m), Nat.add(m, j), W.le.more(j, m), Kt.add.comm(j, m))))
 
 def ends.more(+x: R.Cx, +n: Nat, +m: Nat, +u: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_lt(n, m)),
   h: Sigma<&2, &2, Nat, j => R.P2({R.Cx.at(x, 1n+Nat.add(m, j)) == Cd.Step.ret(u, kf) : Cd.Step}, R.Held(x, 1n+Nat.add(m, j), 4n, R.Hands(u, kf)))>) -> N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)):

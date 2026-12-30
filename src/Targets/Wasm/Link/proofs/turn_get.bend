@@ -30,6 +30,7 @@ import ./sim_load.bend as Sl
 import ./turn_put.bend as Tp
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../shared/proofs/fit.bend as Fit
 
 # Rooms
 # -----
@@ -233,7 +234,7 @@ def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.
   +q = {read.if(Nt.Mem.has_bytes(a, k, p), Nt.Mem.bytes(k, 0n, a, m, p), bs, e) : K.P2({Nt.Mem.has_bytes(a, k, p) == True{} : Bool}, {Nt.Mem.bytes(k, 0n, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>})}
   +has = {K.p2.fst({Nt.Mem.has_bytes(a, k, p) == True{} : Bool}, {Nt.Mem.bytes(k, 0n, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>}, q) : {Nt.Mem.has_bytes(a, k, p) == True{} : Bool}}
   +ha = {has.fits(a, k, p, has) : {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}}
-  +hk = {Lm.fits(k, K.and.r(Nt.Nat.fits8(a), Nt.Nat.fits(k), Re.fit.if(Nt.Nat.fits8(a) && Nt.Nat.fits(k), Nt.Wd.slot{a, k}, Nt.Wd.slot{a, k}, fi))) : {N.fits(32n, k) == True{} : Bool}}
+  +hk = {Lm.fits(k, K.and.r(Nt.Nat.fits8(a), Nt.Nat.fits(k), Fit.cond(Nt.Nat.fits8(a) && Nt.Nat.fits(k), Nt.Wd.slot{a, k}, Nt.Wd.slot{a, k}, fi))) : {N.fits(32n, k) == True{} : Bool}}
   +ea = {Equal.trans(U32, H.lo(A.Mem.word(0n, mem)), Re.Lw(n, Nt.Wd.slot{a, k}), x, e2, Ps.eight(a, ha)) : {H.lo(A.Mem.word(0n, mem)) == x : U32}}
   +ek = {e1 : {H.hi(A.Mem.word(0n, mem)) == y : U32}}
   +h0 = {page(m, p, h2, (%Equal.sym(Nt.Wd, Nt.Mem.get(m, 0n), Nt.Wd.slot{a, k}, eg) : {is_slot(_) == True{} : Bool}; {==} : {is_slot(Nt.Mem.get(m, 0n)) == True{} : Bool})) : A.Has(p, 0n)}

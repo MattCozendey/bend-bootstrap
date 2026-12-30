@@ -6,6 +6,7 @@
 # linker finds for it (parts.where).
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
@@ -457,7 +458,7 @@ def slots.frees(ss: L.Slots(), k: Nat, +n: Nat, +r: Ns(), lt: {Nat.is_lt(k, N.Le
       K.lt.zero({False{} == True{} : Bool}, j, lt)
     case Con{Lk.Slot.free{}, +rest} 0n:
       %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Bool.or(U32.is_eq(N.U(_), N.U(n)), S.Frees(rest, N.U(1n+n), N.U(_))) == True{} : Bool}
-      %Equal.sym(Bool, U32.is_eq(N.U(n), N.U(n)), True{}, S.u32.refl(N.U(n))) : {Bool.or(_, S.Frees(rest, N.U(1n+n), N.U(n))) == True{} : Bool}
+      %Equal.sym(Bool, U32.is_eq(N.U(n), N.U(n)), True{}, Qo.eq.same(N.U(n))) : {Bool.or(_, S.Frees(rest, N.U(1n+n), N.U(n))) == True{} : Bool}
       {==}
     case Con{Lk.Slot.fn{Lk.Func{_, +i, +v, _, _, _, _, +d}}, +rest} 0n:
       empty.not({S.Frees(rest, N.U(1n+n), N.U(Nat.add(n, 0n))) == True{} : Bool}, i, v, d, Equal.sym(Maybe<&2, Nb.Slot>, Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.empty{}}, g))

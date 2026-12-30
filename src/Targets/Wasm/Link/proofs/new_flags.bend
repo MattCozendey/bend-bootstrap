@@ -4,6 +4,7 @@
 # flags: the code Em.Flags.put finds whether the words of a new cell are Data.
 
 import Base
+import ../../../../Shared/proofs/bools.bend as Bo
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -41,13 +42,6 @@ def and.true(b: Bool) -> {b == Bool.and(b, True{}) : Bool}:
     case False{}:
       {==}
 
-def and.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def first(ws: Sa.Wds(), d: Nt.Wd) -> Nt.Wd:
   match ws:
     case Con{w, _}:
@@ -75,7 +69,7 @@ def both(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, +w: Nt.Wd, +vs: Sa.Wds(), 
 # the word w is on the stack, after the flag so far. qs: the code after it
 def next(+w: Nt.Wd, +hx: U32, +lx: U32, +fw: {Nt.Wd.is_flagged(w) == True{} : Bool}, +b0: Bool, +c: Bool, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +md: Nu.Made(n), ri: Re.Is(n, w, hx, lx), ih: @+b: Bool -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{Nl.Flag(b), 0}, st}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b, c)), 0}, st})) ->
   Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.and(qs), Con{Fg.El.w{hx, lx}, Con{Fg.El.w{Nl.Flag(b0), 0}, st}}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Bool.and(Nt.Wd.is_data(w), c))), 0}, st}):
-  %and.assoc(b0, Nt.Wd.is_data(w), c) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.and(qs), Con{Fg.El.w{hx, lx}, Con{Fg.El.w{Nl.Flag(b0), 0}, st}}, h, l, ps, Con{Fg.El.w{Nl.Flag(_), 0}, st})
+  %Bo.and.assoc(b0, Nt.Wd.is_data(w), c) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.and(qs), Con{Fg.El.w{hx, lx}, Con{Fg.El.w{Nl.Flag(b0), 0}, st}}, h, l, ps, Con{Fg.El.w{Nl.Flag(_), 0}, st})
   +b1 = Bool.and(b0, Nt.Wd.is_data(w))
   +ex = {Nl.flag.and(b0, w, hx, Nl.word.flag(w, n, hx, lx, md, ri, fw)) : {U32.and(Nl.Flag(b0), hx) == Nl.Flag(b1) : U32}}
   +el = {Equal.trans(U32, U32.and(0, lx), U32.and(lx, 0), 0, Nl.u32.and.comm(0, lx), H.u32.and.zero(lx)) : {U32.and(0, lx) == 0 : U32}}
@@ -108,7 +102,7 @@ def local(+w: Nt.Wd, +k: Nat, +b0: Bool, +c: Bool, +fx: Ex.Wasm.Fixed, +o: Ms.Ou
   (+l2, to) = q4
   Pc.then.of(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.get(U32.from_nat(k), Em.Put.and(qs)), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, Em.Put.and(qs), Con{Fg.El.w{hx, lx}, Con{Fg.El.w{Nl.Flag(b0), 0}, st}}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Bool.and(Nt.Wd.is_data(w), c))), 0}, st}, to, next(w, hx, lx, fw, b0, c, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, ps, st, h2, l2, rd, md, ri, ih))
 
-def stored.of(+w: Nt.Wd, +hi: U32, +lo: U32, +i: Nat, +a: Nat, +j: U32, +b0: Bool, +c: Bool, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +md: Nu.Made(n), +ri: Re.Is(n, w, hi, lo),
+def stored.of(+w: Nt.Wd, +hi: U32, +lo: U32, +i: Nat, +j: U32, +b0: Bool, +c: Bool, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +md: Nu.Made(n), +ri: Re.Is(n, w, hi, lo),
   +fw: {Nt.Wd.is_flagged(w) == True{} : Bool}, ih: @+b: Bool -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{Nl.Flag(b), 0}, st}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b, c)), 0}, st}), q: Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.get(j, Em.Put.wrap(Con{Em.Instr.load{Ar.Off(i)}, Em.Put.and(qs)})), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, Em.Put.and(qs), Con{Fg.El.w{hi, lo}, Con{Fg.El.w{Nl.Flag(b0), 0}, st}})) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.get(j, Em.Put.wrap(Con{Em.Instr.load{Ar.Off(i)}, Em.Put.and(qs)})), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Bool.and(Nt.Wd.is_data(w), c))), 0}, st}):
   (+h2, q1) = q
   (+l2, to) = q1
@@ -116,7 +110,7 @@ def stored.of(+w: Nt.Wd, +hi: U32, +lo: U32, +i: Nat, +a: Nat, +j: U32, +b0: Boo
 
 def stored(+w: Nt.Wd, +hi: U32, +lo: U32, +i: Nat, +a: Nat, +j: U32, +b0: Bool, +c: Bool, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +has: A.Has(pages, Nat.add(a, i)), +ew: {Ms.Mem.word(Nat.add(a, i), mem) == H.W64(hi, lo) : Word(64n)}, +md: Nu.Made(n), +ri: Re.Is(n, w, hi, lo),
   +fw: {Nt.Wd.is_flagged(w) == True{} : Bool}, ih: @+b: Bool -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{Nl.Flag(b), 0}, st}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b, c)), 0}, st})) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.get(j, Em.Put.wrap(Con{Em.Instr.load{Ar.Off(i)}, Em.Put.and(qs)})), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Bool.and(Nt.Wd.is_data(w), c))), 0}, st}):
-  stored.of(w, hi, lo, i, a, j, b0, c, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, ps, st, h, l, rd, md, ri, fw, ih, read(hi, lo, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, Em.Put.and(qs), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, rd, at, ap, few, has, ew))
+  stored.of(w, hi, lo, i, j, b0, c, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, ps, st, h, l, rd, md, ri, fw, ih, read(hi, lo, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, Em.Put.and(qs), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, rd, at, ap, few, has, ew))
 
 # one word: Emit knows it, or it is in a local, or in the new cell
 def one(e: Nt.Exp, +er: List<&2, Nt.Exp>, +ur: Sa.Wds(), +w: Nt.Wd, +hi: U32, +lo: U32, +b0: Bool, +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), +has: A.Has(pages, Nat.add(a, i)), +ri: Re.Is(n, w, hi, lo), +ew: {Ms.Mem.word(Nat.add(a, i), mem) == H.W64(hi, lo) : Word(64n)}, +fw: {Nt.Wd.is_flagged(w) == True{} : Bool},

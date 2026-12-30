@@ -4,6 +4,7 @@
 # The instructions that only check a value.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
@@ -64,7 +65,7 @@ def all.ok(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, 
 # --------------------
 
 def not.false(b: Bool, -c: Bool, e: {Bool.and(b, Bool.not(c)) == False{} : Bool}, h: {c == False{} : Bool}) -> {b == False{} : Bool}:
-  Equal.trans(Bool, b, Bool.and(b, True{}), False{}, Equal.sym(Bool, Bool.and(b, True{}), b, Da.and.true(b)),
+  Equal.trans(Bool, b, Bool.and(b, True{}), False{}, Equal.sym(Bool, Bool.and(b, True{}), b, Kt.and.t(b)),
     (%h : {Bool.and(b, Bool.not(_)) == False{} : Bool}; e : {Bool.and(b, Bool.not(False{})) == False{} : Bool}))
 
 # K goes on when the value is Data (b), or is stuck

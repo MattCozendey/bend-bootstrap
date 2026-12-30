@@ -17,7 +17,6 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../shared/proofs/access.bend as A
 import ../../../../Compiler/Native/proofs/limits.bend as Lm
 import ../../shared/proofs/code.bend as C
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/step.bend as S
 import ../../shared/proofs/run.bend as R
 import ../../shared/proofs/memstep.bend as Ms
@@ -116,7 +115,7 @@ def grow.yes(+x: En.Run, +oks0: List<&2, Bool>, +rest: List<&2, Bool>, f: Nt.Wd 
       Li.locs(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv),
       Li.regs(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv),
       Li.mems(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv),
-      Wr.within.grown(En.Run.m(x), p, Nat.add(c, p), En.Run.max(x), En.Run.mem(x), En.Run.n(x), Li.in(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv), Co.add.r(c, p)),
+      Wr.within.grown(En.Run.m(x), p, Nat.add(c, p), En.Run.max(x), En.Run.mem(x), En.Run.n(x), Li.in(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv), K.le.right(c, p)),
       e2, Li.fixed(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv),
       Li.shape(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), En.Run.mem(x), En.Run.m(x), En.Run.gs(x), p, En.Run.max(x), lv)),
     pre, ih(Nt.Wd.num{p}, Nat.add(c, p), rest))

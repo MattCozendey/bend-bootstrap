@@ -27,6 +27,8 @@ import ./run_step_ends.bend as En
 import ./run_step_op.bend as Op
 import ./run_step_bind.bend as Bi
 import ./run_step_tests.bend as Te
+import ../../Flow/proofs/view.bend as Fv
+import ../../Code/proofs/view.bend as Cv
 
 # Labels
 # ------
@@ -72,54 +74,20 @@ def labs(u: Fl.Val, +E: D.Env, +y: Cd.Val, +d: R.Is(D.Val.den(E, u), y)) -> Labs
       (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.con{a, b}), Fo.kind(Fl.Val.con{a, b}, E, y, d))))
 
 def flow.none(u: Fl.Val, -k: List<&2, Word(8n)>, -hc: Fl.Code, -mc: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, h: {is_lab(Fo.flow.form(u)) == False{} : Bool}) -> {Fl.Step.mat(u, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step}:
-  match u:
-    case Fl.Val.lab{+j}:
-      Tk.ft({Fl.Step.mat(Fl.Val.lab{j}, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step}, h)
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
+  Fv.val.at.f(0n, Data, u,
+    it => {Fl.Step.mat(it, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step},
+    _ => {Fl.Step.stuck{} == Fl.Step.stuck{} : Fl.Step},
+    it => result => @h: {is_lab(Fo.flow.form(it)) == False{} : Bool} -> result,
+    _ => h => {==}, {==},
+    +j => h => Tk.ft({Fl.Step.mat(Fl.Val.lab{j}, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step}, h))(h)
 
 def k.none(y: Cd.Val, -k: List<&2, Word(8n)>, -h1: Cd.Code, -m1: Cd.Code, -xs: Cd.Val, -kf: List<&2, Cd.Frame>, h: {is_lab(Fo.form(y)) == False{} : Bool}) -> {Cd.Step.mat(y, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}:
-  match y:
-    case Cd.Val.lab{+j}:
-      Tk.ft({Cd.Step.mat(Cd.Val.lab{j}, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f(0n, Data, y,
+    it => {Cd.Step.mat(it, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step},
+    _ => {Cd.Step.stuck{} == Cd.Step.stuck{} : Cd.Step},
+    it => result => @h: {is_lab(Fo.form(it)) == False{} : Bool} -> result,
+    _ => h => {==}, {==},
+    +j => h => Tk.ft({Cd.Step.mat(Cd.Val.lab{j}, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}, h))(h)
 
 def mat.step(+a: Fl.Atom, +k: List<&2, Word(8n)>, -hc: Fl.Code, -mc: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -bs: List<&2, Fl.Block>, +u: Fl.Val, +e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) ->
   {Fl.State.step(bs, Fl.State{Fl.Code.mat{a, k, hc, mc}, env, fs}) == Fl.Step.mat(u, k, hc, mc, env, fs) : Fl.Step}:
@@ -154,7 +122,7 @@ def next.of(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h1: Cd.Cod
       Bi.here.next(m1, ls, n, g, x, n0, env, fs, m, sk, xs, kf, l, e, (%eb : {Cd.State.step(R.Cx.defs(x), sk) == Cd.Step.pick(_, h1, m1, xs, kf) : Cd.Step}; st), i, s, b0)
 
 # the block has the label j at run time
-def mat.lab(b: Bool, -F: Type, facts: F, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +t: Nat, +j: List<&2, Word(8n)>, +p: Fs.Prog, +x: R.Cx, -ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, -n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +eb: {Sd.Name.is_eq(j, k) == b : Bool},
+def mat.lab(b: Bool, -F: Type, facts: F, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +t: Nat, +j: List<&2, Word(8n)>, +p: Fs.Prog, +x: R.Cx, -ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, -n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +eb: {Sd.Name.is_eq(j, k) == b : Bool},
   fl: @+bs: List<&2, Fl.Block> -> {Fl.State.step(bs, Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.mat(Fl.Val.lab{j}, k, hc, mc, env, fs) : Fl.Step},
   hr: R.Data.if(b, C.Here(h1, ls, n, g, x, n0, env, fs), C.Here(m1, ls, n, g, x, n0, env, fs)),
   kh: @facts: F -> @here: C.Here(h1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{hc, env, fs}),
@@ -176,7 +144,7 @@ def mat.val(-F: Type, facts: F, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Cod
   km: @facts: F -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch => cm => Fl.Code.mat{Fl.Atom.loc{t}, k, ch, cm}), env, fs}):
   match h:
     case Tuple{True{}, Tuple{+j, Tuple{+eu, +ey}}}:
-      mat.lab(Sd.Name.is_eq(j, k), F, facts, a, k, h1, m1, hc, mc, t, j, p, x, ls, n, g, n0, q, env, fs, {==}, bs => (%eu : {Fl.State.step(bs, Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.mat(_, k, hc, mc, env, fs) : Fl.Step}; mat.step(Fl.Atom.loc{t}, k, hc, mc, env, fs, bs, u, e2, tu)),
+      mat.lab(Sd.Name.is_eq(j, k), F, facts, k, h1, m1, hc, mc, t, j, p, x, ls, n, g, n0, q, env, fs, {==}, bs => (%eu : {Fl.State.step(bs, Fl.State{Fl.Code.mat{Fl.Atom.loc{t}, k, hc, mc}, env, fs}) == Fl.Step.mat(_, k, hc, mc, env, fs) : Fl.Step}; mat.step(Fl.Atom.loc{t}, k, hc, mc, env, fs, bs, u, e2, tu)),
         next.of(Sd.Name.is_eq(j, k), j, k, h1, m1, ls, n, g, x, n0, env, fs, m, Cd.State{Cd.Code.mat{a, k, h1, m1}, xs, kf}, xs, kf, l, e, i, s, b0, {==}, (%ey : {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.mat{a, k, h1, m1}, xs, kf}) == Cd.Step.mat(_, k, h1, m1, xs, kf) : Cd.Step}; st)), kh, km)
     case Tuple{False{}, Tuple{eu, ey}}:
       +stk = {Sk.stuck.now(x, m, Cd.State{Cd.Code.mat{a, k, h1, m1}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.mat{a, k, h1, m1}, xs, kf}), Cd.Step.mat(y, k, h1, m1, xs, kf), Cd.Step.stuck{}, st, k.none(y, k, h1, m1, xs, kf, ey))) : R.Stuck(x)}

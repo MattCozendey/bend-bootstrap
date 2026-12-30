@@ -693,34 +693,16 @@ def caps.count.le(xs: List<&2, By.Know>) -> Le(By.Caps.count(xs), List.length(&2
     case Con{By.Know.nil{}, +rest}: K.le.succ(By.Caps.count(rest), List.length(&2, By.Know, rest), caps.count.le(rest))
     case Con{By.Know.imm{}, +rest}: K.le.succ(By.Caps.count(rest), List.length(&2, By.Know, rest), caps.count.le(rest))
 
-def mul.zero(a: Nat) -> {Nat.mul(a, 0n) == 0n : Nat}:
-  match a:
-    case 0n: {==}
-    case 1n+p: mul.zero(p)
-
-def mul.succ(a: Nat, +b: Nat) -> {Nat.mul(a, 1n+b) == Nat.add(a, Nat.mul(a, b)) : Nat}:
-  match a:
-    case 0n: {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(b, Nat.mul(p, 1n+b)), Nat.add(p, Nat.add(b, Nat.mul(p, b))),
-        Equal.trans(Nat, Nat.add(b, Nat.mul(p, 1n+b)), Nat.add(b, Nat.add(p, Nat.mul(p, b))), Nat.add(p, Nat.add(b, Nat.mul(p, b))),
-          Equal.cong(Nat, Nat, x => Nat.add(b, x), Nat.mul(p, 1n+b), Nat.add(p, Nat.mul(p, b)), mul.succ(p, b)),
-          Equal.trans(Nat, Nat.add(b, Nat.add(p, Nat.mul(p, b))), Nat.add(Nat.add(b, p), Nat.mul(p, b)), Nat.add(p, Nat.add(b, Nat.mul(p, b))),
-            Equal.sym(Nat, Nat.add(Nat.add(b, p), Nat.mul(p, b)), Nat.add(b, Nat.add(p, Nat.mul(p, b))), K.add.assoc(b, p, Nat.mul(p, b))),
-            Equal.trans(Nat, Nat.add(Nat.add(b, p), Nat.mul(p, b)), Nat.add(Nat.add(p, b), Nat.mul(p, b)), Nat.add(p, Nat.add(b, Nat.mul(p, b))),
-              Equal.cong(Nat, Nat, x => Nat.add(x, Nat.mul(p, b)), Nat.add(b, p), Nat.add(p, b), K.add.comm(b, p)),
-              K.add.assoc(p, b, Nat.mul(p, b))))))
-
 def args.cost.ge(as: List<&2, Cd.Atom>, +fenv: Fa.Env(), +kn: List<&2, By.Know>, +r: Nat, +hr: Le(1n, r), +he: EnvMatch(fenv, kn)) ->
   Le(Nat.mul(Nat.add(9n, Nat.mul(3n, r)), List.length(&2, Cd.Atom, as)), By.Args.cost(as, kn, r)):
   match as:
     case Nil{}:
       +m = Nat.add(9n, Nat.mul(3n, r))
-      %Equal.sym(Nat, Nat.mul(m, 0n), 0n, mul.zero(m)) : Le(_, 0n)
+      %Equal.sym(Nat, Nat.mul(m, 0n), 0n, Li.mul.zero(m)) : Le(_, 0n)
       {==}
     case Con{+a, +rest}:
       +m = Nat.add(9n, Nat.mul(3n, r))
-      %Equal.sym(Nat, Nat.mul(m, 1n+List.length(&2, Cd.Atom, rest)), Nat.add(m, Nat.mul(m, List.length(&2, Cd.Atom, rest))), mul.succ(m, List.length(&2, Cd.Atom, rest))) :
+      %Equal.sym(Nat, Nat.mul(m, 1n+List.length(&2, Cd.Atom, rest)), Nat.add(m, Nat.mul(m, List.length(&2, Cd.Atom, rest))), Li.mul.succ(m, List.length(&2, Cd.Atom, rest))) :
         Le(_, By.Args.cost(Con{a, rest}, kn, r))
       Li.lin([Nat.mul(m, List.length(&2, Cd.Atom, rest)), By.Atom.price(a, kn, r), By.Args.cost(rest, kn, r), r],
         [Li.Hy{1n, Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}],
@@ -797,5 +779,3 @@ def open.cost.ge(+r: Nat, +o: Nat, k: By.Know, +late: Bool, -costf: By.Know -> B
     case By.Know.imm{} _: open.cost.sixteen(r, o, late, costf, csub, ecsub)
     case By.Know.list{k1, k2} e:
       Empty.absurd(Le(Nat.add(Nat.add(12n, Nat.mul(4n, r)), csub), costf(k1, k2, late)), e)
-
-

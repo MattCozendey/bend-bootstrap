@@ -73,14 +73,14 @@ def alt.low(+j: Nat, +s: Nat, +n: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(N
     case Inl{l}:
       Inl{l}
     case Inr{l}:
-      Inr{L.lin([n, s, j], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (l, Unit{}), {==})}
+      Inr{L.le.skip(0n, n, Nat.add(n, s), j, L.le.regroup(n, n, s, j, l))}
 
 def alt.high(+j: Nat, +s: Nat, +n: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nat.add(n, n), s), j))) -> Sp.Alt(Sp.Le(1n+j, Nat.add(n, s)), Sp.Le(Nat.add(n, Nat.add(n, s)), j)):
   match h:
     case Inl{l}:
-      Inl{L.lin([j, n, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], (l, Unit{}), {==})}
+      Inl{L.tr(1n+j, s, Nat.add(n, s), l, L.le.up(n, s))}
     case Inr{l}:
-      Inr{L.lin([n, s, j], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (l, Unit{}), {==})}
+      Inr{L.le.regroup(n, n, s, j, l)}
 
 # an element that is none of these
 def tree.other(+t: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.Row()>, +j: Nat, +e: A.Row(), +h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nt.Flat.size(k), s), j))) -> {A.Els.tree(t, k, s, A.Els.set(es, j, e)) == A.Els.tree(t, k, s, es) : Sp.Tree}:
@@ -242,8 +242,8 @@ def tree.cut(+t: A.Sh, k: Nat, +n: Nat, +s: Nat, +es: List<&2, A.Row()>, +i: Nat
       +m = Nt.Flat.size(p)
       +le2 = {(%size.succ(p) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
       node.eq(A.Els.tree(t, p, i, Els.cut(n, s, es)), A.Els.tree(t, p, Nat.add(m, i), Els.cut(n, s, es)), A.Els.tree(t, p, Nat.add(i, s), es), A.Els.tree(t, p, Nat.add(m, Nat.add(i, s)), es),
-        tree.cut(t, p, n, s, es, i, L.lin([m, i, n], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le2, Unit{}), {==})),
-        (%K.add.assoc(m, i, s) : {A.Els.tree(t, p, Nat.add(m, i), Els.cut(n, s, es)) == A.Els.tree(t, p, _, es) : Sp.Tree}; tree.cut(t, p, n, s, es, Nat.add(m, i), L.lin([m, i, n], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le2, Unit{}), {==}))))
+        tree.cut(t, p, n, s, es, i, L.le.skip(0n, m, Nat.add(m, i), n, L.le.regroup(m, m, i, n, le2))),
+        (%K.add.assoc(m, i, s) : {A.Els.tree(t, p, Nat.add(m, i), Els.cut(n, s, es)) == A.Els.tree(t, p, _, es) : Sp.Tree}; tree.cut(t, p, n, s, es, Nat.add(m, i), L.le.regroup(m, m, i, n, le2))))
 
 # the tree of 2^k times v
 def Tree.all(k: Nat, +v: Sp.Tree) -> Sp.Tree:
@@ -261,7 +261,7 @@ def tree.all(+t: A.Sh, k: Nat, +n: Nat, +v: List<&2, Nt.Wd>, +i: Nat, +le: Sp.Le
       +m = Nt.Flat.size(p)
       +le2 = {(%size.succ(p) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
       node.eq(A.Els.tree(t, p, i, Els.all(n, v)), A.Els.tree(t, p, Nat.add(m, i), Els.all(n, v)), Tree.all(p, A.Row.tree(t, v)), Tree.all(p, A.Row.tree(t, v)),
-        tree.all(t, p, n, v, i, L.lin([m, i, n], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le2, Unit{}), {==})), tree.all(t, p, n, v, Nat.add(m, i), L.lin([m, i, n], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le2, Unit{}), {==})))
+        tree.all(t, p, n, v, i, L.le.skip(0n, m, Nat.add(m, i), n, L.le.regroup(m, m, i, n, le2))), tree.all(t, p, n, v, Nat.add(m, i), L.le.regroup(m, m, i, n, le2)))
 
 # the two parts of a list
 def tree.low(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +i: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), i), A.Els.len(xs))) -> {A.Els.tree(t, k, i, Els.app(xs, ys)) == A.Els.tree(t, k, i, xs) : Sp.Tree}:
@@ -273,7 +273,7 @@ def tree.low(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +
       +n = A.Els.len(xs)
       +le2 = {(%size.succ(p) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
       node.eq(A.Els.tree(t, p, i, Els.app(xs, ys)), A.Els.tree(t, p, Nat.add(m, i), Els.app(xs, ys)), A.Els.tree(t, p, i, xs), A.Els.tree(t, p, Nat.add(m, i), xs),
-        tree.low(t, p, xs, ys, i, L.lin([m, i, n], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le2, Unit{}), {==})), tree.low(t, p, xs, ys, Nat.add(m, i), L.lin([m, i, n], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le2, Unit{}), {==})))
+        tree.low(t, p, xs, ys, i, L.le.skip(0n, m, Nat.add(m, i), n, L.le.regroup(m, m, i, n, le2))), tree.low(t, p, xs, ys, Nat.add(m, i), L.le.regroup(m, m, i, n, le2)))
 
 def tree.high(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +i: Nat) -> {A.Els.tree(t, k, Nat.add(A.Els.len(xs), i), Els.app(xs, ys)) == A.Els.tree(t, k, i, ys) : Sp.Tree}:
   match k:

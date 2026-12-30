@@ -6,6 +6,7 @@
 # most 2^16 pages, and what the exports name exists.
 
 import Base
+import ../../../../Shared/proofs/numop.bend as Qo
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/decode.bend as Dc
 import ../../Model/shared/valid.bend as Vd
@@ -378,17 +379,12 @@ def has.more(b: Bool, -m: Bool, h: {m == True{} : Bool}) -> {List.any.if(u => m,
     case False{}:
       h
 
-def u32.same(u: U32) -> {U32.is_eq(u, u) == True{} : Bool}:
-  match u:
-    case U32{+w}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, w, w), EQ{}, W.cmp.same(32n, w))
-
 def refs.has(p: Nat, +i: Nat, d: Nat, +r: List<&2, U32>, h: {Nat.is_lt(d, p) == True{} : Bool}) -> {has(Refs(p, i, r), U32.from_nat(Nat.add(d, i))) == True{} : Bool}:
   match p d:
     case 0n +d0:
       K.lt.zero({has(Refs(0n, i, r), U32.from_nat(Nat.add(d0, i))) == True{} : Bool}, d0, h)
     case 1n++q 0n:
-      Equal.cong(Bool, Bool, b => List.any.if(u => has(Refs(q, 1n+i, r), U32.from_nat(i)), b), U32.is_eq(U32.from_nat(i), U32.from_nat(i)), True{}, u32.same(U32.from_nat(i)))
+      Equal.cong(Bool, Bool, b => List.any.if(u => has(Refs(q, 1n+i, r), U32.from_nat(i)), b), U32.is_eq(U32.from_nat(i), U32.from_nat(i)), True{}, Qo.eq.same(U32.from_nat(i)))
     case 1n++q 1n++e:
       has.more(U32.is_eq(U32.from_nat(i), U32.from_nat(1n+Nat.add(e, i))), has(Refs(q, 1n+i, r), U32.from_nat(1n+Nat.add(e, i))),
         (%K.add.succ(e, i) : {has(Refs(q, 1n+i, r), U32.from_nat(_)) == True{} : Bool}; refs.has(q, 1n+i, e, r, h) : {has(Refs(q, 1n+i, r), U32.from_nat(1n+Nat.add(e, i))) == True{} : Bool}))

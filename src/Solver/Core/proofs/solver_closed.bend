@@ -2,16 +2,17 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../rest.bend as Y
+import ./ctx.bend as Ctx
 
 # Defs that name only what a set has
 # ==================================
 #
 # s is a set of names, and names has the ones of all defs. A name is closed when s has it, or when no def has it.
 
-def Name.is_closed(+k: List<&2, Word(8n)>, s: Nm.Trie<Bool>, names: Nm.Trie<Bool>) -> Bool:
+def Name.is_closed(+k: Ctx.Name(), s: Ctx.Marks(), names: Ctx.Marks()) -> Bool:
   Bool.or(Y.Marks.has(k, s), Bool.not(Y.Marks.has(k, names)))
 
-def Term.closed(t: Bk.Term, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) -> Bool:
+def Term.closed(t: Bk.Term, +s: Ctx.Marks(), +names: Ctx.Marks()) -> Bool:
   match t:
     case Bk.Term.Ref{k}:
       Name.is_closed(k, s, names)
@@ -44,7 +45,7 @@ def Term.closed(t: Bk.Term, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) -> Bool:
     case _:
       True{}
 
-def Defs.closed(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) -> Bool:
+def Defs.closed(ds: Ctx.Defs(), +s: Ctx.Marks(), +names: Ctx.Marks()) -> Bool:
   match ds:
     case Nil{}:
       True{}

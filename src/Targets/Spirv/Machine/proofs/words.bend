@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/proofs/bools.bend as Bo
 import ../../../../Shared/proofs/amount.bend as Am
 import ../../../../Shared/proofs/word.bend as Wd
 import ../../../../Shared/proofs/u32_group.bend as Gr
@@ -66,7 +67,6 @@ def snd(r: Word(32n) & Word(32n)) -> {U32{Pair.snd(Word(32n), Word(32n), r)} == 
   (q, w) = r
   {==}
 
-
 def quot.of(+a: Word(32n), +b: Word(32n), +h: {U32.is_zero(U32{b}) == False{} : Bool}) -> {Me.Of(I.Int.div_u(32n, a, b)) == Some{U32.div(U32{a}, U32{b})} : Maybe<&2, U32>}:
   %Equal.sym(Bool, U32.is_zero(U32{b}), False{}, h) : {Me.Of(I.Int.div_u.if(32n, _, a, b)) == Some{U32.div.if(a, U32{b}, _)} : Maybe<&2, U32>}
   %Equal.sym(Word(32n) & U32, U32.divmod.go(32n, a, U32{b}), Dv.As(32n, Sd.Word.divmod(32n, 32n, a, b)), Dv.same(32n, a, b)) :
@@ -90,12 +90,6 @@ def rest(x: U32, y: U32, h: {U32.is_zero(y) == False{} : Bool}) -> {Me.Bin.eval(
       rest.of(a, b, h)
 
 # x / 0 is 0, and x % 0 is x
-def zero.of(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.ft({False{} == True{} : Bool}, h)
 
 def zero.div(x: U32) -> {0 == U32.div(x, 0) : U32}:
   match x:
@@ -112,7 +106,7 @@ def div.if(b: Bool, +x: U32, +y: U32, h: {U32.is_ne(y, 0) == b : Bool}) -> {Bool
     case True{}:
       {==}
     case False{}:
-      %Equal.sym(U32, y, 0, No.eq.of(y, 0, zero.of(U32.is_eq(y, 0), h))) : {0 == U32.div(x, _) : U32}
+      %Equal.sym(U32, y, 0, No.eq.of(y, 0, Bo.not.f(U32.is_eq(y, 0), h))) : {0 == U32.div(x, _) : U32}
       zero.div(x)
 
 def mod.if(b: Bool, +x: U32, +y: U32, h: {U32.is_ne(y, 0) == b : Bool}) -> {Bool.pick(U32, b, U32.mod(x, Bool.pick(U32, b, y, 1)), x) == U32.mod(x, y) : U32}:
@@ -120,7 +114,7 @@ def mod.if(b: Bool, +x: U32, +y: U32, h: {U32.is_ne(y, 0) == b : Bool}) -> {Bool
     case True{}:
       {==}
     case False{}:
-      %Equal.sym(U32, y, 0, No.eq.of(y, 0, zero.of(U32.is_eq(y, 0), h))) : {x == U32.mod(x, _) : U32}
+      %Equal.sym(U32, y, 0, No.eq.of(y, 0, Bo.not.f(U32.is_eq(y, 0), h))) : {x == U32.mod(x, _) : U32}
       zero.mod(x)
 
 def some.zero(+y: U32) -> {U32.is_zero(One(y)) == False{} : Bool}:

@@ -6,12 +6,13 @@
 # (homes.sent), and the patches say nothing but the bytes of these functions (homes.gives).
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
+import ../../../Shared/proofs/word.bend as Wo
 import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Emit/impl.bend as Em
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_sent.bend as S
@@ -21,7 +22,7 @@ def Bodies() -> Data:
   List<&2, Ob.Body>
 
 def u32.is(+a: U32, +b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
-  Ord.u32.eq(a, b, E.is.eq(U32.cmp(a, b), h))
+  Ord.u32.eq(a, b, Wo.is_eq.cmp(U32.cmp(a, b), h))
 
 # The same bytes
 # --------------
@@ -204,7 +205,7 @@ def here.if(same: Bool, +b: Ob.Body, +c: Ob.Body, +more: Bodies(), +i: U32, +j: 
       +h0 = es
       Inr{(c, ({==}, (u32.is(i, j, same.l(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)), body.same(b, c, t, s, same.r(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)))))}
     case False{}:
-      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, S.u32.refl(i)) : {Bool.or(_, A.Makes(r, i)) == True{} : Bool}; {==})}
+      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, Qo.eq.same(i)) : {Bool.or(_, A.Makes(r, i)) == True{} : Bool}; {==})}
 
 def sent.up(+same: Bool, +i: U32, +c: Ob.Body, +t0: Ob.Rows, +r: A.Patches(), +o0: Ob.Body, -cs: Bodies(), -k: Nat, +x: U32, -y: U32, -b: Ob.Body, -t: Ob.Rows, -s: Ob.Rows, h: Sent(r, cs, k, x, y, b, t, s)) -> Sent(Lk.Body.patch(same, i, c, t0, r), Con{o0, cs}, 1n+k, x, y, b, t, s):
   match h:
@@ -241,7 +242,7 @@ def bodies.sent(bs: Bodies(), cs: Bodies(), k: Nat, +u: Nat, +ns: Lk.Numbers, +m
     case Con{+c, +rest} Nil{} 0n:
       +i = Lk.Numbers.at(ns, u)
       %K.some.inj(Ob.Body, c, b, e) : Sent(Con{Lk.Patch.fn{i, c, t}, Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r)}, Nil{}, 0n, i, Lk.Numbers.at(ms, u), _, t, s)
-      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, S.u32.refl(i)) : {Bool.or(_, A.Makes(Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r), i)) == True{} : Bool}; {==})}
+      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, Qo.eq.same(i)) : {Bool.or(_, A.Makes(Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r), i)) == True{} : Bool}; {==})}
     case Con{+c, +rest} Nil{} 1n++j:
       %K.add.succ(j, u) : Sent(Con{Lk.Patch.fn{Lk.Numbers.at(ns, u), c, t}, Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r)}, Nil{}, 1n+j, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
       sent.new(Lk.Numbers.at(ns, u), c, t, Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r), j, Lk.Numbers.at(ns, Nat.add(j, 1n+u)), Lk.Numbers.at(ms, Nat.add(j, 1n+u)), b, t, s, bodies.sent(rest, Nil{}, j, 1n+u, ns, ms, t, s, r, b, e))

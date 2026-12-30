@@ -5,6 +5,8 @@
 # an object of the program uses. So there are at most as many as the uses.
 
 import Base
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Names/impl.bend as Nm
@@ -53,13 +55,6 @@ def Less(ys: La.Names(), +k: La.Name()) -> La.Names():
     case Con{+y, +rest}:
       Less.if(Cmp.is_eq(Lb.Name.cmp(k, y)), y, rest, u => Less(rest, k))
 
-def or.map(a: Bool, -b: Bool, -c: Bool, h: {Bool.or(a, b) == True{} : Bool}, f: {b == True{} : Bool} -> {c == True{} : Bool}) -> {Bool.or(a, c) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      f(h)
-
 def less.len.if(b: Bool, +y: La.Name(), +rest: La.Names(), +more: La.Names(), -m: Bool, h: {Bool.or(b, m) == True{} : Bool}, ih: {m == True{} : Bool} -> {Nat.is_le(1n+Len(more), Len(rest)) == True{} : Bool}) -> {Nat.is_le(1n+Len(Less.if(b, y, rest, u => more)), 1n+Len(rest)) == True{} : Bool}:
   match b:
     case True{}:
@@ -84,9 +79,9 @@ def less.here.if(b: Bool, +y: La.Name(), +rest: La.Names(), +more: La.Names(), +
   match b:
     case True{}:
       (%ne : {Bool.or(_, La.Mem(rest, j)) == True{} : Bool};
-        (%Equal.sym(Cmp, Lb.Name.cmp(j, k), Lb.Name.cmp(j, y), La.name.same(k, y, j, E.is.eq(Lb.Name.cmp(k, y), eb))) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, j)) == True{} : Bool}; h))
+        (%Equal.sym(Cmp, Lb.Name.cmp(j, k), Lb.Name.cmp(j, y), La.name.same(k, y, j, Wo.is_eq.cmp(Lb.Name.cmp(k, y), eb))) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, j)) == True{} : Bool}; h))
     case False{}:
-      or.map(Cmp.is_eq(Lb.Name.cmp(j, y)), La.Mem(rest, j), La.Mem(more, j), h, ih)
+      Bo.or.map.r(Cmp.is_eq(Lb.Name.cmp(j, y)), La.Mem(rest, j), La.Mem(more, j), h, ih)
 
 def less.here(ys: La.Names(), +k: La.Name(), +j: La.Name(), +n: {Cmp.is_eq(Lb.Name.cmp(j, k)) == False{} : Bool}, h: {La.Mem(ys, j) == True{} : Bool}) -> {La.Mem(Less(ys, k), j) == True{} : Bool}:
   match ys:
@@ -148,7 +143,7 @@ def look.if(b: Bool, +us: La.Uses(), +k: La.Name(), +j: La.Name(), +n: Nat, eb: 
   {Maybe.is_some(&2, Lb.Use, La.Look(us, k)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(La.Name(), k, j, O.name.eq(k, j, E.is.eq(Lb.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lb.Use, La.Look(us, _)) == True{} : Bool}
+      %Equal.sym(La.Name(), k, j, O.name.eq(k, j, Wo.is_eq.cmp(Lb.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lb.Use, La.Look(us, _)) == True{} : Bool}
       %La.look.any(us, j, n) : {Maybe.is_some(&2, Lb.Use, _) == True{} : Bool}
       %Equal.sym(Maybe<&2, Lb.Use>, Lb.Sorted.find(~Lb.Use, ~Lb.Use.cmp, us, Lb.Use{j, n}), Some{Lb.Use{j, n}}, a) : {Maybe.is_some(&2, Lb.Use, _) == True{} : Bool}
       {==}
@@ -164,17 +159,12 @@ def look(zs: La.Uses(), +us: La.Uses(), +k: La.Name(), h: {La.Mem(Lb.Uses.names(
       (a1, ar) = a
       look.if(Cmp.is_eq(Lb.Name.cmp(k, j)), us, k, j, n, {==}, La.Mem(Lb.Uses.names(rest), k), h, a1, q => look(rest, us, k, q, ar))
 
-def or.right(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, b, True{}, h) :
-    {Bool.or(a, _) == True{} : Bool}
-  K.or.t(a)
-
 def rest.names(us: La.Uses(), +k: La.Name(), h: {La.Mem(Lb.Uses.rest(us), k) == True{} : Bool}) -> {La.Mem(Lb.Uses.names(us), k) == True{} : Bool}:
   match us:
     case Nil{}:
       h
     case Con{Lb.Use{+j, _}, +rest}:
-      or.right(Cmp.is_eq(Lb.Name.cmp(k, j)), La.Mem(Lb.Uses.names(rest), k), h)
+      Bo.or.r(Cmp.is_eq(Lb.Name.cmp(k, j)), La.Mem(Lb.Uses.names(rest), k), h)
 
 def late.here(+os: La.Ops(), +k: La.Name(), h: {La.Late(La.Run(os), k) == True{} : Bool}) -> {La.Mem(La.Of(os), k) == True{} : Bool}:
   +us = Lb.Labels.at(La.Run(os), La.Cell(k))

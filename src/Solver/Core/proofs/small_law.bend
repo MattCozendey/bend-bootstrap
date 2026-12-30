@@ -5,6 +5,7 @@ import ../../spec.bend as D
 import ../laws.bend as L
 import ./heads_typed.bend as Hd
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A small book for one def
 # ========================
@@ -20,20 +21,20 @@ import ./ctx.bend as Ctx
 # answer rests on the type alone of a head.
 
 # S is the small book of ds for the names ks, and the def i of ds has the index j in it
-type Small<-S: List<&2, Bk.Def>, -j: Nat, -ds: List<&2, Bk.Def>, -i: Nat> is Data:
+type Small<-S: Ctx.Defs(), -j: Nat, -ds: Ctx.Defs(), -i: Nat> is Data:
   Small{
     ks: List<&2, Ctx.Name()>, hd: Hd.Heads(S, D.Defs.keep(ds, ks)),
-    ek: {Pb.kept(ds, i, ks) == True{} : Bool}, ej: {j == Pb.rank(ds, i, ks) : Nat}}
+    ek: Bo.True(Pb.kept(ds, i, ks)), ej: {j == Pb.rank(ds, i, ks) : Nat}}
 
 def Law.Small() -> Type:
-  @+S: List<&2, Bk.Def> -> @+j: Nat -> L.Found<S, j> -> @+ds: List<&2, Bk.Def> -> @+i: Nat -> Small<S, j, ds, i> -> L.Good<ds, i>
+  @+S: Ctx.Defs() -> @+j: Nat -> L.Found<S, j> -> @+ds: Ctx.Defs() -> @+i: Nat -> Small<S, j, ds, i> -> L.Good<ds, i>
 
 # the core accepted the def i of ds in a small book of ds
-type Stands<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
-  Stands{S: List<&2, Bk.Def>, j: Nat, f: L.Found<S, j>, s: Small<S, j, ds, i>}
+type Stands<-ds: Ctx.Defs(), -i: Nat> is Data:
+  Stands{S: Ctx.Defs(), j: Nat, f: L.Found<S, j>, s: Small<S, j, ds, i>}
 
 # the same for each of the first n defs, as L.Founds
-def StandsAll(-ds: List<&2, Bk.Def>, n: Nat) -> Data:
+def StandsAll(-ds: Ctx.Defs(), n: Nat) -> Data:
   match n:
     case 0n:
       Unit
@@ -41,4 +42,4 @@ def StandsAll(-ds: List<&2, Bk.Def>, n: Nat) -> Data:
       Sigma<&2, &2, Stands<ds, p>, _ => StandsAll(ds, p)>
 
 def Law.Stands() -> Type:
-  @+ds: List<&2, Bk.Def> -> StandsAll(ds, List.length(&2, Bk.Def, ds)) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>
+  @+ds: Ctx.Defs() -> StandsAll(ds, List.length(&2, Bk.Def, ds)) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>

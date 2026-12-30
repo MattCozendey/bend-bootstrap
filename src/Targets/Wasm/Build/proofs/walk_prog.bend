@@ -29,17 +29,16 @@ import ../../../../Compiler/Build/impl.bend as Bd
 import ../../../../Compiler/Build/proofs/start_funs.bend as Sf
 import ../spec.bend as Sp
 import ../../../../Compiler/Build/program.bend as Bp
-import ../../../../Compiler/Build/proofs/kit.bend as K
 import ../../../shared/proofs/walk_homes.bend as H
 import ../../../shared/proofs/walk_step.bend as S
 import ../../../shared/proofs/walk_ends.bend as E
 import ../../../shared/proofs/walk_ok.bend as O
-import ../../../../Compiler/Build/proofs/walk_bare.bend as B
 import ./walk_obj.bend as Wo
 import ../../../../Compiler/Build/proofs/join_names.bend as Jn
 import ./walk_book.bend as Wb
 import ../../../../Compiler/Runtime/program.bend as Rup
 import ../../../../Shared/proofs/bools.bend as Boo
+import ../../../../Shared/proofs/kit.bend as K1
 import ../impl.bend as Bui
 import ../../../shared/walk.bend as Wk
 import ../../../shared/proofs/walk_book.bend as Swb
@@ -61,7 +60,7 @@ def part.same(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd
       %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Swb.obj.blocks(~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, e)) : {Objs(Bp.Part.con(Some{d}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
       {==}
     case None{}:
-      Swb.none.some(Ob.Obj, {Objs(Bp.Part.con(None{}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
+      K1.none.some(Ob.Obj, {Objs(Bp.Part.con(None{}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
 
 # the parts of the homes are the parts that the walk links
 def parts.same(qs: List<&2, H.Item<Ob.Obj>>, +r: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -ss: List<&2, Nt.Home>, h: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))) ->

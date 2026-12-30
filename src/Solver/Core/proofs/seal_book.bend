@@ -13,12 +13,14 @@ import ./part_cut.bend as Pc
 import ./heads_typed.bend as Hd
 import ./known_terms.bend as Kt
 import ../laws.bend as La
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The book with a head in the place of each opaque body
 # =====================================================
 
 def Defs() -> Data:
-  List<&2, Bk.Def>
+  Ctx.Defs()
 
 def len_sealed(ds: Defs()) -> {List.length(&2, Bk.Def, ds) == List.length(&2, Bk.Def, Se.Sealed(ds)) : Nat}:
   match ds:
@@ -94,7 +96,7 @@ def index_sealed(ds: Defs(), +k: Mg.Name) -> {Lv.Book.index(ds, k) == Lv.Book.in
     case Con{Bk.Def{+n, T, v, False{}}, +rest}:
       Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, m => Lv.Book.index.if(Sd.Name.is_eq(n, k), m), Lv.Book.index(rest, k), Lv.Book.index(Se.Sealed(rest), k), index_sealed(rest, k))
 
-def solid_sealed(ds: Defs(), +h: {Fr.Book.solid(ds) == True{} : Bool}) -> {Fr.Book.solid(Se.Sealed(ds)) == True{} : Bool}:
+def solid_sealed(ds: Defs(), +h: Bo.True(Fr.Book.solid(ds))) -> Bo.True(Fr.Book.solid(Se.Sealed(ds))):
   match ds:
     case Nil{}:
       {==}

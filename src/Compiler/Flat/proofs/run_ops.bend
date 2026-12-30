@@ -2,6 +2,7 @@
 # ==================================================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Drive/proofs/tab_kit.bend as B
@@ -11,6 +12,7 @@ import ./run_kind.bend as K
 import ./run_less.bend as L
 import ./run_mono.bend as Mo
 import ./run_mask.bend as M
+import ../../Code/proofs/view.bend as Cv
 
 # Environments that grow
 # ----------------------
@@ -33,11 +35,11 @@ def len.app(X: List<&2, K.Sh>, +Y: List<&2, K.Sh>, +n: Nat, h: {K.Shs.length(X) 
   match X:
     case Nil{}:
       %h : {K.Shs.length(Y) == Nat.add(K.Shs.length(Y), _) : Nat}
-      Equal.sym(Nat, Nat.add(K.Shs.length(Y), 0n), K.Shs.length(Y), W.add.zero(K.Shs.length(Y)))
+      Equal.sym(Nat, Nat.add(K.Shs.length(Y), 0n), K.Shs.length(Y), Kt.add.zero(K.Shs.length(Y)))
     case Con{_, +rest}:
       +m = K.Shs.length(rest)
       %h : {1n+K.Shs.length(K.Shs.append(rest, Y)) == Nat.add(K.Shs.length(Y), _) : Nat}
-      %Equal.sym(Nat, Nat.add(K.Shs.length(Y), 1n+m), 1n+Nat.add(K.Shs.length(Y), m), W.add.succ(K.Shs.length(Y), m)) : {1n+K.Shs.length(K.Shs.append(rest, Y)) == _ : Nat}
+      %Equal.sym(Nat, Nat.add(K.Shs.length(Y), 1n+m), 1n+Nat.add(K.Shs.length(Y), m), Kt.add.succ(K.Shs.length(Y), m)) : {1n+K.Shs.length(K.Shs.append(rest, Y)) == _ : Nat}
       Equal.cong(Nat, Nat, z => 1n+z, K.Shs.length(K.Shs.append(rest, Y)), Nat.add(K.Shs.length(Y), m), len.app(rest, Y, m, {==}))
 
 def at.old(X: List<&2, K.Sh>, i: Nat, -Y: List<&2, K.Sh>, -v: K.Sh, h: {K.Shs.at(X, i) == Some{v} : Maybe<&2, K.Sh>}) -> {K.Shs.at(K.Shs.append(X, Y), i) == Some{v} : Maybe<&2, K.Sh>}:
@@ -55,12 +57,12 @@ def at.new(X: List<&2, K.Sh>, +Y: List<&2, K.Sh>, +j: Nat, +n: Nat, -v: K.Sh, hn
   match X:
     case Nil{}:
       %hn : {K.Shs.at(Y, Nat.add(j, _)) == Some{v} : Maybe<&2, K.Sh>}
-      %Equal.sym(Nat, Nat.add(j, 0n), j, W.add.zero(j)) : {K.Shs.at(Y, _) == Some{v} : Maybe<&2, K.Sh>}
+      %Equal.sym(Nat, Nat.add(j, 0n), j, Kt.add.zero(j)) : {K.Shs.at(Y, _) == Some{v} : Maybe<&2, K.Sh>}
       h
     case Con{+x, +rest}:
       +m = K.Shs.length(rest)
       %hn : {K.Shs.at(Con{x, K.Shs.append(rest, Y)}, Nat.add(j, _)) == Some{v} : Maybe<&2, K.Sh>}
-      %Equal.sym(Nat, Nat.add(j, 1n+m), 1n+Nat.add(j, m), W.add.succ(j, m)) : {K.Shs.at(Con{x, K.Shs.append(rest, Y)}, _) == Some{v} : Maybe<&2, K.Sh>}
+      %Equal.sym(Nat, Nat.add(j, 1n+m), 1n+Nat.add(j, m), Kt.add.succ(j, m)) : {K.Shs.at(Con{x, K.Shs.append(rest, Y)}, _) == Some{v} : Maybe<&2, K.Sh>}
       at.new(rest, Y, j, m, v, {==}, h)
 
 # Atoms
@@ -86,21 +88,12 @@ def ext.app(+X: List<&2, K.Sh>, +V: List<&2, K.Sh>, -Y: List<&2, K.Sh>, x: Ext(K
   (K.Shs.append(V, Z), (%app.assoc(X, V, Z) : {_ == Y : List<&2, K.Sh>}; e))
 
 def as.app(a: Cd.Atom, -kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, -s: K.Sh, h: As(a, kd, X, s)) -> As(a, kd, K.Shs.append(X, Y), s):
-  match a:
-    case Cd.Atom.loc{i}:
-      at.old(X, i, Y, s, h)
-    case Cd.Atom.lab{_}:
-      h
-    case Cd.Atom.rfl{}:
-      h
-    case Cd.Atom.opq{}:
-      h
-    case Cd.Atom.nil{}:
-      h
-    case Cd.Atom.glo{_}:
-      h
-    case Cd.Atom.bad{}:
-      h
+  Cv.atom.at.f(0n, Data, a,
+    it => As(it, kd, K.Shs.append(X, Y), s),
+    it => As(it, kd, X, s),
+    it => result => @h: As(it, kd, X, s) -> result,
+    _ => h => h, {==},
+    i => h => at.old(X, i, Y, s, h))(h)
 
 def as.ext(+a: Cd.Atom, -kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, -s: K.Sh, x: Ext(X, Y), h: As(a, kd, X, s)) -> As(a, kd, Y, s):
   (Z, e) = x

@@ -6,6 +6,7 @@
 # (from.fill). The patches say nothing else of the parts (walk.only, walk.fills, walk.gives).
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
@@ -13,11 +14,6 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Bo
 import ./host_at.bend as A
 import ./host_looks.bend as L
-import ../../../Shared/proofs/order.bend as Ord
-
-def u32.refl(+a: U32) -> {U32.is_eq(a, a) == True{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(a, a), EQ{}, Ord.u32.refl(a)) : {Cmp.is_eq(_) == True{} : Bool}
-  {==}
 
 def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}: Bo.or.r(a, b, h)
 
@@ -80,7 +76,7 @@ def slot.refl(s: Lk.Slot) -> {Lk.Slot.is_same(s, s) == True{} : Bool}:
     case Lk.Slot.free{}: {==}
     case Lk.Slot.fn{+f}:
       %Equal.sym(Bool, Lk.Func.same(f, f), True{}, F.eq.refl(f)) : {Bool.and(_, U32.is_eq(Lk.Func.type(f), Lk.Func.type(f))) == True{} : Bool}
-      u32.refl(Lk.Func.type(f))
+      Qo.eq.same(Lk.Func.type(f))
 
 def slots.refl(ss: L.Slots()) -> {Lk.Slots.are_same(ss, ss) == True{} : Bool}:
   match ss:
@@ -104,7 +100,7 @@ def Before(q: Lk.Part, ss: L.Slots()) -> Lk.Part:
 def look.if(b: Bool, +ss: L.Slots(), q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts(), i: L.In(os, Before(q, ss)), e: {Lk.Slots.are_same(ss, Lk.Part.slots(q)) == b : Bool}) -> Res(Lk.Part.patch.if(b, ss, q, n, r), os, q):
   match b q:
     case True{} Lk.Part{+j, +x, +ts}: Inr{(Lk.Part{j, x, ss}, (i, ({==}, ({==}, e))))}
-    case False{} Lk.Part{+j, +x, +ts}: Inl{(%Equal.sym(Bool, U32.is_eq(j, j), True{}, u32.refl(j)) : {Bool.or(_, A.Sends(Lk.Slots.frees(ss, ts, x, r), j)) == True{} : Bool}; {==})}
+    case False{} Lk.Part{+j, +x, +ts}: Inl{(%Equal.sym(Bool, U32.is_eq(j, j), True{}, Qo.eq.same(j)) : {Bool.or(_, A.Sends(Lk.Slots.frees(ss, ts, x, r), j)) == True{} : Bool}; {==})}
 
 def had.before(+ss: L.Slots(), +os: L.Parts(), q: Lk.Part, h: L.Had(Some{ss}, os, q)) -> L.In(os, Before(q, ss)):
   match q:
@@ -112,7 +108,7 @@ def had.before(+ss: L.Slots(), +os: L.Parts(), q: Lk.Part, h: L.Had(Some{ss}, os
 
 def look.new(q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts()) -> Res(Lk.Part.patch.if(False{}, Nil{}, q, n, r), os, q):
   match q:
-    case Lk.Part{+j, +x, +ts}: Inl{(%Equal.sym(Bool, U32.is_eq(j, j), True{}, u32.refl(j)) : {Bool.or(_, A.Sends(Lk.Slots.frees(Nil{}, ts, x, r), j)) == True{} : Bool}; {==})}
+    case Lk.Part{+j, +x, +ts}: Inl{(%Equal.sym(Bool, U32.is_eq(j, j), True{}, Qo.eq.same(j)) : {Bool.or(_, A.Sends(Lk.Slots.frees(Nil{}, ts, x, r), j)) == True{} : Bool}; {==})}
 
 def look.res(m: L.Old(), +q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts(), h: L.Had(m, os, q)) -> Res(Lk.Part.patch(m, q, n, r), os, q):
   match m:

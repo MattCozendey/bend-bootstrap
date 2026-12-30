@@ -244,7 +244,7 @@ def num.at(+x: Ss.Fix, +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +pt: Sp.Pt
     St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn.Pt.run(x, pt, n, Nt.Ins.if{Nt.Test.num{t}, z, Sl.Exp.any(), Sn.Pt.code(pt, c), Sn.Pt.code(pt, d)}), Sn.Pt.run(x, pt, n, Sr.Pick(b, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d))),
       St.run.one(n, b, Nt.Test.num{t}, z, Sn.Pt.code(pt, c), Sn.Pt.code(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), Ss.Fix.fs(x), Sv.Val.word(v, a), g, Sv.test.num(v, t, a, Nt.Wd.none{}, term)), Sw.pick.go(b, x, n, c, d, pt, i1, i2)))
 
-def num.next(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +live: Ss.Here.live(x, Sp.Pt.h(pt)), +i: Nat, +z: Nt.Exp, +v: Fl.Val, +ev: {Fl.Val.at(Sp.Pt.e(pt), i) == Some{v} : Maybe<&2, Fl.Val>},
+def num.next(+x: Ss.Fix, +n: Nat, +t: Nt.Num, +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +live: Ss.Here.live(x, Sp.Pt.h(pt)), +i: Nat, +z: Nt.Exp, +v: Fl.Val, +ev: {Fl.Val.at(Sp.Pt.e(pt), i) == Some{v} : Maybe<&2, Fl.Val>},
   load: Ss.T(Is.load(Sl.Env.at(Sp.Pt.env(pt), i))), +term: Ss.T(Fl.Val.is_term(v)), +w: Nt.Wd, g: {Nt.State.exp(Sp.Pt.state(pt), z, Sp.Pt.ls(pt)) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(v), w), r: Hp.Ex(Sv.Ad, a => St.Has(Sp.Pt.h(pt), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.loc(pt), v, a)),
   i1: Sn.Continue(x, n, c, room), i2: Sn.Continue(x, n, d, room)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn.Pt.run(x, pt, n, Nt.Ins.let{z, Sn.Gen.code(Sl.Gen.or(Sl.Code.gen(c, Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), Sl.Code.gen(d, Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), ch => cm => Nt.Ins.if{Nt.Test.num{t}, Sp.Pt.loc(pt), Sl.Exp.any(), ch, cm}))})):
@@ -264,7 +264,7 @@ def num.by(z: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Num, +c
   match z:
     case Nt.Exp.load{+x1, +j1}:
       St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(Fl.Val.is_num(t, v), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sl.Gen.or(Sl.Code.gen(c, Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), Sl.Code.gen(d, Sl.Env.set(Sp.Pt.env(pt), i, Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), ch => cm => Nt.Ins.if{Nt.Test.num{t}, Sp.Pt.loc(pt), Sl.Exp.any(), ch, cm}), 0n, y => Nt.Ins.let{Nt.Exp.load{x1, j1}, y}, Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x),
-        num.next(x, fine, n, t, c, d, room, pt, at, live, i, Nt.Exp.load{x1, j1}, v, ev, (%Equal.sym(Nt.Exp, Sl.Env.at(Sp.Pt.env(pt), i), Nt.Exp.load{x1, j1}, ez) : Ss.T(Is.load(_)); {==}), term, Sv.Val.word(v, a), g, holds,
+        num.next(x, n, t, c, d, room, pt, at, live, i, Nt.Exp.load{x1, j1}, v, ev, (%Equal.sym(Nt.Exp, Sl.Env.at(Sp.Pt.env(pt), i), Nt.Exp.load{x1, j1}, ez) : Ss.T(Is.load(_)); {==}), term, Sv.Val.word(v, a), g, holds,
           St.has.of(Sp.Pt.h(pt), Nt.Wds.snoc(Sp.Pt.ls(pt), Sv.Val.word(v, a)), Sp.Pt.loc(pt), v,
             Se.exp.eval(Sp.Pt.loc(pt), x, fine, Sp.Pt.h(pt), live, Re.Tree.of(v), Sp.tree.value(v), Nt.Wds.snoc(Sp.Pt.ls(pt), Sv.Val.word(v, a)), Sp.at.last(x, room, pt, at, Sv.Val.word(v, a), Sp.Pt.h(pt), Re.Tree.of(v), holds))), i1, i2))
     case Nt.Exp.loc{+l1}:

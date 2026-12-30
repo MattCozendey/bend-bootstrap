@@ -5,6 +5,7 @@
 # site of the code (specs.bend: Code.sites), at the same place and with the same number.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -20,7 +21,6 @@ import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
 import ../../Drive/proofs/run_spec.bend as S
 import ../../Drive/proofs/made_names.bend as Mn
-import ../../Drive/proofs/tab_nat.bend as W
 import ../impl.bend as Fa
 import ./specs.bend as Ps
 import ./run_kind.bend as K
@@ -40,7 +40,7 @@ def all.of(+c: Cd.Code, +o: Fa.Place, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv
   {Fa.Flat.blocks(Fa.Code.flat(c, o, Ff.Env.is(ls), n, Nil{}, u), f, n, then) == Con{Fl.Block{f, Fl.Way.run{}, n, C.Code.plain(c, o, ls, n, u)}, List.append(&2, Fl.Block, then, St.Code.blocks(c, o, ls, n, u))} : List<&2, Fl.Block>}:
   +bs = St.Code.blocks(c, o, ls, n, u)
   +b = {Fl.Block{f, Fl.Way.run{}, n, C.Code.plain(c, o, ls, n, u)} : Fl.Block}
-  %Equal.sym(Fa.Flat, Fa.Code.flat(c, o, Ff.Env.is(ls), n, Nil{}, u), Ff.Out(c, o, ls, n, Nil{}, u), Ff.flat.is(c, o, kd, ls, n, False{}, h, Nil{}, u)) : {Fa.Flat.blocks(_, f, n, then) == Con{b, List.append(&2, Fl.Block, then, bs)} : List<&2, Fl.Block>}
+  %Equal.sym(Fa.Flat, Fa.Code.flat(c, o, Ff.Env.is(ls), n, Nil{}, u), Ff.Out(c, o, ls, n, Nil{}, u), Ff.flat.is(c, o, kd, ls, n, False{}, h)(Nil{}, u)) : {Fa.Flat.blocks(_, f, n, then) == Con{b, List.append(&2, Fl.Block, then, bs)} : List<&2, Fl.Block>}
   Equal.cong(List<&2, Fl.Block>, List<&2, Fl.Block>, xs => Con{b, List.append(&2, Fl.Block, then, xs)}, Fa.Blocks.rev(Fa.Blocks.rev(bs, Nil{}), Nil{}), bs, Ff.rev.back(bs))
 
 # the levels of the first block: K has no arguments yet, the list of them, or the input
@@ -89,11 +89,11 @@ def args.vals(r: Nat, t: Dr.Tab, +so: Dr.Sort, +up: Maybe<&2, Nat>) -> {Dr.Tab.v
     case 0n _:
       {==}
     case 1n+(+p) Dr.Tab{+es, +m, +n}:
-      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.news(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up)), Nat.add(p, 1n+n), 1n+Nat.add(p, n), args.vals(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up), W.add.succ(p, n))
+      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.news(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up)), Nat.add(p, 1n+n), 1n+Nat.add(p, n), args.vals(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up), Kt.add.succ(p, n))
 
 # a table of n arguments has n values
 def tab.vals(+n: Nat) -> {Dr.Tab.vals(Dr.Tab.args(n)) == n : Nat}:
-  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, args.vals(n, Dr.Tab{Tr.Tree.none{}, 0n, 0n}, Dr.Sort.any{}, None{}), W.add.zero(n))
+  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, args.vals(n, Dr.Tab{Tr.Tree.none{}, 0n, 0n}, Dr.Sort.any{}, None{}), Kt.add.zero(n))
 
 # how many values the block of a site gets
 def Site.count(w: Fl.Way, xs: List<&2, Ps.Lv>) -> Nat:
@@ -182,7 +182,7 @@ def owns.app(ss: List<&2, Ps.Site>, +ts: List<&2, Ps.Site>, +h: Nt.Home, +u: Nat
     case Nil{}:
       (Unit{}, o)
     case Con{+s, +rest}:
-      %W.add.succ(List.length(&2, Ps.Site, rest), u) : K.P2(Owns(Con{s, rest}, h, u, E), Owns(ts, h, _, E))
+      %Kt.add.succ(List.length(&2, Ps.Site, rest), u) : K.P2(Owns(Con{s, rest}, h, u, E), Owns(ts, h, _, E))
       owns.con(s, Ps.Sites.specs(List.append(&2, Ps.Site, rest, ts), h, 1n+u), Ps.Sites.specs(rest, h, 1n+u), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, rest), 1n+u), E), h, u, E, o, r => owns.app(rest, ts, h, 1n+u, E, r))
 
 def each.app(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, -ts: List<&2, Ps.Site>, -cs: List<&2, Fl.Block>, +u: Nat, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, a: Each(ss, bs, u, h, ns, E, kd), b: Each(ts, cs, Nat.add(List.length(&2, Ps.Site, ss), u), h, ns, E, kd)) ->
@@ -192,7 +192,7 @@ def each.app(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, -ts: List<&2, Ps.Sit
       b
     case Con{+s, +ss2} Con{+x, +bs2}:
       (a1, a2) = a
-      (a1, each.app(ss2, bs2, ts, cs, 1n+u, h, ns, E, kd, a2, (%Equal.sym(Nat, Nat.add(List.length(&2, Ps.Site, ss2), 1n+u), 1n+Nat.add(List.length(&2, Ps.Site, ss2), u), W.add.succ(List.length(&2, Ps.Site, ss2), u)) : Each(ts, cs, _, h, ns, E, kd); b)))
+      (a1, each.app(ss2, bs2, ts, cs, 1n+u, h, ns, E, kd, a2, (%Equal.sym(Nat, Nat.add(List.length(&2, Ps.Site, ss2), 1n+u), 1n+Nat.add(List.length(&2, Ps.Site, ss2), u), Kt.add.succ(List.length(&2, Ps.Site, ss2), u)) : Each(ts, cs, _, h, ns, E, kd); b)))
     case Nil{} Con{_, _}:
       Empty.absurd(Each(ts, List.append(&2, Fl.Block, bs, cs), u, h, ns, E, kd), a)
     case Con{_, _} Nil{}:

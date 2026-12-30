@@ -171,7 +171,7 @@ def newest.named(+ds: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.
     K.le.trans(3n+b, Nat.add(A.Blk.size(y), b), A.Dir.end(ds), Ase.size.head(t, Nt.Flat.size(m), b), Al.has.low(ds, b, y, has))))
 
 # the scan can read the words after Rt.tidy.heal
-def top.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +v: Nt.Wd, +w: Nt.Wd, h: He.Top(d0, ds, v, w)) -> Mk.Word.ok(w, ws, A.Dir.end(ds)):
+def top.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +flat: A.Flat.is(f, ds, max), +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +v: Nt.Wd, +w: Nt.Wd, h: He.Top(d0, ds, v, w)) -> Mk.Word.ok(w, ws, A.Dir.end(ds)):
   match h:
     case Inl{Tuple{no, e}}:
       Inl{(%Equal.sym(Nt.Wd, w, v, e) : Mk.No.arr(_); no)}
@@ -183,7 +183,7 @@ def tops.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +h
     case Nil{} Nil{} _:
       Unit{}
     case Con{+v, +rest} Con{+w, +more} Tuple{a, b}:
-      (top.ok(d0, ds, f, max, hm, flat, ws, rd, in, v, w, a), tops.ok(d0, ds, f, max, hm, flat, ws, rd, in, rest, more, b))
+      (top.ok(d0, ds, f, max, flat, ws, rd, in, v, w, a), tops.ok(d0, ds, f, max, hm, flat, ws, rd, in, rest, more, b))
     case Nil{} Con{+w, +more} n:
       Empty.absurd(Mk.Words.ok(Con{w, more}, ws, A.Dir.end(ds)), n)
     case Con{+v, +rest} Nil{} n:
@@ -201,7 +201,7 @@ def tops.len(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, ns
       Empty.absurd({M.len(Con{v, rest}) == M.len(Nil{}) : Nat}, n)
 
 # the newest version is the first one after the walk
-def saved.arr(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), +c: Nat, +j: Nat, +k: Nat, +z: Sp.Tree, +u: A.Sh, +b2: Nat, +at: A.Is(ws, c, A.Sh.wd(u, b2)), +one: A.Is(ws, Nat.add(Mk.Group(b2), A.Dir.end(ds)), Nt.Wd.num{1n}), h: He.Newest(ds, c, j, k, z)) -> A.Arr(es, 2n+b2, j, k, z):
+def saved.arr(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), +c: Nat, +j: Nat, +k: Nat, +z: Sp.Tree, +u: A.Sh, +b2: Nat, +at: A.Is(ws, c, A.Sh.wd(u, b2)), +one: A.Is(ws, Nat.add(Mk.Group(b2), A.Dir.end(ds)), Nt.Wd.num{1n}), h: He.Newest(ds, c, j, k, z)) -> A.Arr(es, 2n+b2, j, k, z):
   (+b, (+t, (+m, (+eb, (+us, (+ec, (+has, more))))))) = h
   +nm = {newest.named(ds, f, ws, rd, in, c, b, t, m, eb, us, ec, has) : Mk.Named(ws, A.Dir.end(ds), c, t, b)}
   +bb = {sh.same(t, u, b, b2, A.At(ws, c), L.fst(A.Is(ws, c, A.Sh.wd(t, b)), Sp.And(Sp.Le(1n+c, A.Dir.end(ds)), Sp.Le(3n+b, A.Dir.end(ds))), nm), at) : {b == b2 : Nat}}
@@ -227,7 +227,7 @@ def saved.of(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +
       +e2 = {Equal.cong(Nt.Wd, Nat, x => Wd.s(x), Nt.Wd.arr{c, j, k, u2}, Nt.Wd.arr{c2, i, k2, ua}, ee) : {j == i : Nat}}
       +e3 = {Equal.cong(Nt.Wd, Nat, x => Wd.k(x), Nt.Wd.arr{c, j, k, u2}, Nt.Wd.arr{c2, i, k2, ua}, ee) : {k == k2 : Nat}}
       Inr{(a, (s, (k, (2n+b, (j, (u, (ua, (z, (ev, ((%Equal.sym(Nat, j, i, e2) : {n == Nt.Wd.arr{2n+b, _, k, ua} : Nt.Wd}; %Equal.sym(Nat, k, k2, e3) : {n == Nt.Wd.arr{2n+b, i, _, ua} : Nt.Wd}; en), (arr,
-        saved.arr(d0, ds, es, f, ws, rd, in, keep, c, j, k, z, t, b, (%Equal.sym(Nat, c, c2, e1) : A.Is(ws, _, A.Sh.wd(t, b)); at), one, new))))))))))))}
+        saved.arr(ds, es, f, ws, rd, in, keep, c, j, k, z, t, b, (%Equal.sym(Nat, c, c2, e1) : A.Is(ws, _, A.Sh.wd(t, b)); at), one, new))))))))))))}
 
 def saved.all(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), vs: List<&2, Nt.Wd>, us: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>, h: He.Tops(d0, ds, vs, us), g: Mk.Words.noted(us, ns, ws, A.Dir.end(ds))) -> He.Sames(d0, es, vs, ns):
   match vs us ns h g:
@@ -647,7 +647,7 @@ def ready.words(-q: Nat, +o: Nat, -tp: Nat, -pages: Nat, +us: List<&2, Nt.Wd>, +
 # the runs of the state t, in which each array of the words us is a newest version
 def sweep.high(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat, +max: Nat, +d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +vs: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +t: Nt.State, +fs: List<&2, Nt.Fun>, +found: Sweep.found(y, z, fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +steps: Sp.Le(Ac.Steps(max), q),
   +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +ot: Sp.Le(Rt.Layout.old(y), tp), +ft: {Nt.Nat.fits(tp) == True{} : Bool}, +eo: {2n+o == Rt.Layout.old(y) : Nat}, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +tt: Wa.Top.is(s, tp),
-  +hl: {He.Heal.run(q, Rt.Layout.old(y), tp, First(s, ws, pg, z), fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, +i1: A.Is(Nt.Flat.ws(Nt.State.flat(t)), 0n, Nt.Wd.num{A.Dir.end(ds)}), +flat: A.Flat.is(Nt.State.flat(t), ds, max), +tops: He.Tops(d0, ds, vs, us), +ready: Marks.ready(q, o, tp, pages, us, t), +sh: Ah.Shift(o, s, t),
+  +hl: {He.Heal.run(q, Rt.Layout.old(y), tp, First(s, ws, pg, z), fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, +i1: A.Is(Nt.Flat.ws(Nt.State.flat(t)), 0n, Nt.Wd.num{A.Dir.end(ds)}), +tops: He.Tops(d0, ds, vs, us), +ready: Marks.ready(q, o, tp, pages, us, t), +sh: Ah.Shift(o, s, t),
   +et: Sp.Le(A.Dir.end(ds), A.Flat.end(Nt.State.flat(t))), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(t))), +nt: Sp.Le(Need(A.Dir.end(ds)), A.Flat.end(Nt.State.flat(t))), h: Ar.High.got(ds, max, Need(A.Dir.end(ds)), t, Ar.High.run(q, Need(A.Dir.end(ds)), t, fs))) -> Tidied(d0, vs, o, max, s, Sweep.run(1n+q, s, fs)):
   match h:
     case Tuple{+w, Tuple{+u, Tuple{er, Tuple{+mv, Tuple{is0, Inl{no}}}}}}:
@@ -688,7 +688,7 @@ def sweep.healed(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat
       +nt = {K.le.trans(Need(e), e, A.Flat.end(f), need.le(e, Am.end.low(es)), et) : Sp.Le(Need(e), A.Flat.end(f))}
       +i1 = {(%Equal.sym(Nt.Wd, Nt.State.flat(s1), f1, Ao.flat.with(s, f1)) : A.Is(Nt.Flat.ws(_), 0n, Nt.Wd.num{A.Dir.end(ds)}); Am.is.out([Am.Put{4n, Nt.Wd.num{Ft.Words(z)}}], ws, 0n, 1n, 0n, Nt.Wd.num{A.Dir.end(ds)}, {==}, {==}, (Inr{{==}}, Unit{}), i0)) : A.Is(Nt.Flat.ws(Nt.State.flat(s1)), 0n, Nt.Wd.num{A.Dir.end(ds)})}
       +xx = {K.le.trans(1n+max, 1n+Ad2.Most(max), q, Ac.max.most(max), L.lin([Ad2.Most(max), q], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.V{1n}}], (steps, Unit{}), {==})) : Sp.Le(1n+max, q)}
-      sweep.high(y, z, q, o, tp, pages, max, ds, es, vs, us, s, ws, pg, t, fs, found, hm, steps, fz, ot, ft, eo, hf, t8, tt, (%eo : {He.Heal.run(q, _, tp, s1, fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}; er), ends.some(s1, t, ds, es, i1, gr, ends.of(es, f, max, is1)), is1, tops,
+      sweep.high(y, z, q, o, tp, pages, max, ds, es, vs, us, s, ws, pg, t, fs, found, hm, steps, fz, ot, ft, eo, hf, t8, tt, (%eo : {He.Heal.run(q, _, tp, s1, fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}; er), ends.some(s1, t, ds, es, i1, gr, ends.of(es, f, max, is1)), tops,
         ((%en : {Hp.Mem.words(_, Sp.State.mem(t), 2n+o) == us : List<&2, Nt.Wd>}; wd), ((%en : {Nat.add(_, 2n+o) == tp : Nat}; ey), (Equal.trans(Nat, Ah.State.pages(t), Ah.State.pages(s1), pages, Ah.shift.pages(o, s1, t, sh), ep), (Ft.cap.of(Sp.Pages.most(), pages, pp), (hy, (%en : Sp.Le(1n+_, q); hv)))))),
         Ah.shift.trans(o, s, s1, t, Ah.shift.of(o, s, s1, As.moves.with(s, f1)), sh), et, c, nt,
         Ar.high.run(q, Need(e), es, max, fs, fh, hm, need.ask(Need(e), A.Flat.end(f), c, nt), t, f, {==}, Equal.trans(Nat, Sp.State.max(t), Sp.State.max(s1), max, Ah.shift.max(o, s1, t, sh), em), is1, K.le.trans(1n+max, q, Nat.add(q, Nt.Flat.pages(f)), xx, K.le.add(q, Nt.Flat.pages(f)))))

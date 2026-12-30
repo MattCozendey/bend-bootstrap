@@ -179,7 +179,7 @@ def atoms.fits(as: List<&2, Fl.Atom>, +h: Boo.True(Fl.Atoms.fit(as))) -> Boo.Tru
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      Boo.and.i(Atom.is_bare(a), Atoms.are_bare(rest), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)), atoms.fits(rest, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)))
+      Boo.and.i(Atom.is_bare(a), Atoms.are_bare(rest), atom.fits(a, Ki.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)), atoms.fits(rest, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)))
 
 # le: a cell holds so many. Bend counts up to the most words of a cell when it compares two
 # forms of this, so the types are written as in valid_head.bend
@@ -195,7 +195,7 @@ def hold.fits(as: List<&2, Fl.Atom>, +i: Nat, h: V.T(Fl.Atoms.hold(as, i))) -> B
       hold.two(a, rest, {Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()) == True{} : Bool}, Vh.hold.con(a, rest, i, h))
 
 def two.fits(+a: Fl.Atom, +b: Fl.Atom, +h: Boo.True(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)))) -> Boo.True(Bool.and(Atom.is_bare(a), Atom.is_bare(b))):
-  Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))
+  Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, Ki.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))
 
 def op.fits(o: Fl.Op, +h: Boo.True(Fl.Op.fits(o))) -> Boo.True(Op.is_bare(o)):
   match o:
@@ -204,23 +204,23 @@ def op.fits(o: Fl.Op, +h: Boo.True(Fl.Op.fits(o))) -> Boo.True(Op.is_bare(o)):
     case Fl.Op.con{+a, +b}:
       two.fits(a, b, h)
     case Fl.Op.ctor{_, +as}:
-      atoms.fits(as, K.and.l(Fl.Atoms.fit(as), Fl.Fields.fit(List.length(&2, Fl.Atom, as)), h))
+      atoms.fits(as, Ki.and.l(Fl.Atoms.fit(as), Fl.Fields.fit(List.length(&2, Fl.Atom, as)), h))
     case Fl.Op.fun{_, +as}:
       hold.fits(as, 1n, h)
     case Fl.Op.exp{_, +as}:
       hold.fits(as, 1n, h)
     case Fl.Op.prim{+p, +a, +b}:
       +v = Nt.Op.is_valid(Nt.Op.prim{p})
-      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.r(v, Fl.Atom.fits(a), K.and.l(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h))), atom.fits(b, K.and.r(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h)))
+      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.r(v, Fl.Atom.fits(a), Ki.and.l(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h))), atom.fits(b, K.and.r(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h)))
     case Fl.Op.pick{_, +a, +b, +x, +y}:
       +t = Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b))
-      +g = {K.and.l(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h) : Boo.True(Bool.and(t, Fl.Atom.fits(x)))}
-      Boo.and.i(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Atom.is_bare(x), Atom.is_bare(y)), two.fits(a, b, K.and.l(t, Fl.Atom.fits(x), g)), Boo.and.i(Atom.is_bare(x), Atom.is_bare(y), atom.fits(x, K.and.r(t, Fl.Atom.fits(x), g)), atom.fits(y, K.and.r(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h))))
+      +g = {Ki.and.l(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h) : Boo.True(Bool.and(t, Fl.Atom.fits(x)))}
+      Boo.and.i(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Atom.is_bare(x), Atom.is_bare(y)), two.fits(a, b, Ki.and.l(t, Fl.Atom.fits(x), g)), Boo.and.i(Atom.is_bare(x), Atom.is_bare(y), atom.fits(x, K.and.r(t, Fl.Atom.fits(x), g)), atom.fits(y, K.and.r(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h))))
     case Fl.Op.whole{+x}:
       atom.fits(x, h)
 
 def sp2(+a: Bool, -b: Bool, -R: Type, +h: Boo.True(Bool.and(a, b)), f: Boo.True(a) -> Boo.True(b) -> R) -> R:
-  f(K.and.l(a, b, h), K.and.r(a, b, h))
+  f(Ki.and.l(a, b, h), K.and.r(a, b, h))
 
 def sp3(+a: Bool, +b: Bool, -c: Bool, -R: Type, +h: Boo.True(Bool.and(Bool.and(a, b), c)), f: Boo.True(a) -> Boo.True(b) -> Boo.True(c) -> R) -> R:
   sp2(Bool.and(a, b), c, R, h, +ab => hc => sp2(a, b, R, ab, ha => hb => f(ha, hb, hc)))
@@ -309,7 +309,7 @@ def code.fits(c: Fl.Code, +left: Nat, +h: Boo.True(Fl.Code.fits(c, left))) -> Bo
 def block.fits(b: Fl.Block, +most: U32, +h: Boo.True(Fl.Block.fits(b, most))) -> Boo.True(Block.is_bare(b)):
   match b:
     case Fl.Block{_, +w, +n, +c}:
-      Boo.and.i(Fl.Way.fits(w, n), Code.is_bare(c), K.and.l(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h), code.fits(c, U32.to_nat(most), K.and.r(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h)))
+      Boo.and.i(Fl.Way.fits(w, n), Code.is_bare(c), Ki.and.l(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h), code.fits(c, U32.to_nat(most), K.and.r(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h)))
 
 # those that the optimizer keeps
 def kept.fits(bs: List<&2, Fl.Block>, +h: Boo.True(Dr.Blocks.fit(bs))) -> Boo.True(Blocks.are_bare(bs)):
@@ -317,7 +317,7 @@ def kept.fits(bs: List<&2, Fl.Block>, +h: Boo.True(Dr.Blocks.fit(bs))) -> Boo.Tr
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Boo.and.i(Block.is_bare(b), Blocks.are_bare(rest), block.fits(b, Dr.Room.limit(), K.and.l(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)), kept.fits(rest, K.and.r(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)))
+      Boo.and.i(Block.is_bare(b), Blocks.are_bare(rest), block.fits(b, Dr.Room.limit(), Ki.and.l(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)), kept.fits(rest, K.and.r(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)))
 
 # bs from the last one on, then r
 def rev.bare(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Boo.True(Blocks.are_bare(bs)), g: Boo.True(Blocks.are_bare(r))) -> Boo.True(Blocks.are_bare(Fa.Blocks.rev(bs, r))):
@@ -325,7 +325,7 @@ def rev.bare(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Boo.True(Blocks
     case Nil{}:
       g
     case Con{+b, +rest}:
-      rev.bare(rest, Con{b, r}, K.and.r(Block.is_bare(b), Blocks.are_bare(rest), h), Boo.and.i(Block.is_bare(b), Blocks.are_bare(r), K.and.l(Block.is_bare(b), Blocks.are_bare(rest), h), g))
+      rev.bare(rest, Con{b, r}, K.and.r(Block.is_bare(b), Blocks.are_bare(rest), h), Boo.and.i(Block.is_bare(b), Blocks.are_bare(r), Ki.and.l(Block.is_bare(b), Blocks.are_bare(rest), h), g))
 
 # Plain blocks
 # ------------

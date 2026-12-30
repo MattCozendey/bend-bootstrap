@@ -8,6 +8,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
@@ -124,7 +125,7 @@ def object.if(hit: Bool, +i: Nt.Home, +h: Nt.Home, +u: Wk.Seen<Ob.Obj>, +v: Wk.S
   e: {H.Items.find.if(Ob.Obj, hit, u, x => m) == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>}, next: {m == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>} -> {obj(h) == Some{S.Seen.obj(Ob.Obj, v)} : Maybe<&2, Ob.Obj>}) -> {obj(h) == Some{S.Seen.obj(Ob.Obj, v)} : Maybe<&2, Ob.Obj>}:
   match hit:
     case True{}:
-      %H.home.eq(i, h, eh) : {obj(_) == Some{S.Seen.obj(Ob.Obj, v)} : Maybe<&2, Ob.Obj>}
+      %Same.home.eq(i, h, eh) : {obj(_) == Some{S.Seen.obj(Ob.Obj, v)} : Maybe<&2, Ob.Obj>}
       %seen.inj(u, v, e) : {obj(i) == Some{S.Seen.obj(Ob.Obj, _)} : Maybe<&2, Ob.Obj>}
       a
     case False{}:
@@ -212,7 +213,7 @@ def held.if(hit: Bool, +h: Nt.Home, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Wk.
   next: {H.Items.find(Ob.Obj, rest, h) == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>} -> Held(h, v, rest, ss)) -> Held(h, v, Con{H.Item{s, k, u}, rest}, ss):
   match hit:
     case True{}:
-      %H.home.eq(Nt.Home.def{s, k}, h, eh) : Held(_, v, Con{H.Item{s, k, u}, rest}, ss)
+      %Same.home.eq(Nt.Home.def{s, k}, h, eh) : Held(_, v, Con{H.Item{s, k, u}, rest}, ss)
       %seen.inj(u, v, e) : Held(Nt.Home.def{s, k}, _, Con{H.Item{s, k, u}, rest}, ss)
       held.new(Nt.Home.def{s, k}, u, H.Item{s, k, u}, rest, ss, obj, f, ok, r, n)
     case False{}:
@@ -231,7 +232,7 @@ def in.if(hit: Bool, +g: Nt.Home, +h: Nt.Home, -rest: List<&2, Nt.Home>, eh: {Nt
   Boo.True(Bool.or(En.Home.is_eq(g, h), En.Homes.are_in(rest, h))):
   match hit:
     case True{}:
-      %H.home.eq(g, h, eh) : Boo.True(Bool.or(En.Home.is_eq(g, _), En.Homes.are_in(rest, _)))
+      %Same.home.eq(g, h, eh) : Boo.True(Bool.or(En.Home.is_eq(g, _), En.Homes.are_in(rest, _)))
       Boo.or.l(En.Home.is_eq(g, g), En.Homes.are_in(rest, g), (%Equal.sym(Cmp, Lk.Home.cmp(g, g), EQ{}, Or.home.refl(g)) : Boo.True(Cmp.is_eq(_)); {==}))
     case False{}:
       Boo.or.r(En.Home.is_eq(g, h), En.Homes.are_in(rest, h), next(e))

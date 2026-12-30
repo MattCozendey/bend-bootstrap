@@ -171,15 +171,8 @@ def uniq.past(ps: L.Parts(), +n: Nat, +m: Nat, +q: Lk.Part, c: J.Places(ps, n), 
         ne.nums(m, n, fits.lt(m, n, 1n+Len(rest), lt, f), Nu.fits.le(32n, n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), K.lt.ne(m, n, lt))))),
         uniq.past(rest, 1n+n, m, q, b, K.lt.succ(m, n, lt), ei, (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
 
-def lt.self(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+m:
-      lt.self(m)
-
 def lt.add(+n: Nat, +j: Nat) -> {Nat.is_lt(n, 1n+Nat.add(n, j)) == True{} : Bool}:
-  K.lt.le.lt(n, 1n+n, 1n+Nat.add(n, j), lt.self(n), K.le.add(n, j))
+  K.lt.le.lt(n, 1n+n, 1n+Nat.add(n, j), K.lt.next(n), K.le.add(n, j))
 
 def uniq.at(ps: L.Parts(), k: Nat, +n: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(k, Len(ps)) == True{} : Bool}, g: {At(ps, k) == Some{q} : Maybe<&2, Lk.Part>}, +ei: {A.Index(q) == N.U(Nat.add(n, k)) : U32}, +f: {Nu.fits(32n, Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
   match ps k:
@@ -188,7 +181,7 @@ def uniq.at(ps: L.Parts(), k: Nat, +n: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt
     case Con{+p, +rest} 0n:
       (_, b) = c
       (when.all(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, K.some.inj(Lk.Part, p, q, g)),
-        uniq.past(rest, 1n+n, n, q, b, lt.self(n), (%K.add.zero(n) : {A.Index(q) == N.U(_) : U32}; ei), (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
+        uniq.past(rest, 1n+n, n, q, b, K.lt.next(n), (%K.add.zero(n) : {A.Index(q) == N.U(_) : U32}; ei), (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
     case Con{+p, +rest} 1n++j:
       (a, b) = c
       +m = Nat.add(n, 1n+j)

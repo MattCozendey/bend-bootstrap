@@ -1,5 +1,6 @@
 import Base
 import ../../../Shared/leaf.bend as Lf
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The laws of Base's arrays
 # =========================
@@ -13,7 +14,7 @@ def is_true(b: Bool) -> Type:
     case False{}:
       Empty
 
-def no(-G: Type, e: {False{} == True{} : Bool}) -> G:
+def no(-G: Type, e: Bo.True(False{})) -> G:
   Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_true(_); Unit{} : Empty))
 
 # An array is used once, also in a proof. So the proofs speak of a leaf-tree that is Data, and of
@@ -118,7 +119,7 @@ def Apart(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, +j: U32, y: Bool, z: Bool) -
       True{}
 
 # each other element stays
-def look_put_other(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bool, z: Bool, e: {Apart(T, a, n, i, j, y, z) == True{} : Bool}) -> {Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}:
+def look_put_other(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bool, z: Bool, e: Bo.True(Apart(T, a, n, i, j, y, z))) -> {Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}:
   match a y z:
     case Lf.Leaf.one{x} _ _:
       no({Look(T, Put(T, Lf.Leaf.one{x}, n, i, v, y), n, j, z) == Look(T, Lf.Leaf.one{x}, n, j, z) : T}, e)

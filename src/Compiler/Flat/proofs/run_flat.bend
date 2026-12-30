@@ -6,6 +6,7 @@
 # run_sites.bend.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/proofs/view.bend as Vc
 import ../../Flow/proofs/view.bend as Vf
 import ../../../Shared/shared.bend as Sd
@@ -435,10 +436,10 @@ def num.one(a: Nat, +u: Nat) -> {Nat.add(Nat.add(a, 1n), u) == 1n+Nat.add(a, u) 
       Equal.cong(Nat, Nat, z => 1n+z, Nat.add(Nat.add(p, 1n), u), 1n+Nat.add(p, u), num.one(p, u))
 
 def num.two(+a: Nat, +b: Nat, +u: Nat) -> {Nat.add(Nat.add(a, b), u) == Nat.add(b, Nat.add(a, u)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(a, b), u), Nat.add(a, Nat.add(b, u)), Nat.add(b, Nat.add(a, u)), W.add.assoc(a, b, u), W.add.swap(a, b, u))
+  Equal.trans(Nat, Nat.add(Nat.add(a, b), u), Nat.add(a, Nat.add(b, u)), Nat.add(b, Nat.add(a, u)), Kt.add.assoc(a, b, u), W.add.swap(a, b, u))
 
 def num.push(+a: Nat, +b: Nat, +u: Nat) -> {Nat.add(Nat.add(a, 1n+b), u) == Nat.add(b, 1n+Nat.add(a, u)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(a, 1n+b), u), 1n+Nat.add(b, Nat.add(a, u)), Nat.add(b, 1n+Nat.add(a, u)), num.two(a, 1n+b, u), Equal.sym(Nat, Nat.add(b, 1n+Nat.add(a, u)), 1n+Nat.add(b, Nat.add(a, u)), W.add.succ(b, Nat.add(a, u))))
+  Equal.trans(Nat, Nat.add(Nat.add(a, 1n+b), u), 1n+Nat.add(b, Nat.add(a, u)), Nat.add(b, 1n+Nat.add(a, u)), num.two(a, 1n+b, u), Equal.sym(Nat, Nat.add(b, 1n+Nat.add(a, u)), 1n+Nat.add(b, Nat.add(a, u)), Kt.add.succ(b, Nat.add(a, u))))
 
 # Frames
 # ------

@@ -74,8 +74,8 @@ def open.last(+x: Ss.Fix, +p: Nat, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.
   ih(Sp.Pt.value(Sp.Pt.value(p2, Sp.Pt.loc(pt), u), Nt.Exp.loc{1n+Sp.Pt.n(pt)}, v),
     Sp.at.value(x, room, Sp.Pt.value(p2, Sp.Pt.loc(pt), u), a3, Nt.Exp.loc{1n+Sp.Pt.n(pt)}, v, Sp.at.last(x, room, p1, a1, y, Sp.Pt.h(pt), Re.Tree.of(v), hv), gv))
 
-def open.tail(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +u: Fl.Val, +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(u)), +w: Nt.Wd,
-  +g: {Nt.State.exp(Sp.Pt.state(pt), Sp.Pt.exp(pt, b), Nt.Wds.snoc(Sp.Pt.ls(pt), w)) == Some{Sv.Val.word(Fl.Val.con{u, v}, a)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.con{u, v}), Sv.Val.word(Fl.Val.con{u, v}, a)),
+def open.tail(+x: Ss.Fix, +p: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, room), +u: Fl.Val, +v: Fl.Val, +a: Sv.Ad, +w: Nt.Wd,
+  +g: {Nt.State.exp(Sp.Pt.state(pt), Sp.Pt.exp(pt, b), Nt.Wds.snoc(Sp.Pt.ls(pt), w)) == Some{Sv.Val.word(Fl.Val.con{u, v}, a)} : Maybe<&2, Nt.Wd>},
   +hu: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(u), w), +live: Ss.Here.live(x, Sp.Pt.h(pt)), gu: Ss.T(Re.Val.is_good(u, Re.Place.value{})), gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
   r: Hp.Ex(Nt.Wd, y => Gc.And({Ss.Helper.run(x, p, Sl.Rt.tail(), [Sv.Val.word(Fl.Val.con{u, v}, a)], Sp.Pt.h(pt)) == Nt.Res.ret{y, Sp.Pt.state(pt)} : Nt.Res}, Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(v), y))), ih: Sn.Continue(x, 1n+p, d, room)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{Fl.State{d, Fl.Val.snoc(Fl.Val.snoc(Sp.Pt.e(pt), u), v), Sp.Pt.fs(pt)}}, Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.tail(), [Sp.Pt.exp(pt, b)], Open.code(pt, d)}, Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.state(pt), Ss.Fix.fs(x))):
@@ -94,7 +94,7 @@ def open.call(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +b: Fl.Atom, +d: Fl.Co
   +g: {Nt.State.exp(Sp.Pt.state(pt), Sp.Pt.exp(pt, b), Nt.Wds.snoc(Sp.Pt.ls(pt), w)) == Some{Sv.Val.word(Fl.Val.con{u, v}, c)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(Fl.Val.con{u, v}), Sv.Val.word(Fl.Val.con{u, v}, c)),
   +hu: Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(u), w), +live: Ss.Here.live(x, Sp.Pt.h(pt)), gu: Ss.T(Re.Val.is_good(u, Re.Place.value{})), gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn.Continue(x, 1n+p, d, room)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{Fl.State{d, Fl.Val.snoc(Fl.Val.snoc(Sp.Pt.e(pt), u), v), Sp.Pt.fs(pt)}}, Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.tail(), [Sp.Pt.exp(pt, b)], Open.code(pt, d)}, Nt.Wds.snoc(Sp.Pt.ls(pt), w), Sp.Pt.state(pt), Ss.Fix.fs(x))):
-  open.tail(x, fine, p, b, d, room, pt, at, u, v, c, term, w, g, holds, hu, live, gu, gv,
+  open.tail(x, p, b, d, room, pt, at, u, v, c, w, g, hu, live, gu, gv,
     Sh.ex.of(Nt.Wd, y => Gc.And({Ss.Helper.run(x, p, Sl.Rt.tail(), [Sv.Val.word(Fl.Val.con{u, v}, c)], Sp.Pt.h(pt)) == Nt.Res.ret{y, Sp.Pt.state(pt)} : Nt.Res}, Ss.Here.holds(Sp.Pt.h(pt), Re.Tree.of(v), y)),
       Ss.tail(x, fine, Sp.Pt.h(pt), live, u, v, term, Sv.Val.word(Fl.Val.con{u, v}, c), holds, p)), ih)
 
@@ -422,7 +422,7 @@ def norm.some(v: Fl.Val, +a: Sv.Ad, +y: Nt.Wd) -> Some.word(Fl.Val.norm(v), a, y
     case Fl.Val.con{_, _}: Unit{}
 
 # the word that Rt.norm gives is not none
-def gives.some(+i: Ss.Here, +u: Fl.Val, +w: Nt.Wd, s: @+a: Sv.Ad -> @+y: Nt.Wd -> {Nt.Test.run(Nt.Test.none{}, Sv.Val.word(u, a), y) == Some{False{}} : Maybe<&2, Bool>}, r: Hp.Ex(Sv.Ad, a => {w == Sv.Tree.word(Re.Tree.of(u), a) : Nt.Wd})) ->
+def gives.some(+u: Fl.Val, +w: Nt.Wd, s: @+a: Sv.Ad -> @+y: Nt.Wd -> {Nt.Test.run(Nt.Test.none{}, Sv.Val.word(u, a), y) == Some{False{}} : Maybe<&2, Bool>}, r: Hp.Ex(Sv.Ad, a => {w == Sv.Tree.word(Re.Tree.of(u), a) : Nt.Wd})) ->
   {Nt.Test.run(Nt.Test.none{}, w, w) == Some{False{}} : Maybe<&2, Bool>}:
   match r:
     case Tuple{+a, e}:
@@ -435,7 +435,7 @@ def norm.use(+x: Ss.Fix, +p: Nat, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.A
   e1: {Ss.Helper.run(x, p, Sl.Rt.norm(), [w], Sp.Pt.h(pt)) == Nt.Res.ret{w1, Ss.Here.state(i)} : Nt.Res}, live: Ss.Here.live(x, i), after: Ss.Here.after(Fl.Norm.room(), Sp.Pt.h(pt), i), +holds: Ss.Here.holds(i, Re.Tree.of(u), w1), ih: Sn.Continue(x, 1n+p, d, room)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.bind(Some{u}, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn.Pt.run(x, pt, 1n+p, Nt.Ins.fix{Nt.Test.is_ctor{}, ea, Sl.Exp.any(), ea, Sl.Rt.norm(), [ea], Sn.Pt.bind(pt, d)})):
   Sc.fix.ret(x, Sn.Code.steps(x), 1n, p, Fl.Step.bind(Some{u}, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), Ss.Fix.fs(x), w, w1, i, g, no, e1,
-    gives.some(i, u, w1, s, Sv.tree.word(Re.Tree.of(u), i, w1, Sp.tree.value(u), holds)), Sa.bind.point(x, 1n+p, d, Fl.Norm.room(), room, pt, at, u, i, live, after, w1, holds, good, ih))
+    gives.some(u, w1, s, Sv.tree.word(Re.Tree.of(u), i, w1, Sp.tree.value(u), holds)), Sa.bind.point(x, 1n+p, d, Fl.Norm.room(), room, pt, at, u, i, live, after, w1, holds, good, ih))
 
 def norm.res(t: Maybe<&2, Fl.Val>, +x: Ss.Fix, +p: Nat, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(Fl.Norm.room(), room)), +ea: Nt.Exp, +w: Nt.Wd, +g: {Nt.State.exp(Sp.Pt.state(pt), ea, Sp.Pt.ls(pt)) == Some{w} : Maybe<&2, Nt.Wd>},
   +no: {Nt.Test.run(Nt.Test.is_ctor{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, good: Ss.T(Sg.Maybe.good(t)), s: @+a: Sv.Ad -> @+y: Nt.Wd -> Some.word(t, a, y),

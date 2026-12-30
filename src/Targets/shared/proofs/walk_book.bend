@@ -92,13 +92,10 @@ def get.right(~O: Data, ~of: List<&2, Nt.Fun> -> O, +x: Bd.Book, +st: Bd.Book, h
       %Equal.sym(Bd.Book, st, x, i) : G.Right(O, Bd.Book, Wk.Book.get(~O, ~of, _, Nt.Home.rt{}), Nt.Home.rt{}, p, qs, g => Obj(~O, ~of, x, g), y => q => {y == x : Bd.Book})
       get.of(~O, ~of, x, Nt.Home.rt{}, p, qs)
 
-def none.some(-O: Data, -G: Type, -o: O, e: {None{} == Some{o} : Maybe<&2, O>}) -> G:
-  Sk.none.some(O, G, o, e)
-
 def known.if(~O: Data, ~of: List<&2, Nt.Fun> -> O, m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -o: O, e: {Def.obj(~O, ~of, kn, s, m) == Some{o} : Maybe<&2, O>}) -> Boo.True(Maybe.is_some(&2, Bk.Def, m)):
   match m:
     case None{}:
-      none.some(O, Boo.True(Maybe.is_some(&2, Bk.Def, None{})), o, e)
+      Sk.none.some(O, Boo.True(Maybe.is_some(&2, Bk.Def, None{})), o, e)
     case Some{value}:
       {==}
 
@@ -108,7 +105,7 @@ def known.of(~O: Data, ~of: List<&2, Nt.Fun> -> O, x: Bd.Book, h: Nt.Home, -o: O
     case Bd.Book{ds, kn} Nt.Home.def{s, +k}:
       known.if(~O, ~of, Nm.Trie.get(Bk.Def, k, ds), kn, s, o, e)
     case Bd.Book{ds, kn} Nt.Home.rt{}:
-      none.some(O, Boo.True(Bp.Home.is_known(Nt.Home.rt{}, Bd.Book.defs(Bd.Book{ds, kn}))), o, e)
+      Sk.none.some(O, Boo.True(Bp.Home.is_known(Nt.Home.rt{}, Bd.Book.defs(Bd.Book{ds, kn}))), o, e)
 
 # FACT: what the walk of the book b from the homes ss gives (walk_ok.bend)
 def book.walk(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~of: List<&2, Nt.Fun> -> O, +b: Bd.Book, +ss: List<&2, Nt.Home>) ->

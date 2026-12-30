@@ -15,6 +15,7 @@ import ./solver_last.bend as Lt
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Sa
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A turn that is put back
 # =======================
@@ -37,11 +38,11 @@ def Tells(t: V.Turn, rest: Hints()) -> Hints():
     case V.Turn{_, _, _, _, _, hints, _, stay, split}:
       V.Best.put(stay, V.Best.put(split, List.append(&2, Sl.Hint, hints, rest)))
 
-def no_same(+a: Ctx.Names(), +b: Ctx.Names(), +c: Ctx.Names(), e: {a == b : Ctx.Names()}, h: {V.Names.same(b, c) == False{} : Bool}) -> {V.Names.same(a, c) == False{} : Bool}:
-  %Equal.sym(Ctx.Names(), a, b, e) : {V.Names.same(_, c) == False{} : Bool}
+def no_same(+a: Ctx.Names(), +b: Ctx.Names(), +c: Ctx.Names(), e: {a == b : Ctx.Names()}, h: Bo.False(V.Names.same(b, c))) -> Bo.False(V.Names.same(a, c)):
+  %Equal.sym(Ctx.Names(), a, b, e) : Bo.False(V.Names.same(_, c))
   h
 
-def skip(b: Bool, +a: Hints(), +c: Hints(), e: {b == False{} : Bool}) -> {c == V.Turn.hints.if(b, u => a, u => c) : Hints()}:
+def skip(b: Bool, +a: Hints(), +c: Hints(), e: Bo.False(b)) -> {c == V.Turn.hints.if(b, u => a, u => c) : Hints()}:
   match b:
     case False{}:
       {==}
@@ -60,7 +61,7 @@ def turn_hints(t: V.Turn, +more: Turns(), +js: Ctx.Names(), +rest: Hints()) -> {
     case V.Turn{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def drop_if(b: Bool, +u: V.Turn, +more: Turns(), +ks: Ctx.Names(), +js: Ctx.Names(), +rest: Hints(), +eb: {V.Names.same(T.Turn.ks(u), ks) == b : Bool}, +hn: {V.Names.same(ks, js) == False{} : Bool},
+def drop_if(b: Bool, +u: V.Turn, +more: Turns(), +ks: Ctx.Names(), +js: Ctx.Names(), +rest: Hints(), +eb: {V.Names.same(T.Turn.ks(u), ks) == b : Bool}, +hn: Bo.False(V.Names.same(ks, js)),
   +ih: {V.Turns.hints(T.Turns.drop(more, ks), js, rest) == V.Turns.hints(more, js, rest) : Hints()}) -> {V.Turns.hints(T.Turns.drop.if(b, u, T.Turns.drop(more, ks)), js, rest) == V.Turns.hints(Con{u, more}, js, rest) : Hints()}:
   match b:
     case True{}:
@@ -74,32 +75,32 @@ def drop_if(b: Bool, +u: V.Turn, +more: Turns(), +ks: Ctx.Names(), +js: Ctx.Name
       keep_if(V.Names.same(T.Turn.ks(u), js), Tells(u, rest), V.Turns.hints(T.Turns.drop(more, ks), js, rest), V.Turns.hints(more, js, rest), ih)
 
 # the turns of other names are not touched
-def drop_hints(ts: Turns(), +ks: Ctx.Names(), +js: Ctx.Names(), +rest: Hints(), +hn: {V.Names.same(ks, js) == False{} : Bool}) -> {V.Turns.hints(T.Turns.drop(ts, ks), js, rest) == V.Turns.hints(ts, js, rest) : Hints()}:
+def drop_hints(ts: Turns(), +ks: Ctx.Names(), +js: Ctx.Names(), +rest: Hints(), +hn: Bo.False(V.Names.same(ks, js))) -> {V.Turns.hints(T.Turns.drop(ts, ks), js, rest) == V.Turns.hints(ts, js, rest) : Hints()}:
   match ts:
     case Nil{}:
       {==}
     case Con{+u, +more}:
       drop_if(V.Names.same(T.Turn.ks(u), ks), u, more, ks, js, rest, {==}, hn, drop_hints(more, ks, js, rest, hn))
 
-def put_if(b: Bool, +ts: Turns(), +t: V.Turn, +js: Ctx.Names(), +rest: Hints(), +eb: {V.Names.same(T.Turn.ks(t), js) == b : Bool}, big: {b == True{} : Bool} -> Ctx.Is(Last(V.Turns.hints(ts, T.Turn.ks(t), rest))) -> Ctx.Is(Last(Tells(t, rest))), h: Ctx.Is(Last(V.Turns.hints(ts, js, rest)))) ->
-  Ctx.Is(Last(V.Turn.hints.if(b, u => Tells(t, rest), u => V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest)))):
+def put_if(b: Bool, +ts: Turns(), +t: V.Turn, +js: Ctx.Names(), +rest: Hints(), +eb: {V.Names.same(T.Turn.ks(t), js) == b : Bool}, big: Bo.True(b) -> Bo.True(Last(V.Turns.hints(ts, T.Turn.ks(t), rest))) -> Bo.True(Last(Tells(t, rest))), h: Bo.True(Last(V.Turns.hints(ts, js, rest)))) ->
+  Bo.True(Last(V.Turn.hints.if(b, u => Tells(t, rest), u => V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest)))):
   match b:
     case True{}:
-      big({==}, (%Equal.sym(Ctx.Names(), T.Turn.ks(t), js, G.same_eq(T.Turn.ks(t), js, eb)) : Ctx.Is(Last(V.Turns.hints(ts, _, rest))); h))
+      big({==}, (%Equal.sym(Ctx.Names(), T.Turn.ks(t), js, G.same_eq(T.Turn.ks(t), js, eb)) : Bo.True(Last(V.Turns.hints(ts, _, rest))); h))
     case False{}:
-      %Equal.sym(Hints(), V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest), V.Turns.hints(ts, js, rest), drop_hints(ts, T.Turn.ks(t), js, rest, eb)) : Ctx.Is(Last(_))
+      %Equal.sym(Hints(), V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest), V.Turns.hints(ts, js, rest), drop_hints(ts, T.Turn.ks(t), js, rest, eb)) : Bo.True(Last(_))
       h
 
-def put_hints(+ts: Turns(), +t: V.Turn, +js: Ctx.Names(), +rest: Hints(), big: Ctx.Is(V.Names.same(T.Turn.ks(t), js)) -> Ctx.Is(Last(V.Turns.hints(ts, T.Turn.ks(t), rest))) -> Ctx.Is(Last(Tells(t, rest))), h: Ctx.Is(Last(V.Turns.hints(ts, js, rest)))) -> Ctx.Is(Last(V.Turns.hints(T.Turns.put(ts, t), js, rest))):
-  %Equal.sym(Hints(), V.Turns.hints(Con{t, T.Turns.drop(ts, T.Turn.ks(t))}, js, rest), V.Turn.hints.if(V.Names.same(T.Turn.ks(t), js), u => Tells(t, rest), u => V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest)), turn_hints(t, T.Turns.drop(ts, T.Turn.ks(t)), js, rest)) : Ctx.Is(Last(_))
+def put_hints(+ts: Turns(), +t: V.Turn, +js: Ctx.Names(), +rest: Hints(), big: Bo.True(V.Names.same(T.Turn.ks(t), js)) -> Bo.True(Last(V.Turns.hints(ts, T.Turn.ks(t), rest))) -> Bo.True(Last(Tells(t, rest))), h: Bo.True(Last(V.Turns.hints(ts, js, rest)))) -> Bo.True(Last(V.Turns.hints(T.Turns.put(ts, t), js, rest))):
+  %Equal.sym(Hints(), V.Turns.hints(Con{t, T.Turns.drop(ts, T.Turn.ks(t))}, js, rest), V.Turn.hints.if(V.Names.same(T.Turn.ks(t), js), u => Tells(t, rest), u => V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest)), turn_hints(t, T.Turns.drop(ts, T.Turn.ks(t)), js, rest)) : Bo.True(Last(_))
   put_if(V.Names.same(T.Turn.ks(t), js), ts, t, js, rest, {==}, big, h)
 
 # The answers
 # -----------
 
-def rest_say(g: V.Glance, +i: D.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +more2: List<&2, V.Tried>, +ts: Turns(), +ts2: Turns(), +room: Bool, +room2: Bool, +js: Ctx.Names(),
-  go: @hs: Hints() -> @hs2: Hints() -> (Ctx.Is(Last(hs)) -> Ctx.Is(Last(hs2))) -> Sa.More<V.Tried.say(more, js, room, u => V.Say.unknown{hs}), V.Tried.say(more2, js, room2, u => V.Say.unknown{hs2})>,
-  hh: @+rest: Hints() -> Ctx.Is(Last(V.Turns.hints(ts, js, rest))) -> Ctx.Is(Last(V.Turns.hints(ts2, js, rest)))) ->
+def rest_say(g: V.Glance, +i: D.Instance, +whole: Bool, +world: Ctx.Terms(), +more: List<&2, V.Tried>, +more2: List<&2, V.Tried>, +ts: Turns(), +ts2: Turns(), +room: Bool, +room2: Bool, +js: Ctx.Names(),
+  go: @hs: Hints() -> @hs2: Hints() -> (Bo.True(Last(hs)) -> Bo.True(Last(hs2))) -> Sa.More<V.Tried.say(more, js, room, u => V.Say.unknown{hs}), V.Tried.say(more2, js, room2, u => V.Say.unknown{hs2})>,
+  hh: @+rest: Hints() -> Bo.True(Last(V.Turns.hints(ts, js, rest))) -> Bo.True(Last(V.Turns.hints(ts2, js, rest)))) ->
   Sa.More<V.Goals.say(g, i, Sp.Names.marked(i), whole, world, more, ts, room, js), V.Goals.say(g, i, Sp.Names.marked(i), whole, world, more2, ts2, room2, js)>:
   match g:
     case V.Glance{+ks, +clear, +hints}:
@@ -185,24 +186,24 @@ def drop_ok(ts: Turns(), +ks: Ctx.Names(), +i: D.Instance, h: TurnsOk(i, ts)) ->
 
 # The turn u becomes t: it is of the same names, and it tells what u told
 type Grown<-u: V.Turn, -t: V.Turn> is Type:
-  Grown{ks: {T.Turn.ks(t) == T.Turn.ks(u) : Ctx.Names()}, big: @+rest: Hints() -> Ctx.Is(Last(Tells(u, rest))) -> Ctx.Is(Last(Tells(t, rest)))}
+  Grown{ks: {T.Turn.ks(t) == T.Turn.ks(u) : Ctx.Names()}, big: @+rest: Hints() -> Bo.True(Last(Tells(u, rest))) -> Bo.True(Last(Tells(t, rest)))}
 
 # the turn of a question of the compiled instance is put back
-def put_say(+i: D.Instance, +whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +ts: Turns(), +t2: V.Turn, +room: Bool, +room2: Bool, big: @+rest: Hints() -> Ctx.Is(Last(V.Turns.hints(ts, T.Turn.ks(t2), rest))) -> Ctx.Is(Last(Tells(t2, rest))), +js: Ctx.Names()) ->
+def put_say(+i: D.Instance, +whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +ts: Turns(), +t2: V.Turn, +room: Bool, +room2: Bool, big: @+rest: Hints() -> Bo.True(Last(V.Turns.hints(ts, T.Turn.ks(t2), rest))) -> Bo.True(Last(Tells(t2, rest))), +js: Ctx.Names()) ->
   Sa.More<V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, ts, room, js), V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, T.Turns.put(ts, t2), room2, js)>:
   rest_say(G.Got(t, i, js), i, whole, V.Tried.world(t), more, more, ts, T.Turns.put(ts, t2), room, room2, js, hs => hs2 => h => G.rest_more(more, js, room, room2, u => V.Say.unknown{hs}, u => V.Say.unknown{hs2}, Sa.More{y => y, h}),
     +rest => h => put_hints(ts, t2, js, rest, e => big(rest), h))
 
-def big_of(+ts: Turns(), +ks: Ctx.Names(), +t2: V.Turn, g: Grown<T.Turns.get(ts, ks), t2>, +rest: Hints(), h: Ctx.Is(Last(V.Turns.hints(ts, T.Turn.ks(t2), rest)))) -> Ctx.Is(Last(Tells(t2, rest))):
+def big_of(+ts: Turns(), +ks: Ctx.Names(), +t2: V.Turn, g: Grown<T.Turns.get(ts, ks), t2>, +rest: Hints(), h: Bo.True(Last(V.Turns.hints(ts, T.Turn.ks(t2), rest)))) -> Bo.True(Last(Tells(t2, rest))):
   match g:
     case Grown{+e, big}:
-      big(rest, (%get_tells(ts, ks, rest) : Ctx.Is(Last(_)); %Equal.trans(Ctx.Names(), T.Turn.ks(t2), T.Turn.ks(T.Turns.get(ts, ks)), ks, e, get_ks(ts, ks)) : Ctx.Is(Last(V.Turns.hints(ts, _, rest))); h))
+      big(rest, (%get_tells(ts, ks, rest) : Bo.True(Last(_)); %Equal.trans(Ctx.Names(), T.Turn.ks(t2), T.Turn.ks(T.Turns.get(ts, ks)), ks, e, get_ks(ts, ks)) : Bo.True(Last(V.Turns.hints(ts, _, rest))); h))
 
 def Went(+i: D.Instance, c: V.Compiled, +fuel: U32, c2: V.Compiled, +fuel2: U32) -> Type:
   Rw.Went<i, c, fuel, c2, fuel2>
 
-def with_at(+i: D.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: Turns(), +fuel: U32, +fuel2: U32, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, tt: Sp.Tried.Ok(i, t), tm: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: TurnsOk(i, turns),
-  +t2: V.Turn, ok: Sp.Turn.Ok(i, t2), le: {U32.is_le(fuel2, fuel) == True{} : Bool}, big: @+rest: Hints() -> Ctx.Is(Last(V.Turns.hints(turns, T.Turn.ks(t2), rest))) -> Ctx.Is(Last(Tells(t2, rest)))) ->
+def with_at(+i: D.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: Turns(), +fuel: U32, +fuel2: U32, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : Ctx.Terms()}, tt: Sp.Tried.Ok(i, t), tm: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: TurnsOk(i, turns),
+  +t2: V.Turn, ok: Sp.Turn.Ok(i, t2), le: Bo.True(U32.is_le(fuel2, fuel)), big: @+rest: Hints() -> Bo.True(Last(V.Turns.hints(turns, T.Turn.ks(t2), rest))) -> Bo.True(Last(Tells(t2, rest)))) ->
   Went(i, Co.At(i, t, more, turns), fuel, T.Compiled.with(Co.At(i, t, more, turns), t2), fuel2):
   Rw.Went{Sp.Compiled.Of{{==}, {==}, {==}, eg, {==}, {==}, tt, tm, Sp.And{ok, drop_ok(turns, T.Turn.ks(t2), i, us)}}, le,
     +q => +room => +room2 => ask_turns(V.Question.ask(q, Sp.Names.marked(i)), i, Co.Whole(i), t, more, more, turns, T.Turns.put(turns, t2), room, room2, +js => put_say(i, Co.Whole(i), t, more, turns, t2, room, room2, big, js))}
@@ -218,18 +219,18 @@ def turns_ok(c: V.Compiled, -i: D.Instance, r: Sp.Represents(c, i)) -> TurnsOk(i
 def Goal(+i: D.Instance, +t2: V.Turn, +fuel: U32, +fuel2: U32, +c: V.Compiled) -> Type:
   Went(i, c, fuel, T.Compiled.with(c, t2), fuel2)
 
-def with_go(+i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +fuel2: U32, +t2: V.Turn, ok: Sp.Turn.Ok(i, t2), le: {U32.is_le(fuel2, fuel) == True{} : Bool}, big: @+rest: Hints() -> Ctx.Is(Last(V.Turns.hints(T.Compiled.turns(c), T.Turn.ks(t2), rest))) -> Ctx.Is(Last(Tells(t2, rest)))) -> Goal(i, t2, fuel, fuel2, c):
+def with_go(+i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +fuel2: U32, +t2: V.Turn, ok: Sp.Turn.Ok(i, t2), le: Bo.True(U32.is_le(fuel2, fuel)), big: @+rest: Hints() -> Bo.True(Last(V.Turns.hints(T.Compiled.turns(c), T.Turn.ks(t2), rest))) -> Bo.True(Last(Tells(t2, rest)))) -> Goal(i, t2, fuel, fuel2, c):
   match c r:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, eg, ew, eo, tt, ts, us}:
       %Equal.sym(D.Instance, j, i, ei) : Goal(i, t2, fuel, fuel2, V.Compiled{_, names, bad, whole, over, t, more, turns})
       %Equal.sym(Hints(), bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : Goal(i, t2, fuel, fuel2, V.Compiled{i, names, _, whole, over, t, more, turns})
       %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Goal(i, t2, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns})
-      %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), eo) : Goal(i, t2, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, t, more, turns})
-      %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : Goal(i, t2, fuel, fuel2, V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns})
+      %Equal.sym(Ctx.Marks(), over, V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), eo) : Goal(i, t2, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, t, more, turns})
+      %Equal.sym(Ctx.Marks(), names, Sp.Names.marked(i), en) : Goal(i, t2, fuel, fuel2, V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns})
       with_at(i, t, more, turns, fuel, fuel2, eg, tt, ts, us, t2, ok, le, big)
 
 # the turn of ks grew
-def with_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +fuel2: U32, +ks: Ctx.Names(), +t2: V.Turn, ok: Sp.Turn.Ok(i, t2), le: {U32.is_le(fuel2, fuel) == True{} : Bool}, g: Grown<T.Turns.get(T.Compiled.turns(c), ks), t2>) -> Goal(i, t2, fuel, fuel2, c):
+def with_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +fuel2: U32, +ks: Ctx.Names(), +t2: V.Turn, ok: Sp.Turn.Ok(i, t2), le: Bo.True(U32.is_le(fuel2, fuel)), g: Grown<T.Turns.get(T.Compiled.turns(c), ks), t2>) -> Goal(i, t2, fuel, fuel2, c):
   with_go(i, c, r, fuel, fuel2, t2, ok, le, +rest => h => big_of(T.Compiled.turns(c), ks, t2, g, rest, h))
 
 # What a proposer gives

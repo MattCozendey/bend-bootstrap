@@ -194,13 +194,18 @@ def gd.pair(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, iha: GdG(a, isd(a)), ihb: GdG
     iha(sg, ds, K.and.l(isd(a), isd(b), h)),
     ihb(sg, ds, K.and.r(isd(a), isd(b), h)))
 
+def gd.other(+u: Bk.Term) -> GdG(u, False{}):
+  +sg => ds => +h => K.ff(GD<u, sg, ds>, h)
+
+def gd.label(+k: List<&2, Word(8n)>) -> GdG(Bk.Term.Lab{k}, True{}):
+  _ => _ => _ => GD.mk{{==}, {==}, {==}, {==}}
+
+def gd.rfl(u: Unit) -> GdG(Bk.Term.Rfl{}, True{}):
+  _ => _ => _ => GD.mk{{==}, {==}, {==}, {==}}
+
 def gd.ok(t: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +h: {isd(t) == True{} : Bool}) -> GD<t, sg, ds>:
-  Vt.term.data_ind(~Bool, ~isd, ~(_ => False{}), ~GdG,
-    ~(+u => +sg0 => ds0 => +h0 => K.ff(GD<u, sg0, ds0>, h0)), ~{==},
-    ~gd.pair,
-    ~(_ => _ => _ => _ => GD.mk{{==}, {==}, {==}, {==}}),
-    ~(_ => _ => _ => GD.mk{{==}, {==}, {==}, {==}}),
-    t)(sg, ds, h)
+  Vt.term.data_ind(~Bool, ~isd, ~Vt.term.no_data, ~GdG,
+    ~gd.other, ~{==}, ~gd.pair, ~gd.label, ~gd.rfl, t)(sg, ds, h)
 
 # a value whose term is data is the value of that term
 def ty.isd(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {False{} == isd(t) : Bool}:

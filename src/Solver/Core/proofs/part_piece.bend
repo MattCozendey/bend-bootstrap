@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part.bend as Pa
@@ -16,7 +17,7 @@ import ./ctx.bend as Ctx
 # The proof of Law.Piece
 # ======================
 
-def mine_in(h: Bool, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +n: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, eh: {Th.Names.has(ks, k) == h : Bool},
+def mine_in(h: Bool, +ds: Ctx.Defs(), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +n: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, eh: {Th.Names.has(ks, k) == h : Bool},
   +at: {List.get(&2, Bk.Def, ds, n) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, f: Sp.Found.if(h, ds, n)) -> Pp.Some.mine<h, ds, ks, n, T, v>:
   match h:
     case True{}:
@@ -24,7 +25,7 @@ def mine_in(h: Bool, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, 
     case False{}:
       Pp.Out{{==}}
 
-def typeds_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : List<&2, Bk.Def>}, +hw: Rc.Closed.in(ds, ks), fs: Sp.Founds.in(ds, ks, i, rest)) -> Pa.Typeds(D.Defs.keep(ds, ks), D.Defs.keep(rest, ks)):
+def typeds_go(+ds: Ctx.Defs(), rest: Ctx.Defs(), +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : Ctx.Defs()}, +hw: Rc.Closed.in(ds, ks), fs: Sp.Founds.in(ds, ks, i, rest)) -> Pa.Typeds(D.Defs.keep(ds, ks), D.Defs.keep(rest, ks)):
   match rest fs:
     case Nil{} _:
       Unit{}
@@ -32,7 +33,7 @@ def typeds_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: Pc.Ks
       Pp.typeds_step(Th.Names.has(ks, k), ds, ks, i, k, T, v, o, D.Defs.keep(r, ks), mine_in(Th.Names.has(ks, k), ds, ks, hw, i, k, T, v, o, {==}, Pp.drop_get(ds, i, Bk.Def{k, T, v, o}, r, e), f),
         typeds_go(ds, r, 1n+i, ks, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), hw, fr))
 
-def lives_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : List<&2, Bk.Def>}, +hw: Rc.Closed.in(ds, ks), fs: Sp.Founds.in(ds, ks, i, rest)) -> Pa.LivesIn(ds, i, rest, ks):
+def lives_go(+ds: Ctx.Defs(), rest: Ctx.Defs(), +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : Ctx.Defs()}, +hw: Rc.Closed.in(ds, ks), fs: Sp.Founds.in(ds, ks, i, rest)) -> Pa.LivesIn(ds, i, rest, ks):
   match rest fs:
     case Nil{} _:
       Unit{}
@@ -47,20 +48,20 @@ def Law.Piece() -> Pw.Law.Piece():
 # A book that the core accepts, whole
 # -----------------------------------
 
-def three(-a: Bool, -b: Bool, -c: Bool, x: Sp.And<{a == True{} : Bool}, {b == True{} : Bool}>, ec: {c == True{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == True{} : Bool}:
+def three(-a: Bool, -b: Bool, -c: Bool, x: Sp.And<Bo.True(a), Bo.True(b)>, ec: Bo.True(c)) -> Bo.True(Bool.and(Bool.and(a, b), c)):
   match x:
     case Sp.And{ea, eb}:
-      R.and_both(Bool.and(a, b), c, R.and_both(a, b, ea, eb), ec)
+      Bo.and.i(Bool.and(a, b), c, Bo.and.i(a, b, ea, eb), ec)
 
-def names_step(h: Bool, +ks: R.Names(), +k: R.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Ctx.Defs(), eh: {Th.Names.has(ks, k) == h : Bool}, ih: {Th.Names.within(Sl.Defs.names(r), ks) == True{} : Bool}) ->
-  {Th.Names.within(Sl.Defs.names(D.Defs.keep.if(h, Bk.Def{k, T, v, o}, r)), ks) == True{} : Bool}:
+def names_step(h: Bool, +ks: R.Names(), +k: R.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Ctx.Defs(), eh: {Th.Names.has(ks, k) == h : Bool}, ih: Bo.True(Th.Names.within(Sl.Defs.names(r), ks))) ->
+  Bo.True(Th.Names.within(Sl.Defs.names(D.Defs.keep.if(h, Bk.Def{k, T, v, o}, r)), ks)):
   match h:
     case True{}:
-      R.and_both(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(r), ks), eh, ih)
+      Bo.and.i(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(r), ks), eh, ih)
     case False{}:
       ih
 
-def keep_names(bs: Ctx.Defs(), +ks: R.Names()) -> {Th.Names.within(Sl.Defs.names(D.Defs.keep(bs, ks)), ks) == True{} : Bool}:
+def keep_names(bs: Ctx.Defs(), +ks: R.Names()) -> Bo.True(Th.Names.within(Sl.Defs.names(D.Defs.keep(bs, ks)), ks)):
   match bs:
     case Nil{}:
       {==}

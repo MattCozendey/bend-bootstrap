@@ -13,23 +13,24 @@ import ./after.bend as Af
 import ./solver_check.bend as Ck
 import ./solver_whole.bend as Wh
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The types of the goals
 # ======================
 #
 # What Goals.typed answers is what the core said of each type.
 
-def Behind(ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
+def Behind(ds: Ctx.Defs(), d: Bk.Def) -> Ctx.Defs():
   List.append(&2, Bk.Def, ds, Con{d, Nil{}})
 
-def one(m: Maybe<&2, Word(8n)>, h: Ctx.Is(T.Letter.is_one(m))) -> {m == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
+def one(m: Maybe<&2, Word(8n)>, h: Bo.True(T.Letter.is_one(m))) -> {m == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
   match m:
     case Some{+b}:
       Af.one_some(Some{b}, h)
     case None{}:
       K.ff({None{} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
 
-def takes_ok(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +d: Bk.Def, +h: Ctx.Is(T.Core.takes(n, ds, d))) -> L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>:
+def takes_ok(+n: Sl.Sizes, +ds: Ctx.Defs(), +d: Bk.Def, +h: Bo.True(T.Core.takes(n, ds, d))) -> L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>:
   +j = List.length(&2, Bk.Def, ds)
   +cs = Sl.Commands.whole(n, Behind(ds, d))
   +m = L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(j), V.Core.book(n, Behind(ds, d), C.Core.first()))), 12n)
@@ -39,19 +40,19 @@ def takes_ok(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +d: Bk.Def, +h: Ctx.Is(T.Core.
       {L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(j), _)), 12n) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>};
      one(m, K.and.r(V.Index.fits(j), T.Letter.is_one(m), h)))}
 
-def typed_if(b: Bool, -rest: Unit -> Bool, h: Ctx.Is(T.Goals.typed.if(b, rest))) -> Sp.And<Ctx.Is(b), Ctx.Is(rest(Unit{}))>:
+def typed_if(b: Bool, -rest: Unit -> Bool, h: Bo.True(T.Goals.typed.if(b, rest))) -> Sp.And<Bo.True(b), Bo.True(rest(Unit{}))>:
   match b:
     case True{}:
       Sp.And{{==}, h}
     case False{}:
-      K.ff(Sp.And<Ctx.Is(False{}), Ctx.Is(rest(Unit{}))>, h)
+      K.ff(Sp.And<Bo.True(False{}), Bo.True(rest(Unit{}))>, h)
 
-def typed_put(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +d: Bk.Def, -r: Bool, -P: Data, h: Sp.And<Ctx.Is(T.Core.takes(n, ds, d)), Ctx.Is(r)>, go: Ctx.Is(r) -> P) -> Sp.And<L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>, P>:
+def typed_put(+n: Sl.Sizes, +ds: Ctx.Defs(), +d: Bk.Def, -r: Bool, -P: Data, h: Sp.And<Bo.True(T.Core.takes(n, ds, d)), Bo.True(r)>, go: Bo.True(r) -> P) -> Sp.And<L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>, P>:
   match h:
     case Sp.And{a, b}:
       Sp.And{takes_ok(n, ds, d, a), go(b)}
 
-def typed_ok(new: List<&2, Sh.New>, +n: Sl.Sizes, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: Ctx.Is(T.Goals.typed(new, n, ds, k))) -> Sp.Goals.Typed(ds, k, new):
+def typed_ok(new: List<&2, Sh.New>, +n: Sl.Sizes, +ds: Ctx.Defs(), +k: Ctx.Name(), h: Bo.True(T.Goals.typed(new, n, ds, k))) -> Sp.Goals.Typed(ds, k, new):
   match new:
     case Nil{}:
       Unit{}

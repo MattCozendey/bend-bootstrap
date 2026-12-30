@@ -14,9 +14,7 @@ import ./num.bend as N
 import ./numop.bend as Q
 import ./sums.bend as U
 import ./double.bend as Dou
-
-def Le(-a: Nat, -b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+import ./bools.bend as Bo
 
 # Nat.divmod
 # ----------
@@ -25,16 +23,12 @@ def Le(-a: Nat, -b: Nat) -> Data:
 def Is(a: Nat, q: Nat, c: Nat, r: Nat) -> Data:
   K.P2({a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, {Nat.is_le(r, c) == True{} : Bool})
 
-def le.right(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
-  %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
-  K.le.add(b, a)
-
 # n is left; it is c less r until the next unit of the quotient
 def go(n: Nat, m: Nat, +d: Nat, +r: Nat, +a: Nat, +c: Nat, +e: {a == Nat.add(n, Nat.add(Nat.mul(d, 1n+c), r)) : Nat}, +h: {c == Nat.add(m, r) : Nat}) ->
   Is(a, Nat.div.go(Nat.divmod.go(n, m, d, r)), c, Nat.mod.go(Nat.divmod.go(n, m, d, r))):
   match n m:
     case 0n +m0:
-      (e, (%Equal.sym(Nat, c, Nat.add(m0, r), h) : {Nat.is_le(r, _) == True{} : Bool}; le.right(m0, r)))
+      (e, (%Equal.sym(Nat, c, Nat.add(m0, r), h) : {Nat.is_le(r, _) == True{} : Bool}; K.le.right(m0, r)))
     case 1n++p 0n:
       +x = Nat.mul(d, 1n+c)
       go(p, r, 1n+d, 0n, a, c, Equal.trans(Nat, a, 1n+Nat.add(p, Nat.add(x, r)), Nat.add(p, Nat.add(1n+Nat.add(c, x), 0n)), e,
@@ -85,19 +79,8 @@ def divmod.of(+a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a, q, c, r)) -> K.P2({Na
 # A shift that keeps the last bit
 # -------------------------------
 
-def bool.same(a: Bool, b: Bool, f: {a == True{} : Bool} -> {b == True{} : Bool}, g: {b == True{} : Bool} -> {a == True{} : Bool}) -> {a == b : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      Equal.sym(Bool, False{}, True{}, f({==}))
-    case False{} True{}:
-      g({==})
-    case False{} False{}:
-      {==}
-
 def fits.next(+b: Bool, +n: Nat, +w: Nat) -> {N.fits(w, n) == N.fits(1n+w, Q.bit(b, n)) : Bool}:
-  bool.same(N.fits(w, n), N.fits(1n+w, Q.bit(b, n)), h => Q.fits.bit(b, n, w, h), h => Q.fits.unbit(b, n, w, h))
+  Bo.same(N.fits(w, n), N.fits(1n+w, Q.bit(b, n)), h => Q.fits.bit(b, n, w, h), h => Q.fits.unbit(b, n, w, h))
 
 # the pair of the bit that a shift of r puts out, and the word that stays
 def Out(+w: Nat, +n: Nat) -> Bool & Word(w):
@@ -364,12 +347,12 @@ def le.mul(q: Nat, +c: Nat) -> {Nat.is_le(q, Nat.mul(q, 1n+c)) == True{} : Bool}
     case 0n:
       {==}
     case 1n++p:
-      K.le.trans(p, Nat.mul(p, 1n+c), Nat.add(c, Nat.mul(p, 1n+c)), le.mul(p, c), le.right(c, Nat.mul(p, 1n+c)))
+      K.le.trans(p, Nat.mul(p, 1n+c), Nat.add(c, Nat.mul(p, 1n+c)), le.mul(p, c), K.le.right(c, Nat.mul(p, 1n+c)))
 
 def div.is(+a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a, q, c, r)) -> K.P2({Nat.is_le(q, a) == True{} : Bool}, {Nat.is_le(r, a) == True{} : Bool}):
   (+h, _) = i
   +m = Nat.mul(q, 1n+c)
-  (K.le.trans(q, m, a, le.mul(q, c), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(m, _) == True{} : Bool}; K.le.add(m, r))), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(r, _) == True{} : Bool}; le.right(m, r)))
+  (K.le.trans(q, m, a, le.mul(q, c), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(m, _) == True{} : Bool}; K.le.add(m, r))), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(r, _) == True{} : Bool}; K.le.right(m, r)))
 
 # neither is more than the number
 def div.le(+a: Nat, b: Nat) -> {Nat.is_le(Nat.div(a, b), a) == True{} : Bool}:

@@ -13,7 +13,6 @@ import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/step.bend as S
 import ../../shared/proofs/run.bend as R
 import ../../shared/proofs/memstep.bend as Ms
@@ -47,7 +46,7 @@ def regs.any(gs: Sa.Wds(), gl: Pc.Values(), -ls: Pc.Values(), -us: Pc.Values(), 
 def Saved(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +ys: Pc.Is()) -> Data:
   Sigma<&2, &2, Pc.Values(), gl2 => Sigma<&2, &2, U32, h2 => Sigma<&2, &2, U32, l2 => K.P2(Li.Live(fx, n, hp, ws, ls, t, gl2, mem, m, gs, pages, max), K.P2(Sa.Regs(Em.Hp.global{}, gs, gl2, Nil{}, n), R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Hp.save(hp, ys), Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h2, l2, Ms.St(o, gl2, pages, mem, oks)), Mo.Cost(Em.Hp.save(hp, ys), n, z), Mo.Cost(ys, n, z))))>>>
 
-def with.regs(-fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -z: Nat, -bs: En.Labels(), -callers: Do.Frames(), -cs: Do.Asks(), -base: Pc.Values(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -h: U32, -l: U32, -ws: Sa.Wds(), -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -hp: Em.Hp, -gl2: Pc.Values(), h: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), r: Sa.Regs(hp, gs, gl2, ls, n)) -> Li.Live(fx, n, hp, ws, ls, t, gl2, mem, m, gs, pages, max):
+def with.regs(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -ws: Sa.Wds(), -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -hp: Em.Hp, -gl2: Pc.Values(), h: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), r: Sa.Regs(hp, gs, gl2, ls, n)) -> Li.Live(fx, n, hp, ws, ls, t, gl2, mem, m, gs, pages, max):
   (h1, k1) = h
   (_, k2) = k1
   (h1, (r, k2))
@@ -73,7 +72,7 @@ def save.go(+g: Nt.Wd, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us: Pc.Values(), +j:
   +zs = {Con{Em.Instr.reg_set{0}, ys} : Pc.Is()}
   +gl2 = {Con{Ps.Value(hi, lo), us} : Pc.Values()}
   +rg = {Li.regs(fx, n, Em.Hp.local{j, k0}, ws, ls, t, Con{x, us}, mem, m, Con{g, rest}, pages, max, lv) : Sa.Regs(Em.Hp.local{j, k0}, Con{g, rest}, Con{x, us}, ls, n)}
-  (gl2, (h2, (l2, (with.regs(fx, o, n, z, bs, callers, cs, base, ls, t, Con{x, us}, mem, h, l, ws, m, Con{g, rest}, pages, max, Em.Hp.local{j, k0}, gl2, lv, regs.other(j, k0, g, rest, x, Ps.Value(hi, lo), us, ls, n, e, rg)), (((hi, (lo, ({==}, ri))), K.p2.snd(Sa.Hold(Em.Hp.local{j, k0}, g, x, ls, n), Sa.Locs(rest, us, n), rg)),
+  (gl2, (h2, (l2, (with.regs(fx, n, ls, t, Con{x, us}, mem, ws, m, Con{g, rest}, pages, max, Em.Hp.local{j, k0}, gl2, lv, regs.other(j, k0, g, rest, x, Ps.Value(hi, lo), us, ls, n, e, rg)), (((hi, (lo, ({==}, ri))), K.p2.snd(Sa.Hold(Em.Hp.local{j, k0}, g, x, ls, n), Sa.Locs(rest, us, n), rg)),
     (%Equal.sym(Pc.Is(), Em.Hp.save(Em.Hp.local{j, k0}, ys), Em.Hp.get(Em.Hp.local{j, k0}, Con{Em.Instr.reg_set{0}, ys}), code.more(j, k0, ys, e)) : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, _, Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us}, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h2, l2, Ms.St(o, gl2, pages, mem, oks)), Mo.Cost(_, n, z), Mo.Cost(ys, n, z));
      R.trans(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Hp.get(Em.Hp.local{j, k0}, Con{Em.Instr.reg_set{0}, ys}), Nil{}, base, ls, t, h, l, Ms.St(o, Con{x, us}, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h2, l2, Ms.St(o, Con{x, us}, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h2, l2, Ms.St(o, gl2, pages, mem, oks)), Mo.Cost(Em.Hp.get(Em.Hp.local{j, k0}, Con{Em.Instr.reg_set{0}, ys}), n, z), Mo.Cost(zs, n, z), Mo.Cost(ys, n, z), to,
        Mo.reg_set(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h2, l2, o, Con{x, us}, pages, mem, oks, 0n, hi, lo, ys, Nil{}, {==}))))))))
@@ -124,7 +123,7 @@ def save(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(),
 # Ends
 # ----
 
-def glob(-fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -z: Nat, -bs: En.Labels(), -callers: Do.Frames(), -cs: Do.Asks(), -base: Pc.Values(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -h: U32, -l: U32, -ws: Sa.Wds(), -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -oks: List<&2, Bool>, -hp: Em.Hp, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), r: Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n)) -> Do.Glob(fx, n, gl, mem, Nt.State{m, gs, pages, max, oks}):
+def glob(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -ws: Sa.Wds(), -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -oks: List<&2, Bool>, -hp: Em.Hp, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), r: Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n)) -> Do.Glob(fx, n, gl, mem, Nt.State{m, gs, pages, max, oks}):
   (_, k1) = lv
   (_, k2) = k1
   (h3, k3) = k2
@@ -138,7 +137,7 @@ def end(+w: Nt.Wd, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat
   Do.Does(Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Nil{}, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Nat.add(En.Depth(bs), Mo.Cost(Nil{}, n, z)), o, n, callers, cs):
   +v = Ps.Value(hi, lo)
   %K.add.comm(1n, En.Depth(bs)) : Do.Does(Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Nil{}, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), _, o, n, callers, cs)
-  Inr{(v, (gl, (mem, (cs, ((hi, (lo, ({==}, ri))), (glob(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, lv, r), (Do.keeps.same(cs), En.last(bs, fx, callers, cs, v, base, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, oks), tl))))))))}
+  Inr{(v, (gl, (mem, (cs, ((hi, (lo, ({==}, ri))), (glob(fx, n, ls, t, gl, mem, ws, m, gs, pages, max, oks, hp, lv, r), (Do.keeps.same(cs), En.last(bs, fx, callers, cs, v, base, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, oks), tl))))))))}
 
 def ret.last(+w: Nt.Wd, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +e: Nt.Exp, +tl: En.Blocks(bs), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), r: Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Nil{}), Nil{}, h, l, Nil{}, Nil{}, w)) -> En.Code(Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Exp.put(e, Em.At{t, hp}, Nil{})):
   (+hi, q1) = q
@@ -148,7 +147,7 @@ def ret.last(+w: Nt.Wd, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z
   (+l2, to) = q4
   En.go(Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Exp.put(e, Em.At{t, hp}, Nil{}), Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Nil{}, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(Em.Exp.put(e, Em.At{t, hp}, Nil{}), n, z), Mo.Cost(Nil{}, n, z), o, n, callers, cs, to, end(w, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, ws, m, gs, pages, max, oks, hp, hi, lo, ri, tl, lv, r))
 
-def ret.of(+w: Nt.Wd, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +e: Nt.Exp, +tl: En.Blocks(bs), +md: Nu.Made(n), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +g: La.Labs(e, n), +v: {Nt.Exp.is_valid(e, Sa.Len(ws)) == True{} : Bool}, +ew: {Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, q: Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}))) -> En.Code(Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Hp.save(hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}))):
+def ret.of(+w: Nt.Wd, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +e: Nt.Exp, +tl: En.Blocks(bs), +md: Nu.Made(n), +g: La.Labs(e, n), +v: {Nt.Exp.is_valid(e, Sa.Len(ws)) == True{} : Bool}, +ew: {Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, q: Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}))) -> En.Code(Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Hp.save(hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}))):
   (+gl2, q1) = q
   (+h2, q2) = q1
   (+l2, q3) = q2
@@ -161,7 +160,7 @@ def ret.of(+w: Nt.Wd, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: 
 def ret(a: Maybe<&2, Nt.Wd>, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +e: Nt.Exp, +tl: En.Blocks(bs), +md: Nu.Made(n), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +g: La.Labs(e, n), +v: {Nt.Exp.is_valid(e, Sa.Len(ws)) == True{} : Bool}, +ea: {Nt.Exp.run(e, ws, m, gs, pages) == a : Maybe<&2, Nt.Wd>}) -> En.Code(Nt.Res.word(a, w => Nt.Res.ret{w, Nt.State{m, gs, pages, max, oks}}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, Em.Hp.save(hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}))):
   match a:
     case Some{+w}:
-      ret.of(w, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, e, tl, md, lv, g, v, ea, save(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}), lv))
+      ret.of(w, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, e, tl, md, g, v, ea, save(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, Em.Exp.put(e, Em.At{t, hp}, Nil{}), lv))
     case None{}:
       Unit{}
 
@@ -170,4 +169,4 @@ def trap(+k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.
   +xs = {Em.Put.op(Em.Opcode.unreachable{}, Nil{}) : Pc.Is()}
   +a = Nat.add(En.Depth(bs), Mo.Cost(xs, n, z))
   Inr{(Ms.St(o, gl, pages, mem, oks), (cs, R.wide(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), R.Cfg.off{R.End.trap{}, Ms.St(o, gl, pages, mem, oks), cs}, 1n, 0n, a, 0n,
-    R.one(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), R.Cfg.off{R.End.trap{}, Ms.St(o, gl, pages, mem, oks), cs}, 0n, S.unreachable(fx, S.Env{bs, 1n, callers, cs}, Nil{}, base, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, oks))), K.le.trans(1n, Mo.Cost(xs, n, z), a, {==}, Co.add.r(En.Depth(bs), Mo.Cost(xs, n, z))), {==})))}
+    R.one(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), R.Cfg.off{R.End.trap{}, Ms.St(o, gl, pages, mem, oks), cs}, 0n, S.unreachable(fx, S.Env{bs, 1n, callers, cs}, Nil{}, base, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, oks))), K.le.trans(1n, Mo.Cost(xs, n, z), a, {==}, K.le.right(En.Depth(bs), Mo.Cost(xs, n, z))), {==})))}

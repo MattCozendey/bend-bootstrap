@@ -95,8 +95,8 @@ def words.low(k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd, +b: Nat, +h: Sp.L
       {==}
     case 1n+(+p):
       words.eq(Nt.Mem.get(Nt.Wds.set(m, a, w), b), Nt.Mem.get(m, b), Hp.Mem.words(p, Nt.Wds.set(m, a, w), 1n+b), Hp.Mem.words(p, m, 1n+b),
-        get.other(m, a, b, w, ne.gt(a, b, L.lin([a, b, p], L.P{L.C{1n}, L.V{1n}}, L.V{0n}, [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{1n}}, L.V{0n}}], (h, Unit{}), {==}))),
-        words.low(p, m, a, w, 1n+b, L.lin([a, b, p], L.P{L.V{2n}, L.P{L.C{1n}, L.V{1n}}}, L.V{0n}, [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{1n}}, L.V{0n}}], (h, Unit{}), {==})))
+        get.other(m, a, b, w, ne.gt(a, b, L.le.skip(1n, p, b, a, h))),
+        words.low(p, m, a, w, 1n+b, L.le.slide(1n, p, b, a, h)))
 
 def words.high(k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd, +b: Nat, +h: Sp.Le(1n+a, b)) ->
   {Hp.Mem.words(k, Nt.Wds.set(m, a, w), b) == Hp.Mem.words(k, m, b) : List<&2, Nt.Wd>}:
@@ -128,8 +128,8 @@ def put.high(vs: List<&2, Nt.Wd>, +k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat
     case Con{+v, +rest}:
       +n = len(rest)
       Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), b), Hp.Mem.words(k, Nt.Wds.set(m, a, v), b), Hp.Mem.words(k, m, b),
-        put.high(rest, k, Nt.Wds.set(m, a, v), 1n+a, b, L.lin([n, a, b], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (h, Unit{}), {==})),
-        words.high(k, m, a, v, b, L.lin([n, a, b], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (h, Unit{}), {==})))
+        put.high(rest, k, Nt.Wds.set(m, a, v), 1n+a, b, L.le.slide(1n, n, a, b, h)),
+        words.high(k, m, a, v, b, L.le.skip(1n, n, a, b, h)))
 
 # one word of them
 def get.low(+vs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat, +h: Sp.Le(1n+b, a)) -> {Nt.Mem.get(Nt.Mem.put(vs, m, a), b) == Nt.Mem.get(m, b) : Nt.Wd}:

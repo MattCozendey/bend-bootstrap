@@ -12,15 +12,11 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/word.bend as W
-import ../../../Shared/proofs/u32.bend as U321
 import ../label.bend as Lb
 import ./label_names.bend as O
 import ./label_sorted.bend as S
 import ../../../Shared/proofs/order.bend as Ord1
-
-def is.eq(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
-  W.is_eq.cmp(c, h)
+import ../../../Shared/proofs/numop.bend as Q
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -41,11 +37,8 @@ def same.hash(b: Bool, -j: Name(), -k: Name(), h: {Nm.Same.if(b, j, k) == True{}
     case False{}:
       h
 
-def u32.is(+a: U32, +b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
-  U321.u32.eq(a, b, h)
-
 def far.has(+i: U32, +l: Name(), +h: U32, +g: U32, eh: {Nm.Node.has(i, l, h, Nil{}) == True{} : Bool}, hg: {U32.is_eq(h, g) == False{} : Bool}) -> {Nm.Node.has(i, l, g, Nil{}) == False{} : Bool}:
-  %Equal.sym(U32, i, h, u32.is(i, h, same.hash(U32.is_eq(i, h), l, Nil{}, eh))) : {Nm.Same.if(U32.is_eq(_, g), l, Nil{}) == False{} : Bool}
+  %Equal.sym(U32, i, h, Q.eq.of(i, h, same.hash(U32.is_eq(i, h), l, Nil{}, eh))) : {Nm.Same.if(U32.is_eq(_, g), l, Nil{}) == False{} : Bool}
   %Equal.sym(Bool, U32.is_eq(h, g), False{}, hg) : {Nm.Same.if(_, l, Nil{}) == False{} : Bool}
   {==}
 
@@ -152,7 +145,7 @@ def At(b: Bool, o: Op, +us: Uses()) -> Uses():
 def at.if(b: Bool, +o: Op, +ls: Lb.Labels, +c: U32, +e: {U32.is_eq(Cell(Op.name(o)), c) == b : Bool}) -> {Lb.Labels.at(Do(o, ls), c) == At(b, o, Lb.Labels.at(ls, c)) : Uses()}:
   match b:
     case True{}:
-      %u32.is(Cell(Op.name(o)), c, e) : {Lb.Labels.at(Do(o, ls), _) == New(o, Lb.Labels.at(ls, _)) : Uses()}
+      %Q.eq.of(Cell(Op.name(o)), c, e) : {Lb.Labels.at(Do(o, ls), _) == New(o, Lb.Labels.at(ls, _)) : Uses()}
       %Equal.sym(Lb.Labels, Do(o, ls), Lb.Labels.put(Cell(Op.name(o)), Lb.Labels.at(ls, Cell(Op.name(o))), New(o, Lb.Labels.at(ls, Cell(Op.name(o)))), ls), do.is(o, ls)) :
         {Lb.Labels.at(_, Cell(Op.name(o))) == New(o, Lb.Labels.at(ls, Cell(Op.name(o)))) : Uses()}
       at.near(ls, Cell(Op.name(o)), Lb.Labels.at(ls, Cell(Op.name(o))), New(o, Lb.Labels.at(ls, Cell(Op.name(o)))))
@@ -414,7 +407,7 @@ def new.fit(o: Op, +us: Uses(), +c: U32, e: {Cell(Op.name(o)) == c : U32}, h: Fi
 def fit.if(b: Bool, +o: Op, +us: Uses(), +c: U32, e: {Near(o, c) == b : Bool}, h: Fit(c, us)) -> Fit(c, At(b, o, us)):
   match b:
     case True{}:
-      new.fit(o, us, c, u32.is(Cell(Op.name(o)), c, e), h)
+      new.fit(o, us, c, Q.eq.of(Cell(Op.name(o)), c, e), h)
     case False{}:
       h
 
@@ -457,7 +450,7 @@ def find.if(b: Bool, +o: Op, +r: Ops(), +k: Name(), +eb: {Near(o, Cell(k)) == b 
       +us = Lb.Labels.at(Run(r), Cell(k))
       +j = Op.name(o)
       +v = After(o, Count(r, j))
-      %Equal.sym(Uses(), New(o, us), Put(us, j, v), new.is(o, Count(r, j), us, (%u32.is(Cell(j), Cell(k), eb) : {Look(Lb.Labels.at(Run(r), _), j) == Seen(j, Count(r, j)) : Maybe<&2, Lb.Use>}; e))) :
+      %Equal.sym(Uses(), New(o, us), Put(us, j, v), new.is(o, Count(r, j), us, (%Q.eq.of(Cell(j), Cell(k), eb) : {Look(Lb.Labels.at(Run(r), _), j) == Seen(j, Count(r, j)) : Maybe<&2, Lb.Use>}; e))) :
         {Look(_, k) == Seen(k, Pick(Lb.Name.cmp(k, j), After(o, Count(r, k)), Count(r, k))) : Maybe<&2, Lb.Use>}
       %Equal.sym(Maybe<&2, Lb.Use>, Look(Put(us, j, v), k), S.At(Lb.Use, Lb.Name.cmp(k, j), Seen(j, v), Look(us, k)), put.look(us, j, v, k, at.is(r, Cell(k)))) :
         {_ == Seen(k, Pick(Lb.Name.cmp(k, j), After(o, Count(r, k)), Count(r, k))) : Maybe<&2, Lb.Use>}
@@ -632,7 +625,7 @@ def late.if(b: Bool, +o: Op, +r: Ops(), +k: Name(), +eb: {Near(o, Cell(k)) == b 
     case True{}:
       %Equal.sym(Maybe<&2, Name()>, Find(Lb.Labels.others(Run(r)), k), Also(Late(Run(r), k), k, None{}), ih) :
         {Also(Mem(Lb.Uses.rest(New(o, Lb.Labels.at(Run(r), Cell(Op.name(o))))), k), k, But(Mem(Lb.Uses.rest(Lb.Labels.at(Run(r), Cell(Op.name(o)))), k), _)) == Also(Mem(Lb.Uses.rest(New(o, Lb.Labels.at(Run(r), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
-      %Equal.sym(U32, Cell(Op.name(o)), Cell(k), u32.is(Cell(Op.name(o)), Cell(k), eb)) :
+      %Equal.sym(U32, Cell(Op.name(o)), Cell(k), Q.eq.of(Cell(Op.name(o)), Cell(k), eb)) :
         {Also(Mem(Lb.Uses.rest(New(o, Lb.Labels.at(Run(r), _))), k), k, But(Mem(Lb.Uses.rest(Lb.Labels.at(Run(r), _)), k), Also(Late(Run(r), k), k, None{}))) == Also(Mem(Lb.Uses.rest(New(o, Lb.Labels.at(Run(r), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
       Equal.cong(Maybe<&2, Name()>, Maybe<&2, Name()>, m => Also(Mem(Lb.Uses.rest(New(o, Lb.Labels.at(Run(r), Cell(k)))), k), k, m), But(Late(Run(r), k), Also(Late(Run(r), k), k, None{})), None{}, but.also(Late(Run(r), k), k))
     case False{}:

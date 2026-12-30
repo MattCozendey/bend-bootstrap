@@ -13,6 +13,7 @@ import ./val_kit.bend as K
 import ./val_fields.bend as F
 import ./val_norm.bend as No
 import ./tab_names.bend as N
+import ../../Code/proofs/view.bend as Cv
 
 # Data
 # ----
@@ -280,25 +281,12 @@ def view.pair(+q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, -k: List<&2, Word(8n)>, -t: C
 
 def view.use(v: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Cd.Val -> Type, h: {R.K.view(v) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>},
   f: @+q: Bk.Quan -> @+d: {Cd.Quan.is_dead(q) == False{} : Bool} -> G(Cd.Val.tup{q, Cd.Val.lab{k}, t})) -> G(v):
-  match v:
-    case Cd.Val.tup{+q, +y, +z}:
-      view.pair(q, y, z, k, t, G, h, f)
-    case Cd.Val.lab{_}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.rfl{}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.opq{}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.fun{_, _, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.exp{_, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.pap{_, _, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.nil{}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
-    case Cd.Val.con{_, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+  Cv.val.at.f(3n, Data, v,
+    it => {R.K.view(it) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>},
+    _ => {None{} == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>},
+    it => result => @h: result -> @f: (@+q: Bk.Quan -> @+d: {Cd.Quan.is_dead(q) == False{} : Bool} -> G(Cd.Val.tup{q, Cd.Val.lab{k}, t})) -> G(it),
+    +it => h => f => K.none.some(R.Ctor, G(it), R.Ctor{k, t}, h), {==},
+    +q => +y => +z => h => f => view.pair(q, y, z, k, t, G, h, f))(h, f)
 
 # the fields of a value that is clean, and Data when so says so
 def view.each(+v: Cd.Val, -k: List<&2, Word(8n)>, +n: Nat, -xs: Cd.Val, +so: Dr.Sort, h: R.View(v, k, n, xs), c: R.True(Ks.Val.is_clean(v)), d: Datas(so, v)) -> Each(xs, so):

@@ -25,7 +25,6 @@ import ../../../Theory/proofs/run_type_conv.bend as RC
 import ../../../Theory/proofs/run_type_fits.bend as RF
 import ../../../Theory/proofs/run_type_gen.bend as RG
 import ../../../Theory/proofs/run_type.bend as RT
-import ../../Code/impl.bend as Cd
 import ../../Prims/proofs/kit.bend as Pk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/proofs/read_terms.bend as Rt
@@ -331,20 +330,6 @@ def lc(+es: List<&2, Bk.Def>, +fa: Facts<es>, +x: Bk.Term, +y: Bk.Term, +q2: Bk.
         case Ch{+A1, +A2, fA1, fA2, +c}:
           fld_c(es, F.Type.bytes(), A2, x, y, Nil{}, q3, lsig.at(es, A1, A2, c), fA2, stage_c(es, F.Type.bytes(), Pg.Program.name.con(), A1, A2, c, x, y, Nil{}, Bk.Quan.Q1{}, q2, q3, z, pu))
 
-# Small facts
-# -----------
-
-def is_some(-A: Data, m: Maybe<&2, A>) -> Bool:
-  match m:
-    case None{}:
-      False{}
-    case Some{_}:
-      True{}
-
-def none(-A: Data, -Z: Type, -o: A, h: {None{} == Some{o} : Maybe<&2, A>}) -> Z:
-  Pk.ff(Z, Equal.cong(Maybe<&2, A>, Bool, m => is_some(A, m), None{}, Some{o}, h))
-
-
 # Inversion of B.Term.whole(By.nf(t)) on pairs and labels
 # -------------------------------------------------------
 
@@ -418,16 +403,16 @@ def wlift(-p: Nat, ok: Bool, b: Maybe<&2, Bool>, w1: Maybe<&2, Word(p)>, -w2: Ma
       %Equal.sym(Maybe<&2, Word(p)>, w2, Some{t}, f(t, {==})) : {Pg.Program.unword.con(p, True{}, Some{bx}, _) == Some{x} : Maybe<&2, Word(1n+p)>}
       h
     case True{} Some{bx} None{}:
-      none(Word(1n+p), {Pg.Program.unword.con(p, True{}, Some{bx}, w2) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+      K.none.some(Word(1n+p), {Pg.Program.unword.con(p, True{}, Some{bx}, w2) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
     case True{} None{} w0:
-      none(Word(1n+p), {Pg.Program.unword.con(p, True{}, None{}, w2) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+      K.none.some(Word(1n+p), {Pg.Program.unword.con(p, True{}, None{}, w2) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
     case False{} b0 w0:
-      none(Word(1n+p), {Pg.Program.unword.con(p, False{}, b0, w2) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+      K.none.some(Word(1n+p), {Pg.Program.unword.con(p, False{}, b0, w2) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
 
 def word0.at(+es: List<&2, Bk.Def>, +fa: Facts<es>, +w: Bk.Term, +pw: TD.TypedD<es, Nil{}, w, F.Type.word(F.Term.of_nat(0n))>, -x: Word(0n), s: Rt.Bare<B.Term.whole(By.nf(w))>, h: {Pg.Program.unword(0n, B.Term.whole(By.nf(w))) == Some{x} : Maybe<&2, Word(0n)>}) -> {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}:
   match s:
     case Rt.BareNo{_, h0}:
-      none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, Equal.trans(Maybe<&2, Word(0n)>, None{}, Pg.Program.unword(0n, B.Term.whole(By.nf(w))), Some{x}, Equal.sym(Maybe<&2, Word(0n)>, Pg.Program.unword(0n, B.Term.whole(By.nf(w))), None{}, h0), h))
+      K.none.some(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, Equal.trans(Maybe<&2, Word(0n)>, None{}, Pg.Program.unword(0n, B.Term.whole(By.nf(w))), Some{x}, Equal.sym(Maybe<&2, Word(0n)>, Pg.Program.unword(0n, B.Term.whole(By.nf(w))), None{}, h0), h))
     case Rt.Bare{+k, +u, +e}:
       inv.tup(w, Bk.Term.Lab{k}, Bk.Term.Lab{u}, {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, e, +q => +a => +b => +et => +ea => +eb =>
         +pa = inv.lab(a, k, ea)
@@ -447,7 +432,7 @@ def wordS.k(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, +k: List<&2, Word(8n
   {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, Bk.Term.Tup{q4, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, Bk.Term.Lab{u2}}}})) == Some{x} : Maybe<&2, Word(1n+p)>}:
   match bb:
     case False{}:
-      none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, Bk.Term.Tup{q4, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, Bk.Term.Lab{u2}}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x,
+      K.none.some(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, Bk.Term.Tup{q4, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, Bk.Term.Lab{u2}}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x,
         (%eb : {Pg.Program.unword.con(p, _ && Sd.Name.is_eq(u1, Pg.Program.name.unit()) && Sd.Name.is_eq(u2, Pg.Program.name.unit()), Pg.Program.unbit(bv), Pg.Program.unword(p, B.Term.whole(By.nf(y)))) == Some{x} : Maybe<&2, Word(1n+p)>}; h))
     case True{}:
       +ek = Pk.name.eq(k, Pg.Program.name.wcon(), eb)
@@ -469,7 +454,7 @@ def wordS.at(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, +w: Bk.Term, +pw: T
   {Pg.Program.unword(1n+p, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p)>}:
   match s:
     case Rt.BitsNo{_, h0}:
-      none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p)>}, x, Equal.trans(Maybe<&2, Word(1n+p)>, None{}, Pg.Program.unword(1n+p, B.Term.whole(By.nf(w))), Some{x}, Equal.sym(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, B.Term.whole(By.nf(w))), None{}, h0), h))
+      K.none.some(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p)>}, x, Equal.trans(Maybe<&2, Word(1n+p)>, None{}, Pg.Program.unword(1n+p, B.Term.whole(By.nf(w))), Some{x}, Equal.sym(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, B.Term.whole(By.nf(w))), None{}, h0), h))
     case Rt.Bits{+k, +bv, +u1, +y2, +u2, +e}:
       inv.tup(w, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, y2, Bk.Term.Lab{u2}}}, {Pg.Program.unword(1n+p, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p)>}, e, +q1 => +a1 => +b1 => +et1 => +ea1 => +eb1 =>
         +ek1 = inv.lab(a1, k, ea1)
@@ -513,11 +498,11 @@ def blift(ok: Bool, w1: Maybe<&2, Word(8n)>, -w2: Maybe<&2, Word(8n)>, b1: Maybe
       %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, b2, Some{o2}, fb(o2, {==})) : {Pg.Program.unbytes.con(True{}, Some{x2}, _) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
       h
     case True{} Some{x2} None{}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes.con(True{}, w2, b2) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      K.none.some(List<&2, Word(8n)>, {Pg.Program.unbytes.con(True{}, w2, b2) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
     case True{} None{} c0:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes.con(True{}, w2, b2) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      K.none.some(List<&2, Word(8n)>, {Pg.Program.unbytes.con(True{}, w2, b2) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
     case False{} w0 c0:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes.con(False{}, w2, b2) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      K.none.some(List<&2, Word(8n)>, {Pg.Program.unbytes.con(False{}, w2, b2) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
 
 def go.k(+es: List<&2, Bk.Def>, +fa: Facts<es>, +k: List<&2, Word(8n)>, bb: Bool, +eb: {Sd.Name.is_eq(k, Pg.Program.name.con()) == bb : Bool}, +q2: Bk.Quan, +x: Bk.Term, +q3: Bk.Quan, +r: Bk.Term, +v: List<&2, Word(8n)>,
   +pu: TD.TypedD<es, Nil{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, x, Bk.Term.Tup{q3, r, Bk.Term.Lab{v}}}}, F.Type.bytes()>, -o: List<&2, Word(8n)>,
@@ -526,7 +511,7 @@ def go.k(+es: List<&2, Bk.Def>, +fa: Facts<es>, +k: List<&2, Word(8n)>, bb: Bool
   {Pg.Program.unbytes(By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, x, Bk.Term.Tup{q3, r, Bk.Term.Lab{v}}}})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   match bb:
     case False{}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, x, Bk.Term.Tup{q3, r, Bk.Term.Lab{v}}}})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o,
+      K.none.some(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, x, Bk.Term.Tup{q3, r, Bk.Term.Lab{v}}}})) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o,
         (%eb : {Pg.Program.unbytes.con(_ && Sd.Name.is_eq(v, Pg.Program.name.unit()), Pg.Program.unword(8n, B.Term.whole(By.nf(x))), Pg.Program.unbytes(B.Term.whole(By.nf(r)))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; h))
     case True{}:
       +ek = Pk.name.eq(k, Pg.Program.name.con(), eb)
@@ -546,7 +531,7 @@ def go(+es: List<&2, Bk.Def>, +fa: Facts<es>, -w: Bk.Term, s: Rt.Bytes<w>, +u: B
   match s:
     case Rt.No{_, _, h0}:
       +h1 = the({Pg.Program.unbytes(B.Term.whole(By.nf(u))) == None{} : Maybe<&2, List<&2, Word(8n)>>}, (%ew : {Pg.Program.unbytes(_) == None{} : Maybe<&2, List<&2, Word(8n)>>}; h0))
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, None{}, Pg.Program.unbytes(B.Term.whole(By.nf(u))), Some{o}, Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(B.Term.whole(By.nf(u))), None{}, h1), h))
+      K.none.some(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, None{}, Pg.Program.unbytes(B.Term.whole(By.nf(u))), Some{o}, Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(B.Term.whole(By.nf(u))), None{}, h1), h))
     case Rt.Nought{+k, +v, +e}:
       +e1 = Equal.trans(Bk.Term, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{v}}, w, B.Term.whole(By.nf(u)), e, ew)
       inv.tup(u, Bk.Term.Lab{k}, Bk.Term.Lab{v}, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, e1, +q => +a => +b => +et => +ea => +eb =>

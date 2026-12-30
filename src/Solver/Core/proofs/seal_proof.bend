@@ -15,30 +15,31 @@ import ./sealed.bend as Se
 import ./seal_told.bend as Tl
 import ../laws.bend as La
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A def that is not opaque does not rest on opaque bodies
 # =======================================================
 
-def ds_shut(+c: St.Ctx, -ds: Sb.Defs(), e: {St.Ctx.ds(c) == ds : List<&2, Bk.Def>}) -> {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}:
+def ds_shut(+c: St.Ctx, -ds: Sb.Defs(), e: {St.Ctx.ds(c) == ds : Ctx.Defs()}) -> {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : Ctx.Defs()}:
   match c:
     case St.Ctx{k, N, es, w0, d}:
-      Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, x => Se.Sealed(x), es, ds, e)
+      Equal.cong(Ctx.Defs(), Ctx.Defs(), x => Se.Sealed(x), es, ds, e)
 
 # what is known at the place of the index i is known at i
-def at_index(-ds: Sb.Defs(), -self: U32, +i: Nat, ps: St.Placed(Se.Sealed(ds), self, i), -c: St.Ctx, +ed: {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}, t: I.Told<Tl.Shut(c), self>) -> I.Good<Se.Sealed(ds), i>:
+def at_index(-ds: Sb.Defs(), -self: U32, +i: Nat, ps: St.Placed(Se.Sealed(ds), self, i), -c: St.Ctx, +ed: {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : Ctx.Defs()}, t: I.Told<Tl.Shut(c), self>) -> I.Good<Se.Sealed(ds), i>:
   match t:
     case I.Told{+j, pj, g}:
       %Rc.one_index(Se.Sealed(ds), self, j, i, (%ed : St.Placed(_, self, j); pj), ps) : I.Good<Se.Sealed(ds), _>
       (%ed : I.Good<_, j>; g)
 
-def asked_sealed(+ds: Sb.Defs(), +i: U32, hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, ed: {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}, -k: Ctx.Name(), -T: Bk.Term, -v: Bk.Term,
+def asked_sealed(+ds: Sb.Defs(), +i: U32, hn: Bo.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -c: St.Ctx, ed: {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : Ctx.Defs()}, -k: Ctx.Name(), -T: Bk.Term, -v: Bk.Term,
   at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, +j: Nat, +ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>,
   f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Tl.Shut(c), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> I.Good<Se.Sealed(ds), U32.to_nat(i)>:
   +e : {U32.to_nat(i) == j : Nat} = Pp.self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
-  +pi : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i)) = Pp.place_of(ds, Nil{}, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), j, e, ps)
+  +pi : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i)) = Pp.place_of(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), j, e, ps)
   at_index(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), Tl.placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), pi), c, ed, f(Tl.Plain{U32.to_nat(i), k, T, v, pi, at}))
 
-def told_sealed(+ds: Sb.Defs(), +i: U32, hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : List<&2, Bk.Def>}, ed: {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}, -k: Ctx.Name(), -T: Bk.Term, -v: Bk.Term,
+def told_sealed(+ds: Sb.Defs(), +i: U32, hn: Bo.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Ctx.Defs()}, ed: {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : Ctx.Defs()}, -k: Ctx.Name(), -T: Bk.Term, -v: Bk.Term,
   at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, t: I.Told<c, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>,
   f: Tl.Plain<ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Tl.Shut(c), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> I.Good<Se.Sealed(ds), U32.to_nat(i)>:
   match t:
@@ -49,9 +50,9 @@ def ran_sealed(+ds: Sb.Defs(), -n: Nat, -k: Ctx.Name(), -T: Bk.Term, -v: Bk.Term
   match q:
     case Lp.Ran{+i, +en, +x, +ex, nb, t}:
       +t2 : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> = (%ex : Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, _)), i)>; t)
-      +xe = Equal.sym(List<&2, Bk.Def>, St.Ctx.ds(x), ds, ex)
+      +xe = Equal.sym(Ctx.Defs(), St.Ctx.ds(x), ds, ex)
       %Equal.sym(Nat, n, U32.to_nat(i), en) : I.Good<Se.Sealed(ds), _>
-      told_sealed(ds, i, (%ex : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}; nb), x, ex, ds_shut(x, ds, ex), k, T, v,
+      told_sealed(ds, i, (%ex : Bo.True(N.fits(32n, List.length(&2, Bk.Def, _))); nb), x, ex, ds_shut(x, ds, ex), k, T, v,
         (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}; at), Co.told_ran(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), t2),
         a => Co.told_seal(x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), (%xe : Tl.Plain<_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), t2))
 

@@ -242,7 +242,7 @@ def frames.pages.le(+S: Nat, +L: Nat, +m: Word(64n), +top: Nat,
       const.budget(), Me.le.of(Nat.mul(16n, top), Nat.add(Nat.mul(64n, S), 8192n), htop), hbig,
       Me.pages.words(P, 65536n, Nt.Page.words(), Me.page()))
   +hineq : Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(8192n, P)) =
-    (%Me.mul.comm(P, 8192n) : Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), _);
+    (%Li.mul.flip(P, 8192n) : Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), _);
      Me.le.to(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n), hineq0))
   +x = Nat.add(63n, Nat.mul(32n, top))
   +hxle : Le(x, Nat.mul(8192n, P)) =

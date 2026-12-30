@@ -5,11 +5,13 @@
 # list of the block's home.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../impl.bend as Dr
 import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
@@ -21,7 +23,6 @@ import ./run_lists.bend as Li
 import ./run_plain.bend as Px
 import ./run_homes.bend as H
 import ./prog_find.bend as P
-import ./prog_list.bend as L
 import ../../Flow/spec.bend as Fs
 
 # Two lists
@@ -94,7 +95,7 @@ def homes.if(b: Bool, +g: Nt.Home, +rest: List<&2, Nt.Home>, +n: Nat, +ds: List<
       +f = Nt.Home.fn(h, v)
       or.first(D.Spec.find(B.Home.specs(g, n, ds), f), D.Spec.find(B.Homes.specs(rest, n, ds), f), t, Found(B.Home.specs(h, n, ds), f, t),
         (%find.append(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e),
-        a => (%P.home.eq(g, h, q) : Found(B.Home.specs(_, n, ds), f, t); a), ih)
+        a => (%Same.home.eq(g, h, q) : Found(B.Home.specs(_, n, ds), f, t); a), ih)
     case False{}:
       +f = Nt.Home.fn(h, v)
       ih((%find.skip(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f, lacks.home(B.Home.specs(g, n, ds), g, H.Home.first(g), h, v, q, H.fine.named(B.Home.specs(g, n, ds), g, H.Home.first(g), H.home.fine(g, n, ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e))
@@ -118,7 +119,7 @@ def entries.lacks(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, s: Nt.Side, +k: L
     case Con{+d, rest} Nt.Side.call{} 0n:
       K.ff(Lacks(B.Entries.specs(Con{d, rest}, ds), Nt.Fn.def{Nt.Side.call{}, k, 0n}), l)
     case Con{+d, rest} Nt.Side.call{} 1n+(+v):
-      (L.and.false(Sd.Name.is_eq(Cd.Def.name(d), k), False{}, {==}), entries.lacks(rest, ds, Nt.Side.call{}, k, 1n+v, l))
+      (Bo.and.f.r(Sd.Name.is_eq(Cd.Def.name(d), k), False{}, {==}), entries.lacks(rest, ds, Nt.Side.call{}, k, 1n+v, l))
     case Con{+d, rest} Nt.Side.value{} +v:
       ({==}, entries.lacks(rest, ds, Nt.Side.value{}, k, v, l))
     case Con{+d, rest} Nt.Side.tree{} +v:

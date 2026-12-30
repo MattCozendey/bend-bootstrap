@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -11,7 +12,6 @@ import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../rest.bend as Y
 import ./solver_check.bend as Ck
-import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_parts.bend as Pa
 import ./solver_reach.bend as Re
@@ -30,41 +30,41 @@ import ./ctx.bend as Ctx
 type Reached<-ds: Ctx.Defs(), -ks: Ctx.Names(), -m: Maybe<&2, Y.Seen>> is Data:
   Reached{r: Ctx.Names(), e: {m == Some{Y.Seen{r, V.Marks.of(r)}} : Maybe<&2, Y.Seen>}, less: O.In(r, R.Of(ds, ks)), more: O.In(R.Of(ds, ks), r)}
 
-def Go(+x: Sh.Shelf, +n: Nat, +todo: Ctx.Names(), +out: Ctx.Names(), +ds: Ctx.Defs()) -> Maybe<&2, Y.Seen>:
+def Go(+x: Sh.Shelf, +n: Nat, +todo: Ctx.Names(), +out: Ctx.Names()) -> Maybe<&2, Y.Seen>:
   Y.Reach.go(n, Y.Reach{todo, Y.Seen{out, V.Marks.of(out)}}, Re.Ix.refs(Sh.Shelf.x(x)))
 
 def look(+x: Sh.Shelf, b: Bool, m: Re.Found(), +ds: Ctx.Defs(), +ks: Ctx.Names(), +n: Nat, +k: Ctx.Name(), +more: Ctx.Names(), +out: Ctx.Names(), +eb: {Th.Names.has(out, k) == b : Bool}, +em: {Re.Spec(ds, k) == m : Re.Found()},
-  same: Re.Cov([k], Re.Join(more, out), ds) -> Reached<ds, ks, Go(x, n, more, out, ds)>, next: @+js: Ctx.Names() -> {Th.Names.has(out, k) == False{} : Bool} -> {Re.Spec(ds, k) == Some{js} : Re.Found()} -> Reached<ds, ks, Go(x, n, Re.Join(js, more), Con{k, out}, ds)>) ->
+  same: Re.Cov([k], Re.Join(more, out), ds) -> Reached<ds, ks, Go(x, n, more, out)>, next: @+js: Ctx.Names() -> Bo.False(Th.Names.has(out, k)) -> {Re.Spec(ds, k) == Some{js} : Re.Found()} -> Reached<ds, ks, Go(x, n, Re.Join(js, more), Con{k, out})>) ->
   Reached<ds, ks, Y.Reach.go(n, Y.Reach.if(b, m, k, more, Y.Seen{out, V.Marks.of(out)}), Re.Ix.refs(Sh.Shelf.x(x)))>:
   match b m:
     case False{} Some{+js}:
       next(js, eb, em)
     case False{} None{}:
       same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{},
-        (%Equal.sym(Bool, Th.Names.has(Re.Ks(ds), k), False{}, Re.spec_none(ds, k, em)) : {Bool.or(Th.Names.has(Re.Join(more, out), k), Bool.not(_)) == True{} : Bool}; O.or_right(Th.Names.has(Re.Join(more, out), k), True{}, {==})), {==}))
+        (%Equal.sym(Bool, Th.Names.has(Re.Ks(ds), k), False{}, Re.spec_none(ds, k, em)) : Bo.True(Bool.or(Th.Names.has(Re.Join(more, out), k), Bool.not(_))); Bo.or.r(Th.Names.has(Re.Join(more, out), k), True{}, {==})), {==}))
     case True{} Some{_}:
-      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{}, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
+      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{}, Bo.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
     case True{} None{}:
-      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{}, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
+      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{}, Bo.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
 
 def first_cover(+k: Ctx.Name(), +z: Ctx.Names(), +ds: Ctx.Defs(), g: Re.Cov([k], z, ds)) -> Re.Cov(Con{k, z}, z, ds):
   K.and.i(R.Cover.one(k, z, Re.Ks(ds)), R.Cover(z, z, Re.Ks(ds)), K.and.l(R.Cover.one(k, z, Re.Ks(ds)), True{}, g), Pa.cover_sub(z, z, Re.Ks(ds), O.in_self(z)))
 
 def grown(+js: Ctx.Names(), +more: Ctx.Names(), +out: Ctx.Names(), +k: Ctx.Name()) -> O.In(Con{k, Re.Join(more, out)}, Re.Join(Re.Join(js, more), Con{k, out})):
   +z = Re.Join(Re.Join(js, more), Con{k, out})
-  K.and.i(Th.Names.has(z, k), Th.Names.within(Re.Join(more, out), z), Re.join_has_r(Re.Join(js, more), Con{k, out}, k, N.or.l(Sd.Name.is_eq(k, k), Th.Names.has(out, k), Np.name.refl(k))),
+  K.and.i(Th.Names.has(z, k), Th.Names.within(Re.Join(more, out), z), Re.join_has_r(Re.Join(js, more), Con{k, out}, k, Bo.or.l(Sd.Name.is_eq(k, k), Th.Names.has(out, k), Np.name.refl(k))),
     Re.join_in(more, out, z, Re.in_join_l(more, Re.Join(js, more), Con{k, out}, Re.in_join_r(more, js, more, O.in_self(more))), Re.in_join_r(out, Re.Join(js, more), Con{k, out}, O.in_more(out, out, k, O.in_self(out)))))
 
 # todo and out have what ks and the defs out name, and all of it is in the part of ks
 def go_reached(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, n: Nat, todo: Ctx.Names(), +out: Ctx.Names(), +ks: Ctx.Names(), +le: Re.LeP(Nat.add(Re.Len(todo), Re.Left(ds, out)), n), +c: Re.AllClosed(D.Defs.keep(ds, out), Re.Join(todo, out), ds), +cv: Re.Cov(ks, Re.Join(todo, out), ds),
-  +tr: Re.Cov(todo, R.Of(ds, ks), ds), +or: O.In(out, R.Of(ds, ks))) -> Reached<ds, ks, Go(x, n, todo, out, ds)>:
+  +tr: Re.Cov(todo, R.Of(ds, ks), ds), +or: O.In(out, R.Of(ds, ks))) -> Reached<ds, ks, Go(x, n, todo, out)>:
   match n todo:
     case 0n Nil{}:
       Reached{out, {==}, or, Pa.closed_less(ds, ks, out, c, cv)}
     case 1n+_ Nil{}:
       Reached{out, {==}, or, Pa.closed_less(ds, ks, out, c, cv)}
     case 0n Con{k, more}:
-      K.ff(Reached<ds, ks, Go(x, 0n, Con{k, more}, out, ds)>, le)
+      K.ff(Reached<ds, ks, Go(x, 0n, Con{k, more}, out)>, le)
     case 1n++m Con{+k, +more}:
       +r = R.Of(ds, ks)
       +refs = Re.Ix.refs(Sh.Shelf.x(x))
@@ -111,7 +111,7 @@ def reach_open(x: Y.Index, +ks: Ctx.Names()) -> {Y.Index.reach(x, ks) == Y.Reach
 # Index.reach always gives names, and they are the names of the part
 def reached(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Ctx.Names()) -> Reached<ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks)>:
   +n = Nat.add(Re.Len(ks), Re.Ix.n(Sh.Shelf.x(x)))
-  %Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Sh.Shelf.x(x), ks), Go(x, n, ks, Nil{}, ds), reach_open(Sh.Shelf.x(x), ks)) : Reached<ds, ks, _>
+  %Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Sh.Shelf.x(x), ks), Go(x, n, ks, Nil{}), reach_open(Sh.Shelf.x(x), ks)) : Reached<ds, ks, _>
   go_reached(x, ds, p, n, ks, Nil{}, ks, K.le.mono(Re.Len(ks), Re.Left(ds, Nil{}), Re.Ix.n(Sh.Shelf.x(x)), Sf.enough(x, ds, p)),
     none_closed(ds, Re.Join(ks, Nil{}), ds),
     Pa.cover_sub(ks, Re.Join(ks, Nil{}), Re.Ks(ds), Re.in_join_l(ks, ks, Nil{}, O.in_self(ks))), asked_cover(ks, ks, ds, O.in_self(ks)), {==})

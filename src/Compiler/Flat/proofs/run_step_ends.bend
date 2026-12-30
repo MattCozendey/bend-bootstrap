@@ -4,6 +4,7 @@
 # K does one step from the code, and has there what the block hands on.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -15,7 +16,6 @@ import ../../Drive/proofs/run.bend as N
 import ../../Drive/proofs/run_kit.bend as Kt
 import ../../Drive/proofs/code_run.bend as Ru
 import ../../Drive/proofs/tab_kit.bend as Tk
-import ../../Drive/proofs/tab_nat.bend as Tn
 import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_env.bend as Re
@@ -160,7 +160,7 @@ def two.words(-m: Maybe<&2, Cd.Val>, -m2: Maybe<&2, Cd.Val>, +u: Cd.Val, +v: Cd.
   %Equal.sym(Maybe<&2, Cd.Val>, m, Some{u}, i) : {Some{Nat.add(Nat.add(Sp.Maybe.words(_), Sp.Maybe.words(m2)), Sp.Frames.words(kf))} == Some{Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))} : Maybe<&2, Nat>}
   %Equal.sym(Maybe<&2, Cd.Val>, m2, Some{v}, j) : {Some{Nat.add(Nat.add(Sp.Val.words(u, False{}), Sp.Maybe.words(_)), Sp.Frames.words(kf))} == Some{Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))} : Maybe<&2, Nat>}
   Equal.cong(Nat, Maybe<&2, Nat>, z => Some{z}, Nat.add(Nat.add(Sp.Val.words(u, False{}), Sp.Val.words(v, False{})), Sp.Frames.words(kf)), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)),
-    Tn.add.assoc(Sp.Val.words(u, False{}), Sp.Val.words(v, False{}), Sp.Frames.words(kf)))
+    Ktp.add.assoc(Sp.Val.words(u, False{}), Sp.Val.words(v, False{}), Sp.Frames.words(kf)))
 
 def app.end(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Val, -b: Fl.Atom, -b2: Fl.Atom, -fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.app{d, a, a2}, xs, kf}} : Cd.Step}, w: N.Below(R.Cx.env(x), False{}, fs, kf), h: Holds(y => R.True(Ks.Val.is_term(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, b),

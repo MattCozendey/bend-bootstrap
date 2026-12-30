@@ -25,6 +25,7 @@ import ./range.bend as Ra
 import ./kinds.bend as Kd
 import ./equal.bend as Eq
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../shared/proofs/fit.bend as Fit
 
 # Words
 # -----
@@ -485,7 +486,7 @@ def celled(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {is_valu
 def Next(+h: U32, +l: U32) -> Bool:
   U321.Lt(H.minus(h, 2064, U32.is_ge(l, 1)), U32.sub(l, 1), 0, 4294967295)
 
-def next.ne(b: Bool, +h: U32, +l: U32, +e: {U32.is_eq(h, 2064) == False{} : Bool}, +g: {U32.is_eq(h, 2065) == False{} : Bool}) -> {U32.is_eq(H.minus(h, 2064, b), 0) == False{} : Bool}:
+def next.ne(b: Bool, +h: U32, +e: {U32.is_eq(h, 2064) == False{} : Bool}, +g: {U32.is_eq(h, 2065) == False{} : Bool}) -> {U32.is_eq(H.minus(h, 2064, b), 0) == False{} : Bool}:
   match b:
     case True{}:
       %Equal.sym(U32, H.minus(h, 2064, True{}), U32.sub(h, 2064), H.minus.t(h, 2064)) : {U32.is_eq(_, 0) == False{} : Bool}
@@ -498,7 +499,7 @@ def next.no(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +t: {Lk.Wd.
   +l = Re.Lw(n, x)
   +s = H.minus(h, 2064, U32.is_ge(l, 1))
   +r = U32.is_lt(U32.sub(l, 1), 4294967295)
-  %Equal.sym(Bool, U32.is_eq(s, 0), False{}, next.ne(U32.is_ge(l, 1), h, l, Eq.hi.ne(x, n, 16, 16, m, o, t, {==}, {==}, k), Eq.hi.ne(x, n, 16, 17, m, o, t, {==}, {==}, k))) : {Bool.or(U32.is_lt(s, 0), Bool.and(_, r)) == False{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(s, 0), False{}, next.ne(U32.is_ge(l, 1), h, Eq.hi.ne(x, n, 16, 16, m, o, t, {==}, {==}, k), Eq.hi.ne(x, n, 16, 17, m, o, t, {==}, {==}, k))) : {Bool.or(U32.is_lt(s, 0), Bool.and(_, r)) == False{} : Bool}
   %Equal.sym(Bool, U32.is_lt(s, 0), False{}, Tg.ge.lt(U32.cmp(s, 0), H.ge.zero(s))) : {Bool.or(_, False{}) == False{} : Bool}
   {==}
 
@@ -580,7 +581,7 @@ def spec.eq(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(
       {==}
     case Nt.Wd.nat{1n++c}:
       (e1, _) = o
-      +fc = Lm.fits(1n+c, Re.fit.if(Nt.Nat.fits(1n+c), Nt.Wd.nat{1n+c}, Nt.Wd.nat{1n+c}, e1))
+      +fc = Lm.fits(1n+c, Fit.cond(Nt.Nat.fits(1n+c), Nt.Wd.nat{1n+c}, Nt.Wd.nat{1n+c}, e1))
       %Equal.sym(Bool, U32.is_eq(U.U(1n+c), 0), False{}, U321.succ.zero(c, fc)) : {[_, False{}, False{}, False{}, Next(2064, U.U(1n+c))] == [False{}, False{}, False{}, False{}, True{}] : List<&2, Bool>}
       %Equal.sym(Bool, Next(2064, U.U(1n+c)), True{}, next.nat(c, fc)) : {[False{}, False{}, False{}, False{}, _] == [False{}, False{}, False{}, False{}, True{}] : List<&2, Bool>}
       {==}

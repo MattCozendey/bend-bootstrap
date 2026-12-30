@@ -15,6 +15,8 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./conv_table.bend as Ct
 import ./facts.bend as Fa
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The questions of a comparison
 # =============================
@@ -27,7 +29,7 @@ import ./facts.bend as Fa
 
 # St.May of a type that is used once
 type Mays<-m: St.M, -P: Type> is Type:
-  Mays.dead{e: {U32.is_zero(St.M.left(m)) == True{} : Bool}}
+  Mays.dead{e: Bo.True(U32.is_zero(St.M.left(m)))}
   Mays.yes{p: P}
 
 def mays_dead(-m: St.M, -P: Type, q: St.May<m, Empty>) -> Mays<m, P>:
@@ -98,14 +100,14 @@ def may_zip(-m: St.M, -A: Data, -B: Data, -D: Data, p: St.May<m, A>, q: St.May<m
 # Conversion as Data
 # ------------------
 
-def cv_trans(+ds: List<&2, Bk.Def>, -a: Bk.Term, +b: Bk.Term, -d: Bk.Term, x: TD.ConvD<ds, a, b>, y: TD.ConvD<ds, b, d>) -> TD.ConvD<ds, a, d>:
+def cv_trans(+ds: Ctx.Defs(), -a: Bk.Term, +b: Bk.Term, -d: Bk.Term, x: TD.ConvD<ds, a, b>, y: TD.ConvD<ds, b, d>) -> TD.ConvD<ds, a, d>:
   TD.ConvD.of(ds, a, d, MD.conv_trans(ds, a, b, d, TD.ConvD.th(ds, a, b, x), TD.ConvD.th(ds, b, d, y)))
 
-def cv_run(-ds: List<&2, Bk.Def>, -a: Bk.Term, +b: Bk.Term, r: MF.Run<ds, a, b>) -> TD.ConvD<ds, a, b>:
+def cv_run(-ds: Ctx.Defs(), -a: Bk.Term, +b: Bk.Term, r: MF.Run<ds, a, b>) -> TD.ConvD<ds, a, b>:
   TD.ConvD{b, r, MF.Run.refl{{==}}}
 
 # A and B convert when their weak heads do
-def cv_heads(+ds: List<&2, Bk.Def>, -A: Bk.Term, -B: Bk.Term, +X: Bk.Term, +Y: Bk.Term, ra: MF.Run<ds, A, X>, rb: MF.Run<ds, B, Y>, x: TD.ConvD<ds, X, Y>) -> TD.ConvD<ds, A, B>:
+def cv_heads(+ds: Ctx.Defs(), -A: Bk.Term, -B: Bk.Term, +X: Bk.Term, +Y: Bk.Term, ra: MF.Run<ds, A, X>, rb: MF.Run<ds, B, Y>, x: TD.ConvD<ds, X, Y>) -> TD.ConvD<ds, A, B>:
   cv_trans(ds, A, X, B, cv_run(ds, A, X, ra), cv_trans(ds, X, Y, B, x, TD.ConvD.sym(ds, B, Y, cv_run(ds, B, Y, rb))))
 
 # What a question asks
@@ -113,12 +115,12 @@ def cv_heads(+ds: List<&2, Bk.Def>, -A: Bk.Term, -B: Bk.Term, +X: Bk.Term, +Y: B
 
 # a stands for A, which needs no index and has no free variable of the level l
 type One<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term> is Data:
-  One{p: St.Is(c, w, a, A), t: Sl.Tight(A), b: St.May<m, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}>}
+  One{p: St.Is(c, w, a, A), t: Sl.Tight(A), b: St.May<m, Bo.True(Mg.Term.below(A, U32.to_nat(l)))>}
 
 def one_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> One<c, w2, m2, l, a, A>:
   match o:
     case One{p, t, b}:
-      One{Sl.is_later(c, w, m, w2, m2, la, a, A, p), t, Sl.may_later(w, m, w2, m2, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}, la, b)}
+      One{Sl.is_later(c, w, m, w2, m2, la, a, A, p), t, Sl.may_later(w, m, w2, m2, Bo.True(Mg.Term.below(A, U32.to_nat(l))), la, b)}
 
 def one_p(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> St.Is(c, w, a, A):
   match o:
@@ -130,7 +132,7 @@ def one_t(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: O
     case One{p, t, b}:
       t
 
-def one_b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> St.May<m, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}>:
+def one_b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> St.May<m, Bo.True(Mg.Term.below(A, U32.to_nat(l)))>:
   match o:
     case One{p, t, b}:
       b
@@ -157,7 +159,7 @@ def goals_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la:
       Goals.Of.eq{a, b, rest, A, B, more, e, one_later(c, w, m, w2, m2, la, l, a, A, oa), one_later(c, w, m, w2, m2, la, l, b, B, ob), goals_later(c, w, m, w2, m2, la, l, rest, more, r), h}
 
 # Q follows when they all convert
-def Imp(+ds: List<&2, Bk.Def>, es: List<&2, Eq>, Q: Data) -> Type:
+def Imp(+ds: Ctx.Defs(), es: List<&2, Eq>, Q: Data) -> Type:
   match es:
     case Nil{}:
       Q
@@ -212,14 +214,14 @@ def one_conv(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -a: U32, -b:
 # what the table has on the numbers of A and B
 def kept(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, +a2: U32, +b2: U32, +A2: Bk.Term, +B2: Bk.Term, pa: St.Is(c, w, a2, A2), pb: St.Is(c, w, b2, B2), q: St.May<m, TD.ConvD<St.Ctx.ds(c), A2, B2>>,
-  +h: {U32.is_zero(U32.or(U32.xor(a, a2), U32.xor(b, b2))) == True{} : Bool}
+  +h: Bo.True(U32.is_zero(U32.or(U32.xor(a, a2), U32.xor(b, b2))))
 ) -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>:
   %Sl.is_one(c, w, m, ok, a, A2, A, (%Equal.sym(U32, a, a2, Ct.u_xor(a, a2, Ct.u_or_l(U32.xor(a, a2), U32.xor(b, b2), h))) : St.Is(c, w, _, A2); pa), one_p(c, w, m, l, a, A, oa)) : St.May<m, TD.ConvD<St.Ctx.ds(c), _, B>>
   %Sl.is_one(c, w, m, ok, b, B2, B, (%Equal.sym(U32, b, b2, Ct.u_xor(b, b2, Ct.u_or_r(U32.xor(a, a2), U32.xor(b, b2), h))) : St.Is(c, w, _, B2); pb), one_p(c, w, m, l, b, B, ob)) : St.May<m, TD.ConvD<St.Ctx.ds(c), A2, _>>
   q
 
 # an entry of another stamp says nothing
-def old_no(+m: St.M, +g2: U32, +x: U32, -P: Data, lt: {St.Lt(g2, St.M.g(m)) == True{} : Bool}, h: {U32.is_zero(U32.or(U32.xor(St.M.g(m), g2), x)) == True{} : Bool}) -> St.May<m, P>:
+def old_no(+m: St.M, +g2: U32, +x: U32, -P: Data, lt: Bo.True(St.Lt(g2, St.M.g(m))), h: Bo.True(U32.is_zero(U32.or(U32.xor(St.M.g(m), g2), x)))) -> St.May<m, P>:
   Ct.lt_no(g2, St.M.g(m), St.May<m, P>, lt, Ct.u_xor(St.M.g(m), g2, Ct.u_or_l(U32.xor(St.M.g(m), g2), x, h)))
 
 # Facts of all defs
@@ -227,7 +229,7 @@ def old_no(+m: St.M, +g2: U32, +x: U32, -P: Data, lt: {St.Lt(g2, St.M.g(m)) == T
 
 # the number a2 or b2 means nothing, and the entry is not one of a and b
 def lost_no(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, +a2: U32, +b2: U32,
-  y: Bool, u: Mg.Unmeant<St.Ctx.N(c), w, Bool.pick(U32, y, a2, b2)>, +h: {U32.is_zero(U32.or(U32.xor(a, a2), U32.xor(b, b2))) == True{} : Bool}) -> Empty:
+  y: Bool, u: Mg.Unmeant<St.Ctx.N(c), w, Bool.pick(U32, y, a2, b2)>, +h: Bo.True(U32.is_zero(U32.or(U32.xor(a, a2), U32.xor(b, b2))))) -> Empty:
   match y:
     case True{}:
       Sl.unmeant_ok(c, w, m, ok, a, A, (%Equal.sym(U32, a, a2, Ct.u_xor(a, a2, Ct.u_or_l(U32.xor(a, a2), U32.xor(b, b2), h))) : Mg.Unmeant<St.Ctx.N(c), w, _>; u), one_p(c, w, m, l, a, A, oa))
@@ -236,7 +238,7 @@ def lost_no(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -l: U32, +a:
 
 def fact_val.go(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  -v: U32, z: Bool, ez: {U32.is_zero(v) == z : Bool}, y: {U32.is_zero(v) == False{} : Bool} -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
+  -v: U32, z: Bool, ez: {U32.is_zero(v) == z : Bool}, y: Bo.False(U32.is_zero(v)) -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Bool.pick(Nat, z, 0n, 2n)}, l, a, b), Q>:
   match z:
     case True{}:
@@ -246,7 +248,7 @@ def fact_val.go(
 
 def fact_val(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  +v: U32, y: {U32.is_zero(v) == False{} : Bool} -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
+  +v: U32, y: Bo.False(U32.is_zero(v)) -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Bool.pick(Nat, U32.is_zero(v), 0n, 2n)}, l, a, b), Q>:
   fact_val.go(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, v, U32.is_zero(v), {==}, y)
 
@@ -284,7 +286,7 @@ def fact_at(
       %Equal.sym(S.Same, x, S.Same{0, 0, 0, 0}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       +h0 = U32.is_zero(U32.or(U32.xor(0, stamp), U32.or(U32.xor(a, 0), U32.xor(b, 0))))
       fact_val(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, Bool.pick(U32, h0, 0, 0),
-        z => Ar.no(St.May<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, False{}, (%Fa.pick_zero(h0) : {U32.is_zero(_) == False{} : Bool}; z))))
+        z => Ar.no(St.May<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, False{}, (%Fa.pick_zero(h0) : Bo.False(U32.is_zero(_)); z))))
     case St.FactS.is{+s2, +a2, +b2, +r, e, nz, +A2, +B2, +pa, +pb, q0, +q, _}:
       %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       fact_hit(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, A2, B2, pa, pb, q, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
@@ -330,7 +332,7 @@ def known_far(
 # h: the entry is of this question. z: it says no
 def known_pick(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, h: Bool, z: Bool,
-  y: {h == True{} : Bool} -> {z == False{} : Bool} -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
+  y: Bo.True(h) -> Bo.False(z) -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Same.near(Cv.Known{St.st(m), Bool.pick(Nat, h, Bool.pick(Nat, z, 1n, 2n), 0n)}, a, b), l, a, b), Q>:
   match h z:
     case False{} _:

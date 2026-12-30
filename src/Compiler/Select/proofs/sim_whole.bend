@@ -99,7 +99,7 @@ def same.go(+x: Ss.Fix, +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.P
   whole.end(x, n, y, d, room, pt, at, u, wc, i, live, after, w,
         if.run(False{}, i, Nt.Test.pair{Bk.Quan.Q2{}}, y, Sl.Exp.any(), Sp.Pt.loc(pt), y, Nt.Wds.snoc(Sp.Pt.ls(pt), wc), w, test.q2(i, y, Nt.Wds.snoc(Sp.Pt.ls(pt), wc), w, False{}, g, tq(l)), g), holds, good, ih)
 
-def same.end(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)),
+def same.end(+x: Ss.Fix, +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)),
   +u: Fl.Val, tq: @+j: Sv.Ad -> {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, Sv.Val.word(u, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, +wc: Nt.Wd, +i: Ss.Here, +live: Ss.Here.live(x, i), +after: Ss.Here.after(2n, Sp.Pt.h(pt), i),
   given: Hp.Ex(Sv.Ad, l => St.Given(Sp.Pt.local(pt, wc, i), a, u, l)), ih: Sn.Continue(x, n, d, room)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, u), Nt.Ins.run(n, Nt.Ins.let{Last(Sp.Pt.exp(pt, a), Sp.Pt.n(pt)), Rest(d, pt)}, Nt.Wds.snoc(Sp.Pt.ls(pt), wc), Ss.Here.state(i), Ss.Fix.fs(x))):
@@ -121,7 +121,7 @@ def same.cell(+u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Ato
   Sa.cell.use(x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, u), Nt.Cell.pair{Bk.Quan.Q1{}}, [Field(y, 0n), Field(y, 1n)], Nt.Ins.let{Last(y, Sp.Pt.n(pt)), Rest(d, pt)}, Sp.Pt.ls(pt), Sp.Pt.h(pt), Ss.Fix.fs(x), [w, w], zs,
     Sc.exps.con(Sp.Pt.h(pt), Field(y, 0n), [Field(y, 1n)], Sp.Pt.ls(pt), w, [w], f0, Sc.exps.one(Sp.Pt.h(pt), Field(y, 1n), Sp.Pt.ls(pt), w, f1)),
     Sh.cell(x, fine, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(2n, room), pt, at), Nt.Cell.pair{Bk.Quan.Q1{}}, [w, w], zs, So.all.two(Sp.Pt.h(pt), Re.Tree.of(u), Re.Tree.of(u), w, w, holds, holds), {==}, Sa.at.room(x, 2n, room, pt, at, {==})),
-    +wc => +i => +live => +after => _ => same.end(x, fine, n, a, d, room, pt, at, u, tq2, wc, i, live, after, given.next(x, fine, a, room, pt, at, fits, u, eu, wc, i, live, after), ih))
+    +wc => +i => +live => +after => _ => same.end(x, n, a, d, room, pt, at, u, tq2, wc, i, live, after, given.next(x, fine, a, room, pt, at, fits, u, eu, wc, i, live, after), ih))
 
 # the cell is a pair of two copies of the word of u, which nothing reads
 def whole.same(+u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(2n, room)),

@@ -15,6 +15,7 @@ import ./store_bits.bend as B
 import ./store_is.bend as Si
 import ./subst_terms.bend as Tm
 import ./check_types.bend as Ty
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The tables of the walk
 # ----------------------
@@ -32,18 +33,18 @@ def dep_way(t: U32) -> {E.Lacks.dep(S.Ref.kind(t)) == Mg.Dep(Mg.Knd(t)) : Nat}:
 def Imp(b: Bool, -P: Bool) -> Data:
   match b:
     case True{}:
-      {P == True{} : Bool}
+      Bo.True(P)
     case False{}:
       {P == P : Bool}
 
-def imp_map(b: Bool, -P: Bool, -Q: Bool, h: Imp(b, P), f: {P == True{} : Bool} -> {Q == True{} : Bool}) -> Imp(b, Q):
+def imp_map(b: Bool, -P: Bool, -Q: Bool, h: Imp(b, P), f: Bo.True(P) -> Bo.True(Q)) -> Imp(b, Q):
   match b:
     case True{}:
       f(h)
     case False{}:
       {==}
 
-def imp_and(o: Bool, -L: Bool, l: {L == True{} : Bool}) -> Imp(o, Bool.and(o, L)):
+def imp_and(o: Bool, -L: Bool, l: Bo.True(L)) -> Imp(o, Bool.and(o, L)):
   match o:
     case True{}:
       l
@@ -65,7 +66,7 @@ def Rec1(-c: St.Ctx, -w: Mg.Rows, -m: St.M, n: Nat) -> Type:
     case 1n+p:
       Rec(c, w, m, p)
 
-def gone_imp(-m: St.M, -P: Bool, -Q: Bool, -r: E.Lacked, g: Gone<m, P, r>, f: {P == True{} : Bool} -> {Q == True{} : Bool}) -> Gone<m, Q, r>:
+def gone_imp(-m: St.M, -P: Bool, -Q: Bool, -r: E.Lacked, g: Gone<m, P, r>, f: Bo.True(P) -> Bo.True(Q)) -> Gone<m, Q, r>:
   match g:
     case Gone{+b, e, h}:
       Gone{b, e, imp_map(b, P, Q, h, f)}
@@ -75,7 +76,7 @@ def seq_imp(b: Bool, b1: Bool, P: Bool, -y: Bool, h1: Imp(b1, P), h: Imp(b, Bool
     case True{} True{}:
       K.and.i(P, y, h1, h)
     case True{} False{}:
-      K.ff({Bool.and(P, y) == True{} : Bool}, h)
+      K.ff(Bo.True(Bool.and(P, y)), h)
     case False{} _:
       {==}
 
@@ -84,38 +85,31 @@ def seq_end(-m: St.M, +P: Bool, +b1: Bool, h1: Imp(b1, P), +y: Bool, -r: E.Lacke
     case Gone{+b, e, h}:
       Gone{b, e, seq_imp(b, b1, P, y, h1, h)}
 
-def and3(o: Bool, x: Bool, -y: Bool, h: {Bool.and(Bool.and(o, x), y) == True{} : Bool}) -> {Bool.and(o, Bool.and(x, y)) == True{} : Bool}:
+def and3(o: Bool, x: Bool, -y: Bool, h: Bo.True(Bool.and(Bool.and(o, x), y))) -> Bo.True(Bool.and(o, Bool.and(x, y))):
   match o x:
     case True{} True{}:
       h
     case True{} False{}:
-      K.ff({Bool.and(True{}, Bool.and(False{}, y)) == True{} : Bool}, h)
+      K.ff(Bo.True(Bool.and(True{}, Bool.and(False{}, y))), h)
     case False{} _:
-      K.ff({Bool.and(False{}, Bool.and(x, y)) == True{} : Bool}, h)
+      K.ff(Bo.True(Bool.and(False{}, Bool.and(x, y))), h)
 
-def and4(o: Bool, x: Bool, y: Bool, -z: Bool, h: {Bool.and(Bool.and(Bool.and(o, x), y), z) == True{} : Bool}) -> {Bool.and(o, Bool.and(x, Bool.and(y, z))) == True{} : Bool}:
+def and4(o: Bool, x: Bool, y: Bool, -z: Bool, h: Bo.True(Bool.and(Bool.and(Bool.and(o, x), y), z))) -> Bo.True(Bool.and(o, Bool.and(x, Bool.and(y, z)))):
   match o x y:
     case True{} True{} True{}:
       h
     case True{} True{} False{}:
-      K.ff({Bool.and(True{}, Bool.and(True{}, Bool.and(False{}, z))) == True{} : Bool}, h)
+      K.ff(Bo.True(Bool.and(True{}, Bool.and(True{}, Bool.and(False{}, z)))), h)
     case True{} False{} _:
-      K.ff({Bool.and(True{}, Bool.and(False{}, Bool.and(y, z))) == True{} : Bool}, h)
+      K.ff(Bo.True(Bool.and(True{}, Bool.and(False{}, Bool.and(y, z)))), h)
     case False{} _ _:
-      K.ff({Bool.and(False{}, Bool.and(x, Bool.and(y, z))) == True{} : Bool}, h)
-
-def le0(i: Nat) -> {Nat.is_le(0n, i) == True{} : Bool}:
-  match i:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+      K.ff(Bo.True(Bool.and(False{}, Bool.and(x, Bool.and(y, z)))), h)
 
 # a closed term has no index
-def closed_lacks(-c: St.Ctx, -w: Mg.Rows, +t: U32, +X: Bk.Term, pt: St.Is(c, w, t, X), h: {S.Ref.is_closed(t) == True{} : Bool}, +i: Nat) -> {Mg.Term.lacks(X, i) == True{} : Bool}:
-  Tm.lacks_high(X, i, (%Equal.sym(Nat, Mg.Term.loose(X), 0n, Si.tight(St.Ctx.N(c), w, t, X, pt, h)) : {Nat.is_le(_, i) == True{} : Bool}; le0(i)))
+def closed_lacks(-c: St.Ctx, -w: Mg.Rows, +t: U32, +X: Bk.Term, pt: St.Is(c, w, t, X), h: Bo.True(S.Ref.is_closed(t)), +i: Nat) -> Bo.True(Mg.Term.lacks(X, i)):
+  Tm.lacks_high(X, i, (%Equal.sym(Nat, Mg.Term.loose(X), 0n, Si.tight(St.Ctx.N(c), w, t, X, pt, h)) : Bo.True(Nat.is_le(_, i)); K.le.of_zero(i)))
 
-def closed_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +h: {S.Ref.is_closed(t) == True{} : Bool}, +i: Nat, +o: Bool) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks{0n, 0n, S.View{St.st(m), 0, 0, 0, 0}, o}, i)>:
+def closed_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +h: Bo.True(S.Ref.is_closed(t)), +i: Nat, +o: Bool) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks{0n, 0n, S.View{St.st(m), 0, 0, 0, 0}, o}, i)>:
   match n:
     case 0n:
       Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), closed_lacks(c, w, t, X, pt, h, i))}
@@ -123,14 +117,14 @@ def closed_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term,
       Gone{o, {==}, imp_and(o, Mg.Term.lacks(X, i), closed_lacks(c, w, t, X, pt, h, i))}
 
 # the variable t is not i
-def var_lacks(-N: Mg.Names, +t: U32, -X: Bk.Term, +i: Nat, q: {Nat.is_eq(U32.to_nat(S.Ref.at(t)), i) == False{} : Bool}, v: Mg.View0<N, t, 23n, X>) -> {Mg.Term.lacks(X, i) == True{} : Bool}:
+def var_lacks(-N: Mg.Names, +t: U32, -X: Bk.Term, +i: Nat, q: Bo.False(Nat.is_eq(U32.to_nat(S.Ref.at(t)), i)), v: Mg.View0<N, t, 23n, X>) -> Bo.True(Mg.Term.lacks(X, i)):
   match v:
     case Mg.View0{_, eq, _}:
-      %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, eq) : {Mg.Term.lacks(_, i) == True{} : Bool}
-      %Equal.sym(Bool, Nat.is_eq(U32.to_nat(S.Ref.at(t)), i), False{}, q) : {Bool.not(_) == True{} : Bool}
+      %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, eq) : Bo.True(Mg.Term.lacks(_, i))
+      %Equal.sym(Bool, Nat.is_eq(U32.to_nat(S.Ref.at(t)), i), False{}, q) : Bo.True(Bool.not(_))
       {==}
 
-def var_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +h: {S.Ref.is(t, S.K.VAR()) == True{} : Bool}, +i: Nat, +o: Bool, q: Bool, +eq: {Nat.is_eq(U32.to_nat(S.Ref.at(t)), i) == q : Bool}) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks{Bool.pick(Nat, q, 1n, 0n), 0n, S.View{St.st(m), 0, 0, 0, 0}, o}, i)>:
+def var_gone(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +h: Bo.True(S.Ref.is(t, S.K.VAR())), +i: Nat, +o: Bool, q: Bool, +eq: {Nat.is_eq(U32.to_nat(S.Ref.at(t)), i) == q : Bool}) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks{Bool.pick(Nat, q, 1n, 0n), 0n, S.View{St.st(m), 0, 0, 0, 0}, o}, i)>:
   match n q:
     case 0n True{}:
       Gone{False{}, {==}, {==}}
@@ -165,16 +159,16 @@ def seq(-c: St.Ctx, -w: Mg.Rows, +m: St.M, p: Nat, rec: Rec(c, w, m, p), +P: Boo
       seq_on(b1, c, w, m, p, rec, P, h, b, Y, pb, j)
 
 # the form of the kind of t
-def One(+t: U32, ef: {Mg.Form(Mg.Knd(t)) == 1n : Nat}) -> {Tm.One(Mg.Knd(t)) == True{} : Bool}:
-  %Equal.sym(Nat, Mg.Form(Mg.Knd(t)), 1n, ef) : {Nat.is_eq(_, 1n) == True{} : Bool}
+def One(+t: U32, ef: {Mg.Form(Mg.Knd(t)) == 1n : Nat}) -> Bo.True(Tm.One(Mg.Knd(t))):
+  %Equal.sym(Nat, Mg.Form(Mg.Knd(t)), 1n, ef) : Bo.True(Nat.is_eq(_, 1n))
   {==}
 
-def Two(+t: U32, ef: {Mg.Form(Mg.Knd(t)) == 3n : Nat}) -> {Tm.Two(Mg.Knd(t)) == True{} : Bool}:
-  %Equal.sym(Nat, Mg.Form(Mg.Knd(t)), 3n, ef) : {Bool.or(Nat.is_eq(_, 3n), Nat.is_eq(_, 4n)) == True{} : Bool}
+def Two(+t: U32, ef: {Mg.Form(Mg.Knd(t)) == 3n : Nat}) -> Bo.True(Tm.Two(Mg.Knd(t))):
+  %Equal.sym(Nat, Mg.Form(Mg.Knd(t)), 3n, ef) : Bo.True(Bool.or(Nat.is_eq(_, 3n), Nat.is_eq(_, 4n)))
   {==}
 
-def Three(+t: U32, ef: {Mg.Form(Mg.Knd(t)) == 5n : Nat}) -> {Tm.Three(Mg.Knd(t)) == True{} : Bool}:
-  %Equal.sym(Nat, Mg.Form(Mg.Knd(t)), 5n, ef) : {Nat.is_eq(_, 5n) == True{} : Bool}
+def Three(+t: U32, ef: {Mg.Form(Mg.Knd(t)) == 5n : Nat}) -> Bo.True(Tm.Three(Mg.Knd(t))):
+  %Equal.sym(Nat, Mg.Form(Mg.Knd(t)), 5n, ef) : Bo.True(Nat.is_eq(_, 5n))
   {==}
 
 # a term X == Y says of i what Y says
@@ -192,7 +186,7 @@ def row1_is(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, -X: Bk.Term, +i:
       +j: Nat = Nat.add(Mg.Dep(Mg.Knd(t)), i)
       +e: {Mg.Term.lacks(X, i) == Mg.Term.lacks(X1, j) : Bool} = lacks_at(X, Mg.Made1(St.Ctx.N(c), Mg.Knd(t), mm, a, X1), i, eq, Mg.Term.lacks(X1, j), Tm.lacks1(Mg.Knd(t), St.Ctx.N(c), mm, a, X1, i, One(t, ef)))
       gone_imp(m, Bool.and(o, Mg.Term.lacks(X1, j)), Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(p, E.Lacks.look(St.st(m), a, j, o), j), rec(a, X1, px, j, o),
-        x => (%Equal.sym(Bool, Mg.Term.lacks(X, i), Mg.Term.lacks(X1, j), e) : {Bool.and(o, _) == True{} : Bool}; x))
+        x => (%Equal.sym(Bool, Mg.Term.lacks(X, i), Mg.Term.lacks(X1, j), e) : Bo.True(Bool.and(o, _)); x))
 
 def row2_is(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, -X: Bk.Term, +i: Nat, +o: Bool, rec1: Rec1(c, w, m, n), rec2: Rec1(c, w, m, n), +ef: {Mg.Form(Mg.Knd(t)) == 3n : Nat}, r: Ty.Row2<c, w, m, t, Mg.Knd(t), X>) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks{3n, E.Lacks.dep(S.Ref.kind(t)), S.Row.view(St.st(m), t), o}, i)>:
   match n r:
@@ -206,7 +200,7 @@ def row2_is(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, -X: Bk.Term, +i:
       +e: {Mg.Term.lacks(X, i) == Bool.and(Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j)) : Bool} = lacks_at(X, Mg.Made2(St.Ctx.N(c), Mg.Knd(t), mm, a, X1, Y1), i, eq, Bool.and(Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j)), Tm.lacks2(Mg.Knd(t), St.Ctx.N(c), mm, a, X1, Y1, i, Two(t, ef)))
       gone_imp(m, Bool.and(Bool.and(o, Mg.Term.lacks(X1, i)), Mg.Term.lacks(Y1, j)), Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(p, E.Lacks.next(E.Lacks.go(p, E.Lacks.look(St.st(m), a, i, o), i), b, j), j),
         seq(c, w, m, p, rec2, Bool.and(o, Mg.Term.lacks(X1, i)), E.Lacks.go(p, E.Lacks.look(St.st(m), a, i, o), i), rec1(a, X1, px, i, o), b, Y1, py, j),
-        x => (%Equal.sym(Bool, Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j)), e) : {Bool.and(o, _) == True{} : Bool}; and3(o, Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j), x)))
+        x => (%Equal.sym(Bool, Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j)), e) : Bo.True(Bool.and(o, _)); and3(o, Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j), x)))
 
 def row3_is(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, -X: Bk.Term, +i: Nat, +o: Bool, rec1: Rec1(c, w, m, n), rec2: Rec1(c, w, m, n), rec3: Rec1(c, w, m, n), +ef: {Mg.Form(Mg.Knd(t)) == 5n : Nat}, r: Ty.Row3<c, w, m, t, Mg.Knd(t), X>) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks{4n, E.Lacks.dep(S.Ref.kind(t)), S.Row.view(St.st(m), t), o}, i)>:
   match n r:
@@ -220,7 +214,7 @@ def row3_is(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +t: U32, -X: Bk.Term, +i:
       +e: {Mg.Term.lacks(X, i) == Bool.and(Mg.Term.lacks(X1, i), Bool.and(Mg.Term.lacks(Y1, j), Mg.Term.lacks(Z1, i))) : Bool} = lacks_at(X, Mg.Made3(Mg.Knd(t), X1, Y1, Z1), i, eq, Bool.and(Mg.Term.lacks(X1, i), Bool.and(Mg.Term.lacks(Y1, j), Mg.Term.lacks(Z1, i))), Tm.lacks3(Mg.Knd(t), X1, Y1, Z1, i, Three(t, ef)))
       gone_imp(m, Bool.and(Bool.and(Bool.and(o, Mg.Term.lacks(X1, i)), Mg.Term.lacks(Y1, j)), Mg.Term.lacks(Z1, i)), Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(p, E.Lacks.next(E.Lacks.go(p, E.Lacks.next(E.Lacks.go(p, E.Lacks.look(St.st(m), a, i, o), i), b, j), j), d, i), i),
         seq(c, w, m, p, rec3, Bool.and(Bool.and(o, Mg.Term.lacks(X1, i)), Mg.Term.lacks(Y1, j)), E.Lacks.go(p, E.Lacks.next(E.Lacks.go(p, E.Lacks.look(St.st(m), a, i, o), i), b, j), j), seq(c, w, m, p, rec2, Bool.and(o, Mg.Term.lacks(X1, i)), E.Lacks.go(p, E.Lacks.look(St.st(m), a, i, o), i), rec1(a, X1, px, i, o), b, Y1, py, j), d, Z1, pz, i),
-        x => (%Equal.sym(Bool, Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(X1, i), Bool.and(Mg.Term.lacks(Y1, j), Mg.Term.lacks(Z1, i))), e) : {Bool.and(o, _) == True{} : Bool}; and4(o, Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j), Mg.Term.lacks(Z1, i), x)))
+        x => (%Equal.sym(Bool, Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(X1, i), Bool.and(Mg.Term.lacks(Y1, j), Mg.Term.lacks(Z1, i))), e) : Bo.True(Bool.and(o, _)); and4(o, Mg.Term.lacks(X1, i), Mg.Term.lacks(Y1, j), Mg.Term.lacks(Z1, i), x)))
 
 # f: the form of the kind of t, as the meaning has it
 def row_is(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +i: Nat, +o: Bool, rec1: Rec1(c, w, m, n), rec2: Rec1(c, w, m, n), rec3: Rec1(c, w, m, n), f: Nat, +ef: {Mg.Form(Mg.Knd(t)) == f : Nat}) -> Gone<m, Bool.and(o, Mg.Term.lacks(X, i)), E.Lacks.go(n, E.Lacks.row(f, St.st(m), t, o), i)>:

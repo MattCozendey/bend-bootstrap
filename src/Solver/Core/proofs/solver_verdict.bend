@@ -21,12 +21,13 @@ import ./solver_trial.bend as Tr
 import ./solver_whole.bend as Wh
 import ./solver_typed.bend as Ty
 import ./solver_work.bend as W
+import ../../../Shared/proofs/bools.bend as Bo
 
 # What a try comes to
 # ===================
 
 def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
+  Bo.True(b)
 
 def Parts() -> Data:
   List<&2, V.Part>

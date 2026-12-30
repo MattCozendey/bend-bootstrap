@@ -6,6 +6,7 @@
 # the walk goes only through Lams, and Term.dead_at finds the node.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vt
@@ -31,16 +32,11 @@ def ndx(xs: List<&2, El.Arg>) -> Bool:
     case Nil{}: True{}
     case Con{El.Arg{_, +x}, rest}: Bool.and(nd(x), ndx(rest))
 
-def not.f(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}: K.ff({True{} == False{} : Bool}, h)
-    case False{}: {==}
-
 def nd.t(+x: Bk.Term, h: {nd(x) == True{} : Bool}) -> {G2.isT(x) == False{} : Bool}:
-  not.f(G2.isT(x), K.and.l(Bool.not(G2.isT(x)), Bool.not(G2.isL(x)), h))
+  Kt.not.t(G2.isT(x), K.and.l(Bool.not(G2.isT(x)), Bool.not(G2.isL(x)), h))
 
 def nd.l(+x: Bk.Term, h: {nd(x) == True{} : Bool}) -> {G2.isL(x) == False{} : Bool}:
-  not.f(G2.isL(x), K.and.r(Bool.not(G2.isT(x)), Bool.not(G2.isL(x)), h))
+  Kt.not.t(G2.isL(x), K.and.r(Bool.not(G2.isT(x)), Bool.not(G2.isL(x)), h))
 
 def nd.sub(e: List<&2, Bk.Term>, i: Nat, h: {nds(e) == True{} : Bool}) -> {nd(El.Env.sub(e, i)) == True{} : Bool}:
   match e i:

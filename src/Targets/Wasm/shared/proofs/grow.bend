@@ -19,6 +19,7 @@ import ./run.bend as R
 import ./step.bend as S
 import ./memstep.bend as Ms
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/bools.bend as Bo
 
 # Numbers
 # -------
@@ -99,7 +100,7 @@ def in(+n: Nat, +p: Nat, +l: U32, +hn: {N.fits(32n, n) == True{} : Bool}, +hp: {
   %U.add(n, p) : {Bool.and(U32.is_ge(_, U.U(p)), U32.is_le(U.U(a), l)) == Nat.is_le(a, U32.to_nat(l)) : Bool}
   %Equal.sym(Bool, U32.is_ge(U32.add(U.U(n), U.U(p)), U.U(p)), Bool.not(H.carry(U.U(n), U.U(p))), U.over(U.U(n), U.U(p))) : {Bool.and(_, U32.is_le(U.U(a), l)) == Nat.is_le(a, U32.to_nat(l)) : Bool}
   %Equal.sym(Bool, H.carry(U.U(n), U.U(p)), Bool.not(N.fits(32n, a)), U.carry(n, p, hn, hp)) : {Bool.and(Bool.not(_), U32.is_le(U.U(a), l)) == Nat.is_le(a, U32.to_nat(l)) : Bool}
-  %Equal.sym(Bool, Bool.not(Bool.not(N.fits(32n, a))), N.fits(32n, a), U.not.not(N.fits(32n, a))) : {Bool.and(_, U32.is_le(U.U(a), l)) == Nat.is_le(a, U32.to_nat(l)) : Bool}
+  %Equal.sym(Bool, Bool.not(Bool.not(N.fits(32n, a))), N.fits(32n, a), Bo.not.not(N.fits(32n, a))) : {Bool.and(_, U32.is_le(U.U(a), l)) == Nat.is_le(a, U32.to_nat(l)) : Bool}
   in.of(a, l, N.fits(32n, a), {==})
 
 # The step

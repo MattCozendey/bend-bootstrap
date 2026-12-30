@@ -2,8 +2,8 @@
 # =====================================
 
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
@@ -27,7 +27,6 @@ import ./join_walk.bend as Wk
 import ./join_facts.bend as Fa
 import ./join_after.bend as Af
 import ./join_next.bend as Ne
-import ../../Runtime/proofs/gc_num.bend as Gn
 import ../../../Shared/proofs/sums.bend as U
 
 def same(+a: Fl.Val, +b: Fl.Val, +m: E.Mv(), +p: {m == Some{a} : E.Mv()}, +q: {m == Some{b} : E.Mv()}) -> {a == b : Fl.Val}:
@@ -40,16 +39,16 @@ def two.vals(+m: E.Mv(), +v0: Fl.Val, +v1: Fl.Val, +w1: Fl.Val, +w2: Fl.Val, +w3
   q0
 
 def tail.get(+g: Fl.Val, +b2: Fl.Atom, +b3: Fl.Atom, +b4: Fl.Atom, +X: U32, +X2: U32, +fx: {Fl.Atom.val(g, b2) == Some{Fl.Val.u32{X}} : E.Mv()}, +fy: {Fl.Atom.val(g, b3) == Some{Fl.Val.u32{X2}} : E.Mv()}, +fz: {Fl.Atom.val(g, b4) == Some{Fl.Val.bool(U32.is_lt(X2, U32.shr(X)))} : E.Mv()}) -> {Fl.Atom.vals(g, [b2, b3, b4]) == Some{Fl.Val.con{W.Num(U32.to_nat(X)), Fl.Val.con{W.Num(U32.to_nat(X2)), Fl.Val.con{Fl.Val.bool(Wk.Low(U32.to_nat(X), U32.to_nat(X2))), Fl.Val.nil{}}}}} : E.Mv()}:
-  %Equal.sym(U32, U32.from_nat(U32.to_nat(X)), X, Gn.lit.from(X)) : {Fl.Atom.vals(g, [b2, b3, b4]) == Some{Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{W.Num(U32.to_nat(X2)), Fl.Val.con{Fl.Val.bool(U32.is_lt(U.U(U32.to_nat(X2)), U32.shr(_))), Fl.Val.nil{}}}}} : E.Mv()}
-  %Equal.sym(U32, U32.from_nat(U32.to_nat(X2)), X2, Gn.lit.from(X2)) : {Fl.Atom.vals(g, [b2, b3, b4]) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{Fl.Val.bool(U32.is_lt(_, U32.shr(X))), Fl.Val.nil{}}}}} : E.Mv()}
+  %Equal.sym(U32, U32.from_nat(U32.to_nat(X)), X, Na.from.to(X)) : {Fl.Atom.vals(g, [b2, b3, b4]) == Some{Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{W.Num(U32.to_nat(X2)), Fl.Val.con{Fl.Val.bool(U32.is_lt(U.U(U32.to_nat(X2)), U32.shr(_))), Fl.Val.nil{}}}}} : E.Mv()}
+  %Equal.sym(U32, U32.from_nat(U32.to_nat(X2)), X2, Na.from.to(X2)) : {Fl.Atom.vals(g, [b2, b3, b4]) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{Fl.Val.bool(U32.is_lt(_, U32.shr(X))), Fl.Val.nil{}}}}} : E.Mv()}
   %Equal.sym(E.Mv(), Fl.Atom.val(g, b2), Some{Fl.Val.u32{X}}, fx) : {Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g, b3), Fl.Atom.vals.con(Fl.Atom.val(g, b4), Some{Fl.Val.nil{}}))) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{X2}, Fl.Val.con{Fl.Val.bool(U32.is_lt(X2, U32.shr(X))), Fl.Val.nil{}}}}} : E.Mv()}
   %Equal.sym(E.Mv(), Fl.Atom.val(g, b3), Some{Fl.Val.u32{X2}}, fy) : {Fl.Atom.vals.con(Some{Fl.Val.u32{X}}, Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g, b4), Some{Fl.Val.nil{}}))) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{X2}, Fl.Val.con{Fl.Val.bool(U32.is_lt(X2, U32.shr(X))), Fl.Val.nil{}}}}} : E.Mv()}
   %Equal.sym(E.Mv(), Fl.Atom.val(g, b4), Some{Fl.Val.bool(U32.is_lt(X2, U32.shr(X)))}, fz) : {Fl.Atom.vals.con(Some{Fl.Val.u32{X}}, Fl.Atom.vals.con(Some{Fl.Val.u32{X2}}, Fl.Atom.vals.con(_, Some{Fl.Val.nil{}}))) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{X2}, Fl.Val.con{Fl.Val.bool(U32.is_lt(X2, U32.shr(X))), Fl.Val.nil{}}}}} : E.Mv()}
   {==}
 
 def tail.set(+g: Fl.Val, +b2: Fl.Atom, +b3: Fl.Atom, +b4: Fl.Atom, +b5: Fl.Atom, +X: U32, +X2: U32, +v4: Fl.Val, +p4: {Fl.Atom.val(g, b4) == Some{v4} : E.Mv()}, +fx: {Fl.Atom.val(g, b2) == Some{Fl.Val.u32{X}} : E.Mv()}, +fy: {Fl.Atom.val(g, b3) == Some{Fl.Val.u32{X2}} : E.Mv()}, +fz: {Fl.Atom.val(g, b5) == Some{Fl.Val.bool(U32.is_lt(X2, U32.shr(X)))} : E.Mv()}) -> {Fl.Atom.vals(g, [b2, b3, b4, b5]) == Some{Fl.Val.con{W.Num(U32.to_nat(X)), Fl.Val.con{W.Num(U32.to_nat(X2)), Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(Wk.Low(U32.to_nat(X), U32.to_nat(X2))), Fl.Val.nil{}}}}}} : E.Mv()}:
-  %Equal.sym(U32, U32.from_nat(U32.to_nat(X)), X, Gn.lit.from(X)) : {Fl.Atom.vals(g, [b2, b3, b4, b5]) == Some{Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{W.Num(U32.to_nat(X2)), Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(U.U(U32.to_nat(X2)), U32.shr(_))), Fl.Val.nil{}}}}}} : E.Mv()}
-  %Equal.sym(U32, U32.from_nat(U32.to_nat(X2)), X2, Gn.lit.from(X2)) : {Fl.Atom.vals(g, [b2, b3, b4, b5]) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(_, U32.shr(X))), Fl.Val.nil{}}}}}} : E.Mv()}
+  %Equal.sym(U32, U32.from_nat(U32.to_nat(X)), X, Na.from.to(X)) : {Fl.Atom.vals(g, [b2, b3, b4, b5]) == Some{Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{W.Num(U32.to_nat(X2)), Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(U.U(U32.to_nat(X2)), U32.shr(_))), Fl.Val.nil{}}}}}} : E.Mv()}
+  %Equal.sym(U32, U32.from_nat(U32.to_nat(X2)), X2, Na.from.to(X2)) : {Fl.Atom.vals(g, [b2, b3, b4, b5]) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{_}, Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(_, U32.shr(X))), Fl.Val.nil{}}}}}} : E.Mv()}
   %Equal.sym(E.Mv(), Fl.Atom.val(g, b2), Some{Fl.Val.u32{X}}, fx) : {Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g, b3), Fl.Atom.vals.con(Fl.Atom.val(g, b4), Fl.Atom.vals.con(Fl.Atom.val(g, b5), Some{Fl.Val.nil{}})))) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{X2}, Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(X2, U32.shr(X))), Fl.Val.nil{}}}}}} : E.Mv()}
   %Equal.sym(E.Mv(), Fl.Atom.val(g, b3), Some{Fl.Val.u32{X2}}, fy) : {Fl.Atom.vals.con(Some{Fl.Val.u32{X}}, Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g, b4), Fl.Atom.vals.con(Fl.Atom.val(g, b5), Some{Fl.Val.nil{}})))) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{X2}, Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(X2, U32.shr(X))), Fl.Val.nil{}}}}}} : E.Mv()}
   %Equal.sym(E.Mv(), Fl.Atom.val(g, b4), Some{v4}, p4) : {Fl.Atom.vals.con(Some{Fl.Val.u32{X}}, Fl.Atom.vals.con(Some{Fl.Val.u32{X2}}, Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g, b5), Some{Fl.Val.nil{}})))) == Some{Fl.Val.con{Fl.Val.u32{X}, Fl.Val.con{Fl.Val.u32{X2}, Fl.Val.con{v4, Fl.Val.con{Fl.Val.bool(U32.is_lt(X2, U32.shr(X))), Fl.Val.nil{}}}}}} : E.Mv()}

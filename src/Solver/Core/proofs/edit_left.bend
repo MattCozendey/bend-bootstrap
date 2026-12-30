@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -17,43 +18,27 @@ import ./ctx.bend as Ctx
 # ====================
 
 def Gone() -> Data:
-  Nm.Trie<Bool>
+  Ctx.Marks()
 
 def Len(ds: Ctx.Defs()) -> Nat:
   List.length(&2, Bk.Def, ds)
 
 def In(gone: Gone(), k: R.Name()) -> Data:
-  {Y.Marks.has(k, gone) == True{} : Bool}
+  Bo.True(Y.Marks.has(k, gone))
 
 # Numbers
 # -------
 
-def le_refl(n: Nat) -> {Nat.is_le(n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      le_refl(p)
-
-def le_succ(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(a, 1n+b) == True{} : Bool}:
+def lt_succ(a: Nat, b: Nat, h: Bo.True(Nat.is_le(a, b))) -> Bo.True(Nat.is_lt(a, 1n+b)):
   match a b:
     case 0n _:
       {==}
     case 1n+p 0n:
-      K.ff({Nat.is_le(1n+p, 1n) == True{} : Bool}, h)
-    case 1n+p 1n+q:
-      le_succ(p, q, h)
-
-def lt_succ(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_lt(a, 1n+b) == True{} : Bool}:
-  match a b:
-    case 0n _:
-      {==}
-    case 1n+p 0n:
-      K.ff({Nat.is_lt(1n+p, 1n) == True{} : Bool}, h)
+      K.ff(Bo.True(Nat.is_lt(1n+p, 1n)), h)
     case 1n+p 1n+q:
       lt_succ(p, q, h)
 
-def lt_eq(a: Nat, b: Nat, e: {Nat.is_eq(a, b) == True{} : Bool}, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {False{} == True{} : Bool}:
+def lt_eq(a: Nat, b: Nat, e: Bo.True(Nat.is_eq(a, b)), h: Bo.True(Nat.is_lt(a, b))) -> Bo.True(False{}):
   match a b:
     case 0n 0n:
       h
@@ -64,21 +49,14 @@ def lt_eq(a: Nat, b: Nat, e: {Nat.is_eq(a, b) == True{} : Bool}, h: {Nat.is_lt(a
     case 1n+p 1n+q:
       lt_eq(p, q, e, h)
 
-def lt_zero(a: Nat, h: {Nat.is_lt(a, 0n) == True{} : Bool}) -> {False{} == True{} : Bool}:
+def lt_zero(a: Nat, h: Bo.True(Nat.is_lt(a, 0n))) -> Bo.True(False{}):
   match a:
     case 0n:
       h
     case 1n+p:
       h
 
-def zero_le(p: Nat) -> {Nat.is_le(0n, p) == True{} : Bool}:
-  match p:
-    case 0n:
-      {==}
-    case 1n+q:
-      {==}
-
-def le_zero(a: Nat, b: Nat, hm: {Nat.is_le(a, b) == True{} : Bool}, ne: {Nat.is_eq(a, b) == False{} : Bool}, hn: {Nat.is_le(b, 0n) == True{} : Bool}) -> {False{} == True{} : Bool}:
+def le_zero(a: Nat, b: Nat, hm: Bo.True(Nat.is_le(a, b)), ne: Bo.False(Nat.is_eq(a, b)), hn: Bo.True(Nat.is_le(b, 0n))) -> Bo.True(False{}):
   match a b:
     case 0n 0n:
       Equal.sym(Bool, True{}, False{}, ne)
@@ -90,30 +68,16 @@ def le_zero(a: Nat, b: Nat, hm: {Nat.is_le(a, b) == True{} : Bool}, ne: {Nat.is_
       hn
 
 # below m, which is at most 1n+p
-def le_less(l: Nat, m: Nat, p: Nat, hm: {Nat.is_le(l, m) == True{} : Bool}, ne: {Nat.is_eq(l, m) == False{} : Bool}, hn: {Nat.is_le(m, 1n+p) == True{} : Bool}) -> {Nat.is_le(l, p) == True{} : Bool}:
+def le_less(l: Nat, m: Nat, p: Nat, hm: Bo.True(Nat.is_le(l, m)), ne: Bo.False(Nat.is_eq(l, m)), hn: Bo.True(Nat.is_le(m, 1n+p))) -> Bo.True(Nat.is_le(l, p)):
   match l m p:
     case 0n _ p:
-      zero_le(p)
+      K.le.of_zero(p)
     case 1n+a 0n p:
-      K.ff({Nat.is_le(1n+a, p) == True{} : Bool}, hm)
+      K.ff(Bo.True(Nat.is_le(1n+a, p)), hm)
     case 1n+a 1n+b 0n:
       le_zero(a, b, hm, ne, hn)
     case 1n+a 1n+b 1n+c:
       le_less(a, b, c, hm, ne, hn)
-
-def add_succ(n: Nat, -m: Nat) -> {Nat.add(n, 1n+m) == 1n+Nat.add(n, m) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, 1n+m), 1n+Nat.add(p, m), add_succ(p, m))
-
-def add_zero(n: Nat) -> {Nat.add(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, 0n), p, add_zero(p))
 
 # The names that went stay gone
 # -----------------------------
@@ -122,13 +86,13 @@ def put_is(+n: R.Name(), +gone: Gone(), +k: R.Name()) -> {Y.Marks.has(k, Y.Marks
   Ck.marks_put(Sd.Name.is_eq(n, k), n, k, gone, Y.Marks.has(k, gone), {==}, {==})
 
 def in_put(+n: R.Name(), +gone: Gone(), +k: R.Name(), h: In(gone, k)) -> In(Y.Marks.put(n, gone), k):
-  %Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(n, gone)), Bool.or(Sd.Name.is_eq(n, k), Y.Marks.has(k, gone)), put_is(n, gone, k)) : {_ == True{} : Bool}
-  %Equal.sym(Bool, Y.Marks.has(k, gone), True{}, h) : {Bool.or(Sd.Name.is_eq(n, k), _) == True{} : Bool}
+  %Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(n, gone)), Bool.or(Sd.Name.is_eq(n, k), Y.Marks.has(k, gone)), put_is(n, gone, k)) : Bo.True(_)
+  %Equal.sym(Bool, Y.Marks.has(k, gone), True{}, h) : Bo.True(Bool.or(Sd.Name.is_eq(n, k), _))
   K.or.t(Sd.Name.is_eq(n, k))
 
 def in_new(+n: R.Name(), +gone: Gone()) -> In(Y.Marks.put(n, gone), n):
-  %Equal.sym(Bool, Y.Marks.has(n, Y.Marks.put(n, gone)), Bool.or(Sd.Name.is_eq(n, n), Y.Marks.has(n, gone)), put_is(n, gone, n)) : {_ == True{} : Bool}
-  %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Y.Marks.has(n, gone)) == True{} : Bool}
+  %Equal.sym(Bool, Y.Marks.has(n, Y.Marks.put(n, gone)), Bool.or(Sd.Name.is_eq(n, n), Y.Marks.has(n, gone)), put_is(n, gone, n)) : Bo.True(_)
+  %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : Bo.True(Bool.or(_, Y.Marks.has(n, gone)))
   {==}
 
 def go_in_step(hit: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -rest: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(), +k: R.Name(), h: In(gone, k),
@@ -152,7 +116,7 @@ def go_in(ds: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(), +k: R.Name(), h: In(g
 def Clean(gone: Gone(), d: Bk.Def) -> Data:
   match d:
     case Bk.Def{+k, T, v, _}:
-      {E.Def.hits(k, T, v, gone) == False{} : Bool}
+      Bo.False(E.Def.hits(k, T, v, gone))
 
 type Stay<-gone: Gone(), -d: Bk.Def, -Q: Data> is Data:
   Stay.out{e: In(gone, L.Def.name(d))}
@@ -196,26 +160,26 @@ def go_cover(ds: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(), -P: Bk.Def -> Data
 # ------------------
 
 def le_step(hit: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(),
-  go: @+g: Gone() -> @+ac: Ctx.Defs() -> {Nat.is_le(Len(E.Left.ds(E.Left.go(rest, E.Left{ac, g}))), Nat.add(Len(rest), Len(ac))) == True{} : Bool}) ->
-  {Nat.is_le(Len(E.Left.ds(E.Left.go(rest, E.Left.if(hit, n, T, v, o, E.Left{acc, gone})))), 1n+Nat.add(Len(rest), Len(acc))) == True{} : Bool}:
+  go: @+g: Gone() -> @+ac: Ctx.Defs() -> Bo.True(Nat.is_le(Len(E.Left.ds(E.Left.go(rest, E.Left{ac, g}))), Nat.add(Len(rest), Len(ac))))) ->
+  Bo.True(Nat.is_le(Len(E.Left.ds(E.Left.go(rest, E.Left.if(hit, n, T, v, o, E.Left{acc, gone})))), 1n+Nat.add(Len(rest), Len(acc)))):
   match hit:
     case True{}:
-      le_succ(Len(E.Left.ds(E.Left.go(rest, E.Left{acc, Y.Marks.put(n, gone)}))), Nat.add(Len(rest), Len(acc)), go(Y.Marks.put(n, gone), acc))
+      K.le.succ(Len(E.Left.ds(E.Left.go(rest, E.Left{acc, Y.Marks.put(n, gone)}))), Nat.add(Len(rest), Len(acc)), go(Y.Marks.put(n, gone), acc))
     case False{}:
-      %add_succ(Len(rest), Len(acc)) : {Nat.is_le(Len(E.Left.ds(E.Left.go(rest, E.Left{Con{Bk.Def{n, T, v, o}, acc}, gone}))), _) == True{} : Bool}
+      %K.add.succ(Len(rest), Len(acc)) : Bo.True(Nat.is_le(Len(E.Left.ds(E.Left.go(rest, E.Left{Con{Bk.Def{n, T, v, o}, acc}, gone}))), _))
       go(gone, Con{Bk.Def{n, T, v, o}, acc})
 
-def go_le(ds: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone()) -> {Nat.is_le(Len(E.Left.ds(E.Left.go(ds, E.Left{acc, gone}))), Nat.add(Len(ds), Len(acc))) == True{} : Bool}:
+def go_le(ds: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone()) -> Bo.True(Nat.is_le(Len(E.Left.ds(E.Left.go(ds, E.Left{acc, gone}))), Nat.add(Len(ds), Len(acc)))):
   match ds:
     case Nil{}:
-      le_refl(Len(acc))
+      K.le.refl(Len(acc))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       le_step(E.Def.hits(n, T, v, gone), n, T, v, o, rest, acc, gone, g => ac => go_le(rest, ac, g))
 
 # a look at m defs: none went and none has to go, or fewer than m stay
 type Look<-y: E.Left, -m: Nat> is Data:
   Look.clean{c: Sp.Every(Bk.Def, E.Left.ds(y), d => Clean(E.Left.gone(y), d))}
-  Look.less{lt: {Nat.is_lt(Len(E.Left.ds(y)), m) == True{} : Bool}}
+  Look.less{lt: Bo.True(Nat.is_lt(Len(E.Left.ds(y)), m))}
 
 def look_step(hit: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(), eh: {E.Def.hits(n, T, v, gone) == hit : Bool}, c: Sp.Every(Bk.Def, acc, d => Clean(gone, d)),
   go: @+ac: Ctx.Defs() -> Sp.Every(Bk.Def, ac, d => Clean(gone, d)) -> Look<E.Left.go(rest, E.Left{ac, gone}), Nat.add(Len(rest), Len(ac))>) ->
@@ -224,7 +188,7 @@ def look_step(hit: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest
     case True{}:
       Look.less{lt_succ(Len(E.Left.ds(E.Left.go(rest, E.Left{acc, Y.Marks.put(n, gone)}))), Nat.add(Len(rest), Len(acc)), go_le(rest, acc, Y.Marks.put(n, gone)))}
     case False{}:
-      %add_succ(Len(rest), Len(acc)) : Look<E.Left.go(rest, E.Left{Con{Bk.Def{n, T, v, o}, acc}, gone}), _>
+      %K.add.succ(Len(rest), Len(acc)) : Look<E.Left.go(rest, E.Left{Con{Bk.Def{n, T, v, o}, acc}, gone}), _>
       go(Con{Bk.Def{n, T, v, o}, acc}, Sp.And{eh, c})
 
 def go_look(ds: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(), c: Sp.Every(Bk.Def, acc, d => Clean(gone, d))) -> Look<E.Left.go(ds, E.Left{acc, gone}), Nat.add(Len(ds), Len(acc))>:
@@ -235,11 +199,11 @@ def go_look(ds: Ctx.Defs(), +acc: Ctx.Defs(), +gone: Gone(), c: Sp.Every(Bk.Def,
       look_step(E.Def.hits(n, T, v, gone), n, T, v, o, rest, acc, gone, {==}, c, ac => x => go_look(rest, ac, gone, x))
 
 def look(+ds: Ctx.Defs(), +gone: Gone()) -> Look<E.Left.go(ds, E.Left{Nil{}, gone}), Len(ds)>:
-  %add_zero(Len(ds)) : Look<E.Left.go(ds, E.Left{Nil{}, gone}), _>
+  %K.add.zero(Len(ds)) : Look<E.Left.go(ds, E.Left{Nil{}, gone}), _>
   go_look(ds, Nil{}, gone, Unit{})
 
-def fewer(+ds: Ctx.Defs(), +gone: Gone()) -> {Nat.is_le(Len(E.Left.ds(E.Left.go(ds, E.Left{Nil{}, gone}))), Len(ds)) == True{} : Bool}:
-  %add_zero(Len(ds)) : {Nat.is_le(Len(E.Left.ds(E.Left.go(ds, E.Left{Nil{}, gone}))), _) == True{} : Bool}
+def fewer(+ds: Ctx.Defs(), +gone: Gone()) -> Bo.True(Nat.is_le(Len(E.Left.ds(E.Left.go(ds, E.Left{Nil{}, gone}))), Len(ds))):
+  %K.add.zero(Len(ds)) : Bo.True(Nat.is_le(Len(E.Left.ds(E.Left.go(ds, E.Left{Nil{}, gone}))), _))
   go_le(ds, Nil{}, gone)
 
 # All looks
@@ -248,15 +212,15 @@ def fewer(+ds: Ctx.Defs(), +gone: Gone()) -> {Nat.is_le(Len(E.Left.ds(E.Left.go(
 def AllClean(y: E.Left) -> Data:
   Sp.Every(Bk.Def, E.Left.ds(y), d => Clean(E.Left.gone(y), d))
 
-def clean_done(-y: E.Left, +m: Nat, x: Look<y, m>, no: {Nat.is_lt(Len(E.Left.ds(y)), m) == True{} : Bool} -> {False{} == True{} : Bool}) -> AllClean(y):
+def clean_done(-y: E.Left, +m: Nat, x: Look<y, m>, no: Bo.True(Nat.is_lt(Len(E.Left.ds(y)), m)) -> Bo.True(False{})) -> AllClean(y):
   match x:
     case Look.clean{c}:
       c
     case Look.less{lt}:
       K.ff(AllClean(y), no(lt))
 
-def clean_step(b: Bool, +p: Nat, +m: Nat, +x: E.Left, eb: {Nat.is_eq(Len(E.Left.ds(x)), m) == b : Bool}, hm: {Nat.is_le(Len(E.Left.ds(x)), m) == True{} : Bool}, hn: {Nat.is_le(m, 1n+p) == True{} : Bool}, k: Look<x, m>,
-  go: @+m2: Nat -> @+y: E.Left -> {Nat.is_le(Len(E.Left.ds(y)), m2) == True{} : Bool} -> {Nat.is_le(m2, p) == True{} : Bool} -> Look<y, m2> -> AllClean(E.Left.more(p, m2, y))) ->
+def clean_step(b: Bool, +p: Nat, +m: Nat, +x: E.Left, eb: {Nat.is_eq(Len(E.Left.ds(x)), m) == b : Bool}, hm: Bo.True(Nat.is_le(Len(E.Left.ds(x)), m)), hn: Bo.True(Nat.is_le(m, 1n+p)), k: Look<x, m>,
+  go: @+m2: Nat -> @+y: E.Left -> Bo.True(Nat.is_le(Len(E.Left.ds(y)), m2)) -> Bo.True(Nat.is_le(m2, p)) -> Look<y, m2> -> AllClean(E.Left.more(p, m2, y))) ->
   AllClean(E.Left.then(b, x, u => E.Left.more(p, Len(E.Left.ds(x)), E.Left.go(E.Left.ds(x), E.Left{Nil{}, E.Left.gone(x)})))):
   match b:
     case True{}:
@@ -264,14 +228,14 @@ def clean_step(b: Bool, +p: Nat, +m: Nat, +x: E.Left, eb: {Nat.is_eq(Len(E.Left.
     case False{}:
       go(Len(E.Left.ds(x)), E.Left.go(E.Left.ds(x), E.Left{Nil{}, E.Left.gone(x)}), fewer(E.Left.ds(x), E.Left.gone(x)), le_less(Len(E.Left.ds(x)), m, p, hm, eb, hn), look(E.Left.ds(x), E.Left.gone(x)))
 
-def none_less(m: Nat, +l: Nat, hn: {Nat.is_le(m, 0n) == True{} : Bool}, h: {Nat.is_lt(l, m) == True{} : Bool}) -> {False{} == True{} : Bool}:
+def none_less(m: Nat, +l: Nat, hn: Bo.True(Nat.is_le(m, 0n)), h: Bo.True(Nat.is_lt(l, m))) -> Bo.True(False{}):
   match m:
     case 0n:
       lt_zero(l, h)
     case 1n+p:
       hn
 
-def more_clean(n: Nat, +m: Nat, +x: E.Left, hm: {Nat.is_le(Len(E.Left.ds(x)), m) == True{} : Bool}, hn: {Nat.is_le(m, n) == True{} : Bool}, k: Look<x, m>) -> AllClean(E.Left.more(n, m, x)):
+def more_clean(n: Nat, +m: Nat, +x: E.Left, hm: Bo.True(Nat.is_le(Len(E.Left.ds(x)), m)), hn: Bo.True(Nat.is_le(m, n)), k: Look<x, m>) -> AllClean(E.Left.more(n, m, x)):
   match n:
     case 0n:
       clean_done(x, m, k, lt => none_less(m, Len(E.Left.ds(x)), hn, lt))
@@ -363,7 +327,7 @@ def out_settled(+ds: Ctx.Defs(), +g: Gone()) -> Sp.Every(Bk.Def, ds, d => Stay<O
   all_flat(ds, l, l, x, d => Clean(E.Left.gone(E.Left.more(l, l, x)), d),
     left_of(Sp.Every(Bk.Def, ds, d => Stay<E.Left.gone(x), d, Stay<E.Left.gone(E.Left.more(l, l, x)), d, Clean(E.Left.gone(E.Left.more(l, l, x)), d)>>), Unit,
       go_cover(ds, Nil{}, g, d => Stay<E.Left.gone(E.Left.more(l, l, x)), d, Clean(E.Left.gone(E.Left.more(l, l, x)), d)>,
-        settle(l, l, x, d => Clean(E.Left.gone(E.Left.more(l, l, x)), d), more_clean(l, l, x, fewer(ds, g), le_refl(l), look(ds, g))))))
+        settle(l, l, x, d => Clean(E.Left.gone(E.Left.more(l, l, x)), d), more_clean(l, l, x, fewer(ds, g), K.le.refl(l), look(ds, g))))))
 
 # the names that went from ds with n
 def Went(+ds: Ctx.Defs(), +n: R.Name()) -> Gone():
@@ -391,26 +355,26 @@ def Safe(+ks: R.Names(), d: Bk.Def) -> Data:
     case Bk.Def{+k, T, v, _}:
       Safe.if(Th.Names.has(ks, k), T, v, ks)
 
-def apart_put(js: R.Names(), +n: R.Name(), +gone: Gone(), a: R.Apart(js, gone), hn: {Th.Names.has(js, n) == False{} : Bool}) -> R.Apart(js, Y.Marks.put(n, gone)):
+def apart_put(js: R.Names(), +n: R.Name(), +gone: Gone(), a: R.Apart(js, gone), hn: Bo.False(Th.Names.has(js, n))) -> R.Apart(js, Y.Marks.put(n, gone)):
   match js a:
     case Nil{} _:
       Unit{}
     case Con{+j, +more} Sp.And{ej, b}:
       +hn2 = hn
       Sp.And{
-        (%Equal.sym(Bool, Y.Marks.has(j, Y.Marks.put(n, gone)), Bool.or(Sd.Name.is_eq(n, j), Y.Marks.has(j, gone)), put_is(n, gone, j)) : {_ == False{} : Bool}
-          R.or_no(Sd.Name.is_eq(n, j), Y.Marks.has(j, gone), Np.name.sym(j, n, R.or_l(Sd.Name.is_eq(j, n), Th.Names.has(more, n), hn2)), ej)),
-        apart_put(more, n, gone, b, R.or_r(Sd.Name.is_eq(j, n), Th.Names.has(more, n), hn2))}
+        (%Equal.sym(Bool, Y.Marks.has(j, Y.Marks.put(n, gone)), Bool.or(Sd.Name.is_eq(n, j), Y.Marks.has(j, gone)), put_is(n, gone, j)) : Bo.False(_)
+          Bo.or.f.i(Sd.Name.is_eq(n, j), Y.Marks.has(j, gone), Np.name.sym(j, n, Bo.or.f.l(Sd.Name.is_eq(j, n), Th.Names.has(more, n), hn2)), ej)),
+        apart_put(more, n, gone, b, Bo.or.f.r(Sd.Name.is_eq(j, n), Th.Names.has(more, n), hn2))}
 
 def not_in(b: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +ks: R.Names(), +gone: Gone(), +a: R.Apart(ks, gone), s: Safe.if(b, T, v, ks), +eb: {Th.Names.has(ks, n) == b : Bool},
-  eh: {E.Def.hits(n, T, v, gone) == True{} : Bool}) -> {b == False{} : Bool}:
+  eh: Bo.True(E.Def.hits(n, T, v, gone))) -> Bo.False(b):
   match b s:
     case True{} Sp.And{wT, wv}:
-      K.ff({True{} == False{} : Bool},
+      K.ff(Bo.False(True{}),
         (%eh : {False{} == _ : Bool}
           Equal.sym(Bool, E.Def.hits(n, T, v, gone), False{},
-            R.or_no(Y.Marks.has(n, gone), Bool.or(E.Term.hits(T, gone), E.Term.hits(v, gone)), R.every_has(ks, n, j => {Y.Marks.has(j, gone) == False{} : Bool}, a, eb),
-              R.or_no(E.Term.hits(T, gone), E.Term.hits(v, gone), R.no_hits(T, ks, gone, a, wT), R.no_hits(v, ks, gone, a, wv))))))
+            Bo.or.f.i(Y.Marks.has(n, gone), Bool.or(E.Term.hits(T, gone), E.Term.hits(v, gone)), R.every_has(ks, n, j => Bo.False(Y.Marks.has(j, gone)), a, eb),
+              Bo.or.f.i(E.Term.hits(T, gone), E.Term.hits(v, gone), R.no_hits(T, ks, gone, a, wT), R.no_hits(v, ks, gone, a, wv))))))
     case False{} _:
       {==}
 

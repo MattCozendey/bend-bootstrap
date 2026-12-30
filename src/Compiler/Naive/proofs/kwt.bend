@@ -2,6 +2,8 @@
 # =========================================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -312,7 +314,7 @@ def vx.q(tree: Bool, +q: Bk.Quan, -ds: List<&2, Bk.Def>, -x: Bk.Term, h: Ev.Vx(t
     case True{}:
       {==}
     case False{}:
-      Pd.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}), h)
+      Bo.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}), h)
 
 def vx.f(fs: List<&2, Pd.FI>, +t: Bool, +ds: List<&2, Bk.Def>, h: Pd.FOk(fs, False{}, t, ds)) -> {El.Eval.vals(ds, Pd.bt(fs), False{}) == True{} : Bool}:
   match fs:
@@ -328,7 +330,7 @@ def vx.fds(tree: Bool, +fs: List<&2, Pd.FI>, +t: Bool, +q: Bk.Quan, +ds: List<&2
     case True{}:
       {==}
     case False{}:
-      Pd.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, Pd.bt(fs), False{}), vx.f(fs, t, ds, h))
+      Bo.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, Pd.bt(fs), False{}), vx.f(fs, t, ds, h))
 
 def iok.q1(+tree: Bool, +t: Bool, q: Bk.Quan, +x: Gh.G, -ds: List<&2, Bk.Def>, hq: {Cd.Quan.is_dead(q) == False{} : Bool}, h: Pd.IOk(tree, t, q, x, ds)) -> Pd.IOk(tree, t, Bk.Quan.Q1{}, x, ds):
   match q:
@@ -384,7 +386,7 @@ def binds.d(+p: Bk.Quan, +q: Bk.Quan, -x: Bk.Term, hd: {Cd.Bool.is_eq(Cd.Quan.is
 
 def binds.f(+p: Bk.Quan, +q: Bk.Quan, -x: Bk.Term, hf: {El.Quan.fits(p, x) == False{} : Bool}) -> {El.Quan.binds(p, q, x) == False{} : Bool}:
   %Equal.sym(Bool, El.Quan.fits(p, x), False{}, hf) : {Bool.and(El.Quan.lives_as(p, q), _) == False{} : Bool}
-  E.and.f(El.Quan.lives_as(p, q))
+  Kt.and.f(El.Quan.lives_as(p, q))
 
 # the value of a Lam's variable
 def con.ok(d0: Bool, d: Bool, t: Bool, tree: Bool, -fx: Bool, hd: {d0 == d : Bool}, h: {Bool.or(tree && t, Bool.or(d, fx)) == True{} : Bool}, -rest: List<&2, Nv.Pend>) ->

@@ -16,6 +16,8 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check_base.bend as B
 import ../../../Book/proofs/view_term.bend as Vt
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The type of a call by its argument
 # ==================================
@@ -24,28 +26,28 @@ import ../../../Book/proofs/view_term.bend as Vt
 # --------------------------
 
 # the index d of T, which T lacks, may be any term
-def lacks_var(+i: Nat, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, h: {Mg.Term.lacks(Bk.Term.Var{i}, d) == True{} : Bool}, w: MS.Tri<i, d>) -> {Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}:
+def lacks_var(+i: Nat, +a: Bk.Term, +b: Bk.Term, +es: Ctx.Terms(), +d: Nat, h: Bo.True(Mg.Term.lacks(Bk.Term.Var{i}, d)), w: MS.Tri<i, d>) -> {Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}:
   match w:
     case MS.Tri.lt{+h2}:
       %Sb.lift_lt(Con{a, es}, d, i, h2) : {_ == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}
       Sb.lift_lt(Con{b, es}, d, i, h2)
     case MS.Tri.eq{e}:
-      K.ft({Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}, Equal.sym(Bool, False{}, True{}, (%K.eq.refl(i) : {Bool.not(_) == True{} : Bool}; (%e : {Bool.not(Nat.is_eq(i, _)) == True{} : Bool}; h))))
+      K.ft({Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}, Equal.sym(Bool, False{}, True{}, (%K.eq.refl(i) : Bo.True(Bool.not(_)); (%e : Bo.True(Bool.not(Nat.is_eq(i, _))); h))))
     case MS.Tri.gt{+m, e, +h3}:
       %e : {Ev.Term.lift(Con{a, es}, d, _) == Ev.Term.lift(Con{b, es}, d, _) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.lift(Con{b, es}, d, 1n+m), Ev.Term.lift(es, d, m), Fr.lift_tail(b, es, d, m, h3)) : {Ev.Term.lift(Con{a, es}, d, 1n+m) == _ : Bk.Term}
       Fr.lift_tail(a, es, d, m, h3)
 
-def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Mg.Term.lacks(t, d) == True{} : Bool}) -> {Ev.Term.subst(t, Con{a, es}, d) == Ev.Term.subst(t, Con{b, es}, d) : Bk.Term}:
+def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: Ctx.Terms(), +d: Nat, +h: Bo.True(Mg.Term.lacks(t, d))) -> {Ev.Term.subst(t, Con{a, es}, d) == Ev.Term.subst(t, Con{b, es}, d) : Bk.Term}:
   Vt.term.hom_eq_g(
-    ~K.P2(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>)), ~Nat, ~Nat.add,
-    ~(x => d0 => u => Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0)),
-    ~(x => d0 => u => Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0)),
-    ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0, i)),
-    ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0, i)),
+    ~K.P2(Bk.Term, K.P2(Bk.Term, Ctx.Terms())), ~Nat, ~Nat.add,
+    ~(x => d0 => u => Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x), K.p2.snd(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x))}, d0)),
+    ~(x => d0 => u => Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x)), K.p2.snd(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x))}, d0)),
+    ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x), K.p2.snd(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x))}, d0, i)),
+    ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x)), K.p2.snd(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x))}, d0, i)),
     ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
     ~True{}, ~(_ => d0 => u => Mg.Term.lacks(u, d0)), ~(_ => d0 => i => Bool.not(Nat.is_eq(i, d0))), ~(_ => _ => _ => True{}),
-    ~(x => d0 => i => h0 => lacks_var(i, K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), d0, h0, MS.Tri.of(i, d0))),
+    ~(x => d0 => i => h0 => lacks_var(i, K.p2.fst(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x), K.p2.fst(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x)), K.p2.snd(Bk.Term, Ctx.Terms(), K.p2.snd(Bk.Term, K.P2(Bk.Term, Ctx.Terms()), x)), d0, h0, MS.Tri.of(i, d0))),
     ~(_ => _ => _ => _ => {==}),
     t, (a, (b, es)), d, h, {==}, {==}, {==})
 
@@ -53,7 +55,7 @@ def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +
 # ----------
 
 def quan_shape(+q: U32, +h: B.IsQuan(q)) -> SB.Shape2<q>:
-  SB.shape2(q, (%h : {SB.Fits(2n, _) == True{} : Bool}; SB.mquan_fits(q)), SB.bits(q))
+  SB.shape2(q, (%h : Bo.True(SB.Fits(2n, _)); SB.mquan_fits(q)), SB.bits(q))
 
 def quan_keep.at(b0: Bool, b1: Bool) -> {S.Mask.keep(SB.W2(b0, b1)) == SB.W2(b0, b1) : U32}:
   match b0 b1:
@@ -76,24 +78,24 @@ def quan_keep(+q: U32, h: B.IsQuan(q)) -> {S.Mask.keep(q) == q : U32}:
   quan_keep.go(q, quan_shape(q, h))
 
 def older(-c: St.Ctx, hc: Su.Checks(c), -t: U32) -> St.Older(c, t):
-  %Equal.sym(Bool, St.Ctx.checks(c), True{}, hc) : {Bool.or(_, Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
+  %Equal.sym(Bool, St.Ctx.checks(c), True{}, hc) : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(t))))
   {==}
 
 # A call that needs no argument
 # -----------------------------
 
-def bool_ft(-G: Type, -b: Bool, h: {b == False{} : Bool}, e: {b == True{} : Bool}) -> G:
+def bool_ft(-G: Type, -b: Bool, h: Bo.False(b), e: Bo.True(b)) -> G:
   K.ft(G, (%h : {True{} == _ : Bool}; Equal.sym(Bool, b, True{}, e)))
 
-def or_right(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, e: {a == False{} : Bool}) -> {b == True{} : Bool}:
+def or_right(a: Bool, -b: Bool, h: Bo.True(Bool.or(a, b)), e: Bo.False(a)) -> Bo.True(b):
   match a:
     case True{}:
-      K.ft({b == True{} : Bool}, e)
+      K.ft(Bo.True(b), e)
     case False{}:
       h
 
 # when its type is not named, any two arguments give the same
-def cod_any(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, +K0: Bk.Term, p: B.CodIs(c, w, k, K0), +a: Bk.Term, +b: Bk.Term, e: {Ch.Cod.is_named(k) == False{} : Bool}) -> {Ev.Term.inst(K0, a) == Ev.Term.inst(K0, b) : Bk.Term}:
+def cod_any(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, +K0: Bk.Term, p: B.CodIs(c, w, k, K0), +a: Bk.Term, +b: Bk.Term, e: Bo.False(Ch.Cod.is_named(k))) -> {Ev.Term.inst(K0, a) == Ev.Term.inst(K0, b) : Bk.Term}:
   match k p:
     case Ch.Cod.at{+named, _, _} B.AtIs{+P, +es, pp, pe, cv, nm, eK}:
       %Equal.sym(Bk.Term, K0, Ev.Term.subst(P, es, 1n), eK) : {Ev.Term.inst(_, a) == Ev.Term.inst(_, b) : Bk.Term}

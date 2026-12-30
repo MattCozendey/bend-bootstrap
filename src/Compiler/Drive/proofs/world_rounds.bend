@@ -5,6 +5,7 @@
 # (fresh). done: the templates that have their block.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Flow/impl.bend as Fl
 import ../../Naive/proofs/kit.bend as K
 import ../impl.bend as Dr
@@ -12,7 +13,6 @@ import ./rel.bend as R
 import ./run_spec.bend as W
 import ./code_kit.bend as Ki
 import ./world_grows.bend as G
-import ./world_fits.bend as F
 import ./world_run.bend as Ru
 import ./fast_run.bend as Fr
 
@@ -112,7 +112,7 @@ def down.diff(new: List<&2, Dr.Todo>, +td: List<&2, Dr.Todo>, +m: Nat, +n: Nat, 
   match new:
     case Nil{}:
       %down.same(td, m, n, lo, d, e) : R.True(Nat.is_eq(m, _))
-      F.nat.same(m)
+      Kt.eq.refl(m)
     case Con{Dr.Todo{+v, _}, +rest}:
       K.and.i(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, n), K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(List.append(&2, Dr.Todo, rest, td), v, lo), d),
         down.diff(rest, td, v, n, lo, K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(List.append(&2, Dr.Todo, rest, td), v, lo), d), e))

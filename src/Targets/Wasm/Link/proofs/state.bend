@@ -225,30 +225,12 @@ def raw.any(-n: Nu.Nums, -hi: U32, -lo: U32) -> Re.Is(n, Nt.Wd.raw{Nil{}}, hi, l
 def word.new(-n: Nu.Nums, +w: Nt.Wd, +k: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), h: Re.Is(n, w, H.hi(v), H.lo(v))) -> Re.Is(n, w, H.hi(A.Mem.word(k, A.Mem.set(k, mem, v))), H.lo(A.Mem.word(k, A.Mem.set(k, mem, v)))):
   is.move(n, w, v, A.Mem.word(k, A.Mem.set(k, mem, v)), A.word.set(k, mem, v), h)
 
-def next(j: Nat) -> {Nat.is_lt(j, 1n+j) == True{} : Bool}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+k:
-      next(k)
-
-def eq.flip(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      {==}
-    case 1n+x 1n+y:
-      eq.flip(x, y)
-
 def up(+k: Nat, +j: Nat) -> {Nat.is_le(1n+j, 1n+Nat.add(k, j)) == True{} : Bool}:
   %K.add.comm(j, k) : {Nat.is_le(1n+j, 1n+_) == True{} : Bool}
   K.le.add(j, k)
 
 def above(+k: Nat, +j: Nat) -> {Nat.is_eq(1n+Nat.add(k, j), j) == False{} : Bool}:
-  Equal.trans(Bool, Nat.is_eq(1n+Nat.add(k, j), j), Nat.is_eq(j, 1n+Nat.add(k, j)), False{}, eq.flip(1n+Nat.add(k, j), j), K.lt.ne(j, 1n+Nat.add(k, j), K.le.lt(j, 1n+Nat.add(k, j), up(k, j))))
+  Equal.trans(Bool, Nat.is_eq(1n+Nat.add(k, j), j), Nat.is_eq(j, 1n+Nat.add(k, j)), False{}, Q.neq.sym(1n+Nat.add(k, j), j), K.lt.ne(j, 1n+Nat.add(k, j), K.le.lt(j, 1n+Nat.add(k, j), up(k, j))))
 
 def nil.in(+j: Nat, +k: Nat, +p: Nat, h: A.Has(p, Nat.add(k, j))) -> InMem(Nil{}, j, p):
   K.le.trans(j, Nat.add(k, j), A.Pages.words(p), (%K.add.comm(j, k) : {Nat.is_le(j, _) == True{} : Bool}; K.le.add(j, k) : {Nat.is_le(j, Nat.add(k, j)) == True{} : Bool}), K.lt.weak(Nat.add(k, j), A.Pages.words(p), h))
@@ -266,7 +248,7 @@ def mems.set(ms: Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.
          : Mems(Nt.Wds.set(Nil{}, k, w), 1n+j, A.Mem.set(1n+Nat.add(k, j), mem, v), n)))
     case Con{+x, +rest} 0n:
       (_, b) = h
-      (word.new(n, w, j, mem, v, hw), mems.after(rest, 1n+j, j, p, mem, v, n, few, hk, next(j), in.rest(x, rest, j, p, q), b))
+      (word.new(n, w, j, mem, v, hw), mems.after(rest, 1n+j, j, p, mem, v, n, few, hk, K.lt.next(j), in.rest(x, rest, j, p, q), b))
     case Con{+x, +rest} 1n++k:
       (a, b) = h
       (is.move(n, x, A.Mem.word(j, mem), A.Mem.word(j, A.Mem.set(1n+Nat.add(k, j), mem, v)), word.other(1n+Nat.add(k, j), j, p, mem, v, few, hk, in.first(x, rest, j, p, q), above(k, j)), a),

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as S
 import ../solver.bend as V
@@ -8,16 +9,15 @@ import ./proposer.bend as Ops
 import ./solver_fuel.bend as Fu
 import ./solver_split.bend as Q
 import ./solver_search.bend as Se
-import ./conv_sucs.bend as Cs
-import ./store_loose.bend as Lo
 import ./top_nums.bend as Tn
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The steps of the search
 # =======================
 
 def Asks() -> Data:
-  List<&2, List<&2, List<&2, Word(8n)>>>
+  List<&2, Ctx.Names()>
 
 def Held(X: Type) -> Type:
   Maybe<&1, F.Held<X>>
@@ -39,22 +39,15 @@ def go_stop(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, -qs: List<&2, S.Question>, 
     case 1n+_:
       {==}
 
-def eq_refl(n: Nat) -> Ctx.Is(Nat.is_eq(n, n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+n:
-      eq_refl(n)
-
-def run_step(~X: Type, ~ops: Ops.Proposer<X>, -m: Nat, +c: V.Compiled, -held: Held(X), -qs: List<&2, S.Question>, -u: U32, h: Ctx.Is(U32.is_lt(0, u))) ->
+def run_step(~X: Type, ~ops: Ops.Proposer<X>, -m: Nat, +c: V.Compiled, -held: Held(X), -qs: List<&2, S.Question>, -u: U32, h: Bo.True(U32.is_lt(0, u))) ->
   {Run(~X, ~ops, 1n+m, c, held, qs, u) == Go(~X, ~ops, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), Ops.Step.go(~X, ~ops, c, held, T.Compiled.asks(c, qs), u)) : F.Step<X>}:
   %Equal.sym(Bool, U32.is_lt(0, u), True{}, h) : {Go(~X, ~ops, 1n+m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step{c, held, u, _}) == Go(~X, ~ops, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), Ops.Step.go(~X, ~ops, c, held, T.Compiled.asks(c, qs), u)) : F.Step<X>}
-  %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c), F.Compiled.found(c)), True{}, eq_refl(F.Compiled.found(c))) :
+  %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c), F.Compiled.found(c)), True{}, K.eq.refl(F.Compiled.found(c))) :
     {Go(~X, ~ops, m, qs, F.Asks.now(_, T.Compiled.asks(c, qs), c, qs), F.Compiled.found(c), Ops.Step.go(~X, ~ops, c, held, F.Asks.now(_, T.Compiled.asks(c, qs), c, qs), u)) ==
       Go(~X, ~ops, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), Ops.Step.go(~X, ~ops, c, held, T.Compiled.asks(c, qs), u)) : F.Step<X>}
   {==}
 
-def run_stop(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, -c: V.Compiled, -held: Held(X), -qs: List<&2, S.Question>, -u: U32, h: Ctx.No(U32.is_lt(0, u))) -> {Run(~X, ~ops, m, c, held, qs, u) == F.Step{c, held, u, False{}} : F.Step<X>}:
+def run_stop(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, -c: V.Compiled, -held: Held(X), -qs: List<&2, S.Question>, -u: U32, h: Bo.False(U32.is_lt(0, u))) -> {Run(~X, ~ops, m, c, held, qs, u) == F.Step{c, held, u, False{}} : F.Step<X>}:
   %Equal.sym(Bool, U32.is_lt(0, u), False{}, h) : {Go(~X, ~ops, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step{c, held, u, _}) == F.Step{c, held, u, False{}} : F.Step<X>}
   go_stop(~X, ~ops, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), c, held, u)
 
@@ -69,7 +62,7 @@ def keeps_if(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, b: Bool, -c: V.Compiled, +
     case 1n+m True{}:
       %Equal.sym(Asks(), F.Asks.now(Nat.is_eq(F.Compiled.found(c), F.Compiled.found(c2)), T.Compiled.asks(c, qs), c2, qs), T.Compiled.asks(c2, qs), kp) :
         {Go(~X, ~ops, m, qs, _, F.Compiled.found(c2), Ops.Step.go(~X, ~ops, c2, held, _, u)) == Go(~X, ~ops, 1n+m, qs, T.Compiled.asks(c2, qs), F.Compiled.found(c2), F.Step{c2, held, u, True{}}) : F.Step<X>}
-      %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c2), F.Compiled.found(c2)), True{}, eq_refl(F.Compiled.found(c2))) :
+      %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c2), F.Compiled.found(c2)), True{}, K.eq.refl(F.Compiled.found(c2))) :
         {Go(~X, ~ops, m, qs, T.Compiled.asks(c2, qs), F.Compiled.found(c2), Ops.Step.go(~X, ~ops, c2, held, T.Compiled.asks(c2, qs), u)) ==
           Go(~X, ~ops, m, qs, F.Asks.now(_, T.Compiled.asks(c2, qs), c2, qs), F.Compiled.found(c2), Ops.Step.go(~X, ~ops, c2, held, F.Asks.now(_, T.Compiled.asks(c2, qs), c2, qs), u)) : F.Step<X>}
       {==}
@@ -105,58 +98,58 @@ def next_none(~steps: U32 -> U32, -making: U32, -c: V.Compiled, -asks: Asks(), -
   %Equal.sym(Maybe<&2, V.Turn>, T.Turns.pick(asks, T.Compiled.turns(c)), None{}, e) : {T.Next.of(_, c, fuel, n => F.Turn.price(~steps, making, n)) == T.Next.done{} : T.Next}
   {==}
 
-def need_one(~steps: U32 -> U32, +making: U32, +t: V.Turn, +c: V.Compiled) -> Ctx.Is(Nat.is_le(1n, U32.to_nat(Need(~steps, making, t, c)))):
+def need_one(~steps: U32 -> U32, +making: U32, +t: V.Turn, +c: V.Compiled) -> Bo.True(Nat.is_le(1n, U32.to_nat(Need(~steps, making, t, c)))):
   Fu.need_one(Se.Price(t, c, T.Turn.left(t), n => F.Turn.price(~steps, making, n)), T.Turn.paid(t))
 
 # The fuel
 # --------
 
-def sub_lt(a: Nat, f: Nat, h1: Ctx.Is(Nat.is_le(1n, a)), h: Ctx.Is(Nat.is_le(a, f))) -> Ctx.Is(Nat.is_le(1n+Nat.sub(f, a), f)):
+def sub_lt(a: Nat, f: Nat, h1: Bo.True(Nat.is_le(1n, a)), h: Bo.True(Nat.is_le(a, f))) -> Bo.True(Nat.is_le(1n+Nat.sub(f, a), f)):
   match a f:
     case 0n f:
-      K.ff(Ctx.Is(Nat.is_le(1n+Nat.sub(f, 0n), f)), h1)
+      K.ff(Bo.True(Nat.is_le(1n+Nat.sub(f, 0n), f)), h1)
     case 1n+a 0n:
       h
     case 1n++a 1n++f:
-      Cs.nsub_le(f, a)
+      K.sub.le(f, a)
 
-def less(+a: U32, +f: U32, h1: Ctx.Is(Nat.is_le(1n, U32.to_nat(a))), +h: Ctx.Is(U32.is_le(a, f))) -> Ctx.Is(Nat.is_le(1n+U32.to_nat(U32.sub(f, a)), U32.to_nat(f))):
-  %Equal.sym(Nat, U32.to_nat(U32.sub(f, a)), Nat.sub(U32.to_nat(f), U32.to_nat(a)), Fu.sub_is(f, a, h)) : Ctx.Is(Nat.is_le(1n+_, U32.to_nat(f)))
-  sub_lt(U32.to_nat(a), U32.to_nat(f), h1, (%Fu.le_is(a, f) : Ctx.Is(_); h))
+def less(+a: U32, +f: U32, h1: Bo.True(Nat.is_le(1n, U32.to_nat(a))), +h: Bo.True(U32.is_le(a, f))) -> Bo.True(Nat.is_le(1n+U32.to_nat(U32.sub(f, a)), U32.to_nat(f))):
+  %Equal.sym(Nat, U32.to_nat(U32.sub(f, a)), Nat.sub(U32.to_nat(f), U32.to_nat(a)), Fu.sub_is(f, a, h)) : Bo.True(Nat.is_le(1n+_, U32.to_nat(f)))
+  sub_lt(U32.to_nat(a), U32.to_nat(f), h1, (%Fu.le_is(a, f) : Bo.True(_); h))
 
 def lt_is(+u: U32) -> {U32.is_lt(0, u) == Nat.is_lt(0n, U32.to_nat(u)) : Bool}:
-  Lo.lt_nat(0, u)
+  Na.lt.to(0, u)
 
-def no_nat(n: Nat, h: Ctx.Is(Nat.is_le(n, 0n))) -> Ctx.No(Nat.is_lt(0n, n)):
+def no_nat(n: Nat, h: Bo.True(Nat.is_le(n, 0n))) -> Bo.False(Nat.is_lt(0n, n)):
   match n:
     case 0n:
       {==}
     case 1n+n:
-      K.ff(Ctx.No(Nat.is_lt(0n, 1n+n)), h)
+      K.ff(Bo.False(Nat.is_lt(0n, 1n+n)), h)
 
 # with no step there is no fuel
-def no_fuel(+u: U32, h: Ctx.Is(Nat.is_le(U32.to_nat(u), 0n))) -> Ctx.No(U32.is_lt(0, u)):
-  %Equal.sym(Bool, U32.is_lt(0, u), Nat.is_lt(0n, U32.to_nat(u)), lt_is(u)) : Ctx.No(_)
+def no_fuel(+u: U32, h: Bo.True(Nat.is_le(U32.to_nat(u), 0n))) -> Bo.False(U32.is_lt(0, u)):
+  %Equal.sym(Bool, U32.is_lt(0, u), Nat.is_lt(0n, U32.to_nat(u)), lt_is(u)) : Bo.False(_)
   no_nat(U32.to_nat(u), h)
 
 # No fuel, or nothing to search for
 # ---------------------------------
 
-def clash(-G: Type, -b: Bool, h0: Ctx.No(b), h1: Ctx.Is(b)) -> G:
-  K.ff(G, (%h0 : Ctx.Is(_); h1))
+def clash(-G: Type, -b: Bool, h0: Bo.False(b), h1: Bo.True(b)) -> G:
+  K.ff(G, (%h0 : Bo.True(_); h1))
 
-def zero_nat(n: Nat, h: Ctx.No(Nat.is_lt(0n, n))) -> {n == 0n : Nat}:
+def zero_nat(n: Nat, h: Bo.False(Nat.is_lt(0n, n))) -> {n == 0n : Nat}:
   match n:
     case 0n:
       {==}
     case 1n+n:
       K.ft({1n+n == 0n : Nat}, h)
 
-def is_zero(+u: U32, h: Ctx.No(U32.is_lt(0, u))) -> {U32.to_nat(u) == 0n : Nat}:
-  zero_nat(U32.to_nat(u), (%lt_is(u) : Ctx.No(_); h))
+def is_zero(+u: U32, h: Bo.False(U32.is_lt(0, u))) -> {U32.to_nat(u) == 0n : Nat}:
+  zero_nat(U32.to_nat(u), (%lt_is(u) : Bo.False(_); h))
 
 # with no fuel in the first part
-def none_first(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Ctx.No(U32.is_lt(0, f))) -> {g == k : U32}:
+def none_first(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Bo.False(U32.is_lt(0, f))) -> {g == k : U32}:
   Tn.to_inj(g, k, Equal.sym(Nat, U32.to_nat(k), U32.to_nat(g), (%is_zero(f, h) : {U32.to_nat(k) == Nat.add(_, U32.to_nat(g)) : Nat}; ek)))
 
 # the step of each compiled instance with as many defs as c
@@ -164,7 +157,7 @@ def Steps(~X: Type, ~ops: Ops.Proposer<X>, +making: U32, +c: V.Compiled, -held: 
   @+d: V.Compiled -> {F.Compiled.count(d) == F.Compiled.count(c) : U32} -> @-asks: Asks() -> @-u: U32 -> {Ops.Step.go(~X, ~ops, d, held, asks, u) == Of(~X, ~ops, Next(~Ops.steps(X, ops), making, d, asks, u), d, held, u) : F.Step<X>}
 
 # there is nothing to search for
-def run_done(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, more: Bool, -making: U32, +c: V.Compiled, -held: Held(X), +qs: List<&2, S.Question>, +g: U32, +eg: {U32.is_lt(0, g) == more : Bool}, e: {T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)) == None{} : Maybe<&2, V.Turn>}, +hg: Ctx.Is(Nat.is_le(U32.to_nat(g), m)), st: Steps(~X, ~ops, making, c, held)) ->
+def run_done(~X: Type, ~ops: Ops.Proposer<X>, m: Nat, more: Bool, -making: U32, +c: V.Compiled, -held: Held(X), +qs: List<&2, S.Question>, +g: U32, +eg: {U32.is_lt(0, g) == more : Bool}, e: {T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)) == None{} : Maybe<&2, V.Turn>}, +hg: Bo.True(Nat.is_le(U32.to_nat(g), m)), st: Steps(~X, ~ops, making, c, held)) ->
   {Run(~X, ~ops, m, c, held, qs, g) == F.Step{c, held, g, False{}} : F.Step<X>}:
   match m more:
     case +m False{}:
@@ -212,12 +205,12 @@ def again(+c: V.Compiled, +t: V.Turn, +f: U32, +qs: List<&2, S.Question>, e: {T.
 
 def add_zero(a: Nat, -b: Nat, e: {b == 0n : Nat}) -> {Nat.add(a, b) == a : Nat}:
   %Equal.sym(Nat, b, 0n, e) : {Nat.add(a, _) == a : Nat}
-  Fu.add_zero(a)
+  K.add.zero(a)
 
-def none_later(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Ctx.No(U32.is_lt(0, g))) -> {f == k : U32}:
+def none_later(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Bo.False(U32.is_lt(0, g))) -> {f == k : U32}:
   Tn.to_inj(f, k, Equal.sym(Nat, U32.to_nat(k), U32.to_nat(f), Equal.trans(Nat, U32.to_nat(k), Nat.add(U32.to_nat(f), U32.to_nat(g)), U32.to_nat(f), ek, add_zero(U32.to_nat(f), U32.to_nat(g), is_zero(g, h)))))
 
-def wait_stops(~X: Type, ~ops: Ops.Proposer<X>, +m: Nat, -qs: List<&2, S.Question>, -asks: Asks(), -n: Nat, -t: V.Turn, -c: V.Compiled, -need: U32, -held: Held(X), -k: U32, b: Bool, h: Ctx.No(b)) ->
+def wait_stops(~X: Type, ~ops: Ops.Proposer<X>, +m: Nat, -qs: List<&2, S.Question>, -asks: Asks(), -n: Nat, -t: V.Turn, -c: V.Compiled, -need: U32, -held: Held(X), -k: U32, b: Bool, h: Bo.False(b)) ->
   {Go(~X, ~ops, m, qs, asks, n, Of(~X, ~ops, Se.Act(b, t, c, need, k), c, held, k)) == F.Step{Later(c, t, k), held, 0, False{}} : F.Step<X>}:
   match b:
     case True{}:
@@ -244,14 +237,14 @@ def none_steps(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled) -> Steps(~X, ~op
 def some_steps(~X: Type, ~ops: Ops.Proposer<X>, +c: V.Compiled, -h: F.Held<X>) -> Steps(~X, ~ops, 0, c, Some{h}):
   +d => ed => asks => u => {==}
 
-def some_add(a: Nat, -b: Nat, h: Ctx.Is(Nat.is_lt(0n, a))) -> Ctx.Is(Nat.is_lt(0n, Nat.add(a, b))):
+def some_add(a: Nat, -b: Nat, h: Bo.True(Nat.is_lt(0n, a))) -> Bo.True(Nat.is_lt(0n, Nat.add(a, b))):
   match a:
     case 0n:
-      K.ff(Ctx.Is(Nat.is_lt(0n, b)), h)
+      K.ff(Bo.True(Nat.is_lt(0n, b)), h)
     case 1n+a:
       {==}
 
-def first_lt(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Ctx.Is(U32.is_lt(0, f))) -> Ctx.Is(U32.is_lt(0, k)):
-  %Equal.sym(Bool, U32.is_lt(0, k), Nat.is_lt(0n, U32.to_nat(k)), lt_is(k)) : Ctx.Is(_)
-  %Equal.sym(Nat, U32.to_nat(k), Nat.add(U32.to_nat(f), U32.to_nat(g)), ek) : Ctx.Is(Nat.is_lt(0n, _))
-  some_add(U32.to_nat(f), U32.to_nat(g), (%lt_is(f) : Ctx.Is(_); h))
+def first_lt(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Bo.True(U32.is_lt(0, f))) -> Bo.True(U32.is_lt(0, k)):
+  %Equal.sym(Bool, U32.is_lt(0, k), Nat.is_lt(0n, U32.to_nat(k)), lt_is(k)) : Bo.True(_)
+  %Equal.sym(Nat, U32.to_nat(k), Nat.add(U32.to_nat(f), U32.to_nat(g)), ek) : Bo.True(Nat.is_lt(0n, _))
+  some_add(U32.to_nat(f), U32.to_nat(g), (%lt_is(f) : Bo.True(_); h))

@@ -12,7 +12,6 @@ import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../shared/proofs/access.bend as A
 import ../../shared/proofs/memw.bend as Mw
-import ../../shared/proofs/cost.bend as Co
 import ../../shared/proofs/memstep.bend as Ms
 import ./nums.bend as Nu
 import ./rel.bend as Re
@@ -52,13 +51,6 @@ def grown(+ms: Sa.Wds(), +p: Nat, +q: Nat, h: Sa.InMem(ms, 0n, p), +l: {Nat.is_l
 
 # The memory of arrays
 # --------------------
-
-def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      K.ff({True{} == False{} : Bool}, h)
 
 def get.other(ms: Sa.Wds(), i: Nat, j: Nat, +w: Nt.Wd, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Nt.Mem.get(Nt.Wds.set(ms, i, w), j) == Nt.Mem.get(ms, j) : Nt.Wd}:
   match ms i j:
@@ -104,7 +96,7 @@ def within.grown(+m: Sa.Wds(), +p: Nat, +q: Nat, -max: Nat, -mem: Ms.Two, -n: Nu
 # ---------------
 
 def later(+j: Nat, +i: Nat, h: {Nat.is_lt(j, i) == True{} : Bool}) -> {Nat.is_eq(i, j) == False{} : Bool}:
-  Equal.trans(Bool, Nat.is_eq(i, j), Nat.is_eq(j, i), False{}, Sa.eq.flip(i, j), K.lt.ne(j, i, h))
+  Equal.trans(Bool, Nat.is_eq(i, j), Nat.is_eq(j, i), False{}, Q.neq.sym(i, j), K.lt.ne(j, i, h))
 
 # one more byte
 def bytes.snoc(bs: Re.Bs(), +j: Nat, +i: Nat, +v: Word(64n), +b: Word(8n), +e: {Nat.add(List.length(&2, Word(8n), bs), j) == i : Nat}, +l: {Nat.is_lt(i, 8n) == True{} : Bool}, h: Re.Bytes(bs, j, v)) -> Re.Bytes(List.append(&2, Word(8n), bs, [b]), j, Mw.nth.put(i, 8n, v, b)):
@@ -114,7 +106,7 @@ def bytes.snoc(bs: Re.Bs(), +j: Nat, +i: Nat, +v: Word(64n), +b: Word(8n), +e: {
     case Con{+c, +rest}:
       (a, d) = h
       +m = {Equal.trans(Nat, Nat.add(List.length(&2, Word(8n), rest), 1n+j), 1n+Nat.add(List.length(&2, Word(8n), rest), j), i, K.add.succ(List.length(&2, Word(8n), rest), j), e) : {Nat.add(List.length(&2, Word(8n), rest), 1n+j) == i : Nat}}
-      (Equal.trans(Word(8n), Mw.nth(j, 8n, Mw.nth.put(i, 8n, v, b)), Mw.nth(j, 8n, v), c, Mw.nth.other(i, j, 8n, v, b, later(j, i, K.le.lt(j, i, (%m : {Nat.is_le(1n+j, _) == True{} : Bool}; Co.add.r(List.length(&2, Word(8n), rest), 1n+j) : {Nat.is_le(1n+j, i) == True{} : Bool})))), a),
+      (Equal.trans(Word(8n), Mw.nth(j, 8n, Mw.nth.put(i, 8n, v, b)), Mw.nth(j, 8n, v), c, Mw.nth.other(i, j, 8n, v, b, later(j, i, K.le.lt(j, i, (%m : {Nat.is_le(1n+j, _) == True{} : Bool}; K.le.right(List.length(&2, Word(8n), rest), 1n+j) : {Nat.is_le(1n+j, i) == True{} : Bool})))), a),
         bytes.snoc(rest, 1n+j, i, v, b, m, l, d))
 
 # A write of a byte
@@ -156,7 +148,7 @@ def mems.byte(ms: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w:
          : Sa.Mems(Nt.Wds.set(Nil{}, k, w), 1n+j, A.Mem.byte.set(b0, b1, b2, 1n+Nat.add(k, j), mem, b), n)))
     case Con{+x, +rest} 0n:
       (_, d) = h
-      (byte.new(n, w, j, mem, b, b0, b1, b2, hw), byte.after(rest, 1n+j, j, p, mem, b, b0, b1, b2, n, few, hk, Sa.next(j), Sa.in.rest(x, rest, j, p, q), d))
+      (byte.new(n, w, j, mem, b, b0, b1, b2, hw), byte.after(rest, 1n+j, j, p, mem, b, b0, b1, b2, n, few, hk, K.lt.next(j), Sa.in.rest(x, rest, j, p, q), d))
     case Con{+x, +rest} 1n++k:
       (a, d) = h
       (Sa.is.move(n, x, A.Mem.word(j, mem), A.Mem.word(j, A.Mem.byte.set(b0, b1, b2, 1n+Nat.add(k, j), mem, b)), byte.other(b0, b1, b2, 1n+Nat.add(k, j), j, p, mem, b, few, hk, Sa.in.first(x, rest, j, p, q), Sa.above(k, j)), a),

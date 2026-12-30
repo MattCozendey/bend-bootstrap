@@ -6,6 +6,7 @@
 # of one length (perm).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -79,7 +80,7 @@ def rem.of.if(b: Bool, +x: Lk.Func, +y: Lk.Func, +z: Lk.Func, +rest: Fns(), +n: 
   {C.Hit(Is(z, y), Of(rest, z)) == C.Hit(Is(z, x), Of(Rem.if(b, y, rest, u => Rem(rest, x)), z)) : Nat}:
   match b:
     case True{}:
-      %F.same(x, y, z, E.is.eq(Lk.Func.cmp(x, y), eb)) : {C.Hit(Cmp.is_eq(_), Of(rest, z)) == C.Hit(Is(z, x), Of(rest, z)) : Nat}
+      %F.same(x, y, z, Wo.is_eq.cmp(Lk.Func.cmp(x, y), eb)) : {C.Hit(Cmp.is_eq(_), Of(rest, z)) == C.Hit(Is(z, x), Of(rest, z)) : Nat}
       {==}
     case False{}:
       Equal.trans(Nat, C.Hit(Is(z, y), Of(rest, z)), C.Hit(Is(z, y), C.Hit(Is(z, x), Of(Rem(rest, x), z))), C.Hit(Is(z, x), C.Hit(Is(z, y), Of(Rem(rest, x), z))),
@@ -221,7 +222,7 @@ def of.nth(bs: List<&2, Ob.Body>, k: Nat, +h: Nt.Home, +n: Nat, +r: Fns(), +c: O
     case Con{+b, +rest} 0n:
       %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Of(F.Fns.of(Con{b, rest}, h, n, r), F.Fn(h, _, c)) == 1n+Of(r, F.Fn(h, _, c)) : Nat}
       %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(h, n, c), F.Fn(h, n, b)), EQ{}, F.fn.refl(h, n, c, b)) : {C.Hit(Cmp.is_eq(_), Of(F.Fns.of(rest, h, 1n+n, r), F.Fn(h, n, c))) == 1n+Of(r, F.Fn(h, n, c)) : Nat}
-      Equal.cong(Nat, Nat, m => 1n+m, Of(F.Fns.of(rest, h, 1n+n, r), F.Fn(h, n, c)), Of(r, F.Fn(h, n, c)), of.late(rest, h, 1n+n, r, F.Fn(h, n, c), E.lt.self(n)))
+      Equal.cong(Nat, Nat, m => 1n+m, Of(F.Fns.of(rest, h, 1n+n, r), F.Fn(h, n, c)), Of(r, F.Fn(h, n, c)), of.late(rest, h, 1n+n, r, F.Fn(h, n, c), K.lt.next(n)))
     case Con{+b, +rest} 1n++j:
       +u = Nat.add(n, 1n+j)
       Equal.trans(Nat, Of(Con{F.Fn(h, n, b), F.Fns.of(rest, h, 1n+n, r)}, F.Fn(h, u, c)), Of(F.Fns.of(rest, h, 1n+n, r), F.Fn(h, u, c)), 1n+Of(r, F.Fn(h, u, c)), of.skip(F.Fn(h, u, c), F.Fn(h, n, b), F.Fns.of(rest, h, 1n+n, r), E.ne.u(F.Fn(h, u, c), F.Fn(h, n, b), E.add.ne(n, j))),
@@ -373,7 +374,7 @@ def page.no(fs: Fns(), +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +z: Lk.Func, h
       +ef = its.page(deep, g, b, a, f, hf)
       Equal.trans(Nat, Of(Con{f, rest}, z), Of(rest, z), 0n, of.skip(z, f, rest, E.not.by(Is(z, f), e =>
           (%K.eq.refl(a) : {_ == False{} : Bool};
-           (%Equal.trans(Nat, Zp(deep, b, z), St.Page.of(deep, b, f), a, Pg.page.eq(deep, b, z, f, E.is.eq(Lk.Func.cmp(z, f), e)), ef) : {Nat.is_eq(_, a) == False{} : Bool}; ne) : {True{} == False{} : Bool}))), page.no(rest, deep, g, b, a, z, hr, ne))
+           (%Equal.trans(Nat, Zp(deep, b, z), St.Page.of(deep, b, f), a, Pg.page.eq(deep, b, z, f, Wo.is_eq.cmp(Lk.Func.cmp(z, f), e)), ef) : {Nat.is_eq(_, a) == False{} : Bool}; ne) : {True{} == False{} : Bool}))), page.no(rest, deep, g, b, a, z, hr, ne))
 
 # the page of z is before a
 def below(d: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +z: Lk.Func, +h: {Nat.is_lt(Zp(deep, b, z), a) == True{} : Bool}, s: St.Sound(d, deep, g, b, a, t)) -> {Of(Ti.Flat(d, t), z) == 0n : Nat}:

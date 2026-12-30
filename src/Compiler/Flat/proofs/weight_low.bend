@@ -9,6 +9,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/impl.bend as Nv
 import ../../../Shared/proofs/lin.bend as Li
 import ./bytes.bend as By
@@ -46,207 +47,58 @@ def fun.least(+n: Nat, +x: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(Nat.add(42n, Nat
 def fun.up(+b: Nat, +n: Nat, +x: Nat, +y: Nat, +z: Nat, h: {Nat.is_le(b, Nat.add(42n, Nat.add(Nat.mul(2n, n), x))) == True{} : Bool}) -> {Nat.is_le(b, By.Fun.cost(n, x, y, z)) == True{} : Bool}:
   K.le.trans(b, Nat.add(42n, Nat.add(Nat.mul(2n, n), x)), By.Fun.cost(n, x, y, z), h, fun.least(n, x, y, z))
 
-# the short forms are no dearer
-def block.fun(c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(By.Block.cost(c, env, n, k, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z), By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z)) == True{} : Bool}:
-  match c:
-    case Cd.Code.ret{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.ret{a}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.lit{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.lit{a}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.eval{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.eval{a}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.call{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.call{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.jump{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.jump{a}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.push{+a, +b, +c}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.push{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.tup{+a, +b, +c, +d}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.tup{a, b, c, d}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.clo{+a, +b, +c, +d}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.clo{a, b, c, d}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.exp{+a, +b, +c}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.exp{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.pap{+a, +b, +c, +d}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.pap{a, b, c, d}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.open{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.open{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.split{+a, +b, +c}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.split{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.unpair{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.unpair{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.data{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.data{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.mat{+a, +b, +c, +d}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.mat{a, b, c, d}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.case{+a, +b, +c, +d, +e}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.case{a, b, c, d, e}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.rfl{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.rfl{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.cut{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.cut{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.more{+a, +b, +c}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.more{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.stuck{}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.stuck{}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.apply{+a, +b, +c}:
-      fun.up(Nat.add(13n, Nat.add(k, Nat.add(By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.apply{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}}}, {==}, {==}))
-    case Cd.Code.min{+a, +b}:
-      fun.up(Nat.add(36n, Nat.add(Nat.mul(2n, k), Nat.add(By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n)))), n, Pc.Cost(Cd.Code.min{a, b}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n36()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{Nu.n29()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}}}, {==}, {==}))
-    case Cd.Code.app{False{}, +b, +c}:
-      fun.up(Nat.add(42n, Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(b, env, 1n)), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.app{False{}, b, c}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}}}}, {==}, {==}))
-    case Cd.Code.app{True{}, +b, +c}:
-      fun.up(Nat.add(50n, Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(b, env, 1n)), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.app{True{}, b, c}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{50n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{39n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}}}}, {==}, {==}))
-    case Cd.Code.con{+a, +b, Cd.Code.ret{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.ret{da}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.lit{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.lit{da}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.eval{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.eval{da}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.app{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.app{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.apply{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.apply{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.call{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.call{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.jump{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.jump{da}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.push{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.push{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.tup{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.tup{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.clo{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.clo{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.exp{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.exp{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.pap{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.pap{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.open{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.open{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.split{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.split{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.unpair{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.unpair{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.data{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.data{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.mat{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.mat{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.case{+da, +db, +dc, +dd, +de}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.case{da, db, dc, dd, de}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.rfl{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.rfl{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.min{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.min{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.cut{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.cut{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.more{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.more{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.stuck{}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.stuck{}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.ret{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.ret{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.lit{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.lit{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.eval{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.eval{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.app{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.app{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.apply{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.apply{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.call{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.call{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.jump{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.jump{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.push{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.push{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.tup{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.tup{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.con{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.con{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.clo{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.clo{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.exp{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.exp{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.pap{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.pap{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.open{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.open{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.split{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.split{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.unpair{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.unpair{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.data{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.data{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.mat{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.mat{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.case{+da, +db, +dc, +dd, +de}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.case{da, db, dc, dd, de}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.rfl{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.rfl{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.min{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.min{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.more{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.more{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.stuck{}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.stuck{}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.ret{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.ret{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.lit{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.lit{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.eval{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.eval{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.app{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.app{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.apply{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.apply{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.call{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.call{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.jump{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.jump{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.push{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.push{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.tup{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.tup{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.con{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.con{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.clo{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.clo{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.exp{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.exp{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.pap{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.pap{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.open{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.open{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.split{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.split{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.unpair{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.unpair{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.data{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.data{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.mat{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.mat{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.case{+da, +db, +dc, +dd, +de}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.case{da, db, dc, dd, de}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.rfl{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.rfl{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.min{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.min{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.cut{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.cut{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.more{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.more{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
-    case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.stuck{}}}}:
-      fun.up(13n, n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.stuck{}}}}, Pc.Size.small{}, env, k, False{}), y, z, {==})
+# Except for app, apply, min and a stop after two conses
+# and a cut, a block has the regular function price.
+type BlockPrice is Data:
+  BlockPrice{env: List<&2, By.Know>, n: Nat, k: Nat, y: Nat, z: Nat}
 
-def above(n: Nat, +m: Nat) -> {Nat.is_le(m, Nat.add(n, m)) == True{} : Bool}:
-  match n:
-    case 0n:
-      K.le.refl(m)
-    case 1n+(+p):
-      K.le.succ(m, Nat.add(p, m), above(p, m))
+def BlockPrice.actual(x: BlockPrice, +c: Cd.Code) -> Nat:
+  match x:
+    case BlockPrice{+env, n, +k, y, z}:
+      By.Block.cost(c, env, n, k, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z)
+
+def BlockPrice.regular(x: BlockPrice, c: Cd.Code) -> Nat:
+  match x:
+    case BlockPrice{env, n, k, y, z}:
+      By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z)
+
+def block.app(d: Bool, +b: Cd.Atom, +c: Cd.Atom, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +y: Nat, +z: Nat) ->
+  Le(BlockPrice.actual(BlockPrice{env, n, k, y, z}, Cd.Code.app{d, b, c}), BlockPrice.regular(BlockPrice{env, n, k, y, z}, Cd.Code.app{d, b, c})):
+  match d:
+    case False{}:
+      fun.up(Nat.add(42n, Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(b, env, 1n)), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.app{False{}, b, c}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}}}, {==}, {==}))
+    case True{}:
+      fun.up(Nat.add(50n, Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(b, env, 1n)), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.app{True{}, b, c}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{50n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{Nu.n39()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}}}, {==}, {==}))
+
+def block.fun(c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(By.Block.cost(c, env, n, k, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z), By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z)) == True{} : Bool}:
+  +ctx: BlockPrice = BlockPrice{env, n, k, y, z}
+  Cv.code.at.f4(4n, 20n, 3n, 9n, Nat, c,
+    it => BlockPrice.actual(ctx, it),
+    it => BlockPrice.regular(ctx, it),
+    it => cost => Le(cost, BlockPrice.regular(ctx, it)),
+    it => K.le.refl(BlockPrice.regular(ctx, it)), {==},
+    +a => +b => +c1 => fun.up(Nat.add(13n, Nat.add(k, Nat.add(By.Atom.price(b, env, 1n), By.Atom.price(c1, env, 1n)))), n, Pc.Cost(Cd.Code.apply{a, b, c1}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(b, env, 1n), By.Atom.price(c1, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}}, {==}, {==})),
+    +a => +b => fun.up(Nat.add(36n, Nat.add(Nat.mul(2n, k), Nat.add(By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n)))), n, Pc.Cost(Cd.Code.min{a, b}, Pc.Size.small{}, env, k, False{}), y, z, Li.lin([k, By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n), Nat.mul(2n, n)], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n36()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{Nu.n29()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}}, {==}, {==})),
+    +d => +b => +c1 => block.app(d, b, c1, env, n, k, y, z),
+    +a => +b => +d => Cv.code.at.f(9n, Nat, d,
+      it => BlockPrice.actual(ctx, Cd.Code.con{a, b, it}),
+      it => BlockPrice.regular(ctx, Cd.Code.con{a, b, it}),
+      it => cost => Le(cost, BlockPrice.regular(ctx, Cd.Code.con{a, b, it})),
+      it => K.le.refl(BlockPrice.regular(ctx, Cd.Code.con{a, b, it})), {==},
+      +a2 => +b2 => +e => Cv.code.at.f(21n, Nat, e,
+        it => BlockPrice.actual(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, it}}),
+        it => BlockPrice.regular(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, it}}),
+        it => cost => Le(cost, BlockPrice.regular(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, it}})),
+        it => K.le.refl(BlockPrice.regular(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, it}})), {==},
+        +as => +t => Cv.code.at.f(23n, Nat, t,
+          it => BlockPrice.actual(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, it}}}),
+          it => BlockPrice.regular(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, it}}}),
+          it => cost => Le(cost, BlockPrice.regular(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, it}}})),
+          it => K.le.refl(BlockPrice.regular(ctx, Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, it}}})), {==},
+          fun.up(13n, n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.stuck{}}}}, Pc.Size.small{}, env, k, False{}), y, z, {==})))))
 
 def far(+m: Nat) -> {Nat.is_le(Nat.add(300n, m), Nat.add(5000n, m)) == True{} : Bool}:
-  above(4700n, m)
+  K.le.right(4700n, m)
 
 # FACT: a block fits when its code fits in a function of each size
 def block.le(+q: Nat, +c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +m: Nat, h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.small{}, env, k, False{})))), m) == True{} : Bool},
@@ -359,16 +211,16 @@ def thunk.block(s: Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, -z: Pc.Size, lows:
       (g1, g2) = lows
       (g3, g4) = g2
       +y = Kept(e)
-      block.near(Nat.add(114n, Pc.Charge(Nil{})), c, [y], 2n, 2n, w, Li.lin([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n160()}}}], Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.v{1n}, {==}, (g1(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.small{}, he), {==}), {==})),
-        Li.lin([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n164()}}}], Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.add{Li.Ex.k{Nu.n47()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n123()}, Li.Ex.v{1n}}, {==}, (g3(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.mid{}, he), {==}), {==})),
-        Li.lin([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n176()}}}], Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.add{Li.Ex.k{Nu.n61()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n300()}, Li.Ex.v{1n}}, {==}, (g4(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.large{}, he), {==}), {==})))
+      block.near(Nat.add(114n, Pc.Charge(Nil{})), c, [y], 2n, 2n, w, Li.lin([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n160()}}}], Li.Ex.add{Li.Ex.k{Nu.n160()}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (g1(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.small{}, he), {==}), {==})),
+        Li.lin([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n164()}}}], Li.Ex.add{Li.Ex.k{165n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{Nu.n123()}, Li.Ex.v{1n}}, {==}, (g3(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.mid{}, he), {==}), {==})),
+        Li.lin([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n176()}}}], Li.Ex.add{Li.Ex.k{179n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{Nu.n300()}, Li.Ex.v{1n}}, {==}, (g4(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.large{}, he), {==}), {==})))
     case Con{+b, +rest}:
       (g1, g2) = lows
       (g3, g4) = g2
       +y = Kept(e)
-      block.near(Nat.add(249n, Pc.Charge(Con{b, rest})), c, [y], 2n, 2n, w, Li.lin([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{25n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n42()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.v{2n}, {==}, (g1(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.small{}, he), {==}), {==})),
-        Li.lin([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{76n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n47()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n123()}, Li.Ex.v{2n}}, {==}, (g3(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.mid{}, he), {==}), {==})),
-        Li.lin([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{190n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n61()}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nu.n300()}, Li.Ex.v{2n}}, {==}, (g4(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.large{}, he), {==}), {==})))
+      block.near(Nat.add(249n, Pc.Charge(Con{b, rest})), c, [y], 2n, 2n, w, Li.lin([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{25n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{256n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{Nu.n46()}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (g1(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.small{}, he), {==}), {==})),
+        Li.lin([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{76n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{256n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{Nu.n123()}, Li.Ex.v{2n}}, {==}, (g3(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.mid{}, he), {==}), {==})),
+        Li.lin([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), Pc.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{190n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{256n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{65n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{Nu.n300()}, Li.Ex.v{2n}}, {==}, (g4(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.large{}, he), {==}), {==})))
 
 def Exp(c: Cd.Code) -> Cd.Code:
   Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}
@@ -376,41 +228,41 @@ def Exp(c: Cd.Code) -> Cd.Code:
 def thunk.at(e: By.Know, s: Mask(), z: Pc.Size, late: Bool, +c: Cd.Code, +w: Nat, +k: Nat, lows: Lows(s, c, w), +he: Pc.Is.env(s, e, z), hk: Pc.State(k, late, z)) -> {Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z, [e], k, late), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z))) == True{} : Bool}:
   match e s z late:
     case By.Know.nil{} Nil{} Pc.Size.small{} False{}:
-      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, False{}, Pc.Size.small{}, hk), {==})))
+      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, False{}, Pc.Size.small{}, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.small{} True{}:
-      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, True{}, Pc.Size.small{}, hk), {==})))
+      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, True{}, Pc.Size.small{}, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.mid{} False{}:
-      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, False{}, Pc.Size.mid{}, hk), {==})))
+      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, False{}, Pc.Size.mid{}, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.mid{} True{}:
-      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, True{}, Pc.Size.mid{}, hk), {==})))
+      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{18n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, True{}, Pc.Size.mid{}, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.large{} False{}:
-      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, False{}, Pc.Size.large{}, hk), {==})))
+      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, False{}, Pc.Size.large{}, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.large{} True{}:
-      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, True{}, Pc.Size.large{}, hk), {==})))
+      Li.lin([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n114()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{8n}}}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}, {==}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, True{}, Pc.Size.large{}, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.small{} False{}:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, False{}, Pc.Size.small{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, False{}, Pc.Size.small{}, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.small{} True{}:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, True{}, Pc.Size.small{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, True{}, Pc.Size.small{}, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.mid{} False{}:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, False{}, Pc.Size.mid{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, False{}, Pc.Size.mid{}, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.mid{} True{}:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, True{}, Pc.Size.mid{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{18n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, True{}, Pc.Size.mid{}, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.large{} False{}:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, False{}, Pc.Size.large{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, False{}, Pc.Size.large{}, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.large{} True{}:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, True{}, Pc.Size.large{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{8n}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, True{}, Pc.Size.large{}, hk), {==})))
     case By.Know.at{+x} Con{+b, +rest} Pc.Size.small{} +late0:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{2n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.small{}, lows, he), (state.le(k, late0, Pc.Size.small{}, hk), (he, {==}))))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n35()}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{2n}}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.small{}, lows, he), (state.le(k, late0, Pc.Size.small{}, hk), (he, {==}))))
     case By.Know.list{+x1, +x2} Con{+b, +rest} Pc.Size.small{} +late0:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n37()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{2n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.small{}, lows, he), (state.le(k, late0, Pc.Size.small{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n37()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{2n}}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.small{}, lows, he), (state.le(k, late0, Pc.Size.small{}, hk), {==})))
     case By.Know.at{+x} Con{+b, +rest} Pc.Size.mid{} +late0:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n32()}, Li.Ex.add{Li.Ex.k{9n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{3n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.mid{}, lows, he), (state.le(k, late0, Pc.Size.mid{}, hk), (he, {==}))))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n41()}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{18n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{3n}}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.mid{}, lows, he), (state.le(k, late0, Pc.Size.mid{}, hk), (he, {==}))))
     case By.Know.list{+x1, +x2} Con{+b, +rest} Pc.Size.mid{} +late0:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n44()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{3n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.mid{}, lows, he), (state.le(k, late0, Pc.Size.mid{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n44()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{18n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{3n}}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.mid{}, lows, he), (state.le(k, late0, Pc.Size.mid{}, hk), {==})))
     case By.Know.at{+x} Con{+b, +rest} Pc.Size.large{} +late0:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n43()}, Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{6n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.large{}, lows, he), (state.le(k, late0, Pc.Size.large{}, hk), (he, {==}))))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n57()}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{6n}}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.large{}, lows, he), (state.le(k, late0, Pc.Size.large{}, hk), (he, {==}))))
     case By.Know.list{+x1, +x2} Con{+b, +rest} Pc.Size.large{} +late0:
-      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n63()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{6n}}}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.large{}, lows, he), (state.le(k, late0, Pc.Size.large{}, hk), {==})))
+      Li.lin([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{249n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n63()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.k{6n}}}}}, Li.Ex.by{256n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}, {==}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.large{}, lows, he), (state.le(k, late0, Pc.Size.large{}, hk), {==})))
     case By.Know.at{+x} Nil{} +z0 +l0:
       not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.at{x}], k, l0), Pc.Charge(Nil{}))), Nat.add(w, Pc.Low.pot(True{}, Nil{}, z0))) == True{} : Bool}, By.Know.at{x}, he, {==})
     case By.Know.list{+x1, +x2} Nil{} +z0 +l0:
@@ -473,17 +325,17 @@ def low.more(+raw: Bool, +s: Mask(), +c: Cd.Code, +w: Nat, +w2: Nat, +z: Pc.Size
 def claim.le(s: Mask(), z: Pc.Size, +x: Nat, +w: Nat, +j: Nat, h: {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(x, Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}, g: {Nat.is_le(156n, j) == True{} : Bool}) -> {Nat.is_le(Nat.add(320n, Nat.add(x, Pc.Charge(s))), Nat.add(Nat.add(j, w), Pc.Low.pot(False{}, s, z))) == True{} : Bool}:
   match s z:
     case Nil{} Pc.Size.small{}:
-      Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n160()}}, {==}, (h, (g, {==})))
+      Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n264()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n160()}}, {==}, (h, (g, {==})))
     case Nil{} Pc.Size.mid{}:
-      Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n164()}}, {==}, (h, (g, {==})))
+      Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n320()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n164()}}, {==}, (h, (g, {==})))
     case Nil{} Pc.Size.large{}:
-      Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n176()}}, {==}, (h, (g, {==})))
+      Li.lin([x, w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n280()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.k{Nu.n176()}}, {==}, (h, (g, {==})))
     case Con{+b, +rest} Pc.Size.small{}:
-      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{25n}}, {==}, (h, (g, {==})))
+      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{256n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{25n}}, {==}, (h, (g, {==})))
     case Con{+b, +rest} Pc.Size.mid{}:
-      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{76n}}, {==}, (h, (g, {==})))
+      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{256n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{76n}}, {==}, (h, (g, {==})))
     case Con{+b, +rest} Pc.Size.large{}:
-      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{190n}}, {==}, (h, (g, {==})))
+      Li.lin([x, Pc.Len(rest), w, j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{256n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}}, Li.Hy{1n, Li.Ex.k{Nu.n156()}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{190n}}, {==}, (h, (g, {==})))
 
 # a term that can wait for arguments, but has none here
 def low.claim(+s: Mask(), +c: Cd.Code, +w: Nat, +j: Nat, +z: Pc.Size, go: Pc.Claim(Nil{}, None{}, False{}, 0n, s, c, w, z), +g: {Nat.is_le(156n, j) == True{} : Bool}) -> Pc.Low(False{}, s, c, Nat.add(j, w), z):

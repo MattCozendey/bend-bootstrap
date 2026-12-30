@@ -13,6 +13,7 @@ import ./solver_page.bend as P
 import ./checks_bare.bend as B
 import ./checks_go.bend as Go
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A page of one question that rests on no hole
 # ============================================
@@ -31,12 +32,12 @@ def shape(-X: Type, held: P.Held(X)) -> Shape<X, held>:
 # the search has nothing to do for the question
 # ---------------------------------------------
 
-def none_of(+q: S.Question, +names: Ctx.Marks(), +over: Ctx.Marks(), +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), +nh: {Y.Names.meet(ks, over) == False{} : Bool}) -> {T.Asks.of([q], names, over, once, t, more) == Nil{} : List<&2, Ctx.Names()>}:
+def none_of(+q: S.Question, +names: Ctx.Marks(), +over: Ctx.Marks(), +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), +nh: Bo.False(Y.Names.meet(ks, over))) -> {T.Asks.of([q], names, over, once, t, more) == Nil{} : List<&2, Ctx.Names()>}:
   %Equal.sym(V.Ask, V.Question.ask(q, names), V.Ask.goals{ks}, ea) : {T.Ask.wants(_, names, over, once, t, more, Nil{}) == Nil{} : List<&2, Ctx.Names()>}
   %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, nh) : {T.Asks.put(T.Ask.is_open(T.Ask.pending(Con{t, more}, _, ks), once, ks, names, t), ks, Nil{}) == Nil{} : List<&2, Ctx.Names()>}
   {==}
 
-def none_if(whole: Bool, i: S.Instance, +q: S.Question, +names: Ctx.Marks(), +over: Ctx.Marks(), +t: V.Tried, +more: List<&2, V.Tried>, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), +nh: {Y.Names.meet(ks, over) == False{} : Bool}) -> {T.Asks.if(whole, i, [q], names, over, t, more) == Nil{} : List<&2, Ctx.Names()>}:
+def none_if(whole: Bool, i: S.Instance, +q: S.Question, +names: Ctx.Marks(), +over: Ctx.Marks(), +t: V.Tried, +more: List<&2, V.Tried>, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), +nh: Bo.False(Y.Names.meet(ks, over))) -> {T.Asks.if(whole, i, [q], names, over, t, more) == Nil{} : List<&2, Ctx.Names()>}:
   match whole i:
     case True{} S.Instance{+ds, Con{_, _}}:
       none_of(q, names, over, V.Names.are_once(Sl.Defs.names(ds), names), t, more, ks, ea, nh)
@@ -49,7 +50,7 @@ def none_if(whole: Bool, i: S.Instance, +q: S.Question, +names: Ctx.Marks(), +ov
 def Plain(q: S.Question, +ks: Ctx.Names(), c: V.Compiled) -> Data:
   match c:
     case V.Compiled{_, names, _, _, over, _, _, _}:
-      Sp.And<Go.Asks(q, names, ks), {Y.Names.meet(ks, over) == False{} : Bool}>
+      Sp.And<Go.Asks(q, names, ks), Bo.False(Y.Names.meet(ks, over))>
 
 def no_asks(c: V.Compiled, +q: S.Question, +ks: Ctx.Names(), h: Plain(q, ks, c)) -> {T.Compiled.asks(c, [q]) == Nil{} : List<&2, Ctx.Names()>}:
   match c h:
@@ -118,7 +119,7 @@ def drop_none(m: Nat) -> Drops(m):
     case 1n+_:
       {==}
 
-def drop_one(m: Nat, -q: S.Question, h: {Nat.is_eq(m, 0n) == False{} : Bool}) -> {S.Questions.drop(m, [q]) == Nil{} : List<&2, S.Question>}:
+def drop_one(m: Nat, -q: S.Question, h: Bo.False(Nat.is_eq(m, 0n))) -> {S.Questions.drop(m, [q]) == Nil{} : List<&2, S.Question>}:
   match m:
     case 0n:
       K.ft({S.Questions.drop(0n, [q]) == Nil{} : List<&2, S.Question>}, h)

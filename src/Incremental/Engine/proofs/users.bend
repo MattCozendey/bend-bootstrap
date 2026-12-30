@@ -2,6 +2,7 @@
 # ===============================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -120,8 +121,8 @@ def drop.miss(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +us: Nm.
     case Nil{}:
       h
     case Con{+j, +rest}:
-      drop.miss(rest, k, Eg.Users.set(j, Eg.Names.without(Eg.Users.get(us, j), k), us), i, x, St.or.no.r(Sd.Name.is_eq(j, i), Eg.Names.has(rest, i), o),
-        (%Equal.sym(List<&2, List<&2, Word(8n)>>, Eg.Users.get(Eg.Users.set(j, Eg.Names.without(Eg.Users.get(us, j), k), us), i), Eg.Users.get(us, i), set.other(j, Eg.Names.without(Eg.Users.get(us, j), k), us, i, St.or.no.l(Sd.Name.is_eq(j, i), Eg.Names.has(rest, i), o))) : {Eg.Names.has(_, x) == True{} : Bool}; h : {Reg(Eg.Users.set(j, Eg.Names.without(Eg.Users.get(us, j), k), us), i, x) == True{} : Bool}))
+      drop.miss(rest, k, Eg.Users.set(j, Eg.Names.without(Eg.Users.get(us, j), k), us), i, x, Bo.or.f.r(Sd.Name.is_eq(j, i), Eg.Names.has(rest, i), o),
+        (%Equal.sym(List<&2, List<&2, Word(8n)>>, Eg.Users.get(Eg.Users.set(j, Eg.Names.without(Eg.Users.get(us, j), k), us), i), Eg.Users.get(us, i), set.other(j, Eg.Names.without(Eg.Users.get(us, j), k), us, i, Bo.or.f.l(Sd.Name.is_eq(j, i), Eg.Names.has(rest, i), o))) : {Eg.Names.has(_, x) == True{} : Bool}; h : {Reg(Eg.Users.set(j, Eg.Names.without(Eg.Users.get(us, j), k), us), i, x) == True{} : Bool}))
 
 # Move
 # ----
@@ -364,9 +365,9 @@ def look.set.here(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +ws: Nm.Trie<E
 def look.now(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +ws: Nm.Trie<Eg.Picked>, +g: Looks.good(ws), e: {Sd.Name.is_eq(j, k) == b : Bool}) -> {Seen(Eg.Lookers.if(b, j, k, ws), j, k) == True{} : Bool}:
   match b:
     case True{}:
-      St.or.l(Sd.Name.is_eq(j, k), LookReg(ws, j, k), e)
+      Bo.or.l(Sd.Name.is_eq(j, k), LookReg(ws, j, k), e)
     case False{}:
-      St.or.r(Sd.Name.is_eq(j, k), LookReg(Nm.Trie.set(Eg.Picked, j, Some{Eg.Picked.add(k, Eg.Lookers.get(ws, j))}, ws), j, k), look.set.here(j, k, ws, g))
+      Bo.or.r(Sd.Name.is_eq(j, k), LookReg(Nm.Trie.set(Eg.Picked, j, Some{Eg.Picked.add(k, Eg.Lookers.get(ws, j))}, ws), j, k), look.set.here(j, k, ws, g))
 
 def look.here.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +ws: Nm.Trie<Eg.Picked>, +g: Looks.good(ws), +i: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, i) == b : Bool}, h: {Bool.or(b, Eg.Names.has(rest, i)) == True{} : Bool},
   next: St.In(rest, i) -> {Seen(Eg.Lookers.add(rest, k, Eg.Lookers.if(Sd.Name.is_eq(j, k), j, k, ws)), i, k) == True{} : Bool}) -> {Seen(Eg.Lookers.add(rest, k, Eg.Lookers.if(Sd.Name.is_eq(j, k), j, k, ws)), i, k) == True{} : Bool}:

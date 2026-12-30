@@ -19,6 +19,7 @@ import ./sim_end.bend as Sn
 import ./sim_call.bend as Sc
 import ./sim_atoms.bend as Sa
 import ./sim_node.bend as Nd
+import ../../Flow/proofs/view.bend as Fv
 
 # Words
 # -----
@@ -38,33 +39,12 @@ def held.whole(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, h: Ss.T(
       {==}
 
 def list.whole(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, h: Ss.T(Nd.Is.whole(x))) -> Ss.T(Nd.Is.whole(Re.List.tree(b, x, y))):
-  match b:
-    case Fl.Val.nil{}:
-      h
-    case Fl.Val.con{_, _}:
-      {==}
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
+  Fv.val.at.f(11n, Data, b,
+    it => Ss.T(Nd.Is.whole(Re.List.tree(it, x, y))),
+    _ => {True{} == True{} : Bool},
+    _ => result => result,
+    _ => {==}, {==},
+    h)
 
 # LAW: the tree of a value is no array that a word says
 def tree.whole(v: Fl.Val) -> Ss.T(Nd.Is.whole(Re.Tree.of(v))):
@@ -149,16 +129,16 @@ def two.good(+u: Fl.Val, +v: Fl.Val, t1: Ss.T(Fl.Val.is_term(u)), g1: Ss.T(Re.Va
 def node.tree(+u: Fl.Val, +v: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, e: {Nt.Wd.all_data([w, y]) == Fl.Val.is_data.go(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, True{}) : Bool}) -> {Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)) == Re.Tree.of(Node.val(u, v)) : Gc.Tree}:
   Equal.cong(Bool, Gc.Tree, d => Gc.Tree.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, d, Nd.Node.trees(Re.Tree.of(u), Re.Tree.of(v))}, Nt.Wd.all_data([w, y]), Fl.Val.is_data.go(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, True{}), e)
 
-def node.more(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +c: Nt.Ins, a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) ->
+def node.more(+x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +c: Nt.Ins, a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) ->
   Sn.Pt.goal(x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, c}):
   (r, l) = g
   Sn.ends.more(x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, v), Sn.Pt.run(x, pt, 1n+p, Nt.Ins.call{Sl.Rt.node(), es, c}), Sr.run.call(p, Sl.Rt.node(), es, c, Sp.Pt.ls(pt), Sp.Pt.state(pt), Ss.Fix.fs(x), ws, Nt.Res.more{}, a, r), l)
 
-def node.use(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +room: Nat, +at: Sp.At(x, pt, Nat.add(2n, room)), +z: Gc.Tree, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
+def node.use(+x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +room: Nat, +at: Sp.At(x, pt, Nat.add(2n, room)), +z: Gc.Tree, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, a: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
   +tree: {z == Re.Tree.of(v) : Gc.Tree}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn.Continue(x, 1n+p, d, room), g: Nd.Ends(x, 2n, Sp.Pt.h(pt), z, p, Ss.Helper.run(x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) -> Sn.Pt.goal(x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
   match g:
     case Inl{q}:
-      node.more(x, 1n+p, d, pt, p, v, es, ws, Sn.Pt.bind(pt, d), a, q)
+      node.more(x, d, pt, p, v, es, ws, Sn.Pt.bind(pt, d), a, q)
     case Inr{Tuple{+w, Tuple{+i, Tuple{r, Tuple{live, Tuple{after, holds}}}}}}:
       Sc.call.ret(x, Sn.Code.steps(x), 1n, p, Sn.Pt.next(pt, d, v), Sl.Rt.node(), es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), Ss.Fix.fs(x), ws, w, i, a, r,
         Sa.bind.point(x, 1n+p, d, 2n, room, pt, at, v, i, live, after, w, (%tree : Ss.Here.holds(i, _, w); holds), good, ih))
@@ -170,7 +150,7 @@ def node.words(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Code, +room: Na
     case 0n:
       Sn.ends.more(x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Node.val(u, v)), Sn.Pt.run(x, pt, 0n, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}), {==}, {==})
     case 1n+(+p):
-      node.use(x, 1n+p, d, pt, p, room, at, Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)), Node.val(u, v), es, [w, y], a,
+      node.use(x, d, pt, p, room, at, Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)), Node.val(u, v), es, [w, y], a,
         node.tree(u, v, w, y, Sa.all.data(Sp.Pt.h(pt), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, [w, y], good, Nd.both(Sp.Pt.h(pt), w, y, Re.Tree.of(u), Re.Tree.of(v), one, two))), good, ih,
         Nd.node(x, fine, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(2n, room), pt, at), Sa.at.room(x, 2n, room, pt, at, {==}), w, y, Re.Tree.of(u), Re.Tree.of(v), tree.whole(u), tree.whole(v), one, two, p))
 

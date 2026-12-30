@@ -11,6 +11,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Compiler/Flow/impl.bend as Fl
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../../../Compiler/Naive/impl.bend as Nv
@@ -83,7 +84,7 @@ def named.start(~X: Data, ~hs: X -> List<&2, Fl.Block> -> List<&2, Nt.Home>, ~ha
 def covers.if(-O: Data, hit: Bool, +x: Nt.Home, +g: Nt.Home, -r: Bool, -qs: List<&2, H.Item<O>>, -obj: Nt.Home -> Maybe<&2, O>, e: {Nt.Home.is_eq(x, g) == hit : Bool}, c: Boo.True(S.Done(O, x, qs, obj(x))), h: Boo.True(Bool.or(hit, r)), f: @q: Boo.True(r) -> Boo.True(S.Done(O, g, qs, obj(g)))) -> Boo.True(S.Done(O, g, qs, obj(g))):
   match hit:
     case True{}:
-      %H.home.eq(x, g, e) : Boo.True(S.Done(O, _, qs, obj(_)))
+      %Same.home.eq(x, g, e) : Boo.True(S.Done(O, _, qs, obj(_)))
       c
     case False{}:
       f(h)
@@ -121,7 +122,7 @@ def has.if(-O: Data, hit: Bool, +i: Nt.Home, +g: Nt.Home, -v: Wk.Seen<O>, -m: Ma
   f: @q: Boo.True(Maybe.is_some(&2, Wk.Seen<O>, m)) -> Boo.True(Bp.Homes.has(hs, g))) -> Boo.True(Bp.Homes.has(hs, g)):
   match hit:
     case True{}:
-      %H.home.eq(i, g, e) : Boo.True(Bp.Homes.has(hs, _))
+      %Same.home.eq(i, g, e) : Boo.True(Bp.Homes.has(hs, _))
       a
     case False{}:
       f(h)
@@ -196,7 +197,7 @@ def in.app(xs: List<&2, Fl.Block>, +ys: List<&2, Fl.Block>, +t: Nm.Trie<Bk.Def>,
     case Nil{}:
       b
     case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
-      Boo.and.i(Hm.Code.in(c, t, ps), Hm.Blocks.in(List.append(&2, Fl.Block, rest, ys), t, ps), K.and.l(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), in.app(rest, ys, t, ps, K.and.r(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), b))
+      Boo.and.i(Hm.Code.in(c, t, ps), Hm.Blocks.in(List.append(&2, Fl.Block, rest, ys), t, ps), Sk.and.l(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), in.app(rest, ys, t, ps, K.and.r(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), b))
 
 # the part of one home, before the parts ps
 def part.in(~O: Data, ~homes: O -> List<&2, Nt.Home>, ~of: List<&2, Nt.Fun> -> O, ~names: @+h: Nt.Home -> @+bs: List<&2, Fl.Block> -> @+s: Nt.Side -> @+k: List<&2, Word(8n)> -> Boo.True(Names(O, homes, of, h, bs, s, k)),
@@ -271,7 +272,7 @@ def there.refl(-O: Data, qs: List<&2, H.Item<O>>) -> There(O, qs, qs):
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
-      ((%Equal.sym(Bool, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), True{}, H.home.refl(Nt.Home.def{s, k})) : Boo.True(Maybe.is_some(&2, Wk.Seen<O>, H.Items.find.if(O, _, v, u => H.Items.find(O, rest, Nt.Home.def{s, k})))); {==}), there.weak(O, rest, s, k, v, rest, there.refl(O, rest)))
+      ((%Equal.sym(Bool, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), True{}, Same.home.refl(Nt.Home.def{s, k})) : Boo.True(Maybe.is_some(&2, Wk.Seen<O>, H.Items.find.if(O, _, v, u => H.Items.find(O, rest, Nt.Home.def{s, k})))); {==}), there.weak(O, rest, s, k, v, rest, there.refl(O, rest)))
 
 def has.weak(-O: Data, ms: List<&2, H.Item<O>>, +h: Nt.Home, +hs: List<&2, Nt.Home>, a: Has(O, ms, hs)) -> Has(O, ms, Con{h, hs}):
   match ms:
@@ -286,7 +287,7 @@ def has.new(-O: Data, qs: List<&2, H.Item<O>>) -> Has(O, qs, H.Items.homes(O, qs
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, _}, +rest}:
-      (Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Bp.Homes.has(H.Items.homes(O, rest), Nt.Home.def{s, k}), H.home.refl(Nt.Home.def{s, k})), has.weak(O, rest, Nt.Home.def{s, k}, H.Items.homes(O, rest), has.new(O, rest)))
+      (Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Bp.Homes.has(H.Items.homes(O, rest), Nt.Home.def{s, k}), Same.home.refl(Nt.Home.def{s, k})), has.weak(O, rest, Nt.Home.def{s, k}, H.Items.homes(O, rest), has.new(O, rest)))
 
 def old.keep(-O: Data, qs: List<&2, H.Item<O>>, +r: List<&2, Nt.Home>, +g: Nt.Home, h: Boo.True(Bp.Homes.has(r, g))) -> Boo.True(Bp.Homes.has(Items.old(O, qs, r), g)):
   match qs:
@@ -300,7 +301,7 @@ def has.old(-O: Data, qs: List<&2, H.Item<O>>, +r: List<&2, Nt.Home>) -> Has(O, 
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, _}, +rest}:
-      (old.keep(O, rest, Con{Nt.Home.def{s, k}, r}, Nt.Home.def{s, k}, Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Bp.Homes.has(r, Nt.Home.def{s, k}), H.home.refl(Nt.Home.def{s, k}))), has.old(O, rest, Con{Nt.Home.def{s, k}, r}))
+      (old.keep(O, rest, Con{Nt.Home.def{s, k}, r}, Nt.Home.def{s, k}, Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Bp.Homes.has(r, Nt.Home.def{s, k}), Same.home.refl(Nt.Home.def{s, k}))), has.old(O, rest, Con{Nt.Home.def{s, k}, r}))
 
 def shut.new(~O: Data, ~homes: O -> List<&2, Nt.Home>, ms: List<&2, H.Item<O>>, +qs: List<&2, H.Item<O>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, O>, h: S.Items.ok(O, homes, ms, ss, obj), c: S.Closed(O, homes, ms, Nil{}, Nil{}, qs, obj), t: There(O, ms, qs)) -> Shut(O, homes, H.Items.homes(O, ms), qs, obj):
   match ms:

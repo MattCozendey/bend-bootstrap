@@ -7,6 +7,7 @@
 
 import Base
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -74,7 +75,7 @@ def all.front(ss: List<&2, D.Spec>, +xs: List<&2, D.Spec>, a: Apart(ss)) -> All(
       Unit{}
     case Con{D.Spec{+f, +t, +l, +g}, +rest}:
       (b, a2) = a
-      (F.at.here(f, f, t, l, g, List.append(&2, D.Spec, rest, xs), O.fn.refl(f)), all.skip(rest, f, t, l, g, List.append(&2, D.Spec, rest, xs), b, all.front(rest, xs, a2)))
+      (F.at.here(f, f, t, l, g, List.append(&2, D.Spec, rest, xs), Same.fn.refl(f)), all.skip(rest, f, t, l, g, List.append(&2, D.Spec, rest, xs), b, all.front(rest, xs, a2)))
 
 # Names by their numbers
 # ----------------------

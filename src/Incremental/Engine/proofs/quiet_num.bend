@@ -68,12 +68,11 @@ def late.false(b: Bool, -m: E.One(), e: {b == False{} : Bool}, h: {E.Late(b, m) 
     case False{}:
       h
 
-
 # the object p has no function u, so u is past its functions
 def past.of(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.One()}) -> {Nat.is_lt(u, Lk.Maybe.count(p)) == False{} : Bool}:
   match p:
     case None{}:
-      Pa.zero.not(u)
+      K.lt.none(u)
     case Some{+q}:
       %E.count.len(q) : {Nat.is_lt(u, _) == False{} : Bool}
       Ls.get.past(Ob.Body, Lk.Obj.bodies(q), u, Pa.its.none(List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), h, u, e))

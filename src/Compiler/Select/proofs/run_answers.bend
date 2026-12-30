@@ -4,6 +4,7 @@
 # How the ends of turns make the end of a run, in both languages.
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -146,21 +147,13 @@ def known.rest(q: Gc.Lim, +w: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<
       +m = Rf.max.r(Fs.Input.room(r), Fs.Inputs.room(rest))
       (le, (K.le.trans(Fs.Inputs.room(rest), Nat.max(Fs.Input.room(r), Fs.Inputs.room(rest)), k, m, room), Sg.fits.less(Fs.Inputs.room(rest), Nat.max(Fs.Input.room(r), Fs.Inputs.room(rest)), m, fits)))
 
-def double(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {2n+Nat.double(p) == 1n+_ : Nat}
-      Equal.cong(Nat, Nat, z => 2n+z, Nat.double(p), Nat.add(p, p), double(p))
-
 # the host asks for the words that Prog.room counts for an input
 def input.room(+n: Nat) -> {Nat.add(Nat.double(n), Nt.Byte.words(n)) == Gc.Alloc.words(n) : Nat}:
-  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), double(n)) : {Nat.add(_, Nt.Byte.words(n)) == Gc.Alloc.words(n) : Nat}
+  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Qo.twice(n)) : {Nat.add(_, Nt.Byte.words(n)) == Gc.Alloc.words(n) : Nat}
   K.add.comm(Nat.add(n, n), Nt.Byte.words(n))
 
 def len.room(+n: Nat) -> Gc.Le(n, Nat.add(Nat.double(n), Nt.Byte.words(n))):
-  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), double(n)) : Gc.Le(n, Nat.add(_, Nt.Byte.words(n)))
+  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Qo.twice(n)) : Gc.Le(n, Nat.add(_, Nt.Byte.words(n)))
   L.lin([n, Nt.Byte.words(n)], L.V{0n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, Nil{}, Unit{}, {==})
 
 def known.input(q: Gc.Lim, +w: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, h: Known(q, w, Con{i, rs}), few: Gc.Le(Gc.Tree.words(Op.Next.tree(f)), w)) -> Ri.Lim.input(q, f, i):

@@ -8,6 +8,7 @@
 
 import Base
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
@@ -291,7 +292,7 @@ law holds.count:
   for +old: List<&2, Sp.Spot>
   for +ws: List<&2, Nt.Wd>
   for +holds: Sp.Holds.all(xs, m, new, old, ws)
-  {List.length(&2, Nt.Wd, ws) == Sp.Tree.count(xs) : Nat}
+  {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat}
 
 # Laws: writes
 # ------------
@@ -304,15 +305,15 @@ law put:
   for +vs: List<&2, Nt.Wd>
   for +a: Nat
   for +low: Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a)
-  for +n: Spots.apart(new, a, List.length(&2, Nt.Wd, vs))
-  for +o: Spots.apart(old, a, List.length(&2, Nt.Wd, vs))
+  for +n: Spots.apart(new, a, Nv.Wds.length(vs))
+  for +o: Spots.apart(old, a, Nv.Wds.length(vs))
   Keeps(m, new, old, Nt.Mem.put(vs, m, a), new, old)
 
 law put.words:
   for +vs: List<&2, Nt.Wd>
   for +m: List<&2, Nt.Wd>
   for +a: Nat
-  {Mem.words(List.length(&2, Nt.Wd, vs), Nt.Mem.put(vs, m, a), a) == vs : List<&2, Nt.Wd>}
+  {Mem.words(Nv.Wds.length(vs), Nt.Mem.put(vs, m, a), a) == vs : List<&2, Nt.Wd>}
 
 # LAWS: what is below or above some cells is apart from them
 law apart.below:
@@ -520,7 +521,7 @@ law state:
 def Head.shape(ws: List<&2, Nt.Wd>) -> Data:
   match ws:
     case Con{Nt.Wd.hdr{+m, _}, +rest}:
-      Sp.And({m == 1n+List.length(&2, Nt.Wd, rest) : Nat}, Sp.And(Sp.Le(2n, m), Sp.Le(m, Nt.Cell.limit())))
+      Sp.And({m == 1n+Nv.Wds.length(rest) : Nat}, Sp.And(Sp.Le(2n, m), Sp.Le(m, Nt.Cell.limit())))
     case _:
       Empty
 
@@ -528,12 +529,12 @@ def Head.shape(ws: List<&2, Nt.Wd>) -> Data:
 def Cell.shape(t: Nt.Cell, +ws: List<&2, Nt.Wd>) -> Data:
   match t:
     case Nt.Cell.ctor{_, m}:
-      +n = List.length(&2, Nt.Wd, ws)
+      +n = Nv.Wds.length(ws)
       Sp.And({m == n : Nat}, Sp.And(Sp.Le(1n, n), Sp.Le(n, 15n)))
     case Nt.Cell.pair{_}:
-      {List.length(&2, Nt.Wd, ws) == 2n : Nat}
+      {Nv.Wds.length(ws) == 2n : Nat}
     case Nt.Cell.con{}:
-      {List.length(&2, Nt.Wd, ws) == 2n : Nat}
+      {Nv.Wds.length(ws) == 2n : Nat}
     case Nt.Cell.fun{}:
       Head.shape(ws)
     case Nt.Cell.exp{}:
@@ -545,7 +546,7 @@ def Cell.shape(t: Nt.Cell, +ws: List<&2, Nt.Wd>) -> Data:
 def Cell.made(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree) -> Data:
   +a = Sp.Regs.hp(r)
-  +n = List.length(&2, Nt.Wd, ws)
+  +n = Nv.Wds.length(ws)
   +small = Regs.is_small(y, r)
   +new2 = New.add(small, Sp.Spot{a, n}, new)
   +old2 = Old.add(small, Sp.Spot{a, n}, old)
@@ -572,7 +573,7 @@ law cell:
   for +xs: Sp.Tree
   for +holds: Sp.Holds.all(xs, m, new, old, ws)
   for +shape: Cell.shape(t, ws)
-  for +room: Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r)), Regs.most(y, r))
+  for +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Regs.most(y, r))
   Cell.made(y, q, max, m, r, g, new, old, t, ws, xs)
 
 # Laws: calls of the runtime

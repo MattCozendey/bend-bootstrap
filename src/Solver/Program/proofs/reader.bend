@@ -222,20 +222,6 @@ def apart_if(+d: Nat, +ed: {23n == d : Nat}, b: Bool, +N: Nat, +j: U32, h: Fits(
 def keep(+d: Nat, +ed: {23n == d : Nat}, +N: Nat, +j: U32, +x: Bk.Item, +t: J.Table(), h: Fits(d, N), o: Old(N, j)) -> {J.Table.get(j, Put(N, x, t)) == J.Table.get(j, t) : Bk.Item}:
   T.get_other(U.U(N), j, x, t, apart_if(d, ed, U32.is_eq(j, U.U(N)), N, j, h, o, {==}))
 
-# i is below 1 + n and is not n, so it is below n
-def lt_up(i: Nat, n: Nat, h: {Nat.is_lt(i, 1n+n) == True{} : Bool}, g: {Nat.is_eq(i, n) == False{} : Bool}) -> {Nat.is_lt(i, n) == True{} : Bool}:
-  match i n:
-    case 0n 0n:
-      K.ff({Nat.is_lt(0n, 0n) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, g))
-    case 0n 1n+_:
-      {==}
-    case 1n+0n 0n:
-      K.ff({Nat.is_lt(1n, 0n) == True{} : Bool}, h)
-    case 1n+1n+a 0n:
-      K.ff({Nat.is_lt(1n+1n+a, 0n) == True{} : Bool}, h)
-    case 1n+a 1n+b:
-      lt_up(a, b, h, g)
-
 # Parts
 # -----
 
@@ -287,7 +273,7 @@ def part_got(ps: Opens(), +i: Nat, +t: J.Table(), h: Parts(t, ps), lt: {Nat.is_l
       Tuple{p, Tuple{(%Equal.sym(Nat, i, Len(rest), ei) : {List.get(&2, Bytes(), List.reverse.go(&2, Bytes(), rest, Con{p, later}), _) == Some{p} : Maybe<&2, Bytes()>}; Ls.get.rev.at(Bytes(), rest, p, later)),
         (%Equal.sym(Nat, i, Len(rest), ei) : {Run(p, Cp.Unpack.empty()) == On([J.Table.get(U.U(_), t)]) : Cp.Run}; e)}}
     case Con{p, +rest} Tuple{_, h2} False{} +eb:
-      part_got(rest, i, t, h2, lt_up(i, Len(rest), lt, eb), Here(rest, i), {==}, Con{p, later})
+      part_got(rest, i, t, h2, K.lt.before(i, Len(rest), lt, eb), Here(rest, i), {==}, Con{p, later})
 
 def part_none(+ps: Opens(), +i: Nat, lt: {Nat.is_lt(i, Len(ps)) == False{} : Bool}) -> {Cp.Unpack.part(i, ps) == None{} : Maybe<&2, Bytes()>}:
   Ls.get.none(Bytes(), List.reverse(&2, Bytes(), ps), i,

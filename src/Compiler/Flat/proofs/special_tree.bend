@@ -27,6 +27,7 @@ import ../../Drive/proofs/made_vals.bend as Mv
 import ../../Drive/proofs/made_arith.bend as Ma
 import ./specs.bend as Ps
 import ./run_special.bend as S
+import ../../Code/proofs/view.bend as Cv
 
 # The values of a block, one by one
 # ---------------------------------
@@ -63,25 +64,12 @@ def first.use(env: Fl.Val, +ys: Cd.Val, +E: D.Env, +n: Nat, -G: Fl.Val -> Cd.Val
       Mv.zero.no(G(Fl.Val.nil{}, ys), n, l)
 
 def fit.nil(zs: Cd.Val, h: R.True(D.Vals.fit.of(Nil{}, zs))) -> {Cd.Val.nil{} == zs : Cd.Val}:
-  match zs:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{+r0}:
-      K.ff({Cd.Val.nil{} == Cd.Val.lab{r0} : Cd.Val}, h)
-    case Cd.Val.rfl{}:
-      K.ff({Cd.Val.nil{} == Cd.Val.rfl{} : Cd.Val}, h)
-    case Cd.Val.opq{}:
-      K.ff({Cd.Val.nil{} == Cd.Val.opq{} : Cd.Val}, h)
-    case Cd.Val.tup{+r0, +r1, +r2}:
-      K.ff({Cd.Val.nil{} == Cd.Val.tup{r0, r1, r2} : Cd.Val}, h)
-    case Cd.Val.fun{+r0, +r1, +r2}:
-      K.ff({Cd.Val.nil{} == Cd.Val.fun{r0, r1, r2} : Cd.Val}, h)
-    case Cd.Val.exp{+r0, +r1}:
-      K.ff({Cd.Val.nil{} == Cd.Val.exp{r0, r1} : Cd.Val}, h)
-    case Cd.Val.pap{+r0, +r1, +r2}:
-      K.ff({Cd.Val.nil{} == Cd.Val.pap{r0, r1, r2} : Cd.Val}, h)
-    case Cd.Val.con{+r0, +r1}:
-      K.ff({Cd.Val.nil{} == Cd.Val.con{r0, r1} : Cd.Val}, h)
+  Cv.val.at.f(7n, Data, zs,
+    it => R.True(D.Vals.fit.of(Nil{}, it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> {Cd.Val.nil{} == it : Cd.Val},
+    +it => h => K.ff({Cd.Val.nil{} == it : Cd.Val}, h), {==},
+    h => {==})(h)
 
 # there is one value v, and it is a list xs with a value
 def one.use(+env: Fl.Val, +ys: Cd.Val, +E: D.Env, -G: Fl.Val -> Cd.Val -> Type, d: R.Is(D.Val.den(E, env), ys), +t: R.True(D.Vals.fit.of([1n], ys)), l: {Fl.Val.length(env) == 1n : Nat},

@@ -6,6 +6,7 @@
 # of the pages is; g: the homes of the program l.
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -232,12 +233,6 @@ def sum(+deep: Nat, +l: Lk.Linked, +g: Good(deep, l)) -> {P.Core(Lk.Total.sum(Lk
 # Functions
 # ---------
 
-def add.cancel(+k: Nat, +a: Nat, +b: Nat, h: {Nat.add(a, k) == Nat.add(b, k) : Nat}) -> {a == b : Nat}:
-  Equal.trans(Nat, a, Nat.sub(Nat.add(k, a), k), b, Equal.sym(Nat, Nat.sub(Nat.add(k, a), k), a, K.sub.add(k, a)),
-    Equal.trans(Nat, Nat.sub(Nat.add(k, a), k), Nat.sub(Nat.add(k, b), k), b,
-      Equal.cong(Nat, Nat, x => Nat.sub(x, k), Nat.add(k, a), Nat.add(k, b), Equal.trans(Nat, Nat.add(k, a), Nat.add(a, k), Nat.add(k, b), K.add.comm(k, a), Equal.trans(Nat, Nat.add(a, k), Nat.add(b, k), Nat.add(k, b), h, K.add.comm(b, k)))),
-      K.sub.add(k, b)))
-
 def over.fill(+deep: Nat, +l: Lk.Linked, +g: Good(deep, l)) -> {P.Fill([Lk.Linked.over(l)]) == Ti.Fl(Ti.Plain(Lk.Linked.pages(l))) : Nat}:
   +os = Lk.Pages.over(Lk.Linked.pages(l), Nil{})
   +t = Ti.Plain(Lk.Linked.pages(l))
@@ -254,7 +249,7 @@ def fill(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep
   +rt = Lk.Linked.runtime(l)
   +o = {[Lk.Linked.over(l)] : P.Ps()}
   %Equal.sym(Nat, L.Fill(Lk.Runtime.slots(rt)), Lk.Obj.count(rt), runtime.fill(rt)) : {Lk.Linked.funcs(l) == Nat.add(_, P.Fill(Tail(deep, l))) : Nat}
-  %Equal.sym(Nat, P.Fill(Tail(deep, l)), St.Count(g), add.cancel(m, P.Fill(Tail(deep, l)), St.Count(g),
+  %Equal.sym(Nat, P.Fill(Tail(deep, l)), St.Count(g), Li.cancel(m, P.Fill(Tail(deep, l)), St.Count(g),
       Equal.trans(Nat, Nat.add(P.Fill(Tail(deep, l)), m), Nat.add(Ti.Fl(Ti.Flat(deep, t)), P.Fill(o)), Nat.add(St.Count(g), m), Ti.fill(deep, Wide(l), 0n, P.Lay(End(l), W(l)), deep, t, o, good),
         (%Equal.sym(Nat, Ti.Fl(Ti.Flat(deep, t)), St.Count(g), Mn.count(deep, g, Lk.Linked.width(l), t, gi, dp, s, w)) : {Nat.add(_, P.Fill(o)) == Nat.add(St.Count(g), m) : Nat};
          %Equal.sym(Nat, P.Fill(o), m, over.fill(deep, l, good)) : {Nat.add(St.Count(g), _) == Nat.add(St.Count(g), m) : Nat}; {==})))) :

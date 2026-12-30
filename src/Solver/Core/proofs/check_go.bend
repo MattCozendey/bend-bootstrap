@@ -24,24 +24,26 @@ import ./check_rwt.bend as Rw
 import ./check_elim.bend as Em
 import ./check_suc.bend as Sc
 import ./kind_way.bend as KW
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # A check: one step
 # =================
 
-def to_ck(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -y: Ch.Ex, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -T0: Bk.Term, -T1: Bk.Term, e: {T0 == T1 : Bk.Term}, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>) -> P.ToCheck<c, w, m, cx, y, cs, xs, T1, Y, Q>:
+def to_ck(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -y: Ch.Ex, -cs: FT.Cells(), -xs: Ctx.Terms(), -T0: Bk.Term, -T1: Bk.Term, e: {T0 == T1 : Bk.Term}, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>) -> P.ToCheck<c, w, m, cx, y, cs, xs, T1, Y, Q>:
   %e : P.ToCheck<c, w, m, cx, y, cs, xs, _, Y, Q>
   u
 
 # the type of t is asked, and then whether it fits
 def any(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.any{St.st(m), cx, t, y}, Q>:
   match u:
     case P.ToCheck{px, cv, py, so, back}:
       J.step(c, w, m, ok, Ch.Job.any{St.st(m), cx, t, y}, Q, J.JobIs.any{cx, t, y, cs, xs, T0, Y, {==}, J.Asks{px, pt, cv, py, so}, back})
 
 def any_row(
-  -k: Nat, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>, v: P.AnyRow<m, t>,
+  -k: Nat, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>, v: P.AnyRow<m, t>,
   h: @n: U32 -> @a: U32 -> @b: U32 -> @d: U32 -> {Ch.Job.any{St.st(m), cx, t, y} == Ch.Check.row(k, S.View{St.st(m), n, a, b, d}, cx, t, y) : Ch.Job}
 ) -> J.Stepped<c, w, m, Ch.Check.row(k, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match v:
@@ -59,7 +61,7 @@ def lab_is(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +nm: Mg.Nam
       R.back(c, so, cs, Bk.Term.Lab{nm}, Y, Bk.Term.Enu{ks}, r, R.lab(c, cs, nm, ks, h))
 
 def lab(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +j: U32,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +j: U32,
   u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), j)}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.is(Ch.Has.label(Ch.Got.want(St.st(m), y), j)), Q>:
   match u:
@@ -68,91 +70,91 @@ def lab(
         w2 => m2 => t => e => la => p => back(w2, m2, t, e, la, B.may_map(m2, Wt.Labeled<St.Ctx.ds(c), Y, Mg.Names.get(St.Ctx.N(c), j)>, J.Holds(c, cs, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), j)}, Y), p => lab_is(c, P.solid(c, ba), cs, Mg.Names.get(St.Ctx.N(c), j), Y, p), p)))
 
 def efq(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Efq{}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Efq{}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Efq.fun(Ch.Fun.of(St.st(m), y)), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Ma.efq(c, hc, ba, w, m, cx, cs, xs, Q, Ch.Fun.of(St.st(m), y), Ma.funned(c, ba, w, m, cx, y, cs, xs, Bk.Term.Efq{}, Y, Q, Ch.Fun.of(St.st(m), y), T.fun_of(c, w, m, ok, hc, ba, y, Y, py), P.ToCheck{px, cv, py, so, back}))
 
 def rfl(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Rfl{}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Rfl{}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rfl.eql(Ch.Eql.of(Ch.Got.want(St.st(m), y)), Ch.Cx.l(cx)), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Rw.rfl(c, hc, ba, w, m, cx, y, cs, xs, Y, Q, Ch.Eql.of(Ch.Got.want(St.st(m), y)), Wt.eql_want(c, w, m, Ch.Got.want(St.st(m), y), Y, Wt.want(c, w, m, ok, hc, ba, y, Y, py)), P.ToCheck{px, cv, py, so, back})
 
 def prj(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +a: U32, +V: Bk.Term, pa: St.Is(c, w, a, V), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Prj{V}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +a: U32, +V: Bk.Term, pa: St.Is(c, w, a, V), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Prj{V}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Prj.fun(Ch.Fun.of(St.st(m), y), cx, a), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Ma.prj(c, hc, ba, w, m, cx, cs, xs, Q, a, V, pa, Ch.Fun.of(St.st(m), y), Ma.funned(c, ba, w, m, cx, y, cs, xs, Bk.Term.Prj{V}, Y, Q, Ch.Fun.of(St.st(m), y), T.fun_of(c, w, m, ok, hc, ba, y, Y, py), P.ToCheck{px, cv, py, so, back}))
 
 def mat(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Mat{Ma.Nm(c, j), V, D}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +j: U32, +hj: Bo.True(Mg.Names.has(St.Ctx.N(c), j)), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Mat{Ma.Nm(c, j), V, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Mat.fun(Ch.Fun.of(St.st(m), y), j, cx, a, b), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Ma.mat(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, a, b, V, D, pa, pb, Ch.Fun.of(St.st(m), y), Ma.funned(c, ba, w, m, cx, y, cs, xs, Bk.Term.Mat{Ma.Nm(c, j), V, D}, Y, Q, Ch.Fun.of(St.st(m), y), T.fun_of(c, w, m, ok, hc, ba, y, Y, py), P.ToCheck{px, cv, py, so, back}))
 
 def lam(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +ro: X.Room(cx), +q: U32, +hq: B.IsQuan(q), +a: U32, +V: Bk.Term, pa: St.Is(c, w, a, V), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), V}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +ro: X.Room(cx), +q: U32, +hq: B.IsQuan(q), +a: U32, +V: Bk.Term, pa: St.Is(c, w, a, V), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), V}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Lam.fun(Ch.Fun.of(St.st(m), y), q, cx, a), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Lm.lam(c, hc, ba, w, m, cx, ro, y, cs, xs, Y, Q, q, hq, a, V, pa, Ch.Fun.of(St.st(m), y), T.fun_of(c, w, m, ok, hc, ba, y, Y, py), P.ToCheck{px, cv, py, so, back})
 
 def sig(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +ro: X.Room(cx), +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), V, D}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +ro: X.Room(cx), +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), V, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Sig.kind.got(Ch.Got.want(St.st(m), y), q, cx, a, b), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Sg.sig(c, hc, ba, w, m, cx, ro, y, cs, xs, Y, Q, q, hq, a, b, V, D, pa, pb, Ch.Got.want(St.st(m), y), Wt.want(c, w, m, ok, hc, ba, y, Y, py), P.ToCheck{px, cv, py, so, back})
 
 def tup(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), V, D}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), V, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.sig(Ch.Sig.of(Ch.Got.want(St.st(m), y)), q, cx, a, b), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Sg.tup(c, hc, ba, w, m, cx, y, cs, xs, Y, Q, q, hq, a, b, V, D, pa, pb, Ch.Sig.of(Ch.Got.want(St.st(m), y)), Wt.sig_want(c, w, m, Ch.Got.want(St.st(m), y), Y, Wt.want(c, w, m, ok, hc, ba, y, Y, py)), P.ToCheck{px, cv, py, so, back})
 
 def suc(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +n: U32, +b: U32, +V: Bk.Term, hn: {Mg.Row.b.ok(14n, n, V) == True{} : Bool}, pb: St.Is(c, w, b, V), u: P.ToCheck<c, w, m, cx, y, cs, xs, Mg.Made1(St.Ctx.N(c), 14n, 0, n, V), Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +n: U32, +b: U32, +V: Bk.Term, hn: Bo.True(Mg.Row.b.ok(14n, n, V)), pb: St.Is(c, w, b, V), u: P.ToCheck<c, w, m, cx, y, cs, xs, Mg.Made1(St.Ctx.N(c), 14n, 0, n, V), Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Suc.got(Ch.Got.want(St.st(m), y), cx, n, b), Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       Sc.suc(c, hc, ba, w, m, cx, y, cs, xs, Y, Q, n, b, V, hn, pb, Ch.Got.want(St.st(m), y), Wt.want(c, w, m, ok, hc, ba, y, Y, py), P.ToCheck{px, cv, py, so, back})
 
 def lett(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, ro: X.Roomy(cx), +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Let{Mg.Quan.of(q), V, D}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, ro: X.Roomy(cx), +q: U32, +hq: B.IsQuan(q), +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Let{Mg.Quan.of(q), V, D}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.let{St.st(m), cx, q, a, b, y}, Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       J.step(c, w, m, ok, Ch.Job.let{St.st(m), cx, q, a, b, y}, Q, J.JobIs.let{cx, q, a, b, y, cs, xs, V, D, Y, {==}, ro, px, hq, pa, pb, cv, py, so, back})
 
 def rwt(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, ro: X.Roomy(cx), +a: U32, +b: U32, +d: U32, +V: Bk.Term, +D: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), pd: St.Is(c, w, d, Z), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Rwt{V, D, Z}, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, ro: X.Roomy(cx), +a: U32, +b: U32, +d: U32, +V: Bk.Term, +D: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), pd: St.Is(c, w, d, Z), u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Rwt{V, D, Z}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.rwt{St.st(m), cx, a, b, d, y}, Q>:
   match u:
     case P.ToCheck{px, cv, +py, so, back}:
       J.step(c, w, m, ok, Ch.Job.rwt{St.st(m), cx, a, b, d, y}, Q, J.JobIs.rwt{cx, a, b, d, y, cs, xs, V, D, Z, Y, {==}, ro, px, pa, pb, pd, cv, py, so, back})
 
 def go_lab(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, v: Mg.View0<St.Ctx.N(c), t, 15n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, v: Mg.View0<St.Ctx.N(c), t, 15n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.is(Ch.Has.label(Ch.Got.want(St.st(m), y), S.Ref.at(t))), Q>:
   match v:
     case Mg.View0{_, eq, cu0}:
       lab(c, hc, ba, w, m, ok, cx, ro, y, cs, xs, Y, Q, S.Ref.at(t), to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(t))}, eq, Y, Q, u))
 
 def go_efq(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, v: Mg.View0<St.Ctx.N(c), t, 12n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, v: Mg.View0<St.Ctx.N(c), t, 12n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Efq.fun(Ch.Fun.of(St.st(m), y)), Q>:
   match v:
     case Mg.View0{_, eq, cu0}:
       efq(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Efq{}, eq, Y, Q, u))
 
 def go_rfl(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, v: Mg.View0<St.Ctx.N(c), t, 22n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, v: Mg.View0<St.Ctx.N(c), t, 22n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rfl.eql(Ch.Eql.of(Ch.Got.want(St.st(m), y)), Ch.Cx.l(cx)), Q>:
   match v:
     case Mg.View0{_, eq, cu0}:
@@ -162,7 +164,7 @@ def go_rfl(
 # -----------------
 
 def go_let(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 6n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 6n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(5n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
@@ -170,7 +172,7 @@ def go_let(
       lett(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, ro, S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Let{Mg.Quan.of(S.Quan.of(n)), V, D}, In.quan_eq(n, T0, q => Bk.Term.Let{q, V, D}, eq), Y, Q, u))
 
 def go_rwt(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row3<c, w, m, t, 7n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row3<c, w, m, t, 7n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(8n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row3{+n, +a, +b, +d, +V, +D, +Z, ev, pa, pb, pd, eq}:
@@ -178,7 +180,7 @@ def go_rwt(
       rwt(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, ro, a, b, d, V, D, Z, pa, pb, pd, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Rwt{V, D, Z}, eq, Y, Q, u))
 
 def go_lam(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row1<c, w, m, t, 9n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row1<c, w, m, t, 9n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(0n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row1{+n, +a, +b, +d, +V, ev, pa, eq}:
@@ -186,7 +188,7 @@ def go_lam(
       lam(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, X.room(cx, ro), S.Quan.of(n), T.quan_is(n), a, V, pa, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Lam{Mg.Quan.of(S.Quan.of(n)), V}, In.quan_eq(n, T0, q => Bk.Term.Lam{q, V}, eq), Y, Q, u))
 
 def go_prj(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row1<c, w, m, t, 10n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row1<c, w, m, t, 10n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(7n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row1{+n, +a, +b, +d, +V, ev, pa, eq}:
@@ -194,7 +196,7 @@ def go_prj(
       prj(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, a, V, pa, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Prj{V}, eq, Y, Q, u))
 
 def go_mat(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2b<c, w, m, t, 11n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2b<c, w, m, t, 11n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(1n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row2b{+n, +a, +b, +d, +V, +D, ev, pa, pb, ha, eq}:
@@ -202,7 +204,7 @@ def go_mat(
       mat(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, a, ha, b, d, V, D, pa, pb, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Mat{Ma.Nm(c, a), V, D}, eq, Y, Q, u))
 
 def go_tup(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 13n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 13n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(3n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
@@ -210,7 +212,7 @@ def go_tup(
       tup(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Tup{Mg.Quan.of(S.Quan.of(n)), V, D}, In.quan_eq(n, T0, q => Bk.Term.Tup{q, V, D}, eq), Y, Q, u))
 
 def go_suc(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row1b<c, w, m, t, 14n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row1b<c, w, m, t, 14n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(6n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row1b{+n, +a, +b, +d, +V, ev, pb, hn, eq}:
@@ -218,18 +220,18 @@ def go_suc(
       suc(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, a, b, V, hn, pb, to_ck(c, w, m, cx, y, cs, xs, T0, Mg.Made1(St.Ctx.N(c), 14n, 0, a, V), eq, Y, Q, u))
 
 def go_sig(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 18n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 18n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(9n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Check.row(9n, _, cx, t, y), Q>
       sig(c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, X.room(cx, ro), S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb, to_ck(c, w, m, cx, y, cs, xs, T0, Bk.Term.Sig{Mg.Quan.of(S.Quan.of(n)), V, D}, In.quan_eq(n, T0, q => Bk.Term.Sig{q, V, D}, eq), Y, Q, u))
 
-def node_var(-b: U32, h: {Bool.or(S.Ref.is(b, S.K.VAR()), S.Ref.is_free(b)) == True{} : Bool}) -> {Bool.or(S.Ref.is(b, S.K.VAR()), S.Ref.is_free(b)) == True{} : Bool}:
+def node_var(-b: U32, h: Bo.True(Bool.or(S.Ref.is(b, S.K.VAR()), S.Ref.is_free(b)))) -> Bo.True(Bool.or(S.Ref.is(b, S.K.VAR()), S.Ref.is_free(b))):
   h
 
 def apl_if(
-  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), +n: U32, +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), eq: {T0 == Bk.Term.App{Mg.Quan.of(n), V, D} : Bk.Term}, +eb: {S.Ref.is_node(t, b) == b0 : Bool},
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), +n: U32, +a: U32, +b: U32, +V: Bk.Term, +D: Bk.Term, pa: St.Is(c, w, a, V), pb: St.Is(c, w, b, D), eq: {T0 == Bk.Term.App{Mg.Quan.of(n), V, D} : Bk.Term}, +eb: {S.Ref.is_node(t, b) == b0 : Bool},
   u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Any.if(b0, St.st(m), cx, t, n, a, b, y), Q>:
   match b0:
@@ -239,7 +241,7 @@ def apl_if(
       any(c, hc, ba, w, m, ok, cx, ro, y, cs, xs, Y, Q, t, T0, pt, u)
 
 def go_apl(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 2n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, pt: St.Is(c, w, t, T0), r: T.Row2<c, w, m, t, 2n, T0>, u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.row(2n, S.Row.view(St.st(m), t), cx, t, y), Q>:
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
@@ -250,7 +252,7 @@ def go_apl(
 # ---------
 
 def go(
-  k: Nat, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, +ek: {Mg.Knd(t) == k : Nat}, +pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
+  k: Nat, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term, +ek: {Mg.Knd(t) == k : Nat}, +pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.go(KW.Check.old(k), St.st(m), t, cx, y), Q>:
   match k:
     case 0n:
@@ -318,8 +320,8 @@ def of_is(m: St.M, +c: Ch.Cx, t: U32, y: Ch.Ex) -> {Ch.Check.of(St.st(m), c, t, 
       {==}
 
 def step_if(
-  b: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -o: Bool, eb: {Bool.or(o, Ch.Cx.is_deep(cx)) == b : Bool}, ro: @h: {b == False{} : Bool} -> X.Roomy(cx),
-  +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
+  b: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, -o: Bool, eb: {Bool.or(o, Ch.Cx.is_deep(cx)) == b : Bool}, ro: @h: Bo.False(b) -> X.Roomy(cx),
+  +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   +pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.if(b, St.st(m), cx, t, y), Q>:
   match b:
@@ -330,7 +332,7 @@ def step_if(
       go(U32.to_nat(S.Ref.kind(t)), c, hc, ba, w, m, ok, cx, ro({==}), y, cs, xs, Y, Q, t, T0, {==}, pt, u)
 
 def step.at(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   +pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>, -r: S.St & Bool, k: Sl.Ticked<c, w, m, r>
 ) -> J.Stepped<c, w, m, Of(r, cx, t, y), Q>:
   match k:
@@ -340,7 +342,7 @@ def step.at(
         step_if(Bool.or(b, Ch.Cx.is_deep(cx)), c, hc, ba, w, m2, ok, cx, b, {==}, h => P.not_deep(b, cx, h), y, cs, xs, Y, Q, t, T0, pt, P.check_later(c, w, m, w, m2, la, cx, y, cs, xs, T0, Y, Q, u)))
 
 def step(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
   +pt: St.Is(c, w, t, T0), u: P.ToCheck<c, w, m, cx, y, cs, xs, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Check.of(St.st(m), cx, t, y), Q>:
   %Equal.sym(Ch.Job, Ch.Check.of(St.st(m), cx, t, y), Of(S.St.tick(St.st(m)), cx, t, y), of_is(m, cx, t, y)) : J.Stepped<c, w, m, _, Q>

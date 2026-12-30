@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bop
 import ../../../Shared/shared.bend as Sd
 import ../../../Theory/impl.bend as Th
 import ../../../Shared/proofs/kit.bend as K
@@ -30,7 +31,7 @@ def Hard(q: D.Question, a: V.Ask) -> Type:
     case V.Ask.open{at, tag}: Sigma<Sl.Tag.Hard(at, tag), _ => {D.tag(q, at) == tag : Contract.Tag}>
     case _: Unit
 
-def hard_tag(at: D.Position, tag: Contract.Tag, h: Ctx.Is(V.Tag.is_hard(at, tag))) -> Sl.Tag.Hard(at, tag):
+def hard_tag(at: D.Position, tag: Contract.Tag, h: Bop.True(V.Tag.is_hard(at, tag))) -> Sl.Tag.Hard(at, tag):
   match at tag:
     case D.Position{k, D.Claim.Proven{}} Contract.Break{}: Unit{}
     case D.Position{k, D.Claim.Proven{}} Contract.Obey{}: K.ff(Empty, h)
@@ -73,35 +74,26 @@ def hard_asked(asked: List<&2, D.Asked>, +q: D.Question) -> Hard(q, V.Asked.ask(
 # --------------------------------------
 
 def Short(k: Ctx.Name(), n: Nat) -> Data:
-  Ctx.Is(Nat.is_le(List.length(&2, Word(8n), k), n))
-
-def and_no(a: Bool, -b: Bool, h: {b == False{} : Bool}) -> {Bool.and(a, b) == False{} : Bool}:
-  match a:
-    case True{}: h
-    case False{}: {==}
-
-def and_left(-a: Bool, -b: Bool, h: {a == False{} : Bool}) -> {Bool.and(a, b) == False{} : Bool}:
-  %Equal.sym(Bool, a, False{}, h) : {Bool.and(_, b) == False{} : Bool}
-  {==}
+  Bop.True(Nat.is_le(List.length(&2, Word(8n), k), n))
 
 def of_len(n: Nat) -> {List.length(&2, Word(8n), V.Name.of(n)) == n : Nat}:
   match n:
     case 0n: {==}
     case 1n++m: Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Word(8n), V.Name.of(m)), m, of_len(m))
 
-def le_succ_no(n: Nat, h: {Nat.is_le(1n+n, n) == True{} : Bool}) -> {True{} == False{} : Bool}:
+def le_succ_no(n: Nat, h: Bop.True(Nat.is_le(1n+n, n))) -> Bop.False(True{}):
   match n:
     case 0n: Equal.sym(Bool, False{}, True{}, h)
     case 1n+m: le_succ_no(m, h)
 
-def long_go(b: Bool, +k: Ctx.Name(), +n: Nat, h: Short(k, n), eb: {Sd.Name.is_eq(k, V.Name.of(1n+n)) == b : Bool}) -> {b == False{} : Bool}:
+def long_go(b: Bool, +k: Ctx.Name(), +n: Nat, h: Short(k, n), eb: {Sd.Name.is_eq(k, V.Name.of(1n+n)) == b : Bool}) -> Bop.False(b):
   match b:
     case False{}: {==}
     case True{}:
-      +h1 = {(%Np.name.eq(k, V.Name.of(1n+n), eb) : Short(_, n); h) : {Nat.is_le(List.length(&2, Word(8n), V.Name.of(1n+n)), n) == True{} : Bool}}
-      le_succ_no(n, (%of_len(1n+n) : {Nat.is_le(_, n) == True{} : Bool}; h1))
+      +h1 = {(%Np.name.eq(k, V.Name.of(1n+n), eb) : Short(_, n); h) : Bop.True(Nat.is_le(List.length(&2, Word(8n), V.Name.of(1n+n)), n))}
+      le_succ_no(n, (%of_len(1n+n) : Bop.True(Nat.is_le(_, n)); h1))
 
-def long_other(+k: Ctx.Name(), +n: Nat, h: Short(k, n)) -> {Sd.Name.is_eq(k, V.Name.of(1n+n)) == False{} : Bool}:
+def long_other(+k: Ctx.Name(), +n: Nat, h: Short(k, n)) -> Bop.False(Sd.Name.is_eq(k, V.Name.of(1n+n))):
   long_go(Sd.Name.is_eq(k, V.Name.of(1n+n)), k, n, h, {==})
 
 def longer_own(k: Ctx.Name(), n: Nat) -> Short(k, V.Name.longer(k, n)):
@@ -111,26 +103,26 @@ def longer_own(k: Ctx.Name(), n: Nat) -> Short(k, V.Name.longer(k, n)):
     case Con{_, rest} 0n: longer_own(rest, 0n)
     case Con{_, rest} 1n+m: longer_own(rest, m)
 
-def longer_rest(k: Ctx.Name(), n: Nat, +m: Nat, h: Ctx.Is(Nat.is_le(m, n))) -> Ctx.Is(Nat.is_le(m, V.Name.longer(k, n))):
+def longer_rest(k: Ctx.Name(), n: Nat, +m: Nat, h: Bop.True(Nat.is_le(m, n))) -> Bop.True(Nat.is_le(m, V.Name.longer(k, n))):
   match k n m:
     case Nil{} n m: h
     case Con{_, rest} 0n 0n: {==}
-    case Con{c, rest} 0n 1n+m: K.ff(Ctx.Is(Nat.is_le(1n+m, V.Name.longer(Con{c, rest}, 0n))), h)
+    case Con{c, rest} 0n 1n+m: K.ff(Bop.True(Nat.is_le(1n+m, V.Name.longer(Con{c, rest}, 0n))), h)
     case Con{_, rest} 1n+n 0n: {==}
     case Con{_, rest} 1n+n 1n+m: longer_rest(rest, n, m, h)
 
-def not_at(b: Bool, -t: Contract.Tag, -more: Contract.Tag, -r: Contract.Tag, e: {b == False{} : Bool}, h: {more == r : Contract.Tag}) -> {D.Asked.tag.if(b, t, more) == r : Contract.Tag}:
+def not_at(b: Bool, -t: Contract.Tag, -more: Contract.Tag, -r: Contract.Tag, e: Bop.False(b), h: {more == r : Contract.Tag}) -> {D.Asked.tag.if(b, t, more) == r : Contract.Tag}:
   match b:
     case True{}: K.ft({t == r : Contract.Tag}, e)
     case False{}: h
 
-def tag_rest(asked: List<&2, D.Asked>, +n: Nat, +r: Contract.Tag, +h: Ctx.Is(Nat.is_le(V.Asked.longest(asked), n))) -> {D.Asked.tag(asked, D.Position{V.Name.of(1n+n), D.Claim.True{}}, r) == r : Contract.Tag}:
+def tag_rest(asked: List<&2, D.Asked>, +n: Nat, +r: Contract.Tag, +h: Bop.True(Nat.is_le(V.Asked.longest(asked), n))) -> {D.Asked.tag(asked, D.Position{V.Name.of(1n+n), D.Claim.True{}}, r) == r : Contract.Tag}:
   match asked:
     case Nil{}: {==}
     case Con{D.Asked{D.Position{+k, +c}, +t}, +rest}:
       +m = V.Asked.longest(rest)
       +l = V.Name.longer(k, m)
-      not_at(D.Position.is_eq(D.Position{k, c}, D.Position{V.Name.of(1n+n), D.Claim.True{}}), t, D.Asked.tag(rest, D.Position{V.Name.of(1n+n), D.Claim.True{}}, r), r, and_left(Sd.Name.is_eq(k, V.Name.of(1n+n)), D.Claim.is_eq(c, D.Claim.True{}), long_other(k, n, K.le.trans(List.length(&2, Word(8n), k), l, n, longer_own(k, m), h))), tag_rest(rest, n, r, K.le.trans(m, l, n, longer_rest(k, m, m, K.le.refl(m)), h)))
+      not_at(D.Position.is_eq(D.Position{k, c}, D.Position{V.Name.of(1n+n), D.Claim.True{}}), t, D.Asked.tag(rest, D.Position{V.Name.of(1n+n), D.Claim.True{}}, r), r, Bop.and.f.l(Sd.Name.is_eq(k, V.Name.of(1n+n)), D.Claim.is_eq(c, D.Claim.True{}), long_other(k, n, K.le.trans(List.length(&2, Word(8n), k), l, n, longer_own(k, m), h))), tag_rest(rest, n, r, K.le.trans(m, l, n, longer_rest(k, m, m, K.le.refl(m)), h)))
 
 def hard_rest(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, rest: Contract.Tag) -> Hard(D.Question{asked, rest}, V.Ask.rest(m, asked, rest)):
   match m rest:
@@ -139,7 +131,7 @@ def hard_rest(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, rest: Contrac
     case None{} Contract.Obey{}: Tuple{Unit{}, tag_rest(asked, V.Asked.longest(asked), Contract.Obey{}, K.le.refl(V.Asked.longest(asked)))}
     case None{} Contract.Break{}: Tuple{Unit{}, tag_rest(asked, V.Asked.longest(asked), Contract.Break{}, K.le.refl(V.Asked.longest(asked)))}
 
-def hard(q: D.Question, +names: Nm.Trie<Bool>) -> Hard(q, V.Question.ask(q, names)):
+def hard(q: D.Question, +names: Ctx.Marks()) -> Hard(q, V.Question.ask(q, names)):
   match q:
     case D.Question{+asked, rest}: hard_rest(V.Asked.bad(asked, names), asked, rest)
 
@@ -147,7 +139,7 @@ def hard(q: D.Question, +names: Nm.Trie<Bool>) -> Hard(q, V.Question.ask(q, name
 # ----------------------------------
 
 type Missing<-asked: List<&2, D.Asked>, -book: H.Defs(), -m: V.Misnamed> is Data:
-  Missing{k: Ctx.Name(), em: {V.Misnamed{False{}, k} == m : V.Misnamed}, hq: Ctx.Is(Th.Names.has(Sl.Asked.names(asked), k)), hb: {Th.Names.has(Sl.Defs.names(book), k) == False{} : Bool}}
+  Missing{k: Ctx.Name(), em: {V.Misnamed{False{}, k} == m : V.Misnamed}, hq: Bop.True(Th.Names.has(Sl.Asked.names(asked), k)), hb: Bop.False(Th.Names.has(Sl.Defs.names(book), k))}
 
 def some_of(m: Maybe<&2, V.Misnamed>, d: V.Misnamed) -> V.Misnamed:
   match m:
@@ -156,13 +148,13 @@ def some_of(m: Maybe<&2, V.Misnamed>, d: V.Misnamed) -> V.Misnamed:
 
 def missing_next(-p: D.Asked, +k: Ctx.Name(), +rest: List<&2, D.Asked>, -book: H.Defs(), -m: V.Misnamed, en: {Sl.Asked.names(Con{p, rest}) == Con{k, Sl.Asked.names(rest)} : Ctx.Names()}, x: Missing<rest, book, m>) -> Missing<Con{p, rest}, book, m>:
   match x:
-    case Missing{+j, em, hq, hb}: Missing{j, em, (%Equal.sym(Ctx.Names(), Sl.Asked.names(Con{p, rest}), Con{k, Sl.Asked.names(rest)}, en) : Ctx.Is(Th.Names.has(_, j)); F.or_r(Sd.Name.is_eq(k, j), Th.Names.has(Sl.Asked.names(rest), j), hq)), hb}
+    case Missing{+j, em, hq, hb}: Missing{j, em, (%Equal.sym(Ctx.Names(), Sl.Asked.names(Con{p, rest}), Con{k, Sl.Asked.names(rest)}, en) : Bop.True(Th.Names.has(_, j)); Bop.or.r(Sd.Name.is_eq(k, j), Th.Names.has(Sl.Asked.names(rest), j), hq)), hb}
 
 def missing_if(x: Maybe<&2, Bool>, +book: H.Defs(), +k: Ctx.Name(), +c: D.Claim, +t: Contract.Tag, +rest: List<&2, D.Asked>, +m: V.Misnamed, ex: {Nm.Trie.get(Bool, k, H.Known(book)) == x : Maybe<&2, Bool>}, e: {V.Name.missing(x, k, V.Asked.bad(rest, H.Known(book))) == Some{m} : Maybe<&2, V.Misnamed>}, go: {V.Asked.bad(rest, H.Known(book)) == Some{m} : Maybe<&2, V.Misnamed>} -> Missing<rest, book, m>) -> Missing<Con{D.Asked{D.Position{k, c}, t}, rest}, book, m>:
   match x:
     case Some{_}: missing_next(D.Asked{D.Position{k, c}, t}, k, rest, book, m, {==}, go(e))
     case None{}:
-      Missing{k, Equal.cong(Maybe<&2, V.Misnamed>, V.Misnamed, y => some_of(y, m), Some{V.Misnamed{False{}, k}}, Some{m}, e), F.or_l(Sd.Name.is_eq(k, k), Th.Names.has(Sl.Asked.names(rest), k), Np.name.refl(k)),
+      Missing{k, Equal.cong(Maybe<&2, V.Misnamed>, V.Misnamed, y => some_of(y, m), Some{V.Misnamed{False{}, k}}, Some{m}, e), Bop.or.l(Sd.Name.is_eq(k, k), Th.Names.has(Sl.Asked.names(rest), k), Np.name.refl(k)),
         H.none_there(book, k, (%H.counted(book, k) : {_ == None{} : Maybe<&2, Bool>}; ex))}
 
 def missing(asked: List<&2, D.Asked>, +book: H.Defs(), +m: V.Misnamed, e: {V.Asked.bad(asked, H.Known(book)) == Some{m} : Maybe<&2, V.Misnamed>}) -> Missing<asked, book, m>:
@@ -232,7 +224,7 @@ def In(ks: Ctx.Names(), js: Ctx.Names()) -> Data:
   O.In(ks, js)
 
 def in_two(ks: Ctx.Names(), +k: Ctx.Name(), +js: Ctx.Names(), +h: In(ks, js)) -> In(Con{k, ks}, Con{k, js}):
-  K.and.i(Th.Names.has(Con{k, js}, k), Th.Names.within(ks, Con{k, js}), F.or_l(Sd.Name.is_eq(k, k), Th.Names.has(js, k), Np.name.refl(k)), O.in_more(ks, js, k, h))
+  K.and.i(Th.Names.has(Con{k, js}, k), Th.Names.within(ks, Con{k, js}), Bop.or.l(Sd.Name.is_eq(k, k), Th.Names.has(js, k), Np.name.refl(k)), O.in_more(ks, js, k, h))
 
 def in_put(b: Bool, +k: Ctx.Name(), +more: Ctx.Names(), +js: Ctx.Names(), h: In(more, js)) -> In(F.Names.put(b, k, more), Con{k, js}):
   match b:
@@ -265,11 +257,11 @@ def rest_in(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.Tag
     case None{} Contract.Break{}: F.not_goals(In(ks, Sl.Asked.names(asked)), V.Ask.open{V.Asked.other(asked), Contract.Break{}}, ks, e, {==})
 
 # the names of the goals are names of the question
-def names_in(q: D.Question, +names: Nm.Trie<Bool>, +ks: Ctx.Names(), e: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}) -> In(ks, Sl.Question.names(q)):
+def names_in(q: D.Question, +names: Ctx.Marks(), +ks: Ctx.Names(), e: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}) -> In(ks, Sl.Question.names(q)):
   match q:
     case D.Question{+asked, r}: rest_in(V.Asked.bad(asked, names), asked, r, ks, e)
 
-def known_in(asked: List<&2, D.Asked>, +js: Ctx.Names(), +h: {Sl.Asked.Known(asked, js) == True{} : Bool}) -> In(Sl.Asked.names(asked), js):
+def known_in(asked: List<&2, D.Asked>, +js: Ctx.Names(), +h: Bop.True(Sl.Asked.Known(asked, js))) -> In(Sl.Asked.names(asked), js):
   match asked:
     case Nil{}: {==}
     case Con{D.Asked{D.Position{+k, _}, _}, +rest}: K.and.i(Th.Names.has(js, k), Th.Names.within(Sl.Asked.names(rest), js), K.and.l(Th.Names.has(js, k), Sl.Asked.Known(rest, js), h), known_in(rest, js, K.and.r(Th.Names.has(js, k), Sl.Asked.Known(rest, js), h)))

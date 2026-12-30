@@ -14,11 +14,8 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/gc_does.bend as D
-import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_state.bend as As
-import ../../Runtime/proofs/arr_els.bend as Ae
-import ../../Runtime/proofs/arr_tree.bend as At
 import ../../Runtime/proofs/arr_shape.bend as Ash
 import ../../Runtime/proofs/arr_write.bend as Aw
 import ../../Runtime/proofs/arr_fast.bend as Aq
@@ -28,8 +25,6 @@ import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
 import ./sim_make.bend as Sm
-import ./sim_flat.bend as Sf
-import ./sim_node.bend as Nd
 import ./rt_kit.bend as Rk
 import ./rt_list.bend as Rl
 import ./walk_val.bend as W
@@ -37,8 +32,6 @@ import ./walk_flow.bend as Wf
 import ./walk_tree.bend as Wt
 import ./walk_test.bend as Wx
 import ./walk_fast.bend as Fa
-import ./walk_runs.bend as Rn
-import ./walk_row.bend as Rw
 import ./tree_spec.bend as Ts
 import ./tree_num.bend as Tn
 import ./tree_view.bend as Tv
@@ -74,23 +67,18 @@ def nil.not(u: U32) -> {Nt.Test.run(Nt.Test.nil{}, Ts.Wu(u), Nt.Wd.none{}) == So
 # The index
 # ---------
 
-def double.le(+a: Nat, +b: Nat, +le: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), Nu.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
-  %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Nu.double.add(b)) : {Nat.is_le(Nat.add(a, a), _) == True{} : Bool}
-  L.lin([a, b], L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], (le, (le, Unit{})), {==})
-
 def and.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.is_le(Word.to_nat(n, Word.and(n, a, b)), Word.to_nat(n, b)) == True{} : Bool}:
   match n a b:
     case 0n WNil{} WNil{}:
       {==}
     case 1n+(+p) WCon{True{}, +s} WCon{True{}, +t}:
-      K.le.both(Nat.double(Word.to_nat(p, Word.and(p, s, t))), Nat.double(Word.to_nat(p, t)), double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t)))
+      K.le.both(Nat.double(Word.to_nat(p, Word.and(p, s, t))), Nat.double(Word.to_nat(p, t)), K.double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t)))
     case 1n+(+p) WCon{True{}, +s} WCon{False{}, +t}:
-      double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t))
+      K.double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t))
     case 1n+(+p) WCon{False{}, +s} WCon{False{}, +t}:
-      double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t))
+      K.double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t))
     case 1n+(+p) WCon{False{}, +s} WCon{True{}, +t}:
-      K.le.succ(Nat.double(Word.to_nat(p, Word.and(p, s, t))), Nat.double(Word.to_nat(p, t)), double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t)))
+      K.le.succ(Nat.double(Word.to_nat(p, Word.and(p, s, t))), Nat.double(Word.to_nat(p, t)), K.double.le(Word.to_nat(p, Word.and(p, s, t)), Word.to_nat(p, t), and.nat(p, s, t)))
 
 def and.le(a: U32, b: U32) -> {Nat.is_le(U32.to_nat(U32.and(a, b)), U32.to_nat(b)) == True{} : Bool}:
   match a b:
@@ -101,19 +89,12 @@ def and.le(a: U32, b: U32) -> {Nat.is_le(U32.to_nat(U32.and(a, b)), U32.to_nat(b
 def At(+b: U32, +u: U32) -> U32:
   U32.and(b, U32.sub(u, 1))
 
-def sub.none(p: Nat) -> {Nat.sub(p, 0n) == p : Nat}:
-  match p:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def less.one(n: Nat, some: {Nat.is_le(1n, n) == True{} : Bool}) -> {Nat.is_lt(Nat.sub(n, 1n), n) == True{} : Bool}:
   match n some:
     case 0n no:
       K.ff({Nat.is_lt(Nat.sub(0n, 1n), 0n) == True{} : Bool}, no)
     case 1n+(+p) _:
-      (%Equal.sym(Nat, Nat.sub(1n+p, 1n), p, sub.none(p)) : {Nat.is_lt(_, 1n+p) == True{} : Bool}; K.le.lt(p, 1n+p, K.le.refl(1n+p)))
+      (%Equal.sym(Nat, Nat.sub(1n+p, 1n), p, K.sub.zero(p)) : {Nat.is_lt(_, 1n+p) == True{} : Bool}; K.le.lt(p, 1n+p, K.le.refl(1n+p)))
 
 # the index is in the array
 def at.lt(+b: U32, +n: Nat, +f: W.Fits(n), +some: {Nat.is_le(1n, n) == True{} : Bool}) -> Tn.Lt(U32.to_nat(At(b, U.U(n))), n):
@@ -146,7 +127,7 @@ def if.same(o: Maybe<&2, Fl.Val>) -> {Fl.Val.if(o, o) == o : Maybe<&2, Fl.Val>}:
 # --------
 
 # with enough steps, Rt.tree.size gives the size
-def sized.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +n: Nat, +big: Gc.Le(32n, n), +r: Nt.Res, s: Tz.Said(31n, 0n, Fl.Val.depth(v), h, n, r)) -> {r == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}:
+def sized.of(+h: Ss.Here, +v: Fl.Val, +n: Nat, +big: Gc.Le(32n, n), +r: Nt.Res, s: Tz.Said(31n, 0n, Fl.Val.depth(v), h, n, r)) -> {r == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}:
   match s:
     case Inl{Tuple{_, l}}:
       K.ff({r == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}, L.lin([n], L.C{1n}, L.C{0n}, [L.F{L.C{32n}, L.V{0n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.C{32n}}], (big, (K.lt.le(n, 32n, l), Unit{})), {==}))
@@ -155,7 +136,7 @@ def sized.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +n: Nat, +big: Gc.Le(32n, n), 
 
 def sized(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +v: Fl.Val, +fv: Tk.Fine(v), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +n: Nat, +big: Gc.Le(32n, n)) ->
   {Ss.Helper.run(x, n, Sl.Rt.tree.size(), [w, Ts.Wu(1)], h) == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}:
-  sized.of(x, h, v, n, big, Ss.Helper.run(x, n, Sl.Rt.tree.size(), [w, Ts.Wu(1)], h), Tz.walk(31n, x, fine, h, live, 0n, {==}, v, w, n, fv, holds))
+  sized.of(h, v, n, big, Ss.Helper.run(x, n, Sl.Rt.tree.size(), [w, Ts.Wu(1)], h), Tz.walk(31n, x, fine, h, live, 0n, {==}, v, w, n, fv, holds))
 
 def Sized.rest(+l: Nat, c: Nt.Ins) -> Nt.Ins:
   Rt.If1(Nt.Test.nil{}, Rt.L(l), Tu.None.code(), c)
@@ -420,7 +401,7 @@ def write.sized(m: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.
         write.go(x, fine, h, v, w, y, uy, given, b, u, (%e : Term(y, Read(_, v, b)); t)))
 
 # the write in a flat array
-def flat.term(+y: Fl.Val, +v: Fl.Val, +k: Nat, +u: U32, +b: U32, +i: Nat, +o: Fl.Val, e: {Fl.Val.size(v) == Some{Fl.Val.u32{u}} : Maybe<&2, Fl.Val>}, f: {U32.to_nat(u) == W.Size(k) : Nat}, g: {Fl.Val.look(v, W.Size(k), U32.to_nat(At(b, u))) == Some{o} : Maybe<&2, Fl.Val>}, t: Term(y, Read(Fl.Val.size(v), v, b))) -> Ss.T(Fl.Val.is_term(y)):
+def flat.term(+y: Fl.Val, +v: Fl.Val, +k: Nat, +u: U32, +b: U32, +o: Fl.Val, e: {Fl.Val.size(v) == Some{Fl.Val.u32{u}} : Maybe<&2, Fl.Val>}, f: {U32.to_nat(u) == W.Size(k) : Nat}, g: {Fl.Val.look(v, W.Size(k), U32.to_nat(At(b, u))) == Some{o} : Maybe<&2, Fl.Val>}, t: Term(y, Read(Fl.Val.size(v), v, b))) -> Ss.T(Fl.Val.is_term(y)):
   term.of(Fl.Val.is_term(y),
     (%g : Term(y, _); %f : Term(y, Fl.Val.look(v, _, U32.to_nat(At(b, u)))); term.if(y, Fl.Val.look(v, U32.to_nat(u), U32.to_nat(At(b, u))), (%e : Term(y, Read(_, v, b)); t))))
 
@@ -445,7 +426,7 @@ def write.flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: N
       +v1 = W.Tr.val(t)
       +o = Fl.Val.write(v1, W.Size(k), i, y)
       +hit = {(%Equal.sym(Fl.Val, v, v1, ea) : {Fl.Val.look(_, W.Size(k), i) == Some{W.Tr.at(k, t, i)} : Maybe<&2, Fl.Val>}; Lk.look.hit(k, t, ist, i, lt)) : {Fl.Val.look(v, W.Size(k), i) == Some{W.Tr.at(k, t, i)} : Maybe<&2, Fl.Val>}}
-      +fy = {(flat.term(y, v, k, u, b, i, W.Tr.at(k, t, i), Tv.size.flat(v, ds, p, s, k, sh, es, t, op), Fa.to.fits(W.Size(k), fk), hit, t0), given.fy(x, h, v, w, y, uy, given)) : Tk.Fine(y)}
+      +fy = {(flat.term(y, v, k, u, b, W.Tr.at(k, t, i), Tv.size.flat(v, ds, p, s, k, sh, es, t, op), Fa.to.fits(W.Size(k), fk), hit, t0), given.fy(x, h, v, w, y, uy, given)) : Tk.Fine(y)}
       +ok = {ok.job(x, h, v, w, y, uy, W.Size(k), fk, i, Dou.fits.u32(At(b, u)), live, Jb.room.le(h, 133n, 141n, {==}, room), fv, holds, fy, holdsy) : Jb.Ok(x, Tp.Job(h, v, w, W.Size(k), i, y, uy, Tp.Less(Tu.Most(x))))}
       +ok1 = {(%ea : Jb.Ok(x, Tp.Job(h, _, w, W.Size(k), i, y, uy, Tp.Less(Tu.Most(x)))); ok) : Jb.Ok(x, Tp.Job(h, v1, w, W.Size(k), i, y, uy, Tp.Less(Tu.Most(x))))}
       +ok2 = {(%ew : Jb.Ok(x, Tp.Job(h, v1, _, W.Size(k), i, y, uy, Tp.Less(Tu.Most(x)))); ok1) : Jb.Ok(x, Tp.Job(h, v1, w1, W.Size(k), i, y, uy, Tp.Less(Tu.Most(x))))}

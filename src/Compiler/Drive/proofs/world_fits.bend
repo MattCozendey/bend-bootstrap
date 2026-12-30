@@ -5,6 +5,7 @@
 # is compared as a whole.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Flow/impl.bend as Fl
 import ../../Naive/proofs/kit.bend as K
 import ../impl.bend as Dr
@@ -214,23 +215,6 @@ def world.find(w: Dr.World, +h: Dr.Tpl, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w,
             case Tuple{fst1, snd1}:
               memos.find(ms, Dr.Tpl.hash(h), Dr.Tpl.hash(h), Dr.Read.first(), h, td, fst1)
 
-def nat.same.g1(
-  +n: Nat,
-  +x: Cmp,
-  +hx: {x == Nat.cmp(n, n) : Cmp}) ->
-  {Cmp.is_eq(x) == True{} : Bool}:
-  match n:
-    case 0n:
-      %Equal.sym(Cmp, x, EQ{}, hx) :
-        {Cmp.is_eq(_) == True{} : Bool}
-      {==}
-    case 1n+np:
-      nat.same.g1(np, x, hx)
-
-def nat.same(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
-  +n = n
-  nat.same.g1(n, Nat.cmp(n, n), {==})
-
 # w gets the block u of the template h
 def new.of(+u: Nat, +ms: Dr.Memos, +td: List<&2, Dr.Todo>, +z: Nat, +pl: Maybe<&2, Nat>, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, +d: R.True(W.Todos.go_down(Con{Dr.Todo{u, h}, td}, 1n+u, lo)), +e: {W.Todos.find(Con{Dr.Todo{u, h}, td}, u) == Some{h} : Maybe<&2, Dr.Tpl>},
   m: W.Memos.fit(ms, td), p: W.Plain.fits(pl, td, t)) -> Placed.fits(Dr.World.new(Dr.World{u, ms, td, z, pl}, h), h, t, lo, Dr.World{u, ms, td, z, pl}):
@@ -241,8 +225,8 @@ def world.new(w: Dr.World, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, f: W.World.fits(w, 
     case Dr.World{+u, +ms, +td, +z, +pl}:
       (d, q) = f
       (m, p) = q
-      new.of(u, ms, td, z, pl, h, t, lo, K.and.i(Nat.is_eq(u, u), W.Todos.go_down(td, u, lo), nat.same(u), d),
-        (%Equal.sym(Bool, Nat.is_eq(u, u), True{}, nat.same(u)) : {W.Todos.find.if(_, h, y => W.Todos.find(td, u)) == Some{h} : Maybe<&2, Dr.Tpl>}; {==}), m, p)
+      new.of(u, ms, td, z, pl, h, t, lo, K.and.i(Nat.is_eq(u, u), W.Todos.go_down(td, u, lo), Kt.eq.refl(u), d),
+        (%Equal.sym(Bool, Nat.is_eq(u, u), True{}, Kt.eq.refl(u)) : {W.Todos.find.if(_, h, y => W.Todos.find(td, u)) == Some{h} : Maybe<&2, Dr.Tpl>}; {==}), m, p)
 
 def place.of(i: Dr.Hit, +w: Dr.World, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, f: W.World.fits(w, t, lo), k: Hit.fits(i, W.World.todos(w), h)) -> Placed.fits(Dr.World.place.of(i, w, h), h, t, lo, w):
   match i:

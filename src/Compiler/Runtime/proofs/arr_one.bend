@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
@@ -19,15 +20,11 @@ import ./arr_els.bend as Ae
 import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
-import ./arr_push.bend as Au
 import ./arr_dir.bend as Ad
 import ./arr_num.bend as An
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
 
-import ./gc_num.bend as Gn
-import ../../../Shared/proofs/half.bend as H
-import ./arr_tree.bend as At
 import ./arr_ver.bend as Av
 import ./arr_set.bend as As2
 
@@ -63,21 +60,21 @@ def row.con(+w: Nt.Wd, +v: Nt.Wd, +xs: List<&2, Nt.Wd>, +ys: List<&2, Nt.Wd>, a:
   %b : {Con{w, xs} == Con{w, _} : List<&2, Nt.Wd>}
   {==}
 
-def row.same(w: List<&2, Nt.Wd>, v: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: Nat, e: {List.length(&2, Nt.Wd, w) == List.length(&2, Nt.Wd, v) : Nat}, h: A.Row.in(w, ws, a), g: A.Row.in(v, ws, a)) -> {w == v : List<&2, Nt.Wd>}:
+def row.same(w: List<&2, Nt.Wd>, v: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: Nat, e: {Nv.Wds.length(w) == Nv.Wds.length(v) : Nat}, h: A.Row.in(w, ws, a), g: A.Row.in(v, ws, a)) -> {w == v : List<&2, Nt.Wd>}:
   match w v h g:
     case Nil{} Nil{} _ _:
       {==}
     case Nil{} Con{+x, +r} _ _:
-      K.zero.succ({Nil{} == Con{x, r} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), e)
+      K.zero.succ({Nil{} == Con{x, r} : List<&2, Nt.Wd>}, Nv.Wds.length(r), e)
     case Con{+x, +r} Nil{} _ _:
-      K.zero.succ({Con{x, r} == Nil{} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, r), 0n, e))
+      K.zero.succ({Con{x, r} == Nil{} : List<&2, Nt.Wd>}, Nv.Wds.length(r), Equal.sym(Nat, 1n+Nv.Wds.length(r), 0n, e))
     case Con{+x, +xs} Con{+y, +ys} Tuple{h1, h2} Tuple{g1, g2}:
-      row.con(x, y, xs, ys, is.same(ws, a, a, x, y, {==}, h1, g1), row.same(xs, ys, ws, 1n+a, K.succ.inj(List.length(&2, Nt.Wd, xs), List.length(&2, Nt.Wd, ys), e), h2, g2))
+      row.con(x, y, xs, ys, is.same(ws, a, a, x, y, {==}, h1, g1), row.same(xs, ys, ws, 1n+a, K.succ.inj(Nv.Wds.length(xs), Nv.Wds.length(ys), e), h2, g2))
 
 def row.is(+r: Nat, +w: List<&2, Nt.Wd>, +v: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: Nat, +b: Nat, e: {a == b : Nat}, fw: A.Row.is(r, w), fv: A.Row.is(r, v), h: A.Row.in(w, ws, a), g: A.Row.in(v, ws, b)) -> {w == v : List<&2, Nt.Wd>}:
   (lw, _) = fw
   (lv, _) = fv
-  row.same(w, v, ws, a, Equal.trans(Nat, List.length(&2, Nt.Wd, w), r, List.length(&2, Nt.Wd, v), lw, Equal.sym(Nat, List.length(&2, Nt.Wd, v), r, lv)), h, (%Equal.sym(Nat, a, b, e) : A.Row.in(v, ws, _); g))
+  row.same(w, v, ws, a, Equal.trans(Nat, Nv.Wds.length(w), r, Nv.Wds.length(v), lw, Equal.sym(Nat, Nv.Wds.length(v), r, lv)), h, (%Equal.sym(Nat, a, b, e) : A.Row.in(v, ws, _); g))
 
 def els.same(+r: Nat, es: List<&2, A.Row()>, fs: List<&2, A.Row()>, +ws: List<&2, Nt.Wd>, +a: Nat, e: {A.Els.len(es) == A.Els.len(fs) : Nat}, fe: A.Els.fine(r, es), ff: A.Els.fine(r, fs), h: A.Els.in(r, es, ws, a), g: A.Els.in(r, fs, ws, a)) -> {es == fs : List<&2, A.Row()>}:
   match es fs fe ff h g:
@@ -144,7 +141,7 @@ def ent.same(e: A.Ent, f: A.Ent, +ws: List<&2, Nt.Wd>, +q: Nat, h: Ent.at(e, ws,
       +s = {is.same(ws, q, q, A.Sh.wd(t, b), A.Sh.wd(u, c), {==}, h1, g1) : {A.Sh.wd(t, b) == A.Sh.wd(u, c) : Nt.Wd}}
       +tu = {sh.inj(t, u, b, c, s) : {t == u : A.Sh}}
       ent.con(t, b, p, j, w, u, c, o, i, v, tu, at.inj(t, u, b, c, s), num.same(ws, 1n+q, 1n+q, p, o, {==}, h2, g2), num.same(ws, 2n+q, 2n+q, j, i, {==}, h3, g3),
-        row.same(w, v, ws, 3n+q, Equal.trans(Nat, List.length(&2, Nt.Wd, w), A.Sh.r(t), List.length(&2, Nt.Wd, v), lw, Equal.sym(Nat, List.length(&2, Nt.Wd, v), A.Sh.r(t), (%Equal.sym(A.Sh, t, u, tu) : {List.length(&2, Nt.Wd, v) == A.Sh.r(_) : Nat}; lv))), h4, g4))
+        row.same(w, v, ws, 3n+q, Equal.trans(Nat, Nv.Wds.length(w), A.Sh.r(t), Nv.Wds.length(v), lw, Equal.sym(Nat, Nv.Wds.length(v), A.Sh.r(t), (%Equal.sym(A.Sh, t, u, tu) : {Nv.Wds.length(v) == A.Sh.r(_) : Nat}; lv))), h4, g4))
 
 def ent.some(e: A.Ent) -> Sp.Le(1n, A.Ent.size(e)):
   match e:
@@ -194,7 +191,7 @@ def runs.lt.go(+c: Nat, +ds: List<&2, A.Ent>, +x: A.Ent, +rest: List<&2, A.Ent>,
       %Equal.sym(List<&2, A.Ent>, ds, rest, e) : Sp.Le(1n+A.Ents.end(_, c), A.Ents.end(Con{x, rest}, c))
       L.lin([A.Ents.end(rest, c), A.Ent.size(x)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{0n}}, [L.F{L.C{1n}, L.V{1n}}], (ent.some(x), Unit{}), {==})
     case Inr{+l}:
-      L.lin([A.Ents.end(ds, c), A.Ent.size(x), A.Ents.end(rest, c)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], (l, Unit{}), {==})
+      L.tr(1n+A.Ents.end(ds, c), A.Ents.end(rest, c), Nat.add(A.Ent.size(x), A.Ents.end(rest, c)), l, L.le.up(A.Ent.size(x), A.Ents.end(rest, c)))
 
 def runs.lt(+c: Nat, +ds: List<&2, A.Ent>, es: List<&2, A.Ent>, h: Runs(ds, es)) -> Sp.Alt({ds == es : List<&2, A.Ent>}, Sp.Le(1n+A.Ents.end(ds, c), A.Ents.end(es, c))):
   match es h:
@@ -259,7 +256,7 @@ def runs.last(+c: Nat, +ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, +e: {A.Ents.e
     case Inl{q}:
       q
     case Inr{+l}:
-      K.ff({ds == es : List<&2, A.Ent>}, L.lin([A.Ents.end(ds, c), A.Ents.end(es, c)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (l, (L.le.eq(A.Ents.end(es, c), A.Ents.end(ds, c), Equal.sym(Nat, A.Ents.end(ds, c), A.Ents.end(es, c), e)), Unit{})), {==}))
+      K.ff({ds == es : List<&2, A.Ent>}, L.le.cycle(A.Ents.end(ds, c), A.Ents.end(es, c), l, L.le.eq(A.Ents.end(es, c), A.Ents.end(ds, c), Equal.sym(Nat, A.Ents.end(ds, c), A.Ents.end(es, c), e))))
 
 def runs.end(+c: Nat, +ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, +e: {A.Ents.end(ds, c) == A.Ents.end(es, c) : Nat}, a: Sp.Alt(Runs(ds, es), Runs(es, ds))) -> {ds == es : List<&2, A.Ent>}:
   match a:
@@ -309,7 +306,7 @@ def no.first(-G: Data, +ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in
   no.first.in(G, ys, ws, t, k, es, us, b, has, c, n, vs, e, hc, g, Al.dir.block(ys, ws, c, A.Log{n, vs}, in, hc))
 
 def old.word(+ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ys, ws), +t: A.Sh, +b: Nat, +p: Nat, +a: Nat, +j: Nat, +w: A.Row(), fw: A.Row.is(A.Sh.r(t), w), h: A.Dir.logs(ys, a, A.Ent{t, b, p, j, w})) -> Ent.at(A.Ent{t, b, p, j, w}, ws, a):
-  ((As2.set.len(A.Sh.r(t), w, fw), Unit{}), L.fst(A.Ent.in(A.Ent{t, b, p, j, w}, ws, a), Al.Held(ys, a, 3n+List.length(&2, Nt.Wd, w)), Al.logs.word(ys, ws, a, A.Ent{t, b, p, j, w}, in, h)))
+  ((As2.set.len(A.Sh.r(t), w, fw), Unit{}), L.fst(A.Ent.in(A.Ent{t, b, p, j, w}, ws, a), Al.Held(ys, a, 3n+Nv.Wds.length(w)), Al.logs.word(ys, ws, a, A.Ent{t, b, p, j, w}, in, h)))
 
 def Ent.p(e: A.Ent) -> Nat:
   match e:
@@ -513,7 +510,7 @@ def ends.lt.go(+ds: List<&2, A.Blk>, +x: A.Blk, +rest: List<&2, A.Blk>, h: Sp.Al
       %Equal.sym(List<&2, A.Blk>, ds, rest, e) : Sp.Le(1n+A.Dir.end(_), A.Dir.end(Con{x, rest}))
       L.lin([A.Dir.end(rest), A.Blk.size(x)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{0n}}, [L.F{L.C{1n}, L.V{1n}}], (blk.some(x), Unit{}), {==})
     case Inr{+l}:
-      L.lin([A.Dir.end(ds), A.Blk.size(x), A.Dir.end(rest)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], (l, Unit{}), {==})
+      L.tr(1n+A.Dir.end(ds), A.Dir.end(rest), Nat.add(A.Blk.size(x), A.Dir.end(rest)), l, L.le.up(A.Blk.size(x), A.Dir.end(rest)))
 
 def ends.lt(+ds: List<&2, A.Blk>, es: List<&2, A.Blk>, h: Ends(ds, es)) -> Sp.Alt({ds == es : List<&2, A.Blk>}, Sp.Le(1n+A.Dir.end(ds), A.Dir.end(es))):
   match es h:
@@ -578,7 +575,7 @@ def ends.last(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +e: {A.Dir.end(ds) == 
     case Inl{q}:
       q
     case Inr{+l}:
-      K.ff({ds == es : List<&2, A.Blk>}, L.lin([A.Dir.end(ds), A.Dir.end(es)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (l, (L.le.eq(A.Dir.end(es), A.Dir.end(ds), Equal.sym(Nat, A.Dir.end(ds), A.Dir.end(es), e)), Unit{})), {==}))
+      K.ff({ds == es : List<&2, A.Blk>}, L.le.cycle(A.Dir.end(ds), A.Dir.end(es), l, L.le.eq(A.Dir.end(es), A.Dir.end(ds), Equal.sym(Nat, A.Dir.end(ds), A.Dir.end(es), e))))
 
 def ends.end(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +e: {A.Dir.end(ds) == A.Dir.end(es) : Nat}, a: Sp.Alt(Ends(ds, es), Ends(es, ds))) -> {ds == es : List<&2, A.Blk>}:
   match a:

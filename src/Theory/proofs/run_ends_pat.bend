@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/proofs/bools.bend as Bo
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
@@ -129,14 +130,10 @@ def when.on(q: Bk.Quan, -b: Bool, hq: {Ev.Quan.live(q) == True{} : Bool}, h: {A.
     case Bk.Quan.Q1{}: h
     case Bk.Quan.Q2{}: h
 
-def or.live(-a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, h) : {Bool.or(_, b) == True{} : Bool}
-  {==}
-
 def join.live(w0: Lv.Walked, +w: Lv.Walked, +q: Bk.Quan, +ds: List<&2, Bk.Def>, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, +xa: Bk.Term, +xb: Bk.Term, +hq: {Ev.Quan.live(q) == True{} : Bool}, f: Shown(Lv.Walk.cmp{}, w0, ds, xs, j, Con{False{}, path}, xa), g: Shown(Lv.Walk.fields{}, w, ds, xs, j, Con{True{}, path}, xb)) -> Shown(Lv.Walk.fields{}, Lv.Pat.walk.pair(w0, Con{False{}, path}, o => Lv.Pat.walk.then(o, w)), ds, xs, j, path, Bk.Term.Tup{q, xa, xb}):
   match w0:
-    case Lv.Walked.cmp{LT{}}: join.then(w, LT{}, q, ds, xs, j, path, xa, xb, or.live(Ev.Quan.live(q), False{}, hq), {==}, first.of(q, ds, xs, j, path, xa, 1n, hq, f), g)
-    case Lv.Walked.cmp{EQ{}}: join.then(w, EQ{}, q, ds, xs, j, path, xa, xb, or.live(Ev.Quan.live(q), True{}, hq), {==}, first.of(q, ds, xs, j, path, xa, 0n, hq, f), g)
+    case Lv.Walked.cmp{LT{}}: join.then(w, LT{}, q, ds, xs, j, path, xa, xb, Bo.or.l(Ev.Quan.live(q), False{}, hq), {==}, first.of(q, ds, xs, j, path, xa, 1n, hq, f), g)
+    case Lv.Walked.cmp{EQ{}}: join.then(w, EQ{}, q, ds, xs, j, path, xa, xb, Bo.or.l(Ev.Quan.live(q), True{}, hq), {==}, first.of(q, ds, xs, j, path, xa, 0n, hq, f), g)
     case Lv.Walked.cmp{GT{}}: Unit{}
     case Lv.Walked.bad{_}: Unit{}
     case Lv.Walked.bool{+c}: Empty.absurd(Shown(Lv.Walk.fields{}, Lv.Pat.walk.pair(Lv.Walked.bool{c}, Con{False{}, path}, o => Lv.Pat.walk.then(o, w)), ds, xs, j, path, Bk.Term.Tup{q, xa, xb}), f)

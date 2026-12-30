@@ -26,6 +26,7 @@ import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/proofs/num.bend as Nu
+import ../../../Shared/proofs/numop.bend as Q1
 import ../impl.bend as En
 import ./prog_one.bend as Po
 import ./turns.bend as Tn
@@ -41,7 +42,6 @@ import ./quiet_out.bend as Q
 import ./quiet_num.bend as Qn
 import ./quiet_label.bend as Ql
 import ./quiet_place.bend as P
-import ./all_laws.bend as Lw
 
 def Name() -> Data: List<&2, Word(8n)>
 def Yes(b: Bool) -> Data: {b == True{} : Bool}
@@ -248,7 +248,7 @@ def fns.if(b: Bool, +m: Me.Members(), +n: Me.Members(), +s: Nt.Side, +hh: U32, +
   h: @+v: Nat -> {Nu.fits(32n, v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, Nt.Home.def{s, nm}, v) == Me.Num(n, Nt.Home.def{s, nm}, v) : U32}) -> {Fns(m, s, hh, nm, w) == Fns(n, s, hh, nm, w) : U32}:
   match b:
     case True{}:
-      %Equal.sym(U32, hh, Nm.Name.hash(nm), L.u32.is(hh, Nm.Name.hash(nm), eb)) : {Fns(m, s, _, nm, w) == Fns(n, s, _, nm, w) : U32}
+      %Equal.sym(U32, hh, Nm.Name.hash(nm), Q1.eq.of(hh, Nm.Name.hash(nm), eb)) : {Fns(m, s, _, nm, w) == Fns(n, s, _, nm, w) : U32}
       Equal.trans(U32, Fns(m, s, Nm.Name.hash(nm), nm, w), Me.Num(m, Nt.Home.def{s, nm}, w), Fns(n, s, Nm.Name.hash(nm), nm, w), fns.num(m, s, nm, w),
         Equal.trans(U32, Me.Num(m, Nt.Home.def{s, nm}, w), Me.Num(n, Nt.Home.def{s, nm}, w), Fns(n, s, Nm.Name.hash(nm), nm, w), nums.all(m, n, Nt.Home.def{s, nm}, w, h), Equal.sym(U32, Fns(n, s, Nm.Name.hash(nm), nm, w), Me.Num(n, Nt.Home.def{s, nm}, w), fns.num(n, s, nm, w))))
     case False{}: Equal.trans(U32, Fns(m, s, hh, nm, w), 0, Fns(n, s, hh, nm, w), fns.none(m, s, hh, nm, w, am, eb), Equal.sym(U32, Fns(n, s, hh, nm, w), 0, fns.none(n, s, hh, nm, w, an, eb)))

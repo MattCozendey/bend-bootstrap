@@ -375,7 +375,7 @@ def Hp.holds.count(xs, m, new, old, ws, holds):
     case Sp.Tree.nil{} Nil{} _:
       {==}
     case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{_, t}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, more), Sp.Tree.count(rest), Hp.holds.count(rest, m, new, old, more, t))
+      Equal.cong(Nat, Nat, n => 1n+n, Nv.Wds.length(more), Sp.Tree.count(rest), Hp.holds.count(rest, m, new, old, more, t))
     case Sp.Tree.nil{} Con{_, _} h:
       match h:
     case Sp.Tree.con{_, _} Nil{} h:

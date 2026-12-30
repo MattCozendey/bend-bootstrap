@@ -8,6 +8,7 @@ import Base
 import ../shared.bend as Sd
 import ./kit.bend as K
 import ./word.bend as W
+import ./numop.bend as Q
 
 # Sizes
 # -----
@@ -135,20 +136,13 @@ def shl(m: Nat, n: Nat, x: Word(m), h: {Nat.is_le(n, m) == True{} : Bool}) -> {S
     case 1n++q 1n++p WCon{+a, +s}:
       W.con.eq(p, False{}, Sd.Word.resize(q, p, Word.shl.put(q, a, s)), Word.shl.put(p, a, Sd.Word.resize(q, p, s)), put(q, p, a, s, h))
 
-def shr.zero(q: Nat) -> {Word.shr.pad(q, Word.zero(q)) == Word.zero(1n+q) : Word(1n+q)}:
-  match q:
-    case 0n:
-      {==}
-    case 1n++p:
-      W.con.eq(1n+p, False{}, Word.shr.pad(p, Word.zero(p)), Word.zero(1n+p), shr.zero(p))
-
 # one bit more at the top: of a word that has 0 bits there
 def shr.pad(q: Nat, p: Nat, x: Word(p), h: {Nat.is_le(p, q) == True{} : Bool}) -> {Sd.Word.resize(1n+q, 1n+p, Word.shr.pad(q, Sd.Word.resize(p, q, x))) == Word.shr.pad(p, x) : Word(1n+p)}:
   match q p x:
     case 0n 0n WNil{}:
       {==}
     case 1n++q0 0n WNil{}:
-      %Equal.sym(Word(1n+q0), Word.shr.pad(q0, Word.zero(q0)), Word.zero(1n+q0), shr.zero(q0)) : {Sd.Word.resize(2n+q0, 1n, WCon{False{}, _}) == Word.shr.pad(0n, WNil{}) : Word(1n)}
+      %Equal.sym(Word(1n+q0), Word.shr.pad(q0, Word.zero(q0)), Word.zero(1n+q0), Q.pad1.zero(q0)) : {Sd.Word.resize(2n+q0, 1n, WCon{False{}, _}) == Word.shr.pad(0n, WNil{}) : Word(1n)}
       {==}
     case 0n 1n+(+p0) +x0:
       K.ff({Sd.Word.resize(1n, 2n+p0, Word.shr.pad(0n, Sd.Word.resize(1n+p0, 0n, x0))) == Word.shr.pad(1n+p0, x0) : Word(2n+p0)}, h)

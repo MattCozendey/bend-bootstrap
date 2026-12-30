@@ -95,7 +95,7 @@ def first(ws: List<&2, Nt.Wd>) -> Nt.Wd:
   Nt.Mem.get(ws, 0n)
 
 def len(ws: List<&2, Nt.Wd>) -> Nat:
-  List.length(&2, Nt.Wd, ws)
+  Nv.Wds.length(ws)
 
 # the size of a cell with no header does not depend on its first word, but Bend asks for it
 

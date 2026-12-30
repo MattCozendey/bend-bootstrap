@@ -6,6 +6,8 @@
 # so one finds each of them (each), and they are new for the linker (new).
 
 import Base
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -113,27 +115,13 @@ def home.no.if(b: Bool, +g: Nt.Home, +h: Nt.Home, n: {Nt.Home.is_eq(g, h) == Fal
   match b:
     case True{}:
       Equal.trans(Bool, True{}, Nt.Home.is_eq(g, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, g), True{}, Sam.home.refl(g)),
-        (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Lt.is.eq(Lk.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n))
+        (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Wo.is_eq.cmp(Lk.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n))
     case False{}:
       {==}
 
 # two homes that differ for Native differ for the linker
 def home.no(+g: Nt.Home, +h: Nt.Home, n: {Nt.Home.is_eq(g, h) == False{} : Bool}) -> {Nb.Home.is_eq(g, h) == False{} : Bool}:
   home.no.if(Nb.Home.is_eq(g, h), g, h, n, {==})
-
-def or.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def or.r(a: Bool, +b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
 
 # hs has for each home of ps its functions
 def Each(ps: List<&2, Nt.Part>, +hs: List<&2, Home>) -> Data:
@@ -149,8 +137,8 @@ def each.more(ps: List<&2, Nt.Part>, +hs: List<&2, Home>, +h: Nt.Home, +ts: Hm.S
       Unit{}
     case Con{Nt.Part{+i, +fs}, +rest}:
       (e1, e2) = e
-      ((%Equal.sym(Bool, Nb.Home.is_eq(i, h), False{}, home.no(i, h, or.l(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n))) : {Find.if(_, ts, u => Find(hs, i)) == Some{Hm.Funs(fs, Nil{})} : Maybe<&2, Hm.Ss()>}; e1),
-        each.more(rest, hs, h, ts, or.r(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n), e2))
+      ((%Equal.sym(Bool, Nb.Home.is_eq(i, h), False{}, home.no(i, h, Bo.or.f.l(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n))) : {Find.if(_, ts, u => Find(hs, i)) == Some{Hm.Funs(fs, Nil{})} : Maybe<&2, Hm.Ss()>}; e1),
+        each.more(rest, hs, h, ts, Bo.or.f.r(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n), e2))
 
 def here(+h: Nt.Home, +ts: Hm.Ss(), +hs: List<&2, Home>) -> {Find(Con{Home{h, ts}, hs}, h) == Some{ts} : Maybe<&2, Hm.Ss()>}:
   %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Find.if(Cmp.is_eq(_), ts, u => Find(hs, h)) == Some{ts} : Maybe<&2, Hm.Ss()>}
@@ -198,15 +186,8 @@ def apart.more(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +h: Nt.Home, +o: O
       Unit{}
     case Con{Nt.Part{+i, _}, +rest}:
       (a1, a2) = a
-      ((%Equal.sym(Bool, Nb.Home.is_eq(i, h), False{}, home.no(i, h, or.l(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(_, o, u => Nb.Parts.find(qs, i))) == False{} : Bool}; a1),
-        apart.more(rest, qs, h, o, or.r(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n), a2))
-
-def not.of(b: Bool, h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({False{} == True{} : Bool}, h)
-    case False{}:
-      {==}
+      ((%Equal.sym(Bool, Nb.Home.is_eq(i, h), False{}, home.no(i, h, Bo.or.f.l(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(_, o, u => Nb.Parts.find(qs, i))) == False{} : Bool}; a1),
+        apart.more(rest, qs, h, o, Bo.or.f.r(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n), a2))
 
 def new.of(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +n: {Nt.Parts.are_named(ps) == True{} : Bool}, a: Apart(ps, qs)) -> {Nb.Parts.are_new(Ls.Parts.objs(ps), qs) == True{} : Bool}:
   match ps:
@@ -216,7 +197,7 @@ def new.of(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +n: {Nt.Parts.are_name
       (a1, a2) = a
       +o = Ob.Obj.of(fs)
       +b = Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))
-      K.and.i(Bool.not(b), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{h, o}, qs}), not.of(b, a1),
+      K.and.i(Bool.not(b), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{h, o}, qs}), Bo.not.of_false(b, a1),
         new.of(rest, Con{Nb.Part{h, o}, qs}, named.rest(h, fs, rest, n), apart.more(rest, qs, h, o, named.no(h, fs, rest, n), a2)))
 
 # the homes ps, after the runtime with the functions gs and the object o

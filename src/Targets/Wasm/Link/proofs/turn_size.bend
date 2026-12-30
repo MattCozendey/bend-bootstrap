@@ -68,7 +68,7 @@ def not.of(a: Bool, -b: Bool, h: {Bool.not(a) == b : Bool}) -> {a == Bool.not(b)
       {==}
 
 # one more byte. b: whether the count of it fits
-def go.if(b: Bool, +rest: Re.Bs(), +c: Nat, +h: {N.fits(32n, c) == True{} : Bool}, +e: {N.fits(32n, 1n+c) == b : Bool}, ih: {N.fits(32n, 1n+c) == True{} : Bool} -> {Wm.Wasm.length32.go(rest, U.U(1n+c)) == Number(N.fits(32n, Nat.add(Len(rest), 1n+c)), Nat.add(Len(rest), 1n+c)) : Maybe<&2, U32>}) ->
+def go.if(b: Bool, +rest: Re.Bs(), +c: Nat, +e: {N.fits(32n, 1n+c) == b : Bool}, ih: {N.fits(32n, 1n+c) == True{} : Bool} -> {Wm.Wasm.length32.go(rest, U.U(1n+c)) == Number(N.fits(32n, Nat.add(Len(rest), 1n+c)), Nat.add(Len(rest), 1n+c)) : Maybe<&2, U32>}) ->
   {Wm.Wasm.length32.if(Bool.not(b), u => Wm.Wasm.length32.go(rest, U.U(1n+c))) == Number(N.fits(32n, Nat.add(Len(rest), 1n+c)), Nat.add(Len(rest), 1n+c)) : Maybe<&2, U32>}:
   match b:
     case True{}:
@@ -86,7 +86,7 @@ def go(xs: Re.Bs(), +c: Nat, +h: {N.fits(32n, c) == True{} : Bool}) -> {Wm.Wasm.
       %K.add.succ(Len(rest), c) : {Wm.Wasm.length32.if(U32.is_eq(U.U(c), 4294967295), u => Wm.Wasm.length32.go(rest, U.U(1n+c))) == Number(N.fits(32n, _), _) : Maybe<&2, U32>}
       %Equal.sym(Bool, U32.is_eq(U.U(c), 4294967295), Bool.not(N.fits(32n, 1n+c)), not.of(U32.is_eq(U.U(c), 4294967295), N.fits(32n, 1n+c), top.eq(c, h))) :
         {Wm.Wasm.length32.if(_, u => Wm.Wasm.length32.go(rest, U.U(1n+c))) == Number(N.fits(32n, Nat.add(Len(rest), 1n+c)), Nat.add(Len(rest), 1n+c)) : Maybe<&2, U32>}
-      go.if(N.fits(32n, 1n+c), rest, c, h, {==}, e => go(rest, 1n+c, e))
+      go.if(N.fits(32n, 1n+c), rest, c, {==}, e => go(rest, 1n+c, e))
 
 def length(+xs: Re.Bs()) -> {Wm.Wasm.length32(xs) == Number(N.fits(32n, Len(xs)), Len(xs)) : Maybe<&2, U32>}:
   %K.add.zero(Len(xs)) : {Wm.Wasm.length32(xs) == Number(N.fits(32n, _), _) : Maybe<&2, U32>}

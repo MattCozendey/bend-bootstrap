@@ -6,6 +6,8 @@
 # held (T.Made.kept): the block starts with no more words than K has there.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -97,7 +99,7 @@ def size.held(+as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, -us: Fl.Val, +ys: 
 def count.held(+as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, -us: Fl.Val, +ys: Cd.Val, h: R.Atoms.are(R.Cx.env(x), env, List.reverse(&2, Fl.Atom, as), us, ys)) -> {D.Rho.length(D.Rho.of(ys)) == List.length(&2, Fl.Atom, as) : Nat}:
   (e, d) = h
   Equal.trans(Nat, D.Rho.length(D.Rho.of(ys)), List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), List.length(&2, Fl.Atom, as), are.length(List.reverse(&2, Fl.Atom, as), R.Cx.env(x), env, us, ys, R.Cx.env(x), e, d),
-    Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), Nat.add(List.length(&2, Fl.Atom, as), 0n), List.length(&2, Fl.Atom, as), Wi.rev.length(as, Nil{}), W.add.zero(List.length(&2, Fl.Atom, as))))
+    Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), Nat.add(List.length(&2, Fl.Atom, as), 0n), List.length(&2, Fl.Atom, as), Wi.rev.length(as, Nil{}), Kt.add.zero(List.length(&2, Fl.Atom, as))))
 
 # in the names p of a table that is right
 def firsts.of(hole: Bool, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +k: Nat, +w: Nat, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), h: P.TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), +e: {D.Rho.length(D.Rho.of(ys)) == k : Nat}, l: W.Le(W.cost(ys), w)) ->
@@ -109,13 +111,13 @@ def firsts.of(hole: Bool, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +k:
       ((%Equal.sym(D.Rho(), p, D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)}), e1) : Fi.Few(kd, _, Dr.Ents.first(es, m, 1n, 1n+k), w);
           Fi.few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)}), D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)}), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), Con{None{}, D.Rho.of(ys)})), Dr.Ents.first(es, m, 1n, 1n+k), W.cost(ys), w, l,
             Fi.first.up(es, m, n, 1n+k, kd, None{}, ys, a, e4))),
-        W.le.eq(1n+k, n, Equal.trans(Nat, 1n+k, 1n+D.Rho.length(D.Rho.of(ys)), n, Equal.cong(Nat, Nat, i => 1n+i, k, D.Rho.length(D.Rho.of(ys)), Equal.sym(Nat, D.Rho.length(D.Rho.of(ys)), k, e)), Equal.sym(Nat, n, 1n+D.Rho.length(D.Rho.of(ys)), e4))))
+        Li.eq.le(1n+k, n, Equal.trans(Nat, 1n+k, 1n+D.Rho.length(D.Rho.of(ys)), n, Equal.cong(Nat, Nat, i => 1n+i, k, D.Rho.length(D.Rho.of(ys)), Equal.sym(Nat, D.Rho.length(D.Rho.of(ys)), k, e)), Equal.sym(Nat, n, 1n+D.Rho.length(D.Rho.of(ys)), e4))))
     case False{}:
       ((e1, (_, (_, e5))), (a, _)) = h
       +e4 = {e5 : {n == D.Rho.length(D.Rho.of(ys)) : Nat}}
       ((%Equal.sym(D.Rho(), p, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), e1) : Fi.Few(kd, _, Dr.Ents.first(es, m, 0n, k), w);
           Fi.few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, k), W.cost(ys), w, l, Fi.first.zero(es, m, n, k, kd, ys, a, e4))),
-        W.le.eq(k, n, Equal.trans(Nat, k, D.Rho.length(D.Rho.of(ys)), n, Equal.sym(Nat, D.Rho.length(D.Rho.of(ys)), k, e), Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e4))))
+        Li.eq.le(k, n, Equal.trans(Nat, k, D.Rho.length(D.Rho.of(ys)), n, Equal.sym(Nat, D.Rho.length(D.Rho.of(ys)), k, e), Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e4))))
 
 # the state b, with what is known of its first values, and no more words than they have
 def first.out(b: Dr.Abs, -G0: D.Rho() -> Data, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +hole: Bool, -q: Maybe<&2, D.Rho()>, -w: Nat, h: A.Out(b, G0, x, env, r, hole, q, w)) -> A.Out(b, p => R.P2(G0(p), Firsts(b, hole, x, env, p)), x, env, r, hole, q, held(b, x, env)):
@@ -123,14 +125,14 @@ def first.out(b: Dr.Abs, -G0: D.Rho() -> Data, +x: R.Cx, +env: Fl.Val, -r: D.Rho
     case Dr.Abs{sn, +as, Dr.Tab{+es, +m, +n}, None{}, True{}}:
       (+us, (+ys, ((+a, (c, _)), (p, (l, (+t, (s, g))))))) = h
       +z = {size.held(as, x, env, us, ys, a) : {D.Held.size(ys) == Wi.size(as, R.Cx.env(x), env) : Nat}}
-      (us, (ys, ((a, (c, W.le.eq(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), z))), (p, (l, (t, (s, (g, firsts.of(hole, es, m, n, List.length(&2, Fl.Atom, as), Wi.size(as, R.Cx.env(x), env), R.Cx.defs(x), us, ys, p, t, count.held(as, x, env, us, ys, a),
+      (us, (ys, ((a, (c, Li.eq.le(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), z))), (p, (l, (t, (s, (g, firsts.of(hole, es, m, n, List.length(&2, Fl.Atom, as), Wi.size(as, R.Cx.env(x), env), R.Cx.defs(x), us, ys, p, t, count.held(as, x, env, us, ys, a),
         W.le.to(W.cost(ys), D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), Kn.cost.size(ys), z))))))))))
     case Dr.Abs{_, +as, _, Some{_}, True{}}:
       (us, (+ys, ((+a, (c, _)), g))) = h
-      (us, (ys, ((a, (c, W.le.eq(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), size.held(as, x, env, us, ys, a)))), g)))
+      (us, (ys, ((a, (c, Li.eq.le(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), size.held(as, x, env, us, ys, a)))), g)))
     case Dr.Abs{_, +as, _, _, False{}}:
       (us, (+ys, ((+a, (c, _)), g))) = h
-      (us, (ys, ((a, (c, W.le.eq(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), size.held(as, x, env, us, ys, a)))), g)))
+      (us, (ys, ((a, (c, Li.eq.le(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), size.held(as, x, env, us, ys, a)))), g)))
 
 # the values that an environment of the state holds, whether its template is made or not
 def atoms.size(a: Dr.AbsSyms, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, -xs: Cd.Val, +w: Nat, h: A.SymsOut(a, x, env, r, hole, q, xs, w)) -> W.Le(Wi.size(Dr.AbsSyms.atoms(a), R.Cx.env(x), env), w):
@@ -192,7 +194,7 @@ def start.cost(hole: Bool, +ys: Cd.Val) -> W.Le(W.cost(Start(hole, ys)), 1n+W.co
 # --------
 
 def turn(+v: Nat, +u: Nat, +n: Nat) -> {Nat.add(Nat.add(v, u), n) == Nat.add(u, Nat.add(v, n)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(v, u), n), Nat.add(v, Nat.add(u, n)), Nat.add(u, Nat.add(v, n)), W.add.assoc(v, u, n), W.add.swap(v, u, n))
+  Equal.trans(Nat, Nat.add(Nat.add(v, u), n), Nat.add(v, Nat.add(u, n)), Nat.add(u, Nat.add(v, n)), Kt.add.assoc(v, u, n), W.add.swap(v, u, n))
 
 # fc: the words of the lists of the frames; s: those of the first values; y0: the environment
 # that K held
@@ -342,7 +344,7 @@ def env.size(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, e
   %Equal.sym(Nat, Wi.size(List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()))), R.Cx.env(x), env), Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Wi.size.rev(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env)) : W.Le(_, W.cost(ys))
   W.le.to(Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
     atoms.size(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
-      S.syms.ok(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), W.add.zero(W.cost(ys)))
+      S.syms.ok(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), Kt.add.zero(W.cost(ys)))
 
 # n: how deep the visit may go. The number itself is large, so the proof is about any one
 def go.any(+n: Nat, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +e0: List<&2, Dr.Sym>, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +xs: Cd.Val, +ys: Cd.Val,

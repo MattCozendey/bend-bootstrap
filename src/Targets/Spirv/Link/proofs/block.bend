@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
@@ -119,9 +120,6 @@ def link.len(ws: List<&2, Cd.Word32>, n: Re.Nums, +r: List<&2, U32>) ->
         List.length(&2, U32, Lk.Words.link(rest, ps, ls, r)), Nat.add(List.length(&2, Cd.Word32, rest), List.length(&2, U32, r)),
         link.len(rest, Re.Nums{ps, ls}, r))
 
-def u32.add.zero(+pc: U32) -> {U32.add(pc, 0) == pc : U32}:
-  Gr.eq([], [pc], Gr.G.a{Gr.G.v{0n}, Gr.G.k{0}}, Gr.G.v{0n}, {==})
-
 def u32.add.succ(+pc: U32, +k: Nat) -> {U32.add(U32.add(pc, 1), U32.from_nat(k)) == U32.add(pc, U32.from_nat(1n+k)) : U32}:
   %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(U32.add(pc, 1), _) == U32.add(pc, U32.from_nat(1n+k)) : U32}
   %Equal.sym(U32, U32.from_nat(1n+k), Gr.U(1n+k), N.u32.from(1n+k)) : {U32.add(U32.add(pc, 1), Gr.U(k)) == U32.add(pc, _) : U32}
@@ -137,7 +135,7 @@ def code.split(a: List<&2, U32>, +b: List<&2, U32>, +m: Mm.Buffers, +pc: U32, h:
   K.P2(De.Code(a, m, pc), De.Code(b, m, U32.add(pc, U32.from_nat(List.length(&2, U32, a))))):
   match a h:
     case Nil{} h0:
-      (Unit{}, (%Equal.sym(U32, U32.add(pc, 0), pc, u32.add.zero(pc)) : De.Code(b, m, _); h0))
+      (Unit{}, (%Equal.sym(U32, U32.add(pc, 0), pc, H.u32.add.zero(pc)) : De.Code(b, m, _); h0))
     case Con{+w, +rest} Tuple{h0, h1}:
       code.split.of(w, rest, b, m, pc, h0, code.split(rest, b, m, U32.add(pc, 1), h1))
 
@@ -156,8 +154,8 @@ def any.arg(+w0: U32, +w1: U32, +w2: U32, +w3: U32, +m: Mm.Buffers, +e: U32, +pc
   O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1):
   (h0, hc1) = hc
   (h1, _) = hc1
-  (%Equal.sym(U32, U32.add(pc, 0), pc, u32.add.zero(pc)) : F.At(m, 3, _, w0); h0,
-   %Equal.sym(U32, U32.add(U32.add(pc, 0), 1), U32.add(pc, 1), Equal.cong(U32, U32, x => U32.add(x, 1), U32.add(pc, 0), pc, u32.add.zero(pc))) : F.At(m, 3, _, w1); h1)
+  (%Equal.sym(U32, U32.add(pc, 0), pc, H.u32.add.zero(pc)) : F.At(m, 3, _, w0); h0,
+   %Equal.sym(U32, U32.add(U32.add(pc, 0), 1), U32.add(pc, 1), Equal.cong(U32, U32, x => U32.add(x, 1), U32.add(pc, 0), pc, H.u32.add.zero(pc))) : F.At(m, 3, _, w1); h1)
 
 # Ref.const{lo, hi} at offset `at` with `pc + at == kc` reads from buffer 3 at kc and kc+1
 def const.arg(+lo: Cd.Word32, +hi: Cd.Word32, +rest: List<&2, U32>, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +e: U32, +pc: U32, +fp: U32, +kc: U32,

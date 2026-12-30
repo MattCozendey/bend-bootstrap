@@ -165,25 +165,13 @@ def ctor.mk(-k: List<&2, Word(8n)>, -m: Maybe<&2, Cd.Val>, -ys: Cd.Val, a: R.Is(
 # --------------
 
 def terms.list(x: Cd.Val, h: R.True(Ks.Val.are_terms(x))) -> {Ks.Val.is_term(x) == False{} : Bool}:
-  match x:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.rfl{}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.opq{}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.tup{_, _, _}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.fun{_, _, _}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.exp{_, _}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.pap{_, _, _}:
-      ff({True{} == False{} : Bool}, h)
+  Vc.val.at.f2(7n, 8n, Data, x,
+    it => R.True(Ks.Val.are_terms(it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> {Ks.Val.is_term(it) == False{} : Bool},
+    +it => h => ff({Ks.Val.is_term(it) == False{} : Bool}, h), {==},
+    h => {==},
+    _ => _ => h => {==})(h)
 
 def row.term(xs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(xs))):
   Vc.val.eq(Bool, xs, x => Ks.Val.is_term(D.K.row(x)), _ => True{}, {==})

@@ -12,8 +12,6 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Shared/proofs/kit.bend as K
 import ./table.bend as Tb
-import ./nums.bend as Nu
-import ./rel.bend as Re
 import ./special.bend as Sp
 import ./ctors.bend as Ct
 
@@ -57,19 +55,19 @@ def ctor.spec(x: Nt.Wd, +s: Nt.Special, +j: Tb.Key(), -y: Nt.Wd, -b: Bool,
     case Nt.Wd.none{} e0: K.some.inj(Bool, False{}, b, e0)
     case Nt.Wd.arr{_, _, _, _} e0: K.some.inj(Bool, False{}, b, e0)
 
-def ctor.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.zero()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.zero{}, x), Ct.Lab(x, Nt.Name.zero())) == b : Bool}:
+def ctor.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.zero()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.zero{}, x), Ct.Lab(x, Nt.Name.zero())) == b : Bool}:
   ctor.spec(x, Nt.Special.zero{}, Nt.Name.zero(), y, b, +e0 => K.some.inj(Bool, True{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), e)
 
-def ctor.succ(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.succ()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, Nt.Name.succ())) == b : Bool}:
+def ctor.succ(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.succ()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, Nt.Name.succ())) == b : Bool}:
   ctor.spec(x, Nt.Special.succ{}, Nt.Name.succ(), y, b, +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, True{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), e)
 
-def ctor.wnil(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Pg.Program.name.wnil()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, Pg.Program.name.wnil())) == b : Bool}:
+def ctor.wnil(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{Pg.Program.name.wnil()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, Pg.Program.name.wnil())) == b : Bool}:
   ctor.spec(x, Nt.Special.wnil{}, Pg.Program.name.wnil(), y, b, +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, True{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), e)
 
-def ctor.wcon(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Pg.Program.name.wcon()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, Pg.Program.name.wcon())) == b : Bool}:
+def ctor.wcon(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{Pg.Program.name.wcon()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, Pg.Program.name.wcon())) == b : Bool}:
   ctor.spec(x, Nt.Special.wcon{}, Pg.Program.name.wcon(), y, b, +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, True{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), e)
 
-def ctor.u32(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.u32()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, Nt.Name.u32())) == b : Bool}:
+def ctor.u32(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.u32()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, Nt.Name.u32())) == b : Bool}:
   ctor.spec(x, Nt.Special.u32{}, Nt.Name.u32(), y, b, +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, False{}, b, e0), +e0 => K.some.inj(Bool, True{}, b, e0), e)
 
 def none.num(+nm: Tb.Key(), +j: Tb.Key(), -b: Bool, h: {Sd.Name.is_eq(nm, j) == False{} : Bool}, e: {Some{Sd.Name.is_eq(nm, j)} == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
@@ -88,7 +86,7 @@ def none.word(n: Nat, w: Word(n)) -> {Ct.Is(Nt.Special.none{}, Nt.Wd.word{n, w})
 def none.is(x: Nt.Wd) -> {Ct.Is(Nt.Special.none{}, x) == False{} : Bool}:
   Nv.wd.at.f2(7n, 8n, Bool, x, u => Ct.Is(Nt.Special.none{}, u), _ => False{}, u => b => {b == False{} : Bool}, _ => {==}, {==}, +n => none.nat(n), +n => +w => none.word(n, w))
 
-def none(+x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb.Key(), +s: Sp.Other(j), e: {Nt.Test.run(Nt.Test.ctor{j}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Lab(x, j) == b : Bool}:
+def none(+x: Nt.Wd, -y: Nt.Wd, -b: Bool, +j: Tb.Key(), +s: Sp.Other(j), e: {Nt.Test.run(Nt.Test.ctor{j}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Lab(x, j) == b : Bool}:
   %none.is(x) : {Bool.or(_, Ct.Lab(x, j)) == b : Bool}
   ctor.spec(x, Nt.Special.none{}, j, y, b,
     +e0 => none.num(Nt.Name.zero(), j, b, Sp.not.zero(j, s), e0),

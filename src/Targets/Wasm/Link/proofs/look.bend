@@ -17,6 +17,7 @@ import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./tag.bend as Tg
 import ./rel.bend as Re
+import ../../../shared/proofs/fit.bend as Fit
 
 # Kinds and flags
 # ---------------
@@ -261,7 +262,7 @@ def cell.seven(t: Nt.Cell, +d: Bool, +u: Bool, +n: Nu.Nums, h: Re.Held(n, t)) ->
       Tg.owned.seven(u, d, 0n, {==})
 
 def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nat.is_le(m, 32n) == True{} : Bool}:
-  Re.fit.if(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, v, h)
+  Fit.cond(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, v, h)
 
 def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(n, w)):
   match w:

@@ -17,6 +17,7 @@ import ../../../shared/proofs/label_names.bend as Ln
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Compiler/Native/proofs/same.bend as Same
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -120,36 +121,6 @@ def second(a: Bool, -b: Bool, h: {Lk.Same.if(a, u => b) == True{} : Bool}) -> {b
     case False{}:
       K.ff({b == True{} : Bool}, h)
 
-def side.eq(s: Nt.Side, t: Nt.Side, h: {Nt.Side.is_eq(s, t) == True{} : Bool}) -> {s == t : Nt.Side}:
-  match s t:
-    case Nt.Side.call{} Nt.Side.call{}:
-      {==}
-    case Nt.Side.call{} Nt.Side.value{}:
-      K.ff({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
-    case Nt.Side.call{} Nt.Side.tree{}:
-      K.ff({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
-    case Nt.Side.value{} Nt.Side.call{}:
-      K.ff({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
-    case Nt.Side.value{} Nt.Side.value{}:
-      {==}
-    case Nt.Side.value{} Nt.Side.tree{}:
-      K.ff({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.call{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.value{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.tree{}:
-      {==}
-
-def side.refl(s: Nt.Side) -> {Nt.Side.is_eq(s, s) == True{} : Bool}:
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
-
 def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -> {h == i : Nt.Home}:
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
@@ -159,7 +130,7 @@ def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -
     case Nt.Home.def{s, j} Nt.Home.rt{}:
       K.ff({Nt.Home.def{s, j} == Nt.Home.rt{} : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      %side.eq(s, t, first(Nt.Side.is_eq(s, t), Sd.Name.is_eq(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{_, k} : Nt.Home}
+      %Same.side.eq(s, t, first(Nt.Side.is_eq(s, t), Sd.Name.is_eq(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{_, k} : Nt.Home}
       %Np.name.eq(j, k, second(Nt.Side.is_eq(s, t), Sd.Name.is_eq(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{s, _} : Nt.Home}
       {==}
 
@@ -168,7 +139,7 @@ def home.refl(h: Nt.Home) -> {Lk.Home.same(h, h) == True{} : Bool}:
     case Nt.Home.rt{}:
       {==}
     case Nt.Home.def{+s, +k}:
-      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, side.refl(s)) : {Lk.Same.if(_, u => Sd.Name.is_eq(k, k)) == True{} : Bool}
+      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, Same.side.refl(s)) : {Lk.Same.if(_, u => Sd.Name.is_eq(k, k)) == True{} : Bool}
       Np.name.refl(k)
 
 # functions that are equal have the same place in the order

@@ -244,7 +244,7 @@ def sub.less(+t: Nat, +lo: Nat, +b: Nat, +lb: Sp.Le(lo, b), +bt: Sp.Le(b, t)) ->
   L.le.less(lo, d, Nat.sub(t, lo), (%Equal.sym(Nat, Nat.add(lo, Nat.sub(t, lo)), t, K.le.sub(lo, t, K.le.trans(lo, b, t, lb, bt))) : Sp.Le(Nat.add(lo, d), _);
     %K.le.sub(b, t, bt) : Sp.Le(Nat.add(lo, d), _); L.le.right(lo, b, d, lb) : Sp.Le(Nat.add(lo, d), Nat.add(lo, Nat.sub(t, lo)))))
 
-def roomy.young(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +a: Nat, +b: Nat, +top: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), o: {Hp.Eng.oks(g) == Hp.Eng.oks(g) : List<&2, Bool>}, +h: Sp.Le(Late.arg(y, a, top), end), +few: Sp.Le(n, 40n),
+def roomy.young(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +a: Nat, +b: Nat, +top: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +h: Sp.Le(Late.arg(y, a, top), end), +few: Sp.Le(n, 40n),
   +lb: Sp.Le(Rt.Layout.old(y), b), +bt: Sp.Le(b, top)) -> Re.Roomy(y, lq, g, Mj.Major.arg(n, top, b)):
   match lq:
     case Sp.Lim.none{}:
@@ -303,7 +303,7 @@ def check.there(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs:
       +bt = L.snd(Sp.Le(Rt.Layout.old(y), b), Sp.Le(b, top), fr)
       check.young(2n+q, y, lq, fl, dn, g, h, xs, a, fs, r, Sp.Tree.count(xs), m, v, b, c, top, full, end, end1, next, exp, run, far, gr,
         Mj.major.run(q, y, lq, fl, dn, fs, xs, a, (fine, (linked, (few, (asks, ask)))), r, m, b, Nt.Wd.adr{c}, top, full, end1, next, h, cs, pg1, ok1, En.cap.of(h, end1, ok1, pg1), enough, (ages, sz), te, hx, wf, whole.fresh(dn, y, v, b, c, al), rn, b1,
-          later.there(y, lq, b, a, top, end1, late.ready(y, a, top, end1, le, K.le.trans(Rt.Layout.old(y), b, top, lb, bt))), roomy.young(y, lq, h, Sp.Tree.count(xs), a, b, top, end1, pg1, ok1, {==}, le, few, lb, bt)))
+          later.there(y, lq, b, a, top, end1, late.ready(y, a, top, end1, le, K.le.trans(Rt.Layout.old(y), b, top, lb, bt))), roomy.young(y, lq, h, Sp.Tree.count(xs), a, b, top, end1, pg1, le, few, lb, bt)))
     case Tuple{fine, Tuple{linked, Tuple{few, Tuple{asks, ask}}}} Tuple{ages, sz} Inr{+lt}:
       check.room(2n+q, y, lq, fl, dn, g, h, xs, a, fs, r, Sp.Tree.count(xs), m, v, b, c, top, full, end, end1, next, exp, run, lt, gr,
         Rm.room.run(1n+q, y, fine, lq, fl, dn, fs, Fu.room(y, fs, linked), Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), r, a, ask, m, Rest.after(b, c, top, full, end1, next), h, cs, xs, hx, wf, whole.far(dn, y, v, b, c, m, cs, top, Sp.Tree.count(xs), r, xs, al, lt, Wr.aged.le(cs, Rt.Layout.old(y), top, b, ages)),

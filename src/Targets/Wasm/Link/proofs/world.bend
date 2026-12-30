@@ -238,7 +238,7 @@ def cost.if(b: Bool, +g: Nt.Fun, +rest: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun,
       %K.some.inj(Nt.Fun, g, d, e) : {Nat.is_le(Co.Cost(Code(_, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))) == True{} : Bool}
       K.le.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))
     case False{}:
-      K.le.trans(Co.Cost(Code(d, n), z), Sum(rest, n, z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)), ih(e), Co.add.r(Co.Cost(Code(g, n), z), Sum(rest, n, z)))
+      K.le.trans(Co.Cost(Code(d, n), z), Sum(rest, n, z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)), ih(e), K.le.right(Co.Cost(Code(g, n), z), Sum(rest, n, z)))
 
 # it costs no more than all of them
 def cost(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +n: Nu.Nums, +z: Nat, +e: {Nt.Fun.find(gs, f) == Some{d} : Maybe<&2, Nt.Fun>}) -> {Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z)) == True{} : Bool}:

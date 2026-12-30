@@ -6,6 +6,7 @@
 # objects in the engine, and miss no home that has a def.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -174,13 +175,6 @@ def free(j: Nt.Home, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, En.Engine.defs(Op.run(h, n))), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), La.the_defs(n, h, ds, same, k)) : {Bool.not(Maybe.is_some(&2, Bk.Def, _)) == True{} : Bool}
       free.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(n), ds), s, Op.Fresh.book(Op.Seed.fuel(n), ds), e)
 
-def or.r(a: Bool, -b: Bool, e: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      e
-
 def there.one(m: G.Obj(), +j: Nt.Home, +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), r: La.Reached(g, g, hs, ss, Op.Seed.fuel(n), ds), e: {G.Get(g, j) == m : G.Obj()},
   u: La.Unless(Maybe.is_some(&2, Ob.Obj, m), {La.Object(Op.Seed.fuel(n), ds, j) == None{} : G.Obj()})) -> {Bool.or(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, hs), En.Home.is_free(j, En.Engine.defs(Op.run(h, n)))) == True{} : Bool}:
   match m:
@@ -188,7 +182,7 @@ def there.one(m: G.Obj(), +j: Nt.Home, +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj
       %Equal.sym(Bool, Wk.Homes.has(Wk.Seen<Ob.Obj>, j, hs), True{}, get(g, g, hs, ss, Op.Seed.fuel(n), ds, j, q, r, e)) : {Bool.or(_, En.Home.is_free(j, En.Engine.defs(Op.run(h, n)))) == True{} : Bool}
       {==}
     case None{}:
-      or.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, hs), En.Home.is_free(j, En.Engine.defs(Op.run(h, n))), free(j, n, h, ds, same, u))
+      Bo.or.r(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, hs), En.Home.is_free(j, En.Engine.defs(Op.run(h, n))), free(j, n, h, ds, same, u))
 
 def there(js: List<&2, Nt.Home>, +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +r: La.Reached(g, g, hs, ss, Op.Seed.fuel(n), ds), t: La.There(js, g, Op.Seed.fuel(n), ds)) ->
   {En.Homes.are_there(js, hs, En.Engine.defs(Op.run(h, n))) == True{} : Bool}:

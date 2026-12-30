@@ -2,6 +2,7 @@
 # ==================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
 import ./val_cases.bend as Cases
@@ -196,7 +197,7 @@ def Ret(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -a: Fl.Val, -v
 # the words of a value, and of what the frames hold
 def ret.gives(+v: Cd.Val, +ys: Cd.Val, +n: Nat, +c: Nat, h: W.Le(2n+Nat.add(D.Held.size(ys), n), c)) -> W.Le(Nat.add(W.cost(Cd.Val.con{v, ys}), n), 1n+Nat.add(W.own(v), c)):
   W.le.trans(Nat.add(W.cost(Cd.Val.con{v, ys}), n), 1n+Nat.add(Nat.add(W.own(v), D.Held.size(ys)), n), 1n+Nat.add(W.own(v), c), gives.le(v, ys, D.Held.size(ys), n, W.le.refl(D.Held.size(ys))),
-    W.le.from(Nat.add(Nat.add(W.own(v), D.Held.size(ys)), n), Nat.add(W.own(v), Nat.add(D.Held.size(ys), n)), Nat.add(W.own(v), c), W.add.assoc(W.own(v), D.Held.size(ys), n),
+    W.le.from(Nat.add(Nat.add(W.own(v), D.Held.size(ys)), n), Nat.add(W.own(v), Nat.add(D.Held.size(ys), n)), Nat.add(W.own(v), c), Kt.add.assoc(W.own(v), D.Held.size(ys), n),
       W.le.add(W.own(v), W.own(v), Nat.add(D.Held.size(ys), n), c, W.le.refl(W.own(v)), W.le.trans(Nat.add(D.Held.size(ys), n), 2n+Nat.add(D.Held.size(ys), n), c, W.le.more(2n, Nat.add(D.Held.size(ys), n)), h))))
 
 # the frames of a block are the frames hs, and the block gets the value v

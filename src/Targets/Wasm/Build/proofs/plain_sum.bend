@@ -7,6 +7,7 @@
 # templates: V is a def.
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/lin.bend as Li
@@ -267,7 +268,7 @@ def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +
   {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem.if(b, y, rest, u => more))), Nat.add(V(y), Fs(~V, rest))) == True{} : Bool}:
   match b:
     case True{}:
-      %now.same(g, x, y, hx, hy, E.is.eq(Lk.Func.cmp(x, y), eb)) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == True{} : Bool}
+      %now.same(g, x, y, hx, hy, Wo.is_eq.cmp(Lk.Func.cmp(x, y), eb)) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == True{} : Bool}
       K.le.refl(Nat.add(V(x), Fs(~V, rest)))
     case False{}:
       Li.lin([V(x), Fs(~V, more), Fs(~V, rest), V(y)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (ih(e), {==}))

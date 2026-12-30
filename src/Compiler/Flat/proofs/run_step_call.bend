@@ -12,7 +12,6 @@ import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
 import ../../../Shared/proofs/lin.bend as Li
 import ../../Native/impl.bend as Nt
@@ -49,6 +48,7 @@ import ./run_step_env.bend as Se
 import ./run_step_kit.bend as Sk
 import ./run_step_op.bend as Op
 import ./run_step_ends.bend as En
+import ../../Code/proofs/view.bend as Cv
 
 # Lists of terms
 # --------------
@@ -111,25 +111,12 @@ def fits.con(+d: Bool, -rest: List<&2, Bool>, -b: Fl.Atom, -xs1: List<&2, Fl.Ato
           Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v1, z}}, ys, Ta.zip(rest, ws), e))), (s, (i, (t, r)))))
 
 def ats.nil(vs: Cd.Val, -E: D.Env, -env: Fl.Val, h: Ats.are(Nil{}, E, env, vs)) -> {vs == Cd.Val.nil{} : Cd.Val}:
-  match vs:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{+k}:
-      Empty.absurd({Cd.Val.lab{k} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.rfl{}:
-      Empty.absurd({Cd.Val.rfl{} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.opq{}:
-      Empty.absurd({Cd.Val.opq{} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Empty.absurd({Cd.Val.tup{q, a, b} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.fun{+d, +c, +ws}:
-      Empty.absurd({Cd.Val.fun{d, c, ws} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.exp{+c, +ws}:
-      Empty.absurd({Cd.Val.exp{c, ws} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.pap{+k, +d, +ws}:
-      Empty.absurd({Cd.Val.pap{k, d, ws} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.con{+a, +b}:
-      Empty.absurd({Cd.Val.con{a, b} == Cd.Val.nil{} : Cd.Val}, h)
+  Cv.val.at.f(7n, Data, vs,
+    it => Ats.are(Nil{}, E, env, it),
+    _ => Empty,
+    it => result => @h: result -> {it == Cd.Val.nil{} : Cd.Val},
+    +it => h => Empty.absurd({it == Cd.Val.nil{} : Cd.Val}, h), {==},
+    h => {==})(h)
 
 def ats.con(vs: Cd.Val, -b: Fl.Atom, -bs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, -G: Cd.Val -> Type, h: Ats.are(Con{b, bs}, E, env, vs),
   f: @+v: Cd.Val -> @+ys: Cd.Val -> @+i: Re.At.is(b, E, env, v) -> @+t: R.True(Ks.Val.is_term(v)) -> @+r: Ats.are(bs, E, env, ys) -> G(Cd.Val.con{v, ys})) -> G(vs):

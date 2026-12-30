@@ -9,6 +9,7 @@ import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../../Shared/proofs/bools.bend as Bo
 import ../../../Model/shared/memory.bend as Mm
 import ../../../Shader/impl.bend as Sh
 import ../../../Shader/proofs/meaning.bend as Me
@@ -405,7 +406,7 @@ def lost.rem(+k: Nat, +n: Nat, +hi: Nat, +r: Nat, +hr: Ne.Fits(k, r), +e: Dg.Eq(
            Equal.sym(Bool, Nat.is_eq(Q.times2(k, hi), Nat.add(Q.times2(k, hi), r)), Bool.not(Dg.Lost(k, n)), nl), eq.self.add(Q.times2(k, hi), r)) :
          {Bool.not(Dg.Lost(k, n)) == Nat.is_eq(r, 0n) : Bool}}
   Equal.trans(Bool, Dg.Lost(k, n), Bool.not(Bool.not(Dg.Lost(k, n))), Bool.not(Nat.is_eq(r, 0n)),
-    Equal.sym(Bool, Bool.not(Bool.not(Dg.Lost(k, n))), Dg.Lost(k, n), Su.not.not(Dg.Lost(k, n))),
+    Equal.sym(Bool, Bool.not(Bool.not(Dg.Lost(k, n))), Dg.Lost(k, n), Bo.not.not(Dg.Lost(k, n))),
     Equal.cong(Bool, Bool, x => Bool.not(x), Bool.not(Dg.Lost(k, n)), Nat.is_eq(r, 0n), bl))
 
 # Normalization lemmas for Shift24 / AllV / AllE

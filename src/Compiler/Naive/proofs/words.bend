@@ -5,6 +5,7 @@
 # of the term stays free (Vb).
 
 import Base
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
@@ -170,24 +171,36 @@ def app.w.con(+z: Cd.Val, +r: Cd.Val, +f: Cd.Val, +x: Cd.Val, ih: Li.Le(w(Cd.Val
 type Fx is Data:
   Fx{f: Cd.Val, x: Cd.Val}
 
-def Fx.f(c: Fx) -> Cd.Val:
+def Fx.words(c: Fx, u: Cd.Val) -> Nat:
   match c:
-    case Fx{f, _}:
-      f
+    case Fx{f, x}:
+      w(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}}))
 
-def Fx.x(c: Fx) -> Cd.Val:
+def Fx.tail(c: Fx, u: Cd.Val) -> Nat:
   match c:
-    case Fx{_, x}:
-      x
+    case Fx{f, x}:
+      2n+Nat.add(w(f), w(x))
+
+def Fx.bound(c: Fx, u: Cd.Val, n: Nat) -> Type:
+  +u = u
+  Li.Le(n, Nat.add(pw(u), Fx.tail(c, u)))
+
+def Fx.empty(+c: Fx, +u: Cd.Val) -> Fx.bound(c, u, Fx.tail(c, u)):
+  Sk.le.right(pw(u), Fx.tail(c, u))
+
+def Fx.step(+c: Fx, +z: Cd.Val, +r: Cd.Val, ih: Fx.bound(c, r, Fx.words(c, r))) ->
+  Fx.bound(c, Cd.Val.con{z, r}, Fx.words(c, Cd.Val.con{z, r})):
+  match c:
+    case Fx{+f, +x}:
+      app.w.con(z, r, f, x, ih)
+
+def Fx.other(+c: Fx) -> {Vc.val.mask_f(8n, Nat, u => Fx.words(c, u), u => Fx.tail(c, u)) == Vc.val.def_f(Nat, u => Fx.tail(c, u)) : Cd.Val -> Nat}:
+  match c:
+    case Fx{+f, +x}:
+      {==}
 
 def app.w(l: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> Li.Le(w(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})), Nat.add(pw(l), 2n+Nat.add(w(f), w(x)))):
-  Vc.val.con.rec(~Fx, ~Nat,
-    ~(+c => u => w(Cd.Val.append(u, Cd.Val.con{Fx.f(c), Cd.Val.con{Fx.x(c), Cd.Val.nil{}}}))),
-    ~(+c => _ => 2n+Nat.add(w(Fx.f(c)), w(Fx.x(c)))),
-    ~(+c => +u => n => Li.Le(n, Nat.add(pw(u), 2n+Nat.add(w(Fx.f(c)), w(Fx.x(c)))))),
-    ~(+c => +u => Li.lin([pw(u), w(Fx.f(c)), w(Fx.x(c))], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})),
-    ~(+c => +z => +r => ih => app.w.con(z, r, Fx.f(c), Fx.x(c), ih)),
-    ~(+_ => {==}), Fx{f, x}, l)
+  Vc.val.con.rec(~Fx, ~Nat, ~Fx.words, ~Fx.tail, ~Fx.bound, ~Fx.empty, ~Fx.step, ~Fx.other, Fx{f, x}, l)
 
 def pw.app(l: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> {pw(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) == 2n+w(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) : Nat}:
   Vc.val.at.f(8n, Nat, l,

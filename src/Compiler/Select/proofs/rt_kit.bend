@@ -6,6 +6,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -26,10 +27,10 @@ def code.if(-ok: Bool, -c: Nt.Ins, h: Ss.T(ok)) -> {Nt.Fun.code.if(ok, c) == Som
   {==}
 
 # a function f of as many words as it gets runs its code
-def fn.run(+n: Nat, +f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, k, c}} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)))) ->
+def fn.run(+n: Nat, +f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, k, c}} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(k, Nv.Wds.length(ws)))) ->
   {Gc.Fn.run(n, f, ws, s, fs) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}:
-  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, k, c}}, found) : {Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
-  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c), Some{c}, code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c, len)) : {Nt.Res.code(_, d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
+  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, k, c}}, found) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
+  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code.if(Nat.is_eq(k, Nv.Wds.length(ws)), c), Some{c}, code.if(Nat.is_eq(k, Nv.Wds.length(ws)), c, len)) : {Nt.Res.code(_, d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
   {==}
 
 def run.set(n: Nat, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, h: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
@@ -194,22 +195,22 @@ def gives.after(-x: Ss.Fix, +a: Nat, +b: Nat, +h: Ss.Here, +k: Ss.Here, -z: Gc.T
 
 # what the code c does with the new cell of the words ws
 def Cell.go(+x: Ss.Fix, +b: Nat, +n: Nat, +t: Nt.Cell, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree) -> Type:
-  @+w: Nt.Wd -> @+k: Ss.Here -> Ss.Here.live(x, k) -> Ss.Here.after(List.length(&2, Nt.Wd, ws), h, k) -> Ss.Here.holds(k, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
+  @+w: Nt.Wd -> @+k: Ss.Here -> Ss.Here.live(x, k) -> Ss.Here.after(Nv.Wds.length(ws), h, k) -> Ss.Here.holds(k, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
     Ss.Gives(x, b, k, z, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)))
 
 def cell.goes(+x: Ss.Fix, +b: Nat, +n: Nat, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree,
   exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, made: Sh.Made.here(x, h, t, ws, zs), go: Cell.go(x, b, n, t, c, ls, h, ws, zs, z)) ->
-  Ss.Gives(x, Nat.add(List.length(&2, Nt.Wd, ws), b), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+  Ss.Gives(x, Nat.add(Nv.Wds.length(ws), b), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   (+w, (+k, (e, (live, (+after, holds))))) = made
-  gives.eq(x, Nat.add(List.length(&2, Nt.Wd, ws), b), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)),
-    Sr.run.cell(n, t, es, c, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, w, Ss.Here.state(k), exps, e), gives.after(x, List.length(&2, Nt.Wd, ws), b, h, k, z, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)), after, go(w, k, live, after, holds)))
+  gives.eq(x, Nat.add(Nv.Wds.length(ws), b), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)),
+    Sr.run.cell(n, t, es, c, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, w, Ss.Here.state(k), exps, e), gives.after(x, Nv.Wds.length(ws), b, h, k, z, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)), after, go(w, k, live, after, holds)))
 
 # a function ends with the new cell, which has the tree z
 def cell.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: Ss.Here.live(x, h), +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree,
-  exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, all: Ss.Here.all(h, zs, ws), shape: Hp.Cell.shape(t, ws), room: Ss.Here.room(h, List.length(&2, Nt.Wd, ws)),
+  exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, all: Ss.Here.all(h, zs, ws), shape: Hp.Cell.shape(t, ws), room: Ss.Here.room(h, Nv.Wds.length(ws)),
   +tree: {Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs} == z : Gc.Tree}, get: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  Ss.Gives(x, List.length(&2, Nt.Wd, ws), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  %K.add.zero(List.length(&2, Nt.Wd, ws)) : Ss.Gives(x, _, h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
+  Ss.Gives(x, Nv.Wds.length(ws), h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+  %K.add.zero(Nv.Wds.length(ws)) : Ss.Gives(x, _, h, z, Nt.Ins.run(n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
   cell.goes(x, 0n, n, t, es, Nt.Ins.ret{Nt.Exp.loc{i}}, ls, h, ws, zs, z, exps, Sh.cell(x, fine, h, live, t, ws, zs, all, shape, room),
     +w => +k => +live2 => +after => +holds => gives.eq(x, 0n, k, z, Nt.Ins.run(n, Nt.Ins.ret{Nt.Exp.loc{i}}, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x)), Nt.Res.ret{w, Ss.Here.state(k)},
       Sr.run.ret(n, Nt.Exp.loc{i}, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x), w, exp.loc(k, i, Nt.Wds.snoc(ls, w), w, get(w))), gives.old(x, 0n, k, z, w, live2, (%tree : Ss.Here.holds(k, _, w); holds : Ss.Here.holds(k, z, w)))))

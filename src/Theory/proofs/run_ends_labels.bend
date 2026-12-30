@@ -207,14 +207,27 @@ def labels.le.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
   +ds0 => +as0 => +bs0 => +h0 =>
     O.le.right(Term.labels(z1, ds0, Con{Z.Arg.size(ds0, z0, z2), as0}), Term.labels(z1, ds0, Con{Z.Arg.size(ds0, z0, z2), bs0}), Quan.part(z0, Term.labels(z2, ds0, Nil{})), ih1(ds0, Con{Z.Arg.size(ds0, z0, z2), as0}, Con{Z.Arg.size(ds0, z0, z2), bs0}, (size.refl(Z.Arg.size(ds0, z0, z2)), h0)))
 
+def labels.le.base(u: Bk.Term) -> List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>:
+  ds0 => _ => Term.labels(u, ds0, Nil{})
+
+def labels.le.other(+u: Bk.Term) -> labels.le.Goal(u, labels.le.base(u)):
+  +ds0 => _ => _ => _ => O.le.refl(Term.labels(u, ds0, Nil{}))
+
+def labels.le.ref(+z0: List<&2, Word(8n)>) ->
+  labels.le.Goal(Bk.Term.Ref{z0}, labels.le.view(Bk.Term.Ref{z0})):
+  +ds0 => +as0 => +bs0 => +h0 => ref.le(Lv.Book.index(ds0, z0), as0, bs0, h0)
+
+def labels.le.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: labels.le.Goal(z1, labels.le.view(z1)), ih2: labels.le.Goal(z2, labels.le.view(z2))) ->
+  labels.le.Goal(Bk.Term.Tup{z0, z1, z2}, labels.le.view(Bk.Term.Tup{z0, z1, z2})):
+  +ds0 => _ => _ => _ => O.le.refl(Term.labels(Bk.Term.Tup{z0, z1, z2}, ds0, Nil{}))
+
 # smaller sizes of the pending arguments give no larger labels
 def labels.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe<&2, Nat>>, +h: Sizes.le(as, bs)) -> O.Le(Term.labels(t, ds, as), Term.labels(t, ds, bs)):
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>), ~labels.le.view,
-    ~(u => ds0 => _ => Term.labels(u, ds0, Nil{})), ~labels.le.Goal,
-    ~(u => ds0 => _ => _ => _ => O.le.refl(Term.labels(u, ds0, Nil{}))), ~{==},
-    ~(z0 => ds0 => as0 => bs0 => h0 => ref.le(Lv.Book.index(ds0, z0), as0, bs0, h0)),
-    ~labels.le.app,
-    ~(z0 => z1 => z2 => _ => _ => ds0 => _ => _ => _ => O.le.refl(Term.labels(Bk.Term.Tup{z0, z1, z2}, ds0, Nil{}))), t)(ds, as, bs, h)
+    ~labels.le.base, ~labels.le.Goal,
+    ~labels.le.other, ~{==},
+    ~labels.le.ref, ~labels.le.app, ~labels.le.tup, t)(ds, as, bs, h)
 
 # the labels of t on the arguments xs
 def spine.le(xs: List<&2, Ev.Arg>, +t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> O.Le(Term.labels(Ev.Term.spine(xs, t), ds, ys), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds))):
@@ -242,14 +255,27 @@ def head.le.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
   +xs0 => +ds0 => +ys0 =>
     O.le.trans(List.append(&2, List<&2, Nat>, Head.labels(Ev.Term.head(z1), ds0, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds0, Ev.Term.args(z1, Con{Ev.Arg{z0, z2}, xs0})), ys0)), Args.labels(Ev.Term.args(z1, Con{Ev.Arg{z0, z2}, xs0}), ds0)), List.append(&2, List<&2, Nat>, Term.labels(z1, ds0, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds0, z0, z2), Z.Args.sizes(ds0, xs0)}, ys0)), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z2, ds0, Nil{})), Args.labels(xs0, ds0))), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Term.labels(z1, ds0, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds0, z0, z2), Z.Args.sizes(ds0, xs0)}, ys0)), Quan.part(z0, Term.labels(z2, ds0, Nil{}))), Args.labels(xs0, ds0)), ih1(Con{Ev.Arg{z0, z2}, xs0}, ds0, ys0), le.assoc.back(Term.labels(z1, ds0, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds0, z0, z2), Z.Args.sizes(ds0, xs0)}, ys0)), Quan.part(z0, Term.labels(z2, ds0, Nil{})), Args.labels(xs0, ds0)))
 
+def head.le.base(u: Bk.Term) -> List<&2, Ev.Arg> -> List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>:
+  xs0 => ds0 => _ => Args.labels(xs0, ds0)
+
+def head.le.other(+u: Bk.Term) -> head.le.Goal(u, head.le.base(u)):
+  +xs0 => +ds0 => +ys0 => O.le.more.left(Args.labels(xs0, ds0), Term.labels(u, ds0, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds0, xs0), ys0)))
+
+def head.le.ref(+z0: List<&2, Word(8n)>) ->
+  head.le.Goal(Bk.Term.Ref{z0}, head.le.view(Bk.Term.Ref{z0})):
+  +xs0 => +ds0 => +ys0 => O.le.refl(List.append(&2, List<&2, Nat>, Ref.labels(Lv.Book.index(ds0, z0), List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds0, xs0), ys0)), Args.labels(xs0, ds0)))
+
+def head.le.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: head.le.Goal(z1, head.le.view(z1)), ih2: head.le.Goal(z2, head.le.view(z2))) ->
+  head.le.Goal(Bk.Term.Tup{z0, z1, z2}, head.le.view(Bk.Term.Tup{z0, z1, z2})):
+  +xs0 => +ds0 => _ => O.le.more.left(Args.labels(xs0, ds0), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds0, Nil{})), Term.labels(z2, ds0, Nil{})))
+
 # a spine has the label of its head and the labels of its arguments
 def head.le(+t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> O.Le(List.append(&2, List<&2, Nat>, Head.labels(Ev.Term.head(t), ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Ev.Term.args(t, xs)), ys)), Args.labels(Ev.Term.args(t, xs), ds)), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds))):
   Vt.term.vals_ind(~(List<&2, Ev.Arg> -> List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>), ~head.le.view,
-    ~(_ => xs0 => ds0 => _ => Args.labels(xs0, ds0)), ~head.le.Goal,
-    ~(u => xs0 => ds0 => ys0 => O.le.more.left(Args.labels(xs0, ds0), Term.labels(u, ds0, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds0, xs0), ys0)))), ~{==},
-    ~(z0 => xs0 => ds0 => ys0 => O.le.refl(List.append(&2, List<&2, Nat>, Ref.labels(Lv.Book.index(ds0, z0), List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds0, xs0), ys0)), Args.labels(xs0, ds0)))),
-    ~head.le.app,
-    ~(z0 => z1 => z2 => _ => _ => xs0 => ds0 => _ => O.le.more.left(Args.labels(xs0, ds0), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds0, Nil{})), Term.labels(z2, ds0, Nil{})))), t)(xs, ds, ys)
+    ~head.le.base, ~head.le.Goal,
+    ~head.le.other, ~{==},
+    ~head.le.ref, ~head.le.app, ~head.le.tup, t)(xs, ds, ys)
 
 # A term put in
 # -------------
@@ -326,13 +352,27 @@ def subst.le.tup(+p: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +q: K.P2(Nat, Li
   +c0 =>
     le.mix(Quan.part(z0, lb.l(p, lb.d(q), Nil{}, z1)), lb.l(p, lb.d(q), Nil{}, z2), Quan.part(z0, lb.o(p, lb.d(q), Nil{}, z1)), Quan.part(z0, lb.b(p, lb.d(q), z1)), lb.o(p, lb.d(q), Nil{}, z2), lb.b(p, lb.d(q), z2), part.mix(z0, lb.l(p, lb.d(q), Nil{}, z1), lb.o(p, lb.d(q), Nil{}, z1), lb.b(p, lb.d(q), z1), iha((lb.d(q), Nil{}), c0)), ihb((lb.d(q), Nil{}), c0))
 
+def subst.le.Empty(p: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), env: K.P2(Nat, List<&2, Maybe<&2, Nat>>)) -> Type:
+  @+c0: {Sb.Env.closed(lb.e(p)) == True{} : Bool} -> O.Le(Nil{}, Nil{})
+
+def subst.le.base(+ctx: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +env: K.P2(Nat, List<&2, Maybe<&2, Nat>>)) -> subst.le.Empty(ctx, env):
+  _ => {==}
+
+def subst.le.ref(+p: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +q: K.P2(Nat, List<&2, Maybe<&2, Nat>>), +z0: List<&2, Word(8n)>) -> subst.le.Goal(p, q, Bk.Term.Ref{z0}):
+  _ => O.le.more(Ref.labels(Lv.Book.index(lb.ds(p), z0), lb.ys(q)), Nil{})
+
+def subst.le.var(+p: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +q: K.P2(Nat, List<&2, Maybe<&2, Nat>>), +z0: Nat) -> subst.le.Goal(p, q, Bk.Term.Var{z0}):
+  +c0 =>
+    %MSu.lift_eq(lb.e(p), lb.d(q), z0) : O.Le(Term.labels(_, lb.ds(p), lb.ys(q)), Var.bud(lb.d(q), z0, lb.ds(p), lb.e(p)))
+    var.le(Nat.is_lt(z0, lb.d(q)), z0, lb.ds(p), lb.e(p), lb.d(q), lb.ys(q), {==}, c0)
+
 # the labels of t with e put in: its own, and those of the entries
 def subst.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +d: Nat, +ys: List<&2, Maybe<&2, Nat>>, +c: {Sb.Env.closed(e) == True{} : Bool}) -> O.Le(Term.labels(Ev.Term.subst(t, e, d), ds, ys), List.append(&2, List<&2, Nat>, Term.own(t, ds, e, d, ys), Term.bud(t, ds, e, d))):
   Vt.term.live_ind(~K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), ~K.P2(Nat, List<&2, Maybe<&2, Nat>>),
-    ~subst.le.Goal, ~(p => _ => @+c0: {Sb.Env.closed(lb.e(p)) == True{} : Bool} -> O.Le(Nil{}, Nil{})), ~subst.le.One, ~subst.le.Both,
-    ~(_ => _ => _ => {==}),
-    ~(p => q => z0 => c0 => %MSu.lift_eq(lb.e(p), lb.d(q), z0) : O.Le(Term.labels(_, lb.ds(p), lb.ys(q)), Var.bud(lb.d(q), z0, lb.ds(p), lb.e(p))); var.le(Nat.is_lt(z0, lb.d(q)), z0, lb.ds(p), lb.e(p), lb.d(q), lb.ys(q), {==}, c0)),
-    ~(p => q => z0 => _ => O.le.more(Ref.labels(Lv.Book.index(lb.ds(p), z0), lb.ys(q)), Nil{})),
+    ~subst.le.Goal, ~subst.le.Empty, ~subst.le.One, ~subst.le.Both,
+    ~subst.le.base,
+    ~subst.le.var,
+    ~subst.le.ref,
     ~subst.le.one, ~subst.le.both, ~subst.le.let, ~subst.le.lam, ~subst.le.app, ~subst.le.tup,
     t, (ds, e), (d, ys), {==}, c)
 
@@ -407,13 +447,25 @@ def own.le.tup(+p: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +q: K.P2(Nat, K.P2
   _ =>
     O.le.app(Quan.part(z0, Term.own(z1, lb.ds(p), lb.e(p), ow.d(q), Nil{})), Quan.part(z0, Term.labels(z1, lb.ds(p), Nil{})), Term.own(z2, lb.ds(p), lb.e(p), ow.d(q), Nil{}), Term.labels(z2, lb.ds(p), Nil{}), part.le(z0, Term.own(z1, lb.ds(p), lb.e(p), ow.d(q), Nil{}), Term.labels(z1, lb.ds(p), Nil{}), iha((ow.d(q), (Nil{}, Nil{})), Unit{})), ihb((ow.d(q), (Nil{}, Nil{})), Unit{}))
 
+def own.le.Empty(ctx: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), q: K.P2(Nat, K.P2(List<&2, Maybe<&2, Nat>>, List<&2, Maybe<&2, Nat>>))) -> Type:
+  @+h0: Sizes.le(ow.a(q), ow.b(q)) -> O.Le(Nil{}, Nil{})
+
+def own.le.base(+ctx: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +env: K.P2(Nat, K.P2(List<&2, Maybe<&2, Nat>>, List<&2, Maybe<&2, Nat>>))) -> own.le.Empty(ctx, env):
+  _ => {==}
+
+def own.le.ref(+p: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +q: K.P2(Nat, K.P2(List<&2, Maybe<&2, Nat>>, List<&2, Maybe<&2, Nat>>)), +z0: List<&2, Word(8n)>) -> own.le.Goal(p, q, Bk.Term.Ref{z0}):
+  +h0 => ref.le(Lv.Book.index(lb.ds(p), z0), ow.a(q), ow.b(q), h0)
+
+def own.le.var(+ctx: K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), +env: K.P2(Nat, K.P2(List<&2, Maybe<&2, Nat>>, List<&2, Maybe<&2, Nat>>)), +key: Nat) -> own.le.Goal(ctx, env, Bk.Term.Var{key}):
+  _ => {==}
+
 # the own labels are no larger than before
 def own.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +d: Nat, +as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe<&2, Nat>>, +h: Sizes.le(as, bs)) -> O.Le(Term.own(t, ds, e, d, as), Term.labels(t, ds, bs)):
   Vt.term.live_ind(~K.P2(List<&2, Bk.Def>, List<&2, Bk.Term>), ~K.P2(Nat, K.P2(List<&2, Maybe<&2, Nat>>, List<&2, Maybe<&2, Nat>>)),
-    ~own.le.Goal, ~(_ => q => @+h0: Sizes.le(ow.a(q), ow.b(q)) -> O.Le(Nil{}, Nil{})), ~own.le.One, ~own.le.Both,
-    ~(_ => _ => _ => {==}),
-    ~(_ => _ => _ => _ => {==}),
-    ~(p => q => z0 => h0 => ref.le(Lv.Book.index(lb.ds(p), z0), ow.a(q), ow.b(q), h0)),
+    ~own.le.Goal, ~own.le.Empty, ~own.le.One, ~own.le.Both,
+    ~own.le.base,
+    ~own.le.var,
+    ~own.le.ref,
     ~own.le.one, ~own.le.both, ~own.le.let, ~own.le.lam, ~own.le.app, ~own.le.tup,
     t, (ds, e), (d, (as, bs)), {==}, h)
 
@@ -523,13 +575,25 @@ def bud.once.tup(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bk.Term>, Bk.Term)), +
     once.mix(Quan.part(z0, bo.b1(p, d0, z1)), bo.b1(p, d0, z2), Quan.part(z0, bo.b0(p, d0, z1)), bo.b0(p, d0, z2), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d0)), Lv.Term.uses(z2, d0), bo.m(p), w0, once.part(z0, bo.b1(p, d0, z1), bo.b0(p, d0, z1), Lv.Term.uses(z1, d0), bo.m(p), z => iha(d0, (%z : Affine(_, bo.m(p))
     affine.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d0)), Lv.Term.uses(z2, d0), bo.m(p), w0)))), ihb(d0, affine.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d0)), Lv.Term.uses(z2, d0), bo.m(p), w0)))
 
+def bud.once.Empty(p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bk.Term>, Bk.Term)), env: Nat) -> Type:
+  @+w0: Affine(0n, bo.m(p)) -> O.Le(Nil{}, Nil{})
+
+def bud.once.base(+ctx: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bk.Term>, Bk.Term)), +env: Nat) -> bud.once.Empty(ctx, env):
+  _ => {==}
+
+def bud.once.ref(+ctx: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bk.Term>, Bk.Term)), +env: Nat, +key: List<&2, Word(8n)>) -> bud.once.Goal(ctx, env, Bk.Term.Ref{key}):
+  _ => {==}
+
+def bud.once.var(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bk.Term>, Bk.Term)), +d0: Nat, +z0: Nat) -> bud.once.Goal(p, d0, Bk.Term.Var{z0}):
+  _ => once.var(d0, z0, bo.ds(p), bo.e(p), bo.x(p))
+
 # the variable at d: its labels come at most once
 def bud.once(+t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +x: Bk.Term, +d: Nat, +w: Affine(Lv.Term.uses(t, d), Term.labels(x, ds, Nil{}))) -> O.Le(Term.bud(t, ds, Con{x, e}, d), List.append(&2, List<&2, Nat>, Term.bud(t, ds, e, 1n+d), Uses.once(Lv.Term.uses(t, d), Term.labels(x, ds, Nil{})))):
   Vt.term.live_ind(~K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bk.Term>, Bk.Term)), ~Nat,
-    ~bud.once.Goal, ~(p => _ => @+w0: Affine(0n, bo.m(p)) -> O.Le(Nil{}, Nil{})), ~bud.once.Goal, ~bud.once.Both,
-    ~(_ => _ => _ => {==}),
-    ~(p => d0 => z0 => _ => once.var(d0, z0, bo.ds(p), bo.e(p), bo.x(p))),
-    ~(_ => _ => _ => _ => {==}),
+    ~bud.once.Goal, ~bud.once.Empty, ~bud.once.Goal, ~bud.once.Both,
+    ~bud.once.base,
+    ~bud.once.var,
+    ~bud.once.ref,
     ~bud.once.one, ~bud.once.both, ~bud.once.let, ~bud.once.lam, ~bud.once.app, ~bud.once.tup,
     t, (ds, (e, x)), d, {==}, w)
 
@@ -580,12 +644,24 @@ def bud.none.tup(+ds0: List<&2, Bk.Def>, +d0: Nat, +z0: Bk.Quan, +z1: Bk.Term, +
   iha: @+env: Nat -> bud.none.Goal(ds0, env, z1), ihb: @+env: Nat -> bud.none.Goal(ds0, env, z2)) -> bud.none.Goal(ds0, d0, Bk.Term.Tup{z0, z1, z2}):
   none.app(Quan.part(z0, Term.bud(z1, ds0, Nil{}, d0)), Term.bud(z2, ds0, Nil{}, d0), none.part(z0, Term.bud(z1, ds0, Nil{}, d0), iha(d0)), ihb(d0))
 
+def bud.none.Empty(ctx: List<&2, Bk.Def>, env: Nat) -> Type:
+  {Nil{} == Nil{} : List<&2, List<&2, Nat>>}
+
+def bud.none.base(+ctx: List<&2, Bk.Def>, +env: Nat) -> bud.none.Empty(ctx, env):
+  {==}
+
+def bud.none.ref(+ctx: List<&2, Bk.Def>, +env: Nat, +key: List<&2, Word(8n)>) -> bud.none.Goal(ctx, env, Bk.Term.Ref{key}):
+  {==}
+
+def bud.none.var(+ds0: List<&2, Bk.Def>, +d0: Nat, +z0: Nat) -> bud.none.Goal(ds0, d0, Bk.Term.Var{z0}):
+  var.none(d0, z0, ds0)
+
 def bud.none(+t: Bk.Term, +ds: List<&2, Bk.Def>, +d: Nat) -> {Term.bud(t, ds, Nil{}, d) == Nil{} : List<&2, List<&2, Nat>>}:
   Vt.term.live_ind(~List<&2, Bk.Def>, ~Nat,
-    ~bud.none.Goal, ~(_ => _ => {Nil{} == Nil{} : List<&2, List<&2, Nat>>}), ~bud.none.Goal, ~bud.none.Both,
-    ~(_ => _ => {==}),
-    ~(ds0 => d0 => z0 => var.none(d0, z0, ds0)),
-    ~(_ => _ => _ => {==}),
+    ~bud.none.Goal, ~bud.none.Empty, ~bud.none.Goal, ~bud.none.Both,
+    ~bud.none.base,
+    ~bud.none.var,
+    ~bud.none.ref,
     ~bud.none.one, ~bud.none.both, ~bud.none.let, ~bud.none.lam, ~bud.none.app, ~bud.none.tup,
     t, ds, d, {==})
 
@@ -618,10 +694,16 @@ def data.none.go.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
   +ds0 => _ =>
     data.none.tup(Bool.and(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(z1)), Ev.Term.is_data(z2)), z0, z1, z2, ds0, {==}, ih1(ds0, Nil{}), ih2(ds0, Nil{}))
 
+def data.none.go.base(u: Bk.Term) -> List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>:
+  _ => _ => Nil{}
+
+def data.none.go.other(+u: Bk.Term) -> data.none.go.Goal(u, data.none.go.base(u)):
+  _ => _ => {==}
+
 def data.none.go(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> {data.if(Ev.Term.is_data(t), Term.labels(t, ds, ys)) == Nil{} : List<&2, List<&2, Nat>>}:
   Vt.term.tup_ind(~(List<&2, Bk.Def> -> List<&2, Maybe<&2, Nat>> -> List<&2, List<&2, Nat>>), ~data.none.go.view,
-    ~(_ => _ => _ => Nil{}), ~data.none.go.Goal,
-    ~(_ => _ => _ => {==}), ~{==},
+    ~data.none.go.base, ~data.none.go.Goal,
+    ~data.none.go.other, ~{==},
     ~data.none.go.tup, t)(ds, ys)
 
 # Data has no labels

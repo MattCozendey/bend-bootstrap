@@ -26,12 +26,12 @@ import ./sim_prim2.bend as Pu
 import ./good.bend as Go
 import ./steps.bend as Ps
 import ./sim_read.bend as Sr
-import ./ops_nat.bend as Bt
 import ./ops_u32.bend as Ou
 import ./low.bend as Lo
 import ../../shared/proofs/memstep.bend as Ms
 import ../../shared/proofs/code.bend as C
 import ../../Model/shared/shared/syntax.bend as Sx
+import ../../../shared/proofs/fit.bend as Fit
 
 # Blocks
 # ------
@@ -78,7 +78,7 @@ def frag(p: Pc.Pl, -xs: Pc.Is(), +ps: Pc.Is(), +fs: List<&2, Fg.Fr>, +st: Pc.Els
 def succ(+c: Nat, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +hx: U32, +lx: U32, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.nat{1n+c}, hx, lx)) -> Sr.Gets(p, Em.Special.field(Nt.Special.succ{}, i, Pc.Pl.t(p), ps), st, hx, lx, ps, st, Nt.Wd.nat{c}):
   (+ox, +qx) = rx
   Go.one(x => y => Sr.Gets(p, Em.Special.field(Nt.Special.succ{}, i, Pc.Pl.t(p), ps), st, x, y, ps, st, Nt.Wd.nat{c}), hx, lx, 2064, U32.from_nat(1n+c), qx,
-    after(p, Em.Special.field(Nt.Special.succ{}, i, Pc.Pl.t(p), ps), st, 2064, U32.from_nat(1n+c), Em.Op.fin(Nt.Op.prim{Nt.Prim.nat_pred{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2064, U32.from_nat(1n+c)}, st}, 2064, U32.from_nat(1n+c), ps, st, Nt.Wd.nat{c}, frag(p, Em.Special.field(Nt.Special.succ{}, i, Pc.Pl.t(p), ps), Em.Op.fin(Nt.Op.prim{Nt.Prim.nat_pred{}}, Pc.Pl.t(p), ps), [Fg.Fr.get{}], st, 2064, U32.from_nat(1n+c), Con{Fg.El.w{2064, U32.from_nat(1n+c)}, st}, 2064, U32.from_nat(1n+c), r, {==}, {==}), (2064, (U32.from_nat(c), (((Bt.nat.ok(c, Lm.fits.back(c, N.fits.pred(32n, c, Cm.nat.fits(1n+c, Pc.Pl.n(p), ox)))), Unit{}), ({==}, {==})), Pn.nat_pred(p, ps, c, Cm.nat.fits(1n+c, Pc.Pl.n(p), ox), st, 2064, U32.from_nat(1n+c), r))))))
+    after(p, Em.Special.field(Nt.Special.succ{}, i, Pc.Pl.t(p), ps), st, 2064, U32.from_nat(1n+c), Em.Op.fin(Nt.Op.prim{Nt.Prim.nat_pred{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2064, U32.from_nat(1n+c)}, st}, 2064, U32.from_nat(1n+c), ps, st, Nt.Wd.nat{c}, frag(p, Em.Special.field(Nt.Special.succ{}, i, Pc.Pl.t(p), ps), Em.Op.fin(Nt.Op.prim{Nt.Prim.nat_pred{}}, Pc.Pl.t(p), ps), [Fg.Fr.get{}], st, 2064, U32.from_nat(1n+c), Con{Fg.El.w{2064, U32.from_nat(1n+c)}, st}, 2064, U32.from_nat(1n+c), r, {==}, {==}), (2064, (U32.from_nat(c), (((Fit.nat(c, Lm.fits.back(c, N.fits.pred(32n, c, Cm.nat.fits(1n+c, Pc.Pl.n(p), ox)))), Unit{}), ({==}, {==})), Pn.nat_pred(p, ps, c, Cm.nat.fits(1n+c, Pc.Pl.n(p), ox), st, 2064, U32.from_nat(1n+c), r))))))
 
 def u32(+x0: Word(32n), +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +hx: U32, +lx: U32, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx)) -> Sr.Gets(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, hx, lx, ps, st, Nt.Wd.word{32n, x0}):
   (+ox, +qx) = rx

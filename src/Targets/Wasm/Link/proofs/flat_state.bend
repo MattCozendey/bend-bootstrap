@@ -78,7 +78,7 @@ def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +
       K.lt.zero(Sa.Cells(0n, j, Nt.Flat.sets(ws0, i0, w), A.Mem.set(Nat.add(i0, j), mem, v), n), i0, l)
     case 1n++k2 Nil{} 0n:
       (_, b) = h
-      (Sa.word.new(n, w, j, mem, v, hw), after(k2, Nil{}, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), Sa.next(j), in.rest(k2, j, p, q), b))
+      (Sa.word.new(n, w, j, mem, v, hw), after(k2, Nil{}, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), K.lt.next(j), in.rest(k2, j, p, q), b))
     case 1n++k2 Nil{} 1n++i2:
       (a, b) = h
       (Sa.is.move(n, Nt.Flat.word(), A.Mem.word(j, mem), A.Mem.word(j, A.Mem.set(1n+Nat.add(i2, j), mem, v)), Sa.word.other(1n+Nat.add(i2, j), j, p, mem, v, few, in.at(k2, j, p, q, i2, l), in.first(k2, j, p, q), Sa.above(i2, j)), a),
@@ -87,7 +87,7 @@ def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +
          : Sa.Cells(k2, 1n+j, Nt.Flat.sets(Nil{}, i2, w), A.Mem.set(1n+Nat.add(i2, j), mem, v), n)))
     case 1n++k2 Con{_, +rest} 0n:
       (_, b) = h
-      (Sa.word.new(n, w, j, mem, v, hw), after(k2, rest, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), Sa.next(j), in.rest(k2, j, p, q), b))
+      (Sa.word.new(n, w, j, mem, v, hw), after(k2, rest, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), K.lt.next(j), in.rest(k2, j, p, q), b))
     case 1n++k2 Con{+x, +rest} 1n++i2:
       (a, b) = h
       (Sa.is.move(n, x, A.Mem.word(j, mem), A.Mem.word(j, A.Mem.set(1n+Nat.add(i2, j), mem, v)), Sa.word.other(1n+Nat.add(i2, j), j, p, mem, v, few, in.at(k2, j, p, q, i2, l), in.first(k2, j, p, q), Sa.above(i2, j)), a),

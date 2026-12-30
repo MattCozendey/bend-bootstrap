@@ -49,7 +49,7 @@ def iface.told(i: Fc.Info, +d: Bk.Def) -> Told(Some{Bd.Iface.of(i, d)}, Some{i})
       {==}
 
 # the defs of the list ls, a part of the book ds
-def told.if(b: Bool, +ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, +f: Nm.Trie<Bd.Iface>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(n, k) == b : Bool},
+def told.if(b: Bool, +ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +v: Bk.Term, +f: Nm.Trie<Bd.Iface>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(n, k) == b : Bool},
   h: Told(Nm.Trie.get(Bd.Iface, k, f), D.Info.made(Nm.Trie.get(Bk.Def, k, t), ds))) ->
   Told(Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, n, Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))}, f)), D.Info.made(Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, n, Some{Cf.core(n, v)}, t)), ds)):
   match b:
@@ -70,7 +70,7 @@ def told.go(ls: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>)
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      told.if(Sd.Name.is_eq(n, k), ds, n, T, v, o, Bd.Defs.ifaces(rest, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Defs.of(rest), k, {==}, told.go(rest, ds, k))
+      told.if(Sd.Name.is_eq(n, k), ds, n, v, Bd.Defs.ifaces(rest, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Defs.of(rest), k, {==}, told.go(rest, ds, k))
 
 # the ifaces of a book say of each name what D.Info.of says
 def told(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Told(Nm.Trie.get(Bd.Iface, k, S.Defs.ifaces(ds)), D.Info.of(ds, k)):

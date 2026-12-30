@@ -7,6 +7,7 @@
 import Base
 import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -205,25 +206,15 @@ def known.less(t: Dr.Tab, +kd: List<&2, Cd.Def>, +v: Cd.Val, +ys: Cd.Val) -> L.L
 
 # a list of captured values has at most as many words as their cell
 def cost.size(ys: Cd.Val) -> W.Le(W.cost(ys), D.Held.size(ys)):
-  match ys:
-    case Cd.Val.con{+a, +b}:
-      W.le.trans(W.cost(Cd.Val.con{a, b}), 1n+Nat.add(W.own(a), W.cost(b)), 1n+Nat.add(W.own(a), D.Held.size(b)), W.entry.le(a, W.own(a), W.cost(b)), W.le.add(W.own(a), W.own(a), W.cost(b), D.Held.size(b), W.le.refl(W.own(a)), cost.size(b)))
-    case Cd.Val.nil{}:
-      W.le.refl(W.cost(Cd.Val.nil{}))
-    case Cd.Val.lab{+k}:
-      W.le.refl(W.cost(Cd.Val.lab{k}))
-    case Cd.Val.rfl{}:
-      W.le.refl(W.cost(Cd.Val.rfl{}))
-    case Cd.Val.opq{}:
-      W.le.refl(W.cost(Cd.Val.opq{}))
-    case Cd.Val.tup{+q, +a, +b}:
-      W.le.refl(W.cost(Cd.Val.tup{q, a, b}))
-    case Cd.Val.fun{+d, +f, +vs}:
-      W.le.refl(W.cost(Cd.Val.fun{d, f, vs}))
-    case Cd.Val.exp{+f, +vs}:
-      W.le.refl(W.cost(Cd.Val.exp{f, vs}))
-    case Cd.Val.pap{+k, +d, +vs}:
-      W.le.refl(W.cost(Cd.Val.pap{k, d, vs}))
+  Cv.val.con.rec(~Unit, ~Data,
+    ~(_ => ys => W.Le(W.cost(ys), D.Held.size(ys))),
+    ~(_ => ys => W.Le(W.cost(ys), W.cost(ys))),
+    ~(_ => _ => result => result),
+    ~(_ => ys => W.le.refl(W.cost(ys))),
+    ~(_ => +a => +b => ih =>
+      W.le.trans(W.cost(Cd.Val.con{a, b}), 1n+Nat.add(W.own(a), W.cost(b)), 1n+Nat.add(W.own(a), D.Held.size(b)), W.entry.le(a, W.own(a), W.cost(b)), W.le.add(W.own(a), W.own(a), W.cost(b), D.Held.size(b), W.le.refl(W.own(a)), ih))),
+    ~(_ => {==}), Unit{}, ys)
+
 
 # Places
 # ------

@@ -11,6 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Drive/impl.bend as Dr
 import ../../Runtime/impl.bend as Rt
@@ -20,7 +21,6 @@ import ../../Drive/proofs/run_find.bend as Fi
 import ../../Drive/proofs/run_lists.bend as Li
 import ../../Drive/proofs/run_plain.bend as Px
 import ../../Drive/proofs/made_names.bend as Mn
-import ../../Drive/proofs/name_eq.bend as En
 import ../../Drive/proofs/tab_kit.bend as B
 import ../impl.bend as Fa
 import ./plain.bend as Pl
@@ -45,7 +45,7 @@ def step.if(hit: Bool, -t0: Dr.Tpl, +g: Nt.Fn, +c: Fl.Code, -bs: List<&2, Fl.Blo
   match hit:
     case True{}:
       %B.some.inj(Dr.Tpl, t0, t, h) : Sigma<&2, &2, Fl.Code, c2 => {Some{Dr.Tpl.block(t0, g, c)} == Some{Dr.Tpl.block(_, f, c2)} : Maybe<&2, Fl.Block>}>
-      %En.fn.eq(g, f, e) : Sigma<&2, &2, Fl.Code, c2 => {Some{Dr.Tpl.block(t0, g, c)} == Some{Dr.Tpl.block(t0, _, c2)} : Maybe<&2, Fl.Block>}>
+      %Same.fn.eq(g, f, e) : Sigma<&2, &2, Fl.Code, c2 => {Some{Dr.Tpl.block(t0, g, c)} == Some{Dr.Tpl.block(t0, _, c2)} : Maybe<&2, Fl.Block>}>
       (c, {==})
     case False{}:
       k(h)
@@ -125,7 +125,7 @@ def Block.code(b: Fl.Block) -> Fl.Code:
 def fresh.if(hit: Bool, +j: Nt.Fn, +g: Nt.Fn, +f: Nt.Fn, -t0: Dr.Tpl, -r: Maybe<&2, Dr.Tpl>, -t: Dr.Tpl, e: {Nt.Fn.is_eq(j, f) == hit : Bool}, a: {Nt.Fn.is_eq(g, j) == False{} : Bool}, h: {D.Spec.find.if(hit, t0, z => r) == Some{t} : Maybe<&2, Dr.Tpl>}, k: @h: {r == Some{t} : Maybe<&2, Dr.Tpl>} -> {Nt.Fn.is_eq(g, f) == False{} : Bool}) -> {Nt.Fn.is_eq(g, f) == False{} : Bool}:
   match hit:
     case True{}:
-      %En.fn.eq(j, f, e) : {Nt.Fn.is_eq(g, _) == False{} : Bool}
+      %Same.fn.eq(j, f, e) : {Nt.Fn.is_eq(g, _) == False{} : Bool}
       a
     case False{}:
       k(h)
@@ -206,7 +206,7 @@ def start.has(+ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> Pr.Has(Ps.Start.specs(Rt.Rt
   +ss = Ps.Start.specs(Rt.Rt.start(), ns, c)
   Px.has.start(ss, Nil{}, Start.list(ns, c), 0n, Li.all.front(ss, Nil{}, Li.up.apart(ss, Nt.Home.rt{}, Rt.Rt.start(), Px.start.up(Rt.Rt.start(), ns, c))), Px.start.up(Rt.Rt.start(), ns, c), Pf.start.flags(Rt.Rt.start(), ns, c))
 
-def own.one(-s: D.Spec, ss: List<&2, D.Spec>, -E: D.Env, -A: Data, o: K.P2(A, Pr.Has(ss, E))) -> Pr.Has(ss, E):
+def own.one(ss: List<&2, D.Spec>, -E: D.Env, -A: Data, o: K.P2(A, Pr.Has(ss, E))) -> Pr.Has(ss, E):
   (_, a) = o
   a
 
@@ -222,7 +222,7 @@ def start.there(+ns: Nm.Trie<Fc.Info>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +f: N
   %Equal.sym(List<&2, Fl.Block>, Fa.Start.flat(Rt.Rt.start(), ns, c), Con{b0, bs}, P.start.all(c, Rt.Rt.start(), ns, kd, r)) : There(_, f, t)
   step.there(Ps.Way.tpl(Fl.Way.run{}, c, ls), Nt.Fn.rt{Rt.Rt.start()}, D.Fit.of{False{}, Ps.Held.sizes(ls)}, False{}, ss, b0, c0, bs, f, t, P.tpl.site(Fl.Way.run{}, c, ls, Nt.Fn.rt{Rt.Rt.start()}, c0), e,
     e1 => sites.there(Ps.Code.sites(c, ls, 1n), bs, 1n+Rt.Rt.start(), h, ns, E, kd, f, t, P.each.is(c, h, ns, E, kd, ls, 1n, 1n+Rt.Rt.start(), False{}, P.start.fit(c, kd, r),
-      own.one(Ps.Site.spec(Ps.Site{Fl.Way.run{}, c, ls, False{}, False{}}, Nt.Fn.rt{Rt.Rt.start()}), ss, E, P.Said(E, Nt.Fn.rt{Rt.Rt.start()}, Ps.Way.tpl(Fl.Way.run{}, c, ls), D.Fit.of{False{}, Ps.Held.sizes(ls)}, False{}), start.has(ns, c))), e1))
+      own.one(ss, E, P.Said(E, Nt.Fn.rt{Rt.Rt.start()}, Ps.Way.tpl(Fl.Way.run{}, c, ls), D.Fit.of{False{}, Ps.Held.sizes(ls)}, False{}), start.has(ns, c))), e1))
 
 # the laws
 # --------

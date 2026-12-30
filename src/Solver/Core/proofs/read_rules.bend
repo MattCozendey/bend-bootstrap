@@ -15,16 +15,15 @@ import ./state.bend as St
 import ./top_nums.bend as T
 import ./top_places.bend as Tp
 
-
-
 import ./known_terms.bend as Kt
 
 import ./read_rel.bend as Rr
 import ./read_freeze.bend as Fz
-import ./store_mk.bend as Mk
 import ./store_is.bend as Si
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The fast rules
 # ==============
@@ -59,7 +58,7 @@ def With.rule(F: U32, f: U32) -> U32:
 type Flags<-F: U32> is Data:
   Flags{
     r0: {U32.shr(With.rule(F, 0)) == F : U32}, r1: {U32.shr(With.rule(F, 1)) == F : U32},
-    o0: {U32.is_eq(U32.and(With.rule(F, 0), 1), 1) == False{} : Bool}, o1: {U32.is_eq(U32.and(With.rule(F, 1), 1), 1) == True{} : Bool}}
+    o0: Bo.False(U32.is_eq(U32.and(With.rule(F, 0), 1), 1)), o1: Bo.True(U32.is_eq(U32.and(With.rule(F, 1), 1), 1))}
 
 def flags_rule(-F: U32, g: Flags<F>, -f: U32, l: Low<f>) -> {U32.shr(With.rule(F, f)) == F : U32}:
   match g l:
@@ -121,14 +120,14 @@ def look_is(+t: Lf.Leaf<S.Def>, +ok: Bool, +k: U32, +body: U32) -> {Kn.Rule.look
   {==}
 
 # a def of ds that has the body KT, and that is not opaque when it has a rule: F is not 0
-type BodyIs<-ds: List<&2, Bk.Def>, -k: Mg.Name, -KT: Bk.Term, -F: U32> is Data:
-  BodyIs{n: Mg.Name, T: Bk.Term, o: Bool, s: {Bool.or(U32.is_zero(F), Bool.not(o)) == True{} : Bool}, e: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, KT, o}} : Maybe<Bk.Def>}}
+type BodyIs<-ds: Ctx.Defs(), -k: Mg.Name, -KT: Bk.Term, -F: U32> is Data:
+  BodyIs{n: Mg.Name, T: Bk.Term, o: Bool, s: Bo.True(Bool.or(U32.is_zero(F), Bool.not(o))), e: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, KT, o}} : Maybe<Bk.Def>}}
 
 type When<-ok: Bool, -Z: Data> is Data:
-  When.no{e: {ok == False{} : Bool}}
+  When.no{e: Bo.False(ok)}
   When.yes{z: Z}
 
-def bodied(g: Bool, -ds: List<&2, Bk.Def>, -k: Mg.Name, -KT: Bk.Term, -F: U32, -n: Mg.Name, -T: Bk.Term, -o: Bool, +eg: {Bool.or(U32.is_zero(F), Bool.not(o)) == g : Bool}, b: @s: {Bool.or(U32.is_zero(F), Bool.not(o)) == True{} : Bool} -> BodyIs<ds, k, KT, F>) -> When<Bool.or(U32.is_zero(F), Bool.not(o)), BodyIs<ds, k, KT, F>>:
+def bodied(g: Bool, -ds: Ctx.Defs(), -k: Mg.Name, -KT: Bk.Term, -F: U32, -o: Bool, +eg: {Bool.or(U32.is_zero(F), Bool.not(o)) == g : Bool}, b: @s: Bo.True(Bool.or(U32.is_zero(F), Bool.not(o))) -> BodyIs<ds, k, KT, F>) -> When<Bool.or(U32.is_zero(F), Bool.not(o)), BodyIs<ds, k, KT, F>>:
   match g:
     case True{}:
       When.yes{b(eg)}
@@ -148,23 +147,23 @@ def flag_not(-f: U32, l: Low<f>, -o: Bool, op: {U32.is_eq(U32.and(f, 1), 1) == o
       {==}
 
 # g: whether a rule may rest on it
-type RuledIs<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def, -KT: Bk.Term, -F: U32, -g: Bool> is Data:
+type RuledIs<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -k: U32, -x: S.Def, -KT: Bk.Term, -F: U32, -g: Bool> is Data:
   RuledIs{d: St.DefOk<N, ds, w, k, x>, b: When<g, BodyIs<ds, Mg.Names.get(N, k), KT, F>>}
 
 def ruled(
-  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
-  pb: Mg.Is<N, w, body, KT>, ru: St.RuleOk<N, ds, Mg.Names.get(N, k), KT, F>, pl: {Rr.Def.rule(x) == 0 : U32}, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
+  +N: Mg.Names, +uc: St.Uncut(N), -ds: Ctx.Defs(), -w: Mg.Rows, -q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
+  pb: Mg.Is<N, w, body, KT>, ru: St.RuleOk<N, ds, Mg.Names.get(N, k), KT, F>, pl: {Rr.Def.rule(x) == 0 : U32}, +h: Bo.True(Kn.Def.has(x, body)), o: St.DefOk<N, ds, w, k, x>
 ) -> RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>:
   match o:
     case St.DefOk.none{e}:
-      K.ff(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, (%e : {Kn.Def.has(_, body) == True{} : Bool}; h))
+      K.ff(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, (%e : Bo.True(Kn.Def.has(_, body)); h))
     case St.DefOk.out{kc, _, _}:
       St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, St.Shut(N), sh, St.uncut_shut(N, uc))
     case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, ru2}:
-      +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
-      +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
+      +h2 : Bo.True(Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body))) = (%e : Bo.True(Kn.Def.has(_, body)); h)
+      +eb = Q.eq.of(b, body, K.and.r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
       +ev = Si.one(N, q, w, rows, M, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
       +lo : Low<f> = low(f, (%e : {Rr.Def.rule(_) == 0 : U32}; pl))
       RuledIs{
@@ -173,24 +172,24 @@ def ruled(
           (%Equal.sym(U32, U32.shr(With.rule(F, f)), F, flags_rule(F, fg, f, lo)) : St.RuleOk<N, ds, Mg.Names.get(N, k), v, _>; %Equal.sym(Bk.Term, v, KT, ev) : St.RuleOk<N, ds, Mg.Names.get(N, k), _, F>; ru)},
         (%Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : When<Goes(True{}, _, F), BodyIs<ds, Mg.Names.get(N, k), KT, F>>;
          %Equal.sym(Bool, U32.is_zero(U32.and(f, 1)), Bool.not(o), flag_not(f, lo, o, op)) : When<Bool.or(U32.is_zero(F), _), BodyIs<ds, Mg.Names.get(N, k), KT, F>>;
-         bodied(Bool.or(U32.is_zero(F), Bool.not(o)), ds, Mg.Names.get(N, k), KT, F, Mg.Names.get(N, k), T, o, {==},
+         bodied(Bool.or(U32.is_zero(F), Bool.not(o)), ds, Mg.Names.get(N, k), KT, F, o, {==},
            s => BodyIs{Mg.Names.get(N, k), T, o, s, (%ev : {Ev.Book.get(ds, Mg.Names.get(N, k)) == Some{Bk.Def{Mg.Names.get(N, k), T, _, o}} : Maybe<Bk.Def>}; gb)}))}
 
 # the def has the body that a rule looks at, and keeps its own rule
 def body_is(
-  +N: Mg.Names, +uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term,
-  pb: Mg.Is<N, w, body, KT>, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
+  +N: Mg.Names, +uc: St.Uncut(N), -ds: Ctx.Defs(), -w: Mg.Rows, -q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term,
+  pb: Mg.Is<N, w, body, KT>, +h: Bo.True(Kn.Def.has(x, body)), o: St.DefOk<N, ds, w, k, x>
 ) -> BodyIs<ds, Mg.Names.get(N, k), KT, 0>:
   match o:
     case St.DefOk.none{e}:
-      K.ff(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, (%e : {Kn.Def.has(_, body) == True{} : Bool}; h))
+      K.ff(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, (%e : Bo.True(Kn.Def.has(_, body)); h))
     case St.DefOk.out{kc, _, _}:
       St.cut_open(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       St.cut_open(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, St.Shut(N), sh, St.uncut_shut(N, uc))
     case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, ru2}:
-      +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
-      +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
+      +h2 : Bo.True(Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body))) = (%e : Bo.True(Kn.Def.has(_, body)); h)
+      +eb = Q.eq.of(b, body, K.and.r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
       +ev = Si.one(N, q, w, rows, M, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
       BodyIs{Mg.Names.get(N, k), T, o, {==}, (%ev : {Ev.Book.get(ds, Mg.Names.get(N, k)) == Some{Bk.Def{Mg.Names.get(N, k), T, _, o}} : Maybe<Bk.Def>}; gb)}
 
@@ -212,31 +211,24 @@ def Clear(+k: Nat, js: List<&2, Nat>) -> Bool:
     case Con{+j, rest}:
       Bool.and(Bool.and(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n)), Clear(k, rest))
 
-def not_t(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case False{}:
-      {==}
-    case True{}:
-      K.ff({True{} == False{} : Bool}, h)
-
-def pend_put(js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, +k: Nat, +hk: {Nat.is_lt(k, P.Pow(dn)) == True{} : Bool}, +x: S.Def,
-  +c: {Clear(k, js) == True{} : Bool}, p: Pend(t, js)) -> Pend(P.With(S.Def, t, U.U(k), x), js):
+def pend_put(js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: Bo.True(N.fits(32n, P.Pow(dn))), +h26: Bo.True(Nat.is_le(26n, P.Pow(dn))), +k: Nat, +hk: Bo.True(Nat.is_lt(k, P.Pow(dn))), +x: S.Def,
+  +c: Bo.True(Clear(k, js)), p: Pend(t, js)) -> Pend(P.With(S.Def, t, U.U(k), x), js):
   match js p:
     case Nil{} _:
       Unit{}
     case Con{+j, +rest} Ar.Both{q, r}:
-      +c1 = Mk.and_l(Bool.and(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n)), Clear(k, rest), c)
+      +c1 = K.and.l(Bool.and(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n)), Clear(k, rest), c)
       Ar.Both{
         (%Equal.sym(S.Def, P.At(S.Def, P.With(S.Def, t, U.U(k), x), U.U(j)), P.At(S.Def, t, U.U(j)),
-           P.with_other(S.Def, dn, t, k, j, x, fd, hf, hk, K.lt.le.lt(j, 26n, P.Pow(dn), Mk.and_r(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n), c1), h26), not_t(Nat.is_eq(k, j), Mk.and_l(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n), c1)))) : {Rr.Def.rule(_) == 0 : U32}; q),
-        pend_put(rest, t, dn, fd, hf, h26, k, hk, x, Mk.and_r(Bool.and(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n)), Clear(k, rest), c), r)}
+           P.with_other(S.Def, dn, t, k, j, x, fd, hf, hk, K.lt.le.lt(j, 26n, P.Pow(dn), K.and.r(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n), c1), h26), K.not.t(Nat.is_eq(k, j), K.and.l(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n), c1)))) : {Rr.Def.rule(_) == 0 : U32}; q),
+        pend_put(rest, t, dn, fd, hf, h26, k, hk, x, K.and.r(Bool.and(Bool.not(Nat.is_eq(k, j)), Nat.is_lt(j, 26n)), Clear(k, rest), c), r)}
 
-type Stage<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -js: List<&2, Nat>, -r: Kn.Rule, -Z: Data> is Data:
+type Stage<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -dn: Nat, -js: List<&2, Nat>, -r: Kn.Rule, -Z: Data> is Data:
   Stage{t: Lf.Leaf<S.Def>, ok: Bool, e: {r == Kn.Rule{Ar.arr(S.Def, t), ok} : Kn.Rule}, fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js), z: When<ok, Z>}
 
 # what all steps know
-type Facts<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat> is Data:
-  Facts{q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, uc: St.Uncut(N)}
+type Facts<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -dn: Nat> is Data:
+  Facts{q: Bool, -rows: Lf.Leaf<S.Row>, -M: Nat, rk: St.Rows.Ok(q, M, w, w, rows), hf: Bo.True(N.fits(32n, P.Pow(dn))), h26: Bo.True(Nat.is_le(26n, P.Pow(dn))), uc: St.Uncut(N)}
 
 def with_z(-g: Bool, -Z: Data, -B: Data, z: Z, b: When<g, B>) -> When<g, Ar.Both<Z, B>>:
   match b:
@@ -246,8 +238,8 @@ def with_z(-g: Bool, -Z: Data, -B: Data, z: Z, b: When<g, B>) -> When<g, Ar.Both
       When.yes{Ar.Both{z, b}}
 
 def staged.yes(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
-  +k: Nat, +kp: {Nat.is_lt(k, P.Pow(dn)) == True{} : Bool}, cl: {Clear(k, js) == True{} : Bool}, pe: Pend(t, js), -KT: Bk.Term, +F: U32, +g: Bool, d: RuledIs<N, ds, w, U.U(k), Ruled(P.At(S.Def, t, U.U(k)), F), KT, F, g>, -Z: Data, z: Z
+  +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, +hf: Bo.True(N.fits(32n, P.Pow(dn))), +h26: Bo.True(Nat.is_le(26n, P.Pow(dn))), js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +k: Nat, +kp: Bo.True(Nat.is_lt(k, P.Pow(dn))), cl: Bo.True(Clear(k, js)), pe: Pend(t, js), -KT: Bk.Term, +F: U32, +g: Bool, d: RuledIs<N, ds, w, U.U(k), Ruled(P.At(S.Def, t, U.U(k)), F), KT, F, g>, -Z: Data, z: Z
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, Tab(True{}, t, U.U(k), P.At(S.Def, t, U.U(k)), F)), g}, Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match d:
     case RuledIs{+d, b}:
@@ -255,16 +247,16 @@ def staged.yes(
       Stage{P.With(S.Def, t, U.U(k), x), g, {==}, P.with_full(S.Def, dn, t, U.U(k), x, fd),
         Fz.defs_put(P.Pow(dn), N, ds, w, t, dn, fd, hf, k, kp, x, d, K.le.refl(P.Pow(dn)), de), pend_put(js, t, dn, fd, hf, h26, k, kp, x, cl, pe), with_z(g, Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>, z, b)}
 
-def is_yes(-ok: Bool, -Z: Data, z: When<ok, Z>, h: {ok == True{} : Bool}) -> Z:
+def is_yes(-ok: Bool, -Z: Data, z: When<ok, Z>, h: Bo.True(ok)) -> Z:
   match z:
     case When.no{e}:
-      K.ff(Z, (%e : {_ == True{} : Bool}; h))
+      K.ff(Z, (%e : Bo.True(_); h))
     case When.yes{z}:
       z
 
 def staged(
-  c: Bool, +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
-  +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +cl: {Clear(k, js) == True{} : Bool}, +pl: {Rr.Def.rule(P.At(S.Def, t, U.U(k))) == 0 : U32}, pe: Pend(t, js),
+  c: Bool, +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +k: Nat, +hk: Bo.True(Nat.is_lt(k, 26n)), +cl: Bo.True(Clear(k, js)), +pl: {Rr.Def.rule(P.At(S.Def, t, U.U(k))) == 0 : U32}, pe: Pend(t, js),
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, -Z: Data, +z0: When<ok, Z>, ru: Z -> St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>,
   +ec: {Same(ok, P.At(S.Def, t, U.U(k)), body) == c : Bool}
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, Tab(c, t, U.U(k), P.At(S.Def, t, U.U(k)), F)), Goes(c, P.At(S.Def, t, U.U(k)), F)}, Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
@@ -273,14 +265,14 @@ def staged(
       Stage{t, False{}, {==}, fd, de, pe, When.no{{==}}}
     case True{} Facts{+q, rows, M, +rk, +hf, +h26, uc}:
       +kp = K.lt.le.lt(k, 26n, P.Pow(dn), hk, h26)
-      +hh = Mk.and_r(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)
-      +y = is_yes(ok, Z, z0, Mk.and_l(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec))
+      +hh = K.and.r(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)
+      +y = is_yes(ok, Z, z0, K.and.l(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec))
       staged.yes(N, ds, w, dn, hf, h26, js, t, fd, de, k, kp, cl, pe, KT, F, Goes(True{}, P.At(S.Def, t, U.U(k)), F),
         ruled(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(y), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)), Z, y)
 
 def step(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
-  +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +cl: {Clear(k, js) == True{} : Bool}, pe: Pend(t, Con{k, js}),
+  +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +k: Nat, +hk: Bo.True(Nat.is_lt(k, 26n)), +cl: Bo.True(Clear(k, js)), pe: Pend(t, Con{k, js}),
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, -Z: Data, +z0: When<ok, Z>, ru: Z -> St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.of(Ar.arr(S.Def, t), ok, U.U(k), body, F), Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match pe:
@@ -289,8 +281,8 @@ def step(
       staged(Same(ok, P.At(S.Def, t, U.U(k)), body), N, ds, w, dn, fa, js, t, ok, fd, de, k, hk, cl, pl, pe, body, KT, F, fg, pb, Z, z0, ru, {==})
 
 def next(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, -r: Kn.Rule, -Z: Data, +k: Nat, st: Stage<N, ds, w, dn, Con{k, js}, r, Z>,
-  +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +cl: {Clear(k, js) == True{} : Bool},
+  +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, -r: Kn.Rule, -Z: Data, +k: Nat, st: Stage<N, ds, w, dn, Con{k, js}, r, Z>,
+  +hk: Bo.True(Nat.is_lt(k, 26n)), +cl: Bo.True(Clear(k, js)),
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, +ru: St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.of(Kn.Rule.defs(r), True{}, U.U(k), body, F), Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match st:
@@ -300,8 +292,8 @@ def next(
 
 # r: what it rests on is there when its own def is
 def after(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, -r: Kn.Rule, -Z: Data, +k: Nat, st: Stage<N, ds, w, dn, Con{k, js}, r, Z>,
-  +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +cl: {Clear(k, js) == True{} : Bool},
+  +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, -r: Kn.Rule, -Z: Data, +k: Nat, st: Stage<N, ds, w, dn, Con{k, js}, r, Z>,
+  +hk: Bo.True(Nat.is_lt(k, 26n)), +cl: Bo.True(Clear(k, js)),
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, ru: Z -> St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.next(r, U.U(k), body, F), Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match st:
@@ -310,8 +302,8 @@ def after(
       step(N, ds, w, dn, fa, js, t, ok, fd, de, k, hk, cl, pe, body, KT, F, fg, pb, Z, z, ru)
 
 def looked(
-  c: Bool, +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js),
-  +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +body: U32, -KT: Bk.Term, pb: Mg.Is<N, w, body, KT>, +ec: {Same(True{}, P.At(S.Def, t, U.U(k)), body) == c : Bool}
+  c: Bool, +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)), pe: Pend(t, js),
+  +k: Nat, +hk: Bo.True(Nat.is_lt(k, 26n)), +body: U32, -KT: Bk.Term, pb: Mg.Is<N, w, body, KT>, +ec: {Same(True{}, P.At(S.Def, t, U.U(k)), body) == c : Bool}
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, t), c}, Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>:
   match c fa:
     case False{} _:
@@ -322,8 +314,8 @@ def looked(
 
 # a rule rests on the def k, whose body it looks at: the def keeps its own rule
 def look(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, -r: Kn.Rule, -Z: Data, st: Stage<N, ds, w, dn, js, r, Z>,
-  +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +body: U32, -KT: Bk.Term, pb: Mg.Is<N, w, body, KT>
+  +N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, -r: Kn.Rule, -Z: Data, st: Stage<N, ds, w, dn, js, r, Z>,
+  +k: Nat, +hk: Bo.True(Nat.is_lt(k, 26n)), +body: U32, -KT: Bk.Term, pb: Mg.Is<N, w, body, KT>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.look(Kn.Rule{Kn.Rule.defs(r), True{}}, U.U(k), body), Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>:
   match st:
     case Stage{+t, ok, e, +fd, +de, pe, z}:
@@ -331,20 +323,20 @@ def look(
       %Equal.sym(Kn.Rule, Kn.Rule.look(Kn.Rule{Ar.arr(S.Def, t), True{}}, U.U(k), body), Kn.Rule{Ar.arr(S.Def, t), Same(True{}, P.At(S.Def, t, U.U(k)), body)}, look_is(t, True{}, U.U(k), body)) : Stage<N, ds, w, dn, js, _, Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>
       looked(Same(True{}, P.At(S.Def, t, U.U(k)), body), N, ds, w, dn, fa, js, t, fd, de, pe, k, hk, body, KT, pb, {==})
 
-type Tabled<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -a: Array<S.Def>> is Data:
+type Tabled<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -dn: Nat, -a: Array<S.Def>> is Data:
   Tabled{t: Lf.Leaf<S.Def>, e: {a == Ar.arr(S.Def, t) : Array<S.Def>}, fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn))}
 
-def last(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -r: Kn.Rule, -Z: Data, st: Stage<N, ds, w, dn, Nil{}, r, Z>) -> Tabled<N, ds, w, dn, Kn.Rule.defs(r)>:
+def last(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -dn: Nat, -r: Kn.Rule, -Z: Data, st: Stage<N, ds, w, dn, Nil{}, r, Z>) -> Tabled<N, ds, w, dn, Kn.Rule.defs(r)>:
   match st:
     case Stage{t, ok, e, fd, de, pe, z}:
       Tabled{t, (%Equal.sym(Kn.Rule, r, Kn.Rule{Ar.arr(S.Def, t), ok}, e) : {Kn.Rule.defs(_) == Ar.arr(S.Def, t) : Array<S.Def>}; {==}), fd, de}
 
-def mul_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -k7: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 10n) : Mg.Name}, e7: {k7 == Mg.Names.go(Kt.Kt.names(), 6n) : Mg.Name}, b: BodyIs<ds, k7, Kt.Kt.add(), 1>) -> St.RuleOk<N, ds, k, Kt.Kt.mul(), 5>:
+def mul_rule(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, -k7: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 10n) : Mg.Name}, e7: {k7 == Mg.Names.go(Kt.Kt.names(), 6n) : Mg.Name}, b: BodyIs<ds, k7, Kt.Kt.add(), 1>) -> St.RuleOk<N, ds, k, Kt.Kt.mul(), 5>:
   match b:
     case BodyIs{n, T, o, s, e}:
-      St.RuleOk.mul{{==}, ek, {==}, n, T, (%not_t(o, s) : {Ev.Book.get(ds, Mg.Names.go(Kt.Kt.names(), 6n)) == Some{Bk.Def{n, T, Kt.Kt.add(), _}} : Maybe<Bk.Def>}; (%e7 : {Ev.Book.get(ds, _) == Some{Bk.Def{n, T, Kt.Kt.add(), o}} : Maybe<Bk.Def>}; e))}
+      St.RuleOk.mul{{==}, ek, {==}, n, T, (%K.not.t(o, s) : {Ev.Book.get(ds, Mg.Names.go(Kt.Kt.names(), 6n)) == Some{Bk.Def{n, T, Kt.Kt.add(), _}} : Maybe<Bk.Def>}; (%e7 : {Ev.Book.get(ds, _) == Some{Bk.Def{n, T, Kt.Kt.add(), o}} : Maybe<Bk.Def>}; e))}
 
-def nat_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 11n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 12n) : Mg.Name}, b1: BodyIs<ds, k1, Kt.Kt.inc(), 0>,
+def nat_rule(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 11n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 12n) : Mg.Name}, b1: BodyIs<ds, k1, Kt.Kt.inc(), 0>,
   -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name}, b2: BodyIs<ds, k2, Kt.Kt.step(), 0>, -k3: Mg.Name, e3: {k3 == Mg.Names.go(Kt.Kt.names(), 14n) : Mg.Name}, b3: BodyIs<ds, k3, Kt.Kt.u32(0n), 0>) -> St.RuleOk<N, ds, k, Kt.Kt.nat(), 6>:
   match b1 b2 b3:
     case BodyIs{n1, T1, o1, _, g1} BodyIs{n2, T2, o2, _, g2} BodyIs{n3, T3, o3, _, g3}:
@@ -362,24 +354,24 @@ def named_at(-N: Mg.Names, no: St.NamesOk<N>, -x: U32, -y: Mg.Name, h: @k0: Mg.N
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.get(_, x) == y : Mg.Name}
       h(k0, more)
 
-def known_room(-N: Mg.Names, no: St.NamesOk<N>) -> {Nat.is_le(26n, List.length(&2, Mg.Name, N)) == True{} : Bool}:
+def known_room(-N: Mg.Names, no: St.NamesOk<N>) -> Bo.True(Nat.is_le(26n, List.length(&2, Mg.Name, N))):
   match no:
     case St.NamesOk{k0, +more, eq, df, so}:
-      %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Nat.is_le(26n, List.length(&2, Mg.Name, _)) == True{} : Bool}
+      %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : Bo.True(Nat.is_le(26n, List.length(&2, Mg.Name, _)))
       K.le.of_zero(List.length(&2, Mg.Name, more))
 
-def mul_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -k7: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 10n) : Mg.Name}, e7: {k7 == Mg.Names.go(Kt.Kt.names(), 6n) : Mg.Name}, -Z: Data, y: Ar.Both<Z, BodyIs<ds, k7, Kt.Kt.add(), 1>>) -> St.RuleOk<N, ds, k, Kt.Kt.mul(), 5>:
+def mul_of(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, -k7: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 10n) : Mg.Name}, e7: {k7 == Mg.Names.go(Kt.Kt.names(), 6n) : Mg.Name}, -Z: Data, y: Ar.Both<Z, BodyIs<ds, k7, Kt.Kt.add(), 1>>) -> St.RuleOk<N, ds, k, Kt.Kt.mul(), 5>:
   match y:
     case Ar.Both{_, b}:
       mul_rule(N, ds, k, k7, ek, e7, b)
 
-def nat_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 11n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 12n) : Mg.Name}, -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name},
+def nat_of(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 11n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 12n) : Mg.Name}, -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name},
   -k3: Mg.Name, e3: {k3 == Mg.Names.go(Kt.Kt.names(), 14n) : Mg.Name}, -Z: Data, y: Ar.Both<Ar.Both<Ar.Both<Z, BodyIs<ds, k1, Kt.Kt.inc(), 0>>, BodyIs<ds, k2, Kt.Kt.step(), 0>>, BodyIs<ds, k3, Kt.Kt.u32(0n), 0>>) -> St.RuleOk<N, ds, k, Kt.Kt.nat(), 6>:
   match y:
     case Ar.Both{Ar.Both{Ar.Both{_, b1}, b2}, b3}:
       nat_rule(N, ds, k, ek, k1, e1, b1, k2, e2, b2, k3, e3, b3)
 
-def wnat_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 21n) : Mg.Name}, -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name}, b2: BodyIs<ds, k2, Kt.Kt.step(), 0>,
+def wnat_rule(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 21n) : Mg.Name}, -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name}, b2: BodyIs<ds, k2, Kt.Kt.step(), 0>,
   -k4: Mg.Name, e4: {k4 == Mg.Names.go(Kt.Kt.names(), 20n) : Mg.Name}, b4: BodyIs<ds, k4, Kt.Kt.wzero(), 0>) -> St.RuleOk<N, ds, k, Kt.Kt.wnat(), 7>:
   match b2 b4:
     case BodyIs{n2, T2, o2, _, g2} BodyIs{n4, T4, o4, _, g4}:
@@ -388,25 +380,25 @@ def wnat_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Nam
         St.Dep.is{n4, T4, o4, (%e4 : {Ev.Book.get(ds, _) == Some{Bk.Def{n4, T4, Kt.Kt.wzero(), o4}} : Maybe<Bk.Def>}; g4)}}
 
 # what the rule looked at: Word.inc and Word.zero
-def wnat_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 21n) : Mg.Name}, -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name},
+def wnat_of(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 21n) : Mg.Name}, -k2: Mg.Name, e2: {k2 == Mg.Names.go(Kt.Kt.names(), 13n) : Mg.Name},
   -k4: Mg.Name, e4: {k4 == Mg.Names.go(Kt.Kt.names(), 20n) : Mg.Name}, y: Ar.Both<Ar.Both<Unit, BodyIs<ds, k2, Kt.Kt.step(), 0>>, BodyIs<ds, k4, Kt.Kt.wzero(), 0>>) -> St.RuleOk<N, ds, k, Kt.Kt.wnat(), 7>:
   match y:
     case Ar.Both{Ar.Both{_, b2}, b4}:
       wnat_rule(N, ds, k, ek, k2, e2, b2, k4, e4, b4)
 
 # what the rule rests on: Nat.divmod.go
-def dm_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 24n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 23n) : Mg.Name}, b1: BodyIs<ds, k1, Kt.Kt.divgo(), 0>) -> St.RuleOk<N, ds, k, Kt.Kt.divmod(), 8>:
+def dm_rule(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 24n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 23n) : Mg.Name}, b1: BodyIs<ds, k1, Kt.Kt.divgo(), 0>) -> St.RuleOk<N, ds, k, Kt.Kt.divmod(), 8>:
   match b1:
     case BodyIs{n1, T1, o1, _, g1}:
       St.RuleOk.divmod{{==}, ek, {==}, St.Dep.is{n1, T1, o1, (%e1 : {Ev.Book.get(ds, _) == Some{Bk.Def{n1, T1, Kt.Kt.divgo(), o1}} : Maybe<Bk.Def>}; g1)}}
 
-def dm_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 24n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 23n) : Mg.Name}, y: Ar.Both<Unit, BodyIs<ds, k1, Kt.Kt.divgo(), 0>>) -> St.RuleOk<N, ds, k, Kt.Kt.divmod(), 8>:
+def dm_of(-N: Mg.Names, -ds: Ctx.Defs(), -k: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 24n) : Mg.Name}, -k1: Mg.Name, e1: {k1 == Mg.Names.go(Kt.Kt.names(), 23n) : Mg.Name}, y: Ar.Both<Unit, BodyIs<ds, k1, Kt.Kt.divgo(), 0>>) -> St.RuleOk<N, ds, k, Kt.Kt.divmod(), 8>:
   match y:
     case Ar.Both{_, b1}:
       dm_rule(N, ds, k, ek, k1, e1, b1)
 
 def rules(
-  +N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +fa: Facts<N, ds, w, dn>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
+  +N: Mg.Names, +no: St.NamesOk<N>, -ds: Ctx.Defs(), -w: Mg.Rows, +dn: Nat, +fa: Facts<N, ds, w, dn>, +t: Lf.Leaf<S.Def>, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
   +pl: Ar.All<S.Def, y => {Rr.Def.rule(y) == 0 : U32}, t>, +add: U32, +double: U32, +cmp: U32, +sub: U32, +mul: U32, +nat: U32, +inc: U32, +word: U32, +zero: U32, +wzero: U32, +wnat: U32, +go: U32, +dm: U32,
   p1: Mg.Is<N, w, add, Kt.Kt.add()>, p2: Mg.Is<N, w, double, Kt.Kt.double()>, p3: Mg.Is<N, w, cmp, Kt.Kt.cmp()>, p4: Mg.Is<N, w, sub, Kt.Kt.sub()>, p5: Mg.Is<N, w, mul, Kt.Kt.mul()>,
   p6: Mg.Is<N, w, nat, Kt.Kt.nat()>, p7: Mg.Is<N, w, inc, Kt.Kt.inc()>, +p8: Mg.Is<N, w, word, Kt.Kt.step()>, p9: Mg.Is<N, w, zero, Kt.Kt.u32(0n)>,

@@ -2,6 +2,7 @@
 # =================================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -282,19 +283,12 @@ def two.fst(r: Bk.Quan, q: Bk.Quan, b1: Bool, fa: Bool, -fb: Bool, h: {Bool.or(b
     case Bk.Quan.Q2{} _ False{} False{}:
       h
 
-def or.r(d: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(d, b) == True{} : Bool}:
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def two.snd(b1: Bool, d: Bool, a: Bool, -fb: Bool, h: {Bool.or(b1, Bool.or(False{}, a && fb)) == True{} : Bool}) -> {Bool.or(b1, Bool.or(d, fb)) == True{} : Bool}:
   match b1:
     case True{}:
       {==}
     case False{}:
-      or.r(d, fb, K.and.r(a, fb, h))
+      Bo.or.r(d, fb, K.and.r(a, fb, h))
 
 # no fields wait
 def not.fl(p: Pn) -> Bool:

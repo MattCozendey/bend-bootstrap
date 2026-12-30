@@ -11,6 +11,7 @@
 # not end well.
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
@@ -165,7 +166,7 @@ def held.more(+as: List<&2, Fl.Atom>, +a: Fl.Atom, +x: R.Cx, +env: Fl.Val, +us: 
       P.atoms.snoc(List.reverse(&2, Fl.Atom, as), a, R.Cx.env(x), env, us, ys, u, v, i, j, e, d)),
     (P.terms.snoc(ys, v, k, c),
       W.le.trans(D.Held.size(Cd.Val.snoc(ys, v)), Nat.add(1n+W.own(v), D.Held.size(ys)), Nat.add(W.one(v), w), W.size.snoc(ys, v),
-        W.le.add(1n+W.own(v), W.one(v), D.Held.size(ys), w, W.le.eq(1n+W.own(v), W.one(v), Equal.sym(Nat, W.one(v), 1n+W.own(v), W.one.term(v, c))), l))))
+        W.le.add(1n+W.own(v), W.one(v), D.Held.size(ys), w, Li.eq.le(1n+W.own(v), W.one(v), Equal.sym(Nat, W.one(v), 1n+W.own(v), W.one.term(v, c))), l))))
 
 # the sort of a value that a block captures fits
 def Sorts(so: Dr.Sort, u: Fl.Val) -> Data:

@@ -19,7 +19,6 @@ import ./arr_els.bend as Ae
 import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
-import ./arr_push.bend as Au
 import ./arr_dir.bend as Ad
 import ./arr_num.bend as An
 import ./arr_state.bend as As
@@ -139,7 +138,7 @@ def cut.fine(+r: Nat, n: Nat, +s: Nat, +es: List<&2, A.Row()>, +f: A.Els.fine(r,
       Unit{}
     case 1n+(+q):
       +len = A.Els.len(es)
-      (row.fine(r, es, s, f, Ae.get.some(es, s, L.lin([s, len, q], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (le, Unit{}), {==}))), cut.fine(r, q, 1n+s, es, f, L.lin([q, s, len], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})))
+      (row.fine(r, es, s, f, Ae.get.some(es, s, L.le.skip(1n, q, s, len, le))), cut.fine(r, q, 1n+s, es, f, L.le.slide(1n, q, s, len, le)))
 
 # Numbers
 # -------

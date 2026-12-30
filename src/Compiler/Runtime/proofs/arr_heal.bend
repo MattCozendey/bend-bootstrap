@@ -19,7 +19,6 @@ import ./arr_ops.bend as Ao
 import ./arr_dir.bend as Ad
 import ./arr_state.bend as As
 import ./arr_seal.bend as Ase
-import ./arr_fill.bend as Af
 import ./arr_get.bend as Ag
 import ./arr_look.bend as Al
 import ./arr_num.bend as An
@@ -302,7 +301,7 @@ def heaps.write(+rest: List<&2, Nt.Wd>, +q: Nat, +y: Nat, +pages: Nat, +max: Nat
     (ey, (Equal.trans(Nat, Ah.State.pages(s2), Ah.State.pages(s), pages, Ah.shift.pages(q, s, s2, sh), ep), (Equal.trans(Nat, Sp.State.max(s2), Sp.State.max(s), max, Ah.shift.max(q, s, s2, sh), em),
       (%Equal.sym(Nt.Wd, Nt.State.flat(s2), Nt.State.flat(u), Ah.write.flat(u, q, w)) : A.Flat.is(_, es, max); is0)))))
 
-def in.block(-ds: List<&2, A.Blk>, +f: Nt.Wd, -max: Nat, +b: Nat, +t: A.Sh, +m: Nat, -eb: List<&2, A.Row()>, -us: List<&2, A.Old>, h: Al.Block.is(A.Blk{t, m, eb, us}, b, Nt.Flat.ws(f), A.Flat.end(f))) -> Sp.And(A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b)):
+def in.block(+f: Nt.Wd, +b: Nat, +t: A.Sh, +m: Nat, -eb: List<&2, A.Row()>, -us: List<&2, A.Old>, h: Al.Block.is(A.Blk{t, m, eb, us}, b, Nt.Flat.ws(f), A.Flat.end(f))) -> Sp.And(A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b)):
   ((_, (i, _)), (_, le)) = h
   (i, L.lin([b, Nat.mul(Nt.Flat.size(m), A.Sh.r(t)), A.Flat.end(f)], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, L.V{2n}}], (le, Unit{}), {==}))
 
@@ -318,7 +317,7 @@ def read.of(+ds: List<&2, A.Blk>, +max: Nat, +f: Nt.Wd, +a: Nat, +t: A.Sh, +ea: 
   +ln = {Ag.reads.linked(ds, f, b, y, rd, has) : A.Blk.linked(y, b, ds)}
   +wd = {Ag.blk.word(y, ds, ws, in, a, t, b, ea, ln, has, bl, {==}, at) : Ag.Word.at(ds, ws, a, A.Sh.wd(t, b))}
   +wt = {Ag.blk.word(y, ds, ws, in, A.Olds.top(us, 2n+b), t, b, eb, ln, has, bl, {==}, Ag.at.top(us, eb, 2n+b)) : Ag.Word.at(ds, ws, A.Olds.top(us, 2n+b), A.Sh.wd(t, b))}
-  +ib = {in.block(ds, f, max, b, t, m, eb, us, Ag.dir.is(ds, f, max, b, y, flat, has)) : Sp.And(A.Is(ws, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b))}
+  +ib = {in.block(f, b, t, m, eb, us, Ag.dir.is(ds, f, max, b, y, flat, has)) : Sp.And(A.Is(ws, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b))}
   ((L.fst(A.Is(ws, a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), (Al.held.in(ds, f, a, 1n, 1n+a, mm, L.snd(A.Is(ws, a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), K.le.refl(1n+a)), Ag.top.fits(ds, f, a, A.Sh.wd(t, b), mm, wd))),
     ((L.fst(A.Is(ws, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b), ib), (L.snd(A.Is(ws, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b), ib), Ft.below(b, A.Flat.end(f), c, K.le.trans(b, 1n+b, A.Flat.end(f), L.le.up(1n, b), L.snd(A.Is(ws, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}), Ao.In(f, b), ib))))), Ag.top.fits(ds, f, A.Olds.top(us, 2n+b), A.Sh.wd(t, b), mm, wt)))
 

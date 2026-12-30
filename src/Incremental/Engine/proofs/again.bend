@@ -2,6 +2,7 @@
 # ========================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -215,8 +216,8 @@ def find.none(-V: Data, t: Nm.Trie<V>, +js: List<&2, List<&2, Word(8n)>>, +b: U3
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, v, +lo, +hi}:
-      +o2 = St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Trie.names(V, lo, Eg.Trie.names(V, hi, js)), k), o)
-      %Equal.sym(Bool, Nm.Node.has(i, j, h, k), False{}, Np.same.f(U32.is_eq(i, h), j, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Trie.names(V, lo, Eg.Trie.names(V, hi, js)), k), o))) :
+      +o2 = Bo.or.f.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Trie.names(V, lo, Eg.Trie.names(V, hi, js)), k), o)
+      %Equal.sym(Bool, Nm.Node.has(i, j, h, k), False{}, Np.same.f(U32.is_eq(i, h), j, k, Bo.or.f.l(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Trie.names(V, lo, Eg.Trie.names(V, hi, js)), k), o))) :
         {Nm.Find.if(V, _, Nm.Bit.is_zero(b), v, u => Nm.Trie.find(V, lo, U32.shr(b), h, k), u => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == None{} : Maybe<&2, V>}
       find.none.if(V, Nm.Bit.is_zero(b), v, Nm.Trie.find(V, lo, U32.shr(b), h, k), Nm.Trie.find(V, hi, U32.shr(b), h, k),
         find.none(V, lo, Eg.Trie.names(V, hi, js), U32.shr(b), h, k, o2), find.none(V, hi, js, U32.shr(b), h, k, names.rest(V, lo, Eg.Trie.names(V, hi, js), k, o2)))

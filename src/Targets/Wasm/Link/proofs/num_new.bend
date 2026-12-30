@@ -5,6 +5,7 @@
 # (fair), they are found in it (get), and the pages of the program are theirs (paged).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -53,7 +54,7 @@ def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), eb: {Cmp.is_eq(Lk.Hom
   match b:
     case True{}:
       Equal.trans(Bool, True{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), True{}, a),
-        (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; n))
+        (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), eb))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; n))
     case False{}:
       {==}
 
@@ -98,7 +99,7 @@ def after.if(b: Bool, +h: Nt.Home, +i: Nt.Home, +o: Ob.Obj, +m: G.Obj(), +f: G.O
   match b:
     case True{}:
       %Equal.sym(G.Obj(), f, None{}, e({==})) : {E.First(Ob.Obj, _, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)) == Some{o} : G.Obj()}
-      %Equal.sym(Cmp, Lk.Home.cmp(h, i), EQ{}, E.is.eq(Lk.Home.cmp(h, i), eb)) : {S.At(Ob.Obj, _, Some{o}, m) == Some{o} : G.Obj()}
+      %Equal.sym(Cmp, Lk.Home.cmp(h, i), EQ{}, Wo.is_eq.cmp(Lk.Home.cmp(h, i), eb)) : {S.At(Ob.Obj, _, Some{o}, m) == Some{o} : G.Obj()}
       {==}
     case False{}:
       %Equal.sym(G.Obj(), S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m), m, E.at.no(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m, eb)) : {E.First(Ob.Obj, f, _) == E.First(Ob.Obj, f, m) : G.Obj()}
@@ -114,7 +115,7 @@ def after.find(ps: Parts(), +qs: Parts(), +h: Nt.Home, +m: G.Obj(), +n: New(ps, 
         E.First(Ob.Obj, Nb.Parts.find.if(Nb.Home.is_eq(h, i), o, u => Nb.Parts.find(rest, h)), m),
         after.find(rest, Con{Nb.Part{i, o}, qs}, h, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m), k),
         after.if(Nb.Home.is_eq(h, i), h, i, o, m, Nb.Parts.find(rest, h), {==},
-          e => gone(rest, Con{Nb.Part{i, o}, qs}, h, (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), e)) : Among(Con{Nb.Part{_, o}, qs}, h); among.first(h, o, qs)), k)))
+          e => gone(rest, Con{Nb.Part{i, o}, qs}, h, (%O.home.eq(h, i, Wo.is_eq.cmp(Lk.Home.cmp(h, i), e)) : Among(Con{Nb.Part{_, o}, qs}, h); among.first(h, o, qs)), k)))
 
 # The program
 # -----------

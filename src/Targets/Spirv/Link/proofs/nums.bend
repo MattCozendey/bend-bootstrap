@@ -1,4 +1,6 @@
 import Base
+import ../../../shared/proofs/word.bend as Wp
+import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
@@ -42,50 +44,7 @@ def u32.lt.to_nat(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {N
 def Pad23(w: Word(23n)) -> Word(32n):
   W.cat(23n, 9n, w, Word.zero(9n))
 
-def bits.of(x: U32) -> Word(32n):
-  match x:
-    case U32{w}:
-      w
-
-def lt.one.fin(b: Bool, c: Cmp, -t: Word(8n), hge0: {Cmp.is_ge(c) == True{} : Bool},
-  h: {Cmp.is_lt(Word.cmp.fin(b, True{}, c)) == True{} : Bool}) ->
-  K.P2({b == False{} : Bool}, {c == EQ{} : Cmp}):
-  match b c hge0 h:
-    case _ LT{} hge0 _:
-      K.ff(K.P2({b == False{} : Bool}, {LT{} == EQ{} : Cmp}), hge0)
-    case _ GT{} _ h0:
-      K.ff(K.P2({b == False{} : Bool}, {GT{} == EQ{} : Cmp}), h0)
-    case False{} EQ{} _ _:
-      ({==}, {==})
-    case True{} EQ{} _ h0:
-      K.ff(K.P2({True{} == False{} : Bool}, {EQ{} == EQ{} : Cmp}), h0)
-
-def lt.one9.of(+b: Bool, +t: Word(8n), p: K.P2({b == False{} : Bool}, {Word.cmp(8n, t, Word.zero(8n)) == EQ{} : Cmp})) ->
-  {WCon{b, t} == Word.zero(9n) : Word(9n)}:
-  (eb, ec) = p
-  W.con2.eq(8n, b, False{}, t, Word.zero(8n), eb, W.eq.word(8n, t, Word.zero(8n), ec))
-
-def lt.one9(w: Word(9n), h: {Cmp.is_lt(Word.cmp(9n, w, WCon{True{}, Word.zero(8n)})) == True{} : Bool}) ->
-  {w == Word.zero(9n) : Word(9n)}:
-  match w h:
-    case WCon{+b, +t} h0:
-      lt.one9.of(b, t, lt.one.fin(b, Word.cmp(8n, t, Word.zero(8n)), t, U321.ge.zero(8n, t), h0))
-
-def seq.lt.hi(c: Cmp, d: Cmp, hd: {Cmp.is_ge(d) == True{} : Bool}, h: {Cmp.is_lt(W.seq(c, d)) == True{} : Bool}) ->
-  {Cmp.is_lt(c) == True{} : Bool}:
-  match c d hd h:
-    case LT{} _ _ _:
-      {==}
-    case GT{} _ _ h0:
-      K.ff({False{} == True{} : Bool}, h0)
-    case EQ{} LT{} hd0 _:
-      K.ff({False{} == True{} : Bool}, hd0)
-    case EQ{} EQ{} _ h0:
-      K.ff({False{} == True{} : Bool}, h0)
-    case EQ{} GT{} _ h0:
-      K.ff({False{} == True{} : Bool}, h0)
-
-def lt23.pad(x: U32, h: {U32.is_lt(x, 8388608) == True{} : Bool}) -> {x == U32{Pad23(Sd.Word.low(23n, 9n, bits.of(x)))} : U32}:
+def lt23.pad(x: U32, h: {U32.is_lt(x, 8388608) == True{} : Bool}) -> {x == U32{Pad23(Sd.Word.low(23n, 9n, H.bits(x)))} : U32}:
   match x:
     case U32{+w}:
       +lo = Sd.Word.low(23n, 9n, w)
@@ -95,7 +54,7 @@ def lt23.pad(x: U32, h: {U32.is_lt(x, 8388608) == True{} : Bool}) -> {x == U32{P
         (%Equal.sym(Word(32n), W.cat(23n, 9n, lo, hi), w, ew) : {Cmp.is_lt(Word.cmp(32n, _, W.cat(23n, 9n, Word.zero(23n), WCon{True{}, Word.zero(8n)}))) == True{} : Bool}; h)
       +h2 : {Cmp.is_lt(W.seq(Word.cmp(9n, hi, WCon{True{}, Word.zero(8n)}), Word.cmp(23n, lo, Word.zero(23n)))) == True{} : Bool} =
         (%W.cmp.cat(23n, 9n, lo, Word.zero(23n), hi, WCon{True{}, Word.zero(8n)}) : {Cmp.is_lt(_) == True{} : Bool}; h1)
-      +ehi = lt.one9(hi, seq.lt.hi(Word.cmp(9n, hi, WCon{True{}, Word.zero(8n)}), Word.cmp(23n, lo, Word.zero(23n)), U321.ge.zero(23n, lo), h2))
+      +ehi = Wp.lt.one(8n, hi, Wp.seq.lt.hi(Word.cmp(9n, hi, WCon{True{}, Word.zero(8n)}), Word.cmp(23n, lo, Word.zero(23n)), U321.ge.zero(23n, lo), h2))
       Equal.cong(Word(32n), U32, v => U32{v}, w, Pad23(lo),
         Equal.trans(Word(32n), w, W.cat(23n, 9n, lo, hi), W.cat(23n, 9n, lo, Word.zero(9n)),
           Equal.sym(Word(32n), W.cat(23n, 9n, lo, hi), w, ew),
@@ -107,8 +66,8 @@ def pad23.fits(+w: Word(23n)) -> {N.fits(23n, U32.to_nat(U32{Pad23(w)})) == True
   N.eq.fits(23n, N.to(23n, w), Equal.cong(Word(23n), Nat, v => N.to(23n, v), N.from(23n, N.to(23n, w)), w, Q.inc.to(23n, w)))
 
 def lt23.fits(+x: U32, h: {U32.is_lt(x, 8388608) == True{} : Bool}) -> {N.fits(23n, U32.to_nat(x)) == True{} : Bool}:
-  %Equal.sym(U32, x, U32{Pad23(Sd.Word.low(23n, 9n, bits.of(x)))}, lt23.pad(x, h)) : {N.fits(23n, U32.to_nat(_)) == True{} : Bool}
-  pad23.fits(Sd.Word.low(23n, 9n, bits.of(x)))
+  %Equal.sym(U32, x, U32{Pad23(Sd.Word.low(23n, 9n, H.bits(x)))}, lt23.pad(x, h)) : {N.fits(23n, U32.to_nat(_)) == True{} : Bool}
+  pad23.fits(Sd.Word.low(23n, 9n, H.bits(x)))
 
 def fits23.lt(x: U32, h: {N.fits(23n, U32.to_nat(x)) == True{} : Bool}) -> {U32.is_lt(x, 8388608) == True{} : Bool}:
   match x h:

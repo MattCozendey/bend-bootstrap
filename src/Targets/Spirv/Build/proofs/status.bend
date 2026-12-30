@@ -645,7 +645,7 @@ def rt.in.status.if(lt127: Bool, +u: Nat, +rs: List<&2, Nt.Fun>, +b_st: Cd.Body,
     case True{} elt0:
       funs.are_of.in(rs, 0n, u, [b_st], at, t, hr_of, K.le.of_zero(u), (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), 127n, hr_cnt) : {Nat.is_lt(u, _) == True{} : Bool}; elt0))
     case False{} elt0:
-      %Equal.sym(Nat, u, 127n, Li.le.eq(u, 127n, K.lt.le(u, 128n, hlt128), Po.nat.not.lt.le(u, 127n, elt0))) : FnIn(Nt.Fn.rt{_}, Pt.Places.of(Ls.Funs.bodies(rs, [b_st]), at, t))
+      %Equal.sym(Nat, u, 127n, Li.le.eq(u, 127n, K.lt.le(u, 128n, hlt128), K.lt.not(u, 127n, elt0))) : FnIn(Nt.Fn.rt{_}, Pt.Places.of(Ls.Funs.bodies(rs, [b_st]), at, t))
       places.funs.lift(rs, [b_st], at, t, Nt.Fn.rt{127n}, +a => +t0 => places.here(b_st, Nil{}, a, t0, Nt.Fn.rt{127n}, est))
 
 def bodies.lack.con(b: Cd.Body, +rest: List<&2, Cd.Body>, +pt: Nm.Trie<U32>,

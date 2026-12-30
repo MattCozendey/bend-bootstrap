@@ -143,9 +143,6 @@ def below.more(i: Maybe<&2, Nat>, +c: Nat, b: Below(i, c)) -> Below(i, 1n+c):
     case Some{+j} b0:
       K.lt.succ(j, c, b0)
 
-def lt.next(+n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  K.le.lt(n, 1n+n, K.le.refl(1n+n))
-
 # what the name k has, before and after the part j of the size n
 def Now(+ks: Nm.Trie<Nat>, +t: Pl.Sums, +r: Nm.Trie<U32>, +at: U32, +k: Key()) -> Data:
   K.P2({Pl.Places.place(Nm.Trie.get(Nat, k, ks), at, t) == Nm.Trie.get(U32, k, r) : Maybe<&2, U32>}, Below(Nm.Trie.get(Nat, k, ks), Pl.Sums.count(t)))
@@ -160,7 +157,7 @@ def now.here(+ks: Nm.Trie<Nat>, +t: Pl.Sums, +r: Nm.Trie<U32>, +at: U32, +j: Key
   +e2 : Below(Nm.Trie.get(Nat, j, Nm.Trie.set(Nat, j, Some{Pl.Sums.count(t)}, ks)), Pl.Sums.count(Pl.Sums.add(t, n))) =
     (%Equal.sym(Maybe<&2, Nat>, Nm.Trie.get(Nat, j, Nm.Trie.set(Nat, j, Some{Pl.Sums.count(t)}, ks)), Some{Pl.Sums.count(t)}, e) : Below(_, Pl.Sums.count(Pl.Sums.add(t, n)));
      %Equal.sym(Nat, Pl.Sums.count(Pl.Sums.add(t, n)), 1n+Pl.Sums.count(t), len.add(t, n, h)) : Below(Some{Pl.Sums.count(t)}, _);
-     lt.next(Pl.Sums.count(t)))
+     K.lt.next(Pl.Sums.count(t)))
   (e1, e2)
 
 def now.other(+ks: Nm.Trie<Nat>, +t: Pl.Sums, +r: Nm.Trie<U32>, +at: U32, +k: Key(), +j: Key(), +n: U32, +h: La.Ok(t), +e: {Sd.Name.is_eq(k, j) == False{} : Bool},
@@ -194,7 +191,7 @@ def run.go(ps: Parts(), +ks: Nm.Trie<Nat>, +t: Pl.Sums, +r: Nm.Trie<U32>, +at: U
       K.p2.fst({Pl.Places.place(Nm.Trie.get(Nat, k, ks), at, t) == Nm.Trie.get(U32, k, r) : Maybe<&2, U32>}, Below(Nm.Trie.get(Nat, k, ks), Pl.Sums.count(t)), w)
     case Con{Pl.Part{+j, +n}, +rest}:
       +r1 = Nm.Trie.set(U32, j, Some{U32.add(at, Pl.Sums.total(t))}, r)
-      %Equal.sym(U32, U32.add(U32.add(at, Pl.Sums.total(t)), n), U32.add(at, U32.add(Pl.Sums.total(t), n)), La.add.assoc(at, Pl.Sums.total(t), n)) : {Pl.Places.get(Pl.Places.adds(rest, Pl.Places{Nm.Trie.set(Nat, j, Some{Pl.Sums.count(t)}, ks), Pl.Sums.add(t, n)}), k, at) == Nm.Trie.get(U32, k, Run(rest, _, r1)) : Maybe<&2, U32>}
+      %Equal.sym(U32, U32.add(U32.add(at, Pl.Sums.total(t)), n), U32.add(at, U32.add(Pl.Sums.total(t), n)), Gr.assoc(at, Pl.Sums.total(t), n)) : {Pl.Places.get(Pl.Places.adds(rest, Pl.Places{Nm.Trie.set(Nat, j, Some{Pl.Sums.count(t)}, ks), Pl.Sums.add(t, n)}), k, at) == Nm.Trie.get(U32, k, Run(rest, _, r1)) : Maybe<&2, U32>}
       %total.add(t, n, h) : {Pl.Places.get(Pl.Places.adds(rest, Pl.Places{Nm.Trie.set(Nat, j, Some{Pl.Sums.count(t)}, ks), Pl.Sums.add(t, n)}), k, at) == Nm.Trie.get(U32, k, Run(rest, U32.add(at, _), r1)) : Maybe<&2, U32>}
       run.go(rest, Nm.Trie.set(Nat, j, Some{Pl.Sums.count(t)}, ks), Pl.Sums.add(t, n), r1, at, k, La.ok.add(t, n, h), now.if(Sd.Name.is_eq(k, j), ks, t, r, at, k, j, n, h, {==}, w))
 
@@ -285,7 +282,7 @@ def sized.new(+t: Pl.Sums, +m: U32, +n: U32, +h: La.Ok(t)) -> Sized(Pl.Sums.add(
      %Equal.sym(Nat, Pl.Sums.count(t), K.len(U32, La.Flat(t)), La.count.is(t, h)) : {K.app(U32, La.Flat(t), [n]) == La.Put(K.app(U32, La.Flat(t), [m]), _, n) : La.Xs()};
      put.end(La.Flat(t), m, n))
   +e2 : {Nat.is_lt(Pl.Sums.count(t), Pl.Sums.count(Pl.Sums.add(t, m))) == True{} : Bool} =
-    (%Equal.sym(Nat, Pl.Sums.count(Pl.Sums.add(t, m)), 1n+Pl.Sums.count(t), len.add(t, m, h)) : {Nat.is_lt(Pl.Sums.count(t), _) == True{} : Bool}; lt.next(Pl.Sums.count(t)))
+    (%Equal.sym(Nat, Pl.Sums.count(Pl.Sums.add(t, m)), 1n+Pl.Sums.count(t), len.add(t, m, h)) : {Nat.is_lt(Pl.Sums.count(t), _) == True{} : Bool}; K.lt.next(Pl.Sums.count(t)))
   (e1, e2)
 
 def set.at(ps: Parts(), +ks: Nm.Trie<Nat>, +t: Pl.Sums, +q: Key(), +m: U32, +n: U32, +rest: Parts(), +at: U32, +k: Key(), +h: La.Ok(t), +a: Absent(rest, q)) ->

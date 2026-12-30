@@ -5,6 +5,7 @@
 # are for the function z: those of its own page only (sets.at, cuts.at).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/order.bend as Ord1
 import ../impl.bend as Lk
@@ -789,7 +790,7 @@ def one.cut.if(c: Cmp, +bf: Bool, +az: Bool, +f: Lk.Func, +x: E.One(), h: {Cmp.i
 
 # functions that are equal in the order have one page
 def pg.same(+deep: Nat, +c: U32, +p: Nat, +z: Lk.Func, +f: Lk.Func, h: {Cmp.is_eq(Lk.Func.cmp(z, f)) == True{} : Bool}) -> {Nat.is_eq(Pg(deep, c, f), p) == At(deep, c, p, z) : Bool}:
-  %F.same.x(z, f, E.is.eq(Lk.Func.cmp(z, f), h)) : {Nat.is_eq(U32.to_nat(Lk.Page.find(deep, _, c)), p) == At(deep, c, p, z) : Bool}
+  %F.same.x(z, f, Wo.is_eq.cmp(Lk.Func.cmp(z, f), h)) : {Nat.is_eq(U32.to_nat(Lk.Page.find(deep, _, c)), p) == At(deep, c, p, z) : Bool}
   {==}
 
 # the page p after one change of the page q
@@ -958,7 +959,7 @@ def table.none(bb: Bool, bc: Bool, old: E.One(), mv: E.One(), w: Was(mv, old), m
       {==}
 
 # a page that is not the one of z has it no more
-def table.gone(bb: Bool, old: E.One(), mv: E.One(), w: Was(mv, old), m: Moves(bb, False{}, old, mv)) -> {G2(bb, False{}, mv, old) == None{} : E.One()}:
+def table.gone(bb: Bool, old: E.One(), mv: E.One(), m: Moves(bb, False{}, old, mv)) -> {G2(bb, False{}, mv, old) == None{} : E.One()}:
   match bb old mv:
     case False{} None{} None{}:
       {==}
@@ -995,9 +996,9 @@ def table.some(bb: Bool, bc: Bool, new: E.One(), +old: E.One(), +mv: E.One(), +c
     case _ True{} Some{_}:
       {==}
     case True{} False{} _:
-      table.gone(True{}, old, mv, w, m)
+      table.gone(True{}, old, mv, m)
     case False{} False{} _:
-      table.gone(False{}, old, mv, w, Unit{})
+      table.gone(False{}, old, mv, Unit{})
     case +b True{} None{}:
       %Equal.sym(E.One(), cut, old, h({==})) : {G4(b, True{}, mv, old, _, None{}) == None{} : E.One()}
       table.cut(b, old, mv, w)

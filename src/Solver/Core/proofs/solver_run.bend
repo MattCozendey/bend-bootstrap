@@ -15,6 +15,7 @@ import ./after.bend as Af
 import ./conv_open.bend as Co
 import ../rest.bend as Y
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # What a run of a part tells
 # ==========================
@@ -52,7 +53,7 @@ def Whys(-ds: Ctx.Defs(), why: List<&2, V.Why>) -> Data:
   Sp.Every(V.Why, why, w => Sp.Why.Ok(ds, w))
 
 # one of the refused defs has the name k
-def Whys.has(why: List<&2, V.Why>, +k: List<&2, Word(8n)>) -> Bool:
+def Whys.has(why: List<&2, V.Why>, +k: Ctx.Name()) -> Bool:
   match why:
     case Nil{}: False{}
     case Con{V.Why{_, n, _}, rest}: Bool.or(Sd.Name.is_eq(n, k), Whys.has(rest, k))
@@ -63,78 +64,78 @@ def Told.if(fits: Bool, -ds: Ctx.Defs(), -j: Nat, -b: Word(8n)) -> Data:
     case False{}: Unit
 
 # what the letter b tells of the def d at the index j. old: the names that the core is not asked for, which get a 1
-type Say<-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -j: Nat, -d: Bk.Def, -b: Word(8n)> is Data:
+type Say<-ds: Ctx.Defs(), -old: Ctx.Marks(), -j: Nat, -d: Bk.Def, -b: Word(8n)> is Data:
   Say.told{t: Told.if(V.Index.fits(j), ds, j, b)}
-  Say.held{h: {Y.Marks.has(L.Def.name(d), old) == True{} : Bool}, e: {V.Byte.is_one(b) == True{} : Bool}}
+  Say.held{h: Bo.True(Y.Marks.has(L.Def.name(d), old)), e: Bo.True(V.Byte.is_one(b))}
 
 # the core said 1 of the def at the index j, or was not asked for it, or it is among the refused ones
-type Judged<-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -why: List<&2, V.Why>, -j: Nat> is Data:
+type Judged<-ds: Ctx.Defs(), -old: Ctx.Marks(), -why: List<&2, V.Why>, -j: Nat> is Data:
   Judged.one{f: L.Found<ds, j>}
-  Judged.held{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, h: {Y.Marks.has(L.Def.name(d), old) == True{} : Bool}}
-  Judged.no{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, h: {Whys.has(why, L.Def.name(d)) == True{} : Bool}}
+  Judged.held{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, h: Bo.True(Y.Marks.has(L.Def.name(d), old))}
+  Judged.no{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, h: Bo.True(Whys.has(why, L.Def.name(d)))}
 
-def AllJudged(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -why: List<&2, V.Why>, n: Nat) -> Data:
+def AllJudged(-ds: Ctx.Defs(), -old: Ctx.Marks(), -why: List<&2, V.Why>, n: Nat) -> Data:
   match n:
     case 0n: Unit
     case 1n++p: Sp.And<Judged<ds, old, why, p>, AllJudged(ds, old, why, p)>
 
 # when the run is sure, each of the first defs is judged
-def Clean(sure: Bool, -ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -why: List<&2, V.Why>, from: Nat) -> Data:
+def Clean(sure: Bool, -ds: Ctx.Defs(), -old: Ctx.Marks(), -why: List<&2, V.Why>, from: Nat) -> Data:
   match sure:
     case True{}: AllJudged(ds, old, why, from)
     case False{}: Unit
 
 # the def at the index from on, what is known of the ones before them
-type Of<-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -rest: Ctx.Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool> is Data:
+type Of<-ds: Ctx.Defs(), -old: Ctx.Marks(), -rest: Ctx.Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool> is Data:
   Of{
     er: {after(from, ds) == rest : Ctx.Defs()}, en: {Nat.add(List.length(&2, Bk.Def, rest), from) == List.length(&2, Bk.Def, ds) : Nat},
     ew: Whys(ds, why), ec: Clean(clean, ds, old, why, from)}
 
-type Heard.Of<-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -why: List<&2, V.Why>, -clean: Bool> is Data:
+type Heard.Of<-ds: Ctx.Defs(), -old: Ctx.Marks(), -why: List<&2, V.Why>, -clean: Bool> is Data:
   Heard.Of{ew: Whys(ds, why), ec: Clean(clean, ds, old, why, List.length(&2, Bk.Def, ds))}
 
-def Heard.Ok(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, x: V.Heard) -> Data:
+def Heard.Ok(-ds: Ctx.Defs(), -old: Ctx.Marks(), x: V.Heard) -> Data:
   match x:
     case V.Heard{why, clean}: Heard.Of<ds, old, why, clean>
 
-def judged_more(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +w: V.Why, +why: List<&2, V.Why>, -j: Nat, x: Judged<ds, old, why, j>) -> Judged<ds, old, Con{w, why}, j>:
+def judged_more(-ds: Ctx.Defs(), -old: Ctx.Marks(), +w: V.Why, +why: List<&2, V.Why>, -j: Nat, x: Judged<ds, old, why, j>) -> Judged<ds, old, Con{w, why}, j>:
   match w x:
     case _ Judged.one{f}: Judged.one{f}
     case _ Judged.held{d, get, h}: Judged.held{d, get, h}
-    case V.Why{_, +n, _} Judged.no{+d, get, h}: Judged.no{d, get, (%Equal.sym(Bool, Whys.has(why, L.Def.name(d)), True{}, h) : {Bool.or(Sd.Name.is_eq(n, L.Def.name(d)), _) == True{} : Bool}; K.or.t(Sd.Name.is_eq(n, L.Def.name(d))))}
+    case V.Why{_, +n, _} Judged.no{+d, get, h}: Judged.no{d, get, (%Equal.sym(Bool, Whys.has(why, L.Def.name(d)), True{}, h) : Bo.True(Bool.or(Sd.Name.is_eq(n, L.Def.name(d)), _)); K.or.t(Sd.Name.is_eq(n, L.Def.name(d))))}
 
-def all_more(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +w: V.Why, +why: List<&2, V.Why>, n: Nat, x: AllJudged(ds, old, why, n)) -> AllJudged(ds, old, Con{w, why}, n):
+def all_more(-ds: Ctx.Defs(), -old: Ctx.Marks(), +w: V.Why, +why: List<&2, V.Why>, n: Nat, x: AllJudged(ds, old, why, n)) -> AllJudged(ds, old, Con{w, why}, n):
   match n x:
     case 0n _: Unit{}
     case 1n++p Sp.And{a, b}: Sp.And{judged_more(ds, old, w, why, p, a), all_more(ds, old, w, why, p, b)}
 
-def found_of(+ds: Ctx.Defs(), +j: Nat, +b: Word(8n), one: {V.Byte.is_one(b) == True{} : Bool}, t: Sl.Told<ds, j, b>) -> L.Found<ds, j>:
+def found_of(+ds: Ctx.Defs(), +j: Nat, +b: Word(8n), one: Bo.True(V.Byte.is_one(b)), t: Sl.Told<ds, j, b>) -> L.Found<ds, j>:
   match t:
     case Sl.Told{+cs, +from, +count, +n, read, at, said}:
       L.Found{cs, from, count, n, read, at,
         (%Ck.one_some(b, one) : {L.Bytes.at(L.Reply.bytes(C.Core.run(L.Command.ask(from, count), L.Core.after(cs, C.Core.first()))), Nat.add(12n, n)) == Some{_} : Maybe<&2, Word(8n)>}; said)}
 
-def judged_one(-old: Nm.Trie<Bool>, -why: List<&2, V.Why>, +ds: Ctx.Defs(), +from: Nat, +d: Bk.Def, +b: Word(8n), at: {List.get(&2, Bk.Def, ds, from) == Some{d} : Maybe<&2, Bk.Def>}, ef: {V.Index.fits(from) == True{} : Bool}, eo: {V.Byte.is_one(b) == True{} : Bool}, x: Say<ds, old, from, d, b>) -> Judged<ds, old, why, from>:
+def judged_one(-old: Ctx.Marks(), -why: List<&2, V.Why>, +ds: Ctx.Defs(), +from: Nat, +d: Bk.Def, +b: Word(8n), at: {List.get(&2, Bk.Def, ds, from) == Some{d} : Maybe<&2, Bk.Def>}, ef: Bo.True(V.Index.fits(from)), eo: Bo.True(V.Byte.is_one(b)), x: Say<ds, old, from, d, b>) -> Judged<ds, old, why, from>:
   match x:
     case Say.told{t}: Judged.one{found_of(ds, from, b, eo, (%ef : Told.if(_, ds, from, b); t))}
     case Say.held{h, _}: Judged.held{d, at, h}
 
-def clean_next(clean: Bool, fits: Bool, one: Bool, +ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +why: List<&2, V.Why>, +b: Word(8n), ef: {V.Index.fits(from) == fits : Bool}, eo: {V.Byte.is_one(b) == one : Bool}, said: Say<ds, old, from, d, b>, er: {after(from, ds) == Con{d, rest} : Ctx.Defs()}, h: Clean(clean, ds, old, why, from)) -> Clean(Bool.and(clean, fits), ds, old, V.Why.put(Bool.and(fits, Bool.not(one)), L.Def.name(d), from, b, why), 1n+from):
+def clean_next(clean: Bool, fits: Bool, one: Bool, +ds: Ctx.Defs(), -old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +why: List<&2, V.Why>, +b: Word(8n), ef: {V.Index.fits(from) == fits : Bool}, eo: {V.Byte.is_one(b) == one : Bool}, said: Say<ds, old, from, d, b>, er: {after(from, ds) == Con{d, rest} : Ctx.Defs()}, h: Clean(clean, ds, old, why, from)) -> Clean(Bool.and(clean, fits), ds, old, V.Why.put(Bool.and(fits, Bool.not(one)), L.Def.name(d), from, b, why), 1n+from):
   match clean fits one:
     case True{} True{} True{}: Sp.And{judged_one(old, why, ds, from, d, b, after_get(from, ds, d, rest, er), ef, eo, said), h}
     case True{} True{} False{}:
       Sp.And{
-        Judged.no{d, after_get(from, ds, d, rest, er), (%Equal.sym(Bool, Sd.Name.is_eq(L.Def.name(d), L.Def.name(d)), True{}, Np.name.refl(L.Def.name(d))) : {Bool.or(_, Whys.has(why, L.Def.name(d))) == True{} : Bool}; {==})},
+        Judged.no{d, after_get(from, ds, d, rest, er), (%Equal.sym(Bool, Sd.Name.is_eq(L.Def.name(d), L.Def.name(d)), True{}, Np.name.refl(L.Def.name(d))) : Bo.True(Bool.or(_, Whys.has(why, L.Def.name(d)))); {==})},
         all_more(ds, old, V.Why{from, L.Def.name(d), b}, why, from, h)}
     case True{} False{} _: Unit{}
     case False{} _ _: Unit{}
 
-def why_told(+ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +from: Nat, +d: Bk.Def, +b: Word(8n), ef: {V.Index.fits(from) == True{} : Bool}, eo: {V.Byte.is_one(b) == False{} : Bool}, x: Say<ds, old, from, d, b>) -> Sl.Told<ds, from, b>:
+def why_told(+ds: Ctx.Defs(), -old: Ctx.Marks(), +from: Nat, +d: Bk.Def, +b: Word(8n), ef: Bo.True(V.Index.fits(from)), eo: Bo.False(V.Byte.is_one(b)), x: Say<ds, old, from, d, b>) -> Sl.Told<ds, from, b>:
   match x:
     case Say.told{t}: %ef : Told.if(_, ds, from, b); t
     case Say.held{_, e}: K.ft(Sl.Told<ds, from, b>, Equal.trans(Bool, True{}, V.Byte.is_one(b), False{}, Equal.sym(Bool, V.Byte.is_one(b), True{}, e), eo))
 
-def why_next(fits: Bool, one: Bool, +ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, -why: List<&2, V.Why>, +b: Word(8n), ef: {V.Index.fits(from) == fits : Bool}, +eo: {V.Byte.is_one(b) == one : Bool}, said: Say<ds, old, from, d, b>, er: {after(from, ds) == Con{d, rest} : Ctx.Defs()}, ew: Whys(ds, why)) -> Whys(ds, V.Why.put(Bool.and(fits, Bool.not(one)), L.Def.name(d), from, b, why)):
+def why_next(fits: Bool, one: Bool, +ds: Ctx.Defs(), -old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, -why: List<&2, V.Why>, +b: Word(8n), ef: {V.Index.fits(from) == fits : Bool}, +eo: {V.Byte.is_one(b) == one : Bool}, said: Say<ds, old, from, d, b>, er: {after(from, ds) == Con{d, rest} : Ctx.Defs()}, ew: Whys(ds, why)) -> Whys(ds, V.Why.put(Bool.and(fits, Bool.not(one)), L.Def.name(d), from, b, why)):
   match fits one:
     case True{} False{}: Sp.And{Sp.And{Sp.Def.At{d, after_get(from, ds, d, rest, er), {==}}, Sp.And{eo, why_told(ds, old, from, d, b, ef, eo, said)}}, ew}
     case True{} True{}: ew
@@ -161,13 +162,13 @@ def drop_succ(n: Nat, bs: Ctx.Name(), +b: Word(8n), +more: Ctx.Name(), h: {V.Byt
     case 1n+m Con{_, xs}: drop_succ(m, xs, b, more, h)
 
 # each letter tells of its def, from the index from on
-def Tells(+ds: Ctx.Defs(), -old: Nm.Trie<Bool>, rest: Ctx.Defs(), more: Ctx.Name(), +from: Nat) -> Data:
+def Tells(+ds: Ctx.Defs(), -old: Ctx.Marks(), rest: Ctx.Defs(), more: Ctx.Name(), +from: Nat) -> Data:
   match rest more:
     case Nil{} _: Unit
     case Con{_, _} Nil{}: Unit
     case Con{d, rest} Con{b, more}: Sp.And<Say<ds, old, from, d, b>, Tells(ds, old, rest, more, 1n+from)>
 
-def next(+ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +b: Word(8n), +said: Say<ds, old, from, d, b>, o: Of<ds, old, Con{d, rest}, from, why, clean>) -> Of<ds, old, rest, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), L.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from))>:
+def next(+ds: Ctx.Defs(), -old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +b: Word(8n), +said: Say<ds, old, from, d, b>, o: Of<ds, old, Con{d, rest}, from, why, clean>) -> Of<ds, old, rest, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), L.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from))>:
   match o:
     case Of{+er, en, ew, ec}:
       Of{
@@ -175,18 +176,18 @@ def next(+ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +f
         why_next(V.Index.fits(from), V.Byte.is_one(b), ds, old, d, rest, from, why, b, {==}, {==}, said, er, ew),
         clean_next(clean, V.Index.fits(from), V.Byte.is_one(b), ds, old, d, rest, from, why, b, {==}, {==}, said, er, ec)}
 
-def heard_end(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -from: Nat, -why: List<&2, V.Why>, -clean: Bool, o: Of<ds, old, Nil{}, from, why, clean>) -> Heard.Of<ds, old, why, clean>:
+def heard_end(-ds: Ctx.Defs(), -old: Ctx.Marks(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool, o: Of<ds, old, Nil{}, from, why, clean>) -> Heard.Of<ds, old, why, clean>:
   match o:
     case Of{_, en, ew, ec}:
       Heard.Of{ew, (%en : Clean(clean, ds, old, why, _)
         ec)}
 
-def heard_short(-ds: Ctx.Defs(), -old: Nm.Trie<Bool>, -rest: Ctx.Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool, o: Of<ds, old, rest, from, why, clean>) -> Heard.Of<ds, old, why, False{}>:
+def heard_short(-ds: Ctx.Defs(), -old: Ctx.Marks(), -rest: Ctx.Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool, o: Of<ds, old, rest, from, why, clean>) -> Heard.Of<ds, old, why, False{}>:
   match o:
     case Of{_, _, ew, _}: Heard.Of{ew, Unit{}}
 
 # more: the letters that are left
-def heard(rest: Ctx.Defs(), more: Ctx.Name(), +ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, ts: Tells(ds, old, rest, more, from), o: Of<ds, old, rest, from, why, clean>) -> Heard.Ok(ds, old, V.Heard.of(rest, more, from, why, clean)):
+def heard(rest: Ctx.Defs(), more: Ctx.Name(), +ds: Ctx.Defs(), -old: Ctx.Marks(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, ts: Tells(ds, old, rest, more, from), o: Of<ds, old, rest, from, why, clean>) -> Heard.Ok(ds, old, V.Heard.of(rest, more, from, why, clean)):
   match rest more ts:
     case Nil{} _ _: heard_end(ds, old, from, why, clean, o)
     case Con{d, rest} Nil{} _: heard_short(ds, old, Con{d, rest}, from, why, clean, o)
@@ -200,7 +201,7 @@ def told_whole(fits: Bool, +n: Sl.Sizes, +ds: Ctx.Defs(), +from: Nat, +bs: Ctx.N
     case True{}: Ck.told_of(n, ds, from, bs, b, read, eb, ef, said)
     case False{}: Unit{}
 
-def tells_whole(rest: Ctx.Defs(), more: Ctx.Name(), +n: Sl.Sizes, +ds: Ctx.Defs(), -old: Nm.Trie<Bool>, +from: Nat, +bs: Ctx.Name(), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), +eb: Ck.Is.reply(bs, n, ds), +el: {V.Bytes.drop(from, V.Bytes.drop(12n, bs)) == more : Ctx.Name()}) -> Tells(ds, old, rest, more, from):
+def tells_whole(rest: Ctx.Defs(), more: Ctx.Name(), +n: Sl.Sizes, +ds: Ctx.Defs(), -old: Ctx.Marks(), +from: Nat, +bs: Ctx.Name(), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), +eb: Ck.Is.reply(bs, n, ds), +el: {V.Bytes.drop(from, V.Bytes.drop(12n, bs)) == more : Ctx.Name()}) -> Tells(ds, old, rest, more, from):
   match rest more:
     case Nil{} _: Unit{}
     case Con{d, rest} Nil{}: Unit{}
@@ -218,24 +219,24 @@ def told_one(fits: Bool, +ds: Ctx.Defs(), +from: Nat, +cs: List<&2, Ctx.Name()>,
         (%U32.add_comm(0, U32.from_nat(from)) : {from == U32.to_nat(_) : Nat}; K.eq.nat(from, U32.to_nat(U32.add(0, U32.from_nat(from))), ef)), said}
     case False{}: Unit{}
 
-def Each(+rest: Ctx.Defs(), +old: Nm.Trie<Bool>, +from: Nat, c: C.Core) -> Ctx.Name():
+def Each(+rest: Ctx.Defs(), +old: Ctx.Marks(), +from: Nat, c: C.Core) -> Ctx.Name():
   V.Core.each(rest, old, U32.from_nat(from), c)
 
-def each_put(m: Maybe<&2, Word(8n)>, +ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, -c2: C.Core, +cs: List<&2, Ctx.Name()>, read: Ck.Reads(ds, cs), said: {L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first()))), 12n) == m : Maybe<&2, Word(8n)>}, rec: Tells(ds, old, rest, Each(rest, old, 1n+from, c2), 1n+from)) -> Tells(ds, old, Con{d, rest}, V.Letters.put(m, Each(rest, old, 1n+from, c2)), from):
+def each_put(m: Maybe<&2, Word(8n)>, +ds: Ctx.Defs(), +old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, -c2: C.Core, +cs: List<&2, Ctx.Name()>, read: Ck.Reads(ds, cs), said: {L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first()))), 12n) == m : Maybe<&2, Word(8n)>}, rec: Tells(ds, old, rest, Each(rest, old, 1n+from, c2), 1n+from)) -> Tells(ds, old, Con{d, rest}, V.Letters.put(m, Each(rest, old, 1n+from, c2)), from):
   match m:
     case Some{+b}: Sp.And{Say.told{told_one(V.Index.fits(from), ds, from, cs, b, read, {==}, said)}, rec}
     case None{}: Unit{}
 
-def each_said(r: C.Reply, +ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +cs: List<&2, Ctx.Name()>, +read: Ck.Reads(ds, cs), +er: {C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())) == r : C.Reply}, rec: @-c: C.Core -> @+cs: List<&2, Ctx.Name()> -> Af.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) -> Tells(ds, old, Con{d, rest}, V.Letters.next(V.Reply.next(r), c => Each(rest, old, 1n+from, c)), from):
+def each_said(r: C.Reply, +ds: Ctx.Defs(), +old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +cs: List<&2, Ctx.Name()>, +read: Ck.Reads(ds, cs), +er: {C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())) == r : C.Reply}, rec: @-c: C.Core -> @+cs: List<&2, Ctx.Name()> -> Af.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) -> Tells(ds, old, Con{d, rest}, V.Letters.next(V.Reply.next(r), c => Each(rest, old, 1n+from, c)), from):
   match r:
     case C.Reply{+bs, c2}: each_put(L.Bytes.at(bs, 12n), ds, old, d, rest, from, c2, cs, read, Equal.cong(C.Reply, Maybe<&2, Word(8n)>, r => L.Bytes.at(L.Reply.bytes(r), 12n), C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())), C.Reply{bs, c2}, er), rec(c2, List.append(&2, Ctx.Name(), cs, [Af.Ask(from)]), (%Equal.cong(C.Reply, C.Core, r => L.Reply.core(r), C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())), C.Reply{bs, c2}, er) : Af.Is.after(_, List.append(&2, Ctx.Name(), cs, [Af.Ask(from)])); Af.after_next(cs, Af.Ask(from), L.Core.after(cs, C.Core.first()), {==})), Af.reads_snoc(ds, cs, U32.from_nat(from), 1, read)))
 
-def each_one(known: Bool, +ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +cs: List<&2, Ctx.Name()>, +read: Ck.Reads(ds, cs), ek: {Y.Marks.has(L.Def.name(d), old) == known : Bool}, rec: @-c: C.Core -> @+cs: List<&2, Ctx.Name()> -> Af.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) -> Tells(ds, old, Con{d, rest}, V.Letters.next(V.Core.next(known, U32.from_nat(from), L.Core.after(cs, C.Core.first())), c => Each(rest, old, 1n+from, c)), from):
+def each_one(known: Bool, +ds: Ctx.Defs(), +old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, +cs: List<&2, Ctx.Name()>, +read: Ck.Reads(ds, cs), ek: {Y.Marks.has(L.Def.name(d), old) == known : Bool}, rec: @-c: C.Core -> @+cs: List<&2, Ctx.Name()> -> Af.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) -> Tells(ds, old, Con{d, rest}, V.Letters.next(V.Core.next(known, U32.from_nat(from), L.Core.after(cs, C.Core.first())), c => Each(rest, old, 1n+from, c)), from):
   match known:
     case True{}: Sp.And{Say.held{ek, {==}}, rec(L.Core.after(cs, C.Core.first()), cs, {==}, read)}
     case False{}: each_said(C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())), ds, old, d, rest, from, cs, read, {==}, rec)
 
-def tells_each(rest: Ctx.Defs(), +ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +from: Nat, -c: C.Core, +cs: List<&2, Ctx.Name()>, ec: Af.Is.after(c, cs), +read: Ck.Reads(ds, cs)) -> Tells(ds, old, rest, Each(rest, old, from, c), from):
+def tells_each(rest: Ctx.Defs(), +ds: Ctx.Defs(), +old: Ctx.Marks(), +from: Nat, -c: C.Core, +cs: List<&2, Ctx.Name()>, ec: Af.Is.after(c, cs), +read: Ck.Reads(ds, cs)) -> Tells(ds, old, rest, Each(rest, old, from, c), from):
   match rest:
     case Nil{}: Unit{}
     case Con{+d, +rest}:
@@ -247,10 +248,10 @@ def tells_each(rest: Ctx.Defs(), +ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +from: Na
 # A run of a part
 # ---------------
 
-def start(+ds: Ctx.Defs(), -old: Nm.Trie<Bool>) -> Of<ds, old, ds, 0n, Nil{}, True{}>:
+def start(+ds: Ctx.Defs(), -old: Ctx.Marks()) -> Of<ds, old, ds, 0n, Nil{}, True{}>:
   Of{{==}, K.add.zero(List.length(&2, Bk.Def, ds)), Unit{}, Unit{}}
 
-def Part.s(p: V.Part) -> Nm.Trie<Bool>:
+def Part.s(p: V.Part) -> Ctx.Marks():
   match p:
     case V.Part{_, s}: s
 
@@ -263,21 +264,21 @@ def part_heard(+n: Sl.Sizes, +ds: Ctx.Defs(), old: V.Part, +read: Ck.Reads(ds, S
 # A run of which each def was accepted before asks for nothing
 # ------------------------------------------------------------
 
-def in_step(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, eb: {Sd.Name.is_eq(j, k) == b : Bool}, +h: {Y.Names.in.go(rest, Y.Marks.has(j, s), s) == True{} : Bool}, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool}, go: {Y.Names.in(rest, s) == True{} : Bool} -> {Th.Names.has(rest, k) == True{} : Bool} -> {Y.Marks.has(k, s) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
+def in_step(b: Bool, +j: Ctx.Name(), +k: Ctx.Name(), +rest: Ctx.Names(), +s: Ctx.Marks(), eb: {Sd.Name.is_eq(j, k) == b : Bool}, +h: Bo.True(Y.Names.in.go(rest, Y.Marks.has(j, s), s)), hk: Bo.True(Bool.or(b, Th.Names.has(rest, k))), go: Bo.True(Y.Names.in(rest, s)) -> Bo.True(Th.Names.has(rest, k)) -> Bo.True(Y.Marks.has(k, s))) -> Bo.True(Y.Marks.has(k, s)):
   match b:
-    case True{}: %Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == True{} : Bool}; Ck.in_go_l(Y.Marks.has(j, s), rest, s, h)
+    case True{}: %Np.name.eq(j, k, eb) : Bo.True(Y.Marks.has(_, s)); Ck.in_go_l(Y.Marks.has(j, s), rest, s, h)
     case False{}: go(Ck.in_go_r(Y.Marks.has(j, s), rest, s, h), hk)
 
-def in_has(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +k: List<&2, Word(8n)>, +h: {Y.Names.in(ks, s) == True{} : Bool}, hk: {Th.Names.has(ks, k) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
+def in_has(ks: Ctx.Names(), +s: Ctx.Marks(), +k: Ctx.Name(), +h: Bo.True(Y.Names.in(ks, s)), hk: Bo.True(Th.Names.has(ks, k))) -> Bo.True(Y.Marks.has(k, s)):
   match ks:
-    case Nil{}: K.ff({Y.Marks.has(k, s) == True{} : Bool}, hk)
+    case Nil{}: K.ff(Bo.True(Y.Marks.has(k, s)), hk)
     case Con{+j, +rest}: in_step(Sd.Name.is_eq(j, k), j, k, rest, s, {==}, h, hk, a => b => in_has(rest, s, k, a, b))
 
-def held_next(+ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, h: {Y.Marks.has(L.Def.name(d), old) == True{} : Bool}, o: Of<ds, old, Con{d, rest}, from, Nil{}, True{}>) -> Of<ds, old, rest, 1n+from, Nil{}, True{}>:
+def held_next(+ds: Ctx.Defs(), +old: Ctx.Marks(), +d: Bk.Def, +rest: Ctx.Defs(), +from: Nat, h: Bo.True(Y.Marks.has(L.Def.name(d), old)), o: Of<ds, old, Con{d, rest}, from, Nil{}, True{}>) -> Of<ds, old, rest, 1n+from, Nil{}, True{}>:
   match o:
     case Of{+er, en, _, ec}: Of{after_succ(from, ds, d, rest, er), length_succ(ds, rest, from, en), Unit{}, Sp.And{Judged.held{d, after_get(from, ds, d, rest, er), h}, ec}}
 
-def held_all(rest: Ctx.Defs(), +ds: Ctx.Defs(), +old: Nm.Trie<Bool>, +ks: List<&2, List<&2, Word(8n)>>, +from: Nat, +hi: {Y.Names.in(ks, old) == True{} : Bool}, +hn: {Th.Names.within(Sl.Defs.names(rest), ks) == True{} : Bool}, o: Of<ds, old, rest, from, Nil{}, True{}>) -> Heard.Of<ds, old, Nil{}, True{}>:
+def held_all(rest: Ctx.Defs(), +ds: Ctx.Defs(), +old: Ctx.Marks(), +ks: Ctx.Names(), +from: Nat, +hi: Bo.True(Y.Names.in(ks, old)), +hn: Bo.True(Th.Names.within(Sl.Defs.names(rest), ks)), o: Of<ds, old, rest, from, Nil{}, True{}>) -> Heard.Of<ds, old, Nil{}, True{}>:
   match rest:
     case Nil{}: heard_end(ds, old, from, Nil{}, True{}, o)
     case Con{Bk.Def{+k, +T, +v, +o1}, +rest}: held_all(rest, ds, old, ks, 1n+from, hi, K.and.r(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(rest), ks), hn), held_next(ds, old, Bk.Def{k, T, v, o1}, rest, from, in_has(ks, old, k, hi, K.and.l(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(rest), ks), hn)), o))

@@ -24,12 +24,12 @@ import ./sim_heap.bend as Sh
 # The word 1 is in no cell
 # ------------------------
 
-def rest.apart(-a: Gc.Spot, -ps: List<&2, Gc.Spot>, -b: Nat, -n: Nat, -P: Data, h: Gc.And(P, Hp.Spots.apart(ps, b, n))) -> Hp.Spots.apart(ps, b, n):
+def rest.apart(-ps: List<&2, Gc.Spot>, -b: Nat, -n: Nat, -P: Data, h: Gc.And(P, Hp.Spots.apart(ps, b, n))) -> Hp.Spots.apart(ps, b, n):
   (_, r) = h
   r
 
 def below.fit(+ps: List<&2, Gc.Spot>, +lo: Nat, +hi: Nat, +h: Gc.Spots.fit(ps, lo, hi), +a: Nat, +n: Nat, +t: Gc.Le(Nat.add(n, a), lo)) -> Hp.Spots.apart(ps, a, n):
-  rest.apart(Gc.Spot{hi, 0n}, ps, a, n, Gc.Alt(Gc.Le(Nat.add(n, a), hi), Gc.Le(Nat.add(0n, hi), a)), Wr.mark.below(ps, lo, hi, h, a, n, t))
+  rest.apart(ps, a, n, Gc.Alt(Gc.Le(Nat.add(n, a), hi), Gc.Le(Nat.add(0n, hi), a)), Wr.mark.below(ps, lo, hi, h, a, n, t))
 
 def start.two(+y: Rt.Layout, +fine: Gc.Layout.fine(y)) -> Gc.Le(2n, Rt.Layout.start(y)):
   K.le.trans(2n, 4n, Rt.Layout.start(y), {==}, Gce.start.four(y, fine))

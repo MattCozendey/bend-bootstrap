@@ -22,7 +22,6 @@ import ./arr_take.bend as Ak
 import ./arr_bare.bend as Ab
 import ./arr_push.bend as Au
 import ./arr_fill.bend as Af
-import ./arr_get.bend as Ag
 import ./arr_look.bend as Al
 import ./arr_gap.bend as Agp
 import ./arr_marks.bend as Mk
@@ -219,7 +218,7 @@ def step.gap(s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, 
       +ws1 = Nt.Flat.sets(ws, g, Nt.Wd.num{0n})
       +f1 = {Nt.Wd.flat{ws1, pg} : Nt.Wd}
       +wg = {Nt.Wd.adr{g} : Nt.Wd}
-      +gb = {L.lin([g, m, b], L.P{L.C{2n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (L.le.eq(2n+Nat.add(m, g), b, eb), Unit{}), {==}) : Sp.Le(2n+g, b)}
+      +gb = {L.le.skip(2n, m, g, b, L.le.eq(2n+Nat.add(m, g), b, eb)) : Sp.Le(2n+g, b)}
       +in1 = {K.le.trans(2n+g, b, top, gb, hb) : Sp.Le(2n+g, top)}
       +in0 = {K.le.trans(1n+g, 2n+g, top, L.le.up(1n, 1n+g), in1) : Sp.Le(1n+g, top)}
       +fg = {Ft.below(g, top, cap, K.le.trans(g, 1n+g, top, L.le.up(1n, g), in0)) : {Nt.Nat.fits(g) == True{} : Bool}}
@@ -260,7 +259,7 @@ def end.gap(+f: Nat, +n: Nat, +z: Nat, +ez: {2n+Nat.add(n, f) == z : Nat}, +low:
 def first.gap(+ds: List<&2, A.Blk>, +f: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +top: Nat, +cap: Ft.Cap(Sp.Pages.most(), top), +le: Sp.Le(A.Dir.end(ds), top), +has: A.Dir.has(ds, f, A.Gap{n}), h: Al.Block.is(A.Gap{n}, f, ws, A.Dir.end(ds))) -> First.word(ds, f, ws, top):
   ((_, (_, i)), (low, hi)) = h
   +hz = {K.le.trans(2n+Nat.add(n, f), A.Dir.end(ds), top, hi, le) : Sp.Le(2n+Nat.add(n, f), top)}
-  (Nt.Wd.num{2n+n}, (2n+Nat.add(n, f), (i, (L.lin([f, n, top], L.P{L.C{2n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (hz, Unit{}), {==}),
+  (Nt.Wd.num{2n+n}, (2n+Nat.add(n, f), (i, (L.le.skip(2n, n, f, top, hz),
     (end.gap(f, n, 2n+Nat.add(n, f), {==}, K.le.trans(1n, 8n, f, {==}, low), Ft.below(2n+Nat.add(n, f), top, cap, hz)), Inr{(n, (has, {==}))})))))
 
 def first.gap.of(+ds: List<&2, A.Blk>, +f: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +top: Nat, +cap: Ft.Cap(Sp.Pages.most(), top), +le: Sp.Le(A.Dir.end(ds), top), +in: A.Dir.in(ds, ws), +has: A.Dir.has(ds, f, A.Gap{n})) -> First.word(ds, f, ws, top):
@@ -653,7 +652,7 @@ def stand.dead(+x: A.Blk, +rest: List<&2, A.Blk>, +b: Nat, +g: Nat, +e: Nat, +f:
   ((in, (eg, space.dead(A.Blk.size(x), g, b, Agp.size.two(x), sp))), (fk, (up, more)))
 
 def block.lt(+x: A.Blk, +b: Nat) -> Sp.Le(1n+b, Nat.add(A.Blk.size(x), b)):
-  L.lin([A.Blk.size(x), b], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{2n}, L.V{0n}}], (Agp.size.two(x), Unit{}), {==})
+  L.le.right(1n, A.Blk.size(x), b, L.tr(1n, 2n, A.Blk.size(x), {==}, Agp.size.two(x)))
 
 # the block x at b stays, and has its first version only
 def Stay(+x: A.Blk, +rest: List<&2, A.Blk>, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat) -> Data:
@@ -687,7 +686,7 @@ def Two.ps(+g: Nat, +m: Nat) -> List<&2, Am.Put>:
   [Am.Put{g, Nt.Wd.num{0n}}, Am.Put{1n+g, Nt.Wd.num{2n+m}}]
 
 def two.in(+g: Nat, +m: Nat, +b: Nat, +eb: {2n+Nat.add(m, g) == b : Nat}) -> Au.Inside(Two.ps(g, m), g, b):
-  +gb = {L.lin([g, m, b], L.P{L.C{2n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (L.le.eq(2n+Nat.add(m, g), b, eb), Unit{}), {==}) : Sp.Le(2n+g, b)}
+  +gb = {L.le.skip(2n, m, g, b, L.le.eq(2n+Nat.add(m, g), b, eb)) : Sp.Le(2n+g, b)}
   ((K.le.refl(g), K.le.trans(1n+g, 2n+g, b, L.le.up(1n, 1n+g), gb)), ((L.le.up(1n, g), gb), Unit{}))
 
 def two.gap(+g: Nat, +m: Nat, +ws: List<&2, Nt.Wd>) -> A.Blk.in(A.Gap{m}, Two(ws, g, m), g):
@@ -719,10 +718,10 @@ def stand.gap(+x: A.Blk, +rest: List<&2, A.Blk>, +b: Nat, +g: Nat, +e: Nat, +f: 
 
 def walk.dead(+x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +tp: Nat, +s: Nt.State, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Walk.found(y, z, fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())),
   +ec: {Nat.add(A.Blk.size(x), b) == c : Nat}, +ce: Sp.Le(c, e), +fy: Sp.Le(Nat.add(Mk.Group(e), e), Nat.mul(pg, Nt.Page.words())), +tt: Top.is(s, tp), +nx: {Agp.Next.run(q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{c}, s} : Nt.Res},
-  +lv: {Li.Live.run(q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}, ih: Walk.less(rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +st: Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +d: Dead(ws, e, b, x)) ->
+  +lv: {Li.Live.run(q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}, ih: Walk.less(rest, q, c, e, pg, max, tp, fs), +st: Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +d: Dead(ws, e, b, x)) ->
   Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(1n+q, b, g, e, f, k, s, fs)):
   +two = Agp.size.two(x)
-  +lt = {(%ec : Sp.Le(1n+b, _); L.lin([A.Blk.size(x), b], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{2n}, L.V{0n}}], (two, Unit{}), {==})) : Sp.Le(1n+b, c)}
+  +lt = {(%ec : Sp.Le(1n+b, _); L.le.right(1n, A.Blk.size(x), b, L.tr(1n, 2n, A.Blk.size(x), {==}, two))) : Sp.Le(1n+b, c)}
   +top = Nat.mul(pg, Nt.Page.words())
   swept.dead(x, rest, b, es, ws, max, e, s, Walk.run(q, c, g, e, f, k, s, fs), Walk.run(1n+q, b, g, e, f, k, s, fs), d, +w => r => step.run(s, y, z, q, b, g, e, f, k, c, 0n, top, w, fs, found, cap, lt, ce, fy, nx, lv, step.dead(s, q, b, g, e, f, k, c, w, fs, r)),
     (%Equal.sym(Nat, Nat.add(A.Blk.size(x), b), c, ec) : Swept(rest, _, es, ws, max, e, s, Walk.run(q, c, g, e, f, k, s, fs)); ih(s, ws, es, g, f, k, hf, tt, (%ec : Stand(rest, _, g, e, f, k, es, ws, pg, max); stand.dead(x, rest, b, g, e, f, k, es, ws, pg, max, st)))))
@@ -746,7 +745,7 @@ def walk.same(+x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat
   +lv: {Li.Live.run(q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +st: Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +gb: {g == b : Nat}) ->
   Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(1n+q, b, g, e, f, k, s, fs)):
   +two = Agp.size.two(x)
-  +lt = {(%ec : Sp.Le(1n+b, _); L.lin([A.Blk.size(x), b], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{2n}, L.V{0n}}], (two, Unit{}), {==})) : Sp.Le(1n+b, c)}
+  +lt = {(%ec : Sp.Le(1n+b, _); L.le.right(1n, A.Blk.size(x), b, L.tr(1n, 2n, A.Blk.size(x), {==}, two))) : Sp.Le(1n+b, c)}
   +top = Nat.mul(pg, Nt.Page.words())
   +eb = {Equal.trans(Nat, A.Dir.end(es), g, b, eg, gb) : {A.Dir.end(es) == b : Nat}}
   +be = {K.le.trans(1n+b, c, e, lt, ce) : Sp.Le(1n+b, e)}
@@ -764,7 +763,7 @@ def walk.gap.of(+x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: N
   +lv: {Li.Live.run(q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +st: Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +eb: {2n+Nat.add(m, g) == b : Nat}, +ek: {Most.exp(Some{Nt.Wd.num{k}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{b}, Nt.Wd.adr{g})) == Some{Nt.Wd.num{k2}} : Maybe<&2, Nt.Wd>}, +k2t: Sp.Le(k2, Nat.mul(pg, Nt.Page.words()))) ->
   Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(1n+q, b, g, e, f, k, s, fs)):
   +two = Agp.size.two(x)
-  +lt = {(%ec : Sp.Le(1n+b, _); L.lin([A.Blk.size(x), b], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{2n}, L.V{0n}}], (two, Unit{}), {==})) : Sp.Le(1n+b, c)}
+  +lt = {(%ec : Sp.Le(1n+b, _); L.le.right(1n, A.Blk.size(x), b, L.tr(1n, 2n, A.Blk.size(x), {==}, two))) : Sp.Le(1n+b, c)}
   +top = Nat.mul(pg, Nt.Page.words())
   +be = {K.le.trans(b, c, e, K.le.trans(b, 1n+b, c, L.le.up(1n, b), lt), ce) : Sp.Le(b, e)}
   +bt = {K.le.trans(b, e, top, be, K.le.trans(e, Nat.add(Mk.Group(e), e), top, L.le.up(Mk.Group(e), e), fy)) : Sp.Le(b, top)}
@@ -799,7 +798,7 @@ def walk.gap(+x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat,
   +lv: {Li.Live.run(q, Nat.add(Mk.Group(b), e), Nat.add(Mk.Group(Nat.sub(c, 1n)), e), s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}, ih: Walk.less(rest, q, c, e, pg, max, tp, fs), +eg: {A.Dir.end(es) == g : Nat}, +kt: Sp.Le(k, Nat.mul(pg, Nt.Page.words())), +st: Stand(Con{x, rest}, b, g, e, f, k, es, ws, pg, max), +eb: {2n+Nat.add(m, g) == b : Nat}) ->
   Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(1n+q, b, g, e, f, k, s, fs)):
   +two = Agp.size.two(x)
-  +lt = {(%ec : Sp.Le(1n+b, _); L.lin([A.Blk.size(x), b], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{2n}, L.V{0n}}], (two, Unit{}), {==})) : Sp.Le(1n+b, c)}
+  +lt = {(%ec : Sp.Le(1n+b, _); L.le.right(1n, A.Blk.size(x), b, L.tr(1n, 2n, A.Blk.size(x), {==}, two))) : Sp.Le(1n+b, c)}
   +top = Nat.mul(pg, Nt.Page.words())
   +bt = {K.le.trans(b, e, top, K.le.trans(b, c, e, K.le.trans(b, 1n+b, c, L.le.up(1n, b), lt), ce), K.le.trans(e, Nat.add(Mk.Group(e), e), top, L.le.up(Mk.Group(e), e), fy)) : Sp.Le(b, top)}
   +mt = {K.le.trans(2n+m, b, top, L.lin([g, m, b], L.P{L.C{2n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (L.le.eq(2n+Nat.add(m, g), b, eb), Unit{}), {==}), bt) : Sp.Le(2n+m, top)}
@@ -823,7 +822,7 @@ def walk.of(+x: A.Blk, +rest: List<&2, A.Blk>, +y: Rt.Layout, +z: Nat, +q: Nat, 
   Swept(Con{x, rest}, b, es, ws, max, e, s, Walk.run(1n+q, b, g, e, f, k, s, fs)):
   match h:
     case Inl{Tuple{lv, d}}:
-      walk.dead(x, rest, y, z, q, b, g, e, f, k, c, tp, s, es, ws, pg, max, fs, found, hf, cap, ec, ce, fy, tt, nx, lv, ih, eg, st, d)
+      walk.dead(x, rest, y, z, q, b, g, e, f, k, c, tp, s, es, ws, pg, max, fs, found, hf, cap, ec, ce, fy, tt, nx, lv, ih, st, d)
     case Inr{lv}:
       walk.live(x, rest, y, z, q, b, g, e, f, k, c, tp, s, es, ws, pg, max, fs, found, tb, b8, hf, cap, ec, ce, fy, tt, nx, lv, ih, eg, kt, st, sp)
 

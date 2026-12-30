@@ -5,6 +5,8 @@
 # undoes itself, and it keeps each label of Ren.kept.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../Names/proof.bend as Np
 import ../impl.bend as Pm
@@ -17,32 +19,11 @@ def Ok(-r: Pm.Ren) -> Data:
 # Bools
 # -----
 
-def not.t(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{}:
-      {==}
-
-def or.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def or.r(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
-
 def has.l(+n: List<&2, Word(8n)>, -rest: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, h: {Pm.Names.has(Con{n, rest}, k) == False{} : Bool}) -> {Sd.Name.is_eq(n, k) == False{} : Bool}:
-  or.l(Sd.Name.is_eq(n, k), Pm.Names.has(rest, k), h)
+  Bo.or.f.l(Sd.Name.is_eq(n, k), Pm.Names.has(rest, k), h)
 
 def has.r(+n: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, h: {Pm.Names.has(Con{n, rest}, k) == False{} : Bool}) -> {Pm.Names.has(rest, k) == False{} : Bool}:
-  or.r(Sd.Name.is_eq(n, k), Pm.Names.has(rest, k), h)
+  Bo.or.f.r(Sd.Name.is_eq(n, k), Pm.Names.has(rest, k), h)
 
 # k is in ns and x is not: so they differ
 def has.ne.go(b: Bool, +ns: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +x: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, x) == b : Bool},
@@ -80,7 +61,7 @@ def fresh.if(hit: Bool, +z: List<&2, Word(8n)>, +bs: List<&2, List<&2, Word(8n)>
     case True{}:
       K.ff(K.P2({True{} == False{} : Bool}, {Pm.Names.has(bs, z) == False{} : Bool}), h)
     case False{}:
-      ({==}, not.t(Pm.Names.has(bs, z), h))
+      ({==}, Kt.not.t(Pm.Names.has(bs, z), h))
 
 def fresh.of(+z: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +bs: List<&2, List<&2, Word(8n)>>, h: {Pm.Ren.fresh(z, as, bs) == True{} : Bool}) ->
   K.P2({Pm.Names.has(as, z) == False{} : Bool}, {Pm.Names.has(bs, z) == False{} : Bool}):
@@ -118,7 +99,7 @@ def head.k1(hit: Bool, +y: List<&2, Word(8n)>, h: {Pm.Ren.ok.k1(hit, y) == True{
     case True{}:
       K.ff(K.P2({True{} == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}), h)
     case False{}:
-      ({==}, not.t(Pm.Names.has(Pm.Ren.kept(), y), h))
+      ({==}, Kt.not.t(Pm.Names.has(Pm.Ren.kept(), y), h))
 
 def head.fy(ok: Bool, +x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, h: {Pm.Ren.ok.fy(ok, x, y) == True{} : Bool}) ->
   K.P2({ok == True{} : Bool}, K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})):

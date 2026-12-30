@@ -1,6 +1,5 @@
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../Shader/impl.bend as Sh
 import ../../../Shader/proofs/lane.bend as L
 import ../../../Shader/proofs/exp.bend as X
@@ -148,7 +147,7 @@ def code.low(c: Sh.Code, +x: Nat, +y: Nat, h: L.Le(x, y)) -> L.Le(x, C.Code.cost
 def loop.next(k: Nat, +t: Sh.Exp, +b: Sh.Code, +r: Nat) -> By(Lo.Loop.cost(1n+k, t, b, r), Lo.Loop.cost(k, t, b, r), Lo.Loop.cost(1n, t, b, r)):
   match k:
     case 0n:
-      Dv.le.right(Lo.Loop.cost(0n, t, b, r), Lo.Loop.cost(1n, t, b, r))
+      K.le.right(Lo.Loop.cost(0n, t, b, r), Lo.Loop.cost(1n, t, b, r))
     case 1n++p:
       +x = Lo.Loop.cost(1n+p, t, b, r)
       +y = Lo.Loop.cost(p, t, b, r)

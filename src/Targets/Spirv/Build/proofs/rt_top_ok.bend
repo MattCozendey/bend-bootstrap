@@ -8,6 +8,7 @@
 #   - rt.ok.full(y):    FunsRtOkAt(129n, Rt.Runtime.funs.of(y)) == True{}
 
 import Base
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -23,10 +24,6 @@ import ../../Link/spec.bend as Ls
 # -------------
 
 def Le(a: Nat, b: Nat) -> Data: {Nat.is_le(a, b) == True{} : Bool}
-
-def le.eq(+a: Nat, +b: Nat, e: {a == b : Nat}) -> Le(a, b):
-  %Equal.sym(Nat, a, b, e) : Le(_, b)
-  K.le.refl(b)
 
 def max.chain(+x: Nat, +a: Nat, +y: Nat, +b: Nat, +r: Nat,
   hx: Le(x, Nat.max(a, y)), hy: Le(y, Nat.max(b, r))) -> Le(x, Nat.max(Nat.max(a, b), r)):
@@ -121,10 +118,10 @@ def top.give(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out, +m: Nat, hd
 
 def calc.top(c: Cd.Calc, +d: Nat, +r: Cd.Out) -> Le(Out.top(Cd.Calc.put(c, d, r)), Nat.max(1n+d, Out.top(r))):
   match c:
-    case Cd.Calc{+o, +x, +y}: le.eq(Out.top(Cd.Give(o, x, y, d, r)), Nat.max(1n+d, Out.top(r)), give.top(o, x, y, d, r))
+    case Cd.Calc{+o, +x, +y}: Li.eq.le(Out.top(Cd.Give(o, x, y, d, r)), Nat.max(1n+d, Out.top(r)), give.top(o, x, y, d, r))
     case Cd.Calc.two{+o, +x, +y, +p, +z}:
       top.give(o, x, y, d, Cd.Give(p, Cd.Ref.local{d}, z, d, r), Nat.max(1n+d, Out.top(r)), As.max.l(1n+d, Out.top(r)),
-        le.eq(Out.top(Cd.Give(p, Cd.Ref.local{d}, z, d, r)), Nat.max(1n+d, Out.top(r)), give.top(p, Cd.Ref.local{d}, z, d, r)))
+        Li.eq.le(Out.top(Cd.Give(p, Cd.Ref.local{d}, z, d, r)), Nat.max(1n+d, Out.top(r)), give.top(p, Cd.Ref.local{d}, z, d, r)))
 
 def field.top.non(+s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
   Le(Out.top(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(Cd.Load.put(x, i, d, r)), Cd.Calc.put(Cd.Special.field(s, i, x), d, Cd.Go(Cd.Out.count(r), Cd.Load.put(x, i, d, r))))), Nat.max(1n+d, Out.top(r))):
@@ -141,7 +138,7 @@ def field.top.non(+s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
 
 def field.top(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) -> Le(Out.top(Cd.Field.put(s, i, x, d, r)), Nat.max(1n+d, Out.top(r))):
   match s:
-    case Nt.Special.none{}: le.eq(Out.top(Cd.Load.put(x, i, d, r)), Nat.max(1n+d, Out.top(r)), load.put.top(x, i, d, r))
+    case Nt.Special.none{}: Li.eq.le(Out.top(Cd.Load.put(x, i, d, r)), Nat.max(1n+d, Out.top(r)), load.put.top(x, i, d, r))
     case Nt.Special.zero{}: field.top.non(Nt.Special.zero{}, i, x, d, r)
     case Nt.Special.succ{}: field.top.non(Nt.Special.succ{}, i, x, d, r)
     case Nt.Special.wnil{}: field.top.non(Nt.Special.wnil{}, i, x, d, r)
@@ -301,9 +298,9 @@ def need2.of.top(+x: Nt.Exp, +okx: Bool, +tx: Nat, +y: Nt.Exp, +oky: Bool, +ty: 
 
 def exp.put.top(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) -> Le(Out.top(Cd.Exp.put(e, d, t, r)), Nat.max(Exp.top(e, d, t), Out.top(r))):
   match e:
-    case Nt.Exp.loc{+i}: le.eq(Out.top(Cd.Give(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r))
-    case Nt.Exp.imm{+w}: le.eq(Out.top(Cd.Give(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r))
-    case Nt.Exp.reg{+i}: le.eq(Out.top(Cd.Give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r))
+    case Nt.Exp.loc{+i}: Li.eq.le(Out.top(Cd.Give(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r))
+    case Nt.Exp.imm{+w}: Li.eq.le(Out.top(Cd.Give(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r))
+    case Nt.Exp.reg{+i}: Li.eq.le(Out.top(Cd.Give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r))
     case Nt.Exp.load{+x, +i}:
       +b2 = Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{}))
       +nx = Bool.pick(Nat, b2, 0n, Exp.top(x, t, t))
@@ -311,12 +308,12 @@ def exp.put.top(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) -> Le(Out.top(Cd.Exp.pu
       +o2 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
       +o3 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
       pick.out.top(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})), o1, Bool.pick(Cd.Out, b2, o2, Cd.Exp.put(x, t, t, o3)), Nat.max(Nat.max(1n+d, nx), Out.top(r)),
-        max.up(Out.top(o1), 1n+d, Nat.max(1n+d, nx), Out.top(r), le.eq(Out.top(o1), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r)), As.max.l(1n+d, nx)),
+        max.up(Out.top(o1), 1n+d, Nat.max(1n+d, nx), Out.top(r), Li.eq.le(Out.top(o1), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r)), As.max.l(1n+d, nx)),
         max.swap_chain(Out.top(Bool.pick(Cd.Out, b2, o2, Cd.Exp.put(x, t, t, o3))), nx, Out.top(o3), 1n+d, Out.top(r),
           need.pick.top(b2, o2, Cd.Exp.put(x, t, t, o3), Exp.top(x, t, t), o3,
-            le.eq(Out.top(o2), Out.top(o3), Equal.trans(Nat, Out.top(o2), Nat.max(1n+d, Out.top(r)), Out.top(o3), load.put.top(Cd.Exp.ref(x, False{}, t), i, d, r), Equal.sym(Nat, Out.top(o3), Nat.max(1n+d, Out.top(r)), load.put.top(Cd.Ref.local{t}, i, d, r)))),
+            Li.eq.le(Out.top(o2), Out.top(o3), Equal.trans(Nat, Out.top(o2), Nat.max(1n+d, Out.top(r)), Out.top(o3), load.put.top(Cd.Exp.ref(x, False{}, t), i, d, r), Equal.sym(Nat, Out.top(o3), Nat.max(1n+d, Out.top(r)), load.put.top(Cd.Ref.local{t}, i, d, r)))),
             exp.put.top(x, t, t, o3)),
-          le.eq(Out.top(o3), Nat.max(1n+d, Out.top(r)), load.put.top(Cd.Ref.local{t}, i, d, r))))
+          Li.eq.le(Out.top(o3), Nat.max(1n+d, Out.top(r)), load.put.top(Cd.Ref.local{t}, i, d, r))))
     case Nt.Exp.field{+k, +x, +i}:
       +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
       max.swap_chain(Out.top(Cd.Exp.need(x, False{}, t, o)), Exp.need.top(x, False{}, t), Out.top(o), 1n+d, Out.top(r),
@@ -327,7 +324,7 @@ def exp.put.top(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) -> Le(Out.top(Cd.Exp.pu
       +o = Cd.Give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)
       max.swap_chain(Out.top(Cd.Exp.need(x, True{}, t, Cd.Exp.need(y, ok, u, o))), Args.two.top(x, y, t), Out.top(o), 1n+d, Out.top(r),
         need2.of.top(x, True{}, t, y, ok, u, o, exp.put.top(x, t, t, Cd.Exp.need(y, ok, u, o)), exp.put.top(y, u, u, o)),
-        le.eq(Out.top(o), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)))
+        Li.eq.le(Out.top(o), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)))
     case Nt.Exp.op{+op, +x, +y}:
       +u = Cd.Exp.next(x, True{}, t)
       +ok = Cd.Exp.ok2(x, True{}, t)
@@ -566,7 +563,7 @@ def cell.put.top(+ty: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out) ->
   +g = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ty, False{}, True{})}, n, r)
   max.chain(Out.top(Cd.Cell.fields(ty, es, n, g)), Cell.fields.top(ty, es, n), Out.top(g), 1n+n, Out.top(r),
     cell.fields.top(ty, es, n, g),
-    le.eq(Out.top(g), Nat.max(1n+n, Out.top(r)), give.top(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ty, False{}, True{})}, n, r)))
+    Li.eq.le(Out.top(g), Nat.max(1n+n, Out.top(r)), give.top(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ty, False{}, True{})}, n, r)))
 
 def ins.grow.top(+b: U32, +e: Nt.Exp, +n: Nat, +q: Cd.Out, +kd: Nat, +r: Cd.Out, hq: Le(Out.top(q), Nat.max(kd, Out.top(r)))) ->
   Le(Out.top(Cd.Exp.need(e, False{}, n, Cd.Grow.put(b, Cd.Exp.ref(e, False{}, n), n, 1n+n, q))), Nat.max(Nat.max(Exp.need.top(e, False{}, n), Nat.max(3n+n, kd)), Out.top(r))):
@@ -641,13 +638,13 @@ def ins.code.top(c: Nt.Ins, +n: Nat, +r: Cd.Out) -> Le(Out.top(Cd.Ins.code(c, n,
       max.chain(Out.top(Cd.Exp.need(a, True{}, n, Cd.Exp.need(x, ok, u, g))), Args.two.top(a, x, n), Out.top(g), Nat.max(1n+n, Nat.max(Exp.need.top(e, True{}, 1n+n), Ins.top(d, n))), Out.top(r),
         exp.need2.top(a, True{}, n, x, ok, u, g),
         max.chain(Out.top(g), 1n+n, Out.top(ne), Nat.max(Exp.need.top(e, True{}, 1n+n), Ins.top(d, n)), Out.top(r),
-          le.eq(Out.top(g), Nat.max(1n+n, Out.top(ne)), give.top(Ma.Op.add{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(x, ok, u), n, ne)), hne))
+          Li.eq.le(Out.top(g), Nat.max(1n+n, Out.top(ne)), give.top(Ma.Op.add{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(x, ok, u), n, ne)), hne))
     case Nt.Ins.grow{+e, +d}: ins.grow.top(1, e, n, Cd.Ins.code(d, 1n+n, r), Ins.top(d, 1n+n), r, ins.code.top(d, 1n+n, r))
     case Nt.Ins.flat_get{+e, +d}:
       +q = Cd.Ins.code(d, 1n+n, r)
       +g = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, q)
       max.chain(Out.top(Cd.Exp.need(e, True{}, n, g)), Exp.need.top(e, True{}, n), Out.top(g), Nat.max(1n+n, Ins.top(d, 1n+n)), Out.top(r), exp.need.top(e, True{}, n, g),
-        max.chain(Out.top(g), 1n+n, Out.top(q), Ins.top(d, 1n+n), Out.top(r), le.eq(Out.top(g), Nat.max(1n+n, Out.top(q)), give.top(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, q)), ins.code.top(d, 1n+n, r)))
+        max.chain(Out.top(g), 1n+n, Out.top(q), Ins.top(d, 1n+n), Out.top(r), Li.eq.le(Out.top(g), Nat.max(1n+n, Out.top(q)), give.top(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, q)), ins.code.top(d, 1n+n, r)))
     case Nt.Ins.flat_set{+a, +e, +d}:
       +u = Cd.Exp.next(a, True{}, n)
       +ok = Cd.Exp.ok2(a, True{}, n)

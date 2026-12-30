@@ -12,6 +12,7 @@ import ../../../../Shared/proofs/view_pick.bend as Vp
 import ../impl.bend as Lk
 import ./num_func.bend as F
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Compiler/Native/proofs/same.bend as Same
 
 def Ps() -> Data:
   List<&2, Ob.Part>
@@ -75,7 +76,7 @@ def fn.fields(-f: Nt.Side -> Ob.Place -> Nat -> Ob.Part, +s1: Nt.Side, +p1: Ob.P
   +h: {Lk.Same.if(Lk.Place.is_eq(p1, p2), x => Lk.Same.if(Nt.Side.is_eq(s1, s2), y => Nat.is_eq(u1, u2))) == True{} : Bool}) -> {f(s1, p1, u1) == f(s2, p2, u2) : Ob.Part}:
   +h2 = F.second(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), y => Nat.is_eq(u1, u2)), h)
   %place.eq(p1, p2, F.first(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), y => Nat.is_eq(u1, u2)), h)) : {f(s1, p1, u1) == f(s2, _, u2) : Ob.Part}
-  %F.side.eq(s1, s2, F.first(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), h2)) : {f(s1, p1, u1) == f(_, p1, u2) : Ob.Part}
+  %Same.side.eq(s1, s2, F.first(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), h2)) : {f(s1, p1, u1) == f(_, p1, u2) : Ob.Part}
   %K.eq.nat(u1, u2, F.second(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), h2)) : {f(s1, p1, u1) == f(s1, p1, _) : Ob.Part}
   {==}
 

@@ -50,12 +50,6 @@ def eq1(-A: Type, -R0: Type, -f: A -> R0, -x1: A, -y1: A, e1: {x1 == y1 : A}) ->
   %e1 : {f(x1) == f(_) : R0}
   {==}
 
-def eq2(-A: Type, -B: Type, -R0: Type, -f: A -> B -> R0, -x1: A, -y1: A, -x2: B, -y2: B,
-  e1: {x1 == y1 : A}, e2: {x2 == y2 : B}) -> {f(x1, x2) == f(y1, y2) : R0}:
-  %e1 : {f(x1, x2) == f(_, y2) : R0}
-  %e2 : {f(x1, x2) == f(x1, _) : R0}
-  {==}
-
 def eq3(-A: Type, -B: Type, -C: Type, -R0: Type, -f: A -> B -> C -> R0,
   -x1: A, -y1: A, -x2: B, -y2: B, -x3: C, -y3: C,
   e1: {x1 == y1 : A}, e2: {x2 == y2 : B}, e3: {x3 == y3 : C}) -> {f(x1, x2, x3) == f(y1, y2, y3) : R0}:
@@ -208,7 +202,7 @@ def atoms.eq(as: List<&2, Cd.Atom>, bs: List<&2, Cd.Atom>, +h: R.True(Dr.Atoms.i
     case Con{+xa, +xr} Nil{}: K.ff({Con{xa, xr} == Nil{} : List<&2, Cd.Atom>}, h)
     case Con{+xa, +xr} Con{+ya, +yr}:
       all2(Dr.Atom.is_eq(xa, ya), u => Dr.Atoms.is_eq(xr, yr), {Con{xa, xr} == Con{ya, yr} : List<&2, Cd.Atom>}, h,
-        h1 => h2 => eq2(Cd.Atom, List<&2, Cd.Atom>, List<&2, Cd.Atom>, a0 => r0 => Con{a0, r0}, xa, ya, xr, yr, atom.eq(xa, ya, h1), atoms.eq(xr, yr, h2)))
+        h1 => h2 => Sk.cong2(Cd.Atom, List<&2, Cd.Atom>, List<&2, Cd.Atom>, a0 => r0 => Con{a0, r0}, xa, ya, xr, yr, atom.eq(xa, ya, h1), atoms.eq(xr, yr, h2)))
 
 def lit.eq(a: Cd.Val, b: Cd.Val, +h: R.True(Dr.Lit.is_eq(a, b))) -> {a == b : Cd.Val}:
   match a:
@@ -263,7 +257,7 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
       Vc.code.at(5n, b, b0 => Dr.Code.is_eq(Cd.Code.call{xk, xs}, b0), b0 => {Cd.Code.call{xk, xs} == b0 : Cd.Code}, h, {==},
         yk => ys => h0 => all2(Sd.Name.is_eq(xk, yk), u => Dr.Atoms.is_eq(xs, ys),
           {Cd.Code.call{xk, xs} == Cd.Code.call{yk, ys} : Cd.Code}, h0,
-          h1 => h2 => eq2(List<&2, Word(8n)>, List<&2, Cd.Atom>, Cd.Code, k0 => s0 => Cd.Code.call{k0, s0},
+          h1 => h2 => Sk.cong2(List<&2, Word(8n)>, List<&2, Cd.Atom>, Cd.Code, k0 => s0 => Cd.Code.call{k0, s0},
             xk, yk, xs, ys, K.name.eq(xk, yk, h1), atoms.eq(xs, ys, h2))))
     case Cd.Code.jump{+xk}:
       Vc.code.at(6n, b, b0 => Dr.Code.is_eq(Cd.Code.jump{xk}, b0), b0 => {Cd.Code.jump{xk} == b0 : Cd.Code}, h, {==},
@@ -308,7 +302,7 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
       Vc.code.at(13n, b, b0 => Dr.Code.is_eq(Cd.Code.open{xx, xc}, b0), b0 => {Cd.Code.open{xx, xc} == b0 : Cd.Code}, h, {==},
         yx => yc => h0 => all2(Dr.Atom.is_eq(xx, yx), u => Dr.Code.is_eq(xc, yc),
           {Cd.Code.open{xx, xc} == Cd.Code.open{yx, yc} : Cd.Code}, h0,
-          h1 => h2 => eq2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.open{x0, c0},
+          h1 => h2 => Sk.cong2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.open{x0, c0},
             xx, yx, xc, yc, atom.eq(xx, yx, h1), code.eq(xc, yc, h2))))
     case Cd.Code.split{+xd, +xx, +xc}:
       Vc.code.at(14n, b, b0 => Dr.Code.is_eq(Cd.Code.split{xd, xx, xc}, b0), b0 => {Cd.Code.split{xd, xx, xc} == b0 : Cd.Code}, h, {==},
@@ -320,13 +314,13 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
       Vc.code.at(15n, b, b0 => Dr.Code.is_eq(Cd.Code.unpair{xx, xc}, b0), b0 => {Cd.Code.unpair{xx, xc} == b0 : Cd.Code}, h, {==},
         yx => yc => h0 => all2(Dr.Atom.is_eq(xx, yx), u => Dr.Code.is_eq(xc, yc),
           {Cd.Code.unpair{xx, xc} == Cd.Code.unpair{yx, yc} : Cd.Code}, h0,
-          h1 => h2 => eq2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.unpair{x0, c0},
+          h1 => h2 => Sk.cong2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.unpair{x0, c0},
             xx, yx, xc, yc, atom.eq(xx, yx, h1), code.eq(xc, yc, h2))))
     case Cd.Code.data{+xx, +xc}:
       Vc.code.at(16n, b, b0 => Dr.Code.is_eq(Cd.Code.data{xx, xc}, b0), b0 => {Cd.Code.data{xx, xc} == b0 : Cd.Code}, h, {==},
         yx => yc => h0 => all2(Dr.Atom.is_eq(xx, yx), u => Dr.Code.is_eq(xc, yc),
           {Cd.Code.data{xx, xc} == Cd.Code.data{yx, yc} : Cd.Code}, h0,
-          h1 => h2 => eq2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.data{x0, c0},
+          h1 => h2 => Sk.cong2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.data{x0, c0},
             xx, yx, xc, yc, atom.eq(xx, yx, h1), code.eq(xc, yc, h2))))
     case Cd.Code.mat{+xx, +xk, +xh, +xm}:
       Vc.code.at(17n, b, b0 => Dr.Code.is_eq(Cd.Code.mat{xx, xk, xh, xm}, b0), b0 => {Cd.Code.mat{xx, xk, xh, xm} == b0 : Cd.Code}, h, {==},
@@ -345,19 +339,19 @@ def code.eq(a: Cd.Code, b: Cd.Code, +h: R.True(Dr.Code.is_eq(a, b))) -> {a == b 
       Vc.code.at(19n, b, b0 => Dr.Code.is_eq(Cd.Code.rfl{xx, xc}, b0), b0 => {Cd.Code.rfl{xx, xc} == b0 : Cd.Code}, h, {==},
         yx => yc => h0 => all2(Dr.Atom.is_eq(xx, yx), u => Dr.Code.is_eq(xc, yc),
           {Cd.Code.rfl{xx, xc} == Cd.Code.rfl{yx, yc} : Cd.Code}, h0,
-          h1 => h2 => eq2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.rfl{x0, c0},
+          h1 => h2 => Sk.cong2(Cd.Atom, Cd.Code, Cd.Code, x0 => c0 => Cd.Code.rfl{x0, c0},
             xx, yx, xc, yc, atom.eq(xx, yx, h1), code.eq(xc, yc, h2))))
     case Cd.Code.min{+xx, +xy}:
       Vc.code.at(20n, b, b0 => Dr.Code.is_eq(Cd.Code.min{xx, xy}, b0), b0 => {Cd.Code.min{xx, xy} == b0 : Cd.Code}, h, {==},
         yx => yy => h0 => all2(Dr.Atom.is_eq(xx, yx), u => Dr.Atom.is_eq(xy, yy),
           {Cd.Code.min{xx, xy} == Cd.Code.min{yx, yy} : Cd.Code}, h0,
-          h1 => h2 => eq2(Cd.Atom, Cd.Atom, Cd.Code, x0 => y0 => Cd.Code.min{x0, y0},
+          h1 => h2 => Sk.cong2(Cd.Atom, Cd.Atom, Cd.Code, x0 => y0 => Cd.Code.min{x0, y0},
             xx, yx, xy, yy, atom.eq(xx, yx, h1), atom.eq(xy, yy, h2))))
     case Cd.Code.cut{+xs, +xc}:
       Vc.code.at(21n, b, b0 => Dr.Code.is_eq(Cd.Code.cut{xs, xc}, b0), b0 => {Cd.Code.cut{xs, xc} == b0 : Cd.Code}, h, {==},
         ys => yc => h0 => all2(Dr.Atoms.is_eq(xs, ys), u => Dr.Code.is_eq(xc, yc),
           {Cd.Code.cut{xs, xc} == Cd.Code.cut{ys, yc} : Cd.Code}, h0,
-          h1 => h2 => eq2(List<&2, Cd.Atom>, Cd.Code, Cd.Code, s0 => c0 => Cd.Code.cut{s0, c0},
+          h1 => h2 => Sk.cong2(List<&2, Cd.Atom>, Cd.Code, Cd.Code, s0 => c0 => Cd.Code.cut{s0, c0},
             xs, ys, xc, yc, atoms.eq(xs, ys, h1), code.eq(xc, yc, h2))))
     case Cd.Code.more{+xx, +xh, +xm}:
       Vc.code.at(22n, b, b0 => Dr.Code.is_eq(Cd.Code.more{xx, xh, xm}, b0), b0 => {Cd.Code.more{xx, xh, xm} == b0 : Cd.Code}, h, {==},
@@ -388,7 +382,7 @@ def node.eq(a: Dr.Node, b: Dr.Node, +h: R.True(Dr.Node.is_eq(a, b))) -> {a == b 
       Vd.node.at(3n, b, b0 => Dr.Node.is_eq(Dr.Node.ctor{xk, xs}, b0), b0 => {Dr.Node.ctor{xk, xs} == b0 : Dr.Node}, h, {==},
         yk => ys => h0 => all2(Sd.Name.is_eq(xk, yk), u => Dr.Syms.is_eq(xs, ys),
           {Dr.Node.ctor{xk, xs} == Dr.Node.ctor{yk, ys} : Dr.Node}, h0,
-          h1 => h2 => eq2(List<&2, Word(8n)>, List<&2, Dr.Sym>, Dr.Node, k0 => s0 => Dr.Node.ctor{k0, s0},
+          h1 => h2 => Sk.cong2(List<&2, Word(8n)>, List<&2, Dr.Sym>, Dr.Node, k0 => s0 => Dr.Node.ctor{k0, s0},
             xk, yk, xs, ys, K.name.eq(xk, yk, h1), Q.syms.eq(xs, ys, h2))))
     case Dr.Node.norm{+xa}:
       K.ff({Dr.Node.norm{xa} == b : Dr.Node}, h)
@@ -412,7 +406,7 @@ def node.eq(a: Dr.Node, b: Dr.Node, +h: R.True(Dr.Node.is_eq(a, b))) -> {a == b 
       Vd.node.at(9n, b, b0 => Dr.Node.is_eq(Dr.Node.exp{xf, xs}, b0), b0 => {Dr.Node.exp{xf, xs} == b0 : Dr.Node}, h, {==},
         yf => ys => h0 => all2(Dr.Syms.is_eq(xs, ys), u => Dr.Code.is_eq(xf, yf),
           {Dr.Node.exp{xf, xs} == Dr.Node.exp{yf, ys} : Dr.Node}, h0,
-          h1 => h2 => eq2(List<&2, Dr.Sym>, Cd.Code, Dr.Node, s0 => f0 => Dr.Node.exp{f0, s0},
+          h1 => h2 => Sk.cong2(List<&2, Dr.Sym>, Cd.Code, Dr.Node, s0 => f0 => Dr.Node.exp{f0, s0},
             xs, ys, xf, yf, Q.syms.eq(xs, ys, h1), code.eq(xf, yf, h2))))
     case Dr.Node.part{+xx, +xf, +xj}:
       K.ff({Dr.Node.part{xx, xf, xj} == b : Dr.Node}, h)
@@ -484,7 +478,7 @@ def body.eq(a: Dr.Body, b: Dr.Body, +h: R.True(Dr.Body.is_eq(a, b))) -> {a == b 
       Vd.body.at(0n, b, b0 => Dr.Body.is_eq(Dr.Body.fun{xf, xw}, b0), b0 => {Dr.Body.fun{xf, xw} == b0 : Dr.Body}, h, {==},
         yf => yw => h0 => all2(Dr.Syms.is_eq(xw, yw), u => Dr.Code.is_eq(xf, yf),
           {Dr.Body.fun{xf, xw} == Dr.Body.fun{yf, yw} : Dr.Body}, h0,
-          h1 => h2 => eq2(List<&2, Dr.Sym>, Cd.Code, Dr.Body, w0 => f0 => Dr.Body.fun{f0, w0},
+          h1 => h2 => Sk.cong2(List<&2, Dr.Sym>, Cd.Code, Dr.Body, w0 => f0 => Dr.Body.fun{f0, w0},
             xw, yw, xf, yf, Q.syms.eq(xw, yw, h1), code.eq(xf, yf, h2))))
     case Dr.Body.pap{+xk, +xd, +xa}:
       Vd.body.at(1n, b, b0 => Dr.Body.is_eq(Dr.Body.pap{xk, xd, xa}, b0), b0 => {Dr.Body.pap{xk, xd, xa} == b0 : Dr.Body}, h, {==},
@@ -496,7 +490,7 @@ def body.eq(a: Dr.Body, b: Dr.Body, +h: R.True(Dr.Body.is_eq(a, b))) -> {a == b 
       Vd.body.at(2n, b, b0 => Dr.Body.is_eq(Dr.Body.args{xk, xa}, b0), b0 => {Dr.Body.args{xk, xa} == b0 : Dr.Body}, h, {==},
         yk => ya => h0 => all2(Dr.Sym.is_eq(xa, ya), u => Sd.Name.is_eq(xk, yk),
           {Dr.Body.args{xk, xa} == Dr.Body.args{yk, ya} : Dr.Body}, h0,
-          h1 => h2 => eq2(Dr.Sym, List<&2, Word(8n)>, Dr.Body, a0 => k0 => Dr.Body.args{k0, a0},
+          h1 => h2 => Sk.cong2(Dr.Sym, List<&2, Word(8n)>, Dr.Body, a0 => k0 => Dr.Body.args{k0, a0},
             xa, ya, xk, yk, Q.sym.eq(xa, ya, h1), K.name.eq(xk, yk, h2))))
     case Dr.Body.frs{+xr}:
       Vd.body.at(3n, b, b0 => Dr.Body.is_eq(Dr.Body.frs{xr}, b0), b0 => {Dr.Body.frs{xr} == b0 : Dr.Body}, h, {==},

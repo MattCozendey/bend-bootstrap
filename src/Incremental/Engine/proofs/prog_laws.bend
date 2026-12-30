@@ -11,6 +11,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
@@ -107,7 +108,7 @@ def its.if(hit: Bool, +i: Nt.Home, +h: Nt.Home, +u: Wk.Seen<Ob.Obj>, +v: Wk.Seen
   e: {H.Items.find.if(Ob.Obj, hit, u, x => m) == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>}, next: {m == Some{v} : Maybe<&2, Wk.Seen<Ob.Obj>>} -> {En.Engine.object(h, st) == Some{S.Seen.obj(Ob.Obj, v)} : G.Obj()}) -> {En.Engine.object(h, st) == Some{S.Seen.obj(Ob.Obj, v)} : G.Obj()}:
   match hit:
     case True{}:
-      %H.home.eq(i, h, eh) : {En.Engine.object(_, st) == Some{S.Seen.obj(Ob.Obj, v)} : G.Obj()}
+      %Same.home.eq(i, h, eh) : {En.Engine.object(_, st) == Some{S.Seen.obj(Ob.Obj, v)} : G.Obj()}
       %W.seen.inj(u, v, e) : {En.Engine.object(i, st) == Some{S.Seen.obj(Ob.Obj, _)} : G.Obj()}
       a
     case False{}:

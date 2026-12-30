@@ -17,6 +17,7 @@ import ../../Drive/proofs/code_run.bend as Ru
 import ../../Drive/proofs/tab_kit.bend as Tk
 import ../../Drive/proofs/tab_nat.bend as Tn
 import ../../Drive/proofs/world_rounds.bend as Wr
+import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Fa
 # the law run.sane is filled in this file
 import ../../Drive/proofs/run_sane.bend as Rs
@@ -27,152 +28,17 @@ import ../../Drive/proofs/run_sane.bend as Rs
 # Flat writes no instruction before a code that is stuck.
 
 def with.use(d: Fl.Code, -f: Fl.Code -> Fl.Code, -P: Fl.Code -> Type, a: @e: {d == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{}), b: P(f(d))) -> P(Fa.Code.with(d, f)):
-  match d:
-    case Fl.Code.stuck{}:
-      a({==})
-    case Fl.Code.op{_, _}:
-      b
-    case Fl.Code.push{_, _, _}:
-      b
-    case Fl.Code.open{_, _}:
-      b
-    case Fl.Code.split{_, _, _}:
-      b
-    case Fl.Code.unpair{_, _}:
-      b
-    case Fl.Code.pair{_, _, _}:
-      b
-    case Fl.Code.data{_, _}:
-      b
-    case Fl.Code.rfl{_, _}:
-      b
-    case Fl.Code.mat{_, _, _, _}:
-      b
-    case Fl.Code.norm{_, _}:
-      b
-    case Fl.Code.arm{_, _, _, _, _, _}:
-      b
-    case Fl.Code.more{_, _, _}:
-      b
-    case Fl.Code.num{_, _, _, _}:
-      b
-    case Fl.Code.test{_, _, _, _, _}:
-      b
-    case Fl.Code.len{_, _, _}:
-      b
-    case Fl.Code.at{_, _, _, _, _}:
-      b
-    case Fl.Code.put{_, _, _, _, _, _}:
-      b
-    case Fl.Code.ret{_}:
-      b
-    case Fl.Code.eval{_}:
-      b
-    case Fl.Code.app{_, _, _}:
-      b
-    case Fl.Code.apply{_, _, _}:
-      b
-    case Fl.Code.jump{_, _}:
-      b
-    case Fl.Code.min{_, _}:
-      b
+  Fv.code.at.f(23n, Fl.Code, d, u => Fa.Code.with(u, f), u => f(u),
+    u => r => (@e: {u == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{})) -> P(f(u)) -> P(r),
+    _ => _ => go => go, {==}, stop => _ => stop({==}))(a, b)
 
 def or.use(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -P: Fl.Code -> Type, a: @e: {c == Fl.Code.stuck{} : Fl.Code} -> @e2: {d == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{}), b: P(f(c, d))) -> P(Fa.Code.or(c, d, f)):
-  match c d:
-    case Fl.Code.stuck{} Fl.Code.stuck{}:
-      a({==})({==})
-    case Fl.Code.stuck{} Fl.Code.op{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.push{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.open{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.split{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.unpair{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.pair{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.data{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.rfl{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.mat{_, _, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.norm{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.arm{_, _, _, _, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.more{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.num{_, _, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.ret{_}:
-      b
-    case Fl.Code.stuck{} Fl.Code.eval{_}:
-      b
-    case Fl.Code.stuck{} Fl.Code.app{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.apply{_, _, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.jump{_, _}:
-      b
-    case Fl.Code.stuck{} Fl.Code.min{_, _}:
-      b
-    case Fl.Code.op{_, _} _:
-      b
-    case Fl.Code.push{_, _, _} _:
-      b
-    case Fl.Code.open{_, _} _:
-      b
-    case Fl.Code.split{_, _, _} _:
-      b
-    case Fl.Code.unpair{_, _} _:
-      b
-    case Fl.Code.pair{_, _, _} _:
-      b
-    case Fl.Code.data{_, _} _:
-      b
-    case Fl.Code.rfl{_, _} _:
-      b
-    case Fl.Code.mat{_, _, _, _} _:
-      b
-    case Fl.Code.norm{_, _} _:
-      b
-    case Fl.Code.arm{_, _, _, _, _, _} _:
-      b
-    case Fl.Code.more{_, _, _} _:
-      b
-    case Fl.Code.num{_, _, _, _} _:
-      b
-    case Fl.Code.test{_, _, _, _, _} _:
-      b
-    case Fl.Code.len{_, _, _} _:
-      b
-    case Fl.Code.at{_, _, _, _, _} _:
-      b
-    case Fl.Code.put{_, _, _, _, _, _} _:
-      b
-    case Fl.Code.ret{_} _:
-      b
-    case Fl.Code.eval{_} _:
-      b
-    case Fl.Code.app{_, _, _} _:
-      b
-    case Fl.Code.apply{_, _, _} _:
-      b
-    case Fl.Code.jump{_, _} _:
-      b
-    case Fl.Code.min{_, _} _:
-      b
+  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d),
+    u => r => (@e: {u == Fl.Code.stuck{} : Fl.Code} -> @e2: {d == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{})) -> P(f(u, d)) -> P(r),
+    _ => _ => go => go, {==},
+    Fv.code.at.f(23n, Fl.Code, d, v => Fa.Code.or(Fl.Code.stuck{}, v, f), v => f(Fl.Code.stuck{}, v),
+      v => r => (@e: {Fl.Code.stuck{} == Fl.Code.stuck{} : Fl.Code} -> @e2: {v == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{})) -> P(f(Fl.Code.stuck{}, v)) -> P(r),
+      _ => _ => go => go, {==}, stop => _ => stop({==}, {==})))(a, b)
 
 # the state s, from which the program does not go on, is the end of its run
 def runs.end.of(j: Nat, +p: Fs.Prog, +s: Fl.State, +e: Fl.State, -G: Fl.State -> Data, r: {Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step}, +k: {Kt.is_next(Fl.State.step(Fs.Prog.blocks(p), s)) == False{} : Bool}, g: G(e)) -> G(s):

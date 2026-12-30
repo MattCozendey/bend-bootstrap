@@ -27,6 +27,8 @@ import ../../../Theory/proofs/meta_par.bend as MP
 import ./check_value.bend as V
 import ./eval_rest.bend as Re
 import ./eval_lacks.bend as Ls
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The type of a call
 # ==================
@@ -144,13 +146,13 @@ def res_no(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -Q: Mg.Rows ->
   J.Res{w, m, 0, Nil{}, {==}, ok, Sl.later_refl(w, m), J.NZ.no{{==}}}
 
 # the facts of the job
-type ArgIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -x: U32, -named: Bool, -d: U32, -k: U32, -e: List<&2, U32>, +cs: FT.Cells(), -xs: List<&2, Bk.Term>, -q: Bk.Quan, -F: Bk.Term, -X0: Bk.Term, -D: Bk.Term, -K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type ArgIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -x: U32, -named: Bool, -d: U32, -k: U32, -e: List<&2, U32>, +cs: FT.Cells(), -xs: Ctx.Terms(), -q: Bk.Quan, -F: Bk.Term, -X0: Bk.Term, -D: Bk.Term, -K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   ArgIs{
     px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, x, X0), cv: Su.Covers(X0, xs), pd: B.Valued<c, w, d, e, D>, pk: B.AtIs<c, w, named, k, e, K0>,
     so: St.May<m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0)>, back: J.FinT(c, w, m, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q)}
 
 def arg_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> ArgIs<c, w2, m2, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>:
   match u:
@@ -159,7 +161,7 @@ def arg_later(
         Sl.may_later(w, m, w2, m2, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), la, so), J.fint_later(c, w, m, w2, m2, la, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q, back)}
 
 def arg_yes(
-  named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +s: St.May<m, Ready(c, cs, J.At(X0, xs), F, q, D, K0)>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, named, 1n, 2n), St.st(m), cx, x, d, k, e), Q>:
   match named u:
@@ -173,7 +175,7 @@ def arg_yes(
             s => same_run(c, cs, J.At(X0, xs), F, q, D, K0, Bk.Term.Rfl{}, s, V.at_any(c, w, k, e, K0, pk, Bk.Term.Rfl{}, J.At(X0, xs))), s)}, Q, back)
 
 def arg_some(
-  b0: Bool, +named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   s: St.May<m, Ready(c, cs, J.At(X0, xs), F, q, D, K0)>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, b0, 0n, Bool.pick(Nat, named, 1n, 2n)), St.st(m), cx, x, d, k, e), Q>:
   match b0:
@@ -186,7 +188,7 @@ def Fine(-P: Data) -> Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data:
   w => m => t => e => St.May<m, P>
 
 def arg_got(
-  +t: U32, +named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +t: U32, +named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   p: J.NZ<t, St.May<m, J.Holds(c, cs, J.At(X0, xs), D)>>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, U32.is_zero(t), 0n, Bool.pick(Nat, named, 1n, 2n)), St.st(m), cx, x, d, k, e), Q>:
   match p u:
@@ -198,7 +200,7 @@ def arg_got(
         B.may_two(m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), J.Holds(c, cs, J.At(X0, xs), D), Ready(c, cs, J.At(X0, xs), F, q, D, K0), a => b => Su.Both{a, b}, so, h), ArgIs{px, pa, cv, pd, pk, so, back})
 
 # the value is needed only when the index 0 may be in the type k
-def at_lacks(b: Bool, -L: Bool, h: Ls.Imp(b, L)) -> {Bool.or(Bool.not(b), L) == True{} : Bool}:
+def at_lacks(b: Bool, -L: Bool, h: Ls.Imp(b, L)) -> Bo.True(Bool.or(Bool.not(b), L)):
   match b:
     case True{}:
       h
@@ -206,10 +208,10 @@ def at_lacks(b: Bool, -L: Bool, h: Ls.Imp(b, L)) -> {Bool.or(Bool.not(b), L) == 
       {==}
 
 def arg_of(
-  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   p: J.NZ<t, St.May<m, J.Holds(c, cs, J.At(X0, xs), D)>>, px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, x, X0), cv: Su.Covers(X0, xs), pd: B.Valued<c, w, d, e, D>,
   so: St.May<m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0)>, back: J.FinT(c, w, m, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q),
-  +P: Bk.Term, es: List<&2, Bk.Term>, pp: St.Is(c, w, k, P), pe: Su.Env(c, w, e, es), cp: B.Covers1(P, es), eK: {K0 == Ev.Term.subst(P, es, 1n) : Bk.Term},
+  +P: Bk.Term, es: Ctx.Terms(), pp: St.Is(c, w, k, P), pe: Su.Env(c, w, e, es), cp: B.Covers1(P, es), eK: {K0 == Ev.Term.subst(P, es, 1n) : Bk.Term},
   o: Ls.Of<m, P, E.Lacks.of(St.st(m), k)>
 ) -> J.Res<c, w, m, Ch.Arg.lacks(E.Lacks.of(St.st(m), k), t, cx, x, d, k, e), Q>:
   match o:
@@ -219,7 +221,7 @@ def arg_of(
         ArgIs{px, pa, cv, pd, B.AtIs{P, es, pp, pe, cp, at_lacks(b, Mg.Term.lacks(P, 0n), h), eK}, so, back})
 
 def arg_at(
-  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   p: J.NZ<t, St.May<m, J.Holds(c, cs, J.At(X0, xs), D)>>, u: ArgIs<c, w, m, cx, x, True{}, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.lacks(E.Lacks.of(St.st(m), k), t, cx, x, d, k, e), Q>:
   match u:
@@ -227,7 +229,7 @@ def arg_at(
       arg_of(t, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, px, pa, cv, pd, so, back, P, es, pp, pe, cp, eK, Ls.of_is(c, w, m, ok, k, P, pp))
 
 def arg_named(
-  +t: U32, named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +t: U32, named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   p: J.NZ<t, St.May<m, J.Holds(c, cs, J.At(X0, xs), D)>>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.named(named, St.st(m), t, cx, x, d, k, e), Q>:
   match named:
@@ -237,7 +239,7 @@ def arg_named(
       arg_got(t, False{}, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u)
 
 def arg_next(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -g: Ch.Got, p: J.Res<c, w, m, g, Fine(J.Holds(c, cs, J.At(X0, xs), D))>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.next(g, cx, x, named, d, k, e), Q>:
   match p:

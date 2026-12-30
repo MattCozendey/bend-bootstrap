@@ -117,13 +117,6 @@ def raws.go.args(xs: List<&2, U32>, +tail: List<&2, U32>, +op: U32, +acc: List<&
     case Con{x, rest}:
       raws.go.args(rest, tail, op, Con{x, acc})
 
-def not.eq.false(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b h:
-    case False{} _:
-      {==}
-    case True{} e:
-      K.ft({True{} == False{} : Bool}, Equal.sym(Bool, False{}, True{}, e))
-
 def raws.after.ins(+op: U32, +opc: Sx.Opc, +xs: List<&2, U32>, +tail: List<&2, U32>, +rs: List<&2, De.Raw>,
   +hb: {GoodHdrB(op, K.len(U32, xs)) == True{} : Bool}, e4: {Sx.Opc.of(op) == Some{opc} : Maybe<&2, Sx.Opc>},
   h: {Raws.after(tail) == Some{rs} : Maybe<&2, List<&2, De.Raw>>}) ->
@@ -133,7 +126,7 @@ def raws.after.ins(+op: U32, +opc: Sx.Opc, +xs: List<&2, U32>, +tail: List<&2, U
   +b2 = Nat.is_eq(U32.to_nat(U32.sub(De.U32.shr16(hdr), 1)), K.len(U32, xs))
   +b3 = U32.is_eq(U32.and(hdr, 65535), op)
   +h23 = K.and.r(b1, Bool.and(b2, b3), hb)
-  e1 = not.eq.false(U32.is_eq(De.U32.shr16(hdr), 0), K.and.l(b1, Bool.and(b2, b3), hb))
+  e1 = K.not.t(U32.is_eq(De.U32.shr16(hdr), 0), K.and.l(b1, Bool.and(b2, b3), hb))
   e2 = K.eq.nat(U32.to_nat(U32.sub(De.U32.shr16(hdr), 1)), K.len(U32, xs), K.and.l(b2, b3, h23))
   e3 = U321.u32.eq(U32.and(hdr, 65535), op, K.and.r(b2, b3, h23))
   %Equal.sym(Bool, U32.is_eq(De.U32.shr16(hdr), 0), False{}, e1) :
@@ -877,13 +870,6 @@ def free.none(-V: Data, len: Nat, +n: Nat) -> FreeSeq(V, Tr.Tree.none{}, n, len)
     case 1n+p:
       (T.none(V, U.U(n)), free.none(V, p, 1n+n))
 
-def nat.lt.succ(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      nat.lt.succ(p)
-
 def nat.ne.sym(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_eq(x, y) == b : Bool}, h: {Nat.is_eq(y, x) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
@@ -984,7 +970,7 @@ def head.go.consts(ks: List<&2, U32>, +n: Nat, +e: De.Env, +cs: Tr.Tree<Sx.Const
           De.Head.go(rest, Some{Env.with_consts(e2, Tt.Consts.of(more, U.U(1n+n), cs2))}, ids),
           De.Head.go(rest, Some{Env.with_consts(e, Tt.Consts.of(more, U.U(1n+n), cs2))}, ids),
           head.go.consts(more, 1n+n, e2, cs2, ids, rest, hf2, env.with_consts.consts(e, cs2), et2,
-            free.set(Sx.Const, cs, n, Sx.Const{Tt.Ty.word(), Sx.Val.w32{w}}, K.len(U32, more), 1n+n, nat.lt.succ(n), fn, hf2, frest)),
+            free.set(Sx.Const, cs, n, Sx.Const{Tt.Ty.word(), Sx.Val.w32{w}}, K.len(U32, more), 1n+n, K.lt.next(n), fn, hf2, frest)),
           Equal.cong(De.Env, Maybe<&2, De.Head>, x => De.Head.go(rest, Some{x}, ids), Env.with_consts(e2, Tt.Consts.of(more, U.U(1n+n), cs2)),
             Env.with_consts(e, Tt.Consts.of(more, U.U(1n+n), cs2)), env.with_consts.nest(e, cs2, Tt.Consts.of(more, U.U(1n+n), cs2)))))
 

@@ -101,11 +101,11 @@ def has(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ss: Ho.Ss(), +n: Nu.Nums, +i: Nat, +e: 
   Ho.fns.at(ss, i, n, Sl.Slot.fun{d}, e)
 
 # what each part of Good gives: the program is fs, and all its functions are in the module
-def Of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> Data:
+def Of(+fs: List<&2, Nt.Fun>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> Data:
   K.P2({N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool}, K.P2({Fi.Below(fs, w) == True{} : Bool}, K.P2({Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool},
     K.P2({N.fits(32n, F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}, Bo.Here(Va.Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, fs, w)))))
 
-def here(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, h: Of(fs, ds, ss, n, w, a, r, ns),
+def here(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, h: Of(fs, ss, n, w, a, r, ns),
   +e: {Sl.At(ss, Sl.Num(n, f)) == Some{Sl.Slot.fun{Nt.Fun{f, k, c}}} : Maybe<&2, Sl.Slot>}, +hl: {Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +v: {Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool}, lb: Wl.Ins.labs(c, n)) ->
   Wl.Here(Nt.Fun{f, k, c}, In.Fx(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), lim, bits), In.Out(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), bits), n, fs, ds):
   (+h1, g1) = h
@@ -129,7 +129,7 @@ def here(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Na
       (Ar.kinds(fs, w, gs, a, r, ns, lim, bits, k, fw, hk, h2), (v, (Bo.fits.sum(Cd.Ins.binds(c), 2n+k, 31n, Bo.few(f, c, k, cn, n, fs, ds, Nt.Fn.depth(f, ds), w, h5, v, size(ss, i, s, n, e, h4)), Bo.words.fit(k, hl)), lb)))))
 
 # all of them
-def world(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, +h: Of(fs, ds, ss, n, w, a, r, ns), hp: Sl.Placed(gs, ss, n),
+def world(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, +h: Of(fs, ss, n, w, a, r, ns), hp: Sl.Placed(gs, ss, n),
   +hv: {Nt.Fun.all_valid(gs, fs, ds) == True{} : Bool}, +hb: {Fi.Below(gs, w) == True{} : Bool}, lb: Labs(gs, n)) -> Wl.World(gs, In.Fx(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), lim, bits), In.Out(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), bits), n, fs, ds):
   match gs:
     case Nil{}:
@@ -168,5 +168,5 @@ def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, -lim: Word(6
       +gs = Sl.Slots.fns(ss, n)
       +cn = Va.Cn(w, gs, a, r, ns)
       +ht = {Va.types(w, gs, a, r, ns, n, h8) : Fi.Types(Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}}, w)}
-      +o = {(h6, (h7, (h8, (N.fits.part(5n, 32n, F.len(F.Fns.bytes(gs, Nil{})), h9), (h1, (Va.cn.regs(w, gs, a, r, ns), (Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6), (ht, h7)))))))) : Of(fs, ds, ss, n, w, a, r, ns)}
+      +o = {(h6, (h7, (h8, (N.fits.part(5n, 32n, F.len(F.Fns.bytes(gs, Nil{})), h9), (h1, (Va.cn.regs(w, gs, a, r, ns), (Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6), (ht, h7)))))))) : Of(fs, ss, n, w, a, r, ns)}
       world(fs, fs, ds, ss, n, w, a, r, ns, lim, bits, o, h2, v1, h7, lb)

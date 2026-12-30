@@ -1,9 +1,9 @@
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../shared/outcome.bend as Oc
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
@@ -19,6 +19,8 @@ import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
+import ./step.bend as Sp
+import ./contracts.bend as Ic
 import ./buffers.bend as Bf
 import ./rel.bend as Re
 import ./frames.bend as Fr
@@ -97,26 +99,6 @@ def FnBoundPrev(nf: Nat, +fs: List<&2, Nt.Fun>) -> Nat:
 def InsBound(+nf: Nat, c: Nt.Ins, +fs: List<&2, Nt.Fun>) -> Nat:
   InsBound.go(c, FnBoundPrev(nf, fs))
 
-def nat.max.ge.l(a: Nat, b: Nat) -> L.Le(a, Nat.max(a, b)):
-  match a b:
-    case 0n 0n: {==}
-    case 0n 1n+_: {==}
-    case 1n+_ 0n: K.le.refl(a)
-    case 1n+p 1n+q: nat.max.ge.l(p, q)
-
-def nat.max.ge.r(a: Nat, b: Nat) -> L.Le(b, Nat.max(a, b)):
-  match a b:
-    case 0n _: K.le.refl(b)
-    case 1n+_ 0n: {==}
-    case 1n+p 1n+q: nat.max.ge.r(p, q)
-
-def nat.min.le.r(a: Nat, b: Nat) -> L.Le(Nat.min(a, b), b):
-  match a b:
-    case 0n 0n: {==}
-    case 0n 1n+_: {==}
-    case 1n+_ 0n: {==}
-    case 1n+p 1n+q: nat.min.le.r(p, q)
-
 def fun.find.bound.if(hit: Bool, +g: Nt.Fn, +ar: Nat, +body: Nt.Ins, +rest: List<&2, Nt.Fun>,
   +f: Nt.Fn, +f0: Nt.Fn, +ar0: Nat, +body0: Nt.Ins, +fn_b: Nat,
   h: {Nt.Fun.find.if(hit, Nt.Fun{g, ar, body}, u => Nt.Fun.find(rest, f)) == Some{Nt.Fun{f0, ar0, body0}} : Maybe<&2, Nt.Fun>},
@@ -129,11 +111,11 @@ def fun.find.bound.if(hit: Bool, +g: Nt.Fn, +ar: Nat, +body: Nt.Ins, +rest: List
         Equal.cong(Nt.Fun, Nt.Ins, d => Is.Fun.body(d), Nt.Fun{g, ar, body}, Nt.Fun{f0, ar0, body0},
           K.some.inj(Nt.Fun, Nt.Fun{g, ar, body}, Nt.Fun{f0, ar0, body0}, h0))
       %eb : L.Le(InsBound.go(_, fn_b), Nat.max(InsBound.go(body, fn_b), MaxFunBound.go(rest, fn_b)))
-      nat.max.ge.l(InsBound.go(body, fn_b), MaxFunBound.go(rest, fn_b))
+      Mx.max.l(InsBound.go(body, fn_b), MaxFunBound.go(rest, fn_b))
     case False{} h0:
       K.le.trans(InsBound.go(body0, fn_b), MaxFunBound.go(rest, fn_b),
         Nat.max(InsBound.go(body, fn_b), MaxFunBound.go(rest, fn_b)),
-        rec(h0), nat.max.ge.r(InsBound.go(body, fn_b), MaxFunBound.go(rest, fn_b)))
+        rec(h0), Mx.max.r(InsBound.go(body, fn_b), MaxFunBound.go(rest, fn_b)))
 
 def max_fun_bound.find(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +f0: Nt.Fn, +ar0: Nat, +body0: Nt.Ins, +fn_b: Nat,
   hfind: {Nt.Fun.find(gs, f) == Some{Nt.Fun{f0, ar0, body0}} : Maybe<&2, Nt.Fun>}) ->
@@ -153,7 +135,7 @@ def fn.bound.find(+nf: Nat, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +f0: Nt.Fn, +ar0: 
 
 def fn.depth.le14(f: Nt.Fn, +ds: List<&2, Nat>) -> Li.Le(Nt.Fn.depth(f, ds), 14n):
   match f:
-    case Nt.Fn.rt{u}: nat.min.le.r(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), 14n), 14n)
+    case Nt.Fn.rt{u}: Mx.min.r(Maybe.default(&2, Nat, List.get(&2, Nat, ds, u), 14n), 14n)
     case Nt.Fn.def{_, _, _}: {==}
 
 def number.fn.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)) ->
@@ -241,21 +223,6 @@ def list.app.assoc(a: List<&2, Bool>, +b: List<&2, Bool>, +c: List<&2, Bool>) ->
         List.append(&2, Bool, List.append(&2, Bool, rest, b), c),
         List.append(&2, Bool, rest, List.append(&2, Bool, b, c)), list.app.assoc(rest, b, c))
 
-def all_true.from_is(bs: List<&2, Bool>, h: Is.AllTrue(bs)) -> Ss.AllTrue(bs):
-  match bs h:
-    case Nil{} _: Unit{}
-    case Con{_, rest} Tuple{eb, hr}: (eb, all_true.from_is(rest, hr))
-
-def open_all_true.from_is.go(g: Bool, +oks: List<&2, Bool>,
-  h: Bool.pick(Data, g, Is.AllTrue(oks), Unit)) -> Bool.pick(Data, g, Ss.AllTrue(oks), Unit):
-  match g h:
-    case True{} h0: all_true.from_is(oks, h0)
-    case False{} _: Unit{}
-
-def open_all_true.from_is(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>,
-  h: Is.OpenAllTrue(gs, oks)) -> Ss.OpenAllTrue(gs, oks):
-  open_all_true.from_is.go(Sv.Spirv.grants(gs), oks, h)
-
 def same3.trans(+m0: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
   s12: Bl.Same3(m1, m2), s01: Bl.Same3(m0, m1)) -> Bl.Same3(m0, m2):
   Bf.trans(3, m2, m1, m0, s12, s01)
@@ -269,21 +236,13 @@ def steps.add2(+k1: Nat, +k2: Nat, +k3: Nat, +c: Md.Cfg, +most: U32) ->
     Equal.cong(Md.Cfg, Md.Cfg, z => Md.Steps(k3, z, most), Md.Steps(Nat.add(k1, k2), c, most),
       Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)))
 
-def bool.not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b h:
-    case False{} _: {==}
-    case True{} hf: K.ff({True{} == False{} : Bool}, hf)
-
 def bool.not_eq.false(+b: Nat, h: {Bool.not(Nat.is_eq(b, 1n)) == True{} : Bool}) -> {Nat.is_eq(b, 1n) == False{} : Bool}:
-  bool.not.true(Nat.is_eq(b, 1n), h)
+  K.not.t(Nat.is_eq(b, 1n), h)
 
-def snoc.valid_le(+vs: List<&2, Nt.Wd>, +w: Nt.Wd, +top: Nat, h: Li.Le(1n+List.length(&2, Nt.Wd, vs), top)) ->
-  Li.Le(List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), top):
-  %Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+List.length(&2, Nt.Wd, vs), Ct.snoc.len(vs, w)) : Li.Le(_, top)
+def snoc.valid_le(+vs: List<&2, Nt.Wd>, +w: Nt.Wd, +top: Nat, h: Li.Le(1n+Nv.Wds.length(vs), top)) ->
+  Li.Le(Nv.Wds.length(Nt.Wds.snoc(vs, w)), top):
+  %Equal.sym(Nat, Nv.Wds.length(Nt.Wds.snoc(vs, w)), 1n+Nv.Wds.length(vs), Ct.snoc.len(vs, w)) : Li.Le(_, top)
   h
-
-def zero.succ(-G: Type, +p: Nat, e: {0n == 1n+p : Nat}) -> G:
-  K.ft(G, Equal.cong(Nat, Bool, n => Nat.is_eq(0n, n), 0n, 1n+p, e))
 
 # Section 2: Bundled Simulation Contexts & Outcome Combinators
 # ------------------------------------------------------------
@@ -436,7 +395,7 @@ def AtF(+ev: Env, +cl: Cal, +bank: Bool, +mc: Mch, +pc: U32) -> Data:
     U32.from_nat(1n+Cal.sp(cl)), Env.two(ev), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev))
 
 def Dat(+cl: Cal, +m: Mm.Buffers) -> Data:
-  F.At(m, 3, U32.add(Cal.pc(cl), 3), U32.from_nat(List.length(&2, Nt.Wd, Cal.vs(cl))))
+  F.At(m, 3, U32.add(Cal.pc(cl), 3), U32.from_nat(Nv.Wds.length(Cal.vs(cl))))
 
 def BTop(+ev: Env, +out: Cd.Out) -> Data:
   Li.Le(Ex.Out.top(out), Env.top(ev))
@@ -449,17 +408,17 @@ def Blk(+ev: Env, +out: Cd.Out, +m: Mm.Buffers, +pc: U32, +kc: U32) -> Data:
 
 def Step5R(+b: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +out: Cd.Out, +mc: Mch) -> Data:
   Is.Step5(b, Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, Cal.saved(cl), bank, out,
-    Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev))
+    Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev))
 
 def EnvOk(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat) -> Data:
   K.P2({U32.is_lt(Env.most(ev), 65536) == True{} : Bool},
     K.P2(Env.pe(ev, m),
       K.P2(Dat(cl, m),
-        K.P2(Li.Le(1n+List.length(&2, Nt.Wd, Cal.vs(cl)), Env.top(ev)),
+        K.P2(Li.Le(1n+Nv.Wds.length(Cal.vs(cl)), Env.top(ev)),
           Li.Le(Nat.add(d, 1n+Cal.sp(cl)), 15n)))))
 
 def CodeOk(+ev: Env, +c: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +m: Mm.Buffers, +pc: U32, +kc: U32, +d: Nat) -> Data:
-  +t = List.length(&2, Nt.Wd, vs)
+  +t = Nv.Wds.length(vs)
   +out = Cd.Ins.code(c, t, r)
   K.P2({Nt.Ins.is_valid(c, t, Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
     K.P2(Li.Le(t, Env.top(ev)),
@@ -468,7 +427,7 @@ def CodeOk(+ev: Env, +c: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +m: Mm.Buffer
           Blk(ev, out, m, pc, kc)))))
 
 def PostCode(+ev: Env, +c: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +m: Mm.Buffers, +pc: U32, +kc: U32) -> Data:
-  +t = List.length(&2, Nt.Wd, vs)
+  +t = Nv.Wds.length(vs)
   +out = Cd.Ins.code(c, t, r)
   K.P2(Li.Le(t, Env.top(ev)), K.P2(BTop(ev, out), K.P2(Iwo(ev, out), Blk(ev, out, m, pc, kc))))
 
@@ -477,25 +436,25 @@ def PostOut(+ev: Env, +out: Cd.Out, +m: Mm.Buffers, +pc: U32, +kc: U32) -> Data:
 
 def post.snoc(+ev: Env, +d_ins: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +w: Nt.Wd,
   +m: Mm.Buffers, +pc: U32, +kc: U32,
-  +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htd: BTop(ev, Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)),
-  +hiwd: Iwo(ev, Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)),
-  hbd: Blk(ev, Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r), m, pc, kc)) ->
+  +hvs: Li.Le(1n+Nv.Wds.length(vs), Env.top(ev)),
+  +htd: BTop(ev, Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)),
+  +hiwd: Iwo(ev, Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)),
+  hbd: Blk(ev, Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r), m, pc, kc)) ->
   PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w), m, pc, kc):
   +el = Ct.snoc.len(vs, w)
-  +t = List.length(&2, Nt.Wd, vs)
+  +t = Nv.Wds.length(vs)
   (snoc.valid_le(vs, w, Env.top(ev), hvs),
-    ((%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+t, el) : BTop(ev, Cd.Ins.code(d_ins, _, r)); htd),
-     ((%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+t, el) : Iwo(ev, Cd.Ins.code(d_ins, _, r)); hiwd),
-      (%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+t, el) : Blk(ev, Cd.Ins.code(d_ins, _, r), m, pc, kc); hbd))))
+    ((%Equal.sym(Nat, Nv.Wds.length(Nt.Wds.snoc(vs, w)), 1n+t, el) : BTop(ev, Cd.Ins.code(d_ins, _, r)); htd),
+     ((%Equal.sym(Nat, Nv.Wds.length(Nt.Wds.snoc(vs, w)), 1n+t, el) : Iwo(ev, Cd.Ins.code(d_ins, _, r)); hiwd),
+      (%Equal.sym(Nat, Nv.Wds.length(Nt.Wds.snoc(vs, w)), 1n+t, el) : Blk(ev, Cd.Ins.code(d_ins, _, r), m, pc, kc); hbd))))
 
 def code_ok.snoc(+ev: Env, +d_ins: Nt.Ins, +r: Cd.Out, +vs: List<&2, Nt.Wd>, +w: Nt.Wd,
   +m: Mm.Buffers, +pc: U32, +kc: U32, +d: Nat,
-  +hvd: {Nt.Ins.is_valid(d_ins, 1n+List.length(&2, Nt.Wd, vs), Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
+  +hvd: {Nt.Ins.is_valid(d_ins, 1n+Nv.Wds.length(vs), Env.fs(ev), Env.ds(ev), d) == True{} : Bool},
   pc0: PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w), m, pc, kc)) ->
   CodeOk(ev, d_ins, r, Nt.Wds.snoc(vs, w), m, pc, kc, d):
-  +hvd2 : {Nt.Ins.is_valid(d_ins, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), Env.fs(ev), Env.ds(ev), d) == True{} : Bool} =
-    (%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+List.length(&2, Nt.Wd, vs), Ct.snoc.len(vs, w)) :
+  +hvd2 : {Nt.Ins.is_valid(d_ins, Nv.Wds.length(Nt.Wds.snoc(vs, w)), Env.fs(ev), Env.ds(ev), d) == True{} : Bool} =
+    (%Equal.sym(Nat, Nv.Wds.length(Nt.Wds.snoc(vs, w)), 1n+Nv.Wds.length(vs), Ct.snoc.len(vs, w)) :
       {Nt.Ins.is_valid(d_ins, _, Env.fs(ev), Env.ds(ev), d) == True{} : Bool}; hvd)
   (hvd2, pc0)
 
@@ -536,7 +495,7 @@ def with.step5(+b: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +
 def with.ret5(+b: Nat, +ev: Env, +cl: Cal, +w_out: Nt.Wd, +st: St, +mc: Mch, R: Type,
   rt: Is.RetOut5(b, Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st),
     Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl), Cal.pc(cl),
-    Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)),
+    Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)),
   k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(Mch.m(mc), m1) ->
     Ss.StateInv(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)),
       Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl), m1, Env.most(ev)) ->
@@ -549,8 +508,8 @@ def with.ret5(+b: Nat, +ev: Env, +cl: Cal, +w_out: Nt.Wd, +st: St, +mc: Mch, R: 
 
 def with.call5(+b: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +ws_args: List<&2, Nt.Wd>, +st: St,
   +at_f: U32, +d0: Cd.Out, +mc: Mch, R: Type,
-  co: Is.CallOut5(b, Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, List.length(&2, Nt.Wd, vs), d0,
-    Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)),
+  co: Is.CallOut5(b, Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, Nv.Wds.length(vs), d0,
+    Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)),
   k: @+k1: Nat -> @+m1: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> L.Le(1n, k1) -> L.Le(k1, b) -> Bl.Same3(Mch.m(mc), m1) ->
     Dat(Cal.push(cl, pc_c, bank, vs), m1) ->
     Blk(ev, d0, m1, U32.add(pc_c, 4), kc_a) ->
@@ -561,7 +520,7 @@ def with.call5(+b: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +
 
 def with.jump5(+b: Nat, +ev: Env, +cl: Cal, +bank: Bool, +ws_args: List<&2, Nt.Wd>, +st: St, +at_f: U32, +mc: Mch, R: Type,
   jo: Is.JumpOut5(b, Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), ws_args, Cal.saved(cl), bank, at_f,
-    Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)),
+    Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)),
   k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(1n, k1) -> L.Le(k1, b) -> Bl.Same3(Mch.m(mc), m1) ->
     SI(ev, cl, Bool.not(bank), ws_args, st, m1) ->
     AtF(ev, cl, Bool.not(bank), Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1)) -> R) -> R:
@@ -597,13 +556,13 @@ def le3.c(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +e: Nat, +f: Nat,
   h
 
 def exps_eval.len(+es: List<&2, Nt.Exp>, +ws_args: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  p: K.P2({List.length(&2, Nt.Wd, ws_args) == List.length(&2, Nt.Exp, es) : Nat}, Is.ExpsEval(es, ws_args, vs, ws, gs_r, pg))) ->
-  {List.length(&2, Nt.Wd, ws_args) == List.length(&2, Nt.Exp, es) : Nat}:
+  p: K.P2({Nv.Wds.length(ws_args) == List.length(&2, Nt.Exp, es) : Nat}, Is.ExpsEval(es, ws_args, vs, ws, gs_r, pg))) ->
+  {Nv.Wds.length(ws_args) == List.length(&2, Nt.Exp, es) : Nat}:
   (h, _) = p
   h
 
 def exps_eval.ev(+es: List<&2, Nt.Exp>, +ws_args: List<&2, Nt.Wd>, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  p: K.P2({List.length(&2, Nt.Wd, ws_args) == List.length(&2, Nt.Exp, es) : Nat}, Is.ExpsEval(es, ws_args, vs, ws, gs_r, pg))) ->
+  p: K.P2({Nv.Wds.length(ws_args) == List.length(&2, Nt.Exp, es) : Nat}, Is.ExpsEval(es, ws_args, vs, ws, gs_r, pg))) ->
   Is.ExpsEval(es, ws_args, vs, ws, gs_r, pg):
   (_, h) = p
   h
@@ -633,7 +592,7 @@ def po.blk(+ev: Env, +o: Cd.Out, +m: Mm.Buffers, +pc: U32, +kc: U32, p: PostOut(
 # EnvOk & ProgEnv helpers
 def dat.same3(+cl: Cal, +m: Mm.Buffers, +m1: Mm.Buffers, +s3: Bl.Same3(m, m1), hdat: Dat(cl, m)) -> Dat(cl, m1):
   Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(Cal.pc(cl), 3)), Me.Read(m, 3, U32.add(Cal.pc(cl), 3)),
-    Some{U32.from_nat(List.length(&2, Nt.Wd, Cal.vs(cl)))}, Bl.same3.read(m, m1, U32.add(Cal.pc(cl), 3), s3), hdat)
+    Some{U32.from_nat(Nv.Wds.length(Cal.vs(cl)))}, Bl.same3.read(m, m1, U32.add(Cal.pc(cl), 3), s3), hdat)
 
 def env_ok.same3(+ev: Env, +cl: Cal, +m: Mm.Buffers, +m1: Mm.Buffers, +d: Nat,
   +s3: Bl.Same3(m, m1), eo: EnvOk(ev, cl, m, d)) -> EnvOk(ev, cl, m1, d):
@@ -653,7 +612,7 @@ def env_ok.dat(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m,
   (_, (_, (hdat, _))) = eo
   hdat
 
-def env_ok.hvc(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m, d)) -> Li.Le(1n+List.length(&2, Nt.Wd, Cal.vs(cl)), Env.top(ev)):
+def env_ok.hvc(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m, d)) -> Li.Le(1n+Nv.Wds.length(Cal.vs(cl)), Env.top(ev)):
   (_, (_, (_, (hvc, _)))) = eo
   hvc
 
@@ -687,29 +646,17 @@ def prog_env.inj(+ev: Env, +m: Mm.Buffers, henv: Env.pe(ev, m)) -> Ln.Inj(Ex.Num
 def env_ok.inj(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m, d)) -> Ln.Inj(Ex.Nums.ls(Env.n(ev))):
   prog_env.inj(ev, m, env_ok.pe(ev, cl, m, d, eo))
 
-def prog.funs.eq(c: Rp.Source) -> {Ss.Program.funs(c) == Is.Program.funs(c) : List<&2, Nt.Fun>}:
-  match c:
-    case Rp.Source{_, _, _}: {==}
-
 def lookup.prog_env(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins,
   +henv: Env.pe(ev, m), +hfind: {Nt.Fun.find(Env.fs(ev), f) == Some{Nt.Fun{f0, ar, body}} : Maybe<&2, Nt.Fun>}) ->
   K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(ev), m, f, ar, body)):
-  +ef = prog.funs.eq(Env.c(ev))
-  +hf2 : {Nt.Fun.find(Is.Program.funs(Env.c(ev)), f) == Some{Nt.Fun{f0, ar, body}} : Maybe<&2, Nt.Fun>} =
-    (%ef : {Nt.Fun.find(_, f) == Some{Nt.Fun{f0, ar, body}} : Maybe<&2, Nt.Fun>}; hfind)
-  +lu = Is.prog_env.lookup(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, f, f0, ar, body, henv, hf2)
-  %Equal.sym(List<&2, Nt.Fun>, Env.fs(ev), Is.Program.funs(Env.c(ev)), ef) :
-    K.P2({f0 == f : Nt.Fn}, Is.ProgBody(_, Env.ds(ev), Env.top(ev), Env.n(ev), m, f, ar, body))
-  lu
+  Is.prog_env.lookup(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, f, f0, ar, body, henv, hfind)
 
 def any_takes.prog_env(+ev: Env, +m: Mm.Buffers, +k: Nat, +henv: Env.pe(ev, m),
   +hany: {Nt.Fun.any_takes(Env.fs(ev), k) == True{} : Bool}) ->
   K.P2({Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, Li.Le(k, Env.top(ev))):
-  +ha2 : {Nt.Fun.any_takes(Is.Program.funs(Env.c(ev)), k) == True{} : Bool} =
-    (%prog.funs.eq(Env.c(ev)) : {Nt.Fun.any_takes(_, k) == True{} : Bool}; hany)
-  Is.prog_env.any_takes(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, k, henv, ha2)
+  Is.prog_env.any_takes(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, k, henv, hany)
 
-def ProgBodyKc(+ev: Env, +body: Nt.Ins, +ar: Nat, +at_f: U32) -> U32:
+def ProgBodyKc(+body: Nt.Ins, +ar: Nat, +at_f: U32) -> U32:
   U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})))), 2n))
 
 def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins, R: Type,
@@ -720,38 +667,38 @@ def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +b
     BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     Iwo(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     F.At(m, 3, at_f, U32.from_nat(ar)) ->
-    Blk(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(ev, body, ar, at_f)) -> R) -> R:
+    Blk(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, ar, at_f)) -> R) -> R:
   (_, (+at_f, (hpl, (hlt, (hvi, (htop, (hiw, (hfat, hb)))))))) = lu
   k(at_f)(hpl)(hlt)(hvi)(htop)(hiw)(hfat)(hb)
 
 def prog_body.code_ok(+ev: Env, +m: Mm.Buffers, +m1: Mm.Buffers, +f: Nt.Fn, +ar: Nat, +body: Nt.Ins,
   +at_f: U32, +ws_args: List<&2, Nt.Wd>,
-  +s3: Bl.Same3(m, m1), +ear: {ar == List.length(&2, Nt.Wd, ws_args) : Nat},
+  +s3: Bl.Same3(m, m1), +ear: {ar == Nv.Wds.length(ws_args) : Nat},
   +hvi: {Nt.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool},
   +htop: BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})),
   +hiw: Iwo(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})),
-  +hb: Blk(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(ev, body, ar, at_f))) ->
-  CodeOk(ev, body, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), ProgBodyKc(ev, body, List.length(&2, Nt.Wd, ws_args), at_f), Nt.Fn.depth(f, Env.ds(ev))):
-  +n_a = List.length(&2, Nt.Wd, ws_args)
+  +hb: Blk(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, ar, at_f))) ->
+  CodeOk(ev, body, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), ProgBodyKc(body, Nv.Wds.length(ws_args), at_f), Nt.Fn.depth(f, Env.ds(ev))):
+  +n_a = Nv.Wds.length(ws_args)
   +hvi2 : {Nt.Ins.is_valid(body, n_a, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} =
     (%ear : {Nt.Ins.is_valid(body, _, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool}; hvi)
   +htop2 : BTop(ev, Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})) =
     (%ear : BTop(ev, Cd.Ins.code(body, _, Cd.Out{0, _, Nil{}})); htop)
   +hiw2 : Iwo(ev, Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})) =
     (%ear : Iwo(ev, Cd.Ins.code(body, _, Cd.Out{0, _, Nil{}})); hiw)
-  +hb2 : Blk(ev, Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}}), m1, U32.add(at_f, 1), ProgBodyKc(ev, body, n_a, at_f)) =
-    Bl.block.same3(Ex.Out.xs(Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})), Env.n(ev), m, m1, U32.add(at_f, 1), ProgBodyKc(ev, body, n_a, at_f), s3,
-      (%ear : Blk(ev, Cd.Ins.code(body, _, Cd.Out{0, _, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(ev, body, _, at_f)); hb))
+  +hb2 : Blk(ev, Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}}), m1, U32.add(at_f, 1), ProgBodyKc(body, n_a, at_f)) =
+    Bl.block.same3(Ex.Out.xs(Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})), Env.n(ev), m, m1, U32.add(at_f, 1), ProgBodyKc(body, n_a, at_f), s3,
+      (%ear : Blk(ev, Cd.Ins.code(body, _, Cd.Out{0, _, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, _, at_f)); hb))
   +hws : Li.Le(n_a, Env.top(ev)) =
     K.le.trans(n_a, Ex.Out.top(Cd.Ins.code(body, n_a, Cd.Out{0, n_a, Nil{}})), Env.top(ev),
       Is.out.top.ins_code.ge(body, n_a, Cd.Out{0, n_a, Nil{}}), htop2)
   (hvi2, (hws, (htop2, (hiw2, hb2))))
 
 def args.bounds(+ev: Env, +ar: Nat, +body: Nt.Ins, +ws_args: List<&2, Nt.Wd>,
-  +ear: {ar == List.length(&2, Nt.Wd, ws_args) : Nat},
+  +ear: {ar == Nv.Wds.length(ws_args) : Nat},
   +hlt: {Nat.is_lt(ar, Nt.Fun.limit()) == True{} : Bool},
   +htop: BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}))) ->
-  K.P2(Li.Le(List.length(&2, Nt.Wd, ws_args), Env.top(ev)), Li.Le(List.length(&2, Nt.Wd, ws_args), 32768n)):
+  K.P2(Li.Le(Nv.Wds.length(ws_args), Env.top(ev)), Li.Le(Nv.Wds.length(ws_args), 32768n)):
   +har_top = K.le.trans(ar, Ex.Out.top(Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})), Env.top(ev),
     Is.out.top.ins_code.ge(body, ar, Cd.Out{0, ar, Nil{}}), htop)
   ((%ear : Li.Le(_, Env.top(ev)); har_top),
@@ -853,7 +800,7 @@ def out.ret(+b1: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, 
   er: @+tail: List<&2, Bool> -> {InsRun(nf, body, vs, st, ev, tail) == Nt.Res.ret{w_out, St.nt(st, ev, tail)} : Nt.Res},
   rt: Is.RetOut5(b1, Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st),
     Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl), Cal.pc(cl),
-    Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev))) ->
+    Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (+k, (+m2, (+hk, (s3, (hsi2, at2))))) = rt
   (Nil{}, Inr{Inr{Inr{(w_out, (St.ws(st), (St.gs_r(st), (St.pg(st), (k, (m2, (Mch.gs(mc),
@@ -1020,13 +967,13 @@ def out.chain_fix.ret_check(tb: Maybe<&2, Bool>,
   +hle: L.Le(Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound),
   +hk12: L.Le(Nat.add(k1, k2), Nat.add(b1, b_cal)), +s3_12: Bl.Same3(Mch.m(mc), m2),
   +hgr1: Gw.GrantsKept(Mch.gs(mc), gs2), +ho1: Ss.OpenAllTrue(Mch.gs(mc), oks1),
-  +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hvs2_top: Li.Le(1n+List.length(&2, Nt.Wd, Cal.vs(cl)), Env.top(ev)),
+  +hvs_top: Li.Le(1n+Nv.Wds.length(vs), Env.top(ev)),
+  +hvs2_top: Li.Le(1n+Nv.Wds.length(Cal.vs(cl)), Env.top(ev)),
   +hsp: Li.Le(2n+Cal.sp(cl), 16n),
   +hbool: Ln.Bools(Ex.Nums.ls(Env.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(Env.n(ev))),
   hdat2: Dat(cl, m2),
   +hsi2: SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m2),
-  hb_tr2: Blk(ev, FixTr(List.length(&2, Nt.Wd, vs), q0), m2, U32.add(pc_call, 4), kc_tr),
+  hb_tr2: Blk(ev, FixTr(Nv.Wds.length(vs), q0), m2, U32.add(pc_call, 4), kc_tr),
   at2: AtF(ev, cl, bank, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2), U32.add(pc_call, 4)),
   erun: @+oks: List<&2, Bool> ->
     {InsRun(1n+p, body, vs, st, ev, oks) ==
@@ -1116,10 +1063,10 @@ def out.chain_fix(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: E
   +vs: List<&2, Nt.Wd>, +vs_args: List<&2, Nt.Wd>, +st: St, +pc_call: U32, +kc_tr: U32, +mc: Mch, +k1: Nat, +m1: Mm.Buffers,
   +hle: L.Le(Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound),
   +hge1: L.Le(1n, k1), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Mch.m(mc), m1),
-  +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hvs2_top: Li.Le(1n+List.length(&2, Nt.Wd, Cal.vs(cl)), Env.top(ev)),
+  +hvs_top: Li.Le(1n+Nv.Wds.length(vs), Env.top(ev)),
+  +hvs2_top: Li.Le(1n+Nv.Wds.length(Cal.vs(cl)), Env.top(ev)),
   +hsp: Li.Le(2n+Cal.sp(cl), 16n), +hbool: Ln.Bools(Ex.Nums.ls(Env.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(Env.n(ev))),
-  hdat1: Dat(cl, m1), hb_tr1: Blk(ev, FixTr(List.length(&2, Nt.Wd, vs), q0), m1, U32.add(pc_call, 4), kc_tr),
+  hdat1: Dat(cl, m1), hb_tr1: Blk(ev, FixTr(Nv.Wds.length(vs), q0), m1, U32.add(pc_call, 4), kc_tr),
   erun: @+oks: List<&2, Bool> ->
     {InsRun(1n+p, body, vs, st, ev, oks) ==
      Nt.Res.need(InsRun(p, body_f, vs_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))) : Nt.Res},
@@ -1167,7 +1114,7 @@ def out.chain_fix(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: E
         pc_call, kc_tr, mc, k1, k2, m2, gs2, oks1, {==}, hle, Ct.le.add(k1, b1, k2, b_cal, hk1, hk2),
         same3.trans(Mch.m(mc), m1, m2, s3_2, s3_1), hgr1, ho1, hvs_top, hvs2_top, hsp, hbool, hu,
         dat.same3(cl, m1, m2, s3_2, hdat1), hsi2,
-        Bl.block.same3(Ex.Out.xs(FixTr(List.length(&2, Nt.Wd, vs), q0)), Env.n(ev), m1, m2, U32.add(pc_call, 4), kc_tr, s3_2, hb_tr1),
+        Bl.block.same3(Ex.Out.xs(FixTr(Nv.Wds.length(vs), q0)), Env.n(ev), m1, m2, U32.add(pc_call, 4), kc_tr, s3_2, hb_tr1),
         at2, erun, er_f,
         +k3 => +m3 => +pc3 => +kc3 => s3_3 => hsi3 => hb3 => at3 => cont_d(w_out)(st2)(k2)(k3)(m2)(m3)(pc3)(kc3)(gs2)(s3_2)(s3_3)(hsi3)(hb3)(at3))
 
@@ -1186,7 +1133,7 @@ def exec.step_go.of(+q0: Cd.Out, +m0: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
   +hb: Blk(ev, Cd.Go(Cd.Out.count(q0), m0), Mch.m(mc), pc, kc),
   jr: Ex.JumpRes(Env.n(ev), Env.top(ev), Env.two(ev), St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank,
     Ex.JumpTarget(pc, Cd.Out.count(Cd.Go(Cd.Out.count(q0), m0)), Cd.Out.count(q0)), 2n,
-    Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev))) ->
+    Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev))) ->
   Step5R(2n, ev, cl, bank, vs, st, q0, mc):
   (+k, (+m1, (hk, (+s3, (sm, (_, (_, (hi1, at1)))))))) = jr
   +go_o = Cd.Go(Cd.Out.count(q0), m0)
@@ -1198,16 +1145,16 @@ def exec.step_go.of(+q0: Cd.Out, +m0: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
 
 def exec.step_go(+q0: Cd.Out, +m0: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
   +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32,
-  +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)), +htop: Li.Le(1n, Env.top(ev)), +hsp: Li.Le(2n+Cal.sp(cl), 16n),
+  +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)), +htop: Li.Le(1n, Env.top(ev)), +hsp: Li.Le(2n+Cal.sp(cl), 16n),
   pmq: Ex.Peel(m0, q0), +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   +hb: Blk(ev, Cd.Go(Cd.Out.count(q0), m0), Mch.m(mc), pc, kc), at: AtF(ev, cl, bank, mc, pc)) ->
   Step5R(2n, ev, cl, bank, vs, st, q0, mc):
   exec.step_go.of(q0, m0, ev, cl, bank, vs, st, mc, pc, kc, pmq, hsi, hb,
     Ex.go.step(Cd.Out.count(q0), m0, Env.n(ev), Env.top(ev), Env.two(ev), St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank,
       Mch.cfg(mc), Mch.m(mc), pc, kc, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev),
-      Is.state_inv.gs8(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), vs, Cal.saved(cl), bank, Mch.m(mc), Env.most(ev), hsi),
+      Ic.state_inv.gs8(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), vs, Cal.saved(cl), bank, Mch.m(mc), Env.most(ev), hsi),
       hvs_top, htop, hsp,
-      Is.state_inv.inv(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), vs, Cal.saved(cl), bank, Mch.m(mc), Env.most(ev), hsi), hb, at))
+      Ic.state_inv.inv(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), vs, Cal.saved(cl), bank, Mch.m(mc), Env.most(ev), hsi), hb, at))
 
 def step5.to_out(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +bank: Bool,
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>, +st: St, +st2: St,
@@ -1309,7 +1256,7 @@ def ins.run.fix.none(nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +
         TestRun(o, x, y, ls, st), None{}, h)
     case 1n+p:
       Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, ExpRun(a, ls, st), w => InsRun(1n+p, d, Nt.Wds.snoc(ls, w), st, ev, oks),
-        _ => Nt.Res.words(ExpsRun(es, ls, st), +ws0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws0)),
+        _ => Nt.Res.words(ExpsRun(es, ls, st), +ws0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws0)),
           b => Nt.Res.need(InsRun(p, b, ws0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, Env.fs(ev)))))),
         TestRun(o, x, y, ls, st), None{}, h)
 
@@ -1324,7 +1271,7 @@ def ins.run.fix.true(nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +
         TestRun(o, x, y, ls, st), Some{True{}}, h)
     case 1n+p:
       Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, ExpRun(a, ls, st), w => InsRun(1n+p, d, Nt.Wds.snoc(ls, w), st, ev, oks),
-        _ => Nt.Res.words(ExpsRun(es, ls, st), +ws0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws0)),
+        _ => Nt.Res.words(ExpsRun(es, ls, st), +ws0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws0)),
           b => Nt.Res.need(InsRun(p, b, ws0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, Env.fs(ev)))))),
         TestRun(o, x, y, ls, st), Some{True{}}, h)
 
@@ -1463,14 +1410,14 @@ def GoSnoc(+nf: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool
 
 def GoSame(+nf: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +mc: Mch) -> Type:
   @+st2: St -> @+k1: Nat -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 ->
-    Bl.Same3(Mch.m(mc), m1) -> PostOut(ev, Cd.Ins.code(d_ins, List.length(&2, Nt.Wd, vs), r), m1, pc1, kc1) ->
+    Bl.Same3(Mch.m(mc), m1) -> PostOut(ev, Cd.Ins.code(d_ins, Nv.Wds.length(vs), r), m1, pc1, kc1) ->
     SI(ev, cl, bank, vs, st2, m1) -> AtF(ev, cl, bank, Mch.step0(mc, ev, k1, m1), pc1) ->
     ExecOut(InsBound(nf, d_ins, Env.fs(ev)), nf, ev, cl, d_ins, vs, st2, Mch.step0(mc, ev, k1, m1))
 
 def GoCallee(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +u: Nat) -> Type:
   @+ws_args: List<&2, Nt.Wd> -> @+body_f: Nt.Ins -> @+at_f: U32 -> @+pc_c: U32 -> @+k1: Nat -> @+m1: Mm.Buffers -> @+kc_f: U32 ->
     EnvOk(ev, Cal.push(cl, pc_c, bank, vs), m1, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) ->
-    CodeOk(ev, body_f, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) ->
+    CodeOk(ev, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) ->
     SI(ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st, m1) ->
     AtF(ev, Cal.push(cl, pc_c, bank, vs), False{}, Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1)) ->
     ExecOut(InsBound(p, body_f, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc, ev, k1, m1))
@@ -1478,7 +1425,7 @@ def GoCallee(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st
 def GoTail(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +st: St, +mc: Mch) -> Type:
   @+ws_args: List<&2, Nt.Wd> -> @+g: Nt.Fn -> @+body_g: Nt.Ins -> @+at_g: U32 -> @+k1: Nat -> @+m1: Mm.Buffers -> @+kc_g: U32 ->
     EnvOk(ev, cl, m1, Nt.Fn.depth(g, Env.ds(ev))) ->
-    CodeOk(ev, body_g, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ws_args, m1, U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev))) ->
+    CodeOk(ev, body_g, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev))) ->
     SI(ev, cl, Bool.not(bank), ws_args, st, m1) ->
     AtF(ev, cl, Bool.not(bank), Mch.step0(mc, ev, k1, m1), U32.add(at_g, 1)) ->
     ExecOut(InsBound(p, body_g, Env.fs(ev)), p, ev, cl, body_g, ws_args, st, Mch.step0(mc, ev, k1, m1))
@@ -1487,12 +1434,12 @@ def GoTail(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +st: St, +mc: Mch) -> Type:
 def exec.let.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hiw: Iwo(ev, Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Exp.put(e, Nv.Wds.length(vs), Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hiw: Iwo(ev, Cd.Exp.put(e, Nv.Wds.length(vs), Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Exp.put(e, Nv.Wds.length(vs), Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.let{e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.let{e, d_ins}, vs, st, mc):
   match me eme:
@@ -1504,7 +1451,7 @@ def exec.let.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: 
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => InsRun(nf, d_ins, Nt.Wds.snoc(vs, w), st, ev, Nil{})),
             ExpRun(e, vs, st), None{}, enone)))
     case Some{+w} +esome:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
       +_tu11 = Ex.out.top.exp(e, t, t, d0)
       +h1t = le2.fst(1n+t, Ex.Out.top(Cd.Exp.put(e, t, t, d0)), Ex.Out.top(d0), Ex.Out.top(Cd.Exp.put(e, t, t, d0)), _tu11)
@@ -1532,24 +1479,24 @@ def exec.if.branch(res: Bool, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_
   +xw: Nt.Wd, +yw: Nt.Wd, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch,
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
   +evt: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
-  +ht_h0: BTop(ev, Cd.Ins.code(h_ins, List.length(&2, Nt.Wd, vs), Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r))),
-  +hiw_h0: Iwo(ev, Cd.Ins.code(h_ins, List.length(&2, Nt.Wd, vs), Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r))),
+  +ht_h0: BTop(ev, Cd.Ins.code(h_ins, Nv.Wds.length(vs), Cd.Ins.code(m_ins, Nv.Wds.length(vs), r))),
+  +hiw_h0: Iwo(ev, Cd.Ins.code(h_ins, Nv.Wds.length(vs), Cd.Ins.code(m_ins, Nv.Wds.length(vs), r))),
   st5: Step5R(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), ev, cl, bank, vs, st,
-    Bool.pick(Cd.Out, res, Cd.Ins.code(h_ins, List.length(&2, Nt.Wd, vs), Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r)),
-      Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r)), mc),
-  go_h: GoSame(nf, h_ins, Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r), ev, cl, bank, vs, mc),
+    Bool.pick(Cd.Out, res, Cd.Ins.code(h_ins, Nv.Wds.length(vs), Cd.Ins.code(m_ins, Nv.Wds.length(vs), r)),
+      Cd.Ins.code(m_ins, Nv.Wds.length(vs), r)), mc),
+  go_h: GoSame(nf, h_ins, Cd.Ins.code(m_ins, Nv.Wds.length(vs), r), ev, cl, bank, vs, mc),
   go_m: GoSame(nf, m_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, st, mc):
   match res evt st5:
     case True{} +et st0:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
       +h0 = Cd.Ins.code(h_ins, t, Cd.Ins.code(m_ins, t, r))
       +et_st = test.run.eq(o, x, y, vs, st, xw, yw, Some{True{}}, evx, evy, et)
       step5.to_out(bt, InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, Env.fs(ev)), nf, ev, cl, bank,
         Nt.Ins.if{o, x, y, h_ins, m_ins}, h_ins, vs, vs, st, st, h0, mc,
         Ct.le.add(bt, bt, InsBound(nf, h_ins, Env.fs(ev)), Nat.max(InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, m_ins, Env.fs(ev))),
-          K.le.refl(bt), nat.max.ge.l(InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, m_ins, Env.fs(ev)))),
+          K.le.refl(bt), Mx.max.l(InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, m_ins, Env.fs(ev)))),
         +oks => Equal.trans(Nt.Res, InsRun(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, st, ev, oks),
           Nt.Res.if(TestRun(o, x, y, vs, st), _ => InsRun(nf, h_ins, vs, st, ev, oks), _ => InsRun(nf, m_ins, vs, st, ev, oks)),
           InsRun(nf, h_ins, vs, st, ev, oks),
@@ -1558,7 +1505,7 @@ def exec.if.branch(res: Bool, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_
             TestRun(o, x, y, vs, st), Some{True{}}, et_st)),
         st0, +k1 => +m1 => +pc1 => +kc1 => s3 => hb1 => hsi1 => at1 => go_h(st)(k1)(m1)(pc1)(kc1)(s3)((ht_h0, (hiw_h0, hb1)))(hsi1)(at1))
     case False{} +ef st0:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
       +m0 = Cd.Ins.code(m_ins, t, r)
       +h0 = Cd.Ins.code(h_ins, t, m0)
@@ -1568,7 +1515,7 @@ def exec.if.branch(res: Bool, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_
       step5.to_out(bt, InsBound(nf, m_ins, Env.fs(ev)), InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, Env.fs(ev)), nf, ev, cl, bank,
         Nt.Ins.if{o, x, y, h_ins, m_ins}, m_ins, vs, vs, st, st, m0, mc,
         Ct.le.add(bt, bt, InsBound(nf, m_ins, Env.fs(ev)), Nat.max(InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, m_ins, Env.fs(ev))),
-          K.le.refl(bt), nat.max.ge.r(InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, m_ins, Env.fs(ev)))),
+          K.le.refl(bt), Mx.max.r(InsBound(nf, h_ins, Env.fs(ev)), InsBound(nf, m_ins, Env.fs(ev)))),
         +oks => Equal.trans(Nt.Res, InsRun(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, st, ev, oks),
           Nt.Res.if(TestRun(o, x, y, vs, st), _ => InsRun(nf, h_ins, vs, st, ev, oks), _ => InsRun(nf, m_ins, vs, st, ev, oks)),
           InsRun(nf, m_ins, vs, st, ev, oks),
@@ -1581,14 +1528,14 @@ def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.
   +xw: Nt.Wd, +yw: Nt.Wd, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emt: {Nt.Test.run(o, xw, yw) == mt : Maybe<&2, Bool>},
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc),
-  go_h: GoSame(nf, h_ins, Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r), ev, cl, bank, vs, mc),
+  go_h: GoSame(nf, h_ins, Cd.Ins.code(m_ins, Nv.Wds.length(vs), r), ev, cl, bank, vs, mc),
   go_m: GoSame(nf, m_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, st, mc):
   match mt emt:
@@ -1601,7 +1548,7 @@ def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.if(z, _ => InsRun(nf, h_ins, vs, st, ev, Nil{}), _ => InsRun(nf, m_ins, vs, st, ev, Nil{})),
             TestRun(o, x, y, vs, st), None{}, ew)))
     case Some{+res} +eres:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +m0 = Cd.Ins.code(m_ins, t, r)
       +h0 = Cd.Ins.code(h_ins, t, m0)
       +_tu13 = Is.step.test(o, x, y, h0, m0, xw, yw, res, Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st),
@@ -1616,14 +1563,14 @@ def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.
 def exec.if.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_ins: Nt.Ins, +m_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emx: {ExpRun(x, vs, st) == mx : Maybe<&2, Nt.Wd>}, emy: {ExpRun(y, vs, st) == my : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.if{o, x, y, h_ins, m_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc),
-  go_h: GoSame(nf, h_ins, Cd.Ins.code(m_ins, List.length(&2, Nt.Wd, vs), r), ev, cl, bank, vs, mc),
+  go_h: GoSame(nf, h_ins, Cd.Ins.code(m_ins, Nv.Wds.length(vs), r), ev, cl, bank, vs, mc),
   go_m: GoSame(nf, m_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, st, mc):
   match mx my emx emy:
@@ -1651,14 +1598,14 @@ def exec.if.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test
 def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +vals: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +pg: Nat, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
-  eok: {Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals) == ok : Bool},
+  eok: {Nat.is_lt(1n, h) && Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, Nv.Wds.length(vals), vals) == ok : Bool},
   +evws: {ExpsRun(es, vs, St{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg}) == Some{vals} : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Cell.put(ct, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hv: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Cell.put(ct, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hv: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi: SI(ev, cl, bank, vs, St{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg}, Mch.m(mc)),
-  hb: Blk(ev, Cd.Cell.put(ct, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.cell{ct, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.cell{ct, es, d_ins}, vs, St{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg}, mc):
   match ok eok:
@@ -1672,15 +1619,15 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, xs0 => Nt.Res.made(Nt.State.cell(St.nt(st, ev, Nil{}), ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
             ExpsRun(es, vs, st), Some{vals}, evws),
           Equal.cong(Bool, Nt.Res, b => Nt.Res.made(Nt.State.cell.if(b, ct, vals, h, ws, gs_rest, pg, U32.to_nat(Env.most(ev)), Nil{}), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
-            Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), False{}, ef)))
+            Nat.is_lt(1n, h) && Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, Nv.Wds.length(vals), vals), False{}, ef)))
     case True{} +et:
       +st : St = St{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg}
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
-      +h12 = K.and.l(Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())), Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), et)
-      +hfits = K.and.r(Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())), Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), et)
-      +hgt1 = K.and.l(Nat.is_lt(1n, h), Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())), h12)
-      +hlen = K.and.r(Nat.is_lt(1n, h), Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())), h12)
+      +h12 = K.and.l(Nat.is_lt(1n, h) && Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())), Nt.Cell.fits(ct, Nv.Wds.length(vals), vals), et)
+      +hfits = K.and.r(Nat.is_lt(1n, h) && Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())), Nt.Cell.fits(ct, Nv.Wds.length(vals), vals), et)
+      +hgt1 = K.and.l(Nat.is_lt(1n, h), Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())), h12)
+      +hlen = K.and.r(Nat.is_lt(1n, h), Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())), h12)
       +_tu14 = Is.exps.runs.eval(es, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, vals, evws)
       +elen_v = exps_eval.len(es, vals, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, _tu14)
       +hev = exps_eval.ev(es, vals, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, _tu14)
@@ -1690,7 +1637,7 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
       +g1 = le2.fst(1n+t, Ex.Out.top(gnew), Ex.Out.top(d0), Ex.Out.top(gnew), _tu15)
       +gd = le2.snd(1n+t, Ex.Out.top(gnew), Ex.Out.top(d0), Ex.Out.top(gnew), _tu15)
       +w_out : Nt.Wd = Nt.Wd.ptr{ct, Nt.Cell.is_data(ct, vals), h, True{}}
-      +st2 : St = St{Nt.Mem.put(vals, ws, h), Con{Nt.Wd.adr{Nat.add(List.length(&2, Nt.Wd, vals), h)}, gs_rest}, pg}
+      +st2 : St = St{Nt.Mem.put(vals, ws, h), Con{Nt.Wd.adr{Nat.add(Nv.Wds.length(vals), h)}, gs_rest}, pg}
       +hvs1 = K.le.trans(1n+t, Ex.Out.top(gnew), Env.top(ev), g1, ht_gn)
       +htd = K.le.trans(Ex.Out.top(d0), Ex.Out.top(gnew), Env.top(ev), gd, ht_gn)
       +_tu16 = Is.step.cell(ct, es, vals, Env.n(ev), Env.top(ev), ws, h, gs_rest, pg, vs, Cal.saved(cl), bank, d0,
@@ -1709,19 +1656,19 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, xs0 => Nt.Res.made(Nt.State.cell(St.nt(st, ev, oks), ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
             ExpsRun(es, vs, st), Some{vals}, evws),
           Equal.cong(Bool, Nt.Res, b => Nt.Res.made(Nt.State.cell.if(b, ct, vals, h, ws, gs_rest, pg, U32.to_nat(Env.most(ev)), oks), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
-            Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), True{}, et)),
+            Nat.is_lt(1n, h) && Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, Nv.Wds.length(vals), vals), True{}, et)),
         st5, +k1 => +m1 => +pc1 => +kc1 => s3 => hb1 => hsi1 => at1 =>
           go_d(w_out)(st2)(k1)(m1)(pc1)(kc1)(Mch.gs(mc))(s3)(post.snoc(ev, d_ins, r, vs, w_out, m1, pc1, kc1, hvs1, htd, hiw_d, hb1))(hsi1)(at1))
 
 def exec.cell.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   +emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Cell.put(ct, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hv: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Cell.put(ct, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hv: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Cell.put(ct, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Cell.put(ct, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.cell{ct, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.cell{ct, es, d_ins}, vs, st, mc):
   match mws emws:
@@ -1743,7 +1690,7 @@ def exec.cell.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +nf: Nat, +ct: Nt.Cell, +es: L
               st.eta(st), Equal.cong(List<&2, Nt.Wd>, St, g => St{St.ws(st), g, St.pg(st)}, St.gs_r(st), Con{Nt.Wd.adr{h}, gs_rest}, egs))
           %Equal.sym(St, st, St{St.ws(st), Con{Nt.Wd.adr{h}, gs_rest}, St.pg(st)}, est) :
             ExecOut(InsBound(nf, Nt.Ins.cell{ct, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.cell{ct, es, d_ins}, vs, _, mc)
-          exec.cell.ok(Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(St.pg(st), Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals),
+          exec.cell.ok(Nat.is_lt(1n, h) && Nat.is_le(Nat.add(Nv.Wds.length(vals), h), Nat.mul(St.pg(st), Nt.Page.words())) && Nt.Cell.fits(ct, Nv.Wds.length(vals), vals),
             nf, ct, es, d_ins, r, vals, h, gs_rest, ev, cl, bank, vs, St.ws(st), St.pg(st), mc, pc, kc, d, {==},
             (%est : {ExpsRun(es, vs, _) == Some{vals} : Maybe<&2, List<&2, Nt.Wd>>}; evws),
             eo, hvs_top, htop_o, hv, hiw, (%est : SI(ev, cl, bank, vs, _, Mch.m(mc)); hsi), hb, at, go_d),
@@ -1764,12 +1711,12 @@ def exec.store.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: N
   eok: {Nt.Mem.has(b, St.pg(st)) && Bool.not(Nat.is_eq(b, 1n)) == ok : Bool},
   +eva: {ExpRun(a, vs, st) == Some{aw} : Maybe<&2, Nt.Wd>}, +eplus: {Nt.Wd.plus(Some{aw}, i) == Some{b} : Maybe<&2, Nat>},
   +eve: {ExpRun(e, vs, st) == Some{ew} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.store{a, i, e, d_ins}, vs, st, mc):
   match ok eok:
@@ -1791,7 +1738,7 @@ def exec.store.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: N
     case True{} +et:
       +ep = Equal.trans(Maybe<&2, Nat>, Nt.Wd.plus(ExpRun(a, vs, st), i), Nt.Wd.plus(Some{aw}, i), Some{b},
         Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nat>, z => Nt.Wd.plus(z, i), ExpRun(a, vs, st), Some{aw}, eva), eplus)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
       +u = Cd.Exp.next(a, False{}, t)
       +p1 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), i, d0)
@@ -1825,12 +1772,12 @@ def exec.store.e(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp
   +aw: Nt.Wd, +b: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
   +eva: {ExpRun(a, vs, st) == Some{aw} : Maybe<&2, Nt.Wd>}, +eplus: {Nt.Wd.plus(Some{aw}, i) == Some{b} : Maybe<&2, Nat>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.store{a, i, e, d_ins}, vs, st, mc):
   match me eme:
@@ -1853,12 +1800,12 @@ def exec.store.e(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp
 def exec.store.plus(mp: Maybe<&2, Nat>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +aw: Nt.Wd, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emp: {Nt.Wd.plus(Some{aw}, i) == mp : Maybe<&2, Nat>}, +eva: {ExpRun(a, vs, st) == Some{aw} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.store{a, i, e, d_ins}, vs, st, mc):
   match mp emp:
@@ -1878,12 +1825,12 @@ def exec.store.plus(mp: Maybe<&2, Nat>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
 def exec.store.of(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   ema: {ExpRun(a, vs, st) == ma : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.store{a, i, e, d_ins}, vs, st, mc):
   match ma ema:
@@ -1902,12 +1849,12 @@ def exec.store.of(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
 def exec.set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +i: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +hi8: Li.Le(1n+i, 8n), +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +hi8: Li.Le(1n+i, 8n), +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.set{i, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.set{i, e, d_ins}, vs, st, mc):
   match me eme:
@@ -1919,7 +1866,7 @@ def exec.set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +i: Nat, +e: Nt.Exp, +d_ins: Nt.
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => InsRun(nf, d_ins, vs, St.set_gs(st, Nt.Wds.set(St.gs_r(st), i, w)), ev, Nil{})),
             ExpRun(e, vs, st), None{}, enone)))
     case Some{+w} +esome:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
       +p1 = Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, t), d0)
       +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, t, r)), Env.top(ev),
@@ -1960,14 +1907,14 @@ def exec.put.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: 
   +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.word{8n, byte}} : Maybe<&2, Nt.Wd>},
   +eraw: {Nt.Raw.put(j, Nt.Mem.get(St.ws(st), b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.put{a, x, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.put{a, x, e, d_ins}, vs, st, mc):
   match ok eok:
@@ -1993,7 +1940,7 @@ def exec.put.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: 
               Nt.Mem.has(b, St.pg(st)) && Bool.not(Nat.is_eq(b, 1n)), False{}, ef))))
     case True{} +et:
       +ep = put.place.eq(a, x, vs, st, a0, off, b, j, eva, evx, epl)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
       +u = Cd.Exp.next(a, True{}, t)
       +ok2 = Cd.Exp.ok2(a, True{}, t)
@@ -2045,14 +1992,14 @@ def exec.put.raw(mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.
   +evx: {ExpRun(x, vs, st) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>},
   +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.word{8n, byte}} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.put{a, x, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.put{a, x, e, d_ins}, vs, st, mc):
   match mr emr:
@@ -2081,14 +2028,14 @@ def exec.put.e(pl: Nt.Place, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_in
   epl: {Nt.Place.of(off, a0) == pl : Nt.Place},
   +eva: {ExpRun(a, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
   +evx: {ExpRun(x, vs, st) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.put{a, x, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.put{a, x, e, d_ins}, vs, st, mc):
   match pl sp epl:
@@ -2110,14 +2057,14 @@ def exec.put.of(+nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   sp: Either<&2, &2, Sigma<&2, &2, Nat, a0 => Sigma<&2, &2, Nat, off => K.P2({ExpRun(a, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>}, {ExpRun(x, vs, st) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>})>>,
     {Nt.Wd.place(ExpRun(a, vs, st), ExpRun(x, vs, st)) == None{} : Maybe<&2, Nt.Place>}>,
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.put{a, x, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.put{a, x, e, d_ins}, vs, st, mc):
   match sp:
@@ -2159,12 +2106,11 @@ def grow.bound.le(is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +fs: List
 def exec.grow.run(+is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out, +xv: Nat,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch,
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.num{xv}} : Maybe<&2, Nt.Wd>},
-  +hvs1: Li.Le(1n+List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +ht_d0: BTop(ev, Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)),
-  gst: Ce.P2T(Iwo(ev, Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)),
-    Is.GrowStep5(Nat.add(Ex.Exp.budget(e), 23n), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st),
-      vs, Cal.saved(cl), bank, Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r),
-      Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev),
+  +hvs1: Li.Le(1n+Nv.Wds.length(vs), Env.top(ev)),
+  +ht_d0: BTop(ev, Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)),
+  gst: Ce.P2T(Iwo(ev, Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)),
+    Is.GrowStep5(Nat.add(Ex.Exp.budget(e), 23n), Env.n(ev), Env.top(ev), St.gs_r(st), vs, Cal.saved(cl), bank, Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r),
+      Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev),
       oks => GrowFn(is_flat, St.nt(st, ev, oks), xv))),
   go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, GrowIns(is_flat, e, d_ins), Env.fs(ev)), nf, ev, cl, GrowIns(is_flat, e, d_ins), vs, st, mc):
@@ -2172,7 +2118,7 @@ def exec.grow.run(+is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.O
   +st2 : St = St{ws2, St.gs_r(st), pg2}
   out.lift_grow(Nat.add(Ex.Exp.budget(e), 23n), InsBound(nf, d_ins, Env.fs(ev)), InsBound(nf, GrowIns(is_flat, e, d_ins), Env.fs(ev)),
     nf, ev, cl, GrowIns(is_flat, e, d_ins), d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k1, m1, gs1, oks1,
-    grow.bound.le(is_flat, nf, e, d_ins, Env.fs(ev)), hk1, s3_1, hgr1, open_all_true.from_is(Mch.gs(mc), oks1, ho1),
+    grow.bound.le(is_flat, nf, e, d_ins, Env.fs(ev)), hk1, s3_1, hgr1, ho1,
     +tail => K.trans3(Nt.Res, InsRun(nf, GrowIns(is_flat, e, d_ins), vs, st, ev, List.append(&2, Bool, oks1, tail)),
       Nt.Res.num(ExpRun(e, vs, st), k => Nt.Res.made(GrowFn(is_flat, St.nt(st, ev, List.append(&2, Bool, oks1, tail)), k), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
       Nt.Res.made(GrowFn(is_flat, St.nt(st, ev, List.append(&2, Bool, oks1, tail)), xv), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
@@ -2187,17 +2133,17 @@ def exec.grow.run(+is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.O
 def exec.grow.step(is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out, +xv: Nat,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.num{xv}} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, GrowIns(is_flat, e, d_ins), Env.fs(ev)), nf, ev, cl, GrowIns(is_flat, e, d_ins), vs, st, mc):
   match is_flat htop_o hiw hb:
     case False{} +ht0 +hi0 hb0:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
       +g0 = Cd.Grow.put(1, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0)
       +ht_g0 = K.le.trans(Ex.Out.top(g0), Ex.Out.top(Cd.Ins.code(Nt.Ins.grow{e, d_ins}, t, r)), Env.top(ev), Is.out.top.need.ge(e, False{}, t, g0), ht0)
@@ -2211,7 +2157,7 @@ def exec.grow.step(is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.O
           env_ok.most(ev, cl, Mch.m(mc), d, eo), hvs_top, ht0, env_ok.hsp(ev, cl, Mch.m(mc), d, eo), env_ok.bools(ev), env_ok.inj(ev, cl, Mch.m(mc), d, eo),
           hve, eve, hi0, hsi, hb0, at), go_d)
     case True{} +ht0 +hi0 hb0:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
       +g0 = Cd.Grow.put(2, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0)
       +ht_g0 = K.le.trans(Ex.Out.top(g0), Ex.Out.top(Cd.Ins.code(Nt.Ins.flat_grow{e, d_ins}, t, r)), Env.top(ev), Is.out.top.need.ge(e, False{}, t, g0), ht0)
@@ -2227,12 +2173,12 @@ def exec.grow.step(is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.O
 
 def exec.grow.of(+is_flat: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(GrowIns(is_flat, e, d_ins), Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, GrowIns(is_flat, e, d_ins), Env.fs(ev)), nf, ev, cl, GrowIns(is_flat, e, d_ins), vs, st, mc):
   with.split(Nat, k => {ExpRun(e, vs, st) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>},
@@ -2251,12 +2197,12 @@ def exec.flat_get.ok(ok: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eok: {Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(St.ws(st), Nt.Flat.at()))) == ok : Bool},
   +eve: {ExpRun(e, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.flat_get{e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.flat_get{e, d_ins}, vs, st, mc):
   match ok eok:
@@ -2271,7 +2217,7 @@ def exec.flat_get.ok(ok: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
           Equal.cong(Bool, Nt.Res, k => Nt.Res.word(Nt.Flat.get.if(k, Nt.Mem.get(St.ws(st), Nt.Flat.at()), a0), w => InsRun(nf, d_ins, Nt.Wds.snoc(vs, w), st, ev, Nil{})),
             Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(St.ws(st), Nt.Flat.at()))), False{}, ef)))
     case True{} +et:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
       +g0 = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0)
       +ht_g0 = K.le.trans(Ex.Out.top(g0), Ex.Out.top(Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, t, r)), Env.top(ev), Is.out.top.need.ge(e, True{}, t, g0), htop_o)
@@ -2301,12 +2247,12 @@ def exec.flat_get.ok(ok: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
 
 def exec.flat_get.of(+nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.flat_get{e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.flat_get{e, d_ins}, vs, st, mc):
   with.split(Nat, a0 => {ExpRun(e, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
@@ -2329,12 +2275,12 @@ def exec.flat_set.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eok: {Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(St.ws(st), Nt.Flat.at()))) == ok : Bool},
   +eve: {ExpRun(e, vs, st) == Some{ew} : Maybe<&2, Nt.Wd>}, +eva: {ExpRun(a, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.flat_set{a, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.flat_set{a, e, d_ins}, vs, st, mc):
   match ok eok:
@@ -2352,7 +2298,7 @@ def exec.flat_set.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins,
           Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set.if(k, Nt.Mem.get(St.ws(st), Nt.Flat.at()), a0, ew), St.nt(st, ev, Nil{})), s2 => Nt.Ins.run(nf, d_ins, vs, s2, Env.fs(ev))),
             Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(St.ws(st), Nt.Flat.at()))), False{}, ef)))
     case True{} +et:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
       +u = Cd.Exp.next(a, True{}, t)
       +ok2 = Cd.Exp.ok2(a, True{}, t)
@@ -2386,12 +2332,12 @@ def exec.flat_set.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins,
 def exec.flat_set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   +eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d: GoSame(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.flat_set{a, e, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.flat_set{a, e, d_ins}, vs, st, mc):
   match me eme:
@@ -2425,12 +2371,12 @@ def exec.flat_set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_
 def exec.ret.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.ret{e}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.ret{e}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.ret{e}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.ret{e}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.ret{e}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.ret{e}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc)) ->
   ExecOut(InsBound(nf, Nt.Ins.ret{e}, Env.fs(ev)), nf, ev, cl, Nt.Ins.ret{e}, vs, st, mc):
   match me eme:
@@ -2441,7 +2387,7 @@ def exec.ret.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +r: Cd.Out,
           ins.run.ret(nf, e, vs, St.nt(st, ev, Nil{}), Env.fs(ev)),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.ret{w, St.nt(st, ev, Nil{})}), ExpRun(e, vs, st), None{}, enone)))
     case Some{+we} +eve:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       out.ret(Nat.add(Ex.Exp.budget(e), 2n), InsBound(nf, Nt.Ins.ret{e}, Env.fs(ev)), nf, ev, cl, Nt.Ins.ret{e}, vs, st, mc, we,
         K.le.refl(Nat.add(Ex.Exp.budget(e), 2n)),
         +tail => Equal.trans(Nt.Res, InsRun(nf, Nt.Ins.ret{e}, vs, st, ev, tail),
@@ -2455,7 +2401,7 @@ def exec.ret.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +r: Cd.Out,
 
 def exec.trap(+nf: Nat, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   +eo: EnvOk(ev, cl, Mch.m(mc), d), +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.trap{}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc), at: AtF(ev, cl, bank, mc, pc)) ->
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.trap{}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc), at: AtF(ev, cl, bank, mc, pc)) ->
   ExecOut(InsBound(nf, Nt.Ins.trap{}, Env.fs(ev)), nf, ev, cl, Nt.Ins.trap{}, vs, st, mc):
   out.trap(3n, InsBound(nf, Nt.Ins.trap{}, Env.fs(ev)), nf, ev, cl, Nt.Ins.trap{}, vs, st, mc,
     {==}, ins.run.trap(nf, vs, St.nt(st, ev, Nil{}), Env.fs(ev)),
@@ -2467,16 +2413,16 @@ def exec.trap(+nf: Nat, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&
 def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +f0: Nt.Fn, +ar: Nat, +body_f: Nt.Ins,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
-  eok: {Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)) == ok : Bool},
+  eok: {Nat.is_eq(ar, Nv.Wds.length(ws_args)) == ok : Bool},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +hfind: {Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc),
   go_callee: GoCallee(p, ev, cl, bank, vs, st, mc, u),
   go_d: @+w_out: Nt.Wd -> @+st2: St -> @+k1: Nat -> @+k2: Nat -> @+m2: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
@@ -2489,20 +2435,20 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
     case False{} ef:
       out.wrong(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc,
         K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, Nil{}),
-          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-          Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_f), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_f), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
           Nt.Res.wrong{},
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
             Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Some{Nt.Fun{f0, ar, body_f}}, hfind),
           Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-            Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef)))
+            Nat.is_eq(ar, Nv.Wds.length(ws_args)), False{}, ef)))
     case True{} +et:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +sp0 = Cal.sp(cl)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
-      +ear = K.eq.nat(ar, List.length(&2, Nt.Wd, ws_args), et)
+      +ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)
       with.prog_body(ev, Mch.m(mc), Nt.Fn.rt{u}, f0, ar, body_f,
         ExecOut(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc),
         lookup.prog_env(ev, Mch.m(mc), Nt.Fn.rt{u}, f0, ar, body_f, env_ok.pe(ev, cl, Mch.m(mc), d, eo), hfind),
@@ -2519,8 +2465,8 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
               Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{2n}, Li.E.v{2n}}}, Li.E.k{15n}, (hd_le, (hd_sp, Unit{})), {==})
           +hev = exps_eval.ev(es, ws_args, vs, St.ws(st), St.gs_r(st), St.pg(st), Is.exps.runs.eval(es, vs, St.ws(st), St.gs_r(st), St.pg(st), ws_args, evws))
           +ab = args.bounds(ev, ar, body_f, ws_args, ear, hlt_ar, htop_f)
-          +hlen_ws = le2.fst(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, ab)
-          +hlim_ws = le2.snd(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, ab)
+          +hlen_ws = le2.fst(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, ab)
+          +hlim_ws = le2.snd(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, ab)
           +cg = Is.out.top.call.ge(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, d0)
           +hvs1 = K.le.trans(1n+t, Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Env.top(ev),
             le2.fst(1n+t, Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), cg), htop_o)
@@ -2531,8 +2477,8 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
             Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, d0, Mch.cfg(mc), Mch.m(mc), pc, kc, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev), t,
             env_ok.top1(ev, cl, Mch.m(mc), d, eo), K.le.refl(t), hvs_top, htop_o, hlen_ws, hlim_ws, hsp_call,
             env_ok.bools(ev), env_ok.inj(ev, cl, Mch.m(mc), d, eo), hves, hev, hiw, hsi, Unit{}, hb, at)
-          co : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)) =
-            (%number.fn.eq(Env.n(ev), Nt.Fn.rt{u}, at_f, hpl_f) : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, _, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)); co0)
+          co : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
+            (%number.fn.eq(Env.n(ev), Nt.Fn.rt{u}, at_f, hpl_f) : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, _, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)); co0)
           with.call5(Ct.Exps.budget(es), ev, cl, bank, vs, ws_args, st, at_f, d0, mc,
             ExecOut(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc), co,
             +k1 => +m1 => +pc_c => +kc_a => +hge1 => +hk1 => +s3_1 => hdat_c => hbd_1 => hsi_1 => at_1 =>
@@ -2542,21 +2488,21 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
                   (hdat_c, (hvs1, hd_sp_f))))
               sub_f = out.weaken(InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc, ev, k1, m1),
                 fn.bound.find(p, Env.fs(ev), Nt.Fn.rt{u}, f0, ar, body_f, hfind),
-                go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(ev, body_f, List.length(&2, Nt.Wd, ws_args), at_f))(eo_cal)(
+                go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo_cal)(
                   prog_body.code_ok(ev, Mch.m(mc), m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
               out.chain_call(Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)),
                 p, ev, cl, bank, Nt.Ins.call{u, es, d_ins}, body_f, d_ins, vs, ws_args, st, pc_c, mc, k1, m1,
                 K.le.refl(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev))), hge1, hk1, s3_1,
                 +oks => K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, oks),
-                  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-                  Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_f), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+                  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+                  Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_f), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
                   Nt.Res.then(InsRun(p, body_f, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
-                  Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+                  Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
                     ExpsRun(es, vs, st), Some{ws_args}, evws),
-                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
                     Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Some{Nt.Fun{f0, ar, body_f}}, hfind),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-                    Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), True{}, et)),
+                    Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
                 sub_f,
                 +w_out => +st2 => +k2 => +m2 => +gs2 => +s3_2 => hsi2 => at2 =>
                   go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(gs2)(same3.trans(Mch.m(mc), m1, m2, s3_2, s3_1))(
@@ -2567,13 +2513,13 @@ def exec.call.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp
   +ws_args: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emf: {Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}) == mf : Maybe<&2, Nt.Fun>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoCallee(p, ev, cl, bank, vs, st, mc, u),
   go_d: @+w_out: Nt.Wd -> @+st2: St -> @+k1: Nat -> @+k2: Nat -> @+m2: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
     Bl.Same3(Mch.m(mc), m2) -> PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
@@ -2585,26 +2531,26 @@ def exec.call.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc,
         Equal.trans(Nt.Res, InsRun(1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, Nil{}),
-          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
           Nt.Res.wrong{},
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => Nt.Res.then(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
             Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), None{}, enone)))
     case Some{Nt.Fun{+f0, +ar, +body_f}} hfind:
-      exec.call.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, u, es, d_ins, r, ws_args, f0, ar, body_f,
+      exec.call.arity(Nat.is_eq(ar, Nv.Wds.length(ws_args)), p, u, es, d_ins, r, ws_args, f0, ar, body_f,
         ev, cl, bank, vs, st, mc, pc, kc, d, {==}, evws, hfind, eo, hvs_top, htop_o, hves, hd_lt, hiw, hsi, hb, at, go_callee, go_d)
 
 def exec.call.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoCallee(p, ev, cl, bank, vs, st, mc, u),
   go_d: @+w_out: Nt.Wd -> @+st2: St -> @+k1: Nat -> @+k2: Nat -> @+m2: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
     Bl.Same3(Mch.m(mc), m2) -> PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
@@ -2615,7 +2561,7 @@ def exec.call.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +u: Nat, +es: List<&2
   match mws emws:
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc,
-        Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+        Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.then(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
           ExpsRun(es, vs, st), None{}, enone))
     case Some{+ws_args} evws:
       exec.call.find(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), p, u, es, d_ins, r, ws_args, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -2627,12 +2573,12 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
   ema: {ExpRun(a, vs, st) == ma : Maybe<&2, Nt.Wd>},
   +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(Mch.m(mc), m_t),
   +et_st: {TestRun(o, x, y, vs, st) == Some{True{}} : Maybe<&2, Bool>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +ht_h0: BTop(ev, FixH0(a, u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hiw_h0: Iwo(ev, FixH0(a, u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +ht_h0: BTop(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hiw_h0: Iwo(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi_t: SI(ev, cl, bank, vs, st, m_t),
-  hb_t: Blk(ev, FixH0(a, u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), m_t, pc_t, kc_t),
+  hb_t: Blk(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), m_t, pc_t, kc_t),
   at_t: AtF(ev, cl, bank, Mch.step0(mc, ev, k_t, m_t), pc_t), go_d: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc):
   match ma ema:
@@ -2643,7 +2589,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
           ins.run.fix.true(nf, o, x, y, a, u, es, d_ins, vs, st, ev, Nil{}, et_st),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => InsRun(nf, d_ins, Nt.Wds.snoc(vs, w), st, ev, Nil{})), ExpRun(a, vs, st), None{}, enone)))
     case Some{+wa} +eva:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +q0 = Cd.Ins.code(d_ins, 1n+t, r)
       +m0 = FixM0(u, es, t, q0)
       +gm = FixGm(u, es, t, q0)
@@ -2680,7 +2626,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
                 [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}, Li.Two{Li.E.v{4n}, Li.E.k{2n}}],
                 Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.v{4n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.k{2n}}}, (hk_t, (hk_a, (hk_g, Unit{}))), {==})
               +hle = Li.le([bt, ba2, Nat.max(ba2, b_cal), InsBound(nf, d_ins, Env.fs(ev))], [Li.Two{Li.E.v{1n}, Li.E.v{2n}}],
-                Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{3n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}, (nat.max.ge.l(ba2, b_cal), Unit{}), {==})
+                Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{3n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}, (Mx.max.l(ba2, b_cal), Unit{}), {==})
               +at_all : AtF(ev, cl, bank, Mch.step0(mc, ev, k_all, m_g), pc_g) =
                 (%Equal.sym(Md.Cfg, Md.Steps(k_all, Mch.cfg(mc), Env.most(ev)),
                   Md.Steps(k_g, Md.Steps(k_a, Md.Steps(k_t, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
@@ -2706,18 +2652,18 @@ def FixFalseGoD(+p: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: 
 def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +f0: Nt.Fn, +ar: Nat, +body_f: Nt.Ins,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +k_t: Nat, +m_t: Mm.Buffers, +pc_t: U32, +kc_t: U32, +d: Nat,
-  eok: {Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)) == ok : Bool},
+  eok: {Nat.is_eq(ar, Nv.Wds.length(ws_args)) == ok : Bool},
   +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(Mch.m(mc), m_t),
   +ef_st: {TestRun(o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +hfind: {Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
-  +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
-  +ht_m0: BTop(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hiw_m0: Iwo(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +ht_m0: BTop(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hiw_m0: Iwo(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi_t: SI(ev, cl, bank, vs, st, m_t),
-  hb_t: Blk(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), m_t, pc_t, kc_t),
+  hb_t: Blk(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), m_t, pc_t, kc_t),
   at_t: AtF(ev, cl, bank, Mch.step0(mc, ev, k_t, m_t), pc_t),
   go_callee: GoCallee(p, ev, cl, bank, vs, st, Mch.step0(mc, ev, k_t, m_t), u),
   go_d: FixFalseGoD(p, d_ins, r, ev, cl, bank, vs, mc, k_t)) ->
@@ -2726,27 +2672,27 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
     case False{} ef:
       out.wrong(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc,
         K.trans4(Nt.Res, InsRun(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, ev, Nil{}),
-          Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
-          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-          Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_f), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_f), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
           Nt.Res.wrong{},
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, ExpRun(a, vs, st), w => InsRun(1n+p, d_ins, Nt.Wds.snoc(vs, w), st, ev, Nil{}),
-            _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
+            _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
             TestRun(o, x, y, vs, st), Some{False{}}, ef_st),
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
             Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Some{Nt.Fun{f0, ar, body_f}}, hfind),
           Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-            Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef)))
+            Nat.is_eq(ar, Nv.Wds.length(ws_args)), False{}, ef)))
     case True{} +et:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +sp0 = Cal.sp(cl)
       +q0 = Cd.Ins.code(d_ins, 1n+t, r)
       +p1 = FixP1(q0)
       +tr = FixTr(t, q0)
       +m0 = FixM0(u, es, t, q0)
-      +ear = K.eq.nat(ar, List.length(&2, Nt.Wd, ws_args), et)
+      +ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)
       with.prog_body(ev, m_t, Nt.Fn.rt{u}, f0, ar, body_f,
         ExecOut(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc),
         lookup.prog_env(ev, m_t, Nt.Fn.rt{u}, f0, ar, body_f, env_ok.pe(ev, cl, m_t, d, eo_t), hfind),
@@ -2764,8 +2710,8 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
           +hev = exps_eval.ev(es, ws_args, vs, St.ws(st), St.gs_r(st), St.pg(st),
             Is.exps.runs.eval(es, vs, St.ws(st), St.gs_r(st), St.pg(st), ws_args, evws))
           +ab = args.bounds(ev, ar, body_f, ws_args, ear, hlt_ar, htop_f)
-          +hlen_ws = le2.fst(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, ab)
-          +hlim_ws = le2.snd(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, ab)
+          +hlen_ws = le2.fst(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, ab)
+          +hlim_ws = le2.snd(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, ab)
           +cg = Is.out.top.call.ge(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, tr)
           +hvs1 = K.le.trans(1n+t, Ex.Out.top(m0), Env.top(ev),
             le2.fst(1n+t, Ex.Out.top(m0), Ex.Out.top(tr), Ex.Out.top(m0), cg), ht_m0)
@@ -2776,8 +2722,8 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
             Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, tr, Mch.cfg(mc_t), m_t, pc_t, kc_t, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev), t,
             env_ok.top1(ev, cl, m_t, d, eo_t), K.le.refl(t), hvs_top, ht_m0, hlen_ws, hlim_ws, hsp_call,
             env_ok.bools(ev), env_ok.inj(ev, cl, m_t, d, eo_t), hves, hev, hiw_m0, hsi_t, Unit{}, hb_t, at_t)
-          co : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)) =
-            (%number.fn.eq(Env.n(ev), Nt.Fn.rt{u}, at_f, hpl_f) : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, _, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)); co0)
+          co : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
+            (%number.fn.eq(Env.n(ev), Nt.Fn.rt{u}, at_f, hpl_f) : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, _, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)); co0)
           with.call5(Ct.Exps.budget(es), ev, cl, bank, vs, ws_args, st, at_f, tr, mc_t,
             ExecOut(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc), co,
             +k1 => +m1 => +pc_c => +kc_tr => +hge1 => +hk1 => +s3_1 => hdat_c => hb_tr1 => hsi_1 => at_1 =>
@@ -2787,7 +2733,7 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
                   (hdat_c, (hvs1, hd_sp_f))))
               sub_f = out.weaken(InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc_t, ev, k1, m1),
                 fn.bound.find(p, Env.fs(ev), Nt.Fn.rt{u}, f0, ar, body_f, hfind),
-                go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(ev, body_f, List.length(&2, Nt.Wd, ws_args), at_f))(eo_cal)(
+                go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo_cal)(
                   prog_body.code_ok(ev, m_t, m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
               +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
               +ba2 = Nat.add(Ex.Exp.budget(a), 2n)
@@ -2796,25 +2742,25 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
               +hle_rem = Li.le([Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), Nat.max(ba2, b_cf), InsBound(1n+p, d_ins, Env.fs(ev))],
                 [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{4n}}}, Li.E.v{2n}}],
                 Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{4n}, Li.E.v{3n}}}}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}},
-                (nat.max.ge.r(ba2, b_cf), Unit{}), {==})
+                (Mx.max.r(ba2, b_cf), Unit{}), {==})
               sub_rem = out.chain_fix(Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), b_rem,
                 p, ev, cl, bank, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, body_f, d_ins, q0, vs, ws_args, st, pc_c, kc_tr, mc_t, k1, m1,
                 hle_rem, hge1, hk1, s3_1, hvs1, env_ok.hvc(ev, cl, m_t, d, eo_t), env_ok.hsp(ev, cl, m_t, d, eo_t),
                 env_ok.bools(ev), env_ok.inj(ev, cl, m_t, d, eo_t), dat.same3(cl, m_t, m1, s3_1, env_ok.dat(ev, cl, m_t, d, eo_t)), hb_tr1,
                 +oks => K.trans4(Nt.Res, InsRun(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, ev, oks),
-                  Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
-                  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-                  Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_f), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+                  Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+                  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+                  Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_f), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
                   Nt.Res.need(InsRun(p, body_f, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))),
                   Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, ExpRun(a, vs, st), w => InsRun(1n+p, d_ins, Nt.Wds.snoc(vs, w), st, ev, oks),
-                    _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
+                    _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
                     TestRun(o, x, y, vs, st), Some{False{}}, ef_st),
-                  Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+                  Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
                     ExpsRun(es, vs, st), Some{ws_args}, evws),
-                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
                     Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Some{Nt.Fun{f0, ar, body_f}}, hfind),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, oks), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
-                    Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), True{}, et)),
+                    Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
                 sub_f,
                 +w_out => +st2 => +k2 => +k3 => +m2 => +m3 => +pc3 => +kc3 => +gs2 => s3_2 => s3_3 => hsi3 => hb3 => at3 =>
                   go_d(w_out)(st2)(k1)(k2)(k3)(m3)(pc3)(kc3)(gs2)(
@@ -2832,13 +2778,13 @@ def exec.fix.false.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Test, +x: Nt.Exp,
   +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(Mch.m(mc), m_t),
   +ef_st: {TestRun(o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
-  +ht_m0: BTop(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hiw_m0: Iwo(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +ht_m0: BTop(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hiw_m0: Iwo(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi_t: SI(ev, cl, bank, vs, st, m_t),
-  hb_t: Blk(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), m_t, pc_t, kc_t),
+  hb_t: Blk(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), m_t, pc_t, kc_t),
   at_t: AtF(ev, cl, bank, Mch.step0(mc, ev, k_t, m_t), pc_t),
   go_callee: GoCallee(p, ev, cl, bank, vs, st, Mch.step0(mc, ev, k_t, m_t), u),
   go_d: FixFalseGoD(p, d_ins, r, ev, cl, bank, vs, mc, k_t)) ->
@@ -2847,18 +2793,18 @@ def exec.fix.false.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Test, +x: Nt.Exp,
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc,
         K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, ev, Nil{}),
-          Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
-          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
           Nt.Res.wrong{},
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, ExpRun(a, vs, st), w => InsRun(1n+p, d_ins, Nt.Wds.snoc(vs, w), st, ev, Nil{}),
-            _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
+            _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
             TestRun(o, x, y, vs, st), Some{False{}}, ef_st),
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => Nt.Res.need(InsRun(p, b, ws_args, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))),
             Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), None{}, enone)))
     case Some{Nt.Fun{+f0, +ar, +body_f}} hfind:
-      exec.fix.false.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, o, x, y, a, u, es, d_ins, r, ws_args, f0, ar, body_f,
+      exec.fix.false.arity(Nat.is_eq(ar, Nv.Wds.length(ws_args)), p, o, x, y, a, u, es, d_ins, r, ws_args, f0, ar, body_f,
         ev, cl, bank, vs, st, mc, k_t, m_t, pc_t, kc_t, d, {==}, hk_t, s3_t, ef_st, evws, hfind, eo_t, hvs_top, hves, hd_lt, ht_m0, hiw_m0, hsi_t, hb_t, at_t, go_callee, go_d)
 
 def exec.fix.false.exps(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
@@ -2866,13 +2812,13 @@ def exec.fix.false.exps(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +o: Nt.Test, +
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
   +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(Mch.m(mc), m_t),
   +ef_st: {TestRun(o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
-  +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo_t: EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_lt: {Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d) == True{} : Bool},
-  +ht_m0: BTop(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hiw_m0: Iwo(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +ht_m0: BTop(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hiw_m0: Iwo(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   +hsi_t: SI(ev, cl, bank, vs, st, m_t),
-  hb_t: Blk(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), m_t, pc_t, kc_t),
+  hb_t: Blk(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), m_t, pc_t, kc_t),
   at_t: AtF(ev, cl, bank, Mch.step0(mc, ev, k_t, m_t), pc_t),
   go_callee: GoCallee(p, ev, cl, bank, vs, st, Mch.step0(mc, ev, k_t, m_t), u),
   go_d: FixFalseGoD(p, d_ins, r, ev, cl, bank, vs, mc, k_t)) ->
@@ -2881,12 +2827,12 @@ def exec.fix.false.exps(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +o: Nt.Test, +
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc,
         Equal.trans(Nt.Res, InsRun(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, ev, Nil{}),
-          Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
           Nt.Res.wrong{},
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, ExpRun(a, vs, st), w => InsRun(1n+p, d_ins, Nt.Wds.snoc(vs, w), st, ev, Nil{}),
-            _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
+            _ => Nt.Res.words(ExpsRun(es, vs, st), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev)))))),
             TestRun(o, x, y, vs, st), Some{False{}}, ef_st),
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), Nv.Wds.length(xs0)), b => Nt.Res.need(InsRun(p, b, xs0, st, ev, Nil{}), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Env.fs(ev))))),
             ExpsRun(es, vs, st), None{}, enone)))
     case Some{+ws_args} evws:
       exec.fix.false.find(Nt.Fun.find(Env.fs(ev), Nt.Fn.rt{u}), p, o, x, y, a, u, es, d_ins, r, ws_args,
@@ -2897,7 +2843,7 @@ def GoFixFalse(+nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Na
   @+p: Nat -> {nf == 1n+p : Nat} -> @+k_t: Nat -> @+m_t: Mm.Buffers -> @+pc_t: U32 -> @+kc_t: U32 ->
     L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))) -> Bl.Same3(Mch.m(mc), m_t) ->
     {TestRun(o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>} -> EnvOk(ev, cl, m_t, d) ->
-    PostOut(ev, FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)), m_t, pc_t, kc_t) ->
+    PostOut(ev, FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), m_t, pc_t, kc_t) ->
     SI(ev, cl, bank, vs, st, m_t) -> AtF(ev, cl, bank, Mch.step0(mc, ev, k_t, m_t), pc_t) ->
     ExecOut(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc)
 
@@ -2905,13 +2851,13 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
   +xw: Nt.Wd, +yw: Nt.Wd, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +d: Nat,
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
   +evt: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +ht_h0: BTop(ev, FixH0(a, u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
-  +hiw_h0: Iwo(ev, FixH0(a, u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +ht_h0: BTop(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
+  +hiw_h0: Iwo(ev, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))),
   st5: Step5R(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), ev, cl, bank, vs, st,
-    Bool.pick(Cd.Out, res, FixH0(a, u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r)),
-      FixM0(u, es, List.length(&2, Nt.Wd, vs), Cd.Ins.code(d_ins, 1n+List.length(&2, Nt.Wd, vs), r))), mc),
+    Bool.pick(Cd.Out, res, FixH0(a, u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)),
+      FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r))), mc),
   go_d_true: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc),
   go_false: GoFixFalse(nf, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, d)) ->
   ExecOut(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc):
@@ -2928,7 +2874,7 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
           TestRun(o, x, y, vs, st), Some{False{}}, test.run.eq(o, x, y, vs, st, xw, yw, Some{False{}}, evx, evy, ef)), at_t)
     case False{} 1n++p +ef st0 _ gfl:
       (+k_t, (+m_t, (+pc_t, (+kc_t, (+hk_t, (+s3_t, (hb_t, (hsi_t, at_t)))))))) = st0
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +q0 = Cd.Ins.code(d_ins, 1n+t, r)
       +m0 = FixM0(u, es, t, q0)
       +ht_m0 = K.le.trans(Ex.Out.top(m0), Ex.Out.top(FixH0(a, u, es, t, q0)), Env.top(ev), Is.oe.top(FixH0(a, u, es, t, q0), m0, fix.oe.h_m(a, u, es, t, q0)), ht_h0)
@@ -2940,13 +2886,13 @@ def exec.fix.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt
   +xw: Nt.Wd, +yw: Nt.Wd, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emt: {Nt.Test.run(o, xw, yw) == mt : Maybe<&2, Bool>},
   +evx: {ExpRun(x, vs, st) == Some{xw} : Maybe<&2, Nt.Wd>}, +evy: {ExpRun(y, vs, st) == Some{yw} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvy: {Nt.Exp.is_valid(y, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool}, +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d_true: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc),
   go_false: GoFixFalse(nf, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, d)) ->
   ExecOut(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc):
@@ -2955,7 +2901,7 @@ def exec.fix.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt
       out.wrong(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc,
         ins.run.fix.none(nf, o, x, y, a, u, es, d_ins, vs, st, ev, Nil{}, test.run.eq(o, x, y, vs, st, xw, yw, None{}, evx, evy, enone)))
     case Some{+res} +eres:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +q0 = Cd.Ins.code(d_ins, 1n+t, r)
       +m0 = FixM0(u, es, t, q0)
       +gm = FixGm(u, es, t, q0)
@@ -2975,13 +2921,13 @@ def exec.fix.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt
 def exec.fix.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emx: {ExpRun(x, vs, st) == mx : Maybe<&2, Nt.Wd>}, emy: {ExpRun(y, vs, st) == my : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hvy: {Nt.Exp.is_valid(y, List.length(&2, Nt.Wd, vs)) == True{} : Bool}, +hva: {Nt.Exp.is_valid(a, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, List.length(&2, Nt.Wd, vs), r)),
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvx: {Nt.Exp.is_valid(x, Nv.Wds.length(vs)) == True{} : Bool},
+  +hvy: {Nt.Exp.is_valid(y, Nv.Wds.length(vs)) == True{} : Bool}, +hva: {Nt.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_d_true: GoSnoc(nf, d_ins, r, ev, cl, bank, vs, mc),
   go_false: GoFixFalse(nf, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, d)) ->
   ExecOut(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), nf, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc):
@@ -3003,35 +2949,35 @@ def exec.fix.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Tes
 def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +f0: Nt.Fn, +ar: Nat, +body_f: Nt.Ins,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
-  eok: {Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)) == ok : Bool},
+  eok: {Nat.is_eq(ar, Nv.Wds.length(ws_args)) == ok : Bool},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +hfind: {Nt.Fun.find(Env.fs(ev), f) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_le: {Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc):
   match ok eok:
     case False{} ef:
       out.wrong(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc,
         K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.jump{f, es}, vs, st, ev, Nil{}),
-          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
-          Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_f), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_f), b => InsRun(p, b, ws_args, st, ev, Nil{})),
           Nt.Res.wrong{},
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, xs0)), b => InsRun(p, b, xs0, st, ev, Nil{}))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(xs0)), b => InsRun(p, b, xs0, st, ev, Nil{}))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
             Nt.Fun.find(Env.fs(ev), f), Some{Nt.Fun{f0, ar, body_f}}, hfind),
           Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => InsRun(p, b, ws_args, st, ev, Nil{})),
-            Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef)))
+            Nat.is_eq(ar, Nv.Wds.length(ws_args)), False{}, ef)))
     case True{} +et:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +sp0 = Cal.sp(cl)
-      +ear = K.eq.nat(ar, List.length(&2, Nt.Wd, ws_args), et)
+      +ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)
       with.prog_body(ev, Mch.m(mc), f, f0, ar, body_f,
         ExecOut(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc),
         lookup.prog_env(ev, Mch.m(mc), f, f0, ar, body_f, env_ok.pe(ev, cl, Mch.m(mc), d, eo), hfind),
@@ -3043,14 +2989,14 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
           +hev = exps_eval.ev(es, ws_args, vs, St.ws(st), St.gs_r(st), St.pg(st),
             Is.exps.runs.eval(es, vs, St.ws(st), St.gs_r(st), St.pg(st), ws_args, evws))
           +ab = args.bounds(ev, ar, body_f, ws_args, ear, hlt_ar, htop_f)
-          +hlen_ws = le2.fst(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, ab)
-          +hlim_ws = le2.snd(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, ab)
+          +hlen_ws = le2.fst(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, ab)
+          +hlim_ws = le2.snd(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, ab)
           +jo0 = Is.jump.put5(es, ws_args, Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, Nil{}, Cal.saved(cl), bank,
             Cd.Word32.fn{f}, t, r, Mch.cfg(mc), Mch.m(mc), pc, kc, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev), t,
             env_ok.top1(ev, cl, Mch.m(mc), d, eo), K.le.refl(t), hvs_top, htop_o, hlen_ws, hlim_ws, env_ok.hsp(ev, cl, Mch.m(mc), d, eo),
             env_ok.bools(ev), env_ok.inj(ev, cl, Mch.m(mc), d, eo), hves, hev, hiw, hsi, Unit{}, hb, at)
-          jo : Is.JumpOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), ws_args, Cal.saved(cl), bank, at_f, Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)) =
-            (%number.fn.eq(Env.n(ev), f, at_f, hpl_f) : Is.JumpOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), ws_args, Cal.saved(cl), bank, _, Mch.cfg(mc), Mch.m(mc), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev)); jo0)
+          jo : Is.JumpOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), ws_args, Cal.saved(cl), bank, at_f, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
+            (%number.fn.eq(Env.n(ev), f, at_f, hpl_f) : Is.JumpOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), ws_args, Cal.saved(cl), bank, _, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)); jo0)
           with.jump5(Ct.Exps.budget(es), ev, cl, bank, ws_args, st, at_f, mc,
             ExecOut(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc), jo,
             +k1 => +m1 => +hge1 => +hk1 => +s3_1 => hsi_1 => at_1 =>
@@ -3064,61 +3010,61 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
                 Ct.le.add(Ct.Exps.budget(es), Ct.Exps.budget(es), InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), K.le.refl(Ct.Exps.budget(es)), fn.bound.find(p, Env.fs(ev), f, f0, ar, body_f, hfind)),
                 hk1, s3_1, Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p)),
                 +oks => K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.jump{f, es}, vs, st, ev, oks),
-                  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, ws_args)), b => InsRun(p, b, ws_args, st, ev, oks)),
-                  Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_f), b => InsRun(p, b, ws_args, st, ev, oks)),
+                  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(ws_args)), b => InsRun(p, b, ws_args, st, ev, oks)),
+                  Nt.Res.code(Nt.Fun.code.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_f), b => InsRun(p, b, ws_args, st, ev, oks)),
                   InsRun(p, body_f, ws_args, st, ev, oks),
-                  Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, xs0)), b => InsRun(p, b, xs0, st, ev, oks))),
+                  Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(xs0)), b => InsRun(p, b, xs0, st, ev, oks))),
                     ExpsRun(es, vs, st), Some{ws_args}, evws),
-                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => InsRun(p, b, ws_args, st, ev, oks)),
+                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => InsRun(p, b, ws_args, st, ev, oks)),
                     Nt.Fun.find(Env.fs(ev), f), Some{Nt.Fun{f0, ar, body_f}}, hfind),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => InsRun(p, b, ws_args, st, ev, oks)),
-                    Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), True{}, et)),
-                go_callee(ws_args)(f)(body_f)(at_f)(k1)(m1)(ProgBodyKc(ev, body_f, List.length(&2, Nt.Wd, ws_args), at_f))(eo1)(
+                    Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
+                go_callee(ws_args)(f)(body_f)(at_f)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo1)(
                   prog_body.code_ok(ev, Mch.m(mc), m1, f, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))))
 
 def exec.jump.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emf: {Nt.Fun.find(Env.fs(ev), f) == mf : Maybe<&2, Nt.Fun>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_le: {Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc):
   match mf emf:
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc,
         Equal.trans(Nt.Res, InsRun(1n+p, Nt.Ins.jump{f, es}, vs, st, ev, Nil{}),
-          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
           Nt.Res.wrong{},
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, xs0)), b => InsRun(p, b, xs0, st, ev, Nil{}))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(xs0)), b => InsRun(p, b, xs0, st, ev, Nil{}))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, Nv.Wds.length(ws_args)), b => InsRun(p, b, ws_args, st, ev, Nil{})),
             Nt.Fun.find(Env.fs(ev), f), None{}, enone)))
     case Some{Nt.Fun{+f0, +ar, +body_f}} hfind:
-      exec.jump.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, f, es, r, ws_args, f0, ar, body_f,
+      exec.jump.arity(Nat.is_eq(ar, Nv.Wds.length(ws_args)), p, f, es, r, ws_args, f0, ar, body_f,
         ev, cl, bank, vs, st, mc, pc, kc, d, {==}, evws, hfind, eo, hvs_top, htop_o, hves, hd_le, hiw, hsi, hb, at, go_callee)
 
 def exec.jump.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hd_le: {Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.jump{f, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc):
   match mws emws:
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc,
-        Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), List.length(&2, Nt.Wd, xs0)), b => InsRun(p, b, xs0, st, ev, Nil{}))),
+        Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(Env.fs(ev), f), Nv.Wds.length(xs0)), b => InsRun(p, b, xs0, st, ev, Nil{}))),
           ExpsRun(es, vs, st), None{}, enone))
     case Some{+ws_args} evws:
       exec.jump.find(Nt.Fun.find(Env.fs(ev), f), p, f, es, r, ws_args, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3131,39 +3077,39 @@ def goto.run.eq(+p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +vs: List<&2, Nt.Wd>
   eve: {ExpRun(e, vs, st) == Some{wg} : Maybe<&2, Nt.Wd>},
   efn: {Nt.Wd.fn(wg) == Some{g} : Maybe<&2, Nt.Fn>}) ->
   {InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, oks) ==
-   Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks)) : Nt.Res}:
+   Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks)) : Nt.Res}:
   K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, oks),
-    Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks))),
-    Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(wg)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
-    Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
-    Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, xs0), b => InsRun(p, b, xs0, st, ev, oks)))),
+    Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks))),
+    Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(wg)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
+    Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
+    Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(xs0), b => InsRun(p, b, xs0, st, ev, oks)))),
       ExpsRun(es, vs, st), Some{ws_args}, evws),
-    Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks))),
+    Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks))),
       ExpRun(e, vs, st), Some{wg}, eve),
-    Equal.cong(Maybe<&2, Nt.Fn>, Nt.Res, z => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), z), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
+    Equal.cong(Maybe<&2, Nt.Fn>, Nt.Res, z => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), z), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
       Nt.Wd.fn(wg), Some{g}, efn))
 
 def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +wg: Nt.Wd, +g: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body_g: Nt.Ins,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
-  eok: {Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)) == ok : Bool},
+  eok: {Nat.is_eq(ar, Nv.Wds.length(ws_args)) == ok : Bool},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eve: {ExpRun(e, vs, st) == Some{wg} : Maybe<&2, Nt.Wd>}, +efn: {Nt.Wd.fn(wg) == Some{g} : Maybe<&2, Nt.Fn>},
   +hfind: {Nt.Fun.find(Env.fs(ev), g) == Some{Nt.Fun{f0, ar, body_g}} : Maybe<&2, Nt.Fun>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc):
   match ok eok:
     case False{} +ef:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +b1 = Nat.add(Ex.Exp.budget(e), Ct.Exps.budget(es))
       +_tu38 = Is.exps.runs.eval(es, vs, St.ws(st), St.gs_r(st), St.pg(st), ws_args, evws)
       +elen_ws = exps_eval.len(es, ws_args, vs, St.ws(st), St.gs_r(st), St.pg(st), _tu38)
@@ -3175,20 +3121,20 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
           +_tu39 = any_takes.prog_env(ev, Mch.m(mc), List.length(&2, Nt.Exp, es), env_ok.pe(ev, cl, Mch.m(mc), d, eo), hany)
           +hlt_es = any_takes.lt(ev, List.length(&2, Nt.Exp, es), _tu39)
           +hle_es = any_takes.le(ev, List.length(&2, Nt.Exp, es), _tu39)
-          +hlen_ws : Li.Le(List.length(&2, Nt.Wd, ws_args), Env.top(ev)) =
-            (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws_args), List.length(&2, Nt.Exp, es), elen_ws) : Li.Le(_, Env.top(ev)); hle_es)
-          +hlim_ws : Li.Le(List.length(&2, Nt.Wd, ws_args), 32768n) =
-            (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws_args), List.length(&2, Nt.Exp, es), elen_ws) : Li.Le(_, 32768n);
+          +hlen_ws : Li.Le(Nv.Wds.length(ws_args), Env.top(ev)) =
+            (%Equal.sym(Nat, Nv.Wds.length(ws_args), List.length(&2, Nt.Exp, es), elen_ws) : Li.Le(_, Env.top(ev)); hle_es)
+          +hlim_ws : Li.Le(Nv.Wds.length(ws_args), 32768n) =
+            (%Equal.sym(Nat, Nv.Wds.length(ws_args), List.length(&2, Nt.Exp, es), elen_ws) : Li.Le(_, 32768n);
              Li.le([List.length(&2, Nt.Exp, es)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{32768n}}], Li.E.v{0n}, Li.E.k{32768n}, (K.lt.le(List.length(&2, Nt.Exp, es), 32768n, hlt_es), Unit{}), {==}))
           +hne_es : {Nat.is_eq(ar, List.length(&2, Nt.Exp, es)) == False{} : Bool} = (%elen_ws : {Nat.is_eq(ar, _) == False{} : Bool}; ef)
           +et = K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, Nil{}),
-            Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
-            Nt.Res.goto.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_g, b => InsRun(p, b, ws_args, st, ev, Nil{})),
+            Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+            Nt.Res.goto.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_g, b => InsRun(p, b, ws_args, st, ev, Nil{})),
             Nt.Res.trap{}, goto.run.eq(p, e, es, vs, st, ev, Nil{}, ws_args, wg, g, evws, eve, efn),
-            Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+            Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
               Nt.Fun.find(Env.fs(ev), g), Some{Nt.Fun{f0, ar, body_g}}, hfind),
             Equal.cong(Bool, Nt.Res, k => Nt.Res.goto.if(k, body_g, b => InsRun(p, b, ws_args, st, ev, Nil{})),
-              Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef))
+              Nat.is_eq(ar, Nv.Wds.length(ws_args)), False{}, ef))
           out.trap(b1, InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc,
             K.le.add(b1, FnBound(p, Env.fs(ev))), et,
             Is.goto.put.wrong5(es, ws_args, Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, Nil{}, Cal.saved(cl), bank,
@@ -3199,13 +3145,13 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
               +lo => +hi => hre => wd.fn.elo(wg, Env.n(ev), g, at_g, efn, hpl_g, lo, hi, hre),
               hfat_g, u32.ne.of_nat_ne(ar, List.length(&2, Nt.Exp, es), hlt_ar, hlt_es, hne_es), hiw, hsi, Unit{}, hb, at)))
     case True{} +et:
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +sp0 = Cal.sp(cl)
       +b1 = Nat.add(Ex.Exp.budget(e), Ct.Exps.budget(es))
       +_tu38 = Is.exps.runs.eval(es, vs, St.ws(st), St.gs_r(st), St.pg(st), ws_args, evws)
       +elen_ws = exps_eval.len(es, ws_args, vs, St.ws(st), St.gs_r(st), St.pg(st), _tu38)
       +hev = exps_eval.ev(es, ws_args, vs, St.ws(st), St.gs_r(st), St.pg(st), _tu38)
-      +ear = K.eq.nat(ar, List.length(&2, Nt.Wd, ws_args), et)
+      +ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)
       with.prog_body(ev, Mch.m(mc), g, f0, ar, body_g,
         ExecOut(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc),
         lookup.prog_env(ev, Mch.m(mc), g, f0, ar, body_g, env_ok.pe(ev, cl, Mch.m(mc), d, eo), hfind),
@@ -3214,10 +3160,10 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
             Li.le([Nt.Fn.depth(g, Env.ds(ev)), d, sp0],
               [Li.Two{Li.E.v{0n}, Li.E.k{14n}}, Li.Two{Li.E.k{14n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}, Li.E.k{15n}}],
               Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}, Li.E.k{15n}, (fn.depth.le14(g, Env.ds(ev)), (hd14, (env_ok.hd_sp(ev, cl, Mch.m(mc), d, eo), Unit{}))), {==})
-          +ear_es = Equal.trans(Nat, ar, List.length(&2, Nt.Wd, ws_args), List.length(&2, Nt.Exp, es), ear, elen_ws)
+          +ear_es = Equal.trans(Nat, ar, Nv.Wds.length(ws_args), List.length(&2, Nt.Exp, es), ear, elen_ws)
           +_tu40 = args.bounds(ev, ar, body_g, ws_args, ear, hlt_ar, htop_g)
-          +hlen_ws = le2.fst(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, _tu40)
-          +hlim_ws = le2.snd(List.length(&2, Nt.Wd, ws_args), Env.top(ev), List.length(&2, Nt.Wd, ws_args), 32768n, _tu40)
+          +hlen_ws = le2.fst(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, _tu40)
+          +hlim_ws = le2.snd(Nv.Wds.length(ws_args), Env.top(ev), Nv.Wds.length(ws_args), 32768n, _tu40)
           +hfat_es : F.At(Mch.m(mc), 3, at_g, U32.from_nat(List.length(&2, Nt.Exp, es))) = (%ear_es : F.At(Mch.m(mc), 3, at_g, U32.from_nat(_)); hfat_g)
           with.jump5(b1, ev, cl, bank, ws_args, st, at_g, mc,
             ExecOut(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc),
@@ -3238,14 +3184,14 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
                 Ct.le.add(b1, b1, InsBound(p, body_g, Env.fs(ev)), FnBound(p, Env.fs(ev)), K.le.refl(b1), fn.bound.find(p, Env.fs(ev), g, f0, ar, body_g, hfind)),
                 hk1, s3_1, Ct.le.add(1n, k1, p, p, hge1, K.le.refl(p)),
                 +oks => K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, oks),
-                  Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
-                  Nt.Res.goto.if(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), body_g, b => InsRun(p, b, ws_args, st, ev, oks)),
+                  Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
+                  Nt.Res.goto.if(Nat.is_eq(ar, Nv.Wds.length(ws_args)), body_g, b => InsRun(p, b, ws_args, st, ev, oks)),
                   InsRun(p, body_g, ws_args, st, ev, oks), goto.run.eq(p, e, es, vs, st, ev, oks, ws_args, wg, g, evws, eve, efn),
-                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
+                  Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, oks)),
                     Nt.Fun.find(Env.fs(ev), g), Some{Nt.Fun{f0, ar, body_g}}, hfind),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.goto.if(k, body_g, b => InsRun(p, b, ws_args, st, ev, oks)),
-                    Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), True{}, et)),
-                go_callee(ws_args)(g)(body_g)(at_g)(k1)(m1)(ProgBodyKc(ev, body_g, List.length(&2, Nt.Wd, ws_args), at_g))(eo1)(
+                    Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
+                go_callee(ws_args)(g)(body_g)(at_g)(k1)(m1)(ProgBodyKc(body_g, Nv.Wds.length(ws_args), at_g))(eo1)(
                   prog_body.code_ok(ev, Mch.m(mc), m1, g, ar, body_g, at_g, ws_args, s3_1, ear, hvi_g, htop_g, hiw_g, hb_g))(hsi_1)(at_1))))
 
 def exec.goto.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd.Out,
@@ -3254,27 +3200,27 @@ def exec.goto.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.
   emf: {Nt.Fun.find(Env.fs(ev), g) == mf : Maybe<&2, Nt.Fun>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eve: {ExpRun(e, vs, st) == Some{wg} : Maybe<&2, Nt.Wd>}, +efn: {Nt.Wd.fn(wg) == Some{g} : Maybe<&2, Nt.Fn>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc):
   match mf emf:
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc,
         Equal.trans(Nt.Res, InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, Nil{}),
-          Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Nt.Res.goto(Nt.Fun.find(Env.fs(ev), g), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
           Nt.Res.wrong{}, goto.run.eq(p, e, es, vs, st, ev, Nil{}, ws_args, wg, g, evws, eve, efn),
-          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
             Nt.Fun.find(Env.fs(ev), g), None{}, enone)))
     case Some{Nt.Fun{+f0, +ar, +body_g}} hfind:
-      exec.goto.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, e, es, r, ws_args, wg, g, f0, ar, body_g,
+      exec.goto.arity(Nat.is_eq(ar, Nv.Wds.length(ws_args)), p, e, es, r, ws_args, wg, g, f0, ar, body_g,
         ev, cl, bank, vs, st, mc, pc, kc, d, {==}, evws, eve, efn, hfind, eo, hvs_top, htop_o, hve, hves, hany, hd14, hiw, hsi, hb, at, go_callee)
 
 def exec.goto.fn(mg: Maybe<&2, Nt.Fn>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd.Out,
@@ -3282,29 +3228,29 @@ def exec.goto.fn(mg: Maybe<&2, Nt.Fn>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp
   emg: {Nt.Wd.fn(wg) == mg : Maybe<&2, Nt.Fn>},
   +evws: {ExpsRun(es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eve: {ExpRun(e, vs, st) == Some{wg} : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc):
   match mg emg:
     case None{} enone:
       out.wrong(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc,
         K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, Nil{}),
-          Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
-          Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(wg)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
+          Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(wg)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
           Nt.Res.wrong{},
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, xs0), b => InsRun(p, b, xs0, st, ev, Nil{})))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(xs0), b => InsRun(p, b, xs0, st, ev, Nil{})))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
+          Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
             ExpRun(e, vs, st), Some{wg}, eve),
-          Equal.cong(Maybe<&2, Nt.Fn>, Nt.Res, z => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), z), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
+          Equal.cong(Maybe<&2, Nt.Fn>, Nt.Res, z => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), z), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{})),
             Nt.Wd.fn(wg), None{}, enone)))
     case Some{+g} efn:
       exec.goto.find(Nt.Fun.find(Env.fs(ev), g), p, e, es, r, ws_args, wg, g, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3313,30 +3259,30 @@ def exec.goto.fn(mg: Maybe<&2, Nt.Fn>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp
 def exec.goto.of(mws: Maybe<&2, List<&2, Nt.Wd>>, me: Maybe<&2, Nt.Wd>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
   emws: {ExpsRun(es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>}, eme: {ExpRun(e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), Env.top(ev)),
-  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
-  +hve: {Nt.Exp.is_valid(e, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
-  +hves: {Nt.Exp.all_valid(es, List.length(&2, Nt.Wd, vs)) == True{} : Bool},
+  +eo: EnvOk(ev, cl, Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Env.top(ev)),
+  +htop_o: BTop(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
+  +hve: {Nt.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
+  +hves: {Nt.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
   +hany: {Nt.Fun.any_takes(Env.fs(ev), List.length(&2, Nt.Exp, es)) == True{} : Bool},
   +hd14: {Nat.is_le(Nt.Call.limit(), d) == True{} : Bool},
-  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r)),
+  +hiw: Iwo(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r)),
   +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
-  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, List.length(&2, Nt.Wd, vs), r), Mch.m(mc), pc, kc),
+  hb: Blk(ev, Cd.Ins.code(Nt.Ins.goto{e, es}, Nv.Wds.length(vs), r), Mch.m(mc), pc, kc),
   at: AtF(ev, cl, bank, mc, pc), go_callee: GoTail(p, ev, cl, bank, st, mc)) ->
   ExecOut(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc):
   match mws me emws eme:
     case None{} _ enone _:
       out.wrong(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc,
-        Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, xs0), b => InsRun(p, b, xs0, st, ev, Nil{})))),
+        Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(xs0), b => InsRun(p, b, xs0, st, ev, Nil{})))),
           ExpsRun(es, vs, st), None{}, enone))
     case Some{+ws_args} None{} evws enone:
       out.wrong(InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.goto{e, es}, vs, st, mc,
         Equal.trans(Nt.Res, InsRun(1n+p, Nt.Ins.goto{e, es}, vs, st, ev, Nil{}),
-          Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
+          Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
           Nt.Res.wrong{},
-          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, xs0), b => InsRun(p, b, xs0, st, ev, Nil{})))),
+          Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(ExpRun(e, vs, st), x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(xs0), b => InsRun(p, b, xs0, st, ev, Nil{})))),
             ExpsRun(es, vs, st), Some{ws_args}, evws),
-          Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
+          Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(Env.fs(ev), Nt.Wd.fn(x0)), Nv.Wds.length(ws_args), b => InsRun(p, b, ws_args, st, ev, Nil{}))),
             ExpRun(e, vs, st), None{}, enone)))
     case Some{+ws_args} Some{+wg} evws eve:
       exec.goto.fn(Nt.Wd.fn(wg), p, e, es, r, ws_args, wg, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3353,7 +3299,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
   match nf c co:
     case +nf0 Nt.Ins.let{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.let.of(ExpRun(e, vs, st), nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3363,7 +3309,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), code_ok.snoc(ev, d_ins, r, vs, w, m1, pc1, kc1, d, hvd, pc0), hsi1, at1))
     case +nf0 Nt.Ins.if{+o, +x, +y, +h_ins, +m_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), Nt.Ins.is_valid(m_ins, t, fs, Env.ds(ev), d), hvi0)
       +hvm = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), Nt.Ins.is_valid(m_ins, t, fs, Env.ds(ev), d), hvi0)
       +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t), Nt.Ins.is_valid(h_ins, t, fs, Env.ds(ev), d), v1)
@@ -3382,7 +3328,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), (hvm, (hvs_top, po)), hsi1, at1))
     case +nf0 Nt.Ins.cell{+ct, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +hves = K.and.l(Nt.Exp.all_valid(es, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.all_valid(es, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.cell.of(ExpsRun(es, vs, st), nf0, ct, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3392,7 +3338,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), code_ok.snoc(ev, d_ins, r, vs, w, m1, pc1, kc1, d, hvd, pc0), hsi1, at1))
     case +nf0 Nt.Ins.store{+a, +i, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hva = K.and.l(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(e, t), v1)
@@ -3404,7 +3350,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), (hvd, (hvs_top, po)), hsi1, at1))
     case +nf0 Nt.Ins.set{+i, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hi8 = K.lt.le(i, 8n, K.and.l(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, t), v1))
@@ -3416,7 +3362,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), (hvd, (hvs_top, po)), hsi1, at1))
     case +nf0 Nt.Ins.put{+a, +x, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +v2 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(x, t), Nt.Exp.is_valid(e, t), v1)
@@ -3430,7 +3376,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), (hvd, (hvs_top, po)), hsi1, at1))
     case +nf0 Nt.Ins.grow{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.grow.of(False{}, nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3440,7 +3386,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), code_ok.snoc(ev, d_ins, r, vs, w, m1, pc1, kc1, d, hvd, pc0), hsi1, at1))
     case +nf0 Nt.Ins.flat_get{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.flat_get.of(nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3450,7 +3396,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), code_ok.snoc(ev, d_ins, r, vs, w, m1, pc1, kc1, d, hvd, pc0), hsi1, at1))
     case +nf0 Nt.Ins.flat_set{+a, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(a, t) && Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, t, fs, Env.ds(ev), d), hvi0)
       +hva = K.and.l(Nt.Exp.is_valid(a, t), Nt.Exp.is_valid(e, t), v1)
@@ -3462,7 +3408,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             env_ok.same3(ev, cl, Mch.m(mc), m1, d, s3, eo), (hvd, (hvs_top, po)), hsi1, at1))
     case +nf0 Nt.Ins.flat_grow{+e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +hve = K.and.l(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.is_valid(e, t), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       exec.grow.of(True{}, nf0, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
@@ -3479,7 +3425,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       out.more.at(InsBound(0n, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 0n, ev, cl, bank, Nt.Ins.call{u, es, d_ins}, vs, st, mc, 0n, Mch.m(mc), pc, {==}, {==}, at)
     case 1n++p Nt.Ins.call{+u, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hves = K.and.l(Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
@@ -3488,7 +3434,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       exec.call.of(ExpsRun(es, vs, st), p, u, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hd_lt, hiw0, hsi, hb0, at,
         +ws_args => +body_f => +at_f => +pc_c => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
-          exec.ins(p, body_f, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
+          exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
             Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo1, co1, hsi_1, at_1),
         +w_out => +st2 => +k1 => +k2 => +m2 => +pc_c => +kc_a => +gs2 => +s3 => pc0 => hsi2 => at2 =>
           exec.ins(1n+p, d_ins, r, ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2),
@@ -3496,7 +3442,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
             code_ok.snoc(ev, d_ins, r, vs, w_out, m2, U32.add(pc_c, 4), kc_a, d, hvd, pc0), hsi2, at2))
     case 0n Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
@@ -3513,10 +3459,10 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
           exec.ins(0n, d_ins, r, ev, cl, bank, Nt.Wds.snoc(vs, wa), st2, Mch.step(mc, ev, k_all, m_d, gs1), pc_d, kc_d, d,
             env_ok.same3(ev, cl, Mch.m(mc), m_d, d, s3, eo), code_ok.snoc(ev, d_ins, r, vs, wa, m_d, pc_d, kc_d, d, hvd, pc0), hsi_d, at_d),
         +p0 => eq => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
-          zero.succ(ExecOut(InsBound(1n+p0, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, fs), 1n+p0, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc), p0, eq))
+          K.zero.succ(ExecOut(InsBound(1n+p0, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, fs), 1n+p0, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc), p0, eq))
     case 1n++p Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +hvd = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), Nt.Ins.is_valid(d_ins, 1n+t, fs, Env.ds(ev), d), hvi0)
       +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, t) && Nt.Exp.is_valid(y, t) && Nt.Exp.is_valid(a, t) && Nt.Exp.all_valid(es, t), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, Env.ds(ev), d), v1)
@@ -3545,7 +3491,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
           exec.fix.false.exps(ExpsRun(es, vs, st), p, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, k_t, m_t, pc_t, kc_t, d,
             {==}, hk_t, s3_t, ef_st, eo_t, hvs_top, hves, hd_lt, ht_m0, hiw_m0, hsi_t, hb_t, at_t,
             +ws_args => +body_f => +at_f => +pc_c => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
-              exec.ins(p, body_f, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
+              exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
                 Mch.step0(Mch.step0(mc, ev, k_t, m_t), ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo1, co1, hsi_1, at_1),
             +w_out => +st2 => +k1 => +k2 => +k3 => +m3 => +pc3 => +kc3 => +gs2 => +s3 => pc0 => hsi3 => at3 =>
               exec.ins(1n+p, d_ins, r, ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2,
@@ -3556,20 +3502,20 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       out.more.at(InsBound(0n, Nt.Ins.jump{f, es}, Env.fs(ev)), 0n, ev, cl, bank, Nt.Ins.jump{f, es}, vs, st, mc, 0n, Mch.m(mc), pc, {==}, {==}, at)
     case 1n++p Nt.Ins.jump{+f, +es} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Exp.all_valid(es, t) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d), hvi0)
       +hd_le = K.and.r(Nt.Exp.all_valid(es, t) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, Env.ds(ev)), d), hvi0)
       +hves = K.and.l(Nt.Exp.all_valid(es, t), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), v1)
       exec.jump.of(ExpsRun(es, vs, st), p, f, es, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hd_le, hiw0, hsi, hb0, at,
         +ws_args => +g => +body_f => +at_f => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
-          exec.ins(p, body_f, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ev, cl, Bool.not(bank), ws_args, st,
+          exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, cl, Bool.not(bank), ws_args, st,
             Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(g, Env.ds(ev)), eo1, co1, hsi_1, at_1))
     case 0n Nt.Ins.goto{+e, +es} Tuple{_, Tuple{_, Tuple{_, Tuple{_, _}}}}:
       out.more.at(InsBound(0n, Nt.Ins.goto{e, es}, Env.fs(ev)), 0n, ev, cl, bank, Nt.Ins.goto{e, es}, vs, st, mc, 0n, Mch.m(mc), pc, {==}, {==}, at)
     case 1n++p Nt.Ins.goto{+e, +es} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
       +fs = Env.fs(ev)
-      +t = List.length(&2, Nt.Wd, vs)
+      +t = Nv.Wds.length(vs)
       +v1 = K.and.l(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t) && Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Call.limit(), d), hvi0)
       +hd14 = K.and.r(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t) && Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Call.limit(), d), hvi0)
       +v2 = K.and.l(Nt.Exp.is_valid(e, t) && Nt.Exp.all_valid(es, t), Nt.Fun.any_takes(fs, List.length(&2, Nt.Exp, es)), v1)
@@ -3579,7 +3525,7 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       exec.goto.of(ExpsRun(es, vs, st), ExpRun(e, vs, st), p, e, es, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, {==}, eo, hvs_top, htop0, hve, hves, hany, hd14, hiw0, hsi, hb0, at,
         +ws_args => +g => +body_g => +at_g => +k1 => +m1 => +kc_g => eo1 => co1 => hsi_1 => at_1 =>
-          exec.ins(p, body_g, Cd.Out{0, List.length(&2, Nt.Wd, ws_args), Nil{}}, ev, cl, Bool.not(bank), ws_args, st,
+          exec.ins(p, body_g, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, cl, Bool.not(bank), ws_args, st,
             Mch.step0(mc, ev, k1, m1), U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev)), eo1, co1, hsi_1, at_1))
 
 # Top-Level Entry Point (`exec.fn` matching `Ss.ExecFn`)
@@ -3595,8 +3541,8 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
     +cl : Cal = Cal{bank, pc_call, vs_caller, Nil{}}
     +st : St = St{ws, gs_r, pg}
     +mc : Mch = Mch{cfg, m, gs}
-    +ar = List.length(&2, Nt.Wd, vs_args)
-    +etwo = Is.two.eq(top, prog_env.fits24(ev, m, henv))
+    +ar = Nv.Wds.length(vs_args)
+    +etwo = Is.two.eq(top)
     +hsi : SI(ev, cl, False{}, vs_args, st, m) =
       (%etwo : Ss.StateInv(Env.n(ev), top, _, ws, gs_r, pg, U32.to_nat(most), vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most); hsi0)
     hat : AtF(ev, cl, False{}, mc, U32.add(at_f, 1)) =
@@ -3607,9 +3553,9 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
       +at_f2 => +hpl2 => _ => +hvi => +htop_f => +hiw_f => _ => +hb_f2 =>
         +eat = place.at.unique(Env.n(ev), Nt.Fn.rt{u}, at_f2, at_f, hpl2, hpl)
         +out_f = Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})
-        +kc_f = ProgBodyKc(ev, body, ar, at_f)
+        +kc_f = ProgBodyKc(body, ar, at_f)
         +hb_f : Blk(ev, out_f, m, U32.add(at_f, 1), kc_f) =
-          (%eat : Blk(ev, out_f, m, U32.add(_, 1), ProgBodyKc(ev, body, ar, _)); hb_f2)
+          (%eat : Blk(ev, out_f, m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb_f2)
         +hvs_top = K.le.trans(ar, Ex.Out.top(out_f), top, Is.out.top.ins_code.ge(body, ar, Cd.Out{0, ar, Nil{}}), htop_f)
         +hd_sp : Li.Le(Nat.add(Nt.Fn.depth(Nt.Fn.rt{u}, ds), 1n), 15n) =
           Li.le([Nt.Fn.depth(Nt.Fn.rt{u}, ds)], [Li.Two{Li.E.v{0n}, Li.E.k{14n}}], Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.k{15n}, (fn.depth.le14(Nt.Fn.rt{u}, ds), Unit{}), {==})

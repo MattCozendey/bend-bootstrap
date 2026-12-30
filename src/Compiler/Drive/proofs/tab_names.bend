@@ -580,7 +580,7 @@ def imm.den(clo: Bool, +E: D.Env, +u: Fl.Val, +y: Cd.Val, h: R.Imm.is(clo, E, u,
     case True{}: h
     case False{}: V.val.imm(E, u, y, h)
 
-def imm.one(+v: Fl.Val, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +y: Cd.Val, h: R.Is(D.Imm.den(R.Cx.defs(x), v), y), t: R.True(Fl.Val.is_term(v))) -> At(Fl.Atom.imm{v}, x, env, y):
+def imm.one(+v: Fl.Val, +x: R.Cx, -env: Fl.Val, +y: Cd.Val, h: R.Is(D.Imm.den(R.Cx.defs(x), v), y), t: R.True(Fl.Val.is_term(v))) -> At(Fl.Atom.imm{v}, x, env, y):
   +d = {V.val.imm(R.Cx.env(x), v, y, h) : R.Is(D.Val.den(R.Cx.env(x), v), y)}
   (v, ({==}, (d, (%V.val.term(R.Cx.env(x), v, y, d) : R.True(_); t))))
 
@@ -589,7 +589,7 @@ def look.imm(b: Bool, v: Fl.Val, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: Cd.Val
     case True{}:
       Fv.val.at.f(11n, Dr.Got, v, u => Dr.Look.atom(Dr.Look.imm{u}), u => Dr.Got.ok{[Fl.Atom.imm{u}]},
         u => g => R.True(Fl.Val.is_term(u)) -> R.Is(D.Imm.den(R.Cx.defs(x), u), y) -> One(g, x, env, r, y),
-        u => t0 => h0 => imm.one(u, x, env, r, y, h0, t0),
+        u => t0 => h0 => imm.one(u, x, env, y, h0, t0),
         {==},
         t0 => _ => K.ff(Unit, t0))(e, h)
     case False{}:

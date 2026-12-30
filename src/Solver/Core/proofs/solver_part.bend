@@ -17,6 +17,7 @@ import ./solver_reach.bend as Re
 import ./solver_rest.bend as R
 import ./solver_shelf.bend as Sf
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The part that the solver takes for some names
 # =============================================
@@ -79,25 +80,25 @@ def book_is(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Na
 # the four facts of a part
 # ------------------------
 
-def closed(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names()) -> {Cl.Defs.closed(D.Defs.keep(ds, C(x, ks)), V.Marks.of(C(x, ks)), H.Known(ds)) == True{} : Bool}:
-  %Equal.sym(Ctx.Defs(), D.Defs.keep(ds, C(x, ks)), D.Defs.keep(ds, R.Of(ds, ks)), keep_is(x, ds, sf, ks)) : {Cl.Defs.closed(_, V.Marks.of(C(x, ks)), H.Known(ds)) == True{} : Bool}
+def closed(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names()) -> Bo.True(Cl.Defs.closed(D.Defs.keep(ds, C(x, ks)), V.Marks.of(C(x, ks)), H.Known(ds))):
+  %Equal.sym(Ctx.Defs(), D.Defs.keep(ds, C(x, ks)), D.Defs.keep(ds, R.Of(ds, ks)), keep_is(x, ds, sf, ks)) : Bo.True(Cl.Defs.closed(_, V.Marks.of(C(x, ks)), H.Known(ds)))
   Re.all_more(D.Defs.keep(ds, R.Of(ds, ks)), R.Of(ds, ks), C(x, ks), ds, Pa.cover_sub(R.Of(ds, ks), C(x, ks), Sl.Defs.names(ds), more(x, ds, sf, ks)), R.names_closed(ds, ks))
 
-def asked(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names(), +k: List<&2, Word(8n)>, +h: {Th.Names.has(ks, k) == True{} : Bool}, +hd: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Th.Names.has(C(x, ks), k) == True{} : Bool}:
+def asked(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names(), +k: Ctx.Name(), +h: Bo.True(Th.Names.has(ks, k)), +hd: Bo.True(Th.Names.has(Sl.Defs.names(ds), k))) -> Bo.True(Th.Names.has(C(x, ks), k)):
   O.has_in(R.Of(ds, ks), C(x, ks), k, more(x, ds, sf, ks), R.names_asked(ds, ks, k, h, hd))
 
 def known(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names()) -> O.In(C(x, ks), Sl.Defs.names(ds)):
   Re.in_two(C(x, ks), R.Of(ds, ks), Sl.Defs.names(ds), less(x, ds, sf, ks), Pa.names_known(ds, ks))
 
 # the part is in each closed list that has the asked names of the book
-def least(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names(), +r: Ctx.Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(C(x, ks), r):
+def least(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names(), +r: Ctx.Names(), +hc: Bo.True(Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds))), +cv: Bo.True(R.Cover(ks, r, Sl.Defs.names(ds)))) -> O.In(C(x, ks), r):
   Re.in_two(C(x, ks), R.Of(ds, ks), r, less(x, ds, sf, ks), Pa.closed_less(ds, ks, r, hc, cv))
 
 # so the part of names of a part is in that part
 def inner(+x: Sh.Shelf, +ds: Ctx.Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Ctx.Names(), +all: Ctx.Names(), +h: O.In(ks, C(x, all))) -> O.In(C(x, ks), C(x, all)):
   least(x, ds, sf, ks, C(x, all), closed(x, ds, sf, all), Pa.cover_sub(ks, C(x, all), Sl.Defs.names(ds), h))
 
-def keep_names_if(b: Bool, +n: List<&2, Word(8n)>, -T: Bk.Term, -v: Bk.Term, -o: Bool, +kept: Ctx.Defs(), +r: Ctx.Names(), e: {Th.Names.has(r, n) == b : Bool}, ih: O.In(Sl.Defs.names(kept), r)) -> O.In(Sl.Defs.names(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, kept)), r):
+def keep_names_if(b: Bool, +n: Ctx.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +kept: Ctx.Defs(), +r: Ctx.Names(), e: {Th.Names.has(r, n) == b : Bool}, ih: O.In(Sl.Defs.names(kept), r)) -> O.In(Sl.Defs.names(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, kept)), r):
   match b:
     case True{}:
       K.and.i(Th.Names.has(r, n), Th.Names.within(Sl.Defs.names(kept), r), e, ih)

@@ -25,6 +25,8 @@ import ./check_motive.bend as Mo
 import ./check_infer.bend as In
 import ./check_next.bend as Nx
 import ./check_go.bend as Go
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # A job with no step left
 # =======================
@@ -90,12 +92,12 @@ def then(-c: St.Ctx, -p: Nat, ih: Ih(c, p), -w: Mg.Rows, -m: St.M, -j: Ch.Job, -
 
 # a type is asked: T0 of the soft facts s
 def ask_type(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, px: B.CxIs(c, w, cx, cs, xs), pt: St.Is(c, w, t, T0), cv: Su.Covers(T0, xs), so: St.May<m, J.Soft<c, cs, J.At(T0, xs), Bk.Term.Rfl{}>>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, px: B.CxIs(c, w, cx, cs, xs), pt: St.Is(c, w, t, T0), cv: Su.Covers(T0, xs), so: St.May<m, J.Soft<c, cs, J.At(T0, xs), Bk.Term.Rfl{}>>
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, t}), Le.Typed1(c, cs, J.At(T0, xs))>:
   ih(w, m, Ch.Job.infer{St.st(m), cx, t}, Le.Typed1(c, cs, J.At(T0, xs)), J.JobIs.infer{cx, t, cs, xs, T0, {==}, px, pt, cv, so, w2 => m2 => t2 => e2 => la => p => p}, ok)
 
 def ask_check(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, a: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, a: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, y}), Ag.Fine(J.Holds(c, cs, J.At(T0, xs), Y))>:
   ih(w, m, Ch.Job.check{St.st(m), cx, t, y}, Ag.Fine(J.Holds(c, cs, J.At(T0, xs), Y)), J.JobIs.check{cx, t, y, cs, xs, T0, Y, {==}, a, w2 => m2 => t2 => e2 => la => p => p}, ok)
 
@@ -131,7 +133,7 @@ def arg_x(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -F: Bk.Term, -q: Bk.Quan, -
       x
 
 # the motive P0 under its two variables
-def mot_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +H: Bk.Term, -Y: Bk.Term, s: J.Motived<c, cs, R0, Ev.Term.subst(P0, xs, 2n), F, A, D, V, H, Y>) ->
+def mot_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +H: Bk.Term, -Y: Bk.Term, s: J.Motived<c, cs, R0, Ev.Term.subst(P0, xs, 2n), F, A, D, V, H, Y>) ->
   J.Soft<c, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), H}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), V}, cs}}, J.At(P0, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), Th.Term.T1()>:
   match s:
     case J.Motived{J.Soft{g, x, _}, ba, _, +bt, eh, _}:
@@ -146,13 +148,13 @@ def mot_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, 
 
 def do_infer(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pt: St.Is(c, w, t, T0), +cv: Su.Covers(T0, xs), +so: St.May<m, J.Soft<c, cs, J.At(T0, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(T0, xs), Q)
+  +cx: Ch.Cx, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pt: St.Is(c, w, t, T0), +cv: Su.Covers(T0, xs), +so: St.May<m, J.Soft<c, cs, J.At(T0, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(T0, xs), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Infer.of(St.st(m), cx, t)), Q>:
   then(c, p, ih1, w, m, Ch.Infer.of(St.st(m), cx, t), Q, In.step(c, ba, w, m, ok, cx, cs, xs, Q, t, T0, pt, P.ToInfer{px, cv, so, back}))
 
 def do_check(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Check.of(St.st(m), cx, t, y)), Q>:
   match p0:
     case J.Asks{px, pt, cv, py, so}:
@@ -160,7 +162,7 @@ def do_check(
 
 def do_any(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q)
 ) -> J.Res<c, w, m, Ch.Any.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, t}), Ch.Cx.l(cx), y), Q>:
   match p0:
     case J.Asks{+px, pt, cv, py, +so}:
@@ -170,25 +172,25 @@ def do_any(
 
 def do_both(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), ih2: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +cx2: Ch.Cx, +t2: U32, +y2: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T2: Bk.Term, +Y2: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, +p2: J.Asks<c, w, m, cx2, t2, y2, cs2, xs2, T2, Y2>, back: J.Fin(w, m, Su.Both<J.Holds(c, cs, J.At(T0, xs), Y), J.Holds(c, cs2, J.At(T2, xs2), Y2)>, Q)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, +cx2: Ch.Cx, +t2: U32, +y2: Ch.Ex, +cs2: FT.Cells(), +xs2: Ctx.Terms(), +T2: Bk.Term, +Y2: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, +p2: J.Asks<c, w, m, cx2, t2, y2, cs2, xs2, T2, Y2>, back: J.Fin(w, m, Su.Both<J.Holds(c, cs, J.At(T0, xs), Y), J.Holds(c, cs2, J.At(T2, xs2), Y2)>, Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Both.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, y}), cx2, t2, y2)), Q>:
   then(c, p, ih2, w, m, Ch.Both.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, y}), cx2, t2, y2), Q, Nx.both_next(c, w, m, J.Holds(c, cs, J.At(T0, xs), Y), Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, y}), ask_check(c, hc, ba, p, ih1, w, m, ok, cx, t, y, cs, xs, T0, Y, p0), Q, cx2, t2, y2, cs2, xs2, T2, Y2, p2, back))
 
 def do_one(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +r: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Back(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q, r, Nil{})
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +r: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Back(w, m, J.Holds(c, cs, J.At(T0, xs), Y), Q, r, Nil{})
 ) -> J.Res<c, w, m, Ch.Give.of(Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, y}), r, Nil{}), Q>:
   Nx.give(c, w, m, J.Holds(c, cs, J.At(T0, xs), Y), Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, y}), ask_check(c, hc, ba, p, ih1, w, m, ok, cx, t, y, cs, xs, T0, Y, p0), Q, r, Nil{}, back)
 
 def do_give(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +cx2: Ch.Cx, +t2: U32, +y2: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T2: Bk.Term, +Y2: Bk.Term, +r: U32, +e: List<&2, U32>, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, +p2: J.Asks<c, w, m, cx2, t2, y2, cs2, xs2, T2, Y2>, back: J.Back(w, m, Su.Both<J.Holds(c, cs, J.At(T0, xs), Y), J.Holds(c, cs2, J.At(T2, xs2), Y2)>, Q, r, e)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, +cx2: Ch.Cx, +t2: U32, +y2: Ch.Ex, +cs2: FT.Cells(), +xs2: Ctx.Terms(), +T2: Bk.Term, +Y2: Bk.Term, +r: U32, +e: List<&2, U32>, +p0: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, +p2: J.Asks<c, w, m, cx2, t2, y2, cs2, xs2, T2, Y2>, back: J.Back(w, m, Su.Both<J.Holds(c, cs, J.At(T0, xs), Y), J.Holds(c, cs2, J.At(T2, xs2), Y2)>, Q, r, e)
 ) -> J.Res<c, w, m, Ch.Give.of(Ch.Job.run(p, Ch.Job.both{St.st(m), cx, t, y, cx2, t2, y2}), r, e), Q>:
   Nx.give(c, w, m, Su.Both<J.Holds(c, cs, J.At(T0, xs), Y), J.Holds(c, cs2, J.At(T2, xs2), Y2)>, Ch.Job.run(p, Ch.Job.both{St.st(m), cx, t, y, cx2, t2, y2}), ih1(w, m, Ch.Job.both{St.st(m), cx, t, y, cx2, t2, y2}, Ag.Fine(Su.Both<J.Holds(c, cs, J.At(T0, xs), Y), J.Holds(c, cs2, J.At(T2, xs2), Y2)>), J.JobIs.both{cx, t, y, cs, xs, T0, Y, cx2, t2, y2, cs2, xs2, T2, Y2, {==}, p0, p2, w2 => m2 => t3 => e3 => la => p => p}, ok), Q, r, e, back)
 
 def do_eql(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), ih2: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +T0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), +pt: St.Is(c, w, t, T0), +cv: Su.Covers(Bk.Term.Eql{A, D, T0}, xs), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, T0}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.Eql{A, D, T0}, xs), Q)
+  +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +A: Bk.Term, +D: Bk.Term, +T0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), +pt: St.Is(c, w, t, T0), +cv: Su.Covers(Bk.Term.Eql{A, D, T0}, xs), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, T0}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.Eql{A, D, T0}, xs), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Eql.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, Ch.Ex.of(S.T1())}), cx, a, b, t)), Q>:
   then(c, p, ih2, w, m, Ch.Eql.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, Ch.Ex.of(S.T1())}), cx, a, b, t), Q, Rw.eql_next(c, ba, w, m, cx, a, b, t, cs, xs, A, D, T0, Q, Ch.Job.run(p, Ch.Job.check{St.st(m), cx, t, Ch.Ex.of(S.T1())}),
     ask_check(c, hc, ba, p, ih1, w, m, ok, cx, t, Ch.Ex.of(S.T1()), cs, xs, T0, Th.Term.T1(), J.Asks{px, pt, Fr.most_r(Mg.Most(Mg.Term.loose(A), Mg.Term.loose(D)), Mg.Term.loose(T0), P.len(xs), cv), P.ty_t1(c, w, m, ok, ba),
@@ -197,7 +199,7 @@ def do_eql(
 
 def do_call(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), ih2: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +q: U32, +f: U32, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +F: Bk.Term, +X0: Bk.Term, +hq: B.IsQuan(q), +px: B.CxIs(c, w, cx, cs, xs), +pf: St.Is(c, w, f, F), +pa: St.Is(c, w, x, X0), +cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), Q)
+  +cx: Ch.Cx, +q: U32, +f: U32, +x: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +F: Bk.Term, +X0: Bk.Term, +hq: B.IsQuan(q), +px: B.CxIs(c, w, cx, cs, xs), +pf: St.Is(c, w, f, F), +pa: St.Is(c, w, x, X0), +cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Call.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, f}), cx, q, x)), Q>:
   then(c, p, ih2, w, m, Ch.Call.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, f}), cx, q, x), Q, Ca.call_next(c, hc, ba, w, m, cx, x, cs, xs, q, F, X0, Q, Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, f}),
     ask_type(c, hc, ba, p, ih1, w, m, ok, cx, f, cs, xs, F, px, pf, Fr.most_l(Mg.Term.loose(F), Mg.Term.loose(X0), P.len(xs), cv), B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, X0}, xs), Bk.Term.Rfl{}>, J.Soft<c, cs, J.At(F, xs), Bk.Term.Rfl{}>, s => call_f(c, cs, Mg.Quan.of(q), J.At(F, xs), J.At(X0, xs), Bk.Term.Rfl{}, s), so)),
@@ -205,7 +207,7 @@ def do_call(
 
 def do_arg(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pa: St.Is(c, w, x, X0), +cv: Su.Covers(X0, xs), +pd: B.Valued<c, w, d, e, D>, +pk: B.AtIs<c, w, named, k, e, K0>, +so: St.May<m, Su.Both<J.Soft<c, cs, J.At(X0, xs), D>, Su.Both<FT.Below(FT.Cells.len(cs), K0), J.Holds(c, cs, F, Bk.Term.All{q, D, K0})>>>, back: J.FinT(c, w, m, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q)
+  +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pa: St.Is(c, w, x, X0), +cv: Su.Covers(X0, xs), +pd: B.Valued<c, w, d, e, D>, +pk: B.AtIs<c, w, named, k, e, K0>, +so: St.May<m, Su.Both<J.Soft<c, cs, J.At(X0, xs), D>, Su.Both<FT.Below(FT.Cells.len(cs), K0), J.Holds(c, cs, F, Bk.Term.All{q, D, K0})>>>, back: J.FinT(c, w, m, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q)
 ) -> J.Res<c, w, m, Ch.Arg.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx, x, Ch.Ex.ty{d, e}}), cx, x, named, d, k, e), Q>:
   Ag.arg_next(c, hc, ba, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q, Ch.Job.run(p, Ch.Job.check{St.st(m), cx, x, Ch.Ex.ty{d, e}}),
     ask_check(c, hc, ba, p, ih1, w, m, ok, cx, x, Ch.Ex.ty{d, e}, cs, xs, X0, D, J.Asks{px, pa, cv, pd, B.may_map(m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), J.Soft<c, cs, J.At(X0, xs), D>, s => arg_x(c, cs, J.At(X0, xs), F, q, D, K0, s), so)}),
@@ -213,7 +215,7 @@ def do_arg(
 
 def do_let(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), ih2: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +q: U32, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +ro: {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, +px: B.CxIs(c, w, cx, cs, xs), +hq: B.IsQuan(q), +pv: St.Is(c, w, v, V), +pf: St.Is(c, w, f, F), +cv: Su.Covers(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), +py: B.ExIs(c, w, y, Y), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y), Q)
+  +cx: Ch.Cx, +q: U32, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +ro: Bo.True(U32.is_lt(Ch.Cx.l(cx), S.LEVELS())), +px: B.CxIs(c, w, cx, cs, xs), +hq: B.IsQuan(q), +pv: St.Is(c, w, v, V), +pf: St.Is(c, w, f, F), +cv: Su.Covers(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), +py: B.ExIs(c, w, y, Y), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Let.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, v}), q, cx, v, f, y)), Q>:
   then(c, p, ih2, w, m, Ch.Let.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, v}), q, cx, v, f, y), Q, Le.let_next(c, hc, ba, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q, Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, v}),
     ask_type(c, hc, ba, p, ih1, w, m, ok, cx, v, cs, xs, V, px, pv, T.bind_a(V, F, P.len(xs), cv), B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>, J.Soft<c, cs, J.At(V, xs), Bk.Term.Rfl{}>, s => let_v(c, cs, Mg.Quan.of(q), J.At(V, xs), Ev.Term.subst(F, xs, 1n), Y, s), so)),
@@ -221,7 +223,7 @@ def do_let(
 
 def do_rwt(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), ih2: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +r: U32, +p1: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +ro: {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, +px: B.CxIs(c, w, cx, cs, xs), +pr: St.Is(c, w, r, R0), +pp: St.Is(c, w, p1, P0), +pf: St.Is(c, w, f, F), +cv: Su.Covers(Bk.Term.Rwt{R0, P0, F}, xs), +py: B.ExIs(c, w, y, Y), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y), Q)
+  +cx: Ch.Cx, +r: U32, +p1: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +ro: Bo.True(U32.is_lt(Ch.Cx.l(cx), S.LEVELS())), +px: B.CxIs(c, w, cx, cs, xs), +pr: St.Is(c, w, r, R0), +pp: St.Is(c, w, p1, P0), +pf: St.Is(c, w, f, F), +cv: Su.Covers(Bk.Term.Rwt{R0, P0, F}, xs), +py: B.ExIs(c, w, y, Y), +so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Rwt.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, r}), cx, r, p1, f, y)), Q>:
   then(c, p, ih2, w, m, Ch.Rwt.next(Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, r}), cx, r, p1, f, y), Q, Rw.rwt_next(c, hc, ba, w, m, cx, ro, r, p1, f, y, cs, xs, R0, P0, F, Y, Q, Ch.Job.run(p, Ch.Job.infer{St.st(m), cx, r}),
     ask_type(c, hc, ba, p, ih1, w, m, ok, cx, r, cs, xs, R0, px, pr, Fr.most_l(Mg.Term.loose(R0), Nat.sub(Mg.Term.loose(P0), 2n), P.len(xs), Fr.most_l(Mg.Most(Mg.Term.loose(R0), Nat.sub(Mg.Term.loose(P0), 2n)), Mg.Term.loose(F), P.len(xs), cv)), B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y>, J.Soft<c, cs, J.At(R0, xs), Bk.Term.Rfl{}>, s => rwt_r(c, cs, J.At(R0, xs), Ev.Term.subst(P0, xs, 2n), J.At(F, xs), Y, s), so)),
@@ -229,7 +231,7 @@ def do_rwt(
 
 def do_motive(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -p: Nat, ih1: Ih(c, p), ih2: Ih(c, p), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +cx2: Ch.Cx, +p1: U32, +f: U32, +r: U32, +a: U32, +b: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +A: Bk.Term, +D: Bk.Term, +T0: Bk.Term, +H: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pr: St.Is(c, w, r, R0), +pp: St.Is(c, w, p1, P0), +pf: St.Is(c, w, f, F), +cv: Su.Covers(Bk.Term.Rwt{R0, P0, F}, xs), +py: B.ExIs(c, w, y, Y), +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +pb: St.Is(c, w, b, D), +tb: Sl.Tight(D), +px2: B.CxIs(c, w, cx2, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), H}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), T0}, cs}}, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), +so: St.May<m, J.Motived<c, cs, J.At(R0, xs), Ev.Term.subst(P0, xs, 2n), J.At(F, xs), A, D, T0, H, Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y), Q)
+  +cx: Ch.Cx, +cx2: Ch.Cx, +p1: U32, +f: U32, +r: U32, +a: U32, +b: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +A: Bk.Term, +D: Bk.Term, +T0: Bk.Term, +H: Bk.Term, +px: B.CxIs(c, w, cx, cs, xs), +pr: St.Is(c, w, r, R0), +pp: St.Is(c, w, p1, P0), +pf: St.Is(c, w, f, F), +cv: Su.Covers(Bk.Term.Rwt{R0, P0, F}, xs), +py: B.ExIs(c, w, y, Y), +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +pb: St.Is(c, w, b, D), +tb: Sl.Tight(D), +px2: B.CxIs(c, w, cx2, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), H}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), T0}, cs}}, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), +so: St.May<m, J.Motived<c, cs, J.At(R0, xs), Ev.Term.subst(P0, xs, 2n), J.At(F, xs), A, D, T0, H, Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y), Q)
 ) -> J.Res<c, w, m, Ch.Job.run(p, Ch.Motive.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx2, p1, Ch.Ex.of(S.T1())}), cx, p1, f, r, a, b, y)), Q>:
   then(c, p, ih2, w, m, Ch.Motive.next(Ch.Job.run(p, Ch.Job.check{St.st(m), cx2, p1, Ch.Ex.of(S.T1())}), cx, p1, f, r, a, b, y), Q, Mo.mot_next(c, hc, ba, w, m, cx, r, p1, f, a, b, y, cs, xs, R0, P0, F, Y, A, D, T0, H, Q, Ch.Job.run(p, Ch.Job.check{St.st(m), cx2, p1, Ch.Ex.of(S.T1())}),
     ask_check(c, hc, ba, p, ih1, w, m, ok, cx2, p1, Ch.Ex.of(S.T1()), Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), H}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), T0}, cs}}, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}, P0, Th.Term.T1(),

@@ -5,6 +5,7 @@
 # the same for the map of the whole defs, which the laws of Prims speak of.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
@@ -79,7 +80,7 @@ def are.fit(+px: List<&2, Word(8n)>, f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, +m: Nat,
   {Pm.Bool.all(Pm.Fit.is(f, p, vs => ds => Pm.Prims.are(px, m, t, vs, ds)), x => Pm.Prims.are(px, 1n+m, t, us, rest)) == Pm.Bool.all(Pm.Fit.is(f, p, vs => ds => Pm.Prims.are(px, m, u, vs, ds)), x => Pm.Prims.are(px, 1n+m, u, us, rest)) : Bool}:
   match f:
     case Some{Pm.Fit{+q, +vs, +cs}}:
-      K.cong2(Bool, Bool, Bool, a => b => Pm.Bool.all(Pm.Bool.all(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), x => a), y => b),
+      Kt.cong2(Bool, Bool, Bool, a => b => Pm.Bool.all(Pm.Bool.all(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), x => a), y => b),
         Pm.Prims.are(px, m, t, vs, cs), Pm.Prims.are(px, m, u, vs, cs), Pm.Prims.are(px, 1n+m, t, us, rest), Pm.Prims.are(px, 1n+m, u, us, rest), ih(vs, cs), r)
     case None{}:
       {==}

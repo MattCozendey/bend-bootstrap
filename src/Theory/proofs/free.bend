@@ -340,8 +340,7 @@ def below_up.name(k: Mg.Name, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{
 
 def below_up.ref(+x: K.P2(Nat, Nat),
   +w: {Nat.is_le(K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x)) == True{} : Bool},
-  +e: Unit, +k: Mg.Name, +h: {Mg.Name.below(k, K.p2.fst(Nat, Nat, x)) == True{} : Bool}) -> {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == Mg.Name.below(k, K.p2.fst(Nat, Nat, x)) : Bool}:
-  %Equal.sym(Bool, Mg.Name.below(k, K.p2.fst(Nat, Nat, x)), True{}, h) : {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == _ : Bool}
+  +e: Unit, +k: Mg.Name, +h: {Mg.Name.below(k, K.p2.fst(Nat, Nat, x)) == True{} : Bool}) -> {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == True{} : Bool}:
   below_up.name(k, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x), w, h)
 
 # a level more is no harm
@@ -353,7 +352,7 @@ def below_up(+t: Bk.Term, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{} : 
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(x => _ => k => Mg.Name.below(k, K.p2.fst(Nat, Nat, x))),
     ~(x => _ => k => Mg.Name.below(k, K.p2.snd(Nat, Nat, x))),
-    ~(_ => _ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => h => h),
     ~below_up.ref,
     t, (l, l2), le, Unit{}, h, {==}, {==})
 
@@ -365,8 +364,8 @@ def below_shift(+t: Bk.Term, +l: Nat, +d: Nat, +c: Nat, +h: {Mg.Term.below(t, l)
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(x => _ => k => Mg.Name.below(k, K.p2.fst(Nat, Nat, x))),
     ~(x => _ => k => Mg.Name.below(k, K.p2.fst(Nat, Nat, x))),
-    ~(_ => _ => _ => _ => _ => {==}),
-    ~(_ => _ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => h => h),
+    ~(_ => _ => _ => _ => h => h),
     t, (l, d), Unit{}, c, h, {==}, {==})
 
 # each term of e has levels below l only
@@ -401,7 +400,7 @@ def below_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +l: Nat, +d: Nat, +h: {Mg.Te
     ~(x => _ => k => Mg.Name.below(k, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
     ~(x => _ => k => Mg.Name.below(k, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
     ~(x => w => d0 => i => _ => below_lift(K.p2.fst(List<&2, Bk.Term>, Nat, x), K.p2.snd(List<&2, Bk.Term>, Nat, x), w, d0, i)),
-    ~(_ => _ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => h => h),
     t, (e, l), he, d, h, {==}, {==})
 
 def below_inst(+f: Bk.Term, +v: Bk.Term, +l: Nat, +hf: {Mg.Term.below(f, l) == True{} : Bool}, +hv: {Mg.Term.below(v, l) == True{} : Bool}) -> {Mg.Term.below(Ev.Term.inst(f, v), l) == True{} : Bool}:
@@ -504,10 +503,8 @@ def bound_open2(+f: Bk.Term, +lo: Nat, +n: Nat, +h: {Mg.Term.below(f, Nat.add(lo
 def undo2(+f: Bk.Term, +l: Nat, +h: {Mg.Term.below(f, l) == True{} : Bool}) -> {f == Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n) : Bk.Term}:
   (%K.add.zero(l) : {f == Term.bound(Ev.Term.subst(f, Con{Term.free(1n+_), Con{Term.free(_), Nil{}}}, 0n), l, 2n, 0n) : Bk.Term}; %Equal.sym(Bk.Term, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+Nat.add(l, 0n)), Con{Term.free(Nat.add(l, 0n)), Nil{}}}, 0n), l, 2n, 0n), Term.bound(f, l, 0n, 2n), bound_open2(f, l, 0n, (%Equal.sym(Nat, Nat.add(l, 0n), l, K.add.zero(l)) : {Mg.Term.below(f, _) == True{} : Bool}; h))) : {f == _ : Bk.Term}; bound_none(f, l, 2n))
 
-def closed_add.var(+d: Nat, +w: Unit, +e: Nat, +i: Nat, +h: {Nat.is_lt(i, e) == True{} : Bool}) -> {Nat.is_lt(i, Nat.add(e, d)) == Nat.is_lt(i, e) : Bool}:
-  +lt = is_t_of(Nat.is_lt(i, e), h)
-  %lt : {Nat.is_lt(i, Nat.add(e, d)) == _ : Bool}
-  Equal.sym(Bool, True{}, Nat.is_lt(i, Nat.add(e, d)), S.lt_add(i, e, d, lt))
+def closed_add.var(+d: Nat, +w: Unit, +e: Nat, +i: Nat, +h: {Nat.is_lt(i, e) == True{} : Bool}) -> {Nat.is_lt(i, Nat.add(e, d)) == True{} : Bool}:
+  K.lt.add(i, e, d, h)
 
 # more binders around a term are no harm
 def closed_add(+t: Bk.Term, +a: Nat, +d: Nat, +h: {Th.Term.is_closed(t, a) == True{} : Bool}) -> {Th.Term.is_closed(t, Nat.add(a, d)) == True{} : Bool}:
@@ -519,7 +516,7 @@ def closed_add(+t: Bk.Term, +a: Nat, +d: Nat, +h: {Th.Term.is_closed(t, a) == Tr
     ~(d0 => e => i => Nat.is_lt(i, Nat.add(e, d0))),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~closed_add.var,
-    ~(_ => _ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => h => h),
     t, d, Unit{}, a, h, {==}, {==})
 
 def closed_more(+t: Bk.Term, +d: Nat, +h: {Th.Term.is_closed(t, 0n) == True{} : Bool}) -> {Th.Term.is_closed(t, d) == True{} : Bool}:

@@ -5,6 +5,8 @@
 # blocks, each template has its block, and the names are those of the home.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Lip
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Face/impl.bend as Fc
@@ -89,13 +91,13 @@ def values.kept(+i: Fc.Info, +d: Cd.Def, +t: Nm.Trie<Fc.Info>, +l: Dr.Loop, +or:
   Kept(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Infos{t, l}}, or, z), Dr.Val.home(d), d, t, List.length(&2, Bool, Dr.Info.ds(i))):
   +lo = List.length(&2, Bool, Dr.Info.ds(i))
   rounds.kept(Dr.Drive.depth(z), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, Dr.Infos{t, l}}, Nil{}, Dr.Def.world(lo, z), Dr.Chooser{or, Nil{}}), Dr.Val.home(d), d, t, l, lo, O.none.tpl(),
-    O.vals.good(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), d, Dr.Infos{t, l}, Nil{}, Dr.Def.world(lo, z), Dr.Chooser{or, Nil{}}, O.none.tpl(), lo, i, T.add.zero(lo), a, {==}, O.world.fits(lo, z, O.none.tpl()), Unit{}, Unit{}))
+    O.vals.good(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), d, Dr.Infos{t, l}, Nil{}, Dr.Def.world(lo, z), Dr.Chooser{or, Nil{}}, O.none.tpl(), lo, i, Kt.add.zero(lo), a, {==}, O.world.fits(lo, z, O.none.tpl()), Unit{}, Unit{}))
 
 # Their names
 # -----------
 
 def down.eq(+u: Nat, +v: Nat, h: R.True(Nat.is_eq(u, v))) -> T.Le(v, u):
-  T.le.eq(v, u, Equal.sym(Nat, u, v, Nu.eq.nat(u, v, h)))
+  Lip.eq.le(v, u, Equal.sym(Nat, u, v, Nu.eq.nat(u, v, h)))
 
 def down.le(td: List<&2, Dr.Todo>, +u: Nat, +lo: Nat, g: R.True(S.Todos.go_down(td, u, lo))) -> T.Le(lo, u):
   match td:

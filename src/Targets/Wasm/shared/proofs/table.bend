@@ -5,6 +5,7 @@
 # (entry), from the start on: nothing changes it.
 
 import Base
+import ../../../../Shared/proofs/u32.bend as U
 import ../../../../Shared/shared.bend as Sd
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../../../Shared/num/int.bend as In
@@ -165,17 +166,6 @@ def at.set(+t: Ex.Wasm.Refs, +i: Nat, +v: Sx.Wasm.Value, +j: Nat, +hi: Small(1n+
 def Refs.write(xs: List<&2, Sx.Wasm.Value>, i: Nat, t: Ex.Wasm.Refs) -> Ex.Wasm.Refs:
   Ex.Wasm.Refs.write(xs, N.from(64n, i), t)
 
-def nlt(a: Nat, b: Nat, h: {Nat.is_le(b, a) == True{} : Bool}) -> {Nat.is_lt(a, b) == False{} : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n++q:
-      K.ff({Nat.is_lt(0n, 1n+q) == False{} : Bool}, h)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      nlt(p, q, h)
-
 def Len(xs: List<&2, Sx.Wasm.Value>) -> Nat:
   List.length(&2, Sx.Wasm.Value, xs)
 
@@ -199,18 +189,11 @@ def write.below(xs: List<&2, Sx.Wasm.Value>, +i: Nat, +t: Ex.Wasm.Refs, +j: Nat,
           at.set(t, i, x, j, hi, hj),
           Equal.cong(Bool, Sx.Wasm.Value, b => Bool.pick(Sx.Wasm.Value, b, Refs.at(t, j), Bool.pick(Sx.Wasm.Value, Nat.is_lt(j, 1n+i), x, Refs.at(t, j))), Nat.is_lt(j, i), True{}, l)))
 
-def lt.next(i: Nat) -> {Nat.is_lt(i, 1n+i) == True{} : Bool}:
-  match i:
-    case 0n:
-      {==}
-    case 1n+p:
-      lt.next(p)
-
 def set.same(+t: Ex.Wasm.Refs, +i: Nat, +v: Sx.Wasm.Value, +hi: Small(1n+i)) -> {Refs.at(Ex.Wasm.Refs.set(t, N.from(64n, i), v), i) == v : Sx.Wasm.Value}:
   Equal.trans(Sx.Wasm.Value, Refs.at(Ex.Wasm.Refs.set(t, N.from(64n, i), v), i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, i), Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))), v,
     at.set(t, i, v, i, hi, N.fits.pred(64n, i, hi)),
-    (%Equal.sym(Bool, Nat.is_lt(i, i), False{}, nlt(i, i, K.le.refl(i))) : {Bool.pick(Sx.Wasm.Value, _, Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))) == v : Sx.Wasm.Value};
-     %Equal.sym(Bool, Nat.is_lt(i, 1n+i), True{}, lt.next(i)) : {Bool.pick(Sx.Wasm.Value, _, v, Refs.at(t, i)) == v : Sx.Wasm.Value};
+    (%Equal.sym(Bool, Nat.is_lt(i, i), False{}, U.lt.no(i, i, K.le.refl(i))) : {Bool.pick(Sx.Wasm.Value, _, Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))) == v : Sx.Wasm.Value};
+     %Equal.sym(Bool, Nat.is_lt(i, 1n+i), True{}, K.lt.next(i)) : {Bool.pick(Sx.Wasm.Value, _, v, Refs.at(t, i)) == v : Sx.Wasm.Value};
      {==}
      : {Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, i), Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))) == v : Sx.Wasm.Value}))
 
@@ -224,7 +207,7 @@ def write.at(xs: List<&2, Sx.Wasm.Value>, +i: Nat, +t: Ex.Wasm.Refs, d: Nat, -v:
       +u = Ex.Wasm.Refs.set(t, N.from(64n, i), x)
       %K.some.inj(Sx.Wasm.Value, x, v, g) : {Refs.at(Refs.write(rest, 1n+i, u), i) == _ : Sx.Wasm.Value}
       Equal.trans(Sx.Wasm.Value, Refs.at(Refs.write(rest, 1n+i, u), i), Refs.at(u, i), x,
-        write.below(rest, 1n+i, u, i, small.next(Len(rest), i, h), lt.next(i)),
+        write.below(rest, 1n+i, u, i, small.next(Len(rest), i, h), K.lt.next(i)),
         set.same(t, i, x, N.fits.part(Len(rest), 64n, 1n+i, small.next(Len(rest), i, h))))
     case Con{+x, +rest} 1n++e:
       %K.add.succ(e, i) : {Refs.at(Refs.write(rest, 1n+i, Ex.Wasm.Refs.set(t, N.from(64n, i), x)), _) == v : Sx.Wasm.Value}

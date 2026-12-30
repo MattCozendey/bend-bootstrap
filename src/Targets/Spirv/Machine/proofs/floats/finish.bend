@@ -6,7 +6,6 @@ import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
@@ -166,7 +165,7 @@ def final.x(+s: Bool, +t: Nat, +x: Nat, +q: U32, e: {U32.add(q, 25) == Gr.U(x) :
 # all digits stay
 def normal(+s: Bool, +t: Nat, +b: Nat, +c: Nat, +h: Ne.Fits(26n, t), +hc: {65410 == Gr.U(c) : U32}, +f: Nu.Fits(Nat.add(b, c))) -> {Final(s, t, Gr.U(Nat.add(b, c)), U32.max(Gr.U(Nat.add(b, c)), 65410)) == Done(s, b, t) : Bits()}:
   %Equal.sym(U32, 65410, Gr.U(c), hc) : {Final(s, t, Gr.U(Nat.add(b, c)), Bool.pick(U32, U32.is_lt(Gr.U(Nat.add(b, c)), _), _, Gr.U(Nat.add(b, c)))) == Done(s, b, t) : Bits()}
-  %Equal.sym(Bool, U32.is_lt(Gr.U(Nat.add(b, c)), Gr.U(c)), False{}, Nu.lt.no(Nat.add(b, c), c, f, N.fits.le(32n, c, Nat.add(b, c), Dv.le.right(b, c), f), Dv.le.right(b, c))) :
+  %Equal.sym(Bool, U32.is_lt(Gr.U(Nat.add(b, c)), Gr.U(c)), False{}, Nu.lt.no(Nat.add(b, c), c, f, N.fits.le(32n, c, Nat.add(b, c), K.le.right(b, c), f), K.le.right(b, c))) :
     {Final(s, t, Gr.U(Nat.add(b, c)), Bool.pick(U32, _, Gr.U(c), Gr.U(Nat.add(b, c)))) == Done(s, b, t) : Bits()}
   %(Gr.eq([b, c], [], Gr.G.k{0}, Gr.G.s{Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(_, 26)), 26n, N.from(26n, t)), U32.sub(Gr.U(Nat.add(b, c)), 65410)) == Done(s, b, t) : Bits()}
   %Equal.sym(U32, 65410, Gr.U(c), hc) : {Fl.Float.round.up(23n, 8n, s, N.from(26n, t), U32.sub(Gr.U(Nat.add(b, c)), _)) == Done(s, b, t) : Bits()}

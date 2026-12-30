@@ -5,6 +5,7 @@
 # are right.
 
 import Base
+import ../../../../Shared/proofs/bools.bend as Bo
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
@@ -149,20 +150,6 @@ def yes.con(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, -us: Sa.Wds(), -x0: Maybe<&2, N
   %c : {Nt.Wd.all_data(_) == True{} : Bool}
   K.and.i(Nt.Wd.is_data(w), Nt.Wd.all_data(vs), f(w, a, K.and.l(is_yes(Em.Exp.known(e)), is_yes(Em.Exps.known(rest)), hh)), g(vs, b, K.and.r(is_yes(Em.Exp.known(e)), is_yes(Em.Exps.known(rest)), hh)))
 
-def and.no(b: Bool, c: Bool, h: {c == False{} : Bool}) -> {Bool.and(b, c) == False{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def and.no.l(b: Bool, -c: Bool, h: {b == False{} : Bool}) -> {Bool.and(b, c) == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({c == False{} : Bool}, h)
-    case False{}:
-      {==}
-
 def no.con(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, -us: Sa.Wds(), -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Sa.Wds()>, q: Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({x0 == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({y0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, +h: {is_no(Em.Known.and(Em.Exp.known(e), Em.Exps.known(rest))) == True{} : Bool},
   f: @+w: Nt.Wd -> {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> {is_no(Em.Exp.known(e)) == True{} : Bool} -> {Nt.Wd.is_data(w) == False{} : Bool}, g: @+vs: Sa.Wds() -> {y0 == Some{vs} : Maybe<&2, Sa.Wds()>} -> {is_no(Em.Exps.known(rest)) == True{} : Bool} -> {Nt.Wd.all_data(vs) == False{} : Bool}) -> {Nt.Wd.all_data(us) == False{} : Bool}:
   (+w, q1) = q
@@ -171,7 +158,7 @@ def no.con(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, -us: Sa.Wds(), -x0: Maybe<&2, Nt
   (+b, c) = q3
   %c : {Nt.Wd.all_data(_) == False{} : Bool}
   or.first(is_no(Em.Exp.known(e)), is_no(Em.Exps.known(rest)), {Bool.and(Nt.Wd.is_data(w), Nt.Wd.all_data(vs)) == False{} : Bool}, (%no.and(Em.Exp.known(e), Em.Exps.known(rest)) : {_ == True{} : Bool}; h : {Bool.or(is_no(Em.Exp.known(e)), is_no(Em.Exps.known(rest))) == True{} : Bool}),
-    k => and.no.l(Nt.Wd.is_data(w), Nt.Wd.all_data(vs), f(w, a, k)), k => and.no(Nt.Wd.is_data(w), Nt.Wd.all_data(vs), g(vs, b, k)))
+    k => Bo.and.f.l(Nt.Wd.is_data(w), Nt.Wd.all_data(vs), f(w, a, k)), k => Bo.and.f.r(Nt.Wd.is_data(w), Nt.Wd.all_data(vs), g(vs, b, k)))
 
 # all of them are Data
 def yes.all(es: List<&2, Nt.Exp>, +us: Sa.Wds(), +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, h: {is_yes(Em.Exps.known(es)) == True{} : Bool}) -> {Nt.Wd.all_data(us) == True{} : Bool}:

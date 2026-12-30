@@ -8,11 +8,12 @@ import ../search.bend as F
 import ./proposer.bend as Ops
 import ./solver_page.bend as P
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Law.Answers
 # ===========
 
-def le_right(+m: Nat, +k: Nat, +p: Nat, h: {Nat.is_lt(Nat.add(m, k), p) == True{} : Bool}) -> {Nat.is_lt(k, p) == True{} : Bool}:
+def le_right(+m: Nat, +k: Nat, +p: Nat, h: Bo.True(Nat.is_lt(Nat.add(m, k), p))) -> Bo.True(Nat.is_lt(k, p)):
   match m:
     case 0n:
       h
@@ -20,9 +21,9 @@ def le_right(+m: Nat, +k: Nat, +p: Nat, h: {Nat.is_lt(Nat.add(m, k), p) == True{
       le_right(m, k, p, K.lt.pred(Nat.add(m, k), p, h))
 
 # with one more page to come, the question is among the first p of what is left
-def lt_left(-m: Nat, +m0: Nat, +k: Nat, +p: Nat, -j: Nat, em: {m == 1n+m0 : Nat}, ej: {j == Nat.add(m, k) : Nat}, h: {Nat.is_lt(j, 1n+p) == True{} : Bool}) -> {Nat.is_lt(k, p) == True{} : Bool}:
-  le_right(m0, k, p, (%em : {Nat.is_lt(Nat.add(_, k), 1n+p) == True{} : Bool}
-    %ej : {Nat.is_lt(_, 1n+p) == True{} : Bool}
+def lt_left(-m: Nat, +m0: Nat, +k: Nat, +p: Nat, -j: Nat, em: {m == 1n+m0 : Nat}, ej: {j == Nat.add(m, k) : Nat}, h: Bo.True(Nat.is_lt(j, 1n+p))) -> Bo.True(Nat.is_lt(k, p)):
+  le_right(m0, k, p, (%em : Bo.True(Nat.is_lt(Nat.add(_, k), 1n+p))
+    %ej : Bo.True(Nat.is_lt(_, 1n+p))
     h))
 
 def at_left(+next: Nat, +m: Nat, +k: Nat, -j: Nat, -at: Nat, ea: {at == Nat.add(next, j) : Nat}, ej: {j == Nat.add(m, k) : Nat}) -> {at == Nat.add(Nat.add(next, m), k) : Nat}:
@@ -34,9 +35,9 @@ def Rest(~X: Type, ~ops: Ops.Proposer<X>, p: Nat, +fuel: U32, +limits: Contract.
   P.Pages(~X, ~ops, p, s, fuel, limits, at)
 
 def step(~X: Type, ~ops: Ops.Proposer<X>, +p: Nat, +c: V.Compiled, -held: P.Held(X), +spare: U32, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, -st: V.Stay, +j: Nat, +q: D.Question, +at: Nat, +m0: Nat,
-  +em: {P.Limits.m(limits) == 1n+m0 : Nat}, +lt: {Nat.is_lt(j, 1n+p) == True{} : Bool}, +ea: {at == Nat.add(next, j) : Nat},
+  +em: {P.Limits.m(limits) == 1n+m0 : Nat}, +lt: Bo.True(Nat.is_lt(j, 1n+p)), +ea: {at == Nat.add(next, j) : Nat},
   t: P.Turn<P.Limits.m(limits), left, j, q, c, P.Limits.room(limits)>,
-  go: @k: Nat -> {Nat.is_lt(k, p) == True{} : Bool} -> P.At(D.Questions.drop(P.Limits.m(limits), left), k, q) -> {at == Nat.add(Nat.add(next, P.Limits.m(limits)), k) : Nat} ->
+  go: @k: Nat -> Bo.True(Nat.is_lt(k, p)) -> P.At(D.Questions.drop(P.Limits.m(limits), left), k, q) -> {at == Nat.add(Nat.add(next, P.Limits.m(limits)), k) : Nat} ->
     P.Pages(~X, ~ops, p, F.Session{V.Session{c, batch, D.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again}, held, st}, fuel, limits, at)) ->
   Sl.Solved.Say(Ops.solver(~X, ~ops), P.Given(X, c, held, batch, left, next, again, limits, spare, st), y => P.Answered.On(~X, ~ops, at, y), s => Rest(~X, ~ops, p, fuel, limits, at, s)):
   match t:
@@ -48,7 +49,7 @@ def step(~X: Type, ~ops: Ops.Proposer<X>, +p: Nat, +c: V.Compiled, -held: P.Held
         k, q, e, go(k, lt_left(P.Limits.m(limits), m0, k, p, j, em, ej, lt), e, at_left(next, P.Limits.m(limits), k, j, at, ea, ej)))
 
 def walk(~X: Type, ~ops: Ops.Proposer<X>, n: Nat, +c: V.Compiled, held: P.Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, st: V.Stay, +j: Nat, +q: D.Question, +at: Nat, +m0: Nat,
-  +em: {P.Limits.m(limits) == 1n+m0 : Nat}, +lt: {Nat.is_lt(j, n) == True{} : Bool}, +h: P.At(left, j, q), +ea: {at == Nat.add(next, j) : Nat}) ->
+  +em: {P.Limits.m(limits) == 1n+m0 : Nat}, +lt: Bo.True(Nat.is_lt(j, n)), +h: P.At(left, j, q), +ea: {at == Nat.add(next, j) : Nat}) ->
   P.Pages(~X, ~ops, n, F.Session{V.Session{c, batch, left, next, again}, held, st}, fuel, limits, at):
   match n:
     case 0n:
@@ -60,10 +61,10 @@ def walk(~X: Type, ~ops: Ops.Proposer<X>, n: Nat, +c: V.Compiled, held: P.Held(X
             step(~X, ~ops, p, P.Seen(c2, left, limits), held2, spare, batch, left, next, again, fuel, limits, st2, j, q, at, m0, em, lt, ea, P.turn(P.Limits.m(limits), left, j, q, P.Seen(c2, left, limits), P.Limits.room(limits), h),
               k => lt2 => h2 => ea2 => walk(~X, ~ops, p, P.Seen(c2, left, limits), held2, batch, D.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again, fuel, limits, st2, k, q, at, m0, em, lt2, h2, ea2)))))
 
-def lt_length(qs: List<&2, D.Question>, j: Nat, -q: D.Question, h: P.At(qs, j, q)) -> {Nat.is_lt(j, List.length(&2, D.Question, qs)) == True{} : Bool}:
+def lt_length(qs: List<&2, D.Question>, j: Nat, -q: D.Question, h: P.At(qs, j, q)) -> Bo.True(Nat.is_lt(j, List.length(&2, D.Question, qs))):
   match qs j:
     case Nil{} j:
-      P.no_question({Nat.is_lt(j, 0n) == True{} : Bool}, q, h)
+      P.no_question(Bo.True(Nat.is_lt(j, 0n)), q, h)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+j:
@@ -73,11 +74,11 @@ def lt_length(qs: List<&2, D.Question>, j: Nat, -q: D.Question, h: P.At(qs, j, q
 type Pred<-m: Nat> is Data:
   Pred{m0: Nat, e: {m == 1n+m0 : Nat}}
 
-def pred(m: Nat, +a: U32, e: {U32.to_nat(a) == m : Nat}, h: {U32.is_zero(a) == False{} : Bool}) -> Pred<m>:
+def pred(m: Nat, +a: U32, e: {U32.to_nat(a) == m : Nat}, h: Bo.False(U32.is_zero(a))) -> Pred<m>:
   match m:
     case 0n:
       K.ft(Pred<0n>, (%Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), 0, Equal.sym(U32, U32.from_nat(U32.to_nat(a)), a, U321.back(a)), Equal.cong(Nat, U32, n => U32.from_nat(n), U32.to_nat(a), 0n, e)) :
-        {U32.is_zero(_) == False{} : Bool}
+        Bo.False(U32.is_zero(_))
       h))
     case 1n+m:
       +k = m

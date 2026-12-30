@@ -54,7 +54,7 @@ def has.end(+a: Nat, -end: Nat, +pages: Nat, e: {end == Nat.mul(pages, Nt.Page.w
 # --------------------------
 
 # the old space, when new cells go to the nursery
-def old.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +n: Nat, +top: Nat, small: {Hp.Regs.is_small(y, r) == True{} : Bool},
+def old.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +old: List<&2, Sp.Spot>, +a: Nat, +n: Nat, +top: Nat, small: {Hp.Regs.is_small(y, r) == True{} : Bool},
   e: {Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, +from: Nt.Wd, +to: Nt.Wd, +fo: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), top),
   room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), {Hp.Regs.is_small(y, r) == False{} : Bool})) -> Hp.Spots.apart(old, a, n):
   match room:
@@ -76,7 +76,7 @@ def hp.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2,
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (e, (fn, (_, (fo, _)))) = in
-      (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, past), old.apart(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, a, n, top,
+      (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, past), old.apart(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, old, a, n, top,
         Wr.small.yes(y, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, in), e, from, to, fo, room))
     case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{in}:
       (_, (e, (fo, _))) = in
@@ -111,7 +111,7 @@ def room.gen(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, +old: List<&2, 
       Wr.gen.new(from, to, old, Rt.Layout.old(y), hp, k, some, fo)
 
 # where the new cell is
-def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +t: Nt.Cell, +xs: Sp.Tree, +some: Sp.Le(1n, Sp.Tree.count(xs)),
+def add.where(+y: Rt.Layout, +r: Sp.Regs, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +t: Nt.Cell, +xs: Sp.Tree, +some: Sp.Le(1n, Sp.Tree.count(xs)),
   small: Bool, +e: {Hp.Regs.is_small(y, r) == small : Bool},
   +h: Sp.Holds.list(xs, m, Hp.New.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Sp.Regs.hp(r))) ->
   Kp.Where(t, xs, m, Hp.New.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(small, Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Sp.Regs.hp(r)):
@@ -131,7 +131,7 @@ def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size,
   +p = {Sp.Spot{a, Sp.Tree.count(xs)} : Sp.Spot}
   +small = Hp.Regs.is_small(y, r)
   Kp.cell.out(t, d, xs, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), a, u, (size, (some,
-    add.where(y, fine, r, m, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, xs, some, small, {==},
+    add.where(y, r, m, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), t, xs, some, small, {==},
       Hp.keep.list(xs, m, new, old, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), keeps.add(small, p, m, new, old), a, {==}, holds)))))
 
 # Stores and states

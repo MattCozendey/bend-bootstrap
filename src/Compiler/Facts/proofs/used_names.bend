@@ -4,6 +4,7 @@
 # The names of a term, and lists that have them.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Book/impl.bend as Bk
@@ -16,20 +17,6 @@ import ../impl.bend as F
 
 def both(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
   Sk.and.i(a, b, h, g)
-
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def or.l(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      Sk.ff({b == True{} : Bool}, h)
 
 # Lists of names
 # --------------
@@ -77,10 +64,10 @@ def sub.con(ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, 
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      both(has(Con{j, N}, k), sub(rest, Con{j, N}), or.r(Sd.Name.is_eq(j, k), has(N, k), Sk.and.l(has(N, k), sub(rest, N), h)), sub.con(rest, N, j, Sk.and.r(has(N, k), sub(rest, N), h)))
+      both(has(Con{j, N}, k), sub(rest, Con{j, N}), Bo.or.r(Sd.Name.is_eq(j, k), has(N, k), Sk.and.l(has(N, k), sub(rest, N), h)), sub.con(rest, N, j, Sk.and.r(has(N, k), sub(rest, N), h)))
 
 def has.head(+k: List<&2, Word(8n)>, +N: List<&2, List<&2, Word(8n)>>) -> {has(Con{k, N}, k) == True{} : Bool}:
-  or.l(Sd.Name.is_eq(k, k), has(N, k), Np.name.refl(k))
+  Bo.or.l(Sd.Name.is_eq(k, k), has(N, k), Np.name.refl(k))
 
 def sub.refl(ks: List<&2, List<&2, Word(8n)>>) -> {sub(ks, ks) == True{} : Bool}:
   match ks:

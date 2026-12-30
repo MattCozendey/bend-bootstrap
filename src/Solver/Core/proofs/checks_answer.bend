@@ -17,6 +17,7 @@ import ./solver_every.bend as Se
 import ./solver_found.bend as F
 import ./solver_say.bend as Ys
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # What is known of a question comes out in its answer
 # ===================================================
@@ -50,15 +51,15 @@ def or_limit(hs: Hints(), -limit: Unit -> Hints(), -fuel: Unit -> Sl.Hint, -h: S
     case Con{_, _}:
       l
 
-def tried_lists(t: V.Tried, +open: Ctx.Names(), +names: Nm.Trie<Bool>, +bad: Hints(), +ks: Ctx.Names(), +c: V.Part, -h: Sl.Hint, +ht: {V.Fails.told(V.Tried.fails(t), ks, c, open) == True{} : Bool}, l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, c, open), h)) ->
+def tried_lists(t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: Hints(), +ks: Ctx.Names(), +c: V.Part, -h: Sl.Hint, +ht: Bo.True(V.Fails.told(V.Tried.fails(t), ks, c, open)), l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, c, open), h)) ->
   Tl.Lists(V.Tried.hints(t, open, names, bad, ks, c), h):
   match t:
     case V.Tried{_, +x, +ps, +ones, +fs, +runs, _}:
       %Equal.sym(Bool, V.Fails.told(fs, ks, c, open), True{}, ht) : Tl.Lists(V.Fuel.if(_, V.Names.hints(ks, names, bad, fs, c, open), u => V.Limit.hints(V.Part.book(c, x), open), u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))}), h)
       or_limit(V.Names.hints(ks, names, bad, fs, c, open), u => V.Limit.hints(V.Part.book(c, x), open), u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))}, h, twice_put(V.Names.twice(ks, names), List.append(&2, Sl.Hint, V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c))), h, Tl.app_l(V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c)), h, l)))
 
-def of_lists(+t: V.Tried, +open: Ctx.Names(), +names: Nm.Trie<Bool>, +bad: Hints(), +ks: Ctx.Names(), -h: Sl.Hint, +hc: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool},
-  +ht: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open), h)) -> Tl.Lists(Glance.hints(V.Glance.of(t, open, names, bad, ks)), h):
+def of_lists(+t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: Hints(), +ks: Ctx.Names(), -h: Sl.Hint, +hc: Bo.False(V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))),
+  +ht: Bo.True(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open)), l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open), h)) -> Tl.Lists(Glance.hints(V.Glance.of(t, open, names, bad, ks)), h):
   +c = V.Names.part(ks, V.Tried.x(t))
   %Equal.sym(Bool, V.Fails.clear(V.Tried.fails(t), ks, c), False{}, hc) : Tl.Lists(Glance.hints(V.Glance.if(_, ks, u => V.Tried.hints(t, open, names, bad, ks, c))), h)
   tried_lists(t, open, names, bad, ks, c, h, ht, l)
@@ -70,7 +71,7 @@ def Alone(x: Sh.Shelf, fs: List<&2, V.Failed>) -> V.Tried:
   V.Tried{Nil{}, x, Nil{}, Nm.Trie.empty{}, fs, Nil{}, Nm.Trie.empty{}}
 
 def pick_lists(same: Bool, +js: Ctx.Names(), +clear: Bool, +hints: Hints(), +ks: Ctx.Names(), +i: S.Instance, +t: V.Tried, -h: Sl.Hint, es: {V.Names.same(js, ks) == same : Bool}, ok: Sp.Glance.Ok(i, V.Tried.x(t), V.Tried.fails(t), V.Glance{js, clear, hints}),
-  +hc: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool}, +ht: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)) == True{} : Bool},
+  +hc: Bo.False(V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))), +ht: Bo.True(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i))),
   l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), h)) -> Tl.Lists(Glance.hints(V.Glance.pick(same, V.Glance{js, clear, hints}, u => Plain(i, t, ks))), h):
   match same ok:
     case True{} Sp.And{_, e}:
@@ -82,7 +83,7 @@ def pick_lists(same: Bool, +js: Ctx.Names(), +clear: Bool, +hints: Hints(), +ks:
       of_lists(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, h, hc, ht, l)
 
 def or_lists(m: Maybe<&2, V.Glance>, +ks: Ctx.Names(), +i: S.Instance, +t: V.Tried, -h: Sl.Hint, ok: Sp.Maybe.Every(V.Glance, m, g => Sp.Glance.Ok(i, V.Tried.x(t), V.Tried.fails(t), g)),
-  +hc: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool}, +ht: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)) == True{} : Bool},
+  +hc: Bo.False(V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))), +ht: Bo.True(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i))),
   l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), h)) -> Tl.Lists(Glance.hints(V.Glance.or(m, ks, u => Plain(i, t, ks))), h):
   match m:
     case None{}:
@@ -98,7 +99,7 @@ def looks_ok(t: V.Tried, +i: S.Instance, +ks: Ctx.Names(), ok: Sp.Tried.Ok(i, t)
 # The answer
 # ----------
 
-def say_or(b: Bool, -room: Bool, -w: List<&2, Bk.Term>, -rest: Unit -> V.Say, -h: Sl.Hint, a: Answer(rest(Unit{}), h)) -> Answer(V.Say.if(b, room, w, rest), h):
+def say_or(b: Bool, -room: Bool, -w: Ctx.Terms(), -rest: Unit -> V.Say, -h: Sl.Hint, a: Answer(rest(Unit{}), h)) -> Answer(V.Say.if(b, room, w, rest), h):
   match b:
     case True{}:
       Inl{{==}}
@@ -141,23 +142,23 @@ def turns_put(ts: List<&2, V.Turn>, +ks: Ctx.Names(), +rest: Hints(), -h: Sl.Hin
     case Con{V.Turn{+js, _, _, _, _, +hints, _, +stay, +split}, +more}:
       turn_pick(V.Names.same(js, ks), stay, split, hints, more, ks, rest, h, l, m => turns_put(more, ks, rest, h, m))
 
-def say_true(b: Bool, -room: Bool, -w: List<&2, Bk.Term>, -rest: Unit -> V.Say, h: {b == True{} : Bool}) -> Kk.Found(V.Say.if(b, room, w, rest)):
+def say_true(b: Bool, -room: Bool, -w: Ctx.Terms(), -rest: Unit -> V.Say, h: Bo.True(b)) -> Kk.Found(V.Say.if(b, room, w, rest)):
   match b:
     case True{}:
       {==}
     case False{}:
       K.ff(Kk.Found(rest(Unit{})), h)
 
-def Says(+k: V.Glance, +i: S.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names()) -> V.Say:
+def Says(+k: V.Glance, +i: S.Instance, +names: Ctx.Marks(), +whole: Bool, +world: Ctx.Terms(), +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names()) -> V.Say:
   V.Goals.say(k, i, names, whole, world, more, turns, room, ks)
 
-def goals_clear(k: V.Glance, +i: S.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), h: {F.Glance.clear(k) == True{} : Bool}) -> Kk.Found(Says(k, i, names, whole, world, more, turns, room, ks)):
+def goals_clear(k: V.Glance, +i: S.Instance, +names: Ctx.Marks(), +whole: Bool, +world: Ctx.Terms(), +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), h: Bo.True(F.Glance.clear(k))) -> Kk.Found(Says(k, i, names, whole, world, more, turns, room, ks)):
   match k:
     case V.Glance{_, +clear, +hints}:
       +hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(ks, names), V.Names.within(ks, Sl.Instance.open(i)))), i, V.Turns.hints(turns, ks, hints))
       say_true(clear, room, world, u => V.Tried.say(more, ks, room, v => V.Say.unknown{hs}), h)
 
-def goals_lists(k: V.Glance, +i: S.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), -h: Sl.Hint, l: Tl.Lists(Glance.hints(k), h)) -> Answer(Says(k, i, names, whole, world, more, turns, room, ks), h):
+def goals_lists(k: V.Glance, +i: S.Instance, +names: Ctx.Marks(), +whole: Bool, +world: Ctx.Terms(), +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), -h: Sl.Hint, l: Tl.Lists(Glance.hints(k), h)) -> Answer(Says(k, i, names, whole, world, more, turns, room, ks), h):
   match k:
     case V.Glance{_, +clear, +hints}:
       +ok = Bool.and(whole, Bool.and(V.Names.are_once(ks, names), V.Names.within(ks, Sl.Instance.open(i))))
@@ -165,7 +166,7 @@ def goals_lists(k: V.Glance, +i: S.Instance, +names: Nm.Trie<Bool>, +whole: Bool
       say_or(clear, room, world, u => V.Tried.say(more, ks, room, v => V.Say.unknown{hs}), h, more_or(more, ks, room, v => V.Say.unknown{hs}, h, Inr{goals_put(ok, i, V.Turns.hints(turns, ks, hints), h, turns_put(turns, ks, hints, h, l))}))
 
 # with all names proven the answer is found
-def found_at(all: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), ok: Sp.Tried.Ok(i, t), h: {Bool.or(all, V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}) ->
+def found_at(all: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), ok: Sp.Tried.Ok(i, t), h: Bo.True(Bool.or(all, V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)))))) ->
   Kk.Found(V.Say.if(all, room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks))):
   match all:
     case True{}:
@@ -176,7 +177,7 @@ def found_at(all: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&
         Equal.trans(Bool, F.Glance.clear(k), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), True{}, Kk.look_is(t, i, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, ok), h))
 
 def row_goals(clear: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), +ok: Sp.Tried.Ok(i, t), -h: Sl.Hint, ec: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == clear : Bool},
-  ht: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)) == True{} : Bool}, l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), h)) ->
+  ht: Bo.True(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i))), l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), h)) ->
   Answer(Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), h):
   match clear:
     case True{}:
@@ -187,7 +188,7 @@ def row_goals(clear: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: Lis
       goals_lists(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks, h,
         or_lists(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks, i, t, h, looks_ok(t, i, ks, ok), ec, ht, l))
 
-def row_at(+t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), +ok: Sp.Tried.Ok(i, t), +k: List<&2, Word(8n)>, +b: Word(8n), r: Sa.Row(t, Sl.Instance.open(i), ks, k, b)) ->
+def row_at(+t: V.Tried, +i: S.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Ctx.Names(), +ok: Sp.Tried.Ok(i, t), +k: Ctx.Name(), +b: Word(8n), r: Sa.Row(t, Sl.Instance.open(i), ks, k, b)) ->
   Answer(V.Say.if(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), room, V.Tried.world(t), u => Says(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks)), Tl.R(k, b)):
   match r:
     case Tuple{ht, l}:
@@ -204,7 +205,7 @@ def asked_say(c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: C
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, _, _, _, tt, _, _}:
       %Equal.sym(S.Instance, j, i, ei) : G(V.Say.of(V.Compiled{_, names, bad, whole, over, t, more, turns}, q, room))
       %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : G(V.Say.of(V.Compiled{i, names, _, whole, over, t, more, turns}, q, room))
-      %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : G(V.Say.of(V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), whole, over, t, more, turns}, q, room))
+      %Equal.sym(Ctx.Marks(), names, Sp.Names.marked(i), en) : G(V.Say.of(V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), whole, over, t, more, turns}, q, room))
       %Equal.sym(V.Ask, V.Question.ask(q, Sp.Names.marked(i)), V.Ask.goals{ks}, ea) : G(V.Ask.say(_, i, Sp.Names.marked(i), Co.Bad(i), whole, t, more, turns, room))
       go(t, whole, more, turns, tt, {==})
 
@@ -212,6 +213,6 @@ def found_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: 
   asked_say(c, i, q, room, ks, ea, rep, y => Kk.Found(y), +t => +whole => +more => +turns => ok => e =>
     (found_at(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, i, whole, more, turns, room, ks, ok, (%Equal.sym(V.Tried, t, St.Compiled.t(c), e) : Sa.Clears(_, ks); h))))
 
-def row_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Ctx.Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), +k: List<&2, Word(8n)>, +b: Word(8n), h: Sa.Row(St.Compiled.t(c), Sl.Instance.open(i), ks, k, b)) -> Answer(V.Say.of(c, q, room), Tl.R(k, b)):
+def row_say(+c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: Ctx.Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), rep: Sp.Represents(c, i), +k: Ctx.Name(), +b: Word(8n), h: Sa.Row(St.Compiled.t(c), Sl.Instance.open(i), ks, k, b)) -> Answer(V.Say.of(c, q, room), Tl.R(k, b)):
   asked_say(c, i, q, room, ks, ea, rep, y => Answer(y, Tl.R(k, b)), +t => +whole => +more => +turns => +ok => e =>
     (row_at(t, i, whole, more, turns, room, ks, ok, k, b, (%Equal.sym(V.Tried, t, St.Compiled.t(c), e) : Sa.Row(_, Sl.Instance.open(i), ks, k, b); h))))

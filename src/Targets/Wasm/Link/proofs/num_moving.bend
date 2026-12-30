@@ -5,6 +5,7 @@
 # Pages.moving (moving.has), and all of these are functions that were there (moving.all).
 
 import Base
+import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as Lk
@@ -82,7 +83,7 @@ def funcs.more(fs: F.Fns(), +n: U32, +c: U32, +deep: Nat, +r: F.Fns(), +z: Lk.Fu
       leaving.more(U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(f), n), c), f, Lk.Funcs.leaving(rest, n, c, deep, r), z, funcs.more(rest, n, c, deep, r, z, h))
 
 def one.next(+f: Lk.Func, +z: Lk.Func, +n: U32, +c: U32, +deep: Nat, e: {Cmp.is_eq(Lk.Func.cmp(z, f)) == True{} : Bool}, h: {U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(z), n), c) == True{} : Bool}) -> {U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(f), n), c) == True{} : Bool}:
-  %F.same.x(z, f, E.is.eq(Lk.Func.cmp(z, f), e)) : {U32.is_lt(Lk.Hash.next(deep, _, n), c) == True{} : Bool}
+  %F.same.x(z, f, Wo.is_eq.cmp(Lk.Func.cmp(z, f), e)) : {U32.is_lt(Lk.Hash.next(deep, _, n), c) == True{} : Bool}
   h
 
 # z is in the rest, or it is the first one
@@ -97,7 +98,7 @@ def in.or(m: Bool, t: Bool, -G: Type, +f: Lk.Func, +rest: F.Fns(), +z: Lk.Func, 
 
 def here(+f: Lk.Func, +more: F.Fns(), +z: Lk.Func, g: {Cmp.is_eq(Lk.Func.cmp(z, f)) == True{} : Bool}) -> Has(Con{f, more}, z):
   first.r(E.In(more, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}),
-    (%Equal.sym(Cmp, Lk.Func.cmp(z, f), EQ{}, E.is.eq(Lk.Func.cmp(z, f), g)) : {Is.some(S.At(Lk.Func, _, Some{f}, None{})) == True{} : Bool}; {==}))
+    (%Equal.sym(Cmp, Lk.Func.cmp(z, f), EQ{}, Wo.is_eq.cmp(Lk.Func.cmp(z, f), g)) : {Is.some(S.At(Lk.Func, _, Some{f}, None{})) == True{} : Bool}; {==}))
 
 def funcs.has(fs: F.Fns(), +n: U32, +c: U32, +deep: Nat, +r: F.Fns(), +z: Lk.Func, h: Has(fs, z), +e: {U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(z), n), c) == True{} : Bool}) -> Has(Lk.Funcs.leaving(fs, n, c, deep, r), z):
   match fs:
@@ -240,9 +241,9 @@ def tree.next(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat,
           (%Equal.sym(Nat, Nat.add(Nat.add(a, R.Two(f)), Nat.sub(q, Lk.Pages.half(f))), Nat.add(a, q), pos.hi(f, a, q, hd, b)) : Next(deep, z, _, c); e)))
 
 def never.not(+c: U32) -> {U32.is_lt(Ord.Page.never(), c) == False{} : Bool}:
-  Hs.le.not(c, Ord.Page.never(), Ord1.never.le(c))
+  Q.le.not(c, Ord.Page.never(), Ord1.never.le(c))
 
-def two.pages(+l: Lk.Pages, +h: Lk.Pages, +c: U32, +r: F.Fns(), -go: F.Fns() -> F.Fns()) -> {r == Lk.Leaving.if(U32.is_lt(Ord.Page.never(), c), r, go) : F.Fns()}:
+def two.pages(+c: U32, +r: F.Fns(), -go: F.Fns() -> F.Fns()) -> {r == Lk.Leaving.if(U32.is_lt(Ord.Page.never(), c), r, go) : F.Fns()}:
   %Equal.sym(Bool, U32.is_lt(Ord.Page.never(), c), False{}, never.not(c)) : {r == Lk.Leaving.if(_, r, go) : F.Fns()}
   {==}
 
@@ -251,7 +252,7 @@ def leaving.pair(+e: Nat, l: Lk.Pages, h: Lk.Pages, +a: U32, +c: U32, +deep: Nat
   {Lk.Pages.leaving(1n+e, Lk.Pages.pair(l, h), a, c, deep, r) == Lk.Leaving.if(U32.is_lt(Lk.Sum.next(Lk.Pages.sum(Lk.Pages.pair(l, h))), c), r, q => Lk.Pages.leaving(e, l, a, c, deep, Lk.Pages.leaving(e, h, U32.add(a, U32.shln(1, e)), c, deep, q))) : F.Fns()}:
   match l h:
     case Lk.Pages.none{} Lk.Pages.none{}:
-      two.pages(Lk.Pages.none{}, Lk.Pages.none{}, c, r, q => Lk.Pages.leaving(e, Lk.Pages.none{}, a, c, deep, Lk.Pages.leaving(e, Lk.Pages.none{}, U32.add(a, U32.shln(1, e)), c, deep, q)))
+      two.pages(c, r, q => Lk.Pages.leaving(e, Lk.Pages.none{}, a, c, deep, Lk.Pages.leaving(e, Lk.Pages.none{}, U32.add(a, U32.shln(1, e)), c, deep, q)))
     case Lk.Pages.none{} Lk.Pages.page{_, _}:
       {==}
     case Lk.Pages.none{} Lk.Pages.node{_, _, _}:

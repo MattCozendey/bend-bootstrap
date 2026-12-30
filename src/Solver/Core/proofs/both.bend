@@ -11,6 +11,7 @@ import ./part_told.bend as Pd
 import ./seal_names.bend as Sn
 import ./seal_told.bend as Tl
 import ../../../Theory/proofs/part_fill.bend as Pf
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A part with a head for each opaque def
 # =====================================
@@ -38,7 +39,7 @@ def both_def(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no:
       +sp = Pc.split(N, no)
       Tl.def_sealed(Pc.Cuts(N, ks), no2, Pc.shut_cut(N, sp, ks), Pc.split(Pc.Cuts(N, ks), no2), Pf.filled(ds, ks), w0, k, y, Rc.def_cut(N, no, uc, sp, ds, ks, hw, w0, k, y, o))
 
-def both_meant(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, +k: U32, -y: S.Def, -self: U32, hk: {Mg.Names.has(St.Ctx.N(x), k) == True{} : Bool}, op: {I.Def.open(y) == False{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>) -> I.Meant<St.Ctx.N(Both(x, ks)), k, y, self>:
+def both_meant(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, +k: U32, -y: S.Def, -self: U32, hk: Bo.True(Mg.Names.has(St.Ctx.N(x), k)), op: Bo.False(I.Def.open(y)), me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>) -> I.Meant<St.Ctx.N(Both(x, ks)), k, y, self>:
   match x me:
     case St.Ctx{c, +N, +ds, +w0, d} I.Meant.open{cu, _}:
       I.Meant.open{Sn.is_open(Pc.Cuts(N, ks), Pc.split(Pc.Cuts(N, ks), Pc.names_cut(N, no, ks)), k, Pc.has_cut(N, Pc.split(N, no), ks, k, hk), cu), Tl.no_open(Sn.Shuts(Pc.Cuts(N, ks)), y, op)}

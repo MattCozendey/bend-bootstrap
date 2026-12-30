@@ -5,6 +5,7 @@
 # number always has 32 bits. Nothing counts up to a literal here: M is the U32 2^26 - 1.
 
 import Base
+import ../../Shared/proofs/nat.bend as Na
 import ../Build/impl.bend as Bd
 import ../Naive/proofs/kit.bend as K
 import ../../Shared/proofs/lin.bend as Li
@@ -71,11 +72,11 @@ def lit.next(+M: U32, +B: U32, +q: {U32.add(M, 1) == B : U32}, c: {Hf.carry(M, 1
 
 # the count i, at most M, is a U32
 def count.to(+i: Nat, +M: U32, h: Li.Le(i, U32.to_nat(M))) -> {U32.to_nat(U32.from_nat(i)) == i : Nat}:
-  Nm.from.to(i, N.fits.le(32n, i, U32.to_nat(M), h, Nm.lit.fits(M)))
+  Nm.from.to(i, N.fits.le(32n, i, U32.to_nat(M), h, Na.to.fits(M)))
 
 # the count i compared with M
 def count.lt(+i: Nat, +M: U32, +h: Li.Le(i, U32.to_nat(M))) -> {U32.is_lt(U32.from_nat(i), M) == Nat.is_lt(i, U32.to_nat(M)) : Bool}:
-  %Equal.sym(Cmp, U32.cmp(U32.from_nat(i), M), Nat.cmp(U32.to_nat(U32.from_nat(i)), U32.to_nat(M)), Nm.lit.cmp(U32.from_nat(i), M)) : {Cmp.is_lt(_) == Nat.is_lt(i, U32.to_nat(M)) : Bool}
+  %Equal.sym(Cmp, U32.cmp(U32.from_nat(i), M), Nat.cmp(U32.to_nat(U32.from_nat(i)), U32.to_nat(M)), Na.cmp.to(U32.from_nat(i), M)) : {Cmp.is_lt(_) == Nat.is_lt(i, U32.to_nat(M)) : Bool}
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, count.to(i, M, h)) : {Cmp.is_lt(Nat.cmp(_, U32.to_nat(M))) == Nat.is_lt(i, U32.to_nat(M)) : Bool}
   {==}
 

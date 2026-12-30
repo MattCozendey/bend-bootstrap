@@ -13,6 +13,7 @@ import ../edit.bend as E
 import ./solver_hints.bend as H
 import ./edit_refs.bend as R
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The book of an edit
 # ===================
@@ -118,14 +119,14 @@ def next_is(ds: Ctx.Defs(), +n: R.Name()) -> {E.Defs.next(ds, n) == Names.next(S
 # The old def
 # -----------
 
-def none_if(b: Bool, -d: Bk.Def, -r: Bool, -m: Maybe<Bk.Def>, h: {Bool.or(b, r) == False{} : Bool}, go: {r == False{} : Bool} -> {m == None{} : Maybe<Bk.Def>}) -> {Ev.Book.get.if(b, d, m) == None{} : Maybe<Bk.Def>}:
+def none_if(b: Bool, -d: Bk.Def, -r: Bool, -m: Maybe<Bk.Def>, h: Bo.False(Bool.or(b, r)), go: Bo.False(r) -> {m == None{} : Maybe<Bk.Def>}) -> {Ev.Book.get.if(b, d, m) == None{} : Maybe<Bk.Def>}:
   match b:
     case True{}:
       K.ft({Ev.Book.get.if(True{}, d, m) == None{} : Maybe<Bk.Def>}, h)
     case False{}:
       go(h)
 
-def none_get(ds: Ctx.Defs(), +k: R.Name(), h: {Th.Names.has(Sl.Defs.names(ds), k) == False{} : Bool}) -> {Ev.Book.get(ds, k) == None{} : Maybe<Bk.Def>}:
+def none_get(ds: Ctx.Defs(), +k: R.Name(), h: Bo.False(Th.Names.has(Sl.Defs.names(ds), k))) -> {Ev.Book.get(ds, k) == None{} : Maybe<Bk.Def>}:
   match ds:
     case Nil{}:
       {==}
@@ -155,7 +156,7 @@ def some_none(-G: Type, c: Nat, h: {H.Counted(1n+c) == None{} : Maybe<&2, Bool>}
     case 1n+_:
       K.ft(G, Equal.cong(Maybe<&2, Bool>, Bool, m => Maybe.is_some(&2, Bool, m), Some{True{}}, None{}, h))
 
-def zero_two(-G: Type, b: Bool, c: Nat, h: {H.Counted(Sl.Defs.count.if(b, c)) == None{} : Maybe<&2, Bool>}, go: {b == False{} : Bool} -> {H.Counted(c) == None{} : Maybe<&2, Bool>} -> G) -> G:
+def zero_two(-G: Type, b: Bool, c: Nat, h: {H.Counted(Sl.Defs.count.if(b, c)) == None{} : Maybe<&2, Bool>}, go: Bo.False(b) -> {H.Counted(c) == None{} : Maybe<&2, Bool>} -> G) -> G:
   match b:
     case True{}:
       some_none(G, c, h)

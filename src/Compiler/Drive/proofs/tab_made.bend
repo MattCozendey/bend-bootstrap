@@ -5,6 +5,7 @@
 # function, thunk or frames mean.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -77,7 +78,7 @@ def exp.den(+b: Dr.Body, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>, +us: Fl.V
 
 # the words of the captured values, when the visit started with none
 def cell.of(+n: Nat, +a: Nat, +b: Nat, h: W.Le(n, Nat.add(a, 0n)), g: W.Le(Sp.Cell.words(a), b)) -> W.Le(Sp.Cell.words(n), b):
-  W.le.trans(Sp.Cell.words(n), Sp.Cell.words(a), b, W.cell.mono(n, a, W.le.to(n, Nat.add(a, 0n), a, h, W.add.zero(a))), g)
+  W.le.trans(Sp.Cell.words(n), Sp.Cell.words(a), b, W.cell.mono(n, a, W.le.to(n, Nat.add(a, 0n), a, h, Kt.add.zero(a))), g)
 
 def fun.made(a: Dr.AbsSyms, +d: Bool, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +xs: Cd.Val, h: A.SymsOut(a, x, env, r, True{}, q, xs, Nat.add(W.cost(xs), 0n))) -> T.Made.closes(Dr.Fun.made(a, d, f), x, env, r, Cd.Val.fun{d, f, xs}):
   match a:

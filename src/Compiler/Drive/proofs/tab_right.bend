@@ -5,6 +5,9 @@
 # D.Tab.eval says. Each name is a value of the block, or a node of the names before it.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
@@ -29,7 +32,6 @@ import ./tab_tpl.bend as P
 import ./tab_syms.bend as S
 import ./tab_first.bend as Fi
 # the laws of other packages that the proofs use are filled in these files
-import ./val_num.bend as Vn
 import ./val_words.bend as Vw
 
 # Values of a block
@@ -44,7 +46,7 @@ def not.con(+env: Fl.Val, +E: D.Env, +y: Cd.Val, +zs: Cd.Val, -G: Type, d: R.Is(
 
 def one.cost(+v: Cd.Val, +zs: Cd.Val, t: R.True(Ks.Val.is_term(v))) -> W.Le(W.own(v), W.cost(Cd.Val.con{v, zs})):
   W.le.to(W.own(v), Nat.add(W.one(v), W.cost(zs)), W.cost(Cd.Val.con{v, zs}),
-    W.le.trans(W.own(v), W.one(v), Nat.add(W.one(v), W.cost(zs)), W.one.le(v, t), W.le.to(W.one(v), Nat.add(W.cost(zs), W.one(v)), Nat.add(W.one(v), W.cost(zs)), W.le.more(W.cost(zs), W.one(v)), W.add.comm(W.cost(zs), W.one(v)))),
+    W.le.trans(W.own(v), W.one(v), Nat.add(W.one(v), W.cost(zs)), W.one.le(v, t), W.le.to(W.one(v), Nat.add(W.cost(zs), W.one(v)), Nat.add(W.one(v), W.cost(zs)), W.le.more(W.cost(zs), W.one(v)), Kt.add.comm(W.cost(zs), W.one(v)))),
     Equal.sym(Nat, W.cost(Cd.Val.con{v, zs}), Nat.add(W.one(v), W.cost(zs)), W.entry.add(v, W.own(v), W.cost(zs))))
 
 def at.next(-E: D.Env, -a: Fl.Val, -b: Fl.Val, -j: Nat, +v: Cd.Val, +y: Cd.Val, +zs: Cd.Val, h: At(E, b, j, v, zs)) -> At(E, Fl.Val.con{a, b}, 1n+j, v, Cd.Val.con{y, zs}):
@@ -84,21 +86,15 @@ def env.at(ys: Cd.Val, env: Fl.Val, j: Nat, +E: D.Env, +v: Cd.Val, d: R.Is(D.Val
 # -------
 
 # K held w words: a Nat whose value is one of them is not much larger
-def double.add(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+m):
-      Equal.trans(Nat, 2n+Nat.double(m), 2n+Nat.add(m, m), 1n+Nat.add(m, 1n+m), Equal.cong(Nat, Nat, i => 2n+i, Nat.double(m), Nat.add(m, m), double.add(m)), Equal.cong(Nat, Nat, i => 1n+i, 1n+Nat.add(m, m), Nat.add(m, 1n+m), Equal.sym(Nat, Nat.add(m, 1n+m), 1n+Nat.add(m, m), W.add.succ(m, m))))
 
 def double.four(+n: Nat) -> W.Le(Nat.double(n), Nat.mul(4n, n)):
-  W.le.from(Nat.double(n), Nat.add(n, n), Nat.mul(4n, n), double.add(n), W.le.add(n, n, n, Nat.mul(3n, n), W.le.refl(n), W.le.to(n, Nat.add(Nat.mul(2n, n), n), Nat.add(n, Nat.mul(2n, n)), W.le.more(Nat.mul(2n, n), n), W.add.comm(Nat.mul(2n, n), n))))
+  W.le.from(Nat.double(n), Nat.add(n, n), Nat.mul(4n, n), Qo.twice(n), W.le.add(n, n, n, Nat.mul(3n, n), W.le.refl(n), W.le.to(n, Nat.add(Nat.mul(2n, n), n), Nat.add(n, Nat.mul(2n, n)), W.le.more(Nat.mul(2n, n), n), Kt.add.comm(Nat.mul(2n, n), n))))
 
 def few.of(z: Nt.Number, -x: R.Cx, +i: Nat, +w: Nat, r: R.Ever(x, w), l: W.Le(W.own(D.K.num(z)), w)) -> R.Few(z, x, i):
   match z:
     case Nt.Number.nat{+n}:
       (w, (r, W.le.trans(Nat.double(n), w, Nat.add(w, Nat.double(i)), W.le.trans(Nat.double(n), Nat.mul(4n, n), w, double.four(n), W.le.trans(Nat.mul(4n, n), W.own(D.K.nat(n)), w, V.num.words(n), l)),
-        W.le.to(w, Nat.add(Nat.double(i), w), Nat.add(w, Nat.double(i)), W.le.more(Nat.double(i), w), W.add.comm(Nat.double(i), w)))))
+        W.le.to(w, Nat.add(Nat.double(i), w), Nat.add(w, Nat.double(i)), W.le.more(Nat.double(i), w), Kt.add.comm(Nat.double(i), w)))))
     case Nt.Number.u32{_}: Unit{}
     case Nt.Number.word{_, _}: Unit{}
 
@@ -327,11 +323,11 @@ def none.name(a: Maybe<&2, Cd.Val>, +nd: Dr.Node, +so: Dr.Sort, +es: Tr.Tree<May
 # ------
 
 # how many names there are
-def names.length(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, -n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), -h: R.True(D.Ents.are_right(es, m, n))) -> {m == D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), gs)) : Nat}:
+def names.length(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho()) -> {m == D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), gs)) : Nat}:
   Equal.trans(Nat, m, List.length(&2, Dr.Ent, D.Ix.list(es, m)), D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), gs)), Tv.list.length(es, m),
     Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), gs)), List.length(&2, Dr.Ent, D.Ix.list(es, m)), P.eval.length(D.Ix.list(es, m), kd, gs)))
 
-def loc.ents(+j: Nat, +so: Dr.Sort, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +x: R.Cx, +env: Fl.Val, +ys: Cd.Val, +w: Nat, g: R.Ever(x, w), l: W.Le(W.cost(ys), w), d: R.Is(D.Val.den(R.Cx.env(x), env), ys), t: R.True(Ks.Val.are_terms(ys)), h: R.True(D.Ents.are_right(ix, p, j)),
+def loc.ents(+j: Nat, +so: Dr.Sort, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +x: R.Cx, +env: Fl.Val, +ys: Cd.Val, +w: Nat, g: R.Ever(x, w), l: W.Le(W.cost(ys), w), d: R.Is(D.Val.den(R.Cx.env(x), env), ys), t: R.True(Ks.Val.are_terms(ys)),
   f: R.True(D.Sort.has(so, Fl.Val.at(env, j))), k: R.EntsOk(D.Ix.list(ix, p), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys)))) ->
   R.EntsOk(Con{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}, D.Ix.list(ix, p)}, x, env, D.Rho.snoc(D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys)), D.Rho.at(D.Rho.of(ys), j))):
   +r = D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys))
@@ -339,7 +335,7 @@ def loc.ents(+j: Nat, +so: Dr.Sort, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +x
   +e = {Equal.sym(Nat, D.Rho.length(D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys))), List.length(&2, Dr.Ent, D.Ix.list(ix, p)), P.eval.length(D.Ix.list(ix, p), R.Cx.defs(x), D.Rho.of(ys))) : {List.length(&2, Dr.Ent, D.Ix.list(ix, p)) == D.Rho.length(D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys))) : Nat}}
   ((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(D.Rho.snoc(r, a), List.length(&2, Dr.Ent, D.Ix.list(ix, p))), a, last.any(r, a, List.length(&2, Dr.Ent, D.Ix.list(ix, p)), e)) : R.NameOk(_, Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}, x, List.length(&2, Dr.Ent, D.Ix.list(ix, p)), env, D.Rho.snoc(r, a));
       loc.name(a, j, so, x, List.length(&2, Dr.Ent, D.Ix.list(ix, p)), env, D.Rho.snoc(r, a), ys, w, g, l, d, t, {==}, f)),
-    N.ents.more(D.Ix.list(ix, p), x, env, r, a, W.le.eq(List.length(&2, Dr.Ent, D.Ix.list(ix, p)), D.Rho.length(r), e), k))
+    N.ents.more(D.Ix.list(ix, p), x, env, r, a, Li.eq.le(List.length(&2, Dr.Ent, D.Ix.list(ix, p)), D.Rho.length(r), e), k))
 
 def none.ents(+nd: Dr.Node, +so: Dr.Sort, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +ys: Cd.Val, s: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{ix, p, n}))), +h: R.True(D.Ents.are_right(ix, p, n)),
   +k: R.EntsOk(D.Ix.list(ix, p), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys)))) ->
@@ -349,8 +345,8 @@ def none.ents(+nd: Dr.Node, +so: Dr.Sort, +ix: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: N
   +e = {Equal.sym(Nat, D.Rho.length(D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys))), List.length(&2, Dr.Ent, D.Ix.list(ix, p)), P.eval.length(D.Ix.list(ix, p), R.Cx.defs(x), D.Rho.of(ys))) : {List.length(&2, Dr.Ent, D.Ix.list(ix, p)) == D.Rho.length(D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, p), D.Rho.of(ys))) : Nat}}
   ((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(D.Rho.snoc(r, a), List.length(&2, Dr.Ent, D.Ix.list(ix, p))), a, last.any(r, a, List.length(&2, Dr.Ent, D.Ix.list(ix, p)), e)) : R.NameOk(_, Dr.Ent{None{}, nd, so, None{}}, x, List.length(&2, Dr.Ent, D.Ix.list(ix, p)), env, D.Rho.snoc(r, a));
       none.name(a, nd, so, ix, p, n, x, List.length(&2, Dr.Ent, D.Ix.list(ix, p)), env, r, D.Rho.snoc(r, a), N.less.snoc(r, a),
-        (Fi.right.length(ix, p, n, h), (names.length(ix, p, n, R.Cx.defs(x), D.Rho.of(ys), h), ({==}, k))), {==}, s, e)),
-    N.ents.more(D.Ix.list(ix, p), x, env, r, a, W.le.eq(List.length(&2, Dr.Ent, D.Ix.list(ix, p)), D.Rho.length(r), e), k))
+        (Fi.right.length(ix, p, n, h), (names.length(ix, p, R.Cx.defs(x), D.Rho.of(ys)), ({==}, k))), {==}, s, e)),
+    N.ents.more(D.Ix.list(ix, p), x, env, r, a, Li.eq.le(List.length(&2, Dr.Ent, D.Ix.list(ix, p)), D.Rho.length(r), e), k))
 
 def ents.right(+ix: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +ys: Cd.Val, +w: Nat, +g: R.Ever(x, w), +l: W.Le(W.cost(ys), w), +d: R.Is(D.Val.den(R.Cx.env(x), env), ys), +t: R.True(Ks.Val.are_terms(ys)), h: R.True(D.Ents.are_right(ix, m, n)),
   f: R.True(D.Ents.fit(D.Ix.list(ix, m), env))) -> R.EntsOk(D.Ix.list(ix, m), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, m), D.Rho.of(ys))):
@@ -359,7 +355,7 @@ def ents.right(+ix: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, +n: Nat, +x: R.Cx, +env:
       Unit{}
     case 1n+(+p):
       {Fi.right.use(Tn.Tree.nat.get(~Dr.Ent, ix, p), ix, p, n, e0 => n0 => R.True(D.Ents.fit(Con{Tv.Entry(e0), D.Ix.list(ix, p)}, env)) -> R.EntsOk(Con{Tv.Entry(e0), D.Ix.list(ix, p)}, x, env, D.Ents.eval(R.Cx.defs(x), Con{Tv.Entry(e0), D.Ix.list(ix, p)}, D.Rho.of(ys))), h,
-        j => so => k => +f0 => loc.ents(j, so, ix, p, x, env, ys, w, g, l, d, t, k, K.and.l(D.Sort.has(so, Fl.Val.at(env, j)), D.Ents.fit(D.Ix.list(ix, p), env), f0), ents.right(ix, p, j, x, env, ys, w, g, l, d, t, k, K.and.r(D.Sort.has(so, Fl.Val.at(env, j)), D.Ents.fit(D.Ix.list(ix, p), env), f0))),
+        j => so => k => +f0 => loc.ents(j, so, ix, p, x, env, ys, w, g, l, d, t, K.and.l(D.Sort.has(so, Fl.Val.at(env, j)), D.Ents.fit(D.Ix.list(ix, p), env), f0), ents.right(ix, p, j, x, env, ys, w, g, l, d, t, k, K.and.r(D.Sort.has(so, Fl.Val.at(env, j)), D.Ents.fit(D.Ix.list(ix, p), env), f0))),
         nd => so => s => k => f0 => none.ents(nd, so, ix, p, n, x, env, ys, s, k, ents.right(ix, p, n, x, env, ys, w, g, l, d, t, k, f0)))
         : R.True(D.Ents.fit(D.Ix.list(ix, 1n+p), env)) -> R.EntsOk(D.Ix.list(ix, 1n+p), x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(ix, 1n+p), D.Rho.of(ys)))}(f)
 
@@ -367,4 +363,4 @@ def ents.right(+ix: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, +n: Nat, +x: R.Cx, +env:
 # what K held
 def tab.right(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +x: R.Cx, +env: Fl.Val, +ys: Cd.Val, +w: Nat, g: R.Ever(x, w), l: W.Le(W.cost(ys), w), d: R.Is(D.Val.den(R.Cx.env(x), env), ys), t: R.True(Ks.Val.are_terms(ys)), +h: R.True(D.Ents.are_right(es, m, n)),
   f: R.True(D.Ents.fit(D.Ix.list(es, m), env)), e: {n == Fl.Val.length(env) : Nat}) -> R.TabOk(Dr.Tab{es, m, n}, x, env, D.Ents.eval(R.Cx.defs(x), D.Ix.list(es, m), D.Rho.of(ys))):
-  (Tv.list.length(es, m), (names.length(es, m, n, R.Cx.defs(x), D.Rho.of(ys), h), (e, ents.right(es, m, n, x, env, ys, w, g, l, d, t, h, f))))
+  (Tv.list.length(es, m), (names.length(es, m, R.Cx.defs(x), D.Rho.of(ys)), (e, ents.right(es, m, n, x, env, ys, w, g, l, d, t, h, f))))

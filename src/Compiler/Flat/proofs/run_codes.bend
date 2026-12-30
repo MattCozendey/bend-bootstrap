@@ -13,6 +13,7 @@ import ./run_less.bend as L
 import ./run_mono.bend as Mo
 import ./run_mask.bend as M
 import ./run_ops.bend as O
+import ../../Code/proofs/view.bend as Cv
 
 # Codes that end with a list
 # --------------------------
@@ -25,55 +26,12 @@ def NoRet(c: Cd.Code) -> Data:
       Unit
 
 def gives.con(-a: Cd.Atom, -b: Cd.Atom, c: Cd.Code, n: NoRet(c)) -> {Ps.Code.gives(Cd.Code.con{a, b, c}) == Ps.Code.gives(c) : Bool}:
-  match c:
-    case Cd.Code.ret{+x}:
-      Empty.absurd({Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.ret{x}}) == Ps.Code.gives(Cd.Code.ret{x}) : Bool}, n)
-    case Cd.Code.lit{_}:
-      {==}
-    case Cd.Code.eval{_}:
-      {==}
-    case Cd.Code.app{_, _, _}:
-      {==}
-    case Cd.Code.apply{_, _, _}:
-      {==}
-    case Cd.Code.call{_, _}:
-      {==}
-    case Cd.Code.jump{_}:
-      {==}
-    case Cd.Code.push{_, _, _}:
-      {==}
-    case Cd.Code.tup{_, _, _, _}:
-      {==}
-    case Cd.Code.con{_, _, _}:
-      {==}
-    case Cd.Code.clo{_, _, _, _}:
-      {==}
-    case Cd.Code.exp{_, _, _}:
-      {==}
-    case Cd.Code.pap{_, _, _, _}:
-      {==}
-    case Cd.Code.open{_, _}:
-      {==}
-    case Cd.Code.split{_, _, _}:
-      {==}
-    case Cd.Code.unpair{_, _}:
-      {==}
-    case Cd.Code.data{_, _}:
-      {==}
-    case Cd.Code.mat{_, _, _, _}:
-      {==}
-    case Cd.Code.case{_, _, _, _, _}:
-      {==}
-    case Cd.Code.rfl{_, _}:
-      {==}
-    case Cd.Code.min{_, _}:
-      {==}
-    case Cd.Code.cut{_, _}:
-      {==}
-    case Cd.Code.more{_, _, _}:
-      {==}
-    case Cd.Code.stuck{}:
-      {==}
+  Cv.code.at.f(0n, Data, c,
+    it => {Ps.Code.gives(Cd.Code.con{a, b, it}) == Ps.Code.gives(it) : Bool},
+    it => {Ps.Code.gives(it) == Ps.Code.gives(it) : Bool},
+    it => result => @n: NoRet(it) -> result,
+    _ => n => {==}, {==},
+    +x => n => Empty.absurd({Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.ret{x}}) == Ps.Code.gives(Cd.Code.ret{x}) : Bool}, n))(n)
 
 # instructions that build lists do not change what a code ends with
 def gives.ops(ops: List<&2, Nv.Op>, +c: Cd.Code, n: NoRet(c)) -> {Ps.Code.gives(Nv.Ops.code(ops, c)) == Ps.Code.gives(c) : Bool}:

@@ -114,7 +114,7 @@ def call.zero(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&
     W.call.jump(Gh.bod(El.Book.get(ds, k)), Start(ds), hs, n, ds, k, List.length(&2, Bool, xs), (start.named(ds), parts.named(n, ds, hs, ok)), {==}, Cf.get(ds, k), Fi.info.calls(ds, k, S.Def.info(ds, d), Kn.info(ds, k, d, at)), w))
 
 # the templates of a home are in the list of the program
-def side.all(m: Maybe<&2, Bk.Def>, -s: Nt.Side, -k: List<&2, Word(8n)>, -n: Nat, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -d: Bk.Def, q: {m == Some{d} : Maybe<&2, Bk.Def>}, a: Li.All(B.Home.specs.of(m, s, n, ds), ts)) -> Li.All(B.Def.specs(s, n, ds, d), ts):
+def side.all(m: Maybe<&2, Bk.Def>, -s: Nt.Side, -n: Nat, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -d: Bk.Def, q: {m == Some{d} : Maybe<&2, Bk.Def>}, a: Li.All(B.Home.specs.of(m, s, n, ds), ts)) -> Li.All(B.Def.specs(s, n, ds, d), ts):
   match m:
     case Some{+d2}:
       %K.some.inj(Bk.Def, d2, d, q) : Li.All(B.Def.specs(s, n, ds, _), ts)
@@ -124,7 +124,7 @@ def side.all(m: Maybe<&2, Bk.Def>, -s: Nt.Side, -k: List<&2, Word(8n)>, -n: Nat,
 
 def def.all(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, -d: Bk.Def, a: Asks(n, ds, hs, s, k, d)) -> Li.All(B.Def.specs(s, n, ds, d), H.Tpls(n, ds, hs)):
   (_, (at, p)) = a
-  side.all(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, k, n, ds, H.Tpls(n, ds, hs), d, at, H.home.all(n, ds, hs, s, k, part.home(n, ds, hs, Nt.Home.def{s, k}, p)))
+  side.all(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, n, ds, H.Tpls(n, ds, hs), d, at, H.home.all(n, ds, hs, s, k, part.home(n, ds, hs, Nt.Home.def{s, k}, p)))
 
 # Arguments
 # ---------

@@ -19,6 +19,7 @@ import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
 import ./eval_need.bend as Ne
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Rewrites and quantities
 # =======================
@@ -71,8 +72,8 @@ def after_rwt(
 # Quantities
 # ----------
 
-def quan_of(A: Bk.Term, +q: Bk.Quan, h: {Th.Term.is_quan(A, q) == True{} : Bool}) -> {A == Th.Term.quan(q) : Bk.Term}:
-  Vt.term.at.f(13n, Bool, A, u => Th.Term.is_quan(u, q), _ => False{}, u => r => {r == True{} : Bool} -> {u == Th.Term.quan(q) : Bk.Term},
+def quan_of(A: Bk.Term, +q: Bk.Quan, h: Bo.True(Th.Term.is_quan(A, q))) -> {A == Th.Term.quan(q) : Bk.Term}:
+  Vt.term.at.f(13n, Bool, A, u => Th.Term.is_quan(u, q), _ => False{}, u => r => Bo.True(r) -> {u == Th.Term.quan(q) : Bk.Term},
     +u => h0 => Kt.ff({u == Th.Term.quan(q) : Bk.Term}, h0), {==},
     +k => h0 => Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Lab{x}, k, Ev.Quan.name(q), Pk.name.eq(k, Ev.Quan.name(q), h0)))(h)
 
@@ -83,7 +84,7 @@ type Quans<-c: St.Ctx, -w: Mg.Rows> is Data:
 type Low<-N: Mg.Names> is Data:
   Low{
     e1: {Mg.Names.get(N, 1) == Ev.Quan.name(Bk.Quan.Q0{}) : Mg.Name}, e2: {Mg.Names.get(N, 2) == Ev.Quan.name(Bk.Quan.Q1{}) : Mg.Name}, e3: {Mg.Names.get(N, 3) == Ev.Quan.name(Bk.Quan.Q2{}) : Mg.Name},
-    h1: {Mg.Names.has(N, 1) == True{} : Bool}, h2: {Mg.Names.has(N, 2) == True{} : Bool}, h3: {Mg.Names.has(N, 3) == True{} : Bool}}
+    h1: Bo.True(Mg.Names.has(N, 1)), h2: Bo.True(Mg.Names.has(N, 2)), h3: Bo.True(Mg.Names.has(N, 3))}
 
 def low(-N: Mg.Names, no: St.NamesOk<N>) -> Low<N>:
   match no:
@@ -93,7 +94,7 @@ def quans(-c: St.Ctx, -w: Mg.Rows, l: Low<St.Ctx.N(c)>) -> Quans<c, w>:
   match l:
     case Low{e1, e2, e3, h1, h2, h3}: Quans{(%e1 : St.Is(c, w, S.Q0(), Bk.Term.Lab{_}); Sl.is_lab(c, w, 1, h1, {==})), (%e2 : St.Is(c, w, S.Q1(), Bk.Term.Lab{_}); Sl.is_lab(c, w, 2, h2, {==})), (%e3 : St.Is(c, w, S.Q2(), Bk.Term.Lab{_}); Sl.is_lab(c, w, 3, h3, {==}))}
 
-def known(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +a: U32, +n: U32, +A: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, A), pn: St.Is(c, w, n, Z), e: {U32.is_eq(a, n) == True{} : Bool}) -> {A == Z : Bk.Term}:
+def known(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +a: U32, +n: U32, +A: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, A), pn: St.Is(c, w, n, Z), e: Bo.True(U32.is_eq(a, n))) -> {A == Z : Bk.Term}:
   Sl.is_one(c, w, m, ok, a, A, Z, pa, (%Equal.sym(U32, a, n, Q.eq.of(a, n, e)) : St.Is(c, w, _, Z); pn))
 
 def QQ(q: Bk.Quan) -> Bk.Term:

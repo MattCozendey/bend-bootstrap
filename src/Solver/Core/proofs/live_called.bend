@@ -17,6 +17,7 @@ import ./live_rel.bend as R
 import ./live_comp.bend as Cp
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ./ctx.bend as Ctx
 
 # Whether a call may be there
 # ===========================
@@ -192,7 +193,7 @@ def arg_go(col: Bool, live: Bool, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: S
     case False{} False{}:
       Argd{w, m, 0n, L.Path.nil{}, {==}, ok, Sl.later_refl(w, m), St.May.yes{{==}}}
 
-def arg_open(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -q: Bk.Quan, -X: Bk.Term) ->
+def arg_open(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -q: Bk.Quan, -X: Bk.Term) ->
   Eo(Lv.Arg.cmp.of(Lv.Cols.at(L.Guard.cols(g), j), Ev.Quan.live(q), u => Lv.Pat.cmp(Lv.Guard.pat(R.gd(N, ds, i, g, k), j), R.gd(N, ds, i, g, k), j, Nil{}, X)), Lv.Arg.cmp(R.gd(N, ds, i, g, k), j, Ev.Arg{q, X})):
   match g:
     case L.Guard{depth, tags, cols, n, hits}:
@@ -230,7 +231,7 @@ def dq_go(way: Nat, -V: Cmp, -ys: List<&2, Sp.Call>, -G: Lv.Guard, -j: Nat, h: E
   %Equal.sym(Cmp, V, Ord(way), h) : Eo(Lv.Arg.descend.pick(_, u => Lv.Arg.descend(Args(ys, Nil{}), G, j)), LT{})
   dq_way(way, ys, G, j, d)
 
-def said_if(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -> B -> D, a: St.May<m, A>, q: St.If<b, St.May<m, B>>) -> St.If<b, St.May<m, D>>:
+def said_if(-m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -> B -> D, a: St.May<m, A>, q: St.If<b, St.May<m, B>>) -> St.If<b, St.May<m, D>>:
   match a q:
     case a St.If.no{e}:
       St.If.no{e}
@@ -245,7 +246,7 @@ def said_if(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -
 def said_up(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -r: S.St & Bool, -A: Data, -B: Data, -D: Data, f: A -> B -> D, la: St.Later<w, m, w2, m2>, a: St.May<m2, A>, z: St.Said<c, w2, m2, r, B>) -> St.Said<c, w, m, r, D>:
   match z:
     case St.Said{w3, +m3, +b, e, ok, +la2, q}:
-      St.Said{w3, m3, b, e, ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2), said_if(w3, m3, A, B, D, b, f, Sl.may_later(w2, m2, w3, m3, A, la2, a), q)}
+      St.Said{w3, m3, b, e, ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2), said_if(m3, A, B, D, b, f, Sl.may_later(w2, m2, w3, m3, A, la2, a), q)}
 
 def down_then(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Order, -V: Cmp, -xs: E.Args, -cols: Bools, -F: L.Down -> S.St & Bool, -ys: List<&2, Sp.Call>, -G: Lv.Guard, -j: Nat, z: Argd<c, w, m, r, V>,
   k: @-w2: Mg.Rows -> @m2: St.M -> @ok: St.Ok<c, w2, m2> -> @la: St.Later<w, m, w2, m2> -> @way: Nat -> St.Said<c, w2, m2, F(L.Down{way, St.st(m2), xs, cols}), Dq(way, ys, G, j)>

@@ -609,7 +609,7 @@ def step.hit.ready(+o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +xr: Cd.Ref, +yr: Cd.Ref,
   (bt, (a1, (a2, (b1, (b2, (eo, (hev, (naa, (nab, (hc, (rba, (rbb, (rma, rmb)))))))))))))
 
 def steps.eval.need.branch(bv: Bool, +o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +rest: List<&2, Cd.Step>,
-  +xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat,
+  +xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat,
   +xl: U32, +xh: U32, +yl: U32, +yh: U32, +res: Bool,
   eb: {Ts.TestVal(o, Ts.Ref.lo(n, xr, xl, yl, a), Ts.Ref.hi(n, xr, xh, yh, a), Ts.Ref.lo(n, xr, xl, yl, b), Ts.Ref.hi(n, xr, xh, yh, b)) == bv : Bool},
   hrd: Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, Ts.TestVal(o, Ts.Ref.lo(n, xr, xl, yl, a), Ts.Ref.hi(n, xr, xh, yh, a), Ts.Ref.lo(n, xr, xl, yl, b), Ts.Ref.hi(n, xr, xh, yh, b))),
@@ -631,7 +631,7 @@ def steps.eval.need.branch(bv: Bool, +o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +rest: L
       (False{}, (hrd2, Equal.sym(Bool, False{}, res, hfalse)))
 
 def steps.eval.hit.branch(bv: Bool, +o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +rest: List<&2, Cd.Step>,
-  +xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat,
+  +xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat,
   +xl: U32, +xh: U32, +yl: U32, +yh: U32, +res: Bool,
   eb: {Ts.TestVal(o, Ts.Ref.lo(n, xr, xl, yl, a), Ts.Ref.hi(n, xr, xh, yh, a), Ts.Ref.lo(n, xr, xl, yl, b), Ts.Ref.hi(n, xr, xh, yh, b)) == bv : Bool},
   hrd: Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, Ts.TestVal(o, Ts.Ref.lo(n, xr, xl, yl, a), Ts.Ref.hi(n, xr, xh, yh, a), Ts.Ref.lo(n, xr, xl, yl, b), Ts.Ref.hi(n, xr, xh, yh, b))),
@@ -666,12 +666,12 @@ def steps.result.eval(ss: List<&2, Cd.Step>, +xr: Cd.Ref, +yr: Cd.Ref,
       Equal.sym(Bool, True{}, res, h0)
     case Con{Cd.Step.need{+o, +a, +b}, +rest} Tuple{hg0, hgr} h0:
       steps.eval.need.branch(Ts.TestVal(o, Ts.Ref.lo(n, xr, xl, yl, a), Ts.Ref.hi(n, xr, xh, yh, a), Ts.Ref.lo(n, xr, xl, yl, b), Ts.Ref.hi(n, xr, xh, yh, b)),
-        o, a, b, rest, xr, yr, n, m, fp, top, xl, xh, yl, yh, res, {==},
+        o, a, b, rest, xr, n, m, fp, top, xl, xh, yl, yh, res, {==},
         step.need.ready(o, a, b, xr, yr, n, m, fp, top, xl, xh, yl, yh, nax, nay, hcomp, rbx, rby, hr, rmx, rmy, hg0),
         h0, hrest => steps.result.eval(rest, xr, yr, n, m, fp, top, xl, xh, yl, yh, res, nax, nay, hcomp, rbx, rby, hr, rmx, rmy, hgr, hrest))
     case Con{Cd.Step.hit{+o, +a, +b}, +rest} Tuple{hg0, hgr} h0:
       steps.eval.hit.branch(Ts.TestVal(o, Ts.Ref.lo(n, xr, xl, yl, a), Ts.Ref.hi(n, xr, xh, yh, a), Ts.Ref.lo(n, xr, xl, yl, b), Ts.Ref.hi(n, xr, xh, yh, b)),
-        o, a, b, rest, xr, yr, n, m, fp, top, xl, xh, yl, yh, res, {==},
+        o, a, b, rest, xr, n, m, fp, top, xl, xh, yl, yh, res, {==},
         step.hit.ready(o, a, b, xr, yr, n, m, fp, top, xl, xh, yl, yh, nax, nay, hcomp, rbx, rby, hr, rmx, rmy, hg0),
         h0, hrest => steps.result.eval(rest, xr, yr, n, m, fp, top, xl, xh, yl, yh, res, nax, nay, hcomp, rbx, rby, hr, rmx, rmy, hgr, hrest))
 
@@ -930,15 +930,14 @@ def exp.put.real(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32,
+  +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +nv: Nat,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n),
-  +hvs_d: Li.Le(List.length(&2, Nt.Wd, vs), d),
-  +hvs_t: Li.Le(List.length(&2, Nt.Wd, vs), t),
+  +hgs: Li.Le(Vw.Wds.length(gs), 8n),
+  +hvs_d: Li.Le(Vw.Wds.length(vs), d),
+  +hvs_t: Li.Le(Vw.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Ex.Out.top(Cd.Exp.put(e, d, t, r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hsp: Li.Le(1n+Fr.Depth(cs), 16n),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
   +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
@@ -946,23 +945,22 @@ def exp.put.real(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>},
   +hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, m),
   hb: Bl.Block(Ex.Out.xs(Cd.Exp.put(e, d, t, r)), n, m, pc, kc),
-  +at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, mgs, mxs, mqs)) ->
-  Ex.PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, t, r, Cd.Exp.put(e, d, t, r), Ex.Exp.budget(e), c, m, pc, acc, mgs, mxs, mqs, most):
-  Ex.exp.put(e, d, t, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, w, c, m, pc, kc, acc, mgs, mxs, mqs, most,
+  +at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io)) ->
+  Ex.PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, t, r, Cd.Exp.put(e, d, t, r), Ex.Exp.budget(e), c, m, pc, acc, io, most):
+  Ex.exp.put(e, d, t, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, w, c, m, pc, kc, acc, io, most,
     hgs, hvs_d, hvs_t, ht_top, htop_o, hsp, hbool, hok, exp.wits.valid(e, n, nv, hu, hv), ev, hi, hb, at)
 
 def exp.need.real(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32,
   +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32,
+  +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +nv: Nat,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n),
-  +hvs_t: Li.Le(List.length(&2, Nt.Wd, vs), t),
+  +hgs: Li.Le(Vw.Wds.length(gs), 8n),
+  +hvs_t: Li.Le(Vw.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hsp: Li.Le(1n+Fr.Depth(cs), 16n),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
   +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
@@ -970,7 +968,7 @@ def exp.need.real(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>},
   +hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, m),
   hb: Bl.Block(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n, m, pc, kc),
-  +at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, mgs, mxs, mqs)) ->
-  Ex.NeedRes(e, ok, t, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, Ex.Exp.budget(e), c, m, pc, acc, mgs, mxs, mqs, most):
-  Ex.exp.need(e, ok, t, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, w, c, m, pc, kc, acc, mgs, mxs, mqs, most,
+  +at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io)) ->
+  Ex.NeedRes(e, ok, t, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, Ex.Exp.budget(e), c, m, pc, acc, io, most):
+  Ex.exp.need(e, ok, t, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, w, c, m, pc, kc, acc, io, most,
     hgs, hvs_t, ht_top, htop_o, hsp, hbool, hok, exp.wits.valid(e, n, nv, hu, hv), ev, hi, hb, at)

@@ -5,6 +5,7 @@
 # after the other. Their names differ, so what a home says of its blocks, the program says.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -14,6 +15,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flat/proofs/specs.bend as Ps
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
@@ -30,8 +32,6 @@ import ./run_sides.bend as Sx
 import ./run_ctx.bend as Cx
 import ./run_plain.bend as Px
 import ./made_names.bend as Mn
-import ./prog_find.bend as P
-import ./prog_list.bend as L
 import ../../Flow/spec.bend as Fs
 
 # One side of a def
@@ -170,7 +170,7 @@ def homes.if(b: Bool, +g: Nt.Home, +rest: List<&2, Nt.Home>, +n: Nat, +ds: List<
   Li.All(B.Home.specs(h, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds))):
   match b:
     case True{}:
-      %P.home.eq(g, h, e) : Li.All(B.Home.specs(_, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds)))
+      %Same.home.eq(g, h, e) : Li.All(B.Home.specs(_, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds)))
       Li.all.front(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), fine.apart(B.Home.specs(g, n, ds), g, Home.first(g), home.fine(g, n, ds)))
     case False{}:
       Li.all.after(B.Home.specs(g, n, ds), B.Home.specs(h, n, ds), B.Homes.specs(rest, n, ds),
@@ -193,7 +193,7 @@ def zero.side(s: Nt.Side, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, u: Nat
     case Nt.Side.call{} 0n:
       K.ff({Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{Nt.Side.call{}, k}, 0n)) == False{} : Bool}, l)
     case Nt.Side.call{} 1n+_:
-      L.and.false(Sd.Name.is_eq(j, k), False{}, {==})
+      Bo.and.f.r(Sd.Name.is_eq(j, k), False{}, {==})
     case Nt.Side.value{} _:
       {==}
     case Nt.Side.tree{} _:

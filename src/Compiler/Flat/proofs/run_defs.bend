@@ -120,7 +120,7 @@ def fn.pack(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +x: Cd.D
   (+c0, e3) = q
   (c0, (%e3 : {Cd.Def.find(Nv.Book.code(ds), k) == Some{_} : Maybe<&2, Cd.Def>}; e1))
 
-def fun.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +c: Cd.Code, -y: Cd.Def,
+def fun.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +c: Cd.Code,
   p: Sigma<&2, &2, Cd.Def, x => K.P2({Cd.Def.find(Nv.Book.code(ds), k) == Some{x} : Maybe<&2, Cd.Def>}, {Bw.Def.with(True{}, x) == Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)} : Cd.Def})>) ->
   Fn(True{}, ds, k, v):
   (+x, (e1, e2)) = p
@@ -132,7 +132,7 @@ def fn.fun(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term,
   +y = {Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(Fun.code(ds, k, v))} : Cd.Def}
   +e = {Equal.trans(Maybe<&2, Cd.Def>, Bw.Maybe.with(True{}, Cd.Def.find(Nv.Book.code(ds), k)), Cd.Def.find(Bw.Defs.code(ds, True{}, sg), k), Some{y},
     Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Defs.code(ds, True{}, sg), k), Bw.Maybe.with(True{}, Cd.Def.find(Nv.Book.code(ds), k)), Bw.find.with(ds, True{}, sg, k)), at) : {Bw.Maybe.with(True{}, Cd.Def.find(Nv.Book.code(ds), k)) == Some{y} : Maybe<&2, Cd.Def>}}
-  fun.of(ds, k, v, Fun.code(ds, k, v), y, Bw.with.some(True{}, Cd.Def.find(Nv.Book.code(ds), k), y, e))
+  fun.of(ds, k, v, Fun.code(ds, k, v), Bw.with.some(True{}, Cd.Def.find(Nv.Book.code(ds), k), y, e))
 
 # that, from the def of the whole program
 def fn.of(b: Bool, n: Maybe<&2, Nat>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term,

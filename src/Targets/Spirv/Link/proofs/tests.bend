@@ -1,4 +1,5 @@
 import Base
+import ../../../shared/proofs/fit.bend as Fit
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
@@ -701,16 +702,13 @@ def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w,
 # Re.Is -> Re.Whole bridges (via Nv.wd.at.f2 on flat=18, raw=20)
 # --------------------------------------------------------------
 
-def test.raw.false(o: Nt.Test) -> {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool}:
-  Nv.test.eq(Bool, o, t => Nt.Test.is_ok(t, Nt.Sort.raw{}), _ => False{}, {==})
-
 def is.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +o: Nt.Test, +y: Nt.Wd, +b: Bool,
   hw: Re.Is(n, w, lo, hi), hr: {Nt.Test.run(o, w, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Whole(n, w, lo, hi):
   Nv.wd.at.f2(18n, 20n, Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
     w0 => T => T -> {Nt.Test.run(o, w0, y) == Some{b} : Maybe<&2, Bool>} -> Re.Whole(n, w0, lo, hi),
     _ => hw0 => _ => hw0, {==},
-    +ws => +ps => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.flat{ws, ps}, lo, hi), b, (%test.raw.false(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.flat{ws, ps}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)),
-    +bs => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.raw{bs}, lo, hi), b, (%test.raw.false(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.raw{bs}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)))(hw)(hr)
+    +ws => +ps => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.flat{ws, ps}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.flat{ws, ps}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)),
+    +bs => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.raw{bs}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.raw{bs}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)))(hw)(hr)
 
 def value.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32,
   hw: Re.Is(n, w, lo, hi), hs: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}) -> Re.Whole(n, w, lo, hi):
@@ -761,14 +759,10 @@ def num.lt(+a: Nat, +b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fit
   Nu.lt(a, b, fa, fb)
 
 def test.ok.cond(ok: Bool, +r: Maybe<&2, Bool>, +b: Bool, h: {Nt.Test.run.if(ok, r) == Some{b} : Maybe<&2, Bool>}) -> {ok == True{} : Bool}:
-  match ok h:
-    case True{} _: {==}
-    case False{} h0: K.none.some(Bool, {False{} == True{} : Bool}, b, h0)
+  K.p2.fst({ok == True{} : Bool}, {r == Some{b} : Maybe<&2, Bool>}, Wp.test.run.ok_out(ok, r, b, h))
 
 def test.ok.calc(ok: Bool, +r: Maybe<&2, Bool>, +b: Bool, h: {Nt.Test.run.if(ok, r) == Some{b} : Maybe<&2, Bool>}) -> {r == Some{b} : Maybe<&2, Bool>}:
-  match ok h:
-    case True{} h0: h0
-    case False{} h0: K.none.some(Bool, {r == Some{b} : Maybe<&2, Bool>}, b, h0)
+  K.p2.snd({ok == True{} : Bool}, {r == Some{b} : Maybe<&2, Bool>}, Wp.test.run.ok_out(ok, r, b, h))
 
 def CmpOp.test(is_lt: Bool) -> Nt.Test:
   Bool.pick(Nt.Test, is_lt, Nt.Test.lt{}, Nt.Test.eq{})
@@ -2449,17 +2443,12 @@ def count.if.cond(ok: Bool, +m: Nat, +c: Nat, +b: Bool, h: {Nt.Test.count.if(ok,
     case True{} _: {==}
     case False{} h0: K.none.some(Bool, {False{} == True{} : Bool}, b, h0)
 
-def count.if.eq(ok: Bool, +m: Nat, +c: Nat, +b: Bool, h: {Nt.Test.count.if(ok, m, c) == Some{b} : Maybe<&2, Bool>}) -> {Nat.is_eq(m, c) == b : Bool}:
-  match ok h:
-    case True{} h0: K.some.inj(Bool, Nat.is_eq(m, c), b, h0)
-    case False{} h0: K.none.some(Bool, {Nat.is_eq(m, c) == b : Bool}, b, h0)
-
 def count.special.arm(+target: Re.Bs(), +c: Nat, +k: Re.Bs(), +m: Nat, +x1: U32, +x2: U32, +b: Bool,
   +hk: {U32.is_lt(O.Right(x2, 7n), 64) == True{} : Bool},
   +es: {FieldsVal(Nt.Special.of(target), m, x1, x2) == Bool.pick(Bool, Nat.is_eq(c, m), TestVal(Ma.Op.kind{}, x1, x2, 0, 64) || CountVal(m, x1, x2), Bool.not(TestVal(Ma.Op.kind{}, x1, x2, 0, 64)) && CountVal(m, x1, x2)) : Bool},
   +hr: {Nt.Test.count.if(Sd.Name.is_eq(target, k), m, c) == Some{b} : Maybe<&2, Bool>}) -> {FieldsVal(Nt.Special.of(k), m, x1, x2) == b : Bool}:
   +ek0 = count.if.cond(Sd.Name.is_eq(target, k), m, c, b, hr)
-  +eb = count.if.eq(Sd.Name.is_eq(target, k), m, c, b, hr)
+  +eb = Fit.count.eq(Sd.Name.is_eq(target, k), m, c, b, hr)
   %Nmp.name.eq(target, k, ek0) : {FieldsVal(Nt.Special.of(_), m, x1, x2) == b : Bool}
   +hp : {TestVal(Ma.Op.kind{}, x1, x2, 0, 64) == True{} : Bool} = (%Equal.sym(U32, U32.sub(O.Right(x2, 7n), 0), O.Right(x2, 7n), H.u32.sub.zero(O.Right(x2, 7n))) : {U32.is_lt(_, 64) == True{} : Bool}; hk)
   Equal.trans(Bool, FieldsVal(Nt.Special.of(target), m, x1, x2),
@@ -2481,12 +2470,12 @@ def sound.count.go(+k: Re.Bs(), +m: Nat, +n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1:
         fields.ge64(Nt.Special.of(k), m, x1, x2, label.ge64(O.Right(x2, 7n), label.at.gt63(n, j, O.Right(x2, 7n), whole.odd.label(n, j, x1, x2, hw0)))),
         Equal.trans(Bool, CountVal(m, x1, x2), False{}, b, count.odd(m, O.Right(x2, 7n), x1, x2, whole.odd.shape(n, j, x1, x2, hw0)), K.some.inj(Bool, False{}, b, (%ew : {Nt.Test.run(Nt.Test.count{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))))
     case WdClass.ptr_ctor{+j, +c, +d, +a, +u, +ew, +hw0}:
-      +eb = count.if.eq(Sd.Name.is_eq(j, k), m, c, b, (%ew : {Nt.Test.run(Nt.Test.count{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
+      +eb = Fit.count.eq(Sd.Name.is_eq(j, k), m, c, b, (%ew : {Nt.Test.run(Nt.Test.count{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
       Equal.trans(Bool, FieldsVal(Nt.Special.of(k), m, x1, x2), CountVal(m, x1, x2), b,
         fields.ge64(Nt.Special.of(k), m, x1, x2, label.ge64(O.Right(x2, 7n), label.at.gt63(n, j, O.Right(x2, 7n), whole.ptr.ctor.label(n, j, c, d, a, u, x1, x2, hw0)))),
         Equal.trans(Bool, CountVal(m, x1, x2), Nat.is_eq(m, c), b, count.ptr(m, c, d, u, O.Right(x2, 7n), x1, x2, whole.ptr.ctor.gt0(n, j, c, d, a, u, x1, x2, hw0), whole.ptr.ctor.lt16(n, j, c, d, a, u, x1, x2, hw0), whole.ptr.ctor.shape(n, j, c, d, a, u, x1, x2, hw0)), eb))
     case WdClass.ctor{+j, +ew, +hw0}:
-      +eb = count.if.eq(Sd.Name.is_eq(j, k), m, 0n, b, (%ew : {Nt.Test.run(Nt.Test.count{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
+      +eb = Fit.count.eq(Sd.Name.is_eq(j, k), m, 0n, b, (%ew : {Nt.Test.run(Nt.Test.count{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
       Equal.trans(Bool, FieldsVal(Nt.Special.of(k), m, x1, x2), CountVal(m, x1, x2), b,
         fields.ge64(Nt.Special.of(k), m, x1, x2, label.ge64(O.Right(x2, 7n), label.at.gt63(n, j, O.Right(x2, 7n), whole.ctor.label(n, j, x1, x2, hw0)))),
         Equal.trans(Bool, CountVal(m, x1, x2), Nat.is_eq(m, 0n), b, count.ctor(m, O.Right(x2, 7n), x1, x2, whole.ctor.shape(n, j, x1, x2, hw0)), eb))

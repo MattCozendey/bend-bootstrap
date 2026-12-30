@@ -6,6 +6,7 @@
 # whose two parts have types that hold no array either. So, part by part, no ALeaf or ANode is ever in it.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -58,20 +59,6 @@ type Free<-ds: List<&2, Bk.Def>, -tab: Nm.Trie<F.Fam>, -w: Bk.Term> is Data:
 
 # Bools
 # -----
-
-def or.false.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({True{} == False{} : Bool}, h)
-    case False{}:
-      {==}
-
-def or.false.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
 
 # x below y, where y is False
 def hle.false(x: Bool, -y: Bool, h: {O.Hold.le(x, y) == True{} : Bool}, g: {y == False{} : Bool}) -> {x == False{} : Bool}:
@@ -175,8 +162,8 @@ def free.sig(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Boo
   match rt:
     case RC.RunSig{+A2, +B2, _, _, +eu}:
       free.tup(ds, book, live, tab, w, v, lw, q0, A2, B2, (%eu : TD.TypedD<ds, Nil{}, w, _>; TD.TypedD.conv{T, pw, TD.FitsD.conv{TD.ConvD{C, pa, MF.Run.refl{{==}}}}}),
-        or.false.l(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
-        or.false.r(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
+        Bo.or.f.l(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
+        Bo.or.f.r(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
         VF.is_tup(ds, book, live, w, q0, A2, B2, (%eu : TD.TypedD<ds, Nil{}, w, _>; TD.TypedD.conv{T, pw, TD.FitsD.conv{TD.ConvD{C, pa, MF.Run.refl{{==}}}}}), v))
 def free.lab(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +tab: Nm.Trie<F.Fam>, +w: Bk.Term, +v: {Ev.Eval.vals(ds, w, False{}) == True{} : Bool}, +lw: {Cl.Term.is_live(ds, w) == True{} : Bool}, +js: List<&2, List<&2, Word(8n)>>, +hl: {F.Labels.hold(js) == False{} : Bool}, il: VF.IsLab<w, js>) -> Free<ds, tab, w>:
   match il:

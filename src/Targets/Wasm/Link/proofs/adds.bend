@@ -7,6 +7,7 @@
 # some locals (Sets).
 
 import Base
+import ../../../../Shared/proofs/bits.bend as Bi
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../shared/proofs/code.bend as C
@@ -233,15 +234,6 @@ def if(+a: Is(), +b: Is(), -ps: Is(), -us: Vs(), +c: Cx, -m: Nat, -n: Nat, ha: W
     (and(Seen(a, c), Bool.and(Seen(b, c), Seen(ps, c)), Seen(ps, c), a3, and(Seen(b, c), Seen(ps, c), Seen(ps, c), b3, {==})),
       (and(Bool.and(Fits(a, c), Fits(b, c)), Fits(ps, c), Fits(ps, c), K.and.i(Fits(a, c), Fits(b, c), a5, b5), {==}), (Nat.add(Sets(a), Sets(b)), {==}))))
 
-def sum.le(a: Nat, +b: Nat, c: Nat, +d: Nat, h: {Nat.is_le(a, c) == True{} : Bool}, +g: {Nat.is_le(b, d) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), Nat.add(c, d)) == True{} : Bool}:
-  match a c:
-    case 0n +c0:
-      le.more(c0, b, d, g)
-    case 1n++p 0n:
-      K.ff({Nat.is_le(Nat.add(1n+p, b), Nat.add(0n, d)) == True{} : Bool}, h)
-    case 1n++p 1n++q:
-      sum.le(p, b, q, d, h, g)
-
 def sum.sets(+a: Is(), +b: Is(), -c: Cx, +m: Nat, +n: Nat, ha: Whole(a, Cx.in(c), m), hb: Whole(b, Cx.in(c), n)) -> {Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))) == True{} : Bool}:
   (_, a2) = ha
   (_, a4) = a2
@@ -251,7 +243,7 @@ def sum.sets(+a: Is(), +b: Is(), -c: Cx, +m: Nat, +n: Nat, ha: Whole(a, Cx.in(c)
   (_, b6) = b4
   +x = Nat.add(Sets(a), Sets(b))
   %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : {Nat.is_le(Nat.add(m, n), _) == True{} : Bool}
-  sum.le(m, n, Sets(a), Sets(b), a6, b6)
+  Bi.le.add2(m, n, Sets(a), Sets(b), a6, b6)
 
 def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [False{}], c), q: Adds(ps, Nil{}, [False{}], [True{}], c), h: {Nat.is_le(m, Sets(ps)) == True{} : Bool}) -> Whole(xs, c, m):
   (p1, p2) = p

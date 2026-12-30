@@ -18,6 +18,8 @@ import ./memo_walk.bend as Mw
 import ../../Shared/tree.bend as Tr
 import ../../Shared/proofs/tree.bend as Tl
 import ../../Shared/proofs/order_inc.bend as Oi
+import ../../Shared/proofs/half.bend as H
+import ../../Shared/proofs/order.bend as Ord
 
 # Memo.Good preservation across R.Memo.edit
 # =========================================
@@ -216,7 +218,7 @@ def hits.zero.tab.k(c: Bool, +t: Tr.Tree<Maybe<&2, R.Scan>>, +f0: U32, +s0: R.Sc
       +ef = Q.eq.of(f0, f, ec)
       +hg0 : {Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t, f0, s0), f0) == Some{s} : Maybe<&2, R.Scan>} =
         (%Equal.sym(U32, f0, f, ef) : {Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t, f0, s0), _) == Some{s} : Maybe<&2, R.Scan>}; hget)
-      +es = Ta.some_inj(R.Scan, s0, s, Equal.trans(Maybe<&2, R.Scan>, Some{s0}, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t, f0, s0), f0), Some{s},
+      +es = K.some.inj(R.Scan, s0, s, Equal.trans(Maybe<&2, R.Scan>, Some{s0}, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t, f0, s0), f0), Some{s},
         Equal.sym(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t, f0, s0), f0), Some{s0}, Tl.get.same(~R.Scan, t, f0, s0)), hg0))
       Inr{(%es : {Sd.Name.is_eq(R.Scan.path(_), path) == False{} : Bool}; hf0)}
     case False{}:
@@ -333,7 +335,7 @@ def refs.set.put.comm(xs: List<&2, I.Item>, +fh: U32, +ih: U32, +firsth: U32, +e
       +hrr = K.and.r(U32.is_lt(ih, 4294967295), Mb.Range.ok(r, U32.add(ih, 1)), hrng)
       +hle1 : {U32.is_le(U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), k) == True{} : Bool} =
         (%Equal.sym(U32, U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), U32.add(ih, U32.from_nat(1n+List.length(&2, I.Item, r))), Oi.u32.add_succ(ih, List.length(&2, I.Item, r))) : {U32.is_le(_, k) == True{} : Bool}; hle)
-      +hik = Q.lt.le.trans(ih, U32.add(ih, 1), k, Oi.u32.lt_inc(ih, hi), Oi.u32.le_trans(U32.add(ih, 1), U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(ih, 1), hrr), hle1))
+      +hik = Q.lt.le.trans(ih, U32.add(ih, 1), k, Oi.u32.lt_inc(ih, hi), Ord.le.trans(U32.add(ih, 1), U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(ih, 1), hrr), hle1))
       +rv : R.Ref = R.Ref{fh, at, R.Items.next(r, endh), firsth}
       +ecomm = Tl.add.swap(~R.Ref, t, k, ih, v, rv, Oi.u32.ne_gt(k, ih, hik))
       %Equal.sym(Tr.Tree<Maybe<&2, R.Ref>>, Tr.Tree.add(~R.Ref, Tr.Tree.add(~R.Ref, t, k, v), ih, rv), Tr.Tree.add(~R.Ref, Tr.Tree.add(~R.Ref, t, ih, rv), k, v), ecomm) :
@@ -373,7 +375,7 @@ def refs.set.ge(xs: List<&2, I.Item>, +fh: U32, +ih: U32, +firsth: U32, +endh: U
       +t1 = Tr.Tree.add(~R.Ref, t, ih, rv)
       +hge1 : {U32.is_le(U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), k) == True{} : Bool} =
         (%Equal.sym(U32, U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), U32.add(ih, U32.from_nat(1n+List.length(&2, I.Item, r))), Oi.u32.add_succ(ih, List.length(&2, I.Item, r))) : {U32.is_le(_, k) == True{} : Bool}; hge)
-      +hik = Q.lt.le.trans(ih, U32.add(ih, 1), k, Oi.u32.lt_inc(ih, hi), Oi.u32.le_trans(U32.add(ih, 1), U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(ih, 1), hrr), hge1))
+      +hik = Q.lt.le.trans(ih, U32.add(ih, 1), k, Oi.u32.lt_inc(ih, hi), Ord.le.trans(U32.add(ih, 1), U32.add(U32.add(ih, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(ih, 1), hrr), hge1))
       Equal.trans(Maybe<&2, R.Ref>,
         Tr.Tree.get(~R.Ref, R.Refs.set(r, fh, U32.add(ih, 1), firsth, endh, t1), k),
         Tr.Tree.get(~R.Ref, t1, k),
@@ -423,7 +425,7 @@ def known.add.refs_set.comm(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, Ps
         {R.Known.add(f, first, ns, al, r, end, R.Known{d1, _, U32.add(n, 1), Bool.and(ok, U32.is_lt(n, 4294967295))}) ==
          Known.set_refs(R.Known.add(f, first, ns, al, r, end, b1), R.Refs.set(xsn, fh, ih, firsth, endh, Mb.Known.refs(R.Known.add(f, first, ns, al, r, end, b1)))) : R.Known}
       known.add.refs_set.comm(f, first, ns, al, r, end, b1, xsn, fh, ih, firsth, endh, hrx, hrr,
-        Oi.u32.le_trans(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xsn))), n, U32.add(n, 1), hle, Oi.u32.lt_weak(n, U32.add(n, 1), Oi.u32.lt_inc(n, hn))))
+        Ord.le.trans(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xsn))), n, U32.add(n, 1), hle, Ord.lt.le(n, U32.add(n, 1), Oi.u32.lt_inc(n, hn))))
 
 def known.files.refs_set.comm(fs: List<&2, R.Scan>, +f0: U32, +b: R.Known,
   +xsn: List<&2, I.Item>, +fh: U32, +ih: U32, +firsth: U32, +endh: U32,
@@ -462,7 +464,7 @@ def known.files.refs_set.comm(fs: List<&2, R.Scan>, +f0: U32, +b: R.Known,
       known.files.refs_set.comm(r, U32.add(f0, 1), b1, xsn, fh, ih, firsth, endh, hrx,
         (%Equal.sym(U32, R.Known.n(b1), U32.add(R.Known.n(b), U32.from_nat(List.length(&2, I.Item, xs))), en1) : {Mb.Files.ok(r, U32.add(f0, 1), _) == True{} : Bool}; hfr),
         (%Equal.sym(U32, R.Known.n(b1), U32.add(R.Known.n(b), U32.from_nat(List.length(&2, I.Item, xs))), en1) : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xsn))), _) == True{} : Bool};
-          Oi.u32.le_trans(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xsn))), R.Known.n(b), U32.add(R.Known.n(b), U32.from_nat(List.length(&2, I.Item, xs))), hle, Mb.range.le(xs, R.Known.n(b), hrng))))
+          Ord.le.trans(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xsn))), R.Known.n(b), U32.add(R.Known.n(b), U32.from_nat(List.length(&2, I.Item, xs))), hle, Mb.range.le(xs, R.Known.n(b), hrng))))
 
 def known.add.same_overwrite(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, Ps.Alias>, ys: List<&2, I.Item>, xs: List<&2, I.Item>, +end: U32, b: R.Known,
   +hsame: {R.Items.same(ys, xs) == True{} : Bool},
@@ -549,7 +551,7 @@ def edges.drop.ge(xs: List<&2, I.Item>, +i: U32, +t: Tr.Tree<Maybe<&2, List<&2, 
       +t1 = Tr.Tree.drop(~List<&2, U32>, t, i)
       +hge1 : {U32.is_le(U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), k) == True{} : Bool} =
         (%Equal.sym(U32, U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), U32.add(i, U32.from_nat(1n+List.length(&2, I.Item, r))), Oi.u32.add_succ(i, List.length(&2, I.Item, r))) : {U32.is_le(_, k) == True{} : Bool}; hge)
-      +hik = Q.lt.le.trans(i, U32.add(i, 1), k, Oi.u32.lt_inc(i, hi), Oi.u32.le_trans(U32.add(i, 1), U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(i, 1), hrr), hge1))
+      +hik = Q.lt.le.trans(i, U32.add(i, 1), k, Oi.u32.lt_inc(i, hi), Ord.le.trans(U32.add(i, 1), U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(i, 1), hrr), hge1))
       Equal.trans(Maybe<&2, List<&2, U32>>,
         Tr.Tree.get(~List<&2, U32>, R.Edges.drop(List.length(&2, I.Item, r), U32.add(i, 1), t1), k),
         Tr.Tree.get(~List<&2, U32>, t1, k),
@@ -588,7 +590,7 @@ def edges.drop.in(xs: List<&2, I.Item>, +i: U32, +t: Tr.Tree<Maybe<&2, List<&2, 
   -> {Tr.Tree.get(~List<&2, U32>, R.Edges.drop(List.length(&2, I.Item, xs), i, t), k) == None{} : Maybe<&2, List<&2, U32>>}:
   match xs:
     case Nil{}:
-      +hlt0 : {U32.is_lt(k, i) == True{} : Bool} = (%Oi.u32.add_zero(i) : {U32.is_lt(k, _) == True{} : Bool}; hlt)
+      +hlt0 : {U32.is_lt(k, i) == True{} : Bool} = (%H.u32.add.zero(i) : {U32.is_lt(k, _) == True{} : Bool}; hlt)
       K.ff({Tr.Tree.get(~List<&2, U32>, t, k) == None{} : Maybe<&2, List<&2, U32>>},
         Equal.trans(Bool, False{}, U32.is_lt(k, i), True{}, Equal.sym(Bool, U32.is_lt(k, i), False{}, Q.le.not(i, k, hge)), hlt0))
     case Con{_, +r}:
@@ -611,7 +613,7 @@ def add.ref.f_ge.k(c: Bool, +f: U32, +first: U32, +at: U32, +r: List<&2, I.Item>
       +ek = Q.eq.of(n, k, ec)
       +hg0 : {Tr.Tree.get(~R.Ref, Tr.Tree.add(~R.Ref, refs, n, rv), n) == Some{R.Ref{rf, rat, rnext, rfirst}} : Maybe<&2, R.Ref>} =
         (%Equal.sym(U32, n, k, ek) : {Tr.Tree.get(~R.Ref, Tr.Tree.add(~R.Ref, refs, n, rv), _) == Some{R.Ref{rf, rat, rnext, rfirst}} : Maybe<&2, R.Ref>}; hget)
-      +er = Ta.some_inj(R.Ref, rv, R.Ref{rf, rat, rnext, rfirst}, Equal.trans(Maybe<&2, R.Ref>, Some{rv}, Tr.Tree.get(~R.Ref, Tr.Tree.add(~R.Ref, refs, n, rv), n), Some{R.Ref{rf, rat, rnext, rfirst}},
+      +er = K.some.inj(R.Ref, rv, R.Ref{rf, rat, rnext, rfirst}, Equal.trans(Maybe<&2, R.Ref>, Some{rv}, Tr.Tree.get(~R.Ref, Tr.Tree.add(~R.Ref, refs, n, rv), n), Some{R.Ref{rf, rat, rnext, rfirst}},
         Equal.sym(Maybe<&2, R.Ref>, Tr.Tree.get(~R.Ref, Tr.Tree.add(~R.Ref, refs, n, rv), n), Some{rv}, Tl.get.same(~R.Ref, refs, n, rv)), hg0))
       Inr{Equal.sym(U32, f, rf, Equal.cong(R.Ref, U32, z => ref.f(z), rv, R.Ref{rf, rat, rnext, rfirst}, er))}
     case False{}:
@@ -656,7 +658,7 @@ def files.ref.ge.join(+f0: U32, +b: R.Known, +ns: X.Bytes, +al: List<&2, Ps.Alia
   -> Either<{Tr.Tree.get(~R.Ref, Mb.Known.refs(b), k) == Some{R.Ref{rf, rat, rnext, rfirst}} : Maybe<&2, R.Ref>}, {U32.is_le(f0, rf) == True{} : Bool}>:
   match res:
     case Inr{hle}:
-      Inr{Oi.u32.le_trans(f0, U32.add(f0, 1), rf, Oi.u32.lt_weak(f0, U32.add(f0, 1), Oi.u32.lt_inc(f0, hf0)), hle)}
+      Inr{Ord.le.trans(f0, U32.add(f0, 1), rf, Ord.lt.le(f0, U32.add(f0, 1), Oi.u32.lt_inc(f0, hf0)), hle)}
     case Inl{hg1}:
       files.ref.ge.add(f0, b, k, rf, rat, rnext, rfirst, add.ref.either(f0, R.Known.n(b), ns, al, xs, end, R.Known.and(b, U32.is_lt(f0, 4294967295)), k, rf, rat, rnext, rfirst, hg1))
 
@@ -746,7 +748,7 @@ def pre.ref.ge(ps: List<&2, PreStep>, +path: X.Bytes, +k: U32,
       Equal.trans(Maybe<&2, R.Ref>, Tr.Tree.get(~R.Ref, Mb.Known.refs(b1), k), Tr.Tree.get(~R.Ref, Mb.Known.refs(ba), k), None{},
         Mb.add.ref.ge(f0, R.Known.n(b0), ns0, al0, xs0, end0, ba, k, hrba, hge0),
         (%Equal.sym(Tr.Tree<Maybe<&2, R.Ref>>, Mb.Known.refs(ba), Mb.Known.refs(b0), known.and.refs(b0, U32.is_lt(f0, 4294967295))) : {Tr.Tree.get(~R.Ref, _, k) == None{} : Maybe<&2, R.Ref>};
-          pre.ref.ge(r, path, k, hvr, Oi.u32.le_trans(R.Known.n(b0), R.Known.n(b1), k,
+          pre.ref.ge(r, path, k, hvr, Ord.le.trans(R.Known.n(b0), R.Known.n(b1), k,
             (%Equal.sym(U32, R.Known.n(b1), U32.add(R.Known.n(b0), U32.from_nat(List.length(&2, I.Item, xs0))), en1) : {U32.is_le(R.Known.n(b0), _) == True{} : Bool}; Mb.range.le(xs0, R.Known.n(b0), hrng)), hge))))
 
 def pre.ref.f_lt.go(+f0: U32, +r: List<&2, PreStep>, +path: X.Bytes, +k: U32, +rf: U32, +rat: U32, +rnext: U32, +rfirst: U32,
@@ -770,7 +772,7 @@ def pre.ref.f_lt(ps: List<&2, PreStep>, +path: X.Bytes, +k: U32, +rf: U32, +rat:
   -> {U32.is_lt(rf, Pre.f(ps)) == True{} : Bool}:
   match ps:
     case Nil{}:
-      Ta.none_ne_some(R.Ref, {U32.is_lt(rf, 0) == True{} : Bool}, R.Ref{rf, rat, rnext, rfirst}, hget)
+      K.none.some(R.Ref, {U32.is_lt(rf, 0) == True{} : Bool}, R.Ref{rf, rat, rnext, rfirst}, hget)
     case Con{PreStep{+f0, +p0, +ns0, +al0, +xs0, +end0}, +r}:
       +ef0 = Q.eq.of(f0, Pre.f(r), K.and.l(U32.is_eq(f0, Pre.f(r)), Bool.and(U32.is_lt(f0, 4294967295), Bool.and(Mb.Range.ok(xs0, R.Known.n(Pre.b(r))), Bool.and(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path)))), hv))
       +h1 = K.and.r(U32.is_eq(f0, Pre.f(r)), Bool.and(U32.is_lt(f0, 4294967295), Bool.and(Mb.Range.ok(xs0, R.Known.n(Pre.b(r))), Bool.and(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path)))), hv)
@@ -800,7 +802,7 @@ def pre.tab.ge(ps: List<&2, PreStep>, +path: X.Bytes, +f: U32,
       +s0 : R.Scan = R.Scan{p0, ns0, al0, xs0, end0}
       Equal.trans(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, Pre.t(r), f0, s0), f), Tr.Tree.get(~R.Scan, Pre.t(r), f), None{},
         Tl.get.other(~R.Scan, Pre.t(r), f0, f, s0, Q.lt.ne(f0, f, Q.lt.le.trans(f0, U32.add(f0, 1), f, Oi.u32.lt_inc(f0, hf0), hge))),
-        pre.tab.ge(r, path, f, hvr, (%ef0 : {U32.is_le(_, f) == True{} : Bool}; Oi.u32.le_trans(f0, U32.add(f0, 1), f, Oi.u32.lt_weak(f0, U32.add(f0, 1), Oi.u32.lt_inc(f0, hf0)), hge))))
+        pre.tab.ge(r, path, f, hvr, (%ef0 : {U32.is_le(_, f) == True{} : Bool}; Ord.le.trans(f0, U32.add(f0, 1), f, Ord.lt.le(f0, U32.add(f0, 1), Oi.u32.lt_inc(f0, hf0)), hge))))
 
 def pre.tab.path.k(c: Bool, +t0: Tr.Tree<Maybe<&2, R.Scan>>, +f0: U32, +s0: R.Scan, +f: U32, +s: R.Scan, +path: X.Bytes,
   ec: {U32.is_eq(f0, f) == c : Bool},
@@ -813,7 +815,7 @@ def pre.tab.path.k(c: Bool, +t0: Tr.Tree<Maybe<&2, R.Scan>>, +f0: U32, +s0: R.Sc
       +ef = Q.eq.of(f0, f, ec)
       +hg0 : {Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, f0, s0), f0) == Some{s} : Maybe<&2, R.Scan>} =
         (%Equal.sym(U32, f0, f, ef) : {Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, f0, s0), _) == Some{s} : Maybe<&2, R.Scan>}; hget)
-      +es = Ta.some_inj(R.Scan, s0, s, Equal.trans(Maybe<&2, R.Scan>, Some{s0}, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, f0, s0), f0), Some{s},
+      +es = K.some.inj(R.Scan, s0, s, Equal.trans(Maybe<&2, R.Scan>, Some{s0}, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, f0, s0), f0), Some{s},
         Equal.sym(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, f0, s0), f0), Some{s0}, Tl.get.same(~R.Scan, t0, f0, s0)), hg0))
       %es : {Sd.Name.is_eq(R.Scan.path(_), path) == False{} : Bool}
       hp0
@@ -827,12 +829,12 @@ def pre.tab.path(ps: List<&2, PreStep>, +path: X.Bytes, +f: U32, +s: R.Scan,
   -> {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}:
   match ps:
     case Nil{}:
-      Ta.none_ne_some(R.Scan, {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}, s, hget)
+      K.none.some(R.Scan, {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}, s, hget)
     case Con{PreStep{+f0, +p0, +ns0, +al0, +xs0, +end0}, +r}:
       +h1 = K.and.r(U32.is_eq(f0, Pre.f(r)), Bool.and(U32.is_lt(f0, 4294967295), Bool.and(Mb.Range.ok(xs0, R.Known.n(Pre.b(r))), Bool.and(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path)))), hv)
       +h2 = K.and.r(U32.is_lt(f0, 4294967295), Bool.and(Mb.Range.ok(xs0, R.Known.n(Pre.b(r))), Bool.and(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path))), h1)
       +h3 = K.and.r(Mb.Range.ok(xs0, R.Known.n(Pre.b(r))), Bool.and(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path)), h2)
-      +hp0 = Ta.bool.not_t(Sd.Name.is_eq(p0, path), K.and.l(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path), h3))
+      +hp0 = K.not.t(Sd.Name.is_eq(p0, path), K.and.l(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path), h3))
       +hvr = K.and.r(Bool.not(Sd.Name.is_eq(p0, path)), Pre.valid(r, path), h3)
       +s0 : R.Scan = R.Scan{p0, ns0, al0, xs0, end0}
       pre.tab.path.k(U32.is_eq(f0, f), Pre.t(r), f0, s0, f, s, path, {==}, hp0, hget,
@@ -1003,7 +1005,7 @@ def hit.outside.ge.f(+fh: U32, +rf: U32, +rat: U32, +rnext: U32, +rfirst: U32, +
     case Inr{h}:
       h
     case Inl{hsome}:
-      Ta.none_ne_some(R.Ref, {U32.is_le(U32.add(fh, 1), rf) == True{} : Bool}, R.Ref{rf, rat, rnext, rfirst},
+      K.none.some(R.Ref, {U32.is_le(U32.add(fh, 1), rf) == True{} : Bool}, R.Ref{rf, rat, rnext, rfirst},
         Equal.trans(Maybe<&2, R.Ref>, None{}, Tr.Tree.get(~R.Ref, Mb.Known.refs(b1), k), Some{R.Ref{rf, rat, rnext, rfirst}},
           Equal.sym(Maybe<&2, R.Ref>, Tr.Tree.get(~R.Ref, Mb.Known.refs(b1), k), None{}, hnone), hsome))
 
@@ -1015,7 +1017,7 @@ def hit.outside.ge.path(+t0: Tr.Tree<Maybe<&2, R.Scan>>, +fh: U32, +s0: R.Scan, 
     case Inr{h}:
       h
     case Inl{hsome}:
-      Ta.none_ne_some(R.Scan, {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}, s,
+      K.none.some(R.Scan, {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}, s,
         Equal.trans(Maybe<&2, R.Scan>, None{}, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, fh, s0), rf), Some{s},
           Equal.sym(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, fh, s0), rf), None{}, hnone), hsome))
 
@@ -1052,7 +1054,7 @@ def hit.outside.ge(+ps: List<&2, PreStep>, +ih: U32, +path: X.Bytes, +ns: X.Byte
     Equal.trans(Maybe<&2, R.Ref>, Tr.Tree.get(~R.Ref, Mb.Known.refs(b1), k), Tr.Tree.get(~R.Ref, Mb.Known.refs(ba), k), None{},
       Mb.add.ref.ge(fh, ih, ns, al, ys, end, ba, k, hrba, (%Equal.sym(U32, R.Known.n(ba), ih, Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih)) : {U32.is_le(U32.add(_, U32.from_nat(List.length(&2, I.Item, ys))), k) == True{} : Bool}; hge)),
       (%Equal.sym(Tr.Tree<Maybe<&2, R.Ref>>, Mb.Known.refs(ba), Mb.Known.refs(b0), known.and.refs(b0, U32.is_lt(fh, 4294967295))) : {Tr.Tree.get(~R.Ref, _, k) == None{} : Maybe<&2, R.Ref>};
-        pre.ref.ge(ps, path, k, hv, (%Equal.sym(U32, R.Known.n(b0), ih, eih) : {U32.is_le(_, k) == True{} : Bool}; Oi.u32.le_trans(ih, U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), k, Mb.range.le(ys, ih, hry), hge)))))
+        pre.ref.ge(ps, path, k, hv, (%Equal.sym(U32, R.Known.n(b0), ih, eih) : {U32.is_le(_, k) == True{} : Bool}; Ord.le.trans(ih, U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), k, Mb.range.le(ys, ih, hry), hge)))))
   +hrtab = Equal.trans(Maybe<&2, R.Ref>, Tr.Tree.get(~R.Ref, Mb.Known.refs(bf), k), R.Known.ref(bf, k), Some{R.Ref{rf, rat, rnext, rfirst}},
     Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(bf, k), Tr.Tree.get(~R.Ref, Mb.Known.refs(bf), k), Mb.known.ref_eq(bf, k)), hr)
   +hrfge = hit.outside.ge.f(fh, rf, rat, rnext, rfirst, k, b1, hnone_b1, files.ref.ge(suf, U32.add(fh, 1), b1, k, rf, rat, rnext, rfirst, hsuf_ok1, hrtab))
@@ -1061,7 +1063,7 @@ def hit.outside.ge(+ps: List<&2, PreStep>, +ih: U32, +path: X.Bytes, +ns: X.Byte
   +hnone_t1 : {Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, fh, s0), rf) == None{} : Maybe<&2, R.Scan>} =
     Equal.trans(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, t0, fh, s0), rf), Tr.Tree.get(~R.Scan, t0, rf), None{},
       Tl.get.other(~R.Scan, t0, fh, rf, s0, hne),
-      pre.tab.ge(ps, path, rf, hv, Oi.u32.lt_weak(fh, rf, hrfgt)))
+      pre.tab.ge(ps, path, rf, hv, Ord.lt.le(fh, rf, hrfgt)))
   (Equal.sym(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, Tr.Tree.add(~R.Scan, ff, fh, R.Scan{path, ns, al, xs, end}), rf), Tr.Tree.get(~R.Scan, ff, rf),
      Tl.get.other(~R.Scan, ff, fh, rf, R.Scan{path, ns, al, xs, end}, hne)),
    +s => +hs =>

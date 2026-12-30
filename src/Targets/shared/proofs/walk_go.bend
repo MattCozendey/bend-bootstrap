@@ -9,6 +9,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../homes.bend as Hm
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
@@ -34,7 +35,7 @@ def Right(-O: Data, -T: Data, g: Wk.Got<T, O>, h: Nt.Home, -p: Maybe<&2, Nt.Home
 
 # an item is found by its home
 def item.found(-O: Data, +s: Nt.Side, +k: List<&2, Word(8n)>, -v: Wk.Seen<O>, -qs: List<&2, H.Item<O>>) -> {H.Items.find(O, Con{H.Item{s, k, v}, qs}, Nt.Home.def{s, k}) == Some{v} : Maybe<&2, Wk.Seen<O>>}:
-  %Equal.sym(Bool, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), True{}, H.home.refl(Nt.Home.def{s, k})) : {H.Items.find.if(O, _, v, u => H.Items.find(O, qs, Nt.Home.def{s, k})) == Some{v} : Maybe<&2, Wk.Seen<O>>}
+  %Equal.sym(Bool, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), True{}, Same.home.refl(Nt.Home.def{s, k})) : {H.Items.find.if(O, _, v, u => H.Items.find(O, qs, Nt.Home.def{s, k})) == Some{v} : Maybe<&2, Wk.Seen<O>>}
   {==}
 
 def found.done(-O: Data, -h: Nt.Home, -qs: List<&2, H.Item<O>>, -v: Wk.Seen<O>, -o: Maybe<&2, O>, e: {H.Items.find(O, qs, h) == Some{v} : Maybe<&2, Wk.Seen<O>>}) -> Boo.True(S.Done(O, h, qs, o)):

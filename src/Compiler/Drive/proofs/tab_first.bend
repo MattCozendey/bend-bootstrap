@@ -6,9 +6,11 @@
 # at most as many words as all that the block captured.
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/tree.bend as Tr
 import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -235,27 +237,17 @@ def sum.con(+g: Maybe<&2, Cd.Val>, +gs: D.Rho(), n: Nat) -> {sum(Con{g, gs}, 0n,
       W.add.swap(one(D.Rho.at(gs, j)), one(g), sum(gs, 0n, j))
 
 def sum.of(ys: Cd.Val) -> W.Le(sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys))), W.cost(ys)):
-  match ys:
-    case Cd.Val.con{+a, +b}:
-      %Equal.sym(Nat, sum(Con{Some{a}, D.Rho.of(b)}, 0n, 1n+D.Rho.length(D.Rho.of(b))), Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), sum.con(Some{a}, D.Rho.of(b), D.Rho.length(D.Rho.of(b)))) : W.Le(_, W.cost(Cd.Val.con{a, b}))
-      W.le.to(Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), Nat.add(W.one(a), W.cost(b)), W.cost(Cd.Val.con{a, b}), W.le.add(W.one(a), W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b), W.le.refl(W.one(a)), sum.of(b)),
-        Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))))
-    case Cd.Val.nil{}:
-      W.le.zero(W.cost(Cd.Val.nil{}))
-    case Cd.Val.lab{+k}:
-      W.le.zero(W.cost(Cd.Val.lab{k}))
-    case Cd.Val.rfl{}:
-      W.le.zero(W.cost(Cd.Val.rfl{}))
-    case Cd.Val.opq{}:
-      W.le.zero(W.cost(Cd.Val.opq{}))
-    case Cd.Val.tup{+q, +a, +b}:
-      W.le.zero(W.cost(Cd.Val.tup{q, a, b}))
-    case Cd.Val.fun{+d, +f, +vs}:
-      W.le.zero(W.cost(Cd.Val.fun{d, f, vs}))
-    case Cd.Val.exp{+f, +vs}:
-      W.le.zero(W.cost(Cd.Val.exp{f, vs}))
-    case Cd.Val.pap{+k, +d, +vs}:
-      W.le.zero(W.cost(Cd.Val.pap{k, d, vs}))
+  Cv.val.con.rec(~Unit, ~Data,
+    ~(_ => ys => W.Le(sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys))), W.cost(ys))),
+    ~(_ => ys => W.Le(0n, W.cost(ys))),
+    ~(_ => _ => result => result),
+    ~(_ => ys => W.le.zero(W.cost(ys))),
+    ~(_ => +a => +b => ih =>
+      (%Equal.sym(Nat, sum(Con{Some{a}, D.Rho.of(b)}, 0n, 1n+D.Rho.length(D.Rho.of(b))), Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), sum.con(Some{a}, D.Rho.of(b), D.Rho.length(D.Rho.of(b)))) : W.Le(_, W.cost(Cd.Val.con{a, b}));
+       W.le.to(Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), Nat.add(W.one(a), W.cost(b)), W.cost(Cd.Val.con{a, b}), W.le.add(W.one(a), W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b), W.le.refl(W.one(a)), ih),
+       Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b)))))),
+    ~(_ => {==}), Unit{}, ys)
+
 
 def one.if.le(b: Bool, +n: Nat) -> W.Le(one.if(b, n), n):
   match b:
@@ -276,13 +268,13 @@ def sum.one(+gs: D.Rho(), n: Nat) -> W.Le(sum(gs, 1n, n), sum(gs, 0n, n)):
 def first.zero(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 0n, hi), W.cost(ys)):
   few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 0n, hi), sum(D.Rho.of(ys), 0n, n), W.cost(ys),
-    (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys)), first.den(es, m, n, kd, D.Rho.of(ys), 0n, hi, a, known.of(ys, n, W.le.eq(n, D.Rho.length(D.Rho.of(ys)), e))))
+    (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys)), first.den(es, m, n, kd, D.Rho.of(ys), 0n, hi, a, known.of(ys, n, Li.eq.le(n, D.Rho.length(D.Rho.of(ys)), e))))
 
 def first.one(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), Dr.Ents.first(es, m, 1n, hi), W.cost(ys)):
   few.more(kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys)), L.less.refl(D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(ys))), Dr.Ents.first(es, m, 1n, hi), sum(D.Rho.of(ys), 1n, n), W.cost(ys),
     W.le.trans(sum(D.Rho.of(ys), 1n, n), sum(D.Rho.of(ys), 0n, n), W.cost(ys), sum.one(D.Rho.of(ys), n), (%Equal.sym(Nat, n, D.Rho.length(D.Rho.of(ys)), e) : W.Le(sum(D.Rho.of(ys), 0n, _), W.cost(ys)); sum.of(ys))),
-    first.den(es, m, n, kd, D.Rho.of(ys), 1n, hi, a, known.one(D.Rho.of(ys), n, known.of(ys, n, W.le.eq(n, D.Rho.length(D.Rho.of(ys)), e)))))
+    first.den(es, m, n, kd, D.Rho.of(ys), 1n, hi, a, known.one(D.Rho.of(ys), n, known.of(ys, n, Li.eq.le(n, D.Rho.length(D.Rho.of(ys)), e)))))
 
 # the same when the first value is not one of ys: g is what is known of it
 def first.up(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +g: Maybe<&2, Cd.Val>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == 1n+D.Rho.length(D.Rho.of(ys)) : Nat}) ->

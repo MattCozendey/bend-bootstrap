@@ -7,6 +7,7 @@ import ../solver.bend as V
 import ../search.bend as F
 import ../solver_spec.bend as Sp
 import ./proposer.bend as Ops
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A page, and Law.Answers
 # =======================
@@ -120,7 +121,7 @@ def no_question(-G: Type, -q: D.Question, h: {None{} == Some{q} : Maybe<&1, D.Qu
 
 # the question at j is on the page, or among the ones after it
 type Turn<-m: Nat, -qs: List<&2, D.Question>, -j: Nat, -q: D.Question, -c: V.Compiled, -room: Bool> is Data:
-  Turn.here{lt: {Nat.is_lt(j, m) == True{} : Bool}, e: {List.get(&2, V.Say, V.Says.of(m, qs, c, room), j) == Some{V.Say.of(c, q, room)} : Maybe<&2, V.Say>}}
+  Turn.here{lt: Bo.True(Nat.is_lt(j, m)), e: {List.get(&2, V.Say, V.Says.of(m, qs, c, room), j) == Some{V.Say.of(c, q, room)} : Maybe<&2, V.Say>}}
   Turn.later{k: Nat, ej: {j == Nat.add(m, k) : Nat}, e: At(D.Questions.drop(m, qs), k, q)}
 
 def turn_succ(m: Nat, -x: D.Question, -qs: List<&2, D.Question>, -j: Nat, -q: D.Question, -c: V.Compiled, -room: Bool, t: Turn<m, qs, j, q, c, room>) ->

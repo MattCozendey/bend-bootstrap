@@ -5,12 +5,10 @@ import ../tree_nat.bend as Tn
 import ./kit.bend as K
 import ./divide.bend as Dv
 import ./tree.bend as Tp
+import ./lin.bend as Li
 
 # Trees indexed by Nat: laws via Shared/proofs/tree.bend
 # ======================================================
-
-def Le(-a: Nat, -b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def way(n: Nat, +i: Nat) -> Pa.Path:
   match n i:
@@ -21,7 +19,7 @@ def way(n: Nat, +i: Nat) -> Pa.Path:
     case 1n+m 1n+(+p):
       Pa.Path.step(Bool.not(Tn.Nat.is_even(p)), way(m, Nat.div(p, 2n)))
 
-def half.le(+p: Nat, +n: Nat, h: Le(p, n)) -> Le(Nat.div(p, 2n), n):
+def half.le(+p: Nat, +n: Nat, h: Li.Le(p, n)) -> Li.Le(Nat.div(p, 2n), n):
   K.le.trans(Nat.div(p, 2n), p, n, Dv.div.le(p, 2n), h)
 
 def at.step.node(~A: Data, ~z: A, b: Bool, -x: A, lo: Tr.Tree<A>, hi: Tr.Tree<A>, +k: Nat, +w: Pa.Path,
@@ -35,7 +33,7 @@ def at.step.node(~A: Data, ~z: A, b: Bool, -x: A, lo: Tr.Tree<A>, hi: Tr.Tree<A>
     case False{}:
       hr
 
-def at.is(~A: Data, ~z: A, t: Tr.Tree<A>, n: Nat, +i: Nat, h: Le(i, n)) ->
+def at.is(~A: Data, ~z: A, t: Tr.Tree<A>, n: Nat, +i: Nat, h: Li.Le(i, n)) ->
   {Tn.Tree.nat.at(~A, ~z, t, i) == Tp.at(A, way(1n+n, i), t, z) : A}:
   match t n i:
     case Tr.Tree.none{} _ _:
@@ -79,7 +77,7 @@ def put.node.step(~A: Data, ~z: A, b: Bool, m: Nat, y: A, lo: Tr.Tree<A>, hi: Tr
       Equal.cong(Tr.Tree<A>, Tr.Tree<A>, u => Tr.Tree.node{y, lo, u},
         Tn.Tree.nat.put(~A, ~z, 1n+m, hi, k, x), Tp.set(A, w, hi, x, z), hr)
 
-def put.is(~A: Data, ~z: A, n: Nat, t: Tr.Tree<A>, +i: Nat, +x: A, h: Le(i, n)) ->
+def put.is(~A: Data, ~z: A, n: Nat, t: Tr.Tree<A>, +i: Nat, +x: A, h: Li.Le(i, n)) ->
   {Tn.Tree.nat.put(~A, ~z, 1n+n, t, i, x) == Tp.set(A, way(1n+n, i), t, x, z) : Tr.Tree<A>}:
   match n t i:
     case _ Tr.Tree.none{} 0n:
@@ -110,12 +108,12 @@ def set.of(~A: Data, ~z: A, t: Tr.Tree<A>, +i: Nat, +x: A) ->
 # -------------------------
 
 def half(+p: Nat) -> {p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}:
-  K.p2.fst({p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}, Le(Nat.mod(p, 2n), 1n), Dv.divmod.is(p, 1n))
+  K.p2.fst({p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}, Li.Le(Nat.mod(p, 2n), 1n), Dv.divmod.is(p, 1n))
 
-def bit.le(+p: Nat) -> Le(Nat.mod(p, 2n), 1n):
-  K.p2.snd({p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}, Le(Nat.mod(p, 2n), 1n), Dv.divmod.is(p, 1n))
+def bit.le(+p: Nat) -> Li.Le(Nat.mod(p, 2n), 1n):
+  K.p2.snd({p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}, Li.Le(Nat.mod(p, 2n), 1n), Dv.divmod.is(p, 1n))
 
-def bit.one(x: Nat, h: Le(x, 1n), ne: {Nat.is_eq(x, 0n) == False{} : Bool}) -> {x == 1n : Nat}:
+def bit.one(x: Nat, h: Li.Le(x, 1n), ne: {Nat.is_eq(x, 0n) == False{} : Bool}) -> {x == 1n : Nat}:
   match x:
     case 0n:
       K.ft({0n == 1n : Nat}, ne)
@@ -161,7 +159,7 @@ def way.step.no(-R: Data, b: Bool, -w: Pa.Path, h: {Pa.Path.is_eq(Pa.Path.step(B
     case False{}:
       K.ff(R, h)
 
-def way.one(n: Nat, m: Nat, +i: Nat, +j: Nat, hn: Le(i, n), hm: Le(j, m), h: {Pa.Path.is_eq(way(1n+n, i), way(1n+m, j)) == True{} : Bool}) -> {i == j : Nat}:
+def way.one(n: Nat, m: Nat, +i: Nat, +j: Nat, hn: Li.Le(i, n), hm: Li.Le(j, m), h: {Pa.Path.is_eq(way(1n+n, i), way(1n+m, j)) == True{} : Bool}) -> {i == j : Nat}:
   match n m i j:
     case _ _ 0n 0n:
       {==}

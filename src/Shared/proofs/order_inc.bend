@@ -2,7 +2,6 @@ import Base
 import ./kit.bend as K
 import ./num.bend as N
 import ./word.bend as W
-import ./half.bend as H
 import ./numop.bend as Q
 
 # U32: the next number, and order
@@ -42,18 +41,6 @@ def u32.le_refl(a: U32) -> {U32.is_le(a, a) == True{} : Bool}:
       %Equal.sym(Cmp, Word.cmp(32n, x, x), EQ{}, W.cmp.same(32n, x)) : {Cmp.is_le(_) == True{} : Bool}
       {==}
 
-def u32.le_trans(a: U32, b: U32, c: U32, h: {U32.is_le(a, b) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:
-  match a b c:
-    case U32{+x} U32{+y} U32{+z}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), Q.cmp.to(32n, x, z)) : {Cmp.is_le(_) == True{} : Bool}
-      K.le.trans(N.to(32n, x), N.to(32n, y), N.to(32n, z), Q.le.nat(U32{x}, U32{y}, h), Q.le.nat(U32{y}, U32{z}, g))
-
-def u32.lt_weak(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le(a, b) == True{} : Bool}:
-  match a b:
-    case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, y), Nat.cmp(N.to(32n, x), N.to(32n, y)), Q.cmp.to(32n, x, y)) : {Cmp.is_le(_) == True{} : Bool}
-      K.lt.weak(N.to(32n, x), N.to(32n, y), Q.lt.nat(U32{x}, U32{y}, h))
-
 def u32.lt_not_le(a: U32, b: U32, h: {U32.is_lt(a, b) == False{} : Bool}) -> {U32.is_le(b, a) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
@@ -87,9 +74,6 @@ def u32.le_to_lt_or_eq.go(c: Cmp, +a: U32, +b: U32, e: {U32.cmp(a, b) == c : Cmp
 
 def u32.le_to_lt_or_eq(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> Either<{a == b : U32}, {U32.is_lt(a, b) == True{} : Bool}>:
   u32.le_to_lt_or_eq.go(U32.cmp(a, b), a, b, {==}, h)
-
-def u32.add_zero(a: U32) -> {U32.add(a, 0) == a : U32}:
-  H.u32.add.zero(a)
 
 def u32.add_succ(a: U32, +n: Nat) -> {U32.add(U32.add(a, 1), U32.from_nat(n)) == U32.add(a, U32.from_nat(1n+n)) : U32}:
   match a:

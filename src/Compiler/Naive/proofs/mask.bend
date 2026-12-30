@@ -2,6 +2,7 @@
 # ===================================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -13,13 +14,6 @@ import ./eval.bend as E
 
 # How App q f x runs
 # ------------------
-
-def or.t(b: Bool) -> {Bool.or(b, True{}) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def mb.is(m: Maybe<&2, Bool>) -> Type:
   match m:
@@ -61,7 +55,7 @@ type CV<-tk: Bool, -raw: Bool, -x: Bk.Term, -tn: List<&2, Bool>> is Data:
 def cv.var(raw: Bool, +v: Nat, -tn: List<&2, Bool>, t: Maybe<&2, Bool>, +e: {List.get(&2, Bool, tn, v) == t : Maybe<&2, Bool>}) -> CV<True{}, raw, Bk.Term.Var{v}, tn>:
   match raw t:
     case +r Some{False{}}:
-      CV.arg{v, Some{False{}}, {==}, {==}, e, or.t(r),
+      CV.arg{v, Some{False{}}, {==}, {==}, e, Kt.or.t(r),
         (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), Some{False{}}, e) : {Nv.Call.mode.var(r, v, _) == cva(v, Some{False{}}) : Nv.Call}; {==})}
     case True{} Some{True{}}:
       CV.arg{v, Some{True{}}, {==}, {==}, e, {==},
@@ -80,45 +74,45 @@ def cm.f(x: Bk.Term, -raw: Bool, -tn: List<&2, Bool>) -> {Nv.Call.mode(False{}, 
 def cv(tk: Bool, +raw: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> CV<tk, raw, x, tn>:
   match tk x:
     case False{} +y:
-      CV.run{cm.f(y, raw, tn), E.and.f(raw)}
+      CV.run{cm.f(y, raw, tn), Kt.and.f(raw)}
     case True{} Bk.Term.Var{+v}:
       cv.var(raw, v, tn, List.get(&2, Bool, tn, v), {==})
     case True{} Bk.Term.Ref{_}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Ann{_, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Let{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Typ{_}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Min{_, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.All{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Lam{_, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.App{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Sig{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Tup{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Prj{_}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Enu{_}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Lab{_}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Mat{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Efq{}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Eql{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Rfl{}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
     case True{} Bk.Term.Rwt{_, _, _}:
-      CV.run{{==}, E.and.f(raw)}
+      CV.run{{==}, Kt.and.f(raw)}
 
 # Masks
 # -----

@@ -16,13 +16,15 @@ import ./top_over.bend as Ov
 import ./top_ask.bend as As
 
 import ./top_shut.bend as Sh
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The bytes of a book
 # ===================
 #
 # What the compiler's reader has on its stack after some bytes, and a core whose bytes are no book.
 
-def is_even(xs: List<&2, Word(8n)>) -> Bool:
+def is_even(xs: Ctx.Name()) -> Bool:
   match xs:
     case Nil{}:
       True{}
@@ -32,7 +34,7 @@ def is_even(xs: List<&2, Word(8n)>) -> Bool:
       is_even(rest)
 
 # the stack after the tokens xs, or None
-def Items(xs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>) -> Maybe<List<&2, Bk.Item>>:
+def Items(xs: Ctx.Name(), st: Maybe<List<&2, Bk.Item>>) -> Maybe<List<&2, Bk.Item>>:
   match xs:
     case Nil{}:
       st
@@ -41,7 +43,7 @@ def Items(xs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>) -> Maybe<List<&2
     case Con{tag, Con{b, rest}}:
       Items(rest, Bk.Book.read.step(st, tag, b))
 
-def read_items(xs: List<&2, Word(8n)>, -st: Maybe<List<&2, Bk.Item>>) -> {Bk.Book.read.go(xs, st) == Bk.Book.read.done(Items(xs, st)) : Maybe<List<&2, Bk.Def>>}:
+def read_items(xs: Ctx.Name(), -st: Maybe<List<&2, Bk.Item>>) -> {Bk.Book.read.go(xs, st) == Bk.Book.read.done(Items(xs, st)) : Maybe<Ctx.Defs()>}:
   match xs:
     case Nil{}:
       {==}
@@ -50,7 +52,7 @@ def read_items(xs: List<&2, Word(8n)>, -st: Maybe<List<&2, Bk.Item>>) -> {Bk.Boo
     case Con{tag, Con{b, rest}}:
       read_items(rest, Bk.Book.read.step(st, tag, b))
 
-def items_none(xs: List<&2, Word(8n)>) -> {Items(xs, None{}) == None{} : Maybe<List<&2, Bk.Item>>}:
+def items_none(xs: Ctx.Name()) -> {Items(xs, None{}) == None{} : Maybe<List<&2, Bk.Item>>}:
   match xs:
     case Nil{}:
       {==}
@@ -59,7 +61,7 @@ def items_none(xs: List<&2, Word(8n)>) -> {Items(xs, None{}) == None{} : Maybe<L
     case Con{tag, Con{b, rest}}:
       items_none(rest)
 
-def items_more(ys: List<&2, Word(8n)>, -xs: List<&2, Word(8n)>, -st: Maybe<List<&2, Bk.Item>>, h: {is_even(ys) == True{} : Bool}) -> {Items(List.append(&2, Word(8n), ys, xs), st) == Items(xs, Items(ys, st)) : Maybe<List<&2, Bk.Item>>}:
+def items_more(ys: Ctx.Name(), -xs: Ctx.Name(), -st: Maybe<List<&2, Bk.Item>>, h: Bo.True(is_even(ys))) -> {Items(List.append(&2, Word(8n), ys, xs), st) == Items(xs, Items(ys, st)) : Maybe<List<&2, Bk.Item>>}:
   match ys:
     case Nil{}:
       {==}
@@ -68,7 +70,7 @@ def items_more(ys: List<&2, Word(8n)>, -xs: List<&2, Word(8n)>, -st: Maybe<List<
     case Con{tag, Con{b, rest}}:
       items_more(rest, xs, Bk.Book.read.step(st, tag, b), h)
 
-def even_more(ys: List<&2, Word(8n)>, -xs: List<&2, Word(8n)>, h: {is_even(ys) == True{} : Bool}) -> {is_even(List.append(&2, Word(8n), ys, xs)) == is_even(xs) : Bool}:
+def even_more(ys: Ctx.Name(), -xs: Ctx.Name(), h: Bo.True(is_even(ys))) -> {is_even(List.append(&2, Word(8n), ys, xs)) == is_even(xs) : Bool}:
   match ys:
     case Nil{}:
       {==}
@@ -78,23 +80,23 @@ def even_more(ys: List<&2, Word(8n)>, -xs: List<&2, Word(8n)>, h: {is_even(ys) =
       even_more(rest, xs, h)
 
 # no book begins with the bytes bs
-type Never<-bs: List<&2, Word(8n)>> is Data:
-  Never{ys: List<&2, Word(8n)>, eb: {ys == bs : List<&2, Word(8n)>}, ev: {is_even(ys) == True{} : Bool}, e: {Items(ys, Some{Nil{}}) == None{} : Maybe<List<&2, Bk.Item>>}}
+type Never<-bs: Ctx.Name()> is Data:
+  Never{ys: Ctx.Name(), eb: {ys == bs : Ctx.Name()}, ev: Bo.True(is_even(ys)), e: {Items(ys, Some{Nil{}}) == None{} : Maybe<List<&2, Bk.Item>>}}
 
-def lost_read(-bs: List<&2, Word(8n)>, h: Never<bs>) -> {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}:
+def lost_read(-bs: Ctx.Name(), h: Never<bs>) -> {Bk.Book.read(bs) == None{} : Maybe<Ctx.Defs()>}:
   match h:
     case Never{+ys, eb, ev, e}:
-      %eb : {Bk.Book.read(_) == None{} : Maybe<List<&2, Bk.Def>>}
-      %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read.go(ys, Some{Nil{}}), Bk.Book.read.done(Items(ys, Some{Nil{}})), read_items(ys, Some{Nil{}})) : {_ == None{} : Maybe<List<&2, Bk.Def>>}
-      %Equal.sym(Maybe<List<&2, Bk.Item>>, Items(ys, Some{Nil{}}), None{}, e) : {Bk.Book.read.done(_) == None{} : Maybe<List<&2, Bk.Def>>}
+      %eb : {Bk.Book.read(_) == None{} : Maybe<Ctx.Defs()>}
+      %Equal.sym(Maybe<Ctx.Defs()>, Bk.Book.read.go(ys, Some{Nil{}}), Bk.Book.read.done(Items(ys, Some{Nil{}})), read_items(ys, Some{Nil{}})) : {_ == None{} : Maybe<Ctx.Defs()>}
+      %Equal.sym(Maybe<List<&2, Bk.Item>>, Items(ys, Some{Nil{}}), None{}, e) : {Bk.Book.read.done(_) == None{} : Maybe<Ctx.Defs()>}
       {==}
 
-def lost_more(-bs: List<&2, Word(8n)>, h: Never<bs>, +xs: List<&2, Word(8n)>, hx: {is_even(xs) == True{} : Bool}) -> Never<List.append(&2, Word(8n), bs, xs)>:
+def lost_more(-bs: Ctx.Name(), h: Never<bs>, +xs: Ctx.Name(), hx: Bo.True(is_even(xs))) -> Never<List.append(&2, Word(8n), bs, xs)>:
   match h:
     case Never{+ys, eb, +ev, e}:
       %eb : Never<List.append(&2, Word(8n), _, xs)>
       Never{List.append(&2, Word(8n), ys, xs), {==},
-        (%Equal.sym(Bool, is_even(List.append(&2, Word(8n), ys, xs)), is_even(xs), even_more(ys, xs, ev)) : {_ == True{} : Bool}; hx),
+        (%Equal.sym(Bool, is_even(List.append(&2, Word(8n), ys, xs)), is_even(xs), even_more(ys, xs, ev)) : Bo.True(_); hx),
         (%Equal.sym(Maybe<List<&2, Bk.Item>>, Items(List.append(&2, Word(8n), ys, xs), Some{Nil{}}), Items(xs, Items(ys, Some{Nil{}})), items_more(ys, xs, Some{Nil{}}, ev)) : {_ == None{} : Maybe<List<&2, Bk.Item>>};
          %Equal.sym(Maybe<List<&2, Bk.Item>>, Items(ys, Some{Nil{}}), None{}, e) : {Items(xs, _) == None{} : Maybe<List<&2, Bk.Item>>};
          items_none(xs))}
@@ -114,7 +116,7 @@ def token_of(-r: R.Reader, h: Da.ReOf<r>, +tag: Word(8n), +b: Word(8n)) -> Da.Re
       %Equal.sym(R.Reader, r, Da.re(x), e) : Da.ReOf<R.Reader.token(_, tag, b)>
       Da.re_of(R.Reader.token(Da.re(x), tag, b))
 
-def odd_go(xs: List<&2, Word(8n)>, -r: R.Reader, h: Da.ReOf<r>, o: {is_even(xs) == False{} : Bool}) -> Ov.Over<R.Reader.bytes(xs, r)>:
+def odd_go(xs: Ctx.Name(), -r: R.Reader, h: Da.ReOf<r>, o: Bo.False(is_even(xs))) -> Ov.Over<R.Reader.bytes(xs, r)>:
   match xs:
     case Nil{}:
       K.ff(Ov.Over<R.Reader.bytes(Nil{}, r)>, Equal.sym(Bool, True{}, False{}, o))
@@ -134,7 +136,7 @@ def fill_of(+r: Da.RD, +room: U32) -> Da.ReOf<C.Reader.refill(Da.re(r), room)>:
   Da.re_of(C.Reader.refill(Da.re(r), room))
 
 # the core after the bytes xs, which reads on
-def open_text.eq(+m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32, +xs: List<&2, Word(8n)>) ->
+def open_text.eq(+m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32, +xs: Ctx.Name()) ->
   {La.Reply.core(C.Core.text(C.Core{Da.re(Da.RD{m, n, st, order, count, bad}), Ar.arr(U32, us), room, known, False{}, steps, most, reads}, xs))
     == C.Core{R.Reader.bytes(xs, C.Reader.refill(Da.re(Da.RD{m, n, st, order, count, bad}), room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}:
   Sh.read_core(R.Reader.bytes(xs, C.Reader.refill(Da.re(Da.RD{m, n, st, order, count, bad}), room)), Ar.arr(U32, us), room, known)
@@ -145,7 +147,7 @@ def open_of(-r: R.Reader, h: Da.ReOf<r>, +us: Lf.Leaf<U32>, +room: U32, +known: 
       %Equal.sym(R.Reader, r, Da.re(x), e) : Open<C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>
       Open{x, us, room, known, 0, 0, 0, {==}}
 
-def open_text(-c: C.Core, h: Open<c>, +xs: List<&2, Word(8n)>) -> Open<La.Reply.core(C.Core.text(c, xs))>:
+def open_text(-c: C.Core, h: Open<c>, +xs: Ctx.Name()) -> Open<La.Reply.core(C.Core.text(c, xs))>:
   match h:
     case Open{Da.RD{+m, +n, +st, +order, +count, +bad}, +us, +room, +known, steps, most, reads, e}:
       +r : Da.RD = Da.RD{m, n, st, order, count, bad}
@@ -155,7 +157,7 @@ def open_text(-c: C.Core, h: Open<c>, +xs: List<&2, Word(8n)>) -> Open<La.Reply.
           open_text.eq(m, n, st, order, count, bad, us, room, known, steps, most, reads, xs)) : Open<_>
       open_of(R.Reader.bytes(xs, C.Reader.refill(Da.re(r), room)), Da.re_of(R.Reader.bytes(xs, C.Reader.refill(Da.re(r), room))), us, room, known)
 
-def open_odd(-c: C.Core, h: Open<c>, +xs: List<&2, Word(8n)>, o: {is_even(xs) == False{} : Bool}) -> Sh.Shut<La.Reply.core(C.Core.text(c, xs))>:
+def open_odd(-c: C.Core, h: Open<c>, +xs: Ctx.Name(), o: Bo.False(is_even(xs))) -> Sh.Shut<La.Reply.core(C.Core.text(c, xs))>:
   match h:
     case Open{Da.RD{+m, +n, +st, +order, +count, +bad}, +us, +room, +known, steps, most, reads, e}:
       +r : Da.RD = Da.RD{m, n, st, order, count, bad}
@@ -165,7 +167,7 @@ def open_odd(-c: C.Core, h: Open<c>, +xs: List<&2, Word(8n)>, o: {is_even(xs) ==
           open_text.eq(m, n, st, order, count, bad, us, room, known, steps, most, reads, xs)) : Sh.Shut<_>
       Sh.shut_of(R.Reader.bytes(xs, C.Reader.refill(Da.re(r), room)), us, room, known, odd_go(xs, C.Reader.refill(Da.re(r), room), fill_of(r, room), o))
 
-def frozen_ask(z: Bool, -bs: List<&2, Word(8n)>, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known,
+def frozen_ask(z: Bool, -bs: Ctx.Name(), +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, +us: Lf.Leaf<U32>, +room: U32, +known: Kn.Known,
   ez: {Sh.Whole(bad, m, n, st) == z : Bool}, h: Never<bs>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, bad, us, room, known)>:
   match z:
     case True{}:
@@ -173,7 +175,7 @@ def frozen_ask(z: Bool, -bs: List<&2, Word(8n)>, +m: St.M, +n: Da.NM, +st: List<
     case False{}:
       As.Asking.dull{Sh.any_frozen(m, n, st, order, count, bad, us, room, known, False{}, ez)}
 
-def lost_freeze(-bs: List<&2, Word(8n)>, -c: C.Core, h: Open<c>, l: Never<bs>) -> As.Asking<bs, C.Core.freeze(c)>:
+def lost_freeze(-bs: Ctx.Name(), -c: C.Core, h: Open<c>, l: Never<bs>) -> As.Asking<bs, C.Core.freeze(c)>:
   match h:
     case Open{Da.RD{+m, +n, +st, +order, +count, +bad}, +us, +room, +known, steps, most, reads, e}:
       %Equal.sym(C.Core, c, C.Core{Da.re(Da.RD{m, n, st, order, count, bad}), Ar.arr(U32, us), room, known, False{}, steps, most, reads}, e) : As.Asking<bs, C.Core.freeze(_)>

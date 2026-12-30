@@ -21,6 +21,7 @@ import ./run_value_form.bend as VF
 import ./run_rewrite.bend as RW
 import ./swap_walk.bend as SW
 import ./swap_back.bend as SB
+import ./swap_subst.bend as SS
 import ./swap_run.bend as SN
 import ./swap_rule.bend as SR
 import ./meta_conv.bend as MC
@@ -367,7 +368,7 @@ def more.all(-rs: List<&2, Sw.Rule>, +ds: List<&2, Bk.Def>, -es: List<&2, Bk.Def
   More{p, lives, Sw.Same{Bk.Term.App{p, s, Pg.Program.bytes(r)}, TD.ConvD.of(ds, Bk.Term.App{p, k, Pg.Program.bytes(r)}, Bk.Term.App{p, s, Pg.Program.bytes(r)}, MC.conv_app(ds, p, k, Pg.Program.bytes(r), s, Pg.Program.bytes(r), TD.ConvD.th(ds, k, s, c), TD.ConvD.th(ds, Pg.Program.bytes(r), Pg.Program.bytes(r), TD.ConvD.refl(ds, Pg.Program.bytes(r))))),
     TD.TypedD.app{p, k, Pg.Program.bytes(r), X, U, pk, pr, {==}, eU}, TD.TypedD.app{p, s, Pg.Program.bytes(r), X, U, ps, pr, {==}, eU},
     on_good(ds, p, k, r, gk), on_good(ds, p, s, r, gs), (%Equal.sym(List<&2, Bk.Def>, es, es1, ee) : {Cl.Term.is_live(_, Bk.Term.App{p, k2, Pg.Program.bytes(r)}) == True{} : Bool}; on_good(es1, p, k2, r, (%ee : {RL.Term.good(k2, _) == True{} : Bool}; g2))),
-    Sw.Swap.app{p, s, k2, Pg.Program.bytes(r), Pg.Program.bytes(r), w, SG.refl(rs, Pg.Program.bytes(r)), {==}, {==}}}}
+    Sw.Swap.app{p, s, k2, Pg.Program.bytes(r), Pg.Program.bytes(r), w, SS.refl(rs, Pg.Program.bytes(r)), {==}, {==}}}}
 
 # the type of what the turn hands on
 def hand(+ds: List<&2, Bk.Def>, +rq: Bk.Term, +C: Bk.Term, +C1: Bk.Term, +H: Bk.Term, +E: Bk.Term, +E1: Bk.Term, +p: Bk.Quan, +X: Bk.Term, +U: Bk.Term, +kX: {Th.Term.is_closed(X, 0n) == True{} : Bool}, +kU: {Th.Term.is_closed(U, 0n) == True{} : Bool}, cC: TD.ConvD<ds, Ev.Term.inst(C, rq), Bk.Term.Sig{Bk.Quan.Q1{}, H, E}>, cD: TD.ConvD<ds, C1, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E1}>, c: TD.ConvD<ds, C, C1>) -> TD.ConvD<ds, H, Bk.Term.All{p, X, U}>:

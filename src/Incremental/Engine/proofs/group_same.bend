@@ -4,6 +4,7 @@
 # So a move that leaves a def as it is does not find it to differ (of.free).
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -16,26 +17,12 @@ import ./sets.bend as St
 import ./diff.bend as Df
 import ./picks.bend as Pk
 
-def and.yes(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      g
-    case False{}:
-      h
-
 def then.yes(a: Bool, -b: Unit -> Bool, h: {a == True{} : Bool}, g: {b(Unit{}) == True{} : Bool}) -> {Sm.Bool.then(a, b) == True{} : Bool}:
   match a:
     case True{}:
       g
     case False{}:
       h
-
-def nat.refl(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      nat.refl(p)
 
 def quan.refl(q: Bk.Quan) -> {Sm.Quan.same(q, q) == True{} : Bool}:
   match q:
@@ -56,7 +43,7 @@ def names.refl(ks: List<&2, List<&2, Word(8n)>>) -> {Sm.Names.same(ks, ks) == Tr
 def term.refl(t: Bk.Term) -> {Sm.Term.same(t, t) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+n}:
-      nat.refl(n)
+      Kt.eq.refl(n)
     case Bk.Term.Ref{+k}:
       Np.name.refl(k)
     case Bk.Term.Ann{+a, +b}:
@@ -104,7 +91,7 @@ def bool.refl(b: Bool) -> {Eg.Bool.same(b, b) == True{} : Bool}:
 def def.refl(d: Maybe<&2, Bk.Def>) -> {Eg.Def.same(d, d) == True{} : Bool}:
   match d:
     case Some{Bk.Def{+k, +t, +v, +o}}:
-      and.yes(Bool.and(Bool.and(Sd.Name.is_eq(k, k), Sm.Term.same(v, v)), Sm.Term.same(t, t)), Eg.Bool.same(o, o), and.yes(Bool.and(Sd.Name.is_eq(k, k), Sm.Term.same(v, v)), Sm.Term.same(t, t), and.yes(Sd.Name.is_eq(k, k), Sm.Term.same(v, v), Np.name.refl(k), term.refl(v)), term.refl(t)), bool.refl(o))
+      Kt.and.i(Bool.and(Bool.and(Sd.Name.is_eq(k, k), Sm.Term.same(v, v)), Sm.Term.same(t, t)), Eg.Bool.same(o, o), Kt.and.i(Bool.and(Sd.Name.is_eq(k, k), Sm.Term.same(v, v)), Sm.Term.same(t, t), Kt.and.i(Sd.Name.is_eq(k, k), Sm.Term.same(v, v), Np.name.refl(k), term.refl(v)), term.refl(t)), bool.refl(o))
     case None{}:
       {==}
 

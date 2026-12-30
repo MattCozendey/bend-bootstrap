@@ -4,6 +4,7 @@
 # After a step each page has exactly the functions of the homes that are for it (step).
 
 import Base
+import ../../../../Shared/proofs/numop.bend as Qo
 import ../../../../Shared/proofs/list.bend as Ls
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
@@ -439,7 +440,6 @@ def new.page(+deep: Nat, +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: Lis
 def get.some(-A: Data, +xs: List<&2, A>, +u: Nat, h: {Nat.is_lt(u, List.length(&2, A, xs)) == True{} : Bool}, e: {List.get(&2, A, xs, u) == None{} : Maybe<&2, A>}) -> {True{} == False{} : Bool}:
   Equal.trans(Bool, True{}, Nat.is_lt(u, List.length(&2, A, xs)), False{}, Equal.sym(Bool, Nat.is_lt(u, List.length(&2, A, xs)), True{}, h), Ls.get.past(A, xs, u, e))
 
-
 def its.none(m: Maybe<&2, Ob.Body>, +h: Nt.Home, +u: Nat, e: {E.Its(h, u, m) == None{} : E.One()}) -> {m == None{} : Maybe<&2, Ob.Body>}:
   match m:
     case Some{+b}:
@@ -465,7 +465,6 @@ def late.all(l: Bool, +q: G.Obj(), +h: Nt.Home, +u: Nat, -old: E.One(), el: {Nat
 
 def get.there(-A: Data, +xs: List<&2, A>, +u: Nat, h: {Maybe.is_some(&2, A, List.get(&2, A, xs, u)) == True{} : Bool}) -> {Nat.is_lt(u, List.length(&2, A, xs)) == True{} : Bool}:
   Equal.trans(Bool, Nat.is_lt(u, List.length(&2, A, xs)), Maybe.is_some(&2, A, List.get(&2, A, xs, u)), True{}, Ls.get.bound(A, xs, u), h)
-
 
 def late.there(l: Bool, -m: E.One(), h: {l == True{} : Bool}) -> {E.Late(l, m) == None{} : E.One()}:
   match l:
@@ -789,17 +788,10 @@ def two.hi(+d: Nat, +q: Nat, h: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}) -> {N
   %Equal.sym(Nat, R.Two(1n+d), Nat.add(R.Two(d), R.Two(d)), R.two.step(d)) : {Nat.is_lt(Nat.add(R.Two(d), q), _) == True{} : Bool}
   Equal.trans(Bool, Nat.is_lt(Nat.add(R.Two(d), q), Nat.add(R.Two(d), R.Two(d))), Nat.is_lt(q, R.Two(d)), True{}, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Nat.cmp(Nat.add(R.Two(d), q), Nat.add(R.Two(d), R.Two(d))), Nat.cmp(q, R.Two(d)), T.cmp.add(R.Two(d), q, R.Two(d))), h)
 
-def zero.not(q: Nat) -> {Nat.is_lt(q, 0n) == False{} : Bool}:
-  match q:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def add.not(z: Nat, +q: Nat) -> {Nat.is_lt(Nat.add(z, q), z) == False{} : Bool}:
   match z:
     case 0n:
-      zero.not(q)
+      K.lt.none(q)
     case 1n+y:
       add.not(y, q)
 
@@ -879,16 +871,12 @@ def new.sound(d: Nat, +ws: List<&2, Bool>, +deep: Nat, +g: G.Reg(), +b: U32, +c:
 def Room(+g: G.Reg(), +c: U32) -> Data:
   {Bool.or(Nat.is_eq(St.Count(g), 0n), U32.is_lt(0, c)) == True{} : Bool}
 
-def lt.to.nat(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
-  %T.lt.to(a, b) : {_ == True{} : Bool}
-  h
-
 # the function u of the home h is in its page
 def new.has(+deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Lk.Edit>, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(g), +fr: E.Fair(es, g), +hc: {U32.is_lt(0, c) == True{} : Bool},
   e: {St.Fun(G.Reg.edits(es, g), h, u) == Some{F.Fn(h, u, c0)} : E.One()}) -> In0(deep, c, New(deep, b, c, y, w, es), F.Fn(h, u, c0)):
   +p = St.Page.of(deep, c, F.Fn(h, u, c0))
   %Equal.sym(E.One(), M.Fs.find(R.Fs(deep, New(deep, b, c, y, w, es), p), F.Fn(h, u, c0)), M.Same(Lk.Func, M.At(deep, c, p, F.Fn(h, u, c0)), St.Fun(G.Reg.edits(es, g), h, u), None{}),
-    new.find(deep, g, b, c, y, w, es, p, h, u, c0, dp, Hs.page.small(deep, F.X(h, u), c, dp), lt.to.nat(Lk.Page.find(deep, F.X(h, u), c), c, Hs.there(deep, F.X(h, u), c, hc)), r, gi, fr)) : {_ == Some{F.Fn(h, u, c0)} : E.One()}
+    new.find(deep, g, b, c, y, w, es, p, h, u, c0, dp, Hs.page.small(deep, F.X(h, u), c, dp), Qo.lt.nat(Lk.Page.find(deep, F.X(h, u), c), c, Hs.there(deep, F.X(h, u), c, hc)), r, gi, fr)) : {_ == Some{F.Fn(h, u, c0)} : E.One()}
   %Equal.sym(Bool, M.At(deep, c, p, F.Fn(h, u, c0)), True{}, K.eq.refl(p)) : {M.Same(Lk.Func, _, St.Fun(G.Reg.edits(es, g), h, u), None{}) == Some{F.Fn(h, u, c0)} : E.One()}
   e
 

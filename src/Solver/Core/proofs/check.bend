@@ -16,6 +16,7 @@ import ./check_step.bend as P
 import ../../../Theory/proofs/subst.bend as Sb
 import ./check_arg.bend as Ag
 import ./check_run.bend as Ru
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The law of the check
 # ====================
@@ -35,16 +36,16 @@ def bare(-c: St.Ctx, +T0: Bk.Term, +Y: Bk.Term, h: J.Holds(c, Nil{}, J.At(T0, Ni
   %bare_is(Y) : TD.TypedD<St.Ctx.ds(c), Nil{}, FT.Bd(0n, J.At(T0, Nil{}), 0n), _>
   h
 
-def tight(+T0: Bk.Term, h: {St.Closed(T0) == True{} : Bool}) -> Sl.Tight(T0):
+def tight(+T0: Bk.Term, h: Bo.True(St.Closed(T0))) -> Sl.Tight(T0):
   K.eq.nat(Mg.Term.loose(T0), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(T0), 0n), Mg.Term.below(T0, 0n), h))
 
-def below(+T0: Bk.Term, h: {St.Closed(T0) == True{} : Bool}) -> FT.Below(0n, T0):
+def below(+T0: Bk.Term, h: Bo.True(St.Closed(T0))) -> FT.Below(0n, T0):
   K.and.r(Nat.is_eq(Mg.Term.loose(T0), 0n), Mg.Term.below(T0, 0n), h)
 
 def asks(
-  +c: St.Ctx, -w: Mg.Rows, -m: St.M, +t: U32, +y: U32, +T0: Bk.Term, +Y: Bk.Term, pt: St.Is(c, w, t, T0), py: St.Is(c, w, y, Y), +ct: {St.Closed(T0) == True{} : Bool}, +cy: {St.Closed(Y) == True{} : Bool}
+  +c: St.Ctx, -w: Mg.Rows, -m: St.M, +t: U32, +y: U32, +T0: Bk.Term, +Y: Bk.Term, pt: St.Is(c, w, t, T0), py: St.Is(c, w, y, Y), +ct: Bo.True(St.Closed(T0)), +cy: Bo.True(St.Closed(Y))
 ) -> J.Asks<c, w, m, Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y), Nil{}, Nil{}, T0, Y>:
-  J.Asks{B.CxOf{{==}, Unit{}, Unit{}, Unit{}}, pt, (%Equal.sym(Nat, Mg.Term.loose(T0), 0n, tight(T0, ct)) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}),
+  J.Asks{B.CxOf{{==}, Unit{}, Unit{}, Unit{}}, pt, (%Equal.sym(Nat, Mg.Term.loose(T0), 0n, tight(T0, ct)) : Bo.True(Nat.is_le(_, 0n)); {==}),
     P.closed_ty(c, w, y, Y, py, tight(Y, cy), Sb.subst_nil(Y, 0n)),
     St.May.yes{J.Soft{Unit{}, (%Sb.subst_nil(T0, 0n) : FT.Below(0n, _); below(T0, ct)), below(Y, cy)}}}
 
@@ -67,7 +68,7 @@ def answer(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -P0: Data, -g: Ch.Got, p: J.Res<c,
 
 def check(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +y: U32, +T: Bk.Term, +Y: Bk.Term,
-  pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), ct: {St.Closed(T) == True{} : Bool}, cy: {St.Closed(Y) == True{} : Bool}
+  pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), ct: Bo.True(St.Closed(T)), cy: Bo.True(St.Closed(Y))
 ) -> St.Said<c, w, m, Ch.Check(St.st(m), t, y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>>:
   answer(c, w, m, TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, Ch.Job.run(S.Steps.of(t), Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}),
     Ru.run(S.Steps.of(t), c, hc, ba, w, m, Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}, Ag.Fine(TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>),

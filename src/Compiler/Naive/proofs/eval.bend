@@ -21,13 +21,6 @@ def Vl(-ds: List<&2, Bk.Def>, -t: Bk.Term) -> Data:
 def No(-ds: List<&2, Bk.Def>, -t: Bk.Term) -> Data:
   K.P2({El.Eval.step(ds, t) == None{} : Maybe<Bk.Term>}, {El.Eval.vals(ds, t, False{}) == False{} : Bool})
 
-def and.f(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def ArgsG(fl: List<&2, El.Arg> -> List<&2, El.Arg>) -> Type:
   @+xs: List<&2, El.Arg> -> @+ys: List<&2, El.Arg> ->
   {fl(W.app(xs, ys)) == W.app(fl(xs), ys) : List<&2, El.Arg>}

@@ -19,6 +19,7 @@ import ../operand.bend as O
 import ../words.bend as Wo
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../../Shared/proofs/bools.bend as Bo
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne
@@ -802,7 +803,7 @@ def pure.mid(+d: Fl.Float.Dir, +s: Bool, +e: Nat, +g: Nat, +h: Vi.Number<Vi.X(s,
       +fr = Nu.small(k, r, Li.le([k], [Li.Two{Li.E.v{0n}, Li.E.k{23n}}], Li.E.v{0n}, Li.E.k{32n}, (lk23, Unit{}), {==}), D.fits.to(k, N.from(k, g)))
       +ewne = {(%Equal.sym(Bool, U32.is_eq(Gr.U(r), 0), Nat.is_eq(r, 0n), Nu.eq(r, 0n, fr, {==})) : {Bool.not(_) == Dg.Lost(k, g) : Bool};
         %Equal.sym(Bool, Nat.is_eq(r, 0n), Bool.not(Dg.Lost(k, g)), rem.zero(k, g)) : {Bool.not(_) == Dg.Lost(k, g) : Bool};
-        Su.not.not(Dg.Lost(k, g))) : {U32.is_ne(Gr.U(r), 0) == Dg.Lost(k, g) : Bool}}
+        Bo.not.not(Dg.Lost(k, g))) : {U32.is_ne(Gr.U(r), 0) == Dg.Lost(k, g) : Bool}}
       +up = Bool.and(Away(d, s), Dg.Lost(k, g))
       +i = Q.halved(k, g)
       +ti = {(%Dg.halved.add(k, k0, g) : Dg.Eq(_, 1n);

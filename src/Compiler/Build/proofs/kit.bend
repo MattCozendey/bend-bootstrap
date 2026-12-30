@@ -41,13 +41,6 @@ def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
 def ft(-G: Type, e: {True{} == False{} : Bool}) -> G:
   Empty.absurd(G, (%Equal.sym(Bool, True{}, False{}, e) : is_f(_); Unit{} : Empty))
 
-def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
   match a:
     case True{}:
@@ -68,8 +61,3 @@ def Same(-V: Data, ks: List<&2, List<&2, Word(8n)>>, -t: Nm.Trie<V>, -u: Nm.Trie
 
 # Congruence
 # ----------
-
-def cong2(-A: Type, -B: Type, -C: Type, -F: A -> B -> C, -a: A, -a2: A, -b: B, -b2: B, e: {a == a2 : A}, g: {b == b2 : B}) -> {F(a, b) == F(a2, b2) : C}:
-  %e : {F(a, b) == F(_, b2) : C}
-  %g : {F(a, b) == F(a, _) : C}
-  {==}

@@ -18,6 +18,7 @@ import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Targets/shared/proofs/label_laws.bend as Ll
 import ./laws.bend as La
+import ../../../Shared/proofs/numop.bend as Q
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -105,7 +106,7 @@ def first.any(b: Bool, +x: L.Ops(), +y: L.Ops(), +c: U32, +k: Name(), +eb: {U32.
   {Lb.Uses.is_first(Lb.Labels.at(L.Run(x), c), k) == Lb.Uses.is_first(Lb.Labels.at(L.Run(y), c), k) : Bool}:
   match b:
     case True{}:
-      %L.u32.is(L.Cell(k), c, eb) : {Lb.Uses.is_first(Lb.Labels.at(L.Run(x), _), k) == Lb.Uses.is_first(Lb.Labels.at(L.Run(y), _), k) : Bool}
+      %Q.eq.of(L.Cell(k), c, eb) : {Lb.Uses.is_first(Lb.Labels.at(L.Run(x), _), k) == Lb.Uses.is_first(Lb.Labels.at(L.Run(y), _), k) : Bool}
       first.near(x, y, k, e, ux, uy)
     case False{}:
       Equal.trans(Bool, Lb.Uses.is_first(Lb.Labels.at(L.Run(x), c), k), False{}, Lb.Uses.is_first(Lb.Labels.at(L.Run(y), c), k), fit.first(Lb.Labels.at(L.Run(x), c), c, k, L.at.fit(x, c), eb),

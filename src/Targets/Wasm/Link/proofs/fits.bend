@@ -121,7 +121,7 @@ def type.at(+c: Ad.Cx, +w: Nat, +n: Nat, h: Types(c, w), +e: {Nat.is_lt(n, w) ==
     I.vat(It.Ty, Mp.Types(w), 2n+n, N.fits.le(32n, 2n+n, 2n+w, K.lt.weak(n, w, e), hw)),
     (%K.add.zero(n) : {List.get(&2, It.Ty, Mp.Types.words(w, 0n), n) == Some{It.Ty{_, True{}}} : Maybe<&2, It.Ty>}; words.at(w, n, 0n, e) : {List.get(&2, It.Ty, Mp.Types.words(w, 0n), n) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}))
 
-def takes.if(a: Bool, b: Bool, -n: Nat, -m: Nat, -w: Nat, -G: Data, h: {Bool.or(a, b) == True{} : Bool}, f: {a == True{} : Bool} -> G, g: {b == True{} : Bool} -> G) -> G:
+def takes.if(a: Bool, b: Bool, -G: Data, h: {Bool.or(a, b) == True{} : Bool}, f: {a == True{} : Bool} -> G, g: {b == True{} : Bool} -> G) -> G:
   match a:
     case True{}:
       f({==})
@@ -134,5 +134,5 @@ def takes(fs: List<&2, Nt.Fun>, +n: Nat, +w: Nat, h: {Nt.Fun.any_takes(fs, n) ==
     case Nil{}:
       K.ff({Nat.is_lt(n, w) == True{} : Bool}, h)
     case Con{Nt.Fun{_, +m, _}, +rest}:
-      takes.if(Nat.is_le(n, m), Nt.Fun.any_takes(rest, n), n, m, w, {Nat.is_lt(n, w) == True{} : Bool}, h, e => K.le.lt(n, w, K.le.trans(1n+n, 1n+m, w, e, K.lt.le(m, w, K.and.l(Nat.is_lt(m, w), Below(rest, w), b)))),
+      takes.if(Nat.is_le(n, m), Nt.Fun.any_takes(rest, n), {Nat.is_lt(n, w) == True{} : Bool}, h, e => K.le.lt(n, w, K.le.trans(1n+n, 1n+m, w, e, K.lt.le(m, w, K.and.l(Nat.is_lt(m, w), Below(rest, w), b)))),
         e => takes(rest, n, w, e, K.and.r(Nat.is_lt(m, w), Below(rest, w), b)))

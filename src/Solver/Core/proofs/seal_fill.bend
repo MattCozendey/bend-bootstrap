@@ -6,12 +6,13 @@ import ./seal_book.bend as Sb
 import ./sealed.bend as Se
 import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../../Theory/proofs/part_book.bend as Pb
+import ./ctx.bend as Ctx
 
 # A part of the sealed book is the sealed part
 # ==========================================
 
 def Defs() -> Data:
-  List<&2, Bk.Def>
+  Ctx.Defs()
 
 def two_defs(b: Bool, -d: Bk.Def, -f: Bk.Def, -x: Defs(), -y: Defs(), e: {x == y : Defs()}) -> {Con{Sb.Def.sealed(Pf.put(b, d, f)), x} == Con{Pf.put(b, Sb.Def.sealed(d), Sb.Def.sealed(f)), y} : Defs()}:
   match b:
