@@ -310,17 +310,21 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
     case C.As.br{+d}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.br{d}], Nil{})) == True{} : Bool}, h)
 
-def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}:
+def globals.rev(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.globals.rev(It.Gls.globals(gs), c, hs) == True{} : Bool}:
   match gs:
     case Nil{}:
       {==}
     case Con{Con{+x, Nil{}}, +rest}:
-      K.and.i(Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})), Vd.Wasm.valid.is_globals(It.Gls.globals(rest), c, List.append(&2, Sx.Wasm.Globaltype, hs, [V.Global()])),
-        global(x, c, hs, K.and.l(As.is_const(x), Gls.const(rest), h)), globals(rest, c, List.append(&2, Sx.Wasm.Globaltype, hs, [V.Global()]), K.and.r(As.is_const(x), Gls.const(rest), h)))
+      +scope = Sx.Wasm.Global.scope(Sx.Wasm.Globaltype, C.As.code([x], Nil{}), hs)
+      K.and.i(Vd.Wasm.valid.is_global(c, scope, V.Global(), C.As.code([x], Nil{})), Vd.Wasm.valid.globals.rev(It.Gls.globals(rest), c, Con{V.Global(), hs}),
+        global(x, c, scope, K.and.l(As.is_const(x), Gls.const(rest), h)), globals.rev(rest, c, Con{V.Global(), hs}, K.and.r(As.is_const(x), Gls.const(rest), h)))
     case Con{Nil{}, +rest}:
-      K.ff({Vd.Wasm.valid.is_globals(It.Gls.globals(Con{Nil{}, rest}), c, hs) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.globals.rev(It.Gls.globals(Con{Nil{}, rest}), c, hs) == True{} : Bool}, h)
     case Con{Con{+x, Con{+y, +zs}}, +rest}:
-      K.ff({Vd.Wasm.valid.is_globals(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), c, hs) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.globals.rev(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), c, hs) == True{} : Bool}, h)
+
+def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}:
+  globals.rev(gs, c, List.reverse(&2, Sx.Wasm.Globaltype, hs), h)
 
 def global.types(gs: List<&2, List<&2, C.As>>) -> {Vd.Wasm.valid.globals(It.Gls.globals(gs)) == List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, gs), V.Global()) : List<&2, Sx.Wasm.Globaltype>}:
   match gs:

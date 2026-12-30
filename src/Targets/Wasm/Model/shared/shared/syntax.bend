@@ -321,6 +321,14 @@ type Wasm.Func is Data:
 type Wasm.Global is Data:
   Wasm.Global{gt: Wasm.Globaltype, init: List<&2, Wasm.Instr>}
 
+# Validation and evaluation accumulate globals newest first. Only an
+# initializer containing global.get needs the preceding declarations in index order.
+def Wasm.Global.scope(-A: Data, init: List<&2, Wasm.Instr>, rev: List<&2, A>) -> List<&2, A>:
+  match init:
+    case Nil{}: Nil{}
+    case Con{Wasm.Instr.global_get{_}, _}: List.reverse(&2, A, rev)
+    case Con{_, rest}: Wasm.Global.scope(A, rest, rev)
+
 # a table (spec 2.5.4): its type and the initializer of its elements
 type Wasm.Table is Data:
   Wasm.Table{tt: Wasm.Tabletype, init: List<&2, Wasm.Instr>}

@@ -1718,14 +1718,17 @@ def Wasm.valid.is_global(+c: Wasm.Ctx, gs: List<&2, Sx.Wasm.Globaltype>, gt: Sx.
       Wasm.valid.is_val_ok(Wasm.Ctx.ntypes(c), t) &&
         Wasm.valid.is_expr(Wasm.Ctx.with_globals(c, gs), init, t)
 
-# the globals (spec 3.5.3), each of the globals gs before it
-def Wasm.valid.is_globals(xs: List<&2, Sx.Wasm.Global>, +c: Wasm.Ctx, +gs: List<&2, Sx.Wasm.Globaltype>) -> Bool:
+# the globals (spec 3.5.3), each initializer in the scope before its declaration
+def Wasm.valid.globals.rev(xs: List<&2, Sx.Wasm.Global>, +c: Wasm.Ctx, +rev: List<&2, Sx.Wasm.Globaltype>) -> Bool:
   match xs:
     case Nil{}:
       True{}
-    case Con{Sx.Wasm.Global{+gt, init}, rest}:
-      Wasm.valid.is_global(c, gs, gt, init) &&
-        Wasm.valid.is_globals(rest, c, List.append(&2, Sx.Wasm.Globaltype, gs, [gt]))
+    case Con{Sx.Wasm.Global{+gt, +init}, rest}:
+      Wasm.valid.is_global(c, Sx.Wasm.Global.scope(Sx.Wasm.Globaltype, init, rev), gt, init) &&
+        Wasm.valid.globals.rev(rest, c, Con{gt, rev})
+
+def Wasm.valid.is_globals(xs: List<&2, Sx.Wasm.Global>, c: Wasm.Ctx, gs: List<&2, Sx.Wasm.Globaltype>) -> Bool:
+  Wasm.valid.globals.rev(xs, c, List.reverse(&2, Sx.Wasm.Globaltype, gs))
 
 # limits (spec 3.2.12) within k: min <= k, and min <= max <= k
 def Wasm.valid.is_limits(l: Sx.Wasm.Limits, +k: Word(64n)) -> Bool:
