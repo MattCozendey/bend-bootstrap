@@ -252,66 +252,48 @@ def fn.ref_ok.mono(f: Nt.Fn, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b
           K.lt.le.lt(u, b1, b2, K.and.r(Nt.Home.is_eq(Nt.Home.def{s, k}, own_h), Nat.is_lt(u, b1), hl), hle)),
         hr => hr)
 
-type FlMonoCtx is Data:
-  FlMonoCtx{sg: Nm.Trie<Nv.Sig>, oh: Nt.Home, b1: Nat, b2: Nat, hle: Le(b1, b2)}
-
-def fl.m.fn1(c: FlMonoCtx, f: Nt.Fn) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: FnRefOk(f, sg, oh, b1)
-
-def fl.m.fn2(c: FlMonoCtx, f: Nt.Fn) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: FnRefOk(f, sg, oh, b2)
-
-def fl.m.fn.mono(c: FlMonoCtx, +f: Nt.Fn, h: {fl.m.fn1(c, f) == True{} : Bool}) -> {fl.m.fn2(c, f) == True{} : Bool}:
-  match c h:
-    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fn.ref_ok.mono(f, sg, oh, b1, b2, hle, h0)
-
-def fl.m.val1(c: FlMonoCtx, v: Fl.Val) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: FlValRefOk(v, sg, oh, b1)
-
-def fl.m.val2(c: FlMonoCtx, v: Fl.Val) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: FlValRefOk(v, sg, oh, b2)
-
-def fl.m.val1.eq(+c: FlMonoCtx) ->
-  {Fv.val.def_f(Bool, fl.m.val1(c)) == Fv.val.cata_step(~FlMonoCtx, ~Bool,
-    ~(_ => _ => True{}), ~(_ => _ => x => y => x && y), ~(_ => _ => x => x),
-    ~(c0 => f => x => fl.m.fn1(c0, f) && x), ~(c0 => f => x => fl.m.fn1(c0, f) && x),
-    ~(_ => x => y => x && y), ~fl.m.val1, c) : Fl.Val -> Bool}:
-  match c:
-    case FlMonoCtx{_, _, _, _, _}: {==}
-
-def fl.m.val2.eq(+c: FlMonoCtx) ->
-  {Fv.val.def_f(Bool, fl.m.val2(c)) == Fv.val.cata_step(~FlMonoCtx, ~Bool,
-    ~(_ => _ => True{}), ~(_ => _ => x => y => x && y), ~(_ => _ => x => x),
-    ~(c0 => f => x => fl.m.fn2(c0, f) && x), ~(c0 => f => x => fl.m.fn2(c0, f) && x),
-    ~(_ => x => y => x && y), ~fl.m.val2, c) : Fl.Val -> Bool}:
-  match c:
-    case FlMonoCtx{_, _, _, _, _}: {==}
-
 def fl.val.ref_ok.mono(v: Fl.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlValRefOk(v, sg, own_h, b1) == True{} : Bool}) ->
   {FlValRefOk(v, sg, own_h, b2) == True{} : Bool}:
-  Fv.val.bool_imp(~FlMonoCtx,
-    ~(_ => _ => True{}), ~(_ => _ => True{}),
-    ~(_ => _ => x => y => x && y), ~(_ => _ => x => y => x && y),
-    ~(_ => _ => x => x), ~(_ => _ => x => x),
-    ~(c => f => x => fl.m.fn1(c, f) && x),
-    ~(c => f => x => fl.m.fn2(c, f) && x),
-    ~(c => f => x => fl.m.fn1(c, f) && x),
-    ~(c => f => x => fl.m.fn2(c, f) && x),
-    ~(_ => x => y => x && y), ~(_ => x => y => x && y),
-    ~fl.m.val1, ~fl.m.val2,
-    ~fl.m.val1.eq, ~fl.m.val2.eq,
-    ~(_ => _ => h0 => h0),
-    ~(_ => _ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and.map(x1, y1, x2, y2, h0, ix, iy)),
-    ~(_ => _ => _ => _ => ix => h0 => ix(h0)),
-    ~(+c => +f => +x1 => +x2 => ix => h0 => and.map(fl.m.fn1(c, f), x1, fl.m.fn2(c, f), x2, h0, h1 => fl.m.fn.mono(c, f, h1), ix)),
-    ~(+c => +f => +x1 => +x2 => ix => h0 => and.map(fl.m.fn1(c, f), x1, fl.m.fn2(c, f), x2, h0, h1 => fl.m.fn.mono(c, f, h1), ix)),
-    ~(_ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and.map(x1, y1, x2, y2, h0, ix, iy)),
-    v, FlMonoCtx{sg, own_h, b1, b2, hle}, h)
+  match v h:
+    case Fl.Val.fun{+f, +vs} h0:
+      and.map(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1),
+        FnRefOk(f, sg, own_h, b2), FlValRefOk(vs, sg, own_h, b2), h0,
+        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle),
+        fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle))
+    case Fl.Val.exp{+f, +vs} h0:
+      and.map(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1),
+        FnRefOk(f, sg, own_h, b2), FlValRefOk(vs, sg, own_h, b2), h0,
+        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle),
+        fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle))
+    case Fl.Val.tup{_, +a, +b} h0:
+      and.map(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1),
+        FlValRefOk(a, sg, own_h, b2), FlValRefOk(b, sg, own_h, b2), h0,
+        fl.val.ref_ok.mono(a, sg, own_h, b1, b2, hle),
+        fl.val.ref_ok.mono(b, sg, own_h, b1, b2, hle))
+    case Fl.Val.ctor{_, +vs} h0:
+      fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle, h0)
+    case Fl.Val.con{+a, +b} h0:
+      and.map(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1),
+        FlValRefOk(a, sg, own_h, b2), FlValRefOk(b, sg, own_h, b2), h0,
+        fl.val.ref_ok.mono(a, sg, own_h, b1, b2, hle),
+        fl.val.ref_ok.mono(b, sg, own_h, b1, b2, hle))
+    case Fl.Val.lab{_} _:
+      {==}
+    case Fl.Val.rfl{} _:
+      {==}
+    case Fl.Val.opq{} _:
+      {==}
+    case Fl.Val.nil{} _:
+      {==}
+    case Fl.Val.odd{_} _:
+      {==}
+    case Fl.Val.nat{_} _:
+      {==}
+    case Fl.Val.u32{_} _:
+      {==}
+    case Fl.Val.word{_, _} _:
+      {==}
 
 def fl.atom.ref_ok.mono(a: Fl.Atom, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   hle: Le(b1, b2), h: {FlAtomRefOk(a, sg, own_h, b1) == True{} : Bool}) ->
@@ -346,159 +328,79 @@ def fl.op.ref_ok.mono(o: Fl.Op, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat,
     case Fl.Op.pick{_, _, _, _, _} hf: hf
     case Fl.Op.whole{_} hf: hf
 
-def fl.k0.ok(k: Fv.Code.K0, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b: Nat) -> Bool:
-  match k:
-    case Fv.FK0.ret{a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK0.eval{a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK0.app{_, f, x}: FlAtomRefOk(f, sg, oh, b) && FlAtomRefOk(x, sg, oh, b)
-    case Fv.FK0.apply{_, f, p}: FlAtomRefOk(f, sg, oh, b) && FlAtomRefOk(p, sg, oh, b)
-    case Fv.FK0.jump{f, as}: FnRefOk(f, sg, oh, b) && FlAtomsRefOk(as, sg, oh, b)
-    case Fv.FK0.min{a, b0}: FlAtomRefOk(a, sg, oh, b) && FlAtomRefOk(b0, sg, oh, b)
-    case Fv.FK0.stuck{}: True{}
-
-def fl.k1.ok(k: Fv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b: Nat) -> Bool:
-  match k:
-    case Fv.FK1.op{o}: FlOpRefOk(o, sg, oh, b)
-    case Fv.FK1.push{f, as}: FnRefOk(f, sg, oh, b) && FlAtomsRefOk(as, sg, oh, b)
-    case Fv.FK1.open{a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK1.split{_, a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK1.unpair{a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK1.pair{_, a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK1.data{a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK1.rfl{a}: FlAtomRefOk(a, sg, oh, b)
-    case Fv.FK1.norm{a}: FlAtomRefOk(a, sg, oh, b)
-
-def fl.k2.ok(k: Fv.Code.K2, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b: Nat, x: Bool, y: Bool) -> Bool:
-  match k:
-    case Fv.FK2.mat{a, _}: FlAtomRefOk(a, sg, oh, b) && x && y
-    case Fv.FK2.more{a}: FlAtomRefOk(a, sg, oh, b) && x && y
-    case _: False{}
-
-def fl.k0.mono(k: Fv.Code.K0, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b1: Nat, +b2: Nat, +hle: Le(b1, b2), h: {fl.k0.ok(k, sg, oh, b1) == True{} : Bool}) -> {fl.k0.ok(k, sg, oh, b2) == True{} : Bool}:
-  match k h:
-    case Fv.FK0.ret{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK0.eval{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK0.app{_, +f, +x} h0: and.map(FlAtomRefOk(f, sg, oh, b1), FlAtomRefOk(x, sg, oh, b1), FlAtomRefOk(f, sg, oh, b2), FlAtomRefOk(x, sg, oh, b2), h0, h1 => fl.atom.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(x, sg, oh, b1, b2, hle, h2))
-    case Fv.FK0.apply{_, +f, +p} h0: and.map(FlAtomRefOk(f, sg, oh, b1), FlAtomRefOk(p, sg, oh, b1), FlAtomRefOk(f, sg, oh, b2), FlAtomRefOk(p, sg, oh, b2), h0, h1 => fl.atom.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(p, sg, oh, b1, b2, hle, h2))
-    case Fv.FK0.jump{+f, +as} h0: and.map(FnRefOk(f, sg, oh, b1), FlAtomsRefOk(as, sg, oh, b1), FnRefOk(f, sg, oh, b2), FlAtomsRefOk(as, sg, oh, b2), h0, h1 => fn.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, oh, b1, b2, hle, h2))
-    case Fv.FK0.min{+a, +b0} h0: and.map(FlAtomRefOk(a, sg, oh, b1), FlAtomRefOk(b0, sg, oh, b1), FlAtomRefOk(a, sg, oh, b2), FlAtomRefOk(b0, sg, oh, b2), h0, h1 => fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b0, sg, oh, b1, b2, hle, h2))
-    case Fv.FK0.stuck{} _: {==}
-
-def fl.k1.mono(k: Fv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b1: Nat, +b2: Nat, +hle: Le(b1, b2), h: {fl.k1.ok(k, sg, oh, b1) == True{} : Bool}) -> {fl.k1.ok(k, sg, oh, b2) == True{} : Bool}:
-  match k h:
-    case Fv.FK1.op{+o} h0: fl.op.ref_ok.mono(o, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.push{+f, +as} h0: and.map(FnRefOk(f, sg, oh, b1), FlAtomsRefOk(as, sg, oh, b1), FnRefOk(f, sg, oh, b2), FlAtomsRefOk(as, sg, oh, b2), h0, h1 => fn.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, oh, b1, b2, hle, h2))
-    case Fv.FK1.open{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.split{_, +a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.unpair{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.pair{_, +a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.data{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.rfl{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-    case Fv.FK1.norm{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-
-def fl.k2.mono(k: Fv.Code.K2, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b1: Nat, +b2: Nat, +hle: Le(b1, b2), +x1: Bool, +x2: Bool, +y1: Bool, +y2: Bool,
-  ix: {x1 == True{} : Bool} -> {x2 == True{} : Bool}, iy: {y1 == True{} : Bool} -> {y2 == True{} : Bool},
-  h: {fl.k2.ok(k, sg, oh, b1, x1, y1) == True{} : Bool}) -> {fl.k2.ok(k, sg, oh, b2, x2, y2) == True{} : Bool}:
-  match k h:
-    case Fv.FK2.mat{+a, _} h0: and3.map(FlAtomRefOk(a, sg, oh, b1), x1, y1, FlAtomRefOk(a, sg, oh, b2), x2, y2, h0, h1 => fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h1), ix, iy)
-    case Fv.FK2.more{+a} h0: and3.map(FlAtomRefOk(a, sg, oh, b1), x1, y1, FlAtomRefOk(a, sg, oh, b2), x2, y2, h0, h1 => fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h1), ix, iy)
-    case Fv.FK2.num{_, _} hf: hf
-    case Fv.FK2.test{_, _, _} hf: hf
-    case Fv.FK2.len{_} hf: hf
-    case Fv.FK2.at{_, _, _} hf: hf
-    case Fv.FK2.put{_, _, _, _} hf: hf
-
-def fl.m.k0a(c: FlMonoCtx, k: Fv.Code.K0) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: fl.k0.ok(k, sg, oh, b1)
-
-def fl.m.k0b(c: FlMonoCtx, k: Fv.Code.K0) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: fl.k0.ok(k, sg, oh, b2)
-
-def fl.m.k0.mono(+c: FlMonoCtx, +k: Fv.Code.K0, h: {fl.m.k0a(c, k) == True{} : Bool}) -> {fl.m.k0b(c, k) == True{} : Bool}:
-  match c h:
-    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.k0.mono(k, sg, oh, b1, b2, hle, h0)
-
-def fl.m.k1a(c: FlMonoCtx, k: Fv.Code.K1) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: fl.k1.ok(k, sg, oh, b1)
-
-def fl.m.k1b(c: FlMonoCtx, k: Fv.Code.K1) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: fl.k1.ok(k, sg, oh, b2)
-
-def fl.m.k1.mono(c: FlMonoCtx, +k: Fv.Code.K1, h: {fl.m.k1a(c, k) == True{} : Bool}) -> {fl.m.k1b(c, k) == True{} : Bool}:
-  match c h:
-    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.k1.mono(k, sg, oh, b1, b2, hle, h0)
-
-def fl.m.k2a(c: FlMonoCtx, k: Fv.Code.K2, x: Bool, y: Bool) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: fl.k2.ok(k, sg, oh, b1, x, y)
-
-def fl.m.k2b(c: FlMonoCtx, k: Fv.Code.K2, x: Bool, y: Bool) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: fl.k2.ok(k, sg, oh, b2, x, y)
-
-def fl.m.k2.mono(+c: FlMonoCtx, +k: Fv.Code.K2, +x1: Bool, +x2: Bool, +y1: Bool, +y2: Bool,
-  ix: {x1 == True{} : Bool} -> {x2 == True{} : Bool}, iy: {y1 == True{} : Bool} -> {y2 == True{} : Bool},
-  h: {fl.m.k2a(c, k, x1, y1) == True{} : Bool}) -> {fl.m.k2b(c, k, x2, y2) == True{} : Bool}:
-  match c h:
-    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.k2.mono(k, sg, oh, b1, b2, hle, x1, x2, y1, y2, ix, iy, h0)
-
-def fl.m.atom1(c: FlMonoCtx, a: Fl.Atom) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: FlAtomRefOk(a, sg, oh, b1)
-
-def fl.m.atom2(c: FlMonoCtx, a: Fl.Atom) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: FlAtomRefOk(a, sg, oh, b2)
-
-def fl.m.atom.mono(c: FlMonoCtx, +a: Fl.Atom, h: {fl.m.atom1(c, a) == True{} : Bool}) -> {fl.m.atom2(c, a) == True{} : Bool}:
-  match c h:
-    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
-
-def fl.m.code1(c: FlMonoCtx, cd: Fl.Code) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, b1, _, _}: FlCodeRefOk(cd, sg, oh, b1)
-
-def fl.m.code2(c: FlMonoCtx, cd: Fl.Code) -> Bool:
-  match c:
-    case FlMonoCtx{sg, oh, _, b2, _}: FlCodeRefOk(cd, sg, oh, b2)
-
-def fl.m.code1.eq(+c: FlMonoCtx) ->
-  {Fv.code.def_f(Bool, fl.m.code1(c)) == Fv.code.cata_step(~FlMonoCtx, ~Bool,
-    ~fl.m.k0a, ~(c0 => k => x => fl.m.k1a(c0, k) && x), ~fl.m.k2a,
-    ~(c0 => a => _ => _ => x => y => z => fl.m.atom1(c0, a) && x && y && z), ~fl.m.code1, c) : Fl.Code -> Bool}:
-  match c:
-    case FlMonoCtx{_, _, _, _, _}: {==}
-
-def fl.m.code2.eq(+c: FlMonoCtx) ->
-  {Fv.code.def_f(Bool, fl.m.code2(c)) == Fv.code.cata_step(~FlMonoCtx, ~Bool,
-    ~fl.m.k0b, ~(c0 => k => x => fl.m.k1b(c0, k) && x), ~fl.m.k2b,
-    ~(c0 => a => _ => _ => x => y => z => fl.m.atom2(c0, a) && x && y && z), ~fl.m.code2, c) : Fl.Code -> Bool}:
-  match c:
-    case FlMonoCtx{_, _, _, _, _}: {==}
+def fl.code.ac.mono(+a: Fl.Atom, +d: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
+  hle: Le(b1, b2), ih: {FlCodeRefOk(d, sg, own_h, b1) == True{} : Bool} -> {FlCodeRefOk(d, sg, own_h, b2) == True{} : Bool},
+  h: {FlAtomRefOk(a, sg, own_h, b1) && FlCodeRefOk(d, sg, own_h, b1) == True{} : Bool}) ->
+  {FlAtomRefOk(a, sg, own_h, b2) && FlCodeRefOk(d, sg, own_h, b2) == True{} : Bool}:
+  and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
+    FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h,
+    fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), ih)
 
 def fl.code.ref_ok.mono(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlCodeRefOk(c, sg, own_h, b1) == True{} : Bool}) ->
   {FlCodeRefOk(c, sg, own_h, b2) == True{} : Bool}:
-  Fv.code.bool_imp(~FlMonoCtx,
-    ~fl.m.k0a, ~fl.m.k0b,
-    ~(c0 => k => x => fl.m.k1a(c0, k) && x),
-    ~(c0 => k => x => fl.m.k1b(c0, k) && x),
-    ~fl.m.k2a, ~fl.m.k2b,
-    ~(c0 => a => _ => _ => x => y => z => fl.m.atom1(c0, a) && x && y && z),
-    ~(c0 => a => _ => _ => x => y => z => fl.m.atom2(c0, a) && x && y && z),
-    ~fl.m.code1, ~fl.m.code2,
-    ~fl.m.code1.eq, ~fl.m.code2.eq,
-    ~fl.m.k0.mono,
-    ~(+c0 => +k => +x1 => +x2 => ix => h0 => and.map(fl.m.k1a(c0, k), x1, fl.m.k1b(c0, k), x2, h0, h1 => fl.m.k1.mono(c0, k, h1), ix)),
-    ~fl.m.k2.mono,
-    ~(+c0 => +a => _ => _ => +x1 => +x2 => +y1 => +y2 => +z1 => +z2 => ix => iy => iz => h0 =>
-      and.map(fl.m.atom1(c0, a) && x1 && y1, z1, fl.m.atom2(c0, a) && x2 && y2, z2, h0,
-        h123 => and3.map(fl.m.atom1(c0, a), x1, y1, fl.m.atom2(c0, a), x2, y2, h123, h1 => fl.m.atom.mono(c0, a, h1), ix, iy), iz)),
-    c, FlMonoCtx{sg, own_h, b1, b2, hle}, h)
+  match c h:
+    case Fl.Code.op{+o, +d} h0:
+      and.map(FlOpRefOk(o, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
+        FlOpRefOk(o, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
+        fl.op.ref_ok.mono(o, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle))
+    case Fl.Code.push{+f, +as, +d} h0:
+      and3.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
+        FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
+        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle))
+    case Fl.Code.open{+a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.more{+a, +ch, +cm} h0:
+      and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
+        FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
+        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(ch, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(cm, sg, own_h, b1, b2, hle))
+    case Fl.Code.split{_, +a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.unpair{+a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.pair{_, +a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.data{+a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.rfl{+a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.mat{+a, _, +ch, +cm} h0:
+      and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
+        FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
+        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(ch, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(cm, sg, own_h, b1, b2, hle))
+    case Fl.Code.norm{+a, +d} h0:
+      fl.code.ac.mono(a, d, sg, own_h, b1, b2, hle, fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle), h0)
+    case Fl.Code.arm{+a, _, _, +ch, +co, +cm} h0:
+      and.map(FlAtomRefOk(a, sg, own_h, b1) && FlCodeRefOk(ch, sg, own_h, b1) && FlCodeRefOk(co, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
+        FlAtomRefOk(a, sg, own_h, b2) && FlCodeRefOk(ch, sg, own_h, b2) && FlCodeRefOk(co, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
+        h123 => and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(co, sg, own_h, b1),
+          FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(co, sg, own_h, b2), h123,
+          fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(ch, sg, own_h, b1, b2, hle), fl.code.ref_ok.mono(co, sg, own_h, b1, b2, hle)),
+        fl.code.ref_ok.mono(cm, sg, own_h, b1, b2, hle))
+    case Fl.Code.num{_, _, _, _} hf: hf
+    case Fl.Code.test{_, _, _, _, _} hf: hf
+    case Fl.Code.len{_, _, _} hf: hf
+    case Fl.Code.at{_, _, _, _, _} hf: hf
+    case Fl.Code.put{_, _, _, _, _, _} hf: hf
+    case Fl.Code.ret{+a} h0: fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h0)
+    case Fl.Code.eval{+a} h0: fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h0)
+    case Fl.Code.app{_, +f, +x} h0:
+      and.map(FlAtomRefOk(f, sg, own_h, b1), FlAtomRefOk(x, sg, own_h, b1),
+        FlAtomRefOk(f, sg, own_h, b2), FlAtomRefOk(x, sg, own_h, b2), h0,
+        fl.atom.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(x, sg, own_h, b1, b2, hle))
+    case Fl.Code.apply{_, +f, +p} h0:
+      and.map(FlAtomRefOk(f, sg, own_h, b1), FlAtomRefOk(p, sg, own_h, b1),
+        FlAtomRefOk(f, sg, own_h, b2), FlAtomRefOk(p, sg, own_h, b2), h0,
+        fl.atom.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(p, sg, own_h, b1, b2, hle))
+    case Fl.Code.jump{+f, +as} h0:
+      and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1),
+        FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0,
+        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle), fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle))
+    case Fl.Code.min{+a, +b} h0:
+      and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1),
+        FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0,
+        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle), fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle))
+    case Fl.Code.stuck{} _: {==}
 
 def fl.blocks.ref_ok.mono(bs: List<&2, Fl.Block>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlBlocksRefOk(bs, sg, own_h, b1) == True{} : Bool}) ->
