@@ -702,34 +702,7 @@ def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w,
 # --------------------------------------------------------------
 
 def test.raw.false(o: Nt.Test) -> {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool}:
-  match o:
-    case Nt.Test.eq{}: {==}
-    case Nt.Test.lt{}: {==}
-    case Nt.Test.is_ctor{}: {==}
-    case Nt.Test.ctor{_}: {==}
-    case Nt.Test.count{_, _}: {==}
-    case Nt.Test.exact{_, _}: {==}
-    case Nt.Test.is_pair{}: {==}
-    case Nt.Test.pair{_}: {==}
-    case Nt.Test.live{}: {==}
-    case Nt.Test.fun{}: {==}
-    case Nt.Test.exp{}: {==}
-    case Nt.Test.is_lab{}: {==}
-    case Nt.Test.lab{_}: {==}
-    case Nt.Test.same{}: {==}
-    case Nt.Test.rfl{}: {==}
-    case Nt.Test.nil{}: {==}
-    case Nt.Test.con{}: {==}
-    case Nt.Test.none{}: {==}
-    case Nt.Test.small{}: {==}
-    case Nt.Test.bits{}: {==}
-    case Nt.Test.num{_}: {==}
-    case Nt.Test.rel{_}: {==}
-    case Nt.Test.ptr{}: {==}
-    case Nt.Test.data{}: {==}
-    case Nt.Test.fwd{}: {==}
-    case Nt.Test.arr{}: {==}
-    case Nt.Test.unique{}: {==}
+  Nv.test.eq(Bool, o, t => Nt.Test.is_ok(t, Nt.Sort.raw{}), _ => False{}, {==})
 
 def is.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +o: Nt.Test, +y: Nt.Wd, +b: Bool,
   hw: Re.Is(n, w, lo, hi), hr: {Nt.Test.run(o, w, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Whole(n, w, lo, hi):

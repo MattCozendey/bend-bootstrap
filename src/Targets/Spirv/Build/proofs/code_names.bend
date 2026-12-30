@@ -3,6 +3,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Build/proofs/fun_names.bend as Fun
 import ../../../shared/word.bend as Wo
@@ -479,28 +480,10 @@ def ins.code.tail(c: Nt.Ins, +n: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h
 # --------------------------------------------------
 
 def wd.ref.has(w: Nt.Wd, +s: Nt.Side, +k: Fun.Name(), hw: Boo.True(Fun.Wd.has(w, s, k))) -> Boo.True(Ref.has(Cd.Wd.ref(w), s, k)):
-  match w:
-    case Nt.Wd.fun{+f}: Boo.or.l(Fun.Fn.is(f, s, k), False{}, hw)
-    case Nt.Wd.exp{+f}: Boo.or.l(Fun.Fn.is(f, s, k), False{}, hw)
-    case Nt.Wd.hdr{_, +f}: Boo.or.l(Fun.Fn.is(f, s, k), False{}, hw)
-    case Nt.Wd.ptr{_, _, _, _}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.ctor{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.odd{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.lab{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.rfl{}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.opq{}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.nil{}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.nat{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.word{_, _}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.flat{_, _}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.u32{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.none{}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.fwd{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.adr{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.num{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.slot{_, _}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.arr{_, _, _, _}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
-    case Nt.Wd.raw{_}: K.ff(Boo.True(Ref.has(Cd.Wd.ref(w), s, k)), hw)
+  Vw.wd.at.f(0n, Bool, w, x => Ref.has(Cd.Wd.ref(x), s, k), x => Bool.or(Fun.Wd.has(x, s, k), False{}),
+    x => b => Boo.True(Fun.Wd.has(x, s, k)) -> Boo.True(b),
+    +x => h => Boo.or.l(Fun.Wd.has(x, s, k), False{}, h), {==},
+    t => d => a => u => h => K.ff(Boo.True(Ref.has(Cd.Wd.ref(Nt.Wd.ptr{t, d, a, u}), s, k)), h))(hw)
 
 def put.x(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hx: Boo.True(Ref.has(x, s, k))) -> Boo.True(Out.has(Cd.Put(o, x, y, d, r), s, k)):
   out.ins.head(r, Cd.Instr{o, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}, s, k, Boo.or.l(Ref.has(x, s, k), Bool.or(Ref.has(y, s, k), False{}), hx))

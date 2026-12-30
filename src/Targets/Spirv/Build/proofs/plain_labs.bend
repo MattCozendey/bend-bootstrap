@@ -21,6 +21,7 @@ import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Code/impl.bend as Cd0
 import ../../../../Compiler/Naive/impl.bend as Nv
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Face/impl.bend as Fc
@@ -267,28 +268,9 @@ def e.cell.to_all(t: Nt.Cell, -xs: N.Keys(), h: E.Cell.only(t, xs)) -> Rto.AllCe
     case Nt.Cell.frame{} _: Unit{}
 
 def e.wd.to_all(w: Nt.Wd, -xs: N.Keys(), h: E.Wd.only(w, xs)) -> Rto.AllWd(w, _ => Unit, k => N.In(xs, k)):
-  match w h:
-    case Nt.Wd.ptr{+t, _, _, _} ht: e.cell.to_all(t, xs, ht)
-    case Nt.Wd.ctor{_} hk: hk
-    case Nt.Wd.odd{_} hk: hk
-    case Nt.Wd.lab{_} hk: hk
-    case Nt.Wd.rfl{} _: Unit{}
-    case Nt.Wd.opq{} _: Unit{}
-    case Nt.Wd.nil{} _: Unit{}
-    case Nt.Wd.nat{_} _: Unit{}
-    case Nt.Wd.word{_, _} _: Unit{}
-    case Nt.Wd.u32{_} _: Unit{}
-    case Nt.Wd.fun{_} _: Unit{}
-    case Nt.Wd.exp{_} _: Unit{}
-    case Nt.Wd.none{} _: Unit{}
-    case Nt.Wd.hdr{_, _} _: Unit{}
-    case Nt.Wd.fwd{_} _: Unit{}
-    case Nt.Wd.adr{_} _: Unit{}
-    case Nt.Wd.num{_} _: Unit{}
-    case Nt.Wd.slot{_, _} _: Unit{}
-    case Nt.Wd.arr{_, _, _, _} _: Unit{}
-    case Nt.Wd.flat{_, _} _: Unit{}
-    case Nt.Wd.raw{_} _: Unit{}
+  Vw.wd.at.f(0n, Data, w, u => Rto.AllWd(u, _ => Unit, k => N.In(xs, k)), u => E.Wd.only(u, xs),
+    u => P => E.Wd.only(u, xs) -> P,
+    _ => hx => hx, {==}, t => _ => _ => _ => hx => e.cell.to_all(t, xs, hx))(h)
 
 def e.test.to_all(o: Nt.Test, -xs: N.Keys(), h: E.Test.only(o, xs)) -> Rto.AllTest(o, k => N.In(xs, k)):
   match o h:

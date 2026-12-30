@@ -11,6 +11,7 @@ import Base
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../../../Compiler/Flat/proofs/asks.bend as As
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../Machine/impl.bend as Ma
@@ -1579,34 +1580,8 @@ def cell.unit(t: Nt.Cell) -> AllCell(t, (_ => Unit)):
     case Nt.Cell.frame{}: Unit{}
 
 def test.unit(o: Nt.Test) -> AllTest(o, (_ => Unit)):
-  match o:
-    case Nt.Test.ctor{_}: Unit{}
-    case Nt.Test.exact{_, _}: Unit{}
-    case Nt.Test.lab{_}: Unit{}
-    case Nt.Test.eq{}: Unit{}
-    case Nt.Test.lt{}: Unit{}
-    case Nt.Test.is_ctor{}: Unit{}
-    case Nt.Test.count{_, _}: Unit{}
-    case Nt.Test.is_pair{}: Unit{}
-    case Nt.Test.pair{_}: Unit{}
-    case Nt.Test.live{}: Unit{}
-    case Nt.Test.fun{}: Unit{}
-    case Nt.Test.exp{}: Unit{}
-    case Nt.Test.is_lab{}: Unit{}
-    case Nt.Test.same{}: Unit{}
-    case Nt.Test.rfl{}: Unit{}
-    case Nt.Test.nil{}: Unit{}
-    case Nt.Test.con{}: Unit{}
-    case Nt.Test.none{}: Unit{}
-    case Nt.Test.small{}: Unit{}
-    case Nt.Test.bits{}: Unit{}
-    case Nt.Test.num{_}: Unit{}
-    case Nt.Test.rel{_}: Unit{}
-    case Nt.Test.ptr{}: Unit{}
-    case Nt.Test.data{}: Unit{}
-    case Nt.Test.fwd{}: Unit{}
-    case Nt.Test.arr{}: Unit{}
-    case Nt.Test.unique{}: Unit{}
+  Vw.test.at.f(27n, Data, o, t => AllTest(t, _ => Unit), _ => Unit, _ => R => R,
+    _ => Unit{}, {==}, Unit{})
 
 def wd.rt_ok.to_all(+lim: Nat, w: Nt.Wd, h: {WdRtOk(lim, w) == True{} : Bool}) -> AllWd(w, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit)):
   match w h:

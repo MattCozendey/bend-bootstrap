@@ -9,6 +9,7 @@
 #   4. Combined with plain_labs.bend, proves Spb.program.plain.
 
 import Base
+import ../../Link/proofs/test_steps.bend as Length
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
@@ -27,6 +28,7 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Naive/proofs/ghost.bend as Gh
 import ../../../../Compiler/Naive/proofs/sigs.bend as Sg
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Face/impl.bend as Fc
@@ -171,26 +173,10 @@ def steps.w.le(ss: List<&2, Cd.Step>, +h: U32, +k: U32, +r: Cd.Out) -> Le(Rln.Ou
 
 def steps.join.len(xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>) ->
   {List.length(&2, Cd.Step, Cd.Steps.join(xs, ys)) == Nat.add(List.length(&2, Cd.Step, xs), List.length(&2, Cd.Step, ys)) : Nat}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Cd.Step, Cd.Steps.join(rest, ys)), Nat.add(List.length(&2, Cd.Step, rest), List.length(&2, Cd.Step, ys)), steps.join.len(rest, ys))
+  K.len.app(Cd.Step, xs, ys)
 
 def special.is.len(s: Nt.Special, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Special.is(s, x)), 1n):
-  match s:
-    case Nt.Special.zero{}:
-      {==}
-    case Nt.Special.succ{}:
-      {==}
-    case Nt.Special.wnil{}:
-      {==}
-    case Nt.Special.wcon{}:
-      {==}
-    case Nt.Special.u32{}:
-      {==}
-    case Nt.Special.none{}:
-      {==}
+  Length.special.is.le1(s, x)
 
 def pick.step.len(b: Bool, +xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>, +k: Nat,
   hx: Le(List.length(&2, Cd.Step, xs), k), hy: Le(List.length(&2, Cd.Step, ys), k)) ->
@@ -202,106 +188,18 @@ def pick.step.len(b: Bool, +xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>, +k: N
       hy
 
 def count.is.len(n: Nat, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Count.is(n, x)), 1n):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      pick.step.len(Nat.is_lt(p, 15n), [Cd.Step.need{Ma.Op.high{}, x, Cd.Const(47, U32.or(32, U32.from_nat(1n+p)))}], Cd.Never(x), 1n, {==}, {==})
+  %Equal.sym(Nat, List.length(&2, Cd.Step, Cd.Count.is(n, x)), 1n, Length.count.is.len1(n, x)) : Le(_, 1n)
+  {==}
 
 def cell.is.len(n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Cell.is(n, k, x)), 1n):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      pick.step.len(Nat.is_lt(p, 15n), [Cd.Step.need{Ma.Op.high{}, x, Cd.Ref.const{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p))}}}], Cd.Never(x), 1n, {==}, {==})
+  %Equal.sym(Nat, List.length(&2, Cd.Step, Cd.Cell.is(n, k, x)), 1n, Length.cell.is.len1(n, k, x)) : Le(_, 1n)
+  {==}
 
 def fields.is.len(s: Nt.Special, +n: Nat, +x: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Fields.is(s, n, x)), 2n):
-  match s:
-    case Nt.Special.none{}:
-      K.le.succ(List.length(&2, Cd.Step, Cd.Count.is(n, x)), 1n, count.is.len(n, x))
-    case Nt.Special.zero{}:
-      count.is.len(n, x)
-    case Nt.Special.succ{}:
-      count.is.len(n, x)
-    case Nt.Special.wnil{}:
-      count.is.len(n, x)
-    case Nt.Special.wcon{}:
-      count.is.len(n, x)
-    case Nt.Special.u32{}:
-      count.is.len(n, x)
+  Length.fields.is.le2(s, n, x)
 
 def test.steps.len(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) -> Le(List.length(&2, Cd.Step, Cd.Test.steps(o, x, y)), 2n):
-  match o:
-    case Nt.Test.eq{}:
-      {==}
-    case Nt.Test.lt{}:
-      {==}
-    case Nt.Test.is_ctor{}:
-      {==}
-    case Nt.Test.ctor{+k}:
-      +s = Nt.Special.of(k)
-      %Equal.sym(Nat, List.length(&2, Cd.Step, Cd.Steps.join(Cd.Special.is(s, x), [Cd.Step.need{Ma.Op.kind{}, x, Cd.Label(k)}])),
-        Nat.add(List.length(&2, Cd.Step, Cd.Special.is(s, x)), 1n), steps.join.len(Cd.Special.is(s, x), [Cd.Step.need{Ma.Op.kind{}, x, Cd.Label(k)}])) : Le(_, 2n)
-      Li.lin([List.length(&2, Cd.Step, Cd.Special.is(s, x))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Ex.k{2n}, {==}, (special.is.len(s, x), {==}))
-    case Nt.Test.count{+k, +n}:
-      fields.is.len(Nt.Special.of(k), n, x)
-    case Nt.Test.exact{+k, +n}:
-      +s = Nt.Special.of(k)
-      +p = Bool.pick(List<&2, Cd.Step>, Nat.is_eq(Cd.Special.count(s), n), Cd.Special.is(s, x), Nil{})
-      %Equal.sym(Nat, List.length(&2, Cd.Step, Cd.Steps.join(p, Cd.Cell.is(n, k, x))),
-        Nat.add(List.length(&2, Cd.Step, p), List.length(&2, Cd.Step, Cd.Cell.is(n, k, x))), steps.join.len(p, Cd.Cell.is(n, k, x))) : Le(_, 2n)
-      Li.lin([List.length(&2, Cd.Step, p), List.length(&2, Cd.Step, Cd.Cell.is(n, k, x))],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{1n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{2n}, {==},
-        (pick.step.len(Nat.is_eq(Cd.Special.count(s), n), Cd.Special.is(s, x), Nil{}, 1n, special.is.len(s, x), {==}), (cell.is.len(n, k, x), {==})))
-    case Nt.Test.is_pair{}:
-      {==}
-    case Nt.Test.pair{_}:
-      {==}
-    case Nt.Test.live{}:
-      {==}
-    case Nt.Test.fun{}:
-      {==}
-    case Nt.Test.exp{}:
-      {==}
-    case Nt.Test.is_lab{}:
-      {==}
-    case Nt.Test.lab{_}:
-      {==}
-    case Nt.Test.same{}:
-      {==}
-    case Nt.Test.rfl{}:
-      {==}
-    case Nt.Test.nil{}:
-      {==}
-    case Nt.Test.con{}:
-      {==}
-    case Nt.Test.none{}:
-      {==}
-    case Nt.Test.small{}:
-      {==}
-    case Nt.Test.bits{}:
-      {==}
-    case Nt.Test.num{_}:
-      {==}
-    case Nt.Test.rel{r}:
-      match r:
-        case Nt.Rel.eq{}:
-          {==}
-        case Nt.Rel.lt{}:
-          {==}
-        case Nt.Rel.bit{}:
-          {==}
-    case Nt.Test.ptr{}:
-      {==}
-    case Nt.Test.data{}:
-      {==}
-    case Nt.Test.fwd{}:
-      {==}
-    case Nt.Test.arr{}:
-      {==}
-    case Nt.Test.unique{}:
-      {==}
+  Length.test.steps.len_le2(o, x, y)
 
 def test.steps.w.le(+o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref, +h: U32, +k: U32, +r: Cd.Out) ->
   Le(Rln.Out.w(Cd.Steps.put(Cd.Test.steps(o, x, y), h, k, r)), 16n+Rln.Out.w(r)):
@@ -1397,8 +1295,12 @@ def ins.app.other.top(+d: Bool, +f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r:
 def ins.app.imm.w(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out,
   +hx: {Simple(x) == True{} : Bool}, +hk: {Simple(k) == True{} : Bool}) ->
   Le(Rln.Out.w(Cd.Ins.code(Sl.Ins.app(d, Nt.Exp.imm{w}, x, k), n, r)), 106n+Rln.Out.w(r)):
-  match w:
-    case Nt.Wd.fun{+g}:
+  Vw.wd.at.f(10n, Nt.Ins, w, u => Sl.Ins.app(d, Nt.Exp.imm{u}, x, k),
+    +u => Nt.Ins.if{Nt.Test.fun{}, Nt.Exp.imm{u}, Sl.Exp.any(),
+      Nt.Ins.goto{Sl.Exp.code(Nt.Exp.imm{u}), Sl.Call.words(d, Nt.Exp.imm{u}, x, k)}, Sl.Ins.stuck()},
+    _ => o => Le(Rln.Out.w(Cd.Ins.code(o, n, r)), 106n+Rln.Out.w(r)),
+    u => ins.app.other.w(d, Nt.Exp.imm{u}, x, k, n, r, {==}, hx, hk), {==},
+    +g =>
       +f = {Nt.Exp.imm{Nt.Wd.fun{g}} : Nt.Exp}
       +es = Sl.Call.words(d, f, x, k)
       Li.lin([Rln.Out.w(Cd.Goto.put(es, f, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r)), List.length(&2, Nt.Exp, es), Rln.Out.w(r)],
@@ -1407,97 +1309,21 @@ def ins.app.imm.w(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Ou
         Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{106n}, Li.Ex.v{2n}}, {==},
         (goto.put.w(es, f, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r, 6n,
            call.words.simple(d, f, x, k, {==}, hx, hk), +q0 => simple.need.w(f, False{}, n, q0, {==})),
-         (call.words.len(d, f, x, k), {==})))
-    case Nt.Wd.ptr{a, b, c, e}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c, e}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.ctor{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.ctor{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.odd{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.odd{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.lab{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.lab{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.rfl{}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.rfl{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.opq{}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.opq{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.nil{}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.nil{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.nat{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.nat{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.word{a, b}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.word{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.u32{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.u32{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.exp{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.exp{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.none{}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.none{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.hdr{a, b}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.hdr{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.fwd{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.fwd{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.adr{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.adr{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.num{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.num{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.arr{a, b, c, e}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.arr{a, b, c, e}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.flat{a, b}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.flat{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.slot{a, b}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.slot{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.raw{a}:
-      ins.app.other.w(d, Nt.Exp.imm{Nt.Wd.raw{a}}, x, k, n, r, {==}, hx, hk)
+         (call.words.len(d, f, x, k), {==}))))
 
 def ins.app.imm.top(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out,
   +hx: {Simple(x) == True{} : Bool}, +hk: {Simple(k) == True{} : Bool}) ->
   Le(Rto.Out.top(Cd.Ins.code(Sl.Ins.app(d, Nt.Exp.imm{w}, x, k), n, r)), Nat.max(2n+n, Rto.Out.top(r))):
-  match w:
-    case Nt.Wd.fun{+g}:
+  Vw.wd.at.f(10n, Nt.Ins, w, u => Sl.Ins.app(d, Nt.Exp.imm{u}, x, k),
+    +u => Nt.Ins.if{Nt.Test.fun{}, Nt.Exp.imm{u}, Sl.Exp.any(),
+      Nt.Ins.goto{Sl.Exp.code(Nt.Exp.imm{u}), Sl.Call.words(d, Nt.Exp.imm{u}, x, k)}, Sl.Ins.stuck()},
+    _ => o => Le(Rto.Out.top(Cd.Ins.code(o, n, r)), Nat.max(2n+n, Rto.Out.top(r))),
+    u => ins.app.other.top(d, Nt.Exp.imm{u}, x, k, n, r, {==}, hx, hk), {==},
+    +g =>
       +f = {Nt.Exp.imm{Nt.Wd.fun{g}} : Nt.Exp}
       +es = Sl.Call.words(d, f, x, k)
       goto.put.top(es, f, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r,
-        call.words.simple(d, f, x, k, {==}, hx, hk), +q0 => simple.need.top(f, False{}, n, q0, {==}))
-    case Nt.Wd.ptr{a, b, c, e}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c, e}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.ctor{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.ctor{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.odd{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.odd{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.lab{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.lab{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.rfl{}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.rfl{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.opq{}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.opq{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.nil{}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.nil{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.nat{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.nat{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.word{a, b}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.word{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.u32{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.u32{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.exp{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.exp{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.none{}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.none{}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.hdr{a, b}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.hdr{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.fwd{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.fwd{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.adr{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.adr{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.num{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.num{a}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.arr{a, b, c, e}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.arr{a, b, c, e}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.flat{a, b}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.flat{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.slot{a, b}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.slot{a, b}}, x, k, n, r, {==}, hx, hk)
-    case Nt.Wd.raw{a}:
-      ins.app.other.top(d, Nt.Exp.imm{Nt.Wd.raw{a}}, x, k, n, r, {==}, hx, hk)
+        call.words.simple(d, f, x, k, {==}, hx, hk), +q0 => simple.need.top(f, False{}, n, q0, {==})))
 
 def ins.app.w(+d: Bool, f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out,
   +hf: {Simple(f) == True{} : Bool}, +hx: {Simple(x) == True{} : Bool}, +hk: {Simple(k) == True{} : Bool}) ->

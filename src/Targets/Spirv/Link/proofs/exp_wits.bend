@@ -3,6 +3,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
@@ -222,75 +223,12 @@ def CalcNoLocalZ(c: Cd.Calc) -> Data:
       Ex.RefNoLocal(z)
 
 def prim.calc.no_local_z(p: Nt.Prim, +xr: Cd.Ref, +yr: Cd.Ref) -> CalcNoLocalZ(Cd.Prim.calc(p, xr, yr)):
-  match p:
-    case Nt.Prim.nat_add{}: Unit{}
-    case Nt.Prim.nat_sub{}: Unit{}
-    case Nt.Prim.nat_mul{}: Unit{}
-    case Nt.Prim.nat_double{}: Unit{}
-    case Nt.Prim.nat_pred{}: Unit{}
-    case Nt.Prim.nat_div{}: Unit{}
-    case Nt.Prim.nat_mod{}: Unit{}
-    case Nt.Prim.u32_add{}: Unit{}
-    case Nt.Prim.u32_sub{}: Unit{}
-    case Nt.Prim.u32_mul{}: Unit{}
-    case Nt.Prim.u32_div{}: Unit{}
-    case Nt.Prim.u32_mod{}: Unit{}
-    case Nt.Prim.u32_and{}: Unit{}
-    case Nt.Prim.u32_or{}: Unit{}
-    case Nt.Prim.u32_xor{}: Unit{}
-    case Nt.Prim.u32_not{}: Unit{}
-    case Nt.Prim.u32_inc{}: Unit{}
-    case Nt.Prim.u32_shl{}: Unit{}
-    case Nt.Prim.u32_shr{}: Unit{}
-    case Nt.Prim.u32_shln{}: Unit{}
-    case Nt.Prim.u32_shrn{}: Unit{}
-    case Nt.Prim.u32_to_nat{}: Unit{}
-    case Nt.Prim.u32_count{_}: Unit{}
-    case Nt.Prim.u32_from_nat{}: Unit{}
-    case Nt.Prim.u32_fit{_}: Unit{}
-    case Nt.Prim.word_u32{_}: Unit{}
-    case Nt.Prim.word_nat{_}: Unit{}
-    case Nt.Prim.u32_word{}: Unit{}
-    case Nt.Prim.word_tail{_}: Unit{}
-    case Nt.Prim.f32{_}: Unit{}
+  Vw.prim.at.f(30n, Data, p, q => CalcNoLocalZ(Cd.Prim.calc(q, xr, yr)), _ => Unit,
+    _ => R => R, _ => Unit{}, {==}, Unit{})
 
 def op.calc.no_local_z(o: Nt.Op, +xr: Cd.Ref, +yr: Cd.Ref) -> CalcNoLocalZ(Cd.Op.calc(o, xr, yr)):
-  match o:
-    case Nt.Op.q1{}: Unit{}
-    case Nt.Op.succ{}: Unit{}
-    case Nt.Op.cons{}: Unit{}
-    case Nt.Op.snoc{}: Unit{}
-    case Nt.Op.to_u32{}: Unit{}
-    case Nt.Op.label{}: Unit{}
-    case Nt.Op.build{}: Unit{}
-    case Nt.Op.odd{}: Unit{}
-    case Nt.Op.data{}: Unit{}
-    case Nt.Op.prim{p}: prim.calc.no_local_z(p, xr, yr)
-    case Nt.Op.move{}: Unit{}
-    case Nt.Op.adr{}: Unit{}
-    case Nt.Op.fwd{}: Unit{}
-    case Nt.Op.size{}: Unit{}
-    case Nt.Op.plus{}: Unit{}
-    case Nt.Op.minus{}: Unit{}
-    case Nt.Op.at{}: Unit{}
-    case Nt.Op.span{}: Unit{}
-    case Nt.Op.add{}: Unit{}
-    case Nt.Op.sub{}: Unit{}
-    case Nt.Op.half{}: Unit{}
-    case Nt.Op.words{}: Unit{}
-    case Nt.Op.slot{}: Unit{}
-    case Nt.Op.left{}: Unit{}
-    case Nt.Op.right{}: Unit{}
-    case Nt.Op.from{}: Unit{}
-    case Nt.Op.count{}: Unit{}
-    case Nt.Op.arr{}: Unit{}
-    case Nt.Op.num{}: Unit{}
-    case Nt.Op.mul{}: Unit{}
-    case Nt.Op.u32_of_num{}: Unit{}
-    case Nt.Op.share{}: Unit{}
-    case Nt.Op.keep{}: Unit{}
-    case Nt.Op.own{}: Unit{}
-    case Nt.Op.fresh{}: Unit{}
+  Vw.op.at.f(9n, Data, o, q => CalcNoLocalZ(Cd.Op.calc(q, xr, yr)), _ => Unit,
+    _ => R => R, _ => Unit{}, {==}, p => prim.calc.no_local_z(p, xr, yr))
 
 def calc.two.second(+p: Ma.Op, +rz: Cd.Ref, +sz: Ob.Src, +xr: Cd.Ref, +yr: Cd.Ref,
   +xl: U32, +xh: U32, +yl: U32, +yh: U32, +tl: U32, +th: U32, +rl: U32, +rh: U32,
@@ -485,37 +423,17 @@ def ref.ok.of(+xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +
     (K.p2.fst({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}, py),
      K.p2.snd({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}, py))))
 
+def num.ok.of(t: Nt.Num, +n: Re.Nums, hv: {Nt.Test.is_valid(Nt.Test.num{t}) == True{} : Bool}) ->
+  Ts.TestOk(n, Nt.Test.num{t}):
+  match t hv:
+    case Nt.Num.word{_} h: h
+    case Nt.Num.nat{} _: Unit{}
+    case Nt.Num.u32{} _: Unit{}
+
 def test.ok.of(o: Nt.Test, +n: Re.Nums, hok: Ex.TestOk(o, n), hv: {Nt.Test.is_valid(o) == True{} : Bool}) -> Ts.TestOk(n, o):
-  match o hok hv:
-    case Nt.Test.ctor{_} hl _: hl
-    case Nt.Test.exact{_, _} hl _: hl
-    case Nt.Test.lab{_} hl _: hl
-    case Nt.Test.num{Nt.Num.word{_}} _ hle: hle
-    case Nt.Test.num{Nt.Num.nat{}} _ _: Unit{}
-    case Nt.Test.num{Nt.Num.u32{}} _ _: Unit{}
-    case Nt.Test.eq{} _ _: Unit{}
-    case Nt.Test.lt{} _ _: Unit{}
-    case Nt.Test.is_ctor{} _ _: Unit{}
-    case Nt.Test.count{_, _} _ _: Unit{}
-    case Nt.Test.is_pair{} _ _: Unit{}
-    case Nt.Test.pair{_} _ _: Unit{}
-    case Nt.Test.live{} _ _: Unit{}
-    case Nt.Test.fun{} _ _: Unit{}
-    case Nt.Test.exp{} _ _: Unit{}
-    case Nt.Test.is_lab{} _ _: Unit{}
-    case Nt.Test.same{} _ _: Unit{}
-    case Nt.Test.rfl{} _ _: Unit{}
-    case Nt.Test.nil{} _ _: Unit{}
-    case Nt.Test.con{} _ _: Unit{}
-    case Nt.Test.none{} _ _: Unit{}
-    case Nt.Test.small{} _ _: Unit{}
-    case Nt.Test.bits{} _ _: Unit{}
-    case Nt.Test.rel{_} _ _: Unit{}
-    case Nt.Test.ptr{} _ _: Unit{}
-    case Nt.Test.data{} _ _: Unit{}
-    case Nt.Test.fwd{} _ _: Unit{}
-    case Nt.Test.arr{} _ _: Unit{}
-    case Nt.Test.unique{} _ _: Unit{}
+  Vw.test.at.f(20n, Data, o, t => Ts.TestOk(n, t), t => Ex.TestOk(t, n),
+    t => R => Ex.TestOk(t, n) -> {Nt.Test.is_valid(t) == True{} : Bool} -> R,
+    _ => h => _ => h, {==}, +t => _ => h => num.ok.of(t, n, h))(hok)(hv)
 
 # Structural characterization of step operands and test opcodes in Cd.Test.steps
 type RefTag is Data:

@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Vw
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
@@ -507,28 +508,10 @@ def ptr.high.m(+a: Nat, t: Nt.Cell, +d: Bool, +u: Bool) -> {W32.m(a, Cd.Ptr.high
     case Nt.Cell.frame{}: {==}
 
 def wd.ref.m(+a: Nat, w: Nt.Wd) -> {Ref.m(a, Cd.Wd.ref(w)) == Wd.m(a, w) : Nat}:
-  match w:
-    case Nt.Wd.ptr{+t, +d, _, +u}: Equal.cong(Nat, Nat, z => Nat.add(a, z), W32.m(a, Cd.Ptr.high(t, d, u)), Cell.m(a, t), ptr.high.m(a, t, d, u))
-    case Nt.Wd.ctor{_}: {==}
-    case Nt.Wd.odd{_}: {==}
-    case Nt.Wd.lab{_}: {==}
-    case Nt.Wd.rfl{}: {==}
-    case Nt.Wd.opq{}: {==}
-    case Nt.Wd.nil{}: {==}
-    case Nt.Wd.nat{_}: {==}
-    case Nt.Wd.word{_, _}: {==}
-    case Nt.Wd.u32{_}: {==}
-    case Nt.Wd.fun{_}: {==}
-    case Nt.Wd.exp{_}: {==}
-    case Nt.Wd.none{}: {==}
-    case Nt.Wd.hdr{_, _}: {==}
-    case Nt.Wd.fwd{_}: {==}
-    case Nt.Wd.adr{_}: {==}
-    case Nt.Wd.num{_}: {==}
-    case Nt.Wd.slot{_, _}: {==}
-    case Nt.Wd.arr{_, _, _, _}: {==}
-    case Nt.Wd.flat{_, _}: {==}
-    case Nt.Wd.raw{_}: {==}
+  Vw.wd.at.f(0n, Nat, w, x => Ref.m(a, Cd.Wd.ref(x)), x => Wd.m(a, x),
+    x => k => {k == Wd.m(a, x) : Nat}, _ => {==}, {==},
+    +t => +d => _ => +u => Equal.cong(Nat, Nat, z => Nat.add(a, z),
+      W32.m(a, Cd.Ptr.high(t, d, u)), Cell.m(a, t), ptr.high.m(a, t, d, u)))
 
 def load.ref.m(+a: Nat, ok: Bool, e: Nt.Exp, +i: Nat, +t: Nat) ->
   {Ref.m(a, Maybe.default(&2, Cd.Ref, Cd.Load.ref(ok, e, i), Cd.Ref.local{t})) == 0n : Nat}:
