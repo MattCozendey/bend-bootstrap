@@ -96,13 +96,13 @@ def Wasm.access(w: Wasm.Window, frame: Ex.Wasm.Frame) -> Bool:
     case _: True{}
 
 # The machine's own values come after one step or more, so 0 steps say that a write was forbidden.
-def Wasm.guarded(ok: Bool, s: Ex.Wasm.Store, actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
+def Wasm.guarded(ok: Bool, s: Ex.Wasm.Store, actual: Ex.Wasm.Step, next: Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
   match ok:
-    case True{}: next(False{})(actual)
+    case True{}: next(actual)
     case False{}: W.Wasm.Call.done{Nil{}, s, Nil{}, 0n}
 
-def Wasm.monitor(window: Wasm.Window, prior: Bool, +f: Ex.Wasm.Frame,
-  +s: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>, actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
+def Wasm.monitor(window: Wasm.Window, +f: Ex.Wasm.Frame,
+  +s: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>, actual: Ex.Wasm.Step, next: Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
   Wasm.guarded(Wasm.access(window, f), s, actual, next)
 
 def Wasm.ran(r: W.Wasm.Invoked) -> Maybe<&2, W.Wasm.Invoked>:
