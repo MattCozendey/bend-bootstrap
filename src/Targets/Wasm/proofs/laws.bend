@@ -110,7 +110,7 @@ def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
 
 # the program is a variable here: Bend would run the optimizer to compare two forms of it
 def inside.prog(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Mo.Bytes(), +made: {Ls.Source.module(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Inside(w):
-  Mo.inside.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), w, made, Smo.valid(~Lyt.memory(), ~Tune.limits(), p, ok))
+  Mo.inside.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), w, made, Smo.valid(~Lyt.memory, ~Tune.limits(), p, ok))
 
 def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Inside(Bui.Bytes.build.of(Bd.Own{}, few, n, r)):
   match few r:

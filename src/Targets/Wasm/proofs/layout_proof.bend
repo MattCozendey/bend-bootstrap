@@ -10,5 +10,7 @@ def Sp.layout():
   (Gl.fine(Tune.layout(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
     Gl.fixed.le(Tune.layout(), 1050000, {==}, {==}))
 
-def memory() -> Lm.Memory:
-  Lm.Memory{Tune.layout(), Sp.layout(), R.fits.of(Tune.layout(), {==}), Rm.start(32, {==}, {==})}
+def memory(u: Unit) -> Lm.Memory:
+  match u:
+    case Unit{}:
+      Lm.Memory{Tune.layout(), Sp.layout(), R.fits.of(Tune.layout(), {==}), Rm.start(32, {==}, {==})}

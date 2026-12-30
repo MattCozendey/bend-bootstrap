@@ -184,5 +184,5 @@ def status.eq(~memory: Rt.Layout, +none: Bool) -> {Sp.Status.source(~memory, non
   So.source.same(Sp.Status.source(~memory, none), Rup.Source{Rt.Runtime.funs.of(memory), [Status.fun(none)], Nil{}}, (So.runtime.eq(~memory), ({==}, {==})))
 
 def Sp.a_status_is_valid(memory, none):
-  (V.Depths(), (%Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory)), [Status.fun(none)], Nil{}}, status.eq(~Lm.Memory.layout(memory), none)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), _), V.Depths()) == True{} : Bool};
-    valid.of(~Lm.Memory.layout(memory), Lm.Memory.layout(memory), Lm.Memory.fits(memory), none) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Sp.Status.source(~Lm.Memory.layout(memory), none)), V.Depths()) == True{} : Bool}))
+  (V.Depths(), (%Equal.sym(Rup.Source, Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none), Rup.Source{Rt.Runtime.funs.of(Lm.Memory.layout(memory(Unit{}))), [Status.fun(none)], Nil{}}, status.eq(~Lm.Memory.layout(memory(Unit{})), none)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), V.Depths()) == True{} : Bool};
+    valid.of(~Lm.Memory.layout(memory(Unit{})), Lm.Memory.layout(memory(Unit{})), Lm.Memory.fits(memory(Unit{})), none) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Sp.Status.source(~Lm.Memory.layout(memory(Unit{})), none)), V.Depths()) == True{} : Bool}))
