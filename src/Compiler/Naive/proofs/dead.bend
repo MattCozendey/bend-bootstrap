@@ -80,28 +80,37 @@ def wn.app(b: Bool, -f: Bk.Term, -xs: List<&2, El.Arg>, +v: Bk.Term, -e2: List<&
 
 def wn.on(xs: List<&2, El.Arg>, +u: Bk.Term, +e: List<&2, Bk.Term>, +v: Bk.Term, -e2: List<&2, Bk.Term>, +hx: {ndx(xs) == True{} : Bool}, hu: {El.Term.takes(u) == True{} : Bool},
   hnil: {W.WP(u, e, Nil{}) == W.WR.waits{v, e2} : W.WR} -> WN(u, Nil{}, v),
-  hcon: @+q: Bk.Quan -> @+x: Bk.Term -> @+rest: List<&2, El.Arg> -> {ndx(Con{El.Arg{q, x}, rest}) == True{} : Bool} -> {W.WP(u, e, Con{El.Arg{q, x}, rest}) == W.WR.waits{v, e2} : W.WR} -> WN(u, Con{El.Arg{q, x}, rest}, v),
+  hcon: @+q: Bk.Quan -> @+x: Bk.Term -> @+rest: List<&2, El.Arg> -> @+hx0: {ndx(Con{El.Arg{q, x}, rest}) == True{} : Bool} -> {W.WP(u, e, Con{El.Arg{q, x}, rest}) == W.WR.waits{v, e2} : W.WR} -> WN(u, Con{El.Arg{q, x}, rest}, v),
   h: {W.WP(u, e, xs) == W.WR.waits{v, e2} : W.WR}) -> WN(u, xs, v):
   match xs:
     case Nil{}: hnil(h)
     case Con{El.Arg{+q, +x}, +rest}: hcon(q, x, rest, hx, h)
 
 def wn(u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +v: Bk.Term, -e2: List<&2, Bk.Term>, +he: {nds(e) == True{} : Bool}, +hx: {ndx(xs) == True{} : Bool}, h: {W.WP(u, e, xs) == W.WR.waits{v, e2} : W.WR}) -> WN(u, xs, v):
-  Vt.term.at.walk(W.WR, u, u0 => W.WP(u0, e, xs), u0 => W.WR.leaf{u0, e, xs}, u0 => r => @h0: {r == W.WR.waits{v, e2} : W.WR} -> WN(u0, xs, v),
-    +u0 => h0 => leaf.no(WN(u0, xs, v), u0, e, xs, v, e2, h0), {==},
-    +p => +f => h0 => wn.on(xs, Bk.Term.Lam{p, f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Lam{p, f}, e, v, e2, {==}, g),
-      +q => +x => +rest => hx0 => g => wn.lam(El.Quan.binds(p, q, x), f, rest, v, e2, W.WP(f, Con{x, e}, rest), g, hr => wn(f, Con{x, e}, rest, v, e2, K.and.i(nd(x), nds(e), K.and.l(nd(x), ndx(rest), hx0), he), K.and.r(nd(x), ndx(rest), hx0), hr)), h0),
-    +q => +f => +x =>
+  Vt.term.walk_ind(
+    ~(@+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> W.WR),
+    ~(u => +e => +xs => W.WP(u, e, xs)), ~(u => +e => +xs => W.WR.leaf{u, e, xs}),
+    ~(u => w => @+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> @+v: Bk.Term -> @-e2: List<&2, Bk.Term> ->
+      @+he: {nds(e) == True{} : Bool} -> @+hx: {ndx(xs) == True{} : Bool} -> {w(e, xs) == W.WR.waits{v, e2} : W.WR} -> WN(u, xs, v)),
+    ~(+u => +e => +xs => +v => e2 => _ => _ => h => leaf.no(WN(u, xs, v), u, e, xs, v, e2, h)), ~{==},
+    ~(+p => +f => ih => +e => +xs => +v => e2 => +he => +hx => h0 =>
+      wn.on(xs, Bk.Term.Lam{p, f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Lam{p, f}, e, v, e2, {==}, g),
+        +q => +x => +rest => +hx0 => g => wn.lam(El.Quan.binds(p, q, x), f, rest, v, e2, W.WP(f, Con{x, e}, rest), g, hr => ih(Con{x, e}, rest, v, e2, K.and.i(nd(x), nds(e), K.and.l(nd(x), ndx(rest), hx0), he), K.and.r(nd(x), ndx(rest), hx0), hr)), h0)),
+    ~(+q => +f => +x => ih => +e => +xs => +v => e2 => +he => +hx =>
       Vt.term.at.f(0n, W.WR, x, x0 => W.WP(Bk.Term.App{q, f, x0}, e, xs), x0 => W.WR.leaf{Bk.Term.App{q, f, x0}, e, xs}, x0 => r => @h0: {r == W.WR.waits{v, e2} : W.WR} -> WN(Bk.Term.App{q, f, x0}, xs, v),
         +x0 => h0 => leaf.no(WN(Bk.Term.App{q, f, x0}, xs, v), Bk.Term.App{q, f, x0}, e, xs, v, e2, h0), {==},
         +i => h0 => wn.app(El.Term.takes(El.Term.head(f)), f, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}), Bk.Term.App{q, f, Bk.Term.Var{i}}, e, xs, h0,
-          g => wn(f, e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, he, K.and.i(nd(El.Env.sub(e, i)), ndx(xs), nd.sub(e, i, he), hx), g))),
-    +f => h0 => wn.on(xs, Bk.Term.Prj{f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Prj{f}, e, v, e2, {==}, g),
-      +q => +x => +rest => hx0 => g => none.no(WN(Bk.Term.Prj{f}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Prj{f}, e, Con{El.Arg{q, x}, rest}), Ev.prj.wn(x, f, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isT(x), nd.t(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0),
-    +k => +a => +m => h0 => wn.on(xs, Bk.Term.Mat{k, a, m}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Mat{k, a, m}, e, v, e2, {==}, g),
-      +q => +x => +rest => hx0 => g => none.no(WN(Bk.Term.Mat{k, a, m}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Mat{k, a, m}, e, Con{El.Arg{q, x}, rest}), Ev.mat.wn(x, k, a, m, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isL(x), nd.l(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0),
-    h0 => wn.on(xs, Bk.Term.Efq{}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Efq{}, e, v, e2, {==}, g),
-      +q => +x => +rest => _ => g => none.no(WN(Bk.Term.Efq{}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WR.none{}, {==}, g), h0))(h)
+          g => ih(e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, he, K.and.i(nd(El.Env.sub(e, i)), ndx(xs), nd.sub(e, i, he), hx), g)))),
+    ~(+f => _ => +e => +xs => +v => e2 => _ => +hx => h0 =>
+      wn.on(xs, Bk.Term.Prj{f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Prj{f}, e, v, e2, {==}, g),
+        +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Prj{f}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Prj{f}, e, Con{El.Arg{q, x}, rest}), Ev.prj.wn(x, f, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isT(x), nd.t(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0)),
+    ~(+k => +a => +m => _ => _ => +e => +xs => +v => e2 => _ => +hx => h0 =>
+      wn.on(xs, Bk.Term.Mat{k, a, m}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Mat{k, a, m}, e, v, e2, {==}, g),
+        +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Mat{k, a, m}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Mat{k, a, m}, e, Con{El.Arg{q, x}, rest}), Ev.mat.wn(x, k, a, m, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isL(x), nd.l(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0)),
+    ~(+e => +xs => +v => e2 => _ => +hx => h0 =>
+      wn.on(xs, Bk.Term.Efq{}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Efq{}, e, v, e2, {==}, g),
+        +q => +x => +rest => _ => g => none.no(WN(Bk.Term.Efq{}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WR.none{}, {==}, g), h0)),
+    u, e, xs, v, e2, he, hx, h)
 
 # the node where the walk of the body v waits
 def at(+v: Bk.Term, +u: Bk.Term, -e: List<&2, Bk.Term>, h: {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}) -> K.P2({El.Term.takes(u) == True{} : Bool}, {Nv.Term.is_dead_fun(v) == Nv.Term.is_dead_fun(u) : Bool}):

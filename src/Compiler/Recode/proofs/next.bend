@@ -115,44 +115,25 @@ def and.num(X: Fl.Val, +e: Fl.Val, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.len
     +u => r0 => K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), u, N), x, r0), {==},
     +a0 => r0 => (a0, ({==}, top(e, x, l, Sa.Num(Sa.Ix(a0, N)), h, Equal.sym(Fl.Val, Sa.Num(Sa.Ix(a0, N)), x, K.some.inj(Fl.Val, Sa.Num(Sa.Ix(a0, N)), x, r0))))))(r)
 
-def Mb2() -> Data:
-  K.P2(Maybe<&2, Nat>, Maybe<&2, Nat>)
-
-def op.pair(+n: Nat, +s: Maybe<&2, Nat>, +x: Fl.Atom, +ls: Rc.Levels(), +i: Maybe<&2, Nat>, +l: Nat, o: Fl.Op) -> Mb2():
-  Tuple{Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o)}
-
-def prim.rest(+n: Nat, +s: Maybe<&2, Nat>, +x: Fl.Atom, +ls: Rc.Levels(), +i: Maybe<&2, Nat>, +l: Nat, +a: Fl.Atom, +b: Fl.Atom, p: Nt.Prim) -> Mb2():
-  Vn.prim.mask_f(8n, Mb2(), q => op.pair(n, s, x, ls, i, l, Fl.Op.prim{q, a, b}), _ => Tuple{s, i})(p)
-
-def op.by(o: Fl.Op, +n: Nat, +s: Maybe<&2, Nat>, +x: Fl.Atom, +ls: Rc.Levels(), +i: Maybe<&2, Nat>, +l: Nat, -G: Fl.Op -> Type,
-  fsub: @+a: Fl.Atom -> @+b: Fl.Atom -> @ea: {Rc.Wrap.and(s, x, ls, i, l, Fl.Op.prim{Nt.Prim.u32_sub{}, a, b}) == i : Maybe<&2, Nat>} -> G(Fl.Op.prim{Nt.Prim.u32_sub{}, a, b}),
-  fand: @+a: Fl.Atom -> @+b: Fl.Atom -> @es: {Rc.Wrap.sub(n, s, l, Fl.Op.prim{Nt.Prim.u32_and{}, a, b}) == s : Maybe<&2, Nat>} -> G(Fl.Op.prim{Nt.Prim.u32_and{}, a, b}),
-  frest: @+o0: Fl.Op -> @es: {Rc.Wrap.sub(n, s, l, o0) == s : Maybe<&2, Nat>} -> @ea: {Rc.Wrap.and(s, x, ls, i, l, o0) == i : Maybe<&2, Nat>} -> G(o0)) -> G(o):
-  Vf.op.at.f(5n, Mb2(), o, o0 => op.pair(n, s, x, ls, i, l, o0), _ => Tuple{s, i},
-    o0 => r => {op.pair(n, s, x, ls, i, l, o0) == r : Mb2()} -> G(o0),
-    +o0 => e => frest(o0, Equal.cong(Mb2(), Maybe<&2, Nat>, p => K.p2.fst(Maybe<&2, Nat>, Maybe<&2, Nat>, p), op.pair(n, s, x, ls, i, l, o0), Tuple{s, i}, e), Equal.cong(Mb2(), Maybe<&2, Nat>, p => K.p2.snd(Maybe<&2, Nat>, Maybe<&2, Nat>, p), op.pair(n, s, x, ls, i, l, o0), Tuple{s, i}, e)),
-    {==},
-    +p => +a => +b => _ => Vn.prim.at.f(8n, Mb2(), p, q => op.pair(n, s, x, ls, i, l, Fl.Op.prim{q, a, b}), q => prim.rest(n, s, x, ls, i, l, a, b, q),
-      q => r => {op.pair(n, s, x, ls, i, l, Fl.Op.prim{q, a, b}) == r : Mb2()} -> G(Fl.Op.prim{q, a, b}),
-      +q => eq1 => Vn.prim.at.f(12n, Mb2(), q, q0 => prim.rest(n, s, x, ls, i, l, a, b, q0), _ => Tuple{s, i},
-        q0 => r => {op.pair(n, s, x, ls, i, l, Fl.Op.prim{q0, a, b}) == r : Mb2()} -> G(Fl.Op.prim{q0, a, b}),
-        +q0 => e => frest(Fl.Op.prim{q0, a, b}, Equal.cong(Mb2(), Maybe<&2, Nat>, z => K.p2.fst(Maybe<&2, Nat>, Maybe<&2, Nat>, z), op.pair(n, s, x, ls, i, l, Fl.Op.prim{q0, a, b}), Tuple{s, i}, e), Equal.cong(Mb2(), Maybe<&2, Nat>, z => K.p2.snd(Maybe<&2, Nat>, Maybe<&2, Nat>, z), op.pair(n, s, x, ls, i, l, Fl.Op.prim{q0, a, b}), Tuple{s, i}, e)),
-        {==},
-        _ => fand(a, b, {==}))(eq1),
-      {==},
-      _ => fsub(a, b, {==}))({==}))({==})
-
 def sub.next(o: Fl.Op, +e: Fl.Val, +n: Nat, +s: Maybe<&2, Nat>, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.length(e) == l : Nat}, +hn: Sa.Is(e, Fl.Atom.loc{n}, Sa.Num(N)), hs: Sa.Sub(s, e, N), r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> Sa.Sub(Rc.Wrap.sub(n, s, l, o), Fl.Val.snoc(e, x), N):
-  op.by(o, n, s, Fl.Atom.loc{0n}, Nil{}, None{}, l, o0 => @hs0: Sa.Sub(s, e, N) -> @r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.Sub(Rc.Wrap.sub(n, s, l, o0), Fl.Val.snoc(e, x), N),
-    +a0 => +b0 => _ => hs0 => r0 => sub.if(Rc.Sub.is(n, a0, b0), l, s, Fl.Val.snoc(e, x), N, +t => top(e, x, l, Sa.Num(Sa.Less1(N)), h, sub.val(e, n, a0, b0, N, x, hn, r0, t)), sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0)),
-    _ => _ => _ => hs0 => _ => sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0),
-    +o0 => es => _ => hs0 => _ => (%Equal.sym(Maybe<&2, Nat>, Rc.Wrap.sub(n, s, l, o0), s, es) : Sa.Sub(_, Fl.Val.snoc(e, x), N); sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0)))(hs, r)
+  Vf.op.at.f(5n, Maybe<&2, Nat>, o, o0 => Rc.Wrap.sub(n, s, l, o0), _ => s,
+    o0 => xi => @hs0: Sa.Sub(s, e, N) -> @r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.Sub(xi, Fl.Val.snoc(e, x), N),
+    _ => hs0 => _ => sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0), {==},
+    +p => +a0 => +b0 =>
+      Vn.prim.at.f(8n, Maybe<&2, Nat>, p, p0 => Rc.Wrap.sub(n, s, l, Fl.Op.prim{p0, a0, b0}), _ => s,
+        p0 => xi => @hs0: Sa.Sub(s, e, N) -> @r0: {Fl.Op.run(Fl.Op.prim{p0, a0, b0}, e) == Some{x} : E.Mv()} -> Sa.Sub(xi, Fl.Val.snoc(e, x), N),
+        _ => hs0 => _ => sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0), {==},
+        hs0 => r0 => sub.if(Rc.Sub.is(n, a0, b0), l, s, Fl.Val.snoc(e, x), N, +t => top(e, x, l, Sa.Num(Sa.Less1(N)), h, sub.val(e, n, a0, b0, N, x, hn, r0, t)), sub.ext(s, e, Fl.Val.snoc(e, x), N, E.ext.snoc(e, x), hs0))))(hs, r)
 
 def and.next(o: Fl.Op, +ls: Rc.Levels(), +e: Fl.Val, +g: Fl.Val, +X: Fl.Val, +a: Fl.Atom, +s: Maybe<&2, Nat>, +i: Maybe<&2, Nat>, +l: Nat, +N: U32, +x: Fl.Val, +il: Kn.Levs(ls, e, 0n, g), +ha: Sa.Is(g, a, X), +h: {Fl.Val.length(e) == l : Nat}, +hs: Sa.Sub(s, e, N), hi: Sa.And(i, e, X, N), +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> Sa.And(Rc.Wrap.and(s, a, ls, i, l, o), Fl.Val.snoc(e, x), X, N):
-  op.by(o, 0n, s, a, ls, i, l, o0 => @hi0: Sa.And(i, e, X, N) -> @+r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.And(Rc.Wrap.and(s, a, ls, i, l, o0), Fl.Val.snoc(e, x), X, N),
-    _ => _ => _ => hi0 => _ => and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0),
-    +a0 => +b0 => _ => hi0 => +r0 => and.if(Rc.Atom.is(ls, a0, a) && Rc.Level.has(s, b0), l, i, Fl.Val.snoc(e, x), X, N, +t => and.num(X, e, l, N, x, h, val2(e, Nt.Prim.u32_and{}, a0, b0, X, Sa.Num(Sa.Less1(N)), x, Kn.both.back(a0, a, e, g, X, Kn.atom(ls, a0, a, e, g, il, K.and.l(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), ha), level.has(s, b0, e, Sa.Num(Sa.Less1(N)), sub.at(s, e, N, hs), K.and.r(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), r0)), and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0)),
-    +o0 => _ => ea => hi0 => _ => (%Equal.sym(Maybe<&2, Nat>, Rc.Wrap.and(s, a, ls, i, l, o0), i, ea) : Sa.And(_, Fl.Val.snoc(e, x), X, N); and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0)))(hi, r)
+  Vf.op.at.f(5n, Maybe<&2, Nat>, o, o0 => Rc.Wrap.and(s, a, ls, i, l, o0), _ => i,
+    o0 => xi => @hi0: Sa.And(i, e, X, N) -> @+r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.And(xi, Fl.Val.snoc(e, x), X, N),
+    _ => hi0 => _ => and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0), {==},
+    +p => +a0 => +b0 =>
+      Vn.prim.at.f(12n, Maybe<&2, Nat>, p, p0 => Rc.Wrap.and(s, a, ls, i, l, Fl.Op.prim{p0, a0, b0}), _ => i,
+        p0 => xi => @hi0: Sa.And(i, e, X, N) -> @+r0: {Fl.Op.run(Fl.Op.prim{p0, a0, b0}, e) == Some{x} : E.Mv()} -> Sa.And(xi, Fl.Val.snoc(e, x), X, N),
+        _ => hi0 => _ => and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0), {==},
+        hi0 => +r0 => and.if(Rc.Atom.is(ls, a0, a) && Rc.Level.has(s, b0), l, i, Fl.Val.snoc(e, x), X, N, +t => and.num(X, e, l, N, x, h, val2(e, Nt.Prim.u32_and{}, a0, b0, X, Sa.Num(Sa.Less1(N)), x, Kn.both.back(a0, a, e, g, X, Kn.atom(ls, a0, a, e, g, il, K.and.l(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), ha), level.has(s, b0, e, Sa.Num(Sa.Less1(N)), sub.at(s, e, N, hs), K.and.r(Rc.Atom.is(ls, a0, a), Rc.Level.has(s, b0), t)), r0)), and.ext(i, e, Fl.Val.snoc(e, x), X, N, E.ext.snoc(e, x), hi0))))(hi, r)
 
 # what the walk knows after the operation
 def old.next(q: Sa.Vals4, +o: Fl.Op, +ls: Rc.Levels(), +v: Maybe<&2, Fl.Atom>, +a: Fl.Atom, +xa: Fl.Atom, +n: Nat, +s: Maybe<&2, Nat>, +i: Maybe<&2, Nat>, +l: Nat, +e: Fl.Val, +g: Fl.Val, +x: Fl.Val, +il: Kn.Levs(ls, e, 0n, g), nw: Sa.New(q, v, a, xa, g), od: Sa.Old(q, n, s, i, l, e), +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) ->
