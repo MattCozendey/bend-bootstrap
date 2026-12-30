@@ -433,8 +433,9 @@ const getTime = (device: string, module: string, result: Bytes, copies: number):
     stdout: "pipe", stderr: "pipe",
   });
   const stats = proc.stderr.toString();
-  const json = stats.split("\n").find((line) => line.trimStart().startsWith("{") && line.includes('"runMs"'));
-  const ms = json === undefined ? Number(/run ([\d.]+) ms/.exec(stats)?.[1]) : JSON.parse(json).runMs;
+  const line = stats.trimEnd().split("\n").at(-1)?.trimStart();
+  const json = line?.startsWith("{") ? JSON.parse(line) : undefined;
+  const ms = json?.ms ?? json?.runMs ?? Number(/run ([\d.]+) ms/.exec(stats)?.[1]);
   if (!proc.success || !proc.stdout.equals(expected) || !Number.isFinite(ms)) throw Error(`${device} ${module} ${stats} wrong or missing result`);
   return ms;
 };
