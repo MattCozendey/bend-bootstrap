@@ -40,66 +40,52 @@ def Lim.at(l: Ad.Lim, n: Nat) -> Bool:
     case Ad.Lim.none{}:
       True{}
 
-# the locals that c binds from n on are there, and it makes cells only when the register
-# hp is in a local
-def Ins.room(c: Nt.Ins, +n: Nat, +l: Ad.Lim, +hp: Bool) -> Bool:
+# Only bindings, allocations and branches affect the local layout. Project
+# once here so all proofs of bounds, counts and room use the same cases.
+type Layout is Data:
+  Layout.end{}
+  Layout.bind{next: Layout}
+  Layout.cell{next: Layout}
+  Layout.branch{left: Layout, right: Layout}
+
+def Layout.of(c: Nt.Ins) -> Layout:
   match c:
-    case Nt.Ins.let{_, c2}:
-      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
-    case Nt.Ins.if{_, _, _, h, m}:
-      Ins.room(h, n, l, hp) && Ins.room(m, n, l, hp)
-    case Nt.Ins.cell{_, _, c2}:
-      hp && (Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp))
-    case Nt.Ins.call{_, _, c2}:
-      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
-    case Nt.Ins.fix{_, _, _, _, _, _, c2}:
-      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
-    case Nt.Ins.store{_, _, _, c2}:
-      Ins.room(c2, n, l, hp)
-    case Nt.Ins.set{_, _, c2}:
-      Ins.room(c2, n, l, hp)
-    case Nt.Ins.put{_, _, _, c2}:
-      Ins.room(c2, n, l, hp)
-    case Nt.Ins.grow{_, c2}:
-      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
-    case Nt.Ins.flat_get{_, c2}:
-      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
-    case Nt.Ins.flat_set{_, _, c2}:
-      Ins.room(c2, n, l, hp)
-    case Nt.Ins.flat_grow{_, c2}:
-      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
-    case _:
-      True{}
+    case Nt.Ins.let{_, k}: Layout.bind{Layout.of(k)}
+    case Nt.Ins.if{_, _, _, h, k}: Layout.branch{Layout.of(h), Layout.of(k)}
+    case Nt.Ins.cell{_, _, k}: Layout.cell{Layout.of(k)}
+    case Nt.Ins.call{_, _, k}: Layout.bind{Layout.of(k)}
+    case Nt.Ins.fix{_, _, _, _, _, _, k}: Layout.bind{Layout.of(k)}
+    case Nt.Ins.store{_, _, _, k}: Layout.of(k)
+    case Nt.Ins.set{_, _, k}: Layout.of(k)
+    case Nt.Ins.put{_, _, _, k}: Layout.of(k)
+    case Nt.Ins.grow{_, k}: Layout.bind{Layout.of(k)}
+    case Nt.Ins.flat_get{_, k}: Layout.bind{Layout.of(k)}
+    case Nt.Ins.flat_set{_, _, k}: Layout.of(k)
+    case Nt.Ins.flat_grow{_, k}: Layout.bind{Layout.of(k)}
+    case _: Layout.end{}
+
+def Layout.room(c: Layout, +n: Nat, +l: Ad.Lim, +hp: Bool) -> Bool:
+  match c:
+    case Layout.end{}: True{}
+    case Layout.bind{k}: Lim.at(l, n) && Layout.room(k, 1n+n, l, hp)
+    case Layout.cell{k}: hp && (Lim.at(l, n) && Layout.room(k, 1n+n, l, hp))
+    case Layout.branch{h, k}: Layout.room(h, n, l, hp) && Layout.room(k, n, l, hp)
+
+def Layout.binds(c: Layout) -> Nat:
+  match c:
+    case Layout.end{}: 0n
+    case Layout.bind{k}: 1n+Layout.binds(k)
+    case Layout.cell{k}: 1n+Layout.binds(k)
+    case Layout.branch{h, k}: Nat.add(Layout.binds(h), Layout.binds(k))
+
+# the locals that c binds from n on are there, and it makes cells only when
+# hp is in a local
+def Ins.room(c: Nt.Ins, n: Nat, l: Ad.Lim, hp: Bool) -> Bool:
+  Layout.room(Layout.of(c), n, l, hp)
 
 # how many locals c binds, on all its ways
 def Ins.binds(c: Nt.Ins) -> Nat:
-  match c:
-    case Nt.Ins.let{_, c2}:
-      1n+Ins.binds(c2)
-    case Nt.Ins.if{_, _, _, h, m}:
-      Nat.add(Ins.binds(h), Ins.binds(m))
-    case Nt.Ins.cell{_, _, c2}:
-      1n+Ins.binds(c2)
-    case Nt.Ins.call{_, _, c2}:
-      1n+Ins.binds(c2)
-    case Nt.Ins.fix{_, _, _, _, _, _, c2}:
-      1n+Ins.binds(c2)
-    case Nt.Ins.store{_, _, _, c2}:
-      Ins.binds(c2)
-    case Nt.Ins.set{_, _, c2}:
-      Ins.binds(c2)
-    case Nt.Ins.put{_, _, _, c2}:
-      Ins.binds(c2)
-    case Nt.Ins.grow{_, c2}:
-      1n+Ins.binds(c2)
-    case Nt.Ins.flat_get{_, c2}:
-      1n+Ins.binds(c2)
-    case Nt.Ins.flat_set{_, _, c2}:
-      Ins.binds(c2)
-    case Nt.Ins.flat_grow{_, c2}:
-      1n+Ins.binds(c2)
-    case _:
-      0n
+  Layout.binds(Layout.of(c))
 
 # What stays
 # ----------

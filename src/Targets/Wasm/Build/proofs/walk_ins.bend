@@ -21,40 +21,7 @@ import ../../../../Compiler/Native/proofs/same.bend as Sam
 # -----
 
 def cells.true(c: Nt.Ins) -> {Lc.Cells(c, True{}) == True{} : Bool}:
-  match c:
-    case Nt.Ins.let{_, +c2}:
-      cells.true(c2)
-    case Nt.Ins.if{_, _, _, +h, +m}:
-      %Equal.sym(Bool, Lc.Cells(h, True{}), True{}, cells.true(h)) : {Lc.Cells(m, _) == True{} : Bool}
-      cells.true(m)
-    case Nt.Ins.cell{_, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.call{_, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.fix{_, _, _, _, _, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.store{_, _, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.set{_, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.put{_, _, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.grow{_, +c2}:
-      cells.true(c2)
-    case Nt.Ins.flat_get{_, +c2}:
-      cells.true(c2)
-    case Nt.Ins.flat_set{_, _, +c2}:
-      cells.true(c2)
-    case Nt.Ins.flat_grow{_, +c2}:
-      cells.true(c2)
-    case Nt.Ins.jump{_, _}:
-      {==}
-    case Nt.Ins.goto{_, _}:
-      {==}
-    case Nt.Ins.ret{_}:
-      {==}
-    case Nt.Ins.trap{}:
-      {==}
+  Lc.cells.t(Cd.Layout.of(c))
 
 def cells.no(b: Bool, +c: Nt.Ins, e: {Lc.Cells(c, b) == False{} : Bool}) -> K.P2({b == False{} : Bool}, {Lc.Cells(c, False{}) == False{} : Bool}):
   match b:

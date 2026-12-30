@@ -5,13 +5,13 @@
 # in all three.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Levels/impl.bend as Lv
 import ../../../../Compiler/Code/impl.bend as Cd
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
-import ../../Link/proofs/locals.bend as Lc
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
@@ -104,7 +104,7 @@ def fits(c: Cd.Code, +o: Fa.Place, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: N
       Wa.pap(Fa.Code.flat(d, o, Fa.Env.level(env, n), 1n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fa.Fn.pap(j, q), Fa.Atom.flat(env, a), By.Atom.price(a, kn, Fi.Cls.r(z)), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z))]), nk, True{}), Sa.atom.near(a, env, kn, n, es, l, Fi.Cls.r(z), st), fits(d, o, Fa.Env.level(env, n), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z))]), 1n+n, Con{Nt.Exp.loc{l}, es}, bs, u, z, k, nk, True{}, 1n+l, t, w, Nat.add(p, 16n), Bw.ret.slim(d, slim), Sa.loc(env, kn, n, es, l, Fi.Cls.r(z), st), En.near.up(k, nk, l, 1n+l, Fi.Cls.r(z), Sa.next(l), hk), Ho.cells.more(late, l, p, cs), Bw.ret.few(d, slim)))
     case Cd.Code.open{+a, +d}:
       Wa.open(By.Atom.know(a, kn), Fa.Env.sym(env, a), z, late, n, es, k, l, t, w, p, bs, u, cs, Sa.atom.know(a, env, kn, n, es, l, Fi.Cls.r(z), st), d, o, env, kn, nk,
-        ka => kb => x => y => f => g => fits(d, o, Fa.Env.push(Fa.Env.push(env, x), y), By.Env.with(kn, [ka, kb]), n, es, bs, u, z, k, nk, late, l, t, w, p, slim, Sa.parts(env, kn, n, es, l, Fi.Cls.r(z), ka, kb, x, y, f, g, st), hk, cs, Bw.calm.le(late, Nat.max(1n, By.Code.saves(d)), By.Code.saves(d), calm, Lc.max.r(1n, By.Code.saves(d)))),
+        ka => kb => x => y => f => g => fits(d, o, Fa.Env.push(Fa.Env.push(env, x), y), By.Env.with(kn, [ka, kb]), n, es, bs, u, z, k, nk, late, l, t, w, p, slim, Sa.parts(env, kn, n, es, l, Fi.Cls.r(z), ka, kb, x, y, f, g, st), hk, cs, Bw.calm.le(late, Nat.max(1n, By.Code.saves(d)), By.Code.saves(d), calm, Mx.max.r(1n, By.Code.saves(d)))),
         fits(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), 2n+n, Con{Nt.Exp.loc{1n+l}, Con{Nt.Exp.loc{l}, es}}, bs, u, z, k, nk, False{}, 2n+l, t, w, 0n, slim, Sa.open(env, kn, n, es, l, Fi.Cls.r(z), st), En.near.up(k, nk, l, 2n+l, Fi.Cls.r(z), K.le.succ(l, 1n+l, Sa.next(l)), hk), none(2n+l), Unit{}))
     case Cd.Code.split{+q, +a, +d}:
       %Equal.sym(Nat, p, 0n, calm.none(late, l, p, cs, calm)) : Fi.Fits(Fa.Code.flat(Cd.Code.split{q, a, d}, o, env, n, bs, u), z, n, es, k, l, t, w, _, Nat.add(By.Code.cost(Cd.Code.split{q, a, d}, Fi.Cls.r(z), Fi.Cls.o(z), kn, nk, late), Fi.Load(bs)))

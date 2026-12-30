@@ -6,6 +6,7 @@
 # codes after it do.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/kit.bend as K
@@ -13,7 +14,6 @@ import ../../../../Compiler/Code/impl.bend as Cd
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
-import ../../Link/proofs/locals.bend as Lc
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Flat/impl.bend as Fa
 import ../../../../Compiler/Flat/proofs/kit.bend as Fk
@@ -55,8 +55,8 @@ def mat.lab(v0: Fl.Val, +z: Fi.Cls, -late: Bool, +n: Nat, +es: List<&2, Nt.Exp>,
   +c = Nat.add(Nat.max(x, y), Fi.Load(bs))
   Bw.lab.elim(v1 => Fi.Fits(Fa.Flat.mat(Fl.Atom.imm{v1}, j, bs, u, v => rh, v => rm, v => Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.imm{v1}, j, ch, cm})), z, n, es, k, l, t, w, p, c), v0, e,
     +q => Fk.if.any(r => Fi.Fits(r, z, n, es, k, l, t, w, p, c), Sd.Name.is_eq(q, j), v => rh, v => rm,
-      Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), c, hh, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Lc.max.l(x, y), {==}))),
-      Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), c, hm, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Lc.max.r(x, y), {==})))))
+      Fi.up(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs)), c, hh, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Mx.max.l(x, y), {==}))),
+      Fi.up(rm, z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs)), c, hm, Li.lin([x, y, Fi.Load(bs), Nat.max(x, y)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (Mx.max.r(x, y), {==})))))
 
 def mat.at(+i: Nat, +x0: Nat, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +bs: List<&2, Fl.Block>, +cs: Fi.Cells(late, l, p), +j: List<&2, Word(8n)>, ha: En.Near(Bw.At(n, es, i), x0, l, Fi.Cls.r(z)), +rh: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, +x: Nat, +y: Nat, hh: Fi.Fits(rh, z, n, es, k, l, t, w, p, Nat.add(x, Fi.Load(bs))), go: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Fi.Fits(next(bs2, u2), z, n, es, k, l, t, w, p, Nat.add(y, Fi.Load(bs2)))) ->
   Fi.Fits(Fa.Flat.or(rh, next, ch => cm => Fl.Code.mat{Fl.Atom.loc{i}, j, ch, cm}), z, n, es, k, l, t, w, p, Nat.add(Nat.add(25n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, x0), Nat.add(x, y)))), Fi.Load(bs))):

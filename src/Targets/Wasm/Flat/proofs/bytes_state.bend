@@ -5,6 +5,7 @@
 # symbols of Flat are. One lemma for each instruction gives the environment of the next code.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Levels/impl.bend as Lv
 import ../../../../Compiler/Code/impl.bend as Cd
@@ -18,7 +19,6 @@ import ../../../../Compiler/Flat/proofs/run_levels.bend as L
 import ../../../../Compiler/Flat/proofs/bytes.bend as By
 import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_env.bend as En
-import ./bytes_fits.bend as Fi
 import ./bytes_flat.bend as Ft
 import ./bytes_case.bend as Ca
 
@@ -205,7 +205,7 @@ def more.i(+p: Nat, +i: Nat) -> {Nat.is_le(i, Nat.add(p, i)) == True{} : Bool}:
 
 # a local that is set costs less than a load
 def near.set(+i: Nat, +l: Nat, +r: Nat, h: Lt(i, l)) -> En.Near(Nt.Exp.loc{i}, 5n+r, l, r):
-  (h, K.le.trans(1n+Nat.min(Lk.Uleb.room(U32.from_nat(i)), r), 1n+r, 5n+r, Fi.min.r(Lk.Uleb.room(U32.from_nat(i)), r), less.four(r)))
+  (h, K.le.trans(1n+Nat.min(Lk.Uleb.room(U32.from_nat(i)), r), 1n+r, 5n+r, Mx.min.r(Lk.Uleb.room(U32.from_nat(i)), r), less.four(r)))
 
 def words.locs(q: Nat, +i: Nat, +l: Nat, +r: Nat, u: {Nat.is_le(Nat.add(q, i), l) == True{} : Bool}) -> Words(Sl.Exp.locs(q, i, Nil{}), q, 5n+r, l, r):
   match q:
@@ -283,7 +283,7 @@ def cut(+as: List<&2, Cd.Atom>, +env: Fa.Env(), +kn: List<&2, By.Know>, -n: Nat,
 
 # one of the first locals, and a word of the cell that it points to
 def near.first(+r: Nat) -> {Nat.is_le(1n+Nat.min(1n, r), 2n) == True{} : Bool}:
-  Fi.min.l(1n, r)
+  Mx.min.l(1n, r)
 
 # the constants that a block knows, whatever its words are
 def Const(k: By.Know, v: Fl.Val) -> Data:

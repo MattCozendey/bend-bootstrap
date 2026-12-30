@@ -7,6 +7,7 @@
 # function has few locals.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Levels/impl.bend as Lv
 import ../../../../Compiler/Code/impl.bend as Cd
@@ -324,10 +325,10 @@ def know.cheap(k: By.Know, s: Fa.Sym, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -
 
 # a new local, and a load from the cell that it points to
 def near.loc(+l: Nat, +r: Nat) -> Near(Nt.Exp.loc{l}, 1n+r, 1n+l, r):
-  (K.le.lt(l, 1n+l, K.le.refl(1n+l)), Fi.min.r(Pi.Idx(l), r))
+  (K.le.lt(l, 1n+l, K.le.refl(1n+l)), Mx.min.r(Pi.Idx(l), r))
 
 def near.load(+l: Nat, +i: Nat, +r: Nat, h: Lt(i, 16n)) -> Near(Nt.Exp.load{Nt.Exp.loc{l}, i}, 5n+r, 1n+l, r):
-  (K.le.lt(l, 1n+l, K.le.refl(1n+l)), (h, Fi.min.r(Pi.Idx(l), r)))
+  (K.le.lt(l, 1n+l, K.le.refl(1n+l)), (h, Mx.min.r(Pi.Idx(l), r)))
 
 # While the function stays in its class z, the price is the real one
 # ------------------------------------------------------------------

@@ -5,6 +5,7 @@
 # exact bytes (bytes.bend: Block.cost). Any other block has the cost of its function.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Compiler/Code/impl.bend as Cd
@@ -130,7 +131,7 @@ def least.call(+r: Nat, +o: Nat, +l: Nat, +t: U32, +a: Nt.Exp, +b: Nt.Exp, +k: N
   In.node([Pi.Pc.exp{a, 3n}, Pi.Pc.exp{b, 4n}, Pi.Pc.call{U32.from_nat(3n)}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(rest, U32.from_nat(1n+l), Em.At.whole(Pi.Here(t, Pi.Reg.global{}, 0n))), 6n}], r, o, False{}, t, Pi.Reg.global{}, 0n, [na, nb, In.Dx(l), In.Z(Em.Ins.put(rest, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))], cx, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, (ha, (hb, ({==}, In.whole(rest, U32.from_nat(1n+l), t, Pi.Reg.global{}, 0n)))), {==})
 
 def ge.least(+nw: Nat) -> {Nat.is_le(1n+nw, Nat.max(1n+nw, Nat.max(1n+nw, 0n))) == True{} : Bool}:
-  Lc.max.l(1n+nw, Nat.max(1n+nw, 0n))
+  Mx.max.l(1n+nw, Nat.max(1n+nw, 0n))
 
 def least(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.min{Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(36n, Nat.add(Nat.mul(2n, nk), Nat.add(By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):
   +wa = Ft.Wd(n, es, Fa.Atom.flat(env, a))

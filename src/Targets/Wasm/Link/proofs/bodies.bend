@@ -4,6 +4,7 @@
 # When 32 bits hold the size of its code (body).
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/head.bend as Nh
 import ../../Emit/impl.bend as Em
@@ -34,10 +35,10 @@ import ../../../../Shared/proofs/u32.bend as U321
 def fits.max(b: Bool, +x: Nat, +y: Nat, +w: Nat, e: {Nat.is_lt(x, y) == b : Bool}, hx: {N.fits(w, x) == True{} : Bool}, hy: {N.fits(w, y) == True{} : Bool}) -> {N.fits(w, Nat.max(x, y)) == True{} : Bool}:
   match b:
     case True{}:
-      %Lc.max.lt(x, y, e) : {N.fits(w, _) == True{} : Bool}
+      %Mx.max.lt(x, y, e) : {N.fits(w, _) == True{} : Bool}
       hy
     case False{}:
-      %Lc.max.ge(x, y, e) : {N.fits(w, _) == True{} : Bool}
+      %Mx.max.ge(x, y, e) : {N.fits(w, _) == True{} : Bool}
       hx
 
 def add.le(+a: Nat, +b: Nat, +m: Nat, h: {Nat.is_le(a, m) == True{} : Bool}, g: {Nat.is_le(b, m) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), Nat.add(m, m)) == True{} : Bool}:
@@ -46,7 +47,7 @@ def add.le(+a: Nat, +b: Nat, +m: Nat, h: {Nat.is_le(a, m) == True{} : Bool}, g: 
 # the sum of two numbers of w bits has one bit more
 def fits.sum(+a: Nat, +b: Nat, +w: Nat, +h: {N.fits(w, a) == True{} : Bool}, +g: {N.fits(w, b) == True{} : Bool}) -> {N.fits(1n+w, Nat.add(a, b)) == True{} : Bool}:
   +m = Nat.max(a, b)
-  N.fits.le(1n+w, Nat.add(a, b), Nat.double(m), (%Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Q.twice(m)) : {Nat.is_le(Nat.add(a, b), _) == True{} : Bool}; add.le(a, b, m, Lc.max.l(a, b), Lc.max.r(a, b)) : {Nat.is_le(Nat.add(a, b), Nat.double(m)) == True{} : Bool}),
+  N.fits.le(1n+w, Nat.add(a, b), Nat.double(m), (%Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Q.twice(m)) : {Nat.is_le(Nat.add(a, b), _) == True{} : Bool}; add.le(a, b, m, Mx.max.l(a, b), Mx.max.r(a, b)) : {Nat.is_le(Nat.add(a, b), Nat.double(m)) == True{} : Bool}),
     Q.fits.double(m, w, fits.max(Nat.is_lt(a, b), a, b, w, {==}, h, g)))
 
 # the words of a function, and two locals more

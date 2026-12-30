@@ -31,46 +31,7 @@ def Ok(b: Bool) -> Data:
 
 # Emit counts the locals of a code right, when there are fewer than 2^32
 def seen(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Lc.Last(c, n, m), x) == True{} : Bool}, +f: Ok(N.fits(32n, x))) -> {Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(m), b}) == Em.Seen{U32.from_nat(Lc.Last(c, n, m)), Lc.Cells(c, b)} : Em.Seen}:
-  match c:
-    case Nt.Ins.let{_, +c2}:
-      seen(c2, 1n+n, m, b, x, e, f)
-    case Nt.Ins.if{_, _, _, +h, +k}:
-      +y = Lc.Last(h, n, m)
-      Equal.trans(Em.Seen, Em.Ins.seen(k, U32.from_nat(n), Em.Ins.seen(h, U32.from_nat(n), Em.Seen{U32.from_nat(m), b})), Em.Ins.seen(k, U32.from_nat(n), Em.Seen{U32.from_nat(y), Lc.Cells(h, b)}), Em.Seen{U32.from_nat(Lc.Last(k, n, y)), Lc.Cells(k, Lc.Cells(h, b))},
-        Equal.cong(Em.Seen, Em.Seen, r => Em.Ins.seen(k, U32.from_nat(n), r), Em.Ins.seen(h, U32.from_nat(n), Em.Seen{U32.from_nat(m), b}), Em.Seen{U32.from_nat(y), Lc.Cells(h, b)}, seen(h, n, m, b, x, K.le.trans(y, Lc.Last(k, n, y), x, Lc.last.m(k, n, y), e), f)),
-        seen(k, n, y, Lc.Cells(h, b), x, e, f))
-    case Nt.Ins.cell{_, _, +c2}:
-      seen(c2, 1n+n, m, True{}, x, e, f)
-    case Nt.Ins.call{_, _, +c2}:
-      seen(c2, 1n+n, m, b, x, e, f)
-    case Nt.Ins.fix{_, _, _, _, _, _, +c2}:
-      seen(c2, 1n+n, m, b, x, e, f)
-    case Nt.Ins.store{_, _, _, +c2}:
-      seen(c2, n, m, b, x, e, f)
-    case Nt.Ins.set{_, _, +c2}:
-      seen(c2, n, m, b, x, e, f)
-    case Nt.Ins.put{_, _, _, +c2}:
-      seen(c2, n, m, b, x, e, f)
-    case Nt.Ins.grow{_, +c2}:
-      seen(c2, 1n+n, m, b, x, e, f)
-    case Nt.Ins.jump{_, _}:
-      Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)),
-        Lc.max(n, m, N.fits.le(32n, n, x, K.le.trans(n, Nat.max(n, m), x, Lc.max.l(n, m), e), f), N.fits.le(32n, m, x, K.le.trans(m, Nat.max(n, m), x, Lc.max.r(n, m), e), f)))
-    case Nt.Ins.goto{_, _}:
-      Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)),
-        Lc.max(n, m, N.fits.le(32n, n, x, K.le.trans(n, Nat.max(n, m), x, Lc.max.l(n, m), e), f), N.fits.le(32n, m, x, K.le.trans(m, Nat.max(n, m), x, Lc.max.r(n, m), e), f)))
-    case Nt.Ins.ret{_}:
-      Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)),
-        Lc.max(n, m, N.fits.le(32n, n, x, K.le.trans(n, Nat.max(n, m), x, Lc.max.l(n, m), e), f), N.fits.le(32n, m, x, K.le.trans(m, Nat.max(n, m), x, Lc.max.r(n, m), e), f)))
-    case Nt.Ins.trap{}:
-      Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)),
-        Lc.max(n, m, N.fits.le(32n, n, x, K.le.trans(n, Nat.max(n, m), x, Lc.max.l(n, m), e), f), N.fits.le(32n, m, x, K.le.trans(m, Nat.max(n, m), x, Lc.max.r(n, m), e), f)))
-    case Nt.Ins.flat_grow{_, +c2}:
-      seen(c2, 1n+n, m, b, x, e, f)
-    case Nt.Ins.flat_set{_, _, +c2}:
-      seen(c2, n, m, b, x, e, f)
-    case Nt.Ins.flat_get{_, +c2}:
-      seen(c2, 1n+n, m, b, x, e, f)
+  Lc.count.last(c, n, m, b, x, e, f)
 
 # Constants
 # ---------

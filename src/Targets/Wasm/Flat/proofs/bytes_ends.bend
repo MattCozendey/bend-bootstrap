@@ -2,6 +2,7 @@
 # ====================================================
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Select/impl.bend as Sl
@@ -23,7 +24,7 @@ def max.same(l: Nat) -> {Nat.max(l, Nat.max(l, 0n)) == Nat.max(l, 0n) : Nat}:
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, p), p, Fi.max.less(p, p, K.le.refl(p)))
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, p), p, Mx.max.less(p, p, K.le.refl(p)))
 
 def max.thrice(+l: Nat) -> {Nat.max(l, Nat.max(l, Nat.max(l, 0n))) == Nat.max(l, 0n) : Nat}:
   %Equal.sym(Nat, Nat.max(l, Nat.max(l, 0n)), Nat.max(l, 0n), max.same(l)) : {Nat.max(l, _) == Nat.max(l, 0n) : Nat}

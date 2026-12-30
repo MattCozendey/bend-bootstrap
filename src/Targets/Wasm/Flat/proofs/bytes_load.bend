@@ -5,6 +5,7 @@
 # one holds depends on how many locals the code has in the end.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
@@ -60,8 +61,8 @@ def tested.top(m: Nat, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins) -> {Fi.Top(Fu.Tested(m, 
       {==}
     case 1n+_:
       %Equal.sym(Nat, Lc.Last(i, nw, Nat.max(nw, 0n)), Nat.max(Fi.Top(i, nw), Nat.max(nw, 0n)), Fi.last.max(i, nw, Nat.max(nw, 0n))) : {_ == Fi.Top(i, nw) : Nat}
-      %Equal.sym(Nat, Nat.max(nw, 0n), nw, Fi.max.zero(nw)) : {Nat.max(Fi.Top(i, nw), _) == Fi.Top(i, nw) : Nat}
-      Fi.max.more(Fi.Top(i, nw), nw, Fi.top.ge(i, nw))
+      %Equal.sym(Nat, Nat.max(nw, 0n), nw, Mx.max.zero(nw)) : {Nat.max(Fi.Top(i, nw), _) == Fi.Top(i, nw) : Nat}
+      Mx.max.more(Fi.Top(i, nw), nw, Fi.top.ge(i, nw))
 
 # the bytes of the test, for each place of the register hp
 def Room(w: Pi.Reg, r: Nat) -> Nat:
@@ -356,7 +357,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
       +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
       Li.lin([Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), a1, b, Nat.max(a1, Nat.max(a2, a3)), w2, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==},
-        (bounded.of(~Fi.Cls.small{}, ~7n, ~(+q => p => Nu.room7(q, p)), 4n, 3n, f, nw, i, k, s, Nat.add(x, b), four, cells, t, Fi.top.ge(i, nw), e7, go.small(cells, t, e7), q => asks.small(k, t, q, e7), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, e7))), h1(U32.from_nat(t), Home(cells, U32.from_nat(t)))), (Lc.max.l(a1, Nat.max(a2, a3)), {==})))
+        (bounded.of(~Fi.Cls.small{}, ~7n, ~(+q => p => Nu.room7(q, p)), 4n, 3n, f, nw, i, k, s, Nat.add(x, b), four, cells, t, Fi.top.ge(i, nw), e7, go.small(cells, t, e7), q => asks.small(k, t, q, e7), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, e7))), h1(U32.from_nat(t), Home(cells, U32.from_nat(t)))), (Mx.max.l(a1, Nat.max(a2, a3)), {==})))
     case False{} True{}:
       +t = Fi.Top(i, nw)
       +w2 = Nat.mul(2n, nw)
@@ -367,7 +368,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +n = Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
       Li.lin([n, a2, b, Nat.max(a1, Nat.max(a2, a3))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==},
         (back.le(n, Fi.Gain(Fi.Cls.mid{}, nw, t), 123n, w2, m, b, 47n, 47n, bounded.of(~Fi.Cls.mid{}, ~14n, ~(+q => p => Nu.room14(q, p)), 5n, 4n, f, nw, i, k, s, Nat.add(m, b), four, cells, t, Fi.top.ge(i, nw), e14, go.of(~14n, ~2n, ~(+q => p => Nu.room14(q, p)), cells, t, e14), q => asks.mid(k, t, q, e14), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(14n, 18n, 1n+t, e14))), h2(U32.from_nat(t), Home(cells, U32.from_nat(t)))), gain.mid(nw, t, four, many(Nat.is_le(127n, t), 7n, t, 127n, {==}, {==}, e7)), {==}),
-          (K.le.trans(a2, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Lc.max.l(a2, a3), Lc.max.r(a1, Nat.max(a2, a3))), {==})))
+          (K.le.trans(a2, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Mx.max.l(a2, a3), Mx.max.r(a1, Nat.max(a2, a3))), {==})))
     case False{} False{}:
       +t = Fi.Top(i, nw)
       +w2 = Nat.mul(2n, nw)
@@ -377,7 +378,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +n = Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
       Li.lin([n, a3, b, Nat.max(a1, Nat.max(a2, a3))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==},
         (back.le(n, Fi.Gain(Fi.Cls.large{}, nw, t), 5000n, w2, y, b, 60n, 61n, large.of(Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}), f, nw, i, k, s, Nat.add(y, b), four, h3), gain.large(nw, t, four, many(Nat.is_le(1671n, t), 14n, t, 1671n, {==}, {==}, e14)), {==}),
-          (K.le.trans(a3, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Lc.max.r(a2, a3), Lc.max.r(a1, Nat.max(a2, a3))), {==})))
+          (K.le.trans(a3, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Mx.max.r(a2, a3), Mx.max.r(a1, Nat.max(a2, a3))), {==})))
 
 # FACT: the function f of nw words with the code of g, and s more bytes, is at most its cost and b
 # more, when the code is so in each class

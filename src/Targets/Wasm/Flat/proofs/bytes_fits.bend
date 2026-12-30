@@ -4,6 +4,7 @@
 # Fits(r, .., b): the code of r and its blocks have at most b bytes, in a function of the class z.
 
 import Base
+import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/sums.bend as U
@@ -12,6 +13,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
 import ../../Link/impl.bend as Lk
+import ../../Link/proofs/codes.bend as Cd
 import ../../Link/proofs/locals.bend as Lc
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
@@ -52,51 +54,6 @@ def sub.none(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.sub(
     case 1n+p 1n+q:
       sub.none(p, q, h)
 
-def min.r(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  match a b:
-    case 0n +c:
-      K.le.of_zero(c)
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      min.r(p, q)
-
-def min.l(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), a) == True{} : Bool}:
-  match a b:
-    case 0n _:
-      {==}
-    case 1n+(+p) 0n:
-      {==}
-    case 1n+p 1n+q:
-      min.l(p, q)
-
-def max.or(-P: Nat -> Data, a: Nat, b: Nat, h: P(a), g: P(b)) -> P(Nat.max(a, b)):
-  match a b:
-    case 0n _:
-      g
-    case 1n+_ 0n:
-      h
-    case 1n+(+p) 1n+(+q):
-      max.or(x => P(1n+x), p, q, h, g)
-
-def max.zero(a: Nat) -> {Nat.max(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def max.assoc(a: Nat, b: Nat, c: Nat) -> {Nat.max(a, Nat.max(b, c)) == Nat.max(Nat.max(a, b), c) : Nat}:
-  match a b c:
-    case 0n _ _:
-      {==}
-    case 1n+_ 0n _:
-      {==}
-    case 1n+_ 1n+_ 0n:
-      {==}
-    case 1n+(+p) 1n+(+q) 1n+(+r):
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, Nat.max(q, r)), Nat.max(Nat.max(p, q), r), max.assoc(p, q, r))
-
 # Locals
 # ------
 
@@ -105,78 +62,37 @@ def Top(c: Nt.Ins, l: Nat) -> Nat:
   Lc.Last(c, l, 0n)
 
 def end.max(+n: Nat, +x: Nat) -> {Nat.max(n, x) == Nat.max(Nat.max(n, 0n), x) : Nat}:
-  %Equal.sym(Nat, Nat.max(n, 0n), n, max.zero(n)) : {Nat.max(n, x) == Nat.max(_, x) : Nat}
+  %Equal.sym(Nat, Nat.max(n, 0n), n, Mx.max.zero(n)) : {Nat.max(n, x) == Nat.max(_, x) : Nat}
   {==}
 
-def last.max(c: Nt.Ins, +n: Nat, +x: Nat) -> {Lc.Last(c, n, x) == Nat.max(Lc.Last(c, n, 0n), x) : Nat}:
+def layout.max(c: Cd.Layout, +n: Nat, +x: Nat) -> {Lc.Layout.last(c, n, x) == Nat.max(Lc.Layout.last(c, n, 0n), x) : Nat}:
   match c:
-    case Nt.Ins.let{_, +d}:
-      last.max(d, 1n+n, x)
-    case Nt.Ins.if{_, _, _, +h, +m}:
-      +a = Lc.Last(m, n, 0n)
-      +b = Lc.Last(h, n, 0n)
-      Equal.trans(Nat, Lc.Last(m, n, Lc.Last(h, n, x)), Nat.max(a, Lc.Last(h, n, x)), Nat.max(Lc.Last(m, n, b), x), last.max(m, n, Lc.Last(h, n, x)),
-        (%Equal.sym(Nat, Lc.Last(h, n, x), Nat.max(b, x), last.max(h, n, x)) : {Nat.max(a, _) == Nat.max(Lc.Last(m, n, b), x) : Nat};
-          (%Equal.sym(Nat, Lc.Last(m, n, b), Nat.max(a, b), last.max(m, n, b)) : {Nat.max(a, Nat.max(b, x)) == Nat.max(_, x) : Nat}; max.assoc(a, b, x) : {Nat.max(a, Nat.max(b, x)) == Nat.max(Lc.Last(m, n, b), x) : Nat})
-          : {Nat.max(a, Lc.Last(h, n, x)) == Nat.max(Lc.Last(m, n, b), x) : Nat}))
-    case Nt.Ins.cell{_, _, +d}:
-      last.max(d, 1n+n, x)
-    case Nt.Ins.call{_, _, +d}:
-      last.max(d, 1n+n, x)
-    case Nt.Ins.fix{_, _, _, _, _, _, +d}:
-      last.max(d, 1n+n, x)
-    case Nt.Ins.store{_, _, _, +d}:
-      last.max(d, n, x)
-    case Nt.Ins.set{_, _, +d}:
-      last.max(d, n, x)
-    case Nt.Ins.put{_, _, _, +d}:
-      last.max(d, n, x)
-    case Nt.Ins.grow{_, +d}:
-      last.max(d, 1n+n, x)
-    case Nt.Ins.jump{_, _}:
+    case Cd.Layout.bind{+d}:
+      layout.max(d, 1n+n, x)
+    case Cd.Layout.branch{+h, +m}:
+      +a = Lc.Layout.last(m, n, 0n)
+      +b = Lc.Layout.last(h, n, 0n)
+      Equal.trans(Nat, Lc.Layout.last(m, n, Lc.Layout.last(h, n, x)), Nat.max(a, Lc.Layout.last(h, n, x)), Nat.max(Lc.Layout.last(m, n, b), x), layout.max(m, n, Lc.Layout.last(h, n, x)),
+        (%Equal.sym(Nat, Lc.Layout.last(h, n, x), Nat.max(b, x), layout.max(h, n, x)) : {Nat.max(a, _) == Nat.max(Lc.Layout.last(m, n, b), x) : Nat};
+          (%Equal.sym(Nat, Lc.Layout.last(m, n, b), Nat.max(a, b), layout.max(m, n, b)) : {Nat.max(a, Nat.max(b, x)) == Nat.max(_, x) : Nat}; Mx.max.assoc(a, b, x) : {Nat.max(a, Nat.max(b, x)) == Nat.max(Lc.Layout.last(m, n, b), x) : Nat})
+          : {Nat.max(a, Lc.Layout.last(h, n, x)) == Nat.max(Lc.Layout.last(m, n, b), x) : Nat}))
+    case Cd.Layout.cell{+d}:
+      layout.max(d, 1n+n, x)
+    case Cd.Layout.end{}:
       end.max(n, x)
-    case Nt.Ins.goto{_, _}:
-      end.max(n, x)
-    case Nt.Ins.ret{_}:
-      end.max(n, x)
-    case Nt.Ins.trap{}:
-      end.max(n, x)
-    case Nt.Ins.flat_grow{_, +d}:
-      last.max(d, 1n+n, x)
-    case Nt.Ins.flat_set{_, _, +d}:
-      last.max(d, n, x)
-    case Nt.Ins.flat_get{_, +d}:
-      last.max(d, 1n+n, x)
+
+def last.max(c: Nt.Ins, +n: Nat, +x: Nat) -> {Lc.Last(c, n, x) == Nat.max(Lc.Last(c, n, 0n), x) : Nat}:
+  layout.max(Cd.Layout.of(c), n, x)
 
 # of two ways it is the longer one; a stuck way is not longer
 def top.if(-o: Nt.Test, -a: Nt.Exp, -b: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, +l: Nat) -> {Top(Nt.Ins.if{o, a, b, h, m}, l) == Nat.max(Top(m, l), Top(h, l)) : Nat}:
   last.max(m, l, Top(h, l))
 
-def max.less(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.max(a, b) == b : Nat}:
-  match a b:
-    case 0n _:
-      {==}
-    case 1n+(+p) 0n:
-      K.ff({Nat.max(1n+p, 0n) == 0n : Nat}, h)
-    case 1n+(+p) 1n+(+q):
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, q), q, max.less(p, q, h))
-
-def max.more(a: Nat, b: Nat, h: {Nat.is_le(b, a) == True{} : Bool}) -> {Nat.max(a, b) == a : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+(+q):
-      K.ff({Nat.max(0n, 1n+q) == 0n : Nat}, h)
-    case 1n+_ 0n:
-      {==}
-    case 1n+(+p) 1n+(+q):
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, q), p, max.more(p, q, h))
-
 def top.ge(+c: Nt.Ins, +l: Nat) -> {Nat.is_le(l, Top(c, l)) == True{} : Bool}:
   Lc.last.n(c, l, 0n)
 
 def top.first(-o: Nt.Test, -a: Nt.Exp, -b: Nt.Exp, +h: Nt.Ins, +l: Nat) -> {Top(Nt.Ins.if{o, a, b, h, Sl.Ins.stuck()}, l) == Top(h, l) : Nat}:
-  max.less(l, Top(h, l), top.ge(h, l))
+  Mx.max.less(l, Top(h, l), top.ge(h, l))
 
 # The class of a function
 # -----------------------
@@ -268,7 +184,7 @@ def pay.mid(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 127n) == b : Bool}, d: 
     case True{}:
       Li.lin([In.Dx(l), Nat.sub(Nat.min(m, 127n), l), Nat.sub(Nat.min(m, 127n), 1n+l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}, {==}, (Nu.room7(l, N.fits.le(7n, l, 127n, K.lt.weak(l, 127n, e), {==})), (sub.le(Nat.min(m, 127n), l), {==})))
     case False{}:
-      %Equal.sym(Nat, Nat.sub(Nat.min(m, 127n), l), 0n, sub.none(Nat.min(m, 127n), l, K.le.trans(Nat.min(m, 127n), 127n, l, min.r(m, 127n), K.lt.not(l, 127n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), _), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(Nat.min(m, 127n), l), 0n, sub.none(Nat.min(m, 127n), l, K.le.trans(Nat.min(m, 127n), 127n, l, Mx.min.r(m, 127n), K.lt.not(l, 127n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), _), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}
       Li.lin([In.Dx(l), Gain(Cls.mid{}, 1n+l, m)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, {==}, (d, {==}))
 
 def pay.large(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 1671n) == b : Bool}, d: {Nat.is_le(In.Dx(l), 5n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.large{}, l, m)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}:
@@ -276,7 +192,7 @@ def pay.large(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 1671n) == b : Bool}, 
     case True{}:
       Li.lin([In.Dx(l), Nat.sub(Nat.min(m, 1671n), l), Nat.sub(Nat.min(m, 1671n), 1n+l)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Hy{3n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.mul{3n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, {==}, (Nu.room14(l, N.fits.le(14n, l, 1671n, K.lt.weak(l, 1671n, e), {==})), (sub.le(Nat.min(m, 1671n), l), {==})))
     case False{}:
-      %Equal.sym(Nat, Nat.sub(Nat.min(m, 1671n), l), 0n, sub.none(Nat.min(m, 1671n), l, K.le.trans(Nat.min(m, 1671n), 1671n, l, min.r(m, 1671n), K.lt.not(l, 1671n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), Nat.mul(3n, _)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(Nat.min(m, 1671n), l), 0n, sub.none(Nat.min(m, 1671n), l, K.le.trans(Nat.min(m, 1671n), 1671n, l, Mx.min.r(m, 1671n), K.lt.not(l, 1671n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), Nat.mul(3n, _)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}
       Li.lin([In.Dx(l), Gain(Cls.large{}, 1n+l, m)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}, {==}, (d, {==}))
 
 def pay(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), g: {Nat.is_le(l, m) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(z, l, m)), Nat.add(1n+Cls.r(z), Gain(z, 1n+l, m))) == True{} : Bool}:
@@ -292,18 +208,18 @@ def pay(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), g:
 def gain.split(+z: Cls, +l: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(Gain(z, l, Nat.max(a, b)), Nat.add(Gain(z, l, a), Gain(z, l, b))) == True{} : Bool}:
   +x = Gain(z, l, a)
   +y = Gain(z, l, b)
-  max.or(m => {Nat.is_le(Gain(z, l, m), Nat.add(x, y)) == True{} : Bool}, a, b, Li.lin([x, y], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}), Li.lin([x, y], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}))
+  Mx.max.or(m => {Nat.is_le(Gain(z, l, m), Nat.add(x, y)) == True{} : Bool}, a, b, Li.lin([x, y], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}), Li.lin([x, y], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}))
 
 def gain.end(z: Cls, +l: Nat) -> {Gain(z, l, Nat.max(l, 0n)) == 0n : Nat}:
   match z:
     case Cls.small{}:
       {==}
     case Cls.mid{}:
-      %Equal.sym(Nat, Nat.max(l, 0n), l, max.zero(l)) : {Nat.sub(Nat.min(_, 127n), l) == 0n : Nat}
-      sub.none(Nat.min(l, 127n), l, min.l(l, 127n))
+      %Equal.sym(Nat, Nat.max(l, 0n), l, Mx.max.zero(l)) : {Nat.sub(Nat.min(_, 127n), l) == 0n : Nat}
+      sub.none(Nat.min(l, 127n), l, Mx.min.l(l, 127n))
     case Cls.large{}:
-      %Equal.sym(Nat, Nat.max(l, 0n), l, max.zero(l)) : {Nat.mul(3n, Nat.sub(Nat.min(_, 1671n), l)) == 0n : Nat}
-      %Equal.sym(Nat, Nat.sub(Nat.min(l, 1671n), l), 0n, sub.none(Nat.min(l, 1671n), l, min.l(l, 1671n))) : {Nat.mul(3n, _) == 0n : Nat}
+      %Equal.sym(Nat, Nat.max(l, 0n), l, Mx.max.zero(l)) : {Nat.mul(3n, Nat.sub(Nat.min(_, 1671n), l)) == 0n : Nat}
+      %Equal.sym(Nat, Nat.sub(Nat.min(l, 1671n), l), 0n, sub.none(Nat.min(l, 1671n), l, Mx.min.l(l, 1671n))) : {Nat.mul(3n, _) == 0n : Nat}
       {==}
 
 # New cells
@@ -459,7 +375,7 @@ def stuck.fits(+z: Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: 
   +m = Nat.max(l, 0n)
   +y = In.Z(Em.Ins.put(Sl.Ins.stuck(), U32.from_nat(l), Pi.Here(t, w, p)))
   +q = By.Late(late, Cls.r(z), Cls.o(z))
-  ((%Equal.sym(Nat, m, l, max.zero(l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, _)) == True{} : Bool}; K.le.refl(Nat.mul(32n, l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, m)) == True{} : Bool}),
+  ((%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, _)) == True{} : Bool}; K.le.refl(Nat.mul(32n, l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, m)) == True{} : Bool}),
     (Li.lin([q, s, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (h, {==})),
       imp.i(Go(z, m, t, w), Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, m)), s), b), +g =>
         (%Equal.sym(Nat, Gain(z, l, m), 0n, gain.end(z, l)) : {Nat.is_le(Nat.add(Nat.add(y, _), s), b) == True{} : Bool};
@@ -472,9 +388,9 @@ def end.fits(+i: Nt.Ins, +z: Cls, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat
   +m = Nat.max(l, 0n)
   +y = In.Z(Em.Ins.put(i, U32.from_nat(l), Pi.Here(t, w, p)))
   %Equal.sym(Nat, Top(i, l), m, e) : Within(0n, _, y, z, l, t, w, s, Nat.add(c, s))
-  ((%Equal.sym(Nat, m, l, max.zero(l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, _)) == True{} : Bool}; K.le.refl(Nat.mul(32n, l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, m)) == True{} : Bool}),
+  ((%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, _)) == True{} : Bool}; K.le.refl(Nat.mul(32n, l)) : {Nat.is_le(Nat.mul(32n, l), Nat.mul(32n, m)) == True{} : Bool}),
     (Li.lin([c, s], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
       imp.i(Go(z, m, t, w), Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, m)), s), Nat.add(c, s)), +g =>
         (%Equal.sym(Nat, Gain(z, l, m), 0n, gain.end(z, l)) : {Nat.is_le(Nat.add(Nat.add(y, _), s), Nat.add(c, s)) == True{} : Bool};
-          Li.lin([y, c, s], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h(go.less(z, l, m, t, w, (%Equal.sym(Nat, m, l, max.zero(l)) : {Nat.is_le(l, _) == True{} : Bool}; K.le.refl(l) : {Nat.is_le(l, m) == True{} : Bool}), g)), {==}))
+          Li.lin([y, c, s], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h(go.less(z, l, m, t, w, (%Equal.sym(Nat, m, l, Mx.max.zero(l)) : {Nat.is_le(l, _) == True{} : Bool}; K.le.refl(l) : {Nat.is_le(l, m) == True{} : Bool}), g)), {==}))
           : {Nat.is_le(Nat.add(Nat.add(y, Gain(z, l, m)), s), Nat.add(c, s)) == True{} : Bool}))))
