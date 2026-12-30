@@ -169,16 +169,19 @@ def More(env: Fl.Val, env2: Fl.Val) -> Data:
       Unit
 
 def more.refl(env: Fl.Val) -> More(env, env):
-  Fv.val.con.ind(~Unit, ~(_ => u => More(u, u)), ~(_ => Unit), ~(_ => Unit{}), ~(_ => _ => _ => ih => ({==}, ih)), ~(_ => {==}), Unit{}, env)
+  Fv.val.con.ind(~Unit, ~(_ => u => More(u, u)), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), Unit{}, env)
+
+def more.append.con(+u: Unit, +a: Fl.Val, +b: Fl.Val, ih: @-w: Fl.Val -> More(b, Fl.Val.append(b, w)), -w: Fl.Val) -> More(Fl.Val.con{a, b}, Fl.Val.append(Fl.Val.con{a, b}, w)):
+  ({==}, ih(w))
 
 def more.append(env: Fl.Val, -vs: Fl.Val) -> More(env, Fl.Val.append(env, vs)):
   Fv.val.con.rec(~Unit, ~Type,
     ~(_ => u => @-w: Fl.Val -> More(u, Fl.Val.append(u, w))),
     ~(_ => _ => @-w: Fl.Val -> Unit),
     ~(_ => _ => R => R),
-    ~(_ => _ => _ => Unit{}),
-    ~(_ => _ => _ => ih => w => ({==}, ih(w))),
-    ~(_ => {==}), Unit{}, env)(vs)
+    ~(+_ => +_ => _ => Unit{}),
+    ~more.append.con,
+    ~(+_ => {==}), Unit{}, env)(vs)
 
 # a value stays at its level
 def at.grow.nat(j0: Nat, +a: Fl.Val, -b: Fl.Val, +a2: Fl.Val, b2: Fl.Val, -y: Fl.Val, m0: R.P2({a2 == a : Fl.Val}, More(b, b2)), h0: {Fl.Val.at(Fl.Val.con{a, b}, j0) == Some{y} : Maybe<&2, Fl.Val>},
@@ -192,22 +195,26 @@ def at.grow.nat(j0: Nat, +a: Fl.Val, -b: Fl.Val, +a2: Fl.Val, b2: Fl.Val, -y: Fl
       (_, n) = m0
       ih(b2, k, y, n, h0)
 
-def at.grow.con(+a: Fl.Val, -b: Fl.Val, env2: Fl.Val, j: Nat, -y: Fl.Val, m: More(Fl.Val.con{a, b}, env2), h: {Fl.Val.at(Fl.Val.con{a, b}, j) == Some{y} : Maybe<&2, Fl.Val>},
-  ih: @env2: Fl.Val -> @j: Nat -> @-y: Fl.Val -> More(b, env2) -> {Fl.Val.at(b, j) == Some{y} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}) ->
+def at.grow.con(+u: Unit, +a: Fl.Val, +b: Fl.Val,
+  ih: @env2: Fl.Val -> @j: Nat -> @-y: Fl.Val -> More(b, env2) -> {Fl.Val.at(b, j) == Some{y} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>},
+  env2: Fl.Val, j: Nat, -y: Fl.Val, m: More(Fl.Val.con{a, b}, env2), h: {Fl.Val.at(Fl.Val.con{a, b}, j) == Some{y} : Maybe<&2, Fl.Val>}) ->
   {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}:
   Fv.val.at.f(12n, Data, env2, u => More(Fl.Val.con{a, b}, u), _ => Empty,
     u => R => R -> @j0: Nat -> {Fl.Val.at(Fl.Val.con{a, b}, j0) == Some{y} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(u, j0) == Some{y} : Maybe<&2, Fl.Val>},
     u => m0 => j0 => _ => Empty.absurd({Fl.Val.at(u, j0) == Some{y} : Maybe<&2, Fl.Val>}, m0),
     {==}, +a2 => +b2 => m0 => j0 => h0 => at.grow.nat(j0, a, b, a2, b2, y, m0, h0, ih))(m, j, h)
 
+def at.grow.other(+u: Unit, +x: Fl.Val, e: Fl.Val, j: Nat, -y: Fl.Val, m: Unit, h: {None{} == Some{y} : Maybe<&2, Fl.Val>}) -> {Fl.Val.at(e, j) == Some{y} : Maybe<&2, Fl.Val>}:
+  none.some(Fl.Val, {Fl.Val.at(e, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
+
 def at.grow(env: Fl.Val, env2: Fl.Val, j: Nat, -y: Fl.Val, m: More(env, env2), h: {Fl.Val.at(env, j) == Some{y} : Maybe<&2, Fl.Val>}) -> {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}:
   Fv.val.con.rec(~Unit, ~Type,
     ~(_ => u => @e2: Fl.Val -> @j0: Nat -> @-y0: Fl.Val -> More(u, e2) -> {Fl.Val.at(u, j0) == Some{y0} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(e2, j0) == Some{y0} : Maybe<&2, Fl.Val>}),
     ~(_ => _ => @e2: Fl.Val -> @j0: Nat -> @-y0: Fl.Val -> Unit -> {None{} == Some{y0} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(e2, j0) == Some{y0} : Maybe<&2, Fl.Val>}),
     ~(_ => _ => R => R),
-    ~(_ => _ => e2 => j0 => y0 => _ => h0 => none.some(Fl.Val, {Fl.Val.at(e2, j0) == Some{y0} : Maybe<&2, Fl.Val>}, y0, h0)),
-    ~(_ => +a => +b => ih => e2 => j0 => y0 => m0 => h0 => at.grow.con(a, b, e2, j0, y0, m0, h0, ih)),
-    ~(_ => {==}), Unit{}, env)(env2, j, y, m, h)
+    ~at.grow.other,
+    ~at.grow.con,
+    ~(+_ => {==}), Unit{}, env)(env2, j, y, m, h)
 
 def atom.grow(a: Fl.Atom, env: Fl.Val, env2: Fl.Val, -y: Fl.Val, m: More(env, env2), h: {Fl.Atom.val(env, a) == Some{y} : Maybe<&2, Fl.Val>}) -> {Fl.Atom.val(env2, a) == Some{y} : Maybe<&2, Fl.Val>}:
   match a:

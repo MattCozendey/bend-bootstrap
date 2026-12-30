@@ -210,10 +210,10 @@ def cost.size(ys: Cd.Val) -> W.Le(W.cost(ys), D.Held.size(ys)):
     ~(_ => ys => W.Le(W.cost(ys), D.Held.size(ys))),
     ~(_ => ys => W.Le(W.cost(ys), W.cost(ys))),
     ~(_ => _ => result => result),
-    ~(_ => ys => W.le.refl(W.cost(ys))),
-    ~(_ => +a => +b => ih =>
+    ~(+_ => +ys => W.le.refl(W.cost(ys))),
+    ~(+_ => +a => +b => ih =>
       W.le.trans(W.cost(Cd.Val.con{a, b}), 1n+Nat.add(W.own(a), W.cost(b)), 1n+Nat.add(W.own(a), D.Held.size(b)), W.entry.le(a, W.own(a), W.cost(b)), W.le.add(W.own(a), W.own(a), W.cost(b), D.Held.size(b), W.le.refl(W.own(a)), ih))),
-    ~(_ => {==}), Unit{}, ys)
+    ~(+_ => {==}), Unit{}, ys)
 
 
 # Places

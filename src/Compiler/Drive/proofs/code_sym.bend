@@ -121,26 +121,34 @@ def two(a: Cd.Val, b: Cd.Val) -> Cd.Val:
 def three(a: Cd.Val, b: Cd.Val, c: Cd.Val) -> Cd.Val:
   Cd.Val.con{a, two(b, c)}
 
+def append.two.con(+u: Unit, +y: Cd.Val, +rest: Cd.Val,
+  ih: @+a: Cd.Val -> @+b: Cd.Val -> {Cd.Val.append(rest, two(a, b)) == Cd.Val.snoc(Cd.Val.snoc(rest, a), b) : Cd.Val}, +a: Cd.Val, +b: Cd.Val) ->
+  {Cd.Val.append(Cd.Val.con{y, rest}, two(a, b)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.con{y, rest}, a), b) : Cd.Val}:
+  Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, two(a, b)), Cd.Val.snoc(Cd.Val.snoc(rest, a), b), ih(a, b))
+
 def append.two(xs: Cd.Val, +a: Cd.Val, +b: Cd.Val) -> {Cd.Val.append(xs, two(a, b)) == Cd.Val.snoc(Cd.Val.snoc(xs, a), b) : Cd.Val}:
   Cv.val.con.rec(~Unit, ~Type,
     ~(_ => xs => @+a: Cd.Val -> @+b: Cd.Val -> {Cd.Val.append(xs, two(a, b)) == Cd.Val.snoc(Cd.Val.snoc(xs, a), b) : Cd.Val}),
     ~(_ => _ => @+a: Cd.Val -> @+b: Cd.Val -> {two(a, b) == two(a, b) : Cd.Val}),
     ~(_ => _ => result => result),
-    ~(_ => _ => +a => +b => {==}),
-    ~(_ => +y => +rest => ih => +a => +b =>
-      Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, two(a, b)), Cd.Val.snoc(Cd.Val.snoc(rest, a), b), ih(a, b))),
-    ~(_ => {==}), Unit{}, xs)(a, b)
+    ~(+_ => +_ => +a => +b => {==}),
+    ~append.two.con,
+    ~(+_ => {==}), Unit{}, xs)(a, b)
 
+
+def append.three.con(+u: Unit, +y: Cd.Val, +rest: Cd.Val,
+  ih: @+a: Cd.Val -> @+b: Cd.Val -> @+c: Cd.Val -> {Cd.Val.append(rest, three(a, b, c)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(rest, a), b), c) : Cd.Val}, +a: Cd.Val, +b: Cd.Val, +c: Cd.Val) ->
+  {Cd.Val.append(Cd.Val.con{y, rest}, three(a, b, c)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(Cd.Val.con{y, rest}, a), b), c) : Cd.Val}:
+  Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, three(a, b, c)), Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(rest, a), b), c), ih(a, b, c))
 
 def append.three(xs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +c: Cd.Val) -> {Cd.Val.append(xs, three(a, b, c)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(xs, a), b), c) : Cd.Val}:
   Cv.val.con.rec(~Unit, ~Type,
     ~(_ => xs => @+a: Cd.Val -> @+b: Cd.Val -> @+c: Cd.Val -> {Cd.Val.append(xs, three(a, b, c)) == Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(xs, a), b), c) : Cd.Val}),
     ~(_ => _ => @+a: Cd.Val -> @+b: Cd.Val -> @+c: Cd.Val -> {three(a, b, c) == three(a, b, c) : Cd.Val}),
     ~(_ => _ => result => result),
-    ~(_ => _ => +a => +b => +c => {==}),
-    ~(_ => +y => +rest => ih => +a => +b => +c =>
-      Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{y, z}, Cd.Val.append(rest, three(a, b, c)), Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(rest, a), b), c), ih(a, b, c))),
-    ~(_ => {==}), Unit{}, xs)(a, b, c)
+    ~(+_ => +_ => +a => +b => +c => {==}),
+    ~append.three.con,
+    ~(+_ => {==}), Unit{}, xs)(a, b, c)
 
 
 def syms.one(+a: Dr.Sym, +kd: List<&2, Cd.Def>, +r: D.Rho(), +u: Cd.Val, h: R.Is(D.Sym.den(kd, r, a), u)) -> R.Is(D.Syms.den(kd, r, [a]), one(u)):
