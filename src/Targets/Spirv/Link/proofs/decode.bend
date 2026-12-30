@@ -1,4 +1,11 @@
 import Base
+import ../../Model/impl.bend as Sv
+import ../../Model/shared/shared/tree.bend as Tr
+import ../../Model/shared/shared/proofs/tree.bend as Tp
+import ../../Shader/proofs/meaning.bend as Me
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../Machine/proofs/floats/numbers.bend as Nu
+import ./frames.bend as Fr
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/f32.bend as F32
 import ../../../../Shared/proofs/kit.bend as K
@@ -527,3 +534,76 @@ def instr(+m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mod
             (Equal.trans(U32, U32.and(O.Right(c, 8n), 3), mv, O.Mode.number(p), pack.x(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he), hm),
              Equal.trans(U32, U32.and(O.Right(c, 10n), 3), lv, O.Mode.number(q), pack.y(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he), hl)))),
           (hx, hy))))))))
+
+# Initial instruction memory
+# --------------------------
+
+def tree.get.below(ws: List<&2, U32>, +k: Nat, +j: Nat, +t: Tr.Tree<Word(32n)>,
+  +hjk: Li.Le(1n+j, k), +hfit: {N.fits(32n, Nat.add(k, List.length(&2, U32, ws))) == True{} : Bool}) ->
+  {Tr.Tree.get(Word(32n), Sv.Spirv.tree(ws, U32.from_nat(k), t), U32.from_nat(j)) == Tr.Tree.get(Word(32n), t, U32.from_nat(j)) : Maybe<&2, Word(32n)>}:
+  match ws hfit:
+    case Nil{} _:
+      {==}
+    case Con{U32{+w}, +rest} +hf0:
+      +hfk = N.fits.le(32n, k, Nat.add(k, 1n+List.length(&2, U32, rest)),
+        Li.le([k, List.length(&2, U32, rest)], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Unit{}, {==}), hf0)
+      +hfj = N.fits.le(32n, j, k, Li.le([j, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hjk, Unit{}), {==}), hfk)
+      +hne : {U32.is_eq(U32.from_nat(j), U32.from_nat(k)) == False{} : Bool} =
+        (%Equal.sym(U32, U32.from_nat(j), Gr.U(j), N.u32.from(j)) : {U32.is_eq(_, U32.from_nat(k)) == False{} : Bool};
+         %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_eq(Gr.U(j), _) == False{} : Bool};
+         Equal.trans(Bool, U32.is_eq(Gr.U(j), Gr.U(k)), Nat.is_eq(j, k), False{}, Nu.eq(j, k, hfj, hfk), K.lt.ne(j, k, K.le.lt(j, k, hjk))))
+      +hf1 : {N.fits(32n, Nat.add(1n+k, List.length(&2, U32, rest))) == True{} : Bool} =
+        (%K.add.succ(k, List.length(&2, U32, rest)) : {N.fits(32n, _) == True{} : Bool}; hf0)
+      Equal.trans(Maybe<&2, Word(32n)>,
+        Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(j)),
+        Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), U32.from_nat(j)),
+        Tr.Tree.get(Word(32n), t, U32.from_nat(j)),
+        tree.get.below(rest, 1n+k, j, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), K.le.succ(1n+j, k, hjk), hf1),
+        Tp.other(Word(32n), U32.from_nat(j), U32.from_nat(k), w, t, hne))
+
+def first.code.go(ws: List<&2, U32>, +k: Nat, +n: Nat, +t: Tr.Tree<Word(32n)>, +m: Mm.Buffers,
+  +hat: {Mm.Buffers.at(m, 3) == Some{Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(ws, U32.from_nat(k), t), Tr.Tree.none{}}} : Maybe<&2, Mm.Buffer>},
+  +hle: Li.Le(Nat.add(k, List.length(&2, U32, ws)), n),
+  +hfn30: {N.fits(30n, n) == True{} : Bool}) ->
+  Code(ws, m, U32.from_nat(k)):
+  match ws hat hle:
+    case Nil{} _ _:
+      Unit{}
+    case Con{U32{+w}, +rest} +hat0 +hle0:
+      +hfn = Nu.small(30n, n, {==}, hfn30)
+      +hkn : Li.Le(1n+k, n) =
+        Li.le([k, List.length(&2, U32, rest), n],
+          [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.v{2n}}],
+          Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hle0, Unit{}), {==})
+      +hfk30 = N.fits.le(30n, k, n, Li.le([k, n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hkn, Unit{}), {==}), hfn30)
+      +hfk = Nu.small(30n, k, {==}, hfk30)
+      +hfit_rest : {N.fits(32n, Nat.add(1n+k, List.length(&2, U32, rest))) == True{} : Bool} =
+        N.fits.le(32n, Nat.add(1n+k, List.length(&2, U32, rest)), n, (%K.add.succ(k, List.length(&2, U32, rest)) : Li.Le(_, n); hle0), hfn)
+      +hget : {Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)) == Some{w} : Maybe<&2, Word(32n)>} =
+        Equal.trans(Maybe<&2, Word(32n)>,
+          Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)),
+          Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), U32.from_nat(k)),
+          Some{w},
+          tree.get.below(rest, 1n+k, k, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), K.le.refl(1n+k), hfit_rest),
+          Tp.set(Word(32n), U32.from_nat(k), w, t))
+      +hhas : {Me.Has(Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), Tr.Tree.none{}}, U32.from_nat(k)) == True{} : Bool} =
+        K.and.i(U32.is_lt(U32.from_nat(k), 1073741824), U32.is_lt(U32.from_nat(k), U32.from_nat(n)),
+          (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_lt(_, 1073741824) == True{} : Bool}; Fr.lt.pow30(k, hfk30)),
+          (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_lt(_, U32.from_nat(n)) == True{} : Bool};
+           %Equal.sym(U32, U32.from_nat(n), Gr.U(n), N.u32.from(n)) : {U32.is_lt(Gr.U(k), _) == True{} : Bool};
+           Nu.lt.yes(k, n, hfk, hfn, hkn)))
+      +hr0 : F.At(m, 3, U32.from_nat(k), U32{w}) =
+        (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 3), Some{Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), Tr.Tree.none{}}}, hat0) :
+          {Maybe.bind(&2, Mm.Buffer, U32, _, b => Me.Read.of(b, U32.from_nat(k))) == Some{U32{w}} : Maybe<&2, U32>};
+         %Equal.sym(Bool, Me.Has(Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), Tr.Tree.none{}}, U32.from_nat(k)), True{}, hhas) :
+          {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)), Word.zero(32n))}}, None{}) == Some{U32{w}} : Maybe<&2, U32>};
+         %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)), Some{w}, hget) :
+          {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{U32{w}} : Maybe<&2, U32>}; {==})
+      +einc : {U32.add(U32.from_nat(k), 1) == U32.from_nat(1n+k) : U32} =
+        (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(_, 1) == U32.from_nat(1n+k) : U32};
+         %Equal.sym(U32, U32.from_nat(1n+k), Gr.U(1n+k), N.u32.from(1n+k)) : {U32.add(Gr.U(k), 1) == _ : U32};
+         Gr.eq([k], [], Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.k{1}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}, {==}))
+      (hr0,
+       %Equal.sym(U32, U32.add(U32.from_nat(k), 1), U32.from_nat(1n+k), einc) : Code(rest, m, _);
+       first.code.go(rest, 1n+k, n, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), m, hat0,
+         (%K.add.succ(k, List.length(&2, U32, rest)) : Li.Le(_, n); hle0), hfn30))

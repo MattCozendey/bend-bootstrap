@@ -9,6 +9,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../Shader/proofs/lane.bend as L
@@ -274,69 +275,25 @@ def res.goto.rel(d: Maybe<&2, Nt.Fun>, +n: Nat, -f1: Nt.Ins -> Nt.Res, -f2: Nt.I
     case Some{Nt.Fun{_, m, +c}}:
       res.goto.if.rel(Nat.is_eq(m, n), c, f1, f2, go(c))
 
+def res.byte.rel.word(k: Nat, v: Word(k), -f1: Word(8n) -> Nt.Res, -f2: Word(8n) -> Nt.Res,
+  go: @+b: Word(8n) -> ResRel(f1(b), f2(b))) ->
+  ResRel(Nt.Res.byte(Some{Nt.Wd.word{k, v}}, f1), Nt.Res.byte(Some{Nt.Wd.word{k, v}}, f2)):
+  match k v:
+    case 8n +b: go(b)
+    case 0n _: Unit{}
+    case 1n _: Unit{}
+    case 2n _: Unit{}
+    case 3n _: Unit{}
+    case 4n _: Unit{}
+    case 5n _: Unit{}
+    case 6n _: Unit{}
+    case 7n _: Unit{}
+    case 9n+_ _: Unit{}
+
 def res.byte.rel.wd(w: Nt.Wd, -f1: Word(8n) -> Nt.Res, -f2: Word(8n) -> Nt.Res,
   go: @+b: Word(8n) -> ResRel(f1(b), f2(b))) -> ResRel(Nt.Res.byte(Some{w}, f1), Nt.Res.byte(Some{w}, f2)):
-  match w:
-    case Nt.Wd.word{0n, _}:
-      Unit{}
-    case Nt.Wd.word{1n, _}:
-      Unit{}
-    case Nt.Wd.word{2n, _}:
-      Unit{}
-    case Nt.Wd.word{3n, _}:
-      Unit{}
-    case Nt.Wd.word{4n, _}:
-      Unit{}
-    case Nt.Wd.word{5n, _}:
-      Unit{}
-    case Nt.Wd.word{6n, _}:
-      Unit{}
-    case Nt.Wd.word{7n, _}:
-      Unit{}
-    case Nt.Wd.word{8n, +b}:
-      go(b)
-    case Nt.Wd.word{9n+_, _}:
-      Unit{}
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{_}:
-      Unit{}
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
+  Nv.wd.at.f(8n, Data, w, x => ResRel(Nt.Res.byte(Some{x}, f1), Nt.Res.byte(Some{x}, f2)),
+    x => Unit, x => T => T, x => Unit{}, {==}, +k => +v => res.byte.rel.word(k, v, f1, f2, go))
 
 def res.byte.rel(w: Maybe<&2, Nt.Wd>, -f1: Word(8n) -> Nt.Res, -f2: Word(8n) -> Nt.Res,
   go: @+b: Word(8n) -> ResRel(f1(b), f2(b))) -> ResRel(Nt.Res.byte(w, f1), Nt.Res.byte(w, f2)):
@@ -356,49 +313,8 @@ def res.place.rel(p: Maybe<&2, Nt.Place>, -f1: Nt.Place -> Nt.Res, -f2: Nt.Place
 
 def res.num.rel.wd(w: Nt.Wd, -f1: Nat -> Nt.Res, -f2: Nat -> Nt.Res,
   go: @+k: Nat -> ResRel(f1(k), f2(k))) -> ResRel(Nt.Res.num(Some{w}, f1), Nt.Res.num(Some{w}, f2)):
-  match w:
-    case Nt.Wd.num{+k}:
-      go(k)
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{_}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
+  Nv.wd.at.f(16n, Data, w, x => ResRel(Nt.Res.num(Some{x}, f1), Nt.Res.num(Some{x}, f2)),
+    x => Unit, x => T => T, x => Unit{}, {==}, +k => go(k))
 
 def res.num.rel(w: Maybe<&2, Nt.Wd>, -f1: Nat -> Nt.Res, -f2: Nat -> Nt.Res,
   go: @+k: Nat -> ResRel(f1(k), f2(k))) -> ResRel(Nt.Res.num(w, f1), Nt.Res.num(w, f2)):
@@ -575,52 +491,14 @@ def state.cell.rel.wd(w0: Nt.Wd, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +m: List<&2,
     ResRel(f1(w)(Nt.State{m2, gs2, pg, max, oks}), f2(w)(Nt.State{m2, gs2, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.made(Nt.State.cell(Nt.State{m, Con{w0, rest}, pg, max, oks}, t, ws), f1),
          Nt.Res.made(Nt.State.cell(Nt.State{m, Con{w0, rest}, pg, max, Nil{}}, t, ws), f2)):
-  match w0:
-    case Nt.Wd.adr{+h}:
+  Nv.wd.at.f(15n, Data, w0, x =>
+    ResRel(Nt.Res.made(Nt.State.cell(Nt.State{m, Con{x, rest}, pg, max, oks}, t, ws), f1),
+           Nt.Res.made(Nt.State.cell(Nt.State{m, Con{x, rest}, pg, max, Nil{}}, t, ws), f2)),
+    x => Unit, x => T => T, x => Unit{}, {==}, +h =>
       +n = List.length(&2, Nt.Wd, ws)
       state.cell.if.rel(Nat.is_lt(Nt.Flat.at(), h) && Nat.is_le(Nat.add(n, h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(t, n, ws),
         t, ws, h, m, rest, pg, max, oks, f1, f2,
-        go(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.Mem.put(ws, m, h))(Con{Nt.Wd.adr{Nat.add(n, h)}, rest}))
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
+        go(Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), h, True{}})(Nt.Mem.put(ws, m, h))(Con{Nt.Wd.adr{Nat.add(n, h)}, rest})))
 
 def state.cell.rel(+t: Nt.Cell, +ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
   -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
@@ -949,109 +827,34 @@ def turn.read.rel(bs: Maybe<&2, Re.Bs()>, -f1: Re.Bs() -> Nt.Turn, -f2: Re.Bs() 
     case Some{+x}:
       go(x)
 
-def turn.status.rel(w: Nt.Wd, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
+def turn.status.num(k: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
   ht: AllTrue(oks)) ->
-  TurnRel(Nt.Turn.status(w, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(w, Nt.State{m, gs, pg, max, Nil{}})):
-  match w:
-    case Nt.Wd.num{0n}:
+  TurnRel(Nt.Turn.status(Nt.Wd.num{k}, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(Nt.Wd.num{k}, Nt.State{m, gs, pg, max, Nil{}})):
+  match k:
+    case 0n:
       turn.read.rel(Nt.Mem.read(m, pg, Nt.Mem.get(m, 0n)), bs => Nt.Turn.halt{bs}, bs => Nt.Turn.halt{bs}, +bs => {==})
-    case Nt.Wd.num{1n}:
+    case 1n:
       Unit{}
-    case Nt.Wd.num{2n}:
+    case 2n:
       Unit{}
-    case Nt.Wd.num{3n}:
+    case 3n:
       turn.read.rel(Nt.Mem.read(m, pg, Nt.Mem.get(m, 0n)),
         bs => Nt.Turn.ask{bs, Nt.State{m, gs, pg, max, oks}},
         bs => Nt.Turn.ask{bs, Nt.State{m, gs, pg, max, Nil{}}},
         +bs => ({==}, ({==}, ({==}, ({==}, ({==}, (ht, {==})))))))
-    case Nt.Wd.num{4n+_}:
+    case 4n+_:
       Unit{}
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{_}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
+
+def turn.status.rel(w: Nt.Wd, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
+  ht: AllTrue(oks)) ->
+  TurnRel(Nt.Turn.status(w, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(w, Nt.State{m, gs, pg, max, Nil{}})):
+  Nv.wd.at.f(16n, Data, w, x => TurnRel(Nt.Turn.status(x, Nt.State{m, gs, pg, max, oks}), Nt.Turn.status(x, Nt.State{m, gs, pg, max, Nil{}})),
+    x => Unit, x => T => T, x => Unit{}, {==}, +k => turn.status.num(k, m, gs, pg, max, oks, ht))
 
 def turn.alloced.rel(w: Nt.Wd, -f1: Nat -> Nt.Turn, -f2: Nat -> Nt.Turn,
   go: @+a: Nat -> TurnRel(f1(a), f2(a))) -> TurnRel(Nt.Turn.alloced(w, f1), Nt.Turn.alloced(w, f2)):
-  match w:
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.adr{+a}:
-      go(a)
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
+  Nv.wd.at.f(15n, Data, w, x => TurnRel(Nt.Turn.alloced(x, f1), Nt.Turn.alloced(x, f2)),
+    x => Unit, x => T => T, x => Unit{}, {==}, +a => go(a))
 
 def turn.write.if.rel(ok: Bool, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
   -f1: Nt.State -> Nt.Turn, -f2: Nt.State -> Nt.Turn,

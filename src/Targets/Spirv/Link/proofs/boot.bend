@@ -14,6 +14,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../Model/shared/shared/proofs/tree.bend as Tp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -39,7 +40,6 @@ import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/rest.bend as Hr
 import ../../Machine/proofs/host/over.bend as Ov
-import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl
@@ -655,81 +655,11 @@ def first.read0(+code: List<&2, U32>, +i: U32, +hlt: {U32.is_lt(i, 16384) == Tru
     {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{0} : Maybe<&2, U32>}
   {==}
 
-def tree.get.below(ws: List<&2, U32>, +k: Nat, +j: Nat, +t: Tr.Tree<Word(32n)>,
-  +hjk: Li.Le(1n+j, k), +hfit: {N.fits(32n, Nat.add(k, List.length(&2, U32, ws))) == True{} : Bool}) ->
-  {Tr.Tree.get(Word(32n), Sv.Spirv.tree(ws, U32.from_nat(k), t), U32.from_nat(j)) == Tr.Tree.get(Word(32n), t, U32.from_nat(j)) : Maybe<&2, Word(32n)>}:
-  match ws hfit:
-    case Nil{} _:
-      {==}
-    case Con{U32{+w}, +rest} +hf0:
-      +hfk = N.fits.le(32n, k, Nat.add(k, 1n+List.length(&2, U32, rest)),
-        Li.le([k, List.length(&2, U32, rest)], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Unit{}, {==}), hf0)
-      +hfj = N.fits.le(32n, j, k, Li.le([j, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hjk, Unit{}), {==}), hfk)
-      +hne : {U32.is_eq(U32.from_nat(j), U32.from_nat(k)) == False{} : Bool} =
-        (%Equal.sym(U32, U32.from_nat(j), Gr.U(j), N.u32.from(j)) : {U32.is_eq(_, U32.from_nat(k)) == False{} : Bool};
-         %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_eq(Gr.U(j), _) == False{} : Bool};
-         Equal.trans(Bool, U32.is_eq(Gr.U(j), Gr.U(k)), Nat.is_eq(j, k), False{}, Nu.eq(j, k, hfj, hfk), K.lt.ne(j, k, K.le.lt(j, k, hjk))))
-      +hf1 : {N.fits(32n, Nat.add(1n+k, List.length(&2, U32, rest))) == True{} : Bool} =
-        (%K.add.succ(k, List.length(&2, U32, rest)) : {N.fits(32n, _) == True{} : Bool}; hf0)
-      Equal.trans(Maybe<&2, Word(32n)>,
-        Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(j)),
-        Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), U32.from_nat(j)),
-        Tr.Tree.get(Word(32n), t, U32.from_nat(j)),
-        tree.get.below(rest, 1n+k, j, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), K.le.succ(1n+j, k, hjk), hf1),
-        Tp.other(Word(32n), U32.from_nat(j), U32.from_nat(k), w, t, hne))
-
-def first.code.go(ws: List<&2, U32>, +k: Nat, +n: Nat, +t: Tr.Tree<Word(32n)>, +m: Mm.Buffers,
-  +hat: {Mm.Buffers.at(m, 3) == Some{Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(ws, U32.from_nat(k), t), Tr.Tree.none{}}} : Maybe<&2, Mm.Buffer>},
-  +hle: Li.Le(Nat.add(k, List.length(&2, U32, ws)), n),
-  +hfn30: {N.fits(30n, n) == True{} : Bool}) ->
-  De.Code(ws, m, U32.from_nat(k)):
-  match ws hat hle:
-    case Nil{} _ _:
-      Unit{}
-    case Con{U32{+w}, +rest} +hat0 +hle0:
-      +hfn = Nu.small(30n, n, {==}, hfn30)
-      +hkn : Li.Le(1n+k, n) =
-        Li.le([k, List.length(&2, U32, rest), n],
-          [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.v{2n}}],
-          Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hle0, Unit{}), {==})
-      +hfk30 = N.fits.le(30n, k, n, Li.le([k, n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hkn, Unit{}), {==}), hfn30)
-      +hfk = Nu.small(30n, k, {==}, hfk30)
-      +hfit_rest : {N.fits(32n, Nat.add(1n+k, List.length(&2, U32, rest))) == True{} : Bool} =
-        N.fits.le(32n, Nat.add(1n+k, List.length(&2, U32, rest)), n, (%K.add.succ(k, List.length(&2, U32, rest)) : Li.Le(_, n); hle0), hfn)
-      +hget : {Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)) == Some{w} : Maybe<&2, Word(32n)>} =
-        Equal.trans(Maybe<&2, Word(32n)>,
-          Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)),
-          Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), U32.from_nat(k)),
-          Some{w},
-          tree.get.below(rest, 1n+k, k, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), K.le.refl(1n+k), hfit_rest),
-          Tp.set(Word(32n), U32.from_nat(k), w, t))
-      +hhas : {Me.Has(Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), Tr.Tree.none{}}, U32.from_nat(k)) == True{} : Bool} =
-        K.and.i(U32.is_lt(U32.from_nat(k), 1073741824), U32.is_lt(U32.from_nat(k), U32.from_nat(n)),
-          (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_lt(_, 1073741824) == True{} : Bool}; Fr.lt.pow30(k, hfk30)),
-          (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_lt(_, U32.from_nat(n)) == True{} : Bool};
-           %Equal.sym(U32, U32.from_nat(n), Gr.U(n), N.u32.from(n)) : {U32.is_lt(Gr.U(k), _) == True{} : Bool};
-           Nu.lt.yes(k, n, hfk, hfn, hkn)))
-      +hr0 : F.At(m, 3, U32.from_nat(k), U32{w}) =
-        (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 3), Some{Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), Tr.Tree.none{}}}, hat0) :
-          {Maybe.bind(&2, Mm.Buffer, U32, _, b => Me.Read.of(b, U32.from_nat(k))) == Some{U32{w}} : Maybe<&2, U32>};
-         %Equal.sym(Bool, Me.Has(Mm.Buffer{U32.from_nat(n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), Tr.Tree.none{}}, U32.from_nat(k)), True{}, hhas) :
-          {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)), Word.zero(32n))}}, None{}) == Some{U32{w}} : Maybe<&2, U32>};
-         %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Sv.Spirv.tree(rest, U32.from_nat(1n+k), Tr.Tree.set(Word(32n), t, U32.from_nat(k), w)), U32.from_nat(k)), Some{w}, hget) :
-          {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{U32{w}} : Maybe<&2, U32>}; {==})
-      +einc : {U32.add(U32.from_nat(k), 1) == U32.from_nat(1n+k) : U32} =
-        (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(_, 1) == U32.from_nat(1n+k) : U32};
-         %Equal.sym(U32, U32.from_nat(1n+k), Gr.U(1n+k), N.u32.from(1n+k)) : {U32.add(Gr.U(k), 1) == _ : U32};
-         Gr.eq([k], [], Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.k{1}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}, {==}))
-      (hr0,
-       %Equal.sym(U32, U32.add(U32.from_nat(k), 1), U32.from_nat(1n+k), einc) : De.Code(rest, m, _);
-       first.code.go(rest, 1n+k, n, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), m, hat0,
-         (%K.add.succ(k, List.length(&2, U32, rest)) : Li.Le(_, n); hle0), hfn30))
-
 # LAW: Sv.Spirv.first(code) holds all words of code in buffer 3 starting at 0
 def first.code(+code: List<&2, U32>, +lim: U32, +hl: {u32.hi30(lim) == Word.zero(2n) : Word(2n)},
   +hlim: {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}) ->
   De.Code(code, Sv.Spirv.first(code), 0):
-  first.code.go(code, 0n, List.length(&2, U32, code), Tr.Tree.none{}, Sv.Spirv.first(code), {==}, K.le.refl(List.length(&2, U32, code)),
+  De.first.code.go(code, 0n, List.length(&2, U32, code), Tr.Tree.none{}, Sv.Spirv.first(code), {==}, K.le.refl(List.length(&2, U32, code)),
     fits30.of.le(List.length(&2, U32, code), lim, hl, hlim))
 
 # First-dispatch Load (control word 7 == 0 -> pc = 0, fp = 64, alt = 64 + (two >> 1), sp = 0, acc = 4294967295)
@@ -938,79 +868,6 @@ def start.entry(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows
   +lr = Ov.ready(m0, t, g0)
   +s3 = Bl.same3.low(Ov.Given(t), m0, m_r, lr)
   start.entry.of(two, linked, turns, grows, ins, most, m_r, s3, lr, {==}, Bl.code.same3(code, m0, m_r, 0, s3, first.code(code, lim, hl, hlim)))
-
-# Waking while preserving BOTH control word 4 (ans) and word 5 (0)
-# ----------------------------------------------------------------
-
-def Woke45(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
-    Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Nat>, ts =>
-      K.P2(L.Le(k, 1n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two),
-        K.P2(Ov.Reads(m2, 0, 4, ans), K.P2(Ov.Reads(m2, 0, 5, 0),
-          Aw.Up(Md.Steps(k, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}))))))>>>>>>
-
-def idle45.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +a: U32, +n: U32, +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Md.Step(c, most) == Md.Serve(0, m5, a, n, Md.Rest{ts, gs, xs, qs}, most) : Md.Cfg},
-  k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  +t = Sv.Spirv.turn(ts)
-  +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l))
-  +m_r = Md.Ready(m5, t)
-  +lr = Ov.ready(m5, t, g5)
-  +lall = Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, m_r, l, lr)
-  +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l, {==}, one)
-  +r4c5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 4, ans, l, {==}, r4c)
-  +r5_5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 5, 0, l, {==}, r5)
-  +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l, {==}), r4)
-  (1n, (m_r, (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts),
-    ({==}, (lall, (Sp.calm.ready(m5, t, two, g5, one5, r4_5),
-      (Ov.after(m5, t, 4, ans, g5, {==}, {==}, r4c5),
-       (Ov.after(m5, t, 5, 0, g5, {==}, {==}, r5_5),
-        (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e,
-          Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k)), Na.bits.le(t)))))))))))))
-
-def idle45.in(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +a: U32, +n: U32, +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two),
-  h: Ac.Served(c, m, pc, fp, alt, sp, acc, Md.Rest{ts, gs, xs, qs}, most, 0, a, n)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  (+m5, (e, (k, l))) = h
-  idle45.of(c, m, pc, fp, alt, sp, two, acc, ans, ts, gs, xs, qs, most, a, n, g, nz, one, r4c, r5, r4, m5, e, k, l)
-
-def idle45.at(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two),
-  l: Lv.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}),
-  h3: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)>, h4: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)>) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  (+a, i) = h3
-  (+n, j) = h4
-  idle45.in(c, m, pc, fp, alt, sp, two, acc, ans, ts, gs, xs, qs, most, a, n, g, nz, one, r4c, r5, r4,
-    Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}, most, 0, a, n, g, l, st, i, j))
-
-def wake45.of(up: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +g: Lo.Big(m), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two), nz: Ov.Yes(U32.is_ne(fp, 0)),
-  l: Lv.Live(c, T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}),
-  h: Bool.pick(Data, up, L.Le(1n+U32.to_nat(left), b), Unit)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  match up:
-    case True{}:
-      (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, ((g, (st, (one, r4))), (r4c, (r5, (l, h))))))))))))
-    case False{}:
-      idle45.at(c, m, pc, fp, alt, sp, two, acc, ans, left, b, ts, gs, xs, qs, most, g, nz, st, one, r4c, r5, r4, l, Aw.word(m, 3, g, {==}), Aw.word(m, 4, g, {==}))
-
-def wake45(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  k: Aw.Calm(m, two), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), nz: Ov.Yes(U32.is_ne(fp, 0)),
-  h: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  (g, (st, (one, r4))) = k
-  (+up, (+left, (+b, (+ts, (l, h5))))) = h
-  wake45.of(up, c, m, pc, fp, alt, sp, two, acc, ans, left, b, ts, gs, xs, qs, most, g, st, one, r4c, r5, r4, nz, l, h5)
 
 # Boot step primitives: grow, test, Stop(5), Reg.put, Regs.fill, Jump
 # -------------------------------------------------------------------
@@ -1445,7 +1302,7 @@ def boot.test.no_lt.woke(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc:
   +ans: U32, +k_req: U32, +d: U32, +rest: List<&2, Cd.Instr>,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   hbl: Bl.Block(Con{Cd.Instr{Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(k_req, 0), 0, Cd.Word32.k{d}}, rest}, n, m, pc, kc),
-  wk: Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most)) ->
+  wk: Hs.Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
     K.P2(L.Le(k, 2n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 4, ans), K.P2(Ov.Reads(m2, 0, 5, 0),
       Aw.At(Md.Steps(k, c, most), m2, Bool.pick(U32, U32.is_lt(ans, k_req), U32.add(pc, d), U32.add(pc, 4)), fp, alt, sp, two, acc, gs, xs, qs))))))>>>:
@@ -1473,7 +1330,7 @@ def boot.test.no_lt(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
     K.P2(L.Le(k, 2n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 4, ans), K.P2(Ov.Reads(m2, 0, 5, 0),
       Aw.At(Md.Steps(k, c, most), m2, Bool.pick(U32, U32.is_lt(ans, k_req), U32.add(pc, d), U32.add(pc, 4)), fp, alt, sp, two, acc, gs, xs, qs))))))>>>:
   boot.test.no_lt.woke(c, n, m, pc, kc, fp, alt, sp, two, acc, ans, k_req, d, rest, gs, xs, qs, most, hbl,
-    wake45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most, hcalm, r4c, r5, nz, hat))
+    Hs.wake45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most, hcalm, r4c, r5, nz, hat))
 
 # Combined Pages.ask(b, req, k_req, r): OOM if q2 < k_req, else continues at pc + 8 with q2 >= k_req
 def Out.xs(o: Cd.Out) -> List<&2, Cd.Instr>:
@@ -1797,7 +1654,7 @@ def boot.reg.const.woke(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: 
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hi_lo: Li.Le(6n, i), +hi_hi: Li.Le(i, 19n),
   hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, Cd.Ref.const{lo, hi}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, pc, kc),
-  wk: Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most),
+  wk: Hs.Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most),
   go: @+k: Nat -> @+m2: Mm.Buffers -> @+m3: Mm.Buffers -> @+ws: List<&2, Lo.Low> ->
     L.Le(k, 2n) -> Lo.Lows(ws, m, m2) -> W.Put(m2, 0, St.At(i), Re.Number(n, lo), Re.Number(n, hi), m3) ->
     Bl.Same3(m, m3) -> Aw.Calm(m3, two) -> Ov.Reads(m3, 0, 4, ans) -> Ov.Reads(m3, 0, 5, 0) ->
@@ -1820,7 +1677,7 @@ def boot.reg.const.cps(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U
     Bl.Same3(m, m3) -> Aw.Calm(m3, two) -> Ov.Reads(m3, 0, 4, ans) -> Ov.Reads(m3, 0, 5, 0) ->
     Aw.At(Md.Steps(k, c, most), m3, U32.add(pc, 4), fp, alt, sp, two, acc, gs, xs, qs) -> R) -> R:
   boot.reg.const.woke(R, c, n, m, pc, kc, fp, alt, sp, two, acc, ans, i, lo, hi, rest, gs, xs, qs, most, hi_lo, hi_hi, hbl,
-    wake45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most, hcalm, r4c, r5, nz, hat), go)
+    Hs.wake45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most, hcalm, r4c, r5, nz, hat), go)
 
 def boot.reg.ans.can(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +ws: List<&2, Lo.Low>, +k1: Nat,
   +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +left: U32, +b: Nat,
@@ -1860,7 +1717,7 @@ def boot.reg.ans.woke(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U3
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   +hi_lo: Li.Le(6n, i), +hi_hi: Li.Le(i, 19n),
   hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, Lk.Reg.answer(), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, pc, kc),
-  wk: Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most),
+  wk: Hs.Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most),
   go: @+k: Nat -> @+m2: Mm.Buffers -> @+m3: Mm.Buffers -> @+ws: List<&2, Lo.Low> ->
     L.Le(k, 2n) -> Lo.Lows(ws, m, m2) -> W.Put(m2, 0, St.At(i), ans, 0, m3) ->
     Bl.Same3(m, m3) -> Aw.Calm(m3, two) -> Ov.Reads(m3, 0, 5, 0) ->
@@ -1883,59 +1740,26 @@ def boot.reg.ans.cps(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32
     Bl.Same3(m, m3) -> Aw.Calm(m3, two) -> Ov.Reads(m3, 0, 5, 0) ->
     Aw.At(Md.Steps(k, c, most), m3, U32.add(pc, 4), fp, alt, sp, two, acc, gs, xs, qs) -> R) -> R:
   boot.reg.ans.woke(R, c, n, m, pc, kc, fp, alt, sp, two, acc, ans, i, rest, gs, xs, qs, most, hi_lo, hi_hi, hbl,
-    wake45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most, hcalm, r4c, r5, nz, hat), go)
+    Hs.wake45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most, hcalm, r4c, r5, nz, hat), go)
 
 # Regs.fill loop: tail-recursive accumulator establishing St.Words(ws, n, m_end, 0, 8n)
 # -------------------------------------------------------------------------------------
+
+def wd.raw.impossible(+n: Re.Nums, +bs: Re.Bs(), +lo: U32, +hi: U32,
+  h: Re.Whole(n, Nt.Wd.raw{bs}, lo, hi)) -> Re.Is(n, Nt.Wd.raw{bs}, lo, hi):
+  ((_, bad), _) = h
+  Empty.absurd(Re.Is(n, Nt.Wd.raw{bs}, lo, hi), bad)
 
 def wd.ok.is.go(w: Nt.Wd, +n: Re.Nums, +wl: Cd.Word32, +wh: Cd.Word32,
   hok: Re.Ok(n, w),
   elo: {Re.Number(n, wl) == Re.Lo(n, Cd.Wd.ref(w)) : U32},
   ehi: {Re.Number(n, wh) == Re.Hi(n, Cd.Wd.ref(w)) : U32}) ->
   Re.Is(n, w, Re.Number(n, wl), Re.Number(n, wh)):
-  match w hok elo ehi:
-    case Nt.Wd.raw{bs} Tuple{_, hbad} _ _:
-      Empty.absurd(Re.Is(n, Nt.Wd.raw{bs}, Re.Number(n, wl), Re.Number(n, wh)), hbad)
-    case Nt.Wd.flat{_, _} _ _ _:
-      Unit{}
-    case Nt.Wd.ptr{_, _, _, _} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.ctor{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.odd{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.lab{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.rfl{} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.opq{} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.nil{} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.nat{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.word{_, _} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.u32{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.fun{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.exp{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.none{} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.hdr{_, _} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.fwd{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.adr{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.num{_} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.slot{_, _} h0 l0 h1:
-      (h0, (l0, h1))
-    case Nt.Wd.arr{_, _, _, _} h0 l0 h1:
-      (h0, (l0, h1))
+  Nv.wd.at.f2(18n, 20n, Data, w,
+    x => Re.Is(n, x, Re.Number(n, wl), Re.Number(n, wh)),
+    x => Re.Whole(n, x, Re.Number(n, wl), Re.Number(n, wh)),
+    x => T => Re.Whole(n, x, Re.Number(n, wl), Re.Number(n, wh)) -> T, x => h => h, {==},
+    +ws => +pg => _ => Unit{}, +bs => h => wd.raw.impossible(n, bs, Re.Number(n, wl), Re.Number(n, wh), h))((hok, (elo, ehi)))
 
 def wd.ok.is(+w: Nt.Wd, +n: Re.Nums, +wl: Cd.Word32, +wh: Cd.Word32,
   +er: {Cd.Wd.ref(w) == Cd.Ref.const{wl, wh} : Cd.Ref}, hok: Re.Ok(n, w)) ->

@@ -13,6 +13,7 @@ import ../../Model/shared/lane.bend as Ln
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../Model/shared/shared/proofs/tree.bend as Tp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
@@ -31,11 +32,9 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
-import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/rest.bend as Hr
 import ../../Machine/proofs/host/over.bend as Ov
-import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl
@@ -1187,49 +1186,14 @@ def mem.byte.eq.some(w0: Nt.Wd, +ws: List<&2, Nt.Wd>, +a: Nat, +i: Nat, +b: Word
   eg0: {List.get(&2, Nt.Wd, ws, a) == Some{w0} : Maybe<&2, Nt.Wd>},
   h1a: {Nt.Raw.get(Some{w0}, i) == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>}) ->
   {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}:
-  match w0 eg0 h1a:
-    case Nt.Wd.raw{+bs} eg1 h2:
-      mem.byte.eq.word(bs, a, i, b, n, m, buf, hat, h2, St.word.get(ws, a, n, m, 1, 0n, Nt.Wd.raw{bs}, hw, eg1))
-    case Nt.Wd.ptr{_, _, _, _} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.ctor{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.odd{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.lab{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.rfl{} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.opq{} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.nil{} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.nat{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.word{_, _} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.u32{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.fun{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.exp{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.none{} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.hdr{_, _} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.fwd{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.adr{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.num{_} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.arr{_, _, _, _} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.flat{_, _} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
-    case Nt.Wd.slot{_, _} _ hbad:
-      K.none.some(Nt.Wd, {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>}, Nt.Wd.word{8n, b}, hbad)
+  Nv.wd.at.f(20n, Maybe<&2, Nt.Wd>, w0, x => Nt.Raw.get(Some{x}, i), x => None{},
+    x => r => {List.get(&2, Nt.Wd, ws, a) == Some{x} : Maybe<&2, Nt.Wd>} ->
+      {r == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>} ->
+      {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>},
+    x => _ => bad => K.none.some(Nt.Wd,
+      {List.get(&2, Word(8n), Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{})), i) == Some{b} : Maybe<&2, Word(8n)>},
+      Nt.Wd.word{8n, b}, bad),
+    {==}, +bs => eg => h => mem.byte.eq.word(bs, a, i, b, n, m, buf, hat, h, St.word.get(ws, a, n, m, 1, 0n, Nt.Wd.raw{bs}, hw, eg)))(eg0, h1a)
 
 def mem.byte.eq.get(mw: Maybe<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: Nat, +i: Nat, +b: Word(8n), +n: Re.Nums, +m: Mm.Buffers, +buf: Mm.Buffer,
   +hat: {Mm.Buffers.at(m, 1) == Some{buf} : Maybe<&2, Mm.Buffer>},
@@ -1301,49 +1265,12 @@ def bytes.con.word(-R: Type, k: Nat, v: Word(k), bs: Maybe<&2, Re.Bs()>, +out: R
 def bytes.con.wd(-R: Type, w0: Nt.Wd, bs: Maybe<&2, Re.Bs()>, +out: Re.Bs(),
   h: {Nt.Bytes.con(Some{w0}, bs) == Some{out} : Maybe<&2, Re.Bs()>},
   go: @+b: Word(8n) -> @+rest: Re.Bs() -> {Some{w0} == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>} -> {bs == Some{rest} : Maybe<&2, Re.Bs()>} -> {out == Con{b, rest} : Re.Bs()} -> R) -> R:
-  match w0 h go:
-    case Nt.Wd.word{k, v} h0 g0:
-      bytes.con.word(R, k, v, bs, out, h0, g0)
-    case Nt.Wd.ptr{_, _, _, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.ctor{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.odd{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.lab{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.rfl{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.opq{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.nil{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.nat{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.u32{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.fun{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.exp{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.none{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.hdr{_, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.fwd{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.adr{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.num{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.arr{_, _, _, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.flat{_, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.slot{_, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.raw{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
+  Nv.wd.at.f(8n, Maybe<&2, Re.Bs()>, w0, x => Nt.Bytes.con(Some{x}, bs), x => None{},
+    x => r => {r == Some{out} : Maybe<&2, Re.Bs()>} ->
+      (@+b: Word(8n) -> @+rest: Re.Bs() -> {Some{x} == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>} ->
+        {bs == Some{rest} : Maybe<&2, Re.Bs()>} -> {out == Con{b, rest} : Re.Bs()} -> R) -> R,
+    x => bad => _ => K.none.some(Re.Bs(), R, out, bad), {==},
+    +k => +v => h0 => g => bytes.con.word(R, k, v, bs, out, h0, g))(h, go)
 
 def bytes.con.split(-R: Type, w: Maybe<&2, Nt.Wd>, bs: Maybe<&2, Re.Bs()>, +out: Re.Bs(),
   h: {Nt.Bytes.con(w, bs) == Some{out} : Maybe<&2, Re.Bs()>},
@@ -1363,265 +1290,90 @@ def mem.bytes.shift(k: Nat, +x: Nat, +a: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat) ->
       Equal.cong(Maybe<&2, Re.Bs()>, Maybe<&2, Re.Bs()>, r => Nt.Bytes.con(Nt.Mem.byte(ws, pg, Nt.Place.of(x, 1n+a)), r),
         Nt.Mem.bytes(p, 8n+(1n+x), a, ws, pg), Nt.Mem.bytes(p, 1n+x, 1n+a, ws, pg), mem.bytes.shift(p, 1n+x, a, ws, pg))
 
+# A Native word occupies two buffer words. Read one prefix of those eight
+# bytes, passing the rest to the caller when a full word has been consumed.
+def Eight(+a: Nat, +buf: Mm.Buffer) -> Re.Bs():
+  Re.Four(U32{Mm.Buffer.word(buf, St.At(a))}, Re.Four(U32{Mm.Buffer.word(buf, U32.inc(St.At(a)))}, Nil{}))
+
+def Chunk(k: Nat, +i: Nat, +bs: Re.Bs(), tail: Re.Bs()) -> Re.Bs():
+  match k:
+    case 0n: tail
+    case 1n+p: Con{Maybe.default(&2, Word(8n), List.get(&2, Word(8n), bs, i), Word.zero(8n)), Chunk(p, 1n+i, bs, tail)}
+
+def place.lt8(i: Nat, +a: Nat, h: {Nat.is_lt(i, 8n) == True{} : Bool}) -> {Nt.Place.of(i, a) == Nt.Place{a, i} : Nt.Place}:
+  match i:
+    case 0n: {==}
+    case 1n: {==}
+    case 2n: {==}
+    case 3n: {==}
+    case 4n: {==}
+    case 5n: {==}
+    case 6n: {==}
+    case 7n: {==}
+    case 8n++j: K.lt.zero({Nt.Place.of(8n+j, a) == Nt.Place{a, 8n+j} : Nt.Place}, j, h)
+
+def chunk.byte(+i: Nat, +a: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +b: Word(8n), +n: Re.Nums, +m: Mm.Buffers, +buf: Mm.Buffer,
+  hat: {Mm.Buffers.at(m, 1) == Some{buf} : Maybe<&2, Mm.Buffer>}, hw: St.Words(ws, n, m, 1, 0n), hi: {Nat.is_lt(i, 8n) == True{} : Bool},
+  eb: {Nt.Mem.byte(ws, pg, Nt.Place.of(i, a)) == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>}) ->
+  {Maybe.default(&2, Word(8n), List.get(&2, Word(8n), Eight(a, buf), i), Word.zero(8n)) == b : Word(8n)}:
+  +e = mem.byte.eq(ws, pg, a, i, b, n, m, buf, hat, hw,
+    (%place.lt8(i, a, hi) : {Nt.Mem.byte(ws, pg, _) == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>}; eb))
+  Equal.cong(Maybe<&2, Word(8n)>, Word(8n), x => Maybe.default(&2, Word(8n), x, Word.zero(8n)), List.get(&2, Word(8n), Eight(a, buf), i), Some{b}, e)
+
+def chunk.read(k: Nat, +i: Nat, +len: Nat, +tail: Re.Bs(), +a: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +out: Re.Bs(),
+  +n: Re.Nums, +m: Mm.Buffers, +buf: Mm.Buffer, +hat: {Mm.Buffers.at(m, 1) == Some{buf} : Maybe<&2, Mm.Buffer>},
+  +hw: St.Words(ws, n, m, 1, 0n), +bound: Li.Le(Nat.add(i, k), 8n),
+  h: {Nt.Mem.bytes(Nat.add(k, len), i, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>},
+  next: @+j: Nat -> @+rest: Re.Bs() -> {j == Nat.add(i, k) : Nat} -> {Nt.Mem.bytes(len, j, a, ws, pg) == Some{rest} : Maybe<&2, Re.Bs()>} -> {tail == rest : Re.Bs()}) ->
+  {Chunk(k, i, Eight(a, buf), tail) == out : Re.Bs()}:
+  match k:
+    case 0n: next(i, out, Equal.sym(Nat, Nat.add(i, 0n), i, K.add.zero(i)), h)
+    case 1n++p:
+      +end = K.add.succ(i, p)
+      +hi = K.le.lt(i, 8n, K.le.trans(1n+i, 1n+Nat.add(i, p), 8n, K.le.both(i, Nat.add(i, p), K.le.add(i, p)),
+        (%end : Li.Le(_, 8n); bound)))
+      bytes.con.split({Chunk(1n+p, i, Eight(a, buf), tail) == out : Re.Bs()},
+        Nt.Mem.byte(ws, pg, Nt.Place.of(i, a)), Nt.Mem.bytes(Nat.add(p, len), 1n+i, a, ws, pg), out, h,
+        +b => +rest => eb => er => eout =>
+          +head = chunk.byte(i, a, ws, pg, b, n, m, buf, hat, hw, hi, eb)
+          +ih = chunk.read(p, 1n+i, len, tail, a, ws, pg, rest, n, m, buf, hat, hw, (%end : Li.Le(_, 8n); bound), er,
+            +j => +xs => ej => e => next(j, xs, (%Equal.sym(Nat, Nat.add(i, 1n+p), 1n+Nat.add(i, p), end) : {j == _ : Nat}; ej), e))
+          %Equal.sym(Re.Bs(), out, Con{b, rest}, eout) : {Chunk(1n+p, i, Eight(a, buf), tail) == _ : Re.Bs()}
+          K.cong2(Word(8n), Re.Bs(), Re.Bs(), x => r => Con{x, r}, Maybe.default(&2, Word(8n), List.get(&2, Word(8n), Eight(a, buf), i), Word.zero(8n)),
+            b, Chunk(p, 1n+i, Eight(a, buf), tail), rest, head, ih))
+
+def chunk.last(+k: Nat, +a: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +out: Re.Bs(), +n: Re.Nums, +m: Mm.Buffers, +buf: Mm.Buffer,
+  hat: {Mm.Buffers.at(m, 1) == Some{buf} : Maybe<&2, Mm.Buffer>}, hw: St.Words(ws, n, m, 1, 0n), bound: Li.Le(k, 8n),
+  h: {Nt.Mem.bytes(k, 0n, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>}) -> {Chunk(k, 0n, Eight(a, buf), Nil{}) == out : Re.Bs()}:
+  chunk.read(k, 0n, 0n, Nil{}, a, ws, pg, out, n, m, buf, hat, hw, bound,
+    (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : {Nt.Mem.bytes(_, 0n, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>}; h),
+    j => +r => _ => e => K.some.inj(Re.Bs(), Nil{}, r, e))
+
 def take.bytes.eq(len: Nat, +a: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +out: Re.Bs(), +n: Re.Nums, +m: Mm.Buffers, +buf: Mm.Buffer,
   +hat: {Mm.Buffers.at(m, 1) == Some{buf} : Maybe<&2, Mm.Buffer>},
   +hw: St.Words(ws, n, m, 1, 0n),
   hmb: {Nt.Mem.bytes(len, 0n, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>}) ->
   {List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(len, 3n)), St.At(a), buf), len) == out : Re.Bs()}:
-  match len hmb:
-    case 0n h0:
-      K.some.inj(Re.Bs(), Nil{}, out, h0)
-    case 1n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 1n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Some{Nil{}}, out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-        %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0] == _ : Re.Bs()}
-        %Equal.sym(Re.Bs(), r0, Nil{}, Equal.sym(Re.Bs(), Nil{}, r0, K.some.inj(Re.Bs(), Nil{}, r0, er0))) : {[c0] == Con{b0, _} : Re.Bs()}
-        Equal.cong(Word(8n), Re.Bs(), v => [v], c0, b0, ec0))
-    case 2n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 2n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(1n, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 2n) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Some{Nil{}}, r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-          +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-          %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0, c1] == _ : Re.Bs()}
-          %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {[c0, c1] == Con{b0, _} : Re.Bs()}
-          %Equal.sym(Re.Bs(), r1, Nil{}, Equal.sym(Re.Bs(), Nil{}, r1, K.some.inj(Re.Bs(), Nil{}, r1, er1))) : {[c0, c1] == Con{b0, Con{b1, _}} : Re.Bs()}
-          %Equal.sym(Word(8n), c0, b0, ec0) : {[_, c1] == [b0, b1] : Re.Bs()}
-          Equal.cong(Word(8n), Re.Bs(), v => [b0, v], c1, b1, ec1)))
-    case 3n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c2 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 3n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(2n, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 3n) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Nt.Mem.bytes(1n, 2n, a, ws, pg), r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 3n) == out : Re.Bs()},
-            Nt.Mem.byte(ws, pg, Nt.Place{a, 2n}), Some{Nil{}}, r1, er1, +b2 => +r2 => eb2 => er2 => er1eq =>
-            +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-            +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-            +ec2 = K.some.inj(Word(8n), c2, b2, mem.byte.eq(ws, pg, a, 2n, b2, n, m, buf, hat, hw, eb2))
-            %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0, c1, c2] == _ : Re.Bs()}
-            %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {[c0, c1, c2] == Con{b0, _} : Re.Bs()}
-            %Equal.sym(Re.Bs(), r1, Con{b2, r2}, er1eq) : {[c0, c1, c2] == Con{b0, Con{b1, _}} : Re.Bs()}
-            %Equal.sym(Re.Bs(), r2, Nil{}, Equal.sym(Re.Bs(), Nil{}, r2, K.some.inj(Re.Bs(), Nil{}, r2, er2))) : {[c0, c1, c2] == Con{b0, Con{b1, Con{b2, _}}} : Re.Bs()}
-            %Equal.sym(Word(8n), c0, b0, ec0) : {[_, c1, c2] == [b0, b1, b2] : Re.Bs()}
-            %Equal.sym(Word(8n), c1, b1, ec1) : {[b0, _, c2] == [b0, b1, b2] : Re.Bs()}
-            Equal.cong(Word(8n), Re.Bs(), v => [b0, b1, v], c2, b2, ec2))))
-    case 4n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c2 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c3 = Sd.Word.high(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 4n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(3n, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 4n) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Nt.Mem.bytes(2n, 2n, a, ws, pg), r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 4n) == out : Re.Bs()},
-            Nt.Mem.byte(ws, pg, Nt.Place{a, 2n}), Nt.Mem.bytes(1n, 3n, a, ws, pg), r1, er1, +b2 => +r2 => eb2 => er2 => er1eq =>
-            bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(1n, St.At(a), buf), 4n) == out : Re.Bs()},
-              Nt.Mem.byte(ws, pg, Nt.Place{a, 3n}), Some{Nil{}}, r2, er2, +b3 => +r3 => eb3 => er3 => er2eq =>
-              +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-              +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-              +ec2 = K.some.inj(Word(8n), c2, b2, mem.byte.eq(ws, pg, a, 2n, b2, n, m, buf, hat, hw, eb2))
-              +ec3 = K.some.inj(Word(8n), c3, b3, mem.byte.eq(ws, pg, a, 3n, b3, n, m, buf, hat, hw, eb3))
-              %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0, c1, c2, c3] == _ : Re.Bs()}
-              %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {[c0, c1, c2, c3] == Con{b0, _} : Re.Bs()}
-              %Equal.sym(Re.Bs(), r1, Con{b2, r2}, er1eq) : {[c0, c1, c2, c3] == Con{b0, Con{b1, _}} : Re.Bs()}
-              %Equal.sym(Re.Bs(), r2, Con{b3, r3}, er2eq) : {[c0, c1, c2, c3] == Con{b0, Con{b1, Con{b2, _}}} : Re.Bs()}
-              %Equal.sym(Re.Bs(), r3, Nil{}, Equal.sym(Re.Bs(), Nil{}, r3, K.some.inj(Re.Bs(), Nil{}, r3, er3))) : {[c0, c1, c2, c3] == Con{b0, Con{b1, Con{b2, Con{b3, _}}}} : Re.Bs()}
-              %Equal.sym(Word(8n), c0, b0, ec0) : {[_, c1, c2, c3] == [b0, b1, b2, b3] : Re.Bs()}
-              %Equal.sym(Word(8n), c1, b1, ec1) : {[b0, _, c2, c3] == [b0, b1, b2, b3] : Re.Bs()}
-              %Equal.sym(Word(8n), c2, b2, ec2) : {[b0, b1, _, c3] == [b0, b1, b2, b3] : Re.Bs()}
-              Equal.cong(Word(8n), Re.Bs(), v => [b0, b1, b2, v], c3, b3, ec3)))))
-    case 5n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +wh = Mm.Buffer.word(buf, U32.inc(St.At(a)))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c2 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c3 = Sd.Word.high(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c4 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 5n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(4n, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 5n) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Nt.Mem.bytes(3n, 2n, a, ws, pg), r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 5n) == out : Re.Bs()},
-            Nt.Mem.byte(ws, pg, Nt.Place{a, 2n}), Nt.Mem.bytes(2n, 3n, a, ws, pg), r1, er1, +b2 => +r2 => eb2 => er2 => er1eq =>
-            bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 5n) == out : Re.Bs()},
-              Nt.Mem.byte(ws, pg, Nt.Place{a, 3n}), Nt.Mem.bytes(1n, 4n, a, ws, pg), r2, er2, +b3 => +r3 => eb3 => er3 => er2eq =>
-              bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 5n) == out : Re.Bs()},
-                Nt.Mem.byte(ws, pg, Nt.Place{a, 4n}), Some{Nil{}}, r3, er3, +b4 => +r4 => eb4 => er4 => er3eq =>
-                +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-                +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-                +ec2 = K.some.inj(Word(8n), c2, b2, mem.byte.eq(ws, pg, a, 2n, b2, n, m, buf, hat, hw, eb2))
-                +ec3 = K.some.inj(Word(8n), c3, b3, mem.byte.eq(ws, pg, a, 3n, b3, n, m, buf, hat, hw, eb3))
-                +ec4 = K.some.inj(Word(8n), c4, b4, mem.byte.eq(ws, pg, a, 4n, b4, n, m, buf, hat, hw, eb4))
-                %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0, c1, c2, c3, c4] == _ : Re.Bs()}
-                %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {[c0, c1, c2, c3, c4] == Con{b0, _} : Re.Bs()}
-                %Equal.sym(Re.Bs(), r1, Con{b2, r2}, er1eq) : {[c0, c1, c2, c3, c4] == Con{b0, Con{b1, _}} : Re.Bs()}
-                %Equal.sym(Re.Bs(), r2, Con{b3, r3}, er2eq) : {[c0, c1, c2, c3, c4] == Con{b0, Con{b1, Con{b2, _}}} : Re.Bs()}
-                %Equal.sym(Re.Bs(), r3, Con{b4, r4}, er3eq) : {[c0, c1, c2, c3, c4] == Con{b0, Con{b1, Con{b2, Con{b3, _}}}} : Re.Bs()}
-                %Equal.sym(Re.Bs(), r4, Nil{}, Equal.sym(Re.Bs(), Nil{}, r4, K.some.inj(Re.Bs(), Nil{}, r4, er4))) : {[c0, c1, c2, c3, c4] == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, _}}}}} : Re.Bs()}
-                %Equal.sym(Word(8n), c0, b0, ec0) : {[_, c1, c2, c3, c4] == [b0, b1, b2, b3, b4] : Re.Bs()}
-                %Equal.sym(Word(8n), c1, b1, ec1) : {[b0, _, c2, c3, c4] == [b0, b1, b2, b3, b4] : Re.Bs()}
-                %Equal.sym(Word(8n), c2, b2, ec2) : {[b0, b1, _, c3, c4] == [b0, b1, b2, b3, b4] : Re.Bs()}
-                %Equal.sym(Word(8n), c3, b3, ec3) : {[b0, b1, b2, _, c4] == [b0, b1, b2, b3, b4] : Re.Bs()}
-                Equal.cong(Word(8n), Re.Bs(), v => [b0, b1, b2, b3, v], c4, b4, ec4))))))
-    case 6n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +wh = Mm.Buffer.word(buf, U32.inc(St.At(a)))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c2 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c3 = Sd.Word.high(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c4 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      +c5 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 6n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(5n, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 6n) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Nt.Mem.bytes(4n, 2n, a, ws, pg), r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 6n) == out : Re.Bs()},
-            Nt.Mem.byte(ws, pg, Nt.Place{a, 2n}), Nt.Mem.bytes(3n, 3n, a, ws, pg), r1, er1, +b2 => +r2 => eb2 => er2 => er1eq =>
-            bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 6n) == out : Re.Bs()},
-              Nt.Mem.byte(ws, pg, Nt.Place{a, 3n}), Nt.Mem.bytes(2n, 4n, a, ws, pg), r2, er2, +b3 => +r3 => eb3 => er3 => er2eq =>
-              bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 6n) == out : Re.Bs()},
-                Nt.Mem.byte(ws, pg, Nt.Place{a, 4n}), Nt.Mem.bytes(1n, 5n, a, ws, pg), r3, er3, +b4 => +r4 => eb4 => er4 => er3eq =>
-                bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 6n) == out : Re.Bs()},
-                  Nt.Mem.byte(ws, pg, Nt.Place{a, 5n}), Some{Nil{}}, r4, er4, +b5 => +r5 => eb5 => er5 => er4eq =>
-                  +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-                  +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-                  +ec2 = K.some.inj(Word(8n), c2, b2, mem.byte.eq(ws, pg, a, 2n, b2, n, m, buf, hat, hw, eb2))
-                  +ec3 = K.some.inj(Word(8n), c3, b3, mem.byte.eq(ws, pg, a, 3n, b3, n, m, buf, hat, hw, eb3))
-                  +ec4 = K.some.inj(Word(8n), c4, b4, mem.byte.eq(ws, pg, a, 4n, b4, n, m, buf, hat, hw, eb4))
-                  +ec5 = K.some.inj(Word(8n), c5, b5, mem.byte.eq(ws, pg, a, 5n, b5, n, m, buf, hat, hw, eb5))
-                  %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0, c1, c2, c3, c4, c5] == _ : Re.Bs()}
-                  %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {[c0, c1, c2, c3, c4, c5] == Con{b0, _} : Re.Bs()}
-                  %Equal.sym(Re.Bs(), r1, Con{b2, r2}, er1eq) : {[c0, c1, c2, c3, c4, c5] == Con{b0, Con{b1, _}} : Re.Bs()}
-                  %Equal.sym(Re.Bs(), r2, Con{b3, r3}, er2eq) : {[c0, c1, c2, c3, c4, c5] == Con{b0, Con{b1, Con{b2, _}}} : Re.Bs()}
-                  %Equal.sym(Re.Bs(), r3, Con{b4, r4}, er3eq) : {[c0, c1, c2, c3, c4, c5] == Con{b0, Con{b1, Con{b2, Con{b3, _}}}} : Re.Bs()}
-                  %Equal.sym(Re.Bs(), r4, Con{b5, r5}, er4eq) : {[c0, c1, c2, c3, c4, c5] == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, _}}}}} : Re.Bs()}
-                  %Equal.sym(Re.Bs(), r5, Nil{}, Equal.sym(Re.Bs(), Nil{}, r5, K.some.inj(Re.Bs(), Nil{}, r5, er5))) : {[c0, c1, c2, c3, c4, c5] == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, _}}}}}} : Re.Bs()}
-                  %Equal.sym(Word(8n), c0, b0, ec0) : {[_, c1, c2, c3, c4, c5] == [b0, b1, b2, b3, b4, b5] : Re.Bs()}
-                  %Equal.sym(Word(8n), c1, b1, ec1) : {[b0, _, c2, c3, c4, c5] == [b0, b1, b2, b3, b4, b5] : Re.Bs()}
-                  %Equal.sym(Word(8n), c2, b2, ec2) : {[b0, b1, _, c3, c4, c5] == [b0, b1, b2, b3, b4, b5] : Re.Bs()}
-                  %Equal.sym(Word(8n), c3, b3, ec3) : {[b0, b1, b2, _, c4, c5] == [b0, b1, b2, b3, b4, b5] : Re.Bs()}
-                  %Equal.sym(Word(8n), c4, b4, ec4) : {[b0, b1, b2, b3, _, c5] == [b0, b1, b2, b3, b4, b5] : Re.Bs()}
-                  Equal.cong(Word(8n), Re.Bs(), v => [b0, b1, b2, b3, b4, v], c5, b5, ec5)))))))
-    case 7n h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +wh = Mm.Buffer.word(buf, U32.inc(St.At(a)))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c2 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c3 = Sd.Word.high(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c4 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      +c5 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      +c6 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wh))
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(6n, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Nt.Mem.bytes(5n, 2n, a, ws, pg), r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-            Nt.Mem.byte(ws, pg, Nt.Place{a, 2n}), Nt.Mem.bytes(4n, 3n, a, ws, pg), r1, er1, +b2 => +r2 => eb2 => er2 => er1eq =>
-            bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-              Nt.Mem.byte(ws, pg, Nt.Place{a, 3n}), Nt.Mem.bytes(3n, 4n, a, ws, pg), r2, er2, +b3 => +r3 => eb3 => er3 => er2eq =>
-              bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-                Nt.Mem.byte(ws, pg, Nt.Place{a, 4n}), Nt.Mem.bytes(2n, 5n, a, ws, pg), r3, er3, +b4 => +r4 => eb4 => er4 => er3eq =>
-                bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-                  Nt.Mem.byte(ws, pg, Nt.Place{a, 5n}), Nt.Mem.bytes(1n, 6n, a, ws, pg), r4, er4, +b5 => +r5 => eb5 => er5 => er4eq =>
-                  bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(2n, St.At(a), buf), 7n) == out : Re.Bs()},
-                    Nt.Mem.byte(ws, pg, Nt.Place{a, 6n}), Some{Nil{}}, r5, er5, +b6 => +r6 => eb6 => er6 => er5eq =>
-                    +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-                    +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-                    +ec2 = K.some.inj(Word(8n), c2, b2, mem.byte.eq(ws, pg, a, 2n, b2, n, m, buf, hat, hw, eb2))
-                    +ec3 = K.some.inj(Word(8n), c3, b3, mem.byte.eq(ws, pg, a, 3n, b3, n, m, buf, hat, hw, eb3))
-                    +ec4 = K.some.inj(Word(8n), c4, b4, mem.byte.eq(ws, pg, a, 4n, b4, n, m, buf, hat, hw, eb4))
-                    +ec5 = K.some.inj(Word(8n), c5, b5, mem.byte.eq(ws, pg, a, 5n, b5, n, m, buf, hat, hw, eb5))
-                    +ec6 = K.some.inj(Word(8n), c6, b6, mem.byte.eq(ws, pg, a, 6n, b6, n, m, buf, hat, hw, eb6))
-                    %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {[c0, c1, c2, c3, c4, c5, c6] == _ : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, _} : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r1, Con{b2, r2}, er1eq) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, Con{b1, _}} : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r2, Con{b3, r3}, er2eq) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, Con{b1, Con{b2, _}}} : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r3, Con{b4, r4}, er3eq) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, Con{b1, Con{b2, Con{b3, _}}}} : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r4, Con{b5, r5}, er4eq) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, _}}}}} : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r5, Con{b6, r6}, er5eq) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, _}}}}}} : Re.Bs()}
-                    %Equal.sym(Re.Bs(), r6, Nil{}, Equal.sym(Re.Bs(), Nil{}, r6, K.some.inj(Re.Bs(), Nil{}, r6, er6))) : {[c0, c1, c2, c3, c4, c5, c6] == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, _}}}}}}} : Re.Bs()}
-                    %Equal.sym(Word(8n), c0, b0, ec0) : {[_, c1, c2, c3, c4, c5, c6] == [b0, b1, b2, b3, b4, b5, b6] : Re.Bs()}
-                    %Equal.sym(Word(8n), c1, b1, ec1) : {[b0, _, c2, c3, c4, c5, c6] == [b0, b1, b2, b3, b4, b5, b6] : Re.Bs()}
-                    %Equal.sym(Word(8n), c2, b2, ec2) : {[b0, b1, _, c3, c4, c5, c6] == [b0, b1, b2, b3, b4, b5, b6] : Re.Bs()}
-                    %Equal.sym(Word(8n), c3, b3, ec3) : {[b0, b1, b2, _, c4, c5, c6] == [b0, b1, b2, b3, b4, b5, b6] : Re.Bs()}
-                    %Equal.sym(Word(8n), c4, b4, ec4) : {[b0, b1, b2, b3, _, c5, c6] == [b0, b1, b2, b3, b4, b5, b6] : Re.Bs()}
-                    %Equal.sym(Word(8n), c5, b5, ec5) : {[b0, b1, b2, b3, b4, _, c6] == [b0, b1, b2, b3, b4, b5, b6] : Re.Bs()}
-                    Equal.cong(Word(8n), Re.Bs(), v => [b0, b1, b2, b3, b4, b5, v], c6, b6, ec6))))))))
-    case 8n++p h0:
-      +wl = Mm.Buffer.word(buf, St.At(a))
-      +wh = Mm.Buffer.word(buf, U32.inc(St.At(a)))
-      +c0 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c1 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wl))
-      +c2 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c3 = Sd.Word.high(8n, 8n, Sd.Word.high(16n, 16n, wl))
-      +c4 = Sd.Word.low(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      +c5 = Sd.Word.high(8n, 8n, Sd.Word.low(16n, 16n, wh))
-      +c6 = Sd.Word.low(8n, 8n, Sd.Word.high(16n, 16n, wh))
-      +c7 = Sd.Word.high(8n, 8n, Sd.Word.high(16n, 16n, wh))
-      +tl = Sv.Spirv.bytes(Q.halved(2n, Nat.add(p, 3n)), U32.inc(U32.inc(St.At(a))), buf)
-      bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-        Nt.Mem.byte(ws, pg, Nt.Place{a, 0n}), Nt.Mem.bytes(7n+p, 1n, a, ws, pg), out, h0, +b0 => +r0 => eb0 => er0 => eout =>
-        bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-          Nt.Mem.byte(ws, pg, Nt.Place{a, 1n}), Nt.Mem.bytes(6n+p, 2n, a, ws, pg), r0, er0, +b1 => +r1 => eb1 => er1 => er0eq =>
-          bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-            Nt.Mem.byte(ws, pg, Nt.Place{a, 2n}), Nt.Mem.bytes(5n+p, 3n, a, ws, pg), r1, er1, +b2 => +r2 => eb2 => er2 => er1eq =>
-            bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-              Nt.Mem.byte(ws, pg, Nt.Place{a, 3n}), Nt.Mem.bytes(4n+p, 4n, a, ws, pg), r2, er2, +b3 => +r3 => eb3 => er3 => er2eq =>
-              bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-                Nt.Mem.byte(ws, pg, Nt.Place{a, 4n}), Nt.Mem.bytes(3n+p, 5n, a, ws, pg), r3, er3, +b4 => +r4 => eb4 => er4 => er3eq =>
-                bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-                  Nt.Mem.byte(ws, pg, Nt.Place{a, 5n}), Nt.Mem.bytes(2n+p, 6n, a, ws, pg), r4, er4, +b5 => +r5 => eb5 => er5 => er4eq =>
-                  bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-                    Nt.Mem.byte(ws, pg, Nt.Place{a, 6n}), Nt.Mem.bytes(1n+p, 7n, a, ws, pg), r5, er5, +b6 => +r6 => eb6 => er6 => er5eq =>
-                    bytes.con.split({List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(8n+p, 3n)), St.At(a), buf), 8n+p) == out : Re.Bs()},
-                      Nt.Mem.byte(ws, pg, Nt.Place{a, 7n}), Nt.Mem.bytes(p, 8n, a, ws, pg), r6, er6, +b7 => +r7 => eb7 => er7 => er6eq =>
-                      +ec0 = K.some.inj(Word(8n), c0, b0, mem.byte.eq(ws, pg, a, 0n, b0, n, m, buf, hat, hw, eb0))
-                      +ec1 = K.some.inj(Word(8n), c1, b1, mem.byte.eq(ws, pg, a, 1n, b1, n, m, buf, hat, hw, eb1))
-                      +ec2 = K.some.inj(Word(8n), c2, b2, mem.byte.eq(ws, pg, a, 2n, b2, n, m, buf, hat, hw, eb2))
-                      +ec3 = K.some.inj(Word(8n), c3, b3, mem.byte.eq(ws, pg, a, 3n, b3, n, m, buf, hat, hw, eb3))
-                      +ec4 = K.some.inj(Word(8n), c4, b4, mem.byte.eq(ws, pg, a, 4n, b4, n, m, buf, hat, hw, eb4))
-                      +ec5 = K.some.inj(Word(8n), c5, b5, mem.byte.eq(ws, pg, a, 5n, b5, n, m, buf, hat, hw, eb5))
-                      +ec6 = K.some.inj(Word(8n), c6, b6, mem.byte.eq(ws, pg, a, 6n, b6, n, m, buf, hat, hw, eb6))
-                      +ec7 = K.some.inj(Word(8n), c7, b7, mem.byte.eq(ws, pg, a, 7n, b7, n, m, buf, hat, hw, eb7))
-                      +er7s : {Nt.Mem.bytes(p, 0n, 1n+a, ws, pg) == Some{r7} : Maybe<&2, Re.Bs()>} =
-                        Equal.trans(Maybe<&2, Re.Bs()>, Nt.Mem.bytes(p, 0n, 1n+a, ws, pg), Nt.Mem.bytes(p, 8n, a, ws, pg), Some{r7},
-                          Equal.sym(Maybe<&2, Re.Bs()>, Nt.Mem.bytes(p, 8n, a, ws, pg), Nt.Mem.bytes(p, 0n, 1n+a, ws, pg), mem.bytes.shift(p, 0n, a, ws, pg)), er7)
-                      +ih = take.bytes.eq(p, 1n+a, ws, pg, r7, n, m, buf, hat, hw, er7s)
-                      +etl : {List.take(&2, Word(8n), tl, p) == r7 : Re.Bs()} =
-                        (%Equal.sym(U32, U32.inc(U32.inc(St.At(a))), St.At(1n+a), at.inc2(a)) : {List.take(&2, Word(8n), Sv.Spirv.bytes(Q.halved(2n, Nat.add(p, 3n)), _, buf), p) == r7 : Re.Bs()}; ih)
-                      %Equal.sym(Re.Bs(), out, Con{b0, r0}, eout) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == _ : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r0, Con{b1, r1}, er0eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, _} : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r1, Con{b2, r2}, er1eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, _}} : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r2, Con{b3, r3}, er2eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, _}}} : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r3, Con{b4, r4}, er3eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, _}}}} : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r4, Con{b5, r5}, er4eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, _}}}}} : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r5, Con{b6, r6}, er5eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, _}}}}}} : Re.Bs()}
-                      %Equal.sym(Re.Bs(), r6, Con{b7, r7}, er6eq) : {Con{c0, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, _}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c0, b0, ec0) : {Con{_, Con{c1, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c1, b1, ec1) : {Con{b0, Con{_, Con{c2, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c2, b2, ec2) : {Con{b0, Con{b1, Con{_, Con{c3, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c3, b3, ec3) : {Con{b0, Con{b1, Con{b2, Con{_, Con{c4, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c4, b4, ec4) : {Con{b0, Con{b1, Con{b2, Con{b3, Con{_, Con{c5, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c5, b5, ec5) : {Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{_, Con{c6, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c6, b6, ec6) : {Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{_, Con{c7, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      %Equal.sym(Word(8n), c7, b7, ec7) : {Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{_, List.take(&2, Word(8n), tl, p)}}}}}}}} == Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r7}}}}}}}} : Re.Bs()}
-                      Equal.cong(Re.Bs(), Re.Bs(), r => Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, r}}}}}}}}, List.take(&2, Word(8n), tl, p), r7, etl)))))))))
+  match len:
+    case 0n: K.some.inj(Re.Bs(), Nil{}, out, hmb)
+    case 1n: chunk.last(1n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 2n: chunk.last(2n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 3n: chunk.last(3n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 4n: chunk.last(4n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 5n: chunk.last(5n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 6n: chunk.last(6n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 7n: chunk.last(7n, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb)
+    case 8n++p:
+      +count = Q.halved(2n, Nat.add(p, 3n))
+      +tail = List.take(&2, Word(8n), Sv.Spirv.bytes(count, U32.inc(U32.inc(St.At(a))), buf), p)
+      chunk.read(8n, 0n, p, tail, a, ws, pg, out, n, m, buf, hat, hw, {==}, hmb,
+        +j => +r => ej => e =>
+          +shift = mem.bytes.shift(p, 0n, a, ws, pg)
+          +next = Equal.trans(Maybe<&2, Re.Bs()>, Nt.Mem.bytes(p, 0n, 1n+a, ws, pg), Nt.Mem.bytes(p, 8n, a, ws, pg), Some{r},
+            Equal.sym(Maybe<&2, Re.Bs()>, Nt.Mem.bytes(p, 8n, a, ws, pg), Nt.Mem.bytes(p, 0n, 1n+a, ws, pg), shift),
+            (%ej : {Nt.Mem.bytes(p, _, a, ws, pg) == Some{r} : Maybe<&2, Re.Bs()>}; e))
+          %Equal.sym(U32, U32.inc(U32.inc(St.At(a))), St.At(1n+a), at.inc2(a)) : {List.take(&2, Word(8n), Sv.Spirv.bytes(count, _, buf), p) == r : Re.Bs()}
+          take.bytes.eq(p, 1n+a, ws, pg, r, n, m, buf, hat, hw, next))
 
 def mem.read.split.has(-R: Type, ok: Bool, +ws: List<&2, Nt.Wd>, +pg: Nat, +a: Nat, +len: Nat, +out: Re.Bs(),
   eok: {Nt.Mem.has_bytes(a, len, pg) == ok : Bool},
@@ -1638,49 +1390,12 @@ def mem.read.split(-R: Type, +ws: List<&2, Nt.Wd>, +pg: Nat, w: Nt.Wd, +out: Re.
   h: {Nt.Mem.read(ws, pg, w) == Some{out} : Maybe<&2, Re.Bs()>},
   go: @+a: Nat -> @+len: Nat -> @+eg0: {w == Nt.Wd.slot{a, len} : Nt.Wd} -> {Nt.Mem.has_bytes(a, len, pg) == True{} : Bool} ->
     {Nt.Mem.bytes(len, 0n, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>} -> R) -> R:
-  match w h go:
-    case Nt.Wd.slot{+a, +len} h0 g0:
-      mem.read.split.has(R, Nt.Mem.has_bytes(a, len, pg), ws, pg, a, len, out, {==}, h0, g0)
-    case Nt.Wd.ptr{_, _, _, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.ctor{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.odd{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.lab{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.rfl{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.opq{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.nil{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.nat{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.word{_, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.u32{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.fun{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.exp{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.none{} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.hdr{_, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.fwd{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.adr{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.num{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.arr{_, _, _, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.flat{_, _} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
-    case Nt.Wd.raw{_} h0 _:
-      K.none.some(Re.Bs(), R, out, h0)
+  Nv.wd.at.f(19n, Maybe<&2, Re.Bs()>, w, x => Nt.Mem.read(ws, pg, x), x => None{},
+    x => r => {r == Some{out} : Maybe<&2, Re.Bs()>} ->
+      (@+a: Nat -> @+len: Nat -> @+eg: {x == Nt.Wd.slot{a, len} : Nt.Wd} -> {Nt.Mem.has_bytes(a, len, pg) == True{} : Bool} ->
+        {Nt.Mem.bytes(len, 0n, a, ws, pg) == Some{out} : Maybe<&2, Re.Bs()>} -> R) -> R,
+    x => bad => _ => K.none.some(Re.Bs(), R, out, bad), {==},
+    +a => +len => h0 => g => mem.read.split.has(R, Nt.Mem.has_bytes(a, len, pg), ws, pg, a, len, out, {==}, h0, g))(h, go)
 
 def buf1.of.size(mb: Maybe<&2, Mm.Buffer>, +sz: U32,
   h: {Maybe.map(&2, Mm.Buffer, U32, b => Mm.Buffer.size(b), mb) == Some{sz} : Maybe<&2, U32>}) ->
@@ -1786,79 +1501,6 @@ def input.empty.put(+m5: Mm.Buffers, +b1: Mm.Buffer,
   %Equal.sym(Bool, Sv.Spirv.has(b1, 0, 0), True{}, hhas0) :
     {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{Mm.Buffers.with(cs, 1, b1)}, None{}) == Some{cs} : Maybe<&2, Mm.Buffers>}
   Equal.cong(Mm.Buffers, Maybe<&2, Mm.Buffers>, r => Some{r}, Mm.Buffers.with(cs, 1, b1), cs, buffers.with.same(cs, 1, b1, hat1_cs))
-
-# Waking while preserving BOTH control word 4 (ans) and word 5 (0)
-# ----------------------------------------------------------------
-
-def Woke45(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
-    Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Nat>, ts =>
-      K.P2(L.Le(k, 1n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two),
-        K.P2(Ov.Reads(m2, 0, 4, ans), K.P2(Ov.Reads(m2, 0, 5, 0),
-          Aw.Up(Md.Steps(k, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}))))))>>>>>>
-
-def idle45.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +a: U32, +n: U32, +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Md.Step(c, most) == Md.Serve(0, m5, a, n, Md.Rest{ts, gs, xs, qs}, most) : Md.Cfg},
-  k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  +t = Sv.Spirv.turn(ts)
-  +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l))
-  +m_r = Md.Ready(m5, t)
-  +lr = Ov.ready(m5, t, g5)
-  +lall = Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, m_r, l, lr)
-  +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l, {==}, one)
-  +r4c5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 4, ans, l, {==}, r4c)
-  +r5_5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 5, 0, l, {==}, r5)
-  +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l, {==}), r4)
-  (1n, (m_r, (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts),
-    ({==}, (lall, (Sp.calm.ready(m5, t, two, g5, one5, r4_5),
-      (Ov.after(m5, t, 4, ans, g5, {==}, {==}, r4c5),
-       (Ov.after(m5, t, 5, 0, g5, {==}, {==}, r5_5),
-        (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e,
-          Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k)), Na.bits.le(t)))))))))))))
-
-def idle45.in(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +a: U32, +n: U32, +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two),
-  h: Ac.Served(c, m, pc, fp, alt, sp, acc, Md.Rest{ts, gs, xs, qs}, most, 0, a, n)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  (+m5, (e, (k, l))) = h
-  idle45.of(c, m, pc, fp, alt, sp, two, acc, ans, ts, gs, xs, qs, most, a, n, g, nz, one, r4c, r5, r4, m5, e, k, l)
-
-def idle45.at(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two),
-  l: Lv.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}),
-  h3: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)>, h4: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)>) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  (+a, i) = h3
-  (+n, j) = h4
-  idle45.in(c, m, pc, fp, alt, sp, two, acc, ans, ts, gs, xs, qs, most, a, n, g, nz, one, r4c, r5, r4,
-    Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}, most, 0, a, n, g, l, st, i, j))
-
-def wake45.of(up: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +g: Lo.Big(m), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 3, 4, two), nz: Ov.Yes(U32.is_ne(fp, 0)),
-  l: Lv.Live(c, T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}),
-  h: Bool.pick(Data, up, L.Le(1n+U32.to_nat(left), b), Unit)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  match up:
-    case True{}:
-      (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, ((g, (st, (one, r4))), (r4c, (r5, (l, h))))))))))))
-    case False{}:
-      idle45.at(c, m, pc, fp, alt, sp, two, acc, ans, left, b, ts, gs, xs, qs, most, g, nz, st, one, r4c, r5, r4, l, Aw.word(m, 3, g, {==}), Aw.word(m, 4, g, {==}))
-
-def wake45(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  k: Aw.Calm(m, two), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0), nz: Ov.Yes(U32.is_ne(fp, 0)),
-  h: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
-  Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most):
-  (g, (st, (one, r4))) = k
-  (+up, (+left, (+b, (+ts, (l, h5))))) = h
-  wake45.of(up, c, m, pc, fp, alt, sp, two, acc, ans, left, b, ts, gs, xs, qs, most, g, st, one, r4c, r5, r4, nz, l, h5)
 
 # Turn outcomes and abstract runtime call results
 # -----------------------------------------------
@@ -2000,7 +1642,7 @@ def re.is.hi(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Whole(n, w, lo, h
 
 def with.wake45(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  h: Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most),
+  h: Hs.Woke45(c, m, pc, fp, alt, sp, two, acc, ans, gs, xs, qs, most),
   go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Nat> ->
     L.Le(k1, 1n) -> @+lw: Lo.Lows(ws, m, m2) -> Aw.Calm(m2, two) -> Ov.Reads(m2, 0, 4, ans) -> @+r5_2: Ov.Reads(m2, 0, 5, 0) ->
     Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}) -> R) -> R:
@@ -2370,7 +2012,7 @@ def turn.move.ans.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
   +fp = Fr.Fp(0n, top, bank)
   +alt = Fr.Alt(0n, top, bank)
   with.wake45(R, c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, U32.from_nat(len), gs, xs, qs, most,
-    wake45(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, U32.from_nat(len), gs, xs, qs, most, hcalm, r4c, r5, fp0.nz(m, top, bank, hroom), hat),
+    Hs.wake45(c, m, pc, U32.from_nat(fp), U32.from_nat(alt), 0, two, acc, U32.from_nat(len), gs, xs, qs, most, hcalm, r4c, r5, fp0.nz(m, top, bank, hroom), hat),
     +k1 => +m2 => +ws => +left => +b => +ts => hk1 => +lw => hcalm2 => r4c2 => +r5_2 => hup =>
       +s3_1 = Bl.same3.low(ws, m, m2, lw)
       +hinv2 = Sp.inv.low(n, top, two, s, Nil{}, Nil{}, bank, ws, m, m2, lw, hgs, K.le.of_zero(top), {==}, hcalm2, hinv)
