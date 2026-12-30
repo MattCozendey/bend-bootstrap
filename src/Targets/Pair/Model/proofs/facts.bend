@@ -98,6 +98,21 @@ def collects(qs: List<&2, H.Request>, +k: Nat) -> Bool:
     case Con{q, rest}:
       Bool.or(S.Request.is_collect(q, k), collects(rest, k))
 
+def stops(qs: List<&2, H.Request>, +k: Nat) -> Bool:
+  match qs:
+    case Nil{}:
+      False{}
+    case Con{q, rest}:
+      Bool.or(S.Request.is_stop(q, k), stops(rest, k))
+
+# the owner of private bytes is never stopped
+def owner_stops(+qs: List<&2, H.Request>, o: Maybe<&2, Nat>) -> Bool:
+  match o:
+    case Some{+k}:
+      stops(qs, k)
+    case None{}:
+      False{}
+
 # What the lemmas need from an adapter and a session
 # --------------------------------------------------
 
