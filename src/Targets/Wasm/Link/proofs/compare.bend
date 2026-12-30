@@ -32,14 +32,14 @@ import ../../../shared/proofs/fit.bend as Fit
 
 def wd.some(+idx: Nat, y: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Bool>, -b: Bool, -G: Nt.Wd -> Type,
   e: {f(y) == Some{b} : Maybe<&2, Bool>},
-  em: {Nv.wd.mask_f(idx, Maybe<&2, Bool>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Bool>, _ => None{}) : Nt.Wd -> Maybe<&2, Bool>},
+  em: {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f(idx, Maybe<&2, Bool>, f, _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type},
   hit: Nv.Wd.HitF(idx, Maybe<&2, Bool>, f, u => r => {r == Some{b} : Maybe<&2, Bool>} -> G(u))) -> G(y):
   Nv.wd.at.f(idx, Maybe<&2, Bool>, y, f, _ => None{}, u => r => {r == Some{b} : Maybe<&2, Bool>} -> G(u),
     u => h => K.none.some(Bool, G(u), b, h), em, hit)(e)
 
 def wd.some2(+i0: Nat, +i1: Nat, y: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Bool>, -b: Bool, -G: Nt.Wd -> Type,
   e: {f(y) == Some{b} : Maybe<&2, Bool>},
-  em: {Nv.wd.mask_f2(i0, i1, Maybe<&2, Bool>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Bool>, _ => None{}) : Nt.Wd -> Maybe<&2, Bool>},
+  em: {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f2(i0, i1, Maybe<&2, Bool>, f, _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type},
   h0: Nv.Wd.HitF(i0, Maybe<&2, Bool>, f, u => r => {r == Some{b} : Maybe<&2, Bool>} -> G(u)),
   h1: Nv.Wd.HitF(i1, Maybe<&2, Bool>, f, u => r => {r == Some{b} : Maybe<&2, Bool>} -> G(u))) -> G(y):
   Nv.wd.at.f2(i0, i1, Maybe<&2, Bool>, y, f, _ => None{}, u => r => {r == Some{b} : Maybe<&2, Bool>} -> G(u),

@@ -10,6 +10,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vb
 import ../../../Program/impl.bend as Pg
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/view_pick.bend as P
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -228,53 +229,34 @@ def bit.view(m: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>) -> {None{} == Bit.of
     case None{}: {==}
 
 # Shared Fl.Val eliminator for term/read equalities (9 dead arms -> one {==})
-def val.dead.def(-A: Data) -> Fl.Val -> PairM<A>:
-  \{Fl.Val.lab: +k => PairM{None{}, None{}};
-  \{Fl.Val.rfl: PairM{None{}, None{}};
-  \{Fl.Val.opq: PairM{None{}, None{}};
-  \{Fl.Val.tup: \{Bk.Quan.Q0: +a => +b => PairM{None{}, None{}};
-    \{Bk.Quan.Q1: +a => +b => PairM{None{}, None{}};
-    \{Bk.Quan.Q2: +a => +b => PairM{None{}, None{}}; \{}}}};
-  \{Fl.Val.ctor: +k => +ws => PairM{None{}, None{}};
-  \{Fl.Val.nat: +n => PairM{None{}, None{}};
-  \{Fl.Val.u32: +w => PairM{None{}, None{}};
-  \{Fl.Val.word: +n => +w => PairM{None{}, None{}};
-  \{Fl.Val.odd: +k => PairM{None{}, None{}};
-  \{Fl.Val.fun: +fn => +vs => PairM{None{}, None{}};
-  \{Fl.Val.exp: +fn => +vs => PairM{None{}, None{}};
-  \{Fl.Val.nil: PairM{None{}, None{}};
-  \{Fl.Val.con: +a => +b => PairM{None{}, None{}}; \{}}}}}}}}}}}}}}
-
-def val.dead.mask(-A: Data, f: Fl.Val -> PairM<A>) -> Fl.Val -> PairM<A>:
-  \{Fl.Val.lab: +k => PairM{None{}, None{}};
-  \{Fl.Val.rfl: f(Fl.Val.rfl{});
-  \{Fl.Val.opq: f(Fl.Val.opq{});
-  \{Fl.Val.tup: \{Bk.Quan.Q0: +a => +b => f(Fl.Val.tup{Bk.Quan.Q0{}, a, b});
-    \{Bk.Quan.Q1: +a => +b => PairM{None{}, None{}};
-    \{Bk.Quan.Q2: +a => +b => f(Fl.Val.tup{Bk.Quan.Q2{}, a, b}); \{}}}};
-  \{Fl.Val.ctor: +k => +ws => PairM{None{}, None{}};
-  \{Fl.Val.nat: +n => PairM{None{}, None{}};
-  \{Fl.Val.u32: +w => PairM{None{}, None{}};
-  \{Fl.Val.word: +n => +w => PairM{None{}, None{}};
-  \{Fl.Val.odd: +k => f(Fl.Val.odd{k});
-  \{Fl.Val.fun: +fn => +vs => f(Fl.Val.fun{fn, vs});
-  \{Fl.Val.exp: +fn => +vs => f(Fl.Val.exp{fn, vs});
-  \{Fl.Val.nil: f(Fl.Val.nil{});
-  \{Fl.Val.con: +a => +b => f(Fl.Val.con{a, b}); \{}}}}}}}}}}}}}}
+def val.dead.sees(-A: Data, -f: Fl.Val -> PairM<A>) -> Fl.Val -> PairM<A> -> Type:
+  P.cases(Fl.Val -> PairM<A> -> Type,
+    \{Fl.Val.lab: k => P.Mark(PairM<A>, PairM{None{}, None{}});
+    \{Fl.Val.rfl: P.Mark(PairM<A>, f(Fl.Val.rfl{}));
+    \{Fl.Val.opq: P.Mark(PairM<A>, f(Fl.Val.opq{}));
+    \{Fl.Val.tup: \{Bk.Quan.Q0: a => b => P.Mark(PairM<A>, f(Fl.Val.tup{Bk.Quan.Q0{}, a, b}));
+      \{Bk.Quan.Q1: a => b => P.Mark(PairM<A>, PairM{None{}, None{}});
+      \{Bk.Quan.Q2: a => b => P.Mark(PairM<A>, f(Fl.Val.tup{Bk.Quan.Q2{}, a, b})); \{}}}};
+    \{Fl.Val.ctor: k => ws => P.Mark(PairM<A>, PairM{None{}, None{}});
+    \{Fl.Val.nat: n => P.Mark(PairM<A>, PairM{None{}, None{}});
+    \{Fl.Val.u32: w => P.Mark(PairM<A>, PairM{None{}, None{}});
+    \{Fl.Val.word: n => w => P.Mark(PairM<A>, PairM{None{}, None{}});
+    \{Fl.Val.odd: k => P.Mark(PairM<A>, f(Fl.Val.odd{k}));
+    \{Fl.Val.fun: fn => vs => P.Mark(PairM<A>, f(Fl.Val.fun{fn, vs}));
+    \{Fl.Val.exp: fn => vs => P.Mark(PairM<A>, f(Fl.Val.exp{fn, vs}));
+    \{Fl.Val.nil: P.Mark(PairM<A>, f(Fl.Val.nil{}));
+    \{Fl.Val.con: a => b => P.Mark(PairM<A>, f(Fl.Val.con{a, b})); \{}}}}}}}}}}}}}})
 
 def val.dead.eq(-A: Data, -v: Fl.Val, -f: Fl.Val -> PairM<A>,
-  e: {val.dead.mask(A, f) == val.dead.def(A) : Fl.Val -> PairM<A>},
-  ef: {val.dead.mask(A, f)(v) == f(v) : PairM<A>},
-  ed: {val.dead.def(A)(v) == PairM{None{}, None{}} : PairM<A>}) -> PairM.eq(A, f(v)):
-  eq1 = Equal.trans(PairM<A>, f(v), val.dead.mask(A, f)(v), PairM{None{}, None{}},
-    Equal.sym(PairM<A>, val.dead.mask(A, f)(v), f(v), ef),
-    Equal.trans(PairM<A>, val.dead.mask(A, f)(v), val.dead.def(A)(v), PairM{None{}, None{}},
-      Equal.cong(Fl.Val -> PairM<A>, PairM<A>, g => g(v), val.dead.mask(A, f), val.dead.def(A), e), ed))
+  e: {val.dead.sees(A, f) == val.dead.sees(A, _ => PairM{None{}, None{}}) : Fl.Val -> PairM<A> -> Type},
+  ef: val.dead.sees(A, f)(v, PairM{None{}, None{}}) -> {f(v) == PairM{None{}, None{}} : PairM<A>},
+  ed: val.dead.sees(A, _ => PairM{None{}, None{}})(v, PairM{None{}, None{}})) -> PairM.eq(A, f(v)):
+  eq1 = ef(P.point(Fl.Val, PairM<A>, v, val.dead.sees(A, f), val.dead.sees(A, _ => PairM{None{}, None{}}), e, PairM{None{}, None{}}, ed))
   %Equal.sym(PairM<A>, f(v), PairM{None{}, None{}}, eq1) : PairM.eq(A, _)
   {==}
 
 def val.read.elim(-A: Data, v: Fl.Val, -f: Fl.Val -> PairM<A>,
-  e: {val.dead.mask(A, f) == val.dead.def(A) : Fl.Val -> PairM<A>},
+  e: {val.dead.sees(A, f) == val.dead.sees(A, _ => PairM{None{}, None{}}) : Fl.Val -> PairM<A> -> Type},
   hlab: @+k: List<&2, Word(8n)> -> PairM.eq(A, f(Fl.Val.lab{k})),
   htup: @+a: Fl.Val -> @+b: Fl.Val -> {v == Fl.Val.tup{Bk.Quan.Q1{}, a, b} : Fl.Val} -> PairM.eq(A, f(Fl.Val.tup{Bk.Quan.Q1{}, a, b})),
   hctor: @+k: List<&2, Word(8n)> -> @+ws: Fl.Val -> {v == Fl.Val.ctor{k, ws} : Fl.Val} -> PairM.eq(A, f(Fl.Val.ctor{k, ws})),
@@ -292,15 +274,15 @@ def val.read.elim(-A: Data, v: Fl.Val, -f: Fl.Val -> PairM<A>,
     case Fl.Val.u32{U32{+w0}} _ _: hu32(w0)
     case Fl.Val.word{0n, +w0} _ _: hword0(w0)
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}} _ _: hwordS(n0, c0, w0)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0} _ _: val.dead.eq(A, Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, f, e, {==}, {==})
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0} _ _: val.dead.eq(A, Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, f, e, {==}, {==})
-    case Fl.Val.rfl{} _ _: val.dead.eq(A, Fl.Val.rfl{}, f, e, {==}, {==})
-    case Fl.Val.opq{} _ _: val.dead.eq(A, Fl.Val.opq{}, f, e, {==}, {==})
-    case Fl.Val.odd{+k0} _ _: val.dead.eq(A, Fl.Val.odd{k0}, f, e, {==}, {==})
-    case Fl.Val.fun{+fn0, +vs0} _ _: val.dead.eq(A, Fl.Val.fun{fn0, vs0}, f, e, {==}, {==})
-    case Fl.Val.exp{+fn0, +vs0} _ _: val.dead.eq(A, Fl.Val.exp{fn0, vs0}, f, e, {==}, {==})
-    case Fl.Val.nil{} _ _: val.dead.eq(A, Fl.Val.nil{}, f, e, {==}, {==})
-    case Fl.Val.con{+a0, +b0} _ _: val.dead.eq(A, Fl.Val.con{a0, b0}, f, e, {==}, {==})
+    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0} _ _: val.dead.eq(A, Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, f, e, h => h, {==})
+    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0} _ _: val.dead.eq(A, Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, f, e, h => h, {==})
+    case Fl.Val.rfl{} _ _: val.dead.eq(A, Fl.Val.rfl{}, f, e, h => h, {==})
+    case Fl.Val.opq{} _ _: val.dead.eq(A, Fl.Val.opq{}, f, e, h => h, {==})
+    case Fl.Val.odd{+k0} _ _: val.dead.eq(A, Fl.Val.odd{k0}, f, e, h => h, {==})
+    case Fl.Val.fun{+fn0, +vs0} _ _: val.dead.eq(A, Fl.Val.fun{fn0, vs0}, f, e, h => h, {==})
+    case Fl.Val.exp{+fn0, +vs0} _ _: val.dead.eq(A, Fl.Val.exp{fn0, vs0}, f, e, h => h, {==})
+    case Fl.Val.nil{} _ _: val.dead.eq(A, Fl.Val.nil{}, f, e, h => h, {==})
+    case Fl.Val.con{+a0, +b0} _ _: val.dead.eq(A, Fl.Val.con{a0, b0}, f, e, h => h, {==})
 
 def bit.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(b, False{})}) == Bit.of(Dr.Pairs(k, Ds.Strict.fields(15n, b))) : Maybe<&2, Bool>}:
   val.read.elim(Bool, b, u => PairM{Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(u, False{})}), Bit.of(Dr.Pairs(k, Ds.Strict.fields(15n, u)))}, {==},

@@ -411,7 +411,7 @@ def CostIH(p: Nat) -> Type:
 
 def by.open1(+idx: Nat, +near: Bool, c: Cd.Code, +p: Nat, -W: Cd.Code -> Cd.Code, -add: Nat -> Nat,
   hd: {Nat.is_le(Code.depth(c), p) == True{} : Bool}, ih: CostIH(p),
-  e: {Cv.code.mask_f(idx, K.P2(Nat, Nat), u => (C.Code.cost(Cd.Code.whole(W(u)), near), C.Code.cost(W(u), near)), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{})))) == Cv.code.def_f(K.P2(Nat, Nat), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{})))) : Cd.Code -> K.P2(Nat, Nat)},
+  e: {Cv.code.sees(K.P2(Nat, Nat), Cv.code.mask_f(idx, K.P2(Nat, Nat), u => (C.Code.cost(Cd.Code.whole(W(u)), near), C.Code.cost(W(u), near)), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{}))))) == Cv.code.sees(K.P2(Nat, Nat), Cv.code.def_f(K.P2(Nat, Nat), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{}))))) : Cd.Code -> K.P2(Nat, Nat) -> Type},
   hit: Cv.Code.HitF(idx, K.P2(Nat, Nat), u => (C.Code.cost(Cd.Code.whole(W(u)), near), C.Code.cost(W(u), near)), u => r => {Nat.is_le(Code.depth(u), p) == True{} : Bool} -> CostIH(p) -> p2.eq(Nat, r))) ->
   {C.Code.cost(Cd.Code.whole(W(c)), near) == C.Code.cost(W(c), near) : Nat}:
   Cv.code.at.f(idx, K.P2(Nat, Nat), c,

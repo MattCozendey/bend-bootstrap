@@ -114,8 +114,8 @@ def args.vals.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def args.vals(+t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +h: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}, +g: {Wa.Args.vals(xs, ds) == True{} : Bool}) -> {Wa.Args.vals(Ev.Term.args(t, xs), ds) == True{} : Bool}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg>), ~Ev.Term.args,
     ~(_ => xs0 => xs0), ~args.vals.Goal,
-    ~(_ => _ => _ => _ => g0 => g0), ~{==},
-    ~args.vals.app, t)(xs, ds, h, g)
+    ~(_ => _ => _ => _ => g0 => g0),
+    ~args.vals.app, {==}, t)(xs, ds, h, g)
 
 def sizes.app(xs: List<&2, Ev.Arg>, +ys: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>) -> {Z.Args.sizes(ds, List.append(&2, Ev.Arg, xs, ys)) == List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, ys)) : List<&2, Maybe<&2, Nat>>}:
   match xs:

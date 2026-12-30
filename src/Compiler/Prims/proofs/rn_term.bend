@@ -163,7 +163,7 @@ def head(+r: Pm.Ren, t: Bk.Term) -> {Pm.Term.ren(r, El.Term.head(t)) == El.Term.
     ~(u => +r0 => (Pm.Term.ren(r0, El.Term.head(u)), El.Term.head(Pm.Term.ren(r0, u)))),
     ~(u => +r0 => (Pm.Term.ren(r0, u), Pm.Term.ren(r0, u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bk.Term, Bk.Term, p(r0)) == Sk.p2.snd(Bk.Term, Bk.Term, p(r0)) : Bk.Term}),
-    ~(_ => _ => {==}), ~{==}, ~(_ => _ => _ => ih => +r0 => ih(r0)), t)(r)
+    ~(_ => _ => {==}), ~(_ => _ => _ => ih => +r0 => ih(r0)), {==}, t)(r)
 
 # FACT
 def args(+r: Pm.Ren, t: Bk.Term, +xs: List<&2, El.Arg>) -> {Args.ren(r, El.Term.args(t, xs)) == El.Term.args(Pm.Term.ren(r, t), Args.ren(r, xs)) : List<&2, El.Arg>}:
@@ -171,7 +171,7 @@ def args(+r: Pm.Ren, t: Bk.Term, +xs: List<&2, El.Arg>) -> {Args.ren(r, El.Term.
     ~(u => +r0 => +ys => (Args.ren(r0, El.Term.args(u, ys)), El.Term.args(Pm.Term.ren(r0, u), Args.ren(r0, ys)))),
     ~(_ => +r0 => +ys => (Args.ren(r0, ys), Args.ren(r0, ys))),
     ~(_ => p => @+r0: Pm.Ren -> @+ys: List<&2, El.Arg> -> {Sk.p2.fst(List<&2, El.Arg>, List<&2, El.Arg>, p(r0, ys)) == Sk.p2.snd(List<&2, El.Arg>, List<&2, El.Arg>, p(r0, ys)) : List<&2, El.Arg>}),
-    ~(_ => _ => _ => {==}), ~{==}, ~(+q => _ => +x => ih => +r0 => +ys => ih(r0, Con{El.Arg{q, x}, ys})), t)(r, xs)
+    ~(_ => _ => _ => {==}), ~(+q => _ => +x => ih => +r0 => +ys => ih(r0, Con{El.Arg{q, x}, ys})), {==}, t)(r, xs)
 
 # FACT
 def spine(+r: Pm.Ren, xs: List<&2, El.Arg>, +t: Bk.Term) -> {Pm.Term.ren(r, El.Term.spine(xs, t)) == El.Term.spine(Args.ren(r, xs), Pm.Term.ren(r, t)) : Bk.Term}:
@@ -194,8 +194,8 @@ def is_data(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_data(Pm.Term.ren(r, t)) == El
     ~(u => +r0 => (El.Term.is_data(Pm.Term.ren(r0, u)), El.Term.is_data(u))),
     ~(u => _ => (El.Term.is_data(u), El.Term.is_data(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
-    ~(_ => _ => {==}), ~{==},
-    ~is_data.tup, t)(r)
+    ~(_ => _ => {==}),
+    ~is_data.tup, {==}, t)(r)
 
 # FACT
 def is_former(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_former(Pm.Term.ren(r, t)) == El.Term.is_former(t) : Bool}:
@@ -203,7 +203,7 @@ def is_former(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_former(Pm.Term.ren(r, t)) =
     ~(u => +r0 => (El.Term.is_former(Pm.Term.ren(r0, u)), El.Term.is_former(u))),
     ~(u => _ => (El.Term.is_former(u), El.Term.is_former(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
-    ~(_ => _ => {==}), ~{==}, ~(_ => _ => _ => _ => _ => {==}), t)(r)
+    ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), {==}, t)(r)
 
 # FACT
 def takes(+r: Pm.Ren, t: Bk.Term) -> {El.Term.takes(Pm.Term.ren(r, t)) == El.Term.takes(t) : Bool}:
@@ -211,7 +211,7 @@ def takes(+r: Pm.Ren, t: Bk.Term) -> {El.Term.takes(Pm.Term.ren(r, t)) == El.Ter
     ~(u => +r0 => (El.Term.takes(Pm.Term.ren(r0, u)), El.Term.takes(u))),
     ~(u => _ => (El.Term.takes(u), El.Term.takes(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
-    ~(_ => _ => {==}), ~{==}, ~(_ => _ => _ => _ => _ => {==}), t)(r)
+    ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), {==}, t)(r)
 
 # Books
 # -----

@@ -74,8 +74,8 @@ def U.map(
   ~hnew_r: @+ds0: Defs() -> @+ks0: Names() -> @-n0: Nat -> @+c0: C -> @+v: Bk.Term -> @+x: Bk.Term -> @+r0: U<ds0, ks0, Down(n0), v, x> -> (@+wt1: W(ds0, ks0, Down(n0), c0) -> U<ds0, ks0, NF(Down(n0)), F1(c0, 0n, v), F2(c0, 0n, x)>) -> U<ds0, ks0, Down(NF(n0)), v, x>,
   ~hnew_w: @+c0: C -> @+d0: Nat -> @+x: Bk.Term -> {Th.Term.is_closed(x, 0n) == True{} : Bool} -> {F2(c0, d0, x) == x : Bk.Term},
   +ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>, +c: C, +wt: W(ds, ks, n, c), +d: Nat,
-  +eF1: {(+z => Vt.term.def_f(Bk.Term, F1(c, z))) == (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c, z)) : @+z: Nat -> Bk.Term -> Bk.Term},
-  +eF2: {(+z => Vt.term.def_f(Bk.Term, F2(c, z))) == (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c, z)) : @+z: Nat -> Bk.Term -> Bk.Term}) -> U<ds, ks, NF(n), F1(c, d, t), F2(c, d, w)>:
+  +eF1: {Vt.Steps(Nat, Bk.Term, (+z => Vt.term.def_f(Bk.Term, F1(c, z)))) == Vt.Steps(Nat, Bk.Term, (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c, z))) : @+z: Nat -> Bk.Term -> Bk.Term -> Type},
+  +eF2: {Vt.Steps(Nat, Bk.Term, (+z => Vt.term.def_f(Bk.Term, F2(c, z)))) == Vt.Steps(Nat, Bk.Term, (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c, z))) : @+z: Nat -> Bk.Term -> Bk.Term -> Type}) -> U<ds, ks, NF(n), F1(c, d, t), F2(c, d, w)>:
   match u:
     case U.var{+i, +et, +ew}:
       %Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : U<ds, ks, NF(n), F1(c, d, _), F2(c, d, w)>

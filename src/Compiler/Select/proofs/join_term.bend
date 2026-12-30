@@ -66,9 +66,9 @@ def one(+e: Fl.Val, +x: Fl.Val, d: E.T(Fl.Val.is_data(e)), q: {e == x : Fl.Val})
 def LookGoal(v: Fl.Val) -> Type:
   @+n: Nat -> @+i: Nat -> @+x: Fl.Val -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x))
 
-def look.step(+u: Fl.Val, sub: Fv.Sub(~LookGoal, u)) -> LookGoal(u):
+def look.step(+u: Fl.Val, sub: Fv.Sub(LookGoal, u)) -> LookGoal(u):
   +n0 => +i0 => +x0 => +q0 =>
-    Fv.look.elim(u, n0, i0, z => r => Fv.Sub(~LookGoal, z) -> @+e0: {r == Some{x0} : E.Mv()} -> E.T(Fl.Val.is_term(x0)),
+    Fv.look.elim(u, n0, i0, z => r => Fv.Sub(LookGoal, z) -> @+e0: {r == Some{x0} : E.Mv()} -> E.T(Fl.Val.is_term(x0)),
       k => e => _ => e0 => Wk.three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, E.T(Fl.Val.is_term(x0)), Wk.leaf.is(k, e, n0, i0, x0, e0), ek => de => ex => one(e, x0, de, ex)),
       k => a => b => s0 => e0 => Fv.sub.node(~LookGoal, k, a, b, E.T(Fl.Val.is_term(x0)), s0, ga => gb =>
         pick(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0))), x0,

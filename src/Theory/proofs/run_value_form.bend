@@ -142,12 +142,12 @@ def waits.on_app(+q: Bk.Quan, +f: Bk.Term, +a: Bk.Term,
 def waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), T>, w: {Ev.Eval.walk(t, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
   Vt.term.walk_ind(~(List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>), ~waits.view,
     ~waits.leaf, ~waits.Goal,
-    ~waits.on_leaf, ~{==},
+    ~waits.on_leaf,
     ~(l => f => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.lam(ds0, book0, l, f, e0, xs0, T0, p0, w0, ih)),
     ~waits.on_app,
     ~(h => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.prj(ds0, book0, h, e0, xs0, T0, p0, w0, ih)),
     ~(k => h => m => ihh => ihm => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.mat(ds0, book0, k, h, m, e0, xs0, T0, p0, w0, ihh, ihm)),
-    ~(ds0 => _ => e0 => xs0 => T0 => p0 => w0 => waits.efq(ds0, e0, xs0, T0, p0, w0)), t)(ds, book, e, xs, T, p, w)
+    ~(ds0 => _ => e0 => xs0 => T0 => p0 => w0 => waits.efq(ds0, e0, xs0, T0, p0, w0)), {==}, t)(ds, book, e, xs, T, p, w)
 
 # a call with the body of its def in place of its name
 def body(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +D: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Bk.Term.Ref{k}), T>) -> TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(v, Nil{}, 0n)), T>:

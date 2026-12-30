@@ -175,12 +175,12 @@ def walk_rel.on_app(+q: Bk.Quan, +f: Bk.Term, +a: Bk.Term,
 def walk_rel(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +u: Bk.Term, h: {Ev.Eval.walk(t, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}) -> Walk<t, e, xs, u>:
   Vt.term.walk_ind(~(List<&2, Bk.Term> -> List<&2, Ev.Arg> -> @b: Bool -> WOut(b)), ~walk_rel.view,
     ~(x => e0 => xs0 => b => wout(False{}, Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(x, e0, 0n))}}, b)), ~walk_rel.Goal,
-    ~(x => e0 => xs0 => u0 => en => h0 => Walk.done{en, leaf_inj(Ev.Term.spine(xs0, Ev.Term.subst(x, e0, 0n)), u0, h0)}), ~{==},
+    ~(x => e0 => xs0 => u0 => en => h0 => Walk.done{en, leaf_inj(Ev.Term.spine(xs0, Ev.Term.subst(x, e0, 0n)), u0, h0)}),
     ~(p => f => ih => e0 => xs0 => u0 => _ => h0 => walk_rel.xs_lam(p, f, e0, xs0, u0, h0, ih)),
     ~walk_rel.on_app,
     ~(f => ih => e0 => xs0 => u0 => _ => h0 => walk_rel.xs_prj(f, e0, xs0, u0, h0, ih)),
     ~(k => f => m => ihh => ihm => e0 => xs0 => u0 => _ => h0 => walk_rel.xs_mat(k, f, m, e0, xs0, u0, h0, ihh, ihm)),
-    ~(e0 => xs0 => u0 => _ => h0 => walk_rel.xs_efq(e0, xs0, u0, h0)), t)(e, xs, u, {==}, h)
+    ~(e0 => xs0 => u0 => _ => h0 => walk_rel.xs_efq(e0, xs0, u0, h0)), {==}, t)(e, xs, u, {==}, h)
 
 # Steps
 # -----
