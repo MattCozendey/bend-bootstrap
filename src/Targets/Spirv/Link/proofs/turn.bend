@@ -1588,7 +1588,7 @@ def re.is.hi(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Whole(n, w, lo, h
 def with.wake45(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
   +io: Sp.Streams, +most: U32,
   h: Hs.Woke45(c, m, pc, fp, alt, sp, two, acc, ans, io, most),
-  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Nat> ->
+  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Sv.Spirv.Round> ->
     L.Le(k1, 1n) -> @+lw: Lo.Lows(ws, m, m2) -> Aw.Calm(m2, two) -> Ov.Reads(m2, 0, 4, ans) -> @+r5_2: Ov.Reads(m2, 0, 5, 0) ->
     Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)) -> R) -> R:
   (+k1, (+m2, (+ws, (+left, (+b, (+ts, (hk1, (+lw, (hcalm2, (r4c2, (+r5_2, hup))))))))))) = h
@@ -1597,7 +1597,7 @@ def with.wake45(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: 
 def with.wake5(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   h: Hs.Woke5(c, m, pc, fp, alt, sp, two, acc, io, most),
-  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Nat> ->
+  go: @+k1: Nat -> @+m2: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> @+left: U32 -> @+b: Nat -> @+ts: List<&2, Sv.Spirv.Round> ->
     L.Le(k1, 1n) -> @+lw: Lo.Lows(ws, m, m2) -> Aw.Calm(m2, two) -> Ov.Reads(m2, 0, 5, 0) ->
     Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)) -> R) -> R:
   (+k1, (+m2, (+ws, (+left, (+b, (+ts, (hk1, (+lw, (hcalm2, (r5_2, hup)))))))))) = h
@@ -1606,7 +1606,7 @@ def with.wake5(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U
 def with.host.serve(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +st: U32, +x1: U32, +y1: U32, +io: Sp.Streams, +most: U32,
   h: Hs.HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most),
-  go: @+k: Nat -> @+m5: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> @+ts: List<&2, Nat> -> L.Le(k, 3n) ->
+  go: @+k: Nat -> @+m5: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> @+ts: List<&2, Sv.Spirv.Round> -> L.Le(k, 3n) ->
     {Md.Steps(k, c, most) == Md.Serve(st, m5, x1, y1, Sp.Rest(ts, io), most) : Md.Cfg} ->
     @+l1: Lo.Lows(ws1, m, m5) -> @+g5: Lo.Big(m5) -> Ov.Reads(m5, 0, 1, 0) -> Ov.Reads(m5, 0, 5, 0) ->
     Ov.Reads(m5, 3, 4, two) -> Ov.Kept(m5, U32.add(pc, 4), fp, alt, sp, acc) -> R) -> R:
