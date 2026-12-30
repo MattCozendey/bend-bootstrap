@@ -9,7 +9,7 @@
 //! --rounds: the turns and the lanes of one dispatch after another, from the start again at the end of the list.
 //! --stats: the last line of standard error is JSON.
 //! It exits with 0 at the end, 3 when no response is left, 4 out of memory, 5 with no result, 6 when the device allows less than
-//! the program or an option needs, 1 for an error.
+//! the program or an option needs, 7 when the driver refuses the program, 1 for an error.
 mod gpu;
 mod module;
 use ash::vk;
@@ -58,6 +58,14 @@ fn room<T>(what: &str, r: Result<T, vk::Result>) -> R<Option<T>> {
     }
 }
 
+/// The driver may refuse a program, and may not have memory for it. A lost device is an error and no refusal.
+fn taken<T>(what: &str, r: Result<T, vk::Result>) -> R<T> {
+    match r {
+        Err(vk::Result::ERROR_DEVICE_LOST) => e(what, r),
+        r => r.map_err(|x| Fault { code: 7, text: format!("refused: {what}: {x:?}") }),
+    }
+}
+
 /// Later commands see what the earlier ones in the stages a wrote.
 unsafe fn bar(d: &ash::Device, cb: vk::CommandBuffer, a: vk::PipelineStageFlags, b: vk::PipelineStageFlags, x: vk::AccessFlags, y: vk::AccessFlags) {
     d.cmd_pipeline_barrier(cb, a, b, Default::default(), &[vk::MemoryBarrier::default().src_access_mask(x).dst_access_mask(y)], &[], &[])
@@ -102,6 +110,7 @@ impl<'a> Host<'a> {
         f(d, self.cb);
         e("end", d.end_command_buffer(self.cb))?;
         e("submit", d.queue_submit(self.g.q, &[vk::SubmitInfo::default().command_buffers(&[self.cb])], self.fence))?;
+        // a dispatch that does not end is an error of the tool, and never an outcome
         e("the driver did not end the dispatch in time", d.wait_for_fences(&[self.fence], true, 1_500_000_000))?;
         e("reset", d.reset_fences(&[self.fence]))
     }
@@ -231,13 +240,14 @@ unsafe fn run(a: &Args) -> R<i32> {
     let t0 = Instant::now();
     let mut h = Host::new(&g, a.max_pages.unwrap_or(8192).min(most_pages), a.stats)?;
     let mut pipes = vec![];
+    // no check that they are valid: the proof a_run_is_in_the_subset (../../../Link/spec.bend) says so of what our compiler makes
     for words in modules {
-        let m = e("shader module", g.d.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(words), None))?;
+        let m = taken("shader module", g.d.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(words), None))?;
         let st = vk::PipelineShaderStageCreateInfo::default().stage(vk::ShaderStageFlags::COMPUTE).module(m).name(c"main");
-        pipes.push(g.d.create_compute_pipelines(vk::PipelineCache::null(), &[vk::ComputePipelineCreateInfo::default().stage(st).layout(h.layout)], None).map_err(|x| format!("pipeline: {:?}", x.1))?[0]);
+        pipes.push(taken("pipeline", g.d.create_compute_pipelines(vk::PipelineCache::null(), &[vk::ComputePipelineCreateInfo::default().stage(st).layout(h.layout)], None).map_err(|x| x.1))?[0]);
     }
     let compile = t0.elapsed();
-    for pages in [1, 0, 0, code_pages] { let b = h.buffer(pages)?.ok_or("no memory for the first pages and the code")?; h.bufs.push(b) }
+    for pages in [1, 0, 0, code_pages] { let b = taken("the first pages and the code", h.buffer(pages)?.ok_or(vk::Result::ERROR_OUT_OF_DEVICE_MEMORY))?; h.bufs.push(b) }
     h.bind();
     h.write(3, 0, &p[p.len() - code.len() * 4..])?;
     let (mut turns, mut c, mut out, mut n_disp, mut total) = (a.turns.unwrap_or(2000), [0u32; SEEN_WORDS], std::io::stdout().lock(), 0u64, 0u64);

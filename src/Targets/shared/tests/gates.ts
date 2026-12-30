@@ -32,6 +32,17 @@ const COMPILE_BEND = join(REPO, "src/Targets/Spirv/tests/compile.bend");
 const HOST_DIR = join(REPO, "src/Targets/Spirv/Model/host");
 const HOST_BIN = join(HOST_DIR, "target/release", process.platform === "win32" ? "spvhost.exe" : "spvhost");
 
+// the ends without a result: the exit code of the host, how its last line starts, and the name of the end. The code alone is not
+// enough: on Windows, a driver that crashes ends the host with 0xC0000005, and bun gives the last byte of that, which is 5
+const OTHERS = [
+  [4, /^(\{"end":")?out of memory\b/, "out_of_memory"],
+  [5, /^(\{"end":")?no result\b/, "no_result"],
+  [7, /^spvhost: refused\b/, "refused"],
+] as const;
+
+// the bytes of a frame of the host before its content
+const FRAME = 5;
+
 // the shapes of work.bend, by their numbers
 const SHAPES = ["even", "chain", "pair", "constructor", "argument", "four"] as const;
 // the modes of share.bend, by their numbers
@@ -203,10 +214,14 @@ export const getSpirvEnd = (
   cmd: readonly string[],
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): { readonly end: End; readonly said: string } => {
-  const { exitCode, stdout, stderr } = Bun.spawnSync([...cmd], { env, stdout: "pipe", stderr: "pipe" });
+  const [host = "", ...args] = cmd;
+  const { exitCode, stdout, stderr } = Bun.spawnSync([host, "--framed", ...args], { env, stdout: "pipe", stderr: "pipe" });
   const said = `${stderr}`.trim();
-  const detail = exitCode === 4 ? "out_of_memory" : exitCode === 5 ? "no_result" : `exit ${exitCode}: ${said}`;
-  return { end: exitCode === 0 ? { kind: "result", bytes: new Uint8Array(stdout) } : { kind: "other", detail }, said };
+  // our programs make no request, so all that a run writes is the frame of its result: 2, the length and the bytes
+  const isFrame = exitCode === 0 && stdout[0] === 2 && stdout.length >= FRAME && stdout.length === FRAME + stdout.readUInt32LE(1);
+  const last = said.split("\n").at(-1) ?? "";
+  const detail = OTHERS.find(([code, start]) => code === exitCode && start.test(last))?.[2] ?? `exit ${exitCode}: ${said}`;
+  return { end: isFrame ? { kind: "result", bytes: new Uint8Array(stdout.subarray(FRAME)) } : { kind: "other", detail }, said };
 };
 
 // what is wrong with the end of a case: nothing, or one line
