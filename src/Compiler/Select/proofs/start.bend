@@ -38,12 +38,12 @@ def same.eq(xs: List<&2, Nt.Wd>, ys: List<&2, Nt.Wd>, h: Same(xs, ys)) -> {xs ==
 # y stands for the layout of a module: the kernel in Lean counts each number up when there is no
 # variable
 def regs.of(~memory: Rt.Layout, +y: Rt.Layout, +e: {memory == y : Rt.Layout}) -> Same(Rup.Start.regs(~memory), Gc.Regs.words(Gc.Start.regs(y))):
-  +eo = {(%e : {Rt.Old.start(~memory) == Rt.Layout.old(_) : Nat}; K.prev.eq(Rt.Old.start(~memory), Rt.Layout.old(memory), {==})) : {Rt.Old.start(~memory) == Rt.Layout.old(y) : Nat}}
-  +ek = {(%e : {Rt.Old.slack(~memory) == Rt.Layout.slack(_) : Nat}; K.prev.eq(Rt.Old.slack(~memory), Rt.Layout.slack(memory), {==})) : {Rt.Old.slack(~memory) == Rt.Layout.slack(y) : Nat}}
+  +eo = {(%e : {Rt.Old.start(~memory) == Rt.Layout.old(_) : Nat}; {==}) : {Rt.Old.start(~memory) == Rt.Layout.old(y) : Nat}}
+  +ek = {(%e : {Rt.Old.slack(~memory) == Rt.Layout.slack(_) : Nat}; {==}) : {Rt.Old.slack(~memory) == Rt.Layout.slack(y) : Nat}}
   +ep = {(%e : {Rt.Start.pages(~memory) == Rt.Layout.pages(_) : Nat}; {==}) : {Rt.Start.pages(~memory) == Rt.Layout.pages(y) : Nat}}
   +old = {(%eo : {Nt.Wd.adr{Rt.Old.start(~memory)} == Nt.Wd.adr{_} : Nt.Wd}; {==}) : {Nt.Wd.adr{Rt.Old.start(~memory)} == Nt.Wd.adr{Rt.Layout.old(y)} : Nt.Wd}}
   +full = {(%eo : {Nt.Wd.adr{Nat.add(Rt.Old.slack(~memory), Rt.Old.start(~memory))} == Nt.Wd.adr{Nat.add(Rt.Layout.slack(y), _)} : Nt.Wd}; %ek : {Nt.Wd.adr{Nat.add(Rt.Old.slack(~memory), Rt.Old.start(~memory))} == Nt.Wd.adr{Nat.add(_, Rt.Old.start(~memory))} : Nt.Wd}; {==}) : {Nt.Wd.adr{Nat.add(Rt.Old.slack(~memory), Rt.Old.start(~memory))} == Nt.Wd.adr{Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y))} : Nt.Wd}}
-  +lim = {(%e : {Rt.Nursery.lim(~memory) == Rt.Layout.lim(_) : Nat}; K.prev.eq(Rt.Nursery.lim(~memory), Rt.Layout.lim(memory), {==})) : {Rt.Nursery.lim(~memory) == Rt.Layout.lim(y) : Nat}}
+  +lim = {(%e : {Rt.Nursery.lim(~memory) == Rt.Layout.lim(_) : Nat}; {==}) : {Rt.Nursery.lim(~memory) == Rt.Layout.lim(y) : Nat}}
   ((%e : {Nt.Wd.adr{Rt.Nursery.start(~memory)} == Nt.Wd.adr{Rt.Layout.start(_)} : Nt.Wd}; {==}),
     ((%lim : {Nt.Wd.adr{Rt.Nursery.lim(~memory)} == Nt.Wd.adr{_} : Nt.Wd}; {==}),
       (old, (full, (old, (full,
