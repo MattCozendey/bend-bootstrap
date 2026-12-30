@@ -215,13 +215,17 @@ def Spirv.restore(f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d
       Spirv.remake(Maybe.bind(&2, List<&2, U32>, S.Spirv.Program, S.Spirv.words(w), ws => S.Spirv.program(ws)),
         ok, f, m, groups, order, rounds, grows, i, rs, saved)
 
-def Spirv.read(x: Spirv.Resident, +a: Nat, +n: Nat) -> Maybe<&2, T.Bytes()>:
+def Spirv.slice(+a: Nat, +n: Nat, +b: Mm.Buffer) -> Maybe<&2, T.Bytes()>:
+  limit = Nat.min(Nat.mul(4n, U32.to_nat(Mm.Buffer.size(b))), 1n+U32.to_nat(4294967295))
+  +skip = Nat.mod(a, 4n)
+  +size = Nat.add(n, skip)
+  Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(Nat.add(a, n), limit),
+    _ => Some{List.drop(&2, Word(8n), List.take(&2, Word(8n),
+      S.Spirv.bytes(Nat.div(3n+size, 4n), U32.from_nat(Nat.div(a, 4n)), b), size), skip)},
+    _ => None{})(Unit{})
+
+def Spirv.read(x: Spirv.Resident, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
     case Spirv.Resident.live{_, S.Spirv.State{Ds.Run.on{_, bs}, _, _, _, _, _, _}}:
-      +skip = Nat.mod(a, 4n)
-      +base = Nat.sub(a, skip)
-      +size = Nat.add(n, skip)
-      Bool.pick(Maybe<&2, T.Bytes()>, S.Spirv.input.fits(base) && S.Spirv.input.fits(size),
-        Maybe.map(&2, T.Bytes(), T.Bytes(), bytes => List.drop(&2, Word(8n), bytes, skip),
-          S.Spirv.said(bs, U32.from_nat(base), U32.from_nat(size))), None{})
+      Maybe.bind(&2, Mm.Buffer, T.Bytes(), Mm.Buffers.at(bs, 1), b => Spirv.slice(a, n, b))
     case _: None{}

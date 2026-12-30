@@ -235,11 +235,16 @@ def Wasm.remake(f: Nat, m: W.Wasm.Made, i: T.Bytes(), rs: List<&2, T.Bytes()>, s
 def Wasm.restore(+f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d: W.Wasm.Engine, saved: List<&2, T.Bytes()>) -> Oc.Outcome:
   Wasm.remake(f, W.Wasm.instantiate(f, w, d), i, rs, saved)
 
-def Wasm.read(x: Wasm.Resident, +a: Nat, +n: Nat) -> Maybe<&2, T.Bytes()>:
+def Wasm.slice(+a: Nat, +n: Nat, m: Wm.Wasm.Mem) -> Maybe<&2, T.Bytes()>:
+  match m:
+    case Wm.Wasm.Mem{+wide, pages, _, bytes}:
+      bound = Nat.mul(65536n, Word.to_nat(80n, Wm.Wasm.Mem.grow.limit(wide)))
+      limit = Nat.min(Word.to_nat(80n, Wm.Wasm.Mem.size_bytes(pages)), bound)
+      Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(Nat.add(a, n), limit),
+        _ => Some{W.Wasm.mem.read_bytes(n, wide, bytes, Sd.Word.from_nat(64n, a))}, _ => None{})(Unit{})
+
+def Wasm.read(x: Wasm.Resident, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
     case Wasm.Resident.live{inst}:
-      +addr = Sd.Word.from_nat(32n, a)
-      +size = Sd.Word.from_nat(32n, n)
-      Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Word.to_nat(32n, addr), a) && Nat.is_eq(Word.to_nat(32n, size), n),
-        Maybe.bind(&2, Wm.Wasm.Mem, T.Bytes(), W.Wasm.run.mem(inst), m => W.Wasm.run.read(m, addr, size)), None{})
+      Maybe.bind(&2, Wm.Wasm.Mem, T.Bytes(), W.Wasm.run.mem(inst), m => Wasm.slice(a, n, m))
     case _: None{}
