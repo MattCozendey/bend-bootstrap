@@ -292,9 +292,9 @@ def tested.seen(+k: Nat, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +h: Ok(N.fits(32n, Fi.
   %tested.top(k, f, nw, i) : {Em.Ins.seen(c, U32.from_nat(nw), Em.Seen{0, False{}}) == Em.Seen{U32.from_nat(_), Lc.Cells(c, False{})} : Em.Seen}
   Fu.seen(c, nw, 0n, False{}, Fi.Top(c, nw), K.le.refl(Fi.Top(c, nw)), (%Equal.sym(Nat, Fi.Top(c, nw), Fi.Top(i, nw), tested.top(k, f, nw, i)) : Ok(N.fits(32n, _)); h : Ok(N.fits(32n, Fi.Top(c, nw)))))
 
-def bounded.of(~z: Fi.Cls, ~b: Nat,
-  ~hr: @+x: Nat -> @+fit: Ok(N.fits(b, x)) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(x)), Fi.Cls.r(z)) == True{} : Bool},
-  +x8: Nat, +x1: Nat, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +c: Nat, +four: Four(nw), +cells: Bool, +t: Nat, +u: {Nat.is_le(nw, t) == True{} : Bool}, +fit: Ok(N.fits(b, 1n+t)), +go: Ok(Fi.Go(z, t, U32.from_nat(t), Home(cells, U32.from_nat(t)))),
+def bounded.of(+z: Fi.Cls,
+  +x8: Nat, +x1: Nat, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +c: Nat, +four: Four(nw), +cells: Bool, +t: Nat, +u: {Nat.is_le(nw, t) == True{} : Bool}, local: {Nat.is_le(Lk.Uleb.room(U32.from_nat(Nat.add(2n, Nat.sub(t, nw)))), Fi.Cls.r(z)) == True{} : Bool},
+  top: {Nat.is_le(Lk.Uleb.room(U32.from_nat(1n+t)), Fi.Cls.r(z)) == True{} : Bool}, +go: Ok(Fi.Go(z, t, U32.from_nat(t), Home(cells, U32.from_nat(t)))),
   ha: {Nat.is_le(k, Nat.mul(32n, t)) == True{} : Bool} -> Asks(k, x8, x1),
   +e: {Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}) == Em.Seen{U32.from_nat(t), cells} : Em.Seen},
   p: Fi.Within(k, t, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(t), Home(cells, U32.from_nat(t)), 0n))), z, nw, U32.from_nat(t), Home(cells, U32.from_nat(t)), s, c)) ->
@@ -307,8 +307,8 @@ def bounded.of(~z: Fi.Cls, ~b: Nat,
   %Equal.sym(Em.Seen, Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}), Em.Seen{m, cells}, e) :
     {Nat.is_le(Nat.add(Nat.add(7n+Sc.Fun.size(Em.Fun.body(_, Em.Type.words(nw), U32.from_nat(nw), Fu.Tested(k, f, nw, i))), s), Fi.Gain(z, nw, t)), Nat.add(Nat.add(32n, Nat.add(Nat.mul(2n, r), Nat.add(r, Nat.add(x8, x1)))), Nat.add(Nat.mul(2n, nw), c))) == True{} : Bool}
   body.class(cells, m, Em.Type.words(nw), nw, f, i, k, r, Fi.Cls.o(z), r, x8, x1, Fi.Gain(z, nw, t), s, c, four,
-    (%Equal.sym(U32, U32.add(2, U32.sub(m, U32.from_nat(nw))), U32.from_nat(Nat.add(2n, Nat.sub(t, nw))), locals.num(t, nw, u)) : {Nat.is_le(Lk.Uleb.room(_), r) == True{} : Bool}; hr(Nat.add(2n, Nat.sub(t, nw)), locals.fit(nw, t, b, four, u, fit)) : {Nat.is_le(Lk.Uleb.room(U32.add(2, U32.sub(m, U32.from_nat(nw)))), r) == True{} : Bool}),
-    hr(1n+t, fit), ha(words.of(k, nw, t, h1)), Fi.ctx(z, False{}, nw, t, m, w, 0n, go, u, ({==}, K.le.of_zero(Nat.mul(24n, nw)))),
+    (%Equal.sym(U32, U32.add(2, U32.sub(m, U32.from_nat(nw))), U32.from_nat(Nat.add(2n, Nat.sub(t, nw))), locals.num(t, nw, u)) : {Nat.is_le(Lk.Uleb.room(_), r) == True{} : Bool}; local : {Nat.is_le(Lk.Uleb.room(U32.add(2, U32.sub(m, U32.from_nat(nw)))), r) == True{} : Bool}),
+    top, ha(words.of(k, nw, t, h1)), Fi.ctx(z, False{}, nw, t, m, w, 0n, go, u, ({==}, K.le.of_zero(Nat.mul(24n, nw)))),
     Fi.imp.e(Fi.Go(z, t, m, w), Nat.is_le(Nat.add(Nat.add(In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, w, 0n))), Fi.Gain(z, nw, t)), s), c), h3, go))
 
 def large.go(+cells: Bool, +m: U32, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +c: Nat, +four: Four(nw), +t: Nat, p: Fi.Within(k, t, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, Home(cells, m), 0n))), Fi.Cls.large{}, nw, m, Home(cells, m), s, c)) ->
@@ -354,7 +354,9 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
       +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
       Li.lin([Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), a1, b, Nat.max(a1, Nat.max(a2, a3)), w2, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==},
-        (bounded.of(~Fi.Cls.small{}, ~7n, ~Nu.room7, 4n, 3n, f, nw, i, k, s, Nat.add(x, b), four, cells, t, Fi.top.ge(i, nw), e7, go.small(cells, t, e7), q => asks.small(k, t, q, e7), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, e7))), h1(U32.from_nat(t), Home(cells, U32.from_nat(t)))), (Mx.max.l(a1, Nat.max(a2, a3)), {==})))
+        (bounded.of(Fi.Cls.small{}, 4n, 3n, f, nw, i, k, s, Nat.add(x, b), four, cells, t, Fi.top.ge(i, nw),
+          Nu.room7(Nat.add(2n, Nat.sub(t, nw)), locals.fit(nw, t, 7n, four, Fi.top.ge(i, nw), e7)), Nu.room7(1n+t, e7),
+          go.small(cells, t, e7), q => asks.small(k, t, q, e7), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, e7))), h1(U32.from_nat(t), Home(cells, U32.from_nat(t)))), (Mx.max.l(a1, Nat.max(a2, a3)), {==})))
     case False{} True{}:
       +t = Fi.Top(i, nw)
       +w2 = Nat.mul(2n, nw)
@@ -364,7 +366,9 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
       +n = Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
       Li.lin([n, a2, b, Nat.max(a1, Nat.max(a2, a3))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==},
-        (back.le(n, Fi.Gain(Fi.Cls.mid{}, nw, t), 123n, w2, m, b, 47n, 47n, bounded.of(~Fi.Cls.mid{}, ~14n, ~Nu.room14, 5n, 4n, f, nw, i, k, s, Nat.add(m, b), four, cells, t, Fi.top.ge(i, nw), e14, go.of(~14n, ~2n, ~Nu.room14, cells, t, e14), q => asks.mid(k, t, q, e14), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(14n, 18n, 1n+t, e14))), h2(U32.from_nat(t), Home(cells, U32.from_nat(t)))), gain.mid(nw, t, four, many(Nat.is_le(127n, t), 7n, t, 127n, {==}, {==}, e7)), {==}),
+        (back.le(n, Fi.Gain(Fi.Cls.mid{}, nw, t), 123n, w2, m, b, 47n, 47n, bounded.of(Fi.Cls.mid{}, 5n, 4n, f, nw, i, k, s, Nat.add(m, b), four, cells, t, Fi.top.ge(i, nw),
+          Nu.room14(Nat.add(2n, Nat.sub(t, nw)), locals.fit(nw, t, 14n, four, Fi.top.ge(i, nw), e14)), Nu.room14(1n+t, e14),
+          go.of(~14n, ~2n, ~Nu.room14, cells, t, e14), q => asks.mid(k, t, q, e14), tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(14n, 18n, 1n+t, e14))), h2(U32.from_nat(t), Home(cells, U32.from_nat(t)))), gain.mid(nw, t, four, many(Nat.is_le(127n, t), 7n, t, 127n, {==}, {==}, e7)), {==}),
           (K.le.trans(a2, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Mx.max.l(a2, a3), Mx.max.r(a1, Nat.max(a2, a3))), {==})))
     case False{} False{}:
       +t = Fi.Top(i, nw)

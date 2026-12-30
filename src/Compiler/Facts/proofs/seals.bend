@@ -143,7 +143,7 @@ def open_if(b: Bool, +k: Tr.Name(), +T: Bk.Term, +v: Bk.Term, o: Bool, +rest: Tr
     case True{} False{}:
       h
     case True{} True{}:
-      %Equal.sym(Bool, Y.Marks.has(k, real), False{}, x({==}, {==})) : {Y.Or.then(_, u => Sb.Defs.is_open(rest, real)) == False{} : Bool}
+      %Equal.sym(Bool, Y.Marks.has(k, real), False{}, x({==}, {==})) : {Sb.Defs.is_open.go(rest, _, real) == False{} : Bool}
       h
 
 def open_go(rest: Tr.Defs(), +ds: Tr.Defs(), +p: Nat, +ks: Tr.Names(), +real: Nm.Trie<Bool>, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, +e: {Lp.drop(p, ds) == rest : Tr.Defs()}) ->

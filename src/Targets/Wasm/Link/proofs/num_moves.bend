@@ -165,7 +165,7 @@ def after.comm.if(d: Cmp, +y: Lk.Change, +xs: List<&2, Lk.Change>, +z: Lk.Func, 
 # ---------------------
 
 def merge.if.low(o: Cmp, +x: Lk.Change, +y: Lk.Change, +yr: List<&2, Lk.Change>, -b: Lk.Change,
-  -rest: List<&2, Lk.Change> -> List<&2, Lk.Change>, -more: (List<&2, Lk.Change> -> List<&2, Lk.Change>) -> List<&2, Lk.Change>,
+  -rest: Lk.Rest<Lk.Change>, -more: Lk.Rest<Lk.Change> -> List<&2, Lk.Change>,
   bx: {Ch.cmp(b, x) == LT{} : Cmp}, by: {Ch.cmp(b, y) == LT{} : Cmp}) ->
   Cs.low(b, Lk.Changes.merge.if(o, x, y, yr, rest, more)):
   match o:
@@ -176,7 +176,7 @@ def merge.if.low(o: Cmp, +x: Lk.Change, +y: Lk.Change, +yr: List<&2, Lk.Change>,
     case GT{}:
       by
 
-def merge.step.low(+x: Lk.Change, ys: List<&2, Lk.Change>, -rest: List<&2, Lk.Change> -> List<&2, Lk.Change>, -b: Lk.Change,
+def merge.step.low(+x: Lk.Change, ys: List<&2, Lk.Change>, -rest: Lk.Rest<Lk.Change>, -b: Lk.Change,
   bx: {Ch.cmp(b, x) == LT{} : Cmp}, bys: Cs.low(b, ys)) -> Cs.low(b, Lk.Changes.merge.step(x, ys, rest)):
   match ys:
     case Nil{}:
@@ -190,23 +190,23 @@ def merge.low(xs: List<&2, Lk.Change>, +ys: List<&2, Lk.Change>, -b: Lk.Change,
     case Nil{}:
       bys
     case Con{+x, +xr}:
-      merge.step.low(x, ys, zs => Lk.Changes.merge(xr, zs), b, bxs, bys)
+      merge.step.low(x, ys, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}, b, bxs, bys)
 
 def merge.if.is(o: Cmp, +x: Lk.Change, +xr: List<&2, Lk.Change>, +y: Lk.Change, +yr: List<&2, Lk.Change>,
   eo: {Ch.cmp(x, y) == o : Cmp}, lx: Cs.low(x, xr), +ly: Cs.low(y, yr), +iyr: Cs.is(yr),
   hr_is: @+zs: List<&2, Lk.Change> -> Cs.is(zs) -> Cs.is(Lk.Changes.merge(xr, zs)),
-  ih: (@+zs: List<&2, Lk.Change> -> Cs.is(zs) -> Cs.is(Lk.Changes.merge(xr, zs))) -> Cs.is(Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)))) ->
-  Cs.is(Lk.Changes.merge.if(o, x, y, yr, zs => Lk.Changes.merge(xr, zs), r => Lk.Changes.merge.step(x, yr, r))):
+  ih: (@+zs: List<&2, Lk.Change> -> Cs.is(zs) -> Cs.is(Lk.Changes.merge(xr, zs))) -> Cs.is(Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}))) ->
+  Cs.is(Lk.Changes.merge.if(o, x, y, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}, r => Lk.Changes.merge.step(x, yr, r))):
   match o:
     case LT{}:
       (merge.low(xr, Con{y, yr}, x, lx, eo), hr_is(Con{y, yr}, (ly, iyr)))
     case EQ{}:
       (merge.low(xr, yr, x, lx, z.low.eq(yr, Lk.Change.func(x), Lk.Change.func(y), ly, eo)), hr_is(yr, iyr))
     case GT{}:
-      (merge.step.low(x, yr, zs => Lk.Changes.merge(xr, zs), y, cmp.gt.lt(Lk.Change.func(x), Lk.Change.func(y), eo), ly), ih(hr_is))
+      (merge.step.low(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}, y, cmp.gt.lt(Lk.Change.func(x), Lk.Change.func(y), eo), ly), ih(hr_is))
 
 def merge.step.is(+x: Lk.Change, +xr: List<&2, Lk.Change>, ys: List<&2, Lk.Change>, +lx: Cs.low(x, xr), hy: Cs.is(ys),
-  hr_is: @+zs: List<&2, Lk.Change> -> Cs.is(zs) -> Cs.is(Lk.Changes.merge(xr, zs))) -> Cs.is(Lk.Changes.merge.step(x, ys, zs => Lk.Changes.merge(xr, zs))):
+  hr_is: @+zs: List<&2, Lk.Change> -> Cs.is(zs) -> Cs.is(Lk.Changes.merge(xr, zs))) -> Cs.is(Lk.Changes.merge.step(x, ys, Lk.Rest{zs => Lk.Changes.merge(xr, zs)})):
   match ys:
     case Nil{}:
       (merge.low(xr, Nil{}, x, lx, Unit{}), hr_is(Nil{}, Unit{}))
@@ -225,8 +225,8 @@ def merge.is(xs: List<&2, Lk.Change>, +ys: List<&2, Lk.Change>, hx: Cs.is(xs), h
 def merge.if.after(o: Cmp, +x: Lk.Change, +xr: List<&2, Lk.Change>, +y: Lk.Change, +yr: List<&2, Lk.Change>, +z: Lk.Func, +m: E.One(),
   eo: {Ch.cmp(x, y) == o : Cmp}, +lx: Cs.low(x, xr), +ixr: Cs.is(xr),
   hr: @+zs: List<&2, Lk.Change> -> {After(Lk.Changes.merge(xr, zs), z, m) == After(xr, z, After(zs, z, m)) : E.One()},
-  ih: (@+zs: List<&2, Lk.Change> -> {After(Lk.Changes.merge(xr, zs), z, m) == After(xr, z, After(zs, z, m)) : E.One()}) -> {After(Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)), z, m) == After(Con{x, xr}, z, After(yr, z, m)) : E.One()}) ->
-  {After(Lk.Changes.merge.if(o, x, y, yr, zs => Lk.Changes.merge(xr, zs), r => Lk.Changes.merge.step(x, yr, r)), z, m) == After(Con{x, xr}, z, After(Con{y, yr}, z, m)) : E.One()}:
+  ih: (@+zs: List<&2, Lk.Change> -> {After(Lk.Changes.merge(xr, zs), z, m) == After(xr, z, After(zs, z, m)) : E.One()}) -> {After(Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), z, m) == After(Con{x, xr}, z, After(yr, z, m)) : E.One()}) ->
+  {After(Lk.Changes.merge.if(o, x, y, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}, r => Lk.Changes.merge.step(x, yr, r)), z, m) == After(Con{x, xr}, z, After(Con{y, yr}, z, m)) : E.One()}:
   match o:
     case LT{}:
       %Equal.sym(E.One(), After(Con{x, Lk.Changes.merge(xr, Con{y, yr})}, z, m), After.one(x, z, After(Lk.Changes.merge(xr, Con{y, yr}), z, m)), after.one(x, z, m, Lk.Changes.merge(xr, Con{y, yr}))) : {_ == After(Con{x, xr}, z, After(Con{y, yr}, z, m)) : E.One()}
@@ -242,9 +242,9 @@ def merge.if.after(o: Cmp, +x: Lk.Change, +xr: List<&2, Lk.Change>, +y: Lk.Chang
         {After.one(x, z, After(xr, z, After(yr, z, m))) == After.one(x, z, After(xr, z, _)) : E.One()}
       after.shadow.if(Lk.Func.cmp(z, Lk.Change.func(y)), x, xr, y, z, After(yr, z, m), {==}, lx, ixr, eo)
     case GT{}:
-      %Equal.sym(E.One(), After(Con{y, Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs))}, z, m), After.one(y, z, After(Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)), z, m)), after.one(y, z, m, Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)))) :
+      %Equal.sym(E.One(), After(Con{y, Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)})}, z, m), After.one(y, z, After(Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), z, m)), after.one(y, z, m, Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}))) :
         {_ == After(Con{x, xr}, z, After(Con{y, yr}, z, m)) : E.One()}
-      %Equal.sym(E.One(), After(Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)), z, m), After(Con{x, xr}, z, After(yr, z, m)), ih(hr)) :
+      %Equal.sym(E.One(), After(Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), z, m), After(Con{x, xr}, z, After(yr, z, m)), ih(hr)) :
         {After.one(y, z, _) == After(Con{x, xr}, z, After(Con{y, yr}, z, m)) : E.One()}
       %Equal.sym(E.One(), After(Con{y, yr}, z, m), After.one(y, z, After(yr, z, m)), after.one(y, z, m, yr)) :
         {After.one(y, z, After(Con{x, xr}, z, After(yr, z, m))) == After(Con{x, xr}, z, _) : E.One()}
@@ -253,7 +253,7 @@ def merge.if.after(o: Cmp, +x: Lk.Change, +xr: List<&2, Lk.Change>, +y: Lk.Chang
 def merge.step.after(+x: Lk.Change, +xr: List<&2, Lk.Change>, ys: List<&2, Lk.Change>, +z: Lk.Func, +m: E.One(),
   +lx: Cs.low(x, xr), +ixr: Cs.is(xr),
   hr: @+zs: List<&2, Lk.Change> -> {After(Lk.Changes.merge(xr, zs), z, m) == After(xr, z, After(zs, z, m)) : E.One()}) ->
-  {After(Lk.Changes.merge.step(x, ys, zs => Lk.Changes.merge(xr, zs)), z, m) == After(Con{x, xr}, z, After(ys, z, m)) : E.One()}:
+  {After(Lk.Changes.merge.step(x, ys, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), z, m) == After(Con{x, xr}, z, After(ys, z, m)) : E.One()}:
   match ys:
     case Nil{}:
       %Equal.sym(E.One(), After(Con{x, Lk.Changes.merge(xr, Nil{})}, z, m), After.one(x, z, After(Lk.Changes.merge(xr, Nil{}), z, m)), after.one(x, z, m, Lk.Changes.merge(xr, Nil{}))) : {_ == After(Con{x, xr}, z, m) : E.One()}
@@ -384,25 +384,25 @@ def put.is(c: Lk.Change, +rs: F.Fns(), lc: Fs.low(Lk.Change.func(c), rs), ir: Fs
     case Lk.Change.cut{_}:
       ir
 
-def apply.if.low(o: Cmp, +c: Lk.Change, +f: Lk.Func, +fr: F.Fns(), -rest: F.Fns() -> F.Fns(), +b: Lk.Func,
+def apply.if.low(o: Cmp, +c: Lk.Change, +f: Lk.Func, +fr: F.Fns(), -rest: Lk.Rest<Lk.Func>, +b: Lk.Func,
   +lf: Fs.low(f, fr), +ifr: Fs.is(fr), bc: {Lk.Func.cmp(b, Lk.Change.func(c)) == LT{} : Cmp}, +bf: {Lk.Func.cmp(b, f) == LT{} : Cmp},
-  hr_lo: @+gs: F.Fns() -> Fs.is(gs) -> Fs.low(b, gs) -> Fs.low(b, rest(gs))) ->
+  hr_lo: @+gs: F.Fns() -> Fs.is(gs) -> Fs.low(b, gs) -> Fs.low(b, Lk.Rest.apply(Lk.Func, rest, gs))) ->
   Fs.low(b, Lk.Funcs.apply.if(o, c, f, fr, rest, r => Lk.Funcs.apply.step(c, fr, r))):
   match o:
     case LT{}:
-      put.low(c, rest(Con{f, fr}), b, bc, hr_lo(Con{f, fr}, (lf, ifr), bf))
+      put.low(c, Lk.Rest.apply(Lk.Func, rest, Con{f, fr}), b, bc, hr_lo(Con{f, fr}, (lf, ifr), bf))
     case EQ{}:
-      put.low(c, rest(fr), b, bc, hr_lo(fr, ifr, S.low.trans(~Lk.Func, ~Lk.Func.cmp, ~F.trans, fr, f, b, lf, bf)))
+      put.low(c, Lk.Rest.apply(Lk.Func, rest, fr), b, bc, hr_lo(fr, ifr, S.low.trans(~Lk.Func, ~Lk.Func.cmp, ~F.trans, fr, f, b, lf, bf)))
     case GT{}:
       bf
 
-def apply.step.low(+c: Lk.Change, fs: F.Fns(), -rest: F.Fns() -> F.Fns(), +b: Lk.Func, hfs: Fs.is(fs),
+def apply.step.low(+c: Lk.Change, fs: F.Fns(), -rest: Lk.Rest<Lk.Func>, +b: Lk.Func, hfs: Fs.is(fs),
   bc: {Lk.Func.cmp(b, Lk.Change.func(c)) == LT{} : Cmp}, bfs: Fs.low(b, fs),
-  hr_lo: @+gs: F.Fns() -> Fs.is(gs) -> Fs.low(b, gs) -> Fs.low(b, rest(gs))) ->
+  hr_lo: @+gs: F.Fns() -> Fs.is(gs) -> Fs.low(b, gs) -> Fs.low(b, Lk.Rest.apply(Lk.Func, rest, gs))) ->
   Fs.low(b, Lk.Funcs.apply.step(c, fs, rest)):
   match fs:
     case Nil{}:
-      put.low(c, rest(Nil{}), b, bc, hr_lo(Nil{}, Unit{}, Unit{}))
+      put.low(c, Lk.Rest.apply(Lk.Func, rest, Nil{}), b, bc, hr_lo(Nil{}, Unit{}, Unit{}))
     case Con{+f, +fr}:
       (lf, ifr) = hfs
       apply.if.low(Lk.Func.cmp(Lk.Change.func(c), f), c, f, fr, rest, b, lf, ifr, bc, bfs, hr_lo)
@@ -414,13 +414,13 @@ def apply.low(cs: List<&2, Lk.Change>, +fs: F.Fns(), +b: Lk.Func, hcs: Cs.is(cs)
       bfs
     case Con{+c, +cr}:
       (lc, icr) = hcs
-      apply.step.low(c, fs, gs => Lk.Funcs.apply(cr, gs), b, hfs, bcs, bfs, gs => igs => bgs => apply.low(cr, gs, b, icr, igs, z.low.trans(cr, b, Lk.Change.func(c), lc, bcs), bgs))
+      apply.step.low(c, fs, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}, b, hfs, bcs, bfs, gs => igs => bgs => apply.low(cr, gs, b, icr, igs, z.low.trans(cr, b, Lk.Change.func(c), lc, bcs), bgs))
 
 def apply.if.is(o: Cmp, +c: Lk.Change, +cr: List<&2, Lk.Change>, +f: Lk.Func, +fr: F.Fns(),
   eo: {Lk.Func.cmp(Lk.Change.func(c), f) == o : Cmp}, +lc: Cs.low(c, cr), +icr: Cs.is(cr), +lf: Fs.low(f, fr), +ifr: Fs.is(fr),
   hr_is: @+gs: F.Fns() -> Fs.is(gs) -> Fs.is(Lk.Funcs.apply(cr, gs)),
-  ih: (@+gs: F.Fns() -> Fs.is(gs) -> Fs.is(Lk.Funcs.apply(cr, gs))) -> Fs.is(Lk.Funcs.apply.step(c, fr, gs => Lk.Funcs.apply(cr, gs)))) ->
-  Fs.is(Lk.Funcs.apply.if(o, c, f, fr, gs => Lk.Funcs.apply(cr, gs), r => Lk.Funcs.apply.step(c, fr, r))):
+  ih: (@+gs: F.Fns() -> Fs.is(gs) -> Fs.is(Lk.Funcs.apply(cr, gs))) -> Fs.is(Lk.Funcs.apply.step(c, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}))) ->
+  Fs.is(Lk.Funcs.apply.if(o, c, f, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}, r => Lk.Funcs.apply.step(c, fr, r))):
   match o:
     case LT{}:
       put.is(c, Lk.Funcs.apply(cr, Con{f, fr}), apply.low(cr, Con{f, fr}, Lk.Change.func(c), icr, (lf, ifr), lc, eo), hr_is(Con{f, fr}, (lf, ifr)))
@@ -428,11 +428,11 @@ def apply.if.is(o: Cmp, +c: Lk.Change, +cr: List<&2, Lk.Change>, +f: Lk.Func, +f
       put.is(c, Lk.Funcs.apply(cr, fr), apply.low(cr, fr, Lk.Change.func(c), icr, ifr, lc, S.low.eq(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.same, fr, f, Lk.Change.func(c), lf, eo)), hr_is(fr, ifr))
     case GT{}:
       +fc = cmp.gt.lt(Lk.Change.func(c), f, eo)
-      (apply.step.low(c, fr, gs => Lk.Funcs.apply(cr, gs), f, ifr, fc, lf, gs => igs => fgs => apply.low(cr, gs, f, icr, igs, z.low.trans(cr, f, Lk.Change.func(c), lc, fc), fgs)), ih(hr_is))
+      (apply.step.low(c, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}, f, ifr, fc, lf, gs => igs => fgs => apply.low(cr, gs, f, icr, igs, z.low.trans(cr, f, Lk.Change.func(c), lc, fc), fgs)), ih(hr_is))
 
 def apply.step.is(+c: Lk.Change, +cr: List<&2, Lk.Change>, fs: F.Fns(), +lc: Cs.low(c, cr), +icr: Cs.is(cr), hfs: Fs.is(fs),
   hr_is: @+gs: F.Fns() -> Fs.is(gs) -> Fs.is(Lk.Funcs.apply(cr, gs))) ->
-  Fs.is(Lk.Funcs.apply.step(c, fs, gs => Lk.Funcs.apply(cr, gs))):
+  Fs.is(Lk.Funcs.apply.step(c, fs, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)})):
   match fs:
     case Nil{}:
       put.is(c, Lk.Funcs.apply(cr, Nil{}), apply.low(cr, Nil{}, Lk.Change.func(c), icr, Unit{}, lc, Unit{}), hr_is(Nil{}, Unit{}))
@@ -518,8 +518,8 @@ def apply.gt.find(d: Cmp, +cs: List<&2, Lk.Change>, +f: Lk.Func, +fr: F.Fns(), +
 def apply.if.find(o: Cmp, +c: Lk.Change, +cr: List<&2, Lk.Change>, +f: Lk.Func, +fr: F.Fns(), +z: Lk.Func,
   +eo: {Lk.Func.cmp(Lk.Change.func(c), f) == o : Cmp}, +lc: Cs.low(c, cr), +icr: Cs.is(cr), +lf: Fs.low(f, fr), +ifr: Fs.is(fr),
   hr_find: @+gs: F.Fns() -> Fs.is(gs) -> {Fs.find(Lk.Funcs.apply(cr, gs), z) == After(cr, z, Fs.find(gs, z)) : E.One()},
-  ih: (@+gs: F.Fns() -> Fs.is(gs) -> {Fs.find(Lk.Funcs.apply(cr, gs), z) == After(cr, z, Fs.find(gs, z)) : E.One()}) -> {Fs.find(Lk.Funcs.apply.step(c, fr, gs => Lk.Funcs.apply(cr, gs)), z) == After(Con{c, cr}, z, Fs.find(fr, z)) : E.One()}) ->
-  {Fs.find(Lk.Funcs.apply.if(o, c, f, fr, gs => Lk.Funcs.apply(cr, gs), r => Lk.Funcs.apply.step(c, fr, r)), z) == After(Con{c, cr}, z, Fs.find(Con{f, fr}, z)) : E.One()}:
+  ih: (@+gs: F.Fns() -> Fs.is(gs) -> {Fs.find(Lk.Funcs.apply(cr, gs), z) == After(cr, z, Fs.find(gs, z)) : E.One()}) -> {Fs.find(Lk.Funcs.apply.step(c, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}), z) == After(Con{c, cr}, z, Fs.find(fr, z)) : E.One()}) ->
+  {Fs.find(Lk.Funcs.apply.if(o, c, f, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}, r => Lk.Funcs.apply.step(c, fr, r)), z) == After(Con{c, cr}, z, Fs.find(Con{f, fr}, z)) : E.One()}:
   match o:
     case LT{}:
       %Equal.sym(E.One(), Fs.find(Lk.Funcs.put(c, Lk.Funcs.apply(cr, Con{f, fr})), z), After.one(c, z, Fs.find(Lk.Funcs.apply(cr, Con{f, fr}), z)), put.find(c, Lk.Funcs.apply(cr, Con{f, fr}), z, apply.low(cr, Con{f, fr}, Lk.Change.func(c), icr, (lf, ifr), lc, eo))) :
@@ -537,13 +537,13 @@ def apply.if.find(o: Cmp, +c: Lk.Change, +cr: List<&2, Lk.Change>, +f: Lk.Func, 
         {After.one(c, z, After(cr, z, Fs.find(fr, z))) == _ : E.One()}
       apply.eq.find(Lk.Func.cmp(z, f), c, cr, f, fr, z, {==}, eo, lc, icr, lf)
     case GT{}:
-      %Equal.sym(E.One(), Fs.find(Lk.Funcs.apply.step(c, fr, gs => Lk.Funcs.apply(cr, gs)), z), After(Con{c, cr}, z, Fs.find(fr, z)), ih(hr_find)) :
+      %Equal.sym(E.One(), Fs.find(Lk.Funcs.apply.step(c, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}), z), After(Con{c, cr}, z, Fs.find(fr, z)), ih(hr_find)) :
         {Lb.Sorted.find.if(Lk.Func, Lk.Func.cmp(z, f), f, u => _) == After(Con{c, cr}, z, Fs.find(Con{f, fr}, z)) : E.One()}
       apply.gt.find(Lk.Func.cmp(z, f), Con{c, cr}, f, fr, z, {==}, (lc, icr), cmp.gt.lt(Lk.Change.func(c), f, eo))
 
 def apply.step.find(+c: Lk.Change, +cr: List<&2, Lk.Change>, fs: F.Fns(), +z: Lk.Func, +lc: Cs.low(c, cr), +icr: Cs.is(cr), hfs: Fs.is(fs),
   hr_find: @+gs: F.Fns() -> Fs.is(gs) -> {Fs.find(Lk.Funcs.apply(cr, gs), z) == After(cr, z, Fs.find(gs, z)) : E.One()}) ->
-  {Fs.find(Lk.Funcs.apply.step(c, fs, gs => Lk.Funcs.apply(cr, gs)), z) == After(Con{c, cr}, z, Fs.find(fs, z)) : E.One()}:
+  {Fs.find(Lk.Funcs.apply.step(c, fs, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}), z) == After(Con{c, cr}, z, Fs.find(fs, z)) : E.One()}:
   match fs:
     case Nil{}:
       %Equal.sym(E.One(), Fs.find(Lk.Funcs.put(c, Lk.Funcs.apply(cr, Nil{})), z), After.one(c, z, Fs.find(Lk.Funcs.apply(cr, Nil{}), z)), put.find(c, Lk.Funcs.apply(cr, Nil{}), z, apply.low(cr, Nil{}, Lk.Change.func(c), icr, Unit{}, lc, Unit{}))) :
@@ -614,19 +614,19 @@ def sets.cons(c: Lk.Change, +rest: List<&2, Lk.Change>, -p: Lk.Func -> Data, hc:
 def merge.if.sets(o: Cmp, +x: Lk.Change, +xr: List<&2, Lk.Change>, +y: Lk.Change, +yr: List<&2, Lk.Change>, -p: Lk.Func -> Data,
   hx: Set.one(x, p), hy: Set.one(y, p), hyr: Sets(yr, p),
   hr: @+zs: List<&2, Lk.Change> -> Sets(zs, p) -> Sets(Lk.Changes.merge(xr, zs), p),
-  ih: (@+zs: List<&2, Lk.Change> -> Sets(zs, p) -> Sets(Lk.Changes.merge(xr, zs), p)) -> Sets(Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)), p)) ->
-  Sets(Lk.Changes.merge.if(o, x, y, yr, zs => Lk.Changes.merge(xr, zs), r => Lk.Changes.merge.step(x, yr, r)), p):
+  ih: (@+zs: List<&2, Lk.Change> -> Sets(zs, p) -> Sets(Lk.Changes.merge(xr, zs), p)) -> Sets(Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), p)) ->
+  Sets(Lk.Changes.merge.if(o, x, y, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}, r => Lk.Changes.merge.step(x, yr, r)), p):
   match o:
     case LT{}:
       sets.cons(x, Lk.Changes.merge(xr, Con{y, yr}), p, hx, hr(Con{y, yr}, sets.cons(y, yr, p, hy, hyr)))
     case EQ{}:
       sets.cons(x, Lk.Changes.merge(xr, yr), p, hx, hr(yr, hyr))
     case GT{}:
-      sets.cons(y, Lk.Changes.merge.step(x, yr, zs => Lk.Changes.merge(xr, zs)), p, hy, ih(hr))
+      sets.cons(y, Lk.Changes.merge.step(x, yr, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), p, hy, ih(hr))
 
 def merge.step.sets(+x: Lk.Change, +xr: List<&2, Lk.Change>, ys: List<&2, Lk.Change>, -p: Lk.Func -> Data,
   +hx: Set.one(x, p), +hys: Sets(ys, p), hr: @+zs: List<&2, Lk.Change> -> Sets(zs, p) -> Sets(Lk.Changes.merge(xr, zs), p)) ->
-  Sets(Lk.Changes.merge.step(x, ys, zs => Lk.Changes.merge(xr, zs)), p):
+  Sets(Lk.Changes.merge.step(x, ys, Lk.Rest{zs => Lk.Changes.merge(xr, zs)}), p):
   match ys:
     case Nil{}:
       sets.cons(x, Lk.Changes.merge(xr, Nil{}), p, hx, hr(Nil{}, Unit{}))
@@ -695,8 +695,8 @@ def put.all(c: Lk.Change, +rs: F.Fns(), -p: Lk.Func -> Data, hc: Set.one(c, p), 
 def apply.if.all(o: Cmp, +c: Lk.Change, +cr: List<&2, Lk.Change>, +f: Lk.Func, +fr: F.Fns(), -p: Lk.Func -> Data,
   hc: Set.one(c, p), hf: p(f), hfr: S.All(Lk.Func, fr, p),
   hr: @+gs: F.Fns() -> S.All(Lk.Func, gs, p) -> S.All(Lk.Func, Lk.Funcs.apply(cr, gs), p),
-  ih: (@+gs: F.Fns() -> S.All(Lk.Func, gs, p) -> S.All(Lk.Func, Lk.Funcs.apply(cr, gs), p)) -> S.All(Lk.Func, Lk.Funcs.apply.step(c, fr, gs => Lk.Funcs.apply(cr, gs)), p)) ->
-  S.All(Lk.Func, Lk.Funcs.apply.if(o, c, f, fr, gs => Lk.Funcs.apply(cr, gs), r => Lk.Funcs.apply.step(c, fr, r)), p):
+  ih: (@+gs: F.Fns() -> S.All(Lk.Func, gs, p) -> S.All(Lk.Func, Lk.Funcs.apply(cr, gs), p)) -> S.All(Lk.Func, Lk.Funcs.apply.step(c, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}), p)) ->
+  S.All(Lk.Func, Lk.Funcs.apply.if(o, c, f, fr, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}, r => Lk.Funcs.apply.step(c, fr, r)), p):
   match o:
     case LT{}:
       put.all(c, Lk.Funcs.apply(cr, Con{f, fr}), p, hc, hr(Con{f, fr}, (hf, hfr)))
@@ -706,7 +706,7 @@ def apply.if.all(o: Cmp, +c: Lk.Change, +cr: List<&2, Lk.Change>, +f: Lk.Func, +
       (hf, ih(hr))
 
 def apply.step.all(+c: Lk.Change, +cr: List<&2, Lk.Change>, fs: F.Fns(), -p: Lk.Func -> Data, +hc: Set.one(c, p), hfs: S.All(Lk.Func, fs, p),
-  hr: @+gs: F.Fns() -> S.All(Lk.Func, gs, p) -> S.All(Lk.Func, Lk.Funcs.apply(cr, gs), p)) -> S.All(Lk.Func, Lk.Funcs.apply.step(c, fs, gs => Lk.Funcs.apply(cr, gs)), p):
+  hr: @+gs: F.Fns() -> S.All(Lk.Func, gs, p) -> S.All(Lk.Func, Lk.Funcs.apply(cr, gs), p)) -> S.All(Lk.Func, Lk.Funcs.apply.step(c, fs, Lk.Rest{gs => Lk.Funcs.apply(cr, gs)}), p):
   match fs:
     case Nil{}:
       put.all(c, Lk.Funcs.apply(cr, Nil{}), p, hc, hr(Nil{}, Unit{}))

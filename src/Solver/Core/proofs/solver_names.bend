@@ -114,11 +114,8 @@ def bad_then(-names: Ctx.Marks(), a: Bool, -b: Bool, -mid: Maybe<&2, V.Misnamed>
     case Bad.rest{e}:
       bad_right(names, a, b, rest, m, go(e))
 
-def bad_step(+ns: Ctx.Marks(), +k: Ctx.Name(), +r: Maybe<&2, V.Misnamed>) -> Maybe<&2, V.Misnamed>:
-  V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)
-
 def term_bad_go(x: Tr.RTree, +names: Ctx.Marks(), -rest: Maybe<&2, V.Misnamed>, +m: V.Misnamed,
-  h: {Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~bad_step, names, x, rest) == Some{m} : Maybe<&2, V.Misnamed>}) ->
+  h: {Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, names, x, rest) == Some{m} : Maybe<&2, V.Misnamed>}) ->
   Bad<names, Tr.ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), Misnamed.k(m), x), rest, m>:
   match x:
     case Tr.RTree.nil{}:
@@ -127,13 +124,13 @@ def term_bad_go(x: Tr.RTree, +names: Ctx.Marks(), -rest: Maybe<&2, V.Misnamed>, 
       name_bad(names, k, Nm.Trie.get(Bool, k, names), rest, m, {==}, h)
     case Tr.RTree.two{+t1, +t2}:
       +km = Misnamed.k(m)
-      -r2 = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~bad_step, names, t2, rest)
+      -r2 = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, names, t2, rest)
       bad_then(names, Tr.ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), km, t1), Tr.ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), km, t2), r2, rest, m,
         term_bad_go(t1, names, r2, m, h), x2 => term_bad_go(t2, names, rest, m, x2))
     case Tr.RTree.tri{+t1, +t2, +t3}:
       +km = Misnamed.k(m)
-      -r3 = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~bad_step, names, t3, rest)
-      -r2 = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~bad_step, names, t2, r3)
+      -r3 = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, names, t3, rest)
+      -r2 = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, names, t2, r3)
       +b1 = Tr.ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), km, t1)
       +b2 = Tr.ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), km, t2)
       +b3 = Tr.ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), km, t3)

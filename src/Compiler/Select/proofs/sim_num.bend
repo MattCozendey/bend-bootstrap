@@ -152,7 +152,7 @@ def one.flo(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, -y: Maybe<&2, Word(
 def one.prim.at(p: Nt.Prim, +x: Nt.Number, -y: Nt.Number, -z: Nt.Number, +u: Nt.Number,
   one: {Nt.Prim.is_two(p) == False{} : Bool},
   e: {Nt.Prim.run(p, x, y) == Some{u} : Maybe<&2, Nt.Number>},
-  eq: {Nv.prim.mask_f(29n, Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)), q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z))) == Nv.prim.def_f(Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z))) : Nt.Prim -> Maybe<&2, Nt.Number>}) ->
+  eq: {Nv.prim.sees(Maybe<&2, Nt.Number>, Nv.prim.mask_f(29n, Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)), q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)))) == Nv.prim.sees(Maybe<&2, Nt.Number>, Nv.prim.def_f(Maybe<&2, Nt.Number>, q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, z)))) : Nt.Prim -> Maybe<&2, Nt.Number> -> Type}) ->
   {Nt.Prim.run(p, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
   Nv.prim.at.f(29n, Maybe<&2, Nt.Number>, p,
     q => Bool.pick(Maybe<&2, Nt.Number>, Nt.Prim.is_two(q), None{}, Nt.Prim.run(q, x, y)),

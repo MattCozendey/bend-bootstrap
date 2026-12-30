@@ -1187,7 +1187,7 @@ def wd.count_ok.with_u(w: Nt.Wd, +b: Bool, h: {WdCountOk(w) == True{} : Bool}) -
     _ => _ => _ => _ => _ => {==}, +w0 => _ => e => h0 => (%Equal.sym(Nt.Wd, Nt.Wd.with_u(w0, b), w0, e(b)) : {WdCountOk(_) == True{} : Bool}; h0))(h)
 
 def on.wd(+idx: Nat, w: Nt.Wd, +r: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
-  ef: {Nv.wd.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  ef: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   hit: Nv.Wd.HitF(idx, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
   h: {f(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(r) == True{} : Bool}:
   Nv.wd.at.f(idx, Maybe<&2, Nt.Wd>, w, f, _ => None{},
@@ -1195,7 +1195,7 @@ def on.wd(+idx: Nat, w: Nt.Wd, +r: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
     _ => h0 => K.none.some(Nt.Wd, {WdCountOk(r) == True{} : Bool}, r, h0), ef, hit)(h)
 
 def on.wd2(+i0: Nat, +i1: Nat, w: Nt.Wd, +r: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
-  ef: {Nv.wd.mask_f2(i0, i1, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  ef: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f2(i0, i1, Maybe<&2, Nt.Wd>, f, _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   h0: Nv.Wd.HitF(i0, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
   h1: Nv.Wd.HitF(i1, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
   h: {f(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(r) == True{} : Bool}:
@@ -1204,7 +1204,7 @@ def on.wd2(+i0: Nat, +i1: Nat, w: Nt.Wd, +r: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd
     _ => h2 => K.none.some(Nt.Wd, {WdCountOk(r) == True{} : Bool}, r, h2), ef, h0, h1)(h)
 
 def on.cell(+idx: Nat, t: Nt.Cell, +r: Nt.Wd, -f: Nt.Cell -> Maybe<&2, Nt.Wd>,
-  ef: {Nv.cell.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.cell.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Cell -> Maybe<&2, Nt.Wd>},
+  ef: {Nv.cell.sees(Maybe<&2, Nt.Wd>, Nv.cell.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{})) == Nv.cell.sees(Maybe<&2, Nt.Wd>, Nv.cell.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Cell -> Maybe<&2, Nt.Wd> -> Type},
   hit: Nv.Cell.HitF(idx, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
   h: {f(t) == Some{r} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(r) == True{} : Bool}:
   Nv.cell.at.f(idx, Maybe<&2, Nt.Wd>, t, f, _ => None{},
@@ -1358,7 +1358,7 @@ def op.build.of.count_ok(+k: Re.Bs(), m: Nat, +w: Nt.Wd,
       K.p2.fst({Nat.is_lt(p, 15n) == True{} : Bool}, {Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, False{}, 0n, False{}} == w : Nt.Wd}, out)
 
 def size.const.ok(x: Nt.Wd, +m: Nat, +w: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
-  ef: {Nv.wd.mask_f(13n, Maybe<&2, Nt.Wd>, f, _ => Some{Nt.Wd.num{m}}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => Some{Nt.Wd.num{m}}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  ef: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(13n, Maybe<&2, Nt.Wd>, f, _ => Some{Nt.Wd.num{m}})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => Some{Nt.Wd.num{m}})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   ehdr: Nv.Wd.HitF(13n, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool}),
   h: {f(x) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   Nv.wd.at.f(13n, Maybe<&2, Nt.Wd>, x, f, _ => Some{Nt.Wd.num{m}},
@@ -1592,8 +1592,7 @@ def op.run.ignore_y.arr(o: Nt.Op, +a: Nat, +s: Nat, k: Nat, +u: Bool, +y1: Nt.Wd
     case 1n+k0: hs(k0)
 
 def ign.wd.eq(+idx: Nat, +o: Nt.Op, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
-  ef: {Nv.wd.mask_f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x0 => (Nt.Op.run(o, x0, y1), Nt.Op.run(o, x0, y2)), _ => (None{}, None{})) ==
-       Nv.wd.def_f(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), _ => (None{}, None{})) : Nt.Wd -> K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>)},
+  ef: {Nv.wd.sees(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), Nv.wd.mask_f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x0 => (Nt.Op.run(o, x0, y1), Nt.Op.run(o, x0, y2)), _ => (None{}, None{}))) == Nv.wd.sees(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), Nv.wd.def_f(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), _ => (None{}, None{}))) : Nt.Wd -> K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>) -> Type},
   hit: Nv.Wd.HitF(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x0 => (Nt.Op.run(o, x0, y1), Nt.Op.run(o, x0, y2)),
     _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>})) ->
   {Nt.Op.run(o, x, y1) == Nt.Op.run(o, x, y2) : Maybe<&2, Nt.Wd>}:
@@ -1602,8 +1601,7 @@ def ign.wd.eq(+idx: Nat, +o: Nt.Op, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
     _ => {==}, ef, hit)
 
 def op.run.ignore_y.cell(+idx: Nat, +o: Nt.Op, t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +y1: Nt.Wd, +y2: Nt.Wd,
-  ef: {Nv.cell.mask_f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), t0 => (Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (None{}, None{})) ==
-       Nv.cell.def_f(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), _ => (None{}, None{})) : Nt.Cell -> K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>)},
+  ef: {Nv.cell.sees(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), Nv.cell.mask_f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), t0 => (Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (None{}, None{}))) == Nv.cell.sees(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), Nv.cell.def_f(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), _ => (None{}, None{}))) : Nt.Cell -> K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>) -> Type},
   hit: Nv.Cell.HitF(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), t0 => (Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y2)),
     _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>})) ->
   {Nt.Op.run(o, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Op.run(o, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Nt.Wd>}:
@@ -1824,8 +1822,7 @@ def rel.maybe.bit.ignore_y(mx: Maybe<&2, Nt.Number>, +my1: Maybe<&2, Nt.Number>,
     case Some{_}: {==}
 
 def tign.wd(+idx: Nat, +o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd, -d: Nt.Wd -> Maybe<&2, Bool>,
-  ef: {Nv.wd.mask_f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), x0 => (d(x0), d(x0))) ==
-       Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (d(x0), d(x0))) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+  ef: {Nv.wd.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.wd.mask_f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), x0 => (d(x0), d(x0)))) == Nv.wd.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (d(x0), d(x0)))) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>) -> Type},
   hit: Nv.Wd.HitF(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)),
     _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>})) ->
   {Nt.Test.calc(o, x, y1) == Nt.Test.calc(o, x, y2) : Maybe<&2, Bool>}:
@@ -1834,11 +1831,9 @@ def tign.wd(+idx: Nat, +o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd, -d: Nt.Wd 
     _ => {==}, ef, hit)
 
 def tign.ptr(+idx: Nat, +o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
-  ef: {Nv.wd.mask_f(0n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), _ => (Some{False{}}, Some{False{}})) ==
-       Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}})) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+  ef: {Nv.wd.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.wd.mask_f(0n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), _ => (Some{False{}}, Some{False{}}))) == Nv.wd.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}}))) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>) -> Type},
   ec: @+d: Bool -> @+a: Nat -> @+u: Bool ->
-    {Nv.cell.mask_f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t0 => (Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (Some{False{}}, Some{False{}})) ==
-     Nv.cell.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}})) : Nt.Cell -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+    {Nv.cell.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.cell.mask_f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t0 => (Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (Some{False{}}, Some{False{}}))) == Nv.cell.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.cell.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}}))) : Nt.Cell -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>) -> Type},
   hit: @+d: Bool -> @+a: Nat -> @+u: Bool -> Nv.Cell.HitF(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t0 => (Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y2)),
     _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>})) ->
   {Nt.Test.calc(o, x, y1) == Nt.Test.calc(o, x, y2) : Maybe<&2, Bool>}:

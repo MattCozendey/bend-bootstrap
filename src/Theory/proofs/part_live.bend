@@ -28,8 +28,8 @@ def head_within.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 def head_within(t: Bk.Term, +ks: List<&2, Pb.Name()>, +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> {Sl.Term.within(Ev.Term.head(t), ks) == True{} : Bool}:
   Vt.term.app_ind(~Bk.Term, ~Ev.Term.head,
     ~(u => u), ~head_within.Goal,
-    ~(_ => _ => hw0 => hw0), ~{==},
-    ~head_within.app, t)(ks, hw)
+    ~(_ => _ => hw0 => hw0),
+    ~head_within.app, {==}, t)(ks, hw)
 
 def head_same(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, +hw: {Sl.Term.within(t, ks) == True{} : Bool}, +xs: List<&2, Ev.Arg>, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>) -> {Lv.Term.called.head(t, xs, Lv.Guard{ds, i, cols, tags, hits}) == Lv.Term.called.head(t, xs, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}) : Bool}:
   Vt.term.at.f(1n, K.P2(Bool, Bool), t,
@@ -121,6 +121,17 @@ def tree.view(u: Bk.Term) -> List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> L
     +ps0 = ps0
     (Lv.Term.tree(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, ps0), Lv.Term.tree(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, ps0))
 
+def tree.default(u: Bk.Term) -> List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool):
+  ds0 => i0 => ks0 => cols0 => tags0 => hits0 => _ =>
+    +u = u
+    +ds0 = ds0
+    +i0 = i0
+    +ks0 = ks0
+    +cols0 = cols0
+    +tags0 = tags0
+    +hits0 = hits0
+    (Lv.Term.live(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, True{}), Lv.Term.live(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, True{}))
+
 def tree.Goal(u: Bk.Term,
   r: List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool)) -> Type:
   @+ds0: List<&2, Bk.Def> -> @+i0: Nat -> @+ks0: List<&2, Pb.Name()> -> @+ek0: {Pb.kept(ds0, i0, ks0) == True{} : Bool} -> @+hw0: {Sl.Term.within(u, ks0) == True{} : Bool} -> @+cols0: List<&2, Bool> -> @+tags0: List<&2, Maybe<&2, Lv.Piece>> -> @+hits0: List<&2, Lv.Hit> -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> {K.p2.fst(Bool, Bool, r(ds0, i0, ks0, cols0, tags0, hits0, ps0)) == K.p2.snd(Bool, Bool, r(ds0, i0, ks0, cols0, tags0, hits0, ps0)) : Bool}
@@ -137,13 +148,13 @@ def tree.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 
 def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, +hw: {Sl.Term.within(t, ks) == True{} : Bool}, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>) -> {Lv.Term.tree(t, Lv.Guard{ds, i, cols, tags, hits}, ps) == Lv.Term.tree(t, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}, ps) : Bool}:
   Vt.term.walk_ind(~(List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool)), ~tree.view,
-    ~(u => ds0 => i0 => ks0 => cols0 => tags0 => hits0 => _ => (Lv.Term.live(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, True{}), Lv.Term.live(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, True{}))), ~tree.Goal,
-    ~(u => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => _ => live(u, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, True{})), ~{==},
+    ~tree.default, ~tree.Goal,
+    ~(u => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => _ => live(u, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, True{})),
     ~(q => f => ih => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => ps0 => tree.lam(q, f, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, ps0, ih)),
     ~tree.app,
     ~(h => ih => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => ps0 => tree.prj(h, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, ps0, ih)),
     ~(k => h => m => ihh => ihm => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => ps0 => tree.mat(k, h, m, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, ps0, ihh, ihm)),
-    ~(_ => _ => _ => _ => _ => _ => _ => _ => _ => {==}), t)(ds, i, ks, ek, hw, cols, tags, hits, ps)
+    ~(_ => _ => _ => _ => _ => _ => _ => _ => _ => {==}), {==}, t)(ds, i, ks, ek, hw, cols, tags, hits, ps)
 
 # a def of the part is live there when it is live in the book, and the other way
 def is_live(+ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, +v: Bk.Term, +hw: {Sl.Term.within(v, ks) == True{} : Bool}) -> {Lv.Def.is_live(ds, i, v) == Lv.Def.is_live(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), v) : Bool}:

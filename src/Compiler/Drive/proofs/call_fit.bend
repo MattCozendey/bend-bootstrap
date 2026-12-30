@@ -114,7 +114,7 @@ def one.miss(+i: Nat, +nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.Sy
 def one.some(+i: Nat, +a: Fl.Atom, nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +v: Cd.Val,
   h: T.Look.is(Dr.Look.nam{i, Dr.Ent{Some{a}, nd, so, up}}, s, x, env, r, v),
   q: {Dr.Tab.look(t, s) == Dr.Look.nam{i, Dr.Ent{Some{a}, nd, so, up}} : Dr.Look}, g: Do.Big(v, x),
-  e: {Vd.node.closure_mask(Dr.Fit, n0 => Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{Some{a}, n0, so, up}}, u), _ => Dr.Fit.ask{i, u, a}) == Vd.node.def_f(Dr.Fit, _ => Dr.Fit.ask{i, u, a}) : Dr.Node -> Dr.Fit},
+  e: {Vd.node.sees(Dr.Fit, Vd.node.closure_mask(Dr.Fit, n0 => Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{Some{a}, n0, so, up}}, u), _ => Dr.Fit.ask{i, u, a})) == Vd.node.sees(Dr.Fit, Vd.node.def_f(Dr.Fit, _ => Dr.Fit.ask{i, u, a})) : Dr.Node -> Dr.Fit -> Type},
   ef: @+d0: Bool -> @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> {Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{Some{a}, Dr.Node.fun{d0, fn, vs}, so, up}}, u) == Dr.Fit.no{} : Dr.Fit},
   ep: @+k: List<&2, Word(8n)> -> @+d0: Bool -> @+p: Dr.Sym -> {Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{Some{a}, Dr.Node.pap{k, d0, p}, so, up}}, u) == Dr.Fit.no{} : Dr.Fit},
   ee: @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> {Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{Some{a}, Dr.Node.exp{fn, vs}, so, up}}, u) == Dr.Fit.no{} : Dr.Fit}) ->
@@ -128,7 +128,7 @@ def one.some(+i: Nat, +a: Fl.Atom, nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat
 
 def one.none(+i: Nat, nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +v: Cd.Val,
   h: T.Look.is(Dr.Look.nam{i, Dr.Ent{None{}, nd, so, up}}, s, x, env, r, v),
-  e: {Vd.node.closure_mask(Dr.Fit, n0 => Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{None{}, n0, so, up}}, u), _ => Dr.Fit.miss{i}) == Vd.node.def_f(Dr.Fit, _ => Dr.Fit.miss{i}) : Dr.Node -> Dr.Fit},
+  e: {Vd.node.sees(Dr.Fit, Vd.node.closure_mask(Dr.Fit, n0 => Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{None{}, n0, so, up}}, u), _ => Dr.Fit.miss{i})) == Vd.node.sees(Dr.Fit, Vd.node.def_f(Dr.Fit, _ => Dr.Fit.miss{i})) : Dr.Node -> Dr.Fit -> Type},
   ef: @+d0: Bool -> @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> {Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{None{}, Dr.Node.fun{d0, fn, vs}, so, up}}, u) == Dr.Fit.no{} : Dr.Fit},
   ep: @+k: List<&2, Word(8n)> -> @+d0: Bool -> @+p: Dr.Sym -> {Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{None{}, Dr.Node.pap{k, d0, p}, so, up}}, u) == Dr.Fit.no{} : Dr.Fit},
   ee: @+fn: Cd.Code -> @+vs: List<&2, Dr.Sym> -> {Dr.Look.fit(Dr.Look.nam{i, Dr.Ent{None{}, Dr.Node.exp{fn, vs}, so, up}}, u) == Dr.Fit.no{} : Dr.Fit}) ->

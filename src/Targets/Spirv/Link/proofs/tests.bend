@@ -787,7 +787,7 @@ def cmp.num.run(is_lt: Bool, +a: Nat, +c: Nat, +b: Bool,
         K.and.t(U32.is_eq(U32.from_nat(a), U32.from_nat(c))), num.eq(a, c, fa, fc)), K.some.inj(Bool, Nat.is_eq(a, c), b, hr0))
     case True{} hr0: Equal.trans(Bool, U32.is_lt(U32.from_nat(a), U32.from_nat(c)), Nat.is_lt(a, c), b, num.lt(a, c, fa, fc), K.some.inj(Bool, Nat.is_lt(a, c), b, hr0))
 
-def cmp.adr.mask(is_lt: Bool, +a: Nat) -> {Nv.wd.mask_f(15n, Maybe<&2, Bool>, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.adr{a}, y0), _ => None{}) == Nv.wd.def_f(Maybe<&2, Bool>, _ => None{}) : Nt.Wd -> Maybe<&2, Bool>}:
+def cmp.adr.mask(is_lt: Bool, +a: Nat) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f(15n, Maybe<&2, Bool>, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.adr{a}, y0), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
   match is_lt:
     case False{}: {==}
     case True{}: {==}
@@ -814,7 +814,7 @@ def sound.cmp.adr(+is_lt: Bool, +n: Re.Nums, +a: Nat, y: Nt.Wd, +x1: U32, +x2: U
     cmp.adr.mask(is_lt, a),
     +c => +hy0 => hr => cmp.adr.ok(is_lt, n, a, c, x1, x2, y1, y2, b, hx0, hy0, hr))(hy)(hrun)
 
-def cmp.num.mask(is_lt: Bool, +a: Nat) -> {Nv.wd.mask_f(16n, Maybe<&2, Bool>, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y0), _ => None{}) == Nv.wd.def_f(Maybe<&2, Bool>, _ => None{}) : Nt.Wd -> Maybe<&2, Bool>}:
+def cmp.num.mask(is_lt: Bool, +a: Nat) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f(16n, Maybe<&2, Bool>, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y0), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
   match is_lt:
     case False{}: {==}
     case True{}: {==}
@@ -841,7 +841,7 @@ def sound.cmp.num(+is_lt: Bool, +n: Re.Nums, +a: Nat, y: Nt.Wd, +x1: U32, +x2: U
     cmp.num.mask(is_lt, a),
     +c => +hy0 => hr => cmp.num.ok(is_lt, n, a, c, x1, x2, y1, y2, b, hx0, hy0, hr))(hy)(hrun)
 
-def cmp.mask(is_lt: Bool, +y: Nt.Wd) -> {Nv.wd.mask_f2(15n, 16n, Maybe<&2, Bool>, x0 => Nt.Test.run(CmpOp.test(is_lt), x0, y), _ => None{}) == Nv.wd.def_f(Maybe<&2, Bool>, _ => None{}) : Nt.Wd -> Maybe<&2, Bool>}:
+def cmp.mask(is_lt: Bool, +y: Nt.Wd) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f2(15n, 16n, Maybe<&2, Bool>, x0 => Nt.Test.run(CmpOp.test(is_lt), x0, y), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
   match is_lt:
     case False{}: {==}
     case True{}: {==}
@@ -947,11 +947,9 @@ def sound.below18.ptr(+o: Nt.Test, +a: U32, +c: U32, +d: U32,
   +n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool,
   +had: {U32.is_le(a, d) == True{} : Bool}, +edc: {U32.sub(d, a) == c : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   hx: Re.Is(n, x, x1, x2), +hrun: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>},
-  ew: {Nv.wd.mask_f(0n, Maybe<&2, Bool>, w0 => Nt.Test.run(o, w0, y), w0 => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, a, c, x2)})) ==
-       Nv.wd.def_f(Maybe<&2, Bool>, w0 => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, a, c, x2)})) : Nt.Wd -> Maybe<&2, Bool>},
+  ew: {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f(0n, Maybe<&2, Bool>, w0 => Nt.Test.run(o, w0, y), w0 => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, a, c, x2)}))) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, w0 => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, a, c, x2)}))) : Nt.Wd -> Maybe<&2, Bool> -> Type},
   ec: @+d0: Bool -> @+a0: Nat -> @+u0: Bool ->
-      {Nv.cell.mask_f(1n, Maybe<&2, Bool>, t => Nt.Test.run(o, Nt.Wd.ptr{t, d0, a0, u0}, y), t => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Sort.value{}), Some{Below18(Nt.Wd.ptr{t, d0, a0, u0}, a, c, x2)})) ==
-       Nv.cell.def_f(Maybe<&2, Bool>, t => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Sort.value{}), Some{Below18(Nt.Wd.ptr{t, d0, a0, u0}, a, c, x2)})) : Nt.Cell -> Maybe<&2, Bool>},
+      {Nv.cell.sees(Maybe<&2, Bool>, Nv.cell.mask_f(1n, Maybe<&2, Bool>, t => Nt.Test.run(o, Nt.Wd.ptr{t, d0, a0, u0}, y), t => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Sort.value{}), Some{Below18(Nt.Wd.ptr{t, d0, a0, u0}, a, c, x2)}))) == Nv.cell.sees(Maybe<&2, Bool>, Nv.cell.def_f(Maybe<&2, Bool>, t => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Sort.value{}), Some{Below18(Nt.Wd.ptr{t, d0, a0, u0}, a, c, x2)}))) : Nt.Cell -> Maybe<&2, Bool> -> Type},
   hp: @+q: Bk.Quan -> @+d0: Bool -> @+a0: Nat -> @+u0: Bool -> {Nt.Test.run(o, Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, y) == Some{b} : Maybe<&2, Bool>} -> {Below18(Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, a, c, x2) == b : Bool}) ->
   {TestVal(Ma.Op.kind{}, x1, x2, a, c) == b : Bool}:
   Equal.trans(Bool, U32.is_lt(U32.sub(O.Right(x2, 7n), a), c), Below18(x, a, c, x2), b,
@@ -1449,16 +1447,14 @@ def b18.at.f(+idx: Nat, +o: Nt.Test, +k2: U32, +f2: U32, +d: U32,
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   +hrf: {R(False{}) == False{} : Bool},
   hx: Re.Is(n, x, x1, x2), +hrun: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>},
-  ew: {Nv.wd.mask_f2(0n, idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
+  ew: {Nv.wd.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.wd.mask_f2(0n, idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
          w0 => (Nt.Test.run(o, w0, y), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)})),
-         w0 => (Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}))) ==
-       Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
-         w0 => (Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}))) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+         w0 => (Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}})))) == Nv.wd.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
+         w0 => (Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}})))) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>) -> Type},
   ep: @+d0: Bool -> @+a0: Nat -> @+u0: Bool ->
-      {Nv.cell.mask_f(1n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
+      {Nv.cell.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.cell.mask_f(1n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
          t => (Nt.Test.run(o, Nt.Wd.ptr{t, d0, a0, u0}, y), Some{Below18(Nt.Wd.ptr{t, d0, a0, u0}, k2, 1, x2)}),
-         _ => (Some{False{}}, Some{False{}})) ==
-       Nv.cell.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}})) : Nt.Cell -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+         _ => (Some{False{}}, Some{False{}}))) == Nv.cell.sees(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Nv.cell.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}}))) : Nt.Cell -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>) -> Type},
   hp: @+q: Bk.Quan -> {U32.is_lt(U32.sub(Wo.Kind.pair(q), k2), 1) == False{} : Bool},
   hpq: @+q: Bk.Quan -> @+d0: Bool -> @+a0: Nat -> @+u0: Bool -> {Nt.Test.run(o, Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, y) == Some{b} : Maybe<&2, Bool>} -> {False{} == b : Bool},
   hit: Nv.Wd.HitF(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),

@@ -265,10 +265,9 @@ def no_leaf(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, h: {few(N
     ~(u => +e0 => +xs0 => Tuple{Some{0n}, W.WP.end(False{}, u, e0, xs0)}),
     ~NlG,
     ~(+u => +e0 => +xs0 => h0 => lt0({is_leaf(W.WP.end(False{}, u, e0, xs0)) == False{} : Bool}, alen(xs0), h0)),
-    ~{==},
     ~(+p => +f => ih => +e0 => +xs0 => h0 => nl.lam(p, f, ih, e0, xs0, h0)),
     ~(+q => +f => +x => ih => +e0 => +xs0 => h0 => nl.c_app(q, f, x, ih, e0, xs0, h0)),
     ~(+g => ih => +e0 => +xs0 => h0 => nl.prj(g, ih, e0, xs0, h0)),
     ~(+k => +a => +m => iha => ihm => +e0 => +xs0 => +h0 => nl.mat(k, a, m, iha, ihm, e0, xs0, h0)),
-    ~(+e0 => +xs0 => h0 => nl.efq(xs0, e0, h0)),
+    ~(+e0 => +xs0 => h0 => nl.efq(xs0, e0, h0)), {==},
     t, e, xs, h)
