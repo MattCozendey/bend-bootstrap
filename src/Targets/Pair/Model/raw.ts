@@ -21,7 +21,7 @@ export type Plan = {
 
 // how a run ends
 export type Outcome =
-  { readonly kind: "halt"; readonly bytes: Bytes } | { readonly kind: Exclude<End["kind"], "halt" | "reply" | "lost"> | "yield" };
+  { readonly kind: "halt"; readonly bytes: Bytes } | { readonly kind: Exclude<End["kind"], "halt" | "reply" | "lost"> | "yield" | "not_done" };
 
 // one request that was sent, and its response
 type Asked = { readonly request: Uint8Array; readonly response: Bytes | undefined };

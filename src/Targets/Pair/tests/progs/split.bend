@@ -7,18 +7,19 @@ import ../../../../Compiler/bench/shared.bend as S
 import ../../../shared/tests/progs/shared.bend as G
 import ../../../shared/tests/progs/work.bend as W
 
-# A session asks its host with Do, and ends with a list of bytes. Session/impl.bend knows both by the names of their constructors
+# What a turn of a session stops at: a request and how it goes on, or a list of bytes, which is the result. gate.ts takes
+# "Live." from the labels of the constructors
 type Live is Type:
-  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
-  Con{head: Word(8n), tail: Live}
-  Nil{}
+  Live.Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  Live.Con{b: Word(8n), r: List<&2, Word(8n)>}
+  Live.Nil{}
 
 def end(bs: List<&2, Word(8n)>) -> Live:
   match bs:
     case Nil{}:
-      Nil{}
-    case Con{b, rest}:
-      Con{b, end(rest)}
+      Live.Nil{}
+    case Con{b, r}:
+      Live.Con{b, r}
 
 def mix(g: W.Got) -> U32:
   match g:
@@ -34,7 +35,7 @@ def first(xs: List<&2, U32>) -> U32:
       0
 
 def ask(tag: U32, bs: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live) -> Live:
-  Do{Con{Sd.Byte.from_u32(tag), bs}, k}
+  Live.Do{Con{Sd.Byte.from_u32(tag), bs}, k}
 
 # the input of work.bend for the call even(d, n, s)
 def call(d: Nat, n: Nat, s: U32) -> List<&2, Word(8n)>:
@@ -64,7 +65,7 @@ def start(xs: List<&2, U32>) -> Live:
     case Con{k, Con{d, Con{n, Con{s, Nil{}}}}}:
       rounds(U32.to_nat(k), U32.to_nat(d), U32.to_nat(n), s, W.Got{0, 0})
     case _:
-      Nil{}
+      Live.Nil{}
 
 def main(i: List<&2, Word(8n)>) -> Live:
   start(G.numbers(i))

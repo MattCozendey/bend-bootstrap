@@ -9,9 +9,10 @@
 
 import { randomInt } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { stop } from "../../../Compiler/bench/programs.ts";
-import { getArgs, getOutcome as getHostOutcome, REPO } from "../../../Shared/shared.ts";
+import { getArgs, getOutcome as getHostOutcome, REPO, run, runModule, SEED } from "../../../Shared/shared.ts";
+import { getBook, getDefs } from "../../../Solver/scripts/bytes.ts";
 import { type Case, type End, type Built, getBuilt, getLeast, getSpirvCompiler, getSpirvHost, getWasm, getWorkCase, getWrong } from "../../shared/tests/gates.ts";
 import { getSpirvMachine } from "../../Spirv/Model/host.ts";
 import { getWasmMachine } from "../../Wasm/Model/host.ts";
@@ -72,6 +73,17 @@ const getWasmEnd = (folder: string, file: string, { input }: Case): End => {
   writeFileSync(inputFile, input);
   const outcome = getHostOutcome(getWasm(folder, file).wasm, inputFile, output);
   return outcome === "result" ? { kind: "result", bytes: readFileSync(output) } : { kind: "other", detail: outcome };
+};
+
+// the modules of a session, built in the folder. Its book gets the labels of a turn that Session/impl.bend knows: a program of ours
+// cannot name its own constructors so, since Base has Con and Nil
+const getSessionBuilt = (folder: string, compiler: string, file: string): Built => {
+  const [text = "", book = "", wasm = "", spirv = ""] = ["bendtt", "book", "wasm", "spirv"].map((end) => join(folder, `${basename(file, ".bend")}.${end}`));
+  run({ cmd: [process.execPath, join(REPO, "tools/compile.ts"), file, text], env: { ...process.env, UNCHECKED: "1" } });
+  writeFileSync(book, getBook(getDefs(Buffer.from(readFileSync(text, "utf8").replace(/\bLive\.(Do|Con|Nil)\b/g, "$1")))));
+  runModule(SEED, book, wasm);
+  runModule(compiler, book, spirv);
+  return { wasm, spirv };
 };
 
 const getModule = (file: string): Bytes => new Uint8Array(readFileSync(file));
@@ -138,7 +150,7 @@ const twoEnd = getWrong(twoTest, "WASM", getWasmEnd(twoFolder, twoFile, twoTest)
 
 getSpirvHost();
 const compiler = getSpirvCompiler(work);
-const [rounds, split] = [ROUNDS_FILE, SPLIT_FILE].map((file) => getBuilt(work, compiler, file)) as [Built, Built];
+const [rounds, split] = [ROUNDS_FILE, SPLIT_FILE].map((file) => getSessionBuilt(work, compiler, file)) as [Built, Built];
 const helper = getBuilt(twoFolder, compiler, twoFile);
 const [roundsModule, splitModule, helperModule] = [rounds.wasm, split.wasm, helper.wasm].map(getModule) as [Bytes, Bytes, Bytes];
 const [helperProgram, roundsProgram] = [getModule(helper.spirv), getModule(rounds.spirv)];
@@ -155,7 +167,8 @@ const check = (label: string, isRight: boolean, more: string): void => {
   console.log(`${isRight ? "ok  " : "FAIL"} ${label}: ${more}`);
   if (!isRight) failures.push(`FAIL ${label}: ${more}`);
 };
-check("the sequential run", rightLeaves === ROUNDS * 2 * LEAVES && right.said.length === ROUNDS, `${rightLeaves} leaves, ${right.said.length} requests`);
+// all that follows is compared with it
+if (rightLeaves !== ROUNDS * 2 * LEAVES || right.said.length !== ROUNDS) stop(`the sequential run is wrong: ${right.end.kind}, ${rightLeaves} leaves`);
 
 const runPair = (label: string, roles: Roles, want: Want): void => {
   const {
