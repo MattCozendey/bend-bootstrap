@@ -16,7 +16,6 @@ import ./ctx.bend as C
 import ./call.bend as L
 import ./expr.bend as E
 import ./good.bend as G
-import ./plain.bend as P
 import ./divide.bend as Dv
 import ./fl_enc.bend as En
 
@@ -135,47 +134,6 @@ def normalize_if(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, d: G.Good<ds, Pm
       +b = G.tm(Pm.Prim.flt{Pm.Flt.normalize_if{}}, Con{k, ns})
       +s0 = L.sp.next(ds, k, Bk.Term.Ref{k}, Nil{}, L.sp.ref(ds, k), L.sp.val(ds, k, Bk.Term.Ref{k}, Nil{}, L.sp.ref(ds, k), L.sp.walk(ds, k, b, Bk.Term.Ref{k}, Nil{}, L.sp.ref(ds, k), hb)), Bk.Quan.Q0{}, tn, Unit{})
       (go(ds, k, b, hb, Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, tn}, [El.Arg{Bk.Quan.Q0{}, tn}], s0, E.X.tm(cx, Bk.Term.Efq{}), Sp.T.bool(False{}), E.X.tm(zx, Bk.Term.Efq{}), En.T.real(n, z), g, on(fn(g), nothing()), En.T.real(n, y), to(ds, cx, Sp.T.bool(False{}), xc, hc), to(ds, zx, En.T.real(n, z), xz, hz), {==}, {==}, {==}, {==}, (%hy : K.Rn(ds, on(fn(g), nothing()), _); beta(ds, g, yx, i, ran(ds, E.X.tm(yx, Bk.Term.Efq{}), E.X.res(yx), E.ev(yx, True{}, ds, xy))))), is_plain(ds, E.X.tm(yx, Bk.Term.Efq{}), En.T.real(n, y), to(ds, yx, En.T.real(n, y), xy, hy)))
-
-# U32 literal leaves
-# ------------------
-
-def x.bit(b: Bool) -> E.X:
-  match b:
-    case True{}:
-      E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.true()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}
-    case False{}:
-      E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.false()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}
-
-def p.bit(-ds: List<&2, Bk.Def>, b: Bool) -> E.X.ok(ds, x.bit(b), True{}):
-  match b:
-    case True{}:
-      ({==}, {==})
-    case False{}:
-      ({==}, {==})
-
-def x.word(n: Nat, w: Word(n)) -> E.X:
-  match n w:
-    case 0n WNil{}:
-      E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.wnil()}}, E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}
-    case 1n+p WCon{b, r}:
-      E.X.tup{E.X.v{Bk.Term.Lab{Pg.Program.name.wcon()}}, E.X.tup{x.bit(b), E.X.tup{x.word(p, r), E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}}
-
-def p.word(-ds: List<&2, Bk.Def>, n: Nat, w: Word(n)) -> E.X.ok(ds, x.word(n, w), True{}):
-  match n w:
-    case 0n WNil{}:
-      ({==}, {==})
-    case 1n+p WCon{b, r}:
-      ({==}, (p.bit(ds, b), (p.word(ds, p, r), {==})))
-
-def x.u32(u: U32) -> E.X:
-  match u:
-    case U32{w}:
-      E.X.tup{E.X.v{Bk.Term.Lab{Pm.Name.u32()}}, E.X.tup{x.word(32n, w), E.X.v{Bk.Term.Lab{Pg.Program.name.unit()}}}}
-
-def p.u32(-ds: List<&2, Bk.Def>, u: U32) -> E.X.ok(ds, x.u32(u), True{}):
-  match u:
-    case U32{w}:
-      ({==}, (p.word(ds, 32n, w), {==}))
 
 # Structural down-substitution over a skeleton
 # --------------------------------------------
