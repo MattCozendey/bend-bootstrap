@@ -40,6 +40,7 @@ import ../../Link/proofs/module_laws.bend as ModuleLaws
 import ../../Link/proofs/fn_laws.bend as FnLaws
 import ../impl.bend as Bui
 import ../../../shared/walk.bend as Wk
+import ../../../shared/origin.bend as Or
 import ../../../shared/proofs/walk_book.bend as Swb
 
 # Programs, read back
@@ -217,34 +218,34 @@ def status.read(+rs: List<&2, Nt.Fun>, +t: Nm.Trie<Bk.Def>, +w: List<&2, Word(8n
 def Any(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, -w: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, Sp.Tried, c => Read(Sp.Tried.made(c, n, ds), Bd.Defs.of(ds), Sp.Made.own(Sp.Tried.made(c, n, ds), rt), w)>
 
-def own.book(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>) -> {Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), n, ds))) == Sp.Made.own(Sp.Tried.made(Sp.Tried.book{}, n, ds), rt) : Ob.Obj}:
+def own.book(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>) -> {Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), n, ds))) == Sp.Made.own(Sp.Tried.made(Or.Tried.book{}, n, ds), rt) : Ob.Obj}:
   {==}
 
-def own.plain(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>) -> {Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), 0n, ds))) == Sp.Made.own(Sp.Tried.made(Sp.Tried.plain{}, n, ds), rt) : Ob.Obj}:
+def own.plain(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>) -> {Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), 0n, ds))) == Sp.Made.own(Sp.Tried.made(Or.Tried.plain{}, n, ds), rt) : Ob.Obj}:
   {==}
 
-def own.none(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>) -> {Bui.Status.runtime(rt, Nt.Status.memory()) == Sp.Made.own(Sp.Tried.made(Sp.Tried.none{}, n, ds), rt) : Ob.Obj}:
+def own.none(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>) -> {Bui.Status.runtime(rt, Nt.Status.memory()) == Sp.Made.own(Sp.Tried.made(Or.Tried.none{}, n, ds), rt) : Ob.Obj}:
   {==}
 
-def made.book(+n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.book{Bd.Known.of(~Tune.limits(), n, ds)} == Sp.Tried.made(Sp.Tried.book{}, n, ds) : Sp.Made}:
+def made.book(+n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.book{Bd.Known.of(~Tune.limits(), n, ds)} == Sp.Tried.made(Or.Tried.book{}, n, ds) : Sp.Made}:
   {==}
 
-def made.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)} == Sp.Tried.made(Sp.Tried.plain{}, n, ds) : Sp.Made}:
+def made.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)} == Sp.Tried.made(Or.Tried.plain{}, n, ds) : Sp.Made}:
   {==}
 
-def made.none(+n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.none{} == Sp.Tried.made(Sp.Tried.none{}, n, ds) : Sp.Made}:
+def made.none(+n: Nat, +ds: List<&2, Bk.Def>) -> {Sp.Made.none{} == Sp.Tried.made(Or.Tried.none{}, n, ds) : Sp.Made}:
   {==}
 
 def any.book(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, r: Read(Sp.Made.book{Bd.Known.of(~Tune.limits(), n, ds)}, Bd.Defs.of(ds), Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), n, ds))), w)) -> Any(rt, n, ds, w):
-  (Sp.Tried.book{}, (%own.book(rt, n, ds) : Read(Sp.Tried.made(Sp.Tried.book{}, n, ds), Bd.Defs.of(ds), _, w);
+  (Or.Tried.book{}, (%own.book(rt, n, ds) : Read(Sp.Tried.made(Or.Tried.book{}, n, ds), Bd.Defs.of(ds), _, w);
     (%made.book(n, ds) : Read(_, Bd.Defs.of(ds), Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), n, ds))), w); r)))
 
 def any.plain(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, r: Read(Sp.Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)}, Bd.Defs.of(ds), Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), 0n, ds))), w)) -> Any(rt, n, ds, w):
-  (Sp.Tried.plain{}, (%own.plain(rt, n, ds) : Read(Sp.Tried.made(Sp.Tried.plain{}, n, ds), Bd.Defs.of(ds), _, w);
+  (Or.Tried.plain{}, (%own.plain(rt, n, ds) : Read(Sp.Tried.made(Or.Tried.plain{}, n, ds), Bd.Defs.of(ds), _, w);
     (%made.plain(n, ds) : Read(_, Bd.Defs.of(ds), Lk.Runtime.with(rt, Bd.Start.funs(Bd.Known.of(~Tune.limits(), 0n, ds))), w); r)))
 
 def any.none(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, r: Read(Sp.Made.none{}, Bd.Defs.of(ds), Bui.Status.runtime(rt, Nt.Status.memory()), w)) -> Any(rt, n, ds, w):
-  (Sp.Tried.none{}, (%own.none(rt, n, ds) : Read(Sp.Tried.made(Sp.Tried.none{}, n, ds), Bd.Defs.of(ds), _, w);
+  (Or.Tried.none{}, (%own.none(rt, n, ds) : Read(Sp.Tried.made(Or.Tried.none{}, n, ds), Bd.Defs.of(ds), _, w);
     (%made.none(n, ds) : Read(_, Bd.Defs.of(ds), Bui.Status.runtime(rt, Nt.Status.memory()), w); r)))
 
 def first.some(+w: List<&2, Word(8n)>, -o: Unit -> List<&2, Word(8n)>) -> {w == Bd.Module.first(Some{w}, o) : List<&2, Word(8n)>}:
@@ -294,12 +295,13 @@ def right(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, known: Numbers(
   cases(rs, n, ds, Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory()), known, {==}, {==}, fits)
 
 # the same in the words of the law
-def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.Obj.of(rs), n, ds, Bui.Book.build(Ob.Obj.of(rs), n, ds))) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
+def right.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h: Any(Ob.Obj.of(rs), n, ds, Bui.Book.build(Ob.Obj.of(rs), n, ds))) ->
+  Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
   Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
     {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
     Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
     {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
-      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}:
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>:
   (c, (ps, (a, (b, (d, e))))) = h
   (c, (ps, (a, (b, (d, e)))))
 
@@ -311,6 +313,42 @@ def status.fits() -> {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj
   %status.word() : {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), _), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), _)} : Maybe<&2, List<&2, Word(8n)>>}
   St.own.module(Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{}), St.runtime.few(), St.rest.little(False{}))
 
+def Origins(~rs: List<&2, Nt.Fun>) -> Type:
+  Or.Origin(~Nu.Part,
+    ~(n => ds => Bui.Book.build(Ob.Obj.of(rs), n, ds)),
+    ~(c => n => ds => ps => Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds))),
+    ~(c => n => ds => ps => {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool}),
+    ~(c => n => ds => ps => Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps})),
+    ~(c => n => ds => ps => w => {Sp.Module.functions(w) ==
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}))
+
+def origins(~rs: List<&2, Nt.Fun>, known: Numbers(), fits: {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory()), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}) -> Origins(~rs):
+  +n => +ds => right.law(rs, n, ds, right(rs, n, ds, known, fits))
+
+# Recover the original existential witnesses without reducing a concrete runtime.
+def wasm.law(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, h:
+  Sigma<Or.Tried, c => Sigma<List<&2, Nu.Part>, ps =>
+  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
+    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
+    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}>>) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
+  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
+    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
+    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}:
+  (c, (ps, (a, (b, (d, e))))) = h
+  (c, (ps, (a, (b, (d, e)))))
+
+def wasm.origins(~rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, known: Numbers(), fits: {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), Nt.Status.memory()), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(rs), Nt.Status.memory())} : Maybe<&2, List<&2, Word(8n)>>}) -> & c: Sp.Tried -> & ps: List<&2, Nu.Part> ->
+  Sp.Parts.are_made(ps, Sp.Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}]) == True{} : Bool} &
+    Sp.Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)), Con{Nu.Part{Nt.Home.rt{}, Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs))}, ps}) &
+    {Sp.Module.functions(Bui.Book.build(Ob.Obj.of(rs), n, ds)) ==
+      Some{Sp.Linked.functions(Nu.Parts.linked(Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps), Sp.Made.own(Sp.Tried.made(c, n, ds), Ob.Obj.of(rs)), ps)} : Maybe<&2, List<&2, Sp.Function>>}:
+  wasm.law(rs, n, ds, origins(~rs, known, fits)(n, ds))
+
 # LAW
 def Sp.every_function_has_the_right_origin(n, ds):
-  right.law(Rt.Runtime.funs(~Tune.layout()), n, ds, right(Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits()))
+  wasm.origins(~Rt.Runtime.funs(~Tune.layout()), n, ds, rt => ps => new => fits => Nk.slots.known(rt, ps, new, fits), status.fits())

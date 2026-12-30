@@ -17,11 +17,12 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ./impl.bend as Bui
 import ../../shared/walk.bend as Wk
 import ../../shared/log.bend as Logs
+import ../../shared/origin.bend as Or
 
 # Logs
 # ----
 
-def Known.replay(kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, d: Bk.Def) -> Maybe<&2, Ob.Obj>:
+def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
   Logs.Known.replay(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, lg, d)
 
 def Log.Perm(a: Maybe<&2, List<&2, Dr.Choice>>, b: Maybe<&2, List<&2, Dr.Choice>>) -> Data:
@@ -302,18 +303,16 @@ def Slots.are_of(ss: List<&2, Nu.Slot>, -ps: List<&2, Nu.Part>) -> Data:
 
 # what a compile links: the book; the book without the optimizer, when that is too large;
 # or no book, when this is still too large
-type Tried is Data:
-  Tried.book{}
-  Tried.plain{}
-  Tried.none{}
+def Tried() -> Data:
+  Or.Tried
 
 def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
   match c:
-    case Tried.book{}:
+    case Or.Tried.book{}:
       Made.book{Bd.Known.of(~Tune.limits(), n, ds)}
-    case Tried.plain{}:
+    case Or.Tried.plain{}:
       Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)}
-    case Tried.none{}:
+    case Or.Tried.none{}:
       Made.none{}
 
 # LAW, every function has the right origin: read back from the bytes of a program with its
