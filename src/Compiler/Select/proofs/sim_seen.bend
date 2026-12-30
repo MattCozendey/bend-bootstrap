@@ -276,10 +276,10 @@ def seen.by(-P: @-w: Nt.Wd -> Data, t: Sl.Tree, +w: Nt.Wd, +c: Nt.Wd, +c0: Nt.Wd
       %Equal.sym(Nt.Wd, Tree.seen(Nt.Wd.arr{b, s, n, u}), c0, q) : P(_)
       two
 
-def no.name(+k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
-  Np.name.sym(j, k, e)
+def no.name(+k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, e: {Sd.Name.same(j, k) == False{} : Bool}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
+  Np.name.sym(j, k, (%Np.name.and(j, True{}, k) : {_ == False{} : Bool}; e))
 
-def named.none(b: Bool, c: Bool, +j: List<&2, Word(8n)>, e1: {Sd.Name.is_eq(j, Sl.Name.leaf()) == b : Bool}, e2: {Sd.Name.is_eq(j, Sl.Name.node()) == c : Bool}, e: {Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{})) == Sl.Tree.none{} : Sl.Tree}) ->
+def named.none(b: Bool, c: Bool, +j: List<&2, Word(8n)>, e1: {Sd.Name.same(j, Sl.Name.leaf()) == b : Bool}, e2: {Sd.Name.same(j, Sl.Name.node()) == c : Bool}, e: {Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{})) == Sl.Tree.none{} : Sl.Tree}) ->
   Gc.And({Sd.Name.is_eq(Sl.Name.leaf(), j) == False{} : Bool}, {Sd.Name.is_eq(Sl.Name.node(), j) == False{} : Bool}):
   match b c:
     case False{} False{}:
@@ -301,7 +301,7 @@ def other.of(+k: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, n: Gc.An
 
 def other(+k: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, h: Gc.And({Sl.Tree.named(j) == Sl.Tree.none{} : Sl.Tree}, Gc.Alt({k == Some{Sl.Name.leaf()} : Maybe<&2, List<&2, Word(8n)>>}, {k == Some{Sl.Name.node()} : Maybe<&2, List<&2, Word(8n)>>}))) -> {Nt.Label.is(k, j) == False{} : Bool}:
   (e, n) = h
-  other.of(k, j, named.none(Sd.Name.is_eq(j, Sl.Name.leaf()), Sd.Name.is_eq(j, Sl.Name.node()), j, {==}, {==}, e), n)
+  other.of(k, j, named.none(Sd.Name.same(j, Sl.Name.leaf()), Sd.Name.same(j, Sl.Name.node()), j, {==}, {==}, e), n)
 
 # LAW: the test Test.ctor says of the value v what Flow says
 def test.ctor(+v: Fl.Val, +j: List<&2, Word(8n)>, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.ctor{j}, Seen(Sl.Tree.named(j), Sv.Val.word(v, a)), Nt.Wd.none{}) == Some{Nt.Label.is(Sv.View.label(Fl.Val.view(v)), j)} : Maybe<&2, Bool>}:

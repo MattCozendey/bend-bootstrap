@@ -6,6 +6,7 @@
 # and a program runs in es as in ds (Facts/proofs/used_walk.bend).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -291,6 +292,6 @@ def found.use(+ds: List<&2, Bk.Def>, u: Use2<F.Defs.of(ds), F.Walk.room()>) -> F
     case Use2{+k, +ls, +j, +T, +v, +o, +seen, +out, +more, +em, +ew, +af, +hw}:
       found.walk(ds, k, ls, j, T, v, o, seen, out, more, em, ew, af, hw, Wk.whole.used(F.Walk.room(), ds, seen, out, more, ew))
 
-def found.of(+m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool}) -> Found<ds>:
+def found.of(~limits: Cfg.Limits, +m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(~limits, m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool}) -> Found<ds>:
   +k = Bd.Known.work(Bd.Defs.of(ds))
   found.use(ds, if.af(k, F.Defs.of(ds), F.Walk.room(), {==}, K.and.l(F.Book.is_found(k, ds), F.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd)), hw))

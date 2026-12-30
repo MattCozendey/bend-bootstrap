@@ -8,6 +8,7 @@
 #   3. Combined with plain_labs.bend, proves Spb.program.plain.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/sums.bend as Su
 import ../../Link/proofs/test_steps.bend as Length
@@ -2242,11 +2243,11 @@ def Tree.is_node(t: Sl.Tree) -> Bool:
     case _:
       False{}
 
-def tree.of.leaf.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.is_eq(j, Sl.Name.leaf()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.leaf{}) == Sl.Tree.leaf{} : Sl.Tree}) ->
+def tree.of.leaf.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.same(j, Sl.Name.leaf()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.leaf{}) == Sl.Tree.leaf{} : Sl.Tree}) ->
   Le(1000n, By.Tree.cost(Sl.Tree.named(j))):
   match b eb h:
     case True{} eb0 _:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, Sl.Name.leaf()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(_, Sl.Tree.leaf{}), Sl.Tree.if(Sd.Name.is_eq(j, Sl.Name.node()), Sl.Tree.node{}))))
+      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.leaf()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(_, Sl.Tree.leaf{}), Sl.Tree.if(Sd.Name.same(j, Sl.Name.node()), Sl.Tree.node{}))))
       {==}
     case False{} _ h0:
       K.ff(Le(1000n, By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
@@ -2263,22 +2264,22 @@ def tree.of.leaf(+j: List<&2, Word(8n)>, r: Nat, h: {Sl.Tree.of(j, r) == Sl.Tree
   K.P2({r == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
   match r h:
     case 1n h0:
-      ({==}, tree.of.leaf.go(Sd.Name.is_eq(j, Sl.Name.leaf()), j, {==}, h0))
+      ({==}, tree.of.leaf.go(Sd.Name.same(j, Sl.Name.leaf()), j, {==}, h0))
     case 0n h0:
       K.ff(K.P2({0n == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))),
         Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
     case 2n h0:
-      tree.of.leaf.two(Sd.Name.is_eq(j, Sl.Name.node()), j, h0)
+      tree.of.leaf.two(Sd.Name.same(j, Sl.Name.node()), j, h0)
     case 3n+(+p) h0:
       K.ff(K.P2({3n+p == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))),
         Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
 
-def tree.of.node.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.is_eq(j, Sl.Name.node()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.node{}) == Sl.Tree.node{} : Sl.Tree}) ->
+def tree.of.node.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.same(j, Sl.Name.node()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.node{}) == Sl.Tree.node{} : Sl.Tree}) ->
   Le(1000n, By.Tree.cost(Sl.Tree.named(j))):
   match b eb h:
     case True{} eb0 _:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, Sl.Name.node()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(Sd.Name.is_eq(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.if(_, Sl.Tree.node{}))))
-      tree.or.cost(Sl.Tree.if(Sd.Name.is_eq(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.node{}, {==})
+      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.node()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.if(_, Sl.Tree.node{}))))
+      tree.or.cost(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.node{}, {==})
     case False{} _ h0:
       K.ff(Le(1000n, By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 
@@ -2294,11 +2295,11 @@ def tree.of.node(+j: List<&2, Word(8n)>, r: Nat, h: {Sl.Tree.of(j, r) == Sl.Tree
   K.P2({r == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
   match r h:
     case 2n h0:
-      ({==}, tree.of.node.go(Sd.Name.is_eq(j, Sl.Name.node()), j, {==}, h0))
+      ({==}, tree.of.node.go(Sd.Name.same(j, Sl.Name.node()), j, {==}, h0))
     case 0n h0:
       K.ff(K.P2({0n == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
     case 1n h0:
-      tree.of.node.one(Sd.Name.is_eq(j, Sl.Name.leaf()), j, h0)
+      tree.of.node.one(Sd.Name.same(j, Sl.Name.leaf()), j, h0)
     case 3n+(+p) h0:
       K.ff(K.P2({3n+p == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 
@@ -5889,9 +5890,9 @@ def blocks.each.top(bs: List<&2, Fl.Block>, +acc: Nat) ->
 def Tab(s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Nm.Trie<Fc.Info>:
   match s:
     case Nt.Side.tree{}:
-      Land.Known.infos(None{}, Part.Names.at(k, v), all)
+      Land.Known.infos(~Tune.limits(), None{}, Part.Names.at(k, v), all)
     case _:
-      Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all)
+      Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all)
 
 def Def.blocks.plain(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2, Fl.Block>:
   match d:
@@ -5900,33 +5901,33 @@ def Def.blocks.plain(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2,
 
 def def.blocks.eq.go(s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term,
   ec: {Cf.code(all, k, v) == Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), Cf.core(k, v))) : Cd0.Def},
-  ea: {Dr.Info.ds(Part.Info.at(all, k, v)) == Pl.Def.args(Cf.core(k, v)) : List<&2, Bool>}) ->
-  {Bp.Def.blocks(Bd.Known.of(0n, all), s, Cf.core(k, v)) ==
+  ea: {Dr.Info.ds(Part.Info.at(~Tune.limits(), all, k, v)) == Pl.Def.args(Cf.core(k, v)) : List<&2, Bool>}) ->
+  {Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, Cf.core(k, v)) ==
    Who.Blocks(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), Cf.core(k, v)) : List<&2, Fl.Block>}:
   match s:
     case Nt.Side.call{}:
       +d = Cf.core(k, v)
       +cw = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d))
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(all, k, v)), Pl.Def.args(d), ea) :
-        {Fa.Def.call(Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all), _, Cf.code(all, k, v)) == Fa.Def.call(Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), cw) : List<&2, Fl.Block>}
-      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.call(Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), z), Cf.code(all, k, v), cw, ec)
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(~Tune.limits(), all, k, v)), Pl.Def.args(d), ea) :
+        {Fa.Def.call(Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all), _, Cf.code(all, k, v)) == Fa.Def.call(Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), cw) : List<&2, Fl.Block>}
+      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.call(Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), z), Cf.code(all, k, v), cw, ec)
     case Nt.Side.value{}:
       +d = Cf.core(k, v)
       +cw = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d))
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(all, k, v)), Pl.Def.args(d), ea) :
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(~Tune.limits(), all, k, v)), Pl.Def.args(d), ea) :
         {Fa.Def.value(_, Cf.code(all, k, v)) == Fa.Def.value(Pl.Def.args(d), cw) : List<&2, Fl.Block>}
       Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.value(Pl.Def.args(d), z), Cf.code(all, k, v), cw, ec)
     case Nt.Side.tree{}:
       +d = Cf.core(k, v)
       +cw = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d))
-      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.tree(Land.Known.infos(None{}, Part.Names.at(k, v), all), z), Cf.code(all, k, v), cw, ec)
+      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.tree(Land.Known.infos(~Tune.limits(), None{}, Part.Names.at(k, v), all), z), Cf.code(all, k, v), cw, ec)
 
 def def.blocks.eq(+s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: Part.Body.at(all, k, v)) ->
-  {Bp.Def.blocks(Bd.Known.of(0n, all), s, Cf.core(k, v)) == Def.blocks.plain(all, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
+  {Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, Cf.core(k, v)) == Def.blocks.plain(all, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
   +fd = Bw.Book.found(all)
   +sg = Nv.Sigs.of(all)
   +d = Cf.core(k, v)
-  def.blocks.eq.go(s, all, k, v, Part.code.with(fd, sg, d), Part.args.same(all, k, v, g))
+  def.blocks.eq.go(s, all, k, v, Part.code.with(fd, sg, d), Part.args.same(~Tune.limits(), all, k, v, g))
 
 # Three-side sum for word length over distinct homes <= 256 * Pg.Form.size.defs(ds)
 # ---------------------------------------------------------------------------------
@@ -6312,33 +6313,33 @@ def part.step.both(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: L
   +eg: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
   hacc: Le(Nat.mul(16n, acc), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)),
   ih: @+acc2: Nat -> Le(Nat.mul(16n, acc2), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)) ->
-    K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)) == Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-         Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), acc2)),
+    K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)) == Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
+         Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), acc2)),
             Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)))) ->
-  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)) ==
+  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)) ==
         Nat.add(Homes.w(all, Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), acc)),
+       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), acc)),
           Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n))):
   match m em eg:
     case None{} _ eg0:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), None{}, eg0) :
-        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)) ==
+        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)) ==
               Nat.add(Nat.add(Maybe.w(all, s, _), Homes.w(all, rest, Bd.Defs.of(all))), St.Bodies.len(base)) : Nat},
-             Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), acc)),
+             Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), acc)),
                 Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)))
       ih(acc, hacc)
     case Some{+v} em0 eg0:
       +d0 = Cf.core(k, v)
       +bs = Def.blocks.plain(all, s, d0)
-      +bs_def = Bp.Def.blocks(Bd.Known.of(0n, all), s, d0)
+      +bs_def = Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, d0)
       +eb : {bs_def == bs : List<&2, Fl.Block>} = def.blocks.eq(s, all, k, v, eg0)
-      +fs = Sl.Home.funs(bs_def)
+      +fs = Sl.Home.funs(~Tune.limits(), bs_def)
       +cd = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d0))
       +ef : {fs == Sl.Blocks.each(bs) : List<&2, Nt.Fun>} =
-        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(bs), Sl.Blocks.each(bs),
-          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(z), bs_def, bs, eb),
-          Pe.side(s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
-      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)
+        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs),
+          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(~Tune.limits(), z), bs_def, bs, eb),
+          Pe.side(~Tune.limits(), s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
+      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)
       +acc2 = Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), acc)
       +etop_acc : {acc2 == Nat.max(Blocks.top0(bs), acc) : Nat} =
         Equal.trans(Nat, acc2, Lk.Bodies.top(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{}), acc), Nat.max(Blocks.top0(bs), acc),
@@ -6364,9 +6365,9 @@ def part.step.both(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: L
           Equal.cong(List<&2, Nt.Fun>, Nat, z => St.Bodies.len(Ls.Funs.bodies(z, Nil{})), fs, Sl.Blocks.each(bs), ef),
           blocks.each.len(bs))
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), Some{d0}, eg0) :
-        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)) ==
+        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)) ==
               Nat.add(Nat.add(Maybe.w(all, s, _), Homes.w(all, rest, Bd.Defs.of(all))), St.Bodies.len(base)) : Nat},
-             Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), acc)),
+             Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), acc)),
                 Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)))
       (Equal.trans(Nat, St.Bodies.len(Ls.Funs.bodies(fs, rest_bs)),
          Nat.add(St.Bodies.len(Ls.Funs.bodies(fs, Nil{})), St.Bodies.len(rest_bs)),
@@ -6388,9 +6389,9 @@ def parts.both(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List<&2, Cd
   hacc: Le(Nat.mul(16n, acc), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)),
   hbase: @+a0: Nat -> Le(Nat.mul(16n, a0), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)) ->
     Le(Nat.mul(16n, Lk.Bodies.top(base, a0)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n))) ->
-  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)) ==
+  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)) ==
         Nat.add(Homes.w(all, hs, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), acc)),
+       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), acc)),
           Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n))):
   match hs:
     case Nil{}:
@@ -6415,21 +6416,21 @@ def funs.both.by_rt(+fs: List<&2, Nt.Fun>,
    K.le.trans(Lk.Bodies.top(bs, 0n), Rto.Funs.top(fs, 0n), 16n, Rto.funs.top.le(fs, 0n, 0n, {==}), ht))
 
 def start.both.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
-  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{})), 500n),
-       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 0n), 16n)):
+  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{})), 500n),
+       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 0n), 16n)):
   match g:
     case Some{Nv.Sig.fun{+ar}}:
-      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.fun{ar}}))}})), {==}, {==})
+      funs.both.by_rt(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.fun{ar}}))}})), {==}, {==})
     case Some{Nv.Sig.run{}}:
-      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.run{}}))}})), {==}, {==})
+      funs.both.by_rt(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.run{}}))}})), {==}, {==})
     case None{}:
-      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), None{}))}})), {==}, {==})
+      funs.both.by_rt(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), None{}))}})), {==}, {==})
 
 def start.both(+ds: List<&2, Bk.Def>) ->
-  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{})), 500n),
-       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{}), 0n), 16n)):
+  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nil{})), 500n),
+       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nil{}), 0n), 16n)):
   start.both.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)),
-    Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(0n, ds)))))
+    Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), [Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(~Tune.limits(), 0n, ds)))))
 
 def bodies.top.acc.max(bs: List<&2, Cd.Body>, +a: Nat) ->
   {Lk.Bodies.top(bs, a) == Nat.max(Lk.Bodies.top(bs, 0n), a) : Nat}:
@@ -6465,9 +6466,9 @@ def turn.len.le() -> Le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n
 def base.top.le(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +a0: Nat,
   hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n),
   ha0: Le(Nat.mul(16n, a0), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))) ->
-  Le(Nat.mul(16n, Lk.Bodies.top(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{})), a0)),
+  Le(Nat.mul(16n, Lk.Bodies.top(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nil{})), a0)),
      Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)):
-  +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
+  +sf = Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +a1 = Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), a0)
   +hs = start.both(ds)
   +hst = K.p2.snd(Le(St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), 500n), Le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), 16n), hs)
@@ -6545,13 +6546,13 @@ def source.len.top.of(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>,
   hrsw: Le(St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), 50000n),
   hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n)) ->
   K.P2(Le(Nat.add(St.Bodies.len(Con{b_boot, Con{b_turn,
-            Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n),
+            Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}), 5n),
           Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)),
+       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n)),
           Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))):
-  +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
+  +sf = Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +base = Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))
-  +pb = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))), base)
+  +pb = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))), base)
   +hp = parts.both(ds, hs, base, 8n,
     Li.lin([Pg.Form.size.defs(ds)], Nil{}, Li.Ex.k{128n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{5256n}}, {==}, {==}),
     +a0 => ha0 => base.top.le(rs, ds, a0, hrst, ha0))
@@ -6585,9 +6586,9 @@ def source.len.top(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
   +once: {Bp.Homes.are_once(hs) == True{} : Bool}) ->
   K.P2(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
             Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-              Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n),
+              Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}), 5n),
           Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)),
+       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n)),
           Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))):
   source.len.top.of(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Rt.Runtime.funs.of(y), ds, hs, once,
@@ -7258,8 +7259,8 @@ def rt.len(+y: Rt.Layout) -> {List.length(&2, Nt.Fun, Rt.Runtime.funs.of(y)) == 
   {==}
 
 def start.are_of.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
-  K.P2({Nt.Fun.are_of(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nt.Home.rt{}, 127n) == True{} : Bool},
-       {List.length(&2, Nt.Fun, Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}))) == 2n : Nat}):
+  K.P2({Nt.Fun.are_of(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nt.Home.rt{}, 127n) == True{} : Bool},
+       {List.length(&2, Nt.Fun, Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}))) == 2n : Nat}):
   match g:
     case Some{Nv.Sig.fun{_}}:
       ({==}, {==})
@@ -7269,10 +7270,10 @@ def start.are_of.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
       ({==}, {==})
 
 def start.are_of(+ds: List<&2, Bk.Def>) ->
-  K.P2({Nt.Fun.are_of(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nt.Home.rt{}, 127n) == True{} : Bool},
-       {List.length(&2, Nt.Fun, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))) == 2n : Nat}):
+  K.P2({Nt.Fun.are_of(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nt.Home.rt{}, 127n) == True{} : Bool},
+       {List.length(&2, Nt.Fun, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))) == 2n : Nat}):
   start.are_of.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)),
-    Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(0n, ds)))))
+    Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), [Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(~Tune.limits(), 0n, ds)))))
 
 def base.distinct.of(+rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>,
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
@@ -7310,36 +7311,36 @@ def base.home_absent.of(+rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>, +s: Nt.Sid
 def parts.home_absent.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +rest: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +h2: Nt.Home,
   +eg: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
   +hne: {Nt.Home.is_eq(Nt.Home.def{s, k}, h2) == False{} : Bool},
-  hrest: HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), h2)) ->
-  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), h2):
+  hrest: HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), h2)) ->
+  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), h2):
   match m eg:
     case None{} eg0:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), None{}, eg0) :
-        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), h2)
+        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), h2)
       hrest
     case Some{+v} eg0:
       +d0 = Cf.core(k, v)
       +bs = Def.blocks.plain(all, s, d0)
-      +bs_def = Bp.Def.blocks(Bd.Known.of(0n, all), s, d0)
+      +bs_def = Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, d0)
       +eb = def.blocks.eq(s, all, k, v, eg0)
-      +fs = Sl.Home.funs(bs_def)
+      +fs = Sl.Home.funs(~Tune.limits(), bs_def)
       +cd = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d0))
       +ef : {fs == Sl.Blocks.each(bs) : List<&2, Nt.Fun>} =
-        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(bs), Sl.Blocks.each(bs),
-          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(z), bs_def, bs, eb),
-          Pe.side(s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
+        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs),
+          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(~Tune.limits(), z), bs_def, bs, eb),
+          Pe.side(~Tune.limits(), s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
       +hof : {Nt.Fun.are_of(fs, Nt.Home.def{s, k}, 0n) == True{} : Bool} =
         (%Equal.sym(List<&2, Nt.Fun>, fs, Sl.Blocks.each(bs), ef) : {Nt.Fun.are_of(_, Nt.Home.def{s, k}, 0n) == True{} : Bool};
          blocks.each.are_of(bs, Nt.Home.def{s, k}, 0n, Who.names(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), d0)))
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), Some{d0}, eg0) :
-        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), h2)
+        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), h2)
       funs.are_of.home_absent(fs, Nt.Home.def{s, k}, 0n, h2,
-        Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), hof, hne, hrest)
+        Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), hof, hne, hrest)
 
 def parts.home_absent(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +h2: Nt.Home,
   +hn: {Bp.Homes.has(hs, h2) == False{} : Bool},
   hbase: HomeAbsent(base, h2)) ->
-  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), h2):
+  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), h2):
   match hs hn:
     case Nil{} _:
       hbase
@@ -7357,31 +7358,31 @@ def parts.distinct.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, 
   +hsz: Le(Nat.add(19n, Pg.Form.size.defs(all)), lim),
   +hfit_lim: {N.fits(24n, lim) == True{} : Bool},
   +hn: {Bp.Homes.has(rest, Nt.Home.def{s, k}) == False{} : Bool},
-  +hrest: K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-      RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), 129n))),
+  +hrest: K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+      RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), 129n))),
   hbase_abs: HomeAbsent(base, Nt.Home.def{s, k})) ->
-  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-      RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), 129n))):
+  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+      RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), 129n))):
   match m em eg:
     case None{} _ eg0:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), None{}, eg0) :
-        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-            RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), 129n)))
+        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+            RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), 129n)))
       hrest
     case Some{+v} em0 eg0:
       +d0 = Cf.core(k, v)
       +bs = Def.blocks.plain(all, s, d0)
-      +bs_def = Bp.Def.blocks(Bd.Known.of(0n, all), s, d0)
+      +bs_def = Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, d0)
       +eb = def.blocks.eq(s, all, k, v, eg0)
-      +fs = Sl.Home.funs(bs_def)
+      +fs = Sl.Home.funs(~Tune.limits(), bs_def)
       +cd = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d0))
       +ef : {fs == Sl.Blocks.each(bs) : List<&2, Nt.Fun>} =
-        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(bs), Sl.Blocks.each(bs),
-          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(z), bs_def, bs, eb),
-          Pe.side(s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
+        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs),
+          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(~Tune.limits(), z), bs_def, bs, eb),
+          Pe.side(~Tune.limits(), s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
       +hof : {Nt.Fun.are_of(fs, Nt.Home.def{s, k}, 0n) == True{} : Bool} =
         (%Equal.sym(List<&2, Nt.Fun>, fs, Sl.Blocks.each(bs), ef) : {Nt.Fun.are_of(_, Nt.Home.def{s, k}, 0n) == True{} : Bool};
          blocks.each.are_of(bs, Nt.Home.def{s, k}, 0n, Who.names(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), d0)))
@@ -7396,7 +7397,7 @@ def parts.distinct.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, 
             Li.Hy{1n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}, Li.Ex.v{3n}},
             Li.Hy{1n, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
            Li.Ex.v{0n}, Li.Ex.v{4n}, {==}, (def.blocks.len.le(all, s, k, v), (book.get.size(all, k, v, em0), (hsz, {==})))))
-      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)
+      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)
       +hdk_r = K.p2.fst(Nu.DistinctKeys(rest_bs), K.P2(AllValid(rest_bs), RtLt(rest_bs, 129n)), hrest)
       +hr2 = K.p2.snd(Nu.DistinctKeys(rest_bs), K.P2(AllValid(rest_bs), RtLt(rest_bs, 129n)), hrest)
       +hv_r = K.p2.fst(AllValid(rest_bs), RtLt(rest_bs, 129n), hr2)
@@ -7407,9 +7408,9 @@ def parts.distinct.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, 
       +hv = K.p2.snd(Nu.DistinctKeys(Ls.Funs.bodies(fs, rest_bs)), AllValid(Ls.Funs.bodies(fs, rest_bs)), hd)
       +hrt = funs.are_of.rt_lt.def(fs, s, k, 0n, 129n, rest_bs, hof, hrt_r)
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), Some{d0}, eg0) :
-        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-            RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), 129n)))
+        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+            RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), 129n)))
       (hdk, (hv, hrt))
 
 def parts.distinct(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>, +lim: Nat,
@@ -7421,9 +7422,9 @@ def parts.distinct(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +rs: List<&2, 
   hbase: K.P2(Nu.DistinctKeys(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))),
     K.P2(AllValid(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))),
       RtLt(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), 129n)))) ->
-  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
-    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
-      RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))), 129n))):
+  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
+    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
+      RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))), 129n))):
   match hs once:
     case Nil{} _:
       hbase
@@ -7457,13 +7458,13 @@ def all.distinct.of(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
   +hsz: Le(Nat.add(19n, Pg.Form.size.defs(ds)), lim),
   +hfit_lim: {N.fits(24n, lim) == True{} : Bool}) ->
-  {Lk.Places.distinct(Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
-  +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
+  {Lk.Places.distinct(Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
+  +sf = Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +hs_both = start.are_of(ds)
   +hs_of = K.p2.fst({Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool}, {List.length(&2, Nt.Fun, sf) == 2n : Nat}, hs_both)
   +hs_len = K.p2.snd({Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool}, {List.length(&2, Nt.Fun, sf) == 2n : Nat}, hs_both)
   +base = Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))
-  +pb = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))), base)
+  +pb = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))), base)
   +hp = parts.distinct(ds, hs, rs, sf, lim, once, hsz, hfit_lim, hr_of, hs_of, base.distinct.of(rs, sf, hr_of, hr_len, hs_of, hs_len))
   +hp_dk = K.p2.fst(Nu.DistinctKeys(pb), K.P2(AllValid(pb), RtLt(pb, 129n)), hp)
   +hp_r = K.p2.snd(Nu.DistinctKeys(pb), K.P2(AllValid(pb), RtLt(pb, 129n)), hp)
@@ -7490,7 +7491,7 @@ def source.distinct(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
   +once: {Bp.Homes.are_once(hs) == True{} : Bool}) ->
   {Lk.Places.distinct(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
+      Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
   all.distinct.of(
     Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
@@ -7549,10 +7550,10 @@ def plain.code.nums(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
   +hmul_lab: {Nat.mul(4n, U32.to_nat(lim_lab)) == U32.to_nat(d_lab) : Nat},
   +elim_lab: {lim_lab == 8388608 : U32}) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(St.Regs8(r0, r1, r2, r3, r4, r5, r6),
-    Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}),
+    Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}),
     most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   +regs = St.Regs8(r0, r1, r2, r3, r4, r5, r6)
-  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})
+  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})
   +hb0 = source.len.top(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, 0, once)
   +htop_src = K.p2.snd(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(regs, 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs_src}}), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
     Le(Nat.mul(16n, Lk.Bodies.top(bs_src, 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)), hb0)
@@ -7609,16 +7610,16 @@ def plain.code.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r
   +elim: {lim == Lk.Code.limit() : U32},
   wf: Wp.WalkFrom(Rt.Runtime.funs.of(y), 0n, ds)) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(St.Regs8(r0, r1, r2, r3, r4, r5, r6),
-    Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
+    Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   (+hs, (+ok, +eb)) = wf
-  +once = K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(0n, ds, hs), Bd.Defs.of(ds)), ok)
+  +once = K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(~Tune.limits(), 0n, ds, hs), Bd.Defs.of(ds)), ok)
   +regs = St.Regs8(r0, r1, r2, r3, r4, r5, r6)
-  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})
+  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})
   +ecap : {Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215) == 16777215 : U32} =
     (%Equal.sym(U32, most, Sb.Locals.most(), emost) : {Bool.pick(U32, U32.is_lt(_, 16777216), _, 16777215) == 16777215 : U32}; {==})
   +hle_lim : {U32.is_le(1071704416, lim) == True{} : Bool} =
     (%Equal.sym(U32, lim, Lk.Code.limit(), elim) : {U32.is_le(1071704416, _) == True{} : Bool}; {==})
-  %Equal.sym(List<&2, Cd.Body>, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), bs_src, eb) :
+  %Equal.sym(List<&2, Cd.Body>, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), bs_src, eb) :
     Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(regs, _, most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>
   plain.code.nums(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, most, lim,
     4186111, 267911104, 5256, 267916360, 268435440, 16777215,
@@ -7633,8 +7634,8 @@ def plain.code.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r
 def plain.code.box(+b: Lk.Box, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +most: U32,
   +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool},
   +emost: {most == Sb.Locals.most() : U32}) ->
-  Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
-  +bs = Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))
+  Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
+  +bs = Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))
   %Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Program.code.box(b, bs, most), Lk.Program.code.with(Lk.Box.regs(b), bs, most, Lk.Box.limit(b)), St.program.code.box.def(b, bs, most)) :
     Sigma<&2, &2, List<&2, U32>, ws => {_ == Some{ws} : Maybe<&2, List<&2, U32>>}>
   St.regs.ok.shape(Lk.Box.regs(b), St.box.regs.ok(b),
@@ -7643,25 +7644,25 @@ def plain.code.box(+b: Lk.Box, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +most: U32,
       plain.code.go(r0, r1, r2, r3, r4, r5, r6, y, ds, most, Lk.Box.limit(b), few, emost, St.box.lim.eq(b), Wp.walk.from(Rt.Runtime.funs.of(y), 0n, ds)))
 
 def plain.bytes.from(+b: Lk.Box, +rt: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +most: U32,
-  h: Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>) ->
-  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
+  h: Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>) ->
+  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
   (+ws, ew) = h
   (Sb.Code.bytes.box(b, ws),
-   (%Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most), Some{ws}, ew) :
+   (%Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most), Some{ws}, ew) :
      {Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, xs => Sb.Code.bytes.box(b, xs), _) == Some{Sb.Code.bytes.box(b, ws)} : Maybe<&2, List<&2, Word(8n)>>}; {==}))
 
 def plain.bytes.at(+b: Lk.Box, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +most: U32,
   +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool},
   +emost: {most == Sb.Locals.most() : U32}) ->
-  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
+  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
   plain.bytes.from(b, Rt.Runtime.funs.of(y), ds, most, plain.code.box(b, y, ds, most, few, emost))
 
 def plain.bytes.subst(+b: Lk.Box, +rt1: List<&2, Nt.Fun>, +rt2: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +most: U32,
   e: {rt1 == rt2 : List<&2, Nt.Fun>},
-  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt2, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
-  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt1, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
+  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt2, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
+  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt1, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
   %Equal.sym(List<&2, Nt.Fun>, rt1, rt2, e) :
-    Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>
+    Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>
   h
 
 def eq.copy(-A: Data, +x: A, +y: A, e: {x == y : A}, -P: Type, cont: @+h: {x == y : A} -> P) -> P:
@@ -7675,9 +7676,9 @@ def plain.bytes.exists(-A: Data, -P: @-x: A -> Data, h: Sigma<&2, &2, A, x => P(
   (x, p)
 
 def plain.bytes.def(+ds: List<&2, Bk.Def>,
-  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(Lk.Box{}, Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
-  Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}):
-  +bs = Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds))
+  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(Lk.Box{}, Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
+  Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}):
+  +bs = Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sb.Bodies.bytes(bs, Sb.Locals.most()), Sb.Bodies.bytes.of(Lk.Box{}, bs, Sb.Locals.most()), Wp.bodies.bytes.def(bs, Sb.Locals.most())) :
     Exists(List<&2, Word(8n)>, w => {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>})
   plain.bytes.exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(Lk.Box{}, bs, Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, h)
@@ -7685,8 +7686,8 @@ def plain.bytes.def(+ds: List<&2, Bk.Def>,
 # LAW: a book has a SPIR-V program of its plain code when it has at most 4,186,111 nodes
 def Spb.program.plain(ds, few):
   eq.copy(Bool, Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)), True{}, few,
-    Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}),
+    Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}),
     +few_m =>
       plain.bytes.def(ds,
-        plain.bytes.subst(Lk.Box{}, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), ds, Sb.Locals.most(), Se.runtime.eq(),
-          plain.bytes.at(Lk.Box{}, Rt.Layout.main(), ds, Sb.Locals.most(), few_m, {==}))))
+        plain.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), ds, Sb.Locals.most(), Se.runtime.eq(~Tune.layout()),
+          plain.bytes.at(Lk.Box{}, Tune.layout(), ds, Sb.Locals.most(), few_m, {==}))))

@@ -53,15 +53,15 @@ import ../../Native/proofs/view.bend as Nv
 def snoc.good(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +one: Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.nil{}}, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})):
   Fv.val.list.rec(~Fl.Val, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(u0 => z => @+o0: Ss.T(Re.Val.is_good(Fl.Val.con{u0, Fl.Val.nil{}}, Re.Place.fields{})) -> Ss.T(Re.Val.is_good(Fl.Val.snoc(z, u0), Re.Place.fields{}))),
-    ~(_ => {==}), ~(_ => _ => o0 => o0),
-    ~(u0 => a => b => g0 => ih => o0 => K.and.i(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.snoc(b, u0), Re.Place.fields{}), K.and.i(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Rk.field.term(a, b, g0), Rk.field.good(a, b, g0)), ih(u0, Rk.field.rest(a, b, g0), o0))),
+    ~(+_ => {==}), ~(+_ => +_ => +o0 => o0),
+    ~(+u0 => +a => +b => +g0 => ih => +o0 => K.and.i(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.snoc(b, u0), Re.Place.fields{}), K.and.i(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Rk.field.term(a, b, g0), Rk.field.good(a, b, g0)), ih(u0, Rk.field.rest(a, b, g0), o0))),
     vs, u, good)(one)
 
 def snoc.length(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}:
   Fv.val.list.rec(~Fl.Val, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(u0 => z => {Fl.Val.length(Fl.Val.snoc(z, u0)) == 1n+Fl.Val.length(z) : Nat}),
-    ~(_ => {==}), ~(_ => _ => {==}),
-    ~(u0 => a => b => g0 => ih => Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(b, u0)), 1n+Fl.Val.length(b), ih(u0, Rk.field.rest(a, b, g0)))),
+    ~(+_ => {==}), ~(+_ => +_ => {==}),
+    ~(+u0 => +a => +b => +g0 => ih => Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(b, u0)), 1n+Fl.Val.length(b), ih(u0, Rk.field.rest(a, b, g0)))),
     vs, u, good)
 
 def and.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.and(a, Bool.and(b, c)) == Bool.and(Bool.and(a, b), c) : Bool}:
@@ -75,23 +75,23 @@ def and.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.and(a, Bool.and(b, c)) == Bo
 def snoc.data(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.is_data.go(Fl.Val.snoc(vs, u), True{}) == Bool.and(Fl.Val.is_data.go(vs, True{}), Fl.Val.is_data(u)) : Bool}:
   Fv.val.list.rec(~Fl.Val, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(u0 => z => {Fl.Val.is_data.go(Fl.Val.snoc(z, u0), True{}) == Bool.and(Fl.Val.is_data.go(z, True{}), Fl.Val.is_data(u0)) : Bool}),
-    ~(_ => {==}), ~(u0 => _ => K.and.t(Fl.Val.is_data(u0))),
-    ~(u0 => a => b => g0 => ih => Equal.trans(Bool, Bool.and(Fl.Val.is_data(a), Fl.Val.is_data.go(Fl.Val.snoc(b, u0), True{})), Bool.and(Fl.Val.is_data(a), Bool.and(Fl.Val.is_data.go(b, True{}), Fl.Val.is_data(u0))), Bool.and(Bool.and(Fl.Val.is_data(a), Fl.Val.is_data.go(b, True{})), Fl.Val.is_data(u0)),
+    ~(+_ => {==}), ~(+u0 => +_ => K.and.t(Fl.Val.is_data(u0))),
+    ~(+u0 => +a => +b => +g0 => ih => Equal.trans(Bool, Bool.and(Fl.Val.is_data(a), Fl.Val.is_data.go(Fl.Val.snoc(b, u0), True{})), Bool.and(Fl.Val.is_data(a), Bool.and(Fl.Val.is_data.go(b, True{}), Fl.Val.is_data(u0))), Bool.and(Bool.and(Fl.Val.is_data(a), Fl.Val.is_data.go(b, True{})), Fl.Val.is_data(u0)),
       Equal.cong(Bool, Bool, o => Bool.and(Fl.Val.is_data(a), o), Fl.Val.is_data.go(Fl.Val.snoc(b, u0), True{}), Bool.and(Fl.Val.is_data.go(b, True{}), Fl.Val.is_data(u0)), ih(u0, Rk.field.rest(a, b, g0))), and.assoc(Fl.Val.is_data(a), Fl.Val.is_data.go(b, True{}), Fl.Val.is_data(u0)))),
     vs, u, good)
 
 def append.snoc(vs: Fl.Val, +u: Fl.Val, +more: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}:
   Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(_ => z => @+u0: Fl.Val -> @+m0: Fl.Val -> {Fl.Val.append(z, Fl.Val.con{u0, m0}) == Fl.Val.append(Fl.Val.snoc(z, u0), m0) : Fl.Val}),
-    ~(_ => {==}), ~(_ => _ => _ => _ => {==}),
-    ~(_ => a => b => g0 => ih => u0 => m0 => Equal.cong(Fl.Val, Fl.Val, l => Fl.Val.con{a, l}, Fl.Val.append(b, Fl.Val.con{u0, m0}), Fl.Val.append(Fl.Val.snoc(b, u0), m0), ih(Unit{}, Rk.field.rest(a, b, g0), u0, m0))),
+    ~(+_ => {==}), ~(+_ => +_ => +_ => +_ => {==}),
+    ~(+_ => +a => +b => +g0 => ih => +u0 => +m0 => Equal.cong(Fl.Val, Fl.Val, l => Fl.Val.con{a, l}, Fl.Val.append(b, Fl.Val.con{u0, m0}), Fl.Val.append(Fl.Val.snoc(b, u0), m0), ih(Unit{}, Rk.field.rest(a, b, g0), u0, m0))),
     vs, Unit{}, good)(u, more)
 
 def append.nil(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.append(vs, Fl.Val.nil{}) == vs : Fl.Val}:
   Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(_ => z => {Fl.Val.append(z, Fl.Val.nil{}) == z : Fl.Val}),
-    ~(_ => {==}), ~(_ => _ => {==}),
-    ~(_ => a => b => g0 => ih => Equal.cong(Fl.Val, Fl.Val, l => Fl.Val.con{a, l}, Fl.Val.append(b, Fl.Val.nil{}), b, ih(Unit{}, Rk.field.rest(a, b, g0)))),
+    ~(+_ => {==}), ~(+_ => +_ => {==}),
+    ~(+_ => +a => +b => +g0 => ih => Equal.cong(Fl.Val, Fl.Val, l => Fl.Val.con{a, l}, Fl.Val.append(b, Fl.Val.nil{}), b, ih(Unit{}, Rk.field.rest(a, b, g0)))),
     vs, Unit{}, good)
 
 def list.snoc.con(+c: Fl.Val, +b: Fl.Val, +u: Fl.Val, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +g0: Ss.T(Re.Val.is_good(Fl.Val.con{c, b}, Re.Place.fields{})), hl: Ah.Holds.list(Re.Val.tree(Fl.Val.con{c, b}, True{}), m, new, old, a),
@@ -106,15 +106,15 @@ def list.snoc(vs: Fl.Val, +u: Fl.Val, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spo
   hv: Ah.Holds(Re.Tree.of(u), m, new, old, Nt.Mem.get(m, Nat.add(Fl.Val.length(vs), a)))) -> Ah.Holds.list(Re.Val.tree(Fl.Val.snoc(vs, u), True{}), m, new, old, a):
   Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(_ => z => @+u1: Fl.Val -> @+m1: List<&2, Nt.Wd> -> @+n1: List<&2, Gc.Spot> -> @+o1: List<&2, Gc.Spot> -> @+a1: Nat -> Ah.Holds.list(Re.Val.tree(z, True{}), m1, n1, o1, a1) -> Ah.Holds(Re.Tree.of(u1), m1, n1, o1, Nt.Mem.get(m1, Nat.add(Fl.Val.length(z), a1))) -> Ah.Holds.list(Re.Val.tree(Fl.Val.snoc(z, u1), True{}), m1, n1, o1, a1)),
-    ~(_ => {==}), ~(_ => _ => _ => _ => _ => _ => _ => _ => hv1 => (hv1, Unit{})),
-    ~(_ => c => b => g0 => ih => u1 => m1 => n1 => o1 => a1 => hl1 => hv1 => list.snoc.con(c, b, u1, m1, n1, o1, a1, g0, hl1, hv1, ih)),
+    ~(+_ => {==}), ~(+_ => +_ => +_ => +_ => +_ => +_ => +_ => _ => hv1 => (hv1, Unit{})),
+    ~(+_ => +c => +b => +g0 => ih => +u1 => +m1 => +n1 => +o1 => +a1 => hl1 => hv1 => list.snoc.con(c, b, u1, m1, n1, o1, a1, g0, hl1, hv1, ih)),
     vs, Unit{}, good)(u, m, new, old, a, hl, hv)
 
 def tree.count(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}:
   Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})),
     ~(_ => z => {Gc.Tree.count(Re.Val.tree(z, True{})) == Fl.Val.length(z) : Nat}),
-    ~(_ => {==}), ~(_ => _ => {==}),
-    ~(_ => a => b => g0 => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), ih(Unit{}, Rk.field.rest(a, b, g0)))),
+    ~(+_ => {==}), ~(+_ => +_ => {==}),
+    ~(+_ => +a => +b => +g0 => ih => Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), ih(Unit{}, Rk.field.rest(a, b, g0)))),
     vs, Unit{}, good)
 
 # The words for the new cell

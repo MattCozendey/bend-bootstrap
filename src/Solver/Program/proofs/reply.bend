@@ -299,13 +299,13 @@ def spot_past(s: R.Spot, +x: Bk.Def, +old: Defs(), +m: Nm.Trie<Bool>, +k: R.Name
           Tuple{e3, Equal.trans(Defs(), Drop(Con{x, old}, m), Drop(old, m), Drop(Con{o, rest}, m), drop_marked(x, old, m, h), e4)}}}}
 
 def spot_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +md: Bool, +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +k: R.Name(), +g0: Nat,
-  eb: {Sd.Name.is_eq(Name(x), k) == b : Bool},
+  eb: {Sd.Name.same(Name(x), k) == b : Bool},
   ec: {Bool.and(Has(x, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(Name(x), kp)))) == c : Bool},
   w: Spot.Is(R.Spot.of(old, k, md, m, kp, 1n+g0), old, m, k, 1n+g0)) ->
   Spot.Is(R.Spot.if(b, g0, x, old, _ => R.Spot.past(c, g0, Con{x, old}, _ => R.Spot.of(old, k, md, m, kp, 1n+g0))), Con{x, old}, m, k, g0):
   match b c:
     case True{} _:
-      Tuple{Nil{}, Tuple{{==}, Tuple{{==}, Tuple{Np.name.eq(Name(x), k, eb), {==}}}}}
+      Tuple{Nil{}, Tuple{{==}, Tuple{{==}, Tuple{Np.same.eq(Name(x), k, eb), {==}}}}}
     case False{} True{}:
       spot_past(R.Spot.of(old, k, md, m, kp, 1n+g0), x, old, m, k, g0, K.and.l(Has(x, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(Name(x), kp))), ec), w)
     case False{} False{}:
@@ -316,7 +316,7 @@ def spot(old: Defs(), +k: R.Name(), +md: Bool, +m: Nm.Trie<Bool>, +kp: Nm.Trie<B
     case Nil{}:
       Tuple{Nil{}, Tuple{{==}, Tuple{{==}, {==}}}}
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
-      spot_if(Sd.Name.is_eq(j, k), Bool.and(Y.Marks.has(j, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(j, kp)))),
+      spot_if(Sd.Name.same(j, k), Bool.and(Y.Marks.has(j, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(j, kp)))),
         Bk.Def{j, T, v, o}, rest, md, m, kp, k, g0, {==}, {==}, spot(rest, k, md, m, kp, 1n+g0))
 
 def is_at(s: R.Spot) -> Bool:
@@ -346,11 +346,11 @@ def heads(+x: Bk.Def, -a: Defs(), -y: Bk.Def, -b: Defs(), e: {Con{x, a} == Con{y
 def tails(-x: Bk.Def, -a: Defs(), -y: Bk.Def, -b: Defs(), e: {Con{x, a} == Con{y, b} : Defs()}) -> {a == b : Defs()}:
   Equal.cong(Defs(), Defs(), l => R.Defs.tail(l), Con{x, a}, Con{y, b}, e)
 
-def same_refl(+k: R.Name()) -> {Sd.Name.is_eq(k, k) == True{} : Bool}:
-  Np.name.refl(k)
+def same_refl(+k: R.Name()) -> {Sd.Name.same(k, k) == True{} : Bool}:
+  Equal.trans(Bool, Sd.Name.same(k, k), Sd.Name.is_eq(k, k), True{}, Np.name.and(k, True{}, k), Np.name.refl(k))
 
 def there_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +g0: Nat,
-  eb: {Sd.Name.is_eq(Name(x), Name(d)) == b : Bool}, e: {Sl.Defs.drop.if(c, x, Drop(old, m)) == Con{d, tail} : Defs()},
+  eb: {Sd.Name.same(Name(x), Name(d)) == b : Bool}, e: {Sl.Defs.drop.if(c, x, Drop(old, m)) == Con{d, tail} : Defs()},
   rec: {Drop(old, m) == Con{d, tail} : Defs()} -> {is_at(R.Spot.of(old, Name(d), False{}, m, kp, 1n+g0)) == True{} : Bool}) ->
   {is_at(R.Spot.if(b, g0, x, old, _ => R.Spot.past(Bool.and(c, True{}), g0, Con{x, old}, _ => R.Spot.of(old, Name(d), False{}, m, kp, 1n+g0)))) == True{} : Bool}:
   match b c:
@@ -359,8 +359,8 @@ def there_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +d: Bk.Def, +tail: Defs
     case False{} True{}:
       rec(e)
     case False{} False{}:
-      Equal.trans(Bool, False{}, Sd.Name.is_eq(Name(x), Name(d)), True{}, Equal.sym(Bool, Sd.Name.is_eq(Name(x), Name(d)), False{}, eb),
-        (%heads(x, Drop(old, m), d, tail, e) : {Sd.Name.is_eq(Name(x), Name(_)) == True{} : Bool}; same_refl(Name(x))))
+      Equal.trans(Bool, False{}, Sd.Name.same(Name(x), Name(d)), True{}, Equal.sym(Bool, Sd.Name.same(Name(x), Name(d)), False{}, eb),
+        (%heads(x, Drop(old, m), d, tail, e) : {Sd.Name.same(Name(x), Name(_)) == True{} : Bool}; same_refl(Name(x))))
 
 # the first def without a mark is found
 def there(old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +g0: Nat, e: {Drop(old, m) == Con{d, tail} : Defs()}) ->
@@ -369,7 +369,7 @@ def there(old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Tri
     case Nil{}:
       K.ff({False{} == True{} : Bool}, Equal.cong(Defs(), Bool, l => Bool.not(Defs.is_nil(l)), Nil{}, Con{d, tail}, e))
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
-      there_if(Sd.Name.is_eq(j, Name(d)), Y.Marks.has(j, m), Bk.Def{j, T, v, o}, rest, d, tail, m, kp, g0, {==}, e, h => there(rest, d, tail, m, kp, 1n+g0, h))
+      there_if(Sd.Name.same(j, Name(d)), Y.Marks.has(j, m), Bk.Def{j, T, v, o}, rest, d, tail, m, kp, g0, {==}, e, h => there(rest, d, tail, m, kp, 1n+g0, h))
 
 # the parts of two books that have a def of one name first. b: whether the name has a mark
 def firsts(+d: Bk.Def, +o: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, n: {Name(o) == Name(d) : R.Name()}, e: {Drop(Con{d, rest}, m) == Drop(Con{o, old}, m) : Defs()}) ->

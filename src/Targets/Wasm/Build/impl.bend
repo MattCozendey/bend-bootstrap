@@ -2,6 +2,7 @@
 # ====================
 
 import Base
+import ../tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -22,15 +23,18 @@ import ../../shared/backend.bend as Be
 def Obj.homes(o: Ob.Obj) -> List<&2, Nt.Home>:
   Ob.Obj.homes(o, Nil{})
 
+def Known.fresh(n: Nat, ds: List<&2, Bk.Def>) -> Bui.Known:
+  Bui.Known.of(~Tune.limits(), n, ds)
+
 # the object of the side s of the def d
 def Known.out(kn: Bui.Known, s: Nt.Side, d: Bk.Def) -> Wk.Out<Ob.Obj>:
-  Wk.Known.out(~Ob.Obj, ~Ob.Obj.of, kn, s, d)
+  Wk.Known.out(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, d)
 
 def Known.made(d: Maybe<&2, Bk.Def>, kn: Bui.Known, s: Nt.Side) -> Maybe<&2, Wk.Out<Ob.Obj>>:
-  Wk.Known.made(~Ob.Obj, ~Ob.Obj.of, d, kn, s)
+  Wk.Known.made(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, d, kn, s)
 
 def Book.get(b: Bui.Book, h: Nt.Home) -> Wk.Got<Bui.Book, Ob.Obj>:
-  Wk.Book.get(~Ob.Obj, ~Ob.Obj.of, b, h)
+  Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, b, h)
 
 # Programs
 # --------
@@ -78,7 +82,7 @@ def Status.module(rt: Ob.Obj, s: Nt.Wd) -> List<&2, Word(8n)>:
   Lk.Linked.bytes(Status.linked(rt, s))
 
 def Own.runtime(o: Bui.Own) -> Ob.Obj:
-  Ob.Obj.of(Bui.Own.funs(o))
+  Ob.Obj.of(Bui.Own.funs(~Tune.layout(), o))
 
 # (Targets/shared/build.bend)
 def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
@@ -86,20 +90,20 @@ def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2,
 
 # the module of the book ds, given its core trie t = Defs.of(ds) and found flag fd
 def Book.build.in(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Tb.Book.build.in(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds, t, fd)
+  Tb.Book.build.in(~Tune.limits(), ~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds, t, fd)
 
 # the module of the book ds. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  Tb.Book.build(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
+  Tb.Book.build(~Tune.limits(), ~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
 
 def Bytes.build.in(+o: Bui.Own, few: Bool, n: Nat, ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Tb.Bytes.build.in(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds, t, fd)
+  Tb.Bytes.build.in(~Tune.limits(), ~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds, t, fd)
 
 def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build.of(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds)
+  Tb.Bytes.build.of(~Tune.limits(), ~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds)
 
 # the module of the book whose bytes are p. A book of 2^26 bytes or more needs
 # more memory than a module can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
+  Tb.Bytes.build(~Tune.limits(), ~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)

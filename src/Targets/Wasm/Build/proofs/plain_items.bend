@@ -6,6 +6,7 @@
 # plain_defs.bend counts.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Eval/impl.bend as El
 import ../../../../Program/impl.bend as Pg
@@ -57,18 +58,18 @@ import ../../Flat/proofs/plain.bend as Pla
 def Get(+ds: List<&2, Bk.Def>, +k: Wa.Key()) -> Maybe<&2, Bk.Def>:
   Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds))
 
-def plain.is(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term, +g: T.Body.at(ds, k, v)) -> {Bp.Def.blocks(Bd.Known.of(0n, ds), s, Cf.core(k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
+def plain.is(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term, +g: T.Body.at(ds, k, v)) -> {Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds), s, Cf.core(k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
   match s:
     case Nt.Side.call{}:
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(~Tune.limits(), ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(~Tune.limits(), ds, k, v, g)) : {Fa.Def.call(A.Known.infos(~Tune.limits(), T.Own.at(~Tune.limits(), ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.call(A.Known.infos(~Tune.limits(), T.Own.at(~Tune.limits(), ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
     case Nt.Side.value{}:
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.value(_, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(~Tune.limits(), ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(~Tune.limits(), ds, k, v, g)) : {Fa.Def.value(_, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
     case Nt.Side.tree{}:
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _) == Wa.Blocks(ds, Nt.Side.tree{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.tree(A.Known.infos(~Tune.limits(), None{}, T.Names.at(k, v), ds), _) == Wa.Blocks(ds, Nt.Side.tree{}, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
 
 # o is the plain object of the side s of k, whose first def has the body q
@@ -82,17 +83,17 @@ def Its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), 
 def Its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj) -> Data:
   Its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o)
 
-def its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, +g: {Get(ds, k) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>}, e: {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its.if(q, ds, s, k, o):
+def its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, +g: {Get(ds, k) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>}, e: {Swb.Def.obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(~Tune.limits(), 0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its.if(q, ds, s, k, o):
   match q:
     case Some{+v}:
       +d = Cf.core(k, v)
-      +kn = Bd.Known.of(0n, ds)
-      (g, Equal.trans(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wa.Obj(ds, s, d), Swb.obj.blocks(~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, kn, s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e)),
-        Equal.cong(List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Home.funs(bs)), Bp.Def.blocks(kn, s, d), Wa.Blocks(ds, s, d), plain.is(s, ds, k, v, g))))
+      +kn = Bd.Known.of(~Tune.limits(), 0n, ds)
+      (g, Equal.trans(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Bp.Def.blocks(~Tune.limits(), kn, s, d))), Wa.Obj(ds, s, d), Swb.obj.blocks(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, d, o, (%g : {Swb.Def.obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e)),
+        Equal.cong(List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), Bp.Def.blocks(~Tune.limits(), kn, s, d), Wa.Blocks(ds, s, d), plain.is(s, ds, k, v, g))))
     case None{}:
-      K.none.some(Ob.Obj, Empty, o, (%g : {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
+      K.none.some(Ob.Obj, Empty, o, (%g : {Swb.Def.obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(~Tune.limits(), 0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
 
-def its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, e: {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its(ds, s, k, o):
+def its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, e: {Swb.Def.obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, Bd.Known.of(~Tune.limits(), 0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its(ds, s, k, o):
   its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, Cf.get(ds, k), e)
 
 # All homes

@@ -2,6 +2,7 @@
 # ========================================
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -63,7 +64,7 @@ def Again(+m: Mv.Move, +st: Eg.Engine) -> List<&2, List<&2, Word(8n)>>:
   Co.Redo(Same(m, st), Inside(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st))
 
 def Redone(+m: Mv.Move, +st: Eg.Engine) -> Co.Ifaces:
-  Co.Ifaces.redo(Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Fd(m, st), Same(m, st), Mv.Move.sigs(m, st), Co.Diff.sigs(Found(m, st)), Co.Ifaces{Ifs(st), Nil{}})
+  Co.Ifaces.redo(~Tune.limits(), Again(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st), Fd(m, st), Same(m, st), Mv.Move.sigs(m, st), Co.Diff.sigs(Found(m, st)), Co.Ifaces{Ifs(st), Nil{}})
 
 # the defs that use a name with another Iface
 def Marked(+m: Mv.Move, +st: Eg.Engine) -> List<&2, List<&2, Word(8n)>>:
@@ -239,18 +240,18 @@ def none.before(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, o: St.Out(C
       not.in(Co.Names.has(All(m, st), k), Co.Names.has(Co.Redo(False{}, Inside(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st)), k), x => all.again(m, st, k, x), o)))
 
 def fd.stays.if(c: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +sg: Nm.Trie<Nv.Sig>, +ds: Nm.Trie<Bk.Def>, e: {Same(m, st) == c : Bool}, o: St.Out(Co.Redo(c, Inside(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st)), k)) ->
-  {Co.Iface.of(Def.at(st, k), Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Co.Iface.of(Def.at(st, k), Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}:
+  {Co.Iface.of(~Tune.limits(), Def.at(st, k), Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Co.Iface.of(~Tune.limits(), Def.at(st, k), Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}:
   match c:
     case True{}:
-      Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Co.Iface.of(Def.at(st, k), x, sg, ds), Bd.Known.found(Eg.Engine.known(st)), Fd(m, st), If.fd.eq(Fd(m, st), Bd.Known.found(Eg.Engine.known(st)), e))
+      Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Co.Iface.of(~Tune.limits(), Def.at(st, k), x, sg, ds), Bd.Known.found(Eg.Engine.known(st)), Fd(m, st), If.fd.eq(Fd(m, st), Bd.Known.found(Eg.Engine.known(st)), e))
     case False{}:
       %Equal.sym(Maybe<&2, Bk.Def>, Def.at(st, k), None{}, none.before(m, st, k, o)) :
-        {Co.Iface.of(_, Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Co.Iface.of(_, Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}
+        {Co.Iface.of(~Tune.limits(), _, Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Co.Iface.of(~Tune.limits(), _, Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}
       {==}
 
 # FACT: the Iface of a def that is not done again does not depend on what our solver says
 def fd.stays(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +sg: Nm.Trie<Nv.Sig>, +ds: Nm.Trie<Bk.Def>, o: St.Out(Again(m, st), k)) ->
-  {Co.Iface.of(Def.at(st, k), Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Co.Iface.of(Def.at(st, k), Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}:
+  {Co.Iface.of(~Tune.limits(), Def.at(st, k), Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Co.Iface.of(~Tune.limits(), Def.at(st, k), Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}:
   fd.stays.if(Same(m, st), m, st, k, sg, ds, {==}, o)
 
 def fd.or.none.if(c: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, -G: Type, e: {Same(m, st) == c : Bool}, o: St.Out(Co.Redo(c, Inside(m, st), Eg.Engine.defs(st), Mv.Move.defs(m, st)), k),

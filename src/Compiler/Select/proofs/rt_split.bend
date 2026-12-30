@@ -71,14 +71,14 @@ def field.step(i: Nat, +a: Fl.Val, +b: Fl.Val, +g: Ss.T(Re.Val.is_good(Fl.Val.co
 
 def field.is(vs: Fl.Val, i: Nat, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), lt: Ss.T(Nat.is_lt(i, Fl.Val.length(vs)))) -> Field.is(vs, i):
   Fv.val.list.rec(~Nat, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})), ~(i0 => z => Ss.T(Nat.is_lt(i0, Fl.Val.length(z))) -> Field.is(z, i0)),
-    ~(_ => {==}),
-    ~(i0 => _ => lt0 => K.lt.zero(Field.is(Fl.Val.nil{}, i0), i0, lt0)),
-    ~(i0 => a => b => g => rec => lt0 => field.step(i0, a, b, g, rec, lt0)),
+    ~(+_ => {==}),
+    ~(+i0 => +_ => lt0 => K.lt.zero(Field.is(Fl.Val.nil{}, i0), i0, lt0)),
+    ~(+i0 => +a => +b => +g => rec => lt0 => field.step(i0, a, b, g, rec, lt0)),
     vs, i, good)(lt)
 
 def drop.all(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}:
   Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.fields{})), ~(_ => z => {Drop(Fl.Val.length(z), z) == Fl.Val.nil{} : Fl.Val}),
-    ~(_ => {==}), ~(_ => _ => {==}), ~(_ => a => b => g => rec => rec(Unit{}, Rk.field.rest(a, b, g))), vs, Unit{}, good)
+    ~(+_ => {==}), ~(+_ => +_ => {==}), ~(+_ => +a => +b => +g => rec => rec(Unit{}, Rk.field.rest(a, b, g))), vs, Unit{}, good)
 
 def drop.good(i: Nat, vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(Drop(i, vs), Re.Place.fields{})):
   match i:

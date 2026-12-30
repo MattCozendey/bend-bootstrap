@@ -82,21 +82,21 @@ def grow_then(-f: Y.Seen -> Y.Seen, -x: Y.Seen, +ks: Re.Names(), -l: Re.Names(),
 def grow_two(-x: Y.Seen, +ks: Re.Names(), -l: Re.Names(), -l1: Re.Names(), -l2: Re.Names(), -t: Bk.Term, g: Grow<x, ks, l, l1>, next: @+ks1: Re.Names() -> Grow<Y.Term.seen(t, Y.Seen{ks1, V.Marks.of(l1)}), ks1, l1, l2>) -> Grow<Y.Term.seen(t, x), ks, l, l2>:
   grow_then(x => Y.Term.seen(t, x), x, ks, l, l1, l2, g, next)
 
-def grow_go(x: Tr.RTree, +ks: Re.Names(), +l: Re.Names()) -> Grow<Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, x, Y.Seen{ks, V.Marks.of(l)}), ks, l, Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, x, l)>:
+def grow_go(x: Tr.RTree, +ks: Re.Names(), +l: Re.Names()) -> Grow<Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, x, Y.Seen{ks, V.Marks.of(l)}), ks, l, Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, x, l)>:
   match x:
     case Tr.RTree.nil{}: Grow.of{Nil{}, {==}, {==}}
     case Tr.RTree.ref{+k}: %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(l)), Th.Names.has(l, k), Ck.marks(l, k)) : Grow<Y.Seen.if(_, k, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Add(Th.Names.has(l, k), k, l)>; grow_ref(Th.Names.has(l, k), k, ks, l)
     case Tr.RTree.two{+a, +b}:
-      +lb = Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, b, l)
-      grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, a, s), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, Y.Seen{ks, V.Marks.of(l)}), ks, l, lb, Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, a, lb), grow_go(b, ks, l), ks1 => grow_go(a, ks1, lb))
+      +lb = Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, b, l)
+      grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, a, s), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, Y.Seen{ks, V.Marks.of(l)}), ks, l, lb, Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, a, lb), grow_go(b, ks, l), ks1 => grow_go(a, ks1, lb))
     case Tr.RTree.tri{+a, +b, +c}:
-      +lc = Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, c, l)
-      +lb = Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, b, lc)
+      +lc = Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, c, l)
+      +lb = Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, b, lc)
       +sc = Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, c, Y.Seen{ks, V.Marks.of(l)})
-      grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, a, s), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, sc), ks, l, lb, Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, a, lb), grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, s), sc, ks, l, lc, lb, grow_go(c, ks, l), ks1 => grow_go(b, ks1, lc)), ks1 => grow_go(a, ks1, lb))
+      grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, a, s), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, sc), ks, l, lb, Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, a, lb), grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, s), sc, ks, l, lc, lb, grow_go(c, ks, l), ks1 => grow_go(b, ks1, lc)), ks1 => grow_go(a, ks1, lb))
 
 def grow(t: Bk.Term, +ks: Re.Names(), +l: Re.Names()) -> Grow<Y.Term.seen(t, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(t, l)>:
-  Tr.with_term(t, u => Grow<Y.Term.seen(u, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(u, l)>, +u => %Equal.sym(Y.Seen, Y.Term.seen(u, Y.Seen{ks, V.Marks.of(l)}), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{ks, V.Marks.of(l)}), Tr.seen_eq(u, Y.Seen{ks, V.Marks.of(l)})) : Grow<_, ks, l, Re.Sn(u, l)> %Equal.sym(Re.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : Grow<Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{ks, V.Marks.of(l)}), ks, l, _> grow_go(Tr.rtree(u), ks, l))
+  Tr.with_term(t, u => Grow<Y.Term.seen(u, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(u, l)>, +u => %Equal.sym(Y.Seen, Y.Term.seen(u, Y.Seen{ks, V.Marks.of(l)}), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{ks, V.Marks.of(l)}), Tr.seen_eq(u, Y.Seen{ks, V.Marks.of(l)})) : Grow<_, ks, l, Re.Sn(u, l)> %Equal.sym(Re.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : Grow<Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{ks, V.Marks.of(l)}), ks, l, _> grow_go(Tr.rtree(u), ks, l))
 
 def add_into(b: Bool, +k: Re.Name(), +l: Re.Names(), +js: Re.Names(), w: Bo.True(Th.Names.has(js, k)), h: O.In(l, js)) -> O.In(Re.Add(b, k, l), js):
   match b:
@@ -104,7 +104,7 @@ def add_into(b: Bool, +k: Re.Name(), +l: Re.Names(), +js: Re.Names(), w: Bo.True
     case False{}: K.and.i(Th.Names.has(js, k), Th.Names.within(l, js), w, h)
 
 def sn_into(t: Bk.Term, +l: Re.Names(), +js: Re.Names(), +w: Bo.True(Sl.Term.within(t, js)), h: O.In(l, js)) -> O.In(Re.Sn(t, l), js):
-  Tr.with_term(t, u => @+w0: Bo.True(Sl.Term.within(u, js)) -> O.In(l, js) -> O.In(Re.Sn(u, l), js), +u => +w0 => h0 => (%Equal.sym(Re.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : O.In(_, js) Tr.rfold_and_fwd(~Unit, ~Re.Names(), ~Unit, ~Re.Names(), ~False{}, ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => _ => l0 => O.In(l0, js0)), ~(_ => js0 => _ => k => l0 => hw => hl => add_into(Th.Names.has(l0, k), k, l0, js0, hw, hl)), Unit{}, js, Unit{}, Tr.rtree(u), l, (%Tr.within_eq(js, u) : Bo.True(_); w0), h0)))(w, h)
+  Tr.with_term(t, u => @+w0: Bo.True(Sl.Term.within(u, js)) -> O.In(l, js) -> O.In(Re.Sn(u, l), js), +u => +w0 => h0 => (%Equal.sym(Re.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Re.Names(), ~Re.sn_step, Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : O.In(_, js) Tr.rfold_and_fwd(~Unit, ~Re.Names(), ~Unit, ~Re.Names(), ~False{}, ~Re.sn_step, ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => _ => l0 => O.In(l0, js0)), ~(_ => js0 => _ => k => l0 => hw => hl => add_into(Th.Names.has(l0, k), k, l0, js0, hw, hl)), Unit{}, js, Unit{}, Tr.rtree(u), l, (%Tr.within_eq(js, u) : Bo.True(_); w0), h0)))(w, h)
 
 # What defs need
 # --------------

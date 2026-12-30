@@ -194,7 +194,7 @@ def Fx.step(+c: Fx, +z: Cd.Val, +r: Cd.Val, ih: Fx.bound(c, r, Fx.words(c, r))) 
     case Fx{+f, +x}:
       app.w.con(z, r, f, x, ih)
 
-def Fx.other(+c: Fx) -> {Vc.val.mask_f(8n, Nat, u => Fx.words(c, u), u => Fx.tail(c, u)) == Vc.val.def_f(Nat, u => Fx.tail(c, u)) : Cd.Val -> Nat}:
+def Fx.other(+c: Fx) -> {Vc.val.sees(Nat, Vc.val.mask_f(8n, Nat, u => Fx.words(c, u), u => Fx.tail(c, u))) == Vc.val.sees(Nat, Vc.val.def_f(Nat, u => Fx.tail(c, u))) : Cd.Val -> Nat -> Type}:
   match c:
     case Fx{+f, +x}:
       {==}

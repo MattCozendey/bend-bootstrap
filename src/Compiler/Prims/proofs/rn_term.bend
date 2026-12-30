@@ -11,6 +11,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
+import ../../Names/proof.bend as Np
 import ../impl.bend as Pm
 import ./rn_name.bend as N
 
@@ -163,7 +164,7 @@ def head(+r: Pm.Ren, t: Bk.Term) -> {Pm.Term.ren(r, El.Term.head(t)) == El.Term.
     ~(u => +r0 => (Pm.Term.ren(r0, El.Term.head(u)), El.Term.head(Pm.Term.ren(r0, u)))),
     ~(u => +r0 => (Pm.Term.ren(r0, u), Pm.Term.ren(r0, u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bk.Term, Bk.Term, p(r0)) == Sk.p2.snd(Bk.Term, Bk.Term, p(r0)) : Bk.Term}),
-    ~(_ => _ => {==}), ~{==}, ~(_ => _ => _ => ih => +r0 => ih(r0)), t)(r)
+    ~(_ => _ => {==}), ~(_ => _ => _ => ih => +r0 => ih(r0)), {==}, t)(r)
 
 # FACT
 def args(+r: Pm.Ren, t: Bk.Term, +xs: List<&2, El.Arg>) -> {Args.ren(r, El.Term.args(t, xs)) == El.Term.args(Pm.Term.ren(r, t), Args.ren(r, xs)) : List<&2, El.Arg>}:
@@ -171,7 +172,7 @@ def args(+r: Pm.Ren, t: Bk.Term, +xs: List<&2, El.Arg>) -> {Args.ren(r, El.Term.
     ~(u => +r0 => +ys => (Args.ren(r0, El.Term.args(u, ys)), El.Term.args(Pm.Term.ren(r0, u), Args.ren(r0, ys)))),
     ~(_ => +r0 => +ys => (Args.ren(r0, ys), Args.ren(r0, ys))),
     ~(_ => p => @+r0: Pm.Ren -> @+ys: List<&2, El.Arg> -> {Sk.p2.fst(List<&2, El.Arg>, List<&2, El.Arg>, p(r0, ys)) == Sk.p2.snd(List<&2, El.Arg>, List<&2, El.Arg>, p(r0, ys)) : List<&2, El.Arg>}),
-    ~(_ => _ => _ => {==}), ~{==}, ~(+q => _ => +x => ih => +r0 => +ys => ih(r0, Con{El.Arg{q, x}, ys})), t)(r, xs)
+    ~(_ => _ => _ => {==}), ~(+q => _ => +x => ih => +r0 => +ys => ih(r0, Con{El.Arg{q, x}, ys})), {==}, t)(r, xs)
 
 # FACT
 def spine(+r: Pm.Ren, xs: List<&2, El.Arg>, +t: Bk.Term) -> {Pm.Term.ren(r, El.Term.spine(xs, t)) == El.Term.spine(Args.ren(r, xs), Pm.Term.ren(r, t)) : Bk.Term}:
@@ -194,8 +195,8 @@ def is_data(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_data(Pm.Term.ren(r, t)) == El
     ~(u => +r0 => (El.Term.is_data(Pm.Term.ren(r0, u)), El.Term.is_data(u))),
     ~(u => _ => (El.Term.is_data(u), El.Term.is_data(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
-    ~(_ => _ => {==}), ~{==},
-    ~is_data.tup, t)(r)
+    ~(_ => _ => {==}),
+    ~is_data.tup, {==}, t)(r)
 
 # FACT
 def is_former(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_former(Pm.Term.ren(r, t)) == El.Term.is_former(t) : Bool}:
@@ -203,7 +204,7 @@ def is_former(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_former(Pm.Term.ren(r, t)) =
     ~(u => +r0 => (El.Term.is_former(Pm.Term.ren(r0, u)), El.Term.is_former(u))),
     ~(u => _ => (El.Term.is_former(u), El.Term.is_former(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
-    ~(_ => _ => {==}), ~{==}, ~(_ => _ => _ => _ => _ => {==}), t)(r)
+    ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), {==}, t)(r)
 
 # FACT
 def takes(+r: Pm.Ren, t: Bk.Term) -> {El.Term.takes(Pm.Term.ren(r, t)) == El.Term.takes(t) : Bool}:
@@ -211,7 +212,7 @@ def takes(+r: Pm.Ren, t: Bk.Term) -> {El.Term.takes(Pm.Term.ren(r, t)) == El.Ter
     ~(u => +r0 => (El.Term.takes(Pm.Term.ren(r0, u)), El.Term.takes(u))),
     ~(u => _ => (El.Term.takes(u), El.Term.takes(u))),
     ~(_ => p => @+r0: Pm.Ren -> {Sk.p2.fst(Bool, Bool, p(r0)) == Sk.p2.snd(Bool, Bool, p(r0)) : Bool}),
-    ~(_ => _ => {==}), ~{==}, ~(_ => _ => _ => _ => _ => {==}), t)(r)
+    ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), {==}, t)(r)
 
 # Books
 # -----
@@ -349,9 +350,13 @@ def add.ren(+r: Pm.Ren, +h: N.Ok(r), ms: List<&2, List<&2, Word(8n)>>, +n: List<
     case Nil{}:
       {==}
     case Con{+m, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, m), Pm.Ren.name(r, n)), Sd.Name.is_eq(m, n), N.inj(r, h, m, n)) :
+      +x = Pm.Ren.name(r, m)
+      +y = Pm.Ren.name(r, n)
+      +eq = Equal.trans(Bool, Sd.Name.same(x, y), Sd.Name.is_eq(x, y), Sd.Name.is_eq(m, n), Np.name.and(x, True{}, y), N.inj(r, h, m, n))
+      %Equal.trans(Bool, Sd.Name.same(m, n), Sd.Name.is_eq(m, n), Sd.Name.same(x, y), Np.name.and(m, True{}, n),
+        Equal.sym(Bool, Sd.Name.same(x, y), Sd.Name.is_eq(m, n), eq)) :
         {Pm.Names.add.if(_, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add(Con{m, rest}, n)) : List<&2, List<&2, Word(8n)>>}
-      add.if.ren(Sd.Name.is_eq(m, n), r, m, rest, n, add.ren(r, h, rest, n))
+      add.if.ren(Sd.Name.same(m, n), r, m, rest, n, add.ren(r, h, rest, n))
 
 # FACT
 def join.ren(+r: Pm.Ren, +h: N.Ok(r), ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>) ->

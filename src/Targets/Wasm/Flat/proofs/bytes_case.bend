@@ -131,9 +131,9 @@ def tree.ok(+j: List<&2, Word(8n)>, r: Nat) -> Tree.ok(Sl.Tree.of(j, r), r):
     case 0n:
       Unit{}
     case 1n:
-      tree.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()))
+      tree.leaf(Sd.Name.same(j, Sl.Name.leaf()))
     case 2n:
-      tree.node(Sd.Name.is_eq(j, Sl.Name.node()))
+      tree.node(Sd.Name.same(j, Sl.Name.node()))
     case 3n+_:
       Unit{}
 

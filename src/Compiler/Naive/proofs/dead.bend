@@ -100,23 +100,38 @@ def wn.apply(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: WalkG(f, W.WP(f))) ->
         +i => h0 => wn.app(El.Term.takes(El.Term.head(f)), f, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}), Bk.Term.App{q, f, Bk.Term.Var{i}}, e, xs, h0,
           g => ih(e, Con{El.Arg{q, El.Env.sub(e, i)}, xs}, v, e2, he, K.and.i(nd(El.Env.sub(e, i)), ndx(xs), nd.sub(e, i, he), hx), g)))
 
+def wn.leaf(-u: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, El.Arg>, -v: Bk.Term, -e2: List<&2, Bk.Term>, h: {W.WR.leaf{u, e, xs} == W.WR.waits{v, e2} : W.WR}) -> WN(u, xs, v):
+  leaf.no(WN(u, xs, v), u, e, xs, v, e2, h)
+
 def wn(u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +v: Bk.Term, -e2: List<&2, Bk.Term>, +he: {nds(e) == True{} : Bool}, +hx: {ndx(xs) == True{} : Bool}, h: {W.WP(u, e, xs) == W.WR.waits{v, e2} : W.WR}) -> WN(u, xs, v):
-  Vt.term.walk_ind(
-    ~(@+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> W.WR),
-    ~(u => +e => +xs => W.WP(u, e, xs)), ~(u => +e => +xs => W.WR.leaf{u, e, xs}),
-    ~WalkG,
-    ~(+u => +e => +xs => +v => e2 => _ => _ => h => leaf.no(WN(u, xs, v), u, e, xs, v, e2, h)), ~{==},
-    ~wn.lambda, ~wn.apply,
-    ~(+f => _ => +e => +xs => +v => e2 => _ => +hx => h0 =>
+  match u:
+    case Bk.Term.Lam{+p, +f}:
+      wn.lambda(p, f, wn(f), e, xs, v, e2, he, hx, h)
+    case Bk.Term.App{+q, +f, +x}:
+      wn.apply(q, f, x, wn(f), e, xs, v, e2, he, hx, h)
+    case Bk.Term.Prj{+f}:
       wn.on(xs, Bk.Term.Prj{f}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Prj{f}, e, v, e2, {==}, g),
-        +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Prj{f}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Prj{f}, e, Con{El.Arg{q, x}, rest}), Ev.prj.wn(x, f, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isT(x), nd.t(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0)),
-    ~(+k => +a => +m => _ => _ => +e => +xs => +v => e2 => _ => +hx => h0 =>
+        +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Prj{f}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Prj{f}, e, Con{El.Arg{q, x}, rest}), Ev.prj.wn(x, f, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isT(x), nd.t(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h)
+    case Bk.Term.Mat{+k, +a, +m}:
       wn.on(xs, Bk.Term.Mat{k, a, m}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Mat{k, a, m}, e, v, e2, {==}, g),
-        +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Mat{k, a, m}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Mat{k, a, m}, e, Con{El.Arg{q, x}, rest}), Ev.mat.wn(x, k, a, m, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isL(x), nd.l(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h0)),
-    ~(+e => +xs => +v => e2 => _ => +hx => h0 =>
+        +q => +x => +rest => +hx0 => g => none.no(WN(Bk.Term.Mat{k, a, m}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WP(Bk.Term.Mat{k, a, m}, e, Con{El.Arg{q, x}, rest}), Ev.mat.wn(x, k, a, m, e, q, rest, Bo.and.f.r(El.Quan.live(q), G2.isL(x), nd.l(x, K.and.l(nd(x), ndx(rest), hx0)))), g), h)
+    case Bk.Term.Efq{}:
       wn.on(xs, Bk.Term.Efq{}, e, v, e2, hx, {==}, g => wn.nil(Bk.Term.Efq{}, e, v, e2, {==}, g),
-        +q => +x => +rest => _ => g => none.no(WN(Bk.Term.Efq{}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WR.none{}, {==}, g), h0)),
-    u, e, xs, v, e2, he, hx, h)
+        +q => +x => +rest => _ => g => none.no(WN(Bk.Term.Efq{}, Con{El.Arg{q, x}, rest}, v), v, e2, W.WR.none{}, {==}, g), h)
+    case Bk.Term.Var{i}: wn.leaf(Bk.Term.Var{i}, e, xs, v, e2, h)
+    case Bk.Term.Ref{k}: wn.leaf(Bk.Term.Ref{k}, e, xs, v, e2, h)
+    case Bk.Term.Ann{x, T}: wn.leaf(Bk.Term.Ann{x, T}, e, xs, v, e2, h)
+    case Bk.Term.Let{q, y, f}: wn.leaf(Bk.Term.Let{q, y, f}, e, xs, v, e2, h)
+    case Bk.Term.Typ{q}: wn.leaf(Bk.Term.Typ{q}, e, xs, v, e2, h)
+    case Bk.Term.Min{a, b}: wn.leaf(Bk.Term.Min{a, b}, e, xs, v, e2, h)
+    case Bk.Term.All{q, A, B}: wn.leaf(Bk.Term.All{q, A, B}, e, xs, v, e2, h)
+    case Bk.Term.Sig{q, A, B}: wn.leaf(Bk.Term.Sig{q, A, B}, e, xs, v, e2, h)
+    case Bk.Term.Tup{q, a, b}: wn.leaf(Bk.Term.Tup{q, a, b}, e, xs, v, e2, h)
+    case Bk.Term.Enu{ks}: wn.leaf(Bk.Term.Enu{ks}, e, xs, v, e2, h)
+    case Bk.Term.Lab{k}: wn.leaf(Bk.Term.Lab{k}, e, xs, v, e2, h)
+    case Bk.Term.Eql{a, b, T}: wn.leaf(Bk.Term.Eql{a, b, T}, e, xs, v, e2, h)
+    case Bk.Term.Rfl{}: wn.leaf(Bk.Term.Rfl{}, e, xs, v, e2, h)
+    case Bk.Term.Rwt{g, P, f}: wn.leaf(Bk.Term.Rwt{g, P, f}, e, xs, v, e2, h)
 
 # the node where the walk of the body v waits
 def at(+v: Bk.Term, +u: Bk.Term, -e: List<&2, Bk.Term>, h: {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}) -> K.P2({El.Term.takes(u) == True{} : Bool}, {Nv.Term.is_dead_fun(v) == Nv.Term.is_dead_fun(u) : Bool}):

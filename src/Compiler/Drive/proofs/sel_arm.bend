@@ -5,6 +5,7 @@
 # code of K ends with this value. K runs the code only when the case goes that way (run).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
@@ -188,10 +189,10 @@ def lit.ok(m: Maybe<&2, Fl.Val>, +b: Bool, +v: Cd.Val, +kd: List<&2, Cd.Def>, +r
       Ki.none.some(Dr.Sym, Ends(b, kd, r, Cd.Step.next{Cd.State{Cd.Code.lit{v}, xs, gs}}, y, gs), y, h)
 
 # what the optimizer knows of the defs, when K goes this way
-def Kn(b: Bool, +cx: Dr.Ctx, -E: D.Env) -> Type:
+def Kn(~limits: Cfg.Limits, b: Bool, +cx: Dr.Ctx, -E: D.Env) -> Type:
   match b:
     case True{}:
-      @+k: List<&2, Word(8n)> -> R.Name.known(cx, E, k)
+      @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, E, k)
     case False{}:
       Unit
 
@@ -199,27 +200,27 @@ def const.ok(+k: List<&2, Word(8n)>, +E: D.Env, +r: D.Rho(), +xs: Cd.Val, +gs: L
   (+v, ((d, _), g)) = h
   (v, (d, gets.next(D.Env.defs(E), Cd.State{Cd.Code.jump{k}, xs, gs}, v, gs, g)))
 
-def jump.of(b: Bool, +i: Fc.Info, +k: List<&2, Word(8n)>, +E: D.Env, kn: R.Data.if(b, {D.Info.of(D.Env.book(E), k) == Some{i} : Maybe<&2, Fc.Info>}, Unit), +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +x: Fl.Val, +hb: {Is.Info.body(i) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) ->
+def jump.of(~limits: Cfg.Limits, b: Bool, +i: Fc.Info, +k: List<&2, Word(8n)>, +E: D.Env, kn: R.Data.if(b, {D.Info.of(~limits, D.Env.book(E), k) == Some{i} : Maybe<&2, Fc.Info>}, Unit), +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +x: Fl.Val, +hb: {Is.Info.body(i) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) ->
   Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, Dr.Sym.imm{x}, gs):
   match b:
     case True{}:
-      const.ok(k, E, r, xs, gs, x, Co.const(D.Env.book(E), k, i, kn, x, hb, gs))
+      const.ok(k, E, r, xs, gs, x, Co.const(~limits, D.Env.book(E), k, i, kn, x, hb, gs))
     case False{}:
       Unit{}
 
-def kn.at(b: Bool, +cx: Dr.Ctx, -E: D.Env, +k: List<&2, Word(8n)>, kn: Kn(b, cx, E)) -> R.Data.if(b, R.Name.known(cx, E, k), Unit):
+def kn.at(~limits: Cfg.Limits, b: Bool, +cx: Dr.Ctx, -E: D.Env, +k: List<&2, Word(8n)>, kn: Kn(~limits, b, cx, E)) -> R.Data.if(b, R.Name.known(~limits, cx, E, k), Unit):
   match b:
     case True{}:
       kn(k)
     case False{}:
       Unit{}
 
-def jump.ok(i: Maybe<&2, Fc.Info>, +b: Bool, +k: List<&2, Word(8n)>, +E: D.Env, kn: R.Data.if(b, R.Info.part(i, D.Info.of(D.Env.book(E), k)), Unit), +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +y: Dr.Sym, h: {Dr.Arm.jump(Dr.Info.body(i)) == Some{y} : Maybe<&2, Dr.Sym>}) ->
+def jump.ok(~limits: Cfg.Limits, i: Maybe<&2, Fc.Info>, +b: Bool, +k: List<&2, Word(8n)>, +E: D.Env, kn: R.Data.if(b, R.Info.part(i, D.Info.of(~limits, D.Env.book(E), k)), Unit), +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +y: Dr.Sym, h: {Dr.Arm.jump(Dr.Info.body(i)) == Some{y} : Maybe<&2, Dr.Sym>}) ->
   Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs):
   match i:
     case Some{Fc.Info{+ds, +w, Some{Fc.Body.val{+x}}, +a, +il}}:
       (%Ki.some.inj(Dr.Sym, Dr.Sym.imm{x}, y, h) : Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, _, gs);
-        jump.of(b, Fc.Info{ds, w, Some{Fc.Body.val{x}}, a, il}, k, E, kn, r, xs, gs, x, {==}))
+        jump.of(~limits, b, Fc.Info{ds, w, Some{Fc.Body.val{x}}, a, il}, k, E, kn, r, xs, gs, x, {==}))
     case Some{Fc.Info{_, _, Some{Fc.Body{_, _}}, _, _}}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)
     case Some{Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}}:
@@ -424,7 +425,7 @@ def case.ok(p: Dr.Sym, +b: Bool, +a: Cd.Atom, +n: List<&2, Word(8n)>, +c: Cd.Cod
 # The walk
 # --------
 
-def arm.ok(n: Nat, c: Cd.Code, +b: Bool, +cx: Dr.Ctx, +E: D.Env, kn: Kn(b, cx, E), +e: List<&2, Dr.Sym>, +i: Nat, +j: List<&2, Word(8n)>, +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +he: R.Is(D.Syms.den(D.Env.defs(E), r, e), xs),
+def arm.ok(~limits: Cfg.Limits, n: Nat, c: Cd.Code, +b: Bool, +cx: Dr.Ctx, +E: D.Env, kn: Kn(~limits, b, cx, E), +e: List<&2, Dr.Sym>, +i: Nat, +j: List<&2, Word(8n)>, +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +he: R.Is(D.Syms.den(D.Env.defs(E), r, e), xs),
   +w: Way(b, r, i, j), +y: Dr.Sym, h: {Dr.Arm.end(n, c, cx, e, i, j) == Some{y} : Maybe<&2, Dr.Sym>}) -> Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs):
   match n c:
     case 1n+_ Cd.Code.ret{+a}:
@@ -432,31 +433,31 @@ def arm.ok(n: Nat, c: Cd.Code, +b: Bool, +cx: Dr.Ctx, +E: D.Env, kn: Kn(b, cx, E
     case 1n+_ Cd.Code.lit{+v}:
       lit.ok(Fc.Lit.const(v, False{}), b, v, D.Env.defs(E), r, xs, gs, y, h, Li.lit.const(v, False{}, D.Env.defs(E)))
     case 1n+_ Cd.Code.jump{+k}:
-      jump.ok(Dr.Ctx.info(cx, k), b, k, E, kn.at(b, cx, E, k, kn), r, xs, gs, y, h)
+      jump.ok(~limits, Dr.Ctx.info(cx, k), b, k, E, kn.at(~limits, b, cx, E, k, kn), r, xs, gs, y, h)
     case 1n+(+p) Cd.Code.cut{+as, +d}:
       bind.use(List<&2, Dr.Sym>, Dr.Arm.atoms(e, as), e2 => Dr.Arm.end(p, d, cx, e2, i, j), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.cut{as, d}, xs, gs}}, y, gs),
-        e2 => q => g => cut.ok(b, as, d, D.Env.defs(E), r, xs, gs, y, e2, atoms.ok(as, e, D.Env.defs(E), r, xs, he, e2, q), ys => hy => arm.ok(p, d, b, cx, E, kn, e2, i, j, r, ys, gs, hy, w, y, g)))
+        e2 => q => g => cut.ok(b, as, d, D.Env.defs(E), r, xs, gs, y, e2, atoms.ok(as, e, D.Env.defs(E), r, xs, he, e2, q), ys => hy => arm.ok(~limits, p, d, b, cx, E, kn, e2, i, j, r, ys, gs, hy, w, y, g)))
     case 1n+(+p) Cd.Code.con{+a1, +a2, +d}:
       bind.use(Dr.Sym, Dr.Arm.atom(e, a1), s => Maybe.bind(&2, Dr.Sym, Dr.Sym, Dr.Arm.atom(e, a2), t => Dr.Arm.end(p, d, cx, Dr.Syms.snoc(e, Dr.Sym.con{s, t}), i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.con{a1, a2, d}, xs, gs}}, y, gs),
         s => q => h2 => bind.use(Dr.Sym, Dr.Arm.atom(e, a2), t => Dr.Arm.end(p, d, cx, Dr.Syms.snoc(e, Dr.Sym.con{s, t}), i, j), y, h2, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.con{a1, a2, d}, xs, gs}}, y, gs),
           t => q2 => g => con.step(b, a1, a2, d, D.Env.defs(E), r, xs, gs, y, e, he, s, t, atom.ok(a1, e, D.Env.defs(E), r, xs, he, s, q), atom.ok(a2, e, D.Env.defs(E), r, xs, he, t, q2),
-            ys => hy => arm.ok(p, d, b, cx, E, kn, Dr.Syms.snoc(e, Dr.Sym.con{s, t}), i, j, r, ys, gs, hy, w, y, g))))
+            ys => hy => arm.ok(~limits, p, d, b, cx, E, kn, Dr.Syms.snoc(e, Dr.Sym.con{s, t}), i, j, r, ys, gs, hy, w, y, g))))
     case 1n+(+p) Cd.Code.open{+a, +d}:
       bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.open(s, u => t => Dr.Arm.end(p, d, cx, Dr.Syms.append(e, [u, t]), i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.open{a, d}, xs, gs}}, y, gs),
         s => q => g => open.ok(s, b, a, d, D.Env.defs(E), r, xs, gs, y, e, he, u => t => Dr.Arm.end(p, d, cx, Dr.Syms.append(e, [u, t]), i, j), atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
-          u => t => g2 => ys => hy => arm.ok(p, d, b, cx, E, kn, Dr.Syms.append(e, [u, t]), i, j, r, ys, gs, hy, w, y, g2)))
+          u => t => g2 => ys => hy => arm.ok(~limits, p, d, b, cx, E, kn, Dr.Syms.append(e, [u, t]), i, j, r, ys, gs, hy, w, y, g2)))
     case 1n+(+p) Cd.Code.more{+a, +c1, +m1}:
       bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.more(s, c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.more{a, c1, m1}, xs, gs}}, y, gs),
         s => q => g => more.ok(s, b, a, c1, m1, D.Env.defs(E), r, xs, gs, y, d => Dr.Arm.end(p, d, cx, e, i, j), atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
-          d => g2 => arm.ok(p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
+          d => g2 => arm.ok(~limits, p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
     case 1n+(+p) Cd.Code.mat{+a, +k, +c1, +m1}:
       bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.mat(s, k, c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.mat{a, k, c1, m1}, xs, gs}}, y, gs),
         s => q => g => mat.ok(s, b, a, k, c1, m1, D.Env.defs(E), r, xs, gs, y, d => Dr.Arm.end(p, d, cx, e, i, j), atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
-          d => g2 => arm.ok(p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
+          d => g2 => arm.ok(~limits, p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
     case 1n+(+p) Cd.Code.case{+a, +k, 0n, +c1, +m1}:
       bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.case(s, i, u => Dr.Arm.pick(Sd.Name.is_eq(j, k), c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j))), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.case{a, k, 0n, c1, m1}, xs, gs}}, y, gs),
         s => q => g => case.ok(s, b, a, k, c1, m1, D.Env.defs(E), r, xs, gs, y, d => Dr.Arm.end(p, d, cx, e, i, j), i, j, append.nil(e, D.Env.defs(E), r, xs, he), w, atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
-          d => g2 => arm.ok(p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
+          d => g2 => arm.ok(~limits, p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
     case 0n Cd.Code.ret{+f0}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.ret{f0}, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.lit{+f0}:

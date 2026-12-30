@@ -324,7 +324,7 @@ def lab.res.false(b: Bool, -w: Maybe<&2, Fl.Val>, e: {Lab.res(b, w) == None{} : 
     case True{}: K.none.some(Fl.Val, {True{} == False{} : Bool}, Fl.Val.rfl{}, Equal.sym(Maybe<&2, Fl.Val>, Some{Fl.Val.rfl{}}, None{}, e))
 
 def tup.norm.q(+q: Bk.Quan, a: Fl.Val, +b: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, Fl.Val.tup{q, a, b}, x),
-  e: {Fv.val.mask_f(0n, Maybe<&2, Fl.Val>, u => Lab.res(is_lab(u), Fl.Val.norm(Fl.Val.tup{q, u, b})), _ => None{}) == Fv.val.def_f(Maybe<&2, Fl.Val>, _ => None{}) : Fl.Val -> Maybe<&2, Fl.Val>}) -> S.Norm.is(Fl.Val.norm(Fl.Val.tup{q, a, b}), E, x):
+  e: {Fv.val.sees(Maybe<&2, Fl.Val>, Fv.val.mask_f(0n, Maybe<&2, Fl.Val>, u => Lab.res(is_lab(u), Fl.Val.norm(Fl.Val.tup{q, u, b})), _ => None{})) == Fv.val.sees(Maybe<&2, Fl.Val>, Fv.val.def_f(Maybe<&2, Fl.Val>, _ => None{})) : Fl.Val -> Maybe<&2, Fl.Val> -> Type}) -> S.Norm.is(Fl.Val.norm(Fl.Val.tup{q, a, b}), E, x):
   Fv.val.at.f(0n, Maybe<&2, Fl.Val>, a, u => Lab.res(is_lab(u), Fl.Val.norm(Fl.Val.tup{q, u, b})), _ => None{},
     u => r => S.Is(E, Fl.Val.tup{q, u, b}, x) -> {Lab.res(is_lab(u), Fl.Val.norm(Fl.Val.tup{q, u, b})) == r : Maybe<&2, Fl.Val>} -> S.Norm.is(Fl.Val.norm(Fl.Val.tup{q, u, b}), E, x),
     u => h0 => +e0 =>

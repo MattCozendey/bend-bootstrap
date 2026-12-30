@@ -202,9 +202,9 @@ def sub.of(+j: List<&2, Word(8n)>, r: Nat) -> Tree.sub(Sl.Tree.of(j, r), Sl.Tree
     case 0n:
       sub.none(Sl.Tree.named(j))
     case 1n:
-      sub.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), Sd.Name.is_eq(j, Sl.Name.node()))
+      sub.leaf(Sd.Name.same(j, Sl.Name.leaf()), Sd.Name.same(j, Sl.Name.node()))
     case 2n:
-      sub.node(Sd.Name.is_eq(j, Sl.Name.leaf()), Sd.Name.is_eq(j, Sl.Name.node()))
+      sub.node(Sd.Name.same(j, Sl.Name.leaf()), Sd.Name.same(j, Sl.Name.node()))
     case 3n+_:
       sub.none(Sl.Tree.named(j))
 

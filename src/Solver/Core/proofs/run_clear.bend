@@ -251,14 +251,21 @@ def known_in(+cs: R.Names(), +ns: R.Names(), +k: R.Name(), hn: Bop.True(Th.Names
 def both_c(+p: K.P2(R.Names(), R.Names()), +k: R.Name()) -> Bool:
   Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(R.Names(), R.Names(), p)), V.Names.of(K.p2.snd(R.Names(), R.Names(), p)))
 
+def both_within.ref(+ns: R.Names(), +p: K.P2(R.Names(), R.Names()), +cs: R.Names(), +_: Unit,
+  +w: K.P2({K.p2.fst(R.Names(), R.Names(), p) == cs : R.Names()}, {K.p2.snd(R.Names(), R.Names(), p) == ns : R.Names()}),
+  +k: R.Name(), +hn: Bop.True(Th.Names.has(ns, k)), +hc: Bop.True(both_c(p, k))) -> Bop.True(Th.Names.has(cs, k)):
+  match p:
+    case (+xs, +ys):
+      (+ex, +ey) = w
+      %ex : Bop.True(Th.Names.has(_, k))
+      known_in(xs, ys, k, (%Equal.sym(R.Names(), ys, ns, ey) : Bop.True(Th.Names.has(_, k)); hn), hc)
+
 def both_within(t: Bk.Term, +cs: R.Names(), +ns: R.Names(), +n: R.Within(t, ns), +h: Bop.True(Cl.Term.closed(t, V.Marks.of(cs), V.Names.of(ns)))) -> R.Within(t, cs):
   Tr.with_term(t, u => @+n0: R.Within(u, ns) -> @+h0: Bop.True(Cl.Term.closed(u, V.Marks.of(cs), V.Names.of(ns))) -> R.Within(u, cs), +u => +n0 => +h0 =>
     (%Equal.sym(Bool, Sl.Term.within(u, cs), Tr.rand(~R.Names(), ~False{}, ~(js => k => Th.Names.has(js, k)), cs, Tr.rtree(u)), Tr.within_eq(cs, u)) : Bop.True(_)
       Tr.rand2_imp(~R.Names(), ~K.P2(R.Names(), R.Names()), ~R.Names(), ~Unit, ~(ns0 => p => cs0 => _ => K.P2({K.p2.fst(R.Names(), R.Names(), p) == cs0 : R.Names()}, {K.p2.snd(R.Names(), R.Names(), p) == ns0 : R.Names()})),
         ~False{}, ~True{}, ~False{}, ~(js => k => Th.Names.has(js, k)), ~both_c, ~(js => k => Th.Names.has(js, k)),
-        ~(b => Bop.True(b)), ~(ns0 => p => cs0 => _ => w => k => hn => hc =>
-          (%K.p2.fst({K.p2.fst(R.Names(), R.Names(), p) == cs0 : R.Names()}, {K.p2.snd(R.Names(), R.Names(), p) == ns0 : R.Names()}, w) : Bop.True(Th.Names.has(_, k))
-            known_in(K.p2.fst(R.Names(), R.Names(), p), K.p2.snd(R.Names(), R.Names(), p), k, (%Equal.sym(R.Names(), K.p2.snd(R.Names(), R.Names(), p), ns0, K.p2.snd({K.p2.fst(R.Names(), R.Names(), p) == cs0 : R.Names()}, {K.p2.snd(R.Names(), R.Names(), p) == ns0 : R.Names()}, w)) : Bop.True(Th.Names.has(_, k)); hn), hc))),
+        ~(b => Bop.True(b)), ~both_within.ref,
         {==}, ns, (cs, ns), cs, Unit{}, ({==}, {==}), Tr.rtree(u), (%Tr.within_eq(ns, u) : Bop.True(_); n0),
         (%Tr.and_eq(~K.P2(R.Names(), R.Names()), ~True{}, ~both_c, ~(p => u0 => Cl.Term.closed(u0, V.Marks.of(K.p2.fst(R.Names(), R.Names(), p)), V.Names.of(K.p2.snd(R.Names(), R.Names(), p)))), (cs, ns), u, {==}) : Bop.True(_); h0))))(n, h)
 

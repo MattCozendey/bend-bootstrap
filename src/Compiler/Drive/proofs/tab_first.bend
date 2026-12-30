@@ -236,17 +236,19 @@ def sum.con(+g: Maybe<&2, Cd.Val>, +gs: D.Rho(), n: Nat) -> {sum(Con{g, gs}, 0n,
       %Equal.sym(Nat, sum(Con{g, gs}, 0n, 1n+j), Nat.add(one(g), sum(gs, 0n, j)), sum.con(g, gs, j)) : {Nat.add(one(D.Rho.at(gs, j)), _) == Nat.add(one(g), Nat.add(one(D.Rho.at(gs, j)), sum(gs, 0n, j))) : Nat}
       W.add.swap(one(D.Rho.at(gs, j)), one(g), sum(gs, 0n, j))
 
+def sum.of.con(+u: Unit, +a: Cd.Val, +b: Cd.Val, ih: W.Le(sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b))) -> W.Le(sum(D.Rho.of(Cd.Val.con{a, b}), 0n, D.Rho.length(D.Rho.of(Cd.Val.con{a, b}))), W.cost(Cd.Val.con{a, b})):
+  (%Equal.sym(Nat, sum(Con{Some{a}, D.Rho.of(b)}, 0n, 1n+D.Rho.length(D.Rho.of(b))), Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), sum.con(Some{a}, D.Rho.of(b), D.Rho.length(D.Rho.of(b)))) : W.Le(_, W.cost(Cd.Val.con{a, b}));
+   W.le.to(Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), Nat.add(W.one(a), W.cost(b)), W.cost(Cd.Val.con{a, b}), W.le.add(W.one(a), W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b), W.le.refl(W.one(a)), ih),
+   Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b)))))
+
 def sum.of(ys: Cd.Val) -> W.Le(sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys))), W.cost(ys)):
   Cv.val.con.rec(~Unit, ~Data,
     ~(_ => ys => W.Le(sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys))), W.cost(ys))),
     ~(_ => ys => W.Le(0n, W.cost(ys))),
     ~(_ => _ => result => result),
-    ~(_ => ys => W.le.zero(W.cost(ys))),
-    ~(_ => +a => +b => ih =>
-      (%Equal.sym(Nat, sum(Con{Some{a}, D.Rho.of(b)}, 0n, 1n+D.Rho.length(D.Rho.of(b))), Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), sum.con(Some{a}, D.Rho.of(b), D.Rho.length(D.Rho.of(b)))) : W.Le(_, W.cost(Cd.Val.con{a, b}));
-       W.le.to(Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), Nat.add(W.one(a), W.cost(b)), W.cost(Cd.Val.con{a, b}), W.le.add(W.one(a), W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b), W.le.refl(W.one(a)), ih),
-       Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b)))))),
-    ~(_ => {==}), Unit{}, ys)
+    ~(+_ => +ys => W.le.zero(W.cost(ys))),
+    ~sum.of.con,
+    ~(+_ => {==}), Unit{}, ys)
 
 
 def one.if.le(b: Bool, +n: Nat) -> W.Le(one.if(b, n), n):

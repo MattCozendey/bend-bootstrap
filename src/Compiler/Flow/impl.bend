@@ -1209,7 +1209,7 @@ def Arm.room.if(leaf: Bool) -> Nat:
 def Arm.room(k: List<&2, Word(8n)>, r: Nat) -> Nat:
   match r:
     case 1n:
-      Arm.room.if(Sd.Name.is_eq(k, Name.leaf()))
+      Arm.room.if(Sd.Name.same(k, Name.leaf()))
     case _:
       0n
 

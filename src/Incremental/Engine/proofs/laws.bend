@@ -23,6 +23,7 @@
 #   F  the_turns_*               its homes, objects, labels, pages and numbers
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -204,19 +205,19 @@ def Compiled.engine(c: En.Compiled) -> En.Engine:
       st
 
 def Compiled.walked(w: Wk.Walk<En.Engine, Ob.Obj>, +l: Lk.Linked, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.walked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~En.Edit.of, ~En.Link.step, w, l, rt, ss)
+  Co.Compiled.walked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, w, l, rt, ss)
 
 def Compiled.fresh(+st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.fresh(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st, rt, ss)
+  Co.Compiled.fresh(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st, rt, ss)
 
 def Compiled.if(fine: Bool, +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.if(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, fine, ts, hs, k, st, la, rt, ss)
+  Co.Compiled.if(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, fine, ts, hs, k, st, la, rt, ss)
 
 def Compiled.reach(r: Wk.Walk<En.Engine, Ob.Obj>, +la: Co.Last<Ob.Obj, Lk.Linked>, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.reach(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~En.Edit.of, ~En.Link.step, r, la, rt, ss)
+  Co.Compiled.reach(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, r, la, rt, ss)
 
 def Compiled.start(k: Nat, +st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) -> Tried():
-  Co.Compiled.start(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~En.Edit.of, ~En.Link.step, k, st, rt, ss)
+  Co.Compiled.start(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, k, st, rt, ss)
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
@@ -421,7 +422,7 @@ law the_fresh_program:
 
 # the walk of the engine after the operations h
 def Engine.walk(+n: Op.Seed, +h: Op.Ops(), +ss: List<&2, Nt.Home>) -> Wk.Walk<En.Engine, Ob.Obj>:
-  Wk.Program.walk(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, En.Engine.defs(Op.run(h, n)), ss, Op.run(h, n))
+  Wk.Program.walk(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), En.Engine.defs(Op.run(h, n)), ss, Op.run(h, n))
 
 def Walked(+w: Wk.Walk<En.Engine, Ob.Obj>, +as: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> Data:
   +g = G.Reg.edits(Walk.edits(En.Engine, w), Nil{})

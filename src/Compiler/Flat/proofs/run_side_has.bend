@@ -5,6 +5,7 @@
 # differ. So each site has its block there, with this template (run_places.bend: Each).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -87,9 +88,9 @@ def sites.there(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, +u: Nat, +h: Nt.H
 def Own.list(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def) -> List<&2, D.Spec>:
   List.append(&2, D.Spec, Ps.Side.specs(s, ns, as, d), Nil{})
 
-def own.has(+s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +d: Cd.Def) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{Nil{}, Own.list(s, ns, as, d)}):
+def own.has(~limits: Cfg.Limits, +s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +d: Cd.Def) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{Nil{}, Own.list(s, ns, as, d)}):
   +ss = Ps.Side.specs(s, ns, as, d)
-  Px.side.has(s, ns, as, d, Nil{}, Own.list(s, ns, as, d), Li.all.front(ss, Nil{}, Li.up.apart(ss, Nt.Home.def{s, Cd.Def.name(d)}, Px.Side.first(s), Px.side.up(s, ns, as, d))))
+  Px.side.has(~limits, s, ns, as, d, Nil{}, Own.list(s, ns, as, d), Li.all.front(ss, Nil{}, Li.up.apart(ss, Nt.Home.def{s, Cd.Def.name(d)}, Px.Side.first(s), Px.side.up(s, ns, as, d))))
 
 # but for its first four templates
 def Four(ss: List<&2, D.Spec>) -> List<&2, D.Spec>:
@@ -113,8 +114,8 @@ def own.four(ss: List<&2, D.Spec>, -E: D.Env, o: Pr.Has(ss, E)) -> Pr.Has(Four(s
       (_, (_, (_, (_, a)))) = o
       a
 
-def tree.own(+ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: Bool, +c: Cd.Code) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, P.Tree.levels(), 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n), D.Env{Nil{}, Own.list(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c})}):
-  own.four(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), D.Env{Nil{}, Own.list(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c})}, own.has(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))
+def tree.own(~limits: Cfg.Limits, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +k: List<&2, Word(8n)>, +x: Bool, +c: Cd.Code) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, P.Tree.levels(), 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n), D.Env{Nil{}, Own.list(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c})}):
+  own.four(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), D.Env{Nil{}, Own.list(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c})}, own.has(~limits, Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))
 
 def Block.code(b: Fl.Block) -> Fl.Code:
   match b:
@@ -141,7 +142,7 @@ def fresh.not(ss: List<&2, D.Spec>, +g: Nt.Fn, +f: Nt.Fn, +t: Dr.Tpl, a: Li.Fres
 # Sides
 # -----
 
-def call.there(+k: List<&2, Word(8n)>, +c: Cd.Code, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, +df: K.Df(Cd.Def.run{k, c}, kd), +e: {D.Spec.find(Ps.Side.specs(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), f) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
+def call.there(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +c: Cd.Code, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, +df: K.Df(Cd.Def.run{k, c}, kd), +e: {D.Spec.find(Ps.Side.specs(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), f) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   There(Fa.Def.call(ns, as, Cd.Def.run{k, c}), f, t):
   +h = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
   +ls = P.Call.levels()
@@ -152,9 +153,9 @@ def call.there(+k: List<&2, Word(8n)>, +c: Cd.Code, +ns: Nm.Trie<Fc.Info>, +as: 
   %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Fn.call(k), f), False{}, fresh.not(ss, Nt.Fn.call(k), f, t, Li.fresh.up(ss, h, 0n, 1n, {==}, Px.side.up(Nt.Side.call{}, ns, as, Cd.Def.run{k, c})), e)) :
     Sigma<&2, &2, Fl.Code, c2 => {Fl.Block.find.if(_, b0, z => Fl.Block.find(bs, f)) == Some{Dr.Tpl.block(t, f, c2)} : Maybe<&2, Fl.Block>}>
   +E = {D.Env{Nil{}, Own.list(Nt.Side.call{}, ns, as, Cd.Def.run{k, c})} : D.Env}
-  sites.there(Ps.Code.sites(c, ls, 0n), bs, 1n, h, ns, E, kd, f, t, P.each.is(c, h, ns, E, kd, ls, 0n, 1n, False{}, P.run.fit(k, c, kd, df), own.has(Nt.Side.call{}, ns, as, Cd.Def.run{k, c})), e)
+  sites.there(Ps.Code.sites(c, ls, 0n), bs, 1n, h, ns, E, kd, f, t, P.each.is(c, h, ns, E, kd, ls, 0n, 1n, False{}, P.run.fit(k, c, kd, df), own.has(~limits, Nt.Side.call{}, ns, as, Cd.Def.run{k, c})), e)
 
-def tree.there(+k: List<&2, Word(8n)>, +x: Bool, +c: Cd.Code, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, +df: K.Df(Cd.Def.fun{k, x, c}, kd), e: {D.Spec.find(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), f) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
+def tree.there(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +x: Bool, +c: Cd.Code, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, +df: K.Df(Cd.Def.fun{k, x, c}, kd), e: {D.Spec.find(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), f) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   There(Fa.Def.tree(ns, Cd.Def.fun{k, x, c}), f, t):
   +h = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
   +o = {Fa.Place{h, ns} : Fa.Place}
@@ -172,16 +173,16 @@ def tree.there(+k: List<&2, Word(8n)>, +x: Bool, +c: Cd.Code, +ns: Nm.Trie<Fc.In
     e1 => step.there(D.Tree.fun(k, False{}), Nt.Fn.def{Nt.Side.tree{}, k, 1n}, D.Fit.of{False{}, [1n]}, False{}, s2, Fa.Block.pap(k, False{}), Block.code(Fa.Block.pap(k, False{})), Con{Fa.Block.pap(k, True{}), Con{Pr.Joined.block(k), bs}}, f, t, {==}, e1,
       e2 => step.there(D.Tree.fun(k, True{}), Nt.Fn.def{Nt.Side.tree{}, k, 2n}, D.Fit.of{False{}, [1n]}, False{}, s3, Fa.Block.pap(k, True{}), Block.code(Fa.Block.pap(k, True{})), Con{Pr.Joined.block(k), bs}, f, t, {==}, e2,
         e3 => step.there(Ps.Way.tpl(Fl.Way.frame{}, c, Nil{}), Nt.Fn.def{Nt.Side.tree{}, k, 3n}, D.Fit.of{True{}, Nil{}}, False{}, ss, Pr.Joined.block(k), Block.code(Pr.Joined.block(k)), bs, f, t, {==}, e3,
-          e4 => sites.there(Ps.Code.sites(c, ls, 1n), bs, 4n, h, ns, E, kd, f, t, P.each.is(c, h, ns, E, kd, ls, 1n, 4n, False{}, P.fun.fit(k, x, c, kd, df), tree.own(ns, as, k, x, c)), e4)))))
+          e4 => sites.there(Ps.Code.sites(c, ls, 1n), bs, 4n, h, ns, E, kd, f, t, P.each.is(c, h, ns, E, kd, ls, 1n, 4n, False{}, P.fun.fit(k, x, c, kd, df), tree.own(~limits, ns, as, k, x, c)), e4)))))
 
 # d: the code of a def of the book kd. The values have no templates in the list, and a side that the def does not have
 # has none either
-def side.there(s: Nt.Side, d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, df: K.Df(d, kd), e: {D.Spec.find(Ps.Side.specs(s, ns, as, d), f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> There(Pl.Side.blocks(s, ns, as, d), f, t):
+def side.there(~limits: Cfg.Limits, s: Nt.Side, d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, df: K.Df(d, kd), e: {D.Spec.find(Ps.Side.specs(s, ns, as, d), f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> There(Pl.Side.blocks(s, ns, as, d), f, t):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      call.there(k, c, ns, as, kd, f, t, df, e)
+      call.there(~limits, k, c, ns, as, kd, f, t, df, e)
     case Nt.Side.tree{} Cd.Def.fun{+k, +x, +c}:
-      tree.there(k, x, c, ns, as, kd, f, t, df, e)
+      tree.there(~limits, k, x, c, ns, as, kd, f, t, df, e)
     case Nt.Side.call{} Cd.Def.fun{+k, +x, +c}:
       B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.call{}, ns, as, Cd.Def.fun{k, x, c}), f, t), t, e)
     case Nt.Side.tree{} Cd.Def.run{+k, +c}:
@@ -192,7 +193,7 @@ def side.there(s: Nt.Side, d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>
       B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.value{}, ns, as, Cd.Def.fun{k, x, c}), f, t), t, e)
 
 # a def of the book is what K finds under its name
-def def.fits(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(ds, k, d)) -> K.Df(S.Def.code(ds, d), Bw.Book.made(ds)):
+def def.fits(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(~limits, ds, k, d)) -> K.Df(S.Def.code(ds, d), Bw.Book.made(ds)):
   (e, (_, f)) = h
   K.def.kinds(ds, d, (%e : {Cd.Def.find(Bw.Book.made(ds), _) == Some{S.Def.code(ds, d)} : Maybe<&2, Cd.Def>}; f))
 
@@ -231,8 +232,8 @@ def out(-bs: List<&2, Fl.Block>, -f: Nt.Fn, -t: Dr.Tpl, h: There(bs, f, t)) -> &
   (c, e) = h
   (c, e)
 
-def Pr.side.has(ds, k, d, at, s, ns, as, f, t, e):
-  out(Pl.Side.blocks(s, ns, as, S.Def.code(ds, d)), f, t, side.there(s, S.Def.code(ds, d), ns, as, Bw.Book.made(ds), f, t, def.fits(ds, k, d, Mn.known(ds, k, d, at)), e))
+def Pr.side.has(limits, ds, k, d, at, s, ns, as, f, t, e):
+  out(Pl.Side.blocks(s, ns, as, S.Def.code(ds, d)), f, t, side.there(~limits, s, S.Def.code(ds, d), ns, as, Bw.Book.made(ds), f, t, def.fits(~limits, ds, k, d, Mn.known(~limits, ds, k, d, at)), e))
 
 def Pr.start.has(ds, k, ns, f, t, e):
   +c = Nv.Book.start(Nv.Sigs.of(ds), k)

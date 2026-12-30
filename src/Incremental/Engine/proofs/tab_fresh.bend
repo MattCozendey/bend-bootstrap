@@ -2,6 +2,7 @@
 # ===========================================================
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Names/impl.bend as Nm
@@ -31,7 +32,7 @@ def Held(f: Nat, +st: Eg.Engine) -> Bd.Known:
 
 # what our solver says of the book ds
 def Fd(+ds: List<&2, Bk.Def>) -> Bool:
-  Bd.Known.found(Bd.Known.of(0n, ds))
+  Bd.Known.found(Bd.Known.of(~Tune.limits(), 0n, ds))
 
 # Name by name
 # ------------
@@ -60,17 +61,17 @@ def sigs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: L
       Tuple{sig.same(h, n, ds, e, j), sigs.all(rest, h, n, ds, e)}
 
 def iface.same(+h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h), +k: List<&2, Word(8n)>) ->
-  {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))) : Maybe<&2, Bd.Iface>}:
-  %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))), Co.Iface.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Tb.ifs.fresh(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), k)) :
+  {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))) : Maybe<&2, Bd.Iface>}:
+  %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))), Co.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Tb.ifs.fresh(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), k)) :
     {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == _ : Maybe<&2, Bd.Iface>}
-  %def.same(h, n, ds, e, k) : {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Co.Iface.of(_, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)) : Maybe<&2, Bd.Iface>}
-  Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Co.Iface.of(Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Oj.ifs.ok(h, n, k),
-    Equal.trans(Maybe<&2, Bd.Iface>, Co.Iface.of(Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(Ag.Def.at(Op.run(h, n), k), Fd(ds), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)),
-      Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Co.Iface.of(Ag.Def.at(Op.run(h, n), k), x, Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Fd(ds), Ty.found.fresh(h, n, 0n, ds, e)),
+  %def.same(h, n, ds, e, k) : {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Co.Iface.of(~Tune.limits(), _, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)) : Maybe<&2, Bd.Iface>}
+  Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Oj.ifs.ok(h, n, k),
+    Equal.trans(Maybe<&2, Bd.Iface>, Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Fd(ds), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)),
+      Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), x, Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Fd(ds), Ty.found.fresh(h, n, 0n, ds, e)),
       Oj.iface.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Fd(ds), Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Eg.Engine.defs(Op.run(h, n)), Bd.Defs.of(ds), sigs.all(Co.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, ds, e),
         Pr.at.same(Eg.Engine.defs(Op.run(h, n)), Bd.Defs.of(ds), k, defs.all(Eg.Prims.names(Eg.Engine.defs(Op.run(h, n)), k), h, n, ds, e)))))
 
-def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> K.Same(Bd.Iface, xs, Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))):
+def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> K.Same(Bd.Iface, xs, Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))):
   match xs:
     case Nil{}:
       Unit{}
@@ -83,7 +84,7 @@ def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: Li
 def made.if(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +f: Nat, +s: Nt.Side, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bui.Known.made(d, Held(f, Op.run(h, n)), s) == Bui.Known.made(d, Op.Fresh(f, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
   match d:
     case Some{+d0}:
-      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bui.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
+      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bui.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
         sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Wk.Out.names(Ob.Obj, Bui.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k), Ty.found.fresh(h, n, f, ds, e))
     case None{}:
       {==}
@@ -97,7 +98,7 @@ def made.same(+f: Nat, +s: Nt.Side, +k: List<&2, Word(8n)>, +h: Op.Ops(), +n: Op
 
 # FACT: and the same functions that start the program
 def start.same(+f: Nat, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Start.funs(Held(f, Op.run(h, n))) == Bd.Start.funs(Op.Fresh(f, ds)) : List<&2, Nt.Fun>}:
-  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Bd.Known.found(Op.Fresh(f, ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
+  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Bd.Known.found(Op.Fresh(f, ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
 
 # Fuel and runtime
 # ----------------

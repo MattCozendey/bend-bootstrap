@@ -83,12 +83,12 @@ def back(v: Fl.Val) -> Got(Rc.Val.token(v), v):
 def token.eq(a: Rc.Token, b: Rc.Token, h: T(Rc.Token.same(Some{a}, Some{b}))) -> {a == b : Rc.Token}:
   match a b:
     case Rc.Token{+t, +k, +n, +x, +f} Rc.Token{+u, +j, +m, +y, +g}:
-      +h1 = {h : T(Nat.is_eq(t, u) && (Sd.Name.is_eq(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))))}
-      +r1 = {K.and.r(Nat.is_eq(t, u), Sd.Name.is_eq(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1) : T(Sd.Name.is_eq(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))))}
-      +r2 = {K.and.r(Sd.Name.is_eq(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1) : T(Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))}
+      +h1 = {h : T(Nat.is_eq(t, u) && (Sd.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))))}
+      +r1 = {K.and.r(Nat.is_eq(t, u), Sd.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1) : T(Sd.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))))}
+      +r2 = {K.and.r(Sd.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1) : T(Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))}
       +r3 = {K.and.r(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2) : T(U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))}
-      %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), Sd.Name.is_eq(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{_, j, m, y, g} : Rc.Token}
-      %Np.name.eq(k, j, K.and.l(Sd.Name.is_eq(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, _, m, y, g} : Rc.Token}
+      %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), Sd.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{_, j, m, y, g} : Rc.Token}
+      %Np.same.eq(k, j, K.and.l(Sd.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, _, m, y, g} : Rc.Token}
       %K.eq.nat(n, m, K.and.l(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, _, y, g} : Rc.Token}
       %U321.u32.eq(x, y, K.and.l(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, _, g} : Rc.Token}
       %Sam.fn.eq(f, g, K.and.r(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, x, _} : Rc.Token}

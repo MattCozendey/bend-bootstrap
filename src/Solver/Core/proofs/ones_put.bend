@@ -12,7 +12,7 @@ def put_step(has: Bool, zero: Bool, +i: U32, +j: Ctx.Name(), +u: Maybe<&2, O.One
   Sp.Ones.Ok(ds, Nm.Put.if(O.One, has, zero, z => Nm.Trie.node{i, j, v, lo, hi}, z => Nm.Trie.node{i, j, u, pl(Unit{}), hi}, z => Nm.Trie.node{i, j, u, lo, ph(Unit{})})):
   match has zero:
     case True{} _:
-      Sp.And{(%Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : Sp.One.Ok(ds, _, v); x), Sp.And{l, r}}
+      Sp.And{(%Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, eh))) : Sp.One.Ok(ds, _, v); x), Sp.And{l, r}}
     case False{} True{}:
       Sp.And{o, Sp.And{pl2, r}}
     case False{} False{}:

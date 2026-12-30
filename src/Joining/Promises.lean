@@ -131,21 +131,24 @@ def knownOf (n : Nat) (ds : Term) : Term :=
 
 -- Known.out(Known.of(n, ds), s, d): what it makes of the side s of the def d
 def outOf (n : Nat) (ds s d : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") (knownOf n ds)) s) d
+  App Q1 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") (knownOf n ds)) s) d
 
 -- Maybe<&2, List<&2, Dr.Choice>>: the type of an optimizer log
 def logType : Term :=
   App Q0 (App Q0 (Ref "Maybe") (Lab "Q2")) (listOf (Ref "Compiler_2f_Drive_2f_impl_3a_Choice"))
 
+-- Ob.Obj: what WASM makes of the side of a def, the type that the walk of any target takes
+def objectType : Term := Ref "Targets_2f_Wasm_2f_Object_2f_impl_3a_Obj"
+
 -- Out.log(Known.out(kn, s, d)): the log written for the side s of the def d
 def outLogOf (kn s d : Term) : Term :=
-  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
-    (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
+  App Q1 (App Q0 (Ref "Targets_2f_shared_2f_walk_3a_Out.log") objectType)
+    (App Q1 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
 
 -- Out.obj(Known.out(kn, s, d)): the functions made for the side s of the def d
 def outObjOf (kn s d : Term) : Term :=
-  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.obj")
-    (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
+  App Q1 (App Q0 (Ref "Targets_2f_shared_2f_walk_3a_Out.obj") objectType)
+    (App Q1 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)
 
 -- Log.Perm(a, b): log b is a permutation of log a
 def logPermOf (a b : Term) : Term :=
@@ -158,7 +161,7 @@ def replayLogOf (ds s lg d : Term) : Term :=
 
 -- Out.obj(..): its functions
 def objectOf (n : Nat) (ds s d : Term) : Term :=
-  App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.obj") (outOf n ds s d)
+  App Q1 (App Q0 (Ref "Targets_2f_shared_2f_walk_3a_Out.obj") objectType) (outOf n ds s d)
 
 section
 variable {B : Book}
@@ -323,6 +326,39 @@ sound theorem wasm_is_right (hc : Book.check B = .ok ()) (hB : Trusted B)
   have cl := hc.2.1
   exact module_right hc hB (proved_ground (((Law.proved hc hB.right).app (has_nat hB.types cl (n := n))).app (has_bytes hB.types cl (p := p)))
     (by simp only [buildOf, Term.sub, Env.sub, plain_nat.sub, plain_bytes.sub])) hw
+
+-- no wrong trace: a trace that a session of the module w gives is one that the book gives
+sound theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
+    ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)) :=
+  (wasm_is_right hc { hB with right := h } hw).1 f i rs e tr hr
+
+-- no other failure: when the book gives a trace, a session of the module w on an engine of m pages gives it, runs out
+-- of memory or of call stack, or the engine refuses the module, in one fuel f for all of the engine's other choices
+sound theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, outOfMemory, outOfStack, refused],
+      Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r :=
+  (wasm_is_right hc { hB with right := h } hw).2.1 i rs ns tr m hg
+
+-- enough memory: with the memory that Session.need asks, on an engine that grants each grow within its pages, accepts
+-- the module, and holds frames frames at each call, a session of the module w gives the trace that the book gives, in
+-- one fuel f for all such answers cs to calls and all bits x
+sound theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)))
+    (hm : Runs B (sessionFits p i rs ns m) (Form.bool true)) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
+      Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr) :=
+  (wasm_is_right hc { hB with right := h } hw).2.2.1 i rs ns tr m hg hm
+
+-- in subset: a session of the module w is never unsupported
+sound theorem in_subset_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) : ¬ Runs B (sessionRun f w i rs e) unsupported :=
+  (wasm_is_right hc { hB with right := h } hw).2.2.2 f i rs e
 
 -- and for SPIR-V
 sound theorem spirv_is_right (hc : Book.check B = .ok ()) (hB : Trusted B) (h : spirvLaw.missing B = [])
@@ -493,17 +529,17 @@ def defOf (k : List UInt8) (ds : Term) : Term :=
 
 -- Reply.put(Reply.log{Out.log(Known.out(kn, s, d))}): the bytes of the log of the side s of the def d
 def tellOf (kn s d : Term) : Term :=
-  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.log"
-    [App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Out.log")
-      (App Q2 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_core_3a_Reply.log"
+    [App Q1 (App Q0 (Ref "Targets_2f_shared_2f_walk_3a_Out.log") objectType)
+      (App Q1 (App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
 
 -- Reply.put(Reply.log{lg}): the bytes of the reply carrying log lg
 def tellLogOf (lg : Term) : Term :=
-  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.log" [lg])
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_core_3a_Reply.log" [lg])
 
 -- Reply.put(Reply.unknown{}): the bytes of the reply that nothing is known
 def unknownOf : Term :=
-  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.unknown" [])
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_core_3a_Reply.unknown" [])
 
 -- Program.has(Home.def{s, k}, rt, kn, ds): whether the program of the book ds has functions of the side s of the def k
 def hasOf (s : Term) (k : List UInt8) (kn ds : Term) : Term :=
@@ -635,7 +671,7 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
     have hds : ∀ s, sub s d = d := hd.closed
     have hlgs : ∀ s, sub s lg = lg := hlg.closed
     have hperm : Has B qp (logPermOf (outLogOf (usedOf n (bookAfter before)) (sideOf value) d) lg) := by
-      simpa only [logPermOf, outLogOf, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor, list, List.foldr,
+      simpa only [logPermOf, outLogOf, objectType, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor, list, List.foldr,
         plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs] using hqp
     have q2_env := q2.1
     obtain ⟨tR, er, -, her, q3⟩ := q2.sigma hc hE
@@ -646,7 +682,7 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
       exact eqr.eq hc hv
         (hX := by simp only [replayLogOf, knownOf, bookAfter, sideOf, Term.sub, Env.sub, ctor, list, List.foldr,
           Form.nat, plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs])
-        (hZ := by simp only [Form.some, outObjOf, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor,
+        (hZ := by simp only [Form.some, outObjOf, objectType, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor,
           list, List.foldr, plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs])
     obtain ⟨hX, w, r1, r2⟩ := same_bytes hc hT hS q3 (X := lastOf (servesOf t n (logAfter before quiet value k)))
       (Z := tellLogOf lg)

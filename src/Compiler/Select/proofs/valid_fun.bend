@@ -182,9 +182,9 @@ def tree.room(+k: List<&2, Word(8n)>, r: Nat) -> {Tree.room(Sl.Tree.of(k, r)) ==
     case 0n:
       {==}
     case 1n:
-      tree.if(Sd.Name.is_eq(k, Sl.Name.leaf()))
+      tree.if(Sd.Name.same(k, Sl.Name.leaf()))
     case 2n:
-      tree.none(Sd.Name.is_eq(k, Sl.Name.node()))
+      tree.none(Sd.Name.same(k, Sl.Name.node()))
     case 3n+_:
       {==}
 

@@ -31,7 +31,7 @@ def args.more(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: ArgsG(El.Term.args(f)))
 
 def args.app(t: Bk.Term, +xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>) -> {El.Term.args(t, W.app(xs, ys)) == W.app(El.Term.args(t, xs), ys) : List<&2, El.Arg>}:
   Vt.term.app_ind(~(List<&2, El.Arg> -> List<&2, El.Arg>), ~El.Term.args, ~(_ => xs0 => xs0),
-    ~(_ => fl => ArgsG(fl)), ~(_ => _ => _ => {==}), ~{==}, ~args.more,
+    ~(_ => fl => ArgsG(fl)), ~(_ => _ => _ => {==}), ~args.more, {==},
     t)(xs, ys)
 
 def waits.cont(w: W.WR, -ys: List<&2, El.Arg>, h: {El.Eval.waits(W.ev(W.cont(w, ys))) == True{} : Bool}) -> {El.Eval.waits(W.ev(w)) == True{} : Bool}:

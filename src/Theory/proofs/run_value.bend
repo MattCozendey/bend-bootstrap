@@ -248,8 +248,8 @@ def args_vals.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 def args_vals(t: Bk.Term, +ds: List<&2, Bk.Def>, +xs: List<&2, Ev.Arg>, h: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}, hx: {Args.vals(xs, ds) == True{} : Bool}) -> {Args.vals(Ev.Term.args(t, xs), ds) == True{} : Bool}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg>), ~Ev.Term.args,
     ~(_ => xs0 => xs0), ~args_vals.Goal,
-    ~(_ => _ => _ => _ => hx0 => hx0), ~{==},
-    ~args_vals.app, t)(ds, xs, h, hx)
+    ~(_ => _ => _ => _ => hx0 => hx0),
+    ~args_vals.app, {==}, t)(ds, xs, h, hx)
 
 def walk_if(b: Bool, -r: Maybe<Maybe<Bk.Term>>, hb: {b == True{} : Bool}, h: {Walk.is(r) == True{} : Bool}) -> {Walk.is(Ev.Eval.walk.if(b, r)) == True{} : Bool}:
   match b:
@@ -384,7 +384,7 @@ def walk_go.efq(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.
 
 # a typed spine of a live case tree on values has a walk (Lean: walk_go)
 def walk_go(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +G: List<&2, Bool>, +T: Bk.Term, +ha: {Al.Term.alive(t, ds, G) == True{} : Bool}, +he: {Env.vals(e, ds, G) == True{} : Bool}, +p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), T>, +hv: {Args.vals(xs, ds) == True{} : Bool}) -> {Walk.is(Ev.Eval.walk(t, e, xs)) == True{} : Bool}:
-  Vt.term.walk_ind(~List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Bool, ~(u => e0 => xs0 => Walk.is(Ev.Eval.walk(u, e0, xs0))), ~(_ => _ => _ => True{}), ~(u => b => @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+live0: {Cl.Book.is_live(ds0) == True{} : Bool} -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+G0: List<&2, Bool> -> @+T0: Bk.Term -> @+ha0: {Al.Term.alive(u, ds0, G0) == True{} : Bool} -> @+he0: {Env.vals(e0, ds0, G0) == True{} : Bool} -> @+p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @+hv0: {Args.vals(xs0, ds0) == True{} : Bool} -> {b(e0, xs0) == True{} : Bool}), ~(_ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => {==}), ~{==}, ~(z0 => z1 => ih => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.lam(z0, z1, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ih)), ~(z0 => z1 => z2 => ih => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.app(z0, z1, z2, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ih)), ~(z0 => ih => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.prj(z0, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ih)), ~(z0 => z1 => z2 => ihh => ihm => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.mat(z0, z1, z2, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ihh, ihm)), ~(ds0 => book0 => live0 => e0 => xs0 => _ => T0 => _ => _ => p0 => hv0 => walk_go.efq(ds0, book0, live0, e0, xs0, T0, p0, hv0)), t)(ds, book, live, e, xs, G, T, ha, he, p, hv)
+  Vt.term.walk_ind(~List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Bool, ~(u => e0 => xs0 => Walk.is(Ev.Eval.walk(u, e0, xs0))), ~(_ => _ => _ => True{}), ~(u => b => @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+live0: {Cl.Book.is_live(ds0) == True{} : Bool} -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+G0: List<&2, Bool> -> @+T0: Bk.Term -> @+ha0: {Al.Term.alive(u, ds0, G0) == True{} : Bool} -> @+he0: {Env.vals(e0, ds0, G0) == True{} : Bool} -> @+p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @+hv0: {Args.vals(xs0, ds0) == True{} : Bool} -> {b(e0, xs0) == True{} : Bool}), ~(_ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => {==}), ~(z0 => z1 => ih => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.lam(z0, z1, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ih)), ~(z0 => z1 => z2 => ih => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.app(z0, z1, z2, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ih)), ~(z0 => ih => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.prj(z0, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ih)), ~(z0 => z1 => z2 => ihh => ihm => ds0 => book0 => live0 => e0 => xs0 => G0 => T0 => ha0 => he0 => p0 => hv0 => walk_go.mat(z0, z1, z2, ds0, book0, live0, e0, xs0, G0, T0, ha0, he0, p0, hv0, ihh, ihm)), ~(ds0 => book0 => live0 => e0 => xs0 => _ => T0 => _ => _ => p0 => hv0 => walk_go.efq(ds0, book0, live0, e0, xs0, T0, p0, hv0)), {==}, t)(ds, book, live, e, xs, G, T, ha, he, p, hv)
 
 # Calls
 # -----
@@ -433,10 +433,10 @@ def head_ref.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 def head_ref(t: Bk.Term, +ds: List<&2, Bk.Def>, h: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}) -> {Term.is_ref(Ev.Term.head(t)) == True{} : Bool}:
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> K.P2(Bool, Bool)), ~head_ref.view,
     ~(_ => _ => (False{}, False{})), ~head_ref.Goal,
-    ~(_ => _ => h0 => h0), ~{==},
+    ~(_ => _ => h0 => h0),
     ~(_ => _ => _ => {==}),
     ~head_ref.app,
-    ~(_ => _ => _ => _ => _ => _ => h0 => h0), t)(ds, h)
+    ~(_ => _ => _ => _ => _ => _ => h0 => h0), {==}, t)(ds, h)
 
 def some_none(-G: Type, -u: Bk.Term, h: {Some{u} == None{} : Maybe<Bk.Term>}) -> G:
   LS.no_step(G, u, Equal.sym(Maybe<Bk.Term>, Some{u}, None{}, h))

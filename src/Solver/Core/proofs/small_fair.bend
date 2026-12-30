@@ -16,7 +16,6 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ./edit_left.bend as Lf
-import ./ones_known.bend as Ok
 import ./small_book.bend as Sb
 import ./solver_check.bend as Ck
 import ./ctx.bend as Ctx
@@ -194,7 +193,7 @@ def no_at(m: Maybe<&2, Bool>, +j: Ctx.Name(), +k: Ctx.Name(), +x: Sh.Shelf, +ej:
 
 def no_step(has: Bool, zero: Bool, +i: U32, +j: Ctx.Name(), +m: Maybe<&2, Bool>, -lo: Unit -> Maybe<&2, Bool>, -hi: Unit -> Maybe<&2, Bool>, +h: U32, +k: Ctx.Name(), +x: Sh.Shelf, eh: {Nm.Node.has(i, j, h, k) == has : Bool}, hk: Bo.True(V.Defs.are_sealed(Q.Shelf.names(x, [k]))), l: Bo.False(Maybe.is_some(&2, Bool, lo(Unit{}))), r: Bo.False(Maybe.is_some(&2, Bool, hi(Unit{})))) -> Bo.False(Maybe.is_some(&2, Bool, Nm.Find.if(Bool, has, zero, V.Real.open.at(m, j, x), lo, hi))):
   match has zero:
-    case True{} _: no_at(m, j, k, x, Np.name.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh)), hk)
+    case True{} _: no_at(m, j, k, x, Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, eh)), hk)
     case False{} True{}: l
     case False{} False{}: r
 

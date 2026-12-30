@@ -46,7 +46,7 @@ def Ok(r: Sl.Got, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val) -> Data:
       Hp.Ex(Fl.Val, +g1 => K.P2(Ops(os, g, g1), K.P2(E.Ext(g, g1), K.P2({Fl.Val.length(g1) == m : Nat}, E.Vals(as, e, bs, g1)))))
 
 def at.snoc(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(g, x), Fl.Val.length(g)) == Some{x} : E.Mv()}:
-  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.at(Fl.Val.snoc(z, x0), Fl.Val.length(z)) == Some{x0} : E.Mv()}), ~(x0 => {Some{x0} == Some{x0} : E.Mv()}), ~(_ => {==}), ~(_ => _ => _ => ih => ih), ~(_ => {==}), x, g)
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.at(Fl.Val.snoc(z, x0), Fl.Val.length(z)) == Some{x0} : E.Mv()}), ~(x0 => {Some{x0} == Some{x0} : E.Mv()}), ~(+_ => {==}), ~(+_ => +_ => +_ => ih => ih), ~(+_ => {==}), x, g)
 
 def at.level(+g: Fl.Val, +x: Fl.Val, +n: Nat, l: {Fl.Val.length(g) == n : Nat}) -> {Fl.Val.at(Fl.Val.snoc(g, x), n) == Some{x} : E.Mv()}:
   %l : {Fl.Val.at(Fl.Val.snoc(g, x), _) == Some{x} : E.Mv()}
@@ -275,7 +275,7 @@ def loc.same(a: Fl.Atom, +i: Nat, h: E.T(Sl.Atom.same(a, Fl.Atom.loc{i}))) -> {a
 def bool.same.imm(v: Fl.Val, +b: Bool, h: E.T(Sl.Atom.same(Fl.Atom.imm{v}, Sl.Atom.bool(b)))) -> {Fl.Atom.imm{v} == Sl.Atom.bool(b) : Fl.Atom}:
   Fv.val.at(4n, v, u => Sl.Atom.same(Fl.Atom.imm{u}, Sl.Atom.bool(b)), u => {Fl.Atom.imm{u} == Sl.Atom.bool(b) : Fl.Atom}, h, {==},
     k => vs => h0 => Fv.val.at(11n, vs, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k, w}}, Sl.Atom.bool(b)), w => {Fl.Atom.imm{Fl.Val.ctor{k, w}} == Sl.Atom.bool(b) : Fl.Atom}, h0, {==},
-      h1 => Equal.cong(List<&2, Word(8n)>, Fl.Atom, j => Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, k, Nt.Name.bool(b), Np.name.eq(k, Nt.Name.bool(b), h1))))
+      h1 => Equal.cong(List<&2, Word(8n)>, Fl.Atom, j => Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, k, Nt.Name.bool(b), Np.same.eq(k, Nt.Name.bool(b), h1))))
 
 def bool.same(a: Fl.Atom, +b: Bool, h: E.T(Sl.Atom.same(a, Sl.Atom.bool(b)))) -> {a == Sl.Atom.bool(b) : Fl.Atom}:
   match a:

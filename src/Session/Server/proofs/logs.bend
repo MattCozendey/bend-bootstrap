@@ -5,6 +5,7 @@
 # fresh compile, with its log. So it knows a log, or the program has no such side (tells).
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Naive/impl.bend as Nv
@@ -51,13 +52,13 @@ def with.last(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.last
     case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def try.is(+st: En.Engine) -> {Co.Engine.try(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st) == En.Engine.try(st) : La.Tried()}:
+def try.is(+st: En.Engine) -> {Co.Engine.try(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st) == En.Engine.try(st) : La.Tried()}:
   {==}
 
 # FACT: a compile ends with a program without changes
 def try.quiet(+st: En.Engine) -> An.Quiet(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, En.Engine.try(st)):
   %try.is(st) : An.Quiet(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, _)
-  An.try.quiet(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st)
+  An.try.quiet(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st)
 
 # What the engine keeps of a compile
 # ----------------------------------
@@ -260,8 +261,8 @@ def log_perm_refl(lg: Log()) -> BuiSpec.Log.Perm(lg, lg):
       BuiSpec.Choices.Perm.refl{{==}}
 
 def fresh.replays(+f: Nat, +ds: Sp.Book(), +s: Nt.Side, +d: Bk.Def) ->
-  {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d)), d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d))} : Maybe<&2, Ob.Obj>}:
-  BuiProof.known.ok(f, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Bd.Known.found(Bd.Known.of(f, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(f, ds)), s, d)
+  {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d)), d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d))} : Maybe<&2, Ob.Obj>}:
+  BuiProof.known.ok(f, Nv.Sigs.of(ds), Bd.Defs.ifaces(~Tune.limits(), ds, Bd.Known.found(Bui.Known.fresh(f, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bui.Known.fresh(f, ds)), s, d)
 
 def made.tells(m: Maybe<&2, Bk.Def>, +f: Nat, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Wk.Out<Ob.Obj>, -rt: Ob.Obj, em: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, e: {Some{o} == Bui.Known.made(m, Op.Fresh(f, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
   Sp.Tells(Says(Some{Wk.Out.log(Ob.Obj, o)}), rt, Op.Fresh(f, ds), ds, s, k):
@@ -344,7 +345,7 @@ def plain.tells(m: Maybe<&2, Bk.Def>, +n: Op.Seed, +ds: Sp.Book(), +s: Nt.Side, 
     case Some{+d}:
       +pl = plain.log(s, ds, d, side)
       Inl{(d, (e, (None{}, ((%Equal.sym(Log(), Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(0n, ds), s, d)), None{}, pl) : BuiSpec.Log.Perm(_, None{}); Unit{}),
-        ((%pl : {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, _, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(0n, ds), s, d))} : Maybe<&2, Ob.Obj>}; fresh.replays(0n, ds, s, d)), {==})))))}
+        ((%pl : {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, _, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(0n, ds), s, d))} : Maybe<&2, Ob.Obj>}; fresh.replays(0n, ds, s, d)), {==})))))}
     case None{}:
       not.tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, None{})), Op.Seed.runtime(n), Op.Fresh(0n, ds), ds, s, k, {==}, no.def(Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(n), Op.Fresh(0n, ds), ds), n, ds, s, k, e, {==}))
 

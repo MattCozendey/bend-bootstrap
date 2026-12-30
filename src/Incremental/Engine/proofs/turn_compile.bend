@@ -73,8 +73,8 @@ def fresh.of(w: Wk.Walk<En.Engine, Ob.Obj>, +l: Lk.Linked, +el: {l == Tn.Turns.l
       (+e, r2) = r1
       (+fair, r3) = r2
       (+prog, had) = r3
-      Of.ends(n, h, ds, ts, Op.asks(as, c), Nil{}, l, rt, Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~En.Edit.of, xs, hs, Nil{}), Nil{}, hs, k, Ob.Obj.homes(rt, Nil{}), st, el, {==}, e, Equal.trans(List<&2, Bk.Def>, Op.book(Op.asks(as, c)), Op.book(c), Op.book(h), Op.asks.book(as, c), eb), Unit{}, er, asks.more(as, c, h, ec),
-        new.good(Nil{}, Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~En.Edit.of, xs, hs, Nil{}), En.Edits.odd(Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~En.Edit.of, xs, hs, Nil{}), Nil{}), hs, k, n, Op.asks(as, c), ds, asks.same(as, c, ds, same), rt, fair, Unit{}, Unit{}, prog, Nw.odd(Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~En.Edit.of, xs, hs, Nil{}), Nil{}, Nil{}, Unit{}), had))
+      Of.ends(n, h, ds, ts, Op.asks(as, c), Nil{}, l, rt, Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), xs, hs, Nil{}), Nil{}, hs, k, Ob.Obj.homes(rt, Nil{}), st, el, {==}, e, Equal.trans(List<&2, Bk.Def>, Op.book(Op.asks(as, c)), Op.book(c), Op.book(h), Op.asks.book(as, c), eb), Unit{}, er, asks.more(as, c, h, ec),
+        new.good(Nil{}, Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), xs, hs, Nil{}), En.Edits.odd(Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), xs, hs, Nil{}), Nil{}), hs, k, n, Op.asks(as, c), ds, asks.same(as, c, ds, same), rt, fair, Unit{}, Unit{}, prog, Nw.odd(Be.Edits.new(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), xs, hs, Nil{}), Nil{}, Nil{}, Unit{}), had))
 
 def fresh(+n: Op.Seed, +h: Op.Ops(), +c: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, c), +ts: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +eb: {Op.book(c) == Op.book(h) : List<&2, Bk.Def>}, +ec: Of.Asks(c, h)) ->
   La.Ends(La.Compiled.fresh(Op.run(c, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):

@@ -23,14 +23,14 @@ type Put<-o: Nt.Op, -x: Nt.Exp, -y: Nt.Exp, -at: Em.At, -ps: Is()> is Type:
   Put.plain{ep: {Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps) == Em.Exp.put(x, at, After(o, y, at, ps)) : Is()}}
 
 def exp.one(+o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(),
-  e: {Nv.exp.mask_f(1n, Is(), y0 => Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps), y0 => Em.Exp.put(x, at, After(o, y0, at, ps))) == Nv.exp.def_f(Is(), y0 => Em.Exp.put(x, at, After(o, y0, at, ps))) : Nt.Exp -> Is()},
+  e: {Nv.exp.sees(Is(), Nv.exp.mask_f(1n, Is(), y0 => Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps), y0 => Em.Exp.put(x, at, After(o, y0, at, ps)))) == Nv.exp.sees(Is(), Nv.exp.def_f(Is(), y0 => Em.Exp.put(x, at, After(o, y0, at, ps)))) : Nt.Exp -> Is() -> Type},
   hit: @+w: Nt.Wd -> Put<o, x, Nt.Exp.imm{w}, at, ps>) -> Put<o, x, y, at, ps>:
   Nv.exp.at.f(1n, Is(), y, y0 => Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps), y0 => Em.Exp.put(x, at, After(o, y0, at, ps)),
     y0 => r => {Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps) == r : Is()} -> Put<o, x, y0, at, ps>,
     +y0 => ep => Put.plain{ep}, e, +w => _ => hit(w))({==})
 
 def wd.one(+idx: Nat, +o: Nt.Op, w: Nt.Wd, +x: Nt.Exp, +at: Em.At, +ps: Is(),
-  e: {Nv.wd.mask_f(idx, Is(), w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps))) == Nv.wd.def_f(Is(), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps))) : Nt.Wd -> Is()},
+  e: {Nv.wd.sees(Is(), Nv.wd.mask_f(idx, Is(), w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps)))) == Nv.wd.sees(Is(), Nv.wd.def_f(Is(), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps)))) : Nt.Wd -> Is() -> Type},
   hit: Nv.Wd.HitF(idx, Is(), w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => r => {Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps) == r : Is()} -> Put<o, x, Nt.Exp.imm{w0}, at, ps>)) -> Put<o, x, Nt.Exp.imm{w}, at, ps>:
   Nv.wd.at.f(idx, Is(), w, w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps)),
     w0 => r => {Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps) == r : Is()} -> Put<o, x, Nt.Exp.imm{w0}, at, ps>,

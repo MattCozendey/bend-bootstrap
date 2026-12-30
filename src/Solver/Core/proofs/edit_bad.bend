@@ -197,28 +197,25 @@ def name_keep(b: Bool, +k: Ctx.Name(), +i: D.Instance, +c: Sl.Change, -r: Bad(),
     case False{}:
       look_same(At(k, A(i)), At(k, B(i, c)), alike(i, c, k, Np.name.sym(k, Sl.Change.name(c), eb)), Sl.Change.name(c), k, r, r2, h)
 
-def bad_fn(+ns: Ctx.Marks(), +k: Ctx.Name(), +r: Bad()) -> Bad():
-  V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)
-
 def term_keep_go(x: Tr.RTree, +i: D.Instance, +c: Sl.Change, -r: Bad(), -r2: Bad(), +hn: Owns(i, c), h: Keep<Sl.Change.name(c), r, r2>) ->
-  Keep<Sl.Change.name(c), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x, r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x, r2)>:
+  Keep<Sl.Change.name(c), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x, r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x, r2)>:
   match x:
     case Tr.RTree.nil{}:
       h
     case Tr.RTree.ref{+k}:
       name_keep(Sd.Name.is_eq(k, Sl.Change.name(c)), k, i, c, r, r2, {==}, hn, h)
     case Tr.RTree.two{+x1, +x2}:
-      term_keep_go(x1, i, c, Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x2, r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x2, r2), hn, term_keep_go(x2, i, c, r, r2, hn, h))
+      term_keep_go(x1, i, c, Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x2, r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x2, r2), hn, term_keep_go(x2, i, c, r, r2, hn, h))
     case Tr.RTree.tri{+x1, +x2, +x3}:
-      -a3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x3, r)
-      -b3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x3, r2)
-      term_keep_go(x1, i, c, Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x2, a3), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x2, b3), hn,
+      -a3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x3, r)
+      -b3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x3, r2)
+      term_keep_go(x1, i, c, Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x2, a3), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x2, b3), hn,
         term_keep_go(x2, i, c, a3, b3, hn, term_keep_go(x3, i, c, r, r2, hn, h)))
 
 def term_keep(t: Bk.Term, +i: D.Instance, +c: Sl.Change, -r: Bad(), -r2: Bad(), +hn: Owns(i, c), h: Keep<Sl.Change.name(c), r, r2>) -> Keep<Sl.Change.name(c), V.Term.bad(t, A(i), r), V.Term.bad(t, B(i, c), r2)>:
   Tr.with_term(t, u => Keep<Sl.Change.name(c), r, r2> -> Keep<Sl.Change.name(c), V.Term.bad(u, A(i), r), V.Term.bad(u, B(i, c), r2)>, +u => h0 =>
-    (%Equal.sym(Bad(), V.Term.bad(u, A(i), r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), Tr.rtree(u), r), Tr.bad_eq(A(i), u, r)) : Keep<Sl.Change.name(c), _, V.Term.bad(u, B(i, c), r2)>
-      %Equal.sym(Bad(), V.Term.bad(u, B(i, c), r2), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), Tr.rtree(u), r2), Tr.bad_eq(B(i, c), u, r2)) : Keep<Sl.Change.name(c), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), Tr.rtree(u), r), _>
+    (%Equal.sym(Bad(), V.Term.bad(u, A(i), r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), Tr.rtree(u), r), Tr.bad_eq(A(i), u, r)) : Keep<Sl.Change.name(c), _, V.Term.bad(u, B(i, c), r2)>
+      %Equal.sym(Bad(), V.Term.bad(u, B(i, c), r2), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), Tr.rtree(u), r2), Tr.bad_eq(B(i, c), u, r2)) : Keep<Sl.Change.name(c), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), Tr.rtree(u), r), _>
       term_keep_go(Tr.rtree(u), i, c, r, r2, hn, h0)))(h)
 
 # A term that names nothing that goes
@@ -233,7 +230,7 @@ def not_gone(b: Bool, +k: Ctx.Name(), +n: Ctx.Name(), -g: Ctx.Marks(), hg: Lf.In
 
 def term_same_go(x: Tr.RTree, +i: D.Instance, +c: Sl.Change, +g: Ctx.Marks(), -r: Bad(), -r2: Bad(), +hg: Lf.In(g, Sl.Change.name(c)),
   +h: Bo.False(Tr.ror(~Ctx.Marks(), ~(g0 => k => Y.Marks.has(k, g0)), g, x)), e: {r == r2 : Bad()}) ->
-  {Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x, r) == Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x, r2) : Bad()}:
+  {Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x, r) == Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x, r2) : Bad()}:
   match x:
     case Tr.RTree.nil{}:
       e
@@ -245,22 +242,22 @@ def term_same_go(x: Tr.RTree, +i: D.Instance, +c: Sl.Change, +g: Ctx.Marks(), -r
     case Tr.RTree.two{+x1, +x2}:
       +h1 = Tr.ror(~Ctx.Marks(), ~(g0 => k => Y.Marks.has(k, g0)), g, x1)
       +h2 = Tr.ror(~Ctx.Marks(), ~(g0 => k => Y.Marks.has(k, g0)), g, x2)
-      term_same_go(x1, i, c, g, Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x2, r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x2, r2), hg, Bo.or.f.l(h1, h2, h),
+      term_same_go(x1, i, c, g, Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x2, r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x2, r2), hg, Bo.or.f.l(h1, h2, h),
         term_same_go(x2, i, c, g, r, r2, hg, Bo.or.f.r(h1, h2, h), e))
     case Tr.RTree.tri{+x1, +x2, +x3}:
       +h1 = Tr.ror(~Ctx.Marks(), ~(g0 => k => Y.Marks.has(k, g0)), g, x1)
       +h2 = Tr.ror(~Ctx.Marks(), ~(g0 => k => Y.Marks.has(k, g0)), g, x2)
       +h3 = Tr.ror(~Ctx.Marks(), ~(g0 => k => Y.Marks.has(k, g0)), g, x3)
       +hr = Bo.or.f.r(h1, Bool.or(h2, h3), h)
-      -a3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x3, r)
-      -b3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x3, r2)
-      term_same_go(x1, i, c, g, Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), x2, a3), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), x2, b3), hg, Bo.or.f.l(h1, Bool.or(h2, h3), h),
+      -a3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x3, r)
+      -b3 = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x3, r2)
+      term_same_go(x1, i, c, g, Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), x2, a3), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), x2, b3), hg, Bo.or.f.l(h1, Bool.or(h2, h3), h),
         term_same_go(x2, i, c, g, a3, b3, hg, Bo.or.f.l(h2, h3, hr), term_same_go(x3, i, c, g, r, r2, hg, Bo.or.f.r(h2, h3, hr), e)))
 
 def term_same(t: Bk.Term, +i: D.Instance, +c: Sl.Change, +g: Ctx.Marks(), -r: Bad(), -r2: Bad(), +hg: Lf.In(g, Sl.Change.name(c)), +h: Bo.False(E.Term.hits(t, g)), e: {r == r2 : Bad()}) -> {V.Term.bad(t, A(i), r) == V.Term.bad(t, B(i, c), r2) : Bad()}:
   Tr.with_term(t, u => @+h0: Bo.False(E.Term.hits(u, g)) -> {r == r2 : Bad()} -> {V.Term.bad(u, A(i), r) == V.Term.bad(u, B(i, c), r2) : Bad()}, +u => +h0 => e0 =>
-    (%Equal.sym(Bad(), V.Term.bad(u, A(i), r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), Tr.rtree(u), r), Tr.bad_eq(A(i), u, r)) : {_ == V.Term.bad(u, B(i, c), r2) : Bad()}
-      %Equal.sym(Bad(), V.Term.bad(u, B(i, c), r2), Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, B(i, c), Tr.rtree(u), r2), Tr.bad_eq(B(i, c), u, r2)) : {Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_fn, A(i), Tr.rtree(u), r) == _ : Bad()}
+    (%Equal.sym(Bad(), V.Term.bad(u, A(i), r), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), Tr.rtree(u), r), Tr.bad_eq(A(i), u, r)) : {_ == V.Term.bad(u, B(i, c), r2) : Bad()}
+      %Equal.sym(Bad(), V.Term.bad(u, B(i, c), r2), Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, B(i, c), Tr.rtree(u), r2), Tr.bad_eq(B(i, c), u, r2)) : {Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, A(i), Tr.rtree(u), r) == _ : Bad()}
       term_same_go(Tr.rtree(u), i, c, g, r, r2, hg, (%Tr.hits_eq(g, u) : Bo.False(_); h0), e0)))(h, e)
 
 # What the hints before the change say of a def

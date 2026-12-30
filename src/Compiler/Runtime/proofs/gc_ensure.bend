@@ -335,7 +335,7 @@ def first.by(+q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find
       +n = Rt.Layout.leap(y)
       again(q, y, fs, e, m, r, pages, max, oks, ks, n, oks1, ek,
         round(q, y, fs, found, e, m, r, Hp.Eng{pages, max, oks}, Next(q, n, e, m, r, pages, max, oks1, fs), h, first.yes(q, y, fs, e, m, r, pages, max, oks, oks1, pg, t1, most, yes)),
-        next(n, oks1, K.le.trans(1n, Rt.Layout.grow(y), n, some, K.le.add(Rt.Layout.grow(y), Nat.mul(7n, Rt.Layout.grow(y)))), t1))
+        next(n, oks1, K.le.trans(1n, Rt.Layout.grow(y), n, some, K.le.add(Rt.Layout.grow(y), Nat.mul(Rt.Layout.extra(y), Rt.Layout.grow(y)))), t1))
     case Inr{Tuple{_, +no}}:
       ensure.second(q, y, fs, found, e, m, r, pages, max, oks, ks, oks1, ek, some, pg, le, most, h, no, tried(Rt.Layout.grow(y), pages, max, oks1, m, r, M.le.or(Nat.add(Rt.Layout.grow(y), pages), max)), next)
 

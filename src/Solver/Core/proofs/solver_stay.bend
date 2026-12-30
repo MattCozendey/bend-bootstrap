@@ -305,29 +305,29 @@ def both(wa: Bool, -wb: Bool, -m: Bad(), -rest: Bad(), x: Sp.And<Bo.True(wa), {m
       both_of(wa, wb, rest, ha, go(em))
 
 def term_clean_go(x: Tr.RTree, +ks: Names(), +rest: Bad(),
-  h: {Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), x, rest) == None{} : Bad()}) ->
-  Sp.And<Bo.True(Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, x)), {rest == None{} : Bad()}>:
+  h: {Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), x, rest) == None{} : Bad()}) ->
+  Sp.And<Bo.True(Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, x)), {rest == None{} : Bad()}>:
   match x:
     case Tr.RTree.nil{}:
       Sp.And{{==}, h}
     case Tr.RTree.ref{+k}:
       ref_clean(Nm.Trie.get(Bool, k, V.Names.of(ks)), k, ks, rest, {==}, h)
     case Tr.RTree.two{+a, +b}:
-      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), b, rest)
-      both(Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b), rb, rest,
+      +rb = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), b, rest)
+      both(Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a), Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b), rb, rest,
         term_clean_go(a, ks, rb, h), e => term_clean_go(b, ks, rest, e))
     case Tr.RTree.tri{+a, +b, +c}:
-      +rc = Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), c, rest)
-      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), b, rc)
-      +wa = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a)
-      +wb = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b)
-      +wc = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, c)
+      +rc = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), c, rest)
+      +rb = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), b, rc)
+      +wa = Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a)
+      +wb = Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b)
+      +wc = Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, c)
       both(Bool.and(wa, wb), wc, rc, rest, both(wa, wb, rb, rc, term_clean_go(a, ks, rb, h), e => term_clean_go(b, ks, rc, e)), e2 => term_clean_go(c, ks, rest, e2))
 
 # a term that names nothing misnamed names only defs of the book (bad_within.bend has the same, but it imports this file)
 def term_clean(t: Bk.Term, +ks: Names(), +rest: Bad(), h: {V.Term.bad(t, V.Names.of(ks), rest) == None{} : Bad()}) -> Clean(t, ks, rest):
   Tr.with_term(t, u => {V.Term.bad(u, V.Names.of(ks), rest) == None{} : Bad()} -> Clean(u, ks, rest), +u => h0 =>
-    (%Equal.sym(Bool, Sl.Term.within(u, ks), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, Tr.rtree(u)), Tr.within_eq(ks, u)) : Sp.And<Bo.True(_), {rest == None{} : Bad()}>
+    (%Equal.sym(Bool, Sl.Term.within(u, ks), Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, Tr.rtree(u)), Tr.within_eq(ks, u)) : Sp.And<Bo.True(_), {rest == None{} : Bad()}>
       term_clean_go(Tr.rtree(u), ks, rest, (%Tr.bad_eq(V.Names.of(ks), u, rest) : {_ == None{} : Bad()}; h0))))(h)
 
 def first_of(-a: Bool, -rest: Bad(), x: Sp.And<Bo.True(a), {rest == None{} : Bad()}>) -> Bo.True(a):

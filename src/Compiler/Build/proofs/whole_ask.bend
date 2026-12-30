@@ -7,6 +7,7 @@
 # for halts; ask.q1 for requests).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vt
@@ -506,7 +507,7 @@ def ask.of(+ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&
 
 # O3b, piece 5: where our solver finds ds and its halts and requests hold pairs of Q1, a turn of the session (after the
 # turns js, Nu.Waits) that ends at v reads at the whole of v as the whole of how it reads at v
-def ask.found(+m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool},
+def ask.found(~limits: Cfg.Limits, +m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(~limits, m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool},
   +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Cd.Val>, w: Nu.Waits(js, k, ds), +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, h: {Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i)) == Cd.Step.done{v} : Cd.Step}) ->
   {Nu.Val.turn(W.Val.all(v)) == Turn.whole(Nu.Val.turn(v)) : Nu.Turn}:
-  ask.of(ds, js, k, w, i, n, v, h, Wa.found.of(m, ds, fd, hw))
+  ask.of(ds, js, k, w, i, n, v, h, Wa.found.of(~limits, m, ds, fd, hw))

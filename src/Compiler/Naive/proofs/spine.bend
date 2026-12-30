@@ -332,15 +332,14 @@ def spg.more(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: SpineG(f, apps(f))) ->
     spg.app(sg0, tn0, q, f, x, k2, n2, r2, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn0), h2,
       k3 => n3 => r3 => h3 => ih(sg0, tn0, {==}, k3, n3, r3, h3))
 
-# k is a function that takes the arguments
-def spg(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, -k: List<&2, Word(8n)>, -n: List<&2, Bool>, -r: Nat, h: {S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})) == Nv.Spine.of{k, n, r} : Nv.Spine}) -> SGT(sg, k, n, r):
-  Vt.term.app_ind(~Bool, ~apps, ~is_ref,
-    ~SpineG,
-    ~(+v => +sg0 => +tn0 => ha => k2 => n2 => r2 => h2 => Vt.term.at.f(1n, Bool, v, is_ref, _ => False{},
+def spg.stop(+v: Bk.Term) -> SpineG(v, is_ref(v)):
+  +sg0 => +tn0 => ha => k2 => n2 => r2 => h2 =>
+    Vt.term.at.f(1n, Bool, v, is_ref, _ => False{},
       w => fl => {apps(w) == fl : Bool} -> {S.spn(Nv.Term.out(sg0, w, tn0, None{}, None{}, Nil{})) == Nv.Spine.of{k2, n2, r2} : Nv.Spine} -> SGT(sg0, k2, n2, r2),
       +w => ha0 => h0 => spg.no(w, sg0, tn0, k2, n2, r2, ha0, h0), {==},
-      +k0 => _ => h0 => spg.ref(Nm.Trie.get(Nv.Sig, k0, sg0), k0, sg0, k2, n2, r2, {==}, h0))(ha, h2)),
-    ~{==},
-    ~spg.more,
-    u)(sg, tn, {==}, k, n, r, h)
+      +k0 => _ => h0 => spg.ref(Nm.Trie.get(Nv.Sig, k0, sg0), k0, sg0, k2, n2, r2, {==}, h0))(ha, h2)
+
+# k is a function that takes the arguments
+def spg(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, -k: List<&2, Word(8n)>, -n: List<&2, Bool>, -r: Nat, h: {S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})) == Nv.Spine.of{k, n, r} : Nv.Spine}) -> SGT(sg, k, n, r):
+  Vt.term.app_ind(~Bool, ~apps, ~is_ref, ~SpineG, ~spg.stop, ~spg.more, {==}, u)(sg, tn, {==}, k, n, r, h)
 

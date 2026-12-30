@@ -114,10 +114,10 @@ def and.true(b: Bool, h: {Bool.and(b, True{}) == False{} : Bool}) -> {b == False
     case False{}: {==}
 
 def none.tree(-R: Data, v: Fl.Val, -f: Fl.Val -> Maybe<&2, R>,
-  e0: {Vf.val.mask_f(4n, Maybe<&2, R>, f, _ => None{}) == Vf.val.def_f(Maybe<&2, R>, _ => None{}) : Fl.Val -> Maybe<&2, R>},
-  e1: @+k: List<&2, Word(8n)> -> {Vf.val.mask_f(12n, Maybe<&2, R>, u => f(Fl.Val.ctor{k, u}), _ => None{}) == Vf.val.def_f(Maybe<&2, R>, _ => None{}) : Fl.Val -> Maybe<&2, R>},
-  e2: @+k: List<&2, Word(8n)> -> @+a: Fl.Val -> {Vf.val.mask_f2(11n, 12n, Maybe<&2, R>, u => f(Fl.Val.ctor{k, Fl.Val.con{a, u}}), _ => None{}) == Vf.val.def_f(Maybe<&2, R>, _ => None{}) : Fl.Val -> Maybe<&2, R>},
-  e3: @+k: List<&2, Word(8n)> -> @+a: Fl.Val -> @+b: Fl.Val -> {Vf.val.mask_f(11n, Maybe<&2, R>, u => f(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, u}}}), _ => None{}) == Vf.val.def_f(Maybe<&2, R>, _ => None{}) : Fl.Val -> Maybe<&2, R>},
+  e0: {Vf.val.sees(Maybe<&2, R>, Vf.val.mask_f(4n, Maybe<&2, R>, f, _ => None{})) == Vf.val.sees(Maybe<&2, R>, Vf.val.def_f(Maybe<&2, R>, _ => None{})) : Fl.Val -> Maybe<&2, R> -> Type},
+  e1: @+k: List<&2, Word(8n)> -> {Vf.val.sees(Maybe<&2, R>, Vf.val.mask_f(12n, Maybe<&2, R>, u => f(Fl.Val.ctor{k, u}), _ => None{})) == Vf.val.sees(Maybe<&2, R>, Vf.val.def_f(Maybe<&2, R>, _ => None{})) : Fl.Val -> Maybe<&2, R> -> Type},
+  e2: @+k: List<&2, Word(8n)> -> @+a: Fl.Val -> {Vf.val.sees(Maybe<&2, R>, Vf.val.mask_f2(11n, 12n, Maybe<&2, R>, u => f(Fl.Val.ctor{k, Fl.Val.con{a, u}}), _ => None{})) == Vf.val.sees(Maybe<&2, R>, Vf.val.def_f(Maybe<&2, R>, _ => None{})) : Fl.Val -> Maybe<&2, R> -> Type},
+  e3: @+k: List<&2, Word(8n)> -> @+a: Fl.Val -> @+b: Fl.Val -> {Vf.val.sees(Maybe<&2, R>, Vf.val.mask_f(11n, Maybe<&2, R>, u => f(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, u}}}), _ => None{})) == Vf.val.sees(Maybe<&2, R>, Vf.val.def_f(Maybe<&2, R>, _ => None{})) : Fl.Val -> Maybe<&2, R> -> Type},
   h1: @+k: List<&2, Word(8n)> -> @+a: Fl.Val -> {Sd.Name.is_eq(k, Sl.Name.leaf()) == False{} : Bool} -> {f(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.nil{}}}) == None{} : Maybe<&2, R>},
   h2: @+k: List<&2, Word(8n)> -> @+a: Fl.Val -> @+b: Fl.Val -> {Sd.Name.is_eq(k, Sl.Name.node()) == False{} : Bool} -> {f(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}) == None{} : Maybe<&2, R>},
   no1: {Is(v, Sl.Name.leaf(), 1n) == False{} : Bool},

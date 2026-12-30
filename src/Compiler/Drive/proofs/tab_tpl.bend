@@ -51,15 +51,19 @@ def TabIs(t: Dr.Tab, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Va
     case Dr.Tab{+es, +m, +n}:
       TabIs.of(D.Ix.list(es, m), D.Ents.are_right(es, m, n), m, n, hole, kd, us, ys, p)
 
+def of.snoc.con(+u: Unit, +a: Cd.Val, +b: Cd.Val,
+  ih: @+v: Cd.Val -> {D.Rho.of(Cd.Val.snoc(b, v)) == D.Rho.snoc(D.Rho.of(b), Some{v}) : D.Rho()}, +v: Cd.Val) ->
+  {D.Rho.of(Cd.Val.snoc(Cd.Val.con{a, b}, v)) == D.Rho.snoc(D.Rho.of(Cd.Val.con{a, b}), Some{v}) : D.Rho()}:
+  Equal.cong(D.Rho(), D.Rho(), q => Con{Some{a}, q}, D.Rho.of(Cd.Val.snoc(b, v)), D.Rho.snoc(D.Rho.of(b), Some{v}), ih(v))
+
 def of.snoc(ys: Cd.Val, +v: Cd.Val) -> {D.Rho.of(Cd.Val.snoc(ys, v)) == D.Rho.snoc(D.Rho.of(ys), Some{v}) : D.Rho()}:
   Cv.val.con.rec(~Unit, ~Type,
     ~(_ => ys => @+v: Cd.Val -> {D.Rho.of(Cd.Val.snoc(ys, v)) == D.Rho.snoc(D.Rho.of(ys), Some{v}) : D.Rho()}),
     ~(_ => _ => @+v: Cd.Val -> {Con{Some{v}, Nil{}} == Con{Some{v}, Nil{}} : D.Rho()}),
     ~(_ => _ => result => result),
-    ~(_ => _ => +v => {==}),
-    ~(_ => +a => +b => ih => +v =>
-      Equal.cong(D.Rho(), D.Rho(), q => Con{Some{a}, q}, D.Rho.of(Cd.Val.snoc(b, v)), D.Rho.snoc(D.Rho.of(b), Some{v}), ih(v))),
-    ~(_ => {==}), Unit{}, ys)(v)
+    ~(+_ => +_ => +v => {==}),
+    ~of.snoc.con,
+    ~(+_ => {==}), Unit{}, ys)(v)
 
 
 def stand.snoc(hole: Bool, +ys: Cd.Val, +v: Cd.Val) -> {Stand(hole, Cd.Val.snoc(ys, v)) == D.Rho.snoc(Stand(hole, ys), Some{v}) : D.Rho()}:
@@ -212,7 +216,7 @@ def ctor.sort(-k: List<&2, Word(8n)>, -as: List<&2, Dr.Sym>, so: Dr.Sort, -t: Dr
     case Dr.Sort.num{_}: {==}
 
 def sort.again.so(nd: Dr.Node, +so: Dr.Sort, +t: Dr.Tab,
-  e: {Dv.node.mask_f(3n, Bool, x => Dr.Sort.is_eq(Dr.Node.sort(x, so, t), Dr.Node.sort(x, Dr.Node.sort(x, so, t), t)), _ => True{}) == Dv.node.def_f(Bool, _ => True{}) : Dr.Node -> Bool}) ->
+  e: {Dv.node.sees(Bool, Dv.node.mask_f(3n, Bool, x => Dr.Sort.is_eq(Dr.Node.sort(x, so, t), Dr.Node.sort(x, Dr.Node.sort(x, so, t), t)), _ => True{})) == Dv.node.sees(Bool, Dv.node.def_f(Bool, _ => True{})) : Dr.Node -> Bool -> Type}) ->
   R.True(Dr.Sort.is_eq(Dr.Node.sort(nd, so, t), Dr.Node.sort(nd, Dr.Node.sort(nd, so, t), t))):
   Dv.node.at.f(3n, Bool, nd, x => Dr.Sort.is_eq(Dr.Node.sort(x, so, t), Dr.Node.sort(x, Dr.Node.sort(x, so, t), t)), _ => True{}, _ => b => R.True(b), _ => {==}, e,
     k => as =>

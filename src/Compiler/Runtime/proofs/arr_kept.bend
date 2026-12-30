@@ -141,13 +141,24 @@ def rep.rec(~C: Data, ~DS: C -> List<&2, A.Blk>, ~P: C -> Sp.Tree -> Sp.Tree -> 
     case Sp.Tree.cell{+zt, +zd, +zk} Sp.Tree.nil{} e0: Empty.absurd(P(c, Sp.Tree.cell{zt, zd, zk}, Sp.Tree.nil{}), e0)
     case Sp.Tree.cell{+zt, +zd, +zk} Sp.Tree.con{+x1, +xs} e0: Empty.absurd(P(c, Sp.Tree.cell{zt, zd, zk}, Sp.Tree.con{x1, xs}), e0)
 
+def rep.valid.con(+ds: List<&2, A.Blk>, +z1: Sp.Tree, +zs: Sp.Tree, +x1: Sp.Tree, +xs: Sp.Tree,
+  ih1: Pure(z1) -> Ke.Valid(x1, ds), ih2: Pure(zs) -> Ke.Valid(xs, ds),
+  p: Pure(Sp.Tree.con{z1, zs})) -> Ke.Valid(Sp.Tree.con{x1, xs}, ds):
+  (p1, p2) = p
+  (ih1(p1), ih2(p2))
+
+def rep.valid.cell(+ds: List<&2, A.Blk>, +zt: Nt.Cell, +zd: Bool, +zk: Sp.Tree, +xt: Nt.Cell, +xd: Bool, +xk: Sp.Tree,
+  a: {zt == xt : Nt.Cell}, b: {zd == xd : Bool}, ih: Pure(zk) -> Ke.Valid(xk, ds),
+  p: Pure(Sp.Tree.cell{zt, zd, zk})) -> Ke.Valid(Sp.Tree.cell{xt, xd, xk}, ds):
+  ih(p)
+
 def rep.valid(+ds: List<&2, A.Blk>, z: Sp.Tree, x: Sp.Tree, p: Pure(z), h: A.Rep(ds, z, x)) -> Ke.Valid(x, ds):
   rep.rec(List<&2, A.Blk>, d => d, d => a => b => Pure(a) -> Ke.Valid(b, d),
     +_ => _ => Unit{},
-    +_ => +_ => +_ => +_ => +_ => ih1 => ih2 => \{Tuple: p1 => p2 => (ih1(p1), ih2(p2)); \{}},
+    rep.valid.con,
     +_ => +zw => +xw => e => p0 => Inl{(%e : {Sp.Wd.is_arr(_) == False{} : Bool}; p0)},
     +d => +zt => +zd => +zk => +xw => h0 => _ => valid.arr(d, zt, zd, zk, xw, arr.of(d, zt, zd, zk, xw, h0)),
-    +_ => +_ => +_ => +_ => +_ => +_ => +_ => _ => _ => ih => p0 => ih(p0),
+    rep.valid.cell,
     ds, z, x, h)(p)
 
 def Wd.at(w: Nt.Wd) -> Nat:
@@ -234,12 +245,25 @@ def rep.sims.arr(c: SimsCtx, +zt: Nt.Cell, +zd: Bool, +zk: Sp.Tree, +xw: Nt.Wd, 
     case SimsCtx{+d0, +e0, +f0, +r0, +i0} h1 g1:
       sims.leaf(u => A.Rep(e0, Sp.Tree.cell{zt, zd, zk}, u), xw, y0, d0, e0, g1, +yw => g2 => arr.sims(d0, e0, f0, r0, i0, zt, zd, zk, xw, yw, arr.of(d0, zt, zd, zk, xw, h1), g2))
 
+def rep.sims.con(+c: SimsCtx, +z1: Sp.Tree, +zs: Sp.Tree, +x1: Sp.Tree, +xs: Sp.Tree,
+  ih1: @y: Sp.Tree -> Pure(z1) -> Ke.Sims(x1, y, SimsCtx.ds(c), SimsCtx.es(c)) -> A.Rep(SimsCtx.es(c), z1, y),
+  ih2: @y: Sp.Tree -> Pure(zs) -> Ke.Sims(xs, y, SimsCtx.ds(c), SimsCtx.es(c)) -> A.Rep(SimsCtx.es(c), zs, y),
+  y0: Sp.Tree, p: Pure(Sp.Tree.con{z1, zs}), g0: Ke.Sims(Sp.Tree.con{x1, xs}, y0, SimsCtx.ds(c), SimsCtx.es(c))) -> A.Rep(SimsCtx.es(c), Sp.Tree.con{z1, zs}, y0):
+  (p1, p2) = p
+  sims.con(u => A.Rep(SimsCtx.es(c), Sp.Tree.con{z1, zs}, u), x1, xs, y0, SimsCtx.ds(c), SimsCtx.es(c), g0, +y1 => +ys => c0 => d0 => (ih1(y1, p1, c0), ih2(ys, p2, d0)))
+
+def rep.sims.cell(+c: SimsCtx, +zt: Nt.Cell, +zd: Bool, +zk: Sp.Tree, +xt: Nt.Cell, +xd: Bool, +xk: Sp.Tree,
+  a: {zt == xt : Nt.Cell}, b: {zd == xd : Bool},
+  ih: @y: Sp.Tree -> Pure(zk) -> Ke.Sims(xk, y, SimsCtx.ds(c), SimsCtx.es(c)) -> A.Rep(SimsCtx.es(c), zk, y),
+  y0: Sp.Tree, p0: Pure(Sp.Tree.cell{zt, zd, zk}), g0: Ke.Sims(Sp.Tree.cell{xt, xd, xk}, y0, SimsCtx.ds(c), SimsCtx.es(c))) -> A.Rep(SimsCtx.es(c), Sp.Tree.cell{zt, zd, zk}, y0):
+  sims.cell(u => A.Rep(SimsCtx.es(c), Sp.Tree.cell{zt, zd, zk}, u), xt, xd, xk, y0, SimsCtx.ds(c), SimsCtx.es(c), g0, +yt => +yd => +yk => i0 => j0 => k0 => (Equal.trans(Nt.Cell, zt, xt, yt, a, i0), (Equal.trans(Bool, zd, xd, yd, b, j0), ih(yk, p0, k0))))
+
 # LAW: what stands for a tree without arrays in it still does after a collection
 def rep.sims(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), z: Sp.Tree, x: Sp.Tree, y: Sp.Tree, p: Pure(z), h: A.Rep(ds, z, x), g: Ke.Sims(x, y, ds, es)) -> A.Rep(es, z, y):
   rep.rec(SimsCtx, c => SimsCtx.ds(c), c => a => b => @y0: Sp.Tree -> Pure(a) -> Ke.Sims(b, y0, SimsCtx.ds(c), SimsCtx.es(c)) -> A.Rep(SimsCtx.es(c), a, y0),
     +c => y0 => _ => g0 => sims.nil(u => A.Rep(SimsCtx.es(c), Sp.Tree.nil{}, u), y0, SimsCtx.ds(c), SimsCtx.es(c), g0, Unit{}),
-    +c => +z1 => +zs => +x1 => +xs => ih1 => ih2 => y0 => \{Tuple: p1 => p2 => g0 => sims.con(u => A.Rep(SimsCtx.es(c), Sp.Tree.con{z1, zs}, u), x1, xs, y0, SimsCtx.ds(c), SimsCtx.es(c), g0, +y1 => +ys => c0 => d0 => (ih1(y1, p1, c0), ih2(ys, p2, d0))); \{}},
+    rep.sims.con,
     +c => +zw => +xw => e => y0 => p0 => g0 => sims.leaf(u => A.Rep(SimsCtx.es(c), Sp.Tree.leaf{zw}, u), xw, y0, SimsCtx.ds(c), SimsCtx.es(c), g0, +yw => g1 => leaf.sims(SimsCtx.ds(c), SimsCtx.es(c), zw, xw, yw, p0, e, g1)),
     +c => +zt => +zd => +zk => +xw => h0 => y0 => _ => g0 => rep.sims.arr(c, zt, zd, zk, xw, h0, y0, g0),
-    +c => +zt => +zd => +zk => +xt => +xd => +xk => a => b => ih => y0 => p0 => g0 => sims.cell(u => A.Rep(SimsCtx.es(c), Sp.Tree.cell{zt, zd, zk}, u), xt, xd, xk, y0, SimsCtx.ds(c), SimsCtx.es(c), g0, +yt => +yd => +yk => i0 => j0 => k0 => (Equal.trans(Nt.Cell, zt, xt, yt, a, i0), (Equal.trans(Bool, zd, xd, yd, b, j0), ih(yk, p0, k0)))),
+    rep.sims.cell,
     SimsCtx{ds, es, f, rd, in}, z, x, h)(y, p, g)

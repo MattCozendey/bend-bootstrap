@@ -175,21 +175,25 @@ def one.term(v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> {one(v) == 1n+own(v) : 
       Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.pap{k, d, vs}), 0n), own(Cd.Val.pap{k, d, vs}), Kt.add.zero(own(Cd.Val.pap{k, d, vs})))
 
 # one more captured value
+def size.snoc.con(+u: Unit, +a: Cd.Val, +b: Cd.Val,
+  ih: @+v: Cd.Val -> Le(D.Held.size(Cd.Val.snoc(b, v)), Nat.add(1n+own(v), D.Held.size(b))), +v: Cd.Val) ->
+  Le(D.Held.size(Cd.Val.snoc(Cd.Val.con{a, b}, v)), Nat.add(1n+own(v), D.Held.size(Cd.Val.con{a, b}))):
+  le.to(1n+Nat.add(own(a), D.Held.size(Cd.Val.snoc(b, v))), 1n+Nat.add(own(a), Nat.add(1n+own(v), D.Held.size(b))), Nat.add(1n+own(v), 1n+Nat.add(own(a), D.Held.size(b))),
+    le.add(own(a), own(a), D.Held.size(Cd.Val.snoc(b, v)), Nat.add(1n+own(v), D.Held.size(b)), le.refl(own(a)), ih(v)),
+    (%Equal.sym(Nat, Nat.add(own(v), 1n+Nat.add(own(a), D.Held.size(b))), 1n+Nat.add(own(v), Nat.add(own(a), D.Held.size(b))), Kt.add.succ(own(v), Nat.add(own(a), D.Held.size(b))))
+        : {1n+Nat.add(own(a), 1n+Nat.add(own(v), D.Held.size(b))) == 1n+_ : Nat};
+      (%Equal.sym(Nat, Nat.add(own(a), 1n+Nat.add(own(v), D.Held.size(b))), 1n+Nat.add(own(a), Nat.add(own(v), D.Held.size(b))), Kt.add.succ(own(a), Nat.add(own(v), D.Held.size(b))))
+          : {1n+_ == 2n+Nat.add(own(v), Nat.add(own(a), D.Held.size(b))) : Nat};
+        Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(a), Nat.add(own(v), D.Held.size(b))), Nat.add(own(v), Nat.add(own(a), D.Held.size(b))), add.swap(own(a), own(v), D.Held.size(b))))))
+
 def size.snoc(ys: Cd.Val, +v: Cd.Val) -> Le(D.Held.size(Cd.Val.snoc(ys, v)), Nat.add(1n+own(v), D.Held.size(ys))):
   Vc.val.con.rec(~Unit, ~Type,
     ~(_ => ys => @+v: Cd.Val -> Le(D.Held.size(Cd.Val.snoc(ys, v)), Nat.add(1n+own(v), D.Held.size(ys)))),
     ~(_ => ys => @+v: Cd.Val -> Le(Nat.add(own(v), 0n), Nat.add(own(v), D.Held.size(ys)))),
     ~(_ => _ => result => result),
-    ~(_ => ys => +v => le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))),
-    ~(_ => +a => +b => ih => +v =>
-      le.to(1n+Nat.add(own(a), D.Held.size(Cd.Val.snoc(b, v))), 1n+Nat.add(own(a), Nat.add(1n+own(v), D.Held.size(b))), Nat.add(1n+own(v), 1n+Nat.add(own(a), D.Held.size(b))),
-        le.add(own(a), own(a), D.Held.size(Cd.Val.snoc(b, v)), Nat.add(1n+own(v), D.Held.size(b)), le.refl(own(a)), ih(v)),
-        (%Equal.sym(Nat, Nat.add(own(v), 1n+Nat.add(own(a), D.Held.size(b))), 1n+Nat.add(own(v), Nat.add(own(a), D.Held.size(b))), Kt.add.succ(own(v), Nat.add(own(a), D.Held.size(b))))
-            : {1n+Nat.add(own(a), 1n+Nat.add(own(v), D.Held.size(b))) == 1n+_ : Nat};
-          (%Equal.sym(Nat, Nat.add(own(a), 1n+Nat.add(own(v), D.Held.size(b))), 1n+Nat.add(own(a), Nat.add(own(v), D.Held.size(b))), Kt.add.succ(own(a), Nat.add(own(v), D.Held.size(b))))
-              : {1n+_ == 2n+Nat.add(own(v), Nat.add(own(a), D.Held.size(b))) : Nat};
-            Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(a), Nat.add(own(v), D.Held.size(b))), Nat.add(own(v), Nat.add(own(a), D.Held.size(b))), add.swap(own(a), own(v), D.Held.size(b))))))),
-    ~(_ => {==}), Unit{}, ys)(v)
+    ~(+_ => +ys => +v => le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))),
+    ~size.snoc.con,
+    ~(+_ => {==}), Unit{}, ys)(v)
 
 
 # The parts of a value

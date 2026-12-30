@@ -99,11 +99,8 @@ def tail_if(m: Maybe<&2, Bool>, -k: Ctx.Name(), -rest: Bad(), h: None_(V.Name.ba
     case None{}:
       no_some(None_(rest), V.Misnamed{False{}, k}, h)
 
-def bad_step(+ns: Ctx.Marks(), +k: Ctx.Name(), +r: Bad()) -> Bad():
-  V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)
-
-def bad_tail_go(x: Tr.RTree, +names: Ctx.Marks(), +rest: Bad(), h: None_(Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_step, names, x, rest))) -> None_(rest):
-  Tr.rfold_back(~Ctx.Marks(), ~Unit, ~Bad(), ~bad_step, ~(_ => _ => r => None_(r)), ~(ns => _ => k => r => y => tail_if(Nm.Trie.get(Bool, k, ns), k, r, y)), names, Unit{}, x, rest, h)
+def bad_tail_go(x: Tr.RTree, +names: Ctx.Marks(), +rest: Bad(), h: None_(Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, names, x, rest))) -> None_(rest):
+  Tr.rfold_back(~Ctx.Marks(), ~Unit, ~Bad(), ~Tr.bad_step, ~(_ => _ => r => None_(r)), ~(ns => _ => k => r => y => tail_if(Nm.Trie.get(Bool, k, ns), k, r, y)), names, Unit{}, x, rest, h)
 
 def bad_tail(t: Bk.Term, +names: Ctx.Marks(), +rest: Bad(), h: None_(V.Term.bad(t, names, rest))) -> None_(rest):
   Tr.with_term(t, u => None_(V.Term.bad(u, names, rest)) -> None_(rest), +u => h0 => bad_tail_go(Tr.rtree(u), names, rest, (%Tr.bad_eq(names, u, rest) : None_(_); h0)))(h)
@@ -116,19 +113,19 @@ def ref_if(b: Bool, +names: Ctx.Marks(), +k: Ctx.Name(), +rest: Bad(), -l: Ctx.N
       hr
 
 # a name with two defs is not in a term with no bad name
-def bad_ref_go(x: Tr.RTree, +names: Ctx.Marks(), +rest: Bad(), +l: Ctx.Names(), +j: Ctx.Name(), +tw: Twice(names, j), +h: None_(Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_step, names, x, rest)), hr: Has(Tr.rfold(~Unit, ~Ctx.Names(), ~R.refs_step, Unit{}, x, l), j)) -> Has(l, j):
+def bad_ref_go(x: Tr.RTree, +names: Ctx.Marks(), +rest: Bad(), +l: Ctx.Names(), +j: Ctx.Name(), +tw: Twice(names, j), +h: None_(Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, names, x, rest)), hr: Has(Tr.rfold(~Unit, ~Ctx.Names(), ~R.refs_step, Unit{}, x, l), j)) -> Has(l, j):
   match x:
     case Tr.RTree.nil{}:
       hr
     case Tr.RTree.ref{+k}:
       ref_if(Sd.Name.is_eq(k, j), names, k, rest, l, j, {==}, tw, h, hr)
     case Tr.RTree.two{+a, +b}:
-      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_step, names, b, rest)
+      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, names, b, rest)
       +lb = Tr.rfold(~Unit, ~Ctx.Names(), ~R.refs_step, Unit{}, b, l)
       bad_ref_go(b, names, rest, l, j, tw, bad_tail_go(a, names, rb, h), bad_ref_go(a, names, rb, lb, j, tw, h, hr))
     case Tr.RTree.tri{+a, +b, +c0}:
-      +rc = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_step, names, c0, rest)
-      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~bad_step, names, b, rc)
+      +rc = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, names, c0, rest)
+      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~Tr.bad_step, names, b, rc)
       +lc = Tr.rfold(~Unit, ~Ctx.Names(), ~R.refs_step, Unit{}, c0, l)
       +lb = Tr.rfold(~Unit, ~Ctx.Names(), ~R.refs_step, Unit{}, b, lc)
       +hb = bad_tail_go(a, names, rb, h)

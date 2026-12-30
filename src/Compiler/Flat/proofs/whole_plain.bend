@@ -411,7 +411,7 @@ def CostIH(p: Nat) -> Type:
 
 def by.open1(+idx: Nat, +near: Bool, c: Cd.Code, +p: Nat, -W: Cd.Code -> Cd.Code, -add: Nat -> Nat,
   hd: {Nat.is_le(Code.depth(c), p) == True{} : Bool}, ih: CostIH(p),
-  e: {Cv.code.mask_f(idx, K.P2(Nat, Nat), u => (C.Code.cost(Cd.Code.whole(W(u)), near), C.Code.cost(W(u), near)), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{})))) == Cv.code.def_f(K.P2(Nat, Nat), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{})))) : Cd.Code -> K.P2(Nat, Nat)},
+  e: {Cv.code.sees(K.P2(Nat, Nat), Cv.code.mask_f(idx, K.P2(Nat, Nat), u => (C.Code.cost(Cd.Code.whole(W(u)), near), C.Code.cost(W(u), near)), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{}))))) == Cv.code.sees(K.P2(Nat, Nat), Cv.code.def_f(K.P2(Nat, Nat), u => (add(C.Code.cost(Cd.Code.whole(u), False{})), add(C.Code.cost(u, False{}))))) : Cd.Code -> K.P2(Nat, Nat) -> Type},
   hit: Cv.Code.HitF(idx, K.P2(Nat, Nat), u => (C.Code.cost(Cd.Code.whole(W(u)), near), C.Code.cost(W(u), near)), u => r => {Nat.is_le(Code.depth(u), p) == True{} : Bool} -> CostIH(p) -> p2.eq(Nat, r))) ->
   {C.Code.cost(Cd.Code.whole(W(c)), near) == C.Code.cost(W(c), near) : Nat}:
   Cv.code.at.f(idx, K.P2(Nat, Nat), c,
@@ -847,12 +847,12 @@ def main.cost.whole(+c: Cd.Code, +x: By.Know, +nw: Nat) -> {By.Main.cost(Cd.Code
   +env = {[x] : List<&2, By.Know>}
   block.bytes.eq(c, env, nw, 2n, bytes.cost.whole(c, 1n, 2n, env, 2n, False{}), bytes.cost.whole(c, 2n, 3n, env, 2n, False{}), bytes.cost.whole(c, 5n, 5n, env, 2n, False{}))
 
-def slim.k0(k: Cv.Code.K0, h0: By.Slim(Cv.Code.K0.code(k))) -> By.Slim(Cd.Code.whole(Cv.Code.K0.code(k))):
+def slim.k0(+u: Unit, +k: Cv.Code.K0, h0: By.Slim(Cv.Code.K0.code(k))) -> By.Slim(Cd.Code.whole(Cv.Code.K0.code(k))):
   k0.nonlit(k, u => By.Slim(Cv.Code.K0.code(u)) -> By.Slim(Cd.Code.whole(Cv.Code.K0.code(u))),
     +_ => _ => {==},
     +u => e => h => (%Equal.sym(Cd.Code, Cd.Code.whole(Cv.Code.K0.code(u)), Cv.Code.K0.code(u), e) : By.Slim(_); h))(h0)
 
-def slim.k1(k: Cv.Code.K1, +d: Cd.Code, ih: By.Slim(d) -> By.Slim(Cd.Code.whole(d)), h0: By.Slim(Cv.Code.K1.code(k, d))) -> By.Slim(Cd.Code.whole(Cv.Code.K1.code(k, d))):
+def slim.k1(+u: Unit, +k: Cv.Code.K1, +d: Cd.Code, ih: By.Slim(d) -> By.Slim(Cd.Code.whole(d)), h0: By.Slim(Cv.Code.K1.code(k, d))) -> By.Slim(Cd.Code.whole(Cv.Code.K1.code(k, d))):
   match k:
     case Cv.CK1.tup{_, _, _}: (%Equal.sym(Bool, By.Code.is_ret(Cd.Code.whole(d)), By.Code.is_ret(d), is_ret.whole(d)) : By.Ok(_); h0)
     case Cv.CK1.pap{_, _, _}: (%Equal.sym(Bool, By.Code.is_ret(Cd.Code.whole(d)), By.Code.is_ret(d), is_ret.whole(d)) : By.Ok(_); h0)
@@ -864,13 +864,13 @@ def slim.k1(k: Cv.Code.K1, +d: Cd.Code, ih: By.Slim(d) -> By.Slim(Cd.Code.whole(
     case Cv.CK1.rfl{_}: ih(h0)
     case Cv.CK1.cut{_}: ih(h0)
 
-def slim.k2(k: Cv.Code.K2, +a: Cd.Code, +b: Cd.Code, iha: By.Slim(a) -> By.Slim(Cd.Code.whole(a)), ihb: By.Slim(b) -> By.Slim(Cd.Code.whole(b)), h0: By.Slim(Cv.Code.K2.code(k, a, b))) -> By.Slim(Cd.Code.whole(Cv.Code.K2.code(k, a, b))):
+def slim.k2(+u: Unit, +k: Cv.Code.K2, +a: Cd.Code, +b: Cd.Code, iha: By.Slim(a) -> By.Slim(Cd.Code.whole(a)), ihb: By.Slim(b) -> By.Slim(Cd.Code.whole(b)), h0: By.Slim(Cv.Code.K2.code(k, a, b))) -> By.Slim(Cd.Code.whole(Cv.Code.K2.code(k, a, b))):
   match k:
     case Cv.CK2.case{_, _, +n}: Cv.p3_map(By.Ok(Nat.is_lt(n, 16n)), By.Slim(a), By.Slim(b), By.Ok(Nat.is_lt(n, 16n)), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), z => z, iha, ihb, h0)
     case Cv.CK2.mat{_, _}: Cv.p2_map(By.Slim(a), By.Slim(b), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), iha, ihb, h0)
     case Cv.CK2.more{_}: Cv.p2_map(By.Slim(a), By.Slim(b), By.Slim(Cd.Code.whole(a)), By.Slim(Cd.Code.whole(b)), iha, ihb, h0)
 
-def slim.blk(k: Cv.Code.Blk, +fn: Cd.Code, +d: Cd.Code, ihf: By.Slim(fn) -> By.Slim(Cd.Code.whole(fn)), ihd: By.Slim(d) -> By.Slim(Cd.Code.whole(d)), h0: By.Slim(Cv.Code.Blk.code(k, fn, d))) -> By.Slim(Cd.Code.whole(Cv.Code.Blk.code(k, fn, d))):
+def slim.blk(+u: Unit, +k: Cv.Code.Blk, +fn: Cd.Code, +d: Cd.Code, ihf: By.Slim(fn) -> By.Slim(Cd.Code.whole(fn)), ihd: By.Slim(d) -> By.Slim(Cd.Code.whole(d)), h0: By.Slim(Cv.Code.Blk.code(k, fn, d))) -> By.Slim(Cd.Code.whole(Cv.Code.Blk.code(k, fn, d))):
   match k:
     case Cv.CBlk.push{_}:
       ((a, b), (e, g)) = h0
@@ -884,8 +884,4 @@ def slim.blk(k: Cv.Code.Blk, +fn: Cd.Code, +d: Cd.Code, ihf: By.Slim(fn) -> By.S
 
 def slim.whole(c: Cd.Code, h: By.Slim(c)) -> By.Slim(Cd.Code.whole(c)):
   Cv.code.shape_ind(~Unit, ~(_ => u => By.Slim(u) -> By.Slim(Cd.Code.whole(u))),
-    ~(_ => k => h0 => slim.k0(k, h0)),
-    ~(_ => k => d => ih => h0 => slim.k1(k, d, ih, h0)),
-    ~(_ => k => a => b => iha => ihb => h0 => slim.k2(k, a, b, iha, ihb, h0)),
-    ~(_ => k => fn => d => ihf => ihd => h0 => slim.blk(k, fn, d, ihf, ihd, h0)),
-    c, Unit{})(h)
+    ~slim.k0, ~slim.k1, ~slim.k2, ~slim.blk, c, Unit{})(h)
