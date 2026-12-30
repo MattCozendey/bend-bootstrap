@@ -15,6 +15,7 @@ import ../../Machine/proofs/host/low.bend as Lo
 import ../../../shared/word.bend as Wo
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
+import ./buffers.bend as Bf
 import ./rel.bend as Re
 import ./decode.bend as De
 import ./state.bend as St
@@ -46,52 +47,22 @@ def Block(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U3
 # -------------------------------
 
 def Same3(+m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
-  {Mm.Buffers.at(m2, 3) == Mm.Buffers.at(m, 3) : Maybe<&2, Mm.Buffer>}
+  Bf.Same(m, m2, 3)
 
 def same3.read(+m: Mm.Buffers, +m2: Mm.Buffers, +i: U32, same: Same3(m, m2)) ->
   {Me.Read(m2, 3, i) == Me.Read(m, 3, i) : Maybe<&2, U32>}:
-  Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, d => Maybe.bind(&2, Mm.Buffer, U32, d, c => Me.Read.of(c, i)),
-    Mm.Buffers.at(m2, 3), Mm.Buffers.at(m, 3), same)
-
-def same3.write.made(+m: Mm.Buffers, +b: U32, +j: U32, +v: U32, +m2: Mm.Buffers, +d: Mm.Buffer,
-  +hne: {U32.is_eq(3, b) == False{} : Bool},
-  hm: K.P2({Me.Has(d, j) == True{} : Bool}, {W.Written(m, b, j, v, d) == m2 : Mm.Buffers})) -> Same3(m, m2):
-  (_, em) = hm
-  %em : Same3(m, _)
-  W.with.other(m, b, Mm.Buffer.with_word(d, j, Me.Word.of(v)), 3, hne)
-
-def same3.write.of(a: Maybe<&2, Mm.Buffer>, +m: Mm.Buffers, +b: U32, +j: U32, +v: U32, +m2: Mm.Buffers,
-  +hne: {U32.is_eq(3, b) == False{} : Bool},
-  w: {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, a, d => Me.Write.of(m, b, j, v, d)) == Some{m2} : Maybe<&2, Mm.Buffers>}) -> Same3(m, m2):
-  match a:
-    case None{}:
-      K.none.some(Mm.Buffers, Same3(m, m2), m2, w)
-    case Some{+d}:
-      same3.write.made(m, b, j, v, m2, d, hne, W.made(Me.Has(d, j), W.Written(m, b, j, v, d), m2, w))
+  Bf.read(m, m2, i, 3, same)
 
 def same3.write(+m: Mm.Buffers, +b: U32, +j: U32, +v: U32, +m2: Mm.Buffers,
   w: {Me.Write(m, b, j, v) == Some{m2} : Maybe<&2, Mm.Buffers>}, +hne: {U32.is_eq(3, b) == False{} : Bool}) -> Same3(m, m2):
-  same3.write.of(Mm.Buffers.at(m, b), m, b, j, v, m2, hne, w)
-
-def same3.put.of(+m: Mm.Buffers, +b: U32, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers,
-  +hne: {U32.is_eq(3, b) == False{} : Bool}, f: W.First(m, b, j, l0, h0, m2)) -> Same3(m, m2):
-  (+c, f1) = f
-  (w1, w2) = f1
-  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(c, 3), Mm.Buffers.at(m, 3),
-    same3.write(c, b, U32.add(j, 1), h0, m2, w2, hne), same3.write(m, b, j, l0, c, w1, hne))
+  Bf.write(m, b, j, v, m2, 3, w, hne)
 
 def same3.put(+m: Mm.Buffers, +b: U32, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers,
   p: W.Put(m, b, j, l0, h0, m2), +hne: {U32.is_eq(3, b) == False{} : Bool}) -> Same3(m, m2):
-  same3.put.of(m, b, j, l0, h0, m2, hne, W.first(m, b, j, l0, h0, m2, p))
+  Bf.put(m, b, j, l0, h0, m2, 3, p, hne)
 
 def same3.low(vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, l: Lo.Lows(vs, m, m2)) -> Same3(m, m2):
-  match vs l:
-    case Nil{} e:
-      %e : Same3(m, _)
-      {==}
-    case Con{Lo.Low{+i, +x}, rest} Tuple{+m1, Tuple{_, Tuple{w, more}}}:
-      Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3),
-        same3.low(rest, m1, m2, more), same3.write(m, 0, i, x, m1, w, {==}))
+  Bf.low(vs, m, m2, 3, {==}, l)
 
 def code.same3(ws: List<&2, U32>, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +same: Same3(m, m2), h: De.Code(ws, m, pc)) -> De.Code(ws, m2, pc):
   match ws h:

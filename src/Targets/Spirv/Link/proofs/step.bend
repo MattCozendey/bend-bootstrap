@@ -126,6 +126,19 @@ def Inv(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
         K.P2(St.Words(vs, n, m, 0, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)),
           Fr.Calls(cs, n, top, m)))))
 
+def Inv5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers) -> Data:
+  K.P2(Inv(n, top, two, s, vs, cs, bank, m), Ov.Reads(m, 0, 5, 0))
+
+def inv.calm(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers,
+  hi: Inv(n, top, two, s, vs, cs, bank, m)) -> Aw.Calm(m, two):
+  (calm, _) = hi
+  calm
+
+def inv.room(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers,
+  hi: Inv(n, top, two, s, vs, cs, bank, m)) -> Fr.Room(m, top):
+  (_, (hr, _)) = hi
+  hr
+
 # LAW: Lows (plus Calm on m2) preserves Inv
 def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(ws, m, m2),

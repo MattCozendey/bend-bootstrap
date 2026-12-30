@@ -28,6 +28,7 @@ import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ./buffers.bend as Bf
 import ./rel.bend as Re
 import ./decode.bend as De
 import ./state.bend as St
@@ -177,8 +178,8 @@ def same125.trans(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
   a: Same125(m, m1), b: Same125(m1, m2)) -> Same125(m, m2):
   (s1_1, (s2_1, r5_1)) = a
   (s1_2, (s2_2, r5_2)) = b
-  (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 1), Mm.Buffers.at(m1, 1), Mm.Buffers.at(m, 1), s1_2, s1_1),
-   (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 2), Mm.Buffers.at(m1, 2), Mm.Buffers.at(m, 2), s2_2, s2_1),
+  (Bf.trans(1, m2, m1, m, s1_2, s1_1),
+   (Bf.trans(2, m2, m1, m, s2_2, s2_1),
     Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, 5), Me.Read(m1, 0, 5), Me.Read(m, 0, 5), r5_2, r5_1)))
 
 def same125.low(+vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers,
@@ -881,11 +882,6 @@ def alt.ge6(+sp: Nat, +top: Nat, +bank: Bool) -> Li.Le(6n, Fr.Alt(sp, top, bank)
   %Equal.sym(Nat, Fr.Alt(sp, top, bank), Fr.Fp(sp, top, Bool.not(bank)), hswap) : Li.Le(6n, _)
   Li.le([Fr.Fp(sp, top, Bool.not(bank))], [Li.Two{Li.E.k{64n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, Bool.not(bank)), Unit{}), {==})
 
-def inv.room(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +m: Mm.Buffers, hi: Sp.Inv(n, top, two, s, vs, cs, bank, m)) -> Fr.Room(m, top):
-  (_, (hr, _)) = hi
-  hr
-
 def inv.swap(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +m: Mm.Buffers, hi: Sp.Inv(n, top, two, s, vs, cs, bank, m),
   hacc: St.Words(vs2, n, m, 0, Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank))) ->
@@ -1095,7 +1091,7 @@ def inv.enter.call(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
   +sp = List.length(&2, Fr.Saved, cs)
   +two = U32.from_nat(Nat.double(top))
   +hsp1 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{16n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{16n}, (hsp, Unit{}), {==})
-  +hr = inv.room(n, top, two, s, vs, cs, bank, m, hi)
+  +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
   inv.enter.call.of(n, top, s, vs, acc_vs, cs, bank, pc, m, m2, p, hsp, hacc, hr, hwords,
     Wr.inv.call.push(n, top, two, s, vs, cs, bank, pc, m, m2, p, hsp1, hgs, hvs, hi))
 

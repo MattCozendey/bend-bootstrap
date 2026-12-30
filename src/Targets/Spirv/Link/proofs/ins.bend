@@ -1,13 +1,10 @@
 import Base
 import ../../../shared/outcome.bend as Oc
-import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
-import ../../../../Book/impl.bend as Bk
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/program.bend as Rp
@@ -22,11 +19,10 @@ import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
+import ./buffers.bend as Bf
 import ./rel.bend as Re
-import ./state.bend as St0
 import ./frames.bend as Fr
 import ./block.bend as Bl
-import ./step.bend as Sp
 import ./nums.bend as Ln
 import ./host_step.bend as Hs
 import ./exp.bend as Ex
@@ -262,7 +258,7 @@ def open_all_true.from_is(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>,
 
 def same3.trans(+m0: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
   s12: Bl.Same3(m1, m2), s01: Bl.Same3(m0, m1)) -> Bl.Same3(m0, m2):
-  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m0, 3), s12, s01)
+  Bf.trans(3, m2, m1, m0, s12, s01)
 
 def steps.add2(+k1: Nat, +k2: Nat, +k3: Nat, +c: Md.Cfg, +most: U32) ->
   {Md.Steps(Nat.add(Nat.add(k1, k2), k3), c, most) == Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most) : Md.Cfg}:
