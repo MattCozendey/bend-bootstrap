@@ -80,12 +80,8 @@ def Sound(+n: Nums, w: Nt.Wd) -> Data:
       Label(n, k)
     case Nt.Wd.lab{+k}:
       Label(n, k)
-    case Nt.Wd.fun{+f}:
-      Place(n, f)
-    case Nt.Wd.exp{+f}:
-      Place(n, f)
-    case Nt.Wd.hdr{+m, +f}:
-      K.P2({N.fits(18n, m) == True{} : Bool}, Place(n, f))
+    case Nt.Wd.hdr{+m, _}:
+      {N.fits(18n, m) == True{} : Bool}
     # bytes of the host are not a word that a code makes, and neither is the memory of arrays
     case Nt.Wd.raw{_}:
       Empty

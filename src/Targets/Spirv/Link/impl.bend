@@ -179,6 +179,7 @@ def Label.of(+k: List<&2, Word(8n)>, ls: Lb.Labels) -> U32:
 def Found(x: Maybe<&2, U32>) -> U32:
   Maybe.default(&2, U32, x, 0)
 
+# the word w. A function that the program does not have gets 0: a run that comes to it is wrong
 def Word32.number(w: Cd.Word32, ps: Pl.Places, ls: Lb.Labels) -> U32:
   match w:
     case Cd.Word32.k{x}:
@@ -211,23 +212,6 @@ def Bodies.top(bs: List<&2, Cd.Body>, m: Nat) -> Nat:
     case Con{Cd.Body{_, k, _, _}, rest}:
       Bodies.top(rest, Nat.max(k, m))
 
-# whether a function that one of the words names has no place: no program of the compiler has one
-def Words.lack(ws: List<&2, Cd.Word32>, +ps: Pl.Places) -> Bool:
-  match ws:
-    case Nil{}:
-      False{}
-    case Con{Cd.Word32.fn{f}, rest}:
-      Ct.Or.then(Maybe.is_none(&2, Nat, Pl.Places.slot(ps, Fn.key(f))), u => Words.lack(rest, ps))
-    case Con{_, rest}:
-      Words.lack(rest, ps)
-
-def Bodies.lack(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> Bool:
-  match bs:
-    case Nil{}:
-      False{}
-    case Con{Cd.Body{_, _, _, ws}, rest}:
-      Ct.Or.then(Words.lack(ws, ps), u => Bodies.lack(rest, ps))
-
 # the most calls that have not returned at once, and the one that turn makes
 def Depth() -> U32:
   16
@@ -258,9 +242,8 @@ def Bodies.code.placed(m: Maybe<&2, Pl.Places>, +bs: List<&2, Cd.Body>, n: U32) 
     case None{}:
       None{}
     case Some{+ps}:
-      Ct.If(~Maybe<&2, List<&2, U32>>, Bodies.lack(bs, ps), u => None{}, u =>
-        +ls = Labels.of(bs, Lb.Labels.none())
-        Bodies.code.if(Labels.fit(ls), bs, ps, ls, n))
+      +ls = Labels.of(bs, Lb.Labels.none())
+      Bodies.code.if(Labels.fit(ls), bs, ps, ls, n)
 
 def Bodies.code(+bs: List<&2, Cd.Body>, n: U32) -> Maybe<&2, List<&2, U32>>:
   Bodies.code.placed(Bodies.unique(bs, Pl.Places.none()), bs, n)

@@ -506,8 +506,7 @@ def whole.arr.shape(+n: Re.Nums, +a: Nat, +s: Nat, +k0: Nat, +u: Bool, +lo: U32,
 
 def whole.hdr.fits(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)) -> {N.fits(18n, m) == True{} : Bool}:
   (hw1, _) = hw
-  (_, hd) = hw1
-  (hm, _) = hd
+  (_, hm) = hw1
   hm
 
 def whole.hdr.shape(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, +hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)) ->

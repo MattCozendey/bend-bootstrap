@@ -43,6 +43,22 @@ A scan of 9,689 runtime definitions on 2026-12-30 found these. They are leads: r
 - `Demand` reads the rest of the file again for each definition: O(n^2) in the size of a file. This is also the wrong-reach bug.
 - `Targets/Wasm/Link` `Changes.sets` and `Changes.cuts`, `label` `Names.sets` and `Names.cuts`, and `Delta.put.bodies` and `Delta.drop.bodies` are pairs that differ in one function only.
 
+### A small test at run time can hold up thousands of lines of proof
+
+The SPIR-V batch linker tested that each function that the code names exists (`Bodies.lack`, 15 lines), and refused the program otherwise. The law `program.plain` says that a small book has a program, so somebody had to prove that the test never refuses one. That proof was 7,600 lines: `Flat/proofs/refs.bend`, `select_refs.bend`, a part of `Spirv/Build/proofs/plain_code.bend`, and more. WASM never had the test. The run proof does not need it: a run that comes to a function that is not there is `wrong` in the source as well. The test is gone, no law changed, and the link does one scan less.
+
+So for each test, fallback, cap or second path in `impl.bend`, ask: which law needs it? What has to be proven because it is there? If the other target lives without it, it can go.
+
+The incremental SPIR-V linker keeps its own test (`Slots.lack`). A clean block that names a missing function is not written again when that function appears, so the test is needed there. It would not be, if each name that the code uses had a slot, as in WASM.
+
+### One walk, proven again for each property
+
+`Flat/proofs` goes over the same two walks again for each property. The walk of `Naive` (`Nv.*.out`, `Nv.*.code`) is done by `calm`, `slim`, `few_terms`, `few_naive` and the `weight_*` files. The walk of `Code.flat` is done by `good`, `names`, `few_code`, `room` and `bytes`. Each has the same lemmas under the same names (`ops.code`, `enter`, `trim`, `wait`, `lam.code`, `prj.out`, `mat.out`). The fix is one induction with the property P as a parameter, and a record that says how P goes through each constructor. Look for the same pattern in `Naive`, `Select`, `Drive`, `Recode` and `Runtime`.
+
+### An edit costs as much as the book
+
+Measured with 6 small edits of a book of 1,000 definitions: the server spends about 430 million instructions to take an edit in, and about 19 million to compile it. The cause is `Kept.move` in `Incremental/Engine/core.bend`. It calls `Fx.Links.question` (`Compiler/Facts/impl.bend`), which walks all definitions of the book to find which are reached, and in what order. It has to be O(edit): keep the reach and the order between edits, and visit only the links that changed.
+
 ### What makes a proof check explode
 
 The checker (`term_compare` in `bend.ts`) compares two terms as they are written. If they differ, it unfolds all of it, also the branches of a match that is stuck. So:
@@ -80,10 +96,10 @@ Do not inline the pass-throughs everywhere. That removes 2,535 lines but adds 20
 
 | # | Move | Why | Status |
 | --- | --- | --- | --- |
-| 1 | Inline the defs that only pass their parameters on (914 counted, 133 of them in `Incremental/Engine/impl.bend`) | no concept of their own | in progress |
-| 2 | **One incremental engine.** Make WASM an instance of `Engine/core.bend`, as SPIR-V is | `Engine/impl.bend` (829 lines) restates the core. The pinned `Engine/spec.bend` needs only `Engine`, `Compiled`, `open`, `load`, `edit`, `compile` | next |
+| 1 | Inline the defs that only pass their parameters on (914 counted, 133 of them in `Incremental/Engine/impl.bend`) | no concept of their own | done where the text gets smaller |
+| 2 | **One incremental engine.** Make WASM an instance of `Engine/core.bend`, as SPIR-V is | `Engine/impl.bend` (829 lines) restates the core. The pinned `Engine/spec.bend` needs only `Engine`, `Compiled`, `open`, `load`, `edit`, `compile` | done |
 | 3 | Prove the incremental law once over a backend contract | 74 of 88 engine proof files name WASM. SPIR-V then gets the law too | open |
-| 4 | **One SPIR-V linker:** the batch link is a step from the empty one | `Spirv/Link/impl.bend` and `Link/edit.bend` are two linkers | open |
+| 4 | **One SPIR-V linker:** the batch link is a step from the empty one | `Spirv/Link/impl.bend` and `Link/edit.bend` are two linkers. Saves about 1,500 lines, not more | open |
 | 5 | Containers to Shared: `Compiler/Names` (hash trie), `Compiler/Levels` (random-access list), the byte buffer of `Front/Emit/pack.bend` | generic, and used far outside the compiler. Names occur in pinned specs, so only their paths change | open |
 | 6 | Split `Compiler/Drive`: loop finder first (no proof names it), then code equality and hashes, then the memo table | about 1,100 foreign lines of 6,447 | open |
 | 7 | One drive loop: `Drive.run` and `Drive.fast` as instances of one def | `Drive.run` never runs, and each change is made twice | open |
@@ -180,6 +196,11 @@ Do not inline the pass-throughs everywhere. That removes 2,535 lines but adds 20
 ### The size target
 
 The owner wants at least 50% below main: about 415,000 lines, so 265,000 more than at `8a410416`. The leads above add up to roughly 25,000 to 35,000 (a rough sum of guesses). They are worth doing, but they do not reach the target. Most of the text is in 57,492 proof defs.
+
+Today: 668,615 lines of Bend against 829,057 on main, which is 19.4% less. Two measured facts on what is left:
+
+- Definitions with the same shape, up to names and constants, can give back at most 25,786 lines (3.8%). So the rest has to come from concepts that go, not from text that repeats.
+- The incremental part of the SPIR-V linker is small (about 1,700 lines with its proofs). The other 55,000 lines are the simulation: the machine code does what the Native instruction does.
 
 ## Scope and limits
 

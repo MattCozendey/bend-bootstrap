@@ -116,25 +116,6 @@ def and.i(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -
     case False{}:
       h
 
-def and.map(a: Bool, -b: Bool, +c: Bool, -d: Bool,
-  h: {Bool.and(a, b) == True{} : Bool},
-  f: {a == True{} : Bool} -> {c == True{} : Bool},
-  g: {b == True{} : Bool} -> {d == True{} : Bool}) -> {Bool.and(c, d) == True{} : Bool}:
-  match a:
-    case True{}:
-      and.i(c, d, f({==}), g(h))
-    case False{}:
-      ff({Bool.and(c, d) == True{} : Bool}, h)
-
-def and.map.r(a: Bool, -b: Bool, -c: Bool,
-  h: {Bool.and(a, b) == True{} : Bool},
-  g: {b == True{} : Bool} -> {c == True{} : Bool}) -> {Bool.and(a, c) == True{} : Bool}:
-  match a:
-    case True{}:
-      g(h)
-    case False{}:
-      h
-
 def and.t(a: Bool) -> {Bool.and(a, True{}) == a : Bool}:
   match a:
     case True{}:

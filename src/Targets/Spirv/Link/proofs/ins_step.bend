@@ -340,24 +340,6 @@ def locals.app.i(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +top: Nat,
     case Nil{} _: hy
     case Con{Cd.Body{_, _, _, _}, rest} Tuple{h0, hr}: (h0, locals.app.i(rest, ys, top, hr, hy))
 
-def places.app.l(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +n: Re.Nums,
-  h: Ln.BodiesPlaces(List.append(&2, Cd.Body, xs, ys), n)) -> Ln.BodiesPlaces(xs, n):
-  match xs h:
-    case Nil{} _: Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{h0, hr}: (h0, places.app.l(rest, ys, n, hr))
-
-def places.app.r(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +n: Re.Nums,
-  h: Ln.BodiesPlaces(List.append(&2, Cd.Body, xs, ys), n)) -> Ln.BodiesPlaces(ys, n):
-  match xs h:
-    case Nil{} h0: h0
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{_, hr}: places.app.r(rest, ys, n, hr)
-
-def places.app.i(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +n: Re.Nums,
-  hx: Ln.BodiesPlaces(xs, n), hy: Ln.BodiesPlaces(ys, n)) -> Ln.BodiesPlaces(List.append(&2, Cd.Body, xs, ys), n):
-  match xs hx:
-    case Nil{} _: hy
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{h0, hr}: (h0, places.app.i(rest, ys, n, hr, hy))
-
 def labels.app.l(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +n: Re.Nums,
   h: Ln.BodiesLabels(List.append(&2, Cd.Body, xs, ys), n)) -> Ln.BodiesLabels(xs, n):
   match xs h:
@@ -402,9 +384,8 @@ def FunProps(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nu
   K.P2({Nat.is_lt(arity, Nt.Fun.limit()) == True{} : Bool},
     K.P2({Nt.Ins.is_valid(body, arity, all_fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
       K.P2(Li.Le(Ex.Out.top(Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})), top),
-        K.P2(Ln.WordsPlaces(ws, n),
-          K.P2(Ln.WordsLabels(ws, n),
-            Ly.BodyIn(n, m, b))))))
+        K.P2(Ln.WordsLabels(ws, n),
+          Ly.BodyIn(n, m, b)))))
 
 def Body.top(b: Cd.Body) -> Nat:
   match b:
@@ -441,18 +422,6 @@ def bodies.locals.tail(b: Cd.Body, +rest: List<&2, Cd.Body>, +top: Nat,
     case Cd.Body{_, _, _, _} Tuple{_, hr}:
       hr
 
-def bodies.places.head(b: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums,
-  h: Ln.BodiesPlaces(Con{b, rest}, n)) -> Ln.WordsPlaces(Ly.Body.ws(b), n):
-  match b h:
-    case Cd.Body{_, _, _, _} Tuple{h0, _}:
-      h0
-
-def bodies.places.tail(b: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums,
-  h: Ln.BodiesPlaces(Con{b, rest}, n)) -> Ln.BodiesPlaces(rest, n):
-  match b h:
-    case Cd.Body{_, _, _, _} Tuple{_, hr}:
-      hr
-
 def bodies.labels.head(b: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums,
   h: Ln.BodiesLabels(Con{b, rest}, n)) -> Ln.WordsLabels(Ly.Body.ws(b), n):
   match b h:
@@ -471,7 +440,6 @@ def fun.find.props.if(hit: Bool, +g: Nt.Fn, +m0: Nat, +c0: Nt.Ins, +rest: List<&
   ehit: {Nt.Fn.is_eq(g, f) == hit : Bool},
   +hv0: {Nat.is_lt(m0, Nt.Fun.limit()) && Nt.Ins.is_valid(c0, m0, all_fs, ds, Nt.Fn.depth(g, ds)) == True{} : Bool},
   +hl0: Li.Le(Body.top(Cd.Fun.body(Nt.Fun{g, m0, c0})), top),
-  +hp0: Ln.WordsPlaces(Ly.Body.ws(Cd.Fun.body(Nt.Fun{g, m0, c0})), n),
   +hlab0: Ln.WordsLabels(Ly.Body.ws(Cd.Fun.body(Nt.Fun{g, m0, c0})), n),
   +hbi0: Ly.BodyIn(n, m, Cd.Fun.body(Nt.Fun{g, m0, c0})),
   hfind: {Nt.Fun.find.if(hit, Nt.Fun{g, m0, c0}, u => Nt.Fun.find(rest, f)) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>},
@@ -497,7 +465,7 @@ def fun.find.props.if(hit: Bool, +g: Nt.Fn, +m0: Nat, +c0: Nt.Ins, +rest: List<&
         (%egf : FunProps(all_fs, ds, top, n, m, _, arity, body);
          %em : FunProps(all_fs, ds, top, n, m, g, _, body);
          %ec : FunProps(all_fs, ds, top, n, m, g, m0, _);
-         (hlt, (hvi, (hl1, (hp0, (hlab0, hbi0)))))))
+         (hlt, (hvi, (hl1, (hlab0, hbi0))))))
     case False{} _ hr:
       rec(hr)
 
@@ -505,31 +473,28 @@ def fun.find.props(gs: List<&2, Nt.Fun>, +all_fs: List<&2, Nt.Fun>, +ds: List<&2
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
   +hv: {Nt.Fun.all_valid(gs, all_fs, ds) == True{} : Bool},
   +hl: Pk.BodiesLocalsLe(FunsBodies(gs), top),
-  +hp: Ln.BodiesPlaces(FunsBodies(gs), n),
   +hlab: Ln.BodiesLabels(FunsBodies(gs), n),
   +hbi: Ly.BodiesIn(FunsBodies(gs), n, m),
   hfind: {Nt.Fun.find(gs, f) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>}) ->
   K.P2({f0 == f : Nt.Fn}, FunProps(all_fs, ds, top, n, m, f, arity, body)):
-  match gs hv hl hp hlab hbi hfind:
-    case Nil{} _ _ _ _ _ hf:
+  match gs hv hl hlab hbi hfind:
+    case Nil{} _ _ _ _ hf:
       K.none.some(Nt.Fun, K.P2({f0 == f : Nt.Fn}, FunProps(all_fs, ds, top, n, m, f, arity, body)), Nt.Fun{f0, arity, body}, hf)
-    case Con{Nt.Fun{+g, +m0, +c0}, +rest} +hv0 +hl0 +hp0 +hlab0 Tuple{hbi0, hbi_r} hf:
+    case Con{Nt.Fun{+g, +m0, +c0}, +rest} +hv0 +hl0 +hlab0 Tuple{hbi0, hbi_r} hf:
       +b0 = Cd.Fun.body(Nt.Fun{g, m0, c0})
       +hv_head = K.and.l(Nat.is_lt(m0, Nt.Fun.limit()) && Nt.Ins.is_valid(c0, m0, all_fs, ds, Nt.Fn.depth(g, ds)), Nt.Fun.all_valid(rest, all_fs, ds), hv0)
       +hv_rest = K.and.r(Nat.is_lt(m0, Nt.Fun.limit()) && Nt.Ins.is_valid(c0, m0, all_fs, ds, Nt.Fn.depth(g, ds)), Nt.Fun.all_valid(rest, all_fs, ds), hv0)
       fun.find.props.if(Nt.Fn.is_eq(g, f), g, m0, c0, rest, all_fs, ds, top, n, m, f, f0, arity, body, {==},
         hv_head,
         bodies.locals.head(b0, FunsBodies(rest), top, hl0),
-        bodies.places.head(b0, FunsBodies(rest), n, hp0),
         bodies.labels.head(b0, FunsBodies(rest), n, hlab0),
         hbi0, hf,
         hr => fun.find.props(rest, all_fs, ds, top, n, m, f, f0, arity, body, hv_rest,
           bodies.locals.tail(b0, FunsBodies(rest), top, hl0),
-          bodies.places.tail(b0, FunsBodies(rest), n, hp0),
           bodies.labels.tail(b0, FunsBodies(rest), n, hlab0),
           hbi_r, hr))
 
-# Word32Ok / RefWordsOk / InstrWordsOk from WordsPlaces + WordsLabels
+# Word32Ok / RefWordsOk / InstrWordsOk from WordsLabels
 # -------------------------------------------------------------------
 
 def Word32Ok(w: Cd.Word32, +n: Re.Nums) -> Data:
@@ -540,8 +505,8 @@ def Word32Ok(w: Cd.Word32, +n: Re.Nums) -> Data:
       Re.Label(n, k)
     case Cd.Word32.high{k, _}:
       Re.Label(n, k)
-    case Cd.Word32.fn{f}:
-      Re.Place(n, f)
+    case Cd.Word32.fn{_}:
+      Unit
 
 def WordsOk(ws: List<&2, Cd.Word32>, +n: Re.Nums) -> Data:
   match ws:
@@ -550,19 +515,18 @@ def WordsOk(ws: List<&2, Cd.Word32>, +n: Re.Nums) -> Data:
     case Con{w, rest}:
       K.P2(Word32Ok(w, n), WordsOk(rest, n))
 
-def words_ok.of(ws: List<&2, Cd.Word32>, +n: Re.Nums,
-  hp: Ln.WordsPlaces(ws, n), hl: Ln.WordsLabels(ws, n)) -> WordsOk(ws, n):
-  match ws hp hl:
-    case Nil{} _ _:
+def words_ok.of(ws: List<&2, Cd.Word32>, +n: Re.Nums, hl: Ln.WordsLabels(ws, n)) -> WordsOk(ws, n):
+  match ws hl:
+    case Nil{} _:
       Unit{}
-    case Con{Cd.Word32.k{_}, rest} hp0 hl0:
-      (Unit{}, words_ok.of(rest, n, hp0, hl0))
-    case Con{Cd.Word32.label{_}, rest} hp0 Tuple{hl1, hl_r}:
-      (hl1, words_ok.of(rest, n, hp0, hl_r))
-    case Con{Cd.Word32.high{_, _}, rest} hp0 Tuple{hl1, hl_r}:
-      (hl1, words_ok.of(rest, n, hp0, hl_r))
-    case Con{Cd.Word32.fn{_}, rest} Tuple{hp1, hp_r} hl0:
-      (hp1, words_ok.of(rest, n, hp_r, hl0))
+    case Con{Cd.Word32.k{_}, rest} hl0:
+      (Unit{}, words_ok.of(rest, n, hl0))
+    case Con{Cd.Word32.label{_}, rest} Tuple{hl1, hl_r}:
+      (hl1, words_ok.of(rest, n, hl_r))
+    case Con{Cd.Word32.high{_, _}, rest} Tuple{hl1, hl_r}:
+      (hl1, words_ok.of(rest, n, hl_r))
+    case Con{Cd.Word32.fn{_}, rest} hl0:
+      (Unit{}, words_ok.of(rest, n, hl0))
 
 def words_ok.rev.go.of(+w: Cd.Word32, +rest: List<&2, Cd.Word32>, +ys: List<&2, Cd.Word32>, +n: Re.Nums,
   h: K.P2(WordsOk(rest, n), WordsOk(Con{w, ys}, n))) -> K.P2(WordsOk(Con{w, rest}, n), WordsOk(ys, n)):
@@ -645,12 +609,11 @@ def instrs_words.ok(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
       instrs_words.ok.step(o, x, y, e, d, rest, at, a2, ks, n, hd, hins_r, words_ok.rev.go(mw, ks, n, hks2))
 
 def body.instr_words_ok(+o: Cd.Out, +f: Nt.Fn, +arity: Nat, +n: Re.Nums,
-  hp: Ln.WordsPlaces(Ly.Body.ws(Cd.Out.body(o, f, arity)), n),
   hl: Ln.WordsLabels(Ly.Body.ws(Cd.Out.body(o, f, arity)), n)) ->
   InstrWordsOk(Ex.Out.xs(o), n):
-  match o hp hl:
-    case Cd.Out{+cnt, _, +xs} hp0 hl0:
-      +all_ws = words_ok.of(Con{Cd.Word32.k{U32.from_nat(arity)}, Cd.Instrs.words(xs, U32.shln(cnt, 2n), Nil{})}, n, hp0, hl0)
+  match o hl:
+    case Cd.Out{+cnt, _, +xs} hl0:
+      +all_ws = words_ok.of(Con{Cd.Word32.k{U32.from_nat(arity)}, Cd.Instrs.words(xs, U32.shln(cnt, 2n), Nil{})}, n, hl0)
       +hws = K.p2.snd(Unit, WordsOk(Cd.Instrs.words(xs, U32.shln(cnt, 2n), Nil{}), n), all_ws)
       K.p2.fst(InstrWordsOk(xs, n), WordsOk(Nil{}, n), instrs_words.ok(xs, U32.shln(cnt, 2n), Nil{}, n, hws))
 
@@ -980,16 +943,15 @@ def prog_env.lookup.of(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
   hp: K.P2({f0 == f : Nt.Fn}, FunProps(all_fs, ds, top, n, m, f, arity, body))) ->
   K.P2({f0 == f : Nt.Fn}, ProgBody(all_fs, ds, top, n, m, f, arity, body)):
-  (ef0, (hlt, (hvi, (hl1, (hwp, (hwl, hbi0)))))) = hp
+  (ef0, (hlt, (hvi, (hl1, (hwl, hbi0))))) = hp
   +out = Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})
-  +hiw = body.instr_words_ok(out, f, arity, n, hwp, hwl)
+  +hiw = body.instr_words_ok(out, f, arity, n, hwl)
   prog_env.lookup.done(all_fs, ds, top, n, m, f, f0, arity, body, ef0, hlt, hvi, hl1, hiw,
     body_in.unpack(out, f, arity, n, m, count_ok.ins_code(body, arity, Cd.Out{0, arity, Nil{}}, {==}), hbi0))
 
 def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +hval: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
   +hloc: Pk.BodiesLocalsLe(Ls.Source.bodies(c), top),
-  +hpl: Ln.BodiesPlaces(Ls.Source.bodies(c), n),
   +hlab: Ln.BodiesLabels(Ls.Source.bodies(c), n),
   +hbi: Ly.BodiesIn(Ls.Source.bodies(c), n, m),
   sp: Sigma<&2, &2, List<&2, Cd.Body>, a => Sigma<&2, &2, List<&2, Cd.Body>, b =>
@@ -997,47 +959,41 @@ def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.
       {FunsBodies(Ic.Program.funs(c)) == List.append(&2, Cd.Body, b, a) : List<&2, Cd.Body>})>>) ->
   K.P2({Nt.Fun.all_valid(Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(Ic.Program.funs(c)), top),
-      K.P2(Ln.BodiesPlaces(FunsBodies(Ic.Program.funs(c)), n),
-        K.P2(Ln.BodiesLabels(FunsBodies(Ic.Program.funs(c)), n),
-          Ly.BodiesIn(FunsBodies(Ic.Program.funs(c)), n, m))))):
+      K.P2(Ln.BodiesLabels(FunsBodies(Ic.Program.funs(c)), n),
+        Ly.BodiesIn(FunsBodies(Ic.Program.funs(c)), n, m)))):
   (+a, (+b, (+esrc, +efun))) = sp
   +hloc_ab : Pk.BodiesLocalsLe(List.append(&2, Cd.Body, a, b), top) = (%esrc : Pk.BodiesLocalsLe(_, top); hloc)
-  +hpl_ab : Ln.BodiesPlaces(List.append(&2, Cd.Body, a, b), n) = (%esrc : Ln.BodiesPlaces(_, n); hpl)
   +hlab_ab : Ln.BodiesLabels(List.append(&2, Cd.Body, a, b), n) = (%esrc : Ln.BodiesLabels(_, n); hlab)
   +hbi_ab : Ly.BodiesIn(List.append(&2, Cd.Body, a, b), n, m) = (%esrc : Ly.BodiesIn(_, n, m); hbi)
   +hval_f = prog.valid.funs(c, ds, hval)
   (hval_f,
     ((%Equal.sym(List<&2, Cd.Body>, FunsBodies(Ic.Program.funs(c)), List.append(&2, Cd.Body, b, a), efun) : Pk.BodiesLocalsLe(_, top);
       locals.app.i(b, a, top, locals.app.r(a, b, top, hloc_ab), locals.app.l(a, b, top, hloc_ab))),
-     ((%Equal.sym(List<&2, Cd.Body>, FunsBodies(Ic.Program.funs(c)), List.append(&2, Cd.Body, b, a), efun) : Ln.BodiesPlaces(_, n);
-       places.app.i(b, a, n, places.app.r(a, b, n, hpl_ab), places.app.l(a, b, n, hpl_ab))),
       ((%Equal.sym(List<&2, Cd.Body>, FunsBodies(Ic.Program.funs(c)), List.append(&2, Cd.Body, b, a), efun) : Ln.BodiesLabels(_, n);
         labels.app.i(b, a, n, labels.app.r(a, b, n, hlab_ab), labels.app.l(a, b, n, hlab_ab))),
        (%Equal.sym(List<&2, Cd.Body>, FunsBodies(Ic.Program.funs(c)), List.append(&2, Cd.Body, b, a), efun) : Ly.BodiesIn(_, n, m);
-        bin.app.i(b, a, n, m, bin.app.r(a, b, n, m, hbi_ab), bin.app.l(a, b, n, m, hbi_ab)))))))
+        bin.app.i(b, a, n, m, bin.app.r(a, b, n, m, hbi_ab), bin.app.l(a, b, n, m, hbi_ab))))))
 
 def prog_env.funs_props(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers,
   henv: Ic.ProgEnv(c, ds, top, ps, ls, m)) ->
   K.P2({Nt.Fun.all_valid(Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(Ic.Program.funs(c)), top),
-      K.P2(Ln.BodiesPlaces(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}),
-        K.P2(Ln.BodiesLabels(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}),
-          Ly.BodiesIn(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}, m))))):
-  (hval, (_, (_, (hloc, (hpl, (_, (hlab, (_, hbi)))))))) = henv
-  prog_env.funs_props.of(c, ds, top, Re.Nums{ps, ls}, m, hval, hloc, hpl, hlab, hbi, source.bodies.split(c))
+      K.P2(Ln.BodiesLabels(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}),
+        Ly.BodiesIn(FunsBodies(Ic.Program.funs(c)), Re.Nums{ps, ls}, m)))):
+  (hval, (_, (_, (hloc, (_, (hlab, (_, hbi))))))) = henv
+  prog_env.funs_props.of(c, ds, top, Re.Nums{ps, ls}, m, hval, hloc, hlab, hbi, source.bodies.split(c))
 
 def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
   hfind: {Nt.Fun.find(fs, f) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>},
   hfp: K.P2({Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(fs), top),
-      K.P2(Ln.BodiesPlaces(FunsBodies(fs), n),
-        K.P2(Ln.BodiesLabels(FunsBodies(fs), n),
-          Ly.BodiesIn(FunsBodies(fs), n, m)))))) ->
+      K.P2(Ln.BodiesLabels(FunsBodies(fs), n),
+        Ly.BodiesIn(FunsBodies(fs), n, m))))) ->
   K.P2({f0 == f : Nt.Fn}, ProgBody(fs, ds, top, n, m, f, arity, body)):
-  (hv, (hloc, (hpl, (hlab, hbi)))) = hfp
+  (hv, (hloc, (hlab, hbi))) = hfp
   prog_env.lookup.of(fs, ds, top, n, m, f, f0, arity, body,
-    fun.find.props(fs, fs, ds, top, n, m, f, f0, arity, body, hv, hloc, hpl, hlab, hbi, hfind))
+    fun.find.props(fs, fs, ds, top, n, m, f, f0, arity, body, hv, hloc, hlab, hbi, hfind))
 
 def prog_env.lookup(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
@@ -1051,9 +1007,8 @@ def prog_env.any_takes.of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, 
   ha: {Nt.Fun.any_takes(fs, k) == True{} : Bool},
   hfp: K.P2({Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(fs), top),
-      K.P2(Ln.BodiesPlaces(FunsBodies(fs), n),
-        K.P2(Ln.BodiesLabels(FunsBodies(fs), n),
-          Ly.BodiesIn(FunsBodies(fs), n, m)))))) ->
+      K.P2(Ln.BodiesLabels(FunsBodies(fs), n),
+        Ly.BodiesIn(FunsBodies(fs), n, m))))) ->
   K.P2({Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, Li.Le(k, top)):
   (hv, (hloc, _)) = hfp
   fun.any_takes.bound(fs, fs, ds, top, k, hv, hloc, ha)
@@ -1115,7 +1070,7 @@ def wd.is_const.ok(w: Nt.Wd, +n: Re.Nums,
     case Nt.Wd.fun{_} _ Tuple{hpl, _}: ({==}, hpl)
     case Nt.Wd.exp{_} _ Tuple{hpl, _}: ({==}, hpl)
     case Nt.Wd.none{} _ _: ({==}, Unit{})
-    case Nt.Wd.hdr{+m, _} hc Tuple{hpl, _}: ({==}, (cell.limit.fits18(m, hc), hpl))
+    case Nt.Wd.hdr{+m, _} hc _: ({==}, cell.limit.fits18(m, hc))
     case Nt.Wd.fwd{+a} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, hc), Unit{})
     case Nt.Wd.adr{+a} hc _: (op.fit.some(Nt.Nat.fits(a), Nt.Wd.adr{a}, hc), Unit{})
     case Nt.Wd.num{+m} hc _: (op.fit.some(Nt.Nat.fits(m), Nt.Wd.num{m}, hc), Unit{})

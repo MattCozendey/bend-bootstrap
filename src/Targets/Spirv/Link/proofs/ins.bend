@@ -640,7 +640,7 @@ def env_ok.bools(+ev: Env) -> Ln.Bools(Ex.Nums.ls(Env.n(ev))):
   Ln.bools.ok(Env.ls(ev))
 
 def prog_env.inj(+ev: Env, +m: Mm.Buffers, henv: Env.pe(ev, m)) -> Ln.Inj(Ex.Nums.ls(Env.n(ev))):
-  (_, (_, (_, (_, (_, (hlok, _)))))) = henv
+  (_, (_, (_, (_, (hlok, _))))) = henv
   hlok
 
 def env_ok.inj(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m, d)) -> Ln.Inj(Ex.Nums.ls(Env.n(ev))):

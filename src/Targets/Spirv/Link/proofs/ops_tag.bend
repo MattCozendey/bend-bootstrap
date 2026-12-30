@@ -780,8 +780,7 @@ def o.size.hdr(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U3
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
   Ob.CalcOk(Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
   (tv39, tv40) = irx
-  (_, tv41) = tv39
-  (hm18, _) = tv41
+  (_, hm18) = tv39
   (_, exh) = tv40
   +yhi = Wo.High(k, Cd.Ptr.flags(d, u, 0n))
   +erl : {Me.Pick(U32.and(yhi, 15), U32.and(yhi, 15), O.Right(Wo.High.hdr(m), 13n)) == U.U(m) : U32} =

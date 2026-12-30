@@ -36,11 +36,10 @@ def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: L
     K.P2(Li.Le(8n, top),
       K.P2({N.fits(24n, top) == True{} : Bool},
         K.P2(Pk.BodiesLocalsLe(bs, top),
-          K.P2(Ln.BodiesPlaces(bs, n),
             K.P2(Ln.LabelsOk(ls),
               K.P2(Ln.BodiesLabels(bs, n),
                 K.P2(Ln.DistinctKeys(bs),
-                  Ly.BodiesIn(bs, n, m)))))))))
+                  Ly.BodiesIn(bs, n, m))))))))
 
 def StateInv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
   +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,

@@ -1221,12 +1221,6 @@ def term.live_ind(
 # Derived Bool / Maybe / type-former eliminators on Bk.Term
 # ---------------------------------------------------------
 
-def term.at(+idx: Nat, t: Bk.Term, -pr: Bk.Term -> Bool, -G: Bk.Term -> Type,
-  +h: {pr(t) == True{} : Bool},
-  e: {term.mask_f(idx, Bool, pr, _ => False{}) == term.def_f(Bool, _ => False{}) : Bk.Term -> Bool},
-  hit: Term.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(t):
-  term.at.f(idx, Bool, t, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
-
 def term.at.type.b(t: Bk.Term, -pr: Bk.Term -> Bool, -G: Bk.Term -> Type,
   +h: {pr(t) == True{} : Bool},
   e: {term.mask_type(Bool, pr, _ => False{}) == term.def_f(Bool, _ => False{}) : Bk.Term -> Bool},

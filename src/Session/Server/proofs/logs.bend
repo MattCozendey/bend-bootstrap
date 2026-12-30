@@ -51,10 +51,6 @@ def with.last(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.last
     case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def with.calm(+st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, e: {En.Last.changes(la) == Co.Picked.empty() : Co.Picked}) -> Calm(En.Engine.with(st, la)):
-  %Equal.sym(Co.Last<Ob.Obj, Lk.Linked>, En.Engine.last(En.Engine.with(st, la)), la, with.last(st, la)) : {En.Last.changes(_) == Co.Picked.empty() : Co.Picked}
-  e
-
 def try.is(+st: En.Engine) -> {Co.Engine.try(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st) == En.Engine.try(st) : La.Tried()}:
   {==}
 

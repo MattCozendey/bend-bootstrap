@@ -1443,24 +1443,6 @@ def FunsRtOkAt(+lim: Nat, fs: List<&2, Nt.Fun>) -> Bool:
     case Nil{}: True{}
     case Con{f, rest}: BodyRtOkAt(lim, Cd.Fun.body(f)) && FunsRtOkAt(lim, rest)
 
-def RefRtOk(+lim: Nat, r: Cd.Ref) -> Bool:
-  match r:
-    case Cd.Ref.const{lo, hi}: W32RtOkAt(lim, lo) && W32RtOkAt(lim, hi)
-    case _: True{}
-
-def InstrRtOk(+lim: Nat, i: Cd.Instr) -> Bool:
-  match i:
-    case Cd.Instr{_, x, y, _, d}: RefRtOk(lim, x) && (RefRtOk(lim, y) && W32RtOkAt(lim, d))
-
-def InstrsRtOk(+lim: Nat, xs: List<&2, Cd.Instr>) -> Bool:
-  match xs:
-    case Nil{}: True{}
-    case Con{i, rest}: InstrRtOk(lim, i) && InstrsRtOk(lim, rest)
-
-def OutRtOk(lim: Nat, o: Cd.Out) -> Bool:
-  match o:
-    case Cd.Out{_, _, xs}: InstrsRtOk(lim, xs)
-
 def w32.rt_ok.of(+lim: Nat, w: Cd.Word32, h: AllW32(w, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit))) -> {W32RtOkAt(lim, w) == True{} : Bool}:
   match w h:
     case Cd.Word32.k{_} _: {==}
@@ -1468,46 +1450,14 @@ def w32.rt_ok.of(+lim: Nat, w: Cd.Word32, h: AllW32(w, (f => {RtFnAt(lim, f) == 
     case Cd.Word32.label{_} _: {==}
     case Cd.Word32.high{_, _} _: {==}
 
-def w32.rt_ok.to(+lim: Nat, w: Cd.Word32, h: {W32RtOkAt(lim, w) == True{} : Bool}) -> AllW32(w, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit)):
-  match w h:
-    case Cd.Word32.k{_} _: Unit{}
-    case Cd.Word32.fn{_} hf: hf
-    case Cd.Word32.label{_} _: Unit{}
-    case Cd.Word32.high{_, _} _: Unit{}
-
 def ws.rt_ok.of(+lim: Nat, ws: List<&2, Cd.Word32>, h: AllWs(ws, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit))) -> {WsRtOkAt(lim, ws) == True{} : Bool}:
   match ws h:
     case Nil{} _: {==}
     case Con{+w, +rest} Tuple{hw, hr}: K.and.i(W32RtOkAt(lim, w), WsRtOkAt(lim, rest), w32.rt_ok.of(lim, w, hw), ws.rt_ok.of(lim, rest, hr))
 
-def ref.rt_ok.to(+lim: Nat, r: Cd.Ref, h: {RefRtOk(lim, r) == True{} : Bool}) -> AllRef(r, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit)):
-  match r h:
-    case Cd.Ref.const{+lo, +hi} +hr: (w32.rt_ok.to(lim, lo, K.and.l(W32RtOkAt(lim, lo), W32RtOkAt(lim, hi), hr)), w32.rt_ok.to(lim, hi, K.and.r(W32RtOkAt(lim, lo), W32RtOkAt(lim, hi), hr)))
-    case Cd.Ref.local{_} _: Unit{}
-    case Cd.Ref.cell{_, _} _: Unit{}
-    case Cd.Ref.reg{_} _: Unit{}
-    case Cd.Ref.any{} _: Unit{}
-
-def instrs.rt_ok.to(+lim: Nat, xs: List<&2, Cd.Instr>, h: {InstrsRtOk(lim, xs) == True{} : Bool}) -> AllInstrs(xs, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit)):
-  match xs h:
-    case Nil{} _: Unit{}
-    case Con{Cd.Instr{_, +x, +y, _, +d}, +rest} +h0:
-      +hi = K.and.l(InstrRtOk(lim, Cd.Instr{Ma.Op.go{}, x, y, 0, d}), InstrsRtOk(lim, rest), h0)
-      +hyd = K.and.r(RefRtOk(lim, x), RefRtOk(lim, y) && W32RtOkAt(lim, d), hi)
-      ((ref.rt_ok.to(lim, x, K.and.l(RefRtOk(lim, x), RefRtOk(lim, y) && W32RtOkAt(lim, d), hi)),
-        (ref.rt_ok.to(lim, y, K.and.l(RefRtOk(lim, y), W32RtOkAt(lim, d), hyd)), w32.rt_ok.to(lim, d, K.and.r(RefRtOk(lim, y), W32RtOkAt(lim, d), hyd)))),
-       instrs.rt_ok.to(lim, rest, K.and.r(InstrRtOk(lim, Cd.Instr{Ma.Op.go{}, x, y, 0, d}), InstrsRtOk(lim, rest), h0)))
-
-def out.rt_ok.to(+lim: Nat, o: Cd.Out, h: {OutRtOk(lim, o) == True{} : Bool}) -> AllOut(o, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit)):
-  match o h:
-    case Cd.Out{_, _, +xs} hxs: instrs.rt_ok.to(lim, xs, hxs)
-
 def body.rt_ok.of(+lim: Nat, b: Cd.Body, h: AllBody(b, (f => {RtFnAt(lim, f) == True{} : Bool}), (_ => Unit))) -> {BodyRtOkAt(lim, b) == True{} : Bool}:
   match b h:
     case Cd.Body{_, _, _, +ws} hws: ws.rt_ok.of(lim, ws, hws)
-
-def out.body.rt_ok(+lim: Nat, +o: Cd.Out, +f: Nt.Fn, +k: Nat, ho: {OutRtOk(lim, o) == True{} : Bool}) -> {BodyRtOkAt(lim, Cd.Out.body(o, f, k)) == True{} : Bool}:
-  body.rt_ok.of(lim, Cd.Out.body(o, f, k), out.body.all(o, f, k, (fn => {RtFnAt(lim, fn) == True{} : Bool}), (_ => Unit), out.rt_ok.to(lim, o, ho)))
 
 def WdRtOk(lim: Nat, w: Nt.Wd) -> Bool:
   match w:
@@ -1679,5 +1629,3 @@ def funs.rt_ok.from(+lim: Nat, fs: List<&2, Nt.Fun>, +h: {FunsAstRtOk(lim, fs) =
 
 def rt.ok.status.ast(+y: Rt.Layout) -> {FunsAstRtOk(128n, Rt.Runtime.funs.of(y)) == True{} : Bool}: {==}
 def rt.ok.status(+y: Rt.Layout) -> {FunsRtOkAt(128n, Rt.Runtime.funs.of(y)) == True{} : Bool}: funs.rt_ok.from(128n, Rt.Runtime.funs.of(y), rt.ok.status.ast(y))
-def rt.ok.full.ast(+y: Rt.Layout) -> {FunsAstRtOk(129n, Rt.Runtime.funs.of(y)) == True{} : Bool}: {==}
-def rt.ok.full(+y: Rt.Layout) -> {FunsRtOkAt(129n, Rt.Runtime.funs.of(y)) == True{} : Bool}: funs.rt_ok.from(129n, Rt.Runtime.funs.of(y), rt.ok.full.ast(y))

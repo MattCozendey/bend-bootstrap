@@ -38,11 +38,6 @@ def and.then.i(a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Ct.And.then(a,
     case True{}: g
     case False{}: h
 
-def or.then.eq(a: Bool, -b: Bool) -> {Ct.Or.then(a, u => b) == Bool.or(a, b) : Bool}:
-  match a:
-    case True{}: {==}
-    case False{}: {==}
-
 def or.r(a: Bool, -b: Bool, h: True(b)) -> True(Bool.or(a, b)):
   match a:
     case True{}:
