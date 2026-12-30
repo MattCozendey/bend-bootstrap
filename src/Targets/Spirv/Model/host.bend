@@ -216,10 +216,10 @@ def Spirv.restore(f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d
         ok, f, m, groups, order, rounds, grows, i, rs, saved)
 
 def Spirv.slice(+a: Nat, +n: Nat, +b: Mm.Buffer) -> Maybe<&2, T.Bytes()>:
-  limit = Nat.min(Nat.mul(4n, U32.to_nat(Mm.Buffer.size(b))), 1n+U32.to_nat(4294967295))
+  +end = Nat.add(a, n)
   +skip = Nat.mod(a, 4n)
   +size = Nat.add(n, skip)
-  Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(Nat.add(a, n), limit),
+  Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(end, Nat.mul(4n, U32.to_nat(Mm.Buffer.size(b)))) && S.Spirv.input.fits(Nat.sub(end, 1n)),
     _ => Some{List.drop(&2, Word(8n), List.take(&2, Word(8n),
       S.Spirv.bytes(Nat.div(3n+size, 4n), U32.from_nat(Nat.div(a, 4n)), b), size), skip)},
     _ => None{})(Unit{})
