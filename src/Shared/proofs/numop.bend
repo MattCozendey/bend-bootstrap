@@ -5,6 +5,7 @@
 # as the low half of 64 (half.bend).
 
 import Base
+import ../ctrl.bend as Ct
 import ../shared.bend as Sd
 import ../num/int.bend as In
 import ./kit.bend as K
@@ -476,7 +477,7 @@ def nge(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_ge(a, 
       nge(p, q, h)
 
 def amount.step(+n: Nat, +v: Nat, h: {Nat.is_lt(v, n) == True{} : Bool}) -> {In.Int.mod_width.step(n, v) == v : Nat}:
-  %Equal.sym(Bool, Nat.is_ge(v, n), False{}, nge(v, n, h)) : {Bool.pick(Nat, _, Nat.sub(v, n), v) == v : Nat}
+  %Equal.sym(Bool, Nat.is_ge(v, n), False{}, nge(v, n, h)) : {Ct.If(~Nat, _, u => Nat.sub(v, n), u => v) == v : Nat}
   {==}
 
 def amount.go(m: Nat, w: Word(m), +n: Nat, +h: {Nat.is_lt(N.to(m, w), n) == True{} : Bool}) -> {In.Int.mod_width.go(n, m, w) == N.to(m, w) : Nat}:

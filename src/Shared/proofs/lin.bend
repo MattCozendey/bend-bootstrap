@@ -65,15 +65,10 @@ def twice(n: Nat) -> {Nat.add(n, n) == Nat.double(n) : Nat}:
     case 0n: {==}
     case 1n++p: (%Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {1n+_ == 2n+Nat.double(p) : Nat}; Equal.cong(Nat, Nat, k => 2n+k, Nat.add(p, p), Nat.double(p), twice(p)))
 
-def pred(n: Nat) -> Nat:
-  match n:
-    case 0n: 0n
-    case 1n+p: p
-
 def cancel(c: Nat, +x: Nat, +y: Nat, e: {Nat.add(x, c) == Nat.add(y, c) : Nat}) -> {x == y : Nat}:
   match c:
     case 0n: (%K.add.zero(x) : {_ == y : Nat}; %K.add.zero(y) : {Nat.add(x, 0n) == _ : Nat}; e)
-    case 1n++p: cancel(p, x, y, Equal.cong(Nat, Nat, n => pred(n), 1n+Nat.add(x, p), 1n+Nat.add(y, p), (%K.add.succ(x, p) : {_ == 1n+Nat.add(y, p) : Nat}; %K.add.succ(y, p) : {Nat.add(x, 1n+p) == _ : Nat}; e)))
+    case 1n++p: cancel(p, x, y, Equal.cong(Nat, Nat, n => K.pred(n), 1n+Nat.add(x, p), 1n+Nat.add(y, p), (%K.add.succ(x, p) : {_ == 1n+Nat.add(y, p) : Nat}; %K.add.succ(y, p) : {Nat.add(x, 1n+p) == _ : Nat}; e)))
 
 # Inequalities, with their difference
 # -----------------------------------
@@ -92,19 +87,15 @@ def d.of(a: Nat, b: Nat, h: Le(a, b)) -> D(a, b):
     case 1n++p 0n: K.ff(D(1n+p, 0n), h)
 
 def le.zero(b: Nat) -> Le(0n, b):
-  match b:
-    case 0n: {==}
-    case 1n+_: {==}
+  K.le.of_zero(b)
 
 def le.add(a: Nat, +d: Nat) -> Le(a, Nat.add(a, d)):
-  match a:
-    case 0n: le.zero(d)
-    case 1n+p: le.add(p, d)
+  K.le.add(a, d)
 
 def le.of(+a: Nat, -b: Nat, h: D(a, b)) -> Le(a, b):
   (+d, e) = h
   %e : Le(a, _)
-  le.add(a, d)
+  K.le.add(a, d)
 
 def le.eq(a: Nat, b: Nat, h: Le(a, b), g: Le(b, a)) -> {a == b : Nat}:
   match a b:
@@ -504,55 +495,63 @@ def Terms.less(a: Terms, b: Terms) -> Bool:
   match a b:
     case Terms{c, cs} Terms{d, ds}: Bool.and(Nat.is_le(c, d), vle(cs, ds))
 
-def terms.less.d(a: Terms, b: Terms, +xs: List<&2, Nat>, h: {Terms.less(a, b) == True{} : Bool}) -> D(Val(a, xs), Val(b, xs)):
+def terms.less(a: Terms, b: Terms, +xs: List<&2, Nat>, h: {Terms.less(a, b) == True{} : Bool}) -> Le(Val(a, xs), Val(b, xs)):
   match a b:
     case Terms{+c, +cs} Terms{+d, +ds}:
       +g = {h : {Bool.and(Nat.is_le(c, d), vle(cs, ds)) == True{} : Bool}}
-      d.add(c, d, dot(cs, xs), dot(ds, xs), d.of(c, d, K.and.l(Nat.is_le(c, d), vle(cs, ds), g)), dot.le(cs, ds, xs, K.and.r(Nat.is_le(c, d), vle(cs, ds), g)))
-
-def terms.less(+a: Terms, +b: Terms, +xs: List<&2, Nat>, h: {Terms.less(a, b) == True{} : Bool}) -> Le(Val(a, xs), Val(b, xs)):
-  le.of(Val(a, xs), Val(b, xs), terms.less.d(a, b, xs, h))
+      le.of(Nat.add(c, dot(cs, xs)), Nat.add(d, dot(ds, xs)),
+        d.add(c, d, dot(cs, xs), dot(ds, xs), d.of(c, d, K.and.l(Nat.is_le(c, d), vle(cs, ds), g)), dot.le(cs, ds, xs, K.and.r(Nat.is_le(c, d), vle(cs, ds), g))))
 
 type Two is Data:
   Two{l: E, r: E}
 
-def Lefts(hs: List<&2, Two>) -> E:
-  match hs:
-    case Nil{}: E.k{0n}
-    case Con{Two{l, _}, rest}: E.a{l, Lefts(rest)}
+def E.ex(e: E) -> Ex:
+  match e:
+    case E.v{i}: Ex.v{i}
+    case E.k{n}: Ex.k{n}
+    case E.a{x, y}: Ex.add{E.ex(x), E.ex(y)}
+    case E.d{x}: Ex.mul{2n, E.ex(x)}
 
-def Rights(hs: List<&2, Two>) -> E:
+def ev.ex(e: E, +xs: List<&2, Nat>) -> {ev(E.ex(e), xs) == Ev(e, xs) : Nat}:
+  match e:
+    case E.v{_}: {==}
+    case E.k{_}: {==}
+    case E.a{+x, +y}:
+      %ev.ex(x, xs) : {Nat.add(ev(E.ex(x), xs), ev(E.ex(y), xs)) == Nat.add(_, Ev(y, xs)) : Nat}
+      %ev.ex(y, xs) : {Nat.add(ev(E.ex(x), xs), ev(E.ex(y), xs)) == Nat.add(ev(E.ex(x), xs), _) : Nat}
+      {==}
+    case E.d{+x}:
+      +v = ev(E.ex(x), xs)
+      %Equal.sym(Nat, Nat.add(v, 0n), v, K.add.zero(v)) : {Nat.add(v, _) == Nat.double(Ev(x, xs)) : Nat}
+      %ev.ex(x, xs) : {Nat.add(v, v) == Nat.double(_) : Nat}
+      twice(v)
+
+def Two.hy(hs: List<&2, Two>) -> List<&2, Hy>:
   match hs:
-    case Nil{}: E.k{0n}
-    case Con{Two{_, r}, rest}: E.a{r, Rights(rest)}
+    case Nil{}: Nil{}
+    case Con{Two{l, r}, rest}: Con{Hy{1n, E.ex(l), E.ex(r)}, Two.hy(rest)}
 
 def Given(hs: List<&2, Two>, +xs: List<&2, Nat>) -> Data:
   match hs:
     case Nil{}: Unit
     case Con{Two{l, r}, rest}: K.P2(Le(Ev(l, xs), Ev(r, xs)), Given(rest, xs))
 
-def given(hs: List<&2, Two>, +xs: List<&2, Nat>, h: Given(hs, xs)) -> D(Ev(Lefts(hs), xs), Ev(Rights(hs), xs)):
+def given.hy(hs: List<&2, Two>, +xs: List<&2, Nat>, h: Given(hs, xs)) -> Hys(Two.hy(hs), xs):
   match hs:
-    case Nil{}: (0n, {==})
+    case Nil{}: {==}
     case Con{Two{+l, +r}, +rest}:
       (h1, h2) = h
-      d.add(Ev(l, xs), Ev(r, xs), Ev(Lefts(rest), xs), Ev(Rights(rest), xs), d.of(Ev(l, xs), Ev(r, xs), h1), given(rest, xs, h2))
+      ((%Equal.sym(Nat, ev(E.ex(l), xs), Ev(l, xs), ev.ex(l, xs)) : Le(_, ev(E.ex(r), xs));
+        %Equal.sym(Nat, ev(E.ex(r), xs), Ev(r, xs), ev.ex(r, xs)) : Le(Ev(l, xs), _); h1),
+       given.hy(rest, xs, h2))
 
 def Sound(+hs: List<&2, Two>, +a: E, +b: E) -> Bool:
-  Terms.less(Norm(E.a{Rights(hs), a}), Norm(E.a{Lefts(hs), b}))
-
-def norm.le.d(+a: E, +b: E, +xs: List<&2, Nat>, h: {Terms.less(Norm(a), Norm(b)) == True{} : Bool}) -> D(Ev(a, xs), Ev(b, xs)):
-  %ev.e(a, xs) : D(_, Ev(b, xs))
-  %ev.e(b, xs) : D(Val(Norm(a), xs), _)
-  terms.less.d(Norm(a), Norm(b), xs, h)
+  ok(Two.hy(hs), E.ex(a), E.ex(b))
 
 def le(+xs: List<&2, Nat>, +hs: List<&2, Two>, +a: E, +b: E, h: Given(hs, xs), c: {Sound(hs, a, b) == True{} : Bool}) -> Le(Ev(a, xs), Ev(b, xs)):
-  +R = Ev(Rights(hs), xs)
-  +L = Ev(Lefts(hs), xs)
-  +x = Ev(a, xs)
-  +y = Ev(b, xs)
-  +d1 = {(%K.add.comm(R, x) : D(_, Nat.add(y, L)); %K.add.comm(L, y) : D(Nat.add(R, x), _); norm.le.d(E.a{Rights(hs), a}, E.a{Lefts(hs), b}, xs, c)) : D(Nat.add(x, R), Nat.add(y, L))}
-  le.of(x, y, d.cancel(x, y, R, d.trans(Nat.add(x, R), Nat.add(y, L), Nat.add(y, R), d1, d.add(y, y, L, R, (0n, K.add.zero(y)), given(hs, xs, h)))))
+  %ev.ex(a, xs) : Le(_, Ev(b, xs))
+  %ev.ex(b, xs) : Le(ev(E.ex(a), xs), _)
+  lin(xs, Two.hy(hs), E.ex(a), E.ex(b), c, given.hy(hs, xs, h))
 
 def Equals(hs: List<&2, Two>, +xs: List<&2, Nat>) -> Data:
   match hs:

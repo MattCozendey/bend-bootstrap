@@ -23,6 +23,23 @@ def len.snoc(-A: Data, xs: List<&2, A>, +x: A) ->
     case Con{_, +r}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, A, List.append(&2, A, r, [x])), 1n+List.length(&2, A, r), len.snoc(A, r, x))
 
+def append.len(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
+  {List.length(&2, A, List.append(&2, A, xs, ys)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, ys)) : Nat}:
+  K.len.app(A, xs, ys)
+
+def snoc.len(-A: Data, xs: List<&2, A>, +x: A) ->
+  {List.length(&2, A, List.append(&2, A, xs, [x])) == 1n+List.length(&2, A, xs) : Nat}:
+  len.snoc(A, xs, x)
+
+def rev.go.len(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) ->
+  {List.length(&2, A, List.reverse.go(&2, A, xs, ys)) == Nat.add(List.length(&2, A, xs), List.length(&2, A, ys)) : Nat}:
+  K.rev.len(A, xs, ys)
+
+def rev.len(-A: Data, +xs: List<&2, A>) ->
+  {List.length(&2, A, List.reverse(&2, A, xs)) == List.length(&2, A, xs) : Nat}:
+  Equal.trans(Nat, List.length(&2, A, List.reverse.go(&2, A, xs, Nil{})), Nat.add(List.length(&2, A, xs), 0n), List.length(&2, A, xs),
+    K.rev.len(A, xs, Nil{}), K.add.zero(List.length(&2, A, xs)))
+
 def get.app.at(-A: Data, pre: List<&2, A>, +d: A, +rest: List<&2, A>) ->
   {List.get(&2, A, List.append(&2, A, pre, Con{d, rest}), List.length(&2, A, pre)) == Some{d} : Maybe<&2, A>}:
   match pre:

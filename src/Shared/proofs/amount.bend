@@ -5,6 +5,7 @@
 # uses the low 5. The sign of a 64-bit word is that of its high 32-bit half.
 
 import Base
+import ../ctrl.bend as Ct
 import ../shared.bend as Sd
 import ../num/int.bend as In
 import ./kit.bend as K
@@ -77,7 +78,7 @@ def ge.add(n: Nat, +v: Nat) -> {Nat.is_ge(Nat.add(n, v), n) == True{} : Bool}:
       ge.add(p, v)
 
 def step.hi(+n: Nat, +v: Nat) -> {In.Int.mod_width.step(n, Nat.add(n, v)) == v : Nat}:
-  %Equal.sym(Bool, Nat.is_ge(Nat.add(n, v), n), True{}, ge.add(n, v)) : {Bool.pick(Nat, _, Nat.sub(Nat.add(n, v), n), Nat.add(n, v)) == v : Nat}
+  %Equal.sym(Bool, Nat.is_ge(Nat.add(n, v), n), True{}, ge.add(n, v)) : {Ct.If(~Nat, _, u => Nat.sub(Nat.add(n, v), n), u => Nat.add(n, v)) == v : Nat}
   K.sub.add(n, v)
 
 def bit.add64(x: Bool, +n: Nat) -> {Q.bit(x, Nat.add(32n, n)) == Nat.add(64n, Q.bit(x, n)) : Nat}:

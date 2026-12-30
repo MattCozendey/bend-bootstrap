@@ -15,7 +15,7 @@ import ../shared.bend as Sd
 # ----
 
 def Int.mod_width.step(+n: Nat, +v: Nat) -> Nat:
-  Bool.pick(Nat, Nat.is_ge(v, n), Nat.sub(v, n), v)
+  Ct.If(~Nat, Nat.is_ge(v, n), u => Nat.sub(v, n), u => v)
 
 def Int.mod_width.go(+n: Nat, m: Nat, w: Word(m)) -> Nat:
   match m w:

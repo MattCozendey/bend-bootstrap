@@ -110,6 +110,38 @@ def set32.same(-V: Data, k: U32, +x: V, t: Bt.BitTree<V>,
   match k:
     case U32{w}: set.same(V, 32n, w, x, t, h)
 
+def add.none(-V: Data, d: Nat, k: Word(d), +x: V, t: Bt.BitTree<V>,
+  h: {Bt.BitTree.get(V, d, k, t) == None{} : Maybe<&2, V>}) ->
+  {Bt.BitTree.add(V, d, k, x, t) == Some{Bt.BitTree.set(V, d, k, x, t)} : Maybe<&2, Bt.BitTree<V>>}:
+  match d k t:
+    case 0n WNil{} Bt.BitTree.none{}: {==}
+    case 0n WNil{} Bt.BitTree.node{_, _}: {==}
+    case 0n WNil{} Bt.BitTree.leaf{+v}: K.none.some(V, {None{} == Some{Bt.BitTree.leaf{x}} : Maybe<&2, Bt.BitTree<V>>}, v, Equal.sym(Maybe<&2, V>, Some{v}, None{}, h))
+    case 1n++p WCon{False{}, +r} Bt.BitTree.node{+lo, +hi}:
+      Equal.cong(Maybe<&2, Bt.BitTree<V>>, Maybe<&2, Bt.BitTree<V>>, m => Bt.BitTree.map_lo(V, m, hi), Bt.BitTree.add(V, p, r, x, lo), Some{Bt.BitTree.set(V, p, r, x, lo)}, add.none(V, p, r, x, lo, h))
+    case 1n++p WCon{True{}, +r} Bt.BitTree.node{+lo, +hi}:
+      Equal.cong(Maybe<&2, Bt.BitTree<V>>, Maybe<&2, Bt.BitTree<V>>, m => Bt.BitTree.map_hi(V, lo, m), Bt.BitTree.add(V, p, r, x, hi), Some{Bt.BitTree.set(V, p, r, x, hi)}, add.none(V, p, r, x, hi, h))
+    case 1n+_ WCon{False{}, _} Bt.BitTree.none{}: {==}
+    case 1n+_ WCon{True{}, _} Bt.BitTree.none{}: {==}
+    case 1n+_ WCon{False{}, _} Bt.BitTree.leaf{_}: {==}
+    case 1n+_ WCon{True{}, _} Bt.BitTree.leaf{_}: {==}
+
+def add.some(-V: Data, d: Nat, k: Word(d), +x: V, +v: V, t: Bt.BitTree<V>,
+  h: {Bt.BitTree.get(V, d, k, t) == Some{v} : Maybe<&2, V>}) ->
+  {Bt.BitTree.add(V, d, k, x, t) == None{} : Maybe<&2, Bt.BitTree<V>>}:
+  match d k t:
+    case 0n WNil{} Bt.BitTree.leaf{_}: {==}
+    case 0n WNil{} Bt.BitTree.none{}: K.none.some(V, {Some{Bt.BitTree.leaf{x}} == None{} : Maybe<&2, Bt.BitTree<V>>}, v, h)
+    case 0n WNil{} Bt.BitTree.node{_, _}: K.none.some(V, {Some{Bt.BitTree.leaf{x}} == None{} : Maybe<&2, Bt.BitTree<V>>}, v, h)
+    case 1n++p WCon{False{}, +r} Bt.BitTree.node{+lo, +hi}:
+      Equal.cong(Maybe<&2, Bt.BitTree<V>>, Maybe<&2, Bt.BitTree<V>>, m => Bt.BitTree.map_lo(V, m, hi), Bt.BitTree.add(V, p, r, x, lo), None{}, add.some(V, p, r, x, v, lo, h))
+    case 1n++p WCon{True{}, +r} Bt.BitTree.node{+lo, +hi}:
+      Equal.cong(Maybe<&2, Bt.BitTree<V>>, Maybe<&2, Bt.BitTree<V>>, m => Bt.BitTree.map_hi(V, lo, m), Bt.BitTree.add(V, p, r, x, hi), None{}, add.some(V, p, r, x, v, hi, h))
+    case 1n++p WCon{False{}, +r} Bt.BitTree.none{}: K.none.some(V, {Some{Bt.BitTree.node{Bt.BitTree.set(V, p, r, x, Bt.BitTree.none{}), Bt.BitTree.none{}}} == None{} : Maybe<&2, Bt.BitTree<V>>}, v, h)
+    case 1n++p WCon{True{}, +r} Bt.BitTree.none{}: K.none.some(V, {Some{Bt.BitTree.node{Bt.BitTree.none{}, Bt.BitTree.set(V, p, r, x, Bt.BitTree.none{})}} == None{} : Maybe<&2, Bt.BitTree<V>>}, v, h)
+    case 1n++p WCon{False{}, +r} Bt.BitTree.leaf{_}: K.none.some(V, {Some{Bt.BitTree.node{Bt.BitTree.set(V, p, r, x, Bt.BitTree.none{}), Bt.BitTree.none{}}} == None{} : Maybe<&2, Bt.BitTree<V>>}, v, h)
+    case 1n++p WCon{True{}, +r} Bt.BitTree.leaf{_}: K.none.some(V, {Some{Bt.BitTree.node{Bt.BitTree.none{}, Bt.BitTree.set(V, p, r, x, Bt.BitTree.none{})}} == None{} : Maybe<&2, Bt.BitTree<V>>}, v, h)
+
 def get.pair(-V: Data, +p: Nat, bit: Bool, +r: Word(p), lo: Bt.BitTree<V>, hi: Bt.BitTree<V>) ->
   {Bt.BitTree.get(V, 1n+p, WCon{bit, r}, Bt.BitTree.pair(V, lo, hi)) == Bt.BitTree.get(V, 1n+p, WCon{bit, r}, Bt.BitTree.node{lo, hi}) : Maybe<&2, V>}:
   match bit lo hi:
@@ -496,12 +528,6 @@ def mon.get.other(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
     case 1n++p WCon{False{}, +r} WCon{True{}, _} Bt.MonTree.leaf{_}: mon.get.none(M, V, p, r)
     case 1n++p WCon{True{}, +r} WCon{False{}, _} Bt.MonTree.leaf{_}: mon.get.none(M, V, p, r)
 
-def mon.measure.join(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
-  +lo: Bt.MonTree<M, V>, +hi: Bt.MonTree<M, V>) ->
-  {Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, Bt.MonTree.join(~M, ~V, ~z, ~of_leaf, ~op, lo, hi)) ==
-    op(Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, lo), Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, hi)) : M}:
-  {==}
-
 def mon.measure.join_sparse(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
   hzz: {op(z, z) == z : M}, lo: Bt.MonTree<M, V>, hi: Bt.MonTree<M, V>) ->
   {Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, Bt.MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, lo, hi)) ==
@@ -521,12 +547,6 @@ def MonValid(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M, t: B
     case Bt.MonTree.node{m, +lo, +hi}:
       K.P2({m == op(Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, lo), Bt.MonTree.measure(~M, ~V, ~z, ~of_leaf, hi)) : M},
         K.P2(MonValid(~M, ~V, ~z, ~of_leaf, ~op, lo), MonValid(~M, ~V, ~z, ~of_leaf, ~op, hi)))
-
-def mon.valid.join(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
-  +lo: Bt.MonTree<M, V>, +hi: Bt.MonTree<M, V>,
-  hl: MonValid(~M, ~V, ~z, ~of_leaf, ~op, lo), hr: MonValid(~M, ~V, ~z, ~of_leaf, ~op, hi)) ->
-  MonValid(~M, ~V, ~z, ~of_leaf, ~op, Bt.MonTree.join(~M, ~V, ~z, ~of_leaf, ~op, lo, hi)):
-  ({==}, (hl, hr))
 
 def mon.valid.set(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
   d: Nat, k: Word(d), +x: V, t: Bt.MonTree<M, V>, hv: MonValid(~M, ~V, ~z, ~of_leaf, ~op, t)) ->

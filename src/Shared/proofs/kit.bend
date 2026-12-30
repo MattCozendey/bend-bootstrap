@@ -17,6 +17,28 @@ def p2.snd(-A: Data, -B: Data, p: P2(A, B)) -> B:
   (_, y) = p
   y
 
+# Equality
+# --------
+
+def trans3(-A: Type, -a: A, -b: A, -c: A, -d: A,
+  ab: {a == b : A}, bc: {b == c : A}, cd: {c == d : A}) -> {a == d : A}:
+  Equal.trans(A, a, c, d, Equal.trans(A, a, b, c, ab, bc), cd)
+
+def trans4(-A: Type, -a: A, -b: A, -c: A, -d: A, -e: A,
+  ab: {a == b : A}, bc: {b == c : A}, cd: {c == d : A}, de: {d == e : A}) -> {a == e : A}:
+  Equal.trans(A, a, d, e, trans3(A, a, b, c, d, ab, bc, cd), de)
+
+def sym_trans(-A: Type, -a: A, -b: A, -c: A,
+  ab: {a == b : A}, ac: {a == c : A}) -> {b == c : A}:
+  Equal.trans(A, b, a, c, Equal.sym(A, a, b, ab), ac)
+
+def cong2(-A: Type, -B: Type, -C: Type, -f: A -> B -> C,
+  -a1: A, -a2: A, -b1: B, -b2: B,
+  ea: {a1 == a2 : A}, eb: {b1 == b2 : B}) -> {f(a1, b1) == f(a2, b2) : C}:
+  Equal.trans(C, f(a1, b1), f(a2, b1), f(a2, b2),
+    Equal.cong(A, C, x => f(x, b1), a1, a2, ea),
+    Equal.cong(B, C, y => f(a2, y), b1, b2, eb))
+
 # Booleans
 # --------
 
@@ -91,6 +113,46 @@ def and.i(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -
   match a:
     case True{}:
       g
+    case False{}:
+      h
+
+def and3.l(a: Bool, -b: Bool, -c: Bool, h: {Bool.and(a, Bool.and(b, c)) == True{} : Bool}) -> {a == True{} : Bool}:
+  and.l(a, Bool.and(b, c), h)
+
+def and3.m(a: Bool, b: Bool, -c: Bool, h: {Bool.and(a, Bool.and(b, c)) == True{} : Bool}) -> {b == True{} : Bool}:
+  and.l(b, c, and.r(a, Bool.and(b, c), h))
+
+def and3.r(a: Bool, b: Bool, -c: Bool, h: {Bool.and(a, Bool.and(b, c)) == True{} : Bool}) -> {c == True{} : Bool}:
+  and.r(b, c, and.r(a, Bool.and(b, c), h))
+
+def and4.a(a: Bool, -b: Bool, -c: Bool, -d: Bool, h: {Bool.and(a, Bool.and(b, Bool.and(c, d))) == True{} : Bool}) -> {a == True{} : Bool}:
+  and.l(a, Bool.and(b, Bool.and(c, d)), h)
+
+def and4.b(a: Bool, b: Bool, -c: Bool, -d: Bool, h: {Bool.and(a, Bool.and(b, Bool.and(c, d))) == True{} : Bool}) -> {b == True{} : Bool}:
+  and.l(b, Bool.and(c, d), and.r(a, Bool.and(b, Bool.and(c, d)), h))
+
+def and4.c(a: Bool, b: Bool, c: Bool, -d: Bool, h: {Bool.and(a, Bool.and(b, Bool.and(c, d))) == True{} : Bool}) -> {c == True{} : Bool}:
+  and.l(c, d, and.r(b, Bool.and(c, d), and.r(a, Bool.and(b, Bool.and(c, d)), h)))
+
+def and4.d(a: Bool, b: Bool, c: Bool, -d: Bool, h: {Bool.and(a, Bool.and(b, Bool.and(c, d))) == True{} : Bool}) -> {d == True{} : Bool}:
+  and.r(c, d, and.r(b, Bool.and(c, d), and.r(a, Bool.and(b, Bool.and(c, d)), h)))
+
+def and.map(a: Bool, -b: Bool, +c: Bool, -d: Bool,
+  h: {Bool.and(a, b) == True{} : Bool},
+  f: {a == True{} : Bool} -> {c == True{} : Bool},
+  g: {b == True{} : Bool} -> {d == True{} : Bool}) -> {Bool.and(c, d) == True{} : Bool}:
+  match a:
+    case True{}:
+      and.i(c, d, f({==}), g(h))
+    case False{}:
+      ff({Bool.and(c, d) == True{} : Bool}, h)
+
+def and.map.r(a: Bool, -b: Bool, -c: Bool,
+  h: {Bool.and(a, b) == True{} : Bool},
+  g: {b == True{} : Bool} -> {c == True{} : Bool}) -> {Bool.and(a, c) == True{} : Bool}:
+  match a:
+    case True{}:
+      g(h)
     case False{}:
       h
 
@@ -444,6 +506,12 @@ def lt.weak(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_le
       ff({Nat.is_le(1n+p, 0n) == True{} : Bool}, h)
     case 1n+p 1n+q:
       lt.weak(p, q, h)
+
+def lt.trans(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
+  lt.le.lt(a, b, c, h, lt.weak(b, c, g))
+
+def le.lt.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
+  le.lt(a, c, le.trans(1n+a, 1n+b, c, h, lt.le(b, c, g)))
 
 def lt.ne(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   match a b:

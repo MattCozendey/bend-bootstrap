@@ -34,13 +34,6 @@ def BitTree.hi(-V: Data, t: BitTree<V>) -> BitTree<V>:
     case _:
       BitTree.none{}
 
-def BitTree.leaf_or(~V: Data, ~z: V, t: BitTree<V>) -> V:
-  match t:
-    case BitTree.leaf{v}:
-      v
-    case _:
-      z
-
 def BitTree.is_none(-V: Data, t: BitTree<V>) -> Bool:
   match t:
     case BitTree.none{}:
@@ -182,15 +175,46 @@ def BitTree.set32(-V: Data, t: BitTree<V>, k: U32, x: V) -> BitTree<V>:
 def BitTree.has32(-V: Data, t: BitTree<V>, k: U32) -> Bool:
   Maybe.is_some(&2, V, BitTree.get32(V, t, k))
 
-def BitTree.add32.if(-V: Data, taken: Bool, t: BitTree<V>, k: U32, x: V) -> Maybe<&2, BitTree<V>>:
-  match taken:
-    case True{}:
+def BitTree.map_lo(-V: Data, m: Maybe<&2, BitTree<V>>, hi: BitTree<V>) -> Maybe<&2, BitTree<V>>:
+  match m:
+    case None{}:
       None{}
-    case False{}:
-      Some{BitTree.set32(V, t, k, x)}
+    case Some{lo}:
+      Some{BitTree.node{lo, hi}}
 
-def BitTree.add32(-V: Data, +t: BitTree<V>, +k: U32, x: V) -> Maybe<&2, BitTree<V>>:
-  BitTree.add32.if(V, BitTree.has32(V, t, k), t, k, x)
+def BitTree.map_hi(-V: Data, lo: BitTree<V>, m: Maybe<&2, BitTree<V>>) -> Maybe<&2, BitTree<V>>:
+  match m:
+    case None{}:
+      None{}
+    case Some{hi}:
+      Some{BitTree.node{lo, hi}}
+
+# single-pass insert-if-absent by d-bit key; None when k is already present
+def BitTree.add(-V: Data, d: Nat, k: Word(d), x: V, t: BitTree<V>) -> Maybe<&2, BitTree<V>>:
+  match d:
+    case 0n:
+      match t:
+        case BitTree.leaf{_}:
+          None{}
+        case _:
+          Some{BitTree.leaf{x}}
+    case 1n+p:
+      match k:
+        case WCon{bit, r}:
+          match bit t:
+            case False{} BitTree.node{lo, hi}:
+              BitTree.map_lo(V, BitTree.add(V, p, r, x, lo), hi)
+            case True{} BitTree.node{lo, hi}:
+              BitTree.map_hi(V, lo, BitTree.add(V, p, r, x, hi))
+            case False{} _:
+              Some{BitTree.node{BitTree.set(V, p, r, x, BitTree.none{}), BitTree.none{}}}
+            case True{} _:
+              Some{BitTree.node{BitTree.none{}, BitTree.set(V, p, r, x, BitTree.none{})}}
+
+def BitTree.add32(-V: Data, t: BitTree<V>, k: U32, x: V) -> Maybe<&2, BitTree<V>>:
+  match k:
+    case U32{w}:
+      BitTree.add(V, 32n, w, x, t)
 
 # variable-depth prefix insertion over Path (leaf absorbs deeper paths)
 def BitTree.put_path(-V: Data, p: Pa.Path, x: V, t: BitTree<V>) -> BitTree<V>:
@@ -264,20 +288,6 @@ def MonTree.measure(~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, t: MonTree<M, V
       of_leaf(v)
     case MonTree.node{m, _, _}:
       m
-
-def MonTree.lo(-M: Data, -V: Data, t: MonTree<M, V>) -> MonTree<M, V>:
-  match t:
-    case MonTree.node{_, lo, _}:
-      lo
-    case _:
-      MonTree.none{}
-
-def MonTree.hi(-M: Data, -V: Data, t: MonTree<M, V>) -> MonTree<M, V>:
-  match t:
-    case MonTree.node{_, _, hi}:
-      hi
-    case _:
-      MonTree.none{}
 
 def MonTree.join(
   ~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,

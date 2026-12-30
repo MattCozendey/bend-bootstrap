@@ -59,6 +59,12 @@ def or.f.i(a: Bool, -b: Bool, ha: {a == False{} : Bool}, hb: {b == False{} : Boo
     case True{}:
       K.ft({Bool.or(True{}, b) == False{} : Bool}, ha)
 
+def or.no.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
+  or.f.l(a, b, h)
+
+def or.no.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
+  or.f.r(a, b, h)
+
 def not.f(a: Bool, h: {Bool.not(a) == False{} : Bool}) -> {a == True{} : Bool}:
   match a:
     case True{}:
