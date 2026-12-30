@@ -161,10 +161,9 @@ def seen_data.on_rfl(u: Unit) -> seen_data.goal(Bk.Term.Rfl{}, True{}):
 def seen_data(-rs: List<&2, Sw.Rule>, u: Bk.Term, -x: Bk.Term, s: Seen(rs, u, x), h: {Ev.Term.is_data(u) == True{} : Bool}) -> {Ev.Term.is_data(x) == True{} : Bool}:
   Vt.term.data_ind(~Bool, ~Ev.Term.is_data, ~Vt.term.no_data, ~seen_data.goal,
     ~seen_data.on_other,
-    ~{==},
     ~seen_data.on_pair,
     ~seen_data.on_lab,
-    ~seen_data.on_rfl, u)(rs, x, s, h)
+    ~seen_data.on_rfl, {==}, u)(rs, x, s, h)
 
 def fits_same(-rs: List<&2, Sw.Rule>, q: Bk.Quan, -x: Bk.Term, +x2: Bk.Term, w: When(q, Seen(rs, x2, x)), h: {Ev.Quan.fits(q, x2) == True{} : Bool}) -> {Ev.Quan.fits(q, x) == True{} : Bool}:
   match q:

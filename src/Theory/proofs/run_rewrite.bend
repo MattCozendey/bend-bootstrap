@@ -201,10 +201,9 @@ def canon.on_rfl(u: Unit) -> canon.goal(Bk.Term.Rfl{}, True{}):
 def canon(+u: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +hu: {Sv.Term.is_plain(u) == True{} : Bool}) -> Canon(ds, u):
   Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~Vt.term.no_data, ~canon.goal,
     ~canon.on_other,
-    ~{==},
     ~canon.on_pair,
     ~canon.on_lab,
-    ~canon.on_rfl, u)(ds, book, live, hu)
+    ~canon.on_rfl, {==}, u)(ds, book, live, hu)
 
 # A term that is closed under n binders once v is put in is closed under one more
 # --------------------------------------------------------------------------------

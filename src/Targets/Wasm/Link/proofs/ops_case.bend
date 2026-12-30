@@ -98,12 +98,12 @@ def failed(-o: Nt.Op, -x: Nt.Wd, -y: Nt.Wd, s: Frame<o, x, y, None{}>) -> End(o,
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(o, Pc.Pl.t(p), ps), Se.Opnds(Em.Op.is_two(o), hy, ly, Mid(o, x, hx, lx), st), h, l, ps, w, st), w, e)
 
 def left(+i: Nat, -o: Nt.Op, x: Nt.Wd, -y: Nt.Wd,
-  mask: {Nv.wd.mask_f(i, Maybe<&2, Nt.Wd>, v => Nt.Op.calc(o, v, y), _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  mask: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(i, Maybe<&2, Nt.Wd>, v => Nt.Op.calc(o, v, y), _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   hit: Nv.Wd.HitF(i, Maybe<&2, Nt.Wd>, v => Nt.Op.calc(o, v, y), v => z => For(o, v, y, z))) -> Proof(o, x, y):
   Nv.wd.at.f(i, Maybe<&2, Nt.Wd>, x, v => Nt.Op.calc(o, v, y), _ => None{}, v => z => For(o, v, y, z), v => failed(o, v, y), mask, hit)
 
 def right(+i: Nat, -o: Nt.Op, -x: Nt.Wd, y: Nt.Wd,
-  mask: {Nv.wd.mask_f(i, Maybe<&2, Nt.Wd>, v => Nt.Op.calc(o, x, v), _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  mask: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(i, Maybe<&2, Nt.Wd>, v => Nt.Op.calc(o, x, v), _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   hit: Nv.Wd.HitF(i, Maybe<&2, Nt.Wd>, v => Nt.Op.calc(o, x, v), v => z => For(o, x, v, z))) -> Proof(o, x, y):
   Nv.wd.at.f(i, Maybe<&2, Nt.Wd>, y, v => Nt.Op.calc(o, x, v), _ => None{}, v => z => For(o, x, v, z), v => failed(o, x, v), mask, hit)
 

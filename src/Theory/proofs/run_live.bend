@@ -134,7 +134,7 @@ def tree.alive.mat(+k: List<&2, Word(8n)>, +f: Bk.Term, +m: Bk.Term, +g: Lv.Guar
 
 # a case tree that passes the live check is alive
 def tree.alive(+t: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.tree(t, g, ps) == True{} : Bool}) -> {A.Term.alive(t, ds, G) == True{} : Bool}:
-  Vt.term.walk_ind(~Lv.Guard -> List<&2, Maybe<&2, Lv.Piece>> -> Bool, ~(u => g0 => ps0 => Lv.Term.tree(u, g0, ps0)), ~(u => g0 => _ => Lv.Term.live(u, g0, True{})), ~(u => r => @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {r(g0, ps0) == True{} : Bool} -> {A.Term.alive(u, ds0, G0) == True{} : Bool}), ~(u => g0 => _ => ds0 => G0 => a0 => e0 => h0 => live.alive.at(u, g0, ds0, G0, a0, e0, h0)), ~{==}, ~(z0 => z1 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.lam(z0, z1, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => z1 => z2 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.app(z0, z1, z2, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.prj(z0, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => z1 => z2 => ihf => ihm => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.mat(z0, z1, z2, g0, ps0, ds0, G0, a0, e0, h0, ihf, ihm)), ~(_ => _ => _ => _ => _ => _ => _ => {==}), t)(g, ps, ds, G, a, e, h)
+  Vt.term.walk_ind(~Lv.Guard -> List<&2, Maybe<&2, Lv.Piece>> -> Bool, ~(u => g0 => ps0 => Lv.Term.tree(u, g0, ps0)), ~(u => g0 => _ => Lv.Term.live(u, g0, True{})), ~(u => r => @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {r(g0, ps0) == True{} : Bool} -> {A.Term.alive(u, ds0, G0) == True{} : Bool}), ~(u => g0 => _ => ds0 => G0 => a0 => e0 => h0 => live.alive.at(u, g0, ds0, G0, a0, e0, h0)), ~(z0 => z1 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.lam(z0, z1, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => z1 => z2 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.app(z0, z1, z2, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.prj(z0, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => z1 => z2 => ihf => ihm => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.mat(z0, z1, z2, g0, ps0, ds0, G0, a0, e0, h0, ihf, ihm)), ~(_ => _ => _ => _ => _ => _ => _ => {==}), {==}, t)(g, ps, ds, G, a, e, h)
 
 # Alive gives the live check
 # --------------------------
@@ -185,10 +185,10 @@ def alive.headed.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def alive.headed(t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, h: {A.Term.alive(t, ds, G) == True{} : Bool}) -> {Term.headed(t, ds) == True{} : Bool}:
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> Bool), ~alive.headed.view,
     ~(_ => _ => True{}), ~alive.headed.Goal,
-    ~(_ => _ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => _ => {==}),
     ~(_ => _ => _ => h0 => h0),
     ~alive.headed.app,
-    ~(_ => _ => _ => _ => _ => _ => _ => _ => {==}), t)(ds, G, h)
+    ~(_ => _ => _ => _ => _ => _ => _ => _ => {==}), {==}, t)(ds, G, h)
 
 def al.ds(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>))) -> List<&2, Bk.Def>: K.p2.fst(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>), p)
 def al.cols(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>))) -> List<&2, Bool>: K.p2.fst(List<&2, Bool>, List<&2, Lv.Hit>, K.p2.snd(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>), p))
@@ -294,8 +294,8 @@ def good.args.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 def good.args(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +c: {Th.Term.is_closed(t, 0n) == True{} : Bool}, +a: {A.Term.alive(t, ds, Nil{}) == True{} : Bool}, +g: {Args.good(xs, ds) == True{} : Bool}) -> {Args.good(Ev.Term.args(t, xs), ds) == True{} : Bool}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg>), ~Ev.Term.args,
     ~(_ => xs0 => xs0), ~good.args.Goal,
-    ~(_ => _ => _ => _ => _ => g0 => g0), ~{==},
-    ~good.args.app, t)(xs, ds, c, a, g)
+    ~(_ => _ => _ => _ => _ => g0 => g0),
+    ~good.args.app, {==}, t)(xs, ds, c, a, g)
 
 # Walks
 # -----

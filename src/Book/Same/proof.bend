@@ -83,7 +83,7 @@ def names.eq(x: List<&2, List<&2, Word(8n)>>, y: List<&2, List<&2, Word(8n)>>, +
       K.ff({Con{c0, c1} == Nil{} : List<&2, List<&2, Word(8n)>>}, h)
 
 def at(+idx: Nat, +x: Bk.Term, y: Bk.Term,
-  e: {Vt.term.mask_f(idx, Bool, y0 => Sm.Term.same(x, y0), _ => False{}) == Vt.term.def_f(Bool, _ => False{}) : Bk.Term -> Bool},
+  e: {Vt.term.sees(Bool, Vt.term.mask_f(idx, Bool, y0 => Sm.Term.same(x, y0), _ => False{})) == Vt.term.sees(Bool, Vt.term.def_f(Bool, _ => False{})) : Bk.Term -> Bool -> Type},
   hit: Vt.Term.HitF(idx, Bool, y0 => Sm.Term.same(x, y0), y0 => r => @+z: {r == True{} : Bool} -> {x == y0 : Bk.Term}),
   +h: {Sm.Term.same(x, y) == True{} : Bool}) -> {x == y : Bk.Term}:
   Vt.term.at.f(idx, Bool, y, y0 => Sm.Term.same(x, y0), _ => False{},

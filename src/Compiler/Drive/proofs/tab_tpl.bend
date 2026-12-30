@@ -216,7 +216,7 @@ def ctor.sort(-k: List<&2, Word(8n)>, -as: List<&2, Dr.Sym>, so: Dr.Sort, -t: Dr
     case Dr.Sort.num{_}: {==}
 
 def sort.again.so(nd: Dr.Node, +so: Dr.Sort, +t: Dr.Tab,
-  e: {Dv.node.mask_f(3n, Bool, x => Dr.Sort.is_eq(Dr.Node.sort(x, so, t), Dr.Node.sort(x, Dr.Node.sort(x, so, t), t)), _ => True{}) == Dv.node.def_f(Bool, _ => True{}) : Dr.Node -> Bool}) ->
+  e: {Dv.node.sees(Bool, Dv.node.mask_f(3n, Bool, x => Dr.Sort.is_eq(Dr.Node.sort(x, so, t), Dr.Node.sort(x, Dr.Node.sort(x, so, t), t)), _ => True{})) == Dv.node.sees(Bool, Dv.node.def_f(Bool, _ => True{})) : Dr.Node -> Bool -> Type}) ->
   R.True(Dr.Sort.is_eq(Dr.Node.sort(nd, so, t), Dr.Node.sort(nd, Dr.Node.sort(nd, so, t), t))):
   Dv.node.at.f(3n, Bool, nd, x => Dr.Sort.is_eq(Dr.Node.sort(x, so, t), Dr.Node.sort(x, Dr.Node.sort(x, so, t), t)), _ => True{}, _ => b => R.True(b), _ => {==}, e,
     k => as =>
