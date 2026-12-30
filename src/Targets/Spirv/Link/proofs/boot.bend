@@ -528,11 +528,11 @@ def LayoutFits(y: Rt.Layout) -> Data:
         K.P2({U32.is_ge(U32.add(slack, U32.add(start, nursery)), U32.add(start, nursery)) == True{} : Bool},
           {u32.hi16(pages) == Word.zero(16n) : Word(16n)}))
 
-def start.regs.ok.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +gr: U32, +inp: U32, +n: Re.Nums,
+def start.regs.ok.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +gr: U32, +inp: U32, +extra: Nat, +n: Re.Nums,
   h_old: {U32.is_ge(U32.add(start, nursery), nursery) == True{} : Bool},
   h_so: {U32.is_ge(U32.add(slack, U32.add(start, nursery)), U32.add(start, nursery)) == True{} : Bool},
   h_pg: {u32.hi16(pages) == Word.zero(16n) : Word(16n)}) ->
-  AllOk(Gc.Regs.words(Gc.Start.regs(Rt.Layout{start, nursery, spare, slack, pages, gr, inp})), n):
+  AllOk(Gc.Regs.words(Gc.Start.regs(Rt.Layout{start, nursery, spare, slack, pages, gr, inp, extra})), n):
   +x_ns = U32.to_nat(start)
   +x_old = Nat.add(x_ns, U32.to_nat(nursery))
   +x_lim = Nat.sub(x_old, U32.to_nat(spare))
@@ -564,10 +564,10 @@ def start.regs.ok.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +page
 def start.regs.ok.layout(y: Rt.Layout, +n: Re.Nums, h: LayoutFits(y)) ->
   AllOk(Gc.Regs.words(Gc.Start.regs(y)), n):
   match y:
-    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp, _}:
+    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp, +extra}:
       (h_old, h1) = h
       (h_so, h_pg) = h1
-      start.regs.ok.of(start, nursery, spare, slack, pages, gr, inp, n, h_old, h_so, h_pg)
+      start.regs.ok.of(start, nursery, spare, slack, pages, gr, inp, extra, n, h_old, h_so, h_pg)
 
 # LAW: every word in Rp.Start.regs() satisfies Re.Ok(n, w)
 def start.regs.ok(+n: Re.Nums) -> AllOk(Rp.Start.regs(~Tune.layout()), n):

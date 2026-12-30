@@ -196,8 +196,8 @@ def nil.is(+n: Nu.Nums) -> Sa.Val(n, Nt.Wd.nil{}, S.V(H.W64(Em.Hi(Em.Kind.nil(),
   (Em.Hi(Em.Kind.nil(), 0), (0, ({==}, Re.own(n, Nt.Wd.nil{}, ({==}, Unit{})))))
 
 # they start at the numbers that the module has. One entry for each register, in their order
-def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +gr: U32, +inp: U32, +n: Nu.Nums, +a1: {Few(start) == True{} : Bool}, +a2: {Few(nursery) == True{} : Bool}, +a3: {Few(slack) == True{} : Bool}, +a4: {Nat.is_le(U32.to_nat(spare), U32.to_nat(nursery)) == True{} : Bool}, +a5: {N.fits(16n, U32.to_nat(pages)) == True{} : Bool}) ->
-  Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(Rt.Layout{start, nursery, spare, slack, pages, gr, inp})), In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout{start, nursery, spare, slack, pages, gr, inp}))), Nil{}, n):
+def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +gr: U32, +inp: U32, +extra: Nat, +n: Nu.Nums, +a1: {Few(start) == True{} : Bool}, +a2: {Few(nursery) == True{} : Bool}, +a3: {Few(slack) == True{} : Bool}, +a4: {Nat.is_le(U32.to_nat(spare), U32.to_nat(nursery)) == True{} : Bool}, +a5: {N.fits(16n, U32.to_nat(pages)) == True{} : Bool}) ->
+  Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(Rt.Layout{start, nursery, spare, slack, pages, gr, inp, extra})), In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout{start, nursery, spare, slack, pages, gr, inp, extra}))), Nil{}, n):
   +x0 = U32.to_nat(start)
   +x1 = U32.to_nat(nursery)
   +x2 = U32.to_nat(spare)
@@ -225,12 +225,12 @@ def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +
 
 def regs(y: Rt.Layout, +n: Nu.Nums, h: Fits(y)) -> Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(y)), In.Gls.values(Mp.Regs(Md.Regs.start(y))), Nil{}, n):
   match y:
-    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp, _}:
+    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp, +extra}:
       (h1, h2) = h
       (a1, a2) = h1
       (a3, h3) = h2
       (a4, a5) = h3
-      regs.of(start, nursery, spare, slack, pages, gr, inp, n, a1, a2, a3, a4, a5)
+      regs.of(start, nursery, spare, slack, pages, gr, inp, extra, n, a1, a2, a3, a4, a5)
 
 def regs.main(+n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Rup.Start.regs(~Tune.layout()), In.Gls.values(Mp.Regs(Md.Regs.start(Tune.layout()))), Nil{}, n):
   %Equal.sym(List<&2, Nt.Wd>, Rup.Start.regs(~Tune.layout()), Gc.Regs.words(Gc.Start.regs(Tune.layout())), Ss.regs.main(~Tune.layout())) : Sa.Regs(Em.Hp.global{}, _, In.Gls.values(Mp.Regs(Md.Regs.start(Tune.layout()))), Nil{}, n)
