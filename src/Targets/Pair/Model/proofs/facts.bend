@@ -101,14 +101,37 @@ def collects(qs: List<&2, H.Request>, +k: Nat) -> Bool:
 # What the lemmas need from an adapter and a session
 # --------------------------------------------------
 
+# Sized is what an adapter knows of each machine that a run comes to, for example that a memory has whole pages. It holds at the start, and each slice that gives a reply keeps it.
+# Owed by: start of each adapter
+def Start.sized(-E: Data, -X: Data, -start: E -> Nat -> Maybe<&2, X>, -Sized: X -> Data) -> Type:
+  @+e: E -> @+k: Nat -> @+x: X -> {start(e)(k) == Some{x} : Maybe<&2, X>} -> Sized(x)
+
+# Owed by: drive of each adapter
+def Drive.sized(-E: Data, -X: Data, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -Sized: X -> Data) -> Type:
+  @+e: E -> @+k: Nat -> @+t: H.Regions() -> @+ps: H.Ports() -> @+w: Bool -> @+x: X -> @+i: T.Bytes() -> @+y: X -> @+q: T.Bytes() ->
+    Sized(x) -> {drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) == H.Pulse.reply{y, q} : H.Pulse<X>} -> Sized(y)
+
 # A slice that does not end wrong did not write where Live.safe is false. An empty range counts, too: the memory does not get shorter.
 # A slice gives back only the machine of its own slot, so it cannot change another memory.
 # Owed by: drive and read of each adapter
-def Drive.keeps(-E: Data, -X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>) -> Type:
+def Drive.keeps(-E: Data, -X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -Sized: X -> Data) -> Type:
   @+e: E -> @+k: Nat -> @+t: H.Regions() -> @+ps: H.Ports() -> @+w: Bool -> @+x: X -> @+i: T.Bytes() -> @+y: X -> @+q: T.Bytes() -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() ->
+    Sized(x) ->
     {drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) == H.Pulse.reply{y, q} : H.Pulse<X>} ->
     (@+j: Nat -> {Nat.is_lt(j, n) == True{} : Bool} -> {H.Live.safe(H.Live{k, t, ps}, Nat.add(a, j), 1n) == False{} : Bool}) ->
     {read(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}
+
+# each machine that an actor holds is Sized: the one it goes on from, the one in a reply that waits, and the one of an ended slot, which is still read
+def Actor.sized(~X: Data, ~Sized: X -> Data, m: Maybe<&2, H.Actor<X>>) -> Data:
+  match m:
+    case Some{H.Actor{x, Some{H.Pulse.reply{y, _}}}}:
+      K.P2(Sized(x), Sized(y))
+    case Some{H.Actor{x, _}}:
+      Sized(x)
+    case Some{H.Actor.ended{x}}:
+      Sized(x)
+    case None{}:
+      Unit
 
 # the machine has these bytes after a slice that it can go on from
 def Pulse.shows(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: H.Pulse<X>, +a: Nat, +n: Nat) -> Data:

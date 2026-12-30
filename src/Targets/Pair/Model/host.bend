@@ -445,6 +445,7 @@ def InputImage.of(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Rea
       InputImage.part(slot, Range.lookup(r, t), False{}, InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, slot, ps, t),
         owner => a => n => Host.read(~X, xs, read, local(e), owner, a, n), route(e))
 
+# drive: A step that writes where Live.safe is false must not run and must end the slice with trap or unsupported.
 def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Host<E, X>, +ps: Ports(), +xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat,
   current: Maybe<&2, Actor<X>>, e: Maybe<&2, E>, i: Input, drops: List<&2, Range>,
