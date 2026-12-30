@@ -40,13 +40,20 @@ def Atoms.are_there(as: List<&2, Fl.Atom>, +hs: Holes()) -> Bool:
     case Con{a, rest}:
       Atom.is_there(a, hs) && Atoms.are_there(rest, hs)
 
+def Holes.add(there: Bool, i: Nat, hs: Holes()) -> Holes():
+  match there:
+    case True{}:
+      hs
+    case False{}:
+      Con{i, hs}
+
 # the holes of a list of the values as, whose first one gets the level i
 def Holes.kept(as: List<&2, Fl.Atom>, +i: Nat, +hs: Holes()) -> Holes():
   match as:
     case Nil{}:
       Nil{}
     case Con{a, rest}:
-      Bool.pick(Holes(), Atom.is_there(a, hs), Holes.kept(rest, 1n+i, hs), Con{i, Holes.kept(rest, 1n+i, hs)})
+      Holes.add(Atom.is_there(a, hs), i, Holes.kept(rest, 1n+i, hs))
 
 # those of the values of a frame that waits: its first value is not there either
 def Holes.frame(as: List<&2, Fl.Atom>, hs: Holes()) -> Holes():
@@ -151,111 +158,111 @@ def Code.holes(c: Fl.Code, n: Nat, +hs: Holes()) -> Maybe<&2, Holes()>:
 type Rejoin is Data:
   Rejoin{g: Nt.Fn, hs: Holes()}
 
-type Look is Data:
+type Reads is Data:
   # there: the code uses no hole. calls: it makes a call. ws: the frames in it that wait for a B
-  Look{there: Bool, calls: Bool, ws: List<&2, Rejoin>}
+  Reads{there: Bool, calls: Bool, ws: List<&2, Rejoin>}
 
 # the same code, after an operation: there: it uses no hole
-def Look.hide(there: Bool, s: Look) -> Look:
+def Reads.hide(there: Bool, s: Reads) -> Reads:
   match s:
-    case Look{t, c, ws}:
-      Look{there && t, c, ws}
+    case Reads{t, c, ws}:
+      Reads{there && t, c, ws}
 
-def Look.op(there: Bool, hs: Maybe<&2, Holes()>, more: Holes() -> Look, ws: List<&2, Rejoin>) -> Look:
+def Reads.op(there: Bool, hs: Maybe<&2, Holes()>, more: Holes() -> Reads, ws: List<&2, Rejoin>) -> Reads:
   match hs:
     case Some{h}:
-      Look.hide(there, more(h))
+      Reads.hide(there, more(h))
     case None{}:
-      Look{False{}, True{}, ws}
+      Reads{False{}, True{}, ws}
 
 # a code that starts with the use of a value. ws: the frames found elsewhere
-def Look.use(there: Bool, s: Look, ws: List<&2, Rejoin>) -> Look:
+def Reads.use(there: Bool, s: Reads, ws: List<&2, Rejoin>) -> Reads:
   match there:
     case True{}:
       s
     case False{}:
-      Look{False{}, True{}, ws}
+      Reads{False{}, True{}, ws}
 
 # a push of g with the values as, before the code of s. ws: the frames found elsewhere. When the code of s is a B, the
 # frames in it are not counted: they belong to the work of B
-def Look.push(g: Nt.Fn, +as: List<&2, Fl.Atom>, +hs: Holes(), s: Look, ws: List<&2, Rejoin>) -> Look:
+def Reads.push(g: Nt.Fn, +as: List<&2, Fl.Atom>, +hs: Holes(), s: Reads, ws: List<&2, Rejoin>) -> Reads:
   match s:
-    case Look{True{}, True{}, _}:
-      Look{Atoms.are_there(as, hs), True{}, Con{Rejoin{g, Holes.frame(as, hs)}, ws}}
-    case Look{t, _, rs}:
-      Look{t && Atoms.are_there(as, hs), True{}, rs}
+    case Reads{True{}, True{}, _}:
+      Reads{Atoms.are_there(as, hs), True{}, Con{Rejoin{g, Holes.frame(as, hs)}, ws}}
+    case Reads{t, _, rs}:
+      Reads{t && Atoms.are_there(as, hs), True{}, rs}
 
-def Look.join(t: Bool, c: Bool, s: Look) -> Look:
+def Reads.join(t: Bool, c: Bool, s: Reads) -> Reads:
   match s:
-    case Look{t2, c2, ws}:
-      Look{t && t2, Bool.or(c, c2), ws}
+    case Reads{t2, c2, ws}:
+      Reads{t && t2, Bool.or(c, c2), ws}
 
-def Look.both(h: List<&2, Rejoin> -> Look, m: Look) -> Look:
+def Reads.both(h: List<&2, Rejoin> -> Reads, m: Reads) -> Reads:
   match m:
-    case Look{t, c, ws}:
-      Look.join(t, c, h(ws))
+    case Reads{t, c, ws}:
+      Reads.join(t, c, h(ws))
 
 # the code c of a block with n values so far and the holes hs. ws: the frames found so far
-def Code.scan(c: Fl.Code, +n: Nat, +hs: Holes(), +ws: List<&2, Rejoin>) -> Look:
+def Code.scan(c: Fl.Code, +n: Nat, +hs: Holes(), +ws: List<&2, Rejoin>) -> Reads:
   match c:
     case Fl.Code.op{+o, d}:
-      Look.op(Op.is_there(o, hs), Op.holes(o, n, hs), h => Code.scan(d, 1n+n, h, ws), ws)
+      Reads.op(Op.is_there(o, hs), Op.holes(o, n, hs), h => Code.scan(d, 1n+n, h, ws), ws)
     case Fl.Code.push{g, as, d}:
-      Look.push(g, as, hs, Code.scan(d, n, hs, ws), ws)
+      Reads.push(g, as, hs, Code.scan(d, n, hs, ws), ws)
     case Fl.Code.open{a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, 2n+n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, 2n+n, hs, ws), ws)
     case Fl.Code.split{_, a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, 2n+n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, 2n+n, hs, ws), ws)
     case Fl.Code.unpair{a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, 3n+n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, 3n+n, hs, ws), ws)
     case Fl.Code.pair{_, a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, 2n+n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, 2n+n, hs, ws), ws)
     case Fl.Code.data{a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, n, hs, ws), ws)
     case Fl.Code.rfl{a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, n, hs, ws), ws)
     case Fl.Code.mat{a, _, h, m}:
-      Look.use(Atom.is_there(a, hs), Look.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs), Reads.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.norm{a, d}:
-      Look.use(Atom.is_there(a, hs), Code.scan(d, 1n+n, hs, ws), ws)
+      Reads.use(Atom.is_there(a, hs), Code.scan(d, 1n+n, hs, ws), ws)
     case Fl.Code.arm{a, _, k, h, o, m}:
-      Look.use(Atom.is_there(a, hs), Look.both(r => Code.scan(h, Nat.add(k, n), hs, r), Look.both(r => Code.scan(o, n, hs, r), Code.scan(m, n, hs, ws))), ws)
+      Reads.use(Atom.is_there(a, hs), Reads.both(r => Code.scan(h, Nat.add(k, n), hs, r), Reads.both(r => Code.scan(o, n, hs, r), Code.scan(m, n, hs, ws))), ws)
     case Fl.Code.more{a, h, m}:
-      Look.use(Atom.is_there(a, hs), Look.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs), Reads.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.num{_, a, h, m}:
-      Look.use(Atom.is_there(a, hs), Look.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs), Reads.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.test{_, a, b, h, m}:
-      Look.use(Atom.is_there(a, hs) && Atom.is_there(b, hs), Look.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs) && Atom.is_there(b, hs), Reads.both(r => Code.scan(h, n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.len{a, h, m}:
-      Look.use(Atom.is_there(a, hs), Look.both(r => Code.scan(h, 1n+n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs), Reads.both(r => Code.scan(h, 1n+n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.at{a, k, i, h, m}:
-      Look.use(Atom.is_there(a, hs) && Atom.is_there(k, hs) && Atom.is_there(i, hs), Look.both(r => Code.scan(h, 1n+n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs) && Atom.is_there(k, hs) && Atom.is_there(i, hs), Reads.both(r => Code.scan(h, 1n+n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.put{a, k, i, x, h, m}:
-      Look.use(Atom.is_there(a, hs) && Atom.is_there(k, hs) && Atom.is_there(i, hs) && Atom.is_there(x, hs),
-        Look.both(r => Code.scan(h, 1n+n, hs, r), Code.scan(m, n, hs, ws)), ws)
+      Reads.use(Atom.is_there(a, hs) && Atom.is_there(k, hs) && Atom.is_there(i, hs) && Atom.is_there(x, hs),
+        Reads.both(r => Code.scan(h, 1n+n, hs, r), Code.scan(m, n, hs, ws)), ws)
     case Fl.Code.ret{a}:
-      Look{Atom.is_there(a, hs), False{}, ws}
+      Reads{Atom.is_there(a, hs), False{}, ws}
     case Fl.Code.eval{a}:
-      Look{Atom.is_there(a, hs), True{}, ws}
+      Reads{Atom.is_there(a, hs), True{}, ws}
     case Fl.Code.app{_, f, x}:
-      Look{Atom.is_there(f, hs) && Atom.is_there(x, hs), True{}, ws}
+      Reads{Atom.is_there(f, hs) && Atom.is_there(x, hs), True{}, ws}
     case Fl.Code.apply{_, f, p}:
-      Look{Atom.is_there(f, hs) && Atom.is_there(p, hs), True{}, ws}
+      Reads{Atom.is_there(f, hs) && Atom.is_there(p, hs), True{}, ws}
     case Fl.Code.jump{_, as}:
-      Look{Atoms.are_there(as, hs), True{}, ws}
+      Reads{Atoms.are_there(as, hs), True{}, ws}
     case Fl.Code.min{a, b}:
-      Look{Atom.is_there(a, hs) && Atom.is_there(b, hs), False{}, ws}
+      Reads{Atom.is_there(a, hs) && Atom.is_there(b, hs), False{}, ws}
     case Fl.Code.stuck{}:
-      Look{True{}, False{}, ws}
+      Reads{True{}, False{}, ws}
 
-def Look.is_beside(s: Look) -> Bool:
+def Reads.is_beside(s: Reads) -> Bool:
   match s:
-    case Look{there, calls, _}:
+    case Reads{there, calls, _}:
       there && calls
 
-def Look.waits(s: Look) -> List<&2, Rejoin>:
+def Reads.waits(s: Reads) -> List<&2, Rejoin>:
   match s:
-    case Look{_, _, ws}:
+    case Reads{_, _, ws}:
       ws
 
 # the frames that wait for a B in the block of a frame whose values have the holes hs. None: it is no fork. The
@@ -263,7 +270,7 @@ def Look.waits(s: Look) -> List<&2, Rejoin>:
 def Block.waits(b: Fl.Block, hs: Holes()) -> List<&2, Rejoin>:
   match b:
     case Fl.Block{_, Fl.Way.frame{}, n, c}:
-      Look.waits(Code.scan(c, n, hs, Nil{}))
+      Reads.waits(Code.scan(c, n, hs, Nil{}))
     case _:
       Nil{}
 
@@ -286,7 +293,7 @@ def Beside.with(ok: Bool, vs: Maybe<&2, Fl.Val>, g: Nt.Fn, as: List<&2, Fl.Atom>
 def Beside.here(c: Fl.Code, +e: Fl.Val, +hs: Holes(), js: List<&2, Fl.Frame>) -> Maybe<&2, Beside>:
   match c:
     case Fl.Code.push{g, +as, +d}:
-      Beside.with(Look.is_beside(Code.scan(d, Fl.Val.length(e), hs, Nil{})), Fl.Atom.vals(e, as), g, as, d, e, hs, js)
+      Beside.with(Reads.is_beside(Code.scan(d, Fl.Val.length(e), hs, Nil{})), Fl.Atom.vals(e, as), g, as, d, e, hs, js)
     case _:
       None{}
 
@@ -402,8 +409,8 @@ def Beside.gives(+bs: List<&2, Fl.Block>, +b: Beside, +y: Fl.Val) -> Type:
 # r is b with other values in the holes: the same code of B, and the same frame g
 def Beside.is_like(b: Beside, r: Beside) -> Type:
   match b r:
-    case Beside{+c, e, +hs, Fl.Frame{+g, vs}, +gs, _} Beside{d, u, is, Fl.Frame{h, ws}, ks, _}:
-      {c == d : Fl.Code} & {hs == is : Holes()} & {g == h : Nt.Fn} & {gs == ks : Holes()} &
+    case Beside{+c, e, +hs, Fl.Frame{+g, vs}, +gs, _} Beside{d, u, hs2, Fl.Frame{h, ws}, gs2, _}:
+      {c == d : Fl.Code} & {hs == hs2 : Holes()} & {g == h : Nt.Fn} & {gs == gs2 : Holes()} &
         Alike(hs, e, u) & Alike(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws})
 
 # the call A gave x to the frame f with the real values ws. r: the call b with these values.
@@ -413,6 +420,19 @@ def Beside.is_needed(+bs: List<&2, Fl.Block>, +b: Beside, +r: Beside, +f: Fl.Fra
     Sigma<Nat, n => {Fl.State.run(n, bs, Fl.Step.ret(bs, x, Con{f, fs})) == Beside.start(r, Beside.values(r), Beside.frames(r, fs)) : Fl.Step}> &
     (@+y: Fl.Val -> Beside.gives(bs, b, y) ->
       Sigma<Nat, n => {Fl.State.run(n, bs, Fl.Step.ret(bs, x, Con{f, fs})) == Fl.Step.ret(bs, y, Beside.frames(r, fs)) : Fl.Step}>)
+
+# a value for a hole is no term, and then the program is wrong before it comes to B
+def Frame.is_wrong(+bs: List<&2, Fl.Block>, +hs: Holes(), +f: Fl.Frame, +x: Fl.Val) -> Type:
+  match f:
+    case Fl.Frame{+g, +ws}:
+      {Holes.are_terms(hs, Fl.Val.con{x, ws}) == False{} : Bool} &
+        (@+fs: List<&2, Fl.Frame> -> Sigma<Nat, n =>
+          {Fl.State.run(n, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{g, ws}, fs})) == Fl.Step.wrong{} : Fl.Step}>)
+
+# the program comes to b with the real values of f and x
+def Beside.comes(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Holes(), +b: Beside, +f: Fl.Frame, +x: Fl.Val) -> Type:
+  Sigma<Beside, r => ({Frame.beside(k, bs, hs, f, x) == Some{r} : Maybe<&2, Beside>} &
+    Beside.is_like(b, r) & Beside.is_needed(bs, b, r, f, x))>
 
 # LAW: both calls of a fork are needed, the second one does not depend on the first, and with their values the program
 # goes on as when one call ran after the other. b: found with the values vs and h, of which those at hs are holes.
@@ -429,11 +449,7 @@ law a_fork_needs_both_calls:
   for found: {Frame.beside(k, bs, hs, Fl.Frame{f, vs}, h) == Some{b} : Maybe<&2, Beside>}
   Beside.is_one(bs, b) &
     (@+ws: Fl.Val -> @+x: Fl.Val -> Alike(hs, Fl.Val.con{h, vs}, Fl.Val.con{x, ws}) ->
-      Either<
-        {Holes.are_terms(hs, Fl.Val.con{x, ws}) == False{} : Bool} &
-          (@+fs: List<&2, Fl.Frame> -> Sigma<Nat, n => {Fl.State.run(n, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, ws}, fs})) == Fl.Step.wrong{} : Fl.Step}>),
-        Sigma<Beside, r => {Frame.beside(k, bs, hs, Fl.Frame{f, ws}, x) == Some{r} : Maybe<&2, Beside>} &
-          Beside.is_like(b, r) & Beside.is_needed(bs, b, r, Fl.Frame{f, ws}, x)>>)
+      Either<Frame.is_wrong(bs, hs, Fl.Frame{f, ws}, x), Beside.comes(k, bs, hs, b, Fl.Frame{f, ws}, x)>)
 
 # The pair of two waiting calls
 # -----------------------------
