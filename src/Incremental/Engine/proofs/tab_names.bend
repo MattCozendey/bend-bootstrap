@@ -93,7 +93,7 @@ def term.made(d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Wk.Out<Ob.Ob
   match d:
     case Some{+d0}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Wk.Out.names(Ob.Obj, o), Scoped(d0, kn), made.names(d0, kn, s, o, f)) : St.In(_, i)
-      Di.direct(Bd.Def.names(d0), Bd.Known.ifaces(kn), i, u)
+      Di.direct(~Tune.limits(), Bd.Def.names(d0), Bd.Known.ifaces(kn), i, u)
     case None{}:
       K.ff(St.In(Wk.Out.names(Ob.Obj, o), i), u)
 
