@@ -390,7 +390,11 @@ def Update.of(d: Relocation, start: List<&2, Cd.Body>, hs: Objects(), packed: Bo
     case Relocation.duplicate{}:
       Update.duplicate{}
     case Relocation{Store{names, cs, t, +count}, js}:
-      Update{Plan{start, hs, Store{names, cs, t, count}}, packed, Changes.list(old, count, js)}
+      # The count itself goes over the wire. Test the original Nat even
+      # after packing, before looking up writes by their U32 positions.
+      Ct.If(~Update, Nt.Nat.fits(count),
+        u => Update{Plan{start, hs, Store{names, cs, t, count}}, packed, Changes.list(old, count, js)},
+        u => Update.duplicate{})
 
 def Boot.body(b: Lk.Box, top: Nat) -> Cd.Body:
   Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(b), Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n)
