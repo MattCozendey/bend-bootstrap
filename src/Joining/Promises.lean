@@ -324,6 +324,39 @@ sound theorem wasm_is_right (hc : Book.check B = .ok ()) (hB : Trusted B)
   exact module_right hc hB (proved_ground (((Law.proved hc hB.right).app (has_nat hB.types cl (n := n))).app (has_bytes hB.types cl (p := p)))
     (by simp only [buildOf, Term.sub, Env.sub, plain_nat.sub, plain_bytes.sub])) hw
 
+-- no wrong trace: a trace that a session of the module w gives is one that the book gives
+sound theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
+    ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)) :=
+  (wasm_is_right hc { hB with right := h } hw).1 f i rs e tr hr
+
+-- no other failure: when the book gives a trace, a session of the module w on an engine of m pages gives it, runs out
+-- of memory or of call stack, or the engine refuses the module, in one fuel f for all of the engine's other choices
+sound theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, outOfMemory, outOfStack, refused],
+      Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r :=
+  (wasm_is_right hc { hB with right := h } hw).2.1 i rs ns tr m hg
+
+-- enough memory: with the memory that Session.need asks, on an engine that grants each grow within its pages, accepts
+-- the module, and holds frames frames at each call, a session of the module w gives the trace that the book gives, in
+-- one fuel f for all such answers cs to calls and all bits x
+sound theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)))
+    (hm : Runs B (sessionFits p i rs ns m) (Form.bool true)) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
+      Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr) :=
+  (wasm_is_right hc { hB with right := h } hw).2.2.1 i rs ns tr m hg hm
+
+-- in subset: a session of the module w is never unsupported
+sound theorem in_subset_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) : ¬ Runs B (sessionRun f w i rs e) unsupported :=
+  (wasm_is_right hc { hB with right := h } hw).2.2.2 f i rs e
+
 -- and for SPIR-V
 sound theorem spirv_is_right (hc : Book.check B = .ok ()) (hB : Trusted B) (h : spirvLaw.missing B = [])
     (hw : Runs B (spirvBuildOf n p) (bytes w)) : spirv.Right B w p := by
