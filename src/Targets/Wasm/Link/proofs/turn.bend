@@ -6,6 +6,7 @@
 # the steps of the turn, and depends only on the program and k (Cost).
 
 import Base
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -24,6 +25,7 @@ import ../../shared/proofs/step.bend as S
 import ../../shared/proofs/memstep.bend as Ms
 import ./nums.bend as Nu
 import ./rel.bend as Re
+import ./finds.bend as Fi
 import ./place.bend as Pc
 import ./steps.bend as Ps
 import ./state.bend as Sa
@@ -356,52 +358,11 @@ def status.num(x: Nat, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, -
 
 # x: the word that run gives
 def status(x: Nt.Wd, +hi: U32, +lo: U32, -k: Nat, +g: Nat, +c: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, -a: U32, -r: U32, h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +gl: Pc.Values(), +mem: Ms.Two, +es: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>, +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), hk: Do.Keeps(cs, es), +l1: {Nat.is_le(c, g) == True{} : Bool}, l2: {Nat.is_le(c, b) == True{} : Bool}, ri: Re.Is(n, x, hi, lo)) -> Turned(Nt.Turn.status(x, Nt.State{m, gs, p, max, gr}), k, g, b, fx, o, n, cs, Status(lo, fx, Ms.St(o, gl, p, mem, gr), es, g, c)):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{_}:
-      Unit{}
-    case Nt.Wd.num{+j}:
-      (_, r1) = ri
-      (_, e) = r1
-      %Equal.sym(U32, lo, U.U(j), e) : Turned(Nt.Turn.status(Nt.Wd.num{j}, Nt.State{m, gs, p, max, gr}), k, g, b, fx, o, n, cs, Status(_, fx, Ms.St(o, gl, p, mem, gr), es, g, c))
-      status.num(j, k, g, c, b, fx, a, r, h, o, n, cs, gl, mem, es, m, gs, p, max, gr, hg, hk, l1, l2)
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
+  Nv.wd.at.f(16n, Nt.Turn, x, v => Nt.Turn.status(v, Nt.State{m, gs, p, max, gr}), _ => Nt.Turn.wrong{},
+    v => t => Re.Is(n, v, hi, lo) -> Turned(t, k, g, b, fx, o, n, cs, Status(lo, fx, Ms.St(o, gl, p, mem, gr), es, g, c)),
+    _ => _ => Unit{}, {==}, +j => word =>
+      %Equal.sym(U32, lo, U.U(j), Fi.lx.eq(Nt.Wd.num{j}, n, hi, lo, word)) : Turned(Nt.Turn.status(Nt.Wd.num{j}, Nt.State{m, gs, p, max, gr}), k, g, b, fx, o, n, cs, Status(_, fx, Ms.St(o, gl, p, mem, gr), es, g, c))
+      status.num(j, k, g, c, b, fx, a, r, h, o, n, cs, gl, mem, es, m, gs, p, max, gr, hg, hk, l1, l2))(ri)
 
 # what the host gets of a call, when it goes on with the function f
 def seen.early(t: Nt.Turn, -k: Nat, +g: Nat, +b: Nat, +d: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -cs: Do.Asks(), -v: Wm.Wasm.Invoked, -f: Wm.Wasm.Invoked -> Wm.Wasm.Turn, e0: {f(Wm.Wasm.Invoked.not_done{}) == Wm.Wasm.Turn.not_done{} : Wm.Wasm.Turn}, l0: {Nat.is_le(b, d) == True{} : Bool}, x: Ts.Early(g, b, v)) -> Turned(t, k, g, d, fx, o, n, cs, f(v)):
@@ -534,56 +495,17 @@ def After(+k: Nat, +fs: List<&2, Nt.Fun>, +i: Bs(), x: Nt.Wd, s: Nt.State) -> Nt
 def after(x: Nt.Wd, +hi: U32, +lo: U32, +k: Nat, +g: Nat, +i: Bs(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +bs: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, bs), +gl: Pc.Values(), +mem: Ms.Two, +ds: Do.Asks(), +m: Sa.Wds(), +gs: Sa.Wds(), +p: Nat, +max: Nat, +gr: List<&2, Bool>,
   +hg: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), +fj: {N.fits(32n, Tz.Len(i)) == True{} : Bool}, cal: Ic.Calls(k, fx, o, n, fs, bs), ri: Re.Is(n, x, hi, lo)) ->
   Turned(After(k, fs, i, x, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(lo, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, lo, U.U(Tz.Len(i)), i)):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      (_, r1) = ri
-      (_, e) = r1
-      %Equal.sym(U32, lo, 4294967295, e) : Turned(After(k, fs, i, Nt.Wd.none{}, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(_, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, _, U.U(Tz.Len(i)), i))
-      Inr{Inr{{==}}}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{+c}:
-      (_, r1) = ri
-      (_, e) = r1
-      %Equal.sym(U32, lo, U32.shln(U.U(c), 3n), e) : Turned(After(k, fs, i, Nt.Wd.adr{c}, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(_, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, _, U.U(Tz.Len(i)), i))
+  Nv.wd.at.f2(12n, 15n, Nt.Turn, x, v => After(k, fs, i, v, Nt.State{m, gs, p, max, gr}), _ => Nt.Turn.wrong{},
+    v => t => Re.Is(n, v, hi, lo) ->
+      Turned(t, k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds,
+        Wm.Wasm.turn.alloced.if(U32.is_eq(lo, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, lo, U.U(Tz.Len(i)), i)),
+    _ => _ => Unit{}, {==}, word =>
+      %Equal.sym(U32, lo, 4294967295, Fi.lx.eq(Nt.Wd.none{}, n, hi, lo, word)) : Turned(After(k, fs, i, Nt.Wd.none{}, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(_, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, _, U.U(Tz.Len(i)), i))
+      Inr{Inr{{==}}},
+    +c => word =>
+      %Equal.sym(U32, lo, U32.shln(U.U(c), 3n), Fi.lx.eq(Nt.Wd.adr{c}, n, hi, lo, word)) : Turned(After(k, fs, i, Nt.Wd.adr{c}, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(U32.is_eq(_, 4294967295), g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, _, U.U(Tz.Len(i)), i))
       %Equal.sym(Bool, U32.is_eq(U32.shln(U.U(c), 3n), 4294967295), False{}, Tz.no_address(U.U(c))) : Turned(After(k, fs, i, Nt.Wd.adr{c}, Nt.State{m, gs, p, max, gr}), k, g, Ts.Run.cost(k, fs, n), fx, o, n, ds, Wm.Wasm.turn.alloced.if(_, g, Wm.Wasm.Instance{fx, Ms.St(o, gl, p, mem, gr), ds}, U32.shln(U.U(c), 3n), U.U(Tz.Len(i)), i))
-      written(Nat.is_lt(Nt.Flat.at(), c) && Nt.Mem.has_bytes(c, Tz.Len(i), p), k, g, i, c, fx, a, r, h, o, n, fs, bs, w, gl, mem, ds, m, gs, p, max, gr, hg, fj, {==}, cal)
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
+      written(Nat.is_lt(Nt.Flat.at(), c) && Nt.Mem.has_bytes(c, Tz.Len(i), p), k, g, i, c, fx, a, r, h, o, n, fs, bs, w, gl, mem, ds, m, gs, p, max, gr, hg, fj, {==}, cal))(ri)
 
 # more than the steps of a turn whose functions have the fuel k
 def Cost(+k: Nat, +fs: List<&2, Nt.Fun>, +n: Nu.Nums) -> Nat:
