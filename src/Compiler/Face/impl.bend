@@ -1,4 +1,5 @@
 import Base
+import ../shared.bend as Cfg
 import ../../Shared/f32.bend as F32
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
@@ -652,11 +653,15 @@ def Def.size(d: Cd.Def) -> Nat:
       Code.size(c)
 
 # at most how much code goes in place of a call, and how large its term is
-def Body.limit() -> Nat:
-  U32.to_nat(240)
+def Body.limit(~limits: Cfg.Limits) -> Nat:
+  match limits:
+    case Cfg.Limits{Cfg.Inline{n, _, _, _}, _, _, _, _, _, _, _}:
+      n
 
-def Term.limit() -> Nat:
-  U32.to_nat(600)
+def Term.limit(~limits: Cfg.Limits) -> Nat:
+  match limits:
+    case Cfg.Limits{Cfg.Inline{_, n, _, _}, _, _, _, _, _, _, _}:
+      n
 
 def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
   match ok:
@@ -665,13 +670,13 @@ def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
     case False{}:
       None{}
 
-def Body.of(copy: Bool, +d: Cd.Def) -> Maybe<&2, Body>:
+def Body.of(~limits: Cfg.Limits, copy: Bool, +d: Cd.Def) -> Maybe<&2, Body>:
   match copy:
     case True{}:
-      Some{Body{1n+Body.limit(), d}}
+      Some{Body{1n+Body.limit(~limits), d}}
     case False{}:
       +z = Def.size(d)
-      Body.fit(Nat.is_le(z, Body.limit()), z, d)
+      Body.fit(Nat.is_le(z, Body.limit(~limits)), z, d)
 
 def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
   match v:
@@ -717,20 +722,24 @@ def Body.rec.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
 
 # at most how much code of a def that calls itself goes in place of a call, and how large its
 # term is
-def Body.rec.limit() -> Nat:
-  24n
+def Body.rec.limit(~limits: Cfg.Limits) -> Nat:
+  match limits:
+    case Cfg.Limits{Cfg.Inline{_, _, n, _}, _, _, _, _, _, _, _}:
+      n
 
-def Term.rec.limit() -> Nat:
-  48n
+def Term.rec.limit(~limits: Cfg.Limits) -> Nat:
+  match limits:
+    case Cfg.Limits{Cfg.Inline{_, _, _, n}, _, _, _, _, _, _, _}:
+      n
 
-def Body.rec.of(+d: Cd.Def) -> Maybe<&2, Body>:
+def Body.rec.of(~limits: Cfg.Limits, +d: Cd.Def) -> Maybe<&2, Body>:
   +z = Def.size(d)
-  Body.rec.fit(Nat.is_le(z, Body.rec.limit()), z, d)
+  Body.rec.fit(Nat.is_le(z, Body.rec.limit(~limits)), z, d)
 
-def Body.rec.if(rec: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
+def Body.rec.if(~limits: Cfg.Limits, rec: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
   match rec:
     case True{}:
-      Body.rec.of(d(Unit{}))
+      Body.rec.of(~limits, d(Unit{}))
     case False{}:
       None{}
 
@@ -762,20 +771,20 @@ def Term.has(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
 
 # ok: the def goes in place of a call; else rec: it calls itself, and its term is small when that
 # call counts as any other
-def Body.pick(ok: Bool, copy: Bool, rec: Unit -> Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
+def Body.pick(~limits: Cfg.Limits, ok: Bool, copy: Bool, rec: Unit -> Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
   match ok:
     case True{}:
-      Body.of(copy, d(Unit{}))
+      Body.of(~limits, copy, d(Unit{}))
     case False{}:
-      Body.rec.if(rec(Unit{}), d)
+      Body.rec.if(~limits, rec(Unit{}), d)
 
 # what goes in place of a call of the def d, when something can
-def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
+def Def.body(~limits: Cfg.Limits, +d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
   match d:
     case Bk.Def{+k, +t, +v, +o}:
       +c = Copy.is(k)
-      Body.const(Term.const(v, False{}), u => Body.pick(Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit()))), c,
-        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit())), Term.has(v, k)), z => code(Bk.Def{k, t, v, o})))
+      Body.const(Term.const(v, False{}), u => Body.pick(~limits, Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit(~limits)))), c,
+        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit(~limits))), Term.has(v, k)), z => code(Bk.Def{k, t, v, o})))
 
 # Chains
 #
@@ -822,10 +831,10 @@ def Info.of(+ds: List<&2, Bool>, w: Nat, +b: Maybe<&2, Body>, a: Maybe<&2, Arith
   Info{ds, Nat.min(w, List.length(&2, Bool, ds)), b, a, Body.chain(b, v, k)}
 
 # what is known of the def d. code: its naive code; p: the primitive that it is
-def Def.info(+d: Bk.Def, code: Bk.Def -> Cd.Def, p: Maybe<&2, Pm.Prim>) -> Info:
+def Def.info(~limits: Cfg.Limits, +d: Bk.Def, code: Bk.Def -> Cd.Def, p: Maybe<&2, Pm.Prim>) -> Info:
   match d:
     case Bk.Def{+k, +t, +v, +o}:
-      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)), v, k)
+      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(~limits, Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)), v, k)
 
 def Info.args(i: Maybe<&2, Info>) -> List<&2, Bool>:
   match i:

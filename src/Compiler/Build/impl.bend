@@ -1,4 +1,5 @@
 import Base
+import ../shared.bend as Cfg
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
@@ -121,17 +122,17 @@ def Def.code(fd: Bool, +sg: Nm.Trie<Nv.Sig>, d: Bk.Def) -> Cd.Def:
       Nv.Def.code(sg, d)
 
 # that of the def d of the book t, whose signatures are sg
-def Def.iface(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
-  Iface.of(Fc.Def.info(d, u => Def.code(fd, sg, d), Pm.Prims.at(t, Def.name(d))), d)
+def Def.iface(~limits: Cfg.Limits, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
+  Iface.of(Fc.Def.info(~limits, d, u => Def.code(fd, sg, d), Pm.Prims.at(t, Def.name(d))), d)
 
 # those of the defs ds
-def Defs.ifaces(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>) -> Nm.Trie<Iface>:
+def Defs.ifaces(~limits: Cfg.Limits, ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>) -> Nm.Trie<Iface>:
   match ds:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{d, rest}:
       +c = Def.core(d)
-      Nm.Trie.set(Iface, Def.name(c), Some{Def.iface(fd, sg, t, c)}, Defs.ifaces(rest, fd, sg, t))
+      Nm.Trie.set(Iface, Def.name(c), Some{Def.iface(~limits, fd, sg, t, c)}, Defs.ifaces(~limits, rest, fd, sg, t))
 
 # Scopes
 # ------
@@ -163,8 +164,10 @@ def Scope.infos(r: Scope) -> Nm.Trie<Fc.Info>:
       ns
 
 # at most how many names a scope looks at, past those in the term of its def
-def Scope.room() -> Nat:
-  U32.to_nat(1024)
+def Scope.room(~limits: Cfg.Limits) -> Nat:
+  match limits:
+    case Cfg.Limits{_, _, _, _, _, _, n, _}:
+      n
 
 def Scope.has(r: Scope, +k: List<&2, Word(8n)>) -> Bool:
   match r:
@@ -236,8 +239,8 @@ def Scope.run(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r
       r0
 
 # the scope of a def with the names js in its term
-def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
-  Scope.run(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Scope.room()), js, ifs, Scope.empty())
+def Scope.of(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
+  Scope.run(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Scope.room(~limits)), js, ifs, Scope.empty())
 
 # Objects
 # -------
@@ -264,17 +267,17 @@ def Known.work(t: Nm.Trie<Bk.Def>) -> Nat:
   Work.or(Fx.Trie.steps(t))
 
 # what is known of the book ds, given its core trie t = Defs.of(ds) and found flag fd
-def Known.of.with(n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +fd: Bool) -> Known:
+def Known.of.with(~limits: Cfg.Limits, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +fd: Bool) -> Known:
   +sg = Nv.Sigs.of(ds)
-  Known{n, sg, Defs.ifaces(ds, fd, sg, t), fd}
+  Known{n, sg, Defs.ifaces(~limits, ds, fd, sg, t), fd}
 
 # what is known of the book ds, given its core trie t = Defs.of(ds)
-def Known.of.in(n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Known:
-  Known.of.with(n, ds, t, Fx.Book.is_found_whole(Known.work(t), ds))
+def Known.of.in(~limits: Cfg.Limits, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Known:
+  Known.of.with(~limits, n, ds, t, Fx.Book.is_found_whole(Known.work(t), ds))
 
 # what is known of the book ds
-def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
-  Known.of.in(n, ds, Defs.of(ds))
+def Known.of(~limits: Cfg.Limits, n: Nat, +ds: List<&2, Bk.Def>) -> Known:
+  Known.of.in(~limits, n, ds, Defs.of(ds))
 
 def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
   match kn:
@@ -305,18 +308,18 @@ def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
 
 # the blocks of the side s of the def with the code d. i: what is known of it; ns:
 # what is known of the defs in its scope
-def Side.opt(s: Nt.Side, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Dr.Opt:
+def Side.opt(~limits: Cfg.Limits, s: Nt.Side, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Dr.Opt:
   match s:
     case Nt.Side.call{}:
-      Dr.Def.call(n, ns, i, d)
+      Dr.Def.call(~limits, n, ns, i, d)
     case Nt.Side.value{}:
-      Dr.Def.value(n, ns, i, d)
+      Dr.Def.value(~limits, n, ns, i, d)
     case Nt.Side.tree{}:
       Dr.Opt{Fa.Def.tree(ns, d), None{}}
 
 # those of the side s of the def d, whose scope is r
-def Def.opt(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
-  Side.opt(s, n, Scope.infos(r), i, Def.code(fd, sg, d))
+def Def.opt(~limits: Cfg.Limits, s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, r: Scope, i: Fc.Info, d: Bk.Def) -> Dr.Opt:
+  Side.opt(~limits, s, n, Scope.infos(r), i, Def.code(fd, sg, d))
 
 # the home h is wanted for the home p
 type Want is Data:
@@ -341,7 +344,7 @@ def Trie.size(-V: Data, t: Nm.Trie<V>, n: Nat) -> Nat:
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
   match kn:
     case Known{_, sg, _, _}:
-      Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, Nv.Book.start(sg, Pg.Program.name.main())))
+      Sl.Blocks.sel(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, Nv.Book.start(sg, Pg.Program.name.main())))
 
 # the same without the optimizer
 def Known.plain(kn: Known) -> Known:
@@ -375,10 +378,10 @@ def Module.first(m: Maybe<&2, List<&2, Word(8n)>>, other: Unit -> List<&2, Word(
 type Own is Data:
   Own{}
 
-def Own.funs(o: Own) -> List<&2, Nt.Fun>:
+def Own.funs(~memory: Rt.Layout, o: Own) -> List<&2, Nt.Fun>:
   match o:
     case Own{}:
-      Rt.Runtime.funs()
+      Rt.Runtime.funs(~memory)
 
 # whether p, past n bytes, has fewer than 2^26 bytes in all. few: whether the bytes before
 # are few
