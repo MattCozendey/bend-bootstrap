@@ -155,22 +155,22 @@ const getBytes = (defs: readonly Def[]): Bytes => Buffer.from(getBookBytes(defs)
 
 const getMix = (name: string, width: number): string =>
   `def ${name}(n: Nat, x: Word(8n)) -> Word(8n):
-  match n:
-    case 0n:
-      ${"Word.inc(8n, ".repeat(width)}x${")".repeat(width)}
-    case 1n+p:
-      ${name}(p, Word.inc(8n, x))
+  step(n, ${"Word.inc(8n, ".repeat(width)}x${")".repeat(width)})
 `;
+
+const getWidth = (round: number): number => WIDTH + 8 * (round + 1);
 
 const getNode = (depth: number, i: number): string => `node${depth}at${i}`;
 
 const getTree = (n: number, depth = 0, i = 0): string => {
   const stride = 2 ** depth;
   const isLast = stride * 2 === n;
-  const getCall = (j: number) => isLast ? `leaf${j}(x)` : `${getNode(depth + 1, j)}(x, t)`;
+  const getCall = (j: number) => isLast
+    ? `Maybe.default(&2, Word(8n), List.head(&2, Word(8n), leaf${j}([x])), x)`
+    : `${getNode(depth + 1, j)}(x, t)`;
   const children = isLast ? "" : getTree(n, depth + 1, i) + getTree(n, depth + 1, i + stride);
   return `${children}
-def ${getNode(depth, i)}(x: Word(8n), bits: Word(${8 - depth}n)) -> Word(8n):
+def ${getNode(depth, i)}(+x: Word(8n), bits: Word(${8 - depth}n)) -> Word(8n):
   match bits:
     case WCon{False{}, t}:
       ${getCall(i)}
@@ -182,12 +182,23 @@ def ${getNode(depth, i)}(x: Word(8n), bits: Word(${8 - depth}n)) -> Word(8n):
 const getTemplate = (n: number, callers: number): string =>
   `import Base
 
+def step(n: Nat, x: Word(8n)) -> Word(8n):
+  match n:
+    case 0n:
+      x
+    case 1n+p:
+      step(p, Word.inc(8n, x))
+
 ${getMix("mix", WIDTH)}
 ${getMix("hold", WIDTH)}
-${Array.from({ length: EDITS / 4 }, (_, i) => getMix(`wide${i}`, WIDTH + i + 1)).join("\n")}
+${Array.from({ length: EDITS / 4 }, (_, i) => getMix(`wide${i}`, getWidth(i))).join("\n")}
 ${Array.from({ length: n }, (_, i) => ["leaf", "variant"].map((prefix, extra) =>
-    `def ${prefix}${i}(x: Word(8n)) -> Word(8n):
-  ${i < callers ? "mix" : "hold"}(${1 + i % 7 + extra}n, x)
+    `def ${prefix}${i}(xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{x, rest}:
+      Con{${i < callers ? "mix" : "hold"}(${1 + i % 7 + extra}n, x), ${prefix}${i}(rest)}
 `).join("\n")).join("\n")}
 ${getTree(n)}
 
@@ -227,7 +238,7 @@ const getRevision = (all: ReadonlyMap<string, Def>, prev: Revision, index: numbe
   };
   if (index % 4 === 0) {
     const name = `wide${round}`;
-    return getNext({ ...program, width: WIDTH + round + 1 }, [getRenamed(getDef(name), name, "mix")]);
+    return getNext({ ...program, width: getWidth(round) }, [getRenamed(getDef(name), name, "mix")]);
   }
   if (index % 4 === 2) return getNext({ ...program, width: WIDTH }, [getDef("mix")]);
   if (index % 4 === 1) {
@@ -237,7 +248,7 @@ const getRevision = (all: ReadonlyMap<string, Def>, prev: Revision, index: numbe
   const name = `newleaf${round}`;
   const parent = getNode(Math.log2(n) - 1, slot % (n / 2));
   const branch = defs.find((d) => d.name === parent)!;
-  const added = { ...getDef(`leaf${slot}`), name };
+  const added = getRenamed(getDef(`leaf${slot}`), `leaf${slot}`, name);
   return getNext({ ...program, leaves: leaves.with(slot, { name, n: 1 + slot % 7 }) },
     [added, getRenamed(branch, leaf.name, name)], leaf.name);
 };
