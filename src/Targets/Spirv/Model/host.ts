@@ -31,7 +31,7 @@ const getLibrary = () =>
     spv_new: { args: [pointer, u64, pointer, u64, u64, i64], returns: pointer },
     spv_is_open: { args: [pointer], returns: bool },
     spv_step: { args: [pointer, pointer, u64], returns: nothing },
-    spv_is_busy: { args: [pointer], returns: bool },
+    spv_is_done: { args: [pointer, u64], returns: bool },
     spv_wait: { args: [pointer, pointer], returns: u32 },
     spv_read: { args: [pointer, pointer, u64], returns: u32 },
     spv_stop: { args: [pointer], returns: nothing },
@@ -58,7 +58,7 @@ export const getSpirvMachine = (program: Uint8Array, { device, maxPages, lose }:
       const list = getList(parts.flatMap((part) => [Number(getAddress(part) ?? 0), part.length]));
       lib.spv_step(slot, getAddress(list), parts.length);
     },
-    isBusy: () => lib.spv_is_busy(slot),
+    isDone: (limit) => lib.spv_is_done(slot, BigInt(Math.floor(limit * 1000))),
     collect: (): End => {
       const status = lib.spv_wait(slot, ptr(said));
       kept = [];

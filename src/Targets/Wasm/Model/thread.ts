@@ -4,7 +4,7 @@
 
 import { type Pointer, ptr, toArrayBuffer } from "bun:ffi";
 import { workerData } from "node:worker_threads";
-import { BASE, COUNT, ENDS, FROM, IDLE, LENGTH, NUMBERS_AT, OVER, PARTS, SIZE, STATE, STATUS } from "./host.ts";
+import { BASE, CLOSED, COUNT, ENDS, FROM, IDLE, LENGTH, NUMBERS_AT, OVER, PARTS, SIZE, STATE, STATUS, WORDS } from "./host.ts";
 
 // types
 
@@ -24,7 +24,7 @@ const NO_ROOM = 0xffffffff;
 const RUN_ENDS = 4;
 
 const { shared, module } = workerData as { readonly shared: SharedArrayBuffer; readonly module: Uint8Array<ArrayBuffer> };
-const words = new Int32Array(shared, 0, 2);
+const words = new Int32Array(shared, 0, WORDS);
 const numbers = new Float64Array(shared, NUMBERS_AT);
 
 // functions
@@ -78,7 +78,7 @@ const tryTurn = (exports: Exports): Kind => {
 const exports = tryExports();
 // a machine that ended stays so
 let ended: Kind | undefined = exports === "refused" ? "refused" : undefined;
-for (;;) {
+while (Atomics.load(words, CLOSED) === 0) {
   while (Atomics.load(words, STATE) === IDLE) Atomics.wait(words, STATE, IDLE);
   if (Atomics.load(words, STATE) === OVER) break;
   const kind: Kind = ended ?? tryTurn(exports as Exports);

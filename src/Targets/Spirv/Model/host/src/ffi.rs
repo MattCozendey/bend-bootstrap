@@ -3,6 +3,7 @@
 use crate::gpu::Gpu;
 use crate::machine::{Kind, Machine, Options, Range, Stop};
 use std::sync::{atomic::{AtomicBool, Ordering}, Arc, Condvar, Mutex};
+use std::time::Duration;
 
 /// What spv_wait gives. READY: it is loaded, or stopped for no reason yet. The others are how its last step ended.
 const READY: u32 = 0;
@@ -113,8 +114,12 @@ pub unsafe extern "C" fn spv_step(slot: &Slot, parts: *const Part, count: u64) {
     bell.notify_all()
 }
 
+/// Waits at most so many microseconds for the end of the step, and gives whether it has ended.
 #[no_mangle]
-pub unsafe extern "C" fn spv_is_busy(slot: &Slot) -> bool { slot.state.0.lock().unwrap().busy }
+pub unsafe extern "C" fn spv_is_done(slot: &Slot, limit: u64) -> bool {
+    let (lock, bell) = &*slot.state;
+    !bell.wait_timeout_while(lock.lock().unwrap(), Duration::from_micros(limit), |s| s.busy).unwrap().1.timed_out()
+}
 
 /// Waits for the end of the step, and gives how it ended. to: gets the address and the number of the bytes that it gave, which
 /// stay until the next step.

@@ -22,7 +22,8 @@ export type Machine = {
   // starts a step with the parts as its input, one after the other, and comes back at once. The machine reads the parts where
   // they are, so nobody may write them before collect
   readonly step: (parts: readonly Uint8Array[]) => void;
-  readonly isBusy: () => boolean;
+  // whether the step has ended, after a wait for that of at most limit ms
+  readonly isDone: (limit: number) => boolean;
   // waits for the end of the step
   readonly collect: () => End;
   // copies of ranges of its memory between two steps: undefined when one is not inside of the memory and its addresses
