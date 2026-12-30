@@ -5,10 +5,25 @@ import Base
 def Count() -> Data:
   Sigma<&2, &2, Nat, n => Word(n)>
 
+def Count.bit(b: Bool, c: Count()) -> Count():
+  match b c:
+    case False{} Tuple{0n, _}:
+      (0n, WNil{})
+    case x Tuple{n, w}:
+      (1n+n, WCon{x, w})
+
+# Keep every bit up to the highest one, including all lower zeros.
+def Count.bits(n: Nat, w: Word(n)) -> Count():
+  match n w:
+    case 0n WNil{}:
+      (0n, WNil{})
+    case 1n+p WCon{b, t}:
+      Count.bit(b, Count.bits(p, t))
+
 def Count.of(x: U32) -> Count():
   match x:
     case U32{w}:
-      (32n, w)
+      Count.bits(32n, w)
 
 type Inline is Data:
   Inline{body: Count(), term: Count(), recursive: Count(), recursive_term: Count()}
