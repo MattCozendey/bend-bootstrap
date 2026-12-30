@@ -1,4 +1,6 @@
 import Base
+import ../../../../Shared/order.bend as O
+import ../../../../Shared/proofs/order.bend as Ord
 import ../../../shared/proofs/word.bend as Wp
 import ../../../shared/outcome.bend as Oc
 import ../../../../Shared/shared.bend as Sd
@@ -77,11 +79,12 @@ def le.add.l(+a: Nat, +b: Nat, +c: Nat, h: L.Le(a, c)) -> L.Le(a, Nat.add(b, c))
   K.le.trans(a, c, Nat.add(b, c), h, (%K.add.comm(c, b) : L.Le(c, _); K.le.add(c, b)))
 
 # The fuel is chosen before the driver gives its rounds. Every peak fits in a U32.
-def lw.bound.mono(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == True{} : Bool}, +k1: Nat, +k2: Nat, +peak: U32, hle: L.Le(k1, k2)) ->
+def lw.bound.mono(+limit: U32, +full: {limit == O.Page.never() : U32}, +k1: Nat, +k2: Nat, +peak: U32, hle: L.Le(k1, k2)) ->
   L.Le(Lw.Bound(k1, peak), Lw.Bound(k2, limit)):
   K.le.trans(Lw.Bound(k1, peak), Lw.Bound(k2, peak), Lw.Bound(k2, limit),
     Fr.mul.le.l(k1, k2, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(peak), 71n)), hle),
-    Lwp.bound.width(k2, peak, limit, Q.le.nat(peak, limit, covers(peak))))
+    Lwp.bound.width(k2, peak, limit, Q.le.nat(peak, limit,
+      (%Equal.sym(U32, limit, O.Page.never(), full) : {U32.is_le(peak, _) == True{} : Bool}; Ord.never.le(peak)))))
 
 def steps.end(k: Nat, +o: Oc.Outcome, +most: U32) ->
   {Md.Steps(k, Md.Cfg.end{o}, most) == Md.Cfg.end{o} : Md.Cfg}:
@@ -3496,7 +3499,7 @@ def EndsWhenInner(+f: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: 
       {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
       {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>
 
-def run.ends_when.ok(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == True{} : Bool}, ok: Bool, +fb: Nat,
+def run.ends_when.ok(+limit: U32, +full: {limit == O.Page.never() : U32}, ok: Bool, +fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
   +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +order: List<&2, Nat>,
@@ -3544,7 +3547,7 @@ def run.ends_when.ok(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == Tr
                     %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                       {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome};
                     Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, rounds, k, order, Oc.Outcome.out_of_memory{}, hlim, eoom,
-                      lw.bound.mono(~limit, ~covers, kb, k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add.r(kb, 48n, TurnsBound(rs, fb), hkb)))}}),
+                      lw.bound.mono(limit, full, kb, k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add.r(kb, 48n, TurnsBound(rs, fb), hkb)))}}),
                 +gs_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
                   +hpg_le = boot.pages.le(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
@@ -3626,9 +3629,9 @@ def run.ends_when.ok(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == Tr
                       (oks, known => Inl{%Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                         {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)) : Oc.Outcome};
                         Dp.run.ends(f, Nat.add(kb, kt), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, rounds, k, order, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks)), hlim, ed_all,
-                          lw.bound.mono(~limit, ~covers, Nat.add(kb, kt), k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))})))))
+                          lw.bound.mono(limit, full, Nat.add(kb, kt), k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))})))))
 
-def run.ends_when_program_does(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == True{} : Bool}, +fb: Nat,
+def run.ends_when_program_does(+limit: U32, +full: {limit == O.Page.never() : U32}, +fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
   valid: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
   made: {Ls.Source.bytes(c, most_c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
@@ -3639,10 +3642,10 @@ def run.ends_when_program_does(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, li
     EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, rounds, k, order)>:
   +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), limit)
   (f, +grows => +ok => +rounds => +order =>
-    run.ends_when.ok(~limit, ~covers, ok, fb, c, ds, w, nf, i, rs, m, k, grows, rounds, order, compiled.prog.of(c, ds, most_c, w, valid, made), pool))
+    run.ends_when.ok(limit, full, ok, fb, c, ds, w, nf, i, rs, m, k, grows, rounds, order, compiled.prog.of(c, ds, most_c, w, valid, made), pool))
 
 # LAW 3: a_run_ends_with_enough_memory (parameterized by ExecPool)
-def run.enough.finish(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == True{} : Bool}, +fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +code: List<&2, U32>,
+def run.enough.finish(+limit: U32, +full: {limit == O.Page.never() : U32}, +fb: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +code: List<&2, U32>,
   +regs: List<&2, Nt.Wd>, +eregs: {regs == Rp.Start.regs() : List<&2, Nt.Wd>},
   +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +order: List<&2, Nat>,
@@ -3747,9 +3750,9 @@ def run.enough.finish(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == T
       %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), code), ew) :
         {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}
       Dp.run.ends(f, Nat.add(kb, kt), code, i, rs, m, grows, rounds, k, order, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), hlim, ed_all,
-        lw.bound.mono(~limit, ~covers, Nat.add(kb, kt), k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))
+        lw.bound.mono(limit, full, Nat.add(kb, kt), k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add(kb, 48n, kt, TurnsBound(rs, fb), hkb, hkt)))
 
-def run.enough.branch(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == True{} : Bool}, has33: Bool, +fb: Nat,
+def run.enough.branch(+limit: U32, +full: {limit == O.Page.never() : U32}, has33: Bool, +fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
   +nf: Nat, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   +grows: List<&2, Maybe<&2, Nat>>, +rounds: List<&2, Sv.Spirv.Round>, +order: List<&2, Nat>,
@@ -3800,7 +3803,7 @@ def run.enough.branch(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == T
                   %Equal.sym(List<&2, Word(8n)>, w, Ls.Code.bytes(Ma.Machine.words(), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ew) :
                     {Sv.Spirv.run(f, _, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome}
                   Dp.run.ends(f, kb, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), i, rs, m, grows, rounds, k, order, Oc.Outcome.out_of_memory{}, hlim, eoom,
-                    lw.bound.mono(~limit, ~covers, kb, k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add.r(kb, 48n, TurnsBound(rs, fb), hkb))),
+                    lw.bound.mono(limit, full, kb, k_max, Lw.Peak(U32.inc(U32{Sd.Word.pad(16n, 16n, k)}), rounds), le.add.r(kb, 48n, TurnsBound(rs, fb), hkb))),
                 _ => _ => +mb => _ => _ => _ => sm1_b => _ => _ => hinv_b => _ =>
                   +hpg_le = boot.pages.le(regs, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, size_most.to.bound(mb, 1, most, hmost_lt, sm1_b))
                   +ef : {True{} == False{} : Bool} =
@@ -3847,7 +3850,7 @@ def run.enough.branch(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == T
                     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, ls, linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +gs_b => hgr_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => hinv_b => hat_b =>
                   +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
-                  run.enough.finish(~limit, ~covers, fb, nf, c, w, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), regs, eregs, i, rs, m, k, grows, rounds, order, gs_b, kb, ew, hlim, emost, h33_most, hgr_b, hkb, known,
+                  run.enough.finish(limit, full, fb, nf, c, w, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), regs, eregs, i, rs, m, k, grows, rounds, order, gs_b, kb, ew, hlim, emost, h33_most, hgr_b, hkb, known,
                     run.turns(rs, fb, nf, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
                       Nil{}, regs, Rt.Start.pages(), True{}, i,
                       Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
@@ -3860,7 +3863,7 @@ def run.enough.branch(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == T
                         (size_most.to.bound(mb, 1, most, hmost_lt, sm1_b), (size_most.to.bound(mb, 2, most, hmost_lt, sm2_b), ({==}, hgs_regs)))))),
                       hat_b, pool)))))
 
-def run.ends_with_enough_memory(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, limit) == True{} : Bool}, +fb: Nat,
+def run.ends_with_enough_memory(+limit: U32, +full: {limit == O.Page.never() : U32}, +fb: Nat,
   +c: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
   valid: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
   made: {Ls.Source.bytes(c, most_c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
@@ -3874,7 +3877,7 @@ def run.ends_with_enough_memory(~limit: U32, ~covers: @g: U32 -> {U32.is_le(g, l
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}>:
   +f = Lw.Bound(Nat.add(48n, TurnsBound(rs, fb)), limit)
   (f, +grows => +rounds => +order => grants =>
-    run.enough.branch(~limit, ~covers, Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), fb, c, ds, w, nf, i, rs, m, k, grows, rounds, order,
+    run.enough.branch(limit, full, Nat.is_le(Rt.Start.pages(), Ls.Pages(m)), fb, c, ds, w, nf, i, rs, m, k, grows, rounds, order,
       compiled.prog.of(c, ds, most_c, w, valid, made), frames_fit, known, grants, {==}, pool))
 
 # LAW 4: a_run_is_in_the_subset (corollary of Law 1 + safe)

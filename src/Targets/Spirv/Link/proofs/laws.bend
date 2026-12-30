@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/order.bend as O
 import ../../../shared/outcome.bend as Oc
 import ../../Model/impl.bend as Sv
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -24,72 +25,72 @@ def exec.pool(rs: Md.Bytes(), +c: Rp.Source, +nf: Nat) -> Ss.ExecPool(rs, c, nf,
       (exec.pair(c, nf), exec.pool(rest, c, nf))
 
 def repack.only(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +rs: Md.Bytes(),
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
-  h: Ss.EndsOnlyGoal(c, w, f, i, rs, m, grows, ok, turns, k, order)) ->
+  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +rounds: List<&2, Sv.Spirv.Round>, +k: Word(16n), +order: List<&2, Nat>,
+  h: Ss.EndsOnlyGoal(c, w, f, i, rs, m, grows, ok, rounds, k, order)) ->
   Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks =>
     {Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>>:
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(f0, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>>:
   match h:
     case Tuple{+f0, Tuple{+oks, body}}:
       (f0, (oks, body))
 
 def repack.when.inner(+f: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(),
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
-  h: Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order)) ->
+  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +rounds: List<&2, Sv.Spirv.Round>, +k: Word(16n), +order: List<&2, Nat>,
+  h: Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, rounds, k, order)) ->
   Sigma<List<&2, Bool>, oks =>
     @known: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) == True{} : Bool} ->
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>:
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>:
   match h:
     case Tuple{+oks, body}:
       (oks, body)
 
 def repack.when(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   h: Sigma<&2, &1, Nat, f =>
-    @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
-    Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order)>) ->
+    @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+rounds: List<&2, Sv.Spirv.Round> -> @+order: List<&2, Nat> ->
+    Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, rounds, k, order)>) ->
   Sigma<Nat, f =>
-    @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
+    @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+rounds: List<&2, Sv.Spirv.Round> -> @+order: List<&2, Nat> ->
     Sigma<List<&2, Bool>, oks =>
       @known: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) == True{} : Bool} ->
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
-        {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
-        {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>>:
+      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Oc.Outcome} |
+        {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+        {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}>>:
   match h:
     case Tuple{+f, rest}:
-      (f, +grows => +ok => +turns => +order =>
-        repack.when.inner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order, rest(grows)(ok)(turns)(order)))
+      (f, +grows => +ok => +rounds => +order =>
+        repack.when.inner(f, nf, c, w, i, rs, m, grows, ok, rounds, k, order, rest(grows)(ok)(rounds)(order)))
 
 def repack.enough(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   h: Sigma<&2, &1, Nat, f =>
-    @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
+    @+grows: List<&2, Maybe<&2, Nat>> -> @+rounds: List<&2, Sv.Spirv.Round> -> @+order: List<&2, Nat> ->
     @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}>) ->
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}>) ->
   Sigma<Nat, f =>
-    @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
+    @+grows: List<&2, Maybe<&2, Nat>> -> @+rounds: List<&2, Sv.Spirv.Round> -> @+order: List<&2, Nat> ->
     @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}>:
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}>:
   match h:
     case Tuple{+f, rest}:
       (f, rest)
 
-def Ls.a_run_ends_only_as_its_program_does(c, ds, most, w, valid, made, f, i, rs, m, grows, ok, turns, k, order):
-  +nf = Lw.Long(f, turns)
-  repack.only(c, w, f, i, rs, m, grows, ok, turns, k, order,
-    Ss.run.ends_only_as_program(In.FnBound(nf, Ss.Program.funs(c)), c, ds, most, w, valid, made, f, i, rs, m, grows, ok, turns, k, order, exec.pool(rs, c, nf)))
+def Ls.a_run_ends_only_as_its_program_does(c, ds, most, w, valid, made, f, i, rs, m, grows, ok, rounds, k, order):
+  +nf = Lw.Long(f, rounds)
+  repack.only(c, w, f, i, rs, m, grows, ok, rounds, k, order,
+    Ss.run.ends_only_as_program(In.FnBound(nf, Ss.Program.funs(c)), c, ds, most, w, valid, made, f, i, rs, m, grows, ok, rounds, k, order, exec.pool(rs, c, nf)))
 
 def Ls.a_run_ends_when_its_program_does(c, ds, most, w, valid, made, n, i, rs, m, k):
   repack.when(n, c, w, i, rs, m, k,
-    Ss.run.ends_when_program_does(In.FnBound(n, Ss.Program.funs(c)), c, ds, most, w, valid, made, n, i, rs, m, k, exec.pool(rs, c, n)))
+    Ss.run.ends_when_program_does(O.Page.never(), {==}, In.FnBound(n, Ss.Program.funs(c)), c, ds, most, w, valid, made, n, i, rs, m, k, exec.pool(rs, c, n)))
 
 def Ls.a_run_ends_with_enough_memory(c, ds, most, w, valid, made, n, i, rs, m, k, frames_fit, known):
   repack.enough(n, c, w, i, rs, m, k,
-    Ss.run.ends_with_enough_memory(In.FnBound(n, Ss.Program.funs(c)), c, ds, most, w, valid, made, n, i, rs, m, k, frames_fit, known, exec.pool(rs, c, n)))
+    Ss.run.ends_with_enough_memory(O.Page.never(), {==}, In.FnBound(n, Ss.Program.funs(c)), c, ds, most, w, valid, made, n, i, rs, m, k, frames_fit, known, exec.pool(rs, c, n)))
 
 def Ls.a_run_is_in_the_subset(c, ds, most, w, valid, made, f, i, rs, d, safe):
-  +nf = Lw.Long(f, Ss.driver.turns(d))
+  +nf = Lw.Long(f, Ss.driver.rounds(d))
   Ss.run.in_subset(In.FnBound(nf, Ss.Program.funs(c)), c, ds, most, w, valid, made, f, i, rs, d, safe, exec.pool(rs, c, nf))
