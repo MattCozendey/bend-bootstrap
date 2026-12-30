@@ -124,3 +124,10 @@ def not.or(a: Bool, -b: Bool) -> {Bool.not(Bool.or(a, b)) == Bool.and(Bool.not(a
       {==}
     case False{}:
       {==}
+
+def pick.t(-A: Data, b: Bool, -x: A, -y: A, h: True(b)) -> {Bool.pick(A, b, x, y) == x : A}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.ff({y == x : A}, h)
