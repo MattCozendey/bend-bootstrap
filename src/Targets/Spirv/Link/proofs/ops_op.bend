@@ -19,14 +19,14 @@ import ./ops_tag.bend as Ot
 
 def on.wd(+idx: Nat, w: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>, -G: Nt.Wd -> Type, +r: Nt.Wd,
   +ec: {f(w) == Some{r} : Maybe<&2, Nt.Wd>},
-  em: {Nv.wd.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  em: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   hit: Nv.Wd.HitF(idx, Maybe<&2, Nt.Wd>, f, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u))) -> G(w):
   Nv.wd.at.f(idx, Maybe<&2, Nt.Wd>, w, f, _ => None{}, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u),
     u => e0 => K.none.some(Nt.Wd, G(u), r, e0), em, hit)(ec)
 
 def on.wd2(+i0: Nat, +i1: Nat, w: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>, -G: Nt.Wd -> Type, +r: Nt.Wd,
   +ec: {f(w) == Some{r} : Maybe<&2, Nt.Wd>},
-  em: {Nv.wd.mask_f2(i0, i1, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  em: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f2(i0, i1, Maybe<&2, Nt.Wd>, f, _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   h0: Nv.Wd.HitF(i0, Maybe<&2, Nt.Wd>, f, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u)),
   h1: Nv.Wd.HitF(i1, Maybe<&2, Nt.Wd>, f, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u))) -> G(w):
   Nv.wd.at.f2(i0, i1, Maybe<&2, Nt.Wd>, w, f, _ => None{}, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u),
@@ -34,7 +34,7 @@ def on.wd2(+i0: Nat, +i1: Nat, w: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>, -G: Nt.W
 
 def on.cell(+idx: Nat, t: Nt.Cell, -f: Nt.Cell -> Maybe<&2, Nt.Wd>, -G: Nt.Cell -> Type, +r: Nt.Wd,
   +ec: {f(t) == Some{r} : Maybe<&2, Nt.Wd>},
-  em: {Nv.cell.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.cell.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Cell -> Maybe<&2, Nt.Wd>},
+  em: {Nv.cell.sees(Maybe<&2, Nt.Wd>, Nv.cell.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{})) == Nv.cell.sees(Maybe<&2, Nt.Wd>, Nv.cell.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Cell -> Maybe<&2, Nt.Wd> -> Type},
   hit: Nv.Cell.HitF(idx, Maybe<&2, Nt.Wd>, f, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u))) -> G(t):
   Nv.cell.at.f(idx, Maybe<&2, Nt.Wd>, t, f, _ => None{}, u => m => @+e: {m == Some{r} : Maybe<&2, Nt.Wd>} -> G(u),
     u => e0 => K.none.some(Nt.Wd, G(u), r, e0), em, hit)(ec)

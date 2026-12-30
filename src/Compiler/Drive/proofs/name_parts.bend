@@ -191,7 +191,7 @@ def shows.lab(+q: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, -k: List<&2, Word
     Equal.cong(Cd.Val, Cd.Val, y => Cd.Val.tup{q, Cd.Val.lab{j}, y}, b, z, Equal.cong(Maybe<&2, R.Ctor>, Cd.Val, c => N.Ctor.rest(c), Some{R.Ctor{j, b}}, Some{R.Ctor{k, z}}, e))), d))
 
 def view.live.q(+q: Bk.Quan, y: Cd.Val, +b: Cd.Val, -k: List<&2, Word(8n)>, -z: Cd.Val, d: {Cd.Quan.is_dead(q) == False{} : Bool},
-  e0: {Vc.val.mask_f(0n, Maybe<&2, R.Ctor>, u => R.K.view(Cd.Val.tup{q, u, b}), _ => None{}) == Vc.val.def_f(Maybe<&2, R.Ctor>, _ => None{}) : Cd.Val -> Maybe<&2, R.Ctor>},
+  e0: {Vc.val.sees(Maybe<&2, R.Ctor>, Vc.val.mask_f(0n, Maybe<&2, R.Ctor>, u => R.K.view(Cd.Val.tup{q, u, b}), _ => None{})) == Vc.val.sees(Maybe<&2, R.Ctor>, Vc.val.def_f(Maybe<&2, R.Ctor>, _ => None{})) : Cd.Val -> Maybe<&2, R.Ctor> -> Type},
   e1: @+j: List<&2, Word(8n)> -> {R.K.view(Cd.Val.tup{q, Cd.Val.lab{j}, b}) == Some{R.Ctor{j, b}} : Maybe<&2, R.Ctor>},
   e: {R.K.view(Cd.Val.tup{q, y, b}) == Some{R.Ctor{k, z}} : Maybe<&2, R.Ctor>}) -> Shows(Cd.Val.tup{q, y, b}, k, z):
   Vc.val.at.f(0n, Maybe<&2, R.Ctor>, y, u => R.K.view(Cd.Val.tup{q, u, b}), _ => None{},
