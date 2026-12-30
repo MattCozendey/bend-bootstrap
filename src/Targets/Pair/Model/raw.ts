@@ -26,7 +26,8 @@ export type Outcome =
 // one request that was sent, and its response
 type Asked = { readonly request: Uint8Array; readonly response: Bytes | undefined };
 
-// state: new until its first step, whose end makes its memory readable. started: when its last step started. ran: how long its earlier steps took, up to the wait for each one, in ms
+// state: new until its first step, whose end makes its memory readable. started: when its last step started. ran: how long its
+// earlier steps took, up to the wait for each one, in ms
 type Slot = { readonly machine: Machine; state: "new" | "idle" | "busy" | "over"; started: number; ran: number };
 
 type Host = {
@@ -43,7 +44,7 @@ type Host = {
 // how many numbers each operation has, by its own number
 const SIZES: readonly number[] = [1, 1, 3, 1, 1, 3, 1, 1, 3, 0, 1, 1, 3];
 // how a program stopped, by its number
-const STOPS = ["reply", "halt", "out_of_memory", "out_of_stack", "refused", "no_result", "trap", "not_done", "yield", "lost"] as const;
+export const STOPS = ["reply", "halt", "out_of_memory", "out_of_stack", "refused", "no_result", "trap", "not_done", "yield", "lost"] as const;
 const UNSUPPORTED = { kind: "unsupported" } as const;
 
 // functions
