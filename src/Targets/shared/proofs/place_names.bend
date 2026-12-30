@@ -28,6 +28,46 @@ def slot.none(p: Pl.Places, k: Key(), -at: U32) ->
   match p:
     case Pl.Places{ks, t}: place.none(Nm.Trie.get(Nat, k, ks), at, t)
 
+# Parallel insertions give a slot table and a plain set the same domain.
+type Domain<-p: Pl.Places, -t: Nm.Trie<Unit>> is Data:
+  Domain.none{ps: {Pl.Places.none() == p : Pl.Places}, keys: {Nm.Trie.empty{} == t : Nm.Trie<Unit>}}
+  Domain.add{q: Pl.Places, s: Nm.Trie<Unit>, j: Key(), n: U32, prev: Domain<q, s>,
+    ps: {Pl.Places.add(q, j, n) == p : Pl.Places}, keys: {Nm.Trie.set(Unit, j, Some{Unit{}}, s) == t : Nm.Trie<Unit>}}
+
+def Same(-p: Pl.Places, -t: Nm.Trie<Unit>, -k: Key()) -> Data:
+  {Maybe.is_none(&2, Nat, Pl.Places.slot(p, k)) == Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)) : Bool}
+
+def same.add(b: Bool, p: Pl.Places, +t: Nm.Trie<Unit>, +k: Key(), +j: Key(), +n: U32,
+  +e: {Sd.Name.is_eq(k, j) == b : Bool}, h: Same(p, t, k)) ->
+  Same(Pl.Places.add(p, j, n), Nm.Trie.set(Unit, j, Some{Unit{}}, t), k):
+  match b p:
+    case True{} Pl.Places{+ks, +s}:
+      +i = Pl.Sums.count(s)
+      %Equal.sym(Key(), k, j, Np.name.eq(k, j, e)) : Same(Pl.Places.add(Pl.Places{ks, s}, j, n), Nm.Trie.set(Unit, j, Some{Unit{}}, t), _)
+      %Equal.sym(Maybe<&2, Nat>, Nm.Trie.get(Nat, j, Nm.Trie.set(Nat, j, Some{i}, ks)), Some{i}, Np.get.same(Nat, j, Some{i}, ks)) :
+        {Maybe.is_none(&2, Nat, _) == Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, t))) : Bool}
+      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, t)), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, t)) :
+        {False{} == Maybe.is_none(&2, Unit, _) : Bool}
+      {==}
+    case False{} Pl.Places{+ks, +s}:
+      +i = Pl.Sums.count(s)
+      %Equal.sym(Maybe<&2, Nat>, Nm.Trie.get(Nat, k, Nm.Trie.set(Nat, j, Some{i}, ks)), Nm.Trie.get(Nat, k, ks), Np.get.other(Nat, k, j, Some{i}, ks, e)) :
+        {Maybe.is_none(&2, Nat, _) == Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, t))) : Bool}
+      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, t)), Nm.Trie.get(Unit, k, t), Np.get.other(Unit, k, j, Some{Unit{}}, t, e)) :
+        {Maybe.is_none(&2, Nat, Nm.Trie.get(Nat, k, ks)) == Maybe.is_none(&2, Unit, _) : Bool}
+      h
+
+def domain.same(-p: Pl.Places, -t: Nm.Trie<Unit>, +k: Key(), h: Domain<p, t>) -> Same(p, t, k):
+  match h:
+    case Domain.none{a, b}:
+      %a : Same(_, t, k)
+      %b : Same(Pl.Places.none(), _, k)
+      {==}
+    case Domain.add{+q, +s, +j, +n, prev, a, b}:
+      %a : Same(_, t, k)
+      %b : Same(Pl.Places.add(q, j, n), _, k)
+      same.add(Sd.Name.is_eq(k, j), q, s, k, j, n, {==}, domain.same(q, s, k, prev))
+
 def Parts() -> Data:
   List<&2, Pl.Part>
 

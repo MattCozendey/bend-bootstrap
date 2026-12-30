@@ -104,6 +104,17 @@ def Fn.key(f: Nt.Fn) -> List<&2, Word(8n)>:
     case Nt.Fn.rt{u}:
       Key.of(3, U32.from_nat(u), Nil{})
 
+def Body.key(b: Cd.Body) -> List<&2, Word(8n)>:
+  match b:
+    case Cd.Body{f, _, _, _}: Fn.key(f)
+
+def Body.size(b: Cd.Body) -> U32:
+  match b:
+    case Cd.Body{_, _, n, _}: n
+
+def Bodies.unique(bs: List<&2, Cd.Body>, p: Pl.Places) -> Maybe<&2, Pl.Places>:
+  Pl.Places.unique(~Cd.Body, ~Body.key, ~Body.size, bs, p)
+
 # the names and the sizes of the functions bs. A new size of one function changes one path of the tree
 def Bodies.parts(bs: List<&2, Cd.Body>) -> List<&2, Pl.Part>:
   match bs:
@@ -245,11 +256,17 @@ def Bodies.code.if(ok: Bool, bs: List<&2, Cd.Body>, ps: Pl.Places, ls: Lb.Labels
     case False{}:
       None{}
 
+def Bodies.code.placed(m: Maybe<&2, Pl.Places>, +bs: List<&2, Cd.Body>, n: U32) -> Maybe<&2, List<&2, U32>>:
+  match m:
+    case None{}:
+      None{}
+    case Some{+ps}:
+      Ct.If(~Maybe<&2, List<&2, U32>>, Bodies.lack(bs, ps), u => None{}, u =>
+        +ls = Labels.of(bs, Lb.Labels.none())
+        Bodies.code.if(Labels.fit(ls), bs, ps, ls, n))
+
 def Bodies.code(+bs: List<&2, Cd.Body>, n: U32) -> Maybe<&2, List<&2, U32>>:
-  +ps = Bodies.places(bs)
-  +ls = Labels.of(bs, Lb.Labels.none())
-  +ok = Ct.And.then(Bool.not(Bodies.lack(bs, ps)), u => Ct.And.then(Labels.fit(ls), v => Places.distinct(bs, Nm.Trie.empty{})))
-  Bodies.code.if(ok, bs, ps, ls, n)
+  Bodies.code.placed(Bodies.unique(bs, Pl.Places.none()), bs, n)
 
 # the most words of 32 bits that the host takes as code (Targets/Spirv/Model/impl.bend)
 def Code.limit() -> U32:

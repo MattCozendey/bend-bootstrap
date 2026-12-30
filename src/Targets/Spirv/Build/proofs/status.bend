@@ -104,7 +104,10 @@ def program.code.gen(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32,
        {Ct.And.then(_, v => Lk.Places.distinct(as, Nm.Trie.empty{})) == True{} : Bool};
      hdis)
   +hbc : {Lk.Bodies.code(as, n) == Some{ws} : Maybe<&2, List<&2, U32>>} =
-    (%Equal.sym(Bool, Ct.And.then(Bool.not(Lk.Bodies.lack(as, ps)), u => Ct.And.then(Lk.Labels.fit(ls), v => Lk.Places.distinct(as, Nm.Trie.empty{}))), True{}, hok) :
+    (%Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Bodies.code(as, n),
+       Lk.Bodies.code.if(Ct.And.then(Bool.not(Lk.Bodies.lack(as, ps)), u => Ct.And.then(Lk.Labels.fit(ls), v => Lk.Places.distinct(as, Nm.Trie.empty{}))), as, ps, ls, n),
+       Po.bodies.code.eq(as, n)) : {_ == Some{ws} : Maybe<&2, List<&2, U32>>};
+     %Equal.sym(Bool, Ct.And.then(Bool.not(Lk.Bodies.lack(as, ps)), u => Ct.And.then(Lk.Labels.fit(ls), v => Lk.Places.distinct(as, Nm.Trie.empty{}))), True{}, hok) :
        {Lk.Bodies.code.if(_, as, ps, ls, n) == Some{ws} : Maybe<&2, List<&2, U32>>};
      {==})
   +elen : {List.length(&2, U32, ws) == Nat.add(Bodies.len(as), 5n) : Nat} =

@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/ctrl.bend as Ct
 import ../../Compiler/Names/impl.bend as Nm
 
 # Places
@@ -139,6 +140,18 @@ def Places.slot(p: Places, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match p:
     case Places{ks, _}:
       Nm.Trie.get(Nat, k, ks)
+
+# Place named objects directly in input order. The slot table doubles as the
+# set of names seen so far, so duplicates need no second table or later pass.
+def Places.unique(~A: Data, ~key: A -> List<&2, Word(8n)>, ~size: A -> U32, xs: List<&2, A>, +p: Places) -> Maybe<&2, Places>:
+  match xs:
+    case Nil{}:
+      Some{p}
+    case Con{+x, rest}:
+      +k = key(x)
+      Ct.If(~Maybe<&2, Places>, Maybe.is_none(&2, Nat, Places.slot(p, k)),
+        u => Places.unique(~A, ~key, ~size, rest, Places.add(p, k, size(x))),
+        u => None{})
 
 def Places.place(i: Maybe<&2, Nat>, at: U32, t: Sums) -> Maybe<&2, U32>:
   match i:

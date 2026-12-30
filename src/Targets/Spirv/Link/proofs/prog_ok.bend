@@ -16,6 +16,8 @@ import ../../Machine/impl.bend as Ma
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../../shared/label.bend as Lb
+import ../../../shared/place.bend as Pl
+import ../../../shared/proofs/place_names.bend as Pn
 import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./rel.bend as Re
@@ -319,6 +321,70 @@ def maybe.bind.some(-A: Data, -B: Data, x: Maybe<&2, A>, -f: A -> Maybe<&2, B>, 
     case Some{a} h0:
       (a, ({==}, h0))
 
+# The fused traversal rejects precisely the names rejected by Places.distinct.
+def unique.step(fresh: Bool, -ok: Bool, -q: Maybe<&2, Pl.Places>, -ps: Pl.Places,
+  h: {q == Bool.pick(Maybe<&2, Pl.Places>, ok, Some{ps}, None{}) : Maybe<&2, Pl.Places>}) ->
+  {Ct.If(~Maybe<&2, Pl.Places>, fresh, u => q, u => None{}) ==
+   Bool.pick(Maybe<&2, Pl.Places>, Ct.And.then(fresh, u => ok), Some{ps}, None{}) : Maybe<&2, Pl.Places>}:
+  match fresh:
+    case True{}: h
+    case False{}: {==}
+
+def bodies.unique(bs: List<&2, Cd.Body>, +p: Pl.Places, +t: Nm.Trie<Unit>, +h: Pn.Domain<p, t>) ->
+  {Lk.Bodies.unique(bs, p) == Bool.pick(Maybe<&2, Pl.Places>, Lk.Places.distinct(bs, t),
+    Some{Pl.Places.adds(Lk.Bodies.parts(bs), p)}, None{}) : Maybe<&2, Pl.Places>}:
+  match bs:
+    case Nil{}: {==}
+    case Con{Cd.Body{+f, _, +n, _}, +rest}:
+      +k = Lk.Fn.key(f)
+      +q = Pl.Places.add(p, k, n)
+      +s = Nm.Trie.set(Unit, k, Some{Unit{}}, t)
+      +placed = Pl.Places.adds(Lk.Bodies.parts(rest), q)
+      %Pn.domain.same(p, t, k, h) :
+        {Ct.If(~Maybe<&2, Pl.Places>, Maybe.is_none(&2, Nat, Pl.Places.slot(p, k)), u => Lk.Bodies.unique(rest, q), u => None{}) ==
+         Bool.pick(Maybe<&2, Pl.Places>, Ct.And.then(_, u => Lk.Places.distinct(rest, s)), Some{placed}, None{}) : Maybe<&2, Pl.Places>}
+      unique.step(Maybe.is_none(&2, Nat, Pl.Places.slot(p, k)), Lk.Places.distinct(rest, s), Lk.Bodies.unique(rest, q), placed,
+        bodies.unique(rest, q, s, Pn.Domain.add{p, t, k, n, h, {==}, {==}}))
+
+# Check the same three conditions as the separate passes, with label work last.
+def code.order(distinct: Bool, lack: Bool, fit: Bool, -bs: List<&2, Cd.Body>, -ps: Pl.Places, -ls: Lb.Labels, -n: U32) ->
+  {Ct.If(~Maybe<&2, List<&2, U32>>, distinct, u =>
+    Ct.If(~Maybe<&2, List<&2, U32>>, lack, v => None{}, v => Lk.Bodies.code.if(fit, bs, ps, ls, n)), u => None{}) ==
+   Lk.Bodies.code.if(Ct.And.then(Bool.not(lack), u => Ct.And.then(fit, v => distinct)), bs, ps, ls, n) : Maybe<&2, List<&2, U32>>}:
+  match distinct lack fit:
+    case True{} True{} _: {==}
+    case True{} False{} True{}: {==}
+    case True{} False{} False{}: {==}
+    case False{} True{} _: {==}
+    case False{} False{} True{}: {==}
+    case False{} False{} False{}: {==}
+
+def code.placed(distinct: Bool, +bs: List<&2, Cd.Body>, +ps: Pl.Places, +n: U32) ->
+  {Lk.Bodies.code.placed(Bool.pick(Maybe<&2, Pl.Places>, distinct, Some{ps}, None{}), bs, n) ==
+   Lk.Bodies.code.if(Ct.And.then(Bool.not(Lk.Bodies.lack(bs, ps)), u => Ct.And.then(Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())), v => distinct)),
+      bs, ps, Lk.Labels.of(bs, Lb.Labels.none()), n) : Maybe<&2, List<&2, U32>>}:
+  match distinct:
+    case True{}:
+      +ls = Lk.Labels.of(bs, Lb.Labels.none())
+      code.order(True{}, Lk.Bodies.lack(bs, ps), Lk.Labels.fit(ls), bs, ps, ls, n)
+    case False{}:
+      +ls = Lk.Labels.of(bs, Lb.Labels.none())
+      code.order(False{}, Lk.Bodies.lack(bs, ps), Lk.Labels.fit(ls), bs, ps, ls, n)
+
+def bodies.code.eq(+bs: List<&2, Cd.Body>, +n: U32) ->
+  {Lk.Bodies.code(bs, n) == Lk.Bodies.code.if(Ct.And.then(Bool.not(Lk.Bodies.lack(bs, Lk.Bodies.places(bs))),
+    u => Ct.And.then(Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())), v => Lk.Places.distinct(bs, Nm.Trie.empty{}))),
+    bs, Lk.Bodies.places(bs), Lk.Labels.of(bs, Lb.Labels.none()), n) : Maybe<&2, List<&2, U32>>}:
+  +ps = Lk.Bodies.places(bs)
+  +ls = Lk.Labels.of(bs, Lb.Labels.none())
+  +distinct = Lk.Places.distinct(bs, Nm.Trie.empty{})
+  +ok = Ct.And.then(Bool.not(Lk.Bodies.lack(bs, ps)), u => Ct.And.then(Lk.Labels.fit(ls), v => distinct))
+  %Equal.sym(Maybe<&2, Pl.Places>, Lk.Bodies.unique(bs, Pl.Places.none()),
+    Bool.pick(Maybe<&2, Pl.Places>, distinct, Some{ps}, None{}),
+    bodies.unique(bs, Pl.Places.none(), Nm.Trie.empty{}, Pn.Domain.none{{==}, {==}})) :
+    {Lk.Bodies.code.placed(_, bs, n) == Lk.Bodies.code.if(ok, bs, ps, ls, n) : Maybe<&2, List<&2, U32>>}
+  code.placed(distinct, bs, ps, n)
+
 def BodiesCodeOk(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>) -> Data:
   +ps = Lk.Bodies.places(bs)
   +ls = Lk.Labels.of(bs, Lb.Labels.none())
@@ -354,7 +420,7 @@ def bodies.code.ok(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
   +ps = Lk.Bodies.places(bs)
   +ls = Lk.Labels.of(bs, Lb.Labels.none())
   bodies.code.ok.if(Lk.Bodies.lack(bs, ps), Lk.Labels.fit(ls), Lk.Places.distinct(bs, Nm.Trie.empty{}),
-    bs, n, code, {==}, {==}, {==}, h)
+    bs, n, code, {==}, {==}, {==}, (%bodies.code.eq(bs, n) : {_ == Some{code} : Maybe<&2, List<&2, U32>>}; h))
 
 # Full unpacked certificate parameterized by all_bs so Boot/Turn bodies are never unfolded
 def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>) -> Data:
