@@ -251,80 +251,60 @@ def Gls.const(gs: List<&2, List<&2, C.As>>) -> Bool:
     case _:
       False{}
 
-def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.is_const(x) == True{} : Bool}) -> {Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}:
+def As.const.elim(x: C.As, -P: C.As -> Type, h: {As.is_const(x) == True{} : Bool},
+  wide: @hi: U32 -> @lo: U32 -> P(C.As.i64{hi, lo}), ten: @hi: U32 -> @lo: U32 -> P(C.As.ten{hi, lo}),
+  low: @hi: U32 -> @lo: U32 -> P(C.As.low{hi, lo}), four: @i: U32 -> P(C.As.four{i}), mask: @m: C.Mask -> P(C.As.mask{m})) -> P(x):
   match x:
-    case C.As.op{+o}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.op{o}], Nil{})) == True{} : Bool}, h)
-    case C.As.i32{+x}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.i32{x}], Nil{})) == True{} : Bool}, h)
-    case C.As.i64{_, _}:
-      {==}
-    case C.As.ten{_, _}:
-      {==}
-    case C.As.low{_, _}:
-      {==}
-    case C.As.four{_}:
-      {==}
-    case C.As.mask{_}:
-      {==}
-    case C.As.get{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.get{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.set{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.set{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.tee{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tee{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.flo{+o, +i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.flo{o, i}], Nil{})) == True{} : Bool}, h)
-    case C.As.reg{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.reg{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.reg_set{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.reg_set{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.load{+o}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.load{o}], Nil{})) == True{} : Bool}, h)
-    case C.As.store{+o}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.store{o}], Nil{})) == True{} : Bool}, h)
-    case C.As.load8{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.load8{}], Nil{})) == True{} : Bool}, h)
-    case C.As.store8{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.store8{}], Nil{})) == True{} : Bool}, h)
-    case C.As.grow{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.grow{}], Nil{})) == True{} : Bool}, h)
-    case C.As.far_load{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_load{}], Nil{})) == True{} : Bool}, h)
-    case C.As.far_store{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_store{}], Nil{})) == True{} : Bool}, h)
-    case C.As.far_grow{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_grow{}], Nil{})) == True{} : Bool}, h)
-    case C.As.call{+f}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.call{f}], Nil{})) == True{} : Bool}, h)
-    case C.As.tail{+y, +f}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tail{y, f}], Nil{})) == True{} : Bool}, h)
-    case C.As.goto{+t}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.goto{t}], Nil{})) == True{} : Bool}, h)
-    case C.As.if{+a, +b}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.if{a, b}], Nil{})) == True{} : Bool}, h)
-    case C.As.when{+a}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.when{a}], Nil{})) == True{} : Bool}, h)
-    case C.As.loop{+a}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.loop{a}], Nil{})) == True{} : Bool}, h)
-    case C.As.br{+d}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.br{d}], Nil{})) == True{} : Bool}, h)
+    case C.As.op{+o}: K.ff(P(C.As.op{o}), h)
+    case C.As.i32{+x}: K.ff(P(C.As.i32{x}), h)
+    case C.As.i64{hi, lo}: wide(hi, lo)
+    case C.As.ten{hi, lo}: ten(hi, lo)
+    case C.As.low{hi, lo}: low(hi, lo)
+    case C.As.four{i}: four(i)
+    case C.As.mask{m}: mask(m)
+    case C.As.get{+i}: K.ff(P(C.As.get{i}), h)
+    case C.As.set{+i}: K.ff(P(C.As.set{i}), h)
+    case C.As.tee{+i}: K.ff(P(C.As.tee{i}), h)
+    case C.As.flo{+o, +i}: K.ff(P(C.As.flo{o, i}), h)
+    case C.As.reg{+i}: K.ff(P(C.As.reg{i}), h)
+    case C.As.reg_set{+i}: K.ff(P(C.As.reg_set{i}), h)
+    case C.As.load{+o}: K.ff(P(C.As.load{o}), h)
+    case C.As.store{+o}: K.ff(P(C.As.store{o}), h)
+    case C.As.load8{}: K.ff(P(C.As.load8{}), h)
+    case C.As.store8{}: K.ff(P(C.As.store8{}), h)
+    case C.As.grow{}: K.ff(P(C.As.grow{}), h)
+    case C.As.far_load{}: K.ff(P(C.As.far_load{}), h)
+    case C.As.far_store{}: K.ff(P(C.As.far_store{}), h)
+    case C.As.far_grow{}: K.ff(P(C.As.far_grow{}), h)
+    case C.As.call{+f}: K.ff(P(C.As.call{f}), h)
+    case C.As.tail{+y, +f}: K.ff(P(C.As.tail{y, f}), h)
+    case C.As.goto{+t}: K.ff(P(C.As.goto{t}), h)
+    case C.As.if{+a, +b}: K.ff(P(C.As.if{a, b}), h)
+    case C.As.when{+a}: K.ff(P(C.As.when{a}), h)
+    case C.As.loop{+a}: K.ff(P(C.As.loop{a}), h)
+    case C.As.br{+d}: K.ff(P(C.As.br{d}), h)
 
-def globals.rev(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.globals.rev(It.Gls.globals(gs), c, hs) == True{} : Bool}:
+def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, -n: U32, h: {As.is_const(x) == True{} : Bool}) ->
+  {Vd.Wasm.valid.is_global(c, hs, V.Global(), Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n)) == True{} : Bool}:
+  As.const.elim(x, x => {Vd.Wasm.valid.is_global(c, hs, V.Global(), Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n)) == True{} : Bool}, h,
+    _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => {==}, _ => {==})
+
+def globals.rev(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +n: U32, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.globals.rev(It.Gls.globals(gs), c, hs, n) == True{} : Bool}:
   match gs:
     case Nil{}:
       {==}
     case Con{Con{+x, Nil{}}, +rest}:
-      +scope = Sx.Wasm.Global.scope(Sx.Wasm.Globaltype, C.As.code([x], Nil{}), hs)
-      K.and.i(Vd.Wasm.valid.is_global(c, scope, V.Global(), C.As.code([x], Nil{})), Vd.Wasm.valid.globals.rev(It.Gls.globals(rest), c, Con{V.Global(), hs}),
-        global(x, c, scope, K.and.l(As.is_const(x), Gls.const(rest), h)), globals.rev(rest, c, Con{V.Global(), hs}, K.and.r(As.is_const(x), Gls.const(rest), h)))
+      K.and.i(Vd.Wasm.valid.is_global(c, hs, V.Global(), Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n)),
+        Vd.Wasm.valid.globals.rev(It.Gls.globals(rest), c, Con{V.Global(), hs}, U32.inc(n)),
+        global(x, c, hs, n, K.and.l(As.is_const(x), Gls.const(rest), h)),
+        globals.rev(rest, c, Con{V.Global(), hs}, U32.inc(n), K.and.r(As.is_const(x), Gls.const(rest), h)))
     case Con{Nil{}, +rest}:
-      K.ff({Vd.Wasm.valid.globals.rev(It.Gls.globals(Con{Nil{}, rest}), c, hs) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.globals.rev(It.Gls.globals(Con{Nil{}, rest}), c, hs, n) == True{} : Bool}, h)
     case Con{Con{+x, Con{+y, +zs}}, +rest}:
-      K.ff({Vd.Wasm.valid.globals.rev(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), c, hs) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.globals.rev(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), c, hs, n) == True{} : Bool}, h)
 
 def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}:
-  globals.rev(gs, c, List.reverse(&2, Sx.Wasm.Globaltype, hs), h)
+  globals.rev(gs, c, List.reverse(&2, Sx.Wasm.Globaltype, hs), U32.from_nat(List.length(&2, Sx.Wasm.Globaltype, hs)), h)
 
 def global.types(gs: List<&2, List<&2, C.As>>) -> {Vd.Wasm.valid.globals(It.Gls.globals(gs)) == List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, gs), V.Global()) : List<&2, Sx.Wasm.Globaltype>}:
   match gs:
@@ -558,64 +538,10 @@ def funcs.types(fs: List<&2, F.Fn>) -> {Vd.Wasm.valid.funcs(F.Fns.funcs(fs)) == 
       Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{t, l}, Vd.Wasm.valid.funcs(F.Fns.funcs(rest)), F.Fns.types(rest), funcs.types(rest))
 
 # a constant names no function
-def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool}) -> {Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}:
-  match x:
-    case C.As.op{+o}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.op{o}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.i32{+x}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.i32{x}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.i64{_, _}:
-      {==}
-    case C.As.ten{_, _}:
-      {==}
-    case C.As.low{_, _}:
-      {==}
-    case C.As.four{_}:
-      {==}
-    case C.As.mask{_}:
-      {==}
-    case C.As.get{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.get{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.set{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.set{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.tee{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tee{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.flo{+o, +i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.flo{o, i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.reg{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.reg{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.reg_set{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.reg_set{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.load{+o}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.load{o}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.store{+o}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.store{o}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.load8{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.load8{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.store8{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.store8{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.grow{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.grow{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.far_load{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_load{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.far_store{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_store{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.far_grow{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_grow{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.call{+f}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.call{f}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.tail{+y, +f}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tail{y, f}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.goto{+t}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.goto{t}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.if{+a, +b}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.if{a, b}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.when{+a}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.when{a}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.loop{+a}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.loop{a}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.br{+d}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.br{d}], Nil{}), r) == r : List<&2, U32>}, h)
+def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool}) ->
+  {Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}:
+  As.const.elim(x, x => {Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h,
+    _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => {==}, _ => {==})
 
 def global.refs(gs: List<&2, List<&2, C.As>>, +r: List<&2, U32>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r) == r : List<&2, U32>}:
   match gs:

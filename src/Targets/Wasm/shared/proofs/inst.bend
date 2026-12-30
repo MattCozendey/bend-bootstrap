@@ -55,64 +55,10 @@ def Gls.values(gs: List<&2, List<&2, C.As>>) -> List<&2, Sx.Wasm.Value>:
     case _:
       Nil{}
 
-def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Bool}) -> {Wm.Wasm.eval(C.As.code([x], Nil{}), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}:
-  match x:
-    case C.As.op{+o}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.op{o}], Nil{}), s) == Some{S.V(As.value(C.As.op{o}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.i32{+x}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.i32{x}], Nil{}), s) == Some{S.V(As.value(C.As.i32{x}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.i64{_, _}:
-      {==}
-    case C.As.ten{_, _}:
-      {==}
-    case C.As.low{_, _}:
-      {==}
-    case C.As.four{_}:
-      {==}
-    case C.As.mask{_}:
-      {==}
-    case C.As.get{+i}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.get{i}], Nil{}), s) == Some{S.V(As.value(C.As.get{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.set{+i}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.set{i}], Nil{}), s) == Some{S.V(As.value(C.As.set{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.tee{+i}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.tee{i}], Nil{}), s) == Some{S.V(As.value(C.As.tee{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.flo{+o, +i}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.flo{o, i}], Nil{}), s) == Some{S.V(As.value(C.As.flo{o, i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.reg{+i}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.reg{i}], Nil{}), s) == Some{S.V(As.value(C.As.reg{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.reg_set{+i}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.reg_set{i}], Nil{}), s) == Some{S.V(As.value(C.As.reg_set{i}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.load{+o}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.load{o}], Nil{}), s) == Some{S.V(As.value(C.As.load{o}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.store{+o}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.store{o}], Nil{}), s) == Some{S.V(As.value(C.As.store{o}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.load8{}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.load8{}], Nil{}), s) == Some{S.V(As.value(C.As.load8{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.store8{}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.store8{}], Nil{}), s) == Some{S.V(As.value(C.As.store8{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.grow{}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.grow{}], Nil{}), s) == Some{S.V(As.value(C.As.grow{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.far_load{}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.far_load{}], Nil{}), s) == Some{S.V(As.value(C.As.far_load{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.far_store{}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.far_store{}], Nil{}), s) == Some{S.V(As.value(C.As.far_store{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.far_grow{}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.far_grow{}], Nil{}), s) == Some{S.V(As.value(C.As.far_grow{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.call{+f}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.call{f}], Nil{}), s) == Some{S.V(As.value(C.As.call{f}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.tail{+y, +f}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.tail{y, f}], Nil{}), s) == Some{S.V(As.value(C.As.tail{y, f}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.goto{+t}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.goto{t}], Nil{}), s) == Some{S.V(As.value(C.As.goto{t}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.if{+a, +b}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.if{a, b}], Nil{}), s) == Some{S.V(As.value(C.As.if{a, b}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.when{+a}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.when{a}], Nil{}), s) == Some{S.V(As.value(C.As.when{a}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.loop{+a}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.loop{a}], Nil{}), s) == Some{S.V(As.value(C.As.loop{a}))} : Maybe<&2, Sx.Wasm.Value>}, h)
-    case C.As.br{+d}:
-      K.ff({Wm.Wasm.eval(C.As.code([C.As.br{d}], Nil{}), s) == Some{S.V(As.value(C.As.br{d}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+def eval.const(x: C.As, -s: Ex.Wasm.Store, -n: U32, h: {Mv.As.is_const(x) == True{} : Bool}) ->
+  {Wm.Wasm.eval(Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}:
+  Mv.As.const.elim(x, x => {Wm.Wasm.eval(Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n), s) == Some{S.V(As.value(x))} : Maybe<&2, Sx.Wasm.Value>}, h,
+    _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => {==}, _ => {==})
 
 def Vals() -> Data:
   List<&2, Sx.Wasm.Value>
@@ -120,28 +66,28 @@ def Vals() -> Data:
 def app(xs: Vals(), ys: Vals()) -> Vals():
   List.append(&2, Sx.Wasm.Value, xs, ys)
 
-def globals.rev(gs: List<&2, List<&2, C.As>>, +s: Ex.Wasm.Store, +rev: Vals(), +h: {Mv.Gls.const(gs) == True{} : Bool}) ->
-  {Wm.Wasm.globals.rev(It.Gls.globals(gs), s, rev) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(gs)))} : Maybe<&2, Ex.Wasm.Store>}:
+def globals.rev(gs: List<&2, List<&2, C.As>>, +s: Ex.Wasm.Store, +rev: Vals(), +n: U32, +h: {Mv.Gls.const(gs) == True{} : Bool}) ->
+  {Wm.Wasm.globals.rev(It.Gls.globals(gs), s, rev, n) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(gs)))} : Maybe<&2, Ex.Wasm.Store>}:
   match gs:
     case Nil{}:
       {==}
     case Con{Con{+x, Nil{}}, +rest}:
       +v = S.V(As.value(x))
-      +ctx = Ex.Wasm.Store.with_globals(s, Sx.Wasm.Global.scope(Sx.Wasm.Value, C.As.code([x], Nil{}), rev))
-      %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Wm.Wasm.eval(C.As.code([x], Nil{}), ctx), Some{v}, eval.const(x, ctx, K.and.l(Mv.As.is_const(x), Mv.Gls.const(rest), h))) :
-        {Maybe.bind(&2, Sx.Wasm.Value, Ex.Wasm.Store, _, w => Wm.Wasm.globals.rev(It.Gls.globals(rest), s, Con{w, rev})) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
-      globals.rev(rest, s, Con{v, rev}, K.and.r(Mv.As.is_const(x), Mv.Gls.const(rest), h))
+      +ctx = Ex.Wasm.Store.with_globals(s, rev)
+      %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Wm.Wasm.eval(Sx.Wasm.Global.reindex(C.As.code([x], Nil{}), n), ctx), Some{v}, eval.const(x, ctx, n, K.and.l(Mv.As.is_const(x), Mv.Gls.const(rest), h))) :
+        {Maybe.bind(&2, Sx.Wasm.Value, Ex.Wasm.Store, _, w => Wm.Wasm.globals.rev(It.Gls.globals(rest), s, Con{w, rev}, U32.inc(n))) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Con{v, Gls.values(rest)}))} : Maybe<&2, Ex.Wasm.Store>}
+      globals.rev(rest, s, Con{v, rev}, U32.inc(n), K.and.r(Mv.As.is_const(x), Mv.Gls.const(rest), h))
     case Con{Nil{}, +rest}:
-      K.ff({Wm.Wasm.globals.rev(It.Gls.globals(Con{Nil{}, rest}), s, rev) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(Con{Nil{}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
+      K.ff({Wm.Wasm.globals.rev(It.Gls.globals(Con{Nil{}, rest}), s, rev, n) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(Con{Nil{}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
     case Con{Con{+x, Con{+y, +zs}}, +rest}:
-      K.ff({Wm.Wasm.globals.rev(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), s, rev) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(Con{Con{x, Con{y, zs}}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
+      K.ff({Wm.Wasm.globals.rev(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), s, rev, n) == Some{Ex.Wasm.Store.with_globals(s, K.rev(Sx.Wasm.Value, rev, Gls.values(Con{Con{x, Con{y, zs}}, rest})))} : Maybe<&2, Ex.Wasm.Store>}, h)
 
 def globals(gs: List<&2, List<&2, C.As>>, +s: Ex.Wasm.Store, +h: {Mv.Gls.const(gs) == True{} : Bool}) ->
   {Wm.Wasm.globals(It.Gls.globals(gs), s) == Some{Ex.Wasm.Store.with_globals(s, app(Ex.Wasm.Store.globals(s), Gls.values(gs)))} : Maybe<&2, Ex.Wasm.Store>}:
   +all = gs
   %K.rev.rev(Sx.Wasm.Value, Ex.Wasm.Store.globals(s), Nil{}, Gls.values(all)) :
     {Wm.Wasm.globals(It.Gls.globals(gs), s) == Some{Ex.Wasm.Store.with_globals(s, _)} : Maybe<&2, Ex.Wasm.Store>}
-  globals.rev(all, s, List.reverse(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s)), h)
+  globals.rev(all, s, List.reverse(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s)), U32.from_nat(List.length(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s))), h)
 
 # The element segment
 # -------------------
