@@ -9,6 +9,7 @@ import ../../../../Compiler/Build/proofs/fun_names.bend as Fun
 import ../../../shared/word.bend as Wo
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/extend.bend as Pf
 import ../impl.bend as Sb
 import ./rt_top_ok.bend as Rto
 
@@ -212,269 +213,52 @@ def test.tail(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +m: U32, +r: Cd.Out, +s: Nt.Sid
 def go.tail(+m: U32, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Go(m, r), s, k)):
   out.ins.tail(r, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(m, r)}, s, k, h)
 
-def last.tail(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +i: Nat, +d: Cd.Word32, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Last(o, x, y, i, d, r), s, k)):
-  out.ins.tail(r, Cd.Instr{o, x, y, U32.from_nat(i), d}, s, k, h)
+def Keeps(+o: Cd.Out, +r: Cd.Out) -> Type:
+  @+s: Nt.Side -> @+k: Fun.Name() -> Boo.True(Out.has(r, s, k)) -> Boo.True(Out.has(o, s, k))
 
-def reg.tail(+i: U32, +x: Cd.Ref, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Reg.put(i, x, r), s, k)):
-  out.ins.tail(r, Cd.Instr{Ma.Op.set{}, x, Cd.Ref.any{}, 0, Cd.Word32.k{i}}, s, k, h)
+def keeps.trans(+a: Cd.Out, +b: Cd.Out, +r: Cd.Out, f: Keeps(a, b), g: Keeps(b, r)) -> Keeps(a, r):
+  +s => +k => h => f(s)(k)(g(s)(k)(h))
 
-def host.tail(+c: U32, +x: Cd.Ref, +y: Cd.Ref, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Host.put(c, x, y, r), s, k)):
-  out.ins.tail(r, Cd.Instr{Ma.Op.host{}, x, y, 0, Cd.Word32.k{c}}, s, k, h)
+def prefix.tail(-o: Cd.Out, -tail: Cd.Out, p: Pf.Ext(o, tail), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(tail, s, k))) -> Boo.True(Out.has(o, s, k)):
+  Pf.prefix.fold(~(a => b => Keeps(a, b)), ~(+r => +s => +k => x => x),
+    ~(+r => +i => +s => +k => x => out.ins.tail(r, i, s, k, x)),
+    ~(+r => +d => +s => +k => x => out.uses.keep(r, d, s, k, x)),
+    ~keeps.trans, o, tail, p)(s, k, h)
 
 def steps.tail(ss: List<&2, Cd.Step>, +h0: U32, +m: U32, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Steps.put(ss, h0, m, r), s, k)):
-  match ss:
-    case Nil{}: h
-    case Con{Cd.Step.need{+o, +x, +y}, +rest}: test.tail(o, x, y, m, Cd.Steps.put(rest, h0, m, r), s, k, steps.tail(rest, h0, m, r, s, k, h))
-    case Con{Cd.Step.hit{+o, +x, +y}, +rest}: test.tail(Ma.Op.no{o}, x, y, h0, Cd.Steps.put(rest, h0, m, r), s, k, steps.tail(rest, h0, m, r, s, k, h))
-
-def calc.tail(c: Cd.Calc, +d: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Calc.put(c, d, r), s, k)):
-  match c:
-    case Cd.Calc{+o, +x, +y}: give.tail(o, x, y, d, r, s, k, h)
-    case Cd.Calc.two{+o, +x, +y, +p, +z}: give.tail(o, x, y, d, Cd.Give(p, Cd.Ref.local{d}, z, d, r), s, k, give.tail(p, Cd.Ref.local{d}, z, d, r, s, k, h))
-
-def field.tail.non(+s0: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) ->
-  Boo.True(Out.has(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(Cd.Load.put(x, i, d, r)), Cd.Calc.put(Cd.Special.field(s0, i, x), d, Cd.Go(Cd.Out.count(r), Cd.Load.put(x, i, d, r)))), s, k)):
-  +cell = Cd.Load.put(x, i, d, r)
-  test.tail(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), Cd.Calc.put(Cd.Special.field(s0, i, x), d, Cd.Go(Cd.Out.count(r), cell)), s, k,
-    calc.tail(Cd.Special.field(s0, i, x), d, Cd.Go(Cd.Out.count(r), cell), s, k, go.tail(Cd.Out.count(r), cell, s, k, give.tail(Ma.Op.load{}, x, Cd.Num(i), d, r, s, k, h))))
-
-def field.tail(sp: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Field.put(sp, i, x, d, r), s, k)):
-  match sp:
-    case Nt.Special.none{}: give.tail(Ma.Op.load{}, x, Cd.Num(i), d, r, s, k, h)
-    case Nt.Special.zero{}: field.tail.non(Nt.Special.zero{}, i, x, d, r, s, k, h)
-    case Nt.Special.succ{}: field.tail.non(Nt.Special.succ{}, i, x, d, r, s, k, h)
-    case Nt.Special.wnil{}: field.tail.non(Nt.Special.wnil{}, i, x, d, r, s, k, h)
-    case Nt.Special.wcon{}: field.tail.non(Nt.Special.wcon{}, i, x, d, r, s, k, h)
-    case Nt.Special.u32{}: field.tail.non(Nt.Special.u32{}, i, x, d, r, s, k, h)
-
-def pick.out.tail(b: Bool, +a: Cd.Out, +c: Cd.Out, +s: Nt.Side, +k: Fun.Name(), ha: Boo.True(Out.has(a, s, k)), hc: Boo.True(Out.has(c, s, k))) -> Boo.True(Out.has(Bool.pick(Cd.Out, b, a, c), s, k)):
-  match b:
-    case True{}: ha
-    case False{}: hc
+  prefix.tail(Cd.Steps.put(ss, h0, m, r), r, Pf.oe.steps(ss, h0, m, r), s, k, h)
 
 def exp.put.tail(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), +hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Exp.put(e, d, t, r), s, k)):
-  match e:
-    case Nt.Exp.loc{+i}: give.tail(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r, s, k, hr)
-    case Nt.Exp.imm{+w}: give.tail(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r, s, k, hr)
-    case Nt.Exp.reg{+i}: give.tail(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r, s, k, hr)
-    case Nt.Exp.load{+x, +i}:
-      +o1 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
-      +o2 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
-      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})),
-        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
-        Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2)), s, k,
-        give.tail(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r, s, k, hr),
-        pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2), s, k,
-          give.tail(Ma.Op.load{}, Cd.Exp.ref(x, False{}, t), Cd.Num(i), d, r, s, k, hr),
-          exp.put.tail(x, t, t, o2, s, k, give.tail(Ma.Op.load{}, Cd.Ref.local{t}, Cd.Num(i), d, r, s, k, hr))))
-    case Nt.Exp.field{+f, +x, +i}:
-      +o = Cd.Field.put(Nt.Special.of(f), i, Cd.Exp.ref(x, False{}, t), d, r)
-      +ho = field.tail(Nt.Special.of(f), i, Cd.Exp.ref(x, False{}, t), d, r, s, k, hr)
-      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o), s, k, ho, exp.put.tail(x, t, t, o, s, k, ho))
-    case Nt.Exp.byte{+x, +y}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +o = Cd.Give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)
-      +ho = give.tail(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r, s, k, hr)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o))
-      +hp = pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), s, k, ho, exp.put.tail(y, u, u, o, s, k, ho))
-      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), s, k, hp, exp.put.tail(x, t, t, p, s, k, hp))
-    case Nt.Exp.op{+op, +x, +y}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +q = Cd.Calc.put(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r)
-      +hq = calc.tail(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r, s, k, hr)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      +hp = pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), s, k, hq, exp.put.tail(y, u, u, q, s, k, hq))
-      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), s, k, hp, exp.put.tail(x, t, t, p, s, k, hp))
-    case Nt.Exp.if{+op, +x, +y, +a, +b}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +m = Cd.Exp.put(b, d, t, r)
-      +h = Cd.Exp.put(a, d, t, Cd.Go(Cd.Out.count(r), m))
-      +q = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
-      +hq = steps.tail(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, s, k,
-        exp.put.tail(a, d, t, Cd.Go(Cd.Out.count(r), m), s, k, go.tail(Cd.Out.count(r), m, s, k, exp.put.tail(b, d, t, r, s, k, hr))))
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      +hp = pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), s, k, hq, exp.put.tail(y, u, u, q, s, k, hq))
-      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), s, k, hp, exp.put.tail(x, t, t, p, s, k, hp))
+  prefix.tail(Cd.Exp.put(e, d, t, r), r, Pf.oe.exp(e, d, t, r), s, k, hr)
 
 def exp.need.tail(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), +hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Exp.need(e, ok, t, r), s, k)):
-  pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, ok)), r, Cd.Exp.put(e, t, t, r), s, k, hr, exp.put.tail(e, t, t, r, s, k, hr))
+  prefix.tail(Cd.Exp.need(e, ok, t, r), r, Pf.oe.need(e, ok, t, r), s, k, hr)
 
 def exp.need2.tail(+x: Nt.Exp, +okx: Bool, +tx: Nat, +y: Nt.Exp, +oky: Bool, +ty: Nat, +o: Cd.Out, +s: Nt.Side, +k: Fun.Name(), ho: Boo.True(Out.has(o, s, k))) ->
   Boo.True(Out.has(Cd.Exp.need(x, okx, tx, Cd.Exp.need(y, oky, ty, o)), s, k)):
-  exp.need.tail(x, okx, tx, Cd.Exp.need(y, oky, ty, o), s, k, exp.need.tail(y, oky, ty, o, s, k, ho))
+  prefix.tail(Cd.Exp.need(x, okx, tx, Cd.Exp.need(y, oky, ty, o)), o, Pf.oe.need2(x, okx, y, oky, tx, ty, o), s, k, ho)
 
 def exps.need.tail(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Exps.need(es, t, r), s, k)):
-  match es:
-    case Nil{}: hr
-    case Con{+e, +rest}: exp.need.tail(e, False{}, t, Cd.Exps.need(rest, Cd.Exp.next(e, False{}, t), r), s, k, exps.need.tail(rest, Cd.Exp.next(e, False{}, t), r, s, k, hr))
-
-def fields.put.tail(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Fields.put(es, i, t, r), s, k)):
-  match es:
-    case Nil{}: hr
-    case Con{+x, Nil{}}: put.tail(Ma.Op.cell{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, r, s, k, hr)
-    case Con{+x, Con{+y, +rest}}:
-      +u = Cd.Exp.next(x, False{}, t)
-      +v = Cd.Exp.next(y, False{}, u)
-      put.tail(Ma.Op.cell_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, Cd.Fields.put(rest, 2n+i, v, r), s, k, fields.put.tail(rest, 2n+i, v, r, s, k, hr))
-
-def cell.fields.two.other(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) ->
-  Boo.True(Out.has(Cd.Exp.need(x, True{}, i, Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, i), Cd.Exp.next(x, True{}, i), Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, i), Cd.Exp.next(x, True{}, i)), 0n, r))), s, k)):
-  +u = Cd.Exp.next(x, True{}, i)
-  +ok = Cd.Exp.ok2(x, True{}, i)
-  exp.need2.tail(x, True{}, i, y, ok, u, Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r), s, k,
-    put.tail(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r, s, k, hr))
-
-def cell.fields.tail.two(ty: Nt.Cell, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Cell.fields(ty, Con{x, Con{y, Nil{}}}, i, r), s, k)):
-  match ty:
-    case Nt.Cell.pair{Bk.Quan.Q0{}}:
-      +u = Cd.Exp.next(x, False{}, i)
-      +o1 = Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)
-      exp.need2.tail(x, False{}, i, y, True{}, u, Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, o1), s, k,
-        put.tail(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, o1, s, k, put.tail(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r, s, k, hr)))
-    case Nt.Cell.pair{Bk.Quan.Q1{}}: cell.fields.two.other(x, y, i, r, s, k, hr)
-    case Nt.Cell.pair{Bk.Quan.Q2{}}: cell.fields.two.other(x, y, i, r, s, k, hr)
-    case Nt.Cell.ctor{_, _}: cell.fields.two.other(x, y, i, r, s, k, hr)
-    case Nt.Cell.con{}: cell.fields.two.other(x, y, i, r, s, k, hr)
-    case Nt.Cell.fun{}: cell.fields.two.other(x, y, i, r, s, k, hr)
-    case Nt.Cell.exp{}: cell.fields.two.other(x, y, i, r, s, k, hr)
-    case Nt.Cell.frame{}: cell.fields.two.other(x, y, i, r, s, k, hr)
+  prefix.tail(Cd.Exps.need(es, t, r), r, Pf.oe.exps_need(es, t, r), s, k, hr)
 
 def cell.fields.tail(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Cell.fields(ty, es, i, r), s, k)):
-  match es:
-    case Nil{}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Nil{}, i, r), r, Rto.cell.fields.nil.eq(ty, i, r)) : Boo.True(Out.has(_, s, k))
-      hr
-    case Con{+x, Nil{}}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Con{x, Nil{}}, i, r), Cd.Exps.need(Con{x, Nil{}}, i, Cd.Fields.put(Con{x, Nil{}}, 0n, i, r)), Rto.cell.fields.one.eq(ty, x, i, r)) : Boo.True(Out.has(_, s, k))
-      exps.need.tail(Con{x, Nil{}}, i, Cd.Fields.put(Con{x, Nil{}}, 0n, i, r), s, k, fields.put.tail(Con{x, Nil{}}, 0n, i, r, s, k, hr))
-    case Con{+x, Con{+y, Nil{}}}: cell.fields.tail.two(ty, x, y, i, r, s, k, hr)
-    case Con{+x, Con{+y, Con{+z, +rest}}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, Cd.Fields.put(es0, 0n, i, r)), Rto.cell.fields.many.eq(ty, x, y, z, rest, i, r)) : Boo.True(Out.has(_, s, k))
-      exps.need.tail(es0, i, Cd.Fields.put(es0, 0n, i, r), s, k, fields.put.tail(es0, 0n, i, r, s, k, hr))
+  prefix.tail(Cd.Cell.fields(ty, es, i, r), r, Pf.oe.cell_fields(ty, es, i, r), s, k, hr)
 
 def cell.put.tail(+ty: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Cell.put(ty, es, n, r), s, k)):
   cell.fields.tail(ty, es, n, Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ty, False{}, True{})}, n, r), s, k,
     give.tail(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ty, False{}, True{})}, n, r, s, k, hr))
 
 def args.one.tail(+one: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Args.one(one, x, i, t, r), s, k)):
-  exp.need.tail(x, True{}, t, Cd.Put(one, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, i, r), s, k, put.tail(one, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, i, r, s, k, hr))
+  prefix.tail(Cd.Args.one(one, x, i, t, r), r, Pf.oe.args_one(one, x, i, t, r), s, k, hr)
 
 def args.two.tail(+two: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Args.two(two, x, y, i, t, r), s, k)):
-  +u = Cd.Exp.next(x, True{}, t)
-  +ok = Cd.Exp.ok2(x, True{}, t)
-  exp.need2.tail(x, True{}, t, y, ok, u, Cd.Put(two, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r), s, k,
-    put.tail(two, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r, s, k, hr))
+  prefix.tail(Cd.Args.two(two, x, y, i, t, r), r, Pf.oe.args_two(two, x, y, i, t, r), s, k, hr)
 
 def call.put.tail(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Call.put(es, f, d, i, t, r), s, k)):
-  match es:
-    case Nil{}: out.uses.keep(Cd.Last(Ma.Op.call{}, Cd.Ref.any{}, f, 0n, Cd.Word32.k{U32.from_nat(d)}, r), d, s, k, last.tail(Ma.Op.call{}, Cd.Ref.any{}, f, 0n, Cd.Word32.k{U32.from_nat(d)}, r, s, k, hr))
-    case Con{+x, Nil{}}:
-      +l = Cd.Last(Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, i, Cd.Word32.k{U32.from_nat(d)}, r)
-      exp.need.tail(x, False{}, t, Cd.Out.uses(l, d), s, k, out.uses.keep(l, d, s, k, last.tail(Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, i, Cd.Word32.k{U32.from_nat(d)}, r, s, k, hr)))
-    case Con{+x, Con{+y, Nil{}}}: args.one.tail(Ma.Op.call_arg{}, x, i, t, Cd.Call.put(Con{y, Nil{}}, f, d, 1n+i, t, r), s, k, call.put.tail(Con{y, Nil{}}, f, d, 1n+i, t, r, s, k, hr))
-    case Con{+x, Con{+y, Con{+z, +rest}}}: args.two.tail(Ma.Op.call_arg_two{}, x, y, i, t, Cd.Call.put(Con{z, rest}, f, d, 2n+i, t, r), s, k, call.put.tail(Con{z, rest}, f, d, 2n+i, t, r, s, k, hr))
-
-def jump.put.tail(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Jump.put(es, f, i, t, r), s, k)):
-  match es:
-    case Nil{}: last.tail(Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0n, f, r, s, k, hr)
-    case Con{+x, Nil{}}: exp.need.tail(x, False{}, t, Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r), s, k, last.tail(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r, s, k, hr))
-    case Con{+x, Con{+y, Nil{}}}:
-      +u = Cd.Exp.next(x, False{}, t)
-      exp.need2.tail(x, False{}, t, y, False{}, u, Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r), s, k, last.tail(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r, s, k, hr))
-    case Con{+x, Con{+y, Con{+z, +rest}}}: args.two.tail(Ma.Op.arg_two{}, x, y, i, t, Cd.Jump.put(Con{z, rest}, f, 2n+i, t, r), s, k, jump.put.tail(Con{z, rest}, f, 2n+i, t, r, s, k, hr))
-
-def goto.put.tail(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Goto.put(es, g, n, i, t, r), s, k)):
-  match es:
-    case Nil{}: exp.need.tail(g, False{}, t, Cd.Last(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, n, r), s, k, last.tail(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, n, r, s, k, hr))
-    case Con{+y, Nil{}}:
-      +u = Cd.Exp.next(g, False{}, t)
-      exp.need2.tail(g, False{}, t, y, False{}, u, Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n, r), s, k, last.tail(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n, r, s, k, hr))
-    case Con{+x, Con{+y, Nil{}}}: args.one.tail(Ma.Op.arg{}, x, i, t, Cd.Goto.put(Con{y, Nil{}}, g, n, 1n+i, t, r), s, k, goto.put.tail(Con{y, Nil{}}, g, n, 1n+i, t, r, s, k, hr))
-    case Con{+x, Con{+y, Con{+z, +rest}}}: args.two.tail(Ma.Op.arg_two{}, x, y, i, t, Cd.Goto.put(Con{z, rest}, g, n, 2n+i, t, r), s, k, goto.put.tail(Con{z, rest}, g, n, 2n+i, t, r, s, k, hr))
-
-def grow.put.tail(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Grow.put(b, x, d, t, r), s, k)):
-  +p = U32.add(14, U32.shln(b, 1n))
-  +q = U32.inc(p)
-  +l = Cd.Local(t)
-  +no = Cd.Give(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r)
-  +yes = Cd.Give(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, Cd.Reg.put(p, l, Cd.Go(Cd.Out.count(r), no)))
-  +nn = Cd.Out.count(no)
-  +ask = Cd.Host.put(Cd.Status.pages(), Cd.Const(b, 0), Cd.Ref.local{1n+t}, Cd.Reg.put(q, Cd.Ref.reg{2}, Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, nn, yes)))
-  +g1 = Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask)
-  +g2 = Cd.Test(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), g1)
-  +g3 = Cd.Test(Ma.Op.lt{}, l, Cd.Const(65536, 0), nn, g2)
-  +hyes = give.tail(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, Cd.Reg.put(p, l, Cd.Go(Cd.Out.count(r), no)), s, k,
-    reg.tail(p, l, Cd.Go(Cd.Out.count(r), no), s, k, go.tail(Cd.Out.count(r), no, s, k, give.tail(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r, s, k, hr))))
-  +hask = host.tail(Cd.Status.pages(), Cd.Const(b, 0), Cd.Ref.local{1n+t}, Cd.Reg.put(q, Cd.Ref.reg{2}, Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, nn, yes)), s, k,
-    reg.tail(q, Cd.Ref.reg{2}, Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, nn, yes), s, k, test.tail(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, nn, yes, s, k, hyes)))
-  test.tail(Ma.Op.lt{}, x, Cd.Const(65536, 0), nn, Cd.Give(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, g3), s, k,
-    give.tail(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, g3, s, k, test.tail(Ma.Op.lt{}, l, Cd.Const(65536, 0), nn, g2, s, k,
-      test.tail(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), g1, s, k, give.tail(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask, s, k, hask)))))
+  prefix.tail(Cd.Call.put(es, f, d, i, t, r), r, Pf.oe.call(es, f, d, i, t, r), s, k, hr)
 
 def ins.code.tail(c: Nt.Ins, +n: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(), hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Ins.code(c, n, r), s, k)):
-  match c:
-    case Nt.Ins.let{+e, +d}: exp.put.tail(e, n, n, Cd.Ins.code(d, 1n+n, r), s, k, ins.code.tail(d, 1n+n, r, s, k, hr))
-    case Nt.Ins.if{+op, +x, +y, +a, +b}:
-      +u = Cd.Exp.next(x, True{}, n)
-      +ok = Cd.Exp.ok2(x, True{}, n)
-      +m = Cd.Ins.code(b, n, r)
-      +h = Cd.Ins.code(a, n, m)
-      +st = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
-      exp.need2.tail(x, True{}, n, y, ok, u, st, s, k,
-        steps.tail(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, s, k,
-          ins.code.tail(a, n, m, s, k, ins.code.tail(b, n, r, s, k, hr))))
-    case Nt.Ins.cell{+ty, +es, +d}: cell.put.tail(ty, es, n, Cd.Ins.code(d, 1n+n, r), s, k, ins.code.tail(d, 1n+n, r, s, k, hr))
-    case Nt.Ins.call{+u, +es, +d}: call.put.tail(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, n, 0n, n, Cd.Ins.code(d, 1n+n, r), s, k, ins.code.tail(d, 1n+n, r, s, k, hr))
-    case Nt.Ins.fix{+op, +x, +y, +a, +f, +es, +d}:
-      +u = Cd.Exp.next(x, True{}, n)
-      +ok = Cd.Exp.ok2(x, True{}, n)
-      +q = Cd.Ins.code(d, 1n+n, r)
-      +m0 = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{n}, Cd.None64(), Cd.Out.count(q), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q))
-      +m = Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, n, 0n, n, m0)
-      +h = Cd.Exp.put(a, n, n, Cd.Go(Cd.Out.count(q), m))
-      +st = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
-      +hm = call.put.tail(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, n, 0n, n, m0, s, k,
-        test.tail(Ma.Op.eq{}, Cd.Ref.local{n}, Cd.None64(), Cd.Out.count(q), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q), s, k,
-          put.tail(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q, s, k, ins.code.tail(d, 1n+n, r, s, k, hr))))
-      exp.need2.tail(x, True{}, n, y, ok, u, st, s, k,
-        steps.tail(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, s, k,
-          exp.put.tail(a, n, n, Cd.Go(Cd.Out.count(q), m), s, k, go.tail(Cd.Out.count(q), m, s, k, hm))))
-    case Nt.Ins.store{+a, +i, +e, +d}:
-      +u = Cd.Exp.next(a, False{}, n)
-      exp.need2.tail(a, False{}, n, e, True{}, u, Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, n), Cd.Exp.ref(e, True{}, u), i, Cd.Ins.code(d, n, r)), s, k,
-        put.tail(Ma.Op.store{}, Cd.Exp.ref(a, False{}, n), Cd.Exp.ref(e, True{}, u), i, Cd.Ins.code(d, n, r), s, k, ins.code.tail(d, n, r, s, k, hr)))
-    case Nt.Ins.set{+i, +e, +d}:
-      exp.need.tail(e, True{}, n, Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, n), Cd.Ins.code(d, n, r)), s, k,
-        reg.tail(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, n), Cd.Ins.code(d, n, r), s, k, ins.code.tail(d, n, r, s, k, hr)))
-    case Nt.Ins.put{+a, +x, +e, +d}:
-      +u = Cd.Exp.next(a, True{}, n)
-      +ok = Cd.Exp.ok2(a, True{}, n)
-      +o1 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{n}, Cd.Exp.ref(e, True{}, 1n+n), 0n, Cd.Ins.code(d, n, r))
-      exp.need2.tail(a, True{}, n, x, ok, u, Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(x, ok, u), n, Cd.Exp.need(e, True{}, 1n+n, o1)), s, k,
-        give.tail(Ma.Op.add{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(x, ok, u), n, Cd.Exp.need(e, True{}, 1n+n, o1), s, k,
-          exp.need.tail(e, True{}, 1n+n, o1, s, k, put.tail(Ma.Op.put{}, Cd.Ref.local{n}, Cd.Exp.ref(e, True{}, 1n+n), 0n, Cd.Ins.code(d, n, r), s, k, ins.code.tail(d, n, r, s, k, hr)))))
-    case Nt.Ins.grow{+e, +d}:
-      exp.need.tail(e, False{}, n, Cd.Grow.put(1, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r)), s, k,
-        grow.put.tail(1, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r), s, k, ins.code.tail(d, 1n+n, r, s, k, hr)))
-    case Nt.Ins.flat_get{+e, +d}:
-      exp.need.tail(e, True{}, n, Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, Cd.Ins.code(d, 1n+n, r)), s, k,
-        give.tail(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, Cd.Ins.code(d, 1n+n, r), s, k, ins.code.tail(d, 1n+n, r, s, k, hr)))
-    case Nt.Ins.flat_set{+a, +e, +d}:
-      +u = Cd.Exp.next(a, True{}, n)
-      +ok = Cd.Exp.ok2(a, True{}, n)
-      exp.need2.tail(a, True{}, n, e, ok, u, Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(e, ok, u), 0n, Cd.Ins.code(d, n, r)), s, k,
-        put.tail(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(e, ok, u), 0n, Cd.Ins.code(d, n, r), s, k, ins.code.tail(d, n, r, s, k, hr)))
-    case Nt.Ins.flat_grow{+e, +d}:
-      exp.need.tail(e, False{}, n, Cd.Grow.put(2, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r)), s, k,
-        grow.put.tail(2, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r), s, k, ins.code.tail(d, 1n+n, r, s, k, hr)))
-    case Nt.Ins.jump{+f, +es}: jump.put.tail(es, Cd.Word32.fn{f}, 0n, n, r, s, k, hr)
-    case Nt.Ins.goto{+e, +es}: goto.put.tail(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r, s, k, hr)
-    case Nt.Ins.ret{+e}: exp.need.tail(e, True{}, n, Cd.Put(Ma.Op.return{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, 0n, r), s, k, put.tail(Ma.Op.return{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, 0n, r, s, k, hr))
-    case Nt.Ins.trap{}: host.tail(6, Cd.Ref.any{}, Cd.Ref.any{}, r, s, k, hr)
+  prefix.tail(Cd.Ins.code(c, n, r), r, Pf.oe.ins_code(c, n, r), s, k, hr)
 
 # Forward preservation: Fun.Funs.has -> Bodies.homes
 # --------------------------------------------------

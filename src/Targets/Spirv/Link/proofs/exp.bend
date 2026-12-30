@@ -37,6 +37,7 @@ import ../../Machine/proofs/host/over.bend as Ov
 import ../../Machine/proofs/host/act.bend as Ac
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/extend.bend as Pf
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
@@ -240,136 +241,27 @@ def peel.test(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +k: U32, +r: Cd.Out) -> Peel(Cd
 def peel.go(+k: U32, +r: Cd.Out) -> Peel(Cd.Go(k, r), r):
   peel.ins(r, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(k, r)})
 
-def peel.calc(c: Cd.Calc, +d: Nat, +r: Cd.Out) -> Peel(Cd.Calc.put(c, d, r), r):
-  match c:
-    case Cd.Calc{+o, +x, +y}:
-      peel.give(o, x, y, d, r)
-    case Cd.Calc.two{+o, +x, +y, +p, +z}:
-      peel.trans(Cd.Give(o, x, y, d, Cd.Give(p, Cd.Ref.local{d}, z, d, r)), Cd.Give(p, Cd.Ref.local{d}, z, d, r), r,
-        peel.give(o, x, y, d, Cd.Give(p, Cd.Ref.local{d}, z, d, r)),
-        peel.give(p, Cd.Ref.local{d}, z, d, r))
+def peel.prefix(-o: Cd.Out, -tail: Cd.Out, h: Pf.Ext(o, tail)) -> Peel(o, tail):
+  Pf.prefix.fold(~(a => b => Peel(a, b)), ~peel.refl, ~(+r => +i => peel.ins(r, i)),
+    ~(+r => +d => peel.uses(r, d)), ~peel.trans, o, tail, h)
 
 def peel.load(+x: Cd.Ref, +i: Nat, +d: Nat, +r: Cd.Out) -> Peel(Cd.Load.put(x, i, d, r), r):
   peel.give(Ma.Op.load{}, x, Cd.Num(i), d, r)
 
-def peel.field.sp(+s0: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
-  Peel(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(Cd.Load.put(x, i, d, r)), Cd.Calc.put(Cd.Special.field(s0, i, x), d, Cd.Go(Cd.Out.count(r), Cd.Load.put(x, i, d, r)))), r):
-  +cell = Cd.Load.put(x, i, d, r)
-  +g = Cd.Go(Cd.Out.count(r), cell)
-  +cp = Cd.Calc.put(Cd.Special.field(s0, i, x), d, g)
-  peel.trans(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), cp), cp, r,
-    peel.test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), cp),
-    peel.trans(cp, g, r, peel.calc(Cd.Special.field(s0, i, x), d, g),
-      peel.trans(g, cell, r, peel.go(Cd.Out.count(r), cell), peel.load(x, i, d, r))))
-
-def peel.field(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) -> Peel(Cd.Field.put(s, i, x, d, r), r):
-  match s:
-    case Nt.Special.none{}:
-      peel.load(x, i, d, r)
-    case Nt.Special.zero{}:
-      peel.field.sp(Nt.Special.zero{}, i, x, d, r)
-    case Nt.Special.succ{}:
-      peel.field.sp(Nt.Special.succ{}, i, x, d, r)
-    case Nt.Special.wnil{}:
-      peel.field.sp(Nt.Special.wnil{}, i, x, d, r)
-    case Nt.Special.wcon{}:
-      peel.field.sp(Nt.Special.wcon{}, i, x, d, r)
-    case Nt.Special.u32{}:
-      peel.field.sp(Nt.Special.u32{}, i, x, d, r)
+def peel.calc(c: Cd.Calc, +d: Nat, +r: Cd.Out) -> Peel(Cd.Calc.put(c, d, r), r):
+  peel.prefix(Cd.Calc.put(c, d, r), r, Pf.oe.calc(c, d, r))
 
 def peel.steps(ss: List<&2, Cd.Step>, +h: U32, +k: U32, +r: Cd.Out) -> Peel(Cd.Steps.put(ss, h, k, r), r):
-  match ss:
-    case Nil{}:
-      peel.refl(r)
-    case Con{Cd.Step.need{+o, +x, +y}, +rest}:
-      peel.trans(Cd.Test(o, x, y, k, Cd.Steps.put(rest, h, k, r)), Cd.Steps.put(rest, h, k, r), r,
-        peel.test(o, x, y, k, Cd.Steps.put(rest, h, k, r)), peel.steps(rest, h, k, r))
-    case Con{Cd.Step.hit{+o, +x, +y}, +rest}:
-      peel.trans(Cd.Test(Ma.Op.no{o}, x, y, h, Cd.Steps.put(rest, h, k, r)), Cd.Steps.put(rest, h, k, r), r,
-        peel.test(Ma.Op.no{o}, x, y, h, Cd.Steps.put(rest, h, k, r)), peel.steps(rest, h, k, r))
-
-def peel.pick(b: Bool, +a: Cd.Out, +c: Cd.Out, +r: Cd.Out, pa: Peel(a, r), pc: Peel(c, r)) -> Peel(Bool.pick(Cd.Out, b, a, c), r):
-  match b:
-    case True{}:
-      pa
-    case False{}:
-      pc
-
-def peel.need.if(b: Bool, +e: Nt.Exp, +t: Nat, +p: Cd.Out, +r: Cd.Out,
-  pp: Peel(p, r), pe: Peel(Cd.Exp.put(e, t, t, p), p)) ->
-  Peel(Bool.pick(Cd.Out, b, p, Cd.Exp.put(e, t, t, p)), r):
-  match b:
-    case True{}:
-      pp
-    case False{}:
-      peel.trans(Cd.Exp.put(e, t, t, p), p, r, pe, pp)
+  peel.prefix(Cd.Steps.put(ss, h, k, r), r, Pf.oe.steps(ss, h, k, r))
 
 def peel.exp(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) -> Peel(Cd.Exp.put(e, d, t, r), r):
-  match e:
-    case Nt.Exp.loc{+i}:
-      peel.give(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r)
-    case Nt.Exp.imm{+w}:
-      peel.give(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r)
-    case Nt.Exp.reg{+i}:
-      peel.give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r)
-    case Nt.Exp.load{+x, +i}:
-      peel.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})),
-        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
-        Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r),
-          Cd.Exp.put(x, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r))),
-        r,
-        peel.give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
-        peel.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})),
-          Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r),
-          Cd.Exp.put(x, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r)),
-          r,
-          peel.load(Cd.Exp.ref(x, False{}, t), i, d, r),
-          peel.trans(Cd.Exp.put(x, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r)), Cd.Load.put(Cd.Ref.local{t}, i, d, r), r,
-            peel.exp(x, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r)), peel.load(Cd.Ref.local{t}, i, d, r))))
-    case Nt.Exp.field{+k, +x, +i}:
-      +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
-      peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), x, t, o, r,
-        peel.field(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r),
-        peel.exp(x, t, t, o))
-    case Nt.Exp.byte{+x, +y}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +o = Cd.Give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o))
-      peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), x, t, p, r,
-        peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), y, u, o, r,
-          peel.give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r),
-          peel.exp(y, u, u, o)),
-        peel.exp(x, t, t, p))
-    case Nt.Exp.op{+op, +x, +y}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +q = Cd.Calc.put(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), x, t, p, r,
-        peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), y, u, q, r,
-          peel.calc(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r),
-          peel.exp(y, u, u, q)),
-        peel.exp(x, t, t, p))
-    case Nt.Exp.if{+op, +x, +y, +a, +b}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +m0 = Cd.Exp.put(b, d, t, r)
-      +g0 = Cd.Go(Cd.Out.count(r), m0)
-      +h0 = Cd.Exp.put(a, d, t, g0)
-      +q = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h0), Cd.Out.count(m0), h0)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), x, t, p, r,
-        peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), y, u, q, r,
-          peel.trans(q, h0, r,
-            peel.steps(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h0), Cd.Out.count(m0), h0),
-            peel.trans(h0, g0, r, peel.exp(a, d, t, g0),
-              peel.trans(g0, m0, r, peel.go(Cd.Out.count(r), m0), peel.exp(b, d, t, r)))),
-          peel.exp(y, u, u, q)),
-        peel.exp(x, t, t, p))
+  peel.prefix(Cd.Exp.put(e, d, t, r), r, Pf.oe.exp(e, d, t, r))
+
+def peel.field(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) -> Peel(Cd.Field.put(s, i, x, d, r), r):
+  peel.prefix(Cd.Field.put(s, i, x, d, r), r, Pf.oe.field(s, i, x, d, r))
 
 def peel.need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out) -> Peel(Cd.Exp.need(e, ok, t, r), r):
-  peel.need.if(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, ok)), e, t, r, r, peel.refl(r), peel.exp(e, t, t, r))
+  peel.prefix(Cd.Exp.need(e, ok, t, r), r, Pf.oe.need(e, ok, t, r))
 
 # Nat.max and Out.top monotonicity
 # --------------------------------
