@@ -463,7 +463,7 @@ def Names.join(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>
   List.append(&2, List<&2, Word(8n)>, js, ks)
 
 # A link can survive many edits. Keep each reference's hash with its
-# name so the walk hashes only the starting names of each round.
+# name so the walk hashes only its starting names.
 type Runs is Data:
   Runs.end{}
   Runs.use{k: List<&2, Word(8n)>, h: U32, rest: Runs}
@@ -478,11 +478,11 @@ def Runs.of(ks: List<&2, List<&2, Word(8n)>>) -> Runs:
 # runs, rest: the names of Def.runs and Def.rest. refs: each name in the def, one time. T: those in its type. is_type:
 # the def makes types, since its type ends in Type. told: the labels in its type. own: those in its body
 type Link is Data:
-  Link{d: Bk.Def, runs: Runs, rest: List<&2, List<&2, Word(8n)>>, refs: List<&2, List<&2, Word(8n)>>,
+  Link{d: Bk.Def, runs: Runs, rest: Runs, refs: List<&2, List<&2, Word(8n)>>,
     T: List<&2, List<&2, Word(8n)>>, is_type: Bool, told: List<&2, List<&2, Word(8n)>>, own: List<&2, List<&2, Word(8n)>>}
 
 def Link.on(+d: Bk.Def, +T: Bk.Term, +v: Bk.Term) -> Link:
-  Link{d, Runs.of(Def.runs(d)), Def.rest(d, Nil{}), Y.Seen.ks(Y.Term.seen(v, Y.Term.seen(T, Seen.none()))), Y.Term.refs(T), Type.is_last(T), Y.Seen.ks(Term.labels(T, Seen.none())), Y.Seen.ks(Term.labels(v, Seen.none()))}
+  Link{d, Runs.of(Def.runs(d)), Runs.of(Def.rest(d, Nil{})), Y.Seen.ks(Y.Term.seen(v, Y.Term.seen(T, Seen.none()))), Y.Term.refs(T), Type.is_last(T), Y.Seen.ks(Term.labels(T, Seen.none())), Y.Seen.ks(Term.labels(v, Seen.none()))}
 
 def Link.of(d: Bk.Def) -> Link:
   match d:
@@ -516,7 +516,7 @@ def Links.put(ds: List<&2, Bk.Def>, +ls: Nm.Trie<Link>) -> Nm.Trie<Link>:
 type Stop is Data:
   Stop.old{}
   Stop.none{}
-  Stop.new{d: Bk.Def, runs: Runs, rest: List<&2, List<&2, Word(8n)>>}
+  Stop.new{d: Bk.Def, runs: Runs, rest: Runs}
 
 def Stop.of(l: Maybe<&2, Link>) -> Stop:
   match l:
@@ -542,46 +542,74 @@ def Stop.runs(l: Stop) -> Runs:
     case _:
       Runs.end{}
 
-def Stop.mark(+h: U32, l: Stop, k: List<&2, Word(8n)>, w: Walk) -> Walk:
+def Runs.join(ks: Runs, tail: Runs) -> Runs:
+  match ks:
+    case Runs.end{}:
+      tail
+    case Runs.use{k, h, rest}:
+      Runs.use{k, h, Runs.join(rest, tail)}
+
+def Runs.names(ks: Runs) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Runs.end{}:
+      Nil{}
+    case Runs.use{k, _, rest}:
+      Con{k, Runs.names(rest)}
+
+# A Walk with the hashes for the next round still in place.
+type Visit is Data:
+  Visit{seen: Nm.Trie<Unit>, out: List<&2, Bk.Def>, more: Runs, ok: Bool}
+
+def Visit.has(w: Visit, k: List<&2, Word(8n)>, +h: U32) -> Bool:
+  match w:
+    case Visit{seen, _, _, _}:
+      Maybe.is_some(&2, Unit, Nm.Trie.find(Unit, seen, h, h, k))
+
+def Visit.fail(w: Visit) -> Visit:
+  match w:
+    case Visit{seen, out, more, _}:
+      Visit{seen, out, more, False{}}
+
+def Stop.mark(+h: U32, l: Stop, k: List<&2, Word(8n)>, w: Visit) -> Visit:
   match l w:
-    case Stop.new{_, _, rest} Walk{seen, out, more, ok}:
-      Walk{Nm.Trie.put(Unit, seen, h, h, k, Some{Unit{}}), out, Names.join(rest, more), ok}
+    case Stop.new{_, _, rest} Visit{seen, out, more, ok}:
+      Visit{Nm.Trie.put(Unit, seen, h, h, k, Some{Unit{}}), out, Runs.join(rest, more), ok}
     case Stop.old{} w0:
       w0
     case Stop.none{} w0:
-      Walk.fail(w0)
+      Visit.fail(w0)
 
-def Stop.enter(l: Stop, +k: List<&2, Word(8n)>, w: Walk) -> Walk:
+def Stop.enter(l: Stop, +k: List<&2, Word(8n)>, w: Visit) -> Visit:
   Stop.mark(Nm.Name.hash(k), l, k, w)
 
-def Stop.leave(l: Stop, w: Walk) -> Walk:
+def Stop.leave(l: Stop, w: Visit) -> Visit:
   match l w:
-    case Stop.new{d, _, _} Walk{seen, out, more, ok}:
-      Walk{seen, Con{d, out}, more, ok}
+    case Stop.new{d, _, _} Visit{seen, out, more, ok}:
+      Visit{seen, Con{d, out}, more, ok}
     case _ w0:
       w0
 
-def Links.go(n: Nat, ks: Runs, +ls: Nm.Trie<Link>, +w: Walk) -> Walk:
+def Links.go(n: Nat, ks: Runs, +ls: Nm.Trie<Link>, +w: Visit) -> Visit:
   match n ks:
     case _ Runs.end{}:
       w
     case 0n Runs.use{_, _, _}:
-      Walk.fail(w)
+      Visit.fail(w)
     case 1n++p Runs.use{+k, +h, rest}:
-      +l = Stop.look(h, Walk.seen.at(w, k, h), k, ls)
+      +l = Stop.look(h, Visit.has(w, k, h), k, ls)
       Links.go(1n+p, rest, ls, Stop.leave(l, Links.go(p, Stop.runs(l), ls, Stop.mark(h, l, k, w))))
 
-def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Walk) -> Walk:
+def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Visit) -> Walk:
   match m w:
-    case _ Walk{seen, out, Nil{}, ok}:
+    case _ Visit{seen, out, Runs.end{}, ok}:
       Walk{seen, out, Nil{}, ok}
-    case 0n Walk{seen, out, Con{k, ks}, _}:
-      Walk{seen, out, Con{k, ks}, False{}}
-    case 1n+l Walk{seen, out, Con{k, ks}, ok}:
-      Links.rounds(l, n, ls, Links.go(n, Runs.of(Con{k, ks}), ls, Walk{seen, out, Nil{}, ok}))
+    case 0n Visit{seen, out, Runs.use{k, _, ks}, _}:
+      Walk{seen, out, Con{k, Runs.names(ks)}, False{}}
+    case 1n+l Visit{seen, out, Runs.use{k, h, ks}, ok}:
+      Links.rounds(l, n, ls, Links.go(n, Runs.use{k, h, ks}, ls, Visit{seen, out, Runs.end{}, ok}))
 
 def Links.walk.from(+n: Nat, ls: Nm.Trie<Link>, ks: List<&2, List<&2, Word(8n)>>) -> Walk:
-  Links.rounds(n, n, ls, Walk{Nm.Trie.empty{}, Nil{}, ks, True{}})
+  Links.rounds(n, n, ls, Visit{Nm.Trie.empty{}, Nil{}, Runs.of(ks), True{}})
 
 def Links.walk(+n: Nat, ls: Nm.Trie<Link>) -> Walk:
   Links.walk.from(n, ls, [Pg.Program.name.main()])
