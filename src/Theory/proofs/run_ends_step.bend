@@ -103,13 +103,19 @@ def or.when(q: Bk.Quan, -b: Bool, h: {Bool.or(Bool.not(Ev.Quan.live(q)), b) == T
     case Bk.Quan.Q1{}: h
     case Bk.Quan.Q2{}: h
 
+def args.vals.Goal(u: Bk.Term, r: List<&2, Ev.Arg> -> List<&2, Ev.Arg>) -> Type:
+  @+xs0: List<&2, Ev.Arg> -> @+ds0: List<&2, Bk.Def> -> @+h0: {Ev.Eval.vals(ds0, u, True{}) == True{} : Bool} -> @+g0: {Wa.Args.vals(xs0, ds0) == True{} : Bool} -> {Wa.Args.vals(r(xs0), ds0) == True{} : Bool}
+
+def args.vals.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: args.vals.Goal(z1, Ev.Term.args(z1))) -> args.vals.Goal(Bk.Term.App{z0, z1, z2}, Ev.Term.args(Bk.Term.App{z0, z1, z2})):
+  +xs0 => +ds0 => +h0 => +g0 =>
+    ih1(Con{Ev.Arg{z0, z2}, xs0}, ds0, K.and.l(Ev.Eval.vals(ds0, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{})), h0), K.and.i(A.Quan.when(z0, Ev.Eval.vals(ds0, z2, False{})), Wa.Args.vals(xs0, ds0), or.when(z0, Ev.Eval.vals(ds0, z2, False{}), K.and.r(Ev.Eval.vals(ds0, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{})), h0)), g0))
+
 def args.vals(+t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +h: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}, +g: {Wa.Args.vals(xs, ds) == True{} : Bool}) -> {Wa.Args.vals(Ev.Term.args(t, xs), ds) == True{} : Bool}:
-  Vt.term.app_ind(~List<&2, Ev.Arg> -> List<&2, Ev.Arg>,
-    ~(u => xs0 => Ev.Term.args(u, xs0)), ~(_ => xs0 => xs0),
-    ~(u => r => @+xs0: List<&2, Ev.Arg> -> @+ds0: List<&2, Bk.Def> -> @+h0: {Ev.Eval.vals(ds0, u, True{}) == True{} : Bool} -> @+g0: {Wa.Args.vals(xs0, ds0) == True{} : Bool} -> {Wa.Args.vals(r(xs0), ds0) == True{} : Bool}),
+  Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg>), ~Ev.Term.args,
+    ~(_ => xs0 => xs0), ~args.vals.Goal,
     ~(_ => _ => _ => _ => g0 => g0), ~{==},
-    ~(z0 => z1 => z2 => ih1 => xs0 => ds0 => h0 => g0 => ih1(Con{Ev.Arg{z0, z2}, xs0}, ds0, K.and.l(Ev.Eval.vals(ds0, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{})), h0), K.and.i(A.Quan.when(z0, Ev.Eval.vals(ds0, z2, False{})), Wa.Args.vals(xs0, ds0), or.when(z0, Ev.Eval.vals(ds0, z2, False{}), K.and.r(Ev.Eval.vals(ds0, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{})), h0)), g0))),
-    t)(xs, ds, h, g)
+    ~args.vals.app, t)(xs, ds, h, g)
 
 def sizes.app(xs: List<&2, Ev.Arg>, +ys: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>) -> {Z.Args.sizes(ds, List.append(&2, Ev.Arg, xs, ys)) == List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, ys)) : List<&2, Maybe<&2, Nat>>}:
   match xs:

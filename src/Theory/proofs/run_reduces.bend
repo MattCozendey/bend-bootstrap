@@ -29,17 +29,25 @@ def par_spine(-ds: List<&2, Bk.Def>, xs: List<&2, Ev.Arg>, +f: Bk.Term, +g: Bk.T
     case Con{Ev.Arg{+q, +x}, rest}:
       par_spine(ds, rest, Bk.Term.App{q, f, x}, Bk.Term.App{q, g, x}, Th.Par.app{q, f, g, x, x, p, P.refl(ds, x), {==}, {==}})
 
+def spine_args.view(u: Bk.Term) -> List<&2, Ev.Arg> -> Bk.Term:
+  xs0 =>
+    +u = u
+    Ev.Term.spine(Ev.Term.args(u, xs0), Ev.Term.head(u))
+
+def spine_args.Goal(u: Bk.Term, r: List<&2, Ev.Arg> -> Bk.Term) -> Type:
+  @+xs0: List<&2, Ev.Arg> -> {r(xs0) == Ev.Term.spine(xs0, u) : Bk.Term}
+
+def spine_args.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
+  ih: spine_args.Goal(f, spine_args.view(f))) -> spine_args.Goal(Bk.Term.App{q, f, x}, spine_args.view(Bk.Term.App{q, f, x})):
+  +xs0 =>
+    ih(Con{Ev.Arg{q, x}, xs0})
+
 # a term is its head on its arguments
 def spine_args(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {Ev.Term.spine(Ev.Term.args(t, xs), Ev.Term.head(t)) == Ev.Term.spine(xs, t) : Bk.Term}:
-  Vt.term.app_ind(
-    ~List<&2, Ev.Arg> -> Bk.Term,
-    ~(u => xs0 => Ev.Term.spine(Ev.Term.args(u, xs0), Ev.Term.head(u))),
-    ~(u => xs0 => Ev.Term.spine(xs0, u)),
-    ~(u => r => @+xs0: List<&2, Ev.Arg> -> {r(xs0) == Ev.Term.spine(xs0, u) : Bk.Term}),
-    ~(_ => _ => {==}),
-    ~{==},
-    ~(q => _ => x => ih => xs0 => ih(Con{Ev.Arg{q, x}, xs0})),
-    t)(xs)
+  Vt.term.app_ind(~(List<&2, Ev.Arg> -> Bk.Term), ~spine_args.view,
+    ~(u => xs0 => Ev.Term.spine(xs0, u)), ~spine_args.Goal,
+    ~(_ => _ => {==}), ~{==},
+    ~spine_args.app, t)(xs)
 
 # Walks
 # -----

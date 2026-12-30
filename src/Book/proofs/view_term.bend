@@ -351,7 +351,7 @@ def and3_i(r: Bool, +a: Bool, +b: Bool, -c: Bool, ha: {a == True{} : Bool}, hb: 
       and_i(a, Bool.and(b, c), ha, and_i(b, c, hb, hc))
 
 # c stays fixed through recursion. The step equations range over every environment.
-def step.at(-E: Data, -A: Data, -e: E, -t: Bk.Term, -l: @+z: E -> Bk.Term -> A, -r: @+z: E -> Bk.Term -> A, h: {l == r : @+z: E -> Bk.Term -> A}) -> {l(e, t) == r(e, t) : A}:
+def step.at(-E: Data, -A: Type, -e: E, -t: Bk.Term, -l: @+z: E -> Bk.Term -> A, -r: @+z: E -> Bk.Term -> A, h: {l == r : @+z: E -> Bk.Term -> A}) -> {l(e, t) == r(e, t) : A}:
   %h : {l(e, t) == _(e, t) : A}
   {==}
 
@@ -1235,7 +1235,6 @@ def term.live_step(
 def term.live_ind(
   ~C: Data, ~E: Data, ~G: C -> E -> Bk.Term -> Type,
   ~g0: C -> E -> Type, ~g1: C -> E -> Bk.Term -> Type, ~g2: C -> E -> Bk.Term -> Bk.Term -> Type,
-  ~eG: @+c: C -> @+e: E -> {term.def_f(Type, G(c, e)) == term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e) : Bk.Term -> Type},
   ~h0: @+c: C -> @+e: E -> g0(c, e),
   ~hvar: @+c: C -> @+e: E -> @+i: Nat -> G(c, e, Bk.Term.Var{i}),
   ~href: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> G(c, e, Bk.Term.Ref{k}),
@@ -1245,27 +1244,28 @@ def term.live_ind(
   ~hlam: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> G(c, e, Bk.Term.Lam{q, a}),
   ~happ: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.App{q, a, b}),
   ~htup: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.Tup{q, a, b}),
-  t: Bk.Term, +c: C, +e: E) -> G(c, e, t):
+  t: Bk.Term, +c: C, +e: E,
+  +eG: {(+z => term.def_f(Type, G(c, z))) == (+z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z)) : @+z: E -> Bk.Term -> Type}) -> G(c, e, t):
   match t:
     case Bk.Term.Var{+i}: hvar(c, e, i)
     case Bk.Term.Ref{+k}: href(c, e, k)
-    case Bk.Term.Ann{+a, +b}: cast_t(G(c, e, Bk.Term.Ann{a, b}), g1(c, e, a), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Ann{a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h1(c, e, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1)))
-    case Bk.Term.Let{+q, +a, +b}: hlet(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2))
-    case Bk.Term.Typ{+a}: cast_t(G(c, e, Bk.Term.Typ{a}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Typ{a}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Min{+a, +b}: cast_t(G(c, e, Bk.Term.Min{a, b}), g2(c, e, a, b), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Min{a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2)))
-    case Bk.Term.All{+q, +a, +b}: cast_t(G(c, e, Bk.Term.All{q, a, b}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.All{q, a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Lam{+q, +a}: hlam(c, e, q, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1))
-    case Bk.Term.App{+q, +a, +b}: happ(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2))
-    case Bk.Term.Sig{+q, +a, +b}: cast_t(G(c, e, Bk.Term.Sig{q, a, b}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Tup{+q, +a, +b}: htup(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2))
-    case Bk.Term.Prj{+a}: cast_t(G(c, e, Bk.Term.Prj{a}), g1(c, e, a), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Prj{a}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h1(c, e, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1)))
-    case Bk.Term.Enu{+ks}: cast_t(G(c, e, Bk.Term.Enu{ks}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Enu{ks}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Lab{+k}: cast_t(G(c, e, Bk.Term.Lab{k}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Lab{k}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Mat{+k, +a, +b}: cast_t(G(c, e, Bk.Term.Mat{k, a, b}), g2(c, e, a, b), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2)))
-    case Bk.Term.Efq{}: cast_t(G(c, e, Bk.Term.Efq{}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Efq{}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Eql{+a, +b, +T}: cast_t(G(c, e, Bk.Term.Eql{a, b, T}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Eql{a, b, T}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Rfl{}: cast_t(G(c, e, Bk.Term.Rfl{}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Rfl{}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
-    case Bk.Term.Rwt{+a, +P0, +b}: cast_t(G(c, e, Bk.Term.Rwt{a, P0, b}), g2(c, e, a, b), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Rwt{a, P0, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2)))
+    case Bk.Term.Ann{+a, +b}: cast_t(G(c, e, Bk.Term.Ann{a, b}), g1(c, e, a), step.at(E, Type, e, Bk.Term.Ann{a, b}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h1(c, e, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG)))
+    case Bk.Term.Let{+q, +a, +b}: hlet(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2, eG))
+    case Bk.Term.Typ{+a}: cast_t(G(c, e, Bk.Term.Typ{a}), g0(c, e), step.at(E, Type, e, Bk.Term.Typ{a}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Min{+a, +b}: cast_t(G(c, e, Bk.Term.Min{a, b}), g2(c, e, a, b), step.at(E, Type, e, Bk.Term.Min{a, b}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2, eG)))
+    case Bk.Term.All{+q, +a, +b}: cast_t(G(c, e, Bk.Term.All{q, a, b}), g0(c, e), step.at(E, Type, e, Bk.Term.All{q, a, b}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Lam{+q, +a}: hlam(c, e, q, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG))
+    case Bk.Term.App{+q, +a, +b}: happ(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2, eG))
+    case Bk.Term.Sig{+q, +a, +b}: cast_t(G(c, e, Bk.Term.Sig{q, a, b}), g0(c, e), step.at(E, Type, e, Bk.Term.Sig{q, a, b}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Tup{+q, +a, +b}: htup(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2, eG))
+    case Bk.Term.Prj{+a}: cast_t(G(c, e, Bk.Term.Prj{a}), g1(c, e, a), step.at(E, Type, e, Bk.Term.Prj{a}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h1(c, e, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG)))
+    case Bk.Term.Enu{+ks}: cast_t(G(c, e, Bk.Term.Enu{ks}), g0(c, e), step.at(E, Type, e, Bk.Term.Enu{ks}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Lab{+k}: cast_t(G(c, e, Bk.Term.Lab{k}), g0(c, e), step.at(E, Type, e, Bk.Term.Lab{k}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Mat{+k, +a, +b}: cast_t(G(c, e, Bk.Term.Mat{k, a, b}), g2(c, e, a, b), step.at(E, Type, e, Bk.Term.Mat{k, a, b}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2, eG)))
+    case Bk.Term.Efq{}: cast_t(G(c, e, Bk.Term.Efq{}), g0(c, e), step.at(E, Type, e, Bk.Term.Efq{}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Eql{+a, +b, +T}: cast_t(G(c, e, Bk.Term.Eql{a, b, T}), g0(c, e), step.at(E, Type, e, Bk.Term.Eql{a, b, T}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Rfl{}: cast_t(G(c, e, Bk.Term.Rfl{}), g0(c, e), step.at(E, Type, e, Bk.Term.Rfl{}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h0(c, e))
+    case Bk.Term.Rwt{+a, +P0, +b}: cast_t(G(c, e, Bk.Term.Rwt{a, P0, b}), g2(c, e, a, b), step.at(E, Type, e, Bk.Term.Rwt{a, P0, b}, +z => term.def_f(Type, G(c, z)), +z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z), eG), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1, eG), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2, eG)))
 
 # Derived Bool / Maybe / type-former eliminators on Bk.Term
 # ---------------------------------------------------------

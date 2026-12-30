@@ -224,8 +224,51 @@ def ref.wide(m: Maybe<&2, Nat>, +ys: List<&2, Maybe<&2, Nat>>) -> Wides(L.Ref.la
     case None{}: Unit{}
     case Some{+i}: (label.wide(i, ys), Unit{})
 
+def labels.wide.Goal(ds0: List<&2, Bk.Def>, ys0: List<&2, Maybe<&2, Nat>>, s: Bk.Term) -> Type:
+  Wides(L.Term.labels(s, ds0, ys0))
+
+def labels.wide.One(ds0: List<&2, Bk.Def>, env: List<&2, Maybe<&2, Nat>>, x: Bk.Term) -> Type:
+  K.P2(Wide(L.Label.zero(), 17n), Wides(L.Term.labels(x, ds0, Nil{})))
+
+def labels.wide.Both(ds0: List<&2, Bk.Def>, env: List<&2, Maybe<&2, Nat>>, x: Bk.Term, y: Bk.Term) -> Type:
+  K.P2(Wide(L.Label.zero(), 17n), Wides(List.append(&2, List<&2, Nat>, L.Term.labels(x, ds0, Nil{}), L.Term.labels(y, ds0, Nil{}))))
+
+def labels.wide.one(+ds0: List<&2, Bk.Def>, +ys0: List<&2, Maybe<&2, Nat>>, +x: Bk.Term,
+  iha: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, x)) -> labels.wide.One(ds0, ys0, x):
+  ({==}, iha(Nil{}))
+
+def labels.wide.both(+ds0: List<&2, Bk.Def>, +ys0: List<&2, Maybe<&2, Nat>>, +x: Bk.Term, +y: Bk.Term,
+  iha: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, x),
+  ihb: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, y)) -> labels.wide.Both(ds0, ys0, x, y):
+  ({==}, wide.app(L.Term.labels(x, ds0, Nil{}), L.Term.labels(y, ds0, Nil{}), iha(Nil{}), ihb(Nil{})))
+
+def labels.wide.let(+ds0: List<&2, Bk.Def>, +ys0: List<&2, Maybe<&2, Nat>>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, z1),
+  ihb: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, z2)) -> labels.wide.Goal(ds0, ys0, Bk.Term.Let{z0, z1, z2}):
+  ({==}, wide.app(L.Quan.part(z0, L.Term.labels(z1, ds0, Nil{})), L.Term.labels(z2, ds0, Nil{}), wide.part(z0, L.Term.labels(z1, ds0, Nil{}), iha(Nil{})), ihb(Nil{})))
+
+def labels.wide.lam(+ds0: List<&2, Bk.Def>, +ys0: List<&2, Maybe<&2, Nat>>, +q0: Bk.Quan, +x: Bk.Term,
+  iha: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, x)) -> labels.wide.Goal(ds0, ys0, Bk.Term.Lam{q0, x}):
+  ({==}, iha(Nil{}))
+
+def labels.wide.app(+ds0: List<&2, Bk.Def>, +ys0: List<&2, Maybe<&2, Nat>>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, z1),
+  ihb: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, z2)) -> labels.wide.Goal(ds0, ys0, Bk.Term.App{z0, z1, z2}):
+  wide.app(L.Term.labels(z1, ds0, Con{Z.Arg.size(ds0, z0, z2), ys0}), L.Quan.part(z0, L.Term.labels(z2, ds0, Nil{})), iha(Con{Z.Arg.size(ds0, z0, z2), ys0}), wide.part(z0, L.Term.labels(z2, ds0, Nil{}), ihb(Nil{})))
+
+def labels.wide.tup(+ds0: List<&2, Bk.Def>, +ys0: List<&2, Maybe<&2, Nat>>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, z1),
+  ihb: @+env: List<&2, Maybe<&2, Nat>> -> labels.wide.Goal(ds0, env, z2)) -> labels.wide.Goal(ds0, ys0, Bk.Term.Tup{z0, z1, z2}):
+  wide.app(L.Quan.part(z0, L.Term.labels(z1, ds0, Nil{})), L.Term.labels(z2, ds0, Nil{}), wide.part(z0, L.Term.labels(z1, ds0, Nil{}), iha(Nil{})), ihb(Nil{}))
+
 def labels.wide(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> Wides(L.Term.labels(t, ds, ys)):
-  Vt.term.live_ind(~List<&2, Bk.Def>, ~List<&2, Maybe<&2, Nat>>, ~(ds0 => ys0 => s => Wides(L.Term.labels(s, ds0, ys0))), ~(_ => _ => Unit), ~(ds0 => _ => x => K.P2(Wide(L.Label.zero(), 17n), Wides(L.Term.labels(x, ds0, Nil{})))), ~(ds0 => _ => x => y => K.P2(Wide(L.Label.zero(), 17n), Wides(List.append(&2, List<&2, Nat>, L.Term.labels(x, ds0, Nil{}), L.Term.labels(y, ds0, Nil{}))))), ~(_ => _ => {==}), ~(_ => _ => Unit{}), ~(_ => _ => _ => Unit{}), ~(ds0 => ys0 => z0 => ref.wide(Lv.Book.index(ds0, z0), ys0)), ~(_ => _ => _ => iha => ({==}, iha(Nil{}))), ~(ds0 => _ => x => y => iha => ihb => ({==}, wide.app(L.Term.labels(x, ds0, Nil{}), L.Term.labels(y, ds0, Nil{}), iha(Nil{}), ihb(Nil{})))), ~(ds0 => _ => z0 => z1 => z2 => iha => ihb => ({==}, wide.app(L.Quan.part(z0, L.Term.labels(z1, ds0, Nil{})), L.Term.labels(z2, ds0, Nil{}), wide.part(z0, L.Term.labels(z1, ds0, Nil{}), iha(Nil{})), ihb(Nil{})))), ~(_ => _ => _ => _ => iha => ({==}, iha(Nil{}))), ~(ds0 => ys0 => z0 => z1 => z2 => iha => ihb => wide.app(L.Term.labels(z1, ds0, Con{Z.Arg.size(ds0, z0, z2), ys0}), L.Quan.part(z0, L.Term.labels(z2, ds0, Nil{})), iha(Con{Z.Arg.size(ds0, z0, z2), ys0}), wide.part(z0, L.Term.labels(z2, ds0, Nil{}), ihb(Nil{})))), ~(ds0 => _ => z0 => z1 => z2 => iha => ihb => wide.app(L.Quan.part(z0, L.Term.labels(z1, ds0, Nil{})), L.Term.labels(z2, ds0, Nil{}), wide.part(z0, L.Term.labels(z1, ds0, Nil{}), iha(Nil{})), ihb(Nil{}))), t, ds, ys)
+  Vt.term.live_ind(~List<&2, Bk.Def>, ~List<&2, Maybe<&2, Nat>>,
+    ~labels.wide.Goal, ~(_ => _ => Unit), ~labels.wide.One, ~labels.wide.Both,
+    ~(_ => _ => Unit{}),
+    ~(_ => _ => _ => Unit{}),
+    ~(ds0 => ys0 => z0 => ref.wide(Lv.Book.index(ds0, z0), ys0)),
+    ~labels.wide.one, ~labels.wide.both, ~labels.wide.let, ~labels.wide.lam, ~labels.wide.app, ~labels.wide.tup,
+    t, ds, ys, {==})
 
 # Below more labels
 # -----------------

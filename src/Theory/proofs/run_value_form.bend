@@ -114,26 +114,33 @@ def waits.efq(+ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>
     case Nil{}: Taker{Ev.Term.subst(Bk.Term.Efq{}, e, 0n), {==}, p}
     case Con{_, _}: none_waits(Taker<ds, T>, w)
 
-# a case tree that waits for more arguments is, by reduction, a λ or a λ-match
-def waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), T>, w: {Ev.Eval.walk(t, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
-  Vt.term.walk_ind(
-    ~List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>,
-    ~(u => e0 => xs0 => Ev.Eval.walk(u, e0, xs0)),
-    ~(u => e0 => xs0 => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n))}}),
-    ~(u => r => @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @w0: {r(e0, xs0) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>),
-    ~(u => ds0 => _ => e0 => xs0 => T0 => _ => w0 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), w0)),
-    ~{==},
-    ~(l => f => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.lam(ds0, book0, l, f, e0, xs0, T0, p0, w0, ih)),
-    ~(q => f => a => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => Vt.term.at.f(0n, Maybe<Maybe<Bk.Term>>, a,
+def waits.view(u: Bk.Term) -> List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>:
+  e0 => xs0 =>
+    Ev.Eval.walk(u, e0, xs0)
+
+def waits.Goal(u: Bk.Term, r: List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>) -> Type:
+  @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @w0: {r(e0, xs0) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>
+
+def waits.on_app(+q: Bk.Quan, +f: Bk.Term, +a: Bk.Term,
+  ih: waits.Goal(f, waits.view(f))) -> waits.Goal(Bk.Term.App{q, f, a}, waits.view(Bk.Term.App{q, f, a})):
+  +ds0 => +book0 => +e0 => +xs0 => +T0 => p0 => w0 =>
+    Vt.term.at.f(0n, Maybe<Maybe<Bk.Term>>, a,
       y => Ev.Eval.walk(Bk.Term.App{q, f, y}, e0, xs0),
       y => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n))}},
       y => r => @p1: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n)), T0> -> @w1: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>,
       y => _ => w1 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n)), w1), {==},
-      v => p1 => w1 => waits.app(Ev.Term.takes(Ev.Term.head(f)), ds0, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e0, 0n)), Ev.Eval.walk(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}), T0, w1, z => ih(ds0, book0, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}, T0, p1, z)))(p0, w0)),
+      v => p1 => w1 => waits.app(Ev.Term.takes(Ev.Term.head(f)), ds0, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e0, 0n)), Ev.Eval.walk(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}), T0, w1, z => ih(ds0, book0, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}, T0, p1, z)))(p0, w0)
+
+# a case tree that waits for more arguments is, by reduction, a λ or a λ-match
+def waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), T>, w: {Ev.Eval.walk(t, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
+  Vt.term.walk_ind(~(List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>), ~waits.view,
+    ~(u => e0 => xs0 => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n))}}), ~waits.Goal,
+    ~(u => ds0 => _ => e0 => xs0 => T0 => _ => w0 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), w0)), ~{==},
+    ~(l => f => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.lam(ds0, book0, l, f, e0, xs0, T0, p0, w0, ih)),
+    ~waits.on_app,
     ~(h => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.prj(ds0, book0, h, e0, xs0, T0, p0, w0, ih)),
     ~(k => h => m => ihh => ihm => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.mat(ds0, book0, k, h, m, e0, xs0, T0, p0, w0, ihh, ihm)),
-    ~(ds0 => _ => e0 => xs0 => T0 => p0 => w0 => waits.efq(ds0, e0, xs0, T0, p0, w0)),
-    t)(ds, book, e, xs, T, p, w)
+    ~(ds0 => _ => e0 => xs0 => T0 => p0 => w0 => waits.efq(ds0, e0, xs0, T0, p0, w0)), t)(ds, book, e, xs, T, p, w)
 
 # a call with the body of its def in place of its name
 def body(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +D: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Bk.Term.Ref{k}), T>) -> TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(v, Nil{}, 0n)), T>:

@@ -175,8 +175,22 @@ def and_eq(-a: Bool, -b: Bool, -c: Bool, -d: Bool, e: {a == b : Bool}, f: {c == 
   %f : {Bool.and(a, c) == Bool.and(a, _) : Bool}
   {==}
 
+def data_same.view(u: Bk.Term) -> K.P2(Bool, Bool):
+  +u = u
+  (Ev.Term.is_data(u), Ev.Term.is_data(nrm(u)))
+
+def data_same.Goal(term: Bk.Term, r: K.P2(Bool, Bool)) -> Type:
+  {K.p2.fst(Bool, Bool, r) == K.p2.snd(Bool, Bool, r) : Bool}
+
+def data_same.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: data_same.Goal(z1, data_same.view(z1)), ihb: data_same.Goal(z2, data_same.view(z2))) -> data_same.Goal(Bk.Term.Tup{z0, z1, z2}, data_same.view(Bk.Term.Tup{z0, z1, z2})):
+  and_eq(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(z1)), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(nrm(z1))), Ev.Term.is_data(z2), Ev.Term.is_data(nrm(z2)), or_eq(Ev.Quan.live(z0), Ev.Quan.live(z0), Ev.Term.is_data(z1), Ev.Term.is_data(nrm(z1)), {==}, iha), ihb)
+
 def data_same(t: Bk.Term) -> {Ev.Term.is_data(t) == Ev.Term.is_data(nrm(t)) : Bool}:
-  Vt.term.tup_ind(~K.P2(Bool, Bool), ~(u => (Ev.Term.is_data(u), Ev.Term.is_data(nrm(u)))), ~(u => (Ev.Term.is_data(u), Ev.Term.is_data(u))), ~(_ => r => {K.p2.fst(Bool, Bool, r) == K.p2.snd(Bool, Bool, r) : Bool}), ~(_ => {==}), ~{==}, ~(z0 => z1 => z2 => iha => ihb => and_eq(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(z1)), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(nrm(z1))), Ev.Term.is_data(z2), Ev.Term.is_data(nrm(z2)), or_eq(Ev.Quan.live(z0), Ev.Quan.live(z0), Ev.Term.is_data(z1), Ev.Term.is_data(nrm(z1)), {==}, iha), ihb)), t)
+  Vt.term.tup_ind(~K.P2(Bool, Bool), ~data_same.view,
+    ~(u => (Ev.Term.is_data(u), Ev.Term.is_data(u))), ~data_same.Goal,
+    ~(_ => {==}), ~{==},
+    ~data_same.tup, t)
 
 def fits_same(q: Bk.Quan, +x: Bk.Term) -> {Ev.Quan.fits(q, x) == Ev.Quan.fits(q, nrm(x)) : Bool}:
   match q:
@@ -258,8 +272,25 @@ def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(E
 def head_nrm(t: Bk.Term) -> {nrm(Ev.Term.head(t)) == Ev.Term.head(nrm(t)) : Bk.Term}:
   Vt.term.app_ind(~K.P2(Bk.Term, Bk.Term), ~(u => (nrm(Ev.Term.head(u)), Ev.Term.head(nrm(u)))), ~(u => (nrm(u), nrm(u))), ~(_ => r => {K.p2.fst(Bk.Term, Bk.Term, r) == K.p2.snd(Bk.Term, Bk.Term, r) : Bk.Term}), ~(_ => {==}), ~{==}, ~(_ => _ => _ => ih => ih), t)
 
+def args_nrm.view(u: Bk.Term) -> List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>):
+  xs0 =>
+    +u = u
+    +xs0 = xs0
+    (nX(Ev.Term.args(u, xs0)), Ev.Term.args(nrm(u), nX(xs0)))
+
+def args_nrm.Goal(term: Bk.Term, r: List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>)) -> Type:
+  @+xs0: List<&2, Ev.Arg> -> {K.p2.fst(List<&2, Ev.Arg>, List<&2, Ev.Arg>, r(xs0)) == K.p2.snd(List<&2, Ev.Arg>, List<&2, Ev.Arg>, r(xs0)) : List<&2, Ev.Arg>}
+
+def args_nrm.app(+z0: Bk.Quan, +f: Bk.Term, +z2: Bk.Term,
+  ih: args_nrm.Goal(f, args_nrm.view(f))) -> args_nrm.Goal(Bk.Term.App{z0, f, z2}, args_nrm.view(Bk.Term.App{z0, f, z2})):
+  +xs0 =>
+    ih(Con{Ev.Arg{z0, z2}, xs0})
+
 def args_nrm(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {nX(Ev.Term.args(t, xs)) == Ev.Term.args(nrm(t), nX(xs)) : List<&2, Ev.Arg>}:
-  Vt.term.app_ind(~List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>), ~(u => xs0 => (nX(Ev.Term.args(u, xs0)), Ev.Term.args(nrm(u), nX(xs0)))), ~(_ => xs0 => (nX(xs0), nX(xs0))), ~(_ => r => @+xs0: List<&2, Ev.Arg> -> {K.p2.fst(List<&2, Ev.Arg>, List<&2, Ev.Arg>, r(xs0)) == K.p2.snd(List<&2, Ev.Arg>, List<&2, Ev.Arg>, r(xs0)) : List<&2, Ev.Arg>}), ~(_ => _ => {==}), ~{==}, ~(z0 => _ => z2 => ih => xs0 => ih(Con{Ev.Arg{z0, z2}, xs0})), t)(xs)
+  Vt.term.app_ind(~(List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>)), ~args_nrm.view,
+    ~(_ => xs0 => (nX(xs0), nX(xs0))), ~args_nrm.Goal,
+    ~(_ => _ => {==}), ~{==},
+    ~args_nrm.app, t)(xs)
 
 def call_def(m: Maybe<Bk.Def>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.callWalk.def(m, xs)) == nW(Ev.Eval.callWalk.def(m, nX(xs))) : Maybe<Maybe<Bk.Term>>}:
   match m:
@@ -298,9 +329,34 @@ def vals_same.tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def
     case True{}: {==}
     case False{}: and_eq(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{})), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, nrm(z1), False{})), Ev.Eval.vals(ds, z2, False{}), Ev.Eval.vals(ds, nrm(z2), False{}), or_eq(Ev.Quan.live(z0), Ev.Quan.live(z0), Ev.Eval.vals(ds, z1, False{}), Ev.Eval.vals(ds, nrm(z1), False{}), {==}, ih1), ih2)
 
+def vals_same.view(u: Bk.Term) -> List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool):
+  ds0 => b0 =>
+    +u = u
+    +ds0 = ds0
+    +b0 = b0
+    (Ev.Eval.vals(ds0, u, b0), Ev.Eval.vals(ds0, nrm(u), b0))
+
+def vals_same.Goal(term: Bk.Term, r: List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)) -> Type:
+  @+ds0: List<&2, Bk.Def> -> @b0: Bool -> {K.p2.fst(Bool, Bool, r(ds0, b0)) == K.p2.snd(Bool, Bool, r(ds0, b0)) : Bool}
+
+def vals_same.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: vals_same.Goal(z1, vals_same.view(z1)), ih2: vals_same.Goal(z2, vals_same.view(z2))) -> vals_same.Goal(Bk.Term.App{z0, z1, z2}, vals_same.view(Bk.Term.App{z0, z1, z2})):
+  +ds0 => b0 =>
+    vals_app(b0, Bool.and(Ev.Eval.vals(ds0, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{}))), Bool.and(Ev.Eval.vals(ds0, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds0, nrm(z2), False{}))), Ev.Eval.callWalk(ds0, Bk.Term.App{z0, z1, z2}), Ev.Eval.callWalk(ds0, nrm(Bk.Term.App{z0, z1, z2})), and_eq(Ev.Eval.vals(ds0, z1, True{}), Ev.Eval.vals(ds0, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{})), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds0, nrm(z2), False{})), ih1(ds0, True{}), or_eq(Ev.Quan.live(z0), Ev.Quan.live(nq(z0)), Ev.Eval.vals(ds0, z2, False{}), Ev.Eval.vals(ds0, nrm(z2), False{}), live_nq(z0), ih2(ds0, False{}))), waits_same(ds0, Bk.Term.App{z0, z1, z2}))
+
+def vals_same.on_tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: vals_same.Goal(z1, vals_same.view(z1)), ih2: vals_same.Goal(z2, vals_same.view(z2))) -> vals_same.Goal(Bk.Term.Tup{z0, z1, z2}, vals_same.view(Bk.Term.Tup{z0, z1, z2})):
+  +ds0 => b0 =>
+    vals_same.tup(z0, z1, z2, ds0, b0, ih1(ds0, False{}), ih2(ds0, False{}))
+
 # t is a value as nrm(t) is
 def vals_same(t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool) -> {Ev.Eval.vals(ds, t, b) == Ev.Eval.vals(ds, nrm(t), b) : Bool}:
-  Vt.term.vals_ind(~List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool), ~(u => ds0 => b0 => (Ev.Eval.vals(ds0, u, b0), Ev.Eval.vals(ds0, nrm(u), b0))), ~(u => ds0 => b0 => (Ev.Eval.vals(ds0, u, b0), Ev.Eval.vals(ds0, u, b0))), ~(_ => r => @+ds0: List<&2, Bk.Def> -> @b0: Bool -> {K.p2.fst(Bool, Bool, r(ds0, b0)) == K.p2.snd(Bool, Bool, r(ds0, b0)) : Bool}), ~(_ => _ => _ => {==}), ~{==}, ~(_ => _ => _ => {==}), ~(z0 => z1 => z2 => ih1 => ih2 => ds0 => b0 => vals_app(b0, Bool.and(Ev.Eval.vals(ds0, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{}))), Bool.and(Ev.Eval.vals(ds0, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds0, nrm(z2), False{}))), Ev.Eval.callWalk(ds0, Bk.Term.App{z0, z1, z2}), Ev.Eval.callWalk(ds0, nrm(Bk.Term.App{z0, z1, z2})), and_eq(Ev.Eval.vals(ds0, z1, True{}), Ev.Eval.vals(ds0, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z2, False{})), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds0, nrm(z2), False{})), ih1(ds0, True{}), or_eq(Ev.Quan.live(z0), Ev.Quan.live(nq(z0)), Ev.Eval.vals(ds0, z2, False{}), Ev.Eval.vals(ds0, nrm(z2), False{}), live_nq(z0), ih2(ds0, False{}))), waits_same(ds0, Bk.Term.App{z0, z1, z2}))), ~(z0 => z1 => z2 => ih1 => ih2 => ds0 => b0 => vals_same.tup(z0, z1, z2, ds0, b0, ih1(ds0, False{}), ih2(ds0, False{}))), t)(ds, b)
+  Vt.term.vals_ind(~(List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)), ~vals_same.view,
+    ~(u => ds0 => b0 => (Ev.Eval.vals(ds0, u, b0), Ev.Eval.vals(ds0, u, b0))), ~vals_same.Goal,
+    ~(_ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => {==}),
+    ~vals_same.app,
+    ~vals_same.on_tup, t)(ds, b)
 
 # Steps
 # -----
@@ -455,9 +511,53 @@ def step_same.rwt(+z0: Bk.Term, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def
   %vals_same(z0, ds, False{}) : {Ev.Eval.step.rwt(nrm(z0), nrm(z1), nrm(z2), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{})) == Ev.Eval.step.rwt(nrm(z0), nrm(z1), nrm(z2), nM(Ev.Eval.step(ds, z0)), _) : Maybe<Bk.Term>}
   {==}
 
+def step_same.view(u: Bk.Term) -> List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>:
+  ds0 => s =>
+    +u = u
+    +ds0 = ds0
+    Vp.mask.f(s, Maybe<Bk.Term>, nM(Ev.Eval.step(ds0, u)), nM(Ev.Eval.step(ds0, nrm(u))))
+
+def step_same.Goal(term: Bk.Term, r: List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>) -> Type:
+  @+ds0: List<&2, Bk.Def> -> {r(ds0, False{}) == r(ds0, True{}) : Maybe<Bk.Term>}
+
+def step_same.on_let(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: step_same.Goal(z1, step_same.view(z1))) -> step_same.Goal(Bk.Term.Let{z0, z1, z2}, step_same.view(Bk.Term.Let{z0, z1, z2})):
+  +ds0 =>
+    step_same.let(z0, z1, z2, ds0, ih1(ds0))
+
+def step_same.on_min(+z0: Bk.Term, +z1: Bk.Term,
+  ih0: step_same.Goal(z0, step_same.view(z0)), ih1: step_same.Goal(z1, step_same.view(z1))) -> step_same.Goal(Bk.Term.Min{z0, z1}, step_same.view(Bk.Term.Min{z0, z1})):
+  +ds0 =>
+    step_same.min(z0, z1, ds0, ih0(ds0), ih1(ds0))
+
+def step_same.on_app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: step_same.Goal(z1, step_same.view(z1)), ih2: step_same.Goal(z2, step_same.view(z2))) -> step_same.Goal(Bk.Term.App{z0, z1, z2}, step_same.view(Bk.Term.App{z0, z1, z2})):
+  +ds0 =>
+    step_same.app(z0, z1, z2, ds0, ih1(ds0), ih2(ds0))
+
+def step_same.on_tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: step_same.Goal(z1, step_same.view(z1)), ih2: step_same.Goal(z2, step_same.view(z2))) -> step_same.Goal(Bk.Term.Tup{z0, z1, z2}, step_same.view(Bk.Term.Tup{z0, z1, z2})):
+  +ds0 =>
+    step_same.tup(z0, z1, z2, ds0, ih1(ds0), ih2(ds0))
+
+def step_same.on_rwt(+z0: Bk.Term, +z1: Bk.Term, +z2: Bk.Term,
+  ih0: step_same.Goal(z0, step_same.view(z0))) -> step_same.Goal(Bk.Term.Rwt{z0, z1, z2}, step_same.view(Bk.Term.Rwt{z0, z1, z2})):
+  +ds0 =>
+    step_same.rwt(z0, z1, z2, ds0, ih0(ds0))
+
 # a step of t is one of nrm(t)
 def step_same(t: Bk.Term, +ds: List<&2, Bk.Def>) -> {nM(Ev.Eval.step(ds, t)) == nM(Ev.Eval.step(ds, nrm(t))) : Maybe<Bk.Term>}:
-  Vt.term.step_ind(~List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>, ~(u => ds0 => s => Vp.mask.f(s, Maybe<Bk.Term>, nM(Ev.Eval.step(ds0, u)), nM(Ev.Eval.step(ds0, nrm(u))))), ~(_ => _ => s => Vp.mask.f(s, Maybe<Bk.Term>, None{}, None{})), ~(_ => r => @+ds0: List<&2, Bk.Def> -> {r(ds0, False{}) == r(ds0, True{}) : Maybe<Bk.Term>}), ~(_ => _ => {==}), ~{==}, ~(_ => _ => {==}), ~(z0 => ds0 => call_same(ds0, Bk.Term.Ref{z0})), ~(z0 => _ => _ => (%nrm2(z0) : {Some{nrm(z0)} == Some{_} : Maybe<Bk.Term>}; {==})), ~(z0 => z1 => z2 => ih1 => ds0 => step_same.let(z0, z1, z2, ds0, ih1(ds0))), ~(z0 => z1 => ih0 => ih1 => ds0 => step_same.min(z0, z1, ds0, ih0(ds0), ih1(ds0))), ~(z0 => z1 => z2 => ih1 => ih2 => ds0 => step_same.app(z0, z1, z2, ds0, ih1(ds0), ih2(ds0))), ~(z0 => z1 => z2 => ih1 => ih2 => ds0 => step_same.tup(z0, z1, z2, ds0, ih1(ds0), ih2(ds0))), ~(z0 => z1 => z2 => ih0 => ds0 => step_same.rwt(z0, z1, z2, ds0, ih0(ds0))), t)(ds)
+  Vt.term.step_ind(~(List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>), ~step_same.view,
+    ~(_ => _ => s => Vp.mask.f(s, Maybe<Bk.Term>, None{}, None{})), ~step_same.Goal,
+    ~(_ => _ => {==}), ~{==},
+    ~(_ => _ => {==}),
+    ~(z0 => ds0 => call_same(ds0, Bk.Term.Ref{z0})),
+    ~(z0 => _ => _ => (%nrm2(z0) : {Some{nrm(z0)} == Some{_} : Maybe<Bk.Term>}; {==})),
+    ~step_same.on_let,
+    ~step_same.on_min,
+    ~step_same.on_app,
+    ~step_same.on_tup,
+    ~step_same.on_rwt, t)(ds)
 
 # Runs
 # ----

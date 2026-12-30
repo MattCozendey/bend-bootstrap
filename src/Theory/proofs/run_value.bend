@@ -236,9 +236,20 @@ def env_at(e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, G: List<&2, Bool>, i: Na
       flag_on(b, v, hf, K.and.l(Bool.or(Bool.not(b), v), Env.vals(rest, ds, more), he))
     case Con{+x, +rest} Con{+b, +more} 1n+j: env_at(rest, ds, more, j, A, K.and.r(Bool.or(Bool.not(b), Ev.Eval.vals(ds, x, False{})), Env.vals(rest, ds, more), he), hf, p)
 
+def args_vals.Goal(u: Bk.Term, r: List<&2, Ev.Arg> -> List<&2, Ev.Arg>) -> Type:
+  @+ds0: List<&2, Bk.Def> -> @+xs0: List<&2, Ev.Arg> -> @+h0: {Ev.Eval.vals(ds0, u, True{}) == True{} : Bool} -> @hx0: {Args.vals(xs0, ds0) == True{} : Bool} -> {Args.vals(r(xs0), ds0) == True{} : Bool}
+
+def args_vals.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
+  ih: args_vals.Goal(f, Ev.Term.args(f))) -> args_vals.Goal(Bk.Term.App{q, f, x}, Ev.Term.args(Bk.Term.App{q, f, x})):
+  +ds0 => +xs0 => +h0 => hx0 =>
+    ih(ds0, Con{Ev.Arg{q, x}, xs0}, K.and.l(Ev.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), h0), K.and.i(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), Args.vals(xs0, ds0), K.and.r(Ev.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), h0), hx0))
+
 # the arguments of a spine of a def are values
 def args_vals(t: Bk.Term, +ds: List<&2, Bk.Def>, +xs: List<&2, Ev.Arg>, h: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}, hx: {Args.vals(xs, ds) == True{} : Bool}) -> {Args.vals(Ev.Term.args(t, xs), ds) == True{} : Bool}:
-  Vt.term.app_ind(~List<&2, Ev.Arg> -> List<&2, Ev.Arg>, ~(u => xs0 => Ev.Term.args(u, xs0)), ~(_ => xs0 => xs0), ~(u => r => @+ds0: List<&2, Bk.Def> -> @+xs0: List<&2, Ev.Arg> -> @+h0: {Ev.Eval.vals(ds0, u, True{}) == True{} : Bool} -> @hx0: {Args.vals(xs0, ds0) == True{} : Bool} -> {Args.vals(r(xs0), ds0) == True{} : Bool}), ~(_ => _ => _ => _ => hx0 => hx0), ~{==}, ~(q => f => x => ih => ds0 => xs0 => h0 => hx0 => ih(ds0, Con{Ev.Arg{q, x}, xs0}, K.and.l(Ev.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), h0), K.and.i(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), Args.vals(xs0, ds0), K.and.r(Ev.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), h0), hx0))), t)(ds, xs, h, hx)
+  Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg>), ~Ev.Term.args,
+    ~(_ => xs0 => xs0), ~args_vals.Goal,
+    ~(_ => _ => _ => _ => hx0 => hx0), ~{==},
+    ~args_vals.app, t)(ds, xs, h, hx)
 
 def walk_if(b: Bool, -r: Maybe<Maybe<Bk.Term>>, hb: {b == True{} : Bool}, h: {Walk.is(r) == True{} : Bool}) -> {Walk.is(Ev.Eval.walk.if(b, r)) == True{} : Bool}:
   match b:
@@ -405,9 +416,27 @@ def call_runs.def(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {C
 def call_runs.head(+hd: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +xs: List<&2, Ev.Arg>, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, hd), T>, hv: {Args.vals(xs, ds) == True{} : Bool}, hr: {Term.is_ref(hd) == True{} : Bool}) -> {Walk.is(Ev.Eval.callWalk.head(ds, hd, xs)) == True{} : Bool}:
   Vt.term.at.f(1n, Bool, hd, Term.is_ref, _ => False{}, u => b => @+p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, u), T> -> @hr0: {b == True{} : Bool} -> {Walk.is(Ev.Eval.callWalk.head(ds, u, xs)) == True{} : Bool}, u => _ => hr0 => K.ff({Walk.is(Ev.Eval.callWalk.head(ds, u, xs)) == True{} : Bool}, hr0), {==}, k => p0 => _ => call_runs.def(ds, book, live, k, xs, T, p0, hv, head_def(ds, xs, k, T, p0)))(p, hr)
 
+def head_ref.view(u: Bk.Term) -> List<&2, Bk.Def> -> K.P2(Bool, Bool):
+  ds0 =>
+    +u = u
+    (Ev.Eval.vals(ds0, u, True{}), Term.is_ref(Ev.Term.head(u)))
+
+def head_ref.Goal(term: Bk.Term, r: List<&2, Bk.Def> -> K.P2(Bool, Bool)) -> Type:
+  @+ds0: List<&2, Bk.Def> -> @h0: {K.p2.fst(Bool, Bool, r(ds0)) == True{} : Bool} -> {K.p2.snd(Bool, Bool, r(ds0)) == True{} : Bool}
+
+def head_ref.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
+  ih1: head_ref.Goal(f, head_ref.view(f)), ih2: head_ref.Goal(x, head_ref.view(x))) -> head_ref.Goal(Bk.Term.App{q, f, x}, head_ref.view(Bk.Term.App{q, f, x})):
+  +ds0 => h0 =>
+    ih1(ds0, K.and.l(Ev.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), h0))
+
 # a spine whose arguments are values is on a def
 def head_ref(t: Bk.Term, +ds: List<&2, Bk.Def>, h: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}) -> {Term.is_ref(Ev.Term.head(t)) == True{} : Bool}:
-  Vt.term.vals_ind(~List<&2, Bk.Def> -> K.P2(Bool, Bool), ~(u => ds0 => (Ev.Eval.vals(ds0, u, True{}), Term.is_ref(Ev.Term.head(u)))), ~(_ => _ => (False{}, False{})), ~(_ => r => @+ds0: List<&2, Bk.Def> -> @h0: {K.p2.fst(Bool, Bool, r(ds0)) == True{} : Bool} -> {K.p2.snd(Bool, Bool, r(ds0)) == True{} : Bool}), ~(_ => _ => h0 => h0), ~{==}, ~(_ => _ => _ => {==}), ~(q => f => x => ih1 => _ => ds0 => h0 => ih1(ds0, K.and.l(Ev.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds0, x, False{})), h0))), ~(_ => _ => _ => _ => _ => _ => h0 => h0), t)(ds, h)
+  Vt.term.vals_ind(~(List<&2, Bk.Def> -> K.P2(Bool, Bool)), ~head_ref.view,
+    ~(_ => _ => (False{}, False{})), ~head_ref.Goal,
+    ~(_ => _ => h0 => h0), ~{==},
+    ~(_ => _ => _ => {==}),
+    ~head_ref.app,
+    ~(_ => _ => _ => _ => _ => _ => h0 => h0), t)(ds, h)
 
 def some_none(-G: Type, -u: Bk.Term, h: {Some{u} == None{} : Maybe<Bk.Term>}) -> G:
   LS.no_step(G, u, Equal.sym(Maybe<Bk.Term>, Some{u}, None{}, h))
