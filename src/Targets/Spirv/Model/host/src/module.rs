@@ -1,5 +1,5 @@
 //! What a module needs of the device, read from its words.
-use crate::{within, R};
+use crate::machine::{unsupported, within, Fault, Kind, R};
 use ash::vk;
 use std::collections::HashMap;
 
@@ -26,12 +26,12 @@ fn size(op: u32, xs: &[u32], sizes: &HashMap<u32, u64>, consts: &HashMap<u32, u3
 
 /// An error when the device allows smaller groups, or less memory that a group shares, than the module has.
 pub fn check(ws: &[u32], l: &vk::PhysicalDeviceLimits) -> R<()> {
-    if ws.len() < 5 || ws[0] != MAGIC { return Err("unsupported: a module that is not SPIR-V".into()) }
+    if ws.len() < 5 || ws[0] != MAGIC { return unsupported("a module that is not SPIR-V".into()) }
     let (mut sizes, mut consts, mut targets, mut group, mut sized, mut shared) = (HashMap::new(), HashMap::new(), HashMap::new(), [1u32; 3], None, 0u64);
     let mut at = 5;
     while at < ws.len() {
         let (n, op) = ((ws[at] >> 16) as usize, ws[at] & 0xffff);
-        let xs = ws.get(at + 1..at + n).ok_or("unsupported: an instruction that goes past its module")?;
+        let xs = ws.get(at + 1..at + n).ok_or_else(|| Fault { kind: Kind::Unsupported, text: "unsupported: an instruction that goes past its module".into() })?;
         match (op, xs) {
             (16, [_, LOCAL_SIZE, x, y, z]) => group = [*x, *y, *z],
             (71, [id, BUILT_IN, WORKGROUP_SIZE]) => sized = Some(*id),

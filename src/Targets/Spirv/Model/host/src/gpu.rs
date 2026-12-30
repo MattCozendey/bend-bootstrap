@@ -33,7 +33,7 @@ unsafe fn entry(icd: &Option<String>) -> Result<ash::Entry, String> {
     Ok(ash::Entry::from_static_fn(ash::StaticFn { get_instance_proc_addr: *g }))
 }
 
-pub struct Gpu { pub d: ash::Device, pub mem: vk::PhysicalDeviceMemoryProperties, pub q: vk::Queue, pub pool: vk::CommandPool, pub name: String, pub limits: vk::PhysicalDeviceLimits, pub stamp_bits: u32, _i: ash::Instance, _e: ash::Entry }
+pub struct Gpu { pub d: ash::Device, pub mem: vk::PhysicalDeviceMemoryProperties, pub q: vk::Queue, pub pool: vk::CommandPool, pub name: String, pub limits: vk::PhysicalDeviceLimits, pub stamp_bits: u32, i: ash::Instance, _e: ash::Entry }
 
 impl Gpu {
     /// The first device with this in its name.
@@ -55,6 +55,12 @@ impl Gpu {
         let mut on = vk::PhysicalDeviceVulkan12Features::default().vulkan_memory_model(true);
         let d = i.create_device(pd, &vk::DeviceCreateInfo::default().queue_create_infos(&qs).push_next(&mut on), None).map_err(|e| format!("vkCreateDevice: {e}"))?;
         let pool = d.create_command_pool(&vk::CommandPoolCreateInfo::default().queue_family_index(fam), None).map_err(|e| e.to_string())?;
-        Ok(Gpu { q: d.get_device_queue(fam, 0), mem: i.get_physical_device_memory_properties(pd), name: text(&p), limits: p.limits, stamp_bits: fams[fam as usize].timestamp_valid_bits, d, pool, _i: i, _e: e })
+        Ok(Gpu { q: d.get_device_queue(fam, 0), mem: i.get_physical_device_memory_properties(pd), name: text(&p), limits: p.limits, stamp_bits: fams[fam as usize].timestamp_valid_bits, d, pool, i, _e: e })
+    }
+
+    pub unsafe fn free(self) {
+        self.d.destroy_command_pool(self.pool, None);
+        self.d.destroy_device(None);
+        self.i.destroy_instance(None)
     }
 }
