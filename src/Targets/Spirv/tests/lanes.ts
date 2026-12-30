@@ -48,14 +48,14 @@ type Options = {
 
 // the last line that spvhost --stats says, as JSON. ms: the time of the run, without the start of the driver and the
 // compiler of the driver; pages: of each buffer; collections: those that a lane makes alone; stops: those that stop all
-// lanes. What else the host says, the report shows
+// lanes; both are null when the program offers no work to other lanes. What else the host says, the report shows
 type Stats = {
   readonly device: string;
   readonly ms: number;
   readonly dispatches: readonly Round[];
   readonly pages: readonly number[];
-  readonly collections: number;
-  readonly stops: number;
+  readonly collections: number | null;
+  readonly stops: number | null;
 };
 
 // wrong: what is wrong with the end. There are no stats without a result

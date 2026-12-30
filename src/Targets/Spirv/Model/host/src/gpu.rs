@@ -33,7 +33,7 @@ unsafe fn entry(icd: &Option<String>) -> Result<ash::Entry, String> {
     Ok(ash::Entry::from_static_fn(ash::StaticFn { get_instance_proc_addr: *g }))
 }
 
-pub struct Gpu { pub d: ash::Device, pub mem: vk::PhysicalDeviceMemoryProperties, pub q: vk::Queue, pub pool: vk::CommandPool, pub name: String, pub most_range: u64, _i: ash::Instance, _e: ash::Entry }
+pub struct Gpu { pub d: ash::Device, pub mem: vk::PhysicalDeviceMemoryProperties, pub q: vk::Queue, pub pool: vk::CommandPool, pub name: String, pub limits: vk::PhysicalDeviceLimits, pub stamp_bits: u32, _i: ash::Instance, _e: ash::Entry }
 
 impl Gpu {
     /// The first device with this in its name.
@@ -49,11 +49,12 @@ impl Gpu {
         let mut has = vk::PhysicalDeviceVulkan12Features::default();
         i.get_physical_device_features2(pd, &mut vk::PhysicalDeviceFeatures2::default().push_next(&mut has));
         if has.vulkan_memory_model == 0 { return Err(format!("{} does not have the memory model of Vulkan", text(&p))) }
-        let fam = i.get_physical_device_queue_family_properties(pd).iter().position(|q| q.queue_flags.contains(vk::QueueFlags::COMPUTE)).ok_or("no compute queue")? as u32;
+        let fams = i.get_physical_device_queue_family_properties(pd);
+        let fam = fams.iter().position(|q| q.queue_flags.contains(vk::QueueFlags::COMPUTE)).ok_or("no compute queue")? as u32;
         let qs = [vk::DeviceQueueCreateInfo::default().queue_family_index(fam).queue_priorities(&[0.0])];
         let mut on = vk::PhysicalDeviceVulkan12Features::default().vulkan_memory_model(true);
         let d = i.create_device(pd, &vk::DeviceCreateInfo::default().queue_create_infos(&qs).push_next(&mut on), None).map_err(|e| format!("vkCreateDevice: {e}"))?;
         let pool = d.create_command_pool(&vk::CommandPoolCreateInfo::default().queue_family_index(fam), None).map_err(|e| e.to_string())?;
-        Ok(Gpu { q: d.get_device_queue(fam, 0), mem: i.get_physical_device_memory_properties(pd), name: text(&p), most_range: p.limits.max_storage_buffer_range as u64, d, pool, _i: i, _e: e })
+        Ok(Gpu { q: d.get_device_queue(fam, 0), mem: i.get_physical_device_memory_properties(pd), name: text(&p), limits: p.limits, stamp_bits: fams[fam as usize].timestamp_valid_bits, d, pool, _i: i, _e: e })
     }
 }
