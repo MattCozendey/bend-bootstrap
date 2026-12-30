@@ -345,6 +345,24 @@ def MonTree.set(
             case True{} _:
               MonTree.join(~M, ~V, ~z, ~of_leaf, ~op, MonTree.none{}, MonTree.set(~M, ~V, ~z, ~of_leaf, ~op, p, r, x, MonTree.none{}))
 
+def MonTree.del(
+  ~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M,
+  d: Nat, k: Word(d), t: MonTree<M, V>
+) -> MonTree<M, V>:
+  match d:
+    case 0n:
+      MonTree.none{}
+    case 1n+p:
+      match k:
+        case WCon{bit, r}:
+          match bit t:
+            case False{} MonTree.node{_, lo, hi}:
+              MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, lo), hi)
+            case True{} MonTree.node{_, lo, hi}:
+              MonTree.join_sparse(~M, ~V, ~z, ~of_leaf, ~op, lo, MonTree.del(~M, ~V, ~z, ~of_leaf, ~op, p, r, hi))
+            case _ _:
+              MonTree.none{}
+
 # parallel pointwise merge recomputing cached monoid summaries bottom-up
 def MonTree.merge(
   ~M: Data, ~V: Data, ~z: M, ~of_leaf: V -> M, ~op: M -> M -> M, ~combine: V -> V -> V,

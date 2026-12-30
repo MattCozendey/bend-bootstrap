@@ -177,19 +177,39 @@ def Wasm.call.stepped(
     case Ex.Wasm.Step.throw{a, s}:
       Wasm.call.thrown(a, callers, s, cs, more)
 
-# the steps of a running call stack, one per unit of fuel, with the engine's
-# answers cs to the calls, after n steps
-def Wasm.call.go(
-  fuel: Nat, n: Nat, +fx: Ex.Wasm.Fixed, frames: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, cs: List<&2, Nat>
+# The ordinary call accepts every actual step without an extra observation.
+def Wasm.call.plain(ctx: Unit, denied: Bool, +frame: Ex.Wasm.Frame, +store: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>,
+  actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> Wasm.Call) -> Wasm.Call:
+  next(False{})(actual)
+
+def Wasm.call.walk(~A: Data, ~watch: A -> Bool -> @+frame: Ex.Wasm.Frame -> @+store: Ex.Wasm.Store -> List<&2, Ex.Wasm.Frame> -> Ex.Wasm.Step -> (Bool -> Ex.Wasm.Step -> Wasm.Call) -> Wasm.Call,
+  +ctx: A, fuel: Nat, n: Nat, +fx: Ex.Wasm.Fixed, frames: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, cs: List<&2, Nat>, denied: Bool
 ) -> Wasm.Call:
   match fuel frames:
     case 0n _:
       Wasm.Call.not_done{}
     case 1n+k Nil{}:
       Wasm.Call.trap{s, cs}
-    case 1n+k Con{f, callers}:
+    case 1n+k Con{+f, +callers}:
       +m: Nat = 1n+n
-      Wasm.call.stepped(Ex.Wasm.step(fx, f, s), callers, cs, m, fs => st => c => Wasm.call.go(k, m, fx, fs, st, c))
+      watch(ctx)(denied)(f)(s)(callers)(Ex.Wasm.step(fx, f, s))(seen => actual =>
+        Wasm.call.stepped(actual, callers, cs, m, fs => st => c => Wasm.call.walk(~A, ~watch, ctx, k, m, fx, fs, st, c, seen)))
+
+# the steps of a running call stack, one per unit of fuel, with the engine's
+# answers cs to the calls, after n steps
+def Wasm.call.go(
+  fuel: Nat, n: Nat, +fx: Ex.Wasm.Fixed, frames: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, cs: List<&2, Nat>
+) -> Wasm.Call:
+  Wasm.call.walk(~Unit, ~Wasm.call.plain, Unit{}, fuel, n, fx, frames, s, cs, False{})
+
+def Wasm.call.with(~A: Data, ~watch: A -> Bool -> @+frame: Ex.Wasm.Frame -> @+store: Ex.Wasm.Store -> List<&2, Ex.Wasm.Frame> -> Ex.Wasm.Step -> (Bool -> Ex.Wasm.Step -> Wasm.Call) -> Wasm.Call,
+  +ctx: A, fuel: Nat, fx: Ex.Wasm.Fixed, q: Nat, func: Sx.Wasm.Func, args: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, +cs: List<&2, Nat>
+) -> Wasm.Call:
+  match func:
+    case Sx.Wasm.Func{_, ls, body}:
+      Wasm.call.pushed(Wasm.grants.call(cs, 1n),
+        [Ex.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, Sx.Wasm.Value, args, Ex.Wasm.defaults(ls))}], s,
+        List.drop(&2, Nat, cs, 1n), fs => st => c => Wasm.call.walk(~A, ~watch, ctx, fuel, 0n, fx, fs, st, c, False{}))
 
 # a call of the function, of q results, to the arguments, in order (spec
 # 4.4.10), with the engine's answers cs to the calls: its locals are the
@@ -197,11 +217,7 @@ def Wasm.call.go(
 def Wasm.call(
   fuel: Nat, fx: Ex.Wasm.Fixed, q: Nat, func: Sx.Wasm.Func, args: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, +cs: List<&2, Nat>
 ) -> Wasm.Call:
-  match func:
-    case Sx.Wasm.Func{_, ls, body}:
-      Wasm.call.pushed(Wasm.grants.call(cs, 1n),
-        [Ex.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, Sx.Wasm.Value, args, Ex.Wasm.defaults(ls))}], s,
-        List.drop(&2, Nat, cs, 1n), fs => st => c => Wasm.call.go(fuel, 0n, fx, fs, st, c))
+  Wasm.call.with(~Unit, ~Wasm.call.plain, Unit{}, fuel, fx, q, func, args, s, cs)
 
 # Instances
 # ---------
