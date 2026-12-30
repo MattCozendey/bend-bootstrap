@@ -6,6 +6,7 @@
 # for no more words than before, or than this room.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -191,18 +192,18 @@ def each(as: Bls(), bs: Bls(), +m: U32, h: All(as, bs, m)) -> Rt.Each(as, bs):
 # The functions
 # -------------
 
-def parts.source(ps: Pts()) -> {Rs.Parts.sel(J.Parts.join(ps)) == Ss.Parts.native(ps) : List<&2, Nt.Part>}:
+def parts.source(~limits: Cfg.Limits, ps: Pts()) -> {Rs.Parts.sel(J.Parts.join(~limits, ps)) == Ss.Parts.native(~limits, ps) : List<&2, Nt.Part>}:
   match ps:
     case Nil{}:
       {==}
     case Con{Fs.Part{+h, +bs}, +rest}:
-      Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(bs)}, x}, Rs.Parts.sel(J.Parts.join(rest)), Ss.Parts.native(rest), parts.source(rest))
+      Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(~limits, bs)}, x}, Rs.Parts.sel(J.Parts.join(~limits, rest)), Ss.Parts.native(~limits, rest), parts.source(~limits, rest))
 
 # LAW: the functions of p are those of its compiled blocks, which are taken as they are
-def source(p: Fs.Prog) -> {Rs.Prog.sel(J.Prog.join(p)) == Ss.Prog.source(p) : Rup.Source}:
+def source(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog) -> {Rs.Prog.sel(~memory, J.Prog.join(~limits, p)) == Ss.Prog.source(~memory, ~limits, p) : Rup.Source}:
   match p:
     case Fs.Prog{+st, +ps}:
-      So.source.same(Rs.Prog.sel(J.Prog.join(Fs.Prog{st, ps})), Ss.Prog.source(Fs.Prog{st, ps}), ({==}, ({==}, parts.source(ps))))
+      So.source.same(Rs.Prog.sel(~memory, J.Prog.join(~limits, Fs.Prog{st, ps})), Ss.Prog.source(~memory, ~limits, Fs.Prog{st, ps}), ({==}, ({==}, parts.source(~limits, ps))))
 
 # Names
 # -----
@@ -399,7 +400,7 @@ def blocks.ok(as: Bls(), bs: Bls(), +B: Bls(), +m: U32, +l: T(U32.is_le(m, Fs.Ro
     case Con{+a, +r} Nil{}:
       {==}
 
-def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(Fs.Prog.is_ok(J.Prog.recode(Fs.Prog{st, ps}))):
+def whole(~limits: Cfg.Limits, +st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(Fs.Prog.is_ok(J.Prog.recode(Fs.Prog{st, ps}))):
   +A = J.Raw(Fs.Prog{st, ps})
   +B = J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)})
   +s2 = Sl.Home.recode(st)
@@ -415,14 +416,14 @@ def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(F
       (%takes(A, B, Sl.Join.room(), e, Nt.Fn.rt{Fs.Prog.start()}, 1n) : T(_); Jb.ok.first(st, ps, A, ok))),
     move.all(b1, A, B, Sl.Join.room(), e, blocks.ok(a1, b1, A, Sl.Join.room(), {==}, all.app(st, s2, Fs.Parts.blocks(ps), Fs.Parts.blocks(p2), Sl.Join.room(), all.home(st), all.parts(ps)), Jb.ok.all(st, ps, A, ok))))
 
-def recode.ok(p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.recode(p))):
+def recode.ok(~limits: Cfg.Limits, p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.recode(p))):
   match p:
     case Fs.Prog{+st, +ps}:
-      whole(st, ps, w)
+      whole(~limits, st, ps, w)
 
 # LAW: what Select compiles is well formed
-def ok(+p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.join(p))):
-  recode.ok(J.Prog.mid(p), Jo.ok(p, w))
+def ok(~limits: Cfg.Limits, +p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.join(~limits, p))):
+  recode.ok(~limits, J.Prog.mid(~limits, p), Jo.ok(~limits, p, w))
 
 # Room
 # ----
@@ -463,10 +464,10 @@ def room.recode(p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(
 def room.both(+x: Nat, +y: Nat, +z: Nat, +j: Nat, h: Jo.Le(z, Nat.max(y, j)), k: Jo.Le(y, Nat.max(x, j))) -> Jo.Le(z, Nat.max(x, j)):
   Jo.le.trans(z, Nat.max(y, j), Nat.max(x, j), h, Jo.max.le(y, j, Nat.max(x, j), k, Jo.max.r(x, j)))
 
-def room.join(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +k: Jo.Le(U32.to_nat(Sl.Join.room()), j)) -> Jo.Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), j)):
-  room.both(Fs.Prog.room(p, i, rs), Fs.Prog.room(J.Prog.mid(p), i, rs), Fs.Prog.room(J.Prog.join(p), i, rs), j, room.recode(J.Prog.mid(p), i, rs, j, k), Jo.room.prog(p, i, rs, j, k))
+def room.join(~limits: Cfg.Limits, +p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +k: Jo.Le(U32.to_nat(Sl.Join.room()), j)) -> Jo.Le(Fs.Prog.room(J.Prog.join(~limits, p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), j)):
+  room.both(Fs.Prog.room(p, i, rs), Fs.Prog.room(J.Prog.mid(~limits, p), i, rs), Fs.Prog.room(J.Prog.join(~limits, p), i, rs), j, room.recode(J.Prog.mid(~limits, p), i, rs, j, k), Jo.room.prog(~limits, p, i, rs, j, k))
 
 # LAW: it asks for no more words than p does, or than a joined block may
-def room(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>) -> Jo.Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144))):
-  %Jo.limit() : Jo.Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(_)))
-  room.join(p, i, rs, U32.to_nat(Sl.Join.room()), Jo.le.refl(U32.to_nat(Sl.Join.room())))
+def room(~limits: Cfg.Limits, +p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>) -> Jo.Le(Fs.Prog.room(J.Prog.join(~limits, p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144))):
+  %Jo.limit() : Jo.Le(Fs.Prog.room(J.Prog.join(~limits, p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(_)))
+  room.join(~limits, p, i, rs, U32.to_nat(Sl.Join.room()), Jo.le.refl(U32.to_nat(Sl.Join.room())))

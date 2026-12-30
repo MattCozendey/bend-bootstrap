@@ -6,6 +6,7 @@
 # such a program fits (plain_fits.bend).
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../../Shared/proofs/kit.bend as K
@@ -174,8 +175,8 @@ def heads.fit() -> {N.fits(16n, Pt.Heads()) == True{} : Bool}:
 # ------
 
 # rs: the functions of the runtime, which Bend must not evaluate
-def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {Ss.Small(Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}) -> Pr.Small(Lk.Runtime.with(Ob.Obj.of(rs), Bd.Start.funs(Bd.Known.of(0n, ds)))):
-  +kn = Bd.Known.of(0n, ds)
+def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {Ss.Small(Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}) -> Pr.Small(Lk.Runtime.with(Ob.Obj.of(rs), Bd.Start.funs(Bd.Known.of(~Tune.limits(), 0n, ds)))):
+  +kn = Bd.Known.of(~Tune.limits(), 0n, ds)
   +ns = {Nm.Trie.empty{} : Nm.Trie<Fc.Info>}
   +g = Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Bd.Known.sigs(kn))
   %Ws.with.made(rs, Bd.Start.funs(kn)) : Pr.Small(_)
@@ -195,7 +196,7 @@ def items.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +e: Nat, +q: Nat
 
 # what a walk of the book has: its state is the book
 def Same(+ds: List<&2, Bk.Def>, y: Bd.Book) -> Data:
-  {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(0n, ds)} : Bd.Book}
+  {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)} : Bd.Book}
 
 def walk.items(+ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Wk.Walk<Bd.Book, Ob.Obj>, +qs: Wa.Qs(), x: O.Ended(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), qs)) -> S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, g => Wp.The.obj(0n, ds, g)):
   Wp.facts.items(qs, ss, g => Wp.The.obj(0n, ds, g), Swb.ended.facts(Ob.Obj, Bui.Obj.homes, Bd.Book, k, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), qs, x))
@@ -214,27 +215,27 @@ def walk.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Wk.
 # ----------
 
 def Homes(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Nt.Home>:
-  Wp.Start.homes(rt, Bd.Known.of(0n, ds))
+  Wp.Start.homes(rt, Bd.Known.of(~Tune.limits(), 0n, ds))
 
 # rt with the functions that start the book ds
 def Start(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Ob.Obj:
-  Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))))
+  Lk.Runtime.with(rt, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))))
 
 def Walk(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Wk.Walk<Bd.Book, Ob.Obj>:
-  Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Homes(rt, ds), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(0n, ds)})
+  Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Homes(rt, ds), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)})
 
 # the module of the book is that of what the walk links
-def module.is(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, e: {Lk.Linked.module(Bui.Walk.linked(Walk(rt, ds), Start(rt, ds))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> {Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
-  +kn = Bd.Known.of(0n, ds)
+def module.is(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, e: {Lk.Linked.module(Bui.Walk.linked(Walk(rt, ds), Start(rt, ds))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> {Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
+  +kn = Bd.Known.of(~Tune.limits(), 0n, ds)
   +t = Bd.Defs.of(ds)
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Bui.Book.module(rt, t, kn), Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, Bd.Start.funs(kn)))), Wp.book.same(rt, t, kn)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(Bp.Start.blocks(kn)), P.start.same(kn)) : {Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(List<&2, Nt.Home>, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))), Nil{}), Wp.Start.homes(rt, kn), Wp.homes.is(rt, kn)) : {Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, _, Bd.Book{t, kn}), Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), kn)), P.start.same(~Tune.limits(), kn)) : {Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(List<&2, Nt.Home>, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), kn))), Nil{}), Wp.Start.homes(rt, kn), Wp.homes.is(rt, kn)) : {Lk.Linked.module(Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, _, Bd.Book{t, kn}), Lk.Runtime.with(rt, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), kn))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   e
 
 def walked(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Walk(rt, ds), Homes(rt, ds), g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y)):
   %Wp.obj.is(0n, ds) : O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Walk(rt, ds), Homes(rt, ds), g => _(g), y => q => Same(ds, y))
-  Wb.defs.walk(Bd.Defs.of(ds), Bd.Known.of(0n, ds), Homes(rt, ds))
+  Wb.defs.walk(Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds), Homes(rt, ds))
 
 # the program of the book ds fits, when the runtime with its start is small. e: 17
 def book.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +e: Nat, +w: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e18: {18n == 1n+e : Nat}, +e17: {17n == e : Nat}, +ew: {w == Pt.Heads() : Nat}, +hw: {N.fits(16n, w) == True{} : Bool}, +hq: {Nat.is_le(5000n, Lk.Pages.half(e)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(Pg.Form.size.defs(ds), Lk.Pages.half(e))) == True{} : Bool}, +sm: Pr.Small(Start(rt, ds))) ->
@@ -250,17 +251,17 @@ def Bytes(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
 # rs: the functions of the runtime, which no checker should evaluate. a: the most nodes, which
 # with 2^17 for the runtime are less than 2^26
 def module.of(+a: U32, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {Ss.Small(Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}, +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(a)) == True{} : Bool}, c: {H32.carry(a, 131072) == False{} : Bool}, l: {U32.is_lt(U32.add(a, 131072), 67108864) == True{} : Bool}) ->
-  {Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{Bytes(Ob.Obj.of(rs), ds)} : Maybe<&2, List<&2, Word(8n)>>}:
+  {Bui.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)) == Some{Bytes(Ob.Obj.of(rs), ds)} : Maybe<&2, List<&2, Word(8n)>>}:
   +rt = Ob.Obj.of(rs)
-  +kn = Bd.Known.of(0n, ds)
+  +kn = Bd.Known.of(~Tune.limits(), 0n, ds)
   module.is(rt, ds, Bytes(rt, ds), Ss.module.bytes(Bui.Walk.linked(Walk(rt, ds), Start(rt, ds)),
     book.fit(rt, ds, 17n, Pt.Heads(), {==}, {==}, {==}, {==}, heads.fit(), big.some(17n, 131072, 5000, {==}, {==}, {==}), big.fits(Pg.Form.size.defs(ds), 17n, a, 131072, {==}, few, c, l),
-      (%P.start.same(kn) : Pr.Small(Lk.Runtime.with(rt, _)); runtime(rs, ds, h, m)))))
+      (%P.start.same(~Tune.limits(), kn) : Pr.Small(Lk.Runtime.with(rt, _)); runtime(rs, ds, h, m)))))
 
 # LAW
 def Bup.module.plain(ds, few):
-  (Bytes(Ob.Obj.of(Rt.Runtime.funs()), ds), module.of(66846720, Rt.Runtime.funs(), ds, Ss.runtime.few(), Pr.runtime.small(), few, {==}, {==}))
+  (Bytes(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), ds), module.of(66846720, Rt.Runtime.funs(~Tune.layout()), ds, Ss.runtime.few(), Pr.runtime.small(), few, {==}, {==}))
 
 # so has one of up to 2^26 - 2^17 nodes, less one
-def module.wide(+ds: List<&2, Bk.Def>, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) -> &w: List<&2, Word(8n)> -> {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
-  (Bytes(Ob.Obj.of(Rt.Runtime.funs()), ds), module.of(66977791, Rt.Runtime.funs(), ds, Ss.runtime.few(), Pr.runtime.small(), few, {==}, {==}))
+def module.wide(+ds: List<&2, Bk.Def>, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) -> &w: List<&2, Word(8n)> -> {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
+  (Bytes(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), ds), module.of(66977791, Rt.Runtime.funs(~Tune.layout()), ds, Ss.runtime.few(), Pr.runtime.small(), few, {==}, {==}))

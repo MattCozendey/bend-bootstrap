@@ -2,6 +2,7 @@
 # ====================================================
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -66,19 +67,19 @@ def renewed.in(d: Maybe<&2, Bk.Def>, +old: List<&2, List<&2, Word(8n)>>, +i: Lis
     case None{}:
       K.ff(St.In(Nil{}, i), u)
 
-def out.names(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> {Wk.Out.names(Ob.Obj, Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)) == ks : List<&2, List<&2, Word(8n)>>}:
+def out.names(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> {Wk.Out.names(Ob.Obj, Wk.Out.of(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, o, ks)) == ks : List<&2, List<&2, Word(8n)>>}:
   match o:
     case Dr.Opt{_, _}:
       {==}
 
 # the names that an object of the def d comes from, when kn is known
 def Scoped(d: Bk.Def, kn: Bd.Known) -> List<&2, List<&2, Word(8n)>>:
-  Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn)))
+  Bd.Scope.names(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), Bd.Known.ifaces(kn)))
 
 def known.names(+d: Bk.Def, kn: Bd.Known, +s: Nt.Side) -> {Wk.Out.names(Ob.Obj, Bui.Known.out(kn, s, d)) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}:
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      out.names(Bd.Def.opt(s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
+      out.names(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs)))
 
 def some.eq(-A: Data, +x: A, +y: A, e: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
   Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, x), Some{x}, Some{y}, e)

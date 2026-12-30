@@ -2,6 +2,7 @@
 # ==============================================
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
@@ -139,6 +140,6 @@ def go.direct(js: List<&2, List<&2, Word(8n)>>, +m: Nat, +f: Nm.Trie<Bd.Iface>, 
       go.direct.if(Sd.Name.is_eq(k, j), k, rest, Nat.add(List.length(&2, List<&2, Word(8n)>, rest), m), f, r, fit, j, {==}, i, x => go.direct(rest, m, f, Bd.Scope.look(Bd.Scope.has(r, k), k, f, r), look.fit(Bd.Scope.has(r, k), k, f, r, fit), j, x))
 
 # FACT: the names js of a def are among those of its scope
-def direct(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +j: List<&2, Word(8n)>, i: St.In(js, j)) -> St.In(Bd.Scope.names(Bd.Scope.of(js, f)), j):
-  %Equal.sym(Bd.Scope, Bd.Scope.of(js, f), Srn.Of(js, f), Srn.of.is(js, f)) : St.In(Bd.Scope.names(_), j)
-  go.direct(js, Bd.Scope.room(), f, Bd.Scope.empty(), {==}, j, i)
+def direct(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +j: List<&2, Word(8n)>, i: St.In(js, j)) -> St.In(Bd.Scope.names(Bd.Scope.of(~Tune.limits(), js, f)), j):
+  %Equal.sym(Bd.Scope, Bd.Scope.of(~Tune.limits(), js, f), Srn.Of(~Tune.limits(), js, f), Srn.of.is(~Tune.limits(), js, f)) : St.In(Bd.Scope.names(_), j)
+  go.direct(js, Bd.Scope.room(Tune.limits()), f, Bd.Scope.empty(), {==}, j, i)

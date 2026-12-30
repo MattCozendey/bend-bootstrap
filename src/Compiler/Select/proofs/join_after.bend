@@ -2,6 +2,7 @@
 # =======================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
@@ -48,19 +49,19 @@ def like.wrong(n: Nat, +p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +s: {Fl.State.s
       (1n+m, (%s : {Fl.State.run(m, Js.Raw(p), _) == Fl.Step.wrong{} : Fl.Step}; h))
 
 # two old states that go the same way
-def like(+p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +t: Fl.Step, +s: {Fl.State.step(Js.Raw(p), u) == Fl.State.step(Js.Raw(p), u2) : Fl.Step}, +w: {Fs.State.words(u) == Fs.State.words(u2) : Nat}, k: Rn.Seg(p, Fl.Step.next{u}, t)) -> Rn.Seg(p, Fl.Step.next{u2}, t):
+def like(~limits: Cfg.Limits, +p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +t: Fl.Step, +s: {Fl.State.step(Js.Raw(p), u) == Fl.State.step(Js.Raw(p), u2) : Fl.Step}, +w: {Fs.State.words(u) == Fs.State.words(u2) : Nat}, k: Rn.Seg(~limits, p, Fl.Step.next{u}, t)) -> Rn.Seg(~limits, p, Fl.Step.next{u2}, t):
   match k:
     case Inl{Tuple{+m, h}}:
       Inl{like.wrong(m, p, u, u2, s, h)}
     case Inr{Tuple{+i, Tuple{+j, Tuple{r, l}}}}:
-      Inr{(i, (j, ((%s : Rn.R(p, Fl.State.run(i, Js.Raw(p), _), Fl.State.run(1n+j, Js.Mid(p), t)); r),
-        (%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
+      Inr{(i, (j, ((%s : Rn.R(~limits, p, Fl.State.run(i, Js.Raw(p), _), Fl.State.run(1n+j, Js.Mid(~limits, p), t)); r),
+        (%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(~limits, p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(~limits, p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
 
 # the old side runs first
-def runs(k: Nat, +p: Fs.Prog, s: Fl.Step, +t: Fl.Step, h: Rn.Seg(p, Fl.State.run(k, Js.Raw(p), s), t)) -> Rn.Seg(p, s, t):
+def runs(~limits: Cfg.Limits, k: Nat, +p: Fs.Prog, s: Fl.Step, +t: Fl.Step, h: Rn.Seg(~limits, p, Fl.State.run(k, Js.Raw(p), s), t)) -> Rn.Seg(~limits, p, s, t):
   match k s:
     case 1n+m Fl.Step.next{+u}:
-      Rn.seg.old(p, u, t, runs(m, p, Fl.State.step(Js.Raw(p), u), t, h))
+      Rn.seg.old(~limits, p, u, t, runs(~limits, m, p, Fl.State.step(Js.Raw(p), u), t, h))
     case 0n Fl.Step.next{_}:
       h
     case _ Fl.Step.done{_}:
@@ -106,15 +107,15 @@ def pair.inv(+G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F:
   (l, ((({==}, (Fl.Val.con{y, Fl.Val.con{x, Fl.Val.nil{}}}, ((%Equal.sym(E.Mv(), Fl.Atom.val(g2, a1), Some{y}, q1) : {Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g2, a2), Some{Fl.Val.nil{}})) == Some{Fl.Val.con{y, Fl.Val.con{x, Fl.Val.nil{}}}} : E.Mv()}; %Equal.sym(E.Mv(), Fl.Atom.val(g2, a2), Some{x}, q2) : {Fl.Atom.vals.con(Some{y}, Fl.Atom.vals.con(_, Some{Fl.Val.nil{}})) == Some{Fl.Val.con{y, Fl.Val.con{x, Fl.Val.nil{}}}} : E.Mv()}; {==}),
       ({==}, K.and.i(Fl.Atom.is_term(g2, a1), Fl.Atom.is_term(g2, a2) && True{}, E.term.put(g2, a1, y, q1, t1), K.and.i(Fl.Atom.is_term(g2, a2), True{}, E.term.put(g2, a2, x, q2, t2), {==})))))), Unit{}), (kn, hs)))
 
-def after(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F: Y.Frs(), +a1: Fl.Atom, +a2: Fl.Atom, +y: Fl.Val, +x: Fl.Val, +s: Fl.Step, c: Wk.Comes(Js.Raw(p), s, W.Both(y, x), F), +j: La.Inv(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, G), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) ->
-  Rn.Seg(p, s, Ba.At(Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)):
+def after(~limits: Cfg.Limits, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F: Y.Frs(), +a1: Fl.Atom, +a2: Fl.Atom, +y: Fl.Val, +x: Fl.Val, +s: Fl.Step, c: Wk.Comes(Js.Raw(p), s, W.Both(y, x), F), +j: La.Inv(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, G), ih: Ba.Ih(~limits, p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) ->
+  Rn.Seg(~limits, p, s, Ba.At(Sl.Code.join(~limits, z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)):
   match c:
     case Inl{w}:
       Inl{w}
     case Inr{Tuple{+k, Tuple{+e2, Tuple{+a, Tuple{+r, +q}}}}}:
-      +t = Ba.At(Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)
-      runs(k, p, s, t, (%Equal.sym(Fl.Step, Fl.State.run(k, Js.Raw(p), s), Fl.Step.next{Fl.State{Fl.Code.ret{a}, e2, F}}, r) : Rn.Seg(p, _, t);
-        like(p, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), St(Fl.Code.ret{a}, e2, F), t, ret.step(Js.Raw(p), a, e2, y, x, F, q), ret.words(a, e2, y, x, F, q), ih(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, j))))
+      +t = Ba.At(Sl.Code.join(~limits, z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)
+      runs(~limits, k, p, s, t, (%Equal.sym(Fl.Step, Fl.State.run(k, Js.Raw(p), s), Fl.Step.next{Fl.State{Fl.Code.ret{a}, e2, F}}, r) : Rn.Seg(~limits, p, _, t);
+        like(~limits, p, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), St(Fl.Code.ret{a}, e2, F), t, ret.step(Js.Raw(p), a, e2, y, x, F, q), ret.words(a, e2, y, x, F, q), ih(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, j))))
 
 # The arguments
 # -------------
@@ -139,7 +140,7 @@ def vals.nil(+e: Fl.Val, +vs: Fl.Val, q: {Fl.Atom.vals(e, Nil{}) == Some{vs} : E
 def Jump(+f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs()) -> Fl.State:
   Fl.State{Fl.Code.jump{f, l}, e, F}
 
-def has.go(m: E.Mv(), +p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, +q: {Fl.Atom.vals(e, l) == m : E.Mv()}, k: @+vs: Fl.Val -> @+q0: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()} -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t)) -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t):
+def has.go(~limits: Cfg.Limits, m: E.Mv(), +p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, +q: {Fl.Atom.vals(e, l) == m : E.Mv()}, k: @+vs: Fl.Val -> @+q0: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()} -> Rn.Seg(~limits, p, Fl.Step.next{Jump(f, l, e, F)}, t)) -> Rn.Seg(~limits, p, Fl.Step.next{Jump(f, l, e, F)}, t):
   match m:
     case Some{+vs}:
       k(vs, q)
@@ -147,8 +148,8 @@ def has.go(m: E.Mv(), +p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Fr
       Inl{(1n, (%Equal.sym(E.Mv(), Fl.Atom.vals(e, l), None{}, q) : {Fl.Step.with(_, vs => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs, F)) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
 # a jump that has no values goes wrong
-def has(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, k: @+vs: Fl.Val -> @+q0: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()} -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t)) -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t):
-  has.go(Fl.Atom.vals(e, l), p, f, l, e, F, t, {==}, k)
+def has(~limits: Cfg.Limits, +p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, k: @+vs: Fl.Val -> @+q0: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()} -> Rn.Seg(~limits, p, Fl.Step.next{Jump(f, l, e, F)}, t)) -> Rn.Seg(~limits, p, Fl.Step.next{Jump(f, l, e, F)}, t):
+  has.go(~limits, Fl.Atom.vals(e, l), p, f, l, e, F, t, {==}, k)
 
 # the first step of a jump
 def jumps(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +vs: Fl.Val, +n: Nat, +c: Fl.Code, +q: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()}, +fd: {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{f, Fl.Way.run{}, n, c}} : Maybe<&2, Fl.Block>}, +len: {Nat.is_eq(n, Fl.Val.length(vs)) == True{} : Bool}) ->
@@ -158,8 +159,8 @@ def jumps(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +vs: Fl
   %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), True{}, len) : {Fl.Step.start(_, c, vs, F) == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}
   {==}
 
-def jump.seg(+p: Fs.Prog, +u: Fl.State, +s: Fl.Step, +t: Fl.Step, j: {Fl.State.step(Js.Raw(p), u) == s : Fl.Step}, k: Rn.Seg(p, s, t)) -> Rn.Seg(p, Fl.Step.next{u}, t):
-  Rn.seg.old(p, u, t, (%Equal.sym(Fl.Step, Fl.State.step(Js.Raw(p), u), s, j) : Rn.Seg(p, _, t); k))
+def jump.seg(~limits: Cfg.Limits, +p: Fs.Prog, +u: Fl.State, +s: Fl.Step, +t: Fl.Step, j: {Fl.State.step(Js.Raw(p), u) == s : Fl.Step}, k: Rn.Seg(~limits, p, s, t)) -> Rn.Seg(~limits, p, Fl.Step.next{u}, t):
+  Rn.seg.old(~limits, p, u, t, (%Equal.sym(Fl.Step, Fl.State.step(Js.Raw(p), u), s, j) : Rn.Seg(~limits, p, _, t); k))
 
-def jump.wrong(+p: Fs.Prog, +u: Fl.State, +s: Fl.Step, +t: Fl.Step, j: {Fl.State.step(Js.Raw(p), u) == s : Fl.Step}, k: Wr.Wrong(Js.Raw(p), s)) -> Rn.Seg(p, Fl.Step.next{u}, t):
+def jump.wrong(~limits: Cfg.Limits, +p: Fs.Prog, +u: Fl.State, +s: Fl.Step, +t: Fl.Step, j: {Fl.State.step(Js.Raw(p), u) == s : Fl.Step}, k: Wr.Wrong(Js.Raw(p), s)) -> Rn.Seg(~limits, p, Fl.Step.next{u}, t):
   Inl{Wr.wrong.run(1n, Js.Raw(p), Fl.Step.next{u}, s, j, k)}

@@ -2,7 +2,7 @@
 # =================================
 #
 # Each fact is proven for any layout and any bound k, from a test on U32 that
-# Bend evaluates for Layout.main(): so no large number is ever counted.
+# Bend evaluates for each layout, so no large number is ever counted.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -45,43 +45,43 @@ def pages(+n: Nat, h: {M.Times.fits(n, 8192) == True{} : Bool}) -> {U32.to_nat(P
 
 def Start.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{a, _, _, _, _, _, _}:
+    case Rt.Layout{a, _, _, _, _, _, _, _}:
       U32.is_le(32, a)
 
 def start.le(y: Rt.Layout, h: {Start.test(y) == True{} : Bool}) -> Sp.Le(Nat.add(Fl.Norm.room(), Rt.Strict.fields()), Rt.Layout.start(y)):
   match y:
-    case Rt.Layout{+a, _, _, _, _, _, _}:
+    case Rt.Layout{+a, _, _, _, _, _, _, _}:
       M.lit.le(32, a, h)
 
 def Spare.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{_, _, c, _, _, _, _}:
+    case Rt.Layout{_, _, c, _, _, _, _, _}:
       U32.is_le(32, c)
 
 def spare.le(y: Rt.Layout, h: {Spare.test(y) == True{} : Bool}) -> Sp.Le(Fl.Split.room(), Rt.Layout.spare(y)):
   match y:
-    case Rt.Layout{_, _, +c, _, _, _, _}:
+    case Rt.Layout{_, _, +c, _, _, _, _, _}:
       M.lit.le(32, c, h)
 
 def Nursery.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{_, b, c, _, _, _, _}:
+    case Rt.Layout{_, b, c, _, _, _, _, _}:
       U32.is_le(c, b)
 
 def nursery.le(y: Rt.Layout, h: {Nursery.test(y) == True{} : Bool}) -> Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)):
   match y:
-    case Rt.Layout{_, +b, +c, _, _, _, _}:
+    case Rt.Layout{_, +b, +c, _, _, _, _, _}:
       M.lit.le(c, b, h)
 
 def Old.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{+a, +b, _, _, +e, _, _}:
+    case Rt.Layout{+a, +b, _, _, +e, _, _, _}:
       +n = U32.to_nat(e)
       Sum.fits(a, b) && (M.Times.fits(n, 8192) && U32.is_le(U32.add(a, b), Pages.words(n)))
 
 def old.le(y: Rt.Layout, +h: {Old.test(y) == True{} : Bool}) -> Sp.Le(Rt.Layout.old(y), Nat.mul(Rt.Layout.pages(y), Nt.Page.words())):
   match y:
-    case Rt.Layout{+a, +b, _, _, +e, _, _}:
+    case Rt.Layout{+a, +b, _, _, +e, _, _, _}:
       +n = U32.to_nat(e)
       +t = M.Times.fits(n, 8192)
       +u = U32.is_le(U32.add(a, b), Pages.words(n))
@@ -92,22 +92,22 @@ def old.le(y: Rt.Layout, +h: {Old.test(y) == True{} : Bool}) -> Sp.Le(Rt.Layout.
 
 def Grow.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{_, _, _, _, _, f, _}:
+    case Rt.Layout{_, _, _, _, _, f, _, _}:
       U32.is_lt(0, f)
 
 def grow.lt(y: Rt.Layout, h: {Grow.test(y) == True{} : Bool}) -> Sp.Lt(0n, Rt.Layout.grow(y)):
   match y:
-    case Rt.Layout{_, _, _, _, _, +f, _}:
+    case Rt.Layout{_, _, _, _, _, +f, _, _}:
       M.lit.lt(0, f, h)
 
 def Slack.test(y: Rt.Layout, k: U32) -> Bool:
   match y:
-    case Rt.Layout{_, _, _, d, _, _, _}:
+    case Rt.Layout{_, _, _, d, _, _, _, _}:
       U32.is_le(d, k)
 
 def slack.le(y: Rt.Layout, +k: U32, h: {Slack.test(y, k) == True{} : Bool}) -> Sp.Le(Rt.Layout.slack(y), U32.to_nat(k)):
   match y:
-    case Rt.Layout{_, _, _, +d, _, _, _}:
+    case Rt.Layout{_, _, _, +d, _, _, _, _}:
       M.lit.le(d, k, h)
 
 def le.up(b: Nat, +c: Nat) -> Sp.Le(c, Nat.add(b, c)):
@@ -150,12 +150,12 @@ def bytes.le(b: Nat) -> Sp.Le(Nt.Byte.words(b), b):
 
 def Input.test(y: Rt.Layout, k: U32) -> Bool:
   match y:
-    case Rt.Layout{_, _, _, _, _, _, +g}:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
       Sum.fits(g, g) && (Sum.fits(g, U32.add(g, g)) && U32.is_le(U32.add(g, U32.add(g, g)), k))
 
 def input.le(y: Rt.Layout, +k: U32, +h: {Input.test(y, k) == True{} : Bool}) -> Sp.Le(Sp.Alloc.words(Rt.Layout.input(y)), U32.to_nat(k)):
   match y:
-    case Rt.Layout{_, _, _, _, _, _, +g}:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
       +b = U32.to_nat(g)
       +two = U32.add(g, g)
       +t = Sum.fits(g, two)
@@ -172,19 +172,19 @@ def input.le(y: Rt.Layout, +k: U32, +h: {Input.test(y, k) == True{} : Bool}) -> 
 # 4 (1 + the most bytes of the host), and whether its sums have 32 bits
 def Bytes.u32(y: Rt.Layout) -> U32:
   match y:
-    case Rt.Layout{_, _, _, _, _, _, g}:
+    case Rt.Layout{_, _, _, _, _, _, g, _}:
       +u = U32.add(1, g)
       U32.add(u, U32.add(u, U32.add(u, u)))
 
 def Bytes.fits(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{_, _, _, _, _, _, +g}:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
       +u = U32.add(1, g)
       Sum.fits(1, g) && (Sum.fits(u, u) && (Sum.fits(u, U32.add(u, u)) && Sum.fits(u, U32.add(u, U32.add(u, u)))))
 
 def bytes.eq(y: Rt.Layout, +h: {Bytes.fits(y) == True{} : Bool}) -> {U32.to_nat(Bytes.u32(y)) == Nat.mul(4n, 1n+Rt.Layout.input(y)) : Nat}:
   match y:
-    case Rt.Layout{_, _, _, _, _, _, +g}:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
       +u = U32.add(1, g)
       +x = {1n+U32.to_nat(g) : Nat}
       +t1 = Sum.fits(1, g)
@@ -219,13 +219,13 @@ def Double.eq(+b: U32, +n: Nat, +h: {Sum.fits(b, b) == True{} : Bool}, +e: {U32.
 
 def Turn.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{_, +b, _, _, _, +f, _}:
+    case Rt.Layout{_, +b, _, _, _, +f, _, _}:
       M.Twice.fits(13n, f) && (Sum.fits(b, b) && U32.is_le(M.Twice(13n, f), U32.add(b, b)))
 
 # a grow has at most twice the words of the nursery
 def turn.le(y: Rt.Layout, +h: {Turn.test(y) == True{} : Bool}) -> Sp.Le(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(2n, Rt.Layout.nursery(y))):
   match y:
-    case Rt.Layout{_, +b, _, _, _, +f, _}:
+    case Rt.Layout{_, +b, _, _, _, +f, _, _}:
       +t = M.Twice.fits(13n, f)
       +u = Sum.fits(b, b)
       +v = U32.is_le(M.Twice(13n, f), U32.add(b, b))
@@ -241,13 +241,13 @@ def Again.u32(+b: U32, +c: U32) -> U32:
 
 def Again.test(y: Rt.Layout, +k: U32) -> Bool:
   match y:
-    case Rt.Layout{_, +b, +c, _, _, _, _}:
+    case Rt.Layout{_, +b, +c, _, _, _, _, _}:
       +s = U32.add(b, c)
       Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 126) && U32.is_le(Again.u32(b, c), k)))
 
 def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> Sp.Le(Rt.Layout.again(y), U32.to_nat(k)):
   match y:
-    case Rt.Layout{_, +b, +c, _, _, _, _}:
+    case Rt.Layout{_, +b, +c, _, _, _, _, _}:
       +s = U32.add(b, c)
       +n = Nat.add(U32.to_nat(b), U32.to_nat(c))
       +t1 = Sum.fits(b, c)
@@ -266,8 +266,8 @@ def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y)
   (start.le(y, h1), (spare.le(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), (most.le(y, Sp.Pages.most(), h8),
     (turn.le(y, h9), again.le(y, Sp.Again.most(), h10))))))))))
 
-def fine.main() -> Sp.Layout.fine(Rt.Layout.main()):
-  fine(Rt.Layout.main(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+def fine.main(~memory: Rt.Layout) -> Sp.Layout.fine(memory):
+  fine(memory, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 # The words that every run needs
 # ------------------------------
@@ -275,13 +275,13 @@ def fine.main() -> Sp.Layout.fine(Rt.Layout.main()):
 # Need.fixed, and whether its sums have 32 bits
 def Fixed.u32(y: Rt.Layout) -> U32:
   match y:
-    case Rt.Layout{+a, +b, +c, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, +c, +d, _, +f, _, _}:
       +s = U32.add(d, U32.add(b, c))
       U32.add(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, Pages.words(U32.to_nat(f)))))
 
 def Fixed.test(y: Rt.Layout) -> Bool:
   match y:
-    case Rt.Layout{+a, +b, +c, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, +c, +d, _, +f, _, _}:
       +s = U32.add(d, U32.add(b, c))
       +g = Pages.words(U32.to_nat(f))
       Sum.fits(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, g))) && (Sum.fits(a, b) && (Sum.fits(U32.add(s, s), U32.add(240, g)) &&
@@ -289,7 +289,7 @@ def Fixed.test(y: Rt.Layout) -> Bool:
 
 def fixed.eq(y: Rt.Layout, +h: {Fixed.test(y) == True{} : Bool}) -> {U32.to_nat(Fixed.u32(y)) == Sp.Need.fixed(y) : Nat}:
   match y:
-    case Rt.Layout{+a, +b, +c, +d, _, +f, _}:
+    case Rt.Layout{+a, +b, +c, +d, _, +f, _, _}:
       +s = U32.add(d, U32.add(b, c))
       +n = U32.to_nat(f)
       +g = Pages.words(n)
@@ -323,5 +323,5 @@ def fixed.le(+y: Rt.Layout, +k: U32, +h: {Fixed.test(y) == True{} : Bool}, g: {U
   %fixed.eq(y, h) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
   M.lit.le(Fixed.u32(y), k, g)
 
-def Sp.layout():
-  (fine.main(), fixed.le(Rt.Layout.main(), 1050000, {==}, {==}))
+def Sp.layout(memory):
+  (fine.main(~memory), fixed.le(memory, 1050000, {==}, {==}))

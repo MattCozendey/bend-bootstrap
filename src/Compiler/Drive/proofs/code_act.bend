@@ -2,6 +2,7 @@
 # =================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -35,19 +36,19 @@ def memo.if(alone: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env
     case False{}:
       h
 
-def memo.ok(+s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.St.memo(s), x, env):
-  memo.if(Dr.St.is_alone(s), s, x, env, h)
+def memo.ok(~limits: Cfg.Limits, +s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.St.memo(~limits, s), x, env):
+  memo.if(Dr.St.is_alone(~limits, s), s, x, env, h)
 
-def emit.if(sh: Bool, +s: Dr.St, -act: Unit -> Dr.Act, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), g: R.Act.is(act(Unit{}), x, env)) -> R.Act.is(Dr.St.emit.if(sh, s, act), x, env):
+def emit.if(~limits: Cfg.Limits, sh: Bool, +s: Dr.St, -act: Unit -> Dr.Act, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), g: R.Act.is(act(Unit{}), x, env)) -> R.Act.is(Dr.St.emit.if(~limits, sh, s, act), x, env):
   match sh:
     case True{}:
-      memo.ok(s, x, env, h)
+      memo.ok(~limits, s, x, env, h)
     case False{}:
       g
 
 # do act in the state s
-def emit.ok(+s: Dr.St, -act: Unit -> Dr.Act, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), g: R.Act.is(act(Unit{}), x, env)) -> R.Act.is(Dr.St.emit(s, act), x, env):
-  emit.if(Dr.Mode.is_shared(Dr.St.mode(s)), s, act, x, env, h, g)
+def emit.ok(~limits: Cfg.Limits, +s: Dr.St, -act: Unit -> Dr.Act, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), g: R.Act.is(act(Unit{}), x, env)) -> R.Act.is(Dr.St.emit(~limits, s, act), x, env):
+  emit.if(~limits, Dr.Mode.is_shared(Dr.St.mode(s)), s, act, x, env, h, g)
 
 # where the value of an entry is
 def Ent.at(e: Dr.Ent) -> Maybe<&2, Fl.Atom>:
@@ -56,10 +57,10 @@ def Ent.at(e: Dr.Ent) -> Maybe<&2, Fl.Atom>:
       at
 
 # do act with the place of the name i, whose entry is e
-def use.ok(e: Dr.Ent, +s: Dr.St, +i: Nat, -act: Fl.Atom -> Dr.Act, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), k: R.Named(r, i),
-  g: @+a: Fl.Atom -> @+q: {Ent.at(e) == Some{a} : Maybe<&2, Fl.Atom>} -> R.Act.is(act(a), x, env)) -> R.Act.is(Dr.St.use(e, s, i, act), x, env):
+def use.ok(~limits: Cfg.Limits, e: Dr.Ent, +s: Dr.St, +i: Nat, -act: Fl.Atom -> Dr.Act, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), k: R.Named(r, i),
+  g: @+a: Fl.Atom -> @+q: {Ent.at(e) == Some{a} : Maybe<&2, Fl.Atom>} -> R.Act.is(act(a), x, env)) -> R.Act.is(Dr.St.use(~limits, e, s, i, act), x, env):
   match e:
     case Dr.Ent{Some{+a}, _, _, _}:
-      emit.ok(s, u => act(a), x, env, (r, (n, h)), g(a, {==}))
+      emit.ok(~limits, s, u => act(a), x, env, (r, (n, h)), g(a, {==}))
     case Dr.Ent{None{}, _, _, _}:
       task.act(s, x, env, r, n, h, i, k)

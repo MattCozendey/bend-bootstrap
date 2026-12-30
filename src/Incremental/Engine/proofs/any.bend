@@ -6,6 +6,7 @@
 # linker of the target on it.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Build/impl.bend as Bd
@@ -44,11 +45,11 @@ def walked.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~edit: Nt.Hom
       of.quiet(R, O, L, P, link(l, rt, Be.Edits.new(~O, ~E, ~edit, ts, hs, Nil{}), Co.Engine.users(R, O, L, st), Nil{}), hs, k, ss, st)
 
 def fresh.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
-  +st: Co.Engine<R, O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.fresh(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, st, rt, ss)):
-  walked.quiet(~R, ~O, ~L, ~P, ~E, ~edit, ~link, Wk.Program.walk(~Co.Engine<R, O, L>, ~O, ~obj_homes, ~(s => h => Co.Engine.get(~R, ~O, ~L, ~obj_of, ~obj_homes, s, h)), Co.Engine.defs(R, O, L, st), ss, st), empty(rt), rt, ss)
+  +st: Co.Engine<R, O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.fresh(~Tune.limits(), ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, st, rt, ss)):
+  walked.quiet(~R, ~O, ~L, ~P, ~E, ~edit, ~link, Wk.Program.walk(~Co.Engine<R, O, L>, ~O, ~obj_homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~R, ~O, ~L, ~obj_of, ~obj_homes, s, h)), Co.Engine.defs(R, O, L, st), ss, st), empty(rt), rt, ss)
 
 def if.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
-  fine: Bool, +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, +k: Nat, +st: Co.Engine<R, O, L>, +la: Co.Last<O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.if(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, fine, ts, hs, k, st, la, rt, ss)):
+  fine: Bool, +ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, +k: Nat, +st: Co.Engine<R, O, L>, +la: Co.Last<O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.if(~Tune.limits(), ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, fine, ts, hs, k, st, la, rt, ss)):
   match fine:
     case True{}:
       of.quiet(R, O, L, P, link(Co.Last.linked(O, L, la), rt, Be.Edits.of(~O, ~E, ~Co.Picked, ~edit, ~Co.Picked.has, ts, Co.Last.homes(O, L, la), hs, Co.Last.changes(O, L, la), Nil{}), Co.Engine.users(R, O, L, st), Co.Last.odd(O, L, la)), hs, k, ss, st)
@@ -56,7 +57,7 @@ def if.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2,
       fresh.quiet(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, st, rt, ss)
 
 def reach.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
-  r: Wk.Walk<Co.Engine<R, O, L>, O>, +la: Co.Last<O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.reach(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, r, la, rt, ss)):
+  r: Wk.Walk<Co.Engine<R, O, L>, O>, +la: Co.Last<O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.reach(~Tune.limits(), ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, r, la, rt, ss)):
   match r:
     case Wk.Walk{_, +ns, +k, +ts, +st}:
       +us = Hm.Homes.once(Be.Names.homes(Co.Picked.names(Co.Last.changes(O, L, la)), ts), Hm.Homes.none(Unit))
@@ -65,15 +66,15 @@ def reach.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<
         Co.Homes.are_program(~O, ~obj_homes, ~obj_names, ~Nt.Home.is_eq, us, hs, Co.Last.homes(O, L, la), Co.Last.start(O, L, la), ss, Co.Engine.defs(R, O, L, st), Co.Engine.users(R, O, L, st)), us, hs, k, st, la, rt, ss)
 
 def start.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
-  k: Nat, +st: Co.Engine<R, O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.start(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, k, st, rt, ss)):
+  k: Nat, +st: Co.Engine<R, O, L>, +rt: R, +ss: List<&2, Nt.Home>) -> Quiet(R, O, L, P, Co.Compiled.start(~Tune.limits(), ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, k, st, rt, ss)):
   match k:
     case 0n:
       fresh.quiet(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~empty, ~edit, ~link, st, rt, ss)
     case 1n+_:
-      reach.quiet(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, Co.Engine.reach(~R, ~O, ~L, ~obj_of, ~obj_homes, ~obj_names, st, ss), Co.Engine.last(R, O, L, st), rt, ss)
+      reach.quiet(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, Co.Engine.reach(~Tune.limits(), ~R, ~O, ~L, ~obj_of, ~obj_homes, ~obj_names, st, ss), Co.Engine.last(R, O, L, st), rt, ss)
 
 # FACT: a compile ends with a program without changes, whatever the target
 def try.quiet(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~E: Data, ~obj_of: List<&2, Nt.Fun> -> O, ~obj_homes: O -> List<&2, Nt.Home>, ~obj_names: O -> Nt.Home -> Bool, ~start_rt: R -> List<&2, Nt.Fun> -> R, ~start_homes: R -> List<&2, Nt.Home>, ~empty: R -> L, ~edit: Nt.Home -> Maybe<&2, O> -> Maybe<&2, O> -> E, ~link: L -> R -> List<&2, E> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>,
-  +st: Co.Engine<R, O, L>) -> Quiet(R, O, L, P, Co.Engine.try(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~start_rt, ~start_homes, ~empty, ~edit, ~link, st)):
+  +st: Co.Engine<R, O, L>) -> Quiet(R, O, L, P, Co.Engine.try(~Tune.limits(), ~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~start_rt, ~start_homes, ~empty, ~edit, ~link, st)):
   +rt = start_rt(Co.Engine.runtime(R, O, L, st), Bd.Start.funs(Co.Engine.known(R, O, L, st)))
   start.quiet(~R, ~O, ~L, ~P, ~E, ~obj_of, ~obj_homes, ~obj_names, ~empty, ~edit, ~link, Co.Last.rank(O, L, Co.Engine.last(R, O, L, st)), st, rt, start_homes(rt))

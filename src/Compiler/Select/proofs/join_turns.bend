@@ -6,6 +6,7 @@
 # steps, so the sum of these numbers serves all turns.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -325,81 +326,81 @@ def next.back(z: Bool, +bs: Bls(), +k: Fun(), +i: In(), +n: Nat, +j: Nat, +q: {R
       h
 
 # what recoding does to a turn (Recode/proofs/turn.bend)
-def Twin(+p: Fs.Prog) -> Rj.Twin:
-  Rj.Twin{J.Mid(p), J.New(p)}
+def Twin(~limits: Cfg.Limits, +p: Fs.Prog) -> Rj.Twin:
+  Rj.Twin{J.Mid(~limits, p), J.New(~limits, p)}
 
-def two.of(+p: Fs.Prog, +k: Fun(), +i: In(), +n: Nat, h: Rt.Goal(Twin(p), n, Fl.Step.next{Fs.Turn.start(k, i)}, Fl.Step.next{Fs.Turn.start(k, i)})) -> Law(J.Mid(p), J.New(p), k, i, n):
+def two.of(~limits: Cfg.Limits, +p: Fs.Prog, +k: Fun(), +i: In(), +n: Nat, h: Rt.Goal(Twin(~limits, p), n, Fl.Step.next{Fs.Turn.start(k, i)}, Fl.Step.next{Fs.Turn.start(k, i)})) -> Law(J.Mid(~limits, p), J.New(~limits, p), k, i, n):
   match h:
     case Inl{x}:
       Inl{x}
     case Inr{Tuple{+a, Tuple{+b, Tuple{e, w}}}}:
       Inr{(a, (b, (e, w)))}
 
-def two(+p: Fs.Prog, +k: Fun(), +i: In(), +n: Nat) -> Law(J.Mid(p), J.New(p), k, i, n):
-  two.of(p, k, i, n, Rt.turn(Twin(p), Be.each(J.Mid(p), J.New(p), Sl.Join.room(), Be.all(J.Prog.mid(p))), k, i, n))
+def two(~limits: Cfg.Limits, +p: Fs.Prog, +k: Fun(), +i: In(), +n: Nat) -> Law(J.Mid(~limits, p), J.New(~limits, p), k, i, n):
+  two.of(~limits, p, k, i, n, Rt.turn(Twin(~limits, p), Be.each(J.Mid(~limits, p), J.New(~limits, p), Sl.Join.room(), Be.all(J.Prog.mid(~limits, p))), k, i, n))
 
 # a turn of p joined goes wrong: so does one of p
-def wrong.of(+p: Fs.Prog, +k: Fun(), +i: In(), +n: Nat, +nn: Nat, +e: {J.Goes(n, J.Mid(p), k, i) == Fl.Step.wrong{} : Fl.Step}, l: Law(J.Raw(p), J.Mid(p), k, i, n)) -> Law(J.Raw(p), J.New(p), k, i, nn):
+def wrong.of(~limits: Cfg.Limits, +p: Fs.Prog, +k: Fun(), +i: In(), +n: Nat, +nn: Nat, +e: {J.Goes(n, J.Mid(~limits, p), k, i) == Fl.Step.wrong{} : Fl.Step}, l: Law(J.Raw(p), J.Mid(~limits, p), k, i, n)) -> Law(J.Raw(p), J.New(~limits, p), k, i, nn):
   match l:
     case Inl{x}:
       Inl{x}
     case Inr{Tuple{+a, Tuple{+b, Tuple{+d, _}}}}:
-      +s = {(%Equal.sym(Fl.Step, J.Goes(n, J.Mid(p), k, i), Fl.Step.wrong{}, e) : F(Rf.is_next(_)); {==}) : F(Rf.is_next(J.Goes(n, J.Mid(p), k, i)))}
-      +t = {(%e : J.Ends(J.Goes(Nat.add(n, a), J.Raw(p), k, i), _); (%turn.goes(n, b, J.Mid(p), k, i, s) : J.Ends(J.Goes(Nat.add(n, a), J.Raw(p), k, i), _); d)) : J.Ends(J.Goes(Nat.add(n, a), J.Raw(p), k, i), Fl.Step.wrong{})}
+      +s = {(%Equal.sym(Fl.Step, J.Goes(n, J.Mid(~limits, p), k, i), Fl.Step.wrong{}, e) : F(Rf.is_next(_)); {==}) : F(Rf.is_next(J.Goes(n, J.Mid(~limits, p), k, i)))}
+      +t = {(%e : J.Ends(J.Goes(Nat.add(n, a), J.Raw(p), k, i), _); (%turn.goes(n, b, J.Mid(~limits, p), k, i, s) : J.Ends(J.Goes(Nat.add(n, a), J.Raw(p), k, i), _); d)) : J.Ends(J.Goes(Nat.add(n, a), J.Raw(p), k, i), Fl.Step.wrong{})}
       Inl{(Nat.add(n, a), Equal.sym(Fl.Step, Fl.Step.wrong{}, J.Goes(Nat.add(n, a), J.Raw(p), k, i), ends.eq(Fl.Step.wrong{}, J.Goes(Nat.add(n, a), J.Raw(p), k, i), ends.sym(J.Goes(Nat.add(n, a), J.Raw(p), k, i), Fl.Step.wrong{}, t), {==})))}
 
-def wrong(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +nn: Nat, +e: {J.Goes(n, J.Mid(p), k, i) == Fl.Step.wrong{} : Fl.Step}) -> Law(J.Raw(p), J.New(p), k, i, nn):
-  wrong.of(p, k, i, n, nn, e, J.a_joined_turn_goes_the_same(p, ok, k, i, n))
+def wrong(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +nn: Nat, +e: {J.Goes(n, J.Mid(~limits, p), k, i) == Fl.Step.wrong{} : Fl.Step}) -> Law(J.Raw(p), J.New(~limits, p), k, i, nn):
+  wrong.of(~limits, p, k, i, n, nn, e, J.a_joined_turn_goes_the_same(~limits, p, ok, k, i, n))
 
 # p joined ended after n + c + b steps
-def step.ended(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +c: Nat, +a: Nat, +b: Nat, +h: F(Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i))), +e: J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i)), +w: Jo.Le(Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)), l: Law(J.Mid(p), J.New(p), k, i, Nat.add(Nat.add(n, c), b))) -> Law(J.Raw(p), J.New(p), k, i, n):
+def step.ended(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +c: Nat, +a: Nat, +b: Nat, +h: F(Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i))), +e: J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i)), +w: Jo.Le(Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)), l: Law(J.Mid(~limits, p), J.New(~limits, p), k, i, Nat.add(Nat.add(n, c), b))) -> Law(J.Raw(p), J.New(~limits, p), k, i, n):
   match l:
     case Inl{Tuple{+m, x}}:
-      wrong(p, ok, k, i, m, n, x)
+      wrong(~limits, p, ok, k, i, m, n, x)
     case Inr{Tuple{+a2, Tuple{+b2, Tuple{+f, +v}}}}:
-      +q = {ends.eq(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), ends.sym(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), e), h) : {J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i) == J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i) : Fl.Step}}
-      +r = {(%turn.goes(Nat.add(Nat.add(n, c), b), a2, J.Mid(p), k, i, h) : J.Ends(_, J.Goes(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(p), k, i)); f) : J.Ends(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), J.Goes(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(p), k, i))}
-      +u = {(%turn.words(Nat.add(Nat.add(n, c), b), a2, J.Mid(p), k, i, h) : Jo.Le(Fs.Turn.words(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(p), k, i), _); v) : Jo.Le(Fs.Turn.words(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i))}
-      Inr{(Nat.add(c, a), (Nat.add(c, Nat.add(b, b2)), (%K.add.assoc(n, c, a) : J.Ends(J.Goes(_, J.Raw(p), k, i), J.Goes(Nat.add(n, Nat.add(c, Nat.add(b, b2))), J.New(p), k, i));
-        %K.add.assoc(n, c, Nat.add(b, b2)) : J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(_, J.New(p), k, i));
-        %K.add.assoc(Nat.add(n, c), b, b2) : J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(_, J.New(p), k, i));
-        %q : J.Ends(_, J.Goes(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(p), k, i));
+      +q = {ends.eq(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), ends.sym(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), e), h) : {J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i) == J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i) : Fl.Step}}
+      +r = {(%turn.goes(Nat.add(Nat.add(n, c), b), a2, J.Mid(~limits, p), k, i, h) : J.Ends(_, J.Goes(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(~limits, p), k, i)); f) : J.Ends(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), J.Goes(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(~limits, p), k, i))}
+      +u = {(%turn.words(Nat.add(Nat.add(n, c), b), a2, J.Mid(~limits, p), k, i, h) : Jo.Le(Fs.Turn.words(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(~limits, p), k, i), _); v) : Jo.Le(Fs.Turn.words(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i))}
+      Inr{(Nat.add(c, a), (Nat.add(c, Nat.add(b, b2)), (%K.add.assoc(n, c, a) : J.Ends(J.Goes(_, J.Raw(p), k, i), J.Goes(Nat.add(n, Nat.add(c, Nat.add(b, b2))), J.New(~limits, p), k, i));
+        %K.add.assoc(n, c, Nat.add(b, b2)) : J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(_, J.New(~limits, p), k, i));
+        %K.add.assoc(Nat.add(n, c), b, b2) : J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(_, J.New(~limits, p), k, i));
+        %q : J.Ends(_, J.Goes(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(~limits, p), k, i));
         r,
-        (%K.add.assoc(n, c, a) : Jo.Le(Fs.Turn.words(Nat.add(n, Nat.add(c, Nat.add(b, b2))), J.New(p), k, i), Fs.Turn.words(_, J.Raw(p), k, i));
-        %K.add.assoc(n, c, Nat.add(b, b2)) : Jo.Le(Fs.Turn.words(_, J.New(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i));
-        %K.add.assoc(Nat.add(n, c), b, b2) : Jo.Le(Fs.Turn.words(_, J.New(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i));
-        Jo.le.trans(Fs.Turn.words(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), u, w)))))}
+        (%K.add.assoc(n, c, a) : Jo.Le(Fs.Turn.words(Nat.add(n, Nat.add(c, Nat.add(b, b2))), J.New(~limits, p), k, i), Fs.Turn.words(_, J.Raw(p), k, i));
+        %K.add.assoc(n, c, Nat.add(b, b2)) : Jo.Le(Fs.Turn.words(_, J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i));
+        %K.add.assoc(Nat.add(n, c), b, b2) : Jo.Le(Fs.Turn.words(_, J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i));
+        Jo.le.trans(Fs.Turn.words(Nat.add(Nat.add(Nat.add(n, c), b), b2), J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), u, w)))))}
 
-def step.if(z: Bool, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +c: Nat, +d: Nat, +a: Nat, +b: Nat, +q: {Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i)) == z : Bool}, +e: J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i)), +w: Jo.Le(Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)), +e2: J.Ends(J.Goes(Nat.add(n, c), J.Mid(p), k, i), J.Goes(Nat.add(n, d), J.New(p), k, i)), +w2: Jo.Le(Fs.Turn.words(Nat.add(n, d), J.New(p), k, i), Fs.Turn.words(Nat.add(n, c), J.Mid(p), k, i))) -> Law(J.Raw(p), J.New(p), k, i, n):
+def step.if(~limits: Cfg.Limits, z: Bool, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +c: Nat, +d: Nat, +a: Nat, +b: Nat, +q: {Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i)) == z : Bool}, +e: J.Ends(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i)), +w: Jo.Le(Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)), +e2: J.Ends(J.Goes(Nat.add(n, c), J.Mid(~limits, p), k, i), J.Goes(Nat.add(n, d), J.New(~limits, p), k, i)), +w2: Jo.Le(Fs.Turn.words(Nat.add(n, d), J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(n, c), J.Mid(~limits, p), k, i))) -> Law(J.Raw(p), J.New(~limits, p), k, i, n):
   match z:
     case True{}:
-      +x = {next.back(Rf.is_next(J.Goes(Nat.add(n, c), J.Mid(p), k, i)), J.Mid(p), k, i, Nat.add(n, c), b, {==}, q) : {Rf.is_next(J.Goes(Nat.add(n, c), J.Mid(p), k, i)) == True{} : Bool}}
-      +y = {(%ends.is(J.Goes(Nat.add(n, c), J.Mid(p), k, i), J.Goes(Nat.add(n, d), J.New(p), k, i), e2) : {_ == True{} : Bool}; x) : {Rf.is_next(J.Goes(Nat.add(n, d), J.New(p), k, i)) == True{} : Bool}}
-      +v = {(%Equal.sym(Bool, Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)), Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i)), ends.is(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), e)) : {_ == True{} : Bool}; q) : {Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)) == True{} : Bool}}
-      Inr{(Nat.add(c, a), (d, (%K.add.assoc(n, c, a) : J.Ends(J.Goes(_, J.Raw(p), k, i), J.Goes(Nat.add(n, d), J.New(p), k, i));
-        ends.next(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(n, d), J.New(p), k, i), v, y),
-        (%K.add.assoc(n, c, a) : Jo.Le(Fs.Turn.words(Nat.add(n, d), J.New(p), k, i), Fs.Turn.words(_, J.Raw(p), k, i));
-        Jo.le.trans(Fs.Turn.words(Nat.add(n, d), J.New(p), k, i), Fs.Turn.words(Nat.add(n, c), J.Mid(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), w2, Jo.le.trans(Fs.Turn.words(Nat.add(n, c), J.Mid(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), words.more(Nat.add(n, c), b, J.Mid(p), Fl.Step.next{Fs.Turn.start(k, i)}), w))))))}
+      +x = {next.back(Rf.is_next(J.Goes(Nat.add(n, c), J.Mid(~limits, p), k, i)), J.Mid(~limits, p), k, i, Nat.add(n, c), b, {==}, q) : {Rf.is_next(J.Goes(Nat.add(n, c), J.Mid(~limits, p), k, i)) == True{} : Bool}}
+      +y = {(%ends.is(J.Goes(Nat.add(n, c), J.Mid(~limits, p), k, i), J.Goes(Nat.add(n, d), J.New(~limits, p), k, i), e2) : {_ == True{} : Bool}; x) : {Rf.is_next(J.Goes(Nat.add(n, d), J.New(~limits, p), k, i)) == True{} : Bool}}
+      +v = {(%Equal.sym(Bool, Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)), Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i)), ends.is(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), e)) : {_ == True{} : Bool}; q) : {Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i)) == True{} : Bool}}
+      Inr{(Nat.add(c, a), (d, (%K.add.assoc(n, c, a) : J.Ends(J.Goes(_, J.Raw(p), k, i), J.Goes(Nat.add(n, d), J.New(~limits, p), k, i));
+        ends.next(J.Goes(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), J.Goes(Nat.add(n, d), J.New(~limits, p), k, i), v, y),
+        (%K.add.assoc(n, c, a) : Jo.Le(Fs.Turn.words(Nat.add(n, d), J.New(~limits, p), k, i), Fs.Turn.words(_, J.Raw(p), k, i));
+        Jo.le.trans(Fs.Turn.words(Nat.add(n, d), J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(n, c), J.Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), w2, Jo.le.trans(Fs.Turn.words(Nat.add(n, c), J.Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(Nat.add(n, c), a), J.Raw(p), k, i), words.more(Nat.add(n, c), b, J.Mid(~limits, p), Fl.Step.next{Fs.Turn.start(k, i)}), w))))))}
     case False{}:
-      step.ended(p, ok, k, i, n, c, a, b, q, e, w, two(p, k, i, Nat.add(Nat.add(n, c), b)))
+      step.ended(~limits, p, ok, k, i, n, c, a, b, q, e, w, two(~limits, p, k, i, Nat.add(Nat.add(n, c), b)))
 
-def step.one(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +c: Nat, +d: Nat, +e2: J.Ends(J.Goes(Nat.add(n, c), J.Mid(p), k, i), J.Goes(Nat.add(n, d), J.New(p), k, i)), +w2: Jo.Le(Fs.Turn.words(Nat.add(n, d), J.New(p), k, i), Fs.Turn.words(Nat.add(n, c), J.Mid(p), k, i)), l: Law(J.Raw(p), J.Mid(p), k, i, Nat.add(n, c))) -> Law(J.Raw(p), J.New(p), k, i, n):
+def step.one(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, +c: Nat, +d: Nat, +e2: J.Ends(J.Goes(Nat.add(n, c), J.Mid(~limits, p), k, i), J.Goes(Nat.add(n, d), J.New(~limits, p), k, i)), +w2: Jo.Le(Fs.Turn.words(Nat.add(n, d), J.New(~limits, p), k, i), Fs.Turn.words(Nat.add(n, c), J.Mid(~limits, p), k, i)), l: Law(J.Raw(p), J.Mid(~limits, p), k, i, Nat.add(n, c))) -> Law(J.Raw(p), J.New(~limits, p), k, i, n):
   match l:
     case Inl{x}:
       Inl{x}
     case Inr{Tuple{+a, Tuple{+b, Tuple{+e, +w}}}}:
-      step.if(Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(p), k, i)), p, ok, k, i, n, c, d, a, b, {==}, e, w, e2, w2)
+      step.if(~limits, Rf.is_next(J.Goes(Nat.add(Nat.add(n, c), b), J.Mid(~limits, p), k, i)), p, ok, k, i, n, c, d, a, b, {==}, e, w, e2, w2)
 
-def step.of(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, l: Law(J.Mid(p), J.New(p), k, i, n)) -> Law(J.Raw(p), J.New(p), k, i, n):
+def step.of(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, l: Law(J.Mid(~limits, p), J.New(~limits, p), k, i, n)) -> Law(J.Raw(p), J.New(~limits, p), k, i, n):
   match l:
     case Inl{Tuple{+m, x}}:
-      wrong(p, ok, k, i, m, n, x)
+      wrong(~limits, p, ok, k, i, m, n, x)
     case Inr{Tuple{+c, Tuple{+d, Tuple{+e, +w}}}}:
-      step.one(p, ok, k, i, n, c, d, e, w, J.a_joined_turn_goes_the_same(p, ok, k, i, Nat.add(n, c)))
+      step.one(~limits, p, ok, k, i, n, c, d, e, w, J.a_joined_turn_goes_the_same(~limits, p, ok, k, i, Nat.add(n, c)))
 
 # FACT: a turn of what Select compiles goes as the turn of p
-def step(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat) -> Law(J.Raw(p), J.New(p), k, i, n):
-  step.of(p, ok, k, i, n, two(p, k, i, n))
+def step(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat) -> Law(J.Raw(p), J.New(~limits, p), k, i, n):
+  step.of(~limits, p, ok, k, i, n, two(~limits, p, k, i, n))
 
 # All turns
 # ---------
@@ -485,90 +486,90 @@ def same(+A: Bls(), +B: Bls(), +rs: Rs(), +t: Fs.Turn, +e: Nt.End, x: {Fs.Flow.t
   Inr{(0n, (0n, (x, (y, (%Equal.sym(Nat, Fs.Flow.turns.words(rs, t, 0n, B), 0n, l) : Jo.Le(_, 0n); {==})))))}
 
 # from the runs of p
-def fwd.one(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, h: F(Rf.is_next(J.Goes(n, J.Raw(p), k, i)))) -> One(J.Raw(p), J.New(p), k, i, J.Goes(n, J.Raw(p), k, i), Fs.Turn.words(n, J.Raw(p), k, i)):
-  fwd.of(J.Raw(p), J.New(p), k, i, n, h, step(p, ok, k, i, n))
+def fwd.one(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, h: F(Rf.is_next(J.Goes(n, J.Raw(p), k, i)))) -> One(J.Raw(p), J.New(~limits, p), k, i, J.Goes(n, J.Raw(p), k, i), Fs.Turn.words(n, J.Raw(p), k, i)):
+  fwd.of(J.Raw(p), J.New(~limits, p), k, i, n, h, step(~limits, p, ok, k, i, n))
 
-def fwd.turns(rs: Rs(), t: Fs.Turn, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, t, m, J.Raw(p))))) -> All(J.Raw(p), J.New(p), rs, t, Fs.Flow.turns(rs, t, m, J.Raw(p)), Fs.Flow.turns.words(rs, t, m, J.Raw(p))):
+def fwd.turns(~limits: Cfg.Limits, rs: Rs(), t: Fs.Turn, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, t, m, J.Raw(p))))) -> All(J.Raw(p), J.New(~limits, p), rs, t, Fs.Flow.turns(rs, t, m, J.Raw(p)), Fs.Flow.turns.words(rs, t, m, J.Raw(p))):
   match rs t:
     case Nil{} Fs.Turn.halt{+o}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.halt{o}, Fs.Flow.turns(Nil{}, Fs.Turn.halt{o}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.halt{o}, Fs.Flow.turns(Nil{}, Fs.Turn.halt{o}, m, J.Raw(p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.ask{+q, +f}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.ask{q, f}, Fs.Flow.turns(Nil{}, Fs.Turn.ask{q, f}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.ask{q, f}, Fs.Flow.turns(Nil{}, Fs.Turn.ask{q, f}, m, J.Raw(p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.none{}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.none{}, Fs.Flow.turns(Nil{}, Fs.Turn.none{}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.none{}, Fs.Flow.turns(Nil{}, Fs.Turn.none{}, m, J.Raw(p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.wrong{}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.wrong{}, Fs.Flow.turns(Nil{}, Fs.Turn.wrong{}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.wrong{}, Fs.Flow.turns(Nil{}, Fs.Turn.wrong{}, m, J.Raw(p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.more{}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.more{}, Fs.Flow.turns(Nil{}, Fs.Turn.more{}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.more{}, Fs.Flow.turns(Nil{}, Fs.Turn.more{}, m, J.Raw(p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.halt{+o}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.halt{o}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.halt{o}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.halt{o}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.halt{o}, m, J.Raw(p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.ask{+q, +f}:
       +s = J.Goes(m, J.Raw(p), Some{f}, r)
       +e = Fs.Flow.turns(rest, Fs.Step.turn(s), m, J.Raw(p))
       +he = {Rf.after.more(q, e, h) : F(Rf.End.is_more(e))}
       +hs = {Rf.step.next(s, Rf.turns.more(rest, Fs.Step.turn(s), m, J.Raw(p), he)) : F(Rf.is_next(s))}
-      ask(J.Raw(p), J.New(p), q, f, r, rest, e, Nat.max(Fs.Turn.words(m, J.Raw(p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.Raw(p))),
-        both(J.Raw(p), J.New(p), Some{f}, r, rest, s, e, Fs.Turn.words(m, J.Raw(p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.Raw(p)), hs, he, fwd.one(p, ok, Some{f}, r, m, hs), fwd.turns(rest, Fs.Step.turn(s), p, ok, m, he)))
+      ask(J.Raw(p), J.New(~limits, p), q, f, r, rest, e, Nat.max(Fs.Turn.words(m, J.Raw(p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.Raw(p))),
+        both(J.Raw(p), J.New(~limits, p), Some{f}, r, rest, s, e, Fs.Turn.words(m, J.Raw(p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.Raw(p)), hs, he, fwd.one(~limits, p, ok, Some{f}, r, m, hs), fwd.turns(~limits, rest, Fs.Step.turn(s), p, ok, m, he)))
     case Con{+r, +rest} Fs.Turn.none{}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.none{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.none{}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.none{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.none{}, m, J.Raw(p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.wrong{}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.wrong{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.wrong{}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.wrong{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.wrong{}, m, J.Raw(p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.more{}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.more{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.more{}, m, J.Raw(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.more{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.more{}, m, J.Raw(p)), {==}, {==}, {==})
 
-def fwd.run(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, Fs.Flow.turn(m, J.Raw(p), k, i), m, J.Raw(p))))) ->
-  Whole(J.Raw(p), J.New(p), k, i, rs, Fs.Flow.turns(rs, Fs.Flow.turn(m, J.Raw(p), k, i), m, J.Raw(p)), Nat.max(Fs.Turn.words(m, J.Raw(p), k, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(m, J.Raw(p), k, i), m, J.Raw(p)))):
+def fwd.run(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, Fs.Flow.turn(m, J.Raw(p), k, i), m, J.Raw(p))))) ->
+  Whole(J.Raw(p), J.New(~limits, p), k, i, rs, Fs.Flow.turns(rs, Fs.Flow.turn(m, J.Raw(p), k, i), m, J.Raw(p)), Nat.max(Fs.Turn.words(m, J.Raw(p), k, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(m, J.Raw(p), k, i), m, J.Raw(p)))):
   +s = J.Goes(m, J.Raw(p), k, i)
   +hs = {Rf.step.next(s, Rf.turns.more(rs, Fs.Step.turn(s), m, J.Raw(p), h)) : F(Rf.is_next(s))}
-  both(J.Raw(p), J.New(p), k, i, rs, s, Fs.Flow.turns(rs, Fs.Step.turn(s), m, J.Raw(p)), Fs.Turn.words(m, J.Raw(p), k, i), Fs.Flow.turns.words(rs, Fs.Step.turn(s), m, J.Raw(p)), hs, h, fwd.one(p, ok, k, i, m, hs), fwd.turns(rs, Fs.Step.turn(s), p, ok, m, h))
+  both(J.Raw(p), J.New(~limits, p), k, i, rs, s, Fs.Flow.turns(rs, Fs.Step.turn(s), m, J.Raw(p)), Fs.Turn.words(m, J.Raw(p), k, i), Fs.Flow.turns.words(rs, Fs.Step.turn(s), m, J.Raw(p)), hs, h, fwd.one(~limits, p, ok, k, i, m, hs), fwd.turns(~limits, rs, Fs.Step.turn(s), p, ok, m, h))
 
 # from the runs of p joined
-def bwd.one(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, h: F(Rf.is_next(J.Goes(n, J.New(p), k, i)))) -> One(J.Raw(p), J.New(p), k, i, J.Goes(n, J.New(p), k, i), Fs.Turn.words(n, J.New(p), k, i)):
-  bwd.of(J.Raw(p), J.New(p), k, i, n, h, step(p, ok, k, i, n))
+def bwd.one(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +n: Nat, h: F(Rf.is_next(J.Goes(n, J.New(~limits, p), k, i)))) -> One(J.Raw(p), J.New(~limits, p), k, i, J.Goes(n, J.New(~limits, p), k, i), Fs.Turn.words(n, J.New(~limits, p), k, i)):
+  bwd.of(J.Raw(p), J.New(~limits, p), k, i, n, h, step(~limits, p, ok, k, i, n))
 
-def bwd.turns(rs: Rs(), t: Fs.Turn, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, t, m, J.New(p))))) -> All(J.Raw(p), J.New(p), rs, t, Fs.Flow.turns(rs, t, m, J.New(p)), Fs.Flow.turns.words(rs, t, m, J.New(p))):
+def bwd.turns(~limits: Cfg.Limits, rs: Rs(), t: Fs.Turn, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, t, m, J.New(~limits, p))))) -> All(J.Raw(p), J.New(~limits, p), rs, t, Fs.Flow.turns(rs, t, m, J.New(~limits, p)), Fs.Flow.turns.words(rs, t, m, J.New(~limits, p))):
   match rs t:
     case Nil{} Fs.Turn.halt{+o}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.halt{o}, Fs.Flow.turns(Nil{}, Fs.Turn.halt{o}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.halt{o}, Fs.Flow.turns(Nil{}, Fs.Turn.halt{o}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.ask{+q, +f}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.ask{q, f}, Fs.Flow.turns(Nil{}, Fs.Turn.ask{q, f}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.ask{q, f}, Fs.Flow.turns(Nil{}, Fs.Turn.ask{q, f}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.none{}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.none{}, Fs.Flow.turns(Nil{}, Fs.Turn.none{}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.none{}, Fs.Flow.turns(Nil{}, Fs.Turn.none{}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.wrong{}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.wrong{}, Fs.Flow.turns(Nil{}, Fs.Turn.wrong{}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.wrong{}, Fs.Flow.turns(Nil{}, Fs.Turn.wrong{}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Nil{} Fs.Turn.more{}:
-      same(J.Raw(p), J.New(p), Nil{}, Fs.Turn.more{}, Fs.Flow.turns(Nil{}, Fs.Turn.more{}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Nil{}, Fs.Turn.more{}, Fs.Flow.turns(Nil{}, Fs.Turn.more{}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.halt{+o}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.halt{o}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.halt{o}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.halt{o}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.halt{o}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.ask{+q, +f}:
-      +s = J.Goes(m, J.New(p), Some{f}, r)
-      +e = Fs.Flow.turns(rest, Fs.Step.turn(s), m, J.New(p))
+      +s = J.Goes(m, J.New(~limits, p), Some{f}, r)
+      +e = Fs.Flow.turns(rest, Fs.Step.turn(s), m, J.New(~limits, p))
       +he = {Rf.after.more(q, e, h) : F(Rf.End.is_more(e))}
-      +hs = {Rf.step.next(s, Rf.turns.more(rest, Fs.Step.turn(s), m, J.New(p), he)) : F(Rf.is_next(s))}
-      ask(J.Raw(p), J.New(p), q, f, r, rest, e, Nat.max(Fs.Turn.words(m, J.New(p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.New(p))),
-        both(J.Raw(p), J.New(p), Some{f}, r, rest, s, e, Fs.Turn.words(m, J.New(p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.New(p)), hs, he, bwd.one(p, ok, Some{f}, r, m, hs), bwd.turns(rest, Fs.Step.turn(s), p, ok, m, he)))
+      +hs = {Rf.step.next(s, Rf.turns.more(rest, Fs.Step.turn(s), m, J.New(~limits, p), he)) : F(Rf.is_next(s))}
+      ask(J.Raw(p), J.New(~limits, p), q, f, r, rest, e, Nat.max(Fs.Turn.words(m, J.New(~limits, p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.New(~limits, p))),
+        both(J.Raw(p), J.New(~limits, p), Some{f}, r, rest, s, e, Fs.Turn.words(m, J.New(~limits, p), Some{f}, r), Fs.Flow.turns.words(rest, Fs.Step.turn(s), m, J.New(~limits, p)), hs, he, bwd.one(~limits, p, ok, Some{f}, r, m, hs), bwd.turns(~limits, rest, Fs.Step.turn(s), p, ok, m, he)))
     case Con{+r, +rest} Fs.Turn.none{}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.none{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.none{}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.none{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.none{}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.wrong{}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.wrong{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.wrong{}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.wrong{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.wrong{}, m, J.New(~limits, p)), {==}, {==}, {==})
     case Con{+r, +rest} Fs.Turn.more{}:
-      same(J.Raw(p), J.New(p), Con{r, rest}, Fs.Turn.more{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.more{}, m, J.New(p)), {==}, {==}, {==})
+      same(J.Raw(p), J.New(~limits, p), Con{r, rest}, Fs.Turn.more{}, Fs.Flow.turns(Con{r, rest}, Fs.Turn.more{}, m, J.New(~limits, p)), {==}, {==}, {==})
 
-def bwd.run(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, Fs.Flow.turn(m, J.New(p), k, i), m, J.New(p))))) ->
-  Whole(J.Raw(p), J.New(p), k, i, rs, Fs.Flow.turns(rs, Fs.Flow.turn(m, J.New(p), k, i), m, J.New(p)), Nat.max(Fs.Turn.words(m, J.New(p), k, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(m, J.New(p), k, i), m, J.New(p)))):
-  +s = J.Goes(m, J.New(p), k, i)
-  +hs = {Rf.step.next(s, Rf.turns.more(rs, Fs.Step.turn(s), m, J.New(p), h)) : F(Rf.is_next(s))}
-  both(J.Raw(p), J.New(p), k, i, rs, s, Fs.Flow.turns(rs, Fs.Step.turn(s), m, J.New(p)), Fs.Turn.words(m, J.New(p), k, i), Fs.Flow.turns.words(rs, Fs.Step.turn(s), m, J.New(p)), hs, h, bwd.one(p, ok, k, i, m, hs), bwd.turns(rs, Fs.Step.turn(s), p, ok, m, h))
+def bwd.run(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +k: Fun(), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.turns(rs, Fs.Flow.turn(m, J.New(~limits, p), k, i), m, J.New(~limits, p))))) ->
+  Whole(J.Raw(p), J.New(~limits, p), k, i, rs, Fs.Flow.turns(rs, Fs.Flow.turn(m, J.New(~limits, p), k, i), m, J.New(~limits, p)), Nat.max(Fs.Turn.words(m, J.New(~limits, p), k, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(m, J.New(~limits, p), k, i), m, J.New(~limits, p)))):
+  +s = J.Goes(m, J.New(~limits, p), k, i)
+  +hs = {Rf.step.next(s, Rf.turns.more(rs, Fs.Step.turn(s), m, J.New(~limits, p), h)) : F(Rf.is_next(s))}
+  both(J.Raw(p), J.New(~limits, p), k, i, rs, s, Fs.Flow.turns(rs, Fs.Step.turn(s), m, J.New(~limits, p)), Fs.Turn.words(m, J.New(~limits, p), k, i), Fs.Flow.turns.words(rs, Fs.Step.turn(s), m, J.New(~limits, p)), hs, h, bwd.one(~limits, p, ok, k, i, m, hs), bwd.turns(~limits, rs, Fs.Step.turn(s), p, ok, m, h))
 
 # Runs
 # ----
 
 # how a run of p ends, a run of p joined ends, in no more words; or a run of p goes wrong
-def whole.fwd(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.run(m, p, i, rs)))) -> Whole(J.Raw(p), J.New(p), None{}, i, rs, Fs.Flow.run(m, p, i, rs), Fs.Flow.words(m, p, i, rs)):
-  fwd.run(p, ok, None{}, i, rs, m, h)
+def whole.fwd(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.run(m, p, i, rs)))) -> Whole(J.Raw(p), J.New(~limits, p), None{}, i, rs, Fs.Flow.run(m, p, i, rs), Fs.Flow.words(m, p, i, rs)):
+  fwd.run(~limits, p, ok, None{}, i, rs, m, h)
 
-def whole.bwd(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.run(m, J.Prog.join(p), i, rs)))) -> Whole(J.Raw(p), J.New(p), None{}, i, rs, Fs.Flow.run(m, J.Prog.join(p), i, rs), Fs.Flow.words(m, J.Prog.join(p), i, rs)):
-  bwd.run(p, ok, None{}, i, rs, m, h)
+def whole.bwd(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +h: F(Rf.End.is_more(Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs)))) -> Whole(J.Raw(p), J.New(~limits, p), None{}, i, rs, Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Fs.Flow.words(m, J.Prog.join(~limits, p), i, rs)):
+  bwd.run(~limits, p, ok, None{}, i, rs, m, h)
 
 # a run of p that ended is not wrong after another number of steps
 def end.one(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, +n: Nat, +h: F(Rf.End.is_more(Fs.Flow.run(m, p, i, rs))), +w: {Fs.Flow.run(n, p, i, rs) == Nt.End.wrong{} : Nt.End}) -> {Fs.Flow.run(m, p, i, rs) == Nt.End.wrong{} : Nt.End}:
@@ -594,14 +595,14 @@ def said.more(e: Nt.End, h: Jo.T(Ss.End.is_said(e))) -> F(Rf.End.is_more(e)):
     case Nt.End.more{}:
       K.ff(F(True{}), h)
 
-def Says(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat) -> Data:
-  Sigma<&2, &2, Nat, n => K.P2({Fs.Flow.run(n, J.Prog.join(p), i, rs) == Fs.Flow.run(m, p, i, rs) : Nt.End}, Jo.Le(Fs.Flow.words(n, J.Prog.join(p), i, rs), Fs.Flow.words(m, p, i, rs)))>
+def Says(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat) -> Data:
+  Sigma<&2, &2, Nat, n => K.P2({Fs.Flow.run(n, J.Prog.join(~limits, p), i, rs) == Fs.Flow.run(m, p, i, rs) : Nt.End}, Jo.Le(Fs.Flow.words(n, J.Prog.join(~limits, p), i, rs), Fs.Flow.words(m, p, i, rs)))>
 
-def says.of(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, +said: Jo.T(Ss.End.is_said(Fs.Flow.run(m, p, i, rs))), h: Whole(J.Raw(p), J.New(p), None{}, i, rs, Fs.Flow.run(m, p, i, rs), Fs.Flow.words(m, p, i, rs))) -> Says(p, i, rs, m):
+def says.of(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, +said: Jo.T(Ss.End.is_said(Fs.Flow.run(m, p, i, rs))), h: Whole(J.Raw(p), J.New(~limits, p), None{}, i, rs, Fs.Flow.run(m, p, i, rs), Fs.Flow.words(m, p, i, rs))) -> Says(~limits, p, i, rs, m):
   match h:
     case Inl{x}:
       (+n, w) = x
-      K.ff(Says(p, i, rs, m), (%end.one(p, i, rs, m, n, said.more(Fs.Flow.run(m, p, i, rs), said), w) : Jo.T(Ss.End.is_said(_)); said))
+      K.ff(Says(~limits, p, i, rs, m), (%end.one(p, i, rs, m, n, said.more(Fs.Flow.run(m, p, i, rs), said), w) : Jo.T(Ss.End.is_said(_)); said))
     case Inr{x}:
       (_, x1) = x
       (+b, x2) = x1
@@ -609,17 +610,17 @@ def says.of(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, +said: Jo.T(Ss.End.is_sai
       (b, x3)
 
 # LAW: what a run of p says, a run of p joined says too, in no more words
-def says(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: Jo.T(Ss.End.is_said(Fs.Flow.run(m, p, i, rs)))) -> Says(p, i, rs, m):
-  says.of(p, i, rs, m, said, whole.fwd(p, ok, i, rs, m, said.more(Fs.Flow.run(m, p, i, rs), said)))
+def says(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: Jo.T(Ss.End.is_said(Fs.Flow.run(m, p, i, rs)))) -> Says(~limits, p, i, rs, m):
+  says.of(~limits, p, i, rs, m, said, whole.fwd(~limits, p, ok, i, rs, m, said.more(Fs.Flow.run(m, p, i, rs), said)))
 
-def Back(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat) -> Data:
-  Sigma<&2, &2, Nat, n => {Fs.Flow.run(n, p, i, rs) == Fs.Flow.run(m, J.Prog.join(p), i, rs) : Nt.End}>
+def Back(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat) -> Data:
+  Sigma<&2, &2, Nat, n => {Fs.Flow.run(n, p, i, rs) == Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs) : Nt.End}>
 
-def back.of(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), h: Whole(J.Raw(p), J.New(p), None{}, i, rs, Fs.Flow.run(m, J.Prog.join(p), i, rs), Fs.Flow.words(m, J.Prog.join(p), i, rs))) -> Back(p, i, rs, m):
+def back.of(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), h: Whole(J.Raw(p), J.New(~limits, p), None{}, i, rs, Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Fs.Flow.words(m, J.Prog.join(~limits, p), i, rs))) -> Back(~limits, p, i, rs, m):
   match h:
     case Inl{x}:
       (+n, w) = x
-      Empty.absurd(Back(p, i, rs, m), safe(n, w))
+      Empty.absurd(Back(~limits, p, i, rs, m), safe(~limits, n, w))
     case Inr{x}:
       (+a, x1) = x
       (_, x2) = x1
@@ -627,23 +628,23 @@ def back.of(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), 
       (a, y)
 
 # LAW: how a run of p joined ends, a run of p ends when it is never wrong
-def back(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), h: F(Rf.End.is_more(Fs.Flow.run(m, J.Prog.join(p), i, rs)))) -> Back(p, i, rs, m):
-  back.of(p, i, rs, m, safe, whole.bwd(p, ok, i, rs, m, h))
+def back(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), h: F(Rf.End.is_more(Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs)))) -> Back(~limits, p, i, rs, m):
+  back.of(~limits, p, i, rs, m, safe, whole.bwd(~limits, p, ok, i, rs, m, h))
 
-def never.of(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), +w: {Fs.Flow.run(m, J.Prog.join(p), i, rs) == Nt.End.wrong{} : Nt.End}, h: Whole(J.Raw(p), J.New(p), None{}, i, rs, Fs.Flow.run(m, J.Prog.join(p), i, rs), Fs.Flow.words(m, J.Prog.join(p), i, rs))) -> Empty:
+def never.of(~limits: Cfg.Limits, +p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs), +w: {Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs) == Nt.End.wrong{} : Nt.End}, h: Whole(J.Raw(p), J.New(~limits, p), None{}, i, rs, Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Fs.Flow.words(m, J.Prog.join(~limits, p), i, rs))) -> Empty:
   match h:
     case Inl{x}:
       (+n, v) = x
-      safe(n, v)
+      safe(~limits, n, v)
     case Inr{x}:
       (+a, x1) = x
       (_, x2) = x1
       (y, _) = x2
-      safe(a, Equal.trans(Nt.End, Fs.Flow.run(a, p, i, rs), Fs.Flow.run(m, J.Prog.join(p), i, rs), Nt.End.wrong{}, y, w))
+      safe(~limits, a, Equal.trans(Nt.End, Fs.Flow.run(a, p, i, rs), Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Nt.End.wrong{}, y, w))
 
-def never(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, s: Fs.Safe(p, i, rs), +w: {Fs.Flow.run(m, J.Prog.join(p), i, rs) == Nt.End.wrong{} : Nt.End}) -> Empty:
-  never.of(p, i, rs, m, s, w, whole.bwd(p, ok, i, rs, m, not.more(Fs.Flow.run(m, J.Prog.join(p), i, rs), Nt.End.wrong{}, w, {==})))
+def never(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, s: Fs.Safe(p, i, rs), +w: {Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs) == Nt.End.wrong{} : Nt.End}) -> Empty:
+  never.of(~limits, p, i, rs, m, s, w, whole.bwd(~limits, p, ok, i, rs, m, not.more(Fs.Flow.run(m, J.Prog.join(~limits, p), i, rs), Nt.End.wrong{}, w, {==})))
 
 # LAW: when no run of p is wrong, no run of p joined is
-def safe(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), s: Fs.Safe(p, i, rs)) -> Fs.Safe(J.Prog.join(p), i, rs):
-  +m => +w => never(p, ok, i, rs, m, s, w)
+def safe(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), s: Fs.Safe(p, i, rs)) -> Fs.Safe(J.Prog.join(~limits, p), i, rs):
+  +m => +w => never(~limits, p, ok, i, rs, m, s, w)

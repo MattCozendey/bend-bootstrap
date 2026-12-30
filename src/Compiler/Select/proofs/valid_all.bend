@@ -206,12 +206,12 @@ def all.named(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n
 # --------
 
 # the parts of the test, for any functions rs of a runtime
-def program.of(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>,
+def program.of(~memory: Rt.Layout, +rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>,
   a: V.T(Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps})),
   b: V.T(Nt.Fun.is_in(List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps)), Nt.Fn.rt{Rt.Rt.alloc()}, 1n)),
   c: V.T(Nt.Fun.is_in(List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps)), Nt.Fn.rt{Rt.Rt.run()}, 2n)),
   d: V.T(Nt.Fun.all_valid(List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps)), List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps)), ds))) ->
-  {Nt.Program.is_valid(Rup.Source.program(Rup.Source{rs, ss, ps}), ds) == True{} : Bool}:
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Rup.Source{rs, ss, ps}), ds) == True{} : Bool}:
   +fs = List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps))
   +t1 = Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps})
   +t2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
@@ -219,11 +219,11 @@ def program.of(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Pa
   V.both(t1 && t2 && t3, Nt.Fun.all_valid(fs, fs, ds), V.both(t1 && t2, t3, V.both(t1, t2, a, b), c), d)
 
 # the same, as the functions of a program of Flow
-def program.whole(+r: List<&2, Nt.Fun>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ds: List<&2, Nat>,
+def program.whole(~memory: Rt.Layout, +r: List<&2, Nt.Fun>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ds: List<&2, Nat>,
   a: V.T(Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, r, Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)})),
   b: V.T(Nt.Fun.is_in(F.Prog.whole(r, st, ps), Nt.Fn.rt{Rt.Rt.alloc()}, 1n)), c: V.T(Nt.Fun.is_in(F.Prog.whole(r, st, ps), Nt.Fn.rt{Rt.Rt.run()}, 2n)),
-  d: V.T(Nt.Fun.all_valid(F.Prog.whole(r, st, ps), F.Prog.whole(r, st, ps), ds))) -> {Nt.Program.is_valid(Rup.Source.program(Rup.Source{r, Sl.Blocks.sel(st), Raw.Parts.sel(ps)}), ds) == True{} : Bool}:
-  program.of(r, Sl.Blocks.sel(st), Raw.Parts.sel(ps), ds, a, b, c, d)
+  d: V.T(Nt.Fun.all_valid(F.Prog.whole(r, st, ps), F.Prog.whole(r, st, ps), ds))) -> {Nt.Program.is_valid(Rup.Source.program(~memory, Rup.Source{r, Sl.Blocks.sel(st), Raw.Parts.sel(ps)}), ds) == True{} : Bool}:
+  program.of(~memory, r, Sl.Blocks.sel(st), Raw.Parts.sel(ps), ds, a, b, c, d)
 
 def whole.all(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, h: V.T(Nt.Fun.all_valid(F.Prog.funs(y, st, ps), F.Prog.funs(y, st, ps), V.Depths()))) ->
   V.T(Nt.Fun.all_valid(F.Prog.whole(Rt.Runtime.funs.of(y), st, ps), F.Prog.whole(Rt.Runtime.funs.of(y), st, ps), V.Depths())):

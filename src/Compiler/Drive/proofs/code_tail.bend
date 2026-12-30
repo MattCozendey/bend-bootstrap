@@ -4,6 +4,7 @@
 # The frames that a block pushes, the values that it hands on, and where it jumps to.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -131,30 +132,30 @@ def end.if(p: Dr.Pushes, go: Bool, +s: Dr.St, +e: Dr.End, +x: R.Cx, +env: Fl.Val
 # that ends a block has one def that compares the two.
 
 # end the state s with e, when the frames fs wait: this is Dr.St.push with the fuel fu
-def push.ok(+fu: Nat, +u: Dr.Run, +fs0: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +fs: List<&2, Dr.Fr>, +e: Dr.End, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs0, t, o}, x, env, r, n),
+def push.ok(~limits: Cfg.Limits, +fu: Nat, +u: Dr.Run, +fs0: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +fs: List<&2, Dr.Fr>, +e: Dr.End, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs0, t, o}, x, env, r, n),
   +gs: List<&2, Cd.Frame>, a: St.Below(fs, x, r, gs), en: @q: {go == True{} : Bool} -> R.End.is(e, x, env, gs)) ->
-  R.Act.is(Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e), x, env):
-  end.if(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e, x, env, r, n, h, gs,
-    T.pushes.ok(t, x, env, r, St.tab.of(u, fs0, t, o, x, env, r, n, h), fu, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs, R.Cx.frames(x), gs, a), en)
+  R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, fu, t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e), x, env):
+  end.if(Dr.Frs.pushes(~limits, fu, t, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs), go, Dr.St{u, fs0, t, o}, e, x, env, r, n, h, gs,
+    T.pushes.ok(~limits, t, x, env, r, St.tab.of(u, fs0, t, o, x, env, r, n, h), fu, Dr.St.is_slow(Dr.St{u, fs0, t, o}), fs, R.Cx.frames(x), gs, a), en)
 
-def tail.got(g: Dr.Got, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +f: Dr.Fin, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n),
+def tail.got(~limits: Cfg.Limits, g: Dr.Got, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +f: Dr.Fin, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n),
   +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +xs: Cd.Val, k: T.Got.is(g, x, env, r, xs),
-  en: @+as: List<&2, Fl.Atom> -> @+i: Each(as, R.Cx.env(x), env, xs) -> @+w: R.True(Ks.Val.are_terms(xs)) -> @q: {go == True{} : Bool} -> R.End.is(Dr.Fin.end(f, as), x, env, gs)) -> R.Act.is(Dr.St.tail.got(g, Dr.St{u, fs, t, o}, go, f), x, env):
+  en: @+as: List<&2, Fl.Atom> -> @+i: Each(as, R.Cx.env(x), env, xs) -> @+w: R.True(Ks.Val.are_terms(xs)) -> @q: {go == True{} : Bool} -> R.End.is(Dr.Fin.end(f, as), x, env, gs)) -> R.Act.is(Dr.St.tail.got(~limits, g, Dr.St{u, fs, t, o}, go, f), x, env):
   match g:
     case Dr.Got.ok{+as}:
-      Ki.p2.use(Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>, R.True(Ks.Val.are_terms(xs)), R.Act.is(Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), x, env), k,
-        i => w => (%Equal.sym(Dr.Act, Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{u, fs, t, o}), fs), go, Dr.St{u, fs, t, o}, Dr.Fin.end(f, as)), Fu.tail.is(as, u, fs, t, o, go, f)) : R.Act.is(_, x, env);
-          push.ok(Dr.Abs.fuel(), u, fs, t, o, go, fs, Dr.Fin.end(f, as), x, env, r, n, h, gs, a, en(as, each.got(as, R.Cx.env(x), env, xs, i), w))))
+      Ki.p2.use(Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>, R.True(Ks.Val.are_terms(xs)), R.Act.is(Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), x, env), k,
+        i => w => (%Equal.sym(Dr.Act, Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), Dr.St.end(Dr.Frs.pushes(~limits, Dr.Abs.fuel(limits), t, Dr.St.is_slow(Dr.St{u, fs, t, o}), fs), go, Dr.St{u, fs, t, o}, Dr.Fin.end(f, as)), Fu.tail.is(~limits, as, u, fs, t, o, go, f)) : R.Act.is(_, x, env);
+          push.ok(~limits, Dr.Abs.fuel(limits), u, fs, t, o, go, fs, Dr.Fin.end(f, as), x, env, r, n, h, gs, a, en(as, each.got(as, R.Cx.env(x), env, xs, i), w))))
     case Dr.Got.miss{+i}:
       Ac.task.act(Dr.St{u, fs, t, o}, x, env, r, n, h, i, k)
     case Dr.Got.no{}:
       Unit{}
 
 # end the state s with f of the values xs of the symbols ss
-def tail.ok(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +ss: List<&2, Dr.Sym>, +f: Dr.Fin, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n),
+def tail.ok(~limits: Cfg.Limits, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +go: Bool, +ss: List<&2, Dr.Sym>, +f: Dr.Fin, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n),
   +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +xs: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs),
-  en: @+as: List<&2, Fl.Atom> -> @+i: Each(as, R.Cx.env(x), env, xs) -> @+w: R.True(Ks.Val.are_terms(xs)) -> @q: {go == True{} : Bool} -> R.End.is(Dr.Fin.end(f, as), x, env, gs)) -> R.Act.is(Dr.St.tail(Dr.St{u, fs, t, o}, go, ss, f), x, env):
-  tail.got(Dr.Tab.atoms(t, ss), u, fs, t, o, go, f, x, env, r, n, h, gs, a, xs, T.atoms.ok(t, x, env, r, St.tab.of(u, fs, t, o, x, env, r, n, h), ss, xs, d), en)
+  en: @+as: List<&2, Fl.Atom> -> @+i: Each(as, R.Cx.env(x), env, xs) -> @+w: R.True(Ks.Val.are_terms(xs)) -> @q: {go == True{} : Bool} -> R.End.is(Dr.Fin.end(f, as), x, env, gs)) -> R.Act.is(Dr.St.tail(~limits, Dr.St{u, fs, t, o}, go, ss, f), x, env):
+  tail.got(~limits, Dr.Tab.atoms(t, ss), u, fs, t, o, go, f, x, env, r, n, h, gs, a, xs, T.atoms.ok(t, x, env, r, St.tab.of(u, fs, t, o, x, env, r, n, h), ss, xs, d), en)
 
 # Jumps
 # -----

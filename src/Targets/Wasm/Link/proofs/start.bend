@@ -6,6 +6,7 @@
 # are the registers of the program, and its memory is empty.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -128,13 +129,13 @@ def and.is(a: Bool, b: Bool, f: @h: {a == True{} : Bool} -> {b == True{} : Bool}
     case False{}:
       {==}
 
-def allows(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +lim: Word(64n)) -> {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == Nat.is_le(Rt.Start.pages(), Nat.min(Word.to_nat(64n, lim), 65536n)) : Bool}:
+def allows(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +lim: Word(64n)) -> {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == Nat.is_le(Rt.Start.pages(~Tune.layout()), Nat.min(Word.to_nat(64n, lim), 65536n)) : Bool}:
   +q = Nat.min(Word.to_nat(64n, lim), 65536n)
-  %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, U32.from_nat(Rt.Start.pages())), lim)), Nat.is_le(Rt.Start.pages(), q), allows.of(U32.from_nat(Rt.Start.pages()), Rt.Start.pages(), lim, {==}, {==})) :
-    {Bool.and(_, Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))) == Nat.is_le(Rt.Start.pages(), q) : Bool}
+  %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, U32.from_nat(Rt.Start.pages(~Tune.layout()))), lim)), Nat.is_le(Rt.Start.pages(~Tune.layout()), q), allows.of(U32.from_nat(Rt.Start.pages(~Tune.layout())), Rt.Start.pages(~Tune.layout()), lim, {==}, {==})) :
+    {Bool.and(_, Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))) == Nat.is_le(Rt.Start.pages(~Tune.layout()), q) : Bool}
   %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim)), Nat.is_le(1n, q), allows.of(1, 1n, lim, {==}, {==})) :
-    {Bool.and(Nat.is_le(Rt.Start.pages(), q), _) == Nat.is_le(Rt.Start.pages(), q) : Bool}
-  and.is(Nat.is_le(Rt.Start.pages(), q), Nat.is_le(1n, q), h => K.le.trans(1n, Rt.Start.pages(), q, {==}, h))
+    {Bool.and(Nat.is_le(Rt.Start.pages(~Tune.layout()), q), _) == Nat.is_le(Rt.Start.pages(~Tune.layout()), q) : Bool}
+  and.is(Nat.is_le(Rt.Start.pages(~Tune.layout()), q), Nat.is_le(1n, q), h => K.le.trans(1n, Rt.Start.pages(~Tune.layout()), q, {==}, h))
 
 # The registers
 # -------------
@@ -167,7 +168,7 @@ def few(x: U32, h: {Few(x) == True{} : Bool}) -> {N.fits(20n, U32.to_nat(x)) == 
 # the numbers of a layout are few enough for addresses of 32 bits
 def Fits(y: Rt.Layout) -> Data:
   match y:
-    case Rt.Layout{start, +nursery, spare, slack, pages, _, _}:
+    case Rt.Layout{start, +nursery, spare, slack, pages, _, _, _}:
       K.P2(K.P2({Few(start) == True{} : Bool}, {Few(nursery) == True{} : Bool}), K.P2({Few(slack) == True{} : Bool},
         K.P2({Nat.is_le(U32.to_nat(spare), U32.to_nat(nursery)) == True{} : Bool}, {N.fits(16n, U32.to_nat(pages)) == True{} : Bool})))
 
@@ -224,23 +225,23 @@ def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +
 
 def regs(y: Rt.Layout, +n: Nu.Nums, h: Fits(y)) -> Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(y)), In.Gls.values(Mp.Regs(Md.Regs.start(y))), Nil{}, n):
   match y:
-    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp}:
+    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp, _}:
       (h1, h2) = h
       (a1, a2) = h1
       (a3, h3) = h2
       (a4, a5) = h3
       regs.of(start, nursery, spare, slack, pages, gr, inp, n, a1, a2, a3, a4, a5)
 
-def regs.main(+n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Rup.Start.regs(), In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n):
-  %Equal.sym(List<&2, Nt.Wd>, Rup.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), Ss.regs.main()) : Sa.Regs(Em.Hp.global{}, _, In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n)
-  regs(Rt.Layout.main(), n, (({==}, {==}), ({==}, ({==}, {==}))))
+def regs.main(+n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Rup.Start.regs(~Tune.layout()), In.Gls.values(Mp.Regs(Md.Regs.start(Tune.layout()))), Nil{}, n):
+  %Equal.sym(List<&2, Nt.Wd>, Rup.Start.regs(~Tune.layout()), Gc.Regs.words(Gc.Start.regs(Tune.layout())), Ss.regs.main(~Tune.layout())) : Sa.Regs(Em.Hp.global{}, _, In.Gls.values(Mp.Regs(Md.Regs.start(Tune.layout()))), Nil{}, n)
+  regs(Tune.layout(), n, (({==}, {==}), ({==}, ({==}, {==}))))
 
 # Bend compares the two lists here, and not the numbers of the program with them
-def globals(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {In.Mod.gs(Mp.Mod(w, gs, a, r, ns)) == Mp.Regs(Md.Regs.start(Rt.Layout.main())) : List<&2, List<&2, C.As>>}:
+def globals(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {In.Mod.gs(Mp.Mod(w, gs, a, r, ns)) == Mp.Regs(Md.Regs.start(Tune.layout())) : List<&2, List<&2, C.As>>}:
   {==}
 
-def regs.mod(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Rup.Start.regs(), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Nil{}, n):
-  %Equal.sym(List<&2, List<&2, C.As>>, In.Mod.gs(Mp.Mod(w, gs, a, r, ns)), Mp.Regs(Md.Regs.start(Rt.Layout.main())), globals(w, gs, a, r, ns)) : Sa.Regs(Em.Hp.global{}, Rup.Start.regs(), In.Gls.values(_), Nil{}, n)
+def regs.mod(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Rup.Start.regs(~Tune.layout()), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Nil{}, n):
+  %Equal.sym(List<&2, List<&2, C.As>>, In.Mod.gs(Mp.Mod(w, gs, a, r, ns)), Mp.Regs(Md.Regs.start(Tune.layout())), globals(w, gs, a, r, ns)) : Sa.Regs(Em.Hp.global{}, Rup.Start.regs(~Tune.layout()), In.Gls.values(_), Nil{}, n)
   regs.main(n)
 
 # The start
@@ -248,7 +249,7 @@ def regs.mod(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(
 
 # the state of the program before the first turn
 def State(max: Nat, oks: List<&2, Bool>) -> Nt.State:
-  Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}
+  Nt.State{Nil{}, Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), max, oks}
 
 # a memory where nothing was written
 def Blank(k: Nat) -> Word(Mm.Wasm.Bytes.bits(k)):
@@ -277,6 +278,6 @@ def zeros(k: Nat, +j: Nat, +n: Nu.Nums) -> Sa.Cells(k, j, Nil{}, Mm.Wasm.Bytes.z
       ((%Equal.sym(Word(64n), A.Mem.word(j, Mm.Wasm.Bytes.zero()), Blank(8n), blank(8n, Mw.addr(False{}, False{}, False{}, N.from(29n, j)))) : Re.Is(n, Nt.Flat.word(), H.hi(_), H.lo(_));
         (({==}, Unit{}), ({==}, {==})) : Re.Is(n, Nt.Flat.word(), H.hi(A.Mem.word(j, Mm.Wasm.Bytes.zero())), H.lo(A.Mem.word(j, Mm.Wasm.Bytes.zero())))), zeros(p, 1n+j, n))
 
-def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, +l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
+def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, +l: {Nat.is_le(Rt.Start.pages(~Tune.layout()), max) == True{} : Bool}) ->
   Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), In.Zero(), State(max, oks)):
-  (regs.mod(w, gs, a, r, ns, n), (Unit{}, ((K.le.of_zero(A.Pages.words(Rt.Start.pages())), ({==}, ({==}, (K.le.trans(1n, Rt.Start.pages(), max, {==}, l), zeros(A.Pages.words(max), 0n, n))))), (l, (em, {==})))))
+  (regs.mod(w, gs, a, r, ns, n), (Unit{}, ((K.le.of_zero(A.Pages.words(Rt.Start.pages(~Tune.layout()))), ({==}, ({==}, (K.le.trans(1n, Rt.Start.pages(~Tune.layout()), max, {==}, l), zeros(A.Pages.words(max), 0n, n))))), (l, (em, {==})))))

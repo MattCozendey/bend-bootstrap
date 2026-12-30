@@ -2,6 +2,7 @@
 # ===========================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
@@ -71,18 +72,18 @@ def cost.con(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, D
   W.add.swap(cost(rest, kd, r), W.cost(xs), w)
 
 # the frames of a template for the frames fs of the state, which stand for hs
-def frs.ok(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +tk: R.TabOk(t, x, env, r), +q: Maybe<&2, D.Rho()>, +w: Nat, +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, kf), hs),
-  +h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) -> FrsOut(Dr.Abs.frs(t, fs, mk, b), x, env, r, hole, q, kf, hs, Nat.add(cost(fs, R.Cx.defs(x), r), w)):
+def frs.ok(~limits: Cfg.Limits, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +tk: R.TabOk(t, x, env, r), +q: Maybe<&2, D.Rho()>, +w: Nat, +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, kf), hs),
+  +h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) -> FrsOut(Dr.Abs.frs(~limits, t, fs, mk, b), x, env, r, hole, q, kf, hs, Nat.add(cost(fs, R.Cx.defs(x), r), w)):
   match fs:
     case Nil{}:
       A.weak(b, p => A.Any(p), p => L.FramesAre(Some{kf}, hs), x, env, r, hole, q, w, w, W.le.refl(w), h, p => g => d)
     case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
-      cons.use(f, D.Syms.den(R.Cx.defs(x), r, vs), D.Frs.den(R.Cx.defs(x), r, rest, kf), z => FrsOut(Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), x, env, r, hole, q, kf, z, Nat.add(cost(Con{Dr.Fr{f, vs, mk0}, rest}, R.Cx.defs(x), r), w)), hs, d,
-        xs => js => +i => j => (%cost.con(f, vs, mk0, rest, R.Cx.defs(x), r, xs, w, i) : FrsOut(Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, js}, _);
-          %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : FrsOut(_, x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, js}, Nat.add(cost(rest, R.Cx.defs(x), r), Nat.add(W.cost(xs), w)));
-          frs.next(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2), f, mk, x, env, r, hole, q, Nat.add(W.cost(xs), w), Nat.add(cost(rest, R.Cx.defs(x), r), Nat.add(W.cost(xs), w)), kf, xs, js,
-            S.syms.ok(Dr.Abs.fuel(), t, False{}, vs, b, x, env, r, hole, tk, q, w, xs, i, h),
-            b2 => q2 => o => frs.ok(rest, t, Dr.Mark.some{}, b2, x, env, r, hole, tk, q2, Nat.add(W.cost(xs), w), kf, js, j, o))))
+      cons.use(f, D.Syms.den(R.Cx.defs(x), r, vs), D.Frs.den(R.Cx.defs(x), r, rest, kf), z => FrsOut(Dr.Abs.frs(~limits, t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), x, env, r, hole, q, kf, z, Nat.add(cost(Con{Dr.Fr{f, vs, mk0}, rest}, R.Cx.defs(x), r), w)), hs, d,
+        xs => js => +i => j => (%cost.con(f, vs, mk0, rest, R.Cx.defs(x), r, xs, w, i) : FrsOut(Dr.Abs.frs(~limits, t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, js}, _);
+          %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(~limits, t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(~limits, t, f, vs, mk0, rest, mk, b)) : FrsOut(_, x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, js}, Nat.add(cost(rest, R.Cx.defs(x), r), Nat.add(W.cost(xs), w)));
+          frs.next(Dr.Abs.syms(~limits, Dr.Abs.fuel(limits), t, False{}, vs, b), b2 => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, b2), f, mk, x, env, r, hole, q, Nat.add(W.cost(xs), w), Nat.add(cost(rest, R.Cx.defs(x), r), Nat.add(W.cost(xs), w)), kf, xs, js,
+            S.syms.ok(~limits, Dr.Abs.fuel(limits), t, False{}, vs, b, x, env, r, hole, tk, q, w, xs, i, h),
+            b2 => q2 => o => frs.ok(~limits, rest, t, Dr.Mark.some{}, b2, x, env, r, hole, tk, q2, Nat.add(W.cost(xs), w), kf, js, j, o))))
 
 # Words of frames
 # ---------------

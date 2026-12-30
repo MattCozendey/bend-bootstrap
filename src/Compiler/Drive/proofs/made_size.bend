@@ -5,6 +5,7 @@
 # as many as ts, and they are live.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Naive/impl.bend as Nv
@@ -81,20 +82,20 @@ def size.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +a: Fc.A
   %ha : {Size.ok(Fc.Def.args(Nv.Term.is_fun(v), v), _) == True{} : Bool}
   size.has(ds, k, v, p, b, Pr.has(ds, k, p, hp))
 
-def size.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) -> {Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}:
+def size.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) -> {Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}:
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no({Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g), h))
+      Df.info.no({Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, g), h))
     case Df.Found.def{+v, +b, _, g}:
-      +j = Df.info(ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +j = Df.info(~limits, ds, k, v)
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
       +hp = {Ar.prim.of(Pm.Prims.at(Bd.Defs.of(ds), k), ds, k, a, {==}, (%Equal.sym(Fc.Info, j, i, ij) : {Ar.Info.arith(_) == Some{a} : Maybe<&2, Fc.Arith>}; ha : {Ar.Info.arith(j) == Some{a} : Maybe<&2, Fc.Arith>})) : Ar.Prim.is(ds, k, a)}
       %ij : {Size.ok(Fc.Info.args(Some{_}), Some{a}) == True{} : Bool}
       size.of(ds, k, v, a, b, hp)
 
 # LEMMA: the arguments of an arithmetic def
-def size(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}:
-  size.found(ds, k, i, h, a, ha, Df.found(ds, k))
+def size(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}:
+  size.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k))
 
 # so there are two shapes
 def size.use(ds: List<&2, Bool>, ts: List<&2, Nt.Num>, -G: List<&2, Bool> -> List<&2, Nt.Num> -> Type, h: {Size.fits(ds, ts) == True{} : Bool}, one: @+t: Nt.Num -> G([False{}], [t]), two: @+t: Nt.Num -> @+u: Nt.Num -> G([False{}, False{}], [t, u])) -> G(ds, ts):

@@ -6,6 +6,7 @@
 # (Of).
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../shared/outcome.bend as Oc
 import ../../Model/impl.bend as Wm
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -32,7 +33,7 @@ def Funs(c: Rup.Source) -> List<&2, Nt.Fun>:
 def Of(-c: Rup.Source, -w: Bs()) -> Data:
   Sigma<&2, &2, Sl.Linked, l => K.P2(Sl.Good(l, Funs(c)), K.P2(Wo.Labs(Funs(c), Wo.Nums(l)), {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}))>
 
-def valid(c: Rup.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}) -> Fi.Valid(Funs(c), ds):
+def valid(c: Rup.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}) -> Fi.Valid(Funs(c), ds):
   match c:
     case Rup.Source{+rs, +ss, +ps}:
       +qs = {Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps} : List<&2, Nt.Part>}
@@ -49,7 +50,7 @@ def valid(c: Rup.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.
 # In the subset
 # -------------
 
-def session.inside(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
+def session.inside(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
   Su.Inside(Wm.Wasm.run_session(f, w, i, as, e)):
   (+m, p) = l
   (g, q) = p
@@ -58,6 +59,6 @@ def session.inside(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.
   Su.linked(m, Funs(c), ds, g, valid(c, ds, h), f, i, as, e)
 
 # a_session_is_in_the_subset
-def session(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
+def session(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
   {Wm.Wasm.run_session(f, w, i, as, e) != Oc.Outcome.unsupported{} : Oc.Outcome}:
   Su.inside(Wm.Wasm.run_session(f, w, i, as, e), session.inside(c, ds, w, h, l, f, i, as, e))

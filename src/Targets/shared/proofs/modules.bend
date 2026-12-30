@@ -5,6 +5,8 @@
 # Targets/Spirv/proofs/modules.bend.
 
 import Base
+import ../../../Compiler/shared.bend as Cfg
+import ../../../Compiler/Runtime/impl.bend as Rt
 import ../target.bend as T
 import ../outcome.bend as Oc
 import ../../../Session/impl.bend as Sn
@@ -60,14 +62,14 @@ def other(-X: Type, -o: Oc.Outcome, +u: Oc.Outcome, +tr: Sn.Session.Trace, +e0: 
 # Validity
 # --------
 
-def Valued(+c: Rup.Source) -> Type:
-  &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+def Valued(~memory: Rt.Layout, +c: Rup.Source) -> Type:
+  &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(~memory, c), ds) == True{} : Bool}
 
-def valued(-c: Rup.Source, h: &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}) -> Valued(c):
+def valued(~memory: Rt.Layout, -c: Rup.Source, h: &ds: List<&2, Nat> -> {Nt.Program.is_valid(Rup.Source.program(~memory, c), ds) == True{} : Bool}) -> Valued(~memory, c):
   h
 
-def valid(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}) -> Valued(Ss.Prog.source(p)):
-  valued(Ss.Prog.source(p), Ss.a_program_is_valid(p, ok))
+def valid(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}) -> Valued(~memory, Ss.Prog.source(~memory, ~limits, p)):
+  valued(~memory, Ss.Prog.source(~memory, ~limits, p), Ss.a_program_is_valid(~memory, ~limits, p, ok))
 
 # Programs that end at once
 # -------------------------

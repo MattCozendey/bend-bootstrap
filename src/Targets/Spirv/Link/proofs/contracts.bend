@@ -1,4 +1,5 @@
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../Model/impl.bend as Sv
@@ -32,7 +33,7 @@ import ./prog_ok.bend as Pk
 def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers) -> Data:
   +bs = Ls.Source.bodies(c)
   +n : Re.Nums = Re.Nums{ps, ls}
-  K.P2({Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
+  K.P2({Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
     K.P2(Li.Le(8n, top),
       K.P2({N.fits(24n, top) == True{} : Bool},
         K.P2(Pk.BodiesLocalsLe(bs, top),

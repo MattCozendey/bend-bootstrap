@@ -170,18 +170,18 @@ def word.valid(none: Bool, +y: Rt.Layout) -> V.T(Nt.Fun.all_valid([Status.fun(no
       {==}
 
 # LAW: the program is valid for any layout y whose sums have 32 bits
-def valid.of(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +none: Bool) -> {Nt.Program.is_valid(Rup.Source.program(Rup.Source{Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}}), V.Depths()) == True{} : Bool}:
+def valid.of(~memory: Rt.Layout, +y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +none: Bool) -> {Nt.Program.is_valid(Rup.Source.program(~memory, Rup.Source{Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}}), V.Depths()) == True{} : Bool}:
   +fs = Status.funs(y, none)
   +rs = List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Status.fun(none)])
   +as = List.append(&2, Nt.Fun, rs, Nil{})
-  A.program.of(Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}, V.Depths(), {==}, {==}, {==},
+  A.program.of(~memory, Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}, V.Depths(), {==}, {==}, {==},
     (%{{==} : {Nil{} == Nt.Parts.funs(Nil{}) : List<&2, Nt.Fun>}} : V.T(Nt.Fun.all_valid(List.append(&2, Nt.Fun, rs, _), List.append(&2, Nt.Fun, rs, _), V.Depths()));
      %K.heads.eq(Nt.Fun, fs, as, {==}) : V.T(Nt.Fun.all_valid(as, _, V.Depths()));
      U.all.app(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Status.fun(none)]), Nil{}, fs, U.all.app(Rt.Runtime.funs.of(y), [Status.fun(none)], fs, rt.valid(y, fits, none), word.valid(none, y)), {==})))
 
-def status.eq(+none: Bool) -> {Sp.Status.source(none) == Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Status.fun(none)], Nil{}} : Rup.Source}:
-  So.source.same(Sp.Status.source(none), Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Status.fun(none)], Nil{}}, (So.runtime.eq(), ({==}, {==})))
+def status.eq(~memory: Rt.Layout, +none: Bool) -> {Sp.Status.source(~memory, none) == Rup.Source{Rt.Runtime.funs.of(memory), [Status.fun(none)], Nil{}} : Rup.Source}:
+  So.source.same(Sp.Status.source(~memory, none), Rup.Source{Rt.Runtime.funs.of(memory), [Status.fun(none)], Nil{}}, (So.runtime.eq(~memory), ({==}, {==})))
 
-def Sp.a_status_is_valid(none):
-  (V.Depths(), (%Equal.sym(Rup.Source, Sp.Status.source(none), Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Status.fun(none)], Nil{}}, status.eq(none)) : {Nt.Program.is_valid(Rup.Source.program(_), V.Depths()) == True{} : Bool};
-    valid.of(Rt.Layout.main(), R.main.fits(), none) : {Nt.Program.is_valid(Rup.Source.program(Sp.Status.source(none)), V.Depths()) == True{} : Bool}))
+def Sp.a_status_is_valid(memory, none):
+  (V.Depths(), (%Equal.sym(Rup.Source, Sp.Status.source(~memory, none), Rup.Source{Rt.Runtime.funs.of(memory), [Status.fun(none)], Nil{}}, status.eq(~memory, none)) : {Nt.Program.is_valid(Rup.Source.program(~memory, _), V.Depths()) == True{} : Bool};
+    valid.of(~memory, memory, R.main.fits(~memory), none) : {Nt.Program.is_valid(Rup.Source.program(~memory, Sp.Status.source(~memory, none)), V.Depths()) == True{} : Bool}))

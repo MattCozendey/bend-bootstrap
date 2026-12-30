@@ -6,6 +6,7 @@
 # on these arguments, and it looked into none of them (few).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Tv
 import ../../../Eval/impl.bend as El
@@ -495,14 +496,14 @@ def few.if(t: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, 
     case False{}:
       K.ff(O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf), Equal.cong(List<&2, Bool>, Bool, z => is_con(z), Nil{}, Con{d, app(pr, Con{e, es})}, ha))
 
-def few.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
+def few.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
   +hw: {Nat.is_lt(len(pr), Info.few(i)) == True{} : Bool}, +xs: Cd.Val, +hx: Fits(Con{d, pr}, xs), +kf: List<&2, Cd.Frame>, f: Df.Found<ds, k>) -> O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf):
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no(O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g), h))
+      Df.info.no(O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, g), h))
     case Df.Found.def{+v, +b, _, g}:
-      +j = Df.info(ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +j = Df.info(~limits, ds, k, v)
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
       few.if(Nv.Term.is_fun(v), ds, k, v, d, pr, e, es, xs, kf, b, {==},
         (%Equal.sym(Fc.Info, j, i, ij) : {Info.flags(_) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>}; ha : {Info.flags(j) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>}),
         (%Equal.sym(Fc.Info, j, i, ij) : {Nat.is_lt(len(pr), Info.few(_)) == True{} : Bool}; hw : {Nat.is_lt(len(pr), Info.few(j)) == True{} : Bool}), hx)
@@ -510,6 +511,6 @@ def few.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D
 # FACT 1c: the call of the def k with the arguments xs, of the flags d and pr, gives k on
 # them, when there are at most as many as Build says, and k takes more: e says whether the
 # next one is dead
-def few(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
+def few(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
   +hw: {Nat.is_lt(len(pr), Info.few(i)) == True{} : Bool}, +xs: Cd.Val, +hx: Fits(Con{d, pr}, xs), +kf: List<&2, Cd.Frame>) -> O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf):
-  few.found(ds, k, i, h, d, pr, e, es, ha, hw, xs, hx, kf, Df.found(ds, k))
+  few.found(~limits, ds, k, i, h, d, pr, e, es, ha, hw, xs, hx, kf, Df.found(ds, k))

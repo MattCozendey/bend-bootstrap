@@ -53,9 +53,9 @@ def grants.of(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +a: Nat, +k: Nat, big:
     [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{178n}, L.V{5n}}, L.V{2n}}], (big, (few, (le, Unit{}))), {==}))
 
 # LAW: the collector has its memory
-def grants(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(Rt.Layout.main(), Bounds(w, r), max, Nil{}):
-  grants.of(Rt.Layout.main(), w, r, max, U32.to_nat(1050000), U32.to_nat(1051000), big,
-    L.snd(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), fixed.le())
+def grants(~memory: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(memory, Bounds(w, r), max, Nil{}):
+  grants.of(memory, w, r, max, U32.to_nat(1050000), U32.to_nat(1051000), big,
+    L.snd(Gc.Layout.fine(memory), Gc.Le(Gc.Need.fixed(memory), U32.to_nat(1050000)), Gc.layout(~memory)), fixed.le())
 
 def three(+a: Nat, +b: Nat, +c: Nat, h: Gc.Le(a, b)) -> Gc.Le(a, Nat.add(c, Nat.add(b, b))):
   L.lin([a, b, c], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (h, Unit{}), {==})

@@ -5,6 +5,7 @@
 # it. So a run whose oracle is the log of a run with fuel is the same run.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
@@ -175,14 +176,14 @@ def new.ok(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> 
     case Dr.Placed{+u, +w}:
       k(Dr.Plain.code(cx, u, t), Dr.World.plain(w, Some{u}))
 
-def jump.ok(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Chooser -> Dr.Driven, +n: Nat, +z: Nat, +lg: Choices(),
+def jump.ok(~limits: Cfg.Limits, w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Chooser -> Dr.Driven, +n: Nat, +z: Nat, +lg: Choices(),
   k: @+c: Fl.Code -> @+w1: Dr.World -> Drives(next(c, w1, With(n, z, lg)), lg, h => next(c, w1, h))) ->
-  Drives(Dr.Plain.jump(w, cx, t, c => w1 => next(c, w1, With(n, z, lg))), lg, h => Dr.Plain.jump(w, cx, t, c => w1 => next(c, w1, h))):
+  Drives(Dr.Plain.jump(~limits, w, cx, t, c => w1 => next(c, w1, With(n, z, lg))), lg, h => Dr.Plain.jump(~limits, w, cx, t, c => w1 => next(c, w1, h))):
   match w:
     case Dr.World{+u, +ms, +td, +a, Some{+p}}:
       k(Dr.Plain.code(cx, p, t), Dr.World{u, ms, td, a, Some{p}})
     case Dr.World{+u, +ms, +td, +a, None{}}:
-      new.ok(Dr.World.place(Dr.World{u, ms, td, a, None{}}, Dr.Tpl.plain(t)), cx, t, next, n, z, lg, k)
+      new.ok(Dr.World.place(~limits, Dr.World{u, ms, td, a, None{}}, Dr.Tpl.plain(t)), cx, t, next, n, z, lg, k)
 
 # The oracle
 # ----------
@@ -236,19 +237,19 @@ def shape.ok(r: Maybe<&2, Nat>, -ys: Nat -> Dr.Chooser -> Dr.Driven, -nz: Dr.Cho
     case None{}:
       n
 
-def hold.ok(r: Dr.Held, +p: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, +m: Nat, +z: Nat, +lg: Choices(), ih: @+r: Dr.Acted -> Drives(Dr.Drive.run(p, cx, t, r, With(m, z, lg)), lg, h => Dr.Drive.run(p, cx, t, r, h))) ->
-  Drives(Dr.Held.then(r, b => s => w => Dr.Driven.held(b, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), With(m, z, lg)))), lg, h => Dr.Held.then(r, b => s => w => Dr.Driven.held(b, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h)))):
+def hold.ok(~limits: Cfg.Limits, r: Dr.Held, +p: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, +m: Nat, +z: Nat, +lg: Choices(), ih: @+r: Dr.Acted -> Drives(Dr.Drive.run(~limits, p, cx, t, r, With(m, z, lg)), lg, h => Dr.Drive.run(~limits, p, cx, t, r, h))) ->
+  Drives(Dr.Held.then(r, b => s => w => Dr.Driven.held(b, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), With(m, z, lg)))), lg, h => Dr.Held.then(r, b => s => w => Dr.Driven.held(b, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), h)))):
   match r:
     case Dr.Held{+b, +s, +w}:
-      held.ok(b, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), lg, ih(Dr.World.next(cx, s, w)))
+      held.ok(b, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), With(m, z, lg)), h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), h), lg, ih(Dr.World.next(~limits, cx, s, w)))
 
 # FACT: a block that is made with fuel is made again from its log
-def run.ok(n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +m: Nat, +z: Nat, +lg: Choices()) -> Drives(Dr.Drive.run(n, cx, t, r, With(m, z, lg)), lg, h => Dr.Drive.run(n, cx, t, r, h)):
+def run.ok(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +m: Nat, +z: Nat, +lg: Choices()) -> Drives(Dr.Drive.run(~limits, n, cx, t, r, With(m, z, lg)), lg, h => Dr.Drive.run(~limits, n, cx, t, r, h)):
   match n r:
     case 0n Dr.Acted{Dr.Act.end{+ps, +e}, +w}:
-      coded.ok(Dr.End.code(e, ps, cx, w), m, z, lg)
+      coded.ok(Dr.End.code(~limits, e, ps, cx, w), m, z, lg)
     case 1n+p Dr.Acted{Dr.Act.end{+ps, +e}, +w}:
-      coded.ok(Dr.End.code(e, ps, cx, w), m, z, lg)
+      coded.ok(Dr.End.code(~limits, e, ps, cx, w), m, z, lg)
     case 0n Dr.Acted{Dr.Act.step{_}, +w}:
       stop(None{}, w, m, z, lg)
     case 0n Dr.Acted{Dr.Act.bind{_, _}, +w}:
@@ -274,27 +275,27 @@ def run.ok(n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +m: Nat, +z: Nat, +lg: 
     case 1n+p Dr.Acted{Dr.Act.fail{}, +w}:
       stop(None{}, w, m, z, lg)
     case 1n+(+p) Dr.Acted{Dr.Act.step{+s}, +w}:
-      run.ok(p, cx, t, Dr.World.next(cx, s, w), m, z, lg)
+      run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), m, z, lg)
     case 1n+(+p) Dr.Acted{Dr.Act.bind{+b, +s}, +w}:
-      bind.ok(b, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), lg, run.ok(p, cx, t, Dr.World.next(cx, s, w), m, z, lg))
+      bind.ok(b, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), With(m, z, lg)), h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), h), lg, run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), m, z, lg))
     case 1n+(+p) Dr.Acted{Dr.Act.hold{+f, +as, +i, +nd, +s}, +w}:
-      hold.ok(Dr.Placed.held(Dr.World.place(w, f), cx, f, as, i, nd, s), p, cx, t, m, z, lg, +r1 => run.ok(p, cx, t, r1, m, z, lg))
+      hold.ok(~limits, Dr.Placed.held(Dr.World.place(~limits, w, f), cx, f, as, i, nd, s), p, cx, t, m, z, lg, +r1 => run.ok(~limits, p, cx, t, r1, m, z, lg))
     case 1n+(+p) Dr.Acted{Dr.Act.guard{+u, +a, +s}, +w}:
-      jump.ok(w, cx, t, c => w2 => h => Dr.Driven.guard(u, a, c, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w2), h)), m, z, lg,
-        +c => +w2 => guard.ok(u, a, c, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w2), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w2), h), lg, run.ok(p, cx, t, Dr.World.next(cx, s, w2), m, z, lg)))
+      jump.ok(~limits, w, cx, t, c => w2 => h => Dr.Driven.guard(u, a, c, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w2), h)), m, z, lg,
+        +c => +w2 => guard.ok(u, a, c, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w2), With(m, z, lg)), h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w2), h), lg, run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w2), m, z, lg)))
     case 1n+(+p) Dr.Acted{Dr.Act.ask{+y, +k, +yes, +no}, +w}:
-      ask.ok(k, y, yes, no, s => h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), m, z, lg, +s => +m1 => +z1 => +l1 => run.ok(p, cx, t, Dr.World.next(cx, s, w), m1, z1, l1))
+      ask.ok(k, y, yes, no, s => h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), h), m, z, lg, +s => +m1 => +z1 => +l1 => run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), m1, z1, l1))
     case 1n+(+p) Dr.Acted{Dr.Act.memo{+s}, +w}:
-      run.ok(p, cx, t, Dr.World.recall(s, w), m, z, lg)
+      run.ok(~limits, p, cx, t, Dr.World.recall(~limits, s, w), m, z, lg)
     case 1n+(+p) Dr.Acted{Dr.Act.fork{+f, +s, +mm}, +w}:
-      fork.ok(f, Fl.Code.stuck{}, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2), lg, run.ok(p, cx, t, Dr.World.next(cx, s, w), m, z, lg),
-        +w2 => +m1 => +z1 => +l1 => run.ok(p, cx, t, Dr.World.next(cx, mm, w2), m1, z1, l1))
+      fork.ok(f, Fl.Code.stuck{}, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), With(m, z, lg)), h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, mm, w2), h2), lg, run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, s, w), m, z, lg),
+        +w2 => +m1 => +z1 => +l1 => run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, mm, w2), m1, z1, l1))
     case 1n+(+p) Dr.Acted{Dr.Act.shape{+a, +k, +x, +y, +v, +s, +mm, +g}, +w}:
-      shape.ok(Dr.Drive.guess(U32.to_nat(400), cx, Dr.St.act(cx, Dr.St.opened(s, y, v, k))), r => h => Dr.Plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2))), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, g, w), h), m, z, lg,
-        +r => jump.ok(w, cx, t, o => w1 => h => Dr.Driven.fork(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2)), m, z, lg,
-          +o => +w1 => fork.ok(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), With(m, z, lg)), h => Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, mm, w2), h2), lg, run.ok(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), m, z, lg),
-            +w2 => +m1 => +z1 => +l1 => run.ok(p, cx, t, Dr.World.next(cx, mm, w2), m1, z1, l1))),
-        run.ok(p, cx, t, Dr.World.next(cx, g, w), m, z, lg))
+      shape.ok(Dr.Drive.guess(~limits, U32.to_nat(400), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, v, k))), r => h => Dr.Plain.jump(~limits, w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, mm, w2), h2))), h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, g, w), h), m, z, lg,
+        +r => jump.ok(~limits, w, cx, t, o => w1 => h => Dr.Driven.fork(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, mm, w2), h2)), m, z, lg,
+          +o => +w1 => fork.ok(Dr.Fork.arm{a, k, r}, o, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), With(m, z, lg)), h => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, mm, w2), h2), lg, run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, v, r), w1), m, z, lg),
+            +w2 => +m1 => +z1 => +l1 => run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, mm, w2), m1, z1, l1))),
+        run.ok(~limits, p, cx, t, Dr.World.next(~limits, cx, g, w), m, z, lg))
 
 # Blocks
 # ------
@@ -306,13 +307,13 @@ def Builds(-r: Dr.Blocks, -lg: Choices(), -g: Dr.Chooser -> Dr.Blocks) -> Type:
 def halt(+bs: Maybe<&2, List<&2, Fl.Block>>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Blocks{bs, w, With(m, z, lg)}, lg, h => Dr.Blocks{bs, w, h}):
   quiet(Maybe<&2, List<&2, Fl.Block>>, Dr.Blocks, b0 => w0 => h => Dr.Blocks{b0, w0, h}, bs, w, m, z, lg)
 
-def drive.of.ok(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Drives(Dr.Tpl.drive.of(s, cx, t, w, With(m, z, lg)), lg, h => Dr.Tpl.drive.of(s, cx, t, w, h)):
+def drive.of.ok(~limits: Cfg.Limits, s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Drives(Dr.Tpl.drive.of(~limits, s, cx, t, w, With(m, z, lg)), lg, h => Dr.Tpl.drive.of(~limits, s, cx, t, w, h)):
   match s:
     case Some{+s0}:
-      same(Maybe<&2, Fl.Code>, Dr.Driven, c => w1 => h => Dr.Driven{c, w1, h}, Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), With(m, z, lg)), Dr.Tpl.drive.of(Some{s0}, cx, t, w, With(m, z, lg)), lg,
-        h => Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), h => Dr.Tpl.drive.of(Some{s0}, cx, t, w, h),
-        Fr.drive.of(s0, cx, t, w, With(m, z, lg)), h => Fr.drive.of(s0, cx, t, w, h),
-        run.ok(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), m, z, lg))
+      same(Maybe<&2, Fl.Code>, Dr.Driven, c => w1 => h => Dr.Driven{c, w1, h}, Dr.Drive.run(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), With(m, z, lg)), Dr.Tpl.drive.of(~limits, Some{s0}, cx, t, w, With(m, z, lg)), lg,
+        h => Dr.Drive.run(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), h), h => Dr.Tpl.drive.of(~limits, Some{s0}, cx, t, w, h),
+        Fr.drive.of(~limits, s0, cx, t, w, With(m, z, lg)), h => Fr.drive.of(~limits, s0, cx, t, w, h),
+        run.ok(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), m, z, lg))
     case None{}:
       stop(None{}, w, m, z, lg)
 
@@ -324,17 +325,17 @@ def block.at(c: Maybe<&2, Fl.Code>, +t: Dr.Tpl, +f: Nt.Fn, +bs: List<&2, Fl.Bloc
     case None{}:
       halt(None{}, w, m, z, lg)
 
-def tpl.ok(+t: Dr.Tpl, +cx: Dr.Ctx, +f: Nt.Fn, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices(), -next: List<&2, Fl.Block> -> Dr.World -> Dr.Chooser -> Dr.Blocks, k: @+bs: List<&2, Fl.Block> -> @+w: Dr.World -> @+m: Nat -> @+z: Nat -> @+l: Choices() -> Builds(next(bs, w, With(m, z, l)), l, h => next(bs, w, h))) ->
-  Builds(Dr.Tpl.run(t, cx, f, bs, w, With(m, z, lg), next), lg, h => Dr.Tpl.run(t, cx, f, bs, w, h, next)):
-  seq(Maybe<&2, Fl.Code>, Dr.Driven, c => w => h => Dr.Driven{c, w, h}, Maybe<&2, List<&2, Fl.Block>>, Dr.Blocks, b => w => h => Dr.Blocks{b, w, h}, r => Dr.Driven.block(r, c => Dr.Tpl.block(t, f, c), bs, next), Dr.Tpl.drive(t, cx, w, With(m, z, lg)), h => Dr.Tpl.drive(t, cx, w, h), lg,
-    drive.of.ok(Dr.Tpl.start(t, cx), cx, t, w, m, z, lg), +c => +w1 => +m1 => +z1 => +l1 => block.at(c, t, f, bs, next, w1, m1, z1, l1, +bs2 => k(bs2, w1, m1, z1, l1)))
+def tpl.ok(~limits: Cfg.Limits, +t: Dr.Tpl, +cx: Dr.Ctx, +f: Nt.Fn, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices(), -next: List<&2, Fl.Block> -> Dr.World -> Dr.Chooser -> Dr.Blocks, k: @+bs: List<&2, Fl.Block> -> @+w: Dr.World -> @+m: Nat -> @+z: Nat -> @+l: Choices() -> Builds(next(bs, w, With(m, z, l)), l, h => next(bs, w, h))) ->
+  Builds(Dr.Tpl.run(~limits, t, cx, f, bs, w, With(m, z, lg), next), lg, h => Dr.Tpl.run(~limits, t, cx, f, bs, w, h, next)):
+  seq(Maybe<&2, Fl.Code>, Dr.Driven, c => w => h => Dr.Driven{c, w, h}, Maybe<&2, List<&2, Fl.Block>>, Dr.Blocks, b => w => h => Dr.Blocks{b, w, h}, r => Dr.Driven.block(r, c => Dr.Tpl.block(t, f, c), bs, next), Dr.Tpl.drive(~limits, t, cx, w, With(m, z, lg)), h => Dr.Tpl.drive(~limits, t, cx, w, h), lg,
+    drive.of.ok(~limits, Dr.Tpl.start(~limits, t, cx), cx, t, w, m, z, lg), +c => +w1 => +m1 => +z1 => +l1 => block.at(c, t, f, bs, next, w1, m1, z1, l1, +bs2 => k(bs2, w1, m1, z1, l1)))
 
-def todos.ok(td: List<&2, Dr.Todo>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Todos.run(td, cx, bs, w, With(m, z, lg)), lg, h => Dr.Todos.run(td, cx, bs, w, h)):
+def todos.ok(~limits: Cfg.Limits, td: List<&2, Dr.Todo>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Todos.run(~limits, td, cx, bs, w, With(m, z, lg)), lg, h => Dr.Todos.run(~limits, td, cx, bs, w, h)):
   match td:
     case Nil{}:
       halt(Some{bs}, w, m, z, lg)
     case Con{Dr.Todo{+u, +t}, +rest}:
-      tpl.ok(t, cx, Dr.Ctx.fn(cx, u), bs, w, m, z, lg, bs2 => w2 => h2 => Dr.Todos.run(rest, cx, bs2, w2, h2), +bs2 => +w2 => +m2 => +z2 => +l2 => todos.ok(rest, cx, bs2, w2, m2, z2, l2))
+      tpl.ok(~limits, t, cx, Dr.Ctx.fn(cx, u), bs, w, m, z, lg, bs2 => w2 => h2 => Dr.Todos.run(~limits, rest, cx, bs2, w2, h2), +bs2 => +w2 => +m2 => +z2 => +l2 => todos.ok(~limits, rest, cx, bs2, w2, m2, z2, l2))
 
 # r: some blocks, and what follows them
 def and.build(-post: Dr.Blocks -> Dr.Blocks, -r: Dr.Blocks, -g: Dr.Chooser -> Dr.Blocks, +lg: Choices(), f: Builds(r, lg, g),
@@ -349,7 +350,7 @@ def more.ok(b: Bool, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +l
     case False{}:
       halt(Some{bs}, w, m, z, lg)
 
-def rounds.at(n: Nat, +cx: Dr.Ctx, +u: Nat, b: Maybe<&2, List<&2, Fl.Block>>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Rounds.run(n, cx, u, Dr.Blocks{b, w, With(m, z, lg)}), lg, h => Dr.Rounds.run(n, cx, u, Dr.Blocks{b, w, h})):
+def rounds.at(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +u: Nat, b: Maybe<&2, List<&2, Fl.Block>>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Rounds.run(~limits, n, cx, u, Dr.Blocks{b, w, With(m, z, lg)}), lg, h => Dr.Rounds.run(~limits, n, cx, u, Dr.Blocks{b, w, h})):
   match n b:
     case 0n Some{_}:
       halt(None{}, w, m, z, lg)
@@ -358,12 +359,12 @@ def rounds.at(n: Nat, +cx: Dr.Ctx, +u: Nat, b: Maybe<&2, List<&2, Fl.Block>>, +w
     case 1n+p None{}:
       halt(None{}, w, m, z, lg)
     case 1n+(+p) Some{+bs}:
-      more.ok(Nat.is_lt(u, Dr.World.count(w)), bs, w, m, z, lg, bs2 => w2 => h2 => Dr.Rounds.run(p, cx, Dr.World.count(w2), Dr.Todos.run(Dr.Todos.new(w2, u), cx, bs2, w2, h2)),
-        and.build(r => Dr.Rounds.run(p, cx, Dr.World.count(w), r), Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, With(m, z, lg)), h => Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), lg, todos.ok(Dr.Todos.new(w, u), cx, bs, w, m, z, lg),
-          +b1 => +w1 => +m1 => +z1 => +l1 => rounds.at(p, cx, Dr.World.count(w), b1, w1, m1, z1, l1)))
+      more.ok(Nat.is_lt(u, Dr.World.count(w)), bs, w, m, z, lg, bs2 => w2 => h2 => Dr.Rounds.run(~limits, p, cx, Dr.World.count(w2), Dr.Todos.run(~limits, Dr.Todos.new(w2, u), cx, bs2, w2, h2)),
+        and.build(r => Dr.Rounds.run(~limits, p, cx, Dr.World.count(w), r), Dr.Todos.run(~limits, Dr.Todos.new(w, u), cx, bs, w, With(m, z, lg)), h => Dr.Todos.run(~limits, Dr.Todos.new(w, u), cx, bs, w, h), lg, todos.ok(~limits, Dr.Todos.new(w, u), cx, bs, w, m, z, lg),
+          +b1 => +w1 => +m1 => +z1 => +l1 => rounds.at(~limits, p, cx, Dr.World.count(w), b1, w1, m1, z1, l1)))
 
-def rounds.ok(+n: Nat, +cx: Dr.Ctx, +u: Nat, -r: Dr.Blocks, -g: Dr.Chooser -> Dr.Blocks, +lg: Choices(), f: Builds(r, lg, g)) -> Builds(Dr.Rounds.run(n, cx, u, r), lg, h => Dr.Rounds.run(n, cx, u, g(h))):
-  and.build(b => Dr.Rounds.run(n, cx, u, b), r, g, lg, f, +b1 => +w1 => +m1 => +z1 => +l1 => rounds.at(n, cx, u, b1, w1, m1, z1, l1))
+def rounds.ok(~limits: Cfg.Limits, +n: Nat, +cx: Dr.Ctx, +u: Nat, -r: Dr.Blocks, -g: Dr.Chooser -> Dr.Blocks, +lg: Choices(), f: Builds(r, lg, g)) -> Builds(Dr.Rounds.run(~limits, n, cx, u, r), lg, h => Dr.Rounds.run(~limits, n, cx, u, g(h))):
+  and.build(b => Dr.Rounds.run(~limits, n, cx, u, b), r, g, lg, f, +b1 => +w1 => +m1 => +z1 => +l1 => rounds.at(~limits, n, cx, u, b1, w1, m1, z1, l1))
 
 # The first blocks
 # ----------------
@@ -373,21 +374,21 @@ def arith.ok(r: Dr.Placed, +ts: List<&2, Nt.Num>, +d: Fc.Does, +cx: Dr.Ctx, +n: 
     case Dr.Placed{+u, +w}:
       halt(Some{[Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, n, Dr.Guards.code(ts, 0n, Fl.Code.jump{Dr.Ctx.fn(cx, u), Dr.Levels.of(n, 0n)}, Dr.Does.code(d, n))}]}, w, m, z, lg)
 
-def first.ok(+t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Tpl.first(t, cx, w, With(m, z, lg)), lg, h => Dr.Tpl.first(t, cx, w, h)):
-  tpl.ok(t, cx, Dr.Ctx.fn(cx, 0n), Nil{}, w, m, z, lg, bs => w2 => h2 => Dr.Blocks{Some{bs}, w2, h2}, +bs => +w2 => +m2 => +z2 => +l2 => halt(Some{bs}, w2, m2, z2, l2))
+def first.ok(~limits: Cfg.Limits, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Tpl.first(~limits, t, cx, w, With(m, z, lg)), lg, h => Dr.Tpl.first(~limits, t, cx, w, h)):
+  tpl.ok(~limits, t, cx, Dr.Ctx.fn(cx, 0n), Nil{}, w, m, z, lg, bs => w2 => h2 => Dr.Blocks{Some{bs}, w2, h2}, +bs => +w2 => +m2 => +z2 => +l2 => halt(Some{bs}, w2, m2, z2, l2))
 
-def worker.ok(i: Fc.Info, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Worker.run(i, t, cx, w, With(m, z, lg)), lg, h => Dr.Worker.run(i, t, cx, w, h)):
+def worker.ok(~limits: Cfg.Limits, i: Fc.Info, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Worker.run(~limits, i, t, cx, w, With(m, z, lg)), lg, h => Dr.Worker.run(~limits, i, t, cx, w, h)):
   match i:
     case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +d}}, _}:
-      arith.ok(Dr.World.place(w, t), ts, d, cx, Dr.Tpl.count(t), m, z, lg)
+      arith.ok(Dr.World.place(~limits, w, t), ts, d, cx, Dr.Tpl.count(t), m, z, lg)
     case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}, _}:
-      first.ok(t, cx, w, m, z, lg)
+      first.ok(~limits, t, cx, w, m, z, lg)
     case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}, _}:
-      first.ok(t, cx, w, m, z, lg)
+      first.ok(~limits, t, cx, w, m, z, lg)
     case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}, _}:
-      first.ok(t, cx, w, m, z, lg)
+      first.ok(~limits, t, cx, w, m, z, lg)
     case Fc.Info{_, _, _, None{}, _}:
-      first.ok(t, cx, w, m, z, lg)
+      first.ok(~limits, t, cx, w, m, z, lg)
 
 # the first block of a loop
 def loop.block.ok(r: Dr.Placed, +u: Nat, +ks: Dr.Kinds(), +cx: Dr.Ctx, +n: Nat, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.block(r, u, ks, cx, n, With(m, z, lg)), lg, h => Dr.Loop.block(r, u, ks, cx, n, h)):
@@ -395,21 +396,21 @@ def loop.block.ok(r: Dr.Placed, +u: Nat, +ks: Dr.Kinds(), +cx: Dr.Ctx, +n: Nat, 
     case Dr.Placed{+v, +w}:
       halt(Some{[Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, n, Dr.Kinds.code(ks, 0n, Fl.Code.jump{Dr.Ctx.fn(cx, v), Dr.Levels.of(n, 0n)}, Fl.Code.jump{Dr.Ctx.fn(cx, u), Dr.Levels.of(n, 0n)})}]}, w, m, z, lg)
 
-def loop.placed.ok(r: Dr.Placed, +t: Dr.Tpl, +ks: Dr.Kinds(), +cx: Dr.Ctx, +n: Nat, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.placed(r, t, ks, cx, n, With(m, z, lg)), lg, h => Dr.Loop.placed(r, t, ks, cx, n, h)):
+def loop.placed.ok(~limits: Cfg.Limits, r: Dr.Placed, +t: Dr.Tpl, +ks: Dr.Kinds(), +cx: Dr.Ctx, +n: Nat, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.placed(~limits, r, t, ks, cx, n, With(m, z, lg)), lg, h => Dr.Loop.placed(~limits, r, t, ks, cx, n, h)):
   match r:
     case Dr.Placed{+u, +w}:
-      loop.block.ok(Dr.World.place(w, t), u, ks, cx, n, m, z, lg)
+      loop.block.ok(Dr.World.place(~limits, w, t), u, ks, cx, n, m, z, lg)
 
-def loop.ok(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ks: Dr.Kinds(), +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.first(k, ds, ks, cx, w, With(m, z, lg)), lg, h => Dr.Loop.first(k, ds, ks, cx, w, h)):
-  loop.placed.ok(Dr.World.place(w, Dr.Loop.tpl(k, ds, ks)), Dr.Loop.plain(k, ds), ks, cx, List.length(&2, Bool, ds), m, z, lg)
+def loop.ok(~limits: Cfg.Limits, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ks: Dr.Kinds(), +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.first(~limits, k, ds, ks, cx, w, With(m, z, lg)), lg, h => Dr.Loop.first(~limits, k, ds, ks, cx, w, h)):
+  loop.placed.ok(~limits, Dr.World.place(~limits, w, Dr.Loop.tpl(k, ds, ks)), Dr.Loop.plain(k, ds), ks, cx, List.length(&2, Bool, ds), m, z, lg)
 
-def vals.ok(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) ->
-  Builds(Dr.Vals.run(ds, i, k, all, cx, bs, w, With(m, z, lg)), lg, h => Dr.Vals.run(ds, i, k, all, cx, bs, w, h)):
+def vals.ok(~limits: Cfg.Limits, ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) ->
+  Builds(Dr.Vals.run(~limits, ds, i, k, all, cx, bs, w, With(m, z, lg)), lg, h => Dr.Vals.run(~limits, ds, i, k, all, cx, bs, w, h)):
   match ds:
     case Nil{}:
       halt(None{}, w, m, z, lg)
     case Con{+d, Nil{}}:
       halt(Some{Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(True{}, k, i, Nil{})}, bs}}, w, m, z, lg)
     case Con{+d, Con{+e, +rest}}:
-      tpl.ok(Dr.Def.part(k, d, i, all), cx, Dr.Ctx.fn(cx, i), bs, w, m, z, lg, bs2 => w2 => h2 => Dr.Vals.run(Con{e, rest}, 1n+i, k, all, cx, bs2, w2, h2),
-        +bs2 => +w2 => +m2 => +z2 => +l2 => vals.ok(Con{e, rest}, 1n+i, k, all, cx, bs2, w2, m2, z2, l2))
+      tpl.ok(~limits, Dr.Def.part(k, d, i, all), cx, Dr.Ctx.fn(cx, i), bs, w, m, z, lg, bs2 => w2 => h2 => Dr.Vals.run(~limits, Con{e, rest}, 1n+i, k, all, cx, bs2, w2, h2),
+        +bs2 => +w2 => +m2 => +z2 => +l2 => vals.ok(~limits, Con{e, rest}, 1n+i, k, all, cx, bs2, w2, m2, z2, l2))

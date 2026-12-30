@@ -4,6 +4,7 @@
 # open and more take a list apart, which the optimizer always knows. cut and stuck.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -30,9 +31,9 @@ def open.of(p: Dr.Sym, +a: Cd.Atom, +c2: Cd.Code, +x: R.Cx, +e: List<&2, Dr.Sym>
     case Dr.Sym.imm{_}:
       Unit{}
 
-def code.open(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Sp.at(Cd.Code.open{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.open{a, c2}, e, fs, t, o, cx, x, env):
-  Sp.one.use(Cd.Code.open{a, c2}, a, xs => gs => v => Cd.Step.open(v, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.open{a, c2}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
+def code.open(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+  +h: R.StOk(Sp.at(Cd.Code.open{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.open{a, c2}, e, fs, t, o, cx, x, env):
+  Sp.one.use(Cd.Code.open{a, c2}, a, xs => gs => v => Cd.Step.open(v, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.open{a, c2}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
     xs => gs => v => p => b => k0 => d => s => k => open.of(Dr.Atom.sym(e, a), a, c2, x, e, fs, t, o, env, r, n, h, xs, gs, v, p, b, s, k))
 
 def more.of(p: Dr.Sym, +a: Cd.Atom, +c1: Cd.Code, +c2: Cd.Code, +x: R.Cx, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
@@ -73,24 +74,24 @@ def more.of(p: Dr.Sym, +a: Cd.Atom, +c1: Cd.Code, +c2: Cd.Code, +x: R.Cx, +e: Li
     case Dr.Sym.imm{Fl.Val.con{_, _}}:
       Unit{}
 
-def code.more(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c1: Cd.Code, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Sp.at(Cd.Code.more{a, c1, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.more{a, c1, c2}, e, fs, t, o, cx, x, env):
-  Sp.one.use(Cd.Code.more{a, c1, c2}, a, xs => gs => v => Cd.Step.more(v, c1, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.more{a, c1, c2}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
+def code.more(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c1: Cd.Code, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+  +h: R.StOk(Sp.at(Cd.Code.more{a, c1, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.more{a, c1, c2}, e, fs, t, o, cx, x, env):
+  Sp.one.use(Cd.Code.more{a, c1, c2}, a, xs => gs => v => Cd.Step.more(v, c1, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.more{a, c1, c2}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
     xs => gs => v => p => b => k0 => d => s => k => more.of(Dr.Atom.sym(e, a), a, c1, c2, x, e, fs, t, o, env, r, n, h, xs, gs, v, p, b, s, k))
 
-def cut.if(sh: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.St.cut(sh, s), x, env):
+def cut.if(~limits: Cfg.Limits, sh: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.St.cut(~limits, sh, s), x, env):
   match sh:
     case True{}:
-      Ac.memo.ok(s, x, env, h)
+      Ac.memo.ok(~limits, s, x, env, h)
     case False{}:
       h
 
-def code.cut(+x: R.Cx, +cx: Dr.Ctx, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Sp.at(Cd.Code.cut{as, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.cut{as, c2}, e, fs, t, o, cx, x, env):
-  Sp.many.use(Cd.Code.cut{as, c2}, as, xs => gs => vs => Cd.Step.next{Cd.State{c2, vs, gs}}, e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.cut{as, c2}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => vs => p => b => k0 => d => s => k => cut.if(Dr.Mode.is_shared(o), Dr.St.go(Sp.at(Cd.Code.cut{as, c2}, e, fs, t, o), c2, Dr.Atom.syms(e, as), t), x, env,
+def code.cut(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+  +h: R.StOk(Sp.at(Cd.Code.cut{as, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.cut{as, c2}, e, fs, t, o, cx, x, env):
+  Sp.many.use(Cd.Code.cut{as, c2}, as, xs => gs => vs => Cd.Step.next{Cd.State{c2, vs, gs}}, e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.cut{as, c2}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
+    xs => gs => vs => p => b => k0 => d => s => k => cut.if(~limits, Dr.Mode.is_shared(o), Dr.St.go(Sp.at(Cd.Code.cut{as, c2}, e, fs, t, o), c2, Dr.Atom.syms(e, as), t), x, env,
       St.go.same(Cd.Code.cut{as, c2}, e, fs, t, o, x, env, r, n, h, c2, Dr.Atom.syms(e, as), gs, p, vs, s, k)))
 
-def code.stuck(+x: R.Cx, +cx: Dr.Ctx, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Sp.at(Cd.Code.stuck{}, e, fs, t, o), x, env, r, n)) ->
-  A.Code.right(Cd.Code.stuck{}, e, fs, t, o, cx, x, env):
-  Sp.step.use(Cd.Code.stuck{}, e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.stuck{}, e, fs, t, o, cx, x, env), h, xs => gs => p => b => k0 => k => Ac.stuck.act(x, env, 1n+n, k))
+def code.stuck(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Sp.at(Cd.Code.stuck{}, e, fs, t, o), x, env, r, n)) ->
+  A.Code.right(~limits, Cd.Code.stuck{}, e, fs, t, o, cx, x, env):
+  Sp.step.use(Cd.Code.stuck{}, e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.stuck{}, e, fs, t, o, cx, x, env), h, xs => gs => p => b => k0 => k => Ac.stuck.act(x, env, 1n+n, k))

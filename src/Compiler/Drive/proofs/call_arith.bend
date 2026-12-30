@@ -6,6 +6,7 @@
 # that the optimizer computes, to any frames (arith).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Book/impl.bend as Bk
@@ -337,27 +338,27 @@ def live.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +a: Fc.A
   (+p, +hp, +ha) = h
   live.has(ds, k, v, p, b, ns => all.live(p, ns, a, ha), Pr.has(ds, k, p, hp))
 
-def arith.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) ->
+def arith.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) ->
   K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}):
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no(K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g), h))
+      Df.info.no(K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, g), h))
     case Df.Found.def{+v, +b, _, g}:
-      +j = Df.info(ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +j = Df.info(~limits, ds, k, v)
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
       +hp = {prim.of(Pm.Prims.at(Bd.Defs.of(ds), k), ds, k, a, {==}, (%Equal.sym(Fc.Info, j, i, ij) : {Info.arith(_) == Some{a} : Maybe<&2, Fc.Arith>}; ha : {Info.arith(j) == Some{a} : Maybe<&2, Fc.Arith>})) : Prim.is(ds, k, a)}
       %ij : K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{_})) == True{} : Bool})
       (hp, live.of(ds, k, v, a, b, hp))
 
 # FACT 1d: Build says that the def k is the arithmetic a. On numbers xs of the kinds that a
 # asks for, K's call of k gives the value that the optimizer computes
-def arith(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}, +kf: List<&2, Cd.Frame>) -> Ok(ds, k, kf, a, xs):
-  ok.of(ds, k, kf, a, xs, hx, K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k))))
+def arith(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}, +kf: List<&2, Cd.Frame>) -> Ok(ds, k, kf, a, xs):
+  ok.of(ds, k, kf, a, xs, hx, K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k))))
 
 # the primitive that a def with the arithmetic a is
-def arith.prim(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> Prim.is(ds, k, a):
-  K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k)))
+def arith.prim(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> Prim.is(ds, k, a):
+  K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k)))
 
 # FACT 1d: and all its arguments are live
-def arith.live(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {live(Fc.Info.args(Some{i})) == True{} : Bool}:
-  K.p2.snd(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k)))
+def arith.live(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {live(Fc.Info.args(Some{i})) == True{} : Bool}:
+  K.p2.snd(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k)))

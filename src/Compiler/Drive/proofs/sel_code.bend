@@ -6,6 +6,7 @@
 # of the two ends that the same test chooses.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
@@ -226,7 +227,7 @@ def pick.way(c: Bool, -r: D.Rho(), +i: Nat, +j: List<&2, Word(8n)>, +k: List<&2,
     case False{}:
       (Unit{}, (%Equal.sym(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, Ki.some.inj(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, d)) : R.Is(D.Rho.at(r, i), _); g))
 
-def kn.of(c: Bool, +cx: Dr.Ctx, -E: D.Env, kn: @+k: List<&2, Word(8n)> -> R.Name.known(cx, E, k)) -> Sigma<&1, &1, Ar.Kn(c, cx, E), _ => Ar.Kn(Bool.not(c), cx, E)>:
+def kn.of(~limits: Cfg.Limits, c: Bool, +cx: Dr.Ctx, -E: D.Env, kn: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, E, k)) -> Sigma<&1, &1, Ar.Kn(~limits, c, cx, E), _ => Ar.Kn(~limits, Bool.not(c), cx, E)>:
   match c:
     case True{}:
       (kn, Unit{})
@@ -246,24 +247,24 @@ def ways.ok(p1: Maybe<&2, Dr.Sym>, p2: Maybe<&2, Dr.Sym>, +c0: Cd.Code, +e: List
     case None{} _:
       Unit{}
 
-def pair.ok(+c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+def pair.ok(~limits: Cfg.Limits, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
   +cx: Dr.Ctx, +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +c: Bool, +d1: R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a)), +d2: R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b)), +er: {Nt.Rel.run(q, a, b) == Some{c} : Maybe<&2, Bool>}, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step},
-  ks: Sigma<&1, &1, Ar.Kn(c, cx, R.Cx.env(x)), _ => Ar.Kn(Bool.not(c), cx, R.Cx.env(x))>, ws: R.P2(Ar.Way(c, r, i, j), Ar.Way(Bool.not(c), r, i, k))) ->
-  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
+  ks: Sigma<&1, &1, Ar.Kn(~limits, c, cx, R.Cx.env(x)), _ => Ar.Kn(~limits, Bool.not(c), cx, R.Cx.env(x))>, ws: R.P2(Ar.Way(c, r, i, j), Ar.Way(Bool.not(c), r, i, k))) ->
+  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Dr.Arm.steps(limits), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(limits), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
   (kn1, kn2) = ks
   (+w1, +w2) = ws
   +he = Pl.Spot.env(c0, e, fs, t, o, x, env, r, n, xs, gs, sp)
-  ways.ok(Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, k), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, a, b, c, d1, d2, er, k0,
-    y => q1 => Ar.arm.ok(Dr.Arm.steps(), c0, c, cx, R.Cx.env(x), kn1, e, i, j, r, xs, gs, he, w1, y, q1),
-    y => q1 => Ar.arm.ok(Dr.Arm.steps(), c0, Bool.not(c), cx, R.Cx.env(x), kn2, e, i, k, r, xs, gs, he, w2, y, q1))
+  ways.ok(Dr.Arm.end(Dr.Arm.steps(limits), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(limits), c0, cx, e, i, k), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, a, b, c, d1, d2, er, k0,
+    y => q1 => Ar.arm.ok(~limits, Dr.Arm.steps(limits), c0, c, cx, R.Cx.env(x), kn1, e, i, j, r, xs, gs, he, w1, y, q1),
+    y => q1 => Ar.arm.ok(~limits, Dr.Arm.steps(limits), c0, Bool.not(c), cx, R.Cx.env(x), kn2, e, i, k, r, xs, gs, he, w2, y, q1))
 
-def pick.ok(+c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v),
+def pick.ok(~limits: Cfg.Limits, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v),
   kw: R.Known(Dr.Node.pick{q, s1, s2, Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}}}, R.Cx.env(x), env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) ->
-  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
+  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Dr.Arm.steps(limits), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(limits), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
   (_, kc) = hc
   (+a, (+b, (+c, (+d1, (+d2, (+er, (+dv, _))))))) = kw
-  pair.ok(c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, i, q, s1, s2, a, b, c, d1, d2, er, j, k, k0, kn.of(c, cx, R.Cx.env(x), kc), pick.way(c, r, i, j, k, R.Cx.defs(x), v, g, dv))
+  pair.ok(~limits, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, i, q, s1, s2, a, b, c, d1, d2, er, j, k, k0, kn.of(~limits, c, cx, R.Cx.env(x), kc), pick.way(c, r, i, j, k, R.Cx.defs(x), v, g, dv))
 
 def unit.of(s: Dr.Sym, -k: List<&2, Word(8n)>, e: {Dr.Sym.unit_of(s) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}) -> {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}:
   match s e:
@@ -280,33 +281,33 @@ def unit.of(s: Dr.Sym, -k: List<&2, Word(8n)>, e: {Dr.Sym.unit_of(s) == Some{k} 
     case Dr.Sym.con{+a, +b} e0:
       Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.con{a, b} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e0)
 
-def units.ok(m1: Maybe<&2, List<&2, Word(8n)>>, m2: Maybe<&2, List<&2, Word(8n)>>, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, e1: {Dr.Sym.unit_of(u1) == m1 : Maybe<&2, List<&2, Word(8n)>>}, e2: {Dr.Sym.unit_of(u2) == m2 : Maybe<&2, List<&2, Word(8n)>>},
+def units.ok(~limits: Cfg.Limits, m1: Maybe<&2, List<&2, Word(8n)>>, m2: Maybe<&2, List<&2, Word(8n)>>, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, e1: {Dr.Sym.unit_of(u1) == m1 : Maybe<&2, List<&2, Word(8n)>>}, e2: {Dr.Sym.unit_of(u2) == m2 : Maybe<&2, List<&2, Word(8n)>>},
   +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), kw: R.Known(Dr.Node.pick{q, s1, s2, u1, u2}, R.Cx.env(x), env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) ->
-  A.Maybe.right(Dr.Sel.ways(m1, m2, cx, Sp.at(c0, e, fs, t, o), c0, e, i, q, s1, s2), x, env):
+  A.Maybe.right(Dr.Sel.ways(~limits, m1, m2, cx, Sp.at(c0, e, fs, t, o), c0, e, i, q, s1, s2), x, env):
   match m1 m2:
     case Some{+j} Some{+k}:
-      pick.ok(c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, j, k, v, g,
+      pick.ok(~limits, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, j, k, v, g,
         (%unit.of(u1, j, e1) : R.Known(Dr.Node.pick{q, s1, s2, _, Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}}}, R.Cx.env(x), env, r, v); (%unit.of(u2, k, e2) : R.Known(Dr.Node.pick{q, s1, s2, u1, _}, R.Cx.env(x), env, r, v); kw)), k0)
     case Some{_} None{}: Unit{}
     case None{} _: Unit{}
 
-def select.pick(+i: Nat, +at: Maybe<&2, Fl.Atom>, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{q, s1, s2, u1, u2}, so, up}}, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{q, s1, s2, u1, u2}, so, up}}, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
+def select.pick(~limits: Cfg.Limits, +i: Nat, +at: Maybe<&2, Fl.Atom>, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{q, s1, s2, u1, u2}, so, up}}, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(~limits, Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{q, s1, s2, u1, u2}, so, up}}, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
   (_, (g, (_, (_, (kw, _))))) = hl
-  units.ok(Dr.Sym.unit_of(u1), Dr.Sym.unit_of(u2), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, u1, u2, {==}, {==}, v, g, kw, k0)
+  units.ok(~limits, Dr.Sym.unit_of(u1), Dr.Sym.unit_of(u2), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, u1, u2, {==}, {==}, v, g, kw, k0)
 
 # LAW: a case of one of two constants, whose ways end with numbers of one kind or with
 # constants, is one of these two
-def select.ok(l: Dr.Look, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(l, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(l, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
+def select.ok(~limits: Cfg.Limits, l: Dr.Look, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(l, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(~limits, l, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
   match l hl:
     case Dr.Look.imm{_} _: Unit{}
     case Dr.Look.con{_, _} _: Unit{}
     case Dr.Look.nam{+i, Dr.Ent{+at, nd, +so, +up}} hl0:
       Dv.node.at.f(15n, Maybe<&2, Dr.Act>, nd,
-        u => Dr.St.select(Dr.Look.nam{i, Dr.Ent{at, u, so, up}}, cx, Sp.at(c0, e, fs, t, o), c0, e),
+        u => Dr.St.select(~limits, Dr.Look.nam{i, Dr.Ent{at, u, so, up}}, cx, Sp.at(c0, e, fs, t, o), c0, e),
         _ => None{},
-        u => m => R.Ctx.fits(cx, R.Cx.env(x)) -> T.Look.is(Dr.Look.nam{i, Dr.Ent{at, u, so, up}}, s, x, env, r, v) -> A.Maybe.right(m, x, env),
+        u => m => R.Ctx.fits(~limits, cx, R.Cx.env(x)) -> T.Look.is(Dr.Look.nam{i, Dr.Ent{at, u, so, up}}, s, x, env, r, v) -> A.Maybe.right(m, x, env),
         _ => _ => _ => Unit{}, {==},
-        +q => +s1 => +s2 => +u1 => +u2 => hc0 => hl1 => select.pick(i, at, q, s1, s2, u1, u2, so, up, s, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc0, v, hl1, k0))(hc, hl0)
+        +q => +s1 => +s2 => +u1 => +u2 => hc0 => hl1 => select.pick(~limits, i, at, q, s1, s2, u1, u2, so, up, s, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc0, v, hl1, k0))(hc, hl0)

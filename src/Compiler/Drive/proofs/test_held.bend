@@ -6,6 +6,7 @@
 # constructor.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Code/proofs/view.bend as Cv
@@ -254,8 +255,8 @@ def kept.big(+e0: List<&2, Dr.Sym>, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val,
   (all, ((n, Ru.held.more(x, n, 4n, 4n, all, w)),
     Ki.le.trans(Wo.one(v), sum(xs), all, holds.le(48n, t, e0, i, x, env, r, h, v, q, xs, e, d), Ki.le.trans(sum(xs), Wo.all(xs), all, sum.all(xs), Li.le.add(Wo.all(xs), Sp.Frames.words(gs))))))
 
-def holds.big(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +v: Cd.Val, +q: R.Is(D.Rho.at(r, i), v),
-  k: R.True(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i))) -> R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)):
+def holds.big(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +v: Cd.Val, +q: R.Is(D.Rho.at(r, i), v),
+  k: R.True(Dr.St.holds(~limits, Dr.St{Dr.Run.code{c, e}, fs, t, o}, i))) -> R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)):
   match o:
     case Dr.Mode{+tk, +sh, +no, +sl, True{}, +go, Some{+e0}}:
       St.ok.use(Dr.Run.code{c, e}, fs, t, Dr.Mode{tk, sh, no, sl, True{}, go, Some{e0}}, x, env, r, n, R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)), h,
