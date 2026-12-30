@@ -64,15 +64,15 @@ def at.in(e: Fl.Val, i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok
 
 def snoc.in(e: Fl.Val, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(e, bk, ps), +g: Ok(x, bk, ps)) -> Ok(Fl.Val.snoc(e, x), bk, ps):
   Vf.val.con.rec(~Fl.Val, ~Fl.Val, ~(x0 => u => Fl.Val.snoc(u, x0)), ~(x0 => _ => Fl.Val.con{x0, Fl.Val.nil{}}), ~(x0 => u => r => @+b0: Nm.Trie<Bk.Def> -> @+p0: List<&2, Fs.Part> -> Ok(u, b0, p0) -> @+g0: Ok(x0, b0, p0) -> Ok(r, b0, p0)),
-    ~(x0 => _ => b0 => p0 => _ => g0 => K.and.i(H.Val.in(x0, b0, p0), True{}, g0, {==})),
-    ~(x0 => a => b => ih => b0 => p0 => h0 => g0 => and.in(H.Val.in(a, b0, p0), H.Val.in(b, b0, p0), H.Val.in(Fl.Val.snoc(b, x0), b0, p0), h0, k => ih(b0, p0, k, g0))),
-    ~(_ => {==}), x, e)(bk, ps, h, g)
+    ~(+x0 => +_ => +b0 => +p0 => _ => +g0 => K.and.i(H.Val.in(x0, b0, p0), True{}, g0, {==})),
+    ~(+x0 => +a => +b => ih => +b0 => +p0 => h0 => +g0 => and.in(H.Val.in(a, b0, p0), H.Val.in(b, b0, p0), H.Val.in(Fl.Val.snoc(b, x0), b0, p0), h0, k => ih(b0, p0, k, g0))),
+    ~(+_ => {==}), x, e)(bk, ps, h, g)
 
 def append.in(e: Fl.Val, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(e, bk, ps), +g: Ok(vs, bk, ps)) -> Ok(Fl.Val.append(e, vs), bk, ps):
   Vf.val.con.rec(~Fl.Val, ~Fl.Val, ~(v0 => u => Fl.Val.append(u, v0)), ~(v0 => _ => v0), ~(v0 => u => r => @+b0: Nm.Trie<Bk.Def> -> @+p0: List<&2, Fs.Part> -> Ok(u, b0, p0) -> @+g0: Ok(v0, b0, p0) -> Ok(r, b0, p0)),
-    ~(_ => _ => _ => _ => _ => g0 => g0),
-    ~(v0 => a => b => ih => b0 => p0 => h0 => g0 => and.in(H.Val.in(a, b0, p0), H.Val.in(b, b0, p0), H.Val.in(Fl.Val.append(b, v0), b0, p0), h0, k => ih(b0, p0, k, g0))),
-    ~(_ => {==}), vs, e)(bk, ps, h, g)
+    ~(+_ => +_ => +_ => +_ => _ => +g0 => g0),
+    ~(+v0 => +a => +b => ih => +b0 => +p0 => h0 => +g0 => and.in(H.Val.in(a, b0, p0), H.Val.in(b, b0, p0), H.Val.in(Fl.Val.append(b, v0), b0, p0), h0, k => ih(b0, p0, k, g0))),
+    ~(+_ => {==}), vs, e)(bk, ps, h, g)
 
 # Constructors
 # ------------
@@ -114,9 +114,9 @@ def view.in(v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk
 
 def chain.in(vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Val.chain(vs), bk, ps):
   Vf.val.con.rec(~Unit, ~Fl.Val, ~(_ => u => Fl.Val.chain(u)), ~(_ => _ => Fl.Val.lab{Pg.Program.name.unit()}), ~(_ => u => r => @+b0: Nm.Trie<Bk.Def> -> @+p0: List<&2, Fs.Part> -> Ok(u, b0, p0) -> Ok(r, b0, p0)),
-    ~(_ => _ => _ => _ => _ => {==}),
-    ~(_ => a => b => ih => b0 => p0 => h0 => and.in(H.Val.in(a, b0, p0), H.Val.in(b, b0, p0), H.Val.in(Fl.Val.chain(b), b0, p0), h0, k => ih(b0, p0, k))),
-    ~(_ => {==}), Unit{}, vs)(bk, ps, h)
+    ~(+_ => +_ => +_ => +_ => _ => {==}),
+    ~(+_ => +a => +b => ih => +b0 => +p0 => h0 => and.in(H.Val.in(a, b0, p0), H.Val.in(b, b0, p0), H.Val.in(Fl.Val.chain(b), b0, p0), h0, k => ih(b0, p0, k))),
+    ~(+_ => {==}), Unit{}, vs)(bk, ps, h)
 
 def two.of(m: Maybe<&2, Fl.View>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(View.in(m, bk, ps))) -> R.True(Two.in(Fl.View.two(m), bk, ps)):
   match m:
