@@ -1,0 +1,77 @@
+; The first round grows memory. Each later invocation writes one distinct word.
+; The first invocation ends the program on the default round after the list.
+OpCapability Shader
+OpCapability VulkanMemoryModel
+OpMemoryModel Logical Vulkan
+OpEntryPoint GLCompute %main "main" %id %ctl %mem
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %id BuiltIn GlobalInvocationId
+OpDecorate %arr ArrayStride 4
+OpDecorate %buf Block
+OpMemberDecorate %buf 0 Offset 0
+OpDecorate %ctl DescriptorSet 0
+OpDecorate %ctl Binding 0
+OpDecorate %mem DescriptorSet 0
+OpDecorate %mem Binding 1
+%void = OpTypeVoid
+%bool = OpTypeBool
+%u = OpTypeInt 32 0
+%v3 = OpTypeVector %u 3
+%arr = OpTypeRuntimeArray %u
+%buf = OpTypeStruct %arr
+%pv3 = OpTypePointer Input %v3
+%pb = OpTypePointer StorageBuffer %buf
+%pu = OpTypePointer StorageBuffer %u
+%fn = OpTypeFunction %void
+%0 = OpConstant %u 0
+%1 = OpConstant %u 1
+%2 = OpConstant %u 2
+%3 = OpConstant %u 3
+%4 = OpConstant %u 4
+%size = OpConstant %u 40
+%id = OpVariable %pv3 Input
+%ctl = OpVariable %pb StorageBuffer
+%mem = OpVariable %pb StorageBuffer
+%main = OpFunction %void None %fn
+%top = OpLabel
+%g = OpLoad %v3 %id
+%n = OpCompositeExtract %u %g 0
+%pt = OpAccessChain %pu %ctl %0 %2
+%t = OpLoad %u %pt NonPrivatePointer
+%first = OpIEqual %bool %t %1
+%zero = OpIEqual %bool %n %0
+%last = OpIEqual %bool %t %0
+%p0 = OpAccessChain %pu %ctl %0 %0
+%p3 = OpAccessChain %pu %ctl %0 %3
+%p4 = OpAccessChain %pu %ctl %0 %4
+OpSelectionMerge %end None
+OpBranchConditional %first %grow %mark
+%grow = OpLabel
+OpSelectionMerge %grown None
+OpBranchConditional %zero %ask %grown
+%ask = OpLabel
+OpStore %p0 %4 NonPrivatePointer
+OpStore %p3 %1 NonPrivatePointer
+OpStore %p4 %1 NonPrivatePointer
+OpBranch %grown
+%grown = OpLabel
+OpBranch %end
+%mark = OpLabel
+%i = OpIAdd %u %t %t
+%j = OpIAdd %u %i %n
+%word = OpAccessChain %pu %mem %0 %j
+%v = OpIAdd %u %j %1
+OpStore %word %v NonPrivatePointer
+%stop = OpLogicalAnd %bool %zero %last
+OpSelectionMerge %marked None
+OpBranchConditional %stop %halt %marked
+%halt = OpLabel
+OpStore %p0 %2 NonPrivatePointer
+OpStore %p3 %0 NonPrivatePointer
+OpStore %p4 %size NonPrivatePointer
+OpBranch %marked
+%marked = OpLabel
+OpBranch %end
+%end = OpLabel
+OpReturn
+OpFunctionEnd

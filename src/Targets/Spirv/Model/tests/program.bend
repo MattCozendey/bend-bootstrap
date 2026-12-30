@@ -8,7 +8,7 @@ import ../impl.bend as Sv
 #
 # The input, in bytes: how many groups less 1; a byte that is not 0 for a random order of the lanes; whether the driver gives a
 # page more than the program needs, or refuses: 0, 1 or 2; how many words the program has, in 4 bytes, the lowest first; the
-# program; its input. The program gets no response.
+# program; its input. The program gets no response. Values 3 and 4 in the third byte select alternating widths.
 #
 # The output: a byte for how it ends, in the order of Oc.Outcome, then the output or the last request.
 
@@ -64,9 +64,19 @@ def Grows.of(n: U32) -> List<&2, Maybe<&2, Nat>>:
     case _:
       Nil{}
 
+def Rounds.of(n: U32) -> List<&2, Sv.Spirv.Round>:
+  match n:
+    case 3:
+      [Sv.Spirv.Round{1n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}, Sv.Spirv.Round{2n, Word.zero(16n)}, Sv.Spirv.Round{3n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}, Sv.Spirv.Round{4n, Word.zero(16n)}]
+    case 4:
+      [Sv.Spirv.Round{1n, Word.zero(16n)}, Sv.Spirv.Round{2n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}, Sv.Spirv.Round{3n, Word.zero(16n)}, Sv.Spirv.Round{4n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}]
+    case _:
+      Nil{}
+
 def Program.run(+rest: List<&2, Word(8n)>, groups: Word(8n), seed: Word(8n), grows: Word(8n), +n: Nat) -> List<&2, Word(8n)>:
+  +selector : U32 = U32{Sd.Word.pad(8n, 24n, grows)}
   Outcome.show(Sv.Spirv.run(U32.to_nat(100000000), List.take(&2, Word(8n), rest, n), List.drop(&2, Word(8n), rest, n), Nil{},
-    Sv.Spirv.Driver{Sd.Word.pad(16n, 48n, Word.not(16n, Word.zero(16n))), Grows.of(U32{Sd.Word.pad(8n, 24n, grows)}), True{}, Nil{}, Sd.Word.pad(8n, 8n, groups),
+    Sv.Spirv.Driver{Sd.Word.pad(16n, 48n, Word.not(16n, Word.zero(16n))), Grows.of(selector), True{}, Rounds.of(selector), Sd.Word.pad(8n, 8n, groups),
       Order.new(U32{Sd.Word.pad(8n, 24n, seed)})}))
 
 def main(i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

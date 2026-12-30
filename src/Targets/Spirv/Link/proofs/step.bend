@@ -47,7 +47,7 @@ def replies(r: Streams) -> Md.Bytes():
   match r:
     case Streams{_, _, qs}: qs
 
-def Rest(ts: List<&2, Nat>, +io: Streams) -> Md.Rest:
+def Rest(ts: List<&2, Sv.Spirv.Round>, +io: Streams) -> Md.Rest:
   Md.Rest{ts, grants(io), inputs(io), replies(io)}
 
 def At(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, -io: Streams) -> Data:
@@ -69,7 +69,7 @@ def Advance(+two: U32, +pc: U32, +sp: Nat, +top: Nat, +bank: Bool, +acc: U32, +m
 
 def WokeCalm(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   -io: Streams, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws => Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Nat>, ts =>
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws => Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Sv.Spirv.Round>, ts =>
     K.P2(L.Le(k, 1n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), Aw.Up(Md.Steps(k, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Rest(ts, io)))))>>>>>>
 
 def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Reads(m5, 0, 1, 0), r4: Ov.Reads(m5, 3, 4, two)) ->
@@ -89,7 +89,7 @@ def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Re
   (g7, (r0_7, (r1_7, r4_7)))
 
 def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +ts: List<&2, Nat>, +io: Streams, +most: U32, +a: U32, +n: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Streams, +most: U32, +a: U32, +n: U32,
   +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
   +m5: Mm.Buffers, e: {Md.Step(c, most) == Md.Serve(0, m5, a, n, Rest(ts, io), most) : Md.Cfg},
   k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
@@ -98,7 +98,7 @@ def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp:
   +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l))
   +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l, {==}, one)
   +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l, {==}), r4)
-  (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts),
+  (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts),
     ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l, Ov.ready(m5, t, g5)),
       (calm.ready(m5, t, two, g5, one5, r4_5),
        (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), e,
@@ -106,7 +106,7 @@ def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp:
         Na.bits.le(t)))))))))))
 
 def wake.idle.in(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +ts: List<&2, Nat>, +io: Streams, +most: U32, +a: U32, +n: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Streams, +most: U32, +a: U32, +n: U32,
   +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
   h: Ac.Served(c, m, pc, fp, alt, sp, acc, Rest(ts, io), most, 0, a, n)) ->
   WokeCalm(c, m, pc, fp, alt, sp, two, acc, io, most):
@@ -116,7 +116,7 @@ def wake.idle.in(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp:
   wake.idle.of(c, m, pc, fp, alt, sp, two, acc, ts, io, most, a, n, g, nz, one, r4, m5, e, k, l)
 
 def wake.idle(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +left: U32, +b: Nat, +ts: List<&2, Nat>, +io: Streams, +most: U32,
+  +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Streams, +most: U32,
   +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
   l: Lv.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Rest(ts, io)),
   h3: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)>, h4: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)>) ->
@@ -127,7 +127,7 @@ def wake.idle(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
     Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, Rest(ts, io), most, 0, a, n, g, l, st, i, j))
 
 def wake.calm.of(up: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +left: U32, +b: Nat, +ts: List<&2, Nat>, +io: Streams, +most: U32,
+  +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Streams, +most: U32,
   +g: Lo.Big(m), +st: Ov.Reads(m, 0, 0, 0), +one: Ov.Reads(m, 0, 1, 0), +r4: Ov.Reads(m, 3, 4, two), nz: Ov.Yes(U32.is_ne(fp, 0)),
   l: Lv.Live(c, T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Rest(ts, io)),
   h: Bool.pick(Data, up, L.Le(1n+U32.to_nat(left), b), Unit)) ->

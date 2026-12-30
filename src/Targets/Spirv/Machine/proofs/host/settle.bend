@@ -171,15 +171,14 @@ def pick.still(p: Bool, +x: Mm.Buffers, +y: Maybe<&2, Mm.Buffers>) ->
 # LAW
 def put(+bs: Mm.Buffers, +a: U32, +n: U32, +xs: List<&2, Word(8n)>) -> {Sv.Spirv.put(Mm.Buffers.settle(bs), a, n, xs) == Still(Sv.Spirv.put(bs, a, n, xs)) : Maybe<&2, Mm.Buffers>}:
   +k = U32.from_nat(List.length(&2, Word(8n), xs))
-  +m = U32.and(U32.add(k, 3), 4294967292)
   +cs = Sv.Spirv.with_control(bs, 4, k)
   %Equal.sym(Mm.Buffers, Sv.Spirv.with_control(Mm.Buffers.settle(bs), 4, k), Mm.Buffers.settle(cs), with_control(bs, 4, k)) :
-    {Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{_}, Put(_, a, m, xs, Mm.Buffers.at(_, 1))) == Still(Sv.Spirv.put(bs, a, n, xs)) : Maybe<&2, Mm.Buffers>}
+    {Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{_}, Put(_, a, k, xs, Mm.Buffers.at(_, 1))) == Still(Sv.Spirv.put(bs, a, n, xs)) : Maybe<&2, Mm.Buffers>}
   %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Mm.Buffers.settle(cs), 1), Al.Settled(Mm.Buffers.at(cs, 1)), Al.settle.at(cs, 1)) :
-    {Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{Mm.Buffers.settle(cs)}, Put(Mm.Buffers.settle(cs), a, m, xs, _)) == Still(Sv.Spirv.put(bs, a, n, xs)) : Maybe<&2, Mm.Buffers>}
-  %Equal.sym(Maybe<&2, Mm.Buffers>, Put(Mm.Buffers.settle(cs), a, m, xs, Al.Settled(Mm.Buffers.at(cs, 1))), Still(Put(cs, a, m, xs, Mm.Buffers.at(cs, 1))), put.of(Mm.Buffers.at(cs, 1), cs, a, m, xs)) :
+    {Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{Mm.Buffers.settle(cs)}, Put(Mm.Buffers.settle(cs), a, k, xs, _)) == Still(Sv.Spirv.put(bs, a, n, xs)) : Maybe<&2, Mm.Buffers>}
+  %Equal.sym(Maybe<&2, Mm.Buffers>, Put(Mm.Buffers.settle(cs), a, k, xs, Al.Settled(Mm.Buffers.at(cs, 1))), Still(Put(cs, a, k, xs, Mm.Buffers.at(cs, 1))), put.of(Mm.Buffers.at(cs, 1), cs, a, k, xs)) :
     {Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{Mm.Buffers.settle(cs)}, _) == Still(Sv.Spirv.put(bs, a, n, xs)) : Maybe<&2, Mm.Buffers>}
-  pick.still(U32.is_lt(n, k), cs, Put(cs, a, m, xs, Mm.Buffers.at(cs, 1)))
+  pick.still(U32.is_lt(n, k), cs, Put(cs, a, k, xs, Mm.Buffers.at(cs, 1)))
 
 # Pages
 # -----

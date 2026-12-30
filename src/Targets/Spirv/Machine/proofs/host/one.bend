@@ -145,11 +145,11 @@ def done(+words: Nat, +g: U32, +n: Nat, +bs: Mm.Buffers, +order: List<&2, Nat>, 
 # --------------
 
 # from x on, the host comes to the end of the dispatch within k steps, and the buffers are t but for the marks
-def Served(+k: Nat, +h: Sv.Spirv.Host, +c: Ln.Code, +t: Mm.Buffers, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes()) -> Type:
+def Served(+k: Nat, +h: Sv.Spirv.Host, +c: Ln.Code, +t: Mm.Buffers, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes()) -> Type:
   Sigma<&2, &1, Nat, u => Sigma<&2, &1, Mm.Buffers, ds => Sigma<&2, &1, K.P2(L.Le(u, k), L.End(ds, t)), _ =>
     @+f: Nat -> {Sv.Spirv.go(Nat.add(u, f), x, h) == Sv.Spirv.go(f, Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Nil{}, ds}, c, List.drop(&2, Nat, order, u), ts, gs, xs, qs}}, h) : Oc.Outcome}>>>
 
-def served(+k: Nat, +h: Sv.Spirv.Host, +c: Ln.Code, +t: Mm.Buffers, +r: Ds.Run, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), d: Od.Done(k, c, t, r, order)) ->
+def served(+k: Nat, +h: Sv.Spirv.Host, +c: Ln.Code, +t: Mm.Buffers, +r: Ds.Run, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), d: Od.Done(k, c, t, r, order)) ->
   Served(k, h, c, t, Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, ts, gs, xs, qs}}, order, ts, gs, xs, qs):
   match d:
     case (+u, (+ds, (p, g))):
@@ -168,39 +168,39 @@ def ready(+ds: Mm.Buffers, +n: Nat) -> {M.Ready(Mm.Buffers.settle(ds), n) == Mm.
   Se.with_control(a, 2, U32.from_nat(n))
 
 # control names the only module, of w words
-def opens(+m: Sx.Module, +c: Ln.Code, +w: Nat, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), +one: {Sv.Spirv.control(ds, 1) == 0 : U32},
+def opens(+m: Sx.Module, +c: Ln.Code, +w: Nat, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), +one: {Sv.Spirv.control(ds, 1) == 0 : U32},
   +size: {Sx.Module.words(m) == w : Nat}) ->
   {Sv.Spirv.dispatch(Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, ds, order, ts, gs, xs, qs)
-    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.new(m, c, D.Groups(g), Nat.mul(1n+Sv.Spirv.turn(ts), w), Fresh(ds, Sv.Spirv.turn(ts))), c, order, Sv.Spirv.rest(Nat, ts), gs, xs, qs}} : Sv.Spirv.Next}:
+    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.new(m, c, D.Groups(Sv.Spirv.groups(ts, g)), Nat.mul(1n+Sv.Spirv.turn(ts), w), Fresh(ds, Sv.Spirv.turn(ts))), c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}:
   %size : {Sv.Spirv.dispatch(Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, ds, order, ts, gs, xs, qs)
-    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.new(m, c, D.Groups(g), Nat.mul(1n+Sv.Spirv.turn(ts), _), Fresh(ds, Sv.Spirv.turn(ts))), c, order, Sv.Spirv.rest(Nat, ts), gs, xs, qs}} : Sv.Spirv.Next}
+    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.new(m, c, D.Groups(Sv.Spirv.groups(ts, g)), Nat.mul(1n+Sv.Spirv.turn(ts), _), Fresh(ds, Sv.Spirv.turn(ts))), c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}
   %Equal.sym(U32, Sv.Spirv.control(ds, 1), 0, one) : {Bool.pick(Sv.Spirv.Next, U32.is_lt(_, 65536), Sv.Spirv.or_bad(Maybe.map(&2, Sv.Spirv.Part, Sv.Spirv.Next,
-    p => Sv.Spirv.Part.start(p, g, Sv.Spirv.turn(ts), Sv.Spirv.with_control(ds, 0, 0), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs), List.get(&2, Sv.Spirv.Part, [Sv.Spirv.Part{m, c}], U32.to_nat(_)))), Sv.Spirv.bad())
-    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.new(m, c, D.Groups(g), Nat.mul(1n+Sv.Spirv.turn(ts), Sx.Module.words(m)), Fresh(ds, Sv.Spirv.turn(ts))), c, order, Sv.Spirv.rest(Nat, ts), gs, xs, qs}} : Sv.Spirv.Next}
+    p => Sv.Spirv.Part.start(p, Sv.Spirv.groups(ts, g), Sv.Spirv.turn(ts), Sv.Spirv.with_control(ds, 0, 0), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs), List.get(&2, Sv.Spirv.Part, [Sv.Spirv.Part{m, c}], U32.to_nat(_)))), Sv.Spirv.bad())
+    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.new(m, c, D.Groups(Sv.Spirv.groups(ts, g)), Nat.mul(1n+Sv.Spirv.turn(ts), Sx.Module.words(m)), Fresh(ds, Sv.Spirv.turn(ts))), c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}
   {==}
 
 def size(+words: Nat) -> {Sx.Module.words(Ck.Tree(words)) == words : Nat}:
   {==}
 
 # for any module
-def dispatch.of(+m: Sx.Module, +c: Ln.Code, +w: Nat, +k: Nat, +t: Mm.Buffers, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(),
-  +one: {Sv.Spirv.control(ds, 1) == 0 : U32}, +size: {Sx.Module.words(m) == w : Nat}, d: Od.Done(k, c, t, Ds.Run.new(m, c, D.Groups(g), Nat.mul(1n+Sv.Spirv.turn(ts), w), Fresh(ds, Sv.Spirv.turn(ts))), order)) ->
-  Served(k, Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, c, t, Sv.Spirv.dispatch(Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs):
-  +r = Ds.Run.new(m, c, D.Groups(g), Nat.mul(1n+Sv.Spirv.turn(ts), w), Fresh(ds, Sv.Spirv.turn(ts)))
-  %Equal.sym(Sv.Spirv.Next, Sv.Spirv.dispatch(Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, ds, order, ts, gs, xs, qs), Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, Sv.Spirv.rest(Nat, ts), gs, xs, qs}},
+def dispatch.of(+m: Sx.Module, +c: Ln.Code, +w: Nat, +k: Nat, +t: Mm.Buffers, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(),
+  +one: {Sv.Spirv.control(ds, 1) == 0 : U32}, +size: {Sx.Module.words(m) == w : Nat}, d: Od.Done(k, c, t, Ds.Run.new(m, c, D.Groups(Sv.Spirv.groups(ts, g)), Nat.mul(1n+Sv.Spirv.turn(ts), w), Fresh(ds, Sv.Spirv.turn(ts))), order)) ->
+  Served(k, Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, c, t, Sv.Spirv.dispatch(Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs):
+  +r = Ds.Run.new(m, c, D.Groups(Sv.Spirv.groups(ts, g)), Nat.mul(1n+Sv.Spirv.turn(ts), w), Fresh(ds, Sv.Spirv.turn(ts)))
+  %Equal.sym(Sv.Spirv.Next, Sv.Spirv.dispatch(Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, ds, order, ts, gs, xs, qs), Sv.Spirv.Next.go{Sv.Spirv.State{r, c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}},
     opens(m, c, w, g, most, ds, order, ts, gs, xs, qs, one, size)) :
-    Served(k, Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, c, t, _, order, Sv.Spirv.rest(Nat, ts), gs, xs, qs)
-  served(k, Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, c, t, r, order, Sv.Spirv.rest(Nat, ts), gs, xs, qs, d)
+    Served(k, Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, c, t, _, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs)
+  served(k, Sv.Spirv.Host{[Sv.Spirv.Part{m, c}], g, most}, c, t, r, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs, d)
 
 def host(+words: Nat, +g: U32, +most: U32) -> {Sv.Spirv.Host{[Sv.Spirv.Part{Ck.Tree(words), Ds.Code.of(Ck.Tree(words))}], g, most} == Lw.Host(words, g, most) : Sv.Spirv.Host}:
   {==}
 
 # LAW: when the machine ends in j turns, which the driver allows, the host comes to the end of the dispatch with the same buffers
-def dispatch(+words: Nat, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), +j: Nat, +s: Me.St, +few: L.Le(Lw.Single(), words),
-  +some: D.Yes(U32.is_lt(0, g)), +one: {Sv.Spirv.control(ds, 1) == 0 : U32}, +le: L.Le(j, 1n+Sv.Spirv.turn(ts)),
+def dispatch(+words: Nat, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), +j: Nat, +s: Me.St, +few: L.Le(Lw.Single(), words),
+  +some: D.Yes(U32.is_lt(0, Sv.Spirv.groups(ts, g))), +one: {Sv.Spirv.control(ds, 1) == 0 : U32}, +le: L.Le(j, 1n+Sv.Spirv.turn(ts)),
   +run: {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>}) ->
-  Served(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs):
-  %host(words, g, most) : Served(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), _, Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(_, ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs)
-  dispatch.of(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), words, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), C.St.bs(s), g, most, ds, order, ts, gs, xs, qs, one, size(words),
-    done(words, g, Sv.Spirv.turn(ts), Fresh(ds, Sv.Spirv.turn(ts)), order, j, s, few, some, le,
+  Served(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), Nu.n71())), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs):
+  %host(words, g, most) : Served(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), Nu.n71())), _, Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(_, ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs)
+  dispatch.of(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), words, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), Nu.n71())), C.St.bs(s), g, most, ds, order, ts, gs, xs, qs, one, size(words),
+    done(words, Sv.Spirv.groups(ts, g), Sv.Spirv.turn(ts), Fresh(ds, Sv.Spirv.turn(ts)), order, j, s, few, some, le,
       (%ready(ds, Sv.Spirv.turn(ts)) : {S.Shader.run(Ma.Machine.shader(), j, 0, _) == Some{s} : Maybe<&2, Me.St>}; run)))
