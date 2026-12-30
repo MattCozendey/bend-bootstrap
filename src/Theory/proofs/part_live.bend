@@ -121,6 +121,17 @@ def tree.view(u: Bk.Term) -> List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> L
     +ps0 = ps0
     (Lv.Term.tree(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, ps0), Lv.Term.tree(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, ps0))
 
+def tree.default(u: Bk.Term) -> List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool):
+  ds0 => i0 => ks0 => cols0 => tags0 => hits0 => _ =>
+    +u = u
+    +ds0 = ds0
+    +i0 = i0
+    +ks0 = ks0
+    +cols0 = cols0
+    +tags0 = tags0
+    +hits0 = hits0
+    (Lv.Term.live(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, True{}), Lv.Term.live(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, True{}))
+
 def tree.Goal(u: Bk.Term,
   r: List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool)) -> Type:
   @+ds0: List<&2, Bk.Def> -> @+i0: Nat -> @+ks0: List<&2, Pb.Name()> -> @+ek0: {Pb.kept(ds0, i0, ks0) == True{} : Bool} -> @+hw0: {Sl.Term.within(u, ks0) == True{} : Bool} -> @+cols0: List<&2, Bool> -> @+tags0: List<&2, Maybe<&2, Lv.Piece>> -> @+hits0: List<&2, Lv.Hit> -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> {K.p2.fst(Bool, Bool, r(ds0, i0, ks0, cols0, tags0, hits0, ps0)) == K.p2.snd(Bool, Bool, r(ds0, i0, ks0, cols0, tags0, hits0, ps0)) : Bool}
@@ -137,7 +148,7 @@ def tree.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 
 def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, +hw: {Sl.Term.within(t, ks) == True{} : Bool}, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>) -> {Lv.Term.tree(t, Lv.Guard{ds, i, cols, tags, hits}, ps) == Lv.Term.tree(t, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}, ps) : Bool}:
   Vt.term.walk_ind(~(List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool)), ~tree.view,
-    ~(u => ds0 => i0 => ks0 => cols0 => tags0 => hits0 => _ => (Lv.Term.live(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, True{}), Lv.Term.live(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, True{}))), ~tree.Goal,
+    ~tree.default, ~tree.Goal,
     ~(u => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => _ => live(u, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, True{})),
     ~(q => f => ih => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => ps0 => tree.lam(q, f, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, ps0, ih)),
     ~tree.app,
