@@ -190,15 +190,14 @@ def Raw.replayed(~X: Data, h: Raw.Host<X>, replay: List<&2, T.Bytes()> -> Oc.Out
       Raw.stop(~X, Raw.Host{ss, m, top, i, Raw.requests(o, qs), vs, out}, o)
 
 # one operation. None is unsupported.
-# live: the bytes of each slot that its steps may not write, as the coordinator counts on it. The real host does not check that:
-# drive gives None for a step that writes there, which ends the run here, so that nothing is said of it
+# A run protects nothing, since each value leaves a machine as a copy. An operation that lends memory must bring its guard with it
 def Raw.one(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
-  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, p: Raw.Plan<X>, live: Nat -> H.Live, +h: Raw.Host<X>, op: Raw) -> Maybe<&2, Raw.Host<X>>:
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, p: Raw.Plan<X>, +h: Raw.Host<X>, op: Raw) -> Maybe<&2, Raw.Host<X>>:
   match p op:
     case Raw.Plan{roles, _, _, _} Raw.open{+k}: Raw.opened(~X, h, k, Raw.slot(~X, h, k), Tn.Tree.nat.get(~X, roles, k))
     case _ Raw.byte{+b}: Raw.add(~X, h, Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_lt(b, 256n), Some{[Sd.Word.from_nat(8n, b)]}, None{}))
     case _ Raw.part{k, a, n}: Raw.add(~X, h, Raw.take(~X, h, k, a, n))
-    case _ Raw.run{+k}: Raw.running(~X, h, k, Raw.slot(~X, h, k), drive(live(k)))
+    case _ Raw.run{+k}: Raw.running(~X, h, k, Raw.slot(~X, h, k), drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}}))
     case _ Raw.wait{+k}: Raw.waiting(~X, h, k, Raw.slot(~X, h, k))
     case _ Raw.copy{k, a, n}: Raw.copied(~X, h, Raw.slot(~X, h, k), x => read(x)(a)(n))
     case _ Raw.free{+k}: Raw.freed(~X, h, k, Raw.take(~X, h, k, 0n, 0n))
@@ -251,12 +250,12 @@ def Raw.ops(ns: List<&2, Nat>) -> Maybe<&2, List<&2, Raw>>:
     case _: None{}
 
 def Raw.all(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
-  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~live: C -> Nat -> H.Live, +c: C, +p: Raw.Plan<X>,
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +p: Raw.Plan<X>,
   ops: List<&2, Raw>, h: Maybe<&2, Raw.Host<X>>) -> Maybe<&2, Raw.Host<X>>:
   match ops h:
     case Nil{} g: g
     case Con{_, _} None{}: None{}
-    case Con{op, rest} Some{g}: Raw.all(~X, ~drive, ~read, ~replay, ~C, ~live, c, p, rest, Raw.one(~X, ~drive, ~read, ~replay, p, live(c), g, op))
+    case Con{op, rest} Some{g}: Raw.all(~X, ~drive, ~read, ~replay, p, rest, Raw.one(~X, ~drive, ~read, ~replay, p, g, op))
 
 def Raw.sent(~X: Data, h: Raw.Host<X>) -> List<&2, T.Bytes()>:
   match h:
@@ -283,7 +282,7 @@ def Raw.turn(~X: Data, h: Maybe<&2, Raw.Host<X>>, more: Raw.Host<X> -> T.Bytes()
 
 # next: the machine of the coordinator. fuel: at least the number of its requests
 def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
-  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~live: C -> Nat -> H.Live, ~next: C -> T.Bytes() -> H.Pulse<C>,
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
   fuel: Nat, +p: Raw.Plan<X>, h: Raw.Host<X>, turn: H.Pulse<C>) -> Oc.Outcome:
   match fuel turn:
     case _ H.Pulse.end{_, Oc.Outcome.halt{_, bs}}: Raw.end(~X, h, Raw.read(bs))
@@ -291,14 +290,14 @@ def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>
     case 0n H.Pulse.reply{_, _}: Oc.Outcome.not_done{}
     case 1n+left H.Pulse.reply{+c, bs}:
       Raw.turn(~X, Maybe.bind(&2, List<&2, Raw>, Raw.Host<X>, Maybe.bind(&2, List<&2, Nat>, List<&2, Raw>, Raw.read(bs), ns => Raw.ops(ns)),
-        ops => Raw.all(~X, ~drive, ~read, ~replay, ~C, ~live, c, p, ops, Some{h})),
-        g => answers => Raw.loop(~X, ~drive, ~read, ~replay, ~C, ~live, ~next, left, p, g, next(c)(answers)))
+        ops => Raw.all(~X, ~drive, ~read, ~replay, p, ops, Some{h})),
+        g => answers => Raw.loop(~X, ~drive, ~read, ~replay, ~C, ~next, left, p, g, next(c)(answers)))
 
 # the coordinator starts with the size of the input
 def Raw.session(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
-  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~live: C -> Nat -> H.Live, ~next: C -> T.Bytes() -> H.Pulse<C>,
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
   fuel: Nat, c: C, p: Raw.Plan<X>, seen: List<&2, Raw.Seen>) -> Oc.Outcome:
   match p:
     case Raw.Plan{roles, x, +i, rs}:
-      Raw.loop(~X, ~drive, ~read, ~replay, ~C, ~live, ~next, fuel, Raw.Plan{roles, x, i, rs},
+      Raw.loop(~X, ~drive, ~read, ~replay, ~C, ~next, fuel, Raw.Plan{roles, x, i, rs},
         Raw.Host{Tr.Tree.none{}, Tn.Tree.nat.add(~T.Bytes(), Tr.Tree.none{}, 0n, i), 1n, Nil{}, Nil{}, seen, Nil{}}, next(c)(Raw.write([Raw.size(i)])))
