@@ -504,29 +504,29 @@ def val.list.rec(~C: Data, ~pr: C -> Fl.Val -> Bool, ~G: C -> Fl.Val -> Type,
     case Fl.Val.exp{+fn, +vs}: K.ff(G(c, Fl.Val.exp{fn, vs}), Equal.trans(Bool, False{}, pr(c, Fl.Val.exp{fn, vs}), True{}, Equal.sym(Bool, pr(c, Fl.Val.exp{fn, vs}), False{}, Equal.cong(Fl.Val -> Bool, Bool, g => g(Fl.Val.exp{fn, vs}), val.mask_f2(11n, 12n, Bool, u => pr(c, u), _ => False{}), val.def_f(Bool, _ => False{}), e(c))), h))
 
 # Course-of-values recursion on Fl.Val (gives G on arbitrary sub-constructors inside ctor/con)
-def Both(A: Type, B: Type) -> Type:
+def Both(-A: Type, -B: Type) -> Type:
   @-R: Type -> (A -> B -> R) -> R
 
 def both(-A: Type, -B: Type, a: A, b: B) -> Both(A, B):
   R => k => k(a, b)
 
-def Sub(~G: Fl.Val -> Type, v: Fl.Val) -> Type:
+def Sub(-G: Fl.Val -> Type, v: Fl.Val) -> Type:
   match v:
     case Fl.Val.ctor{_, +vs}:
-      Both(G(vs), Sub(~G, vs))
+      Both(G(vs), Sub(G, vs))
     case Fl.Val.con{+a, +b}:
-      Both(Both(G(a), Sub(~G, a)), Both(G(b), Sub(~G, b)))
+      Both(Both(G(a), Sub(G, a)), Both(G(b), Sub(G, b)))
     case _:
       Unit
 
-def val.sub(~G: Fl.Val -> Type, ~step: @+u: Fl.Val -> Sub(~G, u) -> G(u), v: Fl.Val) -> Sub(~G, v):
+def val.sub(~G: Fl.Val -> Type, ~step: @+u: Fl.Val -> Sub(G, u) -> G(u), v: Fl.Val) -> Sub(G, v):
   match v:
     case Fl.Val.ctor{_, +vs}:
-      both(G(vs), Sub(~G, vs), step(vs, val.sub(~G, ~step, vs)), val.sub(~G, ~step, vs))
+      both(G(vs), Sub(G, vs), step(vs, val.sub(~G, ~step, vs)), val.sub(~G, ~step, vs))
     case Fl.Val.con{+a, +b}:
-      both(Both(G(a), Sub(~G, a)), Both(G(b), Sub(~G, b)),
-        both(G(a), Sub(~G, a), step(a, val.sub(~G, ~step, a)), val.sub(~G, ~step, a)),
-        both(G(b), Sub(~G, b), step(b, val.sub(~G, ~step, b)), val.sub(~G, ~step, b)))
+      both(Both(G(a), Sub(G, a)), Both(G(b), Sub(G, b)),
+        both(G(a), Sub(G, a), step(a, val.sub(~G, ~step, a)), val.sub(~G, ~step, a)),
+        both(G(b), Sub(G, b), step(b, val.sub(~G, ~step, b)), val.sub(~G, ~step, b)))
     case Fl.Val.lab{_}: Unit{}
     case Fl.Val.rfl{}: Unit{}
     case Fl.Val.opq{}: Unit{}
@@ -539,12 +539,12 @@ def val.sub(~G: Fl.Val -> Type, ~step: @+u: Fl.Val -> Sub(~G, u) -> G(u), v: Fl.
     case Fl.Val.exp{_, _}: Unit{}
     case Fl.Val.nil{}: Unit{}
 
-def val.ind(~G: Fl.Val -> Type, ~step: @+u: Fl.Val -> Sub(~G, u) -> G(u), +v: Fl.Val) -> G(v):
+def val.ind(~G: Fl.Val -> Type, ~step: @+u: Fl.Val -> Sub(G, u) -> G(u), +v: Fl.Val) -> G(v):
   step(v, val.sub(~G, ~step, v))
 
-# Extract G(a) and G(b) from Sub(~G, Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}})
+# Extract G(a) and G(b) from Sub(G, Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}})
 def sub.node(~G: Fl.Val -> Type, -k: List<&2, Word(8n)>, -a: Fl.Val, -b: Fl.Val, -R: Type,
-  s: Sub(~G, Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}), f: G(a) -> G(b) -> R) -> R:
+  s: Sub(G, Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}), f: G(a) -> G(b) -> R) -> R:
   s(R, _ => s1 => s1(R, pa => pb => pa(R, ga => _ => pb(R, _ => s2 => s2(R, pb2 => _ => pb2(R, gb => _ => f(ga, gb)))))))
 
 # Single-hit dispatch on Fl.Op (8 constructors)
