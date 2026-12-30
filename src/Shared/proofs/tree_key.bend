@@ -9,7 +9,7 @@ import ./numop.bend as Q
 # What a step from k to (k - 1) / 2 keeps: the bits, and how many of them there can be.
 
 # Bit decomposition of U32 keys
-# --------------------------------------
+# -----------------------------
 
 def word.and_zero(w: Nat, x: Word(w)) -> {Word.and(w, x, Word.zero(w)) == Word.zero(w) : Word(w)}:
   match w x:
@@ -75,28 +75,8 @@ def u32.bits_inj(j1: U32, j2: U32, ho: {U32.is_eq(U32.and(j1, 1), 1) == U32.is_e
       %ht : {U32{WCon{b1, t1}} == U32{WCon{b1, _}} : U32}
       {==}
 
-def u32.step_ne.go(c: Bool, +k1: U32, +k2: U32, e: {U32.is_eq(U32.shr(U32.sub(k1, 1)), U32.shr(U32.sub(k2, 1))) == c : Bool},
-  hne: {U32.is_eq(k1, k2) == False{} : Bool}, ho: {U32.is_eq(U32.and(U32.sub(k1, 1), 1), 1) == U32.is_eq(U32.and(U32.sub(k2, 1), 1), 1) : Bool}) -> {c == False{} : Bool}:
-  match c:
-    case False{}:
-      {==}
-    case True{}:
-      +eq = u32.sub_inj(k1, k2, u32.bits_inj(U32.sub(k1, 1), U32.sub(k2, 1), ho, Q.eq.of(U32.shr(U32.sub(k1, 1)), U32.shr(U32.sub(k2, 1)), e)))
-      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, U32.is_eq(k1, k1), True{},
-        Equal.sym(Bool, U32.is_eq(k1, k1), False{}, (%Equal.sym(U32, k1, k2, eq) : {U32.is_eq(k1, _) == False{} : Bool}; hne)), Q.eq.same(k1)))
-
-def u32.step_ne(+k1: U32, +k2: U32, hne: {U32.is_eq(k1, k2) == False{} : Bool}, ho: {U32.is_eq(U32.and(U32.sub(k1, 1), 1), 1) == U32.is_eq(U32.and(U32.sub(k2, 1), 1), 1) : Bool})
-  -> {U32.is_eq(U32.shr(U32.sub(k1, 1)), U32.shr(U32.sub(k2, 1))) == False{} : Bool}:
-  u32.step_ne.go(U32.is_eq(U32.shr(U32.sub(k1, 1)), U32.shr(U32.sub(k2, 1))), k1, k2, {==}, hne, ho)
-
-def u32.both_zero(-G: Type, +k1: U32, +k2: U32, h1: {U32.is_zero(k1) == True{} : Bool}, h2: {U32.is_zero(k2) == True{} : Bool}, hne: {U32.is_eq(k1, k2) == False{} : Bool}) -> G:
-  +e1 = Q.eq.of(k1, 0, h1)
-  +e2 = Q.eq.of(k2, 0, h2)
-  K.ff(G, Equal.trans(Bool, False{}, U32.is_eq(0, 0), True{},
-    Equal.sym(Bool, U32.is_eq(0, 0), False{}, (%e2 : {U32.is_eq(0, _) == False{} : Bool}; (%e1 : {U32.is_eq(_, k2) == False{} : Bool}; hne))), {==}))
-
 # Bit-width bound for the walks of a tree
-# --------------------------------------------------------------------
+# ---------------------------------------
 
 # whether all bits of x at index >= d are False
 def hi_zero(w: Nat, d: Nat, x: Word(w)) -> Bool:
@@ -154,13 +134,7 @@ def word.sub_zero(w: Nat, x: Word(w)) -> {Word.adc(w, x, Word.zero(w), True{}, T
       Equal.cong(Word(p), Word(1n+p), r => WCon{True{}, r}, Word.adc(p, t, Word.zero(p), True{}, True{}), t, word.sub_zero(p, t))
 
 def word.is_z(w: Nat, x: Word(w)) -> Bool:
-  match w x:
-    case 0n WNil{}:
-      True{}
-    case 1n+p WCon{False{}, t}:
-      word.is_z(p, t)
-    case 1n+_ WCon{True{}, _}:
-      False{}
+  hi_zero(w, 0n, x)
 
 def word.is_z.zero(w: Nat) -> {word.is_z(w, Word.zero(w)) == True{} : Bool}:
   match w:
@@ -169,19 +143,10 @@ def word.is_z.zero(w: Nat) -> {word.is_z(w, Word.zero(w)) == True{} : Bool}:
     case 1n+p:
       word.is_z.zero(p)
 
-def word.is_z.eq(w: Nat, x: Word(w), h: {word.is_z(w, x) == True{} : Bool}) -> {x == Word.zero(w) : Word(w)}:
-  match w x:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{False{}, +t}:
-      Equal.cong(Word(p), Word(1n+p), r => WCon{False{}, r}, t, Word.zero(p), word.is_z.eq(p, t, h))
-    case 1n+p WCon{True{}, t}:
-      K.ff({WCon{True{}, t} == Word.zero(1n+p) : Word(1n+p)}, h)
-
 def hi_zero.dec(w: Nat, d: Nat, x: Word(w), h: {hi_zero(w, d, x) == True{} : Bool}, hz: {word.is_z(w, x) == False{} : Bool}) -> {hi_zero(w, d, Word.adc(w, x, Word.zero(w), True{}, False{})) == True{} : Bool}:
   match w d x:
     case 0n _ WNil{}:
-      K.ff({True{} == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hz))
+      K.ft({True{} == True{} : Bool}, hz)
     case 1n++p 0n WCon{False{}, +t}:
       +ez = hi_zero.zero(p, t, h)
       K.ff({hi_zero(1n+p, 0n, Word.adc(1n+p, WCon{False{}, t}, Word.zero(1n+p), True{}, False{})) == True{} : Bool},
@@ -214,8 +179,7 @@ def u32.not_z.go(b: Bool, +x: Word(32n), e: {word.is_z(32n, x) == b : Bool}, hz:
     case False{}:
       {==}
     case True{}:
-      +eq = word.is_z.eq(32n, x, e)
-      K.ff({True{} == False{} : Bool}, Equal.sym(Bool, True{}, False{}, (%eq : {U32.is_zero(U32{_}) == False{} : Bool}; hz)))
+      K.ft({True{} == False{} : Bool}, (%hi_zero.zero(32n, x, e) : {U32.is_zero(U32{_}) == False{} : Bool}; hz))
 
 def u32.hi_zero.step(k: U32, +d: Nat, h: {u32.hi_zero(1n+d, k) == True{} : Bool}, hz: {U32.is_zero(k) == False{} : Bool}) -> {u32.hi_zero(d, U32.shr(U32.sub(k, 1))) == True{} : Bool}:
   match k:

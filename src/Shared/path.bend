@@ -18,14 +18,6 @@ def Path.step(hi: Bool, p: Path) -> Path:
     case True{}:
       Path.hi{p}
 
-# lazy branch: Path.lo when lo is True, else Path.hi
-def Path.pick(lo: Bool, f: Unit -> Path, g: Unit -> Path) -> Path:
-  match lo:
-    case True{}:
-      Path.lo{f(Unit{})}
-    case False{}:
-      Path.hi{g(Unit{})}
-
 def Path.is_eq(a: Path, b: Path) -> Bool:
   match a b:
     case Path.here{} Path.here{}:

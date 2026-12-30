@@ -68,23 +68,33 @@ def Vec.pairs(~A: Data, ~B: Data, ~f: A -> A -> B, c: Nat, xs: Vec(Nat.double(c)
         case Vec.con{x, Vec.con{y, t}}:
           Vec.con{f(x, y), Vec.pairs(~A, ~B, ~f, p, t)}
 
-def Vec.all(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A)) -> Bool:
+def Vec.all.go(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A), ok: Bool) -> Bool:
   match c:
     case 0n:
-      True{}
+      ok
     case 1n+p:
-      match xs:
-        case Vec.con{x, t}:
-          f(x) && Vec.all(~A, ~f, p, t)
+      match xs ok:
+        case Vec.con{_, _} False{}:
+          False{}
+        case Vec.con{x, t} True{}:
+          Vec.all.go(~A, ~f, p, t, f(x))
+
+def Vec.all(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A)) -> Bool:
+  Vec.all.go(~A, ~f, c, xs, True{})
+
+def Vec.any.go(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A), hit: Bool) -> Bool:
+  match c:
+    case 0n:
+      hit
+    case 1n+p:
+      match xs hit:
+        case Vec.con{_, _} True{}:
+          True{}
+        case Vec.con{x, t} False{}:
+          Vec.any.go(~A, ~f, p, t, f(x))
 
 def Vec.any(~A: Data, ~f: A -> Bool, c: Nat, xs: Vec(c, A)) -> Bool:
-  match c:
-    case 0n:
-      False{}
-    case 1n+p:
-      match xs:
-        case Vec.con{x, t}:
-          f(x) || Vec.any(~A, ~f, p, t)
+  Vec.any.go(~A, ~f, c, xs, False{})
 
 def Vec.fold(~A: Data, ~B: Data, ~f: A -> B -> B, c: Nat, xs: Vec(c, A), z: B) -> B:
   match c:

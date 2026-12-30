@@ -57,9 +57,14 @@ def Keys.to_list.go(t: Keys(), +at: U32, +by: U32, acc: List<&2, U32>) -> List<&
 def Keys.to_list(s: Keys()) -> List<&2, U32>:
   Keys.to_list.go(s, 0, 1, Nil{})
 
-def U32s.has(ks: List<&2, U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
+def U32s.has.go(ks: List<&2, U32>, hit: Bool, +k: U32) -> Bool:
+  match ks hit:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), U32s.has(r, k))
+    case Con{j, r} False{}:
+      U32s.has.go(r, U32.is_eq(j, k), k)
+
+def U32s.has(ks: List<&2, U32>, k: U32) -> Bool:
+  U32s.has.go(ks, False{}, k)

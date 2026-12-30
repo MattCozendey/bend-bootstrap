@@ -1,4 +1,5 @@
 import Base
+import ../path.bend as Pa
 import ../tree.bend as Tr
 import ../tree_nat.bend as Tn
 import ./kit.bend as K
@@ -11,28 +12,45 @@ import ./tree.bend as Tp
 def Le(-a: Nat, -b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
 
-def way(n: Nat, +i: Nat) -> Tp.Way():
+def way(n: Nat, +i: Nat) -> Pa.Path:
   match n i:
     case 0n _:
-      Nil{}
+      Pa.Path.here{}
     case 1n+_ 0n:
-      Nil{}
+      Pa.Path.here{}
     case 1n+m 1n+(+p):
-      Con{Bool.not(Tn.Nat.is_even(p)), way(m, Nat.div(p, 2n))}
+      Pa.Path.step(Bool.not(Tn.Nat.is_even(p)), way(m, Nat.div(p, 2n)))
 
 def half.le(+p: Nat, +n: Nat, h: Le(p, n)) -> Le(Nat.div(p, 2n), n):
   K.le.trans(Nat.div(p, 2n), p, n, Dv.div.le(p, 2n), h)
 
-def at.step.node(~A: Data, ~z: A, b: Bool, -x: A, lo: Tr.Tree<A>, hi: Tr.Tree<A>, +k: Nat, +w: Tp.Way(),
+def at.in.zero(~A: Data, ~z: A, t: Tr.Tree<A>) -> {Tn.Tree.nat.at.in(~A, ~z, t, True{}, True{}, 0n) == Tn.Tree.nat.at(~A, ~z, t, 0n) : A}:
+  match t:
+    case Tr.Tree.none{}:
+      {==}
+    case Tr.Tree.node{_, _, _}:
+      {==}
+
+def at.in.succ(~A: Data, ~z: A, t: Tr.Tree<A>, +p: Nat) -> {Tn.Tree.nat.at.in(~A, ~z, t, False{}, Tn.Nat.is_even(p), Nat.div(p, 2n)) == Tn.Tree.nat.at(~A, ~z, t, 1n+p) : A}:
+  match t:
+    case Tr.Tree.none{}:
+      {==}
+    case Tr.Tree.node{_, _, _}:
+      {==}
+
+def at.step.node(~A: Data, ~z: A, b: Bool, -x: A, +lo: Tr.Tree<A>, +hi: Tr.Tree<A>, k: Nat, +w: Pa.Path,
   hl: {Tn.Tree.nat.at(~A, ~z, lo, k) == Tp.at(A, w, lo, z) : A},
   hr: {Tn.Tree.nat.at(~A, ~z, hi, k) == Tp.at(A, w, hi, z) : A}) ->
-  {Bool.pick(Unit -> A, b, u => Tn.Tree.nat.at(~A, ~z, lo, k), u => Tn.Tree.nat.at(~A, ~z, hi, k))(Unit{}) ==
-   Tp.at(A, Con{Bool.not(b), w}, Tr.Tree.node{x, lo, hi}, z) : A}:
-  match b:
-    case True{}:
-      hl
-    case False{}:
-      hr
+  {Tn.Tree.nat.at.in(~A, ~z, Tr.Tree.node{x, lo, hi}, False{}, b, k) == Tp.at(A, Pa.Path.step(Bool.not(b), w), Tr.Tree.node{x, lo, hi}, z) : A}:
+  match b k:
+    case True{} 0n:
+      Equal.trans(A, Tn.Tree.nat.at.in(~A, ~z, lo, True{}, True{}, 0n), Tn.Tree.nat.at(~A, ~z, lo, 0n), Tp.at(A, w, lo, z), at.in.zero(~A, ~z, lo), hl)
+    case True{} 1n+(+p):
+      Equal.trans(A, Tn.Tree.nat.at.in(~A, ~z, lo, False{}, Tn.Nat.is_even(p), Nat.div(p, 2n)), Tn.Tree.nat.at(~A, ~z, lo, 1n+p), Tp.at(A, w, lo, z), at.in.succ(~A, ~z, lo, p), hl)
+    case False{} 0n:
+      Equal.trans(A, Tn.Tree.nat.at.in(~A, ~z, hi, True{}, True{}, 0n), Tn.Tree.nat.at(~A, ~z, hi, 0n), Tp.at(A, w, hi, z), at.in.zero(~A, ~z, hi), hr)
+    case False{} 1n+(+p):
+      Equal.trans(A, Tn.Tree.nat.at.in(~A, ~z, hi, False{}, Tn.Nat.is_even(p), Nat.div(p, 2n)), Tn.Tree.nat.at(~A, ~z, hi, 1n+p), Tp.at(A, w, hi, z), at.in.succ(~A, ~z, hi, p), hr)
 
 def at.is(~A: Data, ~z: A, t: Tr.Tree<A>, n: Nat, +i: Nat, h: Le(i, n)) ->
   {Tn.Tree.nat.at(~A, ~z, t, i) == Tp.at(A, way(1n+n, i), t, z) : A}:
@@ -49,34 +67,30 @@ def at.is(~A: Data, ~z: A, t: Tr.Tree<A>, n: Nat, +i: Nat, h: Le(i, n)) ->
       at.step.node(~A, ~z, Tn.Nat.is_even(p), x, lo, hi, k, way(1n+m, k),
         at.is(~A, ~z, lo, m, k, hk), at.is(~A, ~z, hi, m, k, hk))
 
-def put.none.step(~A: Data, ~z: A, b: Bool, m: Nat, +k: Nat, +x: A, +w: Tp.Way(),
+def put.none.step(~A: Data, ~z: A, b: Bool, m: Nat, +k: Nat, +x: A, +w: Pa.Path,
   ih: {Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x) == Tp.set(A, w, Tr.Tree.none{}, x, z) : Tr.Tree<A>}) ->
-  {Bool.pick(Unit -> Tr.Tree<A>, b,
-     u => Tr.Tree.node{z, Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x), Tr.Tree.none{}},
-     u => Tr.Tree.node{z, Tr.Tree.none{}, Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x)})(Unit{}) ==
-   Tp.set(A, Con{Bool.not(b), w}, Tr.Tree.none{}, x, z) : Tr.Tree<A>}:
+  {Tn.Tree.nat.side(~A, b, z, Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x), Tr.Tree.none{}) ==
+   Tp.set(A, Pa.Path.step(Bool.not(b), w), Tr.Tree.none{}, x, z) : Tr.Tree<A>}:
   match b:
     case True{}:
-      Equal.cong(Tr.Tree<A>, Tr.Tree<A>, u => Tr.Tree.node{z, u, Tr.Tree.none{}},
-        Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x), Tp.set(A, w, Tr.Tree.none{}, x, z), ih)
+      %ih : {Tr.Tree.node{z, Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x), Tr.Tree.none{}} == Tr.Tree.node{z, _, Tr.Tree.none{}} : Tr.Tree<A>}
+      {==}
     case False{}:
-      Equal.cong(Tr.Tree<A>, Tr.Tree<A>, u => Tr.Tree.node{z, Tr.Tree.none{}, u},
-        Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x), Tp.set(A, w, Tr.Tree.none{}, x, z), ih)
+      %ih : {Tr.Tree.node{z, Tr.Tree.none{}, Tn.Tree.nat.put(~A, ~z, 1n+m, Tr.Tree.none{}, k, x)} == Tr.Tree.node{z, Tr.Tree.none{}, _} : Tr.Tree<A>}
+      {==}
 
-def put.node.step(~A: Data, ~z: A, b: Bool, m: Nat, y: A, lo: Tr.Tree<A>, hi: Tr.Tree<A>, +k: Nat, +x: A, +w: Tp.Way(),
+def put.node.step(~A: Data, ~z: A, b: Bool, m: Nat, +y: A, +lo: Tr.Tree<A>, +hi: Tr.Tree<A>, +k: Nat, +x: A, +w: Pa.Path,
   hl: {Tn.Tree.nat.put(~A, ~z, 1n+m, lo, k, x) == Tp.set(A, w, lo, x, z) : Tr.Tree<A>},
   hr: {Tn.Tree.nat.put(~A, ~z, 1n+m, hi, k, x) == Tp.set(A, w, hi, x, z) : Tr.Tree<A>}) ->
-  {Bool.pick(Unit -> Tr.Tree<A>, b,
-     u => Tr.Tree.node{y, Tn.Tree.nat.put(~A, ~z, 1n+m, lo, k, x), hi},
-     u => Tr.Tree.node{y, lo, Tn.Tree.nat.put(~A, ~z, 1n+m, hi, k, x)})(Unit{}) ==
-   Tp.set(A, Con{Bool.not(b), w}, Tr.Tree.node{y, lo, hi}, x, z) : Tr.Tree<A>}:
+  {Tn.Tree.nat.side(~A, b, y, Tn.Tree.nat.put(~A, ~z, 1n+m, Bool.pick(Tr.Tree<A>, b, lo, hi), k, x), Bool.pick(Tr.Tree<A>, b, hi, lo)) ==
+   Tp.set(A, Pa.Path.step(Bool.not(b), w), Tr.Tree.node{y, lo, hi}, x, z) : Tr.Tree<A>}:
   match b:
     case True{}:
-      Equal.cong(Tr.Tree<A>, Tr.Tree<A>, u => Tr.Tree.node{y, u, hi},
-        Tn.Tree.nat.put(~A, ~z, 1n+m, lo, k, x), Tp.set(A, w, lo, x, z), hl)
+      %hl : {Tr.Tree.node{y, Tn.Tree.nat.put(~A, ~z, 1n+m, lo, k, x), hi} == Tr.Tree.node{y, _, hi} : Tr.Tree<A>}
+      {==}
     case False{}:
-      Equal.cong(Tr.Tree<A>, Tr.Tree<A>, u => Tr.Tree.node{y, lo, u},
-        Tn.Tree.nat.put(~A, ~z, 1n+m, hi, k, x), Tp.set(A, w, hi, x, z), hr)
+      %hr : {Tr.Tree.node{y, lo, Tn.Tree.nat.put(~A, ~z, 1n+m, hi, k, x)} == Tr.Tree.node{y, lo, _} : Tr.Tree<A>}
+      {==}
 
 def put.is(~A: Data, ~z: A, n: Nat, t: Tr.Tree<A>, +i: Nat, +x: A, h: Le(i, n)) ->
   {Tn.Tree.nat.put(~A, ~z, 1n+n, t, i, x) == Tp.set(A, way(1n+n, i), t, x, z) : Tr.Tree<A>}:
@@ -89,26 +103,12 @@ def put.is(~A: Data, ~z: A, n: Nat, t: Tr.Tree<A>, +i: Nat, +x: A, h: Le(i, n)) 
       K.ff({Tn.Tree.nat.put(~A, ~z, 1n, t, i, x) == Tp.set(A, way(1n, i), t, x, z) : Tr.Tree<A>}, h)
     case 1n+(+m) Tr.Tree.none{} 1n+(+p):
       +k = Nat.div(p, 2n)
-      put.none.step(~A, ~z, Tn.Nat.is_even(p), m, k, x, way(1n+m, k),
-        put.is(~A, ~z, m, Tr.Tree.none{}, k, x, half.le(p, m, h)))
+      put.none.step(~A, ~z, Tn.Nat.is_even(p), m, k, x, way(1n+m, k), put.is(~A, ~z, m, Tr.Tree.none{}, k, x, half.le(p, m, h)))
     case 1n+(+m) Tr.Tree.node{y, +lo, +hi} 1n+(+p):
       +k = Nat.div(p, 2n)
       +hk = half.le(p, m, h)
       put.node.step(~A, ~z, Tn.Nat.is_even(p), m, y, lo, hi, k, x, way(1n+m, k),
         put.is(~A, ~z, m, lo, k, x, hk), put.is(~A, ~z, m, hi, k, x, hk))
-
-def way.eq(n: Nat, m: Nat, +i: Nat, hn: Le(i, n), hm: Le(i, m)) -> {way(1n+n, i) == way(1n+m, i) : Tp.Way()}:
-  match n m i:
-    case _ _ 0n:
-      {==}
-    case 0n _ 1n+_:
-      K.ff({way(1n, i) == way(1n+m, i) : Tp.Way()}, hn)
-    case _ 0n 1n+_:
-      K.ff({way(1n+n, i) == way(1n, i) : Tp.Way()}, hm)
-    case 1n+(+n1) 1n+(+m1) 1n+(+p):
-      +k = Nat.div(p, 2n)
-      Equal.cong(Tp.Way(), Tp.Way(), r => Con{Bool.not(Tn.Nat.is_even(p)), r},
-        way(1n+n1, k), way(1n+m1, k), way.eq(n1, m1, k, half.le(p, n1, hn), half.le(p, m1, hm)))
 
 def at.of(~A: Data, ~z: A, t: Tr.Tree<A>, +i: Nat) ->
   {Tn.Tree.nat.at(~A, ~z, t, i) == Tp.at(A, way(1n+i, i), t, z) : A}:
@@ -143,10 +143,10 @@ def half.same(+p: Nat, +q: Nat, h: {Nat.div(p, 2n) == Nat.div(q, 2n) : Nat}, b: 
   +s2 = {(%Equal.sym(Nat, Nat.div(p, 2n), Nat.div(q, 2n), h) : {Nat.add(Nat.mul(_, 2n), Nat.mod(p, 2n)) == aq : Nat}; s1) : {ap == aq : Nat}}
   Equal.trans(Nat, p, ap, q, half(p), Equal.trans(Nat, ap, aq, q, s2, Equal.sym(Nat, q, aq, half(q))))
 
-def way.one.step(bp: Bool, bq: Bool, +wp: Tp.Way(), +wq: Tp.Way(), +p: Nat, +q: Nat,
+def way.one.step(bp: Bool, bq: Bool, +wp: Pa.Path, +wq: Pa.Path, +p: Nat, +q: Nat,
   ep: {Tn.Nat.is_even(p) == bp : Bool}, eq: {Tn.Nat.is_even(q) == bq : Bool},
-  h: {Tp.same(Con{Bool.not(bp), wp}, Con{Bool.not(bq), wq}) == True{} : Bool},
-  ih: {Tp.same(wp, wq) == True{} : Bool} -> {Nat.div(p, 2n) == Nat.div(q, 2n) : Nat}) -> {p == q : Nat}:
+  h: {Pa.Path.is_eq(Pa.Path.step(Bool.not(bp), wp), Pa.Path.step(Bool.not(bq), wq)) == True{} : Bool},
+  ih: {Pa.Path.is_eq(wp, wq) == True{} : Bool} -> {Nat.div(p, 2n) == Nat.div(q, 2n) : Nat}) -> {p == q : Nat}:
   match bp bq:
     case True{} True{}:
       half.same(p, q, ih(h), Equal.trans(Nat, Nat.mod(p, 2n), 0n, Nat.mod(q, 2n),
@@ -159,21 +159,21 @@ def way.one.step(bp: Bool, bq: Bool, +wp: Tp.Way(), +wq: Tp.Way(), +p: Nat, +q: 
     case False{} True{}:
       K.ff({p == q : Nat}, h)
 
-def way.nil.no(-R: Data, b: Bool, -w: Tp.Way(), h: {Tp.same(Nil{}, Con{Bool.not(b), w}) == True{} : Bool}) -> R:
+def way.here.no(-R: Data, b: Bool, -w: Pa.Path, h: {Pa.Path.is_eq(Pa.Path.here{}, Pa.Path.step(Bool.not(b), w)) == True{} : Bool}) -> R:
   match b:
     case True{}:
       K.ff(R, h)
     case False{}:
       K.ff(R, h)
 
-def way.cons.no(-R: Data, b: Bool, -w: Tp.Way(), h: {Tp.same(Con{Bool.not(b), w}, Nil{}) == True{} : Bool}) -> R:
+def way.step.no(-R: Data, b: Bool, -w: Pa.Path, h: {Pa.Path.is_eq(Pa.Path.step(Bool.not(b), w), Pa.Path.here{}) == True{} : Bool}) -> R:
   match b:
     case True{}:
       K.ff(R, h)
     case False{}:
       K.ff(R, h)
 
-def way.one(n: Nat, m: Nat, +i: Nat, +j: Nat, hn: Le(i, n), hm: Le(j, m), h: {Tp.same(way(1n+n, i), way(1n+m, j)) == True{} : Bool}) -> {i == j : Nat}:
+def way.one(n: Nat, m: Nat, +i: Nat, +j: Nat, hn: Le(i, n), hm: Le(j, m), h: {Pa.Path.is_eq(way(1n+n, i), way(1n+m, j)) == True{} : Bool}) -> {i == j : Nat}:
   match n m i j:
     case _ _ 0n 0n:
       {==}
@@ -182,9 +182,9 @@ def way.one(n: Nat, m: Nat, +i: Nat, +j: Nat, hn: Le(i, n), hm: Le(j, m), h: {Tp
     case _ 0n _ 1n+_:
       K.ff({i == j : Nat}, hm)
     case _ 1n+m1 0n 1n+(+q):
-      way.nil.no({0n == 1n+q : Nat}, Tn.Nat.is_even(q), way(1n+m1, Nat.div(q, 2n)), h)
+      way.here.no({0n == 1n+q : Nat}, Tn.Nat.is_even(q), way(1n+m1, Nat.div(q, 2n)), h)
     case 1n+n1 _ 1n+(+p) 0n:
-      way.cons.no({1n+p == 0n : Nat}, Tn.Nat.is_even(p), way(1n+n1, Nat.div(p, 2n)), h)
+      way.step.no({1n+p == 0n : Nat}, Tn.Nat.is_even(p), way(1n+n1, Nat.div(p, 2n)), h)
     case 1n+(+n1) 1n+(+m1) 1n+(+p) 1n+(+q):
       +kp = Nat.div(p, 2n)
       +kq = Nat.div(q, 2n)
@@ -192,19 +192,19 @@ def way.one(n: Nat, m: Nat, +i: Nat, +j: Nat, hn: Le(i, n), hm: Le(j, m), h: {Tp
         way.one.step(Tn.Nat.is_even(p), Tn.Nat.is_even(q), way(1n+n1, kp), way(1n+m1, kq), p, q, {==}, {==}, h,
           hs => way.one(n1, m1, kp, kq, half.le(p, n1, hn), half.le(q, m1, hm), hs)))
 
-def way.apart.if(s: Bool, +i: Nat, +j: Nat, es: {Tp.same(way(1n+i, i), way(1n+j, j)) == s : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
-  {Tp.same(way(1n+i, i), way(1n+j, j)) == False{} : Bool}:
+def way.apart.if(s: Bool, +i: Nat, +j: Nat, es: {Pa.Path.is_eq(way(1n+i, i), way(1n+j, j)) == s : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
+  {Pa.Path.is_eq(way(1n+i, i), way(1n+j, j)) == False{} : Bool}:
   match s:
     case False{}:
       es
     case True{}:
       +eq = way.one(i, j, i, j, K.le.refl(i), K.le.refl(j), es)
-      K.ft({Tp.same(way(1n+i, i), way(1n+j, j)) == False{} : Bool},
+      K.ft({Pa.Path.is_eq(way(1n+i, i), way(1n+j, j)) == False{} : Bool},
         Equal.trans(Bool, True{}, Nat.is_eq(i, j), False{},
           (%eq : {True{} == Nat.is_eq(i, _) : Bool}; Equal.sym(Bool, Nat.is_eq(i, i), True{}, K.eq.refl(i))), ne))
 
-def way.apart(+i: Nat, +j: Nat, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Tp.same(way(1n+i, i), way(1n+j, j)) == False{} : Bool}:
-  way.apart.if(Tp.same(way(1n+i, i), way(1n+j, j)), i, j, {==}, ne)
+def way.apart(+i: Nat, +j: Nat, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Pa.Path.is_eq(way(1n+i, i), way(1n+j, j)) == False{} : Bool}:
+  way.apart.if(Pa.Path.is_eq(way(1n+i, i), way(1n+j, j)), i, j, {==}, ne)
 
 # Main laws (from Shared/proofs/tree.bend)
 # ----------------------------------------
@@ -212,20 +212,17 @@ def way.apart(+i: Nat, +j: Nat, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Tp.
 def nat.same(~A: Data, ~z: A, +t: Tr.Tree<A>, +i: Nat, +x: A) ->
   {Tn.Tree.nat.at(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, i, x), i) == x : A}:
   +s = Tn.Tree.nat.set(~A, ~z, t, i, x)
-  Equal.trans(A, Tn.Tree.nat.at(~A, ~z, s, i), Tp.at(A, way(1n+i, i), s, z), x, at.of(~A, ~z, s, i),
-    Equal.trans(A, Tp.at(A, way(1n+i, i), s, z), Tp.at(A, way(1n+i, i), Tp.set(A, way(1n+i, i), t, x, z), z), x,
-      Equal.cong(Tr.Tree<A>, A, u => Tp.at(A, way(1n+i, i), u, z), s, Tp.set(A, way(1n+i, i), t, x, z), set.of(~A, ~z, t, i, x)),
-      Tp.set.same(A, way(1n+i, i), t, x, z)))
+  %Equal.sym(A, Tn.Tree.nat.at(~A, ~z, s, i), Tp.at(A, way(1n+i, i), s, z), at.of(~A, ~z, s, i)) : {_ == x : A}
+  %Equal.sym(Tr.Tree<A>, s, Tp.set(A, way(1n+i, i), t, x, z), set.of(~A, ~z, t, i, x)) : {Tp.at(A, way(1n+i, i), _, z) == x : A}
+  Tp.set.same(A, way(1n+i, i), t, x, z)
 
 def nat.other(~A: Data, ~z: A, +t: Tr.Tree<A>, +i: Nat, +j: Nat, +x: A, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
   {Tn.Tree.nat.at(~A, ~z, Tn.Tree.nat.set(~A, ~z, t, i, x), j) == Tn.Tree.nat.at(~A, ~z, t, j) : A}:
   +s = Tn.Tree.nat.set(~A, ~z, t, i, x)
-  Equal.trans(A, Tn.Tree.nat.at(~A, ~z, s, j), Tp.at(A, way(1n+j, j), s, z), Tn.Tree.nat.at(~A, ~z, t, j), at.of(~A, ~z, s, j),
-    Equal.trans(A, Tp.at(A, way(1n+j, j), s, z), Tp.at(A, way(1n+j, j), t, z), Tn.Tree.nat.at(~A, ~z, t, j),
-      Equal.trans(A, Tp.at(A, way(1n+j, j), s, z), Tp.at(A, way(1n+j, j), Tp.set(A, way(1n+i, i), t, x, z), z), Tp.at(A, way(1n+j, j), t, z),
-        Equal.cong(Tr.Tree<A>, A, u => Tp.at(A, way(1n+j, j), u, z), s, Tp.set(A, way(1n+i, i), t, x, z), set.of(~A, ~z, t, i, x)),
-        Tp.set.other(A, way(1n+i, i), way(1n+j, j), t, x, z, way.apart(i, j, ne))),
-      Equal.sym(A, Tn.Tree.nat.at(~A, ~z, t, j), Tp.at(A, way(1n+j, j), t, z), at.of(~A, ~z, t, j))))
+  %Equal.sym(A, Tn.Tree.nat.at(~A, ~z, s, j), Tp.at(A, way(1n+j, j), s, z), at.of(~A, ~z, s, j)) : {_ == Tn.Tree.nat.at(~A, ~z, t, j) : A}
+  %Equal.sym(A, Tn.Tree.nat.at(~A, ~z, t, j), Tp.at(A, way(1n+j, j), t, z), at.of(~A, ~z, t, j)) : {Tp.at(A, way(1n+j, j), s, z) == _ : A}
+  %Equal.sym(Tr.Tree<A>, s, Tp.set(A, way(1n+i, i), t, x, z), set.of(~A, ~z, t, i, x)) : {Tp.at(A, way(1n+j, j), _, z) == Tp.at(A, way(1n+j, j), t, z) : A}
+  Tp.set.other(A, way(1n+i, i), way(1n+j, j), t, x, z, way.apart(i, j, ne))
 
 def get.same(~V: Data, +t: Tr.Tree<Maybe<&2, V>>, +i: Nat, +v: V) ->
   {Tn.Tree.nat.get(~V, Tn.Tree.nat.add(~V, t, i, v), i) == Some{v} : Maybe<&2, V>}:

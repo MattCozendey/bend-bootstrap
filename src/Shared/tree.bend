@@ -12,43 +12,58 @@ type Tree<-A: Data> is Data:
   Tree.none{}
   Tree.node{x: A, lo: Tree<A>, hi: Tree<A>}
 
-def Tree.if(-R: Data, zero: Bool, odd: Bool, here: Unit -> R, lo: Unit -> R, hi: Unit -> R) -> R:
-  match zero odd:
-    case True{} _:
-      here(Unit{})
-    case False{} False{}:
-      lo(Unit{})
-    case False{} True{}:
-      hi(Unit{})
-
 def Key.is_odd(k: U32) -> Bool:
   U32.is_eq(U32.and(k, 1), 1)
+
+def Tree.at.in(~A: Data, ~z: A, t: Tree<A>, zero: Bool, odd: Bool, +k: U32) -> A:
+  match t zero odd:
+    case Tree.none{} _ _:
+      z
+    case Tree.node{x, _, _} True{} _:
+      x
+    case Tree.node{_, lo, _} False{} False{}:
+      +p = U32.sub(k, 1)
+      Tree.at.in(~A, ~z, lo, U32.is_zero(k), Key.is_odd(p), U32.shr(p))
+    case Tree.node{_, _, hi} False{} True{}:
+      +p = U32.sub(k, 1)
+      Tree.at.in(~A, ~z, hi, U32.is_zero(k), Key.is_odd(p), U32.shr(p))
 
 def Tree.at(~A: Data, ~z: A, t: Tree<A>, +k: U32) -> A:
   match t:
     case Tree.none{}:
       z
-    case Tree.node{x, lo, hi}:
+    case Tree.node{_, _, _}:
       +p = U32.sub(k, 1)
-      Tree.if(A, U32.is_zero(k), Key.is_odd(p), u => x, u => Tree.at(~A, ~z, lo, U32.shr(p)), u => Tree.at(~A, ~z, hi, U32.shr(p)))
+      Tree.at.in(~A, ~z, t, U32.is_zero(k), Key.is_odd(p), U32.shr(p))
+
+def Tree.side(~A: Data, odd: Bool, y: A, sub: Tree<A>, sib: Tree<A>) -> Tree<A>:
+  match odd:
+    case False{}:
+      Tree.node{y, sub, sib}
+    case True{}:
+      Tree.node{y, sib, sub}
+
+def Tree.put.go(~A: Data, ~z: A, n: Nat, zero: Bool, t: Tree<A>, +k: U32, +x: A) -> Tree<A>:
+  match n zero t:
+    case 0n _ t0:
+      t0
+    case 1n+_ True{} Tree.none{}:
+      Tree.node{x, Tree.none{}, Tree.none{}}
+    case 1n+_ True{} Tree.node{_, lo, hi}:
+      Tree.node{x, lo, hi}
+    case 1n+m False{} Tree.none{}:
+      +p = U32.sub(k, 1)
+      +s = U32.shr(p)
+      Tree.side(~A, Key.is_odd(p), z, Tree.put.go(~A, ~z, m, U32.is_zero(s), Tree.none{}, s, x), Tree.none{})
+    case 1n+m False{} Tree.node{y, +lo, +hi}:
+      +p = U32.sub(k, 1)
+      +s = U32.shr(p)
+      +o = Key.is_odd(p)
+      Tree.side(~A, o, y, Tree.put.go(~A, ~z, m, U32.is_zero(s), Bool.pick(Tree<A>, o, hi, lo), s, x), Bool.pick(Tree<A>, o, lo, hi))
 
 # n: more than the bits of k
-def Tree.put(~A: Data, ~z: A, n: Nat, t: Tree<A>, +k: U32, +x: A) -> Tree<A>:
-  match n t:
-    case 0n t0:
-      t0
-    case 1n++m Tree.none{}:
-      +p = U32.sub(k, 1)
-      Tree.if(Tree<A>, U32.is_zero(k), Key.is_odd(p),
-        u => Tree.node{x, Tree.none{}, Tree.none{}},
-        u => Tree.node{z, Tree.put(~A, ~z, m, Tree.none{}, U32.shr(p), x), Tree.none{}},
-        u => Tree.node{z, Tree.none{}, Tree.put(~A, ~z, m, Tree.none{}, U32.shr(p), x)})
-    case 1n++m Tree.node{+y, +lo, +hi}:
-      +p = U32.sub(k, 1)
-      Tree.if(Tree<A>, U32.is_zero(k), Key.is_odd(p),
-        u => Tree.node{x, lo, hi},
-        u => Tree.node{y, Tree.put(~A, ~z, m, lo, U32.shr(p), x), hi},
-        u => Tree.node{y, lo, Tree.put(~A, ~z, m, hi, U32.shr(p), x)})
+def Tree.put(~A: Data, ~z: A, n: Nat, t: Tree<A>, +k: U32, x: A) -> Tree<A>:
+  Tree.put.go(~A, ~z, n, U32.is_zero(k), t, k, x)
 
 # t with x at k
 def Tree.set(~A: Data, ~z: A, t: Tree<A>, k: U32, x: A) -> Tree<A>:
