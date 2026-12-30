@@ -207,10 +207,10 @@ def edits.same(es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk
     case Con{Inc.DefDelta.upsert{+d}, +rest}:
       edits.same(rest, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, t), Inc.Book.upsert(ds, d), k,
         (%Equal.sym(Name(), Inc.Def.name(d), Bd.Def.name(d), name.same(d)) : {Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, t)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, Inc.Book.remove(ds, _)})) : M()};
-          map.upsert.if(~(d0 => Bd.Def.core(d0)), ~(rs => Bd.Defs.of(rs)), ~(+d0 => +rs => Tb.def.here(d0, rs)), ~(+d0 => +rs => +k0 => n => Tb.def.rest(d0, rs, k0, n)), Sd.Name.is_eq(Bd.Def.name(d), k), d, t, ds, k, {==}, h) : {Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, t)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Inc.Book.upsert(ds, d))) : M()}))
+          map.upsert.if(~Bd.Def.core, ~Bd.Defs.of, ~Tb.def.here, ~Tb.def.rest, Sd.Name.is_eq(Bd.Def.name(d), k), d, t, ds, k, {==}, h) : {Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, t)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Inc.Book.upsert(ds, d))) : M()}))
     case Con{Inc.DefDelta.remove{+j}, +rest}:
       edits.same(rest, Nm.Trie.set(Bk.Def, j, None{}, t), Inc.Book.remove(ds, j), k,
-        map.remove.if(~(d0 => Bd.Def.core(d0)), ~(rs => Bd.Defs.of(rs)), ~(+k0 => {==}), ~(+d0 => +rs => Tb.def.here(d0, rs)), ~(+d0 => +rs => +k0 => n => Tb.def.rest(d0, rs, k0, n)), Sd.Name.is_eq(j, k), j, t, ds, k, {==}, h))
+        map.remove.if(~Bd.Def.core, ~Bd.Defs.of, ~(+k0 => {==}), ~Tb.def.here, ~Tb.def.rest, Sd.Name.is_eq(j, k), j, t, ds, k, {==}, h))
 
 # FACT: the engine has the defs of this book
 def book.ok(h: Op.Ops(), +n: Op.Seed, +k: Name()) -> {Ag.Def.at(Op.run(h, n), k) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(h))) : M()}:
@@ -223,12 +223,12 @@ def book.ok(h: Op.Ops(), +n: Op.Seed, +k: Name()) -> {Ag.Def.at(Op.run(h, n), k)
     case Con{Op.Op.last{+pl, +la}, +rest}:
       Hi.last.case(rt => ds => kn => es => us => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(rest))) : M()}, Op.run(rest, n), pl, la, book.ok(rest, n, k))
 
-def got.core(d: Maybe<Bk.Def>) -> M(): got.val(~(d0 => Bd.Def.core(d0)), d)
+def got.core(d: Maybe<Bk.Def>) -> M(): got.val(~Bd.Def.core, d)
 
 # Build's map has the first def of each name, as Eval's
 def got.ok(+ds: List<&2, Bk.Def>, +k: Name()) -> {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == got.core(El.Book.get(ds, k)) : M()}:
-  map.got.ok(~(d0 => Bd.Def.core(d0)), ~(rs => Bd.Defs.of(rs)), ~(+k0 => {==}), ~(+d0 => +rs => Tb.def.here(d0, rs)), ~(+d0 => +rs => +k0 => n => Tb.def.rest(d0, rs, k0, n)), ds, k)
+  map.got.ok(~Bd.Def.core, ~Bd.Defs.of, ~(+k0 => {==}), ~Tb.def.here, ~Tb.def.rest, ds, k)
 
 # FACT: books with the same defs give Build the same map, name by name
 def same.get(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: Name(), a: Sp.Books.same(ds, es)) -> {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(es)) : M()}:
-  map.same.get(~(d0 => Bd.Def.core(d0)), ~(rs => Bd.Defs.of(rs)), ~(+k0 => {==}), ~(+d0 => +rs => Tb.def.here(d0, rs)), ~(+d0 => +rs => +k0 => n => Tb.def.rest(d0, rs, k0, n)), ds, es, k, a)
+  map.same.get(~Bd.Def.core, ~Bd.Defs.of, ~(+k0 => {==}), ~Tb.def.here, ~Tb.def.rest, ds, es, k, a)
