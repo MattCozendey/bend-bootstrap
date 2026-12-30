@@ -4,6 +4,20 @@
 import Base
 import ./kit.bend as K
 
+# Compare each arm at a constructor, even when the source function is
+# still waiting for a variable. The value stays in the type, so no linear
+# function argument has to pass through the constructor match.
+def Mark(-R: Type, -v: R) -> R -> Type:
+  y => {v == y : R}
+
+def cases(-A: Type, f: A) -> A:
+  f
+
+def point(-A: Type, -R: Type, -x: A, -p: A -> R -> Type, -q: A -> R -> Type, e: {p == q : A -> R -> Type},
+  -v: R, yes: q(x, v)) -> p(x, v):
+  %Equal.sym(A -> R -> Type, p, q, e) : _(x, v)
+  yes
+
 # Single-hit Bool mask: returns False{} when hit is True{}, else b
 def mask.b(hit: Bool, b: Bool) -> Bool:
   match hit:
