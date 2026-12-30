@@ -143,16 +143,35 @@ def Labels.drop(bs: List<&2, Cd.Body>, ls: Lb.Labels) -> Lb.Labels:
 type Patch is Data:
   Patch{kind: U32, index: U32, words: List<&2, U32>}
 
-def Patch.room(p: Patch) -> Nat:
+# Both the reply cut and the wire header need the number of words.
+type Packet is Data:
+  Packet{kind: U32, index: U32, count: Nat, words: List<&2, U32>}
+
+def Packet.of(p: Patch) -> Packet:
   match p:
-    case Patch{_, _, ws}:
-      Nat.add(9n, Nat.mul(4n, List.length(&2, U32, ws)))
+    case Patch{k, i, +ws}:
+      Packet{k, i, List.length(&2, U32, ws), ws}
+
+def Packets.of(ps: List<&2, Patch>) -> List<&2, Packet>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{p, rest}:
+      Con{Packet.of(p), Packets.of(rest)}
+
+def Packet.room(p: Packet) -> Nat:
+  match p:
+    case Packet{_, _, count, _}:
+      Nat.add(9n, Nat.mul(4n, count))
+
+def Packet.put(p: Packet, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match p:
+    case Packet{kind, index, count, ws}:
+      +n = U32.mul(4, U32.from_nat(count))
+      Wi.Put(kind, Wi.Put.u32(index, Wi.Put.u32(n, Bui.Words.bytes(ws, r))))
 
 def Patch.put(p: Patch, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match p:
-    case Patch{kind, index, +ws}:
-      +n = U32.mul(4, U32.from_nat(List.length(&2, U32, ws)))
-      Wi.Put(kind, Wi.Put.u32(index, Wi.Put.u32(n, Bui.Words.bytes(ws, r))))
+  Packet.put(Packet.of(p), r)
 
 # Slot body store
 # ---------------

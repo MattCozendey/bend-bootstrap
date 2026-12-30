@@ -5,6 +5,7 @@
 # other has the pieces that the host of the incremental law has (cut.good).
 
 import Base
+import ../../../Shared/queue.bend as Qu
 import ../../pieces.bend as H
 import ../../../Shared/shared.bend as Sd
 import ../../../Targets/Wasm/shared/bytes.bend as By
@@ -29,6 +30,39 @@ def Pieces() -> Data:
 
 def Patches() -> Data:
   List<&2, Lk.Patch>
+
+def Pending() -> Data:
+  Qu.Queue<Lk.Patch>
+
+def Waiting(ps: Pending()) -> Patches():
+  match ps:
+    case Qu.Queue{front, back}:
+      K.app(Lk.Patch, front, K.rev(Lk.Patch, back, Nil{}))
+
+def enqueue.tail(+f: Patches(), +b: Patches(), +xs: Patches()) ->
+  {K.app(Lk.Patch, f, K.rev(Lk.Patch, K.rev(Lk.Patch, xs, b), Nil{})) ==
+    K.app(Lk.Patch, K.app(Lk.Patch, f, K.rev(Lk.Patch, b, Nil{})), xs) : Patches()}:
+  +last = K.rev(Lk.Patch, b, Nil{})
+  +after = K.rev(Lk.Patch, K.rev(Lk.Patch, xs, b), Nil{})
+  +then = K.rev(Lk.Patch, b, K.app(Lk.Patch, xs, Nil{}))
+  %Equal.sym(Patches(), after, then, K.rev.rev(Lk.Patch, xs, b, Nil{})) :
+    {K.app(Lk.Patch, f, _) == K.app(Lk.Patch, K.app(Lk.Patch, f, last), xs) : Patches()}
+  %Equal.sym(Patches(), K.app(Lk.Patch, xs, Nil{}), xs, K.app.nil(Lk.Patch, xs)) :
+    {K.app(Lk.Patch, f, K.rev(Lk.Patch, b, _)) == K.app(Lk.Patch, K.app(Lk.Patch, f, last), xs) : Patches()}
+  %K.rev.app(Lk.Patch, b, Nil{}, xs) :
+    {K.app(Lk.Patch, f, _) == K.app(Lk.Patch, K.app(Lk.Patch, f, last), xs) : Patches()}
+  Equal.sym(Patches(), K.app(Lk.Patch, K.app(Lk.Patch, f, last), xs), K.app(Lk.Patch, f, K.app(Lk.Patch, last, xs)),
+    K.app.assoc(Lk.Patch, f, last, xs))
+
+def enqueue.is(ps: Pending(), +xs: Patches()) ->
+  {Waiting(Sv.Patches.enqueue(ps, xs)) == K.app(Lk.Patch, Waiting(ps), xs) : Patches()}:
+  match ps:
+    case Qu.Queue{Nil{}, Nil{}}:
+      K.app.nil(Lk.Patch, xs)
+    case Qu.Queue{Nil{}, Con{+x, +b}}:
+      enqueue.tail(Nil{}, Con{x, b}, xs)
+    case Qu.Queue{Con{+x, +f}, +b}:
+      enqueue.tail(Con{x, f}, b, xs)
 
 # Pieces one after the other
 # --------------------------
@@ -75,17 +109,32 @@ def host.all(xs: Patches(), +r: Pieces(), +c: Pieces()) -> {Is.Host.pieces(All(x
 def Cut.host(k: Sc.Cut<Lk.Patch>, +c: Pieces()) -> Pieces():
   match k:
     case Sc.Cut{xs, ps}:
-      Is.Host.patches(ps, Host(xs, c))
+      Is.Host.patches(Waiting(ps), Host(xs, c))
+
+def cut.host.go(rotations: Nat, front: Patches(), back: Patches(), room: Nat, +r: Patches(), +c: Pieces()) ->
+  {Cut.host(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, rotations, front, back, room, r), c) ==
+    Is.Host.patches(Waiting(Qu.Queue{front, back}), Host(r, c)) : Pieces()}:
+  match rotations front back room:
+    case 1n++n Nil{} Con{+p, +ps} +left:
+      +bs = K.rev(Lk.Patch, Con{p, ps}, Nil{})
+      %K.app.nil(Lk.Patch, bs) :
+        {Cut.host(Sc.Patches.drain(~Lk.Patch, ~Lk.Patch.room, n, bs, Nil{}, left, r), c) ==
+          Is.Host.patches(_, Host(r, c)) : Pieces()}
+      cut.host.go(n, bs, Nil{}, left, r, c)
+    case +n Con{+p, +rest} +tail 1n++m:
+      cut.host.go(n, rest, tail, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}, c)
+    case 1n+_ Nil{} Nil{} _:
+      {==}
+    case 0n Nil{} _ _:
+      {==}
+    case _ Con{_, _} _ 0n:
+      {==}
 
 # FACT: a cut loses and moves nothing
-def cut.host(ps: Patches(), room: Nat, +r: Patches(), +c: Pieces()) -> {Cut.host(Sv.Patches.cut(ps, room, r), c) == Is.Host.patches(ps, Host(r, c)) : Pieces()}:
-  match ps room:
-    case Nil{} _:
-      {==}
-    case Con{+p, +rest} 0n:
-      {==}
-    case Con{+p, +rest} 1n++m:
-      cut.host(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}, c)
+def cut.host(ps: Pending(), +room: Nat, +r: Patches(), +c: Pieces()) -> {Cut.host(Sv.Patches.cut(ps, room, r), c) == Is.Host.patches(Waiting(ps), Host(r, c)) : Pieces()}:
+  match ps:
+    case Qu.Queue{+f, +b}:
+      cut.host.go(1n, f, b, room, r, c)
 
 # FACT: one list of patches after the other
 def patches.app(as: Patches(), +bs: Patches(), +c: Pieces()) -> {Is.Host.patches(List.append(&2, Lk.Patch, as, bs), c) == Is.Host.patches(bs, Is.Host.patches(as, c)) : Pieces()}:
@@ -94,6 +143,12 @@ def patches.app(as: Patches(), +bs: Patches(), +c: Pieces()) -> {Is.Host.patches
       {==}
     case Con{+a, +rest}:
       patches.app(rest, bs, Is.Host.pieces(Lk.Patch.pieces(a), c))
+
+def enqueue.host(+ps: Pending(), +xs: Patches(), +c: Pieces()) ->
+  {Is.Host.patches(Waiting(Sv.Patches.enqueue(ps, xs)), c) == Is.Host.patches(xs, Is.Host.patches(Waiting(ps), c)) : Pieces()}:
+  %Equal.sym(Patches(), Waiting(Sv.Patches.enqueue(ps, xs)), K.app(Lk.Patch, Waiting(ps), xs), enqueue.is(ps, xs)) :
+    {Is.Host.patches(_, c) == Is.Host.patches(xs, Is.Host.patches(Waiting(ps), c)) : Pieces()}
+  patches.app(Waiting(ps), xs, c)
 
 # Sized patches
 # -------------

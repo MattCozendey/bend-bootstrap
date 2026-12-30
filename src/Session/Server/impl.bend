@@ -2,9 +2,9 @@
 # ===================
 #
 # Instantiates the target-agnostic compile server (./core.bend) for WASM at compile time (~).
-# Keeps Made nominal for off-limits Demand/impl.bend until Batch 3 unifies it onto core.bend.
 
 import Base
+import ../../Shared/queue.bend as Q
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
@@ -25,14 +25,17 @@ import ./core.bend as Sc
 def Reply.room() -> Nat:
   Sc.Reply.room()
 
-def Patches.cut(ps: List<&2, Lk.Patch>, room: Nat, r: List<&2, Lk.Patch>) -> Sc.Cut<Lk.Patch>:
+def Patches.enqueue(ps: Q.Queue<Lk.Patch>, xs: List<&2, Lk.Patch>) -> Q.Queue<Lk.Patch>:
+  Sc.Patches.enqueue(~Lk.Patch, ps, xs)
+
+def Patches.cut(ps: Q.Queue<Lk.Patch>, room: Nat, r: List<&2, Lk.Patch>) -> Sc.Cut<Lk.Patch>:
   Sc.Patches.cut(~Lk.Patch, ~Lk.Patch.room, ps, room, r)
 
 def Patches.put(xs: List<&2, Lk.Patch>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Sc.Patches.put(~Lk.Patch, ~Lk.Patch.put, xs, r)
 
-# Made (kept nominal for Demand/impl.bend)
-# ----------------------------------------
+# Work report
+# -----------
 
 type Made is Data:
   Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
@@ -67,19 +70,19 @@ def Engine.made(+st: En.Engine) -> List<&2, Made>:
 def Server.open(o: Bd.Own, n: Nat) -> Sc.Server<En.Engine, Lk.Patch>:
   Sc.Server.open(En.Engine, Lk.Patch, En.Engine.open(Bui.Own.runtime(o), n))
 
-def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: Q.Queue<Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Sc.Server.load(~En.Engine, ~Lk.Patch, ~Made, ~(ds0 => s => En.Engine.load(ds0, s)), ds, st, rev, ps)
 
 def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
   Sc.Defs.upserts(ds)
 
-def Server.upsert(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&2, Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+def Server.upsert(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: Q.Queue<Lk.Patch>) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Sc.Server.upsert(~En.Engine, ~Lk.Patch, ~Made, ~(es0 => s => En.Engine.edit(es0, s)), ds, st, rev, ps)
 
 def Server.cut(c: Sc.Cut<Lk.Patch>, st: En.Engine, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Sc.Server.cut(~En.Engine, ~Lk.Patch, ~Made, ~Lk.Patch.put, c, st, rev)
 
-def Server.compiled(c: En.Compiled, ps: List<&2, Lk.Patch>, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+def Server.compiled(c: En.Compiled, ps: Q.Queue<Lk.Patch>, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   match c:
     case En.Compiled{qs, st, _}:
       Sc.Server.compiled(~En.Engine, ~Lk.Patch, ~Made, ~Lk.Patch.room, ~Lk.Patch.put, qs, st, ps, rev)
@@ -87,7 +90,7 @@ def Server.compiled(c: En.Compiled, ps: List<&2, Lk.Patch>, rev: U32) -> Sc.Turn
 def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Sc.Reply<Made>:
   Sc.Reply.of(Made, lg)
 
-def Compile.turn(st: En.Engine, ps: List<&2, Lk.Patch>, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+def Compile.turn(st: En.Engine, ps: Q.Queue<Lk.Patch>, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
   Server.compiled(En.Engine.compile(st), ps, rev)
 
 def Server.step(sv: Sc.Server<En.Engine, Lk.Patch>, c: Sc.Cmd) -> Sc.Turn<En.Engine, Lk.Patch, Made>:

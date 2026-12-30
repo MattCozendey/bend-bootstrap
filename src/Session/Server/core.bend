@@ -7,6 +7,7 @@
 
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/queue.bend as Q
 import ../../Shared/ctrl.bend as Ct
 import ../../Shared/wire.bend as Wi
 import ../../Book/impl.bend as Bk
@@ -27,14 +28,31 @@ def Reply.room() -> Nat:
 
 # the patches of a reply, the last one first, and those after them
 type Cut<-P: Data> is Data:
-  Cut{xs: List<&2, P>, ps: List<&2, P>}
+  Cut{xs: List<&2, P>, ps: Q.Queue<P>}
 
-def Patches.cut(~P: Data, ~room: P -> Nat, ps: List<&2, P>, rem: Nat, r: List<&2, P>) -> Cut<P>:
-  match ps rem:
-    case Con{+p, rest} 1n+m:
-      Patches.cut(~P, ~room, rest, Nat.sub(1n+m, room(p)), Con{p, r})
-    case ps0 _:
-      Cut{r, ps0}
+# The first batch can be sent in place. Later batches extend only the back.
+def Patches.enqueue(~P: Data, ps: Q.Queue<P>, xs: List<&2, P>) -> Q.Queue<P>:
+  match ps:
+    case Q.Queue{Nil{}, Nil{}}:
+      Q.Queue{xs, Nil{}}
+    case Q.Queue{front, back}:
+      Q.Queue{front, List.reverse.go(&2, P, xs, back)}
+
+# Rotate the back only after draining the front. Keep the two lists as
+# arguments so that a part allocates a queue just once.
+def Patches.drain(~P: Data, ~room: P -> Nat, turns: Nat, front: List<&2, P>, back: List<&2, P>, rem: Nat, r: List<&2, P>) -> Cut<P>:
+  match turns front back rem:
+    case 1n+n Nil{} Con{p, ps} left:
+      Patches.drain(~P, ~room, n, List.reverse(&2, P, Con{p, ps}), Nil{}, left, r)
+    case n Con{+p, rest} tail 1n+m:
+      Patches.drain(~P, ~room, n, rest, tail, Nat.sub(1n+m, room(p)), Con{p, r})
+    case _ xs ys _:
+      Cut{r, Q.Queue{xs, ys}}
+
+def Patches.cut(~P: Data, ~room: P -> Nat, ps: Q.Queue<P>, rem: Nat, r: List<&2, P>) -> Cut<P>:
+  match ps:
+    case Q.Queue{front, back}:
+      Patches.drain(~P, ~room, 1n, front, back, rem, r)
 
 def Patches.put(~P: Data, ~put: P -> List<&2, Word(8n)> -> List<&2, Word(8n)>, xs: List<&2, P>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
@@ -74,22 +92,22 @@ type Reply<-M: Data> is Data:
 
 # ps: the patches that the host does not have yet
 type Server<-E: Data, -P: Data> is Data:
-  Server{st: E, rev: U32, ps: List<&2, P>}
+  Server{st: E, rev: U32, ps: Q.Queue<P>}
 
 type Turn<-E: Data, -P: Data, -M: Data> is Data:
   Turn.halt{r: Reply<M>}
   Turn.do{r: Reply<M>, next: Server<E, P>}
 
 def Server.open(-E: Data, -P: Data, st: E) -> Server<E, P>:
-  Server{st, 0, Nil{}}
+  Server{st, 0, Q.Queue{Nil{}, Nil{}}}
 
 # Turns
 # -----
 
-def Server.changed(-E: Data, -P: Data, -M: Data, st: E, +rev: U32, ps: List<&2, P>) -> Turn<E, P, M>:
+def Server.changed(-E: Data, -P: Data, -M: Data, st: E, +rev: U32, ps: Q.Queue<P>) -> Turn<E, P, M>:
   Turn.do{Reply.ack{U32.inc(rev)}, Server{st, U32.inc(rev), ps}}
 
-def Server.load(~E: Data, ~P: Data, ~M: Data, ~en_load: List<&2, Bk.Def> -> E -> E, ds: Maybe<List<&2, Bk.Def>>, st: E, rev: U32, ps: List<&2, P>) -> Turn<E, P, M>:
+def Server.load(~E: Data, ~P: Data, ~M: Data, ~en_load: List<&2, Bk.Def> -> E -> E, ds: Maybe<List<&2, Bk.Def>>, st: E, rev: U32, ps: Q.Queue<P>) -> Turn<E, P, M>:
   match ds:
     case Some{ds0}:
       Server.changed(E, P, M, en_load(ds0, st), rev, ps)
@@ -103,7 +121,7 @@ def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
     case Con{d, rest}:
       Con{Inc.DefDelta.upsert{d}, Defs.upserts(rest)}
 
-def Server.upsert(~E: Data, ~P: Data, ~M: Data, ~en_edit: List<&2, Inc.DefDelta> -> E -> E, ds: Maybe<List<&2, Bk.Def>>, st: E, rev: U32, ps: List<&2, P>) -> Turn<E, P, M>:
+def Server.upsert(~E: Data, ~P: Data, ~M: Data, ~en_edit: List<&2, Inc.DefDelta> -> E -> E, ds: Maybe<List<&2, Bk.Def>>, st: E, rev: U32, ps: Q.Queue<P>) -> Turn<E, P, M>:
   match ds:
     case Some{ds0}:
       Server.changed(E, P, M, en_edit(Defs.upserts(ds0), st), rev, ps)
@@ -112,13 +130,13 @@ def Server.upsert(~E: Data, ~P: Data, ~M: Data, ~en_edit: List<&2, Inc.DefDelta>
 
 def Server.cut(~E: Data, ~P: Data, ~M: Data, ~put: P -> List<&2, Word(8n)> -> List<&2, Word(8n)>, c: Cut<P>, st: E, rev: U32) -> Turn<E, P, M>:
   match c:
-    case Cut{xs, Nil{}}:
-      Turn.do{Reply.module{Patches.put(~P, ~put, xs, Nil{})}, Server{st, rev, Nil{}}}
-    case Cut{xs, Con{p, ps}}:
-      Turn.do{Reply.part{Patches.put(~P, ~put, xs, Nil{})}, Server{st, rev, Con{p, ps}}}
+    case Cut{xs, Q.Queue{Nil{}, Nil{}}}:
+      Turn.do{Reply.module{Patches.put(~P, ~put, xs, Nil{})}, Server{st, rev, Q.Queue{Nil{}, Nil{}}}}
+    case Cut{xs, rest}:
+      Turn.do{Reply.part{Patches.put(~P, ~put, xs, Nil{})}, Server{st, rev, rest}}
 
-def Server.compiled(~E: Data, ~P: Data, ~M: Data, ~room: P -> Nat, ~put: P -> List<&2, Word(8n)> -> List<&2, Word(8n)>, qs: List<&2, P>, st: E, ps: List<&2, P>, rev: U32) -> Turn<E, P, M>:
-  Server.cut(~E, ~P, ~M, ~put, Patches.cut(~P, ~room, List.append(&2, P, ps, qs), Reply.room(), Nil{}), st, rev)
+def Server.compiled(~E: Data, ~P: Data, ~M: Data, ~room: P -> Nat, ~put: P -> List<&2, Word(8n)> -> List<&2, Word(8n)>, qs: List<&2, P>, st: E, ps: Q.Queue<P>, rev: U32) -> Turn<E, P, M>:
+  Server.cut(~E, ~P, ~M, ~put, Patches.cut(~P, ~room, Patches.enqueue(~P, ps, qs), Reply.room(), Nil{}), st, rev)
 
 def Reply.of(-M: Data, lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply<M>:
   match lg:
@@ -148,7 +166,7 @@ def Homes.made(~O: Data, ~M: Data, ~mk: Nt.Side -> List<&2, Word(8n)> -> Nat -> 
 def Server.step(~E: Data, ~P: Data, ~M: Data,
   ~en_load: List<&2, Bk.Def> -> E -> E,
   ~en_edit: List<&2, Inc.DefDelta> -> E -> E,
-  ~en_compile: E -> List<&2, P> -> U32 -> Turn<E, P, M>,
+  ~en_compile: E -> Q.Queue<P> -> U32 -> Turn<E, P, M>,
   ~en_log: E -> Nt.Side -> List<&2, Word(8n)> -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>,
   ~en_made: E -> List<&2, M>,
   ~room: P -> Nat,
