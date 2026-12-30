@@ -220,9 +220,12 @@ def rel.next.cons(+c: RelCtx, +v: Fl.Val, +rest: Fl.Val, +i0: Nat,
   rel.next.Goal(c, Fl.Val.con{v, rest}, i0):
   +k0 => a0 => +af0 => +x0 => (exp.next(Sl.Env.at(RelCtx.env(c), i0), Re.Tree.of(v), RelCtx.ls(c), RelCtx.h(c), k0, a0, af0, x0, hd), ih(k0, a0, af0, x0))
 
+def rel.next.base(+c: RelCtx, +i: Nat, +r: {i == Env.size(RelCtx.env(c)) : Nat}) -> rel.next.Goal(c, Fl.Val.nil{}, i):
+  +_ => _ => +_ => +_ => r
+
 def rel.next(e: Fl.Val, +env: Sl.Env, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.Here, -a: Nat, +after: Ss.Here.after(a, h, k), +x: Nt.Wd, rel: Env.rel(e, env, i, ls, h)) -> Env.rel(e, env, i, Nt.Wds.snoc(ls, x), k):
   env.rel.rec(RelCtx, c => c, rel.next.Goal, rel.next.cons,
-    +_ => +_ => r => +_ => _ => +_ => +_ => r,
+    rel.next.base,
     RelCtx{env, ls, h}, e, i, rel)(k, a, after, x)
 
 # an environment has as many levels as values
