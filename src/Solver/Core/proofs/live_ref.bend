@@ -22,6 +22,7 @@ import ./live_rel.bend as R
 import ./live_comp.bend as Cp
 import ./known_terms.bend as Kn
 import ./live_called.bend as Cl
+import ./kind_view.bend as Kv
 import ../../../Shared/proofs/double.bend as Dou
 
 # The head of a call that may be there
@@ -382,60 +383,22 @@ def Tk(t: U32) -> Bool:
 type Called<-c: St.Ctx, -w: Mg.Rows, -h: U32, -tk: Bool> is Data:
   Called{m: U32, a: U32, b: U32, e: U32, X: Bk.Term, -T: Bk.Term, r: Mg.Rowed<w, h, m, a, b, e, T>, px: St.Is(c, w, a, X), hk: {Tk(a) == tk : Bool}}
 
-def is_called(k: Nat, -c: St.Ctx, -w: Mg.Rows, -h: U32, -H: Bk.Term, +ek: {U.U(k) == S.Ref.kind(h) : U32}, v: Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k), k, H), hc: R.Tr(E.Ref.is_call(h))) -> Called<c, w, h, Tk(h)>:
-  match k v:
-    case 0n v:
-      Empty.absurd(Called<c, w, h, Tk(h)>, v)
-    case 1n Mg.View2{m, +a, b, e, X, Y, r, px, py, ok, eq}:
-      %ek : Called<c, w, h, Head.takes(_)>
-      Called{m, a, b, e, X, H, r, px, K.not.t(Tk(a), ok)}
-    case 2n Mg.View2{m, +a, b, e, X, Y, r, px, py, ok, eq}:
-      %ek : Called<c, w, h, Head.takes(_)>
-      Called{m, a, b, e, X, H, r, px, ok}
-    case 3n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(3n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 4n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(4n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 5n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(5n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 6n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(6n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 7n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(7n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 8n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(8n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 9n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(9n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 10n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(10n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 11n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(11n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 12n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(12n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 13n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(13n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 14n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(14n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 15n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(15n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 16n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(16n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 17n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(17n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 18n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(18n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 19n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(19n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 20n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(20n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 21n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(21n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 22n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(22n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 23n v:
-      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(23n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
-    case 24n+j v:
-      Empty.absurd(Called<c, w, h, Tk(h)>, v)
+def is_called_1(-c: St.Ctx, -w: Mg.Rows, -h: U32, -H: Bk.Term, ek: {U.U(1n) == S.Ref.kind(h) : U32}, v: Mg.View2<St.Ctx.N(c), w, h, 1n, H>) -> Called<c, w, h, Tk(h)>:
+  Mg.View2{m, +a, b, e, X, Y, r, px, py, ok, eq} = v
+  %ek : Called<c, w, h, Head.takes(_)>
+  Called{m, a, b, e, X, H, r, px, K.not.t(Tk(a), ok)}
+
+def is_called_2(-c: St.Ctx, -w: Mg.Rows, -h: U32, -H: Bk.Term, ek: {U.U(2n) == S.Ref.kind(h) : U32}, v: Mg.View2<St.Ctx.N(c), w, h, 2n, H>) -> Called<c, w, h, Tk(h)>:
+  Mg.View2{m, +a, b, e, X, Y, r, px, py, ok, eq} = v
+  %ek : Called<c, w, h, Head.takes(_)>
+  Called{m, a, b, e, X, H, r, px, ok}
+
+def is_called(+k: Nat, -c: St.Ctx, -w: Mg.Rows, -h: U32, -H: Bk.Term, +ek: {U.U(k) == S.Ref.kind(h) : U32}, v: Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k), k, H), hc: R.Tr(E.Ref.is_call(h))) -> Called<c, w, h, Tk(h)>:
+  Kv.on_call(k, k0 => {U.U(k0) == S.Ref.kind(h) : U32} -> Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k0), k0, H) -> Called<c, w, h, Tk(h)>,
+    (%Equal.sym(U32, U.U(k), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc),
+    ef => _ => v0 => Empty.absurd(Called<c, w, h, Tk(h)>, (%ef : Mg.Viewed(St.Ctx.N(c), w, h, _, k, H); v0)),
+    ek0 => v0 => is_called_1(c, w, h, H, ek0, v0),
+    ek0 => v0 => is_called_2(c, w, h, H, ek0, v0))(ek, v)
 
 def heads_row(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +h: U32, +xs: E.Args, -tk: Bool, z: Called<c, w, h, tk>, +p: Nat,
   rec: @ok: St.Ok<c, w, m> -> @a: U32 -> @xs: E.Args -> @X: Bk.Term -> @px: St.Is(c, w, a, X) -> {Tk(Spine.h(E.Spine.open(p, E.Spine.of(St.st(m), a, xs)))) == Tk(a) : Bool}

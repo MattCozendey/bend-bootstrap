@@ -62,10 +62,10 @@ def body(b: Bool, o: Bool, -plain: Bool, -k: List<&2, Word(8n)>, -T: Bk.Term, -v
     case False{} True{}:
       K.ft(Hd.Heads(Con{Sl.Def.headed(False{}, plain, k, T, v, True{}), r}, Con{Bk.Def{k, T, w, True{}}, r2}), h)
 
-def not_open(b: Bool, -c: Bool, h: {Bool.or(b, c) == False{} : Bool}) -> K.P2({Bool.not(Bool.not(b)) == False{} : Bool}, {c == False{} : Bool}):
+def not_open(b: Bool, -f: Unit -> Bool, h: {Y.Or.then(b, f) == False{} : Bool}) -> K.P2({Bool.not(Bool.not(b)) == False{} : Bool}, {f(Unit{}) == False{} : Bool}):
   match b:
     case True{}:
-      K.ft(K.P2({True{} == False{} : Bool}, {c == False{} : Bool}), h)
+      K.ft(K.P2({True{} == False{} : Bool}, {f(Unit{}) == False{} : Bool}), h)
     case False{}:
       ({==}, h)
 
@@ -86,7 +86,7 @@ def heads(ds: Defs(), es: Defs(), +real: Nm.Trie<Bool>, +plain: Bool, h: L.Defs.
       %ek : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{_, U, w, p}, more})
       %eT : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, _, w, p}, more})
       %eo : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, T, w, _}, more})
-      +z = not_open(Y.Marks.has(k, real), Sb.Defs.is_open(rest, real), e)
+      +z = not_open(Y.Marks.has(k, real), u => Sb.Defs.is_open(rest, real), e)
       body(Bool.not(Y.Marks.has(k, real)), True{}, plain, k, T, v, w, ev, K.p2.fst({Bool.not(Bool.not(Y.Marks.has(k, real))) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}, z), Sb.Defs.small(rest, real, plain), more,
         heads(rest, more, real, plain, h, K.p2.snd({Bool.not(Bool.not(Y.Marks.has(k, real))) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}, z)))
 

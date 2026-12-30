@@ -1420,7 +1420,7 @@ type Ran is Data:
 def Skip.put(b: Maybe<&2, Word(8n)>, k: List<&2, Word(8n)>, +skip: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match b:
     case Some{b}:
-      Bool.pick(Nm.Trie<Bool>, Byte.is_one(b), skip, Y.Marks.put(k, skip))
+      Wi.If(~Nm.Trie<Bool>, Byte.is_one(b), u => skip, u => Y.Marks.put(k, skip))
     case None{}:
       skip
 
@@ -1884,7 +1884,7 @@ def Ones.take(ks: List<&2, List<&2, Word(8n)>>, +bad: Nm.Trie<Bool>, +real: Nm.T
     case Nil{}:
       ones
     case Con{+k, rest}:
-      One.take(Bool.and(Bool.not(Y.Marks.has(k, bad)), Defs.is_one(Q.Shelf.names(x, [k]))), k, real, x, Ones.take(rest, bad, real, x, ones))
+      One.take(Y.And.then(Bool.not(Y.Marks.has(k, bad)), u => Defs.is_one(Q.Shelf.names(x, [k]))), k, real, x, Ones.take(rest, bad, real, x, ones))
 
 def Ones.heard(h: Heard, ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>, x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match h:

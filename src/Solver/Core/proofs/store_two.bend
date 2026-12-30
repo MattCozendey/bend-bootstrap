@@ -26,6 +26,7 @@ import ./known_terms.bend as KT
 import ./store_raw.bend as Rw
 import ./store_loose.bend as Lo
 import ../../../Shared/proofs/u32.bend as U321
+import ./kind_view.bend as Kv
 
 # Terms are made
 # ==============
@@ -92,429 +93,50 @@ def kind_ok(k: Nat, f: {Nat.is_eq(Mg.Form(k), 7n) == False{} : Bool}) -> KindOk<
     case 24n+j:
       Ar.no(KindOk<24n+j>, Equal.sym(Bool, True{}, False{}, f))
 
-def loose_two(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, +Y: Bk.Term, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Term.loose(Mg.Made2(N, k, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))) : Nat}:
-  match k:
-    case 0n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 0n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(0n))) : Nat}, 7n, 3n, f, {==})
-    case 1n:
-      Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-    case 2n:
-      Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-    case 3n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 3n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(3n))) : Nat}, 0n, 3n, f, {==})
-    case 4n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 4n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(4n))) : Nat}, 2n, 3n, f, {==})
-    case 5n:
-      Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-    case 6n:
-      {==}
-    case 7n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 7n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(7n))) : Nat}, 5n, 3n, f, {==})
-    case 8n:
-      Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-    case 9n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 9n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(9n))) : Nat}, 1n, 3n, f, {==})
-    case 10n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 10n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(10n))) : Nat}, 1n, 3n, f, {==})
-    case 11n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 11n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(11n))) : Nat}, 4n, 3n, f, {==})
-    case 12n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 12n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(12n))) : Nat}, 0n, 3n, f, {==})
-    case 13n:
-      Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-    case 14n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 14n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(14n))) : Nat}, 2n, 3n, f, {==})
-    case 15n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 15n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(15n))) : Nat}, 0n, 3n, f, {==})
-    case 16n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 16n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(16n))) : Nat}, 0n, 3n, f, {==})
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 19n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(19n))) : Nat}, 1n, 3n, f, {==})
-    case 20n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 20n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(20n))) : Nat}, 6n, 3n, f, {==})
-    case 21n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 21n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(21n))) : Nat}, 5n, 3n, f, {==})
-    case 22n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 22n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(22n))) : Nat}, 0n, 3n, f, {==})
-    case 23n:
-      form_no({Mg.Term.loose(Mg.Made2(N, 23n, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(23n))) : Nat}, 0n, 3n, f, {==})
-    case 24n+j:
-      form_no({Mg.Term.loose(Mg.Made2(N, 24n+j, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(24n+j))) : Nat}, 7n, 3n, f, {==})
+def loose_two(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, +Y: Bk.Term, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Term.loose(Mg.Made2(N, k, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))) : Nat}:
+  +z = Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
+  Kv.on_form3(k, k => {Mg.Term.loose(Mg.Made2(N, k, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))) : Nat}, f,
+    z, z, z, {==}, z, z, {==}, {==})
 
-def loose_one(k: Nat, -N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(k)) : Nat}:
-  match k:
-    case 0n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 0n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(0n)) : Nat}, 7n, 1n, f, {==})
-    case 1n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 1n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(1n)) : Nat}, 3n, 1n, f, {==})
-    case 2n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 2n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(2n)) : Nat}, 3n, 1n, f, {==})
-    case 3n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 3n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(3n)) : Nat}, 0n, 1n, f, {==})
-    case 4n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 4n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(4n)) : Nat}, 2n, 1n, f, {==})
-    case 5n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 5n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(5n)) : Nat}, 3n, 1n, f, {==})
-    case 6n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 6n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(6n)) : Nat}, 3n, 1n, f, {==})
-    case 7n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 7n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(7n)) : Nat}, 5n, 1n, f, {==})
-    case 8n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 8n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(8n)) : Nat}, 3n, 1n, f, {==})
-    case 9n:
-      {==}
-    case 10n:
-      Equal.sym(Nat, Nat.sub(Mg.Term.loose(X), 0n), Mg.Term.loose(X), K.sub.zero(Mg.Term.loose(X)))
-    case 11n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 11n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(11n)) : Nat}, 4n, 1n, f, {==})
-    case 12n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 12n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(12n)) : Nat}, 0n, 1n, f, {==})
-    case 13n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 13n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(13n)) : Nat}, 3n, 1n, f, {==})
-    case 14n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 14n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(14n)) : Nat}, 2n, 1n, f, {==})
-    case 15n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 15n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(15n)) : Nat}, 0n, 1n, f, {==})
-    case 16n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 16n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(16n)) : Nat}, 0n, 1n, f, {==})
-    case 17n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 17n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(17n)) : Nat}, 3n, 1n, f, {==})
-    case 18n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 18n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(18n)) : Nat}, 3n, 1n, f, {==})
-    case 19n:
-      Equal.sym(Nat, Nat.sub(Mg.Term.loose(X), 0n), Mg.Term.loose(X), K.sub.zero(Mg.Term.loose(X)))
-    case 20n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 20n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(20n)) : Nat}, 6n, 1n, f, {==})
-    case 21n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 21n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(21n)) : Nat}, 5n, 1n, f, {==})
-    case 22n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 22n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(22n)) : Nat}, 0n, 1n, f, {==})
-    case 23n:
-      form_no({Mg.Term.loose(Mg.Made1(N, 23n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(23n)) : Nat}, 0n, 1n, f, {==})
-    case 24n+j:
-      form_no({Mg.Term.loose(Mg.Made1(N, 24n+j, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(24n+j)) : Nat}, 7n, 1n, f, {==})
+def loose_one(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(k)) : Nat}:
+  +z = Equal.sym(Nat, Nat.sub(Mg.Term.loose(X), 0n), Mg.Term.loose(X), K.sub.zero(Mg.Term.loose(X)))
+  Kv.on_form1_eq(k, k => {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(k)) : Nat}, f,
+    {==}, z, z)
 
-def loose_three(k: Nat, -X: Bk.Term, +Y: Bk.Term, -Z: Bk.Term, f: {Mg.Form(k) == 5n : Nat}) -> {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))), Mg.Term.loose(Z)) : Nat}:
-  match k:
-    case 0n:
-      form_no({Mg.Term.loose(Mg.Made3(0n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(0n))), Mg.Term.loose(Z)) : Nat}, 7n, 5n, f, {==})
-    case 1n:
-      form_no({Mg.Term.loose(Mg.Made3(1n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(1n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 2n:
-      form_no({Mg.Term.loose(Mg.Made3(2n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(2n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 3n:
-      form_no({Mg.Term.loose(Mg.Made3(3n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(3n))), Mg.Term.loose(Z)) : Nat}, 0n, 5n, f, {==})
-    case 4n:
-      form_no({Mg.Term.loose(Mg.Made3(4n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(4n))), Mg.Term.loose(Z)) : Nat}, 2n, 5n, f, {==})
-    case 5n:
-      form_no({Mg.Term.loose(Mg.Made3(5n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(5n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 6n:
-      form_no({Mg.Term.loose(Mg.Made3(6n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(6n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 7n:
-      {==}
-    case 8n:
-      form_no({Mg.Term.loose(Mg.Made3(8n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(8n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 9n:
-      form_no({Mg.Term.loose(Mg.Made3(9n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(9n))), Mg.Term.loose(Z)) : Nat}, 1n, 5n, f, {==})
-    case 10n:
-      form_no({Mg.Term.loose(Mg.Made3(10n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(10n))), Mg.Term.loose(Z)) : Nat}, 1n, 5n, f, {==})
-    case 11n:
-      form_no({Mg.Term.loose(Mg.Made3(11n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(11n))), Mg.Term.loose(Z)) : Nat}, 4n, 5n, f, {==})
-    case 12n:
-      form_no({Mg.Term.loose(Mg.Made3(12n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(12n))), Mg.Term.loose(Z)) : Nat}, 0n, 5n, f, {==})
-    case 13n:
-      form_no({Mg.Term.loose(Mg.Made3(13n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(13n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 14n:
-      form_no({Mg.Term.loose(Mg.Made3(14n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(14n))), Mg.Term.loose(Z)) : Nat}, 2n, 5n, f, {==})
-    case 15n:
-      form_no({Mg.Term.loose(Mg.Made3(15n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(15n))), Mg.Term.loose(Z)) : Nat}, 0n, 5n, f, {==})
-    case 16n:
-      form_no({Mg.Term.loose(Mg.Made3(16n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(16n))), Mg.Term.loose(Z)) : Nat}, 0n, 5n, f, {==})
-    case 17n:
-      form_no({Mg.Term.loose(Mg.Made3(17n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(17n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 18n:
-      form_no({Mg.Term.loose(Mg.Made3(18n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(18n))), Mg.Term.loose(Z)) : Nat}, 3n, 5n, f, {==})
-    case 19n:
-      form_no({Mg.Term.loose(Mg.Made3(19n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(19n))), Mg.Term.loose(Z)) : Nat}, 1n, 5n, f, {==})
-    case 20n:
-      form_no({Mg.Term.loose(Mg.Made3(20n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(20n))), Mg.Term.loose(Z)) : Nat}, 6n, 5n, f, {==})
-    case 21n:
-      Equal.cong(Nat, Nat, y => Mg.Most(Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Z)), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-    case 22n:
-      form_no({Mg.Term.loose(Mg.Made3(22n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(22n))), Mg.Term.loose(Z)) : Nat}, 0n, 5n, f, {==})
-    case 23n:
-      form_no({Mg.Term.loose(Mg.Made3(23n, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(23n))), Mg.Term.loose(Z)) : Nat}, 0n, 5n, f, {==})
-    case 24n+j:
-      form_no({Mg.Term.loose(Mg.Made3(24n+j, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(24n+j))), Mg.Term.loose(Z)) : Nat}, 7n, 5n, f, {==})
+def loose_three(+k: Nat, -X: Bk.Term, +Y: Bk.Term, -Z: Bk.Term, f: {Mg.Form(k) == 5n : Nat}) -> {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))), Mg.Term.loose(Z)) : Nat}:
+  Kv.on_form5_eq(k, k => {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))), Mg.Term.loose(Z)) : Nat}, f,
+    {==},
+    Equal.cong(Nat, Nat, y => Mg.Most(Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Z)), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y)))))
 
-def below_two(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, -l: Nat, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}:
-  match k:
-    case 0n:
-      form_no({Mg.Term.below(Mg.Made2(N, 0n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 7n, 3n, f, {==})
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      form_no({Mg.Term.below(Mg.Made2(N, 3n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 0n, 3n, f, {==})
-    case 4n:
-      form_no({Mg.Term.below(Mg.Made2(N, 4n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 2n, 3n, f, {==})
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      form_no({Mg.Term.below(Mg.Made2(N, 7n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 5n, 3n, f, {==})
-    case 8n:
-      {==}
-    case 9n:
-      form_no({Mg.Term.below(Mg.Made2(N, 9n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 1n, 3n, f, {==})
-    case 10n:
-      form_no({Mg.Term.below(Mg.Made2(N, 10n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 1n, 3n, f, {==})
-    case 11n:
-      form_no({Mg.Term.below(Mg.Made2(N, 11n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 4n, 3n, f, {==})
-    case 12n:
-      form_no({Mg.Term.below(Mg.Made2(N, 12n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 0n, 3n, f, {==})
-    case 13n:
-      {==}
-    case 14n:
-      form_no({Mg.Term.below(Mg.Made2(N, 14n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 2n, 3n, f, {==})
-    case 15n:
-      form_no({Mg.Term.below(Mg.Made2(N, 15n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 0n, 3n, f, {==})
-    case 16n:
-      form_no({Mg.Term.below(Mg.Made2(N, 16n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 0n, 3n, f, {==})
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      form_no({Mg.Term.below(Mg.Made2(N, 19n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 1n, 3n, f, {==})
-    case 20n:
-      form_no({Mg.Term.below(Mg.Made2(N, 20n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 6n, 3n, f, {==})
-    case 21n:
-      form_no({Mg.Term.below(Mg.Made2(N, 21n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 5n, 3n, f, {==})
-    case 22n:
-      form_no({Mg.Term.below(Mg.Made2(N, 22n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 0n, 3n, f, {==})
-    case 23n:
-      form_no({Mg.Term.below(Mg.Made2(N, 23n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 0n, 3n, f, {==})
-    case 24n+j:
-      form_no({Mg.Term.below(Mg.Made2(N, 24n+j, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, 7n, 3n, f, {==})
+def below_two(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, -l: Nat, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}:
+  Kv.on_form3(k, k => {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f,
+    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
-def below_one(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -l: Nat, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}:
-  match k:
-    case 0n:
-      form_no({Mg.Term.below(Mg.Made1(N, 0n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 7n, 1n, f, {==})
-    case 1n:
-      form_no({Mg.Term.below(Mg.Made1(N, 1n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 2n:
-      form_no({Mg.Term.below(Mg.Made1(N, 2n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 3n:
-      form_no({Mg.Term.below(Mg.Made1(N, 3n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 0n, 1n, f, {==})
-    case 4n:
-      form_no({Mg.Term.below(Mg.Made1(N, 4n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 2n, 1n, f, {==})
-    case 5n:
-      form_no({Mg.Term.below(Mg.Made1(N, 5n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 6n:
-      form_no({Mg.Term.below(Mg.Made1(N, 6n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 7n:
-      form_no({Mg.Term.below(Mg.Made1(N, 7n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 5n, 1n, f, {==})
-    case 8n:
-      form_no({Mg.Term.below(Mg.Made1(N, 8n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      form_no({Mg.Term.below(Mg.Made1(N, 11n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 4n, 1n, f, {==})
-    case 12n:
-      form_no({Mg.Term.below(Mg.Made1(N, 12n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 0n, 1n, f, {==})
-    case 13n:
-      form_no({Mg.Term.below(Mg.Made1(N, 13n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 14n:
-      form_no({Mg.Term.below(Mg.Made1(N, 14n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 2n, 1n, f, {==})
-    case 15n:
-      form_no({Mg.Term.below(Mg.Made1(N, 15n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 0n, 1n, f, {==})
-    case 16n:
-      form_no({Mg.Term.below(Mg.Made1(N, 16n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 0n, 1n, f, {==})
-    case 17n:
-      form_no({Mg.Term.below(Mg.Made1(N, 17n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 18n:
-      form_no({Mg.Term.below(Mg.Made1(N, 18n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 3n, 1n, f, {==})
-    case 19n:
-      {==}
-    case 20n:
-      form_no({Mg.Term.below(Mg.Made1(N, 20n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 6n, 1n, f, {==})
-    case 21n:
-      form_no({Mg.Term.below(Mg.Made1(N, 21n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 5n, 1n, f, {==})
-    case 22n:
-      form_no({Mg.Term.below(Mg.Made1(N, 22n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 0n, 1n, f, {==})
-    case 23n:
-      form_no({Mg.Term.below(Mg.Made1(N, 23n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 0n, 1n, f, {==})
-    case 24n+j:
-      form_no({Mg.Term.below(Mg.Made1(N, 24n+j, m, a, X), l) == Mg.Term.below(X, l) : Bool}, 7n, 1n, f, {==})
+def below_one(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -l: Nat, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}:
+  Kv.on_form1_eq(k, k => {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f,
+    {==}, {==}, {==})
 
-def below_three(k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -l: Nat, f: {Mg.Form(k) == 5n : Nat}) -> {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}:
-  match k:
-    case 0n:
-      form_no({Mg.Term.below(Mg.Made3(0n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 7n, 5n, f, {==})
-    case 1n:
-      form_no({Mg.Term.below(Mg.Made3(1n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 2n:
-      form_no({Mg.Term.below(Mg.Made3(2n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 3n:
-      form_no({Mg.Term.below(Mg.Made3(3n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 0n, 5n, f, {==})
-    case 4n:
-      form_no({Mg.Term.below(Mg.Made3(4n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 2n, 5n, f, {==})
-    case 5n:
-      form_no({Mg.Term.below(Mg.Made3(5n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 6n:
-      form_no({Mg.Term.below(Mg.Made3(6n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 7n:
-      {==}
-    case 8n:
-      form_no({Mg.Term.below(Mg.Made3(8n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 9n:
-      form_no({Mg.Term.below(Mg.Made3(9n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 1n, 5n, f, {==})
-    case 10n:
-      form_no({Mg.Term.below(Mg.Made3(10n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 1n, 5n, f, {==})
-    case 11n:
-      form_no({Mg.Term.below(Mg.Made3(11n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 4n, 5n, f, {==})
-    case 12n:
-      form_no({Mg.Term.below(Mg.Made3(12n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 0n, 5n, f, {==})
-    case 13n:
-      form_no({Mg.Term.below(Mg.Made3(13n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 14n:
-      form_no({Mg.Term.below(Mg.Made3(14n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 2n, 5n, f, {==})
-    case 15n:
-      form_no({Mg.Term.below(Mg.Made3(15n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 0n, 5n, f, {==})
-    case 16n:
-      form_no({Mg.Term.below(Mg.Made3(16n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 0n, 5n, f, {==})
-    case 17n:
-      form_no({Mg.Term.below(Mg.Made3(17n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 18n:
-      form_no({Mg.Term.below(Mg.Made3(18n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 3n, 5n, f, {==})
-    case 19n:
-      form_no({Mg.Term.below(Mg.Made3(19n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 1n, 5n, f, {==})
-    case 20n:
-      form_no({Mg.Term.below(Mg.Made3(20n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 6n, 5n, f, {==})
-    case 21n:
-      {==}
-    case 22n:
-      form_no({Mg.Term.below(Mg.Made3(22n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 0n, 5n, f, {==})
-    case 23n:
-      form_no({Mg.Term.below(Mg.Made3(23n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 0n, 5n, f, {==})
-    case 24n+j:
-      form_no({Mg.Term.below(Mg.Made3(24n+j, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, 7n, 5n, f, {==})
+def below_three(+k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -l: Nat, f: {Mg.Form(k) == 5n : Nat}) -> {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}:
+  Kv.on_form5_eq(k, k => {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f,
+    {==}, {==})
 
-def quan_two(k: Nat, -N: Mg.Names, +m: U32, +q: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, e: {S.Quan.of(m) == S.Quan.of(q) : U32}, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Made2(N, k, q, a, X, Y) == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}:
-  match k:
-    case 0n:
-      form_no({Mg.Made2(N, 0n, q, a, X, Y) == Mg.Made2(N, 0n, m, a, X, Y) : Bk.Term}, 7n, 3n, f, {==})
-    case 1n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 2n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 3n:
-      form_no({Mg.Made2(N, 3n, q, a, X, Y) == Mg.Made2(N, 3n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 4n:
-      form_no({Mg.Made2(N, 4n, q, a, X, Y) == Mg.Made2(N, 4n, m, a, X, Y) : Bk.Term}, 2n, 3n, f, {==})
-    case 5n:
-      {==}
-    case 6n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.Let{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 7n:
-      form_no({Mg.Made2(N, 7n, q, a, X, Y) == Mg.Made2(N, 7n, m, a, X, Y) : Bk.Term}, 5n, 3n, f, {==})
-    case 8n:
-      {==}
-    case 9n:
-      form_no({Mg.Made2(N, 9n, q, a, X, Y) == Mg.Made2(N, 9n, m, a, X, Y) : Bk.Term}, 1n, 3n, f, {==})
-    case 10n:
-      form_no({Mg.Made2(N, 10n, q, a, X, Y) == Mg.Made2(N, 10n, m, a, X, Y) : Bk.Term}, 1n, 3n, f, {==})
-    case 11n:
-      form_no({Mg.Made2(N, 11n, q, a, X, Y) == Mg.Made2(N, 11n, m, a, X, Y) : Bk.Term}, 4n, 3n, f, {==})
-    case 12n:
-      form_no({Mg.Made2(N, 12n, q, a, X, Y) == Mg.Made2(N, 12n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 13n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.Tup{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 14n:
-      form_no({Mg.Made2(N, 14n, q, a, X, Y) == Mg.Made2(N, 14n, m, a, X, Y) : Bk.Term}, 2n, 3n, f, {==})
-    case 15n:
-      form_no({Mg.Made2(N, 15n, q, a, X, Y) == Mg.Made2(N, 15n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 16n:
-      form_no({Mg.Made2(N, 16n, q, a, X, Y) == Mg.Made2(N, 16n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 17n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.All{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 18n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.Sig{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 19n:
-      form_no({Mg.Made2(N, 19n, q, a, X, Y) == Mg.Made2(N, 19n, m, a, X, Y) : Bk.Term}, 1n, 3n, f, {==})
-    case 20n:
-      form_no({Mg.Made2(N, 20n, q, a, X, Y) == Mg.Made2(N, 20n, m, a, X, Y) : Bk.Term}, 6n, 3n, f, {==})
-    case 21n:
-      form_no({Mg.Made2(N, 21n, q, a, X, Y) == Mg.Made2(N, 21n, m, a, X, Y) : Bk.Term}, 5n, 3n, f, {==})
-    case 22n:
-      form_no({Mg.Made2(N, 22n, q, a, X, Y) == Mg.Made2(N, 22n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 23n:
-      form_no({Mg.Made2(N, 23n, q, a, X, Y) == Mg.Made2(N, 23n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 24n+j:
-      form_no({Mg.Made2(N, 24n+j, q, a, X, Y) == Mg.Made2(N, 24n+j, m, a, X, Y) : Bk.Term}, 7n, 3n, f, {==})
+def quan_two(+k: Nat, -N: Mg.Names, +m: U32, +q: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, +e: {S.Quan.of(m) == S.Quan.of(q) : U32}, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Made2(N, k, q, a, X, Y) == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}:
+  +s = Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e)
+  Kv.on_form3(k, k => {Mg.Made2(N, k, q, a, X, Y) == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}, f,
+    Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
+    Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
+    {==},
+    Equal.cong(U32, Bk.Term, z => Bk.Term.Let{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
+    {==},
+    Equal.cong(U32, Bk.Term, z => Bk.Term.Tup{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
+    Equal.cong(U32, Bk.Term, z => Bk.Term.All{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
+    Equal.cong(U32, Bk.Term, z => Bk.Term.Sig{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s))
 
-def quan_one(k: Nat, -N: Mg.Names, +m: U32, +q: U32, -a: U32, -X: Bk.Term, e: {S.Quan.of(m) == S.Quan.of(q) : U32}, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Made1(N, k, q, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}:
-  match k:
-    case 0n:
-      form_no({Mg.Made1(N, 0n, q, a, X) == Mg.Made1(N, 0n, m, a, X) : Bk.Term}, 7n, 1n, f, {==})
-    case 1n:
-      form_no({Mg.Made1(N, 1n, q, a, X) == Mg.Made1(N, 1n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 2n:
-      form_no({Mg.Made1(N, 2n, q, a, X) == Mg.Made1(N, 2n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 3n:
-      form_no({Mg.Made1(N, 3n, q, a, X) == Mg.Made1(N, 3n, m, a, X) : Bk.Term}, 0n, 1n, f, {==})
-    case 4n:
-      form_no({Mg.Made1(N, 4n, q, a, X) == Mg.Made1(N, 4n, m, a, X) : Bk.Term}, 2n, 1n, f, {==})
-    case 5n:
-      form_no({Mg.Made1(N, 5n, q, a, X) == Mg.Made1(N, 5n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 6n:
-      form_no({Mg.Made1(N, 6n, q, a, X) == Mg.Made1(N, 6n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 7n:
-      form_no({Mg.Made1(N, 7n, q, a, X) == Mg.Made1(N, 7n, m, a, X) : Bk.Term}, 5n, 1n, f, {==})
-    case 8n:
-      form_no({Mg.Made1(N, 8n, q, a, X) == Mg.Made1(N, 8n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 9n:
-      Equal.cong(U32, Bk.Term, z => Bk.Term.Lam{Mg.Quan.up(U32.to_nat(z)), X}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e))
-    case 10n:
-      {==}
-    case 11n:
-      form_no({Mg.Made1(N, 11n, q, a, X) == Mg.Made1(N, 11n, m, a, X) : Bk.Term}, 4n, 1n, f, {==})
-    case 12n:
-      form_no({Mg.Made1(N, 12n, q, a, X) == Mg.Made1(N, 12n, m, a, X) : Bk.Term}, 0n, 1n, f, {==})
-    case 13n:
-      form_no({Mg.Made1(N, 13n, q, a, X) == Mg.Made1(N, 13n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 14n:
-      form_no({Mg.Made1(N, 14n, q, a, X) == Mg.Made1(N, 14n, m, a, X) : Bk.Term}, 2n, 1n, f, {==})
-    case 15n:
-      form_no({Mg.Made1(N, 15n, q, a, X) == Mg.Made1(N, 15n, m, a, X) : Bk.Term}, 0n, 1n, f, {==})
-    case 16n:
-      form_no({Mg.Made1(N, 16n, q, a, X) == Mg.Made1(N, 16n, m, a, X) : Bk.Term}, 0n, 1n, f, {==})
-    case 17n:
-      form_no({Mg.Made1(N, 17n, q, a, X) == Mg.Made1(N, 17n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 18n:
-      form_no({Mg.Made1(N, 18n, q, a, X) == Mg.Made1(N, 18n, m, a, X) : Bk.Term}, 3n, 1n, f, {==})
-    case 19n:
-      {==}
-    case 20n:
-      form_no({Mg.Made1(N, 20n, q, a, X) == Mg.Made1(N, 20n, m, a, X) : Bk.Term}, 6n, 1n, f, {==})
-    case 21n:
-      form_no({Mg.Made1(N, 21n, q, a, X) == Mg.Made1(N, 21n, m, a, X) : Bk.Term}, 5n, 1n, f, {==})
-    case 22n:
-      form_no({Mg.Made1(N, 22n, q, a, X) == Mg.Made1(N, 22n, m, a, X) : Bk.Term}, 0n, 1n, f, {==})
-    case 23n:
-      form_no({Mg.Made1(N, 23n, q, a, X) == Mg.Made1(N, 23n, m, a, X) : Bk.Term}, 0n, 1n, f, {==})
-    case 24n+j:
-      form_no({Mg.Made1(N, 24n+j, q, a, X) == Mg.Made1(N, 24n+j, m, a, X) : Bk.Term}, 7n, 1n, f, {==})
+def quan_one(+k: Nat, -N: Mg.Names, +m: U32, +q: U32, -a: U32, -X: Bk.Term, e: {S.Quan.of(m) == S.Quan.of(q) : U32}, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Made1(N, k, q, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}:
+  Kv.on_form1_eq(k, k => {Mg.Made1(N, k, q, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}, f,
+    Equal.cong(U32, Bk.Term, z => Bk.Term.Lam{Mg.Quan.up(U32.to_nat(z)), X}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e)),
+    {==},
+    {==})
 
 def ab_named(k: Nat, -m: U32, -q: U32, -a: U32, -Y: Bk.Term, e: {S.Mask.named(m) == S.Mask.named(q) : Bool}, h: {Mg.Row.ab.ok(k, q, a, Y) == True{} : Bool}) -> {Mg.Row.ab.ok(k, m, a, Y) == True{} : Bool}:
   match k:

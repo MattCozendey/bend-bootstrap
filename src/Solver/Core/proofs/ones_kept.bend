@@ -98,7 +98,7 @@ def takes_kept(ks: Names(), +bad: Nm.Trie<Bool>, +real: Nm.Trie<Bool>, +x: Sh.Sh
     case Nil{}:
       h
     case Con{+j, +rest}:
-      take_kept(Bool.and(Bool.not(Y.Marks.has(j, bad)), V.Defs.is_one(Q.Shelf.names(x, [j]))), j, real, x, V.Ones.take(rest, bad, real, x, ones), k, takes_kept(rest, bad, real, x, ones, k, h))
+      take_kept(Y.And.then(Bool.not(Y.Marks.has(j, bad)), u => V.Defs.is_one(Q.Shelf.names(x, [j]))), j, real, x, V.Ones.take(rest, bad, real, x, ones), k, takes_kept(rest, bad, real, x, ones, k, h))
 
 def heard_kept(y: V.Heard, +ks: Names(), +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.heard(y, ks, real, x, ones), k)):
   match y:

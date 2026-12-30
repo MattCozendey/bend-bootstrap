@@ -29,12 +29,12 @@ import ./solver.bend as V
 # The bodies of a try
 # -------------------
 
-def Choices.fresh.if(is_open: Bool, k: List<&2, Word(8n)>, v: Bk.Term, rest: List<&2, Sl.Choice>, none: List<&2, Sl.Choice>) -> List<&2, Sl.Choice>:
+def Choices.fresh.if(is_open: Bool, k: List<&2, Word(8n)>, v: Bk.Term, rest: Unit -> List<&2, Sl.Choice>, none: Unit -> List<&2, Sl.Choice>) -> List<&2, Sl.Choice>:
   match is_open:
     case True{}:
-      Con{Sl.Choice{k, v}, rest}
+      Con{Sl.Choice{k, v}, rest(Unit{})}
     case False{}:
-      none
+      none(Unit{})
 
 # the choices for the open holes, one for each
 def Choices.fresh(cs: List<&2, Sl.Choice>, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Choice>:
@@ -42,7 +42,7 @@ def Choices.fresh(cs: List<&2, Sl.Choice>, +open: List<&2, List<&2, Word(8n)>>) 
     case Nil{}:
       Nil{}
     case Con{Sl.Choice{+k, v}, +rest}:
-      Choices.fresh.if(Th.Names.has(open, k), k, v, Choices.fresh(rest, Sl.Names.drop(open, k)), Choices.fresh(rest, open))
+      Choices.fresh.if(Th.Names.has(open, k), k, v, u => Choices.fresh(rest, Sl.Names.drop(open, k)), u => Choices.fresh(rest, open))
 
 def Names.in(ks: List<&2, List<&2, Word(8n)>>, +p: V.Part) -> List<&2, List<&2, Word(8n)>>:
   match ks:
@@ -275,6 +275,10 @@ def Headed.put(ok: Bool, choices: List<&2, Sl.Choice>, heads: List<&2, List<&2, 
     case False{}:
       rest
 
+def Opaque.fits(plain: Bool, ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Bool:
+  +o = Sl.Defs.is_opaque(ds, k)
+  Bool.pick(Bool, plain, o, Bool.not(o))
+
 # The refusals. plain is right for the defs that are opaque as it says (Sl.Headed.book)
 def Whys.headed(why: List<&2, V.Why>, +choices: List<&2, Sl.Choice>, +heads: List<&2, List<&2, Word(8n)>>, +plain: Bool, +ds: List<&2, Bk.Def>, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
   match why:
@@ -282,7 +286,7 @@ def Whys.headed(why: List<&2, V.Why>, +choices: List<&2, Sl.Choice>, +heads: Lis
       rest
     case Con{V.Why{_, +k, +b}, more}:
       Whys.headed(more, choices, heads, plain, ds,
-        Headed.put(Bool.and(Sl.Letter.refuses(Sd.Byte.to_u32(b)), Bool.pick(Bool, plain, Sl.Defs.is_opaque(ds, k), Bool.not(Sl.Defs.is_opaque(ds, k)))), choices, heads, k, b, rest))
+        Headed.put(Y.And.then(Sl.Letter.refuses(Sd.Byte.to_u32(b)), u => Opaque.fits(plain, ds, k)), choices, heads, k, b, rest))
 
 def Whys.hints.if(fit: Bool, why: List<&2, V.Why>, choices: List<&2, Sl.Choice>, heads: List<&2, List<&2, Word(8n)>>, plain: Bool, ds: List<&2, Bk.Def>) -> List<&2, Sl.Hint>:
   match fit:

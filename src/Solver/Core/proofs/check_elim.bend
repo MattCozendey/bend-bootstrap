@@ -25,51 +25,24 @@ import ./check_step.bend as P
 import ./check_infer.bend as In
 import ./check_real.bend as Rl
 import ./check_rwt.bend as Rw
+import ../../../Book/proofs/view_term.bend as Vt
 
 # A call of a λ or a λ-match on a variable
 # ========================================
 
 # the free variables of t are in t with the values e too
 def low_of(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +l: Nat, +h: FT.Below(l, Ev.Term.subst(t, e, d))) -> FT.Below(l, t):
-  match t:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      h
-    case Bk.Term.Ann{+p0, +p1}:
-      K.and.i(Mg.Term.below(p0, l), Mg.Term.below(p1, l), low_of(p0, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Mg.Term.below(Ev.Term.subst(p1, e, d), l), h)), low_of(p1, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Mg.Term.below(Ev.Term.subst(p1, e, d), l), h)))
-    case Bk.Term.Let{_, +p1, +p2}:
-      K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), h)), low_of(p2, e, 1n+d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), h)))
-    case Bk.Term.Typ{+p0}:
-      low_of(p0, e, d, l, h)
-    case Bk.Term.Min{+p0, +p1}:
-      K.and.i(Mg.Term.below(p0, l), Mg.Term.below(p1, l), low_of(p0, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Mg.Term.below(Ev.Term.subst(p1, e, d), l), h)), low_of(p1, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Mg.Term.below(Ev.Term.subst(p1, e, d), l), h)))
-    case Bk.Term.All{_, +p1, +p2}:
-      K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), h)), low_of(p2, e, 1n+d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), h)))
-    case Bk.Term.Lam{_, +p1}:
-      low_of(p1, e, 1n+d, l, h)
-    case Bk.Term.App{_, +p1, +p2}:
-      K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), h)), low_of(p2, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), h)))
-    case Bk.Term.Sig{_, +p1, +p2}:
-      K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), h)), low_of(p2, e, 1n+d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), h)))
-    case Bk.Term.Tup{_, +p1, +p2}:
-      K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), h)), low_of(p2, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), h)))
-    case Bk.Term.Prj{+p0}:
-      low_of(p0, e, d, l, h)
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, +p1, +p2}:
-      K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), h)), low_of(p2, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+p0, +p1, +p2}:
-      K.and.i(Mg.Term.below(p0, l), Bool.and(Mg.Term.below(p1, l), Mg.Term.below(p2, l)), low_of(p0, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Bool.and(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l)), h)), K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), K.and.r(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Bool.and(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l)), h))), low_of(p2, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), K.and.r(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Bool.and(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l)), h)))))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+p0, +p1, +p2}:
-      K.and.i(Mg.Term.below(p0, l), Bool.and(Mg.Term.below(p1, l), Mg.Term.below(p2, l)), low_of(p0, e, d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Bool.and(Mg.Term.below(Ev.Term.subst(p1, e, 2n+d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l)), h)), K.and.i(Mg.Term.below(p1, l), Mg.Term.below(p2, l), low_of(p1, e, 2n+d, l, K.and.l(Mg.Term.below(Ev.Term.subst(p1, e, 2n+d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), K.and.r(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Bool.and(Mg.Term.below(Ev.Term.subst(p1, e, 2n+d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l)), h))), low_of(p2, e, d, l, K.and.r(Mg.Term.below(Ev.Term.subst(p1, e, 2n+d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), K.and.r(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Bool.and(Mg.Term.below(Ev.Term.subst(p1, e, 2n+d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l)), h)))))
+  Vt.term.bool_imp(
+    ~K.P2(List<&2, Bk.Term>, Nat), ~(_ => Unit), ~Nat, ~True{}, ~True{}, ~Nat.add,
+    ~(x => d0 => u => Mg.Term.below(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, Nat, x), d0), K.p2.snd(List<&2, Bk.Term>, Nat, x))),
+    ~(x => _ => u => Mg.Term.below(u, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
+    ~(x => d0 => i => Mg.Term.below(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, Nat, x), d0, i), K.p2.snd(List<&2, Bk.Term>, Nat, x))),
+    ~(_ => _ => _ => True{}),
+    ~(x => _ => k => Mg.Name.below(k, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
+    ~(x => _ => k => Mg.Name.below(k, K.p2.snd(List<&2, Bk.Term>, Nat, x))),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h0 => h0),
+    t, (e, l), Unit{}, d, h)
 
 def good_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, +v: U32, +S0: Bk.Term, g: Etr.Good(c, w, v, S0)) -> Etr.Good(c, w2, v, S0):
   match g:

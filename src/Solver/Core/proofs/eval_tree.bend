@@ -19,6 +19,7 @@ import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
+import ./kind_view.bend as Kv
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 
@@ -97,60 +98,19 @@ def var_value(-c: St.Ctx, -w: Mg.Rows, b: Bool, +x: U32, +X: Bk.Term, +l: List<&
 type Called<-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term> is Data:
   Called{mm: U32, a: U32, b: U32, cc: U32, F: Bk.Term, X: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, cc, T>, pf: St.Is(c, w, a, F), px: St.Is(c, w, b, X), eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}}
 
-def called_go(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, k: Nat, h: {U32.is_lt(U32.sub(U.U(k), 1), 2) == True{} : Bool}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)) -> Called<c, w, t, T>:
-  match k:
-    case 0n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 1n:
-      Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
-      Called{mm, a, b, cc, F, X, r, pf, px, eq}
-    case 2n:
-      Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
-      Called{mm, a, b, cc, F, X, r, pf, px, eq}
-    case 3n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 4n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 5n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 6n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 7n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 8n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 9n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 10n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 11n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 12n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 13n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 14n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 15n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 16n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 17n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 18n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 19n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 20n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 21n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 22n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 23n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 24n+_:
-      Empty.absurd(Called<c, w, t, T>, v)
+def called_v1(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, v: Mg.View2<St.Ctx.N(c), w, t, 1n, T>) -> Called<c, w, t, T>:
+  Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
+  Called{mm, a, b, cc, F, X, r, pf, px, eq}
+
+def called_v2(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, v: Mg.View2<St.Ctx.N(c), w, t, 2n, T>) -> Called<c, w, t, T>:
+  Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
+  Called{mm, a, b, cc, F, X, r, pf, px, eq}
+
+def called_go(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, +k: Nat, h: {U32.is_lt(U32.sub(U.U(k), 1), 2) == True{} : Bool}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)) -> Called<c, w, t, T>:
+  Kv.on_call(k, k0 => Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k0), k0, T) -> Called<c, w, t, T>, h,
+    ef => v0 => Empty.absurd(Called<c, w, t, T>, (%ef : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); v0)),
+    v0 => called_v1(c, w, t, T, v0),
+    v0 => called_v2(c, w, t, T, v0))(v)
 
 def called(-c: St.Ctx, -w: Mg.Rows, +t: U32, -T: Bk.Term, pt: St.Is(c, w, t, T), h: {E.Ref.is_call(t) == True{} : Bool}) -> Called<c, w, t, T>:
   called_go(c, w, t, T, Mg.Knd(t), (%Bi.kind_u(t) : {U32.is_lt(U32.sub(_, 1), 2) == True{} : Bool}; h), Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt))

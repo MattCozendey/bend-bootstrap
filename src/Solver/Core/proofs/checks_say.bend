@@ -30,6 +30,7 @@ import ./solver_part.bend as Pt
 import ./solver_parts.bend as Pa
 import ./solver_rest.bend as R
 import ./solver_told.bend as To
+import ./term_refs.bend as Tr
 
 # A question that rests on no hole is answered with all that one run of the core says
 # ==================================================================================
@@ -63,47 +64,11 @@ def ref_out(known: Bool, +k: Name(), +rest: Names(), +js: Names(), h: {Th.Names.
       K.and.i(Th.Names.has(js, k), Th.Names.within(rest, js), h, r)
 
 def term_out(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Names(), +js: Names(), +h: {Sl.Term.within(t, js) == True{} : Bool}, r: O.In(rest, js)) -> O.In(O.Term.out(t, names, rest), js):
-  match t:
-    case Bk.Term.Ref{+k}:
-      ref_out(Y.Marks.has(k, names), k, rest, js, h, r)
-    case Bk.Term.Ann{+x0, +T0}:
-      term_out(x0, names, O.Term.out(T0, names, rest), js, K.and.l(Sl.Term.within(x0, js), Sl.Term.within(T0, js), h), term_out(T0, names, rest, js, K.and.r(Sl.Term.within(x0, js), Sl.Term.within(T0, js), h), r))
-    case Bk.Term.Let{_, +x0, +f0}:
-      term_out(x0, names, O.Term.out(f0, names, rest), js, K.and.l(Sl.Term.within(x0, js), Sl.Term.within(f0, js), h), term_out(f0, names, rest, js, K.and.r(Sl.Term.within(x0, js), Sl.Term.within(f0, js), h), r))
-    case Bk.Term.Typ{+q0}:
-      term_out(q0, names, rest, js, h, r)
-    case Bk.Term.Min{+a0, +b0}:
-      term_out(a0, names, O.Term.out(b0, names, rest), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), term_out(b0, names, rest, js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), r))
-    case Bk.Term.All{_, +A0, +B0}:
-      term_out(A0, names, O.Term.out(B0, names, rest), js, K.and.l(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), term_out(B0, names, rest, js, K.and.r(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), r))
-    case Bk.Term.Lam{_, +f0}:
-      term_out(f0, names, rest, js, h, r)
-    case Bk.Term.App{_, +f0, +x0}:
-      term_out(f0, names, O.Term.out(x0, names, rest), js, K.and.l(Sl.Term.within(f0, js), Sl.Term.within(x0, js), h), term_out(x0, names, rest, js, K.and.r(Sl.Term.within(f0, js), Sl.Term.within(x0, js), h), r))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      term_out(A0, names, O.Term.out(B0, names, rest), js, K.and.l(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), term_out(B0, names, rest, js, K.and.r(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), r))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      term_out(a0, names, O.Term.out(b0, names, rest), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), term_out(b0, names, rest, js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), r))
-    case Bk.Term.Prj{+h0}:
-      term_out(h0, names, rest, js, h, r)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      term_out(h0, names, O.Term.out(m0, names, rest), js, K.and.l(Sl.Term.within(h0, js), Sl.Term.within(m0, js), h), term_out(m0, names, rest, js, K.and.r(Sl.Term.within(h0, js), Sl.Term.within(m0, js), h), r))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      term_out(a0, names, O.Term.out(b0, names, O.Term.out(T0, names, rest)), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), K.and.l(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), h)),
-        term_out(b0, names, O.Term.out(T0, names, rest), js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), K.and.l(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), h)), term_out(T0, names, rest, js, K.and.r(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), h), r)))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      term_out(e0, names, O.Term.out(P0, names, O.Term.out(f0, names, rest)), js, K.and.l(Sl.Term.within(e0, js), Sl.Term.within(P0, js), K.and.l(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), h)),
-        term_out(P0, names, O.Term.out(f0, names, rest), js, K.and.r(Sl.Term.within(e0, js), Sl.Term.within(P0, js), K.and.l(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), h)), term_out(f0, names, rest, js, K.and.r(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), h), r)))
-    case Bk.Term.Var{_}:
-      r
-    case Bk.Term.Enu{_}:
-      r
-    case Bk.Term.Lab{_}:
-      r
-    case Bk.Term.Efq{}:
-      r
-    case Bk.Term.Rfl{}:
-      r
+  Tr.with_term(t, u => @+h0: {Sl.Term.within(u, js) == True{} : Bool} -> O.In(rest, js) -> O.In(O.Term.out(u, names, rest), js), +u => +h0 => r0 =>
+    (%Equal.sym(Names(), O.Term.out(u, names, rest), Tr.rfold(~Nm.Trie<Bool>, ~Names(), ~(ns => k => rs => O.Out.if(Y.Marks.has(k, ns), k, rs)), names, Tr.rtree(u), rest), O.out_eq(names, u, rest)) : O.In(_, js)
+      Tr.rfold_and_fwd(~Nm.Trie<Bool>, ~Names(), ~Unit, ~Names(), ~False{}, ~(ns => k => rs => O.Out.if(Y.Marks.has(k, ns), k, rs)), ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => _ => rs => O.In(rs, js0)),
+        ~(ns => js0 => _ => k => rs => hw => hr => ref_out(Y.Marks.has(k, ns), k, rs, js0, hw, hr)),
+        names, js, Unit{}, Tr.rtree(u), rest, (%Tr.within_eq(js, u) : {_ == True{} : Bool}; h0), r0)))(h, r)
 
 def defs_out(ds: Defs(), +names: Nm.Trie<Bool>, +rest: Names(), +js: Names(), +h: {Sl.Defs.within(ds, js) == True{} : Bool}, r: O.In(rest, js)) -> O.In(O.Defs.out(ds, names, rest), js):
   match ds:

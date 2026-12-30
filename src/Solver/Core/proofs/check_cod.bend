@@ -16,6 +16,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check_base.bend as B
+import ../../../Book/proofs/view_term.bend as Vt
 
 # The type of a call by its argument
 # ==================================
@@ -37,45 +38,18 @@ def lacks_var(+i: Nat, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat
       Fr.lift_tail(a, es, d, m, h3)
 
 def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Mg.Term.lacks(t, d) == True{} : Bool}) -> {Ev.Term.subst(t, Con{a, es}, d) == Ev.Term.subst(t, Con{b, es}, d) : Bk.Term}:
-  match t:
-    case Bk.Term.Var{+i}:
-      lacks_var(i, a, b, es, d, h, MS.Tri.of(i, d))
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{+p0, +p1}:
-      MS.Cg.Ann(Ev.Term.subst(p0, Con{a, es}, d), Ev.Term.subst(p0, Con{b, es}, d), Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), lacks_subst(p0, a, b, es, d, K.and.l(Mg.Term.lacks(p0, d), Mg.Term.lacks(p1, d), h)), lacks_subst(p1, a, b, es, d, K.and.r(Mg.Term.lacks(p0, d), Mg.Term.lacks(p1, d), h)))
-    case Bk.Term.Let{+p0, +p1, +p2}:
-      MS.Cg.Let(p0, Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, 1n+d), Ev.Term.subst(p2, Con{b, es}, 1n+d), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, 1n+d), h)), lacks_subst(p2, a, b, es, 1n+d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, 1n+d), h)))
-    case Bk.Term.Typ{+p0}:
-      MS.Cg.Typ(Ev.Term.subst(p0, Con{a, es}, d), Ev.Term.subst(p0, Con{b, es}, d), lacks_subst(p0, a, b, es, d, h))
-    case Bk.Term.Min{+p0, +p1}:
-      MS.Cg.Min(Ev.Term.subst(p0, Con{a, es}, d), Ev.Term.subst(p0, Con{b, es}, d), Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), lacks_subst(p0, a, b, es, d, K.and.l(Mg.Term.lacks(p0, d), Mg.Term.lacks(p1, d), h)), lacks_subst(p1, a, b, es, d, K.and.r(Mg.Term.lacks(p0, d), Mg.Term.lacks(p1, d), h)))
-    case Bk.Term.All{+p0, +p1, +p2}:
-      MS.Cg.All(p0, Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, 1n+d), Ev.Term.subst(p2, Con{b, es}, 1n+d), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, 1n+d), h)), lacks_subst(p2, a, b, es, 1n+d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, 1n+d), h)))
-    case Bk.Term.Lam{+p0, +p1}:
-      MS.Cg.Lam(p0, Ev.Term.subst(p1, Con{a, es}, 1n+d), Ev.Term.subst(p1, Con{b, es}, 1n+d), lacks_subst(p1, a, b, es, 1n+d, h))
-    case Bk.Term.App{+p0, +p1, +p2}:
-      MS.Cg.App(p0, Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, d), Ev.Term.subst(p2, Con{b, es}, d), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), h)), lacks_subst(p2, a, b, es, d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), h)))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
-      MS.Cg.Sig(p0, Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, 1n+d), Ev.Term.subst(p2, Con{b, es}, 1n+d), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, 1n+d), h)), lacks_subst(p2, a, b, es, 1n+d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, 1n+d), h)))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
-      MS.Cg.Tup(p0, Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, d), Ev.Term.subst(p2, Con{b, es}, d), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), h)), lacks_subst(p2, a, b, es, d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), h)))
-    case Bk.Term.Prj{+p0}:
-      MS.Cg.Prj(Ev.Term.subst(p0, Con{a, es}, d), Ev.Term.subst(p0, Con{b, es}, d), lacks_subst(p0, a, b, es, d, h))
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
-      MS.Cg.Mat(p0, Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, d), Ev.Term.subst(p2, Con{b, es}, d), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), h)), lacks_subst(p2, a, b, es, d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+p0, +p1, +p2}:
-      MS.Cg.Eql(Ev.Term.subst(p0, Con{a, es}, d), Ev.Term.subst(p0, Con{b, es}, d), Ev.Term.subst(p1, Con{a, es}, d), Ev.Term.subst(p1, Con{b, es}, d), Ev.Term.subst(p2, Con{a, es}, d), Ev.Term.subst(p2, Con{b, es}, d), lacks_subst(p0, a, b, es, d, K.and.l(Mg.Term.lacks(p0, d), Bool.and(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d)), h)), lacks_subst(p1, a, b, es, d, K.and.l(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), K.and.r(Mg.Term.lacks(p0, d), Bool.and(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d)), h))), lacks_subst(p2, a, b, es, d, K.and.r(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d), K.and.r(Mg.Term.lacks(p0, d), Bool.and(Mg.Term.lacks(p1, d), Mg.Term.lacks(p2, d)), h))))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+p0, +p1, +p2}:
-      MS.Cg.Rwt(Ev.Term.subst(p0, Con{a, es}, d), Ev.Term.subst(p0, Con{b, es}, d), Ev.Term.subst(p1, Con{a, es}, 2n+d), Ev.Term.subst(p1, Con{b, es}, 2n+d), Ev.Term.subst(p2, Con{a, es}, d), Ev.Term.subst(p2, Con{b, es}, d), lacks_subst(p0, a, b, es, d, K.and.l(Mg.Term.lacks(p0, d), Bool.and(Mg.Term.lacks(p1, 2n+d), Mg.Term.lacks(p2, d)), h)), lacks_subst(p1, a, b, es, 2n+d, K.and.l(Mg.Term.lacks(p1, 2n+d), Mg.Term.lacks(p2, d), K.and.r(Mg.Term.lacks(p0, d), Bool.and(Mg.Term.lacks(p1, 2n+d), Mg.Term.lacks(p2, d)), h))), lacks_subst(p2, a, b, es, d, K.and.r(Mg.Term.lacks(p1, 2n+d), Mg.Term.lacks(p2, d), K.and.r(Mg.Term.lacks(p0, d), Bool.and(Mg.Term.lacks(p1, 2n+d), Mg.Term.lacks(p2, d)), h))))
+  Vt.term.hom_eq_g(
+    ~K.P2(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>)), ~Nat, ~Nat.add,
+    ~(x => d0 => u => Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0)),
+    ~(x => d0 => u => Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0)),
+    ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0, i)),
+    ~(x => d0 => i => Ev.Term.lift(Con{K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x))}, d0, i)),
+    ~(_ => _ => k => Bk.Term.Ref{k}), ~(_ => _ => k => Bk.Term.Ref{k}),
+    ~True{}, ~(_ => d0 => u => Mg.Term.lacks(u, d0)), ~(_ => d0 => i => Bool.not(Nat.is_eq(i, d0))), ~(_ => _ => _ => True{}),
+    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(x => d0 => i => h0 => lacks_var(i, K.p2.fst(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x), K.p2.fst(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), K.p2.snd(Bk.Term, List<&2, Bk.Term>, K.p2.snd(Bk.Term, K.P2(Bk.Term, List<&2, Bk.Term>), x)), d0, h0, MS.Tri.of(i, d0))),
+    ~(_ => _ => _ => _ => {==}),
+    t, (a, (b, es)), d, h)
 
 # Quantities
 # ----------

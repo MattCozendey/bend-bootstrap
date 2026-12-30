@@ -19,6 +19,7 @@ import ./subst_look.bend as Lk
 import ./kind_way.bend as KW
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ./kind_view.bend as Kv
 
 # A look of a map at a term
 # =========================
@@ -177,164 +178,14 @@ def loose_row(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +X
 # -----
 
 # a kind whose row has parts is none of these
-def rowy_var(k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {U32.is_eq(U.U(k), 23) == False{} : Bool}:
-  match k:
-    case 0n:
-      Tm.no({U32.is_eq(U.U(0n), 23) == False{} : Bool}, rk)
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      Tm.no({U32.is_eq(U.U(3n), 23) == False{} : Bool}, rk)
-    case 4n:
-      Tm.no({U32.is_eq(U.U(4n), 23) == False{} : Bool}, rk)
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      Tm.no({U32.is_eq(U.U(12n), 23) == False{} : Bool}, rk)
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      Tm.no({U32.is_eq(U.U(15n), 23) == False{} : Bool}, rk)
-    case 16n:
-      Tm.no({U32.is_eq(U.U(16n), 23) == False{} : Bool}, rk)
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      Tm.no({U32.is_eq(U.U(20n), 23) == False{} : Bool}, rk)
-    case 21n:
-      {==}
-    case 22n:
-      Tm.no({U32.is_eq(U.U(22n), 23) == False{} : Bool}, rk)
-    case 23n:
-      Tm.no({U32.is_eq(U.U(23n), 23) == False{} : Bool}, rk)
-    case 24n+j:
-      Tm.no({U32.is_eq(U.U(24n+j), 23) == False{} : Bool}, rk)
+def rowy_var(+k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {U32.is_eq(U.U(k), 23) == False{} : Bool}:
+  Kv.on_rowy(k, k => {U32.is_eq(U.U(k), 23) == False{} : Bool}, rk, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
-def rowy_flt(k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {U32.is_eq(U.U(k), 4) == False{} : Bool}:
-  match k:
-    case 0n:
-      Tm.no({U32.is_eq(U.U(0n), 4) == False{} : Bool}, rk)
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      Tm.no({U32.is_eq(U.U(3n), 4) == False{} : Bool}, rk)
-    case 4n:
-      Tm.no({U32.is_eq(U.U(4n), 4) == False{} : Bool}, rk)
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      Tm.no({U32.is_eq(U.U(12n), 4) == False{} : Bool}, rk)
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      Tm.no({U32.is_eq(U.U(15n), 4) == False{} : Bool}, rk)
-    case 16n:
-      Tm.no({U32.is_eq(U.U(16n), 4) == False{} : Bool}, rk)
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      Tm.no({U32.is_eq(U.U(20n), 4) == False{} : Bool}, rk)
-    case 21n:
-      {==}
-    case 22n:
-      Tm.no({U32.is_eq(U.U(22n), 4) == False{} : Bool}, rk)
-    case 23n:
-      Tm.no({U32.is_eq(U.U(23n), 4) == False{} : Bool}, rk)
-    case 24n+j:
-      Tm.no({U32.is_eq(U.U(24n+j), 4) == False{} : Bool}, rk)
+def rowy_flt(+k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {U32.is_eq(U.U(k), 4) == False{} : Bool}:
+  Kv.on_rowy(k, k => {U32.is_eq(U.U(k), 4) == False{} : Bool}, rk, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
-def rowy_stays(k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {E.Kind.stays(U.U(k)) == False{} : Bool}:
-  match k:
-    case 0n:
-      Tm.no({E.Kind.stays(U.U(0n)) == False{} : Bool}, rk)
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      Tm.no({E.Kind.stays(U.U(3n)) == False{} : Bool}, rk)
-    case 4n:
-      Tm.no({E.Kind.stays(U.U(4n)) == False{} : Bool}, rk)
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      Tm.no({E.Kind.stays(U.U(12n)) == False{} : Bool}, rk)
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      Tm.no({E.Kind.stays(U.U(15n)) == False{} : Bool}, rk)
-    case 16n:
-      Tm.no({E.Kind.stays(U.U(16n)) == False{} : Bool}, rk)
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      Tm.no({E.Kind.stays(U.U(20n)) == False{} : Bool}, rk)
-    case 21n:
-      {==}
-    case 22n:
-      Tm.no({E.Kind.stays(U.U(22n)) == False{} : Bool}, rk)
-    case 23n:
-      Tm.no({E.Kind.stays(U.U(23n)) == False{} : Bool}, rk)
-    case 24n+j:
-      Tm.no({E.Kind.stays(U.U(24n+j)) == False{} : Bool}, rk)
+def rowy_stays(+k: Nat, rk: {Lk.Rowy(k) == True{} : Bool}) -> {E.Kind.stays(U.U(k)) == False{} : Bool}:
+  Kv.on_rowy(k, k => {E.Kind.stays(U.U(k)) == False{} : Bool}, rk, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 # The look of the map of the values
 # ---------------------------------

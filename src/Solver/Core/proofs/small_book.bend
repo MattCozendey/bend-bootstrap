@@ -23,6 +23,7 @@ import ./solver_check.bend as Ck
 import ./solver_out.bend as O
 import ./solver_reach.bend as Re
 import ./solver_shelf.bend as Ss
+import ./term_refs.bend as Tr
 
 # The small book that is made
 # ===========================
@@ -89,47 +90,35 @@ def grow_then(-f: Y.Seen -> Y.Seen, -x: Y.Seen, +ks: Re.Names(), -l: Re.Names(),
 def grow_two(-x: Y.Seen, +ks: Re.Names(), -l: Re.Names(), -l1: Re.Names(), -l2: Re.Names(), -t: Bk.Term, g: Grow<x, ks, l, l1>, next: @+ks1: Re.Names() -> Grow<Y.Term.seen(t, Y.Seen{ks1, V.Marks.of(l1)}), ks1, l1, l2>) -> Grow<Y.Term.seen(t, x), ks, l, l2>:
   grow_then(x => Y.Term.seen(t, x), x, ks, l, l1, l2, g, next)
 
-def grow(t: Bk.Term, +ks: Re.Names(), +l: Re.Names()) -> Grow<Y.Term.seen(t, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(t, l)>:
-  match t:
-    case Bk.Term.Ref{+k}:
+def grow_go(x: Tr.RTree, +ks: Re.Names(), +l: Re.Names()) ->
+  Grow<Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, x, Y.Seen{ks, V.Marks.of(l)}), ks, l, Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, x, l)>:
+  match x:
+    case Tr.RTree.nil{}:
+      Grow.of{Nil{}, {==}, {==}}
+    case Tr.RTree.ref{+k}:
       %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(l)), Th.Names.has(l, k), Ck.marks(l, k)) : Grow<Y.Seen.if(_, k, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Add(Th.Names.has(l, k), k, l)>
       grow_ref(Th.Names.has(l, k), k, ks, l)
-    case Bk.Term.Ann{+x0, +T0}:
-      grow_two(Y.Term.seen(T0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(T0, l), Re.Sn(x0, Re.Sn(T0, l)), x0, grow(T0, ks, l), ks1 => grow(x0, ks1, Re.Sn(T0, l)))
-    case Bk.Term.Let{_, +x0, +f0}:
-      grow_two(Y.Term.seen(f0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(f0, l), Re.Sn(x0, Re.Sn(f0, l)), x0, grow(f0, ks, l), ks1 => grow(x0, ks1, Re.Sn(f0, l)))
-    case Bk.Term.Typ{+q0}:
-      grow(q0, ks, l)
-    case Bk.Term.Min{+a0, +b0}:
-      grow_two(Y.Term.seen(b0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(b0, l), Re.Sn(a0, Re.Sn(b0, l)), a0, grow(b0, ks, l), ks1 => grow(a0, ks1, Re.Sn(b0, l)))
-    case Bk.Term.All{_, +A0, +B0}:
-      grow_two(Y.Term.seen(B0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(B0, l), Re.Sn(A0, Re.Sn(B0, l)), A0, grow(B0, ks, l), ks1 => grow(A0, ks1, Re.Sn(B0, l)))
-    case Bk.Term.Lam{_, +f0}:
-      grow(f0, ks, l)
-    case Bk.Term.App{_, +f0, +x0}:
-      grow_two(Y.Term.seen(x0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(x0, l), Re.Sn(f0, Re.Sn(x0, l)), f0, grow(x0, ks, l), ks1 => grow(f0, ks1, Re.Sn(x0, l)))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      grow_two(Y.Term.seen(B0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(B0, l), Re.Sn(A0, Re.Sn(B0, l)), A0, grow(B0, ks, l), ks1 => grow(A0, ks1, Re.Sn(B0, l)))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      grow_two(Y.Term.seen(b0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(b0, l), Re.Sn(a0, Re.Sn(b0, l)), a0, grow(b0, ks, l), ks1 => grow(a0, ks1, Re.Sn(b0, l)))
-    case Bk.Term.Prj{+h0}:
-      grow(h0, ks, l)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      grow_two(Y.Term.seen(m0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(m0, l), Re.Sn(h0, Re.Sn(m0, l)), h0, grow(m0, ks, l), ks1 => grow(h0, ks1, Re.Sn(m0, l)))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      grow_two(Y.Term.seen(b0, Y.Term.seen(T0, Y.Seen{ks, V.Marks.of(l)})), ks, l, Re.Sn(b0, Re.Sn(T0, l)), Re.Sn(a0, Re.Sn(b0, Re.Sn(T0, l))), a0, grow_two(Y.Term.seen(T0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(T0, l), Re.Sn(b0, Re.Sn(T0, l)), b0, grow(T0, ks, l), ks1 => grow(b0, ks1, Re.Sn(T0, l))), ks1 => grow(a0, ks1, Re.Sn(b0, Re.Sn(T0, l))))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      grow_two(Y.Term.seen(P0, Y.Term.seen(f0, Y.Seen{ks, V.Marks.of(l)})), ks, l, Re.Sn(P0, Re.Sn(f0, l)), Re.Sn(e0, Re.Sn(P0, Re.Sn(f0, l))), e0, grow_two(Y.Term.seen(f0, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(f0, l), Re.Sn(P0, Re.Sn(f0, l)), P0, grow(f0, ks, l), ks1 => grow(P0, ks1, Re.Sn(f0, l))), ks1 => grow(e0, ks1, Re.Sn(P0, Re.Sn(f0, l))))
-    case Bk.Term.Var{_}:
-      Grow.of{Nil{}, {==}, {==}}
-    case Bk.Term.Enu{_}:
-      Grow.of{Nil{}, {==}, {==}}
-    case Bk.Term.Lab{_}:
-      Grow.of{Nil{}, {==}, {==}}
-    case Bk.Term.Efq{}:
-      Grow.of{Nil{}, {==}, {==}}
-    case Bk.Term.Rfl{}:
-      Grow.of{Nil{}, {==}, {==}}
+    case Tr.RTree.two{+a, +b}:
+      +lb = Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, b, l)
+      grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, a, s),
+        Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, Y.Seen{ks, V.Marks.of(l)}), ks, l, lb,
+        Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, a, lb),
+        grow_go(b, ks, l), ks1 => grow_go(a, ks1, lb))
+    case Tr.RTree.tri{+a, +b, +c}:
+      +lc = Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, c, l)
+      +lb = Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, b, lc)
+      +sc = Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, c, Y.Seen{ks, V.Marks.of(l)})
+      grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, a, s),
+        Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, sc), ks, l, lb,
+        Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, a, lb),
+        grow_then(s => Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s0 => Y.Seen.put(s0, k)), Unit{}, b, s), sc, ks, l, lc, lb, grow_go(c, ks, l), ks1 => grow_go(b, ks1, lc)),
+        ks1 => grow_go(a, ks1, lb))
+
+def grow(t: Bk.Term, +ks: Re.Names(), +l: Re.Names()) -> Grow<Y.Term.seen(t, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(t, l)>:
+  Tr.with_term(t, u => Grow<Y.Term.seen(u, Y.Seen{ks, V.Marks.of(l)}), ks, l, Re.Sn(u, l)>, +u =>
+    %Equal.sym(Y.Seen, Y.Term.seen(u, Y.Seen{ks, V.Marks.of(l)}), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{ks, V.Marks.of(l)}), Tr.seen_eq(u, Y.Seen{ks, V.Marks.of(l)})) : Grow<_, ks, l, Re.Sn(u, l)>
+    %Equal.sym(Re.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : Grow<Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{ks, V.Marks.of(l)}), ks, l, _>
+    grow_go(Tr.rtree(u), ks, l))
 
 def add_into(b: Bool, +k: Re.Name(), +l: Re.Names(), +js: Re.Names(), w: {Th.Names.has(js, k) == True{} : Bool}, h: O.In(l, js)) -> O.In(Re.Add(b, k, l), js):
   match b:
@@ -139,45 +128,11 @@ def add_into(b: Bool, +k: Re.Name(), +l: Re.Names(), +js: Re.Names(), w: {Th.Nam
       K.and.i(Th.Names.has(js, k), Th.Names.within(l, js), w, h)
 
 def sn_into(t: Bk.Term, +l: Re.Names(), +js: Re.Names(), +w: {Sl.Term.within(t, js) == True{} : Bool}, h: O.In(l, js)) -> O.In(Re.Sn(t, l), js):
-  match t:
-    case Bk.Term.Ref{+k}:
-      add_into(Th.Names.has(l, k), k, l, js, w, h)
-    case Bk.Term.Ann{+x0, +T0}:
-      sn_into(x0, Re.Sn(T0, l), js, K.and.l(Sl.Term.within(x0, js), Sl.Term.within(T0, js), w), sn_into(T0, l, js, K.and.r(Sl.Term.within(x0, js), Sl.Term.within(T0, js), w), h))
-    case Bk.Term.Let{_, +x0, +f0}:
-      sn_into(x0, Re.Sn(f0, l), js, K.and.l(Sl.Term.within(x0, js), Sl.Term.within(f0, js), w), sn_into(f0, l, js, K.and.r(Sl.Term.within(x0, js), Sl.Term.within(f0, js), w), h))
-    case Bk.Term.Typ{+q0}:
-      sn_into(q0, l, js, w, h)
-    case Bk.Term.Min{+a0, +b0}:
-      sn_into(a0, Re.Sn(b0, l), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), w), sn_into(b0, l, js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), w), h))
-    case Bk.Term.All{_, +A0, +B0}:
-      sn_into(A0, Re.Sn(B0, l), js, K.and.l(Sl.Term.within(A0, js), Sl.Term.within(B0, js), w), sn_into(B0, l, js, K.and.r(Sl.Term.within(A0, js), Sl.Term.within(B0, js), w), h))
-    case Bk.Term.Lam{_, +f0}:
-      sn_into(f0, l, js, w, h)
-    case Bk.Term.App{_, +f0, +x0}:
-      sn_into(f0, Re.Sn(x0, l), js, K.and.l(Sl.Term.within(f0, js), Sl.Term.within(x0, js), w), sn_into(x0, l, js, K.and.r(Sl.Term.within(f0, js), Sl.Term.within(x0, js), w), h))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      sn_into(A0, Re.Sn(B0, l), js, K.and.l(Sl.Term.within(A0, js), Sl.Term.within(B0, js), w), sn_into(B0, l, js, K.and.r(Sl.Term.within(A0, js), Sl.Term.within(B0, js), w), h))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      sn_into(a0, Re.Sn(b0, l), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), w), sn_into(b0, l, js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), w), h))
-    case Bk.Term.Prj{+h0}:
-      sn_into(h0, l, js, w, h)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      sn_into(h0, Re.Sn(m0, l), js, K.and.l(Sl.Term.within(h0, js), Sl.Term.within(m0, js), w), sn_into(m0, l, js, K.and.r(Sl.Term.within(h0, js), Sl.Term.within(m0, js), w), h))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      sn_into(a0, Re.Sn(b0, Re.Sn(T0, l)), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), K.and.l(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), w)), sn_into(b0, Re.Sn(T0, l), js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), K.and.l(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), w)), sn_into(T0, l, js, K.and.r(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), w), h)))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      sn_into(e0, Re.Sn(P0, Re.Sn(f0, l)), js, K.and.l(Sl.Term.within(e0, js), Sl.Term.within(P0, js), K.and.l(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), w)), sn_into(P0, Re.Sn(f0, l), js, K.and.r(Sl.Term.within(e0, js), Sl.Term.within(P0, js), K.and.l(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), w)), sn_into(f0, l, js, K.and.r(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), w), h)))
-    case Bk.Term.Var{_}:
-      h
-    case Bk.Term.Enu{_}:
-      h
-    case Bk.Term.Lab{_}:
-      h
-    case Bk.Term.Efq{}:
-      h
-    case Bk.Term.Rfl{}:
-      h
+  Tr.with_term(t, u => @+w0: {Sl.Term.within(u, js) == True{} : Bool} -> O.In(l, js) -> O.In(Re.Sn(u, l), js), +u => +w0 => h0 =>
+    (%Equal.sym(Re.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Re.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : O.In(_, js)
+      Tr.rfold_and_fwd(~Unit, ~Re.Names(), ~Unit, ~Re.Names(), ~False{}, ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => _ => l0 => O.In(l0, js0)),
+        ~(_ => js0 => _ => k => l0 => hw => hl => add_into(Th.Names.has(l0, k), k, l0, js0, hw, hl)),
+        Unit{}, js, Unit{}, Tr.rtree(u), l, (%Tr.within_eq(js, u) : {_ == True{} : Bool}; w0), h0)))(w, h)
 
 # What defs need
 # --------------
@@ -658,7 +613,7 @@ def plain_put(b: Bool, c: Bool, +k: Re.Name(), +T: Bk.Term, +v: Bk.Term, -a: Re.
 type Shut<-o: Bool, -c: Bool, -r: Re.Defs(), -real: Nm.Trie<Bool>> is Data:
   Shut{h: {Bool.and(o, c) == False{} : Bool}, more: {Sb.Defs.is_open(r, real) == False{} : Bool}}
 
-def shut_or(c: Bool, -r: Re.Defs(), -real: Nm.Trie<Bool>, h: {Bool.or(c, Sb.Defs.is_open(r, real)) == False{} : Bool}) -> Shut<True{}, c, r, real>:
+def shut_or(c: Bool, -r: Re.Defs(), -real: Nm.Trie<Bool>, h: {Y.Or.then(c, u => Sb.Defs.is_open(r, real)) == False{} : Bool}) -> Shut<True{}, c, r, real>:
   match c:
     case True{}:
       K.ft(Shut<True{}, True{}, r, real>, h)

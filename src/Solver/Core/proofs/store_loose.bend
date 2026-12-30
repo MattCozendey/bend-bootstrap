@@ -23,6 +23,7 @@ import ./store_grow.bend as Gr
 import ./store_mk.bend as Mk
 
 import ./store_raw.bend as Rw
+import ./kind_view.bend as Kv
 import ../../../Shared/proofs/u32.bend as U321
 
 # How many indexes a term needs, by its number
@@ -157,59 +158,15 @@ def weight_eq(-m: St.M, -t: U32, -T: Bk.Term, -T2: Bk.Term, e: {T == T2 : Bk.Ter
   %Equal.sym(Bk.Term, T, T2, e) : Weight<m, t, Mg.Term.loose(_)>
   w
 
-def weight_leaf(k: Nat, -m: St.M, -N: Mg.Names, +t: U32, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> Weight<m, t, Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t)))>:
-  match k:
-    case 0n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 0n, S.Ref.at(t)))>, 6n, f)
-    case 1n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 1n, S.Ref.at(t)))>, 2n, f)
-    case 2n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 2n, S.Ref.at(t)))>, 2n, f)
-    case 3n:
-      tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))
-    case 4n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 4n, S.Ref.at(t)))>, 1n, f)
-    case 5n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 5n, S.Ref.at(t)))>, 2n, f)
-    case 6n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 6n, S.Ref.at(t)))>, 2n, f)
-    case 7n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 7n, S.Ref.at(t)))>, 4n, f)
-    case 8n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 8n, S.Ref.at(t)))>, 2n, f)
-    case 9n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 9n, S.Ref.at(t)))>, 0n, f)
-    case 10n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 10n, S.Ref.at(t)))>, 0n, f)
-    case 11n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 11n, S.Ref.at(t)))>, 3n, f)
-    case 12n:
-      tight(m, t, Mk.and_r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))
-    case 13n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 13n, S.Ref.at(t)))>, 2n, f)
-    case 14n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 14n, S.Ref.at(t)))>, 1n, f)
-    case 15n:
-      tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))
-    case 16n:
-      tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok))
-    case 17n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 17n, S.Ref.at(t)))>, 2n, f)
-    case 18n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 18n, S.Ref.at(t)))>, 2n, f)
-    case 19n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 19n, S.Ref.at(t)))>, 0n, f)
-    case 20n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 20n, S.Ref.at(t)))>, 5n, f)
-    case 21n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 21n, S.Ref.at(t)))>, 4n, f)
-    case 22n:
-      tight(m, t, Mk.and_r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))
-    case 23n:
-      weight_var(m, t, ek, Q.eq.of(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3), Mk.and_l(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok))),
-        Mk.and_r(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok)))
-    case 24n+j:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 24n+j, S.Ref.at(t)))>, 6n, f)
+def weight_leaf(+k: Nat, -m: St.M, -N: Mg.Names, +t: U32, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> Weight<m, t, Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t)))>:
+  Kv.on_form0_eq(k, k => {Mg.Knd(t) == k : Nat} -> @+ok0: {Mg.Leaf.ok(N, k, t) == True{} : Bool} -> Weight<m, t, Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t)))>, f,
+    _ => +ok0 => tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok0))),
+    _ => +ok0 => tight(m, t, Mk.and_r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok0)),
+    _ => +ok0 => tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok0))),
+    _ => +ok0 => tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok0)),
+    _ => +ok0 => tight(m, t, Mk.and_r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok0)),
+    ek0 => +ok0 => weight_var(m, t, ek0, Q.eq.of(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3), Mk.and_l(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok0))),
+      Mk.and_r(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok0))))(ek, ok)
 
 # a term with a row
 def no_var_of(b: Bool, +t: U32, h: {S.Ref.is(t, S.K.VAR()) == b : Bool}, +j: Nat, f: {Mg.Form(Mg.Knd(t)) == 1n+j : Nat}) -> {b == False{} : Bool}:

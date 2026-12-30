@@ -81,7 +81,7 @@ def Defs.is_open(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>) -> Bool:
     case Con{Bk.Def{_, _, _, False{}}, rest}:
       Defs.is_open(rest, real)
     case Con{Bk.Def{k, _, _, True{}}, rest}:
-      Bool.or(Y.Marks.has(k, real), Defs.is_open(rest, real))
+      Y.Or.then(Y.Marks.has(k, real), u => Defs.is_open(rest, real))
 
 # plain: only the heads are opaque (Sl.Def.headed)
 def Defs.small(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> List<&2, Bk.Def>:

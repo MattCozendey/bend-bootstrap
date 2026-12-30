@@ -172,10 +172,10 @@ def seals_here(b: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, -a: Defs(), eb: {B
 type Two<-a: Bool, -b: Bool> is Data:
   Two{a: Not(a), b: Not(b)}
 
-def two_or(a: Bool, -b: Bool, h: Not(Bool.or(a, b))) -> Two<a, b>:
+def two_or(a: Bool, -f: Unit -> Bool, h: Not(Y.Or.then(a, f))) -> Two<a, f(Unit{})>:
   match a:
     case True{}:
-      K.ft(Two<True{}, b>, h)
+      K.ft(Two<True{}, f(Unit{})>, h)
     case False{}:
       Two{{==}, h}
 
@@ -183,20 +183,24 @@ def or_not(-a: Bool, -b: Bool, x: Not(a), y: Not(b)) -> Not(Bool.or(a, b)):
   %Equal.sym(Bool, a, False{}, x) : Not(Bool.or(_, b))
   y
 
+def or_then_not(-a: Bool, -f: Unit -> Bool, x: Not(a), y: Not(f(Unit{}))) -> Not(Y.Or.then(a, f)):
+  %Equal.sym(Bool, a, False{}, x) : Not(Y.Or.then(_, f))
+  y
+
 def open_put_if(b: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +r: Defs(), +real: Real(), eb: {Sd.Name.is_eq(k, n) == b : Bool}, h: Two<Y.Marks.has(n, real), Q.Defs.is_open(r, real)>, +hk: Not(Seals(Con{Bk.Def{n, T, v, True{}}, r}, k)),
-  go: Not(Q.Defs.is_open(r, real)) -> Not(Q.Defs.is_open(r, Y.Marks.put(k, real)))) -> Not(Bool.or(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)))):
+  go: Not(Q.Defs.is_open(r, real)) -> Not(Q.Defs.is_open(r, Y.Marks.put(k, real)))) -> Not(Y.Or.then(Y.Marks.has(n, Y.Marks.put(k, real)), u => Q.Defs.is_open(r, Y.Marks.put(k, real)))):
   match b h:
     case True{} _:
-      Empty.absurd(Not(Bool.or(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)))), seals_here(True{}, n, T, v, D.Defs.keep(r, [k]), {==}, (%eb : Not(V.Defs.are_sealed(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, True{}}, D.Defs.keep(r, [k])))); hk)))
+      Empty.absurd(Not(Y.Or.then(Y.Marks.has(n, Y.Marks.put(k, real)), u => Q.Defs.is_open(r, Y.Marks.put(k, real)))), seals_here(True{}, n, T, v, D.Defs.keep(r, [k]), {==}, (%eb : Not(V.Defs.are_sealed(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, True{}}, D.Defs.keep(r, [k])))); hk)))
     case False{} Two{a, c}:
-      or_not(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)),
+      or_then_not(Y.Marks.has(n, Y.Marks.put(k, real)), u => Q.Defs.is_open(r, Y.Marks.put(k, real)),
         (%Equal.sym(Bool, Y.Marks.has(n, Y.Marks.put(k, real)), Bool.or(Sd.Name.is_eq(k, n), Y.Marks.has(n, real)), Lf.put_is(k, real, n)) : Not(_); or_not(Sd.Name.is_eq(k, n), Y.Marks.has(n, real), eb, a)), go(c))
 
 def open_put_flag(o: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +r: Defs(), +real: Real(), h: Not(Q.Defs.is_open(Con{Bk.Def{n, T, v, o}, r}, real)), +hk: Not(Seals(Con{Bk.Def{n, T, v, o}, r}, k)),
   go: Not(Q.Defs.is_open(r, real)) -> Not(Q.Defs.is_open(r, Y.Marks.put(k, real)))) -> Not(Q.Defs.is_open(Con{Bk.Def{n, T, v, o}, r}, Y.Marks.put(k, real))):
   match o:
     case True{}:
-      open_put_if(Sd.Name.is_eq(k, n), n, k, T, v, r, real, {==}, two_or(Y.Marks.has(n, real), Q.Defs.is_open(r, real), h), hk, go)
+      open_put_if(Sd.Name.is_eq(k, n), n, k, T, v, r, real, {==}, two_or(Y.Marks.has(n, real), u => Q.Defs.is_open(r, real), h), hk, go)
     case False{}:
       go(h)
 
@@ -287,7 +291,7 @@ def SealsIn(rest: Defs(), +ds: Defs()) -> Bool:
 def open_no_flag(o: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +r: Defs(), +ds: Defs(), +real: Real(), h: Is(Bool.or(Bool.not(o), Seals(ds, n))), no: Is(Seals(ds, n)) -> Not(Y.Marks.has(n, real)), ih: Not(Q.Defs.is_open(r, real))) -> Not(Q.Defs.is_open(Con{Bk.Def{n, T, v, o}, r}, real)):
   match o:
     case True{}:
-      or_not(Y.Marks.has(n, real), Q.Defs.is_open(r, real), no(h), ih)
+      or_then_not(Y.Marks.has(n, real), u => Q.Defs.is_open(r, real), no(h), ih)
     case False{}:
       ih
 

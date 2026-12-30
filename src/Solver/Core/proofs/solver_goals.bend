@@ -245,10 +245,10 @@ def drop_in(ks: Fi.Names(), +k: Fi.Name()) -> Pl.In(Sl.Names.drop(ks, k), ks):
     case Con{+j, +rest}:
       drop_in_if(Sd.Name.is_eq(j, k), j, Sl.Names.drop(rest, k), rest, drop_in(rest, k))
 
-def fresh_if(b: Bool, +k: Fi.Name(), +v: Bk.Term, +rest: Fi.Choices(), +none: Fi.Choices(), +open: Fi.Names(), e: {Th.Names.has(open, k) == b : Bool}, h: Pl.In(Sh.Choices.names(rest), open), h2: Pl.In(Sh.Choices.names(none), open)) -> Pl.In(Sh.Choices.names(T.Choices.fresh.if(b, k, v, rest, none)), open):
+def fresh_if(b: Bool, +k: Fi.Name(), +v: Bk.Term, -rest: Unit -> Fi.Choices(), -none: Unit -> Fi.Choices(), +open: Fi.Names(), e: {Th.Names.has(open, k) == b : Bool}, h: Pl.In(Sh.Choices.names(rest(Unit{})), open), h2: Pl.In(Sh.Choices.names(none(Unit{})), open)) -> Pl.In(Sh.Choices.names(T.Choices.fresh.if(b, k, v, rest, none)), open):
   match b:
     case True{}:
-      K.and.i(Th.Names.has(open, k), Th.Names.within(Sh.Choices.names(rest), open), e, h)
+      K.and.i(Th.Names.has(open, k), Th.Names.within(Sh.Choices.names(rest(Unit{})), open), e, h)
     case False{}:
       h2
 
@@ -257,7 +257,7 @@ def fresh_in(cs: Fi.Choices(), +open: Fi.Names()) -> Pl.In(Sh.Choices.names(T.Ch
     case Nil{}:
       {==}
     case Con{Sl.Choice{+k, +v}, +rest}:
-      fresh_if(Th.Names.has(open, k), k, v, T.Choices.fresh(rest, Sl.Names.drop(open, k)), T.Choices.fresh(rest, open), open, {==},
+      fresh_if(Th.Names.has(open, k), k, v, u => T.Choices.fresh(rest, Sl.Names.drop(open, k)), u => T.Choices.fresh(rest, open), open, {==},
         Pl.in_two(Sh.Choices.names(T.Choices.fresh(rest, Sl.Names.drop(open, k))), Sl.Names.drop(open, k), open, fresh_in(rest, Sl.Names.drop(open, k)), drop_in(open, k)), fresh_in(rest, open))
 
 def left_if(b: Bool, +k: Fi.Name(), +v: Bk.Term, +rest: Fi.Choices(), +open: Fi.Names(), hk: Pl.Has(open, k), h: Pl.In(Sh.Choices.names(rest), open)) -> Pl.In(Sh.Choices.names(T.Choices.left.if(b, Sl.Choice{k, v}, rest)), open):

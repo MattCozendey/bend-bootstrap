@@ -23,9 +23,11 @@ import ./solver_closed.bend as Cl
 import ./solver_named.bend as Bo
 import ./solver_out.bend as Ou
 import ./solver_fill.bend as Fi
+import ../../../Book/proofs/view_term.bend as Vt
 import ./edit_refs.bend as R
 import ./small_book.bend as Sb
 import ./solver_flat.bend as Fl
+import ./term_refs.bend as Tr
 
 # What a try needs not ask for
 # ============================
@@ -164,47 +166,18 @@ def covers(xs: Fi.Names(), +a: Fi.Names(), +b: Fi.Names(), +h: In(xs, Join(a, b)
 # -------------------------------
 
 def within_in(t: Bk.Term, +a: Fi.Names(), +b: Fi.Names(), +h: In(a, b), +w: {Sl.Term.within(t, a) == True{} : Bool}) -> {Sl.Term.within(t, b) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{i}:
-      {==}
-    case Bk.Term.Ref{+k}:
-      Pk.within_has(a, b, k, h, w)
-    case Bk.Term.Ann{+x, +T}:
-      K.and.i(Sl.Term.within(x, b), Sl.Term.within(T, b), within_in(x, a, b, h, K.and.l(Sl.Term.within(x, a), Sl.Term.within(T, a), w)), within_in(T, a, b, h, K.and.r(Sl.Term.within(x, a), Sl.Term.within(T, a), w)))
-    case Bk.Term.Let{q, +v, +f}:
-      K.and.i(Sl.Term.within(v, b), Sl.Term.within(f, b), within_in(v, a, b, h, K.and.l(Sl.Term.within(v, a), Sl.Term.within(f, a), w)), within_in(f, a, b, h, K.and.r(Sl.Term.within(v, a), Sl.Term.within(f, a), w)))
-    case Bk.Term.Typ{+q}:
-      within_in(q, a, b, h, w)
-    case Bk.Term.Min{+x1, +x2}:
-      K.and.i(Sl.Term.within(x1, b), Sl.Term.within(x2, b), within_in(x1, a, b, h, K.and.l(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)), within_in(x2, a, b, h, K.and.r(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)))
-    case Bk.Term.All{q, +A, +B}:
-      K.and.i(Sl.Term.within(A, b), Sl.Term.within(B, b), within_in(A, a, b, h, K.and.l(Sl.Term.within(A, a), Sl.Term.within(B, a), w)), within_in(B, a, b, h, K.and.r(Sl.Term.within(A, a), Sl.Term.within(B, a), w)))
-    case Bk.Term.Lam{q, +f}:
-      within_in(f, a, b, h, w)
-    case Bk.Term.App{q, +f, +x}:
-      K.and.i(Sl.Term.within(f, b), Sl.Term.within(x, b), within_in(f, a, b, h, K.and.l(Sl.Term.within(f, a), Sl.Term.within(x, a), w)), within_in(x, a, b, h, K.and.r(Sl.Term.within(f, a), Sl.Term.within(x, a), w)))
-    case Bk.Term.Sig{q, +A, +B}:
-      K.and.i(Sl.Term.within(A, b), Sl.Term.within(B, b), within_in(A, a, b, h, K.and.l(Sl.Term.within(A, a), Sl.Term.within(B, a), w)), within_in(B, a, b, h, K.and.r(Sl.Term.within(A, a), Sl.Term.within(B, a), w)))
-    case Bk.Term.Tup{q, +x1, +x2}:
-      K.and.i(Sl.Term.within(x1, b), Sl.Term.within(x2, b), within_in(x1, a, b, h, K.and.l(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)), within_in(x2, a, b, h, K.and.r(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)))
-    case Bk.Term.Prj{+h0}:
-      within_in(h0, a, b, h, w)
-    case Bk.Term.Mat{k, +h0, +m}:
-      K.and.i(Sl.Term.within(h0, b), Sl.Term.within(m, b), within_in(h0, a, b, h, K.and.l(Sl.Term.within(h0, a), Sl.Term.within(m, a), w)), within_in(m, a, b, h, K.and.r(Sl.Term.within(h0, a), Sl.Term.within(m, a), w)))
-    case Bk.Term.Eql{+x1, +x2, +T}:
-      +l = K.and.l(Bool.and(Sl.Term.within(x1, a), Sl.Term.within(x2, a)), Sl.Term.within(T, a), w)
-      K.and.i(Bool.and(Sl.Term.within(x1, b), Sl.Term.within(x2, b)), Sl.Term.within(T, b), K.and.i(Sl.Term.within(x1, b), Sl.Term.within(x2, b), within_in(x1, a, b, h, K.and.l(Sl.Term.within(x1, a), Sl.Term.within(x2, a), l)), within_in(x2, a, b, h, K.and.r(Sl.Term.within(x1, a), Sl.Term.within(x2, a), l))), within_in(T, a, b, h, K.and.r(Bool.and(Sl.Term.within(x1, a), Sl.Term.within(x2, a)), Sl.Term.within(T, a), w)))
-    case Bk.Term.Rwt{+e, +P, +f}:
-      +l = K.and.l(Bool.and(Sl.Term.within(e, a), Sl.Term.within(P, a)), Sl.Term.within(f, a), w)
-      K.and.i(Bool.and(Sl.Term.within(e, b), Sl.Term.within(P, b)), Sl.Term.within(f, b), K.and.i(Sl.Term.within(e, b), Sl.Term.within(P, b), within_in(e, a, b, h, K.and.l(Sl.Term.within(e, a), Sl.Term.within(P, a), l)), within_in(P, a, b, h, K.and.r(Sl.Term.within(e, a), Sl.Term.within(P, a), l))), within_in(f, a, b, h, K.and.r(Bool.and(Sl.Term.within(e, a), Sl.Term.within(P, a)), Sl.Term.within(f, a), w)))
-    case Bk.Term.Enu{ks0}:
-      {==}
-    case Bk.Term.Lab{k0}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Vt.term.bool_imp(
+    ~K.P2(Fi.Names(), Fi.Names()), ~(x => In(K.p2.fst(Fi.Names(), Fi.Names(), x), K.p2.snd(Fi.Names(), Fi.Names(), x))),
+    ~Unit, ~False{}, ~False{}, ~(_ => e => e),
+    ~(x => _ => u => Sl.Term.within(u, K.p2.fst(Fi.Names(), Fi.Names(), x))),
+    ~(x => _ => u => Sl.Term.within(u, K.p2.snd(Fi.Names(), Fi.Names(), x))),
+    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
+    ~(x => _ => k => Th.Names.has(K.p2.fst(Fi.Names(), Fi.Names(), x), k)),
+    ~(x => _ => k => Th.Names.has(K.p2.snd(Fi.Names(), Fi.Names(), x), k)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => {==}),
+    ~(x => w0 => _ => k => h0 => Pk.within_has(K.p2.fst(Fi.Names(), Fi.Names(), x), K.p2.snd(Fi.Names(), Fi.Names(), x), k, w0, h0)),
+    t, (a, b), h, Unit{}, w)
 
 def Z(+ms: Fi.Names(), +u: Fi.Names(), +c: Fi.Names()) -> Fi.Names():
   Pk.Meet(ms, Pk.Meet(u, c))
@@ -230,50 +203,27 @@ def name_two(+k: Fi.Name(), +u: Fi.Names(), +c: Fi.Names(), +ns: Fi.Names(), +ms
   %Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ms)), Th.Names.has(ms, k), Bo.named(ms, k)) : {Bool.or(Th.Names.has(Z(ms, u, c), k), Bool.not(_)) == True{} : Bool}
   one_two(Th.Names.has(ms, k), k, u, c, ns, ms, hm, {==}, w, (%Ck.marks(c, k) : {Bool.or(_, Bool.not(Th.Names.has(ns, k))) == True{} : Bool}; %Bo.named(ns, k) : {Bool.or(Y.Marks.has(k, V.Marks.of(c)), Bool.not(_)) == True{} : Bool}; h))
 
+def two_W(u0: Fi.Names(), p2: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), pq: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), e: K.P2(Fi.Names(), K.P2(Fi.Names(), Fi.Names()))) -> Data:
+  (c0, nsms) = e
+  (ns0, ms0) = nsms
+  K.P2(In(ms0, ns0), K.P2({p2 == (V.Marks.of(c0), V.Names.of(ns0)) : K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>)}, {pq == (V.Marks.of(Z(ms0, u0, c0)), V.Names.of(ms0)) : K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>)}))
+
+def two_ref(+u0: Fi.Names(), +p2: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), +pq: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), +e: K.P2(Fi.Names(), K.P2(Fi.Names(), Fi.Names())), +w0: two_W(u0, p2, pq, e), +k: Fi.Name(),
+  +hw: Has(u0, k), +hc: {Tr.closed_p(p2, k) == True{} : Bool}) -> {Tr.closed_p(pq, k) == True{} : Bool}:
+  (+c0, +nsms) = e
+  (+ns0, +ms0) = nsms
+  (+hm, +eqs) = w0
+  (+e2, +eq) = eqs
+  %Equal.sym(K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), pq, (V.Marks.of(Z(ms0, u0, c0)), V.Names.of(ms0)), eq) : {Tr.closed_p(_, k) == True{} : Bool}
+  name_two(k, u0, c0, ns0, ms0, hm, hw, (%e2 : {Tr.closed_p(_, k) == True{} : Bool}; hc))
+
 def term_two(t: Bk.Term, +u: Fi.Names(), +c: Fi.Names(), +ns: Fi.Names(), +ms: Fi.Names(), +hm: In(ms, ns), +w: {Sl.Term.within(t, u) == True{} : Bool}, +h: {Cl.Term.closed(t, V.Marks.of(c), V.Names.of(ns)) == True{} : Bool}) -> {Cl.Term.closed(t, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{i}:
-      {==}
-    case Bk.Term.Ref{+k}:
-      name_two(k, u, c, ns, ms, hm, w, h)
-    case Bk.Term.Ann{+x, +T}:
-      K.and.i(Cl.Term.closed(x, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(T, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(x, u, c, ns, ms, hm, K.and.l(Sl.Term.within(x, u), Sl.Term.within(T, u), w), K.and.l(Cl.Term.closed(x, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(T, V.Marks.of(c), V.Names.of(ns)), h)), term_two(T, u, c, ns, ms, hm, K.and.r(Sl.Term.within(x, u), Sl.Term.within(T, u), w), K.and.r(Cl.Term.closed(x, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(T, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Let{q, +v, +f}:
-      K.and.i(Cl.Term.closed(v, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(f, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(v, u, c, ns, ms, hm, K.and.l(Sl.Term.within(v, u), Sl.Term.within(f, u), w), K.and.l(Cl.Term.closed(v, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns)), h)), term_two(f, u, c, ns, ms, hm, K.and.r(Sl.Term.within(v, u), Sl.Term.within(f, u), w), K.and.r(Cl.Term.closed(v, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Typ{+q}:
-      term_two(q, u, c, ns, ms, hm, w, h)
-    case Bk.Term.Min{+x1, +x2}:
-      K.and.i(Cl.Term.closed(x1, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(x2, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(x1, u, c, ns, ms, hm, K.and.l(Sl.Term.within(x1, u), Sl.Term.within(x2, u), w), K.and.l(Cl.Term.closed(x1, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), h)), term_two(x2, u, c, ns, ms, hm, K.and.r(Sl.Term.within(x1, u), Sl.Term.within(x2, u), w), K.and.r(Cl.Term.closed(x1, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.All{q, +A, +B}:
-      K.and.i(Cl.Term.closed(A, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(B, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(A, u, c, ns, ms, hm, K.and.l(Sl.Term.within(A, u), Sl.Term.within(B, u), w), K.and.l(Cl.Term.closed(A, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(B, V.Marks.of(c), V.Names.of(ns)), h)), term_two(B, u, c, ns, ms, hm, K.and.r(Sl.Term.within(A, u), Sl.Term.within(B, u), w), K.and.r(Cl.Term.closed(A, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(B, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Lam{q, +f}:
-      term_two(f, u, c, ns, ms, hm, w, h)
-    case Bk.Term.App{q, +f, +x}:
-      K.and.i(Cl.Term.closed(f, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(x, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(f, u, c, ns, ms, hm, K.and.l(Sl.Term.within(f, u), Sl.Term.within(x, u), w), K.and.l(Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(x, V.Marks.of(c), V.Names.of(ns)), h)), term_two(x, u, c, ns, ms, hm, K.and.r(Sl.Term.within(f, u), Sl.Term.within(x, u), w), K.and.r(Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(x, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Sig{q, +A, +B}:
-      K.and.i(Cl.Term.closed(A, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(B, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(A, u, c, ns, ms, hm, K.and.l(Sl.Term.within(A, u), Sl.Term.within(B, u), w), K.and.l(Cl.Term.closed(A, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(B, V.Marks.of(c), V.Names.of(ns)), h)), term_two(B, u, c, ns, ms, hm, K.and.r(Sl.Term.within(A, u), Sl.Term.within(B, u), w), K.and.r(Cl.Term.closed(A, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(B, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Tup{q, +x1, +x2}:
-      K.and.i(Cl.Term.closed(x1, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(x2, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(x1, u, c, ns, ms, hm, K.and.l(Sl.Term.within(x1, u), Sl.Term.within(x2, u), w), K.and.l(Cl.Term.closed(x1, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), h)), term_two(x2, u, c, ns, ms, hm, K.and.r(Sl.Term.within(x1, u), Sl.Term.within(x2, u), w), K.and.r(Cl.Term.closed(x1, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Prj{+h0}:
-      term_two(h0, u, c, ns, ms, hm, w, h)
-    case Bk.Term.Mat{k, +h0, +m}:
-      K.and.i(Cl.Term.closed(h0, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(m, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(h0, u, c, ns, ms, hm, K.and.l(Sl.Term.within(h0, u), Sl.Term.within(m, u), w), K.and.l(Cl.Term.closed(h0, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(m, V.Marks.of(c), V.Names.of(ns)), h)), term_two(m, u, c, ns, ms, hm, K.and.r(Sl.Term.within(h0, u), Sl.Term.within(m, u), w), K.and.r(Cl.Term.closed(h0, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(m, V.Marks.of(c), V.Names.of(ns)), h)))
-    case Bk.Term.Eql{+x1, +x2, +T}:
-      +l = K.and.l(Bool.and(Sl.Term.within(x1, u), Sl.Term.within(x2, u)), Sl.Term.within(T, u), w)
-      +g = K.and.r(Cl.Term.closed(x1, V.Marks.of(c), V.Names.of(ns)), Bool.and(Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(T, V.Marks.of(c), V.Names.of(ns))), h)
-      K.and.i(Cl.Term.closed(x1, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Bool.and(Cl.Term.closed(x2, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(T, V.Marks.of(Z(ms, u, c)), V.Names.of(ms))), term_two(x1, u, c, ns, ms, hm, K.and.l(Sl.Term.within(x1, u), Sl.Term.within(x2, u), l), K.and.l(Cl.Term.closed(x1, V.Marks.of(c), V.Names.of(ns)), Bool.and(Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(T, V.Marks.of(c), V.Names.of(ns))), h)), K.and.i(Cl.Term.closed(x2, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(T, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(x2, u, c, ns, ms, hm, K.and.r(Sl.Term.within(x1, u), Sl.Term.within(x2, u), l), K.and.l(Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(T, V.Marks.of(c), V.Names.of(ns)), g)), term_two(T, u, c, ns, ms, hm, K.and.r(Bool.and(Sl.Term.within(x1, u), Sl.Term.within(x2, u)), Sl.Term.within(T, u), w), K.and.r(Cl.Term.closed(x2, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(T, V.Marks.of(c), V.Names.of(ns)), g))))
-    case Bk.Term.Rwt{+e, +P, +f}:
-      +l = K.and.l(Bool.and(Sl.Term.within(e, u), Sl.Term.within(P, u)), Sl.Term.within(f, u), w)
-      +g = K.and.r(Cl.Term.closed(e, V.Marks.of(c), V.Names.of(ns)), Bool.and(Cl.Term.closed(P, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns))), h)
-      K.and.i(Cl.Term.closed(e, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Bool.and(Cl.Term.closed(P, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(f, V.Marks.of(Z(ms, u, c)), V.Names.of(ms))), term_two(e, u, c, ns, ms, hm, K.and.l(Sl.Term.within(e, u), Sl.Term.within(P, u), l), K.and.l(Cl.Term.closed(e, V.Marks.of(c), V.Names.of(ns)), Bool.and(Cl.Term.closed(P, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns))), h)), K.and.i(Cl.Term.closed(P, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Cl.Term.closed(f, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), term_two(P, u, c, ns, ms, hm, K.and.r(Sl.Term.within(e, u), Sl.Term.within(P, u), l), K.and.l(Cl.Term.closed(P, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns)), g)), term_two(f, u, c, ns, ms, hm, K.and.r(Bool.and(Sl.Term.within(e, u), Sl.Term.within(P, u)), Sl.Term.within(f, u), w), K.and.r(Cl.Term.closed(P, V.Marks.of(c), V.Names.of(ns)), Cl.Term.closed(f, V.Marks.of(c), V.Names.of(ns)), g))))
-    case Bk.Term.Enu{ks0}:
-      {==}
-    case Bk.Term.Lab{k0}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Tr.with_term(t, x => @+w0: {Sl.Term.within(x, u) == True{} : Bool} -> @+h0: {Cl.Term.closed(x, V.Marks.of(c), V.Names.of(ns)) == True{} : Bool} -> {Cl.Term.closed(x, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)) == True{} : Bool}, +x => +w0 => +h0 =>
+    (%Equal.sym(Bool, Cl.Term.closed(x, V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), Tr.rtree(x)), Tr.closed_eq(V.Marks.of(Z(ms, u, c)), V.Names.of(ms), x)) : {_ == True{} : Bool}
+      Tr.rand2_imp(~Fi.Names(), ~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~K.P2(Fi.Names(), K.P2(Fi.Names(), Fi.Names())), ~two_W, ~False{}, ~True{}, ~True{},
+        ~(u0 => k => Th.Names.has(u0, k)), ~Tr.closed_p, ~Tr.closed_p, ~two_ref,
+        u, (V.Marks.of(c), V.Names.of(ns)), (V.Marks.of(Z(ms, u, c)), V.Names.of(ms)), (c, (ns, ms)), (hm, ({==}, {==})), Tr.rtree(x),
+        (%Tr.within_eq(u, x) : {_ == True{} : Bool}; w0), (%Tr.closed_eq(V.Marks.of(c), V.Names.of(ns), x) : {_ == True{} : Bool}; h0))))(w, h)
 
 # The names of all parts
 # ----------------------

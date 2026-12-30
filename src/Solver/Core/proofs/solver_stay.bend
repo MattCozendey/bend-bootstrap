@@ -33,6 +33,7 @@ import ./part_known.bend as Pk
 import ./sealed.bend as Se
 import ./solver_names.bend as Ns
 import ./solver_closed.bend as Cl
+import ./term_refs.bend as Tr
 import ./run_clear.bend as Rc
 import ./solver_part.bend as Pt
 import ./solver_out.bend as Ou
@@ -388,49 +389,31 @@ def both(wa: Bool, -wb: Bool, -m: Bad(), -rest: Bad(), x: Sp.And<Is(wa), {m == N
     case Sp.And{ha, em}:
       both_of(wa, wb, rest, ha, go(em))
 
+def term_clean_go(x: Tr.RTree, +ks: Names(), +rest: Bad(),
+  h: {Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), x, rest) == None{} : Bad()}) ->
+  Sp.And<Is(Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, x)), {rest == None{} : Bad()}>:
+  match x:
+    case Tr.RTree.nil{}:
+      Sp.And{{==}, h}
+    case Tr.RTree.ref{+k}:
+      ref_clean(Nm.Trie.get(Bool, k, V.Names.of(ks)), k, ks, rest, {==}, h)
+    case Tr.RTree.two{+a, +b}:
+      +rb = Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), b, rest)
+      both(Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b), rb, rest,
+        term_clean_go(a, ks, rb, h), e => term_clean_go(b, ks, rest, e))
+    case Tr.RTree.tri{+a, +b, +c}:
+      +rc = Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), c, rest)
+      +rb = Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), b, rc)
+      +wa = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a)
+      +wb = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b)
+      +wc = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, c)
+      both(Bool.and(wa, wb), wc, rc, rest, both(wa, wb, rb, rc, term_clean_go(a, ks, rb, h), e => term_clean_go(b, ks, rc, e)), e2 => term_clean_go(c, ks, rest, e2))
+
 # a term that names nothing misnamed names only defs of the book (bad_within.bend has the same, but it imports this file)
 def term_clean(t: Bk.Term, +ks: Names(), +rest: Bad(), h: {V.Term.bad(t, V.Names.of(ks), rest) == None{} : Bad()}) -> Clean(t, ks, rest):
-  match t:
-    case Bk.Term.Ref{+k}:
-      ref_clean(Nm.Trie.get(Bool, k, V.Names.of(ks)), k, ks, rest, {==}, h)
-    case Bk.Term.Ann{+x, +T}:
-      both(Sl.Term.within(x, ks), Sl.Term.within(T, ks), V.Term.bad(T, V.Names.of(ks), rest), rest, term_clean(x, ks, V.Term.bad(T, V.Names.of(ks), rest), h), e => term_clean(T, ks, rest, e))
-    case Bk.Term.Let{_, +v, +f}:
-      both(Sl.Term.within(v, ks), Sl.Term.within(f, ks), V.Term.bad(f, V.Names.of(ks), rest), rest, term_clean(v, ks, V.Term.bad(f, V.Names.of(ks), rest), h), e => term_clean(f, ks, rest, e))
-    case Bk.Term.Typ{+q}:
-      term_clean(q, ks, rest, h)
-    case Bk.Term.Min{+a, +b}:
-      both(Sl.Term.within(a, ks), Sl.Term.within(b, ks), V.Term.bad(b, V.Names.of(ks), rest), rest, term_clean(a, ks, V.Term.bad(b, V.Names.of(ks), rest), h), e => term_clean(b, ks, rest, e))
-    case Bk.Term.All{_, +A, +B}:
-      both(Sl.Term.within(A, ks), Sl.Term.within(B, ks), V.Term.bad(B, V.Names.of(ks), rest), rest, term_clean(A, ks, V.Term.bad(B, V.Names.of(ks), rest), h), e => term_clean(B, ks, rest, e))
-    case Bk.Term.Lam{_, +f}:
-      term_clean(f, ks, rest, h)
-    case Bk.Term.App{_, +f, +x}:
-      both(Sl.Term.within(f, ks), Sl.Term.within(x, ks), V.Term.bad(x, V.Names.of(ks), rest), rest, term_clean(f, ks, V.Term.bad(x, V.Names.of(ks), rest), h), e => term_clean(x, ks, rest, e))
-    case Bk.Term.Sig{_, +A, +B}:
-      both(Sl.Term.within(A, ks), Sl.Term.within(B, ks), V.Term.bad(B, V.Names.of(ks), rest), rest, term_clean(A, ks, V.Term.bad(B, V.Names.of(ks), rest), h), e => term_clean(B, ks, rest, e))
-    case Bk.Term.Tup{_, +a, +b}:
-      both(Sl.Term.within(a, ks), Sl.Term.within(b, ks), V.Term.bad(b, V.Names.of(ks), rest), rest, term_clean(a, ks, V.Term.bad(b, V.Names.of(ks), rest), h), e => term_clean(b, ks, rest, e))
-    case Bk.Term.Prj{+x}:
-      term_clean(x, ks, rest, h)
-    case Bk.Term.Mat{_, +x, +m}:
-      both(Sl.Term.within(x, ks), Sl.Term.within(m, ks), V.Term.bad(m, V.Names.of(ks), rest), rest, term_clean(x, ks, V.Term.bad(m, V.Names.of(ks), rest), h), e => term_clean(m, ks, rest, e))
-    case Bk.Term.Eql{+a, +b, +T}:
-      both(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), V.Term.bad(T, V.Names.of(ks), rest), rest,
-        both(Sl.Term.within(a, ks), Sl.Term.within(b, ks), V.Term.bad(b, V.Names.of(ks), V.Term.bad(T, V.Names.of(ks), rest)), V.Term.bad(T, V.Names.of(ks), rest), term_clean(a, ks, V.Term.bad(b, V.Names.of(ks), V.Term.bad(T, V.Names.of(ks), rest)), h), e => term_clean(b, ks, V.Term.bad(T, V.Names.of(ks), rest), e)), e2 => term_clean(T, ks, rest, e2))
-    case Bk.Term.Rwt{+a, +P, +f}:
-      both(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(P, ks)), Sl.Term.within(f, ks), V.Term.bad(f, V.Names.of(ks), rest), rest,
-        both(Sl.Term.within(a, ks), Sl.Term.within(P, ks), V.Term.bad(P, V.Names.of(ks), V.Term.bad(f, V.Names.of(ks), rest)), V.Term.bad(f, V.Names.of(ks), rest), term_clean(a, ks, V.Term.bad(P, V.Names.of(ks), V.Term.bad(f, V.Names.of(ks), rest)), h), e => term_clean(P, ks, V.Term.bad(f, V.Names.of(ks), rest), e)), e2 => term_clean(f, ks, rest, e2))
-    case Bk.Term.Var{_}:
-      Sp.And{{==}, h}
-    case Bk.Term.Enu{_}:
-      Sp.And{{==}, h}
-    case Bk.Term.Lab{_}:
-      Sp.And{{==}, h}
-    case Bk.Term.Efq{}:
-      Sp.And{{==}, h}
-    case Bk.Term.Rfl{}:
-      Sp.And{{==}, h}
+  Tr.with_term(t, u => {V.Term.bad(u, V.Names.of(ks), rest) == None{} : Bad()} -> Clean(u, ks, rest), +u => h0 =>
+    (%Equal.sym(Bool, Sl.Term.within(u, ks), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, Tr.rtree(u)), Tr.within_eq(ks, u)) : Sp.And<Is(_), {rest == None{} : Bad()}>
+      term_clean_go(Tr.rtree(u), ks, rest, (%Tr.bad_eq(V.Names.of(ks), u, rest) : {_ == None{} : Bad()}; h0))))(h)
 
 def first_of(-a: Bool, -rest: Bad(), x: Sp.And<Is(a), {rest == None{} : Bad()}>) -> Is(a):
   match x:

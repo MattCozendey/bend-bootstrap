@@ -16,6 +16,7 @@ import ./search_make.bend as M
 import ./search_prog.bend as Pg
 import ./search_out.bend as O
 import ./search_book.bend as B
+import ./rest.bend as Y
 
 # Propose
 # =======
@@ -311,14 +312,14 @@ def Refs.has(ks: List<&2, U32>, +k: U32) -> Bool:
     case Nil{}:
       False{}
     case Con{j, rest}:
-      Bool.or(U32.is_eq(j, k), Refs.has(rest, k))
+      Y.Or.then(U32.is_eq(j, k), u => Refs.has(rest, k))
 
 def Refs.any(ks: List<&2, U32>, +js: List<&2, U32>) -> Bool:
   match ks:
     case Nil{}:
       False{}
     case Con{k, rest}:
-      Bool.or(Refs.has(js, k), Refs.any(rest, js))
+      Y.Or.then(Refs.has(js, k), u => Refs.any(rest, js))
 
 # the holes that are laws, and the ones that are programs
 type Parted is Type:
@@ -385,7 +386,7 @@ def Parted.start(kept: B.Kept, +ks: List<&2, List<&2, Word(8n)>>) -> Parted:
 def Law.tests(q: K.Q, +l: U32, +k: U32, +open: List<&2, U32>) -> K.Q & U32:
   K.Type.of(K.Q & U32, q, l, q => +t =>
   G.Terms.on(K.Q & U32, Refs(256n, q, t, Nil{}), q => +ks =>
-  (q, Bool.pick(U32, Bool.and(Refs.has(ks, k), Bool.not(Refs.any(open, ks))), 1, 0))))
+  (q, Bool.pick(U32, Y.And.then(Refs.has(ks, k), u => Bool.not(Refs.any(open, ks))), 1, 0))))
 
 # the names of a question with their numbers
 type Named is Type:

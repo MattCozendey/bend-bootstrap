@@ -11,6 +11,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../turns.bend as T
+import ../rest.bend as Y
 import ./ones_known.bend as Ok
 import ./run_clear.bend as Cr
 import ./solver_failed.bend as Fd
@@ -150,7 +151,7 @@ def one_said(+i: D.Instance, +w: Fi.World(), +ks: Fi.Names(), +hs: Fi.Names(), +
         (%ep : Sp.Def.At<Sl.Defs.headed(H.Kept(i, w, js), hs, _), j, k>; %ej : Sp.Def.At<Sl.Defs.headed(_, hs, plain), j, k>; at),
         (%ep : Sl.Told<Sl.Defs.headed(H.Kept(i, w, js), hs, _), j, b>; %ej : Sl.Told<Sl.Defs.headed(_, hs, plain), j, b>; told)}
 
-def put_ok(ok: Bool, r: Bool, o: Bool, +i: D.Instance, -cs: Fi.Choices(), -hs: Fi.Names(), -k: Fi.Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, e: {Bool.and(r, o) == ok : Bool}, er: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == r : Bool}, go: Is(o) -> Sp.Headed.Of<i, cs, hs, k, b>, h: H.Listed(i, rest)) -> H.Listed(i, T.Headed.put(ok, cs, hs, k, b, rest)):
+def put_ok(ok: Bool, r: Bool, o: Bool, +i: D.Instance, -cs: Fi.Choices(), -hs: Fi.Names(), -k: Fi.Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, e: {Y.And.then(r, u => o) == ok : Bool}, er: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == r : Bool}, go: Is(o) -> Sp.Headed.Of<i, cs, hs, k, b>, h: H.Listed(i, rest)) -> H.Listed(i, T.Headed.put(ok, cs, hs, k, b, rest)):
   match ok r o:
     case False{} _ _:
       h
@@ -174,8 +175,8 @@ def headed_if(c: Bool, +i: D.Instance, +w: Fi.World(), +ks: Fi.Names(), +hs: Fi.
     case False{}:
       +cs = V.Choices.of(H.Kept(i, w, ks), V.Names.left(Sl.Instance.open(i), hs))
       +r = Sl.Letter.refuses(Sd.Byte.to_u32(b))
-      +o = Bool.pick(Bool, plain, Sl.Defs.is_opaque(H.Kept(i, w, ks), k), Bool.not(Sl.Defs.is_opaque(H.Kept(i, w, ks), k)))
-      go(T.Headed.put(Bool.and(r, o), cs, hs, k, b, rest), put_ok(Bool.and(r, o), r, o, i, cs, hs, k, b, rest, {==}, {==}, y => one_said(i, w, ks, hs, js, plain, j, k, b, p, ec, at_in(i, w, ks, hs, plain, j, k, at), y, at, told), h))
+      +o = T.Opaque.fits(plain, H.Kept(i, w, ks), k)
+      go(T.Headed.put(Y.And.then(r, u => o), cs, hs, k, b, rest), put_ok(Y.And.then(r, u => o), r, o, i, cs, hs, k, b, rest, {==}, {==}, y => one_said(i, w, ks, hs, js, plain, j, k, b, p, ec, at_in(i, w, ks, hs, plain, j, k, at), y, at, told), h))
 
 def headed_all(why: List<&2, V.Why>, +i: D.Instance, +w: Fi.World(), +ks: Fi.Names(), +hs: Fi.Names(), +js: Fi.Names(), +plain: Bool, +p: Part<i, w, ks, hs, js>, +rest: List<&2, Sl.Hint>, h: H.Listed(i, rest), x: Whys(Sl.Defs.headed(H.Kept(i, w, ks), hs, plain), why)) ->
   H.Listed(i, T.Whys.headed(T.Whys.out(why, hs), V.Choices.of(H.Kept(i, w, ks), V.Names.left(Sl.Instance.open(i), hs)), hs, plain, H.Kept(i, w, ks), rest)):

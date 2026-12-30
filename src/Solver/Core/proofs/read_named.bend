@@ -23,6 +23,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check.bend as Cl
+import ./kind_view.bend as Kv
 import ./live.bend as Ll
 import ./top_nums.bend as T
 import ./top_places.bend as Tp
@@ -122,115 +123,11 @@ def has_5(-N: Mg.Names, no: St.NamesOk<N>) -> {Mg.Names.has(N, 5) == True{} : Bo
 # A term
 # ------
 
-def leaf_ok(k: Nat, -N: Mg.Names, n: Tw.Names<N>, -k0: Mg.Name, +t: U32, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> {Mg.Leaf.ok(Named(N, k0), k, t) == True{} : Bool}:
-  match k:
-    case 0n:
-      ok
-    case 1n:
-      ok
-    case 2n:
-      ok
-    case 3n:
-      and_both(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Named(N, k0), S.Ref.at(t))), Mk.and_l(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok),
-        and_both(S.Ref.is_closed(t), Mg.Names.has(Named(N, k0), S.Ref.at(t)), Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)),
-          has_named(N, n, k0, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))))
-    case 4n:
-      ok
-    case 5n:
-      ok
-    case 6n:
-      ok
-    case 7n:
-      ok
-    case 8n:
-      ok
-    case 9n:
-      ok
-    case 10n:
-      ok
-    case 11n:
-      ok
-    case 12n:
-      ok
-    case 13n:
-      ok
-    case 14n:
-      ok
-    case 15n:
-      and_both(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Named(N, k0), S.Ref.at(t))), Mk.and_l(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok),
-        and_both(S.Ref.is_closed(t), Mg.Names.has(Named(N, k0), S.Ref.at(t)), Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)),
-          has_named(N, n, k0, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))))
-    case 16n:
-      ok
-    case 17n:
-      ok
-    case 18n:
-      ok
-    case 19n:
-      ok
-    case 20n:
-      ok
-    case 21n:
-      ok
-    case 22n:
-      ok
-    case 23n:
-      ok
-    case 24n+j:
-      ok
+def leaf_ok(+k: Nat, -N: Mg.Names, n: Tw.Names<N>, -k0: Mg.Name, +t: U32, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> {Mg.Leaf.ok(Named(N, k0), k, t) == True{} : Bool}:
+  Kv.leaf_ok_map(k, N, Named(N, k0), t, ok, h => has_named(N, n, k0, S.Ref.at(t), h))
 
-def leaf_is(k: Nat, -N: Mg.Names, n: Tw.Names<N>, -k0: Mg.Name, +t: U32, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> {Mg.Leaf(N, k, S.Ref.at(t)) == Mg.Leaf(Named(N, k0), k, S.Ref.at(t)) : Bk.Term}:
-  match k:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      Equal.cong(Mg.Name, Bk.Term, z => Bk.Term.Ref{z}, Mg.Names.get(N, S.Ref.at(t)), Mg.Names.get(Named(N, k0), S.Ref.at(t)), Equal.sym(Mg.Name, Mg.Names.get(Named(N, k0), S.Ref.at(t)), Mg.Names.get(N, S.Ref.at(t)), get_named(N, n, k0, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))))
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      Equal.cong(Mg.Name, Bk.Term, z => Bk.Term.Lab{z}, Mg.Names.get(N, S.Ref.at(t)), Mg.Names.get(Named(N, k0), S.Ref.at(t)), Equal.sym(Mg.Name, Mg.Names.get(Named(N, k0), S.Ref.at(t)), Mg.Names.get(N, S.Ref.at(t)), get_named(N, n, k0, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))))
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n+j:
-      {==}
+def leaf_is(+k: Nat, -N: Mg.Names, n: Tw.Names<N>, -k0: Mg.Name, +t: U32, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> {Mg.Leaf(N, k, S.Ref.at(t)) == Mg.Leaf(Named(N, k0), k, S.Ref.at(t)) : Bk.Term}:
+  Kv.leaf_eq_map(k, N, Named(N, k0), t, ok, h => get_named(N, n, k0, S.Ref.at(t), h))
 
 def made_one(k: Nat, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, e5: {Mg.Names.get(N2, 5) == Mg.Names.get(N, 5) : Mg.Name}, e4: {Mg.Names.get(N2, 4) == Mg.Names.get(N, 4) : Mg.Name}) -> {Mg.Made1(N, k, m, a, X) == Mg.Made1(N2, k, m, a, X) : Bk.Term}:
   match k:
@@ -340,58 +237,9 @@ def made_two(k: Nat, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a: U32, -X: Bk.Term,
     case 24n+j:
       {==}
 
-def made_ab(k: Nat, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Made2(N, k, m, a, X, Y) == Mg.Made2(N2, k, m, a, X, Y) : Bk.Term}:
-  match k:
-    case 0n:
-      Tw.form_no({Mg.Made2(N, 0n, m, a, X, Y) == Mg.Made2(N2, 0n, m, a, X, Y) : Bk.Term}, 7n, 3n, f, {==})
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      Tw.form_no({Mg.Made2(N, 3n, m, a, X, Y) == Mg.Made2(N2, 3n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 4n:
-      Tw.form_no({Mg.Made2(N, 4n, m, a, X, Y) == Mg.Made2(N2, 4n, m, a, X, Y) : Bk.Term}, 2n, 3n, f, {==})
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      Tw.form_no({Mg.Made2(N, 7n, m, a, X, Y) == Mg.Made2(N2, 7n, m, a, X, Y) : Bk.Term}, 5n, 3n, f, {==})
-    case 8n:
-      {==}
-    case 9n:
-      Tw.form_no({Mg.Made2(N, 9n, m, a, X, Y) == Mg.Made2(N2, 9n, m, a, X, Y) : Bk.Term}, 1n, 3n, f, {==})
-    case 10n:
-      Tw.form_no({Mg.Made2(N, 10n, m, a, X, Y) == Mg.Made2(N2, 10n, m, a, X, Y) : Bk.Term}, 1n, 3n, f, {==})
-    case 11n:
-      Tw.form_no({Mg.Made2(N, 11n, m, a, X, Y) == Mg.Made2(N2, 11n, m, a, X, Y) : Bk.Term}, 4n, 3n, f, {==})
-    case 12n:
-      Tw.form_no({Mg.Made2(N, 12n, m, a, X, Y) == Mg.Made2(N2, 12n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 13n:
-      {==}
-    case 14n:
-      Tw.form_no({Mg.Made2(N, 14n, m, a, X, Y) == Mg.Made2(N2, 14n, m, a, X, Y) : Bk.Term}, 2n, 3n, f, {==})
-    case 15n:
-      Tw.form_no({Mg.Made2(N, 15n, m, a, X, Y) == Mg.Made2(N2, 15n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 16n:
-      Tw.form_no({Mg.Made2(N, 16n, m, a, X, Y) == Mg.Made2(N2, 16n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      Tw.form_no({Mg.Made2(N, 19n, m, a, X, Y) == Mg.Made2(N2, 19n, m, a, X, Y) : Bk.Term}, 1n, 3n, f, {==})
-    case 20n:
-      Tw.form_no({Mg.Made2(N, 20n, m, a, X, Y) == Mg.Made2(N2, 20n, m, a, X, Y) : Bk.Term}, 6n, 3n, f, {==})
-    case 21n:
-      Tw.form_no({Mg.Made2(N, 21n, m, a, X, Y) == Mg.Made2(N2, 21n, m, a, X, Y) : Bk.Term}, 5n, 3n, f, {==})
-    case 22n:
-      Tw.form_no({Mg.Made2(N, 22n, m, a, X, Y) == Mg.Made2(N2, 22n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 23n:
-      Tw.form_no({Mg.Made2(N, 23n, m, a, X, Y) == Mg.Made2(N2, 23n, m, a, X, Y) : Bk.Term}, 0n, 3n, f, {==})
-    case 24n+j:
-      Tw.form_no({Mg.Made2(N, 24n+j, m, a, X, Y) == Mg.Made2(N2, 24n+j, m, a, X, Y) : Bk.Term}, 7n, 3n, f, {==})
+def made_ab(+k: Nat, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Made2(N, k, m, a, X, Y) == Mg.Made2(N2, k, m, a, X, Y) : Bk.Term}:
+  Kv.on_form3(k, k => {Mg.Made2(N, k, m, a, X, Y) == Mg.Made2(N2, k, m, a, X, Y) : Bk.Term}, f,
+    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 def cut_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -x: U32) -> {Mg.Names.cut(N, x) == Mg.Names.cut(Named(N, k), x) : Bool}:
   match no:

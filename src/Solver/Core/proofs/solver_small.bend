@@ -277,7 +277,7 @@ def keep_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +
         Op.stand_ok(Nm.Trie.get(One.One, k, ones), ds, k, Q.Small.marks(ks, real), Ok.get_ok(ones, ds, k, ok), stands_at(x, ds, asked, real, js, why, k, ks, c, p, ek, ec, Sf.fair_of(sealed, ds, asked, real, k, hk, fr), hk, hb, ej, small_there(x, ds, p, js, real, k, O.has_in(asked, js, k, all, hk), c))), ok)
 
 def take_if(a: Bool, b: Bool, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ones: Nm.Trie<One.One>, t: Try<x, ds, asked, real, js, why>, hk: Is(Th.Names.has(asked, k)),
-  ea: {Y.Marks.has(k, V.Whys.marks(why)) == a : Bool}, eb: {V.Defs.is_one(Q.Shelf.names(x, [k])) == b : Bool}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.One.take(Bool.and(Bool.not(a), b), k, real, x, ones)):
+  ea: {Y.Marks.has(k, V.Whys.marks(why)) == a : Bool}, eb: {V.Defs.is_one(Q.Shelf.names(x, [k])) == b : Bool}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.One.take(Y.And.then(Bool.not(a), u => b), k, real, x, ones)):
   match a b:
     case False{} True{}:
       keep_ok(Q.Small.names([k], real, x), x, ds, asked, real, js, why, k, ones, t, hk, ea, eb, {==}, ok)

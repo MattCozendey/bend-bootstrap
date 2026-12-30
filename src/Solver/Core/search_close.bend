@@ -4,6 +4,7 @@ import ./search_kit.bend as K
 import ./search_class.bend as Cl
 import ./search_goal.bend as G
 import ./search_law.bend as Lw
+import ./rest.bend as Y
 
 # Closure
 # =======
@@ -272,7 +273,7 @@ def Way.is_full(w: List<&2, U32>) -> Bool:
     case Nil{}:
       True{}
     case Con{x, rest}:
-      Bool.and(K.is_some(x), Way.is_full(rest))
+      Y.And.then(K.is_some(x), u => Way.is_full(rest))
 
 # whether the sides a and b with the values es are of one class already
 def Is.old(q: K.Q, full: Bool, +a: U32, +b: U32, +es: List<&2, U32>) -> K.Q & U32:

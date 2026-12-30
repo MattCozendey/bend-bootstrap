@@ -15,6 +15,7 @@ import ./solver_check.bend as Ck
 import ./solver_out.bend as O
 import ./solver_reach.bend as Re
 import ./solver_shelf.bend as Sf
+import ./term_refs.bend as Tr
 
 # The names that rest on a hole
 # =============================
@@ -257,47 +258,11 @@ def add_in(b: Bool, +k: Name(), +l: Names(), +r: Names(), hk: {Th.Names.has(r, k
       K.and.i(Th.Names.has(r, k), Th.Names.within(l, r), hk, h)
 
 def sn_in(t: Bk.Term, +l: Names(), +r: Names(), +w: {Sl.Term.within(t, r) == True{} : Bool}, +h: O.In(l, r)) -> O.In(Re.Sn(t, l), r):
-  match t:
-    case Bk.Term.Ref{+k}:
-      add_in(Th.Names.has(l, k), k, l, r, w, h)
-    case Bk.Term.Typ{+a}:
-      sn_in(a, l, r, w, h)
-    case Bk.Term.Lam{_, +a}:
-      sn_in(a, l, r, w, h)
-    case Bk.Term.Prj{+a}:
-      sn_in(a, l, r, w, h)
-    case Bk.Term.Ann{+a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.Let{_, +a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.Min{+a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.All{_, +a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.App{_, +a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.Sig{_, +a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.Tup{_, +a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.Mat{_, +a, +b}:
-      sn_in(a, Re.Sn(b, l), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), w), sn_in(b, l, r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), w), h))
-    case Bk.Term.Eql{+a, +b, +c}:
-      +ab = K.and.l(Bool.and(Sl.Term.within(a, r), Sl.Term.within(b, r)), Sl.Term.within(c, r), w)
-      sn_in(a, Re.Sn(b, Re.Sn(c, l)), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), ab), sn_in(b, Re.Sn(c, l), r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), ab), sn_in(c, l, r, K.and.r(Bool.and(Sl.Term.within(a, r), Sl.Term.within(b, r)), Sl.Term.within(c, r), w), h)))
-    case Bk.Term.Rwt{+a, +b, +c}:
-      +ab = K.and.l(Bool.and(Sl.Term.within(a, r), Sl.Term.within(b, r)), Sl.Term.within(c, r), w)
-      sn_in(a, Re.Sn(b, Re.Sn(c, l)), r, K.and.l(Sl.Term.within(a, r), Sl.Term.within(b, r), ab), sn_in(b, Re.Sn(c, l), r, K.and.r(Sl.Term.within(a, r), Sl.Term.within(b, r), ab), sn_in(c, l, r, K.and.r(Bool.and(Sl.Term.within(a, r), Sl.Term.within(b, r)), Sl.Term.within(c, r), w), h)))
-    case Bk.Term.Var{_}:
-      h
-    case Bk.Term.Enu{_}:
-      h
-    case Bk.Term.Lab{_}:
-      h
-    case Bk.Term.Efq{}:
-      h
-    case Bk.Term.Rfl{}:
-      h
+  Tr.with_term(t, u => @+w0: {Sl.Term.within(u, r) == True{} : Bool} -> @+h0: O.In(l, r) -> O.In(Re.Sn(u, l), r), +u => +w0 => +h0 =>
+    (%Equal.sym(Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : O.In(_, r)
+      Tr.rfold_and_fwd(~Unit, ~Names(), ~Unit, ~Names(), ~False{}, ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), ~(r0 => k => Th.Names.has(r0, k)), ~(_ => r0 => _ => l0 => O.In(l0, r0)),
+        ~(_ => r0 => _ => k => l0 => hw => hl => add_in(Th.Names.has(l0, k), k, l0, r0, hw, hl)),
+        Unit{}, r, Unit{}, Tr.rtree(u), l, (%Tr.within_eq(r, u) : {_ == True{} : Bool}; w0), h0)))(w, h)
 
 def ns_in(+T: Bk.Term, +v: Bk.Term, +r: Names(), hT: {Sl.Term.within(T, r) == True{} : Bool}, hv: {Sl.Term.within(v, r) == True{} : Bool}) -> O.In(Re.Ns(T, v), r):
   sn_in(T, Re.Sn(v, Nil{}), r, hT, sn_in(v, Nil{}, r, hv, {==}))

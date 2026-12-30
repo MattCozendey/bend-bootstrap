@@ -23,6 +23,7 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check.bend as Cl
 import ./live.bend as Ll
+import ./kind_view.bend as Kv
 import ./top_nums.bend as T
 import ./top_places.bend as Tp
 import ../../../Theory/proofs/free.bend as Fr
@@ -57,62 +58,8 @@ def has_unshut(-N: Mg.Names, s: Pc.Split<N>, -x: U32, h: {Mg.Names.has(Sn.Shuts(
   %Equal.sym(Nat, List.length(&2, Mg.Name, N), List.length(&2, Mg.Name, Sn.Shuts(N)), Sn.len_shut(N, s)) : {Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)) == True{} : Bool}
   h
 
-def leaf_ok_unshut(k: Nat, -N: Mg.Names, n: Pc.Split<N>, +t: U32, +ok: {Mg.Leaf.ok(Sn.Shuts(N), k, t) == True{} : Bool}) -> {Mg.Leaf.ok(N, k, t) == True{} : Bool}:
-  match k:
-    case 0n:
-      ok
-    case 1n:
-      ok
-    case 2n:
-      ok
-    case 3n:
-      Rn.and_both(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), Mk.and_l(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t))), ok),
-        Rn.and_both(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t))), ok)),
-          has_unshut(N, n, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t))), ok)))))
-    case 4n:
-      ok
-    case 5n:
-      ok
-    case 6n:
-      ok
-    case 7n:
-      ok
-    case 8n:
-      ok
-    case 9n:
-      ok
-    case 10n:
-      ok
-    case 11n:
-      ok
-    case 12n:
-      ok
-    case 13n:
-      ok
-    case 14n:
-      ok
-    case 15n:
-      Rn.and_both(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), Mk.and_l(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t))), ok),
-        Rn.and_both(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t))), ok)),
-          has_unshut(N, n, S.Ref.at(t), Mk.and_r(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(Sn.Shuts(N), S.Ref.at(t))), ok)))))
-    case 16n:
-      ok
-    case 17n:
-      ok
-    case 18n:
-      ok
-    case 19n:
-      ok
-    case 20n:
-      ok
-    case 21n:
-      ok
-    case 22n:
-      ok
-    case 23n:
-      ok
-    case 24n+j:
-      ok
+def leaf_ok_unshut(+k: Nat, -N: Mg.Names, n: Pc.Split<N>, +t: U32, +ok: {Mg.Leaf.ok(Sn.Shuts(N), k, t) == True{} : Bool}) -> {Mg.Leaf.ok(N, k, t) == True{} : Bool}:
+  Kv.leaf_ok_map(k, Sn.Shuts(N), N, t, ok, h => has_unshut(N, n, S.Ref.at(t), h))
 
 def leaf_unopen(k: Nat, -N: Mg.Names, s: Pc.Split<N>, +t: U32, ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, cu: {Mg.Leaf.cut(Sn.Shuts(N), k, t) == False{} : Bool}) -> {Mg.Leaf.cut(N, k, t) == False{} : Bool}:
   match k:

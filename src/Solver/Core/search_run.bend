@@ -7,6 +7,7 @@ import ./search_law.bend as Lw
 import ./search_close.bend as Cs
 import ./search_way.bend as Wy
 import ../../Shared/wire.bend as Wi
+import ./rest.bend as Y
 
 # Search
 # ======
@@ -136,10 +137,10 @@ def Put.one(xs: List<&2, U32>, +x: U32) -> List<&2, U32>:
     case Nil{}:
       Con{x, Nil{}}
     case Con{+y, +rest}:
-      Bool.pick(List<&2, U32>, U32.is_eq(x, y), Con{y, rest}, Con{y, Put.one(rest, x)})
+      Wi.If(~List<&2, U32>, U32.is_eq(x, y), u => Con{y, rest}, u => Con{y, Put.one(rest, x)})
 
 def Put.some(+xs: List<&2, U32>, +x: U32) -> List<&2, U32>:
-  Bool.pick(List<&2, U32>, U32.is_zero(x), xs, Put.one(xs, x))
+  Wi.If(~List<&2, U32>, U32.is_zero(x), u => xs, u => Put.one(xs, x))
 
 # what the parts of t wait for, after xs. t is evaluated
 def Waits(n: Nat, q: K.Q, +t: U32, +xs: List<&2, U32>) -> G.Terms:
@@ -412,7 +413,7 @@ def Waits.whole(q: K.Q, +g: G.Goal, +w: U32) -> K.Q & U32:
   G.Terms.on(K.Q & U32, Waits.type(q, w, Nil{}), q => +xs =>
   G.Terms.on(K.Q & U32, Waits.vars(Cs.Goal.vars(g), q, xs), q => +ys =>
   G.Vars.on(K.Q & U32, Order(ys, q, Cs.Goal.vars(g), Nil{}, Nil{}), q => +zs =>
-  (q, Bool.pick(U32, Bool.and(Bool.not(List.is_empty(&2, G.V, zs)), Is.whole(First.v(zs))), 1, 0)))))
+  (q, Bool.pick(U32, Y.And.then(Bool.not(List.is_empty(&2, G.V, zs)), u => Is.whole(First.v(zs))), 1, 0)))))
 
 def FEW() -> U32:
   4
@@ -607,7 +608,7 @@ def Later.count(ls: List<&2, U32>) -> U32:
 def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: List<&2, U32>, +b: U32, +down: U32, +i: U32, +g: G.Goal, +d: U32, +ws: List<&2, Wy.Way>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   match ts later g:
     case Nil{} Nil{} g:
-      Search.at(q, Bool.pick(Go, Bool.and(U32.is_eq(down, 1), Bool.not(Has.mv(es))), Go.give{f}, Go.ways{g, d, ws}), fs, max, t)
+      Search.at(q, Bool.pick(Go, Y.And.then(U32.is_eq(down, 1), u => Bool.not(Has.mv(es))), Go.give{f}, Go.ways{g, d, ws}), fs, max, t)
     case Nil{} Con{+pm, Con{+a, Con{+k, +more}}} G.Goal{+vs, +gt, +args, +new}:
       # the premises that were put off, once each meta variable of data has its value. A premise is under the
       # binders of the k arguments before it, which are the first ones of es from its end

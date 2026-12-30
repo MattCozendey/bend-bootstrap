@@ -20,6 +20,7 @@ import ./live_comp.bend as Cp
 import ./live_called.bend as Cl
 import ./live_ref.bend as Rf
 import ./live_walk.bend as W
+import ./kind_view.bend as Kv
 
 # The case tree in the walk of the live check
 # ===========================================
@@ -42,375 +43,44 @@ def form_no(-G: Data, +a: Nat, -b: Nat, e: {a == b : Nat}, h: R.Fa(Nat.is_eq(a, 
   K.ft(G, (%nat_same(a, b, e) : R.Fa(_); h))
 
 def hd_leaf(k: Nat, -N: Mg.Names, -x: U32, f: {Mg.Form(k) == 0n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Leaf(N, k, x))):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 0n, x))), h)
-    case 1n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 1n, x))), h)
-    case 2n:
-      form_no(R.Tr(Hd(Mg.Leaf(N, 2n, x))), 3n, 0n, f, {==})
-    case 3n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 3n, x))), h)
-    case 4n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 4n, x))), h)
-    case 5n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 5n, x))), h)
-    case 6n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 6n, x))), h)
-    case 7n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 7n, x))), h)
-    case 8n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 8n, x))), h)
-    case 9n:
-      form_no(R.Tr(Hd(Mg.Leaf(N, 9n, x))), 1n, 0n, f, {==})
-    case 10n:
-      form_no(R.Tr(Hd(Mg.Leaf(N, 10n, x))), 1n, 0n, f, {==})
-    case 11n:
-      form_no(R.Tr(Hd(Mg.Leaf(N, 11n, x))), 4n, 0n, f, {==})
-    case 12n:
-      {==}
-    case 13n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 13n, x))), h)
-    case 14n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 14n, x))), h)
-    case 15n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 15n, x))), h)
-    case 16n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 16n, x))), h)
-    case 17n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 17n, x))), h)
-    case 18n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 18n, x))), h)
-    case 19n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 19n, x))), h)
-    case 20n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 20n, x))), h)
-    case 21n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 21n, x))), h)
-    case 22n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 22n, x))), h)
-    case 23n:
-      K.ff(R.Tr(Hd(Mg.Leaf(N, 23n, x))), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(Mg.Leaf(N, 24n+j, x))), 7n, 0n, f, {==})
+  Kv.on_form0_eq(k, k => R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(Mg.Leaf(N, k, x))), f,
+    h => K.ff(R.Tr(Hd(Mg.Leaf(N, 3n, x))), h),
+    h => {==},
+    h => K.ff(R.Tr(Hd(Mg.Leaf(N, 15n, x))), h),
+    h => K.ff(R.Tr(Hd(Mg.Leaf(N, 16n, x))), h),
+    h => K.ff(R.Tr(Hd(Mg.Leaf(N, 22n, x))), h),
+    h => K.ff(R.Tr(Hd(Mg.Leaf(N, 23n, x))), h))(h)
 
 def hd_a(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, f: {Mg.Form(k) == 1n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Made1(N, k, m, a, X))):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 0n, m, a, X))), h)
-    case 1n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 1n, m, a, X))), h)
-    case 2n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 2n, m, a, X))), 3n, 1n, f, {==})
-    case 3n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 3n, m, a, X))), h)
-    case 4n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 4n, m, a, X))), h)
-    case 5n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 5n, m, a, X))), h)
-    case 6n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 6n, m, a, X))), h)
-    case 7n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 7n, m, a, X))), h)
-    case 8n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 8n, m, a, X))), h)
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 11n, m, a, X))), 4n, 1n, f, {==})
-    case 12n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 12n, m, a, X))), 0n, 1n, f, {==})
-    case 13n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 13n, m, a, X))), h)
-    case 14n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 14n, m, a, X))), h)
-    case 15n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 15n, m, a, X))), h)
-    case 16n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 16n, m, a, X))), h)
-    case 17n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 17n, m, a, X))), h)
-    case 18n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 18n, m, a, X))), h)
-    case 19n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 19n, m, a, X))), h)
-    case 20n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 20n, m, a, X))), h)
-    case 21n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 21n, m, a, X))), h)
-    case 22n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 22n, m, a, X))), h)
-    case 23n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 23n, m, a, X))), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(Mg.Made1(N, 24n+j, m, a, X))), 7n, 1n, f, {==})
+  Kv.on_form1_eq(k, k => R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(Mg.Made1(N, k, m, a, X))), f,
+    h => {==}, h => {==}, h => K.ff(R.Tr(Hd(Mg.Made1(N, 19n, m, a, X))), h))(h)
 
 def hd_b(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, f: {Mg.Form(k) == 2n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Made1(N, k, m, a, X))):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 0n, m, a, X))), h)
-    case 1n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 1n, m, a, X))), h)
-    case 2n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 2n, m, a, X))), 3n, 2n, f, {==})
-    case 3n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 3n, m, a, X))), h)
-    case 4n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 4n, m, a, X))), h)
-    case 5n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 5n, m, a, X))), h)
-    case 6n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 6n, m, a, X))), h)
-    case 7n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 7n, m, a, X))), h)
-    case 8n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 8n, m, a, X))), h)
-    case 9n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 9n, m, a, X))), 1n, 2n, f, {==})
-    case 10n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 10n, m, a, X))), 1n, 2n, f, {==})
-    case 11n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 11n, m, a, X))), 4n, 2n, f, {==})
-    case 12n:
-      form_no(R.Tr(Hd(Mg.Made1(N, 12n, m, a, X))), 0n, 2n, f, {==})
-    case 13n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 13n, m, a, X))), h)
-    case 14n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 14n, m, a, X))), h)
-    case 15n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 15n, m, a, X))), h)
-    case 16n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 16n, m, a, X))), h)
-    case 17n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 17n, m, a, X))), h)
-    case 18n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 18n, m, a, X))), h)
-    case 19n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 19n, m, a, X))), h)
-    case 20n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 20n, m, a, X))), h)
-    case 21n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 21n, m, a, X))), h)
-    case 22n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 22n, m, a, X))), h)
-    case 23n:
-      K.ff(R.Tr(Hd(Mg.Made1(N, 23n, m, a, X))), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(Mg.Made1(N, 24n+j, m, a, X))), 7n, 2n, f, {==})
+  Kv.on_form2_eq(k, k => R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(Mg.Made1(N, k, m, a, X))), f,
+    h => K.ff(R.Tr(Hd(Mg.Made1(N, 4n, m, a, X))), h),
+    h => K.ff(R.Tr(Hd(Mg.Made1(N, 14n, m, a, X))), h))(h)
 
 def hd_ab(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, ok: R.Tr(Mg.Row.ab.ok(k, m, a, Y)), ih: R.Tr(TakesK(S.Ref.kind(a))) -> R.Tr(Hd(X)), f: {Mg.Form(k) == 3n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Made2(N, k, m, a, X, Y))):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 0n, m, a, X, Y))), h)
-    case 1n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 1n, m, a, X, Y))), h)
-    case 2n:
-      ih(ok)
-    case 3n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 3n, m, a, X, Y))), h)
-    case 4n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 4n, m, a, X, Y))), h)
-    case 5n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 5n, m, a, X, Y))), h)
-    case 6n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 6n, m, a, X, Y))), h)
-    case 7n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 7n, m, a, X, Y))), h)
-    case 8n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 8n, m, a, X, Y))), h)
-    case 9n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 9n, m, a, X, Y))), 1n, 3n, f, {==})
-    case 10n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 10n, m, a, X, Y))), 1n, 3n, f, {==})
-    case 11n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 11n, m, a, X, Y))), 4n, 3n, f, {==})
-    case 12n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 12n, m, a, X, Y))), 0n, 3n, f, {==})
-    case 13n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 13n, m, a, X, Y))), h)
-    case 14n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 14n, m, a, X, Y))), h)
-    case 15n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 15n, m, a, X, Y))), h)
-    case 16n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 16n, m, a, X, Y))), h)
-    case 17n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 17n, m, a, X, Y))), h)
-    case 18n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 18n, m, a, X, Y))), h)
-    case 19n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 19n, m, a, X, Y))), h)
-    case 20n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 20n, m, a, X, Y))), h)
-    case 21n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 21n, m, a, X, Y))), h)
-    case 22n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 22n, m, a, X, Y))), h)
-    case 23n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 23n, m, a, X, Y))), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(Mg.Made2(N, 24n+j, m, a, X, Y))), 7n, 3n, f, {==})
+  Kv.on_form3(k, k => R.Tr(Mg.Row.ab.ok(k, m, a, Y)) -> R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(Mg.Made2(N, k, m, a, X, Y))), f,
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 1n, m, a, X, Y))), h),
+    ok => _ => ih(ok),
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 5n, m, a, X, Y))), h),
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 6n, m, a, X, Y))), h),
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 8n, m, a, X, Y))), h),
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 13n, m, a, X, Y))), h),
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 17n, m, a, X, Y))), h),
+    _ => h => K.ff(R.Tr(Hd(Mg.Made2(N, 18n, m, a, X, Y))), h))(ok, h)
 
 def hd_bc(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, f: {Mg.Form(k) == 4n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Made2(N, k, m, a, X, Y))):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 0n, m, a, X, Y))), h)
-    case 1n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 1n, m, a, X, Y))), h)
-    case 2n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 2n, m, a, X, Y))), 3n, 4n, f, {==})
-    case 3n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 3n, m, a, X, Y))), h)
-    case 4n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 4n, m, a, X, Y))), h)
-    case 5n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 5n, m, a, X, Y))), h)
-    case 6n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 6n, m, a, X, Y))), h)
-    case 7n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 7n, m, a, X, Y))), h)
-    case 8n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 8n, m, a, X, Y))), h)
-    case 9n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 9n, m, a, X, Y))), 1n, 4n, f, {==})
-    case 10n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 10n, m, a, X, Y))), 1n, 4n, f, {==})
-    case 11n:
-      {==}
-    case 12n:
-      form_no(R.Tr(Hd(Mg.Made2(N, 12n, m, a, X, Y))), 0n, 4n, f, {==})
-    case 13n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 13n, m, a, X, Y))), h)
-    case 14n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 14n, m, a, X, Y))), h)
-    case 15n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 15n, m, a, X, Y))), h)
-    case 16n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 16n, m, a, X, Y))), h)
-    case 17n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 17n, m, a, X, Y))), h)
-    case 18n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 18n, m, a, X, Y))), h)
-    case 19n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 19n, m, a, X, Y))), h)
-    case 20n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 20n, m, a, X, Y))), h)
-    case 21n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 21n, m, a, X, Y))), h)
-    case 22n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 22n, m, a, X, Y))), h)
-    case 23n:
-      K.ff(R.Tr(Hd(Mg.Made2(N, 23n, m, a, X, Y))), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(Mg.Made2(N, 24n+j, m, a, X, Y))), 7n, 4n, f, {==})
+  Kv.on_form4_eq(k, k => R.Tr(Hd(Mg.Made2(N, k, m, a, X, Y))), f, {==})
 
 def hd_abc(k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, f: {Mg.Form(k) == 5n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(Mg.Made3(k, X, Y, Z))):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(Mg.Made3(0n, X, Y, Z))), h)
-    case 1n:
-      K.ff(R.Tr(Hd(Mg.Made3(1n, X, Y, Z))), h)
-    case 2n:
-      form_no(R.Tr(Hd(Mg.Made3(2n, X, Y, Z))), 3n, 5n, f, {==})
-    case 3n:
-      K.ff(R.Tr(Hd(Mg.Made3(3n, X, Y, Z))), h)
-    case 4n:
-      K.ff(R.Tr(Hd(Mg.Made3(4n, X, Y, Z))), h)
-    case 5n:
-      K.ff(R.Tr(Hd(Mg.Made3(5n, X, Y, Z))), h)
-    case 6n:
-      K.ff(R.Tr(Hd(Mg.Made3(6n, X, Y, Z))), h)
-    case 7n:
-      K.ff(R.Tr(Hd(Mg.Made3(7n, X, Y, Z))), h)
-    case 8n:
-      K.ff(R.Tr(Hd(Mg.Made3(8n, X, Y, Z))), h)
-    case 9n:
-      form_no(R.Tr(Hd(Mg.Made3(9n, X, Y, Z))), 1n, 5n, f, {==})
-    case 10n:
-      form_no(R.Tr(Hd(Mg.Made3(10n, X, Y, Z))), 1n, 5n, f, {==})
-    case 11n:
-      form_no(R.Tr(Hd(Mg.Made3(11n, X, Y, Z))), 4n, 5n, f, {==})
-    case 12n:
-      form_no(R.Tr(Hd(Mg.Made3(12n, X, Y, Z))), 0n, 5n, f, {==})
-    case 13n:
-      K.ff(R.Tr(Hd(Mg.Made3(13n, X, Y, Z))), h)
-    case 14n:
-      K.ff(R.Tr(Hd(Mg.Made3(14n, X, Y, Z))), h)
-    case 15n:
-      K.ff(R.Tr(Hd(Mg.Made3(15n, X, Y, Z))), h)
-    case 16n:
-      K.ff(R.Tr(Hd(Mg.Made3(16n, X, Y, Z))), h)
-    case 17n:
-      K.ff(R.Tr(Hd(Mg.Made3(17n, X, Y, Z))), h)
-    case 18n:
-      K.ff(R.Tr(Hd(Mg.Made3(18n, X, Y, Z))), h)
-    case 19n:
-      K.ff(R.Tr(Hd(Mg.Made3(19n, X, Y, Z))), h)
-    case 20n:
-      K.ff(R.Tr(Hd(Mg.Made3(20n, X, Y, Z))), h)
-    case 21n:
-      K.ff(R.Tr(Hd(Mg.Made3(21n, X, Y, Z))), h)
-    case 22n:
-      K.ff(R.Tr(Hd(Mg.Made3(22n, X, Y, Z))), h)
-    case 23n:
-      K.ff(R.Tr(Hd(Mg.Made3(23n, X, Y, Z))), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(Mg.Made3(24n+j, X, Y, Z))), 7n, 5n, f, {==})
+  Kv.on_form5_eq(k, k => R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(Mg.Made3(k, X, Y, Z))), f,
+    h => K.ff(R.Tr(Hd(Mg.Made3(7n, X, Y, Z))), h),
+    h => K.ff(R.Tr(Hd(Mg.Made3(21n, X, Y, Z))), h))(h)
 
 def hd_labs(k: Nat, -T: Bk.Term, f: {Mg.Form(k) == 6n : Nat}, h: R.Tr(TakesK(U.U(k)))) -> R.Tr(Hd(T)):
-  match k:
-    case 0n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 1n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 2n:
-      form_no(R.Tr(Hd(T)), 3n, 6n, f, {==})
-    case 3n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 4n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 5n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 6n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 7n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 8n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 9n:
-      form_no(R.Tr(Hd(T)), 1n, 6n, f, {==})
-    case 10n:
-      form_no(R.Tr(Hd(T)), 1n, 6n, f, {==})
-    case 11n:
-      form_no(R.Tr(Hd(T)), 4n, 6n, f, {==})
-    case 12n:
-      form_no(R.Tr(Hd(T)), 0n, 6n, f, {==})
-    case 13n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 14n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 15n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 16n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 17n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 18n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 19n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 20n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 21n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 22n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 23n:
-      K.ff(R.Tr(Hd(T)), h)
-    case 24n+j:
-      form_no(R.Tr(Hd(T)), 7n, 6n, f, {==})
+  Kv.on_form6_eq(k, k => R.Tr(TakesK(U.U(k))) -> R.Tr(Hd(T)), f, h => K.ff(R.Tr(Hd(T)), h))(h)
 
 # a term of such a kind has a head that takes an argument
 def hd_takes(-N: Mg.Names, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +kd: U32, +ek: {kd == S.Ref.kind(t) : U32}, h: R.Tr(TakesK(kd))) -> R.Tr(Hd(T)):

@@ -5,6 +5,8 @@ import ./search_goal.bend as G
 import ./search_law.bend as Lw
 import ./search_class.bend as Cl
 import ./search_close.bend as Cs
+import ../../Shared/wire.bend as Wi
+import ./rest.bend as Y
 
 # Search: ways to build a goal
 # ============================
@@ -104,7 +106,7 @@ def Way.put(ws: List<&2, Way>, +w: Way, +n: U32) -> List<&2, Way>:
     case Nil{}:
       Con{w, Nil{}}
     case Con{+v, +rest}:
-      Bool.pick(List<&2, Way>, U32.is_le(Way.open(v), n), Con{w, Con{v, rest}}, Con{v, Way.put(rest, w, n)})
+      Wi.If(~List<&2, Way>, U32.is_le(Way.open(v), n), u => Con{w, Con{v, rest}}, u => Con{v, Way.put(rest, w, n)})
 
 def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, +out: List<&2, Way>) -> Ways:
   match ws:
@@ -113,11 +115,12 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
     case Con{+w, rest}:
       G.Terms.on(Ways, Cs.Way.terms(w, q), q => +ts =>
       +open = Terms.open(ts)
-      +w: Way = Way.rule{e, t, List.reverse(&2, U32, ts), self}
+      +rts = List.reverse(&2, U32, ts)
+      +w: Way = Way.rule{e, t, rts, self}
       # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
       # context for each one (self + 2)
       +mv: List<&2, Way> = Way.put(out, w, open)
-      Rule.put(rest, q, e, t, self, Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), mv, Way.put(mv, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))))
+      Rule.put(rest, q, e, t, self, Wi.If(~List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), u => mv, u => Way.put(mv, Way.rule{e, t, rts, U32.add(self, 2)}, open))))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last
@@ -138,7 +141,7 @@ def Way.seen(ws: List<&2, Way>, +e: U32) -> Bool:
     case Nil{}:
       False{}
     case Con{Way.rule{+f, _, _, _}, rest}:
-      Bool.or(U32.is_eq(f, e), Way.seen(rest, e))
+      Y.Or.then(U32.is_eq(f, e), u => Way.seen(rest, e))
     case Con{_, rest}:
       Way.seen(rest, e)
 
@@ -161,7 +164,7 @@ def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +m
         # each law once, by any entry: a side as it stands or evaluated, or a premise of a law whose end says what a
         # variable is
         K.On(Ways, Lw.End.first(q, c), q => +first =>
-        K.If(Ways, Bool.or(U32.is_lt(place, at), Bool.or(Way.seen(out, S.Ref.ref(k)), Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL())))), q,
+        K.If(Ways, Y.Or.then(U32.is_lt(place, at), u => Y.Or.then(Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL())), u => Way.seen(out, S.Ref.ref(k)))), q,
           q => Chain(p, q, next, root, place, x, y, most, out),
           q => K.Type.of(Ways, q, k, q => +t =>
           Ways.on(Ways, Rule.ways(q, S.Ref.ref(k), t, c, n, Bool.pick(U32, U32.is_eq(k, root), 1, 0), x, y, out), q => +out =>
@@ -194,7 +197,7 @@ def Is.in(hs: List<&2, U32>, +h: U32) -> Bool:
     case Nil{}:
       False{}
     case Con{+g, rest}:
-      Bool.or(U32.is_eq(g, h), Is.in(rest, h))
+      Y.Or.then(U32.is_eq(g, h), u => Is.in(rest, h))
 
 # the heads of the term t, as it stands and evaluated, that are not in hs
 def Heads.of(q: K.Q, +t: U32, +hs: List<&2, U32>) -> G.Terms:
@@ -203,8 +206,8 @@ def Heads.of(q: K.Q, +t: U32, +hs: List<&2, U32>) -> G.Terms:
     q => K.On(G.Terms, Lw.Head(1024n, q, t), q => +h =>
     K.On(G.Terms, K.Q.norm(q, t), q => +v =>
     K.On(G.Terms, Lw.Head(1024n, q, v), q => +g =>
-    +hs2 = Bool.pick(List<&2, U32>, Bool.or(U32.is_zero(h), Is.in(hs, h)), hs, Con{h, hs})
-    G.Terms{q, Bool.pick(List<&2, U32>, Bool.or(U32.is_zero(g), Is.in(hs2, g)), hs2, Con{g, hs2})}))))
+    +hs2 = Bool.pick(List<&2, U32>, Y.Or.then(U32.is_zero(h), u => Is.in(hs, h)), hs, Con{h, hs})
+    G.Terms{q, Bool.pick(List<&2, U32>, Y.Or.then(U32.is_zero(g), u => Is.in(hs2, g)), hs2, Con{g, hs2})}))))
 
 def Rules.heads(hs: List<&2, U32>, q: K.Q, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
   match hs:

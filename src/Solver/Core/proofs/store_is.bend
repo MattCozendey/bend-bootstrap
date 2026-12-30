@@ -18,6 +18,7 @@ import ./store_bits.bend as B
 import ./store_keep.bend as Kp
 import ./store_grow.bend as Gr
 import ../../../Shared/proofs/u32.bend as U321
+import ./kind_view.bend as Kv
 
 # What a number says of its term
 # ==============================
@@ -152,110 +153,18 @@ def tight_row(-w: Mg.Rows, +t: U32, -T: Bk.Term, +m: U32, -a: U32, -b: U32, -c: 
       zero_closed(t, (%zero_nat(S.Mask.loose(m), Equal.trans(Nat, U32.to_nat(S.Mask.loose(m)), Mg.Term.loose(T), 0n, cl, h)) : {S.Ref.loose(t) == U32.min(_, 3) : U32}; lm))
 
 def leaf_tight(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}:
-  match k:
-    case 0n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 0n, S.Ref.at(t))) == 0n : Nat}, 6n, Equal.sym(Nat, 7n, 0n, f))
-    case 1n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 1n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 2n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 2n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 3n:
-      {==}
-    case 4n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 4n, S.Ref.at(t))) == 0n : Nat}, 1n, Equal.sym(Nat, 2n, 0n, f))
-    case 5n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 5n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 6n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 6n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 7n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 7n, S.Ref.at(t))) == 0n : Nat}, 4n, Equal.sym(Nat, 5n, 0n, f))
-    case 8n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 8n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 9n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 9n, S.Ref.at(t))) == 0n : Nat}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 10n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 10n, S.Ref.at(t))) == 0n : Nat}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 11n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 11n, S.Ref.at(t))) == 0n : Nat}, 3n, Equal.sym(Nat, 4n, 0n, f))
-    case 12n:
-      {==}
-    case 13n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 13n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 14n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 14n, S.Ref.at(t))) == 0n : Nat}, 1n, Equal.sym(Nat, 2n, 0n, f))
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 17n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 18n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 18n, S.Ref.at(t))) == 0n : Nat}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 19n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 19n, S.Ref.at(t))) == 0n : Nat}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 20n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 20n, S.Ref.at(t))) == 0n : Nat}, 5n, Equal.sym(Nat, 6n, 0n, f))
-    case 21n:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 21n, S.Ref.at(t))) == 0n : Nat}, 4n, Equal.sym(Nat, 5n, 0n, f))
-    case 22n:
-      {==}
-    case 23n:
-      var_no({Mg.Term.loose(Mg.Leaf(N, 23n, S.Ref.at(t))) == 0n : Nat}, N, t, ok, closed_zero(t, h))
-    case 24n+j:
-      K.zero.succ({Mg.Term.loose(Mg.Leaf(N, 24n+j, S.Ref.at(t))) == 0n : Nat}, 6n, Equal.sym(Nat, 7n, 0n, f))
+  Kv.on_form0_eq(k, k => {Mg.Leaf.ok(N, k, t) == True{} : Bool} -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}, f,
+    _ => {==}, _ => {==}, _ => {==}, _ => {==}, _ => {==},
+    ok => var_no({Mg.Term.loose(Mg.Leaf(N, 23n, S.Ref.at(t))) == 0n : Nat}, N, t, ok, closed_zero(t, h)))(ok)
 
 def tight_leaf(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, h: {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat}) -> {S.Ref.is_closed(t) == True{} : Bool}:
-  match k:
-    case 0n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 6n, Equal.sym(Nat, 7n, 0n, f))
-    case 1n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 2n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 3n:
-      K.and.l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok))
-    case 4n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 1n, Equal.sym(Nat, 2n, 0n, f))
-    case 5n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 6n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 7n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 4n, Equal.sym(Nat, 5n, 0n, f))
-    case 8n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 9n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 10n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 11n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 3n, Equal.sym(Nat, 4n, 0n, f))
-    case 12n:
-      K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok)
-    case 13n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 14n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 1n, Equal.sym(Nat, 2n, 0n, f))
-    case 15n:
-      K.and.l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok))
-    case 16n:
-      K.and.l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok)
-    case 17n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 18n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 19n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 20n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 5n, Equal.sym(Nat, 6n, 0n, f))
-    case 21n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 4n, Equal.sym(Nat, 5n, 0n, f))
-    case 22n:
-      K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok)
-    case 23n:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, U32.to_nat(S.Ref.at(t)), Equal.sym(Nat, 1n+U32.to_nat(S.Ref.at(t)), 0n, h))
-    case 24n+j:
-      K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, 6n, Equal.sym(Nat, 7n, 0n, f))
+  Kv.on_form0_eq(k, k => {Mg.Leaf.ok(N, k, t) == True{} : Bool} -> {Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t))) == 0n : Nat} -> {S.Ref.is_closed(t) == True{} : Bool}, f,
+    ok => _ => K.and.l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)),
+    ok => _ => K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok),
+    ok => _ => K.and.l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)),
+    ok => _ => K.and.l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok),
+    ok => _ => K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok),
+    _ => h => K.zero.succ({S.Ref.is_closed(t) == True{} : Bool}, U32.to_nat(S.Ref.at(t)), Equal.sym(Nat, 1n+U32.to_nat(S.Ref.at(t)), 0n, h)))(ok, h)
 
 def tight(-N: Mg.Names, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {Mg.Term.loose(T) == 0n : Nat}:
   match p:
@@ -380,58 +289,14 @@ def differ(-N: Mg.Names, no: St.NamesOk<N>, +x: U32, +y: U32, hx: {Mg.Names.has(
 # A term with no free variable
 # ----------------------------
 
-def leaf_old(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, no: St.NamesOk<N>, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(Mg.Leaf(N, k, S.Ref.at(t)), 0n) == True{} : Bool}:
-  match k:
-    case 0n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 0n, S.Ref.at(t)), 0n) == True{} : Bool}, 6n, Equal.sym(Nat, 7n, 0n, f))
-    case 1n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 1n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 2n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 2n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 3n:
-      solid_get(N, no, S.Ref.at(t), K.and.r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))
-    case 4n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 4n, S.Ref.at(t)), 0n) == True{} : Bool}, 1n, Equal.sym(Nat, 2n, 0n, f))
-    case 5n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 5n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 6n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 6n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 7n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 7n, S.Ref.at(t)), 0n) == True{} : Bool}, 4n, Equal.sym(Nat, 5n, 0n, f))
-    case 8n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 8n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 9n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 9n, S.Ref.at(t)), 0n) == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 10n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 10n, S.Ref.at(t)), 0n) == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 11n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 11n, S.Ref.at(t)), 0n) == True{} : Bool}, 3n, Equal.sym(Nat, 4n, 0n, f))
-    case 12n:
-      {==}
-    case 13n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 13n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 14n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 14n, S.Ref.at(t)), 0n) == True{} : Bool}, 1n, Equal.sym(Nat, 2n, 0n, f))
-    case 15n:
-      {==}
-    case 16n:
-      Ar.no({Mg.Term.below(Mg.Leaf(N, 16n, S.Ref.at(t)), 0n) == True{} : Bool}, Equal.trans(Bool, False{}, Mg.Ref.is_new(t), True{}, Equal.sym(Bool, Mg.Ref.is_new(t), False{}, h), K.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok)))
-    case 17n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 17n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 18n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 18n, S.Ref.at(t)), 0n) == True{} : Bool}, 2n, Equal.sym(Nat, 3n, 0n, f))
-    case 19n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 19n, S.Ref.at(t)), 0n) == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, f))
-    case 20n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 20n, S.Ref.at(t)), 0n) == True{} : Bool}, 5n, Equal.sym(Nat, 6n, 0n, f))
-    case 21n:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 21n, S.Ref.at(t)), 0n) == True{} : Bool}, 4n, Equal.sym(Nat, 5n, 0n, f))
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n+j:
-      K.zero.succ({Mg.Term.below(Mg.Leaf(N, 24n+j, S.Ref.at(t)), 0n) == True{} : Bool}, 6n, Equal.sym(Nat, 7n, 0n, f))
+def leaf_old(-N: Mg.Names, +t: U32, +k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}, no: St.NamesOk<N>, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(Mg.Leaf(N, k, S.Ref.at(t)), 0n) == True{} : Bool}:
+  Kv.on_form0_eq(k, k => {Mg.Leaf.ok(N, k, t) == True{} : Bool} -> {Mg.Term.below(Mg.Leaf(N, k, S.Ref.at(t)), 0n) == True{} : Bool}, f,
+    ok => solid_get(N, no, S.Ref.at(t), K.and.r(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok))),
+    ok => {==},
+    ok => {==},
+    ok => Ar.no({Mg.Term.below(Mg.Leaf(N, 16n, S.Ref.at(t)), 0n) == True{} : Bool}, Equal.trans(Bool, False{}, Mg.Ref.is_new(t), True{}, Equal.sym(Bool, Mg.Ref.is_new(t), False{}, h), K.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok))),
+    ok => {==},
+    ok => {==})(ok)
 
 def row_old(-w: Mg.Rows, -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U32, r: Mg.Rowed<w, t, m, a, b, c, T>, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(T, 0n) == True{} : Bool}:
   match r:

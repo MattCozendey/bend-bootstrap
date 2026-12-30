@@ -11,6 +11,8 @@ import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ../edit.bend as E
+import ../../../Book/proofs/view_term.bend as Vt
+import ./term_refs.bend as Tr
 
 # What a typed term names
 # =======================
@@ -26,45 +28,17 @@ def Within(t: Bk.Term, ks: Names()) -> Data:
 
 # a term whose instance names only ks names only ks
 def within_subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +ks: Names(), +h: Within(Ev.Term.subst(t, e, d), ks)) -> Within(t, ks):
-  match t:
-    case Bk.Term.Var{i}:
-      {==}
-    case Bk.Term.Ref{k}:
-      h
-    case Bk.Term.Ann{+x, +T}:
-      K.and.i(Sl.Term.within(x, ks), Sl.Term.within(T, ks), within_subst(x, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(x, e, d), ks), Sl.Term.within(Ev.Term.subst(T, e, d), ks), h)), within_subst(T, e, d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(x, e, d), ks), Sl.Term.within(Ev.Term.subst(T, e, d), ks), h)))
-    case Bk.Term.Let{q, +v, +f}:
-      K.and.i(Sl.Term.within(v, ks), Sl.Term.within(f, ks), within_subst(v, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(v, e, d), ks), Sl.Term.within(Ev.Term.subst(f, e, 1n+d), ks), h)), within_subst(f, e, 1n+d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(v, e, d), ks), Sl.Term.within(Ev.Term.subst(f, e, 1n+d), ks), h)))
-    case Bk.Term.Typ{+a}:
-      within_subst(a, e, d, ks, h)
-    case Bk.Term.Min{+a, +b}:
-      K.and.i(Sl.Term.within(a, ks), Sl.Term.within(b, ks), within_subst(a, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks), h)), within_subst(b, e, d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks), h)))
-    case Bk.Term.All{q, +A, +B}:
-      K.and.i(Sl.Term.within(A, ks), Sl.Term.within(B, ks), within_subst(A, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(A, e, d), ks), Sl.Term.within(Ev.Term.subst(B, e, 1n+d), ks), h)), within_subst(B, e, 1n+d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(A, e, d), ks), Sl.Term.within(Ev.Term.subst(B, e, 1n+d), ks), h)))
-    case Bk.Term.Lam{q, +f}:
-      within_subst(f, e, 1n+d, ks, h)
-    case Bk.Term.App{q, +f, +x}:
-      K.and.i(Sl.Term.within(f, ks), Sl.Term.within(x, ks), within_subst(f, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(f, e, d), ks), Sl.Term.within(Ev.Term.subst(x, e, d), ks), h)), within_subst(x, e, d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(f, e, d), ks), Sl.Term.within(Ev.Term.subst(x, e, d), ks), h)))
-    case Bk.Term.Sig{q, +A, +B}:
-      K.and.i(Sl.Term.within(A, ks), Sl.Term.within(B, ks), within_subst(A, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(A, e, d), ks), Sl.Term.within(Ev.Term.subst(B, e, 1n+d), ks), h)), within_subst(B, e, 1n+d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(A, e, d), ks), Sl.Term.within(Ev.Term.subst(B, e, 1n+d), ks), h)))
-    case Bk.Term.Tup{q, +a, +b}:
-      K.and.i(Sl.Term.within(a, ks), Sl.Term.within(b, ks), within_subst(a, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks), h)), within_subst(b, e, d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks), h)))
-    case Bk.Term.Prj{+g}:
-      within_subst(g, e, d, ks, h)
-    case Bk.Term.Mat{k, +g, +m}:
-      K.and.i(Sl.Term.within(g, ks), Sl.Term.within(m, ks), within_subst(g, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(g, e, d), ks), Sl.Term.within(Ev.Term.subst(m, e, d), ks), h)), within_subst(m, e, d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(g, e, d), ks), Sl.Term.within(Ev.Term.subst(m, e, d), ks), h)))
-    case Bk.Term.Eql{+a, +b, +T}:
-      K.and.i(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), K.and.i(Sl.Term.within(a, ks), Sl.Term.within(b, ks), within_subst(a, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks), K.and.l(Bool.and(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks)), Sl.Term.within(Ev.Term.subst(T, e, d), ks), h))), within_subst(b, e, d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks), K.and.l(Bool.and(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks)), Sl.Term.within(Ev.Term.subst(T, e, d), ks), h)))), within_subst(T, e, d, ks, K.and.r(Bool.and(Sl.Term.within(Ev.Term.subst(a, e, d), ks), Sl.Term.within(Ev.Term.subst(b, e, d), ks)), Sl.Term.within(Ev.Term.subst(T, e, d), ks), h)))
-    case Bk.Term.Rwt{+u, +Q, +f}:
-      K.and.i(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), K.and.i(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), within_subst(u, e, d, ks, K.and.l(Sl.Term.within(Ev.Term.subst(u, e, d), ks), Sl.Term.within(Ev.Term.subst(Q, e, 2n+d), ks), K.and.l(Bool.and(Sl.Term.within(Ev.Term.subst(u, e, d), ks), Sl.Term.within(Ev.Term.subst(Q, e, 2n+d), ks)), Sl.Term.within(Ev.Term.subst(f, e, d), ks), h))), within_subst(Q, e, 2n+d, ks, K.and.r(Sl.Term.within(Ev.Term.subst(u, e, d), ks), Sl.Term.within(Ev.Term.subst(Q, e, 2n+d), ks), K.and.l(Bool.and(Sl.Term.within(Ev.Term.subst(u, e, d), ks), Sl.Term.within(Ev.Term.subst(Q, e, 2n+d), ks)), Sl.Term.within(Ev.Term.subst(f, e, d), ks), h)))), within_subst(f, e, d, ks, K.and.r(Bool.and(Sl.Term.within(Ev.Term.subst(u, e, d), ks), Sl.Term.within(Ev.Term.subst(Q, e, 2n+d), ks)), Sl.Term.within(Ev.Term.subst(f, e, d), ks), h)))
-    case Bk.Term.Enu{ks0}:
-      {==}
-    case Bk.Term.Lab{k0}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Vt.term.bool_imp(
+    ~K.P2(List<&2, Bk.Term>, Names()), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add,
+    ~(x => d0 => u => Sl.Term.within(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, Names(), x), d0), K.p2.snd(List<&2, Bk.Term>, Names(), x))),
+    ~(x => _ => u => Sl.Term.within(u, K.p2.snd(List<&2, Bk.Term>, Names(), x))),
+    ~(x => d0 => i => Sl.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, Names(), x), d0, i), K.p2.snd(List<&2, Bk.Term>, Names(), x))),
+    ~(_ => _ => _ => True{}),
+    ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, Names(), x), k)),
+    ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, Names(), x), k)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h0 => h0),
+    t, (e, ks), Unit{}, d, h)
 
 def and_both(-a: Bool, -b: Bool, ea: {a == True{} : Bool}, eb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
   %Equal.sym(Bool, a, True{}, ea) : {Bool.and(_, b) == True{} : Bool}
@@ -195,45 +169,12 @@ def out_has(ks: Names(), +gone: Nm.Trie<Bool>, +k: Name(), h: {Th.Names.has(ks, 
       out_step(Y.Marks.has(j, gone), Sd.Name.is_eq(j, k), j, more, k, h, {==}, gone, {==}, hg, E.Names.out(more, gone), x => out_has(more, gone, k, x, hg))
 
 def within_rest(t: Bk.Term, +ks: Names(), +gone: Nm.Trie<Bool>, +w: Within(t, ks), +h: {E.Term.hits(t, gone) == False{} : Bool}) -> Within(t, E.Names.out(ks, gone)):
-  match t:
-    case Bk.Term.Var{i}:
-      {==}
-    case Bk.Term.Ref{+k}:
-      out_has(ks, gone, k, w, h)
-    case Bk.Term.Ann{+x, +T}:
-      K.and.i(Sl.Term.within(x, E.Names.out(ks, gone)), Sl.Term.within(T, E.Names.out(ks, gone)), within_rest(x, ks, gone, K.and.l(Sl.Term.within(x, ks), Sl.Term.within(T, ks), w), or_l(E.Term.hits(x, gone), E.Term.hits(T, gone), h)), within_rest(T, ks, gone, K.and.r(Sl.Term.within(x, ks), Sl.Term.within(T, ks), w), or_r(E.Term.hits(x, gone), E.Term.hits(T, gone), h)))
-    case Bk.Term.Let{q, +v, +f}:
-      K.and.i(Sl.Term.within(v, E.Names.out(ks, gone)), Sl.Term.within(f, E.Names.out(ks, gone)), within_rest(v, ks, gone, K.and.l(Sl.Term.within(v, ks), Sl.Term.within(f, ks), w), or_l(E.Term.hits(v, gone), E.Term.hits(f, gone), h)), within_rest(f, ks, gone, K.and.r(Sl.Term.within(v, ks), Sl.Term.within(f, ks), w), or_r(E.Term.hits(v, gone), E.Term.hits(f, gone), h)))
-    case Bk.Term.Typ{+a}:
-      within_rest(a, ks, gone, w, h)
-    case Bk.Term.Min{+a, +b}:
-      K.and.i(Sl.Term.within(a, E.Names.out(ks, gone)), Sl.Term.within(b, E.Names.out(ks, gone)), within_rest(a, ks, gone, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w), or_l(E.Term.hits(a, gone), E.Term.hits(b, gone), h)), within_rest(b, ks, gone, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w), or_r(E.Term.hits(a, gone), E.Term.hits(b, gone), h)))
-    case Bk.Term.All{q, +A, +B}:
-      K.and.i(Sl.Term.within(A, E.Names.out(ks, gone)), Sl.Term.within(B, E.Names.out(ks, gone)), within_rest(A, ks, gone, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w), or_l(E.Term.hits(A, gone), E.Term.hits(B, gone), h)), within_rest(B, ks, gone, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w), or_r(E.Term.hits(A, gone), E.Term.hits(B, gone), h)))
-    case Bk.Term.Lam{q, +f}:
-      within_rest(f, ks, gone, w, h)
-    case Bk.Term.App{q, +f, +x}:
-      K.and.i(Sl.Term.within(f, E.Names.out(ks, gone)), Sl.Term.within(x, E.Names.out(ks, gone)), within_rest(f, ks, gone, K.and.l(Sl.Term.within(f, ks), Sl.Term.within(x, ks), w), or_l(E.Term.hits(f, gone), E.Term.hits(x, gone), h)), within_rest(x, ks, gone, K.and.r(Sl.Term.within(f, ks), Sl.Term.within(x, ks), w), or_r(E.Term.hits(f, gone), E.Term.hits(x, gone), h)))
-    case Bk.Term.Sig{q, +A, +B}:
-      K.and.i(Sl.Term.within(A, E.Names.out(ks, gone)), Sl.Term.within(B, E.Names.out(ks, gone)), within_rest(A, ks, gone, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w), or_l(E.Term.hits(A, gone), E.Term.hits(B, gone), h)), within_rest(B, ks, gone, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w), or_r(E.Term.hits(A, gone), E.Term.hits(B, gone), h)))
-    case Bk.Term.Tup{q, +a, +b}:
-      K.and.i(Sl.Term.within(a, E.Names.out(ks, gone)), Sl.Term.within(b, E.Names.out(ks, gone)), within_rest(a, ks, gone, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w), or_l(E.Term.hits(a, gone), E.Term.hits(b, gone), h)), within_rest(b, ks, gone, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w), or_r(E.Term.hits(a, gone), E.Term.hits(b, gone), h)))
-    case Bk.Term.Prj{+g}:
-      within_rest(g, ks, gone, w, h)
-    case Bk.Term.Mat{k, +g, +m}:
-      K.and.i(Sl.Term.within(g, E.Names.out(ks, gone)), Sl.Term.within(m, E.Names.out(ks, gone)), within_rest(g, ks, gone, K.and.l(Sl.Term.within(g, ks), Sl.Term.within(m, ks), w), or_l(E.Term.hits(g, gone), E.Term.hits(m, gone), h)), within_rest(m, ks, gone, K.and.r(Sl.Term.within(g, ks), Sl.Term.within(m, ks), w), or_r(E.Term.hits(g, gone), E.Term.hits(m, gone), h)))
-    case Bk.Term.Eql{+a, +b, +T}:
-      K.and.i(Bool.and(Sl.Term.within(a, E.Names.out(ks, gone)), Sl.Term.within(b, E.Names.out(ks, gone))), Sl.Term.within(T, E.Names.out(ks, gone)), K.and.i(Sl.Term.within(a, E.Names.out(ks, gone)), Sl.Term.within(b, E.Names.out(ks, gone)), within_rest(a, ks, gone, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), w)), or_l(E.Term.hits(a, gone), Bool.or(E.Term.hits(b, gone), E.Term.hits(T, gone)), h)), within_rest(b, ks, gone, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), w)), or_l(E.Term.hits(b, gone), E.Term.hits(T, gone), or_r(E.Term.hits(a, gone), Bool.or(E.Term.hits(b, gone), E.Term.hits(T, gone)), h)))), within_rest(T, ks, gone, K.and.r(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), w), or_r(E.Term.hits(b, gone), E.Term.hits(T, gone), or_r(E.Term.hits(a, gone), Bool.or(E.Term.hits(b, gone), E.Term.hits(T, gone)), h))))
-    case Bk.Term.Rwt{+u, +Q, +f}:
-      K.and.i(Bool.and(Sl.Term.within(u, E.Names.out(ks, gone)), Sl.Term.within(Q, E.Names.out(ks, gone))), Sl.Term.within(f, E.Names.out(ks, gone)), K.and.i(Sl.Term.within(u, E.Names.out(ks, gone)), Sl.Term.within(Q, E.Names.out(ks, gone)), within_rest(u, ks, gone, K.and.l(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), w)), or_l(E.Term.hits(u, gone), Bool.or(E.Term.hits(Q, gone), E.Term.hits(f, gone)), h)), within_rest(Q, ks, gone, K.and.r(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), w)), or_l(E.Term.hits(Q, gone), E.Term.hits(f, gone), or_r(E.Term.hits(u, gone), Bool.or(E.Term.hits(Q, gone), E.Term.hits(f, gone)), h)))), within_rest(f, ks, gone, K.and.r(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), w), or_r(E.Term.hits(Q, gone), E.Term.hits(f, gone), or_r(E.Term.hits(u, gone), Bool.or(E.Term.hits(Q, gone), E.Term.hits(f, gone)), h))))
-    case Bk.Term.Enu{ks0}:
-      {==}
-    case Bk.Term.Lab{k0}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Tr.with_term(t, u => @+w0: Within(u, ks) -> @+h0: {E.Term.hits(u, gone) == False{} : Bool} -> Within(u, E.Names.out(ks, gone)), +u => +w0 => +h0 =>
+    (%Equal.sym(Bool, Sl.Term.within(u, E.Names.out(ks, gone)), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), E.Names.out(ks, gone), Tr.rtree(u)), Tr.within_eq(E.Names.out(ks, gone), u)) : {_ == True{} : Bool}
+      Tr.rand_no_or_imp(~Names(), ~Nm.Trie<Bool>, ~Names(), ~(ks0 => g0 => cq => {cq == E.Names.out(ks0, g0) : Names()}), ~False{}, ~False{},
+        ~(ks0 => k => Th.Names.has(ks0, k)), ~(g0 => k => Y.Marks.has(k, g0)), ~(ks0 => k => Th.Names.has(ks0, k)),
+        ~(ks0 => g0 => cq => eq => k => hw => hg => (%Equal.sym(Names(), cq, E.Names.out(ks0, g0), eq) : {Th.Names.has(_, k) == True{} : Bool}; out_has(ks0, g0, k, hw, hg))),
+        ks, gone, E.Names.out(ks, gone), {==}, Tr.rtree(u), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; w0), (%Tr.hits_eq(gone, u) : {_ == False{} : Bool}; h0))))(w, h)
 
 # a term that names only js, of which none is in gone, does not name one in gone
 def Apart(js: Names(), gone: Nm.Trie<Bool>) -> Data:
@@ -260,45 +201,11 @@ def or_no(-a: Bool, -b: Bool, ea: {a == False{} : Bool}, eb: {b == False{} : Boo
   eb
 
 def no_hits(t: Bk.Term, +ks: Names(), +gone: Nm.Trie<Bool>, +r: Apart(ks, gone), +w: Within(t, ks)) -> {E.Term.hits(t, gone) == False{} : Bool}:
-  match t:
-    case Bk.Term.Var{i}:
-      {==}
-    case Bk.Term.Ref{+k}:
-      every_has(ks, k, j => {Y.Marks.has(j, gone) == False{} : Bool}, r, w)
-    case Bk.Term.Ann{+x, +T}:
-      or_no(E.Term.hits(x, gone), E.Term.hits(T, gone), no_hits(x, ks, gone, r, K.and.l(Sl.Term.within(x, ks), Sl.Term.within(T, ks), w)), no_hits(T, ks, gone, r, K.and.r(Sl.Term.within(x, ks), Sl.Term.within(T, ks), w)))
-    case Bk.Term.Let{q, +v, +f}:
-      or_no(E.Term.hits(v, gone), E.Term.hits(f, gone), no_hits(v, ks, gone, r, K.and.l(Sl.Term.within(v, ks), Sl.Term.within(f, ks), w)), no_hits(f, ks, gone, r, K.and.r(Sl.Term.within(v, ks), Sl.Term.within(f, ks), w)))
-    case Bk.Term.Typ{+a}:
-      no_hits(a, ks, gone, r, w)
-    case Bk.Term.Min{+a, +b}:
-      or_no(E.Term.hits(a, gone), E.Term.hits(b, gone), no_hits(a, ks, gone, r, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w)), no_hits(b, ks, gone, r, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w)))
-    case Bk.Term.All{q, +A, +B}:
-      or_no(E.Term.hits(A, gone), E.Term.hits(B, gone), no_hits(A, ks, gone, r, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w)), no_hits(B, ks, gone, r, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w)))
-    case Bk.Term.Lam{q, +f}:
-      no_hits(f, ks, gone, r, w)
-    case Bk.Term.App{q, +f, +x}:
-      or_no(E.Term.hits(f, gone), E.Term.hits(x, gone), no_hits(f, ks, gone, r, K.and.l(Sl.Term.within(f, ks), Sl.Term.within(x, ks), w)), no_hits(x, ks, gone, r, K.and.r(Sl.Term.within(f, ks), Sl.Term.within(x, ks), w)))
-    case Bk.Term.Sig{q, +A, +B}:
-      or_no(E.Term.hits(A, gone), E.Term.hits(B, gone), no_hits(A, ks, gone, r, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w)), no_hits(B, ks, gone, r, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), w)))
-    case Bk.Term.Tup{q, +a, +b}:
-      or_no(E.Term.hits(a, gone), E.Term.hits(b, gone), no_hits(a, ks, gone, r, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w)), no_hits(b, ks, gone, r, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), w)))
-    case Bk.Term.Prj{+g}:
-      no_hits(g, ks, gone, r, w)
-    case Bk.Term.Mat{k, +g, +m}:
-      or_no(E.Term.hits(g, gone), E.Term.hits(m, gone), no_hits(g, ks, gone, r, K.and.l(Sl.Term.within(g, ks), Sl.Term.within(m, ks), w)), no_hits(m, ks, gone, r, K.and.r(Sl.Term.within(g, ks), Sl.Term.within(m, ks), w)))
-    case Bk.Term.Eql{+a, +b, +T}:
-      or_no(E.Term.hits(a, gone), Bool.or(E.Term.hits(b, gone), E.Term.hits(T, gone)), no_hits(a, ks, gone, r, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), w))), or_no(E.Term.hits(b, gone), E.Term.hits(T, gone), no_hits(b, ks, gone, r, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), w))), no_hits(T, ks, gone, r, K.and.r(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), w))))
-    case Bk.Term.Rwt{+u, +Q, +f}:
-      or_no(E.Term.hits(u, gone), Bool.or(E.Term.hits(Q, gone), E.Term.hits(f, gone)), no_hits(u, ks, gone, r, K.and.l(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), w))), or_no(E.Term.hits(Q, gone), E.Term.hits(f, gone), no_hits(Q, ks, gone, r, K.and.r(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), w))), no_hits(f, ks, gone, r, K.and.r(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), w))))
-    case Bk.Term.Enu{ks0}:
-      {==}
-    case Bk.Term.Lab{k0}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Tr.with_term(t, u => @+w0: Within(u, ks) -> {E.Term.hits(u, gone) == False{} : Bool}, +u => +w0 =>
+    (%Equal.sym(Bool, E.Term.hits(u, gone), Tr.ror(~Nm.Trie<Bool>, ~(g0 => k => Y.Marks.has(k, g0)), gone, Tr.rtree(u)), Tr.hits_eq(gone, u)) : {_ == False{} : Bool}
+      Tr.rand_to_no_or(~Names(), ~Nm.Trie<Bool>, ~(ks0 => g0 => Apart(ks0, g0)), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ~(g0 => k => Y.Marks.has(k, g0)),
+        ~(ks0 => g0 => ar => k => hw => every_has(ks0, k, j => {Y.Marks.has(j, g0) == False{} : Bool}, ar, hw)),
+        ks, gone, r, Tr.rtree(u), (%Tr.within_eq(ks, u) : {_ == True{} : Bool}; w0))))(w)
 
 # The defs that are typed
 # -----------------------

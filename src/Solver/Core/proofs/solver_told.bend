@@ -23,6 +23,7 @@ import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_rest.bend as R
 import ../../../Shared/proofs/u32.bend as U321
+import ./term_refs.bend as Tr
 
 # A failure has a hint
 # ====================
@@ -109,46 +110,14 @@ def tail_if(m: Maybe<&2, Bool>, -k: Name(), -rest: Bad(), h: None_(V.Name.bad(m,
     case None{}:
       no_some(None_(rest), V.Misnamed{False{}, k}, h)
 
+def bad_step(+ns: Nm.Trie<Bool>, +k: Name(), +r: Bad()) -> Bad():
+  V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)
+
+def bad_tail_go(x: Tr.RTree, +names: Nm.Trie<Bool>, +rest: Bad(), h: None_(Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~bad_step, names, x, rest))) -> None_(rest):
+  Tr.rfold_back(~Nm.Trie<Bool>, ~Unit, ~Bad(), ~bad_step, ~(_ => _ => r => None_(r)), ~(ns => _ => k => r => y => tail_if(Nm.Trie.get(Bool, k, ns), k, r, y)), names, Unit{}, x, rest, h)
+
 def bad_tail(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Bad(), h: None_(V.Term.bad(t, names, rest))) -> None_(rest):
-  match t:
-    case Bk.Term.Ref{+k}:
-      tail_if(Nm.Trie.get(Bool, k, names), k, rest, h)
-    case Bk.Term.Ann{+x0, +T0}:
-      bad_tail(T0, names, rest, bad_tail(x0, names, V.Term.bad(T0, names, rest), h))
-    case Bk.Term.Let{_, +x0, +f0}:
-      bad_tail(f0, names, rest, bad_tail(x0, names, V.Term.bad(f0, names, rest), h))
-    case Bk.Term.Typ{+q0}:
-      bad_tail(q0, names, rest, h)
-    case Bk.Term.Min{+a0, +b0}:
-      bad_tail(b0, names, rest, bad_tail(a0, names, V.Term.bad(b0, names, rest), h))
-    case Bk.Term.All{_, +A0, +B0}:
-      bad_tail(B0, names, rest, bad_tail(A0, names, V.Term.bad(B0, names, rest), h))
-    case Bk.Term.Lam{_, +f0}:
-      bad_tail(f0, names, rest, h)
-    case Bk.Term.App{_, +f0, +x0}:
-      bad_tail(x0, names, rest, bad_tail(f0, names, V.Term.bad(x0, names, rest), h))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      bad_tail(B0, names, rest, bad_tail(A0, names, V.Term.bad(B0, names, rest), h))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      bad_tail(b0, names, rest, bad_tail(a0, names, V.Term.bad(b0, names, rest), h))
-    case Bk.Term.Prj{+h0}:
-      bad_tail(h0, names, rest, h)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      bad_tail(m0, names, rest, bad_tail(h0, names, V.Term.bad(m0, names, rest), h))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      bad_tail(T0, names, rest, bad_tail(b0, names, V.Term.bad(T0, names, rest), bad_tail(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), h)))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      bad_tail(f0, names, rest, bad_tail(P0, names, V.Term.bad(f0, names, rest), bad_tail(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), h)))
-    case Bk.Term.Var{_}:
-      h
-    case Bk.Term.Enu{_}:
-      h
-    case Bk.Term.Lab{_}:
-      h
-    case Bk.Term.Efq{}:
-      h
-    case Bk.Term.Rfl{}:
-      h
+  Tr.with_term(t, u => None_(V.Term.bad(u, names, rest)) -> None_(rest), +u => h0 => bad_tail_go(Tr.rtree(u), names, rest, (%Tr.bad_eq(names, u, rest) : None_(_); h0)))(h)
 
 def ref_if(b: Bool, +names: Nm.Trie<Bool>, +k: Name(), +rest: Bad(), -l: Names(), +j: Name(), +e: {Sd.Name.is_eq(k, j) == b : Bool}, +tw: Twice(names, j), +h: None_(V.Name.bad(Nm.Trie.get(Bool, k, names), k, rest)), hr: {Bool.or(b, Th.Names.has(l, j)) == True{} : Bool}) -> Has(l, j):
   match b:
@@ -158,46 +127,27 @@ def ref_if(b: Bool, +names: Nm.Trie<Bool>, +k: Name(), +rest: Bad(), -l: Names()
       hr
 
 # a name with two defs is not in a term with no bad name
-def bad_ref(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Bad(), +l: Names(), +j: Name(), +tw: Twice(names, j), +h: None_(V.Term.bad(t, names, rest)), hr: Has(R.Term.refs(t, l), j)) -> Has(l, j):
-  match t:
-    case Bk.Term.Ref{+k}:
+def bad_ref_go(x: Tr.RTree, +names: Nm.Trie<Bool>, +rest: Bad(), +l: Names(), +j: Name(), +tw: Twice(names, j), +h: None_(Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~bad_step, names, x, rest)), hr: Has(Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, x, l), j)) -> Has(l, j):
+  match x:
+    case Tr.RTree.nil{}:
+      hr
+    case Tr.RTree.ref{+k}:
       ref_if(Sd.Name.is_eq(k, j), names, k, rest, l, j, {==}, tw, h, hr)
-    case Bk.Term.Ann{+x0, +T0}:
-      bad_ref(T0, names, rest, l, j, tw, bad_tail(x0, names, V.Term.bad(T0, names, rest), h), bad_ref(x0, names, V.Term.bad(T0, names, rest), R.Term.refs(T0, l), j, tw, h, hr))
-    case Bk.Term.Let{_, +x0, +f0}:
-      bad_ref(f0, names, rest, l, j, tw, bad_tail(x0, names, V.Term.bad(f0, names, rest), h), bad_ref(x0, names, V.Term.bad(f0, names, rest), R.Term.refs(f0, l), j, tw, h, hr))
-    case Bk.Term.Typ{+q0}:
-      bad_ref(q0, names, rest, l, j, tw, h, hr)
-    case Bk.Term.Min{+a0, +b0}:
-      bad_ref(b0, names, rest, l, j, tw, bad_tail(a0, names, V.Term.bad(b0, names, rest), h), bad_ref(a0, names, V.Term.bad(b0, names, rest), R.Term.refs(b0, l), j, tw, h, hr))
-    case Bk.Term.All{_, +A0, +B0}:
-      bad_ref(B0, names, rest, l, j, tw, bad_tail(A0, names, V.Term.bad(B0, names, rest), h), bad_ref(A0, names, V.Term.bad(B0, names, rest), R.Term.refs(B0, l), j, tw, h, hr))
-    case Bk.Term.Lam{_, +f0}:
-      bad_ref(f0, names, rest, l, j, tw, h, hr)
-    case Bk.Term.App{_, +f0, +x0}:
-      bad_ref(x0, names, rest, l, j, tw, bad_tail(f0, names, V.Term.bad(x0, names, rest), h), bad_ref(f0, names, V.Term.bad(x0, names, rest), R.Term.refs(x0, l), j, tw, h, hr))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      bad_ref(B0, names, rest, l, j, tw, bad_tail(A0, names, V.Term.bad(B0, names, rest), h), bad_ref(A0, names, V.Term.bad(B0, names, rest), R.Term.refs(B0, l), j, tw, h, hr))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      bad_ref(b0, names, rest, l, j, tw, bad_tail(a0, names, V.Term.bad(b0, names, rest), h), bad_ref(a0, names, V.Term.bad(b0, names, rest), R.Term.refs(b0, l), j, tw, h, hr))
-    case Bk.Term.Prj{+h0}:
-      bad_ref(h0, names, rest, l, j, tw, h, hr)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      bad_ref(m0, names, rest, l, j, tw, bad_tail(h0, names, V.Term.bad(m0, names, rest), h), bad_ref(h0, names, V.Term.bad(m0, names, rest), R.Term.refs(m0, l), j, tw, h, hr))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      bad_ref(T0, names, rest, l, j, tw, bad_tail(b0, names, V.Term.bad(T0, names, rest), bad_tail(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), h)), bad_ref(b0, names, V.Term.bad(T0, names, rest), R.Term.refs(T0, l), j, tw, bad_tail(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), h), bad_ref(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), R.Term.refs(b0, R.Term.refs(T0, l)), j, tw, h, hr)))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      bad_ref(f0, names, rest, l, j, tw, bad_tail(P0, names, V.Term.bad(f0, names, rest), bad_tail(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), h)), bad_ref(P0, names, V.Term.bad(f0, names, rest), R.Term.refs(f0, l), j, tw, bad_tail(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), h), bad_ref(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), R.Term.refs(P0, R.Term.refs(f0, l)), j, tw, h, hr)))
-    case Bk.Term.Var{_}:
-      hr
-    case Bk.Term.Enu{_}:
-      hr
-    case Bk.Term.Lab{_}:
-      hr
-    case Bk.Term.Efq{}:
-      hr
-    case Bk.Term.Rfl{}:
-      hr
+    case Tr.RTree.two{+a, +b}:
+      +rb = Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~bad_step, names, b, rest)
+      +lb = Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, b, l)
+      bad_ref_go(b, names, rest, l, j, tw, bad_tail_go(a, names, rb, h), bad_ref_go(a, names, rb, lb, j, tw, h, hr))
+    case Tr.RTree.tri{+a, +b, +c0}:
+      +rc = Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~bad_step, names, c0, rest)
+      +rb = Tr.rfold(~Nm.Trie<Bool>, ~Bad(), ~bad_step, names, b, rc)
+      +lc = Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, c0, l)
+      +lb = Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, b, lc)
+      +hb = bad_tail_go(a, names, rb, h)
+      bad_ref_go(c0, names, rest, l, j, tw, bad_tail_go(b, names, rc, hb), bad_ref_go(b, names, rc, lc, j, tw, hb, bad_ref_go(a, names, rb, lb, j, tw, h, hr)))
+
+def bad_ref(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Bad(), +l: Names(), +j: Name(), +tw: Twice(names, j), +h: None_(V.Term.bad(t, names, rest)), hr: Has(R.Term.refs(t, l), j)) -> Has(l, j):
+  Tr.with_term(t, u => @+h0: None_(V.Term.bad(u, names, rest)) -> Has(R.Term.refs(u, l), j) -> Has(l, j), +u => +h0 => hr0 =>
+    bad_ref_go(Tr.rtree(u), names, rest, l, j, tw, (%Tr.bad_eq(names, u, rest) : None_(_); h0), (%R.refs_eq(u, l) : Has(_, j); hr0)))(h, hr)
 
 # The defs with names in r have no bad name
 def Hinted(hs: List<&2, Sl.Hint>) -> Bool:
@@ -310,71 +260,37 @@ def ref_in(b: Bool, +k: Name(), +j: Name(), +l: Names(), +r: Names(), +names: Nm
     case False{}:
       N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
 
+def term_in_go(x: Tr.RTree, +l: Names(), +r: Names(), +names: Nm.Trie<Bool>, +j: Name(),
+  +c: {Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(r), names), x) == True{} : Bool},
+  +hj: {Y.Marks.has(j, names) == True{} : Bool}, h: Has(Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, x, l), j)) ->
+  {Bool.or(Th.Names.has(l, j), Th.Names.has(r, j)) == True{} : Bool}:
+  match x:
+    case Tr.RTree.nil{}:
+      N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
+    case Tr.RTree.ref{+k}:
+      ref_in(Sd.Name.is_eq(k, j), k, j, l, r, names, {==}, c, hj, h)
+    case Tr.RTree.two{+a, +b}:
+      +lb = Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, b, l)
+      +ca = Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(r), names), a)
+      +cb = Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(r), names), b)
+      or_go(Th.Names.has(lb, j), Th.Names.has(l, j), Th.Names.has(r, j), term_in_go(a, lb, r, names, j, K.and.l(ca, cb, c), hj, h),
+        y0 => term_in_go(b, l, r, names, j, K.and.r(ca, cb, c), hj, y0), z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
+    case Tr.RTree.tri{+a, +b, +c0}:
+      +lc = Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, c0, l)
+      +lb = Tr.rfold(~Unit, ~Names(), ~R.refs_step, Unit{}, b, lc)
+      +ca = Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(r), names), a)
+      +cb = Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(r), names), b)
+      +cc = Tr.rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~Tr.closed_p, (V.Marks.of(r), names), c0)
+      +cbc = K.and.r(ca, Bool.and(cb, cc), c)
+      or_go(Th.Names.has(lb, j), Th.Names.has(l, j), Th.Names.has(r, j), term_in_go(a, lb, r, names, j, K.and.l(ca, Bool.and(cb, cc), c), hj, h),
+        y0 => or_go(Th.Names.has(lc, j), Th.Names.has(l, j), Th.Names.has(r, j), term_in_go(b, lc, r, names, j, K.and.l(cb, cc, cbc), hj, y0),
+          y1 => term_in_go(c0, l, r, names, j, K.and.r(cb, cc, cbc), hj, y1), z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z)),
+        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
+
 def term_in(t: Bk.Term, +l: Names(), +r: Names(), +names: Nm.Trie<Bool>, +j: Name(), +c: {Cl.Term.closed(t, V.Marks.of(r), names) == True{} : Bool}, +hj: {Y.Marks.has(j, names) == True{} : Bool}, h: Has(R.Term.refs(t, l), j)) ->
   {Bool.or(Th.Names.has(l, j), Th.Names.has(r, j)) == True{} : Bool}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      ref_in(Sd.Name.is_eq(k, j), k, j, l, r, names, {==}, c, hj, h)
-    case Bk.Term.Ann{+x0, +T0}:
-      or_go(Th.Names.has(R.Term.refs(T0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(x0, R.Term.refs(T0, l), r, names, j, K.and.l(Cl.Term.closed(x0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(T0, l, r, names, j, K.and.r(Cl.Term.closed(x0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Let{_, +x0, +f0}:
-      or_go(Th.Names.has(R.Term.refs(f0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(x0, R.Term.refs(f0, l), r, names, j, K.and.l(Cl.Term.closed(x0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(f0, l, r, names, j, K.and.r(Cl.Term.closed(x0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Typ{+q0}:
-      term_in(q0, l, r, names, j, c, hj, h)
-    case Bk.Term.Min{+a0, +b0}:
-      or_go(Th.Names.has(R.Term.refs(b0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(a0, R.Term.refs(b0, l), r, names, j, K.and.l(Cl.Term.closed(a0, V.Marks.of(r), names), Cl.Term.closed(b0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(b0, l, r, names, j, K.and.r(Cl.Term.closed(a0, V.Marks.of(r), names), Cl.Term.closed(b0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.All{_, +A0, +B0}:
-      or_go(Th.Names.has(R.Term.refs(B0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(A0, R.Term.refs(B0, l), r, names, j, K.and.l(Cl.Term.closed(A0, V.Marks.of(r), names), Cl.Term.closed(B0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(B0, l, r, names, j, K.and.r(Cl.Term.closed(A0, V.Marks.of(r), names), Cl.Term.closed(B0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Lam{_, +f0}:
-      term_in(f0, l, r, names, j, c, hj, h)
-    case Bk.Term.App{_, +f0, +x0}:
-      or_go(Th.Names.has(R.Term.refs(x0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(f0, R.Term.refs(x0, l), r, names, j, K.and.l(Cl.Term.closed(f0, V.Marks.of(r), names), Cl.Term.closed(x0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(x0, l, r, names, j, K.and.r(Cl.Term.closed(f0, V.Marks.of(r), names), Cl.Term.closed(x0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      or_go(Th.Names.has(R.Term.refs(B0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(A0, R.Term.refs(B0, l), r, names, j, K.and.l(Cl.Term.closed(A0, V.Marks.of(r), names), Cl.Term.closed(B0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(B0, l, r, names, j, K.and.r(Cl.Term.closed(A0, V.Marks.of(r), names), Cl.Term.closed(B0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      or_go(Th.Names.has(R.Term.refs(b0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(a0, R.Term.refs(b0, l), r, names, j, K.and.l(Cl.Term.closed(a0, V.Marks.of(r), names), Cl.Term.closed(b0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(b0, l, r, names, j, K.and.r(Cl.Term.closed(a0, V.Marks.of(r), names), Cl.Term.closed(b0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Prj{+h0}:
-      term_in(h0, l, r, names, j, c, hj, h)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      or_go(Th.Names.has(R.Term.refs(m0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(h0, R.Term.refs(m0, l), r, names, j, K.and.l(Cl.Term.closed(h0, V.Marks.of(r), names), Cl.Term.closed(m0, V.Marks.of(r), names), c), hj, h),
-        y0 => term_in(m0, l, r, names, j, K.and.r(Cl.Term.closed(h0, V.Marks.of(r), names), Cl.Term.closed(m0, V.Marks.of(r), names), c), hj, y0),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      or_go(Th.Names.has(R.Term.refs(b0, R.Term.refs(T0, l)), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(a0, R.Term.refs(b0, R.Term.refs(T0, l)), r, names, j, K.and.l(Cl.Term.closed(a0, V.Marks.of(r), names), Bool.and(Cl.Term.closed(b0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names)), c), hj, h),
-        y0 => or_go(Th.Names.has(R.Term.refs(T0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(b0, R.Term.refs(T0, l), r, names, j, K.and.l(Cl.Term.closed(b0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names), K.and.r(Cl.Term.closed(a0, V.Marks.of(r), names), Bool.and(Cl.Term.closed(b0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names)), c)), hj, y0),
-        y1 => term_in(T0, l, r, names, j, K.and.r(Cl.Term.closed(b0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names), K.and.r(Cl.Term.closed(a0, V.Marks.of(r), names), Bool.and(Cl.Term.closed(b0, V.Marks.of(r), names), Cl.Term.closed(T0, V.Marks.of(r), names)), c)), hj, y1),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z)),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      or_go(Th.Names.has(R.Term.refs(P0, R.Term.refs(f0, l)), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(e0, R.Term.refs(P0, R.Term.refs(f0, l)), r, names, j, K.and.l(Cl.Term.closed(e0, V.Marks.of(r), names), Bool.and(Cl.Term.closed(P0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names)), c), hj, h),
-        y0 => or_go(Th.Names.has(R.Term.refs(f0, l), j), Th.Names.has(l, j), Th.Names.has(r, j), term_in(P0, R.Term.refs(f0, l), r, names, j, K.and.l(Cl.Term.closed(P0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names), K.and.r(Cl.Term.closed(e0, V.Marks.of(r), names), Bool.and(Cl.Term.closed(P0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names)), c)), hj, y0),
-        y1 => term_in(f0, l, r, names, j, K.and.r(Cl.Term.closed(P0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names), K.and.r(Cl.Term.closed(e0, V.Marks.of(r), names), Bool.and(Cl.Term.closed(P0, V.Marks.of(r), names), Cl.Term.closed(f0, V.Marks.of(r), names)), c)), hj, y1),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z)),
-        z => O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), z))
-    case Bk.Term.Var{_}:
-      N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
-    case Bk.Term.Enu{_}:
-      N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
-    case Bk.Term.Lab{_}:
-      N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
-    case Bk.Term.Efq{}:
-      N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
-    case Bk.Term.Rfl{}:
-      N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
+  Tr.with_term(t, u => @+c0: {Cl.Term.closed(u, V.Marks.of(r), names) == True{} : Bool} -> Has(R.Term.refs(u, l), j) -> {Bool.or(Th.Names.has(l, j), Th.Names.has(r, j)) == True{} : Bool}, +u => +c0 => h0 =>
+    term_in_go(Tr.rtree(u), l, r, names, j, (%Tr.closed_eq(V.Marks.of(r), names, u) : {_ == True{} : Bool}; c0), hj, (%R.refs_eq(u, l) : Has(_, j); h0)))(c, h)
 
 def or_out(a: Bool, -c: Bool, h: {Bool.or(a, c) == True{} : Bool}, go: {a == True{} : Bool} -> {c == True{} : Bool}) -> {c == True{} : Bool}:
   match a:

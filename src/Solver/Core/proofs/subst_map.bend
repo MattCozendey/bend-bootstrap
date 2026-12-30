@@ -17,6 +17,7 @@ import ./subst_look.bend as Lk
 import ./subst_peek.bend as Pe
 import ./subst_join.bend as Jo
 import ./kind_way.bend as KW
+import ./kind_view.bend as Kv
 
 # The map
 # =======
@@ -164,164 +165,24 @@ def three_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, +f:
 # The parts of a row
 # ------------------
 
-def need_two(k: Nat, f: {KW.Shape.old(k) == 2n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)):
-  match k:
-    case 0n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 1n:
-      Pa.needs2(1n, {==}, N, mm, a, A, B, d, i, nd)
-    case 2n:
-      Pa.needs2(2n, {==}, N, mm, a, A, B, d, i, nd)
-    case 3n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 4n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 5n:
-      Pa.needs2(5n, {==}, N, mm, a, A, B, d, i, nd)
-    case 6n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 3n, 2n, f))
-    case 7n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 9n, 2n, f))
-    case 8n:
-      Pa.needs2(8n, {==}, N, mm, a, A, B, d, i, nd)
-    case 9n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 4n, 2n, f))
-    case 10n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 5n, 2n, f))
-    case 11n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 7n, 2n, f))
-    case 12n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 13n:
-      Pa.needs2(13n, {==}, N, mm, a, A, B, d, i, nd)
-    case 14n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 6n, 2n, f))
-    case 15n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 16n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 17n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 3n, 2n, f))
-    case 18n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 3n, 2n, f))
-    case 19n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 5n, 2n, f))
-    case 20n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 21n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 8n, 2n, f))
-    case 22n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 23n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 24n+j:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
+def need_two(+k: Nat, f: {KW.Shape.old(k) == 2n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)):
+  Kv.on_shape2(k, k => Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), f,
+    nd => Pa.needs2(1n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(2n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(5n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(8n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(13n, {==}, N, mm, a, A, B, d, i, nd))(nd)
 
-def need_bind(k: Nat, f: {KW.Shape.old(k) == 3n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)):
-  match k:
-    case 0n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 1n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 2n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 3n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 4n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 5n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 6n:
-      Pa.needs2(6n, {==}, N, mm, a, A, B, d, i, nd)
-    case 7n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 9n, 3n, f))
-    case 8n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 9n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 4n, 3n, f))
-    case 10n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 5n, 3n, f))
-    case 11n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 7n, 3n, f))
-    case 12n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 13n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 14n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 6n, 3n, f))
-    case 15n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 16n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 17n:
-      Pa.needs2(17n, {==}, N, mm, a, A, B, d, i, nd)
-    case 18n:
-      Pa.needs2(18n, {==}, N, mm, a, A, B, d, i, nd)
-    case 19n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 5n, 3n, f))
-    case 20n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 21n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 8n, 3n, f))
-    case 22n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 23n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 24n+j:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
+def need_bind(+k: Nat, f: {KW.Shape.old(k) == 3n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)):
+  Kv.on_shape3(k, k => Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), f,
+    nd => Pa.needs2(6n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(17n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(18n, {==}, N, mm, a, A, B, d, i, nd))(nd)
 
-def need_one(k: Nat, f: {KW.Shape.old(k) == 5n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made1(N, k, mm, a, A), d, i)) -> Pa.Needs(A, d, i):
-  match k:
-    case 0n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 1n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 2n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 3n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 4n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 5n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 6n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 3n, 5n, f))
-    case 7n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 9n, 5n, f))
-    case 8n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 9n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 4n, 5n, f))
-    case 10n:
-      Pa.needs1(10n, {==}, N, mm, a, A, d, i, nd)
-    case 11n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 7n, 5n, f))
-    case 12n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 13n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 14n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 6n, 5n, f))
-    case 15n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 16n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 17n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 3n, 5n, f))
-    case 18n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 3n, 5n, f))
-    case 19n:
-      Pa.needs1(19n, {==}, N, mm, a, A, d, i, nd)
-    case 20n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 21n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 8n, 5n, f))
-    case 22n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 23n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 24n+j:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
+def need_one(+k: Nat, f: {KW.Shape.old(k) == 5n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made1(N, k, mm, a, A), d, i)) -> Pa.Needs(A, d, i):
+  Kv.on_shape5(k, k => Pa.Needs(Mg.Made1(N, k, mm, a, A), d, i) -> Pa.Needs(A, d, i), f,
+    nd => Pa.needs1(10n, {==}, N, mm, a, A, d, i, nd),
+    nd => Pa.needs1(19n, {==}, N, mm, a, A, d, i, nd))(nd)
 
 def case_two(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {KW.Shape.old(k) == 2n : Nat}, +mm: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +nd: Pa.Needs(Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.two(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub), U.U(k), mm, y, z)>:
   +n2 = need_two(k, f, St.Ctx.N(c), mm, a, A, B, d, Pa.Sb.in(sb), nd)
