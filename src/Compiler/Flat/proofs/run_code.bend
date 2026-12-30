@@ -6,6 +6,7 @@
 # sites get the numbers from u on, those in the code of a site before the site itself.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -223,13 +224,14 @@ def Here(-c: Cd.Code, +ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, -x: R.Cx, -n0: Na
 
 # LAW: from there, the plain code of c comes to an end that is right
 law code.right:
+  for ~limits: Cfg.Limits
   for +c: Cd.Code
   for +p: Fs.Prog
   for +x: R.Cx
   for +real: N.Real(x)
   for +h: Nt.Home
   for +ns: Nm.Trie<Fc.Info>
-  for infos: Pr.Infos.are_true(ns, R.Cx.env(x))
+  for infos: Pr.Infos.are_true(~limits, ns, R.Cx.env(x))
   for calls: S.Entries(R.Cx.env(x))
   for trees: Pr.Trees(p, R.Cx.env(x))
   for +ls: List<&2, Ps.Lv>

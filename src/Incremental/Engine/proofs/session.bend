@@ -6,6 +6,7 @@
 # keeps this, and then the host has the module of a fresh compile (compile.good).
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -235,7 +236,7 @@ def first.module(+rt: Ob.Obj, +es: List<&2, Lk.Edit>, f: E.Fair(es, Nil{})) -> {
   %first.runtime(rt, es) : {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(_, Tn.Turns.homes(Con{First(rt, es), Nil{}}))) : Mod()}
   as.mod(Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})), Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(First(rt, es)), Tn.Turns.homes(Con{First(rt, es), Nil{}}))), La.one_module(First(rt, es), Nil{}, Unit{}, f))
 
-def fresh.known(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of(f, ds) == Op.Fresh(f, ds) : Bd.Known}:
+def fresh.known(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of(~Tune.limits(), f, ds) == Op.Fresh(f, ds) : Bd.Known}:
   {==}
 
 def fresh.start(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))) == La.Start(rt, f, ds) : Ob.Obj}:
@@ -287,9 +288,9 @@ def plain.is(+f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Op.Fresh(f, ds))
 
 # the module of the first program that fits
 def build.is(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) ->
-  {Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bui.Status.module(rt, Nt.Status.memory()))) == Bui.Book.build(rt, f, ds) : Bytes()}:
-  %Equal.sym(@rt: Ob.Obj -> @n: Nat -> @+ds: List<&2, Bk.Def> -> List<&2, Word(8n)>, Bui.Book.build, (r => m => +es => Bui.Book.build.of(r, Bd.Defs.of(es), Bd.Known.of(m, es))), Wo.build.fun()) : {Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bui.Status.module(rt, Nt.Status.memory()))) == _(rt, f, ds) : Bytes()}
-  %Equal.sym(@+rt: Ob.Obj -> @+t: Nm.Trie<Bk.Def> -> @+kn: Bd.Known -> List<&2, Word(8n)>, Bui.Book.build.of, (+r => +t => +k => Bd.Module.first(Bui.Book.module(r, t, k), u => Bd.Module.first(Bui.Book.module(r, t, Bd.Known.plain(k)), v => Bui.Status.module(r, Nt.Status.memory())))), Wo.build.of()) : {Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bui.Status.module(rt, Nt.Status.memory()))) == _(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)) : Bytes()}
+  {Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), f, ds)), u => Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), f, ds))), v => Bui.Status.module(rt, Nt.Status.memory()))) == Bui.Book.build(rt, f, ds) : Bytes()}:
+  %Equal.sym(@rt: Ob.Obj -> @n: Nat -> @+ds: List<&2, Bk.Def> -> List<&2, Word(8n)>, Bui.Book.build, (r => m => +es => Bui.Book.build.of(r, Bd.Defs.of(es), Bd.Known.of(~Tune.limits(), m, es))), Wo.build.fun()) : {Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), f, ds)), u => Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), f, ds))), v => Bui.Status.module(rt, Nt.Status.memory()))) == _(rt, f, ds) : Bytes()}
+  %Equal.sym(@+rt: Ob.Obj -> @+t: Nm.Trie<Bk.Def> -> @+kn: Bd.Known -> List<&2, Word(8n)>, Bui.Book.build.of, (+r => +t => +k => Bd.Module.first(Bui.Book.module(r, t, k), u => Bd.Module.first(Bui.Book.module(r, t, Bd.Known.plain(k)), v => Bui.Status.module(r, Nt.Status.memory())))), Wo.build.of()) : {Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), f, ds)), u => Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), f, ds))), v => Bui.Status.module(rt, Nt.Status.memory()))) == _(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), f, ds)) : Bytes()}
   {==}
 
 def build.fresh(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) ->

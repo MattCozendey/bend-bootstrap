@@ -6,6 +6,7 @@
 # is the one that the linker writes.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/head.bend as Nh
 import ../../Emit/impl.bend as Em
@@ -300,7 +301,7 @@ def source.linked(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>) -> {Ls.Sourc
 def source.module(+c: Rup.Source) -> {Lk.Linked.module(Ls.Source.linked(c)) == Ls.Source.module(c) : Maybe<&2, List<&2, Word(8n)>>}:
   {==}
 
-def named(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.program(Rup.Source{rs, ss, ps}), dp) == True{} : Bool}) -> {Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps)) == True{} : Bool}:
+def named(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), Rup.Source{rs, ss, ps}), dp) == True{} : Bool}) -> {Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps)) == True{} : Bool}:
   +fs = All(rs, ss, ps)
   +b1 = Nt.Parts.are_named(Lg.Parts(Gs(rs, ss), ps))
   +b2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
@@ -309,7 +310,7 @@ def named(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, 
   +h1 = {h : {(b1 && b2 && b3 && b4) == True{} : Bool}}
   K.and.l(b1, b2, K.and.l(b1 && b2, b3, K.and.l(b1 && b2 && b3, b4, h1)))
 
-def of.source(c: Rup.Source, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Rup.Source.program(c), dp) == True{} : Bool}, made: {Lk.Linked.module(Ls.Source.linked(c)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
+def of.source(c: Rup.Source, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), dp) == True{} : Bool}, made: {Lk.Linked.module(Ls.Source.linked(c)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
   match c:
     case Rup.Source{+rs, +ss, +ps}:
       of.linked(rs, ss, ps, dp, w, Ls.Source.linked(Rup.Source{rs, ss, ps}), source.linked(rs, ss, ps), named(rs, ss, ps, dp, valid),
@@ -317,5 +318,5 @@ def of.source(c: Rup.Source, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid:
         module.fits(Ls.Source.linked(Rup.Source{rs, ss, ps}), w, made))
 
 # FACT: what the laws of ../spec.bend need of the linker
-def of(+c: Rup.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, +made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
+def of(+c: Rup.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, +made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
   of.source(c, ds, w, valid, (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Lk.Linked.module(Ls.Source.linked(c)), Ls.Source.module(c), source.module(c)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; made))

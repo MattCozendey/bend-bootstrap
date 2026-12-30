@@ -70,6 +70,6 @@ def entry.is(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +d: Cd.Def, +k: List<
   (+a, (b, c)) = h
   (a, ((%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, Nt.Fn.call(k)), Some{R.Call.tpl(d, D.Env{ds, Nil{}}, k)}, a) : {N.Tpl.gives(_, z => N.Specs.gives(ts, Nt.Fn.call(k))) == False{} : Bool}; c), b))
 
-def B.book.entries(n, ds, hs):
-  k => d => e => entry.is(ds, N.Env.specs(B.Book.env(n, ds, hs)), d, k,
-    entries.at(Bw.Book.made(ds), ds, List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), k, d, e))
+def B.book.entries(limits, n, ds, hs):
+  k => d => e => entry.is(ds, N.Env.specs(B.Book.env(~limits, n, ds, hs)), d, k,
+    entries.at(Bw.Book.made(ds), ds, List.append(&2, D.Spec, B.Start.specs(~limits, ds), B.Homes.specs(~limits, hs, n, ds)), k, d, e))

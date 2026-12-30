@@ -5,6 +5,7 @@
 # parameterized at compile time (~) by target runtime and builders at zero runtime cost.
 
 import Base
+import ../../Compiler/shared.bend as Cfg
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
@@ -32,20 +33,20 @@ def Book.build.of(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2,
   +rt: R, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Word(8n)>:
   Wk.Book.build(~R, ~fast, ~plain, ~status, rt, ds, kn)
 
-def Book.build.in(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+def Book.build.in(~limits: Cfg.Limits, ~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
   rt: R, n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.with(n, ds, t, fd))
+  Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.with(~limits, n, ds, t, fd))
 
-def Book.build(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+def Book.build(~limits: Cfg.Limits, ~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
   rt: R, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   +t = Bd.Defs.of(ds)
-  Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.in(n, ds, t))
+  Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.in(~limits, n, ds, t))
 
-def Bytes.build.in(~O: Data, ~R: Data, ~own: O -> R,
+def Bytes.build.in(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
@@ -54,9 +55,9 @@ def Bytes.build.in(~O: Data, ~R: Data, ~own: O -> R,
     case False{}:
       status(own(o), Nt.Status.memory())
     case True{}:
-      Book.build.in(~R, ~fast, ~plain, ~status, own(o), n, ds, t, fd)
+      Book.build.in(~limits, ~R, ~fast, ~plain, ~status, own(o), n, ds, t, fd)
 
-def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
+def Bytes.build.of(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
@@ -67,10 +68,10 @@ def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
     case True{} None{}:
       status(own(o), Nt.Status.none())
     case True{} Some{ds0}:
-      Book.build(~R, ~fast, ~plain, ~status, own(o), n, ds0)
+      Book.build(~limits, ~R, ~fast, ~plain, ~status, own(o), n, ds0)
 
 # Check the byte limit before parsing a book.
-def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
+def Bytes.build.read(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
@@ -79,11 +80,11 @@ def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
     case False{}:
       status(own(o), Nt.Status.memory())
     case True{}:
-      Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+      Bytes.build.of(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
 
-def Bytes.build(~O: Data, ~R: Data, ~own: O -> R,
+def Bytes.build(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
   o: O, n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
+  Bytes.build.read(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)

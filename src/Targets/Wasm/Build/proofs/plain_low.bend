@@ -5,6 +5,7 @@
 # number of its function type is small.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
@@ -166,11 +167,11 @@ def if.low(open: Bool, +bs: List<&2, Fl.Block>, g: {B.Blocks.are_bare(bs) == Tru
     case True{}: walk.low(bs, Sl.Blocks.home(bs), bs, g)
     case False{}: each.low(bs, g)
 
-def funs.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Funs.low(Oj.Funs.put(Sl.Home.funs(bs)), 32768) == True{} : Bool}:
-  +js = Sl.Home.blocks(bs)
-  if.low(Sl.Blocks.are_open(js), js, Jn.home.bare(bs, h))
+def funs.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Funs.low(Oj.Funs.put(Sl.Home.funs(~Tune.limits(), bs)), 32768) == True{} : Bool}:
+  +js = Sl.Home.blocks(~Tune.limits(), bs)
+  if.low(Sl.Blocks.are_open(js), js, Jn.home.bare(~Tune.limits(), bs, h))
 
 # FACT: an object of bare blocks
-def obj.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Bodies.low(Oj.Obj.bs(Ob.Obj.of(Sl.Home.funs(bs))), 32768) == True{} : Bool}:
-  %Equal.sym(Ob.Obj, Ob.Obj.funs(Sl.Home.funs(bs), Ob.Obj.empty()), Oj.adds(Oj.Funs.put(Sl.Home.funs(bs)), Ob.Obj.empty()), Oj.funs(Sl.Home.funs(bs), Ob.Obj.empty())) : {So.Bodies.low(Oj.Obj.bs(_), 32768) == True{} : Bool}
-  So.adds.low(Oj.Funs.put(Sl.Home.funs(bs)), Ob.Obj.empty(), 32768, funs.low(bs, h), {==})
+def obj.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Bodies.low(Oj.Obj.bs(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs))), 32768) == True{} : Bool}:
+  %Equal.sym(Ob.Obj, Ob.Obj.funs(Sl.Home.funs(~Tune.limits(), bs), Ob.Obj.empty()), Oj.adds(Oj.Funs.put(Sl.Home.funs(~Tune.limits(), bs)), Ob.Obj.empty()), Oj.funs(Sl.Home.funs(~Tune.limits(), bs), Ob.Obj.empty())) : {So.Bodies.low(Oj.Obj.bs(_), 32768) == True{} : Bool}
+  So.adds.low(Oj.Funs.put(Sl.Home.funs(~Tune.limits(), bs)), Ob.Obj.empty(), 32768, funs.low(bs, h), {==})

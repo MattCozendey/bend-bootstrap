@@ -7,6 +7,7 @@
 # any functions, and the constant comes in at the end.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Select/proofs/spec.bend as Ss
@@ -33,11 +34,11 @@ def few.fits(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: {Ts.Few(Oj.Funs.put(rs)) == Tr
 def word.is() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
   {==}
 
-def runtime.fits() -> Fits(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory()):
-  %word.is() : Fits(Ob.Obj.of(Rt.Runtime.funs()), _)
-  few.fits(Rt.Runtime.funs(), Ss.Status.word(False{}), Ts.runtime.few(), Ts.rest.little(False{}))
+def runtime.fits() -> Fits(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Nt.Status.memory()):
+  %word.is() : Fits(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), _)
+  few.fits(Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(False{}), Ts.runtime.few(), Ts.rest.little(False{}))
 
-def own.runtime(+o: Bd.Own) -> {Ob.Obj.of(Bd.Own.funs(o)) == Bui.Own.runtime(o) : Ob.Obj}:
+def own.runtime(+o: Bd.Own) -> {Ob.Obj.of(Bd.Own.funs(~Tune.layout(), o)) == Bui.Own.runtime(o) : Ob.Obj}:
   {==}
 
 # FACT: the program that only says that the memory is full fits into a module
@@ -45,5 +46,5 @@ def room(o: Bd.Own) -> Fits(Bui.Own.runtime(o), Nt.Status.memory()):
   match o:
     case Bd.Own{}:
       %own.runtime(Bd.Own{}) : Fits(_, Nt.Status.memory())
-      %Cb.own.is() : Fits(Ob.Obj.of(_), Nt.Status.memory())
+      %Cb.own.is(~Tune.layout()) : Fits(Ob.Obj.of(_), Nt.Status.memory())
       runtime.fits()

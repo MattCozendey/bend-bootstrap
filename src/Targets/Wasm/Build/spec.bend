@@ -2,6 +2,7 @@
 # =============================================
 
 import Base
+import ../tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../Model/shared/decode.bend as Dc
@@ -35,16 +36,16 @@ def Opt.blocks(o: Dr.Opt) -> List<&2, Fl.Block>:
 def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
   match s lg:
     case Nt.Side.call{} Some{cs}:
-      Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+      Dr.Blocks.replayed(Dr.Def.calls(~Tune.limits(), d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
     case Nt.Side.value{} Some{cs}:
-      Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+      Dr.Blocks.replayed(Dr.Def.values(~Tune.limits(), d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
     case s0 _:
-      Some{Opt.blocks(Bd.Side.opt(s0, 0n, ns, i, d))}
+      Some{Opt.blocks(Bd.Side.opt(~Tune.limits(), s0, 0n, ns, i, d))}
 
 # the object of the side s of the def d that the log lg gives
 def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
-  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)),
-    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
+  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(~Tune.limits(), bs)),
+    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), Bd.Known.ifaces(kn))),
       Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
 
 # Permutations of optimizer choice logs
@@ -74,8 +75,8 @@ law the_log_is_the_truth:
   for +s: Nt.Side
   for +d: Bk.Def
   exs lg: Maybe<&2, List<&2, Dr.Choice>>
-  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
-    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
 
 # Names of functions
 # ------------------
@@ -346,9 +347,9 @@ type Tried is Data:
 def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
   match c:
     case Tried.book{}:
-      Made.book{Bd.Known.of(n, ds)}
+      Made.book{Bd.Known.of(~Tune.limits(), n, ds)}
     case Tried.plain{}:
-      Made.book{Bd.Known.of(0n, ds)}
+      Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)}
     case Tried.none{}:
       Made.none{}
 
@@ -362,7 +363,7 @@ law every_function_has_the_right_origin:
   exs c: Tried
   exs ps: List<&2, Nu.Part>
   Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
-    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
-    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
-    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
-      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
