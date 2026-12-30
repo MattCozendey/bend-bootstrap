@@ -8,6 +8,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Incremental/impl.bend as Inc
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Drive/impl.bend as Dr
+import ../../../Compiler/Build/impl.bend as Bd
 import ../share.bend as Sh
 import ../core.bend as Sc
 import ../contract.bend as G
@@ -159,3 +160,51 @@ def ends(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   Yes(G.Replies.are_done(T.Answers(~E, ~P, ~M, ~put_m, ~step, G.Requests.whole(xs, m),
     Nat.add(T.Len(G.Requests.whole(xs, m)), t), sv))):
   T.run.done(~E, ~P, ~M, ~put_m, ~step, ~keeps, xs, Con{G.Compile(), Nexts(m)}, t, sv, {==}, on, done)
+
+# how many N are enough for the server sv. patches, after: what a compile of an engine sends, and the
+# engine that it leaves
+def More(~E: Data, ~P: Data, ~patches: E -> List<&2, P>, sv: Sc.Server<E, P>) -> Nat:
+  match sv:
+    case Sc.Server{st, _, ps}: D.Count(P, Sc.Patches.enqueue(~P, ps, patches(st)))
+
+def Same(~E: Data, ~P: Data, ~M: Data, ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
+  ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(), ~patches: E -> List<&2, P>, ~after: E -> E) -> Type:
+  @+st: E -> @+rev: U32 -> @+ps: Qu.Queue<P> ->
+  {step(Sc.Server{st, rev, ps}, Sc.Cmd.compile{}) ==
+    Sc.Server.compiled(~E, ~P, ~M, ~size, ~put, patches(st), after(st), ps, rev) : Sc.Turn<E, P, M>}
+
+def server.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
+  ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
+  ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
+  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
+  ~patches: E -> List<&2, P>, ~after: E -> E,
+  ~same: Same(~E, ~P, ~M, ~step, ~size, ~put, ~patches, ~after),
+  sv: Sc.Server<E, P>, +t: Nat) ->
+  Yes(G.Replies.are_done(T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Compile(), Nexts(More(~E, ~P, ~patches, sv))},
+    Nat.add(T.Len(Con{G.Compile(), Nexts(More(~E, ~P, ~patches, sv))}), t), sv))):
+  match sv:
+    case Sc.Server{+st, +rev, +ps}:
+      whole.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, patches(st), after(st), ps, rev, t, st, same(st, rev, ps))
+
+# FACT: any requests but a halt, then C and so many N, for a server of any target. open: a
+# server; live: its session; gives: that this gives the same replies
+def finishes(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
+  ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
+  ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
+  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
+  ~keeps: @sv: Sc.Server<E, P> -> @c: Sc.Cmd -> {G.Cmd.is_halt(c) == False{} : Bool} -> Yes(T.Goes.on(E, P, M, step(sv, c))),
+  ~patches: E -> List<&2, P>, ~after: E -> E,
+  ~same: Same(~E, ~P, ~M, ~step, ~size, ~put, ~patches, ~after),
+  ~open: Bd.Own -> Nat -> Sc.Server<E, P>,
+  ~live: Nat -> Bd.Own -> Nat -> G.Bytes() -> Sc.Live,
+  ~gives: @+qs: T.List.of() -> @+t: Nat -> @+o: Bd.Own -> @+n: Nat ->
+    {T.Answers(~E, ~P, ~M, ~put_m, ~step, qs, t, open(o, n)) == G.Server.replies(~live, t, o, n, qs) : T.List.of()}) ->
+  G.Client.finishes(~live):
+  +o => +n => +t => +before => on =>
+  +sv = open(o, n)
+  +to = T.Run(~E, ~P, ~M, ~step, before, sv)
+  +m = More(~E, ~P, ~patches, to)
+  +qs = G.Requests.whole(before, m)
+  (m, (%gives(qs, Nat.add(T.Len(qs), t), o, n) : {G.Replies.are_done(_) == True{} : Bool};
+    ends(~E, ~P, ~M, ~put_m, ~step, ~keeps, before, t, sv, on, m,
+      server.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, ~patches, ~after, ~same, to, t))))

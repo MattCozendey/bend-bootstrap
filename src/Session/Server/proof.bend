@@ -137,9 +137,7 @@ def Sp.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small):
   good.new(before, after, t, n, Bui.Own.runtime(o), Bd.Own.funs(~Tune.layout(), o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small)
 
 def Sp.a_module_has_a_last_part(o, n, t, before, on):
-  +sv = Sv.Server.open(o, n)
-  +m = Z.More(Z.Run(before, sv))
-  (m, (%replies.is(Sp.Requests.whole(before, m), Nat.add(List.length(&2, Sp.Bytes(), Sp.Requests.whole(before, m)), t), o, n) : {Sp.Replies.are_done(_) == True{} : Bool}; Z.ends(before, t, sv, on)))
+  Z.finishes()(o, n, t, before, on)
 
 def serves.is(+t: Nat, +o: Bd.Own, +n: Nat, +qs: A.List.of()) -> {Sp.Server.replies(Nat.add(Z.Len(qs), t), o, n, qs) == Sp.Server.serves(t, o, n, qs) : A.List.of()}:
   {==}

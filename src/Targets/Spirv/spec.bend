@@ -15,6 +15,8 @@ import ./Build/impl.bend as C
 import ./Code/impl.bend as Cd
 import ./tuning.bend as Tune
 import ../shared/log.bend as Logs
+import ../../Session/Server/contract.bend as G
+import ./edits.bend as E
 
 # the memory that a SPIR-V run needs for the book p: Session.need plus 960 more bytes per node of p
 # (1024 bytes per node in all for the fixed-width shader bytecode and frame buffers)
@@ -60,3 +62,7 @@ law right:
 # The log recovers each symbolic body before relocation.
 law the_log_is_the_truth:
   Logs.Truth(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of)
+
+# LAW: a client that asks often enough gets a last part
+law a_module_has_a_last_part:
+  G.Client.finishes(~E.Live)

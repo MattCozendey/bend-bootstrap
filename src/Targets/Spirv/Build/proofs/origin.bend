@@ -203,10 +203,21 @@ def steps(-Q: List<&2, Word(8n)> -> Type, -A: Type, +m1: Maybe<&2, List<&2, Word
   Br.ladder.one(Q, Unit, Unit{}, m1, m1, Bd.Module.first(m2, v => q), {==}, h1,
     f => u => Br.ladder.one(Q, A, fell(f), m2, m2, q, {==}, h2, hq))
 
+def fell(+n: Nat, +ds: List<&2, Bk.Def>, f: {C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Sp.Origin.fast_failed(n, ds):
+  as.bytes(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), None{}, f)
+
+# m1, m2, q: the three modules of the build
+def cases.of(+n: Nat, +ds: List<&2, Bk.Def>, +m1: Maybe<&2, List<&2, Word(8n)>>, +m2: Maybe<&2, List<&2, Word(8n)>>, -q: List<&2, Word(8n)>,
+  fall: ({m1 == None{} : Maybe<&2, List<&2, Word(8n)>>} -> Sp.Origin.fast_failed(n, ds)),
+  h1: (@+w: List<&2, Word(8n)> -> {m1 == Some{w} : Maybe<&2, List<&2, Word(8n)>>} -> Unit -> Witness(n, ds, w)),
+  h2: (@+w: List<&2, Word(8n)> -> {m2 == Some{w} : Maybe<&2, List<&2, Word(8n)>>} -> Sp.Origin.fast_failed(n, ds) -> Witness(n, ds, w)),
+  hq: ({m2 == None{} : Maybe<&2, List<&2, Word(8n)>>} -> Sp.Origin.fast_failed(n, ds) -> Witness(n, ds, q))) ->
+  Witness(n, ds, Bd.Module.first(m1, u => Bd.Module.first(m2, v => q))):
+  steps(w => Witness(n, ds, w), Sp.Origin.fast_failed(n, ds), m1, m2, q, fall, h1, h2, hq)
+
 def cases(+n: Nat, +ds: List<&2, Bk.Def>) -> Witness(n, ds,
   Bd.Module.first(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), u => Bd.Module.first(C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), v => C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory())))):
-  steps(w => Witness(n, ds, w), Sp.Origin.fast_failed(n, ds), C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory()),
-    f => as.bytes(C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), None{}, f),
+  cases.of(n, ds, C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))), C.BoxFuns.status(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Nt.Status.memory()), f => fell(n, ds, f),
     +w => e => u => book.ok(n, ds, w, e),
     +w => e => g => plain.ok(n, ds, w, g, e),
     e => g => status.ok(n, ds, g, e))
