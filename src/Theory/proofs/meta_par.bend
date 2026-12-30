@@ -215,7 +215,7 @@ def qmin_r0(+x: Bk.Term) -> {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin(x, Th.Te
 # The traversal context stays fixed under binders. Specialize its equation at this depth.
 def eq_map(-F: @+z: Nat -> Bk.Term -> Bk.Term, -S: @+z: Nat -> Bk.Term -> Bk.Term,
   -d: Nat, -t: Bk.Term, +s: Bk.Term, et: {t == s : Bk.Term},
-  eF: {(+z => Vt.term.def_f(Bk.Term, F(z))) == S : @+z: Nat -> Bk.Term -> Bk.Term}) -> {F(d, t) == S(d, s) : Bk.Term}:
+  eF: {Vt.Steps(Nat, Bk.Term, (+z => Vt.term.def_f(Bk.Term, F(z)))) == Vt.Steps(Nat, Bk.Term, S) : @+z: Nat -> Bk.Term -> Bk.Term -> Type}) -> {F(d, t) == S(d, s) : Bk.Term}:
   Equal.trans(Bk.Term, F(d, t), Vt.term.def_f(Bk.Term, F(d), s), S(d, s),
     Equal.trans(Bk.Term, F(d, t), F(d, s), Vt.term.def_f(Bk.Term, F(d), s),
       Equal.cong(Bk.Term, Bk.Term, F(d), t, s, et),
@@ -246,8 +246,8 @@ def par_map(
     @+eg: {Ev.Book.get(ds0, k) == Some{Bk.Def{n, T, u0, o}} : Maybe<Bk.Def>} -> @+ec: {Th.Term.is_closed(u0, 0n) == True{} : Bool} -> Th.Par<ds0, F1(c0, d0, Bk.Term.Ref{k}), F2(c0, d0, u0)>,
   ~hinst: @+c0: C -> @+d0: Nat -> @+f2: Bk.Term -> @+v2: Bk.Term -> {F2(c0, d0, Ev.Term.inst(f2, v2)) == Ev.Term.inst(F2(c0, 1n+d0, f2), F2(c0, d0, v2)) : Bk.Term},
   +ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, u>, +c: C, +w: W(ds, c), +d: Nat,
-  +eF1: {(+z => Vt.term.def_f(Bk.Term, F1(c, z))) == (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~fr1, ~(q => q), ~F1, c, z)) : @+z: Nat -> Bk.Term -> Bk.Term},
-  +eF2: {(+z => Vt.term.def_f(Bk.Term, F2(c, z))) == (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~fr2, ~(q => q), ~F2, c, z)) : @+z: Nat -> Bk.Term -> Bk.Term}) -> Th.Par<ds, F1(c, d, t), F2(c, d, u)>:
+  +eF1: {Vt.Steps(Nat, Bk.Term, (+z => Vt.term.def_f(Bk.Term, F1(c, z)))) == Vt.Steps(Nat, Bk.Term, (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~fr1, ~(q => q), ~F1, c, z))) : @+z: Nat -> Bk.Term -> Bk.Term -> Type},
+  +eF2: {Vt.Steps(Nat, Bk.Term, (+z => Vt.term.def_f(Bk.Term, F2(c, z)))) == Vt.Steps(Nat, Bk.Term, (+z => Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~fr2, ~(q => q), ~F2, c, z))) : @+z: Nat -> Bk.Term -> Bk.Term -> Type}) -> Th.Par<ds, F1(c, d, t), F2(c, d, u)>:
   match p:
     case Th.Par.var{+i, +et, +eu}: (%Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : Th.Par<ds, F1(c, d, _), F2(c, d, u)>; %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : Th.Par<ds, F1(c, d, Bk.Term.Var{i}), F2(c, d, _)>; hvar(ds, c, w, d, i))
     case Th.Par.ref{+k, +et, +eu}: (%Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : Th.Par<ds, F1(c, d, _), F2(c, d, u)>; %Equal.sym(Bk.Term, u, Bk.Term.Ref{k}, eu) : Th.Par<ds, F1(c, d, Bk.Term.Ref{k}), F2(c, d, _)>; href(ds, c, w, d, k))

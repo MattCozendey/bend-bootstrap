@@ -362,9 +362,12 @@ def and3_i(r: Bool, +a: Bool, +b: Bool, -c: Bool, ha: {a == True{} : Bool}, hb: 
       K.and.i(a, Bool.and(b, c), ha, K.and.i(b, c, hb, hc))
 
 # c stays fixed through recursion. The step equations range over every environment.
-def step.at(-E: Data, -A: Type, -e: E, -t: Bk.Term, -l: @+z: E -> Bk.Term -> A, -r: @+z: E -> Bk.Term -> A, h: {l == r : @+z: E -> Bk.Term -> A}) -> {l(e, t) == r(e, t) : A}:
-  %h : {l(e, t) == _(e, t) : A}
-  {==}
+def Steps(-E: Data, -A: Type, -f: @+z: E -> Bk.Term -> A) -> @+z: E -> Bk.Term -> A -> Type:
+  +z => term.sees(A, f(z))
+
+def step.at(-E: Data, -A: Type, -e: E, t: Bk.Term, -l: @+z: E -> Bk.Term -> A, -r: @+z: E -> Bk.Term -> A,
+  h: {Steps(E, A, l) == Steps(E, A, r) : @+z: E -> Bk.Term -> A -> Type}) -> {l(e, t) == r(e, t) : A}:
+  term.eq(A, t, l(e), r(e), (%h : {Steps(E, A, l, e) == _(e) : Bk.Term -> A -> Type}; {==}))
 
 # Master structural Term equality under up to 2 structural Bool guards (pass _ => _ => _ => True{} for unused guards)
 def term.hom_eq_g2(
@@ -379,10 +382,10 @@ def term.hom_eq_g2(
   ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> @+h1: {br1(c, e, k) == True{} : Bool} -> @+h2: {br2(c, e, k) == True{} : Bool} -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
   ~hq: @+q: Bk.Quan -> {lq(q) == rq(q) : Bk.Quan},
   t: Bk.Term, +c: C, +e: E, +h1: {G1(c, e, t) == True{} : Bool}, +h2: {G2(c, e, t) == True{} : Bool},
-  +eL: {(+z => term.def_f(Bk.Term, L(c, z))) == (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eR: {(+z => term.def_f(Bk.Term, R(c, z))) == (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eG1: {(+z => term.def_f(Bool, G1(c, z))) == (+z => term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, z)) : @+z: E -> Bk.Term -> Bool},
-  +eG2: {(+z => term.def_f(Bool, G2(c, z))) == (+z => term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, z)) : @+z: E -> Bk.Term -> Bool}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  +eL: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, L(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eR: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, R(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eG1: {Steps(E, Bool, (+z => term.def_f(Bool, G1(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, z))) : @+z: E -> Bk.Term -> Bool -> Type},
+  +eG2: {Steps(E, Bool, (+z => term.def_f(Bool, G2(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, z))) : @+z: E -> Bk.Term -> Bool -> Type}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
   match t:
     case Bk.Term.Var{+i}:
       eq_wrap(Bk.Term, L(c, e, Bk.Term.Var{i}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Var{i}), R(c, e, Bk.Term.Var{i}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Var{i}), step.at(E, Bk.Term, e, Bk.Term.Var{i}, +z => term.def_f(Bk.Term, L(c, z)), +z => term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, z), eL), step.at(E, Bk.Term, e, Bk.Term.Var{i}, +z => term.def_f(Bk.Term, R(c, z)), +z => term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, z), eR), hv(c, e, i, bg_at(G1(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Var{i}), step.at(E, Bool, e, Bk.Term.Var{i}, +z => term.def_f(Bool, G1(c, z)), +z => term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, z), eG1), h1), bg_at(G2(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Var{i}), step.at(E, Bool, e, Bk.Term.Var{i}, +z => term.def_f(Bool, G2(c, z)), +z => term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, z), eG2), h2)))
@@ -432,9 +435,9 @@ def term.hom_eq_g(
   ~hv: @+c: C -> @+e: E -> @+i: Nat -> @+h1: {bv1(c, e, i) == True{} : Bool} -> {lv(c, e, i) == rv(c, e, i) : Bk.Term},
   ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> @+h1: {br1(c, e, k) == True{} : Bool} -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
   t: Bk.Term, +c: C, +e: E, +h1: {G1(c, e, t) == True{} : Bool},
-  +eL: {(+z => term.def_f(Bk.Term, L(c, z))) == (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~(q => q), ~L, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eR: {(+z => term.def_f(Bk.Term, R(c, z))) == (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~(q => q), ~R, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eG1: {(+z => term.def_f(Bool, G1(c, z))) == (+z => term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, z)) : @+z: E -> Bk.Term -> Bool}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  +eL: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, L(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~(q => q), ~L, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eR: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, R(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~(q => q), ~R, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eG1: {Steps(E, Bool, (+z => term.def_f(Bool, G1(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, z))) : @+z: E -> Bk.Term -> Bool -> Type}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
   term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~(q => q), ~(q => q), ~r1, ~G1, ~bv1, ~br1, ~False{}, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(c0 => e0 => i => h0 => _ => hv(c0, e0, i, h0)), ~(c0 => e0 => k => h0 => _ => hr(c0, e0, k, h0)), ~(_ => {==}), t, c, e, h1, {==}, eL, eR, eG1, {==})
 
@@ -448,8 +451,8 @@ def term.hom_eq_q(
   ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
   ~hq: @+q: Bk.Quan -> {lq(q) == rq(q) : Bk.Quan},
   t: Bk.Term, +c: C, +e: E,
-  +eL: {(+z => term.def_f(Bk.Term, L(c, z))) == (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eR: {(+z => term.def_f(Bk.Term, R(c, z))) == (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, z)) : @+z: E -> Bk.Term -> Bk.Term}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  +eL: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, L(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eR: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, R(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
   term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~False{}, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~False{}, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(c0 => e0 => i => _ => _ => hv(c0, e0, i)), ~(c0 => e0 => k => _ => _ => hr(c0, e0, k)), ~hq, t, c, e, {==}, {==}, eL, eR, {==}, {==})
 
@@ -461,8 +464,8 @@ def term.hom_eq(
   ~hv: @+c: C -> @+e: E -> @+i: Nat -> {lv(c, e, i) == rv(c, e, i) : Bk.Term},
   ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
   t: Bk.Term, +c: C, +e: E,
-  +eL: {(+z => term.def_f(Bk.Term, L(c, z))) == (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~(q => q), ~L, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eR: {(+z => term.def_f(Bk.Term, R(c, z))) == (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~(q => q), ~R, c, z)) : @+z: E -> Bk.Term -> Bk.Term}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  +eL: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, L(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~lv, ~lr, ~(q => q), ~L, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eR: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, R(c, z)))) == Steps(E, Bk.Term, (+z => term.step(~C, ~E, ~up, ~rv, ~rr, ~(q => q), ~R, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
   term.hom_eq_q(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~(q => q), ~(q => q), ~hv, ~hr, ~(_ => {==}), t, c, e, eL, eR)
 
 def term.bool_eq(
@@ -473,8 +476,8 @@ def term.bool_eq(
   ~hv: @+c: C -> @+e: E -> @+i: Nat -> {lv(c, e, i) == rv(c, e, i) : Bool},
   ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> {lr(c, e, k) == rr(c, e, k) : Bool},
   t: Bk.Term, +c: C, +e: E,
-  +eL: {(+z => term.def_f(Bool, L(c, z))) == (+z => term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, z)) : @+z: E -> Bk.Term -> Bool},
-  +eR: {(+z => term.def_f(Bool, R(c, z))) == (+z => term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, z)) : @+z: E -> Bk.Term -> Bool}) -> {L(c, e, t) == R(c, e, t) : Bool}:
+  +eL: {Steps(E, Bool, (+z => term.def_f(Bool, L(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, z))) : @+z: E -> Bk.Term -> Bool -> Type},
+  +eR: {Steps(E, Bool, (+z => term.def_f(Bool, R(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, z))) : @+z: E -> Bk.Term -> Bool -> Type}) -> {L(c, e, t) == R(c, e, t) : Bool}:
   match t:
     case Bk.Term.Var{+i}:
       eq_wrap(Bool, L(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Var{i}), R(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Var{i}), step.at(E, Bool, e, Bk.Term.Var{i}, +z => term.def_f(Bool, L(c, z)), +z => term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, z), eL), step.at(E, Bool, e, Bk.Term.Var{i}, +z => term.def_f(Bool, R(c, z)), +z => term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, z), eR), hv(c, e, i))
@@ -523,8 +526,8 @@ def term.bool_imp(
   ~hv: @+c: C -> @+w: W(c) -> @+e: E -> @+i: Nat -> @+h: {pv(c, e, i) == True{} : Bool} -> {qv(c, e, i) == True{} : Bool},
   ~hr: @+c: C -> @+w: W(c) -> @+e: E -> @+k: List<&2, Word(8n)> -> @+h: {pr(c, e, k) == True{} : Bool} -> {qr(c, e, k) == True{} : Bool},
   t: Bk.Term, +c: C, +w: W(c), +e: E, +h: {P(c, e, t) == True{} : Bool},
-  +eP: {(+z => term.def_f(Bool, P(c, z))) == (+z => term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, z)) : @+z: E -> Bk.Term -> Bool},
-  +eQ: {(+z => term.def_f(Bool, Q(c, z))) == (+z => term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, z)) : @+z: E -> Bk.Term -> Bool}) -> {Q(c, e, t) == True{} : Bool}:
+  +eP: {Steps(E, Bool, (+z => term.def_f(Bool, P(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, z))) : @+z: E -> Bk.Term -> Bool -> Type},
+  +eQ: {Steps(E, Bool, (+z => term.def_f(Bool, Q(c, z)))) == Steps(E, Bool, (+z => term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, z))) : @+z: E -> Bk.Term -> Bool -> Type}) -> {Q(c, e, t) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+i}:
       +yes = bg_at(P(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Var{i}), step.at(E, Bool, e, Bk.Term.Var{i}, +z => term.def_f(Bool, P(c, z)), +z => term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, z), eP), h)
@@ -1209,7 +1212,7 @@ def term.live_ind(
   ~happ: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.App{q, a, b}),
   ~htup: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.Tup{q, a, b}),
   t: Bk.Term, +c: C, +e: E,
-  +eG: {(+z => term.def_f(Type, G(c, z))) == (+z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z)) : @+z: E -> Bk.Term -> Type}) -> G(c, e, t):
+  +eG: {Steps(E, Type, (+z => term.def_f(Type, G(c, z)))) == Steps(E, Type, (+z => term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, z))) : @+z: E -> Bk.Term -> Type -> Type}) -> G(c, e, t):
   match t:
     case Bk.Term.Var{+i}: hvar(c, e, i)
     case Bk.Term.Ref{+k}: href(c, e, k)
@@ -1290,8 +1293,8 @@ def term.hom_eq_n(
   ~hk: @+c: C -> @+k: List<&2, Word(8n)> -> {lk(c, k) == rk(c, k) : List<&2, Word(8n)>},
   ~hks: @+c: C -> @+ks: List<&2, List<&2, Word(8n)>> -> {lks(c, ks) == rks(c, ks) : List<&2, List<&2, Word(8n)>>},
   t: Bk.Term, +c: C, +e: E,
-  +eL: {(+z => term.def_f(Bk.Term, L(c, z))) == (+z => term.step_n(~C, ~E, ~up, ~lv, ~lr, ~lk, ~lks, ~L, c, z)) : @+z: E -> Bk.Term -> Bk.Term},
-  +eR: {(+z => term.def_f(Bk.Term, R(c, z))) == (+z => term.step_n(~C, ~E, ~up, ~rv, ~rr, ~rk, ~rks, ~R, c, z)) : @+z: E -> Bk.Term -> Bk.Term}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  +eL: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, L(c, z)))) == Steps(E, Bk.Term, (+z => term.step_n(~C, ~E, ~up, ~lv, ~lr, ~lk, ~lks, ~L, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type},
+  +eR: {Steps(E, Bk.Term, (+z => term.def_f(Bk.Term, R(c, z)))) == Steps(E, Bk.Term, (+z => term.step_n(~C, ~E, ~up, ~rv, ~rr, ~rk, ~rks, ~R, c, z))) : @+z: E -> Bk.Term -> Bk.Term -> Type}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
   match t:
     case Bk.Term.Var{+i}:
       eq_wrap(Bk.Term, L(c, e, Bk.Term.Var{i}), term.step_n(~C, ~E, ~up, ~lv, ~lr, ~lk, ~lks, ~L, c, e)(Bk.Term.Var{i}), R(c, e, Bk.Term.Var{i}), term.step_n(~C, ~E, ~up, ~rv, ~rr, ~rk, ~rks, ~R, c, e)(Bk.Term.Var{i}), step.at(E, Bk.Term, e, Bk.Term.Var{i}, +z => term.def_f(Bk.Term, L(c, z)), +z => term.step_n(~C, ~E, ~up, ~lv, ~lr, ~lk, ~lks, ~L, c, z), eL), step.at(E, Bk.Term, e, Bk.Term.Var{i}, +z => term.def_f(Bk.Term, R(c, z)), +z => term.step_n(~C, ~E, ~up, ~rv, ~rr, ~rk, ~rks, ~R, c, z), eR), hv(c, e, i))
