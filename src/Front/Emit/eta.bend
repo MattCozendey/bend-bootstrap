@@ -224,7 +224,7 @@ def Embeds.go(n: Nat, j: Ej) -> Bool:
     case 1n+_ Ej.nums{Some{m}, Some{n}, _, _}:
       U32.is_le(m, n)
     case 1n++p Ej.nums{_, _, +a, +b}:
-      Bool.or_else(X.Bool.and_then(Sd.Name.is_eq(Term.tag(a), Term.tag(b)), u => Embeds.go(p, Ej.each{Term.kids(a), Term.kids(b)})),
+      Bool.or_else(X.Bool.and_then(Sd.Name.same(Term.tag(a), Term.tag(b)), u => Embeds.go(p, Ej.each{Term.kids(a), Term.kids(b)})),
         u => Embeds.go(p, Ej.some{a, Term.kids(b)}))
     case 1n++p Ej.each{T.Arg{x, r}, T.Arg{y, s}}:
       X.Bool.and_then(Embeds.go(p, Ej.pair{x, y}), u => Embeds.go(p, Ej.each{r, s}))

@@ -65,7 +65,7 @@ def Keys.has(ks: List<&2, X.Bytes>, +k: X.Bytes) -> Bool:
     case Nil{}:
       False{}
     case Con{j, r}:
-      E.Bool.or_else(Sd.Name.is_eq(j, k), u => Keys.has(r, k))
+      E.Bool.or_else(Sd.Name.same(j, k), u => Keys.has(r, k))
 
 def Hands.add(q: Bk.Quan, i: U32, A: T.Term, hs: List<&2, Hand>) -> List<&2, Hand>:
   match q:
