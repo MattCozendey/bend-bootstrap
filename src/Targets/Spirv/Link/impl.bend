@@ -147,7 +147,7 @@ def Labels.fit.go(ks: List<&2, List<&2, Word(8n)>>, +i: U32) -> Bool:
     case Nil{}:
       U32.is_lt(i, 8388608)
     case Con{_, rest}:
-      Bool.and(U32.is_lt(i, 8388608), Labels.fit.go(rest, U32.inc(i)))
+      Ct.And.then(U32.is_lt(i, 8388608), u => Labels.fit.go(rest, U32.inc(i)))
 
 # whether fewer than 2^23 labels collide into others, so every number is below 2^24
 def Labels.fit(ls: Lb.Labels) -> Bool:
@@ -209,7 +209,7 @@ def Words.lack(ws: List<&2, Cd.Word32>, +ps: Pl.Places) -> Bool:
     case Nil{}:
       False{}
     case Con{Cd.Word32.fn{f}, rest}:
-      Maybe.is_none(&2, U32, Pl.Places.get(ps, Fn.key(f), 5)) || Words.lack(rest, ps)
+      Ct.Or.then(Maybe.is_none(&2, Nat, Pl.Places.slot(ps, Fn.key(f))), u => Words.lack(rest, ps))
     case Con{_, rest}:
       Words.lack(rest, ps)
 
@@ -218,7 +218,7 @@ def Bodies.lack(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> Bool:
     case Nil{}:
       False{}
     case Con{Cd.Body{_, _, _, ws}, rest}:
-      Words.lack(ws, ps) || Bodies.lack(rest, ps)
+      Ct.Or.then(Words.lack(ws, ps), u => Bodies.lack(rest, ps))
 
 # the most calls that have not returned at once, and the one that turn makes
 def Depth() -> U32:
@@ -235,7 +235,8 @@ def Places.distinct(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>) -> Bool:
       True{}
     case Con{Cd.Body{+f, _, _, _}, rest}:
       +k = Fn.key(f)
-      Bool.pick(Bool, Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)), Places.distinct(rest, Nm.Trie.set(Unit, k, Some{Unit{}}, t)), False{})
+      Ct.And.then(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)),
+        u => Places.distinct(rest, Nm.Trie.set(Unit, k, Some{Unit{}}, t)))
 
 def Bodies.code.if(ok: Bool, bs: List<&2, Cd.Body>, ps: Pl.Places, ls: Lb.Labels, n: U32) -> Maybe<&2, List<&2, U32>>:
   match ok:

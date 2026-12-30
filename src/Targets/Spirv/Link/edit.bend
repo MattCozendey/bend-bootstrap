@@ -161,9 +161,7 @@ def Patch.put(p: Patch, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # ---------------
 
 def Places.slot(p: Pl.Places, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
-  match p:
-    case Pl.Places{ks, _}:
-      Nm.Trie.get(Nat, k, ks)
+  Pl.Places.slot(p, k)
 
 def Places.count(p: Pl.Places) -> Nat:
   match p:

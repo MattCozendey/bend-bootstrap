@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
@@ -34,20 +35,6 @@ import ./place_tree.bend as Pt
 def u32.lt.to_nat(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
   %Na.lt.to(a, b) : {_ == True{} : Bool}
   h
-
-def or.f.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def or.f.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
 
 # Labels.fit <-> Ll.Few
 # ---------------------
@@ -148,8 +135,8 @@ def fit.go.lt(ks: Lc.Names(), +i: U32, h: {Lk.Labels.fit.go(ks, i) == True{} : B
       %Equal.sym(Nat, Nat.add(U32.to_nat(i), 0n), U32.to_nat(i), K.add.zero(U32.to_nat(i))) : {N.fits(23n, _) == True{} : Bool}
       lt23.fits(i, h0)
     case Con{_, +rest} +h0:
-      +hi = K.and.l(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), h0)
-      +hr = fit.go.lt(rest, U32.inc(i), K.and.r(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), h0))
+      +hi = Boo.and.then.l(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), h0)
+      +hr = fit.go.lt(rest, U32.inc(i), Boo.and.then.r(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), h0))
       +einc = Na.inc.to(i, 8388608, hi)
       %Equal.sym(Nat, Nat.add(U32.to_nat(i), 1n+List.length(&2, Re.Bs(), rest)), 1n+Nat.add(U32.to_nat(i), List.length(&2, Re.Bs(), rest)), K.add.succ(U32.to_nat(i), List.length(&2, Re.Bs(), rest))) :
         {N.fits(23n, _) == True{} : Bool}
@@ -170,7 +157,7 @@ def fit.go.of(ks: Lc.Names(), +i: U32,
       +hr : {N.fits(23n, Nat.add(U32.to_nat(U32.inc(i)), List.length(&2, Re.Bs(), rest))) == True{} : Bool} =
         (%Equal.sym(Nat, U32.to_nat(U32.inc(i)), 1n+U32.to_nat(i), einc) : {N.fits(23n, Nat.add(_, List.length(&2, Re.Bs(), rest))) == True{} : Bool};
          (%K.add.succ(U32.to_nat(i), List.length(&2, Re.Bs(), rest)) : {N.fits(23n, _) == True{} : Bool}; h0))
-      K.and.i(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), hi, fit.go.of(rest, U32.inc(i), hr))
+      Boo.and.then.i(U32.is_lt(i, 8388608), Lk.Labels.fit.go(rest, U32.inc(i)), hi, fit.go.of(rest, U32.inc(i), hr))
 
 def labels.fit.few(+ls: Lb.Labels, h: {Lk.Labels.fit(ls) == True{} : Bool}) -> Ll.Few(ls):
   fit.go.lt(Lb.Labels.others(ls), 0, h)
@@ -358,7 +345,7 @@ def look.none.rest(us: Lc.Uses(), +k: Re.Bs(), is_u: S.Is(~Lb.Use, ~Lb.Use.cmp, 
     case Nil{} _ _:
       {==}
     case Con{Lb.Use{+j, +n}, +rest} Tuple{lo, ir} e0:
-      or.f.r(Cmp.is_eq(Lb.Name.cmp(k, j)), Lc.Mem(Lb.Uses.names(rest), k), look.none.mem(Con{Lb.Use{j, n}, rest}, k, (lo, ir), e0))
+      Boo.or.f.r(Cmp.is_eq(Lb.Name.cmp(k, j)), Lc.Mem(Lb.Uses.names(rest), k), look.none.mem(Con{Lb.Use{j, n}, rest}, k, (lo, ir), e0))
 
 def zero.number(+os: Lc.Ops(), +k: Re.Bs(), ez: {Lc.Count(os, k) == 0n : Nat}) ->
   {Ll.Num(os, k) == 0 : U32}:
@@ -1069,9 +1056,11 @@ def words.lack(ws: List<&2, Cd.Word32>, +ps: Pl.Places, +ls: Lb.Labels,
   match ws h:
     case Nil{} _:
       Unit{}
-    case Con{Cd.Word32.fn{+f}, +rest} hl:
-      +h1 = or.f.l(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps), hl)
-      +h2 = or.f.r(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps), hl)
+    case Con{Cd.Word32.fn{+f}, +rest} h0:
+      +hl : {Bool.or(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps)) == False{} : Bool} =
+        (%Pt.words.lack.fn(f, rest, ps) : {_ == False{} : Bool}; h0)
+      +h1 = Boo.or.f.l(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps), hl)
+      +h2 = Boo.or.f.r(Maybe.is_none(&2, U32, Pl.Places.get(ps, Lk.Fn.key(f), 5)), Lk.Words.lack(rest, ps), hl)
       (is_none.some(Pl.Places.get(ps, Lk.Fn.key(f), 5), h1), words.lack(rest, ps, ls, h2))
     case Con{Cd.Word32.k{_}, +rest} hl:
       words.lack(rest, ps, ls, hl)
@@ -1086,7 +1075,9 @@ def bodies.lack(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels,
   match bs h:
     case Nil{} _:
       Unit{}
-    case Con{Cd.Body{_, _, _, +ws}, +rest} hl:
-      +h1 = or.f.l(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps), hl)
-      +h2 = or.f.r(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps), hl)
+    case Con{Cd.Body{_, _, _, +ws}, +rest} h0:
+      +hl : {Bool.or(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps)) == False{} : Bool} =
+        (%Boo.or.then.eq(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps)) : {_ == False{} : Bool}; h0)
+      +h1 = Boo.or.f.l(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps), hl)
+      +h2 = Boo.or.f.r(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps), hl)
       (words.lack(ws, ps, ls, h1), bodies.lack(rest, ps, ls, h2))

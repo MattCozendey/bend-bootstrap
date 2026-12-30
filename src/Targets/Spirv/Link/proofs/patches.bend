@@ -161,14 +161,9 @@ def result(fits: Bool, +empty: Bool, +shifted: Bool, +h: J.Host, +b: Lk.Box, +ol
         +s = select(all, empty, shifted, h, b, old, p, t, l, top, q, u, r, js, ready, history, uses, room({==}), {==})
         (idx, (s, exact(J.Host.applies(Patches(all, empty, old, p, b, top, q, u, r, js), h), b, top, q, u, r, s)))
 
-def then.left(a: Bool, -b: Bool, h: {Ct.And.then(a, u => b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}: {==}
-    case False{}: h
-
 def room.count(+n: Nat, +top: Bool, +size: Bool, -other: Bool, h: {Ct.And.then(Nt.Nat.fits(n) && top && size, u => other) == True{} : Bool}) ->
   Fits(n):
-  +room = then.left(Nt.Nat.fits(n) && top && size, other, h)
+  +room = Bls.and.then.l(Nt.Nat.fits(n) && top && size, other, h)
   %N.u32.from(n) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
   K.and.l(Nt.Nat.fits(n), top, K.and.l(Nt.Nat.fits(n) && top, size, room))
 

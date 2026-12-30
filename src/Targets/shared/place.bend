@@ -134,6 +134,12 @@ def Places.adds(ps: List<&2, Part>, p: Places) -> Places:
     case Con{Part{k, n}, rest}:
       Places.adds(rest, Places.add(p, k, n))
 
+# A membership check needs only the slot. Resolve its offset when emitting a reference.
+def Places.slot(p: Places, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
+  match p:
+    case Places{ks, _}:
+      Nm.Trie.get(Nat, k, ks)
+
 def Places.place(i: Maybe<&2, Nat>, at: U32, t: Sums) -> Maybe<&2, U32>:
   match i:
     case None{}:

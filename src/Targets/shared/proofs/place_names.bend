@@ -17,6 +17,17 @@ import ./place_laws.bend as La
 def Key() -> Data:
   List<&2, Word(8n)>
 
+def place.none(i: Maybe<&2, Nat>, -at: U32, -t: Pl.Sums) ->
+  {Maybe.is_none(&2, Nat, i) == Maybe.is_none(&2, U32, Pl.Places.place(i, at, t)) : Bool}:
+  match i:
+    case None{}: {==}
+    case Some{_}: {==}
+
+def slot.none(p: Pl.Places, k: Key(), -at: U32) ->
+  {Maybe.is_none(&2, Nat, Pl.Places.slot(p, k)) == Maybe.is_none(&2, U32, Pl.Places.get(p, k, at)) : Bool}:
+  match p:
+    case Pl.Places{ks, t}: place.none(Nm.Trie.get(Nat, k, ks), at, t)
+
 def Parts() -> Data:
   List<&2, Pl.Part>
 

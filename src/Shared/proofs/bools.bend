@@ -3,12 +3,33 @@
 
 import Base
 import ./kit.bend as K
+import ../ctrl.bend as Ct
 
 def True(-b: Bool) -> Data:
   {b == True{} : Bool}
 
 def and.i(a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Bool.and(a, b)):
   K.and.i(a, b, h, g)
+
+def and.then.l(a: Bool, -b: Bool, h: True(Ct.And.then(a, u => b))) -> True(a):
+  match a:
+    case True{}: {==}
+    case False{}: h
+
+def and.then.r(a: Bool, -b: Bool, h: True(Ct.And.then(a, u => b))) -> True(b):
+  match a:
+    case True{}: h
+    case False{}: K.ff(True(b), h)
+
+def and.then.i(a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Ct.And.then(a, u => b)):
+  match a:
+    case True{}: g
+    case False{}: h
+
+def or.then.eq(a: Bool, -b: Bool) -> {Ct.Or.then(a, u => b) == Bool.or(a, b) : Bool}:
+  match a:
+    case True{}: {==}
+    case False{}: {==}
 
 def or.r(a: Bool, -b: Bool, h: True(b)) -> True(Bool.or(a, b)):
   match a:

@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
@@ -30,20 +31,6 @@ import ./nums.bend as Nu
 # 1. Bidirectional bridge: Lk.Places.distinct <-> Nu.DistinctKeys
 # -----------------------------------------------------------------------------
 
-def pick.f.l(c: Bool, -x: Bool, h: {Bool.pick(Bool, c, x, False{}) == True{} : Bool}) -> {c == True{} : Bool}:
-  match c h:
-    case True{} _:
-      {==}
-    case False{} hf:
-      hf
-
-def pick.f.r(c: Bool, -x: Bool, h: {Bool.pick(Bool, c, x, False{}) == True{} : Bool}) -> {x == True{} : Bool}:
-  match c h:
-    case True{} h0:
-      h0
-    case False{} hf:
-      K.ff({x == True{} : Bool}, hf)
-
 def is_none.unit.t(m: Maybe<&2, Unit>, h: {Maybe.is_none(&2, Unit, m) == True{} : Bool}) -> {m == None{} : Maybe<&2, Unit>}:
   match m h:
     case None{} _:
@@ -71,8 +58,8 @@ def places.distinct.absent(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>, +k: Re.Bs()
     case Con{Cd.Body{+f, _, _, _}, +rest} hd0:
       +j = Lk.Fn.key(f)
       +t1 = Nm.Trie.set(Unit, j, Some{Unit{}}, t)
-      +hn0 = pick.f.l(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, j, t)), Lk.Places.distinct(rest, t1), hd0)
-      +hd_r = pick.f.r(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, j, t)), Lk.Places.distinct(rest, t1), hd0)
+      +hn0 = Boo.and.then.l(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, j, t)), Lk.Places.distinct(rest, t1), hd0)
+      +hd_r = Boo.and.then.r(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, j, t)), Lk.Places.distinct(rest, t1), hd0)
       +hne = key.ne.of.some.none(k, j, t, hs, is_none.unit.t(Nm.Trie.get(Unit, j, t), hn0))
       +hs1 = Equal.trans(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, t1), Nm.Trie.get(Unit, k, t), Some{Unit{}},
         Nmp.get.other(Unit, k, j, Some{Unit{}}, t, hne), hs)
@@ -86,7 +73,7 @@ def places.distinct.to.keys.go(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>,
     case Con{Cd.Body{+f, _, _, _}, +rest} hd0:
       +k = Lk.Fn.key(f)
       +t1 = Nm.Trie.set(Unit, k, Some{Unit{}}, t)
-      +hd_r = pick.f.r(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)), Lk.Places.distinct(rest, t1), hd0)
+      +hd_r = Boo.and.then.r(Maybe.is_none(&2, Unit, Nm.Trie.get(Unit, k, t)), Lk.Places.distinct(rest, t1), hd0)
       +hs1 = Nmp.get.same(Unit, k, Some{Unit{}}, t)
       (places.distinct.absent(rest, t1, k, hs1, hd_r), places.distinct.to.keys.go(rest, t1, hd_r))
 
@@ -130,7 +117,7 @@ def keys.to.places.distinct.go(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>,
       +k = Lk.Fn.key(f)
       +t1 = Nm.Trie.set(Unit, k, Some{Unit{}}, t)
       %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, t), None{}, hn0) :
-        {Bool.pick(Bool, Maybe.is_none(&2, Unit, _), Lk.Places.distinct(rest, t1), False{}) == True{} : Bool}
+        {Ct.And.then(Maybe.is_none(&2, Unit, _), u => Lk.Places.distinct(rest, t1)) == True{} : Bool}
       keys.to.places.distinct.go(rest, t1, hd_r, all_none.set(rest, t, k, Some{Unit{}}, habs, hn_r))
 
 # LAW: Nu.DistinctKeys(bs) implies Places.distinct(bs, empty) == True
