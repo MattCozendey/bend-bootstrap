@@ -8,6 +8,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Np
 import ../impl.bend as F
 import ./used_names.bend as Un
 
@@ -76,6 +77,7 @@ def stop.if(b: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> {F.Stop.if(
     case True{}:
       {==}
     case False{}:
+      %Np.get.find(F.Link, k, F.Trie.links(t)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}
       %Equal.sym(Found(), Nm.Trie.get(F.Link, k, F.Trie.links(t)), F.Link.may(Nm.Trie.get(Bk.Def, k, t)), get.links(t, k)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}
       stop.may(Nm.Trie.get(Bk.Def, k, t))
 
