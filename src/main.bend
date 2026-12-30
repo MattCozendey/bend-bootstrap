@@ -23,6 +23,8 @@ import Base
 import ./Targets/Wasm/impl.bend as C
 import ./Targets/Wasm/proof.bend as P
 import ./Targets/Spirv/proof.bend as SpirvProof
+import ./Compiler/Native/proofs/calls.bend as CallProof
+import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
