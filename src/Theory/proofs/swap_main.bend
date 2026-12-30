@@ -8,6 +8,7 @@ import ../impl.bend as Th
 import ../live.bend as Lv
 import ../claims.bend as Cl
 import ../swaps.bend as Sw
+import ../form.bend as Fo
 import ./meta_subst.bend as MS
 import ./run_live_alive.bend as A
 import ../../Program/impl.bend as Pg
@@ -85,25 +86,25 @@ def named(rest: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -n: List<&2, Word(8n)>
     case Nil{}: no_def({n == k : List<&2, Word(8n)>}, Bk.Def{n, T, v, o}, h)
     case Con{Bk.Def{+n1, +T1, +v1, +o1}, +tail}: named.if(Sd.Name.is_eq(n1, k), k, n1, T1, v1, o1, Ev.Book.get(tail, k), n, T, v, o, {==}, h, (g => named(tail, k, n, T, v, o, g)))
 
-def sub_found(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Ev.Book.get(ds, k) == m : Maybe<Bk.Def>}) -> Sub(Sw.Book.found(m), ds):
+def sub_found(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Ev.Book.get(ds, k) == m : Maybe<Bk.Def>}) -> Sub(Fo.Book.found(m), ds):
   match m:
     case None{}: Unit{}
     case Some{Bk.Def{+n, +T, +v, +o}}: ((%Equal.sym(List<&2, Word(8n)>, n, k, named(ds, k, n, T, v, o, e)) : {Ev.Book.get(ds, _) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}; e), Unit{})
 
-def sub_look(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Sub(Sw.Book.look(m, ds, k), ds):
+def sub_look(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Sub(Fo.Book.look(m, ds, k), ds):
   match m:
     case Some{_}: Unit{}
     case None{}: sub_found(Ev.Book.get(ds, k), ds, k, {==})
 
-def sub_reach(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +bk: List<&2, Bk.Def>, s: Sub(bk, ds)) -> Sub(Sw.Book.reach(n, ks, ds, bk), ds):
+def sub_reach(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +bk: List<&2, Bk.Def>, s: Sub(bk, ds)) -> Sub(Fo.Book.reach(n, ks, ds, bk), ds):
   match n:
     case 0n: s
     case 1n+m:
       match ks:
         case Nil{}: s
         case Con{+k, +rest}:
-          +new = {Sw.Book.look(Ev.Book.get(bk, k), ds, k) : List<&2, Bk.Def>}
-          sub_reach(m, Sw.Book.refs(new, rest), ds, List.append(&2, Bk.Def, new, bk), sub_app(new, bk, ds, sub_look(Ev.Book.get(bk, k), ds, k), s))
+          +new = {Fo.Book.look(Ev.Book.get(bk, k), ds, k) : List<&2, Bk.Def>}
+          sub_reach(m, Fo.Book.refs(new, rest), ds, List.append(&2, Bk.Def, new, bk), sub_app(new, bk, ds, sub_look(Ev.Book.get(bk, k), ds, k), s))
 
 # a step in the small book is a run in ds (step_pars of run_reduces.bend, for two books)
 def sub_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, -t: Bk.Term, -u: Bk.Term, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), s: LS.Step<bk, t, u>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}) -> Th.Pars<ds, t1, u>:
@@ -166,18 +167,18 @@ def sub_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool
     case LS.Step.cast{+Q, +f, et, eu}: (%e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, f, eu) : Th.Pars<ds, t, _>; P.one(ds, t, f, Th.Par.cast{Q, f, P.refl(ds, f), et}))
     case LS.Step.meet{+i, +j, +p, +q, hi, hj, et, eu}: (%e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, eu) : Th.Pars<ds, t, _>; P.one(ds, t, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, Th.Par.meet{Bk.Term.Lab{i}, Bk.Term.Lab{i}, Bk.Term.Lab{j}, Bk.Term.Lab{j}, P.refl(ds, Bk.Term.Lab{i}), P.refl(ds, Bk.Term.Lab{j}), et, (%Equal.sym(List<&2, Word(8n)>, i, Ev.Quan.name(p), RR.read_name(i, p, hi)) : {Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))} == Th.Term.qmin(Bk.Term.Lab{_}, Bk.Term.Lab{j}) : Bk.Term}; %Equal.sym(List<&2, Word(8n)>, j, Ev.Quan.name(q), RR.read_name(j, q, hj)) : {Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))} == Th.Term.qmin(Bk.Term.Lab{Ev.Quan.name(p)}, Bk.Term.Lab{_}) : Bk.Term}; Equal.sym(Bk.Term, Th.Term.qmin(Th.Term.quan(p), Th.Term.quan(q)), Th.Term.quan(Ev.Quan.min(p, q)), RR.meet_quan(p, q)))}))
 
-def next_conv(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +n: Nat, e: {Ev.Eval.step(bk, T) == m : Maybe<Bk.Term>}, rec: @+U: Bk.Term -> TD.ConvD<ds, U, Sw.Type.run(n, bk, U)>) -> TD.ConvD<ds, T, Sw.Type.next(m, T, U => Sw.Type.run(n, bk, U))>:
+def next_conv(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +n: Nat, e: {Ev.Eval.step(bk, T) == m : Maybe<Bk.Term>}, rec: @+U: Bk.Term -> TD.ConvD<ds, U, Fo.Type.run(n, bk, U)>) -> TD.ConvD<ds, T, Fo.Type.next(m, T, U => Fo.Type.run(n, bk, U))>:
   match m:
     case None{}: TD.ConvD.refl(ds, T)
-    case Some{+U}: RC.conv(ds, T, U, Sw.Type.run(n, bk, U), TD.ConvD.of(ds, T, U, Th.Conv{U, sub_pars(ds, live, T, U, bk, sub, LS.step_rel(bk, T, U, e), T, {==}), Th.Pars.refl{{==}}}), rec(U))
+    case Some{+U}: RC.conv(ds, T, U, Fo.Type.run(n, bk, U), TD.ConvD.of(ds, T, U, Th.Conv{U, sub_pars(ds, live, T, U, bk, sub, LS.step_rel(bk, T, U, e), T, {==}), Th.Pars.refl{{==}}}), rec(U))
 
-def run_conv(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Sw.Type.run(n, bk, T)>:
+def run_conv(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Fo.Type.run(n, bk, T)>:
   match n:
     case 0n: TD.ConvD.refl(ds, T)
     case 1n++m: next_conv(Ev.Eval.step(bk, T), ds, live, bk, sub, T, m, {==}, (U => run_conv(m, ds, live, bk, sub, U)))
 
 # a type converts with its form
-def form(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Sw.Type.form(bk, T)>:
+def form(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Fo.Type.form(bk, T)>:
   run_conv(64n, ds, live, bk, sub, T)
 
 # Forms that the test reads
@@ -196,28 +197,28 @@ def the_term(m: Maybe<Bk.Term>, -d: Bk.Term) -> Bk.Term:
     case Some{X}: X
     case None{}: Bk.Term.Rfl{}
 
-def no_two(-G: Type, -X: Sw.Two, h: {None{} == Some{X} : Maybe<&2, Sw.Two>}) -> G:
-  K.ft(G, (%h : {K.Maybe.is(Sw.Two, _) == False{} : Bool}; {==}))
+def no_two(-G: Type, -X: Fo.Two, h: {None{} == Some{X} : Maybe<&2, Fo.Two>}) -> G:
+  K.ft(G, (%h : {K.Maybe.is(Fo.Two, _) == False{} : Bool}; {==}))
 
-def two_f(m: Maybe<&2, Sw.Two>) -> Bk.Term:
+def two_f(m: Maybe<&2, Fo.Two>) -> Bk.Term:
   match m:
-    case Some{Sw.Two{F, _}}: F
+    case Some{Fo.Two{F, _}}: F
     case None{}: Bk.Term.Rfl{}
 
-def two_g(m: Maybe<&2, Sw.Two>) -> Bk.Term:
+def two_g(m: Maybe<&2, Fo.Two>) -> Bk.Term:
   match m:
-    case Some{Sw.Two{_, G}}: G
+    case Some{Fo.Two{_, G}}: G
     case None{}: Bk.Term.Rfl{}
 
 # E is a type of labels, with k
 type Enum<-ds: List<&2, Bk.Def>, -E: Bk.Term, -k: List<&2, Word(8n)>> is Data:
   Enum{ks: List<&2, List<&2, Word(8n)>>, c: TD.ConvD<ds, E, Bk.Term.Enu{ks}>, h: {Th.Names.has(ks, k) == True{} : Bool}}
 
-def enum.of(X: Bk.Term, -ds: List<&2, Bk.Def>, -E: Bk.Term, +k: List<&2, Word(8n)>, c: TD.ConvD<ds, E, X>, h: {Sw.Type.has(X, k) == True{} : Bool}) -> Enum<ds, E, k>:
-  Vt.term.at.f(12n, Bool, X, u => Sw.Type.has(u, k), _ => False{}, u => b => @c0: TD.ConvD<ds, E, u> -> @h0: {b == True{} : Bool} -> Enum<ds, E, k>, _ => _ => h0 => K.ff(Enum<ds, E, k>, h0), {==}, z0 => c0 => h0 => Enum{z0, c0, h0})(c, h)
+def enum.of(X: Bk.Term, -ds: List<&2, Bk.Def>, -E: Bk.Term, +k: List<&2, Word(8n)>, c: TD.ConvD<ds, E, X>, h: {Fo.Type.has(X, k) == True{} : Bool}) -> Enum<ds, E, k>:
+  Vt.term.at.f(12n, Bool, X, u => Fo.Type.has(u, k), _ => False{}, u => b => @c0: TD.ConvD<ds, E, u> -> @h0: {b == True{} : Bool} -> Enum<ds, E, k>, _ => _ => h0 => K.ff(Enum<ds, E, k>, h0), {==}, z0 => c0 => h0 => Enum{z0, c0, h0})(c, h)
 
-def enum(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +E: Bk.Term, +k: List<&2, Word(8n)>, h: {Sw.Type.has(Sw.Type.form(bk, E), k) == True{} : Bool}) -> Enum<ds, E, k>:
-  enum.of(Sw.Type.form(bk, E), ds, E, k, form(ds, live, bk, sub, E), h)
+def enum(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +E: Bk.Term, +k: List<&2, Word(8n)>, h: {Fo.Type.has(Fo.Type.form(bk, E), k) == True{} : Bool}) -> Enum<ds, E, k>:
+  enum.of(Fo.Type.form(bk, E), ds, E, k, form(ds, live, bk, sub, E), h)
 
 # the label k at a type of labels
 def lab_typed(-ds: List<&2, Bk.Def>, +E: Bk.Term, +k: List<&2, Word(8n)>, x: Enum<ds, E, k>) -> TD.TypedD<ds, Nil{}, Bk.Term.Lab{k}, E>:
@@ -228,32 +229,32 @@ def lab_typed(-ds: List<&2, Bk.Def>, +E: Bk.Term, +k: List<&2, Word(8n)>, x: Enu
 type Arm<-ds: List<&2, Bk.Def>, -T: Bk.Term, -k: List<&2, Word(8n)>, -X: Bk.Term> is Data:
   Arm{A: Bk.Term, B: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, a: Enum<ds, A, k>, c: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{k}), X>}
 
-def arm.if(b: Bool, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +A: Bk.Term, +B: Bk.Term, -Y: Bk.Term, -X: Bk.Term, a: {b == True{} : Bool} -> Enum<ds, A, k>, c: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{k}), Y>, h: {Sw.Type.arm.if(b, Y) == Some{X} : Maybe<Bk.Term>}) -> Arm<ds, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, k, X>:
+def arm.if(b: Bool, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +A: Bk.Term, +B: Bk.Term, -Y: Bk.Term, -X: Bk.Term, a: {b == True{} : Bool} -> Enum<ds, A, k>, c: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{k}), Y>, h: {Fo.Type.arm.if(b, Y) == Some{X} : Maybe<Bk.Term>}) -> Arm<ds, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, k, X>:
   match b:
     case True{}: Arm{A, B, {==}, a({==}), (%Equal.cong(Maybe<Bk.Term>, Bk.Term, m => the_term(m, Y), Some{Y}, Some{X}, h) : TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{k}), _>; c)}
     case False{}: no_term(Arm<ds, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, k, X>, X, h)
 
-def arm.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +k: List<&2, Word(8n)>, -X: Bk.Term, h: {Sw.Type.arm(bk, Bk.Term.Sig{z0, z1, z2}, k) == Some{X} : Maybe<Bk.Term>}) -> Arm<ds, Bk.Term.Sig{z0, z1, z2}, k, X>:
+def arm.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +k: List<&2, Word(8n)>, -X: Bk.Term, h: {Fo.Type.arm(bk, Bk.Term.Sig{z0, z1, z2}, k) == Some{X} : Maybe<Bk.Term>}) -> Arm<ds, Bk.Term.Sig{z0, z1, z2}, k, X>:
   match z0:
     case Bk.Quan.Q0{}: no_term(Arm<ds, Bk.Term.Sig{Bk.Quan.Q0{}, z1, z2}, k, X>, X, h)
-    case Bk.Quan.Q1{}: arm.if(Sw.Type.has(Sw.Type.form(bk, z1), k), ds, k, z1, z2, Sw.Type.form(bk, Ev.Term.inst(z2, Bk.Term.Lab{k})), X, (g => enum(ds, live, bk, sub, z1, k, g)), form(ds, live, bk, sub, Ev.Term.inst(z2, Bk.Term.Lab{k})), h)
+    case Bk.Quan.Q1{}: arm.if(Fo.Type.has(Fo.Type.form(bk, z1), k), ds, k, z1, z2, Fo.Type.form(bk, Ev.Term.inst(z2, Bk.Term.Lab{k})), X, (g => enum(ds, live, bk, sub, z1, k, g)), form(ds, live, bk, sub, Ev.Term.inst(z2, Bk.Term.Lab{k})), h)
     case Bk.Quan.Q2{}: no_term(Arm<ds, Bk.Term.Sig{Bk.Quan.Q2{}, z1, z2}, k, X>, X, h)
 
-def arm(T: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +k: List<&2, Word(8n)>, -X: Bk.Term, h: {Sw.Type.arm(bk, T, k) == Some{X} : Maybe<Bk.Term>}) -> Arm<ds, T, k, X>:
-  Vt.term.at.f(9n, Maybe<Bk.Term>, T, u => Sw.Type.arm(bk, u, k), _ => None{}, u => m => @h0: {m == Some{X} : Maybe<Bk.Term>} -> Arm<ds, u, k, X>, u => h0 => no_term(Arm<ds, u, k, X>, X, h0), {==}, z0 => z1 => z2 => h0 => arm.sig(z0, z1, z2, ds, live, bk, sub, k, X, h0))(h)
+def arm(T: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +k: List<&2, Word(8n)>, -X: Bk.Term, h: {Fo.Type.arm(bk, T, k) == Some{X} : Maybe<Bk.Term>}) -> Arm<ds, T, k, X>:
+  Vt.term.at.f(9n, Maybe<Bk.Term>, T, u => Fo.Type.arm(bk, u, k), _ => None{}, u => m => @h0: {m == Some{X} : Maybe<Bk.Term>} -> Arm<ds, u, k, X>, u => h0 => no_term(Arm<ds, u, k, X>, X, h0), {==}, z0 => z1 => z2 => h0 => arm.sig(z0, z1, z2, ds, live, bk, sub, k, X, h0))(h)
 
 # the constructor k without fields
 def none.arm(-ds: List<&2, Bk.Def>, +T: Bk.Term, +k: List<&2, Word(8n)>, +X: Bk.Term, x: Arm<ds, T, k, X>, u: Enum<ds, X, Pg.Program.name.unit()>) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(k, Nil{}), T>:
   match x:
     case Arm{+A, +B, eT, a, c}: TD.TypedD.tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{Pg.Program.name.unit()}, A, B, lab_typed(ds, A, k, a), RW.at_conv(ds, Bk.Term.Lab{Pg.Program.name.unit()}, X, Ev.Term.inst(B, Bk.Term.Lab{k}), lab_typed(ds, X, Pg.Program.name.unit(), u), TD.ConvD.sym(ds, Ev.Term.inst(B, Bk.Term.Lab{k}), X, c)), {==}, eT}
 
-def none.at(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, e: {Sw.Type.arm(bk, T, k) == m : Maybe<Bk.Term>}, h: {Sw.Type.none(m) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(k, Nil{}), T>:
+def none.at(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, e: {Fo.Type.arm(bk, T, k) == m : Maybe<Bk.Term>}, h: {Fo.Type.none(m) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(k, Nil{}), T>:
   match m:
     case None{}: K.ff(TD.TypedD<ds, Nil{}, Pg.Program.ctor(k, Nil{}), T>, h)
     case Some{+X}: none.arm(ds, T, k, X, arm(T, ds, live, bk, sub, k, X, e), enum.of(X, ds, X, Pg.Program.name.unit(), TD.ConvD.refl(ds, X), h))
 
-def none(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, h: {Sw.Type.none(Sw.Type.arm(bk, T, k)) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(k, Nil{}), T>:
-  none.at(Sw.Type.arm(bk, T, k), ds, live, bk, sub, T, k, {==}, h)
+def none(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, h: {Fo.Type.none(Fo.Type.arm(bk, T, k)) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(k, Nil{}), T>:
+  none.at(Fo.Type.arm(bk, T, k), ds, live, bk, sub, T, k, {==}, h)
 
 # the constructor k with two fields, of the closed types F and G
 type Pair2<-ds: List<&2, Bk.Def>, -T: Bk.Term, -k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term> is Data:
@@ -262,44 +263,44 @@ type Pair2<-ds: List<&2, Bk.Def>, -T: Bk.Term, -k: List<&2, Word(8n)>, -F: Bk.Te
 type Snd<-ds: List<&2, Bk.Def>, -C: Bk.Term, -F0: Bk.Term, -F: Bk.Term, -G: Bk.Term> is Data:
   Snd{E: Bk.Term, eF: {F0 == F : Bk.Term}, cC: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}>, kF: {Th.Term.is_closed(F, 0n) == True{} : Bool}, kG: {Th.Term.is_closed(G, 0n) == True{} : Bool}, e: Enum<ds, E, Pg.Program.name.unit()>}
 
-def snd.if(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +C: Bk.Term, +F0: Bk.Term, +G0: Bk.Term, +E: Bk.Term, -F: Bk.Term, -G: Bk.Term, +eb: {Bool.and(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)), Sw.Type.has(Sw.Type.form(bk, E), Pg.Program.name.unit())) == b : Bool}, c: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G0, E}>, +h: {Sw.Type.two.if(b, F0, G0) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Snd<ds, C, F0, F, G>:
+def snd.if(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +C: Bk.Term, +F0: Bk.Term, +G0: Bk.Term, +E: Bk.Term, -F: Bk.Term, -G: Bk.Term, +eb: {Bool.and(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)), Fo.Type.has(Fo.Type.form(bk, E), Pg.Program.name.unit())) == b : Bool}, c: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G0, E}>, +h: {Fo.Type.two.if(b, F0, G0) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Snd<ds, C, F0, F, G>:
   match b:
-    case False{}: no_two(Snd<ds, C, F0, F, G>, Sw.Two{F, G}, h)
+    case False{}: no_two(Snd<ds, C, F0, F, G>, Fo.Two{F, G}, h)
     case True{}:
-      +kFG = {K.and.l(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)), Sw.Type.has(Sw.Type.form(bk, E), Pg.Program.name.unit()), eb) : {Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)) == True{} : Bool}}
-      %Equal.cong(Maybe<&2, Sw.Two>, Bk.Term, m => two_g(m), Some{Sw.Two{F0, G0}}, Some{Sw.Two{F, G}}, h) : Snd<ds, C, F0, F, _>
-      %Equal.cong(Maybe<&2, Sw.Two>, Bk.Term, m => two_f(m), Some{Sw.Two{F0, G0}}, Some{Sw.Two{F, G}}, h) : Snd<ds, C, F0, _, G0>
-      Snd{E, {==}, c, K.and.l(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n), kFG), K.and.r(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n), kFG), enum(ds, live, bk, sub, E, Pg.Program.name.unit(), K.and.r(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)), Sw.Type.has(Sw.Type.form(bk, E), Pg.Program.name.unit()), eb))}
+      +kFG = {K.and.l(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)), Fo.Type.has(Fo.Type.form(bk, E), Pg.Program.name.unit()), eb) : {Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)) == True{} : Bool}}
+      %Equal.cong(Maybe<&2, Fo.Two>, Bk.Term, m => two_g(m), Some{Fo.Two{F0, G0}}, Some{Fo.Two{F, G}}, h) : Snd<ds, C, F0, F, _>
+      %Equal.cong(Maybe<&2, Fo.Two>, Bk.Term, m => two_f(m), Some{Fo.Two{F0, G0}}, Some{Fo.Two{F, G}}, h) : Snd<ds, C, F0, _, G0>
+      Snd{E, {==}, c, K.and.l(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n), kFG), K.and.r(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n), kFG), enum(ds, live, bk, sub, E, Pg.Program.name.unit(), K.and.r(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(G0, 0n)), Fo.Type.has(Fo.Type.form(bk, E), Pg.Program.name.unit()), eb))}
 
-def snd.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +C: Bk.Term, +F0: Bk.Term, -F: Bk.Term, -G: Bk.Term, c: TD.ConvD<ds, C, Bk.Term.Sig{z0, z1, z2}>, h: {Sw.Type.two.snd(bk, F0, Bk.Term.Sig{z0, z1, z2}) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Snd<ds, C, F0, F, G>:
+def snd.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +C: Bk.Term, +F0: Bk.Term, -F: Bk.Term, -G: Bk.Term, c: TD.ConvD<ds, C, Bk.Term.Sig{z0, z1, z2}>, h: {Fo.Type.two.snd(bk, F0, Bk.Term.Sig{z0, z1, z2}) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Snd<ds, C, F0, F, G>:
   match z0:
-    case Bk.Quan.Q0{}: no_two(Snd<ds, C, F0, F, G>, Sw.Two{F, G}, h)
-    case Bk.Quan.Q1{}: snd.if(Bool.and(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(z1, 0n)), Sw.Type.has(Sw.Type.form(bk, z2), Pg.Program.name.unit())), ds, live, bk, sub, C, F0, z1, z2, F, G, {==}, c, h)
-    case Bk.Quan.Q2{}: no_two(Snd<ds, C, F0, F, G>, Sw.Two{F, G}, h)
+    case Bk.Quan.Q0{}: no_two(Snd<ds, C, F0, F, G>, Fo.Two{F, G}, h)
+    case Bk.Quan.Q1{}: snd.if(Bool.and(Bool.and(Th.Term.is_closed(F0, 0n), Th.Term.is_closed(z1, 0n)), Fo.Type.has(Fo.Type.form(bk, z2), Pg.Program.name.unit())), ds, live, bk, sub, C, F0, z1, z2, F, G, {==}, c, h)
+    case Bk.Quan.Q2{}: no_two(Snd<ds, C, F0, F, G>, Fo.Two{F, G}, h)
 
-def snd(C1: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +C: Bk.Term, +F0: Bk.Term, -F: Bk.Term, -G: Bk.Term, c: TD.ConvD<ds, C, C1>, h: {Sw.Type.two.snd(bk, F0, C1) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Snd<ds, C, F0, F, G>:
-  Vt.term.at.f(9n, Maybe<&2, Sw.Two>, C1, u => Sw.Type.two.snd(bk, F0, u), _ => None{}, u => m => @c0: TD.ConvD<ds, C, u> -> @h0: {m == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>} -> Snd<ds, C, F0, F, G>, _ => _ => h0 => no_two(Snd<ds, C, F0, F, G>, Sw.Two{F, G}, h0), {==}, z0 => z1 => z2 => c0 => h0 => snd.sig(z0, z1, z2, ds, live, bk, sub, C, F0, F, G, c0, h0))(c, h)
+def snd(C1: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +C: Bk.Term, +F0: Bk.Term, -F: Bk.Term, -G: Bk.Term, c: TD.ConvD<ds, C, C1>, h: {Fo.Type.two.snd(bk, F0, C1) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Snd<ds, C, F0, F, G>:
+  Vt.term.at.f(9n, Maybe<&2, Fo.Two>, C1, u => Fo.Type.two.snd(bk, F0, u), _ => None{}, u => m => @c0: TD.ConvD<ds, C, u> -> @h0: {m == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>} -> Snd<ds, C, F0, F, G>, _ => _ => h0 => no_two(Snd<ds, C, F0, F, G>, Fo.Two{F, G}, h0), {==}, z0 => z1 => z2 => c0 => h0 => snd.sig(z0, z1, z2, ds, live, bk, sub, C, F0, F, G, c0, h0))(c, h)
 
 def pair2.of(-ds: List<&2, Bk.Def>, -T: Bk.Term, -k: List<&2, Word(8n)>, +F0: Bk.Term, +C: Bk.Term, -F: Bk.Term, -G: Bk.Term, x: Arm<ds, T, k, Bk.Term.Sig{Bk.Quan.Q1{}, F0, C}>, y: Snd<ds, C, F0, F, G>) -> Pair2<ds, T, k, F, G>:
   match x y:
     case Arm{+A, +B, eT, a, c} Snd{+E, eF, cC, kF, kG, e}: Pair2{A, B, C, E, eT, a, (%eF : TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{k}), Bk.Term.Sig{Bk.Quan.Q1{}, _, C}>; c), cC, kF, kG, e}
 
-def pair2.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, e: {Sw.Type.arm(bk, T, k) == Some{Bk.Term.Sig{z0, z1, z2}} : Maybe<Bk.Term>}, h: {Sw.Type.two(bk, Some{Bk.Term.Sig{z0, z1, z2}}) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Pair2<ds, T, k, F, G>:
+def pair2.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, e: {Fo.Type.arm(bk, T, k) == Some{Bk.Term.Sig{z0, z1, z2}} : Maybe<Bk.Term>}, h: {Fo.Type.two(bk, Some{Bk.Term.Sig{z0, z1, z2}}) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Pair2<ds, T, k, F, G>:
   match z0:
-    case Bk.Quan.Q0{}: no_two(Pair2<ds, T, k, F, G>, Sw.Two{F, G}, h)
-    case Bk.Quan.Q1{}: pair2.of(ds, T, k, z1, z2, F, G, arm(T, ds, live, bk, sub, k, Bk.Term.Sig{Bk.Quan.Q1{}, z1, z2}, e), snd(Sw.Type.form(bk, z2), ds, live, bk, sub, z2, z1, F, G, form(ds, live, bk, sub, z2), h))
-    case Bk.Quan.Q2{}: no_two(Pair2<ds, T, k, F, G>, Sw.Two{F, G}, h)
+    case Bk.Quan.Q0{}: no_two(Pair2<ds, T, k, F, G>, Fo.Two{F, G}, h)
+    case Bk.Quan.Q1{}: pair2.of(ds, T, k, z1, z2, F, G, arm(T, ds, live, bk, sub, k, Bk.Term.Sig{Bk.Quan.Q1{}, z1, z2}, e), snd(Fo.Type.form(bk, z2), ds, live, bk, sub, z2, z1, F, G, form(ds, live, bk, sub, z2), h))
+    case Bk.Quan.Q2{}: no_two(Pair2<ds, T, k, F, G>, Fo.Two{F, G}, h)
 
-def pair2.at(X: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, e: {Sw.Type.arm(bk, T, k) == Some{X} : Maybe<Bk.Term>}, h: {Sw.Type.two(bk, Some{X}) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Pair2<ds, T, k, F, G>:
-  Vt.term.at.f(9n, Maybe<&2, Sw.Two>, X, u => Sw.Type.two(bk, Some{u}), _ => None{}, u => m => @e0: {Sw.Type.arm(bk, T, k) == Some{u} : Maybe<Bk.Term>} -> @h0: {m == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>} -> Pair2<ds, T, k, F, G>, _ => _ => h0 => no_two(Pair2<ds, T, k, F, G>, Sw.Two{F, G}, h0), {==}, z0 => z1 => z2 => e0 => h0 => pair2.sig(z0, z1, z2, ds, live, bk, sub, T, k, F, G, e0, h0))(e, h)
+def pair2.at(X: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, e: {Fo.Type.arm(bk, T, k) == Some{X} : Maybe<Bk.Term>}, h: {Fo.Type.two(bk, Some{X}) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Pair2<ds, T, k, F, G>:
+  Vt.term.at.f(9n, Maybe<&2, Fo.Two>, X, u => Fo.Type.two(bk, Some{u}), _ => None{}, u => m => @e0: {Fo.Type.arm(bk, T, k) == Some{u} : Maybe<Bk.Term>} -> @h0: {m == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>} -> Pair2<ds, T, k, F, G>, _ => _ => h0 => no_two(Pair2<ds, T, k, F, G>, Fo.Two{F, G}, h0), {==}, z0 => z1 => z2 => e0 => h0 => pair2.sig(z0, z1, z2, ds, live, bk, sub, T, k, F, G, e0, h0))(e, h)
 
-def pair2.m(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, e: {Sw.Type.arm(bk, T, k) == m : Maybe<Bk.Term>}, h: {Sw.Type.two(bk, m) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Pair2<ds, T, k, F, G>:
+def pair2.m(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, e: {Fo.Type.arm(bk, T, k) == m : Maybe<Bk.Term>}, h: {Fo.Type.two(bk, m) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Pair2<ds, T, k, F, G>:
   match m:
-    case None{}: no_two(Pair2<ds, T, k, F, G>, Sw.Two{F, G}, h)
+    case None{}: no_two(Pair2<ds, T, k, F, G>, Fo.Two{F, G}, h)
     case Some{+X}: pair2.at(X, ds, live, bk, sub, T, k, F, G, e, h)
 
-def pair2(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, h: {Sw.Type.two(bk, Sw.Type.arm(bk, T, k)) == Some{Sw.Two{F, G}} : Maybe<&2, Sw.Two>}) -> Pair2<ds, T, k, F, G>:
-  pair2.m(Sw.Type.arm(bk, T, k), ds, live, bk, sub, T, k, F, G, {==}, h)
+def pair2(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, -F: Bk.Term, -G: Bk.Term, h: {Fo.Type.two(bk, Fo.Type.arm(bk, T, k)) == Some{Fo.Two{F, G}} : Maybe<&2, Fo.Two>}) -> Pair2<ds, T, k, F, G>:
+  pair2.m(Fo.Type.arm(bk, T, k), ds, live, bk, sub, T, k, F, G, {==}, h)
 
 def unit_in(+ds: List<&2, Bk.Def>, +E: Bk.Term, +f: Bk.Term, +g: Bk.Term, x: Enum<ds, E, Pg.Program.name.unit()>) -> TD.TypedD<ds, Nil{}, Bk.Term.Lab{Pg.Program.name.unit()}, Ev.Term.inst(Ev.Term.subst(E, Con{f, Nil{}}, 1n), g)>:
   match x:
@@ -316,38 +317,38 @@ def two_typed(+ds: List<&2, Bk.Def>, +T: Bk.Term, +k: List<&2, Word(8n)>, +F: Bk
 # Bytes
 # -----
 
-def back_to(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, Sw.Type.form(bk, T)>) -> TD.TypedD<ds, Nil{}, t, T>:
-  RW.at_conv(ds, t, Sw.Type.form(bk, T), T, p, TD.ConvD.sym(ds, T, Sw.Type.form(bk, T), form(ds, live, bk, sub, T)))
+def back_to(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, Fo.Type.form(bk, T)>) -> TD.TypedD<ds, Nil{}, t, T>:
+  RW.at_conv(ds, t, Fo.Type.form(bk, T), T, p, TD.ConvD.sym(ds, T, Fo.Type.form(bk, T), form(ds, live, bk, sub, T)))
 
-def bit_typed(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, h: {Sw.Bit.is_type(bk, T) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.bit(b), T>:
+def bit_typed(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, h: {Fo.Bit.is_type(bk, T) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.bit(b), T>:
   match b:
-    case True{}: none(ds, live, bk, sub, T, Pg.Program.name.true(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, T, Pg.Program.name.true())), Sw.Type.none(Sw.Type.arm(bk, T, Pg.Program.name.false())), h))
-    case False{}: none(ds, live, bk, sub, T, Pg.Program.name.false(), K.and.r(Sw.Type.none(Sw.Type.arm(bk, T, Pg.Program.name.true())), Sw.Type.none(Sw.Type.arm(bk, T, Pg.Program.name.false())), h))
+    case True{}: none(ds, live, bk, sub, T, Pg.Program.name.true(), K.and.l(Fo.Type.none(Fo.Type.arm(bk, T, Pg.Program.name.true())), Fo.Type.none(Fo.Type.arm(bk, T, Pg.Program.name.false())), h))
+    case False{}: none(ds, live, bk, sub, T, Pg.Program.name.false(), K.and.r(Fo.Type.none(Fo.Type.arm(bk, T, Pg.Program.name.true())), Fo.Type.none(Fo.Type.arm(bk, T, Pg.Program.name.false())), h))
 
-def word_con(x: Maybe<&2, Sw.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +b: Bool, +w: Bk.Term, e: {Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())) == x : Maybe<&2, Sw.Two>}, h: {Sw.Word.bit(bk, x) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, w, Sw.Word.rest(bk, x)>) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.wcon(), Con{Pg.Program.bit(b), Con{w, Nil{}}}), T>:
+def word_con(x: Maybe<&2, Fo.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +b: Bool, +w: Bk.Term, e: {Fo.Type.two(bk, Fo.Type.arm(bk, T, Pg.Program.name.wcon())) == x : Maybe<&2, Fo.Two>}, h: {Fo.Word.bit(bk, x) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, w, Fo.Word.rest(bk, x)>) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.wcon(), Con{Pg.Program.bit(b), Con{w, Nil{}}}), T>:
   match x:
     case None{}: K.ff(TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.wcon(), Con{Pg.Program.bit(b), Con{w, Nil{}}}), T>, h)
-    case Some{Sw.Two{+F, +G}}: two_typed(ds, T, Pg.Program.name.wcon(), F, G, Pg.Program.bit(b), w, pair2(ds, live, bk, sub, T, Pg.Program.name.wcon(), F, G, e), back_to(ds, live, bk, sub, Pg.Program.bit(b), F, bit_typed(b, ds, live, bk, sub, Sw.Type.form(bk, F), h)), back_to(ds, live, bk, sub, w, G, p))
+    case Some{Fo.Two{+F, +G}}: two_typed(ds, T, Pg.Program.name.wcon(), F, G, Pg.Program.bit(b), w, pair2(ds, live, bk, sub, T, Pg.Program.name.wcon(), F, G, e), back_to(ds, live, bk, sub, Pg.Program.bit(b), F, bit_typed(b, ds, live, bk, sub, Fo.Type.form(bk, F), h)), back_to(ds, live, bk, sub, w, G, p))
 
-def word_typed(n: Nat, w: Word(n), +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +h: {Sw.Word.is_type(n, bk, T) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.word(n, w), T>:
+def word_typed(n: Nat, w: Word(n), +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +h: {Fo.Word.is_type(n, bk, T) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.word(n, w), T>:
   match n:
     case 0n: none(ds, live, bk, sub, T, Pg.Program.name.wnil(), h)
     case 1n++p:
       match w:
         case WCon{+b, +t}:
-          +x = {Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())) : Maybe<&2, Sw.Two>}
-          word_con(x, ds, live, bk, sub, T, b, Pg.Program.word(p, t), {==}, K.and.l(Sw.Word.bit(bk, x), Sw.Word.is_type(p, bk, Sw.Word.rest(bk, x)), h), word_typed(p, t, ds, live, bk, sub, Sw.Word.rest(bk, x), K.and.r(Sw.Word.bit(bk, x), Sw.Word.is_type(p, bk, Sw.Word.rest(bk, x)), h)))
+          +x = {Fo.Type.two(bk, Fo.Type.arm(bk, T, Pg.Program.name.wcon())) : Maybe<&2, Fo.Two>}
+          word_con(x, ds, live, bk, sub, T, b, Pg.Program.word(p, t), {==}, K.and.l(Fo.Word.bit(bk, x), Fo.Word.is_type(p, bk, Fo.Word.rest(bk, x)), h), word_typed(p, t, ds, live, bk, sub, Fo.Word.rest(bk, x), K.and.r(Fo.Word.bit(bk, x), Fo.Word.is_type(p, bk, Fo.Word.rest(bk, x)), h)))
 
-def bytes_con(x: Maybe<&2, Sw.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +w: Word(8n), +t: Bk.Term, e: {Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())) == x : Maybe<&2, Sw.Two>}, +h: {Sw.Bytes.con(bk, x, D) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, t, D>) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.con(), Con{Pg.Program.word(8n, w), Con{t, Nil{}}}), D>:
+def bytes_con(x: Maybe<&2, Fo.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +w: Word(8n), +t: Bk.Term, e: {Fo.Type.two(bk, Fo.Type.arm(bk, D, Pg.Program.name.con())) == x : Maybe<&2, Fo.Two>}, +h: {Fo.Bytes.con(bk, x, D) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, t, D>) -> TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.con(), Con{Pg.Program.word(8n, w), Con{t, Nil{}}}), D>:
   match x:
     case None{}: K.ff(TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.con(), Con{Pg.Program.word(8n, w), Con{t, Nil{}}}), D>, h)
-    case Some{Sw.Two{+F, +G}}: two_typed(ds, D, Pg.Program.name.con(), F, G, Pg.Program.word(8n, w), t, pair2(ds, live, bk, sub, D, Pg.Program.name.con(), F, G, e), back_to(ds, live, bk, sub, Pg.Program.word(8n, w), F, word_typed(8n, w, ds, live, bk, sub, Sw.Type.form(bk, F), K.and.l(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Term.is_eq(Sw.Type.form(bk, G), D), h))), back_to(ds, live, bk, sub, t, G, (%Equal.sym(Bk.Term, Sw.Type.form(bk, G), D, ST.term.eq(Sw.Type.form(bk, G), D, K.and.r(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Term.is_eq(Sw.Type.form(bk, G), D), h))) : TD.TypedD<ds, Nil{}, t, _>; p)))
+    case Some{Fo.Two{+F, +G}}: two_typed(ds, D, Pg.Program.name.con(), F, G, Pg.Program.word(8n, w), t, pair2(ds, live, bk, sub, D, Pg.Program.name.con(), F, G, e), back_to(ds, live, bk, sub, Pg.Program.word(8n, w), F, word_typed(8n, w, ds, live, bk, sub, Fo.Type.form(bk, F), K.and.l(Fo.Word.is_type(8n, bk, Fo.Type.form(bk, F)), Sw.Term.is_eq(Fo.Type.form(bk, G), D), h))), back_to(ds, live, bk, sub, t, G, (%Equal.sym(Bk.Term, Fo.Type.form(bk, G), D, ST.term.eq(Fo.Type.form(bk, G), D, K.and.r(Fo.Word.is_type(8n, bk, Fo.Type.form(bk, F)), Sw.Term.is_eq(Fo.Type.form(bk, G), D), h))) : TD.TypedD<ds, Nil{}, t, _>; p)))
 
 # the bytes i are typed at a type that passes the test
-def bytes_typed(i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +h: {Sw.Bytes.is_type(bk, D) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.bytes(i), D>:
+def bytes_typed(i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +h: {Fo.Bytes.is_type(bk, D) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.bytes(i), D>:
   match i:
-    case Nil{}: none(ds, live, bk, sub, D, Pg.Program.name.nil(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), h))
-    case Con{+w, +rest}: bytes_con(Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), ds, live, bk, sub, D, w, Pg.Program.bytes(rest), {==}, K.and.r(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), h), bytes_typed(rest, ds, live, bk, sub, D, h))
+    case Nil{}: none(ds, live, bk, sub, D, Pg.Program.name.nil(), K.and.l(Fo.Type.none(Fo.Type.arm(bk, D, Pg.Program.name.nil())), Fo.Bytes.con(bk, Fo.Type.two(bk, Fo.Type.arm(bk, D, Pg.Program.name.con())), D), h))
+    case Con{+w, +rest}: bytes_con(Fo.Type.two(bk, Fo.Type.arm(bk, D, Pg.Program.name.con())), ds, live, bk, sub, D, w, Pg.Program.bytes(rest), {==}, K.and.r(Fo.Type.none(Fo.Type.arm(bk, D, Pg.Program.name.nil())), Fo.Bytes.con(bk, Fo.Type.two(bk, Fo.Type.arm(bk, D, Pg.Program.name.con())), D), h), bytes_typed(rest, ds, live, bk, sub, D, h))
 
 # Turns
 # -----
@@ -356,40 +357,40 @@ def bytes_typed(i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is
 def Nexts(-ds: List<&2, Bk.Def>, -T1: Bk.Term, -r: List<&2, Word(8n)>, -T: Bk.Term) -> Data:
   Sigma<&2, &2, Bk.Term, U => Sigma<&2, &2, Sw.Turn<ds, T1, r, U>, _ => TD.ConvD<ds, U, T>>>
 
-def turn.all(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +F: Bk.Term, +G: Bk.Term, +p: Bk.Quan, +X: Bk.Term, +U: Bk.Term, cG: TD.ConvD<ds, G, Bk.Term.All{p, X, U}>, x: Pair2<ds, T, Ss.Session.name.do(), F, G>, +h: {Bool.and(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)), Sw.Term.is_eq(Sw.Type.form(bk, U), T)) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+def turn.all(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +F: Bk.Term, +G: Bk.Term, +p: Bk.Quan, +X: Bk.Term, +U: Bk.Term, cG: TD.ConvD<ds, G, Bk.Term.All{p, X, U}>, x: Pair2<ds, T, Ss.Session.name.do(), F, G>, +h: {Bool.and(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Fo.Type.form(bk, X), D)), Sw.Term.is_eq(Fo.Type.form(bk, U), T)) == True{} : Bool}) -> Nexts(ds, T1, r, T):
   match x:
     case Pair2{+A, +B, +C, +E, +eT, a, cB, cC, kF, kG, e}:
-      +h1 = {K.and.l(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)), Sw.Term.is_eq(Sw.Type.form(bk, U), T), h) : {Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)) == True{} : Bool}}
-      +h2 = {K.and.l(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D), h1) : {Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)) == True{} : Bool}}
+      +h1 = {K.and.l(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Fo.Type.form(bk, X), D)), Sw.Term.is_eq(Fo.Type.form(bk, U), T), h) : {Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Fo.Type.form(bk, X), D)) == True{} : Bool}}
+      +h2 = {K.and.l(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Fo.Type.form(bk, X), D), h1) : {Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)) == True{} : Bool}}
       +h3 = {K.and.l(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n), h2) : {Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)) == True{} : Bool}}
-      +eD = {ST.term.eq(Sw.Type.form(bk, X), D, K.and.r(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D), h1)) : {Sw.Type.form(bk, X) == D : Bk.Term}}
-      +eU = {ST.term.eq(Sw.Type.form(bk, U), T, K.and.r(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)), Sw.Term.is_eq(Sw.Type.form(bk, U), T), h)) : {Sw.Type.form(bk, U) == T : Bk.Term}}
-      (U, (Sw.Turn.asks{A, B, F, C, p, X, E, (%eT : TD.ConvD<ds, T1, _>; c), cB, RC.conv(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E}, cC, TD.ConvD.of(ds, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E}, MC.conv_sig(ds, Bk.Quan.Q1{}, G, E, Bk.Term.All{p, X, U}, E, TD.ConvD.th(ds, G, Bk.Term.All{p, X, U}, cG), P.conv_refl(ds, E)))), K.and.l(Ev.Quan.live(p), Th.Term.is_closed(X, 0n), h3), K.and.r(Ev.Quan.live(p), Th.Term.is_closed(X, 0n), h3), K.and.r(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n), h2), back_to(ds, live, bk, sub, Pg.Program.bytes(r), X, (%Equal.sym(Bk.Term, Sw.Type.form(bk, X), D, eD) : TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), _>; pr))}, (%eU : TD.ConvD<ds, U, _>; form(ds, live, bk, sub, U))))
+      +eD = {ST.term.eq(Fo.Type.form(bk, X), D, K.and.r(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Fo.Type.form(bk, X), D), h1)) : {Fo.Type.form(bk, X) == D : Bk.Term}}
+      +eU = {ST.term.eq(Fo.Type.form(bk, U), T, K.and.r(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Fo.Type.form(bk, X), D)), Sw.Term.is_eq(Fo.Type.form(bk, U), T), h)) : {Fo.Type.form(bk, U) == T : Bk.Term}}
+      (U, (Sw.Turn.asks{A, B, F, C, p, X, E, (%eT : TD.ConvD<ds, T1, _>; c), cB, RC.conv(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E}, cC, TD.ConvD.of(ds, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E}, MC.conv_sig(ds, Bk.Quan.Q1{}, G, E, Bk.Term.All{p, X, U}, E, TD.ConvD.th(ds, G, Bk.Term.All{p, X, U}, cG), P.conv_refl(ds, E)))), K.and.l(Ev.Quan.live(p), Th.Term.is_closed(X, 0n), h3), K.and.r(Ev.Quan.live(p), Th.Term.is_closed(X, 0n), h3), K.and.r(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n), h2), back_to(ds, live, bk, sub, Pg.Program.bytes(r), X, (%Equal.sym(Bk.Term, Fo.Type.form(bk, X), D, eD) : TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), _>; pr))}, (%eU : TD.ConvD<ds, U, _>; form(ds, live, bk, sub, U))))
 
-def turn.next(K1: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +F: Bk.Term, +G: Bk.Term, cG: TD.ConvD<ds, G, K1>, x: Pair2<ds, T, Ss.Session.name.do(), F, G>, h: {Sw.Turn.next(bk, D, T, K1) == True{} : Bool}) -> Nexts(ds, T1, r, T):
-  Vt.term.at.f(6n, Bool, K1, u => Sw.Turn.next(bk, D, T, u), _ => False{}, u => b => @cG0: TD.ConvD<ds, G, u> -> @h0: {b == True{} : Bool} -> Nexts(ds, T1, r, T), _ => _ => h0 => K.ff(Nexts(ds, T1, r, T), h0), {==}, z0 => z1 => z2 => cG0 => h0 => turn.all(ds, live, bk, sub, D, T, T1, c, r, pr, F, G, z0, z1, z2, cG0, x, h0))(cG, h)
+def turn.next(K1: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +F: Bk.Term, +G: Bk.Term, cG: TD.ConvD<ds, G, K1>, x: Pair2<ds, T, Ss.Session.name.do(), F, G>, h: {Fo.Turn.next(bk, D, T, K1) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+  Vt.term.at.f(6n, Bool, K1, u => Fo.Turn.next(bk, D, T, u), _ => False{}, u => b => @cG0: TD.ConvD<ds, G, u> -> @h0: {b == True{} : Bool} -> Nexts(ds, T1, r, T), _ => _ => h0 => K.ff(Nexts(ds, T1, r, T), h0), {==}, z0 => z1 => z2 => cG0 => h0 => turn.all(ds, live, bk, sub, D, T, T1, c, r, pr, F, G, z0, z1, z2, cG0, x, h0))(cG, h)
 
-def turn.do(x: Maybe<&2, Sw.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, e: {Sw.Type.two(bk, Sw.Type.arm(bk, T, Ss.Session.name.do())) == x : Maybe<&2, Sw.Two>}, h: {Sw.Turn.do(bk, D, T, x) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+def turn.do(x: Maybe<&2, Fo.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, e: {Fo.Type.two(bk, Fo.Type.arm(bk, T, Ss.Session.name.do())) == x : Maybe<&2, Fo.Two>}, h: {Fo.Turn.do(bk, D, T, x) == True{} : Bool}) -> Nexts(ds, T1, r, T):
   match x:
     case None{}: K.ff(Nexts(ds, T1, r, T), h)
-    case Some{Sw.Two{+F, +G}}: turn.next(Sw.Type.form(bk, G), ds, live, bk, sub, D, T, T1, c, r, pr, F, G, form(ds, live, bk, sub, G), pair2(ds, live, bk, sub, T, Ss.Session.name.do(), F, G, e), h)
+    case Some{Fo.Two{+F, +G}}: turn.next(Fo.Type.form(bk, G), ds, live, bk, sub, D, T, T1, c, r, pr, F, G, form(ds, live, bk, sub, G), pair2(ds, live, bk, sub, T, Ss.Session.name.do(), F, G, e), h)
 
-def turn.if(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +ks: List<&2, List<&2, Word(8n)>>, +A: Bk.Term, +B: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cA: TD.ConvD<ds, A, Bk.Term.Enu{ks}>, eb: {Th.Names.has(ks, Ss.Session.name.do()) == b : Bool}, h: {Sw.Turn.if(b, bk, D, T) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+def turn.if(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +ks: List<&2, List<&2, Word(8n)>>, +A: Bk.Term, +B: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cA: TD.ConvD<ds, A, Bk.Term.Enu{ks}>, eb: {Th.Names.has(ks, Ss.Session.name.do()) == b : Bool}, h: {Fo.Turn.if(b, bk, D, T) == True{} : Bool}) -> Nexts(ds, T1, r, T):
   match b:
-    case True{}: turn.do(Sw.Type.two(bk, Sw.Type.arm(bk, T, Ss.Session.name.do())), ds, live, bk, sub, D, T, T1, c, r, pr, {==}, h)
+    case True{}: turn.do(Fo.Type.two(bk, Fo.Type.arm(bk, T, Ss.Session.name.do())), ds, live, bk, sub, D, T, T1, c, r, pr, {==}, h)
     case False{}: (T, (Sw.Turn.halts{ks, B, RC.conv(ds, T1, T, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.Enu{ks}, B}, c, (%Equal.sym(Bk.Term, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT) : TD.ConvD<ds, _, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.Enu{ks}, B}>; TD.ConvD.of(ds, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.Enu{ks}, B}, MC.conv_sig(ds, Bk.Quan.Q1{}, A, B, Bk.Term.Enu{ks}, B, TD.ConvD.th(ds, A, Bk.Term.Enu{ks}, cA), P.conv_refl(ds, B))))), eb}, TD.ConvD.refl(ds, T)))
 
-def turn.of(E: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +A: Bk.Term, +B: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cA: TD.ConvD<ds, A, E>, h: {Sw.Turn.of(E, bk, D, T) == True{} : Bool}) -> Nexts(ds, T1, r, T):
-  Vt.term.at.f(12n, Bool, E, u => Sw.Turn.of(u, bk, D, T), _ => False{}, u => b => @cA0: TD.ConvD<ds, A, u> -> @h0: {b == True{} : Bool} -> Nexts(ds, T1, r, T), _ => _ => h0 => K.ff(Nexts(ds, T1, r, T), h0), {==}, z0 => cA0 => h0 => turn.if(Th.Names.has(z0, Ss.Session.name.do()), ds, live, bk, sub, D, T, T1, c, r, pr, z0, A, B, eT, cA0, {==}, h0))(cA, h)
+def turn.of(E: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +A: Bk.Term, +B: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cA: TD.ConvD<ds, A, E>, h: {Fo.Turn.of(E, bk, D, T) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+  Vt.term.at.f(12n, Bool, E, u => Fo.Turn.of(u, bk, D, T), _ => False{}, u => b => @cA0: TD.ConvD<ds, A, u> -> @h0: {b == True{} : Bool} -> Nexts(ds, T1, r, T), _ => _ => h0 => K.ff(Nexts(ds, T1, r, T), h0), {==}, z0 => cA0 => h0 => turn.if(Th.Names.has(z0, Ss.Session.name.do()), ds, live, bk, sub, D, T, T1, c, r, pr, z0, A, B, eT, cA0, {==}, h0))(cA, h)
 
-def turn.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, Bk.Term.Sig{z0, z1, z2}>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, h: {Sw.Turn.is_type(bk, D, Bk.Term.Sig{z0, z1, z2}) == True{} : Bool}) -> Nexts(ds, T1, r, Bk.Term.Sig{z0, z1, z2}):
+def turn.sig(z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, Bk.Term.Sig{z0, z1, z2}>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, h: {Fo.Turn.is_type(bk, D, Bk.Term.Sig{z0, z1, z2}) == True{} : Bool}) -> Nexts(ds, T1, r, Bk.Term.Sig{z0, z1, z2}):
   match z0:
     case Bk.Quan.Q0{}: K.ff(Nexts(ds, T1, r, Bk.Term.Sig{Bk.Quan.Q0{}, z1, z2}), h)
-    case Bk.Quan.Q1{}: turn.of(Sw.Type.form(bk, z1), ds, live, bk, sub, D, Bk.Term.Sig{Bk.Quan.Q1{}, z1, z2}, T1, c, r, pr, z1, z2, {==}, form(ds, live, bk, sub, z1), h)
+    case Bk.Quan.Q1{}: turn.of(Fo.Type.form(bk, z1), ds, live, bk, sub, D, Bk.Term.Sig{Bk.Quan.Q1{}, z1, z2}, T1, c, r, pr, z1, z2, {==}, form(ds, live, bk, sub, z1), h)
     case Bk.Quan.Q2{}: K.ff(Nexts(ds, T1, r, Bk.Term.Sig{Bk.Quan.Q2{}, z1, z2}), h)
 
-def turn(T: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, h: {Sw.Turn.is_type(bk, D, T) == True{} : Bool}) -> Nexts(ds, T1, r, T):
-  Vt.term.at.f(9n, Bool, T, u => Sw.Turn.is_type(bk, D, u), _ => False{}, u => b => @+c0: TD.ConvD<ds, T1, u> -> @h0: {b == True{} : Bool} -> Nexts(ds, T1, r, u), u => _ => h0 => K.ff(Nexts(ds, T1, r, u), h0), {==}, z0 => z1 => z2 => c0 => h0 => turn.sig(z0, z1, z2, ds, live, bk, sub, D, T1, c0, r, pr, h0))(c, h)
+def turn(T: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, h: {Fo.Turn.is_type(bk, D, T) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+  Vt.term.at.f(9n, Bool, T, u => Fo.Turn.is_type(bk, D, u), _ => False{}, u => b => @+c0: TD.ConvD<ds, T1, u> -> @h0: {b == True{} : Bool} -> Nexts(ds, T1, r, u), u => _ => h0 => K.ff(Nexts(ds, T1, r, u), h0), {==}, z0 => z1 => z2 => c0 => h0 => turn.sig(z0, z1, z2, ds, live, bk, sub, D, T1, c0, r, pr, h0))(c, h)
 
 def turns.con(-ds: List<&2, Bk.Def>, -r: List<&2, Word(8n)>, -rest: List<&2, List<&2, Word(8n)>>, -T1: Bk.Term, -T: Bk.Term, x: Nexts(ds, T1, r, T), f: @+U: Bk.Term -> @+cU: TD.ConvD<ds, U, T> -> Sw.Turns.Typed(ds, rest, U)) -> Sw.Turns.Typed(ds, Con{r, rest}, T1):
   match x:
@@ -398,7 +399,7 @@ def turns.con(-ds: List<&2, Bk.Def>, -r: List<&2, Word(8n)>, -rest: List<&2, Lis
         case (t, +cU): (U, (t, f(U, cU)))
 
 # the turns on each list of answers
-def turns(as: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +hD: {Sw.Bytes.is_type(bk, D) == True{} : Bool}, +hT: {Sw.Turn.is_type(bk, D, T) == True{} : Bool}) -> Sw.Turns.Typed(ds, as, T1):
+def turns(as: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +hD: {Fo.Bytes.is_type(bk, D) == True{} : Bool}, +hT: {Fo.Turn.is_type(bk, D, T) == True{} : Bool}) -> Sw.Turns.Typed(ds, as, T1):
   match as:
     case Nil{}: Unit{}
     case Con{+r, +rest}: turns.con(ds, r, rest, T1, T, turn(T, ds, live, bk, sub, D, T1, c, r, bytes_typed(r, ds, live, bk, sub, D, hD), hT), (U => cU => turns(rest, ds, live, bk, sub, D, T, U, cU, hD, hT)))
@@ -424,28 +425,28 @@ def start_live(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, h: {A.Book.has(ds,
 def Fits(-ds: List<&2, Bk.Def>) -> Type:
   Sigma<Bk.Quan, q => Sigma<Bk.Term, T => Sw.Fit<ds, q, T>>>
 
-def fits.all(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +n: List<&2, Word(8n)>, +M: Bk.Term, +v: Bk.Term, +o: Bool, +e: {Ev.Book.get(ds, Pg.Program.name.main()) == Some{Bk.Def{n, M, v, o}} : Maybe<Bk.Def>}, +kM: {Th.Term.is_closed(M, 0n) == True{} : Bool}, +q: Bk.Quan, +D: Bk.Term, +T: Bk.Term, +cM: TD.ConvD<ds, M, Bk.Term.All{q, D, T}>, +h: {Bool.and(Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, D))), Sw.Turn.is_type(bk, Sw.Type.form(bk, D), Sw.Type.form(bk, T))) == True{} : Bool}) -> Fits(ds):
-  +h1 = {K.and.l(Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, D))), Sw.Turn.is_type(bk, Sw.Type.form(bk, D), Sw.Type.form(bk, T)), h) : {Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, D))) == True{} : Bool}}
-  +h2 = {K.and.l(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, D)), h1) : {Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)) == True{} : Bool}}
-  +hD = {K.and.r(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, D)), h1) : {Sw.Bytes.is_type(bk, Sw.Type.form(bk, D)) == True{} : Bool}}
-  +hT = {K.and.r(Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, D))), Sw.Turn.is_type(bk, Sw.Type.form(bk, D), Sw.Type.form(bk, T)), h) : {Sw.Turn.is_type(bk, Sw.Type.form(bk, D), Sw.Type.form(bk, T)) == True{} : Bool}}
+def fits.all(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +n: List<&2, Word(8n)>, +M: Bk.Term, +v: Bk.Term, +o: Bool, +e: {Ev.Book.get(ds, Pg.Program.name.main()) == Some{Bk.Def{n, M, v, o}} : Maybe<Bk.Def>}, +kM: {Th.Term.is_closed(M, 0n) == True{} : Bool}, +q: Bk.Quan, +D: Bk.Term, +T: Bk.Term, +cM: TD.ConvD<ds, M, Bk.Term.All{q, D, T}>, +h: {Bool.and(Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, D))), Fo.Turn.is_type(bk, Fo.Type.form(bk, D), Fo.Type.form(bk, T))) == True{} : Bool}) -> Fits(ds):
+  +h1 = {K.and.l(Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, D))), Fo.Turn.is_type(bk, Fo.Type.form(bk, D), Fo.Type.form(bk, T)), h) : {Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, D))) == True{} : Bool}}
+  +h2 = {K.and.l(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, D)), h1) : {Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)) == True{} : Bool}}
+  +hD = {K.and.r(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, D)), h1) : {Fo.Bytes.is_type(bk, Fo.Type.form(bk, D)) == True{} : Bool}}
+  +hT = {K.and.r(Bool.and(Bool.and(Ev.Quan.live(q), Th.Term.is_closed(T, 0n)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, D))), Fo.Turn.is_type(bk, Fo.Type.form(bk, D), Fo.Type.form(bk, T)), h) : {Fo.Turn.is_type(bk, Fo.Type.form(bk, D), Fo.Type.form(bk, T)) == True{} : Bool}}
   +kT = {K.and.r(Ev.Quan.live(q), Th.Term.is_closed(T, 0n), h2) : {Th.Term.is_closed(T, 0n) == True{} : Bool}}
-  (q, (T, Sw.Fit{K.and.l(Ev.Quan.live(q), Th.Term.is_closed(T, 0n), h2), (+i => TD.TypedD.app{q, Bk.Term.Ref{Pg.Program.name.main()}, Pg.Program.bytes(i), D, T, RW.at_conv(ds, Bk.Term.Ref{Pg.Program.name.main()}, M, Bk.Term.All{q, D, T}, TD.TypedD.ref{Pg.Program.name.main(), n, M, v, o, e, kM, {==}, {==}}, cM), back_to(ds, live, bk, sub, Pg.Program.bytes(i), D, bytes_typed(i, ds, live, bk, sub, Sw.Type.form(bk, D), hD)), {==}, MS.closed_any(T, Con{Pg.Program.bytes(i), Nil{}}, 0n, kT)}), (+as => turns(as, ds, live, bk, sub, Sw.Type.form(bk, D), Sw.Type.form(bk, T), T, form(ds, live, bk, sub, T), hD, hT)), (+i => start_live(ds, i, got_has(ds, Pg.Program.name.main(), Bk.Def{n, M, v, o}, e)))}))
+  (q, (T, Sw.Fit{K.and.l(Ev.Quan.live(q), Th.Term.is_closed(T, 0n), h2), (+i => TD.TypedD.app{q, Bk.Term.Ref{Pg.Program.name.main()}, Pg.Program.bytes(i), D, T, RW.at_conv(ds, Bk.Term.Ref{Pg.Program.name.main()}, M, Bk.Term.All{q, D, T}, TD.TypedD.ref{Pg.Program.name.main(), n, M, v, o, e, kM, {==}, {==}}, cM), back_to(ds, live, bk, sub, Pg.Program.bytes(i), D, bytes_typed(i, ds, live, bk, sub, Fo.Type.form(bk, D), hD)), {==}, MS.closed_any(T, Con{Pg.Program.bytes(i), Nil{}}, 0n, kT)}), (+as => turns(as, ds, live, bk, sub, Fo.Type.form(bk, D), Fo.Type.form(bk, T), T, form(ds, live, bk, sub, T), hD, hT)), (+i => start_live(ds, i, got_has(ds, Pg.Program.name.main(), Bk.Def{n, M, v, o}, e)))}))
 
-def fits.type(M1: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +n: List<&2, Word(8n)>, +M: Bk.Term, +v: Bk.Term, +o: Bool, +e: {Ev.Book.get(ds, Pg.Program.name.main()) == Some{Bk.Def{n, M, v, o}} : Maybe<Bk.Def>}, +kM: {Th.Term.is_closed(M, 0n) == True{} : Bool}, +cM: TD.ConvD<ds, M, M1>, +h: {Sw.Main.fits.type(bk, M1) == True{} : Bool}) -> Fits(ds):
-  Vt.term.at.f(6n, Bool, M1, u => Sw.Main.fits.type(bk, u), _ => False{}, u => b => @+cM0: TD.ConvD<ds, M, u> -> @+h0: {b == True{} : Bool} -> Fits(ds), _ => _ => h0 => K.ff(Fits(ds), h0), {==}, z0 => z1 => z2 => cM0 => h0 => fits.all(ds, live, bk, sub, n, M, v, o, e, kM, z0, z1, z2, cM0, h0))(cM, h)
+def fits.type(M1: Bk.Term, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +n: List<&2, Word(8n)>, +M: Bk.Term, +v: Bk.Term, +o: Bool, +e: {Ev.Book.get(ds, Pg.Program.name.main()) == Some{Bk.Def{n, M, v, o}} : Maybe<Bk.Def>}, +kM: {Th.Term.is_closed(M, 0n) == True{} : Bool}, +cM: TD.ConvD<ds, M, M1>, +h: {Fo.Main.fits.type(bk, M1) == True{} : Bool}) -> Fits(ds):
+  Vt.term.at.f(6n, Bool, M1, u => Fo.Main.fits.type(bk, u), _ => False{}, u => b => @+cM0: TD.ConvD<ds, M, u> -> @+h0: {b == True{} : Bool} -> Fits(ds), _ => _ => h0 => K.ff(Fits(ds), h0), {==}, z0 => z1 => z2 => cM0 => h0 => fits.all(ds, live, bk, sub, n, M, v, o, e, kM, z0, z1, z2, cM0, h0))(cM, h)
 
 def type_closed(-ds: List<&2, Bk.Def>, +M: Bk.Term, -v: Bk.Term, x: RT.Both<ds, M, v>) -> {Th.Term.is_closed(M, 0n) == True{} : Bool}:
   match x:
     case RT.Both{pT, _}: RW.shut(ds, Nil{}, M, Th.Term.T1(), pT, M, {==}, Nil{}, {==}, Th.Term.T1(), {==})
 
-def fits.def(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +e: {Ev.Book.get(ds, Pg.Program.name.main()) == m : Maybe<Bk.Def>}, h: {Sw.Main.fits.def(ds, m) == True{} : Bool}) -> Fits(ds):
+def fits.def(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +e: {Ev.Book.get(ds, Pg.Program.name.main()) == m : Maybe<Bk.Def>}, h: {Fo.Main.fits.def(ds, m) == True{} : Bool}) -> Fits(ds):
   match m:
     case None{}: K.ff(Fits(ds), h)
     case Some{Bk.Def{+n, +M, +v, +o}}:
-      +bk = {Sw.Book.reach(256n, Sw.Term.refs(M, Nil{}), ds, Nil{}) : List<&2, Bk.Def>}
-      +sub = {sub_reach(256n, Sw.Term.refs(M, Nil{}), ds, Nil{}, Unit{}) : Sub(bk, ds)}
-      fits.type(Sw.Type.form(bk, M), ds, live, bk, sub, n, M, v, o, e, type_closed(ds, M, v, RT.looked(ds, ds, typed, Pg.Program.name.main(), Bk.Def{n, M, v, o}, e)), form(ds, live, bk, sub, M), h)
+      +bk = {Fo.Book.reach(256n, Fo.Term.refs(M, Nil{}), ds, Nil{}) : List<&2, Bk.Def>}
+      +sub = {sub_reach(256n, Fo.Term.refs(M, Nil{}), ds, Nil{}, Unit{}) : Sub(bk, ds)}
+      fits.type(Fo.Type.form(bk, M), ds, live, bk, sub, n, M, v, o, e, type_closed(ds, M, v, RT.looked(ds, ds, typed, Pg.Program.name.main(), Bk.Def{n, M, v, o}, e)), form(ds, live, bk, sub, M), h)
 
 # Claim.fits
 def fits() -> Sw.Claim.fits():
@@ -459,7 +460,7 @@ def there_has(-rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, -v: Bk.Term, x: SV.
   match x:
     case SV.There{+n, +T, +v2, +o, e, _}: got_has(es, Pg.Program.name.main(), Bk.Def{n, T, v2, o}, e)
 
-def main_has(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, defs: Sw.Defs.Swapped(rs, es, ds), e: {Ev.Book.get(ds, Pg.Program.name.main()) == m : Maybe<Bk.Def>}, h: {Sw.Main.fits.def(ds, m) == True{} : Bool}) -> {A.Book.has(es, Pg.Program.name.main()) == True{} : Bool}:
+def main_has(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, defs: Sw.Defs.Swapped(rs, es, ds), e: {Ev.Book.get(ds, Pg.Program.name.main()) == m : Maybe<Bk.Def>}, h: {Fo.Main.fits.def(ds, m) == True{} : Bool}) -> {A.Book.has(es, Pg.Program.name.main()) == True{} : Bool}:
   match m:
     case None{}: K.ff({A.Book.has(es, Pg.Program.name.main()) == True{} : Bool}, h)
     case Some{Bk.Def{+n, +M, +v, +o}}: there_has(rs, es, v, SV.there(rs, es, ds, defs, Pg.Program.name.main(), n, M, v, o, e))
@@ -475,7 +476,7 @@ def same.of(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>
               +l = {live1(i) : {Cl.Term.is_live(ds, Pg.Program.start(i)) == True{} : Bool}}
               ((+o => SG.same_program()(ds, rs, es, book, q, lives, i, T, p, l, live2, o)), (+as => +tr => SE.same_session()(ds, rs, es, book, q, lives, i, as, T, p, turns1(as), l, live2, tr)))
 
-def same.book(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, bk: Sw.Swapped<ds, rs, es>, +book: Sw.Swapped<ds, rs, es>, +i: List<&2, Word(8n)>, +h: {Sw.Main.fits(ds) == True{} : Bool}) -> Sigma<(@+o: List<&2, Word(8n)> -> Sw.Iff(Sw.Gives(ds, i, o), Sw.Gives(es, i, o))), _ => (@+as: List<&2, List<&2, Word(8n)>> -> @+tr: Ss.Session.Trace -> Sw.Iff(Sw.Traces(ds, i, as, tr), Sw.Traces(es, i, as, tr)))>:
+def same.book(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, bk: Sw.Swapped<ds, rs, es>, +book: Sw.Swapped<ds, rs, es>, +i: List<&2, Word(8n)>, +h: {Fo.Main.fits(ds) == True{} : Bool}) -> Sigma<(@+o: List<&2, Word(8n)> -> Sw.Iff(Sw.Gives(ds, i, o), Sw.Gives(es, i, o))), _ => (@+as: List<&2, List<&2, Word(8n)>> -> @+tr: Ss.Session.Trace -> Sw.Iff(Sw.Traces(ds, i, as, tr), Sw.Traces(es, i, as, tr)))>:
   match bk:
     case Sw.Swapped{+typed, +live, _, _, defs, _, _}: same.of(ds, rs, es, book, i, start_live(es, i, main_has(Ev.Book.get(ds, Pg.Program.name.main()), ds, rs, es, defs, {==}, h)), fits()(ds, typed, live, h))
 

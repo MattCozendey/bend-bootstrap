@@ -4,6 +4,7 @@ import ../../../../Eval/impl.bend as El
 import ../../../../Program/impl.bend as Pg
 import ../../../../Session/impl.bend as Ss
 import ../../../../Theory/swaps.bend as Sw
+import ../../../../Theory/form.bend as Fo
 import ../../../../Theory/proofs/swap_session.bend as SE
 import ../../../../Compiler/Facts/proofs/used_run.bend as R
 import ../../../../Compiler/Facts/proofs/used_names.bend as N
@@ -299,7 +300,7 @@ def Swapped.of(+js: Names(), +r: Sw.Rule, +more: List<&2, Sw.Rule>, +es: List<&2
 # what the gate gives: es agrees with ds, es swapped gives what es gives, and main of es fits
 type Gate.Is<-ds: List<&2, Bk.Def>, -r: Sw.Rule, -more: List<&2, Sw.Rule>> is Type:
   Gate.Is{js: Names(), es: List<&2, Bk.Def>, ls: Fx.Links, pin: Pinned<ds, es, js>,
-    book: Sw.Swapped<es, Con{r, more}, Swapped.of(js, r, more, es)>, fits: {Sw.Main.fits(es) == True{} : Bool},
+    book: Sw.Swapped<es, Con{r, more}, Swapped.of(js, r, more, es)>, fits: {Fo.Main.fits(es) == True{} : Bool},
     ej: {Fx.Trie.laws(Fx.Defs.of(ds)) == js : Names()}, eq: {Fx.Laws.book(Fx.Defs.of(ds), js) == Some{Fx.Question{es, ls}} : Maybe<&2, Fx.Question>},
     er: {F.Rules.of(es, js) == Con{r, more} : List<&2, Sw.Rule>}}
 
@@ -309,7 +310,7 @@ def gate_is(+ds: List<&2, Bk.Def>, +r: Sw.Rule, +more: List<&2, Sw.Rule>, o: Ope
       +rs = F.Rules.of(es, js)
       +fs = Swapped.of(js, r, more, es)
       +A = F.Main.is_program(El.Book.get(es, Pg.Program.name.main()))
-      +B = Sw.Main.fits(es)
+      +B = Fo.Main.fits(es)
       +C = En.Book.is_short(es)
       +D = Cl.Book.is_live(fs)
       +E = En.Book.is_short(fs)

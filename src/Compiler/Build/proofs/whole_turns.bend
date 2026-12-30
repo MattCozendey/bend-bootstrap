@@ -15,6 +15,7 @@ import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/swaps.bend as Sw
+import ../../../Theory/form.bend as Fo
 import ../../../Theory/claims.bend as Cl
 import ../../../Theory/proofs/meta_subst.bend as MS
 import ../../../Theory/proofs/meta_par.bend as MP
@@ -75,11 +76,11 @@ def no_do_list.enu(E: Bk.Term, +es: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +A
 
 def no_do_list.at1(+es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es),
   +q1: Bk.Quan, +j: List<&2, Word(8n)>, +r1: Bk.Term, +A: Bk.Term, +B: Bk.Term,
-  hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool}, hn: {F.NoDo.enu(Sw.Type.form(bk, A)) == True{} : Bool},
+  hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool}, hn: {F.NoDo.enu(Fo.Type.form(bk, A)) == True{} : Bool},
   x: Wh.At1<es, q1, Bk.Term.Lab{j}, r1, A, B>) -> Empty:
   match x:
     case Wh.At1{_, pl, _}:
-      no_do_list.enu(Sw.Type.form(bk, A), es, j, A, pl, SM.form(es, live, bk, sub, A), hj, hn)
+      no_do_list.enu(Fo.Type.form(bk, A), es, j, A, pl, SM.form(es, live, bk, sub, A), hj, hn)
 
 def no_do_list.sig.q(q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es),
   +q1: Bk.Quan, +j: List<&2, Word(8n)>, +r1: Bk.Term,
@@ -106,9 +107,9 @@ def no_do_list(+es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bo
   +i: List<&2, Word(8n)>, +q1: Bk.Quan, +j: List<&2, Word(8n)>, +r1: Bk.Term,
   hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool},
   pu: TD.TypedD<es, Nil{}, Bk.Term.Tup{q1, Bk.Term.Lab{j}, r1}, Ev.Term.inst(F.Type.bytes(), Pg.Program.bytes(i))>) -> Empty:
-  +bk = Sw.Book.reach(256n, Sw.Term.refs(F.Type.bytes(), Nil{}), es, Nil{})
-  +sub = SM.sub_reach(256n, Sw.Term.refs(F.Type.bytes(), Nil{}), es, Nil{}, Unit{})
-  no_do_list.sig(Sw.Type.form(bk, F.Type.bytes()), es, live, bk, sub, q1, j, r1, pu, SM.form(es, live, bk, sub, F.Type.bytes()), hj, hn)
+  +bk = Fo.Book.reach(256n, Fo.Term.refs(F.Type.bytes(), Nil{}), es, Nil{})
+  +sub = SM.sub_reach(256n, Fo.Term.refs(F.Type.bytes(), Nil{}), es, Nil{}, Unit{})
+  no_do_list.sig(Fo.Type.form(bk, F.Type.bytes()), es, live, bk, sub, q1, j, r1, pu, SM.form(es, live, bk, sub, F.Type.bytes()), hj, hn)
 
 # Known names and liveness along Eval runs
 # ----------------------------------------

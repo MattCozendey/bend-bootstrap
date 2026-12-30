@@ -4,6 +4,7 @@ import ../Eval/impl.bend as Ev
 import ../Program/impl.bend as Pg
 import ../Session/impl.bend as Ss
 import ./swaps.bend as Sw
+import ./form.bend as Fo
 
 # A part of a book
 # ================
@@ -68,6 +69,6 @@ def Claim.part() -> Type:
 # ds is the user's program, ps the part that the compiler checks, and es the book that it compiles
 def Claim.whole() -> Type:
   @+ds: List<&2, Bk.Def> -> @+ps: List<&2, Bk.Def> -> @+rs: List<&2, Sw.Rule> -> @+es: List<&2, Bk.Def> ->
-  @+part: Book.Part(ds, ps) -> @+book: Sw.Swapped<ps, rs, es> -> @+fits: {Sw.Main.fits(ps) == True{} : Bool} -> @+i: List<&2, Word(8n)> ->
+  @+part: Book.Part(ds, ps) -> @+book: Sw.Swapped<ps, rs, es> -> @+fits: {Fo.Main.fits(ps) == True{} : Bool} -> @+i: List<&2, Word(8n)> ->
   Sigma<(@+o: List<&2, Word(8n)> -> Sw.Iff(Sw.Gives(ds, i, o), Sw.Gives(es, i, o))), _ =>
     (@+as: List<&2, List<&2, Word(8n)>> -> @+tr: Ss.Session.Trace -> Sw.Iff(Sw.Traces(ds, i, as, tr), Sw.Traces(es, i, as, tr)))>

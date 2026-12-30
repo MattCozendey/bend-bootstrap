@@ -13,7 +13,7 @@ import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/swaps.bend as Sw
+import ../../../Theory/form.bend as Fo
 import ../../../Theory/claims.bend as Cl
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/par.bend as P
@@ -483,7 +483,7 @@ type AskQ1<-es: List<&2, Bk.Def>, -C: Bk.Term, -q1: Bk.Quan, -q2: Bk.Quan, -q3: 
   }
 
 def ask.s3(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +S: Bk.Term, +F: Bk.Term, +G: Bk.Term, -E: Bk.Term,
-  +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, S>, +hF: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, F)) == True{} : Bool},
+  +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, S>, +hF: {Fo.Bytes.is_type(bk, Fo.Type.form(bk, F)) == True{} : Bool},
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>,
   e1: {q1 == Bk.Quan.Q1{} : Bk.Quan}, e2: {q2 == Bk.Quan.Q1{} : Bk.Quan}, +pru: TD.TypedD<es, Nil{}, ru, F>, +kG: {Th.Term.is_closed(G, 0n) == True{} : Bool},
   p2: SM.Pair2<es, S, F.Name.do(), F, G>, x3: Wh.At1<es, q3, cu, Bk.Term.Lab{un}, Ev.Term.inst(G, ru), Ev.Term.subst(E, Con{ru, Nil{}}, 1n)>) -> AskQ1<es, C, q1, q2, q3, ru, cu>:
@@ -493,11 +493,11 @@ def ask.s3(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.
       +plam = turn_lam(es, book, C, S, F, G, ht, hc, cC, p2)
       +fit = eta_fits(es, F, G, C, kG, RG.gen(es, Con{G, Con{F, Nil{}}}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Var{1n}, Bk.Term.Var{0n}}}, Bk.Term.All{Bk.Quan.Q1{}, F.Type.bytes(), C}, plam, Bk.Term.All{Bk.Quan.Q1{}, F.Type.bytes(), C}, {==}))
       AskQ1{e1, e2, e3,
-        +o => +h => (%Wh.bytes_fix(o, es, live, bk, sub, ru, Sw.Type.form(bk, F), RW.at_conv(es, ru, F, Sw.Type.form(bk, F), pru, SM.form(es, live, bk, sub, F)), hF, h) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; h),
+        +o => +h => (%Wh.bytes_fix(o, es, live, bk, sub, ru, Fo.Type.form(bk, F), RW.at_conv(es, ru, F, Fo.Type.form(bk, F), pru, SM.form(es, live, bk, sub, F)), hF, h) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; h),
         TD.TypedD.conv{G, pcu, fit}}
 
 def ask.s2(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +S: Bk.Term, +F: Bk.Term, +G: Bk.Term, +C0: Bk.Term, +E0: Bk.Term,
-  +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, S>, +hF: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, F)) == True{} : Bool},
+  +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, S>, +hF: {Fo.Bytes.is_type(bk, Fo.Type.form(bk, F)) == True{} : Bool},
   cC0: TD.ConvD<es, C0, Bk.Term.Sig{Bk.Quan.Q1{}, G, E0}>, +kG: {Th.Term.is_closed(G, 0n) == True{} : Bool}, p2: SM.Pair2<es, S, F.Name.do(), F, G>,
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>,
   e1: {q1 == Bk.Quan.Q1{} : Bk.Quan}, x2: Wh.At1<es, q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}, F, C0>) -> AskQ1<es, C, q1, q2, q3, ru, cu>:
@@ -507,7 +507,7 @@ def ask.s2(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.
         Wh.at1(es, q3, cu, Bk.Term.Lab{un}, Ev.Term.inst(C0, ru), Ev.Term.inst(G, ru), Ev.Term.subst(E0, Con{ru, Nil{}}, 1n), pr2, TD.ConvD.subst(es, C0, Bk.Term.Sig{Bk.Quan.Q1{}, G, E0}, cC0, Con{ru, Nil{}}, 0n)))
 
 def ask.pair2(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +A: Bk.Term, +B: Bk.Term, +F: Bk.Term, +G: Bk.Term,
-  +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, +hF: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, F)) == True{} : Bool},
+  +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, +hF: {Fo.Bytes.is_type(bk, Fo.Type.form(bk, F)) == True{} : Bool},
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +j: List<&2, Word(8n)>, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>, +hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool},
   e1: {q1 == Bk.Quan.Q1{} : Bk.Quan}, pr1: TD.TypedD<es, Nil{}, Bk.Term.Tup{q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}}, Ev.Term.inst(B, Bk.Term.Lab{j})>,
   +p2: SM.Pair2<es, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do(), F, G>) -> AskQ1<es, C, q1, q2, q3, ru, cu>:
@@ -519,28 +519,28 @@ def ask.pair2(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Bo
       ask.s2(es, book, live, bk, sub, C, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F, G, C0, E0, ht, hc, cC, hF, cC0, kG, p2, q1, q2, q3, ru, cu, un, e1,
         Wh.at1(es, q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}, Ev.Term.inst(B, Bk.Term.Lab{F.Name.do()}), F, C0, pr1d, cB))
 
-def ask.two(xm: Maybe<&2, Sw.Two>, +es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +A: Bk.Term, +B: Bk.Term,
+def ask.two(xm: Maybe<&2, Fo.Two>, +es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +A: Bk.Term, +B: Bk.Term,
   +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>,
-  ex: {Sw.Type.two(bk, Sw.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())) == xm : Maybe<&2, Sw.Two>}, htwo: {F.Ask.two(bk, xm) == True{} : Bool},
+  ex: {Fo.Type.two(bk, Fo.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())) == xm : Maybe<&2, Fo.Two>}, htwo: {F.Ask.two(bk, xm) == True{} : Bool},
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +j: List<&2, Word(8n)>, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>, +hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool},
   e1: {q1 == Bk.Quan.Q1{} : Bk.Quan}, pr1: TD.TypedD<es, Nil{}, Bk.Term.Tup{q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}}, Ev.Term.inst(B, Bk.Term.Lab{j})>) -> AskQ1<es, C, q1, q2, q3, ru, cu>:
   match xm:
     case None{}:
       K.ff(AskQ1<es, C, q1, q2, q3, ru, cu>, htwo)
-    case Some{Sw.Two{+F, +G}}:
+    case Some{Fo.Two{+F, +G}}:
       ask.pair2(es, book, live, bk, sub, C, A, B, F, G, ht, hc, cC, htwo, q1, q2, q3, j, ru, cu, un, hj, e1, pr1,
         SM.pair2(es, live, bk, sub, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do(), F, G, ex))
 
 def ask.s1(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +A: Bk.Term, +B: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>,
   +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool}, +cC: TD.ConvD<es, C, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, cA: TD.ConvD<es, A, Bk.Term.Enu{ks}>,
-  +he: {Bool.or(Bool.not(Th.Names.has(ks, F.Name.do())), F.Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())))) == True{} : Bool},
+  +he: {Bool.or(Bool.not(Th.Names.has(ks, F.Name.do())), F.Ask.two(bk, Fo.Type.two(bk, Fo.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())))) == True{} : Bool},
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +j: List<&2, Word(8n)>, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>, +hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool},
   x1: Wh.At1<es, q1, Bk.Term.Lab{j}, Bk.Term.Tup{q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}}, A, B>) -> AskQ1<es, C, q1, q2, q3, ru, cu>:
   match x1:
     case Wh.At1{e1, pj, pr1}:
       +has = {(%Np.name.eq(j, F.Name.do(), hj) : {Th.Names.has(ks, _) == True{} : Bool}; has_lab(es, j, A, ks, pj, cA)) : {Th.Names.has(ks, F.Name.do()) == True{} : Bool}}
-      ask.two(Sw.Type.two(bk, Sw.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())), es, book, live, bk, sub, C, A, B, ht, hc, cC, {==},
-        (%has : {Bool.or(Bool.not(_), F.Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())))) == True{} : Bool}; he),
+      ask.two(Fo.Type.two(bk, Fo.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())), es, book, live, bk, sub, C, A, B, ht, hc, cC, {==},
+        (%has : {Bool.or(Bool.not(_), F.Ask.two(bk, Fo.Type.two(bk, Fo.Type.arm(bk, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, F.Name.do())))) == True{} : Bool}; he),
         q1, q2, q3, j, ru, cu, un, hj, e1, pr1)
 
 def ask.enu(E: Bk.Term, +es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +C: Bk.Term, +A: Bk.Term, +B: Bk.Term,
@@ -563,7 +563,7 @@ def ask.sig.q(q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +es: List<&2, Bk.Def>, +book
     case Bk.Quan.Q0{}:
       K.ff(AskQ1<es, C, q1, q2, q3, ru, cu>, hk)
     case Bk.Quan.Q1{}:
-      ask.enu(Sw.Type.form(bk, A), es, book, live, bk, sub, C, A, B, ht, hc, cC, SM.form(es, live, bk, sub, A), hk, q1, q2, q3, j, ru, cu, un, pu, hj)
+      ask.enu(Fo.Type.form(bk, A), es, book, live, bk, sub, C, A, B, ht, hc, cC, SM.form(es, live, bk, sub, A), hk, q1, q2, q3, j, ru, cu, un, pu, hj)
     case Bk.Quan.Q2{}:
       K.ff(AskQ1<es, C, q1, q2, q3, ru, cu>, hk)
 
@@ -580,10 +580,10 @@ def ask.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +li
 # 5e: a term Do{ru, cu} at the closed state type C, where %do is F.Def.turn(C) and F.Ask.is_type holds of C's form
 def ask.q1(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +C: Bk.Term,
   +ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, +hc: {Th.Term.is_closed(C, 0n) == True{} : Bool},
-  +hk: {F.Ask.is_type(Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}), Sw.Type.form(Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool},
+  +hk: {F.Ask.is_type(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool},
   +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan, +j: List<&2, Word(8n)>, +ru: Bk.Term, +cu: Bk.Term, +un: List<&2, Word(8n)>,
   +pu: TD.TypedD<es, Nil{}, Bk.Term.Tup{q1, Bk.Term.Lab{j}, Bk.Term.Tup{q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}}}, C>, +hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool}) ->
   AskQ1<es, C, q1, q2, q3, ru, cu>:
-  +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{})
-  +sub = SM.sub_reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}, Unit{})
-  ask.sig(Sw.Type.form(bk, C), es, book, live, bk, sub, C, ht, hc, SM.form(es, live, bk, sub, C), hk, q1, q2, q3, j, ru, cu, un, pu, hj)
+  +bk = Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{})
+  +sub = SM.sub_reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}, Unit{})
+  ask.sig(Fo.Type.form(bk, C), es, book, live, bk, sub, C, ht, hc, SM.form(es, live, bk, sub, C), hk, q1, q2, q3, j, ru, cu, un, pu, hj)

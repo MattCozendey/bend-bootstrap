@@ -13,7 +13,7 @@ import ../Flow/impl.bend as Fw
 import ../Names/impl.bend as Nm
 import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
-import ../../Theory/swaps.bend as Sw
+import ../../Theory/form.bend as Fo
 
 # Facts
 # =====
@@ -1477,20 +1477,20 @@ def Type.may_array(tab: Nm.Trie<Fam>, T: Bk.Term) -> Bool:
 # A session state that is no Do halts with the bytes that it holds (README 1.3), which Program.unbytes reads at pairs of Q1
 # only; a Do asks with bytes, which Nu.Val.ask reads the same way. Code.whole tells Q2 from Q1 nowhere, so the compiler
 # uses it only where these hold pairs of Q1: a main of a list of bytes, or a session main whose state's arms Nil and Con,
-# where its labels have them, are those of a list of bytes and whose arm Do holds the bytes of a request (as Sw.Main.fits
+# where its labels have them, are those of a list of bytes and whose arm Do holds the bytes of a request (as Fo.Main.fits
 # reads a type), or a main of no function type. A state whose labels the form does not read passes no check.
 
 # the fields of Con: a byte, and the rest, a list of bytes
-def Halt.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
+def Halt.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Fo.Two>) -> Bool:
   match x:
-    case Some{Sw.Two{+F, +G}}:
-      Bool.and(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)))
+    case Some{Fo.Two{+F, +G}}:
+      Bool.and(Fo.Word.is_type(8n, bk, Fo.Type.form(bk, F)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, G)))
     case None{}:
       False{}
 
 def Halt.arms(+bk: List<&2, Bk.Def>, +E: Bk.Term, +S: Bk.Term) -> Bool:
-  Bool.and(Bool.or(Bool.not(Sw.Type.has(E, Pg.Program.name.nil())), Sw.Type.none(Sw.Type.arm(bk, S, Pg.Program.name.nil()))),
-    Bool.or(Bool.not(Sw.Type.has(E, Pg.Program.name.con())), Halt.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Pg.Program.name.con())))))
+  Bool.and(Bool.or(Bool.not(Fo.Type.has(E, Pg.Program.name.nil())), Fo.Type.none(Fo.Type.arm(bk, S, Pg.Program.name.nil()))),
+    Bool.or(Bool.not(Fo.Type.has(E, Pg.Program.name.con())), Halt.two(bk, Fo.Type.two(bk, Fo.Type.arm(bk, S, Pg.Program.name.con())))))
 
 # the labels E of a state S: only labels that the form reads say which arms there are
 def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
@@ -1504,22 +1504,22 @@ def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
 def Halt.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Halt.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Halt.enu(bk, Fo.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
     case _:
       False{}
 
 # the fields of Do: the bytes of a request, and the function that takes the answer
-def Ask.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
+def Ask.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Fo.Two>) -> Bool:
   match x:
-    case Some{Sw.Two{+F, _}}:
-      Sw.Bytes.is_type(bk, Sw.Type.form(bk, F))
+    case Some{Fo.Two{+F, _}}:
+      Fo.Bytes.is_type(bk, Fo.Type.form(bk, F))
     case None{}:
       False{}
 
 def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
   match E:
     case Bk.Term.Enu{+ks}:
-      Bool.or(Bool.not(Sw.Type.has(Bk.Term.Enu{ks}, Name.do())), Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Name.do()))))
+      Bool.or(Bool.not(Fo.Type.has(Bk.Term.Enu{ks}, Name.do())), Ask.two(bk, Fo.Type.two(bk, Fo.Type.arm(bk, S, Name.do()))))
     case _:
       False{}
 
@@ -1528,14 +1528,14 @@ def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
 def Ask.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Ask.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Ask.enu(bk, Fo.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
     case _:
       False{}
 
 # the same for the closed type C of the defs ds, read in the defs that it reaches
 def Halt.ok(+ds: List<&2, Bk.Def>, +C: Bk.Term) -> Bool:
-  +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), ds, Nil{})
-  Bool.and(Th.Term.is_closed(C, 0n), Bool.and(Halt.is_type(bk, Sw.Type.form(bk, C)), Ask.is_type(bk, Sw.Type.form(bk, C))))
+  +bk = Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), ds, Nil{})
+  Bool.and(Th.Term.is_closed(C, 0n), Bool.and(Halt.is_type(bk, Fo.Type.form(bk, C)), Ask.is_type(bk, Fo.Type.form(bk, C))))
 
 # whether a type's form has labels that do not include Do (for a list main, which has no %do)
 def NoDo.enu(E: Bk.Term) -> Bool:
@@ -1548,13 +1548,13 @@ def NoDo.enu(E: Bk.Term) -> Bool:
 def NoDo.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, A, _}:
-      NoDo.enu(Sw.Type.form(bk, A))
+      NoDo.enu(Fo.Type.form(bk, A))
     case _:
       False{}
 
 def List.no_do(+ds: List<&2, Bk.Def>) -> Bool:
-  +bk = Sw.Book.reach(256n, Sw.Term.refs(Type.bytes(), Nil{}), ds, Nil{})
-  NoDo.is_type(bk, Sw.Type.form(bk, Type.bytes()))
+  +bk = Fo.Book.reach(256n, Fo.Term.refs(Type.bytes(), Nil{}), ds, Nil{})
+  NoDo.is_type(bk, Fo.Type.form(bk, Type.bytes()))
 
 def Whole.ends(list: Bool, +ds: List<&2, Bk.Def>, +C: Bk.Term) -> Bool:
   match list:
