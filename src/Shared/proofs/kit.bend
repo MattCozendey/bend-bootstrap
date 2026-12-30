@@ -513,6 +513,43 @@ def lt.trans(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, g
 def le.lt.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
   le.lt(a, c, le.trans(1n+a, 1n+b, c, h, lt.le(b, c, g)))
 
+def le.right(a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
+  match a:
+    case 0n: le.refl(b)
+    case 1n++p: le.succ(b, Nat.add(p, b), le.right(p, b))
+
+def sub.le(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), a) == True{} : Bool}:
+  match a b:
+    case 0n _: {==}
+    case 1n++p 0n: le.refl(p)
+    case 1n++p 1n++q: le.succ(Nat.sub(p, q), p, sub.le(p, q))
+
+def lt.next(a: Nat) -> {Nat.is_lt(a, 1n+a) == True{} : Bool}:
+  match a:
+    case 0n: {==}
+    case 1n+p: lt.next(p)
+
+def lt.none(a: Nat) -> {Nat.is_lt(a, 0n) == False{} : Bool}:
+  match a:
+    case 0n: {==}
+    case 1n+_: {==}
+
+def lt.before(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == True{} : Bool}, ne: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
+  match a b:
+    case 0n 0n: ft({False{} == True{} : Bool}, ne)
+    case 0n 1n+_: {==}
+    case 1n+p 0n: lt.zero({False{} == True{} : Bool}, p, h)
+    case 1n+p 1n+q: lt.before(p, q, h, ne)
+
+def lt.add(a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(a, Nat.add(b, c)) == True{} : Bool}:
+  lt.le.lt(a, b, Nat.add(b, c), h, le.add(b, c))
+
+def double.le(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
+  match a b:
+    case 0n +b: le.of_zero(Nat.double(b))
+    case 1n+p 0n: ff({Nat.is_le(Nat.double(1n+p), 0n) == True{} : Bool}, h)
+    case 1n+p 1n+q: double.le(p, q, h)
+
 def lt.ne(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   match a b:
     case 0n 0n:

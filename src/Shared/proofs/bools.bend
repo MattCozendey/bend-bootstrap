@@ -8,8 +8,10 @@ import ../ctrl.bend as Ct
 def True(-b: Bool) -> Data:
   {b == True{} : Bool}
 
-def and.i(a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Bool.and(a, b)):
-  K.and.i(a, b, h, g)
+# With both witnesses in hand the operands are needed only in the type.
+def and.i(-a: Bool, -b: Bool, h: True(a), g: True(b)) -> True(Bool.and(a, b)):
+  %Equal.sym(Bool, a, True{}, h) : True(Bool.and(_, b))
+  g
 
 def and.then.l(a: Bool, -b: Bool, h: True(Ct.And.then(a, u => b))) -> True(a):
   match a:
@@ -58,6 +60,21 @@ def or.map(a: Bool, -b: Bool, +c: Bool, -d: Bool, h: True(Bool.or(a, b)), f: @x:
       or.l(c, d, f({==}))
     case False{}:
       or.r(c, d, g(h))
+
+def or.map.r(a: Bool, -b: Bool, -c: Bool, h: True(Bool.or(a, b)), f: True(b) -> True(c)) -> True(Bool.or(a, c)):
+  match a:
+    case True{}: {==}
+    case False{}: f(h)
+
+def or.only(a: Bool, h: True(Bool.or(a, False{}))) -> True(a):
+  match a:
+    case True{}: {==}
+    case False{}: h
+
+def not.of_false(a: Bool, h: {a == False{} : Bool}) -> True(Bool.not(a)):
+  match a:
+    case True{}: K.ft(True(False{}), h)
+    case False{}: {==}
 
 def or.f.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
