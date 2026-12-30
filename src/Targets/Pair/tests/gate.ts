@@ -8,13 +8,23 @@
 // imports
 
 import { randomInt } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { stop } from "../../../Compiler/bench/programs.ts";
-import { getArgs, getOutcome, getPosixPath } from "../../../Shared/shared.ts";
+import { getArgs, getOutcome, REPO } from "../../../Shared/shared.ts";
 import { type Case, type End, getWasm, getWorkCase, getWrong } from "../../shared/tests/gates.ts";
 
 // constants
+
+// work.bend and all that it imports. The second book needs them at the same places, one from another: a book has the names of
+// its defs from the paths
+const WORK_FILE = "src/Targets/shared/tests/progs/work.bend";
+const FILES = [
+  WORK_FILE,
+  "src/Targets/shared/tests/progs/shared.bend",
+  "src/Compiler/bench/shared.bend",
+  "src/Shared/shared.bend",
+];
 
 const DEPTH = 6;
 const SIZE = 100;
@@ -22,15 +32,6 @@ const ONE = "def one() -> U32:\n  1\n";
 const TWO = "def one() -> U32:\n  2\n";
 
 // functions
-
-// the source of a program where a leaf counts as 2, for a file in another folder
-const getTwoText = (file: string, folder: string): string => {
-  const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
-  if (text.split(ONE).length !== 2) stop(`${file} has not one def one`);
-  return text
-    .replace(ONE, TWO)
-    .replaceAll(/^import (\.\S+)/gm, (_, path: string) => `import ${getPosixPath(relative(folder, join(dirname(file), path)))}`);
-};
 
 // how the program of the file ends on WASM, built in the folder
 const getWasmEnd = (folder: string, file: string, { input }: Case): End => {
@@ -56,8 +57,14 @@ const twoTest: Case = {
 
 const [oneFolder, twoFolder] = [join(work, "one"), join(work, "two")];
 [oneFolder, twoFolder].forEach((folder) => mkdirSync(folder, { recursive: true }));
-const twoFile = join(twoFolder, "work.bend");
-writeFileSync(twoFile, getTwoText(test.file, twoFolder));
+FILES.forEach((file) => {
+  mkdirSync(dirname(join(twoFolder, file)), { recursive: true });
+  copyFileSync(join(REPO, file), join(twoFolder, file));
+});
+const twoFile = join(twoFolder, WORK_FILE);
+const text = readFileSync(twoFile, "utf8").replaceAll("\r\n", "\n");
+if (text.split(ONE).length !== 2) stop(`${WORK_FILE} has not one def one`);
+writeFileSync(twoFile, text.replace(ONE, TWO));
 
 const failures = [
   ...getWrong(test, "WASM", getWasmEnd(oneFolder, test.file, test)),
