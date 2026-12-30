@@ -31,6 +31,10 @@ import ../Solver/Core/proofs/hint_law.bend as Hi
 import ./graph.bend as G
 import ./impl.bend as Dm
 import ./spec.bend as Sp
+import ./wasm_spec.bend as Ws
+import ./wasm.bend as Wd
+import ./spirv_spec.bend as Ss
+import ./spirv.bend as Spd
 import ../Shared/tree.bend as Tr
 import ../Shared/set.bend as Se
 import ../Incremental/Engine/core.bend as Co
@@ -276,10 +280,17 @@ def Sp.cost_reports_recorded_steps(costs, k, given, left, h):
 # Proof of edit_advances_revision
 # -------------------------------
 
-def Sp.edit_advances_revision(meta, sk, cur, path, bs):
+def advanced(-Eng: Data, +meta: Dm.Meta<Eng>, sk: Maybe<&1, F.Kept<B.Kept>>, cur: Dm.Cursor, +path: X.Bytes, +bs: X.Bytes) ->
+  Sp.Edit.Good(Eng, meta, path, bs, Dm.Turn.meta(Eng, Dm.Handle.edit(Eng, meta, Dm.Cursor.reclaim(cur, sk), path, bs))):
   match meta:
     case Dm.Meta{kept, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, +rev}:
       ({==}, {==})
+
+def Ws.edit_advances_revision():
+  +meta => sk => cur => +path => +bs => advanced(Wd.Engine(), meta, sk, cur, path, bs)
+
+def Ss.edit_advances_revision():
+  +meta => sk => cur => +path => +bs => advanced(Spd.Engine(), meta, sk, cur, path, bs)
 
 # Proofs of check_soundness and check_hints_sound
 # -----------------------------------------------

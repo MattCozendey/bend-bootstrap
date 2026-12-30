@@ -5,16 +5,12 @@ import ../Shared/sort.bend as So
 import ../Shared/ctrl.bend as Ct
 import ../Shared/wire.bend as Wi
 import ../Book/impl.bend as Bk
-import ../Targets/Wasm/impl.bend as C
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Native/impl.bend as Nt
 import ../Compiler/Drive/impl.bend as Dr
-import ../Targets/Wasm/Link/impl.bend as Lk
-import ../Compiler/Build/impl.bend as Bd
 import ../Compiler/Facts/impl.bend as Fx
 import ../Incremental/impl.bend as Inc
-import ../Incremental/Engine/impl.bend as En
-import ../Session/Server/impl.bend as Sv
+import ../Session/Server/core.bend as Sc
 import ../Front/Term/impl.bend as T
 import ../Front/Text/impl.bend as X
 import ../Front/Parse/state.bend as Ps
@@ -40,7 +36,6 @@ import ../Solver/Core/write.bend as Wr
 import ../Theory/suggest.bend as Sg
 import ./graph.bend as G
 import ./diagnose.bend as Dg
-import ../Targets/Wasm/Build/impl.bend as Bui
 import ../Incremental/Engine/core.bend as Co
 
 # On-demand supercompiler server
@@ -49,7 +44,7 @@ import ../Incremental/Engine/core.bend as Co
 # Unified Bend2 session holding ONE integrated incremental state:
 #   kept    incremental front/parser state (Front/Load/impl.bend)
 #   solver  kept proven solver session (Solver/Core/search.bend) + per-def step costs and hints
-#   engine  incremental compiler engine (Session/Server/impl.bend + Incremental/Engine)
+#   engine  incremental compiler engine (selected by the session entry)
 #   rev     revision counter (incremented on load and edit)
 #   cursor  resumable fuel continuation for compile patches, check, synth, and suggest
 
@@ -83,7 +78,7 @@ type Cmd is Data:
   Cmd.bad{}
 
 # Copyable (Data) portion of the integrated server state
-type Meta is Data:
+type Meta<-Eng: Data> is Data:
   Meta{
     kept: L.Kept,
     kept_plain: L.Kept,
@@ -94,7 +89,7 @@ type Meta is Data:
     solver_hints: Nm.Trie<List<&2, Sl.Hint>>,
     costs: Nm.Trie<U32>,
     cost_names: List<&2, X.Bytes>,
-    engine: En.Engine,
+    engine: Eng,
     engine_defs: List<&2, Bk.Def>,
     engine_trie: Nm.Trie<Bk.Def>,
     engine_loaded: Bool,
@@ -107,12 +102,12 @@ type Cursor is Type:
   Cursor.suggest{search: Sg.Search, fuel: U32}
 
 # Full integrated server state (linear because solver and cursor hold linear arrays)
-type Demand is Type:
-  Demand{meta: Meta, solver: Maybe<&1, F.Kept<B.Kept>>, cursor: Cursor}
+type Demand<-Eng: Data> is Type:
+  Demand{meta: Meta<Eng>, solver: Maybe<&1, F.Kept<B.Kept>>, cursor: Cursor}
 
-type Turn is Type:
-  Turn.halt{r: X.Bytes, meta: Meta}
-  Turn.do{r: X.Bytes, next: Demand}
+type Turn<-Eng: Data> is Type:
+  Turn.halt{r: X.Bytes, meta: Meta<Eng>}
+  Turn.do{r: X.Bytes, next: Demand<Eng>}
 
 # Projections & host-free kept helpers
 # ------------------------------------
@@ -161,59 +156,59 @@ def Kept.edit_plain.if(is_host: Bool, k: L.Kept, path: X.Bytes, bs: X.Bytes) -> 
 def Kept.edit_plain(k: L.Kept, +path: X.Bytes, bs: X.Bytes) -> L.Kept:
   Kept.edit_plain.if(Path.in_list(path, L.Path.hosts()), k, path, bs)
 
-def Meta.rev(m: Meta) -> U32:
+def Meta.rev(-Eng: Data, m: Meta<Eng>) -> U32:
   match m:
     case Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, rev}:
       rev
 
-def Meta.kept(m: Meta) -> L.Kept:
+def Meta.kept(-Eng: Data, m: Meta<Eng>) -> L.Kept:
   match m:
     case Meta{kept, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       kept
 
-def Meta.kept_plain(m: Meta) -> L.Kept:
+def Meta.kept_plain(-Eng: Data, m: Meta<Eng>) -> L.Kept:
   match m:
     case Meta{_, kp, _, _, _, _, _, _, _, _, _, _, _, _}:
       kp
 
-def Meta.with_kept(m: Meta, k: L.Kept) -> Meta:
+def Meta.with_kept(-Eng: Data, m: Meta<Eng>, k: L.Kept) -> Meta<Eng>:
   match m:
     case Meta{_, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}:
       Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}
 
-def Meta.with_kept_plain(m: Meta, kp: L.Kept) -> Meta:
+def Meta.with_kept_plain(-Eng: Data, m: Meta<Eng>, kp: L.Kept) -> Meta<Eng>:
   match m:
     case Meta{k, _, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}:
       Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}
 
-def Meta.with_engine_st(m: Meta, en: En.Engine) -> Meta:
+def Meta.with_engine_st(-Eng: Data, m: Meta<Eng>, en: Eng) -> Meta<Eng>:
   match m:
     case Meta{k, kp, sd, st, so, sr, sh, cs, cn, _, ed, et, el, rev}:
       Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}
 
-def Demand.meta(d: Demand) -> Meta:
+def Demand.meta(-Eng: Data, d: Demand<Eng>) -> Meta<Eng>:
   match d:
     case Demand{meta, _, _}:
       meta
 
-def Turn.meta(t: Turn) -> Meta:
+def Turn.meta(-Eng: Data, t: Turn<Eng>) -> Meta<Eng>:
   match t:
     case Turn.halt{_, meta}:
       meta
     case Turn.do{_, next}:
-      Demand.meta(next)
+      Demand.meta(Eng, next)
 
-def Meta.open() -> Meta:
+def Meta.open(~Eng: Data, ~open: Unit -> Eng) -> Meta<Eng>:
   +k0 = L.Kept.first(Nil{})
   Meta{
     k0, Kept.no_host(k0),
     Nil{}, Nm.Trie.empty{}, Nil{}, 0, Nm.Trie.empty{},
     Nm.Trie.empty{}, Nil{},
-    En.Engine.open(Bui.Own.runtime(Bd.Own{}), C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
+    open(Unit{}), Nil{}, Nm.Trie.empty{}, False{},
     0}
 
-def Demand.open() -> Demand:
-  Demand{Meta.open(), None{}, Cursor.none{}}
+def Demand.open(~Eng: Data, ~open: Unit -> Eng) -> Demand<Eng>:
+  Demand{Meta.open(~Eng, ~open), None{}, Cursor.none{}}
 
 # Cost accounting
 # ---------------
@@ -930,15 +925,16 @@ def Scope.missing_msg(sc: Scope, target: X.Bytes) -> X.Bytes:
 # -----------------------
 
 def Check.finish_done(
+  -Eng: Data,
   done: Bool,
   reply: X.Bytes,
-  meta1: Meta,
+  meta1: Meta<Eng>,
   sess: F.Session<B.Kept>,
   names: List<&2, X.Bytes>,
   target: X.Bytes,
   is_synth: Bool,
   given: U32
-) -> Turn:
+) -> Turn<Eng>:
   match done:
     case True{}:
       Turn.do{reply, Demand{meta1, Some{Check.end_kept(Check.end(sess))}, Cursor.none{}}}
@@ -946,8 +942,9 @@ def Check.finish_done(
       Turn.do{reply, Demand{meta1, None{}, Cursor.check{sess, names, target, is_synth, given}}}
 
 def Check.finish_cost(
+  -Eng: Data,
   cp: CostPair,
-  meta: Meta,
+  meta: Meta<Eng>,
   sh1: Nm.Trie<List<&2, Sl.Hint>>,
   sess: F.Session<B.Kept>,
   +rows: List<&2, Sl.Row>,
@@ -959,30 +956,31 @@ def Check.finish_cost(
   +left: U32,
   +spent: U32,
   +done: Bool
-) -> Turn:
+) -> Turn<Eng>:
   match cp meta:
     case CostPair{cs1, cn1} Meta{k, kp, sd, st, so, sr, _, _, _, en, ed, et, el, rev}:
-      +meta1 : Meta = Meta{k, kp, sd, st, so, sr, sh1, cs1, cn1, en, ed, et, el, rev}
+      +meta1 : Meta<Eng> = Meta{k, kp, sd, st, so, sr, sh1, cs1, cn1, en, ed, et, el, rev}
       +reply = Ct.If(~X.Bytes, is_synth,
         u => Put.synth.row(rows, target, done, left, spent),
         u => Wi.Put(82, Wi.Put.bool(done, Wi.Put.u32(left, Wi.Put.u32(spent, Wi.Put.u32(U32.from_nat(List.length(&2, Sl.Row, rows)), Put.rows.go(rows, ntab, Nil{})))))))
-      Check.finish_done(done, reply, meta1, sess, names, target, is_synth, given)
+      Check.finish_done(Eng, done, reply, meta1, sess, names, target, is_synth, given)
 
 def Check.finish(
+  -Eng: Data,
   solved: Contract.Solved<V.Page, F.Session<B.Kept>>,
-  +meta: Meta,
+  +meta: Meta<Eng>,
   +names: List<&2, X.Bytes>,
   +target: X.Bytes,
   +is_synth: Bool,
   +given: U32
-) -> Turn:
+) -> Turn<Eng>:
   match solved meta:
     case Contract.Solved{page, sess, +left, +done} Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}:
       +rows = V.Page.rows(page)
       +spent = Bool.pick(U32, U32.is_ge(given, left), U32.sub(given, left), 0)
       +ntab = Tr.Tree.from_list(~X.Bytes, ~Nil{}, names)
       +sh1 = Hints.store(rows, ntab, sh)
-      Check.finish_cost(Cost.track(cs, cn, target, given, left), Meta{k, kp, sd, st, so, sr, sh1, cs, cn, en, ed, et, el, rev}, sh1, sess, rows, names, ntab, target, is_synth, given, left, spent, done)
+      Check.finish_cost(Eng, Cost.track(cs, cn, target, given, left), Meta{k, kp, sd, st, so, sr, sh1, cs, cn, en, ed, et, el, rev}, sh1, sess, rows, names, ntab, target, is_synth, given, left, spent, done)
 
 def Rows.has_found(rows: List<&2, Sl.Row>) -> Bool:
   match rows:
@@ -1033,9 +1031,9 @@ def Check.more_pages(
       +need = Rows.need(is_synth, V.Page.rows(page))
       Check.next_page(Bool.and(need, U32.is_gt(left, 0)), Contract.Solved{page, sess, left, done}, limits, s => Check.more_pages(p, is_synth, s, limits))
 
-def Check.run_on(sk: F.Kept<B.Kept>, meta: Meta, +names: List<&2, X.Bytes>, target: X.Bytes, +is_synth: Bool, +fuel: U32) -> Turn:
+def Check.run_on(-Eng: Data, sk: F.Kept<B.Kept>, meta: Meta<Eng>, +names: List<&2, X.Bytes>, target: X.Bytes, +is_synth: Bool, +fuel: U32) -> Turn<Eng>:
   +limits : Contract.Limits = Contract.Limits{U32.max(U32.from_nat(List.length(&2, X.Bytes, names)), 1), Bool.pick(U32, is_synth, 1, 0), 0, 0}
-  Check.finish(Check.more_pages(2n, is_synth, Check.page(Check.start(sk, Check.batch(names)), fuel, limits), limits), meta, names, target, is_synth, fuel)
+  Check.finish(Eng, Check.more_pages(2n, is_synth, Check.page(Check.start(sk, Check.batch(names)), fuel, limits), limits), meta, names, target, is_synth, fuel)
 
 def Kernel.name.of(hit: Maybe<&2, Bk.Def>, k: X.Bytes) -> X.Bytes:
   match hit:
@@ -1091,8 +1089,9 @@ def Kernel.select(filter: Bool, names: List<&2, X.Bytes>, t: Nm.Trie<Bk.Def>) ->
       Kernel.names(names, t)
 
 def Check.with_emitted(
+  -Eng: Data,
   em: Emitted,
-  meta: Meta,
+  meta: Meta<Eng>,
   sk_opt: Maybe<&1, F.Kept<B.Kept>>,
   +names: List<&2, X.Bytes>,
   +target: X.Bytes,
@@ -1100,7 +1099,7 @@ def Check.with_emitted(
   filter: Bool,
   +open: List<&2, X.Bytes>,
   +fuel: U32
-) -> Turn:
+) -> Turn<Eng>:
   match em meta:
     case Emitted.err{why} m0:
       Turn.do{Put.err(why), Demand{m0, sk_opt, Cursor.none{}}}
@@ -1109,12 +1108,13 @@ def Check.with_emitted(
       +knames = Kernel.select(filter, names, new_t)
       +kopen = Kernel.names(open, new_t)
       sk1 = Solver.sync_book(old_ds, old_open, sk_opt, ds, kopen, fuel)
-      +meta1 : Meta = Meta{k, kp, ds, new_t, kopen, rev, sh, cs, cn, en, ed, et, el, rev}
-      Check.run_on(sk1, meta1, knames, target, is_synth, fuel)
+      +meta1 : Meta<Eng> = Meta{k, kp, ds, new_t, kopen, rev, sh, cs, cn, en, ed, et, el, rev}
+      Check.run_on(Eng, sk1, meta1, knames, target, is_synth, fuel)
 
 def Check.after_ask(
+  -Eng: Data,
   asked: L.Asked,
-  meta: Meta,
+  meta: Meta<Eng>,
   sk_opt: Maybe<&1, F.Kept<B.Kept>>,
   names: List<&2, X.Bytes>,
   +target: X.Bytes,
@@ -1122,15 +1122,16 @@ def Check.after_ask(
   filter: Bool,
   open: List<&2, X.Bytes>,
   fuel: U32
-) -> Turn:
+) -> Turn<Eng>:
   match asked:
     case L.Asked{kp1, r}:
       +stub = Bool.pick(Maybe<&2, X.Bytes>, is_synth, Some{target}, None{})
-      Check.with_emitted(Load.emit(r, False{}, Bool.not(is_synth), stub), Meta.with_kept_plain(meta, kp1), sk_opt, names, target, is_synth, filter, open, fuel)
+      Check.with_emitted(Eng, Load.emit(r, False{}, Bool.not(is_synth), stub), Meta.with_kept_plain(Eng, meta, kp1), sk_opt, names, target, is_synth, filter, open, fuel)
 
 def Check.dispatch(
+  -Eng: Data,
   fast: Bool,
-  +meta: Meta,
+  +meta: Meta<Eng>,
   sk_opt: Maybe<&1, F.Kept<B.Kept>>,
   roots: List<&2, X.Bytes>,
   names: List<&2, X.Bytes>,
@@ -1139,16 +1140,17 @@ def Check.dispatch(
   filter: Bool,
   open: List<&2, X.Bytes>,
   fuel: U32
-) -> Turn:
+) -> Turn<Eng>:
   match fast sk_opt:
     case True{} Some{sk}:
-      Check.run_on(sk, meta, names, target, is_synth, fuel)
+      Check.run_on(Eng, sk, meta, names, target, is_synth, fuel)
     case _ sk0:
-      Check.after_ask(L.Front.ask(Meta.kept_plain(meta), roots), meta, sk0, names, target, is_synth, filter, open, fuel)
+      Check.after_ask(Eng, L.Front.ask(Meta.kept_plain(Eng, meta), roots), meta, sk0, names, target, is_synth, filter, open, fuel)
 
 def Check.resolved.hit(
+  -Eng: Data,
   all_in: Bool,
-  +meta: Meta,
+  +meta: Meta<Eng>,
   sk: F.Kept<B.Kept>,
   roots: List<&2, X.Bytes>,
   knames: List<&2, X.Bytes>,
@@ -1156,16 +1158,17 @@ def Check.resolved.hit(
   sc: Scope,
   target: X.Bytes,
   fuel: U32
-) -> Turn:
+) -> Turn<Eng>:
   match all_in:
     case True{}:
-      Check.run_on(sk, meta, knames, target, False{}, fuel)
+      Check.run_on(Eng, sk, meta, knames, target, False{}, fuel)
     case False{}:
-      Check.after_ask(L.Front.ask(Meta.kept_plain(meta), roots), meta, Some{sk}, names, target, False{}, Scope.filter_emitted(sc), Nil{}, fuel)
+      Check.after_ask(Eng, L.Front.ask(Meta.kept_plain(Eng, meta), roots), meta, Some{sk}, names, target, False{}, Scope.filter_emitted(sc), Nil{}, fuel)
 
 def Check.resolved.rev(
+  -Eng: Data,
   same_rev: Bool,
-  +meta: Meta,
+  +meta: Meta<Eng>,
   sk: F.Kept<B.Kept>,
   +st: Nm.Trie<Bk.Def>,
   roots: List<&2, X.Bytes>,
@@ -1173,95 +1176,107 @@ def Check.resolved.rev(
   sc: Scope,
   target: X.Bytes,
   fuel: U32
-) -> Turn:
+) -> Turn<Eng>:
   match same_rev:
     case True{}:
       +knames = Kernel.names(names, st)
-      Check.resolved.hit(Defs.all_in(knames, st), meta, sk, roots, knames, names, sc, target, fuel)
+      Check.resolved.hit(Eng, Defs.all_in(knames, st), meta, sk, roots, knames, names, sc, target, fuel)
     case False{}:
-      Check.after_ask(L.Front.ask(Meta.kept_plain(meta), roots), meta, Some{sk}, names, target, False{}, Scope.filter_emitted(sc), Nil{}, fuel)
+      Check.after_ask(Eng, L.Front.ask(Meta.kept_plain(Eng, meta), roots), meta, Some{sk}, names, target, False{}, Scope.filter_emitted(sc), Nil{}, fuel)
 
-def Check.resolved(res: Resolved, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +sc: Scope, +target: X.Bytes, fuel: U32) -> Turn:
+def Check.resolved(-Eng: Data, res: Resolved, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +sc: Scope, +target: X.Bytes, fuel: U32) -> Turn<Eng>:
   match res meta sk_opt:
     case Resolved{kp1, _, Nil{}} m0 sk0:
-      Turn.do{Put.err(Scope.missing_msg(sc, target)), Demand{Meta.with_kept_plain(m0, kp1), sk0, Cursor.none{}}}
+      Turn.do{Put.err(Scope.missing_msg(sc, target)), Demand{Meta.with_kept_plain(Eng, m0, kp1), sk0, Cursor.none{}}}
     case Resolved{kp1, roots, Con{+n0, +ns}} Meta{k, _, sd, +st, Nil{}, +sr, sh, cs, cn, en, ed, et, el, +rev} Some{sk}:
       +names : List<&2, X.Bytes> = Con{n0, ns}
-      Check.resolved.rev(U32.is_eq(sr, rev), Meta{k, kp1, sd, st, Nil{}, sr, sh, cs, cn, en, ed, et, el, rev}, sk, st, roots, names, sc, target, fuel)
+      Check.resolved.rev(Eng, U32.is_eq(sr, rev), Meta{k, kp1, sd, st, Nil{}, sr, sh, cs, cn, en, ed, et, el, rev}, sk, st, roots, names, sc, target, fuel)
     case Resolved{+kp1, roots, Con{+n0, +ns}} m0 sk0:
       +names : List<&2, X.Bytes> = Con{n0, ns}
-      Check.after_ask(L.Front.ask(kp1, roots), Meta.with_kept_plain(m0, kp1), sk0, names, target, False{}, Scope.filter_emitted(sc), Nil{}, fuel)
+      Check.after_ask(Eng, L.Front.ask(kp1, roots), Meta.with_kept_plain(Eng, m0, kp1), sk0, names, target, False{}, Scope.filter_emitted(sc), Nil{}, fuel)
 
-def Handle.check(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +sc: Scope, +target: X.Bytes, fuel: U32) -> Turn:
+def Handle.check(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +sc: Scope, +target: X.Bytes, fuel: U32) -> Turn<Eng>:
   +m0 = meta
-  Check.resolved(Scope.resolve(sc, target, Meta.kept_plain(m0)), m0, sk_opt, sc, target, fuel)
+  Check.resolved(Eng, Scope.resolve(sc, target, Meta.kept_plain(Eng, m0)), m0, sk_opt, sc, target, fuel)
 
-def Handle.synth(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +target: X.Bytes, fuel: U32) -> Turn:
-  Check.dispatch(False{}, meta, sk_opt, [target], [target], target, True{}, False{}, [target], fuel)
+def Handle.synth(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +target: X.Bytes, fuel: U32) -> Turn<Eng>:
+  Check.dispatch(Eng, False{}, meta, sk_opt, [target], [target], target, True{}, False{}, [target], fuel)
 
-# Compile execution (reach-only Front + reach gate + incremental Engine -> full WASM bytes)
-# -----------------------------------------------------------------------------------------
+# Compile the current entry with the selected incremental engine
+# -------------------------------------------------------------
 
-def Compile.plain_bytes(m: Maybe<&2, X.Bytes>, +st: En.Engine) -> X.Bytes:
-  match m:
-    case Some{bs}:
-      bs
-    case None{}:
-      Lk.Linked.bytes(Lk.Step.linked(Bui.Status.step(En.Engine.runtime(st), Nt.Status.memory())))
+type Compiled<-Eng: Data> is Data:
+  Compiled{bytes: X.Bytes, engine: Eng}
 
-def Compile.module_bytes(is_plain: Bool, +st: En.Engine) -> X.Bytes:
-  match is_plain:
-    case False{}:
-      Lk.Linked.bytes(En.Last.linked(En.Engine.last(st)))
-    case True{}:
-      Compile.plain_bytes(Lk.Linked.module(Lk.Step.linked(Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))))), st)
-
-def Compile.compiled(c: En.Compiled, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Compile.compiled(-Eng: Data, c: Compiled<Eng>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match c:
-    case En.Compiled{_, +st1, _}:
-      +wasm = Compile.module_bytes(En.Engine.is_plain(st1), st1)
-      Turn.do{Wi.Put(77, wasm), Demand{Meta.with_engine_st(meta, st1), sk_opt, Cursor.none{}}}
+    case Compiled{bs, st1}:
+      Turn.do{Wi.Put(77, bs), Demand{Meta.with_engine_st(Eng, meta, st1), sk_opt, Cursor.none{}}}
 
 def Engine.compile_sync(
+  ~Eng: Data,
+  ~load: List<&2, Bk.Def> -> Eng -> Eng,
+  ~edit: List<&2, Inc.DefDelta> -> Eng -> Eng,
+  ~compile: Eng -> Compiled<Eng>,
   loaded: Bool,
   old_ds: List<&2, Bk.Def>,
   old_t: Nm.Trie<Bk.Def>,
   +part: List<&2, Bk.Def>,
   +new_t: Nm.Trie<Bk.Def>,
-  en: En.Engine
-) -> En.Compiled:
+  en: Eng
+) -> Compiled<Eng>:
   match loaded:
     case False{}:
-      En.Engine.compile(En.Engine.load(part, en))
+      compile(load(part, en))
     case True{}:
       +deltas = Engine.diff(old_ds, old_t, part, new_t)
-      En.Engine.compile(En.Engine.edit(deltas, en))
+      compile(edit(deltas, en))
 
-def Compile.gated(left: Ga.Names(), +part: List<&2, Bk.Def>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Compile.gated(
+  ~Eng: Data,
+  ~load: List<&2, Bk.Def> -> Eng -> Eng,
+  ~edit: List<&2, Inc.DefDelta> -> Eng -> Eng,
+  ~compile: Eng -> Compiled<Eng>,
+  left: Ga.Names(), +part: List<&2, Bk.Def>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match left meta:
     case Con{k, _} m0:
       Turn.do{Put.err(X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds"))), Demand{m0, sk_opt, Cursor.none{}}}
     case Nil{} Meta{k, kp, sd, st, so, sr, sh, cs, cn, +en, old_ds, old_t, loaded, rev}:
       +new_t = Defs.trie(part, Nm.Trie.empty{})
-      +m1 : Meta = Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, part, new_t, True{}, rev}
-      Compile.compiled(Engine.compile_sync(loaded, old_ds, old_t, part, new_t, en), m1, sk_opt)
+      +m1 : Meta<Eng> = Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, part, new_t, True{}, rev}
+      Compile.compiled(Eng, Engine.compile_sync(~Eng, ~load, ~edit, ~compile, loaded, old_ds, old_t, part, new_t, en), m1, sk_opt)
 
-def Compile.emitted(em: Emitted, is_main: Bool, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Compile.emitted(
+  ~Eng: Data,
+  ~load: List<&2, Bk.Def> -> Eng -> Eng,
+  ~edit: List<&2, Inc.DefDelta> -> Eng -> Eng,
+  ~compile: Eng -> Compiled<Eng>,
+  em: Emitted, is_main: Bool, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match em:
     case Emitted.err{why}:
       Turn.do{Put.err(why), Demand{meta, sk_opt, Cursor.none{}}}
     case Emitted.ok{+ds}:
       +part = Ct.If(~List<&2, Bk.Def>, is_main, u => Gp.Book.part(ds), u => ds)
-      Compile.gated(Ga.Book.left(part), part, meta, sk_opt)
+      Compile.gated(~Eng, ~load, ~edit, ~compile, Ga.Book.left(part), part, meta, sk_opt)
 
-def Compile.asked(asked: L.Asked, is_main: Bool, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Compile.asked(
+  ~Eng: Data,
+  ~load: List<&2, Bk.Def> -> Eng -> Eng,
+  ~edit: List<&2, Inc.DefDelta> -> Eng -> Eng,
+  ~compile: Eng -> Compiled<Eng>,
+  asked: L.Asked, is_main: Bool, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match asked:
     case L.Asked{k1, r}:
-      Compile.emitted(Load.emit(r, True{}, True{}, None{}), is_main, Meta.with_kept(meta, k1), sk_opt)
+      Compile.emitted(~Eng, ~load, ~edit, ~compile, Load.emit(r, True{}, True{}, None{}), is_main, Meta.with_kept(Eng, meta, k1), sk_opt)
 
-def Handle.compile(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +entry: X.Bytes) -> Turn:
+def Handle.compile(
+  ~Eng: Data,
+  ~load: List<&2, Bk.Def> -> Eng -> Eng,
+  ~edit: List<&2, Inc.DefDelta> -> Eng -> Eng,
+  ~compile: Eng -> Compiled<Eng>,
+  meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +entry: X.Bytes) -> Turn<Eng>:
   +m0 = meta
-  Compile.asked(L.Front.ask(Meta.kept(m0), [entry]), Sd.Name.is_eq(entry, X.Bytes.of("main")), m0, sk_opt)
+  Compile.asked(~Eng, ~load, ~edit, ~compile, L.Front.ask(Meta.kept(Eng, m0), [entry]), Sd.Name.is_eq(entry, X.Bytes.of("main")), m0, sk_opt)
 
 # Graph & diagnostics handlers: holes, diagnose, cost, hubs, why, suggest
 # -----------------------------------------------------------------------
@@ -1280,24 +1295,24 @@ def Put.holes.go(hs: List<&2, G.Hole>, r: X.Bytes) -> X.Bytes:
     case Con{G.Hole{name, path, at, kind, rev, cdefs}, rest}:
       Wi.Put(HoleKind.byte(kind), Wi.Put.lp(name, Wi.Put.lp(path, Wi.Put.u32(at, Wi.Put.u32(rev, Wi.Put.u32(cdefs, Put.holes.go(rest, r)))))))
 
-def Handle.holes.res(hr: G.HolesRes, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Handle.holes.res(-Eng: Data, hr: G.HolesRes, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match hr:
     case G.HolesRes{m1, +hs}:
       +m0 = meta
-      +meta1 = Meta.with_kept_plain(m0, G.Memo.with(Meta.kept_plain(m0), m1))
+      +meta1 = Meta.with_kept_plain(Eng, m0, G.Memo.with(Meta.kept_plain(Eng, m0), m1))
       Turn.do{Wi.Put(72, Wi.Put.u32(U32.from_nat(List.length(&2, G.Hole, hs)), Put.holes.go(hs, Nil{}))), Demand{meta1, sk_opt, Cursor.none{}}}
 
-def Handle.holes.memo(mm: Maybe<&2, R.Memo>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: Maybe<&2, X.Bytes>) -> Turn:
+def Handle.holes.memo(-Eng: Data, mm: Maybe<&2, R.Memo>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: Maybe<&2, X.Bytes>) -> Turn<Eng>:
   match mm:
     case None{}:
       Turn.do{Wi.Put(72, Wi.Put.u32(0, Nil{})), Demand{meta, sk_opt, Cursor.none{}}}
     case Some{m}:
       +m0 = meta
-      Handle.holes.res(G.Reach.holes(m, L.Files.all(L.Kept.f(Meta.kept_plain(m0))), entry), m0, sk_opt)
+      Handle.holes.res(Eng, G.Reach.holes(m, L.Files.all(L.Kept.f(Meta.kept_plain(Eng, m0))), entry), m0, sk_opt)
 
-def Handle.holes(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: Maybe<&2, X.Bytes>) -> Turn:
+def Handle.holes(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: Maybe<&2, X.Bytes>) -> Turn<Eng>:
   +m0 = meta
-  Handle.holes.memo(G.Memo.ensure(Meta.kept_plain(m0)), m0, sk_opt, entry)
+  Handle.holes.memo(Eng, G.Memo.ensure(Meta.kept_plain(Eng, m0)), m0, sk_opt, entry)
 
 def Put.diags.go(ds: List<&2, Dg.Diag>, r: X.Bytes) -> X.Bytes:
   match ds:
@@ -1306,9 +1321,9 @@ def Put.diags.go(ds: List<&2, Dg.Diag>, r: X.Bytes) -> X.Bytes:
     case Con{Dg.Diag{_, at, why}, rest}:
       Wi.Put.u32(at, Wi.Put.lp(why, Put.diags.go(rest, r)))
 
-def Handle.diagnose(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, path: X.Bytes) -> Turn:
+def Handle.diagnose(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, path: X.Bytes) -> Turn<Eng>:
   +m0 = meta
-  +ds = Dg.Diagnose.file(L.Kept.f(Meta.kept(m0)), path)
+  +ds = Dg.Diagnose.file(L.Kept.f(Meta.kept(Eng, m0)), path)
   Turn.do{Wi.Put(68, Wi.Put.u32(U32.from_nat(List.length(&2, Dg.Diag, ds)), Put.diags.go(ds, Nil{}))), Demand{m0, sk_opt, Cursor.none{}}}
 
 # Cost entry sorting and serialization
@@ -1337,7 +1352,7 @@ def Put.cost_rows(rs: List<&2, CostRow>, r: X.Bytes) -> X.Bytes:
     case Con{CostRow{k, s}, rest}:
       Wi.Put.lp(k, Wi.Put.u32(s, Put.cost_rows(rest, r)))
 
-def Made.filter.add(hit: Bool, m: Sv.Made, tail: List<&2, Sv.Made>) -> List<&2, Sv.Made>:
+def Made.filter.add(hit: Bool, m: Sc.Made, tail: List<&2, Sc.Made>) -> List<&2, Sc.Made>:
   match hit:
     case True{}:
       Con{m, tail}
@@ -1351,14 +1366,14 @@ def Made.filter.hit(eq: Bool, k: X.Bytes, ktarget: X.Bytes) -> Bool:
     case False{}:
       Sd.Name.is_eq(k, ktarget)
 
-def Made.filter.go(ms: List<&2, Sv.Made>, +target: X.Bytes, +ktarget: X.Bytes) -> List<&2, Sv.Made>:
+def Made.filter.go(ms: List<&2, Sc.Made>, +target: X.Bytes, +ktarget: X.Bytes) -> List<&2, Sc.Made>:
   match ms:
     case Nil{}:
       Nil{}
-    case Con{Sv.Made{s, +k, n, sz, cs}, rest}:
-      Made.filter.add(Made.filter.hit(Sd.Name.is_eq(k, target), k, ktarget), Sv.Made{s, k, n, sz, cs}, Made.filter.go(rest, target, ktarget))
+    case Con{Sc.Made{s, +k, n, sz, cs}, rest}:
+      Made.filter.add(Made.filter.hit(Sd.Name.is_eq(k, target), k, ktarget), Sc.Made{s, k, n, sz, cs}, Made.filter.go(rest, target, ktarget))
 
-def Made.filter(ms: List<&2, Sv.Made>, target: X.Bytes) -> List<&2, Sv.Made>:
+def Made.filter(ms: List<&2, Sc.Made>, target: X.Bytes) -> List<&2, Sc.Made>:
   match target:
     case Nil{}:
       ms
@@ -1366,44 +1381,44 @@ def Made.filter(ms: List<&2, Sv.Made>, target: X.Bytes) -> List<&2, Sv.Made>:
       +t : X.Bytes = Con{b, r}
       Made.filter.go(ms, t, Ei.Bytes.tt(t, True{}))
 
-def Put.mades.go(ms: List<&2, Sv.Made>, r: X.Bytes) -> X.Bytes:
+def Put.mades.go(ms: List<&2, Sc.Made>, r: X.Bytes) -> X.Bytes:
   match ms:
     case Nil{}:
       r
-    case Con{Sv.Made{s, k, n, sz, cs}, rest}:
-      Wi.Put(Sv.Side.byte(s), Wi.Put.u32(U32.from_nat(n), Wi.Put.u32(U32.from_nat(sz), Wi.Put.u32(U32.from_nat(cs), Wi.Put.lp(k, Put.mades.go(rest, r))))))
+    case Con{Sc.Made{s, k, n, sz, cs}, rest}:
+      Wi.Put(Sc.Side.byte(s), Wi.Put.u32(U32.from_nat(n), Wi.Put.u32(U32.from_nat(sz), Wi.Put.u32(U32.from_nat(cs), Wi.Put.lp(k, Put.mades.go(rest, r))))))
 
-def Handle.cost.reply(cdefs: U32, cbytes: U32, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +target: X.Bytes, +top_k: U32) -> Turn:
+def Handle.cost.reply(~Eng: Data, ~made: Eng -> List<&2, Sc.Made>, cdefs: U32, cbytes: U32, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +target: X.Bytes, +top_k: U32) -> Turn<Eng>:
   match meta:
     case Meta{k, kp, sd, st, so, sr, sh, +cs, +cn, +en, ed, et, el, rev}:
       +own = Cost.get(cs, target)
       +limit = U32.to_nat(Bool.pick(U32, U32.is_zero(top_k), 20, top_k))
       +top_cs = List.take(&2, CostRow, Costs.top(cn, cs), limit)
-      +mades = List.take(&2, Sv.Made, Made.filter(Sv.Engine.made(en), target), limit)
+      +mades = List.take(&2, Sc.Made, Made.filter(made(en), target), limit)
       +reply = Wi.Put(79, Wi.Put.u32(own, Wi.Put.u32(cdefs, Wi.Put.u32(cbytes,
         Wi.Put.u32(U32.from_nat(List.length(&2, CostRow, top_cs)), Put.cost_rows(top_cs,
-          Wi.Put.u32(U32.from_nat(List.length(&2, Sv.Made, mades)), Put.mades.go(mades, Nil{}))))))))
+          Wi.Put.u32(U32.from_nat(List.length(&2, Sc.Made, mades)), Put.mades.go(mades, Nil{}))))))))
       Turn.do{reply, Demand{Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}, sk_opt, Cursor.none{}}}
 
-def Handle.cost.cone(cr: G.ConeRes, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, target: X.Bytes, top_k: U32) -> Turn:
+def Handle.cost.cone(~Eng: Data, ~made: Eng -> List<&2, Sc.Made>, cr: G.ConeRes, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, target: X.Bytes, top_k: U32) -> Turn<Eng>:
   match cr:
     case G.ConeRes{m1, G.Cone{cdefs, cbytes, _}}:
       +m0 = meta
-      Handle.cost.reply(cdefs, cbytes, Meta.with_kept_plain(m0, G.Memo.with(Meta.kept_plain(m0), m1)), sk_opt, target, top_k)
+      Handle.cost.reply(~Eng, ~made, cdefs, cbytes, Meta.with_kept_plain(Eng, m0, G.Memo.with(Meta.kept_plain(Eng, m0), m1)), sk_opt, target, top_k)
 
-def Handle.cost.memo(mm: Maybe<&2, R.Memo>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +target: X.Bytes, top_k: U32) -> Turn:
+def Handle.cost.memo(~Eng: Data, ~made: Eng -> List<&2, Sc.Made>, mm: Maybe<&2, R.Memo>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +target: X.Bytes, top_k: U32) -> Turn<Eng>:
   match mm target:
     case None{} _:
-      Handle.cost.reply(0, 0, meta, sk_opt, target, top_k)
+      Handle.cost.reply(~Eng, ~made, 0, 0, meta, sk_opt, target, top_k)
     case Some{_} Nil{}:
-      Handle.cost.reply(0, 0, meta, sk_opt, target, top_k)
+      Handle.cost.reply(~Eng, ~made, 0, 0, meta, sk_opt, target, top_k)
     case Some{m} Con{b, r}:
       +m0 = meta
-      Handle.cost.cone(G.Reach.cone(m, L.Files.all(L.Kept.f(Meta.kept_plain(m0))), Con{b, r}), m0, sk_opt, Con{b, r}, top_k)
+      Handle.cost.cone(~Eng, ~made, G.Reach.cone(m, L.Files.all(L.Kept.f(Meta.kept_plain(Eng, m0))), Con{b, r}), m0, sk_opt, Con{b, r}, top_k)
 
-def Handle.cost(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, target: X.Bytes, top_k: U32) -> Turn:
+def Handle.cost(~Eng: Data, ~made: Eng -> List<&2, Sc.Made>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, target: X.Bytes, top_k: U32) -> Turn<Eng>:
   +m0 = meta
-  Handle.cost.memo(G.Memo.ensure(Meta.kept_plain(m0)), m0, sk_opt, target, top_k)
+  Handle.cost.memo(~Eng, ~made, G.Memo.ensure(Meta.kept_plain(Eng, m0)), m0, sk_opt, target, top_k)
 
 # Hubs
 def Put.hubs.go(hs: List<&2, G.Hub>, r: X.Bytes) -> X.Bytes:
@@ -1413,24 +1428,24 @@ def Put.hubs.go(hs: List<&2, G.Hub>, r: X.Bytes) -> X.Bytes:
     case Con{G.Hub{name, rev, dom, callers}, rest}:
       Wi.Put.lp(name, Wi.Put.u32(rev, Wi.Put.u32(dom, Wi.Put.u32(callers, Put.hubs.go(rest, r)))))
 
-def Handle.hubs.res(hr: G.HubsRes, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Handle.hubs.res(-Eng: Data, hr: G.HubsRes, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match hr:
     case G.HubsRes{m1, +hs}:
       +m0 = meta
-      +meta1 = Meta.with_kept_plain(m0, G.Memo.with(Meta.kept_plain(m0), m1))
+      +meta1 = Meta.with_kept_plain(Eng, m0, G.Memo.with(Meta.kept_plain(Eng, m0), m1))
       Turn.do{Wi.Put(85, Wi.Put.u32(U32.from_nat(List.length(&2, G.Hub, hs)), Put.hubs.go(hs, Nil{}))), Demand{meta1, sk_opt, Cursor.none{}}}
 
-def Handle.hubs.memo(mm: Maybe<&2, R.Memo>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: X.Bytes, +top_k: U32) -> Turn:
+def Handle.hubs.memo(-Eng: Data, mm: Maybe<&2, R.Memo>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: X.Bytes, +top_k: U32) -> Turn<Eng>:
   match mm:
     case None{}:
       Turn.do{Wi.Put(85, Wi.Put.u32(0, Nil{})), Demand{meta, sk_opt, Cursor.none{}}}
     case Some{m}:
       +m0 = meta
-      Handle.hubs.res(G.Reach.hubs(m, L.Files.all(L.Kept.f(Meta.kept_plain(m0))), entry, Bool.pick(U32, U32.is_zero(top_k), 20, top_k)), m0, sk_opt)
+      Handle.hubs.res(Eng, G.Reach.hubs(m, L.Files.all(L.Kept.f(Meta.kept_plain(Eng, m0))), entry, Bool.pick(U32, U32.is_zero(top_k), 20, top_k)), m0, sk_opt)
 
-def Handle.hubs(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: X.Bytes, top_k: U32) -> Turn:
+def Handle.hubs(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, entry: X.Bytes, top_k: U32) -> Turn<Eng>:
   +m0 = meta
-  Handle.hubs.memo(G.Memo.ensure(Meta.kept_plain(m0)), m0, sk_opt, entry, top_k)
+  Handle.hubs.memo(Eng, G.Memo.ensure(Meta.kept_plain(Eng, m0)), m0, sk_opt, entry, top_k)
 
 # Why
 def Put.names.go(ns: List<&2, X.Bytes>, r: X.Bytes) -> X.Bytes:
@@ -1471,42 +1486,42 @@ def Why.hints.of(hit: Maybe<&2, List<&2, Sl.Hint>>, kdef: X.Bytes, sh: Nm.Trie<L
     case None{}:
       Maybe.default(&2, List<&2, Sl.Hint>, Nm.Trie.get(List<&2, Sl.Hint>, kdef, sh), Nil{})
 
-def Why.log.of(hit: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, en: En.Engine, side: Nt.Side, kdef: X.Bytes) -> List<&2, Dr.Choice>:
+def Why.log.of(~Eng: Data, ~log: Eng -> Nt.Side -> X.Bytes -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, hit: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, en: Eng, side: Nt.Side, kdef: X.Bytes) -> List<&2, Dr.Choice>:
   match hit:
     case Some{Some{cs}}:
       cs
     case Some{None{}}:
       Nil{}
     case None{}:
-      Log.choices(En.Engine.log(en, side, kdef))
+      Log.choices(log(en, side, kdef))
 
-def Handle.why.reply(path: Maybe<&2, List<&2, X.Bytes>>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +def_name: X.Bytes) -> Turn:
+def Handle.why.reply(~Eng: Data, ~log: Eng -> Nt.Side -> X.Bytes -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, path: Maybe<&2, List<&2, X.Bytes>>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +def_name: X.Bytes) -> Turn<Eng>:
   match meta:
     case Meta{k, kp, sd, st, so, sr, +sh, cs, cn, +en, ed, et, el, rev}:
       +kdef = Ei.Bytes.tt(def_name, True{})
       +hs = Why.hints.of(Nm.Trie.get(List<&2, Sl.Hint>, def_name, sh), kdef, sh)
-      +cc = Why.log.of(En.Engine.log(en, Nt.Side.call{}, def_name), en, Nt.Side.call{}, kdef)
-      +vc = Why.log.of(En.Engine.log(en, Nt.Side.value{}, def_name), en, Nt.Side.value{}, kdef)
+      +cc = Why.log.of(~Eng, ~log, log(en, Nt.Side.call{}, def_name), en, Nt.Side.call{}, kdef)
+      +vc = Why.log.of(~Eng, ~log, log(en, Nt.Side.value{}, def_name), en, Nt.Side.value{}, kdef)
       +reply = Wi.Put(87, Put.path(path, Put.hints(hs, Put.choices(cc, Put.choices(vc, Nil{})))))
       Turn.do{reply, Demand{Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}, sk_opt, Cursor.none{}}}
 
-def Handle.why.res(pr: G.PathRes, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, def_name: X.Bytes) -> Turn:
+def Handle.why.res(~Eng: Data, ~log: Eng -> Nt.Side -> X.Bytes -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, pr: G.PathRes, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, def_name: X.Bytes) -> Turn<Eng>:
   match pr:
     case G.PathRes{m1, path}:
       +m0 = meta
-      Handle.why.reply(path, Meta.with_kept_plain(m0, G.Memo.with(Meta.kept_plain(m0), m1)), sk_opt, def_name)
+      Handle.why.reply(~Eng, ~log, path, Meta.with_kept_plain(Eng, m0, G.Memo.with(Meta.kept_plain(Eng, m0), m1)), sk_opt, def_name)
 
-def Handle.why.memo(mm: Maybe<&2, R.Memo>, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +def_name: X.Bytes, entry: X.Bytes) -> Turn:
+def Handle.why.memo(~Eng: Data, ~log: Eng -> Nt.Side -> X.Bytes -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, mm: Maybe<&2, R.Memo>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +def_name: X.Bytes, entry: X.Bytes) -> Turn<Eng>:
   match mm:
     case None{}:
-      Handle.why.reply(None{}, meta, sk_opt, def_name)
+      Handle.why.reply(~Eng, ~log, None{}, meta, sk_opt, def_name)
     case Some{m}:
       +m0 = meta
-      Handle.why.res(G.Reach.path(m, L.Files.all(L.Kept.f(Meta.kept_plain(m0))), entry, def_name), m0, sk_opt, def_name)
+      Handle.why.res(~Eng, ~log, G.Reach.path(m, L.Files.all(L.Kept.f(Meta.kept_plain(Eng, m0))), entry, def_name), m0, sk_opt, def_name)
 
-def Handle.why(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, def_name: X.Bytes, entry: X.Bytes) -> Turn:
+def Handle.why(~Eng: Data, ~log: Eng -> Nt.Side -> X.Bytes -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, def_name: X.Bytes, entry: X.Bytes) -> Turn<Eng>:
   +m0 = meta
-  Handle.why.memo(G.Memo.ensure(Meta.kept_plain(m0)), m0, sk_opt, def_name, entry)
+  Handle.why.memo(~Eng, ~log, G.Memo.ensure(Meta.kept_plain(Eng, m0)), m0, sk_opt, def_name, entry)
 
 # Suggest (resumable via src/Theory/suggest.bend)
 def Suggest.is_done(s: Sg.Search) -> Bool:
@@ -1516,36 +1531,36 @@ def Suggest.is_done(s: Sg.Search) -> Bool:
     case _:
       False{}
 
-def Suggest.step.done(done: Bool, text: X.Bytes, s1: Sg.Search, fuel: U32, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Suggest.step.done(-Eng: Data, done: Bool, text: X.Bytes, s1: Sg.Search, fuel: U32, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match done:
     case True{}:
       Turn.do{Wi.Put(71, Wi.Put(1, Wi.Put.lp(text, Nil{}))), Demand{meta, sk_opt, Cursor.none{}}}
     case False{}:
       Turn.do{Wi.Put(71, Wi.Put(0, Wi.Put.lp(text, Nil{}))), Demand{meta, sk_opt, Cursor.suggest{s1, fuel}}}
 
-def Suggest.step(s: Sg.Search, +fuel: U32, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Suggest.step(-Eng: Data, s: Sg.Search, +fuel: U32, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   +s1 = Sg.Search.resume(U32.to_nat(Bool.pick(U32, U32.is_zero(fuel), 16, fuel)), s)
-  Suggest.step.done(Suggest.is_done(s1), Sg.Offers.put(Sg.Search.results(s1)), s1, fuel, meta, sk_opt)
+  Suggest.step.done(Eng, Suggest.is_done(s1), Sg.Offers.put(Sg.Search.results(s1)), s1, fuel, meta, sk_opt)
 
-def Suggest.emitted(em: Emitted, root: X.Bytes, fuel: U32, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Suggest.emitted(-Eng: Data, em: Emitted, root: X.Bytes, fuel: U32, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match em:
     case Emitted.err{why}:
       Turn.do{Put.err(why), Demand{meta, sk_opt, Cursor.none{}}}
     case Emitted.ok{+ds}:
       +kroot = Kernel.name(root, Defs.trie(ds, Nm.Trie.empty{}))
-      Suggest.step(Sg.Search.start(ds, Fx.Defs.of(ds), kroot), fuel, meta, sk_opt)
+      Suggest.step(Eng, Sg.Search.start(ds, Fx.Defs.of(ds), kroot), fuel, meta, sk_opt)
 
-def Suggest.asked(asked: L.Asked, root: X.Bytes, fuel: U32, meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn:
+def Suggest.asked(-Eng: Data, asked: L.Asked, root: X.Bytes, fuel: U32, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>) -> Turn<Eng>:
   match asked:
     case L.Asked{kp1, r}:
-      Suggest.emitted(Load.emit(r, False{}, True{}, None{}), root, fuel, Meta.with_kept_plain(meta, kp1), sk_opt)
+      Suggest.emitted(Eng, Load.emit(r, False{}, True{}, None{}), root, fuel, Meta.with_kept_plain(Eng, meta, kp1), sk_opt)
 
-def Handle.suggest(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +root: X.Bytes, fuel: U32) -> Turn:
+def Handle.suggest(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +root: X.Bytes, fuel: U32) -> Turn<Eng>:
   +m0 = meta
-  Suggest.asked(L.Front.ask(Meta.kept_plain(m0), [root]), root, fuel, m0, sk_opt)
+  Suggest.asked(Eng, L.Front.ask(Meta.kept_plain(Eng, m0), [root]), root, fuel, m0, sk_opt)
 
 # Status (I): all kept server state reported directly by Bend
-def Handle.status(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, cur: Cursor) -> Turn:
+def Handle.status(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, cur: Cursor) -> Turn<Eng>:
   match meta:
     case Meta{+k, kp, sd, st, so, sr, sh, cs, +cn, en, ed, et, +el, +rev}:
       +entry = Files.first(L.Kept.f(k))
@@ -1554,90 +1569,98 @@ def Handle.status(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, cur: Cursor) ->
       Turn.do{reply, Demand{Meta{k, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}, sk_opt, cur}}
 
 # Resume (N)
-def Handle.next(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, cur: Cursor, fuel_opt: Maybe<&2, U32>) -> Turn:
+def Handle.next(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, cur: Cursor, fuel_opt: Maybe<&2, U32>) -> Turn<Eng>:
   match meta cur:
     case m0 Cursor.none{}:
       Turn.do{Wi.Put(69, Nil{}), Demand{m0, sk_opt, Cursor.none{}}}
     case m0 Cursor.check{sess, +names, target, +is_synth, saved_fuel}:
       +f = Maybe.default(&2, U32, fuel_opt, saved_fuel)
       +limits : Contract.Limits = Contract.Limits{U32.max(U32.from_nat(List.length(&2, X.Bytes, names)), 1), Bool.pick(U32, is_synth, 1, 0), 0, 0}
-      Check.finish(Check.page(sess, f, limits), m0, names, target, is_synth, f)
+      Check.finish(Eng, Check.page(sess, f, limits), m0, names, target, is_synth, f)
     case m0 Cursor.suggest{search, saved_fuel}:
       +f = Maybe.default(&2, U32, fuel_opt, saved_fuel)
-      Suggest.step(search, f, m0, sk_opt)
+      Suggest.step(Eng, search, f, m0, sk_opt)
 
 # Load & Edit
 # -----------
 
-def Handle.load(meta: Meta, bundle: X.Bytes) -> Turn:
+def Handle.load(~Eng: Data, ~open: Unit -> Eng, meta: Meta<Eng>, bundle: X.Bytes) -> Turn<Eng>:
   match meta:
     case Meta{_, _, _, _, _, _, _, _, _, _, _, _, _, +rev}:
       +rev1 = U32.inc(rev)
       +k0 = L.Kept.first(bundle)
-      +m1 : Meta = Meta{
+      +m1 : Meta<Eng> = Meta{
         k0, Kept.no_host(k0),
         Nil{}, Nm.Trie.empty{}, Nil{}, 0, Nm.Trie.empty{},
         Nm.Trie.empty{}, Nil{},
-        En.Engine.open(Bui.Own.runtime(Bd.Own{}), C.Compiler.fuel()), Nil{}, Nm.Trie.empty{}, False{},
+        open(Unit{}), Nil{}, Nm.Trie.empty{}, False{},
         rev1}
       Turn.do{Wi.Put(65, Wi.Put.u32(rev1, Nil{})), Demand{m1, None{}, Cursor.none{}}}
 
-def Handle.edit(meta: Meta, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +path: X.Bytes, +bs: X.Bytes) -> Turn:
+def Handle.edit(-Eng: Data, meta: Meta<Eng>, sk_opt: Maybe<&1, F.Kept<B.Kept>>, +path: X.Bytes, +bs: X.Bytes) -> Turn<Eng>:
   match meta:
     case Meta{kept, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, +rev}:
       +rev1 = U32.inc(rev)
-      +m1 : Meta = Meta{L.Kept.edit(kept, path, bs), Kept.edit_plain(kp, path, bs), sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev1}
+      +m1 : Meta<Eng> = Meta{L.Kept.edit(kept, path, bs), Kept.edit_plain(kp, path, bs), sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev1}
       Turn.do{Wi.Put(65, Wi.Put.u32(rev1, Nil{})), Demand{m1, sk_opt, Cursor.none{}}}
 
 # Top-level server step
 # ---------------------
 
-def Server.step(d: Demand, c: Cmd) -> Turn:
+def Server.step(
+  ~Eng: Data,
+  ~open: Unit -> Eng,
+  ~load: List<&2, Bk.Def> -> Eng -> Eng,
+  ~edit: List<&2, Inc.DefDelta> -> Eng -> Eng,
+  ~compile: Eng -> Compiled<Eng>,
+  ~made: Eng -> List<&2, Sc.Made>,
+  ~log: Eng -> Nt.Side -> X.Bytes -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>,
+  d: Demand<Eng>, c: Cmd) -> Turn<Eng>:
   match d c:
     case Demand{meta, _, _} Cmd.load{bundle}:
-      Handle.load(meta, bundle)
+      Handle.load(~Eng, ~open, meta, bundle)
     case Demand{meta, sk, cur} Cmd.edit{path, bs}:
-      Handle.edit(meta, Cursor.reclaim(cur, sk), path, bs)
+      Handle.edit(Eng, meta, Cursor.reclaim(cur, sk), path, bs)
     case Demand{meta, sk, cur} Cmd.compile{entry, _}:
-      Handle.compile(meta, Cursor.reclaim(cur, sk), entry)
+      Handle.compile(~Eng, ~load, ~edit, ~compile, meta, Cursor.reclaim(cur, sk), entry)
     case Demand{meta, sk, cur} Cmd.check{sc, target, fuel}:
-      Handle.check(meta, Cursor.reclaim(cur, sk), sc, target, fuel)
+      Handle.check(Eng, meta, Cursor.reclaim(cur, sk), sc, target, fuel)
     case Demand{meta, sk, cur} Cmd.synth{target, fuel}:
-      Handle.synth(meta, Cursor.reclaim(cur, sk), target, fuel)
+      Handle.synth(Eng, meta, Cursor.reclaim(cur, sk), target, fuel)
     case Demand{meta, sk, cur} Cmd.holes{entry}:
-      Handle.holes(meta, Cursor.reclaim(cur, sk), entry)
+      Handle.holes(Eng, meta, Cursor.reclaim(cur, sk), entry)
     case Demand{meta, sk, cur} Cmd.diagnose{path}:
-      Handle.diagnose(meta, Cursor.reclaim(cur, sk), path)
+      Handle.diagnose(Eng, meta, Cursor.reclaim(cur, sk), path)
     case Demand{meta, sk, cur} Cmd.cost{target, top_k}:
-      Handle.cost(meta, Cursor.reclaim(cur, sk), target, top_k)
+      Handle.cost(~Eng, ~made, meta, Cursor.reclaim(cur, sk), target, top_k)
     case Demand{meta, sk, cur} Cmd.hubs{entry, top_k}:
-      Handle.hubs(meta, Cursor.reclaim(cur, sk), entry, top_k)
+      Handle.hubs(Eng, meta, Cursor.reclaim(cur, sk), entry, top_k)
     case Demand{meta, sk, cur} Cmd.why{def_name, entry}:
-      Handle.why(meta, Cursor.reclaim(cur, sk), def_name, entry)
+      Handle.why(~Eng, ~log, meta, Cursor.reclaim(cur, sk), def_name, entry)
     case Demand{meta, sk, cur} Cmd.suggest{root, fuel}:
-      Handle.suggest(meta, Cursor.reclaim(cur, sk), root, fuel)
+      Handle.suggest(Eng, meta, Cursor.reclaim(cur, sk), root, fuel)
     case Demand{meta, sk, cur} Cmd.status{}:
-      Handle.status(meta, sk, cur)
+      Handle.status(Eng, meta, sk, cur)
     case Demand{meta, sk, cur} Cmd.next{fuel_opt}:
-      Handle.next(meta, sk, cur, fuel_opt)
+      Handle.next(Eng, meta, sk, cur, fuel_opt)
     case Demand{+meta, _, _} Cmd.halt{}:
-      Turn.halt{Wi.Put(65, Wi.Put.u32(Meta.rev(meta), Nil{})), meta}
+      Turn.halt{Wi.Put(65, Wi.Put.u32(Meta.rev(Eng, meta), Nil{})), meta}
     case Demand{meta, sk, cur} Cmd.bad{}:
       Turn.do{Wi.Put(69, Nil{}), Demand{meta, sk, cur}}
 
 # Session runner
 # --------------
 
-def Turn.session(~L: Type, ~ask: X.Bytes -> (X.Bytes -> L) -> L, ~end: L, t: Turn, go: Demand -> X.Bytes -> L) -> L:
+def Turn.session(~Eng: Data, ~L: Type, ~ask: X.Bytes -> (X.Bytes -> L) -> L, ~end: L, t: Turn<Eng>, go: Demand<Eng> -> X.Bytes -> L) -> L:
   match t:
     case Turn.halt{r, _}:
       ask(r, q => end)
     case Turn.do{r, next}:
       ask(r, go(next))
 
-def Server.session(~L: Type, ~ask: X.Bytes -> (X.Bytes -> L) -> L, ~end: L, n: Nat, d: Demand, q: X.Bytes) -> L:
+def Server.session(~Eng: Data, ~step: Demand<Eng> -> Cmd -> Turn<Eng>, ~L: Type, ~ask: X.Bytes -> (X.Bytes -> L) -> L, ~end: L, n: Nat, d: Demand<Eng>, q: X.Bytes) -> L:
   match n:
     case 0n:
       end
     case 1n+m:
-      Turn.session(~L, ~ask, ~end, Server.step(d, Cmd.read(q)), next => r => Server.session(~L, ~ask, ~end, m, next, r))
+      Turn.session(~Eng, ~L, ~ask, ~end, step(d, Cmd.read(q)), next => r => Server.session(~Eng, ~step, ~L, ~ask, ~end, m, next, r))
