@@ -42,7 +42,11 @@ def def.obj.eq(+kn: Bd.Known, +s: Nt.Side, d: Maybe<&2, Bk.Def>) -> {Swb.Def.obj
 
 # FACT: what the walk of the book b from the homes ss gives (walk_ok.bend)
 def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
-  Swb.book.walk(~Ob.Obj, ~Bui.Obj.homes, ~Ob.Obj.of, b, ss)
+  O.walk.ok(~Ob.Obj, ~Bui.Obj.homes, ~Bd.Book, ~Bd.Book, ~Bui.Book.get, ~(x => st => q => {st == x : Bd.Book}),
+    ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)),
+    ~(+x => +st => +h => +p => +qs => i => Swb.get.right(~Ob.Obj, ~Ob.Obj.of, x, st, h, p, qs, i)),
+    ~(+x => +h => S.known.or(Ob.Obj, Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => Swb.known.of(~Ob.Obj, ~Ob.Obj.of, x, h, o, e))),
+    b, ss, b, {==})
 
 # the same with the parts of the book
 def defs.walk(+t: Nm.Trie<Bk.Def>, +kn: Bd.Known, +ss: List<&2, Nt.Home>) -> O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, t, ss, Bd.Book{t, kn}), ss, g => Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}):
