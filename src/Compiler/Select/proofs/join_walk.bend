@@ -316,9 +316,9 @@ def gt.two(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Bloc
 def GtGoal(v: Fl.Val) -> Type:
   @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+r: Nt.Fn -> @+n: Nat -> @+i: Nat -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+x: Fl.Val -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)) -> @+fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})) -> @+fr: Wf.Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})) -> @+f: W.Fits(n) -> @+g: W.Fits(i) -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> Comes(bs, gt.st(h, l, r, v, n, i, ty, fs), W.Both(v, x), fs)
 
-def gt.step(+u: Fl.Val, sub: Fv.Sub(~GtGoal, u)) -> GtGoal(u):
+def gt.step(+u: Fl.Val, sub: Fv.Sub(GtGoal, u)) -> GtGoal(u):
   +bs0 => +h0 => +l0 => +r0 => +n0 => +i0 => +ty0 => +fs0 => +x0 => +find0 => +fl0 => +fr0 => +f0 => +g0 => +q0 =>
-    Fv.look.elim(u, n0, i0, z => res => Fv.Sub(~GtGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> Comes(bs0, gt.st(h0, l0, r0, z, n0, i0, ty0, fs0), W.Both(z, x0), fs0),
+    Fv.look.elim(u, n0, i0, z => res => Fv.Sub(GtGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> Comes(bs0, gt.st(h0, l0, r0, z, n0, i0, ty0, fs0), W.Both(z, x0), fs0),
       k => e => _ => e0 => three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, Comes(bs0, gt.st(h0, l0, r0, Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, n0, i0, ty0, fs0), W.Both(Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, x0), fs0), leaf.is(k, e, n0, i0, x0, e0), +ek => +de => +ex => gt.one(k, e, bs0, h0, l0, r0, n0, i0, ty0, fs0, x0, ek, de, ex)),
       k => a => b => s0 => e0 => Fv.sub.node(~GtGoal, k, a, b, Comes(bs0, gt.st(h0, l0, r0, Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, n0, i0, ty0, fs0), W.Both(Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, x0), fs0), s0, ga => gb =>
         gt.two(k, a, b, bs0, h0, l0, r0, n0, i0, ty0, fs0, x0, node.is(k, Fl.Pick.val(Nat.is_lt(i0, Hf(n0)), Fl.Val.look(a, Hf(n0), i0), Fl.Val.look(b, Hf(n0), Nat.sub(i0, Hf(n0)))), n0, x0, e0),
@@ -371,9 +371,9 @@ def pt.two(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Bloc
 def PtGoal(v: Fl.Val) -> Type:
   @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+r: Nt.Fn -> @+n: Nat -> @+i: Nat -> @+w: Fl.Val -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+x: Fl.Val -> @+u: Fl.Val -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)) -> @+fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})) -> @+fr: Wf.Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})) -> @+f: W.Fits(n) -> @+g: W.Fits(i) -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> @+k0: {Fl.Val.write(v, n, i, w) == Some{u} : E.Mv()} -> Comes(bs, pt.st(h, l, r, v, n, i, w, ty, fs), W.Both(u, x), fs)
 
-def pt.step(+v0: Fl.Val, sub: Fv.Sub(~PtGoal, v0)) -> PtGoal(v0):
+def pt.step(+v0: Fl.Val, sub: Fv.Sub(PtGoal, v0)) -> PtGoal(v0):
   +bs0 => +h0 => +l0 => +r0 => +n0 => +i0 => +w0 => +ty0 => +fs0 => +x0 => +u0 => +find0 => +fl0 => +fr0 => +f0 => +g0 => +q0 => +k00 =>
-    Fv.look.elim(v0, n0, i0, z => res => Fv.Sub(~PtGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> @+kw: {Fl.Val.write(z, n0, i0, w0) == Some{u0} : E.Mv()} -> Comes(bs0, pt.st(h0, l0, r0, z, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0),
+    Fv.look.elim(v0, n0, i0, z => res => Fv.Sub(PtGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> @+kw: {Fl.Val.write(z, n0, i0, w0) == Some{u0} : E.Mv()} -> Comes(bs0, pt.st(h0, l0, r0, z, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0),
       k => e => _ => e0 => kw => three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, Comes(bs0, pt.st(h0, l0, r0, Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0), leaf.is(k, e, n0, i0, x0, e0), +ek => +de => +ex => pt.one(k, e, bs0, h0, l0, r0, n0, i0, w0, ty0, fs0, x0, u0, ek, ex, leaf.put(k, e, n0, i0, w0, u0, kw))),
       k => a => b => s0 => e0 => kw => Fv.sub.node(~PtGoal, k, a, b, Comes(bs0, pt.st(h0, l0, r0, Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0), s0, ga => gb =>
         pt.two(k, a, b, bs0, h0, l0, r0, n0, i0, w0, ty0, fs0, x0, u0, node.is(k, Fl.Pick.val(Nat.is_lt(i0, Hf(n0)), Fl.Val.look(a, Hf(n0), i0), Fl.Val.look(b, Hf(n0), Nat.sub(i0, Hf(n0)))), n0, x0, e0), node.is(k, Fl.Pick.val(Nat.is_lt(i0, Hf(n0)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Hf(n0), i0, w0)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Hf(n0), Nat.sub(i0, Hf(n0)), w0))), n0, u0, kw),
@@ -452,9 +452,9 @@ def sz.node(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Blo
 def SzGoal(v: Fl.Val) -> Type:
   @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+g: Nt.Fn -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+d: Nat -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 2n, Sl.Code.size(h, l)) -> @+fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.sized(g)) -> @+q: {Fl.Val.depth(v) == Some{d} : Dm()} -> Comes(bs, sz.st(h, l, v, ty, fs), W.Both(v, W.Num(W.Size(d))), fs)
 
-def sz.step(+u: Fl.Val, sub: Fv.Sub(~SzGoal, u)) -> SzGoal(u):
+def sz.step(+u: Fl.Val, sub: Fv.Sub(SzGoal, u)) -> SzGoal(u):
   +bs0 => +h0 => +l0 => +g0 => +ty0 => +fs0 => +d0 => +find0 => +fl0 => +q0 =>
-    Fv.depth.elim(u, z => res => Fv.Sub(~SzGoal, z) -> @+e0: {res == Some{d0} : Dm()} -> Comes(bs0, sz.st(h0, l0, z, ty0, fs0), W.Both(z, W.Num(W.Size(d0))), fs0),
+    Fv.depth.elim(u, z => res => Fv.Sub(SzGoal, z) -> @+e0: {res == Some{d0} : Dm()} -> Comes(bs0, sz.st(h0, l0, z, ty0, fs0), W.Both(z, W.Num(W.Size(d0))), fs0),
       k => e => _ => e0 => sz.leaf(k, e, bs0, h0, l0, ty0, fs0, d0, depth.leaf(Sd.Name.is_eq(k, Fl.Name.leaf()), d0, e0)),
       k => a => b => s0 => e0 => Fv.sub.node(~SzGoal, k, a, b, Comes(bs0, sz.st(h0, l0, Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, ty0, fs0), W.Both(Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, W.Num(W.Size(d0))), fs0), s0, ga => _ =>
         sz.node(k, a, b, bs0, h0, l0, g0, ty0, fs0, d0, find0, fl0, depth.node(Sd.Name.is_eq(k, Fl.Name.node()), Fl.Val.depth(a), d0, e0),

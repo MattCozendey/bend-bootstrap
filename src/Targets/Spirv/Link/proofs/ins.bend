@@ -1273,13 +1273,13 @@ def ins.run.fix.true(nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +
 
 # Generic `Nt.Wd` splitters via `Nv.wd.at.f`
 def wd.split.num(w: Nt.Wd, -R: Type, -f: Nt.Wd -> R, -d: R,
-  e: {Nv.wd.mask_f(16n, R, f, _ => d) == Nv.wd.def_f(R, _ => d) : Nt.Wd -> R}) ->
+  e: {Nv.wd.sees(R, Nv.wd.mask_f(16n, R, f, _ => d)) == Nv.wd.sees(R, Nv.wd.def_f(R, _ => d)) : Nt.Wd -> R -> Type}) ->
   Either<&2, &2, Sigma<&2, &2, Nat, k => {w == Nt.Wd.num{k} : Nt.Wd}>, {f(w) == d : R}>:
   Nv.wd.at.f(16n, R, w, f, _ => d, u => r => Either<&2, &2, Sigma<&2, &2, Nat, k => {u == Nt.Wd.num{k} : Nt.Wd}>, {r == d : R}>,
     _ => Inr{{==}}, e, +k => Inl{(k, {==})})
 
 def wd.split.adr(w: Nt.Wd, -R: Type, -f: Nt.Wd -> R, -d: R,
-  e: {Nv.wd.mask_f(15n, R, f, _ => d) == Nv.wd.def_f(R, _ => d) : Nt.Wd -> R}) ->
+  e: {Nv.wd.sees(R, Nv.wd.mask_f(15n, R, f, _ => d)) == Nv.wd.sees(R, Nv.wd.def_f(R, _ => d)) : Nt.Wd -> R -> Type}) ->
   Either<&2, &2, Sigma<&2, &2, Nat, a => {w == Nt.Wd.adr{a} : Nt.Wd}>, {f(w) == d : R}>:
   Nv.wd.at.f(15n, R, w, f, _ => d, u => r => Either<&2, &2, Sigma<&2, &2, Nat, a => {u == Nt.Wd.adr{a} : Nt.Wd}>, {r == d : R}>,
     _ => Inr{{==}}, e, +a => Inl{(a, {==})})

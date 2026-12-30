@@ -188,12 +188,11 @@ def wp.eval(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>) -> {El.Ev
     ~(u => +e0 => +xs0 => EvD(u, e0, xs0)),
     ~EvG,
     ~(+u => +e0 => +xs0 => ev.end(El.Term.takes(u), u, e0, xs0)),
-    ~{==},
     ~(+p => +f => ih => +e0 => +xs0 => ev.lam(p, f, ih, e0, xs0)),
     ~ev.c_app,
     ~(+h => ih => +e0 => +xs0 => ev.prj(h, ih, e0, xs0)),
     ~(+k => +h => +m => ihh => ihm => +e0 => +xs0 => ev.mat(k, h, m, ihh, ihm, e0, xs0)),
-    ~(+e0 => +xs0 => ev.end(True{}, Bk.Term.Efq{}, e0, xs0)),
+    ~(+e0 => +xs0 => ev.end(True{}, Bk.Term.Efq{}, e0, xs0)), {==},
     t)(e, xs)
 
 # More arguments
@@ -328,10 +327,9 @@ def wp.app(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +ys: List<
     ~(u => +e0 => +xs0 => +ys0 => ApD(u, e0, xs0, ys0)),
     ~ApG,
     ~(+u => +e0 => +xs0 => +ys0 => ap.end(u, e0, xs0, ys0)),
-    ~{==},
     ~(+p => +f => ih => +e0 => +xs0 => +ys0 => ap.lam(p, f, ih, e0, xs0, ys0)),
     ~ap.c_app,
     ~(+h => ih => +e0 => +xs0 => +ys0 => ap.prj(h, ih, e0, xs0, ys0)),
     ~(+k => +h => +m => ihh => ihm => +e0 => +xs0 => +ys0 => ap.mat(k, h, m, ihh, ihm, e0, xs0, ys0)),
-    ~(+e0 => +xs0 => +ys0 => cont.efq(xs0, e0, ys0)),
+    ~(+e0 => +xs0 => +ys0 => cont.efq(xs0, e0, ys0)), {==},
     t)(e, xs, ys)

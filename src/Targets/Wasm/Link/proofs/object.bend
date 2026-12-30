@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/view_pick.bend as Vp
 import ../../shared/proofs/leb.bend as L
 import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/parts.bend as P
@@ -166,6 +167,22 @@ def back.split(acc: List<&2, Ob.Part>, +xs: List<&2, Ob.Part>, +t: Ob.Rows, +r: 
               Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.back(rest, Con{x, Nil{}}), t, r), Ob.Parts.bytes(Con{x, Nil{}}, t, q), Nd.Part.bytes(x, t, q),
                 back.split(rest, Con{x, Nil{}}, t, r), Nd.link.con(x, Nil{}, t, q))))))
 
+def Pack.sees(-view: List<&2, Ob.Part> -> Ob.Pack) -> List<&2, Ob.Part> -> Ob.Pack -> Type:
+  Vp.cases(List<&2, Ob.Part> -> Ob.Pack -> Type,
+    \{Nil: Vp.Mark(Ob.Pack, view(Nil{}));
+    \{Con: \{Ob.Part.byte: b => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.byte{b}, rest}));
+           \{Ob.Part.two: x => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.two{x}, rest}));
+           \{Ob.Part.three: x => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.three{x}, rest}));
+           \{Ob.Part.four: x => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.four{x}, rest}));
+           \{Ob.Part.eight: a => b => c => d => e => f => g0 => h => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.eight{a, b, c, d, e, f, g0, h}, rest}));
+           \{Ob.Part.half: a => b => c => d => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.half{a, b, c, d}, rest}));
+           \{Ob.Part.pair: a => b => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.pair{a, b}, rest}));
+           \{Ob.Part.fn: s => p => u => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.fn{s, p, u}, rest}));
+           \{Ob.Part.fn_low: s => p => u => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.fn_low{s, p, u}, rest}));
+           \{Ob.Part.kind: p => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.kind{p}, rest}));
+           \{Ob.Part.kind_low: p => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.kind_low{p}, rest}));
+           \{Ob.Part.ctor: p => f => l => rest => Vp.Mark(Ob.Pack, view(Con{Ob.Part.ctor{p, f, l}, rest})); \{}}}}}}}}}}}}}; \{}}})
+
 def Pack.def(g: List<&2, Ob.Part> -> List<&2, Ob.Part>, acc: List<&2, Ob.Part>) -> List<&2, Ob.Part> -> Ob.Pack:
   \{Nil: Ob.Pack{g(Nil{}), acc};
   \{Con: \{Ob.Part.byte: b => rest => Ob.Pack{g(Con{Ob.Part.byte{b}, rest}), acc};
@@ -205,23 +222,23 @@ def pack.eq(-acc: List<&2, Ob.Part>, -ps: List<&2, Ob.Part>, -k: Ob.Pack, -t: Ob
   {==}
 
 def step.four(ps: List<&2, Ob.Part>, -g: List<&2, Ob.Part> -> List<&2, Ob.Part>, -f: List<&2, Ob.Part> -> Ob.Pack, -acc: List<&2, Ob.Part>, -t: Ob.Rows, -r: Bs(),
-  e: {Pack.mask(f, g, acc) == Pack.def(g, acc) : List<&2, Ob.Part> -> Ob.Pack},
+  e: {Pack.sees(Pack.mask(f, g, acc)) == Pack.sees(Pack.def(g, acc)) : List<&2, Ob.Part> -> Ob.Pack -> Type},
   hit: @+w: U32 -> @+rest: List<&2, Ob.Part> -> Pack.ok(f(g(Con{Ob.Part.four{w}, rest})), acc, g(Con{Ob.Part.four{w}, rest}), t, r)) ->
   Pack.ok(f(g(ps)), acc, g(ps), t, r):
   match ps:
-    case Nil{}: pack.eq(acc, g(Nil{}), f(g(Nil{})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Nil{}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
+    case Nil{}: pack.eq(acc, g(Nil{}), f(g(Nil{})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Nil{}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Nil{}), acc}, {==}))
     case Con{Ob.Part.four{+w}, +rest}: hit(w, rest)
-    case Con{Ob.Part.byte{+b}, +rest}: pack.eq(acc, g(Con{Ob.Part.byte{b}, rest}), f(g(Con{Ob.Part.byte{b}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.byte{b}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.two{+x}, +rest}: pack.eq(acc, g(Con{Ob.Part.two{x}, rest}), f(g(Con{Ob.Part.two{x}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.two{x}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.three{+x}, +rest}: pack.eq(acc, g(Con{Ob.Part.three{x}, rest}), f(g(Con{Ob.Part.three{x}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.three{x}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.eight{+a, +b, +c, +d, +e0, +f0, +g0, +h}, +rest}: pack.eq(acc, g(Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest}), f(g(Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.half{+a, +b, +c, +d}, +rest}: pack.eq(acc, g(Con{Ob.Part.half{a, b, c, d}, rest}), f(g(Con{Ob.Part.half{a, b, c, d}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.half{a, b, c, d}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.pair{+a, +b}, +rest}: pack.eq(acc, g(Con{Ob.Part.pair{a, b}, rest}), f(g(Con{Ob.Part.pair{a, b}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.pair{a, b}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.fn{+s, +p, +u}, +rest}: pack.eq(acc, g(Con{Ob.Part.fn{s, p, u}, rest}), f(g(Con{Ob.Part.fn{s, p, u}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.fn{s, p, u}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.fn_low{+s, +p, +u}, +rest}: pack.eq(acc, g(Con{Ob.Part.fn_low{s, p, u}, rest}), f(g(Con{Ob.Part.fn_low{s, p, u}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.fn_low{s, p, u}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.kind{+p}, +rest}: pack.eq(acc, g(Con{Ob.Part.kind{p}, rest}), f(g(Con{Ob.Part.kind{p}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.kind{p}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.kind_low{+p}, +rest}: pack.eq(acc, g(Con{Ob.Part.kind_low{p}, rest}), f(g(Con{Ob.Part.kind_low{p}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.kind_low{p}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
-    case Con{Ob.Part.ctor{+p, +f0, +l}, +rest}: pack.eq(acc, g(Con{Ob.Part.ctor{p, f0, l}, rest}), f(g(Con{Ob.Part.ctor{p, f0, l}, rest})), t, r, Equal.cong(List<&2, Ob.Part> -> Ob.Pack, Ob.Pack, q => q(Con{Ob.Part.ctor{p, f0, l}, rest}), Pack.mask(f, g, acc), Pack.def(g, acc), e))
+    case Con{Ob.Part.byte{+b}, +rest}: pack.eq(acc, g(Con{Ob.Part.byte{b}, rest}), f(g(Con{Ob.Part.byte{b}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.byte{b}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.byte{b}, rest}), acc}, {==}))
+    case Con{Ob.Part.two{+x}, +rest}: pack.eq(acc, g(Con{Ob.Part.two{x}, rest}), f(g(Con{Ob.Part.two{x}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.two{x}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.two{x}, rest}), acc}, {==}))
+    case Con{Ob.Part.three{+x}, +rest}: pack.eq(acc, g(Con{Ob.Part.three{x}, rest}), f(g(Con{Ob.Part.three{x}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.three{x}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.three{x}, rest}), acc}, {==}))
+    case Con{Ob.Part.eight{+a, +b, +c, +d, +e0, +f0, +g0, +h}, +rest}: pack.eq(acc, g(Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest}), f(g(Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.eight{a, b, c, d, e0, f0, g0, h}, rest}), acc}, {==}))
+    case Con{Ob.Part.half{+a, +b, +c, +d}, +rest}: pack.eq(acc, g(Con{Ob.Part.half{a, b, c, d}, rest}), f(g(Con{Ob.Part.half{a, b, c, d}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.half{a, b, c, d}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.half{a, b, c, d}, rest}), acc}, {==}))
+    case Con{Ob.Part.pair{+a, +b}, +rest}: pack.eq(acc, g(Con{Ob.Part.pair{a, b}, rest}), f(g(Con{Ob.Part.pair{a, b}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.pair{a, b}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.pair{a, b}, rest}), acc}, {==}))
+    case Con{Ob.Part.fn{+s, +p, +u}, +rest}: pack.eq(acc, g(Con{Ob.Part.fn{s, p, u}, rest}), f(g(Con{Ob.Part.fn{s, p, u}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.fn{s, p, u}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.fn{s, p, u}, rest}), acc}, {==}))
+    case Con{Ob.Part.fn_low{+s, +p, +u}, +rest}: pack.eq(acc, g(Con{Ob.Part.fn_low{s, p, u}, rest}), f(g(Con{Ob.Part.fn_low{s, p, u}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.fn_low{s, p, u}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.fn_low{s, p, u}, rest}), acc}, {==}))
+    case Con{Ob.Part.kind{+p}, +rest}: pack.eq(acc, g(Con{Ob.Part.kind{p}, rest}), f(g(Con{Ob.Part.kind{p}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.kind{p}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.kind{p}, rest}), acc}, {==}))
+    case Con{Ob.Part.kind_low{+p}, +rest}: pack.eq(acc, g(Con{Ob.Part.kind_low{p}, rest}), f(g(Con{Ob.Part.kind_low{p}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.kind_low{p}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.kind_low{p}, rest}), acc}, {==}))
+    case Con{Ob.Part.ctor{+p, +f0, +l}, +rest}: pack.eq(acc, g(Con{Ob.Part.ctor{p, f0, l}, rest}), f(g(Con{Ob.Part.ctor{p, f0, l}, rest})), t, r, Vp.point(List<&2, Ob.Part>, Ob.Pack, Con{Ob.Part.ctor{p, f0, l}, rest}, Pack.sees(Pack.mask(f, g, acc)), Pack.sees(Pack.def(g, acc)), e, Ob.Pack{g(Con{Ob.Part.ctor{p, f0, l}, rest}), acc}, {==}))
 
 def pack.swap(+acc: List<&2, Ob.Part>, +xs: List<&2, Ob.Part>, +ys: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs(),
   e: {Ob.Parts.bytes(xs, t, Ob.Parts.bytes(Ob.Parts.back(acc, Nil{}), t, r)) == Ob.Parts.bytes(ys, t, Ob.Parts.bytes(Ob.Parts.back(acc, Nil{}), t, r)) : Bs()}) ->

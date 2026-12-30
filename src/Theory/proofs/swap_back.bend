@@ -144,10 +144,9 @@ def data.on_rfl(u: Unit) -> data.goal(Bk.Term.Rfl{}, True{}):
 def data(-rs: List<&2, Sw.Rule>, x: Bk.Term, -x2: Bk.Term, w: Sw.Swap<rs, x, x2>, h: {Ev.Term.is_data(x) == True{} : Bool}) -> {Ev.Term.is_data(x2) == True{} : Bool}:
   Vt.term.data_ind(~Bool, ~Ev.Term.is_data, ~Vt.term.no_data, ~data.goal,
     ~data.on_other,
-    ~{==},
     ~data.on_pair,
     ~data.on_lab,
-    ~data.on_rfl, x)(rs, x2, w, h)
+    ~data.on_rfl, {==}, x)(rs, x2, w, h)
 
 def fits(-rs: List<&2, Sw.Rule>, q: Bk.Quan, +x: Bk.Term, -x2: Bk.Term, w: Sw.Swap<rs, x, x2>, h: {Ev.Quan.fits(q, x) == True{} : Bool}) -> {Ev.Quan.fits(q, x2) == True{} : Bool}:
   match q:

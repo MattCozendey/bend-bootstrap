@@ -158,7 +158,7 @@ def head.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: HeadG(f, El.Term.head(f)
   +N => +h => ih(N, Kt.and.l(N.known(f, N), N.known(x, N), h))
 
 def head(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}) -> {N.known(El.Term.head(t), N) == True{} : Bool}:
-  Vt.term.app_ind(~Bk.Term, ~El.Term.head, ~(u => u), ~HeadG, ~(_ => _ => h0 => h0), ~{==}, ~head.app, t)(N, h)
+  Vt.term.app_ind(~Bk.Term, ~El.Term.head, ~(u => u), ~HeadG, ~(_ => _ => h0 => h0), ~head.app, {==}, t)(N, h)
 
 def SpreadG(u: Bk.Term, r: List<&2, El.Arg> -> List<&2, El.Arg>) -> Type:
   @+xs: List<&2, El.Arg> -> @+N: N.Names() -> @+h: {N.known(u, N) == True{} : Bool} ->
@@ -172,7 +172,7 @@ def spread.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: SpreadG(f, El.Term.arg
 
 def spread(t: Bk.Term, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}, g: {args(xs, N) == True{} : Bool}) -> {args(El.Term.args(t, xs), N) == True{} : Bool}:
   Vt.term.app_ind(~(List<&2, El.Arg> -> List<&2, El.Arg>), ~El.Term.args, ~(_ => xs0 => xs0),
-    ~SpreadG, ~(_ => _ => _ => _ => g0 => g0), ~{==}, ~spread.app, t)(xs, N, h, g)
+    ~SpreadG, ~(_ => _ => _ => _ => g0 => g0), ~spread.app, {==}, t)(xs, N, h, g)
 
 # Calls
 # -----
@@ -272,12 +272,11 @@ def walk(t: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +N: List<&2, L
     ~(u => +e0 => +xs0 => El.Eval.walk.leaf(El.Term.takes(u), xs0, El.Term.spine(xs0, El.Term.subst(u, e0, 0n)))),
     ~WalkG,
     ~(+u => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => leaf(u, e0, xs0, N0, h0, g0, k0)),
-    ~{==},
     ~(+p => +f => ih => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => walk.lam(p, f, ih, e0, xs0, N0, h0, g0, k0)),
     ~walk.c_app,
     ~(+f => ih => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => walk.prj(f, ih, e0, xs0, N0, h0, g0, k0)),
     ~(+j => +f => +m => ihf => ihm => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => walk.mat(j, f, m, ihf, ihm, e0, xs0, N0, h0, g0, k0)),
-    ~(+e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => leaf(Bk.Term.Efq{}, e0, xs0, N0, h0, g0, k0)),
+    ~(+e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => leaf(Bk.Term.Efq{}, e0, xs0, N0, h0, g0, k0)), {==},
     t)(e, xs, N, h, g, k)
 
 # Books that agree
@@ -395,10 +394,10 @@ def vals.same(t: Bk.Term, b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&
     ~(u => ds0 => es0 => b0 => Tuple{El.Eval.vals(ds0, u, b0), El.Eval.vals(es0, u, b0)}),
     ~(u => _ => _ => b0 => Tuple{El.Eval.vals(Nil{}, u, b0), El.Eval.vals(Nil{}, u, b0)}),
     ~ValsG,
-    ~(_ => _ => _ => _ => _ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => _ => _ => _ => _ => {==}),
     ~vals.ref,
     ~vals.app,
-    ~(+q => +x => +y => ihx => ihy => +b0 => +N0 => +ds0 => +es0 => +a0 => +h0 => vals.tup(q, x, y, ihx, ihy, b0, N0, ds0, es0, a0, h0)),
+    ~(+q => +x => +y => ihx => ihy => +b0 => +N0 => +ds0 => +es0 => +a0 => +h0 => vals.tup(q, x, y, ihx, ihy, b0, N0, ds0, es0, a0, h0)), {==},
     t)(b, N, ds, es, a, h)
 
 # Steps
@@ -531,7 +530,7 @@ def step.same(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def
     ~(u => ds0 => es0 => Tuple{El.Eval.step(ds0, u), El.Eval.step(es0, u)}),
     ~(_ => _ => _ => Tuple{None{}, None{}}),
     ~StepSameG,
-    ~(_ => _ => _ => _ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => _ => _ => _ => {==}),
     ~(_ => _ => _ => _ => _ => _ => {==}),
     ~step.ref,
     ~(_ => _ => _ => _ => _ => _ => _ => {==}),
@@ -539,7 +538,7 @@ def step.same(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def
     ~step.s_min,
     ~step.s_app,
     ~step.s_tup,
-    ~step.s_rwt,
+    ~step.s_rwt, {==},
     t)(N, ds, es, a, h)
 
 def App.in(q: Bk.Quan, +f: Bk.Term, -x: Bk.Term, sf: Maybe<Bk.Term>, vf: Bool, live: Bool, sx: Maybe<Bk.Term>, vx: Bool, -r: Maybe<Bk.Term>, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}, g: {N.known(x, N) == True{} : Bool}, i: {one(sf, N) == True{} : Bool}, j: {one(sx, N) == True{} : Bool}, k: {one(r, N) == True{} : Bool}) -> {one(El.Eval.step.app(q, f, x, sf, vf, live, sx, vx, r), N) == True{} : Bool}:
@@ -679,7 +678,7 @@ def step.in(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>,
     ~(u => ds0 => El.Eval.step(ds0, u)),
     ~(_ => _ => None{}),
     ~StepInG,
-    ~(_ => _ => _ => _ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => _ => _ => _ => {==}),
     ~(_ => _ => _ => _ => _ => _ => {==}),
     ~step.ref_in,
     ~(+x => +T => +N0 => _ => _ => _ => +h0 => Kt.and.l(N.known(x, N0), N.known(T, N0), h0)),
@@ -687,7 +686,7 @@ def step.in(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>,
     ~step.i_min,
     ~step.i_app,
     ~step.i_tup,
-    ~step.i_rwt,
+    ~step.i_rwt, {==},
     t)(N, ds, es, a, h)
 
 # Runs

@@ -12,14 +12,14 @@ import ../../../../Shared/proofs/kit.bend as K
 
 def at(+idx: Nat, -A: Data, x: Nt.Wd, -F: Nt.Wd -> Maybe<&2, A>, -w: A, -P: Nt.Wd -> Type,
   +e: {F(x) == Some{w} : Maybe<&2, A>},
-  em: {Nv.wd.mask_f(idx, Maybe<&2, A>, F, _ => None{}) == Nv.wd.def_f(Maybe<&2, A>, _ => None{}) : Nt.Wd -> Maybe<&2, A>},
+  em: {Nv.wd.sees(Maybe<&2, A>, Nv.wd.mask_f(idx, Maybe<&2, A>, F, _ => None{})) == Nv.wd.sees(Maybe<&2, A>, Nv.wd.def_f(Maybe<&2, A>, _ => None{})) : Nt.Wd -> Maybe<&2, A> -> Type},
   hit: Nv.Wd.HitF(idx, Maybe<&2, A>, F, u => r => @+e0: {r == Some{w} : Maybe<&2, A>} -> P(u))) -> P(x):
   Nv.wd.at.f(idx, Maybe<&2, A>, x, F, _ => None{}, u => r => @+e0: {r == Some{w} : Maybe<&2, A>} -> P(u),
     +u => +h => K.none.some(A, P(u), w, h), em, hit)(e)
 
 def at2(+i0: Nat, +i1: Nat, -A: Data, x: Nt.Wd, -F: Nt.Wd -> Maybe<&2, A>, -w: A, -P: Nt.Wd -> Type,
   +e: {F(x) == Some{w} : Maybe<&2, A>},
-  em: {Nv.wd.mask_f2(i0, i1, Maybe<&2, A>, F, _ => None{}) == Nv.wd.def_f(Maybe<&2, A>, _ => None{}) : Nt.Wd -> Maybe<&2, A>},
+  em: {Nv.wd.sees(Maybe<&2, A>, Nv.wd.mask_f2(i0, i1, Maybe<&2, A>, F, _ => None{})) == Nv.wd.sees(Maybe<&2, A>, Nv.wd.def_f(Maybe<&2, A>, _ => None{})) : Nt.Wd -> Maybe<&2, A> -> Type},
   h0: Nv.Wd.HitF(i0, Maybe<&2, A>, F, u => r => @+e0: {r == Some{w} : Maybe<&2, A>} -> P(u)),
   h1: Nv.Wd.HitF(i1, Maybe<&2, A>, F, u => r => @+e0: {r == Some{w} : Maybe<&2, A>} -> P(u))) -> P(x):
   Nv.wd.at.f2(i0, i1, Maybe<&2, A>, x, F, _ => None{}, u => r => @+e0: {r == Some{w} : Maybe<&2, A>} -> P(u),

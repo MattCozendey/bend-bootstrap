@@ -728,20 +728,30 @@ def Change.func(c: Change) -> Func:
     case Change.cut{f}:
       f
 
+# Keep the same continuation while crossing the second list. An unboxed function
+# would gain another lambda at every step, all called together at the next change.
+type Rest<A: Data> is Type:
+  Rest{run: List<&2, A> -> List<&2, A>}
+
+def Rest.apply(-A: Data, k: Rest<A>, xs: List<&2, A>) -> List<&2, A>:
+  match k:
+    case Rest{run}:
+      run(xs)
+
 def Changes.merge.if(o: Cmp, x: Change, y: Change, yr: List<&2, Change>,
-  rest: List<&2, Change> -> List<&2, Change>, more: (List<&2, Change> -> List<&2, Change>) -> List<&2, Change>) -> List<&2, Change>:
+  rest: Rest<Change>, more: Rest<Change> -> List<&2, Change>) -> List<&2, Change>:
   match o:
     case LT{}:
-      Con{x, rest(Con{y, yr})}
+      Con{x, Rest.apply(Change, rest, Con{y, yr})}
     case EQ{}:
-      Con{x, rest(yr)}
+      Con{x, Rest.apply(Change, rest, yr)}
     case GT{}:
       Con{y, more(rest)}
 
-def Changes.merge.step(+x: Change, ys: List<&2, Change>, rest: List<&2, Change> -> List<&2, Change>) -> List<&2, Change>:
+def Changes.merge.step(+x: Change, ys: List<&2, Change>, rest: Rest<Change>) -> List<&2, Change>:
   match ys:
     case Nil{}:
-      Con{x, rest(Nil{})}
+      Con{x, Rest.apply(Change, rest, Nil{})}
     case Con{+y, +yr}:
       Changes.merge.if(Func.cmp(Change.func(x), Change.func(y)), x, y, yr, rest, r => Changes.merge.step(x, yr, r))
 
@@ -751,7 +761,7 @@ def Changes.merge(xs: List<&2, Change>, ys: List<&2, Change>) -> List<&2, Change
     case Nil{}:
       ys
     case Con{x, xr}:
-      Changes.merge.step(x, ys, zs => Changes.merge(xr, zs))
+      Changes.merge.step(x, ys, Rest{zs => Changes.merge(xr, zs)})
 
 def Changes.carry(stack: List<&2, Maybe<&2, List<&2, Change>>>, run: List<&2, Change>) -> List<&2, Maybe<&2, List<&2, Change>>>:
   match stack:
@@ -789,19 +799,19 @@ def Funcs.put(c: Change, rest: List<&2, Func>) -> List<&2, Func>:
       rest
 
 def Funcs.apply.if(o: Cmp, c: Change, f: Func, fr: List<&2, Func>,
-  rest: List<&2, Func> -> List<&2, Func>, more: (List<&2, Func> -> List<&2, Func>) -> List<&2, Func>) -> List<&2, Func>:
+  rest: Rest<Func>, more: Rest<Func> -> List<&2, Func>) -> List<&2, Func>:
   match o:
     case LT{}:
-      Funcs.put(c, rest(Con{f, fr}))
+      Funcs.put(c, Rest.apply(Func, rest, Con{f, fr}))
     case EQ{}:
-      Funcs.put(c, rest(fr))
+      Funcs.put(c, Rest.apply(Func, rest, fr))
     case GT{}:
       Con{f, more(rest)}
 
-def Funcs.apply.step(+c: Change, fs: List<&2, Func>, rest: List<&2, Func> -> List<&2, Func>) -> List<&2, Func>:
+def Funcs.apply.step(+c: Change, fs: List<&2, Func>, rest: Rest<Func>) -> List<&2, Func>:
   match fs:
     case Nil{}:
-      Funcs.put(c, rest(Nil{}))
+      Funcs.put(c, Rest.apply(Func, rest, Nil{}))
     case Con{+f, +fr}:
       Funcs.apply.if(Func.cmp(Change.func(c), f), c, f, fr, rest, r => Funcs.apply.step(c, fr, r))
 
@@ -811,7 +821,7 @@ def Funcs.apply(cs: List<&2, Change>, fs: List<&2, Func>) -> List<&2, Func>:
     case Nil{}:
       fs
     case Con{c, cr}:
-      Funcs.apply.step(c, fs, gs => Funcs.apply(cr, gs))
+      Funcs.apply.step(c, fs, Rest{gs => Funcs.apply(cr, gs)})
 
 # fs after the changes cs
 def Funcs.edit(cs: List<&2, Change>, fs: List<&2, Func>) -> List<&2, Func>:

@@ -53,8 +53,8 @@ def ref_out(known: Bool, +k: Ctx.Name(), +rest: Ctx.Names(), +js: Ctx.Names(), h
 
 def term_out(t: Bk.Term, +names: Ctx.Marks(), +rest: Ctx.Names(), +js: Ctx.Names(), +h: Bo.True(Sl.Term.within(t, js)), r: O.In(rest, js)) -> O.In(O.Term.out(t, names, rest), js):
   Tr.with_term(t, u => @+h0: Bo.True(Sl.Term.within(u, js)) -> O.In(rest, js) -> O.In(O.Term.out(u, names, rest), js), +u => +h0 => r0 =>
-    (%Equal.sym(Ctx.Names(), O.Term.out(u, names, rest), Tr.rfold(~Ctx.Marks(), ~Ctx.Names(), ~(ns => k => rs => O.Out.if(Y.Marks.has(k, ns), k, rs)), names, Tr.rtree(u), rest), O.out_eq(names, u, rest)) : O.In(_, js)
-      Tr.rfold_and_fwd(~Ctx.Marks(), ~Ctx.Names(), ~Unit, ~Ctx.Names(), ~False{}, ~(ns => k => rs => O.Out.if(Y.Marks.has(k, ns), k, rs)), ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => _ => rs => O.In(rs, js0)),
+    (%Equal.sym(Ctx.Names(), O.Term.out(u, names, rest), Tr.rfold(~Ctx.Marks(), ~Ctx.Names(), ~O.out_step, names, Tr.rtree(u), rest), O.out_eq(names, u, rest)) : O.In(_, js)
+      Tr.rfold_and_fwd(~Ctx.Marks(), ~Ctx.Names(), ~Unit, ~Ctx.Names(), ~False{}, ~O.out_step, ~(js0 => k => Th.Names.has(js0, k)), ~(_ => js0 => _ => rs => O.In(rs, js0)),
         ~(ns => js0 => _ => k => rs => hw => hr => ref_out(Y.Marks.has(k, ns), k, rs, js0, hw, hr)),
         names, js, Unit{}, Tr.rtree(u), rest, (%Tr.within_eq(js, u) : Bo.True(_); h0), r0)))(h, r)
 

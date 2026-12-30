@@ -44,9 +44,9 @@ def two(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Block>,
 def PutNoGoal(v: Fl.Val) -> Type:
   @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+r: Nt.Fn -> @+n: Nat -> @+i: Nat -> @+w: Fl.Val -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+x: Fl.Val -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)) -> @+f: W.Fits(n) -> @+g: W.Fits(i) -> @+nw: Wr.No(w) -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs))
 
-def put.no.step(+u: Fl.Val, sub: Fv.Sub(~PutNoGoal, u)) -> PutNoGoal(u):
+def put.no.step(+u: Fl.Val, sub: Fv.Sub(PutNoGoal, u)) -> PutNoGoal(u):
   +bs0 => +h0 => +l0 => +r0 => +n0 => +i0 => +w0 => +ty0 => +fs0 => +x0 => +find0 => +f0 => +g0 => +nw0 => +q0 =>
-    Fv.look.elim(u, n0, i0, z => res => Fv.Sub(~PutNoGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> Wr.Wrong(bs0, Wk.pt.st(h0, l0, r0, z, n0, i0, w0, ty0, fs0)),
+    Fv.look.elim(u, n0, i0, z => res => Fv.Sub(PutNoGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> Wr.Wrong(bs0, Wk.pt.st(h0, l0, r0, z, n0, i0, w0, ty0, fs0)),
       k => e => _ => e0 => Wk.three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, Wr.Wrong(bs0, Wk.pt.st(h0, l0, r0, Fl.Val.ctor{k, Wk.E1(e, Fl.Val.nil{})}, n0, i0, w0, ty0, fs0)), Wk.leaf.is(k, e, n0, i0, x0, e0), ek => de => ex => one(k, e, bs0, h0, l0, r0, n0, i0, w0, ty0, fs0, ek, nw0)),
       k => a => b => s0 => e0 => Fv.sub.node(~PutNoGoal, k, a, b, Wr.Wrong(bs0, Wk.pt.st(h0, l0, r0, Fl.Val.ctor{k, Wk.E1(a, Wk.E1(b, Fl.Val.nil{}))}, n0, i0, w0, ty0, fs0)), s0, ga => gb =>
         two(k, a, b, bs0, h0, l0, r0, n0, i0, w0, ty0, fs0, x0, Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i0, Wk.Hf(n0)), Fl.Val.look(a, Wk.Hf(n0), i0), Fl.Val.look(b, Wk.Hf(n0), Nat.sub(i0, Wk.Hf(n0)))), n0, x0, e0),

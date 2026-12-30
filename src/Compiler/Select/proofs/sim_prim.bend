@@ -249,7 +249,7 @@ def nat.double.ex(x: Nt.Number, +y: Nt.Number, +z: Nt.Number, e: {Nt.Prim.run(Nt
 
 def prim.peel(+idx: Nat, p: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
   +h: {pr(p) == True{} : Bool},
-  e: {Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) == Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) : Nt.Prim -> Bool},
+  e: {Nv.prim.sees(Bool, Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}))) == Nv.prim.sees(Bool, Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{}))) : Nt.Prim -> Bool -> Type},
   hit: Nv.Prim.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
   rest: @+u: Nt.Prim -> @+hb: {Nv.prim.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(p):
   Nv.prim.at.f(idx, Bool, p, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}),

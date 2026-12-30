@@ -36,7 +36,7 @@ def no.wrong(v: Fl.Val, +k: Nat, +bs: List<&2, Fl.Block>, -st: Fl.Val -> Fl.Step
   (k, Fv.val.nonterm.elim(v, u => {Fl.State.run(k, bs, st(u)) == Fl.Step.wrong{} : Fl.Step}, h1, ho, hn, hc))
 
 def nonnum.wrong(v: Fl.Val, +k: Nat, +bs: List<&2, Fl.Block>, -st: Fl.Val -> Fl.Step, h1: None.num(v),
-  e: {Fv.val.mask_num(Fl.Step, u => Fl.State.run(k, bs, st(u)), _ => Fl.Step.wrong{}) == Fv.val.def_f(Fl.Step, _ => Fl.Step.wrong{}) : Fl.Val -> Fl.Step}) -> Wrong(bs, st(v)):
+  e: {Fv.val.sees(Fl.Step, Fv.val.mask_num(Fl.Step, u => Fl.State.run(k, bs, st(u)), _ => Fl.Step.wrong{})) == Fv.val.sees(Fl.Step, Fv.val.def_f(Fl.Step, _ => Fl.Step.wrong{})) : Fl.Val -> Fl.Step -> Type}) -> Wrong(bs, st(v)):
   (k, Fv.val.nonnum.f(Fl.Step, v, u => Fl.State.run(k, bs, st(u)), _ => Fl.Step.wrong{}, _ => r => {r == Fl.Step.wrong{} : Fl.Step}, h1, _ => {==}, e))
 
 # Each value

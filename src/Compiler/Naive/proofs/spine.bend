@@ -341,5 +341,5 @@ def spg.stop(+v: Bk.Term) -> SpineG(v, is_ref(v)):
 
 # k is a function that takes the arguments
 def spg(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, -k: List<&2, Word(8n)>, -n: List<&2, Bool>, -r: Nat, h: {S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})) == Nv.Spine.of{k, n, r} : Nv.Spine}) -> SGT(sg, k, n, r):
-  Vt.term.app_ind(~Bool, ~apps, ~is_ref, ~SpineG, ~spg.stop, ~{==}, ~spg.more, u)(sg, tn, {==}, k, n, r, h)
+  Vt.term.app_ind(~Bool, ~apps, ~is_ref, ~SpineG, ~spg.stop, ~spg.more, {==}, u)(sg, tn, {==}, k, n, r, h)
 

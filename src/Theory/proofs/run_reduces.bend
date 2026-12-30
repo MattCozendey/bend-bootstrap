@@ -46,8 +46,8 @@ def spine_args.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
 def spine_args(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {Ev.Term.spine(Ev.Term.args(t, xs), Ev.Term.head(t)) == Ev.Term.spine(xs, t) : Bk.Term}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> Bk.Term), ~spine_args.view,
     ~(u => xs0 => Ev.Term.spine(xs0, u)), ~spine_args.Goal,
-    ~(_ => _ => {==}), ~{==},
-    ~spine_args.app, t)(xs)
+    ~(_ => _ => {==}),
+    ~spine_args.app, {==}, t)(xs)
 
 # Walks
 # -----

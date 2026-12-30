@@ -73,7 +73,7 @@ def atoms(a: List<&2, Fl.Atom>, b: List<&2, Fl.Atom>, +h: {Sl.Atoms.same(a, b) =
 
 def prim.peel(+idx: Nat, a: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
   +h: {pr(a) == True{} : Bool},
-  e: {Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) == Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) : Nt.Prim -> Bool},
+  e: {Nv.prim.sees(Bool, Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}))) == Nv.prim.sees(Bool, Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{}))) : Nt.Prim -> Bool -> Type},
   hit: Nv.Prim.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
   rest: @+u: Nt.Prim -> @+hb: {Nv.prim.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(a):
   Nv.prim.at.f(idx, Bool, a, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}),
@@ -110,7 +110,7 @@ def op.pick(r1: Nt.Rel, +a1: Fl.Atom, +b1: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, 
 
 def op.peel(+idx: Nat, a: Fl.Op, -pr: Fl.Op -> Bool, -G: Fl.Op -> Type,
   +h: {pr(a) == True{} : Bool},
-  e: {Vf.op.mask_f(idx, Bool, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{})) == Vf.op.def_f(Bool, Vf.op.mask_f(idx, Bool, pr, _ => False{})) : Fl.Op -> Bool},
+  e: {Vf.op.sees(Bool, Vf.op.mask_f(idx, Bool, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{}))) == Vf.op.sees(Bool, Vf.op.def_f(Bool, Vf.op.mask_f(idx, Bool, pr, _ => False{}))) : Fl.Op -> Bool -> Type},
   hit: Vf.Op.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
   rest: @+u: Fl.Op -> @+hb: {Vf.op.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(a):
   Vf.op.at.f(idx, Bool, a, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{}),
