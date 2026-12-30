@@ -13,6 +13,7 @@ import ../../../Compiler/Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Naive/proofs/size.bend as Si
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Names/impl.bend as Names
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Runtime/proofs/gc_num.bend as Nm
@@ -25,6 +26,7 @@ import ../../../Compiler/proofs/reader_spec.bend as Rd
 import ../../../Compiler/proofs/reader.bend as Re
 import ../../../Compiler/proofs/reader_few.bend as Rf
 import ../../../Compiler/proofs/arith.bend as Ar
+import ../build.bend as Tb
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -51,6 +53,19 @@ def ladder(-P: List<&2, Word(8n)> -> Type, -A: Type, a: A, +m1: Maybe<&2, List<&
 
 # Build forms and runtime identity
 # --------------------------------
+
+def form.read(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Names.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Names.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +o: O, +few: Bool, +n: Nat, +p: Bytes()) ->
+  {Tb.Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, Bk.Book.read(p)) ==
+   Tb.Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, p) : Bytes()}:
+  match few:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 def form.known(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of.in(n, ds, Bd.Defs.of(ds)) == Bd.Known.of(n, ds) : Bd.Known}:
   {==}

@@ -49,7 +49,8 @@ def book.all(+ds: List<&2, Bk.Def>, -P: Sbu.Bytes() -> Type, +n: Nat, -q: Sbu.By
 # ----------------------
 
 def form.build(+n: Nat, +p: Sbu.Bytes()) -> {Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)) == Sb.Bytes.build(n, p) : List<&2, Word(8n)>}:
-  {==}
+  Sbu.form.read(~Sb.BoxOwn, ~Sb.BoxFuns, ~Sb.BoxOwn.funs, ~Sb.BoxFuns.fast, ~Sb.BoxFuns.plain, ~Sb.BoxFuns.status,
+    Sb.BoxOwn{Lk.Box{}, Bd.Own{}}, Bd.Bytes.are_few(p, 0), n, p)
 
 def form.big(+b: Lk.Box, +o: Bd.Own, +n: Nat, -r: Maybe<List<&2, Bk.Def>>) -> {Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()) == Sb.Bytes.build.of(b, o, False{}, n, r) : List<&2, Word(8n)>}:
   {==}

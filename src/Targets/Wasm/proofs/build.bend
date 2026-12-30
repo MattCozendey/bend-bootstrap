@@ -48,7 +48,8 @@ def book.all(+ds: List<&2, Bk.Def>, -P: Mo.Bytes() -> Type, +n: Nat, -q: Mo.Byte
 # of Build alone.
 
 def form.build(+n: Nat, +p: Mo.Bytes()) -> {Bui.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)) == Bui.Bytes.build(n, p) : List<&2, Word(8n)>}:
-  {==}
+  Sbu.form.read(~Bd.Own, ~Ob.Obj, ~Bui.Own.runtime, ~Bui.Book.module, ~Bui.Book.module, ~Bui.Status.module,
+    Bd.Own{}, Bd.Bytes.are_few(p, 0), n, p)
 
 # Two names are exchanged first, each alone: the kernel in Lean compares two modules as they
 # are written, or goes through the linker

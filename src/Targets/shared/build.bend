@@ -67,7 +67,11 @@ def Bytes.build.with(~O: Data, ~R: Data, ~own: O -> R,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
   +o: O, few: Bool, n: Nat, +ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Bytes.build.in(~O, ~R, ~own, ~fast, ~plain, ~status, o, few, n, ds, Bd.Defs.of(ds), fd)
+  match few:
+    case False{}:
+      status(own(o), Nt.Status.memory())
+    case True{}:
+      Book.build.with(~R, ~fast, ~plain, ~status, own(o), n, ds, fd)
 
 def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
@@ -82,9 +86,21 @@ def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
     case True{} Some{ds0}:
       Book.build(~R, ~fast, ~plain, ~status, own(o), n, ds0)
 
+# Check the byte limit before parsing a book.
+def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, few: Bool, n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      status(own(o), Nt.Status.memory())
+    case True{}:
+      Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+
 def Bytes.build(~O: Data, ~R: Data, ~own: O -> R,
   ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
   ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
   o: O, n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+  Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
