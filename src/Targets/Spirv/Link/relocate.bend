@@ -179,12 +179,14 @@ type Relocation is Data:
   Relocation{store: Store, dirty: Changes()}
   Relocation.duplicate{}
 
-def Relocation.free(c: Maybe<&2, Cell>, d: Relocation) -> Relocation:
+# On a move, the new address dirties the sites. On a deletion they need
+# repair here, since no new address follows.
+def Relocation.free(c: Maybe<&2, Cell>, removed: Bool, d: Relocation) -> Relocation:
   match c d:
-    case Some{Cell{+j, +n, +p, Some{Cd.Body{f, _, _, ws}}}} Relocation{Store{names, cs, t, count}, js}:
+    case Some{Cell{+j, +n, +p, Some{Cd.Body{f, _, _, ws}}}} Relocation{Store{names, cs, t, count}, +js}:
       +k = Lk.Fn.key(f)
       +rest = Callers.drop(ws, j, cs)
-      +dirty = Bt.BitTree.merge(~Fragment, ~(x => y => x), js, Callers.get(rest, k))
+      +dirty = Ct.If(~Changes(), removed, u => Bt.BitTree.merge(~Fragment, ~(x => y => x), js, Callers.get(rest, k)), u => js)
       +slot = Table.set.u32(t, U32.from_nat(j), Cell{j, n, p, None{}})
       +cleared = Changes.set(dirty, j, n, 0n, Changes.pad(n))
       Relocation{Store{Nm.Trie.set(Nat, k, None{}, names), rest, slot, count}, Changes.clear(Nat.sub(p, 1n), 1n+j, cleared)}
@@ -196,7 +198,7 @@ def Relocation.drop(bs: List<&2, Cd.Body>, d: Relocation) -> Relocation:
     case Nil{} d0:
       d0
     case Con{b, rest} Relocation{+s, js}:
-      Relocation.drop(rest, Relocation.free(Store.find(s, Lk.Body.key(b)), Relocation{s, js}))
+      Relocation.drop(rest, Relocation.free(Store.find(s, Lk.Body.key(b)), True{}, Relocation{s, js}))
     case _ Relocation.duplicate{}:
       Relocation.duplicate{}
 
@@ -240,7 +242,7 @@ def Relocation.put.at(c: Maybe<&2, Cell>, +b: Cd.Body, +p: Nat, d: Relocation) -
       +old : Cell = Cell{j, width, pieces, Some{Cd.Body{f, k, m, ws}}}
       Ct.If(~Relocation, Nat.is_le(U32.to_nat(Lk.Body.size(b)), width) && Nat.is_le(p, pieces),
         u => Relocation.write(j, width, pieces, b, p, names, Callers.drop(ws, j, cs), t, count, js),
-        u => Relocation.new(b, p, Relocation.free(Some{old}, Relocation{Store{names, cs, t, count}, js})))
+        u => Relocation.new(b, p, Relocation.free(Some{old}, False{}, Relocation{Store{names, cs, t, count}, js})))
     case _ d0:
       Relocation.new(b, p, d0)
 
