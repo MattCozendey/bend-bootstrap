@@ -298,19 +298,18 @@ def Wasm.eval.go(xs: List<&2, Sx.Wasm.Instr>, stack: List<&2, Sx.Wasm.Value>, +s
 def Wasm.eval(xs: List<&2, Sx.Wasm.Instr>, s: Ex.Wasm.Store) -> Maybe<&2, Sx.Wasm.Value>:
   Wasm.eval.go(xs, Nil{}, s)
 
-# Evaluate each initializer before adding its value to the scope (spec 4.5.4).
-def Wasm.globals.rev(gs: List<&2, Sx.Wasm.Global>, +s: Ex.Wasm.Store, +rev: List<&2, Sx.Wasm.Value>, +n: U32) -> Maybe<&2, Ex.Wasm.Store>:
+# the store s with one more global, of the value v
+def Wasm.with_global(+s: Ex.Wasm.Store, v: Sx.Wasm.Value) -> Ex.Wasm.Store:
+  Ex.Wasm.Store.with_globals(s, List.append(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s), [v]))
+
+# the store s with the globals (spec 4.5.4: evalglobals), each the value of
+# its initializer, of the globals before it
+def Wasm.globals(gs: List<&2, Sx.Wasm.Global>, +s: Ex.Wasm.Store) -> Maybe<&2, Ex.Wasm.Store>:
   match gs:
     case Nil{}:
-      Some{Ex.Wasm.Store.with_globals(s, List.reverse(&2, Sx.Wasm.Value, rev))}
+      Some{s}
     case Con{Sx.Wasm.Global{_, init}, rest}:
-      ctx = Ex.Wasm.Store.with_globals(s, rev)
-      Maybe.bind(&2, Sx.Wasm.Value, Ex.Wasm.Store, Wasm.eval(Sx.Wasm.Global.reindex(init, n), ctx),
-        v => Wasm.globals.rev(rest, s, Con{v, rev}, U32.inc(n)))
-
-def Wasm.globals(gs: List<&2, Sx.Wasm.Global>, +s: Ex.Wasm.Store) -> Maybe<&2, Ex.Wasm.Store>:
-  +vs = Ex.Wasm.Store.globals(s)
-  Wasm.globals.rev(gs, s, List.reverse(&2, Sx.Wasm.Value, vs), U32.from_nat(List.length(&2, Sx.Wasm.Value, vs)))
+      Maybe.bind(&2, Sx.Wasm.Value, Ex.Wasm.Store, Wasm.eval(init, s), v => Wasm.globals(rest, Wasm.with_global(s, v)))
 
 def Wasm.values.con(v: Sx.Wasm.Value, r: Maybe<&2, List<&2, Sx.Wasm.Value>>) -> Maybe<&2, List<&2, Sx.Wasm.Value>>:
   match r:
