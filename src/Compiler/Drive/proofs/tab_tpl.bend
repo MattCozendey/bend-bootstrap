@@ -11,6 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -72,20 +73,7 @@ def gets.snoc(hole: Bool, -us: Fl.Val, -u: Fl.Val) -> {Gets(hole, Fl.Val.snoc(us
     case False{}: {==}
 
 def at.last(env: Fl.Val, -u: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(env, u), Fl.Val.length(env)) == Some{u} : Maybe<&2, Fl.Val>}:
-  match env:
-    case Fl.Val.con{_, b}: at.last(b, u)
-    case Fl.Val.nil{}: {==}
-    case Fl.Val.odd{_}: {==}
-    case Fl.Val.lab{_}: {==}
-    case Fl.Val.rfl{}: {==}
-    case Fl.Val.opq{}: {==}
-    case Fl.Val.tup{_, _, _}: {==}
-    case Fl.Val.ctor{_, _}: {==}
-    case Fl.Val.nat{_}: {==}
-    case Fl.Val.u32{_}: {==}
-    case Fl.Val.word{_, _}: {==}
-    case Fl.Val.fun{_, _}: {==}
-    case Fl.Val.exp{_, _}: {==}
+  Vs.at.snoc(env, u)
 
 # What the names stand for
 # ------------------------

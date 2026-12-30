@@ -4,6 +4,7 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../../Flow/proofs/view.bend as Fv
 import ./rel.bend as R
 
@@ -222,22 +223,10 @@ def atom.grow(a: Fl.Atom, env: Fl.Val, env2: Fl.Val, -y: Fl.Val, m: More(env, en
       h
 
 def snoc.length(env: Fl.Val, u: Fl.Val) -> {Fl.Val.length(Fl.Val.snoc(env, u)) == 1n+Fl.Val.length(env) : Nat}:
-  Fv.val.con.rec(~Unit, ~Type,
-    ~(_ => x => @w: Fl.Val -> {Fl.Val.length(Fl.Val.snoc(x, w)) == 1n+Fl.Val.length(x) : Nat}),
-    ~(_ => _ => @w: Fl.Val -> {1n == 1n : Nat}),
-    ~(_ => _ => R => R),
-    ~(_ => _ => _ => {==}),
-    ~(_ => _ => +b => ih => w => Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(b, w)), 1n+Fl.Val.length(b), ih(w))),
-    ~(_ => {==}), Unit{}, env)(u)
+  Vs.length.snoc(env, u)
 
 def snoc.append(env: Fl.Val, +u: Fl.Val) -> {Fl.Val.append(env, Fl.Val.con{u, Fl.Val.nil{}}) == Fl.Val.snoc(env, u) : Fl.Val}:
-  Fv.val.con.rec(~Fl.Val, ~Type,
-    ~(w => x => {Fl.Val.append(x, Fl.Val.con{w, Fl.Val.nil{}}) == Fl.Val.snoc(x, w) : Fl.Val}),
-    ~(w => _ => {Fl.Val.con{w, Fl.Val.nil{}} == Fl.Val.con{w, Fl.Val.nil{}} : Fl.Val}),
-    ~(_ => _ => R => R),
-    ~(_ => _ => {==}),
-    ~(w => +a => +b => ih => Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{a, z}, Fl.Val.append(b, Fl.Val.con{w, Fl.Val.nil{}}), Fl.Val.snoc(b, w), ih)),
-    ~(_ => {==}), u, env)
+  Vs.append.one(env, u)
 
 def snoc.more(+env: Fl.Val, +u: Fl.Val) -> More(env, Fl.Val.snoc(env, u)):
   %snoc.append(env, u) : More(env, _)

@@ -10,6 +10,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../../Flow/spec.bend as Fs
 import ../../Naive/proofs/kit.bend as Nk
 import ../../../Shared/proofs/lin.bend as Li
@@ -148,33 +149,7 @@ def Does(+o: Fl.Op, nd: Dr.Node, so: Dr.Sort, -x: R.Cx, +env: Fl.Val, -v: Cd.Val
 # -------------
 
 def env.last(env: Fl.Val, -w: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(env, w), Fl.Val.length(env)) == Some{w} : Maybe<&2, Fl.Val>}:
-  match env:
-    case Fl.Val.con{_, b}:
-      env.last(b, w)
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.at.snoc(env, w)
 
 def stored.new(so: Dr.Sort, -j: Nat, -x: R.Cx, -i: Nat, -env: Fl.Val, -env2: Fl.Val, -v: Cd.Val, -w: Fl.Val, l: {Fl.Val.at(env2, j) == Some{w} : Maybe<&2, Fl.Val>}, h: R.Sorted(so, None{}, x, i, env, v), g: Stores(so, v, w)) -> R.Sorted(so, Some{Fl.Atom.loc{j}}, x, i, env2, v):
   match so:

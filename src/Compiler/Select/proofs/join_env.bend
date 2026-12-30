@@ -9,6 +9,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
@@ -118,28 +119,19 @@ def ext.val(+g: Fl.Val, +h: Fl.Val, a: Fl.Atom, +v: Fl.Val, x: Ext(g, h), e: {Fl
       e
 
 def len.snoc(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.length(Fl.Val.snoc(g, x)) == 1n+Fl.Val.length(g) : Nat}:
-  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.length(Fl.Val.snoc(z, x0)) == 1n+Fl.Val.length(z) : Nat}), ~(_ => {1n == 1n : Nat}),
-    ~(_ => {==}), ~(x0 => _ => g1 => ih => Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(g1, x0)), 1n+Fl.Val.length(g1), ih)), ~(_ => {==}), x, g)
+  Vs.length.snoc(g, x)
 
 def len.app(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.length(Fl.Val.append(g, x)) == Nat.add(Fl.Val.length(g), Fl.Val.length(x)) : Nat}:
-  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.length(Fl.Val.append(z, x0)) == Nat.add(Fl.Val.length(z), Fl.Val.length(x0)) : Nat}), ~(x0 => {Fl.Val.length(x0) == Fl.Val.length(x0) : Nat}),
-    ~(_ => {==}), ~(x0 => _ => g1 => ih => Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.append(g1, x0)), Nat.add(Fl.Val.length(g1), Fl.Val.length(x0)), ih)), ~(_ => {==}), x, g)
+  Vs.length.append(g, x)
 
 def at.app(g: Fl.Val, +v: Fl.Val, +x: Fl.Val) -> {Fl.Val.at(Fl.Val.append(g, Fl.Val.con{v, x}), Fl.Val.length(g)) == Some{v} : Mv()}:
-  Fv.val.con.ind(~K.P2(Fl.Val, Fl.Val),
-    ~(p => z => {Fl.Val.at(Fl.Val.append(z, Fl.Val.con{K.p2.fst(Fl.Val, Fl.Val, p), K.p2.snd(Fl.Val, Fl.Val, p)}), Fl.Val.length(z)) == Some{K.p2.fst(Fl.Val, Fl.Val, p)} : Mv()}),
-    ~(p => {Some{K.p2.fst(Fl.Val, Fl.Val, p)} == Some{K.p2.fst(Fl.Val, Fl.Val, p)} : Mv()}),
-    ~(_ => {==}), ~(_ => _ => _ => ih => ih), ~(_ => {==}), (v, x), g)
+  Vs.at.append(g, v, x)
 
 def app.snoc(g: Fl.Val, +v: Fl.Val, +x: Fl.Val) -> {Fl.Val.append(Fl.Val.snoc(g, v), x) == Fl.Val.append(g, Fl.Val.con{v, x}) : Fl.Val}:
-  Fv.val.con.ind(~K.P2(Fl.Val, Fl.Val),
-    ~(p => z => {Fl.Val.append(Fl.Val.snoc(z, K.p2.fst(Fl.Val, Fl.Val, p)), K.p2.snd(Fl.Val, Fl.Val, p)) == Fl.Val.append(z, Fl.Val.con{K.p2.fst(Fl.Val, Fl.Val, p), K.p2.snd(Fl.Val, Fl.Val, p)}) : Fl.Val}),
-    ~(p => {Fl.Val.con{K.p2.fst(Fl.Val, Fl.Val, p), K.p2.snd(Fl.Val, Fl.Val, p)} == Fl.Val.con{K.p2.fst(Fl.Val, Fl.Val, p), K.p2.snd(Fl.Val, Fl.Val, p)} : Fl.Val}),
-    ~(_ => {==}), ~(p => a => g1 => ih => Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a, y}, Fl.Val.append(Fl.Val.snoc(g1, K.p2.fst(Fl.Val, Fl.Val, p)), K.p2.snd(Fl.Val, Fl.Val, p)), Fl.Val.append(g1, Fl.Val.con{K.p2.fst(Fl.Val, Fl.Val, p), K.p2.snd(Fl.Val, Fl.Val, p)}), ih)), ~(_ => {==}), (v, x), g)
+  Vs.append.snoc(g, v, x)
 
 def snoc.app(g: Fl.Val, +v: Fl.Val) -> {Fl.Val.append(g, Fl.Val.con{v, Fl.Val.nil{}}) == Fl.Val.snoc(g, v) : Fl.Val}:
-  Fv.val.con.ind(~Fl.Val, ~(v0 => z => {Fl.Val.append(z, Fl.Val.con{v0, Fl.Val.nil{}}) == Fl.Val.snoc(z, v0) : Fl.Val}), ~(v0 => {Fl.Val.con{v0, Fl.Val.nil{}} == Fl.Val.con{v0, Fl.Val.nil{}} : Fl.Val}),
-    ~(_ => {==}), ~(v0 => a => g1 => ih => Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a, y}, Fl.Val.append(g1, Fl.Val.con{v0, Fl.Val.nil{}}), Fl.Val.snoc(g1, v0), ih)), ~(_ => {==}), v, g)
+  Vs.append.one(g, v)
 
 # Atoms
 # -----
