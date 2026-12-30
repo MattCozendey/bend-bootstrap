@@ -12,6 +12,15 @@ import ../../../Shared/proofs/view_pick.bend as P
 # Single-hit predicate dispatch on Fl.Val (13 constructors)
 # 0:lab 1:rfl 2:opq 3:tup 4:ctor 5:nat 6:u32 7:word 8:odd 9:fun 10:exp 11:nil 12:con
 
+def val.sees(-R: Type, -d: Fl.Val -> R) -> Fl.Val -> R -> Type:
+  P.cases(Fl.Val -> R -> Type,
+    \{Fl.Val.lab: k => P.Mark(R, d(Fl.Val.lab{k})); \{Fl.Val.rfl: P.Mark(R, d(Fl.Val.rfl{})); \{Fl.Val.opq: P.Mark(R, d(Fl.Val.opq{}));
+    \{Fl.Val.tup: q => a => b => P.Mark(R, d(Fl.Val.tup{q, a, b})); \{Fl.Val.ctor: k => vs => P.Mark(R, d(Fl.Val.ctor{k, vs}));
+    \{Fl.Val.nat: n => P.Mark(R, d(Fl.Val.nat{n})); \{Fl.Val.u32: \{U32: w => P.Mark(R, d(Fl.Val.u32{U32{w}})); \{}};
+    \{Fl.Val.word: n => w => P.Mark(R, d(Fl.Val.word{n, w})); \{Fl.Val.odd: k => P.Mark(R, d(Fl.Val.odd{k}));
+    \{Fl.Val.fun: f => vs => P.Mark(R, d(Fl.Val.fun{f, vs})); \{Fl.Val.exp: f => vs => P.Mark(R, d(Fl.Val.exp{f, vs}));
+    \{Fl.Val.nil: P.Mark(R, d(Fl.Val.nil{})); \{Fl.Val.con: a => b => P.Mark(R, d(Fl.Val.con{a, b})); \{}}}}}}}}}}}}}})
+
 def val.no() -> Fl.Val -> Bool:
   \{Fl.Val.lab: k => False{}; \{Fl.Val.rfl: False{}; \{Fl.Val.opq: False{};
   \{Fl.Val.tup: q => a => b => False{}; \{Fl.Val.ctor: k => vs => False{};
@@ -54,35 +63,35 @@ def Val.Hit(idx: Nat, -pr: Fl.Val -> Bool, -G: Fl.Val -> Type) -> Type:
 
 def val.at(+idx: Nat, v: Fl.Val, -pr: Fl.Val -> Bool, -G: Fl.Val -> Type,
   h: {pr(v) == True{} : Bool},
-  e: {val.mask(idx, pr) == val.no() : Fl.Val -> Bool},
+  e: {val.sees(Bool, val.mask(idx, pr)) == val.sees(Bool, val.no()) : Fl.Val -> Bool -> Type},
   hit: Val.Hit(idx, pr, G)) -> G(v):
   match v:
     case Fl.Val.lab{+k}:
-      P.at.b(idx, 0n, pr(Fl.Val.lab{k}), G(Fl.Val.lab{k}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.lab{k}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(k, h0))
+      P.at.b(idx, 0n, pr(Fl.Val.lab{k}), G(Fl.Val.lab{k}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.lab{k}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(k, h0))
     case Fl.Val.rfl{}:
-      P.at.b(idx, 1n, pr(Fl.Val.rfl{}), G(Fl.Val.rfl{}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.rfl{}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(h0))
+      P.at.b(idx, 1n, pr(Fl.Val.rfl{}), G(Fl.Val.rfl{}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.rfl{}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(h0))
     case Fl.Val.opq{}:
-      P.at.b(idx, 2n, pr(Fl.Val.opq{}), G(Fl.Val.opq{}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.opq{}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(h0))
+      P.at.b(idx, 2n, pr(Fl.Val.opq{}), G(Fl.Val.opq{}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.opq{}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(h0))
     case Fl.Val.tup{+q, +a, +b}:
-      P.at.b(idx, 3n, pr(Fl.Val.tup{q, a, b}), G(Fl.Val.tup{q, a, b}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.tup{q, a, b}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(q, a, b, h0))
+      P.at.b(idx, 3n, pr(Fl.Val.tup{q, a, b}), G(Fl.Val.tup{q, a, b}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.tup{q, a, b}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(q, a, b, h0))
     case Fl.Val.ctor{+k, +vs}:
-      P.at.b(idx, 4n, pr(Fl.Val.ctor{k, vs}), G(Fl.Val.ctor{k, vs}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.ctor{k, vs}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(k, vs, h0))
+      P.at.b(idx, 4n, pr(Fl.Val.ctor{k, vs}), G(Fl.Val.ctor{k, vs}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.ctor{k, vs}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(k, vs, h0))
     case Fl.Val.nat{+n}:
-      P.at.b(idx, 5n, pr(Fl.Val.nat{n}), G(Fl.Val.nat{n}), n0 => Val.Hit(n0, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.nat{n}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(n, h0))
+      P.at.b(idx, 5n, pr(Fl.Val.nat{n}), G(Fl.Val.nat{n}), n0 => Val.Hit(n0, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.nat{n}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(n, h0))
     case Fl.Val.u32{U32{+w}}:
-      P.at.b(idx, 6n, pr(Fl.Val.u32{U32{w}}), G(Fl.Val.u32{U32{w}}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.u32{U32{w}}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(U32{w}, h0))
+      P.at.b(idx, 6n, pr(Fl.Val.u32{U32{w}}), G(Fl.Val.u32{U32{w}}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.u32{U32{w}}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(U32{w}, h0))
     case Fl.Val.word{+n, +w}:
-      P.at.b(idx, 7n, pr(Fl.Val.word{n, w}), G(Fl.Val.word{n, w}), n0 => Val.Hit(n0, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.word{n, w}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(n, w, h0))
+      P.at.b(idx, 7n, pr(Fl.Val.word{n, w}), G(Fl.Val.word{n, w}), n0 => Val.Hit(n0, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.word{n, w}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(n, w, h0))
     case Fl.Val.odd{+k}:
-      P.at.b(idx, 8n, pr(Fl.Val.odd{k}), G(Fl.Val.odd{k}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.odd{k}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(k, h0))
+      P.at.b(idx, 8n, pr(Fl.Val.odd{k}), G(Fl.Val.odd{k}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.odd{k}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(k, h0))
     case Fl.Val.fun{+fn, +vs}:
-      P.at.b(idx, 9n, pr(Fl.Val.fun{fn, vs}), G(Fl.Val.fun{fn, vs}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.fun{fn, vs}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(fn, vs, h0))
+      P.at.b(idx, 9n, pr(Fl.Val.fun{fn, vs}), G(Fl.Val.fun{fn, vs}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.fun{fn, vs}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(fn, vs, h0))
     case Fl.Val.exp{+fn, +vs}:
-      P.at.b(idx, 10n, pr(Fl.Val.exp{fn, vs}), G(Fl.Val.exp{fn, vs}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.exp{fn, vs}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(fn, vs, h0))
+      P.at.b(idx, 10n, pr(Fl.Val.exp{fn, vs}), G(Fl.Val.exp{fn, vs}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.exp{fn, vs}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(fn, vs, h0))
     case Fl.Val.nil{}:
-      P.at.b(idx, 11n, pr(Fl.Val.nil{}), G(Fl.Val.nil{}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.nil{}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(h0))
+      P.at.b(idx, 11n, pr(Fl.Val.nil{}), G(Fl.Val.nil{}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.nil{}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(h0))
     case Fl.Val.con{+a, +b}:
-      P.at.b(idx, 12n, pr(Fl.Val.con{a, b}), G(Fl.Val.con{a, b}), n => Val.Hit(n, pr, G), h, Equal.cong(Fl.Val -> Bool, Bool, f => f(Fl.Val.con{a, b}), val.mask(idx, pr), val.no(), e), hit, f => h0 => f(a, b, h0))
+      P.at.b(idx, 12n, pr(Fl.Val.con{a, b}), G(Fl.Val.con{a, b}), n => Val.Hit(n, pr, G), h, P.point(Fl.Val, Bool, Fl.Val.con{a, b}, val.sees(Bool, val.mask(idx, pr)), val.sees(Bool, val.no()), e, False{}, {==}), hit, f => h0 => f(a, b, h0))
 
 # Single-hit function dispatch on Fl.Val (13 constructors)
 
@@ -93,15 +102,6 @@ def val.def_f(-R: Type, d: Fl.Val -> R) -> Fl.Val -> R:
   \{Fl.Val.word: n => w => d(Fl.Val.word{n, w}); \{Fl.Val.odd: k => d(Fl.Val.odd{k});
   \{Fl.Val.fun: f => vs => d(Fl.Val.fun{f, vs}); \{Fl.Val.exp: f => vs => d(Fl.Val.exp{f, vs});
   \{Fl.Val.nil: d(Fl.Val.nil{}); \{Fl.Val.con: a => b => d(Fl.Val.con{a, b}); \{}}}}}}}}}}}}}}
-
-def val.sees(-R: Type, -d: Fl.Val -> R) -> Fl.Val -> R -> Type:
-  P.cases(Fl.Val -> R -> Type,
-    \{Fl.Val.lab: k => P.Mark(R, d(Fl.Val.lab{k})); \{Fl.Val.rfl: P.Mark(R, d(Fl.Val.rfl{})); \{Fl.Val.opq: P.Mark(R, d(Fl.Val.opq{}));
-    \{Fl.Val.tup: q => a => b => P.Mark(R, d(Fl.Val.tup{q, a, b})); \{Fl.Val.ctor: k => vs => P.Mark(R, d(Fl.Val.ctor{k, vs}));
-    \{Fl.Val.nat: n => P.Mark(R, d(Fl.Val.nat{n})); \{Fl.Val.u32: \{U32: w => P.Mark(R, d(Fl.Val.u32{U32{w}})); \{}};
-    \{Fl.Val.word: n => w => P.Mark(R, d(Fl.Val.word{n, w})); \{Fl.Val.odd: k => P.Mark(R, d(Fl.Val.odd{k}));
-    \{Fl.Val.fun: f => vs => P.Mark(R, d(Fl.Val.fun{f, vs})); \{Fl.Val.exp: f => vs => P.Mark(R, d(Fl.Val.exp{f, vs}));
-    \{Fl.Val.nil: P.Mark(R, d(Fl.Val.nil{})); \{Fl.Val.con: a => b => P.Mark(R, d(Fl.Val.con{a, b})); \{}}}}}}}}}}}}}})
 
 def val.mask_f(+idx: Nat, -R: Type, f: Fl.Val -> R, d: Fl.Val -> R) -> Fl.Val -> R:
   \{Fl.Val.lab: +k => P.mask.f(Nat.is_eq(idx, 0n), R, f(Fl.Val.lab{k}), d(Fl.Val.lab{k}));
@@ -120,19 +120,19 @@ def val.mask_f(+idx: Nat, -R: Type, f: Fl.Val -> R, d: Fl.Val -> R) -> Fl.Val ->
 
 def Val.HitF(idx: Nat, -R: Type, f: Fl.Val -> R, G: Fl.Val -> R -> Type) -> Type:
   match idx:
-    case 0n: @+k: List<&2, Word(8n)> -> G(Fl.Val.lab{k}, f(Fl.Val.lab{k}))
-    case 1n: G(Fl.Val.rfl{}, f(Fl.Val.rfl{}))
-    case 2n: G(Fl.Val.opq{}, f(Fl.Val.opq{}))
-    case 3n: @+q: Bk.Quan -> @+a: Fl.Val -> @+b: Fl.Val -> G(Fl.Val.tup{q, a, b}, f(Fl.Val.tup{q, a, b}))
-    case 4n: @+k: List<&2, Word(8n)> -> @+vs: Fl.Val -> G(Fl.Val.ctor{k, vs}, f(Fl.Val.ctor{k, vs}))
-    case 5n: @+n: Nat -> G(Fl.Val.nat{n}, f(Fl.Val.nat{n}))
-    case 6n: @+x: U32 -> G(Fl.Val.u32{x}, f(Fl.Val.u32{x}))
-    case 7n: @+n: Nat -> @+w: Word(n) -> G(Fl.Val.word{n, w}, f(Fl.Val.word{n, w}))
-    case 8n: @+k: List<&2, Word(8n)> -> G(Fl.Val.odd{k}, f(Fl.Val.odd{k}))
-    case 9n: @+fn: Nt.Fn -> @+vs: Fl.Val -> G(Fl.Val.fun{fn, vs}, f(Fl.Val.fun{fn, vs}))
-    case 10n: @+fn: Nt.Fn -> @+vs: Fl.Val -> G(Fl.Val.exp{fn, vs}, f(Fl.Val.exp{fn, vs}))
-    case 11n: G(Fl.Val.nil{}, f(Fl.Val.nil{}))
-    case 12n: @+a: Fl.Val -> @+b: Fl.Val -> G(Fl.Val.con{a, b}, f(Fl.Val.con{a, b}))
+    case 0n: @+k: List<&2, Word(8n)> -> G(Fl.Val.lab{k}, P.applied(Fl.Val, R, f, Fl.Val.lab{k}))
+    case 1n: G(Fl.Val.rfl{}, P.applied(Fl.Val, R, f, Fl.Val.rfl{}))
+    case 2n: G(Fl.Val.opq{}, P.applied(Fl.Val, R, f, Fl.Val.opq{}))
+    case 3n: @+q: Bk.Quan -> @+a: Fl.Val -> @+b: Fl.Val -> G(Fl.Val.tup{q, a, b}, P.applied(Fl.Val, R, f, Fl.Val.tup{q, a, b}))
+    case 4n: @+k: List<&2, Word(8n)> -> @+vs: Fl.Val -> G(Fl.Val.ctor{k, vs}, P.applied(Fl.Val, R, f, Fl.Val.ctor{k, vs}))
+    case 5n: @+n: Nat -> G(Fl.Val.nat{n}, P.applied(Fl.Val, R, f, Fl.Val.nat{n}))
+    case 6n: @+x: U32 -> G(Fl.Val.u32{x}, P.applied(Fl.Val, R, f, Fl.Val.u32{x}))
+    case 7n: @+n: Nat -> @+w: Word(n) -> G(Fl.Val.word{n, w}, P.applied(Fl.Val, R, f, Fl.Val.word{n, w}))
+    case 8n: @+k: List<&2, Word(8n)> -> G(Fl.Val.odd{k}, P.applied(Fl.Val, R, f, Fl.Val.odd{k}))
+    case 9n: @+fn: Nt.Fn -> @+vs: Fl.Val -> G(Fl.Val.fun{fn, vs}, P.applied(Fl.Val, R, f, Fl.Val.fun{fn, vs}))
+    case 10n: @+fn: Nt.Fn -> @+vs: Fl.Val -> G(Fl.Val.exp{fn, vs}, P.applied(Fl.Val, R, f, Fl.Val.exp{fn, vs}))
+    case 11n: G(Fl.Val.nil{}, P.applied(Fl.Val, R, f, Fl.Val.nil{}))
+    case 12n: @+a: Fl.Val -> @+b: Fl.Val -> G(Fl.Val.con{a, b}, P.applied(Fl.Val, R, f, Fl.Val.con{a, b}))
     case _: Unit
 
 def val.at.f(+idx: Nat, -R: Type, v: Fl.Val, -f: Fl.Val -> R, -d: Fl.Val -> R, -G: Fl.Val -> R -> Type,
@@ -559,6 +559,17 @@ def sub.node(~G: Fl.Val -> Type, -k: List<&2, Word(8n)>, -a: Fl.Val, -b: Fl.Val,
 # Single-hit dispatch on Fl.Op (8 constructors)
 # 0:tup 1:con 2:ctor 3:fun 4:exp 5:prim 6:pick 7:whole
 
+def op.sees(-R: Type, -d: Fl.Op -> R) -> Fl.Op -> R -> Type:
+  P.cases(Fl.Op -> R -> Type,
+    \{Fl.Op.tup: q => a => b => P.Mark(R, d(Fl.Op.tup{q, a, b}));
+    \{Fl.Op.con: a => b => P.Mark(R, d(Fl.Op.con{a, b}));
+    \{Fl.Op.ctor: k => as => P.Mark(R, d(Fl.Op.ctor{k, as}));
+    \{Fl.Op.fun: f => as => P.Mark(R, d(Fl.Op.fun{f, as}));
+    \{Fl.Op.exp: f => as => P.Mark(R, d(Fl.Op.exp{f, as}));
+    \{Fl.Op.prim: p => a => b => P.Mark(R, d(Fl.Op.prim{p, a, b}));
+    \{Fl.Op.pick: r => a => b => x => y => P.Mark(R, d(Fl.Op.pick{r, a, b, x, y}));
+    \{Fl.Op.whole: x => P.Mark(R, d(Fl.Op.whole{x})); \{}}}}}}}}})
+
 def op.def_f(-R: Type, d: Fl.Op -> R) -> Fl.Op -> R:
   \{Fl.Op.tup: q => a => b => d(Fl.Op.tup{q, a, b});
   \{Fl.Op.con: a => b => d(Fl.Op.con{a, b});
@@ -581,47 +592,74 @@ def op.mask_f(+idx: Nat, -R: Type, f: Fl.Op -> R, d: Fl.Op -> R) -> Fl.Op -> R:
 
 def Op.HitF(idx: Nat, -R: Type, f: Fl.Op -> R, G: Fl.Op -> R -> Type) -> Type:
   match idx:
-    case 0n: @+q: Bk.Quan -> @+a: Fl.Atom -> @+b: Fl.Atom -> G(Fl.Op.tup{q, a, b}, f(Fl.Op.tup{q, a, b}))
-    case 1n: @+a: Fl.Atom -> @+b: Fl.Atom -> G(Fl.Op.con{a, b}, f(Fl.Op.con{a, b}))
-    case 2n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Fl.Atom> -> G(Fl.Op.ctor{k, as}, f(Fl.Op.ctor{k, as}))
-    case 3n: @+fn: Nt.Fn -> @+as: List<&2, Fl.Atom> -> G(Fl.Op.fun{fn, as}, f(Fl.Op.fun{fn, as}))
-    case 4n: @+fn: Nt.Fn -> @+as: List<&2, Fl.Atom> -> G(Fl.Op.exp{fn, as}, f(Fl.Op.exp{fn, as}))
-    case 5n: @+p: Nt.Prim -> @+a: Fl.Atom -> @+b: Fl.Atom -> G(Fl.Op.prim{p, a, b}, f(Fl.Op.prim{p, a, b}))
-    case 6n: @+r: Nt.Rel -> @+a: Fl.Atom -> @+b: Fl.Atom -> @+x: Fl.Atom -> @+y: Fl.Atom -> G(Fl.Op.pick{r, a, b, x, y}, f(Fl.Op.pick{r, a, b, x, y}))
-    case 7n: @+x: Fl.Atom -> G(Fl.Op.whole{x}, f(Fl.Op.whole{x}))
+    case 0n: @+q: Bk.Quan -> @+a: Fl.Atom -> @+b: Fl.Atom -> G(Fl.Op.tup{q, a, b}, P.applied(Fl.Op, R, f, Fl.Op.tup{q, a, b}))
+    case 1n: @+a: Fl.Atom -> @+b: Fl.Atom -> G(Fl.Op.con{a, b}, P.applied(Fl.Op, R, f, Fl.Op.con{a, b}))
+    case 2n: @+k: List<&2, Word(8n)> -> @+as: List<&2, Fl.Atom> -> G(Fl.Op.ctor{k, as}, P.applied(Fl.Op, R, f, Fl.Op.ctor{k, as}))
+    case 3n: @+fn: Nt.Fn -> @+as: List<&2, Fl.Atom> -> G(Fl.Op.fun{fn, as}, P.applied(Fl.Op, R, f, Fl.Op.fun{fn, as}))
+    case 4n: @+fn: Nt.Fn -> @+as: List<&2, Fl.Atom> -> G(Fl.Op.exp{fn, as}, P.applied(Fl.Op, R, f, Fl.Op.exp{fn, as}))
+    case 5n: @+p: Nt.Prim -> @+a: Fl.Atom -> @+b: Fl.Atom -> G(Fl.Op.prim{p, a, b}, P.applied(Fl.Op, R, f, Fl.Op.prim{p, a, b}))
+    case 6n: @+r: Nt.Rel -> @+a: Fl.Atom -> @+b: Fl.Atom -> @+x: Fl.Atom -> @+y: Fl.Atom -> G(Fl.Op.pick{r, a, b, x, y}, P.applied(Fl.Op, R, f, Fl.Op.pick{r, a, b, x, y}))
+    case 7n: @+x: Fl.Atom -> G(Fl.Op.whole{x}, P.applied(Fl.Op, R, f, Fl.Op.whole{x}))
     case _: Unit
 
 def op.at.f(+idx: Nat, -R: Type, o: Fl.Op, -f: Fl.Op -> R, -d: Fl.Op -> R, -G: Fl.Op -> R -> Type,
   hd: @+x: Fl.Op -> G(x, d(x)),
-  e: {op.mask_f(idx, R, f, d) == op.def_f(R, d) : Fl.Op -> R},
+  e: {op.sees(R, op.mask_f(idx, R, f, d)) == op.sees(R, op.def_f(R, d)) : Fl.Op -> R -> Type},
   hit: Op.HitF(idx, R, f, G)) -> G(o, f(o)):
   match o:
     case Fl.Op.tup{+q, +a, +b}:
-      P.at.f(idx, 0n, R, f(Fl.Op.tup{q, a, b}), d(Fl.Op.tup{q, a, b}), r => G(Fl.Op.tup{q, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.tup{q, a, b}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.tup{q, a, b}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(q, a, b))
+      P.at.f(idx, 0n, R, f(Fl.Op.tup{q, a, b}), d(Fl.Op.tup{q, a, b}), r => G(Fl.Op.tup{q, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.tup{q, a, b}), P.point(Fl.Op, R, Fl.Op.tup{q, a, b}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.tup{q, a, b}), {==}), hit, h => h(q, a, b))
     case Fl.Op.con{+a, +b}:
-      P.at.f(idx, 1n, R, f(Fl.Op.con{a, b}), d(Fl.Op.con{a, b}), r => G(Fl.Op.con{a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.con{a, b}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.con{a, b}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(a, b))
+      P.at.f(idx, 1n, R, f(Fl.Op.con{a, b}), d(Fl.Op.con{a, b}), r => G(Fl.Op.con{a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.con{a, b}), P.point(Fl.Op, R, Fl.Op.con{a, b}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.con{a, b}), {==}), hit, h => h(a, b))
     case Fl.Op.ctor{+k, +as}:
-      P.at.f(idx, 2n, R, f(Fl.Op.ctor{k, as}), d(Fl.Op.ctor{k, as}), r => G(Fl.Op.ctor{k, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.ctor{k, as}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.ctor{k, as}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(k, as))
+      P.at.f(idx, 2n, R, f(Fl.Op.ctor{k, as}), d(Fl.Op.ctor{k, as}), r => G(Fl.Op.ctor{k, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.ctor{k, as}), P.point(Fl.Op, R, Fl.Op.ctor{k, as}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.ctor{k, as}), {==}), hit, h => h(k, as))
     case Fl.Op.fun{+fn, +as}:
-      P.at.f(idx, 3n, R, f(Fl.Op.fun{fn, as}), d(Fl.Op.fun{fn, as}), r => G(Fl.Op.fun{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.fun{fn, as}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.fun{fn, as}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(fn, as))
+      P.at.f(idx, 3n, R, f(Fl.Op.fun{fn, as}), d(Fl.Op.fun{fn, as}), r => G(Fl.Op.fun{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.fun{fn, as}), P.point(Fl.Op, R, Fl.Op.fun{fn, as}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.fun{fn, as}), {==}), hit, h => h(fn, as))
     case Fl.Op.exp{+fn, +as}:
-      P.at.f(idx, 4n, R, f(Fl.Op.exp{fn, as}), d(Fl.Op.exp{fn, as}), r => G(Fl.Op.exp{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.exp{fn, as}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.exp{fn, as}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(fn, as))
+      P.at.f(idx, 4n, R, f(Fl.Op.exp{fn, as}), d(Fl.Op.exp{fn, as}), r => G(Fl.Op.exp{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.exp{fn, as}), P.point(Fl.Op, R, Fl.Op.exp{fn, as}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.exp{fn, as}), {==}), hit, h => h(fn, as))
     case Fl.Op.prim{+p, +a, +b}:
-      P.at.f(idx, 5n, R, f(Fl.Op.prim{p, a, b}), d(Fl.Op.prim{p, a, b}), r => G(Fl.Op.prim{p, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.prim{p, a, b}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.prim{p, a, b}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(p, a, b))
+      P.at.f(idx, 5n, R, f(Fl.Op.prim{p, a, b}), d(Fl.Op.prim{p, a, b}), r => G(Fl.Op.prim{p, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.prim{p, a, b}), P.point(Fl.Op, R, Fl.Op.prim{p, a, b}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.prim{p, a, b}), {==}), hit, h => h(p, a, b))
     case Fl.Op.pick{+r, +a, +b, +x, +y}:
-      P.at.f(idx, 6n, R, f(Fl.Op.pick{r, a, b, x, y}), d(Fl.Op.pick{r, a, b, x, y}), r0 => G(Fl.Op.pick{r, a, b, x, y}, r0), n => Op.HitF(n, R, f, G), hd(Fl.Op.pick{r, a, b, x, y}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.pick{r, a, b, x, y}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(r, a, b, x, y))
+      P.at.f(idx, 6n, R, f(Fl.Op.pick{r, a, b, x, y}), d(Fl.Op.pick{r, a, b, x, y}), r0 => G(Fl.Op.pick{r, a, b, x, y}, r0), n => Op.HitF(n, R, f, G), hd(Fl.Op.pick{r, a, b, x, y}), P.point(Fl.Op, R, Fl.Op.pick{r, a, b, x, y}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.pick{r, a, b, x, y}), {==}), hit, h => h(r, a, b, x, y))
     case Fl.Op.whole{+x}:
-      P.at.f(idx, 7n, R, f(Fl.Op.whole{x}), d(Fl.Op.whole{x}), r => G(Fl.Op.whole{x}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.whole{x}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.whole{x}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(x))
+      P.at.f(idx, 7n, R, f(Fl.Op.whole{x}), d(Fl.Op.whole{x}), r => G(Fl.Op.whole{x}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.whole{x}), P.point(Fl.Op, R, Fl.Op.whole{x}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.whole{x}), {==}), hit, h => h(x))
 
 def op.at(+idx: Nat, o: Fl.Op, -pr: Fl.Op -> Bool, -G: Fl.Op -> Type,
   +h: {pr(o) == True{} : Bool},
-  e: {op.mask_f(idx, Bool, pr, _ => False{}) == op.def_f(Bool, _ => False{}) : Fl.Op -> Bool},
+  e: {op.sees(Bool, op.mask_f(idx, Bool, pr, _ => False{})) == op.sees(Bool, op.def_f(Bool, _ => False{})) : Fl.Op -> Bool -> Type},
   hit: Op.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(o):
   op.at.f(idx, Bool, o, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
 
 # Single-hit dispatch on Fl.Code (24 constructors)
 # 0:op 1:push 2:open 3:split 4:unpair 5:pair 6:data 7:rfl 8:mat 9:norm 10:arm 11:more
 # 12:num 13:test 14:len 15:at 16:put 17:ret 18:eval 19:app 20:apply 21:jump 22:min 23:stuck
+
+def code.sees(-R: Type, -d: Fl.Code -> R) -> Fl.Code -> R -> Type:
+  P.cases(Fl.Code -> R -> Type,
+    \{Fl.Code.op: o => c => P.Mark(R, d(Fl.Code.op{o, c}));
+    \{Fl.Code.push: f => as => c => P.Mark(R, d(Fl.Code.push{f, as, c}));
+    \{Fl.Code.open: a => c => P.Mark(R, d(Fl.Code.open{a, c}));
+    \{Fl.Code.split: b => a => c => P.Mark(R, d(Fl.Code.split{b, a, c}));
+    \{Fl.Code.unpair: a => c => P.Mark(R, d(Fl.Code.unpair{a, c}));
+    \{Fl.Code.pair: b => a => c => P.Mark(R, d(Fl.Code.pair{b, a, c}));
+    \{Fl.Code.data: a => c => P.Mark(R, d(Fl.Code.data{a, c}));
+    \{Fl.Code.rfl: a => c => P.Mark(R, d(Fl.Code.rfl{a, c}));
+    \{Fl.Code.mat: a => k => h => m => P.Mark(R, d(Fl.Code.mat{a, k, h, m}));
+    \{Fl.Code.norm: a => c => P.Mark(R, d(Fl.Code.norm{a, c}));
+    \{Fl.Code.arm: a => k => n => h => o => m => P.Mark(R, d(Fl.Code.arm{a, k, n, h, o, m}));
+    \{Fl.Code.more: a => h => m => P.Mark(R, d(Fl.Code.more{a, h, m}));
+    \{Fl.Code.num: t => a => h => m => P.Mark(R, d(Fl.Code.num{t, a, h, m}));
+    \{Fl.Code.test: r => a => b => h => m => P.Mark(R, d(Fl.Code.test{r, a, b, h, m}));
+    \{Fl.Code.len: a => h => m => P.Mark(R, d(Fl.Code.len{a, h, m}));
+    \{Fl.Code.at: a => n => i => h => m => P.Mark(R, d(Fl.Code.at{a, n, i, h, m}));
+    \{Fl.Code.put: a => n => i => x => h => m => P.Mark(R, d(Fl.Code.put{a, n, i, x, h, m}));
+    \{Fl.Code.ret: a => P.Mark(R, d(Fl.Code.ret{a}));
+    \{Fl.Code.eval: a => P.Mark(R, d(Fl.Code.eval{a}));
+    \{Fl.Code.app: b => f => x => P.Mark(R, d(Fl.Code.app{b, f, x}));
+    \{Fl.Code.apply: t => f => p => P.Mark(R, d(Fl.Code.apply{t, f, p}));
+    \{Fl.Code.jump: f => as => P.Mark(R, d(Fl.Code.jump{f, as}));
+    \{Fl.Code.min: a => b => P.Mark(R, d(Fl.Code.min{a, b}));
+    \{Fl.Code.stuck: P.Mark(R, d(Fl.Code.stuck{})); \{}}}}}}}}}}}}}}}}}}}}}}}}})
 
 def code.def_f(-R: Type, d: Fl.Code -> R) -> Fl.Code -> R:
   \{Fl.Code.op: o => c => d(Fl.Code.op{o, c});
@@ -705,61 +743,61 @@ def Code.HitF(idx: Nat, -R: Type, f: Fl.Code -> R, G: Fl.Code -> R -> Type) -> T
 
 def code.at.f(+idx: Nat, -R: Type, c: Fl.Code, -f: Fl.Code -> R, -d: Fl.Code -> R, -G: Fl.Code -> R -> Type,
   hd: @+x: Fl.Code -> G(x, d(x)),
-  e: {code.mask_f(idx, R, f, d) == code.def_f(R, d) : Fl.Code -> R},
+  e: {code.sees(R, code.mask_f(idx, R, f, d)) == code.sees(R, code.def_f(R, d)) : Fl.Code -> R -> Type},
   hit: Code.HitF(idx, R, f, G)) -> G(c, f(c)):
   match c:
     case Fl.Code.op{+o, +c0}:
-      P.at.f(idx, 0n, R, f(Fl.Code.op{o, c0}), d(Fl.Code.op{o, c0}), r => G(Fl.Code.op{o, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.op{o, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.op{o, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(o, c0))
+      P.at.f(idx, 0n, R, f(Fl.Code.op{o, c0}), d(Fl.Code.op{o, c0}), r => G(Fl.Code.op{o, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.op{o, c0}), P.point(Fl.Code, R, Fl.Code.op{o, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.op{o, c0}), {==}), hit, h => h(o, c0))
     case Fl.Code.push{+fn, +as, +c0}:
-      P.at.f(idx, 1n, R, f(Fl.Code.push{fn, as, c0}), d(Fl.Code.push{fn, as, c0}), r => G(Fl.Code.push{fn, as, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.push{fn, as, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.push{fn, as, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(fn, as, c0))
+      P.at.f(idx, 1n, R, f(Fl.Code.push{fn, as, c0}), d(Fl.Code.push{fn, as, c0}), r => G(Fl.Code.push{fn, as, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.push{fn, as, c0}), P.point(Fl.Code, R, Fl.Code.push{fn, as, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.push{fn, as, c0}), {==}), hit, h => h(fn, as, c0))
     case Fl.Code.open{+a, +c0}:
-      P.at.f(idx, 2n, R, f(Fl.Code.open{a, c0}), d(Fl.Code.open{a, c0}), r => G(Fl.Code.open{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.open{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.open{a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, c0))
+      P.at.f(idx, 2n, R, f(Fl.Code.open{a, c0}), d(Fl.Code.open{a, c0}), r => G(Fl.Code.open{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.open{a, c0}), P.point(Fl.Code, R, Fl.Code.open{a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.open{a, c0}), {==}), hit, h => h(a, c0))
     case Fl.Code.split{+b, +a, +c0}:
-      P.at.f(idx, 3n, R, f(Fl.Code.split{b, a, c0}), d(Fl.Code.split{b, a, c0}), r => G(Fl.Code.split{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.split{b, a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.split{b, a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(b, a, c0))
+      P.at.f(idx, 3n, R, f(Fl.Code.split{b, a, c0}), d(Fl.Code.split{b, a, c0}), r => G(Fl.Code.split{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.split{b, a, c0}), P.point(Fl.Code, R, Fl.Code.split{b, a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.split{b, a, c0}), {==}), hit, h => h(b, a, c0))
     case Fl.Code.unpair{+a, +c0}:
-      P.at.f(idx, 4n, R, f(Fl.Code.unpair{a, c0}), d(Fl.Code.unpair{a, c0}), r => G(Fl.Code.unpair{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.unpair{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.unpair{a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, c0))
+      P.at.f(idx, 4n, R, f(Fl.Code.unpair{a, c0}), d(Fl.Code.unpair{a, c0}), r => G(Fl.Code.unpair{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.unpair{a, c0}), P.point(Fl.Code, R, Fl.Code.unpair{a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.unpair{a, c0}), {==}), hit, h => h(a, c0))
     case Fl.Code.pair{+b, +a, +c0}:
-      P.at.f(idx, 5n, R, f(Fl.Code.pair{b, a, c0}), d(Fl.Code.pair{b, a, c0}), r => G(Fl.Code.pair{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.pair{b, a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.pair{b, a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(b, a, c0))
+      P.at.f(idx, 5n, R, f(Fl.Code.pair{b, a, c0}), d(Fl.Code.pair{b, a, c0}), r => G(Fl.Code.pair{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.pair{b, a, c0}), P.point(Fl.Code, R, Fl.Code.pair{b, a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.pair{b, a, c0}), {==}), hit, h => h(b, a, c0))
     case Fl.Code.data{+a, +c0}:
-      P.at.f(idx, 6n, R, f(Fl.Code.data{a, c0}), d(Fl.Code.data{a, c0}), r => G(Fl.Code.data{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.data{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.data{a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, c0))
+      P.at.f(idx, 6n, R, f(Fl.Code.data{a, c0}), d(Fl.Code.data{a, c0}), r => G(Fl.Code.data{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.data{a, c0}), P.point(Fl.Code, R, Fl.Code.data{a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.data{a, c0}), {==}), hit, h => h(a, c0))
     case Fl.Code.rfl{+a, +c0}:
-      P.at.f(idx, 7n, R, f(Fl.Code.rfl{a, c0}), d(Fl.Code.rfl{a, c0}), r => G(Fl.Code.rfl{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.rfl{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.rfl{a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, c0))
+      P.at.f(idx, 7n, R, f(Fl.Code.rfl{a, c0}), d(Fl.Code.rfl{a, c0}), r => G(Fl.Code.rfl{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.rfl{a, c0}), P.point(Fl.Code, R, Fl.Code.rfl{a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.rfl{a, c0}), {==}), hit, h => h(a, c0))
     case Fl.Code.mat{+a, +k, +h0, +m}:
-      P.at.f(idx, 8n, R, f(Fl.Code.mat{a, k, h0, m}), d(Fl.Code.mat{a, k, h0, m}), r => G(Fl.Code.mat{a, k, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.mat{a, k, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.mat{a, k, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, k, h0, m))
+      P.at.f(idx, 8n, R, f(Fl.Code.mat{a, k, h0, m}), d(Fl.Code.mat{a, k, h0, m}), r => G(Fl.Code.mat{a, k, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.mat{a, k, h0, m}), P.point(Fl.Code, R, Fl.Code.mat{a, k, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.mat{a, k, h0, m}), {==}), hit, h => h(a, k, h0, m))
     case Fl.Code.norm{+a, +c0}:
-      P.at.f(idx, 9n, R, f(Fl.Code.norm{a, c0}), d(Fl.Code.norm{a, c0}), r => G(Fl.Code.norm{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.norm{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.norm{a, c0}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, c0))
+      P.at.f(idx, 9n, R, f(Fl.Code.norm{a, c0}), d(Fl.Code.norm{a, c0}), r => G(Fl.Code.norm{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.norm{a, c0}), P.point(Fl.Code, R, Fl.Code.norm{a, c0}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.norm{a, c0}), {==}), hit, h => h(a, c0))
     case Fl.Code.arm{+a, +k, +n, +h0, +o, +m}:
-      P.at.f(idx, 10n, R, f(Fl.Code.arm{a, k, n, h0, o, m}), d(Fl.Code.arm{a, k, n, h0, o, m}), r => G(Fl.Code.arm{a, k, n, h0, o, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.arm{a, k, n, h0, o, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.arm{a, k, n, h0, o, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, k, n, h0, o, m))
+      P.at.f(idx, 10n, R, f(Fl.Code.arm{a, k, n, h0, o, m}), d(Fl.Code.arm{a, k, n, h0, o, m}), r => G(Fl.Code.arm{a, k, n, h0, o, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.arm{a, k, n, h0, o, m}), P.point(Fl.Code, R, Fl.Code.arm{a, k, n, h0, o, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.arm{a, k, n, h0, o, m}), {==}), hit, h => h(a, k, n, h0, o, m))
     case Fl.Code.more{+a, +h0, +m}:
-      P.at.f(idx, 11n, R, f(Fl.Code.more{a, h0, m}), d(Fl.Code.more{a, h0, m}), r => G(Fl.Code.more{a, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.more{a, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.more{a, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, h0, m))
+      P.at.f(idx, 11n, R, f(Fl.Code.more{a, h0, m}), d(Fl.Code.more{a, h0, m}), r => G(Fl.Code.more{a, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.more{a, h0, m}), P.point(Fl.Code, R, Fl.Code.more{a, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.more{a, h0, m}), {==}), hit, h => h(a, h0, m))
     case Fl.Code.num{+t, +a, +h0, +m}:
-      P.at.f(idx, 12n, R, f(Fl.Code.num{t, a, h0, m}), d(Fl.Code.num{t, a, h0, m}), r => G(Fl.Code.num{t, a, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.num{t, a, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.num{t, a, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(t, a, h0, m))
+      P.at.f(idx, 12n, R, f(Fl.Code.num{t, a, h0, m}), d(Fl.Code.num{t, a, h0, m}), r => G(Fl.Code.num{t, a, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.num{t, a, h0, m}), P.point(Fl.Code, R, Fl.Code.num{t, a, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.num{t, a, h0, m}), {==}), hit, h => h(t, a, h0, m))
     case Fl.Code.test{+r, +a, +b, +h0, +m}:
-      P.at.f(idx, 13n, R, f(Fl.Code.test{r, a, b, h0, m}), d(Fl.Code.test{r, a, b, h0, m}), r0 => G(Fl.Code.test{r, a, b, h0, m}, r0), n => Code.HitF(n, R, f, G), hd(Fl.Code.test{r, a, b, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.test{r, a, b, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(r, a, b, h0, m))
+      P.at.f(idx, 13n, R, f(Fl.Code.test{r, a, b, h0, m}), d(Fl.Code.test{r, a, b, h0, m}), r0 => G(Fl.Code.test{r, a, b, h0, m}, r0), n => Code.HitF(n, R, f, G), hd(Fl.Code.test{r, a, b, h0, m}), P.point(Fl.Code, R, Fl.Code.test{r, a, b, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.test{r, a, b, h0, m}), {==}), hit, h => h(r, a, b, h0, m))
     case Fl.Code.len{+a, +h0, +m}:
-      P.at.f(idx, 14n, R, f(Fl.Code.len{a, h0, m}), d(Fl.Code.len{a, h0, m}), r => G(Fl.Code.len{a, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.len{a, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.len{a, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, h0, m))
+      P.at.f(idx, 14n, R, f(Fl.Code.len{a, h0, m}), d(Fl.Code.len{a, h0, m}), r => G(Fl.Code.len{a, h0, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.len{a, h0, m}), P.point(Fl.Code, R, Fl.Code.len{a, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.len{a, h0, m}), {==}), hit, h => h(a, h0, m))
     case Fl.Code.at{+a, +n, +i, +h0, +m}:
-      P.at.f(idx, 15n, R, f(Fl.Code.at{a, n, i, h0, m}), d(Fl.Code.at{a, n, i, h0, m}), r => G(Fl.Code.at{a, n, i, h0, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.at{a, n, i, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.at{a, n, i, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, n, i, h0, m))
+      P.at.f(idx, 15n, R, f(Fl.Code.at{a, n, i, h0, m}), d(Fl.Code.at{a, n, i, h0, m}), r => G(Fl.Code.at{a, n, i, h0, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.at{a, n, i, h0, m}), P.point(Fl.Code, R, Fl.Code.at{a, n, i, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.at{a, n, i, h0, m}), {==}), hit, h => h(a, n, i, h0, m))
     case Fl.Code.put{+a, +n, +i, +x, +h0, +m}:
-      P.at.f(idx, 16n, R, f(Fl.Code.put{a, n, i, x, h0, m}), d(Fl.Code.put{a, n, i, x, h0, m}), r => G(Fl.Code.put{a, n, i, x, h0, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.put{a, n, i, x, h0, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.put{a, n, i, x, h0, m}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, n, i, x, h0, m))
+      P.at.f(idx, 16n, R, f(Fl.Code.put{a, n, i, x, h0, m}), d(Fl.Code.put{a, n, i, x, h0, m}), r => G(Fl.Code.put{a, n, i, x, h0, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.put{a, n, i, x, h0, m}), P.point(Fl.Code, R, Fl.Code.put{a, n, i, x, h0, m}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.put{a, n, i, x, h0, m}), {==}), hit, h => h(a, n, i, x, h0, m))
     case Fl.Code.ret{+a}:
-      P.at.f(idx, 17n, R, f(Fl.Code.ret{a}), d(Fl.Code.ret{a}), r => G(Fl.Code.ret{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.ret{a}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.ret{a}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a))
+      P.at.f(idx, 17n, R, f(Fl.Code.ret{a}), d(Fl.Code.ret{a}), r => G(Fl.Code.ret{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.ret{a}), P.point(Fl.Code, R, Fl.Code.ret{a}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.ret{a}), {==}), hit, h => h(a))
     case Fl.Code.eval{+a}:
-      P.at.f(idx, 18n, R, f(Fl.Code.eval{a}), d(Fl.Code.eval{a}), r => G(Fl.Code.eval{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.eval{a}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.eval{a}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a))
+      P.at.f(idx, 18n, R, f(Fl.Code.eval{a}), d(Fl.Code.eval{a}), r => G(Fl.Code.eval{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.eval{a}), P.point(Fl.Code, R, Fl.Code.eval{a}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.eval{a}), {==}), hit, h => h(a))
     case Fl.Code.app{+b, +fn, +x}:
-      P.at.f(idx, 19n, R, f(Fl.Code.app{b, fn, x}), d(Fl.Code.app{b, fn, x}), r => G(Fl.Code.app{b, fn, x}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.app{b, fn, x}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.app{b, fn, x}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(b, fn, x))
+      P.at.f(idx, 19n, R, f(Fl.Code.app{b, fn, x}), d(Fl.Code.app{b, fn, x}), r => G(Fl.Code.app{b, fn, x}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.app{b, fn, x}), P.point(Fl.Code, R, Fl.Code.app{b, fn, x}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.app{b, fn, x}), {==}), hit, h => h(b, fn, x))
     case Fl.Code.apply{+t, +fn, +p}:
-      P.at.f(idx, 20n, R, f(Fl.Code.apply{t, fn, p}), d(Fl.Code.apply{t, fn, p}), r => G(Fl.Code.apply{t, fn, p}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.apply{t, fn, p}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.apply{t, fn, p}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(t, fn, p))
+      P.at.f(idx, 20n, R, f(Fl.Code.apply{t, fn, p}), d(Fl.Code.apply{t, fn, p}), r => G(Fl.Code.apply{t, fn, p}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.apply{t, fn, p}), P.point(Fl.Code, R, Fl.Code.apply{t, fn, p}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.apply{t, fn, p}), {==}), hit, h => h(t, fn, p))
     case Fl.Code.jump{+fn, +as}:
-      P.at.f(idx, 21n, R, f(Fl.Code.jump{fn, as}), d(Fl.Code.jump{fn, as}), r => G(Fl.Code.jump{fn, as}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.jump{fn, as}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.jump{fn, as}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(fn, as))
+      P.at.f(idx, 21n, R, f(Fl.Code.jump{fn, as}), d(Fl.Code.jump{fn, as}), r => G(Fl.Code.jump{fn, as}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.jump{fn, as}), P.point(Fl.Code, R, Fl.Code.jump{fn, as}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.jump{fn, as}), {==}), hit, h => h(fn, as))
     case Fl.Code.min{+a, +b}:
-      P.at.f(idx, 22n, R, f(Fl.Code.min{a, b}), d(Fl.Code.min{a, b}), r => G(Fl.Code.min{a, b}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.min{a, b}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.min{a, b}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h(a, b))
+      P.at.f(idx, 22n, R, f(Fl.Code.min{a, b}), d(Fl.Code.min{a, b}), r => G(Fl.Code.min{a, b}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.min{a, b}), P.point(Fl.Code, R, Fl.Code.min{a, b}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.min{a, b}), {==}), hit, h => h(a, b))
     case Fl.Code.stuck{}:
-      P.at.f(idx, 23n, R, f(Fl.Code.stuck{}), d(Fl.Code.stuck{}), r => G(Fl.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.stuck{}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.stuck{}), code.mask_f(idx, R, f, d), code.def_f(R, d), e), hit, h => h)
+      P.at.f(idx, 23n, R, f(Fl.Code.stuck{}), d(Fl.Code.stuck{}), r => G(Fl.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.stuck{}), P.point(Fl.Code, R, Fl.Code.stuck{}, code.sees(R, code.mask_f(idx, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.stuck{}), {==}), hit, h => h)
 
 def code.at(+idx: Nat, c: Fl.Code, -pr: Fl.Code -> Bool, -G: Fl.Code -> Type,
   +h: {pr(c) == True{} : Bool},
-  e: {code.mask_f(idx, Bool, pr, _ => False{}) == code.def_f(Bool, _ => False{}) : Fl.Code -> Bool},
+  e: {code.sees(Bool, code.mask_f(idx, Bool, pr, _ => False{})) == code.sees(Bool, code.def_f(Bool, _ => False{})) : Fl.Code -> Bool -> Type},
   hit: Code.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(c):
   code.at.f(idx, Bool, c, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
 
@@ -791,51 +829,51 @@ def code.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Fl.Code -> R, d: Fl.Code -> R)
 
 def code.at.f2(+i0: Nat, +i1: Nat, -R: Type, c: Fl.Code, -f: Fl.Code -> R, -d: Fl.Code -> R, -G: Fl.Code -> R -> Type,
   hd: @+x: Fl.Code -> G(x, d(x)),
-  e: {code.mask_f2(i0, i1, R, f, d) == code.def_f(R, d) : Fl.Code -> R},
+  e: {code.sees(R, code.mask_f2(i0, i1, R, f, d)) == code.sees(R, code.def_f(R, d)) : Fl.Code -> R -> Type},
   h0: Code.HitF(i0, R, f, G),
   h1: Code.HitF(i1, R, f, G)) -> G(c, f(c)):
   match c:
-    case Fl.Code.op{+o, +c0}: P.at.f2(i0, i1, 0n, R, f(Fl.Code.op{o, c0}), d(Fl.Code.op{o, c0}), r => G(Fl.Code.op{o, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.op{o, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.op{o, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(o, c0))
-    case Fl.Code.push{+fn, +as, +c0}: P.at.f2(i0, i1, 1n, R, f(Fl.Code.push{fn, as, c0}), d(Fl.Code.push{fn, as, c0}), r => G(Fl.Code.push{fn, as, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.push{fn, as, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.push{fn, as, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(fn, as, c0))
-    case Fl.Code.open{+a, +c0}: P.at.f2(i0, i1, 2n, R, f(Fl.Code.open{a, c0}), d(Fl.Code.open{a, c0}), r => G(Fl.Code.open{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.open{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.open{a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, c0))
-    case Fl.Code.split{+b, +a, +c0}: P.at.f2(i0, i1, 3n, R, f(Fl.Code.split{b, a, c0}), d(Fl.Code.split{b, a, c0}), r => G(Fl.Code.split{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.split{b, a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.split{b, a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(b, a, c0))
-    case Fl.Code.unpair{+a, +c0}: P.at.f2(i0, i1, 4n, R, f(Fl.Code.unpair{a, c0}), d(Fl.Code.unpair{a, c0}), r => G(Fl.Code.unpair{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.unpair{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.unpair{a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, c0))
-    case Fl.Code.pair{+b, +a, +c0}: P.at.f2(i0, i1, 5n, R, f(Fl.Code.pair{b, a, c0}), d(Fl.Code.pair{b, a, c0}), r => G(Fl.Code.pair{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.pair{b, a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.pair{b, a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(b, a, c0))
-    case Fl.Code.data{+a, +c0}: P.at.f2(i0, i1, 6n, R, f(Fl.Code.data{a, c0}), d(Fl.Code.data{a, c0}), r => G(Fl.Code.data{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.data{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.data{a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, c0))
-    case Fl.Code.rfl{+a, +c0}: P.at.f2(i0, i1, 7n, R, f(Fl.Code.rfl{a, c0}), d(Fl.Code.rfl{a, c0}), r => G(Fl.Code.rfl{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.rfl{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.rfl{a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, c0))
-    case Fl.Code.mat{+a, +k, +h00, +m}: P.at.f2(i0, i1, 8n, R, f(Fl.Code.mat{a, k, h00, m}), d(Fl.Code.mat{a, k, h00, m}), r => G(Fl.Code.mat{a, k, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.mat{a, k, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.mat{a, k, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, k, h00, m))
-    case Fl.Code.norm{+a, +c0}: P.at.f2(i0, i1, 9n, R, f(Fl.Code.norm{a, c0}), d(Fl.Code.norm{a, c0}), r => G(Fl.Code.norm{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.norm{a, c0}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.norm{a, c0}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, c0))
-    case Fl.Code.arm{+a, +k, +n, +h00, +o, +m}: P.at.f2(i0, i1, 10n, R, f(Fl.Code.arm{a, k, n, h00, o, m}), d(Fl.Code.arm{a, k, n, h00, o, m}), r => G(Fl.Code.arm{a, k, n, h00, o, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.arm{a, k, n, h00, o, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.arm{a, k, n, h00, o, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, k, n, h00, o, m))
-    case Fl.Code.more{+a, +h00, +m}: P.at.f2(i0, i1, 11n, R, f(Fl.Code.more{a, h00, m}), d(Fl.Code.more{a, h00, m}), r => G(Fl.Code.more{a, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.more{a, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.more{a, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, h00, m))
-    case Fl.Code.num{+t, +a, +h00, +m}: P.at.f2(i0, i1, 12n, R, f(Fl.Code.num{t, a, h00, m}), d(Fl.Code.num{t, a, h00, m}), r => G(Fl.Code.num{t, a, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.num{t, a, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.num{t, a, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(t, a, h00, m))
-    case Fl.Code.test{+r, +a, +b, +h00, +m}: P.at.f2(i0, i1, 13n, R, f(Fl.Code.test{r, a, b, h00, m}), d(Fl.Code.test{r, a, b, h00, m}), r0 => G(Fl.Code.test{r, a, b, h00, m}, r0), n => Code.HitF(n, R, f, G), hd(Fl.Code.test{r, a, b, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.test{r, a, b, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(r, a, b, h00, m))
-    case Fl.Code.len{+a, +h00, +m}: P.at.f2(i0, i1, 14n, R, f(Fl.Code.len{a, h00, m}), d(Fl.Code.len{a, h00, m}), r => G(Fl.Code.len{a, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.len{a, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.len{a, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, h00, m))
-    case Fl.Code.at{+a, +n, +i, +h00, +m}: P.at.f2(i0, i1, 15n, R, f(Fl.Code.at{a, n, i, h00, m}), d(Fl.Code.at{a, n, i, h00, m}), r => G(Fl.Code.at{a, n, i, h00, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.at{a, n, i, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.at{a, n, i, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, n, i, h00, m))
-    case Fl.Code.put{+a, +n, +i, +x, +h00, +m}: P.at.f2(i0, i1, 16n, R, f(Fl.Code.put{a, n, i, x, h00, m}), d(Fl.Code.put{a, n, i, x, h00, m}), r => G(Fl.Code.put{a, n, i, x, h00, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.put{a, n, i, x, h00, m}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.put{a, n, i, x, h00, m}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, n, i, x, h00, m))
-    case Fl.Code.ret{+a}: P.at.f2(i0, i1, 17n, R, f(Fl.Code.ret{a}), d(Fl.Code.ret{a}), r => G(Fl.Code.ret{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.ret{a}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.ret{a}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a))
-    case Fl.Code.eval{+a}: P.at.f2(i0, i1, 18n, R, f(Fl.Code.eval{a}), d(Fl.Code.eval{a}), r => G(Fl.Code.eval{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.eval{a}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.eval{a}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a))
-    case Fl.Code.app{+b, +fn, +x}: P.at.f2(i0, i1, 19n, R, f(Fl.Code.app{b, fn, x}), d(Fl.Code.app{b, fn, x}), r => G(Fl.Code.app{b, fn, x}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.app{b, fn, x}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.app{b, fn, x}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(b, fn, x))
-    case Fl.Code.apply{+t, +fn, +p}: P.at.f2(i0, i1, 20n, R, f(Fl.Code.apply{t, fn, p}), d(Fl.Code.apply{t, fn, p}), r => G(Fl.Code.apply{t, fn, p}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.apply{t, fn, p}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.apply{t, fn, p}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(t, fn, p))
-    case Fl.Code.jump{+fn, +as}: P.at.f2(i0, i1, 21n, R, f(Fl.Code.jump{fn, as}), d(Fl.Code.jump{fn, as}), r => G(Fl.Code.jump{fn, as}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.jump{fn, as}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.jump{fn, as}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(fn, as))
-    case Fl.Code.min{+a, +b}: P.at.f2(i0, i1, 22n, R, f(Fl.Code.min{a, b}), d(Fl.Code.min{a, b}), r => G(Fl.Code.min{a, b}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.min{a, b}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.min{a, b}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h(a, b))
-    case Fl.Code.stuck{}: P.at.f2(i0, i1, 23n, R, f(Fl.Code.stuck{}), d(Fl.Code.stuck{}), r => G(Fl.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.stuck{}), Equal.cong(Fl.Code -> R, R, g => g(Fl.Code.stuck{}), code.mask_f2(i0, i1, R, f, d), code.def_f(R, d), e), h0, h1, h => h)
+    case Fl.Code.op{+o, +c0}: P.at.f2(i0, i1, 0n, R, f(Fl.Code.op{o, c0}), d(Fl.Code.op{o, c0}), r => G(Fl.Code.op{o, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.op{o, c0}), P.point(Fl.Code, R, Fl.Code.op{o, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.op{o, c0}), {==}), h0, h1, h => h(o, c0))
+    case Fl.Code.push{+fn, +as, +c0}: P.at.f2(i0, i1, 1n, R, f(Fl.Code.push{fn, as, c0}), d(Fl.Code.push{fn, as, c0}), r => G(Fl.Code.push{fn, as, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.push{fn, as, c0}), P.point(Fl.Code, R, Fl.Code.push{fn, as, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.push{fn, as, c0}), {==}), h0, h1, h => h(fn, as, c0))
+    case Fl.Code.open{+a, +c0}: P.at.f2(i0, i1, 2n, R, f(Fl.Code.open{a, c0}), d(Fl.Code.open{a, c0}), r => G(Fl.Code.open{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.open{a, c0}), P.point(Fl.Code, R, Fl.Code.open{a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.open{a, c0}), {==}), h0, h1, h => h(a, c0))
+    case Fl.Code.split{+b, +a, +c0}: P.at.f2(i0, i1, 3n, R, f(Fl.Code.split{b, a, c0}), d(Fl.Code.split{b, a, c0}), r => G(Fl.Code.split{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.split{b, a, c0}), P.point(Fl.Code, R, Fl.Code.split{b, a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.split{b, a, c0}), {==}), h0, h1, h => h(b, a, c0))
+    case Fl.Code.unpair{+a, +c0}: P.at.f2(i0, i1, 4n, R, f(Fl.Code.unpair{a, c0}), d(Fl.Code.unpair{a, c0}), r => G(Fl.Code.unpair{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.unpair{a, c0}), P.point(Fl.Code, R, Fl.Code.unpair{a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.unpair{a, c0}), {==}), h0, h1, h => h(a, c0))
+    case Fl.Code.pair{+b, +a, +c0}: P.at.f2(i0, i1, 5n, R, f(Fl.Code.pair{b, a, c0}), d(Fl.Code.pair{b, a, c0}), r => G(Fl.Code.pair{b, a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.pair{b, a, c0}), P.point(Fl.Code, R, Fl.Code.pair{b, a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.pair{b, a, c0}), {==}), h0, h1, h => h(b, a, c0))
+    case Fl.Code.data{+a, +c0}: P.at.f2(i0, i1, 6n, R, f(Fl.Code.data{a, c0}), d(Fl.Code.data{a, c0}), r => G(Fl.Code.data{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.data{a, c0}), P.point(Fl.Code, R, Fl.Code.data{a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.data{a, c0}), {==}), h0, h1, h => h(a, c0))
+    case Fl.Code.rfl{+a, +c0}: P.at.f2(i0, i1, 7n, R, f(Fl.Code.rfl{a, c0}), d(Fl.Code.rfl{a, c0}), r => G(Fl.Code.rfl{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.rfl{a, c0}), P.point(Fl.Code, R, Fl.Code.rfl{a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.rfl{a, c0}), {==}), h0, h1, h => h(a, c0))
+    case Fl.Code.mat{+a, +k, +h00, +m}: P.at.f2(i0, i1, 8n, R, f(Fl.Code.mat{a, k, h00, m}), d(Fl.Code.mat{a, k, h00, m}), r => G(Fl.Code.mat{a, k, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.mat{a, k, h00, m}), P.point(Fl.Code, R, Fl.Code.mat{a, k, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.mat{a, k, h00, m}), {==}), h0, h1, h => h(a, k, h00, m))
+    case Fl.Code.norm{+a, +c0}: P.at.f2(i0, i1, 9n, R, f(Fl.Code.norm{a, c0}), d(Fl.Code.norm{a, c0}), r => G(Fl.Code.norm{a, c0}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.norm{a, c0}), P.point(Fl.Code, R, Fl.Code.norm{a, c0}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.norm{a, c0}), {==}), h0, h1, h => h(a, c0))
+    case Fl.Code.arm{+a, +k, +n, +h00, +o, +m}: P.at.f2(i0, i1, 10n, R, f(Fl.Code.arm{a, k, n, h00, o, m}), d(Fl.Code.arm{a, k, n, h00, o, m}), r => G(Fl.Code.arm{a, k, n, h00, o, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.arm{a, k, n, h00, o, m}), P.point(Fl.Code, R, Fl.Code.arm{a, k, n, h00, o, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.arm{a, k, n, h00, o, m}), {==}), h0, h1, h => h(a, k, n, h00, o, m))
+    case Fl.Code.more{+a, +h00, +m}: P.at.f2(i0, i1, 11n, R, f(Fl.Code.more{a, h00, m}), d(Fl.Code.more{a, h00, m}), r => G(Fl.Code.more{a, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.more{a, h00, m}), P.point(Fl.Code, R, Fl.Code.more{a, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.more{a, h00, m}), {==}), h0, h1, h => h(a, h00, m))
+    case Fl.Code.num{+t, +a, +h00, +m}: P.at.f2(i0, i1, 12n, R, f(Fl.Code.num{t, a, h00, m}), d(Fl.Code.num{t, a, h00, m}), r => G(Fl.Code.num{t, a, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.num{t, a, h00, m}), P.point(Fl.Code, R, Fl.Code.num{t, a, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.num{t, a, h00, m}), {==}), h0, h1, h => h(t, a, h00, m))
+    case Fl.Code.test{+r, +a, +b, +h00, +m}: P.at.f2(i0, i1, 13n, R, f(Fl.Code.test{r, a, b, h00, m}), d(Fl.Code.test{r, a, b, h00, m}), r0 => G(Fl.Code.test{r, a, b, h00, m}, r0), n => Code.HitF(n, R, f, G), hd(Fl.Code.test{r, a, b, h00, m}), P.point(Fl.Code, R, Fl.Code.test{r, a, b, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.test{r, a, b, h00, m}), {==}), h0, h1, h => h(r, a, b, h00, m))
+    case Fl.Code.len{+a, +h00, +m}: P.at.f2(i0, i1, 14n, R, f(Fl.Code.len{a, h00, m}), d(Fl.Code.len{a, h00, m}), r => G(Fl.Code.len{a, h00, m}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.len{a, h00, m}), P.point(Fl.Code, R, Fl.Code.len{a, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.len{a, h00, m}), {==}), h0, h1, h => h(a, h00, m))
+    case Fl.Code.at{+a, +n, +i, +h00, +m}: P.at.f2(i0, i1, 15n, R, f(Fl.Code.at{a, n, i, h00, m}), d(Fl.Code.at{a, n, i, h00, m}), r => G(Fl.Code.at{a, n, i, h00, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.at{a, n, i, h00, m}), P.point(Fl.Code, R, Fl.Code.at{a, n, i, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.at{a, n, i, h00, m}), {==}), h0, h1, h => h(a, n, i, h00, m))
+    case Fl.Code.put{+a, +n, +i, +x, +h00, +m}: P.at.f2(i0, i1, 16n, R, f(Fl.Code.put{a, n, i, x, h00, m}), d(Fl.Code.put{a, n, i, x, h00, m}), r => G(Fl.Code.put{a, n, i, x, h00, m}, r), n0 => Code.HitF(n0, R, f, G), hd(Fl.Code.put{a, n, i, x, h00, m}), P.point(Fl.Code, R, Fl.Code.put{a, n, i, x, h00, m}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.put{a, n, i, x, h00, m}), {==}), h0, h1, h => h(a, n, i, x, h00, m))
+    case Fl.Code.ret{+a}: P.at.f2(i0, i1, 17n, R, f(Fl.Code.ret{a}), d(Fl.Code.ret{a}), r => G(Fl.Code.ret{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.ret{a}), P.point(Fl.Code, R, Fl.Code.ret{a}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.ret{a}), {==}), h0, h1, h => h(a))
+    case Fl.Code.eval{+a}: P.at.f2(i0, i1, 18n, R, f(Fl.Code.eval{a}), d(Fl.Code.eval{a}), r => G(Fl.Code.eval{a}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.eval{a}), P.point(Fl.Code, R, Fl.Code.eval{a}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.eval{a}), {==}), h0, h1, h => h(a))
+    case Fl.Code.app{+b, +fn, +x}: P.at.f2(i0, i1, 19n, R, f(Fl.Code.app{b, fn, x}), d(Fl.Code.app{b, fn, x}), r => G(Fl.Code.app{b, fn, x}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.app{b, fn, x}), P.point(Fl.Code, R, Fl.Code.app{b, fn, x}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.app{b, fn, x}), {==}), h0, h1, h => h(b, fn, x))
+    case Fl.Code.apply{+t, +fn, +p}: P.at.f2(i0, i1, 20n, R, f(Fl.Code.apply{t, fn, p}), d(Fl.Code.apply{t, fn, p}), r => G(Fl.Code.apply{t, fn, p}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.apply{t, fn, p}), P.point(Fl.Code, R, Fl.Code.apply{t, fn, p}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.apply{t, fn, p}), {==}), h0, h1, h => h(t, fn, p))
+    case Fl.Code.jump{+fn, +as}: P.at.f2(i0, i1, 21n, R, f(Fl.Code.jump{fn, as}), d(Fl.Code.jump{fn, as}), r => G(Fl.Code.jump{fn, as}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.jump{fn, as}), P.point(Fl.Code, R, Fl.Code.jump{fn, as}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.jump{fn, as}), {==}), h0, h1, h => h(fn, as))
+    case Fl.Code.min{+a, +b}: P.at.f2(i0, i1, 22n, R, f(Fl.Code.min{a, b}), d(Fl.Code.min{a, b}), r => G(Fl.Code.min{a, b}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.min{a, b}), P.point(Fl.Code, R, Fl.Code.min{a, b}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.min{a, b}), {==}), h0, h1, h => h(a, b))
+    case Fl.Code.stuck{}: P.at.f2(i0, i1, 23n, R, f(Fl.Code.stuck{}), d(Fl.Code.stuck{}), r => G(Fl.Code.stuck{}, r), n => Code.HitF(n, R, f, G), hd(Fl.Code.stuck{}), P.point(Fl.Code, R, Fl.Code.stuck{}, code.sees(R, code.mask_f2(i0, i1, R, f, d)), code.sees(R, code.def_f(R, d)), e, d(Fl.Code.stuck{}), {==}), h0, h1, h => h)
 
 def code.at2(+i0: Nat, +i1: Nat, c: Fl.Code, -pr: Fl.Code -> Bool, -G: Fl.Code -> Type,
   +h: {pr(c) == True{} : Bool},
-  e: {code.mask_f2(i0, i1, Bool, pr, _ => False{}) == code.def_f(Bool, _ => False{}) : Fl.Code -> Bool},
+  e: {code.sees(Bool, code.mask_f2(i0, i1, Bool, pr, _ => False{})) == code.sees(Bool, code.def_f(Bool, _ => False{})) : Fl.Code -> Bool -> Type},
   h0: Code.HitF(i0, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u)),
   h1: Code.HitF(i1, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(c):
   code.at.f2(i0, i1, Bool, c, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, h0, h1)(h)
 
 def code.at.m(+idx: Nat, -A: Data, c: Fl.Code, -pr: Fl.Code -> Maybe<&2, A>, -w: A, -G: Fl.Code -> Type,
   +h: {pr(c) == Some{w} : Maybe<&2, A>},
-  e: {code.mask_f(idx, Maybe<&2, A>, pr, _ => None{}) == code.def_f(Maybe<&2, A>, _ => None{}) : Fl.Code -> Maybe<&2, A>},
+  e: {code.sees(Maybe<&2, A>, code.mask_f(idx, Maybe<&2, A>, pr, _ => None{})) == code.sees(Maybe<&2, A>, code.def_f(Maybe<&2, A>, _ => None{})) : Fl.Code -> Maybe<&2, A> -> Type},
   hit: Code.HitF(idx, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u))) -> G(c):
   code.at.f(idx, Maybe<&2, A>, c, pr, _ => None{}, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u), u => hm => K.none.some(A, G(u), w, hm), e, hit)(h)
 
 def code.at.m2(+i0: Nat, +i1: Nat, -A: Data, c: Fl.Code, -pr: Fl.Code -> Maybe<&2, A>, -w: A, -G: Fl.Code -> Type,
   +h: {pr(c) == Some{w} : Maybe<&2, A>},
-  e: {code.mask_f2(i0, i1, Maybe<&2, A>, pr, _ => None{}) == code.def_f(Maybe<&2, A>, _ => None{}) : Fl.Code -> Maybe<&2, A>},
+  e: {code.sees(Maybe<&2, A>, code.mask_f2(i0, i1, Maybe<&2, A>, pr, _ => None{})) == code.sees(Maybe<&2, A>, code.def_f(Maybe<&2, A>, _ => None{})) : Fl.Code -> Maybe<&2, A> -> Type},
   h0: Code.HitF(i0, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u)),
   h1: Code.HitF(i1, Maybe<&2, A>, pr, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u))) -> G(c):
   code.at.f2(i0, i1, Maybe<&2, A>, c, pr, _ => None{}, u => m => @+e0: {m == Some{w} : Maybe<&2, A>} -> G(u), u => hm => K.none.some(A, G(u), w, hm), e, h0, h1)(h)
@@ -901,22 +939,22 @@ def op.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Fl.Op -> R, d: Fl.Op -> R) -> Fl
 
 def op.at.f2(+i0: Nat, +i1: Nat, -R: Type, o: Fl.Op, -f: Fl.Op -> R, -d: Fl.Op -> R, -G: Fl.Op -> R -> Type,
   hd: @+x: Fl.Op -> G(x, d(x)),
-  e: {op.mask_f2(i0, i1, R, f, d) == op.def_f(R, d) : Fl.Op -> R},
+  e: {op.sees(R, op.mask_f2(i0, i1, R, f, d)) == op.sees(R, op.def_f(R, d)) : Fl.Op -> R -> Type},
   h0: Op.HitF(i0, R, f, G),
   h1: Op.HitF(i1, R, f, G)) -> G(o, f(o)):
   match o:
-    case Fl.Op.tup{+q, +a, +b}: P.at.f2(i0, i1, 0n, R, f(Fl.Op.tup{q, a, b}), d(Fl.Op.tup{q, a, b}), r => G(Fl.Op.tup{q, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.tup{q, a, b}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.tup{q, a, b}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(q, a, b))
-    case Fl.Op.con{+a, +b}: P.at.f2(i0, i1, 1n, R, f(Fl.Op.con{a, b}), d(Fl.Op.con{a, b}), r => G(Fl.Op.con{a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.con{a, b}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.con{a, b}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(a, b))
-    case Fl.Op.ctor{+k, +as}: P.at.f2(i0, i1, 2n, R, f(Fl.Op.ctor{k, as}), d(Fl.Op.ctor{k, as}), r => G(Fl.Op.ctor{k, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.ctor{k, as}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.ctor{k, as}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(k, as))
-    case Fl.Op.fun{+fn, +as}: P.at.f2(i0, i1, 3n, R, f(Fl.Op.fun{fn, as}), d(Fl.Op.fun{fn, as}), r => G(Fl.Op.fun{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.fun{fn, as}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.fun{fn, as}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(fn, as))
-    case Fl.Op.exp{+fn, +as}: P.at.f2(i0, i1, 4n, R, f(Fl.Op.exp{fn, as}), d(Fl.Op.exp{fn, as}), r => G(Fl.Op.exp{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.exp{fn, as}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.exp{fn, as}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(fn, as))
-    case Fl.Op.prim{+p, +a, +b}: P.at.f2(i0, i1, 5n, R, f(Fl.Op.prim{p, a, b}), d(Fl.Op.prim{p, a, b}), r => G(Fl.Op.prim{p, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.prim{p, a, b}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.prim{p, a, b}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(p, a, b))
-    case Fl.Op.pick{+r, +a, +b, +x, +y}: P.at.f2(i0, i1, 6n, R, f(Fl.Op.pick{r, a, b, x, y}), d(Fl.Op.pick{r, a, b, x, y}), r0 => G(Fl.Op.pick{r, a, b, x, y}, r0), n => Op.HitF(n, R, f, G), hd(Fl.Op.pick{r, a, b, x, y}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.pick{r, a, b, x, y}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(r, a, b, x, y))
-    case Fl.Op.whole{+x}: P.at.f2(i0, i1, 7n, R, f(Fl.Op.whole{x}), d(Fl.Op.whole{x}), r => G(Fl.Op.whole{x}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.whole{x}), Equal.cong(Fl.Op -> R, R, g => g(Fl.Op.whole{x}), op.mask_f2(i0, i1, R, f, d), op.def_f(R, d), e), h0, h1, h => h(x))
+    case Fl.Op.tup{+q, +a, +b}: P.at.f2(i0, i1, 0n, R, f(Fl.Op.tup{q, a, b}), d(Fl.Op.tup{q, a, b}), r => G(Fl.Op.tup{q, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.tup{q, a, b}), P.point(Fl.Op, R, Fl.Op.tup{q, a, b}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.tup{q, a, b}), {==}), h0, h1, h => h(q, a, b))
+    case Fl.Op.con{+a, +b}: P.at.f2(i0, i1, 1n, R, f(Fl.Op.con{a, b}), d(Fl.Op.con{a, b}), r => G(Fl.Op.con{a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.con{a, b}), P.point(Fl.Op, R, Fl.Op.con{a, b}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.con{a, b}), {==}), h0, h1, h => h(a, b))
+    case Fl.Op.ctor{+k, +as}: P.at.f2(i0, i1, 2n, R, f(Fl.Op.ctor{k, as}), d(Fl.Op.ctor{k, as}), r => G(Fl.Op.ctor{k, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.ctor{k, as}), P.point(Fl.Op, R, Fl.Op.ctor{k, as}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.ctor{k, as}), {==}), h0, h1, h => h(k, as))
+    case Fl.Op.fun{+fn, +as}: P.at.f2(i0, i1, 3n, R, f(Fl.Op.fun{fn, as}), d(Fl.Op.fun{fn, as}), r => G(Fl.Op.fun{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.fun{fn, as}), P.point(Fl.Op, R, Fl.Op.fun{fn, as}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.fun{fn, as}), {==}), h0, h1, h => h(fn, as))
+    case Fl.Op.exp{+fn, +as}: P.at.f2(i0, i1, 4n, R, f(Fl.Op.exp{fn, as}), d(Fl.Op.exp{fn, as}), r => G(Fl.Op.exp{fn, as}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.exp{fn, as}), P.point(Fl.Op, R, Fl.Op.exp{fn, as}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.exp{fn, as}), {==}), h0, h1, h => h(fn, as))
+    case Fl.Op.prim{+p, +a, +b}: P.at.f2(i0, i1, 5n, R, f(Fl.Op.prim{p, a, b}), d(Fl.Op.prim{p, a, b}), r => G(Fl.Op.prim{p, a, b}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.prim{p, a, b}), P.point(Fl.Op, R, Fl.Op.prim{p, a, b}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.prim{p, a, b}), {==}), h0, h1, h => h(p, a, b))
+    case Fl.Op.pick{+r, +a, +b, +x, +y}: P.at.f2(i0, i1, 6n, R, f(Fl.Op.pick{r, a, b, x, y}), d(Fl.Op.pick{r, a, b, x, y}), r0 => G(Fl.Op.pick{r, a, b, x, y}, r0), n => Op.HitF(n, R, f, G), hd(Fl.Op.pick{r, a, b, x, y}), P.point(Fl.Op, R, Fl.Op.pick{r, a, b, x, y}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.pick{r, a, b, x, y}), {==}), h0, h1, h => h(r, a, b, x, y))
+    case Fl.Op.whole{+x}: P.at.f2(i0, i1, 7n, R, f(Fl.Op.whole{x}), d(Fl.Op.whole{x}), r => G(Fl.Op.whole{x}, r), n => Op.HitF(n, R, f, G), hd(Fl.Op.whole{x}), P.point(Fl.Op, R, Fl.Op.whole{x}, op.sees(R, op.mask_f2(i0, i1, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Fl.Op.whole{x}), {==}), h0, h1, h => h(x))
 
 def op.at2(+i0: Nat, +i1: Nat, o: Fl.Op, -pr: Fl.Op -> Bool, -G: Fl.Op -> Type,
   +h: {pr(o) == True{} : Bool},
-  e: {op.mask_f2(i0, i1, Bool, pr, _ => False{}) == op.def_f(Bool, _ => False{}) : Fl.Op -> Bool},
+  e: {op.sees(Bool, op.mask_f2(i0, i1, Bool, pr, _ => False{})) == op.sees(Bool, op.def_f(Bool, _ => False{})) : Fl.Op -> Bool -> Type},
   h0: Op.HitF(i0, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u)),
   h1: Op.HitF(i1, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(o):
   op.at.f2(i0, i1, Bool, o, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, h0, h1)(h)
@@ -941,9 +979,12 @@ def op.mask_diag(pr: Fl.Op -> Fl.Op -> Bool) -> Fl.Op -> Fl.Op -> Bool:
   \{Fl.Op.pick: +r => +a => +b => +x => +y => op.mask_f(6n, Bool, p => pr(Fl.Op.pick{r, a, b, x, y}, p), _ => False{});
   \{Fl.Op.whole: +x => op.mask_f(7n, Bool, p => pr(Fl.Op.whole{x}, p), _ => False{}); \{}}}}}}}}}
 
+def op.table(-f: Fl.Op -> Fl.Op -> Bool) -> Fl.Op -> (Fl.Op -> Bool -> Type) -> Type:
+  op.sees(Fl.Op -> Bool -> Type, o => op.sees(Bool, f(o)))
+
 def op.diag(o: Fl.Op, p: Fl.Op, -pr: Fl.Op -> Fl.Op -> Bool, -G: Fl.Op -> Fl.Op -> Type,
   +h: {pr(o, p) == True{} : Bool},
-  e: {op.mask_diag(pr) == op.no2() : Fl.Op -> Fl.Op -> Bool},
+  e: {op.table(op.mask_diag(pr)) == op.table(op.no2()) : Fl.Op -> (Fl.Op -> Bool -> Type) -> Type},
   h0: @+q1: Bk.Quan -> @+a1: Fl.Atom -> @+b1: Fl.Atom -> @+q2: Bk.Quan -> @+a2: Fl.Atom -> @+b2: Fl.Atom -> @+e0: {pr(Fl.Op.tup{q1, a1, b1}, Fl.Op.tup{q2, a2, b2}) == True{} : Bool} -> G(Fl.Op.tup{q1, a1, b1}, Fl.Op.tup{q2, a2, b2}),
   h1: @+a1: Fl.Atom -> @+b1: Fl.Atom -> @+a2: Fl.Atom -> @+b2: Fl.Atom -> @+e0: {pr(Fl.Op.con{a1, b1}, Fl.Op.con{a2, b2}) == True{} : Bool} -> G(Fl.Op.con{a1, b1}, Fl.Op.con{a2, b2}),
   h2: @+k1: List<&2, Word(8n)> -> @+as1: List<&2, Fl.Atom> -> @+k2: List<&2, Word(8n)> -> @+as2: List<&2, Fl.Atom> -> @+e0: {pr(Fl.Op.ctor{k1, as1}, Fl.Op.ctor{k2, as2}) == True{} : Bool} -> G(Fl.Op.ctor{k1, as1}, Fl.Op.ctor{k2, as2}),
@@ -953,11 +994,11 @@ def op.diag(o: Fl.Op, p: Fl.Op, -pr: Fl.Op -> Fl.Op -> Bool, -G: Fl.Op -> Fl.Op 
   h6: @+r1: Nt.Rel -> @+a1: Fl.Atom -> @+b1: Fl.Atom -> @+x1: Fl.Atom -> @+y1: Fl.Atom -> @+r2: Nt.Rel -> @+a2: Fl.Atom -> @+b2: Fl.Atom -> @+x2: Fl.Atom -> @+y2: Fl.Atom -> @+e0: {pr(Fl.Op.pick{r1, a1, b1, x1, y1}, Fl.Op.pick{r2, a2, b2, x2, y2}) == True{} : Bool} -> G(Fl.Op.pick{r1, a1, b1, x1, y1}, Fl.Op.pick{r2, a2, b2, x2, y2}),
   h7: @+x1: Fl.Atom -> @+x2: Fl.Atom -> @+e0: {pr(Fl.Op.whole{x1}, Fl.Op.whole{x2}) == True{} : Bool} -> G(Fl.Op.whole{x1}, Fl.Op.whole{x2})) -> G(o, p):
   match o:
-    case Fl.Op.tup{+q1, +a1, +b1}: op.at(0n, p, q => pr(Fl.Op.tup{q1, a1, b1}, q), q => G(Fl.Op.tup{q1, a1, b1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.tup{q1, a1, b1}), op.mask_diag(pr), op.no2(), e), h0(q1, a1, b1))
-    case Fl.Op.con{+a1, +b1}: op.at(1n, p, q => pr(Fl.Op.con{a1, b1}, q), q => G(Fl.Op.con{a1, b1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.con{a1, b1}), op.mask_diag(pr), op.no2(), e), h1(a1, b1))
-    case Fl.Op.ctor{+k1, +as1}: op.at(2n, p, q => pr(Fl.Op.ctor{k1, as1}, q), q => G(Fl.Op.ctor{k1, as1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.ctor{k1, as1}), op.mask_diag(pr), op.no2(), e), h2(k1, as1))
-    case Fl.Op.fun{+f1, +as1}: op.at(3n, p, q => pr(Fl.Op.fun{f1, as1}, q), q => G(Fl.Op.fun{f1, as1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.fun{f1, as1}), op.mask_diag(pr), op.no2(), e), h3(f1, as1))
-    case Fl.Op.exp{+f1, +as1}: op.at(4n, p, q => pr(Fl.Op.exp{f1, as1}, q), q => G(Fl.Op.exp{f1, as1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.exp{f1, as1}), op.mask_diag(pr), op.no2(), e), h4(f1, as1))
-    case Fl.Op.prim{+p1, +a1, +b1}: op.at(5n, p, q => pr(Fl.Op.prim{p1, a1, b1}, q), q => G(Fl.Op.prim{p1, a1, b1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.prim{p1, a1, b1}), op.mask_diag(pr), op.no2(), e), h5(p1, a1, b1))
-    case Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}: op.at(6n, p, q => pr(Fl.Op.pick{r1, a1, b1, x1, y1}, q), q => G(Fl.Op.pick{r1, a1, b1, x1, y1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.pick{r1, a1, b1, x1, y1}), op.mask_diag(pr), op.no2(), e), h6(r1, a1, b1, x1, y1))
-    case Fl.Op.whole{+x1}: op.at(7n, p, q => pr(Fl.Op.whole{x1}, q), q => G(Fl.Op.whole{x1}, q), h, Equal.cong(Fl.Op -> Fl.Op -> Bool, Fl.Op -> Bool, f => f(Fl.Op.whole{x1}), op.mask_diag(pr), op.no2(), e), h7(x1))
+    case Fl.Op.tup{+q1, +a1, +b1}: op.at(0n, p, q => pr(Fl.Op.tup{q1, a1, b1}, q), q => G(Fl.Op.tup{q1, a1, b1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.tup{q1, a1, b1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h0(q1, a1, b1))
+    case Fl.Op.con{+a1, +b1}: op.at(1n, p, q => pr(Fl.Op.con{a1, b1}, q), q => G(Fl.Op.con{a1, b1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.con{a1, b1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h1(a1, b1))
+    case Fl.Op.ctor{+k1, +as1}: op.at(2n, p, q => pr(Fl.Op.ctor{k1, as1}, q), q => G(Fl.Op.ctor{k1, as1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.ctor{k1, as1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h2(k1, as1))
+    case Fl.Op.fun{+f1, +as1}: op.at(3n, p, q => pr(Fl.Op.fun{f1, as1}, q), q => G(Fl.Op.fun{f1, as1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.fun{f1, as1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h3(f1, as1))
+    case Fl.Op.exp{+f1, +as1}: op.at(4n, p, q => pr(Fl.Op.exp{f1, as1}, q), q => G(Fl.Op.exp{f1, as1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.exp{f1, as1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h4(f1, as1))
+    case Fl.Op.prim{+p1, +a1, +b1}: op.at(5n, p, q => pr(Fl.Op.prim{p1, a1, b1}, q), q => G(Fl.Op.prim{p1, a1, b1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.prim{p1, a1, b1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h5(p1, a1, b1))
+    case Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}: op.at(6n, p, q => pr(Fl.Op.pick{r1, a1, b1, x1, y1}, q), q => G(Fl.Op.pick{r1, a1, b1, x1, y1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.pick{r1, a1, b1, x1, y1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h6(r1, a1, b1, x1, y1))
+    case Fl.Op.whole{+x1}: op.at(7n, p, q => pr(Fl.Op.whole{x1}, q), q => G(Fl.Op.whole{x1}, q), h, P.point(Fl.Op, Fl.Op -> Bool -> Type, Fl.Op.whole{x1}, op.table(op.mask_diag(pr)), op.table(op.no2()), e, op.sees(Bool, op.def_f(Bool, _ => False{})), {==}), h7(x1))

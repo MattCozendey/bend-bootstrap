@@ -18,6 +18,10 @@ def point(-A: Type, -R: Type, -x: A, -p: A -> R -> Type, -q: A -> R -> Type, e: 
   %Equal.sym(A -> R -> Type, p, q, e) : _(x, v)
   yes
 
+# Keep the domain on the function when a hit is reduced below a binder.
+def applied(-A: Type, -B: Type, f: A -> B, x: A) -> B:
+  f(x)
+
 # Single-hit Bool mask: returns False{} when hit is True{}, else b
 def mask.b(hit: Bool, b: Bool) -> Bool:
   match hit:
