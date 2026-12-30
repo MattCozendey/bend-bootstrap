@@ -1,4 +1,5 @@
 import Base
+import ../tuning.bend as Tune
 import ../../../Shared/wire.bend as Wi
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -60,7 +61,7 @@ def Walk.bodies(w: Wk.Walk<Bui.Book, List<&2, Cd.Body>>, r: List<&2, Cd.Body>) -
 
 # bs: the functions of the runtime, and those that start the program
 def Start.bodies(+bs: List<&2, Cd.Body>, +b: Bui.Book) -> List<&2, Cd.Body>:
-  Walk.bodies(Wk.Program.walk(~Bui.Book, ~List<&2, Cd.Body>, ~Bodies.homes, ~(st => h => Wk.Book.get(~List<&2, Cd.Body>, ~Obj.of, st, h)), Bui.Book.defs(b), Bodies.homes(bs), b), bs)
+  Walk.bodies(Wk.Program.walk(~Bui.Book, ~List<&2, Cd.Body>, ~Bodies.homes, ~(st => h => Wk.Book.get(~Tune.limits(), ~List<&2, Cd.Body>, ~Obj.of, st, h)), Bui.Book.defs(b), Bodies.homes(bs), b), bs)
 
 def Book.bodies.of(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
   Start.bodies(Funs.bodies(rs, Funs.bodies(Bui.Start.funs(kn), Nil{})), Bui.Book{ds, kn})
@@ -126,7 +127,7 @@ type BoxFuns is Data:
 def BoxOwn.funs(x: BoxOwn) -> BoxFuns:
   match x:
     case BoxOwn{b, o}:
-      BoxFuns{b, Bui.Own.funs(o)}
+      BoxFuns{b, Bui.Own.funs(~Tune.layout(), o)}
 
 def BoxFuns.fast(r: BoxFuns, ds: Nm.Trie<Bk.Def>, kn: Bui.Known) -> Maybe<&2, List<&2, Word(8n)>>:
   match r:
@@ -150,16 +151,16 @@ def Book.build.of(+b: Lk.Box, +o: Bui.Own, +t: Nm.Trie<Bk.Def>, +kn: Bui.Known) 
 
 # n: how many defs the optimizer may put in place of calls, in each def
 def Book.build(b: Lk.Box, o: Bui.Own, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  Tb.Book.build(~BoxFuns, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn.funs(BoxOwn{b, o}), n, ds)
+  Tb.Book.build(~Tune.limits(), ~BoxFuns, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn.funs(BoxOwn{b, o}), n, ds)
 
 def Bytes.build.of(+b: Lk.Box, +o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build.of(~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{b, o}, few, n, ds)
+  Tb.Bytes.build.of(~Tune.limits(), ~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{b, o}, few, n, ds)
 
 # the program of the book whose bytes are p. A book of 2^26 bytes or more needs more memory than a
 # program can have; bytes that are no book give no result
 def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build(~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{Lk.Box{}, Bui.Own{}}, n, p)
+  Tb.Bytes.build(~Tune.limits(), ~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{Lk.Box{}, Bui.Own{}}, n, p)
 
 # the program of the book ds, given its core trie t = Bui.Defs.of(ds) and found flag fd
 def Bytes.build.in(+b: Lk.Box, +o: Bui.Own, few: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, fd: Bool) -> List<&2, Word(8n)>:
-  Tb.Bytes.build.in(~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{b, o}, few, n, ds, t, fd)
+  Tb.Bytes.build.in(~Tune.limits(), ~BoxOwn, ~BoxFuns, ~BoxOwn.funs, ~BoxFuns.fast, ~BoxFuns.plain, ~BoxFuns.status, BoxOwn{b, o}, few, n, ds, t, fd)

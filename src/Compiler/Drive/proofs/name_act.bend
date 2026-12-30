@@ -5,6 +5,7 @@
 # the cases of the other files name_*.bend.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
@@ -40,8 +41,8 @@ def tail.ok(+p: Dr.Sym, +m: Nat, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.Sort
       Re.rest.ok(p, m, so, s, x, env, r, n, h, i, v, hi, c, g, d)
 
 # e: the entry of the name i, which stands for v
-def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k), +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, +hi: R.Is(D.Rho.at(r, i), v),
-  +q: {Dr.Tab.at(Dr.St.tab(s), i) == e : Dr.Ent}, +he: R.EntOk(e, x, i, env, r, v)) -> R.Act.is(Dr.St.build(e, cx, s, i), x, env):
+def build.ent(~limits: Cfg.Limits, e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, +hi: R.Is(D.Rho.at(r, i), v),
+  +q: {Dr.Tab.at(Dr.St.tab(s), i) == e : Dr.Ent}, +he: R.EntOk(e, x, i, env, r, v)) -> R.Act.is(Dr.St.build(~limits, e, cx, s, i), x, env):
   match e:
     case Dr.Ent{Some{_}, _, _, _}:
       (r, (n, O.done.ok(s, x, env, r, n, h, Dr.St.tab(s), env, r, N.grown.refl(r), O.tab.of(s, x, env, r, n, h))))
@@ -96,7 +97,7 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.tail{+p, +m, Con{+a, +as}}, +so, +up}:
       tail.ok(p, m, a, as, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tail{+p, +m, Nil{}}, +so, +up}:
-      Empty.absurd(R.Act.is(Dr.St.build(Dr.Ent{None{}, Dr.Node.tail{p, m, Nil{}}, so, up}, cx, s, i), x, env), En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Nil{}}, so, up}, x, i, env, r, v, he))
+      Empty.absurd(R.Act.is(Dr.St.build(~limits, Dr.Ent{None{}, Dr.Node.tail{p, m, Nil{}}, so, up}, cx, s, i), x, env), En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Nil{}}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.prim{+p, +a, +b}, Dr.Sort.num{+t0}, +up}:
       Bu.prim.ok(p, a, b, t0, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.prim{p, a, b}, Dr.Sort.num{t0}, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.prim{p, a, b}, Dr.Sort.num{t0}, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.any{}, _}:
@@ -118,11 +119,11 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.row{Nil{}}, _, _}:
       Unit{}
     case Dr.Ent{None{}, Dr.Node.fun{+d, +c, +vs}, +so, +up}:
-      Ho.fun.build(so, up, cx, d, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.fun{d, c, vs}, so, up}, x, i, env, r, v, he))
+      Ho.fun.build(~limits, so, up, cx, d, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.fun{d, c, vs}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.exp{+c, +vs}, +so, +up}:
-      Ho.exp.build(so, up, cx, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.exp{c, vs}, so, up}, x, i, env, r, v, he))
+      Ho.exp.build(~limits, so, up, cx, c, vs, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.exp{c, vs}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.pap{+k, +d, +p}, +so, +up}:
-      Ho.pap.ok(cx, k, x, f(k), d, p, so, up, s, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up}, x, i, env, r, v, he))
+      Ho.pap.ok(~limits, cx, k, x, f(k), d, p, so, up, s, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pap{k, d, p}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.any{}, _, _}:
       Unit{}
     case Dr.Ent{None{}, Dr.Node.norm{_}, _, _}:
@@ -137,11 +138,11 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
 # The law
 # -------
 
-def build.name(+cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k), +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, k: R.Named(r, i)) -> R.Act.is(Dr.St.build(Dr.Tab.at(Dr.St.tab(s), i), cx, s, i), x, env):
+def build.name(~limits: Cfg.Limits, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, k: R.Named(r, i)) -> R.Act.is(Dr.St.build(~limits, Dr.Tab.at(Dr.St.tab(s), i), cx, s, i), x, env):
   match k:
     case (+v, hi0):
       +hi = {hi0 : R.Is(D.Rho.at(r, i), v)}
-      build.ent(Dr.Tab.at(Dr.St.tab(s), i), cx, s, x, f, env, r, n, h, i, v, hi, {==}, T.tab.at(Dr.St.tab(s), x, env, r, O.tab.of(s, x, env, r, n, h), i, v, hi))
+      build.ent(~limits, Dr.Tab.at(Dr.St.tab(s), i), cx, s, x, f, env, r, n, h, i, v, hi, {==}, T.tab.at(Dr.St.tab(s), x, env, r, O.tab.of(s, x, env, r, n, h), i, v, hi))
 
 # the first task of a state is a name that stands for a value
 def task.named(-u: Dr.Run, -fs: List<&2, Dr.Fr>, -t: Dr.Tab, -i: Nat, -tk: List<&2, Nat>, -sh: Bool, -no: Bool, -sl: Bool, -pl: Bool, -go: Bool, -ev: Maybe<&2, List<&2, Dr.Sym>>, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -n: Nat,
@@ -150,13 +151,13 @@ def task.named(-u: Dr.Run, -fs: List<&2, Dr.Fr>, -t: Dr.Tab, -i: Nat, -tk: List<
     case (_, (_, (_, (_, ((k, _), _))))):
       k
 
-def build.mode(+x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St.task(Dr.St{u, fs, t, o}, i), x, env, r, n)) ->
-  R.Act.is(Dr.St.build(Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env):
+def build.mode(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St.task(Dr.St{u, fs, t, o}, i), x, env, r, n)) ->
+  R.Act.is(Dr.St.build(~limits, Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env):
   match hc:
     case (_, f):
       match o:
         case Dr.Mode{+tk, +sh, +no, +sl, +pl, +go, +ev}:
-          build.name(cx, Dr.St{u, fs, t, Dr.Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, x, f, env, r, n, h, i, task.named(u, fs, t, i, tk, sh, no, sl, pl, go, ev, x, env, r, n, h))
+          build.name(~limits, cx, Dr.St{u, fs, t, Dr.Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, x, f, env, r, n, h, i, task.named(u, fs, t, i, tk, sh, no, sl, pl, go, ev, x, env, r, n, h))
 
-def A.build.ok(x, cx, hc, u, fs, t, o, i, env, r, n, h):
-  build.mode(x, cx, hc, u, fs, t, o, i, env, r, n, h)
+def A.build.ok(limits, x, cx, hc, u, fs, t, o, i, env, r, n, h):
+  build.mode(~limits, x, cx, hc, u, fs, t, o, i, env, r, n, h)

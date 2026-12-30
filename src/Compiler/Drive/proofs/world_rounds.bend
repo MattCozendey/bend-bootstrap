@@ -5,6 +5,7 @@
 # (fresh). done: the templates that have their block.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../Flow/impl.bend as Fl
 import ../../Naive/proofs/kit.bend as K
@@ -128,7 +129,7 @@ def down.end(fresh: List<&2, Dr.Todo>, -done: List<&2, Dr.Todo>, +m: Nat, +u: Na
 # Blocks in a world that grows
 # ----------------------------
 
-def block.more(-b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, -w2: Dr.World, g: W.World.grows(w, w2), h: W.Block.made(b, u, t, cx, lo, w)) -> W.Block.made(b, u, t, cx, lo, w2):
+def block.more(~limits: Cfg.Limits, -b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, -w2: Dr.World, g: W.World.grows(w, w2), h: W.Block.made(~limits, b, u, t, cx, lo, w)) -> W.Block.made(~limits, b, u, t, cx, lo, w2):
   (+c, h1) = h
   (+w1, h2) = h1
   (+o1, h3) = h2
@@ -139,13 +140,13 @@ def block.more(-b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.
   (d, g0) = h7
   (c, (w1, (o1, (w3, (o2, (e, (f, (d, G.grows.trans(w3, w, w2, g0, g)))))))))
 
-def blocks.more(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, -w2: Dr.World, +g: W.World.grows(w, w2), h: W.Blocks.made(bs, td, cx, lo, w)) -> W.Blocks.made(bs, td, cx, lo, w2):
+def blocks.more(~limits: Cfg.Limits, bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, -w2: Dr.World, +g: W.World.grows(w, w2), h: W.Blocks.made(~limits, bs, td, cx, lo, w)) -> W.Blocks.made(~limits, bs, td, cx, lo, w2):
   match bs td:
     case Nil{} Nil{}:
       Unit{}
     case Con{+b, +bs2} Con{Dr.Todo{+u, +t}, +td2}:
       (a, k) = h
-      (block.more(b, u, t, cx, lo, w, w2, g, a), blocks.more(bs2, td2, cx, lo, w, w2, g, k))
+      (block.more(~limits, b, u, t, cx, lo, w, w2, g, a), blocks.more(~limits, bs2, td2, cx, lo, w, w2, g, k))
     case Nil{} Con{_, _}:
       Empty.absurd(Empty, h)
     case Con{_, _} Nil{}:
@@ -194,61 +195,61 @@ def driven.plain(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, +w: Dr.World, h: Ru.Driven.
 # The code of a template
 # ----------------------
 
-def drive.of(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: Good(w, t, lo)) -> Ru.Driven.fits(Dr.Tpl.drive.of(s, cx, t, w, h), t, lo, w):
+def drive.of(~limits: Cfg.Limits, s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: Good(w, t, lo)) -> Ru.Driven.fits(Dr.Tpl.drive.of(~limits, s, cx, t, w, h), t, lo, w):
   match s:
     case Some{+s0}:
-      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(Some{s0}, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : Ru.Driven.fits(_, t, lo, w)
-      driven.plain(Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), t, lo, w,
-        Ru.run.go(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
-          Ru.next.of(Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{})))))
+      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(~limits, Some{s0}, cx, t, w, h), Dr.Drive.run(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(~limits, s0, cx, t, w, h)) : Ru.Driven.fits(_, t, lo, w)
+      driven.plain(Dr.Drive.run(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), h), t, lo, w,
+        Ru.run.go(~limits, Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(~limits, cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
+          Ru.next.of(~limits, Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{})))))
     case None{}:
       Unit{}
 
-def drive.fits(+t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: Good(w, t, lo)) -> Ru.Driven.fits(Dr.Tpl.drive(t, cx, w, h), t, lo, w):
-  drive.of(Dr.Tpl.start(t, cx), cx, t, w, h, lo, f)
+def drive.fits(~limits: Cfg.Limits, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: Good(w, t, lo)) -> Ru.Driven.fits(Dr.Tpl.drive(~limits, t, cx, w, h), t, lo, w):
+  drive.of(~limits, Dr.Tpl.start(~limits, t, cx), cx, t, w, h, lo, f)
 
 # A round
 # -------
 
 # the blocks bs are those of the templates done, then bs0
-def Made.at(-bs: List<&2, Fl.Block>, -done: List<&2, Dr.Todo>, -w: Dr.World, -cx: Dr.Ctx, -lo: Nat, -bs0: List<&2, Fl.Block>) -> Data:
-  Sigma<&2, &2, List<&2, Fl.Block>, new => R.P2({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, W.Blocks.made(new, done, cx, lo, w))>
+def Made.at(~limits: Cfg.Limits, -bs: List<&2, Fl.Block>, -done: List<&2, Dr.Todo>, -w: Dr.World, -cx: Dr.Ctx, -lo: Nat, -bs0: List<&2, Fl.Block>) -> Data:
+  Sigma<&2, &2, List<&2, Fl.Block>, new => R.P2({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, W.Blocks.made(~limits, new, done, cx, lo, w))>
 
 # r, if no block failed, has the blocks of done, and its world is true and grew from wb
-def Step.fits(r: Dr.Blocks, -done: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -wb: Dr.World, -bs0: List<&2, Fl.Block>) -> Data:
+def Step.fits(~limits: Cfg.Limits, r: Dr.Blocks, -done: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -wb: Dr.World, -bs0: List<&2, Fl.Block>) -> Data:
   match r:
     case Dr.Blocks{Some{bs}, w, _}:
-      R.P3(Good(w, t, lo), W.World.grows(wb, w), Made.at(bs, done, w, cx, lo, bs0))
+      R.P3(Good(w, t, lo), W.World.grows(wb, w), Made.at(~limits, bs, done, w, cx, lo, bs0))
     case Dr.Blocks{None{}, _, _}:
       Unit
 
-def made.next(+b: Fl.Block, -u: Nat, -t: Dr.Tpl, -bs: List<&2, Fl.Block>, +done: List<&2, Dr.Todo>, -w: Dr.World, -w2: Dr.World, -cx: Dr.Ctx, -lo: Nat, +bs0: List<&2, Fl.Block>, +g: W.World.grows(w, w2), h: W.Block.made(b, u, t, cx, lo, w2),
-  m: Made.at(bs, done, w, cx, lo, bs0)) -> Made.at(Con{b, bs}, Con{Dr.Todo{u, t}, done}, w2, cx, lo, bs0):
+def made.next(~limits: Cfg.Limits, +b: Fl.Block, -u: Nat, -t: Dr.Tpl, -bs: List<&2, Fl.Block>, +done: List<&2, Dr.Todo>, -w: Dr.World, -w2: Dr.World, -cx: Dr.Ctx, -lo: Nat, +bs0: List<&2, Fl.Block>, +g: W.World.grows(w, w2), h: W.Block.made(~limits, b, u, t, cx, lo, w2),
+  m: Made.at(~limits, bs, done, w, cx, lo, bs0)) -> Made.at(~limits, Con{b, bs}, Con{Dr.Todo{u, t}, done}, w2, cx, lo, bs0):
   (+new, q) = m
   (e, k) = q
-  (Con{b, new}, (Equal.cong(List<&2, Fl.Block>, List<&2, Fl.Block>, z => Con{b, z}, bs, List.append(&2, Fl.Block, new, bs0), e), (h, blocks.more(new, done, cx, lo, w, w2, g, k))))
+  (Con{b, new}, (Equal.cong(List<&2, Fl.Block>, List<&2, Fl.Block>, z => Con{b, z}, bs, List.append(&2, Fl.Block, new, bs0), e), (h, blocks.more(~limits, new, done, cx, lo, w, w2, g, k))))
 
 # r: what the template t of the block u gives
-def block.step(r: Dr.Driven, +cx: Dr.Ctx, +u: Nat, +t: Dr.Tpl, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t0: Dr.Tpl, -wb: Dr.World, +bs0: List<&2, Fl.Block>, +done: List<&2, Dr.Todo>, -last: List<&2, Dr.Todo>,
-  -next: List<&2, Fl.Block> -> Dr.World -> Dr.Chooser -> Dr.Blocks, e: {Dr.Tpl.drive(t, cx, w, h) == r : Dr.Driven}, f: Good(w, t0, lo), g: W.World.grows(wb, w), m: Made.at(bs, done, w, cx, lo, bs0), d: Ru.Driven.fits(r, t, lo, w),
-  k: @+bs2: List<&2, Fl.Block> -> @+w2: Dr.World -> @+h2: Dr.Chooser -> @f: Good(w2, t0, lo) -> @g: W.World.grows(wb, w2) -> @m: Made.at(bs2, Con{Dr.Todo{u, t}, done}, w2, cx, lo, bs0) -> Step.fits(next(bs2, w2, h2), last, cx, lo, t0, wb, bs0)) ->
-  Step.fits(Dr.Driven.block(r, c => Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), bs, next), last, cx, lo, t0, wb, bs0):
+def block.step(~limits: Cfg.Limits, r: Dr.Driven, +cx: Dr.Ctx, +u: Nat, +t: Dr.Tpl, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t0: Dr.Tpl, -wb: Dr.World, +bs0: List<&2, Fl.Block>, +done: List<&2, Dr.Todo>, -last: List<&2, Dr.Todo>,
+  -next: List<&2, Fl.Block> -> Dr.World -> Dr.Chooser -> Dr.Blocks, e: {Dr.Tpl.drive(~limits, t, cx, w, h) == r : Dr.Driven}, f: Good(w, t0, lo), g: W.World.grows(wb, w), m: Made.at(~limits, bs, done, w, cx, lo, bs0), d: Ru.Driven.fits(r, t, lo, w),
+  k: @+bs2: List<&2, Fl.Block> -> @+w2: Dr.World -> @+h2: Dr.Chooser -> @f: Good(w2, t0, lo) -> @g: W.World.grows(wb, w2) -> @m: Made.at(~limits, bs2, Con{Dr.Todo{u, t}, done}, w2, cx, lo, bs0) -> Step.fits(~limits, next(bs2, w2, h2), last, cx, lo, t0, wb, bs0)) ->
+  Step.fits(~limits, Dr.Driven.block(r, c => Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), bs, next), last, cx, lo, t0, wb, bs0):
   match r:
     case Dr.Driven{Some{+c}, +w2, +h2}:
-      Ki.p2.use(W.World.fits(w2, t, lo), W.World.grows(w, w2), Step.fits(next(Con{Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), bs}, w2, h2), last, cx, lo, t0, wb, bs0), d,
+      Ki.p2.use(W.World.fits(w2, t, lo), W.World.grows(w, w2), Step.fits(~limits, next(Con{Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), bs}, w2, h2), last, cx, lo, t0, wb, bs0), d,
         f2 => g2 => k(Con{Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), bs}, w2, h2, good.any(w2, t, t0, lo, good.of(w2, t, lo, f2)), G.grows.trans(wb, w, w2, g, g2),
-          made.next(Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), u, t, bs, done, w, w2, cx, lo, bs0, g2, (c, (w, (h, (w2, (h2, ({==}, (good.any(w, t0, t, lo, f), (e, G.grows.refl(w2))))))))), m)))
+          made.next(~limits, Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c), u, t, bs, done, w, w2, cx, lo, bs0, g2, (c, (w, (h, (w2, (h2, ({==}, (good.any(w, t0, t, lo, f), (e, G.grows.refl(w2))))))))), m)))
     case Dr.Driven{None{}, _, _}:
       Unit{}
 
-def todos.run(todo: List<&2, Dr.Todo>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t0: Dr.Tpl, -wb: Dr.World, +bs0: List<&2, Fl.Block>, +done: List<&2, Dr.Todo>, +f: Good(w, t0, lo), g: W.World.grows(wb, w),
-  m: Made.at(bs, done, w, cx, lo, bs0)) -> Step.fits(Dr.Todos.run(todo, cx, bs, w, h), Dr.Todos.rev(todo, done), cx, lo, t0, wb, bs0):
+def todos.run(~limits: Cfg.Limits, todo: List<&2, Dr.Todo>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t0: Dr.Tpl, -wb: Dr.World, +bs0: List<&2, Fl.Block>, +done: List<&2, Dr.Todo>, +f: Good(w, t0, lo), g: W.World.grows(wb, w),
+  m: Made.at(~limits, bs, done, w, cx, lo, bs0)) -> Step.fits(~limits, Dr.Todos.run(~limits, todo, cx, bs, w, h), Dr.Todos.rev(todo, done), cx, lo, t0, wb, bs0):
   match todo:
     case Nil{}:
       (f, (g, m))
     case Con{Dr.Todo{+u, +t}, +rest}:
-      block.step(Dr.Tpl.drive(t, cx, w, h), cx, u, t, bs, w, h, lo, t0, wb, bs0, done, Dr.Todos.rev(rest, Con{Dr.Todo{u, t}, done}), bs2 => w2 => h2 => Dr.Todos.run(rest, cx, bs2, w2, h2), {==}, f, g, m,
-        drive.fits(t, cx, w, h, lo, good.any(w, t0, t, lo, f)), bs2 => w2 => h2 => f2 => g2 => m2 => todos.run(rest, cx, bs2, w2, h2, lo, t0, wb, bs0, Con{Dr.Todo{u, t}, done}, f2, g2, m2))
+      block.step(~limits, Dr.Tpl.drive(~limits, t, cx, w, h), cx, u, t, bs, w, h, lo, t0, wb, bs0, done, Dr.Todos.rev(rest, Con{Dr.Todo{u, t}, done}), bs2 => w2 => h2 => Dr.Todos.run(~limits, rest, cx, bs2, w2, h2), {==}, f, g, m,
+        drive.fits(~limits, t, cx, w, h, lo, good.any(w, t0, t, lo, f)), bs2 => w2 => h2 => f2 => g2 => m2 => todos.run(~limits, rest, cx, bs2, w2, h2, lo, t0, wb, bs0, Con{Dr.Todo{u, t}, done}, f2, g2, m2))
 
 # the templates that a round writes, then the older ones
 def new.rev(w: Dr.World, +u: Nat, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>, +e: {W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, +d: R.True(W.Todos.go_down(fresh, Dr.World.count(w), u))) ->
@@ -265,19 +266,19 @@ def new.rev(w: Dr.World, +u: Nat, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.
 
 # r, if no block failed: the templates of its world are fresh, whose numbers start at u,
 # and done; and those have their block
-def Round.fits(r: Dr.Blocks, -u: Nat, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>) -> Data:
+def Round.fits(~limits: Cfg.Limits, r: Dr.Blocks, -u: Nat, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>) -> Data:
   match r:
     case Dr.Blocks{Some{bs}, w, _}:
       Sigma<&2, &2, List<&2, Dr.Todo>, fresh => Sigma<&2, &2, List<&2, Dr.Todo>, done =>
-        R.P5({W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, R.True(W.Todos.go_down(fresh, Dr.World.count(w), u)), Good(w, t, lo), W.World.grows(w0, w), Made.at(bs, done, w, cx, lo, bs0))>>
+        R.P5({W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, R.True(W.Todos.go_down(fresh, Dr.World.count(w), u)), Good(w, t, lo), W.World.grows(w0, w), Made.at(~limits, bs, done, w, cx, lo, bs0))>>
     case Dr.Blocks{None{}, _, _}:
       Unit
 
 # r, if no block failed, has the blocks of all templates of its world
-def All.fits(r: Dr.Blocks, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>) -> Data:
+def All.fits(~limits: Cfg.Limits, r: Dr.Blocks, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>) -> Data:
   match r:
     case Dr.Blocks{Some{bs}, w, _}:
-      R.P3(Good(w, t, lo), W.World.grows(w0, w), Made.at(bs, W.World.todos(w), w, cx, lo, bs0))
+      R.P3(Good(w, t, lo), W.World.grows(w0, w), Made.at(~limits, bs, W.World.todos(w), w, cx, lo, bs0))
     case Dr.Blocks{None{}, _, _}:
       Unit
 
@@ -286,30 +287,30 @@ def next.down(+fresh: List<&2, Dr.Todo>, +w: Dr.World, +w2: Dr.World, +lo: Nat, 
   down.diff(fresh, W.World.todos(w), Dr.World.count(w2), Dr.World.count(w), lo, (%e : R.True(W.Todos.go_down(_, Dr.World.count(w2), lo)); d2), d)
 
 # w: the world before the round
-def round.next(r: Dr.Blocks, +w: Dr.World, -cx: Dr.Ctx, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>, f: Good(w, t, lo), g: W.World.grows(w0, w), h: Step.fits(r, W.World.todos(w), cx, lo, t, w, bs0)) ->
-  Round.fits(r, Dr.World.count(w), cx, lo, t, w0, bs0):
+def round.next(~limits: Cfg.Limits, r: Dr.Blocks, +w: Dr.World, -cx: Dr.Ctx, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>, f: Good(w, t, lo), g: W.World.grows(w0, w), h: Step.fits(~limits, r, W.World.todos(w), cx, lo, t, w, bs0)) ->
+  Round.fits(~limits, r, Dr.World.count(w), cx, lo, t, w0, bs0):
   match r:
     case Dr.Blocks{Some{+bs}, +w2, _}:
       (+f2, h1) = h
       (g2, m) = h1
-      Ki.sig.use(List<&2, Dr.Todo>, p => {W.World.todos(w2) == List.append(&2, Dr.Todo, p, W.World.todos(w)) : List<&2, Dr.Todo>}, Round.fits(Dr.Blocks{Some{bs}, w2, Dr.Chooser{Dr.Oracle.bad{}, Nil{}}}, Dr.World.count(w), cx, lo, t, w0, bs0), g2,
+      Ki.sig.use(List<&2, Dr.Todo>, p => {W.World.todos(w2) == List.append(&2, Dr.Todo, p, W.World.todos(w)) : List<&2, Dr.Todo>}, Round.fits(~limits, Dr.Blocks{Some{bs}, w2, Dr.Chooser{Dr.Oracle.bad{}, Nil{}}}, Dr.World.count(w), cx, lo, t, w0, bs0), g2,
         fresh => e => (fresh, (W.World.todos(w), (e, (next.down(fresh, w, w2, lo, e, good.down(w2, t, lo, f2), good.down(w, t, lo, f)), (f2, (G.grows.trans(w0, w, w2, g, (fresh, e)), m)))))))
     case Dr.Blocks{None{}, _, _}:
       Unit{}
 
-def round.of(more: Bool, +p: Nat, +cx: Dr.Ctx, +u: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>,
-  +e: {W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, +d: R.True(W.Todos.go_down(fresh, Dr.World.count(w), u)), +f: Good(w, t, lo), g: W.World.grows(w0, w), m: Made.at(bs, done, w, cx, lo, bs0),
-  q: {Nat.is_lt(u, Dr.World.count(w)) == more : Bool}, ih: @+r: Dr.Blocks -> @h: Round.fits(r, Dr.World.count(w), cx, lo, t, w0, bs0) -> All.fits(Dr.Rounds.run(p, cx, Dr.World.count(w), r), cx, lo, t, w0, bs0)) ->
-  All.fits(Dr.Rounds.if(more, bs, w, h, bs2 => +w2 => h2 => Dr.Rounds.run(p, cx, Dr.World.count(w2), Dr.Todos.run(Dr.Todos.new(w2, u), cx, bs2, w2, h2))), cx, lo, t, w0, bs0):
+def round.of(~limits: Cfg.Limits, more: Bool, +p: Nat, +cx: Dr.Ctx, +u: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>,
+  +e: {W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, +d: R.True(W.Todos.go_down(fresh, Dr.World.count(w), u)), +f: Good(w, t, lo), g: W.World.grows(w0, w), m: Made.at(~limits, bs, done, w, cx, lo, bs0),
+  q: {Nat.is_lt(u, Dr.World.count(w)) == more : Bool}, ih: @+r: Dr.Blocks -> @h: Round.fits(~limits, r, Dr.World.count(w), cx, lo, t, w0, bs0) -> All.fits(~limits, Dr.Rounds.run(~limits, p, cx, Dr.World.count(w), r), cx, lo, t, w0, bs0)) ->
+  All.fits(~limits, Dr.Rounds.if(more, bs, w, h, bs2 => +w2 => h2 => Dr.Rounds.run(~limits, p, cx, Dr.World.count(w2), Dr.Todos.run(~limits, Dr.Todos.new(w2, u), cx, bs2, w2, h2))), cx, lo, t, w0, bs0):
   match more:
     case True{}:
-      ih(Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), round.next(Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), w, cx, lo, t, w0, bs0, f, g,
-        (%new.rev(w, u, fresh, done, e, d) : Step.fits(Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), _, cx, lo, t, w, bs0); todos.run(Dr.Todos.new(w, u), cx, bs, w, h, lo, t, w, bs0, done, f, G.grows.refl(w), m))))
+      ih(Dr.Todos.run(~limits, Dr.Todos.new(w, u), cx, bs, w, h), round.next(~limits, Dr.Todos.run(~limits, Dr.Todos.new(w, u), cx, bs, w, h), w, cx, lo, t, w0, bs0, f, g,
+        (%new.rev(w, u, fresh, done, e, d) : Step.fits(~limits, Dr.Todos.run(~limits, Dr.Todos.new(w, u), cx, bs, w, h), _, cx, lo, t, w, bs0); todos.run(~limits, Dr.Todos.new(w, u), cx, bs, w, h, lo, t, w, bs0, done, f, G.grows.refl(w), m))))
     case False{}:
       (f, (g, (%Equal.sym(List<&2, Dr.Todo>, W.World.todos(w), done, Equal.trans(List<&2, Dr.Todo>, W.World.todos(w), List.append(&2, Dr.Todo, fresh, done), done, e, down.end(fresh, done, Dr.World.count(w), u, d, q))) :
-        Made.at(bs, _, w, cx, lo, bs0); m)))
+        Made.at(~limits, bs, _, w, cx, lo, bs0); m)))
 
-def rounds.go(n: Nat, +cx: Dr.Ctx, +u: Nat, r: Dr.Blocks, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, h: Round.fits(r, u, cx, lo, t, w0, bs0)) -> All.fits(Dr.Rounds.run(n, cx, u, r), cx, lo, t, w0, bs0):
+def rounds.go(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +u: Nat, r: Dr.Blocks, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, h: Round.fits(~limits, r, u, cx, lo, t, w0, bs0)) -> All.fits(~limits, Dr.Rounds.run(~limits, n, cx, u, r), cx, lo, t, w0, bs0):
   match n r:
     case 0n Dr.Blocks{Some{_}, _, _}:
       Unit{}
@@ -324,31 +325,31 @@ def rounds.go(n: Nat, +cx: Dr.Ctx, +u: Nat, r: Dr.Blocks, +lo: Nat, -t: Dr.Tpl, 
       (+d, h4) = h3
       (+f, h5) = h4
       (g, m) = h5
-      round.of(Nat.is_lt(u, Dr.World.count(w)), p, cx, u, bs, w, c, lo, t, w0, bs0, fresh, done, e, d, f, g, m, {==}, r2 => k => rounds.go(p, cx, Dr.World.count(w), r2, lo, t, w0, bs0, k))
+      round.of(~limits, Nat.is_lt(u, Dr.World.count(w)), p, cx, u, bs, w, c, lo, t, w0, bs0, fresh, done, e, d, f, g, m, {==}, r2 => k => rounds.go(~limits, p, cx, Dr.World.count(w), r2, lo, t, w0, bs0, k))
 
 # The law
 # -------
 
-def rounds.all(+n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, -t: Dr.Tpl, +f: Good(w0, t, lo)) -> All.fits(Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}), cx, lo, t, w0, bs0):
-  rounds.go(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}, lo, t, w0, bs0, (W.World.todos(w0), (Nil{}, (append.nil(W.World.todos(w0)), (good.down(w0, t, lo, f), (f, (G.grows.refl(w0), (Nil{}, ({==}, Unit{})))))))))
+def rounds.all(~limits: Cfg.Limits, +n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, -t: Dr.Tpl, +f: Good(w0, t, lo)) -> All.fits(~limits, Dr.Rounds.run(~limits, n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}), cx, lo, t, w0, bs0):
+  rounds.go(~limits, n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}, lo, t, w0, bs0, (W.World.todos(w0), (Nil{}, (append.nil(W.World.todos(w0)), (good.down(w0, t, lo, f), (f, (G.grows.refl(w0), (Nil{}, ({==}, Unit{})))))))))
 
 # what the last world says is true
-def rounds.fits(+n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, +t: Dr.Tpl, f: W.World.fits(Dr.World.plain(w0, None{}), t, lo), +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
-  e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}) -> W.World.fits(Dr.World.plain(w, None{}), t, lo):
-  Ki.fst(Good(w, t, lo), R.P2(W.World.grows(w0, w), Made.at(bs, W.World.todos(w), w, cx, lo, bs0)), (%e : All.fits(_, cx, lo, t, w0, bs0); rounds.all(n, cx, lo, bs0, w0, h0, t, f)))
+def rounds.fits(~limits: Cfg.Limits, +n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, +t: Dr.Tpl, f: W.World.fits(Dr.World.plain(w0, None{}), t, lo), +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
+  e: {Dr.Rounds.run(~limits, n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}) -> W.World.fits(Dr.World.plain(w, None{}), t, lo):
+  Ki.fst(Good(w, t, lo), R.P2(W.World.grows(w0, w), Made.at(~limits, bs, W.World.todos(w), w, cx, lo, bs0)), (%e : All.fits(~limits, _, cx, lo, t, w0, bs0); rounds.all(~limits, n, cx, lo, bs0, w0, h0, t, f)))
 
 # so its numbers go down to lo
-def rounds.down(+n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, +t: Dr.Tpl, f: W.World.fits(Dr.World.plain(w0, None{}), t, lo), +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
-  e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}) -> R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), lo)):
-  good.down(w, t, lo, rounds.fits(n, cx, lo, bs0, w0, h0, t, f, bs, w, h, e))
+def rounds.down(~limits: Cfg.Limits, +n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, +t: Dr.Tpl, f: W.World.fits(Dr.World.plain(w0, None{}), t, lo), +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
+  e: {Dr.Rounds.run(~limits, n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}) -> R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), lo)):
+  good.down(w, t, lo, rounds.fits(~limits, n, cx, lo, bs0, w0, h0, t, f, bs, w, h, e))
 
-def rounds.out(-bs: List<&2, Fl.Block>, -w: Dr.World, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>, h: R.P3(Good(w, t, lo), W.World.grows(w0, w), Made.at(bs, W.World.todos(w), w, cx, lo, bs0))) ->
-  &new: List<&2, Fl.Block> -> R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, W.World.grows(w0, w), W.Blocks.made(new, W.World.todos(w), cx, lo, w)):
+def rounds.out(~limits: Cfg.Limits, -bs: List<&2, Fl.Block>, -w: Dr.World, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>, h: R.P3(Good(w, t, lo), W.World.grows(w0, w), Made.at(~limits, bs, W.World.todos(w), w, cx, lo, bs0))) ->
+  &new: List<&2, Fl.Block> -> R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, W.World.grows(w0, w), W.Blocks.made(~limits, new, W.World.todos(w), cx, lo, w)):
   (_, h1) = h
   (g, m) = h1
   (new, q) = m
   (e, k) = q
   (new, (e, (g, k)))
 
-def W.rounds.made(n, cx, lo, bs0, w0, h0, t, f, bs, w, h, e):
-  rounds.out(bs, w, cx, lo, t, w0, bs0, (%e : All.fits(_, cx, lo, t, w0, bs0); rounds.all(n, cx, lo, bs0, w0, h0, t, f)))
+def W.rounds.made(limits, n, cx, lo, bs0, w0, h0, t, f, bs, w, h, e):
+  rounds.out(~limits, bs, w, cx, lo, t, w0, bs0, (%e : All.fits(~limits, _, cx, lo, t, w0, bs0); rounds.all(~limits, n, cx, lo, bs0, w0, h0, t, f)))

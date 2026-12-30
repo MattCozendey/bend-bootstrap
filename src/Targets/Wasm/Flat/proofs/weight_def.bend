@@ -5,6 +5,7 @@
 # (bytes_spec.bend), the fixed blocks and the two small sides (weight_spec.bend).
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../../Shared/proofs/kit.bend as K
@@ -356,11 +357,11 @@ def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<
       run.le(sg, ns, k, T, v)
 
 # each block gives one function of its own
-def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Block>, +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: {Nat.is_le(Nat.add(Load(a), Nat.add(Load(b), Load(c))), n) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(a))), Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n) == True{} : Bool}:
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(_)), Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n) == True{} : Bool}
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pla.Obj.load(Ob.Obj.of(_)), Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n) == True{} : Bool}
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pla.Obj.load(Ob.Obj.of(_)))), n) == True{} : Bool}
+def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Block>, +n: Nat, +ea: Pe.Same(~Tune.limits(), a), +eb: Pe.Same(~Tune.limits(), b), +ec: Pe.Same(~Tune.limits(), c), h: {Nat.is_le(Nat.add(Load(a), Nat.add(Load(b), Load(c))), n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), a))), Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), b))), Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), c))))), n) == True{} : Bool}:
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), a), Sl.Blocks.each(a), ea) : {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(_)), Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), b))), Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), c))))), n) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), b), Sl.Blocks.each(b), eb) : {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pla.Obj.load(Ob.Obj.of(_)), Pla.Obj.load(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), c))))), n) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), c), Sl.Blocks.each(c), ec) : {Nat.is_le(Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pla.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pla.Obj.load(Ob.Obj.of(_)))), n) == True{} : Bool}
   h
 
 def prs.weight(sg, ns, d):
@@ -368,5 +369,5 @@ def prs.weight(sg, ns, d):
     case Bk.Def{+k, +T, +v, +o}:
       +d0 = {Bk.Def{k, T, v, o} : Bk.Def}
       funs.load(Pl.Plain.blocks(Nt.Side.call{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.value{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.tree{}, sg, ns, d0), Nat.mul(64n, Pl.Def.nodes(d0)),
-        Pe.plain(Nt.Side.call{}, sg, ns, d0), Pe.plain(Nt.Side.value{}, sg, ns, d0), Pe.plain(Nt.Side.tree{}, sg, ns, d0),
+        Pe.plain(~Tune.limits(), Nt.Side.call{}, sg, ns, d0), Pe.plain(~Tune.limits(), Nt.Side.value{}, sg, ns, d0), Pe.plain(~Tune.limits(), Nt.Side.tree{}, sg, ns, d0),
         total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, T, v))

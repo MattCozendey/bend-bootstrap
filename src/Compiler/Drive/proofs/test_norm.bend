@@ -5,6 +5,7 @@
 # K is stuck where the value is no constructor.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -45,9 +46,9 @@ def norm.ran(m: Maybe<&2, Fl.Val>, -env: Fl.Val, -x: R.Cx, -s: Dr.St, -v: Cd.Val
       f(h)
 
 # the name i, whose entry is e0, stands for v. f: K is stuck when v is no constructor
-def norm.ok(+e0: Dr.Ent, +i: Nat, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r), +v: Cd.Val,
-  +g: R.Is(D.Rho.at(r, i), v), +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x)) -> R.Act.is(Dr.St.norm(e0, Dr.St{u, fs, t, o}, i), x, env):
-  Ac.use.ok(e0, Dr.St{u, fs, t, o}, i, a => Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env, r, n, h, (v, g),
+def norm.ok(~limits: Cfg.Limits, +e0: Dr.Ent, +i: Nat, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r), +v: Cd.Val,
+  +g: R.Is(D.Rho.at(r, i), v), +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x)) -> R.Act.is(Dr.St.norm(~limits, e0, Dr.St{u, fs, t, o}, i), x, env):
+  Ac.use.ok(~limits, e0, Dr.St{u, fs, t, o}, i, a => Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env, r, n, h, (v, g),
     a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env), ke, q,
       w => p => d => tt => ((%Lo.ran.norm(a, env, w, p, tt) : R.Ran.is(_, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))));
           norm.ran(Fl.Val.norm(w), env, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), v, S.val.norm(R.Cx.env(x), w, v, d), f,

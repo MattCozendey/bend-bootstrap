@@ -5,6 +5,7 @@
 # only, when: what the two laws of ../spec.bend say of it.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../shared/outcome.bend as Oc
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -84,20 +85,20 @@ def store(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +bits: List
 # an engine that accepts the module. l: whether it gives the pages
 def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +max: Nat, +em: {max == Gw.Limit(lim) : Nat},
   +h: Ho.Host(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), U32.from_nat(a), U32.from_nat(r)), +hf: {In.Mod.fine(Mp.Mod(w, gs, a, r, ns)) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(Mp.Mod(w, gs, a, r, ns))) == True{} : Bool},
-  +wo: Wl.World(Nt.Parts.funs(ps), In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), In.Out(Mp.Mod(w, gs, a, r, ns), bits), n, Nt.Parts.funs(ps), ds), +ea: {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == l : Bool}, +el: {Nat.is_le(Rt.Start.pages(), max) == l : Bool},
+  +wo: Wl.World(Nt.Parts.funs(ps), In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), In.Out(Mp.Mod(w, gs, a, r, ns), bits), n, Nt.Parts.funs(ps), ds), +ea: {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == l : Bool}, +el: {Nat.is_le(Rt.Start.pages(~Tune.layout()), max) == l : Bool},
   +md: Nu.Made(n)) ->
-  Se.Ended(Run(l, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()}, i, as, St.State(max, oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(Mp.Mod(w, gs, a, r, ns)), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits})):
+  Se.Ended(Run(l, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())}, i, as, St.State(max, oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(Mp.Mod(w, gs, a, r, ns)), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits})):
   match l:
     case False{}:
       +m = Mp.Mod(w, gs, a, r, ns)
-      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
+      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())} : Nt.Program}
       %Equal.sym(Nt.End, Run(False{}, k, q, i, as, St.State(max, oks)), Nt.End.memory{}, run.off(k, q, i, as, St.State(max, oks))) :
         Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}))
       Inr{Inr{closed(g, m, i, as, lim, oks, cs, bits, hf, hn, ea)}}
     case True{}:
       +m = Mp.Mod(w, gs, a, r, ns)
       +fx = In.Fx(m, lim, bits)
-      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
+      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())} : Nt.Program}
       %Equal.sym(Nt.End, Run(True{}, k, q, i, as, St.State(max, oks)), Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), run.on(k, q, i, as, St.State(max, oks))) :
         Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}))
       %Equal.sym(Se.Out(), Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}), Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, In.Start(m, oks, bits), cs}, i)),
@@ -105,7 +106,7 @@ def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List
         Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, _)
       %Equal.sym(Ex.Wasm.Store, In.Start(m, oks, bits), Do.Store(In.Out(m, bits), In.Gls.values(In.Mod.gs(m)), In.Zero(), St.State(max, oks)), store(w, gs, a, r, ns, bits, oks, max)) :
         Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, _, cs}, i)))
-      Se.session(k, g, i, as, ps, Rup.Start.regs(), Rt.Start.pages(), St.State(max, oks), fx, U32.from_nat(a), U32.from_nat(r), h, In.Out(m, bits), n, ds, wo, In.Gls.values(In.Mod.gs(m)), In.Zero(), cs, St.glob(w, gs, a, r, ns, lim, bits, n, max, oks, em, el), md)
+      Se.session(k, g, i, as, ps, Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), St.State(max, oks), fx, U32.from_nat(a), U32.from_nat(r), h, In.Out(m, bits), n, ds, wo, In.Gls.values(In.Mod.gs(m)), In.Zero(), cs, St.glob(w, gs, a, r, ns, lim, bits, n, max, oks, em, el), md)
 
 # The laws
 # --------
@@ -224,7 +225,7 @@ def mod(+ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> {Mp.
 # acc: whether the engine accepts the module
 def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>,
   +h: Sl.Good(Sl.Linked{ss, n, w, a, r, ns}, Nt.Parts.funs(ps)), +v: Fn.Valid(Nt.Parts.funs(ps), ds), lb: Wo.Labs(Nt.Parts.funs(ps), n)) ->
-  Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
+  Final(Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
     Wm.Wasm.run_session(g, M.Mod.bytes(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
   match acc:
     case True{}:
@@ -236,7 +237,7 @@ def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +
       (+h6, _) = k6
       +fs = Nt.Parts.funs(ps)
       +t = {Sl.Linked{ss, n, w, a, r, ns} : Sl.Linked}
-      Inr{accepted(Nat.is_le(Rt.Start.pages(), Most(lim)), k, g, i, as, ps, ds, lim, oks, cs, bits, w, Sl.Slots.fns(ss, n), a, r, ns, n, Most(lim), St.limit(lim),
+      Inr{accepted(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, g, i, as, ps, ds, lim, oks, cs, bits, w, Sl.Slots.fns(ss, n), a, r, ns, n, Most(lim), St.limit(lim),
         Ho.host(w, ss, n, a, r, ns, lim, bits, Su.number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), Su.number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5), (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(t), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fn.fine(t, fs, ds, h, v)), Su.count(w, ss, n, a, r, ns, h6),
         Wo.linked(t, fs, ds, lim, bits, h, v, lb), St.allows(w, Sl.Slots.fns(ss, n), a, r, ns, lim), {==}, h1)}
     case False{}:
@@ -249,14 +250,14 @@ def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +
       Inl{({==}, refused(g, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), i, as, lim, oks, cs, bits, (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns}), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fn.fine(Sl.Linked{ss, n, w, a, r, ns}, Nt.Parts.funs(ps), ds, h, v)), Su.count(w, ss, n, a, r, ns, h6)))}
 
 def module(l: Sl.Linked, +acc: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +h: Sl.Good(l, Nt.Parts.funs(ps)), +v: Fn.Valid(Nt.Parts.funs(ps), ds), lb: Wo.Labs(Nt.Parts.funs(ps), Wo.Nums(l))) ->
-  Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), Wo.Nums(l))), acc, cs,
+  Final(Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), Wo.Nums(l))), acc, cs,
     Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
   match l:
     case Sl.Linked{+ss, +n, +w, +a, +r, +ns}:
-      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
-      %nums(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), _)), acc, cs,
+      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())} : Nt.Program}
+      %nums(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), _)), acc, cs,
         Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns})), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
-      %mod(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
+      %mod(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
         Wm.Wasm.run_session(g, M.Mod.bytes(_), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
       module.of(acc, ss, n, w, a, r, ns, k, g, i, as, ps, ds, lim, oks, cs, bits, h, v, lb)
 
@@ -273,70 +274,70 @@ def funs(c: Rup.Source) -> {So.Funs(c) == Nt.Parts.funs(Parts(c)) : List<&2, Nt.
     case Rup.Source{_, _, _}:
       {==}
 
-def program(c: Rup.Source) -> {Rup.Source.program(c) == Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}:
+def program(c: Rup.Source) -> {Rup.Source.program(~Tune.layout(), c) == Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())} : Nt.Program}:
   match c:
     case Rup.Source{_, _, _}:
       {==}
 
-def run.of(+k: Nat, +c: Rup.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>) -> {Rup.Source.run(k, c, i, as, lim, oks) == Nt.Program.run(k, Rup.Source.program(c), i, as, Most(lim), oks) : Nt.End}:
+def run.of(+k: Nat, +c: Rup.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>) -> {Rup.Source.run(~Tune.layout(), k, c, i, as, lim, oks) == Nt.Program.run(k, Rup.Source.program(~Tune.layout(), c), i, as, Most(lim), oks) : Nt.End}:
   {==}
 
 def run.start(+k: Nat, +ps: List<&2, Nt.Part>, +al: Nat, +ru: Nat, +r0: List<&2, Nt.Wd>, +pages: Nat, +i: Bs(), +as: List<&2, Bs()>, +max: Nat, +oks: List<&2, Bool>) ->
   {Nt.Program.run(k, Nt.Program{ps, al, ru, r0, pages}, i, as, max, oks) == Run(Nat.is_le(pages, max), k, Nt.Program{ps, al, ru, r0, pages}, i, as, Nt.State{Nil{}, r0, pages, max, oks}) : Nt.End}:
   {==}
 
-def state(+max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks} == St.State(max, oks) : Nt.State}:
+def state(+max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), max, oks} == St.State(max, oks) : Nt.State}:
   {==}
 
 def source.run(+k: Nat, +c: Rup.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>) ->
-  {Rup.Source.run(k, c, i, as, lim, oks) == Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)) : Nt.End}:
+  {Rup.Source.run(~Tune.layout(), k, c, i, as, lim, oks) == Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())}, i, as, St.State(Most(lim), oks)) : Nt.End}:
   +max = Most(lim)
-  +q = {Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
-  %state(max, oks) : {Rup.Source.run(k, c, i, as, lim, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, _) : Nt.End}
-  Equal.trans(Nt.End, Rup.Source.run(k, c, i, as, lim, oks), Nt.Program.run(k, Rup.Source.program(c), i, as, max, oks), Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}), run.of(k, c, i, as, lim, oks),
-    (%Equal.sym(Nt.Program, Rup.Source.program(c), q, program(c)) : {Nt.Program.run(k, _, i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}) : Nt.End};
-     run.start(k, Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages(), i, as, max, oks)
-     : {Nt.Program.run(k, Rup.Source.program(c), i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}) : Nt.End}))
+  +q = {Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())} : Nt.Program}
+  %state(max, oks) : {Rup.Source.run(~Tune.layout(), k, c, i, as, lim, oks) == Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), max), k, q, i, as, _) : Nt.End}
+  Equal.trans(Nt.End, Rup.Source.run(~Tune.layout(), k, c, i, as, lim, oks), Nt.Program.run(k, Rup.Source.program(~Tune.layout(), c), i, as, max, oks), Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), max), k, q, i, as, Nt.State{Nil{}, Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), max, oks}), run.of(k, c, i, as, lim, oks),
+    (%Equal.sym(Nt.Program, Rup.Source.program(~Tune.layout(), c), q, program(c)) : {Nt.Program.run(k, _, i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), max), k, q, i, as, Nt.State{Nil{}, Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), max, oks}) : Nt.End};
+     run.start(k, Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), i, as, max, oks)
+     : {Nt.Program.run(k, Rup.Source.program(~Tune.layout(), c), i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), max), k, q, i, as, Nt.State{Nil{}, Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), max, oks}) : Nt.End}))
 
 # What the laws say
 # -----------------
 
 # a session of the module of c, with the fuel k for c and g for the module
-def source(+l: Sl.Linked, +c: Rup.Source, +ds: List<&2, Nat>, +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, h: Sl.Good(l, So.Funs(c)), lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +acc: Bool, +cs: Do.Asks(), +bits: List<&2, Bool>) ->
-  Final(Rup.Source.run(k, c, i, as, lim, oks), k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
+def source(+l: Sl.Linked, +c: Rup.Source, +ds: List<&2, Nat>, +valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, h: Sl.Good(l, So.Funs(c)), lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +acc: Bool, +cs: Do.Asks(), +bits: List<&2, Bool>) ->
+  Final(Rup.Source.run(~Tune.layout(), k, c, i, as, lim, oks), k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
   +x = Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})
-  +e = {Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)) : Nt.End}
-  %Equal.sym(Nt.End, Rup.Source.run(k, c, i, as, lim, oks), e, source.run(k, c, i, as, lim, oks)) : Final(_, k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, x)
+  +e = {Run(Nat.is_le(Rt.Start.pages(~Tune.layout()), Most(lim)), k, Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout())}, i, as, St.State(Most(lim), oks)) : Nt.End}
+  %Equal.sym(Nt.End, Rup.Source.run(~Tune.layout(), k, c, i, as, lim, oks), e, source.run(k, c, i, as, lim, oks)) : Final(_, k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, x)
   %Equal.sym(List<&2, Nt.Fun>, So.Funs(c), Nt.Parts.funs(Parts(c)), funs(c)) : Final(e, k, g, Se.Total(as, Tu.Cost(k, _, Wo.Nums(l))), acc, cs, x)
   module(l, acc, k, g, i, as, Parts(c), ds, lim, oks, cs, bits, (%funs(c) : Sl.Good(l, _); h : Sl.Good(l, Nt.Parts.funs(Parts(c)))), (%funs(c) : Fn.Valid(_, ds); So.valid(c, ds, valid) : Fn.Valid(Nt.Parts.funs(Parts(c)), ds)),
     (%funs(c) : Wo.Labs(_, Wo.Nums(l)); lb : Wo.Labs(Nt.Parts.funs(Parts(c)), Wo.Nums(l))))
 
 # a_session_ends_only_as_its_program_does
-def ends_only(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, o: So.Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>) ->
-  {Rup.Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
-    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(f, c, i, as, m, gs)) : Oc.Outcome} |
+def ends_only(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, o: So.Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>) ->
+  {Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs)) : Oc.Outcome} |
     {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.not_done{} : Oc.Outcome} |
     {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome} |
     {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}:
   (+l, p) = o
   (h, q) = p
   (lb, e) = q
-  %Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : Only(Rup.Source.run(f, c, i, as, m, gs), Wm.Wasm.run_session(f, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))
-  only(Rup.Source.run(f, c, i, as, m, gs), f, Se.Total(as, Tu.Cost(f, So.Funs(c), Wo.Nums(l))), a, cs, Wm.Wasm.run_session(f, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), source(l, c, ds, valid, h, lb, f, f, i, as, m, gs, a, cs, x))
+  %Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : Only(Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs), Wm.Wasm.run_session(f, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))
+  only(Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs), f, Se.Total(as, Tu.Cost(f, So.Funs(c), Wo.Nums(l))), a, cs, Wm.Wasm.run_session(f, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), source(l, c, ds, valid, h, lb, f, f, i, as, m, gs, a, cs, x))
 
-def when.source(+l: Sl.Linked, +c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, +h: Sl.Good(l, So.Funs(c)), +lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +e: {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}, +n: Nat, +as: List<&2, Bs()>) ->
-  &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Rup.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
-  When(Rup.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x})):
+def when.source(+l: Sl.Linked, +c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, +h: Sl.Good(l, So.Funs(c)), +lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +e: {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}, +n: Nat, +as: List<&2, Bs()>) ->
+  &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) == True{} : Bool} ->
+  When(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x})):
   +b = Se.Total(as, Tu.Cost(n, So.Funs(c), Wo.Nums(l)))
   (b, i => m => gs => a => cs => x => known =>
-    (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : When(Rup.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}));
-     when(Rup.Source.run(n, c, i, as, m, gs), n, b, a, cs, Wm.Wasm.run_session(b, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), known, source(l, c, ds, valid, h, lb, n, b, i, as, m, gs, a, cs, x))
-     : When(Rup.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))))
+    (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : When(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}));
+     when(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs), n, b, a, cs, Wm.Wasm.run_session(b, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), known, source(l, c, ds, valid, h, lb, n, b, i, as, m, gs, a, cs, x))
+     : When(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))))
 
 # a_session_ends_when_its_program_does
-def ends_when(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, o: So.Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
-  &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Rup.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
-  {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(n, c, i, as, m, gs)) : Oc.Outcome} |
+def ends_when(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}, o: So.Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
+  &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) == True{} : Bool} ->
+  {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) : Oc.Outcome} |
     ({a == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}) |
     ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome}):
   (+l, p) = o

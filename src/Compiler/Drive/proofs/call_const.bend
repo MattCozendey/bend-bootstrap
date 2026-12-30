@@ -8,6 +8,7 @@
 # val_pack.bend is imported only for the fill of a law of val_spec.bend.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Book/impl.bend as Bk
@@ -533,12 +534,12 @@ def fit.val(ok: Bool, -z: Nat, -c: Cd.Def, -X: Type, -x: Fl.Val, h: {Fc.Body.fit
     case False{}:
       K.ff(X, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => val.is(m), None{}, Some{Fc.Body.val{x}}, h))
 
-def of.val(copy: Bool, +c: Cd.Def, -X: Type, -x: Fl.Val, h: {Fc.Body.of(copy, c) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> X:
+def of.val(~limits: Cfg.Limits, copy: Bool, +c: Cd.Def, -X: Type, -x: Fl.Val, h: {Fc.Body.of(~limits, copy, c) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> X:
   match copy:
     case True{}:
-      K.ff(X, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => val.is(m), Some{Fc.Body{1n+Fc.Body.limit(), c}}, Some{Fc.Body.val{x}}, h))
+      K.ff(X, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => val.is(m), Some{Fc.Body{1n+Cfg.limit(~Fc.Body.limit(limits)), c}}, Some{Fc.Body.val{x}}, h))
     case False{}:
-      fit.val(Nat.is_le(Fc.Def.size(c), Fc.Body.limit()), Fc.Def.size(c), c, X, x, h)
+      fit.val(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.limit(limits))), Fc.Def.size(c), c, X, x, h)
 
 def rec.fit.not_val(ok: Bool, -y: Nat, -c: Cd.Def) -> {val.is(Fc.Body.rec.fit(ok, y, c)) == False{} : Bool}:
   match ok:
@@ -547,23 +548,23 @@ def rec.fit.not_val(ok: Bool, -y: Nat, -c: Cd.Def) -> {val.is(Fc.Body.rec.fit(ok
     case False{}:
       {==}
 
-def rec.not_val(r: Bool, +c: Cd.Def) -> {val.is(Fc.Body.rec.if(r, y => c)) == False{} : Bool}:
+def rec.not_val(~limits: Cfg.Limits, r: Bool, +c: Cd.Def) -> {val.is(Fc.Body.rec.if(~limits, r, y => c)) == False{} : Bool}:
   match r:
     case True{}:
-      rec.fit.not_val(Nat.is_le(Fc.Def.size(c), Fc.Body.rec.limit()), Fc.Def.size(c), c)
+      rec.fit.not_val(Nat.is_le(Fc.Def.size(c), Cfg.limit(~Fc.Body.rec.limit(limits))), Fc.Def.size(c), c)
     case False{}:
       {==}
 
-def body.val(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, +x: Fl.Val, h: {Fc.Body.const(m, u => Fc.Body.pick(b, copy, r, y => c)) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> {m == Some{x} : Maybe<&2, Fl.Val>}:
+def body.val(~limits: Cfg.Limits, m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd.Def, +x: Fl.Val, h: {Fc.Body.const(m, u => Fc.Body.pick(~limits, b, copy, r, y => c)) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}) -> {m == Some{x} : Maybe<&2, Fl.Val>}:
   match m b:
     case Some{+y} _:
       Equal.cong(Maybe<&2, Fc.Body>, Maybe<&2, Fl.Val>, z => Some{val.of(z, y)}, Some{Fc.Body.val{y}}, Some{Fc.Body.val{x}}, h)
     case None{} True{}:
-      of.val(copy, c, {None{} == Some{x} : Maybe<&2, Fl.Val>}, x, h)
+      of.val(~limits, copy, c, {None{} == Some{x} : Maybe<&2, Fl.Val>}, x, h)
     case None{} False{}:
       +q = r(Unit{})
-      K.ff({None{} == Some{x} : Maybe<&2, Fl.Val>}, Equal.trans(Bool, False{}, val.is(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, val.is(Fc.Body.rec.if(q, y => c)), False{}, rec.not_val(q, c)),
-        Equal.cong(Maybe<&2, Fc.Body>, Bool, z => val.is(z), Fc.Body.rec.if(q, y => c), Some{Fc.Body.val{x}}, h)))
+      K.ff({None{} == Some{x} : Maybe<&2, Fl.Val>}, Equal.trans(Bool, False{}, val.is(Fc.Body.rec.if(~limits, q, y => c)), True{}, Equal.sym(Bool, val.is(Fc.Body.rec.if(~limits, q, y => c)), False{}, rec.not_val(~limits, q, c)),
+        Equal.cong(Maybe<&2, Fc.Body>, Bool, z => val.is(z), Fc.Body.rec.if(~limits, q, y => c), Some{Fc.Body.val{x}}, h)))
 
 def val.whole(v: Bk.Term, +hc: {is_const(v) == True{} : Bool}) -> {Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}:
   match v:
@@ -690,16 +691,16 @@ def const.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +x: Fl.
   +hc = {const.is(v, False{}, x, h) : {is_const(v) == True{} : Bool}}
   (Sp.Val.of(v), den(v, False{}, ds, x, h), const.run(ds, k, v, kf, b, hc, run(v, Nv.Sigs.of(ds), k, Bw.Book.made(ds), hc)))
 
-def const.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +x: Fl.Val, +b: {Is.Info.body(i) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}, +kf: List<&2, Cd.Frame>, f: Df.Found<ds, k>) -> Const(ds, k, x, kf):
+def const.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +x: Fl.Val, +b: {Is.Info.body(i) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}, +kf: List<&2, Cd.Frame>, f: Df.Found<ds, k>) -> Const(ds, k, x, kf):
   match f:
     case Df.Found.none{_, e}:
-      Df.info.no(Const(ds, k, x, kf), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, e), h))
+      Df.info.no(Const(ds, k, x, kf), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, Df.info.lookup(~limits, ds, k, None{}, e)), h))
     case Df.Found.def{+v, bv, _, e}:
-      +j = Df.info(ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
-      const.of(ds, k, v, x, kf, bv, body.val(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), Df.Rec(v, k), Df.code(ds, k, v), x,
+      +j = Df.info(~limits, ds, k, v)
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, Df.info.lookup(~limits, ds, k, Some{Df.core(k, v)}, e)), h)) : {j == i : Fc.Info}}
+      const.of(ds, k, v, x, kf, bv, body.val(~limits, Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Cfg.limit(~Fc.Term.limit(limits))))), Fc.Copy.is(k), Df.Rec(~limits, v, k), Df.code(ds, k, v), x,
         (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>})))
 
 # FACT 1b: the constants
-def const(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +x: Fl.Val, +b: {Is.Info.body(i) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}, +kf: List<&2, Cd.Frame>) -> Const(ds, k, x, kf):
-  const.found(ds, k, i, h, x, b, kf, Df.found(ds, k))
+def const(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +x: Fl.Val, +b: {Is.Info.body(i) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}, +kf: List<&2, Cd.Frame>) -> Const(ds, k, x, kf):
+  const.found(~limits, ds, k, i, h, x, b, kf, Df.found(ds, k))

@@ -13,6 +13,7 @@
 #   proofs/untouched.bend    a group of defs that no request touches
 
 import Base
+import ../../Targets/Wasm/tuning.bend as Tune
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Targets/Wasm/Object/impl.bend as Ob
@@ -65,10 +66,10 @@ def serves.same(+t: Nat, +u: Nat, +o: Bd.Own, +n: Nat, +qs: A.List.of()) -> {Sp.
   %replies.is(qs, Nat.add(List.length(&2, Sp.Bytes(), qs), u), o, n) : {A.Answers(qs, Nat.add(List.length(&2, Sp.Bytes(), qs), t), Sv.Server.open(o, n)) == _ : A.List.of()}
   Z.more.same(qs, t, u, Sv.Server.open(o, n))
 
-def own.is(+o: Bd.Own) -> {Bui.Own.runtime(o) == Ob.Obj.of(Bd.Own.funs(o)) : Ob.Obj}:
+def own.is(+o: Bd.Own) -> {Bui.Own.runtime(o) == Ob.Obj.of(Bd.Own.funs(~Tune.layout(), o)) : Ob.Obj}:
   {==}
 
-def base.of(+o: Bd.Own, +n: Nat) -> B.Base.of(Op.Seed{n, Bui.Own.runtime(o)}, Bd.Own.funs(o)):
+def base.of(+o: Bd.Own, +n: Nat) -> B.Base.of(Op.Seed{n, Bui.Own.runtime(o)}, Bd.Own.funs(~Tune.layout(), o)):
   (own.is(o), Ro.room(o))
 
 # The module of a new server
@@ -132,7 +133,7 @@ def good.new(+before: A.List.of(), +after: A.List.of(), +t: Nat, +n: Nat, +rt: O
 # ----
 
 def Sp.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small):
-  good.new(before, after, t, n, Bui.Own.runtime(o), Bd.Own.funs(o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small)
+  good.new(before, after, t, n, Bui.Own.runtime(o), Bd.Own.funs(~Tune.layout(), o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small)
 
 def Sp.a_module_has_a_last_part(o, n, t, before, on):
   +sv = Sv.Server.open(o, n)
@@ -160,7 +161,7 @@ def Sp.the_server_tells_the_log(o, n, t, before, on, quiet, only, value, k):
     Q.all.told(before, quiet, t, Sc.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
 
 def untouched.of(+l: Sp.Bytes(), +o: Bd.Own, +n: Nat, +ks: Sp.Names(), +b: Sp.Book(), q: U.Told(l, Op.Seed{n, Bui.Own.runtime(o)}, ks, b)) ->
-  Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sc.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, b), b) == True{} : Bool}>>:
+  Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sc.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, b), b) == True{} : Bool}>>:
   (ms, x) = q
   (told, new) = x
   (ms, (told, new))

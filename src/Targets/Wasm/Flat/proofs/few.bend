@@ -6,6 +6,7 @@
 # labels of its body too.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Names/impl.bend as Nm
@@ -164,11 +165,11 @@ def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.In
 def W(+fs: List<&2, Nt.Fun>) -> Pl.Weight:
   Pla.Obj.weight(Ob.Obj.of(fs))
 
-def funs.few(+a: C.Bks(), +b: C.Bks(), +c: C.Bks(), +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), Of(c))), n) == True{} : Bool}) ->
-  {Pl.Weight.is_few(Pl.Weight.add(W(Sl.Home.funs(a)), Pl.Weight.add(W(Sl.Home.funs(b)), W(Sl.Home.funs(c)))), n) == True{} : Bool}:
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : {Pl.Weight.is_few(Pl.Weight.add(W(_), Pl.Weight.add(W(Sl.Home.funs(b)), W(Sl.Home.funs(c)))), n) == True{} : Bool}
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(W(_), W(Sl.Home.funs(c)))), n) == True{} : Bool}
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), W(_))), n) == True{} : Bool}
+def funs.few(+a: C.Bks(), +b: C.Bks(), +c: C.Bks(), +n: Nat, +ea: Pe.Same(~Tune.limits(), a), +eb: Pe.Same(~Tune.limits(), b), +ec: Pe.Same(~Tune.limits(), c), h: {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), Of(c))), n) == True{} : Bool}) ->
+  {Pl.Weight.is_few(Pl.Weight.add(W(Sl.Home.funs(~Tune.limits(), a)), Pl.Weight.add(W(Sl.Home.funs(~Tune.limits(), b)), W(Sl.Home.funs(~Tune.limits(), c)))), n) == True{} : Bool}:
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), a), Sl.Blocks.each(a), ea) : {Pl.Weight.is_few(Pl.Weight.add(W(_), Pl.Weight.add(W(Sl.Home.funs(~Tune.limits(), b)), W(Sl.Home.funs(~Tune.limits(), c)))), n) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), b), Sl.Blocks.each(b), eb) : {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(W(_), W(Sl.Home.funs(~Tune.limits(), c)))), n) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), c), Sl.Blocks.each(c), ec) : {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), W(_))), n) == True{} : Bool}
   h
 
 def prs.few(sg, ns, d):
@@ -176,5 +177,5 @@ def prs.few(sg, ns, d):
     case Bk.Def{+k, +T1, +v, +o}:
       +d0 = {Bk.Def{k, T1, v, o} : Bk.Def}
       funs.few(Pl.Plain.blocks(Nt.Side.call{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.value{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.tree{}, sg, ns, d0), Pl.Def.nodes(d0),
-        Pe.plain(Nt.Side.call{}, sg, ns, d0), Pe.plain(Nt.Side.value{}, sg, ns, d0), Pe.plain(Nt.Side.tree{}, sg, ns, d0),
+        Pe.plain(~Tune.limits(), Nt.Side.call{}, sg, ns, d0), Pe.plain(~Tune.limits(), Nt.Side.value{}, sg, ns, d0), Pe.plain(~Tune.limits(), Nt.Side.tree{}, sg, ns, d0),
         any(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, v, Pl.Def.nodes(d0), M.nodes(k, T1, v, o)))

@@ -5,6 +5,7 @@
 # a call asks what is known of a def (Fa.Place.args).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Naive/impl.bend as Nv
@@ -33,9 +34,19 @@ def flat.is(g: Maybe<&2, Nv.Sig>, +u: Nat, +k: List<&2, Word(8n)>, -ns: Nm.Trie<
 def start.is(+u: Nat, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, -ns: Nm.Trie<Fc.Info>) -> {Fa.Start.flat(u, Nm.Trie.empty{}, Nv.Book.start(sg, k)) == Fa.Start.flat(u, ns, Nv.Book.start(sg, k)) : List<&2, Fl.Block>}:
   flat.is(Nm.Trie.get(Nv.Sig, k, sg), u, k, ns)
 
+def flat.closed(~limits: Cfg.Limits, g: Maybe<&2, Nv.Sig>, +u: Nat, +k: List<&2, Word(8n)>) ->
+  {Sl.Blocks.sel(Fa.Start.flat(u, Nm.Trie.empty{}, Code(k, g))) == Sl.Home.funs(~limits, Fa.Start.flat(u, Nm.Trie.empty{}, Code(k, g))) : List<&2, Nt.Fun>}:
+  match g:
+    case Some{Nv.Sig.fun{_}}:
+      {==}
+    case Some{Nv.Sig.run{}}:
+      {==}
+    case None{}:
+      {==}
+
 # FACT: the functions that start a program are those of the same code with any facts
-def funs.is(kn: Bd.Known, -ns: Nm.Trie<Fc.Info>) -> {Bd.Start.funs(kn) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(Bd.Known.sigs(kn), Pg.Program.name.main()))) : List<&2, Nt.Fun>}:
+def funs.is(~limits: Cfg.Limits, kn: Bd.Known, -ns: Nm.Trie<Fc.Info>) -> {Bd.Start.funs(kn) == Sl.Home.funs(~limits, Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(Bd.Known.sigs(kn), Pg.Program.name.main()))) : List<&2, Nt.Fun>}:
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      %start.is(Rt.Rt.start(), sg, Pg.Program.name.main(), ns) : {Bd.Start.funs(Bd.Known{n, sg, ifs, fd}) == Sl.Home.funs(_) : List<&2, Nt.Fun>}
-      {==}
+      %start.is(Rt.Rt.start(), sg, Pg.Program.name.main(), ns) : {Bd.Start.funs(Bd.Known{n, sg, ifs, fd}) == Sl.Home.funs(~limits, _) : List<&2, Nt.Fun>}
+      flat.closed(~limits, Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), sg), Rt.Rt.start(), Pg.Program.name.main())

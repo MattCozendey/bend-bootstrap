@@ -5,6 +5,7 @@
 # size of each one. The section of the codes is raw bytes here.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../shared/bytes.bend as By
 import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Shared/proofs/num.bend as Nw
@@ -36,8 +37,8 @@ def Bs() -> Data:
 # registers, the exports, and what is in the table. a, r: the numbers of alloc and run
 def Mid(+n: Nat, a: Nat, r: Nat) -> List<&2, Sc.Sec>:
   +xs = Mp.Exports(a, r)
-  +rg = Mp.Regs(Md.Regs.start(Rt.Layout.main()))
-  [Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, rg), It.Gls.bytes(rg, Nil{}))},
+  +rg = Mp.Regs(Md.Regs.start(Tune.layout()))
+  [Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout())))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, rg), It.Gls.bytes(rg, Nil{}))},
     Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}]
 
 # the section of the codes c of n functions, and that of the names ns
@@ -52,15 +53,15 @@ def Secs(+top: Nat, +n: Nat, ts: Bs(), a: Nat, r: Nat, c: Bs(), ns: Bs()) -> Lis
 def five.bytes(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), +s: Bs()) -> {U321.Put(4, F.Sized(b, U321.Put(5, F.Sized(c, U321.Put(6, F.Sized(d, U321.Put(7, F.Sized(e, U321.Put(9, F.Sized(f, s)))))))))) == Sc.Secs.bytes([Sc.Sec{4, b}, Sc.Sec{5, c}, Sc.Sec{6, d}, Sc.Sec{7, e}, Sc.Sec{9, f}], s) : Bs()}:
   {==}
 
-def mid.text(+n: Nat, +a: Nat, +r: Nat) -> {[Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))},
-  Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))},
+def mid.text(+n: Nat, +a: Nat, +r: Nat) -> {[Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout())))},
+  Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{}))},
   Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}] == Mid(n, a, r) : List<&2, Sc.Sec>}:
-  Kt.heads.eq(Sc.Sec, [Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], Mid(n, a, r), {==})
+  Kt.heads.eq(Sc.Sec, [Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout())))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], Mid(n, a, r), {==})
 
 def mid.bytes(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(Mid(n, a, r), s) : Bs()}:
   %mid.text(n, a, r) : {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(_, s) : Bs()}
-  %Mp.tables.is(n, a, r, s) : {_ == Sc.Secs.bytes([Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], s) : Bs()}
-  five.bytes(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
+  %Mp.tables.is(n, a, r, s) : {_ == Sc.Secs.bytes([Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout())))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], s) : Bs()}
+  five.bytes(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout()))), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{})),
     Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), s)
 
 def secs.app(xs: List<&2, Sc.Sec>, +ys: List<&2, Sc.Sec>, +r: Bs()) -> {Sc.Secs.bytes(List.append(&2, Sc.Sec, xs, ys), r) == Sc.Secs.bytes(xs, Sc.Secs.bytes(ys, r)) : Bs()}:
@@ -168,12 +169,12 @@ def five.fit(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), h4: {Nw.fits(32n,
         Kt.and.i(Nw.fits(32n, F.len(e)), Sc.Secs.fit([Sc.Sec{9, f}]), h7, Kt.and.i(Nw.fits(32n, F.len(f)), True{}, h9, {==})))))
 
 # the memory is the same in each module
-def mem.fit() -> {Nw.fits(32n, F.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())))) == True{} : Bool}:
+def mem.fit() -> {Nw.fits(32n, F.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout()))))) == True{} : Bool}:
   {==}
 
 def mid.fit(+n: Nat, +a: Nat, +r: Nat, +h: {Nw.fits(27n, n) == True{} : Bool}) -> {Sc.Secs.fit(Mid(n, a, r)) == True{} : Bool}:
   %mid.text(n, a, r) : {Sc.Secs.fit(_) == True{} : Bool}
-  five.fit(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
+  five.fit(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages(~Tune.layout()))), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Tune.layout()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Tune.layout())), Nil{})),
     Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), Sz.table.fit(U32.from_nat(n)), mem.fit(), Sz.regs.fit(), Sz.exports.fit(a, r), Sz.elem.fit(n, h))
 
 def two.fit(+b: Bs(), +c: Bs(), +rest: List<&2, Sc.Sec>, hb: {Nw.fits(32n, F.len(b)) == True{} : Bool}, hc: {Nw.fits(32n, F.len(c)) == True{} : Bool}, h: {Sc.Secs.fit(rest) == True{} : Bool}) -> {Sc.Secs.fit(Con{Sc.Sec{1, b}, Con{Sc.Sec{3, c}, rest}}) == True{} : Bool}:

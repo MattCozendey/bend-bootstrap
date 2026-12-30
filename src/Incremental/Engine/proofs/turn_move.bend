@@ -5,6 +5,7 @@
 # def has no mark after the move had none before it (quiet), and keeps its object.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -102,7 +103,7 @@ def renewed(+js: List<&2, Name()>, +r: Co.Ifaces, +st: En.Engine, +ds: Nm.Trie<B
   (js, (Co.Picked.names(Co.Users.all(Co.Ifaces.changed(r), En.Engine.users(st), Co.Picked.empty())), {==}))
 
 def moved.of(+js: List<&2, Name()>, +ss: Co.Picked, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: Co.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.move.of(js, ss, st, ds, sg, fs, fd)), En.Engine.last(st)):
-  renewed(js, Co.Ifaces.redo(js, En.Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(En.Engine.known(st))), sg, ss, Co.Ifaces{Bd.Known.ifaces(En.Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
+  renewed(js, Co.Ifaces.redo(~Tune.limits(), js, En.Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(En.Engine.known(st))), sg, ss, Co.Ifaces{Bd.Known.ifaces(En.Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 def moved(+m: Mv.Move, +st: En.Engine) -> Moved(En.Engine.last(Mv.Move.run(m, st)), En.Engine.last(st)):
   +r = Co.Diff.of(Mv.Move.names(m, st), En.Engine.defs(st), Bd.Known.sigs(En.Engine.known(st)), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Co.Diff{Co.Picked.empty(), Co.Picked.empty()})

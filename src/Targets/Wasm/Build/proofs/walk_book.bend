@@ -5,6 +5,7 @@
 # program that Walk.linked links (Nu.Parts.linked).
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -31,9 +32,9 @@ import ../../../../Shared/proofs/bools.bend as Boo
 
 # the object that the book b has for the home h
 def Obj(b: Bd.Book, h: Nt.Home) -> Maybe<&2, Ob.Obj>:
-  Swb.Obj(~Ob.Obj, ~Ob.Obj.of, b, h)
+  Swb.Obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, b, h)
 
-def def.obj.eq(+kn: Bd.Known, +s: Nt.Side, d: Maybe<&2, Bk.Def>) -> {Swb.Def.obj(~Ob.Obj, ~Ob.Obj.of, kn, s, d) == Sp.Def.obj(kn, s, d) : Maybe<&2, Ob.Obj>}:
+def def.obj.eq(+kn: Bd.Known, +s: Nt.Side, d: Maybe<&2, Bk.Def>) -> {Swb.Def.obj(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, kn, s, d) == Sp.Def.obj(kn, s, d) : Maybe<&2, Ob.Obj>}:
   match d:
     case Some{+d0}:
       {==}
@@ -44,8 +45,8 @@ def def.obj.eq(+kn: Bd.Known, +s: Nt.Side, d: Maybe<&2, Bk.Def>) -> {Swb.Def.obj
 def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Ob.Obj, Bui.Obj.homes, Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
   O.walk.ok(~Ob.Obj, ~Bui.Obj.homes, ~Bd.Book, ~Bd.Book, ~Bui.Book.get, ~(x => st => q => {st == x : Bd.Book}),
     ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)),
-    ~(+x => +st => +h => +p => +qs => i => Swb.get.right(~Ob.Obj, ~Ob.Obj.of, x, st, h, p, qs, i)),
-    ~(+x => +h => S.known.or(Ob.Obj, Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => Swb.known.of(~Ob.Obj, ~Ob.Obj.of, x, h, o, e))),
+    ~(+x => +st => +h => +p => +qs => i => Swb.get.right(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, x, st, h, p, qs, i)),
+    ~(+x => +h => S.known.or(Ob.Obj, Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => Swb.known.of(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, x, h, o, e))),
     b, ss, b, {==})
 
 # the same with the parts of the book

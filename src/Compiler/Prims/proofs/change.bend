@@ -48,7 +48,7 @@ def add.same(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<
       (g, Unit{})
     case Con{+x, +rest}:
       (hx, +hr) = h
-      add.same.if(Sd.Name.is_eq(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), hx, hr, add.same(m, px, t, u, rest, n, hr, g))
+      add.same.if(Sd.Name.same(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), hx, hr, add.same(m, px, t, u, rest, n, hr, g))
 
 def add.tl.if(same: Bool, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, -x: List<&2, Word(8n)>, -rest: List<&2, List<&2, Word(8n)>>, -more: Unit -> List<&2, List<&2, Word(8n)>>,
   hr: Sp.Same(1n+m, px, t, u, rest), hm: Sp.Same(1n+m, px, t, u, more(Unit{}))) -> Sp.Same(1n+m, px, t, u, tl(Pm.Names.add.if(same, x, rest, more))):
@@ -64,7 +64,7 @@ def add.tl(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk
     case Nil{}:
       K.ns2(List<&2, Word(8n)>, k, Sp.Same(1n+m, px, t, u, Nil{}), hk)
     case Con{+x, +rest}:
-      add.tl.if(Sd.Name.is_eq(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), h, add.same(m, px, t, u, rest, n, h, g))
+      add.tl.if(Sd.Name.same(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), h, add.same(m, px, t, u, rest, n, h, g))
 
 def join.same(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, +hk: {F.hd(ms) == Some{k} : Maybe<&2, List<&2, Word(8n)>>},
   h: Sp.Same(1n+m, px, t, u, ns), g: Sp.Same(1n+m, px, t, u, tl(ms))) -> Sp.Same(1n+m, px, t, u, tl(Pm.Names.join(ns, ms))):

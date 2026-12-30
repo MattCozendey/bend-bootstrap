@@ -1,10 +1,7 @@
 # selection: the program of a module
 # ==================================
 #
-# The proofs are for any layout of the memory; a module has Rt.Layout.main(). Bend may not
-# compare the functions of the runtime by evaluation: it would count up to the most bytes
-# of an input, which is 2^27. So they are compared one by one, where Bend finds that
-# they are written alike.
+# Compare runtime functions one by one so Bend need not evaluate the input limit.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -41,7 +38,7 @@ def same.eq(as: List<&2, Nt.Fun>, bs: List<&2, Nt.Fun>, h: Same(as, bs)) -> {as 
     case Con{+a, +as2} Nil{}:
       Empty.absurd({Con{a, as2} == Nil{} : List<&2, Nt.Fun>}, h)
 
-def runtime.same() -> Same(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main())):
+def runtime.same(~memory: Rt.Layout) -> Same(Rt.Runtime.funs(~memory), Rt.Runtime.funs.of(memory)):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
@@ -49,8 +46,8 @@ def runtime.same() -> Same(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main(
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
-def runtime.eq() -> {Rt.Runtime.funs() == Rt.Runtime.funs.of(Rt.Layout.main()) : List<&2, Nt.Fun>}:
-  same.eq(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), runtime.same())
+def runtime.eq(~memory: Rt.Layout) -> {Rt.Runtime.funs(~memory) == Rt.Runtime.funs.of(memory) : List<&2, Nt.Fun>}:
+  same.eq(Rt.Runtime.funs(~memory), Rt.Runtime.funs.of(memory), runtime.same(~memory))
 
 # what Select and Runtime make of a program, with the layout y
 def Source.of(+y: Rt.Layout, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Rup.Source:
@@ -71,5 +68,5 @@ def source.same(c: Rup.Source, d: Rup.Source, h: Source.same(c, d)) -> {c == d :
       %i : {Rup.Source{a, b, e} == Rup.Source{a, b, _} : Rup.Source}
       {==}
 
-def source.eq(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(Fs.Prog{st, ps}) == Source.of(Rt.Layout.main(), st, ps) : Rup.Source}:
-  source.same(Raw.Prog.sel(Fs.Prog{st, ps}), Source.of(Rt.Layout.main(), st, ps), (runtime.eq(), ({==}, {==})))
+def source.eq(~memory: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(~memory, Fs.Prog{st, ps}) == Source.of(memory, st, ps) : Rup.Source}:
+  source.same(Raw.Prog.sel(~memory, Fs.Prog{st, ps}), Source.of(memory, st, ps), (runtime.eq(~memory), ({==}, {==})))

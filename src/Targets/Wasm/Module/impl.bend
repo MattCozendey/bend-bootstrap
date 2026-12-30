@@ -1,4 +1,5 @@
 import Base
+import ../tuning.bend as Tune
 import ../shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
@@ -89,7 +90,7 @@ def Globals(as: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # but for the last one, next, which starts as the empty list
 def Regs.start(y: Rt.Layout) -> List<&2, U32>:
   match y:
-    case Rt.Layout{+start, nursery, spare, +slack, pages, _, _}:
+    case Rt.Layout{+start, nursery, spare, +slack, pages, _, _, _}:
       +old = U32.add(start, nursery)
       [start, U32.sub(old, spare), old, U32.add(slack, old), old, U32.add(slack, old), U32.mul(pages, U32.from_nat(Nt.Page.words()))]
 
@@ -128,8 +129,8 @@ def Module.start(top: Nat, +n: Nat, tz: Nat, r: List<&2, Word(8n)>) -> List<&2, 
 # entries of the table, which take z bytes. alloc and run: the numbers of the exports
 def Module.table(+n: Nat, alloc: Nat, run: Nat, z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})),
-    Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))),
-    Section(6, Globals.content(Regs.start(Rt.Layout.main())),
+    Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(~Tune.layout()), By.Puts([0, 1], Nil{}))),
+    Section(6, Globals.content(Regs.start(Tune.layout())),
     Section(7, Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r))))))))
 

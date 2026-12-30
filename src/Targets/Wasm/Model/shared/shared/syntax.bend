@@ -321,17 +321,6 @@ type Wasm.Func is Data:
 type Wasm.Global is Data:
   Wasm.Global{gt: Wasm.Globaltype, init: List<&2, Wasm.Instr>}
 
-# During initialization the n preceding globals are newest first. Translate
-# only global.get in a constant expression. Index n stays out of bounds.
-def Wasm.Global.reindex(init: List<&2, Wasm.Instr>, +n: U32) -> List<&2, Wasm.Instr>:
-  match init:
-    case Nil{}: Nil{}
-    case Con{Wasm.Instr.global_get{+i}, rest}:
-      j = Bool.pick(U32, U32.is_lt(i, n), U32.sub(n, U32.inc(i)), n)
-      Con{Wasm.Instr.global_get{j}, Wasm.Global.reindex(rest, n)}
-    case Con{x, rest}:
-      Con{x, Wasm.Global.reindex(rest, n)}
-
 # a table (spec 2.5.4): its type and the initializer of its elements
 type Wasm.Table is Data:
   Wasm.Table{tt: Wasm.Tabletype, init: List<&2, Wasm.Instr>}
