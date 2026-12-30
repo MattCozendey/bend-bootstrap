@@ -9,6 +9,7 @@ import Base
 import ../../Book/impl.bend as Bk
 import ../../Incremental/Engine/impl.bend as En
 import ../../Incremental/Engine/spec.bend as Is
+import ../../Incremental/Engine/steps.bend as St
 import ../../Incremental/Engine/proof.bend as Ip
 import ../../Session/Server/spec.bend as Sv
 import ../../Session/Server/proof.bend as SvProof
@@ -57,7 +58,7 @@ def books_same_refl(+b: List<&2, Bk.Def>) -> Is.Books.same(b, b):
 
 def build_same_books(+o: Bd.Own, +n: Nat, +b: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, same: Is.Books.same(ds, b)) ->
   {Bui.Book.build(Bui.Own.runtime(o), n, b) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}:
-  +xs : List<&2, Is.Step> = [Is.Step.load{b}]
+  +xs : List<&2, Is.Step> = [St.Step.load{b}]
   +m = Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}}))
   Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(o), n, b), m, Bui.Book.build(Bui.Own.runtime(o), n, ds),
     Equal.sym(List<&2, Word(8n)>, m, Bui.Book.build(Bui.Own.runtime(o), n, b), Is.incremental_equals_fresh(o, n, xs, b, books_same_refl(b))),

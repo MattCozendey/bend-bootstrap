@@ -10,6 +10,7 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
+import ../steps.bend as St
 import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./turns.bend as Tn
@@ -28,10 +29,10 @@ def Module(+xs: Steps(), +st: En.Engine, +ps: Se.Pieces()) -> Se.Bytes():
   Sp.Session.module(Sp.Session.steps(xs, Sp.Session{st, ps}))
 
 # one step more is one operation more
-def module.load(+es: List<&2, Bk.Def>, +rest: Steps(), +h: Op.Ops(), +n: Op.Seed, +ps: Se.Pieces()) -> {Module(rest, Op.run(Con{Op.Op.move{Mv.Move.load{es}}, h}, n), ps) == Module(Con{Sp.Step.load{es}, rest}, Op.run(h, n), ps) : Se.Bytes()}:
+def module.load(+es: List<&2, Bk.Def>, +rest: Steps(), +h: Op.Ops(), +n: Op.Seed, +ps: Se.Pieces()) -> {Module(rest, Op.run(Con{Op.Op.move{Mv.Move.load{es}}, h}, n), ps) == Module(Con{St.Step.load{es}, rest}, Op.run(h, n), ps) : Se.Bytes()}:
   {==}
 
-def module.edit(+es: List<&2, Inc.DefDelta>, +rest: Steps(), +h: Op.Ops(), +n: Op.Seed, +ps: Se.Pieces()) -> {Module(rest, Op.run(Con{Op.Op.move{Mv.Move.edit{es}}, h}, n), ps) == Module(Con{Sp.Step.edit{es}, rest}, Op.run(h, n), ps) : Se.Bytes()}:
+def module.edit(+es: List<&2, Inc.DefDelta>, +rest: Steps(), +h: Op.Ops(), +n: Op.Seed, +ps: Se.Pieces()) -> {Module(rest, Op.run(Con{Op.Op.move{Mv.Move.edit{es}}, h}, n), ps) == Module(Con{St.Step.edit{es}, rest}, Op.run(h, n), ps) : Se.Bytes()}:
   {==}
 
 def After(+rest: Steps(), c: En.Compiled, +ps: Se.Pieces()) -> Se.Bytes():
@@ -44,7 +45,7 @@ def after.is(c: En.Compiled, +rest: Steps(), +ps: Se.Pieces()) -> {After(rest, c
     case En.Compiled{+qs, +st, _}:
       {==}
 
-def module.compile(+rest: Steps(), +st: En.Engine, +ps: Se.Pieces()) -> {Sp.Session.module(Sp.Session.steps(rest, Sp.Session.compiled(En.Engine.compile(st), ps))) == Module(Con{Sp.Step.compile{}, rest}, st, ps) : Se.Bytes()}:
+def module.compile(+rest: Steps(), +st: En.Engine, +ps: Se.Pieces()) -> {Sp.Session.module(Sp.Session.steps(rest, Sp.Session.compiled(En.Engine.compile(st), ps))) == Module(Con{St.Step.compile{}, rest}, st, ps) : Se.Bytes()}:
   {==}
 
 def Join(c: En.Compiled, +ps: Se.Pieces()) -> Se.Bytes():
@@ -117,13 +118,13 @@ def steps.good(xs: Steps(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +t
       %module.end(Op.run(h, n), Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       %join.is(En.Engine.compile(Op.run(h, n)), Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       good.join(En.Engine.compile(Op.run(h, n)), n, h, ds, Tn.Turns.pieces(ts, bs), Lc.compile.good(n, h, ds, ts, bs, room, s, kept))
-    case Con{Sp.Step.load{+es}, +rest}:
+    case Con{St.Step.load{+es}, +rest}:
       %module.load(es, rest, h, n, Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       steps.good(rest, n, Con{Op.Op.move{Mv.Move.load{es}}, h}, ds, ts, bs, room, s, La.a_move_keeps_the_turns(n, h, Mv.Move.load{es}, ts, kept))
-    case Con{Sp.Step.edit{+es}, +rest}:
+    case Con{St.Step.edit{+es}, +rest}:
       %module.edit(es, rest, h, n, Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       steps.good(rest, n, Con{Op.Op.move{Mv.Move.edit{es}}, h}, ds, ts, bs, room, s, La.a_move_keeps_the_turns(n, h, Mv.Move.edit{es}, ts, kept))
-    case Con{Sp.Step.compile{}, +rest}:
+    case Con{St.Step.compile{}, +rest}:
       %module.compile(rest, Op.run(h, n), Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       %after.is(En.Engine.compile(Op.run(h, n)), rest, Tn.Turns.pieces(ts, bs)) : {_ == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Se.Bytes()}
       after.good(En.Engine.compile(Op.run(h, n)), rest, n, h, ds, Tn.Turns.pieces(ts, bs), Lc.compile.good(n, h, Op.book(h), ts, bs, room, same.refl(Op.book(h)), kept), s, g => us => cs => q => k => steps.good(rest, n, g, ds, us, cs, room, q, k))

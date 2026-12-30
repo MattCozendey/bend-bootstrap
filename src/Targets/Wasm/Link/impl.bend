@@ -1,4 +1,5 @@
 import Base
+import ../../../Session/pieces.bend as H
 import ../shared/bytes.bend as By
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -1780,13 +1781,13 @@ type Patch is Data:
 def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, 16n), By.Put(U32.shrn(x, 24n), r))))
 
-type Piece is Data:
-  Piece{k: U32, i: U32, bs: List<&2, Word(8n)>}
+def Piece() -> Data:
+  H.Piece
 
 # the bytes of a piece: its kind, its index, how many bytes it has, and these; then r
 def Piece.put(p: Piece, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
-    case Piece{k, i, +bs}:
+    case H.Piece{k, i, +bs}:
       By.Put(k, Put.number(i, Put.number(U32.from_nat(List.length(&2, Word(8n), bs)), List.append(&2, Word(8n), bs, r))))
 
 # all up to the types of the n functions, which take tz bytes. top: the largest type
@@ -1809,19 +1810,19 @@ def Head.names(+k: Nat, z: Nat) -> List<&2, Word(8n)>:
 def Patch.pieces(p: Patch) -> List<&2, Piece>:
   match p:
     case Patch.count{n, q}:
-      [Piece{78, n, Nil{}}, Piece{80, q, Nil{}}]
+      [H.Piece{78, n, Nil{}}, H.Piece{80, q, Nil{}}]
     case Patch.start{top, n, tz}:
-      [Piece{65, 0, Head.start(top, n, tz)}]
+      [H.Piece{65, 0, Head.start(top, n, tz)}]
     case Patch.table{n, a, z}:
-      [Piece{69, 0, Head.table(n, a, z)}]
+      [H.Piece{69, 0, Head.table(n, a, z)}]
     case Patch.code{n, size}:
-      [Piece{67, 0, Head.code(n, size)}]
+      [H.Piece{67, 0, Head.code(n, size)}]
     case Patch.names{k, z}:
-      [Piece{72, 0, Head.names(k, z)}]
+      [H.Piece{72, 0, Head.names(k, z)}]
     case Patch.part{Part{+j, +i, +ss}, n}:
-      [Piece{84, j, Slots.types(ss, Nil{})}, Piece{88, j, Slots.entries(ss, i, Nil{})}, Piece{77, j, Slots.named(ss, i, n, Nil{})}]
+      [H.Piece{84, j, Slots.types(ss, Nil{})}, H.Piece{88, j, Slots.entries(ss, i, Nil{})}, H.Piece{77, j, Slots.named(ss, i, n, Nil{})}]
     case Patch.fn{i, b, t}:
-      [Piece{70, i, Ob.Body.bytes(b, t, Nil{})}]
+      [H.Piece{70, i, Ob.Body.bytes(b, t, Nil{})}]
 
 def Pieces.put(ps: List<&2, Piece>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ps:

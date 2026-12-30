@@ -5,6 +5,7 @@
 # the functions among them say how many bytes they have.
 
 import Base
+import ../../pieces.bend as H
 import ../../../Shared/shared.bend as Sd
 import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Shared/proofs/kit.bend as K
@@ -113,7 +114,7 @@ def number(+x: U32) -> {Sp.Number.of(Sd.Byte.from_u32(x), Sd.Byte.from_u32(U32.s
 # a piece that a client can read: its kind is a byte, and its size fits into 4 bytes
 def Short(p: Lk.Piece) -> Data:
   match p:
-    case Lk.Piece{+k, _, bs}:
+    case H.Piece{+k, _, bs}:
       K.P2({Sd.Byte.to_u32(Sd.Byte.from_u32(k)) == k : U32}, Yes(N.fits(32n, List.length(&2, Word(8n), bs))))
 
 def All.short(ps: Pieces()) -> Data:
@@ -123,7 +124,7 @@ def All.short(ps: Pieces()) -> Data:
 
 # the client after the letter of a piece
 def Read(+m: Nat, +k: U32, +i: U32, +z: U32, +rest: Sp.Bytes()) -> Pieces():
-  Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, U32.to_nat(z))}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, U32.to_nat(z)))}
+  Con{H.Piece{k, i, List.take(&2, Word(8n), rest, U32.to_nat(z))}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, U32.to_nat(z)))}
 
 def read.is(+m: Nat, +k: Word(8n), +i: U32, +z: U32, +rest: Sp.Bytes()) ->
   {Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}) ==
@@ -143,16 +144,16 @@ def read.now(+m: Nat, +k: Word(8n), +i: U32, +z: U32, +rest: Sp.Bytes()) -> {Sp.
 # FACT: a client reads a short piece back
 def piece.read(p: Lk.Piece, +m: Nat, +r: Sp.Bytes(), h: Short(p)) -> {Sp.Pieces.read(1n+m, Lk.Piece.put(p, r)) == Con{p, Sp.Pieces.read(m, r)} : Pieces()}:
   match p:
-    case Lk.Piece{+k, +i, +bs}:
+    case H.Piece{+k, +i, +bs}:
       (ek, +f) = h
       +n = List.length(&2, Word(8n), bs)
       +rest = List.append(&2, Word(8n), bs, r)
-      Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(Lk.Piece{k, i, bs}, r)), Read(m, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), i, U32.from_nat(n), rest), Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)},
+      Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(H.Piece{k, i, bs}, r)), Read(m, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), i, U32.from_nat(n), rest), Con{H.Piece{k, i, bs}, Sp.Pieces.read(m, r)},
         read.now(m, Sd.Byte.from_u32(k), i, U32.from_nat(n), rest),
-        (%Equal.sym(U32, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), k, ek) : {Read(m, _, i, U32.from_nat(n), rest) == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, f)) : {Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, _)}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, _))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Sp.Bytes(), List.take(&2, Word(8n), rest, n), bs, K.take.app(Word(8n), bs, r)) : {Con{Lk.Piece{k, i, _}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, n))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Sp.Bytes(), List.drop(&2, Word(8n), rest, n), r, K.drop.app(Word(8n), bs, r)) : {Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, _)} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
+        (%Equal.sym(U32, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), k, ek) : {Read(m, _, i, U32.from_nat(n), rest) == Con{H.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, f)) : {Con{H.Piece{k, i, List.take(&2, Word(8n), rest, _)}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, _))} == Con{H.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Sp.Bytes(), List.take(&2, Word(8n), rest, n), bs, K.take.app(Word(8n), bs, r)) : {Con{H.Piece{k, i, _}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, n))} == Con{H.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Sp.Bytes(), List.drop(&2, Word(8n), rest, n), r, K.drop.app(Word(8n), bs, r)) : {Con{H.Piece{k, i, bs}, Sp.Pieces.read(m, _)} == Con{H.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
          {==}))
 
 def read.nil(n: Nat) -> {Sp.Pieces.read(n, Nil{}) == Nil{} : Pieces()}:

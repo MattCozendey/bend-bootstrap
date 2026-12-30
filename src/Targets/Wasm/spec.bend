@@ -14,6 +14,10 @@ import ./Model/impl.bend as Wa
 import ../../Incremental/Engine/impl.bend as En
 import ../../Incremental/Engine/spec.bend as Is
 import ../../Session/Server/spec.bend as Sv
+import ../../Session/Server/impl.bend as Ws
+import ../../Session/Server/core.bend as Sc
+import ../../Session/Server/contract.bend as G
+import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Build/impl.bend as Bd
 import ./Build/impl.bend as Bui
 
@@ -103,3 +107,23 @@ law a_client_has_a_right_module:
   for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
   for +same: Is.Books.same(ds, Sv.Requests.book(before, Nil{}))
   Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)
+
+# The shared engine and server contracts use these operations.
+
+def After(o: Bd.Own, n: Nat, xs: List<&2, Is.Step>) -> T.Bytes():
+  Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}}))
+
+def Fresh(o: Bd.Own, n: Nat, ds: G.Book()) -> T.Bytes():
+  Bui.Book.build(Bui.Own.runtime(o), n, ds)
+
+def Same(_o: Bd.Own, _n: Nat, _ds: G.Book(), a: T.Bytes(), b: T.Bytes()) -> Type:
+  {a == b : T.Bytes()}
+
+def Live(t: Nat, o: Bd.Own, n: Nat, q: T.Bytes()) -> Sc.Live:
+  Ws.Live.run(t, Ws.Server.open(o, n), q)
+
+def Fast(o: Bd.Own, n: Nat, +ds: G.Book()) -> Bool:
+  Maybe.is_some(&2, T.Bytes(), Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), Bui.Known.fresh(n, ds)))
+
+def Has(o: Bd.Own, h: Nt.Home, kn: Bd.Known, ds: G.Book()) -> Bool:
+  Sv.Program.has(h, Bui.Own.runtime(o), kn, ds)

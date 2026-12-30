@@ -6,6 +6,7 @@
 # requests, whatever their order, and for the session that the program src/server.bend runs.
 
 import Base
+import ../pieces.bend as H
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
@@ -18,86 +19,56 @@ import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Engine/spec.bend as Is
 import ./impl.bend as Sv
 import ./core.bend as Sc
+import ./contract.bend as G
+import ../../Targets/Wasm/tuning.bend as Tune
 import ../../Targets/Wasm/Build/impl.bend as Bui
 import ../../Targets/shared/walk.bend as Wk
 import ../../Targets/Wasm/Build/spec.bend as BuiSpec
 
 def Bytes() -> Data:
-  List<&2, Word(8n)>
+  G.Bytes()
 
 def Book() -> Data:
-  List<&2, Bk.Def>
+  G.Book()
 
 # The book of the requests
 # ------------------------
 
 # take each of the defs es in place of the one with its name
 def Book.takes(es: Book()) -> List<&2, Inc.DefDelta>:
-  match es:
-    case Nil{}:
-      Nil{}
-    case Con{d, rest}:
-      Con{Inc.DefDelta.upsert{d}, Book.takes(rest)}
+  G.Book.takes(es)
 
 # ds after an upsert of the book b; None{}: the bytes of the request were no book
 def Book.upserted(b: Maybe<Book()>, ds: Book()) -> Book():
-  match b:
-    case Some{es}:
-      Inc.Book.apply_deltas(ds, Book.takes(es))
-    case None{}:
-      ds
+  G.Book.upserted(b, ds)
 
 def Book.loaded(b: Maybe<Book()>, ds: Book()) -> Book():
-  match b:
-    case Some{es}:
-      es
-    case None{}:
-      ds
+  G.Book.loaded(b, ds)
 
 # the book after the command c, when it was ds
 def Cmd.book(c: Sc.Cmd, ds: Book()) -> Book():
-  match c:
-    case Sc.Cmd.load{p}:
-      Book.loaded(Bk.Book.read(p), ds)
-    case Sc.Cmd.upsert{p}:
-      Book.upserted(Bk.Book.read(p), ds)
-    case Sc.Cmd.remove{k}:
-      Inc.Book.apply_deltas(ds, [Inc.DefDelta.remove{k}])
-    case _:
-      ds
+  G.Cmd.book(c, ds)
 
 # the book after the requests qs, when it was ds
 def Requests.book(qs: List<&2, Bytes()>, ds: Book()) -> Book():
-  match qs:
-    case Nil{}:
-      ds
-    case Con{q, rest}:
-      Requests.book(rest, Cmd.book(Sv.Cmd.read(q), ds))
+  G.Requests.book(qs, ds)
 
 def Cmd.is_compile(c: Sc.Cmd) -> Bool:
-  match c:
-    case Sc.Cmd.compile{}:
-      True{}
-    case _:
-      False{}
+  G.Cmd.is_compile(c)
 
 def Requests.have_compile(qs: List<&2, Bytes()>) -> Bool:
-  match qs:
-    case Nil{}:
-      False{}
-    case Con{q, rest}:
-      Bool.or(Cmd.is_compile(Sv.Cmd.read(q)), Requests.have_compile(rest))
+  G.Requests.have_compile(qs)
 
 # the letter of a command or of a reply
 def Letter(c: U32) -> Word(8n):
-  Sd.Byte.from_u32(c)
+  G.Letter(c)
 
 # C: compile; N: give the next part of the module
 def Compile() -> Bytes():
-  [Letter(67)]
+  G.Compile()
 
 def Next() -> Bytes():
-  [Letter(78)]
+  G.Next()
 
 # The replies
 # -----------
@@ -105,27 +76,15 @@ def Next() -> Bytes():
 # what the host of the session l gets when it sends the requests qs: a reply for each, which
 # is empty when the session has ended before it
 def Live.replies(qs: List<&2, Bytes()>, l: Sc.Live) -> List<&2, Bytes()>:
-  match qs l:
-    case Con{q, rest} Sc.Do{r, k}:
-      Con{r, Live.replies(rest, k(q))}
-    case Con{_, rest} Sc.End{}:
-      Con{Nil{}, Live.replies(rest, Sc.End{})}
-    case Nil{} Sc.Do{r, _}:
-      [r]
-    case Nil{} Sc.End{}:
-      [Nil{}]
+  G.Live.replies(qs, l)
 
 # those of a new server. t: how many requests it takes at all
 def Server.replies(t: Nat, o: Bd.Own, n: Nat, qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
-  match qs:
-    case Nil{}:
-      Nil{}
-    case Con{q, rest}:
-      Live.replies(rest, Sv.Live.run(t, Sv.Server.open(o, n), q))
+  G.Server.replies(~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q)), t, o, n, qs)
 
 # the same when it takes all of them, and t more
 def Server.serves(t: Nat, o: Bd.Own, n: Nat, +qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
-  Server.replies(Nat.add(List.length(&2, Bytes(), qs), t), o, n, qs)
+  G.Server.serves(~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q)), t, o, n, qs)
 
 # The client
 # ----------
@@ -137,67 +96,36 @@ def Server.serves(t: Nat, o: Bd.Own, n: Nat, +qs: List<&2, Bytes()>) -> List<&2,
 # with its kind and index.
 
 def Number.of(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
-  U32.add(Sd.Byte.to_u32(a), U32.add(U32.shln(Sd.Byte.to_u32(b), 8n), U32.add(U32.shln(Sd.Byte.to_u32(c), 16n), U32.shln(Sd.Byte.to_u32(d), 24n))))
+  H.Number.of(a, b, c, d)
 
 # the pieces in the bytes p; n: at most how many there are
 def Pieces.read(n: Nat, p: Bytes()) -> List<&2, Lk.Piece>:
-  match n p:
-    case 1n+m Con{k, Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, +rest}}}}}}}}}:
-      +size = U32.to_nat(Number.of(e, f, g, h))
-      Con{Lk.Piece{Sd.Byte.to_u32(k), Number.of(a, b, c, d), List.take(&2, Word(8n), rest, size)}, Pieces.read(m, List.drop(&2, Word(8n), rest, size))}
-    case _ _:
-      Nil{}
+  H.Pieces.read(n, p)
 
 def Reply.pieces.if(part: Bool, +p: Bytes()) -> List<&2, Lk.Piece>:
-  match part:
-    case True{}:
-      Pieces.read(List.length(&2, Word(8n), p), p)
-    case False{}:
-      Nil{}
+  H.Reply.pieces.if(part, p)
 
 # the pieces of a reply
 def Reply.pieces(r: Bytes()) -> List<&2, Lk.Piece>:
-  match r:
-    case Con{+l, p}:
-      Reply.pieces.if(U32.is_eq(Sd.Byte.to_u32(l), 84) || U32.is_eq(Sd.Byte.to_u32(l), 77), p)
-    case Nil{}:
-      Nil{}
+  H.Reply.pieces(r)
 
 # what the client has after the replies rs, the newest piece first; ps: before them
 def Client.pieces(rs: List<&2, Bytes()>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
-  match rs:
-    case Nil{}:
-      ps
-    case Con{r, rest}:
-      Client.pieces(rest, Is.Host.pieces(Reply.pieces(r), ps))
+  H.Client.pieces(rs, ps)
 
 def Client.module(rs: List<&2, Bytes()>) -> Bytes():
   Is.Host.join(Client.pieces(rs, Nil{}))
 
 def Reply.is_last(r: Bytes()) -> Bool:
-  match r:
-    case Con{l, _}:
-      U32.is_eq(Sd.Byte.to_u32(l), 77)
-    case Nil{}:
-      False{}
+  G.Reply.is_last(r)
 
 # whether the last one of the replies rs is the last part of a module
 def Replies.are_done(rs: List<&2, Bytes()>) -> Bool:
-  match rs:
-    case Nil{}:
-      False{}
-    case Con{r, Nil{}}:
-      Reply.is_last(r)
-    case Con{_, Con{r, rest}}:
-      Replies.are_done(Con{r, rest})
+  G.Replies.are_done(rs)
 
 # each reply has fewer than 2^32 bytes. A longer one is in no memory
 def Replies.are_small(rs: List<&2, Bytes()>) -> Bool:
-  match rs:
-    case Nil{}:
-      True{}
-    case Con{r, rest}:
-      Nt.Nat.fits(List.length(&2, Word(8n), r)) && Replies.are_small(rest)
+  G.Replies.are_small(rs)
 
 # LAW, a client has the fresh module: a client that has sent any requests, then C, and then
 # any others but C, has the module of a fresh compile once a reply is a last part. The
@@ -215,22 +143,14 @@ law a_client_has_the_fresh_module:
   {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bui.Book.build(Bui.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
 
 def Cmd.is_halt(c: Sc.Cmd) -> Bool:
-  match c:
-    case Sc.Cmd.halt{}:
-      True{}
-    case _:
-      False{}
+  G.Cmd.is_halt(c)
 
 def Requests.have_halt(qs: List<&2, Bytes()>) -> Bool:
-  match qs:
-    case Nil{}:
-      False{}
-    case Con{q, rest}:
-      Bool.or(Cmd.is_halt(Sv.Cmd.read(q)), Requests.have_halt(rest))
+  G.Requests.have_halt(qs)
 
 # the requests before, then C, and then N m times
 def Requests.whole(before: List<&2, Bytes()>, m: Nat) -> List<&2, Bytes()>:
-  List.append(&2, Bytes(), before, Con{Compile(), List.replicate(Bytes(), m, Next())})
+  G.Requests.whole(before, m)
 
 # LAW, a module has a last part: a client that has sent any requests but a halt, and then C,
 # gets a last part when it asks for the next one often enough (m times)
@@ -249,11 +169,7 @@ law a_module_has_a_last_part:
 # what a compile of the book ds with the fuel n knows: when its program would be too large, it
 # is made without the optimizer, as with the fuel 0
 def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
-  match fits:
-    case True{}:
-      Bui.Known.fresh(n, ds)
-    case False{}:
-      Bui.Known.fresh(0n, ds)
+  G.Used.if(~Tune.limits(), fits, n, ds)
 
 def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
   Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bui.Known.fresh(n, ds))), n, ds)
@@ -270,42 +186,24 @@ def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
 
 # the letter of a side: c for the calls of a def, v for its value
 def Side.letter(value: Bool) -> U32:
-  match value:
-    case True{}:
-      118
-    case False{}:
-      99
+  G.Side.letter(value)
 
 def Side.of(value: Bool) -> Nt.Side:
-  match value:
-    case True{}:
-      Nt.Side.value{}
-    case False{}:
-      Nt.Side.call{}
+  G.Side.of(value)
 
 # G: tell the log of one side of the def k
 def Log(value: Bool, k: List<&2, Word(8n)>) -> Bytes():
-  Con{Letter(71), Con{Letter(Side.letter(value)), k}}
+  G.Log(value, k)
 
 # whether the requests only ask for parts or logs
 def Cmd.is_quiet(c: Sc.Cmd) -> Bool:
-  match c:
-    case Sc.Cmd.next{}:
-      True{}
-    case Sc.Cmd.log{_, _}:
-      True{}
-    case _:
-      False{}
+  G.Cmd.is_quiet(c)
 
 def Requests.are_quiet(qs: List<&2, Bytes()>) -> Bool:
-  match qs:
-    case Nil{}:
-      True{}
-    case Con{q, rest}:
-      Cmd.is_quiet(Sv.Cmd.read(q)) && Requests.are_quiet(rest)
+  G.Requests.are_quiet(qs)
 
 def Replies.last(rs: List<&2, Bytes()>) -> Bytes():
-  Maybe.default(&2, Bytes(), List.last(&2, Bytes(), rs), Nil{})
+  G.Replies.last(rs)
 
 # the reply r is a permutation of the log of the compile that makes, out of what kn says, the
 # side s of the def k of the book ds, and replays with no fuel to the object of that compile;
@@ -320,7 +218,7 @@ def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: 
 
 # the requests before, then C, then the requests quiet, and then G for one side of the def k
 def Requests.log(before: List<&2, Bytes()>, quiet: List<&2, Bytes()>, value: Bool, k: List<&2, Word(8n)>) -> List<&2, Bytes()>:
-  List.append(&2, Bytes(), before, Con{Compile(), List.append(&2, Bytes(), quiet, [Log(value, k)])})
+  G.Requests.log(before, quiet, value, k)
 
 # LAW, the server tells the log: after any requests but a halt, then C, and then requests for
 # parts and logs, the reply to a request for the log of a side of the def k is a permutation of
@@ -349,60 +247,39 @@ law the_server_tells_the_log:
 # of the counts
 
 def Names() -> Data:
-  List<&2, List<&2, Word(8n)>>
+  G.Names()
 
 def Names.have(ks: Names(), +k: List<&2, Word(8n)>) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, rest}:
-      Sd.Name.is_eq(j, k) || Names.have(rest, k)
+  G.Names.have(ks, k)
 
 def Names.are_in(js: Names(), +ks: Names()) -> Bool:
-  match js:
-    case Nil{}:
-      True{}
-    case Con{j, rest}:
-      Names.have(ks, j) && Names.are_in(rest, ks)
+  G.Names.are_in(js, ks)
 
 # whether the defs of the book ds with their names in ks use only names in ks. A def uses the
 # names in its term; those in its type are no part of the program
 def Book.is_apart(ds: Book(), +ks: Names()) -> Bool:
-  match ds:
-    case Nil{}:
-      True{}
-    case Con{+d, rest}:
-      (Bool.not(Names.have(ks, Bd.Def.name(d))) || Names.are_in(Bd.Def.names(d), ks)) && Book.is_apart(rest, ks)
+  G.Book.is_apart(ds, ks)
 
 # whether our solver finds the book ds, as a compile of it says; the code of each def depends on it
 def Book.found(+ds: Book()) -> Bool:
-  Bd.Known.found(Bui.Known.fresh(0n, ds))
+  G.Book.found(ds)
 
 # the book es has the defs of the book ds with the names ks as they were: the same terms, or
 # none for a name that had none; and our solver says of es what it says of ds
 def Book.keeps(ks: Names(), +ds: Book(), +es: Book()) -> Data:
-  match ks:
-    case Nil{}:
-      {Book.found(es) == Book.found(ds) : Bool}
-    case Con{+k, rest}:
-      Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(es)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) : Maybe<&2, Bk.Def>}, _ => Book.keeps(rest, ds, es)>
+  G.Book.keeps(ks, ds, es)
 
 # each of the requests qs keeps the defs with the names ks, and none ends the session. ds: the
 # book before them
 def Requests.keep(qs: List<&2, Bytes()>, +ks: Names(), +ds: Book()) -> Data:
-  match qs:
-    case Nil{}:
-      Unit
-    case Con{+q, rest}:
-      +c = Sv.Cmd.read(q)
-      Sigma<&2, &2, {Cmd.is_halt(c) == False{} : Bool}, _ => Sigma<&2, &2, Book.keeps(ks, ds, Cmd.book(c, ds)), _ => Requests.keep(rest, ks, Cmd.book(c, ds))>>
+  G.Requests.keep(qs, ks, ds)
 
 def Work() -> Bytes():
-  [Letter(87)]
+  G.Work()
 
 # the requests before, then C, then the requests edits, then C again, and W
 def Requests.again(before: List<&2, Bytes()>, edits: List<&2, Bytes()>) -> List<&2, Bytes()>:
-  List.append(&2, Bytes(), before, Con{Compile(), List.append(&2, Bytes(), edits, [Compile(), Work()])})
+  G.Requests.again(before, edits)
 
 # whether the program of the book ds, made out of what kn says, has none of those of the sides
 # ms whose defs are in ks

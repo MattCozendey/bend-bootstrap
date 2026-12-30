@@ -5,6 +5,7 @@
 # other has the pieces that the host of the incremental law has (cut.good).
 
 import Base
+import ../../pieces.bend as H
 import ../../../Shared/shared.bend as Sd
 import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Shared/proofs/kit.bend as K
@@ -156,7 +157,7 @@ def Letters(ps: Pieces()) -> Data:
   match ps:
     case Nil{}:
       Unit
-    case Con{Lk.Piece{+k, _, _}, rest}:
+    case Con{H.Piece{+k, _, _}, rest}:
       K.P2({Sd.Byte.to_u32(Sd.Byte.from_u32(k)) == k : U32}, Letters(rest))
 
 def letters.put(p: Lk.Patch, +r: Pieces(), h: Letters(r)) -> Letters(List.append(&2, Lk.Piece, Lk.Patch.pieces(p), r)):
@@ -195,17 +196,17 @@ def le.more(k: Nat, +a: Nat, +b: Nat, h: Yes(Nat.is_le(a, b))) -> Yes(Nat.is_le(
 
 def Piece.bytes(p: Lk.Piece) -> Sp.Bytes():
   match p:
-    case Lk.Piece{_, _, bs}:
+    case H.Piece{_, _, bs}:
       bs
 
-def piece.len.is(+k: U32, +i: U32, +bs: Sp.Bytes(), +r: Sp.Bytes()) -> {Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)) == Nat.add(9n, Nat.add(Len(bs), Len(r))) : Nat}:
+def piece.len.is(+k: U32, +i: U32, +bs: Sp.Bytes(), +r: Sp.Bytes()) -> {Len(Lk.Piece.put(H.Piece{k, i, bs}, r)) == Nat.add(9n, Nat.add(Len(bs), Len(r))) : Nat}:
   Equal.cong(Nat, Nat, n => Nat.add(9n, n), Len(List.append(&2, Word(8n), bs, r)), Nat.add(Len(bs), Len(r)), K.len.app(Word(8n), bs, r))
 
 # how many bytes a piece takes before the bytes r
 def piece.len(p: Lk.Piece, +r: Sp.Bytes()) -> K.P2(Yes(Nat.is_le(Len(Piece.bytes(p)), Len(Lk.Piece.put(p, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(p, r))))):
   match p:
-    case Lk.Piece{+k, +i, +bs}:
-      +e = {Equal.sym(Nat, Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)), Nat.add(9n, Nat.add(Len(bs), Len(r))), piece.len.is(k, i, bs, r)) : {Nat.add(9n, Nat.add(Len(bs), Len(r))) == Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)) : Nat}}
+    case H.Piece{+k, +i, +bs}:
+      +e = {Equal.sym(Nat, Len(Lk.Piece.put(H.Piece{k, i, bs}, r)), Nat.add(9n, Nat.add(Len(bs), Len(r))), piece.len.is(k, i, bs, r)) : {Nat.add(9n, Nat.add(Len(bs), Len(r))) == Len(Lk.Piece.put(H.Piece{k, i, bs}, r)) : Nat}}
       ((%e : Yes(Nat.is_le(Len(bs), _)); le.more(9n, Len(bs), Nat.add(Len(bs), Len(r)), K.le.add(Len(bs), Len(r)))),
        (%e : Yes(Nat.is_le(1n+Len(r), _)); le.more(8n, Len(r), Nat.add(Len(bs), Len(r)), le.more(Len(bs), Len(r), Len(r), K.le.refl(Len(r))))))
 
@@ -214,11 +215,11 @@ def short.all(ps: Pieces(), h: Letters(ps), +f: Yes(N.fits(32n, Len(Lk.Pieces.pu
   match ps:
     case Nil{}:
       Unit{}
-    case Con{Lk.Piece{+k, +i, +bs}, +rest}:
+    case Con{H.Piece{+k, +i, +bs}, +rest}:
       (a, b) = h
       +r = Lk.Pieces.put(rest, Nil{})
-      +l = {piece.len(Lk.Piece{k, i, bs}, r) : K.P2(Yes(Nat.is_le(Len(bs), Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)))))}
-      +z = Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r))
+      +l = {piece.len(H.Piece{k, i, bs}, r) : K.P2(Yes(Nat.is_le(Len(bs), Len(Lk.Piece.put(H.Piece{k, i, bs}, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(H.Piece{k, i, bs}, r)))))}
+      +z = Len(Lk.Piece.put(H.Piece{k, i, bs}, r))
       ((a, N.fits.le(32n, Len(bs), z, K.p2.fst(Yes(Nat.is_le(Len(bs), z)), Yes(Nat.is_le(1n+Len(r), z)), l), f)),
         short.all(rest, b, N.fits.le(32n, Len(r), z, K.le.trans(Len(r), 1n+Len(r), z, K.le.succ(Len(r), Len(r), K.le.refl(Len(r))), K.p2.snd(Yes(Nat.is_le(Len(bs), z)), Yes(Nat.is_le(1n+Len(r), z)), l)), f)))
 

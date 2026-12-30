@@ -6,6 +6,7 @@
 # the same, or what it had (New).
 
 import Base
+import ../../../Session/pieces.bend as H
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Shared/proofs/kit.bend as K
@@ -51,7 +52,7 @@ def When(b: Bool, p: Data) -> Data:
     case False{}: Unit
 
 # a piece with the bytes bs, when b; all such pieces give w
-def one(b: Bool, -k: U32, -i: U32, +bs: Bs(), +d: Bs(), +w: Bs(), h: When(b, {bs == w : Bs()})) -> {Sp.Host.at.if(b, Lk.Piece{k, i, bs}, u => d) == Bool.pick(Bs(), b, w, d) : Bs()}:
+def one(b: Bool, -k: U32, -i: U32, +bs: Bs(), +d: Bs(), +w: Bs(), h: When(b, {bs == w : Bs()})) -> {Sp.Host.at.if(b, H.Piece{k, i, bs}, u => d) == Bool.pick(Bs(), b, w, d) : Bs()}:
   match b:
     case True{}: h
     case False{}: {==}
