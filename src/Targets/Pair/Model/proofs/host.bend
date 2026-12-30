@@ -111,6 +111,13 @@ def Request.is_collect(q: H.Request, k: Nat) -> Bool:
     case _:
       False{}
 
+def Request.is_step(q: H.Request) -> Bool:
+  match q:
+    case H.Request.step{_, _, _}:
+      True{}
+    case _:
+      False{}
+
 # What a request does to the table of the ranges
 # ----------------------------------------------
 
@@ -155,29 +162,29 @@ def Freed(pins: List<&2, H.Pin>, +ps: H.Ports(), +qs: H.Ports()) -> Data:
 def Actors.end(~X: Data, xs: Actors(X), k: Nat) -> Actors(X):
   Tn.Tree.nat.set(~Maybe<&2, H.Actor<X>>, ~None{}, xs, k, None{})
 
-# the actor after the end of its slice
-def Actors.settle(~X: Data, xs: Actors(X), k: Nat, p: H.Pulse<X>) -> Actors(X):
+# the actor after its slice p from the state before
+def Actors.settle(~X: Data, xs: Actors(X), k: Nat, before: X, p: H.Pulse<X>) -> Actors(X):
   match p:
     case H.Pulse.reply{x, _}:
       Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor{x, None{}})
     case H.Pulse.end{_, _}:
-      Actors.end(~X, xs, k)
+      Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor.ended{before})
 
 type Move<-E: Data, -X: Data, -registry: E -> H.Regions(), -change: E -> H.Change -> Maybe<&2, E>, -route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -start: E -> Nat -> Maybe<&2, X>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, -publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, -ask: E -> T.Bytes() -> H.Response<E>, -external: E -> H.Request -> H.Response<E>, -e: E, -ps: H.Ports(), -xs: Actors(X), -q: H.Request, -r: H.Response<H.Host<E, X>>> is Data:
   # nothing, and a wrong answer
   Move.none{a: H.Answer, w: {Answer.is_wrong(a) == True{} : Bool}, er: {r == H.Response{H.Host{e, ps, xs}, a} : H.Response<H.Host<E, X>>}}
-  Move.env{g: E, a: H.Answer, m: Moved<E, X, change, publish, ask, external, e, g>, er: {r == H.Response{H.Host{g, ps, xs}, a} : H.Response<H.Host<E, X>>}}
-  Move.open{k: Nat, x: X, no: {port(ps, k) == None{} : MP()},
+  Move.env{nl: {Request.is_step(q) == False{} : Bool}, g: E, a: H.Answer, m: Moved<E, X, change, publish, ask, external, e, g>, er: {r == H.Response{H.Host{g, ps, xs}, a} : H.Response<H.Host<E, X>>}}
+  Move.open{nl: {Request.is_step(q) == False{} : Bool}, k: Nat, x: X, no: {port(ps, k) == None{} : MP()},
     er: {r == H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n}), Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor{x, None{}})}, H.Answer.ok{}} : H.Response<H.Host<E, X>>}}
-  Move.lost{k: Nat, no: {port(ps, k) == None{} : MP()},
+  Move.lost{nl: {Request.is_step(q) == False{} : Bool}, k: Nat, no: {port(ps, k) == None{} : MP()},
     er: {r == H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n}), xs}, H.Answer.lost{}} : H.Response<H.Host<E, X>>}}
   Move.launch{k: Nat, c: H.Change, i: H.Input, qe: {q == H.Request.step{k, c, i} : H.Request}, e1: E, e2: E, x: X, p: H.Pulse<X>, mapped: Bool, bs: T.Bytes(), pins: List<&2, H.Pin>, qs: H.Ports(),
     m1: Moved<E, X, change, publish, ask, external, e, e1>, m2: Moved<E, X, change, publish, ask, external, e1, e2>,
     idle: {port(ps, k) == Some{H.Port.idle{0n}} : MP()}, cur: {actor(~X, xs, k) == Some{H.Actor{x, None{}}} : Maybe<&2, H.Actor<X>>}, bound: Bound(registry(e1), k, ps, pins, qs),
     ran: {p == drive(e1)(k)(H.Live{k, registry(e1), ps})(mapped)(x)(bs) : H.Pulse<X>}, fine: {Pulse.is_wrong(X, p) == False{} : Bool},
     er: {r == H.Response{H.Host{e2, Tn.Tree.nat.add(~H.Port, qs, k, H.Port.running{pins}), Tn.Tree.nat.add(~H.Actor<X>, xs, k, H.Actor{x, Some{p}})}, H.Answer.ok{}} : H.Response<H.Host<E, X>>}}
-  Move.collect{k: Nat, qe: {q == H.Request.collect{k} : H.Request}, x: X, p: H.Pulse<X>, pins: List<&2, H.Pin>, qs: H.Ports(), g: E, a: H.Answer,
+  Move.collect{nl: {Request.is_step(q) == False{} : Bool}, k: Nat, qe: {q == H.Request.collect{k} : H.Request}, x: X, p: H.Pulse<X>, pins: List<&2, H.Pin>, qs: H.Ports(), g: E, a: H.Answer,
     cur: {actor(~X, xs, k) == Some{H.Actor{x, Some{p}}} : Maybe<&2, H.Actor<X>>}, runs: {port(ps, k) == Some{H.Port.running{pins}} : MP()},
     freed: Freed(pins, Tn.Tree.nat.add(~H.Port, ps, k, H.Port.idle{0n}), qs), by: {publish(e)(k)(qs)(p) == H.Response{g, a} : H.Response<E>},
-    er: {r == H.Response{H.Host{g, qs, Actors.settle(~X, xs, k, p)}, a} : H.Response<H.Host<E, X>>}}
-  Move.stop{k: Nat, idle: {port(ps, k) == Some{H.Port.idle{0n}} : MP()}, er: {r == H.Response{H.Host{e, ps, Actors.end(~X, xs, k)}, H.Answer.ok{}} : H.Response<H.Host<E, X>>}}
+    er: {r == H.Response{H.Host{g, qs, Actors.settle(~X, xs, k, x, p)}, a} : H.Response<H.Host<E, X>>}}
+  Move.stop{nl: {Request.is_step(q) == False{} : Bool}, k: Nat, idle: {port(ps, k) == Some{H.Port.idle{0n}} : MP()}, free: {H.Ports.has(ps, k) == False{} : Bool}, er: {r == H.Response{H.Host{e, ps, Actors.end(~X, xs, k)}, H.Answer.ok{}} : H.Response<H.Host<E, X>>}}

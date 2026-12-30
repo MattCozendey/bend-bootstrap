@@ -345,9 +345,11 @@ def Port.public(p: Maybe<&2, Port>, read: Unit -> Maybe<&2, T.Bytes()>) -> Maybe
     case Some{Port.idle{_}}: read(Unit{})
     case _: None{}
 
-# The immutable program table and actual driver belong to env.
+# The immutable program table and actual driver belong to env. An ended
+# slot keeps the state from before its last slice until it is stopped.
 type Actor<-X: Data> is Data:
   Actor{x: X, pending: Maybe<&2, Pulse<X>>}
+  Actor.ended{x: X}
 
 type Host<-E: Data, -X: Data> is Data:
   Host{env: E, ports: Ports(), actors: Tr.Tree<Maybe<&2, Actor<X>>>}
@@ -362,6 +364,7 @@ def Host.reply(~E: Data, ~X: Data, ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>
 def Actor.read(~X: Data, actor: Actor<X>, read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match actor:
     case Actor{x, _}: read(x)(a)(n)
+    case Actor.ended{x}: read(x)(a)(n)
 
 def Host.public(owner: Maybe<&2, Nat>, ps: Ports(), read: Maybe<&2, Nat> -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
@@ -378,10 +381,29 @@ def Host.start(~E: Data, ~X: Data, h: Host<E, X>, e: E, xs: Tr.Tree<Maybe<&2, Ac
     case Some{ports} None{}: Response{Host{e, ports, xs}, Answer.lost{}}
     case None{} _: Host.bad(~E, ~X, h)
 
-def Host.stop(~E: Data, ~X: Data, h: Host<E, X>, ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat,
+def Pins.has(xs: List<&2, Pin>, +slot: Nat) -> Bool:
+  match xs:
+    case Nil{}: False{}
+    case Con{Pin{owner, _, _, _}, rest}: Nat.is_eq(owner, slot) || Pins.has(rest, slot)
+
+def Port.has(p: Maybe<&2, Port>, slot: Nat) -> Bool:
+  match p:
+    case Some{Port.running{pins}}: Pins.has(pins, slot)
+    case _: False{}
+
+# A pin of a running port names the slot, an always-view included.
+def Ports.has(ps: Ports(), +slot: Nat) -> Bool:
+  match ps:
+    case Tr.Tree.none{}: False{}
+    case Tr.Tree.node{p, l, r}: Port.has(p, slot) || Ports.has(l, slot) || Ports.has(r, slot)
+
+# Only this frees the memory of a slot.
+def Host.stop(~E: Data, ~X: Data, +h: Host<E, X>, +ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat,
   p: Maybe<&2, Port>, e: E) -> Response<Host<E, X>>:
   match p:
-    case Some{Port.idle{0n}}: Response{Host{e, ps, Tn.Tree.nat.set(~Maybe<&2, Actor<X>>, ~None{}, xs, k, None{})}, Answer.ok{}}
+    case Some{Port.idle{0n}}:
+      Bool.pick(Response<Host<E, X>>, Ports.has(ps, k), Host.bad(~E, ~X, h),
+        Response{Host{e, ps, Tn.Tree.nat.set(~Maybe<&2, Actor<X>>, ~None{}, xs, k, None{})}, Answer.ok{}})
     case _: Host.bad(~E, ~X, h)
 
 def Host.read(~X: Data, xs: Tr.Tree<Maybe<&2, Actor<X>>>, read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
@@ -440,8 +462,8 @@ def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<
   match current ps:
     case Some{Actor{_, Some{Pulse.reply{+x, q}}}} Some{+ports}:
       Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}}), publish(ports)(Pulse.reply{x, q}))
-    case Some{Actor{_, Some{Pulse.end{x, o}}}} Some{+ports}:
-      Host.reply(~E, ~X, ports, Tn.Tree.nat.set(~Maybe<&2, Actor<X>>, ~None{}, xs, k, None{}), publish(ports)(Pulse.end{x, o}))
+    case Some{Actor{before, Some{Pulse.end{x, o}}}} Some{+ports}:
+      Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before}), publish(ports)(Pulse.end{x, o}))
     case _ _: Host.bad(~E, ~X, h)
 
 def Host.perform(~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
