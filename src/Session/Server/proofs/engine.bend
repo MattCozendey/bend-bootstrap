@@ -93,7 +93,7 @@ def program.sized(+g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.H
 
 # FACT: the homes of a fresh compile
 def fresh.sized(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> Sz.Reg.sized(La.Fresh.homes(rt, f, ds)):
-  program.sized(La.Fresh.homes(rt, f, ds), La.Walk.table(Bd.Book, La.Fresh.walk(rt, f, ds)), Ob.Obj.homes(La.Start(rt, f, ds), Nil{}), f, ds, La.the_fresh_program(rt, f, ds))
+  program.sized(La.Fresh.homes(rt, f, ds), La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(rt, f, ds)), Ob.Obj.homes(La.Start(rt, f, ds), Nil{}), f, ds, La.the_fresh_program(rt, f, ds))
 
 # rt: an object of the functions rs
 def with.sized(+rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, e: {rt == Ob.Obj.of(rs) : Ob.Obj}) -> Sz.Obj.sized(Lk.Runtime.with(rt, fs)):
@@ -147,15 +147,15 @@ def end.sized(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +rt: Ob.Obj, +r
       plain.sized(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st, rs, plain, ew)
 
 # the plain program of the engine after the operations g, whatever its last program was
-def bare.plain(+n: Op.Seed, +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, h: Sigma<&2, &2, List<&2, Lk.Edit>, es => La.Plain(Op.run(g, n), n, ds, es)>) -> P.All.sized(En.Step.whole(Se.Bare(En.Engine.with(Op.run(g, n), la)))):
+def bare.plain(+n: Op.Seed<Ob.Obj>, +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(Ob.Obj, n) == Ob.Obj.of(rs) : Ob.Obj}, h: Sigma<&2, &2, List<&2, Lk.Edit>, es => La.Plain(Op.run(g, n), n, ds, es)>) -> P.All.sized(En.Step.whole(Se.Bare(En.Engine.with(Op.run(g, n), la)))):
   (+es, p) = h
   (e, q) = p
   (f, eh) = q
-  bare.sized(En.Engine.with(Op.run(g, n), la), Op.Seed.runtime(n), rs, ds, es,
-    Equal.trans(Lk.Step, Se.Bare(En.Engine.with(Op.run(g, n), la)), Se.Bare(Op.run(g, n)), Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(n), 0n, ds), es), Equal.sym(Lk.Step, Se.Bare(Op.run(g, n)), Se.Bare(En.Engine.with(Op.run(g, n), la)), Se.bare.with(Op.run(g, n), la)), Lc.bare.of(Op.run(g, n), Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(n), 0n, ds), es), e)),
+  bare.sized(En.Engine.with(Op.run(g, n), la), Op.Seed.runtime(Ob.Obj, n), rs, ds, es,
+    Equal.trans(Lk.Step, Se.Bare(En.Engine.with(Op.run(g, n), la)), Se.Bare(Op.run(g, n)), Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds), es), Equal.sym(Lk.Step, Se.Bare(Op.run(g, n)), Se.Bare(En.Engine.with(Op.run(g, n), la)), Se.bare.with(Op.run(g, n), la)), Lc.bare.of(Op.run(g, n), Lk.Linked.step(Lk.Linked.empty(), La.Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds), es), e)),
     f, eh, ew)
 
-def ends.sized(c: La.Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, +same: Op.Same(ds, h), e: La.Ends(c, n, h, ds, ts)) -> P.All.sized(Patches.of(En.Compiled.end(c))):
+def ends.sized(c: La.Tried(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(Ob.Obj, n) == Ob.Obj.of(rs) : Ob.Obj}, +same: Op.Same(Ob.Obj, Lk.Linked, ds, h), e: La.Ends(c, n, h, ds, ts)) -> P.All.sized(Patches.of(En.Compiled.end(c))):
   match c:
     case Co.Compiled{+qs, +st, +ok}:
       (+g, x1) = e
@@ -173,12 +173,12 @@ def ends.sized(c: La.Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, 
       (+er, y9) = y8
       (+eh, _) = y9
       %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : P.All.sized(Patches.of(En.Compiled.end(Co.Compiled{qs, _, ok})))
-      end.sized(ok, qs, En.Engine.with(Op.run(g, n), la), Op.Seed.runtime(n), rs, Op.Seed.fuel(n), ds, t, us, eq, fr, r, er, eh, ew, Equal.trans(Ob.Obj, En.Engine.runtime(En.Engine.with(Op.run(g, n), la)), Op.Seed.runtime(n), Ob.Obj.of(rs), Lc.with.run(n, g, la), ew),
+      end.sized(ok, qs, En.Engine.with(Op.run(g, n), la), Op.Seed.runtime(Ob.Obj, n), rs, Op.Seed.fuel(Ob.Obj, n), ds, t, us, eq, fr, r, er, eh, ew, Equal.trans(Ob.Obj, En.Engine.runtime(En.Engine.with(Op.run(g, n), la)), Op.Seed.runtime(Ob.Obj, n), Ob.Obj.of(rs), Lc.with.run(n, g, la), ew),
         bare.plain(n, g, la, ds, rs, ew, La.the_plain_program(n, g, ds, Lc.same.book(ds, g, h, ek, same))))
 
 # FACT: the patches of any compile of the engine after the operations h
-def compile.sized(+n: Op.Seed, +h: Op.Ops(), +ts: Tn.Turns(), +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(n) == Ob.Obj.of(rs) : Ob.Obj}, +kept: La.Kept(n, h, ts)) -> P.All.sized(Patches.of(En.Engine.compile(Op.run(h, n)))):
-  +ds = Op.book(h)
-  +same = {Ls.same.refl(ds) : Op.Same(ds, h)}
+def compile.sized(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ts: Tn.Turns(), +rs: List<&2, Nt.Fun>, +ew: {Op.Seed.runtime(Ob.Obj, n) == Ob.Obj.of(rs) : Ob.Obj}, +kept: La.Kept(n, h, ts)) -> P.All.sized(Patches.of(En.Engine.compile(Op.run(h, n)))):
+  +ds = Op.book(Ob.Obj, Lk.Linked, h)
+  +same = {Ls.same.refl(ds) : Op.Same(Ob.Obj, Lk.Linked, ds, h)}
   %Lc.compile.is(Op.run(h, n)) : P.All.sized(Patches.of(_))
   ends.sized(En.Engine.try(Op.run(h, n)), n, h, ds, ts, rs, ew, same, La.a_compile_is_a_turn(n, h, ds, same, ts, kept))

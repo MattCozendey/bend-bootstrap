@@ -48,10 +48,10 @@ import ../../Targets/Wasm/Build/impl.bend as Bui
 #
 # Each fact is for any runtime. So Bend does not evaluate that of the compiler.
 
-def seed.runtime(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.runtime(Op.Seed{n, rt}) == rt : Ob.Obj}:
+def seed.runtime(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}) == rt : Ob.Obj}:
   {==}
 
-def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Op.Seed{n, rt}) == n : Nat}:
+def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Ob.Obj, Op.Seed{n, rt}) == n : Nat}:
   {==}
 
 # the engine has no defs, and the host has nothing
@@ -65,7 +65,7 @@ def as.list(-a: Se.Bytes(), -b: Se.Bytes(), h: {a == b : Se.Bytes()}) -> {a == b
 def fresh.good(+rt: Ob.Obj, +n: Nat, +xs: Ls.Steps(), +ds: List<&2, Bk.Def>, +same: Sp.Books.same(ds, Sp.Book.steps(xs, Nil{})), +room: Lc.Room(Op.Seed{n, rt})) -> {Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(rt, n), Nil{}})) == Bui.Book.build(rt, n, ds) : Se.Bytes()}:
   %start.module(xs, n, rt) : {_ == Bui.Book.build(rt, n, ds) : Se.Bytes()}
   %seed.runtime(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(_, n, ds) : Se.Bytes()}
-  %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, ds) : Se.Bytes()}
+  %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}), _, ds) : Se.Bytes()}
   Ls.steps.good(xs, Op.Seed{n, rt}, Nil{}, ds, Nil{}, Nil{}, room, same, {==})
 
 def incremental() -> G.Incremental(~Wa.After, ~Wa.Fresh, ~Wa.Same):

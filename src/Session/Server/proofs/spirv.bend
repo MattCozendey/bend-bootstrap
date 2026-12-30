@@ -15,6 +15,7 @@ import ../contract.bend as G
 import ../spirv.bend as Ss
 import ./transcript.bend as T
 import ./finish.bend as F
+import ./drain.bend as D
 
 def Compiled.patches(c: Es.Compiled()) -> List<&2, Ed.Packet>:
   match c:
@@ -36,8 +37,12 @@ def compiled.is(c: Es.Compiled(), +ps: Qu.Queue<Ed.Packet>, +rev: U32) ->
   match c:
     case Ec.Compiled{_, _, _}: {==}
 
-def next() -> F.Next(~Es.Engine(), ~Ed.Packet, ~Sc.Made, ~Ss.Server.step, ~Ed.Packet.room, ~Ed.Packet.put):
-  +st => +rev => +ps => {==}
+def steps(m: Nat, +st: Es.Engine(), +rev: U32, +ps: Qu.Queue<Ed.Packet>) -> F.Steps(~Es.Engine(), ~Ed.Packet, ~Sc.Made, ~Ss.Server.step, ~Ed.Packet.room, ~Ed.Packet.put, m, st, rev, ps):
+  match m:
+    case 0n:
+      Unit{}
+    case 1n+k:
+      ({==}, steps(k, st, rev, D.Cut.rest(Ed.Packet, Sc.Patches.cut(~Ed.Packet, ~Ed.Packet.room, ps, Sc.Reply.room(), Nil{}))))
 
 def same() -> F.Same(~Es.Engine(), ~Ed.Packet, ~Sc.Made, ~Ss.Server.step, ~Ed.Packet.room, ~Ed.Packet.put, ~Engine.patches, ~Engine.after):
   +st => +rev => +ps => compiled.is(Es.Engine.compile(st), ps, rev)
@@ -67,5 +72,5 @@ def replies.is(qs: T.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
 
 # FACT: a compile of a SPIR-V server has a last part
 def Sp.a_module_has_a_last_part():
-  F.finishes(~Es.Engine(), ~Ed.Packet, ~Sc.Made, ~Sc.Made.put, ~Ss.Server.step, ~Ed.Packet.room, ~Ed.Packet.put, ~next(), ~step.on,
-    ~Engine.patches, ~Engine.after, ~same(), ~Open, ~E.Live, ~(+qs => +t => +o => +n => replies.is(qs, t, o, n)))
+  F.finishes(~Es.Engine(), ~Ed.Packet, ~Sc.Made, ~Sc.Made.put, ~Ss.Server.step, ~Ed.Packet.room, ~Ed.Packet.put, ~step.on,
+    ~Engine.patches, ~Engine.after, ~Open, ~E.Live, +m => +st => +rev => +ps => steps(m, st, rev, ps), same(), +qs => +t => +o => +n => replies.is(qs, t, o, n))

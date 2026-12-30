@@ -51,7 +51,7 @@ def with.last(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -pl: Bool) -> {En.
     case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def with.with(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>, -lb: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.with(En.Engine.with(st, la), lb) == En.Engine.with(st, lb) : En.Engine}:
+def with.with(-TR: Data, -O: Data, -L: Data, st: Co.Engine<TR, O, L>, -la: Co.Last<O, L>, -lb: Co.Last<O, L>) -> {Co.Engine.with(TR, O, L, Co.Engine.with(TR, O, L, st, la), lb) == Co.Engine.with(TR, O, L, st, lb) : Co.Engine<TR, O, L>}:
   match st:
     case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}

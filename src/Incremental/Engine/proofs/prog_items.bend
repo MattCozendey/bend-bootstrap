@@ -23,6 +23,7 @@ import ../../../Targets/Wasm/Build/proofs/walk_book.bend as Wb
 import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/parts.bend as Pt
+import ../core.bend as Co
 
 # The program of some items
 # -------------------------
@@ -95,17 +96,17 @@ def get(qs: List<&2, H.Item<Ob.Obj>>, +h: Nt.Home) -> {G.Get(Reg(qs), h) == Wk.S
 # The edits are fair
 # ------------------
 
-def none.hit(hit: Bool, -v: Wk.Seen<Ob.Obj>, -m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: {H.Items.find.if(Ob.Obj, hit, v, u => m) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {hit == False{} : Bool}:
+def none.hit(-O: Data, hit: Bool, -v: Wk.Seen<O>, -m: Maybe<&2, Wk.Seen<O>>, e: {H.Items.find.if(O, hit, v, u => m) == None{} : Maybe<&2, Wk.Seen<O>>}) -> {hit == False{} : Bool}:
   match hit:
     case True{}:
-      S.none.some(Ob.Obj, {True{} == False{} : Bool}, v, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Some{v}, None{}, e))
+      S.none.some(O, {True{} == False{} : Bool}, v, Equal.sym(Maybe<&2, Wk.Seen<O>>, Some{v}, None{}, e))
     case False{}:
       {==}
 
-def none.rest(hit: Bool, -v: Wk.Seen<Ob.Obj>, -m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: {H.Items.find.if(Ob.Obj, hit, v, u => m) == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}) -> {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}:
+def none.rest(-O: Data, hit: Bool, -v: Wk.Seen<O>, -m: Maybe<&2, Wk.Seen<O>>, e: {H.Items.find.if(O, hit, v, u => m) == None{} : Maybe<&2, Wk.Seen<O>>}) -> {m == None{} : Maybe<&2, Wk.Seen<O>>}:
   match hit:
     case True{}:
-      S.none.some(Ob.Obj, {m == None{} : Maybe<&2, Wk.Seen<Ob.Obj>>}, v, Equal.sym(Maybe<&2, Wk.Seen<Ob.Obj>>, Some{v}, None{}, e))
+      S.none.some(O, {m == None{} : Maybe<&2, Wk.Seen<O>>}, v, Equal.sym(Maybe<&2, Wk.Seen<O>>, Some{v}, None{}, e))
     case False{}:
       e
 
@@ -138,8 +139,8 @@ def apart.con(ms: List<&2, H.Item<Ob.Obj>>, +i: Nt.Home, +o: Ob.Obj, +r: List<&2
     case Con{H.Item{+t, +j, +w}, +rest}:
       (x, y) = a
       +g = {Nt.Home.def{t, j} : Nt.Home}
-      (skip.edit(Cmp.is_eq(Lk.Home.cmp(g, i)), Lk.Edit{i, None{}, Some{o}}, E.Edited(Nb.Parts.edits(r), g), home.ne.l(g, i, none.hit(Nt.Home.is_eq(g, i), w, H.Items.find(Ob.Obj, rest, i), n)), x),
-        apart.con(rest, i, o, r, y, none.rest(Nt.Home.is_eq(g, i), w, H.Items.find(Ob.Obj, rest, i), n)))
+      (skip.edit(Cmp.is_eq(Lk.Home.cmp(g, i)), Lk.Edit{i, None{}, Some{o}}, E.Edited(Nb.Parts.edits(r), g), home.ne.l(g, i, none.hit(Ob.Obj, Nt.Home.is_eq(g, i), w, H.Items.find(Ob.Obj, rest, i), n)), x),
+        apart.con(rest, i, o, r, y, none.rest(Ob.Obj, Nt.Home.is_eq(g, i), w, H.Items.find(Ob.Obj, rest, i), n)))
 
 def fair.parts(qs: List<&2, H.Item<Ob.Obj>>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, +r: List<&2, Nb.Part>, ok: S.Items.ok(Ob.Obj, Bui.Obj.homes, qs, ss, obj), a: Apart(qs, r), f: E.Fair(Nb.Parts.edits(r), Nil{})) -> E.Fair(Nb.Parts.edits(Wb.Items.parts(qs, r)), Nil{}):
   match qs:

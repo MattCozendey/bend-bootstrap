@@ -17,6 +17,8 @@ import ../contract.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ./transcript.bend as T
 import ./finish.bend as F
+import ./drain.bend as D
+import ../../../Shared/queue.bend as Qu
 
 def Yes(b: Bool) -> Data: {b == True{} : Bool}
 
@@ -101,8 +103,12 @@ def compiled.is(c: En.Compiled, +ps: P.Pending(), +rev: U32) ->
   match c:
     case En.Compiled{_, _, _}: {==}
 
-def next() -> F.Next(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put):
-  +st => +rev => +ps => {==}
+def steps(m: Nat, +st: En.Engine, +rev: U32, +ps: Qu.Queue<Lk.Patch>) -> F.Steps(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, m, st, rev, ps):
+  match m:
+    case 0n:
+      Unit{}
+    case 1n+k:
+      ({==}, steps(k, st, rev, D.Cut.rest(Lk.Patch, Sc.Patches.cut(~Lk.Patch, ~Lk.Patch.room, ps, Sc.Reply.room(), Nil{}))))
 
 def same() -> F.Same(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, ~Engine.patches, ~Engine.after):
   +st => +rev => +ps => compiled.is(En.Engine.compile(st), ps, rev)
@@ -116,5 +122,5 @@ def replies.is(qs: T.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
 
 # FACT: a compile of a WASM server has a last part
 def finishes() -> G.Client.finishes(~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q))):
-  F.finishes(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Made.put, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, ~next(), ~step.on,
-    ~Engine.patches, ~Engine.after, ~same(), ~Sv.Server.open, ~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q)), ~(+qs => +t => +o => +n => replies.is(qs, t, o, n)))
+  F.finishes(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Made.put, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, ~step.on,
+    ~Engine.patches, ~Engine.after, ~Sv.Server.open, ~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q)), +m => +st => +rev => +ps => steps(m, st, rev, ps), same(), +qs => +t => +o => +n => replies.is(qs, t, o, n))

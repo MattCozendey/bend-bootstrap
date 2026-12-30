@@ -75,20 +75,32 @@ def cut.server(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes()
 
 def Nexts(m: Nat) -> T.List.of(): List.replicate(G.Bytes(), m, G.Next())
 
-def Next(~E: Data, ~P: Data, ~M: Data,
+# each of m times N gives the next part of the queue. The facts about a server are no ~ arguments: the front end puts
+# out the functions in the type of such an argument for an unknown server and for the real one, and these are not equal
+def Steps(~E: Data, ~P: Data, ~M: Data,
+  ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
+  ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(), m: Nat, +st: E, +rev: U32, +ps: Qu.Queue<P>) -> Data:
+  match m:
+    case 0n:
+      Unit
+    case 1n+k:
+      K.P2({step(Sc.Server{st, rev, ps}, Sc.Cmd.next{}) ==
+        Sc.Server.cut(~E, ~P, ~M, ~put, Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{}), st, rev) : Sc.Turn<E, P, M>},
+        Steps(~E, ~P, ~M, ~step, ~size, ~put, k, st, rev, D.Cut.rest(P, Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{}))))
+
+def Drains(~E: Data, ~P: Data, ~M: Data,
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes()) -> Type:
-  @+st: E -> @+rev: U32 -> @+ps: Qu.Queue<P> ->
-  {step(Sc.Server{st, rev, ps}, Sc.Cmd.next{}) ==
-    Sc.Server.cut(~E, ~P, ~M, ~put, Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{}), st, rev) : Sc.Turn<E, P, M>}
+  @+m: Nat -> @+st: E -> @+rev: U32 -> @+ps: Qu.Queue<P> -> Steps(~E, ~P, ~M, ~step, ~size, ~put, m, st, rev, ps)
 
 def next.step(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
-  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
-  +qs: T.List.of(), +m: Nat, +st: E, +rev: U32, +ps: Qu.Queue<P>) ->
+  +qs: T.List.of(), +m: Nat, +st: E, +rev: U32, +ps: Qu.Queue<P>,
+  next: {step(Sc.Server{st, rev, ps}, Sc.Cmd.next{}) ==
+    Sc.Server.cut(~E, ~P, ~M, ~put, Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{}), st, rev) : Sc.Turn<E, P, M>}) ->
   {T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Next(), qs}, 1n+m, Sc.Server{st, rev, ps}) == Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, Sc.Server.cut(~E, ~P, ~M, ~put, Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{}), st, rev)), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, Sc.Server.cut(~E, ~P, ~M, ~put, Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{}), st, rev), qs, m)} : T.List.of()}:
-  %next(st, rev, ps) :
+  %next :
     {T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Next(), qs}, 1n+m, Sc.Server{st, rev, ps}) ==
       Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, _), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, _, qs, m)} : T.List.of()}
   %T.read.next() :
@@ -99,25 +111,25 @@ def next.step(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
 def parts.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
-  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
-  m: Nat, +t: Nat, +st: E, +rev: U32, +ps: Qu.Queue<P>, +l: G.Bytes(), +h: Yes(Nat.is_le(D.Count(P, ps), m)), +z: Yes(Bool.or(Bool.not(D.None.left(P, ps)), G.Reply.is_last(l)))) ->
+  m: Nat, +t: Nat, +st: E, +rev: U32, +ps: Qu.Queue<P>, +l: G.Bytes(), +h: Yes(Nat.is_le(D.Count(P, ps), m)), +z: Yes(Bool.or(Bool.not(D.None.left(P, ps)), G.Reply.is_last(l))),
+  s: Steps(~E, ~P, ~M, ~step, ~size, ~put, m, st, rev, ps)) ->
   Yes(G.Replies.are_done(Con{l, T.Answers(~E, ~P, ~M, ~put_m, ~step, Nexts(m), Nat.add(T.Len(Nexts(m)), t), Sc.Server{st, rev, ps})})):
   match m:
     case 0n:
       D.none.end(P, ps, l, h, z)
     case 1n++k:
+      (now, rest) = s
       +c = Sc.Patches.cut(~P, ~size, ps, Sc.Reply.room(), Nil{})
       +tn = Sc.Server.cut(~E, ~P, ~M, ~put, c, st, rev)
       +n = Nat.add(T.Len(Nexts(k)), t)
-      %Equal.sym(T.List.of(), T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Next(), Nexts(k)}, 1n+n, Sc.Server{st, rev, ps}), Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, tn, Nexts(k), n)}, next.step(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, Nexts(k), n, st, rev, ps)) : Yes(G.Replies.are_done(Con{l, _}))
+      %Equal.sym(T.List.of(), T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Next(), Nexts(k)}, 1n+n, Sc.Server{st, rev, ps}), Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, tn, Nexts(k), n)}, next.step(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, Nexts(k), n, st, rev, ps, now)) : Yes(G.Replies.are_done(Con{l, _}))
       %Equal.sym(T.List.of(), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, tn, Nexts(k), n), T.Answers(~E, ~P, ~M, ~put_m, ~step, Nexts(k), n, Sc.Server{st, rev, D.Cut.rest(P, c)}), cut.server(~E, ~P, ~M, ~put_m, ~step, ~put, c, st, rev, Nexts(k), n)) : Yes(G.Replies.are_done(Con{l, Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), _}}))
-      parts.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, k, t, st, rev, D.Cut.rest(P, c), T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), D.cut.less(~P, ~size, ps, Sc.Reply.room(), k, {==}, h), cut.end(~E, ~P, ~M, ~put_m, ~put, c, st, rev))
+      parts.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, k, t, st, rev, D.Cut.rest(P, c), T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), D.cut.less(~P, ~size, ps, Sc.Reply.room(), k, {==}, h), cut.end(~E, ~P, ~M, ~put_m, ~put, c, st, rev), rest)
 
 def compiled.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
-  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
-  +qs: List<&2, P>, +st: E, +ps: Qu.Queue<P>, +rev: U32, +t: Nat) ->
+  +qs: List<&2, P>, +st: E, +ps: Qu.Queue<P>, +rev: U32, +t: Nat, drains: Drains(~E, ~P, ~M, ~step, ~size, ~put)) ->
   Yes(G.Replies.are_done(Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, Sc.Server.compiled(~E, ~P, ~M, ~size, ~put, qs, st, ps, rev)),
     T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, Sc.Server.compiled(~E, ~P, ~M, ~size, ~put, qs, st, ps, rev),
       Nexts(D.Count(P, Sc.Patches.enqueue(~P, ps, qs))), Nat.add(T.Len(Nexts(D.Count(P, Sc.Patches.enqueue(~P, ps, qs)))), t))})):
@@ -127,14 +139,14 @@ def compiled.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Byte
   +n = Nat.add(T.Len(Nexts(m)), t)
   +tn = Sc.Server.cut(~E, ~P, ~M, ~put, k, st, rev)
   %Equal.sym(T.List.of(), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, tn, Nexts(m), n), T.Answers(~E, ~P, ~M, ~put_m, ~step, Nexts(m), n, Sc.Server{st, rev, D.Cut.rest(P, k)}), cut.server(~E, ~P, ~M, ~put_m, ~step, ~put, k, st, rev, Nexts(m), n)) : Yes(G.Replies.are_done(Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), _}))
-  parts.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, m, t, st, rev, D.Cut.rest(P, k), T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), D.cut.le(~P, ~size, as, Sc.Reply.room(), Nil{}), cut.end(~E, ~P, ~M, ~put_m, ~put, k, st, rev))
+  parts.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, m, t, st, rev, D.Cut.rest(P, k), T.Turn.bytes(~E, ~P, ~M, ~put_m, tn), D.cut.le(~P, ~size, as, Sc.Reply.room(), Nil{}), cut.end(~E, ~P, ~M, ~put_m, ~put, k, st, rev), drains(m, st, rev, D.Cut.rest(P, k)))
 
 def whole.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
-  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
   +qs: List<&2, P>, +st: E, +ps: Qu.Queue<P>, +rev: U32, +t: Nat, +before: E,
-  same: {step(Sc.Server{before, rev, ps}, Sc.Cmd.compile{}) == Sc.Server.compiled(~E, ~P, ~M, ~size, ~put, qs, st, ps, rev) : Sc.Turn<E, P, M>}) ->
+  same: {step(Sc.Server{before, rev, ps}, Sc.Cmd.compile{}) == Sc.Server.compiled(~E, ~P, ~M, ~size, ~put, qs, st, ps, rev) : Sc.Turn<E, P, M>},
+  drains: Drains(~E, ~P, ~M, ~step, ~size, ~put)) ->
   Yes(G.Replies.are_done(T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Compile(), Nexts(D.Count(P, Sc.Patches.enqueue(~P, ps, qs)))},
     Nat.add(T.Len(Con{G.Compile(), Nexts(D.Count(P, Sc.Patches.enqueue(~P, ps, qs)))}), t), Sc.Server{before, rev, ps}))):
   +m = D.Count(P, Sc.Patches.enqueue(~P, ps, qs))
@@ -149,7 +161,7 @@ def whole.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes()
      T.answers.step(~E, ~P, ~M, ~put_m, ~step, G.Compile(), Nexts(m), n, sv))) : Yes(G.Replies.are_done(_))
   %Equal.sym(Sc.Turn<E, P, M>, tn, Sc.Server.compiled(~E, ~P, ~M, ~size, ~put, qs, st, ps, rev), same) :
     Yes(G.Replies.are_done(Con{T.Turn.bytes(~E, ~P, ~M, ~put_m, _), T.Turn.rest(~E, ~P, ~M, ~put_m, ~step, _, Nexts(m), n)}))
-  compiled.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, qs, st, ps, rev, t)
+  compiled.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, qs, st, ps, rev, t, drains)
 
 def ends(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
@@ -176,28 +188,26 @@ def Same(~E: Data, ~P: Data, ~M: Data, ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Tu
 def server.done(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
-  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
   ~patches: E -> List<&2, P>, ~after: E -> E,
-  ~same: Same(~E, ~P, ~M, ~step, ~size, ~put, ~patches, ~after),
-  sv: Sc.Server<E, P>, +t: Nat) ->
+  sv: Sc.Server<E, P>, +t: Nat, drains: Drains(~E, ~P, ~M, ~step, ~size, ~put),
+  same: Same(~E, ~P, ~M, ~step, ~size, ~put, ~patches, ~after)) ->
   Yes(G.Replies.are_done(T.Answers(~E, ~P, ~M, ~put_m, ~step, Con{G.Compile(), Nexts(More(~E, ~P, ~patches, sv))},
     Nat.add(T.Len(Con{G.Compile(), Nexts(More(~E, ~P, ~patches, sv))}), t), sv))):
   match sv:
     case Sc.Server{+st, +rev, +ps}:
-      whole.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, patches(st), after(st), ps, rev, t, st, same(st, rev, ps))
+      whole.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, patches(st), after(st), ps, rev, t, st, same(st, rev, ps), drains)
 
 # FACT: any requests but a halt, then C and so many N, for a server of any target. open: a
 # server; live: its session; gives: that this gives the same replies
 def finishes(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   ~step: Sc.Server<E, P> -> Sc.Cmd -> Sc.Turn<E, P, M>,
   ~size: P -> Nat, ~put: P -> G.Bytes() -> G.Bytes(),
-  ~next: Next(~E, ~P, ~M, ~step, ~size, ~put),
   ~keeps: @sv: Sc.Server<E, P> -> @c: Sc.Cmd -> {G.Cmd.is_halt(c) == False{} : Bool} -> Yes(T.Goes.on(E, P, M, step(sv, c))),
   ~patches: E -> List<&2, P>, ~after: E -> E,
-  ~same: Same(~E, ~P, ~M, ~step, ~size, ~put, ~patches, ~after),
   ~open: Bd.Own -> Nat -> Sc.Server<E, P>,
   ~live: Nat -> Bd.Own -> Nat -> G.Bytes() -> Sc.Live,
-  ~gives: @+qs: T.List.of() -> @+t: Nat -> @+o: Bd.Own -> @+n: Nat ->
+  drains: Drains(~E, ~P, ~M, ~step, ~size, ~put), same: Same(~E, ~P, ~M, ~step, ~size, ~put, ~patches, ~after),
+  gives: @+qs: T.List.of() -> @+t: Nat -> @+o: Bd.Own -> @+n: Nat ->
     {T.Answers(~E, ~P, ~M, ~put_m, ~step, qs, t, open(o, n)) == G.Server.replies(~live, t, o, n, qs) : T.List.of()}) ->
   G.Client.finishes(~live):
   +o => +n => +t => +before => on =>
@@ -207,4 +217,4 @@ def finishes(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> G.Bytes() -> G.Bytes(),
   +qs = G.Requests.whole(before, m)
   (m, (%gives(qs, Nat.add(T.Len(qs), t), o, n) : {G.Replies.are_done(_) == True{} : Bool};
     ends(~E, ~P, ~M, ~put_m, ~step, ~keeps, before, t, sv, on, m,
-      server.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~next, ~patches, ~after, ~same, to, t))))
+      server.done(~E, ~P, ~M, ~put_m, ~step, ~size, ~put, ~patches, ~after, to, t, drains, same))))

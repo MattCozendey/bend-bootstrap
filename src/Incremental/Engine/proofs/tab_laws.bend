@@ -41,19 +41,19 @@ import ../../../Targets/shared/backend.bend as Be
 def La.the_defs(n, h, ds, same, k):
   Fr.def.same(h, n, ds, same, k)
 
-def start.of(+f: Nat, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Fr.Held(f, Op.run(h, n)))) == La.Start(Op.Seed.runtime(n), f, ds) : Ob.Obj}:
-  %Fr.start.same(f, h, n, ds, e) : {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Fr.Held(f, Op.run(h, n)))) == Lk.Runtime.with(Op.Seed.runtime(n), _) : Ob.Obj}
-  %Fr.runtime.ok(h, n) : {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Fr.Held(f, Op.run(h, n)))) == Lk.Runtime.with(_, Bd.Start.funs(Fr.Held(f, Op.run(h, n)))) : Ob.Obj}
+def start.of(+f: Nat, +h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +e: Op.Same(Ob.Obj, Lk.Linked, ds, h)) -> {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, f, Op.run(h, n)))) == La.Start(Op.Seed.runtime(Ob.Obj, n), f, ds) : Ob.Obj}:
+  %Fr.start.same(f, h, n, ds, e) : {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, f, Op.run(h, n)))) == Lk.Runtime.with(Op.Seed.runtime(Ob.Obj, n), _) : Ob.Obj}
+  %Fr.runtime.ok(h, n) : {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, f, Op.run(h, n)))) == Lk.Runtime.with(_, Bd.Start.funs(Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, f, Op.run(h, n)))) : Ob.Obj}
   {==}
 
 def La.the_start(n, h, ds, same):
-  %Equal.sym(Bd.Known, Eg.Engine.known(Op.run(h, n)), Fr.Held(Op.Seed.fuel(n), Op.run(h, n)), Fr.held.ok(h, n)) :
-    {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(_)) == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}
-  start.of(Op.Seed.fuel(n), h, n, ds, same)
+  %Equal.sym(Bd.Known, Eg.Engine.known(Op.run(h, n)), Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, Op.Seed.fuel(Ob.Obj, n), Op.run(h, n)), Fr.held.ok(h, n)) :
+    {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(_)) == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}
+  start.of(Op.Seed.fuel(Ob.Obj, n), h, n, ds, same)
 
 def La.the_plain_start(n, h, ds, same):
-  %Equal.sym(Bd.Known, Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), Fr.Held(0n, Op.run(h, n)), Fr.plain.eta(Eg.Engine.known(Op.run(h, n)))) :
-    {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(_)) == La.Start(Op.Seed.runtime(n), 0n, ds) : Ob.Obj}
+  %Equal.sym(Bd.Known, Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, 0n, Op.run(h, n)), Fr.plain.eta(Eg.Engine.known(Op.run(h, n)))) :
+    {Lk.Runtime.with(Eg.Engine.runtime(Op.run(h, n)), Bd.Start.funs(_)) == La.Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds) : Ob.Obj}
   start.of(0n, h, n, ds, same)
 
 # Objects
@@ -87,38 +87,38 @@ def look.of(x: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +
     case None{}:
       make.of(Hi.Made(st, s, k), s, k, st)
 
-def made.fresh(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h), +s: Nt.Side, +k: List<&2, Word(8n)>) ->
-  {Hi.Made(Op.run(h, n), s, k) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(n), ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
-  %Equal.sym(Bd.Known, Eg.Engine.known(Op.run(h, n)), Fr.Held(Op.Seed.fuel(n), Op.run(h, n)), Fr.held.ok(h, n)) :
-    {Bui.Known.made(Ag.Def.at(Op.run(h, n), k), _, s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(n), ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}
-  Fr.made.same(Op.Seed.fuel(n), s, k, h, n, ds, e)
+def made.fresh(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +e: Op.Same(Ob.Obj, Lk.Linked, ds, h), +s: Nt.Side, +k: List<&2, Word(8n)>) ->
+  {Hi.Made(Op.run(h, n), s, k) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(Ob.Obj, n), ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
+  %Equal.sym(Bd.Known, Eg.Engine.known(Op.run(h, n)), Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, Op.Seed.fuel(Ob.Obj, n), Op.run(h, n)), Fr.held.ok(h, n)) :
+    {Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), _, s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(Op.Seed.fuel(Ob.Obj, n), ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}
+  Fr.made.same(Op.Seed.fuel(Ob.Obj, n), s, k, h, n, ds, e)
 
 def La.an_object(n, h, ds, same, i):
   match i:
     case Nt.Home.def{+s, +k}:
-      Equal.trans(G.Obj(), La.Got.obj(Eg.Engine, Eg.Engine.made(Op.run(h, n), s, k)), Of(Hi.Made(Op.run(h, n), s, k)), La.Object(Op.Seed.fuel(n), ds, Nt.Home.def{s, k}),
-        look.of(Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), s, k, Op.run(h, n), Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), Oj.objects.ok(h, n, k, s)),
-        (%made.fresh(n, h, ds, same, s, k) : {Of(Hi.Made(Op.run(h, n), s, k)) == La.Got.obj(Bd.Book, Wk.Got{_, Op.Fresh.book(Op.Seed.fuel(n), ds)}) : G.Obj()};
-          Equal.sym(G.Obj(), La.Got.obj(Bd.Book, Wk.Got{Hi.Made(Op.run(h, n), s, k), Op.Fresh.book(Op.Seed.fuel(n), ds)}), Of(Hi.Made(Op.run(h, n), s, k)), got.of(Bd.Book, Hi.Made(Op.run(h, n), s, k), Op.Fresh.book(Op.Seed.fuel(n), ds))) :
-            {Of(Hi.Made(Op.run(h, n), s, k)) == La.Object(Op.Seed.fuel(n), ds, Nt.Home.def{s, k}) : G.Obj()}))
+      Equal.trans(G.Obj(), La.Got.obj(Eg.Engine, Eg.Engine.made(Op.run(h, n), s, k)), Of(Hi.Made(Op.run(h, n), s, k)), La.Object(Op.Seed.fuel(Ob.Obj, n), ds, Nt.Home.def{s, k}),
+        look.of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), s), s, k, Op.run(h, n), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), Oj.objects.ok(h, n, k, s)),
+        (%made.fresh(n, h, ds, same, s, k) : {Of(Hi.Made(Op.run(h, n), s, k)) == La.Got.obj(Bd.Book, Wk.Got{_, Op.Fresh.book(Op.Seed.fuel(Ob.Obj, n), ds)}) : G.Obj()};
+          Equal.sym(G.Obj(), La.Got.obj(Bd.Book, Wk.Got{Hi.Made(Op.run(h, n), s, k), Op.Fresh.book(Op.Seed.fuel(Ob.Obj, n), ds)}), Of(Hi.Made(Op.run(h, n), s, k)), got.of(Bd.Book, Hi.Made(Op.run(h, n), s, k), Op.Fresh.book(Op.Seed.fuel(Ob.Obj, n), ds))) :
+            {Of(Hi.Made(Op.run(h, n), s, k)) == La.Object(Op.Seed.fuel(Ob.Obj, n), ds, Nt.Home.def{s, k}) : G.Obj()}))
     case Nt.Home.rt{}:
       {==}
 
-def plain.fresh(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h), +s: Nt.Side, +k: List<&2, Word(8n)>) ->
-  {Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(0n, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
-  %Equal.sym(Bd.Known, Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), Fr.Held(0n, Op.run(h, n)), Fr.plain.eta(Eg.Engine.known(Op.run(h, n)))) :
-    {Bui.Known.made(Ag.Def.at(Op.run(h, n), k), _, s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(0n, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}
+def plain.fresh(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +e: Op.Same(Ob.Obj, Lk.Linked, ds, h), +s: Nt.Side, +k: List<&2, Word(8n)>) ->
+  {Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(0n, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}:
+  %Equal.sym(Bd.Known, Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), Fr.Held(Ob.Obj, Ob.Obj, Lk.Linked, 0n, Op.run(h, n)), Fr.plain.eta(Eg.Engine.known(Op.run(h, n)))) :
+    {Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), _, s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(0n, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}
   Fr.made.same(0n, s, k, h, n, ds, e)
 
 def La.a_plain_object(n, h, ds, same, i):
   match i:
     case Nt.Home.def{+s, +k}:
-      %plain.fresh(n, h, ds, same, s, k) : {La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), La.Bare(Op.run(h, n))}) == La.Got.obj(Bd.Book, Wk.Got{_, Op.Fresh.book(0n, ds)}) : G.Obj()}
-      Equal.trans(G.Obj(), La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), La.Bare(Op.run(h, n))}), Of(Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s)),
-        La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), Op.Fresh.book(0n, ds)}),
-        got.of(Bd.Book, Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), La.Bare(Op.run(h, n))),
-        Equal.sym(G.Obj(), La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), Op.Fresh.book(0n, ds)}), Of(Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s)),
-          got.of(Bd.Book, Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), Op.Fresh.book(0n, ds))))
+      %plain.fresh(n, h, ds, same, s, k) : {La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), La.Bare(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n))}) == La.Got.obj(Bd.Book, Wk.Got{_, Op.Fresh.book(0n, ds)}) : G.Obj()}
+      Equal.trans(G.Obj(), La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), La.Bare(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n))}), Of(Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s)),
+        La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), Op.Fresh.book(0n, ds)}),
+        got.of(Bd.Book, Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), La.Bare(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n))),
+        Equal.sym(G.Obj(), La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), Op.Fresh.book(0n, ds)}), Of(Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s)),
+          got.of(Bd.Book, Bui.Known.made(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), Bd.Known.plain(Eg.Engine.known(Op.run(h, n))), s), Op.Fresh.book(0n, ds))))
     case Nt.Home.rt{}:
       {==}
 
@@ -148,13 +148,13 @@ def obj.defs(o: Ob.Obj) -> All.defs(Ob.Obj.homes(o, Nil{})):
       table.defs(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})),
         table.defs(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), table.defs(ts, Nt.Side.tree{}, Nil{}, Unit{})))
 
-def uses.all(hs: List<&2, Nt.Home>, +h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>, +d: All.defs(hs), +u: Oj.Homed(hs, Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)))) -> Tn.Uses(hs, k, Eg.Engine.users(Op.run(h, n))):
+def uses.all(hs: List<&2, Nt.Home>, +h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +k: List<&2, Word(8n)>, +d: All.defs(hs), +u: Oj.Homed(hs, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)))) -> Tn.Uses(hs, k, Eg.Engine.users(Op.run(h, n))):
   match hs:
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{+s, +j}, +rest}:
-      Tuple{Hi.users.ok(h, n, k, j, K.p2.fst(St.In(Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k))), u)),
-        uses.all(rest, h, n, k, d, K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k))), u))}
+      Tuple{Hi.users.ok(h, n, k, j, K.p2.fst(St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k))), u)),
+        uses.all(rest, h, n, k, d, K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k))), u))}
     case Con{Nt.Home.rt{}, +rest}:
       K.ff(Tn.Uses(Con{Nt.Home.rt{}, rest}, k, Eg.Engine.users(Op.run(h, n))), d)
 
@@ -177,14 +177,14 @@ def homed.of(x: Maybe<&2, Wk.Out<Ob.Obj>>, -m: Maybe<&2, Wk.Out<Ob.Obj>>, +ks: L
 def La.the_users(n, h, i, o, has):
   match i:
     case Nt.Home.def{+s, +k}:
-      uses.all(Ob.Obj.homes(o, Nil{}), h, n, k, obj.defs(o), homed.of(Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), Hi.Made(Op.run(h, n), s, k), Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), Oj.objects.ok(h, n, k, s), o, has))
+      uses.all(Ob.Obj.homes(o, Nil{}), h, n, k, obj.defs(o), homed.of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), s), Hi.Made(Op.run(h, n), s, k), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), Oj.objects.ok(h, n, k, s), o, has))
     case Nt.Home.rt{}:
       no.obj(Tn.Uses(Ob.Obj.homes(o, Nil{}), Nil{}, Eg.Engine.users(Op.run(h, n))), o, has)
 
 # Requests
 # --------
 
-def with.here(e: Co.Entry<Ob.Obj>, s: Nt.Side, -o: Wk.Out<Ob.Obj>, -ks: List<&2, List<&2, Word(8n)>>) -> {Eg.Entry.out(Some{Co.Entry.with(Ob.Obj, e, s, o, ks)}, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}:
+def with.here(-O: Data, e: Co.Entry<O>, s: Nt.Side, -o: Wk.Out<O>, -ks: List<&2, List<&2, Word(8n)>>) -> {Co.Entry.out(O, Some{Co.Entry.with(O, e, s, o, ks)}, s) == Some{o} : Maybe<&2, Wk.Out<O>>}:
   match e s:
     case Co.Entry{_, _, _, _} Nt.Side.call{}:
       {==}
@@ -193,33 +193,33 @@ def with.here(e: Co.Entry<Ob.Obj>, s: Nt.Side, -o: Wk.Out<Ob.Obj>, -ks: List<&2,
     case Co.Entry{_, _, _, _} Nt.Side.tree{}:
       {==}
 
-def kept.out(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Entry.out(Ag.Entry.at(Eg.Engine.keep(o, s, k, st), k), s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}:
-  %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(o, s, k, st), k), Some{Hi.Kept(o, s, k, st)}, Hi.kept.here(o, s, k, st)) : {Eg.Entry.out(_, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}
-  with.here(Maybe.default(&2, Co.Entry<Ob.Obj>, Ag.Entry.at(st, k), Co.Entry.empty(Ob.Obj, Nil{})), s, o, Co.Picked.names(Hi.New(o, k, st)))
+def kept.out(+o: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine) -> {Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, k, st), k), s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}:
+  %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, k, st), k), Some{Hi.Kept(o, s, k, st)}, Hi.kept.here(o, s, k, st)) : {Eg.Entry.out(_, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}
+  with.here(Ob.Obj, Maybe.default(&2, Co.Entry<Ob.Obj>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), Co.Entry.empty(Ob.Obj, Nil{})), s, o, Co.Picked.names(Hi.New(o, k, st)))
 
-def kept.make(m: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, e: {Eg.Entry.out(Ag.Entry.at(st, k), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
-  {Of(Eg.Entry.out(Ag.Entry.at(Op.Got.state(Eg.Engine.make(m, s, k, st)), k), s)) == Of(m) : G.Obj()}:
+def kept.make(m: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, e: {Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
+  {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.Got.state(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.make(m, s, k, st)), k), s)) == Of(m) : G.Obj()}:
   match m:
     case Some{+o}:
-      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Ag.Entry.at(Eg.Engine.keep(o, s, k, st), k), s), Some{o}, kept.out(o, s, k, st)) : {Of(_) == Of(Some{o}) : G.Obj()}
+      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(o, s, k, st), k), s), Some{o}, kept.out(o, s, k, st)) : {Of(_) == Of(Some{o}) : G.Obj()}
       {==}
     case None{}:
-      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Ag.Entry.at(st, k), s), None{}, e) : {Of(_) == None{} : G.Obj()}
+      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), s), None{}, e) : {Of(_) == None{} : G.Obj()}
       {==}
 
-def kept.look(x: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, +e: {Eg.Entry.out(Ag.Entry.at(st, k), s) == x : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
-  {Of(Eg.Entry.out(Ag.Entry.at(Op.Got.state(Eg.Engine.look(x, s, k, st)), k), s)) == La.Got.obj(Eg.Engine, Eg.Engine.look(x, s, k, st)) : G.Obj()}:
+def kept.look(x: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, +e: {Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), s) == x : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
+  {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.Got.state(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.look(x, s, k, st)), k), s)) == La.Got.obj(Eg.Engine, Eg.Engine.look(x, s, k, st)) : G.Obj()}:
   match x:
     case Some{+o}:
-      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Ag.Entry.at(st, k), s), Some{o}, e) : {Of(_) == La.Got.obj(Eg.Engine, Wk.Got{Some{o}, st}) : G.Obj()}
+      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), s), Some{o}, e) : {Of(_) == La.Got.obj(Eg.Engine, Wk.Got{Some{o}, st}) : G.Obj()}
       Equal.sym(G.Obj(), La.Got.obj(Eg.Engine, Wk.Got{Some{o}, st}), Of(Some{o}), got.of(Eg.Engine, Some{o}, st))
     case None{}:
-      Equal.trans(G.Obj(), Of(Eg.Entry.out(Ag.Entry.at(Op.Got.state(Eg.Engine.make(Hi.Made(st, s, k), s, k, st)), k), s)), Of(Hi.Made(st, s, k)), La.Got.obj(Eg.Engine, Eg.Engine.make(Hi.Made(st, s, k), s, k, st)),
+      Equal.trans(G.Obj(), Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.Got.state(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.make(Hi.Made(st, s, k), s, k, st)), k), s)), Of(Hi.Made(st, s, k)), La.Got.obj(Eg.Engine, Eg.Engine.make(Hi.Made(st, s, k), s, k, st)),
         kept.make(Hi.Made(st, s, k), s, k, st, e),
         Equal.sym(G.Obj(), La.Got.obj(Eg.Engine, Eg.Engine.make(Hi.Made(st, s, k), s, k, st)), Of(Hi.Made(st, s, k)), make.of(Hi.Made(st, s, k), s, k, st)))
 
 def La.an_object_is_kept(n, h, s, k):
-  kept.look(Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), s, k, Op.run(h, n), {==})
+  kept.look(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), s), s, k, Op.run(h, n), {==})
 
 # a new object for one side leaves those of the others
 def with.other(s: Nt.Side, r: Nt.Side, e: Maybe<&2, Co.Entry<Ob.Obj>>, -a: Wk.Out<Ob.Obj>, -ks: List<&2, List<&2, Word(8n)>>, -o: Ob.Obj, f: {Eg.Entry.out(e, s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, h: {Of(Eg.Entry.out(e, r)) == Some{o} : G.Obj()}) ->
@@ -246,22 +246,22 @@ def with.other(s: Nt.Side, r: Nt.Side, e: Maybe<&2, Co.Entry<Ob.Obj>>, -a: Wk.Ou
     case Nt.Side.tree{} Nt.Side.tree{} Some{Co.Entry{_, _, _, _}}:
       no.obj({Some{Wk.Out.obj(Ob.Obj, a)} == Some{o} : G.Obj()}, o, (%f : {Of(_) == Some{o} : G.Obj()}; h : {None{} == Some{o} : G.Obj()}))
 
-def stays.keep(b: Bool, +a: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, +r: Nt.Side, +j: List<&2, Word(8n)>, -o: Ob.Obj, +q: {Sd.Name.is_eq(k, j) == b : Bool}, f: {Eg.Entry.out(Ag.Entry.at(st, k), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, h: {Of(Eg.Entry.out(Ag.Entry.at(st, j), r)) == Some{o} : G.Obj()}) ->
-  {Of(Eg.Entry.out(Ag.Entry.at(Eg.Engine.keep(a, s, k, st), j), r)) == Some{o} : G.Obj()}:
+def stays.keep(b: Bool, +a: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, +r: Nt.Side, +j: List<&2, Word(8n)>, -o: Ob.Obj, +q: {Sd.Name.is_eq(k, j) == b : Bool}, f: {Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), s) == None{} : Maybe<&2, Wk.Out<Ob.Obj>>}, h: {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), r)) == Some{o} : G.Obj()}) ->
+  {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(a, s, k, st), j), r)) == Some{o} : G.Obj()}:
   match b:
     case True{}:
-      %Np.name.eq(k, j, q) : {Of(Eg.Entry.out(Ag.Entry.at(Eg.Engine.keep(a, s, k, st), _), r)) == Some{o} : G.Obj()}
-      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(a, s, k, st), k), Some{Hi.Kept(a, s, k, st)}, Hi.kept.here(a, s, k, st)) : {Of(Eg.Entry.out(_, r)) == Some{o} : G.Obj()}
-      with.other(s, r, Ag.Entry.at(st, k), a, Co.Picked.names(Hi.New(a, k, st)), o, f, (%Equal.sym(List<&2, Word(8n)>, k, j, Np.name.eq(k, j, q)) : {Of(Eg.Entry.out(Ag.Entry.at(st, _), r)) == Some{o} : G.Obj()}; h : {Of(Eg.Entry.out(Ag.Entry.at(st, k), r)) == Some{o} : G.Obj()}))
+      %Np.name.eq(k, j, q) : {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(a, s, k, st), _), r)) == Some{o} : G.Obj()}
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(a, s, k, st), k), Some{Hi.Kept(a, s, k, st)}, Hi.kept.here(a, s, k, st)) : {Of(Eg.Entry.out(_, r)) == Some{o} : G.Obj()}
+      with.other(s, r, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), a, Co.Picked.names(Hi.New(a, k, st)), o, f, (%Equal.sym(List<&2, Word(8n)>, k, j, Np.name.eq(k, j, q)) : {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, _), r)) == Some{o} : G.Obj()}; h : {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), r)) == Some{o} : G.Obj()}))
     case False{}:
-      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Eg.Engine.keep(a, s, k, st), j), Ag.Entry.at(st, j), Hi.kept.other(a, s, k, st, j, q)) : {Of(Eg.Entry.out(_, r)) == Some{o} : G.Obj()}
+      %Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Eg.Engine.keep(a, s, k, st), j), Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), Hi.kept.other(a, s, k, st, j, q)) : {Of(Eg.Entry.out(_, r)) == Some{o} : G.Obj()}
       h
 
 def La.an_object_stays(n, h, s, k, i, o, has):
   match i:
     case Nt.Home.def{+r, +j}:
-      +e = {has : {Of(Eg.Entry.out(Ag.Entry.at(Op.run(h, n), j), r)) == Some{o} : G.Obj()}}
-      Hi.made.case(st => {Of(Eg.Entry.out(Ag.Entry.at(st, j), r)) == Some{o} : G.Obj()}, s, k, Op.run(h, n), e, +a => _ => f => stays.keep(Sd.Name.is_eq(k, j), a, s, k, Op.run(h, n), r, j, o, {==}, f, e))
+      +e = {has : {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), j), r)) == Some{o} : G.Obj()}}
+      Hi.made.case(st => {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, j), r)) == Some{o} : G.Obj()}, s, k, Op.run(h, n), e, +a => _ => f => stays.keep(Sd.Name.is_eq(k, j), a, s, k, Op.run(h, n), r, j, o, {==}, f, e))
     case Nt.Home.rt{}:
       has
 
@@ -294,22 +294,22 @@ def adds.no(js: List<&2, List<&2, Word(8n)>>, +s: Co.Picked, +k: List<&2, Word(8
           K.p2.fst(St.Out(rest, k), {Co.Picked.has(Co.Picked.add(j, s), k) == False{} : Bool}, r) : St.Out(Con{j, rest}, k)),
         K.p2.snd({Sd.Name.is_eq(j, k) == False{} : Bool}, {Co.Picked.has(s, k) == False{} : Bool}, t)}
 
-def changed.no(js: List<&2, List<&2, Word(8n)>>, la: Co.Last<Ob.Obj, Lk.Linked>, +k: List<&2, Word(8n)>, q: {Co.Picked.has(Eg.Last.changes(Eg.Last.changed(js, la)), k) == False{} : Bool}) -> K.P2(St.Out(js, k), {Co.Picked.has(Eg.Last.changes(la), k) == False{} : Bool}):
+def changed.no(-O: Data, -L: Data, js: List<&2, List<&2, Word(8n)>>, la: Co.Last<O, L>, +k: List<&2, Word(8n)>, q: {Co.Picked.has(Co.Last.changes(O, L, Co.Last.changed(O, L, js, la)), k) == False{} : Bool}) -> K.P2(St.Out(js, k), {Co.Picked.has(Co.Last.changes(O, L, la), k) == False{} : Bool}):
   match la:
     case Co.Last{_, _, _, _, _, +ch}:
       adds.no(js, ch, k, q)
 
 # a def that is not marked is not done again, and its objects are not dropped
-def quiet.of(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, q: {Co.Picked.has(Eg.Last.changes(Eg.Engine.last(Mv.Move.run(m, st))), k) == False{} : Bool}) -> K.P2(St.Out(Ag.Marked(m, st), k), St.Out(Ag.Again(m, st), k)):
-  +r = changed.no(Ag.Marked(m, st), Eg.Last.changed(Ag.Again(m, st), Eg.Engine.last(st)), k, q)
-  Tuple{K.p2.fst(St.Out(Ag.Marked(m, st), k), {Co.Picked.has(Eg.Last.changes(Eg.Last.changed(Ag.Again(m, st), Eg.Engine.last(st))), k) == False{} : Bool}, r),
-    K.p2.fst(St.Out(Ag.Again(m, st), k), {Co.Picked.has(Eg.Last.changes(Eg.Engine.last(st)), k) == False{} : Bool},
-      changed.no(Ag.Again(m, st), Eg.Engine.last(st), k, K.p2.snd(St.Out(Ag.Marked(m, st), k), {Co.Picked.has(Eg.Last.changes(Eg.Last.changed(Ag.Again(m, st), Eg.Engine.last(st))), k) == False{} : Bool}, r)))}
+def quiet.of(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, q: {Co.Picked.has(Eg.Last.changes(Eg.Engine.last(Mv.Move.run(m, st))), k) == False{} : Bool}) -> K.P2(St.Out(Ag.Marked(m, st), k), St.Out(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), k)):
+  +r = changed.no(Ob.Obj, Lk.Linked, Ag.Marked(m, st), Eg.Last.changed(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Engine.last(st)), k, q)
+  Tuple{K.p2.fst(St.Out(Ag.Marked(m, st), k), {Co.Picked.has(Eg.Last.changes(Eg.Last.changed(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Engine.last(st))), k) == False{} : Bool}, r),
+    K.p2.fst(St.Out(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), k), {Co.Picked.has(Eg.Last.changes(Eg.Engine.last(st)), k) == False{} : Bool},
+      changed.no(Ob.Obj, Lk.Linked, Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Engine.last(st), k, K.p2.snd(St.Out(Ag.Marked(m, st), k), {Co.Picked.has(Eg.Last.changes(Eg.Last.changed(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), Eg.Engine.last(st))), k) == False{} : Bool}, r)))}
 
 # so its entry is the same
-def entry.same(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +d: St.Out(Ag.Marked(m, st), k), +a: St.Out(Ag.Again(m, st), k)) -> {Ag.Entry.at(Mv.Move.run(m, st), k) == Ag.Entry.at(st, k) : Maybe<&2, Co.Entry<Ob.Obj>>}:
-  Equal.trans(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Mv.Move.run(m, st), k), Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st))), Ag.Entry.at(st, k), Hi.entry.stays(m, st, k, a),
-    En.drop.out(Ag.Dropped(m, st), Eg.Engine.entries(st), k, Pk.dropped.out(Eg.Engine.is_wide(st), Ag.Marked(m, st), Co.Ifaces.changed(Ag.Redone(m, st)), Eg.Engine.entries(st), k, d)))
+def entry.same(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +d: St.Out(Ag.Marked(m, st), k), +a: St.Out(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, st), k)) -> {Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k) == Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k) : Maybe<&2, Co.Entry<Ob.Obj>>}:
+  Equal.trans(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, st), k), Nm.Trie.get(Co.Entry<Ob.Obj>, k, Eg.Entries.drop(Ag.Dropped(m, st), Eg.Engine.entries(st))), Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, st, k), Hi.entry.stays(m, st, k, a),
+    En.drop.out(Ob.Obj, Ag.Dropped(m, st), Eg.Engine.entries(st), k, Pk.dropped.out(Ob.Obj, Eg.Engine.is_wide(st), Ag.Marked(m, st), Co.Ifaces.changed(Ag.Redone(m, st)), Eg.Engine.entries(st), k, d)))
 
 # a name without a def has no Iface, and only such a one
 def iface.none(d: Maybe<&2, Bk.Def>, +fd: Bool, +f: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, e: {Co.Iface.of(~Tune.limits(), d, fd, f, t) == None{} : Maybe<&2, Bd.Iface>}) -> {Bool.not(Maybe.is_some(&2, Bk.Def, d)) == True{} : Bool}:
@@ -328,17 +328,17 @@ def none.iface(d: Maybe<&2, Bk.Def>, -fd: Bool, -f: Nm.Trie<Nv.Sig>, -t: Nm.Trie
 
 # a name that k uses, and that had no def, has none when the objects of k stay: a def that
 # comes changes the Iface of its name
-def free.stays(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: St.Out(Ag.Marked(m, Op.run(h, n)), k), +u: St.In(Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), j),
-  e: {Bool.not(Maybe.is_some(&2, Bk.Def, Ag.Def.at(Op.run(h, n), j))) == True{} : Bool}) -> {Bool.not(Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, j, Mv.Move.defs(m, Op.run(h, n))))) == True{} : Bool}:
-  iface.none(Nm.Trie.get(Bk.Def, j, Mv.Move.defs(m, Op.run(h, n))), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)),
+def free.stays(+h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +m: Mv.Move, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +d: St.Out(Ag.Marked(m, Op.run(h, n)), k), +u: St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j),
+  e: {Bool.not(Maybe.is_some(&2, Bk.Def, Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), j))) == True{} : Bool}) -> {Bool.not(Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, j, Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))))) == True{} : Bool}:
+  iface.none(Nm.Trie.get(Bk.Def, j, Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))), Ag.Fd(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Mv.Move.sigs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)),
     (%Oj.ifs.ok(Con{Op.Op.move{m}, h}, n, j) : {_ == None{} : Maybe<&2, Bd.Iface>};
-      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Co.Ifaces.trie(Ag.Redone(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), None{},
-        If.redo.changed(~Tune.limits(), Ag.Again(m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)), Ag.Fd(m, Op.run(h, n)), Ag.Same(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Co.Diff.sigs(Ag.Found(m, Op.run(h, n))), Co.Ifaces{Ag.Ifs(Op.run(h, n)), Nil{}}, j,
+      Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Co.Ifaces.trie(Ag.Redone(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n))), None{},
+        If.redo.changed(~Tune.limits(), Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Ag.Fd(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Ag.Same(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Mv.Move.sigs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Co.Diff.sigs(Ag.Found(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))), Co.Ifaces{Ag.Ifs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n)), Nil{}}, j,
           Ag.not.in(Co.Names.has(Co.Ifaces.changed(Ag.Redone(m, Op.run(h, n))), j), Co.Names.has(Ag.Marked(m, Op.run(h, n)), k),
             x => Us.all.here(Co.Ifaces.changed(Ag.Redone(m, Op.run(h, n))), Eg.Engine.users(Op.run(h, n)), Co.Picked.empty(), j, k, St.good.empty(), x, Hi.users.ok(h, n, k, j, u)), d)),
-        Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), None{}, Oj.ifs.ok(h, n, j),
-          none.iface(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), e))) :
-      {Co.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, j, Mv.Move.defs(m, Op.run(h, n))), Ag.Fd(m, Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))) == None{} : Maybe<&2, Bd.Iface>}))
+        Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), None{}, Oj.ifs.ok(h, n, j),
+          none.iface(Ag.Def.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), e))) :
+      {Co.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, j, Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))), Ag.Fd(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Mv.Move.sigs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))) == None{} : Maybe<&2, Bd.Iface>}))
 
 def unless.not(b: Bool, -P: Data, p: {b == True{} : Bool} -> P) -> La.Unless(Bool.not(b), P):
   match b:
@@ -347,26 +347,26 @@ def unless.not(b: Bool, -P: Data, p: {b == True{} : Bool} -> P) -> La.Unless(Boo
     case False{}:
       Unit{}
 
-def free.all(hs: List<&2, Nt.Home>, +h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +d: St.Out(Ag.Marked(m, Op.run(h, n)), k), +u: Oj.Homed(hs, Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)))) -> La.Free(hs, Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n))):
+def free.all(hs: List<&2, Nt.Home>, +h: Op.Ops(Ob.Obj, Lk.Linked), +n: Op.Seed<Ob.Obj>, +m: Mv.Move, +k: List<&2, Word(8n)>, +d: St.Out(Ag.Marked(m, Op.run(h, n)), k), +u: Oj.Homed(hs, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)))) -> La.Free(hs, Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))):
   match hs:
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{+s, +j}, +rest}:
-      Tuple{unless.not(Be.Home.is_free(Nt.Home.def{s, j}, Eg.Engine.defs(Op.run(h, n))), {Be.Home.is_free(Nt.Home.def{s, j}, Mv.Move.defs(m, Op.run(h, n))) == True{} : Bool},
-          e => free.stays(h, n, m, k, j, d, K.p2.fst(St.In(Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k))), u), e)),
-        free.all(rest, h, n, m, k, d, K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k))), u))}
+      Tuple{unless.not(Be.Home.is_free(Nt.Home.def{s, j}, Eg.Engine.defs(Op.run(h, n))), {Be.Home.is_free(Nt.Home.def{s, j}, Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n))) == True{} : Bool},
+          e => free.stays(h, n, m, k, j, d, K.p2.fst(St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k))), u), e)),
+        free.all(rest, h, n, m, k, d, K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), j), Oj.Homed(rest, Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k))), u))}
     case Con{Nt.Home.rt{}, +rest}:
       Tuple{{==}, free.all(rest, h, n, m, k, d, u)}
 
-def quiet.stays(+n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Ob.Obj, +has: {Of(Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s)) == Some{o} : G.Obj()}, +d: St.Out(Ag.Marked(m, Op.run(h, n)), k), +a: St.Out(Ag.Again(m, Op.run(h, n)), k)) ->
-  K.P2({Of(Eg.Entry.out(Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), s)) == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)))):
-  Tuple{(%Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Op.run(h, n), k), entry.same(m, Op.run(h, n), k, d, a)) : {Of(Eg.Entry.out(_, s)) == Some{o} : G.Obj()}; has : {Of(Eg.Entry.out(Ag.Entry.at(Mv.Move.run(m, Op.run(h, n)), k), s)) == Some{o} : G.Obj()}),
-    free.all(Ob.Obj.homes(o, Nil{}), h, n, m, k, d, homed.of(Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s), Hi.Made(Op.run(h, n), s, k), Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)), Oj.objects.ok(h, n, k, s), o, has))}
+def quiet.stays(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m: Mv.Move, +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Ob.Obj, +has: {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), s)) == Some{o} : G.Obj()}, +d: St.Out(Ag.Marked(m, Op.run(h, n)), k), +a: St.Out(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), k)) ->
+  K.P2({Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, Op.run(h, n)), k), s)) == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)))):
+  Tuple{(%Equal.sym(Maybe<&2, Co.Entry<Ob.Obj>>, Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, Op.run(h, n)), k), Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), entry.same(m, Op.run(h, n), k, d, a)) : {Of(Eg.Entry.out(_, s)) == Some{o} : G.Obj()}; has : {Of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Mv.Move.run(m, Op.run(h, n)), k), s)) == Some{o} : G.Obj()}),
+    free.all(Ob.Obj.homes(o, Nil{}), h, n, m, k, d, homed.of(Eg.Entry.out(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k), s), Hi.Made(Op.run(h, n), s, k), Eg.Entry.names(Ag.Entry.at(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n), k)), Oj.objects.ok(h, n, k, s), o, has))}
 
 def La.a_quiet_def_stays(n, h, m, i, o, has, quiet):
   match i:
     case Nt.Home.def{+s, +k}:
       +r = quiet.of(m, Op.run(h, n), k, quiet)
-      quiet.stays(n, h, m, s, k, o, has, K.p2.fst(St.Out(Ag.Marked(m, Op.run(h, n)), k), St.Out(Ag.Again(m, Op.run(h, n)), k), r), K.p2.snd(St.Out(Ag.Marked(m, Op.run(h, n)), k), St.Out(Ag.Again(m, Op.run(h, n)), k), r))
+      quiet.stays(n, h, m, s, k, o, has, K.p2.fst(St.Out(Ag.Marked(m, Op.run(h, n)), k), St.Out(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), k), r), K.p2.snd(St.Out(Ag.Marked(m, Op.run(h, n)), k), St.Out(Ag.Again(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)), k), r))
     case Nt.Home.rt{}:
-      no.obj(K.P2({None{} == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(m, Op.run(h, n)))), o, has)
+      no.obj(K.P2({None{} == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), Eg.Engine.defs(Op.run(h, n)), Mv.Move.defs(Ob.Obj, Ob.Obj, Lk.Linked, m, Op.run(h, n)))), o, has)

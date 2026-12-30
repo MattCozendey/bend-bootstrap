@@ -160,13 +160,13 @@ def Kept.in(ts: Tn.Turns(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine) -> 
       K.P2({En.Last.linked(la) == Tn.Turns.linked(Con{t, rest}) : Lk.Linked}, K.P2(Tn.Right(Con{t, rest}), K.P2(Tn.Odd(Tn.Turns.homes(Con{t, rest}), En.Last.odd(la)),
         K.P2({En.Last.start(la) == Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}) : List<&2, Nt.Home>}, K.P2(St.Good(En.Last.changes(la)), K.P2(Table(En.Last.homes(la), Tn.Turns.homes(Con{t, rest})), Stay(Tn.Turns.homes(Con{t, rest}), la, st)))))))
 
-def Kept(+n: Op.Seed, +h: Op.Ops(), +ts: Tn.Turns()) -> Data:
+def Kept(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ts: Tn.Turns()) -> Data:
   Kept.in(ts, En.Engine.last(Op.run(h, n)), Op.run(h, n))
 
 # LAW: a load or an edit keeps the turns
 law a_move_keeps_the_turns:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +m: Mv.Move
   for +ts: Tn.Turns()
   for kept: Kept(n, h, ts)
@@ -190,8 +190,8 @@ def Had(g: G.Reg(), +st: En.Engine) -> Data:
 
 # the operations g are h and requests for objects, and the engine has the objects of the program
 # of the book ds then, also when this program is too large
-def Asked(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops()) -> Data:
-  K.P2(Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(as, h) : Op.Ops()}>, Had(Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(g, n)))
+def Asked(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +g: Op.Ops(Ob.Obj, Lk.Linked)) -> Data:
+  K.P2(Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(Ob.Obj, Lk.Linked, as, h) : Op.Ops(Ob.Obj, Lk.Linked)}>, Had(Fresh.homes(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds), Op.run(g, n)))
 
 # How a compile goes on
 # ---------------------
@@ -222,39 +222,39 @@ def Compiled.start(k: Nat, +st: En.Engine, +rt: Ob.Obj, +ss: List<&2, Nt.Home>) 
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
-def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
-  K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
+def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(Ob.Obj, Lk.Linked), +la: Co.Last<Ob.Obj, Lk.Linked>, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
+  K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(Ob.Obj, Lk.Linked, g) == Op.book(Ob.Obj, Lk.Linked, h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
     K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us),
-      K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
+      K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg()},
         K.P2(Asked(n, h, ds, g), Unless(Bool.not(ok), Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
 
-def Ends(c: Tried(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
+def Ends(c: Tried(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
   match c:
     case Co.Compiled{+qs, +st, +ok}:
-      Sigma<&2, &2, Op.Ops(), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
+      Sigma<&2, &2, Op.Ops(Ob.Obj, Lk.Linked), g => Sigma<&2, &2, Co.Last<Ob.Obj, Lk.Linked>, la => Sigma<&2, &2, Tn.Turn, t => Sigma<&2, &2, Tn.Turns(), us => Turned(qs, st, ok, n, h, ds, ts, g, la, t, us)>>>>
 
 # LAW: a compile is one turn more, or the first one of a program from nothing. The program
 # has the homes that a fresh compile of the book has
 law a_compile_is_a_turn:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   for +ts: Tn.Turns()
   for kept: Kept(n, h, ts)
   Ends(En.Engine.try(Op.run(h, n)), n, h, ds, ts)
 
 # the program of the engine st without the optimizer is this step from nothing
-def Plain(+st: En.Engine, +n: Op.Seed, +ds: List<&2, Bk.Def>, +es: List<&2, Lk.Edit>) -> Data:
-  K.P2({Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))) == Lk.Linked.step(Lk.Linked.empty(), Start(Op.Seed.runtime(n), 0n, ds), es) : Lk.Step},
-    K.P2(E.Fair(es, Nil{}), {G.Reg.edits(es, Nil{}) == Fresh.homes(Op.Seed.runtime(n), 0n, ds) : G.Reg()}))
+def Plain(+st: En.Engine, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +es: List<&2, Lk.Edit>) -> Data:
+  K.P2({Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))) == Lk.Linked.step(Lk.Linked.empty(), Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds), es) : Lk.Step},
+    K.P2(E.Fair(es, Nil{}), {G.Reg.edits(es, Nil{}) == Fresh.homes(Op.Seed.runtime(Ob.Obj, n), 0n, ds) : G.Reg()}))
 
 # LAW: without the optimizer an engine makes the program of a fresh compile too
 law the_plain_program:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   Sigma<&2, &2, List<&2, Lk.Edit>, es => Plain(Op.run(h, n), n, ds, es)>
 
 # LAW: a fresh compile has each home once
@@ -269,55 +269,55 @@ law a_fresh_program_is_new:
 
 # LAW: after any operations the engine has the defs of its book
 law the_defs:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   for +k: List<&2, Word(8n)>
   {Nm.Trie.get(Bk.Def, k, En.Engine.defs(Op.run(h, n))) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) : Maybe<&2, Bk.Def>}
 
 # LAW: the runtime with the functions that start the book
 law the_start:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
-  {Lk.Runtime.with(En.Engine.runtime(Op.run(h, n)), Bd.Start.funs(En.Engine.known(Op.run(h, n)))) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
+  {Lk.Runtime.with(En.Engine.runtime(Op.run(h, n)), Bd.Start.funs(En.Engine.known(Op.run(h, n)))) == Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}
 
 # LAW: the same without the optimizer
 law the_plain_start:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
-  {Lk.Runtime.with(En.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Bd.Known.plain(En.Engine.known(Op.run(h, n))))) == Start(Op.Seed.runtime(n), 0n, ds) : Ob.Obj}
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
+  {Lk.Runtime.with(En.Engine.runtime(Op.run(h, n)), Bd.Start.funs(Bd.Known.plain(En.Engine.known(Op.run(h, n))))) == Start(Op.Seed.runtime(Ob.Obj, n), 0n, ds) : Ob.Obj}
 
 # LAW: the object that the engine gives for a home is the one of a fresh compile
 law an_object:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   for +i: Nt.Home
-  {Got.obj(En.Engine, En.Engine.get(Op.run(h, n), i)) == Object(Op.Seed.fuel(n), ds, i) : G.Obj()}
+  {Got.obj(En.Engine, En.Engine.get(Op.run(h, n), i)) == Object(Op.Seed.fuel(Ob.Obj, n), ds, i) : G.Obj()}
 
 # what the engine compiles without the optimizer
-def Bare(+st: En.Engine) -> Bd.Book:
-  Bd.Book{En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))}
+def Bare(-R: Data, -O: Data, -L: Data, +st: Co.Engine<R, O, L>) -> Bd.Book:
+  Bd.Book{Co.Engine.defs(R, O, L, st), Bd.Known.plain(Co.Engine.known(R, O, L, st))}
 
 # LAW: the same without the optimizer
 law a_plain_object:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   for +i: Nt.Home
-  {Got.obj(Bd.Book, Bui.Book.get(Bare(Op.run(h, n)), i)) == Object(0n, ds, i) : G.Obj()}
+  {Got.obj(Bd.Book, Bui.Book.get(Bare(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(h, n)), i)) == Object(0n, ds, i) : G.Obj()}
 
 # LAW: a def is among the users of each def that one of its objects names
 law the_users:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +i: Nt.Home
   for +o: Ob.Obj
   for has: {En.Engine.object(i, Op.run(h, n)) == Some{o} : G.Obj()}
@@ -325,16 +325,16 @@ law the_users:
 
 # LAW: the engine keeps the object that it was asked for
 law an_object_is_kept:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +s: Nt.Side
   for +k: List<&2, Word(8n)>
   {En.Engine.object(Nt.Home.def{s, k}, Op.run(Con{Op.Op.made{s, k}, h}, n)) == Got.obj(En.Engine, En.Engine.get(Op.run(h, n), Nt.Home.def{s, k})) : G.Obj()}
 
 # LAW: and those that it had
 law an_object_stays:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +s: Nt.Side
   for +k: List<&2, Word(8n)>
   for +i: Nt.Home
@@ -353,8 +353,8 @@ def Free(js: List<&2, Nt.Home>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Bk.Def>) -> D
 # LAW: a load or an edit marks each def whose objects go, and each one that names a home that
 # had no def and has one now
 law a_quiet_def_stays:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +m: Mv.Move
   for +i: Nt.Home
   for +o: Ob.Obj
@@ -400,12 +400,12 @@ law one_program:
   for two: Program(e, u, ss, f, ds)
   {g == e : G.Reg()}
 
-def Walk.table(-S: Data, w: Wk.Walk<S, Ob.Obj>) -> Hm.Homes<Wk.Seen<Ob.Obj>>:
+def Walk.table(-O: Data, -S: Data, w: Wk.Walk<S, O>) -> Hm.Homes<Wk.Seen<O>>:
   match w:
     case Wk.Walk{_, hs, _, _, _}:
       hs
 
-def Walk.state(-S: Data, w: Wk.Walk<S, Ob.Obj>) -> S:
+def Walk.state(-O: Data, -S: Data, w: Wk.Walk<S, O>) -> S:
   match w:
     case Wk.Walk{_, _, _, _, st}:
       st
@@ -419,36 +419,36 @@ law the_fresh_program:
   for +rt: Ob.Obj
   for +f: Nat
   for +ds: List<&2, Bk.Def>
-  Program(Fresh.homes(rt, f, ds), Walk.table(Bd.Book, Fresh.walk(rt, f, ds)), Ob.Obj.homes(Start(rt, f, ds), Nil{}), f, ds)
+  Program(Fresh.homes(rt, f, ds), Walk.table(Ob.Obj, Bd.Book, Fresh.walk(rt, f, ds)), Ob.Obj.homes(Start(rt, f, ds), Nil{}), f, ds)
 
 # the walk of the engine after the operations h
-def Engine.walk(+n: Op.Seed, +h: Op.Ops(), +ss: List<&2, Nt.Home>) -> Wk.Walk<En.Engine, Ob.Obj>:
+def Engine.walk(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ss: List<&2, Nt.Home>) -> Wk.Walk<En.Engine, Ob.Obj>:
   Wk.Program.walk(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), En.Engine.defs(Op.run(h, n)), ss, Op.run(h, n))
 
-def Walked(+w: Wk.Walk<En.Engine, Ob.Obj>, +as: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> Data:
+def Walked(+w: Wk.Walk<En.Engine, Ob.Obj>, +as: List<&2, Nt.Home>, +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> Data:
   +g = G.Reg.edits(Walk.edits(En.Engine, w), Nil{})
-  +st = Op.run(Op.asks(as, h), n)
-  K.P2({Walk.state(En.Engine, w) == st : En.Engine}, K.P2(E.Fair(Walk.edits(En.Engine, w), Nil{}), K.P2(Program(g, Walk.table(En.Engine, w), ss, Op.Seed.fuel(n), ds), Had(g, st))))
+  +st = Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n)
+  K.P2({Walk.state(Ob.Obj, En.Engine, w) == st : En.Engine}, K.P2(E.Fair(Walk.edits(En.Engine, w), Nil{}), K.P2(Program(g, Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds), Had(g, st))))
 
 # LAW: an engine that starts from nothing finds it too, and only asks for objects
 law the_walked_program:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   for +ss: List<&2, Nt.Home>
   Sigma<&2, &2, List<&2, Nt.Home>, as => Walked(Engine.walk(n, h, ss), as, n, h, ds, ss)>
 
 # LAW: the search of the engine only asks for objects
 law the_search_only_asks:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ss: List<&2, Nt.Home>
-  Sigma<&2, &2, List<&2, Nt.Home>, as => {Walk.state(En.Engine, En.Engine.reach(Op.run(h, n), ss)) == Op.run(Op.asks(as, h), n) : En.Engine}>
+  Sigma<&2, &2, List<&2, Nt.Home>, as => {Walk.state(Ob.Obj, En.Engine, En.Engine.reach(Op.run(h, n), ss)) == Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n) : En.Engine}>
 
 # the homes that the search looked at (js) and those of the defs that changed since la
-def Looked(+la: Co.Last<Ob.Obj, Lk.Linked>, +js: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
-  Hm.Homes.once(Be.Names.homes(Co.Picked.names(En.Last.changes(la)), js), Hm.Homes.none(Unit))
+def Looked(-O: Data, -L: Data, +la: Co.Last<O, L>, +js: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  Hm.Homes.once(Be.Names.homes(Co.Picked.names(Co.Last.changes(O, L, la)), js), Hm.Homes.none(Unit))
 
 # hs is the program of the book ds after la, whose turns were ts. us: the homes that were
 # looked at; st: the engine now
@@ -459,10 +459,10 @@ def Tested(+us: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2,
 
 # LAW: whatever the search proposes (js, ps), it is the program when it passes the test
 law a_tested_program:
-  for +n: Op.Seed
-  for +h: Op.Ops()
+  for +n: Op.Seed<Ob.Obj>
+  for +h: Op.Ops(Ob.Obj, Lk.Linked)
   for +ds: List<&2, Bk.Def>
-  for same: Op.Same(ds, h)
+  for same: Op.Same(Ob.Obj, Lk.Linked, ds, h)
   for +t: Tn.Turn
   for +ts: Tn.Turns()
   for kept: Kept(n, h, Con{t, ts})
@@ -470,13 +470,13 @@ law a_tested_program:
   for +js: List<&2, Nt.Home>
   for +ps: Hm.Homes<Wk.Seen<Ob.Obj>>
   for +ss: List<&2, Nt.Home>
-  for fine: {En.Homes.are_program(Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))),
-    En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), ss, Op.run(Op.asks(as, h), n)) == True{} : Bool}
+  for fine: {En.Homes.are_program(Looked(Ob.Obj, Lk.Linked, En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(Ob.Obj, Lk.Linked, En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))),
+    En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), ss, Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n)) == True{} : Bool}
   for +l: Lk.Linked
   for +k: Nat
   for +os: List<&2, Nt.Home>
-  Tested(Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), ss,
-    En.Engine.last(Op.run(h, n)), Op.run(Op.asks(as, h), n), Con{t, ts}, Op.Seed.fuel(n), ds, l, k, os)
+  Tested(Looked(Ob.Obj, Lk.Linked, En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(Ob.Obj, Lk.Linked, En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), ss,
+    En.Engine.last(Op.run(h, n)), Op.run(Op.asks(Ob.Obj, Lk.Linked, as, h), n), Con{t, ts}, Op.Seed.fuel(Ob.Obj, n), ds, l, k, os)
 
 # F. After any turns
 # ------------------

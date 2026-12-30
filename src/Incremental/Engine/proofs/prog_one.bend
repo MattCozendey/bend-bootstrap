@@ -273,7 +273,7 @@ def Both(+ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e:
   K.P2(La.Table(t, g), K.P2(La.Reached(g, g, t, ss, f, ds), K.P2(La.There(ss, e, f, ds), La.Reached(e, e, u, ss, f, ds))))
 
 # the rank of m is less than n
-def Under(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +n: Nat) -> Data:
+def Under(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>, +n: Nat) -> Data:
   match m:
     case Some{Wk.Seen{_, r, _}}:
       T(Nat.is_lt(r, n))
@@ -282,7 +282,7 @@ def Under(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +n: Nat) -> Data:
 
 # h is there for the home i of the program g, whose rank is less than p
 def over(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, +h: Nt.Home, +o: Ob.Obj, +r: Nat, +p: Nat, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +em: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, held: T(En.Seen.is_over(m, h, r)), +lt: T(Nat.is_lt(r, 1n+p)), +ob: {La.Object(f, ds, h) == Some{o} : G.Obj()}, both: Both(ss, g, t, e, u, f, ds),
-  ih: (@+m2: Maybe<&2, Wk.Seen<Ob.Obj>> -> @+q: Ob.Obj -> @+x: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m2 : Maybe<&2, Wk.Seen<Ob.Obj>>} -> Under(m2, p) -> @+y: {G.Get(g, i) == Some{q} : G.Obj()} -> {G.Get(e, i) == Some{q} : G.Obj()})) -> {G.Get(e, h) == Some{o} : G.Obj()}:
+  ih: (@+m2: Maybe<&2, Wk.Seen<Ob.Obj>> -> @+q: Ob.Obj -> @+x: {Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t) == m2 : Maybe<&2, Wk.Seen<Ob.Obj>>} -> Under(Ob.Obj, m2, p) -> @+y: {G.Get(g, i) == Some{q} : G.Obj()} -> {G.Get(e, i) == Some{q} : G.Obj()})) -> {G.Get(e, h) == Some{o} : G.Obj()}:
   match m:
     case None{}:
       K.ff({G.Get(e, h) == Some{o} : G.Obj()}, held)
@@ -299,7 +299,7 @@ def over(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +i: Nt.Home, +h: Nt.Home, +o: Ob.Obj, +r
       there.get(Ob.Obj.homes(q, Nil{}), h, o, names.in(q, h, K.and.r(Nat.is_lt(r1, r), En.Obj.names(q, h), hd)), e, u, ss, f, ds, ob, home.there(i, q, e, u, ss, f, ds, reached.at(e, i, q, ie, e, u, ss, f, ds, re)), re)
 
 # LEMMA: a home of the program g is in the program e. n: more than its rank
-def into(n: Nat, m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(ss, g, t, e, u, f, ds), +em: {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +lt: Under(m, n), +in: {G.Get(g, h) == Some{o} : G.Obj()}) -> {G.Get(e, h) == Some{o} : G.Obj()}:
+def into(n: Nat, m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, +o: Ob.Obj, +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +e: G.Reg(), +u: Hm.Homes<Wk.Seen<Ob.Obj>>, +f: Nat, +ds: List<&2, Bk.Def>, +both: Both(ss, g, t, e, u, f, ds), +em: {Hm.Homes.get(Wk.Seen<Ob.Obj>, h, t) == m : Maybe<&2, Wk.Seen<Ob.Obj>>}, +lt: Under(Ob.Obj, m, n), +in: {G.Get(g, h) == Some{o} : G.Obj()}) -> {G.Get(e, h) == Some{o} : G.Obj()}:
   match n m:
     case 0n Some{Wk.Seen{_, +r, _}}:
       K.lt.zero({G.Get(e, h) == Some{o} : G.Obj()}, r, lt)
@@ -358,14 +358,14 @@ def has.get(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.
       has.if(Lk.Home.cmp(h, i), h, i, q, o, Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)), Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, Pt.Part{h, o}), {==}, e, x => has.get(rest, h, o, x))
 
 # more than the rank of m
-def Over(m: Maybe<&2, Wk.Seen<Ob.Obj>>) -> Nat:
+def Over(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>) -> Nat:
   match m:
     case Some{Wk.Seen{_, r, _}}:
       1n+r
     case None{}:
       0n
 
-def over.is(m: Maybe<&2, Wk.Seen<Ob.Obj>>) -> Under(m, Over(m)):
+def over.is(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>) -> Under(TO, m, Over(TO, m)):
   match m:
     case Some{Wk.Seen{_, +r, _}}:
       K.le.lt(r, 1n+r, K.le.refl(r))
@@ -380,7 +380,7 @@ def all.into(gs: G.Reg(), +ss: List<&2, Nt.Home>, +g: G.Reg(), +t: Hm.Homes<Wk.S
     case Con{Pt.Part{+i, +o}, +rest}:
       (a, b) = h
       +m = Hm.Homes.get(Wk.Seen<Ob.Obj>, i, t)
-      (has.get(e, i, o, into(Over(m), m, i, o, ss, g, t, e, u, f, ds, both, {==}, over.is(m), get.has(g, i, o, a))), all.into(rest, ss, g, t, e, u, f, ds, both, b))
+      (has.get(e, i, o, into(Over(Ob.Obj, m), m, i, o, ss, g, t, e, u, f, ds, both, {==}, over.is(Ob.Obj, m), get.has(g, i, o, a))), all.into(rest, ss, g, t, e, u, f, ds, both, b))
 
 def part.refl(+a: Nb.Part) -> {G.cmp(a, a) == EQ{} : Cmp}:
   O.home.refl(G.home(a))

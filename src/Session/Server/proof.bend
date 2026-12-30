@@ -84,13 +84,13 @@ def base.of(+o: Bd.Own, +n: Nat) -> B.Base.of(Op.Seed{n, Bui.Own.runtime(o)}, Bd
 def module.is(+rs: A.List.of()) -> {B.Module(rs, Nil{}) == Sp.Client.module(rs) : Sp.Bytes()}:
   {==}
 
-def seed.runtime(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.runtime(Op.Seed{n, rt}) == rt : Ob.Obj}:
+def seed.runtime(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}) == rt : Ob.Obj}:
   {==}
 
-def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Op.Seed{n, rt}) == n : Nat}:
+def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Ob.Obj, Op.Seed{n, rt}) == n : Nat}:
   {==}
 
-def no.book() -> {Op.book(Nil{}) == Nil{} : Sp.Book()}:
+def no.book() -> {Op.book(Ob.Obj, Lk.Linked, Nil{}) == Nil{} : Sp.Book()}:
   {==}
 
 def asks.is(+before: A.List.of(), +after: A.List.of()) -> {B.Asks(before, after) == List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after}) : A.List.of()}:
@@ -100,20 +100,20 @@ def yes.of(+b: Bool, h: {b == True{} : Bool}) -> B.Yes(b):
   h
 
 # FACT: before.good for a server with any seed
-def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed, +fs: List<&2, Nt.Fun>, +b: B.Base.of(s, fs), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
+def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed<Ob.Obj>, +fs: List<&2, Nt.Fun>, +b: B.Base.of(s, fs), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
   +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}))),
   +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})))) ->
-  {B.Module(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}), Nil{}) == Bui.Book.build(Op.Seed.runtime(s), Op.Seed.fuel(s), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}:
+  {B.Module(A.Answers(B.Asks(before, after), t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}), Nil{}) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, s), Op.Seed.fuel(Ob.Obj, s), Sp.Requests.book(before, Op.book(Ob.Obj, Lk.Linked, Nil{}))) : Sp.Bytes()}:
   B.before.good(before, t, after, s, fs, Nil{}, Nil{}, Nil{}, 0, Qu.Queue{Nil{}, Nil{}}, Nil{}, b, ({==}, ({==}, Unit{})), once, done, small)
 
 # FACT: its statement in the words of the law
 def good.words(+rs: A.List.of(), +n: Nat, +rt: Ob.Obj, +before: A.List.of(),
-  h: {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}) ->
+  h: {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}), Op.Seed.fuel(Ob.Obj, Op.Seed{n, rt}), Sp.Requests.book(before, Op.book(Ob.Obj, Lk.Linked, Nil{}))) : Sp.Bytes()}) ->
   {Sp.Client.module(rs) == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
   %module.is(rs) : {_ == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
   %seed.runtime(n, rt) : {B.Module(rs, Nil{}) == Bui.Book.build(_, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  %seed.fuel(n, rt) : {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  %no.book() : {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, _)) : Sp.Bytes()}
+  %seed.fuel(n, rt) : {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}), _, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %no.book() : {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}), Op.Seed.fuel(Ob.Obj, Op.Seed{n, rt}), Sp.Requests.book(before, _)) : Sp.Bytes()}
   h
 
 # FACT: rs are the replies of a new server to these requests
@@ -168,14 +168,14 @@ def tells.wasm(+l: Sp.Bytes(), +o: Bd.Own, +kn: Bd.Known, +b: Sp.Book(), +s: Nt.
 def server.tells(+o: Bd.Own, +n: Nat, +t: Nat, +before: List<&2, Sp.Bytes()>, +on: {Sp.Requests.have_halt(before) == False{} : Bool}, +quiet: List<&2, Sp.Bytes()>, +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}, +value: Bool, +k: List<&2, Word(8n)>) ->
   Sp.Tells(Sp.Replies.last(Sp.Server.serves(t, o, n, Sp.Requests.log(before, quiet, value, k))),
     Bui.Own.runtime(o), Sp.Used(Bui.Own.runtime(o), n, Sp.Requests.book(before, Nil{})), Sp.Requests.book(before, Nil{}), Sp.Side.of(value), k):
-  +s = {Op.Seed{n, Bui.Own.runtime(o)} : Op.Seed}
+  +s = {Op.Seed{n, Bui.Own.runtime(o)} : Op.Seed<Ob.Obj>}
   +qs = Sp.Requests.log(before, quiet, value, k)
   +m = Nat.add(Z.Len(qs), t)
   +b = Sp.Requests.book(before, Nil{})
   +rt = Bui.Own.runtime(o)
   %serves.is(t, o, n, qs) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
   %new.is(qs, m, o, n) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
-  tells.as(Sp.Replies.last(A.Answers(qs, m, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})), Op.Seed.runtime(s), rt, Op.Seed.fuel(s), n, b, Sp.Side.of(value), k, {==}, {==},
+  tells.as(Sp.Replies.last(A.Answers(qs, m, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}})), Op.Seed.runtime(Ob.Obj, s), rt, Op.Seed.fuel(Ob.Obj, s), n, b, Sp.Side.of(value), k, {==}, {==},
     Q.all.told(before, quiet, t, Sc.Server{Op.run(Nil{}, s), 0, Qu.Queue{Nil{}, Nil{}}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
 
 def tells() -> G.Server.tells(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~(o => n => ds => Wa.Fast(o, n, ds)), ~Wa.Has, ~Wa.Live):
@@ -221,7 +221,7 @@ def reuses.wasm(+l: Sp.Bytes(), +o: Bd.Own, +n: Nat, +ks: Sp.Names(), +b: Sp.Boo
 
 def server.reuses(+o: Bd.Own, +n: Nat, +t: Nat, +before: List<&2, Sp.Bytes()>, +on: {Sp.Requests.have_halt(before) == False{} : Bool}, +ks: Sp.Names(), +apart: {Sp.Book.is_apart(Sp.Requests.book(before, Nil{}), ks) == True{} : Bool}, +edits: List<&2, Sp.Bytes()>, keep: Sp.Requests.keep(edits, ks, Sp.Requests.book(before, Nil{}))) ->
   Reused(Sp.Replies.last(Sp.Server.serves(t, o, n, Sp.Requests.again(before, edits))), o, n, ks, Sp.Requests.book(before, Nil{})):
-  +s = {Op.Seed{n, Bui.Own.runtime(o)} : Op.Seed}
+  +s = {Op.Seed{n, Bui.Own.runtime(o)} : Op.Seed<Ob.Obj>}
   +qs = Sp.Requests.again(before, edits)
   +m = Nat.add(List.length(&2, Sp.Bytes(), qs), t)
   +b = Sp.Requests.book(before, Nil{})

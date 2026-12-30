@@ -91,7 +91,7 @@ def unless.other(no: Bool, +j: List<&2, Word(8n)>, +s: Co.Picked, +k: List<&2, W
 
 # what the test of the def k asks
 def Looks(+ds: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Names():
-  Eg.Prims.names(ds, k)
+  Co.Prims.names(ds, k)
 
 def looks.good(ks: Names(), +cs: Co.Picked, +ds: Nm.Trie<Bk.Def>, +s: Co.Picked, +g: St.Good(s)) -> St.Good(Co.Picked.looks(ks, cs, ds, s)):
   match ks:
@@ -213,44 +213,44 @@ def hit.first(b: Bool, +k: List<&2, Word(8n)>, +ks: Names(), h: {b == True{} : B
     case False{}:
       K.ff(St.In(ks, k), h)
 
-def hit.if(b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Co.Names.has(rest, k)) == True{} : Bool}, h: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == True{} : Bool},
-  next: St.In(rest, k) -> St.In(Co.Names.hit(Ob.Obj, rest, cs, es), k)) -> St.In(Co.Names.hit(Ob.Obj, Con{j, rest}, cs, es), k):
+def hit.if(-O: Data, b: Bool, +j: List<&2, Word(8n)>, +rest: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<O>>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Co.Names.has(rest, k)) == True{} : Bool}, h: {Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, k, es), cs) == True{} : Bool},
+  next: St.In(rest, k) -> St.In(Co.Names.hit(O, rest, cs, es), k)) -> St.In(Co.Names.hit(O, Con{j, rest}, cs, es), k):
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.In(Co.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, _, es), cs), _, Co.Names.hit(Ob.Obj, rest, cs, es)), k)
-      hit.first(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs), k, Co.Names.hit(Ob.Obj, rest, cs, es), h)
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.In(Co.Names.hit.if(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, _, es), cs), _, Co.Names.hit(O, rest, cs, es)), k)
+      hit.first(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, k, es), cs), k, Co.Names.hit(O, rest, cs, es), h)
     case False{}:
-      hit.put(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, Co.Names.hit(Ob.Obj, rest, cs, es), k, next(i))
+      hit.put(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, j, es), cs), j, Co.Names.hit(O, rest, cs, es), k, next(i))
 
 # FACT: a def of ks with an object that comes from a name of cs goes
-def hit.here(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, i: St.In(ks, k), +h: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == True{} : Bool}) -> St.In(Co.Names.hit(Ob.Obj, ks, cs, es), k):
+def hit.here(-O: Data, ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<O>>, +k: List<&2, Word(8n)>, i: St.In(ks, k), +h: {Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, k, es), cs) == True{} : Bool}) -> St.In(Co.Names.hit(O, ks, cs, es), k):
   match ks:
     case Nil{}:
       K.ff(St.In(Nil{}, k), i)
     case Con{+j, +rest}:
-      hit.if(Sd.Name.is_eq(j, k), j, rest, cs, es, k, {==}, i, h, x => hit.here(rest, cs, es, k, x, h))
+      hit.if(O, Sd.Name.is_eq(j, k), j, rest, cs, es, k, {==}, i, h, x => hit.here(O, rest, cs, es, k, x, h))
 
-def out.hit(+o: Wk.Out<Ob.Obj>, +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Co.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Out.hit(Some{o}, cs) == True{} : Bool}:
-  %Equal.sym(Bool, Co.Picked.misses(Wk.Out.names(Ob.Obj, o), cs), False{}, misses.no(Wk.Out.names(Ob.Obj, o), cs, i, n, h)) : {Bool.not(_) == True{} : Bool}
+def out.hit(-O: Data, +o: Wk.Out<O>, +cs: Co.Picked, +i: List<&2, Word(8n)>, n: St.In(Wk.Out.names(O, o), i), h: {Co.Picked.has(cs, i) == True{} : Bool}) -> {Co.Out.hit(O, Some{o}, cs) == True{} : Bool}:
+  %Equal.sym(Bool, Co.Picked.misses(Wk.Out.names(O, o), cs), False{}, misses.no(Wk.Out.names(O, o), cs, i, n, h)) : {Bool.not(_) == True{} : Bool}
   {==}
 
-def three(c: Maybe<&2, Wk.Out<Ob.Obj>>, v: Maybe<&2, Wk.Out<Ob.Obj>>, t: Maybe<&2, Wk.Out<Ob.Obj>>, +cs: Co.Picked) -> Bool:
-  Bool.or(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs))
+def three(-O: Data, c: Maybe<&2, Wk.Out<O>>, v: Maybe<&2, Wk.Out<O>>, t: Maybe<&2, Wk.Out<O>>, +cs: Co.Picked) -> Bool:
+  Bool.or(Bool.or(Co.Out.hit(O, c, cs), Co.Out.hit(O, v, cs)), Co.Out.hit(O, t, cs))
 
 # FACT: an entry with an object that comes from a name of cs
-def entry.hit(e: Maybe<&2, Co.Entry<Ob.Obj>>, s: Nt.Side, +o: Wk.Out<Ob.Obj>, +cs: Co.Picked, +i: List<&2, Word(8n)>, eo: {Eg.Entry.out(e, s) == Some{o} : Maybe<&2, Wk.Out<Ob.Obj>>}, n: St.In(Wk.Out.names(Ob.Obj, o), i), h: {Co.Picked.has(cs, i) == True{} : Bool}) -> {Eg.Entry.hit(e, cs) == True{} : Bool}:
+def entry.hit(-O: Data, e: Maybe<&2, Co.Entry<O>>, s: Nt.Side, +o: Wk.Out<O>, +cs: Co.Picked, +i: List<&2, Word(8n)>, eo: {Co.Entry.out(O, e, s) == Some{o} : Maybe<&2, Wk.Out<O>>}, n: St.In(Wk.Out.names(O, o), i), h: {Co.Picked.has(cs, i) == True{} : Bool}) -> {Co.Entry.hit(O, e, cs) == True{} : Bool}:
   match e s:
     case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.call{}:
-      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, c, Some{o}, eo) : {three(_, v, t, cs) == True{} : Bool}
-      Bo.or.l(Bool.or(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs), Bo.or.l(Eg.Out.hit(Some{o}, cs), Eg.Out.hit(v, cs), out.hit(o, cs, i, n, h)))
+      %Equal.sym(Maybe<&2, Wk.Out<O>>, c, Some{o}, eo) : {three(O, _, v, t, cs) == True{} : Bool}
+      Bo.or.l(Bool.or(Co.Out.hit(O, Some{o}, cs), Co.Out.hit(O, v, cs)), Co.Out.hit(O, t, cs), Bo.or.l(Co.Out.hit(O, Some{o}, cs), Co.Out.hit(O, v, cs), out.hit(O, o, cs, i, n, h)))
     case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.value{}:
-      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, v, Some{o}, eo) : {three(c, _, t, cs) == True{} : Bool}
-      Bo.or.l(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs)), Eg.Out.hit(t, cs), Bo.or.r(Eg.Out.hit(c, cs), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h)))
+      %Equal.sym(Maybe<&2, Wk.Out<O>>, v, Some{o}, eo) : {three(O, c, _, t, cs) == True{} : Bool}
+      Bo.or.l(Bool.or(Co.Out.hit(O, c, cs), Co.Out.hit(O, Some{o}, cs)), Co.Out.hit(O, t, cs), Bo.or.r(Co.Out.hit(O, c, cs), Co.Out.hit(O, Some{o}, cs), out.hit(O, o, cs, i, n, h)))
     case Some{Co.Entry{_, +c, +v, +t}} Nt.Side.tree{}:
-      %Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, t, Some{o}, eo) : {three(c, v, _, cs) == True{} : Bool}
-      Bo.or.r(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(Some{o}, cs), out.hit(o, cs, i, n, h))
+      %Equal.sym(Maybe<&2, Wk.Out<O>>, t, Some{o}, eo) : {three(O, c, v, _, cs) == True{} : Bool}
+      Bo.or.r(Bool.or(Co.Out.hit(O, c, cs), Co.Out.hit(O, v, cs)), Co.Out.hit(O, Some{o}, cs), out.hit(O, o, cs, i, n, h))
     case None{} _:
-      Kt.none.some(Wk.Out<Ob.Obj>, {False{} == True{} : Bool}, o, eo)
+      Kt.none.some(Wk.Out<O>, {False{} == True{} : Bool}, o, eo)
 
 def hit.other(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +k: List<&2, Word(8n)>, n: {Sd.Name.is_eq(j, k) == False{} : Bool}, o: St.Out(ks, k)) -> St.Out(Co.Names.hit.if(b, j, ks), k):
   match b:
@@ -261,33 +261,33 @@ def hit.other(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +k: List<&2, Word(8
       o
 
 # a def that does not use the names does not go
-def hit.out(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Co.Names.hit(Ob.Obj, ks, cs, es), k):
+def hit.out(-O: Data, ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<O>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Co.Names.hit(O, ks, cs, es), k):
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      hit.other(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, Co.Names.hit(Ob.Obj, rest, cs, es), k, Bo.or.f.l(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o), hit.out(rest, cs, es, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o)))
+      hit.other(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, j, es), cs), j, Co.Names.hit(O, rest, cs, es), k, Bo.or.f.l(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o), hit.out(O, rest, cs, es, k, Bo.or.f.r(Sd.Name.is_eq(j, k), Co.Names.has(rest, k), o)))
 
-def dropped.out(wide: Bool, +ks: Names(), +cs: Names(), +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Co.Names.dropped(Ob.Obj, wide, ks, cs, es), k):
+def dropped.out(-O: Data, wide: Bool, +ks: Names(), +cs: Names(), +es: Nm.Trie<Co.Entry<O>>, +k: List<&2, Word(8n)>, +o: St.Out(ks, k)) -> St.Out(Co.Names.dropped(O, wide, ks, cs, es), k):
   match wide:
     case False{}:
       o
     case True{}:
-      hit.out(ks, Co.Picked.of(cs), es, k, o)
+      hit.out(O, ks, Co.Picked.of(cs), es, k, o)
 
-def hit.miss.if(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == False{} : Bool}, o: St.Out(ks, k)) -> St.Out(Co.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, ks), k):
+def hit.miss.if(-O: Data, b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<O>>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, m: {Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, k, es), cs) == False{} : Bool}, o: St.Out(ks, k)) -> St.Out(Co.Names.hit.if(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, j, es), cs), j, ks), k):
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.Out(Co.Names.hit.if(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, _, es), cs), _, ks), k)
-      %Equal.sym(Bool, Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs), False{}, m) : St.Out(Co.Names.hit.if(_, k, ks), k)
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : St.Out(Co.Names.hit.if(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, _, es), cs), _, ks), k)
+      %Equal.sym(Bool, Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, k, es), cs), False{}, m) : St.Out(Co.Names.hit.if(_, k, ks), k)
       o
     case False{}:
-      hit.other(Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, j, es), cs), j, ks, k, e, o)
+      hit.other(Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, j, es), cs), j, ks, k, e, o)
 
 # FACT: a def without such an object stays
-def hit.miss(ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<Ob.Obj>>, +k: List<&2, Word(8n)>, +m: {Eg.Entry.hit(Nm.Trie.get(Co.Entry<Ob.Obj>, k, es), cs) == False{} : Bool}) -> St.Out(Co.Names.hit(Ob.Obj, ks, cs, es), k):
+def hit.miss(-O: Data, ks: Names(), +cs: Co.Picked, +es: Nm.Trie<Co.Entry<O>>, +k: List<&2, Word(8n)>, +m: {Co.Entry.hit(O, Nm.Trie.get(Co.Entry<O>, k, es), cs) == False{} : Bool}) -> St.Out(Co.Names.hit(O, ks, cs, es), k):
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      hit.miss.if(Sd.Name.is_eq(j, k), j, Co.Names.hit(Ob.Obj, rest, cs, es), cs, es, k, {==}, m, hit.miss(rest, cs, es, k, m))
+      hit.miss.if(O, Sd.Name.is_eq(j, k), j, Co.Names.hit(O, rest, cs, es), cs, es, k, {==}, m, hit.miss(O, rest, cs, es, k, m))

@@ -326,17 +326,17 @@ def reg(+c: H.Cx, +g: H.Given(c), +i: Nt.Home) -> {G.Get(Prog(c), i) == Wk.Seen.
 def One(+c: H.Cx, +i: Nt.Home, +o: Ob.Obj) -> Data:
   K.P2({H.Obj(c, i) == Some{o} : G.Obj()}, K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) == Some{o} : G.Obj()}, K.P2(T(En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)), i, H.Hs(c), H.Ss(c))), K.P2(T(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), H.Hs(c), En.Engine.defs(H.New(c)))), {En.Engine.object(i, H.New(c)) == Some{o} : G.Obj()}))))
 
-def Found(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +o: Ob.Obj) -> Data:
-  Sigma<&2, &2, Nat, r => Sigma<&2, &2, Maybe<&2, Nt.Home>, p => {m == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<Ob.Obj>>}>>
+def Found(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>, +o: TO) -> Data:
+  Sigma<&2, &2, Nat, r => Sigma<&2, &2, Maybe<&2, Nt.Home>, p => {m == Some{Wk.Seen{o, r, p}} : Maybe<&2, Wk.Seen<TO>>}>>
 
-def found(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +o: Ob.Obj, e: {Wk.Seen.obj(Ob.Obj, m) == Some{o} : G.Obj()}) -> Found(m, o):
+def found(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +o: Ob.Obj, e: {Wk.Seen.obj(Ob.Obj, m) == Some{o} : G.Obj()}) -> Found(Ob.Obj, m, o):
   match m:
     case Some{Wk.Seen{+q, +r, +p}}:
       (r, (p, Equal.cong(Ob.Obj, Maybe<&2, Wk.Seen<Ob.Obj>>, x => Some{Wk.Seen{x, r, p}}, q, o, K.some.inj(Ob.Obj, q, o, e))))
     case None{}:
-      K.none.some(Ob.Obj, Found(None{}, o), o, e)
+      K.none.some(Ob.Obj, Found(Ob.Obj, None{}, o), o, e)
 
-def one.of(+c: H.Cx, +g: H.Given(c), +i: Nt.Home, +o: Ob.Obj, e: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) == Some{o} : G.Obj()}, f: Found(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)), o)) -> One(c, i, o):
+def one.of(+c: H.Cx, +g: H.Given(c), +i: Nt.Home, +o: Ob.Obj, e: {Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c))) == Some{o} : G.Obj()}, f: Found(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, H.Hs(c)), o)) -> One(c, i, o):
   match f:
     case Tuple{+r, Tuple{+p, +q}}:
       +ob = {H.object(c, i, g, Wk.Seen{o, r, p}, o, q, {==}) : {En.Engine.object(i, H.New(c)) == Some{o} : G.Obj()}}
@@ -369,7 +369,7 @@ def one.object(-c: H.Cx, -i: Nt.Home, -o: Ob.Obj, x: One(c, i, o)) -> {En.Engine
 # It misses no home
 # -----------------
 
-def obj.some(m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: T(Maybe.is_some(&2, Wk.Seen<Ob.Obj>, m))) -> T(Maybe.is_some(&2, Ob.Obj, Wk.Seen.obj(Ob.Obj, m))):
+def obj.some(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>, e: T(Maybe.is_some(&2, Wk.Seen<TO>, m))) -> T(Maybe.is_some(&2, TO, Wk.Seen.obj(TO, m))):
   match m:
     case Some{Wk.Seen{_, _, _}}:
       {==}
@@ -378,21 +378,21 @@ def obj.some(m: Maybe<&2, Wk.Seen<Ob.Obj>>, e: T(Maybe.is_some(&2, Wk.Seen<Ob.Ob
 
 def prog.has(+c: H.Cx, +g: H.Given(c), +j: Nt.Home, e: T(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, H.Hs(c)))) -> T(Po.Prog(Prog(c), j)):
   %Equal.sym(G.Obj(), G.Get(Prog(c), j), Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, H.Hs(c))), reg(c, g, j)) : T(Maybe.is_some(&2, Ob.Obj, _))
-  obj.some(Hm.Homes.get(Wk.Seen<Ob.Obj>, j, H.Hs(c)), e)
+  obj.some(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, j, H.Hs(c)), e)
 
-def prog.if(b: Bool, +c: H.Cx, +g: H.Given(c), +j: Nt.Home, +eb: {Po.Prog(Prog(c), j) == b : Bool}, a: T(Pl.Fits(j, H.Hs(c), En.Engine.defs(H.New(c))))) -> La.Unless(b, {H.Obj(c, j) == None{} : G.Obj()}):
+def prog.if(b: Bool, +c: H.Cx, +g: H.Given(c), +j: Nt.Home, +eb: {Po.Prog(Prog(c), j) == b : Bool}, a: T(Pl.Fits(Ob.Obj, j, H.Hs(c), En.Engine.defs(H.New(c))))) -> La.Unless(b, {H.Obj(c, j) == None{} : G.Obj()}):
   match b:
     case True{}:
       Unit{}
     case False{}:
       Pn.or.case(Wk.Homes.has(Wk.Seen<Ob.Obj>, j, H.Hs(c)), Be.Home.is_free(j, En.Engine.defs(H.New(c))), {H.Obj(c, j) == None{} : G.Obj()}, a, x => Pl.not.both(Po.Prog(Prog(c), j), prog.has(c, g, j, x), eb, {H.Obj(c, j) == None{} : G.Obj()}), x => H.free.none(c, j, g, x))
 
-def there(js: List<&2, Nt.Home>, +c: H.Cx, +g: H.Given(c), +a: T(En.Homes.are_there(js, H.Hs(c), En.Engine.defs(H.New(c))))) -> La.There(js, Prog(c), Op.Seed.fuel(H.Seed(c)), H.Ds(c)):
+def there(js: List<&2, Nt.Home>, +c: H.Cx, +g: H.Given(c), +a: T(En.Homes.are_there(js, H.Hs(c), En.Engine.defs(H.New(c))))) -> La.There(js, Prog(c), Op.Seed.fuel(Ob.Obj, H.Seed(c)), H.Ds(c)):
   match js:
     case Nil{}:
       Unit{}
     case Con{+j, +rest}:
-      +f = Pl.Fits(j, H.Hs(c), En.Engine.defs(H.New(c)))
+      +f = Pl.Fits(Ob.Obj, j, H.Hs(c), En.Engine.defs(H.New(c)))
       (prog.if(Po.Prog(Prog(c), j), c, g, j, {==}, K.and.l(f, En.Homes.are_there(rest, H.Hs(c), En.Engine.defs(H.New(c))), a)), there(rest, c, g, K.and.r(f, En.Homes.are_there(rest, H.Hs(c), En.Engine.defs(H.New(c))), a)))
 
 def only.if(b: Bool, +s: Nt.Side, +k: List<&2, Word(8n)>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +c: H.Cx, +g: H.Given(c), e: {H.Hs(c) == hs : Hm.Homes<Wk.Seen<Ob.Obj>>}, eb: {Wk.Homes.has(Wk.Seen<Ob.Obj>, Nt.Home.def{s, k}, hs) == b : Bool}) -> La.Unless(Bool.not(b), T(Po.Prog(Prog(c), Nt.Home.def{s, k}))):
@@ -421,7 +421,7 @@ def table(hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +c: H.Cx, +g: H.Given(c), +e: {H.Hs(c) 
 def alls(+c: H.Cx) -> S.All(Nb.Part, Prog(c), x => S.Has(~Nb.Part, ~G.cmp, Prog(c), x)):
   S.self.all(~Nb.Part, ~G.cmp, ~G.flip, ~G.trans, ~Po.part.refl, Prog(c), prog.is(c))
 
-def reached(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, Prog(c), x))) -> La.Reached(gs, Prog(c), H.Hs(c), H.Ss(c), Op.Seed.fuel(H.Seed(c)), H.Ds(c)):
+def reached(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, Prog(c), x))) -> La.Reached(gs, Prog(c), H.Hs(c), H.Ss(c), Op.Seed.fuel(Ob.Obj, H.Seed(c)), H.Ds(c)):
   match gs:
     case Nil{}:
       Unit{}
@@ -544,12 +544,12 @@ def odd(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.Has(
 # The law
 # -------
 
-def tested(+c: H.Cx, +g: H.Given(c), +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> K.P2(E.Fair(Es(c), H.Reg(c)), K.P2(La.Program(Prog(c), H.Hs(c), H.Ss(c), Op.Seed.fuel(H.Seed(c)), H.Ds(c)), K.P2(Tn.Odd(Prog(c), En.Edits.odd(Es(c), En.Last.odd(H.Last(c)))), La.Stay(Prog(c), Co.Last{l, H.Hs(c), k, H.Ss(c), os, Co.Picked.empty()}, H.New(c))))):
+def tested(+c: H.Cx, +g: H.Given(c), +l: Lk.Linked, +k: Nat, +os: List<&2, Nt.Home>) -> K.P2(E.Fair(Es(c), H.Reg(c)), K.P2(La.Program(Prog(c), H.Hs(c), H.Ss(c), Op.Seed.fuel(Ob.Obj, H.Seed(c)), H.Ds(c)), K.P2(Tn.Odd(Prog(c), En.Edits.odd(Es(c), En.Last.odd(H.Last(c)))), La.Stay(Prog(c), Co.Last{l, H.Hs(c), k, H.Ss(c), os, Co.Picked.empty()}, H.New(c))))):
   (fair(c, g), ((prog.is(c), (table(H.Hs(c), c, g, {==}), (there(H.Ss(c), c, g, H.starts.there(c, g)), reached(Prog(c), c, g, alls(c))))), (odd(Prog(c), c, g, alls(c)), stay(Prog(c), c, g, l, k, os, alls(c)))))
 
 # the turns of the law are those of c. This stands alone: the kernel in Lean compares the programs
 # of two turns as they are written, or goes through the linker
-def turns.cx(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +ts: Tn.Turns(), +as: List<&2, Nt.Home>, +js: List<&2, Nt.Home>, +ps: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>) ->
+def turns.cx(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ds: List<&2, Bk.Def>, +t: Tn.Turn, +ts: Tn.Turns(), +as: List<&2, Nt.Home>, +js: List<&2, Nt.Home>, +ps: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>) ->
   {Con{t, ts} == Con{H.One(H.Cx{n, h, ds, t, ts, as, js, ps, ss}), H.Rest(H.Cx{n, h, ds, t, ts, as, js, ps, ss})} : Tn.Turns()}:
   {==}
 
