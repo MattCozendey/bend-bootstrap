@@ -84,9 +84,15 @@ def walk.leaf_p(+r: Pm.Ren, +u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El
 def walk.pair(+r: Pm.Ren, +u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>) -> P2(Maybe<Maybe<Bk.Term>>):
   Tuple{El.Eval.walk(Pm.Term.ren(r, u), T.Env.ren(r, e), T.Args.ren(r, xs)), T.Mmt.ren(r, El.Eval.walk(u, e, xs))}
 
+def walk.goal(u: Bk.Term, f0: @+r0: Pm.Ren -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> P2(Maybe<Maybe<Bk.Term>>)) -> Type:
+  @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, f0(r0, e0, xs0))
+
+def WalkG(+u: Bk.Term) -> Type:
+  walk.goal(u, +r => +e => +xs => walk.pair(r, u, e, xs))
+
 def walk.lam(+q: Bk.Quan, +f: Bk.Term,
-  ih: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, f, e0, xs0)),
-  +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.Lam{q, f}, e0, xs0)):
+  ih: WalkG(f),
+  +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, +xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.Lam{q, f}, e0, xs0)):
   match xs0:
     case Nil{}:
       other(r0, Bk.Term.Lam{q, f}, e0, Nil{})
@@ -96,8 +102,8 @@ def walk.lam(+q: Bk.Quan, +f: Bk.Term,
       walk.if.ren(El.Quan.binds(q, p, x), r0, El.Eval.walk(f, Con{x, e0}, rest))
 
 def walk.prj(+h: Bk.Term,
-  ih: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, h, e0, xs0)),
-  +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.Prj{h}, e0, xs0)):
+  ih: WalkG(h),
+  +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, +xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.Prj{h}, e0, xs0)):
   match xs0:
     case Nil{}:
       other(r0, Bk.Term.Prj{h}, e0, Nil{})
@@ -113,9 +119,9 @@ def walk.prj(+h: Bk.Term,
           walk.if.ren(El.Quan.live(p), r0, El.Eval.walk(h, e0, Con{El.Arg{El.Quan.fld(q2, p), a2}, Con{El.Arg{p, b2}, rest}})))
 
 def walk.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term,
-  ihh: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, h, e0, xs0)),
-  ihm: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, m, e0, xs0)),
-  +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.Mat{k, h, m}, e0, xs0)):
+  ihh: WalkG(h),
+  ihm: WalkG(m),
+  +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, +xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.Mat{k, h, m}, e0, xs0)):
   match xs0:
     case Nil{}:
       other(r0, Bk.Term.Mat{k, h, m}, e0, Nil{})
@@ -134,7 +140,7 @@ def walk.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term,
           walk.if.ren(El.Quan.live(p), r0, El.Eval.walk.pick(Sd.Name.is_eq(k2, k), El.Eval.walk(h, e0, rest), El.Eval.walk(m, e0, Con{El.Arg{p, Bk.Term.Lab{k2}}, rest}))))
 
 def walk.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
-  ih: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, f, e0, xs0)),
+  ih: WalkG(f),
   +r0: Pm.Ren, +ok0: N.Ok(r0), +e0: List<&2, Bk.Term>, +xs0: List<&2, El.Arg>) -> Eq2(Maybe<Maybe<Bk.Term>>, walk.pair(r0, Bk.Term.App{q, f, x}, e0, xs0)):
   Vt.term.at.f(0n, P2(Maybe<Maybe<Bk.Term>>), x,
     u => walk.pair(r0, Bk.Term.App{q, f, u}, e0, xs0),
@@ -151,6 +157,10 @@ def walk.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
       %Equal.sym(Bk.Term, El.Term.spine(T.Args.ren(r0, xs0), Pm.Term.ren(r0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n))), Pm.Term.ren(r0, El.Term.spine(xs0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n))), Equal.sym(Bk.Term, Pm.Term.ren(r0, El.Term.spine(xs0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n))), El.Term.spine(T.Args.ren(r0, xs0), Pm.Term.ren(r0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n))), T.spine(r0, xs0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n)))) : {El.Eval.walk.app(El.Term.takes(El.Term.head(f)), T.Mmt.ren(r0, El.Eval.walk(f, e0, Con{El.Arg{q, El.Env.sub(e0, i2)}, xs0})), _) == T.Mmt.ren(r0, El.Eval.walk.app(El.Term.takes(El.Term.head(f)), El.Eval.walk(f, e0, Con{El.Arg{q, El.Env.sub(e0, i2)}, xs0}), El.Term.spine(xs0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n)))) : Maybe<Maybe<Bk.Term>>}
       walk.app.ren(El.Term.takes(El.Term.head(f)), r0, El.Eval.walk(f, e0, Con{El.Arg{q, El.Env.sub(e0, i2)}, xs0}), El.Term.spine(xs0, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i2}}, e0, 0n))))
 
+def walk.default(+u: Bk.Term, +r: Pm.Ren, +ok: N.Ok(r), +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>) ->
+  Eq2(Maybe<Maybe<Bk.Term>>, walk.leaf_p(r, u, e, xs)):
+  other(r, u, e, xs)
+
 # FACT
 def walk(+r: Pm.Ren, +ok: N.Ok(r), t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>) ->
   {El.Eval.walk(Pm.Term.ren(r, t), T.Env.ren(r, e), T.Args.ren(r, xs)) == T.Mmt.ren(r, El.Eval.walk(t, e, xs)) : Maybe<Maybe<Bk.Term>>}:
@@ -158,14 +168,14 @@ def walk(+r: Pm.Ren, +ok: N.Ok(r), t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<
     ~(@+r0: Pm.Ren -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> P2(Maybe<Maybe<Bk.Term>>)),
     ~(u => +r0 => +e0 => +xs0 => walk.pair(r0, u, e0, xs0)),
     ~(u => +r0 => +e0 => +xs0 => walk.leaf_p(r0, u, e0, xs0)),
-    ~(_ => f0 => @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Eq2(Maybe<Maybe<Bk.Term>>, f0(r0, e0, xs0))),
-    ~(+u => +r0 => +_ => +e0 => +xs0 => other(r0, u, e0, xs0)),
+    ~walk.goal,
+    ~walk.default,
     ~{==},
-    ~(+q => +f => ih => +r0 => +ok0 => +e0 => +xs0 => walk.lam(q, f, ih, r0, ok0, e0, xs0)),
+    ~walk.lam,
     ~walk.app,
-    ~(+h => ih => +r0 => +ok0 => +e0 => +xs0 => walk.prj(h, ih, r0, ok0, e0, xs0)),
-    ~(+k => +h => +m => ihh => ihm => +r0 => +ok0 => +e0 => +xs0 => walk.mat(k, h, m, ihh, ihm, r0, ok0, e0, xs0)),
-    ~(+r0 => +_ => +e0 => +xs0 => other(r0, Bk.Term.Efq{}, e0, xs0)),
+    ~walk.prj,
+    ~walk.mat,
+    ~walk.default(Bk.Term.Efq{}),
     t)(r, ok, e, xs)
 
 def cw.def(+r: Pm.Ren, +ok: N.Ok(r), m: Maybe<Bk.Def>, +xs: List<&2, El.Arg>) -> {El.Eval.callWalk.def(T.Mdef.ren(r, m), T.Args.ren(r, xs)) == T.Mmt.ren(r, El.Eval.callWalk.def(m, xs)) : Maybe<Maybe<Bk.Term>>}:
@@ -217,10 +227,25 @@ def vals.ref.ren(b: Bool, +r: Pm.Ren, m: Maybe<Maybe<Bk.Term>>) -> {El.Eval.vals
     case False{}:
       waits.ren(r, m)
 
+def ValsG(u: Bk.Term) -> Type:
+  @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool ->
+    {El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, u), a0) == El.Eval.vals(ds0, u, a0) : Bool}
+
+def vals.ref(+k: List<&2, Word(8n)>, +r0: Pm.Ren, +ok0: N.Ok(r0), +ds0: List<&2, Bk.Def>, +a0: Bool) ->
+  {El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, Bk.Term.Ref{k}), a0) == El.Eval.vals(ds0, Bk.Term.Ref{k}, a0) : Bool}:
+  %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.Ref{Pm.Ren.name(r0, k)}), T.Mmt.ren(r0, El.Eval.callWalk(ds0, Bk.Term.Ref{k})), callWalk(r0, ok0, ds0, Bk.Term.Ref{k})) : {El.Eval.vals.ref(a0, _) == El.Eval.vals.ref(a0, El.Eval.callWalk(ds0, Bk.Term.Ref{k})) : Bool}
+  vals.ref.ren(a0, r0, El.Eval.callWalk(ds0, Bk.Term.Ref{k}))
+
+def vals.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ihf: ValsG(f), ihx: ValsG(x), +r0: Pm.Ren, +ok0: N.Ok(r0), +ds0: List<&2, Bk.Def>, +a0: Bool) ->
+  {El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, Bk.Term.App{q, f, x}), a0) == El.Eval.vals(ds0, Bk.Term.App{q, f, x}, a0) : Bool}:
+  %Equal.sym(Bool, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, f), True{}), El.Eval.vals(ds0, f, True{}), ihf(r0, ok0, ds0, True{})) : {El.Eval.vals.app(a0, Bool.and(_, Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, x), False{}))), El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.App{q, Pm.Term.ren(r0, f), Pm.Term.ren(r0, x)})) == El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})) : Bool}
+  %Equal.sym(Bool, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, x), False{}), El.Eval.vals(ds0, x, False{}), ihx(r0, ok0, ds0, False{})) : {El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), _)), El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.App{q, Pm.Term.ren(r0, f), Pm.Term.ren(r0, x)})) == El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})) : Bool}
+  %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.App{q, Pm.Term.ren(r0, f), Pm.Term.ren(r0, x)}), T.Mmt.ren(r0, El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})), callWalk(r0, ok0, ds0, Bk.Term.App{q, f, x})) : {El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), _) == El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})) : Bool}
+  vals.app.ren(a0, r0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x}))
+
 def vals.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
-  iha: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool -> {El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, a), a0) == El.Eval.vals(ds0, a, a0) : Bool},
-  ihb: @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool -> {El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, b), a0) == El.Eval.vals(ds0, b, a0) : Bool},
-  +r0: Pm.Ren, +ok0: N.Ok(r0), +ds0: List<&2, Bk.Def>, a0: Bool) ->
+  iha: ValsG(a), ihb: ValsG(b),
+  +r0: Pm.Ren, +ok0: N.Ok(r0), +ds0: List<&2, Bk.Def>, +a0: Bool) ->
   {El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, Bk.Term.Tup{q, a, b}), a0) == El.Eval.vals(ds0, Bk.Term.Tup{q, a, b}, a0) : Bool}:
   match a0:
     case True{}:
@@ -230,6 +255,9 @@ def vals.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
       %Equal.sym(Bool, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, b), False{}), El.Eval.vals(ds0, b, False{}), ihb(r0, ok0, ds0, False{})) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, a, False{})), _) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, a, False{})), El.Eval.vals(ds0, b, False{})) : Bool}
       {==}
 
+def vals.goal(u: Bk.Term, f0: @+r0: Pm.Ren -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool -> P2(Bool)) -> Type:
+  @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool -> Eq2(Bool, f0(r0, ds0, a0))
+
 # FACT
 def vals(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term, +as_args: Bool) ->
   {El.Eval.vals(T.Defs.ren(r, ds), Pm.Term.ren(r, t), as_args) == El.Eval.vals(ds, t, as_args) : Bool}:
@@ -237,18 +265,11 @@ def vals(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term, +as_args: 
     ~(@+r0: Pm.Ren -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool -> P2(Bool)),
     ~(u => +r0 => +ds0 => +a0 => Tuple{El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, u), a0), El.Eval.vals(ds0, u, a0)}),
     ~(u => +r0 => +_ => +a0 => Tuple{El.Eval.vals.other(a0, El.Term.is_former(Pm.Term.ren(r0, u))), El.Eval.vals.other(a0, El.Term.is_former(u))}),
-    ~(_ => f0 => @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> @+a0: Bool -> Eq2(Bool, f0(r0, ds0, a0))),
+    ~vals.goal,
     ~(+u => +r0 => +_ => +_ => +a0 => Equal.cong(Bool, Bool, b => El.Eval.vals.other(a0, b), El.Term.is_former(Pm.Term.ren(r0, u)), El.Term.is_former(u), T.is_former(r0, u))),
     ~{==},
-    ~(+k => +r0 => +ok0 => +ds0 => +a0 =>
-      %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.Ref{Pm.Ren.name(r0, k)}), T.Mmt.ren(r0, El.Eval.callWalk(ds0, Bk.Term.Ref{k})), callWalk(r0, ok0, ds0, Bk.Term.Ref{k})) : {El.Eval.vals.ref(a0, _) == El.Eval.vals.ref(a0, El.Eval.callWalk(ds0, Bk.Term.Ref{k})) : Bool}
-      vals.ref.ren(a0, r0, El.Eval.callWalk(ds0, Bk.Term.Ref{k}))),
-    ~(+q => +f => +x => ihf => ihx => +r0 => +ok0 => +ds0 => +a0 =>
-      %Equal.sym(Bool, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, f), True{}), El.Eval.vals(ds0, f, True{}), ihf(r0, ok0, ds0, True{})) : {El.Eval.vals.app(a0, Bool.and(_, Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, x), False{}))), El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.App{q, Pm.Term.ren(r0, f), Pm.Term.ren(r0, x)})) == El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})) : Bool}
-      %Equal.sym(Bool, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, x), False{}), El.Eval.vals(ds0, x, False{}), ihx(r0, ok0, ds0, False{})) : {El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), _)), El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.App{q, Pm.Term.ren(r0, f), Pm.Term.ren(r0, x)})) == El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})) : Bool}
-      %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(T.Defs.ren(r0, ds0), Bk.Term.App{q, Pm.Term.ren(r0, f), Pm.Term.ren(r0, x)}), T.Mmt.ren(r0, El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})), callWalk(r0, ok0, ds0, Bk.Term.App{q, f, x})) : {El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), _) == El.Eval.vals.app(a0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x})) : Bool}
-      vals.app.ren(a0, r0, Bool.and(El.Eval.vals(ds0, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds0, x, False{}))), El.Eval.callWalk(ds0, Bk.Term.App{q, f, x}))),
-    ~(+q => +a => +b => iha => ihb => +r0 => +ok0 => +ds0 => +a0 => vals.tup(q, a, b, iha, ihb, r0, ok0, ds0, a0)),
+    ~vals.ref, ~vals.app,
+    ~vals.tup,
     t)(r, ok, ds, as_args)
 
 def call.if.ren(c: Bool, +r: Pm.Ren, m: Maybe<Maybe<Bk.Term>>) -> {El.Eval.call.if(c, T.Mmt.ren(r, m)) == T.Mt.ren(r, El.Eval.call.if(c, m)) : Maybe<Bk.Term>}:
@@ -483,6 +504,9 @@ def step.min.ren(+a: Bk.Term, +b: Bk.Term, sa: Maybe<Bk.Term>, va: Bool, sb: May
 def StepG(u: Bk.Term) -> Type:
   @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> {El.Eval.step(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, u)) == T.Mt.ren(r0, El.Eval.step(ds0, u)) : Maybe<Bk.Term>}
 
+def step.c_ref(+k: List<&2, Word(8n)>) -> StepG(Bk.Term.Ref{k}):
+  +r => +ok => +ds => call(r, ok, ds, Bk.Term.Ref{k})
+
 def step.c_let(+q: Bk.Quan, +v: Bk.Term, +f: Bk.Term, ihv: StepG(v), +r0: Pm.Ren, +ok0: N.Ok(r0), +ds0: List<&2, Bk.Def>) ->
   {El.Eval.step(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, Bk.Term.Let{q, v, f})) == T.Mt.ren(r0, El.Eval.step(ds0, Bk.Term.Let{q, v, f})) : Maybe<Bk.Term>}:
   %Equal.sym(Maybe<Bk.Term>, El.Eval.step(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, v)), T.Mt.ren(r0, El.Eval.step(ds0, v)), ihv(r0, ok0, ds0)) : {El.Eval.step.let(q, Pm.Term.ren(r0, v), Pm.Term.ren(r0, f), El.Quan.live(q), _, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, v), False{}), El.Quan.fits(q, Pm.Term.ren(r0, v))) == T.Mt.ren(r0, El.Eval.step(ds0, Bk.Term.Let{q, v, f})) : Maybe<Bk.Term>}
@@ -521,6 +545,9 @@ def step.c_rwt(+w: Bk.Term, +P: Bk.Term, +f: Bk.Term, ihw: StepG(w), +r0: Pm.Ren
   %Equal.sym(Bool, El.Eval.vals(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, w), False{}), El.Eval.vals(ds0, w, False{}), vals(r0, ok0, ds0, w, False{})) : {El.Eval.step.rwt(Pm.Term.ren(r0, w), Pm.Term.ren(r0, P), Pm.Term.ren(r0, f), T.Mt.ren(r0, El.Eval.step(ds0, w)), _) == T.Mt.ren(r0, El.Eval.step(ds0, Bk.Term.Rwt{w, P, f})) : Maybe<Bk.Term>}
   step.rwt.ren(w, P, f, El.Eval.step(ds0, w), El.Eval.vals(ds0, w, False{}), r0)
 
+def step.goal(u: Bk.Term, f0: @+r0: Pm.Ren -> @+ds0: List<&2, Bk.Def> -> P2(Maybe<Bk.Term>)) -> Type:
+  @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> Eq2(Maybe<Bk.Term>, f0(r0, ds0))
+
 # FACT
 def step(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term) ->
   {El.Eval.step(T.Defs.ren(r, ds), Pm.Term.ren(r, t)) == T.Mt.ren(r, El.Eval.step(ds, t)) : Maybe<Bk.Term>}:
@@ -528,11 +555,11 @@ def step(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term) ->
     ~(@+r0: Pm.Ren -> @+ds0: List<&2, Bk.Def> -> P2(Maybe<Bk.Term>)),
     ~(u => +r0 => +ds0 => Tuple{El.Eval.step(T.Defs.ren(r0, ds0), Pm.Term.ren(r0, u)), T.Mt.ren(r0, El.Eval.step(ds0, u))}),
     ~(_ => +_ => +_ => Tuple{None{}, None{}}),
-    ~(_ => f0 => @+r0: Pm.Ren -> @+ok0: N.Ok(r0) -> @+ds0: List<&2, Bk.Def> -> Eq2(Maybe<Bk.Term>, f0(r0, ds0))),
+    ~step.goal,
     ~(_ => +_ => +_ => +_ => {==}),
     ~{==},
     ~(_ => +_ => +_ => +_ => {==}),
-    ~(+k => +r0 => +ok0 => +ds0 => call(r0, ok0, ds0, Bk.Term.Ref{k})),
+    ~step.c_ref,
     ~(_ => _ => +_ => +_ => +_ => {==}),
     ~step.c_let,
     ~step.c_min,
