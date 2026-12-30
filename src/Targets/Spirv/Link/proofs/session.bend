@@ -360,44 +360,44 @@ def res.then.ret(+w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +g1: List<&2, Nt.Wd>, +p1: Na
   %Equal.sym(List<&2, Bool>, o2, Nil{}, eo2) : ResRel(f1(w1)(Nt.State{m1, g1, p1, x1, o1}), f2(w1)(Nt.State{m1, g1, p1, x1, _}))
   go(w1)(m1)(g1)(p1)(x1)(o1)(ho1)
 
+# A related result either returns both states or stops the same way.
+def res.rel.elim(r1: Nt.Res, r2: Nt.Res, -P: Nt.Res -> Nt.Res -> Data, hr: ResRel(r1, r2),
+  ret: @+w1: Nt.Wd -> @+m1: List<&2, Nt.Wd> -> @+g1: List<&2, Nt.Wd> -> @+p1: Nat -> @+x1: Nat -> @+o1: List<&2, Bool> ->
+    @+w2: Nt.Wd -> @+m2: List<&2, Nt.Wd> -> @+g2: List<&2, Nt.Wd> -> @+p2: Nat -> @+x2: Nat -> @+o2: List<&2, Bool> ->
+    ResRel(Nt.Res.ret{w1, Nt.State{m1, g1, p1, x1, o1}}, Nt.Res.ret{w2, Nt.State{m2, g2, p2, x2, o2}}) ->
+    P(Nt.Res.ret{w1, Nt.State{m1, g1, p1, x1, o1}}, Nt.Res.ret{w2, Nt.State{m2, g2, p2, x2, o2}}),
+  trap: P(Nt.Res.trap{}, Nt.Res.trap{}), wrong: P(Nt.Res.wrong{}, Nt.Res.wrong{}), more: P(Nt.Res.more{}, Nt.Res.more{})) -> P(r1, r2):
+  match r1 r2 hr:
+    case Nt.Res.ret{+w1, Nt.State{+m1, +g1, +p1, +x1, +o1}} Nt.Res.ret{+w2, Nt.State{+m2, +g2, +p2, +x2, +o2}} h0:
+      ret(w1)(m1)(g1)(p1)(x1)(o1)(w2)(m2)(g2)(p2)(x2)(o2)(h0)
+    case Nt.Res.trap{} Nt.Res.trap{} _:
+      trap
+    case Nt.Res.wrong{} Nt.Res.wrong{} _:
+      wrong
+    case Nt.Res.more{} Nt.Res.more{} _:
+      more
+    case Nt.Res.ret{_, _} Nt.Res.trap{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.ret{_, _} Nt.Res.wrong{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.ret{_, _} Nt.Res.more{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.trap{} Nt.Res.ret{_, _} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.trap{} Nt.Res.wrong{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.trap{} Nt.Res.more{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.wrong{} Nt.Res.ret{_, _} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.wrong{} Nt.Res.trap{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.wrong{} Nt.Res.more{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.more{} Nt.Res.ret{_, _} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.more{} Nt.Res.trap{} e: Empty.absurd(P(r1, r2), e)
+    case Nt.Res.more{} Nt.Res.wrong{} e: Empty.absurd(P(r1, r2), e)
+
 def res.then.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
   hr: ResRel(r1, r2),
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
     AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)):
-  match r1 r2 hr:
-    case Nt.Res.ret{+w1, Nt.State{+m1, +g1, +p1, +x1, +o1}} Nt.Res.ret{+w2, Nt.State{+m2, +g2, +p2, +x2, +o2}} h0:
-      res.then.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h0, go)
-    case Nt.Res.trap{} Nt.Res.trap{} _:
-      Unit{}
-    case Nt.Res.wrong{} Nt.Res.wrong{} _:
-      Unit{}
-    case Nt.Res.more{} Nt.Res.more{} _:
-      Unit{}
-    case Nt.Res.ret{_, _} Nt.Res.trap{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.ret{_, _} Nt.Res.wrong{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.ret{_, _} Nt.Res.more{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.ret{_, _} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.wrong{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.more{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.ret{_, _} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.trap{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.more{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.ret{_, _} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.trap{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.wrong{} e:
-      Empty.absurd(ResRel(Nt.Res.then(r1, f1), Nt.Res.then(r2, f2)), e)
+  res.rel.elim(r1, r2, a => b => ResRel(Nt.Res.then(a, f1), Nt.Res.then(b, f2)), hr,
+    +w1 => +m1 => +g1 => +p1 => +x1 => +o1 => +w2 => +m2 => +g2 => +p2 => +x2 => +o2 => h =>
+      res.then.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h, go),
+    Unit{}, Unit{}, Unit{})
 
 def res.need.if.rel(none: Maybe<&2, Bool>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +g: List<&2, Nt.Wd>, +p: Nat, +x: Nat, +o: List<&2, Bool>,
   ho: AllTrue(o), -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
@@ -439,39 +439,10 @@ def res.need.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: 
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
     AllTrue(oks) -> ResRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)):
-  match r1 r2 hr:
-    case Nt.Res.ret{+w1, Nt.State{+m1, +g1, +p1, +x1, +o1}} Nt.Res.ret{+w2, Nt.State{+m2, +g2, +p2, +x2, +o2}} h0:
-      res.need.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h0, go)
-    case Nt.Res.trap{} Nt.Res.trap{} _:
-      Unit{}
-    case Nt.Res.wrong{} Nt.Res.wrong{} _:
-      Unit{}
-    case Nt.Res.more{} Nt.Res.more{} _:
-      Unit{}
-    case Nt.Res.ret{_, _} Nt.Res.trap{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.ret{_, _} Nt.Res.wrong{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.ret{_, _} Nt.Res.more{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.ret{_, _} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.wrong{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.more{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.ret{_, _} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.trap{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.more{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.ret{_, _} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.trap{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.wrong{} e:
-      Empty.absurd(ResRel(Nt.Res.need(r1, f1), Nt.Res.need(r2, f2)), e)
+  res.rel.elim(r1, r2, a => b => ResRel(Nt.Res.need(a, f1), Nt.Res.need(b, f2)), hr,
+    +w1 => +m1 => +g1 => +p1 => +x1 => +o1 => +w2 => +m2 => +g2 => +p2 => +x2 => +o2 => h =>
+      res.need.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h, go),
+    Unit{}, Unit{}, Unit{})
 
 def state.cell.if.rel(ok: Bool, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +h: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>,
   -f1: Nt.Wd -> Nt.State -> Nt.Res, -f2: Nt.Wd -> Nt.State -> Nt.Res,
@@ -785,39 +756,10 @@ def turn.then.rel(r1: Nt.Res, r2: Nt.Res, -f1: Nt.Wd -> Nt.State -> Nt.Turn, -f2
   go: @+w: Nt.Wd -> @+ws: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+oks: List<&2, Bool> ->
     AllTrue(oks) -> TurnRel(f1(w)(Nt.State{ws, gs, pg, max, oks}), f2(w)(Nt.State{ws, gs, pg, max, Nil{}}))) ->
   TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)):
-  match r1 r2 hr:
-    case Nt.Res.ret{+w1, Nt.State{+m1, +g1, +p1, +x1, +o1}} Nt.Res.ret{+w2, Nt.State{+m2, +g2, +p2, +x2, +o2}} h0:
-      turn.then.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h0, go)
-    case Nt.Res.trap{} Nt.Res.trap{} _:
-      Unit{}
-    case Nt.Res.wrong{} Nt.Res.wrong{} _:
-      Unit{}
-    case Nt.Res.more{} Nt.Res.more{} _:
-      Unit{}
-    case Nt.Res.ret{_, _} Nt.Res.trap{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.ret{_, _} Nt.Res.wrong{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.ret{_, _} Nt.Res.more{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.ret{_, _} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.wrong{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.trap{} Nt.Res.more{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.ret{_, _} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.trap{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.wrong{} Nt.Res.more{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.ret{_, _} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.trap{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
-    case Nt.Res.more{} Nt.Res.wrong{} e:
-      Empty.absurd(TurnRel(Nt.Turn.then(r1, f1), Nt.Turn.then(r2, f2)), e)
+  res.rel.elim(r1, r2, a => b => TurnRel(Nt.Turn.then(a, f1), Nt.Turn.then(b, f2)), hr,
+    +w1 => +m1 => +g1 => +p1 => +x1 => +o1 => +w2 => +m2 => +g2 => +p2 => +x2 => +o2 => h =>
+      turn.then.ret(w1, m1, g1, p1, x1, o1, w2, m2, g2, p2, x2, o2, f1, f2, h, go),
+    Unit{}, Unit{}, Unit{})
 
 def turn.read.rel(bs: Maybe<&2, Re.Bs()>, -f1: Re.Bs() -> Nt.Turn, -f2: Re.Bs() -> Nt.Turn,
   go: @+x: Re.Bs() -> TurnRel(f1(x), f2(x))) -> TurnRel(Nt.Turn.read(bs, f1), Nt.Turn.read(bs, f2)):
@@ -2093,6 +2035,31 @@ def turn.after.run.read3.merge(+fb: Nat, +nf: Nat, +c_src: Rp.Source,
                  End.prepend(qs, Nt.Program.turns(Con{r, rest}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_all}), nf, prog)),
                  End.prepend(Con{q_out, qs}, Nt.Program.turns(rest, Nt.Program.turn(nf, prog, r, Nt.State{ws2, gs2, pg2, U32.to_nat(most), oks_r}), nf, prog)), e_pre))))))}}))
 
+# The next turn uses the same program, input queue and output prefix.
+type TurnContext is Data:
+  TurnContext{fb: Nat, nf: Nat, src: Rp.Source, ds: List<&2, Nat>, top: Nat, ps: Pl.Places, ls: Lb.Labels,
+    at_turn: U32, bank: Bool, rs: Md.Bytes(), qs: Md.Bytes(), most: U32}
+
+def Resume(ctx: TurnContext, +r: Re.Bs(), +rest: Md.Bytes(), +q_out: Re.Bs(), +ws2: List<&2, Nt.Wd>,
+  +gs2: List<&2, Nt.Wd>, +pg2: Nat, +m3: Mm.Buffers, +gs_2: List<&2, Maybe<&2, Nat>>, +cfg3: Md.Cfg) -> Type:
+  match ctx:
+    case TurnContext{+fb, +nf, +c_src, +ds, +top, +ps, +ls, +at_turn, +bank, +rs, +qs, +most}:
+      @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
+      ProgEnv(c_src, ds, top, ps, ls, m3) ->
+      Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
+      StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
+      Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
+      SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)
+
+def NextTurn(+ctx: TurnContext) -> Type:
+  @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
+    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
+    Resume(ctx, r, rest, q_out, ws2, gs2, pg2, m3, gs_2, cfg3)
+
+def NextState(+ctx: TurnContext, +ws2: List<&2, Nt.Wd>, +gs2: List<&2, Nt.Wd>, +pg2: Nat, +gs_2: List<&2, Maybe<&2, Nat>>) -> Type:
+  @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+m3: Mm.Buffers -> @+cfg3: Md.Cfg ->
+    Resume(ctx, r, rest, q_out, ws2, gs2, pg2, m3, gs_2, cfg3)
+
 def turn.after.run.read3.cont(rs: Md.Bytes(), +fb: Nat,
   +nf: Nat, +c_src: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +at_turn: U32,
   +ws2: List<&2, Nt.Wd>, +gs2: List<&2, Nt.Wd>, +pg2: Nat,
@@ -2113,13 +2080,7 @@ def turn.after.run.read3.cont(rs: Md.Bytes(), +fb: Nat,
     {Nt.Program.turn(nf, Rp.Source.program(c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_pre, tail)}) ==
      Nt.Turn.ask{q_out, Nt.State{ws2, gs2, pg2, U32.to_nat(most), tail}} : Nt.Turn},
   hat3: Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, rs, Con{q_out, qs}),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out2: Re.Bs() -> @+m_n: Mm.Buffers -> @+cfg_n: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m_n) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m_n, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m_n, most) ->
-    Aw.At(cfg_n, m_n, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out2, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg_n, gs_2, Con{q_out2, qs}, most)) ->
+  next_turn: NextState(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, ws2, gs2, pg2, gs_2)) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match rs et0 hat3 next_turn:
     case Nil{} et0_0 hat3_0 _:
@@ -2196,13 +2157,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
   +hinv2: Sp.Inv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, [w_len, w_adr, Nt.Wd.num{3n}], Nil{}, bank, m2),
   hbl9: Bl.Block(Tu.Turn.tail(), Re.Nums{ps, ls}, m2, pc9, kc9),
   hat2: Aw.At(cfg2, m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, rs, qs),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+m3: Mm.Buffers -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextState(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, ws2, gs2, pg2, gs_2)) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match rd erd eturn:
     case None{} _ et0:
@@ -2275,13 +2230,7 @@ def turn.after.run.dispatch(w_st: Nt.Wd, +fb: Nat,
   hinv2: Sp.Inv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, [w_len, w_adr, w_st], Nil{}, bank, m2),
   hbl9: Bl.Block(Tu.Turn.tail(), Re.Nums{ps, ls}, m2, pc9, kc9),
   hat2: Aw.At(cfg2, m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, rs, qs),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+m3: Mm.Buffers -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextState(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, ws2, gs2, pg2, gs_2)) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match w_st eturn hinv2:
     case Nt.Wd.num{0n} et0 hi0:
@@ -2441,14 +2390,7 @@ def turn.after.run.call(+fb: Nat,
   hcall: CallOut(fb, nf, Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)),
     bank, pc8, body_run, [Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}], [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}],
     Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0), gs1, pg1, Program.funs(c_src), cfg_r, m_r, gs_1, rs, qs, most),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
-    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match hcall:
     case Tuple{+oks_2, Inl{Tuple{hoat2, ew}}}:
@@ -2618,14 +2560,7 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
   +hsi1: StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws1, gs1, pg1, U32.to_nat(most), [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{a}], Nil{}, bank, m1, most),
   hat1: Aw.At(cfg1, m1, pc3, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_1,
     Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
-    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match ok eok eturn:
     case False{} _ et0:
@@ -2736,14 +2671,7 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
        t2 => Nt.Turn.call(nf, Rt.Rt.run(), [Nt.Wd.adr{a}, Nt.Wd.num{List.length(&2, Word(8n), x)}], t2, Program.funs(c_src), st => t3 => Nt.Turn.status(st, t3)))) : Nt.Turn},
   hat1: Aw.At(cfg1, m1, pc3, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_1,
     Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
-    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match w_al hsi1 eturn:
     case Nt.Wd.none{} +hsi1_0 et0:
@@ -2861,14 +2789,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
     bank, pc2, body_alloc, [Nt.Wd.num{List.length(&2, Word(8n), x)}], [Nt.Wd.num{List.length(&2, Word(8n), x)}],
     ws_0, gs_0_r, pg_0, Program.funs(c_src), cfg_a, m_a, gs_0,
     Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs, most),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
-    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most):
   match hcall:
     case Tuple{+oks_1, Inl{Tuple{hoat1, ew}}}:
@@ -2999,14 +2920,7 @@ def run.turn.alloc(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair: ExecPair(c_
   +hsi: StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws, gs_r, pg, U32.to_nat(most), Nil{}, Nil{}, bank, m, most),
   +hyes: {Nt.Nat.fits(List.length(&2, Word(8n), x)) == True{} : Bool},
   hat: Aw.At(cfg, m, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs, Con{x, rs}, qs),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
-    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws, gs_r, pg, cfg, gs, qs, most):
   match exec_pair:
     case Tuple{exec_alloc, exec_run}:
@@ -3096,14 +3010,7 @@ def run.turn.sized(fits: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair:
   efits: {Nt.Nat.fits(List.length(&2, Word(8n), x)) == fits : Bool},
   +hsi: StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws, gs_r, pg, U32.to_nat(most), Nil{}, Nil{}, bank, m, most),
   hat: Aw.At(cfg, m, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs, Con{x, rs}, qs),
-  next_turn: @+r: Re.Bs() -> @+rest: Md.Bytes() -> @+q_out: Re.Bs() -> @+ws2: List<&2, Nt.Wd> -> @+gs2: List<&2, Nt.Wd> -> @+pg2: Nat ->
-    @+m3: Mm.Buffers -> @+gs_2: List<&2, Maybe<&2, Nat>> -> @+cfg3: Md.Cfg ->
-    @+ers: {rs == Con{r, rest} : Md.Bytes()} ->
-    ProgEnv(c_src, ds, top, ps, ls, m3) ->
-    Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)) ->
-    StateInv(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m3, most) ->
-    Aw.At(cfg3, m3, U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_2, Con{r, rest}, Con{q_out, qs}) ->
-    SessionOut(TurnsBound(rest, fb), nf, Rp.Source.program(c_src), r, rest, ws2, gs2, pg2, cfg3, gs_2, Con{q_out, qs}, most)) ->
+  next_turn: NextTurn(TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most})) ->
   SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(c_src), x, rs, ws, gs_r, pg, cfg, gs, qs, most):
   match fits efits:
     case False{} +hno:
