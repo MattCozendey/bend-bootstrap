@@ -169,18 +169,29 @@ def Pt.value(+p: Pt, x: Nt.Exp, v: Fl.Val) -> Pt:
 def Pt.frame(+p: Pt, x: Nt.Exp, f: Fl.Frame) -> Pt:
   Pt{Pt.env(p), x, Pt.n(p), Pt.ls(p), Pt.h(p), Pt.e(p), Con{f, Pt.fs(p)}}
 
+def good.snoc.Goal(w: Fl.Val, u: Fl.Val) -> Type:
+  @+g0: Ss.T(Re.Val.is_good(w, Re.Place.value{})) -> Ss.T(Re.Val.is_good(Fl.Val.snoc(u, w), Re.Place.held{}))
+
+def good.snoc.cons(+w: Fl.Val, +a: Fl.Val, +b: Fl.Val, +hb: {Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.held{}) == True{} : Bool},
+  ih: @+c1: Fl.Val -> @+h1: {Re.Val.is_good(b, Re.Place.held{}) == True{} : Bool} -> good.snoc.Goal(c1, b)) ->
+  good.snoc.Goal(w, Fl.Val.con{a, b}):
+  +g0 => K.and.i(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.snoc(b, w), Re.Place.held{}),
+    K.and.l(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb),
+    ih(w, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb), g0))
+
 def good.snoc(e: Fl.Val, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.held{})), +g: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})):
   Vf.val.list.rec(~Fl.Val, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
-    ~(w => u => @+g0: Ss.T(Re.Val.is_good(w, Re.Place.value{})) -> Ss.T(Re.Val.is_good(Fl.Val.snoc(u, w), Re.Place.held{}))), ~(_ => {==}),
-    ~(w => _ => g0 => K.and.i(Re.Val.is_good(w, Re.Place.value{}), True{}, g0, {==})),
-    ~(w => a => b => hb => ih => g0 => K.and.i(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.snoc(b, w), Re.Place.held{}),
-      K.and.l(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb),
-      ih(w, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb), g0))),
+    ~good.snoc.Goal, ~(+_ => {==}),
+    ~(+w => +_ => +g0 => K.and.i(Re.Val.is_good(w, Re.Place.value{}), True{}, g0, {==})),
+    ~good.snoc.cons,
     e, v, h)(g)
 
-def good.at.step(j: Nat, +a: Fl.Val, +b: Fl.Val, +v: Fl.Val, +hb: Ss.T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.held{})),
-  ih: @+w1: Fl.Val -> @+h1: Ss.T(Re.Val.is_good(b, Re.Place.held{})) -> @+j1: Nat -> {Fl.Val.at(b, j1) == Some{w1} : Maybe<&2, Fl.Val>} -> Ss.T(Re.Val.is_good(w1, Re.Place.value{})),
-  at: {Fl.Val.at(Fl.Val.con{a, b}, j) == Some{v} : Maybe<&2, Fl.Val>}) -> Ss.T(Re.Val.is_good(v, Re.Place.value{})):
+def good.at.Goal(w: Fl.Val, u: Fl.Val) -> Type:
+  @+j: Nat -> {Fl.Val.at(u, j) == Some{w} : Maybe<&2, Fl.Val>} -> Ss.T(Re.Val.is_good(w, Re.Place.value{}))
+
+def good.at.step(+v: Fl.Val, +a: Fl.Val, +b: Fl.Val, +hb: Ss.T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.held{})),
+  ih: @+w1: Fl.Val -> @+h1: Ss.T(Re.Val.is_good(b, Re.Place.held{})) -> good.at.Goal(w1, b),
+  +j: Nat, at: {Fl.Val.at(Fl.Val.con{a, b}, j) == Some{v} : Maybe<&2, Fl.Val>}) -> Ss.T(Re.Val.is_good(v, Re.Place.value{})):
   match j:
     case 0n:
       %K.some.inj(Fl.Val, a, v, at) : Ss.T(Re.Val.is_good(_, Re.Place.value{}))
@@ -188,11 +199,14 @@ def good.at.step(j: Nat, +a: Fl.Val, +b: Fl.Val, +v: Fl.Val, +hb: Ss.T(Re.Val.is
     case 1n+j1:
       ih(v, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), hb), j1, at)
 
+def good.at.base(+w: Fl.Val, +h: {Re.Val.is_good(Fl.Val.nil{}, Re.Place.held{}) == True{} : Bool}) -> good.at.Goal(w, Fl.Val.nil{}):
+  +_ => at0 => K.none.some(Fl.Val, Ss.T(Re.Val.is_good(w, Re.Place.value{})), w, at0)
+
 def good.at(e: Fl.Val, i: Nat, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.held{})), at: {Fl.Val.at(e, i) == Some{v} : Maybe<&2, Fl.Val>}) -> Ss.T(Re.Val.is_good(v, Re.Place.value{})):
   Vf.val.list.rec(~Fl.Val, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
-    ~(w => u => @+j: Nat -> {Fl.Val.at(u, j) == Some{w} : Maybe<&2, Fl.Val>} -> Ss.T(Re.Val.is_good(w, Re.Place.value{}))), ~(_ => {==}),
-    ~(w => _ => _ => at0 => K.none.some(Fl.Val, Ss.T(Re.Val.is_good(w, Re.Place.value{})), w, at0)),
-    ~(w => a => b => hb => ih => j => at0 => good.at.step(j, a, b, w, hb, ih, at0)),
+    ~good.at.Goal, ~(+_ => {==}),
+    ~good.at.base,
+    ~good.at.step,
     e, v, h)(i, at)
 
 def at.local(+x: Ss.Fix, +a: Nat, +b: Nat, p: Pt, at: At(x, p, Nat.add(a, b)), +w: Nt.Wd, +i: Ss.Here, live: Ss.Here.live(x, i), +after: Ss.Here.after(a, Pt.h(p), i)) -> At(x, Pt.local(p, w, i), b):

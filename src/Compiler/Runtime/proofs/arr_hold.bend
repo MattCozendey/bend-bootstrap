@@ -191,7 +191,7 @@ def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -
     +c => ({==}, {==}),
     +c => +x1 => +xs => +y1 => +ys => _ => ih1 => ih2 => less.con(x1, xs, y1, ys, ih1, ih2),
     +c => +v => +w => _ => ({==}, {==}),
-    +c => +t => +d => +xs => +a => +s => +k => +u => _ => ({==}, L.lin([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], L.C{0n}, L.V{0n}, [], Unit{}, {==})),
+    +c => +t => +d => +xs => +a => +s => +k => +u => _ => ({==}, K.le.of_zero(Sp.Tree.words(Sp.Tree.cell{t, d, xs}))),
     +c => +t => +d => +xs => +u => +e => +ys => _ => _ => ih => less.cell(t, d, xs, u, e, ys, ih),
     ds, x, y, h)
 
@@ -352,7 +352,7 @@ def keeps.trans(+m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.
 def Cell.is_solid(t: Nt.Cell) -> Bool:
   match t:
     case Nt.Cell.ctor{+k, +n}:
-      Bool.not(Sd.Name.is_eq(k, Sl.Name.leaf()) && Nat.is_eq(n, 1n)) && Bool.not(Sd.Name.is_eq(k, Sl.Name.node()) && Nat.is_eq(n, 2n))
+      Bool.not(Sd.Name.same(k, Sl.Name.leaf()) && Nat.is_eq(n, 1n)) && Bool.not(Sd.Name.same(k, Sl.Name.node()) && Nat.is_eq(n, 2n))
     case _:
       True{}
 

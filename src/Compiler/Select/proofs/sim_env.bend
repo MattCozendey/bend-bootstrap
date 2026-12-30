@@ -211,10 +211,21 @@ def env.rel.rec(~C: Data, ~RC: C -> RelCtx, ~P: C -> Fl.Val -> Nat -> Type,
     case Fl.Val.exp{_, _} r: match r:
 
 # one more local, and new cells
+def rel.next.Goal(c: RelCtx, u: Fl.Val, i0: Nat) -> Type:
+  @+k0: Ss.Here -> @-a0: Nat -> @+af0: Ss.Here.after(a0, RelCtx.h(c), k0) -> @+x0: Nt.Wd -> Env.rel(u, RelCtx.env(c), i0, Nt.Wds.snoc(RelCtx.ls(c), x0), k0)
+
+def rel.next.cons(+c: RelCtx, +v: Fl.Val, +rest: Fl.Val, +i0: Nat,
+  hd: Exp.holds(Sl.Env.at(RelCtx.env(c), i0), Re.Tree.of(v), RelCtx.ls(c), RelCtx.h(c)),
+  r: Env.rel(rest, RelCtx.env(c), 1n+i0, RelCtx.ls(c), RelCtx.h(c)), ih: rel.next.Goal(c, rest, 1n+i0)) ->
+  rel.next.Goal(c, Fl.Val.con{v, rest}, i0):
+  +k0 => a0 => +af0 => +x0 => (exp.next(Sl.Env.at(RelCtx.env(c), i0), Re.Tree.of(v), RelCtx.ls(c), RelCtx.h(c), k0, a0, af0, x0, hd), ih(k0, a0, af0, x0))
+
+def rel.next.base(+c: RelCtx, +i: Nat, +r: {i == Env.size(RelCtx.env(c)) : Nat}) -> rel.next.Goal(c, Fl.Val.nil{}, i):
+  +_ => _ => +_ => +_ => r
+
 def rel.next(e: Fl.Val, +env: Sl.Env, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.Here, -a: Nat, +after: Ss.Here.after(a, h, k), +x: Nt.Wd, rel: Env.rel(e, env, i, ls, h)) -> Env.rel(e, env, i, Nt.Wds.snoc(ls, x), k):
-  env.rel.rec(RelCtx, c => c, c => u => i0 => @+k0: Ss.Here -> @-a0: Nat -> @+af0: Ss.Here.after(a0, RelCtx.h(c), k0) -> @+x0: Nt.Wd -> Env.rel(u, RelCtx.env(c), i0, Nt.Wds.snoc(RelCtx.ls(c), x0), k0),
-    +c => +v => +_ => +i0 => hd => _ => ih => +k0 => a0 => +af0 => +x0 => (exp.next(Sl.Env.at(RelCtx.env(c), i0), Re.Tree.of(v), RelCtx.ls(c), RelCtx.h(c), k0, a0, af0, x0, hd), ih(k0, a0, af0, x0)),
-    +_ => +_ => r => +_ => _ => +_ => +_ => r,
+  env.rel.rec(RelCtx, c => c, rel.next.Goal, rel.next.cons,
+    rel.next.base,
     RelCtx{env, ls, h}, e, i, rel)(k, a, after, x)
 
 # an environment has as many levels as values
@@ -245,11 +256,22 @@ def rel.end(+env: Sl.Env, +x: Nt.Exp, +i: Nat, r: {i == Env.size(env) : Nat}) ->
   Equal.cong(Nat, Nat, n => 1n+n, i, Env.size(env), r)
 
 # one more value v, which the expression x gives
+def rel.more.Goal(c: RelCtx, u: Fl.Val, i0: Nat) -> Type:
+  @+x0: Nt.Exp -> @+v0: Fl.Val -> @+ho0: Exp.holds(x0, Re.Tree.of(v0), RelCtx.ls(c), RelCtx.h(c)) -> Env.rel(Fl.Val.snoc(u, v0), Sl.Env.snoc(RelCtx.env(c), x0), i0, RelCtx.ls(c), RelCtx.h(c))
+
+def rel.more.cons(+c: RelCtx, +u: Fl.Val, +rest: Fl.Val, +i0: Nat,
+  hd: Exp.holds(Sl.Env.at(RelCtx.env(c), i0), Re.Tree.of(u), RelCtx.ls(c), RelCtx.h(c)),
+  r: Env.rel(rest, RelCtx.env(c), 1n+i0, RelCtx.ls(c), RelCtx.h(c)), ih: rel.more.Goal(c, rest, 1n+i0)) ->
+  rel.more.Goal(c, Fl.Val.con{u, rest}, i0):
+  +x0 => +v0 => +ho0 => (rel.old(u, RelCtx.env(c), x0, i0, RelCtx.ls(c), RelCtx.h(c), rel.lt(rest, RelCtx.env(c), i0, RelCtx.ls(c), RelCtx.h(c), r), hd), ih(x0, v0, ho0))
+
+def rel.more.base(+c: RelCtx, +i0: Nat, +r: {i0 == Env.size(RelCtx.env(c)) : Nat}) -> rel.more.Goal(c, Fl.Val.nil{}, i0):
+  +x0 => +v0 => +ho0 => (rel.new(v0, RelCtx.env(c), x0, i0, RelCtx.ls(c), RelCtx.h(c), r, ho0), rel.end(RelCtx.env(c), x0, i0, r))
+
 def rel.more(e: Fl.Val, +env: Sl.Env, +x: Nt.Exp, +v: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Env.rel(e, env, i, ls, h), +holds: Exp.holds(x, Re.Tree.of(v), ls, h)) ->
   Env.rel(Fl.Val.snoc(e, v), Sl.Env.snoc(env, x), i, ls, h):
-  env.rel.rec(RelCtx, c => c, c => u => i0 => @+x0: Nt.Exp -> @+v0: Fl.Val -> @+ho0: Exp.holds(x0, Re.Tree.of(v0), RelCtx.ls(c), RelCtx.h(c)) -> Env.rel(Fl.Val.snoc(u, v0), Sl.Env.snoc(RelCtx.env(c), x0), i0, RelCtx.ls(c), RelCtx.h(c)),
-    +c => +u => +rest => +i0 => hd => r => ih => +x0 => +v0 => +ho0 => (rel.old(u, RelCtx.env(c), x0, i0, RelCtx.ls(c), RelCtx.h(c), rel.lt(rest, RelCtx.env(c), i0, RelCtx.ls(c), RelCtx.h(c), r), hd), ih(x0, v0, ho0)),
-    +c => +i0 => +r => +x0 => +v0 => +ho0 => (rel.new(v0, RelCtx.env(c), x0, i0, RelCtx.ls(c), RelCtx.h(c), r, ho0), rel.end(RelCtx.env(c), x0, i0, r)),
+  env.rel.rec(RelCtx, c => c, rel.more.Goal, rel.more.cons,
+    rel.more.base,
     RelCtx{env, ls, h}, e, i, rel)(x, v, holds)
 
 def rel.at.fst(-A: Data, -B: Data, p: Gc.And(A, B)) -> A:

@@ -66,17 +66,20 @@ def one(+e: Fl.Val, +x: Fl.Val, d: E.T(Fl.Val.is_data(e)), q: {e == x : Fl.Val})
 def LookGoal(v: Fl.Val) -> Type:
   @+n: Nat -> @+i: Nat -> @+x: Fl.Val -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x))
 
-# LAW: an element is a term
-def look(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
-  Fv.val.ind(~LookGoal, ~(u => sub => n0 => i0 => x0 => q0 =>
-    Fv.look.elim(u, n0, i0, z => r => Fv.Sub(~LookGoal, z) -> @+e0: {r == Some{x0} : E.Mv()} -> E.T(Fl.Val.is_term(x0)),
+def look.step(+u: Fl.Val, sub: Fv.Sub(LookGoal, u)) -> LookGoal(u):
+  +n0 => +i0 => +x0 => +q0 =>
+    Fv.look.elim(u, n0, i0, z => r => Fv.Sub(LookGoal, z) -> @+e0: {r == Some{x0} : E.Mv()} -> E.T(Fl.Val.is_term(x0)),
       k => e => _ => e0 => Wk.three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, E.T(Fl.Val.is_term(x0)), Wk.leaf.is(k, e, n0, i0, x0, e0), ek => de => ex => one(e, x0, de, ex)),
       k => a => b => s0 => e0 => Fv.sub.node(~LookGoal, k, a, b, E.T(Fl.Val.is_term(x0)), s0, ga => gb =>
         pick(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0))), x0,
           K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)))) == Some{x0} : E.Mv()},
             Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)))), n0, x0, e0)),
           p => ga(Nt.Nat.half(n0), i0, x0, p), p => gb(Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)), x0, p))),
-      _ => _ => e0 => E.none.at(E.T(Fl.Val.is_term(x0)), x0, e0))(sub, q0)), v)(n, i, x, q)
+      _ => _ => e0 => E.none.at(E.T(Fl.Val.is_term(x0)), x0, e0))(sub, q0)
+
+# LAW: an element is a term
+def look(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
+  Fv.val.ind(~LookGoal, ~look.step, v)(n, i, x, q)
 
 def left(m: E.Mv(), +b: Fl.Val, +x: Fl.Val, q: {Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), m) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
   match m:

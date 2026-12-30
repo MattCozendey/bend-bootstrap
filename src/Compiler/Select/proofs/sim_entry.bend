@@ -110,7 +110,10 @@ def Each(vs: Fl.Val, es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here) ->
     case _ _:
       Empty
 
-def rel.with.nil(es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), each: Each(Fl.Val.nil{}, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, Fl.Val.nil{}), Sl.Env.with(es, env0), 0n, ls, h):
+def rel.with.Goal(ctx: Unit, u: Fl.Val) -> Type:
+  @+es1: List<&2, Nt.Exp> -> @+e1: Fl.Val -> @+env1: Sl.Env -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> Se.Env.rel(e1, env1, 0n, ls1, h1) -> @+ge1: Ss.T(Re.Val.is_good(e1, Re.Place.held{})) -> Each(u, es1, ls1, h1) -> Se.Env.rel(Fl.Val.append(e1, u), Sl.Env.with(es1, env1), 0n, ls1, h1)
+
+def rel.with.nil(+ctx: Unit, +ok: Ss.T(Re.Val.is_good(Fl.Val.nil{}, Re.Place.held{})), +es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), each: Each(Fl.Val.nil{}, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, Fl.Val.nil{}), Sl.Env.with(es, env0), 0n, ls, h):
   match es each:
     case Nil{} _:
       %Equal.sym(Fl.Val, Fl.Val.append(e0, Fl.Val.nil{}), e0, Op.append.nil(e0, ge)) : Se.Env.rel(_, env0, 0n, ls, h)
@@ -118,8 +121,9 @@ def rel.with.nil(es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2,
     case Con{+x, +more} r:
       Empty.absurd(Se.Env.rel(Fl.Val.append(e0, Fl.Val.nil{}), Sl.Env.with(Con{x, more}, env0), 0n, ls, h), r)
 
-def rel.with.con(+u: Fl.Val, +rest: Fl.Val, es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, rest}, Re.Place.held{})), each: Each(Fl.Val.con{u, rest}, es, ls, h),
-  ih: @+c1: Unit -> @+h1: Ss.T(Re.Val.is_good(rest, Re.Place.held{})) -> @+es1: List<&2, Nt.Exp> -> @+e1: Fl.Val -> @+env1: Sl.Env -> @+ls1: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Se.Env.rel(e1, env1, 0n, ls1, h2) -> @+ge1: Ss.T(Re.Val.is_good(e1, Re.Place.held{})) -> Each(rest, es1, ls1, h2) -> Se.Env.rel(Fl.Val.append(e1, rest), Sl.Env.with(es1, env1), 0n, ls1, h2)) -> Se.Env.rel(Fl.Val.append(e0, Fl.Val.con{u, rest}), Sl.Env.with(es, env0), 0n, ls, h):
+def rel.with.con(+ctx: Unit, +u: Fl.Val, +rest: Fl.Val, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, rest}, Re.Place.held{})),
+  ih: @+c1: Unit -> @+h1: Ss.T(Re.Val.is_good(rest, Re.Place.held{})) -> rel.with.Goal(c1, rest),
+  +es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), each: Each(Fl.Val.con{u, rest}, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, Fl.Val.con{u, rest}), Sl.Env.with(es, env0), 0n, ls, h):
   match es each:
     case Con{+x, +more} Tuple{+one, r}:
       %Op.append.snoc(e0, u, rest) : Se.Env.rel(_, Sl.Env.with(more, Sl.Env.snoc(env0, x)), 0n, ls, h)
@@ -129,10 +133,9 @@ def rel.with.con(+u: Fl.Val, +rest: Fl.Val, es: List<&2, Nt.Exp>, +e0: Fl.Val, +
 
 def rel.with(vs: Fl.Val, es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Each(vs, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, vs), Sl.Env.with(es, env0), 0n, ls, h):
   Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
-    ~(_ => u => @+es1: List<&2, Nt.Exp> -> @+e1: Fl.Val -> @+env1: Sl.Env -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> Se.Env.rel(e1, env1, 0n, ls1, h1) -> @+ge1: Ss.T(Re.Val.is_good(e1, Re.Place.held{})) -> Each(u, es1, ls1, h1) -> Se.Env.rel(Fl.Val.append(e1, u), Sl.Env.with(es1, env1), 0n, ls1, h1)),
-    ~(_ => {==}),
-    ~(_ => _ => es1 => e1 => env1 => ls1 => h1 => rel1 => ge1 => each1 => rel.with.nil(es1, e1, env1, ls1, h1, rel1, ge1, each1)),
-    ~(_ => u => rest => g0 => ih => es1 => e1 => env1 => ls1 => h1 => rel1 => ge1 => each1 => rel.with.con(u, rest, es1, e1, env1, ls1, h1, rel1, ge1, g0, each1, ih)),
+    ~rel.with.Goal,
+    ~(+_ => {==}),
+    ~rel.with.nil, ~rel.with.con,
     vs, Unit{}, good)(es, e0, env0, ls, h, rel, ge, each)
 
 def rel.of(+vs: Fl.Val, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Each(vs, es, ls, h)) -> Se.Env.rel(vs, Sl.Env.of(es), 0n, ls, h):
@@ -165,9 +168,9 @@ def locs.con(+u: Fl.Val, +rest: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.He
 def locs.each(vs: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(vs, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws)) -> Locs(vs, i, ls, h, zk, ws):
   Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
     ~(_ => u => @+i1: Nat -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> @+zk1: Gc.Tree -> @+ws1: List<&2, Nt.Wd> -> @+e1: {Wds.drop(ls1, i1) == ws1 : List<&2, Nt.Wd>} -> Ss.Here.all(h1, Re.Trees.append(Re.Val.tree(u, True{}), Gc.Tree.con{zk1, Gc.Tree.nil{}}), ws1) -> Locs(u, i1, ls1, h1, zk1, ws1)),
-    ~(_ => {==}),
-    ~(_ => _ => i1 => ls1 => h1 => zk1 => ws1 => e1 => all1 => locs.last(i1, ls1, h1, zk1, ws1, e1, head(h1, zk1, Gc.Tree.nil{}, ws1, all1))),
-    ~(_ => u => rest => g0 => ih => i1 => ls1 => h1 => zk1 => ws1 => e1 => all1 => locs.con(u, rest, i1, ls1, h1, zk1, ws1, e1, head(h1, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk1, Gc.Tree.nil{}}), ws1, all1),
+    ~(+_ => {==}),
+    ~(+_ => +_ => +i1 => +ls1 => +h1 => +zk1 => +ws1 => +e1 => all1 => locs.last(i1, ls1, h1, zk1, ws1, e1, head(h1, zk1, Gc.Tree.nil{}, ws1, all1))),
+    ~(+_ => +u => +rest => +g0 => ih => +i1 => +ls1 => +h1 => +zk1 => +ws1 => +e1 => all1 => locs.con(u, rest, i1, ls1, h1, zk1, ws1, e1, head(h1, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk1, Gc.Tree.nil{}}), ws1, all1),
       +more => e2 => hs => ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0), 1n+i1, ls1, h1, zk1, more, e2, hs))),
     vs, Unit{}, good)(i, ls, h, zk, ws, e, all)
 
@@ -229,15 +232,23 @@ def tree.get(+zs: Gc.Tree, +i: Nat, +z: Gc.Tree, +more: Gc.Tree, e: {Trees.drop(
   {==}
 
 # the values vs are in the cell of the local l, from its word i on
+def loads.each.Goal(ctx: Unit, u: Fl.Val) -> Type:
+  @+l1: Nat -> @+i1: Nat -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> @+w1: Nt.Wd -> @+t1: Nt.Cell -> @+d1: Bool -> @+zs1: Gc.Tree -> @+g1: {Nt.Wds.get(ls1, l1) == Some{w1} : Maybe<&2, Nt.Wd>} -> @+s1: {Ah.Cell.is_solid(t1) == True{} : Bool} -> @+hl1: Ss.Here.holds(h1, Gc.Tree.cell{t1, d1, zs1}, w1) -> @+e1: {Trees.drop(zs1, i1) == Re.Val.tree(u, True{}) : Gc.Tree} -> Each(u, Sl.Exp.loads(Fl.Val.length(u), l1, i1), ls1, h1)
+
+def loads.each.cons(+ctx: Unit, +u: Fl.Val, +rest: Fl.Val, +g0: {Re.Val.is_good(Fl.Val.con{u, rest}, Re.Place.held{}) == True{} : Bool},
+  ih: @+c1: Unit -> @+h1: {Re.Val.is_good(rest, Re.Place.held{}) == True{} : Bool} -> loads.each.Goal(c1, rest)) ->
+  loads.each.Goal(ctx, Fl.Val.con{u, rest}):
+  +l1 => +i1 => +ls1 => +h1 => +w1 => +t1 => +d1 => +zs1 => +g1 => +s1 => +hl1 => +e1 =>
+    ((w1, (t1, (d1, (zs1, (g1, (s1, (hl1, tree.get(zs1, i1, Re.Tree.of(u), Re.Val.tree(rest, True{}), e1)))))))),
+      ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0), l1, 1n+i1, ls1, h1, w1, t1, d1, zs1, g1, s1, hl1, Equal.cong(Gc.Tree, Gc.Tree, y => Trees.rest(y), Trees.drop(zs1, i1), Gc.Tree.con{Re.Tree.of(u), Re.Val.tree(rest, True{})}, e1)))
+
 def loads.each(vs: Fl.Val, +l: Nat, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, +solid: {Ah.Cell.is_solid(t) == True{} : Bool}, +holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w),
   +e: {Trees.drop(zs, i) == Re.Val.tree(vs, True{}) : Gc.Tree}, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> Each(vs, Sl.Exp.loads(Fl.Val.length(vs), l, i), ls, h):
   Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
-    ~(_ => u => @+l1: Nat -> @+i1: Nat -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> @+w1: Nt.Wd -> @+t1: Nt.Cell -> @+d1: Bool -> @+zs1: Gc.Tree -> @+g1: {Nt.Wds.get(ls1, l1) == Some{w1} : Maybe<&2, Nt.Wd>} -> @+s1: {Ah.Cell.is_solid(t1) == True{} : Bool} -> @+hl1: Ss.Here.holds(h1, Gc.Tree.cell{t1, d1, zs1}, w1) -> @+e1: {Trees.drop(zs1, i1) == Re.Val.tree(u, True{}) : Gc.Tree} -> Each(u, Sl.Exp.loads(Fl.Val.length(u), l1, i1), ls1, h1)),
-    ~(_ => {==}),
-    ~(_ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Unit{}),
-    ~(_ => u => rest => g0 => ih => l1 => i1 => ls1 => h1 => w1 => t1 => d1 => zs1 => g1 => s1 => hl1 => e1 =>
-      ((w1, (t1, (d1, (zs1, (g1, (s1, (hl1, tree.get(zs1, i1, Re.Tree.of(u), Re.Val.tree(rest, True{}), e1)))))))),
-        ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0), l1, 1n+i1, ls1, h1, w1, t1, d1, zs1, g1, s1, hl1, Equal.cong(Gc.Tree, Gc.Tree, y => Trees.rest(y), Trees.drop(zs1, i1), Gc.Tree.con{Re.Tree.of(u), Re.Val.tree(rest, True{})}, e1)))),
+    ~loads.each.Goal,
+    ~(+_ => {==}),
+    ~(+_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => +_ => Unit{}),
+    ~loads.each.cons,
     vs, Unit{}, good)(l, i, ls, h, w, t, d, zs, g, solid, holds, e)
 
 # what a function captured, in its cell

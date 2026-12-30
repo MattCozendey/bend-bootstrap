@@ -30,7 +30,6 @@ import ../shelf.bend as Sh
 import ./edit_users.bend as Eu
 import ./edit_left.bend as Lf
 import ./part_known.bend as Pk
-import ./term_refs.bend as Tr
 import ./ctx.bend as Ctx
 
 # The 1s of small books over a change
@@ -328,39 +327,14 @@ def one_step(b: Bool, +shown: List<&2, Ctx.Name()>, +i: D.Instance, +w: Ctx.Worl
 # do not have the changed def. Their defs are the same after the change.
 
 def Out.if(b: Bool, +k: Ctx.Name(), rest: Ctx.Names()) -> Ctx.Names():
-  match b:
-    case True{}:
-      rest
-    case False{}:
-      Con{k, rest}
+  E.Names.out.if(b, k, rest)
 
 # the names of ks that are not in g
 def Out(ks: Ctx.Names(), +g: Ctx.Marks()) -> Ctx.Names():
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{+k, rest}:
-      Out.if(Y.Marks.has(k, g), k, Out(rest, g))
-
-def out_has_if(b: Bool, a: Bool, +j: Ctx.Name(), +rest: Ctx.Names(), +g: Ctx.Marks(), +k: Ctx.Name(), eb: {Y.Marks.has(j, g) == b : Bool}, ea: {Sd.Name.is_eq(j, k) == a : Bool}, hk: Bop.True(Bool.or(a, Th.Names.has(rest, k))), hg: Bop.False(Y.Marks.has(k, g)),
-  go: Bop.True(Th.Names.has(rest, k)) -> Bop.True(Th.Names.has(Out(rest, g), k))) -> Bop.True(Th.Names.has(Out.if(b, j, Out(rest, g)), k)):
-  match b a:
-    case True{} True{}:
-      +ej = Np.name.eq(j, k, ea)
-      K.ft(Bop.True(Th.Names.has(Out.if(True{}, j, Out(rest, g)), k)), Equal.trans(Bool, True{}, Y.Marks.has(k, g), False{}, (%ej : {True{} == Y.Marks.has(_, g) : Bool}; Equal.sym(Bool, Y.Marks.has(j, g), True{}, eb)), hg))
-    case True{} False{}:
-      go(hk)
-    case False{} True{}:
-      Bop.or.l(Sd.Name.is_eq(j, k), Th.Names.has(Out(rest, g), k), ea)
-    case False{} False{}:
-      Bop.or.r(Sd.Name.is_eq(j, k), Th.Names.has(Out(rest, g), k), go(hk))
+  E.Names.out(ks, g)
 
 def out_has(ks: Ctx.Names(), +g: Ctx.Marks(), +k: Ctx.Name(), hk: Bop.True(Th.Names.has(ks, k)), +hg: Bop.False(Y.Marks.has(k, g))) -> Bop.True(Th.Names.has(Out(ks, g), k)):
-  match ks:
-    case Nil{}:
-      K.ff(Bop.True(False{}), hk)
-    case Con{+j, +rest}:
-      out_has_if(Y.Marks.has(j, g), Sd.Name.is_eq(j, k), j, rest, g, k, {==}, {==}, hk, hg, h => out_has(rest, g, k, h, hg))
+  R.out_has(ks, g, k, hk, hg)
 
 def out_not_if(b: Bool, a: Bool, +j: Ctx.Name(), +rest: Ctx.Names(), +g: Ctx.Marks(), +n: Ctx.Name(), eb: {Y.Marks.has(j, g) == b : Bool}, ea: {Sd.Name.is_eq(j, n) == a : Bool}, hg: Bop.True(Y.Marks.has(n, g)), ih: Bop.False(Th.Names.has(Out(rest, g), n))) ->
   Bop.False(Th.Names.has(Out.if(b, j, Out(rest, g)), n)):
@@ -401,12 +375,7 @@ def out_within(+ks: Ctx.Names(), +g: Ctx.Marks()) -> Bop.True(Th.Names.within(Ou
 
 # a term of names of ks that names nothing of g names only names out of g
 def term_out(t: Bk.Term, +ks: Ctx.Names(), +g: Ctx.Marks(), +hw: Bop.True(Sl.Term.within(t, ks)), +hc: Bop.False(E.Term.hits(t, g))) -> Bop.True(Sl.Term.within(t, Out(ks, g))):
-  Tr.with_term(t, u => @+hw0: Bop.True(Sl.Term.within(u, ks)) -> @+hc0: Bop.False(E.Term.hits(u, g)) -> Bop.True(Sl.Term.within(u, Out(ks, g))), +u => +hw0 => +hc0 =>
-    (%Equal.sym(Bool, Sl.Term.within(u, Out(ks, g)), Tr.rand(~Ctx.Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), Out(ks, g), Tr.rtree(u)), Tr.within_eq(Out(ks, g), u)) : Bop.True(_)
-      Tr.rand_no_or_imp(~Ctx.Names(), ~Ctx.Marks(), ~Ctx.Names(), ~(ks0 => g0 => cq => {cq == Out(ks0, g0) : Ctx.Names()}), ~False{}, ~False{},
-        ~(ks0 => k => Th.Names.has(ks0, k)), ~(g0 => k => Y.Marks.has(k, g0)), ~(ks0 => k => Th.Names.has(ks0, k)),
-        ~(b => Bop.True(b)), ~(ks0 => g0 => cq => eq => k => h1 => h2 => (%Equal.sym(Ctx.Names(), cq, Out(ks0, g0), eq) : Bop.True(Th.Names.has(_, k)); out_has(ks0, g0, k, h1, h2))),
-        {==}, ks, g, Out(ks, g), {==}, Tr.rtree(u), (%Tr.within_eq(ks, u) : Bop.True(_); hw0), (%Tr.hits_eq(g, u) : Bop.False(_); hc0))))(hw, hc)
+  R.within_rest(t, ks, g, hw, hc)
 
 def closed_step(a: Bool, b: Bool, +m: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +x: Ctx.Defs(), +y: Ctx.Defs(), +ks: Ctx.Names(), +g: Ctx.Marks(), ea: {Th.Names.has(ks, m) == a : Bool}, eb: {Th.Names.has(Out(ks, g), m) == b : Bool},
   +hc: Bop.True(Sl.Defs.within(D.Defs.keep.if(a, Bk.Def{m, T, v, o}, x), ks)), st: Lf.Stay<g, Bk.Def{m, T, v, o}, Lf.Clean(g, Bk.Def{m, T, v, o})>, ih: Bop.True(Sl.Defs.within(x, ks)) -> Bop.True(Sl.Defs.within(y, Out(ks, g)))) ->
@@ -532,10 +501,10 @@ def less_step(has: Bool, zero: Bool, +i: U32, +j: Ctx.Name(), +v: Maybe<&2, Bool
   {Nm.Find.if(Bool, has, zero, O.Marks.less.if(Y.Marks.has(j, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, has, zero, v, lo, hi)) : Maybe<&2, Bool>}:
   match has zero:
     case True{} True{}:
-      %Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, True{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, True{}, v, lo, hi)) : Maybe<&2, Bool>}
+      %Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, True{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, True{}, v, lo, hi)) : Maybe<&2, Bool>}
       {==}
     case True{} False{}:
-      %Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Ok.node_same(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, False{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, False{}, v, lo, hi)) : Maybe<&2, Bool>}
+      %Equal.sym(Ctx.Name(), j, k, Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, eh))) : {Nm.Find.if(Bool, True{}, False{}, O.Marks.less.if(Y.Marks.has(_, g), v), lo2, hi2) == O.Marks.less.if(Y.Marks.has(k, g), Nm.Find.if(Bool, True{}, False{}, v, lo, hi)) : Maybe<&2, Bool>}
       {==}
     case False{} True{}:
       l

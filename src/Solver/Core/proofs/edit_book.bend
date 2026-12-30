@@ -1,4 +1,5 @@
 import Base
+import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -32,6 +33,7 @@ def find_is(ds: Ctx.Defs(), +k: R.Name()) -> {E.Book.find(ds, k) == Ev.Book.get(
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
+      %Equal.sym(Bool, Sd.Name.same(n, k), Sd.Name.is_eq(n, k), Np.name.and(n, True{}, k)) : {E.Book.find.if(_, Bk.Def{n, T, v, o}, u => E.Book.find(r, k)) == Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(r, k)) : Maybe<Bk.Def>}
       find_if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, r, k, find_is(r, k))
 
 def swap_if(b: Bool, +old: Bk.Def, +r: Ctx.Defs(), +d: Bk.Def, ih: {E.Defs.swap(r, d) == Sl.Defs.swap(r, d) : Ctx.Defs()}) -> {Sl.Defs.put.if(b, d, old, u => E.Defs.swap(r, d), r) == Sl.Defs.put.if(b, d, old, u => Sl.Defs.swap(r, d), r) : Ctx.Defs()}:
@@ -48,6 +50,7 @@ def swap_is(ds: Ctx.Defs(), +d: Bk.Def) -> {E.Defs.swap(ds, d) == Sl.Defs.swap(d
     case Con{Bk.Def{+a, +T, +v, +o}, +r} Bk.Def{+b, +T2, +v2, +o2}:
       +old : Bk.Def = Bk.Def{a, T, v, o}
       +d : Bk.Def = Bk.Def{b, T2, v2, o2}
+      %Equal.sym(Bool, Sd.Name.same(a, b), Sd.Name.is_eq(a, b), Np.name.and(a, True{}, b)) : {Sl.Defs.put.if(_, d, old, u => E.Defs.swap(r, d), r) == Sl.Defs.put.if(Sd.Name.is_eq(a, b), d, old, u => Sl.Defs.swap(r, d), r) : Ctx.Defs()}
       swap_if(Sd.Name.is_eq(a, b), old, r, d, swap_is(r, d))
 
 def before_if(b: Bool, +old: Bk.Def, +r: Ctx.Defs(), +d: Bk.Def, +k: R.Name(), ih: {E.Defs.before(r, d, k) == Sl.Defs.before(r, d, k) : Ctx.Defs()}) -> {Sl.Defs.before.if(b, d, old, u => E.Defs.before(r, d, k), r) == Sl.Defs.before.if(b, d, old, u => Sl.Defs.before(r, d, k), r) : Ctx.Defs()}:
@@ -63,6 +66,7 @@ def before_is(ds: Ctx.Defs(), +d: Bk.Def, +k: R.Name()) -> {E.Defs.before(ds, d,
       {==}
     case Con{+old, +r}:
       +a = L.Def.name(old)
+      %Equal.sym(Bool, Sd.Name.same(a, k), Sd.Name.is_eq(a, k), Np.name.and(a, True{}, k)) : {Sl.Defs.before.if(_, d, old, u => E.Defs.before(r, d, k), r) == Sl.Defs.before.if(Sd.Name.is_eq(a, k), d, old, u => Sl.Defs.before(r, d, k), r) : Ctx.Defs()}
       before_if(Sd.Name.is_eq(a, k), old, r, d, k, before_is(r, d, k))
 
 def drop_if(b: Bool, +old: Bk.Def, +r: Ctx.Defs(), +k: R.Name(), ih: {E.Defs.drop(r, k) == Sl.Defs.drop(r, [k]) : Ctx.Defs()}) -> {Sl.Defs.drop.if(b, old, E.Defs.drop(r, k)) == Sl.Defs.drop.if(Bool.or(b, False{}), old, Sl.Defs.drop(r, [k])) : Ctx.Defs()}:
@@ -77,6 +81,7 @@ def drop_is(ds: Ctx.Defs(), +k: R.Name()) -> {E.Defs.drop(ds, k) == Sl.Defs.drop
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
+      %Equal.sym(Bool, Sd.Name.same(k, n), Sd.Name.is_eq(k, n), Np.name.and(k, True{}, n)) : {Sl.Defs.drop.if(_, Bk.Def{n, T, v, o}, E.Defs.drop(r, k)) == Sl.Defs.drop.if(Bool.or(Sd.Name.is_eq(k, n), False{}), Bk.Def{n, T, v, o}, Sl.Defs.drop(r, [k])) : Ctx.Defs()}
       drop_if(Sd.Name.is_eq(k, n), Bk.Def{n, T, v, o}, r, k, drop_is(r, k))
 
 # The place
@@ -114,6 +119,7 @@ def next_is(ds: Ctx.Defs(), +n: R.Name()) -> {E.Defs.next(ds, n) == Names.next(S
       {==}
     case Con{+d, +r}:
       +k = L.Def.name(d)
+      %Equal.sym(Bool, Sd.Name.same(k, n), Sd.Name.is_eq(k, n), Np.name.and(k, True{}, n)) : {E.Defs.next.if(_, r, u => E.Defs.next(r, n)) == Names.next.if(Sd.Name.is_eq(k, n), Sl.Defs.names(r), u => Names.next(Sl.Defs.names(r), n)) : Maybe<&2, R.Name()>}
       next_if(Sd.Name.is_eq(k, n), r, n, next_is(r, n))
 
 # The old def

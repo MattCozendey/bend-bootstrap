@@ -214,7 +214,7 @@ def Spot.of(old: List<&2, Bk.Def>, +k: Name(), +marked_d: Bool, +marks: Nm.Trie<
     case Nil{}:
       Spot.no{gone, Nil{}}
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
-      Spot.if(Sd.Name.is_eq(j, k), gone, Bk.Def{j, T, v, o}, rest,
+      Spot.if(Sd.Name.same(j, k), gone, Bk.Def{j, T, v, o}, rest,
         _ => Spot.past(
           Bool.and(Y.Marks.has(j, marks), Bool.or(Bool.not(marked_d), Bool.not(Y.Marks.has(j, keep)))),
           gone, Con{Bk.Def{j, T, v, o}, rest},

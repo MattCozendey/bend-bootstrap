@@ -91,6 +91,21 @@ def ctor.fields(+p1: Ob.Place, +f1: U32, +l1: U32, +p2: Ob.Place, +f2: U32, +l2:
 # Single-hit Ob.Part dispatcher (0:four 1:byte 2:two 3:three 4:fn 5:fn_low 6:kind 7:kind_low 8:ctor 9:eight 10:half 11:pair)
 # -----------------------------------------------------------------------------------------------------------------------
 
+def Part.sees(-R: Type, -view: Ob.Part -> R) -> Ob.Part -> R -> Type:
+  Vp.cases(Ob.Part -> R -> Type,
+    \{Ob.Part.four: a => Vp.Mark(R, view(Ob.Part.four{a}));
+    \{Ob.Part.byte: a => Vp.Mark(R, view(Ob.Part.byte{a}));
+    \{Ob.Part.two: a => Vp.Mark(R, view(Ob.Part.two{a}));
+    \{Ob.Part.three: a => Vp.Mark(R, view(Ob.Part.three{a}));
+    \{Ob.Part.fn: s => p => u => Vp.Mark(R, view(Ob.Part.fn{s, p, u}));
+    \{Ob.Part.fn_low: s => p => u => Vp.Mark(R, view(Ob.Part.fn_low{s, p, u}));
+    \{Ob.Part.kind: p => Vp.Mark(R, view(Ob.Part.kind{p}));
+    \{Ob.Part.kind_low: p => Vp.Mark(R, view(Ob.Part.kind_low{p}));
+    \{Ob.Part.ctor: p => f => l => Vp.Mark(R, view(Ob.Part.ctor{p, f, l}));
+    \{Ob.Part.eight: a => b => c => e => f => g => h => i => Vp.Mark(R, view(Ob.Part.eight{a, b, c, e, f, g, h, i}));
+    \{Ob.Part.half: a => b => c => e => Vp.Mark(R, view(Ob.Part.half{a, b, c, e}));
+    \{Ob.Part.pair: a => b => Vp.Mark(R, view(Ob.Part.pair{a, b})); \{}}}}}}}}}}}}})
+
 def Part.def_f(-R: Type, d: Ob.Part -> R) -> Ob.Part -> R:
   \{Ob.Part.four: a => d(Ob.Part.four{a});
   \{Ob.Part.byte: a => d(Ob.Part.byte{a});
@@ -121,41 +136,41 @@ def Part.mask_f(+idx: Nat, -R: Type, f: Ob.Part -> R, d: Ob.Part -> R) -> Ob.Par
 
 def Part.HitF(idx: Nat, -R: Type, f: Ob.Part -> R, G: Ob.Part -> R -> Type) -> Type:
   match idx:
-    case 0n: @+a: U32 -> G(Ob.Part.four{a}, f(Ob.Part.four{a}))
-    case 1n: @+a: U32 -> G(Ob.Part.byte{a}, f(Ob.Part.byte{a}))
-    case 2n: @+a: U32 -> G(Ob.Part.two{a}, f(Ob.Part.two{a}))
-    case 3n: @+a: U32 -> G(Ob.Part.three{a}, f(Ob.Part.three{a}))
-    case 4n: @+s: Nt.Side -> @+p: Ob.Place -> @+u: Nat -> G(Ob.Part.fn{s, p, u}, f(Ob.Part.fn{s, p, u}))
-    case 5n: @+s: Nt.Side -> @+p: Ob.Place -> @+u: Nat -> G(Ob.Part.fn_low{s, p, u}, f(Ob.Part.fn_low{s, p, u}))
-    case 6n: @+p: Ob.Place -> G(Ob.Part.kind{p}, f(Ob.Part.kind{p}))
-    case 7n: @+p: Ob.Place -> G(Ob.Part.kind_low{p}, f(Ob.Part.kind_low{p}))
-    case 8n: @+p: Ob.Place -> @+fl: U32 -> @+l: U32 -> G(Ob.Part.ctor{p, fl, l}, f(Ob.Part.ctor{p, fl, l}))
-    case 9n: @+a: U32 -> @+b: U32 -> @+c: U32 -> @+e: U32 -> @+fl: U32 -> @+g: U32 -> @+h: U32 -> @+i: U32 -> G(Ob.Part.eight{a, b, c, e, fl, g, h, i}, f(Ob.Part.eight{a, b, c, e, fl, g, h, i}))
-    case 10n: @+a: U32 -> @+b: U32 -> @+c: U32 -> @+e: U32 -> G(Ob.Part.half{a, b, c, e}, f(Ob.Part.half{a, b, c, e}))
-    case 11n: @+a: U32 -> @+b: U32 -> G(Ob.Part.pair{a, b}, f(Ob.Part.pair{a, b}))
+    case 0n: @+a: U32 -> G(Ob.Part.four{a}, Vp.applied(Ob.Part, R, f, Ob.Part.four{a}))
+    case 1n: @+a: U32 -> G(Ob.Part.byte{a}, Vp.applied(Ob.Part, R, f, Ob.Part.byte{a}))
+    case 2n: @+a: U32 -> G(Ob.Part.two{a}, Vp.applied(Ob.Part, R, f, Ob.Part.two{a}))
+    case 3n: @+a: U32 -> G(Ob.Part.three{a}, Vp.applied(Ob.Part, R, f, Ob.Part.three{a}))
+    case 4n: @+s: Nt.Side -> @+p: Ob.Place -> @+u: Nat -> G(Ob.Part.fn{s, p, u}, Vp.applied(Ob.Part, R, f, Ob.Part.fn{s, p, u}))
+    case 5n: @+s: Nt.Side -> @+p: Ob.Place -> @+u: Nat -> G(Ob.Part.fn_low{s, p, u}, Vp.applied(Ob.Part, R, f, Ob.Part.fn_low{s, p, u}))
+    case 6n: @+p: Ob.Place -> G(Ob.Part.kind{p}, Vp.applied(Ob.Part, R, f, Ob.Part.kind{p}))
+    case 7n: @+p: Ob.Place -> G(Ob.Part.kind_low{p}, Vp.applied(Ob.Part, R, f, Ob.Part.kind_low{p}))
+    case 8n: @+p: Ob.Place -> @+fl: U32 -> @+l: U32 -> G(Ob.Part.ctor{p, fl, l}, Vp.applied(Ob.Part, R, f, Ob.Part.ctor{p, fl, l}))
+    case 9n: @+a: U32 -> @+b: U32 -> @+c: U32 -> @+e: U32 -> @+fl: U32 -> @+g: U32 -> @+h: U32 -> @+i: U32 -> G(Ob.Part.eight{a, b, c, e, fl, g, h, i}, Vp.applied(Ob.Part, R, f, Ob.Part.eight{a, b, c, e, fl, g, h, i}))
+    case 10n: @+a: U32 -> @+b: U32 -> @+c: U32 -> @+e: U32 -> G(Ob.Part.half{a, b, c, e}, Vp.applied(Ob.Part, R, f, Ob.Part.half{a, b, c, e}))
+    case 11n: @+a: U32 -> @+b: U32 -> G(Ob.Part.pair{a, b}, Vp.applied(Ob.Part, R, f, Ob.Part.pair{a, b}))
     case _: Unit
 
 def Part.at.f(+idx: Nat, -R: Type, t: Ob.Part, -f: Ob.Part -> R, -d: Ob.Part -> R, -G: Ob.Part -> R -> Type,
   hd: @+x: Ob.Part -> G(x, d(x)),
-  e: {Part.mask_f(idx, R, f, d) == Part.def_f(R, d) : Ob.Part -> R},
+  e: {Part.sees(R, Part.mask_f(idx, R, f, d)) == Part.sees(R, Part.def_f(R, d)) : Ob.Part -> R -> Type},
   hit: Part.HitF(idx, R, f, G)) -> G(t, f(t)):
   match t:
-    case Ob.Part.four{+a}: Vp.at.f(idx, 0n, R, f(Ob.Part.four{a}), d(Ob.Part.four{a}), r => G(Ob.Part.four{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.four{a}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.four{a}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a))
-    case Ob.Part.byte{+a}: Vp.at.f(idx, 1n, R, f(Ob.Part.byte{a}), d(Ob.Part.byte{a}), r => G(Ob.Part.byte{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.byte{a}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.byte{a}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a))
-    case Ob.Part.two{+a}: Vp.at.f(idx, 2n, R, f(Ob.Part.two{a}), d(Ob.Part.two{a}), r => G(Ob.Part.two{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.two{a}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.two{a}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a))
-    case Ob.Part.three{+a}: Vp.at.f(idx, 3n, R, f(Ob.Part.three{a}), d(Ob.Part.three{a}), r => G(Ob.Part.three{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.three{a}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.three{a}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a))
-    case Ob.Part.fn{+s, +p, +u}: Vp.at.f(idx, 4n, R, f(Ob.Part.fn{s, p, u}), d(Ob.Part.fn{s, p, u}), r => G(Ob.Part.fn{s, p, u}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.fn{s, p, u}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.fn{s, p, u}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(s, p, u))
-    case Ob.Part.fn_low{+s, +p, +u}: Vp.at.f(idx, 5n, R, f(Ob.Part.fn_low{s, p, u}), d(Ob.Part.fn_low{s, p, u}), r => G(Ob.Part.fn_low{s, p, u}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.fn_low{s, p, u}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.fn_low{s, p, u}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(s, p, u))
-    case Ob.Part.kind{+p}: Vp.at.f(idx, 6n, R, f(Ob.Part.kind{p}), d(Ob.Part.kind{p}), r => G(Ob.Part.kind{p}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.kind{p}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.kind{p}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(p))
-    case Ob.Part.kind_low{+p}: Vp.at.f(idx, 7n, R, f(Ob.Part.kind_low{p}), d(Ob.Part.kind_low{p}), r => G(Ob.Part.kind_low{p}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.kind_low{p}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.kind_low{p}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(p))
-    case Ob.Part.ctor{+p, +fl, +l}: Vp.at.f(idx, 8n, R, f(Ob.Part.ctor{p, fl, l}), d(Ob.Part.ctor{p, fl, l}), r => G(Ob.Part.ctor{p, fl, l}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.ctor{p, fl, l}), Equal.cong(Ob.Part -> R, R, g => g(Ob.Part.ctor{p, fl, l}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(p, fl, l))
-    case Ob.Part.eight{+a, +b, +c, +e0, +fl, +g, +h0, +i}: Vp.at.f(idx, 9n, R, f(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), d(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), r => G(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), Equal.cong(Ob.Part -> R, R, g0 => g0(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a, b, c, e0, fl, g, h0, i))
-    case Ob.Part.half{+a, +b, +c, +e0}: Vp.at.f(idx, 10n, R, f(Ob.Part.half{a, b, c, e0}), d(Ob.Part.half{a, b, c, e0}), r => G(Ob.Part.half{a, b, c, e0}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.half{a, b, c, e0}), Equal.cong(Ob.Part -> R, R, g0 => g0(Ob.Part.half{a, b, c, e0}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a, b, c, e0))
-    case Ob.Part.pair{+a, +b}: Vp.at.f(idx, 11n, R, f(Ob.Part.pair{a, b}), d(Ob.Part.pair{a, b}), r => G(Ob.Part.pair{a, b}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.pair{a, b}), Equal.cong(Ob.Part -> R, R, g0 => g0(Ob.Part.pair{a, b}), Part.mask_f(idx, R, f, d), Part.def_f(R, d), e), hit, h => h(a, b))
+    case Ob.Part.four{+a}: Vp.at.f(idx, 0n, R, f(Ob.Part.four{a}), d(Ob.Part.four{a}), r => G(Ob.Part.four{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.four{a}), Vp.point(Ob.Part, R, Ob.Part.four{a}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.four{a}), {==}), hit, h => h(a))
+    case Ob.Part.byte{+a}: Vp.at.f(idx, 1n, R, f(Ob.Part.byte{a}), d(Ob.Part.byte{a}), r => G(Ob.Part.byte{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.byte{a}), Vp.point(Ob.Part, R, Ob.Part.byte{a}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.byte{a}), {==}), hit, h => h(a))
+    case Ob.Part.two{+a}: Vp.at.f(idx, 2n, R, f(Ob.Part.two{a}), d(Ob.Part.two{a}), r => G(Ob.Part.two{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.two{a}), Vp.point(Ob.Part, R, Ob.Part.two{a}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.two{a}), {==}), hit, h => h(a))
+    case Ob.Part.three{+a}: Vp.at.f(idx, 3n, R, f(Ob.Part.three{a}), d(Ob.Part.three{a}), r => G(Ob.Part.three{a}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.three{a}), Vp.point(Ob.Part, R, Ob.Part.three{a}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.three{a}), {==}), hit, h => h(a))
+    case Ob.Part.fn{+s, +p, +u}: Vp.at.f(idx, 4n, R, f(Ob.Part.fn{s, p, u}), d(Ob.Part.fn{s, p, u}), r => G(Ob.Part.fn{s, p, u}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.fn{s, p, u}), Vp.point(Ob.Part, R, Ob.Part.fn{s, p, u}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.fn{s, p, u}), {==}), hit, h => h(s, p, u))
+    case Ob.Part.fn_low{+s, +p, +u}: Vp.at.f(idx, 5n, R, f(Ob.Part.fn_low{s, p, u}), d(Ob.Part.fn_low{s, p, u}), r => G(Ob.Part.fn_low{s, p, u}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.fn_low{s, p, u}), Vp.point(Ob.Part, R, Ob.Part.fn_low{s, p, u}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.fn_low{s, p, u}), {==}), hit, h => h(s, p, u))
+    case Ob.Part.kind{+p}: Vp.at.f(idx, 6n, R, f(Ob.Part.kind{p}), d(Ob.Part.kind{p}), r => G(Ob.Part.kind{p}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.kind{p}), Vp.point(Ob.Part, R, Ob.Part.kind{p}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.kind{p}), {==}), hit, h => h(p))
+    case Ob.Part.kind_low{+p}: Vp.at.f(idx, 7n, R, f(Ob.Part.kind_low{p}), d(Ob.Part.kind_low{p}), r => G(Ob.Part.kind_low{p}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.kind_low{p}), Vp.point(Ob.Part, R, Ob.Part.kind_low{p}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.kind_low{p}), {==}), hit, h => h(p))
+    case Ob.Part.ctor{+p, +fl, +l}: Vp.at.f(idx, 8n, R, f(Ob.Part.ctor{p, fl, l}), d(Ob.Part.ctor{p, fl, l}), r => G(Ob.Part.ctor{p, fl, l}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.ctor{p, fl, l}), Vp.point(Ob.Part, R, Ob.Part.ctor{p, fl, l}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.ctor{p, fl, l}), {==}), hit, h => h(p, fl, l))
+    case Ob.Part.eight{+a, +b, +c, +e0, +fl, +g, +h0, +i}: Vp.at.f(idx, 9n, R, f(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), d(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), r => G(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), Vp.point(Ob.Part, R, Ob.Part.eight{a, b, c, e0, fl, g, h0, i}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.eight{a, b, c, e0, fl, g, h0, i}), {==}), hit, h => h(a, b, c, e0, fl, g, h0, i))
+    case Ob.Part.half{+a, +b, +c, +e0}: Vp.at.f(idx, 10n, R, f(Ob.Part.half{a, b, c, e0}), d(Ob.Part.half{a, b, c, e0}), r => G(Ob.Part.half{a, b, c, e0}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.half{a, b, c, e0}), Vp.point(Ob.Part, R, Ob.Part.half{a, b, c, e0}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.half{a, b, c, e0}), {==}), hit, h => h(a, b, c, e0))
+    case Ob.Part.pair{+a, +b}: Vp.at.f(idx, 11n, R, f(Ob.Part.pair{a, b}), d(Ob.Part.pair{a, b}), r => G(Ob.Part.pair{a, b}, r), j => Part.HitF(j, R, f, G), hd(Ob.Part.pair{a, b}), Vp.point(Ob.Part, R, Ob.Part.pair{a, b}, Part.sees(R, Part.mask_f(idx, R, f, d)), Part.sees(R, Part.def_f(R, d)), e, d(Ob.Part.pair{a, b}), {==}), hit, h => h(a, b))
 
 def Part.at(+idx: Nat, t: Ob.Part, -pr: Ob.Part -> Bool, -G: Ob.Part -> Type,
   +h: {pr(t) == True{} : Bool},
-  e: {Part.mask_f(idx, Bool, pr, _ => False{}) == Part.def_f(Bool, _ => False{}) : Ob.Part -> Bool},
+  e: {Part.sees(Bool, Part.mask_f(idx, Bool, pr, _ => False{})) == Part.sees(Bool, Part.def_f(Bool, _ => False{})) : Ob.Part -> Bool -> Type},
   hit: Part.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(t):
   Part.at.f(idx, Bool, t, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
 

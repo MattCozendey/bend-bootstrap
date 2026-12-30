@@ -38,13 +38,13 @@ def append.snoc(e: Fl.Val, +u: Fl.Val, +vs: Fl.Val) -> {Fl.Val.append(Fl.Val.sno
   Fv.val.con.ind(~Gc.And(Fl.Val, Fl.Val),
     ~(c => z => {Fl.Val.append(Fl.Val.snoc(z, Sh.fst(Fl.Val, Fl.Val, c)), Sh.snd(Fl.Val, Fl.Val, c)) == Fl.Val.append(z, Fl.Val.con{Sh.fst(Fl.Val, Fl.Val, c), Sh.snd(Fl.Val, Fl.Val, c)}) : Fl.Val}),
     ~(c => {Fl.Val.con{Sh.fst(Fl.Val, Fl.Val, c), Sh.snd(Fl.Val, Fl.Val, c)} == Fl.Val.con{Sh.fst(Fl.Val, Fl.Val, c), Sh.snd(Fl.Val, Fl.Val, c)} : Fl.Val}),
-    ~(_ => {==}),
-    ~(c => a1 => b1 => ih => Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a1, y}, Fl.Val.append(Fl.Val.snoc(b1, Sh.fst(Fl.Val, Fl.Val, c)), Sh.snd(Fl.Val, Fl.Val, c)), Fl.Val.append(b1, Fl.Val.con{Sh.fst(Fl.Val, Fl.Val, c), Sh.snd(Fl.Val, Fl.Val, c)}), ih)),
-    ~(_ => {==}), (u, vs), e)
+    ~(+_ => {==}),
+    ~(+c => +a1 => +b1 => ih => Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a1, y}, Fl.Val.append(Fl.Val.snoc(b1, Sh.fst(Fl.Val, Fl.Val, c)), Sh.snd(Fl.Val, Fl.Val, c)), Fl.Val.append(b1, Fl.Val.con{Sh.fst(Fl.Val, Fl.Val, c), Sh.snd(Fl.Val, Fl.Val, c)}), ih)),
+    ~(+_ => {==}), (u, vs), e)
 
 def append.nil(e: Fl.Val, h: Ss.T(Re.Val.is_good(e, Re.Place.held{}))) -> {Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}:
-  Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.held{})), ~(_ => z => {Fl.Val.append(z, Fl.Val.nil{}) == z : Fl.Val}), ~(_ => {==}), ~(_ => _ => {==}),
-    ~(_ => a1 => b1 => h0 => rec => Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a1, y}, Fl.Val.append(b1, Fl.Val.nil{}), b1, rec(Unit{}, K.and.r(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.held{}), h0)))), e, Unit{}, h)
+  Fv.val.list.rec(~Unit, ~(_ => z => Re.Val.is_good(z, Re.Place.held{})), ~(_ => z => {Fl.Val.append(z, Fl.Val.nil{}) == z : Fl.Val}), ~(+_ => {==}), ~(+_ => +_ => {==}),
+    ~(+_ => +a1 => +b1 => +h0 => rec => Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a1, y}, Fl.Val.append(b1, Fl.Val.nil{}), b1, rec(Unit{}, K.and.r(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.held{}), h0)))), e, Unit{}, h)
 
 # Fields from a cell
 # ------------------

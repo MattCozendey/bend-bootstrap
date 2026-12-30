@@ -100,13 +100,13 @@ def Homes.native(+hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>) -> List
   Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)))
 
 # the object o of a home before the functions r
-def part.bodies(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd.Known, +o: Bs(), +ps: List<&2, Fs.Part>, +r: Bs(), e: {Wb.Def.obj(~Tune.limits(), ~Bs(), ~(fs => Sb.Obj.of(fs)), kn, s, m) == Some{o} : Maybe<&2, Bs()>}) ->
+def part.bodies(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd.Known, +o: Bs(), +ps: List<&2, Fs.Part>, +r: Bs(), e: {Wb.Def.obj(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, kn, s, m) == Some{o} : Maybe<&2, Bs()>}) ->
   {List.append(&2, Cd.Body, o, Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), ps), r)) == Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), m, Nt.Home.def{s, k}, s, kn, ps)), r) : Bs()}:
   match m:
     case Some{+d}:
       +fs = Sl.Home.funs(~Tune.limits(), Bp.Def.blocks(~Tune.limits(), kn, s, d))
       +q = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), ps), r)
-      %Equal.sym(Bs(), o, Sb.Obj.of(fs), Wb.obj.blocks(~Tune.limits(), ~Bs(), ~(gs => Sb.Obj.of(gs)), kn, s, d, o, e)) : {List.append(&2, Cd.Body, _, q) == Ls.Funs.bodies(fs, q) : Bs()}
+      %Equal.sym(Bs(), o, Sb.Obj.of(fs), Wb.obj.blocks(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, kn, s, d, o, e)) : {List.append(&2, Cd.Body, _, q) == Ls.Funs.bodies(fs, q) : Bs()}
       Equal.trans(Bs(), List.append(&2, Cd.Body, Sb.Funs.bodies(fs, Nil{}), q), Sb.Funs.bodies(fs, q), Ls.Funs.bodies(fs, q), funs.bodies.app(fs, Nil{}, q), funs.bodies.same(fs, q))
     case None{}:
       K.none.some(Bs(), {List.append(&2, Cd.Body, o, Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), ps), r)) == Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), None{}, Nt.Home.def{s, k}, s, kn, ps)), r) : Bs()}, o, e)
@@ -117,7 +117,7 @@ def seen.or(v: Wk.Seen<Bs()>) -> {Maybe.default(&2, Bs(), Wk.Seen.obj(Bs(), Some
       {==}
 
 # the functions of the items qs are those of their homes
-def items.bodies(qs: List<&2, H.Item<Bs()>>, +all: List<&2, H.Item<Bs()>>, +n: Nat, +ds: List<&2, Bk.Def>, +r: Bs(), -ss: List<&2, Nt.Home>, h: S.Items.ok(Bs(), b => Sb.Bodies.homes(b), qs, ss, g => P.The(~Tune.limits(), ~Bs(), ~(fs => Sb.Obj.of(fs)), n, ds, g)), f: Wb.Found(Bs(), qs, all)) ->
+def items.bodies(qs: List<&2, H.Item<Bs()>>, +all: List<&2, H.Item<Bs()>>, +n: Nat, +ds: List<&2, Bk.Def>, +r: Bs(), -ss: List<&2, Nt.Home>, h: S.Items.ok(Bs(), b => Sb.Bodies.homes(b), qs, ss, g => P.The(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, n, ds, g)), f: Wb.Found(Bs(), qs, all)) ->
   {Sb.Homes.bodies(H.Items.homes(Bs(), qs), H.Items.table(Bs(), all), r) == Ls.Parts.bodies(Homes.native(H.Items.homes(Bs(), qs), n, ds), r) : Bs()}:
   match qs:
     case Nil{}:
@@ -134,14 +134,14 @@ def items.bodies(qs: List<&2, H.Item<Bs()>>, +all: List<&2, H.Item<Bs()>>, +n: N
       %Equal.sym(Bs(), Sb.Homes.bodies(hs, t, r), Ls.Parts.bodies(Homes.native(hs, n, ds), r), items.bodies(rest, all, n, ds, r, ss, o, b)) : {List.append(&2, Cd.Body, S.Seen.obj(Bs(), v), _) == Ls.Parts.bodies(Homes.native(Con{g, hs}, n, ds), r) : Bs()}
       part.bodies(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, k, Bd.Known.of(~Tune.limits(), n, ds), S.Seen.obj(Bs(), v), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), r, e)
 
-def walk.bodies(w: Wk.Walk<Bd.Book, Bs()>, +qs: List<&2, H.Item<Bs()>>, +n: Nat, +ds: List<&2, Bk.Def>, +r: Bs(), +ss: List<&2, Nt.Home>, -I: Bd.Book -> List<&2, H.Item<Bs()>> -> Data, h: O.Ended(Bs(), b => Sb.Bodies.homes(b), Bd.Book, w, ss, g => P.The(~Tune.limits(), ~Bs(), ~(fs => Sb.Obj.of(fs)), n, ds, g), I, qs)) ->
+def walk.bodies(w: Wk.Walk<Bd.Book, Bs()>, +qs: List<&2, H.Item<Bs()>>, +n: Nat, +ds: List<&2, Bk.Def>, +r: Bs(), +ss: List<&2, Nt.Home>, -I: Bd.Book -> List<&2, H.Item<Bs()>> -> Data, h: O.Ended(Bs(), b => Sb.Bodies.homes(b), Bd.Book, w, ss, g => P.The(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, n, ds, g), I, qs)) ->
   {Sb.Walk.bodies(w, r) == Ls.Parts.bodies(Homes.native(H.Items.homes(Bs(), qs), n, ds), r) : Bs()}:
   match w:
     case Wk.Walk{+ns, +hs, +k, +ts, +st}:
       (e1, (_, (e3, (_, (+io, _))))) = h
       %Equal.sym(Wl.Homes<Wk.Seen<Bs()>>, hs, H.Items.table(Bs(), qs), e1) : {Sb.Homes.bodies(ts, _, r) == Ls.Parts.bodies(Homes.native(H.Items.homes(Bs(), qs), n, ds), r) : Bs()}
       %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(Bs(), qs), e3) : {Sb.Homes.bodies(_, H.Items.table(Bs(), qs), r) == Ls.Parts.bodies(Homes.native(H.Items.homes(Bs(), qs), n, ds), r) : Bs()}
-      items.bodies(qs, qs, n, ds, r, ss, io, Wb.found.all(Bs(), b => Sb.Bodies.homes(b), qs, ss, g => P.The(~Tune.limits(), ~Bs(), ~(fs => Sb.Obj.of(fs)), n, ds, g), io))
+      items.bodies(qs, qs, n, ds, r, ss, io, Wb.found.all(Bs(), b => Sb.Bodies.homes(b), qs, ss, g => P.The(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, n, ds, g), io))
 
 # The program
 # -----------
@@ -157,14 +157,14 @@ def start.bodies(+rt: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) -> {Sb.Funs.bodie
   funs.bodies.same(rt, Sb.Funs.bodies(fs, Nil{}))
 
 def walked.from(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +w: Wk.Walk<Bd.Book, Bs()>,
-  h: O.Walked(Bs(), b => Sb.Bodies.homes(b), Bd.Book, w, Sb.Bodies.homes(Start.of(rt, Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds)))), g => P.The(~Tune.limits(), ~Bs(), ~(fs => Sb.Obj.of(fs)), n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)} : Bd.Book})) ->
+  h: O.Walked(Bs(), b => Sb.Bodies.homes(b), Bd.Book, w, Sb.Bodies.homes(Start.of(rt, Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds)))), g => P.The(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)} : Bd.Book})) ->
   Sigma<&2, &2, List<&2, Nt.Home>, hs => K.P2(Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), {Sb.Walk.bodies(w, Start.of(rt, Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds)))) == Ls.Source.bodies(Rup.Source{rt, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds))), Homes.native(hs, n, ds)}) : Bs()})>:
   (+qs, +e) = h
   +st = Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), n, ds))
   +ss = Sb.Bodies.homes(Start.of(rt, st))
-  (H.Items.homes(Bs(), qs), (P.new.ok(~Tune.limits(), ~Bs(), ~(b => Sb.Bodies.homes(b)), ~(fs => Sb.Obj.of(fs)), ~(+h => +bs => +s => +k => names(h, bs, s, k)), qs, n, ds, ss,
+  (H.Items.homes(Bs(), qs), (P.new.ok(~Tune.limits(), ~List<&2, Cd.Body>, ~(b => Sb.Bodies.homes(b)), ~Sb.Obj.of, ~(+h => +bs => +s => +k => names(h, bs, s, k)), qs, n, ds, ss,
       P.start.named(~Tune.limits(), ~List<&2, Nt.Fun>, ~(x => bs => Sb.Bodies.homes(Start.of(x, bs))), ~(+x => +bs => +s => +k => start.names(x, bs, s, k)), rt, n, ds),
-      Wb.ended.facts(Bs(), b => Sb.Bodies.homes(b), Bd.Book, w, ss, g => P.The(~Tune.limits(), ~Bs(), ~(fs => Sb.Obj.of(fs)), n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)} : Bd.Book}, qs, e)),
+      Wb.ended.facts(Bs(), b => Sb.Bodies.homes(b), Bd.Book, w, ss, g => P.The(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)} : Bd.Book}, qs, e)),
     (%start.bodies(rt, Sl.Home.funs(~Tune.limits(), st)) : {Sb.Walk.bodies(w, Start.of(rt, st)) == Ls.Parts.bodies(Homes.native(H.Items.homes(Bs(), qs), n, ds), _) : Bs()};
       walk.bodies(w, qs, n, ds, Start.of(rt, st), ss, y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)} : Bd.Book}, e))))
 
@@ -174,8 +174,8 @@ def walk.from(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> WalkFrom
   +b = {Bd.Book{Bd.Defs.of(ds), kn} : Bd.Book}
   %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), kn)), P.start.same(~Tune.limits(), kn)) :
     Sigma<&2, &2, List<&2, Nt.Home>, hs => K.P2(Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), {Sb.Start.bodies(Sb.Funs.bodies(rt, Sb.Funs.bodies(_, Nil{})), b) == Ls.Source.bodies(Rup.Source{rt, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), kn)), Homes.native(hs, n, ds)}) : Bs()})>
-  walked.from(rt, n, ds, Wk.Program.walk(~Bd.Book, ~Bs(), ~Sb.Bodies.homes, ~(st => h => Wk.Book.get(~Tune.limits(), ~Bs(), ~Sb.Obj.of, st, h)), Bd.Defs.of(ds), Sb.Bodies.homes(Start.of(rt, Bp.Start.blocks(~Tune.limits(), kn))), b),
-    Wb.book.walk(~Tune.limits(), ~Bs(), ~Sb.Bodies.homes, ~Sb.Obj.of, b, Sb.Bodies.homes(Start.of(rt, Bp.Start.blocks(~Tune.limits(), kn)))))
+  walked.from(rt, n, ds, Wk.Program.walk(~Bd.Book, ~List<&2, Cd.Body>, ~Sb.Bodies.homes, ~(st => h => Wk.Book.get(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Obj.of, st, h)), Bd.Defs.of(ds), Sb.Bodies.homes(Start.of(rt, Bp.Start.blocks(~Tune.limits(), kn))), b),
+    Wb.book.walk(~Tune.limits(), ~List<&2, Cd.Body>, ~Sb.Bodies.homes, ~Sb.Obj.of, b, Sb.Bodies.homes(Start.of(rt, Bp.Start.blocks(~Tune.limits(), kn)))))
 
 # Bytes
 # -----

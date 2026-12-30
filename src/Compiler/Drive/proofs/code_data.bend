@@ -35,17 +35,19 @@ def all_data(xs: Cd.Val) -> Bool:
     case _:
       True{}
 
+def append.data.con(+u: Unit, +a: Cd.Val, +b: Cd.Val, ih: @+ys: Cd.Val -> {all_data(Cd.Val.append(b, ys)) == Bool.and(all_data(b), all_data(ys)) : Bool}, +ys: Cd.Val) -> {all_data(Cd.Val.append(Cd.Val.con{a, b}, ys)) == Bool.and(all_data(Cd.Val.con{a, b}), all_data(ys)) : Bool}:
+  Equal.trans(Bool, Bool.and(Cd.Val.is_data(a), all_data(Cd.Val.append(b, ys))), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)),
+    Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), all_data(Cd.Val.append(b, ys)), Bool.and(all_data(b), all_data(ys)), ih(ys)),
+    Equal.sym(Bool, Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bo.and.assoc(Cd.Val.is_data(a), all_data(b), all_data(ys))))
+
 def append.data(xs: Cd.Val, +ys: Cd.Val) -> {all_data(Cd.Val.append(xs, ys)) == Bool.and(all_data(xs), all_data(ys)) : Bool}:
   Cv.val.con.rec(~Unit, ~Type,
     ~(_ => xs => @+ys: Cd.Val -> {all_data(Cd.Val.append(xs, ys)) == Bool.and(all_data(xs), all_data(ys)) : Bool}),
     ~(_ => _ => @+ys: Cd.Val -> {all_data(ys) == all_data(ys) : Bool}),
     ~(_ => _ => result => result),
-    ~(_ => _ => +ys => {==}),
-    ~(_ => +a => +b => ih => +ys =>
-      Equal.trans(Bool, Bool.and(Cd.Val.is_data(a), all_data(Cd.Val.append(b, ys))), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)),
-        Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), all_data(Cd.Val.append(b, ys)), Bool.and(all_data(b), all_data(ys)), ih(ys)),
-        Equal.sym(Bool, Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bo.and.assoc(Cd.Val.is_data(a), all_data(b), all_data(ys))))),
-    ~(_ => {==}), Unit{}, xs)(ys)
+    ~(+_ => +_ => +ys => {==}),
+    ~append.data.con,
+    ~(+_ => {==}), Unit{}, xs)(ys)
 
 
 def one.data(+v: Cd.Val) -> {all_data(Sy.one(v)) == Cd.Val.is_data(v) : Bool}:
@@ -57,10 +59,10 @@ def row.data(xs: Cd.Val) -> {Cd.Val.is_data(D.K.row(xs)) == all_data(xs) : Bool}
     ~(_ => xs => {Cd.Val.is_data(D.K.row(xs)) == all_data(xs) : Bool}),
     ~(_ => _ => {True{} == True{} : Bool}),
     ~(_ => _ => result => result),
-    ~(_ => _ => {==}),
-    ~(_ => +a => +b => ih =>
+    ~(+_ => +_ => {==}),
+    ~(+_ => +a => +b => ih =>
       Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), Cd.Val.is_data(D.K.row(b)), all_data(b), ih)),
-    ~(_ => {==}), Unit{}, xs)
+    ~(+_ => {==}), Unit{}, xs)
 
 
 # pairs with live first components, which end with the label ()

@@ -149,15 +149,10 @@ def change_has(v: Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, -gone: Maybe<&2,
     case Some{O.One{+s, +shown, False{}}}: K.ff(Bo.True(O.One.stands(O.One.change(Some{O.One{s, shown, False{}}}, n, typed, True{}, gone))), h)
     case None{}: K.ff(Bo.True(False{}), h)
 
-def node_same(b: Bool, -j: R.Name(), -k: R.Name(), h: Bo.True(Nm.Same.if(b, j, k))) -> Bo.True(Sd.Name.is_eq(j, k)):
-  match b:
-    case True{}: h
-    case False{}: K.ff(Bo.True(Sd.Name.is_eq(j, k)), h)
-
 def change_step(has: Bool, zero: Bool, +i: U32, +j: R.Name(), +v: Maybe<&2, O.One>, -lo: Unit -> Maybe<&2, O.One>, -hi: Unit -> Maybe<&2, O.One>, -lo2: Unit -> Maybe<&2, O.One>, -hi2: Unit -> Maybe<&2, O.One>, +n: R.Name(), +typed: Bool, +gone: Maybe<&2, Ctx.Marks()>, +h: U32, +k: R.Name(), eh: {Nm.Node.has(i, j, h, k) == has : Bool}, hf: Bo.True(O.Kept.far(gone, k)), l: Bo.True(O.One.stands(lo(Unit{}))) -> Bo.True(O.One.stands(lo2(Unit{}))), r: Bo.True(O.One.stands(hi(Unit{}))) -> Bo.True(O.One.stands(hi2(Unit{}))), x: Bo.True(O.One.stands(Nm.Find.if(O.One, has, zero, v, lo, hi)))) -> Bo.True(O.One.stands(Nm.Find.if(O.One, has, zero, O.One.change(v, n, typed, O.Kept.far(gone, j), gone), lo2, hi2))):
   match has zero:
     case True{} _:
-      +ej = Np.name.eq(j, k, node_same(U32.is_eq(i, h), j, k, eh))
+      +ej = Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, eh))
       %Equal.sym(R.Name(), j, k, ej) : Bo.True(O.One.stands(O.One.change(v, n, typed, O.Kept.far(gone, _), gone)))
       %Equal.sym(Bool, O.Kept.far(gone, k), True{}, hf) : Bo.True(O.One.stands(O.One.change(v, n, typed, _, gone)))
       change_has(v, n, typed, gone, x)

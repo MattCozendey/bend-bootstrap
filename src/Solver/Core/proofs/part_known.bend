@@ -114,12 +114,17 @@ def meet_has(cs: Ctx.Names(), +ks: Ctx.Names(), +k: Ctx.Name(), hc: Bo.True(Th.N
     case Con{+j, +rest}:
       meet_step(Th.Names.has(ks, j), Sd.Name.is_eq(j, k), j, rest, ks, k, {==}, {==}, hk, hc, h => meet_has(rest, ks, k, h, hk))
 
+def within_meet.ref(+cs: Ctx.Names(), +ks: Ctx.Names(), +cq: Ctx.Names(), +_: Unit, +e: {cq == Meet(cs, ks) : Ctx.Names()},
+  +k: Ctx.Name(), +a: Bo.True(Th.Names.has(cs, k)), +b: Bo.True(Th.Names.has(ks, k))) -> Bo.True(Th.Names.has(cq, k)):
+  %Equal.sym(Ctx.Names(), cq, Meet(cs, ks), e) : Bo.True(Th.Names.has(_, k))
+  meet_has(cs, ks, k, a, b)
+
 def within_meet(t: Bk.Term, +cs: Ctx.Names(), +ks: Ctx.Names(), +a: Bo.True(Sl.Term.within(t, cs)), +b: Bo.True(Sl.Term.within(t, ks))) -> Bo.True(Sl.Term.within(t, Meet(cs, ks))):
   Tr.with_term(t, u => @+a0: Bo.True(Sl.Term.within(u, cs)) -> @+b0: Bo.True(Sl.Term.within(u, ks)) -> Bo.True(Sl.Term.within(u, Meet(cs, ks))), +u => +a0 => +b0 =>
     (%Equal.sym(Bool, Sl.Term.within(u, Meet(cs, ks)), Tr.rand(~Ctx.Names(), ~False{}, ~(js => k => Th.Names.has(js, k)), Meet(cs, ks), Tr.rtree(u)), Tr.within_eq(Meet(cs, ks), u)) : Bo.True(_)
       Tr.rand2_imp(~Ctx.Names(), ~Ctx.Names(), ~Ctx.Names(), ~Unit, ~(cs0 => ks0 => cq => _ => {cq == Meet(cs0, ks0) : Ctx.Names()}), ~False{}, ~False{}, ~False{},
         ~(js => k => Th.Names.has(js, k)), ~(js => k => Th.Names.has(js, k)), ~(js => k => Th.Names.has(js, k)),
-        ~(b => Bo.True(b)), ~(cs0 => ks0 => cq => _ => eq => k => ha => hb => (%Equal.sym(Ctx.Names(), cq, Meet(cs0, ks0), eq) : Bo.True(Th.Names.has(_, k)); meet_has(cs0, ks0, k, ha, hb))),
+        ~(b => Bo.True(b)), ~within_meet.ref,
         {==}, cs, ks, Meet(cs, ks), Unit{}, {==}, Tr.rtree(u), (%Tr.within_eq(cs, u) : Bo.True(_); a0), (%Tr.within_eq(ks, u) : Bo.True(_); b0))))(a, b)
 
 # A part of a part

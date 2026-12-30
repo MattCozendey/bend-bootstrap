@@ -51,9 +51,9 @@ def chain.term(vs: Fl.Val) -> Ss.T(Fl.Val.is_term(Fl.Val.chain(vs))):
 
 def chain.good(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})):
   Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.fields{})),
-    ~(_ => u => Ss.T(Re.Val.is_good(Fl.Val.chain(u), Re.Place.value{}))), ~(_ => {==}),
-    ~(_ => _ => {==}),
-    ~(_ => a1 => b1 => hb => ih =>
+    ~(_ => u => Ss.T(Re.Val.is_good(Fl.Val.chain(u), Re.Place.value{}))), ~(+_ => {==}),
+    ~(+_ => +_ => {==}),
+    ~(+_ => +a1 => +b1 => +hb => ih =>
       and.i(Fl.Val.is_term(a1) && Fl.Val.is_term(Fl.Val.chain(b1)) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(Fl.Val.chain(b1), Re.Place.value{}),
         and.i(Fl.Val.is_term(a1) && Fl.Val.is_term(Fl.Val.chain(b1)), Re.Val.is_good(a1, Re.Place.value{}),
           and.i(Fl.Val.is_term(a1), Fl.Val.is_term(Fl.Val.chain(b1)),

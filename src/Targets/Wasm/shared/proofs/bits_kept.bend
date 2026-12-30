@@ -48,8 +48,8 @@ def TrapFn() -> Nat -> PlainFn():
 
 def nat.k2(k0: Nat, k1: Nat, n: Nat, -f: Nat -> PlainFn(), -d: Nat -> PlainFn(), -s: Ex.Wasm.Store, -b: List<&2, Bool>,
   hd: @+m: Nat -> Keeps(d(m), s, b),
-  e1: {Vp.nat.mask_f(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d)) == Vp.nat.def_f(k0, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d)) : Nat -> PlainFn()},
-  e2: {Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d) == Vp.nat.def_f(k1, PlainFn(), d) : Nat -> PlainFn()},
+  e1: Vp.nat.Masked(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d)),
+  e2: Vp.nat.Masked(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d),
   h0: Keeps(f(k0), s, b),
   h1: Keeps(Vp.nat.mask_f(k0, PlainFn(), f, d)(k1), s, b)) -> Keeps(f(n), s, b):
   Vp.nat.at.f(k0, PlainFn(), n, f, Vp.nat.mask_f(k0, PlainFn(), f, d), _ => g => Keeps(g, s, b),
@@ -58,9 +58,9 @@ def nat.k2(k0: Nat, k1: Nat, n: Nat, -f: Nat -> PlainFn(), -d: Nat -> PlainFn(),
 
 def nat.k3(k0: Nat, k1: Nat, k2: Nat, n: Nat, -f: Nat -> PlainFn(), -d: Nat -> PlainFn(), -s: Ex.Wasm.Store, -b: List<&2, Bool>,
   hd: @+m: Nat -> Keeps(d(m), s, b),
-  e1: {Vp.nat.mask_f(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d)) == Vp.nat.def_f(k0, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d)) : Nat -> PlainFn()},
-  e2: {Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)) == Vp.nat.def_f(k1, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)) : Nat -> PlainFn()},
-  e3: {Vp.nat.mask_f(k2, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d), d) == Vp.nat.def_f(k2, PlainFn(), d) : Nat -> PlainFn()},
+  e1: Vp.nat.Masked(k0, PlainFn(), f, Vp.nat.mask_f(k0, PlainFn(), f, d)),
+  e2: Vp.nat.Masked(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)),
+  e3: Vp.nat.Masked(k2, PlainFn(), Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d), d),
   h0: Keeps(f(k0), s, b),
   h1: Keeps(Vp.nat.mask_f(k0, PlainFn(), f, d)(k1), s, b),
   h2: Keeps(Vp.nat.mask_f(k1, PlainFn(), Vp.nat.mask_f(k0, PlainFn(), f, d), d)(k2), s, b)) -> Keeps(f(n), s, b):
@@ -402,8 +402,8 @@ def store.old(+w: U32, m: Mm.Wasm.Mem, -x: U32, +a: U32, +o: Word(64n), -v: U32,
       store32(Ex.Wasm.inside(Ex.Wasm.u32(pages), a, Ex.Wasm.u32(o), w), U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), v, x, pages, max, bytes, st, s, b)
 
 def store.by.hit(+k: Nat, +w: U32, +v: Sx.Wasm.Value, +a: Sx.Wasm.Value, +m: Mm.Wasm.Mem, +x: U32, +bits: Maybe<&2, Nat>, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, -b: List<&2, Bool>,
-  ev: {Vw.Val.i32.mask(PlainFn(), v2 => s2 => Ex.Wasm.store.by(k, v2, a, m, x, bits, o, st, s2), v2 => s2 => Ex.Wasm.store.at(bits, v2, Some{m}, x, Ex.Wasm.addr(a), o, st, s2)) == Vw.Val.def(PlainFn(), v2 => s2 => Ex.Wasm.store.at(bits, v2, Some{m}, x, Ex.Wasm.addr(a), o, st, s2)) : Sx.Wasm.Value -> PlainFn()},
-  ea: @+vv: U32 -> {Vw.Val.i32.mask(PlainFn(), a2 => s2 => Ex.Wasm.store.by(k, Sx.Wasm.Value.i32{vv}, a2, m, x, bits, o, st, s2), a2 => s2 => Ex.Wasm.store.at(bits, Sx.Wasm.Value.i32{vv}, Some{m}, x, Ex.Wasm.addr(a2), o, st, s2)) == Vw.Val.def(PlainFn(), a2 => s2 => Ex.Wasm.store.at(bits, Sx.Wasm.Value.i32{vv}, Some{m}, x, Ex.Wasm.addr(a2), o, st, s2)) : Sx.Wasm.Value -> PlainFn()},
+  ev: Vw.Val.I32(PlainFn(), v2 => s2 => Ex.Wasm.store.by(k, v2, a, m, x, bits, o, st, s2), v2 => s2 => Ex.Wasm.store.at(bits, v2, Some{m}, x, Ex.Wasm.addr(a), o, st, s2)),
+  ea: @+vv: U32 -> Vw.Val.I32(PlainFn(), a2 => s2 => Ex.Wasm.store.by(k, Sx.Wasm.Value.i32{vv}, a2, m, x, bits, o, st, s2), a2 => s2 => Ex.Wasm.store.at(bits, Sx.Wasm.Value.i32{vv}, Some{m}, x, Ex.Wasm.addr(a2), o, st, s2)),
   ho: @+vv: U32 -> @+av: U32 -> {Ex.Wasm.store.by(k, Sx.Wasm.Value.i32{vv}, Sx.Wasm.Value.i32{av}, m, x, bits, o, st, With(s, b)) == Plain.with(Ex.Wasm.store.by(k, Sx.Wasm.Value.i32{vv}, Sx.Wasm.Value.i32{av}, m, x, bits, o, st, s), b) : Ex.Wasm.Plain}) ->
   {Ex.Wasm.store.by(k, v, a, m, x, bits, o, st, With(s, b)) == Plain.with(Ex.Wasm.store.by(k, v, a, m, x, bits, o, st, s), b) : Ex.Wasm.Plain}:
   Vw.Val.i32(v, PlainFn(), v2 => s2 => Ex.Wasm.store.by(k, v2, a, m, x, bits, o, st, s2), v2 => s2 => Ex.Wasm.store.at(bits, v2, Some{m}, x, Ex.Wasm.addr(a), o, st, s2),

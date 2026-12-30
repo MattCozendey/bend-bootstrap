@@ -59,33 +59,40 @@ def Ext(g: Fl.Val, g2: Fl.Val) -> Data:
       Unit
 
 def ext.refl(g: Fl.Val) -> Ext(g, g):
-  Fv.val.con.ind(~Unit, ~(_ => z => Ext(z, z)), ~(_ => Unit), ~(_ => Unit{}), ~(_ => _ => _ => ih => ({==}, ih)), ~(_ => {==}), Unit{}, g)
+  Fv.val.con.ind(~Unit, ~(_ => z => Ext(z, z)), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), Unit{}, g)
 
 def ext.trans.step(+a: Fl.Val, +g1: Fl.Val, +b: Fl.Val, +h1: Fl.Val, +c: Fl.Val, +k1: Fl.Val, x: Ext(Fl.Val.con{a, g1}, Fl.Val.con{b, h1}), y: Ext(Fl.Val.con{b, h1}, Fl.Val.con{c, k1}), ih: @+h0: Fl.Val -> @+k0: Fl.Val -> Ext(g1, h0) -> Ext(h0, k0) -> Ext(g1, k0)) -> Ext(Fl.Val.con{a, g1}, Fl.Val.con{c, k1}):
   (p, q) = x
   (r, s) = y
   (Equal.trans(Fl.Val, a, b, c, p, r), ih(h1, k1, q, s))
 
+def ext.trans.Goal(ctx: Unit, z: Fl.Val, r: (Fl.Val -> Data)) -> Type:
+  @+h0: Fl.Val -> @+k0: Fl.Val -> Ext(z, h0) -> Ext(h0, k0) -> r(k0)
+
+def ext.trans.cons(+ctx: Unit, +a: Fl.Val, +g1: Fl.Val, ih: ext.trans.Goal(ctx, g1, k0 => Ext(g1, k0))) ->
+  ext.trans.Goal(ctx, Fl.Val.con{a, g1}, k0 => Ext(Fl.Val.con{a, g1}, k0)):
+  +h0 => +k0 => x0 => y0 =>
+    Fv.val.at.f(12n, Data, h0, u => Ext(Fl.Val.con{a, g1}, u), _ => Empty,
+      u => r0 => r0 -> Ext(u, k0) -> Ext(Fl.Val.con{a, g1}, k0),
+      _ => ex => _ => Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), ex), {==},
+      b => h1 => x1 => y1 =>
+        Fv.val.at.f(12n, Data, k0, w => Ext(Fl.Val.con{b, h1}, w), _ => Empty,
+          w => r1 => Ext(Fl.Val.con{a, g1}, Fl.Val.con{b, h1}) -> r1 -> Ext(Fl.Val.con{a, g1}, w),
+          w => _ => ey => Empty.absurd(Ext(Fl.Val.con{a, g1}, w), ey), {==},
+          c => k1 => x2 => y2 => ext.trans.step(a, g1, b, h1, c, k1, x2, y2, ih))(x1, y1))(x0, y0)
+
 def ext.trans(g: Fl.Val, h: Fl.Val, k: Fl.Val, x: Ext(g, h), y: Ext(h, k)) -> Ext(g, k):
   Fv.val.con.rec(~Unit, ~(Fl.Val -> Data), ~(_ => z => k0 => Ext(z, k0)), ~(_ => _ => _ => Unit),
-    ~(_ => z => r => @+h0: Fl.Val -> @+k0: Fl.Val -> Ext(z, h0) -> Ext(h0, k0) -> r(k0)),
-    ~(_ => _ => _ => _ => _ => _ => Unit{}),
-    ~(_ => a => g1 => ih => h0 => k0 => x0 => y0 =>
-      Fv.val.at.f(12n, Data, h0, u => Ext(Fl.Val.con{a, g1}, u), _ => Empty,
-        u => r0 => r0 -> Ext(u, k0) -> Ext(Fl.Val.con{a, g1}, k0),
-        _ => ex => _ => Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), ex), {==},
-        b => h1 => x1 => y1 =>
-          Fv.val.at.f(12n, Data, k0, w => Ext(Fl.Val.con{b, h1}, w), _ => Empty,
-            w => r1 => Ext(Fl.Val.con{a, g1}, Fl.Val.con{b, h1}) -> r1 -> Ext(Fl.Val.con{a, g1}, w),
-            w => _ => ey => Empty.absurd(Ext(Fl.Val.con{a, g1}, w), ey), {==},
-            c => k1 => x2 => y2 => ext.trans.step(a, g1, b, h1, c, k1, x2, y2, ih))(x1, y1))(x0, y0)),
-    ~(_ => {==}), Unit{}, g)(h, k, x, y)
+    ~ext.trans.Goal,
+    ~(+_ => +_ => +_ => +_ => _ => _ => Unit{}),
+    ~ext.trans.cons,
+    ~(+_ => {==}), Unit{}, g)(h, k, x, y)
 
 def ext.snoc(g: Fl.Val, +x: Fl.Val) -> Ext(g, Fl.Val.snoc(g, x)):
-  Fv.val.con.ind(~Fl.Val, ~(x0 => z => Ext(z, Fl.Val.snoc(z, x0))), ~(_ => Unit), ~(_ => Unit{}), ~(_ => _ => _ => ih => ({==}, ih)), ~(_ => {==}), x, g)
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => Ext(z, Fl.Val.snoc(z, x0))), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), x, g)
 
 def ext.app(g: Fl.Val, +x: Fl.Val) -> Ext(g, Fl.Val.append(g, x)):
-  Fv.val.con.ind(~Fl.Val, ~(x0 => z => Ext(z, Fl.Val.append(z, x0))), ~(_ => Unit), ~(_ => Unit{}), ~(_ => _ => _ => ih => ({==}, ih)), ~(_ => {==}), x, g)
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => Ext(z, Fl.Val.append(z, x0))), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), x, g)
 
 def none.at(-G: Type, -x: Fl.Val, h: {None{} == Some{x} : Mv()}) -> G:
   K.none.some(Fl.Val, G, x, h)
@@ -100,16 +107,26 @@ def ext.at.step(+a: Fl.Val, +g1: Fl.Val, +b: Fl.Val, +h1: Fl.Val, i: Nat, +v: Fl
       (_, q) = x
       ih(h1, j, q, e)
 
+def ext.at.Goal(v0: Fl.Val, z: Fl.Val, r: (Nat -> Mv())) -> Type:
+  @+h0: Fl.Val -> @+j: Nat -> Ext(z, h0) -> {r(j) == Some{v0} : Mv()} -> {Fl.Val.at(h0, j) == Some{v0} : Mv()}
+
+def ext.at.cons(+v0: Fl.Val, +a: Fl.Val, +g1: Fl.Val, ih: ext.at.Goal(v0, g1, j => Fl.Val.at(g1, j))) ->
+  ext.at.Goal(v0, Fl.Val.con{a, g1}, j => Fl.Val.at(Fl.Val.con{a, g1}, j)):
+  +h0 => +j => x0 => e0 =>
+    Fv.val.at.f(12n, Data, h0, u => Ext(Fl.Val.con{a, g1}, u), _ => Empty,
+      u => r0 => r0 -> {Fl.Val.at(Fl.Val.con{a, g1}, j) == Some{v0} : Mv()} -> {Fl.Val.at(u, j) == Some{v0} : Mv()},
+      u => ex => _ => Empty.absurd({Fl.Val.at(u, j) == Some{v0} : Mv()}, ex), {==},
+      b => h1 => x1 => e1 => ext.at.step(a, g1, b, h1, j, v0, x1, e1, ih))(x0, e0)
+
+def ext.at.base(+v0: Fl.Val, +u: Fl.Val) -> ext.at.Goal(v0, u, j => None{}):
+  +h0 => +j => _ => e0 => none.at({Fl.Val.at(h0, j) == Some{v0} : Mv()}, v0, e0)
+
 def ext.at(g: Fl.Val, h: Fl.Val, i: Nat, +v: Fl.Val, x: Ext(g, h), e: {Fl.Val.at(g, i) == Some{v} : Mv()}) -> {Fl.Val.at(h, i) == Some{v} : Mv()}:
   Fv.val.con.rec(~Fl.Val, ~(Nat -> Mv()), ~(_ => z => j => Fl.Val.at(z, j)), ~(_ => _ => _ => None{}),
-    ~(v0 => z => r => @+h0: Fl.Val -> @+j: Nat -> Ext(z, h0) -> {r(j) == Some{v0} : Mv()} -> {Fl.Val.at(h0, j) == Some{v0} : Mv()}),
-    ~(v0 => _ => h0 => j => _ => e0 => none.at({Fl.Val.at(h0, j) == Some{v0} : Mv()}, v0, e0)),
-    ~(v0 => a => g1 => ih => h0 => j => x0 => e0 =>
-      Fv.val.at.f(12n, Data, h0, u => Ext(Fl.Val.con{a, g1}, u), _ => Empty,
-        u => r0 => r0 -> {Fl.Val.at(Fl.Val.con{a, g1}, j) == Some{v0} : Mv()} -> {Fl.Val.at(u, j) == Some{v0} : Mv()},
-        u => ex => _ => Empty.absurd({Fl.Val.at(u, j) == Some{v0} : Mv()}, ex), {==},
-        b => h1 => x1 => e1 => ext.at.step(a, g1, b, h1, j, v0, x1, e1, ih))(x0, e0)),
-    ~(_ => {==}), v, g)(h, i, x, e)
+    ~ext.at.Goal,
+    ~ext.at.base,
+    ~ext.at.cons,
+    ~(+_ => {==}), v, g)(h, i, x, e)
 
 def ext.val(+g: Fl.Val, +h: Fl.Val, a: Fl.Atom, +v: Fl.Val, x: Ext(g, h), e: {Fl.Atom.val(g, a) == Some{v} : Mv()}) -> {Fl.Atom.val(h, a) == Some{v} : Mv()}:
   match a:

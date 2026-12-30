@@ -1,0 +1,157 @@
+Track 1d handoff measurements
+=============================
+
+All results below are from temporary prototypes on 2026-12-30 on one Windows machine.
+The Intel device is an Intel RaptorLake-S Mobile Graphics Controller. The NVIDIA device is a GeForce RTX 4050 Laptop GPU.
+The Vulkan host received --groups, --ms 5 and --stats. Times do not set a target limit or default.
+The prototypes stay on the local measurement branch. Nothing here certifies a product gate.
+
+Owners and reference counts
+---------------------------
+
+Ran the measure program with all (Intel, 8d0b2bd2) and --device NVIDIA all (b221ad3e).
+One lane, 16384 lists of length 64. The table gives medians of five alternating trials after warmup.
+The shared cases fold each list twice. Each mixed cell occupies two to fifteen words.
+The counted allocator used 2048 bytes per lane for fixed cells and 10912 for mixed cells.
+
+GPU       stream        collector ms    counted ms    change
+Intel     unique                 697           593   -14.92%
+Intel     shared                1161          1352   +16.45%
+Intel     shared mixed          3996          5389   +34.86%
+NVIDIA    unique                 163           176    +7.98%
+NVIDIA    shared                 262           363   +38.55%
+NVIDIA    shared mixed          1080          1472   +36.30%
+
+Counted shared mixed, one heap, dispatch and synchronization in ms, checksum 1693259064.
+Lanes          1      2      8     32    128
+Intel       5269   3294    847    228    121
+NVIDIA      1469    737    187     51     18
+Jobs/lane  16384   8192   2048    512    128
+Heap pages     1      1      2      8     31
+
+CPU handover of one changed 4096-byte block with versions, release and acquire.
+Medians in ns/turn, 15 pairs after warmup. The two runs had different ranges of clock times.
+Reach       direct   general     repeat direct   repeat general
+Never      206.041   202.211            95.446           95.428
+Between      6.304     4.120             6.108            4.098
+Always       5.620     3.924             6.296            4.219
+
+General collector
+-----------------
+
+Stop B. Track 1d. General collector prototype. 2026-12-30. Throwaway code only.
+
+The general dispatch path loses on one lane on both GPUs. Keep today's code on one lane, selected before execution.
+At 128 lanes the host run time falls on both GPUs for both workloads and all three sizes. Heap use rises.
+The largest heap was 5377 pages (336.0625 MiB), plus 3 other pages (0.1875 MiB).
+Reducing the nursery to 128 KiB put that case at 1537 pages (96.0625 MiB) and 32 KiB at 1345 pages (84.0625 MiB).
+All measured launches fit. There is no claim here for other programs or drivers.
+
+Independent single-lane comparison. Clean archive cef5e5e2. Ran rustfmt, cargo +1.94.1 build and clippy offline --release --locked, then
+.cache/track1d/release/measure.exe --device Intel collector-pair 7
+.cache/track1d/release/measure.exe --device NVIDIA collector-pair 7
+SCALAR_LISTS was lists.wgsl archived from b221ad3e. See proto-gc-pair3.log. Exit 0, Windows job peak 297168896 bytes.
+Each pair alternates order and excludes a warmup on each path. Dispatch plus sync time in ms, min/median/max.
+GPU      depth     scalar           forced general   growth
+Intel       64   351/365/368         381/405/427    +10.96%
+NVIDIA      64    80/ 84/ 89         105/111/114    +32.14%
+Intel     4096   662/677/702         777/799/817    +18.02%
+NVIDIA    4096   158/160/167         219/225/227    +40.62%
+
+At depth 64 the reference is the original scalar WGSL from b221ad3e. At depth 4096 it is a scalar collector
+with publication and compaction added for this workload. The first prototype had no such workload. The forced
+general dispatch uses distinct code in all four cases. It stops at boundaries even with a single lane.
+At the original 2 MiB setting, instance() selects the scalar path when building the shader, before the first launch.
+The entire selected module vector, including all entry points, lengths and instructions, equals the scalar one
+on each GPU. 16647 vs 16647 words (general 31373) at 64, 22313 vs 22313 (general 31373) at 4096.
+There is no runtime instruction for this choice. No claim of speed from comparing identical code.
+The earlier e41c6ea3 scalar path carried unused lane state. Even that cost 3.01% Intel and 33.73% NVIDIA at depth 64.
+The same-code timing in proto-gc-pair2.log is excluded from the independent comparison.
+These are prototype results via the repository's Vulkan host, not an end-to-end comparison with the product runtime.
+The product must keep the one-lane implementation and meet all section 8 gates.
+
+Full grid. One program with 524288 two-word cells, seed 77, one heap. One invocation per group.
+Depth 64 has 8192 jobs, CPU checksum 3120033792. A prefix can survive a nursery collection.
+Depth 4096 has 128 jobs, CPU checksum 1761091520. Every cell is promoted. Each ready list is published.
+At the next step the next consumer in the ring reads all 4096 cells after evacuation and any compaction.
+Each cell contributes to the result. All launch widths divide both job counts. Every sample, including warmups,
+matched its CPU reference and completed all jobs with all requested lanes active and a positive minimum job count.
+Heap pages are the actual host buffer size in 65536-byte pages, excluding the other three one-page buffers.
+Nursery and old peaks are separate per-lane high water marks. Promoted bytes total all lanes, excluding later
+compactions. Minors and majors count all lanes. For the original scalar modules, the final old size equals
+the high water and promoted total because no major collection occurs. Busy ms includes synchronization.
+Run ms also includes buffer growth. Neither includes shader compilation or process startup.
+
+Ran .cache/track1d/release/measure.exe --device Intel collector 3 and --device NVIDIA collector 3,
+clean e41c6ea3, proto-gc-all.log, exit 0, peak 472272896 bytes. Three samples after each warmup.
+One-lane 2048 KiB rows use the seven scalar measurements above from cef5e5e2, which restores original code.
+The worker paths and the short-nursery cases use the e41c6ea3 measurements. Both logs include every raw result.
+
+GPU    depth nursery_KiB lanes  busy_ms   run_ms  heap_pages  nursery_peak_B   old_peak_B   promoted_B   minors   majors   jobs/lane
+ Intel    64        2048     1      365      366          41         2096640         1024         1024        4        0       8192
+ Intel    64        2048     2      198      200          81         2096640          512         1024        4        0       4096
+ Intel    64        2048     8       59       65         321         1048576            0            0        0        0       1024
+ Intel    64        2048    32       23       42        1281          262144            0            0        0        0        256
+ Intel    64        2048   128        8       64        5121           65536            0            0        0        0         64
+ Intel    64         128     1      399      400          11          130560        16384        16384       64        0       8192
+ Intel    64         128     2      200      201          21          130560         8192        16384       64        0       4096
+ Intel    64         128     8       61       63          81          130560         2048        16384       64        0       1024
+ Intel    64         128    32       27       32         321          130560          512        16384       64        0        256
+ Intel    64         128   128       15       36        1281           65536            0            0        0        0         64
+ Intel    64          32     1      450      451           9           32256        66560        66560      260        0       8192
+ Intel    64          32     2      242      243          18           32256        33280        66560      260        0       4096
+ Intel    64          32     8       58       60          69           32256         8192        65536      256        0       1024
+ Intel    64          32    32       25       30         273           32256         2048        65536      256        0        256
+ Intel    64          32   128       16       34        1089           32256          512        65536      256        0         64
+ Intel  4096        2048     1      677      679          43           65536       589824      8388608      128       18        128
+ Intel  4096        2048     2      402      404          85           65536       589824      8388608      128       18         64
+ Intel  4096        2048     8      107      111         337           65536       589824      8388608      128       16         16
+ Intel  4096        2048    32       38       56        1345           65536       262144      8388608      128        0          4
+ Intel  4096        2048   128       14       77        5377           65536        65536      8388608      128        0          1
+ Intel  4096         128     1      767      768          13           65536       589824      8388608      128       18        128
+ Intel  4096         128     2      415      416          25           65536       589824      8388608      128       18         64
+ Intel  4096         128     8      119      121          97           65536       589824      8388608      128       16         16
+ Intel  4096         128    32       46       53         385           65536       262144      8388608      128        0          4
+ Intel  4096         128   128       25       47        1537           65536        65536      8388608      128        0          1
+ Intel  4096          32     1      856      857          11           32256       589824      8388608      384       18        128
+ Intel  4096          32     2      445      447          22           32256       589824      8388608      384       18         64
+ Intel  4096          32     8      121      123          85           32256       589824      8388608      384       16         16
+ Intel  4096          32    32       41       47         337           32256       262144      8388608      384        0          4
+ Intel  4096          32   128       27       50        1345           32256        65536      8388608      384        0          1
+NVIDIA    64        2048     1       84       85          41         2096640         1024         1024        4        0       8192
+NVIDIA    64        2048     2       53       54          81         2096640          512         1024        4        0       4096
+NVIDIA    64        2048     8       15       17         321         1048576            0            0        0        0       1024
+NVIDIA    64        2048    32        5        9        1281          262144            0            0        0        0        256
+NVIDIA    64        2048   128        2       13        5121           65536            0            0        0        0         64
+NVIDIA    64         128     1      109      110          11          130560        16384        16384       64        0       8192
+NVIDIA    64         128     2       56       57          21          130560         8192        16384       64        0       4096
+NVIDIA    64         128     8       15       17          81          130560         2048        16384       64        0       1024
+NVIDIA    64         128    32        5        7         321          130560          512        16384       64        0        256
+NVIDIA    64         128   128        2        6        1281           65536            0            0        0        0         64
+NVIDIA    64          32     1      155      157           9           32256        66560        66560      260        0       8192
+NVIDIA    64          32     2       76       78          18           32256        33280        66560      260        0       4096
+NVIDIA    64          32     8       20       22          69           32256         8192        65536      256        0       1024
+NVIDIA    64          32    32        6        7         273           32256         2048        65536      256        0        256
+NVIDIA    64          32   128        2        6        1089           32256          512        65536      256        0         64
+NVIDIA  4096        2048     1      160      161          43           65536       589824      8388608      128       18        128
+NVIDIA  4096        2048     2      113      115          85           65536       589824      8388608      128       18         64
+NVIDIA  4096        2048     8       31       33         337           65536       589824      8388608      128       16         16
+NVIDIA  4096        2048    32        8       12        1345           65536       262144      8388608      128        0          4
+NVIDIA  4096        2048   128        3       15        5377           65536        65536      8388608      128        0          1
+NVIDIA  4096         128     1      228      230          13           65536       589824      8388608      128       18        128
+NVIDIA  4096         128     2      114      116          25           65536       589824      8388608      128       18         64
+NVIDIA  4096         128     8       31       32          97           65536       589824      8388608      128       16         16
+NVIDIA  4096         128    32        8       10         385           65536       262144      8388608      128        0          4
+NVIDIA  4096         128   128        3        8        1537           65536        65536      8388608      128        0          1
+NVIDIA  4096          32     1      280      282          11           32256       589824      8388608      384       18        128
+NVIDIA  4096          32     2      139      140          22           32256       589824      8388608      384       18         64
+NVIDIA  4096          32     8       37       39          85           32256       589824      8388608      384       16         16
+NVIDIA  4096          32    32        9       12         337           32256       262144      8388608      384        0          4
+NVIDIA  4096          32   128        3        7        1345           32256        65536      8388608      384        0          1
+
+The CPU handover timing was noisy. Never had +2.29% pairwise median on the first run and +0.54% on repeat.
+The 30 pairwise ratios together gave +1.29%. Pooling the disjoint timing ranges before comparing medians
+gave +2.12%. These figures do not measure driver transfer time. Log names refer to local handoff evidence.
+
+Decision on 2026-12-30. Use one shared collector with the original one-lane code. The real program must
+also pass the high-survival test on both GPUs, with several lanes continuing together after collection.

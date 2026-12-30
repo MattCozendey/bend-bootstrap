@@ -153,7 +153,7 @@ def bit(t: Bk.Term) -> Maybe<&2, Bit>:
 #
 # A term has the shape that its reader takes, or the reader gives nothing.
 
-def on_tup(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term -> Maybe<&2, A>, -f2: Bk.Term -> Maybe<&2, B>, -P: Bk.Term -> Type, no: @+z: Bk.Term -> {f1(C(z)) == None{} : Maybe<&2, A>} -> {f2(C(z)) == None{} : Maybe<&2, B>} -> P(C(z)), e: {Vt.term.mask_f(10n, K.P2(Maybe<&2, A>, Maybe<&2, B>), z => (f1(C(z)), f2(C(z))), _ => (None{}, None{})) == Vt.term.def_f(K.P2(Maybe<&2, A>, Maybe<&2, B>), _ => (None{}, None{})) : Bk.Term -> K.P2(Maybe<&2, A>, Maybe<&2, B>)}, e0: @+a: Bk.Term -> @+b: Bk.Term -> {(f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))) == (None{}, None{}) : K.P2(Maybe<&2, A>, Maybe<&2, B>)}, e2: @+a: Bk.Term -> @+b: Bk.Term -> {(f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))) == (None{}, None{}) : K.P2(Maybe<&2, A>, Maybe<&2, B>)}, hit: @+a: Bk.Term -> @+b: Bk.Term -> P(C(Bk.Term.Tup{Bk.Quan.Q1{}, a, b}))) -> P(C(t)):
+def on_tup(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term -> Maybe<&2, A>, -f2: Bk.Term -> Maybe<&2, B>, -P: Bk.Term -> Type, no: @+z: Bk.Term -> {f1(C(z)) == None{} : Maybe<&2, A>} -> {f2(C(z)) == None{} : Maybe<&2, B>} -> P(C(z)), e: {Vt.term.sees(K.P2(Maybe<&2, A>, Maybe<&2, B>), Vt.term.mask_f(10n, K.P2(Maybe<&2, A>, Maybe<&2, B>), z => (f1(C(z)), f2(C(z))), _ => (None{}, None{}))) == Vt.term.sees(K.P2(Maybe<&2, A>, Maybe<&2, B>), Vt.term.def_f(K.P2(Maybe<&2, A>, Maybe<&2, B>), _ => (None{}, None{}))) : Bk.Term -> K.P2(Maybe<&2, A>, Maybe<&2, B>) -> Type}, e0: @+a: Bk.Term -> @+b: Bk.Term -> {(f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))) == (None{}, None{}) : K.P2(Maybe<&2, A>, Maybe<&2, B>)}, e2: @+a: Bk.Term -> @+b: Bk.Term -> {(f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))) == (None{}, None{}) : K.P2(Maybe<&2, A>, Maybe<&2, B>)}, hit: @+a: Bk.Term -> @+b: Bk.Term -> P(C(Bk.Term.Tup{Bk.Quan.Q1{}, a, b}))) -> P(C(t)):
   Vt.term.at.f(10n, K.P2(Maybe<&2, A>, Maybe<&2, B>), t,
     z => (f1(C(z)), f2(C(z))),
     _ => (None{}, None{}),
@@ -165,7 +165,7 @@ def on_tup(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term 
       _ => hit(a, b),
       no1 => (+eq2 = e2(a, b); no1(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))), (None{}, None{}), eq2), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))), (None{}, None{}), eq2))))(no0))(no, {==})
 
-def on_lab(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term -> Maybe<&2, A>, -f2: Bk.Term -> Maybe<&2, B>, -P: Bk.Term -> Type, no: @+z: Bk.Term -> {f1(C(z)) == None{} : Maybe<&2, A>} -> {f2(C(z)) == None{} : Maybe<&2, B>} -> P(C(z)), e: {Vt.term.mask_f(13n, K.P2(Maybe<&2, A>, Maybe<&2, B>), z => (f1(C(z)), f2(C(z))), _ => (None{}, None{})) == Vt.term.def_f(K.P2(Maybe<&2, A>, Maybe<&2, B>), _ => (None{}, None{})) : Bk.Term -> K.P2(Maybe<&2, A>, Maybe<&2, B>)}, hit: @+k: Bs() -> P(C(Bk.Term.Lab{k}))) -> P(C(t)):
+def on_lab(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term -> Maybe<&2, A>, -f2: Bk.Term -> Maybe<&2, B>, -P: Bk.Term -> Type, no: @+z: Bk.Term -> {f1(C(z)) == None{} : Maybe<&2, A>} -> {f2(C(z)) == None{} : Maybe<&2, B>} -> P(C(z)), e: {Vt.term.sees(K.P2(Maybe<&2, A>, Maybe<&2, B>), Vt.term.mask_f(13n, K.P2(Maybe<&2, A>, Maybe<&2, B>), z => (f1(C(z)), f2(C(z))), _ => (None{}, None{}))) == Vt.term.sees(K.P2(Maybe<&2, A>, Maybe<&2, B>), Vt.term.def_f(K.P2(Maybe<&2, A>, Maybe<&2, B>), _ => (None{}, None{}))) : Bk.Term -> K.P2(Maybe<&2, A>, Maybe<&2, B>) -> Type}, hit: @+k: Bs() -> P(C(Bk.Term.Lab{k}))) -> P(C(t)):
   Vt.term.at.f(13n, K.P2(Maybe<&2, A>, Maybe<&2, B>), t,
     z => (f1(C(z)), f2(C(z))),
     _ => (None{}, None{}),
@@ -309,7 +309,7 @@ def AllG(z: Bk.Term, r: AllR) -> Type:
     case AllR{n, F, T}: {no_of(z) == n : NoR} -> K.P2(Bytes<z>, K.P2(F, T))
 
 def all(t: Bk.Term) -> Below(t):
-  Vt.term.tup_ind(~AllR, ~z => AllR{no_of(z), First(z), Third(z)}, ~_ => AllR{NoR{None{}, None{}, None{}}, Unit, Unit}, ~AllG, ~+z => e => (bytes_no(z, e), (Unit{}, Unit{})), ~{==}, ~+q => +a => +b => iha => ihb => _ => join(q, a, b, iha({==}), ihb({==})), t)({==})
+  Vt.term.tup_ind(~AllR, ~z => AllR{no_of(z), First(z), Third(z)}, ~_ => AllR{NoR{None{}, None{}, None{}}, Unit, Unit}, ~AllG, ~+z => e => (bytes_no(z, e), (Unit{}, Unit{})), ~+q => +a => +b => iha => ihb => _ => join(q, a, b, iha({==}), ihb({==})), {==}, t)({==})
 
 def bytes(t: Bk.Term) -> Bytes<t>:
   K.p2.fst(Bytes<t>, K.P2(First(t), Third(t)), all(t))

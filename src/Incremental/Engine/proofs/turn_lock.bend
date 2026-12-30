@@ -6,6 +6,7 @@
 # same steps (walk). So what holds of its walk holds of these too.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -196,7 +197,7 @@ def get.book(b: Bd.Book, i: Nt.Home) -> {Got.book(Bui.Book.get(b, i)) == b : Bd.
       {==}
 
 def if(has: Bool, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +as: List<&2, Nt.Home>, +i: Nt.Home, +p: Maybe<&2, Nt.Home>, +ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>) ->
-  Both(Wk.Walk.if(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, has, i, p, ns, hs, k, ts, Src.run(s, as)), Wk.Walk.if(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, has, i, p, ns, hs, k, ts, Src.book(s)), s):
+  Both(Wk.Walk.if(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), has, i, p, ns, hs, k, ts, Src.run(s, as)), Wk.Walk.if(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, has, i, p, ns, hs, k, ts, Src.book(s)), s):
   match has:
     case True{}:
       (ns, (hs, (k, (ts, (as, ({==}, {==}))))))
@@ -223,17 +224,17 @@ def then(-w: Wk.Walk<En.Engine, Ob.Obj>, -v: Wk.Walk<Bd.Book, Ob.Obj>, +s: Src, 
   ih(ns, hs, k, ts, as)
 
 def round(js: List<&2, Bd.Want>, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +as: List<&2, Nt.Home>) ->
-  Both(Wk.Walk.round(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, js, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}), Wk.Walk.round(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, js, Wk.Walk{ns, hs, k, ts, Src.book(s)}), s):
+  Both(Wk.Walk.round(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), js, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}), Wk.Walk.round(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, js, Wk.Walk{ns, hs, k, ts, Src.book(s)}), s):
   match js:
     case Nil{}:
       (ns, (hs, (k, (ts, (as, ({==}, {==}))))))
     case Con{Bd.Want{+i, +p}, +rest}:
       +b = Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs)
-      then(Wk.Walk.if(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, b, i, p, ns, hs, k, ts, Src.run(s, as)), Wk.Walk.if(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, b, i, p, ns, hs, k, ts, Src.book(s)), s,
-        w => Wk.Walk.round(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, rest, w), v => Wk.Walk.round(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, rest, v), if(b, s, ds, f, as, i, p, ns, hs, k, ts), xs => t => j => us => bs => round(rest, s, ds, f, xs, t, j, us, bs))
+      then(Wk.Walk.if(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), b, i, p, ns, hs, k, ts, Src.run(s, as)), Wk.Walk.if(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, b, i, p, ns, hs, k, ts, Src.book(s)), s,
+        w => Wk.Walk.round(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), rest, w), v => Wk.Walk.round(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, rest, v), if(b, s, ds, f, as, i, p, ns, hs, k, ts), xs => t => j => us => bs => round(rest, s, ds, f, xs, t, j, us, bs))
 
 def go(n: Nat, ns: List<&2, Bd.Want>, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s, ds), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +as: List<&2, Nt.Home>) ->
-  Both(Wk.Walk.go(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, n, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}), Wk.Walk.go(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, n, Wk.Walk{ns, hs, k, ts, Src.book(s)}), s):
+  Both(Wk.Walk.go(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), n, Wk.Walk{ns, hs, k, ts, Src.run(s, as)}), Wk.Walk.go(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, n, Wk.Walk{ns, hs, k, ts, Src.book(s)}), s):
   match n ns:
     case 0n +xs:
       (xs, (hs, (k, (ts, (as, ({==}, {==}))))))
@@ -241,8 +242,8 @@ def go(n: Nat, ns: List<&2, Bd.Want>, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s
       (Nil{}, (hs, (k, (ts, (as, ({==}, {==}))))))
     case 1n++m Con{+x, +rest}:
       +js = {Con{x, rest} : List<&2, Bd.Want>}
-      then(Wk.Walk.round(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, js, Wk.Walk{Nil{}, hs, k, ts, Src.run(s, as)}), Wk.Walk.round(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, js, Wk.Walk{Nil{}, hs, k, ts, Src.book(s)}), s,
-        w => Wk.Walk.go(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, m, w), v => Wk.Walk.go(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, m, v), round(js, s, ds, f, Nil{}, hs, k, ts, as), xs => t => j => us => bs => go(m, xs, s, ds, f, t, j, us, bs))
+      then(Wk.Walk.round(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), js, Wk.Walk{Nil{}, hs, k, ts, Src.run(s, as)}), Wk.Walk.round(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, js, Wk.Walk{Nil{}, hs, k, ts, Src.book(s)}), s,
+        w => Wk.Walk.go(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), m, w), v => Wk.Walk.go(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, m, v), round(js, s, ds, f, Nil{}, hs, k, ts, as), xs => t => j => us => bs => go(m, xs, s, ds, f, t, j, us, bs))
 
 # the walk over the book of s, from the homes ss on
 def Src.walk(+s: Src, +ss: List<&2, Nt.Home>) -> Wk.Walk<Bd.Book, Ob.Obj>:

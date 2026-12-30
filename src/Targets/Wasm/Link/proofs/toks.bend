@@ -8,6 +8,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as Kt
+import ../../../../Shared/proofs/view_pick.bend as Vp
 import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -406,6 +407,38 @@ def plain.flo.ok(js: List<&2, Fo.Is>, +t: U32) -> {Toks.plain(toks.flo(js, t, Ni
     case Con{Fo.Is.get{}, +rest}: plain.flo.ok(rest, t)
     case Con{Fo.Is.num{_, _}, +rest}: plain.flo.ok(rest, t)
 
+def Instr.sees(-R: Type, -view: Em.Instr -> R) -> Em.Instr -> R -> Type:
+  Vp.cases(Em.Instr -> R -> Type,
+    \{Em.Instr.op: o => Vp.Mark(R, view(Em.Instr.op{o}));
+    \{Em.Instr.i64: hi => lo => Vp.Mark(R, view(Em.Instr.i64{hi, lo}));
+    \{Em.Instr.mask: m => Vp.Mark(R, view(Em.Instr.mask{m}));
+    \{Em.Instr.ctor: k => fl => lo => Vp.Mark(R, view(Em.Instr.ctor{k, fl, lo}));
+    \{Em.Instr.kind: k => Vp.Mark(R, view(Em.Instr.kind{k}));
+    \{Em.Instr.lab: k => Vp.Mark(R, view(Em.Instr.lab{k}));
+    \{Em.Instr.ref: hi => s => k => u => Vp.Mark(R, view(Em.Instr.ref{hi, s, k, u}));
+    \{Em.Instr.i32: x => Vp.Mark(R, view(Em.Instr.i32{x}));
+    \{Em.Instr.get: i => Vp.Mark(R, view(Em.Instr.get{i}));
+    \{Em.Instr.set: i => Vp.Mark(R, view(Em.Instr.set{i}));
+    \{Em.Instr.tee: i => Vp.Mark(R, view(Em.Instr.tee{i}));
+    \{Em.Instr.reg: i => Vp.Mark(R, view(Em.Instr.reg{i}));
+    \{Em.Instr.reg_set: i => Vp.Mark(R, view(Em.Instr.reg_set{i}));
+    \{Em.Instr.load: a => Vp.Mark(R, view(Em.Instr.load{a}));
+    \{Em.Instr.store: a => Vp.Mark(R, view(Em.Instr.store{a}));
+    \{Em.Instr.load8: Vp.Mark(R, view(Em.Instr.load8{}));
+    \{Em.Instr.store8: Vp.Mark(R, view(Em.Instr.store8{}));
+    \{Em.Instr.grow: Vp.Mark(R, view(Em.Instr.grow{}));
+    \{Em.Instr.call: u => Vp.Mark(R, view(Em.Instr.call{u}));
+    \{Em.Instr.br: u => Vp.Mark(R, view(Em.Instr.br{u}));
+    \{Em.Instr.jump: fn => Vp.Mark(R, view(Em.Instr.jump{fn}));
+    \{Em.Instr.goto: t => Vp.Mark(R, view(Em.Instr.goto{t}));
+    \{Em.Instr.if: a => b => Vp.Mark(R, view(Em.Instr.if{a, b}));
+    \{Em.Instr.when: a => Vp.Mark(R, view(Em.Instr.when{a}));
+    \{Em.Instr.loop: a => Vp.Mark(R, view(Em.Instr.loop{a}));
+    \{Em.Instr.flo: o => t => Vp.Mark(R, view(Em.Instr.flo{o, t}));
+    \{Em.Instr.flat_grow: Vp.Mark(R, view(Em.Instr.flat_grow{}));
+    \{Em.Instr.flat_store: Vp.Mark(R, view(Em.Instr.flat_store{}));
+    \{Em.Instr.flat_load: Vp.Mark(R, view(Em.Instr.flat_load{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}})
+
 def Instr.def(-R: Type, d: Em.Instr -> R) -> Em.Instr -> R:
   \{Em.Instr.op: +o => d(Em.Instr.op{o});
   \{Em.Instr.i64: +hi => +lo => d(Em.Instr.i64{hi, lo});
@@ -486,42 +519,42 @@ def Instr.is_blk(v: Em.Instr) -> Bool:
 def Instr.plain(v: Em.Instr, -R: Type, -f: Em.Instr -> R, -d: Em.Instr -> R, -G: Em.Instr -> R -> Type,
   hb: {Instr.is_blk(v) == False{} : Bool},
   hd: @+z: Em.Instr -> @+as: List<&2, Tok> -> {Toks.plain(as) == True{} : Bool} -> (@+rest: List<&2, Em.Instr> -> @+ts: List<&2, Tok> -> {toks(Con{z, rest}, ts) == List.append(&2, Tok, as, toks(rest, ts)) : List<&2, Tok>}) -> G(z, d(z)),
-  e: {Instr.plain.mask(R, f, d) == Instr.def(R, d) : Em.Instr -> R},
+  e: {Instr.sees(R, Instr.plain.mask(R, f, d)) == Instr.sees(R, Instr.def(R, d)) : Em.Instr -> R -> Type},
   h_ctor: @+k: Tb.Key() -> @+fl: U32 -> @+lo: U32 -> G(Em.Instr.ctor{k, fl, lo}, f(Em.Instr.ctor{k, fl, lo})),
   h_kind: @+k: Tb.Key() -> G(Em.Instr.kind{k}, f(Em.Instr.kind{k})),
   h_lab: @+k: Tb.Key() -> G(Em.Instr.lab{k}, f(Em.Instr.lab{k})),
   h_ref: @+hi: U32 -> @+s: Nt.Side -> @+k: Tb.Key() -> @+u: Nat -> G(Em.Instr.ref{hi, s, k, u}, f(Em.Instr.ref{hi, s, k, u})),
   h_jump: @+fn: Nt.Fn -> G(Em.Instr.jump{fn}, f(Em.Instr.jump{fn}))) -> G(v, f(v)):
   match v:
-    case Em.Instr.op{+o}: Instr.plain.rw(Em.Instr.op{o}, [Tok.byte{Ob.Opcode.byte(o)}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.op{o}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.i64{+hi, +lo}: Instr.plain.rw(Em.Instr.i64{hi, lo}, [Tok.byte{66}, Tok.sleb{hi, lo}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.i64{hi, lo}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.mask{+m}: Instr.plain.rw(Em.Instr.mask{m}, B(66, toks.mask(m, Nil{})), R, f, d, G, plain.mask.ok(m), +rest => +ts => Equal.cong(List<&2, Tok>, List<&2, Tok>, q => B(66, q), toks.mask(m, toks(rest, ts)), List.append(&2, Tok, toks.mask(m, Nil{}), toks(rest, ts)), plain.mask.eq(m, toks(rest, ts))), hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.mask{m}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
+    case Em.Instr.op{+o}: Instr.plain.rw(Em.Instr.op{o}, [Tok.byte{Ob.Opcode.byte(o)}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.op{o}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.op{o}), {==}))
+    case Em.Instr.i64{+hi, +lo}: Instr.plain.rw(Em.Instr.i64{hi, lo}, [Tok.byte{66}, Tok.sleb{hi, lo}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.i64{hi, lo}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.i64{hi, lo}), {==}))
+    case Em.Instr.mask{+m}: Instr.plain.rw(Em.Instr.mask{m}, B(66, toks.mask(m, Nil{})), R, f, d, G, plain.mask.ok(m), +rest => +ts => Equal.cong(List<&2, Tok>, List<&2, Tok>, q => B(66, q), toks.mask(m, toks(rest, ts)), List.append(&2, Tok, toks.mask(m, Nil{}), toks(rest, ts)), plain.mask.eq(m, toks(rest, ts))), hd, Vp.point(Em.Instr, R, Em.Instr.mask{m}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.mask{m}), {==}))
     case Em.Instr.ctor{+k, +fl, +lo}: h_ctor(k, fl, lo)
     case Em.Instr.kind{+k}: h_kind(k)
     case Em.Instr.lab{+k}: h_lab(k)
     case Em.Instr.ref{+hi, +s, +k, +u}: h_ref(hi, s, k, u)
-    case Em.Instr.i32{+x}: Instr.plain.rw(Em.Instr.i32{x}, [Tok.byte{65}, Tok.byte{x}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.i32{x}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.get{+i}: Instr.plain.rw(Em.Instr.get{i}, [Tok.byte{32}, Tok.uleb{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.get{i}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.set{+i}: Instr.plain.rw(Em.Instr.set{i}, [Tok.byte{33}, Tok.uleb{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.set{i}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.tee{+i}: Instr.plain.rw(Em.Instr.tee{i}, [Tok.byte{34}, Tok.uleb{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.tee{i}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.reg{+i}: Instr.plain.rw(Em.Instr.reg{i}, [Tok.byte{35}, Tok.byte{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.reg{i}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.reg_set{+i}: Instr.plain.rw(Em.Instr.reg_set{i}, [Tok.byte{36}, Tok.byte{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.reg_set{i}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.load{+a}: Instr.plain.rw(Em.Instr.load{a}, [Tok.byte{41}, Tok.byte{3}, Tok.uleb{a}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.load{a}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.store{+a}: Instr.plain.rw(Em.Instr.store{a}, [Tok.byte{55}, Tok.byte{3}, Tok.uleb{a}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.store{a}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.load8{}: Instr.plain.rw(Em.Instr.load8{}, [Tok.byte{49}, Tok.byte{0}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.load8{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.store8{}: Instr.plain.rw(Em.Instr.store8{}, [Tok.byte{60}, Tok.byte{0}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.store8{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.grow{}: Instr.plain.rw(Em.Instr.grow{}, [Tok.byte{64}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.grow{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.call{+u}: Instr.plain.rw(Em.Instr.call{u}, [Tok.byte{16}, Tok.uleb{u}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.call{u}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.br{+u}: Instr.plain.rw(Em.Instr.br{u}, [Tok.byte{12}, Tok.uleb{u}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.br{u}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
+    case Em.Instr.i32{+x}: Instr.plain.rw(Em.Instr.i32{x}, [Tok.byte{65}, Tok.byte{x}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.i32{x}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.i32{x}), {==}))
+    case Em.Instr.get{+i}: Instr.plain.rw(Em.Instr.get{i}, [Tok.byte{32}, Tok.uleb{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.get{i}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.get{i}), {==}))
+    case Em.Instr.set{+i}: Instr.plain.rw(Em.Instr.set{i}, [Tok.byte{33}, Tok.uleb{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.set{i}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.set{i}), {==}))
+    case Em.Instr.tee{+i}: Instr.plain.rw(Em.Instr.tee{i}, [Tok.byte{34}, Tok.uleb{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.tee{i}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.tee{i}), {==}))
+    case Em.Instr.reg{+i}: Instr.plain.rw(Em.Instr.reg{i}, [Tok.byte{35}, Tok.byte{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.reg{i}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.reg{i}), {==}))
+    case Em.Instr.reg_set{+i}: Instr.plain.rw(Em.Instr.reg_set{i}, [Tok.byte{36}, Tok.byte{i}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.reg_set{i}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.reg_set{i}), {==}))
+    case Em.Instr.load{+a}: Instr.plain.rw(Em.Instr.load{a}, [Tok.byte{41}, Tok.byte{3}, Tok.uleb{a}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.load{a}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.load{a}), {==}))
+    case Em.Instr.store{+a}: Instr.plain.rw(Em.Instr.store{a}, [Tok.byte{55}, Tok.byte{3}, Tok.uleb{a}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.store{a}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.store{a}), {==}))
+    case Em.Instr.load8{}: Instr.plain.rw(Em.Instr.load8{}, [Tok.byte{49}, Tok.byte{0}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.load8{}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.load8{}), {==}))
+    case Em.Instr.store8{}: Instr.plain.rw(Em.Instr.store8{}, [Tok.byte{60}, Tok.byte{0}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.store8{}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.store8{}), {==}))
+    case Em.Instr.grow{}: Instr.plain.rw(Em.Instr.grow{}, [Tok.byte{64}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.grow{}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.grow{}), {==}))
+    case Em.Instr.call{+u}: Instr.plain.rw(Em.Instr.call{u}, [Tok.byte{16}, Tok.uleb{u}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.call{u}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.call{u}), {==}))
+    case Em.Instr.br{+u}: Instr.plain.rw(Em.Instr.br{u}, [Tok.byte{12}, Tok.uleb{u}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.br{u}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.br{u}), {==}))
     case Em.Instr.jump{+fn}: h_jump(fn)
-    case Em.Instr.goto{+t}: Instr.plain.rw(Em.Instr.goto{t}, [Tok.byte{19}, Tok.uleb{t}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.goto{t}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
+    case Em.Instr.goto{+t}: Instr.plain.rw(Em.Instr.goto{t}, [Tok.byte{19}, Tok.uleb{t}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.goto{t}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.goto{t}), {==}))
     case Em.Instr.if{+a, +b}: Kt.ft(G(Em.Instr.if{a, b}, f(Em.Instr.if{a, b})), hb)
     case Em.Instr.when{+a}: Kt.ft(G(Em.Instr.when{a}, f(Em.Instr.when{a})), hb)
     case Em.Instr.loop{+a}: Kt.ft(G(Em.Instr.loop{a}, f(Em.Instr.loop{a})), hb)
-    case Em.Instr.flo{+o, +t}: Instr.plain.rw(Em.Instr.flo{o, t}, toks.flo(Fo.Flo.code(o), t, Nil{}), R, f, d, G, plain.flo.ok(Fo.Flo.code(o), t), +rest => +ts => plain.flo.eq(Fo.Flo.code(o), t, toks(rest, ts)), hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flo{o, t}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.flat_grow{}: Instr.plain.rw(Em.Instr.flat_grow{}, [Tok.byte{64}, Tok.byte{1}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flat_grow{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.flat_store{}: Instr.plain.rw(Em.Instr.flat_store{}, [Tok.byte{55}, Tok.byte{67}, Tok.byte{1}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flat_store{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
-    case Em.Instr.flat_load{}: Instr.plain.rw(Em.Instr.flat_load{}, [Tok.byte{41}, Tok.byte{67}, Tok.byte{1}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Equal.cong(Em.Instr -> R, R, g => g(Em.Instr.flat_load{}), Instr.plain.mask(R, f, d), Instr.def(R, d), e))
+    case Em.Instr.flo{+o, +t}: Instr.plain.rw(Em.Instr.flo{o, t}, toks.flo(Fo.Flo.code(o), t, Nil{}), R, f, d, G, plain.flo.ok(Fo.Flo.code(o), t), +rest => +ts => plain.flo.eq(Fo.Flo.code(o), t, toks(rest, ts)), hd, Vp.point(Em.Instr, R, Em.Instr.flo{o, t}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.flo{o, t}), {==}))
+    case Em.Instr.flat_grow{}: Instr.plain.rw(Em.Instr.flat_grow{}, [Tok.byte{64}, Tok.byte{1}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.flat_grow{}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.flat_grow{}), {==}))
+    case Em.Instr.flat_store{}: Instr.plain.rw(Em.Instr.flat_store{}, [Tok.byte{55}, Tok.byte{67}, Tok.byte{1}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.flat_store{}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.flat_store{}), {==}))
+    case Em.Instr.flat_load{}: Instr.plain.rw(Em.Instr.flat_load{}, [Tok.byte{41}, Tok.byte{67}, Tok.byte{1}, Tok.byte{0}], R, f, d, G, {==}, +_ => +_ => {==}, hd, Vp.point(Em.Instr, R, Em.Instr.flat_load{}, Instr.sees(R, Instr.plain.mask(R, f, d)), Instr.sees(R, Instr.def(R, d)), e, d(Em.Instr.flat_load{}), {==}))
 
 def Code.ind(~C: Data, ~P: C -> List<&2, Em.Instr> -> Type,
   ~h_nil: @+c: C -> P(c, Nil{}),

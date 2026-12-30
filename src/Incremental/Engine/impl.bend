@@ -142,10 +142,10 @@ def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Co.Picked, +st: Engine
 def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>) -> Engine:
   Co.Engine.move(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, js, st, ds, sg, ts)
 
-def Engine.edit(+es: List<&2, Inc.DefDelta>, +st: Engine) -> Engine:
+def Engine.edit(es: List<&2, Inc.DefDelta>, st: Engine) -> Engine:
   Co.Engine.edit(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, es, st)
 
-def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
+def Engine.load(ds: List<&2, Bk.Def>, st: Engine) -> Engine:
   Co.Engine.load(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, ds, st)
 
 def Engine.keep.of(+new: Co.Picked, wide: Bool, o: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
@@ -187,13 +187,13 @@ def Loss.got(g: Wk.Got<Engine, Ob.Obj>, +h: Nt.Home, o: Ob.Obj, k: Nat, p: Maybe
   Co.Loss.got(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, g, h, o, k, p, js, hs, n, ts, ls)
 
 def Loss.again(m: Maybe<&2, Wk.Seen<Ob.Obj>>, +h: Nt.Home, r: Co.Loss<Engine, Ob.Obj>) -> Co.Loss<Engine, Ob.Obj>:
-  Co.Loss.again(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.get, m, h, r)
+  Co.Loss.again(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), m, h, r)
 
 def Loss.home(+h: Nt.Home, +r: Co.Loss<Engine, Ob.Obj>) -> Co.Loss<Engine, Ob.Obj>:
-  Co.Loss.home(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.get, h, r)
+  Co.Loss.home(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), h, r)
 
 def Loss.all(ks: List<&2, List<&2, Word(8n)>>, r: Co.Loss<Engine, Ob.Obj>) -> Co.Loss<Engine, Ob.Obj>:
-  Co.Loss.all(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.get, ks, r)
+  Co.Loss.all(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), ks, r)
 
 def Doubt.go(n: Nat, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, d: Co.Doubt) -> Co.Doubt:
   Co.Doubt.go(~Ob.Obj, ~Bui.Obj.homes, ~Nt.Home.is_eq, n, hs, d)
@@ -208,22 +208,22 @@ def Hold.all(ds: List<&2, Nt.Home>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, 
   Co.Hold.all(~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ds, us, r)
 
 def Reach.doubt(d: Co.Doubt, ss: List<&2, Nt.Home>, hs: Hm.Homes<Wk.Seen<Ob.Obj>>, k: Nat, ts: List<&2, Nt.Home>, +st: Engine) -> Wk.Walk<Engine, Ob.Obj>:
-  Co.Reach.doubt(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Engine.users, d, ss, hs, k, ts, st)
+  Co.Reach.doubt(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~(s => Co.Engine.users(Ob.Obj, Ob.Obj, Lk.Linked, s)), d, ss, hs, k, ts, st)
 
 def Reach.lose(r: Wk.Walk<Engine, Ob.Obj>, ls: List<&2, Nt.Home>, ss: List<&2, Nt.Home>) -> Wk.Walk<Engine, Ob.Obj>:
-  Co.Reach.lose(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.users, r, ls, ss)
+  Co.Reach.lose(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~(s => Co.Engine.users(Ob.Obj, Ob.Obj, Lk.Linked, s)), r, ls, ss)
 
 def Loss.reach(f: U32, r: Co.Loss<Engine, Ob.Obj>, ss: List<&2, Nt.Home>) -> Wk.Walk<Engine, Ob.Obj>:
-  Co.Loss.reach(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.get, ~Engine.users, f, r, ss)
+  Co.Loss.reach(~Engine, ~Ob.Obj, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), ~(s => Co.Engine.users(Ob.Obj, Ob.Obj, Lk.Linked, s)), f, r, ss)
 
 def Reach.next(f: U32, la: Co.Last<Ob.Obj, Lk.Linked>, +st: Engine, +ss: List<&2, Nt.Home>) -> Wk.Walk<Engine, Ob.Obj>:
-  Co.Reach.next(~Engine, ~Ob.Obj, ~Lk.Linked, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.get, ~Engine.users, f, la, st, ss)
+  Co.Reach.next(~Engine, ~Ob.Obj, ~Lk.Linked, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), ~(s => Co.Engine.users(Ob.Obj, Ob.Obj, Lk.Linked, s)), f, la, st, ss)
 
 def Engine.reach(+st: Engine, ss: List<&2, Nt.Home>) -> Wk.Walk<Engine, Ob.Obj>:
   Co.Engine.reach(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, st, ss)
 
 def Homes.renew(ts: List<&2, Nt.Home>, +ns: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: Engine, hs: Hm.Homes<Wk.Seen<Ob.Obj>>) -> Hm.Homes<Wk.Seen<Ob.Obj>>:
-  Co.Homes.renew(~Engine, ~Ob.Obj, ~Engine.object, ts, ns, st, hs)
+  Co.Homes.renew(~Engine, ~Ob.Obj, ~(h => s => Co.Engine.object(Ob.Obj, Ob.Obj, Lk.Linked, h, s)), ts, ns, st, hs)
 
 def Homes.are_in(hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
   Be.Homes.are_in.by(~Nt.Home.is_eq, hs, h)
@@ -262,10 +262,10 @@ def Edit.of(h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>) -> Lk.Edit:
   Lk.Edit{h, o, p}
 
 def Edits.if(changed: Bool, h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
-  Be.Edits.if(~Ob.Obj, ~Lk.Edit, ~Edit.of, changed, h, o, p, r)
+  Be.Edits.if(~Ob.Obj, ~Lk.Edit, ~(h => o => p => Lk.Edit{h, o, p}), changed, h, o, p, r)
 
 def Edits.of(hs: List<&2, Nt.Home>, +old: Hm.Homes<Wk.Seen<Ob.Obj>>, +new: Hm.Homes<Wk.Seen<Ob.Obj>>, +ch: Co.Picked, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:
-  Be.Edits.of(~Ob.Obj, ~Lk.Edit, ~Co.Picked, ~Edit.of, ~Co.Picked.has, hs, old, new, ch, r)
+  Be.Edits.of(~Ob.Obj, ~Lk.Edit, ~Co.Picked, ~(h => o => p => Lk.Edit{h, o, p}), ~Co.Picked.has, hs, old, new, ch, r)
 
 # What the linker moved
 # ---------------------
@@ -388,7 +388,7 @@ type Compiled is Data:
 
 def Engine.try(+st: Engine) -> Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>:
   Co.Engine.try(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes,
-    ~Link.none, ~Edit.of, ~Link.step, st)
+    ~Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~Link.step, st)
 
 def Compiled.end(c: Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>) -> Compiled:
   Co.Compiled.end(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Compiled, ~Link.none, ~Plain.patches, ~(ps => st => ok => Compiled{ps, st, ok}), c)

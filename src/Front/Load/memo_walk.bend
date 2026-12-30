@@ -243,7 +243,7 @@ def texts.ok.get(+b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +all: Nm.Trie<
   +hok: {Texts.ok(b, files, all, t) == True{} : Bool},
   +hget: {Tr.Tree.get(~X.Bytes, t, k) == Some{bs} : Maybe<&2, X.Bytes>})
   -> {Some{bs} == Text.at(R.Known.ref(b, k), files, all, k) : Maybe<&2, X.Bytes>}:
-  texts.list_ok.in(Ta.Tab.entries(X.Bytes, t, Nil{}), b, files, all, k, bs, hok, Ta.tab.entries.in(X.Bytes, t, k, bs, hget))
+  texts.list_ok.in(Ta.Tab.entries(X.Bytes, t, Nil{}), b, files, all, k, bs, hok, Ta.tab.entries.in(~X.Bytes, t, k, bs, hget))
 
 def texts.list_ok.false.lift(+k0: U32, +bs0: X.Bytes, +r: List<&2, Ta.Entry<X.Bytes>>, +b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +all: Nm.Trie<X.Pack>,
   res: Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, r) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>)
@@ -280,7 +280,7 @@ def texts.ok.false.fin(+b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +all: Nm
   -> Sigma<&2, &2, U32, +k => Sigma<&2, &2, X.Bytes, +bs => Ta.Both<{Tr.Tree.get(~X.Bytes, t, k) == Some{bs} : Maybe<&2, X.Bytes>}, {maybe.bytes.is_eq(Some{bs}, Text.at(R.Known.ref(b, k), files, all, k)) == False{} : Bool}>>>:
   match r:
     case Mb.Ex{Ta.Entry{+k, +bs}, (hin, hbad)}:
-      (k, (bs, Ta.Both{Ta.tab.entries.out(X.Bytes, t, k, bs, hin), hbad}))
+      (k, (bs, Ta.Both{Ta.tab.entries.out(~X.Bytes, t, k, bs, hin), hbad}))
 
 def texts.ok.false(+b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +all: Nm.Trie<X.Pack>, +t: Tr.Tree<Maybe<&2, X.Bytes>>,
   hf: {Texts.ok(b, files, all, t) == False{} : Bool})
@@ -321,7 +321,7 @@ def edges.ok.get(+m0: R.Memo, +all: Nm.Trie<X.Pack>, +t: Tr.Tree<Maybe<&2, List<
   +hok: {Edges.ok(m0, all, t) == True{} : Bool},
   +hget: {Tr.Tree.get(~List<&2, U32>, t, k) == Some{ls} : Maybe<&2, List<&2, U32>>})
   -> {ls == R.Edges.of(m0, all, k) : List<&2, U32>}:
-  edges.list_ok.in(Ta.Tab.entries(List<&2, U32>, t, Nil{}), m0, all, k, ls, hok, Ta.tab.entries.in(List<&2, U32>, t, k, ls, hget))
+  edges.list_ok.in(Ta.Tab.entries(List<&2, U32>, t, Nil{}), m0, all, k, ls, hok, Ta.tab.entries.in(~List<&2, U32>, t, k, ls, hget))
 
 def edges.list_ok.false.lift(+k0: U32, +ls0: List<&2, U32>, +r: List<&2, Ta.Entry<List<&2, U32>>>, +m0: R.Memo, +all: Nm.Trie<X.Pack>,
   res: Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, r) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>)
@@ -358,7 +358,7 @@ def edges.ok.false.fin(+m0: R.Memo, +all: Nm.Trie<X.Pack>, +t: Tr.Tree<Maybe<&2,
   -> Sigma<&2, &2, U32, +k => Sigma<&2, &2, List<&2, U32>, +ls => Ta.Both<{Tr.Tree.get(~List<&2, U32>, t, k) == Some{ls} : Maybe<&2, List<&2, U32>>}, {u32s.is_eq(ls, R.Edges.of(m0, all, k)) == False{} : Bool}>>>:
   match r:
     case Mb.Ex{Ta.Entry{+k, +ls}, (hin, hbad)}:
-      (k, (ls, Ta.Both{Ta.tab.entries.out(List<&2, U32>, t, k, ls, hin), hbad}))
+      (k, (ls, Ta.Both{Ta.tab.entries.out(~List<&2, U32>, t, k, ls, hin), hbad}))
 
 def edges.ok.false(+m0: R.Memo, +all: Nm.Trie<X.Pack>, +t: Tr.Tree<Maybe<&2, List<&2, U32>>>,
   hf: {Edges.ok(m0, all, t) == False{} : Bool})

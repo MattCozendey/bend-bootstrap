@@ -17,12 +17,19 @@
 # front.bend itself, so that trusted_front (src/Solver/Front.lean) speaks of the parser that runs, and not of any parser.
 # And so is the proof that a module for a book with its fast swaps is right for the book of the source
 # (Targets/Wasm/Fast/proofs/transport.bend), and that a value of a type that holds no array holds none
-# (Compiler/Facts/proofs/types_law.bend).
+# (Compiler/Facts/proofs/types_law.bend). So are the laws of the calls that run side by side: a fork needs both
+# (Compiler/Native/calls.bend), so does a pair (Compiler/Native/proofs/pair.bend), and what goes over to another machine is
+# enough (Targets/Pair/partner.bend).
 
 import Base
 import ./Targets/Wasm/impl.bend as C
 import ./Targets/Wasm/proof.bend as P
 import ./Targets/Spirv/proof.bend as SpirvProof
+import ./Compiler/Native/proofs/calls.bend as CallProof
+import ./Compiler/Native/proofs/pair.bend as PairCallProof
+import ./Targets/Pair/proofs/partner.bend as OfferProof
+import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
+import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

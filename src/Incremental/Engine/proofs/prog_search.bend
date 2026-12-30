@@ -6,6 +6,7 @@
 # with the homes in doubt does not touch the engine (lose).
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
@@ -60,22 +61,22 @@ def got.state(g: Wk.Got<Eng(), Ob.Obj>, +i: Nt.Home, +p: Maybe<&2, Nt.Home>, +ns
       {==}
 
 def if.asked(has: Bool, +i: Nt.Home, +p: Maybe<&2, Nt.Home>, +ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Eng(), +n: Op.Seed, +h: Op.Ops(), a: Asked(st, n, h)) ->
-  Asked(State(Wk.Walk.if(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, has, i, p, ns, hs, k, ts, st)), n, h):
+  Asked(State(Wk.Walk.if(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), has, i, p, ns, hs, k, ts, st)), n, h):
   match has:
     case True{}:
       a
     case False{}:
       asked.eq(State(Wk.Walk.got(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, En.Engine.get(st, i), i, p, ns, hs, k, ts)), Op.Got.state(En.Engine.get(st, i)), n, h, got.state(En.Engine.get(st, i), i, p, ns, hs, k, ts), asked.get(st, i, n, h, a))
 
-def round.asked(js: List<&2, Bd.Want>, w: Walk(), +n: Op.Seed, +h: Op.Ops(), a: Asked(State(w), n, h)) -> Asked(State(Wk.Walk.round(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, js, w)), n, h):
+def round.asked(js: List<&2, Bd.Want>, w: Walk(), +n: Op.Seed, +h: Op.Ops(), a: Asked(State(w), n, h)) -> Asked(State(Wk.Walk.round(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), js, w)), n, h):
   match js w:
     case Nil{} Wk.Walk{_, _, _, _, _}:
       a
     case Con{Bd.Want{+i, +p}, +rest} Wk.Walk{+ns, +hs, +k, +ts, +st}:
-      round.asked(rest, Wk.Walk.if(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs), i, p, ns, hs, k, ts, st), n, h, if.asked(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs), i, p, ns, hs, k, ts, st, n, h, a))
+      round.asked(rest, Wk.Walk.if(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs), i, p, ns, hs, k, ts, st), n, h, if.asked(Wk.Homes.has(Wk.Seen<Ob.Obj>, i, hs), i, p, ns, hs, k, ts, st, n, h, a))
 
 # FACT: a walk only asks
-def go.asked(f: Nat, w: Walk(), +n: Op.Seed, +h: Op.Ops(), a: Asked(State(w), n, h)) -> Asked(State(Wk.Walk.go(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, f, w)), n, h):
+def go.asked(f: Nat, w: Walk(), +n: Op.Seed, +h: Op.Ops(), a: Asked(State(w), n, h)) -> Asked(State(Wk.Walk.go(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), f, w)), n, h):
   match f w:
     case 0n Wk.Walk{_, _, _, _, _}:
       a
@@ -83,7 +84,7 @@ def go.asked(f: Nat, w: Walk(), +n: Op.Seed, +h: Op.Ops(), a: Asked(State(w), n,
       a
     case 1n+(+m) Wk.Walk{Con{+x, +ns}, +hs, +k, +ts, +st}:
       +w1 = {Wk.Walk{Nil{}, hs, k, ts, st} : Walk()}
-      go.asked(m, Wk.Walk.round(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, Con{x, ns}, w1), n, h, round.asked(Con{x, ns}, w1, n, h, a))
+      go.asked(m, Wk.Walk.round(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), Con{x, ns}, w1), n, h, round.asked(Con{x, ns}, w1, n, h, a))
 
 # The defs that changed
 # ---------------------
@@ -162,7 +163,7 @@ def lose(w: Walk(), +ls: List<&2, Nt.Home>, +ss: List<&2, Nt.Home>) -> {State(En
 def loss.reach(+f: U32, r: Co.Loss<En.Engine, Ob.Obj>, +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(Loss.state(r), n, h)) -> Asked(State(En.Loss.reach(f, r, ss)), n, h):
   match r:
     case Co.Loss{+w, +ls}:
-      +v = Wk.Walk.go(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~En.Engine.get, U32.to_nat(f), w)
+      +v = Wk.Walk.go(~Eng(), ~Ob.Obj, ~Bui.Obj.homes, ~(s => h => Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, s, h)), U32.to_nat(f), w)
       asked.eq(State(En.Reach.lose(v, ls, ss)), State(v), n, h, lose(v, ls, ss), go.asked(U32.to_nat(f), w, n, h, a))
 
 def next(+f: U32, la: Co.Last<Ob.Obj, Lk.Linked>, +st: Eng(), +ss: List<&2, Nt.Home>, +n: Op.Seed, +h: Op.Ops(), a: Asked(st, n, h)) -> Asked(State(En.Reach.next(f, la, st, ss)), n, h):

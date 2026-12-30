@@ -40,16 +40,20 @@ def sum(xs: Cd.Val) -> Nat:
     case _:
       0n
 
+def sum.append.con(+u: Unit, +a: Cd.Val, +b: Cd.Val,
+  ih: @+ws: Cd.Val -> {sum(Cd.Val.append(b, ws)) == Nat.add(sum(b), sum(ws)) : Nat}, +ws: Cd.Val) ->
+  {sum(Cd.Val.append(Cd.Val.con{a, b}, ws)) == Nat.add(sum(Cd.Val.con{a, b}), sum(ws)) : Nat}:
+  (%Equal.sym(Nat, sum(Cd.Val.append(b, ws)), Nat.add(sum(b), sum(ws)), ih(ws)) : {Nat.add(Wo.one(a), _) == Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)) : Nat};
+   Equal.sym(Nat, Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)), Nat.add(Wo.one(a), Nat.add(sum(b), sum(ws))), Kt.add.assoc(Wo.one(a), sum(b), sum(ws))))
+
 def sum.append(us: Cd.Val, +ws: Cd.Val) -> {sum(Cd.Val.append(us, ws)) == Nat.add(sum(us), sum(ws)) : Nat}:
   Cv.val.con.rec(~Unit, ~Type,
     ~(_ => us => @+ws: Cd.Val -> {sum(Cd.Val.append(us, ws)) == Nat.add(sum(us), sum(ws)) : Nat}),
     ~(_ => _ => @+ws: Cd.Val -> {sum(ws) == sum(ws) : Nat}),
     ~(_ => _ => result => result),
-    ~(_ => _ => +ws => {==}),
-    ~(_ => +a => +b => ih => +ws =>
-      (%Equal.sym(Nat, sum(Cd.Val.append(b, ws)), Nat.add(sum(b), sum(ws)), ih(ws)) : {Nat.add(Wo.one(a), _) == Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)) : Nat};
-       Equal.sym(Nat, Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)), Nat.add(Wo.one(a), Nat.add(sum(b), sum(ws))), Kt.add.assoc(Wo.one(a), sum(b), sum(ws))))),
-    ~(_ => {==}), Unit{}, us)(ws)
+    ~(+_ => +_ => +ws => {==}),
+    ~sum.append.con,
+    ~(+_ => {==}), Unit{}, us)(ws)
 
 
 def entry.le(a: Cd.Val, +s: Nat, +w: Nat, h: Ki.Le(s, w)) -> Ki.Le(Nat.add(Wo.one(a), s), Sp.Entry.words(a, Wo.one(a), w)):

@@ -1025,7 +1025,7 @@ def few.fields(n: Nat, +k: List<&2, Word(8n)>, h: Ok(Nat.is_lt(n, 16n))) -> {Nat
     case 0n:
       {==}
     case 1n:
-      few.one(Sd.Name.is_eq(k, Fl.Name.leaf()))
+      few.one(Sd.Name.same(k, Fl.Name.leaf()))
     case 2n+(+p):
       few.lots(2n+p, h)
 

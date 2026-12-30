@@ -818,7 +818,7 @@ def o.size.known(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +xl: 
   (Ob.Src.x{}, (Ob.Src.y{}, (U.U(m), (0, (({==}, ({==}, ris)), turn)))))
 
 def size.of.const(+t: Nt.Cell, +m: Nat, wx: Nt.Wd,
-  +e0: {Nv.wd.mask_f(0n, Maybe<&2, Nt.Wd>, w => Nt.Op.size.of(t, w), _ => Some{Nt.Wd.num{m}}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => Some{Nt.Wd.num{m}}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  +e0: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(0n, Maybe<&2, Nt.Wd>, w => Nt.Op.size.of(t, w), _ => Some{Nt.Wd.num{m}})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => Some{Nt.Wd.num{m}})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   ep: @+t0: Nt.Cell -> @+d0: Bool -> @+a0: Nat -> @+u0: Bool -> {Nt.Op.size.of(t, Nt.Wd.ptr{t0, d0, a0, u0}) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}) ->
   {Nt.Op.size.of(t, wx) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}:
   Nv.wd.at.f(0n, Maybe<&2, Nt.Wd>, wx, w => Nt.Op.size.of(t, w), _ => Some{Nt.Wd.num{m}}, _ => res => {res == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>},
@@ -829,7 +829,7 @@ def o.size.hdr.cell(+ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, +x
   irx: Re.Is(Re.Nums{ps, ls}, wx, xl, xh),
   +hk25: {N.fits(25n, U32.to_nat(k)) == True{} : Bool},
   +eyh: {yh == Wo.High(k, Cd.Ptr.flags(d, u, 0n)) : U32},
-  +em: {Nv.wd.mask_f(13n, Maybe<&2, Nt.Wd>, w => Nt.Op.size.of(t, w), _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  +em: {Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.mask_f(13n, Maybe<&2, Nt.Wd>, w => Nt.Op.size.of(t, w), _ => None{})) == Nv.wd.sees(Maybe<&2, Nt.Wd>, Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{})) : Nt.Wd -> Maybe<&2, Nt.Wd> -> Type},
   eh: @+m: Nat -> @+f: Nt.Fn -> {Nt.Op.size.of(t, Nt.Wd.hdr{m, f}) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>},
   +ec: {Nt.Op.size.of(t, wx) == Some{r} : Maybe<&2, Nt.Wd>},
   +ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->

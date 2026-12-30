@@ -2243,11 +2243,11 @@ def Tree.is_node(t: Sl.Tree) -> Bool:
     case _:
       False{}
 
-def tree.of.leaf.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.is_eq(j, Sl.Name.leaf()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.leaf{}) == Sl.Tree.leaf{} : Sl.Tree}) ->
+def tree.of.leaf.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.same(j, Sl.Name.leaf()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.leaf{}) == Sl.Tree.leaf{} : Sl.Tree}) ->
   Le(1000n, By.Tree.cost(Sl.Tree.named(j))):
   match b eb h:
     case True{} eb0 _:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, Sl.Name.leaf()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(_, Sl.Tree.leaf{}), Sl.Tree.if(Sd.Name.is_eq(j, Sl.Name.node()), Sl.Tree.node{}))))
+      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.leaf()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(_, Sl.Tree.leaf{}), Sl.Tree.if(Sd.Name.same(j, Sl.Name.node()), Sl.Tree.node{}))))
       {==}
     case False{} _ h0:
       K.ff(Le(1000n, By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
@@ -2264,22 +2264,22 @@ def tree.of.leaf(+j: List<&2, Word(8n)>, r: Nat, h: {Sl.Tree.of(j, r) == Sl.Tree
   K.P2({r == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
   match r h:
     case 1n h0:
-      ({==}, tree.of.leaf.go(Sd.Name.is_eq(j, Sl.Name.leaf()), j, {==}, h0))
+      ({==}, tree.of.leaf.go(Sd.Name.same(j, Sl.Name.leaf()), j, {==}, h0))
     case 0n h0:
       K.ff(K.P2({0n == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))),
         Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
     case 2n h0:
-      tree.of.leaf.two(Sd.Name.is_eq(j, Sl.Name.node()), j, h0)
+      tree.of.leaf.two(Sd.Name.same(j, Sl.Name.node()), j, h0)
     case 3n+(+p) h0:
       K.ff(K.P2({3n+p == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))),
         Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
 
-def tree.of.node.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.is_eq(j, Sl.Name.node()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.node{}) == Sl.Tree.node{} : Sl.Tree}) ->
+def tree.of.node.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.same(j, Sl.Name.node()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.node{}) == Sl.Tree.node{} : Sl.Tree}) ->
   Le(1000n, By.Tree.cost(Sl.Tree.named(j))):
   match b eb h:
     case True{} eb0 _:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, Sl.Name.node()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(Sd.Name.is_eq(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.if(_, Sl.Tree.node{}))))
-      tree.or.cost(Sl.Tree.if(Sd.Name.is_eq(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.node{}, {==})
+      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.node()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.if(_, Sl.Tree.node{}))))
+      tree.or.cost(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.node{}, {==})
     case False{} _ h0:
       K.ff(Le(1000n, By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 
@@ -2295,11 +2295,11 @@ def tree.of.node(+j: List<&2, Word(8n)>, r: Nat, h: {Sl.Tree.of(j, r) == Sl.Tree
   K.P2({r == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
   match r h:
     case 2n h0:
-      ({==}, tree.of.node.go(Sd.Name.is_eq(j, Sl.Name.node()), j, {==}, h0))
+      ({==}, tree.of.node.go(Sd.Name.same(j, Sl.Name.node()), j, {==}, h0))
     case 0n h0:
       K.ff(K.P2({0n == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
     case 1n h0:
-      tree.of.node.one(Sd.Name.is_eq(j, Sl.Name.leaf()), j, h0)
+      tree.of.node.one(Sd.Name.same(j, Sl.Name.leaf()), j, h0)
     case 3n+(+p) h0:
       K.ff(K.P2({3n+p == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 

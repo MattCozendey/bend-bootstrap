@@ -49,22 +49,37 @@ def rev.rev.k0(k: Fv.Val.K0, +r0: Fl.Val, +t0: Fl.Val) -> {rev(rev(Fv.Val.K0.val
     case Fv.VK0.odd{_}: {==}
     case Fv.VK0.nil{}: {==}
 
+def rev.rev.Goal(ctx: Unit, u: Fl.Val) -> Type:
+  @+r0: Fl.Val -> @+t0: Fl.Val -> {rev(rev(u, r0), t0) == rev(r0, Fl.Val.append(u, t0)) : Fl.Val}
+
+def rev.rev.cons(+ctx: Unit, +v: Fl.Val, +b: Fl.Val, first: rev.rev.Goal(ctx, v), ih: rev.rev.Goal(ctx, b)) ->
+  rev.rev.Goal(ctx, Fl.Val.con{v, b}):
+  +r0 => +t0 => ih(Fl.Val.con{v, r0}, t0)
+
 def rev.rev(a: Fl.Val, +r: Fl.Val, +t: Fl.Val) -> {rev(rev(a, r), t) == rev(r, Fl.Val.append(a, t)) : Fl.Val}:
-  Fv.val.shape_ind(~Unit, ~(_ => u => @+r0: Fl.Val -> @+t0: Fl.Val -> {rev(rev(u, r0), t0) == rev(r0, Fl.Val.append(u, t0)) : Fl.Val}),
+  Fv.val.shape_ind(~Unit, ~rev.rev.Goal,
     ~(+_ => +k => +r0 => +t0 => rev.rev.k0(k, r0, t0)),
     ~(+_ => +_ => +_ => +_ => _ => _ => +_ => +_ => {==}),
     ~(+_ => +_ => +_ => _ => +_ => +_ => {==}),
     ~(+_ => +_ => +_ => _ => +_ => +_ => {==}),
     ~(+_ => +_ => +_ => _ => +_ => +_ => {==}),
-    ~(+_ => +v => +_ => _ => ih => +r0 => +t0 => ih(Fl.Val.con{v, r0}, t0)),
+    ~rev.rev.cons,
     a, Unit{})(r, t)
+
+def rev.list.Goal(ctx: Unit, a0: Fl.Val) -> Type:
+  @+r0: Fl.Val -> @+g0: R.True(is_list(r0)) -> R.True(is_list(rev(a0, r0)))
+
+def rev.list.cons(+ctx: Unit, +v: Fl.Val, +b: Fl.Val, +h0: {is_list(Fl.Val.con{v, b}) == True{} : Bool},
+  ih: @+c1: Unit -> @+h1: {is_list(b) == True{} : Bool} -> rev.list.Goal(c1, b)) ->
+  rev.list.Goal(ctx, Fl.Val.con{v, b}):
+  +r0 => +g0 => ih(Unit{}, K.and.r(Fl.Val.is_term(v), is_list(b), h0), Fl.Val.con{v, r0}, K.and.i(Fl.Val.is_term(v), is_list(r0), K.and.l(Fl.Val.is_term(v), is_list(b), h0), g0))
 
 def rev.list(a: Fl.Val, +r: Fl.Val, +h: R.True(is_list(a)), +g: R.True(is_list(r))) -> R.True(is_list(rev(a, r))):
   Fv.val.list.rec(~Unit, ~(_ => u => is_list(u)),
-    ~(_ => a0 => @+r0: Fl.Val -> @+g0: R.True(is_list(r0)) -> R.True(is_list(rev(a0, r0)))),
+    ~rev.list.Goal,
     ~(+_ => {==}),
     ~(+_ => +_ => +_ => +g0 => g0),
-    ~(+_ => +v => +b => +h0 => ih => +r0 => +g0 => ih(Unit{}, K.and.r(Fl.Val.is_term(v), is_list(b), h0), Fl.Val.con{v, r0}, K.and.i(Fl.Val.is_term(v), is_list(r0), K.and.l(Fl.Val.is_term(v), is_list(b), h0), g0))),
+    ~rev.list.cons,
     a, Unit{}, h)(r, g)
 
 def move(+v: Nat, +b: Nat, +r: Nat, +c: Nat) -> {Nat.add(b, Nat.add(2n+Nat.add(v, r), c)) == Nat.add(2n+Nat.add(v, b), Nat.add(r, c)) : Nat}:
@@ -81,15 +96,22 @@ def rev.cells.k0(k: Fv.Val.K0, +r0: Fl.Val, +c0: Nat) -> {Nat.add(cells(rev(Fv.V
     case Fv.VK0.odd{_}: {==}
     case Fv.VK0.nil{}: {==}
 
+def rev.cells.Goal(ctx: Unit, u: Fl.Val) -> Type:
+  @+r0: Fl.Val -> @+c0: Nat -> {Nat.add(cells(rev(u, r0)), c0) == Nat.add(cells(u), Nat.add(cells(r0), c0)) : Nat}
+
+def rev.cells.cons(+ctx: Unit, +v: Fl.Val, +b: Fl.Val, first: rev.cells.Goal(ctx, v), ih: rev.cells.Goal(ctx, b)) ->
+  rev.cells.Goal(ctx, Fl.Val.con{v, b}):
+  +r0 => +c0 => Equal.trans(Nat, Nat.add(cells(rev(b, Fl.Val.con{v, r0})), c0), Nat.add(cells(b), Nat.add(2n+Nat.add(Fs.Val.words(v, False{}), cells(r0)), c0)), Nat.add(2n+Nat.add(Fs.Val.words(v, False{}), cells(b)), Nat.add(cells(r0), c0)),
+    ih(Fl.Val.con{v, r0}, c0), move(Fs.Val.words(v, False{}), cells(b), cells(r0), c0))
+
 def rev.cells(a: Fl.Val, +r: Fl.Val, +c: Nat) -> {Nat.add(cells(rev(a, r)), c) == Nat.add(cells(a), Nat.add(cells(r), c)) : Nat}:
-  Fv.val.shape_ind(~Unit, ~(_ => u => @+r0: Fl.Val -> @+c0: Nat -> {Nat.add(cells(rev(u, r0)), c0) == Nat.add(cells(u), Nat.add(cells(r0), c0)) : Nat}),
+  Fv.val.shape_ind(~Unit, ~rev.cells.Goal,
     ~(+_ => +k => +r0 => +c0 => rev.cells.k0(k, r0, c0)),
     ~(+_ => +_ => +_ => +_ => _ => _ => +_ => +_ => {==}),
     ~(+_ => +_ => +_ => _ => +_ => +_ => {==}),
     ~(+_ => +_ => +_ => _ => +_ => +_ => {==}),
     ~(+_ => +_ => +_ => _ => +_ => +_ => {==}),
-    ~(+_ => +v => +b => _ => ih => +r0 => +c0 => Equal.trans(Nat, Nat.add(cells(rev(b, Fl.Val.con{v, r0})), c0), Nat.add(cells(b), Nat.add(2n+Nat.add(Fs.Val.words(v, False{}), cells(r0)), c0)), Nat.add(2n+Nat.add(Fs.Val.words(v, False{}), cells(b)), Nat.add(cells(r0), c0)),
-      ih(Fl.Val.con{v, r0}, c0), move(Fs.Val.words(v, False{}), cells(b), cells(r0), c0))),
+    ~rev.cells.cons,
     a, Unit{})(r, c)
 
 def list.words(+v: Nat, b: Fl.Val, h: T.Le(Fs.Val.words(b, False{}), cells(b))) -> T.Le(Fs.List.words(b, v, Fs.Val.words(b, False{})), 2n+Nat.add(v, cells(b))):
@@ -99,12 +121,17 @@ def list.words(+v: Nat, b: Fl.Val, h: T.Le(Fs.Val.words(b, False{}), cells(b))) 
     {==}, _ => Li.lin([v], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, {==}, {==}))(h)
 
 # the words of a list are at most those
+def cells.le.step(+c: Unit, +v: Fl.Val, +b: Fl.Val, +h: R.True(is_list(Fl.Val.con{v, b})),
+  ih: @+u: Unit -> @+g: R.True(is_list(b)) -> T.Le(Fs.Val.words(b, False{}), cells(b))) ->
+  T.Le(Fs.Val.words(Fl.Val.con{v, b}, False{}), cells(Fl.Val.con{v, b})):
+  list.words(Fs.Val.words(v, False{}), b, ih(Unit{}, K.and.r(Fl.Val.is_term(v), is_list(b), h)))
+
 def cells.le(a: Fl.Val, +h: R.True(is_list(a))) -> T.Le(Fs.Val.words(a, False{}), cells(a)):
   Fv.val.list.rec(~Unit, ~(_ => u => is_list(u)),
     ~(_ => a0 => T.Le(Fs.Val.words(a0, False{}), cells(a0))),
     ~(+_ => {==}),
     ~(+_ => +_ => {==}),
-    ~(+_ => +v => +b => +h0 => ih => list.words(Fs.Val.words(v, False{}), b, ih(Unit{}, K.and.r(Fl.Val.is_term(v), is_list(b), h0)))),
+    ~cells.le.step,
     a, Unit{}, h)
 
 # Blocks

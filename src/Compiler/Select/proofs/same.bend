@@ -34,7 +34,7 @@ def val.same.ctor(+k1: Name(), vs1: Fl.Val, +v2: Fl.Val, h1: {Sl.Atom.same(Fl.At
   Vf.val.at(11n, vs1, u => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, u}}, Fl.Atom.imm{v2}), u => {Fl.Atom.imm{Fl.Val.ctor{k1, u}} == Fl.Atom.imm{v2} : Fl.Atom}, h1, {==},
     h0 => Vf.val.at(4n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{w} : Fl.Atom}, h0, {==},
       k2 => vs2 => h2 => Vf.val.at(11n, vs2, u2 => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}}, Fl.Atom.imm{Fl.Val.ctor{k2, u2}}), u2 => {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{k2, u2}} : Fl.Atom}, h2, {==},
-        h3 => (%Np.name.eq(k1, k2, h3) : {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{_, Fl.Val.nil{}}} : Fl.Atom}; {==}))))
+        h3 => (%Np.same.eq(k1, k2, h3) : {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{_, Fl.Val.nil{}}} : Fl.Atom}; {==}))))
 
 def val.same(v1: Fl.Val, +v2: Fl.Val, +h: {Sl.Atom.same(Fl.Atom.imm{v1}, Fl.Atom.imm{v2}) == True{} : Bool}) -> {Fl.Atom.imm{v1} == Fl.Atom.imm{v2} : Fl.Atom}:
   Vf.val.at.f(6n, Bool, v1,
@@ -73,7 +73,7 @@ def atoms(a: List<&2, Fl.Atom>, b: List<&2, Fl.Atom>, +h: {Sl.Atoms.same(a, b) =
 
 def prim.peel(+idx: Nat, a: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
   +h: {pr(a) == True{} : Bool},
-  e: {Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) == Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) : Nt.Prim -> Bool},
+  e: {Nv.prim.sees(Bool, Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}))) == Nv.prim.sees(Bool, Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{}))) : Nt.Prim -> Bool -> Type},
   hit: Nv.Prim.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
   rest: @+u: Nt.Prim -> @+hb: {Nv.prim.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(a):
   Nv.prim.at.f(idx, Bool, a, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}),
@@ -110,7 +110,7 @@ def op.pick(r1: Nt.Rel, +a1: Fl.Atom, +b1: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, 
 
 def op.peel(+idx: Nat, a: Fl.Op, -pr: Fl.Op -> Bool, -G: Fl.Op -> Type,
   +h: {pr(a) == True{} : Bool},
-  e: {Vf.op.mask_f(idx, Bool, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{})) == Vf.op.def_f(Bool, Vf.op.mask_f(idx, Bool, pr, _ => False{})) : Fl.Op -> Bool},
+  e: {Vf.op.sees(Bool, Vf.op.mask_f(idx, Bool, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{}))) == Vf.op.sees(Bool, Vf.op.def_f(Bool, Vf.op.mask_f(idx, Bool, pr, _ => False{}))) : Fl.Op -> Bool -> Type},
   hit: Vf.Op.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
   rest: @+u: Fl.Op -> @+hb: {Vf.op.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(a):
   Vf.op.at.f(idx, Bool, a, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{}),
@@ -120,8 +120,8 @@ def op(a: Fl.Op, +b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b 
   op.peel(2n, a, u => Sl.Op.same(u, b), u => {u == b : Fl.Op}, h, {==},
     +k1 => +as1 => +h1 => Vf.op.at(2n, b, q => Sl.Op.same(Fl.Op.ctor{k1, as1}, q), q => {Fl.Op.ctor{k1, as1} == q : Fl.Op}, h1, {==},
       +k2 => +as2 => +h0 =>
-        (%Np.name.eq(k1, k2, K.and.l(Sd.Name.is_eq(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{_, as2} : Fl.Op};
-        %atoms(as1, as2, K.and.r(Sd.Name.is_eq(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{k1, _} : Fl.Op}; {==})),
+        (%Np.same.eq(k1, k2, K.and.l(Sd.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{_, as2} : Fl.Op};
+        %atoms(as1, as2, K.and.r(Sd.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{k1, _} : Fl.Op}; {==})),
     +u1 => +h1 => op.peel(5n, u1, Vf.op.mask_f(2n, Bool, u => Sl.Op.same(u, b), _ => False{}), u => {u == b : Fl.Op}, h1, {==},
       +p1 => +a1 => +b1 => +h2 => Vf.op.at(5n, b, q => Sl.Op.same(Fl.Op.prim{p1, a1, b1}, q), q => {Fl.Op.prim{p1, a1, b1} == q : Fl.Op}, h2, {==},
         +p2 => +a2 => +b2 => +h0 =>
@@ -184,12 +184,12 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.arm{+a1, +k1, +n1, +h1, +o1, +m1}:
       Vf.code.at(10n, b, q => Sl.Code.same(Fl.Code.arm{a1, k1, n1, h1, o1, m1}, q), q => {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == q : Fl.Code}, h, {==},
         a2 => k2 => n2 => h2 => o2 => m2 => h0 =>
-          (%atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sd.Name.is_eq(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{_, k2, n2, h2, o2, m2} : Fl.Code};
-          %Np.name.eq(k1, k2, K.and.l(Sd.Name.is_eq(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.is_eq(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, _, n2, h2, o2, m2} : Fl.Code};
-          %K.eq.nat(n1, n2, K.and.l(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.is_eq(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.is_eq(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, _, h2, o2, m2} : Fl.Code};
-          %code(h1, h2, K.and.l(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.is_eq(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.is_eq(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0))))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, n1, _, o2, m2} : Fl.Code};
-          %code(o1, o2, K.and.l(Sl.Code.same(o1, o2), Sl.Code.same(m1, m2), K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.is_eq(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.is_eq(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)))))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, n1, h1, _, m2} : Fl.Code};
-          %code(m1, m2, K.and.r(Sl.Code.same(o1, o2), Sl.Code.same(m1, m2), K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.is_eq(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.is_eq(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)))))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, n1, h1, o1, _} : Fl.Code}; {==}))
+          (%atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sd.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{_, k2, n2, h2, o2, m2} : Fl.Code};
+          %Np.same.eq(k1, k2, K.and.l(Sd.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, _, n2, h2, o2, m2} : Fl.Code};
+          %K.eq.nat(n1, n2, K.and.l(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, _, h2, o2, m2} : Fl.Code};
+          %code(h1, h2, K.and.l(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0))))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, n1, _, o2, m2} : Fl.Code};
+          %code(o1, o2, K.and.l(Sl.Code.same(o1, o2), Sl.Code.same(m1, m2), K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)))))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, n1, h1, _, m2} : Fl.Code};
+          %code(m1, m2, K.and.r(Sl.Code.same(o1, o2), Sl.Code.same(m1, m2), K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Sd.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Sd.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h0)))))) : {Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.arm{a1, k1, n1, h1, o1, _} : Fl.Code}; {==}))
     case Fl.Code.num{Nt.Num.u32{}, +a1, +h1, +m1}:
       Vf.code.at(12n, b, q => Sl.Code.same(Fl.Code.num{Nt.Num.u32{}, a1, h1, m1}, q), q => {Fl.Code.num{Nt.Num.u32{}, a1, h1, m1} == q : Fl.Code}, h, {==},
         t2 => a2 => h2 => m2 => h0 => code.num.u32(a1, h1, m1, t2, a2, h2, m2, h0, e => code(h1, h2, e), e => code(m1, m2, e)))

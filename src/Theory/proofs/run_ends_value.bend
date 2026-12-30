@@ -155,12 +155,12 @@ def walk.init.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 def walk.init(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +p: Ev.Arg, h: {Ev.Eval.waits(Ev.Eval.walk(t, e, List.append(&2, Ev.Arg, xs, Con{p, Nil{}}))) == True{} : Bool}) -> {Ev.Eval.waits(Ev.Eval.walk(t, e, xs)) == True{} : Bool}:
   Vt.term.walk_ind(~(List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Ev.Arg -> K.P2(Bool, Bool)), ~walk.init.view,
     ~(_ => _ => _ => _ => (False{}, False{})), ~walk.init.Goal,
-    ~(_ => _ => _ => _ => h0 => h0), ~{==},
+    ~(_ => _ => _ => _ => h0 => h0),
     ~(z0 => z1 => ih => e0 => xs0 => p0 => h0 => walk.init.lam(z0, z1, e0, xs0, p0, h0, ih)),
     ~walk.init.app,
     ~(z0 => ih => e0 => xs0 => p0 => h0 => walk.init.prj(z0, e0, xs0, p0, h0, ih)),
     ~(z0 => z1 => z2 => ihh => ihm => e0 => xs0 => p0 => h0 => walk.init.mat(z0, z1, z2, e0, xs0, p0, h0, ihh, ihm)),
-    ~(e0 => xs0 => p0 => h0 => walk.init.efq(xs0, e0, p0, h0)), t)(e, xs, p, h)
+    ~(e0 => xs0 => p0 => h0 => walk.init.efq(xs0, e0, p0, h0)), {==}, t)(e, xs, p, h)
 
 # Values
 # ------
@@ -182,9 +182,9 @@ def args.app.on_app(+z0: Bk.Quan, +f: Bk.Term, +z2: Bk.Term,
 
 def args.app(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ys: List<&2, Ev.Arg>) -> {Ev.Term.args(t, List.append(&2, Ev.Arg, xs, ys)) == List.append(&2, Ev.Arg, Ev.Term.args(t, xs), ys) : List<&2, Ev.Arg>}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>)), ~args.app.view,
-    ~(_ => xs0 => ys0 => (List.append(&2, Ev.Arg, xs0, ys0), List.append(&2, Ev.Arg, xs0, ys0))), ~args.app.Goal,
-    ~(_ => _ => _ => {==}), ~{==},
-    ~args.app.on_app, t)(xs, ys)
+    ~(_ => xs0 => ys0 => (+zs = List.append(&2, Ev.Arg, xs0, ys0); (zs, zs))), ~args.app.Goal,
+    ~(_ => _ => _ => {==}),
+    ~args.app.on_app, {==}, t)(xs, ys)
 
 def init.def(m: Maybe<Bk.Def>, +xs: List<&2, Ev.Arg>, +p: Ev.Arg, h: {Ev.Eval.waits(Ev.Eval.callWalk.def(m, List.append(&2, Ev.Arg, xs, Con{p, Nil{}}))) == True{} : Bool}) -> {Ev.Eval.waits(Ev.Eval.callWalk.def(m, xs)) == True{} : Bool}:
   match m:

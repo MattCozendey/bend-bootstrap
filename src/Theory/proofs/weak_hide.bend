@@ -3,7 +3,8 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Solver/Core/solver_laws.bend as Sl
 import ../impl.bend as Th
-import ../../Book/proofs/view_term.bend as Vt
+import ../../Shared/proofs/kit.bend as K
+import ./meta_subst.bend as MS
 import ./weak_rel.bend as W
 
 # How to make a term that U relates
@@ -66,21 +67,47 @@ def hide(t: Bk.Term, -ds: W.Defs(), +ks: W.Names(), -n: Nat) -> W.U<ds, ks, n, E
     case Bk.Term.Eql{+a, +b, +T}: W.U.eql{E(a, ks), a, E(b, ks), b, E(T, ks), T, hide(a, ds, ks, n), hide(b, ds, ks, n), hide(T, ds, ks, n), {==}, {==}}
     case Bk.Term.Rwt{+e, +P, +f}: W.U.rwt{E(e, ks), e, E(P, ks), P, E(f, ks), f, hide(e, ds, ks, n), hide(P, ds, ks, n), hide(f, ds, ks, n), {==}, {==}}
 
-def E.same.ref(+ks: W.Names(), +k: W.Name(), hw: {Th.Names.has(ks, k) == True{} : Bool}) -> {E.ref(Th.Names.has(ks, k), k) == Bk.Term.Ref{k} : Bk.Term}:
-  %Equal.sym(Bool, Th.Names.has(ks, k), True{}, hw) : {E.ref(_, k) == Bk.Term.Ref{k} : Bk.Term}
-  {==}
-
 def E.same(t: Bk.Term, +ks: W.Names(), +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> {E(t, ks) == t : Bk.Term}:
-  Vt.term.hom_eq_g(
-    ~W.Names(), ~Unit, ~(_ => _ => Unit{}),
-    ~(ks0 => _ => u => E(u, ks0)),
-    ~(_ => _ => u => u),
-    ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}),
-    ~(ks0 => _ => k => E.ref(Th.Names.has(ks0, k), k)), ~(_ => _ => k => Bk.Term.Ref{k}),
-    ~False{}, ~(ks0 => _ => u => Sl.Term.within(u, ks0)), ~(_ => _ => _ => True{}), ~(ks0 => _ => k => Th.Names.has(ks0, k)),
-    ~(_ => _ => _ => _ => {==}),
-    ~(ks0 => _ => k => h0 => E.same.ref(ks0, k, h0)),
-    t, ks, Unit{}, hw, {==}, {==}, {==})
+  match t:
+    case Bk.Term.Ref{+k}:
+      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, hw) : {E.ref(_, k) == Bk.Term.Ref{k} : Bk.Term}
+      {==}
+    case Bk.Term.Var{+i}:
+      {==}
+    case Bk.Term.Enu{+ns}:
+      {==}
+    case Bk.Term.Lab{+k}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Ann{+x, +T}:
+      MS.Cg.Ann(E(x, ks), x, E(T, ks), T, E.same(x, ks, K.and.l(Sl.Term.within(x, ks), Sl.Term.within(T, ks), hw)), E.same(T, ks, K.and.r(Sl.Term.within(x, ks), Sl.Term.within(T, ks), hw)))
+    case Bk.Term.Let{+q, +v, +f}:
+      MS.Cg.Let(q, E(v, ks), v, E(f, ks), f, E.same(v, ks, K.and.l(Sl.Term.within(v, ks), Sl.Term.within(f, ks), hw)), E.same(f, ks, K.and.r(Sl.Term.within(v, ks), Sl.Term.within(f, ks), hw)))
+    case Bk.Term.Typ{+g}:
+      MS.Cg.Typ(E(g, ks), g, E.same(g, ks, hw))
+    case Bk.Term.Min{+a, +b}:
+      MS.Cg.Min(E(a, ks), a, E(b, ks), b, E.same(a, ks, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw)), E.same(b, ks, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw)))
+    case Bk.Term.All{+q, +A, +B}:
+      MS.Cg.All(q, E(A, ks), A, E(B, ks), B, E.same(A, ks, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw)), E.same(B, ks, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw)))
+    case Bk.Term.Lam{+q, +f}:
+      MS.Cg.Lam(q, E(f, ks), f, E.same(f, ks, hw))
+    case Bk.Term.App{+q, +f, +x}:
+      MS.Cg.App(q, E(f, ks), f, E(x, ks), x, E.same(f, ks, K.and.l(Sl.Term.within(f, ks), Sl.Term.within(x, ks), hw)), E.same(x, ks, K.and.r(Sl.Term.within(f, ks), Sl.Term.within(x, ks), hw)))
+    case Bk.Term.Sig{+q, +A, +B}:
+      MS.Cg.Sig(q, E(A, ks), A, E(B, ks), B, E.same(A, ks, K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw)), E.same(B, ks, K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), hw)))
+    case Bk.Term.Tup{+q, +a, +b}:
+      MS.Cg.Tup(q, E(a, ks), a, E(b, ks), b, E.same(a, ks, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw)), E.same(b, ks, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), hw)))
+    case Bk.Term.Prj{+h}:
+      MS.Cg.Prj(E(h, ks), h, E.same(h, ks, hw))
+    case Bk.Term.Mat{+k, +h, +m}:
+      MS.Cg.Mat(k, E(h, ks), h, E(m, ks), m, E.same(h, ks, K.and.l(Sl.Term.within(h, ks), Sl.Term.within(m, ks), hw)), E.same(m, ks, K.and.r(Sl.Term.within(h, ks), Sl.Term.within(m, ks), hw)))
+    case Bk.Term.Eql{+a, +b, +T}:
+      MS.Cg.Eql(E(a, ks), a, E(b, ks), b, E(T, ks), T, E.same(a, ks, K.and.l(Sl.Term.within(a, ks), Sl.Term.within(b, ks), K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), hw))), E.same(b, ks, K.and.r(Sl.Term.within(a, ks), Sl.Term.within(b, ks), K.and.l(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), hw))), E.same(T, ks, K.and.r(Bool.and(Sl.Term.within(a, ks), Sl.Term.within(b, ks)), Sl.Term.within(T, ks), hw)))
+    case Bk.Term.Rwt{+e, +P, +f}:
+      MS.Cg.Rwt(E(e, ks), e, E(P, ks), P, E(f, ks), f, E.same(e, ks, K.and.l(Sl.Term.within(e, ks), Sl.Term.within(P, ks), K.and.l(Bool.and(Sl.Term.within(e, ks), Sl.Term.within(P, ks)), Sl.Term.within(f, ks), hw))), E.same(P, ks, K.and.r(Sl.Term.within(e, ks), Sl.Term.within(P, ks), K.and.l(Bool.and(Sl.Term.within(e, ks), Sl.Term.within(P, ks)), Sl.Term.within(f, ks), hw))), E.same(f, ks, K.and.r(Bool.and(Sl.Term.within(e, ks), Sl.Term.within(P, ks)), Sl.Term.within(f, ks), hw)))
 
 # a term that has only names of ks is its own
 def same(+t: Bk.Term, -ds: W.Defs(), +ks: W.Names(), -n: Nat, +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> W.U<ds, ks, n, t, t>:
