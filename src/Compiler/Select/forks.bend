@@ -172,3 +172,148 @@ def Inputs.offsets(n: Nat, +s: Set.Keys(), +acc: List<&2, U32>) -> List<&2, U32>
 
 def Inputs.plan(n: Nat, path: List<&2, Use>, d: Fl.Code) -> List<&2, U32>:
   Inputs.offsets(Nat.sub(n, 1n), Inputs.prefix(path, Inputs.body(d, Set.Keys.empty())), Nil{})
+
+# A push is identified by its arm and its distance from entry. Two arms
+# can push the same frame. Its function name alone would confuse them.
+type Arm is Data:
+  Arm.none{}
+  Arm.push{steps: Nat, next: Nc.Rejoin, offsets: List<&2, U32>}
+  Arm.branch{steps: Nat, yes: Arm, no: Arm}
+
+# Keep a reference to a candidate's suffix until the enclosing pushes
+# have been visited. Only disjoint winning suffixes need input masks.
+type Candidate is Data:
+  Candidate.none{}
+  Candidate.push{steps: Nat, next: Nc.Rejoin, path: List<&2, Use>, body: Fl.Code}
+  Candidate.branch{steps: Nat, yes: Candidate, no: Candidate}
+
+def Candidate.arms(c: Candidate, +width: Nat) -> Arm:
+  match c:
+    case Candidate.none{}:
+      Arm.none{}
+    case Candidate.push{k, w, path, body}:
+      Arm.push{k, w, Inputs.plan(width, path, body)}
+    case Candidate.branch{k, h, m}:
+      Arm.branch{k, Candidate.arms(h, width), Candidate.arms(m, width)}
+
+def Candidate.or(k: Nat, a: Candidate, b: Candidate) -> Candidate:
+  match a b:
+    case Candidate.none{} Candidate.none{}:
+      Candidate.none{}
+    case +h +m:
+      Candidate.branch{k, h, m}
+
+# The same tests as Block.waits, retaining which branch each rejoin
+# belongs to. The first enclosing B absorbs the offers inside its body.
+type Scan is Data:
+  Scan{reads: Nc.Reads, sites: Candidate}
+
+def Scan.or(k: Nat, a: Scan, b: Scan) -> Scan:
+  match a b:
+    case Scan{Nc.Reads{t, c, _}, h} Scan{s, m}:
+      Scan{Nc.Reads.join(t, c, s), Candidate.or(k, h, m)}
+
+def Scan.stop() -> Scan:
+  Scan{Nc.Reads{False{}, True{}, Nil{}}, Candidate.none{}}
+
+def Scan.hide(t: Bool, a: Scan) -> Scan:
+  match a:
+    case Scan{s, sites}:
+      Scan{Nc.Reads.hide(t, s), sites}
+
+def Scan.op(there: Bool, after: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Scan) -> Scan:
+  match after:
+    case None{}:
+      Scan.stop()
+    case Some{hs}:
+      Scan.hide(there, more(hs))
+
+def Scan.use(there: Bool, more: Unit -> Scan) -> Scan:
+  match there:
+    case True{}:
+      more(Unit{})
+    case False{}:
+      Scan.stop()
+
+def Candidate.at(ready: Bool, k: Nat, s: Nc.Reads, path: List<&2, Use>, body: Fl.Code, inside: Candidate) -> Candidate:
+  match ready s:
+    case True{} Nc.Reads{_, _, Con{w, _}}:
+      Candidate.push{k, w, path, body}
+    case _ _:
+      inside
+
+def Scan.push(g: Nt.Fn, as: List<&2, Fl.Atom>, hs: Nc.Holes(), k: Nat, path: List<&2, Use>, d: Fl.Code, a: Scan) -> Scan:
+  match a:
+    case Scan{+s, inside}:
+      +t = Nc.Reads.push(g, as, hs, s, Nil{})
+      Scan{t, Candidate.at(Nc.Reads.is_beside(s), k, t, path, d, inside)}
+
+def Use.push(xs: List<&2, Fl.Atom>, path: List<&2, Use>) -> List<&2, Use>:
+  Con{Use.read{xs}, path}
+
+def Scan.code(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +k: Nat, +path: List<&2, Use>) -> Scan:
+  match c:
+    case Fl.Code.op{+o, d}:
+      Scan.op(Nc.Op.is_there(o, hs), Nc.Op.holes(o, n, hs), h => Scan.code(d, 1n+n, h, 1n+k, Con{Use.op(o, n), path}))
+    case Fl.Code.push{g, as, +d}:
+      Scan.push(g, as, hs, k, path, d, Scan.code(d, n, hs, 1n+k, path))
+    case Fl.Code.open{+a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, 2n+n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.split{_, +a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, 2n+n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.unpair{+a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, 3n+n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.pair{_, +a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, 2n+n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.data{+a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.rfl{+a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.norm{+a, d}:
+      Scan.use(Nc.Atom.is_there(a, hs), u => Scan.code(d, 1n+n, hs, 1n+k, Use.push([a], path)))
+    case Fl.Code.mat{+a, _, h, z}:
+      +p = Use.push([a], path)
+      Scan.use(Nc.Atom.is_there(a, hs), u =>
+        Scan.or(k, Scan.code(h, n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case Fl.Code.arm{+a, _, r, h, o, z}:
+      +p = Use.push([a], path)
+      Scan.use(Nc.Atom.is_there(a, hs), u =>
+        Scan.or(k, Scan.code(h, Nat.add(r, n), hs, 1n+k, p), Scan.or(k, Scan.code(o, n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p))))
+    case Fl.Code.more{+a, h, z}:
+      +p = Use.push([a], path)
+      Scan.use(Nc.Atom.is_there(a, hs), u =>
+        Scan.or(k, Scan.code(h, n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case Fl.Code.num{_, +a, h, z}:
+      +p = Use.push([a], path)
+      Scan.use(Nc.Atom.is_there(a, hs), u =>
+        Scan.or(k, Scan.code(h, n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case Fl.Code.test{_, +a, +b, h, z}:
+      +p = Use.push([a, b], path)
+      Scan.use(Nc.Atoms.are_there([a, b], hs), u =>
+        Scan.or(k, Scan.code(h, n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case Fl.Code.len{+a, h, z}:
+      +p = Use.push([a], path)
+      Scan.use(Nc.Atom.is_there(a, hs), u =>
+        Scan.or(k, Scan.code(h, 1n+n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case Fl.Code.at{+a, +m, +i, h, z}:
+      +p = Use.push([a, m, i], path)
+      Scan.use(Nc.Atoms.are_there([a, m, i], hs), u =>
+        Scan.or(k, Scan.code(h, 1n+n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case Fl.Code.put{+a, +m, +i, +x, h, z}:
+      +p = Use.push([a, m, i, x], path)
+      Scan.use(Nc.Atoms.are_there([a, m, i, x], hs), u =>
+        Scan.or(k, Scan.code(h, 1n+n, hs, 1n+k, p), Scan.code(z, n, hs, 1n+k, p)))
+    case d:
+      Scan{Nc.Code.scan(d, n, hs, Nil{}), Candidate.none{}}
+
+def Scan.arms(s: Scan, width: Nat) -> Arm:
+  match s:
+    case Scan{_, sites}:
+      Candidate.arms(sites, width)
+
+def Frames.arms(entry: Maybe<&2, Entry>, hs: Nc.Holes()) -> Arm:
+  match entry:
+    case Some{Entry{Fl.Block{_, _, +n, d}, _}}:
+      Scan.arms(Scan.code(d, n, hs, 0n, Nil{}), n)
+    case None{}:
+      Arm.none{}
