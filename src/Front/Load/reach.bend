@@ -90,12 +90,43 @@ def Decls.all(ks: List<&2, X.Bytes>, +i: U32, t: Decls()) -> Decls():
     case Con{+k, r}:
       Decls.all(r, i, Decls.add(k, i, t))
 
-def Host.is_io_hook(+k: X.Bytes) -> Bool:
-  Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Live.done")),
-    Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Live.Main")),
-      Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Live.Next")),
-        Bool.or(Sd.Name.is_eq(k, X.Bytes.of("Host.IO.pure")),
-          Sd.Name.is_eq(k, X.Bytes.of("Host.IO.bind"))))))
+def Host.is_io_hook.h(eq: Bool, k: X.Bytes) -> Bool:
+  match eq:
+    case True{}:
+      True{}
+    case False{}:
+      Sd.Name.is_eq(k, X.Bytes.of("Host.IO.bind"))
+
+def Host.is_io_hook.l2(eq: Bool, k: X.Bytes) -> Bool:
+  match eq:
+    case True{}:
+      True{}
+    case False{}:
+      Sd.Name.is_eq(k, X.Bytes.of("Live.Next"))
+
+def Host.is_io_hook.l1(eq: Bool, +k: X.Bytes) -> Bool:
+  match eq:
+    case True{}:
+      True{}
+    case False{}:
+      Host.is_io_hook.l2(Sd.Name.is_eq(k, X.Bytes.of("Live.Main")), k)
+
+def Host.is_io_hook.by(is_l: Bool, is_h: Bool, +k: X.Bytes) -> Bool:
+  match is_l is_h:
+    case True{} _:
+      Host.is_io_hook.l1(Sd.Name.is_eq(k, X.Bytes.of("Live.done")), k)
+    case False{} True{}:
+      Host.is_io_hook.h(Sd.Name.is_eq(k, X.Bytes.of("Host.IO.pure")), k)
+    case False{} False{}:
+      False{}
+
+def Host.is_io_hook(k: X.Bytes) -> Bool:
+  match k:
+    case Nil{}:
+      False{}
+    case Con{+b, r}:
+      +c = Sd.Byte.to_u32(b)
+      Host.is_io_hook.by(U32.is_eq(c, 76), U32.is_eq(c, 72), Con{b, r})
 
 def Host.bare(has: Bool, +k: X.Bytes, rest: List<&2, X.Bytes>) -> List<&2, X.Bytes>:
   match has:
@@ -496,27 +527,41 @@ def Memo.if(c: Bool, yes: Unit -> Memo) -> Maybe<&2, Memo>:
 
 def Decl.is_eq(a: I.Decl, b: I.Decl) -> Bool:
   match a b:
-    case I.Decl{k, c} I.Decl{j, d}:
-      Bool.and(Sd.Name.is_eq(k, j), Bool.not(Bool.xor(c, d)))
+    case I.Decl{k, True{}} I.Decl{j, True{}}:
+      Sd.Name.is_eq(k, j)
+    case I.Decl{k, False{}} I.Decl{j, False{}}:
+      Sd.Name.is_eq(k, j)
+    case _ _:
+      False{}
+
+def Decls.is_eq.go(a: List<&2, I.Decl>, b: List<&2, I.Decl>, ok: Bool) -> Bool:
+  match a b ok:
+    case _ _ False{}:
+      False{}
+    case Nil{} Nil{} True{}:
+      True{}
+    case Con{d, r} Con{e, q} True{}:
+      Decls.is_eq.go(r, q, Decl.is_eq(d, e))
+    case _ _ _:
+      False{}
 
 def Decls.is_eq(a: List<&2, I.Decl>, b: List<&2, I.Decl>) -> Bool:
-  match a b:
-    case Nil{} Nil{}:
+  Decls.is_eq.go(a, b, True{})
+
+def Items.same.go(xs: List<&2, I.Item>, ys: List<&2, I.Item>, ok: Bool) -> Bool:
+  match xs ys ok:
+    case _ _ False{}:
+      False{}
+    case Nil{} Nil{} True{}:
       True{}
-    case Con{d, r} Con{e, q}:
-      Bool.and(Decl.is_eq(d, e), Decls.is_eq(r, q))
-    case _ _:
+    case Con{I.Item{_, ds}, r} Con{I.Item{_, es}, q} True{}:
+      Items.same.go(r, q, Decls.is_eq(ds, es))
+    case _ _ _:
       False{}
 
 # whether the items xs and ys declare the same names, one item for one
 def Items.same(xs: List<&2, I.Item>, ys: List<&2, I.Item>) -> Bool:
-  match xs ys:
-    case Nil{} Nil{}:
-      True{}
-    case Con{I.Item{_, ds}, r} Con{I.Item{_, es}, q}:
-      Bool.and(Decls.is_eq(ds, es), Items.same(r, q))
-    case _ _:
-      False{}
+  Items.same.go(xs, ys, True{})
 
 # where the file path is in the files fs from the number f on, whose items begin at the number i: its number, the number of
 # its first item, and its scan
@@ -555,8 +600,8 @@ def Edges.drop(n: Nat, +i: U32, t: Tr.Tree<Maybe<&2, List<&2, U32>>>) -> Tr.Tree
 
 def Memo.at(m: Maybe<&2, Found>, +path: X.Bytes, +xs: List<&2, I.Item>, b: Known, files: Tr.Tree<Maybe<&2, Scan>>, fs: List<&2, Scan>, edges: Tr.Tree<Maybe<&2, List<&2, U32>>>) -> Maybe<&2, Memo>:
   match m b:
-    case Some{Found{+f, +i, Scan{_, ns, al, ys, +end}}} Known{decls, refs, n, ok}:
-      Memo.if(Bool.and(ok, Items.same(ys, xs)), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n, True{}}, Tr.Tree.add(~Scan, files, f, Scan{path, ns, al, xs, end}),
+    case Some{Found{+f, +i, Scan{_, ns, al, ys, +end}}} Known{decls, refs, n, True{}}:
+      Memo.if(Items.same(ys, xs), u => Memo{Known{decls, Refs.set(xs, f, i, i, end, refs), n, True{}}, Tr.Tree.add(~Scan, files, f, Scan{path, ns, al, xs, end}),
         Scans.with(fs, path, xs), Edges.drop(List.length(&2, I.Item, xs), i, edges)})
     case _ _:
       None{}

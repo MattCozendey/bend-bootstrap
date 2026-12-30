@@ -170,12 +170,23 @@ def Tld.is_template(t: T.Tld) -> Bool:
     case _:
       False{}
 
-def Bytes.ends(k: X.Bytes, +s: String) -> Bool:
-  match k:
-    case Nil{}:
+def Bytes.ends.at(short: Bool, k: X.Bytes, +n: Nat, +m: Nat, +s: String) -> Bool:
+  match short:
+    case True{}:
       False{}
-    case Con{+b, +r}:
-      Bool.or(Bool.and(X.Bytes.starts(s, Con{b, r}), Nat.is_eq(List.length(&2, Word(8n), Con{b, r}), X.Text.len(s))), Bytes.ends(r, s))
+    case False{}:
+      X.Bytes.starts(s, List.drop(&2, Word(8n), k, Nat.sub(n, m)))
+
+def Bytes.ends.go(m: Nat, +k: X.Bytes, +s: String) -> Bool:
+  match m:
+    case 0n:
+      False{}
+    case 1n++p:
+      +n = List.length(&2, Word(8n), k)
+      Bytes.ends.at(Nat.is_lt(n, 1n+p), k, n, 1n+p, s)
+
+def Bytes.ends(+k: X.Bytes, +s: String) -> Bool:
+  Bytes.ends.go(X.Text.len(s), k, s)
 
 # the text up to a quote
 def P.path(n: Nat, acc: X.Bytes) -> S.P(X.Bytes):

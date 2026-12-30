@@ -60,48 +60,88 @@ def Path.join(ks: Segs) -> X.Bytes:
     case Con{k, r}:
       X.Bytes.cat(k, Con{Sd.Byte.from_u32(47), Path.join(r)})
 
-def Seg.is_up(+k: X.Bytes) -> Bool:
-  Bool.and(X.Bytes.starts("..", k), Nat.is_eq(List.length(&2, Word(8n), k), 2n))
+def Seg.is_up(k: X.Bytes) -> Bool:
+  match k:
+    case Con{b0, Con{b1, Nil{}}}:
+      Bool.and(U32.is_eq(Sd.Byte.to_u32(b0), 46), U32.is_eq(Sd.Byte.to_u32(b1), 46))
+    case _:
+      False{}
 
-def Seg.is_here(+k: X.Bytes) -> Bool:
-  Bool.and(X.Bytes.starts(".", k), Nat.is_eq(List.length(&2, Word(8n), k), 1n))
+def Seg.is_here(k: X.Bytes) -> Bool:
+  match k:
+    case Con{b0, Nil{}}:
+      U32.is_eq(Sd.Byte.to_u32(b0), 46)
+    case _:
+      False{}
 
 def Code.is_word(+c: U32) -> Bool:
   Bool.or(X.Code.is_head(c), Bool.or(X.Code.is_digit(c), U32.is_eq(c, 45)))
 
-def Seg.all_word(k: X.Bytes) -> Bool:
-  match k:
-    case Nil{}:
+def Seg.all_word.go(k: X.Bytes, ok: Bool) -> Bool:
+  match k ok:
+    case _ False{}:
+      False{}
+    case Nil{} True{}:
       True{}
-    case Con{b, r}:
-      Bool.and(Code.is_word(Sd.Byte.to_u32(b)), Seg.all_word(r))
+    case Con{b, r} True{}:
+      Seg.all_word.go(r, Code.is_word(Sd.Byte.to_u32(b)))
+
+def Seg.all_word(k: X.Bytes) -> Bool:
+  Seg.all_word.go(k, True{})
 
 # whether k is a plain name: a letter or _, then letters, digits, _ and -
-def Seg.is_plain(+k: X.Bytes) -> Bool:
-  Bool.and(X.Code.is_head(X.Bytes.peek(k)), Seg.all_word(k))
-
-def Segs.all_plain(ks: Segs) -> Bool:
-  match ks:
-    case Nil{}:
-      True{}
-    case Con{k, r}:
-      Bool.and(Seg.is_plain(k), Segs.all_plain(r))
-
-# whether ks is some "..", if up, and then one plain name or more
-def Segs.is_ok(ks: Segs, +up: Bool) -> Bool:
-  match ks:
+def Seg.is_plain(k: X.Bytes) -> Bool:
+  match k:
     case Nil{}:
       False{}
-    case Con{+k, +r}:
-      Bool.or(Bool.and(Bool.and(up, Seg.is_up(k)), Segs.is_ok(r, True{})), Segs.all_plain(Con{k, r}))
+    case Con{b, r}:
+      Seg.all_word.go(r, X.Code.is_head(Sd.Byte.to_u32(b)))
+
+def Segs.all_plain.go(ks: Segs, ok: Bool) -> Bool:
+  match ks ok:
+    case _ False{}:
+      False{}
+    case Nil{} True{}:
+      True{}
+    case Con{k, r} True{}:
+      Segs.all_plain.go(r, Seg.is_plain(k))
+
+def Segs.all_plain(ks: Segs) -> Bool:
+  Segs.all_plain.go(ks, True{})
+
+def Segs.is_ok.go(ks: Segs, is_up: Bool, +k: X.Bytes) -> Bool:
+  match ks is_up:
+    case Nil{} True{}:
+      False{}
+    case Con{+k2, r} True{}:
+      Segs.is_ok.go(r, Seg.is_up(k2), k2)
+    case r False{}:
+      Segs.all_plain.go(r, Seg.is_plain(k))
+
+# whether ks is some "..", if up, and then one plain name or more
+def Segs.is_ok(ks: Segs, up: Bool) -> Bool:
+  match ks up:
+    case Nil{} _:
+      False{}
+    case Con{+k, r} True{}:
+      Segs.is_ok.go(r, Seg.is_up(k), k)
+    case Con{k, r} False{}:
+      Segs.all_plain.go(r, Seg.is_plain(k))
+
+def Segs.start.if(here: Bool, k: X.Bytes, r: Segs) -> Segs:
+  match here:
+    case True{}:
+      r
+    case False{}:
+      Con{k, r}
 
 # the parts of a path that an import writes: a first "." is dropped
 def Segs.start(ks: Segs) -> Segs:
   match ks:
     case Nil{}:
       Nil{}
-    case Con{+k, +r}:
-      Bool.pick(Segs, Seg.is_here(k), r, Con{k, r})
+    case Con{+k, r}:
+      Segs.start.if(Seg.is_here(k), k, r)
 
 # whether ks is a path that an import can name
 def Segs.is_path(ks: Segs) -> Bool:
@@ -630,22 +670,27 @@ type Look is Data:
   Look.def{k: U32, t: Maybe<&2, T.Tld>}
 
 # whether the type at j is an IO: its head is Base's IO, or a def that stands for one
-def Type.is_io(n: Nat, j: Look, +b: T.Book) -> Bool:
-  match n j:
-    case 1n+p Look.at{T.Ann{x, _}}:
-      Type.is_io(p, Look.at{x}, b)
-    case 1n+p Look.at{T.At{x, _}}:
-      Type.is_io(p, Look.at{x}, b)
-    case 1n+p Look.at{T.Ap{f, _}}:
-      Type.is_io(p, Look.at{f}, b)
-    case 1n+p Look.at{T.Lam{_, _, _, f}}:
-      Type.is_io(p, Look.at{f}, b)
-    case 1n+p Look.at{T.Ref{+k}}:
-      Type.is_io(p, Look.def{k, T.Book.tld(b, k)}, b)
-    case 1n+p Look.def{k, Some{T.Def{_, _, _, _, Some{v}, _, _, _, _, _}}}:
-      Bool.or(U32.is_eq(k, X.K.IO), Type.is_io(p, Look.at{v}, b))
-    case _ _:
+def Type.is_io.go(n: Nat, found: Bool, j: Look, +b: T.Book) -> Bool:
+  match n found j:
+    case _ True{} _:
+      True{}
+    case 1n+p False{} Look.at{T.Ann{x, _}}:
+      Type.is_io.go(p, False{}, Look.at{x}, b)
+    case 1n+p False{} Look.at{T.At{x, _}}:
+      Type.is_io.go(p, False{}, Look.at{x}, b)
+    case 1n+p False{} Look.at{T.Ap{f, _}}:
+      Type.is_io.go(p, False{}, Look.at{f}, b)
+    case 1n+p False{} Look.at{T.Lam{_, _, _, f}}:
+      Type.is_io.go(p, False{}, Look.at{f}, b)
+    case 1n+p False{} Look.at{T.Ref{+k}}:
+      Type.is_io.go(p, False{}, Look.def{k, T.Book.tld(b, k)}, b)
+    case 1n+p False{} Look.def{k, Some{T.Def{_, _, _, _, Some{v}, _, _, _, _, _}}}:
+      Type.is_io.go(p, U32.is_eq(k, X.K.IO), Look.at{v}, b)
+    case _ _ _:
       False{}
+
+def Type.is_io(n: Nat, j: Look, +b: T.Book) -> Bool:
+  Type.is_io.go(n, False{}, j, b)
 
 def Main.is_io(t: Maybe<&2, T.Tld>, b: T.Book) -> Bool:
   match t:
@@ -990,13 +1035,20 @@ def Memo.edit(me: Maybe<&2, R.Memo>, same: Bool, +path: X.Bytes, +x: Fix) -> May
     case _ _:
       None{}
 
+def Had.same(had: Bool, path: X.Bytes, fx: Nm.Trie<Fix>, x: Fix) -> Bool:
+  match had:
+    case True{}:
+      Fix.same(Nm.Trie.get(Fix, path, fx), x)
+    case False{}:
+      False{}
+
 # the file path has the bytes bs now
 def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
   match k:
     case Kept{+f, m, me}:
       +x = Fix.of(bs)
       +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, Files.all(f)))
-      +same = Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x))
+      +same = Had.same(had, path, Files.fixes(f), x)
       Kept{Files.set(f, path, bs, x), Steps.edit(m, same, path, x), Memo.edit(me, same, path, x)}
 
 # the walk of the index of the files f, Base first

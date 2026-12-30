@@ -263,8 +263,15 @@ def Scans.names.go(fs: List<&2, R.Scan>, +i: U32, tab: Tr.Tree<Maybe<&2, X.Bytes
 def Memo.name_tab(m: R.Memo) -> Tr.Tree<Maybe<&2, X.Bytes>>:
   Scans.names.go(Memo.scans(m), 0, Tr.Tree.none{})
 
+def Item.name_at.of(hit: Maybe<&2, X.Bytes>, i: U32) -> X.Bytes:
+  match hit:
+    case Some{name}:
+      name
+    case None{}:
+      X.Bytes.num(i)
+
 def Item.name_at(tab: Tr.Tree<Maybe<&2, X.Bytes>>, +i: U32) -> X.Bytes:
-  Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, tab, i), X.Bytes.num(i))
+  Item.name_at.of(Tr.Tree.get(~X.Bytes, tab, i), i)
 
 # file path, byte offset and byte size of item ID i
 type Loc is Data:
@@ -801,11 +808,18 @@ def Item.bytes.hit(hit: Maybe<&2, X.Bytes>, +m: R.Memo, +texts: Nm.Trie<X.Pack>,
 def Item.bytes(+m: R.Memo, +texts: Nm.Trie<X.Pack>, +i: U32, +cache: Tr.Tree<Maybe<&2, X.Bytes>>) -> ItemBytes:
   Item.bytes.hit(Tr.Tree.get(~X.Bytes, cache, i), m, texts, i, cache)
 
+def Rev.count.if(has_preds: Bool, preds: Adj(), i: U32) -> U32:
+  match has_preds:
+    case True{}:
+      Rev.count(preds, i)
+    case False{}:
+      0
+
 def Holes.record.cone(f: Filled, kind: HoleKind, +i: U32, name: X.Bytes, path: X.Bytes, at: U32, c1: Tr.Tree<Maybe<&2, X.Bytes>>, holes: List<&2, Hole>, +preds: Adj(), +has_preds: Bool) -> HolesAcc:
   match f:
     case Filled{m1, cone_items, _}:
       +cdefs = U32s.len(cone_items, 0)
-      +rev = Bool.pick(U32, has_preds, Rev.count(preds, i), 0)
+      +rev = Rev.count.if(has_preds, preds, i)
       HolesAcc{m1, c1, Con{Hole{name, path, at, kind, rev, cdefs}, holes}}
 
 def Holes.record(hk: Maybe<&2, HoleKind>, +m: R.Memo, +texts: Nm.Trie<X.Pack>, +i: U32, name: X.Bytes, path: X.Bytes, at: U32, c1: Tr.Tree<Maybe<&2, X.Bytes>>, holes: List<&2, Hole>, +preds: Adj(), +has_preds: Bool) -> HolesAcc:

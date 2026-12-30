@@ -23,16 +23,20 @@ def Hex.value(+c: U32, +n: U32) -> U32:
   U32.add(U32.shln(n, 4n), U32.sub(c, Bool.pick(U32, U32.is_lt(c, 97), 48, 87)))
 
 # the name of the source for the name k of the kernel (items.bend, Bytes.tt). at: in an escape, its digits so far
-def Bytes.of_tt(k: X.Bytes, at: Maybe<&2, U32>) -> X.Bytes:
+def Bytes.of_tt.go(k: X.Bytes, at: Maybe<&2, U32>, +acc: X.Bytes) -> X.Bytes:
   match k at:
     case Nil{} _:
-      Nil{}
-    case Con{+b, +r} None{}:
-      Bool.pick(Unit -> X.Bytes, U32.is_eq(Sd.Byte.to_u32(b), 95), u => Bytes.of_tt(r, Some{0}), u => Con{b, Bytes.of_tt(r, None{})})(Unit{})
-    case Con{b, +r} Some{+n}:
+      X.Bytes.rev(acc, Nil{})
+    case Con{+b, r} None{}:
       +c = Sd.Byte.to_u32(b)
-      Bool.pick(Unit -> X.Bytes, U32.is_eq(c, 95), u => Con{Sd.Byte.from_u32(Bool.pick(U32, U32.is_zero(n), 95, n)), Bytes.of_tt(r, None{})},
-        u => Bytes.of_tt(r, Some{Hex.value(c, n)}))(Unit{})
+      Bytes.of_tt.go(r, Bool.pick(Maybe<&2, U32>, U32.is_eq(c, 95), Some{0}, None{}), Bool.pick(X.Bytes, U32.is_eq(c, 95), acc, Con{b, acc}))
+    case Con{b, r} Some{+n}:
+      +c = Sd.Byte.to_u32(b)
+      +eq = U32.is_eq(c, 95)
+      Bytes.of_tt.go(r, Bool.pick(Maybe<&2, U32>, eq, None{}, Some{Hex.value(c, n)}), Bool.pick(X.Bytes, eq, Con{Sd.Byte.from_u32(Bool.pick(U32, U32.is_zero(n), 95, n)), acc}, acc))
+
+def Bytes.of_tt(k: X.Bytes, at: Maybe<&2, U32>) -> X.Bytes:
+  Bytes.of_tt.go(k, at, Nil{})
 
 def Name.of_tt(k: U32) -> S.C(U32):
   S.C.bind(X.Bytes, U32, S.C.text(k), t => S.C.name(Bytes.of_tt(t, None{})))
@@ -54,14 +58,19 @@ def Level.is(m: Maybe<&2, U32>, l: U32) -> Bool:
     case None{}:
       False{}
 
-# the last one of the first n variables of s that the kernel has at the level l
-def Scope.var(n: Nat, +l: U32, +s: Sc.Scope) -> Maybe<&2, U32>:
-  match n:
-    case 0n:
+def Scope.var.go(n: Nat, hit: Bool, i0: U32, +l: U32, +s: Sc.Scope) -> Maybe<&2, U32>:
+  match n hit:
+    case _ True{}:
+      Some{i0}
+    case 0n False{}:
       None{}
-    case 1n++p:
+    case 1n++p False{}:
       +i = U32.from_nat(p)
-      Bool.pick(Unit -> Maybe<&2, U32>, Level.is(Level.of(Sc.Scope.known(s, i)), l), u => Some{i}, u => Scope.var(p, l, s))(Unit{})
+      Scope.var.go(p, Level.is(Level.of(Sc.Scope.known(s, i)), l), i, l, s)
+
+# the last one of the first n variables of s that the kernel has at the level l
+def Scope.var(n: Nat, l: U32, s: Sc.Scope) -> Maybe<&2, U32>:
+  Scope.var.go(n, False{}, 0, l, s)
 
 # the variable at the level l: one that vs has, or one of s
 def Level.var(m: Maybe<&2, U32>, l: U32, +s: Sc.Scope) -> Maybe<&2, U32>:

@@ -112,18 +112,19 @@ def edit.memo(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +path: X.Bytes, +x: 
     case Some{+m}:
       Me.memo.edit.good(m, ss, path, L.Fix.xs(x), al, bs, hm)
 
-def edit.same(same: Bool, +fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +ss: List<&2, L.Step>, me: Maybe<&2, R.Memo>, +path: X.Bytes, +bs: X.Bytes, +x: L.Fix,
-  +esame: {Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)) == same : Bool},
+def edit.same.go(had: Bool, same: Bool, +fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +ss: List<&2, L.Step>, me: Maybe<&2, R.Memo>, +path: X.Bytes, +bs: X.Bytes, +x: L.Fix,
+  +ehad: {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == had : Bool},
+  +esame: {L.Had.same(had, path, fx, x) == same : Bool},
   +hscans: {L.Files.scans(L.Files{fi, al, fx}) == Some{ss} : Scans()},
   hm: S.Memo.Good(me, ss, al))
   -> S.Kept.Good(L.Kept{L.Files.set(L.Files{fi, al, fx}, path, bs, x), L.Steps.edit(Some{ss}, same, path, x), L.Memo.edit(me, same, path, x)}):
-  match same:
-    case False{}:
+  match had same:
+    case _ False{}:
       memo.good.drop(me, ss, al, hm)
-    case True{}:
-      +had = K.and.l(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), esame)
-      +hfix = K.and.r(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), esame)
-      (edit.fin(fi, al, fx, path, bs, x, ss, hscans, had, hfix), edit.memo(me, ss, path, x, al, bs, hm))
+    case False{} True{}:
+      K.ff(S.Kept.Good(L.Kept{L.Files.set(L.Files{fi, al, fx}, path, bs, x), L.Steps.edit(Some{ss}, True{}, path, x), L.Memo.edit(me, True{}, path, x)}), esame)
+    case True{} True{}:
+      (edit.fin(fi, al, fx, path, bs, x, ss, hscans, ehad, esame), edit.memo(me, ss, path, x, al, bs, hm))
 
 # Requests
 # --------
@@ -468,8 +469,9 @@ def S.an_edit_is_good(k, g, path, bs):
     case L.Kept{L.Files{+fi, +al, +fx}, Some{+ss}, me}:
       (+hscans, hm) = g
       +x = L.Fix.of(bs)
-      edit.same(Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)),
-        fi, al, fx, ss, me, path, bs, x, {==}, hscans, hm)
+      +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al))
+      edit.same.go(had, L.Had.same(had, path, fx, x),
+        fi, al, fx, ss, me, path, bs, x, {==}, {==}, hscans, hm)
 
 # this front gives even the same result, with the same numbers and the same order
 def kept_asks_exactly(k: L.Kept, +roots: List<&2, X.Bytes>, g: S.Kept.Good(k)) ->

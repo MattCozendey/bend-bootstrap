@@ -396,12 +396,17 @@ def Args.has_lam(xs: T.Term) -> Bool:
     case _:
       False{}
 
-def Env.get(e: T.Term, +i: U32) -> Maybe<&2, T.Term>:
-  match e:
-    case T.Bnd{j, v, r}:
-      Bool.pick(Unit -> Maybe<&2, T.Term>, U32.is_eq(i, j), _ => Some{v}, _ => Env.get(r, i))(Unit{})
-    case _:
+def Env.get.go(e: T.Term, hit: Bool, v0: T.Term, +i: U32) -> Maybe<&2, T.Term>:
+  match e hit:
+    case _ True{}:
+      Some{v0}
+    case T.Bnd{j, v, r} False{}:
+      Env.get.go(r, U32.is_eq(i, j), v, i)
+    case _ False{}:
       None{}
+
+def Env.get(e: T.Term, i: U32) -> Maybe<&2, T.Term>:
+  Env.get.go(e, False{}, T.Nul{}, i)
 
 def Args.hols(n: Nat, xs: T.Term) -> T.Term:
   match n:
@@ -413,30 +418,50 @@ type Never.Step is Data:
   Never.no{}
   Never.go{depth: Nat, seen: List<&2, U32>, env: T.Term, args: T.Term, rem: Nat, t: T.Term}
 
-def Never.body(depth: Nat, +seen: List<&2, U32>, +k: U32, +m: Nat, +xs: T.Term, +rem: Nat, b: Maybe<&2, T.Term>) -> Never.Step:
+def Never.body.if(has_lam: Bool, p: Nat, seen: List<&2, U32>, k: U32, m: Nat, xs: T.Term, rem: Nat, body: T.Term) -> Never.Step:
+  match has_lam:
+    case True{}:
+      Never.go{p, seen, T.Nul{}, xs, rem, body}
+    case False{}:
+      Never.go{p, Con{k, seen}, T.Nul{}, T.End{}, m, body}
+
+def Never.body(depth: Nat, seen: List<&2, U32>, k: U32, m: Nat, +xs: T.Term, rem: Nat, b: Maybe<&2, T.Term>) -> Never.Step:
   match depth b:
     case _ None{}:
       Never.yes{}
     case 0n Some{_}:
       Never.no{}
-    case 1n++p Some{+body}:
-      Bool.pick(Unit -> Never.Step, Args.has_lam(xs),
-        _ => Never.go{p, seen, T.Nul{}, xs, rem, body},
-        _ => Never.go{p, Con{k, seen}, T.Nul{}, T.End{}, m, body})(Unit{})
+    case 1n+p Some{body}:
+      Never.body.if(Args.has_lam(xs), p, seen, k, m, xs, rem, body)
 
-def Never.def(depth: Nat, +seen: List<&2, U32>, +k: U32, +xs: T.Term, +rem: Nat, d: T.Tld, +w: W.View) -> Never.Step:
+def Never.def.seen(hit: Bool, depth: Nat, seen: List<&2, U32>, k: U32, m: Nat, xs: T.Term, rem: Nat, d: T.Tld, w: W.View) -> Never.Step:
+  match hit:
+    case True{}:
+      Never.yes{}
+    case False{}:
+      Never.body(depth, seen, k, m, xs, rem, W.View.body(w, d))
+
+def Never.def.eq(eq: Bool, depth: Nat, +seen: List<&2, U32>, +k: U32, m: Nat, xs: T.Term, rem: Nat, d: T.Tld, w: W.View) -> Never.Step:
+  match eq:
+    case True{}:
+      Never.def.seen(Se.U32s.has(seen, k), depth, seen, k, m, xs, rem, d, w)
+    case False{}:
+      Never.no{}
+
+def Never.def.lt(lt: Bool, total: Nat, depth: Nat, seen: List<&2, U32>, k: U32, +m: Nat, xs: T.Term, rem: Nat, d: T.Tld, w: W.View) -> Never.Step:
+  match lt:
+    case True{}:
+      Never.yes{}
+    case False{}:
+      Never.def.eq(Nat.is_eq(total, m), depth, seen, k, m, xs, rem, d, w)
+
+def Never.def(depth: Nat, seen: List<&2, U32>, k: U32, +xs: T.Term, +rem: Nat, d: T.Tld, w: W.View) -> Never.Step:
   match d:
     case T.Dat{_, _, _, _, _, _}:
       Never.yes{}
     case T.Def{+m, x, ks, X, v, u, f, b, at, mod}:
       +total = Nat.add(T.Term.len(xs), rem)
-      Bool.pick(Unit -> Never.Step, Nat.is_lt(total, m),
-        _ => Never.yes{},
-        _ => Bool.pick(Unit -> Never.Step, Nat.is_eq(total, m),
-          _ => Bool.pick(Unit -> Never.Step, Se.U32s.has(seen, k),
-            _ => Never.yes{},
-            _ => Never.body(depth, seen, k, m, xs, rem, W.View.body(w, T.Def{m, x, ks, X, v, u, f, b, at, mod})))(Unit{}),
-          _ => Never.no{})(Unit{}))(Unit{})
+      Never.def.lt(Nat.is_lt(total, m), total, depth, seen, k, m, xs, rem, T.Def{m, x, ks, X, v, u, f, b, at, mod}, w)
 
 def Never.tld(depth: Nat, seen: List<&2, U32>, +k: U32, xs: T.Term, rem: Nat, t: Maybe<&2, T.Tld>, +w: W.View) -> Never.Step:
   match t:
@@ -478,62 +503,60 @@ type Never.Run is Data:
   Never.step{s: Never.Step}
   Never.mat{depth: Nat, seen: List<&2, U32>, env: T.Term, args: T.Term, rem: Nat, a: T.Term, m: T.Term, o: Maybe<&2, T.Own>}
 
-def Never.fun.go(fuel: Nat, j: Never.Run, +w: W.View) -> Bool:
-  match fuel j:
-    case 0n _:
-      False{}
-    case 1n+_ Never.step{Never.yes{}}:
+def Never.fun.go(fuel: Nat, js: List<&2, Never.Run>, +w: W.View) -> Bool:
+  match fuel js:
+    case _ Nil{}:
       True{}
-    case 1n+_ Never.step{Never.no{}}:
+    case 0n Con{_, _}:
       False{}
-    case 1n+p Never.step{Never.go{d, sn, e, xs, r, t}}:
-      Never.fun.go(p, Never.term{d, sn, e, xs, r, t}, w)
-    case 1n++p Never.mat{+d, +sn, +e, T.Arg{+x, +xs}, +r, a, m, Some{T.Own{c, _}}}:
-      Bool.pick(Unit -> Bool, Never.fun.go(p, Never.term{d, sn, e, Args.hols(c, xs), r, a}, w),
-        _ => Never.fun.go(p, Never.term{d, sn, e, T.Arg{x, xs}, r, m}, w),
-        _ => False{})(Unit{})
-    case 1n++p Never.mat{+d, +sn, +e, T.End{}, 1n++r, a, m, Some{T.Own{c, _}}}:
-      Bool.pick(Unit -> Bool, Never.fun.go(p, Never.term{d, sn, e, T.End{}, Nat.add(c, r), a}, w),
-        _ => Never.fun.go(p, Never.term{d, sn, e, T.End{}, 1n+r, m}, w),
-        _ => False{})(Unit{})
-    case 1n+_ Never.mat{_, _, _, _, _, _, _, _}:
+    case 1n+p Con{Never.step{Never.yes{}}, more}:
+      Never.fun.go(p, more, w)
+    case 1n+_ Con{Never.step{Never.no{}}, _}:
       False{}
-    case 1n+p Never.term{d, sn, e, xs, r, T.Ann{x, _}}:
-      Never.fun.go(p, Never.term{d, sn, e, xs, r, x}, w)
-    case 1n+p Never.term{d, sn, e, xs, r, T.At{x, _}}:
-      Never.fun.go(p, Never.term{d, sn, e, xs, r, x}, w)
-    case 1n+p Never.term{d, sn, e, xs, r, T.Let{_, _, f}}:
-      Never.fun.go(p, Never.term{d, sn, e, xs, r, f}, w)
-    case 1n+p Never.term{d, sn, e, xs, r, T.Rwt{_, _, f}}:
-      Never.fun.go(p, Never.term{d, sn, e, xs, r, f}, w)
-    case 1n+p Never.term{d, sn, e, T.Arg{x, xs}, r, T.Lam{_, i, T.Nul{}, f}}:
-      Never.fun.go(p, Never.term{d, sn, T.Bnd{i, x, e}, xs, r, f}, w)
-    case 1n+_ Never.term{_, _, _, T.End{}, 0n, T.Lam{_, _, _, _}}:
-      True{}
-    case 1n+p Never.term{d, sn, e, T.End{}, 1n+r, T.Lam{_, i, T.Nul{}, f}}:
-      Never.fun.go(p, Never.term{d, sn, T.Bnd{i, T.Hol{}, e}, T.End{}, r, f}, w)
-    case 1n+_ Never.term{_, _, _, T.End{}, 0n, T.Mat{_, _, _}}:
-      True{}
-    case 1n+p Never.term{d, sn, e, xs, r, T.Mat{k, a, m}}:
-      Never.fun.go(p, Never.mat{d, sn, e, xs, r, a, m, T.Book.own(View.book(w), k)}, w)
-    case 1n+_ Never.term{_, _, _, _, _, T.Efq{}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Adt{_, _, _}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Eql{_, _, _}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Qnt{}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Typ{_}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Ctr{_, _}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Num{_}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Wrd{_, _}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Str{_}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Rfl{}}: True{}
-    case 1n+_ Never.term{_, _, _, _, _, T.Qan{_}}: True{}
-    case 1n+p Never.term{d, sn, _, xs, r, T.Ref{+k}}:
-      Never.fun.go(p, Never.step{Never.tld(d, sn, k, xs, r, W.View.tld(w, k), w)}, w)
-    case 1n+p Never.term{d, sn, e, xs, r, T.Var{i}}:
-      Never.fun.go(p, Never.step{Never.var(d, sn, xs, r, Env.get(e, i))}, w)
-    case 1n+p Never.term{d, sn, e, xs, r, T.Ap{f, x}}:
-      Never.fun.go(p, Never.step{Never.call(d, sn, e, xs, r, Spine.args(T.Ap{f, x}, T.End{}), w)}, w)
-    case _ _:
+    case 1n+p Con{Never.step{Never.go{d, sn, e, xs, r, t}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, xs, r, t}, more}, w)
+    case 1n+p Con{Never.mat{+d, +sn, +e, T.Arg{+x, +xs}, +r, a, m, Some{T.Own{c, _}}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, Args.hols(c, xs), r, a}, Con{Never.term{d, sn, e, T.Arg{x, xs}, r, m}, more}}, w)
+    case 1n+p Con{Never.mat{+d, +sn, +e, T.End{}, 1n++r, a, m, Some{T.Own{c, _}}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, T.End{}, Nat.add(c, r), a}, Con{Never.term{d, sn, e, T.End{}, 1n+r, m}, more}}, w)
+    case 1n+_ Con{Never.mat{_, _, _, _, _, _, _, _}, _}:
+      False{}
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.Ann{x, _}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, xs, r, x}, more}, w)
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.At{x, _}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, xs, r, x}, more}, w)
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.Let{_, _, f}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, xs, r, f}, more}, w)
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.Rwt{_, _, f}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, e, xs, r, f}, more}, w)
+    case 1n+p Con{Never.term{d, sn, e, T.Arg{x, xs}, r, T.Lam{_, i, T.Nul{}, f}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, T.Bnd{i, x, e}, xs, r, f}, more}, w)
+    case 1n+p Con{Never.term{_, _, _, T.End{}, 0n, T.Lam{_, _, _, _}}, more}:
+      Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{d, sn, e, T.End{}, 1n+r, T.Lam{_, i, T.Nul{}, f}}, more}:
+      Never.fun.go(p, Con{Never.term{d, sn, T.Bnd{i, T.Hol{}, e}, T.End{}, r, f}, more}, w)
+    case 1n+p Con{Never.term{_, _, _, T.End{}, 0n, T.Mat{_, _, _}}, more}:
+      Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.Mat{k, a, m}}, more}:
+      Never.fun.go(p, Con{Never.mat{d, sn, e, xs, r, a, m, T.Book.own(View.book(w), k)}, more}, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Efq{}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Adt{_, _, _}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Eql{_, _, _}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Qnt{}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Typ{_}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Ctr{_, _}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Num{_}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Wrd{_, _}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Str{_}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Rfl{}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{_, _, _, _, _, T.Qan{_}}, more}: Never.fun.go(p, more, w)
+    case 1n+p Con{Never.term{d, sn, _, xs, r, T.Ref{+k}}, more}:
+      Never.fun.go(p, Con{Never.step{Never.tld(d, sn, k, xs, r, W.View.tld(w, k), w)}, more}, w)
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.Var{i}}, more}:
+      Never.fun.go(p, Con{Never.step{Never.var(d, sn, xs, r, Env.get(e, i))}, more}, w)
+    case 1n+p Con{Never.term{d, sn, e, xs, r, T.Ap{f, x}}, more}:
+      Never.fun.go(p, Con{Never.step{Never.call(d, sn, e, xs, r, Spine.args(T.Ap{f, x}, T.End{}), w)}, more}, w)
+    case _ Con{_, _}:
       False{}
 
 def Term.head_ref(t: T.Term) -> U32:
@@ -547,31 +570,44 @@ def Term.head_ref(t: T.Term) -> U32:
 def Ref.diff(+a: U32, +b: U32) -> Bool:
   Bool.or(U32.is_eq(a, X.K.none), U32.is_ne(a, b))
 
-def Flat.part(+ka: U32, +t: T.Term, +w: W.View) -> Bool:
-  Bool.pick(Unit -> Bool, Ref.diff(ka, Term.head_ref(t)),
-    _ => Never.fun.go(64n, Never.term{6n, Nil{}, T.Nul{}, T.End{}, 0n, t}, w),
-    _ => False{})(Unit{})
-
-def Flat.cod(fuel: Nat, +ka: U32, +h: H.Heap, +w: W.View, +t: T.Term, +d: U32) -> Bool:
-  match fuel t:
-    case 0n _:
+def Flat.part.if(ok: Bool, t: T.Term, w: W.View) -> Bool:
+  match ok:
+    case True{}:
+      Never.fun.go(64n, [Never.term{6n, Nil{}, T.Nul{}, T.End{}, 0n, t}], w)
+    case False{}:
       False{}
-    case 1n++p T.All{_, i, A, e, B}:
-      Bool.pick(Unit -> Bool, Flat.part(ka, H.Term.strip(h, A), w),
-        _ => Flat.cod(p, ka, h, w, H.Term.strip(h, T.Term.at(i, T.Var{d}, e, B)), U32.add(d, 1)),
-        _ => False{})(Unit{})
-    case 1n+_ t:
+
+def Flat.part(ka: U32, +t: T.Term, w: W.View) -> Bool:
+  Flat.part.if(Ref.diff(ka, Term.head_ref(t)), t, w)
+
+def Flat.cod.go(fuel: Nat, ok: Bool, +ka: U32, +h: H.Heap, +w: W.View, +t: T.Term, +d: U32) -> Bool:
+  match fuel ok t:
+    case _ False{} _:
+      False{}
+    case 0n True{} _:
+      False{}
+    case 1n+p True{} T.All{_, i, A, e, B}:
+      Flat.cod.go(p, Flat.part(ka, H.Term.strip(h, A), w), ka, h, w, H.Term.strip(h, T.Term.at(i, T.Var{d}, e, B)), U32.add(d, 1))
+    case 1n+_ True{} t:
       Flat.part(ka, t, w)
+
+def Flat.cod(fuel: Nat, ka: U32, h: H.Heap, w: W.View, t: T.Term, d: U32) -> Bool:
+  Flat.cod.go(fuel, True{}, ka, h, w, t, d)
 
 # whether A (already reduced to f) has a flat finite arrow spine whose domains and final codomain
 # never reduce to T.All and never share A's head Ref, so Et.C.finite(A, d) is guaranteed True
-def St.is_flat_fun(+s: St, A: T.Term, +f: Fun, +d: U32) -> Bool:
+def St.is_flat_fun.if(ok: Bool, ka: U32, +h: H.Heap, w: W.View, f: Fun, +d: U32) -> Bool:
+  match ok:
+    case True{}:
+      Flat.cod(16n, ka, h, w, H.Term.strip(h, Fun.at(f, T.Var{d})), U32.add(d, 1))
+    case False{}:
+      False{}
+
+def St.is_flat_fun(+s: St, A: T.Term, +f: Fun, d: U32) -> Bool:
   +h = St.heap(s)
   +w = St.view(s, False{})
   +ka = Term.head_ref(H.Term.strip(h, A))
-  Bool.pick(Unit -> Bool, Flat.part(ka, H.Term.strip(h, Fun.dom(f)), w),
-    _ => Flat.cod(16n, ka, h, w, H.Term.strip(h, Fun.at(f, T.Var{d})), U32.add(d, 1)),
-    _ => False{})(Unit{})
+  St.is_flat_fun.if(Flat.part(ka, H.Term.strip(h, Fun.dom(f)), w), ka, h, w, f, d)
 
 def C.is_flat_fun(A: T.Term, f: Fun, d: U32) -> C(Bool):
   C.read(Bool, s => St.is_flat_fun(s, A, f, d))
@@ -587,7 +623,7 @@ def C.fun.if(skip: Bool, t: T.Term) -> C(Maybe<&2, Fun>):
 
 # the function type that t is, if it is one
 def C.fun(+t: T.Term) -> C(Maybe<&2, Fun>):
-  C.bind(Bool, Maybe<&2, Fun>, C.read(Bool, +s => Never.fun.go(64n, Never.term{6n, Nil{}, T.Nul{}, T.End{}, 0n, H.Term.strip(St.heap(s), t)}, St.view(s, False{}))),
+  C.bind(Bool, Maybe<&2, Fun>, C.read(Bool, +s => Never.fun.go(64n, Con{Never.term{6n, Nil{}, T.Nul{}, T.End{}, 0n, H.Term.strip(St.heap(s), t)}, Nil{}}, St.view(s, False{}))),
     skip => C.fun.if(skip, t))
 
 # the parts of t, where only a function type can be

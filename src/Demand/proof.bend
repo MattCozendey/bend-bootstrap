@@ -573,7 +573,7 @@ def diff_ordered_step(
   ename: {Sl.Def.name(d1) == Sl.Def.name(d2) : X.Bytes},
   ih: {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1), Nil{}}) ==
        D.Instance{List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r2), Nil{}} : D.Instance}
-) -> {apply_changes_inst(Bool.pick(List<&2, Sl.Change>, same, Dm.Solver.diff_ordered(r1, r2), Con{Sl.Change.put{d2, False{}}, Dm.Solver.diff_ordered(r1, r2)}),
+) -> {apply_changes_inst(Dm.Solver.diff_ordered.if(same, d2, Dm.Solver.diff_ordered(r1, r2)),
         D.Instance{List.append(&2, Bk.Def, pre, Con{d1, r1}), Nil{}}) ==
       D.Instance{List.append(&2, Bk.Def, pre, Con{d2, r2}), Nil{}} : D.Instance}:
   match same:
@@ -596,6 +596,32 @@ def diff_ordered_step(
         {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1), Nil{}}) == D.Instance{_, Nil{}} : D.Instance}
       ih
 
+def nameseq_ok(a: List<&2, Bk.Def>, b: List<&2, Bk.Def>, ok: Bool, h: {Dm.NameSeq.same.go(a, b, ok) == True{} : Bool}) -> {ok == True{} : Bool}:
+  match a b ok:
+    case _ _ True{}:
+      {==}
+    case Nil{} Nil{} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case Nil{} Con{_, _} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case Con{Bk.Def{_, _, _, _}, _} Nil{} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case Con{Bk.Def{_, _, _, _}, _} Con{Bk.Def{_, _, _, _}, _} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+
+def nameseq_tail(a: List<&2, Bk.Def>, b: List<&2, Bk.Def>, ok: Bool, h: {Dm.NameSeq.same.go(a, b, ok) == True{} : Bool}) -> {Dm.NameSeq.same(a, b) == True{} : Bool}:
+  match a b ok:
+    case _ _ True{}:
+      h
+    case Nil{} Nil{} False{}:
+      K.ff({Dm.NameSeq.same(Nil{}, Nil{}) == True{} : Bool}, h)
+    case Nil{} Con{x, r} False{}:
+      K.ff({Dm.NameSeq.same(Nil{}, Con{x, r}) == True{} : Bool}, h)
+    case Con{Bk.Def{k1, t1, v1, o1}, r1} Nil{} False{}:
+      K.ff({Dm.NameSeq.same(Con{Bk.Def{k1, t1, v1, o1}, r1}, Nil{}) == True{} : Bool}, h)
+    case Con{Bk.Def{k1, t1, v1, o1}, r1} Con{Bk.Def{k2, t2, v2, o2}, r2} False{}:
+      K.ff({Dm.NameSeq.same(Con{Bk.Def{k1, t1, v1, o1}, r1}, Con{Bk.Def{k2, t2, v2, o2}, r2}) == True{} : Bool}, h)
+
 def diff_ordered_go(
   old_ds: List<&2, Bk.Def>,
   new_ds: List<&2, Bk.Def>,
@@ -616,8 +642,8 @@ def diff_ordered_go(
     case Con{Bk.Def{+k1, +t1, +v1, +o1}, +r1} Con{Bk.Def{+k2, +t2, +v2, +o2}, +r2}:
       +d1 : Bk.Def = Bk.Def{k1, t1, v1, o1}
       +d2 : Bk.Def = Bk.Def{k2, t2, v2, o2}
-      +ek12 = Np.name.eq(k1, k2, K.and.l(Sd.Name.is_eq(k1, k2), Dm.NameSeq.same(r1, r2), hseq))
-      +hseq_r = K.and.r(Sd.Name.is_eq(k1, k2), Dm.NameSeq.same(r1, r2), hseq)
+      +ek12 = Np.name.eq(k1, k2, nameseq_ok(r1, r2, Sd.Name.is_eq(k1, k2), hseq))
+      +hseq_r = nameseq_tail(r1, r2, Sd.Name.is_eq(k1, k2), hseq)
       +hnone1 = maybe_is_some_false(Nm.Trie.get(Unit, k1, seen), unique_step_hit(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k1, seen)), u => Dm.Defs.unique_from(r1, Nm.Trie.set(Unit, k1, Some{Unit{}}, seen)), hu))
       +hu_r = unique_step_more(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k1, seen)), u => Dm.Defs.unique_from(r1, Nm.Trie.set(Unit, k1, Some{Unit{}}, seen)), hu)
       +hpre1 = all_in_trie_count_zero(pre, seen, k1, hps, hnone1)
@@ -648,51 +674,61 @@ def SkOpt.Ok(sk_opt: Maybe<&1, F.Kept<B.Kept>>, ds: List<&2, Bk.Def>, open: List
 def compile_kept_rep(+i: D.Instance, +fuel: U32) -> Ssp.Kept.Represents(B.Kept, Dm.Check.compile_kept(Dm.Check.compile(i, fuel)), i):
   Tuple{Wk.compiled(i), Ed.none_part(i)}
 
-def with_sync_go(
-  can_edit: Bool,
-  +same_seq: Bool,
+def with_sync_len(
+  small: Bool,
   +old_ds: List<&2, Bk.Def>,
-  +old_open: List<&2, X.Bytes>,
-  sk_opt: Maybe<&1, F.Kept<B.Kept>>,
   +new_ds: List<&2, Bk.Def>,
-  +new_open: List<&2, X.Bytes>,
+  sk: F.Kept<B.Kept>,
   +fuel: U32,
-  +changes: List<&2, Sl.Change>,
-  hsk: SkOpt.Ok(sk_opt, old_ds, old_open),
-  es_def: {same_seq == Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))))) : Bool},
-  ec_def: {changes == Bool.pick(List<&2, Sl.Change>, same_seq, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{}) : List<&2, Sl.Change>},
-  e_can: {can_edit == Bool.and(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n)) : Bool},
+  r: Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, Nil{}}),
+  hu: {Dm.Defs.unique(old_ds) == True{} : Bool},
+  hseq: {Dm.NameSeq.same(old_ds, new_ds) == True{} : Bool},
   -P: F.Kept<B.Kept> -> Type,
-  k: @sk1: F.Kept<B.Kept> -> Ssp.Kept.Represents(B.Kept, sk1, D.Instance{new_ds, new_open}) -> P(sk1)
-) -> P(Dm.Solver.sync(can_edit, changes, sk_opt, new_ds, new_open, fuel)):
-  match can_edit sk_opt hsk:
-    case True{} Some{sk} r:
-      +hs = K.and.l(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n), Equal.sym(Bool, True{}, Bool.and(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n)), e_can))
-      +h1 = Equal.trans(Bool, Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))))), same_seq, True{},
-        Equal.sym(Bool, same_seq, Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))))), es_def), hs)
-      +eo_old = list_empty_nil(X.Bytes, old_open, K.and.l(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)))), h1))
-      +h2 = K.and.r(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)))), h1)
-      +eo_new = list_empty_nil(X.Bytes, new_open, K.and.l(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))), h2))
-      +h3 = K.and.r(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))), h2)
-      +h4 = K.and.r(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)), h3)
-      +hu = K.and.l(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds), h4)
-      +hseq = K.and.r(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds), h4)
-      +ec : {changes == Dm.Solver.diff_ordered(old_ds, new_ds) : List<&2, Sl.Change>} =
-        Equal.trans(List<&2, Sl.Change>, changes, Bool.pick(List<&2, Sl.Change>, same_seq, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{}), Dm.Solver.diff_ordered(old_ds, new_ds),
-          ec_def,
-          (%Equal.sym(Bool, same_seq, True{}, hs) : {Bool.pick(List<&2, Sl.Change>, _, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{}) == Dm.Solver.diff_ordered(old_ds, new_ds) : List<&2, Sl.Change>}; {==}))
-      +ei : {apply_changes_inst(changes, D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, new_open} : D.Instance} =
-        (%Equal.sym(List<&2, X.Bytes>, new_open, Nil{}, eo_new) : {apply_changes_inst(changes, D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, _} : D.Instance}
-         %Equal.sym(List<&2, Sl.Change>, changes, Dm.Solver.diff_ordered(old_ds, new_ds), ec) : {apply_changes_inst(_, D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, Nil{}} : D.Instance}
-         diff_ordered_exact(old_ds, new_ds, hu, hseq))
-      r0 : Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, Nil{}}) =
-        (%eo_old : Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, _}); r)
-      with_apply_changes(changes, sk, D.Instance{old_ds, Nil{}}, r0, P,
+  k: @sk1: F.Kept<B.Kept> -> Ssp.Kept.Represents(B.Kept, sk1, D.Instance{new_ds, Nil{}}) -> P(sk1)
+) -> P(Dm.Solver.sync_len(small, Dm.Solver.diff_ordered(old_ds, new_ds), sk, new_ds, fuel)):
+  match small:
+    case True{}:
+      +ei = diff_ordered_exact(old_ds, new_ds, hu, hseq)
+      with_apply_changes(Dm.Solver.diff_ordered(old_ds, new_ds), sk, D.Instance{old_ds, Nil{}}, r, P,
         sk1 => r1 => k(sk1, (%ei : Ssp.Kept.Represents(B.Kept, sk1, _); r1)))
-    case True{} None{} _:
-      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
-    case False{} _ _:
-      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
+    case False{}:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, Nil{}}, fuel)), compile_kept_rep(D.Instance{new_ds, Nil{}}, fuel))
+
+def with_sync_uniq(
+  uniq: Bool,
+  +old_ds: List<&2, Bk.Def>,
+  +new_ds: List<&2, Bk.Def>,
+  sk: F.Kept<B.Kept>,
+  +fuel: U32,
+  r: Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, Nil{}}),
+  hu: {Dm.Defs.unique(old_ds) == uniq : Bool},
+  hseq: {Dm.NameSeq.same(old_ds, new_ds) == True{} : Bool},
+  -P: F.Kept<B.Kept> -> Type,
+  k: @sk1: F.Kept<B.Kept> -> Ssp.Kept.Represents(B.Kept, sk1, D.Instance{new_ds, Nil{}}) -> P(sk1)
+) -> P(Dm.Solver.sync_uniq(uniq, old_ds, sk, new_ds, fuel)):
+  match uniq:
+    case True{}:
+      +changes = Dm.Solver.diff_ordered(old_ds, new_ds)
+      with_sync_len(Nat.is_le(List.length(&2, Sl.Change, changes), 64n), old_ds, new_ds, sk, fuel, r, hu, hseq, P, k)
+    case False{}:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, Nil{}}, fuel)), compile_kept_rep(D.Instance{new_ds, Nil{}}, fuel))
+
+def with_sync_seq(
+  same_seq: Bool,
+  +old_ds: List<&2, Bk.Def>,
+  +new_ds: List<&2, Bk.Def>,
+  sk: F.Kept<B.Kept>,
+  +fuel: U32,
+  r: Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, Nil{}}),
+  hseq: {Dm.NameSeq.same(old_ds, new_ds) == same_seq : Bool},
+  -P: F.Kept<B.Kept> -> Type,
+  k: @sk1: F.Kept<B.Kept> -> Ssp.Kept.Represents(B.Kept, sk1, D.Instance{new_ds, Nil{}}) -> P(sk1)
+) -> P(Dm.Solver.sync_seq(same_seq, old_ds, sk, new_ds, fuel)):
+  match same_seq:
+    case True{}:
+      with_sync_uniq(Dm.Defs.unique(old_ds), old_ds, new_ds, sk, fuel, r, {==}, hseq, P, k)
+    case False{}:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, Nil{}}, fuel)), compile_kept_rep(D.Instance{new_ds, Nil{}}, fuel))
 
 def with_sync_book(
   +old_ds: List<&2, Bk.Def>,
@@ -705,13 +741,18 @@ def with_sync_book(
   -P: F.Kept<B.Kept> -> Type,
   k: @sk1: F.Kept<B.Kept> -> Ssp.Kept.Represents(B.Kept, sk1, D.Instance{new_ds, new_open}) -> P(sk1)
 ) -> P(Dm.Solver.sync_book(old_ds, old_open, sk_opt, new_ds, new_open, fuel)):
-  +same_seq = Bool.and(List.is_empty(&2, X.Bytes, old_open),
-    Bool.and(List.is_empty(&2, X.Bytes, new_open),
-      Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)),
-        Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)))))
-  +changes = Bool.pick(List<&2, Sl.Change>, same_seq, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{})
-  +can_edit = Bool.and(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n))
-  with_sync_go(can_edit, same_seq, old_ds, old_open, sk_opt, new_ds, new_open, fuel, changes, hsk, {==}, {==}, {==}, P, k)
+  match old_ds old_open sk_opt new_open hsk:
+    case Con{d0, r0} Nil{} Some{sk} Nil{} r:
+      +ods : List<&2, Bk.Def> = Con{d0, r0}
+      with_sync_seq(Dm.NameSeq.same(ods, new_ds), ods, new_ds, sk, fuel, r, {==}, P, k)
+    case Nil{} _ _ _ _:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
+    case Con{_, _} Con{_, _} _ _ _:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
+    case Con{_, _} Nil{} None{} _ _:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
+    case Con{_, _} Nil{} Some{_} Con{_, _} _:
+      k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
 
 def compiled_i_eq(c: V.Compiled, +i: D.Instance, r: Ssp.Represents(c, i)) -> {V.Compiled.i(c) == i : D.Instance}:
   match c r:

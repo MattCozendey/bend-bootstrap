@@ -28,39 +28,82 @@ import ../../Shared/proofs/order_inc.bend as Oi
 # Items.same and Steps.scans.with
 # -------------------------------
 
-def bool.nxor_eq(c: Bool, d: Bool, h: {Bool.not(Bool.xor(c, d)) == True{} : Bool}) -> {c == d : Bool}:
-  match c d:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      Np.ft({True{} == False{} : Bool}, h)
-    case False{} True{}:
-      Np.ft({False{} == True{} : Bool}, h)
-
 def decl.eq(a: I.Decl, b: I.Decl, +h: {R.Decl.is_eq(a, b) == True{} : Bool}) -> {a == b : I.Decl}:
   match a b:
-    case I.Decl{+k, +c} I.Decl{+j, +d}:
-      +hk = Np.name.eq(k, j, K.and.l(Sd.Name.is_eq(k, j), Bool.not(Bool.xor(c, d)), h))
-      +hc = bool.nxor_eq(c, d, K.and.r(Sd.Name.is_eq(k, j), Bool.not(Bool.xor(c, d)), h))
-      %hk : {I.Decl{k, c} == I.Decl{_, d} : I.Decl}
-      %hc : {I.Decl{k, c} == I.Decl{k, _} : I.Decl}
+    case I.Decl{+k, True{}} I.Decl{+j, True{}}:
+      %Np.name.eq(k, j, h) : {I.Decl{k, True{}} == I.Decl{_, True{}} : I.Decl}
       {==}
+    case I.Decl{+k, False{}} I.Decl{+j, False{}}:
+      %Np.name.eq(k, j, h) : {I.Decl{k, False{}} == I.Decl{_, False{}} : I.Decl}
+      {==}
+    case I.Decl{k, True{}} I.Decl{j, False{}}:
+      Np.ft({I.Decl{k, True{}} == I.Decl{j, False{}} : I.Decl}, h)
+    case I.Decl{k, False{}} I.Decl{j, True{}}:
+      Np.ft({I.Decl{k, False{}} == I.Decl{j, True{}} : I.Decl}, h)
 
-def decls.eq(a: List<&2, I.Decl>, b: List<&2, I.Decl>, +h: {R.Decls.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, I.Decl>}:
-  match a b:
-    case Nil{} Nil{}:
+def decls.eq.ok(a: List<&2, I.Decl>, b: List<&2, I.Decl>, ok: Bool, h: {R.Decls.is_eq.go(a, b, ok) == True{} : Bool}) -> {ok == True{} : Bool}:
+  match a b ok:
+    case _ _ True{}:
       {==}
-    case Nil{} Con{e, q}:
+    case Nil{} Nil{} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+    case Nil{} Con{_, _} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+    case Con{_, _} Nil{} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+    case Con{_, _} Con{_, _} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+
+def decls.eq.go(a: List<&2, I.Decl>, b: List<&2, I.Decl>, ok: Bool, +h: {R.Decls.is_eq.go(a, b, ok) == True{} : Bool}) -> {a == b : List<&2, I.Decl>}:
+  match a b ok:
+    case Nil{} Nil{} False{}:
+      Np.ft({Nil{} == Nil{} : List<&2, I.Decl>}, h)
+    case Nil{} Con{e, q} False{}:
       Np.ft({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
-    case Con{d, r} Nil{}:
+    case Con{d, r} Nil{} False{}:
       Np.ft({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
-    case Con{+d, +r} Con{+e, +q}:
-      +hd = decl.eq(d, e, K.and.l(R.Decl.is_eq(d, e), R.Decls.is_eq(r, q), h))
-      +hr = decls.eq(r, q, K.and.r(R.Decl.is_eq(d, e), R.Decls.is_eq(r, q), h))
+    case Con{d, r} Con{e, q} False{}:
+      Np.ft({Con{d, r} == Con{e, q} : List<&2, I.Decl>}, h)
+    case Nil{} Nil{} True{}:
+      {==}
+    case Nil{} Con{e, q} True{}:
+      Np.ft({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
+    case Con{d, r} Nil{} True{}:
+      Np.ft({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
+    case Con{+d, +r} Con{+e, +q} True{}:
+      +hd = decl.eq(d, e, decls.eq.ok(r, q, R.Decl.is_eq(d, e), h))
+      +hr = decls.eq.go(r, q, R.Decl.is_eq(d, e), h)
       %hd : {Con{d, r} == Con{_, q} : List<&2, I.Decl>}
       Equal.cong(List<&2, I.Decl>, List<&2, I.Decl>, z => Con{d, z}, r, q, hr)
+
+def decls.eq(a: List<&2, I.Decl>, b: List<&2, I.Decl>, +h: {R.Decls.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, I.Decl>}:
+  decls.eq.go(a, b, True{}, h)
+
+def items.same.ok(ys: List<&2, I.Item>, xs: List<&2, I.Item>, ok: Bool, h: {R.Items.same.go(ys, xs, ok) == True{} : Bool}) -> {ok == True{} : Bool}:
+  match ys xs ok:
+    case _ _ True{}:
+      {==}
+    case Nil{} Nil{} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+    case Nil{} Con{_, _} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+    case Con{I.Item{_, _}, _} Nil{} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+    case Con{I.Item{_, _}, _} Con{I.Item{_, _}, _} False{}:
+      Np.ft({False{} == True{} : Bool}, h)
+
+def items.same.tail(ys: List<&2, I.Item>, xs: List<&2, I.Item>, ok: Bool, h: {R.Items.same.go(ys, xs, ok) == True{} : Bool}) -> {R.Items.same(ys, xs) == True{} : Bool}:
+  match ys xs ok:
+    case _ _ True{}:
+      h
+    case Nil{} Nil{} False{}:
+      Np.ft({R.Items.same(Nil{}, Nil{}) == True{} : Bool}, h)
+    case Nil{} Con{x, q} False{}:
+      Np.ft({R.Items.same(Nil{}, Con{x, q}) == True{} : Bool}, h)
+    case Con{I.Item{a, ds}, r} Nil{} False{}:
+      Np.ft({R.Items.same(Con{I.Item{a, ds}, r}, Nil{}) == True{} : Bool}, h)
+    case Con{I.Item{a, ds}, r} Con{I.Item{b, es}, q} False{}:
+      Np.ft({R.Items.same(Con{I.Item{a, ds}, r}, Con{I.Item{b, es}, q}) == True{} : Bool}, h)
 
 def items.same.len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +h: {R.Items.same(ys, xs) == True{} : Bool})
   -> {List.length(&2, I.Item, ys) == List.length(&2, I.Item, xs) : Nat}:
@@ -73,7 +116,7 @@ def items.same.len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +h: {R.Items.same
       Np.ft({List.length(&2, I.Item, ys) == 0n : Nat}, h)
     case Con{I.Item{_, +ds}, +r} Con{I.Item{_, +es}, +q}:
       Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, I.Item, r), List.length(&2, I.Item, q),
-        items.same.len(r, q, K.and.r(R.Decls.is_eq(ds, es), R.Items.same(r, q), h)))
+        items.same.len(r, q, items.same.tail(r, q, R.Decls.is_eq(ds, es), h)))
 
 def range.ok.same_len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +i: U32,
   +h: {List.length(&2, I.Item, ys) == List.length(&2, I.Item, xs) : Nat})
@@ -434,8 +477,8 @@ def known.add.same_overwrite(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, P
     case Con{I.Item{_, _}, _} Nil{} _:
       Np.ft({Known.set_refs(R.Known.add(f, first, ns, al, ys, end, b), Mb.Known.refs(R.Known.add(f, first, ns, al, ys, end, b))) == b : R.Known}, hsame)
     case Con{I.Item{+aty, +dsy}, +ry} Con{I.Item{+atx, +dsx}, +rx} R.Known{+decls, +refs, +n, +ok}:
-      +hds = decls.eq(dsy, dsx, K.and.l(R.Decls.is_eq(dsy, dsx), R.Items.same(ry, rx), hsame))
-      +hsr = K.and.r(R.Decls.is_eq(dsy, dsx), R.Items.same(ry, rx), hsame)
+      +hds = decls.eq(dsy, dsx, items.same.ok(ry, rx, R.Decls.is_eq(dsy, dsx), hsame))
+      +hsr = items.same.tail(ry, rx, R.Decls.is_eq(dsy, dsx), hsame)
       +hn = K.and.l(U32.is_lt(n, 4294967295), Mb.Range.ok(ry, U32.add(n, 1)), hrng)
       +hrr = K.and.r(U32.is_lt(n, 4294967295), Mb.Range.ok(ry, U32.add(n, 1)), hrng)
       +rvy : R.Ref = R.Ref{f, aty, R.Items.next(ry, end), first}
@@ -1143,12 +1186,11 @@ def memo.at.false(b: R.Known, +files: Tr.Tree<Maybe<&2, R.Scan>>, +fs_all: List<
   hf: {R.Items.same(ys, xs) == False{} : Bool})
   -> Edit.Good(b, files, fs_all, path, xs, all, bs, edges, R.Memo.at(Some{R.Found{fh, ih, R.Scan{path, ns, al, ys, end}}}, path, xs, b, files, fs_all, edges)):
   match b:
-    case R.Known{decls, refs, n, ok}:
+    case R.Known{_, _, _, False{}}:
+      Unit{}
+    case R.Known{decls, refs, n, True{}}:
       %Equal.sym(Bool, R.Items.same(ys, xs), False{}, hf) :
-        Edit.Good(R.Known{decls, refs, n, ok}, files, fs_all, path, xs, all, bs, edges,
-          R.Memo.if(Bool.and(ok, _), u => R.Memo{R.Known{decls, R.Refs.set(xs, fh, ih, ih, end, refs), n, True{}}, Tr.Tree.add(~R.Scan, files, fh, R.Scan{path, ns, al, xs, end}), R.Scans.with(fs_all, path, xs), R.Edges.drop(List.length(&2, I.Item, xs), ih, edges)}))
-      %Equal.sym(Bool, Bool.and(ok, False{}), False{}, K.and.f(ok)) :
-        Edit.Good(R.Known{decls, refs, n, ok}, files, fs_all, path, xs, all, bs, edges,
+        Edit.Good(R.Known{decls, refs, n, True{}}, files, fs_all, path, xs, all, bs, edges,
           R.Memo.if(_, u => R.Memo{R.Known{decls, R.Refs.set(xs, fh, ih, ih, end, refs), n, True{}}, Tr.Tree.add(~R.Scan, files, fh, R.Scan{path, ns, al, xs, end}), R.Scans.with(fs_all, path, xs), R.Edges.drop(List.length(&2, I.Item, xs), ih, edges)}))
       Unit{}
 
@@ -1163,7 +1205,7 @@ def memo.at.true.k(bf: R.Known, +ff: Tr.Tree<Maybe<&2, R.Scan>>, +fs_all: List<&
     case R.Known{decls, refs, n, ok}:
       %Equal.sym(Bool, ok, True{}, eb_ok) :
         Edit.Good(R.Known{decls, refs, n, _}, ff, fs_all, path, xs, all, bs, edges,
-          R.Memo.if(Bool.and(_, R.Items.same(ys, xs)), u => R.Memo{R.Known{decls, R.Refs.set(xs, fh, ih, ih, end, refs), n, True{}}, Tr.Tree.add(~R.Scan, ff, fh, R.Scan{path, ns, al, xs, end}), R.Scans.with(fs_all, path, xs), R.Edges.drop(List.length(&2, I.Item, xs), ih, edges)}))
+          R.Memo.at(Some{R.Found{fh, ih, R.Scan{path, ns, al, ys, end}}}, path, xs, R.Known{decls, refs, n, _}, ff, fs_all, edges))
       %Equal.sym(Bool, R.Items.same(ys, xs), True{}, hsame) :
         Edit.Good(R.Known{decls, refs, n, True{}}, ff, fs_all, path, xs, all, bs, edges,
           R.Memo.if(_, u => R.Memo{R.Known{decls, R.Refs.set(xs, fh, ih, ih, end, refs), n, True{}}, Tr.Tree.add(~R.Scan, ff, fh, R.Scan{path, ns, al, xs, end}), R.Scans.with(fs_all, path, xs), R.Edges.drop(List.length(&2, I.Item, xs), ih, edges)}))
