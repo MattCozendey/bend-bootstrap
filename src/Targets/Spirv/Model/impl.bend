@@ -64,7 +64,7 @@ import ./shared/valid.bend as Va
 # Lanes
 # -----
 #
-# Each dispatch runs all the lanes of as many groups as the host chose at the start. A lane
+# Each dispatch runs all the lanes of as many groups as the host chose for that dispatch. A lane
 # knows its number and how many there are. The lanes take their steps one at a time, and the
 # driver chooses at each step which lane is next. The specs promise no lane that another one
 # goes on, so a lane that waits for another may use up its turns.
@@ -96,14 +96,17 @@ import ./shared/valid.bend as Va
 # its answers to the requests for pages, in order (None refuses, and Some gives so many pages
 # more than the program needs, as far as the most pages allow; past the list, it gives what the
 # program needs); whether it accepts the modules and the code, which it may refuse
-# for their size; the turns, less 1, that a lane may take in each dispatch (past the list, 1
-# turn); how many groups each dispatch has, less 1; and at each step, which of the lanes that have
+# for their size; the list of (turns per lane less 1, groups less 1) for successive dispatches;
+# a default group count less 1 (past the list, one turn); and at each step, which of the lanes that have
 # not ended is next (modulo how many these are; past the list, the first of them). A run of f
 # steps reads at most f of each list, so a claim that holds for all lists at one f holds for
 # every driver
+type Spirv.Round is Data:
+  Spirv.Round{turns: Nat, groups: Word(16n)}
+
 type Spirv.Driver is Data:
   Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
-    turns: List<&2, Nat>, groups: Word(16n), order: List<&2, Nat>}
+    rounds: List<&2, Spirv.Round>, groups: Word(16n), order: List<&2, Nat>}
 
 def Spirv.Driver.pages(d: Spirv.Driver) -> Word(64n):
   match d:
@@ -214,14 +217,14 @@ def Spirv.program(ws: List<&2, U32>) -> Maybe<&2, Spirv.Program>:
 # the run between two steps: the lanes of a dispatch and the module that they run; what the driver has not decided yet; the
 # input and the responses that the program has not asked for, and its requests, the last first
 type Spirv.State is Data:
-  Spirv.State{r: Ds.Run, c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  Spirv.State{r: Ds.Run, c: Ln.Code, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
     ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>}
 
 type Spirv.Next is Data:
   Spirv.Next.go{s: Spirv.State}
   Spirv.Next.end{o: Oc.Outcome}
 
-# what does not change in a run: the modules, how many groups a dispatch has, and the most pages of a buffer
+# what does not change in a run: the modules, the default number of groups and the most pages of a buffer
 type Spirv.Host is Data:
   Spirv.Host{ps: List<&2, Spirv.Part>, groups: U32, most: U32}
 
@@ -244,8 +247,19 @@ def Spirv.with_control(+bs: Mm.Buffers, n: U32, x: U32) -> Mm.Buffers:
   Maybe.default(&2, Mm.Buffers, Maybe.map(&2, Mm.Buffer, Mm.Buffers, b => Mm.Buffers.with(bs, 0, Spirv.with_word(b, n, x)), Mm.Buffers.at(bs, 0)), bs)
 
 # how many turns a dispatch has, less 1
-def Spirv.turn(ts: List<&2, Nat>) -> Nat:
-  Maybe.default(&2, Nat, List.head(&2, Nat, ts), 0n)
+def Spirv.turn(ts: List<&2, Spirv.Round>) -> Nat:
+  match ts:
+    case Nil{}:
+      0n
+    case Con{Spirv.Round{t, _}, _}:
+      t
+
+def Spirv.groups(ts: List<&2, Spirv.Round>, fallback: U32) -> U32:
+  match ts:
+    case Nil{}:
+      fallback
+    case Con{Spirv.Round{_, k}, _}:
+      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
 
 def Spirv.rest(-A: Data, xs: List<&2, A>) -> List<&2, A>:
   match xs:
@@ -254,21 +268,21 @@ def Spirv.rest(-A: Data, xs: List<&2, A>) -> List<&2, A>:
     case Con{_, rest}:
       rest
 
-def Spirv.Part.start(p: Spirv.Part, groups: U32, +t: Nat, bs: Mm.Buffers, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+def Spirv.Part.start(p: Spirv.Part, groups: U32, +t: Nat, bs: Mm.Buffers, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
   ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match p:
     case Spirv.Part{+m, +c}:
       Spirv.Next.go{Spirv.State{Ds.Run.new(m, c, Sx.Three{groups, 1, 1}, Nat.mul(1n+t, Sx.Module.words(m)), Spirv.with_control(bs, 2, U32.from_nat(t))),
-        c, order, turns, grows, ins, reqs}}
+        c, order, rounds, grows, ins, reqs}}
 
 # the next dispatch, of the module that control names, with the status 0
-def Spirv.dispatch(h: Spirv.Host, +bs: Mm.Buffers, order: List<&2, Nat>, +turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+def Spirv.dispatch(h: Spirv.Host, +bs: Mm.Buffers, order: List<&2, Nat>, +rounds: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
   ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match h:
     case Spirv.Host{ps, groups, _}:
       +m = Spirv.control(bs, 1)
       Bool.pick(Spirv.Next, U32.is_lt(m, 65536), Spirv.or_bad(Maybe.map(&2, Spirv.Part, Spirv.Next,
-        p => Spirv.Part.start(p, groups, Spirv.turn(turns), Spirv.with_control(bs, 0, 0), order, Spirv.rest(Nat, turns), grows, ins, reqs),
+        p => Spirv.Part.start(p, Spirv.groups(rounds, groups), Spirv.turn(rounds), Spirv.with_control(bs, 0, 0), order, Spirv.rest(Spirv.Round, rounds), grows, ins, reqs),
         List.get(&2, Spirv.Part, ps, U32.to_nat(m)))), Spirv.bad())
 
 # the bytes of the words, n of them from the word at on
@@ -366,22 +380,22 @@ def Spirv.is_short(xs: List<&2, Word(8n)>, n: U32) -> Bool:
 def Spirv.input.fits(+n: Nat) -> Bool:
   Nat.is_eq(U32.to_nat(U32.from_nat(n)), n)
 
-def Spirv.input.if(ok: Bool, +xs: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+def Spirv.input.if(ok: Bool, +xs: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>,
   grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match ok:
     case True{}:
-      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, grows,
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, rounds, grows,
         Bool.pick(List<&2, List<&2, Word(8n)>>, Spirv.is_short(xs, n), Con{xs, rest}, rest), reqs), Spirv.put(bs, a, n, xs)))
     case False{}:
       Spirv.Next.end{Oc.Outcome.out_of_memory{}}
 
-def Spirv.input(+ins: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+def Spirv.input(+ins: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>,
   grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match ins:
     case Nil{}:
       Spirv.Next.end{Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, reqs)}}
     case Con{+xs, +rest}:
-      Spirv.input.if(Spirv.input.fits(List.length(&2, Word(8n), xs)), xs, rest, h, bs, a, n, order, turns, grows, reqs)
+      Spirv.input.if(Spirv.input.fits(List.length(&2, Word(8n), xs)), xs, rest, h, bs, a, n, order, rounds, grows, reqs)
 
 def Spirv.Host.most(h: Spirv.Host) -> U32:
   match h:
@@ -389,20 +403,20 @@ def Spirv.Host.most(h: Spirv.Host) -> U32:
       m
 
 # what the host does for the status s, after a dispatch
-def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>,
+def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>,
   ins: List<&2, List<&2, Word(8n)>>, +reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match s:
     case 0:
-      Spirv.dispatch(h, bs, order, turns, grows, ins, reqs)
+      Spirv.dispatch(h, bs, order, rounds, grows, ins, reqs)
     case 1:
-      Spirv.input(ins, h, bs, a, n, order, turns, grows, reqs)
+      Spirv.input(ins, h, bs, a, n, order, rounds, grows, reqs)
     case 2:
       Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next,
         out => Spirv.Next.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, reqs), out}}, Spirv.said(bs, a, n)))
     case 3:
-      Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next, q => Spirv.dispatch(h, bs, order, turns, grows, ins, Con{q, reqs}), Spirv.said(bs, a, n)))
+      Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next, q => Spirv.dispatch(h, bs, order, rounds, grows, ins, Con{q, reqs}), Spirv.said(bs, a, n)))
     case 4:
-      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, Spirv.rest(Maybe<&2, Nat>, grows), ins, reqs),
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, rounds, Spirv.rest(Maybe<&2, Nat>, grows), ins, reqs),
         Spirv.grow(bs, a, n, Spirv.answer(grows), Spirv.Host.most(h))))
     case 5:
       Spirv.Next.end{Oc.Outcome.out_of_memory{}}
@@ -415,27 +429,27 @@ def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order
 # -------
 
 # a step of the lane that the order chooses, or of the first one
-def Spirv.lane(+ls: List<&2, Ln.Lane>, bs: Mm.Buffers, +c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+def Spirv.lane(+ls: List<&2, Ln.Lane>, bs: Mm.Buffers, +c: Ln.Code, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
   ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
   match order:
     case Nil{}:
-      Spirv.Next.go{Spirv.State{Ds.Run.first(Ds.Run.on{ls, bs}, c), c, Nil{}, turns, grows, ins, reqs}}
+      Spirv.Next.go{Spirv.State{Ds.Run.first(Ds.Run.on{ls, bs}, c), c, Nil{}, rounds, grows, ins, reqs}}
     case Con{o, rest}:
-      Spirv.Next.go{Spirv.State{Ds.Run.step(Ds.Run.on{ls, bs}, c, Nat.mod(o, List.length(&2, Ln.Lane, ls))), c, rest, turns, grows, ins, reqs}}
+      Spirv.Next.go{Spirv.State{Ds.Run.step(Ds.Run.on{ls, bs}, c, Nat.mod(o, List.length(&2, Ln.Lane, ls))), c, rest, rounds, grows, ins, reqs}}
 
 # one step: of a lane, or of the host when no lane is left
 def Spirv.step(s: Spirv.State, h: Spirv.Host) -> Spirv.Next:
   match s:
-    case Spirv.State{r, +c, order, turns, grows, ins, reqs}:
+    case Spirv.State{r, +c, order, rounds, grows, ins, reqs}:
       match r:
         case Ds.Run.unsupported{}:
           Spirv.bad()
         case Ds.Run.on{ls, +bs}:
           match ls:
             case Nil{}:
-              Spirv.serve(Spirv.control(bs, 0), h, bs, Spirv.control(bs, 3), Spirv.control(bs, 4), order, turns, grows, ins, reqs)
+              Spirv.serve(Spirv.control(bs, 0), h, bs, Spirv.control(bs, 3), Spirv.control(bs, 4), order, rounds, grows, ins, reqs)
             case Con{l, more}:
-              Spirv.lane(Con{l, more}, bs, c, order, turns, grows, ins, reqs)
+              Spirv.lane(Con{l, more}, bs, c, order, rounds, grows, ins, reqs)
 
 def Spirv.go(f: Nat, n: Spirv.Next, +h: Spirv.Host) -> Oc.Outcome:
   match f n:
@@ -465,7 +479,7 @@ def Spirv.first(+code: List<&2, U32>) -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}},
     0, Spirv.buffer(16384, Nil{})), 1, Spirv.buffer(0, Nil{})), 2, Spirv.buffer(0, Nil{})), 3, Spirv.buffer(U32.from_nat(List.length(&2, U32, code)), code))
 
-def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, rounds: List<&2, Spirv.Round>,
   grows: List<&2, Maybe<&2, Nat>>, ins: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
   match p ok:
     case None{} _:
@@ -473,11 +487,11 @@ def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +mo
     case Some{_} False{}:
       Oc.Outcome.refused{}
     case Some{Spirv.Program{+xs, code}} True{}:
-      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(code), order, turns, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
+      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(code), order, rounds, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
 
 # at most f steps of the program w, on the input i and the responses rs
 def Spirv.run(f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, d: Spirv.Driver) -> Oc.Outcome:
   match d:
-    case Spirv.Driver{m, grows, ok, turns, groups, order}:
+    case Spirv.Driver{m, grows, ok, rounds, groups, order}:
       Spirv.start(Maybe.bind(&2, List<&2, U32>, Spirv.Program, Spirv.words(w), ws => Spirv.program(ws)), ok, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}),
-        Spirv.most(m), order, turns, grows, Con{i, rs})
+        Spirv.most(m), order, rounds, grows, Con{i, rs})
