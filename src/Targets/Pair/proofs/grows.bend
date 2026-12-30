@@ -258,3 +258,105 @@ def external(~X: Data, ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> ->
       picked(~X, e, C.Links.choose(l, q))
     case M.Env{M.Plan{_, _, _, _, _, _}, +l, m, _, _} H.Request.ask{_}:
       picked(~X, e, C.Links.choose(l, q))
+
+# The records of a reply
+# ----------------------
+
+def published(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: Env(X), +k: Nat, +x: X, -q: T.Bytes(), +a: Nat, +n: Nat, link: Maybe<&2, R.Reach>, bs: Maybe<&2, T.Bytes()>,
+  eq: {read(x)(a)(n) == bs : Maybe<&2, T.Bytes()>}) ->
+  Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e), After(X, B.publish.one(~X, e, k, a, n, link, bs))):
+  match e link bs:
+    case M.Env{p, l, M.Mail{+t, m}, rs, seen} Some{R.Reach.never{}} Some{+b}:
+      stored(~X, Shown(X, read, k, H.Pulse.reply{x, q}), p, l, t, m, rs, seen, None{}, 0n, n, Some{b}, Tuple{Unit{}, Unit{}})
+    case M.Env{p, l, M.Mail{+t, m}, rs, seen} Some{R.Reach.between{}} Some{+b}:
+      stored(~X, Shown(X, read, k, H.Pulse.reply{x, q}), p, l, t, m, rs, seen, Some{k}, a, n, None{}, Tuple{Unit{}, Tuple{{==}, Tuple{b, eq}}})
+    case M.Env{p, l, M.Mail{+t, m}, rs, seen} Some{R.Reach.always{}} Some{+b}:
+      stored(~X, Shown(X, read, k, H.Pulse.reply{x, q}), p, l, t, m, rs, seen, Some{k}, a, n, None{}, Tuple{Unit{}, Tuple{{==}, Tuple{b, eq}}})
+    case M.Env{p, _, M.Mail{t, m}, _, _} Some{R.Reach.never{}} None{}:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Core{p, M.Mail{t, m}})
+    case M.Env{p, _, M.Mail{t, m}, _, _} Some{R.Reach.between{}} None{}:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Core{p, M.Mail{t, m}})
+    case M.Env{p, _, M.Mail{t, m}, _, _} Some{R.Reach.always{}} None{}:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Core{p, M.Mail{t, m}})
+    case M.Env{p, _, M.Mail{t, m}, _, _} None{} _:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Core{p, M.Mail{t, m}})
+
+def next(~X: Data, -ok: Put -> Data, -m: Core<X>, r: H.Response<Env(X)>, +h: T.Bytes(), -go: Env(X) -> H.Part -> H.Response<Env(X)>, hr: Grown(X, ok, m, After(X, r)),
+  hm: @+e: Env(X) -> @+part: H.Part -> Grown(X, ok, Env.core(X, e), After(X, go(e)(part)))) ->
+  Grown(X, ok, m, After(X, M.publish.next(~X, ~T.Bytes(), r, h, go))):
+  match r:
+    case H.Response{+e, H.Answer.region{+site}}:
+      then(X, ok, m, Env.core(X, e), After(X, go(e)(H.Part{site, h})), hr, hm(e)(H.Part{site, h}))
+    case H.Response{_, H.Answer.ok{}}:
+      hr
+    case H.Response{_, H.Answer.links{_}}:
+      hr
+    case H.Response{_, H.Answer.bit{_}}:
+      hr
+    case H.Response{_, H.Answer.output{_, _}}:
+      hr
+    case H.Response{_, H.Answer.lost{}}:
+      hr
+    case H.Response{_, H.Answer.halt{_}}:
+      hr
+    case H.Response{_, H.Answer.yield{}}:
+      hr
+    case H.Response{_, H.Answer.out_of_memory{}}:
+      hr
+    case H.Response{_, H.Answer.out_of_stack{}}:
+      hr
+    case H.Response{_, H.Answer.refused{}}:
+      hr
+    case H.Response{_, H.Answer.no_result{}}:
+      hr
+    case H.Response{_, H.Answer.unsupported{}}:
+      hr
+    case H.Response{_, H.Answer.trap{}}:
+      hr
+    case H.Response{_, H.Answer.not_done{}}:
+      hr
+
+def link(~X: Data, e: Env(X), +k: Nat, +dest: Nat) -> Maybe<&2, R.Reach>:
+  Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.always{}}, M.route(~X, ~T.Bytes(), e, k, dest))
+
+def all(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, entries: List<&2, Q.Entry>, +x: X, -q: T.Bytes(), +e: Env(X), +k: Nat, +head: T.Bytes(), +rev: List<&2, H.Part>) ->
+  Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e), After(X, B.publish.all(~X, ~read, entries, x, e, k, head, rev))):
+  match entries:
+    case Nil{}:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e))
+    case Con{Q.Entry{_, 0n, 0n, Con{a, b}}, tail}:
+      all(~X, ~read, tail, x, q, e, k, head, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{a, b}}, rev})
+    case Con{Q.Entry{+dest, 0n, 0n, Nil{}}, +tail}:
+      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e), B.publish.one(~X, e, k, 0n, 0n, link(~X, e, k, dest), read(x)(0n)(0n)), Nil{},
+        g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}),
+        published(~X, ~read, e, k, x, q, 0n, 0n, link(~X, e, k, dest), read(x)(0n)(0n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{+dest, 0n, 1n+(+n), +h}, +tail}:
+      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e), B.publish.one(~X, e, k, 0n, 1n+n, link(~X, e, k, dest), read(x)(0n)(1n+n)), h,
+        g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}),
+        published(~X, ~read, e, k, x, q, 0n, 1n+n, link(~X, e, k, dest), read(x)(0n)(1n+n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{+dest, 1n+(+a), +n, +h}, +tail}:
+      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e), B.publish.one(~X, e, k, 1n+a, n, link(~X, e, k, dest), read(x)(1n+a)(n)), h,
+        g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}),
+        published(~X, ~read, e, k, x, q, 1n+a, n, link(~X, e, k, dest), read(x)(1n+a)(n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
+
+def packet(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +x: X, -q: T.Bytes(), +e: Env(X), +k: Nat, p: Maybe<&2, Q.Packet>, port: Maybe<&2, H.Port>) ->
+  Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e), After(X, Maybe.default(&2, H.Response<Env(X)>, Maybe.map(&2, Q.Packet, H.Response<Env(X)>,
+    p => B.publish.packet(~X, ~read, x, e, k, p, port), p), H.Response{e, H.Answer.unsupported{}}))):
+  match p port:
+    case Some{Q.Packet{head, parts}} Some{H.Port.idle{_}}:
+      all(~X, ~read, parts, x, q, e, k, head, Nil{})
+    case Some{Q.Packet{_, _}} Some{H.Port.running{_}}:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e))
+    case Some{Q.Packet{_, _}} None{}:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e))
+    case None{} _:
+      same(X, Shown(X, read, k, H.Pulse.reply{x, q}), Env.core(X, e))
+
+# LAW: the publication of a pulse adds private memory, and ranges of its own slot that its reply shows
+def publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: Env(X), +k: Nat, +ps: H.Ports(), pulse: H.Pulse<X>) ->
+  Grown(X, Shown(X, read, k, pulse), Env.core(X, e), After(X, B.publish(~X, ~read, e, k, ps, pulse))):
+  match pulse:
+    case H.Pulse.reply{+x, +bs}:
+      packet(~X, ~read, x, bs, e, k, Q.Packet.read(bs), Tn.Tree.nat.get(~H.Port, ps, k))
+    case H.Pulse.end{+x, +o}:
+      shown(X, read, k, H.Pulse.end{x, o}, Env.core(X, e), After(X, B.terminal(~X, e, o)), terminal(~X, e, o))
