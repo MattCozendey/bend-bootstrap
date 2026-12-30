@@ -23,7 +23,7 @@ import ./ins_put.bend as Ip
 # -----
 
 # the words m are in the memory mem of p pages
-def Words(+m: Sa.Wds(), +mem: Mm.Wasm.Bytes, +p: Nat, +n: Nu.Nums) -> Data:
+def Words(+m: Sa.Wds(), +mem: Mm.Wasm.Bytes(), +p: Nat, +n: Nu.Nums) -> Data:
   K.P2(Sa.Mems(m, 0n, mem, n), Sa.InMem(m, 0n, p))
 
 def set.twice(ms: Sa.Wds(), i: Nat, +u: Nt.Wd, +w: Nt.Wd) -> {Nt.Wds.set(Nt.Wds.set(ms, i, u), i, w) == Nt.Wds.set(ms, i, w) : Sa.Wds()}:
@@ -52,14 +52,14 @@ def get.set(ms: Sa.Wds(), i: Nat, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(ms, i, w)
 # -----
 
 # the byte b in a word whose word in Native is g: it becomes w
-def byte(+b0: Bool, +b1: Bool, +b2: Bool, +g: Nt.Wd, +b: Word(8n), +w: Nt.Wd, +m: Sa.Wds(), +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +few: A.Few(p), +hj: A.Has(p, j), +l: {Nat.is_lt(Mw.place(b0, b1, b2), 8n) == True{} : Bool},
+def byte(+b0: Bool, +b1: Bool, +b2: Bool, +g: Nt.Wd, +b: Word(8n), +w: Nt.Wd, +m: Sa.Wds(), +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +few: A.Few(p), +hj: A.Has(p, j), +l: {Nat.is_lt(Mw.place(b0, b1, b2), 8n) == True{} : Bool},
   +eg: {Nt.Mem.get(m, j) == g : Nt.Wd}, +e: {Nt.Raw.put(Mw.place(b0, b1, b2), g, b) == Some{w} : Maybe<&2, Nt.Wd>}, h: Words(m, mem, p, n)) -> Words(Nt.Wds.set(m, j, w), Hs.Put(A.Addr(b0, b1, b2, j), mem, b), p, n):
   (+h1, +h2) = h
   +v = A.Mem.word(j, mem)
   +i = Mw.place(b0, b1, b2)
   +old = {(%eg : Re.Is(n, _, H.hi(v), H.lo(v)); %K.add.zero(j) : Re.Is(n, Nt.Mem.get(m, j), H.hi(A.Mem.word(_, mem)), H.lo(A.Mem.word(_, mem))); Sa.mems.get(m, j, 0n, mem, n, h1) : Re.Is(n, g, H.hi(v), H.lo(v))) : Re.Is(n, g, H.hi(v), H.lo(v))}
   +new = {Ip.raw.new(i, g, b, w, n, v, l, old, e) : Re.Is(n, w, H.hi(Wr.New(b0, b1, b2, j, mem, b)), H.lo(Wr.New(b0, b1, b2, j, mem, b)))}
-  %Equal.sym(Mm.Wasm.Bytes, Hs.Put(A.Addr(b0, b1, b2, j), mem, b), A.Mem.byte.set(b0, b1, b2, j, mem, b), Hs.put.word(b0, b1, b2, j, mem, b)) : Words(Nt.Wds.set(m, j, w), _, p, n)
+  %Equal.sym(Mm.Wasm.Bytes(), Hs.Put(A.Addr(b0, b1, b2, j), mem, b), A.Mem.byte.set(b0, b1, b2, j, mem, b), Hs.put.word(b0, b1, b2, j, mem, b)) : Words(Nt.Wds.set(m, j, w), _, p, n)
   ((%K.add.zero(j) : Sa.Mems(Nt.Wds.set(m, j, w), 0n, A.Mem.byte.set(b0, b1, b2, _, mem, b), n);
     Wr.mems.byte(m, j, 0n, p, mem, w, b, b0, b1, b2, n, few, (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : A.Has(p, _); hj : A.Has(p, Nat.add(j, 0n))), h2, h1,
       (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : Re.Is(n, w, H.hi(Wr.New(b0, b1, b2, _, mem, b)), H.lo(Wr.New(b0, b1, b2, _, mem, b))); new : Re.Is(n, w, H.hi(Wr.New(b0, b1, b2, Nat.add(j, 0n), mem, b)), H.lo(Wr.New(b0, b1, b2, Nat.add(j, 0n), mem, b)))))
@@ -67,11 +67,11 @@ def byte(+b0: Bool, +b1: Bool, +b2: Bool, +g: Nt.Wd, +b: Word(8n), +w: Nt.Wd, +m
     Wr.set.in(m, j, w, p, h2, hj))
 
 # the first byte of a word
-def first(+b: Word(8n), +m: Sa.Wds(), +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +few: A.Few(p), +hj: A.Has(p, j), h: Words(m, mem, p, n)) -> Words(Nt.Wds.set(m, j, Nt.Wd.raw{[b]}), Hs.Put(A.Addr(False{}, False{}, False{}, j), mem, b), p, n):
+def first(+b: Word(8n), +m: Sa.Wds(), +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +few: A.Few(p), +hj: A.Has(p, j), h: Words(m, mem, p, n)) -> Words(Nt.Wds.set(m, j, Nt.Wd.raw{[b]}), Hs.Put(A.Addr(False{}, False{}, False{}, j), mem, b), p, n):
   byte(False{}, False{}, False{}, Nt.Mem.get(m, j), b, Nt.Wd.raw{[b]}, m, j, p, mem, n, few, hj, {==}, {==}, {==}, h)
 
 # one more byte, after the bytes bs: then they are cs
-def next(+b0: Bool, +b1: Bool, +b2: Bool, +bs: Re.Bs(), +cs: Re.Bs(), +b: Word(8n), +m: Sa.Wds(), +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +few: A.Few(p), +hj: A.Has(p, j), +l: {Nat.is_lt(Mw.place(b0, b1, b2), 8n) == True{} : Bool},
+def next(+b0: Bool, +b1: Bool, +b2: Bool, +bs: Re.Bs(), +cs: Re.Bs(), +b: Word(8n), +m: Sa.Wds(), +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +few: A.Few(p), +hj: A.Has(p, j), +l: {Nat.is_lt(Mw.place(b0, b1, b2), 8n) == True{} : Bool},
   +e: {Nt.Raw.put(Mw.place(b0, b1, b2), Nt.Wd.raw{bs}, b) == Some{Nt.Wd.raw{cs}} : Maybe<&2, Nt.Wd>}, h: Words(Nt.Wds.set(m, j, Nt.Wd.raw{bs}), mem, p, n)) ->
   Words(Nt.Wds.set(m, j, Nt.Wd.raw{cs}), Hs.Put(A.Addr(b0, b1, b2, j), mem, b), p, n):
   +w = {Nt.Wd.raw{cs} : Nt.Wd}
@@ -81,7 +81,7 @@ def next(+b0: Bool, +b1: Bool, +b2: Bool, +bs: Re.Bs(), +cs: Re.Bs(), +b: Word(8
 # The input
 # ---------
 
-def put(xs: Re.Bs(), +j: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +few: A.Few(p), +l: {Nat.is_le(Nat.add(Nt.Byte.words(Hs.Len(xs)), j), A.Pages.words(p)) == True{} : Bool}, hw: Words(m, mem, p, n)) ->
+def put(xs: Re.Bs(), +j: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +few: A.Few(p), +l: {Nat.is_le(Nat.add(Nt.Byte.words(Hs.Len(xs)), j), A.Pages.words(p)) == True{} : Bool}, hw: Words(m, mem, p, n)) ->
   Words(Nt.Mem.put(Nt.Bytes.words(xs), m, j), Hs.Write(xs, Q.times2(3n, j), mem), p, n):
   match xs:
     case Nil{}:

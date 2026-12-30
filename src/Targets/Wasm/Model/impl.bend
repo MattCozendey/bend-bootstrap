@@ -801,14 +801,14 @@ def Wasm.run.mem(inst: Wasm.Instance) -> Maybe<&2, Mm.Wasm.Mem>:
 
 # the n bytes of the memory bytes m from a, in a memory whose addresses have
 # 64 bits when is64
-def Wasm.mem.read_bytes(n: Nat, +is64: Bool, +m: Mm.Wasm.Bytes, +a: Word(64n)) -> List<&2, Word(8n)>:
+def Wasm.mem.read_bytes(n: Nat, +is64: Bool, +m: Mm.Wasm.Bytes(), +a: Word(64n)) -> List<&2, Word(8n)>:
   match n:
     case 0n:
       Nil{}
     case 1n+p:
       Con{Mm.Wasm.Bytes.get(is64, a, m), Wasm.mem.read_bytes(p, is64, m, Word.inc(64n, a))}
 
-def Wasm.run.read.if(ok: Bool, is64: Bool, m: Mm.Wasm.Bytes, a: Word(64n), n: Word(32n)) -> Maybe<&2, List<&2, Word(8n)>>:
+def Wasm.run.read.if(ok: Bool, is64: Bool, m: Mm.Wasm.Bytes(), a: Word(64n), n: Word(32n)) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
     case True{}:
       Some{Wasm.mem.read_bytes(Word.to_nat(32n, n), is64, m, a)}
@@ -829,7 +829,7 @@ def Wasm.run.output.of(a: Maybe<&2, Word(32n)>, n: Maybe<&2, Word(32n)>, m: Mm.W
     case _ _:
       None{}
 
-def Wasm.run.output.if(ok: Bool, bytes: Mm.Wasm.Bytes, a: U32, n: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+def Wasm.run.output.if(ok: Bool, bytes: Mm.Wasm.Bytes(), a: U32, n: U32) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
     case True{}:
       Some{Ex.Wasm.read.bytes(U32.to_nat(n), bytes, a)}
@@ -846,7 +846,7 @@ def Wasm.run.output.a(+p: U32, r: Ex.Wasm.Peek<U32>) -> Maybe<&2, List<&2, Word(
     case Ex.Wasm.Peek{a, bytes}:
       Wasm.run.output.n(p, a, Ex.Wasm.read32(bytes, 4))
 
-def Wasm.run.output.at(ok: Bool, p: U32, bytes: Mm.Wasm.Bytes) -> Maybe<&2, List<&2, Word(8n)>>:
+def Wasm.run.output.at(ok: Bool, p: U32, bytes: Mm.Wasm.Bytes()) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
     case True{}:
       Wasm.run.output.a(p, Ex.Wasm.read32(bytes, 0))

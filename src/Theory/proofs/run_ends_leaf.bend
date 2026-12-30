@@ -1,11 +1,8 @@
 import Base
-import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
-import ../impl.bend as Th
 import ../live.bend as Lv
-import ../ends.bend as En
 import ./run_live_alive.bend as A
 import ./run_live_subst.bend as Sb
 import ./run_ends_size.bend as Z

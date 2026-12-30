@@ -21,6 +21,7 @@ import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
 import ../../Flow/proofs/view.bend as Fv
+import ../../Code/proofs/view.bend as Cv
 
 # The labels of naive codes
 # -------------------------
@@ -144,64 +145,20 @@ def Code.funs(c: Cd.Code) -> Nat:
       0n
 
 def and.fst(a: Cd.Atom, -xs: N.Keys(), -P: Data, h: And(a, xs, P)) -> Atom.only(a, xs):
-  match a:
-    case Cd.Atom.loc{i}:
-      Unit{}
-    case Cd.Atom.lab{k}:
-      match h:
-        case Tuple{fst, snd}:
-          fst
-    case Cd.Atom.rfl{}:
-      Unit{}
-    case Cd.Atom.opq{}:
-      Unit{}
-    case Cd.Atom.nil{}:
-      Unit{}
-    case Cd.Atom.glo{k1}:
-      Unit{}
-    case Cd.Atom.bad{}:
-      Unit{}
+  Cv.atom.at.f(1n, Data, a, u => Atom.only(u, xs), _ => Unit, u => R => And(u, xs, P) -> R, _ => _ => Unit{}, {==}, +k => h0 => K.p2.fst(N.In(xs, k), P, h0))(h)
 
 def and.snd(a: Cd.Atom, -xs: N.Keys(), -P: Data, h: And(a, xs, P)) -> P:
-  match a:
-    case Cd.Atom.lab{_}:
-      (_, p) = h
-      p
-    case Cd.Atom.loc{_}:
-      h
-    case Cd.Atom.rfl{}:
-      h
-    case Cd.Atom.opq{}:
-      h
-    case Cd.Atom.nil{}:
-      h
-    case Cd.Atom.glo{_}:
-      h
-    case Cd.Atom.bad{}:
-      h
+  Cv.atom.at.f(1n, Data, a, u => And(u, xs, P), _ => P, _ => R => R -> P, _ => h0 => h0, {==}, +k => h0 => K.p2.snd(N.In(xs, k), P, h0))(h)
 
 def ands.fst(as: List<&2, Cd.Atom>, -xs: N.Keys(), -P: Data, +h: Ands(as, xs, P)) -> Ands(as, xs, Unit):
   match as:
     case Nil{}:
       Unit{}
-    case Con{head, tail}:
-      match head:
-        case Cd.Atom.loc{i}:
-          ands.fst(tail, xs, P, h)
-        case Cd.Atom.lab{k}:
-          match h:
-            case Tuple{fst, snd}:
-              Tuple{fst, ands.fst(tail, xs, P, snd)}
-        case Cd.Atom.rfl{}:
-          ands.fst(tail, xs, P, h)
-        case Cd.Atom.opq{}:
-          ands.fst(tail, xs, P, h)
-        case Cd.Atom.nil{}:
-          ands.fst(tail, xs, P, h)
-        case Cd.Atom.glo{k1}:
-          ands.fst(tail, xs, P, h)
-        case Cd.Atom.bad{}:
-          ands.fst(tail, xs, P, h)
+    case Con{head, +tail}:
+      Cv.atom.at.f(1n, Type, head, u => And(u, xs, Ands(tail, xs, P)) -> And(u, xs, Ands(tail, xs, Unit)),
+        _ => Ands(tail, xs, P) -> Ands(tail, xs, Unit), _ => R => R,
+        _ => h0 => ands.fst(tail, xs, P, h0), {==},
+        +k => +h0 => (K.p2.fst(N.In(xs, k), Ands(tail, xs, P), h0), ands.fst(tail, xs, P, K.p2.snd(N.In(xs, k), Ands(tail, xs, P), h0))))(h)
 
 def ands.snd(as: List<&2, Cd.Atom>, -xs: N.Keys(), -P: Data, h: Ands(as, xs, P)) -> P:
   match as:
@@ -231,21 +188,9 @@ def at(s: Fa.Sym, -xs: N.Keys(), h: Sym.only(s, xs)) -> S.Atom.only(Fa.Sym.at(s)
       Unit{}
 
 def sym(+env: Fa.Env(), a: Cd.Atom, -xs: N.Keys(), h: Env.only(env, xs), g: Atom.only(a, xs)) -> Sym.only(Fa.Env.sym(env, a), xs):
-  match a:
-    case Cd.Atom.loc{+i}:
-      La.at(Fa.Sym, s => Sym.only(s, xs), env, i, Fa.Sym.imm(Fl.Val.nil{}), Unit{}, h)
-    case Cd.Atom.lab{_}:
-      g
-    case Cd.Atom.rfl{}:
-      Unit{}
-    case Cd.Atom.opq{}:
-      Unit{}
-    case Cd.Atom.nil{}:
-      Unit{}
-    case Cd.Atom.glo{_}:
-      Unit{}
-    case Cd.Atom.bad{}:
-      Unit{}
+  Cv.atom.at.f2(0n, 1n, Data, a, u => Sym.only(Fa.Env.sym(env, u), xs), _ => Unit, u => R => Atom.only(u, xs) -> R, _ => _ => Unit{}, {==},
+    +i => _ => La.at(Fa.Sym, s => Sym.only(s, xs), env, i, Fa.Sym.imm(Fl.Val.nil{}), Unit{}, h),
+    _ => g0 => g0)(g)
 
 def atom(+env: Fa.Env(), +a: Cd.Atom, -xs: N.Keys(), h: Env.only(env, xs), g: Atom.only(a, xs)) -> S.Atom.only(Fa.Atom.flat(env, a), xs):
   at(Fa.Env.sym(env, a), xs, sym(env, a, xs, h, g))
@@ -326,57 +271,10 @@ def Opt.only(m: Maybe<&2, Fl.Val>, +xs: N.Keys()) -> Data:
       Unit
 
 def flat.val(v: Fl.Val, -xs: N.Keys(), h: S.Val.only(v, xs)) -> Opt.only(Fc.Val.flat(v), xs):
-  match v:
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.opq{}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.nil{}}:
-      h
-    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
+  Fv.val.at.f(4n, Data, v, u => Opt.only(Fc.Val.flat(u), xs), _ => Unit,
+    u => R => S.Val.only(u, xs) -> R, _ => _ => Unit{}, {==},
+    +k => +vs => h0 => Fv.val.at.f(11n, Data, vs, w => Opt.only(Fc.Val.flat(Fl.Val.ctor{k, w}), xs), _ => Unit,
+      w => R => S.Val.only(Fl.Val.ctor{k, w}, xs) -> R, _ => _ => Unit{}, {==}, h1 => h1)(h0))(h)
 
 def pack.nat(top: Bool, -n: Nat, -k: N.Key(), -vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Pack.nat(top, n, k, vs), xs):
   match top:
@@ -399,109 +297,15 @@ def pack.con(small: Bool, +j: N.Key(), -n: Nat, -w: Word(n), -k: N.Key(), -vs: F
     case False{}:
       h
 
-def pack.u32(n: Nat, -w: Word(n), -k: N.Key(), -vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Pack.u32(n, w, k, vs), xs):
-  match n:
-    case 0n:
-      h
-    case 1n:
-      h
-    case 2n:
-      h
-    case 3n:
-      h
-    case 4n:
-      h
-    case 5n:
-      h
-    case 6n:
-      h
-    case 7n:
-      h
-    case 8n:
-      h
-    case 9n:
-      h
-    case 10n:
-      h
-    case 11n:
-      h
-    case 12n:
-      h
-    case 13n:
-      h
-    case 14n:
-      h
-    case 15n:
-      h
-    case 16n:
-      h
-    case 17n:
-      h
-    case 18n:
-      h
-    case 19n:
-      h
-    case 20n:
-      h
-    case 21n:
-      h
-    case 22n:
-      h
-    case 23n:
-      h
-    case 24n:
-      h
-    case 25n:
-      h
-    case 26n:
-      h
-    case 27n:
-      h
-    case 28n:
-      h
-    case 29n:
-      h
-    case 30n:
-      h
-    case 31n:
-      h
-    case 32n:
-      Unit{}
-    case 33n+_:
-      h
+def pack.u32(n: Nat, +w: Word(n), +k: N.Key(), -vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Pack.u32(n, w, k, vs), xs):
+  Fv.pack.u32.elim(n, w, k, _ => _ => vs, _ => _ => r => S.Val.only(r, xs), _ => Unit{}, _ => _ => _ => h)
 
-def pack.hit(+idx: Nat, v: Fl.Val, -k: N.Key(), -xs: N.Keys(), -f: Fl.Val -> Fl.Val, -d: Fl.Val -> Fl.Val,
-  e: {Fv.val.mask_f(idx, Fl.Val, f, x => Fl.Val.ctor{k, d(x)}) == Fv.val.def_f(Fl.Val, x => Fl.Val.ctor{k, d(x)}) : Fl.Val -> Fl.Val},
-  hit: Fv.Val.HitF(idx, Fl.Val, f, x => r => N.In(xs, k) -> S.Val.only(r, xs)),
-  h: N.In(xs, k)) -> S.Val.only(f(v), xs):
-  Fv.val.at.f(idx, Fl.Val, v, f, x => Fl.Val.ctor{k, d(x)}, x => r => N.In(xs, k) -> S.Val.only(r, xs), +x => h0 => h0, e, hit)(h)
-
-def pack.of(s: Nt.Special, -k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Val.pack.of(s, k, vs), xs):
-  match s:
-    case Nt.Special.zero{}:
-      pack.hit(11n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.zero{}, k, x), x => x, {==}, h0 => Unit{}, h)
-    case Nt.Special.succ{}:
-      pack.hit(12n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.succ{}, k, x), x => x, {==},
-        +a => +b => h0 => pack.hit(5n, a, k, xs, x => Fl.Val.pack.of(Nt.Special.succ{}, k, Fl.Val.con{x, b}), x => Fl.Val.con{x, b}, {==},
-          +n => h1 => pack.hit(11n, b, k, xs, x => Fl.Val.pack.of(Nt.Special.succ{}, k, Fl.Val.con{Fl.Val.nat{n}, x}), x => Fl.Val.con{Fl.Val.nat{n}, x}, {==},
-            h2 => pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, xs, h2), h1), h0), h)
-    case Nt.Special.wnil{}:
-      pack.hit(11n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.wnil{}, k, x), x => x, {==}, h0 => Unit{}, h)
-    case Nt.Special.wcon{}:
-      pack.hit(12n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, x), x => x, {==},
-        +a => +b => h0 => pack.hit(4n, a, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{x, b}), x => Fl.Val.con{x, b}, {==},
-          +j => +vs1 => h1 => pack.hit(11n, vs1, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, x}, b}), x => Fl.Val.con{Fl.Val.ctor{j, x}, b}, {==},
-            h2 => pack.hit(12n, b, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, x}), x => Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, x}, {==},
-              +c => +d => h3 => pack.hit(7n, c, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{x, d}}), x => Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{x, d}}, {==},
-                +n => +w => h4 => pack.hit(11n, d, k, xs, x => Fl.Val.pack.of(Nt.Special.wcon{}, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, x}}), x => Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, x}}, {==},
-                  h5 => pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h5), h4), h3), h2), h1), h0), h)
-    case Nt.Special.u32{}:
-      pack.hit(12n, vs, k, xs, x => Fl.Val.pack.of(Nt.Special.u32{}, k, x), x => x, {==},
-        +a => +b => h0 => pack.hit(7n, a, k, xs, x => Fl.Val.pack.of(Nt.Special.u32{}, k, Fl.Val.con{x, b}), x => Fl.Val.con{x, b}, {==},
-          +n => +w => h1 => pack.hit(11n, b, k, xs, x => Fl.Val.pack.of(Nt.Special.u32{}, k, Fl.Val.con{Fl.Val.word{n, w}, x}), x => Fl.Val.con{Fl.Val.word{n, w}, x}, {==},
-            h2 => pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, xs, h2), h1), h0), h)
-    case Nt.Special.none{}:
-      h
+def pack.of(s: Nt.Special, +k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Val.pack.of(s, k, vs), xs):
+  Fv.pack.elim(s, k, vs, _ => _ => r => N.In(xs, k) -> S.Val.only(r, xs),
+    _ => Unit{}, +n => h0 => pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, xs, h0),
+    _ => Unit{}, +j => +n => +w => h0 => pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h0),
+    +n => +w => h0 => pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, xs, h0),
+    _ => _ => h0 => h0)(h)
 
 def bind(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Maybe<&2, Fl.Val>, -xs: N.Keys(), h: @+v: Fl.Val -> Opt.only(f(v), xs)) -> Opt.only(Maybe.bind(&2, Fl.Val, Fl.Val, m, f), xs):
   match m:
@@ -536,42 +340,11 @@ def const(q: Bk.Quan, +k: N.Key(), +b: Cd.Val, -xs: N.Keys(), +h: N.In(xs, k)) -
 
 # FACT: a number has no label but that of its constructor
 def number(v: Cd.Val, -xs: N.Keys(), h: Val.only(v, xs)) -> Opt.only(Fc.Lit.number(v), xs):
-  match v:
-    case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      (i, _) = h
-      number.if(Nt.Special.of(k), u => Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), xs, const(q, k, b, xs, i))
-    case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.opq{}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.tup{_, _, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.fun{_, _, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.exp{_, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.pap{_, _, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.nil{}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.con{_, _}, _}:
-      Unit{}
-    case Cd.Val.lab{_}:
-      Unit{}
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
+  Cv.val.at.f(3n, Maybe<&2, Fl.Val>, v, u => Fc.Lit.number(u), _ => None{},
+    u => m => Val.only(u, xs) -> Opt.only(m, xs), _ => _ => Unit{}, {==},
+    +q => +a => +b => h0 => Cv.val.at.f(0n, Maybe<&2, Fl.Val>, a, x => Fc.Lit.number(Cd.Val.tup{q, x, b}), _ => None{},
+      x => m => Val.only(Cd.Val.tup{q, x, b}, xs) -> Opt.only(m, xs), _ => _ => Unit{}, {==},
+      +k => h1 => number.if(Nt.Special.of(k), u => Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), xs, const(q, k, b, xs, K.p2.fst(N.In(xs, k), Val.only(b, xs), h1))))(h0))(h)
 
 # what go gives for an atom with labels of xs
 def Goes(-go: Fl.Atom -> Nat -> Fl.Code, -xs: N.Keys()) -> Type:
@@ -649,38 +422,18 @@ def args(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, -xs: N.Keys(), h: S.Atoms.on
       Unit{}
     case Con{_, _} Nil{}:
       Unit{}
-    case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.lab{+q}}, Con{+x, +as2}}:
-      (_, h2) = h
-      (i, j) = h2
-      args.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), x, Fa.Atoms.fit(rest, as2), xs, i, args(rest, as2, xs, j))
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.lab{_}}, Nil{}}:
-      Unit{}
     case Con{_, _} Con{Fl.Atom.loc{_}, _}:
       Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.rfl{}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.opq{}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.tup{_, _, _}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.ctor{_, _}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.nat{_}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.u32{_}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.word{_, _}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.odd{_}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.fun{_, _}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.exp{_, _}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.nil{}}, _}:
-      Unit{}
-    case Con{_, _} Con{Fl.Atom.imm{Fl.Val.con{_, _}}, _}:
-      Unit{}
+    case Con{+d, +rest} Con{Fl.Atom.imm{+v}, Nil{}}:
+      Fv.val.at.f(13n, Maybe<&2, List<&2, Fl.Atom>>, v, u => Fa.Atoms.fit(Con{d, rest}, Con{Fl.Atom.imm{u}, Nil{}}), _ => None{}, _ => m => Args.only(m, xs), _ => Unit{}, {==}, Unit{})
+    case Con{+d, +rest} Con{Fl.Atom.imm{+v}, Con{+x, +as2}}:
+      Fv.val.at.f(0n, Maybe<&2, List<&2, Fl.Atom>>, v, u => Fa.Atoms.fit(Con{d, rest}, Con{Fl.Atom.imm{u}, Con{x, as2}}), _ => None{},
+        u => m => S.Atoms.only(Con{Fl.Atom.imm{u}, Con{x, as2}}, xs) -> Args.only(m, xs), _ => _ => Unit{}, {==},
+        +q => +h0 =>
+          +h2 = K.p2.snd(N.In(xs, q), K.P2(S.Atom.only(x, xs), S.Atoms.only(as2, xs)), h0)
+          args.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), x, Fa.Atoms.fit(rest, as2), xs,
+            K.p2.fst(S.Atom.only(x, xs), S.Atoms.only(as2, xs), h2),
+            args(rest, as2, xs, K.p2.snd(S.Atom.only(x, xs), S.Atoms.only(as2, xs), h2))))(h)
 
 # FACT: a call names the labels of its values
 def call(m: Maybe<&2, List<&2, Fl.Atom>>, +k: N.Key(), +as: List<&2, Fl.Atom>, +n: Nat, -xs: N.Keys(), x: Args.only(m, xs), h: S.Atoms.only(as, xs)) -> S.Code.only(Fa.Call.code(m, k, as, n), xs):

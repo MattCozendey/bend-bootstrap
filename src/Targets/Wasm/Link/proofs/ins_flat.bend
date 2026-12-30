@@ -8,6 +8,7 @@ import Base
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
@@ -51,13 +52,19 @@ def few(+fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, h: K.P2({Nat.is_le(pages, ma
 # A read
 # ------
 
+def GetCont(+x: En.Run, +ys: Pc.Is(), f: Nt.Wd -> Nt.Res) -> Type:
+  @+w: Nt.Wd -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: En.Run.live(En.Run.with_ls(x, Nt.Wds.snoc(En.Run.ws(x), w), ls2)) -> En.Run.code(En.Run.with_ls(x, Nt.Wds.snoc(En.Run.ws(x), w), ls2), f(w), h2, l2, ys)
+
 # c: the address a is in the second memory. pre: the code before leaves the word of a
-def get.is(c: Bool, f: Nt.Wd -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +a: Nat, +hx: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +ec: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))) == c : Bool}, pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), n, z)), ih: @+w: Nt.Wd -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem, m, gs, pages, max) -> En.Code(f(w), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem, h2, l2, pages, oks, ys)) ->
-  Do.Does(Nt.Res.word(Nt.Flat.get.if(c, Nt.Mem.get(m, Nt.Flat.at()), a), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  match c:
-    case False{}:
+def get.is(c: Bool, x: En.Run, f: Nt.Wd -> Nt.Res, +h: U32, +l: U32, +a: Nat, +hx: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x), +ec: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))) == c : Bool},
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)}), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)}))),
+  ih: GetCont(x, ys, f)) -> En.Run.does(x, Nt.Res.word(Nt.Flat.get.if(c, Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), a), f), c0, q0):
+  match c x:
+    case False{} En.Run{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       Unit{}
-    case True{}:
+    case True{} En.Run{+k, +fx, +o, +n, +z, +bs, +callers, +cs, +base, +ls, +t, +gl, +mem, +ws, +m, +gs, +pages, +max, +oks, +hp}:
       +ar = {Fs.arrays(m, pages, max, mem, n, Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)) : Sa.Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n)}
       +hq = {Fs.has(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, a, ec, ar) : A.Has(Ms.Two.q(mem), a)}
       +fm = {few(fx, pages, max, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)) : A.Few(max)}
@@ -65,280 +72,280 @@ def get.is(c: Bool, f: Nt.Wd -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out,
       +w = {Fs.At(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a) : Nt.Wd}
       +hi = {H.hi(A.Mem.word(a, Ms.Two.f(mem))) : U32}
       +lo = {H.lo(A.Mem.word(a, Ms.Two.f(mem))) : U32}
+      +ys0 = Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)
+      +ys1 = {Con{Em.Instr.flat_load{}, ys0} : Pc.Is()}
+      +ys2 = Em.Put.wrap(ys1)
       Il.bind.at(f(w), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, c0, q0, ys, w, hi, lo, Fs.read(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, a, Fs.has.max(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, a, hq, ar), ar), lt, lv,
-        R.trans(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), n, z), Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z), pre,
-          R.trans(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), n, z), Mo.Cost(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}, n, z), Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z),
-            Pa.frag(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}, [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), {==}, {==}),
-            Mo.far.load(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h, l, o, gl, pages, mem, oks, a, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Nil{}, fq, hq))), ih(w))
+        R.trans(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys2, Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys0, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(ys2, n, z), Mo.Cost(ys0, n, z), pre,
+          R.trans(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys2, Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys1, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys0, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(ys2, n, z), Mo.Cost(ys1, n, z), Mo.Cost(ys0, n, z),
+            Pa.frag(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, ys2, ys1, [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), {==}, {==}),
+            Mo.far.load(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h, l, o, gl, pages, mem, oks, a, ys0, Nil{}, fq, hq))), ih(w))
 
-def get.at(x: Nt.Wd, f: Nt.Wd -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +hx: U32, +lx: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), rx: Re.Is(n, x, hx, lx), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Fg.El.w{hx, lx}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), n, z)), ih: @+w: Nt.Wd -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem, m, gs, pages, max) -> En.Code(f(w), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem, h2, l2, pages, oks, ys)) ->
-  Do.Does(Nt.Res.word(Nt.Flat.get(Nt.Mem.get(m, Nt.Flat.at()), Some{x}), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{+a}:
-      get.is(Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, a, hx, c0, q0, ys, lt, lv, {==},
-        (%Sl.low.is(n, Nt.Wd.adr{a}, hx, lx, a, rx, {==}) : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Fg.El.w{hx, _}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), n, z)); pre : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), n, z))), ih)
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
+def get.at(a: Nt.Wd, +x: En.Run, f: Nt.Wd -> Nt.Res, +h: U32, +l: U32, +hx: U32, +lx: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x), rx: Re.Is(En.Run.n(x), a, hx, lx),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)}), Con{Fg.El.w{hx, lx}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)}))),
+  ih: GetCont(x, ys, f)) -> En.Run.does(x, Nt.Res.word(Nt.Flat.get(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), Some{a}), f), c0, q0):
+  +cd = Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)})
+  Nv.wd.at.f(15n, Nt.Res, a, u => Nt.Res.word(Nt.Flat.get(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), Some{u}), f), _ => Nt.Res.wrong{},
+    u => res => Re.Is(En.Run.n(x), u, hx, lx) -> En.Run.does(x, res, c0, q0),
+    _ => _ => Unit{}, {==},
+    a0 => rx0 => get.is(Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))), x, f, h, l, a0, hx, c0, q0, ys, lt, lv, {==},
+      (%Sl.low.is(En.Run.n(x), Nt.Wd.adr{a0}, hx, lx, a0, rx0, {==}) : R.Goes(En.Run.fx(x), c0, En.Run.pos(x, cd, Con{Fg.El.w{hx, _}, Nil{}}, h, l), q0, En.Run.cost(x, cd)); pre : R.Goes(En.Run.fx(x), c0, En.Run.pos(x, cd, Con{Fg.El.w{hx, Em.Eight(a0)}, Nil{}}, h, l), q0, En.Run.cost(x, cd))), ih))(rx)
 
-def get.first(+x: Nt.Wd, f: Nt.Wd -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Nil{}, x), ih: @+w: Nt.Wd -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem, m, gs, pages, max) -> En.Code(f(w), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem, h2, l2, pages, oks, ys)) ->
-  En.Code(Nt.Res.word(Nt.Flat.get(Nt.Mem.get(m, Nt.Flat.at()), Some{x}), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
-  (+hi, q1) = q
-  (+lo, q2) = q1
-  (ri, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  get.at(x, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, ws, m, gs, pages, max, oks, hp, hi, lo, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), ys, lt, lv, ri, to, ih)
+def get.first(+a: Nt.Wd, +x: En.Run, f: Nt.Wd -> Nt.Res, +h: U32, +l: U32, +xs: Pc.Is(), +ys: Pc.Is(),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x), q: Sr.Gets(En.Run.pl(x), xs, Nil{}, h, l, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)}), Nil{}, a), ih: GetCont(x, ys, f)) ->
+  En.Run.code(x, Nt.Res.word(Nt.Flat.get(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), Some{a}), f), h, l, xs):
+  (+hi, (+lo, (ri, (+h2, (+l2, to))))) = q
+  get.at(a, x, f, h2, l2, hi, lo, En.Run.pos(x, xs, Nil{}, h, l), En.Run.cost(x, xs), ys, lt, lv, ri, to, ih)
 
 # Ins.flat_get. a: the word of its expression; f: what comes after it
 def get(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, f: Nt.Wd -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), gx: @+w: Nt.Wd -> @ew: {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)}), Nil{}, w), ih: @+w: Nt.Wd -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem, m, gs, pages, max) -> En.Code(f(w), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem, h2, l2, pages, oks, ys)) ->
   En.Code(Nt.Res.word(Nt.Flat.get(Nt.Mem.get(m, Nt.Flat.at()), a), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
   match a:
-    case Some{+x}:
-      get.first(x, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, xs, ys, lt, lv, gx(x, ea), ih)
+    case Some{+w}:
+      get.first(w, En.Run{k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, ws, m, gs, pages, max, oks, hp}, f, h, l, xs, ys, lt, lv, gx(w, ea), ih)
     case None{}:
       Unit{}
 
 # A write
 # -------
 
-# the word is on the stack, after the address
-def set.word(+w: Nt.Wd, +r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +a: Nat, +hx: U32, +c0: R.Cfg, +q0: Nat, +e: Nt.Exp, +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +ec: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))) == True{} : Bool}, pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z)), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, w), ih: @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}), gs, pages, max) -> En.Code(r, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) ->
-  Do.Does(r, k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  (+hi, q1) = q
-  (+lo, q2) = q1
-  (ri, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  +ar = {Fs.arrays(m, pages, max, mem, n, Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)) : Sa.Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n)}
-  +hq = {Fs.has(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, a, ec, ar) : A.Has(Ms.Two.q(mem), a)}
-  +fm = {few(fx, pages, max, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)) : A.Few(max)}
-  +fq = {Fs.few(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, fm, ar) : A.Few(Ms.Two.q(mem))}
-  +mem2 = {Ms.Two.far(mem, A.Mem.set(a, Ms.Two.f(mem), H.W64(hi, lo))) : Ms.Two}
-  +m2 = {Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}) : Sa.Wds()}
-  En.go(r, k, fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z), o, n, callers, cs, pre,
-    En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z), Mo.Cost(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), n, z), o, n, callers, cs, Pa.frag(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), {==}, {==}),
-    En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), n, z), Mo.Cost(Con{Em.Instr.flat_store{}, ys}, n, z), o, n, callers, cs, to,
-    En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem2, oks)), En.Depth(bs), Mo.Cost(Con{Em.Instr.flat_store{}, ys}, n, z), Mo.Cost(ys, n, z), o, n, callers, cs, Mo.far.store(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h2, l2, o, gl, pages, mem, oks, a, hi, lo, ys, Nil{}, fq, hq),
-    ih(mem2, h2, l2, Li.make(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max, Li.locs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.regs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Fs.ghost(m, Ms.Two.b(mem), n, Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), Li.mems(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)),
-      Fs.within.new(m, pages, max, mem, mem2, n, Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Fs.write(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, a, w, H.W64(hi, lo), fm, Fs.has.max(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, a, hq, ar), ar, (%Equal.sym(U32, H.hi(H.W64(hi, lo)), hi, H.hi.of(hi, lo)) : Re.Is(n, w, _, H.lo(H.W64(hi, lo))); %Equal.sym(U32, H.lo(H.W64(hi, lo)), lo, H.lo.of(hi, lo)) : Re.Is(n, w, hi, _); ri : Re.Is(n, w, H.hi(H.W64(hi, lo)), H.lo(H.W64(hi, lo)))))),
-      K.p2.fst({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Li.fixed(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)))))))
+def SetCont(+x: En.Run, +ys: Pc.Is(), f: Nt.State -> Nt.Res) -> Type:
+  @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: En.Run.live(En.Run.with_m(x, mem2, m2)) -> En.Run.code(En.Run.with_m(x, mem2, m2), f(En.Run.state.m(x, m2)), h2, l2, ys)
 
-def set.is(c: Bool, +w: Nt.Wd, f: Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +a: Nat, +hx: U32, +c0: R.Cfg, +q0: Nat, +e: Nt.Exp, +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +ec: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))) == c : Bool}, pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z)), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) ->
-  Do.Does(Nt.Res.state(Nt.State.flat.of(Nt.Flat.set.if(c, Nt.Mem.get(m, Nt.Flat.at()), a, w), Nt.State{m, gs, pages, max, oks}), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
+# the word is on the stack, after the address
+def set.word(+x: En.Run, +w: Nt.Wd, +r: Nt.Res, +h: U32, +l: U32, +a: Nat, +hx: U32, +c0: R.Cfg, +q0: Nat, +e: Nt.Exp, +ys: Pc.Is(), +lv: En.Run.live(x),
+  +ec: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))) == True{} : Bool},
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})))),
+  q: Sr.Gets(En.Run.pl(x), Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, w),
+  ih: @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: En.Run.live(En.Run.with_m(x, mem2, Nt.Wds.set(En.Run.m(x), Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))}))) -> En.Run.code(En.Run.with_m(x, mem2, Nt.Wds.set(En.Run.m(x), Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))})), r, h2, l2, ys)) -> En.Run.does(x, r, c0, q0):
+  (+hi, (+lo, (ri, (+h2, (+l2, to))))) = q
+  +mem = En.Run.mem(x)
+  +m = En.Run.m(x)
+  +fl = Nt.Mem.get(m, Nt.Flat.at())
+  +ar = {Fs.arrays(m, En.Run.pages(x), En.Run.max(x), mem, En.Run.n(x), Li.in(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)) : Sa.Arrays(fl, En.Run.max(x), mem, En.Run.n(x))}
+  +hq = {Fs.has(fl, En.Run.max(x), mem, En.Run.n(x), a, ec, ar) : A.Has(Ms.Two.q(mem), a)}
+  +fm = {few(En.Run.fx(x), En.Run.pages(x), En.Run.max(x), Li.most(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)) : A.Few(En.Run.max(x))}
+  +fq = {Fs.few(fl, En.Run.max(x), mem, En.Run.n(x), fm, ar) : A.Few(Ms.Two.q(mem))}
+  +mem2 = {Ms.Two.far(mem, A.Mem.set(a, Ms.Two.f(mem), H.W64(hi, lo))) : Ms.Two}
+  +m2 = {Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(fl), a, w), Nt.Flat.pages(fl)}) : Sa.Wds()}
+  +cd1 = {Con{Em.Instr.flat_store{}, ys} : Pc.Is()}
+  +cd2 = Em.Exp.put(e, En.Run.at(x), cd1)
+  +cd3 = Em.Put.wrap(cd2)
+  En.Run.go(x, r, c0, En.Run.pos(x, cd3, Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l), q0, En.Run.cost(x, cd3), pre,
+    En.Run.go(x, r, En.Run.pos(x, cd3, Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l), En.Run.pos(x, cd2, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l), En.Run.cost(x, cd3), En.Run.cost(x, cd2),
+      Pa.frag(En.Run.pl(x), cd3, cd2, [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, En.Run.ready(x, lv), {==}, {==}),
+      En.Run.go(x, r, En.Run.pos(x, cd2, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l), En.Run.pos(x, cd1, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}}, h2, l2), En.Run.cost(x, cd2), En.Run.cost(x, cd1), to,
+        En.Run.go(x, r, En.Run.pos(x, cd1, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}}, h2, l2), En.Run.pos(En.Run.with_m(x, mem2, m2), ys, Nil{}, h2, l2), En.Run.cost(x, cd1), En.Run.cost(x, ys),
+          Mo.far.store(En.Run.fx(x), En.Run.env(x), En.Run.n(x), En.Run.z(x), En.Run.base(x), En.Run.ls(x), En.Run.t(x), h2, l2, En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem, En.Run.oks(x), a, hi, lo, ys, Nil{}, fq, hq),
+          ih(mem2, h2, l2, Li.make(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem2, m2, En.Run.gs(x), En.Run.pages(x), En.Run.max(x),
+            Li.locs(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
+            Li.regs(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
+            Fs.ghost(m, Ms.Two.b(mem), En.Run.n(x), Nt.Flat.sets(Nt.Flat.ws(fl), a, w), Nt.Flat.pages(fl), Li.mems(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)),
+            Fs.within.new(m, En.Run.pages(x), En.Run.max(x), mem, mem2, En.Run.n(x), Nt.Flat.sets(Nt.Flat.ws(fl), a, w), Nt.Flat.pages(fl), Li.in(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv), Fs.write(fl, En.Run.max(x), mem, En.Run.n(x), a, w, H.W64(hi, lo), fm, Fs.has.max(fl, En.Run.max(x), mem, En.Run.n(x), a, hq, ar), ar, (%Equal.sym(U32, H.hi(H.W64(hi, lo)), hi, H.hi.of(hi, lo)) : Re.Is(En.Run.n(x), w, _, H.lo(H.W64(hi, lo))); %Equal.sym(U32, H.lo(H.W64(hi, lo)), lo, H.lo.of(hi, lo)) : Re.Is(En.Run.n(x), w, hi, _); ri : Re.Is(En.Run.n(x), w, H.hi(H.W64(hi, lo)), H.lo(H.W64(hi, lo)))))),
+            K.p2.fst({Nat.is_le(En.Run.pages(x), En.Run.max(x)) == True{} : Bool}, {En.Run.max(x) == Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x))) : Nat}, Li.most(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)),
+            Li.fixed(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
+            Li.shape(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)))))))
+
+def set.is(c: Bool, +x: En.Run, +w: Nt.Wd, f: Nt.State -> Nt.Res, +h: U32, +l: U32, +a: Nat, +hx: U32, +c0: R.Cfg, +q0: Nat, +e: Nt.Exp, +ys: Pc.Is(), +lv: En.Run.live(x),
+  +ec: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))) == c : Bool},
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})))),
+  q: Sr.Gets(En.Run.pl(x), Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{Em.Eight(a)}, Nil{}}, h, l, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{Em.Eight(a)}, Nil{}}, w),
+  ih: SetCont(x, ys, f)) -> En.Run.does(x, Nt.Res.state(Nt.State.flat.of(Nt.Flat.set.if(c, Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), a, w), En.Run.state(x)), f), c0, q0):
   match c:
     case True{}:
-      set.word(w, f(Nt.State{Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}), gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, a, hx, c0, q0, e, ys, lv, ec, pre, q, ih(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))})))
+      +fl = Nt.Mem.get(En.Run.m(x), Nt.Flat.at())
+      +m2 = Nt.Wds.set(En.Run.m(x), Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(fl), a, w), Nt.Flat.pages(fl)})
+      set.word(x, w, f(En.Run.state.m(x, m2)), h, l, a, hx, c0, q0, e, ys, lv, ec, pre, q, ih(m2))
     case False{}:
       Unit{}
 
-def set.at(x: Nt.Wd, +w: Nt.Wd, f: Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +hx: U32, +lx: U32, +c0: R.Cfg, +q0: Nat, +e: Nt.Exp, +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), rx: Re.Is(n, x, hx, lx), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, lx}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z)), ge: @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{y}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) ->
-  Do.Does(Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(m, Nt.Flat.at()), Some{x}, w), Nt.State{m, gs, pages, max, oks}), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{+a}:
-      set.is(Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), w, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, a, hx, c0, q0, e, ys, lv, {==},
-        (%Sl.low.is(n, Nt.Wd.adr{a}, hx, lx, a, rx, {==}) : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, _}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z)); pre : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, Em.Eight(a)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), n, z))), ge(Em.Eight(a), h, l), ih)
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
+def set.at(a: Nt.Wd, +x: En.Run, +w: Nt.Wd, f: Nt.State -> Nt.Res, +h: U32, +l: U32, +hx: U32, +lx: U32, +c0: R.Cfg, +q0: Nat, +e: Nt.Exp, +ys: Pc.Is(), +lv: En.Run.live(x), rx: Re.Is(En.Run.n(x), a, hx, lx),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})), Con{Fg.El.w{hx, lx}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})))),
+  ge: @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(En.Run.pl(x), Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{y}, Nil{}}, w),
+  ih: SetCont(x, ys, f)) -> En.Run.does(x, Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), Some{a}, w), En.Run.state(x)), f), c0, q0):
+  +cd = Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys}))
+  Nv.wd.at.f(15n, Nt.Res, a, u => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), Some{u}, w), En.Run.state(x)), f), _ => Nt.Res.wrong{},
+    u => res => Re.Is(En.Run.n(x), u, hx, lx) -> En.Run.does(x, res, c0, q0),
+    _ => _ => Unit{}, {==},
+    a0 => rx0 => set.is(Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))), x, w, f, h, l, a0, hx, c0, q0, e, ys, lv, {==},
+      (%Sl.low.is(En.Run.n(x), Nt.Wd.adr{a0}, hx, lx, a0, rx0, {==}) : R.Goes(En.Run.fx(x), c0, En.Run.pos(x, cd, Con{Fg.El.w{hx, _}, Nil{}}, h, l), q0, En.Run.cost(x, cd)); pre : R.Goes(En.Run.fx(x), c0, En.Run.pos(x, cd, Con{Fg.El.w{hx, Em.Eight(a0)}, Nil{}}, h, l), q0, En.Run.cost(x, cd))), ge(Em.Eight(a0), h, l), ih))(rx)
 
-def set.first(+x: Nt.Wd, +w: Nt.Wd, f: Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +e: Nt.Exp, +xs: Pc.Is(), +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Nil{}, x), ge: @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{y}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) ->
-  En.Code(Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(m, Nt.Flat.at()), Some{x}, w), Nt.State{m, gs, pages, max, oks}), f), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
-  (+hi, q1) = q
-  (+lo, q2) = q1
-  (ri, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  set.at(x, w, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, ws, m, gs, pages, max, oks, hp, hi, lo, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), e, ys, lv, ri, to, ge, ih)
+def set.first(+a: Nt.Wd, +x: En.Run, +w: Nt.Wd, f: Nt.State -> Nt.Res, +h: U32, +l: U32, +e: Nt.Exp, +xs: Pc.Is(), +ys: Pc.Is(), +lv: En.Run.live(x),
+  q: Sr.Gets(En.Run.pl(x), xs, Nil{}, h, l, Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys})), Nil{}, a),
+  ge: @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(En.Run.pl(x), Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{y}, Nil{}}, w),
+  ih: SetCont(x, ys, f)) -> En.Run.code(x, Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), Some{a}, w), En.Run.state(x)), f), h, l, xs):
+  (+hi, (+lo, (ri, (+h2, (+l2, to))))) = q
+  set.at(a, x, w, f, h2, l2, hi, lo, En.Run.pos(x, xs, Nil{}, h, l), En.Run.cost(x, xs), e, ys, lv, ri, to, ge, ih)
 
 # Ins.flat_set. a, b: the words of its two expressions; f: what comes after it
 def set(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +e: Nt.Exp, +xs: Pc.Is(), +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), gx: @+w: Nt.Wd -> @ew: {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys})), Nil{}, w), ge: @+w: Nt.Wd -> @ew: {y0 == Some{w} : Maybe<&2, Nt.Wd>} -> @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.flat_store{}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.flat_store{}, ys}, Con{Fg.El.u{y}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) ->
   En.Code(Nt.Res.word(b, w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(m, Nt.Flat.at()), a, w), Nt.State{m, gs, pages, max, oks}), f)), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
   match a b:
-    case Some{+x} Some{+w}:
-      set.first(x, w, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, e, xs, ys, lv, gx(x, ea), ge(w, eb), ih)
-    case Some{_} None{}:
-      Unit{}
-    case None{} Some{_}:
-      Unit{}
-    case None{} None{}:
-      Unit{}
+    case Some{+a0} Some{+w}:
+      set.first(a0, En.Run{k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, ws, m, gs, pages, max, oks, hp}, w, f, h, l, e, xs, ys, lv, gx(a0, ea), ge(w, eb), ih)
+    case Some{_} None{}: Unit{}
+    case None{} Some{_}: Unit{}
+    case None{} None{}: Unit{}
 
 # More pages
 # ----------
 
-def grow.step(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +pages: Nat, +oks: List<&2, Bool>, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ms.Two.q(mem)), +rd: Fg.InLocals(t, ls),
-  eq: {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(oks), base, o, gl, c, pages, mem, oks)) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(x), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem2, oks2)) : R.Cfg}, sg: {Bool.pick(U32, H.sign(x), 4294967295, 0) == hi : U32},
-  pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z))) -> R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), q0, Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z)):
-  R.trans(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), q0, Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z), Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z), pre,
-    R.trans(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Con{Fg.El.u{x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z), Mo.Cost(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n, z), Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z),
-      R.one(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Con{Fg.El.u{x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Cost(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n, z), Equal.trans(R.Cfg, R.Cfg.step(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks))), Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(oks), base, o, gl, c, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Con{Fg.El.u{x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Gw.far_grow(fx, S.Env{bs, 1n, callers, cs}, o, gl, pages, mem, oks, c, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), base, Fg.put(ls, t, Ps.Value(h, l)), few, fc), eq)),
-      (%sg : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Con{Fg.El.u{x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{_, x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Cost(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n, z), Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z));
-       Pa.frag(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem2, oks2}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), [Fg.Fr.as{C.As.op{C.Op.extend{True{}}}}], Con{Fg.El.u{x}, Nil{}}, h, l, Con{Fg.El.w{Bool.pick(U32, H.sign(x), 4294967295, 0), x}, Nil{}}, h, l, rd, {==}, {==})
-       : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), Con{Fg.El.u{x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), Con{Fg.El.w{hi, x}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem2, oks2)), Mo.Cost(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n, z), Mo.Cost(Em.Put.set(U32.from_nat(Sa.Len(ws)), ys), n, z)))))
+def GrowCont(+x: En.Run, +ys: Pc.Is(), f: Nt.Wd -> Nt.State -> Nt.Res) -> Type:
+  @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+oks2: List<&2, Bool> -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: En.Run.live(En.Run.with_step(x, Nt.Wds.snoc(En.Run.ws(x), w), ls2, mem2, m2, oks2)) -> En.Run.code(En.Run.with_step(x, Nt.Wds.snoc(En.Run.ws(x), w), ls2, mem2, m2, oks2), f(w, En.Run.state.mo(x, m2, oks2)), h2, l2, ys)
 
-def grow.given(+w: Nt.Wd, +r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ms.Two.q(mem)), +rd: Fg.InLocals(t, ls),
-  eq: {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(oks), base, o, gl, c, pages, mem, oks)) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(x), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem2, oks2)) : R.Cfg}, sg: {Bool.pick(U32, H.sign(x), 4294967295, 0) == hi : U32}, ri: Re.Is(n, w, hi, x), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z)), ih: @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs, pages, max) -> En.Code(r, k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks2, ys)) -> Do.Does(r, k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  Il.bind.at(r, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h, l, ws, m2, gs, pages, max, oks2, hp, c0, q0, ys, w, hi, x, ri, lt, lv2, grow.step(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, pages, oks, c0, q0, ys, c, x, hi, mem2, oks2, fc, few, rd, eq, sg, pre), ih)
+def FarEq(+x: En.Run, h: U32, l: U32, ys: Pc.Is(), c: Nat, x0: U32, mem2: Ms.Two, oks2: List<&2, Bool>) -> Data:
+  {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)), En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), Ex.Wasm.grants(En.Run.oks(x)), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), En.Run.mem(x), En.Run.oks(x))) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)), En.Run.n(x)), Nil{}), Con{S.I(x0), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem2, oks2)) : R.Cfg}
+
+def grow.step(+x: En.Run, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x0: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ms.Two.q(En.Run.mem(x))), +rd: En.Run.live(x),
+  eq: FarEq(x, h, l, ys, c, x0, mem2, oks2),
+  sg: {Bool.pick(U32, H.sign(x0), 4294967295, 0) == hi : U32},
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), q0, En.Run.cost(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}))) ->
+  R.Goes(En.Run.fx(x), c0, En.Run.pos(En.Run.with_grow(x, mem2, En.Run.m(x), oks2), Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys), Con{Fg.El.w{hi, x0}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))):
+  +ys0 = Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)
+  +ys1 = Em.Put.op(Em.Opcode.extend_s{}, ys0)
+  +ys2 = {Con{Em.Instr.flat_grow{}, ys1} : Pc.Is()}
+  +x2 = {En.Run.with_grow(x, mem2, En.Run.m(x), oks2) : En.Run}
+  R.trans(En.Run.fx(x), c0, En.Run.pos(x, ys2, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), En.Run.pos(x2, ys0, Con{Fg.El.w{hi, x0}, Nil{}}, h, l), q0, En.Run.cost(x, ys2), En.Run.cost(x, ys0), pre,
+    R.trans(En.Run.fx(x), En.Run.pos(x, ys2, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), En.Run.pos(x2, ys1, Con{Fg.El.u{x0}, Nil{}}, h, l), En.Run.pos(x2, ys0, Con{Fg.El.w{hi, x0}, Nil{}}, h, l), En.Run.cost(x, ys2), En.Run.cost(x, ys1), En.Run.cost(x, ys0),
+      R.one(En.Run.fx(x), En.Run.pos(x, ys2, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), En.Run.pos(x2, ys1, Con{Fg.El.u{x0}, Nil{}}, h, l), En.Run.cost(x, ys1), Equal.trans(R.Cfg, R.Cfg.step(En.Run.fx(x), En.Run.pos(x, ys2, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l)), Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), Ex.Wasm.grants(En.Run.oks(x)), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), En.Run.mem(x), En.Run.oks(x))), En.Run.pos(x2, ys1, Con{Fg.El.u{x0}, Nil{}}, h, l), Gw.far_grow(En.Run.fx(x), En.Run.env(x), En.Run.o(x), En.Run.gl(x), En.Run.pages(x), En.Run.mem(x), En.Run.oks(x), c, C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), En.Run.base(x), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), few, fc), eq)),
+      (%sg : R.Goes(En.Run.fx(x), En.Run.pos(x2, ys1, Con{Fg.El.u{x0}, Nil{}}, h, l), En.Run.pos(x2, ys0, Con{Fg.El.w{_, x0}, Nil{}}, h, l), En.Run.cost(x, ys1), En.Run.cost(x, ys0));
+       Pa.frag(En.Run.pl(x2), ys1, ys0, [Fg.Fr.as{C.As.op{C.Op.extend{True{}}}}], Con{Fg.El.u{x0}, Nil{}}, h, l, Con{Fg.El.w{Bool.pick(U32, H.sign(x0), 4294967295, 0), x0}, Nil{}}, h, l, En.Run.ready(x, rd), {==}, {==})
+       : R.Goes(En.Run.fx(x), En.Run.pos(x2, ys1, Con{Fg.El.u{x0}, Nil{}}, h, l), En.Run.pos(x2, ys0, Con{Fg.El.w{hi, x0}, Nil{}}, h, l), En.Run.cost(x, ys1), En.Run.cost(x, ys0)))))
+
+def grow.given(+x: En.Run, +w: Nt.Wd, +r: Nt.Res, +h: U32, +l: U32, +m2: Sa.Wds(), +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x0: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ms.Two.q(En.Run.mem(x))), +lv: En.Run.live(x),
+  eq: FarEq(x, h, l, ys, c, x0, mem2, oks2),
+  sg: {Bool.pick(U32, H.sign(x0), 4294967295, 0) == hi : U32}, ri: Re.Is(En.Run.n(x), w, hi, x0),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv2: En.Run.live(En.Run.with_grow(x, mem2, m2, oks2)),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), q0, En.Run.cost(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))})),
+  ih: @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv3: En.Run.live(En.Run.with_step(x, Nt.Wds.snoc(En.Run.ws(x), w), ls2, mem2, m2, oks2)) -> En.Run.code(En.Run.with_step(x, Nt.Wds.snoc(En.Run.ws(x), w), ls2, mem2, m2, oks2), r, h2, l2, ys)) -> En.Run.does(x, r, c0, q0):
+  Il.bind.at(r, En.Run.k(x), En.Run.fx(x), En.Run.o(x), En.Run.n(x), En.Run.z(x), En.Run.bs(x), En.Run.callers(x), En.Run.cs(x), En.Run.base(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem2, h, l, En.Run.ws(x), m2, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), oks2, En.Run.hp(x), c0, q0, ys, w, hi, x0, ri, lt, lv2, grow.step(x, h, l, c0, q0, ys, c, x0, hi, mem2, oks2, fc, few, lv, eq, sg, pre), ih)
+
+def grow.live(+x: En.Run, +c: Nat, +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), En.Run.max(x)) == True{} : Bool},
+  ar: Sa.Arrays(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), En.Run.max(x), En.Run.mem(x), En.Run.n(x)), +lv: En.Run.live(x), +oks2: List<&2, Bool>) ->
+  En.Run.live(En.Run.with_grow(x, Ms.Two{Ms.Two.b(En.Run.mem(x)), Nat.add(c, Ms.Two.q(En.Run.mem(x))), Ms.Two.f(En.Run.mem(x))}, Nt.Wds.set(En.Run.m(x), Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())))}), oks2)):
+  +mem = En.Run.mem(x)
+  +m = En.Run.m(x)
+  +mem2 = {Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)} : Ms.Two}
+  +fl = Nt.Mem.get(m, Nt.Flat.at())
+  +m2 = Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(fl), Nat.add(c, Nt.Flat.pages(fl))})
+  Li.make(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem2, m2, En.Run.gs(x), En.Run.pages(x), En.Run.max(x),
+    Li.locs(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
+    Li.regs(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
+    Fs.ghost(m, Ms.Two.b(mem), En.Run.n(x), Nt.Flat.ws(fl), Nat.add(c, Nt.Flat.pages(fl)), Li.mems(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)),
+    Fs.within.new(m, En.Run.pages(x), En.Run.max(x), mem, mem2, En.Run.n(x), Nt.Flat.ws(fl), Nat.add(c, Nt.Flat.pages(fl)), Li.in(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv), Fs.grown(fl, En.Run.max(x), mem, En.Run.n(x), c, e2, ar)),
+    K.p2.fst({Nat.is_le(En.Run.pages(x), En.Run.max(x)) == True{} : Bool}, {En.Run.max(x) == Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x))) : Nat}, Li.most(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)),
+    Li.fixed(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
+    Li.shape(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv))
+
+def grow.yes(+x: En.Run, +oks0: List<&2, Bool>, +rest: List<&2, Bool>, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(32n, c) == True{} : Bool},
+  +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), En.Run.max(x)) == True{} : Bool},
+  +few: A.Few(Ms.Two.q(En.Run.mem(x))), +ep: {Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())) == Ms.Two.q(En.Run.mem(x)) : Nat},
+  +ar: Sa.Arrays(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), En.Run.max(x), En.Run.mem(x), En.Run.n(x)),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x),
+  eq: FarEq(En.Run.with_grow(x, En.Run.mem(x), En.Run.m(x), oks0), h, l, ys, c, U32.from_nat(Ms.Two.q(En.Run.mem(x))), Ms.Two{Ms.Two.b(En.Run.mem(x)), Nat.add(c, Ms.Two.q(En.Run.mem(x))), Ms.Two.f(En.Run.mem(x))}, rest),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(En.Run.with_grow(x, En.Run.mem(x), En.Run.m(x), oks0), Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), q0, En.Run.cost(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))})),
+  ih: GrowCont(x, ys, f)) -> En.Run.does(x, f(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()))}, En.Run.state.mo(x, Nt.Wds.set(En.Run.m(x), Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())))}), rest)), c0, q0):
+  +mem = En.Run.mem(x)
+  +m = En.Run.m(x)
+  +fl = Nt.Mem.get(m, Nt.Flat.at())
+  +m2 = Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(fl), Nat.add(c, Nt.Flat.pages(fl))})
+  +mem2 = {Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)} : Ms.Two}
+  +x0 = {En.Run.with_grow(x, mem, m, oks0) : En.Run}
+  grow.given(x0, Nt.Wd.num{Nt.Flat.pages(fl)}, f(Nt.Wd.num{Nt.Flat.pages(fl)}, En.Run.state.mo(x, m2, rest)), h, l, m2, c0, q0, ys, c, U32.from_nat(Ms.Two.q(mem)), 0, mem2, rest, fc, few, lv, eq,
+    (%Equal.sym(Bool, H.sign(U32.from_nat(Ms.Two.q(mem))), False{}, Iw.pages.sign(Ms.Two.q(mem), few)) : {Bool.pick(U32, _, 4294967295, 0) == 0 : U32}; {==}),
+    (%Equal.sym(Nat, Nt.Flat.pages(fl), Ms.Two.q(mem), ep) : Re.Is(En.Run.n(x), Nt.Wd.num{_}, 0, U32.from_nat(Ms.Two.q(mem))); Iw.pages.word(Ms.Two.q(mem), few, En.Run.n(x))),
+    lt, grow.live(x0, c, e2, ar, lv, rest), pre, ih(Nt.Wd.num{Nt.Flat.pages(fl)}, m2, mem2, rest))
 
 # in: the pages are within the limit
-def grow.if(in: Bool, oks: List<&2, Bool>, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +hp: Em.Hp, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(32n, c) == True{} : Bool}, +e1: {Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))) == in : Bool}, +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(mem)), max) == in : Bool}, +few: A.Few(Ms.Two.q(mem)), +ep: {Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())) == Ms.Two.q(mem) : Nat}, +ar: Sa.Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z)), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+oks2: List<&2, Bool> -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(w, Nt.State{m2, gs, pages, max, oks2}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks2, ys)) ->
-  Do.Does(Nt.Res.made(Nt.State.flat.grow.if(in, c, Nt.Mem.get(m, Nt.Flat.at()), m, gs, pages, max, oks), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
+def grow.if(in: Bool, oks: List<&2, Bool>, +x: En.Run, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(32n, c) == True{} : Bool},
+  +e1: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))) == in : Bool},
+  +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), En.Run.max(x)) == in : Bool},
+  +few: A.Few(Ms.Two.q(En.Run.mem(x))), +ep: {Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())) == Ms.Two.q(En.Run.mem(x)) : Nat},
+  +ar: Sa.Arrays(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), En.Run.max(x), En.Run.mem(x), En.Run.n(x)),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(En.Run.with_grow(x, En.Run.mem(x), En.Run.m(x), oks), Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), q0, En.Run.cost(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))})),
+  ih: GrowCont(x, ys, f)) -> En.Run.does(x, Nt.Res.made(Nt.State.flat.grow.if(in, c, Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), En.Run.m(x), En.Run.gs(x), En.Run.pages(x), En.Run.max(x), oks), f), c0, q0):
   match in oks:
     case True{} Con{True{}, +rest}:
-      grow.given(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}, f(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}, Nt.State{Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), gs, pages, max, rest}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), gs, pages, max, Con{True{}, rest}, hp, c0, q0, ys, c, U32.from_nat(Ms.Two.q(mem)), 0, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, rest, fc, few, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), True{}, e1) : {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(Con{True{}, rest}), base, o, gl, c, pages, mem, Con{True{}, rest})) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(U32.from_nat(Ms.Two.q(mem))), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, rest)) : R.Cfg}; %K.drop.zero(Bool, rest) : {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(True{}, Ex.Wasm.grants(Con{True{}, rest}), base, o, gl, c, pages, mem, Con{True{}, rest})) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(U32.from_nat(Ms.Two.q(mem))), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, _)) : R.Cfg}; {==}), (%Equal.sym(Bool, H.sign(U32.from_nat(Ms.Two.q(mem))), False{}, Iw.pages.sign(Ms.Two.q(mem), few)) : {Bool.pick(U32, _, 4294967295, 0) == 0 : U32}; {==}), (%Equal.sym(Nat, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), Ms.Two.q(mem), ep) : Re.Is(n, Nt.Wd.num{_}, 0, U32.from_nat(Ms.Two.q(mem))); Iw.pages.word(Ms.Two.q(mem), few, n)), lt, Li.make(fx, n, hp, ws, ls, t, gl, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), gs, pages, max, Li.locs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.regs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Fs.ghost(m, Ms.Two.b(mem), n, Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), Li.mems(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Fs.within.new(m, pages, max, mem, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, n, Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Fs.grown(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, c, e2, ar)), K.p2.fst({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Li.fixed(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), pre, ih(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, rest))
+      +mem = En.Run.mem(x)
+      +mem2 = {Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)} : Ms.Two}
+      +ys1 = Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))
+      grow.yes(x, Con{True{}, rest}, rest, f, h, l, c0, q0, ys, c, fc, e2, few, ep, ar, lt, lv,
+        (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), True{}, e1) : {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(Con{True{}, rest}), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), mem, Con{True{}, rest})) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Con{S.I(U32.from_nat(Ms.Two.q(mem))), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem2, rest)) : R.Cfg}; %K.drop.zero(Bool, rest) : {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(True{}, Ex.Wasm.grants(Con{True{}, rest}), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), mem, Con{True{}, rest})) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Con{S.I(U32.from_nat(Ms.Two.q(mem))), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem2, _)) : R.Cfg}; {==}), pre, ih)
     case True{} Con{False{}, +rest}:
-      grow.given(Nt.Wd.none{}, f(Nt.Wd.none{}, Nt.State{m, gs, pages, max, rest}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, m, gs, pages, max, Con{False{}, rest}, hp, c0, q0, ys, c, 4294967295, 4294967295, mem, rest, fc, few, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), True{}, e1) : {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(Con{False{}, rest}), base, o, gl, c, pages, mem, Con{False{}, rest})) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(4294967295), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, rest)) : R.Cfg}; %K.drop.zero(Bool, rest) : {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(True{}, Ex.Wasm.grants(Con{False{}, rest}), base, o, gl, c, pages, mem, Con{False{}, rest})) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(4294967295), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, _)) : R.Cfg}; {==}), {==}, (({==}, Unit{}), ({==}, {==})), lt, lv, pre, ih(Nt.Wd.none{}, m, mem, rest))
+      +mem = En.Run.mem(x)
+      +m = En.Run.m(x)
+      +ys1 = Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))
+      +x0 = {En.Run.with_grow(x, mem, m, Con{False{}, rest}) : En.Run}
+      grow.given(x0, Nt.Wd.none{}, f(Nt.Wd.none{}, En.Run.state.mo(x, m, rest)), h, l, m, c0, q0, ys, c, 4294967295, 4294967295, mem, rest, fc, few, lv,
+        (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), True{}, e1) : {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(Con{False{}, rest}), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), mem, Con{False{}, rest})) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Con{S.I(4294967295), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem, rest)) : R.Cfg}; %K.drop.zero(Bool, rest) : {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(True{}, Ex.Wasm.grants(Con{False{}, rest}), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), mem, Con{False{}, rest})) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Con{S.I(4294967295), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem, _)) : R.Cfg}; {==}),
+        {==}, (({==}, Unit{}), ({==}, {==})), lt, lv, pre, ih(Nt.Wd.none{}, m, mem, rest))
     case True{} Nil{}:
-      grow.given(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}, f(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}, Nt.State{Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), gs, pages, max, Nil{}}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), gs, pages, max, Nil{}, hp, c0, q0, ys, c, U32.from_nat(Ms.Two.q(mem)), 0, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, Nil{}, fc, few, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), True{}, e1) : {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(Nil{}), base, o, gl, c, pages, mem, Nil{})) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(U32.from_nat(Ms.Two.q(mem))), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, Nil{})) : R.Cfg}; {==}), (%Equal.sym(Bool, H.sign(U32.from_nat(Ms.Two.q(mem))), False{}, Iw.pages.sign(Ms.Two.q(mem), few)) : {Bool.pick(U32, _, 4294967295, 0) == 0 : U32}; {==}), (%Equal.sym(Nat, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), Ms.Two.q(mem), ep) : Re.Is(n, Nt.Wd.num{_}, 0, U32.from_nat(Ms.Two.q(mem))); Iw.pages.word(Ms.Two.q(mem), few, n)), lt, Li.make(fx, n, hp, ws, ls, t, gl, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), gs, pages, max, Li.locs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.regs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Fs.ghost(m, Ms.Two.b(mem), n, Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), Li.mems(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Fs.within.new(m, pages, max, mem, Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, n, Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Fs.grown(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, c, e2, ar)), K.p2.fst({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Li.fixed(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), pre, ih(Nt.Wd.num{Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))}, Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())))}), Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)}, Nil{}))
+      +mem = En.Run.mem(x)
+      +mem2 = {Ms.Two{Ms.Two.b(mem), Nat.add(c, Ms.Two.q(mem)), Ms.Two.f(mem)} : Ms.Two}
+      +ys1 = Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))
+      grow.yes(x, Nil{}, Nil{}, f, h, l, c0, q0, ys, c, fc, e2, few, ep, ar, lt, lv,
+        (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), True{}, e1) : {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(Nil{}), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), mem, Nil{})) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Con{S.I(U32.from_nat(Ms.Two.q(mem))), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem2, Nil{})) : R.Cfg}; {==}), pre, ih)
     case False{} +oks0:
-      grow.given(Nt.Wd.none{}, f(Nt.Wd.none{}, Nt.State{m, gs, pages, max, oks0}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, m, gs, pages, max, oks0, hp, c0, q0, ys, c, 4294967295, 4294967295, mem, oks0, fc, few, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))), False{}, e1) : {Gw.Grown.at(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Fg.put(ls, t, Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(oks0), base, o, gl, c, pages, mem, oks0)) == S.At(S.Env{bs, 1n, callers, cs}, C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys)), n), Nil{}), Con{S.I(4294967295), base}, Fg.put(ls, t, Ps.Value(h, l)), Ms.St(o, gl, pages, mem, oks0)) : R.Cfg}; {==}), {==}, (({==}, Unit{}), ({==}, {==})), lt, lv, pre, ih(Nt.Wd.none{}, m, mem, oks0))
+      +mem = En.Run.mem(x)
+      +m = En.Run.m(x)
+      +ys1 = Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))
+      +x0 = {En.Run.with_grow(x, mem, m, oks0) : En.Run}
+      grow.given(x0, Nt.Wd.none{}, f(Nt.Wd.none{}, En.Run.state.mo(x, m, oks0)), h, l, m, c0, q0, ys, c, 4294967295, 4294967295, mem, oks0, fc, few, lv,
+        (%Equal.sym(Bool, Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), False{}, e1) : {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(_, Ex.Wasm.grants(oks0), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), mem, oks0)) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(ys1, En.Run.n(x)), Nil{}), Con{S.I(4294967295), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem, oks0)) : R.Cfg}; {==}),
+        {==}, (({==}, Unit{}), ({==}, {==})), lt, lv, pre, ih(Nt.Wd.none{}, m, mem, oks0))
 
-def grow.num(+c: Nat, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +hi: U32, +lo: U32, ri: Re.Is(n, Nt.Wd.num{c}, hi, lo), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), n, z)), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+oks2: List<&2, Bool> -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(w, Nt.State{m2, gs, pages, max, oks2}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks2, ys)) -> Do.Does(Nt.Res.made(Nt.State.flat.grow(Nt.State{m, gs, pages, max, oks}, c), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  (+ok, qx) = ri
-  (_, x2) = qx
-  +ar = {Fs.arrays(m, pages, max, mem, n, Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)) : Sa.Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n)}
-  +ep = {K.p2.fst({Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())) == Ms.Two.q(mem) : Nat}, K.P2({Nat.is_le(Ms.Two.q(mem), max) == True{} : Bool}, Sa.Cells(A.Pages.words(max), 0n, Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())), Ms.Two.f(mem), n)), ar) : {Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())) == Ms.Two.q(mem) : Nat}}
-  +fq = {Fs.few(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n, few(fx, pages, max, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), ar) : A.Few(Ms.Two.q(mem))}
-  grow.if(Nat.is_le(Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max), oks, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, hp, c0, q0, ys, c, Cm.num.fits(c, n, ok),
-    (%K.p2.snd({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)) : {Nat.is_le(Nat.add(c, Ms.Two.q(mem)), _) == Nat.is_le(Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max) : Bool}; %ep : {Nat.is_le(Nat.add(c, _), max) == Nat.is_le(Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max) : Bool}; {==} : {Nat.is_le(Nat.add(c, Ms.Two.q(mem)), Gw.Limit(Ex.Wasm.Fixed.pages(fx))) == Nat.is_le(Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max) : Bool}),
-    (%ep : {Nat.is_le(Nat.add(c, _), max) == Nat.is_le(Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max) : Bool}; {==} : {Nat.is_le(Nat.add(c, Ms.Two.q(mem)), max) == Nat.is_le(Nat.add(c, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max) : Bool}), fq, ep, ar, lt, lv,
-    R.trans(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), n, z), Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z), pre,
-      (%x2 : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{_}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), n, z), Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z));
-       Pa.frag(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hi, lo}, Nil{}}, h, l, Con{Fg.El.u{lo}, Nil{}}, h, l, Li.ready(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), {==}, {==})
-       : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), n, z), Mo.Cost(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}, n, z)))), ih)
+def grow.num(+x: En.Run, +c: Nat, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x), +hi: U32, +lo: U32, ri: Re.Is(En.Run.n(x), Nt.Wd.num{c}, hi, lo),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}))),
+  ih: GrowCont(x, ys, f)) -> En.Run.does(x, Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f), c0, q0):
+  (+ok, (_, x2)) = ri
+  +mem = En.Run.mem(x)
+  +m = En.Run.m(x)
+  +fl = Nt.Mem.get(m, Nt.Flat.at())
+  +ar = {Fs.arrays(m, En.Run.pages(x), En.Run.max(x), mem, En.Run.n(x), Li.in(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)) : Sa.Arrays(fl, En.Run.max(x), mem, En.Run.n(x))}
+  +ep = {K.p2.fst({Nt.Flat.pages(fl) == Ms.Two.q(mem) : Nat}, K.P2({Nat.is_le(Ms.Two.q(mem), En.Run.max(x)) == True{} : Bool}, Sa.Cells(A.Pages.words(En.Run.max(x)), 0n, Nt.Flat.ws(fl), Ms.Two.f(mem), En.Run.n(x))), ar) : {Nt.Flat.pages(fl) == Ms.Two.q(mem) : Nat}}
+  +fq = {Fs.few(fl, En.Run.max(x), mem, En.Run.n(x), few(En.Run.fx(x), En.Run.pages(x), En.Run.max(x), Li.most(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)), ar) : A.Few(Ms.Two.q(mem))}
+  +ys2 = {Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))} : Pc.Is()}
+  +ys3 = Em.Put.wrap(ys2)
+  grow.if(Nat.is_le(Nat.add(c, Nt.Flat.pages(fl)), En.Run.max(x)), En.Run.oks(x), x, f, h, l, c0, q0, ys, c, Cm.num.fits(c, En.Run.n(x), ok),
+    (%K.p2.snd({Nat.is_le(En.Run.pages(x), En.Run.max(x)) == True{} : Bool}, {En.Run.max(x) == Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x))) : Nat}, Li.most(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv)) : {Nat.is_le(Nat.add(c, Ms.Two.q(mem)), _) == Nat.is_le(Nat.add(c, Nt.Flat.pages(fl)), En.Run.max(x)) : Bool}; %ep : {Nat.is_le(Nat.add(c, _), En.Run.max(x)) == Nat.is_le(Nat.add(c, Nt.Flat.pages(fl)), En.Run.max(x)) : Bool}; {==}),
+    (%ep : {Nat.is_le(Nat.add(c, _), En.Run.max(x)) == Nat.is_le(Nat.add(c, Nt.Flat.pages(fl)), En.Run.max(x)) : Bool}; {==}), fq, ep, ar, lt, lv,
+    R.trans(En.Run.fx(x), c0, En.Run.pos(x, ys3, Con{Fg.El.w{hi, lo}, Nil{}}, h, l), En.Run.pos(x, ys2, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), q0, En.Run.cost(x, ys3), En.Run.cost(x, ys2), pre,
+      (%x2 : R.Goes(En.Run.fx(x), En.Run.pos(x, ys3, Con{Fg.El.w{hi, lo}, Nil{}}, h, l), En.Run.pos(x, ys2, Con{Fg.El.u{_}, Nil{}}, h, l), En.Run.cost(x, ys3), En.Run.cost(x, ys2));
+       Pa.frag(En.Run.pl(x), ys3, ys2, [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{hi, lo}, Nil{}}, h, l, Con{Fg.El.u{lo}, Nil{}}, h, l, En.Run.ready(x, lv), {==}, {==})
+       : R.Goes(En.Run.fx(x), En.Run.pos(x, ys3, Con{Fg.El.w{hi, lo}, Nil{}}, h, l), En.Run.pos(x, ys2, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), En.Run.cost(x, ys3), En.Run.cost(x, ys2)))), ih)
 
-def grow.word(a: Nt.Wd, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +hi: U32, +lo: U32, ri: Re.Is(n, a, hi, lo), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), n, z)), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+oks2: List<&2, Bool> -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(w, Nt.State{m2, gs, pages, max, oks2}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks2, ys)) -> Do.Does(Nt.Res.num(Some{a}, c => Nt.Res.made(Nt.State.flat.grow(Nt.State{m, gs, pages, max, oks}, c), f)), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  match a:
-    case Nt.Wd.ptr{_, _, _, _}:
-      Unit{}
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{_}:
-      Unit{}
-    case Nt.Wd.num{+c}:
-      grow.num(c, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, c0, q0, ys, lt, lv, hi, lo, ri, pre, ih)
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
+def grow.word(a: Nt.Wd, +x: En.Run, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x), +hi: U32, +lo: U32, ri: Re.Is(En.Run.n(x), a, hi, lo),
+  pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}))),
+  ih: GrowCont(x, ys, f)) -> En.Run.does(x, Nt.Res.num(Some{a}, c => Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f)), c0, q0):
+  Nv.wd.at.f(16n, Nt.Res, a, u => Nt.Res.num(Some{u}, c => Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f)), _ => Nt.Res.wrong{},
+    u => res => Re.Is(En.Run.n(x), u, hi, lo) -> En.Run.does(x, res, c0, q0),
+    _ => _ => Unit{}, {==},
+    c => ri0 => grow.num(x, c, f, h, l, c0, q0, ys, lt, lv, hi, lo, ri0, pre, ih))(ri)
 
-def grow.first(+w: Nt.Wd, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+oks2: List<&2, Bool> -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(w, Nt.State{m2, gs, pages, max, oks2}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks2, ys), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Nil{}, w)) -> En.Code(Nt.Res.num(Some{w}, c => Nt.Res.made(Nt.State.flat.grow(Nt.State{m, gs, pages, max, oks}, c), f)), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
-  (+hi, q1) = q
-  (+lo, q2) = q1
-  (ri, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  grow.word(w, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, ws, m, gs, pages, max, oks, hp, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), ys, lt, lv, hi, lo, ri, to, ih)
+def grow.first(+w: Nt.Wd, +x: En.Run, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +xs: Pc.Is(), +ys: Pc.Is(),
+  +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
+  +lv: En.Run.live(x), ih: GrowCont(x, ys, f),
+  q: Sr.Gets(En.Run.pl(x), xs, Nil{}, h, l, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}), Nil{}, w)) ->
+  En.Run.code(x, Nt.Res.num(Some{w}, c => Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f)), h, l, xs):
+  (+hi, (+lo, (ri, (+h2, (+l2, to))))) = q
+  grow.word(w, x, f, h2, l2, En.Run.pos(x, xs, Nil{}, h, l), En.Run.cost(x, xs), ys, lt, lv, hi, lo, ri, to, ih)
 
 # Ins.flat_grow. a: the word of its expression; f: what comes after it
 def grow(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, f: Nt.Wd -> Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +lt: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), gx: @+w: Nt.Wd -> @ew: {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(ws)), ys))}), Nil{}, w), ih: @+w: Nt.Wd -> @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+oks2: List<&2, Bool> -> @+ls2: Pc.Values() -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, Nt.Wds.snoc(ws, w), ls2, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(w, Nt.State{m2, gs, pages, max, oks2}), k, fx, o, n, z, bs, callers, cs, base, ls2, t, gl, mem2, h2, l2, pages, oks2, ys)) -> En.Code(Nt.Res.num(a, c => Nt.Res.made(Nt.State.flat.grow(Nt.State{m, gs, pages, max, oks}, c), f)), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
   match a:
     case Some{+w}:
-      grow.first(w, f, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, xs, ys, lt, lv, ih, gx(w, ea))
+      grow.first(w, En.Run{k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, ws, m, gs, pages, max, oks, hp}, f, h, l, xs, ys, lt, lv, ih, gx(w, ea))
     case None{}:
       Unit{}
+

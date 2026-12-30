@@ -7,6 +7,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Tv
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
@@ -17,6 +18,7 @@ import ../../Names/proof.bend as Np
 import ../../Levels/impl.bend as Lv
 import ../../Levels/proofs/all.bend as La
 import ../../Code/impl.bend as Cd0
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/sigs.bend as Sg
@@ -250,44 +252,66 @@ def fn.ref_ok.mono(f: Nt.Fn, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b
           K.lt.le.lt(u, b1, b2, K.and.r(Nt.Home.is_eq(Nt.Home.def{s, k}, own_h), Nat.is_lt(u, b1), hl), hle)),
         hr => hr)
 
+type FlMonoCtx is Data:
+  FlMonoCtx{sg: Nm.Trie<Nv.Sig>, oh: Nt.Home, b1: Nat, b2: Nat, hle: Le(b1, b2)}
+
+def fl.m.fn1(c: FlMonoCtx, f: Nt.Fn) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: FnRefOk(f, sg, oh, b1)
+
+def fl.m.fn2(c: FlMonoCtx, f: Nt.Fn) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: FnRefOk(f, sg, oh, b2)
+
+def fl.m.fn.mono(c: FlMonoCtx, +f: Nt.Fn, h: {fl.m.fn1(c, f) == True{} : Bool}) -> {fl.m.fn2(c, f) == True{} : Bool}:
+  match c h:
+    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fn.ref_ok.mono(f, sg, oh, b1, b2, hle, h0)
+
+def fl.m.val1(c: FlMonoCtx, v: Fl.Val) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: FlValRefOk(v, sg, oh, b1)
+
+def fl.m.val2(c: FlMonoCtx, v: Fl.Val) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: FlValRefOk(v, sg, oh, b2)
+
+def fl.m.val1.eq(+c: FlMonoCtx) ->
+  {Fv.val.def_f(Bool, fl.m.val1(c)) == Fv.val.cata_step(~FlMonoCtx, ~Bool,
+    ~(_ => _ => True{}), ~(_ => _ => x => y => x && y), ~(_ => _ => x => x),
+    ~(c0 => f => x => fl.m.fn1(c0, f) && x), ~(c0 => f => x => fl.m.fn1(c0, f) && x),
+    ~(_ => x => y => x && y), ~fl.m.val1, c) : Fl.Val -> Bool}:
+  match c:
+    case FlMonoCtx{_, _, _, _, _}: {==}
+
+def fl.m.val2.eq(+c: FlMonoCtx) ->
+  {Fv.val.def_f(Bool, fl.m.val2(c)) == Fv.val.cata_step(~FlMonoCtx, ~Bool,
+    ~(_ => _ => True{}), ~(_ => _ => x => y => x && y), ~(_ => _ => x => x),
+    ~(c0 => f => x => fl.m.fn2(c0, f) && x), ~(c0 => f => x => fl.m.fn2(c0, f) && x),
+    ~(_ => x => y => x && y), ~fl.m.val2, c) : Fl.Val -> Bool}:
+  match c:
+    case FlMonoCtx{_, _, _, _, _}: {==}
+
 def fl.val.ref_ok.mono(v: Fl.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlValRefOk(v, sg, own_h, b1) == True{} : Bool}) ->
   {FlValRefOk(v, sg, own_h, b2) == True{} : Bool}:
-  match v h:
-    case Fl.Val.fun{+f, +vs} +h0:
-      K.and.i(FnRefOk(f, sg, own_h, b2), FlValRefOk(vs, sg, own_h, b2),
-        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, K.and.l(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1), h0)),
-        fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle, K.and.r(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1), h0)))
-    case Fl.Val.exp{+f, +vs} +h0:
-      K.and.i(FnRefOk(f, sg, own_h, b2), FlValRefOk(vs, sg, own_h, b2),
-        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, K.and.l(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1), h0)),
-        fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle, K.and.r(FnRefOk(f, sg, own_h, b1), FlValRefOk(vs, sg, own_h, b1), h0)))
-    case Fl.Val.tup{_, +a, +b} +h0:
-      K.and.i(FlValRefOk(a, sg, own_h, b2), FlValRefOk(b, sg, own_h, b2),
-        fl.val.ref_ok.mono(a, sg, own_h, b1, b2, hle, K.and.l(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1), h0)),
-        fl.val.ref_ok.mono(b, sg, own_h, b1, b2, hle, K.and.r(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1), h0)))
-    case Fl.Val.ctor{_, +vs} h0:
-      fl.val.ref_ok.mono(vs, sg, own_h, b1, b2, hle, h0)
-    case Fl.Val.con{+a, +b} +h0:
-      K.and.i(FlValRefOk(a, sg, own_h, b2), FlValRefOk(b, sg, own_h, b2),
-        fl.val.ref_ok.mono(a, sg, own_h, b1, b2, hle, K.and.l(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1), h0)),
-        fl.val.ref_ok.mono(b, sg, own_h, b1, b2, hle, K.and.r(FlValRefOk(a, sg, own_h, b1), FlValRefOk(b, sg, own_h, b1), h0)))
-    case Fl.Val.lab{_} _:
-      {==}
-    case Fl.Val.rfl{} _:
-      {==}
-    case Fl.Val.opq{} _:
-      {==}
-    case Fl.Val.nil{} _:
-      {==}
-    case Fl.Val.odd{_} _:
-      {==}
-    case Fl.Val.nat{_} _:
-      {==}
-    case Fl.Val.u32{_} _:
-      {==}
-    case Fl.Val.word{_, _} _:
-      {==}
+  Fv.val.bool_imp(~FlMonoCtx,
+    ~(_ => _ => True{}), ~(_ => _ => True{}),
+    ~(_ => _ => x => y => x && y), ~(_ => _ => x => y => x && y),
+    ~(_ => _ => x => x), ~(_ => _ => x => x),
+    ~(c => f => x => fl.m.fn1(c, f) && x),
+    ~(c => f => x => fl.m.fn2(c, f) && x),
+    ~(c => f => x => fl.m.fn1(c, f) && x),
+    ~(c => f => x => fl.m.fn2(c, f) && x),
+    ~(_ => x => y => x && y), ~(_ => x => y => x && y),
+    ~fl.m.val1, ~fl.m.val2,
+    ~fl.m.val1.eq, ~fl.m.val2.eq,
+    ~(_ => _ => h0 => h0),
+    ~(_ => _ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and.map(x1, y1, x2, y2, h0, ix, iy)),
+    ~(_ => _ => _ => _ => ix => h0 => ix(h0)),
+    ~(+c => +f => +x1 => +x2 => ix => h0 => and.map(fl.m.fn1(c, f), x1, fl.m.fn2(c, f), x2, h0, h1 => fl.m.fn.mono(c, f, h1), ix)),
+    ~(+c => +f => +x1 => +x2 => ix => h0 => and.map(fl.m.fn1(c, f), x1, fl.m.fn2(c, f), x2, h0, h1 => fl.m.fn.mono(c, f, h1), ix)),
+    ~(_ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and.map(x1, y1, x2, y2, h0, ix, iy)),
+    v, FlMonoCtx{sg, own_h, b1, b2, hle}, h)
 
 def fl.atom.ref_ok.mono(a: Fl.Atom, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   hle: Le(b1, b2), h: {FlAtomRefOk(a, sg, own_h, b1) == True{} : Bool}) ->
@@ -313,98 +337,168 @@ def fl.op.ref_ok.mono(o: Fl.Op, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat,
   +hle: Le(b1, b2), h: {FlOpRefOk(o, sg, own_h, b1) == True{} : Bool}) ->
   {FlOpRefOk(o, sg, own_h, b2) == True{} : Bool}:
   match o h:
-    case Fl.Op.tup{_, +a, +b} +h0:
-      K.and.i(FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2),
-        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, K.and.l(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), h0)),
-        fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, K.and.r(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), h0)))
-    case Fl.Op.con{+a, +b} +h0:
-      K.and.i(FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2),
-        fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, K.and.l(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), h0)),
-        fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, K.and.r(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), h0)))
-    case Fl.Op.ctor{_, +as} h0:
-      fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h0)
-    case Fl.Op.fun{+f, +as} +h0:
-      K.and.i(FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2),
-        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, K.and.l(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), h0)),
-        fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, K.and.r(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), h0)))
-    case Fl.Op.exp{+f, +as} +h0:
-      K.and.i(FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2),
-        fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, K.and.l(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), h0)),
-        fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, K.and.r(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), h0)))
-    case Fl.Op.prim{_, _, _} hf:
-      hf
-    case Fl.Op.pick{_, _, _, _, _} hf:
-      hf
-    case Fl.Op.whole{_} hf:
-      hf
+    case Fl.Op.tup{_, +a, +b} h0: and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0, h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, h2))
+    case Fl.Op.con{+a, +b} h0: and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0, h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, h2))
+    case Fl.Op.ctor{_, +as} h0: fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h0)
+    case Fl.Op.fun{+f, +as} h0: and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0, h1 => fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h2))
+    case Fl.Op.exp{+f, +as} h0: and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0, h1 => fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h2))
+    case Fl.Op.prim{_, _, _} hf: hf
+    case Fl.Op.pick{_, _, _, _, _} hf: hf
+    case Fl.Op.whole{_} hf: hf
+
+def fl.k0.ok(k: Fv.Code.K0, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b: Nat) -> Bool:
+  match k:
+    case Fv.FK0.ret{a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK0.eval{a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK0.app{_, f, x}: FlAtomRefOk(f, sg, oh, b) && FlAtomRefOk(x, sg, oh, b)
+    case Fv.FK0.apply{_, f, p}: FlAtomRefOk(f, sg, oh, b) && FlAtomRefOk(p, sg, oh, b)
+    case Fv.FK0.jump{f, as}: FnRefOk(f, sg, oh, b) && FlAtomsRefOk(as, sg, oh, b)
+    case Fv.FK0.min{a, b0}: FlAtomRefOk(a, sg, oh, b) && FlAtomRefOk(b0, sg, oh, b)
+    case Fv.FK0.stuck{}: True{}
+
+def fl.k1.ok(k: Fv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b: Nat) -> Bool:
+  match k:
+    case Fv.FK1.op{o}: FlOpRefOk(o, sg, oh, b)
+    case Fv.FK1.push{f, as}: FnRefOk(f, sg, oh, b) && FlAtomsRefOk(as, sg, oh, b)
+    case Fv.FK1.open{a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK1.split{_, a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK1.unpair{a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK1.pair{_, a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK1.data{a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK1.rfl{a}: FlAtomRefOk(a, sg, oh, b)
+    case Fv.FK1.norm{a}: FlAtomRefOk(a, sg, oh, b)
+
+def fl.k2.ok(k: Fv.Code.K2, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b: Nat, x: Bool, y: Bool) -> Bool:
+  match k:
+    case Fv.FK2.mat{a, _}: FlAtomRefOk(a, sg, oh, b) && x && y
+    case Fv.FK2.more{a}: FlAtomRefOk(a, sg, oh, b) && x && y
+    case _: False{}
+
+def fl.k0.mono(k: Fv.Code.K0, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b1: Nat, +b2: Nat, +hle: Le(b1, b2), h: {fl.k0.ok(k, sg, oh, b1) == True{} : Bool}) -> {fl.k0.ok(k, sg, oh, b2) == True{} : Bool}:
+  match k h:
+    case Fv.FK0.ret{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK0.eval{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK0.app{_, +f, +x} h0: and.map(FlAtomRefOk(f, sg, oh, b1), FlAtomRefOk(x, sg, oh, b1), FlAtomRefOk(f, sg, oh, b2), FlAtomRefOk(x, sg, oh, b2), h0, h1 => fl.atom.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(x, sg, oh, b1, b2, hle, h2))
+    case Fv.FK0.apply{_, +f, +p} h0: and.map(FlAtomRefOk(f, sg, oh, b1), FlAtomRefOk(p, sg, oh, b1), FlAtomRefOk(f, sg, oh, b2), FlAtomRefOk(p, sg, oh, b2), h0, h1 => fl.atom.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(p, sg, oh, b1, b2, hle, h2))
+    case Fv.FK0.jump{+f, +as} h0: and.map(FnRefOk(f, sg, oh, b1), FlAtomsRefOk(as, sg, oh, b1), FnRefOk(f, sg, oh, b2), FlAtomsRefOk(as, sg, oh, b2), h0, h1 => fn.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, oh, b1, b2, hle, h2))
+    case Fv.FK0.min{+a, +b0} h0: and.map(FlAtomRefOk(a, sg, oh, b1), FlAtomRefOk(b0, sg, oh, b1), FlAtomRefOk(a, sg, oh, b2), FlAtomRefOk(b0, sg, oh, b2), h0, h1 => fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b0, sg, oh, b1, b2, hle, h2))
+    case Fv.FK0.stuck{} _: {==}
+
+def fl.k1.mono(k: Fv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b1: Nat, +b2: Nat, +hle: Le(b1, b2), h: {fl.k1.ok(k, sg, oh, b1) == True{} : Bool}) -> {fl.k1.ok(k, sg, oh, b2) == True{} : Bool}:
+  match k h:
+    case Fv.FK1.op{+o} h0: fl.op.ref_ok.mono(o, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.push{+f, +as} h0: and.map(FnRefOk(f, sg, oh, b1), FlAtomsRefOk(as, sg, oh, b1), FnRefOk(f, sg, oh, b2), FlAtomsRefOk(as, sg, oh, b2), h0, h1 => fn.ref_ok.mono(f, sg, oh, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, oh, b1, b2, hle, h2))
+    case Fv.FK1.open{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.split{_, +a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.unpair{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.pair{_, +a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.data{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.rfl{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+    case Fv.FK1.norm{+a} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+
+def fl.k2.mono(k: Fv.Code.K2, +sg: Nm.Trie<Nv.Sig>, +oh: Nt.Home, +b1: Nat, +b2: Nat, +hle: Le(b1, b2), +x1: Bool, +x2: Bool, +y1: Bool, +y2: Bool,
+  ix: {x1 == True{} : Bool} -> {x2 == True{} : Bool}, iy: {y1 == True{} : Bool} -> {y2 == True{} : Bool},
+  h: {fl.k2.ok(k, sg, oh, b1, x1, y1) == True{} : Bool}) -> {fl.k2.ok(k, sg, oh, b2, x2, y2) == True{} : Bool}:
+  match k h:
+    case Fv.FK2.mat{+a, _} h0: and3.map(FlAtomRefOk(a, sg, oh, b1), x1, y1, FlAtomRefOk(a, sg, oh, b2), x2, y2, h0, h1 => fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h1), ix, iy)
+    case Fv.FK2.more{+a} h0: and3.map(FlAtomRefOk(a, sg, oh, b1), x1, y1, FlAtomRefOk(a, sg, oh, b2), x2, y2, h0, h1 => fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h1), ix, iy)
+    case Fv.FK2.num{_, _} hf: hf
+    case Fv.FK2.test{_, _, _} hf: hf
+    case Fv.FK2.len{_} hf: hf
+    case Fv.FK2.at{_, _, _} hf: hf
+    case Fv.FK2.put{_, _, _, _} hf: hf
+
+def fl.m.k0a(c: FlMonoCtx, k: Fv.Code.K0) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: fl.k0.ok(k, sg, oh, b1)
+
+def fl.m.k0b(c: FlMonoCtx, k: Fv.Code.K0) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: fl.k0.ok(k, sg, oh, b2)
+
+def fl.m.k0.mono(+c: FlMonoCtx, +k: Fv.Code.K0, h: {fl.m.k0a(c, k) == True{} : Bool}) -> {fl.m.k0b(c, k) == True{} : Bool}:
+  match c h:
+    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.k0.mono(k, sg, oh, b1, b2, hle, h0)
+
+def fl.m.k1a(c: FlMonoCtx, k: Fv.Code.K1) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: fl.k1.ok(k, sg, oh, b1)
+
+def fl.m.k1b(c: FlMonoCtx, k: Fv.Code.K1) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: fl.k1.ok(k, sg, oh, b2)
+
+def fl.m.k1.mono(c: FlMonoCtx, +k: Fv.Code.K1, h: {fl.m.k1a(c, k) == True{} : Bool}) -> {fl.m.k1b(c, k) == True{} : Bool}:
+  match c h:
+    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.k1.mono(k, sg, oh, b1, b2, hle, h0)
+
+def fl.m.k2a(c: FlMonoCtx, k: Fv.Code.K2, x: Bool, y: Bool) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: fl.k2.ok(k, sg, oh, b1, x, y)
+
+def fl.m.k2b(c: FlMonoCtx, k: Fv.Code.K2, x: Bool, y: Bool) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: fl.k2.ok(k, sg, oh, b2, x, y)
+
+def fl.m.k2.mono(+c: FlMonoCtx, +k: Fv.Code.K2, +x1: Bool, +x2: Bool, +y1: Bool, +y2: Bool,
+  ix: {x1 == True{} : Bool} -> {x2 == True{} : Bool}, iy: {y1 == True{} : Bool} -> {y2 == True{} : Bool},
+  h: {fl.m.k2a(c, k, x1, y1) == True{} : Bool}) -> {fl.m.k2b(c, k, x2, y2) == True{} : Bool}:
+  match c h:
+    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.k2.mono(k, sg, oh, b1, b2, hle, x1, x2, y1, y2, ix, iy, h0)
+
+def fl.m.atom1(c: FlMonoCtx, a: Fl.Atom) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: FlAtomRefOk(a, sg, oh, b1)
+
+def fl.m.atom2(c: FlMonoCtx, a: Fl.Atom) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: FlAtomRefOk(a, sg, oh, b2)
+
+def fl.m.atom.mono(c: FlMonoCtx, +a: Fl.Atom, h: {fl.m.atom1(c, a) == True{} : Bool}) -> {fl.m.atom2(c, a) == True{} : Bool}:
+  match c h:
+    case FlMonoCtx{sg, oh, b1, b2, hle} h0: fl.atom.ref_ok.mono(a, sg, oh, b1, b2, hle, h0)
+
+def fl.m.code1(c: FlMonoCtx, cd: Fl.Code) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, b1, _, _}: FlCodeRefOk(cd, sg, oh, b1)
+
+def fl.m.code2(c: FlMonoCtx, cd: Fl.Code) -> Bool:
+  match c:
+    case FlMonoCtx{sg, oh, _, b2, _}: FlCodeRefOk(cd, sg, oh, b2)
+
+def fl.m.code1.eq(+c: FlMonoCtx) ->
+  {Fv.code.def_f(Bool, fl.m.code1(c)) == Fv.code.cata_step(~FlMonoCtx, ~Bool,
+    ~fl.m.k0a, ~(c0 => k => x => fl.m.k1a(c0, k) && x), ~fl.m.k2a,
+    ~(c0 => a => _ => _ => x => y => z => fl.m.atom1(c0, a) && x && y && z), ~fl.m.code1, c) : Fl.Code -> Bool}:
+  match c:
+    case FlMonoCtx{_, _, _, _, _}: {==}
+
+def fl.m.code2.eq(+c: FlMonoCtx) ->
+  {Fv.code.def_f(Bool, fl.m.code2(c)) == Fv.code.cata_step(~FlMonoCtx, ~Bool,
+    ~fl.m.k0b, ~(c0 => k => x => fl.m.k1b(c0, k) && x), ~fl.m.k2b,
+    ~(c0 => a => _ => _ => x => y => z => fl.m.atom2(c0, a) && x && y && z), ~fl.m.code2, c) : Fl.Code -> Bool}:
+  match c:
+    case FlMonoCtx{_, _, _, _, _}: {==}
 
 def fl.code.ref_ok.mono(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlCodeRefOk(c, sg, own_h, b1) == True{} : Bool}) ->
   {FlCodeRefOk(c, sg, own_h, b2) == True{} : Bool}:
-  match c h:
-    case Fl.Code.op{+o, +d} h0:
-      and.map(FlOpRefOk(o, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlOpRefOk(o, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.op.ref_ok.mono(o, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.push{+f, +as, +d} h0:
-      and3.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1),
-        FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h2), h3 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h3))
-    case Fl.Code.open{+a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.more{+a, +ch, +cm} h0:
-      and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
-        FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(ch, sg, own_h, b1, b2, hle, h2), h3 => fl.code.ref_ok.mono(cm, sg, own_h, b1, b2, hle, h3))
-    case Fl.Code.split{_, +a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.unpair{+a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.pair{_, +a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.data{+a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.rfl{+a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.mat{+a, _, +ch, +cm} h0:
-      and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
-        FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(ch, sg, own_h, b1, b2, hle, h2), h3 => fl.code.ref_ok.mono(cm, sg, own_h, b1, b2, hle, h3))
-    case Fl.Code.norm{+a, +d} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(d, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(d, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(d, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.arm{+a, _, _, +ch, +co, +cm} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1) && FlCodeRefOk(ch, sg, own_h, b1) && FlCodeRefOk(co, sg, own_h, b1), FlCodeRefOk(cm, sg, own_h, b1),
-        FlAtomRefOk(a, sg, own_h, b2) && FlCodeRefOk(ch, sg, own_h, b2) && FlCodeRefOk(co, sg, own_h, b2), FlCodeRefOk(cm, sg, own_h, b2), h0,
-        h123 => and3.map(FlAtomRefOk(a, sg, own_h, b1), FlCodeRefOk(ch, sg, own_h, b1), FlCodeRefOk(co, sg, own_h, b1),
-          FlAtomRefOk(a, sg, own_h, b2), FlCodeRefOk(ch, sg, own_h, b2), FlCodeRefOk(co, sg, own_h, b2), h123,
-          h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.code.ref_ok.mono(ch, sg, own_h, b1, b2, hle, h2), h3 => fl.code.ref_ok.mono(co, sg, own_h, b1, b2, hle, h3)),
-        h4 => fl.code.ref_ok.mono(cm, sg, own_h, b1, b2, hle, h4))
-    case Fl.Code.num{_, _, _, _} hf: hf
-    case Fl.Code.test{_, _, _, _, _} hf: hf
-    case Fl.Code.len{_, _, _} hf: hf
-    case Fl.Code.at{_, _, _, _, _} hf: hf
-    case Fl.Code.put{_, _, _, _, _, _} hf: hf
-    case Fl.Code.ret{+a} h0: fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h0)
-    case Fl.Code.eval{+a} h0: fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h0)
-    case Fl.Code.app{_, +f, +x} h0:
-      and.map(FlAtomRefOk(f, sg, own_h, b1), FlAtomRefOk(x, sg, own_h, b1), FlAtomRefOk(f, sg, own_h, b2), FlAtomRefOk(x, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(x, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.apply{_, +f, +p} h0:
-      and.map(FlAtomRefOk(f, sg, own_h, b1), FlAtomRefOk(p, sg, own_h, b1), FlAtomRefOk(f, sg, own_h, b2), FlAtomRefOk(p, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(p, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.jump{+f, +as} h0:
-      and.map(FnRefOk(f, sg, own_h, b1), FlAtomsRefOk(as, sg, own_h, b1), FnRefOk(f, sg, own_h, b2), FlAtomsRefOk(as, sg, own_h, b2), h0,
-        h1 => fn.ref_ok.mono(f, sg, own_h, b1, b2, hle, h1), h2 => fl.atoms.ref_ok.mono(as, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.min{+a, +b} h0:
-      and.map(FlAtomRefOk(a, sg, own_h, b1), FlAtomRefOk(b, sg, own_h, b1), FlAtomRefOk(a, sg, own_h, b2), FlAtomRefOk(b, sg, own_h, b2), h0,
-        h1 => fl.atom.ref_ok.mono(a, sg, own_h, b1, b2, hle, h1), h2 => fl.atom.ref_ok.mono(b, sg, own_h, b1, b2, hle, h2))
-    case Fl.Code.stuck{} _: {==}
+  Fv.code.bool_imp(~FlMonoCtx,
+    ~fl.m.k0a, ~fl.m.k0b,
+    ~(c0 => k => x => fl.m.k1a(c0, k) && x),
+    ~(c0 => k => x => fl.m.k1b(c0, k) && x),
+    ~fl.m.k2a, ~fl.m.k2b,
+    ~(c0 => a => _ => _ => x => y => z => fl.m.atom1(c0, a) && x && y && z),
+    ~(c0 => a => _ => _ => x => y => z => fl.m.atom2(c0, a) && x && y && z),
+    ~fl.m.code1, ~fl.m.code2,
+    ~fl.m.code1.eq, ~fl.m.code2.eq,
+    ~fl.m.k0.mono,
+    ~(+c0 => +k => +x1 => +x2 => ix => h0 => and.map(fl.m.k1a(c0, k), x1, fl.m.k1b(c0, k), x2, h0, h1 => fl.m.k1.mono(c0, k, h1), ix)),
+    ~fl.m.k2.mono,
+    ~(+c0 => +a => _ => _ => +x1 => +x2 => +y1 => +y2 => +z1 => +z2 => ix => iy => iz => h0 =>
+      and.map(fl.m.atom1(c0, a) && x1 && y1, z1, fl.m.atom2(c0, a) && x2 && y2, z2, h0,
+        h123 => and3.map(fl.m.atom1(c0, a), x1, y1, fl.m.atom2(c0, a), x2, y2, h123, h1 => fl.m.atom.mono(c0, a, h1), ix, iy), iz)),
+    c, FlMonoCtx{sg, own_h, b1, b2, hle}, h)
 
 def fl.blocks.ref_ok.mono(bs: List<&2, Fl.Block>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +b1: Nat, +b2: Nat,
   +hle: Le(b1, b2), h: {FlBlocksRefOk(bs, sg, own_h, b1) == True{} : Bool}) ->
@@ -517,55 +611,135 @@ def Cd0RefOk(c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n
     case Cd0.Code.stuck{}:
       True{}
 
+def cd0.k0.ok(k: Cv.Code.K0, +sg: Nm.Trie<Nv.Sig>) -> Bool:
+  match k:
+    case Cv.CK0.ret{a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK0.lit{_}: True{}
+    case Cv.CK0.eval{a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK0.app{_, f, x}: Cd0AtomRefOk(f, sg) && Cd0AtomRefOk(x, sg)
+    case Cv.CK0.apply{_, f, p}: Cd0AtomRefOk(f, sg) && Cd0AtomRefOk(p, sg)
+    case Cv.CK0.call{j, as}: Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, j, sg)) && Cd0AtomsRefOk(as, sg)
+    case Cv.CK0.jump{j}: Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, j, sg))
+    case Cv.CK0.min{a, b}: Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg)
+    case Cv.CK0.stuck{}: True{}
+
+def cd0.k1.ok(k: Cv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>) -> Bool:
+  match k:
+    case Cv.CK1.tup{_, a, b}: Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg)
+    case Cv.CK1.con{a, b}: Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg)
+    case Cv.CK1.pap{j, _, a}: PapOk(pap, j) && Cd0AtomRefOk(a, sg)
+    case Cv.CK1.open{a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK1.split{_, a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK1.unpair{a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK1.data{a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK1.rfl{a}: Cd0AtomRefOk(a, sg)
+    case Cv.CK1.cut{as}: Cd0AtomsRefOk(as, sg)
+
+def cd0.k2.ok(k: Cv.Code.K2, +sg: Nm.Trie<Nv.Sig>) -> Bool:
+  match k:
+    case Cv.CK2.mat{a, _}: Cd0AtomRefOk(a, sg)
+    case Cv.CK2.case{a, _, _}: Cd0AtomRefOk(a, sg)
+    case Cv.CK2.more{a}: Cd0AtomRefOk(a, sg)
+
+def cd0.blk.ok(k: Cv.Code.Blk, +sg: Nm.Trie<Nv.Sig>) -> Bool:
+  match k:
+    case Cv.CBlk.push{as}: Cd0AtomsRefOk(as, sg)
+    case Cv.CBlk.clo{_, as}: Cd0AtomsRefOk(as, sg)
+    case Cv.CBlk.exp{as}: Cd0AtomsRefOk(as, sg)
+
+def cd0.k1.weaken(k: Cv.Code.K1, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>, h: {cd0.k1.ok(k, sg, None{}) == True{} : Bool}) -> {cd0.k1.ok(k, sg, pap) == True{} : Bool}:
+  match k h:
+    case Cv.CK1.pap{+j, _, +a} hf: K.ff({(PapOk(pap, j) && Cd0AtomRefOk(a, sg)) == True{} : Bool}, hf)
+    case Cv.CK1.tup{_, _, _} h0: h0
+    case Cv.CK1.con{_, _} h0: h0
+    case Cv.CK1.open{_} h0: h0
+    case Cv.CK1.split{_, _} h0: h0
+    case Cv.CK1.unpair{_} h0: h0
+    case Cv.CK1.data{_} h0: h0
+    case Cv.CK1.rfl{_} h0: h0
+    case Cv.CK1.cut{_} h0: h0
+
+type Cd0Ctx is Data:
+  Cd0Ctx{sg: Nm.Trie<Nv.Sig>, pap: Maybe<&2, List<&2, Word(8n)>>}
+
+def cd0.c.k0(c: Cd0Ctx, k: Cv.Code.K0) -> Bool:
+  match c:
+    case Cd0Ctx{sg, _}: cd0.k0.ok(k, sg)
+
+def cd0.c.k1(c: Cd0Ctx, k: Cv.Code.K1) -> Bool:
+  match c:
+    case Cd0Ctx{sg, pap}: cd0.k1.ok(k, sg, pap)
+
+def cd0.c.k1.none(c: Cd0Ctx, k: Cv.Code.K1) -> Bool:
+  match c:
+    case Cd0Ctx{sg, _}: cd0.k1.ok(k, sg, None{})
+
+def cd0.c.k1.weaken(c: Cd0Ctx, +k: Cv.Code.K1, h: {cd0.c.k1.none(c, k) == True{} : Bool}) -> {cd0.c.k1(c, k) == True{} : Bool}:
+  match c h:
+    case Cd0Ctx{sg, pap} h0: cd0.k1.weaken(k, sg, pap, h0)
+
+def cd0.c.k2(c: Cd0Ctx, k: Cv.Code.K2) -> Bool:
+  match c:
+    case Cd0Ctx{sg, _}: cd0.k2.ok(k, sg)
+
+def cd0.c.blk(c: Cd0Ctx, k: Cv.Code.Blk) -> Bool:
+  match c:
+    case Cd0Ctx{sg, _}: cd0.blk.ok(k, sg)
+
+def cd0.c.ok(c: Cd0Ctx, u: Cd0.Code) -> Bool:
+  match c:
+    case Cd0Ctx{sg, pap}: Cd0RefOk(u, sg, pap)
+
+def cd0.c.ok.whole(c: Cd0Ctx, u: Cd0.Code) -> Bool:
+  match c:
+    case Cd0Ctx{sg, pap}: Cd0RefOk(Cd0.Code.whole(u), sg, pap)
+
+def cd0.c.ok.none(c: Cd0Ctx, u: Cd0.Code) -> Bool:
+  match c:
+    case Cd0Ctx{sg, _}: Cd0RefOk(u, sg, None{})
+
+def cd0.c.ok.eq(+c: Cd0Ctx) ->
+  {Cv.code.def_f(Bool, cd0.c.ok(c)) == Cv.code.cata_step(~Cd0Ctx, ~Bool,
+    ~cd0.c.k0, ~(c0 => k => x => cd0.c.k1(c0, k) && x),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y), ~cd0.c.ok, c) : Cd0.Code -> Bool}:
+  match c:
+    case Cd0Ctx{_, _}: {==}
+
+def cd0.c.ok.whole.eq(+c: Cd0Ctx) ->
+  {Cv.code.def_f(Bool, cd0.c.ok.whole(c)) == Cv.code.cata_step(~Cd0Ctx, ~Bool,
+    ~cd0.c.k0, ~(c0 => k => x => cd0.c.k1(c0, k) && x),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y), ~cd0.c.ok.whole, c) : Cd0.Code -> Bool}:
+  match c:
+    case Cd0Ctx{_, _}: {==}
+
+def cd0.c.ok.none.eq(+c: Cd0Ctx) ->
+  {Cv.code.def_f(Bool, cd0.c.ok.none(c)) == Cv.code.cata_step(~Cd0Ctx, ~Bool,
+    ~cd0.c.k0, ~(c0 => k => x => cd0.c.k1.none(c0, k) && x),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y), ~cd0.c.ok.none, c) : Cd0.Code -> Bool}:
+  match c:
+    case Cd0Ctx{_, _}: {==}
+
 def cd0.ref_ok.whole(c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
   h: {Cd0RefOk(c, sg, pap) == True{} : Bool}) ->
   {Cd0RefOk(Cd0.Code.whole(c), sg, pap) == True{} : Bool}:
-  match c h:
-    case Cd0.Code.ret{_} h0: h0
-    case Cd0.Code.lit{_} _: {==}
-    case Cd0.Code.eval{_} h0: h0
-    case Cd0.Code.app{_, _, _} h0: h0
-    case Cd0.Code.apply{_, _, _} h0: h0
-    case Cd0.Code.call{_, _} h0: h0
-    case Cd0.Code.jump{_} h0: h0
-    case Cd0.Code.push{+f, +as, +d} h0:
-      and3.map.lr(Cd0RefOk(f, sg, pap), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(f), sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
-        h1 => cd0.ref_ok.whole(f, sg, pap, h1), h2 => cd0.ref_ok.whole(d, sg, pap, h2))
-    case Cd0.Code.tup{_, +a, +b, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.con{+a, +b, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.clo{_, +f, +as, +d} h0:
-      and3.map.lr(Cd0RefOk(f, sg, pap), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(f), sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
-        h1 => cd0.ref_ok.whole(f, sg, pap, h1), h2 => cd0.ref_ok.whole(d, sg, pap, h2))
-    case Cd0.Code.exp{+f, +as, +d} h0:
-      and3.map.lr(Cd0RefOk(f, sg, pap), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(f), sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0,
-        h1 => cd0.ref_ok.whole(f, sg, pap, h1), h2 => cd0.ref_ok.whole(d, sg, pap, h2))
-    case Cd0.Code.pap{+k, _, +a, +d} h0:
-      and.map.r(PapOk(pap, k) && Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.more{+a, +ch, +cm} h0:
-      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), Cd0RefOk(Cd0.Code.whole(ch), sg, pap), Cd0RefOk(Cd0.Code.whole(cm), sg, pap), h0,
-        h1 => cd0.ref_ok.whole(ch, sg, pap, h1), h2 => cd0.ref_ok.whole(cm, sg, pap, h2))
-    case Cd0.Code.open{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.split{_, +a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.unpair{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.data{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.mat{+a, _, +ch, +cm} h0:
-      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), Cd0RefOk(Cd0.Code.whole(ch), sg, pap), Cd0RefOk(Cd0.Code.whole(cm), sg, pap), h0,
-        h1 => cd0.ref_ok.whole(ch, sg, pap, h1), h2 => cd0.ref_ok.whole(cm, sg, pap, h2))
-    case Cd0.Code.case{+a, _, _, +ch, +cm} h0:
-      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), Cd0RefOk(Cd0.Code.whole(ch), sg, pap), Cd0RefOk(Cd0.Code.whole(cm), sg, pap), h0,
-        h1 => cd0.ref_ok.whole(ch, sg, pap, h1), h2 => cd0.ref_ok.whole(cm, sg, pap, h2))
-    case Cd0.Code.rfl{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.min{_, _} h0: h0
-    case Cd0.Code.cut{+as, +d} h0:
-      and.map.r(Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, pap), Cd0RefOk(Cd0.Code.whole(d), sg, pap), h0, h1 => cd0.ref_ok.whole(d, sg, pap, h1))
-    case Cd0.Code.stuck{} _: {==}
+  Cv.code.bool_imp(~Cd0Ctx,
+    ~cd0.c.k0, ~cd0.c.k0,
+    ~(c0 => k => x => cd0.c.k1(c0, k) && x),
+    ~(c0 => k => x => cd0.c.k1(c0, k) && x),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
+    ~cd0.c.ok, ~cd0.c.ok.whole,
+    ~cd0.c.ok.eq, ~cd0.c.ok.whole.eq,
+    ~(_ => _ => h0 => h0),
+    ~(+c0 => +k => +x1 => +x2 => ix => h0 => and.map.r(cd0.c.k1(c0, k), x1, x2, h0, ix)),
+    ~(+c0 => +k => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.r(cd0.c.k2(c0, k), x1, y1, x2, y2, h0, ix, iy)),
+    ~(+c0 => +k => _ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.lr(x1, cd0.c.blk(c0, k), y1, x2, y2, h0, ix, iy)),
+    c, Cd0Ctx{sg, pap}, h)
 
 def cd0.ref_ok.with(fd: Bool, +c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
   h: {Cd0RefOk(c, sg, pap) == True{} : Bool}) ->
@@ -577,52 +751,21 @@ def cd0.ref_ok.with(fd: Bool, +c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2
 def cd0.ref_ok.weaken(c: Cd0.Code, +sg: Nm.Trie<Nv.Sig>, +pap: Maybe<&2, List<&2, Word(8n)>>,
   h: {Cd0RefOk(c, sg, None{}) == True{} : Bool}) ->
   {Cd0RefOk(c, sg, pap) == True{} : Bool}:
-  match c h:
-    case Cd0.Code.ret{_} h0: h0
-    case Cd0.Code.lit{_} _: {==}
-    case Cd0.Code.eval{_} h0: h0
-    case Cd0.Code.app{_, _, _} h0: h0
-    case Cd0.Code.apply{_, _, _} h0: h0
-    case Cd0.Code.call{_, _} h0: h0
-    case Cd0.Code.jump{_} h0: h0
-    case Cd0.Code.push{+f, +as, +d} h0:
-      and3.map.lr(Cd0RefOk(f, sg, None{}), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(f, sg, pap), Cd0RefOk(d, sg, pap), h0,
-        h1 => cd0.ref_ok.weaken(f, sg, pap, h1), h2 => cd0.ref_ok.weaken(d, sg, pap, h2))
-    case Cd0.Code.tup{_, +a, +b, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.con{+a, +b, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg) && Cd0AtomRefOk(b, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.clo{_, +f, +as, +d} h0:
-      and3.map.lr(Cd0RefOk(f, sg, None{}), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(f, sg, pap), Cd0RefOk(d, sg, pap), h0,
-        h1 => cd0.ref_ok.weaken(f, sg, pap, h1), h2 => cd0.ref_ok.weaken(d, sg, pap, h2))
-    case Cd0.Code.exp{+f, +as, +d} h0:
-      and3.map.lr(Cd0RefOk(f, sg, None{}), Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(f, sg, pap), Cd0RefOk(d, sg, pap), h0,
-        h1 => cd0.ref_ok.weaken(f, sg, pap, h1), h2 => cd0.ref_ok.weaken(d, sg, pap, h2))
-    case Cd0.Code.pap{+k, +d0, +a, +d} hf:
-      K.ff({Cd0RefOk(Cd0.Code.pap{k, d0, a, d}, sg, pap) == True{} : Bool}, hf)
-    case Cd0.Code.more{+a, +ch, +cm} h0:
-      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, None{}), Cd0RefOk(cm, sg, None{}), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), h0,
-        h1 => cd0.ref_ok.weaken(ch, sg, pap, h1), h2 => cd0.ref_ok.weaken(cm, sg, pap, h2))
-    case Cd0.Code.open{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.split{_, +a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.unpair{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.data{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.mat{+a, _, +ch, +cm} h0:
-      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, None{}), Cd0RefOk(cm, sg, None{}), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), h0,
-        h1 => cd0.ref_ok.weaken(ch, sg, pap, h1), h2 => cd0.ref_ok.weaken(cm, sg, pap, h2))
-    case Cd0.Code.case{+a, _, _, +ch, +cm} h0:
-      and3.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(ch, sg, None{}), Cd0RefOk(cm, sg, None{}), Cd0RefOk(ch, sg, pap), Cd0RefOk(cm, sg, pap), h0,
-        h1 => cd0.ref_ok.weaken(ch, sg, pap, h1), h2 => cd0.ref_ok.weaken(cm, sg, pap, h2))
-    case Cd0.Code.rfl{+a, +d} h0:
-      and.map.r(Cd0AtomRefOk(a, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.min{_, _} h0: h0
-    case Cd0.Code.cut{+as, +d} h0:
-      and.map.r(Cd0AtomsRefOk(as, sg), Cd0RefOk(d, sg, None{}), Cd0RefOk(d, sg, pap), h0, h1 => cd0.ref_ok.weaken(d, sg, pap, h1))
-    case Cd0.Code.stuck{} _: {==}
+  Cv.code.bool_imp(~Cd0Ctx,
+    ~cd0.c.k0, ~cd0.c.k0,
+    ~(c0 => k => x => cd0.c.k1.none(c0, k) && x),
+    ~(c0 => k => x => cd0.c.k1(c0, k) && x),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => x => y => cd0.c.k2(c0, k) && x && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
+    ~(c0 => k => _ => x => y => x && cd0.c.blk(c0, k) && y),
+    ~cd0.c.ok.none, ~cd0.c.ok,
+    ~cd0.c.ok.none.eq, ~cd0.c.ok.eq,
+    ~(_ => _ => h0 => h0),
+    ~(+c0 => +k => +x1 => +x2 => ix => h0 => and.map(cd0.c.k1.none(c0, k), x1, cd0.c.k1(c0, k), x2, h0, h1 => cd0.c.k1.weaken(c0, k, h1), ix)),
+    ~(+c0 => +k => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.r(cd0.c.k2(c0, k), x1, y1, x2, y2, h0, ix, iy)),
+    ~(+c0 => +k => _ => +x1 => +x2 => +y1 => +y2 => ix => iy => h0 => and3.map.lr(x1, cd0.c.blk(c0, k), y1, x2, y2, h0, ix, iy)),
+    c, Cd0Ctx{sg, pap}, h)
 
 def OpRefOk(o: Nv.Op, +sg: Nm.Trie<Nv.Sig>) -> Bool:
   match o:
@@ -1734,57 +1877,18 @@ def MaybeValRefOk(m: Maybe<&2, Fl.Val>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +
 
 def val.flat.ref_ok(v: Fl.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat) ->
   MaybeValRefOk(Fc.Val.flat(v), sg, own_h, u):
-  match v:
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.ctor{_, Fl.Val.nil{}}:
-      {==}
-    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.opq{}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
-      Unit{}
-    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
-      Unit{}
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
+  Fv.val.at.f(6n, Maybe<&2, Fl.Val>, v, Fc.Val.flat, Fv.val.mask_f(6n, Maybe<&2, Fl.Val>, Fc.Val.flat, _ => None{}),
+    _ => m => MaybeValRefOk(m, sg, own_h, u),
+    +u0 => Fv.val.at.f(4n, Maybe<&2, Fl.Val>, u0, Fv.val.mask_f(6n, Maybe<&2, Fl.Val>, Fc.Val.flat, _ => None{}),
+      Fv.val.mask_f(4n, Maybe<&2, Fl.Val>, Fv.val.mask_f(6n, Maybe<&2, Fl.Val>, Fc.Val.flat, _ => None{}), _ => None{}),
+      _ => m => MaybeValRefOk(m, sg, own_h, u),
+      +u1 => Fv.val.at.f2(5n, 7n, Maybe<&2, Fl.Val>, u1,
+        Fv.val.mask_f(4n, Maybe<&2, Fl.Val>, Fv.val.mask_f(6n, Maybe<&2, Fl.Val>, Fc.Val.flat, _ => None{}), _ => None{}),
+        _ => None{}, _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==}, +_ => {==}, +_ => +_ => {==}),
+      {==},
+      +k => +vs => Fv.val.at.f(11n, Maybe<&2, Fl.Val>, vs, w => Fc.Val.flat(Fl.Val.ctor{k, w}), _ => None{},
+        _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==}, {==})),
+    {==}, +_ => {==})
 
 def bind.val.flat.ref_ok(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat) ->
   MaybeValRefOk(Maybe.bind(&2, Fl.Val, Fl.Val, m, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), sg, own_h, u):
@@ -1794,101 +1898,40 @@ def bind.val.flat.ref_ok(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +sg: Nm.T
     case Some{+vs}:
       val.flat.ref_ok(Fl.Val.pack(k, vs), sg, own_h, u)
 
+def lit.const.false.tup(q: Bk.Quan, a: Cd0.Val, +b: Cd0.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat) ->
+  MaybeValRefOk(Fc.Lit.const(Cd0.Val.tup{q, a, b}, False{}), sg, own_h, u):
+  match q:
+    case Bk.Quan.Q0{}: Unit{}
+    case Bk.Quan.Q2{}: Unit{}
+    case Bk.Quan.Q1{}:
+      Cv.val.at.f(0n, Maybe<&2, Fl.Val>, a, x => Fc.Lit.const(Cd0.Val.tup{Bk.Quan.Q1{}, x, b}, False{}), _ => None{},
+        _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==},
+        +k => bind.val.flat.ref_ok(Fc.Lit.const(b, True{}), k, sg, own_h, u))
+
 def lit.const.false.ref_ok(v: Cd0.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat) ->
   MaybeValRefOk(Fc.Lit.const(v, False{}), sg, own_h, u):
-  match v:
-    case Cd0.Val.lab{_}:
-      {==}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.lab{+k}, +b}:
-      bind.val.flat.ref_ok(Fc.Lit.const(b, True{}), k, sg, own_h, u)
-    case Cd0.Val.tup{Bk.Quan.Q0{}, _, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q2{}, _, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.rfl{}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.opq{}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.tup{_, _, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.fun{_, _, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.exp{_, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.pap{_, _, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.nil{}, _}:
-      Unit{}
-    case Cd0.Val.tup{Bk.Quan.Q1{}, Cd0.Val.con{_, _}, _}:
-      Unit{}
-    case Cd0.Val.rfl{}:
-      Unit{}
-    case Cd0.Val.opq{}:
-      Unit{}
-    case Cd0.Val.fun{_, _, _}:
-      Unit{}
-    case Cd0.Val.exp{_, _}:
-      Unit{}
-    case Cd0.Val.pap{_, _, _}:
-      Unit{}
-    case Cd0.Val.nil{}:
-      Unit{}
-    case Cd0.Val.con{_, _}:
-      Unit{}
+  Cv.val.at.f2(0n, 3n, Maybe<&2, Fl.Val>, v, x => Fc.Lit.const(x, False{}), _ => None{},
+    _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==},
+    +_ => {==},
+    +q => +a => +b => lit.const.false.tup(q, a, b, sg, own_h, u))
 
 def lit.number.if.ref_ok(s: Nt.Special, +v: Cd0.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat) ->
   MaybeValRefOk(Fc.Lit.number.if(s, z => Fc.Lit.const(v, False{})), sg, own_h, u):
   match s:
-    case Nt.Special.none{}:
-      Unit{}
-    case Nt.Special.zero{}:
-      lit.const.false.ref_ok(v, sg, own_h, u)
-    case Nt.Special.succ{}:
-      lit.const.false.ref_ok(v, sg, own_h, u)
-    case Nt.Special.wnil{}:
-      lit.const.false.ref_ok(v, sg, own_h, u)
-    case Nt.Special.wcon{}:
-      lit.const.false.ref_ok(v, sg, own_h, u)
-    case Nt.Special.u32{}:
-      lit.const.false.ref_ok(v, sg, own_h, u)
+    case Nt.Special.none{}: Unit{}
+    case Nt.Special.zero{}: lit.const.false.ref_ok(v, sg, own_h, u)
+    case Nt.Special.succ{}: lit.const.false.ref_ok(v, sg, own_h, u)
+    case Nt.Special.wnil{}: lit.const.false.ref_ok(v, sg, own_h, u)
+    case Nt.Special.wcon{}: lit.const.false.ref_ok(v, sg, own_h, u)
+    case Nt.Special.u32{}: lit.const.false.ref_ok(v, sg, own_h, u)
 
 def lit.number.ref_ok(v: Cd0.Val, +sg: Nm.Trie<Nv.Sig>, +own_h: Nt.Home, +u: Nat) ->
   MaybeValRefOk(Fc.Lit.number(v), sg, own_h, u):
-  match v:
-    case Cd0.Val.tup{+q, Cd0.Val.lab{+k}, +b}:
-      lit.number.if.ref_ok(Nt.Special.of(k), Cd0.Val.tup{q, Cd0.Val.lab{k}, b}, sg, own_h, u)
-    case Cd0.Val.tup{_, Cd0.Val.rfl{}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.opq{}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.tup{_, _, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.fun{_, _, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.exp{_, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.pap{_, _, _}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.nil{}, _}:
-      Unit{}
-    case Cd0.Val.tup{_, Cd0.Val.con{_, _}, _}:
-      Unit{}
-    case Cd0.Val.lab{_}:
-      Unit{}
-    case Cd0.Val.rfl{}:
-      Unit{}
-    case Cd0.Val.opq{}:
-      Unit{}
-    case Cd0.Val.fun{_, _, _}:
-      Unit{}
-    case Cd0.Val.exp{_, _}:
-      Unit{}
-    case Cd0.Val.pap{_, _, _}:
-      Unit{}
-    case Cd0.Val.nil{}:
-      Unit{}
-    case Cd0.Val.con{_, _}:
-      Unit{}
+  Cv.val.at.f(3n, Maybe<&2, Fl.Val>, v, u => Fc.Lit.number(u), _ => None{},
+    _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==},
+    +q => +a => +b => Cv.val.at.f(0n, Maybe<&2, Fl.Val>, a, x => Fc.Lit.number(Cd0.Val.tup{q, x, b}), _ => None{},
+      _ => m => MaybeValRefOk(m, sg, own_h, u), +_ => Unit{}, {==},
+      +k => lit.number.if.ref_ok(Nt.Special.of(k), Cd0.Val.tup{q, Cd0.Val.lab{k}, b}, sg, own_h, u)))
 
 def and.i.e(-a: Bool, -b: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
   %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
@@ -3799,48 +3842,11 @@ def AllVars(e: List<&2, Bk.Term>) -> Bool:
 def env.sub.var(e: List<&2, Bk.Term>, i: Nat, h: {AllVars(e) == True{} : Bool}, -P: Type,
   cont: @+j: Nat -> {El.Env.sub(e, i) == Bk.Term.Var{j} : Bk.Term} -> P) -> P:
   match e i h:
-    case Nil{} +i0 _:
-      cont(i0, {==})
-    case Con{Bk.Term.Var{+j}, _} 0n _:
-      cont(j, {==})
-    case Con{Bk.Term.Var{_}, +rest} 1n+(+p) h0:
-      env.sub.var(rest, p, h0, P, cont)
-    case Con{Bk.Term.Ref{_}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Ann{_, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Let{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Min{_, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Lam{_, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.App{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Tup{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Prj{_}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Mat{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Efq{}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Lab{_}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Rfl{}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Rwt{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Typ{_}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.All{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Sig{_, _, _}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Enu{_}, _} _ hf:
-      K.ff(P, hf)
-    case Con{Bk.Term.Eql{_, _, _}, _} _ hf:
-      K.ff(P, hf)
+    case Nil{} +i0 _: cont(i0, {==})
+    case Con{t, +rest} 0n h0:
+      Tv.term.at(0n, t, u => AllVars(Con{u, rest}), u => (@+j: Nat -> {El.Env.sub(Con{u, rest}, 0n) == Bk.Term.Var{j} : Bk.Term} -> P) -> P, h0, {==}, +j => _ => c0 => c0(j, {==}))(cont)
+    case Con{t, +rest} 1n+(+p) h0:
+      Tv.term.at(0n, t, u => AllVars(Con{u, rest}), _ => P, h0, {==}, _ => hr => env.sub.var(rest, p, hr, P, cont))
 
 def HeadInv(hd: Maybe<&2, Bool>, t: Bk.Term) -> Data:
   match hd:
@@ -3871,113 +3877,88 @@ def PendBad(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, p: Fa.Sym) -> Data:
     case _ _:
       Empty
 
-def pend_bad.args(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, +p: Fa.Sym, h: PendBad(ds, xs, p)) ->
-  {Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}:
-  match ds xs h:
-    case Nil{} Nil{} _:
-      {==}
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} _:
-      {==}
-    case Nil{} Con{_, _} e:
-      Empty.absurd({Nil{} == Nil{} : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Nil{} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ref{_}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ann{_, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Let{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Min{_, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lam{_, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.App{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Tup{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Prj{_}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Mat{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Efq{}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lab{_}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rfl{}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rwt{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Typ{_}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.All{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Sig{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Enu{_}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Eql{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.two{_}, _} _ e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.field{_}, _} _ e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
-    case Con{Nv.Pend.fields{_, _}, _} _ e:
-      Empty.absurd({Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}, e)
+type PendSplit is Data:
+  PendSplit.nil{}
+  PendSplit.con{t0: Bool, drest: List<&2, Nv.Pend>, qa: Bk.Quan, v_idx: Nat, xrest: List<&2, El.Arg>,
+    i1: Nat, j: List<&2, Word(8n)>, i2: Nat, a_s: Fa.Sym, prest: Fa.Sym}
 
-def pend_bad.args_ops(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, +p: Fa.Sym, +pa: Cd0.Atom, +m: Nat, +ops: List<&2, Nv.Op>, h: PendBad(ds, xs, p)) ->
-  {Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}:
+def PendSplitOk(sp: PendSplit, +ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p: Fa.Sym) -> Data:
+  match sp:
+    case PendSplit.nil{}:
+      K.P2({ds == Nil{} : List<&2, Nv.Pend>}, {xs == Nil{} : List<&2, El.Arg>})
+    case PendSplit.con{t0, drest, qa, v_idx, xrest, i1, j, i2, a_s, prest}:
+      K.P2({ds == Con{Nv.Pend.arg{t0}, drest} : List<&2, Nv.Pend>},
+        K.P2({xs == Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest} : List<&2, El.Arg>},
+          K.P2({p == Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, Fa.Sym.list{i2, a_s, prest}} : Fa.Sym},
+            K.P2({j == Cd0.Name.quan(Cd0.Quan.is_dead(qa)) : List<&2, Word(8n)>},
+              K.P2({a_s == BadSym() : Fa.Sym}, PendBad(drest, xrest, prest))))))
+
+def pend_bad.split.p2(+t0: Bool, +drest: List<&2, Nv.Pend>, +qa: Bk.Quan, +v_idx: Nat, +xrest: List<&2, El.Arg>,
+  +i1: Nat, +j: List<&2, Word(8n)>, p2: Fa.Sym, h1: PendBad(Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, p2}),
+  -P: Type, k: @+sp: PendSplit -> PendSplitOk(sp, Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, p2}) -> P) -> P:
+  match p2 h1 k:
+    case Fa.Sym.list{+i2, +a_s, +prest} Tuple{ej, Tuple{ea, hr}} k0:
+      k0(PendSplit.con{t0, drest, qa, v_idx, xrest, i1, j, i2, a_s, prest}, ({==}, ({==}, ({==}, (ej, (ea, hr))))))
+    case Fa.Sym.atom{_} e _: Empty.absurd(P, e)
+
+def pend_bad.split.val(+t0: Bool, +drest: List<&2, Nv.Pend>, +qa: Bk.Quan, +v_idx: Nat, +xrest: List<&2, El.Arg>,
+  +i1: Nat, v: Fl.Val, +p2: Fa.Sym, h: PendBad(Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{v}}, p2}),
+  -P: Type, cont: @+sp: PendSplit -> PendSplitOk(sp, Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{v}}, p2}) -> P) -> P:
+  Fv.val.at.f(0n, Data, v,
+    u => PendBad(Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{u}}, p2}),
+    _ => Empty,
+    u => T => T -> (@+sp: PendSplit -> PendSplitOk(sp, Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{u}}, p2}) -> P) -> P,
+    +_ => e => _ => Empty.absurd(P, e), {==},
+    +j => h1 => k => pend_bad.split.p2(t0, drest, qa, v_idx, xrest, i1, j, p2, h1, P, k))(h, cont)
+
+def pend_bad.split.p(+t0: Bool, +drest: List<&2, Nv.Pend>, +qa: Bk.Quan, +v_idx: Nat, +xrest: List<&2, El.Arg>,
+  p: Fa.Sym, h: PendBad(Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, p),
+  -P: Type, cont: @+sp: PendSplit -> PendSplitOk(sp, Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest}, p) -> P) -> P:
+  match p h:
+    case Fa.Sym.list{+i1, Fa.Sym.atom{Fl.Atom.imm{+v}}, +p2} h0:
+      pend_bad.split.val(t0, drest, qa, v_idx, xrest, i1, v, p2, h0, P, cont)
+    case Fa.Sym.atom{_} e: Empty.absurd(P, e)
+    case Fa.Sym.list{_, Fa.Sym.list{_, _, _}, _} e: Empty.absurd(P, e)
+    case Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.loc{_}}, _} e: Empty.absurd(P, e)
+
+def pend_bad.split(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, +p: Fa.Sym, h: PendBad(ds, xs, p), -P: Type,
+  cont: @+sp: PendSplit -> PendSplitOk(sp, ds, xs, p) -> P) -> P:
   match ds xs h:
-    case Nil{} Nil{} _:
-      {==}
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} _:
-      {==}
-    case Nil{} Con{_, _} e:
-      Empty.absurd({Nv.Ops{ops, pa, m} == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Nil{} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ref{_}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ann{_, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Let{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Min{_, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lam{_, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.App{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Tup{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Prj{_}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Mat{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Efq{}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lab{_}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rfl{}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rwt{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Typ{_}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.All{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Sig{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Enu{_}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Eql{_, _, _}}, _} e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.two{_}, _} _ e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.field{_}, _} _ e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
-    case Con{Nv.Pend.fields{_, _}, _} _ e:
-      Empty.absurd({Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}, e)
+    case Nil{} Nil{} _: cont(PendSplit.nil{}, ({==}, {==}))
+    case Nil{} Con{_, _} e: Empty.absurd(P, e)
+    case Con{_, _} Nil{} e: Empty.absurd(P, e)
+    case Con{Nv.Pend.two{_}, _} Con{_, _} e: Empty.absurd(P, e)
+    case Con{Nv.Pend.field{_}, _} Con{_, _} e: Empty.absurd(P, e)
+    case Con{Nv.Pend.fields{_, _}, _} Con{_, _} e: Empty.absurd(P, e)
+    case Con{Nv.Pend.arg{+t0}, +drest} Con{El.Arg{+qa, +tm}, +xrest} h0:
+      Tv.term.at.f(0n, Data, tm,
+        u => PendBad(Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, u}, xrest}, p),
+        _ => Empty,
+        u => T => T -> (@+sp: PendSplit -> PendSplitOk(sp, Con{Nv.Pend.arg{t0}, drest}, Con{El.Arg{qa, u}, xrest}, p) -> P) -> P,
+        +_ => e => _ => Empty.absurd(P, e), {==},
+        +v_idx => h1 => k => pend_bad.split.p(t0, drest, qa, v_idx, xrest, p, h1, P, k))(h0, cont)
+
+def pend_bad.args.sp(sp: PendSplit, +ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p: Fa.Sym, hsp: PendSplitOk(sp, ds, xs, p)) ->
+  {Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}:
+  match sp hsp:
+    case PendSplit.nil{} Tuple{ed, _}: (%Equal.sym(List<&2, Nv.Pend>, ds, Nil{}, ed) : {Nv.Pend.args(_) == _ : List<&2, Nv.Pend>}; {==})
+    case PendSplit.con{+t0, +dr, _, _, _, _, _, _, _, _} Tuple{ed, _}: (%Equal.sym(List<&2, Nv.Pend>, ds, Con{Nv.Pend.arg{t0}, dr}, ed) : {Nv.Pend.args(_) == _ : List<&2, Nv.Pend>}; {==})
+
+def pend_bad.args(+ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p: Fa.Sym, h: PendBad(ds, xs, p)) ->
+  {Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>}:
+  pend_bad.split(ds, xs, p, h, {Nv.Pend.args(ds) == ds : List<&2, Nv.Pend>},
+    sp => hsp => pend_bad.args.sp(sp, ds, xs, p, hsp))
+
+def pend_bad.args_ops.sp(sp: PendSplit, +ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p: Fa.Sym, +pa: Cd0.Atom, +m: Nat, +ops: List<&2, Nv.Op>, hsp: PendSplitOk(sp, ds, xs, p)) ->
+  {Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}:
+  match sp hsp:
+    case PendSplit.nil{} Tuple{ed, _}: (%Equal.sym(List<&2, Nv.Pend>, ds, Nil{}, ed) : {Nv.Pend.args.ops(_, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}; {==})
+    case PendSplit.con{+t0, +dr, _, _, _, _, _, _, _, _} Tuple{ed, _}: (%Equal.sym(List<&2, Nv.Pend>, ds, Con{Nv.Pend.arg{t0}, dr}, ed) : {Nv.Pend.args.ops(_, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}; {==})
+
+def pend_bad.args_ops(+ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p: Fa.Sym, +pa: Cd0.Atom, +m: Nat, +ops: List<&2, Nv.Op>, h: PendBad(ds, xs, p)) ->
+  {Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops}:
+  pend_bad.split(ds, xs, p, h, {Nv.Pend.args.ops(ds, pa, m, ops) == Nv.Ops{ops, pa, m} : Nv.Ops},
+    sp => hsp => pend_bad.args_ops.sp(sp, ds, xs, p, pa, m, ops, hsp))
 
 def run.code.expect.ok(dead: Bool, dead_a: Bool, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>, +ns: Nm.Trie<Fc.Info>, +sg: Nm.Trie<Nv.Sig>,
   +c: Cd0.Code, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
@@ -4206,7 +4187,123 @@ def quan.binds.var(p_q: Bk.Quan, +qa: Bk.Quan, +v_idx: Nat) ->
     case Bk.Quan.Q2{}:
       {==}
 
-def run.lam.step(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, p_sym: Fa.Sym, ob: Nv.Out,
+def run.lam.step.sp(sp: PendSplit, +ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p_sym: Fa.Sym, ob: Nv.Out,
+  +p_q: Bk.Quan, +b: Bk.Term, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>, +ns: Nm.Trie<Fc.Info>, +sg: Nm.Trie<Nv.Sig>,
+  +k: List<&2, Word(8n)>, +e_trm: List<&2, Bk.Term>, +tn: List<&2, Bool>,
+  +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +e_sym: Fa.Sym, +all_sym: Fa.Sym,
+  hsp: PendSplitOk(sp, ds, xs, p_sym),
+  +eob: {Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Nv.Pend.some(ds)), tn}, Some{k}, None{}, Nv.Lam.rest(Nv.Pend.some(ds))) == ob : Nv.Out},
+  hbl: BadList(CountTrue(Out.s(Nv.Lam.out(Some{k}, ds, p_q, ob))), e_sym),
+  hwaits: {El.Eval.waits(El.Eval.walk(Bk.Term.Lam{p_q, b}, e_trm, xs)) == False{} : Bool},
+  +elen: {EnvLen(env) == 3n : Nat},
+  +e0: {EnvAt(env, 0n) == e_sym : Fa.Sym},
+  +e1: {EnvAt(env, 1n) == p_sym : Fa.Sym},
+  +e2: {EnvAt(env, 2n) == all_sym : Fa.Sym},
+  +henv: EnvRefOk(env, sg, Nt.Home.def{s, k0}, u),
+  +hbs: {FlBlocksRefOk(bs, sg, Nt.Home.def{s, k0}, u) == True{} : Bool},
+  ih: @+qa: Bk.Quan -> @+v_idx: Nat -> @+drest: List<&2, Nv.Pend> -> @+xrest: List<&2, El.Arg> -> @+prest: Fa.Sym ->
+    @+env2: Fa.Env() -> @+n2: Nat -> @+e_sym2: Fa.Sym -> @+t0: Bool ->
+    {ds == Con{Nv.Pend.arg{t0}, drest} : List<&2, Nv.Pend>} ->
+    {El.Eval.waits(El.Eval.walk(b, Con{Bk.Term.Var{v_idx}, e_trm}, xrest)) == False{} : Bool} ->
+    {EnvLen(env2) == 3n : Nat} ->
+    {EnvAt(env2, 0n) == e_sym2 : Fa.Sym} ->
+    {EnvAt(env2, 1n) == prest : Fa.Sym} ->
+    {EnvAt(env2, 2n) == all_sym : Fa.Sym} ->
+    BadList(CountTrue(Out.s(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest))), e_sym2) ->
+    PendBad(drest, xrest, prest) ->
+    EnvRefOk(env2, sg, Nt.Home.def{s, k0}, u) ->
+    FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest))),
+      Fa.Place{Nt.Home.def{s, k0}, ns}, env2, n2, bs, u), sg, Nt.Home.def{s, k0}, u)) ->
+  FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))),
+    Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u):
+  match sp ob hsp eob hbl hwaits:
+        case PendSplit.nil{} _ Tuple{_, ex} _ _ hw:
+          K.ft(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))),
+            Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u),
+            (%ex : {El.Eval.waits(El.Eval.walk(Bk.Term.Lam{p_q, b}, e_trm, _)) == False{} : Bool}; hw))
+        case PendSplit.con{+t0, +drest, +qa, +v_idx, +xrest, +i1, +j, +i2, +a_s, +prest}
+             Nv.Out{+sb, +cb, +rb, +ab, +pb}
+             Tuple{+eds, Tuple{+exs0, Tuple{+ep, Tuple{ej, Tuple{ea, hpb_rest}}}}}
+             +eob0 hbl0 hw0:
+          +own_h : Nt.Home = Nt.Home.def{s, k0}
+          +he_ok : {SymRefOk(e_sym, sg, own_h, u) == True{} : Bool} =
+            (%e0 : {SymRefOk(_, sg, own_h, u) == True{} : Bool}; La.at(Fa.Sym, z => {SymRefOk(z, sg, own_h, u) == True{} : Bool}, env, 0n, Fa.Sym.imm(Fl.Val.nil{}), {==}, henv))
+          +e1_c : {EnvAt(env, 1n) == Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, Fa.Sym.list{i2, a_s, prest}} : Fa.Sym} =
+            Equal.trans(Fa.Sym, EnvAt(env, 1n), p_sym, Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, Fa.Sym.list{i2, a_s, prest}}, e1, ep)
+          +hp_ok0 : {SymRefOk(Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, Fa.Sym.list{i2, a_s, prest}}, sg, own_h, u) == True{} : Bool} =
+            (%e1_c : {SymRefOk(_, sg, own_h, u) == True{} : Bool}; La.at(Fa.Sym, z => {SymRefOk(z, sg, own_h, u) == True{} : Bool}, env, 1n, Fa.Sym.imm(Fl.Val.nil{}), {==}, henv))
+          +hp_rest_ok : {SymRefOk(prest, sg, own_h, u) == True{} : Bool} =
+            K.and.r(SymRefOk(a_s, sg, own_h, u), SymRefOk(prest, sg, own_h, u), hp_ok0)
+          +hall_ok : {SymRefOk(all_sym, sg, own_h, u) == True{} : Bool} =
+            (%e2 : {SymRefOk(_, sg, own_h, u) == True{} : Bool}; La.at(Fa.Sym, z => {SymRefOk(z, sg, own_h, u) == True{} : Bool}, env, 2n, Fa.Sym.imm(Fl.Val.nil{}), {==}, henv))
+          +s_j : Fa.Sym = Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}
+          +s_tail : Fa.Sym = Fa.Sym.list{i2, a_s, prest}
+          +env1 = Fa.Env.push(Fa.Env.push(env, s_j), s_tail)
+          +env2 = Fa.Env.push(Fa.Env.push(env1, a_s), prest)
+          +elen1 = env.len.push2(env, s_j, s_tail, 3n, elen)
+          +elen2 = env.len.push2(env1, a_s, prest, 5n, elen1)
+          +e3_1 : {EnvAt(env1, 3n) == Fa.Sym.imm(Fl.Val.lab{Cd0.Name.quan(Cd0.Quan.is_dead(qa))}) : Fa.Sym} =
+            Equal.trans(Fa.Sym, EnvAt(env1, 3n), s_j, Fa.Sym.imm(Fl.Val.lab{Cd0.Name.quan(Cd0.Quan.is_dead(qa))}),
+              (%elen : {EnvAt(env1, _) == s_j : Fa.Sym}; env.at.push2.fst(env, s_j, s_tail)),
+              Equal.cong(List<&2, Word(8n)>, Fa.Sym, z => Fa.Sym.imm(Fl.Val.lab{z}), j, Cd0.Name.quan(Cd0.Quan.is_dead(qa)), ej))
+          +e4_1 : {EnvAt(env1, 4n) == s_tail : Fa.Sym} = (%elen : {EnvAt(env1, 1n+_) == s_tail : Fa.Sym}; env.at.push2.snd(env, s_j, s_tail))
+          +hlt0_3 : {Nat.is_lt(0n, EnvLen(env)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env), 3n, elen) : {Nat.is_lt(0n, _) == True{} : Bool}; {==})
+          +hlt2_3 : {Nat.is_lt(2n, EnvLen(env)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env), 3n, elen) : {Nat.is_lt(2n, _) == True{} : Bool}; {==})
+          +hlt0_5 : {Nat.is_lt(0n, EnvLen(env1)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env1), 5n, elen1) : {Nat.is_lt(0n, _) == True{} : Bool}; {==})
+          +hlt2_5 : {Nat.is_lt(2n, EnvLen(env1)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env1), 5n, elen1) : {Nat.is_lt(2n, _) == True{} : Bool}; {==})
+          +e0_2 : {EnvAt(env2, 0n) == e_sym : Fa.Sym} =
+            Equal.trans(Fa.Sym, EnvAt(env2, 0n), EnvAt(env1, 0n), e_sym, env.at.push2.old(env1, a_s, prest, 0n, hlt0_5),
+              Equal.trans(Fa.Sym, EnvAt(env1, 0n), EnvAt(env, 0n), e_sym, env.at.push2.old(env, s_j, s_tail, 0n, hlt0_3), e0))
+          +e2_2 : {EnvAt(env2, 2n) == all_sym : Fa.Sym} =
+            Equal.trans(Fa.Sym, EnvAt(env2, 2n), EnvAt(env1, 2n), all_sym, env.at.push2.old(env1, a_s, prest, 2n, hlt2_5),
+              Equal.trans(Fa.Sym, EnvAt(env1, 2n), EnvAt(env, 2n), all_sym, env.at.push2.old(env, s_j, s_tail, 2n, hlt2_3), e2))
+          +e5_2 : {EnvAt(env2, 5n) == BadSym() : Fa.Sym} =
+            Equal.trans(Fa.Sym, EnvAt(env2, 5n), a_s, BadSym(), (%elen1 : {EnvAt(env2, _) == a_s : Fa.Sym}; env.at.push2.fst(env1, a_s, prest)), ea)
+          +e6_2 : {EnvAt(env2, 6n) == prest : Fa.Sym} =
+            (%elen1 : {EnvAt(env2, 1n+_) == prest : Fa.Sym}; env.at.push2.snd(env1, a_s, prest))
+          +eob_c : {Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest) == Nv.Out{sb, cb, rb, ab, pb} : Nv.Out} =
+            (%eds : {Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Nv.Pend.some(_)), tn}, Some{k}, None{}, Nv.Lam.rest(Nv.Pend.some(_))) == Nv.Out{sb, cb, rb, ab, pb} : Nv.Out}; eob0)
+          +hbl_c : BadList(CountTrue(Nv.Mask.tail(sb)), e_sym) =
+            (%eds : BadList(CountTrue(Out.s(Nv.Lam.out(Some{k}, _, p_q, Nv.Out{sb, cb, rb, ab, pb}))), e_sym); hbl0)
+          +hw_c : {El.Eval.waits(El.Eval.walk.if(El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}), El.Eval.walk(b, Con{Bk.Term.Var{v_idx}, e_trm}, xrest))) == False{} : Bool} =
+            (%exs0 : {El.Eval.waits(El.Eval.walk(Bk.Term.Lam{p_q, b}, e_trm, _)) == False{} : Bool}; hw0)
+          %Equal.sym(List<&2, Nv.Pend>, ds, Con{Nv.Pend.arg{t0}, drest}, eds) :
+            FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, _, p_q, Nv.Out{sb, cb, rb, ab, pb}))), Fa.Place{own_h, ns}, env, n, bs, u), sg, own_h, u)
+          +c_in = Nv.Code.expect(Cd0.Quan.is_dead(p_q), Cd0.Atom.loc{3n}, Cd0.Code.open{Cd0.Atom.loc{4n}, Nv.Lam.bind(Some{k}, p_q, sb, Cd0.Atom.loc{5n}, 7n, drest, Cd0.Atom.loc{6n}, cb)})
+          %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Nv.Atom.p(), c_in}), Cd0.Code.open{Nv.Atom.p(), Who.Code.with(fd, c_in)}, code.with.open(fd, Nv.Atom.p(), c_in)) :
+            FlatRefOk(Fa.Code.flat(_, Fa.Place{own_h, ns}, env, n, bs, u), sg, own_h, u)
+          %Equal.sym(Fa.Sym, EnvAt(env, 1n), Fa.Sym.list{i1, s_j, s_tail}, e1_c) :
+            FlatRefOk(Fa.Flat.open(_, n, s1 => s2 => n2 => Fa.Code.flat(Who.Code.with(fd, c_in), Fa.Place{own_h, ns}, Fa.Env.push(Fa.Env.push(env, s1), s2), n2, bs, u)), sg, own_h, u)
+          run.code.expect.ok(Cd0.Quan.is_dead(p_q), Cd0.Quan.is_dead(qa), fd, s, k0, ns, sg,
+            Cd0.Code.open{Cd0.Atom.loc{4n}, Nv.Lam.bind(Some{k}, p_q, sb, Cd0.Atom.loc{5n}, 7n, drest, Cd0.Atom.loc{6n}, cb)},
+            env1, n, bs, u, e3_1, hbs,
+            edead =>
+              +c_bind = Nv.Lam.bind(Some{k}, p_q, sb, Cd0.Atom.loc{5n}, 7n, drest, Cd0.Atom.loc{6n}, cb)
+              %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Cd0.Atom.loc{4n}, c_bind}), Cd0.Code.open{Cd0.Atom.loc{4n}, Who.Code.with(fd, c_bind)}, code.with.open(fd, Cd0.Atom.loc{4n}, c_bind)) :
+                FlatRefOk(Fa.Code.flat(_, Fa.Place{own_h, ns}, env1, n, bs, u), sg, own_h, u)
+              %Equal.sym(Fa.Sym, EnvAt(env1, 4n), s_tail, e4_1) :
+                FlatRefOk(Fa.Flat.open(_, n, s1 => s2 => n2 => Fa.Code.flat(Who.Code.with(fd, c_bind), Fa.Place{own_h, ns}, Fa.Env.push(Fa.Env.push(env1, s1), s2), n2, bs, u)), sg, own_h, u)
+              run.lam.data.go(p_q, qa, sb, fd, s, k0, ns, sg, k, drest, cb, env2, n, bs, u, e_sym, prest, all_sym, edead, hbl_c,
+                e0_2, e5_2, e6_2, e2_2, elen2, he_ok, hp_rest_ok, hall_ok, hbs,
+                +v0 => hbinds => +env3 => +n3 => +es3 => el3 => e03 => e13 => e23 => hbl3 => henv3 =>
+                  +hbinds_v : {El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}) == True{} : Bool} =
+                    Equal.trans(Bool, El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}), El.Quan.binds(p_q, qa, Bk.Term.Var{0n}), True{},
+                      Equal.sym(Bool, El.Quan.binds(p_q, qa, Bk.Term.Var{0n}), El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}), quan.binds.var(p_q, qa, v_idx)),
+                      Equal.trans(Bool, El.Quan.binds(p_q, qa, Bk.Term.Var{0n}), El.Quan.binds(p_q, qa, Bk.Term.Var{v0}), True{},
+                        quan.binds.var(p_q, qa, v0), hbinds))
+                  +hw_b : {El.Eval.waits(El.Eval.walk(b, Con{Bk.Term.Var{v_idx}, e_trm}, xrest)) == False{} : Bool} =
+                    (%hbinds_v :
+                      {El.Eval.waits(El.Eval.walk.if(_, El.Eval.walk(b, Con{Bk.Term.Var{v_idx}, e_trm}, xrest))) == False{} : Bool}; hw_c)
+                  +ec_ob : {Nv.Out.code(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest)) == cb : Cd0.Code} =
+                    Equal.cong(Nv.Out, Cd0.Code, z => Nv.Out.code(z), Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest), Nv.Out{sb, cb, rb, ab, pb}, eob_c)
+                  +es_ob : {Out.s(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest)) == sb : List<&2, Bool>} =
+                    Equal.cong(Nv.Out, List<&2, Bool>, z => Out.s(z), Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest), Nv.Out{sb, cb, rb, ab, pb}, eob_c)
+                  %ec_ob : FlatRefOk(Fa.Code.flat(Who.Code.with(fd, _), Fa.Place{own_h, ns}, env3, n3, bs, u), sg, own_h, u)
+                  ih(qa, v_idx, drest, xrest, prest, env3, n3, es3, t0, eds, hw_b, el3, e03, e13, e23,
+                    (%Equal.sym(List<&2, Bool>, Out.s(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest)), sb, es_ob) : BadList(CountTrue(_), es3); hbl3),
+                    hpb_rest, henv3)))
+
+def run.lam.step(+ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p_sym: Fa.Sym, ob: Nv.Out,
   +p_q: Bk.Quan, +b: Bk.Term, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>, +ns: Nm.Trie<Fc.Info>, +sg: Nm.Trie<Nv.Sig>,
   +k: List<&2, Word(8n)>, +e_trm: List<&2, Bk.Term>, +tn: List<&2, Bool>,
   +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +e_sym: Fa.Sym, +all_sym: Fa.Sym,
@@ -4235,263 +4332,10 @@ def run.lam.step(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, p_sym: Fa.Sym, ob:
       Fa.Place{Nt.Home.def{s, k0}, ns}, env2, n2, bs, u), sg, Nt.Home.def{s, k0}, u)) ->
   FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))),
     Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u):
-  match ds xs p_sym ob hpb eob hbl hwaits:
-    case Nil{} Nil{} _ _ _ _ _ hw:
-      K.ft(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, p_q, ob))),
-        Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), hw)
-    case Con{Nv.Pend.arg{+t0}, +drest} Con{El.Arg{+qa, Bk.Term.Var{+v_idx}}, +xrest}
-         Fa.Sym.list{+i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{+j}}}, Fa.Sym.list{+i2, +a_s, +prest}}
-         Nv.Out{+sb, +cb, +rb, +ab, +pb}
-         Tuple{ej, Tuple{ea, hpb_rest}} +eob0 hbl0 hw0:
-      +own_h : Nt.Home = Nt.Home.def{s, k0}
-      +he_ok : {SymRefOk(e_sym, sg, own_h, u) == True{} : Bool} =
-        (%e0 : {SymRefOk(_, sg, own_h, u) == True{} : Bool}; La.at(Fa.Sym, z => {SymRefOk(z, sg, own_h, u) == True{} : Bool}, env, 0n, Fa.Sym.imm(Fl.Val.nil{}), {==}, henv))
-      +hp_ok0 : {SymRefOk(Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, Fa.Sym.list{i2, a_s, prest}}, sg, own_h, u) == True{} : Bool} =
-        (%e1 : {SymRefOk(_, sg, own_h, u) == True{} : Bool}; La.at(Fa.Sym, z => {SymRefOk(z, sg, own_h, u) == True{} : Bool}, env, 1n, Fa.Sym.imm(Fl.Val.nil{}), {==}, henv))
-      +hp_rest_ok : {SymRefOk(prest, sg, own_h, u) == True{} : Bool} =
-        K.and.r(SymRefOk(a_s, sg, own_h, u), SymRefOk(prest, sg, own_h, u), hp_ok0)
-      +hall_ok : {SymRefOk(all_sym, sg, own_h, u) == True{} : Bool} =
-        (%e2 : {SymRefOk(_, sg, own_h, u) == True{} : Bool}; La.at(Fa.Sym, z => {SymRefOk(z, sg, own_h, u) == True{} : Bool}, env, 2n, Fa.Sym.imm(Fl.Val.nil{}), {==}, henv))
-      +s_j : Fa.Sym = Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}
-      +s_tail : Fa.Sym = Fa.Sym.list{i2, a_s, prest}
-      +env1 = Fa.Env.push(Fa.Env.push(env, s_j), s_tail)
-      +env2 = Fa.Env.push(Fa.Env.push(env1, a_s), prest)
-      +elen1 = env.len.push2(env, s_j, s_tail, 3n, elen)
-      +elen2 = env.len.push2(env1, a_s, prest, 5n, elen1)
-      +e3_1 : {EnvAt(env1, 3n) == Fa.Sym.imm(Fl.Val.lab{Cd0.Name.quan(Cd0.Quan.is_dead(qa))}) : Fa.Sym} =
-        Equal.trans(Fa.Sym, EnvAt(env1, 3n), s_j, Fa.Sym.imm(Fl.Val.lab{Cd0.Name.quan(Cd0.Quan.is_dead(qa))}),
-          (%elen : {EnvAt(env1, _) == s_j : Fa.Sym}; env.at.push2.fst(env, s_j, s_tail)),
-          Equal.cong(List<&2, Word(8n)>, Fa.Sym, z => Fa.Sym.imm(Fl.Val.lab{z}), j, Cd0.Name.quan(Cd0.Quan.is_dead(qa)), ej))
-      +e4_1 : {EnvAt(env1, 4n) == s_tail : Fa.Sym} = (%elen : {EnvAt(env1, 1n+_) == s_tail : Fa.Sym}; env.at.push2.snd(env, s_j, s_tail))
-      +hlt0_3 : {Nat.is_lt(0n, EnvLen(env)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env), 3n, elen) : {Nat.is_lt(0n, _) == True{} : Bool}; {==})
-      +hlt2_3 : {Nat.is_lt(2n, EnvLen(env)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env), 3n, elen) : {Nat.is_lt(2n, _) == True{} : Bool}; {==})
-      +hlt0_5 : {Nat.is_lt(0n, EnvLen(env1)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env1), 5n, elen1) : {Nat.is_lt(0n, _) == True{} : Bool}; {==})
-      +hlt2_5 : {Nat.is_lt(2n, EnvLen(env1)) == True{} : Bool} = (%Equal.sym(Nat, EnvLen(env1), 5n, elen1) : {Nat.is_lt(2n, _) == True{} : Bool}; {==})
-      +e0_2 : {EnvAt(env2, 0n) == e_sym : Fa.Sym} =
-        Equal.trans(Fa.Sym, EnvAt(env2, 0n), EnvAt(env1, 0n), e_sym, env.at.push2.old(env1, a_s, prest, 0n, hlt0_5),
-          Equal.trans(Fa.Sym, EnvAt(env1, 0n), EnvAt(env, 0n), e_sym, env.at.push2.old(env, s_j, s_tail, 0n, hlt0_3), e0))
-      +e2_2 : {EnvAt(env2, 2n) == all_sym : Fa.Sym} =
-        Equal.trans(Fa.Sym, EnvAt(env2, 2n), EnvAt(env1, 2n), all_sym, env.at.push2.old(env1, a_s, prest, 2n, hlt2_5),
-          Equal.trans(Fa.Sym, EnvAt(env1, 2n), EnvAt(env, 2n), all_sym, env.at.push2.old(env, s_j, s_tail, 2n, hlt2_3), e2))
-      +e5_2 : {EnvAt(env2, 5n) == BadSym() : Fa.Sym} =
-        Equal.trans(Fa.Sym, EnvAt(env2, 5n), a_s, BadSym(), (%elen1 : {EnvAt(env2, _) == a_s : Fa.Sym}; env.at.push2.fst(env1, a_s, prest)), ea)
-      +e6_2 : {EnvAt(env2, 6n) == prest : Fa.Sym} =
-        (%elen1 : {EnvAt(env2, 1n+_) == prest : Fa.Sym}; env.at.push2.snd(env1, a_s, prest))
-      +c_in = Nv.Code.expect(Cd0.Quan.is_dead(p_q), Cd0.Atom.loc{3n}, Cd0.Code.open{Cd0.Atom.loc{4n}, Nv.Lam.bind(Some{k}, p_q, sb, Cd0.Atom.loc{5n}, 7n, drest, Cd0.Atom.loc{6n}, cb)})
-      %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Nv.Atom.p(), c_in}), Cd0.Code.open{Nv.Atom.p(), Who.Code.with(fd, c_in)}, code.with.open(fd, Nv.Atom.p(), c_in)) :
-        FlatRefOk(Fa.Code.flat(_, Fa.Place{own_h, ns}, env, n, bs, u), sg, own_h, u)
-      %Equal.sym(Fa.Sym, EnvAt(env, 1n), Fa.Sym.list{i1, s_j, s_tail}, e1) :
-        FlatRefOk(Fa.Flat.open(_, n, s1 => s2 => n2 => Fa.Code.flat(Who.Code.with(fd, c_in), Fa.Place{own_h, ns}, Fa.Env.push(Fa.Env.push(env, s1), s2), n2, bs, u)), sg, own_h, u)
-      run.code.expect.ok(Cd0.Quan.is_dead(p_q), Cd0.Quan.is_dead(qa), fd, s, k0, ns, sg,
-        Cd0.Code.open{Cd0.Atom.loc{4n}, Nv.Lam.bind(Some{k}, p_q, sb, Cd0.Atom.loc{5n}, 7n, drest, Cd0.Atom.loc{6n}, cb)},
-        env1, n, bs, u, e3_1, hbs,
-        edead =>
-          +c_bind = Nv.Lam.bind(Some{k}, p_q, sb, Cd0.Atom.loc{5n}, 7n, drest, Cd0.Atom.loc{6n}, cb)
-          %Equal.sym(Cd0.Code, Who.Code.with(fd, Cd0.Code.open{Cd0.Atom.loc{4n}, c_bind}), Cd0.Code.open{Cd0.Atom.loc{4n}, Who.Code.with(fd, c_bind)}, code.with.open(fd, Cd0.Atom.loc{4n}, c_bind)) :
-            FlatRefOk(Fa.Code.flat(_, Fa.Place{own_h, ns}, env1, n, bs, u), sg, own_h, u)
-          %Equal.sym(Fa.Sym, EnvAt(env1, 4n), s_tail, e4_1) :
-            FlatRefOk(Fa.Flat.open(_, n, s1 => s2 => n2 => Fa.Code.flat(Who.Code.with(fd, c_bind), Fa.Place{own_h, ns}, Fa.Env.push(Fa.Env.push(env1, s1), s2), n2, bs, u)), sg, own_h, u)
-          run.lam.data.go(p_q, qa, sb, fd, s, k0, ns, sg, k, drest, cb, env2, n, bs, u, e_sym, prest, all_sym, edead, hbl0,
-            e0_2, e5_2, e6_2, e2_2, elen2, he_ok, hp_rest_ok, hall_ok, hbs,
-            +v0 => hbinds => +env3 => +n3 => +es3 => el3 => e03 => e13 => e23 => hbl3 => henv3 =>
-              +hbinds_v : {El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}) == True{} : Bool} =
-                Equal.trans(Bool, El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}), El.Quan.binds(p_q, qa, Bk.Term.Var{0n}), True{},
-                  Equal.sym(Bool, El.Quan.binds(p_q, qa, Bk.Term.Var{0n}), El.Quan.binds(p_q, qa, Bk.Term.Var{v_idx}), quan.binds.var(p_q, qa, v_idx)),
-                  Equal.trans(Bool, El.Quan.binds(p_q, qa, Bk.Term.Var{0n}), El.Quan.binds(p_q, qa, Bk.Term.Var{v0}), True{},
-                    quan.binds.var(p_q, qa, v0), hbinds))
-              +hw_b : {El.Eval.waits(El.Eval.walk(b, Con{Bk.Term.Var{v_idx}, e_trm}, xrest)) == False{} : Bool} =
-                (%hbinds_v :
-                  {El.Eval.waits(El.Eval.walk.if(_, El.Eval.walk(b, Con{Bk.Term.Var{v_idx}, e_trm}, xrest))) == False{} : Bool}; hw0)
-              +ec_ob : {Nv.Out.code(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest)) == cb : Cd0.Code} =
-                Equal.cong(Nv.Out, Cd0.Code, z => Nv.Out.code(z), Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest), Nv.Out{sb, cb, rb, ab, pb}, eob0)
-              +es_ob : {Out.s(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest)) == sb : List<&2, Bool>} =
-                Equal.cong(Nv.Out, List<&2, Bool>, z => Out.s(z), Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest), Nv.Out{sb, cb, rb, ab, pb}, eob0)
-              %ec_ob : FlatRefOk(Fa.Code.flat(Who.Code.with(fd, _), Fa.Place{own_h, ns}, env3, n3, bs, u), sg, own_h, u)
-              ih(qa, v_idx, drest, xrest, prest, env3, n3, es3, t0, {==}, hw_b, el3, e03, e13, e23,
-                (%Equal.sym(List<&2, Bool>, Out.s(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd0.Quan.is_dead(p_q), Con{Nv.Pend.arg{t0}, drest}), tn}, Some{k}, None{}, drest)), sb, es_ob) : BadList(CountTrue(_), es3); hbl3),
-                hpb_rest, henv3)))
-    case Nil{} Con{_, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{_, _} Nil{} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.two{_}, _} Con{_, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.field{_}, _} Con{_, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.fields{_, _}, _} Con{_, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.atom{_} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.list{_, _, _}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.loc{_}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{_}}}, Fa.Sym.atom{_}} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.rfl{}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.nil{}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.tup{_, _, _}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.ctor{_, _}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.odd{_}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.nat{_}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.u32{_}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.word{_, _}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.fun{_, _}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.exp{_, _}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.con{_, _}}}, _} _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ref{_}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ann{_, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Let{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Min{_, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lam{_, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.App{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Tup{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Prj{_}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Mat{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Efq{}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lab{_}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rfl{}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rwt{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Typ{_}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.All{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Sig{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Enu{_}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Eql{_, _, _}}, _} _ _ e _ _ _:
-      Empty.absurd(FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))), Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u), e)
-
-type PendSplit is Data:
-  PendSplit.nil{}
-  PendSplit.con{t0: Bool, drest: List<&2, Nv.Pend>, qa: Bk.Quan, v_idx: Nat, xrest: List<&2, El.Arg>,
-    i1: Nat, j: List<&2, Word(8n)>, i2: Nat, a_s: Fa.Sym, prest: Fa.Sym}
-
-def PendSplitOk(sp: PendSplit, +ds: List<&2, Nv.Pend>, +xs: List<&2, El.Arg>, +p: Fa.Sym) -> Data:
-  match sp:
-    case PendSplit.nil{}:
-      K.P2({ds == Nil{} : List<&2, Nv.Pend>}, {xs == Nil{} : List<&2, El.Arg>})
-    case PendSplit.con{t0, drest, qa, v_idx, xrest, i1, j, i2, a_s, prest}:
-      K.P2({ds == Con{Nv.Pend.arg{t0}, drest} : List<&2, Nv.Pend>},
-        K.P2({xs == Con{El.Arg{qa, Bk.Term.Var{v_idx}}, xrest} : List<&2, El.Arg>},
-          K.P2({p == Fa.Sym.list{i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{j}}}, Fa.Sym.list{i2, a_s, prest}} : Fa.Sym},
-            K.P2({j == Cd0.Name.quan(Cd0.Quan.is_dead(qa)) : List<&2, Word(8n)>},
-              K.P2({a_s == BadSym() : Fa.Sym}, PendBad(drest, xrest, prest))))))
-
-def pend_bad.split(ds: List<&2, Nv.Pend>, xs: List<&2, El.Arg>, p: Fa.Sym, h: PendBad(ds, xs, p), -P: Type,
-  cont: @+sp: PendSplit -> PendSplitOk(sp, ds, xs, p) -> P) -> P:
-  match ds xs p h:
-    case Nil{} Nil{} _ _:
-      cont(PendSplit.nil{}, ({==}, {==}))
-    case Con{Nv.Pend.arg{+t0}, +drest} Con{El.Arg{+qa, Bk.Term.Var{+v_idx}}, +xrest}
-         Fa.Sym.list{+i1, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{+j}}}, Fa.Sym.list{+i2, +a_s, +prest}}
-         Tuple{ej, Tuple{ea, hr}}:
-      cont(PendSplit.con{t0, drest, qa, v_idx, xrest, i1, j, i2, a_s, prest}, ({==}, ({==}, ({==}, (ej, (ea, hr))))))
-    case Nil{} Con{_, _} _ e:
-      Empty.absurd(P, e)
-    case Con{_, _} Nil{} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.two{_}, _} Con{_, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.field{_}, _} Con{_, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.fields{_, _}, _} Con{_, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.atom{_} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.list{_, _, _}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.loc{_}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{_}}}, Fa.Sym.atom{_}} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.rfl{}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.nil{}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.tup{_, _, _}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.ctor{_, _}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.odd{_}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.nat{_}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.u32{_}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.word{_, _}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.fun{_, _}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.exp{_, _}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Var{_}}, _} Fa.Sym.list{_, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.con{_, _}}}, _} e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ref{_}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Ann{_, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Let{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Min{_, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lam{_, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.App{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Tup{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Prj{_}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Mat{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Efq{}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Lab{_}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rfl{}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Rwt{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Typ{_}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.All{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Sig{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Enu{_}}, _} _ e:
-      Empty.absurd(P, e)
-    case Con{Nv.Pend.arg{_}, _} Con{El.Arg{_, Bk.Term.Eql{_, _, _}}, _} _ e:
-      Empty.absurd(P, e)
+  pend_bad.split(ds, xs, p_sym, hpb,
+    FlatRefOk(Fa.Code.flat(Who.Code.with(fd, Nv.Out.code(Nv.Lam.out(Some{k}, ds, p_q, ob))),
+      Fa.Place{Nt.Home.def{s, k0}, ns}, env, n, bs, u), sg, Nt.Home.def{s, k0}, u),
+    sp => hsp => run.lam.step.sp(sp, ds, xs, p_sym, ob, p_q, b, fd, s, k0, ns, sg, k, e_trm, tn, env, n, bs, u, e_sym, all_sym, hsp, eob, hbl, hwaits, elen, e0, e1, e2, henv, hbs, ih))
 
 def run.prj.out.go(oh: Nv.Out, +h: Bk.Term, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>, +ns: Nm.Trie<Fc.Info>, +sg: Nm.Trie<Nv.Sig>,
   +tn: List<&2, Bool>, +k: List<&2, Word(8n)>, +t0: Bool, +drest: List<&2, Nv.Pend>,
@@ -5132,81 +4976,18 @@ def run.term.ref_ok(t: Bk.Term, +fd: Bool, +s: Nt.Side, +k0: List<&2, Word(8n)>,
 
 def term.is_fun.false.waits(v: Bk.Term, h: {Nv.Term.is_fun(v) == False{} : Bool}) ->
   {El.Eval.waits(El.Eval.walk(v, Nil{}, Nil{})) == False{} : Bool}:
-  match v h:
-    case Bk.Term.App{_, _, Bk.Term.Var{_}} h0:
-      h0
-    case Bk.Term.App{_, _, Bk.Term.Ref{_}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Ann{_, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Let{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Min{_, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Lam{_, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.App{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Tup{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Prj{_}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Mat{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Efq{}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Lab{_}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Rfl{}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Rwt{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Typ{_}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.All{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Sig{_, _, _}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Enu{_}} _:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Eql{_, _, _}} _:
-      {==}
-    case Bk.Term.Lam{_, _} hf:
-      K.ft({True{} == False{} : Bool}, hf)
-    case Bk.Term.Prj{_} hf:
-      K.ft({True{} == False{} : Bool}, hf)
-    case Bk.Term.Mat{_, _, _} hf:
-      K.ft({True{} == False{} : Bool}, hf)
-    case Bk.Term.Efq{} hf:
-      K.ft({True{} == False{} : Bool}, hf)
-    case Bk.Term.Var{_} _:
-      {==}
-    case Bk.Term.Ref{_} _:
-      {==}
-    case Bk.Term.Ann{_, _} _:
-      {==}
-    case Bk.Term.Let{_, _, _} _:
-      {==}
-    case Bk.Term.Min{_, _} _:
-      {==}
-    case Bk.Term.Tup{_, _, _} _:
-      {==}
-    case Bk.Term.Lab{_} _:
-      {==}
-    case Bk.Term.Rfl{} _:
-      {==}
-    case Bk.Term.Rwt{_, _, _} _:
-      {==}
-    case Bk.Term.Typ{_} _:
-      {==}
-    case Bk.Term.All{_, _, _} _:
-      {==}
-    case Bk.Term.Sig{_, _, _} _:
-      {==}
-    case Bk.Term.Enu{_} _:
-      {==}
-    case Bk.Term.Eql{_, _, _} _:
-      {==}
+  Tv.term.at.f(8n, K.P2(Bool, Bool), v,
+    u => (Nv.Term.is_fun(u), El.Eval.waits(El.Eval.walk(u, Nil{}, Nil{}))),
+    u => (Nv.Term.is_fun(u), Nv.Term.is_fun(u)),
+    _ => p => {K.p2.fst(Bool, Bool, p) == False{} : Bool} -> {K.p2.snd(Bool, Bool, p) == False{} : Bool},
+    +_ => h0 => h0,
+    {==},
+    +q => +f => +x =>
+      Tv.term.at.f(0n, K.P2(Bool, Bool), x,
+        u => (Nv.Term.is_fun(Bk.Term.App{q, f, u}), El.Eval.waits(El.Eval.walk(Bk.Term.App{q, f, u}, Nil{}, Nil{}))),
+        u => (Nv.Term.is_fun(Bk.Term.App{q, f, u}), False{}),
+        _ => p => {K.p2.fst(Bool, Bool, p) == False{} : Bool} -> {K.p2.snd(Bool, Bool, p) == False{} : Bool},
+        +_ => _ => {==}, {==}, +_ => h0 => h0))(h)
 
 
 def blocks.rev.len(bs: List<&2, Fl.Block>, +acc: List<&2, Fl.Block>) ->

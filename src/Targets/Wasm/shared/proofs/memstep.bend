@@ -28,9 +28,9 @@ import ../../../../Shared/proofs/double.bend as Dou
 # the two memories of our module: the bytes b of the first, and q pages of the bytes f, which
 # are those of the arrays
 type Two is Data:
-  Two{b: Mm.Wasm.Bytes, q: Nat, f: Mm.Wasm.Bytes}
+  Two{b: Mm.Wasm.Bytes(), q: Nat, f: Mm.Wasm.Bytes()}
 
-def Two.b(m: Two) -> Mm.Wasm.Bytes:
+def Two.b(m: Two) -> Mm.Wasm.Bytes():
   match m:
     case Two{b, _, _}:
       b
@@ -40,13 +40,13 @@ def Two.q(m: Two) -> Nat:
     case Two{_, q, _}:
       q
 
-def Two.f(m: Two) -> Mm.Wasm.Bytes:
+def Two.f(m: Two) -> Mm.Wasm.Bytes():
   match m:
     case Two{_, _, f}:
       f
 
 # m with the first memory b
-def Two.with(+m: Two, b: Mm.Wasm.Bytes) -> Two:
+def Two.with(+m: Two, b: Mm.Wasm.Bytes()) -> Two:
   Two{b, Two.q(m), Two.f(m)}
 
 def Mem.word(j: Nat, m: Two) -> Word(64n):
@@ -289,7 +289,7 @@ def word.other(+i: Nat, +j: Nat, +m: Two, +v: Word(64n), +hi: {N.fits(29n, i) ==
 # The second memory
 # -----------------
 
-def Two.far(+m: Two, f: Mm.Wasm.Bytes) -> Two:
+def Two.far(+m: Two, f: Mm.Wasm.Bytes()) -> Two:
   Two{Two.b(m), Two.q(m), f}
 
 def exec.far.load(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: List<&2, Bool>, +x: Nat, -st: List<&2, Sx.Wasm.Value>,

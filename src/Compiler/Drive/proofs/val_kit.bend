@@ -107,62 +107,9 @@ def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Val>, -G: Type, -x: Cd.Val, h: R
 # Names
 # -----
 
-def cmp.fin.eq(x: Bool, y: Bool, c: Cmp, h: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c)))) -> R.True(Cmp.is_eq(c)):
-  match c:
-    case LT{}:
-      h
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
-
-def cmp.fin.bit(c: Cmp, x: Bool, y: Bool, h: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c)))) -> {x == y : Bool}:
-  match c:
-    case LT{}:
-      ff({x == y : Bool}, h)
-    case EQ{}:
-      match x y:
-        case True{} True{}:
-          {==}
-        case False{} False{}:
-          {==}
-        case True{} False{}:
-          ff({True{} == False{} : Bool}, h)
-        case False{} True{}:
-          h
-    case GT{}:
-      ff({x == y : Bool}, h)
-
-# words that compare equal are equal
-def word.eq(n: Nat, a: Word(n), b: Word(n), +h: R.True(Cmp.is_eq(Word.cmp(n, a, b)))) -> {a == b : Word(n)}:
-  match n:
-    case 0n:
-      match a b:
-        case WNil{} WNil{}:
-          {==}
-    case 1n+(+p):
-      match a b:
-        case WCon{+x, +at} WCon{+y, +bt}:
-          +c = Word.cmp(p, at, bt)
-          %cmp.fin.bit(c, x, y, h) : {WCon{x, at} == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {WCon{x, at} == WCon{x, _} : Word(1n+p)}
-          {==}
-
 # names that compare equal are equal
 def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: R.True(Sd.Name.is_eq(a, b))) -> {a == b : List<&2, Word(8n)>}:
-  match a b:
-    case Nil{} Nil{}:
-      {==}
-    case Nil{} Con{y, ys}:
-      ff({Nil{} == Con{y, ys} : List<&2, Word(8n)>}, h)
-    case Con{x, xs} Nil{}:
-      ff({Con{x, xs} == Nil{} : List<&2, Word(8n)>}, h)
-    case Con{+x, +xs} Con{+y, +ys}:
-      +e1 = word.eq(8n, x, y, and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
-      +e2 = name.eq(xs, ys, and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
-      %e1 : {Con{x, xs} == Con{_, ys} : List<&2, Word(8n)>}
-      %e2 : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
-      {==}
+  Np.name.eq(a, b, h)
 
 def same.eq(+a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>, +h: R.True(Nm.Name.same(a, b))) -> {a == b : List<&2, Word(8n)>}:
   Np.same.eq(a, b, h)

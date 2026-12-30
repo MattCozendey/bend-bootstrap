@@ -14,8 +14,6 @@ import ./run_live_steps.bend as LS
 import ./run_live.bend as RL
 import ./run_type_fits.bend as RF
 import ./run_type_gen.bend as RG
-import ./run_type.bend as RT
-import ./run_reduces.bend as RR
 import ./run_value_form.bend as VF
 import ./run_value_data.bend as VD
 

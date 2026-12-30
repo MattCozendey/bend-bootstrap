@@ -5,9 +5,7 @@ import ../impl.bend as Th
 import ./subst.bend as Sb
 import ./meta_subst.bend as MS
 import ./meta_fits.bend as MF
-import ./meta_par.bend as MP
 import ./typed_data.bend as TD
-import ./typed_shift.bend as TS
 import ./typed_subst.bend as TB
 
 # Typing: the forms that a solver's proof uses

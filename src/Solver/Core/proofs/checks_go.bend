@@ -1,7 +1,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
@@ -11,15 +10,12 @@ import ../ones.bend as On
 import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../solver.bend as V
-import ../impl.bend as Cr
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_price.bend as Pc
 import ./checks_kept.bend as Kk
 import ./solver_every.bend as E
 import ./store_grow.bend as Gr
-import ./solver_out.bend as O
-import ./solver_part.bend as Pt
 import ./ones_known.bend as Ok
 import ./solver_check.bend as Ck
 

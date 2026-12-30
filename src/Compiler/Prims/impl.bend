@@ -1905,19 +1905,59 @@ def Ren.kept() -> List<&2, List<&2, Word(8n)>>:
   [Name.of([81, 48]), Name.of([81, 49]), Name.of([81, 50]), Pg.Program.name.unit(), Pg.Program.name.true(), Pg.Program.name.false(),
     Pg.Program.name.wnil(), Pg.Program.name.wcon(), Name.zero(), Name.succ(), Name.u32(), Name.tuple(), Name.lt(), Name.eq(), Name.gt(), Name.adc()]
 
+def Ren.fresh.if(hit: Bool, z: List<&2, Word(8n)>, bs: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match hit:
+    case True{}:
+      False{}
+    case False{}:
+      Bool.not(Names.has(bs, z))
+
 # z is none of the names as and bs
 def Ren.fresh(+z: List<&2, Word(8n)>, as: List<&2, List<&2, Word(8n)>>, bs: List<&2, List<&2, Word(8n)>>) -> Bool:
-  Bool.not(Bool.or(Names.has(as, z), Names.has(bs, z)))
+  Ren.fresh.if(Names.has(as, z), z, bs)
+
+def Ren.ok.k1(hit: Bool, y: List<&2, Word(8n)>) -> Bool:
+  match hit:
+    case True{}:
+      False{}
+    case False{}:
+      Bool.not(Names.has(Ren.kept(), y))
+
+def Ren.ok.fy(ok: Bool, x: List<&2, Word(8n)>, y: List<&2, Word(8n)>) -> Bool:
+  match ok:
+    case False{}:
+      False{}
+    case True{}:
+      Ren.ok.k1(Names.has(Ren.kept(), x), y)
+
+def Ren.ok.fx(ok: Bool, x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, as: List<&2, List<&2, Word(8n)>>, bs: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match ok:
+    case False{}:
+      False{}
+    case True{}:
+      Ren.ok.fy(Ren.fresh(y, as, bs), x, y)
+
+def Ren.ok.head(eq: Bool, +x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +bs: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match eq:
+    case True{}:
+      False{}
+    case False{}:
+      Ren.ok.fx(Ren.fresh(x, as, bs), x, y, as, bs)
+
+def Ren.ok.step(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>, ok: Bool) -> Bool:
+  match a b ok:
+    case _ _ False{}:
+      False{}
+    case Nil{} Nil{} True{}:
+      True{}
+    case Con{+x, +as} Con{+y, +bs} True{}:
+      Ren.ok.step(as, bs, Ren.ok.head(Sd.Name.is_eq(x, y), x, y, as, bs))
+    case _ _ _:
+      False{}
 
 # a and b are as long, and no name of them comes twice or is one of Ren.kept
 def Ren.ok.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match a b:
-    case Nil{} Nil{}:
-      True{}
-    case Con{+x, +as} Con{+y, +bs}:
-      Bool.all(Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Ren.fresh(x, as, bs), Bool.and(Ren.fresh(y, as, bs), Bool.and(Bool.not(Names.has(Ren.kept(), x)), Bool.not(Names.has(Ren.kept(), y)))))), u => Ren.ok.go(as, bs))
-    case _ _:
-      False{}
+  Ren.ok.step(a, b, True{})
 
 # r is a swap, which keeps the labels of Ren.kept
 def Ren.ok(r: Ren) -> Bool:

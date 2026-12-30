@@ -7,7 +7,6 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
-import ../store.bend as S
 import ../live.bend as L
 import ./meaning.bend as Mg
 import ./known_terms.bend as Kt

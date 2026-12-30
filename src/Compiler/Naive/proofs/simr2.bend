@@ -3,8 +3,10 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../impl.bend as Nv
 import ./kit.bend as K
 import ./pick.bend as P
@@ -113,86 +115,10 @@ def isR(t: Bk.Term) -> Bool:
       False{}
 
 def ty.rfl(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {isR(t) == False{} : Bool}:
-  match t:
-    case Bk.Term.Rfl{}:
-      K.ff({isR(Bk.Term.Rfl{}) == False{} : Bool}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(17n, Bool, t, isR, _ => False{}, u => b => {Gh.is_ty(u) == True{} : Bool} -> {b == False{} : Bool}, _ => _ => {==}, {==}, h0 => K.ff({isR(Bk.Term.Rfl{}) == False{} : Bool}, h0))(h)
 
 def node.rfl(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {isR(El.Term.subst(t, e, 0n)) == False{} : Bool}:
-  match t:
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Var{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Ref{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Ref{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Ann{z0, z1}:
-      K.ff({isR(El.Term.subst(Bk.Term.Ann{z0, z1}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Let{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Let{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Typ{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Typ{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Min{z0, z1}:
-      K.ff({isR(El.Term.subst(Bk.Term.Min{z0, z1}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.All{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.App{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.App{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Sig{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Tup{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Enu{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Enu{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Lab{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Lab{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Eql{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Rfl{}:
-      K.ff({isR(El.Term.subst(Bk.Term.Rfl{}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Rwt{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
+  G2.takes.at(t, u => {isR(El.Term.subst(u, e, 0n)) == False{} : Bool}, h, _ => _ => {==}, _ => {==}, _ => _ => _ => {==}, {==})
 
 def rt.rfl(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isR(Gh.rt(xs, k)) == False{} : Bool}:
   match xs:
@@ -202,45 +128,8 @@ def rt.rfl(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isR(Gh.rt(xs, k)) =
       {==}
 
 def cast.no(t: Bk.Term, -f: Bk.Term, h: {isR(t) == False{} : Bool}) -> {El.Eval.step.cast(t, f) == None{} : Maybe<Bk.Term>}:
-  match t:
-    case Bk.Term.Rfl{}:
-      K.ft({El.Eval.step.cast(Bk.Term.Rfl{}, f) == None{} : Maybe<Bk.Term>}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(17n, Maybe<Bk.Term>, t, u => El.Eval.step.cast(u, f), _ => None{}, u => r => {isR(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==}, h0 => K.ft({El.Eval.step.cast(Bk.Term.Rfl{}, f) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def rwt.no(+ds: List<&2, Bk.Def>, +t: Bk.Term, -P0: Bk.Term, -f: Bk.Term, +hv: E.Vl(ds, t), h: {isR(t) == False{} : Bool}) -> E.No(ds, Bk.Term.Rwt{t, P0, f}):
   ((%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, t), None{}, E.vl.none(ds, t, hv)) : {El.Eval.step.rwt(t, P0, f, _, El.Eval.vals(ds, t, False{})) == None{} : Maybe<Bk.Term>};
@@ -296,128 +185,20 @@ def min.step(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +ha: E.Vl(ds, a), 
   {==}
 
 def meet.no.r(-i: List<&2, Word(8n)>, b: Bk.Term, h: {G2.isL(b) == False{} : Bool}) -> {El.Eval.meet(Bk.Term.Lab{i}, b) == None{} : Maybe<Bk.Term>}:
-  match b:
-    case Bk.Term.Lab{+j}:
-      K.ft({El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}) == None{} : Maybe<Bk.Term>}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(13n, Maybe<Bk.Term>, b, u => El.Eval.meet(Bk.Term.Lab{i}, u), _ => None{}, u => r => {G2.isL(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def meet.no.l(a: Bk.Term, -b: Bk.Term, h: {G2.isL(a) == False{} : Bool}) -> {El.Eval.meet(a, b) == None{} : Maybe<Bk.Term>}:
-  match a:
-    case Bk.Term.Lab{+j}:
-      K.ft({El.Eval.meet(Bk.Term.Lab{j}, b) == None{} : Maybe<Bk.Term>}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(13n, Maybe<Bk.Term>, a, u => El.Eval.meet(u, b), _ => None{}, u => r => {G2.isL(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({El.Eval.meet(Bk.Term.Lab{j}, b) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def smin.no.r(-i: List<&2, Word(8n)>, b: Cd.Val, -k: List<&2, Cd.Frame>, h: {M.is_lab(b) == False{} : Bool}) -> {Cd.Step.min(Cd.Val.lab{i}, b, k) == Cd.Step.stuck{} : Cd.Step}:
-  match b:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, k) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.at.f(0n, Cd.Step, b, u => Cd.Step.min(Cd.Val.lab{i}, u, k), _ => Cd.Step.stuck{}, u => r => {M.is_lab(u) == False{} : Bool} -> {r == Cd.Step.stuck{} : Cd.Step},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, k) == Cd.Step.stuck{} : Cd.Step}, h0))(h)
 
 def smin.no.l(a: Cd.Val, -b: Cd.Val, -k: List<&2, Cd.Frame>, h: {M.is_lab(a) == False{} : Bool}) -> {Cd.Step.min(a, b, k) == Cd.Step.stuck{} : Cd.Step}:
-  match a:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{j}, b, k) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.at.f(0n, Cd.Step, a, u => Cd.Step.min(u, b, k), _ => Cd.Step.stuck{}, u => r => {M.is_lab(u) == False{} : Bool} -> {r == Cd.Step.stuck{} : Cd.Step},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({Cd.Step.min(Cd.Val.lab{j}, b, k) == Cd.Step.stuck{} : Cd.Step}, h0))(h)
 
 def min.st(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +a: Gh.G, +ha: {Gh.full(a) == True{} : Bool}, +hx: Gh.wf(a, ds), ek: {Cd.Step.min(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.stuck{} : Cd.Step}, em: {El.Eval.meet(Gh.tm(a), Gh.tm(g)) == None{} : Maybe<Bk.Term>}) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.mina{a}, fs}}>:
   +t = {Bk.Term.Min{Gh.tm(a), Gh.tm(g)} : Bk.Term}

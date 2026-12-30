@@ -8,9 +8,9 @@ import Base
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/view_pick.bend as P
 import ../../Flow/proofs/view.bend as Vf
 import ../impl.bend as Sl
 import ../../../Shared/proofs/u32.bend as U32
@@ -22,29 +22,31 @@ def nat(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}
 def Name() -> Data:
   List<&2, Word(8n)>
 
+def val.same.nat(+n1: Nat, v2: Fl.Val, h1: {Sl.Atom.same(Fl.Atom.imm{Fl.Val.nat{n1}}, Fl.Atom.imm{v2}) == True{} : Bool}) -> {Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{v2} : Fl.Atom}:
+  Vf.val.at(5n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.nat{n1}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{w} : Fl.Atom}, h1, {==},
+    n2 => h0 => (%K.eq.nat(n1, n2, h0) : {Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{Fl.Val.nat{_}} : Fl.Atom}; {==}))
+
+def val.same.u32(+x1: U32, v2: Fl.Val, h1: {Sl.Atom.same(Fl.Atom.imm{Fl.Val.u32{x1}}, Fl.Atom.imm{v2}) == True{} : Bool}) -> {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{v2} : Fl.Atom}:
+  Vf.val.at(6n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.u32{x1}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{w} : Fl.Atom}, h1, {==},
+    x2 => h0 => (%U32.u32.eq(x1, x2, h0) : {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{Fl.Val.u32{_}} : Fl.Atom}; {==}))
+
+def val.same.ctor(+k1: Name(), vs1: Fl.Val, +v2: Fl.Val, h1: {Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, vs1}}, Fl.Atom.imm{v2}) == True{} : Bool}) -> {Fl.Atom.imm{Fl.Val.ctor{k1, vs1}} == Fl.Atom.imm{v2} : Fl.Atom}:
+  Vf.val.at(11n, vs1, u => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, u}}, Fl.Atom.imm{v2}), u => {Fl.Atom.imm{Fl.Val.ctor{k1, u}} == Fl.Atom.imm{v2} : Fl.Atom}, h1, {==},
+    h0 => Vf.val.at(4n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{w} : Fl.Atom}, h0, {==},
+      k2 => vs2 => h2 => Vf.val.at(11n, vs2, u2 => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}}, Fl.Atom.imm{Fl.Val.ctor{k2, u2}}), u2 => {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{k2, u2}} : Fl.Atom}, h2, {==},
+        h3 => (%Np.same.eq(k1, k2, h3) : {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{_, Fl.Val.nil{}}} : Fl.Atom}; {==}))))
+
 def val.same(v1: Fl.Val, +v2: Fl.Val, +h: {Sl.Atom.same(Fl.Atom.imm{v1}, Fl.Atom.imm{v2}) == True{} : Bool}) -> {Fl.Atom.imm{v1} == Fl.Atom.imm{v2} : Fl.Atom}:
-  match v1:
-    case Fl.Val.ctor{+k1, +vs1}:
-      Vf.val.at(11n, vs1, u => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, u}}, Fl.Atom.imm{v2}), u => {Fl.Atom.imm{Fl.Val.ctor{k1, u}} == Fl.Atom.imm{v2} : Fl.Atom}, h, {==},
-        h0 => Vf.val.at(4n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{w} : Fl.Atom}, h0, {==},
-          k2 => vs2 => h1 => Vf.val.at(11n, vs2, u2 => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}}, Fl.Atom.imm{Fl.Val.ctor{k2, u2}}), u2 => {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{k2, u2}} : Fl.Atom}, h1, {==},
-            h2 => (%Np.same.eq(k1, k2, h2) : {Fl.Atom.imm{Fl.Val.ctor{k1, Fl.Val.nil{}}} == Fl.Atom.imm{Fl.Val.ctor{_, Fl.Val.nil{}}} : Fl.Atom}; {==}))))
-    case Fl.Val.nat{+n1}:
-      Vf.val.at(5n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.nat{n1}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{w} : Fl.Atom}, h, {==},
-        n2 => h0 => (%K.eq.nat(n1, n2, h0) : {Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{Fl.Val.nat{_}} : Fl.Atom}; {==}))
-    case Fl.Val.u32{+x1}:
-      Vf.val.at(6n, v2, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.u32{x1}}, Fl.Atom.imm{w}), w => {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{w} : Fl.Atom}, h, {==},
-        x2 => h0 => (%U32.u32.eq(x1, x2, h0) : {Fl.Atom.imm{Fl.Val.u32{x1}} == Fl.Atom.imm{Fl.Val.u32{_}} : Fl.Atom}; {==}))
-    case Fl.Val.lab{+k1}: K.ff({Fl.Atom.imm{Fl.Val.lab{k1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.rfl{}: K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.opq{}: K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.tup{+q1, +a1, +b1}: K.ff({Fl.Atom.imm{Fl.Val.tup{q1, a1, b1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.word{+n1, +w1}: K.ff({Fl.Atom.imm{Fl.Val.word{n1, w1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.odd{+k1}: K.ff({Fl.Atom.imm{Fl.Val.odd{k1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.fun{+f1, +vs1}: K.ff({Fl.Atom.imm{Fl.Val.fun{f1, vs1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.exp{+f1, +vs1}: K.ff({Fl.Atom.imm{Fl.Val.exp{f1, vs1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.nil{}: K.ff({Fl.Atom.imm{Fl.Val.nil{}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
-    case Fl.Val.con{+a1, +b1}: K.ff({Fl.Atom.imm{Fl.Val.con{a1, b1}} == Fl.Atom.imm{v2} : Fl.Atom}, h)
+  Vf.val.at.f(6n, Bool, v1,
+    u => Sl.Atom.same(Fl.Atom.imm{u}, Fl.Atom.imm{v2}),
+    Vf.val.mask_f(6n, Bool, u => Sl.Atom.same(Fl.Atom.imm{u}, Fl.Atom.imm{v2}), _ => False{}),
+    u => b => @+hb: {b == True{} : Bool} -> {Fl.Atom.imm{u} == Fl.Atom.imm{v2} : Fl.Atom},
+    +u => +hb => Vf.val.at2(4n, 5n, u, Vf.val.mask_f(6n, Bool, x => Sl.Atom.same(Fl.Atom.imm{x}, Fl.Atom.imm{v2}), _ => False{}),
+      x => {Fl.Atom.imm{x} == Fl.Atom.imm{v2} : Fl.Atom}, hb, {==},
+      +k1 => +vs1 => +h1 => val.same.ctor(k1, vs1, v2, h1),
+      +n1 => +h1 => val.same.nat(n1, v2, h1)),
+    {==},
+    +x1 => +h1 => val.same.u32(x1, v2, h1))(h)
 
 def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {a == b : Fl.Atom}:
   match a b:
@@ -61,127 +63,31 @@ def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {
 
 def atoms(a: List<&2, Fl.Atom>, b: List<&2, Fl.Atom>, +h: {Sl.Atoms.same(a, b) == True{} : Bool}) -> {a == b : List<&2, Fl.Atom>}:
   match a b:
-    case Nil{} Nil{}:
-      {==}
-    case Nil{} Con{+y, +s}:
-      K.ff({Nil{} == Con{y, s} : List<&2, Fl.Atom>}, h)
-    case Con{+x, +r} Nil{}:
-      K.ff({Con{x, r} == Nil{} : List<&2, Fl.Atom>}, h)
+    case Nil{} Nil{}: {==}
+    case Nil{} Con{+y, +s}: K.ff({Nil{} == Con{y, s} : List<&2, Fl.Atom>}, h)
+    case Con{+x, +r} Nil{}: K.ff({Con{x, r} == Nil{} : List<&2, Fl.Atom>}, h)
     case Con{+x, +r} Con{+y, +s}:
       %atom(x, y, K.and.l(Sl.Atom.same(x, y), Sl.Atoms.same(r, s), h)) : {Con{x, r} == Con{_, s} : List<&2, Fl.Atom>}
       %atoms(r, s, K.and.r(Sl.Atom.same(x, y), Sl.Atoms.same(r, s), h)) : {Con{x, r} == Con{x, _} : List<&2, Fl.Atom>}
       {==}
 
-def prim.no() -> Nt.Prim -> Bool:
-  \{Nt.Prim.nat_add: False{}; \{Nt.Prim.nat_sub: False{}; \{Nt.Prim.nat_mul: False{}; \{Nt.Prim.nat_double: False{};
-  \{Nt.Prim.nat_pred: False{}; \{Nt.Prim.nat_div: False{}; \{Nt.Prim.nat_mod: False{}; \{Nt.Prim.u32_add: False{};
-  \{Nt.Prim.u32_sub: False{}; \{Nt.Prim.u32_mul: False{}; \{Nt.Prim.u32_div: False{}; \{Nt.Prim.u32_mod: False{};
-  \{Nt.Prim.u32_and: False{}; \{Nt.Prim.u32_or: False{}; \{Nt.Prim.u32_xor: False{}; \{Nt.Prim.u32_not: False{};
-  \{Nt.Prim.u32_inc: False{}; \{Nt.Prim.u32_shl: False{}; \{Nt.Prim.u32_shr: False{}; \{Nt.Prim.u32_shln: False{};
-  \{Nt.Prim.u32_shrn: False{}; \{Nt.Prim.u32_to_nat: False{}; \{Nt.Prim.u32_count: c => False{}; \{Nt.Prim.u32_from_nat: False{};
-  \{Nt.Prim.u32_fit: n => False{}; \{Nt.Prim.word_u32: n => False{}; \{Nt.Prim.word_nat: n => False{};
-  \{Nt.Prim.u32_word: False{}; \{Nt.Prim.word_tail: n => False{}; \{Nt.Prim.f32: o => False{}; \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
+def prim.peel(+idx: Nat, a: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
+  +h: {pr(a) == True{} : Bool},
+  e: {Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) == Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) : Nt.Prim -> Bool},
+  hit: Nv.Prim.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
+  rest: @+u: Nt.Prim -> @+hb: {Nv.prim.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(a):
+  Nv.prim.at.f(idx, Bool, a, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}),
+    u => b => @+hb: {b == True{} : Bool} -> G(u), rest, e, hit)(h)
 
-def prim.mask(+idx: Nat, pr: Nt.Prim -> Bool) -> Nt.Prim -> Bool:
-  \{Nt.Prim.nat_add: pr(Nt.Prim.nat_add{}); \{Nt.Prim.nat_sub: pr(Nt.Prim.nat_sub{});
-  \{Nt.Prim.nat_mul: pr(Nt.Prim.nat_mul{}); \{Nt.Prim.nat_double: pr(Nt.Prim.nat_double{});
-  \{Nt.Prim.nat_pred: P.mask.b(Nat.is_eq(idx, 0n), pr(Nt.Prim.nat_pred{}));
-  \{Nt.Prim.nat_div: pr(Nt.Prim.nat_div{}); \{Nt.Prim.nat_mod: pr(Nt.Prim.nat_mod{}); \{Nt.Prim.u32_add: pr(Nt.Prim.u32_add{});
-  \{Nt.Prim.u32_sub: P.mask.b(Nat.is_eq(idx, 1n), pr(Nt.Prim.u32_sub{}));
-  \{Nt.Prim.u32_mul: pr(Nt.Prim.u32_mul{}); \{Nt.Prim.u32_div: pr(Nt.Prim.u32_div{}); \{Nt.Prim.u32_mod: pr(Nt.Prim.u32_mod{});
-  \{Nt.Prim.u32_and: pr(Nt.Prim.u32_and{}); \{Nt.Prim.u32_or: pr(Nt.Prim.u32_or{}); \{Nt.Prim.u32_xor: pr(Nt.Prim.u32_xor{});
-  \{Nt.Prim.u32_not: pr(Nt.Prim.u32_not{}); \{Nt.Prim.u32_inc: pr(Nt.Prim.u32_inc{});
-  \{Nt.Prim.u32_shl: P.mask.b(Nat.is_eq(idx, 2n), pr(Nt.Prim.u32_shl{}));
-  \{Nt.Prim.u32_shr: P.mask.b(Nat.is_eq(idx, 3n), pr(Nt.Prim.u32_shr{}));
-  \{Nt.Prim.u32_shln: pr(Nt.Prim.u32_shln{}); \{Nt.Prim.u32_shrn: pr(Nt.Prim.u32_shrn{}); \{Nt.Prim.u32_to_nat: pr(Nt.Prim.u32_to_nat{});
-  \{Nt.Prim.u32_count: c => pr(Nt.Prim.u32_count{c}); \{Nt.Prim.u32_from_nat: pr(Nt.Prim.u32_from_nat{});
-  \{Nt.Prim.u32_fit: n => pr(Nt.Prim.u32_fit{n}); \{Nt.Prim.word_u32: n => pr(Nt.Prim.word_u32{n});
-  \{Nt.Prim.word_nat: n => pr(Nt.Prim.word_nat{n}); \{Nt.Prim.u32_word: pr(Nt.Prim.u32_word{});
-  \{Nt.Prim.word_tail: n => pr(Nt.Prim.word_tail{n}); \{Nt.Prim.f32: o => pr(Nt.Prim.f32{o}); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
-
-def Prim.Hit(idx: Nat, G: Nt.Prim -> Type) -> Type:
-  match idx:
-    case 0n: G(Nt.Prim.nat_pred{})
-    case 1n: G(Nt.Prim.u32_sub{})
-    case 2n: G(Nt.Prim.u32_shl{})
-    case 3n: G(Nt.Prim.u32_shr{})
-    case _: Unit
-
-def prim.dead(+p: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type, h: {pr(p) == True{} : Bool}, ec: {pr(p) == False{} : Bool}) -> G(p):
-  K.ff(G(p), (%ec : {_ == True{} : Bool}; h))
-
-def prim.at(+idx: Nat, b: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
-  h: {pr(b) == True{} : Bool},
-  e: {prim.mask(idx, pr) == prim.no() : Nt.Prim -> Bool},
-  hit: Prim.Hit(idx, G)) -> G(b):
-  match b:
-    case Nt.Prim.nat_pred{}:
-      P.at.b(idx, 0n, pr(Nt.Prim.nat_pred{}), G(Nt.Prim.nat_pred{}), n => Prim.Hit(n, G), h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_pred{}), prim.mask(idx, pr), prim.no(), e), hit, x => _ => x)
-    case Nt.Prim.u32_sub{}:
-      P.at.b(idx, 1n, pr(Nt.Prim.u32_sub{}), G(Nt.Prim.u32_sub{}), n => Prim.Hit(n, G), h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_sub{}), prim.mask(idx, pr), prim.no(), e), hit, x => _ => x)
-    case Nt.Prim.u32_shl{}:
-      P.at.b(idx, 2n, pr(Nt.Prim.u32_shl{}), G(Nt.Prim.u32_shl{}), n => Prim.Hit(n, G), h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_shl{}), prim.mask(idx, pr), prim.no(), e), hit, x => _ => x)
-    case Nt.Prim.u32_shr{}:
-      P.at.b(idx, 3n, pr(Nt.Prim.u32_shr{}), G(Nt.Prim.u32_shr{}), n => Prim.Hit(n, G), h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_shr{}), prim.mask(idx, pr), prim.no(), e), hit, x => _ => x)
-    case Nt.Prim.nat_add{}: prim.dead(Nt.Prim.nat_add{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_add{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.nat_sub{}: prim.dead(Nt.Prim.nat_sub{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_sub{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.nat_mul{}: prim.dead(Nt.Prim.nat_mul{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_mul{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.nat_double{}: prim.dead(Nt.Prim.nat_double{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_double{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.nat_div{}: prim.dead(Nt.Prim.nat_div{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_div{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.nat_mod{}: prim.dead(Nt.Prim.nat_mod{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.nat_mod{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_add{}: prim.dead(Nt.Prim.u32_add{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_add{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_mul{}: prim.dead(Nt.Prim.u32_mul{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_mul{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_div{}: prim.dead(Nt.Prim.u32_div{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_div{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_mod{}: prim.dead(Nt.Prim.u32_mod{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_mod{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_and{}: prim.dead(Nt.Prim.u32_and{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_and{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_or{}: prim.dead(Nt.Prim.u32_or{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_or{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_xor{}: prim.dead(Nt.Prim.u32_xor{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_xor{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_not{}: prim.dead(Nt.Prim.u32_not{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_not{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_inc{}: prim.dead(Nt.Prim.u32_inc{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_inc{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_shln{}: prim.dead(Nt.Prim.u32_shln{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_shln{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_shrn{}: prim.dead(Nt.Prim.u32_shrn{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_shrn{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_to_nat{}: prim.dead(Nt.Prim.u32_to_nat{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_to_nat{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_count{+c}: prim.dead(Nt.Prim.u32_count{c}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_count{c}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_from_nat{}: prim.dead(Nt.Prim.u32_from_nat{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_from_nat{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_fit{+n}: prim.dead(Nt.Prim.u32_fit{n}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_fit{n}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.word_u32{+n}: prim.dead(Nt.Prim.word_u32{n}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.word_u32{n}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.word_nat{+n}: prim.dead(Nt.Prim.word_nat{n}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.word_nat{n}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.u32_word{}: prim.dead(Nt.Prim.u32_word{}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.u32_word{}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.word_tail{+n}: prim.dead(Nt.Prim.word_tail{n}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.word_tail{n}), prim.mask(idx, pr), prim.no(), e))
-    case Nt.Prim.f32{+o}: prim.dead(Nt.Prim.f32{o}, pr, G, h, Equal.cong(Nt.Prim -> Bool, Bool, f => f(Nt.Prim.f32{o}), prim.mask(idx, pr), prim.no(), e))
-
-def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {a == b : Nt.Prim}:
-  match a:
-    case Nt.Prim.nat_pred{}: prim.at(0n, b, q => Sl.Prim.same(Nt.Prim.nat_pred{}, q), q => {Nt.Prim.nat_pred{} == q : Nt.Prim}, h, {==}, {==})
-    case Nt.Prim.u32_sub{}: prim.at(1n, b, q => Sl.Prim.same(Nt.Prim.u32_sub{}, q), q => {Nt.Prim.u32_sub{} == q : Nt.Prim}, h, {==}, {==})
-    case Nt.Prim.u32_shl{}: prim.at(2n, b, q => Sl.Prim.same(Nt.Prim.u32_shl{}, q), q => {Nt.Prim.u32_shl{} == q : Nt.Prim}, h, {==}, {==})
-    case Nt.Prim.u32_shr{}: prim.at(3n, b, q => Sl.Prim.same(Nt.Prim.u32_shr{}, q), q => {Nt.Prim.u32_shr{} == q : Nt.Prim}, h, {==}, {==})
-    case Nt.Prim.nat_add{}: K.ff({Nt.Prim.nat_add{} == b : Nt.Prim}, h)
-    case Nt.Prim.nat_sub{}: K.ff({Nt.Prim.nat_sub{} == b : Nt.Prim}, h)
-    case Nt.Prim.nat_mul{}: K.ff({Nt.Prim.nat_mul{} == b : Nt.Prim}, h)
-    case Nt.Prim.nat_double{}: K.ff({Nt.Prim.nat_double{} == b : Nt.Prim}, h)
-    case Nt.Prim.nat_div{}: K.ff({Nt.Prim.nat_div{} == b : Nt.Prim}, h)
-    case Nt.Prim.nat_mod{}: K.ff({Nt.Prim.nat_mod{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_add{}: K.ff({Nt.Prim.u32_add{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_mul{}: K.ff({Nt.Prim.u32_mul{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_div{}: K.ff({Nt.Prim.u32_div{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_mod{}: K.ff({Nt.Prim.u32_mod{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_and{}: K.ff({Nt.Prim.u32_and{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_or{}: K.ff({Nt.Prim.u32_or{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_xor{}: K.ff({Nt.Prim.u32_xor{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_not{}: K.ff({Nt.Prim.u32_not{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_inc{}: K.ff({Nt.Prim.u32_inc{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_shln{}: K.ff({Nt.Prim.u32_shln{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_shrn{}: K.ff({Nt.Prim.u32_shrn{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_to_nat{}: K.ff({Nt.Prim.u32_to_nat{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_count{+c}: K.ff({Nt.Prim.u32_count{c} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_from_nat{}: K.ff({Nt.Prim.u32_from_nat{} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_fit{+n}: K.ff({Nt.Prim.u32_fit{n} == b : Nt.Prim}, h)
-    case Nt.Prim.word_u32{+n}: K.ff({Nt.Prim.word_u32{n} == b : Nt.Prim}, h)
-    case Nt.Prim.word_nat{+n}: K.ff({Nt.Prim.word_nat{n} == b : Nt.Prim}, h)
-    case Nt.Prim.u32_word{}: K.ff({Nt.Prim.u32_word{} == b : Nt.Prim}, h)
-    case Nt.Prim.word_tail{+n}: K.ff({Nt.Prim.word_tail{n} == b : Nt.Prim}, h)
-    case Nt.Prim.f32{+o}: K.ff({Nt.Prim.f32{o} == b : Nt.Prim}, h)
+def prim(a: Nt.Prim, +b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {a == b : Nt.Prim}:
+  prim.peel(4n, a, u => Sl.Prim.same(u, b), u => {u == b : Nt.Prim}, h, {==},
+    +h0 => Nv.prim.at(4n, b, q => Sl.Prim.same(Nt.Prim.nat_pred{}, q), q => {Nt.Prim.nat_pred{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
+    +u1 => +h1 => prim.peel(8n, u1, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), u => {u == b : Nt.Prim}, h1, {==},
+      +h0 => Nv.prim.at(8n, b, q => Sl.Prim.same(Nt.Prim.u32_sub{}, q), q => {Nt.Prim.u32_sub{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
+      +u2 => +h2 => prim.peel(17n, u2, Nv.prim.mask_f(8n, Bool, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), _ => False{}), u => {u == b : Nt.Prim}, h2, {==},
+        +h0 => Nv.prim.at(17n, b, q => Sl.Prim.same(Nt.Prim.u32_shl{}, q), q => {Nt.Prim.u32_shl{} == q : Nt.Prim}, h0, {==}, +_ => {==}),
+        +u3 => +h3 => Nv.prim.at(18n, u3, Nv.prim.mask_f(17n, Bool, Nv.prim.mask_f(8n, Bool, Nv.prim.mask_f(4n, Bool, u => Sl.Prim.same(u, b), _ => False{}), _ => False{}), _ => False{}), u => {u == b : Nt.Prim}, h3, {==},
+          +h0 => Nv.prim.at(18n, b, q => Sl.Prim.same(Nt.Prim.u32_shr{}, q), q => {Nt.Prim.u32_shr{} == q : Nt.Prim}, h0, {==}, +_ => {==})))))
 
 def op.pick.lt(+a1: Fl.Atom, +b1: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, r2: Nt.Rel, +a2: Fl.Atom, +b2: Fl.Atom, +x2: Fl.Atom, +y2: Fl.Atom, +h: {Sl.Op.same(Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1}, Fl.Op.pick{r2, a2, b2, x2, y2}) == True{} : Bool}) -> {Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1} == Fl.Op.pick{r2, a2, b2, x2, y2} : Fl.Op}:
   match r2:
@@ -194,29 +100,36 @@ def op.pick.lt(+a1: Fl.Atom, +b1: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, r2: Nt.Re
     case Nt.Rel.eq{}: K.ff({Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1} == Fl.Op.pick{Nt.Rel.eq{}, a2, b2, x2, y2} : Fl.Op}, h)
     case Nt.Rel.bit{}: K.ff({Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1} == Fl.Op.pick{Nt.Rel.bit{}, a2, b2, x2, y2} : Fl.Op}, h)
 
-def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b : Fl.Op}:
-  match a:
-    case Fl.Op.ctor{+k1, +as1}:
-      Vf.op.at(2n, b, q => Sl.Op.same(Fl.Op.ctor{k1, as1}, q), q => {Fl.Op.ctor{k1, as1} == q : Fl.Op}, h, {==},
-        k2 => as2 => h0 =>
-          (%Np.same.eq(k1, k2, K.and.l(Nm.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{_, as2} : Fl.Op};
-          %atoms(as1, as2, K.and.r(Nm.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{k1, _} : Fl.Op}; {==}))
-    case Fl.Op.prim{+p1, +a1, +b1}:
-      Vf.op.at(5n, b, q => Sl.Op.same(Fl.Op.prim{p1, a1, b1}, q), q => {Fl.Op.prim{p1, a1, b1} == q : Fl.Op}, h, {==},
-        p2 => a2 => b2 => h0 =>
-          (%prim(p1, p2, K.and.l(Sl.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h0)) : {Fl.Op.prim{p1, a1, b1} == Fl.Op.prim{_, a2, b2} : Fl.Op};
-          %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2), K.and.r(Sl.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h0))) : {Fl.Op.prim{p1, a1, b1} == Fl.Op.prim{p1, _, b2} : Fl.Op};
-          %atom(b1, b2, K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2), K.and.r(Sl.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h0))) : {Fl.Op.prim{p1, a1, b1} == Fl.Op.prim{p1, a1, _} : Fl.Op}; {==}))
-    case Fl.Op.pick{Nt.Rel.lt{}, +a1, +b1, +x1, +y1}:
+def op.pick(r1: Nt.Rel, +a1: Fl.Atom, +b1: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, +b: Fl.Op, +h: {Sl.Op.same(Fl.Op.pick{r1, a1, b1, x1, y1}, b) == True{} : Bool}) -> {Fl.Op.pick{r1, a1, b1, x1, y1} == b : Fl.Op}:
+  match r1:
+    case Nt.Rel.lt{}:
       Vf.op.at(6n, b, q => Sl.Op.same(Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1}, q), q => {Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, y1} == q : Fl.Op}, h, {==},
         r2 => a2 => b2 => x2 => y2 => h0 => op.pick.lt(a1, b1, x1, y1, r2, a2, b2, x2, y2, h0))
-    case Fl.Op.pick{Nt.Rel.eq{}, +a1, +b1, +x1, +y1}: K.ff({Fl.Op.pick{Nt.Rel.eq{}, a1, b1, x1, y1} == b : Fl.Op}, h)
-    case Fl.Op.pick{Nt.Rel.bit{}, +a1, +b1, +x1, +y1}: K.ff({Fl.Op.pick{Nt.Rel.bit{}, a1, b1, x1, y1} == b : Fl.Op}, h)
-    case Fl.Op.tup{+q1, +a1, +b1}: K.ff({Fl.Op.tup{q1, a1, b1} == b : Fl.Op}, h)
-    case Fl.Op.con{+a1, +b1}: K.ff({Fl.Op.con{a1, b1} == b : Fl.Op}, h)
-    case Fl.Op.fun{+f1, +as1}: K.ff({Fl.Op.fun{f1, as1} == b : Fl.Op}, h)
-    case Fl.Op.exp{+f1, +as1}: K.ff({Fl.Op.exp{f1, as1} == b : Fl.Op}, h)
-    case Fl.Op.whole{+x1}: K.ff({Fl.Op.whole{x1} == b : Fl.Op}, h)
+    case Nt.Rel.eq{}: K.ff({Fl.Op.pick{Nt.Rel.eq{}, a1, b1, x1, y1} == b : Fl.Op}, h)
+    case Nt.Rel.bit{}: K.ff({Fl.Op.pick{Nt.Rel.bit{}, a1, b1, x1, y1} == b : Fl.Op}, h)
+
+def op.peel(+idx: Nat, a: Fl.Op, -pr: Fl.Op -> Bool, -G: Fl.Op -> Type,
+  +h: {pr(a) == True{} : Bool},
+  e: {Vf.op.mask_f(idx, Bool, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{})) == Vf.op.def_f(Bool, Vf.op.mask_f(idx, Bool, pr, _ => False{})) : Fl.Op -> Bool},
+  hit: Vf.Op.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
+  rest: @+u: Fl.Op -> @+hb: {Vf.op.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(a):
+  Vf.op.at.f(idx, Bool, a, pr, Vf.op.mask_f(idx, Bool, pr, _ => False{}),
+    u => b => @+hb: {b == True{} : Bool} -> G(u), rest, e, hit)(h)
+
+def op(a: Fl.Op, +b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b : Fl.Op}:
+  op.peel(2n, a, u => Sl.Op.same(u, b), u => {u == b : Fl.Op}, h, {==},
+    +k1 => +as1 => +h1 => Vf.op.at(2n, b, q => Sl.Op.same(Fl.Op.ctor{k1, as1}, q), q => {Fl.Op.ctor{k1, as1} == q : Fl.Op}, h1, {==},
+      +k2 => +as2 => +h0 =>
+        (%Np.same.eq(k1, k2, K.and.l(Nm.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{_, as2} : Fl.Op};
+        %atoms(as1, as2, K.and.r(Nm.Name.same(k1, k2), Sl.Atoms.same(as1, as2), h0)) : {Fl.Op.ctor{k1, as1} == Fl.Op.ctor{k1, _} : Fl.Op}; {==})),
+    +u1 => +h1 => op.peel(5n, u1, Vf.op.mask_f(2n, Bool, u => Sl.Op.same(u, b), _ => False{}), u => {u == b : Fl.Op}, h1, {==},
+      +p1 => +a1 => +b1 => +h2 => Vf.op.at(5n, b, q => Sl.Op.same(Fl.Op.prim{p1, a1, b1}, q), q => {Fl.Op.prim{p1, a1, b1} == q : Fl.Op}, h2, {==},
+        +p2 => +a2 => +b2 => +h0 =>
+          (%prim(p1, p2, K.and.l(Sl.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h0)) : {Fl.Op.prim{p1, a1, b1} == Fl.Op.prim{_, a2, b2} : Fl.Op};
+          %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2), K.and.r(Sl.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h0))) : {Fl.Op.prim{p1, a1, b1} == Fl.Op.prim{p1, _, b2} : Fl.Op};
+          %atom(b1, b2, K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2), K.and.r(Sl.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h0))) : {Fl.Op.prim{p1, a1, b1} == Fl.Op.prim{p1, a1, _} : Fl.Op}; {==})),
+      +u2 => +h2 => Vf.op.at(6n, u2, Vf.op.mask_f(5n, Bool, Vf.op.mask_f(2n, Bool, u => Sl.Op.same(u, b), _ => False{}), _ => False{}), u => {u == b : Fl.Op}, h2, {==},
+        +r1 => +a1 => +b1 => +x1 => +y1 => +h0 => op.pick(r1, a1, b1, x1, y1, b, h0))))
 
 def code.num.u32(+a1: Fl.Atom, +h1: Fl.Code, +m1: Fl.Code, t2: Nt.Num, +a2: Fl.Atom, +h2: Fl.Code, +m2: Fl.Code,
   +h: {Sl.Code.same(Fl.Code.num{Nt.Num.u32{}, a1, h1, m1}, Fl.Code.num{t2, a2, h2, m2}) == True{} : Bool},

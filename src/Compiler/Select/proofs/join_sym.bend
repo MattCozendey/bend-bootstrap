@@ -8,6 +8,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
@@ -52,116 +53,30 @@ def Envs(env: Syms(), +g: Fl.Val, e: Fl.Val) -> Data:
       Unit
 
 def envs.ext(env: Syms(), +g: Fl.Val, +g2: Fl.Val, e: Fl.Val, +x: E.Ext(g, g2), h: Envs(env, g, e)) -> Envs(env, g2, e):
-  match env e:
-    case Con{+s, +rest} Fl.Val.con{+v, +e1}:
-      (p, q) = h
-      (is.ext(s, g, g2, v, x, p), envs.ext(rest, g, g2, e1, x, q))
-    case Nil{} Fl.Val.con{+v, +e1}:
-      Empty.absurd(Envs(Nil{}, g2, Fl.Val.con{v, e1}), h)
-    case Con{+s, +rest} Fl.Val.lab{_}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.rfl{}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.opq{}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.tup{_, _, _}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.ctor{_, _}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.nat{_}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.u32{_}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.word{_, _}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.odd{_}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.fun{_, _}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.exp{_, _}:
-      Empty.absurd(Empty, h)
-    case Con{+s, +rest} Fl.Val.nil{}:
-      Empty.absurd(Empty, h)
-    case Nil{} Fl.Val.lab{_}:
-      Unit{}
-    case Nil{} Fl.Val.rfl{}:
-      Unit{}
-    case Nil{} Fl.Val.opq{}:
-      Unit{}
-    case Nil{} Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Nil{} Fl.Val.ctor{_, _}:
-      Unit{}
-    case Nil{} Fl.Val.nat{_}:
-      Unit{}
-    case Nil{} Fl.Val.u32{_}:
-      Unit{}
-    case Nil{} Fl.Val.word{_, _}:
-      Unit{}
-    case Nil{} Fl.Val.odd{_}:
-      Unit{}
-    case Nil{} Fl.Val.fun{_, _}:
-      Unit{}
-    case Nil{} Fl.Val.exp{_, _}:
-      Unit{}
-    case Nil{} Fl.Val.nil{}:
-      Unit{}
+  match env:
+    case Con{+s, +rest}:
+      Fv.val.at.f(12n, Data, e, u => Envs(Con{s, rest}, g, u), _ => Empty,
+        u => T => T -> Envs(Con{s, rest}, g2, u),
+        +u => e0 => Empty.absurd(Envs(Con{s, rest}, g2, u), e0), {==},
+        +v => +e1 => \{Tuple: p => q => (is.ext(s, g, g2, v, x, p), envs.ext(rest, g, g2, e1, x, q)); \{}})(h)
+    case Nil{}:
+      Fv.val.at.f(12n, Data, e, u => Envs(Nil{}, g2, u), _ => Unit,
+        u => T => Envs(Nil{}, g, u) -> T,
+        _ => _ => Unit{}, {==},
+        +v => +e1 => e0 => Empty.absurd(Envs(Nil{}, g2, Fl.Val.con{v, e1}), e0))(h)
 
 def envs.app(env: Syms(), e: Fl.Val, +more: Syms(), +vs: Fl.Val, +g: Fl.Val, h: Envs(env, g, e), k: Envs(more, g, vs)) -> Envs(List.append(&2, Sl.Sym, env, more), g, Fl.Val.append(e, vs)):
-  match env e:
-    case Con{+s, +rest} Fl.Val.con{+v, +e1}:
-      (p, q) = h
-      (p, envs.app(rest, e1, more, vs, g, q, k))
-    case Nil{} Fl.Val.con{+v, +e1}:
-      Empty.absurd(Envs(more, g, Fl.Val.con{v, Fl.Val.append(e1, vs)}), h)
-    case Con{+s, +rest} Fl.Val.lab{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.rfl{}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.opq{}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.tup{_, _, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.ctor{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.nat{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.u32{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.word{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.odd{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.fun{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.exp{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Con{+s, +rest} Fl.Val.nil{}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
-    case Nil{} Fl.Val.lab{_}:
-      k
-    case Nil{} Fl.Val.rfl{}:
-      k
-    case Nil{} Fl.Val.opq{}:
-      k
-    case Nil{} Fl.Val.tup{_, _, _}:
-      k
-    case Nil{} Fl.Val.ctor{_, _}:
-      k
-    case Nil{} Fl.Val.nat{_}:
-      k
-    case Nil{} Fl.Val.u32{_}:
-      k
-    case Nil{} Fl.Val.word{_, _}:
-      k
-    case Nil{} Fl.Val.odd{_}:
-      k
-    case Nil{} Fl.Val.fun{_, _}:
-      k
-    case Nil{} Fl.Val.exp{_, _}:
-      k
-    case Nil{} Fl.Val.nil{}:
-      k
+  match env:
+    case Con{+s, +rest}:
+      Fv.val.at.f(12n, Data, e, u => Envs(Con{s, rest}, g, u), _ => Empty,
+        u => T => T -> Envs(more, g, vs) -> Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, Fl.Val.append(u, vs)),
+        +u => e0 => _ => Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, Fl.Val.append(u, vs)), e0), {==},
+        +v => +e1 => \{Tuple: p => q => k0 => (p, envs.app(rest, e1, more, vs, g, q, k0)); \{}})(h, k)
+    case Nil{}:
+      Fv.val.at.f(12n, Fl.Val, e, u => Fl.Val.append(u, vs), _ => vs,
+        u => r => Envs(Nil{}, g, u) -> Envs(more, g, vs) -> Envs(more, g, r),
+        _ => _ => k0 => k0, {==},
+        +v => +e1 => e0 => _ => Empty.absurd(Envs(more, g, Fl.Val.con{v, Fl.Val.append(e1, vs)}), e0))(h, k)
 
 # what a level is
 def May(m: Maybe<&2, Fl.Val>, s: Sl.Sym, +g: Fl.Val) -> Data:
@@ -171,88 +86,23 @@ def May(m: Maybe<&2, Fl.Val>, s: Sl.Sym, +g: Fl.Val) -> Data:
     case None{}:
       {s == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}
 
+def level.at.nil(i: Nat) -> {Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Nil{}, i), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}:
+  match i:
+    case 0n: {==}
+    case 1n+_: {==}
+
 def level.at(env: Syms(), e: Fl.Val, i: Nat, +g: Fl.Val, h: Envs(env, g, e)) -> May(Fl.Val.at(e, i), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, i), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g):
-  match env e i:
-    case Con{+s, +rest} Fl.Val.con{+v, +e1} 0n:
-      (p, _) = h
-      p
-    case Con{+s, +rest} Fl.Val.con{+v, +e1} 1n+(+j):
-      (_, q) = h
-      level.at(rest, e1, j, g, q)
-    case Nil{} Fl.Val.con{+v, +e1} +j:
-      Empty.absurd(May(Fl.Val.at(Fl.Val.con{v, e1}, j), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Nil{}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g), h)
-    case Con{+s, +rest} Fl.Val.lab{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.rfl{} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.opq{} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.tup{_, _, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.ctor{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.nat{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.u32{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.word{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.odd{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.fun{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.exp{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Con{+s, +rest} Fl.Val.nil{} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Nil{} Fl.Val.lab{_} 0n:
-      {==}
-    case Nil{} Fl.Val.rfl{} 0n:
-      {==}
-    case Nil{} Fl.Val.opq{} 0n:
-      {==}
-    case Nil{} Fl.Val.tup{_, _, _} 0n:
-      {==}
-    case Nil{} Fl.Val.ctor{_, _} 0n:
-      {==}
-    case Nil{} Fl.Val.nat{_} 0n:
-      {==}
-    case Nil{} Fl.Val.u32{_} 0n:
-      {==}
-    case Nil{} Fl.Val.word{_, _} 0n:
-      {==}
-    case Nil{} Fl.Val.odd{_} 0n:
-      {==}
-    case Nil{} Fl.Val.fun{_, _} 0n:
-      {==}
-    case Nil{} Fl.Val.exp{_, _} 0n:
-      {==}
-    case Nil{} Fl.Val.nil{} 0n:
-      {==}
-    case Nil{} Fl.Val.lab{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.rfl{} 1n+_:
-      {==}
-    case Nil{} Fl.Val.opq{} 1n+_:
-      {==}
-    case Nil{} Fl.Val.tup{_, _, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.ctor{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.nat{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.u32{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.word{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.odd{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.fun{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.exp{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.nil{} 1n+_:
-      {==}
+  match env:
+    case Con{+s, +rest}:
+      Fv.val.at.f(12n, Data, e, u => Envs(Con{s, rest}, g, u), _ => Empty,
+        u => T => T -> @i0: Nat -> May(Fl.Val.at(u, i0), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, i0), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g),
+        +u => e0 => +i0 => Empty.absurd(May(Fl.Val.at(u, i0), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Con{s, rest}, i0), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g), e0), {==},
+        +v => +e1 => \{Tuple: p => q => \{Zero: p; Succ: +j => level.at(rest, e1, j, g, q)}; \{}})(h, i)
+    case Nil{}:
+      Fv.val.at.f(12n, Maybe<&2, Fl.Val>, e, u => Fl.Val.at(u, i), _ => None{},
+        u => m => Envs(Nil{}, g, u) -> May(m, Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Nil{}, i), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g),
+        _ => _ => level.at.nil(i), {==},
+        +v => +e1 => e0 => Empty.absurd(May(Fl.Val.at(Fl.Val.con{v, e1}, i), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, Nil{}, i), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g), e0))(h)
 
 def level(a: Fl.Atom, +env: Syms(), +e: Fl.Val, +g: Fl.Val, h: Envs(env, g, e)) -> May(Fl.Atom.val(e, a), Sl.Env.sym(env, a), g):
   match a:
@@ -267,61 +117,19 @@ def level.is(+a: Fl.Atom, +env: Syms(), +e: Fl.Val, +g: Fl.Val, +v: Fl.Val, h: E
 
 # r levels more, which g has at its end
 def envs.locs(r: Nat, vs: Fl.Val, +g: Fl.Val, n: Nat, +l: {Fl.Val.length(g) == n : Nat}, m: {r == Fl.Val.length(vs) : Nat}) -> Envs(Sl.Syms.atoms(Sl.Locs.from(r, n)), Fl.Val.append(g, vs), vs):
-  match r vs:
-    case 1n+(+p) Fl.Val.con{+v, +vs1}:
-      ((%l : {Fl.Val.at(Fl.Val.append(g, Fl.Val.con{v, vs1}), _) == Some{v} : E.Mv()}; E.at.app(g, v, vs1)),
-        (%E.app.snoc(g, v, vs1) : Envs(Sl.Syms.atoms(Sl.Locs.from(p, 1n+n)), _, vs1);
-        envs.locs(p, vs1, Fl.Val.snoc(g, v), 1n+n, Equal.trans(Nat, Fl.Val.length(Fl.Val.snoc(g, v)), 1n+Fl.Val.length(g), 1n+n, E.len.snoc(g, v), Equal.cong(Nat, Nat, x => 1n+x, Fl.Val.length(g), n, l)), K.succ.inj(p, Fl.Val.length(vs1), m))))
-    case 0n Fl.Val.con{+v, +vs1}:
-      K.zero.succ(Envs(Nil{}, Fl.Val.append(g, Fl.Val.con{v, vs1}), Fl.Val.con{v, vs1}), Fl.Val.length(vs1), m)
-    case 0n Fl.Val.lab{_}:
-      Unit{}
-    case 0n Fl.Val.rfl{}:
-      Unit{}
-    case 0n Fl.Val.opq{}:
-      Unit{}
-    case 0n Fl.Val.tup{_, _, _}:
-      Unit{}
-    case 0n Fl.Val.ctor{_, _}:
-      Unit{}
-    case 0n Fl.Val.nat{_}:
-      Unit{}
-    case 0n Fl.Val.u32{_}:
-      Unit{}
-    case 0n Fl.Val.word{_, _}:
-      Unit{}
-    case 0n Fl.Val.odd{_}:
-      Unit{}
-    case 0n Fl.Val.fun{_, _}:
-      Unit{}
-    case 0n Fl.Val.exp{_, _}:
-      Unit{}
-    case 0n Fl.Val.nil{}:
-      Unit{}
-    case 1n+(+p) Fl.Val.lab{_}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.rfl{}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.opq{}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.tup{_, _, _}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.ctor{_, _}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.nat{_}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.u32{_}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.word{_, _}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.odd{_}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.fun{_, _}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.exp{_, _}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
-    case 1n+(+p) Fl.Val.nil{}:
-      K.zero.succ(Empty, p, Equal.sym(Nat, 1n+p, 0n, m))
+  match r:
+    case 0n:
+      Fv.val.at.f(12n, Data, vs, u => Envs(Nil{}, Fl.Val.append(g, u), u), _ => Unit,
+        u => T => {0n == Fl.Val.length(u) : Nat} -> T, _ => _ => Unit{}, {==},
+        +v => +vs1 => m0 => K.zero.succ(Envs(Nil{}, Fl.Val.append(g, Fl.Val.con{v, vs1}), Fl.Val.con{v, vs1}), Fl.Val.length(vs1), m0))(m)
+    case 1n+(+p):
+      Fv.val.at.f(12n, Nat, vs, Fl.Val.length, _ => 0n,
+        u => len => {1n+p == len : Nat} -> Envs(Sl.Syms.atoms(Sl.Locs.from(1n+p, n)), Fl.Val.append(g, u), u),
+        +u => m0 => K.zero.succ(Envs(Sl.Syms.atoms(Sl.Locs.from(1n+p, n)), Fl.Val.append(g, u), u), p, Equal.sym(Nat, 1n+p, 0n, m0)), {==},
+        +v => +vs1 => m0 =>
+          ((%l : {Fl.Val.at(Fl.Val.append(g, Fl.Val.con{v, vs1}), _) == Some{v} : E.Mv()}; E.at.app(g, v, vs1)),
+            (%E.app.snoc(g, v, vs1) : Envs(Sl.Syms.atoms(Sl.Locs.from(p, 1n+n)), _, vs1);
+            envs.locs(p, vs1, Fl.Val.snoc(g, v), 1n+n, Equal.trans(Nat, Fl.Val.length(Fl.Val.snoc(g, v)), 1n+Fl.Val.length(g), 1n+n, E.len.snoc(g, v), Equal.cong(Nat, Nat, x => 1n+x, Fl.Val.length(g), n, l)), K.succ.inj(p, Fl.Val.length(vs1), m0)))))(m)
 
 # the fields of a pair are levels
 def envs.atoms(as: List<&2, Fl.Atom>, +g: Fl.Val, +vs: Fl.Val, h: {Fl.Atom.vals(g, as) == Some{vs} : E.Mv()}) -> Envs(Sl.Syms.atoms(as), g, vs):

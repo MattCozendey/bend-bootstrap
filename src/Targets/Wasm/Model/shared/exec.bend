@@ -5,6 +5,7 @@ import ./shared/memory.bend as Mm
 import ../../../../Shared/num/int.bend as In
 import ../../../../Shared/num/float.bend as Fl
 import ../../../../Shared/vec.bend as Vc
+import ../../../../Shared/bittree.bend as Bt
 import ./shared/num/simd.bend as Sm
 
 # Execution
@@ -398,13 +399,21 @@ def Wasm.irelop(+n: Nat, op: Sx.Wasm.Relop, +a: Word(n), +b: Word(n)) -> Bool:
     case Sx.Wasm.Relop.ne{}:
       In.Int.is_ne(n, a, b)
     case Sx.Wasm.Relop.lt{s}:
-      Bool.pick(Bool, s, In.Int.is_lt_s(n, a, b), In.Int.is_lt_u(n, a, b))
+      match s:
+        case True{}: In.Int.is_lt_s(n, a, b)
+        case False{}: In.Int.is_lt_u(n, a, b)
     case Sx.Wasm.Relop.gt{s}:
-      Bool.pick(Bool, s, In.Int.is_gt_s(n, a, b), In.Int.is_gt_u(n, a, b))
+      match s:
+        case True{}: In.Int.is_gt_s(n, a, b)
+        case False{}: In.Int.is_gt_u(n, a, b)
     case Sx.Wasm.Relop.le{s}:
-      Bool.pick(Bool, s, In.Int.is_le_s(n, a, b), In.Int.is_le_u(n, a, b))
+      match s:
+        case True{}: In.Int.is_le_s(n, a, b)
+        case False{}: In.Int.is_le_u(n, a, b)
     case Sx.Wasm.Relop.ge{s}:
-      Bool.pick(Bool, s, In.Int.is_ge_s(n, a, b), In.Int.is_ge_u(n, a, b))
+      match s:
+        case True{}: In.Int.is_ge_s(n, a, b)
+        case False{}: In.Int.is_ge_u(n, a, b)
     case _:
       False{}
 
@@ -2792,7 +2801,7 @@ def Wasm.exec.global_set(i: U32, stack: List<&2, Sx.Wasm.Value>, +s: Wasm.Store)
 def Wasm.exec.table_get.of(t: Maybe<&2, Wasm.Tab>, +i: Word(64n), stack: List<&2, Sx.Wasm.Value>, +s: Wasm.Store) -> Wasm.Plain:
   match t:
     case Some{Wasm.Tab{_, size, _, refs}}:
-      Bool.pick(Wasm.Plain, Wasm.fits64(size, i, Wasm.one()), Wasm.Plain.ok{Con{Wasm.Refs.get(refs, i), stack}, s}, Wasm.Plain.trap{s})
+      Wasm.plain.if(Wasm.fits64(size, i, Wasm.one()), s, s2 => Wasm.Plain.ok{Con{Wasm.Refs.get(refs, i), stack}, s2})
     case None{}:
       Wasm.Plain.trap{s}
 
@@ -2813,9 +2822,8 @@ def Wasm.exec.table_set.of(
 ) -> Wasm.Plain:
   match t:
     case Some{Wasm.Tab{is64, +size, max, refs}}:
-      Bool.pick(Wasm.Plain, Wasm.fits64(size, i, Wasm.one()),
-        Wasm.Plain.ok{stack, Wasm.Store.with_table(s, x, Wasm.Tab{is64, size, max, Wasm.Refs.set(refs, i, v)})},
-        Wasm.Plain.trap{s})
+      Wasm.plain.if(Wasm.fits64(size, i, Wasm.one()), s, s2 =>
+        Wasm.Plain.ok{stack, Wasm.Store.with_table(s2, x, Wasm.Tab{is64, size, max, Wasm.Refs.set(refs, i, v)})})
     case None{}:
       Wasm.Plain.trap{s}
 
@@ -2888,9 +2896,8 @@ def Wasm.exec.table_fill.of(
 ) -> Wasm.Plain:
   match t:
     case Some{Wasm.Tab{is64, +size, max, refs}}:
-      Bool.pick(Wasm.Plain, Wasm.fits64(size, i, n),
-        Wasm.Plain.ok{stack, Wasm.Store.with_table(s, x, Wasm.Tab{is64, size, max, Wasm.Refs.fill(refs, i, v, n)})},
-        Wasm.Plain.trap{s})
+      Wasm.plain.if(Wasm.fits64(size, i, n), s, s2 =>
+        Wasm.Plain.ok{stack, Wasm.Store.with_table(s2, x, Wasm.Tab{is64, size, max, Wasm.Refs.fill(refs, i, v, n)})})
     case None{}:
       Wasm.Plain.trap{s}
 
@@ -2930,9 +2937,8 @@ def Wasm.exec.table_init.of(
 ) -> Wasm.Plain:
   match t xs:
     case Some{Wasm.Tab{is64, +size, max, refs}} Some{ys}:
-      Bool.pick(Wasm.Plain, Wasm.fits64(size, i, n),
-        Wasm.Plain.ok{stack, Wasm.Store.with_table(s, x, Wasm.Tab{is64, size, max, Wasm.Refs.write(ys, i, refs)})},
-        Wasm.Plain.trap{s})
+      Wasm.plain.if(Wasm.fits64(size, i, n), s, s2 =>
+        Wasm.Plain.ok{stack, Wasm.Store.with_table(s2, x, Wasm.Tab{is64, size, max, Wasm.Refs.write(ys, i, refs)})})
     case _ _:
       Wasm.Plain.trap{s}
 
@@ -2970,73 +2976,55 @@ def Wasm.Store.with_mem(+s: Wasm.Store, x: U32, m: Mm.Wasm.Mem) -> Wasm.Store:
 
 # a value read, and the bytes that it was read from
 type Wasm.Peek<-A: Data> is Data:
-  Wasm.Peek{v: A, m: Mm.Wasm.Bytes}
+  Wasm.Peek{v: A, m: Mm.Wasm.Bytes()}
 
-def Wasm.Bytes.peek.lo(r: Wasm.Peek<Word(8n)>, hi: Mm.Wasm.Bytes) -> Wasm.Peek<Word(8n)>:
+def Wasm.Bytes.peek.lo(r: Wasm.Peek<Word(8n)>, hi: Mm.Wasm.Bytes()) -> Wasm.Peek<Word(8n)>:
   match r:
     case Wasm.Peek{b, lo}:
-      Wasm.Peek{b, Mm.Wasm.Bytes.node{lo, hi}}
+      Wasm.Peek{b, Bt.BitTree.node{lo, hi}}
 
-def Wasm.Bytes.peek.hi(lo: Mm.Wasm.Bytes, r: Wasm.Peek<Word(8n)>) -> Wasm.Peek<Word(8n)>:
+def Wasm.Bytes.peek.hi(lo: Mm.Wasm.Bytes(), r: Wasm.Peek<Word(8n)>) -> Wasm.Peek<Word(8n)>:
   match r:
     case Wasm.Peek{b, hi}:
-      Wasm.Peek{b, Mm.Wasm.Bytes.node{lo, hi}}
+      Wasm.Peek{b, Bt.BitTree.node{lo, hi}}
 
 # the byte at the address of the n bits w, and the bytes again
-def Wasm.Bytes.peek(n: Nat, w: Word(n), m: Mm.Wasm.Bytes) -> Wasm.Peek<Word(8n)>:
+def Wasm.Bytes.peek(n: Nat, w: Word(n), m: Mm.Wasm.Bytes()) -> Wasm.Peek<Word(8n)>:
   match n:
     case 0n:
       match m:
-        case Mm.Wasm.Bytes.byte{+b}:
-          Wasm.Peek{b, Mm.Wasm.Bytes.byte{b}}
-        case Mm.Wasm.Bytes.zero{}:
-          Wasm.Peek{Word.zero(8n), Mm.Wasm.Bytes.zero{}}
-        case Mm.Wasm.Bytes.node{lo, hi}:
-          Wasm.Peek{Word.zero(8n), Mm.Wasm.Bytes.node{lo, hi}}
+        case Bt.BitTree.leaf{+b}:
+          Wasm.Peek{b, Bt.BitTree.leaf{b}}
+        case Bt.BitTree.none{}:
+          Wasm.Peek{Word.zero(8n), Bt.BitTree.none{}}
+        case Bt.BitTree.node{lo, hi}:
+          Wasm.Peek{Word.zero(8n), Bt.BitTree.node{lo, hi}}
     case 1n+p:
       match w:
         case WCon{bit, t}:
           match bit:
             case False{}:
               match m:
-                case Mm.Wasm.Bytes.node{lo, hi}:
+                case Bt.BitTree.node{lo, hi}:
                   Wasm.Bytes.peek.lo(Wasm.Bytes.peek(p, t, lo), hi)
-                case Mm.Wasm.Bytes.zero{}:
-                  Wasm.Peek{Word.zero(8n), Mm.Wasm.Bytes.zero{}}
-                case Mm.Wasm.Bytes.byte{b}:
-                  Wasm.Peek{Word.zero(8n), Mm.Wasm.Bytes.byte{b}}
+                case Bt.BitTree.none{}:
+                  Wasm.Peek{Word.zero(8n), Bt.BitTree.none{}}
+                case Bt.BitTree.leaf{b}:
+                  Wasm.Peek{Word.zero(8n), Bt.BitTree.leaf{b}}
             case True{}:
               match m:
-                case Mm.Wasm.Bytes.node{lo, hi}:
+                case Bt.BitTree.node{lo, hi}:
                   Wasm.Bytes.peek.hi(lo, Wasm.Bytes.peek(p, t, hi))
-                case Mm.Wasm.Bytes.zero{}:
-                  Wasm.Peek{Word.zero(8n), Mm.Wasm.Bytes.zero{}}
-                case Mm.Wasm.Bytes.byte{b}:
-                  Wasm.Peek{Word.zero(8n), Mm.Wasm.Bytes.byte{b}}
+                case Bt.BitTree.none{}:
+                  Wasm.Peek{Word.zero(8n), Bt.BitTree.none{}}
+                case Bt.BitTree.leaf{b}:
+                  Wasm.Peek{Word.zero(8n), Bt.BitTree.leaf{b}}
 
 # the bytes with b at the address of the n bits w
-def Wasm.Bytes.set(n: Nat, w: Word(n), m: Mm.Wasm.Bytes, b: Word(8n)) -> Mm.Wasm.Bytes:
-  match n:
-    case 0n:
-      Mm.Wasm.Bytes.byte{b}
-    case 1n+p:
-      match w:
-        case WCon{bit, t}:
-          match bit:
-            case False{}:
-              match m:
-                case Mm.Wasm.Bytes.node{lo, hi}:
-                  Mm.Wasm.Bytes.node{Wasm.Bytes.set(p, t, lo, b), hi}
-                case _:
-                  Mm.Wasm.Bytes.node{Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}}
-            case True{}:
-              match m:
-                case Mm.Wasm.Bytes.node{lo, hi}:
-                  Mm.Wasm.Bytes.node{lo, Wasm.Bytes.set(p, t, hi, b)}
-                case _:
-                  Mm.Wasm.Bytes.node{Mm.Wasm.Bytes.zero{}, Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b)}
+def Wasm.Bytes.set(n: Nat, w: Word(n), m: Mm.Wasm.Bytes(), b: Word(8n)) -> Mm.Wasm.Bytes():
+  Bt.BitTree.set(Word(8n), n, w, b, m)
 
-def Wasm.read8(m: Mm.Wasm.Bytes, a: U32) -> Wasm.Peek<Word(8n)>:
+def Wasm.read8(m: Mm.Wasm.Bytes(), a: U32) -> Wasm.Peek<Word(8n)>:
   match a:
     case U32{w}:
       Wasm.Bytes.peek(32n, w, m)
@@ -3047,7 +3035,7 @@ def Wasm.peek.value(r: Wasm.Peek<Word(8n)>) -> Wasm.Peek<U32>:
     case Wasm.Peek{b, m}:
       Wasm.Peek{Sd.Byte.to_u32(b), m}
 
-def Wasm.write8(m: Mm.Wasm.Bytes, a: U32, b: Word(8n)) -> Mm.Wasm.Bytes:
+def Wasm.write8(m: Mm.Wasm.Bytes(), a: U32, b: Word(8n)) -> Mm.Wasm.Bytes():
   match a:
     case U32{w}:
       Wasm.Bytes.set(32n, w, m, b)
@@ -3073,23 +3061,23 @@ def Wasm.read32.b0(r: Wasm.Peek<Word(8n)>, +a: U32) -> Wasm.Peek<U32>:
       Wasm.read32.b1(Sd.Byte.to_u32(b), Wasm.read8(m, U32.add(a, 1)), a)
 
 # the 4 bytes from a, lowest first (little-endian), and the bytes
-def Wasm.read32(m: Mm.Wasm.Bytes, +a: U32) -> Wasm.Peek<U32>:
+def Wasm.read32(m: Mm.Wasm.Bytes(), +a: U32) -> Wasm.Peek<U32>:
   Wasm.read32.b0(Wasm.read8(m, a), a)
 
-def Wasm.write32(m: Mm.Wasm.Bytes, +a: U32, +v: U32) -> Mm.Wasm.Bytes:
+def Wasm.write32(m: Mm.Wasm.Bytes(), +a: U32, +v: U32) -> Mm.Wasm.Bytes():
   Wasm.write8(
     Wasm.write8(
       Wasm.write8(Wasm.write8(m, a, Sd.Byte.from_u32(v)), U32.add(a, 1), Sd.Byte.from_u32(U32.shrn(v, 8n))),
       U32.add(a, 2), Sd.Byte.from_u32(U32.shrn(v, 16n))),
     U32.add(a, 3), Sd.Byte.from_u32(U32.shrn(v, 24n)))
 
-def Wasm.read.bytes.of(r: Wasm.Peek<Word(8n)>, more: Mm.Wasm.Bytes -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Wasm.read.bytes.of(r: Wasm.Peek<Word(8n)>, more: Mm.Wasm.Bytes() -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match r:
     case Wasm.Peek{b, m}:
       Con{b, more(m)}
 
 # the n bytes from a
-def Wasm.read.bytes(n: Nat, m: Mm.Wasm.Bytes, +a: U32) -> List<&2, Word(8n)>:
+def Wasm.read.bytes(n: Nat, m: Mm.Wasm.Bytes(), +a: U32) -> List<&2, Word(8n)>:
   match n:
     case 0n:
       Nil{}
@@ -3097,7 +3085,7 @@ def Wasm.read.bytes(n: Nat, m: Mm.Wasm.Bytes, +a: U32) -> List<&2, Word(8n)>:
       Wasm.read.bytes.of(Wasm.read8(m, a), m2 => Wasm.read.bytes(p, m2, U32.inc(a)))
 
 # the bytes xs, written from a on
-def Wasm.write.bytes(xs: List<&2, Word(8n)>, +a: U32, m: Mm.Wasm.Bytes) -> Mm.Wasm.Bytes:
+def Wasm.write.bytes(xs: List<&2, Word(8n)>, +a: U32, m: Mm.Wasm.Bytes()) -> Mm.Wasm.Bytes():
   match xs:
     case Nil{}:
       m
@@ -3135,7 +3123,7 @@ def Wasm.w64(n: U32) -> Word(64n):
     case U32{w}:
       Sd.Word.pad(32n, 32n, w)
 
-def Wasm.load.of(wide: Bool, m: Mm.Wasm.Bytes, a: U32) -> Wasm.Peek<U32>:
+def Wasm.load.of(wide: Bool, m: Mm.Wasm.Bytes(), a: U32) -> Wasm.Peek<U32>:
   match wide:
     case True{}:
       Wasm.read32(m, a)
@@ -3150,7 +3138,7 @@ def Wasm.load32.peeked(
       Wasm.Plain.ok{Con{Sx.Wasm.Value.i32{v}, stack}, Wasm.Store.with_mem(s, x, Mm.Wasm.Mem{False{}, pages, max, bytes})}
 
 def Wasm.load32.loaded(
-  ok: Bool, wide: Bool, ea: U32, x: U32, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes,
+  ok: Bool, wide: Bool, ea: U32, x: U32, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes(),
   stack: List<&2, Sx.Wasm.Value>, s: Wasm.Store
 ) -> Wasm.Plain:
   match ok:
@@ -3162,12 +3150,12 @@ def Wasm.load32.loaded(
 # i32.load or i32.load8_u (spec 4.4.7) of a 32-bit memory: the w bytes at
 # the address a plus the offset o, or a trap when they are outside the memory
 def Wasm.load32(
-  +w: U32, x: U32, +pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes, +a: U32, +o: U32,
+  +w: U32, x: U32, +pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes(), +a: U32, +o: U32,
   stack: List<&2, Sx.Wasm.Value>, s: Wasm.Store
 ) -> Wasm.Plain:
   Wasm.load32.loaded(Wasm.inside(Wasm.u32(pages), a, o, w), U32.is_eq(w, 4), U32.add(a, o), x, pages, max, bytes, stack, s)
 
-def Wasm.store.of(wide: Bool, m: Mm.Wasm.Bytes, a: U32, v: U32) -> Mm.Wasm.Bytes:
+def Wasm.store.of(wide: Bool, m: Mm.Wasm.Bytes(), a: U32, v: U32) -> Mm.Wasm.Bytes():
   match wide:
     case True{}:
       Wasm.write32(m, a, v)
@@ -3175,7 +3163,7 @@ def Wasm.store.of(wide: Bool, m: Mm.Wasm.Bytes, a: U32, v: U32) -> Mm.Wasm.Bytes
       Wasm.write8(m, a, Sd.Byte.from_u32(v))
 
 def Wasm.store32.stored(
-  ok: Bool, wide: Bool, ea: U32, v: U32, x: U32, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes,
+  ok: Bool, wide: Bool, ea: U32, v: U32, x: U32, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes(),
   stack: List<&2, Sx.Wasm.Value>, s: Wasm.Store
 ) -> Wasm.Plain:
   match ok:
@@ -3188,7 +3176,7 @@ def Wasm.store32.stored(
 # bytes at the address a plus the offset o, or a trap when they are outside
 # the memory
 def Wasm.store32(
-  +w: U32, x: U32, +pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes, +a: U32, +o: U32, v: U32,
+  +w: U32, x: U32, +pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes(), +a: U32, +o: U32, v: U32,
   stack: List<&2, Sx.Wasm.Value>, s: Wasm.Store
 ) -> Wasm.Plain:
   Wasm.store32.stored(Wasm.inside(Wasm.u32(pages), a, o, w), U32.is_eq(w, 4), U32.add(a, o), v, x, pages, max, bytes, stack, s)
@@ -3214,7 +3202,7 @@ def Wasm.limit32(+lim: Word(64n), max: Maybe<&2, Word(64n)>) -> U32:
         Bool.pick(U32, Cmp.is_le(Word.cmp(64n, m, Wasm.w64(65536))), Wasm.u32(m), 65536))
 
 def Wasm.grow32.done(
-  r: Bool & Wasm.Store, x: U32, p: U32, n: U32, max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes, stack: List<&2, Sx.Wasm.Value>
+  r: Bool & Wasm.Store, x: U32, p: U32, n: U32, max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes(), stack: List<&2, Sx.Wasm.Value>
 ) -> Wasm.Plain:
   (ok, s) = r
   match ok:
@@ -3227,7 +3215,7 @@ def Wasm.grow32.done(
 # the old size, when the new size is within the limit (Wasm.limit32) and the
 # engine grants it; else -1, with no change. The spec lets an engine refuse
 # any grow
-def Wasm.grow32(x: U32, +p: U32, +lim: U32, max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes, +d: U32, stack: List<&2, Sx.Wasm.Value>, +s: Wasm.Store) -> Wasm.Plain:
+def Wasm.grow32(x: U32, +p: U32, +lim: U32, max: Maybe<&2, Word(64n)>, bytes: Mm.Wasm.Bytes(), +d: U32, stack: List<&2, Sx.Wasm.Value>, +s: Wasm.Store) -> Wasm.Plain:
   +n = U32.add(p, d)
   Wasm.grow32.done(Wasm.Store.grow(U32.is_ge(n, p) && U32.is_le(n, lim), s), x, p, n, max, bytes, stack)
 
@@ -3853,12 +3841,15 @@ def Wasm.step.br_if(
     case _:
       Wasm.Step.trap{s}
 
+def Wasm.br_table.target.if(zero: Bool, l: U32, more: Unit -> U32) -> U32:
+  match zero:
+    case True{}: l
+    case False{}: more(Unit{})
+
 def Wasm.br_table.target(ls: List<&2, U32>, +i: U32, +d: U32) -> U32:
   match ls:
-    case Nil{}:
-      d
-    case Con{l, rest}:
-      Bool.pick(U32, U32.is_zero(i), l, Wasm.br_table.target(rest, U32.sub(i, 1), d))
+    case Nil{}: d
+    case Con{l, rest}: Wasm.br_table.target.if(U32.is_zero(i), l, _ => Wasm.br_table.target(rest, U32.sub(i, 1), d))
 
 # br_table ls d (spec 4.4.8): a branch to ls[i] if i < len(ls), else to d
 def Wasm.step.br_table(
@@ -3986,10 +3977,15 @@ def Wasm.step.indirect(
     case _:
       Wasm.Step.trap{s}
 
+def Wasm.table.entry.if(ok: Bool, refs: Wasm.Refs, i: Word(64n)) -> Maybe<&2, Sx.Wasm.Value>:
+  match ok:
+    case True{}: Some{Wasm.Refs.get(refs, i)}
+    case False{}: None{}
+
 def Wasm.table.entry(t: Maybe<&2, Wasm.Tab>, +i: Word(64n)) -> Maybe<&2, Sx.Wasm.Value>:
   match t:
     case Some{Wasm.Tab{_, size, _, refs}}:
-      Bool.pick(Maybe<&2, Sx.Wasm.Value>, Wasm.fits64(size, i, Wasm.one()), Some{Wasm.Refs.get(refs, i)}, None{})
+      Wasm.table.entry.if(Wasm.fits64(size, i, Wasm.one()), refs, i)
     case None{}:
       None{}
 

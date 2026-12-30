@@ -259,24 +259,24 @@ def Blank(k: Nat) -> Word(Mm.Wasm.Bytes.bits(k)):
     case 1n+p:
       Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Word.zero(8n), Blank(p))
 
-def blank(k: Nat, +w: Word(32n)) -> {Me.Tree.read(k, w, Mm.Wasm.Bytes.zero{}) == Blank(k) : Word(Mm.Wasm.Bytes.bits(k))}:
+def blank(k: Nat, +w: Word(32n)) -> {Me.Tree.read(k, w, Mm.Wasm.Bytes.zero()) == Blank(k) : Word(Mm.Wasm.Bytes.bits(k))}:
   match k:
     case 0n:
       {==}
     case 1n++p:
-      %Equal.sym(Word(8n), Me.Tree.get(32n, w, Mm.Wasm.Bytes.zero{}), Word.zero(8n), Me.get.zero(32n, w)) :
-        {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), _, Me.Tree.read(p, Word.inc(32n, w), Mm.Wasm.Bytes.zero{})) == Blank(1n+p) : Word(Mm.Wasm.Bytes.bits(1n+p))}
-      %Equal.sym(Word(Mm.Wasm.Bytes.bits(p)), Me.Tree.read(p, Word.inc(32n, w), Mm.Wasm.Bytes.zero{}), Blank(p), blank(p, Word.inc(32n, w))) :
+      %Equal.sym(Word(8n), Me.Tree.get(32n, w, Mm.Wasm.Bytes.zero()), Word.zero(8n), Me.get.zero(32n, w)) :
+        {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), _, Me.Tree.read(p, Word.inc(32n, w), Mm.Wasm.Bytes.zero())) == Blank(1n+p) : Word(Mm.Wasm.Bytes.bits(1n+p))}
+      %Equal.sym(Word(Mm.Wasm.Bytes.bits(p)), Me.Tree.read(p, Word.inc(32n, w), Mm.Wasm.Bytes.zero()), Blank(p), blank(p, Word.inc(32n, w))) :
         {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Word.zero(8n), _) == Blank(1n+p) : Word(Mm.Wasm.Bytes.bits(1n+p))}
       {==}
 
-def zeros(k: Nat, +j: Nat, +n: Nu.Nums) -> Sa.Cells(k, j, Nil{}, Mm.Wasm.Bytes.zero{}, n):
+def zeros(k: Nat, +j: Nat, +n: Nu.Nums) -> Sa.Cells(k, j, Nil{}, Mm.Wasm.Bytes.zero(), n):
   match k:
     case 0n:
       Unit{}
     case 1n+p:
-      ((%Equal.sym(Word(64n), A.Mem.word(j, Mm.Wasm.Bytes.zero{}), Blank(8n), blank(8n, Mw.addr(False{}, False{}, False{}, N.from(29n, j)))) : Re.Is(n, Nt.Flat.word(), H.hi(_), H.lo(_));
-        (({==}, Unit{}), ({==}, {==})) : Re.Is(n, Nt.Flat.word(), H.hi(A.Mem.word(j, Mm.Wasm.Bytes.zero{})), H.lo(A.Mem.word(j, Mm.Wasm.Bytes.zero{})))), zeros(p, 1n+j, n))
+      ((%Equal.sym(Word(64n), A.Mem.word(j, Mm.Wasm.Bytes.zero()), Blank(8n), blank(8n, Mw.addr(False{}, False{}, False{}, N.from(29n, j)))) : Re.Is(n, Nt.Flat.word(), H.hi(_), H.lo(_));
+        (({==}, Unit{}), ({==}, {==})) : Re.Is(n, Nt.Flat.word(), H.hi(A.Mem.word(j, Mm.Wasm.Bytes.zero())), H.lo(A.Mem.word(j, Mm.Wasm.Bytes.zero())))), zeros(p, 1n+j, n))
 
 def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, +l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
   Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), In.Zero(), State(max, oks)):

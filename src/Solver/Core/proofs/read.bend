@@ -1,43 +1,10 @@
 import Base
-import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
-import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
-import ../read.bend as R
-import ../known.bend as Kn
 import ../impl.bend as C
-import ./array.bend as Ar
-import ./places.bend as P
-import ./meaning.bend as Mg
-import ./state.bend as St
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
 
-import ./impl.bend as I
 import ../laws.bend as La
-import ../../spec.bend as D
 
-import ./top_core.bend as Co
-import ./top_data.bend as Da
-import ./top_over.bend as Ov
 
 import ./top_ask.bend as As
-import ./top_dead.bend as De
 
 import ./top_shut.bend as Sh
 import ./top_bytes.bend as By
@@ -60,9 +27,12 @@ type Read<-bs: List<&2, Word(8n)>, -c: C.Core> is Data:
 
 def read_as(-bs: List<&2, Word(8n)>, -c: C.Core, h: Ro.Read<bs, c>) -> Read<bs, c>:
   match h:
-    case Ro.Read.shut{h}: Read.shut{h}
-    case Ro.Read.lost{o, l}: Read.lost{o, l}
-    case Ro.Read.on{h}: Read.on{h}
+    case Ro.Read.shut{h}:
+      Read.shut{h}
+    case Ro.Read.lost{o, l}:
+      Read.lost{o, l}
+    case Ro.Read.on{h}:
+      Read.on{h}
 
 def shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading(bs, c)) -> As.Shape<c>:
   Ro.shape(bs, c, h)

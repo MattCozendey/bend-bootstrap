@@ -7,6 +7,7 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
@@ -60,8 +61,7 @@ def low.bit(x: U32) -> {bit0(U32.shln(x, 3n)) == False{} : Bool}:
 
 def low.top.of(b: Bool, +x: U32, e: {U32.is_eq(U32.shln(x, 3n), 4294967295) == b : Bool}) -> {b == False{} : Bool}:
   match b:
-    case False{}:
-      {==}
+    case False{}: {==}
     case True{}:
       %low.bit(x) : {True{} == _ : Bool}
       Equal.sym(Bool, bit0(U32.shln(x, 3n)), True{}, Equal.cong(U32, Bool, y => bit0(y), U32.shln(x, 3n), 4294967295, Q.eq.of(U32.shln(x, 3n), 4294967295, e)))
@@ -72,259 +72,146 @@ def low.top(+x: U32) -> {U32.is_eq(U32.shln(x, 3n), 4294967295) == False{} : Boo
 # Tests
 # -----
 
-def rfl(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), 272), U32.is_eq(Re.Lw(n, w), 0)) == b : Bool}:
+def Miss.if(hit: Bool) -> Maybe<&2, Bool>:
+  match hit:
+    case True{}: None{}
+    case False{}: Some{False{}}
+
+def Miss.val(j: U32, w: Nt.Wd) -> Maybe<&2, Bool>:
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw610}:
-      (_, h) = o
-      (u, _) = h
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw610}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw610}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw610}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw610}), 0), Re.lab.ne(n, k, 2, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw611}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw611}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw611}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw611}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw611}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw612}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw612}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw612}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw612}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw612}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw613}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw613}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw613}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw613}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw613}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw614}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw614}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw614}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw614}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw614}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw615}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw615}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw615}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw615}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw615}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw616}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw616}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw616}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw616}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw616}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw617}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw617}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw617}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw617}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw617}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ctor{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ctor{k}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), 0)), False{}, b, no(Nt.Wd.ctor{k}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), 0), Re.lab.ne(n, k, 2, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.odd{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.odd{k}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), 0)), False{}, b, no(Nt.Wd.odd{k}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), 0), Re.lab.ne(n, k, 2, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.lab{+k}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.lab{k}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), 0)), False{}, b, no(Nt.Wd.lab{k}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.rfl{}:
-      K.some.inj(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.rfl{}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), 0)), b, e)
-    case Nt.Wd.opq{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.opq{}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), 0)), False{}, b, no(Nt.Wd.opq{}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nil{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nil{}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), 0)), False{}, b, no(Nt.Wd.nil{}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nat{+c}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), 0)), False{}, b, no(Nt.Wd.nat{c}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.word{+c, +x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), 0)), False{}, b, no(Nt.Wd.word{c, x0}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), 0), Kd.word.ne(c, 2, Kd.size(n, c, x0, o), {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.u32{+x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), 0)), False{}, b, no(Nt.Wd.u32{x0}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.fun{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fun{f}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), 0)), False{}, b, no(Nt.Wd.fun{f}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.exp{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.exp{f}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), 0)), False{}, b, no(Nt.Wd.exp{f}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.none{}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.none{}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.num{+c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.num{c}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.num{c}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.arr{+a, +s, +k, +uw618}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, uw618}), 272), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, uw618}), 0)), False{}, b, no(Nt.Wd.arr{a, s, k, uw618}, n, 2, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, uw618}), 0), Re.arr.ne(n, a, s, k, uw618, 2, o, {==})), K.some.inj(Bool, False{}, b, e))
+    case Nt.Wd.none{}: None{}
+    case Nt.Wd.hdr{_, _}: None{}
+    case Nt.Wd.fwd{_}: None{}
+    case Nt.Wd.adr{_}: None{}
+    case Nt.Wd.num{_}: None{}
+    case Nt.Wd.slot{_, _}: None{}
+    case Nt.Wd.raw{_}: None{}
+    case Nt.Wd.flat{_, _}: None{}
+    case Nt.Wd.rfl{}: Miss.if(U32.is_eq(j, 2))
+    case Nt.Wd.nil{}: Miss.if(U32.is_eq(j, 4))
+    case Nt.Wd.lab{_}: Miss.if(U32.is_eq(j, 5))
+    case _: Some{False{}}
+
+def miss.end(+w: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +lo: U32, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w),
+  +hj: {U32.is_lt(j, 18) == True{} : Bool}, +h0: {U32.is_eq(0, j) == False{} : Bool}, +h15: {U32.is_eq(U32.and(63, j), 15) == False{} : Bool}, +hg: Tg.Seven(g),
+  ht: {Lk.Wd.is_tagged(w) == True{} : Bool}, hlow: {U32.is_eq(Kd.Wd.low(w), j) == False{} : Bool}, e: {Some{False{}} == Some{b} : Maybe<&2, Bool>}) ->
+  {Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)) == b : Bool}:
+  Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)), False{}, b,
+    no(w, n, j, g, m, o, ht, Q.lt.trans(j, 18, 33554432, hj, {==}), hg, U32.is_eq(Re.Lw(n, w), lo),
+      Equal.trans(Bool, U32.is_eq(Lk.Wd.kind(n, w), j), U32.is_eq(Kd.Wd.low(w), j), False{}, Kd.kind.eq.low(w, n, j, m, o, hj, h0, h15), hlow)),
+    K.some.inj(Bool, False{}, b, e))
+
+def miss.check(hit: Bool, +w: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +lo: U32, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w),
+  +hj: {U32.is_lt(j, 18) == True{} : Bool}, +h0: {U32.is_eq(0, j) == False{} : Bool}, +h15: {U32.is_eq(U32.and(63, j), 15) == False{} : Bool}, +hg: Tg.Seven(g),
+  ht: {Lk.Wd.is_tagged(w) == True{} : Bool},
+  e: {Miss.if(hit) == Some{b} : Maybe<&2, Bool>},
+  hlow: {hit == False{} : Bool} -> {U32.is_eq(Kd.Wd.low(w), j) == False{} : Bool}) ->
+  {Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)) == b : Bool}:
+  match hit e hlow:
+    case True{} e0 _: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)) == b : Bool}, b, e0)
+    case False{} e0 hl: miss.end(w, n, j, g, lo, b, m, o, hj, h0, h15, hg, ht, hl({==}), e0)
+
+def miss.ptr(c: Nt.Cell, -d: Bool, -a: Nat, -u: Bool, +j: U32, h6: {U32.is_lt(j, 6) == True{} : Bool}, h0: {U32.is_eq(0, j) == False{} : Bool}) ->
+  {U32.is_eq(Kd.Wd.low(Nt.Wd.ptr{c, d, a, u}), j) == False{} : Bool}:
+  match c:
+    case Nt.Cell.ctor{_, _}: h0
+    case Nt.Cell.pair{Bk.Quan.Q0{}}: Q.eq.sym(j, 6, False{}, Q.lt.ne(j, 6, h6))
+    case Nt.Cell.pair{Bk.Quan.Q1{}}: Q.eq.sym(j, 7, False{}, Q.lt.ne(j, 7, Q.lt.trans(j, 6, 7, h6, {==})))
+    case Nt.Cell.pair{Bk.Quan.Q2{}}: Q.eq.sym(j, 8, False{}, Q.lt.ne(j, 8, Q.lt.trans(j, 6, 8, h6, {==})))
+    case Nt.Cell.con{}: Q.eq.sym(j, 9, False{}, Q.lt.ne(j, 9, Q.lt.trans(j, 6, 9, h6, {==})))
+    case Nt.Cell.fun{}: Q.eq.sym(j, 10, False{}, Q.lt.ne(j, 10, Q.lt.trans(j, 6, 10, h6, {==})))
+    case Nt.Cell.exp{}: Q.eq.sym(j, 11, False{}, Q.lt.ne(j, 11, Q.lt.trans(j, 6, 11, h6, {==})))
+    case Nt.Cell.frame{}: Q.eq.sym(j, 12, False{}, Q.lt.ne(j, 12, Q.lt.trans(j, 6, 12, h6, {==})))
+
+def miss.ok(w: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +lo: U32, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w),
+  +h6: {U32.is_lt(j, 6) == True{} : Bool}, +hj: {U32.is_lt(j, 18) == True{} : Bool}, +h0: {U32.is_eq(0, j) == False{} : Bool},
+  +h3: {U32.is_eq(3, j) == False{} : Bool}, +h15: {U32.is_eq(U32.and(63, j), 15) == False{} : Bool}, +hg: Tg.Seven(g),
+  e: {Miss.val(j, w) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)) == b : Bool}:
+  match w o e:
+    case Nt.Wd.ptr{+c, +d, +a, +u} +o0 e0: miss.end(Nt.Wd.ptr{c, d, a, u}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, miss.ptr(c, d, a, u, j, h6, h0), e0)
+    case Nt.Wd.ctor{+k} +o0 e0: miss.end(Nt.Wd.ctor{k}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, h0, e0)
+    case Nt.Wd.odd{+k} +o0 e0: miss.end(Nt.Wd.odd{k}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, h0, e0)
+    case Nt.Wd.lab{+k} +o0 e0: miss.check(U32.is_eq(j, 5), Nt.Wd.lab{k}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, e0, hf => Q.eq.sym(j, 5, False{}, hf))
+    case Nt.Wd.rfl{} +o0 e0: miss.check(U32.is_eq(j, 2), Nt.Wd.rfl{}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, e0, hf => Q.eq.sym(j, 2, False{}, hf))
+    case Nt.Wd.opq{} +o0 e0: miss.end(Nt.Wd.opq{}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, h3, e0)
+    case Nt.Wd.nil{} +o0 e0: miss.check(U32.is_eq(j, 4), Nt.Wd.nil{}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, e0, hf => Q.eq.sym(j, 4, False{}, hf))
+    case Nt.Wd.nat{+c} +o0 e0: miss.end(Nt.Wd.nat{c}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, Q.eq.sym(j, 16, False{}, Q.lt.ne(j, 16, Q.lt.trans(j, 6, 16, h6, {==}))), e0)
+    case Nt.Wd.word{+c, +x0} +o0 e0: miss.end(Nt.Wd.word{c, x0}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, h0, e0)
+    case Nt.Wd.u32{+x0} +o0 e0: miss.end(Nt.Wd.u32{x0}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, Q.eq.sym(j, 17, False{}, Q.lt.ne(j, 17, Q.lt.trans(j, 6, 17, h6, {==}))), e0)
+    case Nt.Wd.fun{+f} +o0 e0: miss.end(Nt.Wd.fun{f}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, Q.eq.sym(j, 10, False{}, Q.lt.ne(j, 10, Q.lt.trans(j, 6, 10, h6, {==}))), e0)
+    case Nt.Wd.exp{+f} +o0 e0: miss.end(Nt.Wd.exp{f}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, Q.eq.sym(j, 11, False{}, Q.lt.ne(j, 11, Q.lt.trans(j, 6, 11, h6, {==}))), e0)
+    case Nt.Wd.arr{+a, +s, +k, +u} +o0 e0: miss.end(Nt.Wd.arr{a, s, k, u}, n, j, g, lo, b, m, o0, hj, h0, h15, hg, {==}, h0, e0)
+    case Nt.Wd.none{} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.none{}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.none{}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.hdr{+c, +f} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.fwd{+a} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.adr{+a} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.num{+c} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.num{c}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.num{c}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.slot{+a, +c} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.raw{+bs} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), lo)) == b : Bool}, b, e0)
+    case Nt.Wd.flat{+ws, +pg} _ e0: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), lo)) == b : Bool}, b, e0)
+
+def rfl(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.rfl{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), 272), U32.is_eq(Re.Lw(n, w), 0)) == b : Bool}:
+  Nv.wd.at.f(4n, Maybe<&2, Bool>, w, u => Nt.Test.run(Nt.Test.rfl{}, u, y), u => Miss.val(2, u),
+    u => r => Re.Ok(n, u) -> {r == Some{b} : Maybe<&2, Bool>} -> {Bool.and(U32.is_eq(Re.Hi(n, u), 272), U32.is_eq(Re.Lw(n, u), 0)) == b : Bool},
+    +u => +ou => eu => miss.ok(u, n, 2, 16, 0, b, m, ou, {==}, {==}, {==}, {==}, {==}, {==}, eu), {==},
+    _ => eu => K.some.inj(Bool, True{}, b, eu))(o, e)
 
 def nil(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.nil{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), 512), U32.is_eq(Re.Lw(n, w), 0)) == b : Bool}:
-  match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw619}:
-      (_, h) = o
-      (u, _) = h
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw619}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw619}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw619}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw619}), 0), Re.lab.ne(n, k, 4, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw620}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw620}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw620}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw620}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw620}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw621}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw621}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw621}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw621}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw621}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw622}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw622}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw622}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw622}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw622}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw623}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw623}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw623}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw623}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw623}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw624}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw624}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw624}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw624}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw624}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw625}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw625}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw625}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw625}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw625}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw626}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw626}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw626}), 0)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw626}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw626}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ctor{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ctor{k}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), 0)), False{}, b, no(Nt.Wd.ctor{k}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), 0), Re.lab.ne(n, k, 4, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.odd{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.odd{k}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), 0)), False{}, b, no(Nt.Wd.odd{k}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), 0), Re.lab.ne(n, k, 4, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.lab{+k}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.lab{k}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), 0)), False{}, b, no(Nt.Wd.lab{k}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.rfl{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.rfl{}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), 0)), False{}, b, no(Nt.Wd.rfl{}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.opq{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.opq{}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), 0)), False{}, b, no(Nt.Wd.opq{}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nil{}:
-      K.some.inj(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nil{}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), 0)), b, e)
-    case Nt.Wd.nat{+c}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), 0)), False{}, b, no(Nt.Wd.nat{c}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.word{+c, +x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), 0)), False{}, b, no(Nt.Wd.word{c, x0}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), 0), Kd.word.ne(c, 4, Kd.size(n, c, x0, o), {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.u32{+x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), 0)), False{}, b, no(Nt.Wd.u32{x0}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.fun{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fun{f}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), 0)), False{}, b, no(Nt.Wd.fun{f}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.exp{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.exp{f}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), 0)), False{}, b, no(Nt.Wd.exp{f}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), 0), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.none{}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.none{}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.num{+c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.num{c}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.num{c}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 0)) == b : Bool}, b, e)
-    case Nt.Wd.arr{+a, +s, +k, +uw627}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, uw627}), 512), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, uw627}), 0)), False{}, b, no(Nt.Wd.arr{a, s, k, uw627}, n, 4, 0, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, uw627}), 0), Re.arr.ne(n, a, s, k, uw627, 4, o, {==})), K.some.inj(Bool, False{}, b, e))
+  Nv.wd.at.f(6n, Maybe<&2, Bool>, w, u => Nt.Test.run(Nt.Test.nil{}, u, y), u => Miss.val(4, u),
+    u => r => Re.Ok(n, u) -> {r == Some{b} : Maybe<&2, Bool>} -> {Bool.and(U32.is_eq(Re.Hi(n, u), 512), U32.is_eq(Re.Lw(n, u), 0)) == b : Bool},
+    +u => +ou => eu => miss.ok(u, n, 4, 0, 0, b, m, ou, {==}, {==}, {==}, {==}, {==}, {==}, eu), {==},
+    _ => eu => K.some.inj(Bool, True{}, b, eu))(o, e)
+
+def lab.used(-n: Nu.Nums, -k: Tb.Key(), ok: Re.Ok(n, Nt.Wd.lab{k})) -> Nu.Used(n, k):
+  (_, u) = ok
+  u
 
 def lab(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +j: Tb.Key(), +uj: Nu.Used(n, j), +o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.lab{j}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), 656), U32.is_eq(Re.Lw(n, w), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}:
-  match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw628}:
-      (_, h) = o
-      (u, _) = h
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw628}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw628}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw628}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw628}), Fx.Cut(Nu.Lab(n, j))), Re.lab.ne(n, k, 5, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw629}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw629}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw629}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw629}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw629}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw630}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw630}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw630}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw630}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw630}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw631}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw631}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw631}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw631}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw631}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw632}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw632}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw632}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw632}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw632}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw633}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw633}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw633}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw633}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw633}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw634}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw634}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw634}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw634}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw634}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw635}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw635}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw635}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw635}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw635}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ctor{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ctor{k}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.ctor{k}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), Fx.Cut(Nu.Lab(n, j))), Re.lab.ne(n, k, 5, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.odd{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.odd{k}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.odd{k}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), Fx.Cut(Nu.Lab(n, j))), Re.lab.ne(n, k, 5, m, u, {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.lab{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.lab{k}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), Fx.Cut(Nu.Lab(n, j)))), Sd.Name.is_eq(k, j), b, (%Equal.sym(U32, Fx.Cut(Nu.Lab(n, k)), Nu.Lab(n, k), Tg.few.cut(Nu.Lab(n, k), Re.few(n, k, m))) : {U32.is_eq(_, Fx.Cut(Nu.Lab(n, j))) == Sd.Name.is_eq(k, j) : Bool};
-        %Equal.sym(U32, Fx.Cut(Nu.Lab(n, j)), Nu.Lab(n, j), Tg.few.cut(Nu.Lab(n, j), Re.few(n, j, m))) : {U32.is_eq(Nu.Lab(n, k), _) == Sd.Name.is_eq(k, j) : Bool};
-        Re.lab.eq(n, k, j, m, u, uj) : {U32.is_eq(Fx.Cut(Nu.Lab(n, k)), Fx.Cut(Nu.Lab(n, j))) == Sd.Name.is_eq(k, j) : Bool}), K.some.inj(Bool, Sd.Name.is_eq(k, j), b, e))
-    case Nt.Wd.rfl{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.rfl{}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.rfl{}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.opq{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.opq{}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.opq{}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nil{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nil{}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.nil{}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nat{+c}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.nat{c}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.word{+c, +x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.word{c, x0}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), Fx.Cut(Nu.Lab(n, j))), Kd.word.ne(c, 5, Kd.size(n, c, x0, o), {==})), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.u32{+x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.u32{x0}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.fun{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fun{f}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.fun{f}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.exp{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.exp{f}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.exp{f}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), Fx.Cut(Nu.Lab(n, j))), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.none{}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.none{}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.num{+c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.num{c}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.num{c}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), Fx.Cut(Nu.Lab(n, j)))) == b : Bool}, b, e)
-    case Nt.Wd.arr{+a, +s, +k, +uw636}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, uw636}), 656), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, uw636}), Fx.Cut(Nu.Lab(n, j)))), False{}, b, no(Nt.Wd.arr{a, s, k, uw636}, n, 5, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, uw636}), Fx.Cut(Nu.Lab(n, j))), Re.arr.ne(n, a, s, k, uw636, 5, o, {==})), K.some.inj(Bool, False{}, b, e))
+  Nv.wd.at.f(3n, Maybe<&2, Bool>, w, u => Nt.Test.run(Nt.Test.lab{j}, u, y), u => Miss.val(5, u),
+    u => r => Re.Ok(n, u) -> {r == Some{b} : Maybe<&2, Bool>} -> {Bool.and(U32.is_eq(Re.Hi(n, u), 656), U32.is_eq(Re.Lw(n, u), Fx.Cut(Nu.Lab(n, j)))) == b : Bool},
+    +u => +ou => eu => miss.ok(u, n, 5, 16, Fx.Cut(Nu.Lab(n, j)), b, m, ou, {==}, {==}, {==}, {==}, {==}, {==}, eu), {==},
+    +k => ou => eu => Equal.trans(Bool, U32.is_eq(Fx.Cut(Nu.Lab(n, k)), Fx.Cut(Nu.Lab(n, j))), Sd.Name.is_eq(k, j), b,
+      (%Equal.sym(U32, Fx.Cut(Nu.Lab(n, k)), Nu.Lab(n, k), Tg.few.cut(Nu.Lab(n, k), Re.few(n, k, m))) : {U32.is_eq(_, Fx.Cut(Nu.Lab(n, j))) == Sd.Name.is_eq(k, j) : Bool};
+       %Equal.sym(U32, Fx.Cut(Nu.Lab(n, j)), Nu.Lab(n, j), Tg.few.cut(Nu.Lab(n, j), Re.few(n, j, m))) : {U32.is_eq(Nu.Lab(n, k), _) == Sd.Name.is_eq(k, j) : Bool};
+       Re.lab.eq(n, k, j, m, lab.used(n, k, ou), uj)),
+      K.some.inj(Bool, Sd.Name.is_eq(k, j), b, eu)))(o, e)
+
+def none.no(+w: Nt.Wd, +n: Nu.Nums, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w), ht: {Lk.Wd.is_tagged(w) == True{} : Bool}, hk: {U32.is_eq(Lk.Wd.kind(n, w), 33554431) == False{} : Bool}, e: {Some{False{}} == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)) == b : Bool}:
+  Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)), False{}, b,
+    no(w, n, 33554431, 127, m, o, ht, {==}, {==}, U32.is_eq(Re.Lw(n, w), 4294967295), hk), K.some.inj(Bool, False{}, b, e))
+
+def none.ptr(c: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Nu.Nums, +m: Nu.Made(n)) -> {U32.is_eq(Lk.Wd.kind(n, Nt.Wd.ptr{c, d, a, u}), 33554431) == False{} : Bool}:
+  match c:
+    case Nt.Cell.ctor{+k, _}: Q.lt.ne(Nu.Lab(n, k), 33554431, Nu.label(n, k, m))
+    case Nt.Cell.pair{Bk.Quan.Q0{}}: {==}
+    case Nt.Cell.pair{Bk.Quan.Q1{}}: {==}
+    case Nt.Cell.pair{Bk.Quan.Q2{}}: {==}
+    case Nt.Cell.con{}: {==}
+    case Nt.Cell.fun{}: {==}
+    case Nt.Cell.exp{}: {==}
+    case Nt.Cell.frame{}: {==}
 
 def none(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.none{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)) == b : Bool}:
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw637}:
-      (_, h) = o
-      (u, _) = h
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw637}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw637}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw637}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw637}), 4294967295), Q.lt.ne(Nu.Lab(n, k), 33554431, Nu.label(n, k, m))), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw638}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw638}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw638}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw638}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw638}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw639}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw639}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw639}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw639}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, uw639}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, +d, +a, +uw640}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw640}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw640}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw640}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, d, a, uw640}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.con{}, +d, +a, +uw641}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw641}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw641}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw641}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.con{}, d, a, uw641}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.fun{}, +d, +a, +uw642}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw642}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw642}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw642}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.fun{}, d, a, uw642}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.exp{}, +d, +a, +uw643}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw643}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw643}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw643}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.exp{}, d, a, uw643}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ptr{Nt.Cell.frame{}, +d, +a, +uw644}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw644}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw644}), 4294967295)), False{}, b, no(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw644}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ptr{Nt.Cell.frame{}, d, a, uw644}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.ctor{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.ctor{k}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), 4294967295)), False{}, b, no(Nt.Wd.ctor{k}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.ctor{k}), 4294967295), Q.lt.ne(Nu.Lab(n, k), 33554431, Nu.label(n, k, m))), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.odd{+k}:
-      (_, u) = o
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.odd{k}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), 4294967295)), False{}, b, no(Nt.Wd.odd{k}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.odd{k}), 4294967295), Q.lt.ne(Nu.Lab(n, k), 33554431, Nu.label(n, k, m))), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.lab{+k}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.lab{k}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), 4294967295)), False{}, b, no(Nt.Wd.lab{k}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.lab{k}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.rfl{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.rfl{}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), 4294967295)), False{}, b, no(Nt.Wd.rfl{}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.rfl{}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.opq{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.opq{}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), 4294967295)), False{}, b, no(Nt.Wd.opq{}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.opq{}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nil{}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nil{}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), 4294967295)), False{}, b, no(Nt.Wd.nil{}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nil{}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.nat{+c}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), 4294967295)), False{}, b, no(Nt.Wd.nat{c}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.word{+c, +x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), 4294967295)), False{}, b, no(Nt.Wd.word{c, x0}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), 4294967295), Q.lt.ne(Em.Kind.word(c), 33554431, Q.lt.trans(Em.Kind.word(c), 64, 33554431, Kd.word.most(c, Kd.size(n, c, x0, o)), {==}))), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.u32{+x0}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), 4294967295)), False{}, b, no(Nt.Wd.u32{x0}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.fun{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fun{f}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), 4294967295)), False{}, b, no(Nt.Wd.fun{f}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.fun{f}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.exp{+f}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.exp{f}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), 4294967295)), False{}, b, no(Nt.Wd.exp{f}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.exp{f}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.none{}:
-      K.some.inj(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.none{}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.none{}), 4294967295)), b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), 4294967295)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), 4294967295)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shrn(U32.from_nat(a), 29n), 4294967295), False{}, high.top(U32.from_nat(a))) : {Bool.and(_, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295)) == False{} : Bool}; {==} : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 4294967295)) == False{} : Bool}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.num{+c}:
-      K.some.inj(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.num{c}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.num{c}), 4294967295)), b, e)
-    case Nt.Wd.slot{+a, +c}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295), False{}, low.top(U32.from_nat(a))) : {Bool.and(U32.is_eq(U32.from_nat(c), 4294967295), _) == False{} : Bool}; K.and.f(U32.is_eq(U32.from_nat(c), 4294967295)) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 4294967295)) == False{} : Bool}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 4294967295)) == b : Bool}, b, e)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 4294967295)) == b : Bool}, b, e)
-    case Nt.Wd.arr{+a, +s, +k, False{}}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, False{}}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, False{}}), 4294967295)), False{}, b, no.flags(Nt.Wd.arr{a, s, k, False{}}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, False{}}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
-    case Nt.Wd.arr{+a, +s, +k, True{}}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, True{}}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, True{}}), 4294967295)), False{}, b, no.flags(Nt.Wd.arr{a, s, k, True{}}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, True{}}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
+    case Nt.Wd.ptr{+c, +d, +a, +u}: none.no(Nt.Wd.ptr{c, d, a, u}, n, b, m, o, {==}, none.ptr(c, d, a, u, n, m), e)
+    case Nt.Wd.ctor{+k}: none.no(Nt.Wd.ctor{k}, n, b, m, o, {==}, Q.lt.ne(Nu.Lab(n, k), 33554431, Nu.label(n, k, m)), e)
+    case Nt.Wd.odd{+k}: none.no(Nt.Wd.odd{k}, n, b, m, o, {==}, Q.lt.ne(Nu.Lab(n, k), 33554431, Nu.label(n, k, m)), e)
+    case Nt.Wd.lab{+k}: none.no(Nt.Wd.lab{k}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.rfl{}: none.no(Nt.Wd.rfl{}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.opq{}: none.no(Nt.Wd.opq{}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.nil{}: none.no(Nt.Wd.nil{}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.nat{+c}: none.no(Nt.Wd.nat{c}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.word{+c, +x0}: none.no(Nt.Wd.word{c, x0}, n, b, m, o, {==}, Q.lt.ne(Em.Kind.word(c), 33554431, Q.lt.trans(Em.Kind.word(c), 64, 33554431, Kd.word.most(c, Kd.size(n, c, x0, o)), {==})), e)
+    case Nt.Wd.u32{+x0}: none.no(Nt.Wd.u32{x0}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.fun{+f}: none.no(Nt.Wd.fun{f}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.exp{+f}: none.no(Nt.Wd.exp{f}, n, b, m, o, {==}, {==}, e)
+    case Nt.Wd.none{}: K.some.inj(Bool, True{}, b, e)
+    case Nt.Wd.hdr{+c, +f}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), 4294967295)) == b : Bool}, b, e)
+    case Nt.Wd.fwd{+a}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), 4294967295)) == b : Bool}, b, e)
+    case Nt.Wd.adr{+a}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shrn(U32.from_nat(a), 29n), 4294967295), False{}, high.top(U32.from_nat(a))) : {Bool.and(_, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295)) == False{} : Bool}; {==}), K.some.inj(Bool, False{}, b, e))
+    case Nt.Wd.num{+c}: K.some.inj(Bool, False{}, b, e)
+    case Nt.Wd.slot{+a, +c}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295), False{}, low.top(U32.from_nat(a))) : {Bool.and(U32.is_eq(U32.from_nat(c), 4294967295), _) == False{} : Bool}; K.and.f(U32.is_eq(U32.from_nat(c), 4294967295))), K.some.inj(Bool, False{}, b, e))
+    case Nt.Wd.raw{+bs}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 4294967295)) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 4294967295)) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k, False{}}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, False{}}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, False{}}), 4294967295)), False{}, b, no.flags(Nt.Wd.arr{a, s, k, False{}}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, False{}}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))
+    case Nt.Wd.arr{+a, +s, +k, True{}}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.arr{a, s, k, True{}}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, True{}}), 4294967295)), False{}, b, no.flags(Nt.Wd.arr{a, s, k, True{}}, n, 33554431, 127, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k, True{}}), 4294967295), {==}), K.some.inj(Bool, False{}, b, e))

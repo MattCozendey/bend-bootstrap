@@ -3,6 +3,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -265,45 +266,11 @@ def sv.app(+sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +q: Bk.Quan, +f: Bk.Term, 
       SV.none{app.arg(sg, tn, q, f, x, v, t, e)}
 
 def sv(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>) -> SV<sg, u, tn, S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{}))>:
-  match u:
-    case Bk.Term.App{+q, +f, +x}:
-      sv.app(sg, tn, q, f, x, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn))
-    case Bk.Term.Ref{+k}:
-      sv.ref(Nm.Trie.get(Nv.Sig, k, sg), k, sg, tn, {==})
-    case Bk.Term.Var{+z0}:
-      SV.none{nsp(Bk.Term.Var{z0}, sg, tn, {==})}
-    case Bk.Term.Ann{+z0, +z1}:
-      SV.none{nsp(Bk.Term.Ann{z0, z1}, sg, tn, {==})}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.Let{z0, z1, z2}, sg, tn, {==})}
-    case Bk.Term.Typ{+z0}:
-      SV.none{nsp(Bk.Term.Typ{z0}, sg, tn, {==})}
-    case Bk.Term.Min{+z0, +z1}:
-      SV.none{nsp(Bk.Term.Min{z0, z1}, sg, tn, {==})}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.All{z0, z1, z2}, sg, tn, {==})}
-    case Bk.Term.Lam{+z0, +z1}:
-      SV.none{nsp(Bk.Term.Lam{z0, z1}, sg, tn, {==})}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.Sig{z0, z1, z2}, sg, tn, {==})}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.Tup{z0, z1, z2}, sg, tn, {==})}
-    case Bk.Term.Prj{+z0}:
-      SV.none{nsp(Bk.Term.Prj{z0}, sg, tn, {==})}
-    case Bk.Term.Enu{+z0}:
-      SV.none{nsp(Bk.Term.Enu{z0}, sg, tn, {==})}
-    case Bk.Term.Lab{+z0}:
-      SV.none{nsp(Bk.Term.Lab{z0}, sg, tn, {==})}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.Mat{z0, z1, z2}, sg, tn, {==})}
-    case Bk.Term.Efq{}:
-      SV.none{nsp(Bk.Term.Efq{}, sg, tn, {==})}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.Eql{z0, z1, z2}, sg, tn, {==})}
-    case Bk.Term.Rfl{}:
-      SV.none{nsp(Bk.Term.Rfl{}, sg, tn, {==})}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      SV.none{nsp(Bk.Term.Rwt{z0, z1, z2}, sg, tn, {==})}
+  Vt.term.at.f2(1n, 8n, Bool, u, apps, _ => False{},
+    v => fl => {apps(v) == fl : Bool} -> SV<sg, v, tn, S.spn(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))>,
+    +v => h => SV.none{nsp(v, sg, tn, h)}, {==},
+    +k => _ => sv.ref(Nm.Trie.get(Nv.Sig, k, sg), k, sg, tn, {==}),
+    +q => +f => +x => _ => sv.app(sg, tn, q, f, x, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn)))({==})
 
 # The def that a spine calls
 # --------------------------
@@ -348,45 +315,22 @@ def spg.app(+sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +q: Bk.Quan, +f: Bk.Term,
 def spg.no(+u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, -k: List<&2, Word(8n)>, -n: List<&2, Bool>, -r: Nat, ha: {apps(u) == False{} : Bool}, h: {S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})) == Nv.Spine.of{k, n, r} : Nv.Spine}) -> SGT(sg, k, n, r):
   none.no(SGT(sg, k, n, r), k, n, r, Equal.trans(Nv.Spine, Nv.Spine.none{}, S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})), Nv.Spine.of{k, n, r}, Equal.sym(Nv.Spine, S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})), Nv.Spine.none{}, nsp(u, sg, tn, ha)), h))
 
+def is_ref(u: Bk.Term) -> Bool:
+  match u:
+    case Bk.Term.Ref{_}:
+      True{}
+    case _:
+      False{}
+
 # k is a function that takes the arguments
 def spg(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, -k: List<&2, Word(8n)>, -n: List<&2, Bool>, -r: Nat, h: {S.spn(Nv.Term.out(sg, u, tn, None{}, None{}, Nil{})) == Nv.Spine.of{k, n, r} : Nv.Spine}) -> SGT(sg, k, n, r):
-  match u:
-    case Bk.Term.App{+q, +f, +x}:
-      spg.app(sg, tn, q, f, x, k, n, r, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn), h, k2 => n2 => r2 => h2 => spg(f, sg, tn, k2, n2, r2, h2))
-    case Bk.Term.Ref{+k0}:
-      spg.ref(Nm.Trie.get(Nv.Sig, k0, sg), k0, sg, k, n, r, {==}, h)
-    case Bk.Term.Var{+z0}:
-      spg.no(Bk.Term.Var{z0}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      spg.no(Bk.Term.Ann{z0, z1}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      spg.no(Bk.Term.Let{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Typ{+z0}:
-      spg.no(Bk.Term.Typ{z0}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      spg.no(Bk.Term.Min{z0, z1}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      spg.no(Bk.Term.All{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      spg.no(Bk.Term.Lam{z0, z1}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      spg.no(Bk.Term.Sig{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      spg.no(Bk.Term.Tup{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Prj{+z0}:
-      spg.no(Bk.Term.Prj{z0}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Enu{+z0}:
-      spg.no(Bk.Term.Enu{z0}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Lab{+z0}:
-      spg.no(Bk.Term.Lab{z0}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      spg.no(Bk.Term.Mat{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Efq{}:
-      spg.no(Bk.Term.Efq{}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      spg.no(Bk.Term.Eql{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Rfl{}:
-      spg.no(Bk.Term.Rfl{}, sg, tn, k, n, r, {==}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      spg.no(Bk.Term.Rwt{z0, z1, z2}, sg, tn, k, n, r, {==}, h)
+  Vt.term.app_ind(~Bool, ~apps, ~is_ref,
+    ~(v => fl => @+sg0: Nm.Trie<Nv.Sig> -> @+tn0: List<&2, Bool> -> {apps(v) == fl : Bool} -> @-k2: List<&2, Word(8n)> -> @-n2: List<&2, Bool> -> @-r2: Nat -> @h2: {S.spn(Nv.Term.out(sg0, v, tn0, None{}, None{}, Nil{})) == Nv.Spine.of{k2, n2, r2} : Nv.Spine} -> SGT(sg0, k2, n2, r2)),
+    ~(+v => +sg0 => +tn0 => ha => k2 => n2 => r2 => h2 => Vt.term.at.f(1n, Bool, v, is_ref, _ => False{},
+      w => fl => {apps(w) == fl : Bool} -> {S.spn(Nv.Term.out(sg0, w, tn0, None{}, None{}, Nil{})) == Nv.Spine.of{k2, n2, r2} : Nv.Spine} -> SGT(sg0, k2, n2, r2),
+      +w => ha0 => h0 => spg.no(w, sg0, tn0, k2, n2, r2, ha0, h0), {==},
+      +k0 => _ => h0 => spg.ref(Nm.Trie.get(Nv.Sig, k0, sg0), k0, sg0, k2, n2, r2, {==}, h0))(ha, h2)),
+    ~{==},
+    ~(+q => +f => +x => ih => +sg0 => +tn0 => _ => k2 => n2 => r2 => h2 => spg.app(sg0, tn0, q, f, x, k2, n2, r2, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, tn0), h2, k3 => n3 => r3 => h3 => ih(sg0, tn0, {==}, k3, n3, r3, h3))),
+    u)(sg, tn, {==}, k, n, r, h)
 

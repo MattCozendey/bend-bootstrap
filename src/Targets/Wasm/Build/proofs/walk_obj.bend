@@ -51,29 +51,24 @@ def or.assoc(a: Bool, -b: Bool, -c: Bool, h: Boo.True(Bool.or(Bool.or(a, b), c))
     case False{}:
       h
 
-def mask.has(m: Em.Mask, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Toks.has(ts, s, k))) -> Boo.True(Toks.has(To.toks.mask(m, ts), s, k)):
-  match m:
-    case Em.Mask.none{}: h
-    case Em.Mask.aligned{}: h
-    case Em.Mask.high{}: h
-    case Em.Mask.no_data{}: h
-    case Em.Mask.no_u{}: h
+def plain.tok(t: To.Tok, -ts: Toks(), -s: Nt.Side, -k: Fun.Name(), hp: {To.Tok.is_plain(t) == True{} : Bool}, h: Boo.True(Toks.has(ts, s, k))) -> Boo.True(Toks.has(Con{t, ts}, s, k)):
+  match t:
+    case To.Tok.byte{_}: h
+    case To.Tok.uleb{_}: h
+    case To.Tok.sleb{_, _}: h
+    case To.Tok.high{_}: h
+    case To.Tok.fn{+t0, +j, _}: K.ff(Boo.True(Bool.or(Nt.Home.is_eq(Nt.Home.def{t0, j}, Nt.Home.def{s, k}), Toks.has(ts, s, k))), hp)
+    case To.Tok.kind{_}: K.ff(Boo.True(Toks.has(ts, s, k)), hp)
+    case To.Tok.fn_low{+t0, +j, _}: K.ff(Boo.True(Bool.or(Nt.Home.is_eq(Nt.Home.def{t0, j}, Nt.Home.def{s, k}), Toks.has(ts, s, k))), hp)
+    case To.Tok.kind_low{_}: K.ff(Boo.True(Toks.has(ts, s, k)), hp)
+    case To.Tok.ctor{_, _, _}: K.ff(Boo.True(Toks.has(ts, s, k)), hp)
 
-def flo.has(js: List<&2, Fo.Is>, -t: U32, -ts: Toks(), -s: Nt.Side, -k: Fun.Name(), h: Boo.True(Toks.has(ts, s, k))) -> Boo.True(Toks.has(To.toks.flo(js, t, ts), s, k)):
-  match js:
+def plain.has(as: Toks(), +bs: Toks(), +s: Nt.Side, +k: Fun.Name(), +hp: {To.Toks.plain(as) == True{} : Bool}, h: Boo.True(Toks.has(bs, s, k))) -> Boo.True(Toks.has(List.append(&2, To.Tok, as, bs), s, k)):
+  match as:
     case Nil{}: h
-    case Con{Fo.Is.op{_}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.wrap{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.from{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.bits{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.wide{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.and{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.less{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.pick{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.set{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.tee{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.get{}, rest}: flo.has(rest, t, ts, s, k, h)
-    case Con{Fo.Is.num{_, _}, rest}: flo.has(rest, t, ts, s, k, h)
+    case Con{+t, +rest}:
+      plain.tok(t, List.append(&2, To.Tok, rest, bs), s, k, K.and.l(To.Tok.is_plain(t), To.Toks.plain(rest), hp),
+        plain.has(rest, bs, s, k, K.and.r(To.Tok.is_plain(t), To.Toks.plain(rest), hp), h))
 
 def fn.has(f: Nt.Fn, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Fun.Fn.is(f, s, k), Toks.has(ts, s, k)))) -> Boo.True(Toks.has(To.toks.fn(f, ts), s, k)):
   match f:
@@ -83,46 +78,58 @@ def fn.has(f: Nt.Fn, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.
 def or.lift(+a: Bool, +b: Bool, -c: Bool, -d: Bool, h: Boo.True(Bool.or(Bool.or(a, b), c)), f: Boo.True(Bool.or(b, c)) -> Boo.True(d)) -> Boo.True(Bool.or(a, d)):
   Boo.or.map(a, Bool.or(b, c), a, d, or.assoc(a, b, c, h), q => q, f)
 
+def Has.Key() -> Data:
+  K.P2(Nt.Side, Fun.Name())
+
+def Has.P(sk: Has.Key(), xs: List<&2, Em.Instr>) -> Type:
+  match sk:
+    case (s, k): @+ts: Toks() -> Boo.True(Bool.or(N.Code.has(xs, s, k), Toks.has(ts, s, k))) -> Boo.True(Toks.has(To.toks(xs, ts), s, k))
+
+def has.nil(+sk: Has.Key()) -> Has.P(sk, Nil{}):
+  match sk:
+    case (+_, +_): +ts => h => h
+
+def has.if(+sk: Has.Key(), +a: List<&2, Em.Instr>, +b: List<&2, Em.Instr>, +rest: List<&2, Em.Instr>,
+  ia: Has.P(sk, a), ib: Has.P(sk, b), ir: Has.P(sk, rest)) -> Has.P(sk, Con{Em.Instr.if{a, b}, rest}):
+  match sk:
+    case (+s, +k):
+      +ts => h =>
+        ia(To.B(5, To.toks(b, To.B(11, To.toks(rest, ts)))),
+          or.lift(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k), Toks.has(To.toks(b, To.B(11, To.toks(rest, ts))), s, k), h,
+            q => ib(To.B(11, To.toks(rest, ts)), or.lift(N.Code.has(b, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), q, ir(ts)))))
+
+def has.when(+sk: Has.Key(), +a: List<&2, Em.Instr>, +rest: List<&2, Em.Instr>,
+  ia: Has.P(sk, a), ir: Has.P(sk, rest)) -> Has.P(sk, Con{Em.Instr.when{a}, rest}):
+  match sk:
+    case (+s, +k):
+      +ts => h =>
+        ia(To.B(11, To.toks(rest, ts)), Boo.or.r(N.Code.has(a, s, k), Toks.has(To.toks(rest, ts), s, k), ir(ts, h)))
+
+def has.loop(+sk: Has.Key(), +a: List<&2, Em.Instr>, +rest: List<&2, Em.Instr>,
+  ia: Has.P(sk, a), ir: Has.P(sk, rest)) -> Has.P(sk, Con{Em.Instr.loop{a}, rest}):
+  match sk:
+    case (+s, +k):
+      +ts => h =>
+        ia(To.B(11, To.toks(rest, ts)), or.lift(N.Code.has(a, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), h, ir(ts)))
+
+def has.other(+sk: Has.Key(), +x: Em.Instr, +rest: List<&2, Em.Instr>, hb: {To.Instr.is_blk(x) == False{} : Bool},
+  ir: Has.P(sk, rest)) -> Has.P(sk, Con{x, rest}):
+  match sk:
+    case (+s, +k):
+      +ts => h =>
+        To.Instr.plain(x, Bool, z => N.Code.has(Con{z, rest}, s, k), _ => N.Code.has(rest, s, k),
+          z => b => Has.P((s, k), rest) -> Boo.True(Bool.or(b, Toks.has(ts, s, k))) -> Boo.True(Toks.has(To.toks(Con{z, rest}, ts), s, k)), hb,
+          +z => +as => hp => eq => ir0 => h0 => (%Equal.sym(Toks(), To.toks(Con{z, rest}, ts), List.append(&2, To.Tok, as, To.toks(rest, ts)), eq(rest, ts)) : Boo.True(Toks.has(_, s, k)); plain.has(as, To.toks(rest, ts), s, k, hp, ir0(ts, h0))),
+          {==},
+          +_ => +_ => +_ => ir0 => ir0(ts),
+          +_ => ir0 => ir0(ts),
+          +_ => ir0 => ir0(ts),
+          +_ => +t => +j => +_ => ir0 => h0 => or.lift(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), h0, ir0(ts)),
+          +f => ir0 => h0 => fn.has(f, To.toks(rest, ts), s, k, or.lift(Fun.Fn.is(f, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), h0, ir0(ts))))(ir, h)
+
 # the tokens of a code name what the code names
 def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(N.Code.has(xs, s, k), Toks.has(ts, s, k)))) -> Boo.True(Toks.has(To.toks(xs, ts), s, k)):
-  match xs:
-    case Nil{}: h
-    case Con{Em.Instr.op{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.i64{_, _}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.ctor{_, _, _}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.kind{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.lab{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.i32{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.get{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.set{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.tee{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.reg{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.reg_set{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.load{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.store{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.load8{}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.store8{}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.grow{}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.call{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.br{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.goto{_}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.mask{+m}, +rest}: mask.has(m, To.toks(rest, ts), s, k, toks.has(rest, ts, s, k, h))
-    case Con{Em.Instr.ref{_, +t, +j, _}, +rest}:
-      or.lift(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), h, q => toks.has(rest, ts, s, k, q))
-    case Con{Em.Instr.jump{+f}, +rest}:
-      fn.has(f, To.toks(rest, ts), s, k, or.lift(Fun.Fn.is(f, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), h, q => toks.has(rest, ts, s, k, q)))
-    case Con{Em.Instr.if{+a, +b}, +rest}:
-      toks.has(a, To.B(5, To.toks(b, To.B(11, To.toks(rest, ts)))), s, k,
-        or.lift(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k), Toks.has(To.toks(b, To.B(11, To.toks(rest, ts))), s, k), h,
-          q => toks.has(b, To.B(11, To.toks(rest, ts)), s, k, or.lift(N.Code.has(b, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), q, z => toks.has(rest, ts, s, k, z)))))
-    case Con{Em.Instr.loop{+a}, +rest}:
-      toks.has(a, To.B(11, To.toks(rest, ts)), s, k, or.lift(N.Code.has(a, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), Toks.has(To.toks(rest, ts), s, k), h, q => toks.has(rest, ts, s, k, q)))
-    case Con{Em.Instr.when{+a}, +rest}:
-      toks.has(a, To.B(11, To.toks(rest, ts)), s, k, Boo.or.r(N.Code.has(a, s, k), Toks.has(To.toks(rest, ts), s, k), toks.has(rest, ts, s, k, h)))
-    case Con{Em.Instr.flat_load{}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.flat_store{}, +rest}: toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.flo{+o, +t}, +rest}: flo.has(Fo.Flo.code(o), t, To.toks(rest, ts), s, k, toks.has(rest, ts, s, k, h))
-    case Con{Em.Instr.flat_grow{}, +rest}: toks.has(rest, ts, s, k, h)
+  To.Code.ind(~Has.Key(), ~Has.P, ~has.nil, ~has.if, ~has.when, ~has.loop, ~has.other, (s, k), xs, ts, h)
 
 # Tables
 # ------

@@ -1,42 +1,20 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as NO
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
-import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
-import ./check_types.bend as T
 import ./check_job.bend as J
-import ./check_rules.bend as R
-import ./check_cx.bend as X
 import ./check_step.bend as P
-import ./check_want.bend as Wt
-import ./check_quan.bend as Qn
-import ./check_bind.bend as Bi
-import ./check_lam.bend as Lm
-import ./check_value.bend as V
-import ./check_let.bend as Le
 import ../../../Theory/proofs/subst.bend as Sb
-import ./check_call.bend as Ca
 import ./check_arg.bend as Ag
-import ./check_rwt.bend as Rw
-import ./check_motive.bend as Mo
-import ./check_infer.bend as In
-import ./check_next.bend as Nx
-import ./check_go.bend as Go
 import ./check_run.bend as Ru
 
 # The law of the check
@@ -75,15 +53,23 @@ def asks(
 
 def said(+t: U32, -P0: Data, p: J.NZ<t, P0>) -> St.If<Bool.not(U32.is_zero(t)), P0>:
   match p:
-    case J.NZ.no{e}: %Equal.sym(U32, t, 0, e) : St.If<Bool.not(U32.is_zero(_)), P0>; St.If.no{{==}}
-    case J.NZ.yes{p}: St.If.yes{p}
+    case J.NZ.no{e}:
+      %Equal.sym(U32, t, 0, e) : St.If<Bool.not(U32.is_zero(_)), P0>
+      St.If.no{{==}}
+    case J.NZ.yes{p}:
+      St.If.yes{p}
 
 def answer(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -P0: Data, -g: Ch.Got, p: J.Res<c, w, m, g, Ag.Fine(P0)>) -> St.Said<c, w, m, Ch.Got.ok(g), P0>:
   match p:
-    case J.Res{w2, +m2, +t, e, eg, ok, la, p}: %Equal.sym(Ch.Got, g, Ch.Got{St.st(m2), t, e}, eg) : St.Said<c, w, m, Ch.Got.ok(_), P0>; St.Said{w2, m2, Bool.not(U32.is_zero(t)), {==}, ok, la, said(t, St.May<m2, P0>, p)}
+    case J.Res{w2, +m2, +t, e, eg, ok, la, p}:
+      %Equal.sym(Ch.Got, g, Ch.Got{St.st(m2), t, e}, eg) : St.Said<c, w, m, Ch.Got.ok(_), P0>
+      St.Said{w2, m2, Bool.not(U32.is_zero(t)), {==}, ok, la, said(t, St.May<m2, P0>, p)}
 
 def check(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +y: U32, +T: Bk.Term, +Y: Bk.Term,
   pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), ct: {St.Closed(T) == True{} : Bool}, cy: {St.Closed(Y) == True{} : Bool}
 ) -> St.Said<c, w, m, Ch.Check(St.st(m), t, y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>>:
-  answer(c, w, m, TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, Ch.Job.run(S.Steps.of(t), Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}), Ru.run(S.Steps.of(t), c, hc, ba, w, m, Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}, Ag.Fine(TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>), J.JobIs.check{Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y), Nil{}, Nil{}, T, Y, {==}, asks(c, w, m, t, y, T, Y, pt, py, ct, cy), w2 => m2 => t2 => e2 => la => p => B.may_map(m2, J.Holds(c, Nil{}, J.At(T, Nil{}), Y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, h => bare(c, T, Y, h), p)}, ok))
+  answer(c, w, m, TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, Ch.Job.run(S.Steps.of(t), Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}),
+    Ru.run(S.Steps.of(t), c, hc, ba, w, m, Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}, Ag.Fine(TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>),
+      J.JobIs.check{Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y), Nil{}, Nil{}, T, Y, {==}, asks(c, w, m, t, y, T, Y, pt, py, ct, cy),
+        w2 => m2 => t2 => e2 => la => p => B.may_map(m2, J.Holds(c, Nil{}, J.At(T, Nil{}), Y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, h => bare(c, T, Y, h), p)}, ok))

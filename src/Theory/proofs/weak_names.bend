@@ -6,7 +6,6 @@ import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
-import ../../Shared/shared.bend as Sd
 import ./part_book.bend as Pb
 import ./weak_rel.bend as W
 
@@ -17,7 +16,16 @@ import ./weak_rel.bend as W
 
 # a substitution takes no name away
 def before(t: Bk.Term, +y0: List<&2, Bk.Term>, +d: Nat, +ks: W.Names(), +h_: {Sl.Term.within(Ev.Term.subst(t, y0, d), ks) == True{} : Bool}) -> {Sl.Term.within(t, ks) == True{} : Bool}:
-  Vt.term.bool_imp(~K.P2(List<&2, Bk.Term>, W.Names()), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add, ~(p => d0 => s => Sl.Term.within(Ev.Term.subst(s, K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))), ~(p => _ => s => Sl.Term.within(s, K.p2.snd(List<&2, Bk.Term>, W.Names(), p))), ~(p => d0 => i => Sl.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0, i), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))), ~(_ => _ => _ => True{}), ~(p => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k)), ~(p => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h => h), t, (y0, ks), Unit{}, d, h_)
+  Vt.term.bool_imp(~K.P2(List<&2, Bk.Term>, W.Names()), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add,
+    ~(p => d0 => s => Sl.Term.within(Ev.Term.subst(s, K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
+    ~(p => _ => s => Sl.Term.within(s, K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
+    ~(p => d0 => i => Sl.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0, i), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
+    ~(_ => _ => _ => True{}),
+    ~(p => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k)),
+    ~(p => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h => h),
+    t, (y0, ks), Unit{}, d, h_)
 
 def names(+ds: W.Defs(), +ks: W.Names(), -G: List<&2, Bk.Term>, -t: Bk.Term, -T0: Bk.Term, p0: Th.Typed<D.Defs.keep(ds, ks), G, t, T0>) -> {Sl.Term.within(t, ks) == True{} : Bool}:
   match p0:

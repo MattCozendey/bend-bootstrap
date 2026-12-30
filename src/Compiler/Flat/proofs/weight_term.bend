@@ -8,6 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../../Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Tv
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../../Shared/proofs/kit.bend as K
@@ -181,45 +182,7 @@ def run.out(me: Pc.Me(), dead: Bool, ds: List<&2, Nv.Pend>, f: Nv.Out, x: Nv.Out
         case Nv.Out{s1, c1, r1, a1, p1}:
           {==}
 def size.three(t: Bk.Term) -> {Nat.is_le(3n, Pg.Form.size.term(t)) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Tv.term.at.f(19n, Bool, t, u => Nat.is_le(3n, Pg.Form.size.term(u)), _ => True{}, _ => b => {b == True{} : Bool}, _ => {==}, {==}, Unit{})
 
 def spine.mat(o: Nv.Mode, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out) -> {Pc.Out.spine(Nv.Mat.out(None{}, Nil{}, o, k, h, m)) == Nv.Spine.none{} : Nv.Spine}:
   match h:
@@ -388,80 +351,26 @@ def app.zero(r: Maybe<&2, List<&2, Bool>>, h: {Flags.count(r) == 0n : Nat}) -> {
 
 def count.head(t: Bk.Term, e: {El.Term.takes(El.Term.head(t)) == False{} : Bool}) -> {count(t) == 0n : Nat}:
   match t:
-    case Bk.Term.App{_, +f, Bk.Term.Var{_}}:
-      app.zero(Fc.Term.flags(f), count.head(f, e))
-    case Bk.Term.App{_, _, Bk.Term.Ref{_}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Ann{_, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Let{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Typ{_}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Min{_, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.All{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Lam{_, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.App{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Sig{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Tup{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Prj{_}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Enu{_}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Lab{_}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Mat{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Efq{}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Eql{_, _, _}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Rfl{}}:
-      {==}
-    case Bk.Term.App{_, _, Bk.Term.Rwt{_, _, _}}:
-      {==}
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{+y0, +y1}:
-      K.ff({count(Bk.Term.Lam{y0, y1}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{+y0}:
-      K.ff({count(Bk.Term.Prj{y0}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{+y0, +y1, +y2}:
-      K.ff({count(Bk.Term.Mat{y0, y1, y2}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
-    case Bk.Term.Efq{}:
-      K.ff({count(Bk.Term.Efq{}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+    case Bk.Term.App{+q, +f, x}:
+      Tv.term.at.f(0n, Nat, x, u => count(Bk.Term.App{q, f, u}), _ => 0n, _ => k => {k == 0n : Nat}, _ => {==}, {==}, _ => app.zero(Fc.Term.flags(f), count.head(f, e)))
+    case Bk.Term.Lam{+y0, +y1}: K.ff({count(Bk.Term.Lam{y0, y1}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
+    case Bk.Term.Prj{+y0}: K.ff({count(Bk.Term.Prj{y0}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
+    case Bk.Term.Mat{+y0, +y1, +y2}: K.ff({count(Bk.Term.Mat{y0, y1, y2}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
+    case Bk.Term.Efq{}: K.ff({count(Bk.Term.Efq{}) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, e))
+    case Bk.Term.Var{_}: {==}
+    case Bk.Term.Ref{_}: {==}
+    case Bk.Term.Ann{_, _}: {==}
+    case Bk.Term.Let{_, _, _}: {==}
+    case Bk.Term.Typ{_}: {==}
+    case Bk.Term.Min{_, _}: {==}
+    case Bk.Term.All{_, _, _}: {==}
+    case Bk.Term.Sig{_, _, _}: {==}
+    case Bk.Term.Tup{_, _, _}: {==}
+    case Bk.Term.Enu{_}: {==}
+    case Bk.Term.Lab{_}: {==}
+    case Bk.Term.Eql{_, _, _}: {==}
+    case Bk.Term.Rfl{}: {==}
+    case Bk.Term.Rwt{_, _, _}: {==}
 # Claims
 # ------
 
@@ -567,127 +476,31 @@ def shape.lam(+q: Bk.Quan, +b: Bk.Term, ds: List<&2, Nv.Pend>, h: Shape(Bk.Term.
 
 # the λ under a pair that takes fields
 def prj.fields(h: Bk.Term, +n: Nat, e: {Nv.Mat.fields(Bk.Term.Prj{h}) == Some{1n+n} : Maybe<&2, Nat>}) -> {Field.of(h) == Some{n} : Maybe<&2, Nat>}:
-  match h:
-    case Bk.Term.Lam{+q, +b}:
-      fields.lam(Cd.Quan.is_dead(q), Nv.Mat.fields(b), n, e)
-    case Bk.Term.Var{_}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Ref{_}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Ann{_, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Let{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Typ{_}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Min{_, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.All{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.App{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Sig{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Tup{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Prj{_}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Enu{_}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Lab{_}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Mat{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Efq{}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Eql{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Rfl{}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
-    case Bk.Term.Rwt{_, _, _}:
-      K.ff({None{} == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e))
+  Tv.term.at.f(7n, Maybe<&2, Nat>, h,
+    u => Nv.Mat.fields(Bk.Term.Prj{u}),
+    _ => None{},
+    u => m => {m == Some{1n+n} : Maybe<&2, Nat>} -> {Field.of(u) == Some{n} : Maybe<&2, Nat>},
+    u => e0 => K.ff({Field.of(u) == Some{n} : Maybe<&2, Nat>}, none.some(1n+n, e0)),
+    {==},
+    +q => +b => e0 => fields.lam(Cd.Quan.is_dead(q), Nv.Mat.fields(b), n, e0))(e)
 
 def prj.zero(h: Bk.Term, e: {Nv.Mat.fields(Bk.Term.Prj{h}) == Some{0n} : Maybe<&2, Nat>}) -> {False{} == True{} : Bool}:
-  match h:
-    case Bk.Term.Lam{+q, +b}:
-      lam.zero(Cd.Quan.is_dead(q), Nv.Mat.fields(b), e)
-    case Bk.Term.Var{_}:
-      none.some(0n, e)
-    case Bk.Term.Ref{_}:
-      none.some(0n, e)
-    case Bk.Term.Ann{_, _}:
-      none.some(0n, e)
-    case Bk.Term.Let{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.Typ{_}:
-      none.some(0n, e)
-    case Bk.Term.Min{_, _}:
-      none.some(0n, e)
-    case Bk.Term.All{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.App{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.Sig{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.Tup{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.Prj{_}:
-      none.some(0n, e)
-    case Bk.Term.Enu{_}:
-      none.some(0n, e)
-    case Bk.Term.Lab{_}:
-      none.some(0n, e)
-    case Bk.Term.Mat{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.Efq{}:
-      none.some(0n, e)
-    case Bk.Term.Eql{_, _, _}:
-      none.some(0n, e)
-    case Bk.Term.Rfl{}:
-      none.some(0n, e)
-    case Bk.Term.Rwt{_, _, _}:
-      none.some(0n, e)
+  Tv.term.at.f(7n, Maybe<&2, Nat>, h,
+    u => Nv.Mat.fields(Bk.Term.Prj{u}),
+    _ => None{},
+    _ => m => {m == Some{0n} : Maybe<&2, Nat>} -> {False{} == True{} : Bool},
+    _ => e0 => none.some(0n, e0),
+    {==},
+    +q => +b => e0 => lam.zero(Cd.Quan.is_dead(q), Nv.Mat.fields(b), e0))(e)
 
 def mat.more(+k: List<&2, Word(8n)>, +h: Bk.Term, m: Bk.Term, +n: Nat, e: {Nv.Mat.fields(Bk.Term.Mat{k, h, m}) == Some{1n+n} : Maybe<&2, Nat>}) -> {False{} == True{} : Bool}:
-  match m:
-    case Bk.Term.Efq{}:
-      end.more(Sd.Name.is_eq(k, Cd.Name.unit()), n, e)
-    case Bk.Term.Var{_}:
-      none.some(1n+n, e)
-    case Bk.Term.Ref{_}:
-      none.some(1n+n, e)
-    case Bk.Term.Ann{_, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Let{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Typ{_}:
-      none.some(1n+n, e)
-    case Bk.Term.Min{_, _}:
-      none.some(1n+n, e)
-    case Bk.Term.All{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Lam{_, _}:
-      none.some(1n+n, e)
-    case Bk.Term.App{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Sig{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Tup{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Prj{_}:
-      none.some(1n+n, e)
-    case Bk.Term.Enu{_}:
-      none.some(1n+n, e)
-    case Bk.Term.Lab{_}:
-      none.some(1n+n, e)
-    case Bk.Term.Mat{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Eql{_, _, _}:
-      none.some(1n+n, e)
-    case Bk.Term.Rfl{}:
-      none.some(1n+n, e)
-    case Bk.Term.Rwt{_, _, _}:
-      none.some(1n+n, e)
+  Tv.term.at.f(15n, Maybe<&2, Nat>, m,
+    u => Nv.Mat.fields(Bk.Term.Mat{k, h, u}),
+    _ => None{},
+    _ => v => {v == Some{1n+n} : Maybe<&2, Nat>} -> {False{} == True{} : Bool},
+    _ => e0 => none.some(1n+n, e0),
+    {==},
+    e0 => end.more(Sd.Name.is_eq(k, Cd.Name.unit()), n, e0))(e)
 
 def shape.prj(+h: Bk.Term, ds: List<&2, Nv.Pend>, g: Shape(Bk.Term.Prj{h}, ds)) -> Shape(h, Nv.Prj.rest(Nv.Pend.some(ds))):
   match ds:
@@ -817,83 +630,11 @@ def mode.var(raw_ok: Bool, +i: Nat, t: Maybe<&2, Bool>) -> Mode.ok(Nv.Call.mode.
       {==}
 
 def mode.ok(takes: Bool, +raw_ok: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> Mode.ok(Nv.Call.mode(takes, raw_ok, x, tn), x):
-  match takes x:
-    case True{} Bk.Term.Var{+i}:
-      mode.var(raw_ok, i, List.get(&2, Bool, tn, i))
-    case False{} Bk.Term.Var{_}:
-      {==}
-    case True{} Bk.Term.Ref{_}:
-      {==}
-    case False{} Bk.Term.Ref{_}:
-      {==}
-    case True{} Bk.Term.Ann{_, _}:
-      {==}
-    case False{} Bk.Term.Ann{_, _}:
-      {==}
-    case True{} Bk.Term.Let{_, _, _}:
-      {==}
-    case False{} Bk.Term.Let{_, _, _}:
-      {==}
-    case True{} Bk.Term.Typ{_}:
-      {==}
-    case False{} Bk.Term.Typ{_}:
-      {==}
-    case True{} Bk.Term.Min{_, _}:
-      {==}
-    case False{} Bk.Term.Min{_, _}:
-      {==}
-    case True{} Bk.Term.All{_, _, _}:
-      {==}
-    case False{} Bk.Term.All{_, _, _}:
-      {==}
-    case True{} Bk.Term.Lam{_, _}:
-      {==}
-    case False{} Bk.Term.Lam{_, _}:
-      {==}
-    case True{} Bk.Term.App{_, _, _}:
-      {==}
-    case False{} Bk.Term.App{_, _, _}:
-      {==}
-    case True{} Bk.Term.Sig{_, _, _}:
-      {==}
-    case False{} Bk.Term.Sig{_, _, _}:
-      {==}
-    case True{} Bk.Term.Tup{_, _, _}:
-      {==}
-    case False{} Bk.Term.Tup{_, _, _}:
-      {==}
-    case True{} Bk.Term.Prj{_}:
-      {==}
-    case False{} Bk.Term.Prj{_}:
-      {==}
-    case True{} Bk.Term.Enu{_}:
-      {==}
-    case False{} Bk.Term.Enu{_}:
-      {==}
-    case True{} Bk.Term.Lab{_}:
-      {==}
-    case False{} Bk.Term.Lab{_}:
-      {==}
-    case True{} Bk.Term.Mat{_, _, _}:
-      {==}
-    case False{} Bk.Term.Mat{_, _, _}:
-      {==}
-    case True{} Bk.Term.Efq{}:
-      {==}
-    case False{} Bk.Term.Efq{}:
-      {==}
-    case True{} Bk.Term.Eql{_, _, _}:
-      {==}
-    case False{} Bk.Term.Eql{_, _, _}:
-      {==}
-    case True{} Bk.Term.Rfl{}:
-      {==}
-    case False{} Bk.Term.Rfl{}:
-      {==}
-    case True{} Bk.Term.Rwt{_, _, _}:
-      {==}
-    case False{} Bk.Term.Rwt{_, _, _}:
-      {==}
+  match takes:
+    case False{}:
+      Tv.term.at.f(19n, Nv.Call, x, u => Nv.Call.mode(False{}, raw_ok, u, tn), _ => Nv.Call.run{}, u => c => Mode.ok(c, u), _ => {==}, {==}, Unit{})
+    case True{}:
+      Tv.term.at.f(0n, Nv.Call, x, u => Nv.Call.mode(True{}, raw_ok, u, tn), _ => Nv.Call.run{}, u => c => Mode.ok(c, u), _ => {==}, {==}, +i => mode.var(raw_ok, i, List.get(&2, Bool, tn, i)))
 
 # on the path, a term that runs its parts first takes no argument
 def Zero(path: Bool, o: Nv.Call, n: Nat) -> Data:
@@ -914,87 +655,21 @@ def zero.var(+i: Nat, t: Maybe<&2, Bool>, +n: Nat) -> Zero(True{}, Nv.Call.mode.
 
 def mode.zero(path: Bool, takes: Bool, me: Pc.Me(), x: Bk.Term, +dead: Bool, +q: Bk.Quan, +f: Bk.Term, +tn: List<&2, Bool>, tree: Pc.Ok(Ws.Path.ok(path, me)), h: {takes == El.Term.takes(El.Term.head(f)) : Bool}) ->
   Zero(path, Nv.Call.mode(takes, Bool.or(Nv.Me.tree(me), dead), x, tn), count(Bk.Term.App{q, f, x})):
-  match path takes me x:
-    case False{} +a +b +c:
+  match path takes me:
+    case False{} _ _:
       {==}
-    case True{} +a None{} +c:
-      K.ff(Zero(True{}, Nv.Call.mode(a, dead, c, tn), count(Bk.Term.App{q, f, c})), tree)
-    case True{} True{} Some{_} Bk.Term.Var{+i}:
-      zero.var(i, List.get(&2, Bool, tn, i), count(Bk.Term.App{q, f, Bk.Term.Var{i}}))
-    case True{} False{} Some{_} Bk.Term.Var{+i}:
-      app.zero(Fc.Term.flags(f), count.head(f, Equal.sym(Bool, False{}, El.Term.takes(El.Term.head(f)), h)))
-    case True{} True{} Some{_} Bk.Term.Ref{_}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Ref{_}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Ann{_, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Ann{_, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Let{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Let{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Typ{_}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Typ{_}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Min{_, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Min{_, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.All{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.All{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Lam{_, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Lam{_, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.App{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.App{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Sig{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Sig{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Tup{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Tup{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Prj{_}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Prj{_}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Enu{_}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Enu{_}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Lab{_}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Lab{_}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Mat{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Mat{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Efq{}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Efq{}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Eql{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Eql{_, _, _}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Rfl{}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Rfl{}:
-      {==}
-    case True{} True{} Some{_} Bk.Term.Rwt{_, _, _}:
-      {==}
-    case True{} False{} Some{_} Bk.Term.Rwt{_, _, _}:
-      {==}
+    case True{} +a None{}:
+      K.ff(Zero(True{}, Nv.Call.mode(a, dead, x, tn), count(Bk.Term.App{q, f, x})), tree)
+    case True{} True{} Some{_}:
+      Tv.term.at.f(0n, Data, x,
+        u => Zero(True{}, Nv.Call.mode(True{}, True{}, u, tn), count(Bk.Term.App{q, f, u})),
+        _ => {0n == 0n : Nat}, _ => P => P, _ => {==}, {==},
+        +i => zero.var(i, List.get(&2, Bool, tn, i), count(Bk.Term.App{q, f, Bk.Term.Var{i}})))
+    case True{} False{} Some{_}:
+      Tv.term.at.f(0n, Data, x,
+        u => Zero(True{}, Nv.Call.mode(False{}, True{}, u, tn), count(Bk.Term.App{q, f, u})),
+        _ => {0n == 0n : Nat}, _ => P => P, _ => {==}, {==},
+        _ => app.zero(Fc.Term.flags(f), count.head(f, Equal.sym(Bool, False{}, El.Term.takes(El.Term.head(f)), h))))
 
 # whether the function of an application is on the path too
 def On.app(o: Nv.Call, path: Bool) -> Bool:
@@ -1028,60 +703,30 @@ def app.run(path: Bool, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +ds: List<&2,
       %Equal.sym(Nat, count(Bk.Term.App{q, f, x}), 0n, zero) : Pc.Claim(ds, me, True{}, _, Pc.Out.needs(Nv.Out.leaf(ds, me, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})))), Pc.Out.of(raw, Nv.Out.leaf(ds, me, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})))), Pc.Room(Bk.Term.App{q, f, x}), z)
       own
 
-def app.of(o: Nv.Call, x: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +raw: Bool, +dead: Bool, +q: Bk.Quan, +f: Bk.Term, +tk: Bool, +z: Pc.Size, var: Mode.ok(o, x), zero: Zero(path, o, count(Bk.Term.App{q, f, x})), pends: Pc.Ok(Pc.Pends.ok(ds)), tree: Pc.Ok(Ws.Path.ok(path, me)),
+def app.of(o: Nv.Call, +x: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +raw: Bool, +dead: Bool, +q: Bk.Quan, +f: Bk.Term, +tk: Bool, +z: Pc.Size, var: Mode.ok(o, x), zero: Zero(path, o, count(Bk.Term.App{q, f, x})), pends: Pc.Ok(Pc.Pends.ok(ds)), tree: Pc.Ok(Ws.Path.ok(path, me)),
   f1: Pc.Claims(Nv.Call.args(o, ds), Nv.Call.in_tree(o, me), On.app(o, path), count(f), Pc.Out.needs(Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))), Pc.Out.of(False{}, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))), Pc.Room(f)),
   f2: Pc.Claims(Nv.Call.args(o, ds), Nv.Call.in_tree(o, me), On.app(o, path), count(f), Pc.Out.needs(Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))), Pc.Out.of(False{}, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))), Pc.Room(f)),
   l1: Ws.Lists(Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Pc.Room(f)), l2: Ws.Lists(Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Pc.Room(f)),
   x1: Pc.Claims(Nil{}, None{}, False{}, 0n, Pc.Out.needs(Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Out.of(dead, Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Room(x)),
   x2: Pc.Claims(Nil{}, None{}, False{}, 0n, Pc.Out.needs(Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Out.of(dead, Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Room(x))) ->
   Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, x}), Pc.Out.needs(Nv.App.out(me, o, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, o, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, x}), z):
-  match o x:
-    case Nv.Call.run{} +x0:
-      +hw = {Li.lin([Pg.Form.size.term(f), Pg.Form.size.term(x0)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==}) : {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x0))), Pc.Room(Bk.Term.App{q, f, x0})) == True{} : Bool}}
-      %Equal.sym(Nv.Out, Nv.App.out(me, Nv.Call.run{}, dead, ds, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{})), Nv.Out.leaf(ds, me, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), run.out(me, dead, ds, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))) : Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, x0}), Pc.Out.needs(_), Pc.Out.of(raw, _), Pc.Room(Bk.Term.App{q, f, x0}), z)
-      app.run(path, sg, tn, ds, me, raw, dead, q, f, x0, tk, z, zero, low.claim(ds, me, path, raw, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{})), Pc.Room(Bk.Term.App{q, f, x0}), z, pends, tree,
-        low.fit(raw, Pc.Out.needs(Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x0))), Pc.Room(Bk.Term.App{q, f, x0}), z, hw, Ws.run(z, dead, raw, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}), Pc.Room(f), Pc.Room(x0), f1, l1, x1)),
-        low.fit(False{}, Pc.Out.needs(Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), Pc.Out.of(False{}, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x0))), Pc.Room(Bk.Term.App{q, f, x0}), z, hw, Ws.run(z, dead, False{}, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}), Pc.Room(f), Pc.Room(x0), f2, l2, x2))))
-    case Nv.Call.arg{+v, +t} Bk.Term.Var{+i}:
-      claim.fit(ds, me, path, count(f), count(Bk.Term.App{q, f, Bk.Term.Var{i}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, me, Some{tk}, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}), Nv.Term.out(sg, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, me, Some{tk}, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}), Nv.Term.out(sg, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}))), Nat.add(Nat.add(1024n, Nat.mul(256n, i)), Pc.Room(f)), Pc.Room(Bk.Term.App{q, f, Bk.Term.Var{i}}), z, count.app(Fc.Term.flags(f)),
-        Li.lin([i, Pg.Form.size.term(f)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1024n}, Li.Ex.mul{256n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}}}}}}, {==}, {==}),
-        Ws.arg(z, ds, me, path, count(f), v, i, t, dead, raw, Nv.Term.out(sg, f, tn, me, Some{tk}, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}), Nv.Term.out(sg, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}), Pc.Room(f), pends, tree, var, f1))
-    case Nv.Call.arg{+v, +t} Bk.Term.Ref{+y0}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Ref{y0}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Ref{y0}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Ref{y0}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Ref{y0}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Ann{+y0, +y1}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Ann{y0, y1}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Ann{y0, y1}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Ann{y0, y1}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Ann{y0, y1}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Let{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Let{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Let{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Let{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Let{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Typ{+y0}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Typ{y0}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Typ{y0}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Typ{y0}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Typ{y0}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Min{+y0, +y1}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Min{y0, y1}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Min{y0, y1}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Min{y0, y1}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Min{y0, y1}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.All{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.All{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.All{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.All{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.All{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Lam{+y0, +y1}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Lam{y0, y1}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Lam{y0, y1}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Lam{y0, y1}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Lam{y0, y1}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.App{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.App{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.App{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.App{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.App{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Sig{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Sig{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Sig{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Sig{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Sig{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Tup{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Tup{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Tup{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Tup{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Tup{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Prj{+y0}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Prj{y0}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Prj{y0}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Prj{y0}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Prj{y0}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Enu{+y0}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Enu{y0}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Enu{y0}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Enu{y0}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Enu{y0}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Lab{+y0}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Lab{y0}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Lab{y0}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Lab{y0}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Lab{y0}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Mat{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Mat{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Mat{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Mat{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Mat{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Efq{}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Efq{}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Efq{}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Efq{}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Efq{}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Eql{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Eql{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Eql{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Eql{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Eql{y0, y1, y2}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Rfl{}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Rfl{}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Rfl{}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Rfl{}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Rfl{}}), z), var)
-    case Nv.Call.arg{+v, +t} Bk.Term.Rwt{+y0, +y1, +y2}:
-      no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, Bk.Term.Rwt{y0, y1, y2}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Rwt{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, Bk.Term.Rwt{y0, y1, y2}, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, Bk.Term.Rwt{y0, y1, y2}}), z), var)
+  match o:
+    case Nv.Call.run{}:
+      +hw = {Li.lin([Pg.Form.size.term(f), Pg.Form.size.term(x)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==}) : {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x))), Pc.Room(Bk.Term.App{q, f, x})) == True{} : Bool}}
+      %Equal.sym(Nv.Out, Nv.App.out(me, Nv.Call.run{}, dead, ds, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Nv.Out.leaf(ds, me, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), run.out(me, dead, ds, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))) : Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, x}), Pc.Out.needs(_), Pc.Out.of(raw, _), Pc.Room(Bk.Term.App{q, f, x}), z)
+      app.run(path, sg, tn, ds, me, raw, dead, q, f, x, tk, z, zero, low.claim(ds, me, path, raw, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Room(Bk.Term.App{q, f, x}), z, pends, tree,
+        low.fit(raw, Pc.Out.needs(Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x))), Pc.Room(Bk.Term.App{q, f, x}), z, hw, Ws.run(z, dead, raw, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), Pc.Room(f), Pc.Room(x), f1, l1, x1)),
+        low.fit(False{}, Pc.Out.needs(Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Out.of(False{}, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x))), Pc.Room(Bk.Term.App{q, f, x}), z, hw, Ws.run(z, dead, False{}, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), Pc.Room(f), Pc.Room(x), f2, l2, x2))))
+    case Nv.Call.arg{+v, +t}:
+      Tv.term.at.f(0n, Data, x,
+        u => Mode.ok(Nv.Call.arg{v, t}, u),
+        _ => Pc.Ok(False{}),
+        u => P => P -> Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, u}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, u, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, u, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, u}), z),
+        u => h0 => no.true(Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, u}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, u, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(Nv.Call.arg{v, t}, me), Some{tk}, Nv.Call.args(Nv.Call.arg{v, t}, ds)), Nv.Term.out(sg, u, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, u}), z), h0),
+        {==},
+        +i => h0 => claim.fit(ds, me, path, count(f), count(Bk.Term.App{q, f, Bk.Term.Var{i}}), Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, me, Some{tk}, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}), Nv.Term.out(sg, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, Nv.Term.out(sg, f, tn, me, Some{tk}, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}), Nv.Term.out(sg, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}))), Nat.add(Nat.add(1024n, Nat.mul(256n, i)), Pc.Room(f)), Pc.Room(Bk.Term.App{q, f, Bk.Term.Var{i}}), z, count.app(Fc.Term.flags(f)),
+          Li.lin([i, Pg.Form.size.term(f)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1024n}, Li.Ex.mul{256n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}}}}}}, {==}, {==}),
+          Ws.arg(z, ds, me, path, count(f), v, i, t, dead, raw, Nv.Term.out(sg, f, tn, me, Some{tk}, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}), Nv.Term.out(sg, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}), Pc.Room(f), pends, tree, h0, f1)))(var)
 
 def app.list(o: Nv.Call, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +dead: Bool, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +tk: Bool, +z: Pc.Size, l1: Ws.Lists(Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Pc.Room(f)), x1: Pc.Claims(Nil{}, None{}, False{}, 0n, Pc.Out.needs(Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Out.of(dead, Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), Pc.Room(x))) ->
   Pc.Listed(Pc.Out.spine(Nv.App.out(None{}, o, dead, Nil{}, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, None{}), Some{tk}, Nv.Call.args(o, Nil{})), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Out.needs(Nv.App.out(None{}, o, dead, Nil{}, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, None{}), Some{tk}, Nv.Call.args(o, Nil{})), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Out.args(Nv.App.out(None{}, o, dead, Nil{}, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, None{}), Some{tk}, Nv.Call.args(o, Nil{})), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, x}), z):
@@ -1233,6 +878,26 @@ def mat.listed(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk
   +l = {Nv.Mat.out(None{}, Nil{}, mo, k, a, b) : Nv.Out}
   no.list(Pc.Out.spine(l), Pc.Out.needs(l), Pc.Out.args(l), Pc.Room(Bk.Term.Mat{k, h, m}), z, spine.mat(mo, k, a, b))
 
+def const.term(+t: Bk.Term, +a: Cd.Atom, +du: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +raw: Bool, +z: Pc.Size, +hm: {Nv.Mat.fields(t) == None{} : Maybe<&2, Nat>}, +hf: {Field.of(t) == None{} : Maybe<&2, Nat>}, c1: Pc.Low(raw, Pc.Out.needs(Nv.Out.value(Nil{}, Cd.Code.ret{a})), Pc.Out.of(raw, Nv.Out.value(Nil{}, Cd.Code.ret{a})), 192n, z), c2: Pc.Low(False{}, Pc.Out.needs(Nv.Out.value(Nil{}, Cd.Code.ret{a})), Pc.Out.of(False{}, Nv.Out.value(Nil{}, Cd.Code.ret{a})), 192n, z), sh: Shape(t, du), tree: Pc.Ok(Ws.Path.ok(path, me))) ->
+  Pc.Claim(du, me, path, 0n, Pc.Out.needs(Nv.Out.leaf(du, me, Nv.Out.value(Nil{}, Cd.Code.ret{a}))), Pc.Out.of(raw, Nv.Out.leaf(du, me, Nv.Out.value(Nil{}, Cd.Code.ret{a}))), Pc.Room(t), z):
+  +o = {Nv.Out.value(Nil{}, Cd.Code.ret{a}) : Nv.Out}
+  +hw = {least(t) : {Nat.is_le(192n, Pc.Room(t)) == True{} : Bool}}
+  low.claim(du, me, path, raw, o, Pc.Room(t), z, shape.plain(t, du, hm, hf, sh), tree,
+    low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), 192n, Pc.Room(t), z, hw, c1),
+    low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), 192n, Pc.Room(t), z, hw, c2))
+
+def mat.fields0.dead(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +h: Bk.Term, m: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +hd: Maybe<&2, Bool>, +t0: Bool, +r: List<&2, Nv.Pend>, +path: Bool, +raw: Bool, +z: Pc.Size,
+  sh: Shape(Bk.Term.Mat{k, h, m}, Con{Nv.Pend.fields{0n, t0}, r}),
+  hit: Shape(Bk.Term.Mat{k, h, Bk.Term.Efq{}}, Con{Nv.Pend.fields{0n, t0}, r}) -> Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Efq{}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Efq{}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Efq{}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Efq{}}), z)) ->
+  Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, m}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, m}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, m}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, m}), z):
+  Tv.term.at.f(15n, Maybe<&2, Nat>, m,
+    u => Nv.Mat.fields(Bk.Term.Mat{k, h, u}),
+    _ => None{},
+    u => mf => K.P2({mf == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r))) -> Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, u}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, u}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, u}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, u}), z),
+    u => sh0 => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, u}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, u}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, u}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, u}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh0))),
+    {==},
+    sh0 => hit(sh0))(sh)
+
 # LEMMA: what says which claim: that for the code of the term, or that for the list of the
 # arguments of a call
 def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +hd: Maybe<&2, Bool>, ds: List<&2, Nv.Pend>, +path: Bool, +raw: Bool, +z: Pc.Size, what: Bool) -> Good(what, sg, t, tn, me, hd, ds, path, raw, z):
@@ -1341,82 +1006,33 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +o = Nv.Rwt.out(a, b)
       no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Rwt{x, T, y}), z, spine.rwt(a, b))
     case Bk.Term.Lab{+k} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.Lab{k}) : {Nat.is_le(w, Pc.Room(Bk.Term.Lab{k})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Lab{k}), z, shape.plain(Bk.Term.Lab{k}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Lab{k}), z, hw, Ws.const(z, Cd.Atom.lab{k}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Lab{k}), z, hw, Ws.const(z, Cd.Atom.lab{k}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.Lab{k}, Cd.Atom.lab{k}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.lab{k}, raw, {==}), Ws.const(z, Cd.Atom.lab{k}, False{}, {==}), sh, tree)
     case Bk.Term.Lab{+k} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Lab{k}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.Lab{k}), z, {==})
     case Bk.Term.Rfl{} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.Rfl{}) : {Nat.is_le(w, Pc.Room(Bk.Term.Rfl{})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Rfl{}), z, shape.plain(Bk.Term.Rfl{}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Rfl{}), z, hw, Ws.const(z, Cd.Atom.rfl{}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Rfl{}), z, hw, Ws.const(z, Cd.Atom.rfl{}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.Rfl{}, Cd.Atom.rfl{}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.rfl{}, raw, {==}), Ws.const(z, Cd.Atom.rfl{}, False{}, {==}), sh, tree)
     case Bk.Term.Rfl{} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Rfl{}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.Rfl{}), z, {==})
     case Bk.Term.Typ{+x} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.Typ{x}) : {Nat.is_le(w, Pc.Room(Bk.Term.Typ{x})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Typ{x}), z, shape.plain(Bk.Term.Typ{x}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Typ{x}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Typ{x}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.Typ{x}, Cd.Atom.opq{}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.opq{}, raw, {==}), Ws.const(z, Cd.Atom.opq{}, False{}, {==}), sh, tree)
     case Bk.Term.Typ{+x} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Typ{x}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.Typ{x}), z, {==})
     case Bk.Term.All{+q, +x, +y} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.All{q, x, y}) : {Nat.is_le(w, Pc.Room(Bk.Term.All{q, x, y})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.All{q, x, y}), z, shape.plain(Bk.Term.All{q, x, y}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.All{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.All{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.All{q, x, y}, Cd.Atom.opq{}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.opq{}, raw, {==}), Ws.const(z, Cd.Atom.opq{}, False{}, {==}), sh, tree)
     case Bk.Term.All{+q, +x, +y} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.All{q, x, y}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.All{q, x, y}), z, {==})
     case Bk.Term.Sig{+q, +x, +y} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.Sig{q, x, y}) : {Nat.is_le(w, Pc.Room(Bk.Term.Sig{q, x, y})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Sig{q, x, y}), z, shape.plain(Bk.Term.Sig{q, x, y}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Sig{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Sig{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.Sig{q, x, y}, Cd.Atom.opq{}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.opq{}, raw, {==}), Ws.const(z, Cd.Atom.opq{}, False{}, {==}), sh, tree)
     case Bk.Term.Sig{+q, +x, +y} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Sig{q, x, y}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.Sig{q, x, y}), z, {==})
     case Bk.Term.Enu{+ks} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.Enu{ks}) : {Nat.is_le(w, Pc.Room(Bk.Term.Enu{ks})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Enu{ks}), z, shape.plain(Bk.Term.Enu{ks}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Enu{ks}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Enu{ks}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.Enu{ks}, Cd.Atom.opq{}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.opq{}, raw, {==}), Ws.const(z, Cd.Atom.opq{}, False{}, {==}), sh, tree)
     case Bk.Term.Enu{+ks} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Enu{ks}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.Enu{ks}), z, {==})
     case Bk.Term.Eql{+x, +y, +T} +du True{}:
-      +sh => +tree => hdok =>
-        +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-        +w = {192n : Nat}
-        +hw = {least(Bk.Term.Eql{x, y, T}) : {Nat.is_le(w, Pc.Room(Bk.Term.Eql{x, y, T})) == True{} : Bool}}
-        low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Eql{x, y, T}), z, shape.plain(Bk.Term.Eql{x, y, T}, du, {==}, {==}, sh), tree,
-          low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Eql{x, y, T}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
-          low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Eql{x, y, T}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
+      +sh => +tree => hdok => const.term(Bk.Term.Eql{x, y, T}, Cd.Atom.opq{}, du, me, path, raw, z, {==}, {==}, Ws.const(z, Cd.Atom.opq{}, raw, {==}), Ws.const(z, Cd.Atom.opq{}, False{}, {==}), sh, tree)
     case Bk.Term.Eql{+x, +y, +T} +du False{}:
-      +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
-      no.list(Pc.Out.spine(o), Pc.Out.needs(o), Pc.Out.args(o), Pc.Room(Bk.Term.Eql{x, y, T}), z, {==})
+      no.list(Nv.Spine.none{}, Nil{}, Cd.Code.stuck{}, Pc.Room(Bk.Term.Eql{x, y, T}), z, {==})
     case Bk.Term.Efq{} +du True{}:
       +sh => +tree => hdok => Ws.efq(z, du, me, path, raw, shape.plain(Bk.Term.Efq{}, du, {==}, {==}, sh), tree)
     case Bk.Term.Efq{} +du False{}:
@@ -1517,56 +1133,20 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
           Ws.mat(z, du, me, fs, k, path, oh, count(h), om, count(m), n, raw, a, b, Pc.Room(h), Pc.Room(m), sh, tree, pays.mat(path, Fc.Term.flags(h), Fc.Term.flags(m)), (least(h), least(m)),
             (term(sg, h, tn, me, None{}, dh, oh, False{}, Pc.Size.small{}, True{})(s1, th, {==}), (term(sg, h, tn, me, None{}, dh, oh, False{}, Pc.Size.mid{}, True{})(s1, th, {==}), term(sg, h, tn, me, None{}, dh, oh, False{}, Pc.Size.large{}, True{})(s1, th, {==}))),
             (term(sg, m, tn, me, None{}, dm, om, False{}, Pc.Size.small{}, True{})(s2, tm, {==}), (term(sg, m, tn, me, None{}, dm, om, False{}, Pc.Size.mid{}, True{})(s2, tm, {==}), term(sg, m, tn, me, None{}, dm, om, False{}, Pc.Size.large{}, True{})(s2, tm, {==})))))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Efq{}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
+    case Bk.Term.Mat{+k, +h, +m} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
       +sh => +tree => hdok =>
-        +du = {Con{Nv.Pend.fields{0n, t0}, r} : List<&2, Nv.Pend>}
-        +ok = {K.p2.snd({Nv.Mat.fields(Bk.Term.Mat{k, h, Bk.Term.Efq{}}) == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh) : Pc.Ok(Pc.Args.ok(r))}
-        +a = Nv.Term.out(sg, h, tn, me, None{}, r)
-        +b = Nv.Term.out(sg, Bk.Term.Efq{}, tn, me, None{}, du)
-        +l = List.length(&2, Word(8n), k)
-        +oh = {path && Is.some(Fc.Term.flags(h)) : Bool}
-        +th = {path.sub(path, Is.some(Fc.Term.flags(h)), me, tree) : Pc.Ok(Ws.Path.ok(oh, me))}
-        +s1 = {shape.args(h, r, ok) : Shape(h, r)}
-        +n = count(Bk.Term.Mat{k, h, Bk.Term.Efq{}})
-        +o = Nv.Mat.out(me, du, Nv.Mode.unit{}, k, a, b)
-        claim.fit(du, me, path, n, n, Pc.Out.needs(o), Pc.Out.of(raw, o), Nat.add(576n, Pc.Room(h)), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Efq{}}), z, K.le.refl(n), sum.none(k, h),
-          Ws.unit(z, du, me, None{}, k, path, oh, count(h), n, raw, a, b, Pc.Room(h), ok, tree, pays.unit(path, Fc.Term.flags(h)), (term(sg, h, tn, me, None{}, r, oh, False{}, Pc.Size.small{}, True{})(s1, th, {==}), (term(sg, h, tn, me, None{}, r, oh, False{}, Pc.Size.mid{}, True{})(s1, th, {==}), term(sg, h, tn, me, None{}, r, oh, False{}, Pc.Size.large{}, True{})(s1, th, {==})))))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Var{+y0}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Var{y0}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Var{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Var{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Var{y0}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Ref{+y0}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Ref{y0}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Ref{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Ref{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Ref{y0}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Ann{+y0, +y1}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Ann{y0, y1}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Ann{y0, y1}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Ann{y0, y1}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Ann{y0, y1}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Let{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Let{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Let{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Let{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Let{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Typ{+y0}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Typ{y0}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Typ{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Typ{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Typ{y0}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Min{+y0, +y1}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Min{y0, y1}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Min{y0, y1}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Min{y0, y1}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Min{y0, y1}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.All{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.All{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.All{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.All{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.All{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Lam{+y0, +y1}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Lam{y0, y1}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Lam{y0, y1}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Lam{y0, y1}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Lam{y0, y1}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.App{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.App{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.App{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.App{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.App{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Sig{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Sig{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Sig{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Sig{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Sig{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Tup{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Tup{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Tup{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Tup{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Tup{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Prj{+y0}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Prj{y0}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Prj{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Prj{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Prj{y0}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Enu{+y0}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Enu{y0}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Enu{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Enu{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Enu{y0}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Lab{+y0}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Lab{y0}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Lab{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Lab{y0}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Lab{y0}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Mat{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Mat{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Mat{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Mat{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Mat{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Eql{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Eql{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Eql{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Eql{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Eql{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Rfl{}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Rfl{}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Rfl{}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Rfl{}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Rfl{}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
-    case Bk.Term.Mat{+k, +h, Bk.Term.Rwt{+y0, +y1, +y2}} Con{Nv.Pend.fields{0n, +t0}, +r} True{}:
-      +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{0n, t0}, r}, me, path, count(Bk.Term.Mat{k, h, Bk.Term.Rwt{y0, y1, y2}}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Rwt{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, Bk.Term.Rwt{y0, y1, y2}}, tn, me, hd, Con{Nv.Pend.fields{0n, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Rwt{y0, y1, y2}}), z), none.some(0n, K.p2.fst({None{} == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
+        mat.fields0.dead(sg, k, h, m, tn, me, hd, t0, r, path, raw, z, sh, sh0 =>
+          +du = {Con{Nv.Pend.fields{0n, t0}, r} : List<&2, Nv.Pend>}
+          +ok = {K.p2.snd({Nv.Mat.fields(Bk.Term.Mat{k, h, Bk.Term.Efq{}}) == Some{0n} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh0) : Pc.Ok(Pc.Args.ok(r))}
+          +a = Nv.Term.out(sg, h, tn, me, None{}, r)
+          +b = Nv.Term.out(sg, Bk.Term.Efq{}, tn, me, None{}, du)
+          +oh = {path && Is.some(Fc.Term.flags(h)) : Bool}
+          +th = {path.sub(path, Is.some(Fc.Term.flags(h)), me, tree) : Pc.Ok(Ws.Path.ok(oh, me))}
+          +s1 = {shape.args(h, r, ok) : Shape(h, r)}
+          +n = count(Bk.Term.Mat{k, h, Bk.Term.Efq{}})
+          +o = Nv.Mat.out(me, du, Nv.Mode.unit{}, k, a, b)
+          claim.fit(du, me, path, n, n, Pc.Out.needs(o), Pc.Out.of(raw, o), Nat.add(576n, Pc.Room(h)), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Efq{}}), z, K.le.refl(n), sum.none(k, h),
+            Ws.unit(z, du, me, None{}, k, path, oh, count(h), n, raw, a, b, Pc.Room(h), ok, tree, pays.unit(path, Fc.Term.flags(h)), (term(sg, h, tn, me, None{}, r, oh, False{}, Pc.Size.small{}, True{})(s1, th, {==}), (term(sg, h, tn, me, None{}, r, oh, False{}, Pc.Size.mid{}, True{})(s1, th, {==}), term(sg, h, tn, me, None{}, r, oh, False{}, Pc.Size.large{}, True{})(s1, th, {==}))))))
     case Bk.Term.Mat{+k, +h, +m} Con{Nv.Pend.fields{1n+(+f), +t0}, +r} True{}:
       +sh => +tree => hdok => no.true(Pc.Claim(Con{Nv.Pend.fields{1n+f, t0}, r}, me, path, count(Bk.Term.Mat{k, h, m}), Pc.Out.needs(Nv.Term.out(sg, Bk.Term.Mat{k, h, m}, tn, me, hd, Con{Nv.Pend.fields{1n+f, t0}, r})), Pc.Out.of(raw, Nv.Term.out(sg, Bk.Term.Mat{k, h, m}, tn, me, hd, Con{Nv.Pend.fields{1n+f, t0}, r})), Pc.Room(Bk.Term.Mat{k, h, m}), z), mat.more(k, h, m, f, K.p2.fst({Nv.Mat.fields(Bk.Term.Mat{k, h, m}) == Some{1n+f} : Maybe<&2, Nat>}, Pc.Ok(Pc.Args.ok(r)), sh)))
     case Bk.Term.Mat{+k, +h, +m} Con{Nv.Pend.field{+t0}, +r} True{}:

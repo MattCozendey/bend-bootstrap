@@ -4,7 +4,6 @@ import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../live.bend as L

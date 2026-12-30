@@ -2,17 +2,18 @@
 # =========================
 #
 # Per-def incremental linking and patching on top of Targets/shared/{place,label,homes,walk,build,backend}.
-# Maintains stable function slots in Pl.Places (O(log N) size & prefix-sum updates) and reference-counted
-# order-independent labels in Lb.Labels. Same-size edits with unchanged colliding labels and unchanged max
-# locals relink and emit patches for ONLY the edited slots (O(|edited| log N)); size/label/top changes
-# relink active slots without recompiling untouched defs and without resending the machine shader.
+# Maintains stable function slots in Pl.Places (O(log N) size & prefix-sum updates), reference-counted
+# order-independent labels in Lb.Labels, and active bodies in a MonTree<Nat, Maybe<Cd.Body>> caching
+# max locals per subtree (O(1) top query, O(log N) updates, zero O(N) top rescan). Same-size edits
+# with unchanged colliding labels and unchanged max locals relink and emit patches for ONLY the edited
+# slots; size/label/top changes relink active slots without recompiling untouched defs and without
+# resending the machine shader.
 
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/ctrl.bend as Ct
 import ../../../Shared/wire.bend as Wi
-import ../../../Shared/tree.bend as Tr
-import ../../../Shared/tree_nat.bend as Tn
+import ../../../Shared/bittree.bend as Bt
 import ../../../Book/impl.bend as Bk
 import ../../../Book/Same/impl.bend as Sm
 import ../../../Compiler/Names/impl.bend as Nm
@@ -57,27 +58,53 @@ def Runtime.start(r: Runtime) -> List<&2, Cd.Body>:
     case Runtime{_, _, st}:
       st
 
+def Bodies.homes.onto(bs: List<&2, Cd.Body>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
+  match bs:
+    case Nil{}:
+      r
+    case Con{Cd.Body{_, _, _, ws}, rest}:
+      Bui.Words.homes(ws, Bodies.homes.onto(rest, r))
+
 def Runtime.homes(r: Runtime) -> List<&2, Nt.Home>:
   match r:
     case Runtime{_, rt, st}:
-      List.append(&2, Nt.Home, Bui.Bodies.homes(rt), Bui.Bodies.homes(st))
+      Bodies.homes.onto(rt, Bui.Bodies.homes(st))
 
-def Words.names(ws: List<&2, Cd.Word32>, +h: Nt.Home) -> Bool:
+def Word.names(w: Cd.Word32, h: Nt.Home) -> Bool:
+  match w:
+    case Cd.Word32.fn{Nt.Fn.def{s, k, _}}:
+      Be.Home.is_eq(Nt.Home.def{s, k}, h)
+    case _:
+      False{}
+
+def Words.names.go(ws: List<&2, Cd.Word32>, hit: Bool, +h: Nt.Home) -> Bool:
   match ws:
     case Nil{}:
-      False{}
-    case Con{Cd.Word32.fn{Nt.Fn.def{s, k, _}}, rest}:
-      Be.Home.is_eq(Nt.Home.def{s, k}, h) || Words.names(rest, h)
-    case Con{_, rest}:
-      Words.names(rest, h)
+      hit
+    case Con{w, rest}:
+      match hit:
+        case True{}:
+          True{}
+        case False{}:
+          Words.names.go(rest, Word.names(w, h), h)
+
+def Words.names(ws: List<&2, Cd.Word32>, +h: Nt.Home) -> Bool:
+  Words.names.go(ws, False{}, h)
+
+def Bodies.names.go(bs: List<&2, Cd.Body>, hit: Bool, +h: Nt.Home) -> Bool:
+  match bs:
+    case Nil{}:
+      hit
+    case Con{Cd.Body{_, _, _, ws}, rest}:
+      match hit:
+        case True{}:
+          True{}
+        case False{}:
+          Bodies.names.go(rest, Words.names(ws, h), h)
 
 # whether any body in bs references the home h
 def Bodies.names(bs: List<&2, Cd.Body>, +h: Nt.Home) -> Bool:
-  match bs:
-    case Nil{}:
-      False{}
-    case Con{Cd.Body{_, _, _, ws}, rest}:
-      Words.names(ws, h) || Bodies.names(rest, h)
+  Bodies.names.go(bs, False{}, h)
 
 # total byte size of the bodies bs (4 bytes per 32-bit word)
 def Bodies.size(bs: List<&2, Cd.Body>) -> Nat:
@@ -130,8 +157,8 @@ def Patch.put(p: Patch, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       +n = U32.mul(4, U32.from_nat(List.length(&2, U32, ws)))
       Wi.Put(kind, Wi.Put.u32(index, Wi.Put.u32(n, Bui.Words.bytes(ws, r))))
 
-# Linked state
-# ------------
+# Slot body store (MonTree caching max locals >= 8 in O(1))
+# ---------------------------------------------------------
 
 def Places.slot(p: Pl.Places, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match p:
@@ -155,32 +182,60 @@ def Body.size(b: Maybe<&2, Cd.Body>) -> U32:
     case None{}:
       0
 
-def Body.top(b: Maybe<&2, Cd.Body>) -> Nat:
+def Body.top8(b: Maybe<&2, Cd.Body>) -> Nat:
   match b:
     case Some{Cd.Body{_, k, _, _}}:
-      k
+      Nat.max(k, 8n)
     case None{}:
-      0n
+      8n
 
-def Tree.top(t: Tr.Tree<Maybe<&2, Cd.Body>>, m: Nat) -> Nat:
-  match t:
-    case Tr.Tree.none{}:
-      m
-    case Tr.Tree.node{b, lo, hi}:
-      Tree.top(hi, Tree.top(lo, Nat.max(Body.top(b), m)))
+def Bodies.Tree() -> Data:
+  Bt.MonTree<Nat, Maybe<&2, Cd.Body>>
+
+def May.flat(m: Maybe<&2, Maybe<&2, Cd.Body>>) -> Maybe<&2, Cd.Body>:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      None{}
+
+def Bodies.get.u32(t: Bodies.Tree(), k: U32) -> Maybe<&2, Cd.Body>:
+  match k:
+    case U32{w}:
+      May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, 32n, w, t))
+
+def Bodies.get(t: Bodies.Tree(), j: Nat) -> Maybe<&2, Cd.Body>:
+  Bodies.get.u32(t, U32.from_nat(j))
+
+def Top.max(a: Nat, b: Nat) -> Nat:
+  Nat.max(a, b)
+
+def Bodies.set.u32(t: Bodies.Tree(), k: U32, b: Maybe<&2, Cd.Body>) -> Bodies.Tree():
+  match k:
+    case U32{w}:
+      Bt.MonTree.set(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Body.top8, ~Top.max, 32n, w, b, t)
+
+def Bodies.set(t: Bodies.Tree(), j: Nat, b: Maybe<&2, Cd.Body>) -> Bodies.Tree():
+  Bodies.set.u32(t, U32.from_nat(j), b)
+
+def Bodies.top(t: Bodies.Tree()) -> Nat:
+  Bt.MonTree.measure(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Body.top8, t)
+
+# Linked state
+# ------------
 
 type Linked is Data:
   Linked{
     ps: Pl.Places,
     ls: Lb.Labels,
-    bs: Tr.Tree<Maybe<&2, Cd.Body>>,
+    bs: Bodies.Tree(),
     top: Nat,
     start: List<&2, Cd.Body>,
     has_rt: Bool,
     box: Lk.Box}
 
 def Linked.empty(b: Lk.Box) -> Linked:
-  Linked{Pl.Places.none(), Lb.Labels.none(), Tr.Tree.none{}, 8n, Nil{}, False{}, b}
+  Linked{Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, Nil{}, False{}, b}
 
 # Incremental body updates
 # ------------------------
@@ -189,30 +244,26 @@ type Delta is Data:
   Delta{
     ps: Pl.Places,
     ls: Lb.Labels,
-    bs: Tr.Tree<Maybe<&2, Cd.Body>>,
-    top: Nat,
-    drop_top: Bool,
+    bs: Bodies.Tree(),
     shifted: Bool,
-    dirty: List<&2, Nat>,
-    lack: Bool}
+    dirty: List<&2, Nat>}
 
-def Delta.put.at(slot: Maybe<&2, Nat>, +key: List<&2, Word(8n)>, +b: Cd.Body, +n: U32, +k: Nat, d: Delta) -> Delta:
+def Delta.put.at(slot: Maybe<&2, Nat>, +key: List<&2, Word(8n)>, +b: Cd.Body, +n: U32, d: Delta) -> Delta:
   match slot d:
-    case Some{+j} Delta{ps, ls, +bs, +top, drop_top, shifted, dirty, lack}:
-      +old = Tn.Tree.nat.get(~Cd.Body, bs, j)
+    case Some{+j} Delta{ps, ls, +bs, shifted, dirty}:
+      +old = Bodies.get(bs, j)
       +sh = Bool.or(shifted, Bool.not(U32.is_eq(Body.size(old), n)))
-      +dt = Bool.or(drop_top, Bool.and(Nat.is_eq(Body.top(old), top), Nat.is_lt(k, top)))
-      Delta{Pl.Places.set(ps, key, n), ls, Tn.Tree.nat.add(~Cd.Body, bs, j, b), Nat.max(k, top), dt, sh, Con{j, dirty}, lack}
-    case None{} Delta{+ps, ls, bs, top, drop_top, shifted, dirty, lack}:
+      Delta{Pl.Places.set(ps, key, n), ls, Bodies.set(bs, j, Some{b}), sh, Con{j, dirty}}
+    case None{} Delta{+ps, ls, bs, shifted, dirty}:
       +j = Places.count(ps)
-      Delta{Pl.Places.add(ps, key, n), ls, Tn.Tree.nat.add(~Cd.Body, bs, j, b), Nat.max(k, top), drop_top, shifted, Con{j, dirty}, lack}
+      Delta{Pl.Places.add(ps, key, n), ls, Bodies.set(bs, j, Some{b}), shifted, Con{j, dirty}}
 
 def Delta.put.body(b: Cd.Body, d: Delta) -> Delta:
   match b d:
-    case Cd.Body{+f, +k, +n, +ws} Delta{+ps, ls, bs, top, drop_top, shifted, dirty, lack}:
+    case Cd.Body{+f, +k, +n, +ws} Delta{+ps, ls, bs, shifted, dirty}:
       +key = Lk.Fn.key(f)
-      Delta.put.at(Places.slot(ps, key), key, Cd.Body{f, k, n, ws}, n, k,
-        Delta{ps, Lk.Labels.words(ws, ls), bs, top, drop_top, shifted, dirty, lack})
+      Delta.put.at(Places.slot(ps, key), key, Cd.Body{f, k, n, ws}, n,
+        Delta{ps, Lk.Labels.words(ws, ls), bs, shifted, dirty})
 
 def Delta.put.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
   match bs:
@@ -223,20 +274,19 @@ def Delta.put.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
 
 def Delta.drop.at(slot: Maybe<&2, Nat>, +key: List<&2, Word(8n)>, d: Delta) -> Delta:
   match slot d:
-    case Some{+j} Delta{ps, ls, +bs, +top, drop_top, shifted, dirty, lack}:
-      +old = Tn.Tree.nat.get(~Cd.Body, bs, j)
+    case Some{+j} Delta{ps, ls, +bs, shifted, dirty}:
+      +old = Bodies.get(bs, j)
       +sh = Bool.or(shifted, Bool.not(U32.is_eq(Body.size(old), 0)))
-      +dt = Bool.or(drop_top, Nat.is_eq(Body.top(old), top))
-      Delta{Pl.Places.set(ps, key, 0), ls, Tn.Tree.nat.set(~Maybe<&2, Cd.Body>, ~None{}, bs, j, None{}), top, dt, sh, Con{j, dirty}, lack}
+      Delta{Pl.Places.set(ps, key, 0), ls, Bodies.set(bs, j, None{}), sh, Con{j, dirty}}
     case None{} d0:
       d0
 
 def Delta.drop.body(b: Cd.Body, d: Delta) -> Delta:
   match b d:
-    case Cd.Body{+f, _, _, +ws} Delta{+ps, ls, bs, top, drop_top, shifted, dirty, lack}:
+    case Cd.Body{+f, _, _, +ws} Delta{+ps, ls, bs, shifted, dirty}:
       +key = Lk.Fn.key(f)
       Delta.drop.at(Places.slot(ps, key), key,
-        Delta{ps, Labels.words.less(ws, ls), bs, top, drop_top, shifted, dirty, lack})
+        Delta{ps, Labels.words.less(ws, ls), bs, shifted, dirty})
 
 def Delta.drop.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
   match bs:
@@ -280,20 +330,20 @@ def Slot.words(m: Maybe<&2, Cd.Body>, ps: Pl.Places, ls: Lb.Labels) -> List<&2, 
     case None{}:
       Nil{}
 
-def Slots.all.go(n: Nat, +i: Nat, +bs: Tr.Tree<Maybe<&2, Cd.Body>>, +ps: Pl.Places, +ls: Lb.Labels, r: List<&2, Patch>) -> List<&2, Patch>:
+def Slots.all.go(n: Nat, +i: Nat, +bs: Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, r: List<&2, Patch>) -> List<&2, Patch>:
   match n:
     case 0n:
       r
     case 1n+m:
-      Con{Patch{70, U32.from_nat(i), Slot.words(Tn.Tree.nat.get(~Cd.Body, bs, i), ps, ls)},
+      Con{Patch{70, U32.from_nat(i), Slot.words(Bodies.get(bs, i), ps, ls)},
         Slots.all.go(m, 1n+i, bs, ps, ls, r)}
 
-def Slots.dirty(js: List<&2, Nat>, +bs: Tr.Tree<Maybe<&2, Cd.Body>>, +ps: Pl.Places, +ls: Lb.Labels, r: List<&2, Patch>) -> List<&2, Patch>:
+def Slots.dirty(js: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, r: List<&2, Patch>) -> List<&2, Patch>:
   match js:
     case Nil{}:
       r
     case Con{+j, rest}:
-      Con{Patch{70, U32.from_nat(j), Slot.words(Tn.Tree.nat.get(~Cd.Body, bs, j), ps, ls)},
+      Con{Patch{70, U32.from_nat(j), Slot.words(Bodies.get(bs, j), ps, ls)},
         Slots.dirty(rest, bs, ps, ls, r)}
 
 def Body.lack(m: Maybe<&2, Cd.Body>, ps: Pl.Places) -> Bool:
@@ -303,29 +353,42 @@ def Body.lack(m: Maybe<&2, Cd.Body>, ps: Pl.Places) -> Bool:
     case None{}:
       False{}
 
-def Slots.lack.dirty(js: List<&2, Nat>, +bs: Tr.Tree<Maybe<&2, Cd.Body>>, +ps: Pl.Places) -> Bool:
+def Slots.lack.go(js: List<&2, Nat>, hit: Bool, +bs: Bodies.Tree(), +ps: Pl.Places) -> Bool:
   match js:
     case Nil{}:
-      False{}
+      hit
     case Con{j, rest}:
-      Body.lack(Tn.Tree.nat.get(~Cd.Body, bs, j), ps) || Slots.lack.dirty(rest, bs, ps)
+      match hit:
+        case True{}:
+          True{}
+        case False{}:
+          Slots.lack.go(rest, Body.lack(Bodies.get(bs, j), ps), bs, ps)
 
-def Tree.lack(t: Tr.Tree<Maybe<&2, Cd.Body>>, +ps: Pl.Places) -> Bool:
+def Slots.lack.dirty(js: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places) -> Bool:
+  Slots.lack.go(js, False{}, bs, ps)
+
+def Tree.lack.go(t: Bodies.Tree(), hit: Bool, +ps: Pl.Places) -> Bool:
   match t:
-    case Tr.Tree.none{}:
-      False{}
-    case Tr.Tree.node{b, lo, hi}:
-      Body.lack(b, ps) || Tree.lack(lo, ps) || Tree.lack(hi, ps)
+    case Bt.MonTree.none{}:
+      hit
+    case Bt.MonTree.leaf{b}:
+      match hit:
+        case True{}:
+          True{}
+        case False{}:
+          Body.lack(b, ps)
+    case Bt.MonTree.node{_, lo, hi}:
+      match hit:
+        case True{}:
+          True{}
+        case False{}:
+          Tree.lack.go(hi, Tree.lack.go(lo, False{}, ps), ps)
 
-def Top.resolve(drop_top: Bool, top: Nat, bs: Tr.Tree<Maybe<&2, Cd.Body>>) -> Nat:
-  match drop_top:
-    case True{}:
-      Tree.top(bs, 8n)
-    case False{}:
-      top
+def Tree.lack(t: Bodies.Tree(), +ps: Pl.Places) -> Bool:
+  Tree.lack.go(t, False{}, ps)
 
 def Patches.of(+full: Bool, send_m: Bool, top_changed: Bool, count_changed: Bool, b: Lk.Box, +top: U32, +count: Nat,
-  +dirty: List<&2, Nat>, +bs: Tr.Tree<Maybe<&2, Cd.Body>>, +ps: Pl.Places, +ls: Lb.Labels) -> List<&2, Patch>:
+  +dirty: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels) -> List<&2, Patch>:
   +tail = Ct.If(~List<&2, Patch>, Bool.or(full, count_changed), u => [Patch{78, U32.from_nat(count), Nil{}}], u => Nil{})
   +body = Ct.If(~List<&2, Patch>, full,
     u => Slots.all.go(count, 0n, bs, ps, ls, tail),
@@ -339,16 +402,16 @@ def Boot.body(b: Lk.Box, n: U32) -> Cd.Body:
 def Turn.body() -> Cd.Body:
   Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)
 
-def Step.emit(d: Delta, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)>>, +was_empty: Bool, +top_changed: Bool,
+def Step.emit(d: Delta, +top: Nat, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)>>, +was_empty: Bool, +top_changed: Bool,
   +b: Lk.Box, start: List<&2, Cd.Body>, +most: U32) -> Be.LinkOut<Linked, Patch>:
   match d:
-    case Delta{+ps, +ls, +bs, +top, _, +shifted, +dirty, _}:
+    case Delta{+ps, +ls, +bs, +shifted, +dirty}:
       +count = Places.count(ps)
       +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
       +same_labs = Sm.Names.same(old_others, Lb.Labels.others(ls))
       +full = Bool.or(was_empty, Bool.or(shifted, Bool.not(same_labs)))
       +lack = Ct.If(~Bool, full, u => Tree.lack(bs, ps), u => Slots.lack.dirty(dirty, bs, ps))
-      +fits = Bool.not(lack) && Nat.is_le(top, U32.to_nat(cap)) && Lk.Labels.fit(ls) && Nat.is_le(Nat.add(5n, U32.to_nat(Places.total(ps))), U32.to_nat(Lk.Box.limit(b)))
+      +fits = Bool.not(lack) && Nt.Nat.fits(count) && Nat.is_le(top, U32.to_nat(cap)) && Lk.Labels.fit(ls) && Nat.is_le(Nat.add(5n, U32.to_nat(Places.total(ps))), U32.to_nat(Lk.Box.limit(b)))
       +patches = Ct.If(~List<&2, Patch>, fits,
         u => Patches.of(full, was_empty, top_changed, Bool.not(Nat.is_eq(count, old_count)), b, U32.from_nat(top), count, dirty, bs, ps, ls),
         u => Nil{})
@@ -357,16 +420,16 @@ def Step.emit(d: Delta, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)
 def Step.finish(d: Delta, +old_top: Nat, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)>>, +was_empty: Bool,
   +b: Lk.Box, start: List<&2, Cd.Body>, +most: U32) -> Be.LinkOut<Linked, Patch>:
   match d:
-    case Delta{+ps0, +ls0, +bs0, +top0, drop_top, +shifted0, +dirty0, _}:
-      +top1 = Top.resolve(drop_top, top0, bs0)
+    case Delta{+ps0, +ls0, +bs0, +shifted0, +dirty0}:
+      +top1 = Bodies.top(bs0)
       +top_changed = Bool.or(was_empty, Bool.not(Nat.is_eq(top1, old_top)))
       Step.emit(Ct.If(~Delta, top_changed,
-        u => Delta.put.body(Boot.body(b, U32.from_nat(top1)), Delta{ps0, ls0, bs0, top1, False{}, shifted0, dirty0, False{}}),
-        u => Delta{ps0, ls0, bs0, top1, False{}, shifted0, dirty0, False{}}),
-        old_count, old_others, was_empty, top_changed, b, start, most)
+        u => Delta.put.body(Boot.body(b, U32.from_nat(top1)), Delta{ps0, ls0, bs0, shifted0, dirty0}),
+        u => Delta{ps0, ls0, bs0, shifted0, dirty0}),
+        top1, old_count, old_others, was_empty, top_changed, b, start, most)
 
-def Delta.init(ps: Pl.Places, ls: Lb.Labels, bs: Tr.Tree<Maybe<&2, Cd.Body>>, top: Nat) -> Delta:
-  Delta{ps, ls, bs, top, False{}, False{}, Nil{}, False{}}
+def Delta.init(ps: Pl.Places, ls: Lb.Labels, bs: Bodies.Tree()) -> Delta:
+  Delta{ps, ls, bs, False{}, Nil{}}
 
 # Incremental step from old linked state with started runtime r and per-home edits es
 def Linked.step(old: Linked, +r: Runtime, es: List<&2, Be.Edit<List<&2, Cd.Body>>>, most: U32) -> Be.LinkOut<Linked, Patch>:
@@ -375,7 +438,7 @@ def Linked.step(old: Linked, +r: Runtime, es: List<&2, Be.Edit<List<&2, Cd.Body>
       +was_empty = Bool.not(has_rt)
       +old_count = Places.count(ps0)
       +old_others = Lb.Labels.others(ls0)
-      +d0 = Delta.init(ps0, ls0, bs0, top0)
+      +d0 = Delta.init(ps0, ls0, bs0)
       +d1 = Ct.If(~Delta, was_empty,
         u => Delta.put.bodies(Runtime.rt(r), Delta.put.body(Turn.body(), Delta.put.body(Boot.body(b, U32.from_nat(top0)), d0))),
         u => Delta.drop.bodies(old_start, d0))

@@ -7,6 +7,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Vf
 import ../../Select/proofs/join_env.bend as E
 import ../../Select/proofs/join_sym.bend as Y
 import ../impl.bend as Rc
@@ -16,6 +17,12 @@ import ./run.bend as Rn
 
 def At(+c: Fl.Code, +e: Fl.Val, +F: Y.Frs()) -> Fl.Step:
   Fl.Step.next{Fl.State{c, e, F}}
+
+def St2() -> Data:
+  K.P2(Fl.Step, Fl.Step)
+
+def Seg2(+p: Js.Twin, +s: St2()) -> Type:
+  Rn.Seg(p, K.p2.fst(Fl.Step, Fl.Step, s), K.p2.snd(Fl.Step, Fl.Step, s))
 
 # c2 goes as c, from these levels on
 def Go(+p: Js.Twin, +c: Fl.Code, +c2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens()) -> Type:
@@ -29,33 +36,12 @@ def pick(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: F
       ihd(e, g, F, i)
 
 def open(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 2n, n), 2n+n, ks)) -> Rn.Seg(p, Fl.Step.open(v, c, e, F), Fl.Step.open(v, c2, g, F)):
-  match v:
-    case Fl.Val.con{+x, +y}:
-      ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i))
-    case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.nil{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+  Vf.val.at.f(12n, St2(), v,
+    u => Tuple{Fl.Step.open(u, c, e, F), Fl.Step.open(u, c2, g, F)},
+    _ => Tuple{Fl.Step.wrong{}, Fl.Step.wrong{}},
+    _ => s => Seg2(p, s),
+    _ => Rn.seg.wrong(p, Fl.Step.wrong{}), {==},
+    +x => +y => ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i)))
 
 def if(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.if(b, Fl.State{c, e, F}), Fl.Step.if(b, Fl.State{c2, g, F})):
   match b:
@@ -86,62 +72,20 @@ def unpair(t: Maybe<&2, Fl.Two>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc
       Rn.seg.stuck(p)
 
 def rfl(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.rfl(v, Fl.State{c, e, F}), Fl.Step.rfl(v, Fl.State{c2, g, F})):
-  match v:
-    case Fl.Val.rfl{}:
-      ihc(e, g, F, i)
-    case Fl.Val.lab{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.opq{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nat{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.u32{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.word{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.odd{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.fun{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.exp{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nil{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.con{_, _}:
-      Rn.seg.stuck(p)
+  Vf.val.at.f(1n, St2(), v,
+    u => Tuple{Fl.Step.rfl(u, Fl.State{c, e, F}), Fl.Step.rfl(u, Fl.State{c2, g, F})},
+    _ => Tuple{Fl.Step.stuck{}, Fl.Step.stuck{}},
+    _ => s => Seg2(p, s),
+    _ => Rn.seg.stuck(p), {==},
+    ihc(e, g, F, i))
 
 def mat(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +k: List<&2, Word(8n)>, +c: Fl.Code, +c2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.mat(v, k, c, d, e, F), Fl.Step.mat(v, k, c2, d2, g, F)):
-  match v:
-    case Fl.Val.lab{+j}:
-      pick(Sd.Name.is_eq(j, k), p, ls, n, ks, e, g, F, i, c, c2, d, d2, ihc, ihd)
-    case Fl.Val.rfl{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.opq{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nat{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.u32{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.word{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.odd{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.fun{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.exp{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nil{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.con{_, _}:
-      Rn.seg.stuck(p)
+  Vf.val.at.f(0n, St2(), v,
+    u => Tuple{Fl.Step.mat(u, k, c, d, e, F), Fl.Step.mat(u, k, c2, d2, g, F)},
+    _ => Tuple{Fl.Step.stuck{}, Fl.Step.stuck{}},
+    _ => s => Seg2(p, s),
+    _ => Rn.seg.stuck(p), {==},
+    +j => pick(Sd.Name.is_eq(j, k), p, ls, n, ks, e, g, F, i, c, c2, d, d2, ihc, ihd))
 
 def bind(v: Maybe<&2, Fl.Val>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 1n, n), 1n+n, ks)) -> Rn.Seg(p, Fl.Step.bind(v, c, e, F), Fl.Step.bind(v, c2, g, F)):
   match v:
@@ -151,33 +95,13 @@ def bind(v: Maybe<&2, Fl.Val>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.S
       Rn.seg.stuck(p)
 
 def more(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.more(v, c, d, e, F), Fl.Step.more(v, c2, d2, g, F)):
-  match v:
-    case Fl.Val.con{_, _}:
-      ihc(e, g, F, i)
-    case Fl.Val.nil{}:
-      ihd(e, g, F, i)
-    case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+  Vf.val.at.f2(11n, 12n, St2(), v,
+    u => Tuple{Fl.Step.more(u, c, d, e, F), Fl.Step.more(u, c2, d2, g, F)},
+    _ => Tuple{Fl.Step.wrong{}, Fl.Step.wrong{}},
+    _ => s => Seg2(p, s),
+    _ => Rn.seg.wrong(p, Fl.Step.wrong{}), {==},
+    ihd(e, g, F, i),
+    _ => _ => ihc(e, g, F, i))
 
 def found(v: Maybe<&2, Fl.Val>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 1n, n), 1n+n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.found(v, c, d, e, F), Fl.Step.found(v, c2, d2, g, F)):
   match v:
@@ -222,31 +146,10 @@ def arm.of(v: Maybe<&2, Fl.View>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: R
       Rn.seg.wrong(p, Fl.Step.wrong{})
 
 def arm(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +c2: Fl.Code, +o: Fl.Code, +o2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, r, n), Nat.add(r, n), ks), iho: Go(p, o, o2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.arm(v, k, r, c, o, d, e, F), Fl.Step.arm(v, k, r, c2, o2, d2, g, F)):
-  match v:
-    case Fl.Val.odd{+j}:
-      pick(Sd.Name.is_eq(j, k), p, ls, n, ks, e, g, F, i, o, o2, d, d2, iho, ihd)
-    case Fl.Val.lab{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.lab{a1}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.rfl{}:
-      arm.of(Fl.Val.view(Fl.Val.rfl{}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.opq{}:
-      arm.of(Fl.Val.view(Fl.Val.opq{}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      arm.of(Fl.Val.view(Fl.Val.tup{a1, a2, a3}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.ctor{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.ctor{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.nat{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.nat{a1}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.u32{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.u32{a1}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.word{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.word{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.fun{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.fun{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.exp{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.exp{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.nil{}:
-      arm.of(Fl.Val.view(Fl.Val.nil{}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
-    case Fl.Val.con{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.con{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+  Vf.val.at.f(8n, St2(), v,
+    u => Tuple{Fl.Step.arm(u, k, r, c, o, d, e, F), Fl.Step.arm(u, k, r, c2, o2, d2, g, F)},
+    u => Tuple{Fl.Step.arm.of(Fl.Val.view(u), k, r, c, o, d, e, F), Fl.Step.arm.of(Fl.Val.view(u), k, r, c2, o2, d2, g, F)},
+    _ => s => (@iho0: Go(p, o, o2, ls, n, ks) -> @ihd0: Go(p, d, d2, ls, n, ks) -> Seg2(p, s)),
+    +u => iho0 => ihd0 => arm.of(Fl.Val.view(u), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho0, ihd0), {==},
+    +j => iho0 => ihd0 => pick(Sd.Name.is_eq(j, k), p, ls, n, ks, e, g, F, i, o, o2, d, d2, iho0, ihd0))(iho, ihd)
 

@@ -16,6 +16,7 @@ import ../../../Theory/proofs/typed_data.bend as TD
 import ../../Facts/impl.bend as F
 import ../../Naive/proofs/bytes.bend as By
 import ./whole_bytes.bend as B
+import ./whole_start.bend as Ws
 import ../../../Shared/shared.bend as Sd
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_shift.bend as TS
@@ -69,71 +70,15 @@ def lam_at.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +f: Bk
 def lam_at(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +f: Bk.Term, +p: Bk.Quan, +C: Bk.Term, +D: Bk.Term, y: TD.TypedD<ds, G, Bk.Term.Lam{q, f}, Bk.Term.All{p, C, D}>) -> LamAt<ds, G, f, C, D>:
   lam_at.gen(ds, G, q, f, p, C, D, RG.gen(ds, G, Bk.Term.Lam{q, f}, Bk.Term.All{p, C, D}, y, Bk.Term.All{p, C, D}, {==}))
 
-def is_var(t: Bk.Term) -> Bool:
-  match t:
-    case Bk.Term.Var{_}:
-      True{}
-    case _:
-      False{}
-
-def var_ix(t: Bk.Term) -> Nat:
-  match t:
-    case Bk.Term.Var{i}:
-      i
-    case _:
-      0n
-
-def not_var(-Z: Type, -t: Bk.Term, -s: Bk.Term, -i: Nat, hv: {t == Bk.Term.Var{i} : Bk.Term}, et: {t == s : Bk.Term}, n: {is_var(s) == False{} : Bool}) -> Z:
-  Pk.ft(Z, Equal.trans(Bool, True{}, is_var(s), False{}, Equal.cong(Bk.Term, Bool, x => is_var(x), Bk.Term.Var{i}, s, Equal.trans(Bk.Term, Bk.Term.Var{i}, t, s, Equal.sym(Bk.Term, t, Bk.Term.Var{i}, hv), et)), n))
+def var_fits.of(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +i: Nat, +A: Bk.Term, -T: Bk.Term, eg: {Th.Ctx.get(G, i) == Some{A} : Maybe<Bk.Term>}, v: Ws.VarAt<ds, G, i, T>) -> TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>:
+  match v:
+    case Ws.VarAt{+A1, eg1, fit}:
+      %Equal.sym(Bk.Term, A, A1, TS.some_inj(A, A1, Equal.trans(Maybe<Bk.Term>, Some{A}, Th.Ctx.get(G, i), Some{A1}, Equal.sym(Maybe<Bk.Term>, Th.Ctx.get(G, i), Some{A}, eg), eg1))) : TD.FitsD<ds, Ev.Term.shift(_, 1n+i, 0n), T>
+      fit
 
 # a variable: the type of its place in the context fits its type
-def var_fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +i: Nat, +A: Bk.Term, eg: {Th.Ctx.get(G, i) == Some{A} : Maybe<Bk.Term>}, hv: {t == Bk.Term.Var{i} : Bk.Term}) -> TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>:
-  match p:
-    case TD.TypedD.var{+j, +A1, +eg1, +et, +eT}:
-      +ij = Equal.cong(Bk.Term, Nat, x => var_ix(x), Bk.Term.Var{i}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Var{i}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Var{i}, hv), et))
-      +aa = TS.some_inj(A, A1, Equal.trans(Maybe<Bk.Term>, Some{A}, Th.Ctx.get(G, i), Some{A1}, Equal.sym(Maybe<Bk.Term>, Th.Ctx.get(G, i), Some{A}, eg), (%Equal.sym(Nat, i, j, ij) : {Th.Ctx.get(G, _) == Some{A1} : Maybe<Bk.Term>}; eg1)))
-      %Equal.sym(Bk.Term, T, Ev.Term.shift(A1, 1n+j, 0n), eT) : TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), _>
-      %ij : TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), Ev.Term.shift(A1, 1n+_, 0n)>
-      %aa : TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), Ev.Term.shift(_, 1n+i, 0n)>
-      RC.fits_refl(ds, Ev.Term.shift(A, 1n+i, 0n))
-    case TD.TypedD.conv{+U, +q, +c}:
-      TD.FitsD.trans{U, var_fits(ds, G, t, U, q, i, A, eg, hv), c}
-    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg1, +ec, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Ref{k}, i, hv, et, {==})
-    case TD.TypedD.ann{+x, +pT, +px, +et}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Ann{x, T}, i, hv, et, {==})
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Let{q, v, f}, i, hv, et, {==})
-    case TD.TypedD.typ{+q, +pq, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Typ{q}, i, hv, et, {==})
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Min{a, b}, i, hv, et, {==})
-    case TD.TypedD.all{+q, +A0, +B, +pA, +pB, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.All{q, A0, B}, i, hv, et, {==})
-    case TD.TypedD.lam{+q, +p0, +A0, +B, +f, +el, +pd, +pf, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Lam{q, f}, i, hv, et, {==})
-    case TD.TypedD.app{+q, +f, +x, +A0, +B, +pf, +px, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.App{q, f, x}, i, hv, et, {==})
-    case TD.TypedD.sig{+q, +A0, +B, +g, +pA, +pB, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Sig{q, A0, B}, i, hv, et, {==})
-    case TD.TypedD.tup{+q, +a, +b, +A0, +B, +pa, +pb, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Tup{q, a, b}, i, hv, et, {==})
-    case TD.TypedD.prj{+q, +r, +h, +A0, +B, +P, +el, +ph, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Prj{h}, i, hv, et, {==})
-    case TD.TypedD.enu{+ks, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Enu{ks}, i, hv, et, {==})
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Lab{k}, i, hv, et, {==})
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +P, +el, +ek, +ph, +pm, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Mat{k, h, m}, i, hv, et, {==})
-    case TD.TypedD.efq{+q, +P, +el, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Efq{}, i, hv, et, {==})
-    case TD.TypedD.eql{+a, +b, +A0, +pA, +pa, +pb, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Eql{a, b, A0}, i, hv, et, {==})
-    case TD.TypedD.rfl{+a, +b, +A0, +c, +et, +eT}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Rfl{}, i, hv, et, {==})
-    case TD.TypedD.rwt{+e, +P, +f, +a, +b, +A0, +pe, +pP, +pt, +pf, +et}:
-      not_var(TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>, t, Bk.Term.Rwt{e, P, f}, i, hv, et, {==})
+def var_fits(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -T: Bk.Term, +i: Nat, +A: Bk.Term, p: TD.TypedD<ds, G, Bk.Term.Var{i}, T>, eg: {Th.Ctx.get(G, i) == Some{A} : Maybe<Bk.Term>}) -> TD.FitsD<ds, Ev.Term.shift(A, 1n+i, 0n), T>:
+  var_fits.of(ds, G, i, A, T, eg, Ws.var_at(ds, G, T, i, p))
 
 # A type converts with a pair type of quantity 1
 type SigOf<-ds: List<&2, Bk.Def>, -T: Bk.Term> is Data:
@@ -177,12 +122,12 @@ type Ctor2<-ds: List<&2, Bk.Def>, -T: Bk.Term, -k: List<&2, Word(8n)>, -A1: Bk.T
 def ctor2.c(+ds: List<&2, Bk.Def>, +G0: List<&2, Bk.Term>, +A1: Bk.Term, +A2: Bk.Term, +k: List<&2, Word(8n)>, +T: Bk.Term, +P: Bk.Term, +Q: Bk.Term, +X: Bk.Term, +Y: Bk.Term, c1: TD.ConvD<ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, P, Q}>, c2: TD.ConvD<ds, Ev.Term.inst(Q, Bk.Term.Lab{k}), Bk.Term.Sig{Bk.Quan.Q1{}, X, Y}>, f2: TD.FitsD<ds, Ev.Term.shift(A1, 2n, 0n), X>, x: TupAt<ds, Con{A2, Con{A1, G0}}, Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Pg.Program.name.unit()}, Ev.Term.inst(Y, Bk.Term.Var{1n})>) -> Ctor2<ds, T, k, A1, A2>:
   match x:
     case TupAt{+R, +S, c3, pr, ps}:
-      Ctor2{P, Q, X, Y, R, S, c1, c2, f2, c3, var_fits(ds, Con{A2, Con{A1, G0}}, Bk.Term.Var{0n}, R, pr, 0n, A2, {==}, {==})}
+      Ctor2{P, Q, X, Y, R, S, c1, c2, f2, c3, var_fits(ds, Con{A2, Con{A1, G0}}, R, 0n, A2, pr, {==})}
 
 def ctor2.b(+ds: List<&2, Bk.Def>, +G0: List<&2, Bk.Term>, +A1: Bk.Term, +A2: Bk.Term, +k: List<&2, Word(8n)>, +T: Bk.Term, +P: Bk.Term, +Q: Bk.Term, c1: TD.ConvD<ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, P, Q}>, x: TupAt<ds, Con{A2, Con{A1, G0}}, Bk.Quan.Q1{}, Bk.Term.Var{1n}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Pg.Program.name.unit()}}, Ev.Term.inst(Q, Bk.Term.Lab{k})>) -> Ctor2<ds, T, k, A1, A2>:
   match x:
     case TupAt{+X, +Y, c2, px, py}:
-      ctor2.c(ds, G0, A1, A2, k, T, P, Q, X, Y, c1, c2, var_fits(ds, Con{A2, Con{A1, G0}}, Bk.Term.Var{1n}, X, px, 1n, A1, {==}, {==}), tup_at(ds, Con{A2, Con{A1, G0}}, Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Pg.Program.name.unit()}, Ev.Term.inst(Y, Bk.Term.Var{1n}), py))
+      ctor2.c(ds, G0, A1, A2, k, T, P, Q, X, Y, c1, c2, var_fits(ds, Con{A2, Con{A1, G0}}, X, 1n, A1, px, {==}), tup_at(ds, Con{A2, Con{A1, G0}}, Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Pg.Program.name.unit()}, Ev.Term.inst(Y, Bk.Term.Var{1n}), py))
 
 def ctor2.a(+ds: List<&2, Bk.Def>, +G0: List<&2, Bk.Term>, +A1: Bk.Term, +A2: Bk.Term, +k: List<&2, Word(8n)>, +T: Bk.Term, x: TupAt<ds, Con{A2, Con{A1, G0}}, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{1n}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Pg.Program.name.unit()}}}, T>) -> Ctor2<ds, T, k, A1, A2>:
   match x:

@@ -196,11 +196,7 @@ def Flat.kind(s: Nat, k: Nat) -> U32:
 # -----
 
 def Wd.ptr.flags(d: Bool, n: Nat) -> U32:
-  match d:
-    case False{}:
-      U32.or(Flag.ptr(), U32.from_nat(n))
-    case True{}:
-      U32.or(48, U32.from_nat(n))
+  Tw.Ptr.flags(d, n)
 
 # the same, for a word with the bit of one owner
 def Ptr.owned(t: Nt.Cell, d: Bool, a: U32, ps: List<&2, Instr>) -> List<&2, Instr>:

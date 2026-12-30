@@ -30,13 +30,17 @@ def Law.Made() -> Type:
 
 def made_one(b: Bool, -plain: Bool, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, -o: Bool, -r: List<&2, Bk.Def>, -r2: List<&2, Bk.Def>, ih: Hd.Heads(r, r2)) -> Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, v, o}, r2}):
   match b:
-    case True{}: ({==}, {==}, Hd.BodyOf.head{{==}}, ih)
-    case False{}: ({==}, {==}, Hd.BodyOf.same{{==}}, ih)
+    case True{}:
+      ({==}, {==}, Hd.BodyOf.head{{==}}, ih)
+    case False{}:
+      ({==}, {==}, Hd.BodyOf.same{{==}}, ih)
 
 def made_heads(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> Hd.Heads(Sb.Defs.small(ds, real, plain), ds):
   match ds:
-    case Nil{}: Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}: made_one(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o, Sb.Defs.small(rest, real, plain), rest, made_heads(rest, real, plain))
+    case Nil{}:
+      Unit{}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      made_one(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o, Sb.Defs.small(rest, real, plain), rest, made_heads(rest, real, plain))
 
 def law_made() -> Law.Made():
   +ds => +ks => +real => +k => +j => f => at =>

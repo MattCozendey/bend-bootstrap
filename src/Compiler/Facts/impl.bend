@@ -1048,12 +1048,26 @@ def Defs.own_turn(ds: List<&2, Bk.Def>, own: Bool) -> Bool:
     case Con{Bk.Def{j, _, _, _}, _} False{}:
       Name.is_own(j)
 
+def Groups.of.turn(turn: Bool, rest: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Bool:
+  match turn:
+    case True{}:
+      True{}
+    case False{}:
+      Defs.own_turn(rest, Name.is_own(k))
+
+def Groups.of.ends(ends: Bool, +rest: List<&2, Bk.Def>, o: Bool, k: List<&2, Word(8n)>) -> Bool:
+  match ends:
+    case True{}:
+      True{}
+    case False{}:
+      Groups.of.turn(Defs.turn(rest, o), rest, k)
+
 def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Group>:
   match ds:
     case Nil{}:
       Nil{}
     case Con{Bk.Def{+k, _, _, o}, +rest}:
-      Groups.put(Bool.or(Name.ends(k), Bool.or(Defs.turn(rest, o), Defs.own_turn(rest, Name.is_own(k)))), k, Groups.of(rest))
+      Groups.put(Groups.of.ends(Name.ends(k), rest, o, k), k, Groups.of(rest))
 
 def Groups.are_found(+k: U32, gs: List<&2, Group>, +x: Sh.Shelf, +ls: Links) -> Bool:
   match gs:
@@ -1224,12 +1238,27 @@ def Env.get(e: List<&2, Arg>, i: Nat) -> Arg:
     case Con{_, rest} 1n+j:
       Env.get(rest, j)
 
-def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ks:
-    case Nil{}:
+def Label.holds.if(hit: Bool, k: List<&2, Word(8n)>) -> Bool:
+  match hit:
+    case True{}:
+      True{}
+    case False{}:
+      Sd.Name.is_eq(k, Fw.Name.node())
+
+def Label.holds(+k: List<&2, Word(8n)>) -> Bool:
+  Label.holds.if(Sd.Name.is_eq(k, Fw.Name.leaf()), k)
+
+def Labels.hold.go(ks: List<&2, List<&2, Word(8n)>>, hit: Bool) -> Bool:
+  match ks hit:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{+k, rest}:
-      Bool.or(Bool.or(Sd.Name.is_eq(k, Fw.Name.leaf()), Sd.Name.is_eq(k, Fw.Name.node())), Labels.hold(rest))
+    case Con{k, rest} False{}:
+      Labels.hold.go(rest, Label.holds(k))
+
+def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+  Labels.hold.go(ks, False{})
 
 # what the tree t gives on the arguments args. An argument that may hold an array takes both answers, so that more known
 # of the arguments never gives more

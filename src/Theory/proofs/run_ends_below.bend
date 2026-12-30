@@ -9,7 +9,6 @@ import ../impl.bend as Th
 import ../live.bend as Lv
 import ./meta_subst.bend as MS
 import ./run_live_alive.bend as A
-import ./run_live_subst.bend as Sb
 import ./run_ends_size.bend as Z
 
 # An argument that descends is smaller
@@ -125,7 +124,9 @@ def hits.at(hs: List<&2, Lv.Hit>, -xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2
     case Nil{}: K.ff({Z.Args.piece(xs, j, path) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>}, h)
     case Con{Lv.Hit{+c, +at, +l}, +rest}:
       (+s0, +s1) = s
-      hits.has.if(Bool.and(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k)), Lv.Hits.has(rest, j, path, k), h, {Z.Args.piece(xs, j, path) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>}, +y => (%K.eq.nat(c, j, K.and.l(Nat.is_eq(c, j), Lv.Path.is_eq(at, path), K.and.l(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k), y))) : {Z.Args.piece(xs, _, path) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>}; %path.eq(at, path, K.and.r(Nat.is_eq(c, j), Lv.Path.is_eq(at, path), K.and.l(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k), y))) : {Z.Args.piece(xs, c, _) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>}; %Pk.name.eq(l, k, K.and.r(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k), y)) : {Z.Args.piece(xs, c, at) == Some{Bk.Term.Lab{_}} : Maybe<&2, Bk.Term>}; s0), y => hits.at(rest, xs, j, path, k, y, s1))
+      hits.has.if(Bool.and(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k)), Lv.Hits.has(rest, j, path, k), h, {Z.Args.piece(xs, j, path) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>},
+        +y => (%K.eq.nat(c, j, K.and.l(Nat.is_eq(c, j), Lv.Path.is_eq(at, path), K.and.l(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k), y))) : {Z.Args.piece(xs, _, path) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>}; %path.eq(at, path, K.and.r(Nat.is_eq(c, j), Lv.Path.is_eq(at, path), K.and.l(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k), y))) : {Z.Args.piece(xs, c, _) == Some{Bk.Term.Lab{k}} : Maybe<&2, Bk.Term>}; %Pk.name.eq(l, k, K.and.r(Bool.and(Nat.is_eq(c, j), Lv.Path.is_eq(at, path)), Sd.Name.is_eq(l, k), y)) : {Z.Args.piece(xs, c, at) == Some{Bk.Term.Lab{_}} : Maybe<&2, Bk.Term>}; s0),
+        y => hits.at(rest, xs, j, path, k, y, s1))
 
 # Values
 # ------

@@ -13,7 +13,6 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../edit.bend as E
 import ./solver_check.bend as Ck
-import ./solver_every.bend as Ev
 import ./solver_hints.bend as H
 import ./solver_part.bend as Pt
 import ./run_clear.bend as Cr
@@ -23,15 +22,13 @@ import ./edit_stay.bend as St
 import ./edit_fails.bend as Fa
 import ./part_known.bend as Pk
 import ../shelf.bend as Sh
+import ./ctx.bend as Ctx
 
 # What failed runs prove, as parts
 # ================================
 #
 # When a failed run clears a question, the parts that the edit makes of the failed runs have all that it asks for. So a
 # found rests on good parts only.
-
-def Defs() -> Data:
-  List<&2, Bk.Def>
 
 # The names of a cleared question
 # -------------------------------
@@ -52,7 +49,7 @@ def all_apart(xs: R.Names(), +why: List<&2, V.Why>, +cs: R.Names(), +h: {Th.Name
     case Nil{}: Unit{}
     case Con{+j, +more}: Sp.And{why_apart(why, j, V.Marks.of(cs), St.in_part(cs, j, K.and.l(Th.Names.has(cs, j), Th.Names.within(more, cs), h)), m), all_apart(more, why, cs, K.and.r(Th.Names.has(cs, j), Th.Names.within(more, cs), h), m)}
 
-def piece_closed(-f: Defs(), -cs: R.Names(), x: Sp.Piece<cs, D.Defs.keep(f, cs)>) -> St.Closed(f, cs):
+def piece_closed(-f: Ctx.Defs(), -cs: R.Names(), x: Sp.Piece<cs, D.Defs.keep(f, cs)>) -> St.Closed(f, cs):
   match x:
     case Sp.Piece{c, _}: c
 
@@ -86,7 +83,7 @@ def clears_in(+x: Sh.Shelf, +asked: R.Names(), +old: V.Part, +step: Nat, +ch: Li
 # then these and all that they rest on are a piece
 def one_piece(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, +js: R.Names(), ok: Sp.Failed.Ok(i, w, x, V.Failed{Jb(x, asked, old, step, ch, fit), why, sure}), +e: {Clears(x, asked, old, step, ch, fit, why, sure, js) == True{} : Bool}) -> Sp.Piece<Pt.C(x, js), D.Defs.keep(D.Instance.fill(i, w), Pt.C(x, js))>:
   +ds = D.Instance.fill(i, w)
-  Cr.failed_piece(i, w, x, V.Failed{Jb(x, asked, old, step, ch, fit), why, sure}, js, Pt.C(x, js), (%Pt.part_is(x, ds, sf, asked) : {V.Part.book(_, x) == D.Defs.keep(ds, Pt.C(x, asked)) : Defs()}; Pt.book_is(x, ds, sf, asked)), Pt.inner(x, ds, sf, js, asked, clears_in(x, asked, old, step, ch, fit, why, sure, js, e)), Pt.closed(x, ds, sf, js), ok, e)
+  Cr.failed_piece(i, w, x, V.Failed{Jb(x, asked, old, step, ch, fit), why, sure}, js, Pt.C(x, js), (%Pt.part_is(x, ds, sf, asked) : {V.Part.book(_, x) == D.Defs.keep(ds, Pt.C(x, asked)) : Ctx.Defs()}; Pt.book_is(x, ds, sf, asked)), Pt.inner(x, ds, sf, js, asked, clears_in(x, asked, old, step, ch, fit, why, sure, js, e)), Pt.closed(x, ds, sf, js), ok, e)
 
 # js: the names of the question, which the book has. Each one stays in what is left of the run's part
 def one_known(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, +js: R.Names(), +j: R.Name(), +hj: {Th.Names.has(js, j) == True{} : Bool}, hb: {Th.Names.has(Sl.Defs.names(D.Instance.fill(i, w)), j) == True{} : Bool}, ok: Sp.Failed.Ok(i, w, x, V.Failed{Jb(x, asked, old, step, ch, fit), why, sure}), +e: {Clears(x, asked, old, step, ch, fit, why, sure, js) == True{} : Bool}) -> {Th.Names.has(E.Names.out(Pt.C(x, asked), Lf.Out(D.Defs.keep(D.Instance.fill(i, w), Pt.C(x, asked)), V.Whys.marks(why))), j) == True{} : Bool}:
@@ -99,15 +96,15 @@ def one_known(+i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf
 # All failed runs
 # ---------------
 
-def known_first(sure: Bool, +ds: Defs(), +x: Sh.Shelf, +asked: R.Names(), +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: List<&2, V.Why>, +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>, +j: R.Name(), hs: {sure == True{} : Bool}, h: {Th.Names.has(E.Names.out(Pt.C(x, asked), Lf.Out(D.Defs.keep(ds, Pt.C(x, asked)), V.Whys.marks(why))), j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(Con{V.Failed{Jb(x, asked, old, step, ch, fit), why, sure}, rest}, ds, parts), j) == True{} : Bool}:
+def known_first(sure: Bool, +ds: Ctx.Defs(), +x: Sh.Shelf, +asked: R.Names(), +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: List<&2, V.Why>, +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>, +j: R.Name(), hs: {sure == True{} : Bool}, h: {Th.Names.has(E.Names.out(Pt.C(x, asked), Lf.Out(D.Defs.keep(ds, Pt.C(x, asked)), V.Whys.marks(why))), j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(Con{V.Failed{Jb(x, asked, old, step, ch, fit), why, sure}, rest}, ds, parts), j) == True{} : Bool}:
   match sure:
     case True{}:
       +ps = Pt.C(x, asked)
-      %Equal.sym(Defs(), Sh.Defs.part(ds, V.Marks.of(ps)), D.Defs.keep(ds, ps), Ck.part_keep(ds, ps)) : {V.Parts.has(E.Parts.put(E.Names.out(ps, Lf.Out(_, V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), j) == True{} : Bool}
+      %Equal.sym(Ctx.Defs(), Sh.Defs.part(ds, V.Marks.of(ps)), D.Defs.keep(ds, ps), Ck.part_keep(ds, ps)) : {V.Parts.has(E.Parts.put(E.Names.out(ps, Lf.Out(_, V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), j) == True{} : Bool}
       St.put_new(E.Names.out(ps, Lf.Out(D.Defs.keep(ds, ps), V.Whys.marks(why))), E.Fails.parts(rest, ds, parts), j, h)
     case False{}: K.ff({V.Parts.has(E.Fails.parts(rest, ds, parts), j) == True{} : Bool}, hs)
 
-def known_old(f: V.Failed, +ds: Defs(), +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>, +j: R.Name(), h: {V.Parts.has(E.Fails.parts(rest, ds, parts), j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(Con{f, rest}, ds, parts), j) == True{} : Bool}:
+def known_old(f: V.Failed, +ds: Ctx.Defs(), +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>, +j: R.Name(), h: {V.Parts.has(E.Fails.parts(rest, ds, parts), j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(Con{f, rest}, ds, parts), j) == True{} : Bool}:
   match f:
     case V.Failed{V.Job{_, V.Part{+ks, +s}, _, _, _, _}, +why, True{}}: St.put_old(E.Names.out(ks, Lf.Out(Sh.Defs.part(ds, s), V.Whys.marks(why))), E.Fails.parts(rest, ds, parts), j, h)
     case V.Failed{V.Job{_, V.Part{ks, s}, _, _, _, _}, why, False{}}: h
@@ -145,12 +142,12 @@ def clear_piece(+fs: List<&2, V.Failed>, +i: D.Instance, +w: List<&2, Bk.Term>, 
 # All that is proven in a world
 # -----------------------------
 
-def fails_old(fs: List<&2, V.Failed>, +ds: Defs(), +parts: List<&2, V.Part>, +j: R.Name(), h: {V.Parts.has(parts, j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(fs, ds, parts), j) == True{} : Bool}:
+def fails_old(fs: List<&2, V.Failed>, +ds: Ctx.Defs(), +parts: List<&2, V.Part>, +j: R.Name(), h: {V.Parts.has(parts, j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(fs, ds, parts), j) == True{} : Bool}:
   match fs:
     case Nil{}: h
     case Con{+f, +rest}: known_old(f, ds, rest, parts, j, fails_old(rest, ds, parts, j, h))
 
-def all_old(js: R.Names(), +fs: List<&2, V.Failed>, +ds: Defs(), +parts: List<&2, V.Part>, +h: {V.Parts.all(js, parts) == True{} : Bool}) -> {V.Parts.all(js, E.Fails.parts(fs, ds, parts)) == True{} : Bool}:
+def all_old(js: R.Names(), +fs: List<&2, V.Failed>, +ds: Ctx.Defs(), +parts: List<&2, V.Part>, +h: {V.Parts.all(js, parts) == True{} : Bool}) -> {V.Parts.all(js, E.Fails.parts(fs, ds, parts)) == True{} : Bool}:
   match js:
     case Nil{}: {==}
     case Con{+j, +more}: K.and.i(V.Parts.has(E.Fails.parts(fs, ds, parts), j), V.Parts.all(more, E.Fails.parts(fs, ds, parts)), fails_old(fs, ds, parts, j, K.and.l(V.Parts.has(parts, j), V.Parts.all(more, parts), h)), all_old(more, fs, ds, parts, K.and.r(V.Parts.has(parts, j), V.Parts.all(more, parts), h)))

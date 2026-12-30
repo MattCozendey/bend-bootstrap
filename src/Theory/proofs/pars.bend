@@ -1,6 +1,5 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ./par.bend as P
@@ -12,8 +11,12 @@ import ./par.bend as P
 
 def lift(~C: Data, ~F: C -> Bk.Term -> Bk.Term, ~step: @-ds: List<&2, Bk.Def> -> @+c: C -> @+a: Bk.Term -> @+b: Bk.Term -> Th.Par<ds, a, b> -> Th.Par<ds, F(c, a), F(c, b)>, -ds: List<&2, Bk.Def>, +c: C, -from: Bk.Term, -x2: Bk.Term, run: Th.Pars<ds, from, x2>, +x: Bk.Term, same: {x == from : Bk.Term}) -> Th.Pars<ds, F(c, x), F(c, x2)>:
   match run:
-    case Th.Pars.refl{eq}: %eq : Th.Pars<ds, F(c, x), F(c, _)>; %same : Th.Pars<ds, F(c, x), F(c, _)>; Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}: Th.Pars.step{F(c, mid), step(ds, c, x, mid, (%Equal.sym(Bk.Term, x, from, same) : Th.Par<ds, _, mid>; s)), lift(~C, ~F, ~step, ds, c, mid, x2, rest, mid, {==})}
+    case Th.Pars.refl{eq}:
+      %eq : Th.Pars<ds, F(c, x), F(c, _)>
+      %same : Th.Pars<ds, F(c, x), F(c, _)>
+      Th.Pars.refl{{==}}
+    case Th.Pars.step{+mid, s, rest}:
+      Th.Pars.step{F(c, mid), step(ds, c, x, mid, (%Equal.sym(Bk.Term, x, from, same) : Th.Par<ds, _, mid>; s)), lift(~C, ~F, ~step, ds, c, mid, x2, rest, mid, {==})}
 
 def ann_x(-ds: List<&2, Bk.Def>, +T: Bk.Term, -from: Bk.Term, -x2: Bk.Term, run: Th.Pars<ds, from, x2>, +x: Bk.Term, same: {x == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x2, T}>:
   lift(~Bk.Term, ~(t => a => Bk.Term.Ann{a, t}), ~(d => t => a => b => s => Th.Par.ann{a, b, t, t, s, P.refl(d, t), {==}, {==}}), ds, T, from, x2, run, x, same)

@@ -10,11 +10,13 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Tv
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/impl.bend as Nv
 import ../../../Shared/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
@@ -205,55 +207,12 @@ def no_split(c: Cd.Code) -> Data:
 
 # the cost of an open looks at the code after it only when that is a split
 def open.near(a: Cd.Atom, d: Cd.Code, h: no_split(d)) -> {C.Code.cost(Cd.Code.open{a, d}, True{}) == C.Code.cost(d, False{}) : Nat}:
-  match d:
-    case Cd.Code.split{+q, +a3, +d2}:
-      K.ft({C.Code.cost(Cd.Code.open{a, Cd.Code.split{q, a3, d2}}, True{}) == C.Code.cost(Cd.Code.split{q, a3, d2}, False{}) : Nat}, h)
-    case Cd.Code.ret{_}:
-      {==}
-    case Cd.Code.lit{_}:
-      {==}
-    case Cd.Code.eval{_}:
-      {==}
-    case Cd.Code.app{_, _, _}:
-      {==}
-    case Cd.Code.apply{_, _, _}:
-      {==}
-    case Cd.Code.call{_, _}:
-      {==}
-    case Cd.Code.jump{_}:
-      {==}
-    case Cd.Code.push{_, _, _}:
-      {==}
-    case Cd.Code.tup{_, _, _, _}:
-      {==}
-    case Cd.Code.con{_, _, _}:
-      {==}
-    case Cd.Code.clo{_, _, _, _}:
-      {==}
-    case Cd.Code.exp{_, _, _}:
-      {==}
-    case Cd.Code.pap{_, _, _, _}:
-      {==}
-    case Cd.Code.open{_, _}:
-      {==}
-    case Cd.Code.unpair{_, _}:
-      {==}
-    case Cd.Code.data{_, _}:
-      {==}
-    case Cd.Code.mat{_, _, _, _}:
-      {==}
-    case Cd.Code.case{_, _, _, _, _}:
-      {==}
-    case Cd.Code.rfl{_, _}:
-      {==}
-    case Cd.Code.min{_, _}:
-      {==}
-    case Cd.Code.cut{_, _}:
-      {==}
-    case Cd.Code.more{_, _, _}:
-      {==}
-    case Cd.Code.stuck{}:
-      {==}
+  Cv.code.at.f(14n, Nat, d,
+    u => C.Code.cost(Cd.Code.open{a, u}, True{}),
+    u => C.Code.cost(u, False{}),
+    u => k => no_split(u) -> {k == C.Code.cost(u, False{}) : Nat},
+    _ => _ => {==}, {==},
+    +q => +a3 => +d2 => h0 => K.ft({C.Code.cost(Cd.Code.open{a, Cd.Code.split{q, a3, d2}}, True{}) == C.Code.cost(Cd.Code.split{q, a3, d2}, False{}) : Nat}, h0))(h)
 
 # c costs at most k, also right after a cut
 def Both(c: Cd.Code, +k: Nat) -> Data:
@@ -631,112 +590,34 @@ def twin.le(v: Bool, +k: Nat) -> {Nat.is_le(Nat.add(C.Twin.cost(v), k), 38n+k) =
     case False{}:
       K.le.refl(38n+k)
 
+def split.two.cut(+a1: Cd.Atom, -q: Bool, +a3: Cd.Atom, -x1: Cd.Atom, -y1: Cd.Atom, -x2: Cd.Atom, -y2: Cd.Atom, +a5: Cd.Atom, +b5: Cd.Atom, as: List<&2, Cd.Atom>, +d2: Cd.Code) ->
+  {Nat.is_le(C.Code.cost(Cd.Code.open{a1, Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, b5, Cd.Code.cut{as, d2}}}}}}, True{}), Nat.add(36n, C.Code.cost(Cd.Code.con{a5, b5, Cd.Code.cut{as, d2}}, False{}))) == True{} : Bool}:
+  match as:
+    case Con{_, Con{+a9, Con{_, Nil{}}}}:
+      twin.le(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d2), C.Code.cost(d2, True{}))
+    case Nil{}:
+      K.le.refl(36n+C.Code.cost(Cd.Code.con{a5, b5, Cd.Code.cut{Nil{}, d2}}, False{}))
+    case Con{+z1, Nil{}}:
+      K.le.refl(36n+C.Code.cost(Cd.Code.con{a5, b5, Cd.Code.cut{Con{z1, Nil{}}, d2}}, False{}))
+    case Con{+z1, Con{+z2, Nil{}}}:
+      K.le.refl(36n+C.Code.cost(Cd.Code.con{a5, b5, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, d2}}, False{}))
+    case Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}:
+      K.le.refl(36n+C.Code.cost(Cd.Code.con{a5, b5, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, d2}}, False{}))
+
 # a split and two lists cost 36, whatever comes next
 def split.two(+a1: Cd.Atom, -q: Bool, +a3: Cd.Atom, -x1: Cd.Atom, -y1: Cd.Atom, -x2: Cd.Atom, -y2: Cd.Atom, d: Cd.Code) ->
   {Nat.is_le(C.Code.cost(Cd.Code.open{a1, Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, d}}}}, True{}), Nat.add(36n, C.Code.cost(d, False{}))) == True{} : Bool}:
-  match d:
-    case Cd.Code.con{+a5, _, Cd.Code.cut{Con{_, Con{+a9, Con{_, Nil{}}}}, +d2}}:
-      twin.le(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d2), C.Code.cost(d2, True{}))
-    case Cd.Code.ret{+za}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.ret{za}, False{}))
-    case Cd.Code.lit{+zv}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.lit{zv}, False{}))
-    case Cd.Code.eval{+za}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.eval{za}, False{}))
-    case Cd.Code.app{+zd, +zf, +zx}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.app{zd, zf, zx}, False{}))
-    case Cd.Code.apply{+zt, +zf, +zp}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.apply{zt, zf, zp}, False{}))
-    case Cd.Code.call{+zk, +zas}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.call{zk, zas}, False{}))
-    case Cd.Code.jump{+zk}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.jump{zk}, False{}))
-    case Cd.Code.push{+zf, +zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.push{zf, zas, zc}, False{}))
-    case Cd.Code.tup{+zq, +za, +zb, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.tup{zq, za, zb, zc}, False{}))
-    case Cd.Code.clo{+zd, +zf, +zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.clo{zd, zf, zas, zc}, False{}))
-    case Cd.Code.exp{+zf, +zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.exp{zf, zas, zc}, False{}))
-    case Cd.Code.pap{+zk, +zd, +za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.pap{zk, zd, za, zc}, False{}))
-    case Cd.Code.open{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.open{za, zc}, False{}))
-    case Cd.Code.split{+zd, +za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.split{zd, za, zc}, False{}))
-    case Cd.Code.unpair{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.unpair{za, zc}, False{}))
-    case Cd.Code.data{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.data{za, zc}, False{}))
-    case Cd.Code.mat{+za, +zk, +zh, +zm}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.mat{za, zk, zh, zm}, False{}))
-    case Cd.Code.case{+za, +zk, +zn, +zh, +zm}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.case{za, zk, zn, zh, zm}, False{}))
-    case Cd.Code.rfl{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.rfl{za, zc}, False{}))
-    case Cd.Code.min{+za, +zb}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.min{za, zb}, False{}))
-    case Cd.Code.cut{+zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.cut{zas, zc}, False{}))
-    case Cd.Code.more{+za, +zh, +zm}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.more{za, zh, zm}, False{}))
-    case Cd.Code.stuck{}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.stuck{}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.ret{+za}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.ret{za}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.lit{+zv}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.lit{zv}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.eval{+za}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.eval{za}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.app{+zd, +zf, +zx}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.app{zd, zf, zx}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.apply{+zt, +zf, +zp}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.apply{zt, zf, zp}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.call{+zk, +zas}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.call{zk, zas}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.jump{+zk}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.jump{zk}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.push{+zf, +zas, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.push{zf, zas, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.tup{+zq, +za, +zb, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.tup{zq, za, zb, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.con{+za, +zb, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.con{za, zb, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.clo{+zd, +zf, +zas, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.clo{zd, zf, zas, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.exp{+zf, +zas, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.exp{zf, zas, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.pap{+zk, +zd, +za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.pap{zk, zd, za, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.open{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.open{za, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.split{+zd, +za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.split{zd, za, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.unpair{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.unpair{za, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.data{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.data{za, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.mat{+za, +zk, +zh, +zm}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.mat{za, zk, zh, zm}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.case{+za, +zk, +zn, +zh, +zm}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.case{za, zk, zn, zh, zm}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.rfl{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.rfl{za, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.min{+za, +zb}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.min{za, zb}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.more{+za, +zh, +zm}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.more{za, zh, zm}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.stuck{}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.stuck{}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.cut{Nil{}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Nil{}, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Nil{}}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Con{z1, Nil{}}, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Con{+z2, Nil{}}}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, zc}}, False{}))
-    case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, zc}}, False{}))
+  Cv.code.at.f(9n, Nat, d,
+    u => C.Code.cost(Cd.Code.open{a1, Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, u}}}}, True{}),
+    u => Nat.add(36n, C.Code.cost(u, False{})),
+    u => k => {Nat.is_le(k, Nat.add(36n, C.Code.cost(u, False{}))) == True{} : Bool},
+    u => K.le.refl(Nat.add(36n, C.Code.cost(u, False{}))), {==},
+    +a5 => +b5 => v => Cv.code.at.f(21n, Nat, v,
+      w => C.Code.cost(Cd.Code.open{a1, Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, b5, w}}}}}, True{}),
+      w => Nat.add(36n, C.Code.cost(Cd.Code.con{a5, b5, w}, False{})),
+      w => k => {Nat.is_le(k, Nat.add(36n, C.Code.cost(Cd.Code.con{a5, b5, w}, False{}))) == True{} : Bool},
+      w => K.le.refl(Nat.add(36n, C.Code.cost(Cd.Code.con{a5, b5, w}, False{}))), {==},
+      as => +d2 => split.two.cut(a1, q, a3, x1, y1, x2, y2, a5, b5, as, d2)))
 
 def expect.both(+dead: Bool, +a: Cd.Atom, +c: Cd.Code, +k: Nat, +h: {Nat.is_le(C.Code.cost(c, False{}), k) == True{} : Bool}) -> Both(Nv.Code.expect(dead, a, c), k):
   +e = Nv.Code.expect(dead, a, c)
@@ -1014,117 +895,24 @@ def end.spare(b: Bool, +x: Nat) -> {Nat.is_le(Fields.spare(Nv.Mat.fields.end(b))
 
 # a case that takes fields starts with a Lam
 def fields.spare(h: Bk.Term) -> {Nat.is_le(Fields.spare(Nv.Mat.fields(h)), C.Lam.spare(h)) == True{} : Bool}:
-  match h:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Var{_}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Ref{_}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Ann{_, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Let{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Typ{_}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Min{_, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.All{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Lam{+q, +b}}:
-      lam.spare(Cd.Quan.is_dead(q), Nv.Mat.fields(b))
-    case Bk.Term.Prj{Bk.Term.App{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Sig{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Tup{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Prj{+x}}:
-      K.le.of_zero(C.Lam.spare(x))
-    case Bk.Term.Prj{Bk.Term.Enu{_}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Lab{_}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Mat{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Efq{}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Eql{_, _, _}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Rfl{}}:
-      {==}
-    case Bk.Term.Prj{Bk.Term.Rwt{_, _, _}}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Var{_}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Ref{_}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Ann{_, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Let{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Typ{_}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Min{_, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.All{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Lam{_, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.App{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Sig{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Tup{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Prj{_}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Enu{_}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Lab{_}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Mat{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{+k, _, Bk.Term.Efq{}}:
-      end.spare(Sd.Name.is_eq(k, Cd.Name.unit()), 0n)
-    case Bk.Term.Mat{_, _, Bk.Term.Eql{_, _, _}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Rfl{}}:
-      {==}
-    case Bk.Term.Mat{_, _, Bk.Term.Rwt{_, _, _}}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Tv.term.at.f2(11n, 14n, Bool, h,
+    u => Nat.is_le(Fields.spare(Nv.Mat.fields(u)), C.Lam.spare(u)),
+    _ => True{},
+    _ => b => {b == True{} : Bool},
+    _ => {==}, {==},
+    x => Tv.term.at.f2(7n, 11n, Bool, x,
+      u => Nat.is_le(Fields.spare(Nv.Mat.fields(Bk.Term.Prj{u})), C.Lam.spare(Bk.Term.Prj{u})),
+      _ => True{},
+      _ => b => {b == True{} : Bool},
+      _ => {==}, {==},
+      +q => +b => lam.spare(Cd.Quan.is_dead(q), Nv.Mat.fields(b)),
+      +x0 => K.le.of_zero(C.Lam.spare(x0))),
+    +k => +h0 => m => Tv.term.at.f(15n, Bool, m,
+      u => Nat.is_le(Fields.spare(Nv.Mat.fields(Bk.Term.Mat{k, h0, u})), C.Lam.spare(Bk.Term.Mat{k, h0, u})),
+      _ => True{},
+      _ => b => {b == True{} : Bool},
+      _ => {==}, {==},
+      end.spare(Sd.Name.is_eq(k, Cd.Name.unit()), 0n)))
 
 def case.spare(few: Bool, n: Nat, +x: Nat, h: {Nat.is_le(Case.spare(Nv.Mode.case{n}), x) == True{} : Bool}) -> {Nat.is_le(Case.spare(Nv.Mat.mode.case(few, n)), x) == True{} : Bool}:
   match few:
@@ -1706,47 +1494,11 @@ def var.ok(+raw: Bool, +v: Nat, t: Maybe<&2, Bool>) -> Call.ok(Nv.Call.mode.var(
 
 # the argument of an application that does not run it is a variable
 def mode.arg(takes: Bool, +raw: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> Call.ok(Nv.Call.mode(takes, raw, x, tn), C.Term.words(x)):
-  match takes x:
-    case True{} Bk.Term.Var{+v}:
-      var.ok(raw, v, List.get(&2, Bool, tn, v))
-    case False{} _:
+  match takes:
+    case False{}:
       {==}
-    case True{} Bk.Term.Ref{_}:
-      {==}
-    case True{} Bk.Term.Ann{_, _}:
-      {==}
-    case True{} Bk.Term.Let{_, _, _}:
-      {==}
-    case True{} Bk.Term.Typ{_}:
-      {==}
-    case True{} Bk.Term.Min{_, _}:
-      {==}
-    case True{} Bk.Term.All{_, _, _}:
-      {==}
-    case True{} Bk.Term.Lam{_, _}:
-      {==}
-    case True{} Bk.Term.App{_, _, _}:
-      {==}
-    case True{} Bk.Term.Sig{_, _, _}:
-      {==}
-    case True{} Bk.Term.Tup{_, _, _}:
-      {==}
-    case True{} Bk.Term.Prj{_}:
-      {==}
-    case True{} Bk.Term.Enu{_}:
-      {==}
-    case True{} Bk.Term.Lab{_}:
-      {==}
-    case True{} Bk.Term.Mat{_, _, _}:
-      {==}
-    case True{} Bk.Term.Efq{}:
-      {==}
-    case True{} Bk.Term.Eql{_, _, _}:
-      {==}
-    case True{} Bk.Term.Rfl{}:
-      {==}
-    case True{} Bk.Term.Rwt{_, _, _}:
-      {==}
+    case True{}:
+      Tv.term.at.f(0n, Nv.Call, x, u => Nv.Call.mode(True{}, raw, u, tn), _ => Nv.Call.run{}, u => c => Call.ok(c, C.Term.words(u)), _ => {==}, {==}, +v => var.ok(raw, v, List.get(&2, Bool, tn, v)))
 
 def pick.le(raw: Bool, -s: List<&2, Bool>, -c: Cd.Code, -r: Cd.Code, -W: Nat, h: {Nat.is_le(Big(s, c, False{}), W) == True{} : Bool}, g: {Nat.is_le(Big(s, r, False{}), W) == True{} : Bool}) -> {Nat.is_le(Big(s, Nv.Code.pick(raw, c, r), False{}), W) == True{} : Bool}:
   match raw:
@@ -1913,67 +1665,11 @@ def Const.le(m: Maybe<&2, Cd.Val>, k: Nat) -> Data:
       Ok(True{})
 
 def const.of(c: Cd.Code) -> Const.le(Nv.Code.const(c), C.Code.cost(c, False{})):
-  match c:
-    case Cd.Code.ret{Cd.Atom.lab{_}}:
-      {==}
-    case Cd.Code.ret{Cd.Atom.rfl{}}:
-      {==}
-    case Cd.Code.lit{+v}:
-      K.le.refl(Nat.double(C.Val.pairs(v)))
-    case Cd.Code.ret{Cd.Atom.loc{_}}:
-      {==}
-    case Cd.Code.ret{Cd.Atom.opq{}}:
-      {==}
-    case Cd.Code.ret{Cd.Atom.nil{}}:
-      {==}
-    case Cd.Code.ret{Cd.Atom.glo{_}}:
-      {==}
-    case Cd.Code.ret{Cd.Atom.bad{}}:
-      {==}
-    case Cd.Code.eval{_}:
-      {==}
-    case Cd.Code.app{_, _, _}:
-      {==}
-    case Cd.Code.apply{_, _, _}:
-      {==}
-    case Cd.Code.call{_, _}:
-      {==}
-    case Cd.Code.jump{_}:
-      {==}
-    case Cd.Code.push{_, _, _}:
-      {==}
-    case Cd.Code.tup{_, _, _, _}:
-      {==}
-    case Cd.Code.con{_, _, _}:
-      {==}
-    case Cd.Code.clo{_, _, _, _}:
-      {==}
-    case Cd.Code.exp{_, _, _}:
-      {==}
-    case Cd.Code.pap{_, _, _, _}:
-      {==}
-    case Cd.Code.open{_, _}:
-      {==}
-    case Cd.Code.split{_, _, _}:
-      {==}
-    case Cd.Code.unpair{_, _}:
-      {==}
-    case Cd.Code.data{_, _}:
-      {==}
-    case Cd.Code.mat{_, _, _, _}:
-      {==}
-    case Cd.Code.case{_, _, _, _, _}:
-      {==}
-    case Cd.Code.rfl{_, _}:
-      {==}
-    case Cd.Code.min{_, _}:
-      {==}
-    case Cd.Code.cut{_, _}:
-      {==}
-    case Cd.Code.more{_, _, _}:
-      {==}
-    case Cd.Code.stuck{}:
-      {==}
+  Cv.code.at.f2(0n, 1n, Data, c,
+    u => Const.le(Nv.Code.const(u), C.Code.cost(u, False{})),
+    _ => Ok(True{}), _ => P => P, _ => {==}, {==},
+    a => Cv.atom.at.f(7n, Data, a, u => Const.le(Nv.Code.const(Cd.Code.ret{u}), C.Code.cost(Cd.Code.ret{u}, False{})), _ => Ok(True{}), _ => P => P, _ => {==}, {==}, Unit{}),
+    +v => K.le.refl(Nat.double(C.Val.pairs(v))))
 
 def const.up(m: Maybe<&2, Cd.Val>, +k: Nat, +n: Nat, h: Const.le(m, k), g: {Nat.is_le(k, n) == True{} : Bool}) -> Const.le(m, n):
   match m:

@@ -1,6 +1,5 @@
 import Base
 import ../../../Shared/leaf.bend as Lf
-import ../../../Shared/proofs/kit.bend as K
 import ../store.bend as S
 import ../read.bend as R
 import ../known.bend as Kn
@@ -20,12 +19,16 @@ def tree_node(-T: Data, -xs: Array<T>, -ys: Array<T>, l: TreeOf<T, xs>, r: TreeO
   match l r:
     case TreeOf{+a, ea} TreeOf{+b, eb}:
       TreeOf{Lf.Leaf.two{a, b},
-        (%Equal.sym(Array<T>, xs, Ar.arr(T, a), ea) : {ANode{_, ys} == Ar.arr(T, Lf.Leaf.two{a, b}) : Array<T>}; %Equal.sym(Array<T>, ys, Ar.arr(T, b), eb) : {ANode{Ar.arr(T, a), _} == Ar.arr(T, Lf.Leaf.two{a, b}) : Array<T>}; {==})}
+        (%Equal.sym(Array<T>, xs, Ar.arr(T, a), ea) : {ANode{_, ys} == Ar.arr(T, Lf.Leaf.two{a, b}) : Array<T>};
+         %Equal.sym(Array<T>, ys, Ar.arr(T, b), eb) : {ANode{Ar.arr(T, a), _} == Ar.arr(T, Lf.Leaf.two{a, b}) : Array<T>};
+         {==})}
 
 def tree_of(-T: Data, a: Array<T>) -> TreeOf<T, a>:
   match a:
-    case ALeaf{x}: TreeOf{Lf.Leaf.one{x}, {==}}
-    case ANode{xs, ys}: tree_node(T, xs, ys, tree_of(T, xs), tree_of(T, ys))
+    case ALeaf{x}:
+      TreeOf{Lf.Leaf.one{x}, {==}}
+    case ANode{xs, ys}:
+      tree_node(T, xs, ys, tree_of(T, xs), tree_of(T, ys))
 
 # The store
 # ---------
@@ -51,7 +54,8 @@ def wo_of.go(
 
 def wo_of(w: S.World) -> WoOf<w>:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}: wo_of.go(book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, tree_of(S.Head, book), tree_of(S.Def, defs), tree_of(S.Same, same), tree_of(U32, seen), tree_of(U32, log))
+    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}:
+      wo_of.go(book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, tree_of(S.Head, book), tree_of(S.Def, defs), tree_of(S.Same, same), tree_of(U32, seen), tree_of(U32, log))
 
 def st_of.go(
   -rows: Array<S.Row>, -heads: Array<S.Head>, mask: U32, -weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32, -w: S.World,
@@ -67,7 +71,8 @@ def st_of.go(
 
 def st_of(s: S.St) -> StOf<s>:
   match s:
-    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}: st_of.go(rows, heads, mask, weak, n, g, new, left, w, tree_of(S.Row, rows), tree_of(S.Head, heads), tree_of(S.Weak, weak), wo_of(w))
+    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+      st_of.go(rows, heads, mask, weak, n, g, new, left, w, tree_of(S.Row, rows), tree_of(S.Head, heads), tree_of(S.Weak, weak), wo_of(w))
 
 # a store and a number
 type PairOf<-r: S.St & U32> is Data:
@@ -75,7 +80,9 @@ type PairOf<-r: S.St & U32> is Data:
 
 def pair_of.go(-s: S.St, x: U32, o: StOf<s>) -> PairOf<(s, x)>:
   match o:
-    case StOf{m, e}: %Equal.sym(S.St, s, St.st(m), e) : PairOf<(_, x)>; PairOf{m, x, {==}}
+    case StOf{m, e}:
+      %Equal.sym(S.St, s, St.st(m), e) : PairOf<(_, x)>
+      PairOf{m, x, {==}}
 
 def pair_of(r: S.St & U32) -> PairOf<r>:
   (s, x) = r
@@ -89,18 +96,25 @@ type NM is Data:
 
 def na(n: NM) -> R.Names:
   match n:
-    case NM{rows, heads, mask, count, room, dense, used, most}: R.Names{Ar.arr(R.Letter, rows), Ar.arr(U32, heads), mask, count, room, Ar.arr(U32, dense), used, most}
+    case NM{rows, heads, mask, count, room, dense, used, most}:
+      R.Names{Ar.arr(R.Letter, rows), Ar.arr(U32, heads), mask, count, room, Ar.arr(U32, dense), used, most}
 
 type NaOf<-n: R.Names> is Data:
   NaOf{x: NM, e: {n == na(x) : R.Names}}
 
-def na_of.go(-rows: Array<R.Letter>, -heads: Array<U32>, mask: U32, count: U32, room: U32, -dense: Array<U32>, used: U32, most: U32, a: TreeOf<R.Letter, rows>, b: TreeOf<U32, heads>, c: TreeOf<U32, dense>) -> NaOf<R.Names{rows, heads, mask, count, room, dense, used, most}>:
+def na_of.go(-rows: Array<R.Letter>, -heads: Array<U32>, mask: U32, count: U32, room: U32, -dense: Array<U32>, used: U32, most: U32, a: TreeOf<R.Letter, rows>, b: TreeOf<U32, heads>, c: TreeOf<U32, dense>) ->
+  NaOf<R.Names{rows, heads, mask, count, room, dense, used, most}>:
   match a b c:
-    case TreeOf{a, ea} TreeOf{b, eb} TreeOf{c, ec}: %Equal.sym(Array<R.Letter>, rows, Ar.arr(R.Letter, a), ea) : NaOf<R.Names{_, heads, mask, count, room, dense, used, most}>; %Equal.sym(Array<U32>, heads, Ar.arr(U32, b), eb) : NaOf<R.Names{Ar.arr(R.Letter, a), _, mask, count, room, dense, used, most}>; %Equal.sym(Array<U32>, dense, Ar.arr(U32, c), ec) : NaOf<R.Names{Ar.arr(R.Letter, a), Ar.arr(U32, b), mask, count, room, _, used, most}>; NaOf{NM{a, b, mask, count, room, c, used, most}, {==}}
+    case TreeOf{a, ea} TreeOf{b, eb} TreeOf{c, ec}:
+      %Equal.sym(Array<R.Letter>, rows, Ar.arr(R.Letter, a), ea) : NaOf<R.Names{_, heads, mask, count, room, dense, used, most}>
+      %Equal.sym(Array<U32>, heads, Ar.arr(U32, b), eb) : NaOf<R.Names{Ar.arr(R.Letter, a), _, mask, count, room, dense, used, most}>
+      %Equal.sym(Array<U32>, dense, Ar.arr(U32, c), ec) : NaOf<R.Names{Ar.arr(R.Letter, a), Ar.arr(U32, b), mask, count, room, _, used, most}>
+      NaOf{NM{a, b, mask, count, room, c, used, most}, {==}}
 
 def na_of(n: R.Names) -> NaOf<n>:
   match n:
-    case R.Names{rows, heads, mask, count, room, dense, used, most}: na_of.go(rows, heads, mask, count, room, dense, used, most, tree_of(R.Letter, rows), tree_of(U32, heads), tree_of(U32, dense))
+    case R.Names{rows, heads, mask, count, room, dense, used, most}:
+      na_of.go(rows, heads, mask, count, room, dense, used, most, tree_of(R.Letter, rows), tree_of(U32, heads), tree_of(U32, dense))
 
 # The reader and the core
 # -----------------------
@@ -110,25 +124,32 @@ type RD is Data:
 
 def re(r: RD) -> R.Reader:
   match r:
-    case RD{m, n, st, order, count, bad}: R.Reader{St.st(m), na(n), st, Ar.arr(U32, order), count, bad}
+    case RD{m, n, st, order, count, bad}:
+      R.Reader{St.st(m), na(n), st, Ar.arr(U32, order), count, bad}
 
 type ReOf<-r: R.Reader> is Data:
   ReOf{x: RD, e: {r == re(x) : R.Reader}}
 
 def re_of.go(-s: S.St, -n: R.Names, st: List<&2, U32>, -order: Array<U32>, count: U32, bad: Bool, a: StOf<s>, b: NaOf<n>, c: TreeOf<U32, order>) -> ReOf<R.Reader{s, n, st, order, count, bad}>:
   match a b c:
-    case StOf{a, ea} NaOf{b, eb} TreeOf{c, ec}: %Equal.sym(S.St, s, St.st(a), ea) : ReOf<R.Reader{_, n, st, order, count, bad}>; %Equal.sym(R.Names, n, na(b), eb) : ReOf<R.Reader{St.st(a), _, st, order, count, bad}>; %Equal.sym(Array<U32>, order, Ar.arr(U32, c), ec) : ReOf<R.Reader{St.st(a), na(b), st, _, count, bad}>; ReOf{RD{a, b, st, c, count, bad}, {==}}
+    case StOf{a, ea} NaOf{b, eb} TreeOf{c, ec}:
+      %Equal.sym(S.St, s, St.st(a), ea) : ReOf<R.Reader{_, n, st, order, count, bad}>
+      %Equal.sym(R.Names, n, na(b), eb) : ReOf<R.Reader{St.st(a), _, st, order, count, bad}>
+      %Equal.sym(Array<U32>, order, Ar.arr(U32, c), ec) : ReOf<R.Reader{St.st(a), na(b), st, _, count, bad}>
+      ReOf{RD{a, b, st, c, count, bad}, {==}}
 
 def re_of(r: R.Reader) -> ReOf<r>:
   match r:
-    case R.Reader{s, n, st, order, count, bad}: re_of.go(s, n, st, order, count, bad, st_of(s), na_of(n), tree_of(U32, order))
+    case R.Reader{s, n, st, order, count, bad}:
+      re_of.go(s, n, st, order, count, bad, st_of(s), na_of(n), tree_of(U32, order))
 
 type CD is Data:
   CD{r: RD, us: Lf.Leaf<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32}
 
 def co(c: CD) -> C.Core:
   match c:
-    case CD{r, us, room, known, whole, steps, most, reads}: C.Core{re(r), Ar.arr(U32, us), room, known, whole, steps, most, reads}
+    case CD{r, us, room, known, whole, steps, most, reads}:
+      C.Core{re(r), Ar.arr(U32, us), room, known, whole, steps, most, reads}
 
 type CoOf<-c: C.Core> is Data:
   CoOf{x: CD, e: {c == co(x) : C.Core}}

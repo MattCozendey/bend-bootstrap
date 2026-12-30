@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 
@@ -21,164 +22,71 @@ def same.refl(-a: Nt.Res) -> Same(a, a):
 
 def same.word(w: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -g: Nt.Wd -> Nt.Res, h: @+x: Nt.Wd -> Same(f(x), g(x))) -> Same(Nt.Res.word(w, f), Nt.Res.word(w, g)):
   match w:
-    case Some{+x}:
-      h(x)
-    case None{}:
-      same.refl(Nt.Res.wrong{})
+    case Some{+x}: h(x)
+    case None{}: same.refl(Nt.Res.wrong{})
 
 def same.words(w: Maybe<&2, List<&2, Nt.Wd>>, -f: List<&2, Nt.Wd> -> Nt.Res, -g: List<&2, Nt.Wd> -> Nt.Res, h: @+x: List<&2, Nt.Wd> -> Same(f(x), g(x))) -> Same(Nt.Res.words(w, f), Nt.Res.words(w, g)):
   match w:
-    case Some{+x}:
-      h(x)
-    case None{}:
-      same.refl(Nt.Res.wrong{})
+    case Some{+x}: h(x)
+    case None{}: same.refl(Nt.Res.wrong{})
 
 def same.state(w: Maybe<&2, Nt.State>, -f: Nt.State -> Nt.Res, -g: Nt.State -> Nt.Res, h: @+x: Nt.State -> Same(f(x), g(x))) -> Same(Nt.Res.state(w, f), Nt.Res.state(w, g)):
   match w:
-    case Some{+x}:
-      h(x)
-    case None{}:
-      same.refl(Nt.Res.wrong{})
+    case Some{+x}: h(x)
+    case None{}: same.refl(Nt.Res.wrong{})
 
 def same.adr(w: Maybe<&2, Nat>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, h: @+x: Nat -> Same(f(x), g(x))) -> Same(Nt.Res.adr(w, f), Nt.Res.adr(w, g)):
   match w:
-    case Some{+x}:
-      h(x)
-    case None{}:
-      same.refl(Nt.Res.wrong{})
+    case Some{+x}: h(x)
+    case None{}: same.refl(Nt.Res.wrong{})
 
 def same.place(w: Maybe<&2, Nt.Place>, -f: Nt.Place -> Nt.Res, -g: Nt.Place -> Nt.Res, h: @+x: Nt.Place -> Same(f(x), g(x))) -> Same(Nt.Res.place(w, f), Nt.Res.place(w, g)):
   match w:
-    case Some{+x}:
-      h(x)
-    case None{}:
-      same.refl(Nt.Res.wrong{})
+    case Some{+x}: h(x)
+    case None{}: same.refl(Nt.Res.wrong{})
 
 def same.code(w: Maybe<&2, Nt.Ins>, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, h: @+x: Nt.Ins -> Same(f(x), g(x))) -> Same(Nt.Res.code(w, f), Nt.Res.code(w, g)):
   match w:
-    case Some{+x}:
-      h(x)
-    case None{}:
-      same.refl(Nt.Res.wrong{})
+    case Some{+x}: h(x)
+    case None{}: same.refl(Nt.Res.wrong{})
 
 def same.made(w: Nt.Made, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, h: @+x: Nt.Wd -> @+s: Nt.State -> Same(f(x, s), g(x, s))) -> Same(Nt.Res.made(w, f), Nt.Res.made(w, g)):
   match w:
-    case Nt.Made{+x, +s}:
-      h(x, s)
-    case Nt.Made.wrong{}:
-      same.refl(Nt.Res.wrong{})
+    case Nt.Made{+x, +s}: h(x, s)
+    case Nt.Made.wrong{}: same.refl(Nt.Res.wrong{})
 
 def same.num(w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, h: @+x: Nat -> Same(f(x), g(x))) -> Same(Nt.Res.num(w, f), Nt.Res.num(w, g)):
   match w:
-    case None{}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.num{+n}}:
-      h(n)
-    case Some{Nt.Wd.ptr{_, _, _, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.ctor{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.odd{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.lab{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.rfl{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.opq{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.nil{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.nat{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.u32{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.fun{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.exp{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.none{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.hdr{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.fwd{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.adr{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.slot{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.raw{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.flat{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.arr{_, _, _, _}}:
-      same.refl(Nt.Res.wrong{})
+    case None{}: same.refl(Nt.Res.wrong{})
+    case Some{u}:
+      Nv.wd.at.f(16n, K.P2(Nt.Res, Nt.Res), u,
+        v => (Nt.Res.num(Some{v}, f), Nt.Res.num(Some{v}, g)),
+        _ => (Nt.Res.wrong{}, Nt.Res.wrong{}),
+        _ => p => Same(K.p2.fst(Nt.Res, Nt.Res, p), K.p2.snd(Nt.Res, Nt.Res, p)),
+        _ => same.refl(Nt.Res.wrong{}), {==}, +n => h(n))
+
+def same.byte.word(n: Nat, +b: Word(n), -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, h: @+x: Word(8n) -> Same(f(x), g(x))) -> Same(Nt.Res.byte(Some{Nt.Wd.word{n, b}}, f), Nt.Res.byte(Some{Nt.Wd.word{n, b}}, g)):
+  match n b:
+    case 8n +b0: h(b0)
+    case 0n _: same.refl(Nt.Res.wrong{})
+    case 1n _: same.refl(Nt.Res.wrong{})
+    case 2n _: same.refl(Nt.Res.wrong{})
+    case 3n _: same.refl(Nt.Res.wrong{})
+    case 4n _: same.refl(Nt.Res.wrong{})
+    case 5n _: same.refl(Nt.Res.wrong{})
+    case 6n _: same.refl(Nt.Res.wrong{})
+    case 7n _: same.refl(Nt.Res.wrong{})
+    case 9n+_ _: same.refl(Nt.Res.wrong{})
 
 def same.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, h: @+x: Word(8n) -> Same(f(x), g(x))) -> Same(Nt.Res.byte(w, f), Nt.Res.byte(w, g)):
   match w:
-    case None{}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{8n, +b}}:
-      h(b)
-    case Some{Nt.Wd.word{9n+_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{0n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{1n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{2n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{3n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{4n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{5n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{6n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.word{7n, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.ptr{_, _, _, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.ctor{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.odd{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.lab{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.rfl{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.opq{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.nil{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.nat{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.u32{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.fun{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.exp{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.none{}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.hdr{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.fwd{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.adr{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.slot{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.raw{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.num{_}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.flat{_, _}}:
-      same.refl(Nt.Res.wrong{})
-    case Some{Nt.Wd.arr{_, _, _, _}}:
-      same.refl(Nt.Res.wrong{})
+    case None{}: same.refl(Nt.Res.wrong{})
+    case Some{u}:
+      Nv.wd.at.f(8n, K.P2(Nt.Res, Nt.Res), u,
+        v => (Nt.Res.byte(Some{v}, f), Nt.Res.byte(Some{v}, g)),
+        _ => (Nt.Res.wrong{}, Nt.Res.wrong{}),
+        _ => p => Same(K.p2.fst(Nt.Res, Nt.Res, p), K.p2.snd(Nt.Res, Nt.Res, p)),
+        _ => same.refl(Nt.Res.wrong{}), {==}, +n => +b => same.byte.word(n, b, f, g, h))
 
 def same.goto.if(b: Bool, +c: Nt.Ins, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, h: @+x: Nt.Ins -> Same(f(x), g(x))) -> Same(Nt.Res.goto.if(b, c, f), Nt.Res.goto.if(b, c, g)):
   match b:

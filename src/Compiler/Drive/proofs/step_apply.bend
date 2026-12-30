@@ -7,11 +7,14 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../../Flow/proofs/view.bend as Fv
 import ./den.bend as D
 import ./rel.bend as R
 import ./act_spec.bend as A
@@ -71,67 +74,20 @@ def no.wrong(-G: Type, +x: R.Cx, real: N.Real(x), -n: Nat, -p: Cd.Step, -c: Nat,
   never(G, x, m, p, at, e, S.run.sane(x, real, m))
 
 def no.list(vs: Cd.Val, -k: Kd.Form, -kd: List<&2, Cd.Def>, -t: Bool, -u: Cd.Val, -kf: List<&2, Cd.Frame>, h: Kd.Of(vs, k), e: {is_list(k) == False{} : Bool}) -> Wrong(Cd.Step.apply(kd, t, u, vs, kf)):
-  match vs:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.nil{}, kf)), (%Equal.sym(Kd.Form, Kd.Form.nil{}, k, h) : {is_list(_) == False{} : Bool}; e))
-    case Cd.Val.con{+c1, +c2}:
-      K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{c1, c2}, kf)), (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h) : {is_list(_) == False{} : Bool}; e))
+  Cv.val.at.f2(7n, 8n, Cd.Step, vs, v => Cd.Step.apply(kd, t, u, v, kf), _ => Cd.Step.wrong{},
+    v => r => Kd.Of(v, k) -> {is_list(k) == False{} : Bool} -> Wrong(r), _ => _ => _ => {==}, {==},
+    h0 => e0 => K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.nil{}, kf)), (%Equal.sym(Kd.Form, Kd.Form.nil{}, k, h0) : {is_list(_) == False{} : Bool}; e0)),
+    +c1 => +c2 => h0 => e0 => K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{c1, c2}, kf)), (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h0) : {is_list(_) == False{} : Bool}; e0)))(h, e)
 
 def no.head(y: Cd.Val, -k: Kd.Form, -kd: List<&2, Cd.Def>, -t: Bool, -u: Cd.Val, -kf: List<&2, Cd.Frame>, -z: Cd.Val, h: Kd.Of(y, k), e: {is_lab(k) == False{} : Bool}) -> Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{y, z}, kf)):
-  match y:
-    case Cd.Val.lab{+j}:
-      K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{Cd.Val.lab{j}, z}, kf)), (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {is_lab(_) == False{} : Bool}; e))
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f(0n, Cd.Step, y, v => Cd.Step.apply(kd, t, u, Cd.Val.con{v, z}, kf), _ => Cd.Step.wrong{},
+    v => r => Kd.Of(v, k) -> Wrong(r), _ => _ => {==}, {==},
+    +j => h0 => K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{Cd.Val.lab{j}, z}, kf)), (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h0) : {is_lab(_) == False{} : Bool}; e)))(h)
 
 def no.tail(z: Cd.Val, -k: Kd.Form, -kd: List<&2, Cd.Def>, -t: Bool, -u: Cd.Val, -kf: List<&2, Cd.Frame>, -j: List<&2, Word(8n)>, h: Kd.Of(z, k), e: {is_con(k) == False{} : Bool}) -> Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{Cd.Val.lab{j}, z}, kf)):
-  match z:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{+c1, +c2}:
-      K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{Cd.Val.lab{j}, Cd.Val.con{c1, c2}}, kf)), (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h) : {is_con(_) == False{} : Bool}; e))
+  Cv.val.at.f(8n, Cd.Step, z, v => Cd.Step.apply(kd, t, u, Cd.Val.con{Cd.Val.lab{j}, v}, kf), _ => Cd.Step.wrong{},
+    v => r => Kd.Of(v, k) -> Wrong(r), _ => _ => {==}, {==},
+    +c1 => +c2 => h0 => K.ft(Wrong(Cd.Step.apply(kd, t, u, Cd.Val.con{Cd.Val.lab{j}, Cd.Val.con{c1, c2}}, kf)), (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h0) : {is_con(_) == False{} : Bool}; e)))(h)
 
 # The other arguments
 # -------------------
@@ -148,80 +104,28 @@ def list.fits(E: D.Env, t: Bool, +y: Cd.Val, +z: Cd.Val, h: R.True(Ks.Val.are_te
 
 # a list of no more arguments
 def no.rest(zs: Cd.Val, -k: Kd.Form, -t: Bool, -kf: List<&2, Cd.Frame>, h: Kd.Of(zs, k), e: {is_con(k) == False{} : Bool}) -> {Cd.Step.apply.rest(t, zs, kf) == kf : List<&2, Cd.Frame>}:
-  match zs:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{+c1, +c2}:
-      K.ft({Cd.Step.apply.rest(t, Cd.Val.con{c1, c2}, kf) == kf : List<&2, Cd.Frame>}, (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h) : {is_con(_) == False{} : Bool}; e))
+  Cv.val.at.f(8n, List<&2, Cd.Frame>, zs, v => Cd.Step.apply.rest(t, v, kf), _ => kf,
+    v => r => Kd.Of(v, k) -> {r == kf : List<&2, Cd.Frame>}, _ => _ => {==}, {==},
+    +c1 => +c2 => h0 => K.ft({Cd.Step.apply.rest(t, Cd.Val.con{c1, c2}, kf) == kf : List<&2, Cd.Frame>}, (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h0) : {is_con(_) == False{} : Bool}; e)))(h)
 
 # a list of terms is a list
 def no.terms(-g: Type, zs: Cd.Val, -k: Kd.Form, h: Kd.Of(zs, k), e: {is_list(k) == False{} : Bool}, r: R.True(Ks.Val.are_terms(zs))) -> g:
-  match zs:
-    case Cd.Val.lab{_}:
-      K.ff(g, r)
-    case Cd.Val.rfl{}:
-      K.ff(g, r)
-    case Cd.Val.opq{}:
-      K.ff(g, r)
-    case Cd.Val.tup{_, _, _}:
-      K.ff(g, r)
-    case Cd.Val.fun{_, _, _}:
-      K.ff(g, r)
-    case Cd.Val.pap{_, _, _}:
-      K.ff(g, r)
-    case Cd.Val.exp{_, _}:
-      K.ff(g, r)
-    case Cd.Val.nil{}:
-      K.ft(g, (%Equal.sym(Kd.Form, Kd.Form.nil{}, k, h) : {is_list(_) == False{} : Bool}; e))
-    case Cd.Val.con{_, _}:
-      K.ft(g, (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h) : {is_list(_) == False{} : Bool}; e))
+  Cv.val.at.f2(7n, 8n, Bool, zs, v => Ks.Val.are_terms(v), _ => False{},
+    v => b => Kd.Of(v, k) -> {is_list(k) == False{} : Bool} -> R.True(b) -> g, _ => _ => _ => r0 => K.ff(g, r0), {==},
+    h0 => e0 => _ => K.ft(g, (%Equal.sym(Kd.Form, Kd.Form.nil{}, k, h0) : {is_list(_) == False{} : Bool}; e0)),
+    +_ => +_ => h0 => e0 => _ => K.ft(g, (%Equal.sym(Kd.Form, Kd.Form.con{}, k, h0) : {is_list(_) == False{} : Bool}; e0)))(h, e, r)
 
 # the frame with the arguments rest, which are zs in K
 def rest.below(rest: Fl.Val, +t: Bool, +E: D.Env, +fs: List<&2, Fl.Frame>, +zs: Cd.Val, +kf: List<&2, Cd.Frame>, +d: R.Is(D.Val.den(E, rest), zs), r: R.True(Ks.Val.are_terms(zs)), b: N.Below(E, False{}, fs, kf)) -> N.Below(E, False{}, Fl.Step.apply.rest(t, rest, fs), Cd.Step.apply.rest(t, zs, kf)):
-  match rest:
-    case Fl.Val.con{+c1, +c2}:
-      {Tn.cons.use(D.Val.den(E, c1), D.Val.den(E, c2), z => R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), z) -> R.True(Ks.Val.are_terms(z)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, z, kf)), zs, d,
+  Fv.val.at.f2(11n, 12n, Bool, rest, u => is_list(Kd.flow.form(u)), _ => False{},
+    u => f => {is_list(Kd.flow.form(u)) == f : Bool} -> R.Is(D.Val.den(E, u), zs) -> R.True(Ks.Val.are_terms(zs)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, u, fs), Cd.Step.apply.rest(t, zs, kf)),
+    +u => e0 => d0 => r0 => _ => no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, u, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(u), Kd.kind(u, E, zs, d0), e0, r0),
+    {==},
+    _ => d0 => _ => b0 => (%Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.nil{}), t, kf, Kd.kind(Fl.Val.nil{}, E, zs, d0), {==})) : N.Below(E, False{}, fs, _); b0),
+    +c1 => +c2 => _ => +d0 => r0 => b0 =>
+      {Tn.cons.use(D.Val.den(E, c1), D.Val.den(E, c2), z => R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), z) -> R.True(Ks.Val.are_terms(z)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, z, kf)), zs, d0,
         y1 => y2 => i => j => e => k => a => Wa.frame.below(Fl.Rt.apply(t), Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, E, Fl.Val.con{c1, c2}, Cd.Val.con{y1, y2}, fs, kf, Wa.apply.waits(E, t), e, list.fits(E, t, y1, y2, k), list.one(y1, y2), a))
-        : R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), zs) -> R.True(Ks.Val.are_terms(zs)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, zs, kf))}(d, r, b)
-    case Fl.Val.lab{+j}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.lab{j}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.lab{j}), Kd.kind(Fl.Val.lab{j}, E, zs, d), {==}, r)
-    case Fl.Val.rfl{}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.rfl{}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.rfl{}), Kd.kind(Fl.Val.rfl{}, E, zs, d), {==}, r)
-    case Fl.Val.opq{}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.opq{}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.opq{}), Kd.kind(Fl.Val.opq{}, E, zs, d), {==}, r)
-    case Fl.Val.tup{+q1, +c1, +c2}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.tup{q1, c1, c2}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.tup{q1, c1, c2}), Kd.kind(Fl.Val.tup{q1, c1, c2}, E, zs, d), {==}, r)
-    case Fl.Val.ctor{+j, +us}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.ctor{j, us}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.ctor{j, us}), Kd.kind(Fl.Val.ctor{j, us}, E, zs, d), {==}, r)
-    case Fl.Val.nat{+i}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.nat{i}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.nat{i}), Kd.kind(Fl.Val.nat{i}, E, zs, d), {==}, r)
-    case Fl.Val.u32{+z}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.u32{z}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.u32{z}), Kd.kind(Fl.Val.u32{z}, E, zs, d), {==}, r)
-    case Fl.Val.word{+i, +w}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.word{i, w}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.word{i, w}), Kd.kind(Fl.Val.word{i, w}, E, zs, d), {==}, r)
-    case Fl.Val.odd{+j}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.odd{j}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.odd{j}), Kd.kind(Fl.Val.odd{j}, E, zs, d), {==}, r)
-    case Fl.Val.fun{+j, +us}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.fun{j, us}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.fun{j, us}), Kd.kind(Fl.Val.fun{j, us}, E, zs, d), {==}, r)
-    case Fl.Val.exp{+j, +us}:
-      no.terms(N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.exp{j, us}, fs), Cd.Step.apply.rest(t, zs, kf)), zs, Kd.flow.form(Fl.Val.exp{j, us}), Kd.kind(Fl.Val.exp{j, us}, E, zs, d), {==}, r)
-    case Fl.Val.nil{}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.nil{}), t, kf, Kd.kind(Fl.Val.nil{}, E, zs, d), {==})) : N.Below(E, False{}, fs, _)
-      b
+        : R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), zs) -> R.True(Ks.Val.are_terms(zs)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, zs, kf))}(d0, r0, b0))({==}, d, r, b)
 
 # Words
 # -----
@@ -242,25 +146,14 @@ def none.words(+y: Nat, +o: Nat, +f: Nat) -> W.Le(Nat.add(y, f), Nat.add(2n+(2n+
 
 # the first argument y, and the frame with the others, have no more words than the whole list
 def rest.words(zs: Cd.Val, -j: List<&2, Word(8n)>, -t: Bool, +y: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Hands(y, Cd.Step.apply.rest(t, zs, kf)), R.Hands(Cd.Val.con{Cd.Val.lab{j}, Cd.Val.con{y, zs}}, kf)):
-  match zs:
-    case Cd.Val.nil{}:
-      W.le.more(2n, Nat.add(W.own(y), Sp.Frames.words(kf)))
-    case Cd.Val.con{+c1, +c2}:
-      some.words(W.own(y), W.own(Cd.Val.con{c1, c2}), Sp.Frames.words(kf))
-    case Cd.Val.lab{+i0}:
-      none.words(W.own(y), W.own(Cd.Val.lab{i0}), Sp.Frames.words(kf))
-    case Cd.Val.rfl{}:
-      none.words(W.own(y), W.own(Cd.Val.rfl{}), Sp.Frames.words(kf))
-    case Cd.Val.opq{}:
-      none.words(W.own(y), W.own(Cd.Val.opq{}), Sp.Frames.words(kf))
-    case Cd.Val.tup{+r, +c1, +c2}:
-      none.words(W.own(y), W.own(Cd.Val.tup{r, c1, c2}), Sp.Frames.words(kf))
-    case Cd.Val.fun{+d, +f, +us}:
-      none.words(W.own(y), W.own(Cd.Val.fun{d, f, us}), Sp.Frames.words(kf))
-    case Cd.Val.pap{+i0, +d, +us}:
-      none.words(W.own(y), W.own(Cd.Val.pap{i0, d, us}), Sp.Frames.words(kf))
-    case Cd.Val.exp{+f, +us}:
-      none.words(W.own(y), W.own(Cd.Val.exp{f, us}), Sp.Frames.words(kf))
+  Cv.val.at.f2(7n, 8n, Sk.P2(List<&2, Cd.Frame>, Nat), zs,
+    v => (Cd.Step.apply.rest(t, v, kf), R.Hands(Cd.Val.con{Cd.Val.lab{j}, Cd.Val.con{y, v}}, kf)),
+    v => (kf, Nat.add(2n+(2n+Nat.add(W.own(y), W.own(v))), Sp.Frames.words(kf))),
+    _ => p => W.Le(R.Hands(y, Sk.p2.fst(List<&2, Cd.Frame>, Nat, p)), Sk.p2.snd(List<&2, Cd.Frame>, Nat, p)),
+    +v => none.words(W.own(y), W.own(v), Sp.Frames.words(kf)),
+    {==},
+    W.le.more(2n, Nat.add(W.own(y), Sp.Frames.words(kf))),
+    +c1 => +c2 => some.words(W.own(y), W.own(Cd.Val.con{c1, c2}), Sp.Frames.words(kf)))
 
 # Calls
 # -----
@@ -362,78 +255,19 @@ def none.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +t: Bool, +g: 
 def apply.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N.Real(x), +t: Bool, +g: Fl.Val, xs: Fl.Val, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +vs: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hg: Pv.Ok(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)),
   +dg: R.Is(D.Val.den(R.Cx.env(x), g), u), dx: R.Is(D.Val.den(R.Cx.env(x), xs), vs), +tu: R.True(Ks.Val.is_term(u)), ts: R.True(Ks.Val.are_terms(vs)), b: N.Below(R.Cx.env(x), False{}, fs, kf), k: Applies(x, n, t, u, vs, kf)) ->
   S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, xs, fs), p, x, n, q):
-  match xs:
-    case Fl.Val.nil{}:
-      none.right(p, x, has, t, g, fs, u, vs, kf, n, q, hf, dg, tu, b, k, K.some.inj(Cd.Val, Cd.Val.nil{}, vs, dx))
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.con{+a, +rest}}:
-      args.right(p, x, has, t, g, j, a, rest, fs, u, vs, kf, n, q, hg, dg, tu, ts, b, k, args.of(R.Cx.env(x), j, a, rest, vs, dx))
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.lab{+i0}}:
-      tail.no(j, Fl.Val.lab{i0}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.rfl{}}:
-      tail.no(j, Fl.Val.rfl{}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.opq{}}:
-      tail.no(j, Fl.Val.opq{}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.tup{+r, +c1, +c2}}:
-      tail.no(j, Fl.Val.tup{r, c1, c2}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.ctor{+i0, +us}}:
-      tail.no(j, Fl.Val.ctor{i0, us}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.nat{+i}}:
-      tail.no(j, Fl.Val.nat{i}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.u32{+z}}:
-      tail.no(j, Fl.Val.u32{z}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.word{+i, +w}}:
-      tail.no(j, Fl.Val.word{i, w}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.odd{+i0}}:
-      tail.no(j, Fl.Val.odd{i0}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.fun{+i0, +us}}:
-      tail.no(j, Fl.Val.fun{i0, us}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.exp{+i0, +us}}:
-      tail.no(j, Fl.Val.exp{i0, us}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.lab{+j}, Fl.Val.nil{}}:
-      tail.no(j, Fl.Val.nil{}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.rfl{}, +c0}:
-      head.no(Fl.Val.rfl{}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.opq{}, +c0}:
-      head.no(Fl.Val.opq{}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.tup{+r, +c1, +c2}, +c0}:
-      head.no(Fl.Val.tup{r, c1, c2}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.ctor{+j, +us}, +c0}:
-      head.no(Fl.Val.ctor{j, us}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.nat{+i}, +c0}:
-      head.no(Fl.Val.nat{i}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.u32{+z}, +c0}:
-      head.no(Fl.Val.u32{z}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.word{+i, +w}, +c0}:
-      head.no(Fl.Val.word{i, w}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.odd{+j}, +c0}:
-      head.no(Fl.Val.odd{j}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.fun{+j, +us}, +c0}:
-      head.no(Fl.Val.fun{j, us}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.exp{+j, +us}, +c0}:
-      head.no(Fl.Val.exp{j, us}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.nil{}, +c0}:
-      head.no(Fl.Val.nil{}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.con{Fl.Val.con{+c1, +c2}, +c0}:
-      head.no(Fl.Val.con{c1, c2}, c0, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.lab{+j}:
-      other.no(Fl.Val.lab{j}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.rfl{}:
-      other.no(Fl.Val.rfl{}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.opq{}:
-      other.no(Fl.Val.opq{}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.tup{+r, +c1, +c2}:
-      other.no(Fl.Val.tup{r, c1, c2}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.ctor{+j, +us}:
-      other.no(Fl.Val.ctor{j, us}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.nat{+i}:
-      other.no(Fl.Val.nat{i}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.u32{+z}:
-      other.no(Fl.Val.u32{z}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.word{+i, +w}:
-      other.no(Fl.Val.word{i, w}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.odd{+j}:
-      other.no(Fl.Val.odd{j}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.fun{+j, +us}:
-      other.no(Fl.Val.fun{j, us}, x, real, n, t, u, vs, kf, dx, k, {==})
-    case Fl.Val.exp{+j, +us}:
-      other.no(Fl.Val.exp{j, us}, x, real, n, t, u, vs, kf, dx, k, {==})
+  Fv.val.at.f2(11n, 12n, Bool, xs, v => is_list(Kd.flow.form(v)), _ => False{},
+    v => f => {is_list(Kd.flow.form(v)) == f : Bool} -> S.Has(p, R.Cx.env(x)) -> N.Real(x) -> Pv.Ok(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)) -> Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)) -> R.Is(D.Val.den(R.Cx.env(x), v), vs) -> R.True(Ks.Val.are_terms(vs)) -> N.Below(R.Cx.env(x), False{}, fs, kf) -> Applies(x, n, t, u, vs, kf) -> S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, v, fs), p, x, n, q),
+    +v => e0 => _ => r0 => _ => _ => d0 => _ => _ => k0 => Empty.absurd(S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, v, fs), p, x, n, q), other.no(v, x, r0, n, t, u, vs, kf, d0, k0, e0)),
+    {==},
+    _ => hs => _ => _ => hf0 => d0 => _ => b0 => k0 => none.right(p, x, hs, t, g, fs, u, vs, kf, n, q, hf0, dg, tu, b0, k0, K.some.inj(Cd.Val, Cd.Val.nil{}, vs, d0)),
+    +hd => +tl => _ => hs => r0 => hg0 => _ => d0 => ts0 => b0 => k0 =>
+      Fv.val.at.f(0n, Bool, hd, v => is_lab(Kd.flow.form(v)), _ => False{},
+        v => f => {is_lab(Kd.flow.form(v)) == f : Bool} -> S.Has(p, R.Cx.env(x)) -> N.Real(x) -> Pv.Ok(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)) -> R.Is(D.Val.den(R.Cx.env(x), Fl.Val.con{v, tl}), vs) -> R.True(Ks.Val.are_terms(vs)) -> N.Below(R.Cx.env(x), False{}, fs, kf) -> Applies(x, n, t, u, vs, kf) -> S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, Fl.Val.con{v, tl}, fs), p, x, n, q),
+        +v => e1 => _ => r1 => _ => d1 => _ => _ => k1 => Empty.absurd(S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, Fl.Val.con{v, tl}, fs), p, x, n, q), head.no(v, tl, x, r1, n, t, u, vs, kf, d1, k1, e1)),
+        {==},
+        +j => _ => hs1 => r1 => hg1 => d1 => ts1 => b1 => k1 =>
+          Fv.val.at.f(12n, Bool, tl, v => is_con(Kd.flow.form(v)), _ => False{},
+            v => f => {is_con(Kd.flow.form(v)) == f : Bool} -> S.Has(p, R.Cx.env(x)) -> N.Real(x) -> Pv.Ok(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)) -> R.Is(D.Val.den(R.Cx.env(x), Fl.Val.con{Fl.Val.lab{j}, v}), vs) -> R.True(Ks.Val.are_terms(vs)) -> N.Below(R.Cx.env(x), False{}, fs, kf) -> Applies(x, n, t, u, vs, kf) -> S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, Fl.Val.con{Fl.Val.lab{j}, v}, fs), p, x, n, q),
+            +v => e2 => _ => r2 => _ => d2 => _ => _ => k2 => Empty.absurd(S.Step.right(Fl.Step.apply(Fs.Prog.blocks(p), t, g, Fl.Val.con{Fl.Val.lab{j}, v}, fs), p, x, n, q), tail.no(j, v, x, r2, n, t, u, vs, kf, d2, k2, e2)),
+            {==},
+            +a => +rest => _ => hs2 => _ => hg2 => d2 => ts2 => b2 => k2 => args.right(p, x, hs2, t, g, j, a, rest, fs, u, vs, kf, n, q, hg2, dg, tu, ts2, b2, k2, args.of(R.Cx.env(x), j, a, rest, vs, d2)))({==}, hs1, r1, hg1, d1, ts1, b1, k1))({==}, hs, r0, hg0, d0, ts0, b0, k0))({==}, has, real, hg, hf, dx, ts, b, k)

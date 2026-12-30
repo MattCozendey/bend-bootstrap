@@ -47,14 +47,15 @@ def Group.is_plain(g: Sx.Group) -> Bool:
 # Types
 # -----
 
+def Tys.are_eq.go(xs: List<&2, Sx.Ty>, ys: List<&2, Sx.Ty>, ok: Bool) -> Bool:
+  match xs ys ok:
+    case _ _ False{}: False{}
+    case Nil{} Nil{} True{}: True{}
+    case Con{x, xr} Con{y, yr} True{}: Tys.are_eq.go(xr, yr, Sx.Ty.is_eq(x, y))
+    case _ _ True{}: False{}
+
 def Tys.are_eq(xs: List<&2, Sx.Ty>, ys: List<&2, Sx.Ty>) -> Bool:
-  match xs ys:
-    case Nil{} Nil{}:
-      True{}
-    case Con{x, xr} Con{y, yr}:
-      Sx.Ty.is_eq(x, y) && Tys.are_eq(xr, yr)
-    case _ _:
-      False{}
+  Tys.are_eq.go(xs, ys, True{})
 
 # what a number is, whatever its sign: 0 a Bool, 1 an integer of 32 bits, 2 one of 64, 3 a float, 4 no number
 def Shape.scalar(k: Sx.Shape) -> U32:
@@ -146,22 +147,25 @@ def Ty.is_data(t: Sx.Ty) -> Bool:
 def Ty.is_result(+t: Sx.Ty) -> Bool:
   Ty.is_data(t) || Shape.is_void(Sx.Ty.shape(t))
 
+def Tys.are_data.go(ts: List<&2, Sx.Ty>, ok: Bool) -> Bool:
+  match ts ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{t, rest} True{}: Tys.are_data.go(rest, Ty.is_data(t))
+
 def Tys.are_data(ts: List<&2, Sx.Ty>) -> Bool:
-  match ts:
-    case Nil{}:
-      True{}
-    case Con{t, rest}:
-      Ty.is_data(t) && Tys.are_data(rest)
+  Tys.are_data.go(ts, True{})
 
 # the members of a group are data; a struct may end with a runtime array
+def Members.are_data.go(ms: List<&2, Sx.Member>, is_struct: Bool, ok: Bool) -> Bool:
+  match ms is_struct ok:
+    case _ _ False{}: False{}
+    case Nil{} _ True{}: True{}
+    case Con{Sx.Member{Sx.Ty{_, Sx.Shape.group{Sx.Group.runtime{_}, _}}, _}, Nil{}} True{} True{}: True{}
+    case Con{Sx.Member{t, _}, rest} +b True{}: Members.are_data.go(rest, b, Ty.is_data(t))
+
 def Members.are_data(ms: List<&2, Sx.Member>, is_struct: Bool) -> Bool:
-  match ms is_struct:
-    case Nil{} _:
-      True{}
-    case Con{Sx.Member{Sx.Ty{_, Sx.Shape.group{Sx.Group.runtime{_}, _}}, _}, Nil{}} True{}:
-      True{}
-    case Con{Sx.Member{t, _}, rest} +b:
-      Ty.is_data(t) && Members.are_data(rest, b)
+  Members.are_data.go(ms, is_struct, True{})
 
 def Storage.is_buffer(s: Sx.Storage) -> Bool:
   match s:
@@ -340,21 +344,24 @@ def Ty.has_part(+ns: List<&2, U32>, t: Sx.Ty, +p: Sx.Ty) -> Bool:
   Bool.not(List.is_empty(&2, U32, ns)) && Maybe.holds(Maybe.map(&2, Sx.Ty, Bool, q => Sx.Ty.is_eq(q, p), Ty.path(ns, t)))
 
 # whether the values are those that make one of the type t: a vector here takes numbers alone
+def Members.take.go(ms: List<&2, Sx.Member>, ts: List<&2, Sx.Ty>, ok: Bool) -> Bool:
+  match ms ts ok:
+    case _ _ False{}: False{}
+    case Nil{} Nil{} True{}: True{}
+    case Con{m, mr} Con{t, tr} True{}: Members.take.go(mr, tr, Sx.Ty.is_eq(Sx.Member.type(m), t))
+    case _ _ True{}: False{}
+
 def Members.take(ms: List<&2, Sx.Member>, ts: List<&2, Sx.Ty>) -> Bool:
-  match ms ts:
-    case Nil{} Nil{}:
-      True{}
-    case Con{m, mr} Con{t, tr}:
-      Sx.Ty.is_eq(Sx.Member.type(m), t) && Members.take(mr, tr)
-    case _ _:
-      False{}
+  Members.take.go(ms, ts, True{})
+
+def Tys.count.go(ts: List<&2, Sx.Ty>, ok: Bool, +t: Sx.Ty, n: U32) -> Maybe<&2, U32>:
+  match ts ok:
+    case _ False{}: None{}
+    case Nil{} True{}: Some{n}
+    case Con{x, rest} True{}: Tys.count.go(rest, Sx.Ty.is_eq(x, t), t, U32.inc(n))
 
 def Tys.count(ts: List<&2, Sx.Ty>, +t: Sx.Ty, n: U32) -> Maybe<&2, U32>:
-  match ts:
-    case Nil{}:
-      Some{n}
-    case Con{x, rest}:
-      Bool.pick(Maybe<&2, U32>, Sx.Ty.is_eq(x, t), Tys.count(rest, t, U32.inc(n)), None{})
+  Tys.count.go(ts, True{}, t, n)
 
 def Tys.are(ts: List<&2, Sx.Ty>, m: Sx.Member, +n: U32) -> Bool:
   Maybe.holds(Maybe.map(&2, U32, Bool, k => U32.is_eq(k, n), Tys.count(ts, Sx.Member.type(m), 0)))
@@ -377,12 +384,14 @@ def Ty.takes(t: Sx.Ty, ts: List<&2, Sx.Ty>) -> Bool:
 def Ty.is_formed_like(a: Sx.Ty, b: Sx.Ty) -> Bool:
   Form.is_eq(Ty.form(a), Ty.form(b))
 
+def Numbers.below.go(ns: List<&2, U32>, ok: Bool, +m: U32) -> Bool:
+  match ns ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{n, rest} True{}: Numbers.below.go(rest, U32.is_lt(n, m), m)
+
 def Numbers.below(ns: List<&2, U32>, +m: U32) -> Bool:
-  match ns:
-    case Nil{}:
-      True{}
-    case Con{n, rest}:
-      U32.is_lt(n, m) && Numbers.below(rest, m)
+  Numbers.below.go(ns, True{}, m)
 
 # an instruction that depends on its operands alone, of these types, by its kind
 type Rule is Data:
@@ -1407,12 +1416,20 @@ def Whole.block(w: Whole) -> U32:
   Bool.pick(U32, Whole.since(w, 3), 2, 3)
 
 # whether none of the ids is a struct that a buffer has: such a struct is no part of another type
+def Whole.is_inner_one(b2: Bool, +x: U32, +e: De.Env) -> Bool:
+  match b2:
+    case True{}: False{}
+    case False{}: Bool.not(De.Env.has(e, x, 3))
+
+def Whole.are_inner.go(ids: List<&2, U32>, ok: Bool, +w: Whole) -> Bool:
+  match ids ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{+x, rest} True{}:
+      Whole.are_inner.go(rest, Whole.is_inner_one(De.Env.has(Whole.env(w), x, 2), x, Whole.env(w)), w)
+
 def Whole.are_inner(ids: List<&2, U32>, +w: Whole) -> Bool:
-  match ids:
-    case Nil{}:
-      True{}
-    case Con{+x, rest}:
-      Bool.not(De.Env.has(Whole.env(w), x, 2)) && Bool.not(De.Env.has(Whole.env(w), x, 3)) && Whole.are_inner(rest, w)
+  Whole.are_inner.go(ids, True{}, w)
 
 def Opc.is_array(o: Sx.Opc) -> Bool:
   match o:
@@ -1485,12 +1502,14 @@ def Ty.members(t: Sx.Ty) -> Nat:
     case _:
       0n
 
+def Numbers.are_zero.go(ns: List<&2, U32>, ok: Bool) -> Bool:
+  match ns ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{n, rest} True{}: Numbers.are_zero.go(rest, U32.is_eq(n, 0))
+
 def Numbers.are_zero(ns: List<&2, U32>) -> Bool:
-  match ns:
-    case Nil{}:
-      True{}
-    case Con{n, rest}:
-      U32.is_eq(n, 0) && Numbers.are_zero(rest)
+  Numbers.are_zero.go(ns, True{})
 
 def Const.type(c: Sx.Const) -> Sx.Ty:
   match c:
@@ -1745,14 +1764,18 @@ def Globals.bindings(gs: List<&2, Sx.Global>) -> List<&2, U32>:
     case Nil{}:
       Nil{}
     case Con{Sx.Global{_, _, _, _, _, b, _}, rest}:
-      List.append(&2, U32, Numbers.of(b), Globals.bindings(rest))
+      match b:
+        case Some{x}: Con{x, Globals.bindings(rest)}
+        case None{}: Globals.bindings(rest)
 
 def Globals.builtins(gs: List<&2, Sx.Global>) -> List<&2, U32>:
   match gs:
     case Nil{}:
       Nil{}
     case Con{Sx.Global{_, _, _, _, _, _, b}, rest}:
-      List.append(&2, U32, Numbers.of(b), Globals.builtins(rest))
+      match b:
+        case Some{x}: Con{x, Globals.builtins(rest)}
+        case None{}: Globals.builtins(rest)
 
 # the ids of the variables that the interface names: from 1.4 on all, before that the inputs
 def Globals.interface(gs: List<&2, Sx.Global>, +all: Bool) -> List<&2, U32>:
@@ -1778,12 +1801,14 @@ def Raws.models(rs: List<&2, De.Raw>, n: Nat) -> Nat:
     case Con{_, rest}:
       Raws.models(rest, n)
 
+def Types.have_wide.go(ts: List<&2, Sx.Ty>, hit: Bool) -> Bool:
+  match ts hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{t, rest} False{}: Types.have_wide.go(rest, U32.is_eq(Shape.scalar(Sx.Ty.shape(t)), 2))
+
 def Types.have_wide(ts: List<&2, Sx.Ty>) -> Bool:
-  match ts:
-    case Nil{}:
-      False{}
-    case Con{t, rest}:
-      U32.is_eq(Shape.scalar(Sx.Ty.shape(t)), 2) || Types.have_wide(rest)
+  Types.have_wide.go(ts, False{})
 
 # a mode of the entry point f: LocalSize (17), or one for floats of 32 bits with its capability
 def Mode.fits(k: U32, +xs: List<&2, U32>, +caps: List<&2, U32>) -> Bool:
@@ -1804,12 +1829,14 @@ def Mode.is_valid(m: De.Mode, +f: U32, +caps: List<&2, U32>) -> Bool:
     case De.Mode{g, k, xs}:
       U32.is_eq(g, f) && Mode.fits(k, xs, caps)
 
+def Modes.are_valid.go(ms: List<&2, De.Mode>, ok: Bool, +f: U32, +caps: List<&2, U32>) -> Bool:
+  match ms ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{m, rest} True{}: Modes.are_valid.go(rest, Mode.is_valid(m, f, caps), f, caps)
+
 def Modes.are_valid(ms: List<&2, De.Mode>, +f: U32, +caps: List<&2, U32>) -> Bool:
-  match ms:
-    case Nil{}:
-      True{}
-    case Con{m, rest}:
-      Mode.is_valid(m, f, caps) && Modes.are_valid(rest, f, caps)
+  Modes.are_valid.go(ms, True{}, f, caps)
 
 def Modes.kinds(ms: List<&2, De.Mode>) -> List<&2, U32>:
   match ms:
@@ -1839,12 +1866,15 @@ def Ty.is_entry(t: Sx.Ty) -> Bool:
     case _:
       False{}
 
+def Funs.have_entry.go(fs: List<&2, Sx.Fun>, hit: Bool, +f: U32) -> Bool:
+  match fs hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{Sx.Fun{g, t, _, _}, rest} False{}:
+      Funs.have_entry.go(rest, U32.is_eq(g, f) && Ty.is_entry(t), f)
+
 def Funs.have_entry(fs: List<&2, Sx.Fun>, +f: U32) -> Bool:
-  match fs:
-    case Nil{}:
-      False{}
-    case Con{Sx.Fun{g, t, _, _}, rest}:
-      (U32.is_eq(g, f) && Ty.is_entry(t)) || Funs.have_entry(rest, f)
+  Funs.have_entry.go(fs, False{}, f)
 
 def Consts.types(cs: Tr.Tree<Sx.Const>) -> Tr.Tree<Sx.Ty>:
   match cs:
@@ -1891,11 +1921,15 @@ def Whole.has_modes(+w: Whole, +f: U32, +caps: List<&2, U32>, size: Sx.Three) ->
     && Nat.is_eq(List.length(&2, De.Entry, De.Env.entries(Whole.env(w))), 1n) && Modes.are_valid(De.Env.modes(Whole.env(w)), f, caps)
     && Numbers.are_distinct(Modes.kinds(De.Env.modes(Whole.env(w))))
 
+def Whole.has_funs.or(ok: Bool, fs: List<&2, Sx.Fun>, vs: Tr.Tree<Sx.Ty>, consts: Tr.Tree<Sx.Const>, cs: Tr.Tree<Callee>, f: U32) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: Funs.are_valid(fs, vs, Known{consts, cs, f, False{}}, 0)
+
 def Whole.has_funs(+w: Whole, +f: U32, +fs: List<&2, Sx.Fun>) -> Bool:
   +vs = Globals.types(De.Env.globals(Whole.env(w)), Consts.types(De.Env.consts(Whole.env(w))))
   +cs = Funs.callees(fs, 0, Tr.Tree.none{})
-  Funs.have_entry(fs, f) && (Funs.are_valid(fs, vs, Known{De.Env.consts(Whole.env(w)), cs, f, True{}}, 0)
-    || Funs.are_valid(fs, vs, Known{De.Env.consts(Whole.env(w)), cs, f, False{}}, 0))
+  Funs.have_entry(fs, f) && Whole.has_funs.or(Funs.are_valid(fs, vs, Known{De.Env.consts(Whole.env(w)), cs, f, True{}}, 0), fs, vs, De.Env.consts(Whole.env(w)), cs, f)
 
 def Whole.is_valid(+w: Whole, +rs: List<&2, De.Raw>, m: Sx.Module) -> Bool:
   match m:

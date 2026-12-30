@@ -1,7 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/meta_subst.bend as MS
@@ -36,19 +35,26 @@ def lam(
   pd: TD.TypedD.data(St.Ctx.ds(c), FT.Ctx(cs), q, FT.Bd(FT.Cells.len(cs), W, 0n)), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bK: FT.Below(FT.Cells.len(cs), K0),
   pf: J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y1)
 ) -> J.Holds(c, cs, J.At(Bk.Term.Lam{q, F}, xs), Bk.Term.All{p, D, K0}):
-  FT.rule_lam(St.Ctx.ds(c), so, FT.Ctx(cs), FT.Cells.len(cs), q, p, D, W, Ev.Term.subst(F, xs, 1n), K0, el, r, pd, bF, bK, holds_is(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Ev.Term.inst(Ev.Term.subst(F, xs, 1n), Fr.Term.free(FT.Cells.len(cs))), Y1, Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))), body_is(F, Fr.Term.free(FT.Cells.len(cs)), xs), eY, pf))
+  FT.rule_lam(St.Ctx.ds(c), so, FT.Ctx(cs), FT.Cells.len(cs), q, p, D, W, Ev.Term.subst(F, xs, 1n), K0, el, r, pd, bF, bK,
+    holds_is(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Ev.Term.inst(Ev.Term.subst(F, xs, 1n), Fr.Term.free(FT.Cells.len(cs))),
+      Y1, Ev.Term.inst(K0, Fr.Term.free(FT.Cells.len(cs))), body_is(F, Fr.Term.free(FT.Cells.len(cs)), xs), eY, pf))
 
 def all(
   +c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, bD: FT.Below(FT.Cells.len(cs), Ev.Term.subst(D, xs, 1n)),
   pA: J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(q, Th.Term.T1())), pB: J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Th.Term.T1())
 ) -> J.Holds(c, cs, J.At(Bk.Term.All{q, A, D}, xs), Th.Term.T1()):
-  FT.rule_all(St.Ctx.ds(c), FT.Ctx(cs), FT.Cells.len(cs), q, J.At(A, xs), Ev.Term.subst(D, xs, 1n), (%FT.kindof_bound(q, FT.Cells.len(cs), Th.Term.T1()) : TD.TypedD<St.Ctx.ds(c), FT.Ctx(cs), FT.Bd(FT.Cells.len(cs), J.At(A, xs), 0n), _>; pA), bD, holds_is(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Ev.Term.inst(Ev.Term.subst(D, xs, 1n), Fr.Term.free(FT.Cells.len(cs))), Th.Term.T1(), Th.Term.T1(), body_is(D, Fr.Term.free(FT.Cells.len(cs)), xs), {==}, pB))
+  FT.rule_all(St.Ctx.ds(c), FT.Ctx(cs), FT.Cells.len(cs), q, J.At(A, xs), Ev.Term.subst(D, xs, 1n),
+    (%FT.kindof_bound(q, FT.Cells.len(cs), Th.Term.T1()) : TD.TypedD<St.Ctx.ds(c), FT.Ctx(cs), FT.Bd(FT.Cells.len(cs), J.At(A, xs), 0n), _>; pA), bD,
+    holds_is(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Ev.Term.inst(Ev.Term.subst(D, xs, 1n), Fr.Term.free(FT.Cells.len(cs))),
+      Th.Term.T1(), Th.Term.T1(), body_is(D, Fr.Term.free(FT.Cells.len(cs)), xs), {==}, pB))
 
 def sig(
   +c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +g: Bk.Term, bD: FT.Below(FT.Cells.len(cs), Ev.Term.subst(D, xs, 1n)), bg: FT.Below(FT.Cells.len(cs), g),
   pA: J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(q, Bk.Term.Typ{g})), pB: J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Bk.Term.Typ{g})
 ) -> J.Holds(c, cs, J.At(Bk.Term.Sig{q, A, D}, xs), Bk.Term.Typ{g}):
-  FT.rule_sig(St.Ctx.ds(c), FT.Ctx(cs), FT.Cells.len(cs), q, J.At(A, xs), Ev.Term.subst(D, xs, 1n), g, pA, bD, bg, holds_is(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Ev.Term.inst(Ev.Term.subst(D, xs, 1n), Fr.Term.free(FT.Cells.len(cs))), Bk.Term.Typ{g}, Bk.Term.Typ{g}, body_is(D, Fr.Term.free(FT.Cells.len(cs)), xs), {==}, pB))
+  FT.rule_sig(St.Ctx.ds(c), FT.Ctx(cs), FT.Cells.len(cs), q, J.At(A, xs), Ev.Term.subst(D, xs, 1n), g, pA, bD, bg,
+    holds_is(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Ev.Term.inst(Ev.Term.subst(D, xs, 1n), Fr.Term.free(FT.Cells.len(cs))),
+      Bk.Term.Typ{g}, Bk.Term.Typ{g}, body_is(D, Fr.Term.free(FT.Cells.len(cs)), xs), {==}, pB))
 
 # the value V goes in place of the variable
 def let(
@@ -57,7 +63,8 @@ def let(
   bV: FT.Below(FT.Cells.len(cs), J.At(V, xs)), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bY: FT.Below(FT.Cells.len(cs), Y),
   pf: J.Holds(c, Con{FT.Cell{J.At(V, xs), D}, cs}, J.At(F, Con{J.At(V, xs), xs}), Y)
 ) -> J.Holds(c, cs, J.At(Bk.Term.Let{q, V, F}, xs), Y):
-  FT.rule_let(St.Ctx.ds(c), so, FT.Ctx(cs), FT.Cells.len(cs), q, J.At(V, xs), D, W, Ev.Term.subst(F, xs, 1n), Y, pv, r, pd, bV, bF, bY, holds_is(c, Con{FT.Cell{J.At(V, xs), D}, cs}, J.At(F, Con{J.At(V, xs), xs}), Ev.Term.inst(Ev.Term.subst(F, xs, 1n), J.At(V, xs)), Y, Y, body_is(F, J.At(V, xs), xs), {==}, pf))
+  FT.rule_let(St.Ctx.ds(c), so, FT.Ctx(cs), FT.Cells.len(cs), q, J.At(V, xs), D, W, Ev.Term.subst(F, xs, 1n), Y, pv, r, pd, bV, bF, bY,
+    holds_is(c, Con{FT.Cell{J.At(V, xs), D}, cs}, J.At(F, Con{J.At(V, xs), xs}), Ev.Term.inst(Ev.Term.subst(F, xs, 1n), J.At(V, xs)), Y, Y, body_is(F, J.At(V, xs), xs), {==}, pf))
 
 def app(
   +c: St.Ctx, +cs: FT.Cells(), +q: Bk.Quan, +F: Bk.Term, +X: Bk.Term, +D: Bk.Term, +K0: Bk.Term, pf: J.Holds(c, cs, F, Bk.Term.All{q, D, K0}), px: J.Holds(c, cs, X, D)
@@ -133,7 +140,13 @@ def two_is(+P: Bk.Term, +h: Bk.Term, +x: Bk.Term, +xs: List<&2, Bk.Term>) -> {J.
 def rwt(
   +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R: Bk.Term, +P: Bk.Term, +F: Bk.Term, +a: Bk.Term, +b: Bk.Term, +D: Bk.Term, +Y: Bk.Term,
   pe: J.Holds(c, cs, J.At(R, xs), Bk.Term.Eql{a, b, D}), ba: FT.Below(FT.Cells.len(cs), a), bD: FT.Below(FT.Cells.len(cs), D), bP: FT.Below(FT.Cells.len(cs), Ev.Term.subst(P, xs, 2n)),
-  pP: J.Holds(c, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), Bk.Term.Eql{a, Fr.Term.free(FT.Cells.len(cs)), D}}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}}, J.At(P, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), Th.Term.T1()),
+  pP: J.Holds(c, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), Bk.Term.Eql{a, Fr.Term.free(FT.Cells.len(cs)), D}}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}},
+    J.At(P, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), Th.Term.T1()),
   pt: TD.FitsD<St.Ctx.ds(c), J.At(P, Con{J.At(R, xs), Con{b, xs}}), Y>, pf: J.Holds(c, cs, J.At(F, xs), J.At(P, Con{Bk.Term.Rfl{}, Con{a, xs}}))
 ) -> J.Holds(c, cs, J.At(Bk.Term.Rwt{R, P, F}, xs), Y):
-  FT.rule_rwt(St.Ctx.ds(c), so, FT.Ctx(cs), FT.Cells.len(cs), J.At(R, xs), Ev.Term.subst(P, xs, 2n), J.At(F, xs), a, b, D, Y, pe, ba, bD, bP, holds_is(c, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), Bk.Term.Eql{a, Fr.Term.free(FT.Cells.len(cs)), D}}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}}, J.At(P, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), FT.At2(Ev.Term.subst(P, xs, 2n), Fr.Term.free(1n+FT.Cells.len(cs)), Fr.Term.free(FT.Cells.len(cs))), Th.Term.T1(), Th.Term.T1(), two_is(P, Fr.Term.free(1n+FT.Cells.len(cs)), Fr.Term.free(FT.Cells.len(cs)), xs), {==}, pP), (%two_is(P, J.At(R, xs), b, xs) : TD.FitsD<St.Ctx.ds(c), _, Y>; pt), holds_is(c, cs, J.At(F, xs), J.At(F, xs), J.At(P, Con{Bk.Term.Rfl{}, Con{a, xs}}), FT.At2(Ev.Term.subst(P, xs, 2n), Bk.Term.Rfl{}, a), {==}, two_is(P, Bk.Term.Rfl{}, a, xs), pf))
+  FT.rule_rwt(St.Ctx.ds(c), so, FT.Ctx(cs), FT.Cells.len(cs), J.At(R, xs), Ev.Term.subst(P, xs, 2n), J.At(F, xs), a, b, D, Y, pe, ba, bD, bP,
+    holds_is(c, Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), Bk.Term.Eql{a, Fr.Term.free(FT.Cells.len(cs)), D}}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}},
+      J.At(P, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}), FT.At2(Ev.Term.subst(P, xs, 2n), Fr.Term.free(1n+FT.Cells.len(cs)), Fr.Term.free(FT.Cells.len(cs))),
+      Th.Term.T1(), Th.Term.T1(), two_is(P, Fr.Term.free(1n+FT.Cells.len(cs)), Fr.Term.free(FT.Cells.len(cs)), xs), {==}, pP),
+    (%two_is(P, J.At(R, xs), b, xs) : TD.FitsD<St.Ctx.ds(c), _, Y>; pt),
+    holds_is(c, cs, J.At(F, xs), J.At(F, xs), J.At(P, Con{Bk.Term.Rfl{}, Con{a, xs}}), FT.At2(Ev.Term.subst(P, xs, 2n), Bk.Term.Rfl{}, a), {==}, two_is(P, Bk.Term.Rfl{}, a, xs), pf))

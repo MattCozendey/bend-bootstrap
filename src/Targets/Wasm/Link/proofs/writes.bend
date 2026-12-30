@@ -80,7 +80,7 @@ def get.other(ms: Sa.Wds(), i: Nat, j: Nat, +w: Nt.Wd, ne: {Nat.is_eq(i, j) == F
       get.other(rest, k, q, w, ne)
 
 # after a write of another word, whatever the bytes of the first memory are
-def within.set(+m: Sa.Wds(), +i: Nat, +w: Nt.Wd, +pages: Nat, +max: Nat, +mem: Ms.Two, +b: Mm.Wasm.Bytes, +n: Nu.Nums, g: A.Has(pages, i), ne: {Nat.is_eq(i, Nt.Flat.at()) == False{} : Bool}, h: Sa.Within(m, pages, max, mem, n)) ->
+def within.set(+m: Sa.Wds(), +i: Nat, +w: Nt.Wd, +pages: Nat, +max: Nat, +mem: Ms.Two, +b: Mm.Wasm.Bytes(), +n: Nu.Nums, g: A.Has(pages, i), ne: {Nat.is_eq(i, Nt.Flat.at()) == False{} : Bool}, h: Sa.Within(m, pages, max, mem, n)) ->
   Sa.Within(Nt.Wds.set(m, i, w), pages, max, Ms.Two.with(mem, b), n):
   (a, r) = h
   (c, d) = r
@@ -121,20 +121,20 @@ def bytes.snoc(bs: Re.Bs(), +j: Nat, +i: Nat, +v: Word(64n), +b: Word(8n), +e: {
 # -----------------
 
 # the word j, with the byte b
-def New(b0: Bool, b1: Bool, b2: Bool, j: Nat, +mem: Mm.Wasm.Bytes, b: Word(8n)) -> Word(64n):
+def New(b0: Bool, b1: Bool, b2: Bool, j: Nat, +mem: Mm.Wasm.Bytes(), b: Word(8n)) -> Word(64n):
   Mw.nth.put(Mw.place(b0, b1, b2), 8n, A.Mem.word(j, mem), b)
 
 # it does not change another word
-def byte.other(+b0: Bool, +b1: Bool, +b2: Bool, +k: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +b: Word(8n), +few: A.Few(p), +hk: A.Has(p, k), +hj: A.Has(p, j), h: {Nat.is_eq(k, j) == False{} : Bool}) ->
+def byte.other(+b0: Bool, +b1: Bool, +b2: Bool, +k: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +b: Word(8n), +few: A.Few(p), +hk: A.Has(p, k), +hj: A.Has(p, j), h: {Nat.is_eq(k, j) == False{} : Bool}) ->
   {A.Mem.word(j, A.Mem.byte.set(b0, b1, b2, k, mem, b)) == A.Mem.word(j, mem) : Word(64n)}:
   A.word.byte.other(b0, b1, b2, j, k, mem, b, A.index.fits(j, p, hj, few), A.index.fits(k, p, hk, few), h)
 
-def byte.new(-n: Nu.Nums, +w: Nt.Wd, +k: Nat, +mem: Mm.Wasm.Bytes, +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, h: Re.Is(n, w, H.hi(New(b0, b1, b2, k, mem, b)), H.lo(New(b0, b1, b2, k, mem, b)))) ->
+def byte.new(-n: Nu.Nums, +w: Nt.Wd, +k: Nat, +mem: Mm.Wasm.Bytes(), +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, h: Re.Is(n, w, H.hi(New(b0, b1, b2, k, mem, b)), H.lo(New(b0, b1, b2, k, mem, b)))) ->
   Re.Is(n, w, H.hi(A.Mem.word(k, A.Mem.byte.set(b0, b1, b2, k, mem, b))), H.lo(A.Mem.word(k, A.Mem.byte.set(b0, b1, b2, k, mem, b)))):
   Sa.is.move(n, w, New(b0, b1, b2, k, mem, b), A.Mem.word(k, A.Mem.byte.set(b0, b1, b2, k, mem, b)), A.word.byte(b0, b1, b2, k, mem, b), h)
 
 # words after the word k
-def byte.after(ms: Sa.Wds(), +j: Nat, +k: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, k), +l: {Nat.is_lt(k, j) == True{} : Bool}, +i: Sa.InMem(ms, j, p), h: Sa.Mems(ms, j, mem, n)) -> Sa.Mems(ms, j, A.Mem.byte.set(b0, b1, b2, k, mem, b), n):
+def byte.after(ms: Sa.Wds(), +j: Nat, +k: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, k), +l: {Nat.is_lt(k, j) == True{} : Bool}, +i: Sa.InMem(ms, j, p), h: Sa.Mems(ms, j, mem, n)) -> Sa.Mems(ms, j, A.Mem.byte.set(b0, b1, b2, k, mem, b), n):
   match ms:
     case Nil{}:
       Unit{}
@@ -144,7 +144,7 @@ def byte.after(ms: Sa.Wds(), +j: Nat, +k: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +b:
         byte.after(rest, 1n+j, k, p, mem, b, b0, b1, b2, n, few, hk, K.lt.succ(k, j, l), Sa.in.rest(w, rest, j, p, i), d))
 
 # the word i of ms changes, and it is there after that
-def mems.byte(ms: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w: Nt.Wd, +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, Nat.add(i, j)), +q: Sa.InMem(ms, j, p), h: Sa.Mems(ms, j, mem, n), hw: Re.Is(n, w, H.hi(New(b0, b1, b2, Nat.add(i, j), mem, b)), H.lo(New(b0, b1, b2, Nat.add(i, j), mem, b)))) ->
+def mems.byte(ms: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.Wd, +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, -n: Nu.Nums, +few: A.Few(p), +hk: A.Has(p, Nat.add(i, j)), +q: Sa.InMem(ms, j, p), h: Sa.Mems(ms, j, mem, n), hw: Re.Is(n, w, H.hi(New(b0, b1, b2, Nat.add(i, j), mem, b)), H.lo(New(b0, b1, b2, Nat.add(i, j), mem, b)))) ->
   Sa.Mems(Nt.Wds.set(ms, i, w), j, A.Mem.byte.set(b0, b1, b2, Nat.add(i, j), mem, b), n):
   match ms i:
     case Nil{} 0n:

@@ -8,8 +8,10 @@ import ../../../Shared/proofs/num.bend as N
 import ../../Native/proofs/limits.bend as L
 import ../../../Shared/proofs/divide.bend as Dv
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../../Flow/proofs/view.bend as Vf
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
@@ -99,368 +101,181 @@ def flo.good(two: Bool, +o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(
     case False{} None{} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
 
+def good.u32.some(+u: U32, +z: Nt.Number, e: {Some{Nt.Number.u32{u}} == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  %K.some.inj(Nt.Number, Nt.Number.u32{u}, z, e) : Ss.T(Number.good(_))
+  {==}
+
+def good.nat.bin(x: Nt.Number, y: Nt.Number, +z: Nt.Number, -f: Nt.Number -> Nt.Number -> Maybe<&2, Nt.Number>,
+  +good: Ss.T(Number.good(x)),
+  h: @+a: Nat -> @+b: Nat -> Ss.T(Nt.Nat.fits(a)) -> {f(Nt.Number.nat{a}, Nt.Number.nat{b}) == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+  hu1: @+a: U32 -> {f(Nt.Number.u32{a}, y) == None{} : Maybe<&2, Nt.Number>},
+  hw1: @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.word{n, w}, y) == None{} : Maybe<&2, Nt.Number>},
+  hu2: @+a: Nat -> @+b: U32 -> {f(Nt.Number.nat{a}, Nt.Number.u32{b}) == None{} : Maybe<&2, Nt.Number>},
+  hw2: @+a: Nat -> @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.nat{a}, Nt.Number.word{n, w}) == None{} : Maybe<&2, Nt.Number>},
+  e: {f(x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x y good e:
+    case Nt.Number.nat{+a} Nt.Number.nat{+b} g0 e0: h(a, b, g0, e0)
+    case Nt.Number.u32{+a} _ _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hu1(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.word{+n, +w} _ _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw1(n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.nat{+a} Nt.Number.u32{+b} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hu2(a, b) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.nat{+a} Nt.Number.word{+n, +w} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw2(a, n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+
+def good.u32.bin(x: Nt.Number, y: Nt.Number, +z: Nt.Number, -f: Nt.Number -> Nt.Number -> Maybe<&2, Nt.Number>,
+  h: @+a: U32 -> @+b: U32 -> {f(Nt.Number.u32{a}, Nt.Number.u32{b}) == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+  hn1: @+a: Nat -> {f(Nt.Number.nat{a}, y) == None{} : Maybe<&2, Nt.Number>},
+  hw1: @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.word{n, w}, y) == None{} : Maybe<&2, Nt.Number>},
+  hn2: @+a: U32 -> @+b: Nat -> {f(Nt.Number.u32{a}, Nt.Number.nat{b}) == None{} : Maybe<&2, Nt.Number>},
+  hw2: @+a: U32 -> @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.u32{a}, Nt.Number.word{n, w}) == None{} : Maybe<&2, Nt.Number>},
+  e: {f(x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x y e:
+    case Nt.Number.u32{+a} Nt.Number.u32{+b} e0: h(a, b, e0)
+    case Nt.Number.nat{+a} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hn1(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.word{+n, +w} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw1(n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.u32{+a} Nt.Number.nat{+b} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hn2(a, b) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.u32{+a} Nt.Number.word{+n, +w} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw2(a, n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+
+def good.u32.sh(x: Nt.Number, y: Nt.Number, +z: Nt.Number, -f: Nt.Number -> Nt.Number -> Maybe<&2, Nt.Number>,
+  h: @+a: U32 -> @+b: Nat -> {f(Nt.Number.u32{a}, Nt.Number.nat{b}) == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+  hn1: @+a: Nat -> {f(Nt.Number.nat{a}, y) == None{} : Maybe<&2, Nt.Number>},
+  hw1: @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.word{n, w}, y) == None{} : Maybe<&2, Nt.Number>},
+  hu2: @+a: U32 -> @+b: U32 -> {f(Nt.Number.u32{a}, Nt.Number.u32{b}) == None{} : Maybe<&2, Nt.Number>},
+  hw2: @+a: U32 -> @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.u32{a}, Nt.Number.word{n, w}) == None{} : Maybe<&2, Nt.Number>},
+  e: {f(x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x y e:
+    case Nt.Number.u32{+a} Nt.Number.nat{+b} e0: h(a, b, e0)
+    case Nt.Number.nat{+a} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hn1(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.word{+n, +w} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw1(n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.u32{+a} Nt.Number.u32{+b} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hu2(a, b) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.u32{+a} Nt.Number.word{+n, +w} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw2(a, n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+
+def good.u32.un(x: Nt.Number, +z: Nt.Number, -f: Nt.Number -> Maybe<&2, Nt.Number>,
+  h: @+a: U32 -> {f(Nt.Number.u32{a}) == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+  hn: @+a: Nat -> {f(Nt.Number.nat{a}) == None{} : Maybe<&2, Nt.Number>},
+  hw: @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.word{n, w}) == None{} : Maybe<&2, Nt.Number>},
+  e: {f(x) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x e:
+    case Nt.Number.u32{+a} e0: h(a, e0)
+    case Nt.Number.nat{+a} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hn(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.word{+n, +w} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hw(n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+
+def good.u32.fit(a: U32, +m: Nat, +z: Nt.Number, e: {Nt.Prim.run(Nt.Prim.u32_fit{m}, Nt.Number.u32{a}, Nt.Number.u32{a}) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match a e:
+    case U32{+w} e0: fit.good(Nat.is_le(m, 32n), m, w, z, {==}, e0)
+
+def good.u32.word(a: U32, +z: Nt.Number, e: {Nt.Prim.run(Nt.Prim.u32_word{}, Nt.Number.u32{a}, Nt.Number.u32{a}) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match a e:
+    case U32{+w} e0: (%K.some.inj(Nt.Number, Nt.Number.word{32n, w}, z, e0) : Ss.T(Number.good(_)); {==})
+
+def good.word.un(x: Nt.Number, +z: Nt.Number, -f: Nt.Number -> Maybe<&2, Nt.Number>, +good: Ss.T(Number.good(x)),
+  h: @+n: Nat -> @+w: Word(n) -> Ss.T(Nat.is_le(n, 32n)) -> {f(Nt.Number.word{n, w}) == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+  hn: @+a: Nat -> {f(Nt.Number.nat{a}) == None{} : Maybe<&2, Nt.Number>},
+  hu: @+a: U32 -> {f(Nt.Number.u32{a}) == None{} : Maybe<&2, Nt.Number>},
+  e: {f(x) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x good e:
+    case Nt.Number.word{+n, +w} g0 e0: h(n, w, g0, e0)
+    case Nt.Number.nat{+a} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hn(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.u32{+a} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, (%hu(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+
+def good.word.tail(n: Nat, w: Word(n), +m: Nat, +z: Nt.Number, g0: Ss.T(Nat.is_le(n, 32n)), e: {Nt.Prim.run(Nt.Prim.word_tail{m}, Nt.Number.word{n, w}, Nt.Number.nat{0n}) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match n w g0 e:
+    case 0n _ _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e0)
+    case 1n+(+n1) WCon{_, +w1} g1 e0: if.good(Nat.is_eq(m, n1), Nt.Number.word{n1, w1}, z, Sg.le.pred(n1, 32n, g1), e0)
+
+def good.nat.pred(x: Nt.Number, +y: Nt.Number, +z: Nt.Number, good: Ss.T(Number.good(x)), e: {Nt.Prim.run(Nt.Prim.nat_pred{}, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x good e:
+    case Nt.Number.nat{0n} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e0)
+    case Nt.Number.nat{1n+(+a1)} g0 e0: (%K.some.inj(Nt.Number, Nt.Number.nat{a1}, z, e0) : Ss.T(Number.good(_)); L.fits.le(a1, 1n+a1, Sg.le.one(a1), g0))
+    case Nt.Number.u32{_} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e0)
+    case Nt.Number.word{_, _} _ e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e0)
+
+def good.from.nat(x: Nt.Number, +y: Nt.Number, +z: Nt.Number, e: {Nt.Prim.run(Nt.Prim.u32_from_nat{}, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match x e:
+    case Nt.Number.nat{+a1} e0: good.u32.some(U32.from_nat(a1), z, e0)
+    case Nt.Number.u32{_} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e0)
+    case Nt.Number.word{_, _} e0: K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e0)
+
 # an operation that does not grow gives such a number for such a number
 def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.Prim.grows(p) == False{} : Bool}, +good: Ss.T(Number.good(x)), e: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
-  match p x y:
-    case Nt.Prim.f32{+o} +x0 +y0:
-      flo.good(F32.Flo.is_two(o), o, Nt.Number.float(x0), Nt.Number.float(y0), z, e)
-    case Nt.Prim.nat_add{} _ _:
-      K.ft(Ss.T(Number.good(z)), small)
-    case Nt.Prim.nat_sub{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.nat{Nat.sub(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      L.fits.le(Nat.sub(a1, a2), a1, sub.le(a1, a2), good)
-    case Nt.Prim.nat_div{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.nat{Nat.div(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      L.fits.le(Nat.div(a1, a2), a1, Dv.div.le(a1, a2), good)
-    case Nt.Prim.nat_mod{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.nat{Nat.mod(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      L.fits.le(Nat.mod(a1, a2), a1, Dv.mod.le(a1, a2), good)
-    case Nt.Prim.nat_sub{} Nt.Number.nat{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_div{} Nt.Number.nat{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_mod{} Nt.Number.nat{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_sub{} Nt.Number.nat{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_div{} Nt.Number.nat{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_mod{} Nt.Number.nat{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_sub{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_div{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_mod{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_sub{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_div{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_mod{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_mul{} _ _:
-      K.ft(Ss.T(Number.good(z)), small)
-    case Nt.Prim.nat_double{} _ _:
-      K.ft(Ss.T(Number.good(z)), small)
-    case Nt.Prim.nat_pred{} Nt.Number.nat{0n} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_pred{} Nt.Number.nat{1n+(+a1)} _:
-      %K.some.inj(Nt.Number, Nt.Number.nat{a1}, z, e) : Ss.T(Number.good(_))
-      L.fits.le(a1, 1n+a1, Sg.le.one(a1), good)
-    case Nt.Prim.nat_pred{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.nat_pred{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_add{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_add{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_add{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.add(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_add{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_add{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_sub{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_sub{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_sub{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.sub(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_sub{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_sub{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mul{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_div{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mod{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mul{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_div{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mod{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mul{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.mul(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_div{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.div(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_mod{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.mod(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_mul{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_div{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mod{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mul{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_div{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_mod{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_and{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_and{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_and{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.and(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_and{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_and{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_or{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_or{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_or{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.or(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_or{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_or{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_xor{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_xor{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_xor{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.xor(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_xor{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_xor{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_not{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_not{} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.not(a1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_not{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_inc{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_inc{} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.inc(a1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_inc{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shl{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shl{} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.shl(a1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_shl{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shr{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shr{} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.shr(a1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_shr{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shln{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shln{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.shln(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_shln{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shln{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shln{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shrn{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shrn{} Nt.Number.u32{+a1} Nt.Number.nat{+a2}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.shrn(a1, a2)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_shrn{} Nt.Number.u32{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shrn{} Nt.Number.u32{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_shrn{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_to_nat{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_count{+c0} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_to_nat{} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.nat{U32.to_nat(a1)}, z, e) : Ss.T(Number.good(_))
-      fits.u32(a1)
-    case Nt.Prim.u32_count{+c0} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.nat{Nt.Count.get(c0, a1)}, z, e) : Ss.T(Number.good(_))
-      L.count.fits(c0, a1)
-    case Nt.Prim.u32_to_nat{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_count{+c0} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_from_nat{} Nt.Number.nat{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.u32{U32.from_nat(a1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_from_nat{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_from_nat{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_fit{_} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_fit{+m1} Nt.Number.u32{U32{+w1}} _:
-      fit.good(Nat.is_le(m1, 32n), m1, w1, z, {==}, e)
-    case Nt.Prim.u32_fit{_} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_u32{_} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_u32{_} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_u32{+m1} Nt.Number.word{+n1, +w1} _:
-      if.good(Nat.is_eq(m1, n1), Nt.Number.u32{U32{Sd.Word.resize(n1, 32n, w1)}}, z, {==}, e)
-    case Nt.Prim.word_nat{+m1} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_nat{+m1} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_nat{+m1} Nt.Number.word{+n1, +w1} _:
-      if.good(Nat.is_eq(m1, n1), Nt.Number.nat{Word.to_nat(n1, w1)}, z, fits.word(n1, w1, good), e)
-    case Nt.Prim.u32_word{} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_word{} Nt.Number.u32{U32{+w1}} _:
-      %K.some.inj(Nt.Number, Nt.Number.word{32n, w1}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_word{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_tail{+m1} Nt.Number.nat{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_tail{+m1} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_tail{+m1} Nt.Number.word{0n, _} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.word_tail{+m1} Nt.Number.word{1n+(+n1), WCon{_, +w1}} _:
-      if.good(Nat.is_eq(m1, n1), Nt.Number.word{n1, w1}, z, Sg.le.pred(n1, 32n, good), e)
+  match p:
+    case Nt.Prim.f32{+o}: flo.good(F32.Flo.is_two(o), o, Nt.Number.float(x), Nt.Number.float(y), z, e)
+    case Nt.Prim.nat_add{}: K.ft(Ss.T(Number.good(z)), small)
+    case Nt.Prim.nat_mul{}: K.ft(Ss.T(Number.good(z)), small)
+    case Nt.Prim.nat_double{}: K.ft(Ss.T(Number.good(z)), small)
+    case Nt.Prim.nat_sub{}: good.nat.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.nat_sub{}, x0, y0), good, +a => +b => g0 => e0 => (%K.some.inj(Nt.Number, Nt.Number.nat{Nat.sub(a, b)}, z, e0) : Ss.T(Number.good(_)); L.fits.le(Nat.sub(a, b), a, sub.le(a, b), g0)), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.nat_div{}: good.nat.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.nat_div{}, x0, y0), good, +a => +b => g0 => e0 => (%K.some.inj(Nt.Number, Nt.Number.nat{Nat.div(a, b)}, z, e0) : Ss.T(Number.good(_)); L.fits.le(Nat.div(a, b), a, Dv.div.le(a, b), g0)), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.nat_mod{}: good.nat.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.nat_mod{}, x0, y0), good, +a => +b => g0 => e0 => (%K.some.inj(Nt.Number, Nt.Number.nat{Nat.mod(a, b)}, z, e0) : Ss.T(Number.good(_)); L.fits.le(Nat.mod(a, b), a, Dv.mod.le(a, b), g0)), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.nat_pred{}: good.nat.pred(x, y, z, good, e)
+    case Nt.Prim.u32_add{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_add{}, x0, y0), +a => +b => e0 => good.u32.some(U32.add(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_sub{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_sub{}, x0, y0), +a => +b => e0 => good.u32.some(U32.sub(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_mul{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_mul{}, x0, y0), +a => +b => e0 => good.u32.some(U32.mul(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_div{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_div{}, x0, y0), +a => +b => e0 => good.u32.some(U32.div(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_mod{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_mod{}, x0, y0), +a => +b => e0 => good.u32.some(U32.mod(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_and{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_and{}, x0, y0), +a => +b => e0 => good.u32.some(U32.and(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_or{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_or{}, x0, y0), +a => +b => e0 => good.u32.some(U32.or(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_xor{}: good.u32.bin(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_xor{}, x0, y0), +a => +b => e0 => good.u32.some(U32.xor(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_not{}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_not{}, x0, y), +a => e0 => good.u32.some(U32.not(a), z, e0), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.u32_inc{}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_inc{}, x0, y), +a => e0 => good.u32.some(U32.inc(a), z, e0), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.u32_shl{}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_shl{}, x0, y), +a => e0 => good.u32.some(U32.shl(a), z, e0), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.u32_shr{}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_shr{}, x0, y), +a => e0 => good.u32.some(U32.shr(a), z, e0), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.u32_shln{}: good.u32.sh(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_shln{}, x0, y0), +a => +b => e0 => good.u32.some(U32.shln(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_shrn{}: good.u32.sh(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.u32_shrn{}, x0, y0), +a => +b => e0 => good.u32.some(U32.shrn(a, b), z, e0), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e)
+    case Nt.Prim.u32_to_nat{}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_to_nat{}, x0, y), +a => e0 => (%K.some.inj(Nt.Number, Nt.Number.nat{U32.to_nat(a)}, z, e0) : Ss.T(Number.good(_)); fits.u32(a)), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.u32_count{+c0}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_count{c0}, x0, y), +a => e0 => (%K.some.inj(Nt.Number, Nt.Number.nat{Nt.Count.get(c0, a)}, z, e0) : Ss.T(Number.good(_)); L.count.fits(c0, a)), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.u32_from_nat{}: good.from.nat(x, y, z, e)
+    case Nt.Prim.u32_fit{+m1}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_fit{m1}, x0, y), +a => e0 => good.u32.fit(a, m1, z, Su.one.prim(Nt.Prim.u32_fit{m1}, Nt.Number.u32{a}, y, Nt.Number.u32{a}, z, {==}, e0)), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.word_u32{+m1}: good.word.un(x, z, x0 => Nt.Prim.run(Nt.Prim.word_u32{m1}, x0, y), good, +n1 => +w1 => _ => e0 => if.good(Nat.is_eq(m1, n1), Nt.Number.u32{U32{Sd.Word.resize(n1, 32n, w1)}}, z, {==}, e0), +_ => {==}, +_ => {==}, e)
+    case Nt.Prim.word_nat{+m1}: good.word.un(x, z, x0 => Nt.Prim.run(Nt.Prim.word_nat{m1}, x0, y), good, +n1 => +w1 => g0 => e0 => if.good(Nat.is_eq(m1, n1), Nt.Number.nat{Word.to_nat(n1, w1)}, z, fits.word(n1, w1, g0), e0), +_ => {==}, +_ => {==}, e)
+    case Nt.Prim.u32_word{}: good.u32.un(x, z, x0 => Nt.Prim.run(Nt.Prim.u32_word{}, x0, y), +a => e0 => good.u32.word(a, z, Su.one.prim(Nt.Prim.u32_word{}, Nt.Number.u32{a}, y, Nt.Number.u32{a}, z, {==}, e0)), +_ => {==}, +_ => +_ => {==}, e)
+    case Nt.Prim.word_tail{+m1}: good.word.un(x, z, x0 => Nt.Prim.run(Nt.Prim.word_tail{m1}, x0, y), good, +n1 => +w1 => g0 => e0 => good.word.tail(n1, w1, m1, z, g0, Su.one.prim(Nt.Prim.word_tail{m1}, Nt.Number.word{n1, w1}, y, Nt.Number.nat{0n}, z, {==}, e0)), +_ => {==}, +_ => {==}, e)
+
+def nat.bin.ex(x: Nt.Number, y: Nt.Number, +z: Nt.Number, -f: Nt.Number -> Nt.Number -> Maybe<&2, Nt.Number>,
+  h: @+a: Nat -> @+b: Nat -> {f(Nt.Number.nat{a}, Nt.Number.nat{b}) == Some{z} : Maybe<&2, Nt.Number>} -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}),
+  hu1: @+a: U32 -> {f(Nt.Number.u32{a}, y) == None{} : Maybe<&2, Nt.Number>},
+  hw1: @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.word{n, w}, y) == None{} : Maybe<&2, Nt.Number>},
+  hu2: @+a: Nat -> @+b: U32 -> {f(Nt.Number.nat{a}, Nt.Number.u32{b}) == None{} : Maybe<&2, Nt.Number>},
+  hw2: @+a: Nat -> @+n: Nat -> @+w: Word(n) -> {f(Nt.Number.nat{a}, Nt.Number.word{n, w}) == None{} : Maybe<&2, Nt.Number>},
+  e: {f(x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}):
+  match x y e:
+    case Nt.Number.nat{+a} Nt.Number.nat{+b} e0: h(a, b, e0)
+    case Nt.Number.u32{+a} _ e0: K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, (%hu1(a) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.word{+n, +w} _ e0: K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, (%hw1(n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.nat{+a} Nt.Number.u32{+b} e0: K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, (%hu2(a, b) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+    case Nt.Number.nat{+a} Nt.Number.word{+n, +w} e0: K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, (%hw2(a, n, w) : {_ == Some{z} : Maybe<&2, Nt.Number>}; e0))
+
+def nat.double.ex(x: Nt.Number, +y: Nt.Number, +z: Nt.Number, e: {Nt.Prim.run(Nt.Prim.nat_double{}, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}):
+  match x e:
+    case Nt.Number.nat{+a} e0: (Nat.double(a), Equal.sym(Nt.Number, Nt.Number.nat{Nat.double(a)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.double(a)}, z, e0)))
+    case Nt.Number.u32{_} e0: K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e0)
+    case Nt.Number.word{_, _} e0: K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e0)
+
+def prim.peel(+idx: Nat, p: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
+  +h: {pr(p) == True{} : Bool},
+  e: {Nv.prim.mask_f(idx, Bool, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) == Nv.prim.def_f(Bool, Nv.prim.mask_f(idx, Bool, pr, _ => False{})) : Nt.Prim -> Bool},
+  hit: Nv.Prim.HitF(idx, Bool, pr, u => b => @+hb: {b == True{} : Bool} -> G(u)),
+  rest: @+u: Nt.Prim -> @+hb: {Nv.prim.mask_f(idx, Bool, pr, _ => False{})(u) == True{} : Bool} -> G(u)) -> G(p):
+  Nv.prim.at.f(idx, Bool, p, pr, Nv.prim.mask_f(idx, Bool, pr, _ => False{}),
+    u => b => @+hb: {b == True{} : Bool} -> G(u), rest, e, hit)(h)
 
 # one that grows gives a Nat
-def prim.nat(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, large: Ss.T(Sl.Prim.grows(p)), e: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}):
-  match p x y:
-    case Nt.Prim.f32{_} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.nat_add{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
-      (Nat.add(a1, a2), Equal.sym(Nt.Number, Nt.Number.nat{Nat.add(a1, a2)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.add(a1, a2)}, z, e)))
-    case Nt.Prim.nat_add{} Nt.Number.nat{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_add{} Nt.Number.nat{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_add{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_add{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_sub{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.nat_div{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.nat_mod{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.nat_mul{} Nt.Number.nat{+a1} Nt.Number.nat{+a2}:
-      (Nat.mul(a1, a2), Equal.sym(Nt.Number, Nt.Number.nat{Nat.mul(a1, a2)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.mul(a1, a2)}, z, e)))
-    case Nt.Prim.nat_mul{} Nt.Number.nat{+a1} Nt.Number.u32{+a2}:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_mul{} Nt.Number.nat{+a1} Nt.Number.word{+n2, +w2}:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_mul{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_mul{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_double{} Nt.Number.nat{+a1} _:
-      (Nat.double(a1), Equal.sym(Nt.Number, Nt.Number.nat{Nat.double(a1)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.double(a1)}, z, e)))
-    case Nt.Prim.nat_double{} Nt.Number.u32{+a1} _:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_double{} Nt.Number.word{+n1, +w1} _:
-      K.none.some(Nt.Number, Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), z, e)
-    case Nt.Prim.nat_pred{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_add{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_sub{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_mul{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_div{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_mod{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_and{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_or{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_xor{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_not{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_inc{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_shl{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_shr{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_shln{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_shrn{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_to_nat{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_count{+c0} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_from_nat{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_fit{_} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.word_u32{_} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.word_nat{_} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_word{} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.word_tail{_} _ _:
-      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
+def prim.nat(p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, +z: Nt.Number, large: Ss.T(Sl.Prim.grows(p)), e: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}):
+  prim.peel(0n, p, u => Sl.Prim.grows(u), u => {Nt.Prim.run(u, x, y) == Some{z} : Maybe<&2, Nt.Number>} -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large, {==},
+    +_ => e0 => nat.bin.ex(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.nat_add{}, x0, y0), +a => +b => e1 => (Nat.add(a, b), Equal.sym(Nt.Number, Nt.Number.nat{Nat.add(a, b)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.add(a, b)}, z, e1))), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e0),
+    +u1 => +h1 => prim.peel(2n, u1, Nv.prim.mask_f(0n, Bool, u => Sl.Prim.grows(u), _ => False{}), u => {Nt.Prim.run(u, x, y) == Some{z} : Maybe<&2, Nt.Number>} -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), h1, {==},
+      +_ => e0 => nat.bin.ex(x, y, z, x0 => y0 => Nt.Prim.run(Nt.Prim.nat_mul{}, x0, y0), +a => +b => e1 => (Nat.mul(a, b), Equal.sym(Nt.Number, Nt.Number.nat{Nat.mul(a, b)}, z, K.some.inj(Nt.Number, Nt.Number.nat{Nat.mul(a, b)}, z, e1))), +_ => {==}, +_ => +_ => {==}, +_ => +_ => {==}, +_ => +_ => +_ => {==}, e0),
+      +u2 => +h2 => Nv.prim.at(3n, u2, Nv.prim.mask_f(2n, Bool, Nv.prim.mask_f(0n, Bool, u => Sl.Prim.grows(u), _ => False{}), _ => False{}), u => {Nt.Prim.run(u, x, y) == Some{z} : Maybe<&2, Nt.Number>} -> Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), h2, {==},
+        +_ => e0 => nat.double.ex(x, y, z, e0))))(e)
 
 # the number of a value
 def number.good(v: Fl.Val, +z: Nt.Number, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), e: {Fl.Val.number(v) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
-  match v:
-    case Fl.Val.lab{+k1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.rfl{}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.opq{}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.nat{+n1}:
-      %K.some.inj(Nt.Number, Nt.Number.nat{n1}, z, e) : Ss.T(Number.good(_))
-      good
-    case Fl.Val.u32{+u1}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{u1}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Fl.Val.word{+n1, +w1}:
-      %K.some.inj(Nt.Number, Nt.Number.word{n1, w1}, z, e) : Ss.T(Number.good(_))
-      good
-    case Fl.Val.odd{+k1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.nil{}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Fl.Val.con{+a1, +b1}:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+  Vf.val.at.f(6n, Maybe<&2, Nt.Number>, v, u => Fl.Val.number(u), Vf.val.mask_f(6n, Maybe<&2, Nt.Number>, u => Fl.Val.number(u), _ => None{}),
+    u => m => Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> {m == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+    +u => g0 => e1 => Vf.val.at.f2(5n, 7n, Maybe<&2, Nt.Number>, u, Vf.val.mask_f(6n, Maybe<&2, Nt.Number>, x => Fl.Val.number(x), _ => None{}), _ => None{},
+      x => m => Ss.T(Re.Val.is_good(x, Re.Place.value{})) -> {m == Some{z} : Maybe<&2, Nt.Number>} -> Ss.T(Number.good(z)),
+      +_ => _ => en => K.none.some(Nt.Number, Ss.T(Number.good(z)), z, en), {==},
+      +n1 => g1 => e0 => (%K.some.inj(Nt.Number, Nt.Number.nat{n1}, z, e0) : Ss.T(Number.good(_)); g1),
+      +n1 => +w1 => g1 => e0 => (%K.some.inj(Nt.Number, Nt.Number.word{n1, w1}, z, e0) : Ss.T(Number.good(_)); g1))(g0, e1),
+    {==},
+    +u1 => _ => e0 => (%K.some.inj(Nt.Number, Nt.Number.u32{u1}, z, e0) : Ss.T(Number.good(_)); {==}))(good, e)
 
 def number.flat(z: Nt.Number, h: Ss.T(Number.good(z))) -> Ss.T(Fl.Val.is_flat(Fl.Number.val(z))):
   match z:

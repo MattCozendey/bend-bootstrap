@@ -1,23 +1,15 @@
 import Base
-import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
-import ../live.bend as Lv
-import ../claims.bend as Cl
-import ../swaps.bend as Sw
 import ./meta_subst.bend as MS
-import ./run_live_alive.bend as A
-import ./run_live_subst.bend as Sb
-import ./run_ends_size.bend as Z
 import ./typed_data.bend as TD
 import ./typed_open.bend as TO
 import ./meta_fits.bend as MF
 import ./meta_par.bend as MP
 import ./par.bend as P
 import ./subst.bend as MS_S
-import ./run_type_conv.bend as RC
 import ./run_type_fits.bend as RF
 import ./run_type_gen.bend as RG
 import ./run_type.bend as RT
@@ -214,10 +206,15 @@ def un3(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -T: Bk.Term, -R: Bk.Term, 
   (%Equal.sym(Bk.Term, R, mk(Ev.Term.subst(y0, Con{b, Nil{}}, k0), Ev.Term.subst(y1, Con{b, Nil{}}, k1), Ev.Term.subst(y2, Con{b, Nil{}}, k2)), g2) : TD.TypedD<ds, G, _, T>; f(y0, y1, y2, e0, e1, e2))
 
 def at_ann(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +x: Bk.Term, +T: Bk.Term, kT: Keeps(ds, G, Th.Term.T1(), a, b, k, T), kx: Keeps(ds, G, T, a, b, k, x), h: Form(Bk.Term.Ann{x, T}, R, a, b, k)) -> TD.TypedD<ds, G, R, T>:
-  un2(ds, G, T, R, x, T, a, b, k, k, u => v => Bk.Term.Ann{u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.conv{Ev.Term.subst(y1, Con{b, Nil{}}, k), TD.TypedD.ann{Ev.Term.subst(y0, Con{b, Nil{}}, k), kT(y1, e1), TD.TypedD.conv{T, kx(y0, e0), TD.FitsD.conv{conv_to(ds, a, b, P, w, y1, k, T, e1)}}, {==}}, TD.FitsD.conv{conv_from(ds, a, b, P, w, y1, k, T, e1)}})
+  un2(ds, G, T, R, x, T, a, b, k, k, u => v => Bk.Term.Ann{u, v}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.conv{Ev.Term.subst(y1, Con{b, Nil{}}, k), TD.TypedD.ann{Ev.Term.subst(y0, Con{b, Nil{}}, k), kT(y1, e1), TD.TypedD.conv{T, kx(y0, e0), TD.FitsD.conv{conv_to(ds, a, b, P, w, y1, k, T, e1)}}, {==}}, TD.FitsD.conv{conv_from(ds, a, b, P, w, y1, k, T, e1)}})
 
 def at_lett(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +v: Bk.Term, +V: Bk.Term, +g: Bk.Term, +T: Bk.Term, kv: Keeps(ds, G, V, a, b, k, v), pd: TD.TypedD.data(ds, G, q, V), kg: Keeps(ds, G, T, a, b, k, Ev.Term.inst(g, v)), h: Form(Bk.Term.Let{q, v, g}, R, a, b, k)) -> TD.TypedD<ds, G, R, T>:
-  un2(ds, G, T, R, v, g, a, b, k, 1n+k, u => v0 => Bk.Term.Let{q, u, v0}, h, y0 => y1 => e0 => e1 => TD.TypedD.lett{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), V, Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), kv(y0, e0), pd, (%MS.inst_subst(y1, y0, Con{b, Nil{}}, k) : TD.TypedD<ds, G, _, T>; kg(Ev.Term.inst(y1, y0), (%Equal.sym(Bk.Term, Ev.Term.subst(Ev.Term.inst(y1, y0), Con{a, Nil{}}, k), Ev.Term.inst(Ev.Term.subst(y1, Con{a, Nil{}}, 1n+k), Ev.Term.subst(y0, Con{a, Nil{}}, k)), MS.inst_subst(y1, y0, Con{a, Nil{}}, k)) : {_ == Ev.Term.inst(g, v) : Bk.Term}; %Equal.sym(Bk.Term, Ev.Term.subst(y1, Con{a, Nil{}}, 1n+k), g, e1) : {Ev.Term.inst(_, Ev.Term.subst(y0, Con{a, Nil{}}, k)) == Ev.Term.inst(g, v) : Bk.Term}; %Equal.sym(Bk.Term, Ev.Term.subst(y0, Con{a, Nil{}}, k), v, e0) : {Ev.Term.inst(g, _) == Ev.Term.inst(g, v) : Bk.Term}; {==}))), {==}})
+  un2(ds, G, T, R, v, g, a, b, k, 1n+k, u => v0 => Bk.Term.Let{q, u, v0}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.lett{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), V, Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), kv(y0, e0), pd, (%MS.inst_subst(y1, y0, Con{b, Nil{}}, k) : TD.TypedD<ds, G, _, T>;
+      kg(Ev.Term.inst(y1, y0), (%Equal.sym(Bk.Term, Ev.Term.subst(Ev.Term.inst(y1, y0), Con{a, Nil{}}, k), Ev.Term.inst(Ev.Term.subst(y1, Con{a, Nil{}}, 1n+k), Ev.Term.subst(y0, Con{a, Nil{}}, k)), MS.inst_subst(y1, y0, Con{a, Nil{}}, k)) : {_ == Ev.Term.inst(g, v) : Bk.Term};
+        %Equal.sym(Bk.Term, Ev.Term.subst(y1, Con{a, Nil{}}, 1n+k), g, e1) : {Ev.Term.inst(_, Ev.Term.subst(y0, Con{a, Nil{}}, k)) == Ev.Term.inst(g, v) : Bk.Term};
+        %Equal.sym(Bk.Term, Ev.Term.subst(y0, Con{a, Nil{}}, k), v, e0) : {Ev.Term.inst(g, _) == Ev.Term.inst(g, v) : Bk.Term}; {==}))), {==}})
 
 def at_typ(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Term, kq: Keeps(ds, G, Bk.Term.Enu{Th.Names.quans()}, a, b, k, q), h: Form(Bk.Term.Typ{q}, R, a, b, k)) -> TD.TypedD<ds, G, R, Th.Term.T1()>:
   un1(ds, G, Th.Term.T1(), R, q, a, b, k, u => Bk.Term.Typ{u}, h, y0 => e0 => TD.TypedD.typ{Ev.Term.subst(y0, Con{b, Nil{}}, k), kq(y0, e0), {==}, {==}})
@@ -226,28 +223,35 @@ def at_min(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Ter
   un2(ds, G, Bk.Term.Enu{Th.Names.quans()}, R, x, y, a, b, k, k, u => v => Bk.Term.Min{u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.min{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), kx(y0, e0), ky(y1, e1), {==}, {==}})
 
 def at_all(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, kA: Keeps(ds, G, Th.Term.kindof(q, Th.Term.T1()), a, b, k, A), kB: Keeps(ds, Con{A, G}, Th.Term.T1(), a, b, 1n+k, B), h: Form(Bk.Term.All{q, A, B}, R, a, b, k)) -> TD.TypedD<ds, G, R, Th.Term.T1()>:
-  un2(ds, G, Th.Term.T1(), R, A, B, a, b, k, 1n+k, u => v => Bk.Term.All{q, u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.all{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), kA(y0, e0), TO.typed_ctx_conv(ds, G, A, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), Th.Term.T1(), kB(y1, e1), conv_to(ds, a, b, P, w, y0, k, A, e0)), {==}, {==}})
+  un2(ds, G, Th.Term.T1(), R, A, B, a, b, k, 1n+k, u => v => Bk.Term.All{q, u, v}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.all{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), kA(y0, e0), TO.typed_ctx_conv(ds, G, A, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), Th.Term.T1(), kB(y1, e1), conv_to(ds, a, b, P, w, y0, k, A, e0)), {==}, {==}})
 
 def at_sig(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +g: Bk.Term, kA: Keeps(ds, G, Th.Term.kindof(q, Bk.Term.Typ{g}), a, b, k, A), kB: Keeps(ds, Con{A, G}, Bk.Term.Typ{Th.Term.up(g)}, a, b, 1n+k, B), h: Form(Bk.Term.Sig{q, A, B}, R, a, b, k)) -> TD.TypedD<ds, G, R, Bk.Term.Typ{g}>:
-  un2(ds, G, Bk.Term.Typ{g}, R, A, B, a, b, k, 1n+k, u => v => Bk.Term.Sig{q, u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.sig{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), g, kA(y0, e0), TO.typed_ctx_conv(ds, G, A, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), Bk.Term.Typ{Th.Term.up(g)}, kB(y1, e1), conv_to(ds, a, b, P, w, y0, k, A, e0)), {==}, {==}})
+  un2(ds, G, Bk.Term.Typ{g}, R, A, B, a, b, k, 1n+k, u => v => Bk.Term.Sig{q, u, v}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.sig{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), g, kA(y0, e0), TO.typed_ctx_conv(ds, G, A, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 1n+k), Bk.Term.Typ{Th.Term.up(g)}, kB(y1, e1), conv_to(ds, a, b, P, w, y0, k, A, e0)), {==}, {==}})
 
 def at_lam(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +p: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +g: Bk.Term, el: {Ev.Quan.lives_as(p, q) == True{} : Bool}, pd: TD.TypedD.data(ds, G, q, A), kg: Keeps(ds, Con{A, G}, B, a, b, 1n+k, g), h: Form(Bk.Term.Lam{q, g}, R, a, b, k)) -> TD.TypedD<ds, G, R, Bk.Term.All{p, A, B}>:
   un1(ds, G, Bk.Term.All{p, A, B}, R, g, a, b, 1n+k, u => Bk.Term.Lam{q, u}, h, y0 => e0 => TD.TypedD.lam{q, p, A, B, Ev.Term.subst(y0, Con{b, Nil{}}, 1n+k), el, pd, kg(y0, e0), {==}, {==}})
 
 def at_app(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +g: Bk.Term, +x: Bk.Term, +A: Bk.Term, +B: Bk.Term, kg: Keeps(ds, G, Bk.Term.All{q, A, B}, a, b, k, g), kx: Keeps(ds, G, A, a, b, k, x), h: Form(Bk.Term.App{q, g, x}, R, a, b, k)) -> TD.TypedD<ds, G, R, Ev.Term.inst(B, x)>:
-  un2(ds, G, Ev.Term.inst(B, x), R, g, x, a, b, k, k, u => v => Bk.Term.App{q, u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.conv{Ev.Term.inst(B, Ev.Term.subst(y1, Con{b, Nil{}}, k)), TD.TypedD.app{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), A, B, kg(y0, e0), kx(y1, e1), {==}, {==}}, TD.FitsD.conv{RT.conv_inst(ds, B, Ev.Term.subst(y1, Con{b, Nil{}}, k), x, conv_from(ds, a, b, P, w, y1, k, x, e1))}})
+  un2(ds, G, Ev.Term.inst(B, x), R, g, x, a, b, k, k, u => v => Bk.Term.App{q, u, v}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.conv{Ev.Term.inst(B, Ev.Term.subst(y1, Con{b, Nil{}}, k)), TD.TypedD.app{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), A, B, kg(y0, e0), kx(y1, e1), {==}, {==}}, TD.FitsD.conv{RT.conv_inst(ds, B, Ev.Term.subst(y1, Con{b, Nil{}}, k), x, conv_from(ds, a, b, P, w, y1, k, x, e1))}})
 
 def at_tup(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term, +A: Bk.Term, +B: Bk.Term, kx: Keeps(ds, G, A, a, b, k, x), ky: Keeps(ds, G, Ev.Term.inst(B, x), a, b, k, y), h: Form(Bk.Term.Tup{q, x, y}, R, a, b, k)) -> TD.TypedD<ds, G, R, Bk.Term.Sig{q, A, B}>:
-  un2(ds, G, Bk.Term.Sig{q, A, B}, R, x, y, a, b, k, k, u => v => Bk.Term.Tup{q, u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.tup{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), A, B, kx(y0, e0), TD.TypedD.conv{Ev.Term.inst(B, x), ky(y1, e1), TD.FitsD.conv{RT.conv_inst(ds, B, x, Ev.Term.subst(y0, Con{b, Nil{}}, k), conv_to(ds, a, b, P, w, y0, k, x, e0))}}, {==}, {==}})
+  un2(ds, G, Bk.Term.Sig{q, A, B}, R, x, y, a, b, k, k, u => v => Bk.Term.Tup{q, u, v}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.tup{q, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), A, B, kx(y0, e0), TD.TypedD.conv{Ev.Term.inst(B, x), ky(y1, e1), TD.FitsD.conv{RT.conv_inst(ds, B, x, Ev.Term.subst(y0, Con{b, Nil{}}, k), conv_to(ds, a, b, P, w, y0, k, x, e0))}}, {==}, {==}})
 
 def at_prj(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +r: Bk.Quan, +h1: Bk.Term, +A: Bk.Term, +B: Bk.Term, +Q: Bk.Term, el: {Ev.Quan.live(q) == True{} : Bool}, kh: Keeps(ds, G, Bk.Term.All{Ev.Quan.fld(r, q), A, Bk.Term.All{q, B, Th.Term.at_pair(r, Q)}}, a, b, k, h1), h: Form(Bk.Term.Prj{h1}, R, a, b, k)) -> TD.TypedD<ds, G, R, Bk.Term.All{q, Bk.Term.Sig{r, A, B}, Q}>:
   un1(ds, G, Bk.Term.All{q, Bk.Term.Sig{r, A, B}, Q}, R, h1, a, b, k, u => Bk.Term.Prj{u}, h, y0 => e0 => TD.TypedD.prj{q, r, Ev.Term.subst(y0, Con{b, Nil{}}, k), A, B, Q, el, kh(y0, e0), {==}, {==}})
 
 def at_mat(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +j: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +h1: Bk.Term, +m: Bk.Term, +Q: Bk.Term, el: {Ev.Quan.live(q) == True{} : Bool}, ek: {Th.Names.has(ks, j) == True{} : Bool}, kh: Keeps(ds, G, Ev.Term.inst(Q, Bk.Term.Lab{j}), a, b, k, h1), km: Keeps(ds, G, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(ks, j)}, Q}, a, b, k, m), h: Form(Bk.Term.Mat{j, h1, m}, R, a, b, k)) -> TD.TypedD<ds, G, R, Bk.Term.All{q, Bk.Term.Enu{ks}, Q}>:
-  un2(ds, G, Bk.Term.All{q, Bk.Term.Enu{ks}, Q}, R, h1, m, a, b, k, k, u => v => Bk.Term.Mat{j, u, v}, h, y0 => y1 => e0 => e1 => TD.TypedD.mat{q, j, ks, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), Q, el, ek, kh(y0, e0), km(y1, e1), {==}, {==}})
+  un2(ds, G, Bk.Term.All{q, Bk.Term.Enu{ks}, Q}, R, h1, m, a, b, k, k, u => v => Bk.Term.Mat{j, u, v}, h, y0 => y1 => e0 => e1 =>
+    TD.TypedD.mat{q, j, ks, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), Q, el, ek, kh(y0, e0), km(y1, e1), {==}, {==}})
 
 def at_eql(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +x: Bk.Term, +y: Bk.Term, +A: Bk.Term, kA: Keeps(ds, G, Th.Term.T1(), a, b, k, A), kx: Keeps(ds, G, A, a, b, k, x), ky: Keeps(ds, G, A, a, b, k, y), h: Form(Bk.Term.Eql{x, y, A}, R, a, b, k)) -> TD.TypedD<ds, G, R, Th.Term.T2()>:
-  un3(ds, G, Th.Term.T2(), R, x, y, A, a, b, k, k, k, u => v => z => Bk.Term.Eql{u, v, z}, h, y0 => y1 => y2 => e0 => e1 => e2 => (+c = {conv_to(ds, a, b, P, w, y2, k, A, e2) : TD.ConvD<ds, A, Ev.Term.subst(y2, Con{b, Nil{}}, k)>}; TD.TypedD.eql{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), Ev.Term.subst(y2, Con{b, Nil{}}, k), kA(y2, e2), TD.TypedD.conv{A, kx(y0, e0), TD.FitsD.conv{c}}, TD.TypedD.conv{A, ky(y1, e1), TD.FitsD.conv{c}}, {==}, {==}}))
+  un3(ds, G, Th.Term.T2(), R, x, y, A, a, b, k, k, k, u => v => z => Bk.Term.Eql{u, v, z}, h, y0 => y1 => y2 => e0 => e1 => e2 =>
+    (+c = {conv_to(ds, a, b, P, w, y2, k, A, e2) : TD.ConvD<ds, A, Ev.Term.subst(y2, Con{b, Nil{}}, k)>};
+    TD.TypedD.eql{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), Ev.Term.subst(y2, Con{b, Nil{}}, k), kA(y2, e2), TD.TypedD.conv{A, kx(y0, e0), TD.FitsD.conv{c}}, TD.TypedD.conv{A, ky(y1, e1), TD.FitsD.conv{c}}, {==}, {==}}))
 
 def conv_inst2(+ds: List<&2, Bk.Def>, +f: Bk.Term, +g: Bk.Term, +u: Bk.Term, +v: Bk.Term, c: TD.ConvD<ds, f, g>) -> TD.ConvD<ds, Ev.Term.inst(Ev.Term.inst(f, u), v), Ev.Term.inst(Ev.Term.inst(g, u), v)>:
   TD.ConvD.subst(ds, Ev.Term.inst(f, u), Ev.Term.inst(g, u), TD.ConvD.subst(ds, f, g, c, Con{u, Nil{}}, 0n), Con{v, Nil{}}, 0n)
@@ -265,7 +269,9 @@ def cast_conv(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, w: F
     case Flip{_, _, TD.ConvD{+m, pa, pb}, _, _}: TD.ConvD{Ev.Term.inst(Ev.Term.inst(Ev.Term.subst(y1, Con{m, Nil{}}, 2n+k), Th.Term.up(Ev.Term.subst(y0, Con{m, Nil{}}, k))), y), cast_run(ds, y0, y1, y, k, b, m, pb, b, {==}), cast_run(ds, y0, y1, y, k, a, m, pa, a, {==})}
 
 def at_rwt(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +e: Bk.Term, +Q: Bk.Term, +g: Bk.Term, +x: Bk.Term, +y: Bk.Term, +A: Bk.Term, +T: Bk.Term, ke: Keeps(ds, G, Bk.Term.Eql{x, y, A}, a, b, k, e), kQ: Keeps(ds, Con{Bk.Term.Eql{Th.Term.up(x), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, G}}, Th.Term.T1(), a, b, 2n+k, Q), pt: TD.FitsD<ds, Ev.Term.inst(Ev.Term.inst(Q, Th.Term.up(e)), y), T>, kg: Keeps(ds, G, Ev.Term.inst(Ev.Term.inst(Q, Bk.Term.Rfl{}), x), a, b, k, g), h: Form(Bk.Term.Rwt{e, Q, g}, R, a, b, k)) -> TD.TypedD<ds, G, R, T>:
-  un3(ds, G, T, R, e, Q, g, a, b, k, 2n+k, k, u => v => z => Bk.Term.Rwt{u, v, z}, h, y0 => y1 => y2 => e0 => e1 => e2 => TD.TypedD.rwt{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Ev.Term.subst(y2, Con{b, Nil{}}, k), x, y, A, ke(y0, e0), kQ(y1, e1), TD.FitsD.trans{Ev.Term.inst(Ev.Term.inst(Q, Th.Term.up(e)), y), TD.FitsD.conv{(%e0 : TD.ConvD<ds, Ev.Term.inst(Ev.Term.inst(Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Th.Term.up(Ev.Term.subst(y0, Con{b, Nil{}}, k))), y), Ev.Term.inst(Ev.Term.inst(Q, Th.Term.up(_)), y)>; %e1 : TD.ConvD<ds, Ev.Term.inst(Ev.Term.inst(Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Th.Term.up(Ev.Term.subst(y0, Con{b, Nil{}}, k))), y), Ev.Term.inst(Ev.Term.inst(_, Th.Term.up(Ev.Term.subst(y0, Con{a, Nil{}}, k))), y)>; cast_conv(ds, a, b, P, w, y0, y1, y, k))}, pt}, TD.TypedD.conv{Ev.Term.inst(Ev.Term.inst(Q, Bk.Term.Rfl{}), x), kg(y2, e2), TD.FitsD.conv{conv_inst2(ds, Q, Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Bk.Term.Rfl{}, x, conv_to(ds, a, b, P, w, y1, 2n+k, Q, e1))}}, {==}})
+  un3(ds, G, T, R, e, Q, g, a, b, k, 2n+k, k, u => v => z => Bk.Term.Rwt{u, v, z}, h, y0 => y1 => y2 => e0 => e1 => e2 =>
+    TD.TypedD.rwt{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Ev.Term.subst(y2, Con{b, Nil{}}, k), x, y, A, ke(y0, e0), kQ(y1, e1), TD.FitsD.trans{Ev.Term.inst(Ev.Term.inst(Q, Th.Term.up(e)), y), TD.FitsD.conv{(%e0 : TD.ConvD<ds, Ev.Term.inst(Ev.Term.inst(Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Th.Term.up(Ev.Term.subst(y0, Con{b, Nil{}}, k))), y), Ev.Term.inst(Ev.Term.inst(Q, Th.Term.up(_)), y)>; %e1 : TD.ConvD<ds, Ev.Term.inst(Ev.Term.inst(Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Th.Term.up(Ev.Term.subst(y0, Con{b, Nil{}}, k))), y), Ev.Term.inst(Ev.Term.inst(_, Th.Term.up(Ev.Term.subst(y0, Con{a, Nil{}}, k))), y)>; cast_conv(ds, a, b, P, w, y0, y1, y, k))}, pt},
+      TD.TypedD.conv{Ev.Term.inst(Ev.Term.inst(Q, Bk.Term.Rfl{}), x), kg(y2, e2), TD.FitsD.conv{conv_inst2(ds, Q, Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Bk.Term.Rfl{}, x, conv_to(ds, a, b, P, w, y1, 2n+k, Q, e1))}}, {==}})
 
 def keeps.pick(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +P: Bk.Term, +w: Flip<ds, a, b, P>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, +p: TD.TypedD<ds, G, t, T>, +T1: Bk.Term, +t1: {T == T1 : Bk.Term}, +f: Bk.Term, +k: Nat, +ef: {Ev.Term.subst(f, Con{a, Nil{}}, k) == t : Bk.Term}, nf: Form(t, Ev.Term.subst(f, Con{b, Nil{}}, k), a, b, k) -> TD.TypedD<ds, G, Ev.Term.subst(f, Con{b, Nil{}}, k), T1>) -> TD.TypedD<ds, G, Ev.Term.subst(f, Con{b, Nil{}}, k), T1>:
   pick(ds, G, T1, t, Ev.Term.subst(f, Con{b, Nil{}}, k), a, b, k, (%ef : Open<_, Ev.Term.subst(f, Con{b, Nil{}}, k), a, b, k>; opened(ds, f, k, a, b, P, w)), e => flip.type(ds, G, a, b, P, w, T1, (%e : TD.TypedD<ds, G, _, T1>; %t1 : TD.TypedD<ds, G, t, _>; p)), nf)

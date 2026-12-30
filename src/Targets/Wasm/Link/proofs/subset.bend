@@ -319,7 +319,7 @@ def crowded(+f: Nat, m: M.Mod, +lim: Word(64n), -gr: List<&2, Bool>, -cs: List<&
   {Wm.Wasm.instantiate.accepted(True{}, f, M.Mod.module(m), lim, gr, cs, bits) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
-      crowded.if(Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim)), Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim)), f, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}, lim, gr, cs, In.Bits(bits), h)
+      crowded.if(Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim)), Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim)), f, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}, lim, gr, cs, In.Bits(bits), h)
 
 # an engine that lets the memory start: the session is that of the instance
 def open(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool},

@@ -1,25 +1,18 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/par.bend as Pr
-import ../../../Theory/proofs/meta_par.bend as MP
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Nq
-import ../../../Shared/proofs/sums.bend as Us
 import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
-import ../eval.bend as E
 import ../conv.bend as Cv
-import ./array.bend as Ar
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
-import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
 import ../../../Shared/proofs/order.bend as Ord
@@ -67,17 +60,24 @@ def cv_lam(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f1: Bk.Term, +f2: Bk.Term, cf: T
 
 def lin_as(q: Bk.Quan) -> {Th.Quan.lams_as(Th.Quan.lin(q), q) == True{} : Bool}:
   match q:
-    case Bk.Quan.Q0{}: {==}
-    case Bk.Quan.Q1{}: {==}
-    case Bk.Quan.Q2{}: {==}
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      {==}
 
 # conversion takes the quantity of a λ as linear
 def cv_lin(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term) -> TD.ConvD<ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{Th.Quan.lin(q), f}>:
-  TD.ConvD.of(ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{Th.Quan.lin(q), f}, Th.Conv{Bk.Term.Lam{Th.Quan.lin(q), f}, Th.Pars.step{Bk.Term.Lam{Th.Quan.lin(q), f}, Th.Par.lam{q, Th.Quan.lin(q), f, f, Pr.refl(ds, f), lin_as(q), {==}, {==}}, Th.Pars.refl{{==}}}, Th.Pars.refl{{==}}})
+  TD.ConvD.of(ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{Th.Quan.lin(q), f},
+    Th.Conv{Bk.Term.Lam{Th.Quan.lin(q), f},
+      Th.Pars.step{Bk.Term.Lam{Th.Quan.lin(q), f}, Th.Par.lam{q, Th.Quan.lin(q), f, f, Pr.refl(ds, f), lin_as(q), {==}, {==}}, Th.Pars.refl{{==}}}, Th.Pars.refl{{==}}})
 
 def cv_lams(+ds: List<&2, Bk.Def>, +p: Bk.Quan, +q: Bk.Quan, +f: Bk.Term, +g: Bk.Term, e: {Th.Quan.lin(p) == Th.Quan.lin(q) : Bk.Quan}, x: TD.ConvD<ds, f, g>) -> TD.ConvD<ds, Bk.Term.Lam{p, f}, Bk.Term.Lam{q, g}>:
   +r = Th.Quan.lin(p)
-  Ca.cv_trans(ds, Bk.Term.Lam{p, f}, Bk.Term.Lam{r, f}, Bk.Term.Lam{q, g}, cv_lin(ds, p, f), Ca.cv_trans(ds, Bk.Term.Lam{r, f}, Bk.Term.Lam{r, g}, Bk.Term.Lam{q, g}, cv_lam(ds, r, f, g, x), TD.ConvD.sym(ds, Bk.Term.Lam{q, g}, Bk.Term.Lam{r, g}, (%Equal.sym(Bk.Quan, r, Th.Quan.lin(q), e) : TD.ConvD<ds, Bk.Term.Lam{q, g}, Bk.Term.Lam{_, g}>; cv_lin(ds, q, g)))))
+  Ca.cv_trans(ds, Bk.Term.Lam{p, f}, Bk.Term.Lam{r, f}, Bk.Term.Lam{q, g}, cv_lin(ds, p, f),
+    Ca.cv_trans(ds, Bk.Term.Lam{r, f}, Bk.Term.Lam{r, g}, Bk.Term.Lam{q, g}, cv_lam(ds, r, f, g, x),
+      TD.ConvD.sym(ds, Bk.Term.Lam{q, g}, Bk.Term.Lam{r, g}, (%Equal.sym(Bk.Quan, r, Th.Quan.lin(q), e) : TD.ConvD<ds, Bk.Term.Lam{q, g}, Bk.Term.Lam{_, g}>; cv_lin(ds, q, g)))))
 
 def cv_at(-ds: List<&2, Bk.Def>, -A: Bk.Term, -B: Bk.Term, -A2: Bk.Term, -B2: Bk.Term, ea: {A == A2 : Bk.Term}, eb: {B == B2 : Bk.Term}, x: TD.ConvD<ds, A2, B2>) -> TD.ConvD<ds, A, B>:
   Co.conv_eq(ds, A2, B2, A, B, Equal.sym(Bk.Term, A, A2, ea), Equal.sym(Bk.Term, B, B2, eb), x)
@@ -87,21 +87,30 @@ def cv_at(-ds: List<&2, Bk.Def>, -A: Bk.Term, -B: Bk.Term, -A2: Bk.Term, -B2: Bk
 
 def most_zl(a: Nat, b: Nat, h: {Mg.Most(a, b) == 0n : Nat}) -> {a == 0n : Nat}:
   match a b:
-    case 0n b: {==}
-    case 1n+a 0n: h
-    case 1n++a 1n++b: K.zero.succ({1n+a == 0n : Nat}, Mg.Most(a, b), Equal.sym(Nat, 1n+Mg.Most(a, b), 0n, h))
+    case 0n b:
+      {==}
+    case 1n+a 0n:
+      h
+    case 1n++a 1n++b:
+      K.zero.succ({1n+a == 0n : Nat}, Mg.Most(a, b), Equal.sym(Nat, 1n+Mg.Most(a, b), 0n, h))
 
 def most_zr(a: Nat, b: Nat, h: {Mg.Most(a, b) == 0n : Nat}) -> {b == 0n : Nat}:
   match a b:
-    case 0n b: h
-    case 1n+a 0n: {==}
-    case 1n++a 1n++b: K.zero.succ({1n+b == 0n : Nat}, Mg.Most(a, b), Equal.sym(Nat, 1n+Mg.Most(a, b), 0n, h))
+    case 0n b:
+      h
+    case 1n+a 0n:
+      {==}
+    case 1n++a 1n++b:
+      K.zero.succ({1n+b == 0n : Nat}, Mg.Most(a, b), Equal.sym(Nat, 1n+Mg.Most(a, b), 0n, h))
 
 def sub_le(n: Nat, k: Nat, h: {Nat.sub(n, k) == 0n : Nat}) -> {Nat.is_le(n, k) == True{} : Bool}:
   match n k:
-    case 0n +k: K.le.of_zero(k)
-    case 1n++n 0n: K.zero.succ({Nat.is_le(1n+n, 0n) == True{} : Bool}, n, Equal.sym(Nat, 1n+n, 0n, h))
-    case 1n+n 1n+k: sub_le(n, k, h)
+    case 0n +k:
+      K.le.of_zero(k)
+    case 1n++n 0n:
+      K.zero.succ({Nat.is_le(1n+n, 0n) == True{} : Bool}, n, Equal.sym(Nat, 1n+n, 0n, h))
+    case 1n+n 1n+k:
+      sub_le(n, k, h)
 
 def may_l(-m: St.M, +a: Bool, -b: Bool, h: St.May<m, {Bool.and(a, b) == True{} : Bool}>) -> St.May<m, {a == True{} : Bool}>:
   Ca.may_map(m, {Bool.and(a, b) == True{} : Bool}, {a == True{} : Bool}, h, x => K.and.l(a, b, x))
@@ -111,19 +120,25 @@ def may_r(-m: St.M, +a: Bool, -b: Bool, h: St.May<m, {Bool.and(a, b) == True{} :
 
 def mays_map(-m: St.M, -A: Type, -B: Type, i: Ca.Mays<m, A>, f: A -> B) -> Ca.Mays<m, B>:
   match i:
-    case Ca.Mays.dead{e}: Ca.Mays.dead{e}
-    case Ca.Mays.yes{x}: Ca.Mays.yes{f(x)}
+    case Ca.Mays.dead{e}:
+      Ca.Mays.dead{e}
+    case Ca.Mays.yes{x}:
+      Ca.Mays.yes{f(x)}
 
 def mays_zip(-m: St.M, -A: Type, -B: Type, -D: Type, i: Ca.Mays<m, A>, j: Ca.Mays<m, B>, f: A -> B -> D) -> Ca.Mays<m, D>:
   match i j:
-    case Ca.Mays.dead{e} _: Ca.Mays.dead{e}
-    case Ca.Mays.yes{x} Ca.Mays.dead{e}: Ca.Mays.dead{e}
-    case Ca.Mays.yes{x} Ca.Mays.yes{y}: Ca.Mays.yes{f(x, y)}
+    case Ca.Mays.dead{e} _:
+      Ca.Mays.dead{e}
+    case Ca.Mays.yes{x} Ca.Mays.dead{e}:
+      Ca.Mays.dead{e}
+    case Ca.Mays.yes{x} Ca.Mays.yes{y}:
+      Ca.Mays.yes{f(x, y)}
 
 # the same number at a higher level
 def one_up(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +l: U32, +l2: U32, -a: U32, +A: Bk.Term, h: {Nat.is_le(U32.to_nat(l), U32.to_nat(l2)) == True{} : Bool}, o: Ca.One<c, w, m, l, a, A>) -> Ca.One<c, w, m, l2, a, A>:
   match o:
-    case Ca.One{p, t, b}: Ca.One{p, t, Ca.may_map(m, Co.Low(A, l), Co.Low(A, l2), b, x => Fr.below_up(A, U32.to_nat(l), U32.to_nat(l2), h, x))}
+    case Ca.One{p, t, b}:
+      Ca.One{p, t, Ca.may_map(m, Co.Low(A, l), Co.Low(A, l2), b, x => Fr.below_up(A, U32.to_nat(l), U32.to_nat(l2), h, x))}
 
 # Goals
 # -----
@@ -135,8 +150,10 @@ def ask_when(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, -Q: Data, y: Bool, +gs: Cv.Goals, +es: List<&2, Ca.Eq>, g: Ca.Goals.Of<c, w, m, l, gs, es>, i: {y == True{} : Bool} -> Ca.Mays<m, Ca.Imp(St.Ctx.ds(c), es, Q)>
 ) -> Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>:
   match y:
-    case True{}: ask_all(c, w, m, ok, l, Q, gs, es, g, i({==}))
-    case False{}: Ca.ask_no(c, w, m, ok, Q)
+    case True{}:
+      ask_all(c, w, m, ok, l, Q, gs, es, g, i({==}))
+    case False{}:
+      Ca.ask_no(c, w, m, ok, Q)
 
 def goals_nil(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32) -> Ca.Goals.Of<c, w, m, l, Cv.Goals.nil{}, Nil{}>:
   Ca.Goals.Of.nil{{==}, {==}}
@@ -158,15 +175,21 @@ def goals_two(
 
 def nmin_lt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.min(a, b) == a : Nat}:
   match a b:
-    case 0n b: {==}
-    case 1n++a 0n: K.ff({0n == 1n+a : Nat}, h)
-    case 1n++a 1n++b: Equal.cong(Nat, Nat, x => 1n+x, Nat.min(a, b), a, nmin_lt(a, b, h))
+    case 0n b:
+      {==}
+    case 1n++a 0n:
+      K.ff({0n == 1n+a : Nat}, h)
+    case 1n++a 1n++b:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.min(a, b), a, nmin_lt(a, b, h))
 
 def nmin_no(a: Nat, b: Nat, h: {Nat.is_le(b, a) == True{} : Bool}) -> {Nat.min(a, b) == b : Nat}:
   match a b:
-    case +a 0n: Nn.min.zero(a)
-    case 0n 1n++b: K.ff({0n == 1n+b : Nat}, h)
-    case 1n++a 1n++b: Equal.cong(Nat, Nat, x => 1n+x, Nat.min(a, b), b, nmin_no(a, b, h))
+    case +a 0n:
+      Nn.min.zero(a)
+    case 0n 1n++b:
+      K.ff({0n == 1n+b : Nat}, h)
+    case 1n++a 1n++b:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.min(a, b), b, nmin_no(a, b, h))
 
 def lt_nat(+a: U32, +b: U32, -y: Bool, e: {U32.is_lt(a, b) == y : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == y : Bool}:
   %Nn.lt.to(a, b) : {_ == y : Bool}
@@ -174,8 +197,12 @@ def lt_nat(+a: U32, +b: U32, -y: Bool, e: {U32.is_lt(a, b) == y : Bool}) -> {Nat
 
 def min_if(+a: U32, +b: U32, y: Bool, +e: {U32.is_lt(a, b) == y : Bool}) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
   match y:
-    case True{}: %Equal.sym(U32, U32.min(a, b), a, Ord.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}; Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, True{}, e))))
-    case False{}: %Equal.sym(U32, U32.min(a, b), b, Ord.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}; Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, False{}, e))))
+    case True{}:
+      %Equal.sym(U32, U32.min(a, b), a, Ord.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
+      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, True{}, e))))
+    case False{}:
+      %Equal.sym(U32, U32.min(a, b), b, Ord.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
+      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, False{}, e))))
 
 def min_to(+a: U32, +b: U32) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
   min_if(a, b, U32.is_lt(a, b), {==})

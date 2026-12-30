@@ -1,5 +1,6 @@
 import Base
 import ../../../../../Shared/shared.bend as Sd
+import ../../../../../Shared/bittree.bend as Bt
 
 # Memory
 # ======
@@ -15,32 +16,32 @@ import ../../../../../Shared/shared.bend as Sd
 # Types
 # -----
 
-# the bytes of a memory: a tree over the bits of an address, lowest bit
-# first, 32 deep for 32-bit addresses and 64 deep for 64-bit ones; zero
-# stands for bytes that are all 0
-type Wasm.Bytes is Data:
-  Wasm.Bytes.zero{}
-  Wasm.Bytes.byte{b: Word(8n)}
-  Wasm.Bytes.node{lo: Wasm.Bytes, hi: Wasm.Bytes}
+# the bytes of a memory: a sparse bit-tree over address bits, lowest bit first,
+# 32 deep for 32-bit addresses and 64 deep for 64-bit ones
+def Wasm.Bytes() -> Data:
+  Bt.BitTree<Word(8n)>
+
+def Wasm.Bytes.zero() -> Wasm.Bytes():
+  Bt.BitTree.none{}
 
 # a memory instance (spec 4.2.9): whether its addresses have 64 bits (else
 # 32), its size and its maximum in pages of 2^16 bytes, and its bytes, which
 # are 0 past its size
 type Wasm.Mem is Data:
-  Wasm.Mem{is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Wasm.Bytes}
+  Wasm.Mem{is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Wasm.Bytes()}
 
 # where the bytes of a bulk write come from: one byte again and again
 # (memory.fill), the bytes of a memory from an address on (memory.copy), or
 # a list of bytes (memory.init)
 type Wasm.Mem.Src is Data:
   Wasm.Mem.Src.byte{b: Word(8n)}
-  Wasm.Mem.Src.bytes{is64: Bool, a: Word(64n), m: Wasm.Bytes}
+  Wasm.Mem.Src.bytes{is64: Bool, a: Word(64n), m: Wasm.Bytes()}
   Wasm.Mem.Src.list{xs: List<&2, Word(8n)>}
 
 # a bulk write under way: the address of the next byte, the bytes written so
 # far, and the source of the next byte
 type Wasm.Mem.Run is Data:
-  Wasm.Mem.Run{is64: Bool, a: Word(64n), m: Wasm.Bytes, s: Wasm.Mem.Src}
+  Wasm.Mem.Run{is64: Bool, a: Word(64n), m: Wasm.Bytes(), s: Wasm.Mem.Src}
 
 # Words
 # -----
@@ -69,63 +70,23 @@ def Word.pred(n: Nat, w: Word(n)) -> Maybe<&2, Word(n)>:
 
 # the byte at the address of the d low bits of w (the k bits above them are
 # past the tree's depth)
-def Wasm.Bytes.get.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), +m: Wasm.Bytes) -> Word(8n):
-  match d:
-    case 0n:
-      match m:
-        case Wasm.Bytes.byte{b}:
-          b
-        case _:
-          Word.zero(8n)
-    case 1n+p:
-      match w:
-        case WCon{bit, t}:
-          match bit:
-            case False{}:
-              match m:
-                case Wasm.Bytes.node{lo, hi}:
-                  Wasm.Bytes.get.go(p, k, t, lo)
-                case _:
-                  Word.zero(8n)
-            case True{}:
-              match m:
-                case Wasm.Bytes.node{lo, hi}:
-                  Wasm.Bytes.get.go(p, k, t, hi)
-                case _:
-                  Word.zero(8n)
+def Wasm.Bytes.get.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), m: Wasm.Bytes()) -> Word(8n):
+  Bt.BitTree.get_low_or(~Word(8n), ~Word.zero(8n), d, k, w, m)
 
 # the bytes with b at the address of the d low bits of w
-def Wasm.Bytes.set.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), m: Wasm.Bytes, b: Word(8n)) -> Wasm.Bytes:
-  match d:
-    case 0n:
-      Wasm.Bytes.byte{b}
-    case 1n+p:
-      match w:
-        case WCon{bit, t}:
-          match bit:
-            case False{}:
-              match m:
-                case Wasm.Bytes.node{lo, hi}:
-                  Wasm.Bytes.node{Wasm.Bytes.set.go(p, k, t, lo, b), hi}
-                case _:
-                  Wasm.Bytes.node{Wasm.Bytes.set.go(p, k, t, Wasm.Bytes.zero{}, b), Wasm.Bytes.zero{}}
-            case True{}:
-              match m:
-                case Wasm.Bytes.node{lo, hi}:
-                  Wasm.Bytes.node{lo, Wasm.Bytes.set.go(p, k, t, hi, b)}
-                case _:
-                  Wasm.Bytes.node{Wasm.Bytes.zero{}, Wasm.Bytes.set.go(p, k, t, Wasm.Bytes.zero{}, b)}
+def Wasm.Bytes.set.go(d: Nat, k: Nat, w: Word(Nat.add(d, k)), m: Wasm.Bytes(), b: Word(8n)) -> Wasm.Bytes():
+  Bt.BitTree.set_low(Word(8n), d, k, w, b, m)
 
 # the byte at address a, in the bytes of a memory whose addresses have 64
 # bits when is64, else 32
-def Wasm.Bytes.get(is64: Bool, a: Word(64n), +m: Wasm.Bytes) -> Word(8n):
+def Wasm.Bytes.get(is64: Bool, a: Word(64n), +m: Wasm.Bytes()) -> Word(8n):
   match is64:
     case True{}:
       Wasm.Bytes.get.go(64n, 0n, a, m)
     case False{}:
       Wasm.Bytes.get.go(32n, 32n, a, m)
 
-def Wasm.Bytes.set(is64: Bool, a: Word(64n), m: Wasm.Bytes, b: Word(8n)) -> Wasm.Bytes:
+def Wasm.Bytes.set(is64: Bool, a: Word(64n), m: Wasm.Bytes(), b: Word(8n)) -> Wasm.Bytes():
   match is64:
     case True{}:
       Wasm.Bytes.set.go(64n, 0n, a, m, b)
@@ -141,7 +102,7 @@ def Wasm.Bytes.bits(k: Nat) -> Nat:
       8n+Wasm.Bytes.bits(p)
 
 # the k bytes from a on, the first lowest (spec 4.6.8: little endian)
-def Wasm.Bytes.read(+k: Nat, +is64: Bool, +m: Wasm.Bytes, +a: Word(64n)) -> Word(Wasm.Bytes.bits(k)):
+def Wasm.Bytes.read(+k: Nat, +is64: Bool, +m: Wasm.Bytes(), +a: Word(64n)) -> Word(Wasm.Bytes.bits(k)):
   match k:
     case 0n:
       WNil{}
@@ -149,7 +110,7 @@ def Wasm.Bytes.read(+k: Nat, +is64: Bool, +m: Wasm.Bytes, +a: Word(64n)) -> Word
       Sd.Word.cat(8n, Wasm.Bytes.bits(p), Wasm.Bytes.get(is64, a, m), Wasm.Bytes.read(p, is64, m, Word.inc(64n, a)))
 
 # the bytes with the k bytes of v from a on, the first lowest
-def Wasm.Bytes.write(k: Nat, +is64: Bool, +a: Word(64n), m: Wasm.Bytes, v: Word(Wasm.Bytes.bits(k))) -> Wasm.Bytes:
+def Wasm.Bytes.write(k: Nat, +is64: Bool, +a: Word(64n), m: Wasm.Bytes(), v: Word(Wasm.Bytes.bits(k))) -> Wasm.Bytes():
   match k:
     case 0n:
       m
@@ -179,9 +140,9 @@ def Wasm.Mem.fits(p: Word(64n), start: Word(80n), len: Word(64n)) -> Bool:
 # whose addresses have 64 bits when is64; its type is valid (spec 3.2: min
 # is at most 2^16 pages for 32-bit addresses, 2^48 for 64-bit ones)
 def Wasm.Mem.alloc(is64: Bool, min: Word(64n), max: Maybe<&2, Word(64n)>) -> Wasm.Mem:
-  Wasm.Mem{is64, min, max, Wasm.Bytes.zero{}}
+  Wasm.Mem{is64, min, max, Wasm.Bytes.zero()}
 
-def Wasm.Mem.load.if(ok: Bool, k: Nat, is64: Bool, m: Wasm.Bytes, a: Word(64n)) -> Maybe<&2, Word(Wasm.Bytes.bits(k))>:
+def Wasm.Mem.load.if(ok: Bool, k: Nat, is64: Bool, m: Wasm.Bytes(), a: Word(64n)) -> Maybe<&2, Word(Wasm.Bytes.bits(k))>:
   match ok:
     case True{}:
       Some{Wasm.Bytes.read(k, is64, m, a)}
@@ -198,7 +159,7 @@ def Wasm.Mem.load(+k: Nat, m: Wasm.Mem, +a: Word(64n), +o: Word(64n)) -> Maybe<&
         k, is64, bytes, Word.add(64n, a, o))
 
 def Wasm.Mem.store.if(
-  ok: Bool, k: Nat, +is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Wasm.Bytes, a: Word(64n),
+  ok: Bool, k: Nat, +is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Wasm.Bytes(), a: Word(64n),
   v: Word(Wasm.Bytes.bits(k))
 ) -> Maybe<&2, Wasm.Mem>:
   match ok:
@@ -216,7 +177,7 @@ def Wasm.Mem.store(+k: Nat, m: Wasm.Mem, +a: Word(64n), +o: Word(64n), v: Word(W
         Wasm.Mem.fits(pages, Word.add(80n, Wasm.Mem.wide(a), Wasm.Mem.wide(o)), Sd.Word.from_nat(64n, k)),
         k, is64, pages, max, bytes, Word.add(64n, a, o), v)
 
-def Wasm.Mem.grow.if(ok: Bool, is64: Bool, +pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Wasm.Bytes, n: Word(64n)) -> Wasm.Mem & Word(64n):
+def Wasm.Mem.grow.if(ok: Bool, is64: Bool, +pages: Word(64n), max: Maybe<&2, Word(64n)>, bytes: Wasm.Bytes(), n: Word(64n)) -> Wasm.Mem & Word(64n):
   match ok:
     case True{}:
       (Wasm.Mem{is64, Word.add(64n, pages, n), max, bytes}, pages)
@@ -280,7 +241,7 @@ def Wasm.Mem.run.done(pages: Word(64n), max: Maybe<&2, Word(64n)>, r: Maybe<&2, 
 # is64, pages, max and the bytes m, with the n next bytes of s written from a
 # on; None (a trap) when they do not hold, or s ends first
 def Wasm.Mem.run(
-  ok: Bool, +is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, m: Wasm.Bytes, a: Word(64n),
+  ok: Bool, +is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, m: Wasm.Bytes(), a: Word(64n),
   s: Wasm.Mem.Src, +n: Word(64n)
 ) -> Maybe<&2, Wasm.Mem>:
   match ok:
@@ -316,7 +277,7 @@ def Wasm.Mem.drop.one(xs: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
       Some{rest}
 
 def Wasm.Mem.init.of(
-  ok: Bool, is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, m: Wasm.Bytes, a: Word(64n),
+  ok: Bool, is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, m: Wasm.Bytes(), a: Word(64n),
   xs: Maybe<&2, List<&2, Word(8n)>>, n: Word(64n)
 ) -> Maybe<&2, Wasm.Mem>:
   match xs:
@@ -339,8 +300,8 @@ def Wasm.Mem.init(m: Wasm.Mem, +a: Word(64n), xs: List<&2, Word(8n)>, +j: Word(3
 # the bytes m with xs written from a on, when they fit in the room bytes
 # left; None when they do not
 def Wasm.Mem.write.go(
-  xs: List<&2, Word(8n)>, room: Maybe<&2, Word(80n)>, +is64: Bool, +a: Word(64n), m: Wasm.Bytes
-) -> Maybe<&2, Wasm.Bytes>:
+  xs: List<&2, Word(8n)>, room: Maybe<&2, Word(80n)>, +is64: Bool, +a: Word(64n), m: Wasm.Bytes()
+) -> Maybe<&2, Wasm.Bytes()>:
   match xs:
     case Nil{}:
       match room:
@@ -362,7 +323,7 @@ def Wasm.Mem.write.room(ok: Bool, size: Word(80n), a: Word(80n)) -> Maybe<&2, Wo
     case False{}:
       None{}
 
-def Wasm.Mem.write.done(is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, r: Maybe<&2, Wasm.Bytes>) -> Maybe<&2, Wasm.Mem>:
+def Wasm.Mem.write.done(is64: Bool, pages: Word(64n), max: Maybe<&2, Word(64n)>, r: Maybe<&2, Wasm.Bytes()>) -> Maybe<&2, Wasm.Mem>:
   match r:
     case None{}:
       None{}

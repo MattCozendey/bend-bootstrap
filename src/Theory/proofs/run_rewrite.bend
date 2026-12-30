@@ -5,7 +5,6 @@ import ../../Book/proofs/view_term.bend as Vt
 import ../../Eval/impl.bend as Ev
 import ../../Solver/spec.bend as Sv
 import ../../Shared/proofs/kit.bend as K
-import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../impl.bend as Th
 import ../live.bend as Lv
 import ../claims.bend as Cl
@@ -17,7 +16,6 @@ import ./meta_fits.bend as MF
 import ./meta_par.bend as MP
 import ./meta_subst.bend as MS
 import ./subst.bend as S
-import ./par.bend as P
 import ./run_live_alive.bend as Al
 import ./run_live_steps.bend as LS
 import ./run_live.bend as RL
@@ -193,7 +191,11 @@ def open_shut.var(+v: Bk.Term, +k: Nat, +d: Nat, +i: Nat, w: MS.Tri<i, k>, h: {T
   match w:
     case MS.Tri.lt{+l}: K.lt.succ(i, Nat.add(k, d), Equal.sym(Bool, True{}, Nat.is_lt(i, Nat.add(k, d)), S.lt_add(i, k, d, l)))
     case MS.Tri.eq{e}: (%e : {Nat.is_lt(_, 1n+Nat.add(k, d)) == True{} : Bool}; Equal.sym(Bool, True{}, Nat.is_lt(k, 1n+Nat.add(k, d)), MS.lt_self_add(k, d)))
-    case MS.Tri.gt{+j, +e, +l}: %e : {Nat.is_lt(_, 1n+Nat.add(k, d)) == True{} : Bool}; %Equal.sym(Bk.Term, Bk.Term.Var{j}, Ev.Term.lift(Con{v, Nil{}}, k, 1n+j), S.lift_gt(v, k, j, l)) : {Th.Term.is_closed(_, Nat.add(k, d)) == True{} : Bool}; %Equal.sym(Nat, 1n+j, i, e) : {Th.Term.is_closed(Ev.Term.lift(Con{v, Nil{}}, k, _), Nat.add(k, d)) == True{} : Bool}; h
+    case MS.Tri.gt{+j, +e, +l}:
+      %e : {Nat.is_lt(_, 1n+Nat.add(k, d)) == True{} : Bool}
+      %Equal.sym(Bk.Term, Bk.Term.Var{j}, Ev.Term.lift(Con{v, Nil{}}, k, 1n+j), S.lift_gt(v, k, j, l)) : {Th.Term.is_closed(_, Nat.add(k, d)) == True{} : Bool}
+      %Equal.sym(Nat, 1n+j, i, e) : {Th.Term.is_closed(Ev.Term.lift(Con{v, Nil{}}, k, _), Nat.add(k, d)) == True{} : Bool}
+      h
 
 def open_shut(+t: Bk.Term, +v: Bk.Term, +k: Nat, +d: Nat, +h: {Th.Term.is_closed(Ev.Term.subst(t, Con{v, Nil{}}, k), Nat.add(k, d)) == True{} : Bool}) -> {Th.Term.is_closed(t, 1n+Nat.add(k, d)) == True{} : Bool}:
   Vt.term.bool_imp(~K.P2(Bk.Term, Nat), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add, ~(x => k0 => u => Th.Term.is_closed(Ev.Term.subst(u, Con{K.p2.fst(Bk.Term, Nat, x), Nil{}}, k0), Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(x => k0 => u => Th.Term.is_closed(u, 1n+Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(x => k0 => i => Th.Term.is_closed(Ev.Term.lift(Con{K.p2.fst(Bk.Term, Nat, x), Nil{}}, k0, i), Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(x => k0 => i => Nat.is_lt(i, 1n+Nat.add(k0, K.p2.snd(Bk.Term, Nat, x)))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(x => _ => k0 => i => h0 => open_shut.var(K.p2.fst(Bk.Term, Nat, x), k0, K.p2.snd(Bk.Term, Nat, x), i, MS.Tri.of(i, k0), h0)), ~(_ => _ => _ => _ => h0 => h0), t, (v, d), Unit{}, k, h)

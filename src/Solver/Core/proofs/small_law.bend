@@ -4,6 +4,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../spec.bend as D
 import ../laws.bend as L
 import ./heads_typed.bend as Hd
+import ./ctx.bend as Ctx
 
 # A small book for one def
 # ========================
@@ -18,13 +19,10 @@ import ./heads_typed.bend as Hd
 # So one answer stays for all later books in which the defs of S have these types, these bodies and this order. The
 # answer rests on the type alone of a head.
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
 # S is the small book of ds for the names ks, and the def i of ds has the index j in it
 type Small<-S: List<&2, Bk.Def>, -j: Nat, -ds: List<&2, Bk.Def>, -i: Nat> is Data:
   Small{
-    ks: List<&2, Name()>, hd: Hd.Heads(S, D.Defs.keep(ds, ks)),
+    ks: List<&2, Ctx.Name()>, hd: Hd.Heads(S, D.Defs.keep(ds, ks)),
     ek: {Pb.kept(ds, i, ks) == True{} : Bool}, ej: {j == Pb.rank(ds, i, ks) : Nat}}
 
 def Law.Small() -> Type:
@@ -37,8 +35,10 @@ type Stands<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
 # the same for each of the first n defs, as L.Founds
 def StandsAll(-ds: List<&2, Bk.Def>, n: Nat) -> Data:
   match n:
-    case 0n: Unit
-    case 1n++p: Sigma<&2, &2, Stands<ds, p>, _ => StandsAll(ds, p)>
+    case 0n:
+      Unit
+    case 1n++p:
+      Sigma<&2, &2, Stands<ds, p>, _ => StandsAll(ds, p)>
 
 def Law.Stands() -> Type:
   @+ds: List<&2, Bk.Def> -> StandsAll(ds, List.length(&2, Bk.Def, ds)) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>

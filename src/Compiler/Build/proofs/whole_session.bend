@@ -9,6 +9,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../../../Theory/swaps.bend as Sw
@@ -38,45 +39,10 @@ def no_some(-X: Type, -o: List<&2, Word(8n)>, h: {None{} == Some{o} : Maybe<&2, 
 
 # what unbytes reads, of the whole of nf u, is a pair: so u is one
 def pair(u: Bk.Term, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> Head<u>:
-  match u:
-    case Bk.Term.Tup{+q, +a, +b}:
-      Head{q, a, b, {==}}
-    case Bk.Term.Lab{_}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Rfl{}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Var{_}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Ref{_}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Ann{_, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Let{_, _, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Typ{_}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Min{_, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.All{_, _, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Lam{_, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.App{_, _, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Sig{_, _, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Prj{_}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Enu{_}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Mat{_, _, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Efq{}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Eql{_, _, _}:
-      no_some(Head<u>, o, h)
-    case Bk.Term.Rwt{_, _, _}:
-      no_some(Head<u>, o, h)
+  Vt.term.at.f(10n, Maybe<&2, List<&2, Word(8n)>>, u, v => Pg.Program.unbytes(B.Term.whole(By.nf(v))), _ => None{},
+    v => m => {m == Some{o} : Maybe<&2, List<&2, Word(8n)>>} -> Head<v>,
+    +v => h0 => no_some(Head<v>, o, h0), {==},
+    +q => +a => +b => _ => Head{q, a, b, {==}})(h)
 
 # Efq
 # ---
@@ -219,92 +185,25 @@ def halt.ub(+es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}
         k, w, rest, ulab, x8, o1, e, ek, hw, hr)
 
 def halt.enu(E: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +u: Bk.Term, +A: Bk.Term, +B: Bk.Term, +pu: TD.TypedD<es, Nil{}, u, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, +cA: TD.ConvD<es, A, E>, +he: {F.Halt.enu(bk, E, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}) == True{} : Bool}, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> H.Fix(u):
-  match E:
-    case Bk.Term.Var{+z0}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Ref{+z0}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Typ{+z0}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Prj{+z0}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Enu{+ks}:
-      halt.ub(es, live, bk, sub, u, A, B, ks, pu, cA, he, o, H.ub(B.Term.whole(By.nf(u)), o, h))
-    case Bk.Term.Lab{+z0}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Efq{}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Rfl{}:
-      K.ff(H.Fix(u), he)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), he)
+  Vt.term.at.f(12n, Bool, E, {(v => F.Halt.enu(bk, v, Bk.Term.Sig{Bk.Quan.Q1{}, A, B})) : Bk.Term -> Bool}, _ => False{},
+    v => fl => @+cA0: TD.ConvD<es, A, v> -> @+he0: {fl == True{} : Bool} -> H.Fix(u),
+    _ => _ => he0 => K.ff(H.Fix(u), he0), {==},
+    +ks => +cA0 => +he0 => halt.ub(es, live, bk, sub, u, A, B, ks, pu, cA0, he0, o, H.ub(B.Term.whole(By.nf(u)), o, h)))(cA, he)
+
+def halt.sig.q(q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +u: Bk.Term, +pu: TD.TypedD<es, Nil{}, u, Bk.Term.Sig{q, A, B}>, +hk: {F.Halt.is_type(bk, Bk.Term.Sig{q, A, B}) == True{} : Bool}, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> H.Fix(u):
+  match q:
+    case Bk.Quan.Q0{}:
+      K.ff(H.Fix(u), hk)
+    case Bk.Quan.Q1{}:
+      halt.enu(Sw.Type.form(bk, A), es, live, bk, sub, u, A, B, pu, SM.form(es, live, bk, sub, A), hk, o, h)
+    case Bk.Quan.Q2{}:
+      K.ff(H.Fix(u), hk)
 
 def halt.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +u: Bk.Term, +pu: TD.TypedD<es, Nil{}, u, S>, +hk: {F.Halt.is_type(bk, S) == True{} : Bool}, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> H.Fix(u):
-  match S:
-    case Bk.Term.Var{+z0}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Ref{+z0}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Typ{+z0}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Sig{+q, +A, +B}:
-      match q:
-        case Bk.Quan.Q0{}:
-          K.ff(H.Fix(u), hk)
-        case Bk.Quan.Q1{}:
-          halt.enu(Sw.Type.form(bk, A), es, live, bk, sub, u, A, B, pu, SM.form(es, live, bk, sub, A), hk, o, h)
-        case Bk.Quan.Q2{}:
-          K.ff(H.Fix(u), hk)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Prj{+z0}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Enu{+z0}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Lab{+z0}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Efq{}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Rfl{}:
-      K.ff(H.Fix(u), hk)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(H.Fix(u), hk)
+  Vt.term.at.f(9n, Bool, S, {(v => F.Halt.is_type(bk, v)) : Bk.Term -> Bool}, _ => False{},
+    v => fl => @+pu0: TD.TypedD<es, Nil{}, u, v> -> @+hk0: {fl == True{} : Bool} -> H.Fix(u),
+    _ => _ => hk0 => K.ff(H.Fix(u), hk0), {==},
+    +q => +A => +B => +pu0 => +hk0 => halt.sig.q(q, A, B, es, live, bk, sub, u, pu0, hk0, o, h))(pu, hk)
 
 # a halt of a session main whose state's arms Nil and Con are those of a list of bytes (F.Halt.ok, read in es, which
 # the compiler checks before Code.whole) gives the bytes of its whole. SM.sub_reach gives Sub(bk, es) for this bk

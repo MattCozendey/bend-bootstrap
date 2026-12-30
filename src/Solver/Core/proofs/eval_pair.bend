@@ -26,13 +26,17 @@ def pair_same(
   match g:
     case St.Ran{w2, m2, t, +Z, e, ok, +la, pt, ol, kd, qz}:
       St.Ran{w2, m2, t, Z, e, ok, la, pt, ol, Ne.made_tight(Z, K.Kt.pair(A, B), kd, tt),
-        J.may_both(m2, {A == X : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, {Z == K.Kt.pair(X, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {A == X : Bk.Term}, la, qa), J.may_both(m2, {B == Y : Bk.Term}, {Z == K.Kt.pair(A, B) : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {B == Y : Bk.Term}, la, qb), qz, b => z => (%b : {Z == K.Kt.pair(A, _) : Bk.Term}; z)), a => z => (%a : {Z == K.Kt.pair(_, Y) : Bk.Term}; z))}
+        J.may_both(m2, {A == X : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, {Z == K.Kt.pair(X, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {A == X : Bk.Term}, la, qa),
+          J.may_both(m2, {B == Y : Bk.Term}, {Z == K.Kt.pair(A, B) : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {B == Y : Bk.Term}, la, qb), qz,
+            b => z => (%b : {Z == K.Kt.pair(A, _) : Bk.Term}; z)),
+          a => z => (%a : {Z == K.Kt.pair(_, Y) : Bk.Term}; z))}
 
 def pair(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +X: Bk.Term, +Y: Bk.Term,
   pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), ta: Sl.Tight(A), tb: Sl.Tight(B), qa: St.May<m, {A == X : Bk.Term}>, qb: St.May<m, {B == Y : Bk.Term}>
 ) -> J.Gives(c, w, m, K.Kt.pair(X, Y), S.Mk.tup(St.st(m), 1, a, b)):
-  pair_same(c, w, m, A, B, X, Y, S.Mk.tup(St.st(m), 1, a, b), qa, qb, Re.tight_two(Mg.Term.loose(A), Mg.Term.loose(B), ta, tb), Sl.mk_tup(c, w, m, ok, 1, a, b, A, B, {==}, pa, pb, J.older(c, a, hc), J.older(c, b, hc)))
+  pair_same(c, w, m, A, B, X, Y, S.Mk.tup(St.st(m), 1, a, b), qa, qb, Re.tight_two(Mg.Term.loose(A), Mg.Term.loose(B), ta, tb),
+    Sl.mk_tup(c, w, m, ok, 1, a, b, A, B, {==}, pa, pb, J.older(c, a, hc), J.older(c, b, hc)))
 
 def yes(-m: St.M, -A: Bk.Term) -> St.May<m, {A == A : Bk.Term}>:
   St.May.yes{{==}}

@@ -3,7 +3,6 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
-import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../impl.bend as Th
 import ../claims.bend as Cl
 import ./par.bend as P

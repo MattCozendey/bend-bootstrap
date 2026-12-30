@@ -7,11 +7,20 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../Names/proof.bend as Np
 import ../../Build/proofs/kit.bend as K
 import ./used_names.bend as N
+
+def P2(A: Type) -> Type:
+  Sigma<A, _ => A>
+
+def Eq2(-A: Type, p: P2(A)) -> Type:
+  match p:
+    case Tuple{x, y}:
+      {x == y : A}
 
 # Terms with names of the list
 # ----------------------------
@@ -44,46 +53,40 @@ def two(m: Maybe<Maybe<Bk.Term>>, N: List<&2, List<&2, Word(8n)>>) -> Bool:
     case None{}:
       True{}
 
+type ShiftC is Data:
+  ShiftC{d: Nat, N: List<&2, List<&2, Word(8n)>>}
+
+def shift.p(sc: ShiftC, c: Nat, t: Bk.Term) -> Bool:
+  match sc:
+    case ShiftC{_, N}:
+      N.known(t, N)
+
+def shift.q(sc: ShiftC, c: Nat, t: Bk.Term) -> Bool:
+  match sc:
+    case ShiftC{d, N}:
+      N.known(El.Term.shift(t, d, c), N)
+
+def shift.pr(sc: ShiftC, c: Nat, k: List<&2, Word(8n)>) -> Bool:
+  match sc:
+    case ShiftC{_, N}:
+      N.has(N, k)
+
+def shift.ep(sc: ShiftC, +c: Nat) -> {Vt.term.def_f(Bool, shift.p(sc, c)) == Vt.term.bstep(~ShiftC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.p, sc, c) : Bk.Term -> Bool}:
+  match sc:
+    case ShiftC{_, _}:
+      {==}
+
+def shift.eq(sc: ShiftC, +c: Nat) -> {Vt.term.def_f(Bool, shift.q(sc, c)) == Vt.term.bstep(~ShiftC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.q, sc, c) : Bk.Term -> Bool}:
+  match sc:
+    case ShiftC{_, _}:
+      {==}
+
 def shift(t: Bk.Term, +d: Nat, +c: Nat, +N: List<&2, List<&2, Word(8n)>>, +hh: {N.known(t, N) == True{} : Bool}) -> {N.known(El.Term.shift(t, d, c), N) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{+i}:
-      {==}
-    case Bk.Term.Ref{+k}:
-      hh
-    case Bk.Term.Ann{+x, +T}:
-      N.both(N.known(El.Term.shift(x, d, c), N), N.known(El.Term.shift(T, d, c), N), shift(x, d, c, N, Np.and.l(N.known(x, N), N.known(T, N), hh)), shift(T, d, c, N, Np.and.r(N.known(x, N), N.known(T, N), hh)))
-    case Bk.Term.Let{+q, +v, +f}:
-      N.both(N.known(El.Term.shift(v, d, c), N), N.known(El.Term.shift(f, d, 1n+c), N), shift(v, d, c, N, Np.and.l(N.known(v, N), N.known(f, N), hh)), shift(f, d, 1n+c, N, Np.and.r(N.known(v, N), N.known(f, N), hh)))
-    case Bk.Term.Typ{+q}:
-      shift(q, d, c, N, hh)
-    case Bk.Term.Min{+a, +b}:
-      N.both(N.known(El.Term.shift(a, d, c), N), N.known(El.Term.shift(b, d, c), N), shift(a, d, c, N, Np.and.l(N.known(a, N), N.known(b, N), hh)), shift(b, d, c, N, Np.and.r(N.known(a, N), N.known(b, N), hh)))
-    case Bk.Term.All{+q, +A, +B}:
-      N.both(N.known(El.Term.shift(A, d, c), N), N.known(El.Term.shift(B, d, 1n+c), N), shift(A, d, c, N, Np.and.l(N.known(A, N), N.known(B, N), hh)), shift(B, d, 1n+c, N, Np.and.r(N.known(A, N), N.known(B, N), hh)))
-    case Bk.Term.Lam{+q, +f}:
-      shift(f, d, 1n+c, N, hh)
-    case Bk.Term.App{+q, +f, +x}:
-      N.both(N.known(El.Term.shift(f, d, c), N), N.known(El.Term.shift(x, d, c), N), shift(f, d, c, N, Np.and.l(N.known(f, N), N.known(x, N), hh)), shift(x, d, c, N, Np.and.r(N.known(f, N), N.known(x, N), hh)))
-    case Bk.Term.Sig{+q, +A, +B}:
-      N.both(N.known(El.Term.shift(A, d, c), N), N.known(El.Term.shift(B, d, 1n+c), N), shift(A, d, c, N, Np.and.l(N.known(A, N), N.known(B, N), hh)), shift(B, d, 1n+c, N, Np.and.r(N.known(A, N), N.known(B, N), hh)))
-    case Bk.Term.Tup{+q, +a, +b}:
-      N.both(N.known(El.Term.shift(a, d, c), N), N.known(El.Term.shift(b, d, c), N), shift(a, d, c, N, Np.and.l(N.known(a, N), N.known(b, N), hh)), shift(b, d, c, N, Np.and.r(N.known(a, N), N.known(b, N), hh)))
-    case Bk.Term.Prj{+h0}:
-      shift(h0, d, c, N, hh)
-    case Bk.Term.Enu{+ks}:
-      {==}
-    case Bk.Term.Lab{+k}:
-      {==}
-    case Bk.Term.Mat{+k, +h0, +m0}:
-      N.both(N.known(El.Term.shift(h0, d, c), N), N.known(El.Term.shift(m0, d, c), N), shift(h0, d, c, N, Np.and.l(N.known(h0, N), N.known(m0, N), hh)), shift(m0, d, c, N, Np.and.r(N.known(h0, N), N.known(m0, N), hh)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+a, +b, +T}:
-      N.both(N.known(El.Term.shift(a, d, c), N), Bool.and(N.known(El.Term.shift(b, d, c), N), N.known(El.Term.shift(T, d, c), N)), shift(a, d, c, N, Np.and.l(N.known(a, N), Bool.and(N.known(b, N), N.known(T, N)), hh)), N.both(N.known(El.Term.shift(b, d, c), N), N.known(El.Term.shift(T, d, c), N), shift(b, d, c, N, Np.and.l(N.known(b, N), N.known(T, N), Np.and.r(N.known(a, N), Bool.and(N.known(b, N), N.known(T, N)), hh))), shift(T, d, c, N, Np.and.r(N.known(b, N), N.known(T, N), Np.and.r(N.known(a, N), Bool.and(N.known(b, N), N.known(T, N)), hh)))))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+e0, +P, +f}:
-      N.both(N.known(El.Term.shift(e0, d, c), N), Bool.and(N.known(El.Term.shift(P, d, 2n+c), N), N.known(El.Term.shift(f, d, c), N)), shift(e0, d, c, N, Np.and.l(N.known(e0, N), Bool.and(N.known(P, N), N.known(f, N)), hh)), N.both(N.known(El.Term.shift(P, d, 2n+c), N), N.known(El.Term.shift(f, d, c), N), shift(P, d, 2n+c, N, Np.and.l(N.known(P, N), N.known(f, N), Np.and.r(N.known(e0, N), Bool.and(N.known(P, N), N.known(f, N)), hh))), shift(f, d, c, N, Np.and.r(N.known(P, N), N.known(f, N), Np.and.r(N.known(e0, N), Bool.and(N.known(P, N), N.known(f, N)), hh)))))
+  Vt.term.bool_imp(~ShiftC, ~(_ => Unit), ~Nat, ~True{}, ~True{}, ~(n => e => Nat.add(n, e)),
+    ~shift.p, ~shift.q, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~shift.pr, ~shift.pr,
+    ~(+sc => +c0 => shift.ep(sc, c0)), ~(+sc => +c0 => shift.eq(sc, c0)),
+    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => +h => h),
+    t, ShiftC{d, N}, Unit{}, c, hh)
 
 def sub(e: List<&2, Bk.Term>, i: Nat, +N: List<&2, List<&2, Word(8n)>>, +h: {envs(e, N) == True{} : Bool}) -> {N.known(El.Env.sub(e, i), N) == True{} : Bool}:
   match e i:
@@ -108,46 +111,55 @@ def lift(+e: List<&2, Bk.Term>, d: Nat, +i: Nat, +N: List<&2, List<&2, Word(8n)>
     case 1n++p:
       lift.at(Nat.is_lt(i, 1n+p), i, El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), N, shift(El.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n, N, sub(e, Nat.sub(i, 1n+p), N, h)))
 
+type SubstC is Data:
+  SubstC{e: List<&2, Bk.Term>, N: List<&2, List<&2, Word(8n)>>}
+
+def SubstW(sc: SubstC) -> Data:
+  match sc:
+    case SubstC{e, N}:
+      {envs(e, N) == True{} : Bool}
+
+def subst.p(sc: SubstC, c: Nat, t: Bk.Term) -> Bool:
+  match sc:
+    case SubstC{_, N}:
+      N.known(t, N)
+
+def subst.q(sc: SubstC, c: Nat, t: Bk.Term) -> Bool:
+  match sc:
+    case SubstC{e, N}:
+      N.known(El.Term.subst(t, e, c), N)
+
+def subst.qv(sc: SubstC, c: Nat, i: Nat) -> Bool:
+  match sc:
+    case SubstC{e, N}:
+      N.known(El.Term.lift(e, c, i), N)
+
+def subst.pr(sc: SubstC, c: Nat, k: List<&2, Word(8n)>) -> Bool:
+  match sc:
+    case SubstC{_, N}:
+      N.has(N, k)
+
+def subst.ep(sc: SubstC, +c: Nat) -> {Vt.term.def_f(Bool, subst.p(sc, c)) == Vt.term.bstep(~SubstC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~(_ => _ => _ => True{}), ~subst.pr, ~subst.p, sc, c) : Bk.Term -> Bool}:
+  match sc:
+    case SubstC{_, _}:
+      {==}
+
+def subst.eq(sc: SubstC, +c: Nat) -> {Vt.term.def_f(Bool, subst.q(sc, c)) == Vt.term.bstep(~SubstC, ~Nat, ~True{}, ~(n => e => Nat.add(n, e)), ~subst.qv, ~subst.pr, ~subst.q, sc, c) : Bk.Term -> Bool}:
+  match sc:
+    case SubstC{_, _}:
+      {==}
+
+def subst.hv(sc: SubstC, +w: SubstW(sc), +d: Nat, +i: Nat, +h: {True{} == True{} : Bool}) -> {subst.qv(sc, d, i) == True{} : Bool}:
+  match sc:
+    case SubstC{e, N}:
+      lift(e, d, i, N, w)
+
 def subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +N: List<&2, List<&2, Word(8n)>>, +hh: {N.known(t, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}) -> {N.known(El.Term.subst(t, e, d), N) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{+i}:
-      lift(e, d, i, N, g)
-    case Bk.Term.Ref{+k}:
-      hh
-    case Bk.Term.Ann{+x, +T}:
-      N.both(N.known(El.Term.subst(x, e, d), N), N.known(El.Term.subst(T, e, d), N), subst(x, e, d, N, Np.and.l(N.known(x, N), N.known(T, N), hh), g), subst(T, e, d, N, Np.and.r(N.known(x, N), N.known(T, N), hh), g))
-    case Bk.Term.Let{+q, +v, +f}:
-      N.both(N.known(El.Term.subst(v, e, d), N), N.known(El.Term.subst(f, e, 1n+d), N), subst(v, e, d, N, Np.and.l(N.known(v, N), N.known(f, N), hh), g), subst(f, e, 1n+d, N, Np.and.r(N.known(v, N), N.known(f, N), hh), g))
-    case Bk.Term.Typ{+q}:
-      subst(q, e, d, N, hh, g)
-    case Bk.Term.Min{+a, +b}:
-      N.both(N.known(El.Term.subst(a, e, d), N), N.known(El.Term.subst(b, e, d), N), subst(a, e, d, N, Np.and.l(N.known(a, N), N.known(b, N), hh), g), subst(b, e, d, N, Np.and.r(N.known(a, N), N.known(b, N), hh), g))
-    case Bk.Term.All{+q, +A, +B}:
-      N.both(N.known(El.Term.subst(A, e, d), N), N.known(El.Term.subst(B, e, 1n+d), N), subst(A, e, d, N, Np.and.l(N.known(A, N), N.known(B, N), hh), g), subst(B, e, 1n+d, N, Np.and.r(N.known(A, N), N.known(B, N), hh), g))
-    case Bk.Term.Lam{+q, +f}:
-      subst(f, e, 1n+d, N, hh, g)
-    case Bk.Term.App{+q, +f, +x}:
-      N.both(N.known(El.Term.subst(f, e, d), N), N.known(El.Term.subst(x, e, d), N), subst(f, e, d, N, Np.and.l(N.known(f, N), N.known(x, N), hh), g), subst(x, e, d, N, Np.and.r(N.known(f, N), N.known(x, N), hh), g))
-    case Bk.Term.Sig{+q, +A, +B}:
-      N.both(N.known(El.Term.subst(A, e, d), N), N.known(El.Term.subst(B, e, 1n+d), N), subst(A, e, d, N, Np.and.l(N.known(A, N), N.known(B, N), hh), g), subst(B, e, 1n+d, N, Np.and.r(N.known(A, N), N.known(B, N), hh), g))
-    case Bk.Term.Tup{+q, +a, +b}:
-      N.both(N.known(El.Term.subst(a, e, d), N), N.known(El.Term.subst(b, e, d), N), subst(a, e, d, N, Np.and.l(N.known(a, N), N.known(b, N), hh), g), subst(b, e, d, N, Np.and.r(N.known(a, N), N.known(b, N), hh), g))
-    case Bk.Term.Prj{+h0}:
-      subst(h0, e, d, N, hh, g)
-    case Bk.Term.Enu{+ks}:
-      {==}
-    case Bk.Term.Lab{+k}:
-      {==}
-    case Bk.Term.Mat{+k, +h0, +m0}:
-      N.both(N.known(El.Term.subst(h0, e, d), N), N.known(El.Term.subst(m0, e, d), N), subst(h0, e, d, N, Np.and.l(N.known(h0, N), N.known(m0, N), hh), g), subst(m0, e, d, N, Np.and.r(N.known(h0, N), N.known(m0, N), hh), g))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+a, +b, +T}:
-      N.both(N.known(El.Term.subst(a, e, d), N), Bool.and(N.known(El.Term.subst(b, e, d), N), N.known(El.Term.subst(T, e, d), N)), subst(a, e, d, N, Np.and.l(N.known(a, N), Bool.and(N.known(b, N), N.known(T, N)), hh), g), N.both(N.known(El.Term.subst(b, e, d), N), N.known(El.Term.subst(T, e, d), N), subst(b, e, d, N, Np.and.l(N.known(b, N), N.known(T, N), Np.and.r(N.known(a, N), Bool.and(N.known(b, N), N.known(T, N)), hh)), g), subst(T, e, d, N, Np.and.r(N.known(b, N), N.known(T, N), Np.and.r(N.known(a, N), Bool.and(N.known(b, N), N.known(T, N)), hh)), g)))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+e0, +P, +f}:
-      N.both(N.known(El.Term.subst(e0, e, d), N), Bool.and(N.known(El.Term.subst(P, e, 2n+d), N), N.known(El.Term.subst(f, e, d), N)), subst(e0, e, d, N, Np.and.l(N.known(e0, N), Bool.and(N.known(P, N), N.known(f, N)), hh), g), N.both(N.known(El.Term.subst(P, e, 2n+d), N), N.known(El.Term.subst(f, e, d), N), subst(P, e, 2n+d, N, Np.and.l(N.known(P, N), N.known(f, N), Np.and.r(N.known(e0, N), Bool.and(N.known(P, N), N.known(f, N)), hh)), g), subst(f, e, d, N, Np.and.r(N.known(P, N), N.known(f, N), Np.and.r(N.known(e0, N), Bool.and(N.known(P, N), N.known(f, N)), hh)), g)))
+  Vt.term.bool_imp(~SubstC, ~SubstW, ~Nat, ~True{}, ~True{}, ~(n => e0 => Nat.add(n, e0)),
+    ~subst.p, ~subst.q, ~(_ => _ => _ => True{}), ~subst.qv, ~subst.pr, ~subst.pr,
+    ~(+sc => +c0 => subst.ep(sc, c0)), ~(+sc => +c0 => subst.eq(sc, c0)),
+    ~(+sc => +w => +c0 => +i => +h => subst.hv(sc, w, c0, i, h)), ~(_ => _ => _ => _ => +h => h),
+    t, SubstC{e, N}, g, d, hh)
 
 def inst(+f: Bk.Term, +v: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}, g: {N.known(v, N) == True{} : Bool}) -> {N.known(El.Term.inst(f, v), N) == True{} : Bool}:
   subst(f, Con{v, Nil{}}, 0n, N, h, N.both(N.known(v, N), True{}, g, {==}))
@@ -160,86 +172,16 @@ def spine(xs: List<&2, El.Arg>, +t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +
       spine(rest, Bk.Term.App{q, t, x}, N, Np.and.r(N.known(x, N), args(rest, N), h), N.both(N.known(t, N), N.known(x, N), g, Np.and.l(N.known(x, N), args(rest, N), h)))
 
 def head(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}) -> {N.known(El.Term.head(t), N) == True{} : Bool}:
-  match t:
-    case Bk.Term.App{+q, +f, +x}:
-      head(f, N, Np.and.l(N.known(f, N), N.known(x, N), h))
-    case Bk.Term.Var{+z0}:
-      h
-    case Bk.Term.Ref{+z0}:
-      h
-    case Bk.Term.Ann{+z0, +z1}:
-      h
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      h
-    case Bk.Term.Typ{+z0}:
-      h
-    case Bk.Term.Min{+z0, +z1}:
-      h
-    case Bk.Term.All{+z0, +z1, +z2}:
-      h
-    case Bk.Term.Lam{+z0, +z1}:
-      h
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      h
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      h
-    case Bk.Term.Prj{+z0}:
-      h
-    case Bk.Term.Enu{+z0}:
-      h
-    case Bk.Term.Lab{+z0}:
-      h
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      h
-    case Bk.Term.Efq{}:
-      h
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      h
-    case Bk.Term.Rfl{}:
-      h
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      h
+  Vt.term.app_ind(~Bk.Term, ~El.Term.head, ~(u => u),
+    ~(u => r => @+N0: List<&2, List<&2, Word(8n)>> -> @+h0: {N.known(u, N0) == True{} : Bool} -> {N.known(r, N0) == True{} : Bool}),
+    ~(_ => _ => +h0 => h0), ~{==},
+    ~(_ => +f => +x => ih => +N0 => +h0 => ih(N0, Np.and.l(N.known(f, N0), N.known(x, N0), h0))), t)(N, h)
 
 def spread(t: Bk.Term, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}, g: {args(xs, N) == True{} : Bool}) -> {args(El.Term.args(t, xs), N) == True{} : Bool}:
-  match t:
-    case Bk.Term.App{+q, +f, +x}:
-      spread(f, Con{El.Arg{q, x}, xs}, N, Np.and.l(N.known(f, N), N.known(x, N), h), N.both(N.known(x, N), args(xs, N), Np.and.r(N.known(f, N), N.known(x, N), h), g))
-    case Bk.Term.Var{+z0}:
-      g
-    case Bk.Term.Ref{+z0}:
-      g
-    case Bk.Term.Ann{+z0, +z1}:
-      g
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Typ{+z0}:
-      g
-    case Bk.Term.Min{+z0, +z1}:
-      g
-    case Bk.Term.All{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Lam{+z0, +z1}:
-      g
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Prj{+z0}:
-      g
-    case Bk.Term.Enu{+z0}:
-      g
-    case Bk.Term.Lab{+z0}:
-      g
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Efq{}:
-      g
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Rfl{}:
-      g
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      g
+  Vt.term.app_ind(~(List<&2, El.Arg> -> List<&2, El.Arg>), ~(u => xs0 => El.Term.args(u, xs0)), ~(_ => xs0 => xs0),
+    ~(u => r => @+xs0: List<&2, El.Arg> -> @+N0: List<&2, List<&2, Word(8n)>> -> @+h0: {N.known(u, N0) == True{} : Bool} -> @g0: {args(xs0, N0) == True{} : Bool} -> {args(r(xs0), N0) == True{} : Bool}),
+    ~(_ => _ => _ => _ => g0 => g0), ~{==},
+    ~(+q => +f => +x => ih => +xs0 => +N0 => +h0 => g0 => ih(Con{El.Arg{q, x}, xs0}, N0, Np.and.l(N.known(f, N0), N.known(x, N0), h0), N.both(N.known(x, N0), args(xs0, N0), Np.and.r(N.known(f, N0), N.known(x, N0), h0), g0))), t)(xs, N, h, g)
 
 # Calls
 # -----
@@ -277,170 +219,75 @@ def walk.leaf(b: Bool, xs: List<&2, El.Arg>, -u: Bk.Term, -N: List<&2, List<&2, 
 def leaf(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(t, N) == True{} : Bool}, g: {envs(e, N) == True{} : Bool}, k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk.leaf(El.Term.takes(t), xs, El.Term.spine(xs, El.Term.subst(t, e, 0n))), N) == True{} : Bool}:
   walk.leaf(El.Term.takes(t), xs, El.Term.spine(xs, El.Term.subst(t, e, 0n)), N, spine(xs, El.Term.subst(t, e, 0n), N, k, subst(t, e, 0n, N, h, g)))
 
-def walk(t: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}, +k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk(t, e, xs), N) == True{} : Bool}:
-  match t xs:
-    case Bk.Term.Lam{+p, +f} Con{El.Arg{+q, +x}, +rest}:
-      walk.if(El.Quan.binds(p, q, x), El.Eval.walk(f, Con{x, e}, rest), N,
-        walk(f, Con{x, e}, rest, N, h, N.both(N.known(x, N), envs(e, N), Np.and.l(N.known(x, N), args(rest, N), k), g), Np.and.r(N.known(x, N), args(rest, N), k)))
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Tup{+r, +a, +b}}, +rest}:
-      +ab = {Np.and.l(Bool.and(N.known(a, N), N.known(b, N)), args(rest, N), k) : {Bool.and(N.known(a, N), N.known(b, N)) == True{} : Bool}}
-      walk.if(El.Quan.live(q), El.Eval.walk(f, e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, rest}}), N,
-        walk(f, e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, rest}}, N, h, g,
-          N.both(N.known(a, N), Bool.and(N.known(b, N), args(rest, N)), Np.and.l(N.known(a, N), N.known(b, N), ab),
-            N.both(N.known(b, N), args(rest, N), Np.and.r(N.known(a, N), N.known(b, N), ab), Np.and.r(Bool.and(N.known(a, N), N.known(b, N)), args(rest, N), k)))))
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Lab{+l}}, +rest}:
-      walk.if(El.Quan.live(q), El.Eval.walk.pick(Sd.Name.is_eq(l, j), El.Eval.walk(f, e, rest), El.Eval.walk(m, e, Con{El.Arg{q, Bk.Term.Lab{l}}, rest})), N,
-        walk.pick(Sd.Name.is_eq(l, j), El.Eval.walk(f, e, rest), El.Eval.walk(m, e, Con{El.Arg{q, Bk.Term.Lab{l}}, rest}), N,
-          walk(f, e, rest, N, Np.and.l(N.known(f, N), N.known(m, N), h), g, k),
-          walk(m, e, Con{El.Arg{q, Bk.Term.Lab{l}}, rest}, N, Np.and.r(N.known(f, N), N.known(m, N), h), g, k)))
-    case Bk.Term.App{+q, +f, Bk.Term.Var{+v}} +ys:
-      walk.app(El.Term.takes(El.Term.head(f)), El.Eval.walk(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, ys}), El.Term.spine(ys, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n)), N,
-        walk(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, ys}, N, Np.and.l(N.known(f, N), True{}, h), g, N.both(N.known(El.Env.sub(e, v), N), args(ys, N), sub(e, v, N, g), k)),
-        spine(ys, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n), N, k, subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n, N, h, g)))
-    case Bk.Term.Lam{+p, +f} Nil{}:
+def WalkG(u: Bk.Term, f0: @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Maybe<Maybe<Bk.Term>>) -> Type:
+  @+e: List<&2, Bk.Term> -> @+xs: List<&2, El.Arg> -> @+N: List<&2, List<&2, Word(8n)>> -> @+h: {N.known(u, N) == True{} : Bool} -> @+g: {envs(e, N) == True{} : Bool} -> @+k: {args(xs, N) == True{} : Bool} -> {two(f0(e, xs), N) == True{} : Bool}
+
+def walk.lam(+p: Bk.Quan, +f: Bk.Term, ih: WalkG(f, El.Eval.walk(f)), +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(Bk.Term.Lam{p, f}, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}, +k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk(Bk.Term.Lam{p, f}, e, xs), N) == True{} : Bool}:
+  match xs:
+    case Nil{}:
       leaf(Bk.Term.Lam{p, f}, e, Nil{}, N, h, g, k)
-    case Bk.Term.Prj{+f} Nil{}:
+    case Con{El.Arg{+q, +x}, +rest}:
+      walk.if(El.Quan.binds(p, q, x), El.Eval.walk(f, Con{x, e}, rest), N,
+        ih(Con{x, e}, rest, N, h, N.both(N.known(x, N), envs(e, N), Np.and.l(N.known(x, N), args(rest, N), k), g), Np.and.r(N.known(x, N), args(rest, N), k)))
+
+def walk.prj(+f: Bk.Term, ih: WalkG(f, El.Eval.walk(f)), +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(Bk.Term.Prj{f}, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}, +k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk(Bk.Term.Prj{f}, e, xs), N) == True{} : Bool}:
+  match xs:
+    case Nil{}:
       leaf(Bk.Term.Prj{f}, e, Nil{}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Var{+z0}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Var{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Ref{+z0}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Ref{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Ann{+z0, +z1}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Ann{z0, z1}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Let{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Let{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Typ{+z0}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Typ{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Min{+z0, +z1}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Min{z0, z1}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.All{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.All{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Lam{+z0, +z1}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Lam{z0, z1}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.App{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.App{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Sig{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Sig{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Prj{+z0}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Prj{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Enu{+z0}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Enu{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Lab{+z0}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Lab{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Mat{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Mat{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Efq{}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Efq{}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Eql{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Eql{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Rfl{}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Rfl{}}, rest}, N, h, g, k)
-    case Bk.Term.Prj{+f} Con{El.Arg{+q, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, Bk.Term.Rwt{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Nil{}:
+    case Con{El.Arg{+q, +y}, +rest}:
+      Vt.term.at.f(10n, Maybe<Maybe<Bk.Term>>, y,
+        u => El.Eval.walk(Bk.Term.Prj{f}, e, Con{El.Arg{q, u}, rest}),
+        u => El.Eval.walk.leaf(El.Term.takes(Bk.Term.Prj{f}), Con{El.Arg{q, u}, rest}, El.Term.spine(Con{El.Arg{q, u}, rest}, El.Term.subst(Bk.Term.Prj{f}, e, 0n))),
+        u => r => @+k0: {args(Con{El.Arg{q, u}, rest}, N) == True{} : Bool} -> {two(r, N) == True{} : Bool},
+        +u => +k0 => leaf(Bk.Term.Prj{f}, e, Con{El.Arg{q, u}, rest}, N, h, g, k0), {==},
+        +r => +a => +b => +k0 =>
+          (+ab = {Np.and.l(Bool.and(N.known(a, N), N.known(b, N)), args(rest, N), k0) : {Bool.and(N.known(a, N), N.known(b, N)) == True{} : Bool}};
+          walk.if(El.Quan.live(q), El.Eval.walk(f, e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, rest}}), N,
+            ih(e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, rest}}, N, h, g,
+              N.both(N.known(a, N), Bool.and(N.known(b, N), args(rest, N)), Np.and.l(N.known(a, N), N.known(b, N), ab),
+                N.both(N.known(b, N), args(rest, N), Np.and.r(N.known(a, N), N.known(b, N), ab), Np.and.r(Bool.and(N.known(a, N), N.known(b, N)), args(rest, N), k0)))))))(k)
+
+def walk.mat(+j: List<&2, Word(8n)>, +f: Bk.Term, +m: Bk.Term, ihf: WalkG(f, El.Eval.walk(f)), ihm: WalkG(m, El.Eval.walk(m)), +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(Bk.Term.Mat{j, f, m}, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}, +k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk(Bk.Term.Mat{j, f, m}, e, xs), N) == True{} : Bool}:
+  match xs:
+    case Nil{}:
       leaf(Bk.Term.Mat{j, f, m}, e, Nil{}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Var{+z0}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Var{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Ref{+z0}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Ref{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Ann{+z0, +z1}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Ann{z0, z1}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Let{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Let{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Typ{+z0}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Typ{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Min{+z0, +z1}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Min{z0, z1}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.All{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.All{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Lam{+z0, +z1}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Lam{z0, z1}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.App{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.App{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Sig{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Sig{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Tup{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Tup{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Prj{+z0}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Prj{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Enu{+z0}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Enu{z0}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Mat{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Mat{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Efq{}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Efq{}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Eql{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Eql{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Rfl{}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Rfl{}}, rest}, N, h, g, k)
-    case Bk.Term.Mat{+j, +f, +m} Con{El.Arg{+q, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest}:
-      leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, Bk.Term.Rwt{z0, z1, z2}}, rest}, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Ref{+z0}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Ref{z0}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Ann{+z0, +z1}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Ann{z0, z1}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Let{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Let{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Typ{+z0}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Typ{z0}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Min{+z0, +z1}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Min{z0, z1}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.All{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.All{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Lam{+z0, +z1}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Lam{z0, z1}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.App{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.App{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Sig{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Sig{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Tup{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Tup{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Prj{+z0}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Prj{z0}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Enu{+z0}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Enu{z0}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Lab{+z0}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Lab{z0}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Mat{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Mat{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Efq{}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Efq{}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Eql{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Eql{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Rfl{}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Rfl{}}, e, ys, N, h, g, k)
-    case Bk.Term.App{+q, +f, Bk.Term.Rwt{+z0, +z1, +z2}} +ys:
-      leaf(Bk.Term.App{q, f, Bk.Term.Rwt{z0, z1, z2}}, e, ys, N, h, g, k)
-    case Bk.Term.Var{+z0} +ys:
-      leaf(Bk.Term.Var{z0}, e, ys, N, h, g, k)
-    case Bk.Term.Ref{+z0} +ys:
-      leaf(Bk.Term.Ref{z0}, e, ys, N, h, g, k)
-    case Bk.Term.Ann{+z0, +z1} +ys:
-      leaf(Bk.Term.Ann{z0, z1}, e, ys, N, h, g, k)
-    case Bk.Term.Let{+z0, +z1, +z2} +ys:
-      leaf(Bk.Term.Let{z0, z1, z2}, e, ys, N, h, g, k)
-    case Bk.Term.Typ{+z0} +ys:
-      leaf(Bk.Term.Typ{z0}, e, ys, N, h, g, k)
-    case Bk.Term.Min{+z0, +z1} +ys:
-      leaf(Bk.Term.Min{z0, z1}, e, ys, N, h, g, k)
-    case Bk.Term.All{+z0, +z1, +z2} +ys:
-      leaf(Bk.Term.All{z0, z1, z2}, e, ys, N, h, g, k)
-    case Bk.Term.Sig{+z0, +z1, +z2} +ys:
-      leaf(Bk.Term.Sig{z0, z1, z2}, e, ys, N, h, g, k)
-    case Bk.Term.Tup{+z0, +z1, +z2} +ys:
-      leaf(Bk.Term.Tup{z0, z1, z2}, e, ys, N, h, g, k)
-    case Bk.Term.Enu{+z0} +ys:
-      leaf(Bk.Term.Enu{z0}, e, ys, N, h, g, k)
-    case Bk.Term.Lab{+z0} +ys:
-      leaf(Bk.Term.Lab{z0}, e, ys, N, h, g, k)
-    case Bk.Term.Efq{} +ys:
-      leaf(Bk.Term.Efq{}, e, ys, N, h, g, k)
-    case Bk.Term.Eql{+z0, +z1, +z2} +ys:
-      leaf(Bk.Term.Eql{z0, z1, z2}, e, ys, N, h, g, k)
-    case Bk.Term.Rfl{} +ys:
-      leaf(Bk.Term.Rfl{}, e, ys, N, h, g, k)
-    case Bk.Term.Rwt{+z0, +z1, +z2} +ys:
-      leaf(Bk.Term.Rwt{z0, z1, z2}, e, ys, N, h, g, k)
+    case Con{El.Arg{+q, +y}, +rest}:
+      Vt.term.at.f(13n, Maybe<Maybe<Bk.Term>>, y,
+        u => El.Eval.walk(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, u}, rest}),
+        u => El.Eval.walk.leaf(El.Term.takes(Bk.Term.Mat{j, f, m}), Con{El.Arg{q, u}, rest}, El.Term.spine(Con{El.Arg{q, u}, rest}, El.Term.subst(Bk.Term.Mat{j, f, m}, e, 0n))),
+        u => r => @+k0: {args(Con{El.Arg{q, u}, rest}, N) == True{} : Bool} -> {two(r, N) == True{} : Bool},
+        +u => +k0 => leaf(Bk.Term.Mat{j, f, m}, e, Con{El.Arg{q, u}, rest}, N, h, g, k0), {==},
+        +l => +k0 =>
+          walk.if(El.Quan.live(q), El.Eval.walk.pick(Sd.Name.is_eq(l, j), El.Eval.walk(f, e, rest), El.Eval.walk(m, e, Con{El.Arg{q, Bk.Term.Lab{l}}, rest})), N,
+            walk.pick(Sd.Name.is_eq(l, j), El.Eval.walk(f, e, rest), El.Eval.walk(m, e, Con{El.Arg{q, Bk.Term.Lab{l}}, rest}), N,
+              ihf(e, rest, N, Np.and.l(N.known(f, N), N.known(m, N), h), g, k0),
+              ihm(e, Con{El.Arg{q, Bk.Term.Lab{l}}, rest}, N, Np.and.r(N.known(f, N), N.known(m, N), h), g, k0))))(k)
+
+def walk.c_app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ih: WalkG(f, El.Eval.walk(f)), +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(Bk.Term.App{q, f, x}, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}, +k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk(Bk.Term.App{q, f, x}, e, xs), N) == True{} : Bool}:
+  Vt.term.at.f(0n, Maybe<Maybe<Bk.Term>>, x,
+    u => El.Eval.walk(Bk.Term.App{q, f, u}, e, xs),
+    u => El.Eval.walk.leaf(El.Term.takes(Bk.Term.App{q, f, u}), xs, El.Term.spine(xs, El.Term.subst(Bk.Term.App{q, f, u}, e, 0n))),
+    u => r => @+h0: {N.known(Bk.Term.App{q, f, u}, N) == True{} : Bool} -> {two(r, N) == True{} : Bool},
+    +u => +h0 => leaf(Bk.Term.App{q, f, u}, e, xs, N, h0, g, k), {==},
+    +v => +h0 =>
+      walk.app(El.Term.takes(El.Term.head(f)), El.Eval.walk(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, xs}), El.Term.spine(xs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n)), N,
+        ih(e, Con{El.Arg{q, El.Env.sub(e, v)}, xs}, N, Np.and.l(N.known(f, N), True{}, h0), g, N.both(N.known(El.Env.sub(e, v), N), args(xs, N), sub(e, v, N, g), k)),
+        spine(xs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n), N, k, subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n, N, h0, g))))(h)
+
+def walk(t: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +h: {N.known(t, N) == True{} : Bool}, +g: {envs(e, N) == True{} : Bool}, +k: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.walk(t, e, xs), N) == True{} : Bool}:
+  Vt.term.walk_ind(
+    ~(@+e0: List<&2, Bk.Term> -> @+xs0: List<&2, El.Arg> -> Maybe<Maybe<Bk.Term>>),
+    ~(u => +e0 => +xs0 => El.Eval.walk(u, e0, xs0)),
+    ~(u => +e0 => +xs0 => El.Eval.walk.leaf(El.Term.takes(u), xs0, El.Term.spine(xs0, El.Term.subst(u, e0, 0n)))),
+    ~WalkG,
+    ~(+u => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => leaf(u, e0, xs0, N0, h0, g0, k0)),
+    ~{==},
+    ~(+p => +f => ih => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => walk.lam(p, f, ih, e0, xs0, N0, h0, g0, k0)),
+    ~walk.c_app,
+    ~(+f => ih => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => walk.prj(f, ih, e0, xs0, N0, h0, g0, k0)),
+    ~(+j => +f => +m => ihf => ihm => +e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => walk.mat(j, f, m, ihf, ihm, e0, xs0, N0, h0, g0, k0)),
+    ~(+e0 => +xs0 => +N0 => +h0 => +g0 => +k0 => leaf(Bk.Term.Efq{}, e0, xs0, N0, h0, g0, k0)),
+    t)(e, xs, N, h, g, k)
 
 # Books that agree
 # ----------------
@@ -489,46 +336,12 @@ def within(-k: List<&2, Word(8n)>, -N: List<&2, List<&2, Word(8n)>>, -ds: List<&
 # ------------------
 
 def call.head.same(h: Bk.Term, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, a: Agree(N, N, ds, es), hh: {N.known(h, N) == True{} : Bool}) -> {El.Eval.callWalk.head(ds, h, xs) == El.Eval.callWalk.head(es, h, xs) : Maybe<Maybe<Bk.Term>>}:
-  match h:
-    case Bk.Term.Ref{+k}:
-      %same(k, N, ds, es, at(N, k, N, ds, es, a, hh)) : {El.Eval.callWalk.def(El.Book.get(ds, k), xs) == El.Eval.callWalk.def(_, xs) : Maybe<Maybe<Bk.Term>>}
-      {==}
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.at.f(1n, P2(Maybe<Maybe<Bk.Term>>), h,
+    u => Tuple{El.Eval.callWalk.head(ds, u, xs), El.Eval.callWalk.head(es, u, xs)},
+    _ => Tuple{None{}, None{}},
+    u => p => {N.known(u, N) == True{} : Bool} -> Eq2(Maybe<Maybe<Bk.Term>>, p),
+    _ => _ => {==}, {==},
+    +k => h0 => (%same(k, N, ds, es, at(N, k, N, ds, es, a, h0)) : {El.Eval.callWalk.def(El.Book.get(ds, k), xs) == El.Eval.callWalk.def(_, xs) : Maybe<Maybe<Bk.Term>>}; {==}))(hh)
 
 def call.same(+t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, a: Agree(N, N, ds, es), h: {N.known(t, N) == True{} : Bool}) -> {El.Eval.callWalk(ds, t) == El.Eval.callWalk(es, t) : Maybe<Maybe<Bk.Term>>}:
   call.head.same(El.Term.head(t), El.Term.args(t, Nil{}), N, ds, es, a, head(t, N, h))
@@ -541,45 +354,11 @@ def call.def(m: Maybe<Bk.Def>, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word
       walk(v, Nil{}, xs, N, Np.and.r(N.known(T, N), N.known(v, N), h), {==}, g)
 
 def call.head.in(h: Bk.Term, +xs: List<&2, El.Arg>, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, a: Agree(N, N, ds, es), hh: {N.known(h, N) == True{} : Bool}, g: {args(xs, N) == True{} : Bool}) -> {two(El.Eval.callWalk.head(ds, h, xs), N) == True{} : Bool}:
-  match h:
-    case Bk.Term.Ref{+k}:
-      call.def(El.Book.get(ds, k), xs, N, within(k, N, ds, es, at(N, k, N, ds, es, a, hh)), g)
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.at.f(1n, Maybe<Maybe<Bk.Term>>, h,
+    u => El.Eval.callWalk.head(ds, u, xs), _ => None{},
+    u => r => {N.known(u, N) == True{} : Bool} -> {two(r, N) == True{} : Bool},
+    _ => _ => {==}, {==},
+    +k => h0 => call.def(El.Book.get(ds, k), xs, N, within(k, N, ds, es, at(N, k, N, ds, es, a, h0)), g))(hh)
 
 def call.in(+t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {two(El.Eval.callWalk(ds, t), N) == True{} : Bool}:
   call.head.in(El.Term.head(t), El.Term.args(t, Nil{}), N, ds, es, a, head(t, N, h), spread(t, Nil{}, N, h, {==}))
@@ -587,57 +366,44 @@ def call.in(+t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>
 # Values
 # ------
 
+def ValsG(u: Bk.Term, f0: List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> P2(Bool)) -> Type:
+  @+b: Bool -> @+N: List<&2, List<&2, Word(8n)>> -> @+ds: List<&2, Bk.Def> -> @+es: List<&2, Bk.Def> -> @+a: Agree(N, N, ds, es) -> @+h: {N.known(u, N) == True{} : Bool} -> Eq2(Bool, f0(ds, es, b))
+
+def vals.tup(+q: Bk.Quan, +x: Bk.Term, +y: Bk.Term,
+  ihx: ValsG(x, ds => es => b => Tuple{El.Eval.vals(ds, x, b), El.Eval.vals(es, x, b)}),
+  ihy: ValsG(y, ds => es => b => Tuple{El.Eval.vals(ds, y, b), El.Eval.vals(es, y, b)}),
+  b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Tup{q, x, y}, N) == True{} : Bool}) ->
+  {El.Eval.vals(ds, Bk.Term.Tup{q, x, y}, b) == El.Eval.vals(es, Bk.Term.Tup{q, x, y}, b) : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      %ihx(False{}, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})), El.Eval.vals(ds, y, False{})) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), _), El.Eval.vals(es, y, False{})) : Bool}
+      %ihy(False{}, N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})), El.Eval.vals(ds, y, False{})) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})), _) : Bool}
+      {==}
+
+def vals.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
+  ihf: ValsG(f, ds => es => b => Tuple{El.Eval.vals(ds, f, b), El.Eval.vals(es, f, b)}),
+  ihx: ValsG(x, ds => es => b => Tuple{El.Eval.vals(ds, x, b), El.Eval.vals(es, x, b)}),
+  +b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.App{q, f, x}, N) == True{} : Bool}) ->
+  {El.Eval.vals(ds, Bk.Term.App{q, f, x}, b) == El.Eval.vals(es, Bk.Term.App{q, f, x}, b) : Bool}:
+  +l = {El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), El.Eval.callWalk(ds, Bk.Term.App{q, f, x})) : Bool}
+  %ihf(True{}, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h)) : {l == El.Eval.vals.app(b, Bool.and(_, Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(es, x, False{}))), El.Eval.callWalk(es, Bk.Term.App{q, f, x})) : Bool}
+  %ihx(False{}, N, ds, es, a, Np.and.r(N.known(f, N), N.known(x, N), h)) : {l == El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), _)), El.Eval.callWalk(es, Bk.Term.App{q, f, x})) : Bool}
+  %call.same(Bk.Term.App{q, f, x}, N, ds, es, a, h) : {l == El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), _) : Bool}
+  {==}
+
 def vals.same(t: Bk.Term, b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {El.Eval.vals(ds, t, b) == El.Eval.vals(es, t, b) : Bool}:
-  match t:
-    case Bk.Term.Tup{+q, +x, +y}:
-      match b:
-        case True{}:
-          {==}
-        case False{}:
-          %vals.same(x, False{}, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})), El.Eval.vals(ds, y, False{})) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), _), El.Eval.vals(es, y, False{})) : Bool}
-          %vals.same(y, False{}, N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})), El.Eval.vals(ds, y, False{})) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})), _) : Bool}
-          {==}
-    case Bk.Term.App{+q, +f, +x}:
-      +l = {El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), El.Eval.callWalk(ds, Bk.Term.App{q, f, x})) : Bool}
-      %vals.same(f, True{}, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h)) : {l == El.Eval.vals.app(b, Bool.and(_, Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(es, x, False{}))), El.Eval.callWalk(es, Bk.Term.App{q, f, x})) : Bool}
-      %vals.same(x, False{}, N, ds, es, a, Np.and.r(N.known(f, N), N.known(x, N), h)) : {l == El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), _)), El.Eval.callWalk(es, Bk.Term.App{q, f, x})) : Bool}
-      %call.same(Bk.Term.App{q, f, x}, N, ds, es, a, h) : {l == El.Eval.vals.app(b, Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), _) : Bool}
-      {==}
-    case Bk.Term.Ref{+k}:
-      %call.same(Bk.Term.Ref{k}, N, ds, es, a, h) : {El.Eval.vals.ref(b, El.Eval.callWalk(ds, Bk.Term.Ref{k})) == El.Eval.vals.ref(b, _) : Bool}
-      {==}
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.vals_ind(
+    ~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> P2(Bool)),
+    ~(u => ds0 => es0 => b0 => Tuple{El.Eval.vals(ds0, u, b0), El.Eval.vals(es0, u, b0)}),
+    ~(u => _ => _ => b0 => Tuple{El.Eval.vals(Nil{}, u, b0), El.Eval.vals(Nil{}, u, b0)}),
+    ~ValsG,
+    ~(_ => _ => _ => _ => _ => _ => _ => {==}), ~{==},
+    ~(+k => +b0 => +N0 => +ds0 => +es0 => +a0 => +h0 => (%call.same(Bk.Term.Ref{k}, N0, ds0, es0, a0, h0) : {El.Eval.vals.ref(b0, El.Eval.callWalk(ds0, Bk.Term.Ref{k})) == El.Eval.vals.ref(b0, _) : Bool}; {==})),
+    ~vals.app,
+    ~(+q => +x => +y => ihx => ihy => +b0 => +N0 => +ds0 => +es0 => +a0 => +h0 => vals.tup(q, x, y, ihx, ihy, b0, N0, ds0, es0, a0, h0)),
+    t)(b, N, ds, es, a, h)
 
 # Steps
 # -----
@@ -678,124 +444,36 @@ def redex.pick(b: Bool, -u: Bk.Term, -v: Bk.Term, -N: List<&2, List<&2, Word(8n)
 def Redex(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Data:
   K.P2({El.Eval.redex(ds, q, f, x) == El.Eval.redex(es, q, f, x) : Maybe<Bk.Term>}, {one(El.Eval.redex(ds, q, f, x), N) == True{} : Bool})
 
+def RedexG(p: P2(Maybe<Bk.Term>), +N: List<&2, List<&2, Word(8n)>>) -> Data:
+  match p:
+    case Tuple{a, b}:
+      K.P2({a == b : Maybe<Bk.Term>}, {one(a, N) == True{} : Bool})
+
 def redex.other(+t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> K.P2({El.Eval.call(ds, t) == El.Eval.call(es, t) : Maybe<Bk.Term>}, {one(El.Eval.call(ds, t), N) == True{} : Bool}):
   Tuple{run.same(t, N, ds, es, a, h), run.in(t, N, ds, es, a, h)}
 
-def redex(+q: Bk.Quan, f: Bk.Term, x: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(f, N) == True{} : Bool}, +g: {N.known(x, N) == True{} : Bool}) -> Redex(q, f, x, N, ds, es):
-  match f x:
-    case Bk.Term.Lam{+p, +b} +y:
-      Tuple{{==}, redex.if(El.Quan.binds(p, q, y), El.Term.inst(b, y), N, inst(b, y, N, h, g))}
-    case Bk.Term.Prj{+u} Bk.Term.Tup{+r, +c, +b}:
-      Tuple{{==}, redex.if(El.Quan.live(q), Bk.Term.App{q, Bk.Term.App{El.Quan.fld(r, q), u, c}, b}, N,
-        N.both(Bool.and(N.known(u, N), N.known(c, N)), N.known(b, N), N.both(N.known(u, N), N.known(c, N), h, Np.and.l(N.known(c, N), N.known(b, N), g)), Np.and.r(N.known(c, N), N.known(b, N), g)))}
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Lab{+j}:
-      Tuple{{==}, redex.if(El.Quan.live(q), El.Eval.redex.pick(Sd.Name.is_eq(j, k), u, Bk.Term.App{q, m, Bk.Term.Lab{j}}), N,
-        redex.pick(Sd.Name.is_eq(j, k), u, Bk.Term.App{q, m, Bk.Term.Lab{j}}, N, Np.and.l(N.known(u, N), N.known(m, N), h),
-          N.both(N.known(m, N), True{}, Np.and.r(N.known(u, N), N.known(m, N), h), {==})))}
-    case Bk.Term.Prj{+u} Bk.Term.Var{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Var{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Var{z0}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Ref{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Ref{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Ref{z0}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Ann{+z0, +z1}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Ann{z0, z1}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Ann{z0, z1}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Let{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Let{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Let{z0, z1, z2}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Typ{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Typ{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Typ{z0}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Min{+z0, +z1}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Min{z0, z1}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Min{z0, z1}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.All{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.All{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.All{z0, z1, z2}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Lam{+z0, +z1}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Lam{z0, z1}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Lam{z0, z1}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.App{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.App{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.App{z0, z1, z2}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Sig{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Sig{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Sig{z0, z1, z2}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Prj{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Prj{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Prj{z0}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Enu{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Enu{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Enu{z0}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Lab{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Lab{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Lab{z0}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Mat{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Mat{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Mat{z0, z1, z2}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Efq{}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Efq{}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Efq{}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Eql{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Eql{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Eql{z0, z1, z2}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Rfl{}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Rfl{}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Rfl{}, N), h, g))
-    case Bk.Term.Prj{+u} Bk.Term.Rwt{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, Bk.Term.Rwt{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(Bk.Term.Rwt{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Var{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Var{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Var{z0}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Ref{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Ref{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Ref{z0}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Ann{+z0, +z1}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Ann{z0, z1}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Ann{z0, z1}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Let{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Let{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Let{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Typ{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Typ{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Typ{z0}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Min{+z0, +z1}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Min{z0, z1}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Min{z0, z1}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.All{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.All{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.All{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Lam{+z0, +z1}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Lam{z0, z1}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Lam{z0, z1}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.App{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.App{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.App{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Sig{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Sig{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Sig{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Tup{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Tup{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Tup{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Prj{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Prj{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Prj{z0}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Enu{+z0}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Enu{z0}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Enu{z0}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Mat{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Mat{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Mat{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Efq{}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Efq{}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Efq{}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Eql{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Eql{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Eql{z0, z1, z2}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Rfl{}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Rfl{}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Rfl{}, N), h, g))
-    case Bk.Term.Mat{+k, +u, +m} Bk.Term.Rwt{+z0, +z1, +z2}:
-      redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, Bk.Term.Rwt{z0, z1, z2}}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(Bk.Term.Rwt{z0, z1, z2}, N), h, g))
-    case Bk.Term.Var{+z0} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Var{z0}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Var{z0}, N), N.known(y, N), h, g))
-    case Bk.Term.Ref{+z0} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Ref{z0}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Ref{z0}, N), N.known(y, N), h, g))
-    case Bk.Term.Ann{+z0, +z1} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Ann{z0, z1}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Ann{z0, z1}, N), N.known(y, N), h, g))
-    case Bk.Term.Let{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Let{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Let{z0, z1, z2}, N), N.known(y, N), h, g))
-    case Bk.Term.Typ{+z0} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Typ{z0}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Typ{z0}, N), N.known(y, N), h, g))
-    case Bk.Term.Min{+z0, +z1} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Min{z0, z1}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Min{z0, z1}, N), N.known(y, N), h, g))
-    case Bk.Term.All{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.All{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.All{z0, z1, z2}, N), N.known(y, N), h, g))
-    case Bk.Term.App{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.App{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.App{z0, z1, z2}, N), N.known(y, N), h, g))
-    case Bk.Term.Sig{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Sig{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Sig{z0, z1, z2}, N), N.known(y, N), h, g))
-    case Bk.Term.Tup{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Tup{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Tup{z0, z1, z2}, N), N.known(y, N), h, g))
-    case Bk.Term.Enu{+z0} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Enu{z0}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Enu{z0}, N), N.known(y, N), h, g))
-    case Bk.Term.Lab{+z0} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Lab{z0}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Lab{z0}, N), N.known(y, N), h, g))
-    case Bk.Term.Efq{} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Efq{}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Efq{}, N), N.known(y, N), h, g))
-    case Bk.Term.Eql{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Eql{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Eql{z0, z1, z2}, N), N.known(y, N), h, g))
-    case Bk.Term.Rfl{} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Rfl{}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Rfl{}, N), N.known(y, N), h, g))
-    case Bk.Term.Rwt{+z0, +z1, +z2} +y:
-      redex.other(Bk.Term.App{q, Bk.Term.Rwt{z0, z1, z2}, y}, N, ds, es, a, N.both(N.known(Bk.Term.Rwt{z0, z1, z2}, N), N.known(y, N), h, g))
+def redex(+q: Bk.Quan, f: Bk.Term, +x: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(f, N) == True{} : Bool}, +g: {N.known(x, N) == True{} : Bool}) -> Redex(q, f, x, N, ds, es):
+  Vt.term.at.redex(P2(Maybe<Bk.Term>), f,
+    u => Tuple{El.Eval.redex(ds, q, u, x), El.Eval.redex(es, q, u, x)},
+    u => Tuple{El.Eval.call(ds, Bk.Term.App{q, u, x}), El.Eval.call(es, Bk.Term.App{q, u, x})},
+    u => p => @+h0: {N.known(u, N) == True{} : Bool} -> RedexG(p, N),
+    +u => +h0 => redex.other(Bk.Term.App{q, u, x}, N, ds, es, a, N.both(N.known(u, N), N.known(x, N), h0, g)), {==},
+    +p => +b => +h0 => Tuple{{==}, redex.if(El.Quan.binds(p, q, x), El.Term.inst(b, x), N, inst(b, x, N, h0, g))},
+    +u => +h0 => Vt.term.at.f(10n, P2(Maybe<Bk.Term>), x,
+      v => Tuple{El.Eval.redex(ds, q, Bk.Term.Prj{u}, v), El.Eval.redex(es, q, Bk.Term.Prj{u}, v)},
+      v => Tuple{El.Eval.call(ds, Bk.Term.App{q, Bk.Term.Prj{u}, v}), El.Eval.call(es, Bk.Term.App{q, Bk.Term.Prj{u}, v})},
+      v => p => @+g0: {N.known(v, N) == True{} : Bool} -> RedexG(p, N),
+      +v => +g0 => redex.other(Bk.Term.App{q, Bk.Term.Prj{u}, v}, N, ds, es, a, N.both(N.known(Bk.Term.Prj{u}, N), N.known(v, N), h0, g0)), {==},
+      +r => +c => +b => +g0 => Tuple{{==}, redex.if(El.Quan.live(q), Bk.Term.App{q, Bk.Term.App{El.Quan.fld(r, q), u, c}, b}, N,
+        N.both(Bool.and(N.known(u, N), N.known(c, N)), N.known(b, N), N.both(N.known(u, N), N.known(c, N), h0, Np.and.l(N.known(c, N), N.known(b, N), g0)), Np.and.r(N.known(c, N), N.known(b, N), g0)))})(g),
+    +k => +u => +m => +h0 => Vt.term.at.f(13n, P2(Maybe<Bk.Term>), x,
+      v => Tuple{El.Eval.redex(ds, q, Bk.Term.Mat{k, u, m}, v), El.Eval.redex(es, q, Bk.Term.Mat{k, u, m}, v)},
+      v => Tuple{El.Eval.call(ds, Bk.Term.App{q, Bk.Term.Mat{k, u, m}, v}), El.Eval.call(es, Bk.Term.App{q, Bk.Term.Mat{k, u, m}, v})},
+      v => p => @+g0: {N.known(v, N) == True{} : Bool} -> RedexG(p, N),
+      +v => +g0 => redex.other(Bk.Term.App{q, Bk.Term.Mat{k, u, m}, v}, N, ds, es, a, N.both(N.known(Bk.Term.Mat{k, u, m}, N), N.known(v, N), h0, g0)), {==},
+      +j => +g0 => Tuple{{==}, redex.if(El.Quan.live(q), El.Eval.redex.pick(Sd.Name.is_eq(j, k), u, Bk.Term.App{q, m, Bk.Term.Lab{j}}), N,
+        redex.pick(Sd.Name.is_eq(j, k), u, Bk.Term.App{q, m, Bk.Term.Lab{j}}, N, Np.and.l(N.known(u, N), N.known(m, N), h0),
+          N.both(N.known(m, N), True{}, Np.and.r(N.known(u, N), N.known(m, N), h0), {==})))})(g))(h)
 
 def redex.same(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, r: Redex(q, f, x, N, ds, es)) -> {El.Eval.redex(ds, q, f, x) == El.Eval.redex(es, q, f, x) : Maybe<Bk.Term>}:
   K.p2.fst({El.Eval.redex(ds, q, f, x) == El.Eval.redex(es, q, f, x) : Maybe<Bk.Term>}, {one(El.Eval.redex(ds, q, f, x), N) == True{} : Bool}, r)
@@ -803,62 +481,66 @@ def redex.same(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +N: List<&2, List<&2, Word
 def redex.in(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, r: Redex(q, f, x, N, ds, es)) -> {one(El.Eval.redex(ds, q, f, x), N) == True{} : Bool}:
   K.p2.snd({El.Eval.redex(ds, q, f, x) == El.Eval.redex(es, q, f, x) : Maybe<Bk.Term>}, {one(El.Eval.redex(ds, q, f, x), N) == True{} : Bool}, r)
 
+def StepSameG(u: Bk.Term, f0: List<&2, Bk.Def> -> List<&2, Bk.Def> -> P2(Maybe<Bk.Term>)) -> Type:
+  @+N: List<&2, List<&2, Word(8n)>> -> @+ds: List<&2, Bk.Def> -> @+es: List<&2, Bk.Def> -> @+a: Agree(N, N, ds, es) -> @+h: {N.known(u, N) == True{} : Bool} -> Eq2(Maybe<Bk.Term>, f0(ds, es))
+
+def step.s_let(+q: Bk.Quan, +v: Bk.Term, +f: Bk.Term, ihv: StepSameG(v, ds => es => Tuple{El.Eval.step(ds, v), El.Eval.step(es, v)}),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Let{q, v, f}, N) == True{} : Bool}) ->
+  {El.Eval.step(ds, Bk.Term.Let{q, v, f}) == El.Eval.step(es, Bk.Term.Let{q, v, f}) : Maybe<Bk.Term>}:
+  %ihv(N, ds, es, a, Np.and.l(N.known(v, N), N.known(f, N), h)) : {El.Eval.step.let(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), El.Eval.vals(ds, v, False{}), El.Quan.fits(q, v)) == El.Eval.step.let(q, v, f, El.Quan.live(q), _, El.Eval.vals(es, v, False{}), El.Quan.fits(q, v)) : Maybe<Bk.Term>}
+  %vals.same(v, False{}, N, ds, es, a, Np.and.l(N.known(v, N), N.known(f, N), h)) : {El.Eval.step.let(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), El.Eval.vals(ds, v, False{}), El.Quan.fits(q, v)) == El.Eval.step.let(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), _, El.Quan.fits(q, v)) : Maybe<Bk.Term>}
+  {==}
+
+def step.s_min(+x: Bk.Term, +y: Bk.Term, ihx: StepSameG(x, ds => es => Tuple{El.Eval.step(ds, x), El.Eval.step(es, x)}), ihy: StepSameG(y, ds => es => Tuple{El.Eval.step(ds, y), El.Eval.step(es, y)}),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Min{x, y}, N) == True{} : Bool}) ->
+  {El.Eval.step(ds, Bk.Term.Min{x, y}) == El.Eval.step(es, Bk.Term.Min{x, y}) : Maybe<Bk.Term>}:
+  %ihx(N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, _, El.Eval.vals(es, x, False{}), El.Eval.step(es, y), El.Eval.vals(es, y, False{}), El.Eval.meet(x, y)) : Maybe<Bk.Term>}
+  %vals.same(x, False{}, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, El.Eval.step(ds, x), _, El.Eval.step(es, y), El.Eval.vals(es, y, False{}), El.Eval.meet(x, y)) : Maybe<Bk.Term>}
+  %ihy(N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), _, El.Eval.vals(es, y, False{}), El.Eval.meet(x, y)) : Maybe<Bk.Term>}
+  %vals.same(y, False{}, N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), _, El.Eval.meet(x, y)) : Maybe<Bk.Term>}
+  {==}
+
+def step.s_app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ihf: StepSameG(f, ds => es => Tuple{El.Eval.step(ds, f), El.Eval.step(es, f)}), ihx: StepSameG(x, ds => es => Tuple{El.Eval.step(ds, x), El.Eval.step(es, x)}),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.App{q, f, x}, N) == True{} : Bool}) ->
+  {El.Eval.step(ds, Bk.Term.App{q, f, x}) == El.Eval.step(es, Bk.Term.App{q, f, x}) : Maybe<Bk.Term>}:
+  %ihf(N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, _, El.Eval.vals(es, f, False{}), El.Quan.live(q), El.Eval.step(es, x), El.Eval.vals(es, x, False{}), El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
+  %vals.same(f, False{}, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), _, El.Quan.live(q), El.Eval.step(es, x), El.Eval.vals(es, x, False{}), El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
+  %ihx(N, ds, es, a, Np.and.r(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), _, El.Eval.vals(es, x, False{}), El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
+  %vals.same(x, False{}, N, ds, es, a, Np.and.r(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), _, El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
+  %redex.same(q, f, x, N, ds, es, redex(q, f, x, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h), Np.and.r(N.known(f, N), N.known(x, N), h))) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), _) : Maybe<Bk.Term>}
+  {==}
+
+def step.s_tup(+q: Bk.Quan, +x: Bk.Term, +y: Bk.Term, ihx: StepSameG(x, ds => es => Tuple{El.Eval.step(ds, x), El.Eval.step(es, x)}), ihy: StepSameG(y, ds => es => Tuple{El.Eval.step(ds, y), El.Eval.step(es, y)}),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Tup{q, x, y}, N) == True{} : Bool}) ->
+  {El.Eval.step(ds, Bk.Term.Tup{q, x, y}) == El.Eval.step(es, Bk.Term.Tup{q, x, y}) : Maybe<Bk.Term>}:
+  %ihx(N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y)) == El.Eval.step.tup(q, x, y, El.Quan.live(q), _, El.Eval.vals(es, x, False{}), El.Eval.step(es, y)) : Maybe<Bk.Term>}
+  %vals.same(x, False{}, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y)) == El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), _, El.Eval.step(es, y)) : Maybe<Bk.Term>}
+  %ihy(N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y)) == El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), _) : Maybe<Bk.Term>}
+  {==}
+
+def step.s_rwt(+e: Bk.Term, +P: Bk.Term, +f: Bk.Term, ihe: StepSameG(e, ds => es => Tuple{El.Eval.step(ds, e), El.Eval.step(es, e)}),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Rwt{e, P, f}, N) == True{} : Bool}) ->
+  {El.Eval.step(ds, Bk.Term.Rwt{e, P, f}) == El.Eval.step(es, Bk.Term.Rwt{e, P, f}) : Maybe<Bk.Term>}:
+  %ihe(N, ds, es, a, Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)) : {El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{})) == El.Eval.step.rwt(e, P, f, _, El.Eval.vals(es, e, False{})) : Maybe<Bk.Term>}
+  %vals.same(e, False{}, N, ds, es, a, Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)) : {El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{})) == El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), _) : Maybe<Bk.Term>}
+  {==}
+
 def step.same(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {El.Eval.step(ds, t) == El.Eval.step(es, t) : Maybe<Bk.Term>}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      run.same(Bk.Term.Ref{k}, N, ds, es, a, h)
-    case Bk.Term.App{+q, +f, +x}:
-      %step.same(f, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, _, El.Eval.vals(es, f, False{}), El.Quan.live(q), El.Eval.step(es, x), El.Eval.vals(es, x, False{}), El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
-      %vals.same(f, False{}, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), _, El.Quan.live(q), El.Eval.step(es, x), El.Eval.vals(es, x, False{}), El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
-      %step.same(x, N, ds, es, a, Np.and.r(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), _, El.Eval.vals(es, x, False{}), El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
-      %vals.same(x, False{}, N, ds, es, a, Np.and.r(N.known(f, N), N.known(x, N), h)) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), _, El.Eval.redex(es, q, f, x)) : Maybe<Bk.Term>}
-      %redex.same(q, f, x, N, ds, es, redex(q, f, x, N, ds, es, a, Np.and.l(N.known(f, N), N.known(x, N), h), Np.and.r(N.known(f, N), N.known(x, N), h))) : {El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x)) == El.Eval.step.app(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), _) : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Let{+q, +v, +f}:
-      %step.same(v, N, ds, es, a, Np.and.l(N.known(v, N), N.known(f, N), h)) : {El.Eval.step.let(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), El.Eval.vals(ds, v, False{}), El.Quan.fits(q, v)) == El.Eval.step.let(q, v, f, El.Quan.live(q), _, El.Eval.vals(es, v, False{}), El.Quan.fits(q, v)) : Maybe<Bk.Term>}
-      %vals.same(v, False{}, N, ds, es, a, Np.and.l(N.known(v, N), N.known(f, N), h)) : {El.Eval.step.let(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), El.Eval.vals(ds, v, False{}), El.Quan.fits(q, v)) == El.Eval.step.let(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), _, El.Quan.fits(q, v)) : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Tup{+q, +x, +y}:
-      %step.same(x, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y)) == El.Eval.step.tup(q, x, y, El.Quan.live(q), _, El.Eval.vals(es, x, False{}), El.Eval.step(es, y)) : Maybe<Bk.Term>}
-      %vals.same(x, False{}, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y)) == El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), _, El.Eval.step(es, y)) : Maybe<Bk.Term>}
-      %step.same(y, N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y)) == El.Eval.step.tup(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), _) : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
-      %step.same(e, N, ds, es, a, Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)) : {El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{})) == El.Eval.step.rwt(e, P, f, _, El.Eval.vals(es, e, False{})) : Maybe<Bk.Term>}
-      %vals.same(e, False{}, N, ds, es, a, Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)) : {El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{})) == El.Eval.step.rwt(e, P, f, El.Eval.step(ds, e), _) : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Min{+x, +y}:
-      %step.same(x, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, _, El.Eval.vals(es, x, False{}), El.Eval.step(es, y), El.Eval.vals(es, y, False{}), El.Eval.meet(x, y)) : Maybe<Bk.Term>}
-      %vals.same(x, False{}, N, ds, es, a, Np.and.l(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, El.Eval.step(ds, x), _, El.Eval.step(es, y), El.Eval.vals(es, y, False{}), El.Eval.meet(x, y)) : Maybe<Bk.Term>}
-      %step.same(y, N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), _, El.Eval.vals(es, y, False{}), El.Eval.meet(x, y)) : Maybe<Bk.Term>}
-      %vals.same(y, False{}, N, ds, es, a, Np.and.r(N.known(x, N), N.known(y, N), h)) : {El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y)) == El.Eval.step.min(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), _, El.Eval.meet(x, y)) : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Vt.term.step_ind(
+    ~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> P2(Maybe<Bk.Term>)),
+    ~(u => ds0 => es0 => Tuple{El.Eval.step(ds0, u), El.Eval.step(es0, u)}),
+    ~(_ => _ => _ => Tuple{None{}, None{}}),
+    ~StepSameG,
+    ~(_ => _ => _ => _ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => _ => _ => _ => {==}),
+    ~(+k => +N0 => +ds0 => +es0 => +a0 => +h0 => run.same(Bk.Term.Ref{k}, N0, ds0, es0, a0, h0)),
+    ~(_ => _ => _ => _ => _ => _ => _ => {==}),
+    ~step.s_let,
+    ~step.s_min,
+    ~step.s_app,
+    ~step.s_tup,
+    ~step.s_rwt,
+    t)(N, ds, es, a, h)
 
 def App.in(q: Bk.Quan, +f: Bk.Term, -x: Bk.Term, sf: Maybe<Bk.Term>, vf: Bool, live: Bool, sx: Maybe<Bk.Term>, vx: Bool, -r: Maybe<Bk.Term>, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}, g: {N.known(x, N) == True{} : Bool}, i: {one(sf, N) == True{} : Bool}, j: {one(sx, N) == True{} : Bool}, k: {one(r, N) == True{} : Bool}) -> {one(El.Eval.step.app(q, f, x, sf, vf, live, sx, vx, r), N) == True{} : Bool}:
   match sf vf live sx vx:
@@ -912,45 +594,7 @@ def Tup.in(-q: Bk.Quan, +x: Bk.Term, -y: Bk.Term, live: Bool, sa: Maybe<Bk.Term>
       {==}
 
 def cast(e: Bk.Term, -f: Bk.Term, -N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}) -> {one(El.Eval.step.cast(e, f), N) == True{} : Bool}:
-  match e:
-    case Bk.Term.Rfl{}:
-      h
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ref{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.at.f(17n, Maybe<Bk.Term>, e, u => El.Eval.step.cast(u, f), _ => None{}, _ => r => {one(r, N) == True{} : Bool}, _ => {==}, {==}, h)
 
 def Rwt.in(e: Bk.Term, -P: Bk.Term, +f: Bk.Term, se: Maybe<Bk.Term>, ve: Bool, +N: List<&2, List<&2, Word(8n)>>, h: {Bool.and(N.known(P, N), N.known(f, N)) == True{} : Bool}, g: {N.known(f, N) == True{} : Bool}, i: {one(se, N) == True{} : Bool}) -> {one(El.Eval.step.rwt(e, P, f, se, ve), N) == True{} : Bool}:
   match se ve:
@@ -971,81 +615,9 @@ def meet.of(i: Maybe<Bk.Quan>, j: Maybe<Bk.Quan>, -N: List<&2, List<&2, Word(8n)
       {==}
 
 def meet(x: Bk.Term, y: Bk.Term, -N: List<&2, List<&2, Word(8n)>>) -> {one(El.Eval.meet(x, y), N) == True{} : Bool}:
-  match x y:
-    case Bk.Term.Lab{+i} Bk.Term.Lab{+j}:
-      meet.of(El.Quan.read(i), El.Quan.read(j), N)
-    case Bk.Term.Lab{+i} Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Ref{+z0}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.App{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Lab{+i} Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Var{+z0} _:
-      {==}
-    case Bk.Term.Ref{+z0} _:
-      {==}
-    case Bk.Term.Ann{+z0, +z1} _:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Typ{+z0} _:
-      {==}
-    case Bk.Term.Min{+z0, +z1} _:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Lam{+z0, +z1} _:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Prj{+z0} _:
-      {==}
-    case Bk.Term.Enu{+z0} _:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Efq{} _:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2} _:
-      {==}
-    case Bk.Term.Rfl{} _:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2} _:
-      {==}
+  Vt.term.at.f(13n, Maybe<Bk.Term>, x, u => El.Eval.meet(u, y), _ => None{}, _ => r => {one(r, N) == True{} : Bool}, _ => {==}, {==},
+    +i => Vt.term.at.f(13n, Maybe<Bk.Term>, y, v => El.Eval.meet(Bk.Term.Lab{i}, v), _ => None{}, _ => r => {one(r, N) == True{} : Bool}, _ => {==}, {==},
+      +j => meet.of(El.Quan.read(i), El.Quan.read(j), N)))
 
 def Min.in(+x: Bk.Term, -y: Bk.Term, sa: Maybe<Bk.Term>, va: Bool, sb: Maybe<Bk.Term>, vb: Bool, -m: Maybe<Bk.Term>, +N: List<&2, List<&2, Word(8n)>>, h: {N.known(x, N) == True{} : Bool}, g: {N.known(y, N) == True{} : Bool}, i: {one(sa, N) == True{} : Bool}, j: {one(sb, N) == True{} : Bool}, k: {one(m, N) == True{} : Bool}) -> {one(El.Eval.step.min(x, y, sa, va, sb, vb, m), N) == True{} : Bool}:
   match sa va sb vb:
@@ -1060,55 +632,59 @@ def Min.in(+x: Bk.Term, -y: Bk.Term, sa: Maybe<Bk.Term>, va: Bool, sb: Maybe<Bk.
     case None{} True{} None{} False{}:
       {==}
 
+def StepInG(u: Bk.Term, f0: List<&2, Bk.Def> -> Maybe<Bk.Term>) -> Type:
+  @+N: List<&2, List<&2, Word(8n)>> -> @+ds: List<&2, Bk.Def> -> @+es: List<&2, Bk.Def> -> @+a: Agree(N, N, ds, es) -> @+h: {N.known(u, N) == True{} : Bool} -> {one(f0(ds), N) == True{} : Bool}
+
+def step.i_let(+q: Bk.Quan, +v: Bk.Term, +f: Bk.Term, ihv: StepInG(v, ds => El.Eval.step(ds, v)),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Let{q, v, f}, N) == True{} : Bool}) ->
+  {one(El.Eval.step(ds, Bk.Term.Let{q, v, f}), N) == True{} : Bool}:
+  +hv = {Np.and.l(N.known(v, N), N.known(f, N), h) : {N.known(v, N) == True{} : Bool}}
+  Let.in(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), El.Eval.vals(ds, v, False{}), El.Quan.fits(q, v), N, hv, Np.and.r(N.known(v, N), N.known(f, N), h), ihv(N, ds, es, a, hv))
+
+def step.i_min(+x: Bk.Term, +y: Bk.Term, ihx: StepInG(x, ds => El.Eval.step(ds, x)), ihy: StepInG(y, ds => El.Eval.step(ds, y)),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Min{x, y}, N) == True{} : Bool}) ->
+  {one(El.Eval.step(ds, Bk.Term.Min{x, y}), N) == True{} : Bool}:
+  +hx = {Np.and.l(N.known(x, N), N.known(y, N), h) : {N.known(x, N) == True{} : Bool}}
+  +hy = {Np.and.r(N.known(x, N), N.known(y, N), h) : {N.known(y, N) == True{} : Bool}}
+  Min.in(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y), N, hx, hy, ihx(N, ds, es, a, hx), ihy(N, ds, es, a, hy), meet(x, y, N))
+
+def step.i_app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, ihf: StepInG(f, ds => El.Eval.step(ds, f)), ihx: StepInG(x, ds => El.Eval.step(ds, x)),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.App{q, f, x}, N) == True{} : Bool}) ->
+  {one(El.Eval.step(ds, Bk.Term.App{q, f, x}), N) == True{} : Bool}:
+  +hf = {Np.and.l(N.known(f, N), N.known(x, N), h) : {N.known(f, N) == True{} : Bool}}
+  +hx = {Np.and.r(N.known(f, N), N.known(x, N), h) : {N.known(x, N) == True{} : Bool}}
+  App.in(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x), N, hf, hx,
+    ihf(N, ds, es, a, hf), ihx(N, ds, es, a, hx), redex.in(q, f, x, N, ds, es, redex(q, f, x, N, ds, es, a, hf, hx)))
+
+def step.i_tup(+q: Bk.Quan, +x: Bk.Term, +y: Bk.Term, ihx: StepInG(x, ds => El.Eval.step(ds, x)), ihy: StepInG(y, ds => El.Eval.step(ds, y)),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Tup{q, x, y}, N) == True{} : Bool}) ->
+  {one(El.Eval.step(ds, Bk.Term.Tup{q, x, y}), N) == True{} : Bool}:
+  +hx = {Np.and.l(N.known(x, N), N.known(y, N), h) : {N.known(x, N) == True{} : Bool}}
+  +hy = {Np.and.r(N.known(x, N), N.known(y, N), h) : {N.known(y, N) == True{} : Bool}}
+  Tup.in(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), N, hx, hy, ihx(N, ds, es, a, hx), ihy(N, ds, es, a, hy))
+
+def step.i_rwt(+e: Bk.Term, +P: Bk.Term, +f: Bk.Term, ihe: StepInG(e, ds => El.Eval.step(ds, e)),
+  +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(Bk.Term.Rwt{e, P, f}, N) == True{} : Bool}) ->
+  {one(El.Eval.step(ds, Bk.Term.Rwt{e, P, f}), N) == True{} : Bool}:
+  +hp = {Np.and.r(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h) : {Bool.and(N.known(P, N), N.known(f, N)) == True{} : Bool}}
+  Rwt.in(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{}), N, hp, Np.and.r(N.known(P, N), N.known(f, N), hp), ihe(N, ds, es, a, Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)))
+
 def step.in(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +a: Agree(N, N, ds, es), +h: {N.known(t, N) == True{} : Bool}) -> {one(El.Eval.step(ds, t), N) == True{} : Bool}:
-  match t:
-    case Bk.Term.Ann{+x, +T}:
-      Np.and.l(N.known(x, N), N.known(T, N), h)
-    case Bk.Term.Ref{+k}:
-      run.in(Bk.Term.Ref{k}, N, ds, es, a, h)
-    case Bk.Term.App{+q, +f, +x}:
-      +hf = {Np.and.l(N.known(f, N), N.known(x, N), h) : {N.known(f, N) == True{} : Bool}}
-      +hx = {Np.and.r(N.known(f, N), N.known(x, N), h) : {N.known(x, N) == True{} : Bool}}
-      App.in(q, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.redex(ds, q, f, x), N, hf, hx,
-        step.in(f, N, ds, es, a, hf), step.in(x, N, ds, es, a, hx), redex.in(q, f, x, N, ds, es, redex(q, f, x, N, ds, es, a, hf, hx)))
-    case Bk.Term.Let{+q, +v, +f}:
-      +hv = {Np.and.l(N.known(v, N), N.known(f, N), h) : {N.known(v, N) == True{} : Bool}}
-      Let.in(q, v, f, El.Quan.live(q), El.Eval.step(ds, v), El.Eval.vals(ds, v, False{}), El.Quan.fits(q, v), N, hv, Np.and.r(N.known(v, N), N.known(f, N), h), step.in(v, N, ds, es, a, hv))
-    case Bk.Term.Tup{+q, +x, +y}:
-      +hx = {Np.and.l(N.known(x, N), N.known(y, N), h) : {N.known(x, N) == True{} : Bool}}
-      +hy = {Np.and.r(N.known(x, N), N.known(y, N), h) : {N.known(y, N) == True{} : Bool}}
-      Tup.in(q, x, y, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), N, hx, hy, step.in(x, N, ds, es, a, hx), step.in(y, N, ds, es, a, hy))
-    case Bk.Term.Rwt{+e, +P, +f}:
-      +hp = {Np.and.r(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h) : {Bool.and(N.known(P, N), N.known(f, N)) == True{} : Bool}}
-      Rwt.in(e, P, f, El.Eval.step(ds, e), El.Eval.vals(ds, e, False{}), N, hp, Np.and.r(N.known(P, N), N.known(f, N), hp), step.in(e, N, ds, es, a, Np.and.l(N.known(e, N), Bool.and(N.known(P, N), N.known(f, N)), h)))
-    case Bk.Term.Min{+x, +y}:
-      +hx = {Np.and.l(N.known(x, N), N.known(y, N), h) : {N.known(x, N) == True{} : Bool}}
-      +hy = {Np.and.r(N.known(x, N), N.known(y, N), h) : {N.known(y, N) == True{} : Bool}}
-      Min.in(x, y, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), El.Eval.step(ds, y), El.Eval.vals(ds, y, False{}), El.Eval.meet(x, y), N, hx, hy, step.in(x, N, ds, es, a, hx), step.in(y, N, ds, es, a, hy), meet(x, y, N))
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Vt.term.step_ind(
+    ~(List<&2, Bk.Def> -> Maybe<Bk.Term>),
+    ~(u => ds0 => El.Eval.step(ds0, u)),
+    ~(_ => _ => None{}),
+    ~StepInG,
+    ~(_ => _ => _ => _ => _ => _ => {==}), ~{==},
+    ~(_ => _ => _ => _ => _ => _ => {==}),
+    ~(+k => +N0 => +ds0 => +es0 => +a0 => +h0 => run.in(Bk.Term.Ref{k}, N0, ds0, es0, a0, h0)),
+    ~(+x => +T => +N0 => _ => _ => _ => +h0 => Np.and.l(N.known(x, N0), N.known(T, N0), h0)),
+    ~step.i_let,
+    ~step.i_min,
+    ~step.i_app,
+    ~step.i_tup,
+    ~step.i_rwt,
+    t)(N, ds, es, a, h)
 
 # Runs
 # ----

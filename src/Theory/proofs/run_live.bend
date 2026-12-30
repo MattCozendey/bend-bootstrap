@@ -7,7 +7,6 @@ import ../../Book/proofs/view_term.bend as Vt
 import ../impl.bend as Th
 import ../live.bend as Lv
 import ../claims.bend as Cl
-import ./free.bend as Fr
 import ./subst.bend as S
 import ./run_live_alive.bend as A
 import ./run_live_subst.bend as Sb

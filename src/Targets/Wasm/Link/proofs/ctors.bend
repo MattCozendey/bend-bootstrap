@@ -172,21 +172,24 @@ def Celled(x: Nt.Wd, +j: Tb.Key(), +c: Nat) -> Bool:
     case _:
       False{}
 
+def Is.num(k: Nat, s: Nt.Special) -> Bool:
+  match k s:
+    case 0n Nt.Special.zero{}: True{}
+    case 1n Nt.Special.succ{}: True{}
+    case 2n Nt.Special.wnil{}: True{}
+    case 3n Nt.Special.wcon{}: True{}
+    case 4n Nt.Special.u32{}: True{}
+    case _ _: False{}
+
 # it is a number that the special constructor s is
 def Is(s: Nt.Special, x: Nt.Wd) -> Bool:
-  match s x:
-    case Nt.Special.zero{} Nt.Wd.nat{0n}:
-      True{}
-    case Nt.Special.succ{} Nt.Wd.nat{1n+_}:
-      True{}
-    case Nt.Special.wnil{} Nt.Wd.word{0n, _}:
-      True{}
-    case Nt.Special.wcon{} Nt.Wd.word{1n+_, _}:
-      True{}
-    case Nt.Special.u32{} Nt.Wd.u32{_}:
-      True{}
-    case _ _:
-      False{}
+  match x:
+    case Nt.Wd.nat{0n}: Is.num(0n, s)
+    case Nt.Wd.nat{1n+_}: Is.num(1n, s)
+    case Nt.Wd.word{0n, _}: Is.num(2n, s)
+    case Nt.Wd.word{1n+_, _}: Is.num(3n, s)
+    case Nt.Wd.u32{_}: Is.num(4n, s)
+    case _: False{}
 
 # Parts
 # -----

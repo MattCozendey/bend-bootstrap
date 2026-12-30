@@ -4,7 +4,9 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Vn
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Vf
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Select/proofs/join_env.bend as E
@@ -30,32 +32,11 @@ def one.is(a: Fl.Atom, h: Q.T(Rc.Atom.is_one(a))) -> {a == Fl.Atom.imm{Sa.Num(1)
   match a:
     case Fl.Atom.loc{+j}:
       K.ff({Fl.Atom.loc{j} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.lab{+a0}}:
-      K.ff({Fl.Atom.imm{Fl.Val.lab{a0}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.rfl{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.opq{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.tup{+a0, +a1, +a2}}:
-      K.ff({Fl.Atom.imm{Fl.Val.tup{a0, a1, a2}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.ctor{+a0, +a1}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{a0, a1}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.nat{+a0}}:
-      K.ff({Fl.Atom.imm{Fl.Val.nat{a0}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.u32{+a0}}:
-      Equal.cong(U32, Fl.Atom, x => Fl.Atom.imm{Fl.Val.u32{x}}, a0, 1, U321.u32.eq(a0, 1, h))
-    case Fl.Atom.imm{Fl.Val.word{+a0, +a1}}:
-      K.ff({Fl.Atom.imm{Fl.Val.word{a0, a1}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.odd{+a0}}:
-      K.ff({Fl.Atom.imm{Fl.Val.odd{a0}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.fun{+a0, +a1}}:
-      K.ff({Fl.Atom.imm{Fl.Val.fun{a0, a1}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.exp{+a0, +a1}}:
-      K.ff({Fl.Atom.imm{Fl.Val.exp{a0, a1}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.nil{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.nil{}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
-    case Fl.Atom.imm{Fl.Val.con{+a0, +a1}}:
-      K.ff({Fl.Atom.imm{Fl.Val.con{a0, a1}} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h)
+    case Fl.Atom.imm{v}:
+      Vf.val.at.f(6n, Bool, v, u => Rc.Atom.is_one(Fl.Atom.imm{u}), _ => False{},
+        u => b => Q.T(b) -> {Fl.Atom.imm{u} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom},
+        +u => h0 => K.ff({Fl.Atom.imm{u} == Fl.Atom.imm{Sa.Num(1)} : Fl.Atom}, h0), {==},
+        +a0 => h0 => Equal.cong(U32, Fl.Atom, x => Fl.Atom.imm{Fl.Val.u32{x}}, a0, 1, U321.u32.eq(a0, 1, h0)))(h)
 
 # the level l, when it is there
 def At(l: Maybe<&2, Nat>, +e: Fl.Val, +x: Fl.Val) -> Data:
@@ -129,113 +110,37 @@ def sub.val(+e: Fl.Val, +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +N: U32, +x: Fl.Val, 
     (%Equal.sym(Fl.Atom, b, Fl.Atom.imm{Sa.Num(1)}, one.is(b, K.and.r(Rc.Atom.is_loc(a, n), Rc.Atom.is_one(b), t))) : Sa.Is(e, _, Sa.Num(1)); {==}), r)))
 
 def and.num(X: Fl.Val, +e: Fl.Val, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.length(e) == l : Nat}, +r: {Fl.Prim.run(Nt.Prim.u32_and{}, X, Sa.Num(Sa.Less1(N))) == Some{x} : E.Mv()}) -> Sa.And(Some{l}, Fl.Val.snoc(e, x), X, N):
-  match X:
-    case Fl.Val.lab{+a0}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.lab{a0}, N), x, r)
-    case Fl.Val.rfl{}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.rfl{}, N), x, r)
-    case Fl.Val.opq{}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.opq{}, N), x, r)
-    case Fl.Val.tup{+a0, +a1, +a2}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.tup{a0, a1, a2}, N), x, r)
-    case Fl.Val.ctor{+a0, +a1}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.ctor{a0, a1}, N), x, r)
-    case Fl.Val.nat{+a0}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.nat{a0}, N), x, r)
-    case Fl.Val.u32{+a0}:
-      (a0, ({==}, top(e, x, l, Sa.Num(Sa.Ix(a0, N)), h, Equal.sym(Fl.Val, Sa.Num(Sa.Ix(a0, N)), x, K.some.inj(Fl.Val, Sa.Num(Sa.Ix(a0, N)), x, r)))))
-    case Fl.Val.word{+a0, +a1}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.word{a0, a1}, N), x, r)
-    case Fl.Val.odd{+a0}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.odd{a0}, N), x, r)
-    case Fl.Val.fun{+a0, +a1}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.fun{a0, a1}, N), x, r)
-    case Fl.Val.exp{+a0, +a1}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.exp{a0, a1}, N), x, r)
-    case Fl.Val.nil{}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.nil{}, N), x, r)
-    case Fl.Val.con{+a0, +a1}:
-      K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), Fl.Val.con{a0, a1}, N), x, r)
+  Vf.val.at.f(6n, E.Mv(), X, u => Fl.Prim.run(Nt.Prim.u32_and{}, u, Sa.Num(Sa.Less1(N))), _ => None{},
+    u => m => {m == Some{x} : E.Mv()} -> Sa.And(Some{l}, Fl.Val.snoc(e, x), u, N),
+    +u => r0 => K.none.some(Fl.Val, Sa.And(Some{l}, Fl.Val.snoc(e, x), u, N), x, r0), {==},
+    +a0 => r0 => (a0, ({==}, top(e, x, l, Sa.Num(Sa.Ix(a0, N)), h, Equal.sym(Fl.Val, Sa.Num(Sa.Ix(a0, N)), x, K.some.inj(Fl.Val, Sa.Num(Sa.Ix(a0, N)), x, r0))))))(r)
 
-def op.by(o: Fl.Op, -n: Nat, -s: Maybe<&2, Nat>, -x: Fl.Atom, -ls: Rc.Levels(), -i: Maybe<&2, Nat>, -l: Nat, -G: Fl.Op -> Type,
+def Mb2() -> Data:
+  K.P2(Maybe<&2, Nat>, Maybe<&2, Nat>)
+
+def op.pair(+n: Nat, +s: Maybe<&2, Nat>, +x: Fl.Atom, +ls: Rc.Levels(), +i: Maybe<&2, Nat>, +l: Nat, o: Fl.Op) -> Mb2():
+  Tuple{Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o)}
+
+def prim.rest(+n: Nat, +s: Maybe<&2, Nat>, +x: Fl.Atom, +ls: Rc.Levels(), +i: Maybe<&2, Nat>, +l: Nat, +a: Fl.Atom, +b: Fl.Atom, p: Nt.Prim) -> Mb2():
+  Vn.prim.mask_f(8n, Mb2(), q => op.pair(n, s, x, ls, i, l, Fl.Op.prim{q, a, b}), _ => Tuple{s, i})(p)
+
+def op.by(o: Fl.Op, +n: Nat, +s: Maybe<&2, Nat>, +x: Fl.Atom, +ls: Rc.Levels(), +i: Maybe<&2, Nat>, +l: Nat, -G: Fl.Op -> Type,
   fsub: @+a: Fl.Atom -> @+b: Fl.Atom -> @ea: {Rc.Wrap.and(s, x, ls, i, l, Fl.Op.prim{Nt.Prim.u32_sub{}, a, b}) == i : Maybe<&2, Nat>} -> G(Fl.Op.prim{Nt.Prim.u32_sub{}, a, b}),
   fand: @+a: Fl.Atom -> @+b: Fl.Atom -> @es: {Rc.Wrap.sub(n, s, l, Fl.Op.prim{Nt.Prim.u32_and{}, a, b}) == s : Maybe<&2, Nat>} -> G(Fl.Op.prim{Nt.Prim.u32_and{}, a, b}),
   frest: @+o0: Fl.Op -> @es: {Rc.Wrap.sub(n, s, l, o0) == s : Maybe<&2, Nat>} -> @ea: {Rc.Wrap.and(s, x, ls, i, l, o0) == i : Maybe<&2, Nat>} -> G(o0)) -> G(o):
-  match o:
-    case Fl.Op.tup{+q0, +a0, +b0}:
-      frest(Fl.Op.tup{q0, a0, b0}, {==}, {==})
-    case Fl.Op.con{+a0, +b0}:
-      frest(Fl.Op.con{a0, b0}, {==}, {==})
-    case Fl.Op.whole{+x0}:
-      frest(Fl.Op.whole{x0}, {==}, {==})
-    case Fl.Op.ctor{+k0, +l0}:
-      frest(Fl.Op.ctor{k0, l0}, {==}, {==})
-    case Fl.Op.fun{+f0, +l0}:
-      frest(Fl.Op.fun{f0, l0}, {==}, {==})
-    case Fl.Op.exp{+f0, +l0}:
-      frest(Fl.Op.exp{f0, l0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_add{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_add{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_sub{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_sub{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_mul{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_mul{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_double{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_double{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_pred{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_pred{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_div{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_div{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.nat_mod{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.nat_mod{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_add{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_add{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_sub{}, +a0, +b0}:
-      fsub(a0, b0, {==})
-    case Fl.Op.prim{Nt.Prim.u32_mul{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_mul{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_div{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_div{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_mod{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_mod{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_and{}, +a0, +b0}:
-      fand(a0, b0, {==})
-    case Fl.Op.prim{Nt.Prim.u32_or{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_or{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_xor{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_xor{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_not{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_not{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_inc{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_inc{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_shl{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_shl{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_shr{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_shr{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_shln{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_shln{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_shrn{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_shrn{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_to_nat{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_to_nat{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_count{+c0}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_count{c0}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_from_nat{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_from_nat{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_fit{+c0}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_fit{c0}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.word_u32{+c0}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.word_u32{c0}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.word_nat{+c0}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.word_nat{c0}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.u32_word{}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.u32_word{}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.word_tail{+c0}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.word_tail{c0}, a0, b0}, {==}, {==})
-    case Fl.Op.prim{Nt.Prim.f32{+c0}, +a0, +b0}:
-      frest(Fl.Op.prim{Nt.Prim.f32{c0}, a0, b0}, {==}, {==})
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0}:
-      frest(Fl.Op.pick{r0, a0, b0, x0, y0}, {==}, {==})
+  Vf.op.at.f(5n, Mb2(), o, o0 => op.pair(n, s, x, ls, i, l, o0), _ => Tuple{s, i},
+    o0 => r => {op.pair(n, s, x, ls, i, l, o0) == r : Mb2()} -> G(o0),
+    +o0 => e => frest(o0, Equal.cong(Mb2(), Maybe<&2, Nat>, p => K.p2.fst(Maybe<&2, Nat>, Maybe<&2, Nat>, p), op.pair(n, s, x, ls, i, l, o0), Tuple{s, i}, e), Equal.cong(Mb2(), Maybe<&2, Nat>, p => K.p2.snd(Maybe<&2, Nat>, Maybe<&2, Nat>, p), op.pair(n, s, x, ls, i, l, o0), Tuple{s, i}, e)),
+    {==},
+    +p => +a => +b => _ => Vn.prim.at.f(8n, Mb2(), p, q => op.pair(n, s, x, ls, i, l, Fl.Op.prim{q, a, b}), q => prim.rest(n, s, x, ls, i, l, a, b, q),
+      q => r => {op.pair(n, s, x, ls, i, l, Fl.Op.prim{q, a, b}) == r : Mb2()} -> G(Fl.Op.prim{q, a, b}),
+      +q => eq1 => Vn.prim.at.f(12n, Mb2(), q, q0 => prim.rest(n, s, x, ls, i, l, a, b, q0), _ => Tuple{s, i},
+        q0 => r => {op.pair(n, s, x, ls, i, l, Fl.Op.prim{q0, a, b}) == r : Mb2()} -> G(Fl.Op.prim{q0, a, b}),
+        +q0 => e => frest(Fl.Op.prim{q0, a, b}, Equal.cong(Mb2(), Maybe<&2, Nat>, z => K.p2.fst(Maybe<&2, Nat>, Maybe<&2, Nat>, z), op.pair(n, s, x, ls, i, l, Fl.Op.prim{q0, a, b}), Tuple{s, i}, e), Equal.cong(Mb2(), Maybe<&2, Nat>, z => K.p2.snd(Maybe<&2, Nat>, Maybe<&2, Nat>, z), op.pair(n, s, x, ls, i, l, Fl.Op.prim{q0, a, b}), Tuple{s, i}, e)),
+        {==},
+        _ => fand(a, b, {==}))(eq1),
+      {==},
+      _ => fsub(a, b, {==}))({==}))({==})
 
 def sub.next(o: Fl.Op, +e: Fl.Val, +n: Nat, +s: Maybe<&2, Nat>, +l: Nat, +N: U32, +x: Fl.Val, +h: {Fl.Val.length(e) == l : Nat}, +hn: Sa.Is(e, Fl.Atom.loc{n}, Sa.Num(N)), hs: Sa.Sub(s, e, N), r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> Sa.Sub(Rc.Wrap.sub(n, s, l, o), Fl.Val.snoc(e, x), N):
   op.by(o, n, s, Fl.Atom.loc{0n}, Nil{}, None{}, l, o0 => @hs0: Sa.Sub(s, e, N) -> @r0: {Fl.Op.run(o0, e) == Some{x} : E.Mv()} -> Sa.Sub(Rc.Wrap.sub(n, s, l, o0), Fl.Val.snoc(e, x), N),

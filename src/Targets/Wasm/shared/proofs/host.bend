@@ -7,6 +7,7 @@
 
 import Base
 import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/bittree.bend as Bt
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
 import ../../../../Shared/proofs/kit.bend as K
@@ -25,73 +26,57 @@ import ../../../../Shared/proofs/u32.bend as U321
 # The tree
 # --------
 
-def set.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Ex.Wasm.Bytes.set(n, w, m, b) == M.Tree.set(n, w, m, b) : Mm.Wasm.Bytes}:
+def set.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {Ex.Wasm.Bytes.set(n, w, m, b) == M.Tree.set(n, w, m, b) : Mm.Wasm.Bytes()}:
   match n w m:
-    case 0n WNil{} _:
-      {==}
-    case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
-      M.node.eq(Ex.Wasm.Bytes.set(p, t, l, b), M.Tree.set(p, t, l, b), h, set.tree(p, t, l, b))
-    case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.zero{}:
-      M.node.eq(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
-    case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.byte{_}:
-      M.node.eq(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
-    case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
-      M.node.eq.r(Ex.Wasm.Bytes.set(p, t, h, b), M.Tree.set(p, t, h, b), l, set.tree(p, t, h, b))
-    case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.zero{}:
-      M.node.eq.r(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
-    case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.byte{_}:
-      M.node.eq.r(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
+    case 0n WNil{} _: {==}
+    case 1n++p WCon{False{}, +t} Bt.BitTree.node{+l, +h}: M.node.eq(Ex.Wasm.Bytes.set(p, t, l, b), M.Tree.set(p, t, l, b), h, set.tree(p, t, l, b))
+    case 1n++p WCon{False{}, +t} Bt.BitTree.none{}: M.node.eq(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero(), b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero(), b), Mm.Wasm.Bytes.zero(), set.tree(p, t, Mm.Wasm.Bytes.zero(), b))
+    case 1n++p WCon{False{}, +t} Bt.BitTree.leaf{_}: M.node.eq(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero(), b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero(), b), Mm.Wasm.Bytes.zero(), set.tree(p, t, Mm.Wasm.Bytes.zero(), b))
+    case 1n++p WCon{True{}, +t} Bt.BitTree.node{+l, +h}: M.node.eq.r(Ex.Wasm.Bytes.set(p, t, h, b), M.Tree.set(p, t, h, b), l, set.tree(p, t, h, b))
+    case 1n++p WCon{True{}, +t} Bt.BitTree.none{}: M.node.eq.r(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero(), b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero(), b), Mm.Wasm.Bytes.zero(), set.tree(p, t, Mm.Wasm.Bytes.zero(), b))
+    case 1n++p WCon{True{}, +t} Bt.BitTree.leaf{_}: M.node.eq.r(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero(), b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero(), b), Mm.Wasm.Bytes.zero(), set.tree(p, t, Mm.Wasm.Bytes.zero(), b))
 
-def Seen(b: Word(8n), m: Mm.Wasm.Bytes) -> Ex.Wasm.Peek<Word(8n)>:
+def Seen(b: Word(8n), m: Mm.Wasm.Bytes()) -> Ex.Wasm.Peek<Word(8n)>:
   Ex.Wasm.Peek{b, m}
 
-def seen.eq(-a: Word(8n), -b: Word(8n), -m: Mm.Wasm.Bytes, h: {a == b : Word(8n)}) -> {Seen(a, m) == Seen(b, m) : Ex.Wasm.Peek<Word(8n)>}:
+def seen.eq(-a: Word(8n), -b: Word(8n), -m: Mm.Wasm.Bytes(), h: {a == b : Word(8n)}) -> {Seen(a, m) == Seen(b, m) : Ex.Wasm.Peek<Word(8n)>}:
   Equal.cong(Word(8n), Ex.Wasm.Peek<Word(8n)>, x => Seen(x, m), a, b, h)
 
-def peek.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes) -> {Ex.Wasm.Bytes.peek(n, w, m) == Seen(M.Tree.get(n, w, m), m) : Ex.Wasm.Peek<Word(8n)>}:
+def peek.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes()) -> {Ex.Wasm.Bytes.peek(n, w, m) == Seen(M.Tree.get(n, w, m), m) : Ex.Wasm.Peek<Word(8n)>}:
   match n w m:
-    case 0n WNil{} Mm.Wasm.Bytes.byte{_}:
-      {==}
-    case 0n WNil{} Mm.Wasm.Bytes.zero{}:
-      {==}
-    case 0n WNil{} Mm.Wasm.Bytes.node{_, _}:
-      {==}
-    case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
-      Equal.cong(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.Peek<Word(8n)>, r => Ex.Wasm.Bytes.peek.lo(r, h), Ex.Wasm.Bytes.peek(p, t, l), Seen(M.Tree.get(p, t, l), l), peek.tree(p, t, l))
-    case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
-      Equal.cong(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.Peek<Word(8n)>, r => Ex.Wasm.Bytes.peek.hi(l, r), Ex.Wasm.Bytes.peek(p, t, h), Seen(M.Tree.get(p, t, h), h), peek.tree(p, t, h))
-    case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.zero{}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.zero{}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
-    case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.zero{}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.zero{}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
-    case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.byte{+b}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.byte{b}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
-    case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.byte{+b}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.byte{b}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
+    case 0n WNil{} Bt.BitTree.leaf{_}: {==}
+    case 0n WNil{} Bt.BitTree.none{}: {==}
+    case 0n WNil{} Bt.BitTree.node{_, _}: {==}
+    case 1n++p WCon{False{}, +t} Bt.BitTree.node{+l, +h}: Equal.cong(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.Peek<Word(8n)>, r => Ex.Wasm.Bytes.peek.lo(r, h), Ex.Wasm.Bytes.peek(p, t, l), Seen(M.Tree.get(p, t, l), l), peek.tree(p, t, l))
+    case 1n++p WCon{True{}, +t} Bt.BitTree.node{+l, +h}: Equal.cong(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.Peek<Word(8n)>, r => Ex.Wasm.Bytes.peek.hi(l, r), Ex.Wasm.Bytes.peek(p, t, h), Seen(M.Tree.get(p, t, h), h), peek.tree(p, t, h))
+    case 1n++p WCon{False{}, +t} Bt.BitTree.none{}: seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Mm.Wasm.Bytes.zero(), Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Word.zero(8n), M.get.zero(p, t)))
+    case 1n++p WCon{True{}, +t} Bt.BitTree.none{}: seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Mm.Wasm.Bytes.zero(), Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Word.zero(8n), M.get.zero(p, t)))
+    case 1n++p WCon{False{}, +t} Bt.BitTree.leaf{+b}: seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Bt.BitTree.leaf{b}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Word.zero(8n), M.get.zero(p, t)))
+    case 1n++p WCon{True{}, +t} Bt.BitTree.leaf{+b}: seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Bt.BitTree.leaf{b}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero()), Word.zero(8n), M.get.zero(p, t)))
 
 # Bytes
 # -----
 
-def At(a: Nat, m: Mm.Wasm.Bytes) -> Word(8n):
+def At(a: Nat, m: Mm.Wasm.Bytes()) -> Word(8n):
   M.Tree.get(32n, N.from(32n, a), m)
 
 # m with the byte b at the address a
-def Put(a: Nat, m: Mm.Wasm.Bytes, b: Word(8n)) -> Mm.Wasm.Bytes:
+def Put(a: Nat, m: Mm.Wasm.Bytes(), b: Word(8n)) -> Mm.Wasm.Bytes():
   M.Tree.set(32n, N.from(32n, a), m, b)
 
-def read8(+a: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read8(m, U.U(a)) == Seen(At(a, m), m) : Ex.Wasm.Peek<Word(8n)>}:
+def read8(+a: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read8(m, U.U(a)) == Seen(At(a, m), m) : Ex.Wasm.Peek<Word(8n)>}:
   %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Ex.Wasm.read8(m, _) == Seen(At(a, m), m) : Ex.Wasm.Peek<Word(8n)>}
   peek.tree(32n, N.from(32n, a), m)
 
-def write8(+a: Nat, +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Ex.Wasm.write8(m, U.U(a), b) == Put(a, m, b) : Mm.Wasm.Bytes}:
-  %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Ex.Wasm.write8(m, _, b) == Put(a, m, b) : Mm.Wasm.Bytes}
+def write8(+a: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {Ex.Wasm.write8(m, U.U(a), b) == Put(a, m, b) : Mm.Wasm.Bytes()}:
+  %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Ex.Wasm.write8(m, _, b) == Put(a, m, b) : Mm.Wasm.Bytes()}
   set.tree(32n, N.from(32n, a), m, b)
 
 # Lists of bytes
 # --------------
 
 # the n bytes from the address a on
-def Read(n: Nat, +a: Nat, +m: Mm.Wasm.Bytes) -> List<&2, Word(8n)>:
+def Read(n: Nat, +a: Nat, +m: Mm.Wasm.Bytes()) -> List<&2, Word(8n)>:
   match n:
     case 0n:
       Nil{}
@@ -99,14 +84,14 @@ def Read(n: Nat, +a: Nat, +m: Mm.Wasm.Bytes) -> List<&2, Word(8n)>:
       Con{At(a, m), Read(p, 1n+a, m)}
 
 # m with the bytes xs from the address a on
-def Write(xs: List<&2, Word(8n)>, +a: Nat, m: Mm.Wasm.Bytes) -> Mm.Wasm.Bytes:
+def Write(xs: List<&2, Word(8n)>, +a: Nat, m: Mm.Wasm.Bytes()) -> Mm.Wasm.Bytes():
   match xs:
     case Nil{}:
       m
     case Con{x, rest}:
       Write(rest, 1n+a, Put(a, m, x))
 
-def read(n: Nat, +a: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read.bytes(n, m, U.U(a)) == Read(n, a, m) : List<&2, Word(8n)>}:
+def read(n: Nat, +a: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read.bytes(n, m, U.U(a)) == Read(n, a, m) : List<&2, Word(8n)>}:
   match n:
     case 0n:
       {==}
@@ -115,12 +100,12 @@ def read(n: Nat, +a: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read.bytes(n, m, U.U(a)
         {Ex.Wasm.read.bytes.of(_, m2 => Ex.Wasm.read.bytes(p, m2, U.U(1n+a))) == Con{At(a, m), Read(p, 1n+a, m)} : List<&2, Word(8n)>}
       Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, l => Con{At(a, m), l}, Ex.Wasm.read.bytes(p, m, U.U(1n+a)), Read(p, 1n+a, m), read(p, 1n+a, m))
 
-def write(xs: List<&2, Word(8n)>, +a: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.write.bytes(xs, U.U(a), m) == Write(xs, a, m) : Mm.Wasm.Bytes}:
+def write(xs: List<&2, Word(8n)>, +a: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.write.bytes(xs, U.U(a), m) == Write(xs, a, m) : Mm.Wasm.Bytes()}:
   match xs:
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      %Equal.sym(Mm.Wasm.Bytes, Ex.Wasm.write8(m, U.U(a), x), Put(a, m, x), write8(a, m, x)) : {Ex.Wasm.write.bytes(rest, U.U(1n+a), _) == Write(rest, 1n+a, Put(a, m, x)) : Mm.Wasm.Bytes}
+      %Equal.sym(Mm.Wasm.Bytes(), Ex.Wasm.write8(m, U.U(a), x), Put(a, m, x), write8(a, m, x)) : {Ex.Wasm.write.bytes(rest, U.U(1n+a), _) == Write(rest, 1n+a, Put(a, m, x)) : Mm.Wasm.Bytes()}
       write(rest, 1n+a, Put(a, m, x))
 
 def Len(xs: List<&2, Word(8n)>) -> Nat:
@@ -139,12 +124,12 @@ def addr(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat) -> {N.from(32n, A.Addr(b0, b1
   %Equal.sym(Word(30n), N.from(30n, Q.bit(b2, j)), WCon{b2, N.from(29n, j)}, Q.from.bit(b2, j, 29n)) : {WCon{b0, WCon{b1, _}} == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
   {==}
 
-def at.word(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes) -> {At(A.Addr(b0, b1, b2, j), m) == A.Mem.byte(b0, b1, b2, j, m) : Word(8n)}:
+def at.word(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes()) -> {At(A.Addr(b0, b1, b2, j), m) == A.Mem.byte(b0, b1, b2, j, m) : Word(8n)}:
   %Equal.sym(Word(32n), N.from(32n, A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(29n, j)), addr(b0, b1, b2, j)) : {M.Tree.get(32n, _, m) == A.Mem.byte(b0, b1, b2, j, m) : Word(8n)}
   Equal.sym(Word(8n), A.Mem.byte(b0, b1, b2, j, m), M.Tree.get(32n, Mw.addr(b0, b1, b2, N.from(29n, j)), m), Mw.get.nth(b0, b1, b2, N.from(29n, j), m))
 
-def put.word(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Put(A.Addr(b0, b1, b2, j), m, b) == A.Mem.byte.set(b0, b1, b2, j, m, b) : Mm.Wasm.Bytes}:
-  Equal.cong(Word(32n), Mm.Wasm.Bytes, w => M.Tree.set(32n, w, m, b), N.from(32n, A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(29n, j)), addr(b0, b1, b2, j))
+def put.word(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {Put(A.Addr(b0, b1, b2, j), m, b) == A.Mem.byte.set(b0, b1, b2, j, m, b) : Mm.Wasm.Bytes()}:
+  Equal.cong(Word(32n), Mm.Wasm.Bytes(), w => M.Tree.set(32n, w, m, b), N.from(32n, A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(29n, j)), addr(b0, b1, b2, j))
 
 # Numbers of 32 bits
 # ------------------
@@ -186,10 +171,10 @@ def next.u32(+a: Nat, +k: Nat) -> {U32.add(U.U(a), U.U(k)) == U.U(Nat.add(k, a))
   %K.add.comm(a, k) : {U32.add(U.U(a), U.U(k)) == U.U(_) : U32}
   U.add(a, k)
 
-def Seen32(v: U32, m: Mm.Wasm.Bytes) -> Ex.Wasm.Peek<U32>:
+def Seen32(v: U32, m: Mm.Wasm.Bytes()) -> Ex.Wasm.Peek<U32>:
   Ex.Wasm.Peek{v, m}
 
-def read32.of(+a: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read32(m, U.U(a)) == Seen32(Quad(At(a, m), At(1n+a, m), At(2n+a, m), At(3n+a, m)), m) : Ex.Wasm.Peek<U32>}:
+def read32.of(+a: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read32(m, U.U(a)) == Seen32(Quad(At(a, m), At(1n+a, m), At(2n+a, m), At(3n+a, m)), m) : Ex.Wasm.Peek<U32>}:
   +b0 = At(a, m)
   +b1 = At(1n+a, m)
   +b2 = At(2n+a, m)
@@ -219,7 +204,7 @@ def of.eq(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +a1: Word(8n),
   quad(a, b, c, d)
 
 # the low half of the word j, and its high half
-def read32.lo(+j: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read32(m, U.U(Q.times2(3n, j))) == Seen32(H.lo(A.Mem.word(j, m)), m) : Ex.Wasm.Peek<U32>}:
+def read32.lo(+j: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read32(m, U.U(Q.times2(3n, j))) == Seen32(H.lo(A.Mem.word(j, m)), m) : Ex.Wasm.Peek<U32>}:
   +a = {Q.times2(3n, j) : Nat}
   +w = A.Mem.word(j, m)
   Equal.trans(Ex.Wasm.Peek<U32>, Ex.Wasm.read32(m, U.U(a)), Seen32(Quad(At(a, m), At(1n+a, m), At(2n+a, m), At(3n+a, m)), m), Seen32(H.lo(w), m), read32.of(a, m),
@@ -229,7 +214,7 @@ def read32.lo(+j: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read32(m, U.U(Q.times2(3n,
           at.word(False{}, False{}, False{}, j, m), at.word(True{}, False{}, False{}, j, m), at.word(False{}, True{}, False{}, j, m), at.word(True{}, True{}, False{}, j, m)),
         K.p2.fst({Pk.Of(Mw.nth(0n, 8n, w), Mw.nth(1n, 8n, w), Mw.nth(2n, 8n, w), Mw.nth(3n, 8n, w)) == H.lo(w) : U32}, {Pk.Of(Mw.nth(4n, 8n, w), Mw.nth(5n, 8n, w), Mw.nth(6n, 8n, w), Mw.nth(7n, 8n, w)) == H.hi(w) : U32}, halves(w)))))
 
-def read32.hi(+j: Nat, +m: Mm.Wasm.Bytes) -> {Ex.Wasm.read32(m, U.U(4n+Q.times2(3n, j))) == Seen32(H.hi(A.Mem.word(j, m)), m) : Ex.Wasm.Peek<U32>}:
+def read32.hi(+j: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read32(m, U.U(4n+Q.times2(3n, j))) == Seen32(H.hi(A.Mem.word(j, m)), m) : Ex.Wasm.Peek<U32>}:
   +a = {4n+Q.times2(3n, j) : Nat}
   +w = A.Mem.word(j, m)
   Equal.trans(Ex.Wasm.Peek<U32>, Ex.Wasm.read32(m, U.U(a)), Seen32(Quad(At(a, m), At(1n+a, m), At(2n+a, m), At(3n+a, m)), m), Seen32(H.hi(w), m), read32.of(a, m),

@@ -8,6 +8,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as Li
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as Fv
 import ../../Select/impl.bend as Sl
@@ -331,15 +332,12 @@ def exp.bind.step(-PF: @+f: Nt.Fn -> Data, +e: Nt.Exp, +n: Nat, go: Nat -> Nat -
 
 def exp.bind.ok(-PF: @+f: Nt.Fn -> Data, e: Nt.Exp, +n: Nat, go: Nat -> Nat -> Sl.Gen,
   he: ExpOk(PF, e), hgo: @+l: Nat -> @+m: Nat -> InsOk(PF, Gen.c(go(l, m)))) -> InsOk(PF, Gen.c(Sl.Exp.bind(e, n, go))):
-  match e he:
-    case Nt.Exp.loc{+l} _: hgo(l, n)
-    case Nt.Exp.imm{+w} hw: exp.bind.step(PF, Nt.Exp.imm{w}, n, go, hw, hgo(n, 1n+n))
-    case Nt.Exp.reg{+i} _: exp.bind.step(PF, Nt.Exp.reg{i}, n, go, Unit{}, hgo(n, 1n+n))
-    case Nt.Exp.load{+x, +i} hx: exp.bind.step(PF, Nt.Exp.load{x, i}, n, go, hx, hgo(n, 1n+n))
-    case Nt.Exp.field{+f, +x, +i} hx: exp.bind.step(PF, Nt.Exp.field{f, x, i}, n, go, hx, hgo(n, 1n+n))
-    case Nt.Exp.byte{+x, +y} hxy: exp.bind.step(PF, Nt.Exp.byte{x, y}, n, go, hxy, hgo(n, 1n+n))
-    case Nt.Exp.op{+op, +x, +y} hxy: exp.bind.step(PF, Nt.Exp.op{op, x, y}, n, go, hxy, hgo(n, 1n+n))
-    case Nt.Exp.if{+op, +x, +y, +a, +b} hif: exp.bind.step(PF, Nt.Exp.if{op, x, y, a, b}, n, go, hif, hgo(n, 1n+n))
+  Nv.exp.at.f(0n, Sl.Gen, e,
+    u => Sl.Exp.bind(u, n, go),
+    u => Sl.Gen.with(go(n, 1n+n), 0n, c => Nt.Ins.let{u, c}),
+    u => g => ExpOk(PF, u) -> (@+l: Nat -> @+m: Nat -> InsOk(PF, Gen.c(go(l, m)))) -> InsOk(PF, Gen.c(g)),
+    +u => hu => hg => exp.bind.step(PF, u, n, go, hu, hg(n, 1n+n)), {==},
+    +l => _ => hg => hg(l, n))(he, hgo)
 
 def arm.fields.step(-PF: @+f: Nt.Fn -> Data, +r: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +n: Nat, +env: Sl.Env, +hc_code: Fl.Code, +ke: Nt.Exp,
   he: ExpOk(PF, e), +henv: EnvOk(PF, env),
@@ -353,31 +351,30 @@ def arm.gen.ok(-PF: @+f: Nt.Fn -> Data, +hrt: RtOk(PF, 127n), s: Sl.Fields, t: S
   +hc_code: Fl.Code, +ke: Nt.Exp, +he: ExpOk(PF, e), +henv: EnvOk(PF, env),
   hgo: @+env2: Sl.Env -> @+n2: Nat -> EnvOk(PF, env2) -> InsOk(PF, Gen.c(Sl.Code.gen(hc_code, env2, ke, n2)))) ->
   InsOk(PF, Gen.c(Sl.Arm.gen(s, t, r, k, e, n, env, env2 => n2 => Sl.Code.gen(hc_code, env2, ke, n2)))):
-  match s t e he:
-    case _ Sl.Tree.node{} +e0 he0:
-      exp.bind.ok(PF, e0, n, +l => +n2 => Sl.Gen.with(Sl.Code.gen(hc_code, Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), ke, 2n+n2), 0n,
-        c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}), he0,
+  match s t:
+    case _ Sl.Tree.node{}:
+      exp.bind.ok(PF, e, n, +l => +n2 => Sl.Gen.with(Sl.Code.gen(hc_code, Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), ke, 2n+n2), 0n,
+        c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}), he,
         +l => +n2 => gen.with.ok(PF, Sl.Code.gen(hc_code, Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), ke, 2n+n2), 0n,
           c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}},
           ((Unit{}, (Unit{}, ((Unit{}, Unit{}), Unit{}))),
            ((Unit{}, (Unit{}, ((Unit{}, Unit{}), Unit{}))),
             hgo(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2, env.with.ok(PF, [Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env, (Unit{}, (Unit{}, Unit{})), henv))))))
-    case _ Sl.Tree.leaf{} +e0 he0:
-      exp.bind.ok(PF, e0, n, +l => +n2 => Sl.Gen.with(Sl.Code.gen(hc_code, Sl.Env.snoc(env, Nt.Exp.loc{n2}), ke, 1n+n2), Sl.Row.most(),
-        c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}), he0,
+    case _ Sl.Tree.leaf{}:
+      exp.bind.ok(PF, e, n, +l => +n2 => Sl.Gen.with(Sl.Code.gen(hc_code, Sl.Env.snoc(env, Nt.Exp.loc{n2}), ke, 1n+n2), Sl.Row.most(),
+        c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}), he,
         +l => +n2 => gen.with.ok(PF, Sl.Code.gen(hc_code, Sl.Env.snoc(env, Nt.Exp.loc{n2}), ke, 1n+n2), Sl.Row.most(),
           c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c},
           (Unit{}, (Unit{}, (Unit{}, (rt.ok.get(PF, 127n, 72n, hrt, {==}), ((Unit{}, Unit{}), hgo(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2, env.snoc.ok(PF, env, Nt.Exp.loc{n2}, henv, Unit{})))))))))
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.loc{+l} _:
-      hgo(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n, env.with.ok(PF, Sl.Exp.loads(r, l, 0n), env, exp.loads.ok(PF, r, l, 0n), henv))
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.imm{+w} hw: arm.fields.step(PF, r, k, Nt.Exp.imm{w}, n, env, hc_code, ke, hw, henv, hgo)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.reg{+i} _: arm.fields.step(PF, r, k, Nt.Exp.reg{i}, n, env, hc_code, ke, Unit{}, henv, hgo)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.load{+x, +i} hx: arm.fields.step(PF, r, k, Nt.Exp.load{x, i}, n, env, hc_code, ke, hx, henv, hgo)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.field{+f, +x, +i} hx: arm.fields.step(PF, r, k, Nt.Exp.field{f, x, i}, n, env, hc_code, ke, hx, henv, hgo)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.byte{+x, +y} hxy: arm.fields.step(PF, r, k, Nt.Exp.byte{x, y}, n, env, hc_code, ke, hxy, henv, hgo)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.op{+op, +x, +y} hxy: arm.fields.step(PF, r, k, Nt.Exp.op{op, x, y}, n, env, hc_code, ke, hxy, henv, hgo)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.if{+op, +x, +y, +a, +b} hif: arm.fields.step(PF, r, k, Nt.Exp.if{op, x, y, a, b}, n, env, hc_code, ke, hif, henv, hgo)
-    case Sl.Fields.let{} Sl.Tree.none{} +e0 he0: arm.fields.step(PF, r, k, e0, n, env, hc_code, ke, he0, henv, hgo)
+    case Sl.Fields.load{} Sl.Tree.none{}:
+      Nv.exp.at.f(0n, Sl.Gen, e,
+        u => Sl.Arm.gen(Sl.Fields.load{}, Sl.Tree.none{}, r, k, u, n, env, env2 => n2 => Sl.Code.gen(hc_code, env2, ke, n2)),
+        u => Sl.Gen.with(Sl.Code.gen(hc_code, Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), ke, Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, u, 0n, c)),
+        u => g => ExpOk(PF, u) -> (@+env2: Sl.Env -> @+n2: Nat -> EnvOk(PF, env2) -> InsOk(PF, Gen.c(Sl.Code.gen(hc_code, env2, ke, n2)))) -> InsOk(PF, Gen.c(g)),
+        +u => hu => hg => arm.fields.step(PF, r, k, u, n, env, hc_code, ke, hu, henv, hg), {==},
+        +l => _ => hg => hg(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n, env.with.ok(PF, Sl.Exp.loads(r, l, 0n), env, exp.loads.ok(PF, r, l, 0n), henv)))(he, hgo)
+    case Sl.Fields.let{} Sl.Tree.none{}:
+      arm.fields.step(PF, r, k, e, n, env, hc_code, ke, he, henv, hgo)
 
 def exp.seen.ok(-PF: @+f: Nt.Fn -> Data, t: Sl.Tree, +e: Nt.Exp, +he: ExpOk(PF, e)) -> ExpOk(PF, Sl.Exp.seen(t, e)):
   match t:
@@ -395,17 +392,13 @@ def exp.local.ok(-PF: @+f: Nt.Fn -> Data, e: Nt.Exp, +i: Nat, +env: Sl.Env, +n: 
   he: ExpOk(PF, e), +henv: EnvOk(PF, env),
   hgo: @+e2: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> ExpOk(PF, e2) -> EnvOk(PF, env2) -> InsOk(PF, Gen.c(go(e2, env2, n2)))) ->
   InsOk(PF, Gen.c(Sl.Exp.local(e, i, env, n, go))):
-  match e he:
-    case Nt.Exp.load{+x, +j} hx:
-      gen.with.ok(PF, go(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, j}, c},
-        (hx, hgo(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n, Unit{}, env.set.ok(PF, env, i, Nt.Exp.loc{n}, henv, Unit{}))))
-    case Nt.Exp.loc{+l} _: hgo(Nt.Exp.loc{l}, env, n, Unit{}, henv)
-    case Nt.Exp.imm{+w} hw: hgo(Nt.Exp.imm{w}, env, n, hw, henv)
-    case Nt.Exp.reg{+j} _: hgo(Nt.Exp.reg{j}, env, n, Unit{}, henv)
-    case Nt.Exp.field{+f, +x, +j} hx: hgo(Nt.Exp.field{f, x, j}, env, n, hx, henv)
-    case Nt.Exp.byte{+x, +y} hxy: hgo(Nt.Exp.byte{x, y}, env, n, hxy, henv)
-    case Nt.Exp.op{+op, +x, +y} hxy: hgo(Nt.Exp.op{op, x, y}, env, n, hxy, henv)
-    case Nt.Exp.if{+op, +x, +y, +a, +b} hif: hgo(Nt.Exp.if{op, x, y, a, b}, env, n, hif, henv)
+  Nv.exp.at.f(3n, Sl.Gen, e,
+    u => Sl.Exp.local(u, i, env, n, go),
+    u => go(u, env, n),
+    u => g => ExpOk(PF, u) -> (@+e2: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> ExpOk(PF, e2) -> EnvOk(PF, env2) -> InsOk(PF, Gen.c(go(e2, env2, n2)))) -> InsOk(PF, Gen.c(g)),
+    +u => hu => hg => hg(u, env, n, hu, henv), {==},
+    +x => +j => hx => hg => gen.with.ok(PF, go(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, j}, c},
+      (hx, hg(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n, Unit{}, env.set.ok(PF, env, i, Nt.Exp.loc{n}, henv, Unit{})))))(he, hgo)
 
 def atom.local.ok(-PF: @+f: Nt.Fn -> Data, a: Fl.Atom, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> Sl.Gen,
   ha: FlAtomOk(PF, a), +henv: EnvOk(PF, env),
@@ -463,40 +456,21 @@ def ins.app.other(-PF: @+f: Nt.Fn -> Data, +d: Bool, +f: Nt.Exp, +x: Nt.Exp, +k:
 
 def ins.app.wd(-PF: @+f: Nt.Fn -> Data, +d: Bool, w: Nt.Wd, +x: Nt.Exp, +k: Nt.Exp,
   +hw: WdOk(PF, w), hx: ExpOk(PF, x), hk: ExpOk(PF, k)) -> InsOk(PF, Sl.Ins.app(d, Nt.Exp.imm{w}, x, k)):
-  match w hw:
-    case Nt.Wd.fun{+g} hg: (hg, call.words.ok(PF, d, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k, hg, hx, hk))
-    case Nt.Wd.exp{+g} hg: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.exp{g}}, x, k, hg, hx, hk)
-    case Nt.Wd.hdr{+n, +g} hg: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.hdr{n, g}}, x, k, hg, hx, hk)
-    case Nt.Wd.ptr{+t, +b, +a, +u} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.ptr{t, b, a, u}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.ctor{+j} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.ctor{j}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.odd{+j} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.odd{j}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.lab{+j} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.lab{j}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.rfl{} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.rfl{}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.opq{} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.opq{}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.nil{} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.nil{}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.nat{+n} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.nat{n}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.word{+n, +w0} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.word{n, w0}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.u32{+w0} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.u32{w0}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.none{} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.none{}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.fwd{+a} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.fwd{a}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.adr{+a} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.adr{a}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.num{+n} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.num{n}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.slot{+a, +n} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.slot{a, n}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.arr{+a, +s, +k0, +u} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.arr{a, s, k0, u}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.flat{+a, +n} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.flat{a, n}}, x, k, Unit{}, hx, hk)
-    case Nt.Wd.raw{+w0} _: ins.app.other(PF, d, Nt.Exp.imm{Nt.Wd.raw{w0}}, x, k, Unit{}, hx, hk)
+  Nv.wd.at.f(10n, Nt.Ins, w,
+    u => Sl.Ins.app(d, Nt.Exp.imm{u}, x, k),
+    u => Nt.Ins.if{Nt.Test.fun{}, Nt.Exp.imm{u}, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(Nt.Exp.imm{u}), Sl.Call.words(d, Nt.Exp.imm{u}, x, k)}, Sl.Ins.stuck()},
+    u => ins => WdOk(PF, u) -> ExpOk(PF, x) -> ExpOk(PF, k) -> InsOk(PF, ins),
+    +u => +hu => hx0 => hk0 => ins.app.other(PF, d, Nt.Exp.imm{u}, x, k, hu, hx0, hk0), {==},
+    +g => +hg => hx0 => hk0 => (hg, call.words.ok(PF, d, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k, hg, hx0, hk0)))(hw, hx, hk)
 
 def ins.app.ok(-PF: @+f: Nt.Fn -> Data, +d: Bool, f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp,
   +hf: ExpOk(PF, f), hx: ExpOk(PF, x), hk: ExpOk(PF, k)) -> InsOk(PF, Sl.Ins.app(d, f, x, k)):
-  match f hf:
-    case Nt.Exp.imm{+w} hw: ins.app.wd(PF, d, w, x, k, hw, hx, hk)
-    case Nt.Exp.loc{+i} _: ins.app.other(PF, d, Nt.Exp.loc{i}, x, k, Unit{}, hx, hk)
-    case Nt.Exp.reg{+i} _: ins.app.other(PF, d, Nt.Exp.reg{i}, x, k, Unit{}, hx, hk)
-    case Nt.Exp.load{+e, +i} he: ins.app.other(PF, d, Nt.Exp.load{e, i}, x, k, he, hx, hk)
-    case Nt.Exp.field{+fn, +e, +i} he: ins.app.other(PF, d, Nt.Exp.field{fn, e, i}, x, k, he, hx, hk)
-    case Nt.Exp.byte{+e1, +e2} he: ins.app.other(PF, d, Nt.Exp.byte{e1, e2}, x, k, he, hx, hk)
-    case Nt.Exp.op{+op, +e1, +e2} he: ins.app.other(PF, d, Nt.Exp.op{op, e1, e2}, x, k, he, hx, hk)
-    case Nt.Exp.if{+op, +e1, +e2, +e3, +e4} he: ins.app.other(PF, d, Nt.Exp.if{op, e1, e2, e3, e4}, x, k, he, hx, hk)
+  Nv.exp.at.f(1n, Nt.Ins, f,
+    u => Sl.Ins.app(d, u, x, k),
+    u => Nt.Ins.if{Nt.Test.fun{}, u, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(u), Sl.Call.words(d, u, x, k)}, Sl.Ins.stuck()},
+    u => ins => ExpOk(PF, u) -> ExpOk(PF, x) -> ExpOk(PF, k) -> InsOk(PF, ins),
+    +u => +hu => hx0 => hk0 => ins.app.other(PF, d, u, x, k, hu, hx0, hk0), {==},
+    +w => +hw => hx0 => hk0 => ins.app.wd(PF, d, w, x, k, hw, hx0, hk0))(hf, hx, hk)
 
 def rt.apply.lt127(t: Bool) -> {Nat.is_lt(Sl.Rt.apply(t), 127n) == True{} : Bool}:
   match t:

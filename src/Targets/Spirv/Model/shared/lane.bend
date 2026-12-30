@@ -44,20 +44,29 @@ type Stepped is Data:
 type Leaf is Data:
   Leaf{at: U32, k: Sx.Shape}
 
-def Leaves.at(ls: List<&2, Leaf>, +at: U32) -> List<&2, Leaf>:
+def U32.or0(o: Maybe<&2, U32>) -> U32:
+  match o:
+    case Some{x}: x
+    case None{}: 0
+
+def Leaves.at.go(ls: List<&2, Leaf>, +at: U32, acc: List<&2, Leaf>) -> List<&2, Leaf>:
   match ls:
-    case Nil{}:
-      Nil{}
+    case Nil{}: acc
     case Con{Leaf{n, k}, rest}:
-      Con{Leaf{U32.add(at, n), k}, Leaves.at(rest, at)}
+      Con{Leaf{U32.add(at, n), k}, Leaves.at.go(rest, at, acc)}
+
+def Leaves.at(ls: List<&2, Leaf>, +at: U32) -> List<&2, Leaf>:
+  Leaves.at.go(ls, at, Nil{})
 
 # n copies, each stride bytes after the one before
-def Leaves.times(n: Nat, +ls: List<&2, Leaf>, +at: U32, +stride: U32) -> List<&2, Leaf>:
+def Leaves.times.go(n: Nat, +ls: List<&2, Leaf>, +at: U32, +stride: U32, acc: List<&2, Leaf>) -> List<&2, Leaf>:
   match n:
-    case 0n:
-      Nil{}
+    case 0n: acc
     case 1n+p:
-      List.append(&2, Leaf, Leaves.at(ls, at), Leaves.times(p, ls, U32.add(at, stride), stride))
+      Leaves.at.go(ls, at, Leaves.times.go(p, ls, U32.add(at, stride), stride, acc))
+
+def Leaves.times(n: Nat, +ls: List<&2, Leaf>, +at: U32, +stride: U32) -> List<&2, Leaf>:
+  Leaves.times.go(n, ls, at, stride, Nil{})
 
 # the bytes of a part of a vector
 def Shape.bytes(k: Sx.Shape) -> U32:
@@ -75,24 +84,27 @@ def Member.shape(ms: List<&2, Sx.Member>) -> Sx.Shape:
       Sx.Shape.void{}
 
 # the numbers of the members, in order, from the byte 0 of what has them
-def Layout.of(ms: List<&2, Sx.Member>) -> List<&2, Leaf>:
+def Layout.of.go(ms: List<&2, Sx.Member>, acc: List<&2, Leaf>) -> List<&2, Leaf>:
   match ms:
     case Nil{}:
-      Nil{}
-    case Con{Sx.Member{Sx.Ty{_, k}, +o}, rest}:
+      acc
+    case Con{Sx.Member{Sx.Ty{_, k}, o}, rest}:
       match k:
         case Sx.Shape.group{g, +of}:
           match g:
             case Sx.Group.vector{n}:
-              List.append(&2, Leaf, Leaves.times(U32.to_nat(n), Layout.of(of), Maybe.default(&2, U32, o, 0), Shape.bytes(Member.shape(of))), Layout.of(rest))
+              Leaves.times.go(U32.to_nat(n), Layout.of.go(of, Nil{}), U32.or0(o), Shape.bytes(Member.shape(of)), Layout.of.go(rest, acc))
             case Sx.Group.array{n, s}:
-              List.append(&2, Leaf, Leaves.times(U32.to_nat(n), Layout.of(of), Maybe.default(&2, U32, o, 0), Maybe.default(&2, U32, s, 0)), Layout.of(rest))
+              Leaves.times.go(U32.to_nat(n), Layout.of.go(of, Nil{}), U32.or0(o), U32.or0(s), Layout.of.go(rest, acc))
             case Sx.Group.runtime{_}:
-              Con{Leaf{0, Sx.Shape.void{}}, Layout.of(rest)}
+              Con{Leaf{0, Sx.Shape.void{}}, Layout.of.go(rest, acc)}
             case Sx.Group.struct{}:
-              List.append(&2, Leaf, Leaves.at(Layout.of(of), Maybe.default(&2, U32, o, 0)), Layout.of(rest))
+              Leaves.at.go(Layout.of.go(of, Nil{}), U32.or0(o), Layout.of.go(rest, acc))
         case k:
-          Con{Leaf{Maybe.default(&2, U32, o, 0), k}, Layout.of(rest)}
+          Con{Leaf{U32.or0(o), k}, Layout.of.go(rest, acc)}
+
+def Layout.of(ms: List<&2, Sx.Member>) -> List<&2, Leaf>:
+  Layout.of.go(ms, Nil{})
 
 def U32.div4(n: U32) -> U32:
   match n:
@@ -483,12 +495,14 @@ def Lane.atomic(p: Pointer, +l: Lane, +bs: Mm.Buffers, r: U32, has: Bool, o: Sx.
 # Blocks
 # ------
 
+def Phi.from.go(xs: List<&2, Sx.From>, eq: Bool, x: U32, +b: U32) -> Maybe<&2, U32>:
+  match xs eq:
+    case _ True{}: Some{x}
+    case Nil{} False{}: None{}
+    case Con{Sx.From{x2, c}, rest} False{}: Phi.from.go(rest, U32.is_eq(b, c), x2, b)
+
 def Phi.from(xs: List<&2, Sx.From>, +b: U32) -> Maybe<&2, U32>:
-  match xs:
-    case Nil{}:
-      None{}
-    case Con{Sx.From{x, c}, rest}:
-      Bool.pick(Maybe<&2, U32>, U32.is_eq(b, c), Some{x}, Phi.from(rest, b))
+  Phi.from.go(xs, False{}, 0, b)
 
 # the values with those of the phis, each by what was there when control left the block b; old: the lane then
 def Phis.go(ps: List<&2, Sx.Phi>, vs: Tr.Tree<Sx.Val>, +old: Lane, +c: Code, +b: U32) -> Maybe<&2, Tr.Tree<Sx.Val>>:
@@ -635,12 +649,14 @@ def Val.bool(v: Sx.Val) -> Maybe<&2, Bool>:
     case _:
       None{}
 
+def Case.find.go(cs: List<&2, Sx.Case>, eq: Bool, to: U32, +w: Word(64n), d: U32) -> U32:
+  match cs eq:
+    case _ True{}: to
+    case Nil{} False{}: d
+    case Con{Sx.Case{n, to2}, rest} False{}: Case.find.go(rest, I.Int.is_eq(64n, n, w), to2, w, d)
+
 def Case.find(cs: List<&2, Sx.Case>, +w: Word(64n), d: U32) -> U32:
-  match cs:
-    case Nil{}:
-      d
-    case Con{Sx.Case{n, to}, rest}:
-      Bool.pick(U32, I.Int.is_eq(64n, n, w), to, Case.find(rest, w, d))
+  Case.find.go(cs, False{}, 0, w, d)
 
 def Val.choose(v: Sx.Val, cs: List<&2, Sx.Case>, d: U32) -> Maybe<&2, U32>:
   match v:

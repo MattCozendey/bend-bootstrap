@@ -80,176 +80,110 @@ def qmin_in(+a: Bk.Term, +b: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +ha: In
 # A step
 # ------
 
+def w_1(-t: Bk.Term, -u: Bk.Term, -A: Bk.Term, -A2: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, -C1: Bk.Term -> Bk.Term, -C2: Bk.Term -> Bk.Term, et: {t == C1(A) : Bk.Term}, eu: {u == C2(A2) : Bk.Term}, e1: {Lw.Term.within(C1(A), ks) == Lw.Term.within(A, ks) : Bool}, e2: {Lw.Term.within(C2(A2), ks) == Lw.Term.within(A2, ks) : Bool}, ht: In(t, ks), g: In(A, ks) -> In(A2, ks)) -> In(u, ks):
+  %Equal.sym(Bk.Term, u, C2(A2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}; %Equal.sym(Bool, Lw.Term.within(C2(A2), ks), Lw.Term.within(A2, ks), e2) : {_ == True{} : Bool}; g(%e1 : {_ == True{} : Bool}; %et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+
+def w_2(-t: Bk.Term, -u: Bk.Term, +A: Bk.Term, +A2: Bk.Term, +B: Bk.Term, +B2: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, -C1: Bk.Term -> Bk.Term -> Bk.Term, -C2: Bk.Term -> Bk.Term -> Bk.Term, et: {t == C1(A, B) : Bk.Term}, eu: {u == C2(A2, B2) : Bk.Term}, e1: {Lw.Term.within(C1(A, B), ks) == Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)) : Bool}, e2: {Lw.Term.within(C2(A2, B2), ks) == Bool.and(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks)) : Bool}, ht: In(t, ks), gA: In(A, ks) -> In(A2, ks), gB: In(B, ks) -> In(B2, ks)) -> In(u, ks):
+  +h0 : {Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)) == True{} : Bool} = (%e1 : {_ == True{} : Bool}; %et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+  %Equal.sym(Bk.Term, u, C2(A2, B2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}; %Equal.sym(Bool, Lw.Term.within(C2(A2, B2), ks), Bool.and(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks)), e2) : {_ == True{} : Bool}
+  K.and.i(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks), gA(K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), gB(K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)))
+
+def w_3(-t: Bk.Term, -u: Bk.Term, +A: Bk.Term, +A2: Bk.Term, +B: Bk.Term, +B2: Bk.Term, +C: Bk.Term, +C2: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, -F1: Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term, -F2: Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term, et: {t == F1(A, B, C) : Bk.Term}, eu: {u == F2(A2, B2, C2) : Bk.Term}, e1: {Lw.Term.within(F1(A, B, C), ks) == Bool.and(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks)) : Bool}, e2: {Lw.Term.within(F2(A2, B2, C2), ks) == Bool.and(Bool.and(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks)), Lw.Term.within(C2, ks)) : Bool}, ht: In(t, ks), gA: In(A, ks) -> In(A2, ks), gB: In(B, ks) -> In(B2, ks), gC: In(C, ks) -> In(C2, ks)) -> In(u, ks):
+  +h0 : {Bool.and(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks)) == True{} : Bool} = (%e1 : {_ == True{} : Bool}; %et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+  +hab = K.and.l(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks), h0)
+  %Equal.sym(Bk.Term, u, F2(A2, B2, C2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}; %Equal.sym(Bool, Lw.Term.within(F2(A2, B2, C2), ks), Bool.and(Bool.and(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks)), Lw.Term.within(C2, ks)), e2) : {_ == True{} : Bool}
+  K.and.i(Bool.and(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks)), Lw.Term.within(C2, ks), K.and.i(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks), gA(K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), hab)), gB(K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), hab))), gC(K.and.r(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks), h0)))
+
 # what a step gives names only defs of ks
 def within_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, +ht: In(t, ks)) -> In(u, ks):
   match p:
     case MP.Step.var{+i, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
     case MP.Step.ref{+k, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Ref{k}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-    case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Ann{x, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Ann{x2, T2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(x2, ks), Lw.Term.within(T2, ks), within_step(ds, ks, hw, x, x2, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)), within_step(ds, ks, hw, T, T2, pT, K.and.r(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)))
-    case MP.Step.lett{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Let{q, v, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Let{q, v2, f2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(v2, ks), Lw.Term.within(f2, ks), within_step(ds, ks, hw, v, v2, pv, K.and.l(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), within_step(ds, ks, hw, f, f2, pf, K.and.r(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)))
-    case MP.Step.typ{+q, +q2, +pq, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Typ{q}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Typ{q2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      within_step(ds, ks, hw, q, q2, pq, h0)
-    case MP.Step.min{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Min{a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Min{a2, b2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(a2, ks), Lw.Term.within(b2, ks), within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)))
-    case MP.Step.all{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.All{q, A, B}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.All{q, A2, B2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks), within_step(ds, ks, hw, A, A2, pA, K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), within_step(ds, ks, hw, B, B2, pB, K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)))
-    case MP.Step.lam{+q, +p, +f, +f2, +pf, +ep, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Lam{q, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Lam{p, f2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      within_step(ds, ks, hw, f, f2, pf, h0)
-    case MP.Step.app{+q, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.App{q, f, x}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.App{q, f2, x2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(f2, ks), Lw.Term.within(x2, ks), within_step(ds, ks, hw, f, f2, pf, K.and.l(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), within_step(ds, ks, hw, x, x2, px, K.and.r(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)))
-    case MP.Step.sig{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Sig{q, A, B}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Sig{q, A2, B2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(A2, ks), Lw.Term.within(B2, ks), within_step(ds, ks, hw, A, A2, pA, K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), within_step(ds, ks, hw, B, B2, pB, K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)))
-    case MP.Step.tup{+q, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Tup{q, a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Tup{q, a2, b2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(a2, ks), Lw.Term.within(b2, ks), within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)))
-    case MP.Step.prj{+h, +h2, +ph, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Prj{h}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Prj{h2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      within_step(ds, ks, hw, h, h2, ph, h0)
+    case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}: w_2(t, u, x, x2, T, T2, ks, a => b => Bk.Term.Ann{a, b}, a => b => Bk.Term.Ann{a, b}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, x, x2, px, h), h => within_step(ds, ks, hw, T, T2, pT, h))
+    case MP.Step.lett{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}: w_2(t, u, v, v2, f, f2, ks, a => b => Bk.Term.Let{q, a, b}, a => b => Bk.Term.Let{q, a, b}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, v, v2, pv, h), h => within_step(ds, ks, hw, f, f2, pf, h))
+    case MP.Step.typ{+q, +q2, +pq, +et, +eu}: w_1(t, u, q, q2, ks, a => Bk.Term.Typ{a}, a => Bk.Term.Typ{a}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, q, q2, pq, h))
+    case MP.Step.min{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}: w_2(t, u, a, a2, b, b2, ks, x => y => Bk.Term.Min{x, y}, x => y => Bk.Term.Min{x, y}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, a, a2, pa, h), h => within_step(ds, ks, hw, b, b2, pb, h))
+    case MP.Step.all{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}: w_2(t, u, A, A2, B, B2, ks, a => b => Bk.Term.All{q, a, b}, a => b => Bk.Term.All{q, a, b}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, A, A2, pA, h), h => within_step(ds, ks, hw, B, B2, pB, h))
+    case MP.Step.lam{+q, +p, +f, +f2, +pf, +ep, +et, +eu}: w_1(t, u, f, f2, ks, a => Bk.Term.Lam{q, a}, a => Bk.Term.Lam{p, a}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, f, f2, pf, h))
+    case MP.Step.app{+q, +f, +f2, +x, +x2, +pf, +px, +et, +eu}: w_2(t, u, f, f2, x, x2, ks, a => b => Bk.Term.App{q, a, b}, a => b => Bk.Term.App{q, a, b}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, f, f2, pf, h), h => within_step(ds, ks, hw, x, x2, px, h))
+    case MP.Step.sig{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}: w_2(t, u, A, A2, B, B2, ks, a => b => Bk.Term.Sig{q, a, b}, a => b => Bk.Term.Sig{q, a, b}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, A, A2, pA, h), h => within_step(ds, ks, hw, B, B2, pB, h))
+    case MP.Step.tup{+q, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}: w_2(t, u, a, a2, b, b2, ks, x => y => Bk.Term.Tup{q, x, y}, x => y => Bk.Term.Tup{q, x, y}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, a, a2, pa, h), h => within_step(ds, ks, hw, b, b2, pb, h))
+    case MP.Step.prj{+h, +h2, +ph, +et, +eu}: w_1(t, u, h, h2, ks, a => Bk.Term.Prj{a}, a => Bk.Term.Prj{a}, et, eu, {==}, {==}, ht, h0 => within_step(ds, ks, hw, h, h2, ph, h0))
     case MP.Step.enu{+ks2, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
     case MP.Step.lab{+k, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Lab{k}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
-    case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Mat{k, h, m}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Mat{k, h2, m2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(h2, ks), Lw.Term.within(m2, ks), within_step(ds, ks, hw, h, h2, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)), within_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)))
+    case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}: w_2(t, u, h, h2, m, m2, ks, a => b => Bk.Term.Mat{k, a, b}, a => b => Bk.Term.Mat{k, a, b}, et, eu, {==}, {==}, ht, h0 => within_step(ds, ks, hw, h, h2, ph, h0), h0 => within_step(ds, ks, hw, m, m2, pm, h0))
     case MP.Step.efq{+et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Efq{}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
-    case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Eql{a, b, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Eql{a2, b2, T2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Bool.and(Lw.Term.within(a2, ks), Lw.Term.within(b2, ks)), Lw.Term.within(T2, ks), K.and.i(Lw.Term.within(a2, ks), Lw.Term.within(b2, ks), within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0))), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0)))), within_step(ds, ks, hw, T, T2, pT, K.and.r(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0)))
+    case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}: w_3(t, u, a, a2, b, b2, T, T2, ks, x => y => z => Bk.Term.Eql{x, y, z}, x => y => z => Bk.Term.Eql{x, y, z}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, a, a2, pa, h), h => within_step(ds, ks, hw, b, b2, pb, h), h => within_step(ds, ks, hw, T, T2, pT, h))
     case MP.Step.rfl{+et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Rfl{}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
-    case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Rwt{e, P, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.Rwt{e2, P2, f2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Bool.and(Lw.Term.within(e2, ks), Lw.Term.within(P2, ks)), Lw.Term.within(f2, ks), K.and.i(Lw.Term.within(e2, ks), Lw.Term.within(P2, ks), within_step(ds, ks, hw, e, e2, pe, K.and.l(Lw.Term.within(e, ks), Lw.Term.within(P, ks), K.and.l(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0))), within_step(ds, ks, hw, P, P2, pP, K.and.r(Lw.Term.within(e, ks), Lw.Term.within(P, ks), K.and.l(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0)))), within_step(ds, ks, hw, f, f2, pf, K.and.r(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0)))
+    case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}: w_3(t, u, e, e2, P, P2, f, f2, ks, x => y => z => Bk.Term.Rwt{x, y, z}, x => y => z => Bk.Term.Rwt{x, y, z}, et, eu, {==}, {==}, ht, h => within_step(ds, ks, hw, e, e2, pe, h), h => within_step(ds, ks, hw, P, P2, pP, h), h => within_step(ds, ks, hw, f, f2, pf, h))
     case MP.Step.delta{+k, +n, +T, +o, +eg, +ec, +et}:
       +hk : {Th.Names.has(ks, k) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       +hg : {Wv.In(Ev.Book.get(ds, k), ks) == True{} : Bool} = (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Ev.Book.get(D.Defs.keep(ds, ks), k), Pb.get_keep(ds, ks, k, hk)) : {Wv.In(_, ks) == True{} : Bool}; Wv.in_get(D.Defs.keep(ds, ks), ks, k, hw))
       K.and.r(Lw.Term.within(T, ks), Lw.Term.within(u, ks), (%eg : {Wv.In(_, ks) == True{} : Bool}; hg))
-    case MP.Step.unann{+x, +T, +px, +et}:
-      +h0 : {Lw.Term.within(Bk.Term.Ann{x, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      within_step(ds, ks, hw, x, u, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0))
+    case MP.Step.unann{+x, +T, +px, +et}: within_step(ds, ks, hw, x, u, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)))
     case MP.Step.unlet{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Let{q, v, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Ev.Term.inst(f2, v2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      inst_in(f2, v2, ks, within_step(ds, ks, hw, f, f2, pf, K.and.r(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), within_step(ds, ks, hw, v, v2, pv, K.and.l(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)))
+      %Equal.sym(Bk.Term, u, Ev.Term.inst(f2, v2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}; inst_in(f2, v2, ks, within_step(ds, ks, hw, f, f2, pf, K.and.r(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), within_step(ds, ks, hw, v, v2, pv, K.and.l(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)))
     case MP.Step.beta{+q, +p, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Ev.Term.inst(f2, x2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      inst_in(f2, x2, ks, within_step(ds, ks, hw, f, f2, pf, K.and.l(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), within_step(ds, ks, hw, x, x2, px, K.and.r(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)))
+      %Equal.sym(Bk.Term, u, Ev.Term.inst(f2, x2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}; inst_in(f2, x2, ks, within_step(ds, ks, hw, f, f2, pf, K.and.l(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), within_step(ds, ks, hw, x, x2, px, K.and.r(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)))
     case MP.Step.split{+q, +r, +h, +h2, +a, +a2, +b, +b2, +ph, +pa, +pb, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Prj{h}, Bk.Term.Tup{r, a, b}}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       %Equal.sym(Bk.Term, u, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h2, a2}, b2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
       K.and.i(Bool.and(Lw.Term.within(h2, ks), Lw.Term.within(a2, ks)), Lw.Term.within(b2, ks), K.and.i(Lw.Term.within(h2, ks), Lw.Term.within(a2, ks), within_step(ds, ks, hw, h, h2, ph, K.and.l(Lw.Term.within(h, ks), Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), h0)), within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.r(Lw.Term.within(h, ks), Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), h0)))), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.r(Lw.Term.within(h, ks), Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), h0))))
-    case MP.Step.hit{+q, +k, +h, +m, +ph, +et}:
-      +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      within_step(ds, ks, hw, h, u, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, h0)))
+    case MP.Step.hit{+q, +k, +h, +m, +ph, +et}: within_step(ds, ks, hw, h, u, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht))))
     case MP.Step.miss{+q, +j, +k, +h, +m, +m2, +pm, +ne, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Bk.Term.App{q, m2, Bk.Term.Lab{j}}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      K.and.i(Lw.Term.within(m2, ks), True{}, within_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, h0))), {==})
-    case MP.Step.cast{+P, +f, +pf, +et}:
-      +h0 : {Lw.Term.within(Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      within_step(ds, ks, hw, f, u, pf, K.and.r(Bool.and(True{}, Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0))
+      %Equal.sym(Bk.Term, u, Bk.Term.App{q, m2, Bk.Term.Lab{j}}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; K.and.i(Lw.Term.within(m2, ks), True{}, within_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, h0))), {==})
+    case MP.Step.cast{+P, +f, +pf, +et}: within_step(ds, ks, hw, f, u, pf, K.and.r(Bool.and(True{}, Lw.Term.within(P, ks)), Lw.Term.within(f, ks), (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)))
     case MP.Step.meet{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Min{a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      %Equal.sym(Bk.Term, u, Th.Term.qmin(a2, b2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      qmin_in(a2, b2, ks, within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)))
+      %Equal.sym(Bk.Term, u, Th.Term.qmin(a2, b2), eu) : {Lw.Term.within(_, ks) == True{} : Bool}; qmin_in(a2, b2, ks, within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)))
+
+def f_2(-G: Type, -t: Bk.Term, +A: Bk.Term, +B: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, -C1: Bk.Term -> Bk.Term -> Bk.Term, et: {t == C1(A, B) : Bk.Term}, e1: {Lw.Term.within(C1(A, B), ks) == Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)) : Bool}, ht: In(t, ks), g: In(A, ks) -> In(B, ks) -> G) -> G:
+  +h0 : {Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)) == True{} : Bool} = (%e1 : {_ == True{} : Bool}; %et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+  g(K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0), K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0))
+
+def f_3(-G: Type, -t: Bk.Term, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, -F1: Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term, et: {t == F1(A, B, C) : Bk.Term}, e1: {Lw.Term.within(F1(A, B, C), ks) == Bool.and(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks)) : Bool}, ht: In(t, ks), g: In(A, ks) -> In(B, ks) -> In(C, ks) -> G) -> G:
+  +h0 : {Bool.and(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks)) == True{} : Bool} = (%e1 : {_ == True{} : Bool}; %et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+  +hab = K.and.l(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks), h0)
+  g(K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), hab), K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), hab), K.and.r(Bool.and(Lw.Term.within(A, ks), Lw.Term.within(B, ks)), Lw.Term.within(C, ks), h0))
 
 # the step is one in the book with the other defs filled: it unfolds only defs of ks
 def filled_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, +ht: In(t, ks)) -> MP.Step<Pf.filled(ds, ks), t, u>:
   match p:
     case MP.Step.var{+i, +et, +eu}: MP.Step.var{i, et, eu}
     case MP.Step.ref{+k, +et, +eu}: MP.Step.ref{k, et, eu}
-    case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Ann{x, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.ann{x, x2, T, T2, filled_step(ds, ks, hw, x, x2, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)), filled_step(ds, ks, hw, T, T2, pT, K.and.r(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)), et, eu}
-    case MP.Step.lett{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Let{q, v, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.lett{q, v, v2, f, f2, filled_step(ds, ks, hw, v, v2, pv, K.and.l(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), filled_step(ds, ks, hw, f, f2, pf, K.and.r(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), et, eu}
-    case MP.Step.typ{+q, +q2, +pq, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Typ{q}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.typ{q, q2, filled_step(ds, ks, hw, q, q2, pq, h0), et, eu}
-    case MP.Step.min{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Min{a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.min{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), et, eu}
-    case MP.Step.all{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.All{q, A, B}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.all{q, A, A2, B, B2, filled_step(ds, ks, hw, A, A2, pA, K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), filled_step(ds, ks, hw, B, B2, pB, K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), et, eu}
-    case MP.Step.lam{+q, +p, +f, +f2, +pf, +ep, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Lam{q, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.lam{q, p, f, f2, filled_step(ds, ks, hw, f, f2, pf, h0), ep, et, eu}
-    case MP.Step.app{+q, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.App{q, f, x}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.app{q, f, f2, x, x2, filled_step(ds, ks, hw, f, f2, pf, K.and.l(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), filled_step(ds, ks, hw, x, x2, px, K.and.r(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), et, eu}
-    case MP.Step.sig{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Sig{q, A, B}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.sig{q, A, A2, B, B2, filled_step(ds, ks, hw, A, A2, pA, K.and.l(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), filled_step(ds, ks, hw, B, B2, pB, K.and.r(Lw.Term.within(A, ks), Lw.Term.within(B, ks), h0)), et, eu}
-    case MP.Step.tup{+q, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Tup{q, a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.tup{q, a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), et, eu}
-    case MP.Step.prj{+h, +h2, +ph, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Prj{h}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.prj{h, h2, filled_step(ds, ks, hw, h, h2, ph, h0), et, eu}
+    case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, x, T, ks, a => b => Bk.Term.Ann{a, b}, et, {==}, ht, hx => hT => MP.Step.ann{x, x2, T, T2, filled_step(ds, ks, hw, x, x2, px, hx), filled_step(ds, ks, hw, T, T2, pT, hT), et, eu})
+    case MP.Step.lett{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, v, f, ks, a => b => Bk.Term.Let{q, a, b}, et, {==}, ht, hv => hf => MP.Step.lett{q, v, v2, f, f2, filled_step(ds, ks, hw, v, v2, pv, hv), filled_step(ds, ks, hw, f, f2, pf, hf), et, eu})
+    case MP.Step.typ{+q, +q2, +pq, +et, +eu}: MP.Step.typ{q, q2, filled_step(ds, ks, hw, q, q2, pq, (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)), et, eu}
+    case MP.Step.min{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, a, b, ks, x => y => Bk.Term.Min{x, y}, et, {==}, ht, ha => hb => MP.Step.min{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, ha), filled_step(ds, ks, hw, b, b2, pb, hb), et, eu})
+    case MP.Step.all{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, A, B, ks, a => b => Bk.Term.All{q, a, b}, et, {==}, ht, hA => hB => MP.Step.all{q, A, A2, B, B2, filled_step(ds, ks, hw, A, A2, pA, hA), filled_step(ds, ks, hw, B, B2, pB, hB), et, eu})
+    case MP.Step.lam{+q, +p, +f, +f2, +pf, +ep, +et, +eu}: MP.Step.lam{q, p, f, f2, filled_step(ds, ks, hw, f, f2, pf, (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)), ep, et, eu}
+    case MP.Step.app{+q, +f, +f2, +x, +x2, +pf, +px, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, f, x, ks, a => b => Bk.Term.App{q, a, b}, et, {==}, ht, hf => hx => MP.Step.app{q, f, f2, x, x2, filled_step(ds, ks, hw, f, f2, pf, hf), filled_step(ds, ks, hw, x, x2, px, hx), et, eu})
+    case MP.Step.sig{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, A, B, ks, a => b => Bk.Term.Sig{q, a, b}, et, {==}, ht, hA => hB => MP.Step.sig{q, A, A2, B, B2, filled_step(ds, ks, hw, A, A2, pA, hA), filled_step(ds, ks, hw, B, B2, pB, hB), et, eu})
+    case MP.Step.tup{+q, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, a, b, ks, x => y => Bk.Term.Tup{q, x, y}, et, {==}, ht, ha => hb => MP.Step.tup{q, a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, ha), filled_step(ds, ks, hw, b, b2, pb, hb), et, eu})
+    case MP.Step.prj{+h, +h2, +ph, +et, +eu}: MP.Step.prj{h, h2, filled_step(ds, ks, hw, h, h2, ph, (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)), et, eu}
     case MP.Step.enu{+ks2, +et, +eu}: MP.Step.enu{ks2, et, eu}
     case MP.Step.lab{+k, +et, +eu}: MP.Step.lab{k, et, eu}
-    case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Mat{k, h, m}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.mat{k, h, h2, m, m2, filled_step(ds, ks, hw, h, h2, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)), filled_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)), et, eu}
+    case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, h, m, ks, a => b => Bk.Term.Mat{k, a, b}, et, {==}, ht, hh => hm => MP.Step.mat{k, h, h2, m, m2, filled_step(ds, ks, hw, h, h2, ph, hh), filled_step(ds, ks, hw, m, m2, pm, hm), et, eu})
     case MP.Step.efq{+et, +eu}: MP.Step.efq{et, eu}
-    case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Eql{a, b, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.eql{a, a2, b, b2, T, T2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0))), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0))), filled_step(ds, ks, hw, T, T2, pT, K.and.r(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0)), et, eu}
+    case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}: f_3(MP.Step<Pf.filled(ds, ks), t, u>, t, a, b, T, ks, x => y => z => Bk.Term.Eql{x, y, z}, et, {==}, ht, ha => hb => hT => MP.Step.eql{a, a2, b, b2, T, T2, filled_step(ds, ks, hw, a, a2, pa, ha), filled_step(ds, ks, hw, b, b2, pb, hb), filled_step(ds, ks, hw, T, T2, pT, hT), et, eu})
     case MP.Step.rfl{+et, +eu}: MP.Step.rfl{et, eu}
-    case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Rwt{e, P, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.rwt{e, e2, P, P2, f, f2, filled_step(ds, ks, hw, e, e2, pe, K.and.l(Lw.Term.within(e, ks), Lw.Term.within(P, ks), K.and.l(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0))), filled_step(ds, ks, hw, P, P2, pP, K.and.r(Lw.Term.within(e, ks), Lw.Term.within(P, ks), K.and.l(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0))), filled_step(ds, ks, hw, f, f2, pf, K.and.r(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0)), et, eu}
+    case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}: f_3(MP.Step<Pf.filled(ds, ks), t, u>, t, e, P, f, ks, x => y => z => Bk.Term.Rwt{x, y, z}, et, {==}, ht, he => hP => hf => MP.Step.rwt{e, e2, P, P2, f, f2, filled_step(ds, ks, hw, e, e2, pe, he), filled_step(ds, ks, hw, P, P2, pP, hP), filled_step(ds, ks, hw, f, f2, pf, hf), et, eu})
     case MP.Step.delta{+k, +n, +T, +o, +eg, +ec, +et}:
       +hk : {Th.Names.has(ks, k) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.delta{k, n, T, o, Equal.trans(Maybe<Bk.Def>, Ev.Book.get(Pf.filled(ds, ks), k), Ev.Book.get(D.Defs.keep(ds, ks), k), Some{Bk.Def{n, T, u, o}}, Pf.get_filled(ds, ks, k), Equal.trans(Maybe<Bk.Def>, Ev.Book.get(D.Defs.keep(ds, ks), k), Ev.Book.get(ds, k), Some{Bk.Def{n, T, u, o}}, Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Ev.Book.get(D.Defs.keep(ds, ks), k), Pb.get_keep(ds, ks, k, hk)), eg)), ec, et}
-    case MP.Step.unann{+x, +T, +px, +et}:
-      +h0 : {Lw.Term.within(Bk.Term.Ann{x, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.unann{x, T, filled_step(ds, ks, hw, x, u, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)), et}
-    case MP.Step.unlet{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Let{q, v, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.unlet{q, v, v2, f, f2, filled_step(ds, ks, hw, v, v2, pv, K.and.l(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), filled_step(ds, ks, hw, f, f2, pf, K.and.r(Lw.Term.within(v, ks), Lw.Term.within(f, ks), h0)), et, eu}
-    case MP.Step.beta{+q, +p, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.beta{q, p, f, f2, x, x2, filled_step(ds, ks, hw, f, f2, pf, K.and.l(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), filled_step(ds, ks, hw, x, x2, px, K.and.r(Lw.Term.within(f, ks), Lw.Term.within(x, ks), h0)), et, eu}
+    case MP.Step.unann{+x, +T, +px, +et}: MP.Step.unann{x, T, filled_step(ds, ks, hw, x, u, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht))), et}
+    case MP.Step.unlet{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, v, f, ks, a => b => Bk.Term.Let{q, a, b}, et, {==}, ht, hv => hf => MP.Step.unlet{q, v, v2, f, f2, filled_step(ds, ks, hw, v, v2, pv, hv), filled_step(ds, ks, hw, f, f2, pf, hf), et, eu})
+    case MP.Step.beta{+q, +p, +f, +f2, +x, +x2, +pf, +px, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, f, x, ks, a => b => Bk.Term.App{q, Bk.Term.Lam{p, a}, b}, et, {==}, ht, hf => hx => MP.Step.beta{q, p, f, f2, x, x2, filled_step(ds, ks, hw, f, f2, pf, hf), filled_step(ds, ks, hw, x, x2, px, hx), et, eu})
     case MP.Step.split{+q, +r, +h, +h2, +a, +a2, +b, +b2, +ph, +pa, +pb, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Prj{h}, Bk.Term.Tup{r, a, b}}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.split{q, r, h, h2, a, a2, b, b2, filled_step(ds, ks, hw, h, h2, ph, K.and.l(Lw.Term.within(h, ks), Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), h0)), filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.r(Lw.Term.within(h, ks), Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), h0))), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.r(Lw.Term.within(h, ks), Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), h0))), et, eu}
-    case MP.Step.hit{+q, +k, +h, +m, +ph, +et}:
-      +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.hit{q, k, h, m, filled_step(ds, ks, hw, h, u, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, h0))), et}
-    case MP.Step.miss{+q, +j, +k, +h, +m, +m2, +pm, +ne, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.miss{q, j, k, h, m, m2, filled_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, h0))), ne, et, eu}
-    case MP.Step.cast{+P, +f, +pf, +et}:
-      +h0 : {Lw.Term.within(Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.cast{P, f, filled_step(ds, ks, hw, f, u, pf, K.and.r(Bool.and(True{}, Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0)), et}
-    case MP.Step.meet{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
-      +h0 : {Lw.Term.within(Bk.Term.Min{a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-      MP.Step.meet{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), et, eu}
+    case MP.Step.hit{+q, +k, +h, +m, +ph, +et}: MP.Step.hit{q, k, h, m, filled_step(ds, ks, hw, h, u, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)))), et}
+    case MP.Step.miss{+q, +j, +k, +h, +m, +m2, +pm, +ne, +et, +eu}: MP.Step.miss{q, j, k, h, m, m2, filled_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), K.and.l(Bool.and(Lw.Term.within(h, ks), Lw.Term.within(m, ks)), True{}, (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)))), ne, et, eu}
+    case MP.Step.cast{+P, +f, +pf, +et}: MP.Step.cast{P, f, filled_step(ds, ks, hw, f, u, pf, K.and.r(Bool.and(True{}, Lw.Term.within(P, ks)), Lw.Term.within(f, ks), (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht))), et}
+    case MP.Step.meet{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}: f_2(MP.Step<Pf.filled(ds, ks), t, u>, t, a, b, ks, x => y => Bk.Term.Min{x, y}, et, {==}, ht, ha => hb => MP.Step.meet{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, ha), filled_step(ds, ks, hw, b, b2, pb, hb), et, eu})
 
 def step_within(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, ht: In(t, ks)) -> In(u, ks):
   within_step(ds, ks, hw, t, u, p, ht)

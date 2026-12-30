@@ -2,8 +2,6 @@ import Base
 import ../../Book/impl.bend as Bk
 import ../../Book/proofs/view_term.bend as Vt
 import ../../Eval/impl.bend as Ev
-import ../../Solver/spec.bend as D
-import ../../Solver/Core/solver_laws.bend as Sl
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ./meta_subst.bend as MS
@@ -30,13 +28,17 @@ def Defs() -> Data:
 
 def Down(n: Nat) -> Nat:
   match n:
-    case 0n: 0n
-    case 1n+m: m
+    case 0n:
+      0n
+    case 1n+m:
+      m
 
 def Unf(m: Maybe<Bk.Def>) -> Bool:
   match m:
-    case None{}: False{}
-    case Some{Bk.Def{_, _, v, _}}: Th.Term.is_closed(v, 0n)
+    case None{}:
+      False{}
+    case Some{Bk.Def{_, _, v, _}}:
+      Th.Term.is_closed(v, 0n)
 
 type U<-ds: Defs(), -ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term> is Data:
   U.var{i: Nat, et: {t == Bk.Term.Var{i} : Bk.Term}, ew: {w == Bk.Term.Var{i} : Bk.Term}}
@@ -63,9 +65,22 @@ type U<-ds: Defs(), -ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term> is Data:
   U.out{k: Name(), hk: {Th.Names.has(ks, k) == False{} : Bool}, eo: {Unf(Ev.Book.get(ds, k)) == False{} : Bool}, et: {t == Bk.Term.Ref{k} : Bk.Term}, ew: {w == Bk.Term.Efq{} : Bk.Term}}
   U.new{k: Name(), hk: {Th.Names.has(ks, k) == False{} : Bool}, nm: Name(), T: Bk.Term, v: Bk.Term, o: Bool, x: Bk.Term, eg: {Ev.Book.get(ds, k) == Some{Bk.Def{nm, T, v, o}} : Maybe<Bk.Def>}, ec: {Th.Term.is_closed(v, 0n) == True{} : Bool}, cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, r: U<ds, ks, Down(n), v, x>, et: {t == Bk.Term.Ref{k} : Bk.Term}, ew: {w == x : Bk.Term}}
 
-def U.map( ~C: Data, ~W: Defs() -> Names() -> Nat -> C -> Data, ~NF: Nat -> Nat, ~F1: C -> Nat -> Bk.Term -> Bk.Term, ~F2: C -> Nat -> Bk.Term -> Bk.Term, ~fv1: C -> Nat -> Nat -> Bk.Term, ~fv2: C -> Nat -> Nat -> Bk.Term, ~eF1: @+c0: C -> @+d0: Nat -> {Vt.term.def_f(Bk.Term, F1(c0, d0)) == Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c0, d0) : Bk.Term -> Bk.Term}, ~eF2: @+c0: C -> @+d0: Nat -> {Vt.term.def_f(Bk.Term, F2(c0, d0)) == Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c0, d0) : Bk.Term -> Bk.Term}, ~hvar: @+ds0: Defs() -> @+ks0: Names() -> @-n0: Nat -> @+c0: C -> @+w0: W(ds0, ks0, n0, c0) -> @+d0: Nat -> @+i: Nat -> U<ds0, ks0, NF(n0), F1(c0, d0, Bk.Term.Var{i}), F2(c0, d0, Bk.Term.Var{i})>, ~hcut: @-n0: Nat -> {n0 == 0n : Nat} -> {NF(n0) == 0n : Nat}, ~hnew_r: @+ds0: Defs() -> @+ks0: Names() -> @-n0: Nat -> @+c0: C -> @+v: Bk.Term -> @+x: Bk.Term -> @+r0: U<ds0, ks0, Down(n0), v, x> -> (@+wt1: W(ds0, ks0, Down(n0), c0) -> U<ds0, ks0, NF(Down(n0)), F1(c0, 0n, v), F2(c0, 0n, x)>) -> U<ds0, ks0, Down(NF(n0)), v, x>, ~hnew_w: @+c0: C -> @+d0: Nat -> @+x: Bk.Term -> {Th.Term.is_closed(x, 0n) == True{} : Bool} -> {F2(c0, d0, x) == x : Bk.Term}, +ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>, +c: C, +wt: W(ds, ks, n, c), +d: Nat) -> U<ds, ks, NF(n), F1(c, d, t), F2(c, d, w)>:
+def U.map(
+  ~C: Data, ~W: Defs() -> Names() -> Nat -> C -> Data, ~NF: Nat -> Nat,
+  ~F1: C -> Nat -> Bk.Term -> Bk.Term, ~F2: C -> Nat -> Bk.Term -> Bk.Term,
+  ~fv1: C -> Nat -> Nat -> Bk.Term, ~fv2: C -> Nat -> Nat -> Bk.Term,
+  ~eF1: @+c0: C -> @+d0: Nat -> {Vt.term.def_f(Bk.Term, F1(c0, d0)) == Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c0, d0) : Bk.Term -> Bk.Term},
+  ~eF2: @+c0: C -> @+d0: Nat -> {Vt.term.def_f(Bk.Term, F2(c0, d0)) == Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c0, d0) : Bk.Term -> Bk.Term},
+  ~hvar: @+ds0: Defs() -> @+ks0: Names() -> @-n0: Nat -> @+c0: C -> @+w0: W(ds0, ks0, n0, c0) -> @+d0: Nat -> @+i: Nat -> U<ds0, ks0, NF(n0), F1(c0, d0, Bk.Term.Var{i}), F2(c0, d0, Bk.Term.Var{i})>,
+  ~hcut: @-n0: Nat -> {n0 == 0n : Nat} -> {NF(n0) == 0n : Nat},
+  ~hnew_r: @+ds0: Defs() -> @+ks0: Names() -> @-n0: Nat -> @+c0: C -> @+v: Bk.Term -> @+x: Bk.Term -> @+r0: U<ds0, ks0, Down(n0), v, x> -> (@+wt1: W(ds0, ks0, Down(n0), c0) -> U<ds0, ks0, NF(Down(n0)), F1(c0, 0n, v), F2(c0, 0n, x)>) -> U<ds0, ks0, Down(NF(n0)), v, x>,
+  ~hnew_w: @+c0: C -> @+d0: Nat -> @+x: Bk.Term -> {Th.Term.is_closed(x, 0n) == True{} : Bool} -> {F2(c0, d0, x) == x : Bk.Term},
+  +ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>, +c: C, +wt: W(ds, ks, n, c), +d: Nat) -> U<ds, ks, NF(n), F1(c, d, t), F2(c, d, w)>:
   match u:
-    case U.var{+i, +et, +ew}: %Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : U<ds, ks, NF(n), F1(c, d, _), F2(c, d, w)>; %Equal.sym(Bk.Term, w, Bk.Term.Var{i}, ew) : U<ds, ks, NF(n), F1(c, d, Bk.Term.Var{i}), F2(c, d, _)>; hvar(ds, ks, n, c, wt, d, i)
+    case U.var{+i, +et, +ew}:
+      %Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : U<ds, ks, NF(n), F1(c, d, _), F2(c, d, w)>
+      %Equal.sym(Bk.Term, w, Bk.Term.Var{i}, ew) : U<ds, ks, NF(n), F1(c, d, Bk.Term.Var{i}), F2(c, d, _)>
+      hvar(ds, ks, n, c, wt, d, i)
     case U.enu{+ns, +et, +ew}: U.enu{ns, MP.eq_map(F1(c, d), Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c, d), t, Bk.Term.Enu{ns}, et, eF1(c, d)), MP.eq_map(F2(c, d), Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c, d), w, Bk.Term.Enu{ns}, ew, eF2(c, d))}
     case U.lab{+k, +et, +ew}: U.lab{k, MP.eq_map(F1(c, d), Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c, d), t, Bk.Term.Lab{k}, et, eF1(c, d)), MP.eq_map(F2(c, d), Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c, d), w, Bk.Term.Lab{k}, ew, eF2(c, d))}
     case U.rfl{+et, +ew}: U.rfl{MP.eq_map(F1(c, d), Vt.term.step(~C, ~Nat, ~Nat.add, ~fv1, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F1, c, d), t, Bk.Term.Rfl{}, et, eF1(c, d)), MP.eq_map(F2(c, d), Vt.term.step(~C, ~Nat, ~Nat.add, ~fv2, ~(_ => _ => k => Bk.Term.Ref{k}), ~(q => q), ~F2, c, d), w, Bk.Term.Rfl{}, ew, eF2(c, d))}
@@ -91,11 +106,21 @@ def U.map( ~C: Data, ~W: Defs() -> Names() -> Nat -> C -> Data, ~NF: Nat -> Nat,
 
 # one step fewer
 def lower(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>) -> U<ds, ks, Down(n), t, w>:
-  U.map(~Unit, ~(_ => _ => _ => _ => Unit), ~Down, ~(_ => _ => s => s), ~(_ => _ => s => s), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => _ => i => U.var{i, {==}, {==}}), ~(n0 => en => Equal.cong(Nat, Nat, m => Down(m), n0, 0n, en)), ~(_ => _ => _ => _ => _ => _ => _ => k => k(Unit{})), ~(_ => _ => _ => _ => {==}), ds, ks, n, t, w, u, Unit{}, Unit{}, 0n)
+  U.map(~Unit, ~(_ => _ => _ => _ => Unit), ~Down, ~(_ => _ => s => s), ~(_ => _ => s => s),
+    ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => _ => i => U.var{i, {==}, {==}}),
+    ~(n0 => en => Equal.cong(Nat, Nat, m => Down(m), n0, 0n, en)),
+    ~(_ => _ => _ => _ => _ => _ => _ => k => k(Unit{})),
+    ~(_ => _ => _ => _ => {==}), ds, ks, n, t, w, u, Unit{}, Unit{}, 0n)
 
 # no step
 def ground(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>) -> U<ds, ks, 0n, t, w>:
-  U.map(~Unit, ~(_ => _ => _ => _ => Unit), ~(_ => 0n), ~(_ => _ => s => s), ~(_ => _ => s => s), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => _ => i => U.var{i, {==}, {==}}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => _ => _ => k => k(Unit{})), ~(_ => _ => _ => _ => {==}), ds, ks, n, t, w, u, Unit{}, Unit{}, 0n)
+  U.map(~Unit, ~(_ => _ => _ => _ => Unit), ~(_ => 0n), ~(_ => _ => s => s), ~(_ => _ => s => s),
+    ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => _ => i => U.var{i, {==}, {==}}),
+    ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => _ => _ => _ => k => k(Unit{})),
+    ~(_ => _ => _ => _ => {==}), ds, ks, n, t, w, u, Unit{}, Unit{}, 0n)
 
 def and3(+a: Bool, +b: Bool, +c: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}, hc: {c == True{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == True{} : Bool}:
   K.and.i(Bool.and(a, b), c, K.and.i(a, b, ha, hb), hc)
@@ -131,7 +156,15 @@ def closed(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds
 # ------------------------
 
 def shifts(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>, +d: Nat, +c: Nat) -> U<ds, ks, n, Ev.Term.shift(t, d, c), Ev.Term.shift(w, d, c)>:
-  U.map(~Nat, ~(_ => _ => _ => _ => Unit), ~(m => m), ~(d0 => c0 => s => Ev.Term.shift(s, d0, c0)), ~(d0 => c0 => s => Ev.Term.shift(s, d0, c0)), ~(d0 => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, d0)}), ~(d0 => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, d0)}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => d0 => _ => c0 => i => U.var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, d0), {==}, {==}}), ~(_ => en => en), ~(_ => _ => _ => _ => _ => _ => r => _ => r), ~(d0 => c0 => x => cx => Equal.sym(Bk.Term, x, Ev.Term.shift(x, d0, c0), MS.closed_up(x, d0, c0, cx))), ds, ks, n, t, w, u, d, Unit{}, c)
+  U.map(~Nat, ~(_ => _ => _ => _ => Unit), ~(m => m),
+    ~(d0 => c0 => s => Ev.Term.shift(s, d0, c0)), ~(d0 => c0 => s => Ev.Term.shift(s, d0, c0)),
+    ~(d0 => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, d0)}),
+    ~(d0 => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, d0)}),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => d0 => _ => c0 => i => U.var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, d0), {==}, {==}}),
+    ~(_ => en => en), ~(_ => _ => _ => _ => _ => _ => r => _ => r),
+    ~(d0 => c0 => x => cx => Equal.sym(Bk.Term, x, Ev.Term.shift(x, d0, c0), MS.closed_up(x, d0, c0, cx))),
+    ds, ks, n, t, w, u, d, Unit{}, c)
 
 # U at each place of two environments
 type Us<-ds: Defs(), -ks: Names(), -n: Nat, -e: List<&2, Bk.Term>, -e2: List<&2, Bk.Term>> is Data:
@@ -140,22 +173,46 @@ type Us<-ds: Defs(), -ks: Names(), -n: Nat, -e: List<&2, Bk.Term>, -e2: List<&2,
 
 def Us.get(-ds: Defs(), -ks: Names(), -n: Nat, -e: List<&2, Bk.Term>, -e2: List<&2, Bk.Term>, pe: Us<ds, ks, n, e, e2>, i: Nat) -> U<ds, ks, n, Ev.Env.sub(e, i), Ev.Env.sub(e2, i)>:
   match pe i:
-    case Us.nil{ee, ee2} j: %Equal.sym(List<&2, Bk.Term>, e, Nil{}, ee) : U<ds, ks, n, Ev.Env.sub(_, j), Ev.Env.sub(e2, j)>; %Equal.sym(List<&2, Bk.Term>, e2, Nil{}, ee2) : U<ds, ks, n, Ev.Env.sub(Nil{}, j), Ev.Env.sub(_, j)>; U.var{j, {==}, {==}}
-    case Us.con{x, x2, r, r2, px, pr, ee, ee2} 0n: %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : U<ds, ks, n, Ev.Env.sub(_, 0n), Ev.Env.sub(e2, 0n)>; %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : U<ds, ks, n, Ev.Env.sub(Con{x, r}, 0n), Ev.Env.sub(_, 0n)>; px
-    case Us.con{x, x2, r, r2, px, pr, ee, ee2} 1n+j: %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : U<ds, ks, n, Ev.Env.sub(_, 1n+j), Ev.Env.sub(e2, 1n+j)>; %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : U<ds, ks, n, Ev.Env.sub(Con{x, r}, 1n+j), Ev.Env.sub(_, 1n+j)>; Us.get(ds, ks, n, r, r2, pr, j)
+    case Us.nil{ee, ee2} j:
+      %Equal.sym(List<&2, Bk.Term>, e, Nil{}, ee) : U<ds, ks, n, Ev.Env.sub(_, j), Ev.Env.sub(e2, j)>
+      %Equal.sym(List<&2, Bk.Term>, e2, Nil{}, ee2) : U<ds, ks, n, Ev.Env.sub(Nil{}, j), Ev.Env.sub(_, j)>
+      U.var{j, {==}, {==}}
+    case Us.con{x, x2, r, r2, px, pr, ee, ee2} 0n:
+      %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : U<ds, ks, n, Ev.Env.sub(_, 0n), Ev.Env.sub(e2, 0n)>
+      %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : U<ds, ks, n, Ev.Env.sub(Con{x, r}, 0n), Ev.Env.sub(_, 0n)>
+      px
+    case Us.con{x, x2, r, r2, px, pr, ee, ee2} 1n+j:
+      %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : U<ds, ks, n, Ev.Env.sub(_, 1n+j), Ev.Env.sub(e2, 1n+j)>
+      %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : U<ds, ks, n, Ev.Env.sub(Con{x, r}, 1n+j), Ev.Env.sub(_, 1n+j)>
+      Us.get(ds, ks, n, r, r2, pr, j)
 
 def Us.at(lt: Bool, +ds: Defs(), +ks: Names(), -n: Nat, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, pe: Us<ds, ks, n, e, e2>, +p: Nat, +i: Nat) -> U<ds, ks, n, Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)), Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(e2, Nat.sub(i, 1n+p)), 1n+p, 0n))>:
   match lt:
-    case True{}: U.var{i, {==}, {==}}
-    case False{}: shifts(ds, ks, n, Ev.Env.sub(e, Nat.sub(i, 1n+p)), Ev.Env.sub(e2, Nat.sub(i, 1n+p)), Us.get(ds, ks, n, e, e2, pe, Nat.sub(i, 1n+p)), 1n+p, 0n)
+    case True{}:
+      U.var{i, {==}, {==}}
+    case False{}:
+      shifts(ds, ks, n, Ev.Env.sub(e, Nat.sub(i, 1n+p)), Ev.Env.sub(e2, Nat.sub(i, 1n+p)), Us.get(ds, ks, n, e, e2, pe, Nat.sub(i, 1n+p)), 1n+p, 0n)
 
 def Us.lift(+ds: Defs(), +ks: Names(), -n: Nat, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, pe: Us<ds, ks, n, e, e2>, d: Nat, +i: Nat) -> U<ds, ks, n, Ev.Term.lift(e, d, i), Ev.Term.lift(e2, d, i)>:
   match d:
-    case 0n: Us.get(ds, ks, n, e, e2, pe, i)
-    case 1n++p: Us.at(Nat.is_lt(i, 1n+p), ds, ks, n, e, e2, pe, p, i)
+    case 0n:
+      Us.get(ds, ks, n, e, e2, pe, i)
+    case 1n++p:
+      Us.at(Nat.is_lt(i, 1n+p), ds, ks, n, e, e2, pe, p, i)
 
 def substs(+ds: Defs(), +ks: Names(), +n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>, +y1: List<&2, Bk.Term>, +y2: List<&2, Bk.Term>, +pe: Us<ds, ks, n, y1, y2>, +d: Nat) -> U<ds, ks, n, Ev.Term.subst(t, y1, d), Ev.Term.subst(w, y2, d)>:
-  U.map(~K.P2(List<&2, Bk.Term>, List<&2, Bk.Term>), ~(ds0 => ks0 => n0 => p => Us<ds0, ks0, n0, K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p)>), ~(m => m), ~(p => d0 => s => Ev.Term.subst(s, K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0)), ~(p => d0 => s => Ev.Term.subst(s, K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0)), ~(p => d0 => i => Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0, i)), ~(p => d0 => i => Ev.Term.lift(K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0, i)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(ds0 => ks0 => n0 => p => w0 => d0 => i => Us.lift(ds0, ks0, n0, K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), w0, d0, i)), ~(_ => en => en), ~(_ => _ => _ => _ => _ => _ => r => _ => r), ~(p => d0 => x => cx => Equal.sym(Bk.Term, x, Ev.Term.subst(x, K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0), MS.closed_any(x, K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0, cx))), ds, ks, n, t, w, u, (y1, y2), pe, d)
+  U.map(~K.P2(List<&2, Bk.Term>, List<&2, Bk.Term>),
+    ~(ds0 => ks0 => n0 => p => Us<ds0, ks0, n0, K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p)>),
+    ~(m => m),
+    ~(p => d0 => s => Ev.Term.subst(s, K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0)),
+    ~(p => d0 => s => Ev.Term.subst(s, K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0)),
+    ~(p => d0 => i => Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0, i)),
+    ~(p => d0 => i => Ev.Term.lift(K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0, i)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(ds0 => ks0 => n0 => p => w0 => d0 => i => Us.lift(ds0, ks0, n0, K.p2.fst(List<&2, Bk.Term>, List<&2, Bk.Term>, p), K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), w0, d0, i)),
+    ~(_ => en => en), ~(_ => _ => _ => _ => _ => _ => r => _ => r),
+    ~(p => d0 => x => cx => Equal.sym(Bk.Term, x, Ev.Term.subst(x, K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0), MS.closed_any(x, K.p2.snd(List<&2, Bk.Term>, List<&2, Bk.Term>, p), d0, cx))),
+    ds, ks, n, t, w, u, (y1, y2), pe, d)
 
 def insts(+ds: Defs(), +ks: Names(), +n: Nat, -f: Bk.Term, -f2: Bk.Term, +x: Bk.Term, +x2: Bk.Term, uf: U<ds, ks, n, f, f2>, +ux: U<ds, ks, n, x, x2>) -> U<ds, ks, n, Ev.Term.inst(f, x), Ev.Term.inst(f2, x2)>:
   substs(ds, ks, n, f, f2, uf, Con{x, Nil{}}, Con{x2, Nil{}}, Us.con{x, x2, Nil{}, Nil{}, ux, Us.nil{{==}, {==}}, {==}, {==}}, 0n)

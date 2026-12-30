@@ -7,7 +7,9 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Vn
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Vf
 import ../../Select/impl.bend as Sl
 import ../../Select/proofs/array_call.bend as Ac
 import ../program.bend as Bp
@@ -116,33 +118,7 @@ def Blocks.has(bs: List<&2, Fl.Block>, +s: Nt.Side, +k: Fun.Name()) -> Bool:
 # -------------------
 
 def nil.of(vs: Fl.Val, e: {Fl.Val.is_nil(vs) == True{} : Bool}) -> {vs == Fl.Val.nil{} : Fl.Val}:
-  match vs:
-    case Fl.Val.lab{+a}:
-      K.ff({Fl.Val.lab{a} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.rfl{} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.opq{} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.tup{+a, +b, +c}:
-      K.ff({Fl.Val.tup{a, b, c} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.ctor{+a, +b}:
-      K.ff({Fl.Val.ctor{a, b} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.nat{+a}:
-      K.ff({Fl.Val.nat{a} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.u32{+a}:
-      K.ff({Fl.Val.u32{a} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.word{+a, +b}:
-      K.ff({Fl.Val.word{a, b} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.odd{+a}:
-      K.ff({Fl.Val.odd{a} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.fun{+a, +b}:
-      K.ff({Fl.Val.fun{a, b} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.exp{+a, +b}:
-      K.ff({Fl.Val.exp{a, b} == Fl.Val.nil{} : Fl.Val}, e)
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +b}:
-      K.ff({Fl.Val.con{a, b} == Fl.Val.nil{} : Fl.Val}, e)
+  Vf.val.at(11n, vs, Fl.Val.is_nil, u => {u == Fl.Val.nil{} : Fl.Val}, e, {==}, _ => {==})
 
 def val.homes(v: Fl.Val, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(), b0: Boo.True(B.Val.is_bare(v))) -> {Bp.Homes.has(Bp.Val.homes(v, r), Nt.Home.def{s, k}) == Bool.or(Fun.Wd.has(Sl.Wd.of(v), s, k), Bp.Homes.has(r, Nt.Home.def{s, k})) : Bool}:
   match v:
@@ -339,63 +315,43 @@ def exps.app(es: List<&2, Nt.Exp>, +r: List<&2, Nt.Exp>, +s: Nt.Side, +k: Fun.Na
 # The code c after an operation keeps its names (..keep), and the words of the operation are
 # written (..has).
 
-def special.keep(sp: Nt.Special, es: List<&2, Nt.Exp>, +j: Fun.Name(), +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Fun.Ins.has(c, s, k))) -> Boo.True(Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k)):
+def special.eq(sp: Nt.Special, es: List<&2, Nt.Exp>, +j: Fun.Name(), +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name()) ->
+  {Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k) == Bool.or(Fun.Exps.has(es, s, k), Fun.Ins.has(c, s, k)) : Bool}:
   match sp es:
     case Nt.Special.succ{} Nil{}:
-      Boo.or.r(Fun.Exps.has(Nil{}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.succ{} Con{+x, Nil{}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Nil{}}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.succ{} Con{+x, Con{+y, +es}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Con{y, es}}, s, k), Fun.Ins.has(c, s, k), h)
+      {==}
+    case Nt.Special.succ{} Con{_, Nil{}}:
+      {==}
+    case Nt.Special.succ{} Con{_, Con{_, _}}:
+      {==}
     case Nt.Special.wcon{} Nil{}:
-      Boo.or.r(Fun.Exps.has(Nil{}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.wcon{} Con{+x, Nil{}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Nil{}}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.wcon{} Con{+x, Con{+y, Nil{}}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Con{y, Nil{}}}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.wcon{} Con{+x, Con{+y, Con{+z, +es}}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Con{y, Con{z, es}}}, s, k), Fun.Ins.has(c, s, k), h)
+      {==}
+    case Nt.Special.wcon{} Con{_, Nil{}}:
+      {==}
+    case Nt.Special.wcon{} Con{_, Con{_, Nil{}}}:
+      {==}
+    case Nt.Special.wcon{} Con{_, Con{_, Con{_, _}}}:
+      {==}
     case Nt.Special.u32{} Nil{}:
-      Boo.or.r(Fun.Exps.has(Nil{}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.u32{} Con{+x, Nil{}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Nil{}}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.u32{} Con{+x, Con{+y, +es}}:
-      Boo.or.r(Fun.Exps.has(Con{x, Con{y, es}}, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.zero{} +es0:
-      Boo.or.r(Fun.Exps.has(es0, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.wnil{} +es0:
-      Boo.or.r(Fun.Exps.has(es0, s, k), Fun.Ins.has(c, s, k), h)
-    case Nt.Special.none{} +es0:
-      Boo.or.r(Fun.Exps.has(es0, s, k), Fun.Ins.has(c, s, k), h)
+      {==}
+    case Nt.Special.u32{} Con{_, Nil{}}:
+      {==}
+    case Nt.Special.u32{} Con{_, Con{_, _}}:
+      {==}
+    case Nt.Special.zero{} _:
+      {==}
+    case Nt.Special.wnil{} _:
+      {==}
+    case Nt.Special.none{} _:
+      {==}
 
-def special.has(sp: Nt.Special, es: List<&2, Nt.Exp>, +j: Fun.Name(), +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Fun.Exps.has(es, s, k))) -> Boo.True(Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k)):
-  match sp es:
-    case Nt.Special.succ{} Nil{}:
-      Boo.or.l(Fun.Exps.has(Nil{}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.succ{} Con{+x, Nil{}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Nil{}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.succ{} Con{+x, Con{+y, +es}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Con{y, es}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.wcon{} Nil{}:
-      Boo.or.l(Fun.Exps.has(Nil{}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.wcon{} Con{+x, Nil{}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Nil{}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.wcon{} Con{+x, Con{+y, Nil{}}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Con{y, Nil{}}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.wcon{} Con{+x, Con{+y, Con{+z, +es}}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Con{y, Con{z, es}}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.u32{} Nil{}:
-      Boo.or.l(Fun.Exps.has(Nil{}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.u32{} Con{+x, Nil{}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Nil{}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.u32{} Con{+x, Con{+y, +es}}:
-      Boo.or.l(Fun.Exps.has(Con{x, Con{y, es}}, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.zero{} +es0:
-      Boo.or.l(Fun.Exps.has(es0, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.wnil{} +es0:
-      Boo.or.l(Fun.Exps.has(es0, s, k), Fun.Ins.has(c, s, k), g)
-    case Nt.Special.none{} +es0:
-      Boo.or.l(Fun.Exps.has(es0, s, k), Fun.Ins.has(c, s, k), g)
+def special.keep(+sp: Nt.Special, +es: List<&2, Nt.Exp>, +j: Fun.Name(), +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Fun.Ins.has(c, s, k))) -> Boo.True(Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k)):
+  %Equal.sym(Bool, Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k), Bool.or(Fun.Exps.has(es, s, k), Fun.Ins.has(c, s, k)), special.eq(sp, es, j, c, s, k)) : Boo.True(_)
+  Boo.or.r(Fun.Exps.has(es, s, k), Fun.Ins.has(c, s, k), h)
+
+def special.has(+sp: Nt.Special, +es: List<&2, Nt.Exp>, +j: Fun.Name(), +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Fun.Exps.has(es, s, k))) -> Boo.True(Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k)):
+  %Equal.sym(Bool, Fun.Ins.has(Sl.Ctor.special(sp, j, es, c), s, k), Bool.or(Fun.Exps.has(es, s, k), Fun.Ins.has(c, s, k)), special.eq(sp, es, j, c, s, k)) : Boo.True(_)
+  Boo.or.l(Fun.Exps.has(es, s, k), Fun.Ins.has(c, s, k), g)
 
 def ctor.keep(t: Sl.Tree, +es: List<&2, Nt.Exp>, +j: Fun.Name(), +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Fun.Ins.has(c, s, k))) -> Boo.True(Fun.Ins.has(Sl.Ctor.ins(t, j, es, c), s, k)):
   match t:
@@ -496,64 +452,19 @@ def app.else(+f: Nt.Exp, +d: Bool, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: Fun
   +w = Fun.Exps.has(Sl.Call.words(d, f, x, fr), s, k)
   Boo.or.r(Fun.Exp.has(f, s, k), Bool.or(w, False{}), Boo.or.l(w, False{}, words.has(d, f, x, fr, s, k, g)))
 
+def app.imm(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Bool.or(Fun.Exp.has(Nt.Exp.imm{w}, s, k), Fun.Exp.has(x, s, k)))) -> Boo.True(Fun.Ins.has(Sl.Ins.app(d, Nt.Exp.imm{w}, x, fr), s, k)):
+  Vn.wd.at.f(10n, Nt.Ins, w, u => Sl.Ins.app(d, Nt.Exp.imm{u}, x, fr),
+    u => Nt.Ins.if{Nt.Test.fun{}, Nt.Exp.imm{u}, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(Nt.Exp.imm{u}), Sl.Call.words(d, Nt.Exp.imm{u}, x, fr)}, Sl.Ins.stuck()},
+    u => ins => Boo.True(Bool.or(Fun.Exp.has(Nt.Exp.imm{u}, s, k), Fun.Exp.has(x, s, k))) -> Boo.True(Fun.Ins.has(ins, s, k)),
+    +u => g0 => app.else(Nt.Exp.imm{u}, d, x, fr, s, k, g0), {==},
+    +a => g0 => words.has(d, Nt.Exp.imm{Nt.Wd.fun{a}}, x, fr, s, k, g0))(g)
+
 def app.has(e: Nt.Exp, +d: Bool, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Bool.or(Fun.Exp.has(e, s, k), Fun.Exp.has(x, s, k)))) -> Boo.True(Fun.Ins.has(Sl.Ins.app(d, e, x, fr), s, k)):
-  match e:
-    case Nt.Exp.imm{Nt.Wd.fun{+a}}:
-      words.has(d, Nt.Exp.imm{Nt.Wd.fun{a}}, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c, +uw13}}:
-      app.else(Nt.Exp.imm{Nt.Wd.ptr{a, b, c, uw13}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.ctor{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.ctor{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.odd{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.odd{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.lab{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.lab{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.rfl{}}:
-      app.else(Nt.Exp.imm{Nt.Wd.rfl{}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.opq{}}:
-      app.else(Nt.Exp.imm{Nt.Wd.opq{}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.nil{}}:
-      app.else(Nt.Exp.imm{Nt.Wd.nil{}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.nat{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.nat{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.word{+a, +b}}:
-      app.else(Nt.Exp.imm{Nt.Wd.word{a, b}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.u32{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.u32{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.exp{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.exp{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.none{}}:
-      app.else(Nt.Exp.imm{Nt.Wd.none{}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.hdr{+a, +b}}:
-      app.else(Nt.Exp.imm{Nt.Wd.hdr{a, b}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.fwd{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.fwd{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.adr{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.adr{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.num{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.num{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.slot{+a, +b}}:
-      app.else(Nt.Exp.imm{Nt.Wd.slot{a, b}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.raw{+a}}:
-      app.else(Nt.Exp.imm{Nt.Wd.raw{a}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.arr{+a, +b, +c, +uw14}}:
-      app.else(Nt.Exp.imm{Nt.Wd.arr{a, b, c, uw14}}, d, x, fr, s, k, g)
-    case Nt.Exp.imm{Nt.Wd.flat{+a, +b}}:
-      app.else(Nt.Exp.imm{Nt.Wd.flat{a, b}}, d, x, fr, s, k, g)
-    case Nt.Exp.loc{+a}:
-      app.else(Nt.Exp.loc{a}, d, x, fr, s, k, g)
-    case Nt.Exp.reg{+a}:
-      app.else(Nt.Exp.reg{a}, d, x, fr, s, k, g)
-    case Nt.Exp.load{+a, +b}:
-      app.else(Nt.Exp.load{a, b}, d, x, fr, s, k, g)
-    case Nt.Exp.field{+a, +b, +c}:
-      app.else(Nt.Exp.field{a, b, c}, d, x, fr, s, k, g)
-    case Nt.Exp.byte{+a, +b}:
-      app.else(Nt.Exp.byte{a, b}, d, x, fr, s, k, g)
-    case Nt.Exp.op{+a, +b, +c}:
-      app.else(Nt.Exp.op{a, b, c}, d, x, fr, s, k, g)
-    case Nt.Exp.if{+a, +b, +c, +e, +f}:
-      app.else(Nt.Exp.if{a, b, c, e, f}, d, x, fr, s, k, g)
+  Vn.exp.at.f(1n, Nt.Ins, e, u => Sl.Ins.app(d, u, x, fr),
+    u => Nt.Ins.if{Nt.Test.fun{}, u, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(u), Sl.Call.words(d, u, x, fr)}, Sl.Ins.stuck()},
+    u => ins => Boo.True(Bool.or(Fun.Exp.has(u, s, k), Fun.Exp.has(x, s, k))) -> Boo.True(Fun.Ins.has(ins, s, k)),
+    +u => g0 => app.else(u, d, x, fr, s, k, g0), {==},
+    +w => g0 => app.imm(w, d, x, fr, s, k, g0))(g)
 
 # Codes
 # -----
@@ -565,305 +476,17 @@ def Gen.ins(g: Sl.Gen) -> Nt.Ins:
 
 # x: what f names itself, besides the code that it gets
 # what names something in the call for an array
-def look.far(a: Bool, u: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(a, Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(i, False{}))), Bool.or(d, c))):
-  match a u i c d:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      h
+def look.far(+a: Bool, +u: Bool, +i: Bool, +c: Bool, +d: Bool, h: Boo.True(Bool.or(a, Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(i, False{}))), Bool.or(d, c))):
+  Boo.or.map(a, Bool.or(c, d), Bool.or(a, Bool.or(u, Bool.or(i, False{}))), Bool.or(d, c), h, q => Boo.or.l(a, Bool.or(u, Bool.or(i, False{})), q), q => swap(c, d, q))
 
-def look.near(a: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(a, Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(i, False{})), Bool.or(d, c))):
-  match a i c d:
-    case True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{}:
-      h
+def look.near(+a: Bool, +i: Bool, +c: Bool, +d: Bool, h: Boo.True(Bool.or(a, Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(i, False{})), Bool.or(d, c))):
+  Boo.or.map(a, Bool.or(c, d), Bool.or(a, Bool.or(i, False{})), Bool.or(d, c), h, q => Boo.or.l(a, Bool.or(i, False{}), q), q => swap(c, d, q))
 
-def write.far(a: Bool, u: Bool, v: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(v, Bool.or(i, False{})))), Bool.or(d, c))):
-  match a u v i c d:
-    case True{} True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{} False{}:
-      h
+def write.far(+a: Bool, +u: Bool, +v: Bool, +i: Bool, +c: Bool, +d: Bool, h: Boo.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(v, Bool.or(i, False{})))), Bool.or(d, c))):
+  Boo.or.map(Bool.or(a, v), Bool.or(c, d), Bool.or(a, Bool.or(u, Bool.or(v, Bool.or(i, False{})))), Bool.or(d, c), h, q => Boo.or.map(a, v, a, Bool.or(u, Bool.or(v, Bool.or(i, False{}))), q, x => x, x => Boo.or.r(u, Bool.or(v, Bool.or(i, False{})), Boo.or.l(v, Bool.or(i, False{}), x))), q => swap(c, d, q))
 
-def write.near(a: Bool, i: Bool, v: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(i, Bool.or(v, False{}))), Bool.or(d, c))):
-  match a i v c d:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      h
+def write.near(+a: Bool, +i: Bool, +v: Bool, +c: Bool, +d: Bool, h: Boo.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(i, Bool.or(v, False{}))), Bool.or(d, c))):
+  Boo.or.map(Bool.or(a, v), Bool.or(c, d), Bool.or(a, Bool.or(i, Bool.or(v, False{}))), Bool.or(d, c), h, q => Boo.or.map(a, v, a, Bool.or(i, Bool.or(v, False{})), q, x => x, x => Boo.or.r(i, Bool.or(v, False{}), Boo.or.l(v, False{}, x))), q => swap(c, d, q))
 
 def with.or(g0: Sl.Gen, -m: Nat, -f: Nt.Ins -> Nt.Ins, -x: Bool, -s: Nt.Side, -k: Fun.Name(), h: Boo.True(Bool.or(x, Fun.Ins.has(Gen.ins(g0), s, k))), w: @+c: Nt.Ins -> Boo.True(Bool.or(x, Fun.Ins.has(c, s, k))) -> Boo.True(Fun.Ins.has(f(c), s, k))) ->
   Boo.True(Fun.Ins.has(Gen.ins(Sl.Gen.with(g0, m, f)), s, k)):
@@ -902,56 +525,39 @@ def with.two(g0: Sl.Gen, -m: Nat, f: Nt.Ins -> Nt.Ins, -g: Nt.Ins -> Nt.Ins, -s:
 
 def bind.has(e: Nt.Exp, +n: Nat, -m: Nat, go: Nat -> Nat -> Sl.Gen, f: Nat -> Nat -> Nt.Ins -> Nt.Ins, +s: Nt.Side, +k: Fun.Name(), w: @+l: Nat -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(l, n2)), s, k)),
   up: @+l: Nat -> @+n2: Nat -> @+z: Nt.Ins -> Boo.True(Fun.Ins.has(z, s, k)) -> Boo.True(Fun.Ins.has(f(l, n2, z), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Exp.bind(e, n, l => n2 => Sl.Gen.with(go(l, n2), m, z => f(l, n2, z)))), s, k)):
-  match e:
-    case Nt.Exp.loc{+l}:
-      with.or(go(l, n), m, z => f(l, n, z), False{}, s, k, w(l, n), +z => q => up(l, n, z, q))
-    case Nt.Exp.imm{+a}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.imm{a}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.imm{a}, s, k), Fun.Ins.has(z, s, k), q))
-    case Nt.Exp.reg{+a}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.reg{a}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.reg{a}, s, k), Fun.Ins.has(z, s, k), q))
-    case Nt.Exp.load{+a, +b}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.load{a, b}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.load{a, b}, s, k), Fun.Ins.has(z, s, k), q))
-    case Nt.Exp.field{+a, +b, +c}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.field{a, b, c}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.field{a, b, c}, s, k), Fun.Ins.has(z, s, k), q))
-    case Nt.Exp.byte{+a, +b}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.byte{a, b}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.byte{a, b}, s, k), Fun.Ins.has(z, s, k), q))
-    case Nt.Exp.op{+a, +b, +c}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.op{a, b, c}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.op{a, b, c}, s, k), Fun.Ins.has(z, s, k), q))
-    case Nt.Exp.if{+a, +b, +c, +p, +o}:
-      with.two(go(n, 1n+n), m, z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.if{a, b, c, p, o}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(Nt.Exp.if{a, b, c, p, o}, s, k), Fun.Ins.has(z, s, k), q))
+  Vn.exp.at.f(0n, (@go0: (Nat -> Nat -> Sl.Gen) -> @f0: (Nat -> Nat -> Nt.Ins -> Nt.Ins) -> Sl.Gen), e,
+    u => go0 => f0 => Sl.Exp.bind(u, n, l => n2 => Sl.Gen.with(go0(l, n2), m, z => f0(l, n2, z))),
+    u => go0 => f0 => Sl.Gen.with(Sl.Gen.with(go0(n, 1n+n), m, z => f0(n, 1n+n, z)), 0n, z => Nt.Ins.let{u, z}),
+    _ => g0 => (@go0: (Nat -> Nat -> Sl.Gen) -> @f0: (Nat -> Nat -> Nt.Ins -> Nt.Ins) -> @w0: (@+l: Nat -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go0(l, n2)), s, k))) -> @up0: (@+l: Nat -> @+n2: Nat -> @+z: Nt.Ins -> Boo.True(Fun.Ins.has(z, s, k)) -> Boo.True(Fun.Ins.has(f0(l, n2, z), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(g0(go0, f0)), s, k))),
+    +u => go0 => f0 => w0 => up0 => with.two(go0(n, 1n+n), m, z => f0(n, 1n+n, z), z => Nt.Ins.let{u, z}, s, k, w0(n, 1n+n), +z => q => up0(n, 1n+n, z, q), +z => q => Boo.or.r(Fun.Exp.has(u, s, k), Fun.Ins.has(z, s, k), q)),
+    {==},
+    +l => go0 => f0 => w0 => up0 => with.or(go0(l, n), m, z => f0(l, n, z), False{}, s, k, w0(l, n), +z => q => up0(l, n, z, q)))(go, f, w, up)
 
-def arm.gen(f: Sl.Fields, t: Sl.Tree, e: Nt.Exp, +r: Nat, +j: Fun.Name(), +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: Fun.Name(), w: @+e2: Sl.Env -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Arm.gen(f, t, r, j, e, n, env, go)), s, k)):
-  match f t e:
-    case Sl.Fields.load{} Sl.Tree.node{} +e0:
-      bind.has(e0, n, 0n, +l => +n2 => go(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}, s, k,
+def arm.load.none(e: Nt.Exp, +r: Nat, +j: Fun.Name(), +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: Fun.Name(), w: @+e2: Sl.Env -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Arm.gen(Sl.Fields.load{}, Sl.Tree.none{}, r, j, e, n, env, go)), s, k)):
+  Vn.exp.at.f(0n, Sl.Gen, e, u => Sl.Arm.gen(Sl.Fields.load{}, Sl.Tree.none{}, r, j, u, n, env, go),
+    u => Sl.Gen.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, j, u, 0n, c)),
+    _ => g0 => (@w0: (@+e2: Sl.Env -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(g0), s, k))),
+    +u => w0 => arm.else(u, r, j, n, env, go, s, k, w0), {==},
+    +l => w0 => w0(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n))(w)
+
+def arm.gen(f: Sl.Fields, t: Sl.Tree, +e: Nt.Exp, +r: Nat, +j: Fun.Name(), +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: Fun.Name(), w: @+e2: Sl.Env -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Arm.gen(f, t, r, j, e, n, env, go)), s, k)):
+  match f t:
+    case Sl.Fields.load{} Sl.Tree.node{}:
+      bind.has(e, n, 0n, +l => +n2 => go(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}, s, k,
         +l => +n2 => w(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => +z => q => q)
-    case Sl.Fields.load{} Sl.Tree.leaf{} +e0:
-      bind.has(e0, n, Sl.Row.most(), +l => +n2 => go(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}, s, k,
+    case Sl.Fields.load{} Sl.Tree.leaf{}:
+      bind.has(e, n, Sl.Row.most(), +l => +n2 => go(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}, s, k,
         +l => +n2 => w(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => +z => q => q)
-    case Sl.Fields.let{} Sl.Tree.node{} +e0:
-      bind.has(e0, n, 0n, +l => +n2 => go(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}, s, k,
+    case Sl.Fields.let{} Sl.Tree.node{}:
+      bind.has(e, n, 0n, +l => +n2 => go(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}, s, k,
         +l => +n2 => w(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => +z => q => q)
-    case Sl.Fields.let{} Sl.Tree.leaf{} +e0:
-      bind.has(e0, n, Sl.Row.most(), +l => +n2 => go(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}, s, k,
+    case Sl.Fields.let{} Sl.Tree.leaf{}:
+      bind.has(e, n, Sl.Row.most(), +l => +n2 => go(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}, s, k,
         +l => +n2 => w(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => +z => q => q)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.loc{+l}:
-      w(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.imm{+a}:
-      arm.else(Nt.Exp.imm{a}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.reg{+a}:
-      arm.else(Nt.Exp.reg{a}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.load{+a, +b}:
-      arm.else(Nt.Exp.load{a, b}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.field{+a, +b, +c}:
-      arm.else(Nt.Exp.field{a, b, c}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.byte{+a, +b}:
-      arm.else(Nt.Exp.byte{a, b}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.op{+a, +b, +c}:
-      arm.else(Nt.Exp.op{a, b, c}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.if{+a, +b, +c, +p, +o}:
-      arm.else(Nt.Exp.if{a, b, c, p, o}, r, j, n, env, go, s, k, w)
-    case Sl.Fields.let{} Sl.Tree.none{} +e0:
-      arm.else(e0, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{}:
+      arm.load.none(e, r, j, n, env, go, s, k, w)
+    case Sl.Fields.let{} Sl.Tree.none{}:
+      arm.else(e, r, j, n, env, go, s, k, w)
 
 def exp.seen(t: Sl.Tree, +e: Nt.Exp, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Fun.Exp.has(e, s, k))) -> Boo.True(Fun.Exp.has(Sl.Exp.seen(t, e), s, k)):
   match t:
@@ -964,55 +570,9 @@ def exp.seen(t: Sl.Tree, +e: Nt.Exp, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Fu
 
 # a code with a name is not stuck
 def stuck.no(o: Fl.Code, -b: Bool, -x: Bool, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Code.has(o, s, k)), i: Boo.True(x)) -> Boo.True(Bool.and(Bool.not(Bool.and(Sl.Code.is_stuck(o), b)), x)):
-  match o:
-    case Fl.Code.op{_, _}:
-      i
-    case Fl.Code.push{_, _, _}:
-      i
-    case Fl.Code.open{_, _}:
-      i
-    case Fl.Code.split{_, _, _}:
-      i
-    case Fl.Code.unpair{_, _}:
-      i
-    case Fl.Code.pair{_, _, _}:
-      i
-    case Fl.Code.data{_, _}:
-      i
-    case Fl.Code.rfl{_, _}:
-      i
-    case Fl.Code.mat{_, _, _, _}:
-      i
-    case Fl.Code.norm{_, _}:
-      i
-    case Fl.Code.arm{_, _, _, _, _, _}:
-      i
-    case Fl.Code.more{_, _, _}:
-      i
-    case Fl.Code.num{_, _, _, _}:
-      i
-    case Fl.Code.test{_, _, _, _, _}:
-      i
-    case Fl.Code.len{_, _, _}:
-      i
-    case Fl.Code.at{_, _, _, _, _}:
-      i
-    case Fl.Code.put{_, _, _, _, _, _}:
-      i
-    case Fl.Code.ret{_}:
-      i
-    case Fl.Code.eval{_}:
-      i
-    case Fl.Code.app{_, _, _}:
-      i
-    case Fl.Code.apply{_, _, _}:
-      i
-    case Fl.Code.jump{_, _}:
-      i
-    case Fl.Code.min{_, _}:
-      i
-    case Fl.Code.stuck{}:
-      K.ff(Boo.True(Bool.and(Bool.not(Bool.and(True{}, b)), x)), h)
+  Vf.code.at.f(23n, Bool, o, Sl.Code.is_stuck, _ => False{},
+    u => fl => Boo.True(Code.has(u, s, k)) -> Boo.True(x) -> Boo.True(Bool.and(Bool.not(Bool.and(fl, b)), x)),
+    _ => _ => i0 => i0, {==}, h0 => _ => K.ff(Boo.True(Bool.and(Bool.not(Bool.and(True{}, b)), x)), h0))(h, i)
 
 def arm.ins(only: Bool, +j: Fun.Name(), +n: Nat, +e: Nt.Exp, +c1: Nt.Ins, +c2: Nt.Ins, +c3: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Fun.Exp.has(e, s, k), Bool.or(Fun.Ins.has(c1, s, k), Bool.or(Bool.and(Bool.not(only), Fun.Ins.has(c2, s, k)), Fun.Ins.has(c3, s, k)))))) -> Boo.True(Fun.Ins.has(Sl.Arm.ins(only, j, n, e, c1, c2, c3), s, k)):
   match only:
@@ -1027,23 +587,10 @@ def arm.ins(only: Bool, +j: Fun.Name(), +n: Nat, +e: Nt.Exp, +c1: Nt.Ins, +c2: N
 
 # the word of an atom in a local
 def exp.local(e: Nt.Exp, +i: Nat, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: Fun.Name(), w: @+e2: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(e2, env2, n2)), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Exp.local(e, i, env, n, go)), s, k)):
-  match e:
-    case Nt.Exp.load{+x, +j}:
-      with.or(go(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, z => Nt.Ins.let{Nt.Exp.load{x, j}, z}, False{}, s, k, w(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), +z => q => q)
-    case Nt.Exp.imm{+a}:
-      w(Nt.Exp.imm{a}, env, n)
-    case Nt.Exp.loc{+a}:
-      w(Nt.Exp.loc{a}, env, n)
-    case Nt.Exp.reg{+a}:
-      w(Nt.Exp.reg{a}, env, n)
-    case Nt.Exp.field{+a, +b, +c}:
-      w(Nt.Exp.field{a, b, c}, env, n)
-    case Nt.Exp.byte{+a, +b}:
-      w(Nt.Exp.byte{a, b}, env, n)
-    case Nt.Exp.op{+a, +b, +c}:
-      w(Nt.Exp.op{a, b, c}, env, n)
-    case Nt.Exp.if{+a, +b, +c, +p, +o}:
-      w(Nt.Exp.if{a, b, c, p, o}, env, n)
+  Vn.exp.at.f(3n, Sl.Gen, e, u => Sl.Exp.local(u, i, env, n, go), u => go(u, env, n),
+    _ => g0 => (@w0: (@+e2: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> Boo.True(Fun.Ins.has(Gen.ins(go(e2, env2, n2)), s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(g0), s, k))),
+    +u => w0 => w0(u, env, n), {==},
+    +x => +j => w0 => with.or(go(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, z => Nt.Ins.let{Nt.Exp.load{x, j}, z}, False{}, s, k, w0(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), +z => q => q))(w)
 
 def local.has(a: Fl.Atom, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: Fun.Name(), w: @+e: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> @x: (@q: Boo.True(Atom.has(a, s, k)) -> Boo.True(Fun.Exp.has(e, s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(go(e, env2, n2)), s, k))) ->
   Boo.True(Fun.Ins.has(Gen.ins(Sl.Atom.local(a, env, n, go)), s, k)):
@@ -1053,45 +600,29 @@ def local.has(a: Fl.Atom, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> 
     case Fl.Atom.imm{+v}:
       w(Nt.Exp.imm{Sl.Wd.of(v)}, env, n, q => q)
 
+def gen.op(o: Fl.Op, +d: Fl.Code, +env: Sl.Env, +fr: Nt.Exp, +n: Nat, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Bool.or(Op.has(o, s, k), Code.has(d, s, k))),
+  ihw: Boo.True(Code.has(d, s, k)) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n)), s, k)),
+  ihn: Boo.True(Code.has(d, s, k)) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k))) ->
+  Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{o, d}, env, fr, n)), s, k)):
+  Vf.op.at.f(7n, Sl.Gen, o, u => Sl.Code.gen(Fl.Code.op{u, d}, env, fr, n),
+    u => Sl.Gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(u), z => Sl.Op.ins(u, env, n, z)),
+    u => g0 => Boo.True(Bool.or(Op.has(u, s, k), Code.has(d, s, k))) ->
+      (Boo.True(Code.has(d, s, k)) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n)), s, k))) ->
+      (Boo.True(Code.has(d, s, k)) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k))) ->
+      Boo.True(Fun.Ins.has(Gen.ins(g0), s, k)),
+    +u => g0 => _ => ihn0 => Boo.or.case(Op.has(u, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Gen.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(u), z => Sl.Op.ins(u, env, n, z))), s, k)), g0,
+      q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(u), z => Sl.Op.ins(u, env, n, z), True{}, s, k, {==}, +z => y => op.has(u, env, n, z, s, k, q)),
+      q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(u), z => Sl.Op.ins(u, env, n, z), False{}, s, k, ihn0(q), +z => y => op.keep(u, env, n, z, s, k, y))),
+    {==},
+    +x => g0 => ihw0 => _ => Boo.or.case(Op.has(Fl.Op.whole{x}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.whole{x}, d}, env, fr, n)), s, k)), g0,
+      q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.whole{x}, env, n, z, s, k, q)),
+      q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), False{}, s, k, ihw0(q), +z => y => op.keep(Fl.Op.whole{x}, env, n, z, s, k, y))))(g, ihw, ihn)
+
 # FACT: the instructions of a code name what it names. fr: the frame
 def gen.has(c: Fl.Code, +env: Sl.Env, +fr: Nt.Exp, +n: Nat, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Code.has(c, s, k))) -> Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(c, env, fr, n)), s, k)):
   match c:
-    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
-      Boo.or.case(Op.has(Fl.Op.whole{x}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.whole{x}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.whole{x}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n, s, k, q), +z => y => op.keep(Fl.Op.whole{x}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.whole{+x}, +d}:
-      Boo.or.case(Op.has(Fl.Op.whole{x}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.whole{x}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.whole{x}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n), 2n, z => Sl.Whole.ins(Sl.Atom.exp(env, x), n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n, s, k, q), +z => y => op.keep(Fl.Op.whole{x}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.tup{+q_o, +a_o, +b_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.tup{q_o, a_o, b_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q_o, a_o, b_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.tup{q_o, a_o, b_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.tup{q_o, a_o, b_o}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.con{+a_o, +b_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.con{a_o, b_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.con{a_o, b_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), z => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.con{a_o, b_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), z => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.con{a_o, b_o}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.ctor{+k_o, +as_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.ctor{k_o, as_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.ctor{k_o, as_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), z => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.ctor{k_o, as_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), z => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.ctor{k_o, as_o}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.fun{+f_o, +as_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.fun{f_o, as_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.fun{f_o, as_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), z => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.fun{f_o, as_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), z => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.fun{f_o, as_o}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.exp{+f_o, +as_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.exp{f_o, as_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.exp{f_o, as_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), z => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.exp{f_o, as_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), z => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.exp{f_o, as_o}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.prim{+p_o, +a_o, +b_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.prim{p_o, a_o, b_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.prim{p_o, a_o, b_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.prim{p_o, a_o, b_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), z => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.prim{p_o, a_o, b_o}, env, n, z, s, k, y)))
-    case Fl.Code.op{Fl.Op.pick{+r_o, +a_o, +b_o, +x_o, +y_o}, +d}:
-      Boo.or.case(Op.has(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, s, k), Code.has(d, s, k), Boo.True(Fun.Ins.has(Gen.ins(Sl.Code.gen(Fl.Code.op{Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, d}, env, fr, n)), s, k)), g,
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), z => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z), True{}, s, k, {==}, +z => y => op.has(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z, s, k, q)),
-        q => with.or(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), z => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z), False{}, s, k, gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q), +z => y => op.keep(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, z, s, k, y)))
+    case Fl.Code.op{+o, +d}:
+      gen.op(o, d, env, fr, n, s, k, g, q => gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), fr, 2n+n, s, k, q), q => gen.has(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, q))
     case Fl.Code.push{+f, +as, +d}:
       +w = Nat.add(2n, List.length(&2, Fl.Atom, as))
       with.or(Sl.Code.gen(d, env, Nt.Exp.loc{n}, 1n+n), w, z => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{w, f}}, Con{fr, Sl.Atom.exps(env, as)}}, z}, Bool.or(Fun.Fn.is(f, s, k), Bool.or(Fun.Exp.has(fr, s, k), Fun.Exps.has(Sl.Atom.exps(env, as), s, k))), s, k,

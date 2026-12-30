@@ -17,22 +17,30 @@ import ./heads_live.bend as Hl
 
 # a def that is not opaque is the same in the sealed book, so what the shut state tells of it, the state tells
 # a def that is not opaque is the same in the sealed book
-def get_plain(+ds: Sb.Defs(), +j: Nat, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, h: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}) -> {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}:
-  Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), j), Sb.Got(List.get(&2, Bk.Def, ds, j)), Some{Bk.Def{n, T, v, False{}}}, Sb.get_all(ds, j), Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Bk.Def>, m => Sb.Got(m), List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n, T, v, False{}}}, h))
+def get_plain(+ds: Sb.Defs(), +j: Nat, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, h: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}) ->
+  {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}:
+  Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), j), Sb.Got(List.get(&2, Bk.Def, ds, j)), Some{Bk.Def{n, T, v, False{}}}, Sb.get_all(ds, j),
+    Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Bk.Def>, m => Sb.Got(m), List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n, T, v, False{}}}, h))
 
 def Name.of(m: Maybe<&2, Bk.Def>) -> Mg.Name:
   match m:
-    case Some{Bk.Def{k, _, _, _}}: k
-    case None{}: Nil{}
+    case Some{Bk.Def{k, _, _, _}}:
+      k
+    case None{}:
+      Nil{}
 
 def good_unshut(+ds: Sb.Defs(), +i: Nat, -n: Mg.Name, -T0: Bk.Term, -v0: Bk.Term, +at0: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{n, T0, v0, False{}}} : Maybe<&2, Bk.Def>}, g: I.Good<Se.Sealed(ds), i>) -> I.Good<ds, i>:
   match g:
     case I.Good{k, +T, +v, +o, at, fi, pT, pv, ec, lv}:
-      +at2 = Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{n, T0, v0, False{}}}, Some{Bk.Def{k, T, v, o}}, at0, Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{n, T0, v0, False{}}}, List.get(&2, Bk.Def, Se.Sealed(ds), i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), i), Some{Bk.Def{n, T0, v0, False{}}}, get_plain(ds, i, n, T0, v0, at0)), at))
+      +at2 = Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{n, T0, v0, False{}}}, Some{Bk.Def{k, T, v, o}}, at0,
+        Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{n, T0, v0, False{}}}, List.get(&2, Bk.Def, Se.Sealed(ds), i), Some{Bk.Def{k, T, v, o}},
+          Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), i), Some{Bk.Def{n, T0, v0, False{}}}, get_plain(ds, i, n, T0, v0, at0)), at))
       +nm = Name.of(List.get(&2, Bk.Def, ds, i))
       +ek = Equal.cong(Maybe<&2, Bk.Def>, Mg.Name, m => Name.of(m), List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, at2)
       I.Good{k, T, v, o, at2,
-        (%ek : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>}; Equal.trans(Maybe<&2, Nat>, Lv.Book.index(ds, nm), Lv.Book.index(Se.Sealed(ds), nm), Some{i}, Sb.index_sealed(ds, nm), (%Equal.sym(Mg.Name, nm, k, ek) : {Lv.Book.index(Se.Sealed(ds), _) == Some{i} : Maybe<&2, Nat>}; fi))),
+        (%ek : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>};
+         Equal.trans(Maybe<&2, Nat>, Lv.Book.index(ds, nm), Lv.Book.index(Se.Sealed(ds), nm), Some{i}, Sb.index_sealed(ds, nm),
+           (%Equal.sym(Mg.Name, nm, k, ek) : {Lv.Book.index(Se.Sealed(ds), _) == Some{i} : Maybe<&2, Nat>}; fi))),
         Hd.typed(Se.Sealed(ds), ds, Se.own_heads(ds), Nil{}, T, Th.Term.T1(), pT),
         Hd.typed(Se.Sealed(ds), ds, Se.own_heads(ds), Nil{}, v, T, pv),
         ec,

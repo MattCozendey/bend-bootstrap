@@ -19,7 +19,7 @@ import ./new_mem.bend as Nm
 # -----------------------
 
 # the words xs are in the memory mem from the address a + i on
-def Stored(xs: Pc.Els(), +a: Nat, +i: Nat, +mem: Mm.Wasm.Bytes) -> Data:
+def Stored(xs: Pc.Els(), +a: Nat, +i: Nat, +mem: Mm.Wasm.Bytes()) -> Data:
   match xs:
     case Con{Fg.El.w{hi, lo}, rest}:
       K.P2({A.Mem.word(Nat.add(a, i), mem) == H.W64(hi, lo) : Word(64n)}, Stored(rest, a, 1n+i, mem))
@@ -30,7 +30,7 @@ def apart(+a: Nat, +j: Nat, +i: Nat, l: {Nat.is_lt(j, i) == True{} : Bool}) -> {
   K.lt.ne(Nat.add(a, j), Nat.add(a, i), K.le.lt(Nat.add(a, j), Nat.add(a, i), (%K.add.succ(a, j) : {Nat.is_le(_, Nat.add(a, i)) == True{} : Bool}; K.le.mono(a, 1n+j, i, K.lt.le(j, i, l)) : {Nat.is_le(1n+Nat.add(a, j), Nat.add(a, i)) == True{} : Bool})))
 
 # a write before them changes none of them
-def kept(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +j: Nat, +pages: Nat, +mem: Mm.Wasm.Bytes, +v: Word(64n), -n: Nu.Nums, +few: A.Few(pages), fit: Nm.Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool},
+def kept(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +j: Nat, +pages: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), -n: Nu.Nums, +few: A.Few(pages), fit: Nm.Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool},
   +l: {Nat.is_lt(j, i) == True{} : Bool}, +hj: A.Has(pages, Nat.add(a, j)), s: Stored(xs, a, i, mem)) -> Stored(xs, a, i, A.Mem.set(Nat.add(a, j), mem, v)):
   match es us xs:
     case Nil{} Nil{} Nil{}:
@@ -55,7 +55,7 @@ def kept(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +j:
       K.ff(Stored(Con{Fg.El.t{x}, xr}, a, i, A.Mem.set(Nat.add(a, j), mem, v)), fit)
 
 # the words are there after the code writes them
-def stored(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +pages: Nat, +mem: Mm.Wasm.Bytes, -n: Nu.Nums, +few: A.Few(pages), +fit: Nm.Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}) -> Stored(xs, a, i, Nm.Store(xs, a, i, mem)):
+def stored(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +pages: Nat, +mem: Mm.Wasm.Bytes(), -n: Nu.Nums, +few: A.Few(pages), +fit: Nm.Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}) -> Stored(xs, a, i, Nm.Store(xs, a, i, mem)):
   match es us xs:
     case Nil{} Nil{} Nil{}:
       Unit{}

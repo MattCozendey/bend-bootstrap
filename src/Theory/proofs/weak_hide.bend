@@ -1,13 +1,8 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
-import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
-import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
-import ./meta_par.bend as MP
-import ./meta_subst.bend as MS
-import ./part_book.bend as Pb
 import ../../Book/proofs/view_term.bend as Vt
 import ./weak_rel.bend as W
 
@@ -76,7 +71,17 @@ def E.same.ref(+ks: W.Names(), +k: W.Name(), hw: {Th.Names.has(ks, k) == True{} 
   {==}
 
 def E.same(t: Bk.Term, +ks: W.Names(), +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> {E(t, ks) == t : Bk.Term}:
-  Vt.term.hom_eq_g( ~W.Names(), ~Unit, ~(_ => _ => Unit{}), ~(ks0 => _ => u => E(u, ks0)), ~(_ => _ => u => u), ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}), ~(ks0 => _ => k => E.ref(Th.Names.has(ks0, k), k)), ~(_ => _ => k => Bk.Term.Ref{k}), ~False{}, ~(ks0 => _ => u => Sl.Term.within(u, ks0)), ~(_ => _ => _ => True{}), ~(ks0 => _ => k => Th.Names.has(ks0, k)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => {==}), ~(ks0 => _ => k => h0 => E.same.ref(ks0, k, h0)), t, ks, Unit{}, hw)
+  Vt.term.hom_eq_g(
+    ~W.Names(), ~Unit, ~(_ => _ => Unit{}),
+    ~(ks0 => _ => u => E(u, ks0)),
+    ~(_ => _ => u => u),
+    ~(_ => _ => i => Bk.Term.Var{i}), ~(_ => _ => i => Bk.Term.Var{i}),
+    ~(ks0 => _ => k => E.ref(Th.Names.has(ks0, k), k)), ~(_ => _ => k => Bk.Term.Ref{k}),
+    ~False{}, ~(ks0 => _ => u => Sl.Term.within(u, ks0)), ~(_ => _ => _ => True{}), ~(ks0 => _ => k => Th.Names.has(ks0, k)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => _ => {==}),
+    ~(ks0 => _ => k => h0 => E.same.ref(ks0, k, h0)),
+    t, ks, Unit{}, hw)
 
 # a term that has only names of ks is its own
 def same(+t: Bk.Term, -ds: W.Defs(), +ks: W.Names(), -n: Nat, +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> W.U<ds, ks, n, t, t>:
@@ -86,11 +91,13 @@ def same(+t: Bk.Term, -ds: W.Defs(), +ks: W.Names(), -n: Nat, +hw: {Sl.Term.with
 type Cut<-ds: W.Defs(), -ks: W.Names(), -n: Nat, -t: Bk.Term> is Data:
   Cut{w: Bk.Term, r: W.U<ds, ks, n, t, w>}
 
-def cut.new(-ds: W.Defs(), -ks: W.Names(), -m: Nat, +k: W.Name(), +hk: {Th.Names.has(ks, k) == False{} : Bool}, +nm: W.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{nm, T, v, o}} : Maybe<Bk.Def>}, +ec: {Th.Term.is_closed(v, 0n) == True{} : Bool}, +dd: W.Defs(), +kk: W.Names(), +ed: {dd == ds : W.Defs()}, +ek: {kk == ks : W.Names()}, c: Cut<ds, ks, m, v>) -> Cut<ds, ks, 1n+m, Bk.Term.Ref{k}>:
+def cut.new(-ds: W.Defs(), -ks: W.Names(), -m: Nat, +k: W.Name(), +hk: {Th.Names.has(ks, k) == False{} : Bool}, +nm: W.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
+  +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{nm, T, v, o}} : Maybe<Bk.Def>}, +ec: {Th.Term.is_closed(v, 0n) == True{} : Bool}, +dd: W.Defs(), +kk: W.Names(), +ed: {dd == ds : W.Defs()}, +ek: {kk == ks : W.Names()}, c: Cut<ds, ks, m, v>) -> Cut<ds, ks, 1n+m, Bk.Term.Ref{k}>:
   match c:
     case Cut{+w, +r}: Cut{w, W.U.new{k, hk, nm, T, v, o, w, eg, ec, W.closed(dd, kk, m, v, w, (%Equal.sym(W.Defs(), dd, ds, ed) : W.U<_, kk, m, v, w>; %Equal.sym(W.Names(), kk, ks, ek) : W.U<ds, _, m, v, w>; r), 0n, ec), r, {==}, {==}}}
 
-def cut.if(b: Bool, +ds: W.Defs(), +ks: W.Names(), -m: Nat, +k: W.Name(), +hk: {Th.Names.has(ks, k) == False{} : Bool}, +nm: W.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{nm, T, v, o}} : Maybe<Bk.Def>}, +ec: {Th.Term.is_closed(v, 0n) == b : Bool}, go: @y: Bk.Term -> Cut<ds, ks, m, y>) -> Cut<ds, ks, 1n+m, Bk.Term.Ref{k}>:
+def cut.if(b: Bool, +ds: W.Defs(), +ks: W.Names(), -m: Nat, +k: W.Name(), +hk: {Th.Names.has(ks, k) == False{} : Bool}, +nm: W.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
+  +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{nm, T, v, o}} : Maybe<Bk.Def>}, +ec: {Th.Term.is_closed(v, 0n) == b : Bool}, go: @y: Bk.Term -> Cut<ds, ks, m, y>) -> Cut<ds, ks, 1n+m, Bk.Term.Ref{k}>:
   match b:
     case True{}: cut.new(ds, ks, m, k, hk, nm, T, v, o, eg, ec, ds, ks, {==}, {==}, go(v))
     case False{}: Cut{Bk.Term.Efq{}, W.U.out{k, hk, (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Some{Bk.Def{nm, T, v, o}}, eg) : {W.Unf(_) == False{} : Bool}; ec), {==}, {==}}}

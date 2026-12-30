@@ -10,8 +10,6 @@ import ../claims.bend as Cl
 import ../swaps.bend as Sw
 import ./meta_subst.bend as MS
 import ./run_live_alive.bend as A
-import ./run_live_subst.bend as Sb
-import ./run_ends_size.bend as Z
 import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Ss
 import ../../Compiler/Prims/proofs/kit.bend as Np
@@ -19,7 +17,6 @@ import ./typed_data.bend as TD
 import ./par.bend as P
 import ./pars.bend as PS
 import ./meta_conv.bend as MC
-import ./meta_fits.bend as MF
 import ./run_live_steps.bend as LS
 import ./run_live.bend as RL
 import ./run_reduces.bend as RR
@@ -111,16 +108,56 @@ def sub_reach(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +
 # a step in the small book is a run in ds (step_pars of run_reduces.bend, for two books)
 def sub_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, -t: Bk.Term, -u: Bk.Term, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), s: LS.Step<bk, t, u>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}) -> Th.Pars<ds, t1, u>:
   match s:
-    case LS.Step.ann{+x, +T, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, x, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Th.Pars<ds, _, x>; P.one(ds, Bk.Term.Ann{x, T}, x, Th.Par.unann{x, T, P.refl(ds, x), {==}})
-    case LS.Step.app_f{+q, +f, +g, +x, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.App{q, g, x}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Th.Pars<ds, _, Bk.Term.App{q, g, x}>; PS.app_f(ds, q, x, f, g, sub_pars(ds, book, f, g, bk, sub, s, f, {==}), f, {==})
-    case LS.Step.app_x{+q, +f, +x, +y, vf, hq, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.App{q, f, y}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Th.Pars<ds, _, Bk.Term.App{q, f, y}>; PS.app_x(ds, q, f, x, y, sub_pars(ds, book, x, y, bk, sub, s, x, {==}), x, {==})
-    case LS.Step.let_v{+q, +v, +w, +f, hq, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Let{q, w, f}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Let{q, v, f}, et) : Th.Pars<ds, _, Bk.Term.Let{q, w, f}>; PS.let_v(ds, q, f, v, w, sub_pars(ds, book, v, w, bk, sub, s, v, {==}), v, {==})
-    case LS.Step.tup_a{+q, +a, +c, +b, hq, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Tup{q, c, b}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : Th.Pars<ds, _, Bk.Term.Tup{q, c, b}>; PS.tup_a(ds, q, b, a, c, sub_pars(ds, book, a, c, bk, sub, s, a, {==}), a, {==})
-    case LS.Step.tup_b{+q, +a, +b, +c, va, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Tup{q, a, c}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : Th.Pars<ds, _, Bk.Term.Tup{q, a, c}>; PS.tup_b(ds, q, a, b, c, sub_pars(ds, book, b, c, bk, sub, s, b, {==}), b, {==})
-    case LS.Step.rwt{+e, +c, +Q, +f, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Rwt{c, Q, f}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Rwt{e, Q, f}, et) : Th.Pars<ds, _, Bk.Term.Rwt{c, Q, f}>; PS.rwt_e(ds, Q, f, e, c, sub_pars(ds, book, e, c, bk, sub, s, e, {==}), e, {==})
-    case LS.Step.min_a{+a, +c, +b, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Min{c, b}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Th.Pars<ds, _, Bk.Term.Min{c, b}>; PS.min_a(ds, b, a, c, sub_pars(ds, book, a, c, bk, sub, s, a, {==}), a, {==})
-    case LS.Step.min_b{+a, +b, +c, va, s, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.Min{a, c}, eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Th.Pars<ds, _, Bk.Term.Min{a, c}>; PS.min_b(ds, a, b, c, sub_pars(ds, book, b, c, bk, sub, s, b, {==}), b, {==})
-    case LS.Step.beta{+p, +f, +q, +x, vx, hb, et, eu}: %e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Ev.Term.inst(f, x), eu) : Th.Pars<ds, t, _>; %Equal.sym(Bk.Term, t, Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, et) : Th.Pars<ds, _, Ev.Term.inst(f, x)>; P.one(ds, Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, Ev.Term.inst(f, x), Th.Par.beta{q, p, f, f, x, x, P.refl(ds, f), P.refl(ds, x), {==}, {==}})
+    case LS.Step.ann{+x, +T, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, x, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Th.Pars<ds, _, x>
+      P.one(ds, Bk.Term.Ann{x, T}, x, Th.Par.unann{x, T, P.refl(ds, x), {==}})
+    case LS.Step.app_f{+q, +f, +g, +x, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.App{q, g, x}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Th.Pars<ds, _, Bk.Term.App{q, g, x}>
+      PS.app_f(ds, q, x, f, g, sub_pars(ds, book, f, g, bk, sub, s, f, {==}), f, {==})
+    case LS.Step.app_x{+q, +f, +x, +y, vf, hq, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.App{q, f, y}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Th.Pars<ds, _, Bk.Term.App{q, f, y}>
+      PS.app_x(ds, q, f, x, y, sub_pars(ds, book, x, y, bk, sub, s, x, {==}), x, {==})
+    case LS.Step.let_v{+q, +v, +w, +f, hq, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.Let{q, w, f}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Let{q, v, f}, et) : Th.Pars<ds, _, Bk.Term.Let{q, w, f}>
+      PS.let_v(ds, q, f, v, w, sub_pars(ds, book, v, w, bk, sub, s, v, {==}), v, {==})
+    case LS.Step.tup_a{+q, +a, +c, +b, hq, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.Tup{q, c, b}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : Th.Pars<ds, _, Bk.Term.Tup{q, c, b}>
+      PS.tup_a(ds, q, b, a, c, sub_pars(ds, book, a, c, bk, sub, s, a, {==}), a, {==})
+    case LS.Step.tup_b{+q, +a, +b, +c, va, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.Tup{q, a, c}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : Th.Pars<ds, _, Bk.Term.Tup{q, a, c}>
+      PS.tup_b(ds, q, a, b, c, sub_pars(ds, book, b, c, bk, sub, s, b, {==}), b, {==})
+    case LS.Step.rwt{+e, +c, +Q, +f, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.Rwt{c, Q, f}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Rwt{e, Q, f}, et) : Th.Pars<ds, _, Bk.Term.Rwt{c, Q, f}>
+      PS.rwt_e(ds, Q, f, e, c, sub_pars(ds, book, e, c, bk, sub, s, e, {==}), e, {==})
+    case LS.Step.min_a{+a, +c, +b, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.Min{c, b}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Th.Pars<ds, _, Bk.Term.Min{c, b}>
+      PS.min_a(ds, b, a, c, sub_pars(ds, book, a, c, bk, sub, s, a, {==}), a, {==})
+    case LS.Step.min_b{+a, +b, +c, va, s, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Bk.Term.Min{a, c}, eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Th.Pars<ds, _, Bk.Term.Min{a, c}>
+      PS.min_b(ds, a, b, c, sub_pars(ds, book, b, c, bk, sub, s, b, {==}), b, {==})
+    case LS.Step.beta{+p, +f, +q, +x, vx, hb, et, eu}:
+      %e1 : Th.Pars<ds, _, u>
+      %Equal.sym(Bk.Term, u, Ev.Term.inst(f, x), eu) : Th.Pars<ds, t, _>
+      %Equal.sym(Bk.Term, t, Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, et) : Th.Pars<ds, _, Ev.Term.inst(f, x)>
+      P.one(ds, Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, Ev.Term.inst(f, x), Th.Par.beta{q, p, f, f, x, x, P.refl(ds, f), P.refl(ds, x), {==}, {==}})
     case LS.Step.split{+h, +q, +r, +a, +b, vx, hq, et, eu}: (%e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h, a}, b}, eu) : Th.Pars<ds, t, _>; P.one(ds, t, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h, a}, b}, Th.Par.split{q, r, h, h, a, a, b, b, P.refl(ds, h), P.refl(ds, a), P.refl(ds, b), et, {==}}))
     case LS.Step.hit{+k, +h, +m, +q, hq, et, eu}: (%e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, h, eu) : Th.Pars<ds, t, _>; P.one(ds, t, h, Th.Par.hit{q, k, h, m, P.refl(ds, h), et}))
     case LS.Step.miss{+k, +h, +m, +q, +j, hj, hq, et, eu}: (%e1 : Th.Pars<ds, _, u>; %Equal.sym(Bk.Term, u, Bk.Term.App{q, m, Bk.Term.Lab{j}}, eu) : Th.Pars<ds, t, _>; P.one(ds, t, Bk.Term.App{q, m, Bk.Term.Lab{j}}, Th.Par.miss{q, j, k, h, m, m, P.refl(ds, m), hj, et, {==}}))

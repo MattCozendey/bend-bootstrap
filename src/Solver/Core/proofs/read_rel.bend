@@ -1,39 +1,16 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
-import ../read.bend as R
 import ../known.bend as Kn
-import ../impl.bend as C
 import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
 
 import ./impl.bend as I
-import ../laws.bend as La
-import ../../spec.bend as D
 
-import ./top_data.bend as Da
-import ./top_over.bend as Ov
 
 import ./known_terms.bend as Kt
 
@@ -56,7 +33,8 @@ def N0() -> Mg.Names:
 
 def Def.rule(x: S.Def) -> U32:
   match x:
-    case S.Def{_, _, _, f}: U32.shr(f)
+    case S.Def{_, _, _, f}:
+      U32.shr(f)
 
 # no def has a fast rule yet
 def Plain(-m: St.M) -> Data:

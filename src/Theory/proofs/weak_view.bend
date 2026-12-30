@@ -7,7 +7,6 @@ import ../../Shared/shared.bend as Sd
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ./meta_par.bend as MP
-import ./part_book.bend as Pb
 import ./weak_rel.bend as W
 
 # What U says of w, from t; and the def of a kept name
@@ -105,7 +104,8 @@ def in_if(b: Bool, +ks: W.Names(), -n: W.Name(), +T: Bk.Term, +v: Bk.Term, -o: B
 def in_get(ms: W.Defs(), +ks: W.Names(), +k: W.Name(), +h: {Sl.Defs.within(ms, ks) == True{} : Bool}) -> {In(Ev.Book.get(ms, k), ks) == True{} : Bool}:
   match ms:
     case Nil{}: {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}: in_if(Sd.Name.is_eq(n, k), ks, n, T, v, o, Ev.Book.get(rest, k), K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), h), in_get(rest, ks, k, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), h)))
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
+      in_if(Sd.Name.is_eq(n, k), ks, n, T, v, o, Ev.Book.get(rest, k), K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), h), in_get(rest, ks, k, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), h)))
 
 # the type and the body of a kept def have only names of ks
 def in_def(+ds: W.Defs(), +ks: W.Names(), +k: W.Name(), -nm: W.Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, eg: {Ev.Book.get(D.Defs.keep(ds, ks), k) == Some{Bk.Def{nm, T, v, o}} : Maybe<Bk.Def>}) -> {Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)) == True{} : Bool}:

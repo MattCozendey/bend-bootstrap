@@ -243,7 +243,7 @@ def store.mem(o: Ms.Out, -gl: Pc.Values(), -p: Nat, -mem: Ms.Two, -gr: List<&2, 
     case Ms.Out{_, _, _, _, _}:
       {==}
 
-def store.put(o: Ms.Out, -gl: Pc.Values(), -p: Nat, mem: Ms.Two, -gr: List<&2, Bool>, -b: Mm.Wasm.Bytes) -> {Ex.Wasm.Store.with_mem(Ms.St(o, gl, p, mem, gr), 0, A.Pages(p, b)) == Ms.St(o, gl, p, Ms.Two.with(mem, b), gr) : Ex.Wasm.Store}:
+def store.put(o: Ms.Out, -gl: Pc.Values(), -p: Nat, mem: Ms.Two, -gr: List<&2, Bool>, -b: Mm.Wasm.Bytes()) -> {Ex.Wasm.Store.with_mem(Ms.St(o, gl, p, mem, gr), 0, A.Pages(p, b)) == Ms.St(o, gl, p, Ms.Two.with(mem, b), gr) : Ex.Wasm.Store}:
   match o mem:
     case Ms.Out{_, _, _, _, _} Ms.Two{_, _, _}:
       {==}
@@ -271,13 +271,13 @@ def glob.few(+fx: Ex.Wasm.Fixed, -n: Nu.Nums, -gl: Pc.Values(), -mem: Ms.Two, -m
   (e, _) = h4
   A.few.in(p, K.le.trans(p, max, U32.to_nat(65536), l, A.few.le(max, limit.few(Ex.Wasm.Fixed.pages(fx), max, e))))
 
-def with.b(mem: Ms.Two, -b: Mm.Wasm.Bytes) -> {Ms.Two.b(Ms.Two.with(mem, b)) == b : Mm.Wasm.Bytes}:
+def with.b(mem: Ms.Two, -b: Mm.Wasm.Bytes()) -> {Ms.Two.b(Ms.Two.with(mem, b)) == b : Mm.Wasm.Bytes()}:
   match mem:
     case Ms.Two{_, _, _}:
       {==}
 
 # a write to the first memory leaves the arrays
-def arrays(mem: Ms.Two, -b: Mm.Wasm.Bytes, -w: Nt.Wd, -max: Nat, -n: Nu.Nums, h: Sa.Arrays(w, max, mem, n)) -> Sa.Arrays(w, max, Ms.Two.with(mem, b), n):
+def arrays(mem: Ms.Two, -b: Mm.Wasm.Bytes(), -w: Nt.Wd, -max: Nat, -n: Nu.Nums, h: Sa.Arrays(w, max, mem, n)) -> Sa.Arrays(w, max, Ms.Two.with(mem, b), n):
   match mem:
     case Ms.Two{_, _, _}:
       h
@@ -291,7 +291,7 @@ def put.other(ws: Sa.Wds(), +m: Sa.Wds(), +a: Nat, +j: Nat, +h: {Nat.is_lt(j, a)
         put.other(rest, Nt.Wds.set(m, a, w), 1n+a, j, K.lt.succ(j, a, h)), Wr.get.other(m, a, j, w, Wr.later(j, a, h)))
 
 # another memory with other words
-def glob.with(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, -gl: Pc.Values(), +mem: Ms.Two, +m: Sa.Wds(), -gs: Sa.Wds(), -p: Nat, +max: Nat, -gr: List<&2, Bool>, +b: Mm.Wasm.Bytes, +m2: Sa.Wds(), h: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), x: Tp.Words(m2, b, p, n),
+def glob.with(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, -gl: Pc.Values(), +mem: Ms.Two, +m: Sa.Wds(), -gs: Sa.Wds(), -p: Nat, +max: Nat, -gr: List<&2, Bool>, +b: Mm.Wasm.Bytes(), +m2: Sa.Wds(), h: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, p, max, gr}), x: Tp.Words(m2, b, p, n),
   +e: {Nt.Mem.get(m2, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}) -> Do.Glob(fx, n, gl, Ms.Two.with(mem, b), Nt.State{m2, gs, p, max, gr}):
   (h0, h1) = h
   (_, h2) = h1
@@ -299,7 +299,7 @@ def glob.with(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, -gl: Pc.Values(), +mem: Ms.Two, +
   (_, hr) = hw
   (c, d) = hr
   (x1, x2) = x
-  (h0, ((%Equal.sym(Mm.Wasm.Bytes, Ms.Two.b(Ms.Two.with(mem, b)), b, with.b(mem, b)) : Sa.Mems(m2, 0n, _, n); x1 : Sa.Mems(m2, 0n, Ms.Two.b(Ms.Two.with(mem, b)), n)),
+  (h0, ((%Equal.sym(Mm.Wasm.Bytes(), Ms.Two.b(Ms.Two.with(mem, b)), b, with.b(mem, b)) : Sa.Mems(m2, 0n, _, n); x1 : Sa.Mems(m2, 0n, Ms.Two.b(Ms.Two.with(mem, b)), n)),
     ((x2, (c, (%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), e) : Sa.Arrays(_, max, Ms.Two.with(mem, b), n); arrays(mem, b, Nt.Mem.get(m, Nt.Flat.at()), max, n, d) : Sa.Arrays(Nt.Mem.get(m2, Nt.Flat.at()), max, Ms.Two.with(mem, b), n)))), h3)))
 
 # The end of a turn
@@ -486,7 +486,7 @@ def input(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Ou
   %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), x, y), True{}, Hs.fits(p, Q.times2(3n, c), j, few, fc, fj, rm)) : {Wm.Wasm.turn.written32(_, g, inst, A.Pages(p, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem))), x, y) == q : Wm.Wasm.Turn}
   %Equal.sym(Maybe<&2, U32>, Wm.Wasm.host.index(fx), Some{0}, host.index(fx, a, r, h)) :
     {Wm.Wasm.turn.ran(Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Ex.Wasm.Store.with_mem(s, Maybe.default(&2, U32, _, 0), A.Pages(p, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem)))), ds}, Wm.Wasm.name.run(), [S.I(x), S.I(y)]), g) == q : Wm.Wasm.Turn}
-  %Equal.sym(Mm.Wasm.Bytes, Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem)), mem2, Hs.write(i, Q.times2(3n, c), Ms.Two.b(mem))) :
+  %Equal.sym(Mm.Wasm.Bytes(), Ex.Wasm.write.bytes(i, x, Ms.Two.b(mem)), mem2, Hs.write(i, Q.times2(3n, c), Ms.Two.b(mem))) :
     {Wm.Wasm.turn.ran(Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Ex.Wasm.Store.with_mem(s, 0, A.Pages(p, _)), ds}, Wm.Wasm.name.run(), [S.I(x), S.I(y)]), g) == q : Wm.Wasm.Turn}
   %Equal.sym(Ex.Wasm.Store, Ex.Wasm.Store.with_mem(s, 0, A.Pages(p, mem2)), Ms.St(o, gl, p, Ms.Two.with(mem, mem2), gr), store.put(o, gl, p, mem, gr, mem2)) :
     {Wm.Wasm.turn.ran(Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, _, ds}, Wm.Wasm.name.run(), [S.I(x), S.I(y)]), g) == q : Wm.Wasm.Turn}

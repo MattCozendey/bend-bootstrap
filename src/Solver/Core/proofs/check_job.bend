@@ -1,11 +1,9 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
 import ../check.bend as Ch
 import ./meaning.bend as Mg
@@ -148,13 +146,15 @@ def step_from(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, la: St.Later<w, m, w1, m1>, -j: Ch.Job, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, p: Stepped<c, w1, m1, j, Q>
 ) -> Stepped<c, w, m, j, Q>:
   match p:
-    case Stepped{w2, m2, ok, l2, p}: Stepped{w2, m2, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), p}
+    case Stepped{w2, m2, ok, l2, p}:
+      Stepped{w2, m2, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), p}
 
 def res_from(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, la: St.Later<w, m, w1, m1>, -g: Ch.Got, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, p: Res<c, w1, m1, g, Q>
 ) -> Res<c, w, m, g, Q>:
   match p:
-    case Res{w2, m2, t, e, eg, ok, l2, q}: Res{w2, m2, t, e, eg, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), q}
+    case Res{w2, m2, t, e, eg, ok, l2, q}:
+      Res{w2, m2, t, e, eg, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), q}
 
 # the job p, in the same state
 def step(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -j: Ch.Job, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, p: JobIs<c, w, m, j, Q>) -> Stepped<c, w, m, j, Q>:

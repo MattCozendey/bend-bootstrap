@@ -9,6 +9,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
@@ -17,6 +18,7 @@ import ../../../Theory/claims.bend as Cl
 import ../../../Theory/proofs/meta_subst.bend as MS
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/proofs/whole.bend as W
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
@@ -29,6 +31,7 @@ import ./whole_bytes.bend as B
 import ./whole_facts.bend as Wa
 import ./whole_q1.bend as Wq
 import ./whole_session.bend as Wx
+import ./whole_halt.bend as Wh
 import ./whole_askq1.bend as Wq5
 import ./whole_turns.bend as Wt
 
@@ -43,45 +46,45 @@ def Turn.whole(t: Nu.Turn) -> Nu.Turn:
 # Forward monotonicity of unbytes under Term.whole / Val.all
 # ----------------------------------------------------------
 
-def unword_fix.s(+p: Nat, -s: Bk.Term, x: Wq5.UWS<p, s>,
+def unword_fix.s(+p: Nat, -s: Bk.Term, x: Wh.UWS<p, s>,
   rec: @+w: Bk.Term -> @-x1: Word(p) -> {Pg.Program.unword(p, w) == Some{x1} : Maybe<&2, Word(p)>} -> {B.Term.whole(w) == w : Bk.Term}) ->
   {B.Term.whole(s) == s : Bk.Term}:
   match x:
-    case Wq5.UWS{+k, +bt, +u1, +w, +u2, e, _, +x1, hw}:
+    case Wh.UWS{+k, +bt, +u1, +w, +u2, e, _, +x1, hw}:
       %Equal.sym(Bk.Term, s, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}}, e) : {B.Term.whole(_) == _ : Bk.Term}
       %Equal.sym(Bk.Term, B.Term.whole(w), w, rec(w, x1, hw)) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, _, Bk.Term.Lab{u2}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}} : Bk.Term}
       {==}
 
-def unword_fix.z(-s: Bk.Term, x: Wq5.UW0<s>) -> {B.Term.whole(s) == s : Bk.Term}:
+def unword_fix.z(-s: Bk.Term, x: Wh.UW0<s>) -> {B.Term.whole(s) == s : Bk.Term}:
   match x:
-    case Wq5.UW0{+k, +u, e}:
+    case Wh.UW0{+k, +u, e}:
       %Equal.sym(Bk.Term, s, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}}, e) : {B.Term.whole(_) == _ : Bk.Term}
       {==}
 
 def unword_fix(n: Nat, +s: Bk.Term, -x: Word(n), h: {Pg.Program.unword(n, s) == Some{x} : Maybe<&2, Word(n)>}) -> {B.Term.whole(s) == s : Bk.Term}:
   match n:
     case 0n:
-      unword_fix.z(s, Wq5.uw0(s, x, h))
+      unword_fix.z(s, Wh.uw0(s, x, h))
     case 1n++p:
-      unword_fix.s(p, s, Wq5.uws(p, s, x, h), w => x1 => hw => unword_fix(p, w, x1, hw))
+      unword_fix.s(p, s, Wh.uws(p, s, x, h), w => x1 => hw => unword_fix(p, w, x1, hw))
 
-def unbytes_fix.nil(-s: Bk.Term, x: Wq5.UB<s, Nil{}>) -> {B.Term.whole(s) == s : Bk.Term}:
+def unbytes_fix.nil(-s: Bk.Term, x: Wh.UB<s, Nil{}>) -> {B.Term.whole(s) == s : Bk.Term}:
   match x:
-    case Wq5.UB.nil{+k, +u, e}:
+    case Wh.UB.nil{+k, +u, e}:
       %Equal.sym(Bk.Term, s, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}}, e) : {B.Term.whole(_) == _ : Bk.Term}
       {==}
-    case Wq5.UB.con{_, _, _, _, +b, +o1, _, _, eo, _, _}:
-      K.ff({B.Term.whole(s) == s : Bk.Term}, Equal.cong(List<&2, Word(8n)>, Bool, xs => Wq5.list_is_con(Word(8n), xs), Nil{}, Con{b, o1}, eo))
+    case Wh.UB.con{_, _, _, _, +b, +o1, _, _, eo, _, _}:
+      K.ff({B.Term.whole(s) == s : Bk.Term}, Equal.cong(List<&2, Word(8n)>, Bool, xs => Wh.list_is_con(Word(8n), xs), Nil{}, Con{b, o1}, eo))
 
-def unbytes_fix.con(+b0: Word(8n), +o0: List<&2, Word(8n)>, -s: Bk.Term, x: Wq5.UB<s, Con{b0, o0}>,
+def unbytes_fix.con(+b0: Word(8n), +o0: List<&2, Word(8n)>, -s: Bk.Term, x: Wh.UB<s, Con{b0, o0}>,
   rec: @+rest: Bk.Term -> {Pg.Program.unbytes(rest) == Some{o0} : Maybe<&2, List<&2, Word(8n)>>} -> {B.Term.whole(rest) == rest : Bk.Term}) ->
   {B.Term.whole(s) == s : Bk.Term}:
   match x:
-    case Wq5.UB.nil{+k, +u, e}:
+    case Wh.UB.nil{+k, +u, e}:
       %Equal.sym(Bk.Term, s, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}}, e) : {B.Term.whole(_) == _ : Bk.Term}
       {==}
-    case Wq5.UB.con{+k, +w, +rest, +u, +b, +o1, e, _, eo, hw, hr}:
-      +eo1 = Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, xs => Wq5.list_tail(Word(8n), xs), Con{b, o1}, Con{b0, o0}, Equal.sym(List<&2, Word(8n)>, Con{b0, o0}, Con{b, o1}, eo))
+    case Wh.UB.con{+k, +w, +rest, +u, +b, +o1, e, _, eo, hw, hr}:
+      +eo1 = Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, xs => Wh.list_tail(Word(8n), xs), Con{b, o1}, Con{b0, o0}, Equal.sym(List<&2, Word(8n)>, Con{b0, o0}, Con{b, o1}, eo))
       %Equal.sym(Bk.Term, s, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, e) : {B.Term.whole(_) == _ : Bk.Term}
       %Equal.sym(Bk.Term, B.Term.whole(w), w, unword_fix(8n, w, b, hw)) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, _, Bk.Term.Tup{Bk.Quan.Q1{}, B.Term.whole(rest), Bk.Term.Lab{u}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}} : Bk.Term}
       %Equal.sym(Bk.Term, B.Term.whole(rest), rest, rec(rest, (%eo1 : {Pg.Program.unbytes(rest) == Some{_} : Maybe<&2, List<&2, Word(8n)>>}; hr))) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, _, Bk.Term.Lab{u}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}} : Bk.Term}
@@ -90,9 +93,9 @@ def unbytes_fix.con(+b0: Word(8n), +o0: List<&2, Word(8n)>, -s: Bk.Term, x: Wq5.
 def unbytes_fix(o: List<&2, Word(8n)>, +s: Bk.Term, h: {Pg.Program.unbytes(s) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> {B.Term.whole(s) == s : Bk.Term}:
   match o:
     case Nil{}:
-      unbytes_fix.nil(s, Wq5.ub(s, Nil{}, h))
+      unbytes_fix.nil(s, Wh.ub(s, Nil{}, h))
     case Con{+b0, +o0}:
-      unbytes_fix.con(b0, o0, s, Wq5.ub(s, Con{b0, o0}, h), rest => hr => unbytes_fix(o0, rest, hr))
+      unbytes_fix.con(b0, o0, s, Wh.ub(s, Con{b0, o0}, h), rest => hr => unbytes_fix(o0, rest, hr))
 
 def bytes_whole(+v: Cd.Val, +o: List<&2, Word(8n)>, +h: {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
   {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
@@ -122,90 +125,21 @@ type NfTup<-u: Bk.Term, -q: Bk.Quan, -a: Bk.Term, -b: Bk.Term> is Data:
   NfTup{u1: Bk.Term, u2: Bk.Term, eu: {u == Bk.Term.Tup{q, u1, u2} : Bk.Term}, e1: {By.nf(u1) == a : Bk.Term}, e2: {By.nf(u2) == b : Bk.Term}}
 
 def nf_tup(u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: {By.nf(u) == Bk.Term.Tup{q, a, b} : Bk.Term}) -> NfTup<u, q, a, b>:
-  match u:
-    case Bk.Term.Tup{+r, +u1, +u2}:
-      +eq = {Equal.cong(Bk.Term, Bk.Quan, Wt.tup_q, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h) : {r == q : Bk.Quan}}
-      +e1 = {Equal.cong(Bk.Term, Bk.Term, Wt.tup_a, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h) : {By.nf(u1) == a : Bk.Term}}
-      +e2 = {Equal.cong(Bk.Term, Bk.Term, Wt.tup_b, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h) : {By.nf(u2) == b : Bk.Term}}
-      NfTup{u1, u2, (%eq : {Bk.Term.Tup{r, u1, u2} == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}), e1, e2}
-    case Bk.Term.Var{_}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Ref{_}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Ann{_, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Let{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Typ{_}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Min{_, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.All{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Lam{_, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.App{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Sig{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Prj{_}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Enu{_}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Lab{_}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Mat{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Efq{}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Eql{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Rfl{}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
-    case Bk.Term.Rwt{_, _, _}:
-      K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
+  Vt.term.at.f(10n, Bool, u, v => Wh.is_tup(By.nf(v)), _ => False{},
+    v => fl => {By.nf(v) == Bk.Term.Tup{q, a, b} : Bk.Term} -> {Wh.is_tup(By.nf(v)) == fl : Bool} -> NfTup<v, q, a, b>,
+    +v => h0 => e0 => K.ff(NfTup<v, q, a, b>, Equal.trans(Bool, False{}, Wh.is_tup(By.nf(v)), True{}, Equal.sym(Bool, Wh.is_tup(By.nf(v)), False{}, e0), Equal.cong(Bk.Term, Bool, Wh.is_tup, By.nf(v), Bk.Term.Tup{q, a, b}, h0))),
+    {==},
+    +r => +u1 => +u2 => +h0 => _ => NfTup{u1, u2,
+      (%Equal.cong(Bk.Term, Bk.Quan, Wt.tup_q, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h0) : {Bk.Term.Tup{r, u1, u2} == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}),
+      Equal.cong(Bk.Term, Bk.Term, Wt.tup_a, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h0),
+      Equal.cong(Bk.Term, Bk.Term, Wt.tup_b, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h0)})(h, {==})
 
 def nf_lab(u: Bk.Term, +k: List<&2, Word(8n)>, h: {By.nf(u) == Bk.Term.Lab{k} : Bk.Term}) -> {u == Bk.Term.Lab{k} : Bk.Term}:
-  match u:
-    case Bk.Term.Lab{+j}:
-      %Equal.cong(Bk.Term, List<&2, Word(8n)>, Wt.lab_k, Bk.Term.Lab{j}, Bk.Term.Lab{k}, h) : {Bk.Term.Lab{j} == Bk.Term.Lab{_} : Bk.Term}
-      {==}
-    case Bk.Term.Var{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Ref{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Ann{_, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Let{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Typ{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Min{_, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.All{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Lam{_, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.App{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Sig{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Tup{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Prj{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Enu{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Mat{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Efq{}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Eql{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Rfl{}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
-    case Bk.Term.Rwt{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
+  Vt.term.at.f(13n, Bool, u, v => Wh.is_lab(By.nf(v)), _ => False{},
+    v => fl => {By.nf(v) == Bk.Term.Lab{k} : Bk.Term} -> {Wh.is_lab(By.nf(v)) == fl : Bool} -> {v == Bk.Term.Lab{k} : Bk.Term},
+    +v => h0 => e0 => K.ff({v == Bk.Term.Lab{k} : Bk.Term}, Equal.trans(Bool, False{}, Wh.is_lab(By.nf(v)), True{}, Equal.sym(Bool, Wh.is_lab(By.nf(v)), False{}, e0), Equal.cong(Bk.Term, Bool, Wh.is_lab, By.nf(v), Bk.Term.Lab{k}, h0))),
+    {==},
+    +j => h0 => _ => (%Equal.cong(Bk.Term, List<&2, Word(8n)>, Wt.lab_k, Bk.Term.Lab{j}, Bk.Term.Lab{k}, h0) : {Bk.Term.Lab{j} == Bk.Term.Lab{_} : Bk.Term}; {==}))(h, {==})
 
 type NfDo<-u: Bk.Term, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, -j: List<&2, Word(8n)>, -a: Bk.Term, -un: List<&2, Word(8n)>> is Data:
   NfDo{ru: Bk.Term, cu: Bk.Term, eu: {u == Bk.Term.Tup{q1, Bk.Term.Lab{j}, Bk.Term.Tup{q2, ru, Bk.Term.Tup{q3, cu, Bk.Term.Lab{un}}}} : Bk.Term}, er: {By.nf(ru) == a : Bk.Term}}
@@ -361,71 +295,80 @@ def ask_do.ok(b: Bool, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +li
           %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
 
-def q1_none(q1: Bk.Quan, -a: Cd.Val, -b: Cd.Val,
-  h1: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, a, b})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, a, b})) : Nu.Turn},
-  h2: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, a, b})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, a, b})) : Nu.Turn}) ->
+def ask.none.p(p: Sigma<Nu.Turn, _ => Nu.Turn>) -> Type:
+  match p:
+    case Tuple{l, r}:
+      {l == r : Nu.Turn}
+
+def q1.none(q1: Bk.Quan, +a: Cd.Val, +b: Cd.Val,
+  ha: {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(a), W.Val.all(b)}) == Nu.Turn.none{} : Nu.Turn},
+  hb: {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, a, b}) == Nu.Turn.none{} : Nu.Turn}) ->
   {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, a, b})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, a, b})) : Nu.Turn}:
   match q1:
     case Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q1{}:
-      h1
+      %Equal.sym(Nu.Turn, Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(a), W.Val.all(b)}), Nu.Turn.none{}, ha) : {_ == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, a, b})) : Nu.Turn}
+      %Equal.sym(Nu.Turn, Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, a, b}), Nu.Turn.none{}, hb) : {Nu.Turn.none{} == Turn.whole(_) : Nu.Turn}
+      {==}
     case Bk.Quan.Q2{}:
-      h2
+      ha
 
-def q2_none(q1: Bk.Quan, q2: Bk.Quan, -j: List<&2, Word(8n)>, -rv: Cd.Val, -c: Cd.Val,
-  h11: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, c}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, c}})) : Nu.Turn},
-  h12: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, c}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, c}})) : Nu.Turn},
-  h21: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, c}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, c}})) : Nu.Turn},
-  h22: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, c}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, c}})) : Nu.Turn}) ->
-  {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, c}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, c}})) : Nu.Turn}:
-  match q1 q2:
+def ask.d.no(q2: Bk.Quan, q3: Bk.Quan, +j: List<&2, Word(8n)>, +rv: Cd.Val, +kv: Cd.Val, +d: Cd.Val,
+  h: {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}}) == Nu.Turn.none{} : Nu.Turn}) ->
+  {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}}}) == Nu.Turn.none{} : Nu.Turn}:
+  match q2 q3:
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      h
     case Bk.Quan.Q0{} _:
+      {==}
+    case Bk.Quan.Q2{} _:
       {==}
     case _ Bk.Quan.Q0{}:
       {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      h11
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      h12
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      h21
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      h22
+    case _ Bk.Quan.Q2{}:
+      {==}
 
-def q3_none(q1: Bk.Quan, q2: Bk.Quan, q3: Bk.Quan, -j: List<&2, Word(8n)>, -rv: Cd.Val, -kv: Cd.Val, -d: Cd.Val,
-  h111: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) : Nu.Turn},
-  h112: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) : Nu.Turn},
-  h121: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) : Nu.Turn},
-  h122: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) : Nu.Turn},
-  h211: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) : Nu.Turn},
-  h212: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) : Nu.Turn},
-  h221: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, d}}})) : Nu.Turn},
-  h222: {Nu.Val.ask(W.Val.all(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q2{}, rv, Cd.Val.tup{Bk.Quan.Q2{}, kv, d}}})) : Nu.Turn}) ->
-  {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}}})) : Nu.Turn}:
-  match q1 q2 q3:
-    case Bk.Quan.Q0{} _ _:
+def ask.d.all(q2: Bk.Quan, q3: Bk.Quan, +j: List<&2, Word(8n)>, +rv: Cd.Val, +kv: Cd.Val, +d: Cd.Val,
+  h: {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(kv), W.Val.all(d)}}}) == Nu.Turn.none{} : Nu.Turn}) ->
+  {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, W.Val.all(Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}})}) == Nu.Turn.none{} : Nu.Turn}:
+  match q2 q3:
+    case Bk.Quan.Q0{} _:
       {==}
-    case _ Bk.Quan.Q0{} _:
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
       {==}
-    case _ _ Bk.Quan.Q0{}:
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
       {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      h111
-    case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      h112
-    case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      h121
-    case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      h122
-    case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      h211
-    case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      h212
-    case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      h221
-    case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      h222
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      h
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      h
+
+def ask.c.no(q2: Bk.Quan, +j: List<&2, Word(8n)>, +rv: Cd.Val, +c: Cd.Val,
+  h: {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, c}}) == Nu.Turn.none{} : Nu.Turn}) ->
+  {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, c}}) == Nu.Turn.none{} : Nu.Turn}:
+  match q2:
+    case Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      {==}
+
+def ask.c.all(q2: Bk.Quan, +j: List<&2, Word(8n)>, +rv: Cd.Val, +c: Cd.Val,
+  h: {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), W.Val.all(c)}}) == Nu.Turn.none{} : Nu.Turn}) ->
+  {Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, W.Val.all(Cd.Val.tup{q2, rv, c})}) == Nu.Turn.none{} : Nu.Turn}:
+  match q2:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q2{}:
+      h
 
 def ask_same.c4(d: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool},
   +mn: Wa.Main<es>, +i: List<&2, Word(8n)>, +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan,
@@ -434,25 +377,18 @@ def ask_same.c4(d: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es),
   nt: {Sp.Term.of(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}}}) == By.nf(u2) : Bk.Term}) ->
   {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}}})) ==
    Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, d}}})) : Nu.Turn}:
-  match d:
-    case Cd.Val.lab{+un}:
-      ask_do.ok(Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), es, typed, live, mn, i, q1, q2, q3, j, rv, kv, un, u2, {==}, pu2, nt)
-    case Cd.Val.tup{_, _, _}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.rfl{}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.opq{}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.fun{_, _, _}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.exp{_, _}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.pap{_, _, _}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.nil{}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-    case Cd.Val.con{_, _}:
-      q3_none(q1, q2, q3, j, rv, kv, d, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+  Vc.val.at.f(0n, K.P2(Nu.Turn, Nu.Turn), d,
+    u => Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(kv), W.Val.all(u)}}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, u}}})},
+    _ => Tuple{Nu.Turn.none{}, Nu.Turn.none{}},
+    u => p => {Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(kv), W.Val.all(u)}}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, u}}})} == p : K.P2(Nu.Turn, Nu.Turn)} ->
+      TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))> ->
+      {Sp.Term.of(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, u}}}) == By.nf(u2) : Bk.Term} ->
+      {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, u}}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, u}}})) : Nu.Turn},
+    +u => +ep => _ => _ => q1.none(q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, Cd.Val.tup{q3, kv, u}},
+      ask.d.all(q2, q3, j, rv, kv, u, Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.fst(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(kv), W.Val.all(u)}}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, u}}})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep)),
+      ask.d.no(q2, q3, j, rv, kv, u, Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.snd(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(kv), W.Val.all(u)}}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, Cd.Val.tup{Bk.Quan.Q1{}, kv, u}}})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep))),
+    {==},
+    +un => _ => pu0 => nt0 => ask_do.ok(Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), es, typed, live, mn, i, q1, q2, q3, j, rv, kv, un, u2, {==}, pu0, nt0))({==}, pu2, nt)
 
 def ask_same.c3(c: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool},
   +mn: Wa.Main<es>, +i: List<&2, Word(8n)>, +q1: Bk.Quan, +q2: Bk.Quan, +j: List<&2, Word(8n)>, +rv: Cd.Val, +u2: Bk.Term,
@@ -460,100 +396,65 @@ def ask_same.c3(c: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es),
   nt: {Sp.Term.of(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, c}}) == By.nf(u2) : Bk.Term}) ->
   {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, c}})) ==
    Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, c}})) : Nu.Turn}:
-  match c:
-    case Cd.Val.tup{+q3, +kv, +d}:
-      ask_same.c4(d, es, typed, live, mn, i, q1, q2, q3, j, rv, kv, u2, pu2, nt)
-    case Cd.Val.lab{_}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.rfl{}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.opq{}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.fun{_, _, _}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.exp{_, _}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.pap{_, _, _}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.nil{}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
-    case Cd.Val.con{_, _}:
-      q2_none(q1, q2, j, rv, c, {==}, {==}, {==}, {==})
+  Vc.val.at.f(3n, K.P2(Nu.Turn, Nu.Turn), c,
+    u => Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), W.Val.all(u)}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, u}})},
+    _ => Tuple{Nu.Turn.none{}, Nu.Turn.none{}},
+    u => p => {Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), W.Val.all(u)}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, u}})} == p : K.P2(Nu.Turn, Nu.Turn)} ->
+      TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))> ->
+      {Sp.Term.of(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, u}}) == By.nf(u2) : Bk.Term} ->
+      {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, u}})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, u}})) : Nu.Turn},
+    +u => +ep => _ => _ => q1.none(q1, Cd.Val.lab{j}, Cd.Val.tup{q2, rv, u},
+      ask.c.all(q2, j, rv, u, Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.fst(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), W.Val.all(u)}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, u}})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep)),
+      ask.c.no(q2, j, rv, u, Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.snd(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(rv), W.Val.all(u)}}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, rv, u}})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep))),
+    {==},
+    +q3 => +kv => +d => _ => pu0 => nt0 => ask_same.c4(d, es, typed, live, mn, i, q1, q2, q3, j, rv, kv, u2, pu0, nt0))({==}, pu2, nt)
 
 def ask_same.c2(b: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool},
   +mn: Wa.Main<es>, +i: List<&2, Word(8n)>, +q1: Bk.Quan, +j: List<&2, Word(8n)>, +u2: Bk.Term,
   pu2: TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))>,
   nt: {Sp.Term.of(Cd.Val.tup{q1, Cd.Val.lab{j}, b}) == By.nf(u2) : Bk.Term}) ->
   {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, b})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, b})) : Nu.Turn}:
-  match b:
-    case Cd.Val.tup{+q2, +rv, +c}:
-      ask_same.c3(c, es, typed, live, mn, i, q1, q2, j, rv, u2, pu2, nt)
-    case Cd.Val.lab{_}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.rfl{}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.opq{}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.fun{_, _, _}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.exp{_, _}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.pap{_, _, _}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.nil{}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
-    case Cd.Val.con{_, _}:
-      q1_none(q1, Cd.Val.lab{j}, b, {==}, {==})
+  Vc.val.at.f(3n, K.P2(Nu.Turn, Nu.Turn), b,
+    u => Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, W.Val.all(u)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, u})},
+    _ => Tuple{Nu.Turn.none{}, Nu.Turn.none{}},
+    u => p => {Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, W.Val.all(u)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, u})} == p : K.P2(Nu.Turn, Nu.Turn)} ->
+      TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))> ->
+      {Sp.Term.of(Cd.Val.tup{q1, Cd.Val.lab{j}, u}) == By.nf(u2) : Bk.Term} ->
+      {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, Cd.Val.lab{j}, u})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, Cd.Val.lab{j}, u})) : Nu.Turn},
+    +u => +ep => _ => _ => q1.none(q1, Cd.Val.lab{j}, u,
+      Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.fst(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, W.Val.all(u)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, u})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep),
+      Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.snd(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, W.Val.all(u)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, u})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep)),
+    {==},
+    +q2 => +rv => +c => _ => pu0 => nt0 => ask_same.c3(c, es, typed, live, mn, i, q1, q2, j, rv, u2, pu0, nt0))({==}, pu2, nt)
 
 def ask_same.c1(a: Cd.Val, +b: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool},
   +mn: Wa.Main<es>, +i: List<&2, Word(8n)>, +q1: Bk.Quan, +u2: Bk.Term,
   pu2: TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))>,
   nt: {Sp.Term.of(Cd.Val.tup{q1, a, b}) == By.nf(u2) : Bk.Term}) ->
   {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, a, b})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, a, b})) : Nu.Turn}:
-  match a:
-    case Cd.Val.lab{+j}:
-      ask_same.c2(b, es, typed, live, mn, i, q1, j, u2, pu2, nt)
-    case Cd.Val.tup{_, _, _}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.rfl{}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.opq{}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.fun{_, _, _}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.exp{_, _}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.pap{_, _, _}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.nil{}:
-      q1_none(q1, a, b, {==}, {==})
-    case Cd.Val.con{_, _}:
-      q1_none(q1, a, b, {==}, {==})
+  Vc.val.at.f(0n, K.P2(Nu.Turn, Nu.Turn), a,
+    u => Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(u), W.Val.all(b)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, u, b})},
+    _ => Tuple{Nu.Turn.none{}, Nu.Turn.none{}},
+    u => p => {Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(u), W.Val.all(b)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, u, b})} == p : K.P2(Nu.Turn, Nu.Turn)} ->
+      TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))> ->
+      {Sp.Term.of(Cd.Val.tup{q1, u, b}) == By.nf(u2) : Bk.Term} ->
+      {Nu.Val.ask(W.Val.all(Cd.Val.tup{q1, u, b})) == Turn.whole(Nu.Val.ask(Cd.Val.tup{q1, u, b})) : Nu.Turn},
+    +u => +ep => _ => _ => q1.none(q1, u, b,
+      Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.fst(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(u), W.Val.all(b)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, u, b})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep),
+      Equal.cong(K.P2(Nu.Turn, Nu.Turn), Nu.Turn, K.p2.snd(Nu.Turn, Nu.Turn), Tuple{Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, W.Val.all(u), W.Val.all(b)}), Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, u, b})}, Tuple{Nu.Turn.none{}, Nu.Turn.none{}}, ep)),
+    {==},
+    +j => _ => pu0 => nt0 => ask_same.c2(b, es, typed, live, mn, i, q1, j, u2, pu0, nt0))({==}, pu2, nt)
 
 def ask_same(v: Cd.Val, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool},
   +mn: Wa.Main<es>, +i: List<&2, Word(8n)>, +u2: Bk.Term,
   pu2: TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))>,
   nt: {Sp.Term.of(v) == By.nf(u2) : Bk.Term}) ->
   {Nu.Val.ask(W.Val.all(v)) == Turn.whole(Nu.Val.ask(v)) : Nu.Turn}:
-  match v:
-    case Cd.Val.tup{+q1, +a, +b}:
-      ask_same.c1(a, b, es, typed, live, mn, i, q1, u2, pu2, nt)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.at.f(3n, Sigma<Nu.Turn, _ => Nu.Turn>, v,
+    u => Tuple{Nu.Val.ask(W.Val.all(u)), Turn.whole(Nu.Val.ask(u))}, _ => Tuple{Nu.Turn.none{}, Nu.Turn.none{}},
+    u => p => TD.TypedD<es, Nil{}, u2, Ev.Term.inst(Wt.Main.cod(es, mn), Pg.Program.bytes(i))> -> {Sp.Term.of(u) == By.nf(u2) : Bk.Term} -> ask.none.p(p),
+    _ => _ => _ => {==}, {==},
+    +q1 => +a => +b => pu0 => nt0 => ask_same.c1(a, b, es, typed, live, mn, i, q1, u2, pu0, nt0))(pu2, nt)
 
 # Halts and assembly
 # ------------------

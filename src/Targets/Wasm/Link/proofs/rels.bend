@@ -19,6 +19,7 @@ import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./kinds.bend as Kd
 import ./compare.bend as Cm
+import ./ops_view.bend as Vw
 import ../../../../Shared/proofs/u32.bend as U321
 
 # Low halves
@@ -72,466 +73,51 @@ def word.lt(s: Bool, +c: Nat, +x: Word(c), +j: Nat, +y: Word(j), -b: Bool, +h: {
 # Tests
 # -----
 
-def eq.nat(y: Nt.Wd, +c: Nat, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.nat{c}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.nat{c}, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t_2, +d_2, +a_2, +uw1610}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c2}:
-      (kx, px) = rx
-      (h1, l1) = px
-      (ky, py) = ry
-      (h2, l2) = py
-      %Equal.sym(U32, hx, Re.Hi(n, Nt.Wd.nat{c}), h1) : {Bool.and(U32.is_eq(_, hy), U32.is_eq(lx, ly)) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.nat{c}), l1) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), hy), U32.is_eq(_, ly)) == b : Bool}
-      %Equal.sym(U32, hy, Re.Hi(n, Nt.Wd.nat{c2}), h2) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), _), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), ly)) == b : Bool}
-      %Equal.sym(U32, ly, Re.Lw(n, Nt.Wd.nat{c2}), l2) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), Re.Hi(n, Nt.Wd.nat{c2})), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), _)) == b : Bool}
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), Re.Hi(n, Nt.Wd.nat{c2})), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), Re.Lw(n, Nt.Wd.nat{c2}))), Nat.is_eq(c, c2), b, Equal.cong(Cmp, Bool, q => Cmp.is_eq(q), U32.cmp(U.U(c), U.U(c2)), Nat.cmp(c, c2), U.cmp(c, c2, Cm.nat.fits(c, n, kx), Cm.nat.fits(c2, n, ky))), K.some.inj(Bool, Nat.is_eq(c, c2), b, e))
-    case Nt.Wd.word{+c_2, +x0_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.u32{+x0_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.fun{+f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c_2, +f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.num{+c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a_2, +c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+def run.if.none(ok: Bool) -> {Nt.Test.run.if(ok, None{}) == None{} : Maybe<&2, Bool>}:
+  match ok:
+    case True{}: {==}
+    case False{}: {==}
 
-def eq.word(y: Nt.Wd, +c: Nat, +x0: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.word{c, x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.word{c, x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t_2, +d_2, +a_2, +uw1611}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.word{+c2, +x1}:
-      (kx, px) = rx
-      (h1, l1) = px
-      (ky, py) = ry
-      (h2, l2) = py
-      %Equal.sym(U32, hx, Re.Hi(n, Nt.Wd.word{c, x0}), h1) : {Bool.and(U32.is_eq(_, hy), U32.is_eq(lx, ly)) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.word{c, x0}), l1) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), hy), U32.is_eq(_, ly)) == b : Bool}
-      %Equal.sym(U32, hy, Re.Hi(n, Nt.Wd.word{c2, x1}), h2) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), _), U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), ly)) == b : Bool}
-      %Equal.sym(U32, ly, Re.Lw(n, Nt.Wd.word{c2, x1}), l2) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.word{c, x0}), Re.Hi(n, Nt.Wd.word{c2, x1})), U32.is_eq(Re.Lw(n, Nt.Wd.word{c, x0}), _)) == b : Bool}
-      word.eq(Nat.is_eq(c, c2), c, x0, c2, x1, b, Kd.size(n, c, x0, kx), Kd.size(n, c2, x1, ky), {==}, e)
-    case Nt.Wd.u32{+x0_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.fun{+f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c_2, +f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.num{+c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a_2, +c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+def rel.no(-G: Type, +r: Nt.Rel, +u: Nt.Wd, +y: Nt.Wd, -b: Bool, hno: {Nt.Wd.number(u) == None{} : Maybe<&2, Nt.Number>}, e: {Nt.Test.run(Nt.Test.rel{r}, u, y) == Some{b} : Maybe<&2, Bool>}) -> G:
+  +e1 : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.rel{r}, Nt.Wd.sort(u)), None{}) == Some{b} : Maybe<&2, Bool>} = (%hno : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.rel{r}, Nt.Wd.sort(u)), Nt.Rel.maybe(r, _, Nt.Wd.number(y))) == Some{b} : Maybe<&2, Bool>}; e)
+  K.none.some(Bool, G, b, (%run.if.none(Nt.Test.is_ok(Nt.Test.rel{r}, Nt.Wd.sort(u))) : {_ == Some{b} : Maybe<&2, Bool>}; e1))
 
-def eq.u32(y: Nt.Wd, +x0: Word(32n), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.u32{x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.u32{x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t_2, +d_2, +a_2, +uw1612}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.word{+c_2, +x0_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.u32{+x1}:
-      (kx, px) = rx
-      (h1, l1) = px
-      (ky, py) = ry
-      (h2, l2) = py
-      %Equal.sym(U32, hx, Re.Hi(n, Nt.Wd.u32{x0}), h1) : {Bool.and(U32.is_eq(_, hy), U32.is_eq(lx, ly)) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.u32{x0}), l1) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), hy), U32.is_eq(_, ly)) == b : Bool}
-      %Equal.sym(U32, hy, Re.Hi(n, Nt.Wd.u32{x1}), h2) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), _), U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), ly)) == b : Bool}
-      %Equal.sym(U32, ly, Re.Lw(n, Nt.Wd.u32{x1}), l2) : {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.u32{x0}), Re.Hi(n, Nt.Wd.u32{x1})), U32.is_eq(Re.Lw(n, Nt.Wd.u32{x0}), _)) == b : Bool}
-      K.some.inj(Bool, U32.is_eq(U32{x0}, U32{x1}), b, e)
-    case Nt.Wd.fun{+f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c_2, +f_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.num{+c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a_2, +c_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs_2}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-
-# two numbers of one kind are the same
 def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
-  match x:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1613}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c}:
-      eq.nat(y, c, n, hx, lx, hy, ly, b, m, rx, ry, e)
-    case Nt.Wd.word{+c, +x0}:
-      eq.word(y, c, x0, n, hx, lx, hy, ly, b, m, rx, ry, e)
-    case Nt.Wd.u32{+x0}:
-      eq.u32(y, x0, n, hx, lx, hy, ly, b, m, rx, ry, e)
-    case Nt.Wd.fun{+f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.num{+c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+  Vw.by(x, u => Re.Is(n, u, hx, lx) -> Re.Is(n, y, hy, ly) -> {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, u, y) == Some{b} : Maybe<&2, Bool>} -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool},
+    +c => rx1 => ry1 => e1 => Cm.wd.some(7n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.nat{c}, v), b, v => Re.Is(n, v, hy, ly) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, e1, {==},
+      +c2 => e2 => ry2 => Cm.on.is(n, Nt.Wd.nat{c}, Nt.Wd.nat{c2}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {Bool.and(U32.is_eq(u1, u2), U32.is_eq(v1, v2)) == b : Bool}, rx1, ry2,
+        kx => ky => Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.nat{c}), Re.Hi(n, Nt.Wd.nat{c2})), U32.is_eq(Re.Lw(n, Nt.Wd.nat{c}), Re.Lw(n, Nt.Wd.nat{c2}))), Nat.is_eq(c, c2), b, Equal.cong(Cmp, Bool, q => Cmp.is_eq(q), U32.cmp(U.U(c), U.U(c2)), Nat.cmp(c, c2), U.cmp(c, c2, Cm.nat.fits(c, n, kx), Cm.nat.fits(c2, n, ky))), K.some.inj(Bool, Nat.is_eq(c, c2), b, e2))))(ry1),
+    +x0 => rx1 => ry1 => e1 => Cm.wd.some(9n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.u32{x0}, v), b, v => Re.Is(n, v, hy, ly) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, e1, {==},
+      +x1 => e2 => ry2 => Cm.on.is(n, Nt.Wd.u32{x0}, Nt.Wd.u32{x1}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {Bool.and(U32.is_eq(u1, u2), U32.is_eq(v1, v2)) == b : Bool}, rx1, ry2,
+        _ => _ => K.some.inj(Bool, U32.is_eq(U32{x0}, U32{x1}), b, e2)))(ry1),
+    +c => +x0 => rx1 => ry1 => e1 => Cm.wd.some(8n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.word{c, x0}, v), b, v => Re.Is(n, v, hy, ly) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, e1, {==},
+      +c2 => +x1 => e2 => ry2 => Cm.on.is(n, Nt.Wd.word{c, x0}, Nt.Wd.word{c2, x1}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {Bool.and(U32.is_eq(u1, u2), U32.is_eq(v1, v2)) == b : Bool}, rx1, ry2,
+        kx => ky => word.eq(Nat.is_eq(c, c2), c, x0, c2, x1, b, Kd.size(n, c, x0, kx), Kd.size(n, c2, x1, ky), {==}, e2)))(ry1),
+    +u => hno => _ => _ => e1 => rel.no({Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, Nt.Rel.eq{}, u, y, b, hno, e1))(rx, ry, e)
 
-def lt.nat(y: Nt.Wd, +c: Nat, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.nat{c}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.nat{c}, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t_2, +d_2, +a_2, +uw1614}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c2}:
-      (kx, px) = rx
-      (h1, l1) = px
-      (ky, py) = ry
-      (h2, l2) = py
-      %Equal.sym(U32, hx, Re.Hi(n, Nt.Wd.nat{c}), h1) : {U321.Lt(_, lx, hy, ly) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.nat{c}), l1) : {U321.Lt(Re.Hi(n, Nt.Wd.nat{c}), _, hy, ly) == b : Bool}
-      %Equal.sym(U32, hy, Re.Hi(n, Nt.Wd.nat{c2}), h2) : {U321.Lt(Re.Hi(n, Nt.Wd.nat{c}), Re.Lw(n, Nt.Wd.nat{c}), _, ly) == b : Bool}
-      %Equal.sym(U32, ly, Re.Lw(n, Nt.Wd.nat{c2}), l2) : {U321.Lt(Re.Hi(n, Nt.Wd.nat{c}), Re.Lw(n, Nt.Wd.nat{c}), Re.Hi(n, Nt.Wd.nat{c2}), _) == b : Bool}
-      Equal.trans(Bool, U321.Lt(Re.Hi(n, Nt.Wd.nat{c}), Re.Lw(n, Nt.Wd.nat{c}), Re.Hi(n, Nt.Wd.nat{c2}), Re.Lw(n, Nt.Wd.nat{c2})), Nat.is_lt(c, c2), b, Equal.cong(Cmp, Bool, q => Cmp.is_lt(q), U32.cmp(U.U(c), U.U(c2)), Nat.cmp(c, c2), U.cmp(c, c2, Cm.nat.fits(c, n, kx), Cm.nat.fits(c2, n, ky))), K.some.inj(Bool, Nat.is_lt(c, c2), b, e))
-    case Nt.Wd.word{+c_2, +x0_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.u32{+x0_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.fun{+f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c_2, +f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.num{+c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a_2, +c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-
-def lt.word(y: Nt.Wd, +c: Nat, +x0: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.word{c, x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.word{c, x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t_2, +d_2, +a_2, +uw1615}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.word{+c2, +x1}:
-      (kx, px) = rx
-      (h1, l1) = px
-      (ky, py) = ry
-      (h2, l2) = py
-      %Equal.sym(U32, hx, Re.Hi(n, Nt.Wd.word{c, x0}), h1) : {U321.Lt(_, lx, hy, ly) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.word{c, x0}), l1) : {U321.Lt(Re.Hi(n, Nt.Wd.word{c, x0}), _, hy, ly) == b : Bool}
-      %Equal.sym(U32, hy, Re.Hi(n, Nt.Wd.word{c2, x1}), h2) : {U321.Lt(Re.Hi(n, Nt.Wd.word{c, x0}), Re.Lw(n, Nt.Wd.word{c, x0}), _, ly) == b : Bool}
-      %Equal.sym(U32, ly, Re.Lw(n, Nt.Wd.word{c2, x1}), l2) : {U321.Lt(Re.Hi(n, Nt.Wd.word{c, x0}), Re.Lw(n, Nt.Wd.word{c, x0}), Re.Hi(n, Nt.Wd.word{c2, x1}), _) == b : Bool}
-      word.lt(Nat.is_eq(c, c2), c, x0, c2, x1, b, Kd.size(n, c, x0, kx), Kd.size(n, c2, x1, ky), {==}, e)
-    case Nt.Wd.u32{+x0_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.fun{+f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c_2, +f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.num{+c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a_2, +c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-
-def lt.u32(y: Nt.Wd, +x0: Word(32n), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.u32{x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.u32{x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
-  match y:
-    case Nt.Wd.ptr{+t_2, +d_2, +a_2, +uw1616}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.word{+c_2, +x0_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.u32{+x1}:
-      (kx, px) = rx
-      (h1, l1) = px
-      (ky, py) = ry
-      (h2, l2) = py
-      %Equal.sym(U32, hx, Re.Hi(n, Nt.Wd.u32{x0}), h1) : {U321.Lt(_, lx, hy, ly) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.u32{x0}), l1) : {U321.Lt(Re.Hi(n, Nt.Wd.u32{x0}), _, hy, ly) == b : Bool}
-      %Equal.sym(U32, hy, Re.Hi(n, Nt.Wd.u32{x1}), h2) : {U321.Lt(Re.Hi(n, Nt.Wd.u32{x0}), Re.Lw(n, Nt.Wd.u32{x0}), _, ly) == b : Bool}
-      %Equal.sym(U32, ly, Re.Lw(n, Nt.Wd.u32{x1}), l2) : {U321.Lt(Re.Hi(n, Nt.Wd.u32{x0}), Re.Lw(n, Nt.Wd.u32{x0}), Re.Hi(n, Nt.Wd.u32{x1}), _) == b : Bool}
-      K.some.inj(Bool, U32.is_lt(U32{x0}, U32{x1}), b, e)
-    case Nt.Wd.fun{+f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c_2, +f_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.num{+c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a_2, +c_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs_2}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-
-# of two numbers of one kind, the first one is less
 def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}:
-  match x:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1617}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.nat{+c}:
-      lt.nat(y, c, n, hx, lx, hy, ly, b, m, rx, ry, e)
-    case Nt.Wd.word{+c, +x0}:
-      lt.word(y, c, x0, n, hx, lx, hy, ly, b, m, rx, ry, e)
-    case Nt.Wd.u32{+x0}:
-      lt.u32(y, x0, n, hx, lx, hy, ly, b, m, rx, ry, e)
-    case Nt.Wd.fun{+f}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.num{+c}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {U321.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+  Vw.by(x, u => Re.Is(n, u, hx, lx) -> Re.Is(n, y, hy, ly) -> {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, u, y) == Some{b} : Maybe<&2, Bool>} -> {U321.Lt(hx, lx, hy, ly) == b : Bool},
+    +c => rx1 => ry1 => e1 => Cm.wd.some(7n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.nat{c}, v), b, v => Re.Is(n, v, hy, ly) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}, e1, {==},
+      +c2 => e2 => ry2 => Cm.on.is(n, Nt.Wd.nat{c}, Nt.Wd.nat{c2}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {U321.Lt(u1, v1, u2, v2) == b : Bool}, rx1, ry2,
+        kx => ky => Equal.trans(Bool, U321.Lt(Re.Hi(n, Nt.Wd.nat{c}), Re.Lw(n, Nt.Wd.nat{c}), Re.Hi(n, Nt.Wd.nat{c2}), Re.Lw(n, Nt.Wd.nat{c2})), Nat.is_lt(c, c2), b, Equal.cong(Cmp, Bool, q => Cmp.is_lt(q), U32.cmp(U.U(c), U.U(c2)), Nat.cmp(c, c2), U.cmp(c, c2, Cm.nat.fits(c, n, kx), Cm.nat.fits(c2, n, ky))), K.some.inj(Bool, Nat.is_lt(c, c2), b, e2))))(ry1),
+    +x0 => rx1 => ry1 => e1 => Cm.wd.some(9n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.u32{x0}, v), b, v => Re.Is(n, v, hy, ly) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}, e1, {==},
+      +x1 => e2 => ry2 => Cm.on.is(n, Nt.Wd.u32{x0}, Nt.Wd.u32{x1}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {U321.Lt(u1, v1, u2, v2) == b : Bool}, rx1, ry2,
+        _ => _ => K.some.inj(Bool, U32.is_lt(U32{x0}, U32{x1}), b, e2)))(ry1),
+    +c => +x0 => rx1 => ry1 => e1 => Cm.wd.some(8n, y, v => Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.word{c, x0}, v), b, v => Re.Is(n, v, hy, ly) -> {U321.Lt(hx, lx, hy, ly) == b : Bool}, e1, {==},
+      +c2 => +x1 => e2 => ry2 => Cm.on.is(n, Nt.Wd.word{c, x0}, Nt.Wd.word{c2, x1}, hx, lx, hy, ly, u1 => v1 => u2 => v2 => {U321.Lt(u1, v1, u2, v2) == b : Bool}, rx1, ry2,
+        kx => ky => word.lt(Nat.is_eq(c, c2), c, x0, c2, x1, b, Kd.size(n, c, x0, kx), Kd.size(n, c2, x1, ky), {==}, e2)))(ry1),
+    +u => hno => _ => _ => e1 => rel.no({U321.Lt(hx, lx, hy, ly) == b : Bool}, Nt.Rel.lt{}, u, y, b, hno, e1))(rx, ry, e)
+
+def bit.word(c: Nat, w: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, -y: Nt.Wd, -b: Bool, rx: Re.Is(n, Nt.Wd.word{c, w}, hx, lx), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.bit{}}, Nt.Wd.word{c, w}, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}:
+  match c w:
+    case 0n WNil{}: K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
+    case 1n++p WCon{+b0, +x0}:
+      (_, (_, l1)) = rx
+      %Equal.sym(U32, H.lo(H.W64(hx, lx)), lx, H.lo.of(hx, lx)) : {U321.Bit(_) == b : Bool}
+      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.word{1n+p, WCon{b0, x0}}), l1) : {U321.Bit(_) == b : Bool}
+      K.some.inj(Bool, b0, b, e)
 
 # the first bit of a Word is set
 def bit(x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, -y: Nt.Wd, -b: Bool, rx: Re.Is(n, x, hx, lx), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.bit{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}:
-  match x:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1618}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.ctor{+k}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.odd{+k}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.lab{+k}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.nat{0n}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.nat{1n++c}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.word{0n, WNil{}}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.word{1n++c, WCon{+b0, +x0}}:
-      (kx, px) = rx
-      (_, l1) = px
-      %Equal.sym(U32, H.lo(H.W64(hx, lx)), lx, H.lo.of(hx, lx)) : {U321.Bit(_) == b : Bool}
-      %Equal.sym(U32, lx, Re.Lw(n, Nt.Wd.word{1n+c, WCon{b0, x0}}), l1) : {U321.Bit(_) == b : Bool}
-      K.some.inj(Bool, b0, b, e)
-    case Nt.Wd.u32{+x0}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.fun{+f}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.exp{+f}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.num{+c}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.slot{+a, +c}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.raw{+bs}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Bool, {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
+  Cm.wd.some(8n, x, u => Nt.Test.run(Nt.Test.rel{Nt.Rel.bit{}}, u, y), b, u => Re.Is(n, u, hx, lx) -> {U321.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, e, {==},
+    +c => +w => e1 => rx1 => bit.word(c, w, n, hx, lx, y, b, rx1, e1))(rx)

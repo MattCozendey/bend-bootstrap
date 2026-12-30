@@ -2,7 +2,6 @@ import Base
 import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/live.bend as Lv
-import ../store.bend as S
 import ../live.bend as L
 import ./meaning.bend as Mg
 import ./array.bend as Ar
@@ -23,7 +22,8 @@ type Lived<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data> is Data:
 
 def lived(-c: St.Ctx, +d: Nat, hd: {Nat.is_le(d, 24n) == True{} : Bool}, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data, z: W.Run<c, d, w, m, r, Q>) -> Lived<c, w, m, r, Q>:
   match z:
-    case W.Run{w2, m2, us2, b, e, ok, la, fu, q}: Lived{w2, m2, us2, b, e, ok, la, P.Uses{d, hd, fu}, q}
+    case W.Run{w2, m2, us2, b, e, ok, la, fu, q}:
+      Lived{w2, m2, us2, b, e, ok, la, P.Uses{d, hd, fu}, q}
 
 # v is the body of the def at the index i, whose place is self. us is the array of the uses, with any content
 def live(
@@ -31,4 +31,6 @@ def live(
   pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i)
 ) -> Lived<c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}>:
   match fu:
-    case P.Uses{+d, +hd, fu}: lived(c, d, hd, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}, Lr.live_at(c, d, hd, i, hc, self, ps, w, m, ok, us, fu, v, V, pv, cv))
+    case P.Uses{+d, +hd, fu}:
+      lived(c, d, hd, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool},
+        Lr.live_at(c, d, hd, i, hc, self, ps, w, m, ok, us, fu, v, V, pv, cv))

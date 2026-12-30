@@ -10,6 +10,7 @@ import ../../../Shared/proofs/numop.bend as Q
 import ../../Names/proof.bend as Np
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -203,97 +204,28 @@ def Num.says(+w: Nt.Wd) -> Data:
   Gc.Alt({T1(Nt.Test.num{Nt.Num.u32{}}, w) == Some{False{}} : Maybe<&2, Bool>}, K.P2({T1(Nt.Test.num{Nt.Num.u32{}}, w) == Some{True{}} : Maybe<&2, Bool>}, Hp.Ex(U32, u => {w == Wu(u) : Nt.Wd})))
 
 def num.says(w: Nt.Wd, h: Vs(w)) -> Num.says(w):
-  match w:
-    case Nt.Wd.ptr{+a, +b, +c, +uw1789}:
-      Inl{{==}}
-    case Nt.Wd.ctor{+a}:
-      Inl{{==}}
-    case Nt.Wd.odd{+a}:
-      Inl{{==}}
-    case Nt.Wd.lab{+a}:
-      Inl{{==}}
-    case Nt.Wd.rfl{}:
-      Inl{{==}}
-    case Nt.Wd.opq{}:
-      Inl{{==}}
-    case Nt.Wd.nil{}:
-      Inl{{==}}
-    case Nt.Wd.nat{+a}:
-      Inl{{==}}
-    case Nt.Wd.word{+a, +b}:
-      Inl{{==}}
-    case Nt.Wd.u32{+a}:
-      Inr{({==}, (U32{a}, {==}))}
-    case Nt.Wd.fun{+a}:
-      Inl{{==}}
-    case Nt.Wd.exp{+a}:
-      Inl{{==}}
-    case Nt.Wd.none{}:
-      K.ff(Num.says(Nt.Wd.none{}), bad(Nt.Wd.none{}, {==}, h))
-    case Nt.Wd.hdr{+a, +b}:
-      K.ff(Num.says(Nt.Wd.hdr{a, b}), bad(Nt.Wd.hdr{a, b}, {==}, h))
-    case Nt.Wd.fwd{+a}:
-      K.ff(Num.says(Nt.Wd.fwd{a}), bad(Nt.Wd.fwd{a}, {==}, h))
-    case Nt.Wd.adr{+a}:
-      K.ff(Num.says(Nt.Wd.adr{a}), bad(Nt.Wd.adr{a}, {==}, h))
-    case Nt.Wd.num{+a}:
-      K.ff(Num.says(Nt.Wd.num{a}), bad(Nt.Wd.num{a}, {==}, h))
-    case Nt.Wd.arr{+a, +b, +c, +uw1790}:
-      Inl{{==}}
-    case Nt.Wd.flat{+a, +b}:
-      K.ff(Num.says(Nt.Wd.flat{a, b}), bad(Nt.Wd.flat{a, b}, {==}, h))
-    case Nt.Wd.slot{+a, +b}:
-      K.ff(Num.says(Nt.Wd.slot{a, b}), bad(Nt.Wd.slot{a, b}, {==}, h))
-    case Nt.Wd.raw{+a}:
-      K.ff(Num.says(Nt.Wd.raw{a}), bad(Nt.Wd.raw{a}, {==}, h))
+  Nv.wd.at.f(9n, Maybe<&2, Bool>, w,
+    u => Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), T1(Nt.Test.num{Nt.Num.u32{}}, u), Some{False{}}),
+    _ => Some{False{}},
+    u => r => Vs(u) -> {Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), T1(Nt.Test.num{Nt.Num.u32{}}, u), Some{False{}}) == r : Maybe<&2, Bool>} -> Num.says(u),
+    +u => hv => eq =>
+      +iv = {Equal.cong(Nt.Sort, Bool, s => Sort.is_value(s), Nt.Wd.sort(u), Nt.Sort.value{}, hv) : {Sort.is_value(Nt.Wd.sort(u)) == True{} : Bool}}
+      Inl{(%iv : {Bool.pick(Maybe<&2, Bool>, _, T1(Nt.Test.num{Nt.Num.u32{}}, u), Some{False{}}) == Some{False{}} : Maybe<&2, Bool>}; eq)},
+    {==}, +a => _ => _ => Inr{({==}, (U32{a}, {==}))})(h, {==})
 
 def Exact.says(+b: Bool, +w: Nt.Wd) -> Data:
   Hp.Ex(Bool, q => {T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, w) == Some{q} : Maybe<&2, Bool>})
 
 def exact.says(w: Nt.Wd, +b: Bool, h: Vs(w)) -> Exact.says(b, w):
-  match w:
-    case Nt.Wd.ptr{+a, +e, +c, +uw1791}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.ptr{a, e, c, uw1791}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.ptr{a, e, c, uw1791})), {==})
-    case Nt.Wd.ctor{+a}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.ctor{a}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.ctor{a})), {==})
-    case Nt.Wd.odd{+a}:
-      (False{}, {==})
-    case Nt.Wd.lab{+a}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.lab{a}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.lab{a})), {==})
-    case Nt.Wd.rfl{}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.rfl{}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.rfl{})), {==})
-    case Nt.Wd.opq{}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.opq{}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.opq{})), {==})
-    case Nt.Wd.nil{}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.nil{}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.nil{})), {==})
-    case Nt.Wd.nat{+a}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.nat{a}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.nat{a})), {==})
-    case Nt.Wd.word{+a, +c}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.word{a, c}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.word{a, c})), {==})
-    case Nt.Wd.u32{+a}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.u32{a}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.u32{a})), {==})
-    case Nt.Wd.fun{+a}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.fun{a}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.fun{a})), {==})
-    case Nt.Wd.exp{+a}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.exp{a}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.exp{a})), {==})
-    case Nt.Wd.none{}:
-      K.ff(Exact.says(b, Nt.Wd.none{}), bad(Nt.Wd.none{}, {==}, h))
-    case Nt.Wd.hdr{+a, +e}:
-      K.ff(Exact.says(b, Nt.Wd.hdr{a, e}), bad(Nt.Wd.hdr{a, e}, {==}, h))
-    case Nt.Wd.fwd{+a}:
-      K.ff(Exact.says(b, Nt.Wd.fwd{a}), bad(Nt.Wd.fwd{a}, {==}, h))
-    case Nt.Wd.adr{+a}:
-      K.ff(Exact.says(b, Nt.Wd.adr{a}), bad(Nt.Wd.adr{a}, {==}, h))
-    case Nt.Wd.num{+a}:
-      K.ff(Exact.says(b, Nt.Wd.num{a}), bad(Nt.Wd.num{a}, {==}, h))
-    case Nt.Wd.arr{+a, +e, +c, +uw1792}:
-      (Nt.Label.is(Nt.Wd.label(Nt.Wd.arr{a, e, c, uw1792}), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(Nt.Wd.arr{a, e, c, uw1792})), {==})
-    case Nt.Wd.flat{+a, +e}:
-      K.ff(Exact.says(b, Nt.Wd.flat{a, e}), bad(Nt.Wd.flat{a, e}, {==}, h))
-    case Nt.Wd.slot{+a, +e}:
-      K.ff(Exact.says(b, Nt.Wd.slot{a, e}), bad(Nt.Wd.slot{a, e}, {==}, h))
-    case Nt.Wd.raw{+a}:
-      K.ff(Exact.says(b, Nt.Wd.raw{a}), bad(Nt.Wd.raw{a}, {==}, h))
+  Nv.wd.at.f(2n, Maybe<&2, Bool>, w,
+    u => Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, u), Some{False{}}),
+    u => Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), Some{Nt.Label.is(Nt.Wd.label(u), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(u))}, Some{False{}}),
+    u => r => Vs(u) -> {Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, u), Some{False{}}) == r : Maybe<&2, Bool>} -> Exact.says(b, u),
+    +u => hv => eq =>
+      +iv = {Equal.cong(Nt.Sort, Bool, s => Sort.is_value(s), Nt.Wd.sort(u), Nt.Sort.value{}, hv) : {Sort.is_value(Nt.Wd.sort(u)) == True{} : Bool}}
+      (Nt.Label.is(Nt.Wd.label(u), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(u)),
+       (%iv : {Bool.pick(Maybe<&2, Bool>, _, T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, u), Some{False{}}) == Bool.pick(Maybe<&2, Bool>, _, Some{Nt.Label.is(Nt.Wd.label(u), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(u))}, Some{False{}}) : Maybe<&2, Bool>}; eq)),
+    {==}, _ => _ => _ => (False{}, {==}))(h, {==})
 
 # the numbers of an array of c elements, and what the test says of the word of the Bool
 def Fits(+c: U32, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd) -> Data:
@@ -472,49 +404,12 @@ def tree.shape(z: Gc.Tree, h: Ss.Here, +w: Nt.Wd, +holds: Ss.Here.holds(h, z, w)
       K.ff(Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Rw.Is.ptr(w)), whole)
 
 def test.arr(w: Nt.Wd, h: {Nt.Wd.is_data(w) == True{} : Bool}) -> {T1(Nt.Test.arr{}, w) == Some{Gc.Wd.is_arr(w)} : Maybe<&2, Bool>}:
-  match w:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.none{}) == Some{Gc.Wd.is_arr(Nt.Wd.none{})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.hdr{+a, +b}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.hdr{a, b}) == Some{Gc.Wd.is_arr(Nt.Wd.hdr{a, b})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.fwd{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.fwd{a}) == Some{Gc.Wd.is_arr(Nt.Wd.fwd{a})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.adr{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.adr{a}) == Some{Gc.Wd.is_arr(Nt.Wd.adr{a})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.num{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.num{a}) == Some{Gc.Wd.is_arr(Nt.Wd.num{a})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
-    case Nt.Wd.flat{+a, +b}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.flat{a, b}) == Some{Gc.Wd.is_arr(Nt.Wd.flat{a, b})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.slot{+a, +b}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.slot{a, b}) == Some{Gc.Wd.is_arr(Nt.Wd.slot{a, b})} : Maybe<&2, Bool>}, h)
-    case Nt.Wd.raw{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.raw{a}) == Some{Gc.Wd.is_arr(Nt.Wd.raw{a})} : Maybe<&2, Bool>}, h)
+  Nv.wd.at.f(0n, Maybe<&2, Bool>, w,
+    u => Bool.pick(Maybe<&2, Bool>, Nt.Wd.is_data(u), T1(Nt.Test.arr{}, u), Some{False{}}),
+    u => Bool.pick(Maybe<&2, Bool>, Nt.Wd.is_data(u), Some{Gc.Wd.is_arr(u)}, Some{False{}}),
+    u => r => {Nt.Wd.is_data(u) == True{} : Bool} -> {Bool.pick(Maybe<&2, Bool>, Nt.Wd.is_data(u), T1(Nt.Test.arr{}, u), Some{False{}}) == r : Maybe<&2, Bool>} -> {T1(Nt.Test.arr{}, u) == Some{Gc.Wd.is_arr(u)} : Maybe<&2, Bool>},
+    +u => hd => eq => (%hd : {Bool.pick(Maybe<&2, Bool>, _, T1(Nt.Test.arr{}, u), Some{False{}}) == Bool.pick(Maybe<&2, Bool>, _, Some{Gc.Wd.is_arr(u)}, Some{False{}}) : Maybe<&2, Bool>}; eq),
+    {==}, _ => _ => _ => _ => _ => _ => {==})(h, {==})
 
 def run.inj(ok: Bool, +a: Bool, +b: Bool, e: {Nt.Test.run.if(ok, Some{a}) == Some{b} : Maybe<&2, Bool>}) -> {a == b : Bool}:
   match ok:
@@ -603,49 +498,12 @@ def flag(+v: Fl.Val, +a: Sv.Ad, +b: Bool, +good: Ss.T(Re.Val.is_good(v, Re.Place
 
 # the word of a value
 def whole.vs(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> Vs(w):
-  match w:
-    case Nt.Wd.ptr{+a, +b, +c, +uw1793}:
-      {==}
-    case Nt.Wd.ctor{+a}:
-      {==}
-    case Nt.Wd.odd{+a}:
-      {==}
-    case Nt.Wd.lab{+a}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{+a}:
-      {==}
-    case Nt.Wd.word{+a, +b}:
-      {==}
-    case Nt.Wd.u32{+a}:
-      {==}
-    case Nt.Wd.fun{+a}:
-      {==}
-    case Nt.Wd.exp{+a}:
-      {==}
-    case Nt.Wd.none{}:
-      K.ff(Vs(Nt.Wd.none{}), whole)
-    case Nt.Wd.hdr{+a, +b}:
-      K.ff(Vs(Nt.Wd.hdr{a, b}), whole)
-    case Nt.Wd.fwd{+a}:
-      K.ff(Vs(Nt.Wd.fwd{a}), whole)
-    case Nt.Wd.adr{+a}:
-      K.ff(Vs(Nt.Wd.adr{a}), whole)
-    case Nt.Wd.num{+a}:
-      K.ff(Vs(Nt.Wd.num{a}), whole)
-    case Nt.Wd.arr{+a, +b, +c, +uw1794}:
-      K.ff(Vs(Nt.Wd.arr{a, b, c, uw1794}), whole)
-    case Nt.Wd.flat{+a, +b}:
-      K.ff(Vs(Nt.Wd.flat{a, b}), whole)
-    case Nt.Wd.slot{+a, +b}:
-      K.ff(Vs(Nt.Wd.slot{a, b}), whole)
-    case Nt.Wd.raw{+a}:
-      K.ff(Vs(Nt.Wd.raw{a}), whole)
+  Nv.wd.at.f(21n, Nt.Sort, w,
+    u => Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}),
+    _ => Nt.Sort.value{},
+    u => r => Ss.T(Nd.Wd.is_whole(u)) -> {Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}) == r : Nt.Sort} -> Vs(u),
+    +u => hw => eq => (%hw : {Bool.pick(Nt.Sort, _, Nt.Wd.sort(u), Nt.Sort.value{}) == Nt.Sort.value{} : Nt.Sort}; eq),
+    {==}, Unit{})(whole, {==})
 
 def kind.vs(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat, +u: Bool) -> Vs(Sv.Ad.word(t, Sv.Ad{a, s, j, f, u}, Nt.Wd.ptr{c, d, a, u})):
   match t f:

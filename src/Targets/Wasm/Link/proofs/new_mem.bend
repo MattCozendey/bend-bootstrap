@@ -81,7 +81,7 @@ def Fit(+n: Nu.Nums, es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els()) -> Data:
       {False{} == True{} : Bool}
 
 # the bytes mem with the words xs from the address a + i on
-def Store(xs: Pc.Els(), +a: Nat, +i: Nat, mem: Mm.Wasm.Bytes) -> Mm.Wasm.Bytes:
+def Store(xs: Pc.Els(), +a: Nat, +i: Nat, mem: Mm.Wasm.Bytes()) -> Mm.Wasm.Bytes():
   match xs:
     case Con{Fg.El.w{hi, lo}, rest}:
       A.Mem.set(Nat.add(a, i), Store(rest, a, 1n+i, mem), H.W64(hi, lo))
@@ -95,13 +95,13 @@ def bound.next(+k: Nat, +i: Nat, +a: Nat, +b: Nat, h: {Nat.is_le(1n+Nat.add(k, N
 def bound.has(+k: Nat, +i: Nat, +a: Nat, +pages: Nat, h: {Nat.is_le(1n+Nat.add(k, Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}) -> A.Has(pages, Nat.add(i, a)):
   K.lt.le.lt(Nat.add(i, a), 1n+Nat.add(k, Nat.add(i, a)), A.Pages.words(pages), K.le.lt(Nat.add(i, a), 1n+Nat.add(k, Nat.add(i, a)), Co.add.r(k, Nat.add(i, a))), h)
 
-def put.one(+w: Nt.Wd, +hi: U32, +lo: U32, +a: Nat, +i: Nat, +pages: Nat, +m: Sa.Wds(), +mem: Mm.Wasm.Bytes, -n: Nu.Nums, +few: A.Few(pages), +has: A.Has(pages, Nat.add(i, a)), ri: Re.Is(n, w, hi, lo), r: K.P2(Sa.InMem(m, 0n, pages), Sa.Mems(m, 0n, mem, n))) ->
+def put.one(+w: Nt.Wd, +hi: U32, +lo: U32, +a: Nat, +i: Nat, +pages: Nat, +m: Sa.Wds(), +mem: Mm.Wasm.Bytes(), -n: Nu.Nums, +few: A.Few(pages), +has: A.Has(pages, Nat.add(i, a)), ri: Re.Is(n, w, hi, lo), r: K.P2(Sa.InMem(m, 0n, pages), Sa.Mems(m, 0n, mem, n))) ->
   K.P2(Sa.InMem(Nt.Wds.set(m, Nat.add(i, a), w), 0n, pages), Sa.Mems(Nt.Wds.set(m, Nat.add(i, a), w), 0n, A.Mem.set(Nat.add(a, i), mem, H.W64(hi, lo)), n)):
   (+q, r2) = r
   (Wr.set.in(m, Nat.add(i, a), w, pages, q, has), Iw.mems.store(m, a, i, pages, mem, w, hi, lo, n, few, (%K.add.comm(i, a) : A.Has(pages, _); has : A.Has(pages, Nat.add(a, i))), q, r2, ri))
 
 # the state of Native after the words are written
-def put.mems(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +pages: Nat, +m: Sa.Wds(), +mem: Mm.Wasm.Bytes, -n: Nu.Nums, +few: A.Few(pages), h: Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool},
+def put.mems(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +pages: Nat, +m: Sa.Wds(), +mem: Mm.Wasm.Bytes(), -n: Nu.Nums, +few: A.Few(pages), h: Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool},
   q: Sa.InMem(m, 0n, pages), r: Sa.Mems(m, 0n, mem, n)) -> K.P2(Sa.InMem(Put(us, a, i, m), 0n, pages), Sa.Mems(Put(us, a, i, m), 0n, Store(xs, a, i, mem), n)):
   match es us xs:
     case Nil{} Nil{} Nil{}:

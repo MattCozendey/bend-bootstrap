@@ -37,7 +37,7 @@ def in.at(+k: Nat, +j: Nat, +p: Nat, h: In(1n+k, j, p), +i: Nat, l: {Nat.is_lt(i
 def At(ws: Sa.Wds(), i: Nat) -> Nt.Wd:
   Maybe.default(&2, Nt.Wd, Nt.Wds.get(ws, i), Nt.Flat.word())
 
-def get(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +mem: Mm.Wasm.Bytes, -n: Nu.Nums, h: Sa.Cells(k, j, ws, mem, n), l: {Nat.is_lt(i, k) == True{} : Bool}) -> Re.Is(n, At(ws, i), H.hi(A.Mem.word(Nat.add(i, j), mem)), H.lo(A.Mem.word(Nat.add(i, j), mem))):
+def get(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +mem: Mm.Wasm.Bytes(), -n: Nu.Nums, h: Sa.Cells(k, j, ws, mem, n), l: {Nat.is_lt(i, k) == True{} : Bool}) -> Re.Is(n, At(ws, i), H.hi(A.Mem.word(Nat.add(i, j), mem)), H.lo(A.Mem.word(Nat.add(i, j), mem))):
   match k ws i:
     case 0n +ws0 +i0:
       K.lt.zero(Re.Is(n, At(ws0, i0), H.hi(A.Mem.word(Nat.add(i0, j), mem)), H.lo(A.Mem.word(Nat.add(i0, j), mem))), i0, l)
@@ -57,7 +57,7 @@ def get(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +mem: Mm.Wasm.Bytes, -n: Nu.Nums,
       get(k2, rest, p, 1n+j, mem, n, b, l)
 
 # words after the word i
-def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +hi: A.Has(p, i), +l: {Nat.is_lt(i, j) == True{} : Bool}, +q: In(k, j, p), h: Sa.Cells(k, j, ws, mem, n)) -> Sa.Cells(k, j, ws, A.Mem.set(i, mem, v), n):
+def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +hi: A.Has(p, i), +l: {Nat.is_lt(i, j) == True{} : Bool}, +q: In(k, j, p), h: Sa.Cells(k, j, ws, mem, n)) -> Sa.Cells(k, j, ws, A.Mem.set(i, mem, v), n):
   match k ws:
     case 0n _:
       Unit{}
@@ -71,7 +71,7 @@ def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, 
         after(k2, rest, 1n+j, i, p, mem, v, n, few, hi, K.lt.succ(i, j, l), in.rest(k2, j, p, q), b))
 
 # the word i of ws changes, and it is there after that
-def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w: Nt.Wd, +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +q: In(k, j, p), +l: {Nat.is_lt(i, k) == True{} : Bool}, h: Sa.Cells(k, j, ws, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
+def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.Wd, +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +q: In(k, j, p), +l: {Nat.is_lt(i, k) == True{} : Bool}, h: Sa.Cells(k, j, ws, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
   Sa.Cells(k, j, Nt.Flat.sets(ws, i, w), A.Mem.set(Nat.add(i, j), mem, v), n):
   match k ws i:
     case 0n +ws0 +i0:
@@ -99,7 +99,7 @@ def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w:
 # ----------------------------------------
 
 # no word of the first memory says what it is
-def ghost(m: Sa.Wds(), +mem: Mm.Wasm.Bytes, -n: Nu.Nums, +ws: Sa.Wds(), +q: Nat, h: Sa.Mems(m, 0n, mem, n)) -> Sa.Mems(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), 0n, mem, n):
+def ghost(m: Sa.Wds(), +mem: Mm.Wasm.Bytes(), -n: Nu.Nums, +ws: Sa.Wds(), +q: Nat, h: Sa.Mems(m, 0n, mem, n)) -> Sa.Mems(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), 0n, mem, n):
   match m:
     case Nil{}:
       (Sa.raw.any(n, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), (Unit{}, Unit{}))

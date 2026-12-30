@@ -19,10 +19,10 @@ import ./mem.bend as M
 def addr(b0: Bool, b1: Bool, b2: Bool, j: Word(29n)) -> Word(32n):
   WCon{b0, WCon{b1, WCon{b2, j}}}
 
-def Mem.at(+j: Word(29n), +m: Mm.Wasm.Bytes) -> Word(64n):
+def Mem.at(+j: Word(29n), +m: Mm.Wasm.Bytes()) -> Word(64n):
   M.Tree.read(8n, addr(False{}, False{}, False{}, j), m)
 
-def Mem.put(+j: Word(29n), m: Mm.Wasm.Bytes, +v: Word(64n)) -> Mm.Wasm.Bytes:
+def Mem.put(+j: Word(29n), m: Mm.Wasm.Bytes(), +v: Word(64n)) -> Mm.Wasm.Bytes():
   M.Tree.write(8n, addr(False{}, False{}, False{}, j), m, v)
 
 # 8 bytes, the first lowest
@@ -85,7 +85,7 @@ def nth.put(k: Nat, n: Nat, +w: Word(Mm.Wasm.Bytes.bits(n)), b: Word(8n)) -> Wor
 # After a store of a word
 # -----------------------
 
-def at.put(+j: Word(29n), +m: Mm.Wasm.Bytes, +v: Word(64n)) -> {Mem.at(j, Mem.put(j, m, v)) == v : Word(64n)}:
+def at.put(+j: Word(29n), +m: Mm.Wasm.Bytes(), +v: Word(64n)) -> {Mem.at(j, Mem.put(j, m, v)) == v : Word(64n)}:
   Equal.trans(Word(64n), Mem.at(j, Mem.put(j, m, v)), rebuild(8n, v), v,
     join.eq(M.Tree.get(29n, j, M.Tree.set(29n, j, M.lo(M.lo(M.lo(m))), Sd.Word.low(8n, 56n, v))), Sd.Word.low(8n, 56n, v),
       M.Tree.get(29n, j, M.Tree.set(29n, j, M.lo(M.lo(M.hi(m))), Sd.Word.low(8n, 48n, Sd.Word.high(8n, 56n, v)))), Sd.Word.low(8n, 48n, Sd.Word.high(8n, 56n, v)),
@@ -105,7 +105,7 @@ def at.put(+j: Word(29n), +m: Mm.Wasm.Bytes, +v: Word(64n)) -> {Mem.at(j, Mem.pu
       M.get.set(29n, j, M.hi(M.hi(M.hi(m))), Sd.Word.low(8n, 0n, Sd.Word.high(8n, 8n, Sd.Word.high(8n, 16n, Sd.Word.high(8n, 24n, Sd.Word.high(8n, 32n, Sd.Word.high(8n, 40n, Sd.Word.high(8n, 48n, Sd.Word.high(8n, 56n, v)))))))))),
     rebuilt(8n, v))
 
-def at.other(+i: Word(29n), +j: Word(29n), +m: Mm.Wasm.Bytes, +v: Word(64n), +h: M.Other(29n, j, i)) -> {Mem.at(i, Mem.put(j, m, v)) == Mem.at(i, m) : Word(64n)}:
+def at.other(+i: Word(29n), +j: Word(29n), +m: Mm.Wasm.Bytes(), +v: Word(64n), +h: M.Other(29n, j, i)) -> {Mem.at(i, Mem.put(j, m, v)) == Mem.at(i, m) : Word(64n)}:
   join.eq(M.Tree.get(29n, i, M.Tree.set(29n, j, M.lo(M.lo(M.lo(m))), Sd.Word.low(8n, 56n, v))), M.Tree.get(29n, i, M.lo(M.lo(M.lo(m)))),
     M.Tree.get(29n, i, M.Tree.set(29n, j, M.lo(M.lo(M.hi(m))), Sd.Word.low(8n, 48n, Sd.Word.high(8n, 56n, v)))), M.Tree.get(29n, i, M.lo(M.lo(M.hi(m)))),
     M.Tree.get(29n, i, M.Tree.set(29n, j, M.lo(M.hi(M.lo(m))), Sd.Word.low(8n, 40n, Sd.Word.high(8n, 48n, Sd.Word.high(8n, 56n, v))))), M.Tree.get(29n, i, M.lo(M.hi(M.lo(m)))),
@@ -138,7 +138,7 @@ def past(k: Nat, w: Word(32n)) -> Word(32n):
     case 1n+j:
       past(j, Word.inc(32n, w))
 
-def nth.read(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, h: {Nat.is_lt(k, n) == True{} : Bool}) -> {nth(k, n, M.Tree.read(n, w, m)) == M.Tree.get(32n, past(k, w), m) : Word(8n)}:
+def nth.read(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes(), h: {Nat.is_lt(k, n) == True{} : Bool}) -> {nth(k, n, M.Tree.read(n, w, m)) == M.Tree.get(32n, past(k, w), m) : Word(8n)}:
   match k n:
     case 0n 0n:
       K.ff({nth(0n, 0n, M.Tree.read(0n, w, m)) == M.Tree.get(32n, w, m) : Word(8n)}, h)
@@ -152,7 +152,7 @@ def nth.read(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, h: {Nat.is_lt(k, 
       nth.read(j, p, Word.inc(32n, w), m, h)
 
 # the byte at an address is a byte of its word
-def get.nth(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes) -> {nth(place(b0, b1, b2), 8n, Mem.at(j, m)) == M.Tree.get(32n, addr(b0, b1, b2, j), m) : Word(8n)}:
+def get.nth(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes()) -> {nth(place(b0, b1, b2), 8n, Mem.at(j, m)) == M.Tree.get(32n, addr(b0, b1, b2, j), m) : Word(8n)}:
   match b0 b1 b2:
     case False{} False{} False{}:
       nth.read(0n, 8n, addr(False{}, False{}, False{}, j), m, {==})
@@ -172,7 +172,7 @@ def get.nth(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes) -> {
       nth.read(7n, 8n, addr(False{}, False{}, False{}, j), m, {==})
 
 # the n bytes from w on, with b in the place k
-def with(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, b: Word(8n)) -> Word(Mm.Wasm.Bytes.bits(n)):
+def with(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes(), b: Word(8n)) -> Word(Mm.Wasm.Bytes.bits(n)):
   match k n:
     case _ 0n:
       WNil{}
@@ -181,7 +181,7 @@ def with(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, b: Word(8n)) -> Word(
     case 1n+j 1n++p:
       Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), M.Tree.get(32n, w, m), with(j, p, Word.inc(32n, w), m, b))
 
-def with.eq(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {with(k, n, w, m, b) == nth.put(k, n, M.Tree.read(n, w, m), b) : Word(Mm.Wasm.Bytes.bits(n))}:
+def with.eq(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {with(k, n, w, m, b) == nth.put(k, n, M.Tree.read(n, w, m), b) : Word(Mm.Wasm.Bytes.bits(n))}:
   match k n:
     case 0n 0n:
       {==}
@@ -201,11 +201,11 @@ def with.eq(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {
       Equal.cong(Word(Mm.Wasm.Bytes.bits(p)), Word(Mm.Wasm.Bytes.bits(1n+p)), x => Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), g, x), with(j, p, Word.inc(32n, w), m, b), nth.put(j, p, r, b), with.eq(j, p, Word.inc(32n, w), m, b))
 
 # m with the byte b at an address
-def Mem.byte(b0: Bool, b1: Bool, b2: Bool, j: Word(29n), +m: Mm.Wasm.Bytes, b: Word(8n)) -> Mm.Wasm.Bytes:
+def Mem.byte(b0: Bool, b1: Bool, b2: Bool, j: Word(29n), +m: Mm.Wasm.Bytes(), b: Word(8n)) -> Mm.Wasm.Bytes():
   M.Tree.set(32n, addr(b0, b1, b2, j), m, b)
 
 # after a store of a byte: its word, and any other
-def at.byte(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Mem.at(j, Mem.byte(b0, b1, b2, j, m, b)) == nth.put(place(b0, b1, b2), 8n, Mem.at(j, m), b) : Word(64n)}:
+def at.byte(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {Mem.at(j, Mem.byte(b0, b1, b2, j, m, b)) == nth.put(place(b0, b1, b2), 8n, Mem.at(j, m), b) : Word(64n)}:
   match b0 b1 b2:
     case False{} False{} False{}:
       Equal.trans(Word(64n), Mem.at(j, Mem.byte(False{}, False{}, False{}, j, m, b)), with(0n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(0n, 8n, Mem.at(j, m), b),
@@ -248,7 +248,7 @@ def at.byte(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes, +b: 
           {==}, {==}, {==}, {==}, {==}, {==}, {==}, M.get.set(29n, j, M.hi(M.hi(M.hi(m))), b)),
         with.eq(7n, 8n, addr(False{}, False{}, False{}, j), m, b))
 
-def at.byte.other(b0: Bool, b1: Bool, b2: Bool, +i: Word(29n), +j: Word(29n), +m: Mm.Wasm.Bytes, +b: Word(8n), +h: M.Other(29n, j, i)) -> {Mem.at(i, Mem.byte(b0, b1, b2, j, m, b)) == Mem.at(i, m) : Word(64n)}:
+def at.byte.other(b0: Bool, b1: Bool, b2: Bool, +i: Word(29n), +j: Word(29n), +m: Mm.Wasm.Bytes(), +b: Word(8n), +h: M.Other(29n, j, i)) -> {Mem.at(i, Mem.byte(b0, b1, b2, j, m, b)) == Mem.at(i, m) : Word(64n)}:
   match b0 b1 b2:
     case False{} False{} False{}:
       join.eq(M.Tree.get(29n, i, M.Tree.set(29n, j, M.lo(M.lo(M.lo(m))), b)), M.Tree.get(29n, i, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, i, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, i, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, i, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, i, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, i, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, i, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, i, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, i, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, i, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, i, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, i, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, i, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, i, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, i, M.hi(M.hi(M.hi(m)))),

@@ -8,8 +8,10 @@ import ../../../Shared/leaf.bend as Lf
 
 def is_true(b: Bool) -> Type:
   match b:
-    case True{}: Unit
-    case False{}: Empty
+    case True{}:
+      Unit
+    case False{}:
+      Empty
 
 def no(-G: Type, e: {False{} == True{} : Bool}) -> G:
   Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_true(_); Unit{} : Empty))
@@ -19,13 +21,16 @@ def no(-G: Type, e: {False{} == True{} : Bool}) -> G:
 
 def arr(-T: Data, a: Lf.Leaf<T>) -> Array<T>:
   match a:
-    case Lf.Leaf.one{x}: ALeaf{x}
-    case Lf.Leaf.two{xs, ys}: ANode{arr(T, xs), arr(T, ys)}
+    case Lf.Leaf.one{x}:
+      ALeaf{x}
+    case Lf.Leaf.two{xs, ys}:
+      ANode{arr(T, xs), arr(T, ys)}
 
 # the element on the way down of the index i in a, a part of n elements. z: the way goes to the first half
 def Look(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, z: Bool) -> T:
   match a z:
-    case Lf.Leaf.one{x} _: x
+    case Lf.Leaf.one{x} _:
+      x
     case Lf.Leaf.two{xs, _} True{}:
       +h = U32.shr(n)
       Look(T, xs, h, i, U32.is_lt(i, U32.shr(h)))
@@ -37,7 +42,8 @@ def Look(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, z: Bool) -> T:
 # a get gives the array back, and the element
 def get_go(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, z: Bool) -> {Array.get.go(T, arr(T, a), n, i, z) == (arr(T, a), Look(T, a, n, i, z)) : Array<T> & T}:
   match a z:
-    case Lf.Leaf.one{_} _: {==}
+    case Lf.Leaf.one{_} _:
+      {==}
     case Lf.Leaf.two{+xs, +ys} True{}:
       +h = U32.shr(n)
       +z2 = U32.is_lt(i, U32.shr(h))
@@ -53,7 +59,8 @@ def get_go(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, z: Bool) -> {Array.get.go(
 # a with v on the way down of i
 def Put(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, v: T, z: Bool) -> Lf.Leaf<T>:
   match a z:
-    case Lf.Leaf.one{_} _: Lf.Leaf.one{v}
+    case Lf.Leaf.one{_} _:
+      Lf.Leaf.one{v}
     case Lf.Leaf.two{xs, ys} True{}:
       +h = U32.shr(n)
       Lf.Leaf.two{Put(T, xs, h, i, v, U32.is_lt(i, U32.shr(h))), ys}
@@ -65,7 +72,8 @@ def Put(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, v: T, z: Bool) -> Lf.Leaf<T>:
 # a set makes that array
 def swap_go(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +v: T, z: Bool) -> {Array.swap.go(T, arr(T, a), n, i, v, z) == (arr(T, Put(T, a, n, i, v, z)), Look(T, a, n, i, z)) : Array<T> & T}:
   match a z:
-    case Lf.Leaf.one{_} _: {==}
+    case Lf.Leaf.one{_} _:
+      {==}
     case Lf.Leaf.two{+xs, +ys} True{}:
       +h = U32.shr(n)
       +z2 = U32.is_lt(i, U32.shr(h))
@@ -81,7 +89,8 @@ def swap_go(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +v: T, z: Bool) -> {Array
 # the element that was put is there
 def look_put_same(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, -v: T, z: Bool) -> {Look(T, Put(T, a, n, i, v, z), n, i, z) == v : T}:
   match a z:
-    case Lf.Leaf.one{_} _: {==}
+    case Lf.Leaf.one{_} _:
+      {==}
     case Lf.Leaf.two{xs, _} True{}:
       +h = U32.shr(n)
       look_put_same(T, xs, h, i, v, U32.is_lt(i, U32.shr(h)))
@@ -93,7 +102,8 @@ def look_put_same(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, -v: T, z: Bool) -> 
 # the ways of i and j part in a
 def Apart(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, +j: U32, y: Bool, z: Bool) -> Bool:
   match a y z:
-    case Lf.Leaf.one{_} _ _: False{}
+    case Lf.Leaf.one{_} _ _:
+      False{}
     case Lf.Leaf.two{xs, _} True{} True{}:
       +h = U32.shr(n)
       +q = U32.shr(h)
@@ -104,12 +114,14 @@ def Apart(-T: Data, a: Lf.Leaf<T>, n: U32, +i: U32, +j: U32, y: Bool, z: Bool) -
       +i2 = U32.sub(i, h)
       +j2 = U32.sub(j, h)
       Apart(T, ys, h, i2, j2, U32.is_lt(i2, q), U32.is_lt(j2, q))
-    case Lf.Leaf.two{_, _} _ _: True{}
+    case Lf.Leaf.two{_, _} _ _:
+      True{}
 
 # each other element stays
 def look_put_other(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bool, z: Bool, e: {Apart(T, a, n, i, j, y, z) == True{} : Bool}) -> {Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}:
   match a y z:
-    case Lf.Leaf.one{x} _ _: no({Look(T, Put(T, Lf.Leaf.one{x}, n, i, v, y), n, j, z) == Look(T, Lf.Leaf.one{x}, n, j, z) : T}, e)
+    case Lf.Leaf.one{x} _ _:
+      no({Look(T, Put(T, Lf.Leaf.one{x}, n, i, v, y), n, j, z) == Look(T, Lf.Leaf.one{x}, n, j, z) : T}, e)
     case Lf.Leaf.two{xs, _} True{} True{}:
       +h = U32.shr(n)
       +q = U32.shr(h)
@@ -120,8 +132,10 @@ def look_put_other(-T: Data, a: Lf.Leaf<T>, +n: U32, +i: U32, +j: U32, -v: T, y:
       +i2 = U32.sub(i, h)
       +j2 = U32.sub(j, h)
       look_put_other(T, ys, h, i2, j2, v, U32.is_lt(i2, q), U32.is_lt(j2, q), e)
-    case Lf.Leaf.two{_, _} True{} False{}: {==}
-    case Lf.Leaf.two{_, _} False{} True{}: {==}
+    case Lf.Leaf.two{_, _} True{} False{}:
+      {==}
+    case Lf.Leaf.two{_, _} False{} True{}:
+      {==}
 
 type Both<-A: Data, -B: Data> is Data:
   Both{l: A, r: B}
@@ -129,8 +143,10 @@ type Both<-A: Data, -B: Data> is Data:
 # the array of Array.new
 def Fill(-T: Data, d: Nat, +x: T) -> Lf.Leaf<T>:
   match d:
-    case 0n: Lf.Leaf.one{x}
-    case 1n++p: Lf.Leaf.two{Fill(T, p, x), Fill(T, p, x)}
+    case 0n:
+      Lf.Leaf.one{x}
+    case 1n++p:
+      Lf.Leaf.two{Fill(T, p, x), Fill(T, p, x)}
 
 # P holds of each element
 type All<-T: Data, -P: T -> Data, -a: Lf.Leaf<T>> is Data:
@@ -139,8 +155,12 @@ type All<-T: Data, -P: T -> Data, -a: Lf.Leaf<T>> is Data:
 
 def look_all(-T: Data, -P: T -> Data, -a: Lf.Leaf<T>, p: All<T, P, a>, +n: U32, +i: U32, z: Bool) -> P(Look(T, a, n, i, z)):
   match p z:
-    case All.leaf{x, px, e} True{}: %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : P(Look(T, _, n, i, True{})); px
-    case All.leaf{x, px, e} False{}: %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : P(Look(T, _, n, i, False{})); px
+    case All.leaf{x, px, e} True{}:
+      %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : P(Look(T, _, n, i, True{}))
+      px
+    case All.leaf{x, px, e} False{}:
+      %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : P(Look(T, _, n, i, False{}))
+      px
     case All.node{xs, ys, l, _, e} True{}:
       %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.two{xs, ys}, e) : P(Look(T, _, n, i, True{}))
       +h = U32.shr(n)
@@ -153,8 +173,12 @@ def look_all(-T: Data, -P: T -> Data, -a: Lf.Leaf<T>, p: All<T, P, a>, +n: U32, 
 
 def put_all(-T: Data, -P: T -> Data, -a: Lf.Leaf<T>, p: All<T, P, a>, +n: U32, +i: U32, +v: T, z: Bool, pv: P(v)) -> All<T, P, Put(T, a, n, i, v, z)>:
   match p z:
-    case All.leaf{x, _, e} True{}: %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : All<T, P, Put(T, _, n, i, v, True{})>; All.leaf{v, pv, {==}}
-    case All.leaf{x, _, e} False{}: %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : All<T, P, Put(T, _, n, i, v, False{})>; All.leaf{v, pv, {==}}
+    case All.leaf{x, _, e} True{}:
+      %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : All<T, P, Put(T, _, n, i, v, True{})>
+      All.leaf{v, pv, {==}}
+    case All.leaf{x, _, e} False{}:
+      %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.one{x}, e) : All<T, P, Put(T, _, n, i, v, False{})>
+      All.leaf{v, pv, {==}}
     case All.node{+xs, +ys, l, r, e} True{}:
       %Equal.sym(Lf.Leaf<T>, a, Lf.Leaf.two{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, True{})>
       +h = U32.shr(n)
@@ -170,5 +194,7 @@ def put_all(-T: Data, -P: T -> Data, -a: Lf.Leaf<T>, p: All<T, P, a>, +n: U32, +
 # each element is again one with the property when P gives Q
 def new_all(-T: Data, -P: T -> Data, d: Nat, +x: T, +px: P(x)) -> All<T, P, Fill(T, d, x)>:
   match d:
-    case 0n: All.leaf{x, px, {==}}
-    case 1n++p: All.node{Fill(T, p, x), Fill(T, p, x), new_all(T, P, p, x, px), new_all(T, P, p, x, px), {==}}
+    case 0n:
+      All.leaf{x, px, {==}}
+    case 1n++p:
+      All.node{Fill(T, p, x), Fill(T, p, x), new_all(T, P, p, x, px), new_all(T, P, p, x, px), {==}}

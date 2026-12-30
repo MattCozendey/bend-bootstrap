@@ -9,6 +9,7 @@ import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
+import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
@@ -3883,22 +3884,8 @@ def word.high.pred(+p: Nat) ->
     Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{128}}, Gr.G.k{16}}, Gr.G.k{4294967168}},
     Gr.G.a{Gr.G.v{0n}, Gr.G.k{16}}, {==})
 
-def name.is_eq.eq(a: Re.Bs(), b: Re.Bs(), h: {Sd.Name.is_eq(a, b) == True{} : Bool}) -> {a == b : Re.Bs()}:
-  match a b h:
-    case Nil{} Nil{} _:
-      {==}
-    case Nil{} Con{+y, +ys} hf:
-      K.ff({Nil{} == Con{y, ys} : Re.Bs()}, hf)
-    case Con{+x, +xs} Nil{} hf:
-      K.ff({Con{x, xs} == Nil{} : Re.Bs()}, hf)
-    case Con{+x, +xs} Con{+y, +ys} +h0:
-      +ex = Wd.byte_same(x, y, K.and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h0))
-      +eq_xs = name.is_eq.eq(xs, ys, K.and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h0))
-      %ex : {Con{x, xs} == Con{_, ys} : Re.Bs()}
-      Equal.cong(Re.Bs(), Re.Bs(), zs => Con{x, zs}, xs, ys, eq_xs)
-
 def label.is.eq(+h: Re.Bs(), +k: Re.Bs(), e: {Nt.Label.is(Some{h}, k) == True{} : Bool}) -> {h == k : Re.Bs()}:
-  name.is_eq.eq(h, k, e)
+  Nmp.name.eq(h, k, e)
 
 def word.kind.lt64(+p: Nat, hle: Li.Le(1n+p, 32n)) ->
   {BaseTest.eval(BaseTest.kind{}, 0, Wo.High(Wo.Kind.word(1n+p), 16), 0, 64) == True{} : Bool}:

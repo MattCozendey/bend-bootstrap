@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
@@ -122,28 +123,12 @@ def arr.after(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: 
 def rep.cell.leaf(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, -P: Nt.Wd -> Type, w: Nt.Wd,
   h: A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w}),
   farr: @+a: Nat -> @+s: Nat -> @+k: Nat -> @+u: Bool -> A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs}) -> P(Nt.Wd.arr{a, s, k, u})) -> P(w):
-  match w h:
-    case Nt.Wd.arr{+a, +s, +k, +u} h0: farr(a, s, k, u, h0)
-    case Nt.Wd.ptr{+w0, +w1, +w2, +w3} e0: Empty.absurd(P(Nt.Wd.ptr{w0, w1, w2, w3}), e0)
-    case Nt.Wd.ctor{+w0} e0: Empty.absurd(P(Nt.Wd.ctor{w0}), e0)
-    case Nt.Wd.odd{+w0} e0: Empty.absurd(P(Nt.Wd.odd{w0}), e0)
-    case Nt.Wd.lab{+w0} e0: Empty.absurd(P(Nt.Wd.lab{w0}), e0)
-    case Nt.Wd.rfl{} e0: Empty.absurd(P(Nt.Wd.rfl{}), e0)
-    case Nt.Wd.opq{} e0: Empty.absurd(P(Nt.Wd.opq{}), e0)
-    case Nt.Wd.nil{} e0: Empty.absurd(P(Nt.Wd.nil{}), e0)
-    case Nt.Wd.nat{+w0} e0: Empty.absurd(P(Nt.Wd.nat{w0}), e0)
-    case Nt.Wd.word{+w0, +w1} e0: Empty.absurd(P(Nt.Wd.word{w0, w1}), e0)
-    case Nt.Wd.u32{+w0} e0: Empty.absurd(P(Nt.Wd.u32{w0}), e0)
-    case Nt.Wd.fun{+w0} e0: Empty.absurd(P(Nt.Wd.fun{w0}), e0)
-    case Nt.Wd.exp{+w0} e0: Empty.absurd(P(Nt.Wd.exp{w0}), e0)
-    case Nt.Wd.none{} e0: Empty.absurd(P(Nt.Wd.none{}), e0)
-    case Nt.Wd.hdr{+w0, +w1} e0: Empty.absurd(P(Nt.Wd.hdr{w0, w1}), e0)
-    case Nt.Wd.fwd{+w0} e0: Empty.absurd(P(Nt.Wd.fwd{w0}), e0)
-    case Nt.Wd.adr{+w0} e0: Empty.absurd(P(Nt.Wd.adr{w0}), e0)
-    case Nt.Wd.num{+w0} e0: Empty.absurd(P(Nt.Wd.num{w0}), e0)
-    case Nt.Wd.flat{+w0, +w1} e0: Empty.absurd(P(Nt.Wd.flat{w0, w1}), e0)
-    case Nt.Wd.slot{+w0, +w1} e0: Empty.absurd(P(Nt.Wd.slot{w0, w1}), e0)
-    case Nt.Wd.raw{+w0} e0: Empty.absurd(P(Nt.Wd.raw{w0}), e0)
+  Nv.wd.at.f(17n, Data, w,
+    u => A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{u}), _ => Empty,
+    u => R => R -> P(u),
+    +u => e0 => Empty.absurd(P(u), e0),
+    {==},
+    farr)(h)
 
 def rep.rec(~C: Data, ~DS: C -> List<&2, A.Blk>, ~P: C -> Sp.Tree -> Sp.Tree -> Type,
   ~fnil: @+c: C -> P(c, Sp.Tree.nil{}, Sp.Tree.nil{}),

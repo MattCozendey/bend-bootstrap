@@ -278,17 +278,17 @@ def Out(m: M.Mod, bits: List<&2, Bool>) -> Ms.Out:
 
 # the memory and the arrays' memory at the start
 def Zero() -> Ms.Two:
-  Ms.Two{Mm.Wasm.Bytes.zero{}, 1n, Mm.Wasm.Bytes.zero{}}
+  Ms.Two{Mm.Wasm.Bytes.zero(), 1n, Mm.Wasm.Bytes.zero()}
 
 def Mems(m: M.Mod) -> List<&2, Mm.Wasm.Mem>:
-  [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{}), A.Pages(1n, Mm.Wasm.Bytes.zero{})]
+  [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero()), A.Pages(1n, Mm.Wasm.Bytes.zero())]
 
 # the store at the start, on an engine with the answers gr to grows
 def Start(+m: M.Mod, gr: List<&2, Bool>, bits: List<&2, Bool>) -> Ex.Wasm.Store:
   Ms.St(Out(m, bits), Gls.values(Mod.gs(m)), Mod.pages(m), Zero(), gr)
 
-def pages(+u: U32) -> {[Mm.Wasm.Mem{False{}, H.W64(0, u), None{}, Mm.Wasm.Bytes.zero{}}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}] == [A.Pages(U32.to_nat(u), Mm.Wasm.Bytes.zero{}), A.Pages(1n, Mm.Wasm.Bytes.zero{})] : List<&2, Mm.Wasm.Mem>}:
-  Equal.cong(Word(64n), List<&2, Mm.Wasm.Mem>, w => [Mm.Wasm.Mem{False{}, w, None{}, Mm.Wasm.Bytes.zero{}}, A.Pages(1n, Mm.Wasm.Bytes.zero{})], H.W64(0, u), N.from(64n, U32.to_nat(u)),
+def pages(+u: U32) -> {[Mm.Wasm.Mem{False{}, H.W64(0, u), None{}, Mm.Wasm.Bytes.zero()}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}] == [A.Pages(U32.to_nat(u), Mm.Wasm.Bytes.zero()), A.Pages(1n, Mm.Wasm.Bytes.zero())] : List<&2, Mm.Wasm.Mem>}:
+  Equal.cong(Word(64n), List<&2, Mm.Wasm.Mem>, w => [Mm.Wasm.Mem{False{}, w, None{}, Mm.Wasm.Bytes.zero()}, A.Pages(1n, Mm.Wasm.Bytes.zero())], H.W64(0, u), N.from(64n, U32.to_nat(u)),
     (%U321.back(u) : {H.W64(0, _) == N.from(64n, U32.to_nat(u)) : Word(64n)}; Q.wide(U32.to_nat(u), Dou.fits.u32(u)) : {H.W64(0, u) == N.from(64n, U32.to_nat(u)) : Word(64n)}))
 
 def relaxed(rb: Ex.Wasm.Relaxed & List<&2, Bool>, -fuel: Nat, +m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +hg: {Mv.Gls.const(Mod.gs(m)) == True{} : Bool}, +hn: {N.fits(32n, Mod.count(m)) == True{} : Bool}) ->
@@ -316,13 +316,13 @@ def accepted(-fuel: Nat, m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: Li
       +a = Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim))
       +b = Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))
       %Equal.sym(Bool, a, True{}, K.and.l(a, b, hl)) :
-        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, u => Wm.Wasm.mems([It.Far()], lim)), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
+        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, u => Wm.Wasm.mems([It.Far()], lim)), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
           Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mems(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs) : Wm.Wasm.Made}
       %Equal.sym(Bool, b, True{}, K.and.r(a, b, hl)) :
-        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.con(Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}, u => Some{Nil{}})), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
+        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.con(Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}, u => Some{Nil{}})), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
           Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mems(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs) : Wm.Wasm.Made}
       Equal.cong(List<&2, Mm.Wasm.Mem>, Wm.Wasm.Made, ms => Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), ms, lim, gr, cs),
-        [Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}], [A.Pages(U32.to_nat(p), Mm.Wasm.Bytes.zero{}), A.Pages(1n, Mm.Wasm.Bytes.zero{})], pages(p))
+        [Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}], [A.Pages(U32.to_nat(p), Mm.Wasm.Bytes.zero()), A.Pages(1n, Mm.Wasm.Bytes.zero())], pages(p))
 
 # all that a module of ours must fulfil
 def Mod.fine(+m: M.Mod) -> Bool:

@@ -13,9 +13,11 @@ import ../../Model/shared/shared/tree.bend as Tr
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../../shared/word.bend as Wo
+import ../../../shared/proofs/word.bend as Wp
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
@@ -812,9 +814,22 @@ def out.top.give.ge(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out) ->
    (%Ex.out.top.ins(r, Cd.Instr{o, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}) : Li.Le(_, Ex.Out.top(Cd.Give(o, x, y, d, r)));
     K.p2.snd(Li.Le(1n+d, Ex.Out.top(Cd.Out.uses(p, d))), Li.Le(Ex.Out.top(p), Ex.Out.top(Cd.Out.uses(p, d))), u)))
 
-# OutExt(o, r) packs top monotonicity, CountOk preservation, and Ex.Peel in one pass
+# Suffix splitting for InstrWordsOk matching Peel
+def instr_words_ok.ins(+r: Cd.Out, +i: Cd.Instr, +n: Re.Nums,
+  h: InstrWordsOk(Ex.Out.xs(Cd.Out.ins(r, i)), n)) -> K.P2(InstrOk(i, n), InstrWordsOk(Ex.Out.xs(r), n)):
+  (%Ex.out.xs.ins(r, i) : InstrWordsOk(_, n); h)
+
+def instr_words_ok.uses(+r: Cd.Out, +d: Nat, +n: Re.Nums,
+  h: InstrWordsOk(Ex.Out.xs(Cd.Out.uses(r, d)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
+  (%Ex.out.xs.uses(r, d) : InstrWordsOk(_, n); h)
+
+def IwoDrop(+o: Cd.Out, +r: Cd.Out) -> Type:
+  @+n: Re.Nums -> InstrWordsOk(Ex.Out.xs(o), n) -> InstrWordsOk(Ex.Out.xs(r), n)
+
+# OutExt(o, r) packs top monotonicity, CountOk preservation, Ex.Peel, and IwoDrop in one pass
 def OutExt(+o: Cd.Out, +r: Cd.Out) -> Type:
-  Ce.P2T(Li.Le(Ex.Out.top(r), Ex.Out.top(o)), Sigma<&1, &1, CountOk(r) -> CountOk(o), _ => Ex.Peel(o, r)>)
+  Ce.P2T(Li.Le(Ex.Out.top(r), Ex.Out.top(o)),
+    Sigma<&1, &1, CountOk(r) -> CountOk(o), _ => Sigma<&1, &1, Ex.Peel(o, r), _ => IwoDrop(o, r)>>)
 
 def oe.top(+o: Cd.Out, +r: Cd.Out, h: OutExt(o, r)) -> Li.Le(Ex.Out.top(r), Ex.Out.top(o)):
   (ht, _) = h
@@ -825,24 +840,31 @@ def oe.cnt(+o: Cd.Out, +r: Cd.Out, h: OutExt(o, r), hr: CountOk(r)) -> CountOk(o
   hc(hr)
 
 def oe.peel(+o: Cd.Out, +r: Cd.Out, h: OutExt(o, r)) -> Ex.Peel(o, r):
-  (_, (_, hp)) = h
+  (_, (_, (hp, _))) = h
   hp
 
+def oe.iwo(+o: Cd.Out, +r: Cd.Out, h: OutExt(o, r), +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(o), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
+  (_, (_, (_, hw))) = h
+  hw(n)(hi)
+
 def oe.refl(+r: Cd.Out) -> OutExt(r, r):
-  (K.le.refl(Ex.Out.top(r)), (h => h, Ex.peel.refl(r)))
+  (K.le.refl(Ex.Out.top(r)), (h => h, (Ex.peel.refl(r), +n => h => h)))
 
 def oe.trans(+a: Cd.Out, +b: Cd.Out, +c: Cd.Out, hab: OutExt(a, b), hbc: OutExt(b, c)) -> OutExt(a, c):
-  (ta, (ca, pa)) = hab
-  (tb, (cb, pb)) = hbc
-  (K.le.trans(Ex.Out.top(c), Ex.Out.top(b), Ex.Out.top(a), tb, ta), (h => ca(cb(h)), Ex.peel.trans(a, b, c, pa, pb)))
+  (ta, (ca, (pa, wa))) = hab
+  (tb, (cb, (pb, wb))) = hbc
+  (K.le.trans(Ex.Out.top(c), Ex.Out.top(b), Ex.Out.top(a), tb, ta),
+   (h => ca(cb(h)), (Ex.peel.trans(a, b, c, pa, pb), +n => h => wb(n)(wa(n)(h)))))
 
 def oe.ins(+r: Cd.Out, +i: Cd.Instr) -> OutExt(Cd.Out.ins(r, i), r):
   ((%Ex.out.top.ins(r, i) : Li.Le(_, Ex.Out.top(Cd.Out.ins(r, i))); K.le.refl(Ex.Out.top(Cd.Out.ins(r, i)))),
-   (h => count_ok.ins(r, i, h), Ex.peel.ins(r, i)))
+   (h => count_ok.ins(r, i, h),
+    (Ex.peel.ins(r, i),
+     +n => h => K.p2.snd(InstrOk(i, n), InstrWordsOk(Ex.Out.xs(r), n), instr_words_ok.ins(r, i, n, h)))))
 
 def oe.uses(+r: Cd.Out, +d: Nat) -> OutExt(Cd.Out.uses(r, d), r):
   (K.p2.snd(Li.Le(1n+d, Ex.Out.top(Cd.Out.uses(r, d))), Li.Le(Ex.Out.top(r), Ex.Out.top(Cd.Out.uses(r, d))), out.top.uses.ge(r, d)),
-   (h => count_ok.uses(r, d, h), Ex.peel.uses(r, d)))
+   (h => count_ok.uses(r, d, h), (Ex.peel.uses(r, d), +n => h => instr_words_ok.uses(r, d, n, h))))
 
 def oe.put(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out) -> OutExt(Cd.Put(o, x, y, d, r), r):
   oe.ins(r, Cd.Instr{o, x, y, 0, Cd.Word32.k{U32.from_nat(d)}})
@@ -1363,14 +1385,14 @@ def peel.grow(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out) -> Ex.Peel(Cd.G
 def peel.ins_code(+c: Nt.Ins, +n: Nat, +r: Cd.Out) -> Ex.Peel(Cd.Ins.code(c, n, r), r):
   oe.peel(Cd.Ins.code(c, n, r), r, oe.ins_code(c, n, r))
 
-# Suffix splitting for InstrWordsOk matching Peel
-def instr_words_ok.ins(+r: Cd.Out, +i: Cd.Instr, +n: Re.Nums,
-  h: InstrWordsOk(Ex.Out.xs(Cd.Out.ins(r, i)), n)) -> K.P2(InstrOk(i, n), InstrWordsOk(Ex.Out.xs(r), n)):
-  (%Ex.out.xs.ins(r, i) : InstrWordsOk(_, n); h)
+def iwo.drop_ins_code(+c: Nt.Ins, +t: Nat, +r: Cd.Out, +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(Cd.Ins.code(c, t, r)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
+  oe.iwo(Cd.Ins.code(c, t, r), r, oe.ins_code(c, t, r), n, hi)
 
-def instr_words_ok.uses(+r: Cd.Out, +d: Nat, +n: Re.Nums,
-  h: InstrWordsOk(Ex.Out.xs(Cd.Out.uses(r, d)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
-  (%Ex.out.xs.uses(r, d) : InstrWordsOk(_, n); h)
+def iwo.drop_need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
+  oe.iwo(Cd.Exp.need(e, ok, t, r), r, oe.need(e, ok, t, r), n, hi)
+
+def iwo.drop_call(+es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums, hi: InstrWordsOk(Ex.Out.xs(Cd.Call.put(es, f, d, i, t, r)), n)) -> InstrWordsOk(Ex.Out.xs(r), n):
+  oe.iwo(Cd.Call.put(es, f, d, i, t, r), r, oe.call(es, f, d, i, t, r), n, hi)
 
 # Any function in fs taking >= k arguments bounds k < Fun.limit() and k <= top
 def fun.any_takes.if(le: Bool, +g: Nt.Fn, +m0: Nat, +c0: Nt.Ins, +rest: List<&2, Nt.Fun>,
@@ -1569,79 +1591,51 @@ def op.fit.some(ok: Bool, +w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(ok, 
     case True{} _: {==}
     case False{} hf: K.ff({Nt.Op.fit(False{}, w) == Some{w} : Maybe<&2, Nt.Wd>}, hf)
 
-def wd.fit.is_some(w: Nt.Wd, h: {Maybe.is_some(&2, Nt.Wd, Nt.Wd.fit(w)) == True{} : Bool}) ->
-  {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}:
-  match w h:
-    case Nt.Wd.ptr{t, d, +a, u} h0: op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, u}, h0)
-    case Nt.Wd.nat{+n} h0: op.fit.some(Nt.Nat.fits(n), Nt.Wd.nat{n}, h0)
-    case Nt.Wd.word{+n, w0} h0: op.fit.some(Nat.is_le(n, 32n), Nt.Wd.word{n, w0}, h0)
-    case Nt.Wd.num{+n} h0: op.fit.some(Nt.Nat.fits(n), Nt.Wd.num{n}, h0)
-    case Nt.Wd.adr{+a} h0: op.fit.some(Nt.Nat.fits(a), Nt.Wd.adr{a}, h0)
-    case Nt.Wd.slot{+a, +n} h0: op.fit.some(Nt.Nat.fits8(a) && Nt.Nat.fits(n), Nt.Wd.slot{a, n}, h0)
-    case Nt.Wd.fwd{+a} h0: op.fit.some(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, h0)
-    case Nt.Wd.arr{+a, +s, +k, u} h0: op.fit.some(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, h0)
-    case Nt.Wd.ctor{_} _: {==}
-    case Nt.Wd.odd{_} _: {==}
-    case Nt.Wd.lab{_} _: {==}
-    case Nt.Wd.rfl{} _: {==}
-    case Nt.Wd.opq{} _: {==}
-    case Nt.Wd.nil{} _: {==}
-    case Nt.Wd.u32{_} _: {==}
-    case Nt.Wd.fun{_} _: {==}
-    case Nt.Wd.exp{_} _: {==}
-    case Nt.Wd.none{} _: {==}
-    case Nt.Wd.hdr{_, _} _: {==}
-    case Nt.Wd.flat{_, _} _: {==}
-    case Nt.Wd.raw{_} _: {==}
-
 def cell.limit.fits18(+m: Nat, h: {Nat.is_le(m, Nt.Cell.limit()) == True{} : Bool}) -> {N.fits(18n, m) == True{} : Bool}:
   N.fits.le(18n, m, Nt.Cell.limit(), h, {==})
+
+def wd.is_const.ok.ptr.ctor(+k: Re.Bs(), +m: Nat, +d: Bool, +a: Nat, +u: Bool, +n: Re.Nums,
+  +hc: {Nt.Wd.is_const(Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}) == True{} : Bool},
+  hr: RefWordsOk(Cd.Wd.ref(Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}), n)) -> Re.Ok(n, Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}):
+  (_, hlab) = hr
+  +h1 = K.and.l(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc)
+  +ha = K.and.r(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc)
+  (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u},
+     (%Equal.sym(Bool, Nt.Nat.fits8(a), True{}, ha) : {Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(_, Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u})) == True{} : Bool}; {==})),
+   (hlab, (K.and.l(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), h1), K.and.r(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), h1))))
 
 def wd.is_const.ok.ptr(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Re.Nums,
   hconst: {Nt.Wd.is_const(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool},
   href: RefWordsOk(Cd.Wd.ref(Nt.Wd.ptr{t, d, a, u}), n)) -> Re.Ok(n, Nt.Wd.ptr{t, d, a, u}):
   match t hconst href:
-    case Nt.Cell.ctor{+k, +m} +hc Tuple{_, hlab}:
-      +h1 = K.and.l(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc)
-      +ha = K.and.r(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc)
-      +h0 = K.and.l(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), h1)
-      +h16 = K.and.r(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), h1)
-      +hfit : {Nt.Wd.fit(Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}) == Some{Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}} : Maybe<&2, Nt.Wd>} =
-        (%Equal.sym(Bool, Nt.Nat.fits8(a), True{}, ha) : {Nt.Op.fit(_, Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}) == Some{Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}} : Maybe<&2, Nt.Wd>}; {==})
-      (hfit, (hlab, (h0, h16)))
-    case Nt.Cell.pair{+q} hc _:
-      (wd.fit.is_some(Nt.Wd.ptr{Nt.Cell.pair{q}, d, a, u}, hc), Unit{})
-    case Nt.Cell.con{} hc _:
-      (wd.fit.is_some(Nt.Wd.ptr{Nt.Cell.con{}, d, a, u}, hc), Unit{})
-    case Nt.Cell.fun{} hc _:
-      (wd.fit.is_some(Nt.Wd.ptr{Nt.Cell.fun{}, d, a, u}, hc), Unit{})
-    case Nt.Cell.exp{} hc _:
-      (wd.fit.is_some(Nt.Wd.ptr{Nt.Cell.exp{}, d, a, u}, hc), Unit{})
-    case Nt.Cell.frame{} hc _:
-      (wd.fit.is_some(Nt.Wd.ptr{Nt.Cell.frame{}, d, a, u}, hc), Unit{})
+    case Nt.Cell.ctor{+k, +m} hc hr: wd.is_const.ok.ptr.ctor(k, m, d, a, u, n, hc, hr)
+    case Nt.Cell.pair{+q} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{Nt.Cell.pair{q}, d, a, u}, hc), Unit{})
+    case Nt.Cell.con{} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{Nt.Cell.con{}, d, a, u}, hc), Unit{})
+    case Nt.Cell.fun{} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{Nt.Cell.fun{}, d, a, u}, hc), Unit{})
+    case Nt.Cell.exp{} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{Nt.Cell.exp{}, d, a, u}, hc), Unit{})
+    case Nt.Cell.frame{} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.ptr{Nt.Cell.frame{}, d, a, u}, hc), Unit{})
 
 def wd.is_const.ok(w: Nt.Wd, +n: Re.Nums,
   hconst: {Nt.Wd.is_const(w) == True{} : Bool},
   href: RefWordsOk(Cd.Wd.ref(w), n)) -> Re.Ok(n, w):
   match w hconst href:
-    case Nt.Wd.ptr{t, +d, +a, +u} hc hr:
-      wd.is_const.ok.ptr(t, d, a, u, n, hc, hr)
+    case Nt.Wd.ptr{t, +d, +a, +u} hc hr: wd.is_const.ok.ptr(t, d, a, u, n, hc, hr)
     case Nt.Wd.ctor{_} _ Tuple{_, hlab}: ({==}, hlab)
     case Nt.Wd.odd{_} _ Tuple{_, hlab}: ({==}, hlab)
     case Nt.Wd.lab{_} _ Tuple{hlab, _}: ({==}, hlab)
     case Nt.Wd.rfl{} _ _: ({==}, Unit{})
     case Nt.Wd.opq{} _ _: ({==}, Unit{})
     case Nt.Wd.nil{} _ _: ({==}, Unit{})
-    case Nt.Wd.nat{+m} hc _: (wd.fit.is_some(Nt.Wd.nat{m}, hc), Unit{})
-    case Nt.Wd.word{+m, +w0} hc _: (wd.fit.is_some(Nt.Wd.word{m, w0}, hc), Unit{})
+    case Nt.Wd.nat{+m} hc _: (op.fit.some(Nt.Nat.fits(m), Nt.Wd.nat{m}, hc), Unit{})
+    case Nt.Wd.word{+m, +w0} hc _: (op.fit.some(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, hc), Unit{})
     case Nt.Wd.u32{_} _ _: ({==}, Unit{})
     case Nt.Wd.fun{_} _ Tuple{hpl, _}: ({==}, hpl)
     case Nt.Wd.exp{_} _ Tuple{hpl, _}: ({==}, hpl)
     case Nt.Wd.none{} _ _: ({==}, Unit{})
     case Nt.Wd.hdr{+m, _} hc Tuple{hpl, _}: ({==}, (cell.limit.fits18(m, hc), hpl))
-    case Nt.Wd.fwd{+a} hc _: (wd.fit.is_some(Nt.Wd.fwd{a}, hc), Unit{})
-    case Nt.Wd.adr{+a} hc _: (wd.fit.is_some(Nt.Wd.adr{a}, hc), Unit{})
-    case Nt.Wd.num{+m} hc _: (wd.fit.is_some(Nt.Wd.num{m}, hc), Unit{})
+    case Nt.Wd.fwd{+a} hc _: (op.fit.some(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, hc), Unit{})
+    case Nt.Wd.adr{+a} hc _: (op.fit.some(Nt.Nat.fits(a), Nt.Wd.adr{a}, hc), Unit{})
+    case Nt.Wd.num{+m} hc _: (op.fit.some(Nt.Nat.fits(m), Nt.Wd.num{m}, hc), Unit{})
     case Nt.Wd.arr{+a, +s, +k, +u} hf _: K.ff(Re.Ok(n, Nt.Wd.arr{a, s, k, u}), hf)
     case Nt.Wd.flat{+fws, +fpg} hf _: K.ff(Re.Ok(n, Nt.Wd.flat{fws, fpg}), hf)
     case Nt.Wd.slot{+a, +m} hf _: K.ff(Re.Ok(n, Nt.Wd.slot{a, m}), hf)
@@ -1656,42 +1650,82 @@ def AllCountOk(ws: List<&2, Nt.Wd>) -> Data:
     case Nil{}: Unit
     case Con{w, rest}: K.P2({WdCountOk(w) == True{} : Bool}, AllCountOk(rest))
 
+def nat.wd.count_ok(m: Nat) -> {WdCountOk(Nt.Wd.nat{m}) == True{} : Bool}:
+  match m:
+    case 0n: {==}
+    case 1n+_: {==}
+
+def word.wd.count_ok(m: Nat, +t: Word(m)) -> {WdCountOk(Nt.Wd.word{m, t}) == True{} : Bool}:
+  match m:
+    case 0n: {==}
+    case 1n+_: {==}
+
+def wd.count_ok.of_num(x: Nt.Number) -> {WdCountOk(Nv.Wd.Num.wd(x)) == True{} : Bool}:
+  match x:
+    case Nt.Number.nat{m}: nat.wd.count_ok(m)
+    case Nt.Number.word{m, t}: word.wd.count_ok(m, t)
+    case Nt.Number.u32{U32{_}}: {==}
+
+def wd.count_ok.non_ptr.own(o: Nv.Wd.Owned, +w: Nt.Wd, e: {w == Nv.Wd.Owned.wd(o) : Nt.Wd},
+  hp: @+t: Nt.Cell -> @+d: Bool -> @+a: Nat -> @+u: Bool -> {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd} -> {WdCountOk(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}) ->
+  {WdCountOk(Nv.Wd.Owned.wd(o)) == True{} : Bool}:
+  match o e:
+    case Nv.Wd.Owned.ptr{t, d, a, u} e0: hp(t)(d)(a)(u)(e0)
+    case Nv.Wd.Owned.arr{_, _, _, _} _: {==}
+
+def wd.count_ok.named(x: Nv.Wd.Named) -> {WdCountOk(Nv.Wd.Named.wd(x)) == True{} : Bool}:
+  match x:
+    case Nv.Wd.Named.ctor{_}: {==}
+    case Nv.Wd.Named.odd{_}: {==}
+    case Nv.Wd.Named.lab{_}: {==}
+
+def wd.count_ok.atom(x: Nv.Wd.Atom) -> {WdCountOk(Nv.Wd.Atom.wd(x)) == True{} : Bool}:
+  match x:
+    case Nv.Wd.Atom.rfl{}: {==}
+    case Nv.Wd.Atom.opq{}: {==}
+    case Nv.Wd.Atom.nil{}: {==}
+    case Nv.Wd.Atom.none{}: {==}
+
+def wd.count_ok.code(x: Nv.Wd.Code) -> {WdCountOk(Nv.Wd.Code.wd(x)) == True{} : Bool}:
+  match x:
+    case Nv.Wd.Code.fun{_}: {==}
+    case Nv.Wd.Code.exp{_}: {==}
+    case Nv.Wd.Code.hdr{_, _}: {==}
+
+def wd.count_ok.meta(x: Nv.Wd.Meta) -> {WdCountOk(Nv.Wd.Meta.wd(x)) == True{} : Bool}:
+  match x:
+    case Nv.Wd.Meta.fwd{_}: {==}
+    case Nv.Wd.Meta.adr{_}: {==}
+    case Nv.Wd.Meta.num{_}: {==}
+    case Nv.Wd.Meta.flat{_, _}: {==}
+    case Nv.Wd.Meta.slot{_, _}: {==}
+    case Nv.Wd.Meta.raw{_}: {==}
+
+def wd.count_ok.non_ptr(+w: Nt.Wd, hp: @+t: Nt.Cell -> @+d: Bool -> @+a: Nat -> @+u: Bool -> {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd} -> {WdCountOk(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}) ->
+  {WdCountOk(w) == True{} : Bool}:
+  Nv.wd.shape_elim(w0 => ({w == w0 : Nt.Wd} -> {WdCountOk(w0) == True{} : Bool}), w,
+    o => e => wd.count_ok.non_ptr.own(o, w, e, hp),
+    nm => _ => wd.count_ok.named(nm), at => _ => wd.count_ok.atom(at),
+    nm => _ => wd.count_ok.of_num(nm), cd => _ => wd.count_ok.code(cd), mt => _ => wd.count_ok.meta(mt))({==})
+
+def held.count_ok.ctor(+k: Re.Bs(), +m: Nat, +n: Re.Nums, hh: Re.Held(n, Nt.Cell.ctor{k, m})) -> {Nat.is_lt(m, 16n) == True{} : Bool}:
+  (_, (_, h16)) = hh
+  h16
+
 def held.count_ok(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Re.Nums, h: Re.Held(n, t)) ->
   {WdCountOk(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}:
-  match t h:
-    case Nt.Cell.ctor{_, _} Tuple{_, Tuple{_, h16}}: h16
-    case Nt.Cell.pair{_} _: {==}
-    case Nt.Cell.con{} _: {==}
-    case Nt.Cell.fun{} _: {==}
-    case Nt.Cell.exp{} _: {==}
-    case Nt.Cell.frame{} _: {==}
+  Nv.cell.at.f(0n, Bool, t, t0 => WdCountOk(Nt.Wd.ptr{t0, d, a, u}), _ => True{},
+    t0 => r => Re.Held(n, t0) -> {r == True{} : Bool}, _ => _ => {==}, {==}, +k => +m => hh => held.count_ok.ctor(k, m, n, hh))(h)
+
+def re_is.count_ok.ptr(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Re.Nums, +lo: U32, +hi: U32,
+  h0: Re.Is(n, Nt.Wd.ptr{t, d, a, u}, lo, hi)) -> {WdCountOk(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}:
+  ((_, hh), _) = h0
+  held.count_ok(t, d, a, u, n, hh)
 
 def re_is.count_ok(w: Nt.Wd, +n: Re.Nums, +lo: U32, +hi: U32, h: Re.Is(n, w, lo, hi)) ->
   {WdCountOk(w) == True{} : Bool}:
-  match w h:
-    case Nt.Wd.ptr{t, +d, +a, +u} Tuple{Tuple{_, hh}, _}: held.count_ok(t, d, a, u, n, hh)
-    case Nt.Wd.ctor{_} _: {==}
-    case Nt.Wd.odd{_} _: {==}
-    case Nt.Wd.lab{_} _: {==}
-    case Nt.Wd.rfl{} _: {==}
-    case Nt.Wd.opq{} _: {==}
-    case Nt.Wd.nil{} _: {==}
-    case Nt.Wd.nat{0n} _: {==}
-    case Nt.Wd.nat{1n+_} _: {==}
-    case Nt.Wd.word{0n, _} _: {==}
-    case Nt.Wd.word{1n+_, _} _: {==}
-    case Nt.Wd.u32{_} _: {==}
-    case Nt.Wd.fun{_} _: {==}
-    case Nt.Wd.exp{_} _: {==}
-    case Nt.Wd.none{} _: {==}
-    case Nt.Wd.hdr{_, _} _: {==}
-    case Nt.Wd.fwd{_} _: {==}
-    case Nt.Wd.adr{_} _: {==}
-    case Nt.Wd.num{_} _: {==}
-    case Nt.Wd.arr{_, _, _, _} _: {==}
-    case Nt.Wd.flat{_, _} _: {==}
-    case Nt.Wd.slot{_, _} _: {==}
-    case Nt.Wd.raw{_} _: {==}
+  wd.count_ok.non_ptr(w, +t => +d => +a => +u => ew =>
+    re_is.count_ok.ptr(t, d, a, u, n, lo, hi, (%ew : Re.Is(n, _, lo, hi); h)))
 
 def words.all_count_ok(ws: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +b: U32, +k: Nat,
   h: St.Words(ws, n, m, b, k)) -> AllCountOk(ws):
@@ -1725,74 +1759,25 @@ def all_count_ok.mem_get(+ws: List<&2, Nt.Wd>, +i: Nat, ha: AllCountOk(ws)) ->
 def wd.is_const.count_ok.ptr(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool,
   hc: {Nt.Wd.is_const(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}) ->
   {WdCountOk(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}:
-  match t hc:
-    case Nt.Cell.ctor{_, +m} +hc0:
-      K.and.r(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), K.and.l(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc0))
-    case Nt.Cell.pair{_} _: {==}
-    case Nt.Cell.con{} _: {==}
-    case Nt.Cell.fun{} _: {==}
-    case Nt.Cell.exp{} _: {==}
-    case Nt.Cell.frame{} _: {==}
+  Nv.cell.at.f(0n, Bool, t, t0 => WdCountOk(Nt.Wd.ptr{t0, d, a, u}), _ => True{},
+    t0 => r => {Nt.Wd.is_const(Nt.Wd.ptr{t0, d, a, u}) == True{} : Bool} -> {r == True{} : Bool},
+    _ => _ => {==}, {==}, _ => +m => hc0 => K.and.r(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), K.and.l(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc0)))(hc)
 
 def wd.is_const.count_ok(w: Nt.Wd, hc: {Nt.Wd.is_const(w) == True{} : Bool}) -> {WdCountOk(w) == True{} : Bool}:
-  match w hc:
-    case Nt.Wd.ptr{t, +d, +a, +u} hc0: wd.is_const.count_ok.ptr(t, d, a, u, hc0)
-    case Nt.Wd.nat{0n} _: {==}
-    case Nt.Wd.nat{1n+_} _: {==}
-    case Nt.Wd.word{0n, _} _: {==}
-    case Nt.Wd.word{1n+_, _} _: {==}
-    case Nt.Wd.ctor{_} _: {==}
-    case Nt.Wd.odd{_} _: {==}
-    case Nt.Wd.lab{_} _: {==}
-    case Nt.Wd.rfl{} _: {==}
-    case Nt.Wd.opq{} _: {==}
-    case Nt.Wd.nil{} _: {==}
-    case Nt.Wd.u32{_} _: {==}
-    case Nt.Wd.fun{_} _: {==}
-    case Nt.Wd.exp{_} _: {==}
-    case Nt.Wd.none{} _: {==}
-    case Nt.Wd.hdr{_, _} _: {==}
-    case Nt.Wd.fwd{_} _: {==}
-    case Nt.Wd.adr{_} _: {==}
-    case Nt.Wd.num{_} _: {==}
-    case Nt.Wd.arr{_, _, _, _} _: {==}
-    case Nt.Wd.flat{_, _} _: {==}
-    case Nt.Wd.slot{_, _} _: {==}
-    case Nt.Wd.raw{_} _: {==}
+  wd.count_ok.non_ptr(w, +t => +d => +a => +u => ew =>
+    wd.is_const.count_ok.ptr(t, d, a, u, (%ew : {Nt.Wd.is_const(_) == True{} : Bool}; hc)))
+
+def wd.count_ok.ptr(t: Nt.Cell, +d1: Bool, +a1: Nat, +u1: Bool, +d2: Bool, +a2: Nat, +u2: Bool,
+  h: {WdCountOk(Nt.Wd.ptr{t, d1, a1, u1}) == True{} : Bool}) -> {WdCountOk(Nt.Wd.ptr{t, d2, a2, u2}) == True{} : Bool}:
+  Nv.cell.at.f(0n, Bool, t, t0 => WdCountOk(Nt.Wd.ptr{t0, d2, a2, u2}), _ => True{},
+    t0 => r => {WdCountOk(Nt.Wd.ptr{t0, d1, a1, u1}) == True{} : Bool} -> {r == True{} : Bool},
+    _ => _ => {==}, {==}, _ => _ => h0 => h0)(h)
 
 def wd.count_ok.with_u(w: Nt.Wd, +b: Bool, h: {WdCountOk(w) == True{} : Bool}) ->
   {WdCountOk(Nt.Wd.with_u(w, b)) == True{} : Bool}:
-  match w h:
-    case Nt.Wd.ptr{t, d, a, _} h0:
-      match t h0:
-        case Nt.Cell.ctor{_, _} h1: h1
-        case Nt.Cell.pair{_} _: {==}
-        case Nt.Cell.con{} _: {==}
-        case Nt.Cell.fun{} _: {==}
-        case Nt.Cell.exp{} _: {==}
-        case Nt.Cell.frame{} _: {==}
-    case Nt.Wd.arr{_, _, _, _} _: {==}
-    case Nt.Wd.ctor{_} _: {==}
-    case Nt.Wd.odd{_} _: {==}
-    case Nt.Wd.lab{_} _: {==}
-    case Nt.Wd.rfl{} _: {==}
-    case Nt.Wd.opq{} _: {==}
-    case Nt.Wd.nil{} _: {==}
-    case Nt.Wd.nat{0n} _: {==}
-    case Nt.Wd.nat{1n+_} _: {==}
-    case Nt.Wd.word{0n, _} _: {==}
-    case Nt.Wd.word{1n+_, _} _: {==}
-    case Nt.Wd.u32{_} _: {==}
-    case Nt.Wd.fun{_} _: {==}
-    case Nt.Wd.exp{_} _: {==}
-    case Nt.Wd.none{} _: {==}
-    case Nt.Wd.hdr{_, _} _: {==}
-    case Nt.Wd.fwd{_} _: {==}
-    case Nt.Wd.adr{_} _: {==}
-    case Nt.Wd.num{_} _: {==}
-    case Nt.Wd.flat{_, _} _: {==}
-    case Nt.Wd.slot{_, _} _: {==}
-    case Nt.Wd.raw{_} _: {==}
+  Nv.wd.u_elim(w0 => {WdCountOk(w0) == True{} : Bool} -> {WdCountOk(Nt.Wd.with_u(w0, b)) == True{} : Bool}, w,
+    +t => +d => +a => +u => h0 => wd.count_ok.ptr(t, d, a, u, d, a, b, h0),
+    _ => _ => _ => _ => _ => {==}, +w0 => _ => e => h0 => (%Equal.sym(Nt.Wd, Nt.Wd.with_u(w0, b), w0, e(b)) : {WdCountOk(_) == True{} : Bool}; h0))(h)
 
 def op.fit.out(ok: Bool, +w: Nt.Wd, +r: Nt.Wd, h: {Nt.Op.fit(ok, w) == Some{r} : Maybe<&2, Nt.Wd>}) ->
   K.P2({ok == True{} : Bool}, {w == r : Nt.Wd}):
@@ -1800,225 +1785,143 @@ def op.fit.out(ok: Bool, +w: Nt.Wd, +r: Nt.Wd, h: {Nt.Op.fit(ok, w) == Some{r} :
     case True{} h0: ({==}, K.some.inj(Nt.Wd, w, r, h0))
     case False{} h0: K.none.some(Nt.Wd, K.P2({False{} == True{} : Bool}, {w == r : Nt.Wd}), r, h0)
 
-def wd.fit.eq(w: Nt.Wd, +r: Nt.Wd, h: {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {w == r : Nt.Wd}:
-  match w h:
-    case Nt.Wd.ptr{t, d, +a, u} h0: K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.ptr{t, d, a, u} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, u}, r, h0))
-    case Nt.Wd.nat{+m} h0: K.p2.snd({Nt.Nat.fits(m) == True{} : Bool}, {Nt.Wd.nat{m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(m), Nt.Wd.nat{m}, r, h0))
-    case Nt.Wd.word{+m, w0} h0: K.p2.snd({Nat.is_le(m, 32n) == True{} : Bool}, {Nt.Wd.word{m, w0} == r : Nt.Wd}, op.fit.out(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, r, h0))
-    case Nt.Wd.num{+m} h0: K.p2.snd({Nt.Nat.fits(m) == True{} : Bool}, {Nt.Wd.num{m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(m), Nt.Wd.num{m}, r, h0))
-    case Nt.Wd.adr{+a} h0: K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {Nt.Wd.adr{a} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(a), Nt.Wd.adr{a}, r, h0))
-    case Nt.Wd.slot{+a, +m} h0: K.p2.snd({(Nt.Nat.fits8(a) && Nt.Nat.fits(m)) == True{} : Bool}, {Nt.Wd.slot{a, m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a) && Nt.Nat.fits(m), Nt.Wd.slot{a, m}, r, h0))
-    case Nt.Wd.fwd{+a} h0: K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.fwd{a} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, r, h0))
-    case Nt.Wd.arr{+a, +s, +k, u} h0: K.p2.snd({(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k)) == True{} : Bool}, {Nt.Wd.arr{a, s, k, u} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, r, h0))
-    case Nt.Wd.ctor{+k} h0: K.some.inj(Nt.Wd, Nt.Wd.ctor{k}, r, h0)
-    case Nt.Wd.odd{+k} h0: K.some.inj(Nt.Wd, Nt.Wd.odd{k}, r, h0)
-    case Nt.Wd.lab{+k} h0: K.some.inj(Nt.Wd, Nt.Wd.lab{k}, r, h0)
-    case Nt.Wd.rfl{} h0: K.some.inj(Nt.Wd, Nt.Wd.rfl{}, r, h0)
-    case Nt.Wd.opq{} h0: K.some.inj(Nt.Wd, Nt.Wd.opq{}, r, h0)
-    case Nt.Wd.nil{} h0: K.some.inj(Nt.Wd, Nt.Wd.nil{}, r, h0)
-    case Nt.Wd.u32{+w0} h0: K.some.inj(Nt.Wd, Nt.Wd.u32{w0}, r, h0)
-    case Nt.Wd.fun{+f} h0: K.some.inj(Nt.Wd, Nt.Wd.fun{f}, r, h0)
-    case Nt.Wd.exp{+f} h0: K.some.inj(Nt.Wd, Nt.Wd.exp{f}, r, h0)
-    case Nt.Wd.none{} h0: K.some.inj(Nt.Wd, Nt.Wd.none{}, r, h0)
-    case Nt.Wd.hdr{+m, +f} h0: K.some.inj(Nt.Wd, Nt.Wd.hdr{m, f}, r, h0)
-    case Nt.Wd.flat{+fws, +fpg} h0: K.some.inj(Nt.Wd, Nt.Wd.flat{fws, fpg}, r, h0)
-    case Nt.Wd.raw{+bs} h0: K.some.inj(Nt.Wd, Nt.Wd.raw{bs}, r, h0)
+def on.wd(+idx: Nat, w: Nt.Wd, +r: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
+  ef: {Nv.wd.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  hit: Nv.Wd.HitF(idx, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
+  h: {f(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(r) == True{} : Bool}:
+  Nv.wd.at.f(idx, Maybe<&2, Nt.Wd>, w, f, _ => None{},
+    _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool},
+    _ => h0 => K.none.some(Nt.Wd, {WdCountOk(r) == True{} : Bool}, r, h0), ef, hit)(h)
+
+def on.wd2(+i0: Nat, +i1: Nat, w: Nt.Wd, +r: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
+  ef: {Nv.wd.mask_f2(i0, i1, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  h0: Nv.Wd.HitF(i0, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
+  h1: Nv.Wd.HitF(i1, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
+  h: {f(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(r) == True{} : Bool}:
+  Nv.wd.at.f2(i0, i1, Maybe<&2, Nt.Wd>, w, f, _ => None{},
+    _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool},
+    _ => h2 => K.none.some(Nt.Wd, {WdCountOk(r) == True{} : Bool}, r, h2), ef, h0, h1)(h)
+
+def on.cell(+idx: Nat, t: Nt.Cell, +r: Nt.Wd, -f: Nt.Cell -> Maybe<&2, Nt.Wd>,
+  ef: {Nv.cell.mask_f(idx, Maybe<&2, Nt.Wd>, f, _ => None{}) == Nv.cell.def_f(Maybe<&2, Nt.Wd>, _ => None{}) : Nt.Cell -> Maybe<&2, Nt.Wd>},
+  hit: Nv.Cell.HitF(idx, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool}),
+  h: {f(t) == Some{r} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(r) == True{} : Bool}:
+  Nv.cell.at.f(idx, Maybe<&2, Nt.Wd>, t, f, _ => None{},
+    _ => res => {res == Some{r} : Maybe<&2, Nt.Wd>} -> {WdCountOk(r) == True{} : Bool},
+    _ => h0 => K.none.some(Nt.Wd, {WdCountOk(r) == True{} : Bool}, r, h0), ef, hit)(h)
+
+def some.ok(+v: Nt.Wd, +w: Nt.Wd, hv: {WdCountOk(v) == True{} : Bool}, h: {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  %K.some.inj(Nt.Wd, v, w, h) : {WdCountOk(_) == True{} : Bool}
+  hv
+
+def fit.ok.w(+ok: Bool, +v: Nt.Wd, +w: Nt.Wd, hv: {WdCountOk(v) == True{} : Bool}, h: {Nt.Op.fit(ok, v) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  %K.p2.snd({ok == True{} : Bool}, {v == w : Nt.Wd}, op.fit.out(ok, v, w, h)) : {WdCountOk(_) == True{} : Bool}
+  hv
 
 def mem.load.if.count_ok(ok: Bool, +ws: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd,
   ha: AllCountOk(ws), h: {Nt.Mem.load.if(ok, ws, a) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
   match ok h:
-    case True{} h0:
-      %K.some.inj(Nt.Wd, Nt.Mem.get(ws, a), w, h0) : {WdCountOk(_) == True{} : Bool}
-      all_count_ok.mem_get(ws, a, ha)
+    case True{} h0: some.ok(Nt.Mem.get(ws, a), w, all_count_ok.mem_get(ws, a, ha), h0)
     case False{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def mem.load.count_ok(+ws: List<&2, Nt.Wd>, +pg: Nat, xw: Nt.Wd, +i: Nat, +w: Nt.Wd,
-  ha: AllCountOk(ws), h: {Nt.Mem.load(ws, pg, xw, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  +ha: AllCountOk(ws), h: {Nt.Mem.load(ws, pg, xw, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
-  match xw h:
-    case Nt.Wd.ptr{_, _, +a, _} h0: mem.load.if.count_ok(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, ha, h0)
-    case Nt.Wd.adr{+a} h0: mem.load.if.count_ok(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, ha, h0)
-    case Nt.Wd.ctor{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.odd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.lab{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.rfl{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.opq{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nil{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.word{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.u32{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fun{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.exp{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.none{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.hdr{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fwd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.num{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.arr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.flat{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.slot{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.raw{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+  on.wd2(0n, 15n, xw, w, w0 => Nt.Mem.load(ws, pg, w0, i), {==},
+    _ => _ => +a => _ => h0 => mem.load.if.count_ok(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, ha, h0),
+    +a => h0 => mem.load.if.count_ok(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, ha, h0), h)
 
-def nat.wd.count_ok(m: Nat) -> {WdCountOk(Nt.Wd.nat{m}) == True{} : Bool}:
-  match m:
-    case 0n: {==}
-    case 1n+_: {==}
-
-def word.wd.count_ok(m: Nat, +t: Word(m)) -> {WdCountOk(Nt.Wd.word{m, t}) == True{} : Bool}:
-  match m:
-    case 0n: {==}
-    case 1n+_: {==}
-
-def wd.part.count_ok(xw: Nt.Wd, i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(xw, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+def wd.part.count_ok.num(x: Nt.Number, i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(Nv.Wd.Num.wd(x), i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
-  match xw i h:
-    case Nt.Wd.nat{1n++m} 0n h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.nat{m}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      nat.wd.count_ok(m)
-    case Nt.Wd.word{1n+_, WCon{b, _}} 0n h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.ctor{Nt.Name.bool(b)}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
-    case Nt.Wd.word{1n++m, WCon{_, +t}} 1n h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.word{m, t}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      word.wd.count_ok(m, t)
-    case Nt.Wd.u32{x} 0n h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.word{32n, x}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
-    case Nt.Wd.ptr{_, _, _, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.ctor{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.odd{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.lab{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.rfl{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.opq{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nil{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{0n} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{1n+_} 1n+_ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.word{0n, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.word{1n+_, WCon{_, _}} 2n+_ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.u32{_} 1n+_ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fun{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.exp{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.none{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.hdr{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fwd{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.num{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.arr{_, _, _, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.flat{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.slot{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.raw{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+  match x i h:
+    case Nt.Number.nat{1n++m} 0n h0: some.ok(Nt.Wd.nat{m}, w, nat.wd.count_ok(m), h0)
+    case Nt.Number.word{1n+_, WCon{b, _}} 0n h0: some.ok(Nt.Wd.ctor{Nt.Name.bool(b)}, w, {==}, h0)
+    case Nt.Number.word{1n++m, WCon{_, +t}} 1n h0: some.ok(Nt.Wd.word{m, t}, w, word.wd.count_ok(m, t), h0)
+    case Nt.Number.u32{U32{x0}} 0n h0: some.ok(Nt.Wd.word{32n, x0}, w, {==}, h0)
+    case Nt.Number.nat{0n} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Nt.Number.nat{1n+_} 1n+_ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Nt.Number.word{0n, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Nt.Number.word{1n+_, WCon{_, _}} 2n+_ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Nt.Number.u32{_} 1n+_ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+
+def wd.part.count_ok.none_own(x: Nv.Wd.Owned, +i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(Nv.Wd.Owned.wd(x), i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  match x h:
+    case Nv.Wd.Owned.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Owned.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+
+def wd.part.count_ok.none_named(x: Nv.Wd.Named, +i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(Nv.Wd.Named.wd(x), i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  match x h:
+    case Nv.Wd.Named.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Named.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Named.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+
+def wd.part.count_ok.none_atom(x: Nv.Wd.Atom, +i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(Nv.Wd.Atom.wd(x), i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  match x h:
+    case Nv.Wd.Atom.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Atom.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Atom.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Atom.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+
+def wd.part.count_ok.none_code(x: Nv.Wd.Code, +i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(Nv.Wd.Code.wd(x), i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  match x h:
+    case Nv.Wd.Code.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Code.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Code.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+
+def wd.part.count_ok.none_meta(x: Nv.Wd.Meta, +i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(Nv.Wd.Meta.wd(x), i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  match x h:
+    case Nv.Wd.Meta.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Meta.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Meta.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Meta.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Meta.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nv.Wd.Meta.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+
+def wd.part.count_ok(xw: Nt.Wd, +i: Nat, +w: Nt.Wd, h: {Nt.Wd.part(xw, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {WdCountOk(w) == True{} : Bool}:
+  Nv.wd.shape_elim(w0 => {Nt.Wd.part(w0, i) == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool}, xw,
+    o => h0 => wd.part.count_ok.none_own(o, i, w, h0),
+    nm => h0 => wd.part.count_ok.none_named(nm, i, w, h0),
+    at => h0 => wd.part.count_ok.none_atom(at, i, w, h0),
+    nm => h0 => wd.part.count_ok.num(nm, i, w, h0),
+    cd => h0 => wd.part.count_ok.none_code(cd, i, w, h0),
+    mt => h0 => wd.part.count_ok.none_meta(mt, i, w, h0))(h)
 
 def exp.field.if.count_ok(ok: Bool, +ws: List<&2, Nt.Wd>, +pg: Nat, xw: Nt.Wd, +i: Nat, +w: Nt.Wd,
   ha: AllCountOk(ws), h: {Nt.Exp.field.if(ok, ws, pg, xw, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
-  match ok xw h:
-    case True{} Nt.Wd.ptr{t, d, a, u} h0: mem.load.count_ok(ws, pg, Nt.Wd.ptr{t, d, a, u}, i, w, ha, h0)
-    case True{} Nt.Wd.ctor{k} h0: wd.part.count_ok(Nt.Wd.ctor{k}, i, w, h0)
-    case True{} Nt.Wd.odd{k} h0: wd.part.count_ok(Nt.Wd.odd{k}, i, w, h0)
-    case True{} Nt.Wd.lab{k} h0: wd.part.count_ok(Nt.Wd.lab{k}, i, w, h0)
-    case True{} Nt.Wd.rfl{} h0: wd.part.count_ok(Nt.Wd.rfl{}, i, w, h0)
-    case True{} Nt.Wd.opq{} h0: wd.part.count_ok(Nt.Wd.opq{}, i, w, h0)
-    case True{} Nt.Wd.nil{} h0: wd.part.count_ok(Nt.Wd.nil{}, i, w, h0)
-    case True{} Nt.Wd.nat{m} h0: wd.part.count_ok(Nt.Wd.nat{m}, i, w, h0)
-    case True{} Nt.Wd.word{m, x} h0: wd.part.count_ok(Nt.Wd.word{m, x}, i, w, h0)
-    case True{} Nt.Wd.u32{x} h0: wd.part.count_ok(Nt.Wd.u32{x}, i, w, h0)
-    case True{} Nt.Wd.fun{f} h0: wd.part.count_ok(Nt.Wd.fun{f}, i, w, h0)
-    case True{} Nt.Wd.exp{f} h0: wd.part.count_ok(Nt.Wd.exp{f}, i, w, h0)
-    case True{} Nt.Wd.none{} h0: wd.part.count_ok(Nt.Wd.none{}, i, w, h0)
-    case True{} Nt.Wd.hdr{m, f} h0: wd.part.count_ok(Nt.Wd.hdr{m, f}, i, w, h0)
-    case True{} Nt.Wd.fwd{a} h0: wd.part.count_ok(Nt.Wd.fwd{a}, i, w, h0)
-    case True{} Nt.Wd.adr{a} h0: wd.part.count_ok(Nt.Wd.adr{a}, i, w, h0)
-    case True{} Nt.Wd.num{m} h0: wd.part.count_ok(Nt.Wd.num{m}, i, w, h0)
-    case True{} Nt.Wd.arr{a, s, k, u} h0: wd.part.count_ok(Nt.Wd.arr{a, s, k, u}, i, w, h0)
-    case True{} Nt.Wd.flat{fws, fpg} h0: wd.part.count_ok(Nt.Wd.flat{fws, fpg}, i, w, h0)
-    case True{} Nt.Wd.slot{a, m} h0: wd.part.count_ok(Nt.Wd.slot{a, m}, i, w, h0)
-    case True{} Nt.Wd.raw{bs} h0: wd.part.count_ok(Nt.Wd.raw{bs}, i, w, h0)
-    case False{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+  match ok h:
+    case False{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case True{} h0:
+      Nv.wd.at.f(0n, Maybe<&2, Nt.Wd>, xw, w0 => Nt.Exp.field.if(True{}, ws, pg, w0, i), w0 => Nt.Wd.part(w0, i),
+        w0 => res => {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool},
+        w0 => h1 => wd.part.count_ok(w0, i, w, h1), {==},
+        +t => +d => +a => +u => h1 => mem.load.count_ok(ws, pg, Nt.Wd.ptr{t, d, a, u}, i, w, ha, h1))(h0)
 
 def raw.get.count_ok.of(mb: Maybe<&2, Word(8n)>, +w: Nt.Wd,
   h: {Maybe.map(&2, Word(8n), Nt.Wd, b => Nt.Wd.word{8n, b}, mb) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
   match mb h:
-    case Some{b} h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.word{8n, b}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
+    case Some{b} h0: some.ok(Nt.Wd.word{8n, b}, w, {==}, h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def raw.get.count_ok(mw: Maybe<&2, Nt.Wd>, +i: Nat, +w: Nt.Wd,
   h: {Nt.Raw.get(mw, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   match mw h:
-    case Some{Nt.Wd.raw{bs}} h0: raw.get.count_ok.of(List.get(&2, Word(8n), bs, i), w, h0)
-    case Some{Nt.Wd.ptr{_, _, _, _}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.ctor{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.odd{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.lab{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.rfl{}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.opq{}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.nil{}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.nat{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.word{_, _}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.u32{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.fun{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.exp{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.none{}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.hdr{_, _}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.fwd{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.adr{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.num{_}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.arr{_, _, _, _}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.flat{_, _}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Some{Nt.Wd.slot{_, _}} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Some{x} h0: on.wd(20n, x, w, w0 => Nt.Raw.get(Some{w0}, i), {==}, +bs => h1 => raw.get.count_ok.of(List.get(&2, Word(8n), bs, i), w, h1), h0)
 
 def mem.byte.count_ok(+ws: List<&2, Nt.Wd>, +pg: Nat, p: Nt.Place, +w: Nt.Wd,
   h: {Nt.Mem.byte(ws, pg, p) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   match p h:
     case Nt.Place{a, i} h0: raw.get.count_ok(Nt.Mem.load(ws, pg, Nt.Wd.adr{a}, 0n), i, w, h0)
 
-def exp.byte.run.count_ok(+ws: List<&2, Nt.Wd>, +pg: Nat, xw: Nt.Wd, yw: Nt.Wd, +w: Nt.Wd,
+def exp.byte.run.count_ok(+ws: List<&2, Nt.Wd>, +pg: Nat, xw: Nt.Wd, +yw: Nt.Wd, +w: Nt.Wd,
   h: {Nt.Exp.byte.run(ws, pg, Some{xw}, Some{yw}) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  match xw yw h:
-    case Nt.Wd.adr{b} Nt.Wd.num{m} h0: mem.byte.count_ok(ws, pg, Nt.Place.of(m, b), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.ptr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.ctor{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.odd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.lab{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.rfl{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.opq{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.nil{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.nat{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.word{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.u32{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.fun{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.exp{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.none{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.hdr{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.fwd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.adr{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.flat{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.slot{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.raw{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.ptr{_, _, _, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.ctor{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.odd{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.lab{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.rfl{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.opq{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nil{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.word{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.u32{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fun{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.exp{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.none{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.hdr{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fwd{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.num{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.arr{_, _, _, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.flat{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.slot{_, _} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.raw{_} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+  on.wd(15n, xw, w, w0 => Nt.Exp.byte.run(ws, pg, Some{w0}, Some{yw}), {==},
+    +b => h0 => on.wd(16n, yw, w, y0 => Nt.Exp.byte.run(ws, pg, Some{Nt.Wd.adr{b}}, Some{y0}), {==},
+      +m => h1 => mem.byte.count_ok(ws, pg, Nt.Place.of(m, b), w, h1), h0), h)
 
 def wd.nat.if.count_ok(ok: Bool, +m: Nat) -> {WdCountOk(Nt.Wd.nat.if(ok, m)) == True{} : Bool}:
   match ok:
@@ -2029,294 +1932,206 @@ def number.wd.count_ok(num: Nt.Number) -> {WdCountOk(Nt.Number.wd(num)) == True{
   match num:
     case Nt.Number.nat{+m}: wd.nat.if.count_ok(Nt.Nat.fits(m), m)
     case Nt.Number.u32{U32{_}}: {==}
-    case Nt.Number.word{+m, +w0}: word.wd.count_ok(m, w0)
+    case Nt.Number.word{+m, +t}: word.wd.count_ok(m, t)
 
 def number.wd.map.count_ok(mn: Maybe<&2, Nt.Number>, +w: Nt.Wd,
   h: {Maybe.map(&2, Nt.Number, Nt.Wd, Nt.Number.wd, mn) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
   match mn h:
-    case Some{+num} h0:
-      %K.some.inj(Nt.Wd, Nt.Number.wd(num), w, h0) : {WdCountOk(_) == True{} : Bool}
-      number.wd.count_ok(num)
+    case Some{+num} h0: some.ok(Nt.Number.wd(num), w, number.wd.count_ok(num), h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def prim.maybe.count_ok.b(+p: Nt.Prim, +a: Nt.Number, mb: Maybe<&2, Nt.Number>, +w: Nt.Wd,
   h: {Maybe.bind(&2, Nt.Number, Nt.Wd, mb, b => Maybe.map(&2, Nt.Number, Nt.Wd, Nt.Number.wd, Nt.Prim.run(p, a, b))) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
   match mb h:
-    case Some{b} h1: number.wd.map.count_ok(Nt.Prim.run(p, a, b), w, h1)
-    case None{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Some{b} h0: number.wd.map.count_ok(Nt.Prim.run(p, a, b), w, h0)
 
-def prim.maybe.count_ok(+p: Nt.Prim, mx: Maybe<&2, Nt.Number>, my: Maybe<&2, Nt.Number>, +w: Nt.Wd,
+def prim.maybe.count_ok(+p: Nt.Prim, mx: Maybe<&2, Nt.Number>, +my: Maybe<&2, Nt.Number>, +w: Nt.Wd,
   h: {Nt.Prim.maybe(p, mx, my) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   match mx h:
-    case Some{+a} h0: prim.maybe.count_ok.b(p, a, Nt.Number.second(Nt.Prim.is_two(p), a, my), w, h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case Some{+a} h0: prim.maybe.count_ok.b(p, a, Nt.Number.second(Nt.Prim.is_two(p), a, my), w, h0)
 
 def op.cons.of.count_ok(mb: Maybe<&2, Bool>, +m: Nat, +x0: Word(m), +w: Nt.Wd,
-  h: {Nt.Op.cons.of(mb, m, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  h: {Nt.Op.cons.of(mb, m, x0) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {WdCountOk(w) == True{} : Bool}:
   match mb h:
-    case Some{c} h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.word{1n+m, WCon{c, x0}}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
+    case Some{b} h0: some.ok(Nt.Wd.word{1n+m, WCon{b, x0}}, w, {==}, h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def op.snoc.of.count_ok(mb: Maybe<&2, Bool>, +m: Nat, +x0: Word(m), +w: Nt.Wd,
-  h: {Nt.Op.snoc.of(mb, m, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  h: {Nt.Op.snoc.of(mb, m, x0) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {WdCountOk(w) == True{} : Bool}:
   match mb h:
-    case Some{c} h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.word{1n+m, Nt.Word.snoc(m, x0, c)}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
+    case Some{b} h0: some.ok(Nt.Wd.word{1n+m, Nt.Word.snoc(m, x0, b)}, w, {==}, h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def op.to_u32.if.count_ok(ok: Bool, +x0: Word(32n), +w: Nt.Wd,
   h: {Nt.Op.to_u32.if(ok, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   match ok h:
-    case True{} h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.u32{x0}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
+    case True{} h0: some.ok(Nt.Wd.u32{x0}, w, {==}, h0)
     case False{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-
-def op.u32.of.count_ok(ok: Bool, u: U32, +w: Nt.Wd,
-  h: {Nt.Op.u32.of(ok, u) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  match ok u h:
-    case True{} U32{x0} h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.u32{x0}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
-    case False{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def op.build.of.count_ok(+k: Re.Bs(), m: Nat, +w: Nt.Wd,
   h: {Nt.Op.build.of(k, m) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   match m h:
-    case 0n h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.ctor{k}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
+    case 0n h0: some.ok(Nt.Wd.ctor{k}, w, {==}, h0)
     case 1n++p h0:
       +out = op.fit.out(Nat.is_lt(p, 15n), Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, False{}, 0n, False{}}, w, h0)
-      +hlt = K.p2.fst({Nat.is_lt(p, 15n) == True{} : Bool}, {Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, False{}, 0n, False{}} == w : Nt.Wd}, out)
-      +ew = K.p2.snd({Nat.is_lt(p, 15n) == True{} : Bool}, {Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, False{}, 0n, False{}} == w : Nt.Wd}, out)
-      %ew : {WdCountOk(_) == True{} : Bool}
-      hlt
+      %K.p2.snd({Nat.is_lt(p, 15n) == True{} : Bool}, {Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, False{}, 0n, False{}} == w : Nt.Wd}, out) : {WdCountOk(_) == True{} : Bool}
+      K.p2.fst({Nat.is_lt(p, 15n) == True{} : Bool}, {Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, False{}, 0n, False{}} == w : Nt.Wd}, out)
 
-def op.size.of.count_ok.x(t: Nt.Cell, x: Nt.Wd, +w: Nt.Wd,
-  h: {Nt.Op.size.of(t, x) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  match t h:
-    case Nt.Cell.ctor{_, m} h0: match x h0: case Nt.Wd.ptr{_, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ctor{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.odd{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.lab{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.rfl{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.opq{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.nil{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.nat{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.word{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.u32{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.fun{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.exp{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.none{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.hdr{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.fwd{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.adr{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.num{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.arr{_, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.flat{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.slot{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.raw{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-    case Nt.Cell.pair{_} h0: match x h0: case Nt.Wd.ptr{_, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ctor{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.odd{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.lab{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.rfl{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.opq{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.nil{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.nat{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.word{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.u32{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.fun{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.exp{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.none{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.hdr{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.fwd{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.adr{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.num{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.arr{_, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.flat{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.slot{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.raw{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-    case Nt.Cell.con{} h0: match x h0: case Nt.Wd.ptr{_, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ctor{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.odd{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.lab{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.rfl{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.opq{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.nil{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.nat{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.word{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.u32{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.fun{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.exp{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.none{} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.hdr{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.fwd{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.adr{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.num{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.arr{_, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.flat{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.slot{_, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.raw{_} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{2n}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-    case Nt.Cell.fun{} h0: match x h0: case Nt.Wd.hdr{m, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Cell.exp{} h0: match x h0: case Nt.Wd.hdr{m, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Cell.frame{} h0: match x h0: case Nt.Wd.hdr{m, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+def size.const.ok(x: Nt.Wd, +m: Nat, +w: Nt.Wd, -f: Nt.Wd -> Maybe<&2, Nt.Wd>,
+  ef: {Nv.wd.mask_f(13n, Maybe<&2, Nt.Wd>, f, _ => Some{Nt.Wd.num{m}}) == Nv.wd.def_f(Maybe<&2, Nt.Wd>, _ => Some{Nt.Wd.num{m}}) : Nt.Wd -> Maybe<&2, Nt.Wd>},
+  ehdr: Nv.Wd.HitF(13n, Maybe<&2, Nt.Wd>, f, _ => res => {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool}),
+  h: {f(x) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  Nv.wd.at.f(13n, Maybe<&2, Nt.Wd>, x, f, _ => Some{Nt.Wd.num{m}},
+    _ => res => {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool},
+    _ => h1 => some.ok(Nt.Wd.num{m}, w, {==}, h1), ef, ehdr)(h)
 
 def op.size.of.count_ok(t: Nt.Cell, x: Nt.Wd, +w: Nt.Wd,
   h: {Nt.Op.size.of(t, x) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  op.size.of.count_ok.x(t, x, w, h)
+  match t h:
+    case Nt.Cell.ctor{+k, +m} h0: size.const.ok(x, m, w, x0 => Nt.Op.size.of(Nt.Cell.ctor{k, m}, x0), {==}, _ => _ => h1 => some.ok(Nt.Wd.num{m}, w, {==}, h1), h0)
+    case Nt.Cell.pair{+q} h0: size.const.ok(x, 2n, w, x0 => Nt.Op.size.of(Nt.Cell.pair{q}, x0), {==}, _ => _ => h1 => some.ok(Nt.Wd.num{2n}, w, {==}, h1), h0)
+    case Nt.Cell.con{} h0: size.const.ok(x, 2n, w, x0 => Nt.Op.size.of(Nt.Cell.con{}, x0), {==}, _ => _ => h1 => some.ok(Nt.Wd.num{2n}, w, {==}, h1), h0)
+    case Nt.Cell.fun{} h0: on.wd(13n, x, w, x0 => Nt.Op.size.of(Nt.Cell.fun{}, x0), {==}, +m => _ => h1 => some.ok(Nt.Wd.num{m}, w, {==}, h1), h0)
+    case Nt.Cell.exp{} h0: on.wd(13n, x, w, x0 => Nt.Op.size.of(Nt.Cell.exp{}, x0), {==}, +m => _ => h1 => some.ok(Nt.Wd.num{m}, w, {==}, h1), h0)
+    case Nt.Cell.frame{} h0: on.wd(13n, x, w, x0 => Nt.Op.size.of(Nt.Cell.frame{}, x0), {==}, +m => _ => h1 => some.ok(Nt.Wd.num{m}, w, {==}, h1), h0)
 
 def flat.whole.count_ok.of(+a: Nat, ml: Maybe<&2, Nat>, +w: Nt.Wd,
   h: {Maybe.map(&2, Nat, Nt.Wd, k => Nt.Wd.arr{a, 0n, k, True{}}, ml) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {WdCountOk(w) == True{} : Bool}:
   match ml h:
-    case Some{k} h0:
-      %K.some.inj(Nt.Wd, Nt.Wd.arr{a, 0n, k, True{}}, w, h0) : {WdCountOk(_) == True{} : Bool}
-      {==}
+    case Some{k} h0: some.ok(Nt.Wd.arr{a, 0n, k, True{}}, w, {==}, h0)
     case None{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def place.adr.count_ok(p: Nt.Place) -> {WdCountOk(Nt.Place.adr(p)) == True{} : Bool}:
   match p:
     case Nt.Place{_, _}: {==}
 
-def op.calc.count_ok.cons(x: Nt.Wd, y: Nt.Wd, +w: Nt.Wd,
-  h: {Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  match y h:
-    case Nt.Wd.word{m, y0} h0: op.cons.of.count_ok(Nt.Wd.bit(x), m, y0, w, h0)
-    case Nt.Wd.ptr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.ctor{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.odd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.lab{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.rfl{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.opq{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nil{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.u32{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fun{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.exp{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.none{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.hdr{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fwd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.num{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.arr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.flat{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.slot{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.raw{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+def op.calc.count_ok.arr_half(k: Nat, +a: Nat, +s: Nat, +u: Bool, +y: Nt.Wd, is_r: Bool, +w: Nt.Wd,
+  h: {Bool.pick(Maybe<&2, Nt.Wd>, is_r, Nt.Op.calc(Nt.Op.right{}, Nt.Wd.arr{a, s, k, u}, y), Nt.Op.calc(Nt.Op.left{}, Nt.Wd.arr{a, s, k, u}, y)) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {WdCountOk(w) == True{} : Bool}:
+  match k is_r h:
+    case 0n False{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case 1n+k0 False{} h0: some.ok(Nt.Wd.arr{a, s, k0, False{}}, w, {==}, h0)
+    case 0n True{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
+    case 1n+(+k0) True{} h0: some.ok(Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k0), s), k0, False{}}, w, {==}, h0)
 
-def op.calc.count_ok.snoc(x: Nt.Wd, y: Nt.Wd, +w: Nt.Wd,
-  h: {Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  match y h:
-    case Nt.Wd.word{m, y0} h0: op.snoc.of.count_ok(Nt.Wd.bit(x), m, y0, w, h0)
-    case Nt.Wd.ptr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.ctor{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.odd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.lab{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.rfl{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.opq{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nil{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.u32{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fun{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.exp{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.none{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.hdr{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fwd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.num{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.arr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.flat{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.slot{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.raw{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-
-def op.calc.count_ok.size(x: Nt.Wd, y: Nt.Wd, +w: Nt.Wd,
-  h: {Nt.Op.calc(Nt.Op.size{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
-  match y h:
-    case Nt.Wd.ptr{t, _, _, _} h0: op.size.of.count_ok(t, x, w, h0)
-    case Nt.Wd.ctor{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.odd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.lab{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.rfl{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.opq{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nil{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.nat{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.word{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.u32{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fun{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.exp{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.none{} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.hdr{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.fwd{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.adr{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.num{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.arr{_, _, _, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.flat{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.slot{_, _} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-    case Nt.Wd.raw{_} h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
-
-def wd.count_ok.ptr(t: Nt.Cell, +d1: Bool, +a1: Nat, +u1: Bool, +d2: Bool, +a2: Nat, +u2: Bool,
-  h: {WdCountOk(Nt.Wd.ptr{t, d1, a1, u1}) == True{} : Bool}) -> {WdCountOk(Nt.Wd.ptr{t, d2, a2, u2}) == True{} : Bool}:
-  match t h:
-    case Nt.Cell.ctor{_, _} h0: h0
-    case Nt.Cell.pair{_} _: {==}
-    case Nt.Cell.con{} _: {==}
-    case Nt.Cell.fun{} _: {==}
-    case Nt.Cell.exp{} _: {==}
-    case Nt.Cell.frame{} _: {==}
+def op.u32.of.count_ok(ok: Bool, u: U32, +w: Nt.Wd,
+  h: {Nt.Op.u32.of(ok, u) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
+  match ok u h:
+    case True{} U32{x0} h0: some.ok(Nt.Wd.u32{x0}, w, {==}, h0)
+    case False{} _ h0: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h0)
 
 def op.calc.count_ok(o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd,
   +hx: {WdCountOk(x) == True{} : Bool},
   h: {Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {WdCountOk(w) == True{} : Bool}:
   match o h:
-    case Nt.Op.q1{} h0: match x h0:
-      case Nt.Wd.ptr{t, d, a, _} h1: match t h1: case Nt.Cell.pair{_} h2: %K.some.inj(Nt.Wd, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Cell.ctor{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.con{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.fun{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.exp{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.frame{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.succ{} h0: match x h0:
-      case Nt.Wd.nat{m} h1: %K.some.inj(Nt.Wd, Nt.Wd.nat{1n+m}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.cons{} h0: op.calc.count_ok.cons(x, y, w, h0)
-    case Nt.Op.snoc{} h0: op.calc.count_ok.snoc(x, y, w, h0)
-    case Nt.Op.to_u32{} h0: match x h0:
-      case Nt.Wd.word{+m, x0} h1: op.to_u32.if.count_ok(Nat.is_eq(m, 32n), Sd.Word.resize(m, 32n, x0), w, h1)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.label{} h0: match x h0:
-      case Nt.Wd.ptr{t, _, _, _} h1: match t h1: case Nt.Cell.ctor{k, _} h2: %K.some.inj(Nt.Wd, Nt.Wd.lab{k}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Cell.pair{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.con{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.fun{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.exp{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Cell.frame{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ctor{k} h1: %K.some.inj(Nt.Wd, Nt.Wd.lab{k}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.build{} h0: match x h0:
-      case Nt.Wd.lab{k} h1: match y h1: case Nt.Wd.num{m} h2: op.build.of.count_ok(k, m, w, h2) case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.odd{} h0: match x h0:
-      case Nt.Wd.lab{k} h1: %K.some.inj(Nt.Wd, Nt.Wd.odd{k}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.data{} h0: match x h0 hx:
-      case Nt.Wd.ptr{+t, +d, +a, +u} h1 hx1: %K.some.inj(Nt.Wd, Nt.Wd.ptr{t, True{}, a, u}, w, h1) : {WdCountOk(_) == True{} : Bool}; wd.count_ok.ptr(t, d, a, u, True{}, a, u, hx1)
-      case Nt.Wd.ctor{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
+    case Nt.Op.q1{} h0: on.wd(0n, x, w, x0 => Nt.Op.calc(Nt.Op.q1{}, x0, y), {==}, +t => +d => +a => +u => h1 => on.cell(1n, t, w, t0 => Nt.Op.calc(Nt.Op.q1{}, Nt.Wd.ptr{t0, d, a, u}, y), {==}, _ => h2 => some.ok(Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}, w, {==}, h2), h1), h0)
+    case Nt.Op.succ{} h0: on.wd(7n, x, w, x0 => Nt.Op.calc(Nt.Op.succ{}, x0, y), {==}, +m => h1 => some.ok(Nt.Wd.nat{1n+m}, w, {==}, h1), h0)
+    case Nt.Op.cons{} h0: on.wd(8n, y, w, y0 => Nt.Op.calc(Nt.Op.cons{}, x, y0), {==}, +m => +y0 => h1 => op.cons.of.count_ok(Nt.Wd.bit(x), m, y0, w, h1), h0)
+    case Nt.Op.snoc{} h0: on.wd(8n, y, w, y0 => Nt.Op.calc(Nt.Op.snoc{}, x, y0), {==}, +m => +y0 => h1 => op.snoc.of.count_ok(Nt.Wd.bit(x), m, y0, w, h1), h0)
+    case Nt.Op.to_u32{} h0: on.wd(8n, x, w, x0 => Nt.Op.calc(Nt.Op.to_u32{}, x0, y), {==}, +m => +x0 => h1 => op.to_u32.if.count_ok(Nat.is_eq(m, 32n), Sd.Word.resize(m, 32n, x0), w, h1), h0)
+    case Nt.Op.label{} h0: on.wd2(0n, 1n, x, w, x0 => Nt.Op.calc(Nt.Op.label{}, x0, y), {==}, +t => +d => +a => +u => h1 => on.cell(0n, t, w, t0 => Nt.Op.calc(Nt.Op.label{}, Nt.Wd.ptr{t0, d, a, u}, y), {==}, +k => _ => h2 => some.ok(Nt.Wd.lab{k}, w, {==}, h2), h1), +k => h1 => some.ok(Nt.Wd.lab{k}, w, {==}, h1), h0)
+    case Nt.Op.build{} h0: on.wd(3n, x, w, x0 => Nt.Op.calc(Nt.Op.build{}, x0, y), {==}, +k => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.build{}, Nt.Wd.lab{k}, y0), {==}, +m => h2 => op.build.of.count_ok(k, m, w, h2), h1), h0)
+    case Nt.Op.odd{} h0: on.wd(3n, x, w, x0 => Nt.Op.calc(Nt.Op.odd{}, x0, y), {==}, +k => h1 => some.ok(Nt.Wd.odd{k}, w, {==}, h1), h0)
+    case Nt.Op.data{} h0:
+      Nv.wd.at.f(0n, Maybe<&2, Nt.Wd>, x, x0 => Nt.Op.calc(Nt.Op.data{}, x0, y), _ => None{},
+        x0 => res => {WdCountOk(x0) == True{} : Bool} -> {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool},
+        _ => _ => h1 => K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1), {==},
+        +t => +d => +a => +u => hx1 => h1 => some.ok(Nt.Wd.ptr{t, True{}, a, u}, w, wd.count_ok.ptr(t, d, a, u, True{}, a, u, hx1), h1))(hx)(h0)
     case Nt.Op.prim{+p} h0: prim.maybe.count_ok(p, Nt.Wd.number(x), Nt.Wd.number(y), w, h0)
-    case Nt.Op.move{} h0: match x h0 hx:
-      case Nt.Wd.ptr{+t, +d, +a0, +u} h1 hx1: match y h1: case Nt.Wd.adr{+a} h2: %K.some.inj(Nt.Wd, Nt.Wd.ptr{t, d, a, u}, w, h2) : {WdCountOk(_) == True{} : Bool}; wd.count_ok.ptr(t, d, a0, u, d, a, u, hx1) case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.num{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.arr{_, s, k, u} h1 _: match y h1: case Nt.Wd.adr{a} h2: %K.some.inj(Nt.Wd, Nt.Wd.arr{a, s, k, u}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.num{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ctor{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1 _: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.adr{} h0: match x h0:
-      case Nt.Wd.ptr{_, _, a, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.adr{a}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.fwd{a} h1: %K.some.inj(Nt.Wd, Nt.Wd.adr{a}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.arr{a, _, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.adr{a}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.fwd{} h0: match x h0:
-      case Nt.Wd.adr{a} h1: %K.some.inj(Nt.Wd, Nt.Wd.fwd{a}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.size{} h0: op.calc.count_ok.size(x, y, w, h0)
-    case Nt.Op.plus{} h0: match x h0:
-      case Nt.Wd.adr{a} h1: match y h1: case Nt.Wd.num{m} h2: %K.some.inj(Nt.Wd, Nt.Wd.adr{Nat.add(m, a)}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.minus{} h0: match x h0:
-      case Nt.Wd.adr{+a} h1: match y h1: case Nt.Wd.num{+m} h2: %K.p2.snd({Nat.is_le(m, a) == True{} : Bool}, {Nt.Wd.adr{Nat.sub(a, m)} == w : Nt.Wd}, op.fit.out(Nat.is_le(m, a), Nt.Wd.adr{Nat.sub(a, m)}, w, h2)) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.at{} h0: match x h0:
-      case Nt.Wd.adr{+a} h1: match y h1: case Nt.Wd.num{+m} h2: %K.some.inj(Nt.Wd, Nt.Place.adr(Nt.Place.of(m, a)), w, h2) : {WdCountOk(_) == True{} : Bool}; place.adr.count_ok(Nt.Place.of(m, a)) case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.span{} h0: match x h0:
-      case Nt.Wd.adr{+a} h1: match y h1: case Nt.Wd.adr{+b} h2: %K.p2.snd({Nat.is_le(b, a) == True{} : Bool}, {Nt.Wd.num{Nat.sub(a, b)} == w : Nt.Wd}, op.fit.out(Nat.is_le(b, a), Nt.Wd.num{Nat.sub(a, b)}, w, h2)) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.num{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.add{} h0: match x h0:
-      case Nt.Wd.num{a} h1: match y h1: case Nt.Wd.num{m} h2: %K.some.inj(Nt.Wd, Nt.Wd.num{Nat.add(m, a)}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.mul{} h0: match x h0:
-      case Nt.Wd.num{a} h1: match y h1: case Nt.Wd.num{m} h2: %K.some.inj(Nt.Wd, Nt.Wd.num{Nat.mul(m, a)}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.sub{} h0: match x h0:
-      case Nt.Wd.num{+a} h1: match y h1: case Nt.Wd.num{+m} h2: %K.p2.snd({Nat.is_le(m, a) == True{} : Bool}, {Nt.Wd.num{Nat.sub(a, m)} == w : Nt.Wd}, op.fit.out(Nat.is_le(m, a), Nt.Wd.num{Nat.sub(a, m)}, w, h2)) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.half{} h0: match x h0:
-      case Nt.Wd.num{a} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{Nt.Nat.half(a)}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.words{} h0: match x h0:
-      case Nt.Wd.num{a} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{Nt.Byte.words(a)}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.slot{} h0: match x h0:
-      case Nt.Wd.adr{a} h1: match y h1: case Nt.Wd.num{m} h2: %K.some.inj(Nt.Wd, Nt.Wd.slot{a, m}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==} case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.left{} h0: match x h0:
-      case Nt.Wd.arr{a, s, k, _} h1: match k h1: case 0n h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case 1n+k0 h2: %K.some.inj(Nt.Wd, Nt.Wd.arr{a, s, k0, False{}}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.right{} h0: match x h0:
-      case Nt.Wd.arr{a, s, k, _} h1: match k h1: case 0n h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case 1n++k0 h2: %K.some.inj(Nt.Wd, Nt.Wd.arr{a, Nat.add(Nt.Flat.size(k0), s), k0, False{}}, w, h2) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.from{} h0: match x h0:
-      case Nt.Wd.arr{_, s, _, _} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{s}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.count{} h0: match x h0:
-      case Nt.Wd.arr{_, _, +k, _} h1: %K.some.inj(Nt.Wd, Nt.Number.wd(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))}), w, h1) : {WdCountOk(_) == True{} : Bool}; number.wd.count_ok(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))})
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.arr{} h0: match x h0:
-      case Nt.Wd.adr{a} h1: match y h1: case Nt.Wd.num{m} h2: flat.whole.count_ok.of(a, Nt.Flat.log(1n+Nt.Flat.depth(), m), w, h2) case Nt.Wd.ptr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.ctor{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.odd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.lab{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.rfl{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.opq{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nil{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.nat{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.word{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.u32{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fun{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.exp{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.none{} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.hdr{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.fwd{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.adr{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.arr{_, _, _, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.flat{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.slot{_, _} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2) case Nt.Wd.raw{_} h2: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h2)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.num{} h0: match x h0:
-      case Nt.Wd.u32{x0} h1: %K.some.inj(Nt.Wd, Nt.Wd.num{U32.to_nat(U32{x0})}, w, h1) : {WdCountOk(_) == True{} : Bool}; {==}
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.num{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.u32_of_num{} h0: match x h0:
-      case Nt.Wd.num{+m} h1: op.u32.of.count_ok(Nat.is_eq(U32.to_nat(U32.from_nat(m)), m), U32.from_nat(m), w, h1)
-      case Nt.Wd.ptr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.ctor{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.odd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.lab{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.rfl{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.opq{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nil{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.nat{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.word{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.u32{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fun{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.exp{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.none{} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.hdr{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.fwd{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.adr{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.arr{_, _, _, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.flat{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.slot{_, _} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1) case Nt.Wd.raw{_} h1: K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1)
-    case Nt.Op.share{} h0:
-      %K.p2.snd({Nt.Wd.is_value(x) == True{} : Bool}, {Nt.Wd.with_u(x, False{}) == w : Nt.Wd}, op.fit.out(Nt.Wd.is_value(x), Nt.Wd.with_u(x, False{}), w, h0)) : {WdCountOk(_) == True{} : Bool}
-      wd.count_ok.with_u(x, False{}, hx)
-    case Nt.Op.keep{} h0:
-      %K.p2.snd({(Nt.Wd.is_value(x) && Nt.Wd.is_value(y)) == True{} : Bool}, {Nt.Wd.with_u(x, Nt.Wd.u(x) && Nt.Wd.u(y)) == w : Nt.Wd},
-        op.fit.out(Nt.Wd.is_value(x) && Nt.Wd.is_value(y), Nt.Wd.with_u(x, Nt.Wd.u(x) && Nt.Wd.u(y)), w, h0)) : {WdCountOk(_) == True{} : Bool}
-      wd.count_ok.with_u(x, Nt.Wd.u(x) && Nt.Wd.u(y), hx)
-    case Nt.Op.own{} h0:
-      %K.p2.snd({(Nt.Wd.has_room(x) && Nt.Wd.is_value(y)) == True{} : Bool}, {Nt.Wd.with_u(x, Nt.Wd.u(x) || Nt.Wd.u(y)) == w : Nt.Wd},
-        op.fit.out(Nt.Wd.has_room(x) && Nt.Wd.is_value(y), Nt.Wd.with_u(x, Nt.Wd.u(x) || Nt.Wd.u(y)), w, h0)) : {WdCountOk(_) == True{} : Bool}
-      wd.count_ok.with_u(x, Nt.Wd.u(x) || Nt.Wd.u(y), hx)
-    case Nt.Op.fresh{} h0:
-      %K.p2.snd({Nt.Wd.has_room(x) == True{} : Bool}, {Nt.Wd.with_u(x, True{}) == w : Nt.Wd}, op.fit.out(Nt.Wd.has_room(x), Nt.Wd.with_u(x, True{}), w, h0)) : {WdCountOk(_) == True{} : Bool}
-      wd.count_ok.with_u(x, True{}, hx)
+    case Nt.Op.move{} h0:
+      Nv.wd.at.f2(0n, 17n, Maybe<&2, Nt.Wd>, x, x0 => Nt.Op.calc(Nt.Op.move{}, x0, y), _ => None{},
+        x0 => res => {WdCountOk(x0) == True{} : Bool} -> {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool},
+        _ => _ => h1 => K.none.some(Nt.Wd, {WdCountOk(w) == True{} : Bool}, w, h1), {==},
+        +t => +d => +a0 => +u => hx1 => h1 => on.wd(15n, y, w, y0 => Nt.Op.calc(Nt.Op.move{}, Nt.Wd.ptr{t, d, a0, u}, y0), {==}, +a => h2 => some.ok(Nt.Wd.ptr{t, d, a, u}, w, wd.count_ok.ptr(t, d, a0, u, d, a, u, hx1), h2), h1),
+        +a0 => +s => +k => +u => _ => h1 => on.wd(15n, y, w, y0 => Nt.Op.calc(Nt.Op.move{}, Nt.Wd.arr{a0, s, k, u}, y0), {==}, +a => h2 => some.ok(Nt.Wd.arr{a, s, k, u}, w, {==}, h2), h1))(hx)(h0)
+    case Nt.Op.adr{} h0:
+      Nv.wd.at.f2(0n, 14n, Maybe<&2, Nt.Wd>, x, x0 => Nt.Op.calc(Nt.Op.adr{}, x0, y), x0 => Nv.wd.mask_f2(0n, 14n, Maybe<&2, Nt.Wd>, w0 => Nt.Op.calc(Nt.Op.adr{}, w0, y), _ => None{})(x0),
+        x0 => res => {res == Some{w} : Maybe<&2, Nt.Wd>} -> {WdCountOk(w) == True{} : Bool},
+        x0 => h1 => on.wd(17n, x0, w, w0 => Nv.wd.mask_f2(0n, 14n, Maybe<&2, Nt.Wd>, w1 => Nt.Op.calc(Nt.Op.adr{}, w1, y), _ => None{})(w0), {==}, +a => _ => _ => _ => h2 => some.ok(Nt.Wd.adr{a}, w, {==}, h2), h1), {==},
+        _ => _ => +a => _ => h1 => some.ok(Nt.Wd.adr{a}, w, {==}, h1),
+        +a => h1 => some.ok(Nt.Wd.adr{a}, w, {==}, h1))(h0)
+    case Nt.Op.fwd{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.fwd{}, x0, y), {==}, +a => h1 => some.ok(Nt.Wd.fwd{a}, w, {==}, h1), h0)
+    case Nt.Op.size{} h0: on.wd(0n, y, w, y0 => Nt.Op.calc(Nt.Op.size{}, x, y0), {==}, +t => _ => _ => _ => h1 => op.size.of.count_ok(t, x, w, h1), h0)
+    case Nt.Op.plus{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.plus{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.plus{}, Nt.Wd.adr{a}, y0), {==}, +m => h2 => some.ok(Nt.Wd.adr{Nat.add(m, a)}, w, {==}, h2), h1), h0)
+    case Nt.Op.minus{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.minus{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.minus{}, Nt.Wd.adr{a}, y0), {==}, +m => h2 => fit.ok.w(Nat.is_le(m, a), Nt.Wd.adr{Nat.sub(a, m)}, w, {==}, h2), h1), h0)
+    case Nt.Op.at{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.at{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.at{}, Nt.Wd.adr{a}, y0), {==}, +m => h2 => some.ok(Nt.Place.adr(Nt.Place.of(m, a)), w, place.adr.count_ok(Nt.Place.of(m, a)), h2), h1), h0)
+    case Nt.Op.span{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.span{}, x0, y), {==}, +a => h1 => on.wd(15n, y, w, y0 => Nt.Op.calc(Nt.Op.span{}, Nt.Wd.adr{a}, y0), {==}, +b => h2 => fit.ok.w(Nat.is_le(b, a), Nt.Wd.num{Nat.sub(a, b)}, w, {==}, h2), h1), h0)
+    case Nt.Op.add{} h0: on.wd(16n, x, w, x0 => Nt.Op.calc(Nt.Op.add{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.add{}, Nt.Wd.num{a}, y0), {==}, +m => h2 => some.ok(Nt.Wd.num{Nat.add(m, a)}, w, {==}, h2), h1), h0)
+    case Nt.Op.mul{} h0: on.wd(16n, x, w, x0 => Nt.Op.calc(Nt.Op.mul{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.mul{}, Nt.Wd.num{a}, y0), {==}, +m => h2 => some.ok(Nt.Wd.num{Nat.mul(m, a)}, w, {==}, h2), h1), h0)
+    case Nt.Op.sub{} h0: on.wd(16n, x, w, x0 => Nt.Op.calc(Nt.Op.sub{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.sub{}, Nt.Wd.num{a}, y0), {==}, +m => h2 => fit.ok.w(Nat.is_le(m, a), Nt.Wd.num{Nat.sub(a, m)}, w, {==}, h2), h1), h0)
+    case Nt.Op.half{} h0: on.wd(16n, x, w, x0 => Nt.Op.calc(Nt.Op.half{}, x0, y), {==}, +a => h1 => some.ok(Nt.Wd.num{Nt.Nat.half(a)}, w, {==}, h1), h0)
+    case Nt.Op.words{} h0: on.wd(16n, x, w, x0 => Nt.Op.calc(Nt.Op.words{}, x0, y), {==}, +a => h1 => some.ok(Nt.Wd.num{Nt.Byte.words(a)}, w, {==}, h1), h0)
+    case Nt.Op.slot{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.slot{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.slot{}, Nt.Wd.adr{a}, y0), {==}, +m => h2 => some.ok(Nt.Wd.slot{a, m}, w, {==}, h2), h1), h0)
+    case Nt.Op.left{} h0: on.wd(17n, x, w, x0 => Nt.Op.calc(Nt.Op.left{}, x0, y), {==}, +a => +s => +k => +u => h1 => op.calc.count_ok.arr_half(k, a, s, u, y, False{}, w, h1), h0)
+    case Nt.Op.right{} h0: on.wd(17n, x, w, x0 => Nt.Op.calc(Nt.Op.right{}, x0, y), {==}, +a => +s => +k => +u => h1 => op.calc.count_ok.arr_half(k, a, s, u, y, True{}, w, h1), h0)
+    case Nt.Op.from{} h0: on.wd(17n, x, w, x0 => Nt.Op.calc(Nt.Op.from{}, x0, y), {==}, _ => +s => _ => _ => h1 => some.ok(Nt.Wd.num{s}, w, {==}, h1), h0)
+    case Nt.Op.count{} h0: on.wd(17n, x, w, x0 => Nt.Op.calc(Nt.Op.count{}, x0, y), {==}, _ => _ => +k => _ => h1 => some.ok(Nt.Number.wd(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))}), w, number.wd.count_ok(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))}), h1), h0)
+    case Nt.Op.arr{} h0: on.wd(15n, x, w, x0 => Nt.Op.calc(Nt.Op.arr{}, x0, y), {==}, +a => h1 => on.wd(16n, y, w, y0 => Nt.Op.calc(Nt.Op.arr{}, Nt.Wd.adr{a}, y0), {==}, +m => h2 => flat.whole.count_ok.of(a, Nt.Flat.log(1n+Nt.Flat.depth(), m), w, h2), h1), h0)
+    case Nt.Op.num{} h0: on.wd(9n, x, w, x0 => Nt.Op.calc(Nt.Op.num{}, x0, y), {==}, +x0 => h1 => some.ok(Nt.Wd.num{U32.to_nat(U32{x0})}, w, {==}, h1), h0)
+    case Nt.Op.u32_of_num{} h0: on.wd(16n, x, w, x0 => Nt.Op.calc(Nt.Op.u32_of_num{}, x0, y), {==}, +m => h1 => op.u32.of.count_ok(Nat.is_eq(U32.to_nat(U32.from_nat(m)), m), U32.from_nat(m), w, h1), h0)
+    case Nt.Op.share{} h0: fit.ok.w(Nt.Wd.is_value(x), Nt.Wd.with_u(x, False{}), w, wd.count_ok.with_u(x, False{}, hx), h0)
+    case Nt.Op.keep{} h0: fit.ok.w(Nt.Wd.is_value(x) && Nt.Wd.is_value(y), Nt.Wd.with_u(x, Nt.Wd.u(x) && Nt.Wd.u(y)), w, wd.count_ok.with_u(x, Nt.Wd.u(x) && Nt.Wd.u(y), hx), h0)
+    case Nt.Op.own{} h0: fit.ok.w(Nt.Wd.has_room(x) && Nt.Wd.is_value(y), Nt.Wd.with_u(x, Nt.Wd.u(x) || Nt.Wd.u(y)), w, wd.count_ok.with_u(x, Nt.Wd.u(x) || Nt.Wd.u(y), hx), h0)
+    case Nt.Op.fresh{} h0: fit.ok.w(Nt.Wd.has_room(x), Nt.Wd.with_u(x, True{}), w, wd.count_ok.with_u(x, True{}, hx), h0)
+
+def wd.fit.eq.own(x: Nv.Wd.Owned, +r: Nt.Wd, h: {Nt.Wd.fit(Nv.Wd.Owned.wd(x)) == Some{r} : Maybe<&2, Nt.Wd>}) -> {Nv.Wd.Owned.wd(x) == r : Nt.Wd}:
+  match x h:
+    case Nv.Wd.Owned.ptr{t, d, +a, u} h0: K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.ptr{t, d, a, u} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, u}, r, h0))
+    case Nv.Wd.Owned.arr{+a, +s, +k, u} h0: K.p2.snd({(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k)) == True{} : Bool}, {Nt.Wd.arr{a, s, k, u} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, r, h0))
+
+def wd.fit.eq.num(x: Nt.Number, +r: Nt.Wd, h: {Nt.Wd.fit(Nv.Wd.Num.wd(x)) == Some{r} : Maybe<&2, Nt.Wd>}) -> {Nv.Wd.Num.wd(x) == r : Nt.Wd}:
+  match x h:
+    case Nt.Number.nat{+m} h0: K.p2.snd({Nt.Nat.fits(m) == True{} : Bool}, {Nt.Wd.nat{m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(m), Nt.Wd.nat{m}, r, h0))
+    case Nt.Number.word{+m, w0} h0: K.p2.snd({Nat.is_le(m, 32n) == True{} : Bool}, {Nt.Wd.word{m, w0} == r : Nt.Wd}, op.fit.out(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, r, h0))
+    case Nt.Number.u32{U32{w0}} h0: K.some.inj(Nt.Wd, Nt.Wd.u32{w0}, r, h0)
+
+def wd.fit.eq.meta(x: Nv.Wd.Meta, +r: Nt.Wd, h: {Nt.Wd.fit(Nv.Wd.Meta.wd(x)) == Some{r} : Maybe<&2, Nt.Wd>}) -> {Nv.Wd.Meta.wd(x) == r : Nt.Wd}:
+  match x h:
+    case Nv.Wd.Meta.fwd{+a} h0: K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.fwd{a} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, r, h0))
+    case Nv.Wd.Meta.adr{+a} h0: K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {Nt.Wd.adr{a} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(a), Nt.Wd.adr{a}, r, h0))
+    case Nv.Wd.Meta.num{+m} h0: K.p2.snd({Nt.Nat.fits(m) == True{} : Bool}, {Nt.Wd.num{m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(m), Nt.Wd.num{m}, r, h0))
+    case Nv.Wd.Meta.slot{+a, +m} h0: K.p2.snd({(Nt.Nat.fits8(a) && Nt.Nat.fits(m)) == True{} : Bool}, {Nt.Wd.slot{a, m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a) && Nt.Nat.fits(m), Nt.Wd.slot{a, m}, r, h0))
+    case Nv.Wd.Meta.flat{fws, fpg} h0: K.some.inj(Nt.Wd, Nt.Wd.flat{fws, fpg}, r, h0)
+    case Nv.Wd.Meta.raw{bs} h0: K.some.inj(Nt.Wd, Nt.Wd.raw{bs}, r, h0)
+
+def wd.fit.eq.some(-A: Data, f: A -> Nt.Wd, +x: A, +r: Nt.Wd,
+  ef: {Nt.Wd.fit(f(x)) == Some{f(x)} : Maybe<&2, Nt.Wd>}, h: {Nt.Wd.fit(f(x)) == Some{r} : Maybe<&2, Nt.Wd>}) -> {f(x) == r : Nt.Wd}:
+  K.some.inj(Nt.Wd, f(x), r, Equal.trans(Maybe<&2, Nt.Wd>, Some{f(x)}, Nt.Wd.fit(f(x)), Some{r}, Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wd.fit(f(x)), Some{f(x)}, ef), h))
+
+def wd.fit.eq.named(x: Nv.Wd.Named) -> {Nt.Wd.fit(Nv.Wd.Named.wd(x)) == Some{Nv.Wd.Named.wd(x)} : Maybe<&2, Nt.Wd>}:
+  match x:
+    case Nv.Wd.Named.ctor{_}: {==}
+    case Nv.Wd.Named.odd{_}: {==}
+    case Nv.Wd.Named.lab{_}: {==}
+
+def wd.fit.eq.atom(x: Nv.Wd.Atom) -> {Nt.Wd.fit(Nv.Wd.Atom.wd(x)) == Some{Nv.Wd.Atom.wd(x)} : Maybe<&2, Nt.Wd>}:
+  match x:
+    case Nv.Wd.Atom.rfl{}: {==}
+    case Nv.Wd.Atom.opq{}: {==}
+    case Nv.Wd.Atom.nil{}: {==}
+    case Nv.Wd.Atom.none{}: {==}
+
+def wd.fit.eq.code(x: Nv.Wd.Code) -> {Nt.Wd.fit(Nv.Wd.Code.wd(x)) == Some{Nv.Wd.Code.wd(x)} : Maybe<&2, Nt.Wd>}:
+  match x:
+    case Nv.Wd.Code.fun{_}: {==}
+    case Nv.Wd.Code.exp{_}: {==}
+    case Nv.Wd.Code.hdr{_, _}: {==}
+
+def wd.fit.eq(w: Nt.Wd, +r: Nt.Wd, h: {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {w == r : Nt.Wd}:
+  Nv.wd.shape_elim(w0 => {Nt.Wd.fit(w0) == Some{r} : Maybe<&2, Nt.Wd>} -> {w0 == r : Nt.Wd}, w,
+    x => h0 => wd.fit.eq.own(x, r, h0),
+    +x => h0 => wd.fit.eq.some(Nv.Wd.Named, Nv.Wd.Named.wd, x, r, wd.fit.eq.named(x), h0),
+    +x => h0 => wd.fit.eq.some(Nv.Wd.Atom, Nv.Wd.Atom.wd, x, r, wd.fit.eq.atom(x), h0),
+    x => h0 => wd.fit.eq.num(x, r, h0),
+    +x => h0 => wd.fit.eq.some(Nv.Wd.Code, Nv.Wd.Code.wd, x, r, wd.fit.eq.code(x), h0),
+    x => h0 => wd.fit.eq.meta(x, r, h0))(h)
 
 def op.run.count_ok.of(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, mc: Maybe<&2, Nt.Wd>, +w: Nt.Wd,
   +hx: {WdCountOk(x) == True{} : Bool},
@@ -2412,39 +2227,96 @@ def ScrubExp(e: Nt.Exp) -> Nt.Exp:
 def ScrubUnused(use: Bool, e: Nt.Exp) -> Nt.Exp:
   ScrubImm(use, ScrubExp(e))
 
+def prim.uses_y.nb(x: Nv.Prim.NatBin) -> {PrimCodeUsesY(Nv.Prim.NatBin.prim(x)) == True{} : Bool}:
+  match x:
+    case Nv.Prim.NatBin.add{}: {==}
+    case Nv.Prim.NatBin.sub{}: {==}
+    case Nv.Prim.NatBin.mul{}: {==}
+    case Nv.Prim.NatBin.div{}: {==}
+    case Nv.Prim.NatBin.mod{}: {==}
+
+def prim.uses_y.ub(x: Nv.Prim.U32Bin) -> {PrimCodeUsesY(Nv.Prim.U32Bin.prim(x)) == True{} : Bool}:
+  match x:
+    case Nv.Prim.U32Bin.add{}: {==}
+    case Nv.Prim.U32Bin.sub{}: {==}
+    case Nv.Prim.U32Bin.mul{}: {==}
+    case Nv.Prim.U32Bin.div{}: {==}
+    case Nv.Prim.U32Bin.mod{}: {==}
+    case Nv.Prim.U32Bin.and{}: {==}
+    case Nv.Prim.U32Bin.or{}: {==}
+    case Nv.Prim.U32Bin.xor{}: {==}
+
+def prim.uses_y.us(x: Nv.Prim.U32Shift) -> {PrimCodeUsesY(Nv.Prim.U32Shift.prim(x)) == True{} : Bool}:
+  match x:
+    case Nv.Prim.U32Shift.shln{}: {==}
+    case Nv.Prim.U32Shift.shrn{}: {==}
+
+def prim.no_y.elim(-G: Nt.Prim -> Type, p: Nt.Prim, h: {PrimCodeUsesY(p) == False{} : Bool},
+  hnu: @x: Nv.Prim.NatUn -> G(Nv.Prim.NatUn.prim(x)),
+  huu: @x: Nv.Prim.U32Un -> G(Nv.Prim.U32Un.prim(x)),
+  hcv: @x: Nv.Prim.Conv -> G(Nv.Prim.Conv.prim(x))) -> G(p):
+  Nv.prim.cat_elim(p0 => {PrimCodeUsesY(p0) == False{} : Bool} -> G(p0), p,
+    +x => hf => K.ft(G(Nv.Prim.NatBin.prim(x)), Equal.trans(Bool, True{}, PrimCodeUsesY(Nv.Prim.NatBin.prim(x)), False{}, Equal.sym(Bool, PrimCodeUsesY(Nv.Prim.NatBin.prim(x)), True{}, prim.uses_y.nb(x)), hf)),
+    x => _ => hnu(x),
+    +x => hf => K.ft(G(Nv.Prim.U32Bin.prim(x)), Equal.trans(Bool, True{}, PrimCodeUsesY(Nv.Prim.U32Bin.prim(x)), False{}, Equal.sym(Bool, PrimCodeUsesY(Nv.Prim.U32Bin.prim(x)), True{}, prim.uses_y.ub(x)), hf)),
+    x => _ => huu(x),
+    +x => hf => K.ft(G(Nv.Prim.U32Shift.prim(x)), Equal.trans(Bool, True{}, PrimCodeUsesY(Nv.Prim.U32Shift.prim(x)), False{}, Equal.sym(Bool, PrimCodeUsesY(Nv.Prim.U32Shift.prim(x)), True{}, prim.uses_y.us(x)), hf)),
+    x => _ => hcv(x),
+    f => hf => K.ft(G(Nt.Prim.f32{f}), hf))(h)
+
+def prim.calc.nu(x: Nv.Prim.NatUn, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref) -> {Cd.Prim.calc(Nv.Prim.NatUn.prim(x), xr, y1) == Cd.Prim.calc(Nv.Prim.NatUn.prim(x), xr, y2) : Cd.Calc}:
+  match x:
+    case Nv.Prim.NatUn.double{}: {==}
+    case Nv.Prim.NatUn.pred{}: {==}
+
+def prim.calc.uu(x: Nv.Prim.U32Un, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref) -> {Cd.Prim.calc(Nv.Prim.U32Un.prim(x), xr, y1) == Cd.Prim.calc(Nv.Prim.U32Un.prim(x), xr, y2) : Cd.Calc}:
+  match x:
+    case Nv.Prim.U32Un.not{}: {==}
+    case Nv.Prim.U32Un.inc{}: {==}
+    case Nv.Prim.U32Un.shl{}: {==}
+    case Nv.Prim.U32Un.shr{}: {==}
+    case Nv.Prim.U32Un.count{_}: {==}
+
+def prim.calc.cv(x: Nv.Prim.Conv, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref) -> {Cd.Prim.calc(Nv.Prim.Conv.prim(x), xr, y1) == Cd.Prim.calc(Nv.Prim.Conv.prim(x), xr, y2) : Cd.Calc}:
+  match x:
+    case Nv.Prim.Conv.u32_to_nat{}: {==}
+    case Nv.Prim.Conv.u32_from_nat{}: {==}
+    case Nv.Prim.Conv.u32_fit{_}: {==}
+    case Nv.Prim.Conv.word_u32{_}: {==}
+    case Nv.Prim.Conv.word_nat{_}: {==}
+    case Nv.Prim.Conv.u32_word{}: {==}
+    case Nv.Prim.Conv.word_tail{_}: {==}
+
 def prim.calc.ignore_y(p: Nt.Prim, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref,
   h: {PrimCodeUsesY(p) == False{} : Bool}) -> {Cd.Prim.calc(p, xr, y1) == Cd.Prim.calc(p, xr, y2) : Cd.Calc}:
-  match p h:
-    case Nt.Prim.nat_double{} _: {==}
-    case Nt.Prim.nat_pred{} _: {==}
-    case Nt.Prim.u32_not{} _: {==}
-    case Nt.Prim.u32_inc{} _: {==}
-    case Nt.Prim.u32_shl{} _: {==}
-    case Nt.Prim.u32_shr{} _: {==}
-    case Nt.Prim.u32_to_nat{} _: {==}
-    case Nt.Prim.u32_count{_} _: {==}
-    case Nt.Prim.u32_from_nat{} _: {==}
-    case Nt.Prim.u32_fit{_} _: {==}
-    case Nt.Prim.word_u32{_} _: {==}
-    case Nt.Prim.word_nat{_} _: {==}
-    case Nt.Prim.u32_word{} _: {==}
-    case Nt.Prim.word_tail{_} _: {==}
-    case Nt.Prim.nat_add{} hf: K.ft({Cd.Prim.calc(Nt.Prim.nat_add{}, xr, y1) == Cd.Prim.calc(Nt.Prim.nat_add{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.nat_sub{} hf: K.ft({Cd.Prim.calc(Nt.Prim.nat_sub{}, xr, y1) == Cd.Prim.calc(Nt.Prim.nat_sub{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.nat_mul{} hf: K.ft({Cd.Prim.calc(Nt.Prim.nat_mul{}, xr, y1) == Cd.Prim.calc(Nt.Prim.nat_mul{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.nat_div{} hf: K.ft({Cd.Prim.calc(Nt.Prim.nat_div{}, xr, y1) == Cd.Prim.calc(Nt.Prim.nat_div{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.nat_mod{} hf: K.ft({Cd.Prim.calc(Nt.Prim.nat_mod{}, xr, y1) == Cd.Prim.calc(Nt.Prim.nat_mod{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_add{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_add{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_add{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_sub{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_sub{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_sub{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_mul{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_mul{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_mul{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_div{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_div{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_div{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_mod{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_mod{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_mod{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_and{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_and{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_and{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_or{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_or{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_or{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_xor{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_xor{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_xor{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_shln{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_shln{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_shln{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.u32_shrn{} hf: K.ft({Cd.Prim.calc(Nt.Prim.u32_shrn{}, xr, y1) == Cd.Prim.calc(Nt.Prim.u32_shrn{}, xr, y2) : Cd.Calc}, hf)
-    case Nt.Prim.f32{f} hf: K.ft({Cd.Prim.calc(Nt.Prim.f32{f}, xr, y1) == Cd.Prim.calc(Nt.Prim.f32{f}, xr, y2) : Cd.Calc}, hf)
+  prim.no_y.elim(p0 => {Cd.Prim.calc(p0, xr, y1) == Cd.Prim.calc(p0, xr, y2) : Cd.Calc}, p, h,
+    x => prim.calc.nu(x, xr, y1, y2), x => prim.calc.uu(x, xr, y1, y2), x => prim.calc.cv(x, xr, y1, y2))
+
+def prim.is_two.nu(x: Nv.Prim.NatUn) -> {Nt.Prim.is_two(Nv.Prim.NatUn.prim(x)) == False{} : Bool}:
+  match x:
+    case Nv.Prim.NatUn.double{}: {==}
+    case Nv.Prim.NatUn.pred{}: {==}
+
+def prim.is_two.uu(x: Nv.Prim.U32Un) -> {Nt.Prim.is_two(Nv.Prim.U32Un.prim(x)) == False{} : Bool}:
+  match x:
+    case Nv.Prim.U32Un.not{}: {==}
+    case Nv.Prim.U32Un.inc{}: {==}
+    case Nv.Prim.U32Un.shl{}: {==}
+    case Nv.Prim.U32Un.shr{}: {==}
+    case Nv.Prim.U32Un.count{_}: {==}
+
+def prim.is_two.cv(x: Nv.Prim.Conv) -> {Nt.Prim.is_two(Nv.Prim.Conv.prim(x)) == False{} : Bool}:
+  match x:
+    case Nv.Prim.Conv.u32_to_nat{}: {==}
+    case Nv.Prim.Conv.u32_from_nat{}: {==}
+    case Nv.Prim.Conv.u32_fit{_}: {==}
+    case Nv.Prim.Conv.word_u32{_}: {==}
+    case Nv.Prim.Conv.word_nat{_}: {==}
+    case Nv.Prim.Conv.u32_word{}: {==}
+    case Nv.Prim.Conv.word_tail{_}: {==}
+
+def prim.is_two.false(p: Nt.Prim, h: {PrimCodeUsesY(p) == False{} : Bool}) -> {Nt.Prim.is_two(p) == False{} : Bool}:
+  prim.no_y.elim(p0 => {Nt.Prim.is_two(p0) == False{} : Bool}, p, h, prim.is_two.nu, prim.is_two.uu, prim.is_two.cv)
 
 def op.calc.ignore_y(o: Nt.Op, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref,
   h: {OpCodeUsesY(o) == False{} : Bool}) -> {Cd.Op.calc(o, xr, y1) == Cd.Op.calc(o, xr, y2) : Cd.Calc}:
@@ -2485,39 +2357,6 @@ def op.calc.ignore_y(o: Nt.Op, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref,
     case Nt.Op.keep{} hf: K.ft({Cd.Op.calc(Nt.Op.keep{}, xr, y1) == Cd.Op.calc(Nt.Op.keep{}, xr, y2) : Cd.Calc}, hf)
     case Nt.Op.own{} hf: K.ft({Cd.Op.calc(Nt.Op.own{}, xr, y1) == Cd.Op.calc(Nt.Op.own{}, xr, y2) : Cd.Calc}, hf)
 
-def prim.is_two.false(p: Nt.Prim, h: {PrimCodeUsesY(p) == False{} : Bool}) -> {Nt.Prim.is_two(p) == False{} : Bool}:
-  match p h:
-    case Nt.Prim.nat_double{} _: {==}
-    case Nt.Prim.nat_pred{} _: {==}
-    case Nt.Prim.u32_not{} _: {==}
-    case Nt.Prim.u32_inc{} _: {==}
-    case Nt.Prim.u32_shl{} _: {==}
-    case Nt.Prim.u32_shr{} _: {==}
-    case Nt.Prim.u32_to_nat{} _: {==}
-    case Nt.Prim.u32_count{_} _: {==}
-    case Nt.Prim.u32_from_nat{} _: {==}
-    case Nt.Prim.u32_fit{_} _: {==}
-    case Nt.Prim.word_u32{_} _: {==}
-    case Nt.Prim.word_nat{_} _: {==}
-    case Nt.Prim.u32_word{} _: {==}
-    case Nt.Prim.word_tail{_} _: {==}
-    case Nt.Prim.nat_add{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.nat_add{}) == False{} : Bool}, hf)
-    case Nt.Prim.nat_sub{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.nat_sub{}) == False{} : Bool}, hf)
-    case Nt.Prim.nat_mul{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.nat_mul{}) == False{} : Bool}, hf)
-    case Nt.Prim.nat_div{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.nat_div{}) == False{} : Bool}, hf)
-    case Nt.Prim.nat_mod{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.nat_mod{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_add{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_add{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_sub{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_sub{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_mul{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_mul{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_div{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_div{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_mod{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_mod{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_and{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_and{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_or{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_or{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_xor{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_xor{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_shln{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_shln{}) == False{} : Bool}, hf)
-    case Nt.Prim.u32_shrn{} hf: K.ft({Nt.Prim.is_two(Nt.Prim.u32_shrn{}) == False{} : Bool}, hf)
-    case Nt.Prim.f32{f} hf: K.ft({Nt.Prim.is_two(Nt.Prim.f32{f}) == False{} : Bool}, hf)
-
 def prim.maybe.ignore_y(+p: Nt.Prim, mx: Maybe<&2, Nt.Number>, +my1: Maybe<&2, Nt.Number>, +my2: Maybe<&2, Nt.Number>,
   +h: {Nt.Prim.is_two(p) == False{} : Bool}) -> {Nt.Prim.maybe(p, mx, my1) == Nt.Prim.maybe(p, mx, my2) : Maybe<&2, Nt.Wd>}:
   match mx:
@@ -2528,37 +2367,69 @@ def prim.maybe.ignore_y(+p: Nt.Prim, mx: Maybe<&2, Nt.Number>, +my1: Maybe<&2, N
          Maybe.bind(&2, Nt.Number, Nt.Wd, Nt.Number.second(_, a, my2), b => Maybe.map(&2, Nt.Number, Nt.Wd, Nt.Number.wd, Nt.Prim.run(p, a, b))) : Maybe<&2, Nt.Wd>}
       {==}
 
+def op.run.ignore_y.arr(o: Nt.Op, +a: Nat, +s: Nat, k: Nat, +u: Bool, +y1: Nt.Wd, +y2: Nt.Wd,
+  h0: {Nt.Op.run(o, Nt.Wd.arr{a, s, 0n, u}, y1) == Nt.Op.run(o, Nt.Wd.arr{a, s, 0n, u}, y2) : Maybe<&2, Nt.Wd>},
+  hs: @+k0: Nat -> {Nt.Op.run(o, Nt.Wd.arr{a, s, 1n+k0, u}, y1) == Nt.Op.run(o, Nt.Wd.arr{a, s, 1n+k0, u}, y2) : Maybe<&2, Nt.Wd>}) ->
+  {Nt.Op.run(o, Nt.Wd.arr{a, s, k, u}, y1) == Nt.Op.run(o, Nt.Wd.arr{a, s, k, u}, y2) : Maybe<&2, Nt.Wd>}:
+  match k:
+    case 0n: h0
+    case 1n+k0: hs(k0)
+
+def ign.wd.eq(+idx: Nat, +o: Nt.Op, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
+  ef: {Nv.wd.mask_f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x0 => (Nt.Op.run(o, x0, y1), Nt.Op.run(o, x0, y2)), _ => (None{}, None{})) ==
+       Nv.wd.def_f(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), _ => (None{}, None{})) : Nt.Wd -> K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>)},
+  hit: Nv.Wd.HitF(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x0 => (Nt.Op.run(o, x0, y1), Nt.Op.run(o, x0, y2)),
+    _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>})) ->
+  {Nt.Op.run(o, x, y1) == Nt.Op.run(o, x, y2) : Maybe<&2, Nt.Wd>}:
+  Nv.wd.at.f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x, x0 => (Nt.Op.run(o, x0, y1), Nt.Op.run(o, x0, y2)), _ => (None{}, None{}),
+    _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>},
+    _ => {==}, ef, hit)
+
+def op.run.ignore_y.cell(+idx: Nat, +o: Nt.Op, t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +y1: Nt.Wd, +y2: Nt.Wd,
+  ef: {Nv.cell.mask_f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), t0 => (Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (None{}, None{})) ==
+       Nv.cell.def_f(K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), _ => (None{}, None{})) : Nt.Cell -> K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>)},
+  hit: Nv.Cell.HitF(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), t0 => (Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y2)),
+    _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>})) ->
+  {Nt.Op.run(o, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Op.run(o, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Nt.Wd>}:
+  Nv.cell.at.f(idx, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), t, t0 => (Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Op.run(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (None{}, None{}),
+    _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>},
+    _ => {==}, ef, hit)
+
 def op.run.ignore_y(o: Nt.Op, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
   h: {OpCodeUsesY(o) == False{} : Bool}) -> {Nt.Op.run(o, x, y1) == Nt.Op.run(o, x, y2) : Maybe<&2, Nt.Wd>}:
   match o h:
-    case Nt.Op.q1{} _: match x:
-      case Nt.Wd.ptr{t, _, _, _}: match t: case Nt.Cell.pair{_}: {==} case Nt.Cell.ctor{_, _}: {==} case Nt.Cell.con{}: {==} case Nt.Cell.fun{}: {==} case Nt.Cell.exp{}: {==} case Nt.Cell.frame{}: {==}
-      case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.succ{} _: match x: case Nt.Wd.nat{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.to_u32{} _: match x: case Nt.Wd.word{_, _}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.label{} _: match x:
-      case Nt.Wd.ptr{t, _, _, _}: match t: case Nt.Cell.ctor{_, _}: {==} case Nt.Cell.pair{_}: {==} case Nt.Cell.con{}: {==} case Nt.Cell.fun{}: {==} case Nt.Cell.exp{}: {==} case Nt.Cell.frame{}: {==}
-      case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.odd{} _: match x: case Nt.Wd.lab{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.data{} _: match x: case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
+    case Nt.Op.q1{} _: ign.wd.eq(0n, Nt.Op.q1{}, x, y1, y2, {==}, +t => +d => +a => +u => op.run.ignore_y.cell(1n, Nt.Op.q1{}, t, d, a, u, y1, y2, {==}, _ => {==}))
+    case Nt.Op.succ{} _: ign.wd.eq(7n, Nt.Op.succ{}, x, y1, y2, {==}, _ => {==})
+    case Nt.Op.to_u32{} _: ign.wd.eq(8n, Nt.Op.to_u32{}, x, y1, y2, {==}, _ => _ => {==})
+    case Nt.Op.label{} _:
+      Nv.wd.at.f2(0n, 1n, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x, w0 => (Nt.Op.run(Nt.Op.label{}, w0, y1), Nt.Op.run(Nt.Op.label{}, w0, y2)), _ => (None{}, None{}),
+        _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>},
+        _ => {==}, {==}, +t => +d => +a => +u => op.run.ignore_y.cell(0n, Nt.Op.label{}, t, d, a, u, y1, y2, {==}, _ => _ => {==}), _ => {==})
+    case Nt.Op.odd{} _: ign.wd.eq(3n, Nt.Op.odd{}, x, y1, y2, {==}, _ => {==})
+    case Nt.Op.data{} _: ign.wd.eq(0n, Nt.Op.data{}, x, y1, y2, {==}, _ => _ => _ => _ => {==})
     case Nt.Op.prim{+p} h0:
       Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, m => Maybe.bind(&2, Nt.Wd, Nt.Wd, m, w => Nt.Wd.fit(w)),
         Nt.Prim.maybe(p, Nt.Wd.number(x), Nt.Wd.number(y1)), Nt.Prim.maybe(p, Nt.Wd.number(x), Nt.Wd.number(y2)),
         prim.maybe.ignore_y(p, Nt.Wd.number(x), Nt.Wd.number(y1), Nt.Wd.number(y2), prim.is_two.false(p, h0)))
-    case Nt.Op.adr{} _: match x: case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.fwd{} _: match x: case Nt.Wd.adr{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.half{} _: match x: case Nt.Wd.num{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.words{} _: match x: case Nt.Wd.num{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.left{} _: match x:
-      case Nt.Wd.arr{_, _, k, _}: match k: case 0n: {==} case 1n+_: {==}
-      case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.right{} _: match x:
-      case Nt.Wd.arr{_, _, k, _}: match k: case 0n: {==} case 1n+_: {==}
-      case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.from{} _: match x: case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.count{} _: match x: case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.num{} _: match x: case Nt.Wd.u32{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Op.u32_of_num{} _: match x: case Nt.Wd.num{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
+    case Nt.Op.adr{} _:
+      Nv.wd.at.f2(0n, 14n, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), x, w0 => (Nt.Op.run(Nt.Op.adr{}, w0, y1), Nt.Op.run(Nt.Op.adr{}, w0, y2)),
+        w0 => Nv.wd.mask_f2(0n, 14n, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), w1 => (Nt.Op.run(Nt.Op.adr{}, w1, y1), Nt.Op.run(Nt.Op.adr{}, w1, y2)), _ => (None{}, None{}))(w0),
+        _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>},
+        w0 => Nv.wd.at.f(17n, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), w0,
+          w1 => Nv.wd.mask_f2(0n, 14n, K.P2(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>), w2 => (Nt.Op.run(Nt.Op.adr{}, w2, y1), Nt.Op.run(Nt.Op.adr{}, w2, y2)), _ => (None{}, None{}))(w1),
+          _ => (None{}, None{}),
+          _ => pr => {K.p2.fst(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) == K.p2.snd(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, pr) : Maybe<&2, Nt.Wd>},
+          _ => {==}, {==}, _ => _ => _ => _ => {==}),
+        {==}, _ => _ => _ => _ => {==}, _ => {==})
+    case Nt.Op.fwd{} _: ign.wd.eq(15n, Nt.Op.fwd{}, x, y1, y2, {==}, _ => {==})
+    case Nt.Op.half{} _: ign.wd.eq(16n, Nt.Op.half{}, x, y1, y2, {==}, _ => {==})
+    case Nt.Op.words{} _: ign.wd.eq(16n, Nt.Op.words{}, x, y1, y2, {==}, _ => {==})
+    case Nt.Op.left{} _: ign.wd.eq(17n, Nt.Op.left{}, x, y1, y2, {==}, +a => +s => +k => +u => op.run.ignore_y.arr(Nt.Op.left{}, a, s, k, u, y1, y2, {==}, _ => {==}))
+    case Nt.Op.right{} _: ign.wd.eq(17n, Nt.Op.right{}, x, y1, y2, {==}, +a => +s => +k => +u => op.run.ignore_y.arr(Nt.Op.right{}, a, s, k, u, y1, y2, {==}, _ => {==}))
+    case Nt.Op.from{} _: ign.wd.eq(17n, Nt.Op.from{}, x, y1, y2, {==}, _ => _ => _ => _ => {==})
+    case Nt.Op.count{} _: ign.wd.eq(17n, Nt.Op.count{}, x, y1, y2, {==}, _ => _ => _ => _ => {==})
+    case Nt.Op.num{} _: ign.wd.eq(9n, Nt.Op.num{}, x, y1, y2, {==}, _ => {==})
+    case Nt.Op.u32_of_num{} _: ign.wd.eq(16n, Nt.Op.u32_of_num{}, x, y1, y2, {==}, _ => {==})
     case Nt.Op.share{} _: {==}
     case Nt.Op.fresh{} _: {==}
     case Nt.Op.cons{} hf: K.ft({Nt.Op.run(Nt.Op.cons{}, x, y1) == Nt.Op.run(Nt.Op.cons{}, x, y2) : Maybe<&2, Nt.Wd>}, hf)
@@ -2634,37 +2505,23 @@ def scrub.test.steps.exact(b: Bool, +k: Re.Bs(), +p: Nat, +xr: Cd.Ref, +yr: Cd.R
         {Cd.Never(xr) == Cd.Steps.join(Bool.pick(List<&2, Cd.Step>, _, Cd.Special.is(Nt.Special.of(k), xr), Nil{}), Cd.Never(xr)) : List<&2, Cd.Step>}
       {==}
 
+def scrub.test.eq.m(-R: Data, f: Nt.Test -> R, +k: Re.Bs(), m: Nat,
+  hex: @+k0: Re.Bs() -> @+p: Nat -> {f(ScrubTest(Nt.Test.exact{k0, 1n+p})) == f(Nt.Test.exact{k0, 1n+p}) : R}) ->
+  {f(ScrubTest(Nt.Test.exact{k, m})) == f(Nt.Test.exact{k, m}) : R}:
+  match m:
+    case 0n: {==}
+    case 1n+p: hex(k)(p)
+
+def scrub.test.eq(-R: Data, f: Nt.Test -> R, o: Nt.Test,
+  hex: @+k: Re.Bs() -> @+p: Nat -> {f(ScrubTest(Nt.Test.exact{k, 1n+p})) == f(Nt.Test.exact{k, 1n+p}) : R}) ->
+  {f(ScrubTest(o)) == f(o) : R}:
+  Nv.test.at.f(5n, Nt.Test, o, o0 => ScrubTest(o0), o0 => o0, o0 => r => {f(r) == f(o0) : R},
+    _ => {==}, {==}, +k => +m => scrub.test.eq.m(R, f, k, m, hex))
+
 def scrub.test.steps(o: Nt.Test, +xr: Cd.Ref, +yr: Cd.Ref) ->
   {Cd.Test.steps(ScrubTest(o), xr, yr) == Cd.Test.steps(o, xr, yr) : List<&2, Cd.Step>}:
-  match o:
-    case Nt.Test.exact{+k, 1n++p}: scrub.test.steps.exact(Nat.is_lt(p, 15n), k, p, xr, yr, {==})
-    case Nt.Test.exact{_, 0n}: {==}
-    case Nt.Test.eq{}: {==}
-    case Nt.Test.lt{}: {==}
-    case Nt.Test.is_ctor{}: {==}
-    case Nt.Test.ctor{_}: {==}
-    case Nt.Test.count{_, _}: {==}
-    case Nt.Test.is_pair{}: {==}
-    case Nt.Test.pair{_}: {==}
-    case Nt.Test.live{}: {==}
-    case Nt.Test.fun{}: {==}
-    case Nt.Test.exp{}: {==}
-    case Nt.Test.is_lab{}: {==}
-    case Nt.Test.lab{_}: {==}
-    case Nt.Test.same{}: {==}
-    case Nt.Test.rfl{}: {==}
-    case Nt.Test.nil{}: {==}
-    case Nt.Test.con{}: {==}
-    case Nt.Test.none{}: {==}
-    case Nt.Test.small{}: {==}
-    case Nt.Test.bits{}: {==}
-    case Nt.Test.num{_}: {==}
-    case Nt.Test.rel{_}: {==}
-    case Nt.Test.ptr{}: {==}
-    case Nt.Test.data{}: {==}
-    case Nt.Test.fwd{}: {==}
-    case Nt.Test.arr{}: {==}
-    case Nt.Test.unique{}: {==}
+  scrub.test.eq(List<&2, Cd.Step>, t => Cd.Test.steps(t, xr, yr), o,
+    +k => +p => scrub.test.steps.exact(Nat.is_lt(p, 15n), k, p, xr, yr, {==}))
 
 def test.steps.ignore_y(o: Nt.Test, +xr: Cd.Ref, +y1: Cd.Ref, +y2: Cd.Ref,
   h: {TestCodeUsesY(o) == False{} : Bool}) ->
@@ -2707,35 +2564,7 @@ def scrub.test.valid.exact(b: Bool, +k: Re.Bs(), +p: Nat) ->
     case False{}: {==}
 
 def scrub.test.valid(o: Nt.Test) -> {Nt.Test.is_valid(ScrubTest(o)) == Nt.Test.is_valid(o) : Bool}:
-  match o:
-    case Nt.Test.exact{+k, 1n++p}: scrub.test.valid.exact(Nat.is_lt(p, 15n), k, p)
-    case Nt.Test.exact{_, 0n}: {==}
-    case Nt.Test.eq{}: {==}
-    case Nt.Test.lt{}: {==}
-    case Nt.Test.is_ctor{}: {==}
-    case Nt.Test.ctor{_}: {==}
-    case Nt.Test.count{_, _}: {==}
-    case Nt.Test.is_pair{}: {==}
-    case Nt.Test.pair{_}: {==}
-    case Nt.Test.live{}: {==}
-    case Nt.Test.fun{}: {==}
-    case Nt.Test.exp{}: {==}
-    case Nt.Test.is_lab{}: {==}
-    case Nt.Test.lab{_}: {==}
-    case Nt.Test.same{}: {==}
-    case Nt.Test.rfl{}: {==}
-    case Nt.Test.nil{}: {==}
-    case Nt.Test.con{}: {==}
-    case Nt.Test.none{}: {==}
-    case Nt.Test.small{}: {==}
-    case Nt.Test.bits{}: {==}
-    case Nt.Test.num{_}: {==}
-    case Nt.Test.rel{_}: {==}
-    case Nt.Test.ptr{}: {==}
-    case Nt.Test.data{}: {==}
-    case Nt.Test.fwd{}: {==}
-    case Nt.Test.arr{}: {==}
-    case Nt.Test.unique{}: {==}
+  scrub.test.eq(Bool, t => Nt.Test.is_valid(t), o, +k => +p => scrub.test.valid.exact(Nat.is_lt(p, 15n), k, p))
 
 def bool.and.false_r(b: Bool) -> {(b && False{}) == False{} : Bool}:
   match b:
@@ -2758,28 +2587,11 @@ def test.calc.exact.big.go(+x0: Nt.Wd, +k1: Re.Bs(), +k2: Re.Bs(), +p: Nat,
 def test.calc.exact.big(xw: Nt.Wd, +k1: Re.Bs(), +k2: Re.Bs(), +p: Nat, +yw: Nt.Wd,
   +hx: {WdCountOk(xw) == True{} : Bool}, +hge: {Nat.is_lt(p, 15n) == False{} : Bool}) ->
   {Nt.Test.calc(Nt.Test.exact{k1, 1n+p}, xw, yw) == Nt.Test.calc(Nt.Test.exact{k2, 1n+p}, xw, yw) : Maybe<&2, Bool>}:
-  match xw hx:
-    case Nt.Wd.odd{_} _: {==}
-    case Nt.Wd.ptr{+t, +d, +a, +u} hx0: test.calc.exact.big.go(Nt.Wd.ptr{t, d, a, u}, k1, k2, p, hx0, hge)
-    case Nt.Wd.ctor{+k} hx0: test.calc.exact.big.go(Nt.Wd.ctor{k}, k1, k2, p, hx0, hge)
-    case Nt.Wd.lab{+k} hx0: test.calc.exact.big.go(Nt.Wd.lab{k}, k1, k2, p, hx0, hge)
-    case Nt.Wd.rfl{} hx0: test.calc.exact.big.go(Nt.Wd.rfl{}, k1, k2, p, hx0, hge)
-    case Nt.Wd.opq{} hx0: test.calc.exact.big.go(Nt.Wd.opq{}, k1, k2, p, hx0, hge)
-    case Nt.Wd.nil{} hx0: test.calc.exact.big.go(Nt.Wd.nil{}, k1, k2, p, hx0, hge)
-    case Nt.Wd.nat{+m} hx0: test.calc.exact.big.go(Nt.Wd.nat{m}, k1, k2, p, hx0, hge)
-    case Nt.Wd.word{+m, +w0} hx0: test.calc.exact.big.go(Nt.Wd.word{m, w0}, k1, k2, p, hx0, hge)
-    case Nt.Wd.u32{+w0} hx0: test.calc.exact.big.go(Nt.Wd.u32{w0}, k1, k2, p, hx0, hge)
-    case Nt.Wd.fun{+f} hx0: test.calc.exact.big.go(Nt.Wd.fun{f}, k1, k2, p, hx0, hge)
-    case Nt.Wd.exp{+f} hx0: test.calc.exact.big.go(Nt.Wd.exp{f}, k1, k2, p, hx0, hge)
-    case Nt.Wd.none{} hx0: test.calc.exact.big.go(Nt.Wd.none{}, k1, k2, p, hx0, hge)
-    case Nt.Wd.hdr{+m, +f} hx0: test.calc.exact.big.go(Nt.Wd.hdr{m, f}, k1, k2, p, hx0, hge)
-    case Nt.Wd.fwd{+a} hx0: test.calc.exact.big.go(Nt.Wd.fwd{a}, k1, k2, p, hx0, hge)
-    case Nt.Wd.adr{+a} hx0: test.calc.exact.big.go(Nt.Wd.adr{a}, k1, k2, p, hx0, hge)
-    case Nt.Wd.num{+m} hx0: test.calc.exact.big.go(Nt.Wd.num{m}, k1, k2, p, hx0, hge)
-    case Nt.Wd.arr{+a, +s, +k, +u} hx0: test.calc.exact.big.go(Nt.Wd.arr{a, s, k, u}, k1, k2, p, hx0, hge)
-    case Nt.Wd.flat{+fws, +fpg} hx0: test.calc.exact.big.go(Nt.Wd.flat{fws, fpg}, k1, k2, p, hx0, hge)
-    case Nt.Wd.slot{+a, +m} hx0: test.calc.exact.big.go(Nt.Wd.slot{a, m}, k1, k2, p, hx0, hge)
-    case Nt.Wd.raw{+bs} hx0: test.calc.exact.big.go(Nt.Wd.raw{bs}, k1, k2, p, hx0, hge)
+  Nv.wd.at.f(2n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), xw,
+    x0 => (Nt.Test.calc(Nt.Test.exact{k1, 1n+p}, x0, yw), Nt.Test.calc(Nt.Test.exact{k2, 1n+p}, x0, yw)),
+    x0 => (Some{Nt.Label.is(Nt.Wd.label(x0), k1) && Nat.is_eq(1n+p, Nt.Wd.count(x0))}, Some{Nt.Label.is(Nt.Wd.label(x0), k2) && Nat.is_eq(1n+p, Nt.Wd.count(x0))}),
+    x0 => pr => {WdCountOk(x0) == True{} : Bool} -> {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>},
+    +x0 => hx0 => test.calc.exact.big.go(x0, k1, k2, p, hx0, hge), {==}, _ => _ => {==})(hx)
 
 def test.is_ok.exact(+k1: Re.Bs(), +k2: Re.Bs(), +m: Nat, s: Nt.Sort) ->
   {Nt.Test.is_ok(Nt.Test.exact{k1, m}, s) == Nt.Test.is_ok(Nt.Test.exact{k2, m}, s) : Bool}:
@@ -2808,35 +2620,8 @@ def scrub.test.run.exact(b: Bool, +k: Re.Bs(), +p: Nat, +xw: Nt.Wd, +yw: Nt.Wd,
 
 def scrub.test.run(o: Nt.Test, +xw: Nt.Wd, +yw: Nt.Wd, +hx: {WdCountOk(xw) == True{} : Bool}) ->
   {Nt.Test.run(ScrubTest(o), xw, yw) == Nt.Test.run(o, xw, yw) : Maybe<&2, Bool>}:
-  match o:
-    case Nt.Test.exact{+k, 1n++p}: scrub.test.run.exact(Nat.is_lt(p, 15n), k, p, xw, yw, hx, {==})
-    case Nt.Test.exact{_, 0n}: {==}
-    case Nt.Test.eq{}: {==}
-    case Nt.Test.lt{}: {==}
-    case Nt.Test.is_ctor{}: {==}
-    case Nt.Test.ctor{_}: {==}
-    case Nt.Test.count{_, _}: {==}
-    case Nt.Test.is_pair{}: {==}
-    case Nt.Test.pair{_}: {==}
-    case Nt.Test.live{}: {==}
-    case Nt.Test.fun{}: {==}
-    case Nt.Test.exp{}: {==}
-    case Nt.Test.is_lab{}: {==}
-    case Nt.Test.lab{_}: {==}
-    case Nt.Test.same{}: {==}
-    case Nt.Test.rfl{}: {==}
-    case Nt.Test.nil{}: {==}
-    case Nt.Test.con{}: {==}
-    case Nt.Test.none{}: {==}
-    case Nt.Test.small{}: {==}
-    case Nt.Test.bits{}: {==}
-    case Nt.Test.num{_}: {==}
-    case Nt.Test.rel{_}: {==}
-    case Nt.Test.ptr{}: {==}
-    case Nt.Test.data{}: {==}
-    case Nt.Test.fwd{}: {==}
-    case Nt.Test.arr{}: {==}
-    case Nt.Test.unique{}: {==}
+  scrub.test.eq(Maybe<&2, Bool>, t => Nt.Test.run(t, xw, yw), o,
+    +k => +p => scrub.test.run.exact(Nat.is_lt(p, 15n), k, p, xw, yw, hx, {==}))
 
 def rel.maybe.bit.ignore_y(mx: Maybe<&2, Nt.Number>, +my1: Maybe<&2, Nt.Number>, +my2: Maybe<&2, Nt.Number>) ->
   {Nt.Rel.maybe(Nt.Rel.bit{}, mx, my1) == Nt.Rel.maybe(Nt.Rel.bit{}, mx, my2) : Maybe<&2, Bool>}:
@@ -2844,71 +2629,31 @@ def rel.maybe.bit.ignore_y(mx: Maybe<&2, Nt.Number>, +my1: Maybe<&2, Nt.Number>,
     case None{}: {==}
     case Some{_}: {==}
 
-def test.calc.ignore_y.ptr_t(o: Nt.Test, t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +y1: Nt.Wd, +y2: Nt.Wd,
-  h: {TestCodeUsesY(o) == False{} : Bool}) ->
-  {Nt.Test.calc(o, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(o, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}:
-  match o t h:
-    case Nt.Test.eq{} _ hf: K.ft({Nt.Test.calc(Nt.Test.eq{}, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(Nt.Test.eq{}, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}, hf)
-    case Nt.Test.lt{} _ hf: K.ft({Nt.Test.calc(Nt.Test.lt{}, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(Nt.Test.lt{}, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}, hf)
-    case Nt.Test.same{} _ hf: K.ft({Nt.Test.calc(Nt.Test.same{}, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(Nt.Test.same{}, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}, hf)
-    case Nt.Test.bits{} _ hf: K.ft({Nt.Test.calc(Nt.Test.bits{}, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(Nt.Test.bits{}, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}, hf)
-    case Nt.Test.rel{Nt.Rel.eq{}} _ hf: K.ft({Nt.Test.calc(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}, hf)
-    case Nt.Test.rel{Nt.Rel.lt{}} _ hf: K.ft({Nt.Test.calc(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.ptr{t, d, a, u}, y1) == Nt.Test.calc(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.ptr{t, d, a, u}, y2) : Maybe<&2, Bool>}, hf)
-    case Nt.Test.rel{Nt.Rel.bit{}} _ _: {==}
-    case Nt.Test.is_ctor{} _ _: {==}
-    case Nt.Test.ctor{_} _ _: {==}
-    case Nt.Test.count{_, _} _ _: {==}
-    case Nt.Test.exact{_, _} _ _: {==}
-    case Nt.Test.is_pair{} Nt.Cell.pair{_} _: {==}
-    case Nt.Test.is_pair{} Nt.Cell.ctor{_, _} _: {==}
-    case Nt.Test.is_pair{} Nt.Cell.con{} _: {==}
-    case Nt.Test.is_pair{} Nt.Cell.fun{} _: {==}
-    case Nt.Test.is_pair{} Nt.Cell.exp{} _: {==}
-    case Nt.Test.is_pair{} Nt.Cell.frame{} _: {==}
-    case Nt.Test.pair{_} Nt.Cell.pair{_} _: {==}
-    case Nt.Test.pair{_} Nt.Cell.ctor{_, _} _: {==}
-    case Nt.Test.pair{_} Nt.Cell.con{} _: {==}
-    case Nt.Test.pair{_} Nt.Cell.fun{} _: {==}
-    case Nt.Test.pair{_} Nt.Cell.exp{} _: {==}
-    case Nt.Test.pair{_} Nt.Cell.frame{} _: {==}
-    case Nt.Test.live{} Nt.Cell.pair{_} _: {==}
-    case Nt.Test.live{} Nt.Cell.ctor{_, _} _: {==}
-    case Nt.Test.live{} Nt.Cell.con{} _: {==}
-    case Nt.Test.live{} Nt.Cell.fun{} _: {==}
-    case Nt.Test.live{} Nt.Cell.exp{} _: {==}
-    case Nt.Test.live{} Nt.Cell.frame{} _: {==}
-    case Nt.Test.fun{} Nt.Cell.fun{} _: {==}
-    case Nt.Test.fun{} Nt.Cell.ctor{_, _} _: {==}
-    case Nt.Test.fun{} Nt.Cell.pair{_} _: {==}
-    case Nt.Test.fun{} Nt.Cell.con{} _: {==}
-    case Nt.Test.fun{} Nt.Cell.exp{} _: {==}
-    case Nt.Test.fun{} Nt.Cell.frame{} _: {==}
-    case Nt.Test.exp{} Nt.Cell.exp{} _: {==}
-    case Nt.Test.exp{} Nt.Cell.ctor{_, _} _: {==}
-    case Nt.Test.exp{} Nt.Cell.pair{_} _: {==}
-    case Nt.Test.exp{} Nt.Cell.con{} _: {==}
-    case Nt.Test.exp{} Nt.Cell.fun{} _: {==}
-    case Nt.Test.exp{} Nt.Cell.frame{} _: {==}
-    case Nt.Test.is_lab{} _ _: {==}
-    case Nt.Test.lab{_} _ _: {==}
-    case Nt.Test.rfl{} _ _: {==}
-    case Nt.Test.nil{} _ _: {==}
-    case Nt.Test.con{} Nt.Cell.con{} _: {==}
-    case Nt.Test.con{} Nt.Cell.ctor{_, _} _: {==}
-    case Nt.Test.con{} Nt.Cell.pair{_} _: {==}
-    case Nt.Test.con{} Nt.Cell.fun{} _: {==}
-    case Nt.Test.con{} Nt.Cell.exp{} _: {==}
-    case Nt.Test.con{} Nt.Cell.frame{} _: {==}
-    case Nt.Test.none{} _ _: {==}
-    case Nt.Test.small{} _ _: {==}
-    case Nt.Test.num{_} _ _: {==}
-    case Nt.Test.ptr{} _ _: {==}
-    case Nt.Test.data{} _ _: {==}
-    case Nt.Test.fwd{} _ _: {==}
-    case Nt.Test.arr{} _ _: {==}
-    case Nt.Test.unique{} _ _: {==}
+def tign.wd(+idx: Nat, +o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd, -d: Nt.Wd -> Maybe<&2, Bool>,
+  ef: {Nv.wd.mask_f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), x0 => (d(x0), d(x0))) ==
+       Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (d(x0), d(x0))) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+  hit: Nv.Wd.HitF(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)),
+    _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>})) ->
+  {Nt.Test.calc(o, x, y1) == Nt.Test.calc(o, x, y2) : Maybe<&2, Bool>}:
+  Nv.wd.at.f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x, x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), x0 => (d(x0), d(x0)),
+    _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>},
+    _ => {==}, ef, hit)
 
-def test.calc.ignore_y.step(o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
+def tign.ptr(+idx: Nat, +o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
+  ef: {Nv.wd.mask_f(0n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x0 => (Nt.Test.calc(o, x0, y1), Nt.Test.calc(o, x0, y2)), _ => (Some{False{}}, Some{False{}})) ==
+       Nv.wd.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}})) : Nt.Wd -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+  ec: @+d: Bool -> @+a: Nat -> @+u: Bool ->
+    {Nv.cell.mask_f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t0 => (Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (Some{False{}}, Some{False{}})) ==
+     Nv.cell.def_f(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _ => (Some{False{}}, Some{False{}})) : Nt.Cell -> K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)},
+  hit: @+d: Bool -> @+a: Nat -> @+u: Bool -> Nv.Cell.HitF(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t0 => (Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y2)),
+    _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>})) ->
+  {Nt.Test.calc(o, x, y1) == Nt.Test.calc(o, x, y2) : Maybe<&2, Bool>}:
+  tign.wd(0n, o, x, y1, y2, _ => Some{False{}}, ef, +t => +d => +a => +u =>
+    Nv.cell.at.f(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t, t0 => (Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(o, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (Some{False{}}, Some{False{}}),
+      _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>},
+      _ => {==}, ec(d)(a)(u), hit(d)(a)(u)))
+
+def test.calc.ignore_y(o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
   h: {TestCodeUsesY(o) == False{} : Bool}) ->
   {Nt.Test.calc(o, x, y1) == Nt.Test.calc(o, x, y2) : Maybe<&2, Bool>}:
   match o h:
@@ -2919,33 +2664,38 @@ def test.calc.ignore_y.step(o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
     case Nt.Test.rel{Nt.Rel.eq{}} hf: K.ft({Nt.Test.calc(Nt.Test.rel{Nt.Rel.eq{}}, x, y1) == Nt.Test.calc(Nt.Test.rel{Nt.Rel.eq{}}, x, y2) : Maybe<&2, Bool>}, hf)
     case Nt.Test.rel{Nt.Rel.lt{}} hf: K.ft({Nt.Test.calc(Nt.Test.rel{Nt.Rel.lt{}}, x, y1) == Nt.Test.calc(Nt.Test.rel{Nt.Rel.lt{}}, x, y2) : Maybe<&2, Bool>}, hf)
     case Nt.Test.rel{Nt.Rel.bit{}} _: rel.maybe.bit.ignore_y(Nt.Wd.number(x), Nt.Wd.number(y1), Nt.Wd.number(y2))
-    case Nt.Test.is_ctor{} _: match x: case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
+    case Nt.Test.is_ctor{} _: tign.wd(17n, Nt.Test.is_ctor{}, x, y1, y2, w0 => Some{Maybe.is_some(&2, Re.Bs(), Nt.Wd.label(w0))}, {==}, _ => _ => _ => _ => {==})
     case Nt.Test.ctor{_} _: {==}
-    case Nt.Test.count{_, _} _: match x: case Nt.Wd.odd{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.exact{_, _} _: match x: case Nt.Wd.odd{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.is_pair{} _: match x: case Nt.Wd.ptr{t, d, a, u}: test.calc.ignore_y.ptr_t(Nt.Test.is_pair{}, t, d, a, u, y1, y2, {==}) case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.pair{q} _: match x: case Nt.Wd.ptr{t, d, a, u}: test.calc.ignore_y.ptr_t(Nt.Test.pair{q}, t, d, a, u, y1, y2, {==}) case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.live{} _: match x: case Nt.Wd.ptr{t, d, a, u}: test.calc.ignore_y.ptr_t(Nt.Test.live{}, t, d, a, u, y1, y2, {==}) case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.fun{} _: match x: case Nt.Wd.ptr{t, d, a, u}: test.calc.ignore_y.ptr_t(Nt.Test.fun{}, t, d, a, u, y1, y2, {==}) case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.exp{} _: match x: case Nt.Wd.ptr{t, d, a, u}: test.calc.ignore_y.ptr_t(Nt.Test.exp{}, t, d, a, u, y1, y2, {==}) case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.is_lab{} _: match x: case Nt.Wd.lab{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.lab{_} _: match x: case Nt.Wd.lab{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.rfl{} _: match x: case Nt.Wd.rfl{}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.nil{} _: match x: case Nt.Wd.nil{}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.con{} _: match x: case Nt.Wd.ptr{t, d, a, u}: test.calc.ignore_y.ptr_t(Nt.Test.con{}, t, d, a, u, y1, y2, {==}) case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.none{} _: match x: case Nt.Wd.none{}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.small{} _: match x: case Nt.Wd.nat{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
+    case Nt.Test.count{+k, +m} _: tign.wd(2n, Nt.Test.count{k, m}, x, y1, y2, w0 => Nt.Test.count.if(Nt.Label.is(Nt.Wd.label(w0), k), m, Nt.Wd.count(w0)), {==}, _ => {==})
+    case Nt.Test.exact{+k, +m} _: tign.wd(2n, Nt.Test.exact{k, m}, x, y1, y2, w0 => Some{Nt.Label.is(Nt.Wd.label(w0), k) && Nat.is_eq(m, Nt.Wd.count(w0))}, {==}, _ => {==})
+    case Nt.Test.is_pair{} _: tign.ptr(1n, Nt.Test.is_pair{}, x, y1, y2, {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Test.pair{+q} _: tign.ptr(1n, Nt.Test.pair{q}, x, y1, y2, {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Test.live{} _: tign.ptr(1n, Nt.Test.live{}, x, y1, y2, {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Test.fun{} _:
+      Nv.wd.at.f2(0n, 10n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x, x0 => (Nt.Test.calc(Nt.Test.fun{}, x0, y1), Nt.Test.calc(Nt.Test.fun{}, x0, y2)), _ => (Some{False{}}, Some{False{}}),
+        _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>},
+        _ => {==}, {==}, +t => +d => +a => +u => Nv.cell.at.f(3n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t,
+          t0 => (Nt.Test.calc(Nt.Test.fun{}, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(Nt.Test.fun{}, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (Some{False{}}, Some{False{}}),
+          _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>}, _ => {==}, {==}, {==}), _ => {==})
+    case Nt.Test.exp{} _:
+      Nv.wd.at.f2(0n, 11n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x, x0 => (Nt.Test.calc(Nt.Test.exp{}, x0, y1), Nt.Test.calc(Nt.Test.exp{}, x0, y2)), _ => (Some{False{}}, Some{False{}}),
+        _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>},
+        _ => {==}, {==}, +t => +d => +a => +u => Nv.cell.at.f(4n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), t,
+          t0 => (Nt.Test.calc(Nt.Test.exp{}, Nt.Wd.ptr{t0, d, a, u}, y1), Nt.Test.calc(Nt.Test.exp{}, Nt.Wd.ptr{t0, d, a, u}, y2)), _ => (Some{False{}}, Some{False{}}),
+          _ => pr => {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) : Maybe<&2, Bool>}, _ => {==}, {==}, {==}), _ => {==})
+    case Nt.Test.is_lab{} _: tign.wd(3n, Nt.Test.is_lab{}, x, y1, y2, _ => Some{False{}}, {==}, _ => {==})
+    case Nt.Test.lab{+k} _: tign.wd(3n, Nt.Test.lab{k}, x, y1, y2, _ => Some{False{}}, {==}, _ => {==})
+    case Nt.Test.rfl{} _: tign.wd(4n, Nt.Test.rfl{}, x, y1, y2, _ => Some{False{}}, {==}, {==})
+    case Nt.Test.nil{} _: tign.wd(6n, Nt.Test.nil{}, x, y1, y2, _ => Some{False{}}, {==}, {==})
+    case Nt.Test.con{} _: tign.ptr(2n, Nt.Test.con{}, x, y1, y2, {==}, _ => _ => _ => {==}, _ => _ => _ => {==})
+    case Nt.Test.none{} _: tign.wd(12n, Nt.Test.none{}, x, y1, y2, _ => Some{False{}}, {==}, {==})
+    case Nt.Test.small{} _: tign.wd(7n, Nt.Test.small{}, x, y1, y2, _ => Some{False{}}, {==}, _ => {==})
     case Nt.Test.num{_} _: {==}
-    case Nt.Test.ptr{} _: match x: case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
+    case Nt.Test.ptr{} _: tign.wd(0n, Nt.Test.ptr{}, x, y1, y2, _ => Some{False{}}, {==}, _ => _ => _ => _ => {==})
     case Nt.Test.data{} _: {==}
-    case Nt.Test.fwd{} _: match x: case Nt.Wd.fwd{_}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
-    case Nt.Test.arr{} _: match x: case Nt.Wd.arr{_, _, _, _}: {==} case Nt.Wd.ptr{_, _, _, _}: {==} case Nt.Wd.ctor{_}: {==} case Nt.Wd.odd{_}: {==} case Nt.Wd.lab{_}: {==} case Nt.Wd.rfl{}: {==} case Nt.Wd.opq{}: {==} case Nt.Wd.nil{}: {==} case Nt.Wd.nat{_}: {==} case Nt.Wd.word{_, _}: {==} case Nt.Wd.u32{_}: {==} case Nt.Wd.fun{_}: {==} case Nt.Wd.exp{_}: {==} case Nt.Wd.none{}: {==} case Nt.Wd.hdr{_, _}: {==} case Nt.Wd.fwd{_}: {==} case Nt.Wd.adr{_}: {==} case Nt.Wd.num{_}: {==} case Nt.Wd.flat{_, _}: {==} case Nt.Wd.slot{_, _}: {==} case Nt.Wd.raw{_}: {==}
+    case Nt.Test.fwd{} _: tign.wd(14n, Nt.Test.fwd{}, x, y1, y2, _ => Some{False{}}, {==}, _ => {==})
+    case Nt.Test.arr{} _: tign.wd(17n, Nt.Test.arr{}, x, y1, y2, _ => Some{False{}}, {==}, _ => _ => _ => _ => {==})
     case Nt.Test.unique{} _: {==}
-
-def test.calc.ignore_y(+o: Nt.Test, x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
-  h: {TestCodeUsesY(o) == False{} : Bool}) ->
-  {Nt.Test.calc(o, x, y1) == Nt.Test.calc(o, x, y2) : Maybe<&2, Bool>}:
-  test.calc.ignore_y.step(o, x, y1, y2, h)
 
 def test.run.ignore_y(+o: Nt.Test, +x: Nt.Wd, +y1: Nt.Wd, +y2: Nt.Wd,
   h: {TestCodeUsesY(o) == False{} : Bool}) ->
@@ -7354,8 +7104,116 @@ def go.far5(+n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: Li
 # Section 5: Single-Instruction `StateInv` Adapters for `ins.bend`
 # ======================================================================================
 
-# 5a. Common `Step5` result, `step.let`, `step.trap`, `step.test`, `step.fix.none_check`
-# --------------------------------------------------------------------------------------
+# 5.0 Bundled Context Records & CPS Unpackers
+# -------------------------------------------
+
+type Env5 is Data:
+  Env5{n: Re.Nums, top: Nat, xs: Md.Bytes(), qs: Md.Bytes(), most: U32}
+
+def Env5.n(ev: Env5) -> Re.Nums:
+  match ev:
+    case Env5{n, _, _, _, _}: n
+
+def Env5.top(ev: Env5) -> Nat:
+  match ev:
+    case Env5{_, top, _, _, _}: top
+
+def Env5.xs(ev: Env5) -> Md.Bytes():
+  match ev:
+    case Env5{_, _, xs, _, _}: xs
+
+def Env5.qs(ev: Env5) -> Md.Bytes():
+  match ev:
+    case Env5{_, _, _, qs, _}: qs
+
+def Env5.most(ev: Env5) -> U32:
+  match ev:
+    case Env5{_, _, _, _, most}: most
+
+def Env5.two(ev: Env5) -> U32:
+  U32.from_nat(Nat.double(Env5.top(ev)))
+
+type Fr5 is Data:
+  Fr5{ws: List<&2, Nt.Wd>, gs_r: List<&2, Nt.Wd>, pg: Nat,
+      vs: List<&2, Nt.Wd>, cs: List<&2, Fr.Saved>, bank: Bool}
+
+def Fr5.ws(fr: Fr5) -> List<&2, Nt.Wd>:
+  match fr:
+    case Fr5{ws, _, _, _, _, _}: ws
+
+def Fr5.gs_r(fr: Fr5) -> List<&2, Nt.Wd>:
+  match fr:
+    case Fr5{_, gs_r, _, _, _, _}: gs_r
+
+def Fr5.pg(fr: Fr5) -> Nat:
+  match fr:
+    case Fr5{_, _, pg, _, _, _}: pg
+
+def Fr5.vs(fr: Fr5) -> List<&2, Nt.Wd>:
+  match fr:
+    case Fr5{_, _, _, vs, _, _}: vs
+
+def Fr5.cs(fr: Fr5) -> List<&2, Fr.Saved>:
+  match fr:
+    case Fr5{_, _, _, _, cs, _}: cs
+
+def Fr5.bank(fr: Fr5) -> Bool:
+  match fr:
+    case Fr5{_, _, _, _, _, bank}: bank
+
+def Fr5.sp(fr: Fr5) -> Nat:
+  List.length(&2, Fr.Saved, Fr5.cs(fr))
+
+def Fr5.fp(ev: Env5, fr: Fr5) -> Nat:
+  Fr.Fp(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr))
+
+def Fr5.alt(ev: Env5, fr: Fr5) -> Nat:
+  Fr.Alt(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr))
+
+def Fr5.st(ev: Env5, fr: Fr5) -> Nt.State:
+  Nt.State{Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)), Nil{}}
+
+def Fr5.with_ws(fr: Fr5, ws2: List<&2, Nt.Wd>) -> Fr5:
+  Fr5{ws2, Fr5.gs_r(fr), Fr5.pg(fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr)}
+
+def Fr5.with_gs(fr: Fr5, gs2: List<&2, Nt.Wd>) -> Fr5:
+  Fr5{Fr5.ws(fr), gs2, Fr5.pg(fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr)}
+
+def Fr5.snoc_vs(fr: Fr5, w: Nt.Wd) -> Fr5:
+  Fr5{Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), Nt.Wds.snoc(Fr5.vs(fr), w), Fr5.cs(fr), Fr5.bank(fr)}
+
+type Mc5 is Data:
+  Mc5{c: Md.Cfg, m: Mm.Buffers, acc: U32, gs: List<&2, Maybe<&2, Nat>>}
+
+def Mc5.c(mc: Mc5) -> Md.Cfg:
+  match mc:
+    case Mc5{c, _, _, _}: c
+
+def Mc5.m(mc: Mc5) -> Mm.Buffers:
+  match mc:
+    case Mc5{_, m, _, _}: m
+
+def Mc5.acc(mc: Mc5) -> U32:
+  match mc:
+    case Mc5{_, _, acc, _}: acc
+
+def Mc5.gs(mc: Mc5) -> List<&2, Maybe<&2, Nat>>:
+  match mc:
+    case Mc5{_, _, _, gs}: gs
+
+def Mc5.step(ev: Env5, mc: Mc5, k: Nat, m1: Mm.Buffers) -> Mc5:
+  Mc5{Md.Steps(k, Mc5.c(mc), Env5.most(ev)), m1, Mc5.acc(mc), Mc5.gs(mc)}
+
+def SI5(ev: Env5, fr: Fr5, m: Mm.Buffers) -> Data:
+  StateInv(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+    U32.to_nat(Env5.most(ev)), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m, Env5.most(ev))
+
+def At5(ev: Env5, fr: Fr5, mc: Mc5, pc: U32) -> Data:
+  Aw.At(Mc5.c(mc), Mc5.m(mc), pc, U32.from_nat(Fr5.fp(ev, fr)), U32.from_nat(Fr5.alt(ev, fr)),
+    U32.from_nat(Fr5.sp(fr)), Env5.two(ev), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev))
+
+def Blk5(ev: Env5, o: Cd.Out, m: Mm.Buffers, pc: U32, kc: U32) -> Data:
+  Bl.Block(Ex.Out.xs(o), Env5.n(ev), m, pc, kc)
 
 def Step5(+bound: Nat, +n: Re.Nums, +top: Nat, +ws2: List<&2, Nt.Wd>, +gs_r2: List<&2, Nt.Wd>, +pg2: Nat,
   +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +r: Cd.Out,
@@ -7370,601 +7228,149 @@ def Step5(+bound: Nat, +n: Re.Nums, +top: Nat, +ws2: List<&2, Nt.Wd>, +gs_r2: Li
           K.P2(StateInv(n, top, two, ws2, gs_r2, pg2, U32.to_nat(most), vs2, cs, bank, m2, most),
             Aw.At(Md.Steps(k, c, most), m2, pc2, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs)))))>>>>
 
-def words.snoc.of_has(vs: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +b: U32, +base: Nat, +w: Nt.Wd,
-  hvs: St.Words(vs, n, m, b, base), hhas: St.Has(n, w, m, b, Nat.add(List.length(&2, Nt.Wd, vs), base))) ->
-  St.Words(Nt.Wds.snoc(vs, w), n, m, b, base):
-  match vs hvs hhas:
-    case Nil{} _ hh0:
-      (hh0, Unit{})
-    case Con{+v, +rest} Tuple{hv, hrest} hh0:
-      +hh1 : St.Has(n, w, m, b, Nat.add(List.length(&2, Nt.Wd, rest), 1n+base)) =
-        (%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+base), 1n+Nat.add(List.length(&2, Nt.Wd, rest), base), K.add.succ(List.length(&2, Nt.Wd, rest), base)) : St.Has(n, w, m, b, _); hh0)
-      (hv, words.snoc.of_has(rest, n, m, b, 1n+base, w, hrest, hh1))
+def Step5E(bound: Nat, ev: Env5, fr2: Fr5, r: Cd.Out, mc: Mc5) -> Data:
+  Step5(bound, Env5.n(ev), Env5.top(ev), Fr5.ws(fr2), Fr5.gs_r(fr2), Fr5.pg(fr2),
+    Fr5.vs(fr2), Fr5.cs(fr2), Fr5.bank(fr2), r, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc),
+    Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev))
 
-def inv.snoc.of_has(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>,
-  +cs: List<&2, Fr.Saved>, +bank: Bool, +w: Nt.Wd, +m: Mm.Buffers,
-  hi: Sp.Inv(n, top, two, s, vs, cs, bank, m),
-  hhas: St.Has(n, w, m, 0, Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)))) ->
-  Sp.Inv(n, top, two, s, Nt.Wds.snoc(vs, w), cs, bank, m):
-  (calm, (room, (his, (hvs, hcalls)))) = hi
-  (calm, (room, (his, (words.snoc.of_has(vs, n, m, 0, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), w, hvs, hhas), hcalls))))
+def s3.tr(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, s1: Bl.Same3(m, m1), s2: Bl.Same3(m1, m2)) -> Bl.Same3(m, m2):
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s2, s1)
 
-def step.let.of(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +e: Nt.Exp, +w: Nt.Wd, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  res: Ex.PutRes(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, w,
-    List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r, Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r),
-    Ex.Exp.budget(e), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Ex.Exp.budget(e), n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k, (+m1, (+kc1, (hk, (s3, (sm, (_, (_, (hi1, (hhas, (hbr, at1))))))))))) = res
-  +two = U32.from_nat(Nat.double(top))
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), Cd.Out.count(r))
-  +hi2 = inv.snoc.of_has(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, w, m1, hi1, hhas)
-  (k, (m1, (pc1, (kc1, (hk, (s3, (hbr, (state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, Nt.Wds.snoc(vs, w), cs, bank, m, m1, most, sm, hi2, hsi), at1))))))))
+def at5.steps_add(+ev: Env5, +fr: Fr5, +mc: Mc5, +k1: Nat, +k2: Nat, +m2: Mm.Buffers, +pc: U32,
+  at: At5(ev, fr, Mc5.step(ev, Mc5.step(ev, mc, k1, m2), k2, m2), pc)) ->
+  At5(ev, fr, Mc5.step(ev, mc, Nat.add(k1, k2), m2), pc):
+  %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mc5.c(mc), Env5.most(ev)),
+    Md.Steps(k2, Md.Steps(k1, Mc5.c(mc), Env5.most(ev)), Env5.most(ev)),
+    Hs.steps.add(k1, k2, Mc5.c(mc), Env5.most(ev))) :
+    At5(ev, fr, Mc5{_, m2, Mc5.acc(mc), Mc5.gs(mc)}, pc)
+  at
 
-# LAW: Execute Nt.Ins.let's expression Cd.Exp.put(e, len(vs), len(vs), r) preserving StateInv in <= Ex.Exp.budget(e) steps
-def step.let(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +e: Nt.Exp, +w: Nt.Wd, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
-  +ev: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{w} : Maybe<&2, Nt.Wd>},
-  +hiw: InstrWordsOk(Ex.Out.xs(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), n),
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  hb: Bl.Block(Ex.Out.xs(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  K.P2(InstrWordsOk(Ex.Out.xs(r), n),
-    Step5(Ex.Exp.budget(e), n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), cs, bank, r, c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +hiw_r = K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), scrub.exp.ok(e, t, t, r, n, nv, hbool, hv, hiw))
-  (hiw_r,
-   step.let.of(n, top, ws, gs_r, pg, vs, cs, bank, e, w, r, c, m, pc, acc, gs, xs, qs, most, hsi,
-     exp.put.of_code(e, t, t, r, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, w, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hv, hiw, ev,
-       state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at)))
+def si5.inv(+ev: Env5, +fr: Fr5, +m: Mm.Buffers, hsi: SI5(ev, fr, m)) ->
+  Sp.Inv(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m):
+  state_inv.inv(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+    U32.to_nat(Env5.most(ev)), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m, Env5.most(ev), hsi)
 
-def out.xs.ex_ct(o: Cd.Out) -> {Ex.Out.xs(o) == Ct.Out.xs(o) : List<&2, Cd.Instr>}:
-  match o:
-    case Cd.Out{_, _, _}:
-      {==}
+def si5.inv5(+ev: Env5, +fr: Fr5, +m: Mm.Buffers, hsi: SI5(ev, fr, m)) ->
+  Ce.Inv5(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m):
+  state_inv.inv5(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+    U32.to_nat(Env5.most(ev)), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m, Env5.most(ev), hsi)
 
-# LAW: Execute Nt.Ins.trap -> Outcome.no_result in <= 3 steps
-def step.trap(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +htop: Li.Le(1n, top), +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  hb: Bl.Block(Ex.Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  TrapOut5(3n, c, most):
-  +two = U32.from_nat(Nat.double(top))
-  +hb_ct : Bl.Block(Ct.Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc) =
-    (%out.xs.ex_ct(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)) : Bl.Block(_, n, m, pc, kc); hb)
-  Ct.trap.step(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, r, c, m, pc, kc, acc, gs, xs, qs, most,
-    htop, hsp, state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb_ct, at)
+def si5.gs8(+ev: Env5, +fr: Fr5, +m: Mm.Buffers, hsi: SI5(ev, fr, m)) -> Li.Le(List.length(&2, Nt.Wd, Fr5.gs_r(fr)), 8n):
+  state_inv.gs8(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+    U32.to_nat(Env5.most(ev)), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m, Env5.most(ev), hsi)
 
-# Shared test runner for Nt.Ins.if and Nt.Ins.fix
-def exp.need.unused.of(+use: Bool, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
-  +n: Re.Nums, +top: Nat, +two: U32,
-  +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +yw: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32, +nv: Nat,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n),
-  +hvs_t: Li.Le(List.length(&2, Nt.Wd, vs), t), +ht_top: Li.Le(t, top),
-  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
-  +hok: Ex.ExpOk(ScrubUnused(use, e), n),
-  +hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, m),
-  hb: Bl.Block(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, mgs, mxs, mqs),
-  sr: Sigma<&2, &2, Nt.Wd, yw2 =>
-    K.P2({Nt.Exp.run(ScrubUnused(use, e), vs, ws, gs, pg) == Some{yw2} : Maybe<&2, Nt.Wd>},
-      Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit))>) ->
-  Sigma<&2, &2, Nt.Wd, yw2 =>
-    K.P2(Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit),
-      Ex.NeedRes(ScrubUnused(use, e), ok, t, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, yw2, Ex.Exp.budget(e), c, m, pc, acc, mgs, mxs, mqs, most))>:
-  (+yw2, (ev2, hy2)) = sr
-  +sy = ScrubUnused(use, e)
-  +en = scrub.unused.need(use, e, ok, t, r, +d0 => +t0 => +r0 => scrub.exp.put(e, d0, t0, r0))
-  +eb = scrub.unused.budget(use, e, scrub.exp.budget(e))
-  +htop_s : Li.Le(Ex.Out.top(Cd.Exp.need(sy, ok, t, r)), top) = (%Equal.sym(Cd.Out, Cd.Exp.need(sy, ok, t, r), Cd.Exp.need(e, ok, t, r), en) : Li.Le(Ex.Out.top(_), top); htop_o)
-  +hb_s : Bl.Block(Ex.Out.xs(Cd.Exp.need(sy, ok, t, r)), n, m, pc, kc) = (%Equal.sym(Cd.Out, Cd.Exp.need(sy, ok, t, r), Cd.Exp.need(e, ok, t, r), en) : Bl.Block(Ex.Out.xs(_), n, m, pc, kc); hb)
-  +res = Ew.exp.need.real(sy, ok, t, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, yw2, c, m, pc, kc, acc, mgs, mxs, mqs, most, nv,
-    hgs, hvs_t, ht_top, htop_s, hsp, hbool, hu, scrub.unused.valid(use, e, nv, scrub.exp.valid(e, nv, hv)), hok, ev2, hi, hb_s, at)
-  (yw2, (hy2, (%eb : Ex.NeedRes(sy, ok, t, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, yw2, _, c, m, pc, acc, mgs, mxs, mqs, most); res)))
+def si5.of_exp(+ev: Env5, +fr: Fr5, +vs2: List<&2, Nt.Wd>, +m: Mm.Buffers, +m1: Mm.Buffers,
+  sm: Ex.SameMem(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), m, m1),
+  hi1: Sp.Inv(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), vs2, Fr5.cs(fr), Fr5.bank(fr), m1),
+  hsi: SI5(ev, fr, m)) -> SI5(ev, Fr5{Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), vs2, Fr5.cs(fr), Fr5.bank(fr)}, m1):
+  state_inv.of_exp(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+    U32.to_nat(Env5.most(ev)), Fr5.vs(fr), vs2, Fr5.cs(fr), Fr5.bank(fr), m, m1, Env5.most(ev), sm, hi1, hsi)
 
-def exp.need.unused(+use: Bool, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
-  +n: Re.Nums, +top: Nat, +two: U32,
-  +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +yw: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32, +nv: Nat,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n),
-  +hvs_t: Li.Le(List.length(&2, Nt.Wd, vs), t), +ht_top: Li.Le(t, top),
-  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
-  +hok: Ex.ExpOk(ScrubUnused(use, e), n),
-  +ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
-  +hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, m),
-  hb: Bl.Block(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, mgs, mxs, mqs)) ->
-  Sigma<&2, &2, Nt.Wd, yw2 =>
-    K.P2(Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit),
-      Ex.NeedRes(ScrubUnused(use, e), ok, t, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, yw2, Ex.Exp.budget(e), c, m, pc, acc, mgs, mxs, mqs, most))>:
-  +ac = inv.all_count_ok(n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, m, hi)
-  +ac_vs = K.p2.fst(AllCountOk(vs), K.P2(AllCountOk(ws), AllCountOk(gs)), ac)
-  +ac_wg = K.p2.snd(AllCountOk(vs), K.P2(AllCountOk(ws), AllCountOk(gs)), ac)
-  +ac_ws = K.p2.fst(AllCountOk(ws), AllCountOk(gs), ac_wg)
-  +ac_gs = K.p2.snd(AllCountOk(ws), AllCountOk(gs), ac_wg)
-  +ev_s = K.p2.fst({Nt.Exp.run(ScrubExp(e), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {WdCountOk(yw) == True{} : Bool},
-    scrub.exp.run(e, vs, ws, gs, pg, nv, yw, ac_vs, ac_ws, ac_gs, hv, ev))
-  exp.need.unused.of(use, e, ok, t, r, n, top, two, ws, gs, pg, cap, oks, vs, cs, bank, yw, c, m, pc, kc, acc, mgs, mxs, mqs, most, nv,
-    hgs, hvs_t, ht_top, htop_o, hsp, hbool, hu, hv, hok, hi, hb, at, scrub.unused.run(use, e, vs, ws, gs, pg, yw, ev_s))
+def with.peel5(+ev: Env5, +o: Cd.Out, +m: Mm.Buffers, +pc: U32, -R: Type,
+  p: Sigma<&2, &2, U32, kc => Blk5(ev, o, m, pc, kc)>,
+  k: @+kc: U32 -> Blk5(ev, o, m, pc, kc) -> R) -> R:
+  (+kc, hb) = p
+  k(kc)(hb)
 
-def peel.branch(res: Bool, +st: Cd.Out, +h0: Cd.Out, +m0: Cd.Out,
-  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
-  psh: Ex.Peel(st, h0), phm: Ex.Peel(h0, m0),
-  hb: Bl.Block(Ex.Out.xs(st), n, m, pc, kc)) ->
-  Sigma<&2, &2, U32, kc2 =>
-    Bl.Block(Ex.Out.xs(Bool.pick(Cd.Out, res, h0, m0)), n, m, Ex.JumpTarget(pc, Cd.Out.count(st), Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0))), kc2)>:
-  match res:
-    case True{}:
-      psh(n)(m)(pc)(kc)(hb)
-    case False{}:
-      Ex.peel.trans(st, h0, m0, psh, phm)(n)(m)(pc)(kc)(hb)
+def with.need5.of(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +w: Nt.Wd, +pc: U32, -R: Type,
+  +hsi: SI5(ev, fr, Mc5.m(mc)),
+  ne: Ex.NeedRes(e, ok, t, r, Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr),
+    w, Ex.Exp.budget(e), Mc5.c(mc), Mc5.m(mc), pc, Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)),
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+xl: U32 -> @+xh: U32 ->
+    L.Le(k1, Ex.Exp.budget(e)) -> Bl.Same3(Mc5.m(mc), m1) -> Ex.SameMem(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), Mc5.m(mc), m1) ->
+    Ex.SameRegs(Mc5.m(mc), m1) -> Ex.KeepBelow(t, Mc5.m(mc), m1, Fr5.fp(ev, fr)) ->
+    SI5(ev, fr, m1) -> Re.Is(Env5.n(ev), w, xl, xh) ->
+    Ex.RefMatch(Cd.Exp.ref(e, ok, t), Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh) ->
+    Ex.RefBound(Cd.Exp.ref(e, ok, t), Cd.Exp.next(e, ok, t)) -> Ex.NotAny(Cd.Exp.ref(e, ok, t)) ->
+    Bool.pick(Data, ok, Unit, {Cd.Ref.leaves(Cd.Exp.ref(e, ok, t)) == True{} : Bool}) ->
+    Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), Cd.Exp.next(e, ok, t)) -> Li.Le(Cd.Exp.next(e, ok, t), Env5.top(ev)) ->
+    Li.Le(Ex.Out.top(r), Env5.top(ev)) ->
+    Blk5(ev, r, m1, Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r)), kc1) ->
+    At5(ev, fr, Mc5.step(ev, mc, k1, m1), Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r))) -> R) -> R:
+  (+k1, (+m1, (+kc1, (+xl, (+xh, (+hk1, (+s3_1, (+sm1, (+sr1, (+kb1, (+hi1, (rw, (rm1, (rb, (na, (hlv, (htu, (hut, (htr1, (hb1, at1)))))))))))))))))))) = ne
+  +hsi1 = si5.of_exp(ev, fr, Fr5.vs(fr), Mc5.m(mc), m1, sm1, hi1, hsi)
+  k(k1)(m1)(kc1)(xl)(xh)(hk1)(s3_1)(sm1)(sr1)(kb1)(hsi1)(rw)(rm1)(rb)(na)(hlv)(htu)(hut)(htr1)(hb1)(at1)
 
-def step.test.pack(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out, +res: Bool,
-  +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +c: Md.Cfg, +k1: Nat, +k2: Nat, +k3: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers,
-  +pc2: U32, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +hk2: L.Le(k2, Ex.Exp.budget(y)), +hk3: L.Le(k3, 4n),
-  +s3_1: Bl.Same3(m, m1), +s3_2: Bl.Same3(m1, m2), +s3_3: Bl.Same3(m2, m3),
-  +sm3: Ex.SameMem(List.length(&2, Fr.Saved, cs), top, bank, m2, m3),
-  +hsi2: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most),
-  hi3: Sp.Inv(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m3),
-  at3: Aw.At(Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most), m3,
-    Ex.JumpTarget(pc2, Cd.Out.count(Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)),
-      Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0))),
-    U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)),
-    U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs),
-  peeled: Sigma<&2, &2, U32, kc3 =>
-    Bl.Block(Ex.Out.xs(Bool.pick(Cd.Out, res, h0, m0)), n, m3,
-      Ex.JumpTarget(pc2, Cd.Out.count(Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)),
-        Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0))), kc3)>) ->
-  Step5(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), n, top, ws, gs_r, pg, vs, cs, bank, Bool.pick(Cd.Out, res, h0, m0), c, m, acc, gs, xs, qs, most):
-  (+kc3, hbr3) = peeled
-  +sp = List.length(&2, Fr.Saved, cs)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, t), Cd.Exp.next(x, True{}, t))), Cd.Out.count(h0), Cd.Out.count(m0), h0)
-  +pc_out = Ex.JumpTarget(pc2, Cd.Out.count(st), Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0)))
-  +s3_12 = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1)
-  +s3_all = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m3, 3), Mm.Buffers.at(m2, 3), Mm.Buffers.at(m, 3), s3_3, s3_12)
-  +ecfg : {Md.Steps(Nat.add(k1, Nat.add(k2, k3)), c, most) == Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most) : Md.Cfg} =
-    Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, Nat.add(k2, k3)), c, most), Md.Steps(Nat.add(k2, k3), Md.Steps(k1, c, most), most), Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most),
-      Hs.steps.add(k1, Nat.add(k2, k3), c, most), Hs.steps.add(k2, k3, Md.Steps(k1, c, most), most))
-  (Nat.add(k1, Nat.add(k2, k3)), (m3, (pc_out, (kc3,
-    (Li.le([k1, Ex.Exp.budget(x), k2, Ex.Exp.budget(y), k3],
-       [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}, Li.Two{Li.E.v{4n}, Li.E.k{4n}}],
-       Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{4n}}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.k{4n}}},
-       (hk1, (hk2, (hk3, Unit{}))), {==}),
-     (s3_all, (hbr3,
-      (state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m2, m3, most, sm3, hi3, hsi2),
-       %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, Nat.add(k2, k3)), c, most), Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most), ecfg) :
-         Aw.At(_, m3, pc_out, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs);
-       at3))))))))
+def with.need5(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +w: Nt.Wd, +pc: U32, +kc: U32, +nv: Nat, -R: Type,
+  +hvs_t: Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), t), +ht_top: Li.Le(t, Env5.top(ev)),
+  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), Env5.top(ev)), +hsp: Li.Le(1n+Fr5.sp(fr), 16n),
+  +hbool: Ln.Bools(Ex.Nums.ls(Env5.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(Env5.n(ev))),
+  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool}, +hok: Ex.ExpOk(ScrubExp(e), Env5.n(ev)),
+  +hev: {Nt.Exp.run(e, Fr5.vs(fr), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr)) == Some{w} : Maybe<&2, Nt.Wd>},
+  +hsi: SI5(ev, fr, Mc5.m(mc)), hb: Blk5(ev, Cd.Exp.need(e, ok, t, r), Mc5.m(mc), pc, kc), at: At5(ev, fr, mc, pc),
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+xl: U32 -> @+xh: U32 ->
+    L.Le(k1, Ex.Exp.budget(e)) -> Bl.Same3(Mc5.m(mc), m1) -> Ex.SameMem(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), Mc5.m(mc), m1) ->
+    Ex.SameRegs(Mc5.m(mc), m1) -> Ex.KeepBelow(t, Mc5.m(mc), m1, Fr5.fp(ev, fr)) ->
+    SI5(ev, fr, m1) -> Re.Is(Env5.n(ev), w, xl, xh) ->
+    Ex.RefMatch(Cd.Exp.ref(e, ok, t), Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh) ->
+    Ex.RefBound(Cd.Exp.ref(e, ok, t), Cd.Exp.next(e, ok, t)) -> Ex.NotAny(Cd.Exp.ref(e, ok, t)) ->
+    Bool.pick(Data, ok, Unit, {Cd.Ref.leaves(Cd.Exp.ref(e, ok, t)) == True{} : Bool}) ->
+    Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), Cd.Exp.next(e, ok, t)) -> Li.Le(Cd.Exp.next(e, ok, t), Env5.top(ev)) ->
+    Li.Le(Ex.Out.top(r), Env5.top(ev)) ->
+    Blk5(ev, r, m1, Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r)), kc1) ->
+    At5(ev, fr, Mc5.step(ev, mc, k1, m1), Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r))) -> R) -> R:
+  with.need5.of(ev, fr, mc, e, ok, t, r, w, pc, R, hsi,
+    exp.need.of_code(e, ok, t, r, Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+      U32.to_nat(Env5.most(ev)), Nil{}, Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), w, Mc5.c(mc), Mc5.m(mc), pc, kc,
+      Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev), nv,
+      si5.gs8(ev, fr, Mc5.m(mc), hsi), hvs_t, ht_top, htop_o, hsp, hbool, hu, hv, hok, hev, si5.inv(ev, fr, Mc5.m(mc), hsi), hb, at),
+    k)
 
-def step.test.step3(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out, +res: Bool,
-  +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +c: Md.Cfg, +k1: Nat, +k2: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, +pc2: U32, +kc2: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +hk2: L.Le(k2, Ex.Exp.budget(y)),
-  +s3_1: Bl.Same3(m, m1), +s3_2: Bl.Same3(m1, m2),
-  +hsi2: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most),
-  hb2: Bl.Block(Ex.Out.xs(Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)), n, m2, pc2, kc2),
-  phm: Ex.Peel(h0, m0),
-  jr: Ex.JumpRes(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank,
-    Ex.JumpTarget(pc2, Cd.Out.count(Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)),
-      Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0))),
-    Nat.double(List.length(&2, Cd.Step, Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))))),
-    Md.Steps(k2, Md.Steps(k1, c, most), most), m2, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), n, top, ws, gs_r, pg, vs, cs, bank, Bool.pick(Cd.Out, res, h0, m0), c, m, acc, gs, xs, qs, most):
-  (+k3, (+m3, (+hk3, (+s3_3, (sm3, (_, (_, (hi3, at3)))))))) = jr
-  +t = List.length(&2, Nt.Wd, vs)
-  +ss = Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, t), Cd.Exp.next(x, True{}, t)))
-  +st = Cd.Steps.put(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0)
-  +hk3_4 = K.le.trans(k3, Nat.double(List.length(&2, Cd.Step, ss)), 4n, hk3, Ex.test.steps.budget(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, t), Cd.Exp.next(x, True{}, t))))
-  step.test.pack(o, x, y, h0, m0, res, n, top, ws, gs_r, pg, vs, cs, bank, c, k1, k2, k3, m, m1, m2, m3, pc2, acc, gs, xs, qs, most,
-    hk1, hk2, hk3_4, s3_1, s3_2, s3_3, sm3, hsi2, hi3, at3,
-    peel.branch(res, st, h0, m0, n, m3, pc2, kc2, Ex.peel.steps(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0), phm,
-      Bl.block.same3(Ex.Out.xs(st), n, m2, m3, pc2, kc2, s3_3, hb2)))
+def with.need2_5(+ev: Env5, +fr: Fr5, +mc: Mc5, +a: Nt.Exp, +ok1: Bool, +e: Nt.Exp, +ok2: Bool, +r2: Cd.Out,
+  +aw: Nt.Wd, +ew: Nt.Wd, +pc: U32, +kc: U32, +nv: Nat, -R: Type,
+  +hvs_top: Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), Env5.top(ev)),
+  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr)), Cd.Exp.need(e, ok2, Cd.Exp.next(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr))), r2))), Env5.top(ev)),
+  +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hbool: Ln.Bools(Ex.Nums.ls(Env5.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(Env5.n(ev))),
+  +hva: {Nt.Exp.is_valid(a, nv) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
+  +hoka: Ex.ExpOk(ScrubExp(a), Env5.n(ev)), +hoke: Ex.ExpOk(ScrubExp(e), Env5.n(ev)),
+  +eva: {Nt.Exp.run(a, Fr5.vs(fr), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr)) == Some{aw} : Maybe<&2, Nt.Wd>},
+  +eve: {Nt.Exp.run(e, Fr5.vs(fr), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr)) == Some{ew} : Maybe<&2, Nt.Wd>},
+  +hsi: SI5(ev, fr, Mc5.m(mc)),
+  hb: Blk5(ev, Cd.Exp.need(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr)), Cd.Exp.need(e, ok2, Cd.Exp.next(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr))), r2)), Mc5.m(mc), pc, kc),
+  at: At5(ev, fr, mc, pc),
+  k: @+k12: Nat -> @+m2: Mm.Buffers -> @+pc2: U32 -> @+kc2: U32 -> @+al: U32 -> @+ah: U32 -> @+el: U32 -> @+eh: U32 ->
+    L.Le(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e))) -> Bl.Same3(Mc5.m(mc), m2) -> SI5(ev, fr, m2) ->
+    Re.Is(Env5.n(ev), aw, al, ah) -> Re.Is(Env5.n(ev), ew, el, eh) ->
+    Ex.RefMatch(Cd.Exp.ref(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr))), Env5.n(ev), m2, Fr5.fp(ev, fr), al, ah) ->
+    Ex.RefMatch(Cd.Exp.ref(e, ok2, Cd.Exp.next(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr)))), Env5.n(ev), m2, Fr5.fp(ev, fr), el, eh) ->
+    Ex.RefBound(Cd.Exp.ref(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr))), Env5.top(ev)) ->
+    Ex.RefBound(Cd.Exp.ref(e, ok2, Cd.Exp.next(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr)))), Env5.top(ev)) ->
+    Ex.NotAny(Cd.Exp.ref(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr)))) ->
+    Ex.NotAny(Cd.Exp.ref(e, ok2, Cd.Exp.next(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr))))) ->
+    Bool.pick(Data, ok1, Unit, {Cd.Ref.leaves(Cd.Exp.ref(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr)))) == True{} : Bool}) ->
+    Bool.pick(Data, ok2, Unit, {Cd.Ref.leaves(Cd.Exp.ref(e, ok2, Cd.Exp.next(a, ok1, List.length(&2, Nt.Wd, Fr5.vs(fr))))) == True{} : Bool}) ->
+    Li.Le(Ex.Out.top(r2), Env5.top(ev)) -> Blk5(ev, r2, m2, pc2, kc2) -> At5(ev, fr, Mc5.step(ev, mc, k12, m2), pc2) -> R) -> R:
+  +t = List.length(&2, Nt.Wd, Fr5.vs(fr))
+  +u = Cd.Exp.next(a, ok1, t)
+  +r1 = Cd.Exp.need(e, ok2, u, r2)
+  with.need5(ev, fr, mc, a, ok1, t, r1, aw, pc, kc, nv, R, K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hva, hoka, eva, hsi, hb, at,
+    +k1 => +m1 => +kc1 => +al => +ah => +hk1 => +s3_1 => _ => _ => _ => +hsi1 => +raw => +rma1 => +rba => +naa => +hlva => +htu => +hut_a => +htr1 => hb1 => at1 =>
+      +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(a, ok1, t, r1)), Cd.Out.count(r1))
+      with.need5(ev, fr, Mc5.step(ev, mc, k1, m1), e, ok2, u, r2, ew, pc1, kc1, nv, R, htu, hut_a, htr1, hsp, hbool, hu, hve, hoke, eve, hsi1, hb1, at1,
+        +k2 => +m2 => +kc2 => +el => +eh => +hk2 => +s3_2 => +sm2 => +sr2 => +kb2 => +hsi2 => +rew => +rme2 => +rbe => +nae => +hlve => _ => +hut_e => +htr2 => hb2 => at2 =>
+          +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(r1), Cd.Out.count(r2))
+          +rma2 = Ex.ref.match.keep_below(Cd.Exp.ref(a, ok1, t), Env5.n(ev), m1, m2, Fr5.fp(ev, fr), u, al, ah,
+            Ex.same_mem.s1(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), m1, m2, sm2), sr2, kb2, rba, rma1)
+          k(Nat.add(k1, k2))(m2)(pc2)(kc2)(al)(ah)(el)(eh)(Ct.le.add(k1, Ex.Exp.budget(a), k2, Ex.Exp.budget(e), hk1, hk2))(
+            s3.tr(Mc5.m(mc), m1, m2, s3_1, s3_2))(hsi2)(raw)(rew)(rma2)(rme2)(
+            ref_bound.mono(Cd.Exp.ref(a, ok1, t), u, Env5.top(ev), hut_a, rba))(
+            ref_bound.mono(Cd.Exp.ref(e, ok2, u), Cd.Exp.next(e, ok2, u), Env5.top(ev), hut_e, rbe))(
+            naa)(nae)(hlva)(hlve)(htr2)(hb2)(at5.steps_add(ev, fr, mc, k1, k2, m2, pc2, at2))))
 
-def step.test.step2(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out,
-  +xw: Nt.Wd, +yw: Nt.Wd, +res: Bool, +xl: U32, +xh: U32,
-  +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Bl.Same3(m, m1),
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool},
-  +htok: Ex.TestOk(ScrubTest(o), n),
-  +hcx: {WdCountOk(xw) == True{} : Bool},
-  +hev: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
-  +hut_x: Li.Le(Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)), top),
-  rwx: Re.Is(n, xw, xl, xh),
-  +rmx1: Ex.RefMatch(Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), n, m1, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), xl, xh),
-  +rbx: Ex.RefBound(Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs))),
-  +nax: Ex.NotAny(Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs))),
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most),
-  phm: Ex.Peel(h0, m0),
-  ny: Sigma<&2, &2, Nt.Wd, yw2 =>
-    K.P2(Bool.pick(Data, TestCodeUsesY(o), {yw2 == yw : Nt.Wd}, Unit),
-      Ex.NeedRes(ScrubUnused(TestCodeUsesY(o), y), Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
-        Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0),
-        n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, yw2, Ex.Exp.budget(y), Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most))>) ->
-  Step5(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), n, top, ws, gs_r, pg, vs, cs, bank, Bool.pick(Cd.Out, res, h0, m0), c, m, acc, gs, xs, qs, most):
-  (+yw2, (hy2, (+k2, (+m2, (+kc2, (+yl, (+yh, (+hk2, (+s3_2, (+sm2, (+sr2, (+kb2, (+hi2, (rwy2, (+rmy2, (+rby2, (+nay2, (+hlvy2, (_, (+hut_y, (_, (+hb2, at2)))))))))))))))))))))) = ny
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(x, True{}, t)
-  +ok2 = Cd.Exp.ok2(x, True{}, t)
-  +rx = Cd.Exp.ref(x, True{}, t)
-  +sy = ScrubUnused(TestCodeUsesY(o), y)
-  +rsy = Cd.Exp.ref(sy, ok2, u)
-  +ry = Cd.Exp.ref(y, ok2, u)
-  +st = Cd.Steps.put(Cd.Test.steps(o, rx, ry), Cd.Out.count(h0), Cd.Out.count(m0), h0)
-  +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(Cd.Exp.need(sy, ok2, u, st)), Cd.Out.count(st))
-  +rmx2 = Ex.ref.match.keep_below(rx, n, m1, m2, fp, u, xl, xh, Ex.same_mem.s1(sp, top, bank, m1, m2, sm2), sr2, kb2, rbx, rmx1)
-  +hcomp = Ex.compat.ok2(ok2, rx, rsy, n, m2, fp, xl, xh, yl, yh, {==}, hlvy2, rmx2, rmy2)
-  +hvo_s : {Nt.Test.is_valid(ScrubTest(o)) == True{} : Bool} = (%Equal.sym(Bool, Nt.Test.is_valid(ScrubTest(o)), Nt.Test.is_valid(o), scrub.test.valid(o)) : {_ == True{} : Bool}; hvo)
-  +hev_s : {Nt.Test.run(ScrubTest(o), xw, yw2) == Some{res} : Maybe<&2, Bool>} =
-    Equal.trans(Maybe<&2, Bool>, Nt.Test.run(ScrubTest(o), xw, yw2), Nt.Test.run(o, xw, yw), Some{res},
-      scrub.test.run.eq(TestCodeUsesY(o), o, xw, yw, yw2, hcx, {==}, hy2), hev)
-  +hse_s = Ew.test.val1(ScrubTest(o), n, Ew.labels.inj(n, hu), hvo_s)(rx)(rsy)(xw)(yw2)(res)(xl)(xh)(yl)(yh)(m2)(fp)(top)(hbool)(htok)(nax)(nay2)(hcomp)(ref_bound.mono(rx, u, top, hut_x, rbx))(ref_bound.mono(rsy, Cd.Exp.next(sy, ok2, u), top, hut_y, rby2))(rmx2)(rmy2)(rwx)(rwy2)(hev_s)
-  +hse : Ex.StepsEval(Cd.Test.steps(o, rx, ry), n, m2, fp, top, res) =
-    (%scrub.test.steps.eq(TestCodeUsesY(o), o, rx, y, ok2, u, {==}) : Ex.StepsEval(_, n, m2, fp, top, res); hse_s)
-  +hsi2 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m1, m2, most, sm2, hi2, hsi1)
-  step.test.step3(o, x, y, h0, m0, res, n, top, ws, gs_r, pg, vs, cs, bank, c, k1, k2, m, m1, m2, pc2, kc2, acc, gs, xs, qs, most,
-    hk1, hk2, s3_1, s3_2, hsi2, hb2, phm,
-    Ex.steps.put(Cd.Test.steps(o, rx, ry), Cd.Out.count(h0), Cd.Out.count(m0), h0, res, n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank,
-      Md.Steps(k2, Md.Steps(k1, c, most), most), m2, pc2, kc2, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), hvs_top, htop, hsp, {==}, hse, hi2, hb2, at2))
-
-def step.test.step1(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out,
-  +xw: Nt.Wd, +yw: Nt.Wd, +res: Bool,
-  +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, nv) == True{} : Bool},
-  +htok: Ex.TestOk(ScrubTest(o), n), +hoky: Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n),
-  +hcx: {WdCountOk(xw) == True{} : Bool},
-  +evy: {Nt.Exp.run(y, vs, ws, gs_r, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
-  +hev: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  phm: Ex.Peel(h0, m0),
-  nx: Ex.NeedRes(x, True{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, xw, Ex.Exp.budget(x), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), n, top, ws, gs_r, pg, vs, cs, bank, Bool.pick(Cd.Out, res, h0, m0), c, m, acc, gs, xs, qs, most):
-  (+k1, (+m1, (+kc1, (+xl, (+xh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (rwx, (rmx1, (+rbx, (+nax, (_, (+htu, (+hut_x, (+htr1, (+hb1, at1)))))))))))))))))))) = nx
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(x, True{}, t)
-  +ok2 = Cd.Exp.ok2(x, True{}, t)
-  +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok2, u)), Cd.Out.count(h0), Cd.Out.count(m0), h0)
-  +r1 = Cd.Exp.need(y, ok2, u, st)
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(x, True{}, t, r1)), Cd.Out.count(r1))
-  +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m, m1, most, sm1, hi1, hsi)
-  step.test.step2(o, x, y, h0, m0, xw, yw, res, xl, xh, n, top, ws, gs_r, pg, vs, cs, bank, c, k1, m, m1, pc1, acc, gs, xs, qs, most,
-    hk1, s3_1, htop, hvs_top, hsp, hbool, hu, hvo, htok, hcx, hev, hut_x, rwx, rmx1, rbx, nax, hsi1, phm,
-    exp.need.unused(TestCodeUsesY(o), y, ok2, u, st, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, yw,
-      Md.Steps(k1, c, most), m1, pc1, kc1, acc, gs, xs, qs, most, nv,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), htu, hut_x, htr1, hsp, hbool, hu, hvy, hoky, evy, hi1, hb1, at1))
-
-# LAW: Execute test prefix of Nt.Ins.if / Nt.Ins.fix, landing at h0 (True) or m0 (False) in <= budget(x) + budget(y) + 4 steps
-def step.test(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out,
-  +xw: Nt.Wd, +yw: Nt.Wd, +res: Bool,
-  +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(x, True{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)))), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hvo: {Nt.Test.is_valid(o) == True{} : Bool},
-  +hvx: {Nt.Exp.is_valid(x, nv) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, nv) == True{} : Bool},
-  +evx: {Nt.Exp.run(x, vs, ws, gs_r, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
-  +evy: {Nt.Exp.run(y, vs, ws, gs_r, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
-  +hev: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
-  +hiw: InstrWordsOk(Ex.Out.xs(Cd.Exp.need(x, True{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)))), n),
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  phm: Ex.Peel(h0, m0),
-  hb: Bl.Block(Ex.Out.xs(Cd.Exp.need(x, True{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)))), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  K.P2(InstrWordsOk(Ex.Out.xs(h0), n),
-    Step5(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), n, top, ws, gs_r, pg, vs, cs, bank, Bool.pick(Cd.Out, res, h0, m0), c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(x, True{}, t)
-  +ok2 = Cd.Exp.ok2(x, True{}, t)
-  +rx = Cd.Exp.ref(x, True{}, t)
-  +ry = Cd.Exp.ref(y, ok2, u)
-  +st = Cd.Steps.put(Cd.Test.steps(o, rx, ry), Cd.Out.count(h0), Cd.Out.count(m0), h0)
-  +r1 = Cd.Exp.need(y, ok2, u, st)
-  +sc = scrub.need.ok(K.P2(Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))),
-    True{}, x, True{}, t, r1, n, nv, hbool, hvx, hiw,
-    hi_y =>
-      swap_x_y(Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n), RefWordsOk(rx, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n)),
-        scrub.need.ok(K.P2(RefWordsOk(rx, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))),
-          TestCodeUsesY(o), y, ok2, u, st, n, nv, hbool, hvy, hi_y,
-          hi_st =>
-            (+pt = scrub.test.ok(o, rx, ry, Cd.Out.count(h0), Cd.Out.count(m0), h0, n, hbool, hi_st);
-             +ht0 = K.p2.fst(Ex.TestOk(ScrubTest(o), n), K.P2(RefWordsOk(rx, n), K.P2(Bool.pick(Data, TestCodeUsesY(o), RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n))), pt);
-             +pt1 = K.p2.snd(Ex.TestOk(ScrubTest(o), n), K.P2(RefWordsOk(rx, n), K.P2(Bool.pick(Data, TestCodeUsesY(o), RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n))), pt);
-             +hx0 = K.p2.fst(RefWordsOk(rx, n), K.P2(Bool.pick(Data, TestCodeUsesY(o), RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n)), pt1);
-             +pt2 = K.p2.snd(RefWordsOk(rx, n), K.P2(Bool.pick(Data, TestCodeUsesY(o), RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n)), pt1);
-             +hy0 = K.p2.fst(Bool.pick(Data, TestCodeUsesY(o), RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n), pt2);
-             +hi_h0 = K.p2.snd(Bool.pick(Data, TestCodeUsesY(o), RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n), pt2);
-             (hy0, (hx0, (ht0, hi_h0)))))))
-  +hokx = K.p2.fst(Ex.ExpOk(ScrubExp(x), n), K.P2(Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))), sc)
-  +sc1 = K.p2.snd(Ex.ExpOk(ScrubExp(x), n), K.P2(Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))), sc)
-  +hoky = K.p2.fst(Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n)), sc1)
-  +sc2 = K.p2.snd(Ex.ExpOk(ScrubUnused(TestCodeUsesY(o), y), n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n)), sc1)
-  +htok = K.p2.fst(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n), sc2)
-  +hi_h0 = K.p2.snd(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n), sc2)
-  +hi0 = state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi)
-  +ac = inv.all_count_ok(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, m, hi0)
-  +ac_vs = K.p2.fst(AllCountOk(vs), K.P2(AllCountOk(ws), AllCountOk(gs_r)), ac)
-  +ac_wg = K.p2.snd(AllCountOk(vs), K.P2(AllCountOk(ws), AllCountOk(gs_r)), ac)
-  +ac_ws = K.p2.fst(AllCountOk(ws), AllCountOk(gs_r), ac_wg)
-  +ac_gs = K.p2.snd(AllCountOk(ws), AllCountOk(gs_r), ac_wg)
-  +hcx = K.p2.snd({Nt.Exp.run(ScrubExp(x), vs, ws, gs_r, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {WdCountOk(xw) == True{} : Bool},
-    scrub.exp.run(x, vs, ws, gs_r, pg, nv, xw, ac_vs, ac_ws, ac_gs, hvx, evx))
-  (hi_h0,
-   step.test.step1(o, x, y, h0, m0, xw, yw, res, n, top, ws, gs_r, pg, vs, cs, bank, c, m, pc, acc, gs, xs, qs, most, nv,
-     htop, hvs_top, hsp, hbool, hu, hvo, hvy, htok, hoky, hcx, evy, hev, hsi, phm,
-     exp.need.of_code(x, True{}, t, r1, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, xw, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hvx, hokx, evx, hi0, hb, at)))
-
-# Fix-call none-check: Test(eq, local(len(vs)), None64, count(q0), Put(return, Status.none, any, 0, q0))
-def FixNoneRes(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
-  +q0: Cd.Out, +b: Bool, -c: Md.Cfg, +m: Mm.Buffers, +acc: U32,
-  -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
-  match b:
-    case True{}:
-      RetOut5(4n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs2, Nt.Status.none()), rest_cs, bank2, pc2, c, m, acc, gs, xs, qs, most)
-    case False{}:
-      Step5(2n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, q0, c, m, acc, gs, xs, qs, most)
-
-def step.fix.none_check.ret(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
-  +q0: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, 2n), +s3_1: Bl.Same3(m, m1),
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, most),
-  +hvs1: Li.Le(List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), top),
-  +hvs2: Li.Le(1n+List.length(&2, Nt.Wd, vs2), top),
-  +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), 16n),
-  hdat1: F.At(m1, 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
-  peeled: Sigma<&2, &2, U32, kc1 => Bl.Block(Ex.Out.xs(Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)), n, m1, pc1, kc1)>,
-  at1: Aw.At(Md.Steps(k1, c, most), m1, pc1,
-    U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  RetOut5(4n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs2, Nt.Status.none()), rest_cs, bank2, pc2, c, m, acc, gs, xs, qs, most):
-  (+kc1, hbp1) = peeled
-  +two = U32.from_nat(Nat.double(top))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{0}}
-  +hbp1a : Bl.Block(Con{ins0, Ex.Out.xs(q0)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(q0, ins0) : Bl.Block(_, n, m1, pc1, kc1); hbp1)
-  +rnone : Re.Is(n, Nt.Status.none(), 2, 0) = (({==}, Unit{}), (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))
-  +he_none : Ct.RefHolds(Cd.Wd.ref(Nt.Status.none()), n, Nt.Status.none(), m1, Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)) =
-    (2, (0, (rnone, (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))))
-  ret.step5.fin(2n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), pc2, bank2, vs2, Nt.Status.none(), rest_cs, bank, c, k1, m, m1, acc, gs, xs, qs, most, hk1, s3_1, hsi1,
-    return.step5(n, top, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, Nt.Wds.snoc(vs, w), pc2, bank2, vs2, rest_cs, bank,
-      Cd.Wd.ref(Nt.Status.none()), Cd.Word32.k{0}, Nt.Status.none(), Ex.Out.xs(q0),
-      Md.Steps(k1, c, most), m1, pc1, kc1, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, most, hsi1),
-      hvs1, hvs2, hsp,
-      state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, most, hsi1),
-      state_inv.r5(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, most, hsi1),
-      he_none, hdat1, hbp1a, at1))
-
-def step.fix.none_check.cont(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
-  +q0: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, 2n), +s3_1: Bl.Same3(m, m1),
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, most),
-  peeled: Sigma<&2, &2, U32, kc1 => Bl.Block(Ex.Out.xs(q0), n, m1, pc1, kc1)>,
-  at1: Aw.At(Md.Steps(k1, c, most), m1, pc1,
-    U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  Step5(2n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, q0, c, m, acc, gs, xs, qs, most):
-  (+kc1, hbq1) = peeled
-  (k1, (m1, (pc1, (kc1, (hk1, (s3_1, (hbq1, (hsi1, at1))))))))
-
-def step.fix.none_check.split(b: Bool, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
-  +q0: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hvs1: Li.Le(List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), top),
-  +hvs2: Li.Le(1n+List.length(&2, Nt.Wd, vs2), top),
-  +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), 16n),
-  hdat: F.At(m, 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most),
-  hb: Bl.Block(Ex.Out.xs(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))), n, m, pc, kc),
-  jr: Ex.JumpRes(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank,
-    Ex.JumpTarget(pc, Cd.Out.count(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))),
-      Bool.pick(U32, b, Cd.Out.count(Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)), Cd.Out.count(q0))),
-    2n, c, m, acc, gs, xs, qs, most)) ->
-  FixNoneRes(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, b, c, m, acc, gs, xs, qs, most):
-  match b jr:
-    case True{} Tuple{+k1, Tuple{+m1, Tuple{+hk1, Tuple{+s3_1, Tuple{sm1, Tuple{_, Tuple{_, Tuple{hi1, at1t}}}}}}}}:
-      +two = U32.from_nat(Nat.double(top))
-      +t = List.length(&2, Nt.Wd, vs)
-      +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
-      +tr = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
-      +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, m1, most, sm1, hi1, hsi)
-      +hb1 = Bl.block.same3(Ex.Out.xs(tr), n, m, m1, pc, kc, s3_1, hb)
-      ptr_p1 = Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
-      +hdat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(pc2, 3)), Me.Read(m, 3, U32.add(pc2, 3)), Some{U32.from_nat(List.length(&2, Nt.Wd, vs2))}, Bl.same3.read(m, m1, U32.add(pc2, 3), s3_1), hdat)
-      step.fix.none_check.ret(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, c, k1, m, m1, Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(p1)), acc, gs, xs, qs, most,
-        hk1, s3_1, hsi1, hvs1, hvs2, hsp, hdat1, ptr_p1(n)(m1)(pc)(kc)(hb1), at1t)
-    case False{} Tuple{+k1, Tuple{+m1, Tuple{+hk1, Tuple{+s3_1, Tuple{sm1, Tuple{_, Tuple{_, Tuple{hi1, at1f}}}}}}}}:
-      +two = U32.from_nat(Nat.double(top))
-      +t = List.length(&2, Nt.Wd, vs)
-      +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
-      +tr = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
-      +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, m1, most, sm1, hi1, hsi)
-      +hb1 = Bl.block.same3(Ex.Out.xs(tr), n, m, m1, pc, kc, s3_1, hb)
-      ptr_p1 = Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
-      ptr_q0 = Ex.peel.trans(tr, p1, q0, ptr_p1, Ex.peel.put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))
-      step.fix.none_check.cont(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, c, k1, m, m1, Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(q0)), acc, gs, xs, qs, most,
-        hk1, s3_1, hsi1, ptr_q0(n)(m1)(pc)(kc)(hb1), at1f)
-
-def words.snoc.last(vs: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +b: U32, +base: Nat, +w: Nt.Wd,
-  hw: St.Words(Nt.Wds.snoc(vs, w), n, m, b, base)) -> St.Has(n, w, m, b, Nat.add(List.length(&2, Nt.Wd, vs), base)):
-  match vs hw:
-    case Nil{} Tuple{hh, _}:
-      hh
-    case Con{_, +rest} Tuple{_, hrest}:
-      %K.add.succ(List.length(&2, Nt.Wd, rest), base) : St.Has(n, w, m, b, _)
-      words.snoc.last(rest, n, m, b, 1n+base, w, hrest)
-
-def step.fix.none_check.has(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
-  +q0: Cd.Out, +b: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hvs2: Li.Le(1n+List.length(&2, Nt.Wd, vs2), top),
-  +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hev: {Nt.Test.run(Nt.Test.none{}, w, w) == Some{b} : Maybe<&2, Bool>},
-  hdat: F.At(m, 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most),
-  +hb: Bl.Block(Ex.Out.xs(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))), n, m, pc, kc),
-  at: Aw.At(c, m, pc,
-    U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs),
-  hhas: St.Has(n, w, m, 0, Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)))) ->
-  FixNoneRes(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, b, c, m, acc, gs, xs, qs, most):
-  (+wl, (+wh, (+rw, +hh))) = hhas
-  +sp : Nat = 1n+List.length(&2, Fr.Saved, rest_cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
-  +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hvs_top, Unit{}), {==})
-  +hvs1 : Li.Le(List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), top) =
-    (%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+t, Ct.snoc.len(vs, w)) : Li.Le(_, top); hvs_top)
-  +hse = Ew.test.val1(Nt.Test.none{}, n, Ew.labels.inj(n, hu), {==})(Cd.Ref.local{t})(Cd.Ref.local{t})(w)(w)(b)(wl)(wh)(wl)(wh)(m)(fp)(top)(hbool)(Unit{})(Unit{})(Unit{})(Unit{})(hvs_top)(hvs_top)(hh)(hh)(rw)(rw)(hev)
-  step.fix.none_check.split(b, n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, c, m, pc, kc, acc, gs, xs, qs, most, hvs1, hvs2, hsp, hdat, hsi, hb,
-    Ex.steps.put(Cd.Test.steps(Nt.Test.none{}, Cd.Ref.local{t}, Cd.Ref.local{t}), Cd.Out.count(p1), Cd.Out.count(q0), p1, b,
-      n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank,
-      c, m, pc, kc, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most, hsi),
-      hvs1, htop, hsp, {==}, hse,
-      state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most, hsi), hb, at))
-
-# LAW: Execute fix's none-check after recursive call: returns Status.none in <= 4 steps if none, else jumps to q0 in <= 2 steps
-def step.fix.none_check(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
-  +q0: Cd.Out, +b: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hvs2: Li.Le(1n+List.length(&2, Nt.Wd, vs2), top),
-  +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hev: {Nt.Test.run(Nt.Test.none{}, w, w) == Some{b} : Maybe<&2, Bool>},
-  hdat: F.At(m, 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most),
-  hb: Bl.Block(Ex.Out.xs(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))), n, m, pc, kc),
-  at: Aw.At(c, m, pc,
-    U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
-    U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  FixNoneRes(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, b, c, m, acc, gs, xs, qs, most):
-  ((_, (_, (_, (hvs_w, _)))), _) = hsi
-  step.fix.none_check.has(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, b, c, m, pc, kc, acc, gs, xs, qs, most,
-    hvs_top, hvs2, hsp, hbool, hu, hev, hdat, hsi, hb, at,
-    words.snoc.last(vs, n, m, 0, Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank), w, hvs_w))
-
-# 5b. Exact `S.Ins` Decoders & `step.set`, `step.store`, `step.put`, `step.flat_get`, `step.flat_set`
-# ---------------------------------------------------------------------------------------------------
+def with.jump_res5(+ev: Env5, +fr: Fr5, +mc: Mc5, +tgt: U32, +b: Nat, -R: Type,
+  +hsi: SI5(ev, fr, Mc5.m(mc)),
+  jr: Ex.JumpRes(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr),
+    tgt, b, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)),
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(Mc5.m(mc), m1) ->
+    SI5(ev, fr, m1) -> At5(ev, fr, Mc5.step(ev, mc, k1, m1), tgt) -> R) -> R:
+  (+k1, (+m1, (hk, (+s3, (sm, (_, (_, (hi1, at1)))))))) = jr
+  k(k1)(m1)(hk)(s3)(si5.of_exp(ev, fr, Fr5.vs(fr), Mc5.m(mc), m1, sm, hi1, hsi))(at1)
 
 def InsE(+x: Cd.Ref, +y: Cd.Ref, +pc: U32, +kc: U32) -> U32:
   +at = U32.sub(kc, pc)
   +mx = Cd.Ref.mode(x, at)
   +my = Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(mx)))
   U32.or(0, U32.or(De.Mode.e(mx), De.Mode.e(my)))
-
-def decode.ins.two.of(+op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32,
-  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  +nax: Ex.NotAny(x), +nay: Ex.NotAny(y),
-  dec: Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
-    K.P2(Ex.IsVal(x, xl, xh, x1, x2), K.P2(Ex.IsVal(y, yl, yh, y1, y2),
-      S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, x2, y1, y2)))>>>>) ->
-  S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), xl, xh, yl, yh):
-  (+x1, (+x2, (+y1, (+y2, (vx, (vy, ins)))))) = dec
-  +qx = Ex.isval.eq(x, xl, xh, x1, x2, nax, vx)
-  +ex1 = K.p2.fst({x1 == xl : U32}, {x2 == xh : U32}, qx)
-  +ex2 = K.p2.snd({x1 == xl : U32}, {x2 == xh : U32}, qx)
-  +qy = Ex.isval.eq(y, yl, yh, y1, y2, nay, vy)
-  +ey1 = K.p2.fst({y1 == yl : U32}, {y2 == yh : U32}, qy)
-  +ey2 = K.p2.snd({y1 == yl : U32}, {y2 == yh : U32}, qy)
-  %ex1 : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), _, xh, yl, yh)
-  %ex2 : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, _, yl, yh)
-  %ey1 : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, x2, _, yh)
-  %ey2 : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, x2, y1, _)
-  ins
-
-def decode.ins.two(+op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
-  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  +nax: Ex.NotAny(x), +nay: Ex.NotAny(y), +hcomp: Ex.Compat(x, y),
-  rmx: Ex.RefMatch(x, n, m, fp, xl, xh), rmy: Ex.RefMatch(y, n, m, fp, yl, yh),
-  hb: Bl.Block(Con{Cd.Instr{op, x, y, 0, d}, rest}, n, m, pc, kc)) ->
-  S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), xl, xh, yl, yh):
-  decode.ins.two.of(op, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, nax, nay,
-    Ex.decode.ins(op, x, y, d, rest, n, m, pc, kc, fp, xl, xh, yl, yh, hcomp, rmx, rmy, hb))
 
 def InsW0(+op: Ma.Op, +x: Cd.Ref, +pc: U32, +kc: U32) -> U32:
   +mx = Cd.Ref.mode(x, U32.sub(kc, pc))
@@ -7973,6 +7379,34 @@ def InsW0(+op: Ma.Op, +x: Cd.Ref, +pc: U32, +kc: U32) -> U32:
 
 def InsW1(+x: Cd.Ref, +pc: U32, +kc: U32) -> U32:
   De.Mode.a(Cd.Ref.mode(x, U32.sub(kc, pc)))
+
+def InsKc(+x: Cd.Ref, +y: Cd.Ref, +pc: U32, +kc: U32) -> U32:
+  U32.add(kc, Bl.Mode.consts(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))
+
+def decode.ins.two.of(+op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
+  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +nax: Ex.NotAny(x), +nay: Ex.NotAny(y),
+  dec: Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
+    K.P2(Ex.IsVal(x, xl, xh, x1, x2), K.P2(Ex.IsVal(y, yl, yh, y1, y2),
+      S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, x2, y1, y2)))>>>>) ->
+  S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), xl, xh, yl, yh):
+  (+x1, (+x2, (+y1, (+y2, (vx, (vy, ins)))))) = dec
+  +qx = Ex.isval.eq(x, xl, xh, x1, x2, nax, vx)
+  +qy = Ex.isval.eq(y, yl, yh, y1, y2, nay, vy)
+  %K.p2.fst({x1 == xl : U32}, {x2 == xh : U32}, qx) : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), _, xh, yl, yh)
+  %K.p2.snd({x1 == xl : U32}, {x2 == xh : U32}, qx) : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, _, yl, yh)
+  %K.p2.fst({y1 == yl : U32}, {y2 == yh : U32}, qy) : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, x2, _, yh)
+  %K.p2.snd({y1 == yl : U32}, {y2 == yh : U32}, qy) : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), x1, x2, y1, _)
+  ins
+
+def decode.ins.two(+op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +nax: Ex.NotAny(x), +nay: Ex.NotAny(y), +hcomp: Ex.Compat(x, y),
+  rmx: Ex.RefMatch(x, n, m, fp, xl, xh), rmy: Ex.RefMatch(y, n, m, fp, yl, yh),
+  hb: Bl.Block(Con{Cd.Instr{op, x, y, 0, d}, rest}, n, m, pc, kc)) ->
+  S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, y, pc, kc), Re.Number(n, d), xl, xh, yl, yh):
+  decode.ins.two.of(op, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, nax, nay,
+    Ex.decode.ins(op, x, y, d, rest, n, m, pc, kc, fp, xl, xh, yl, yh, hcomp, rmx, rmy, hb))
 
 def any.arg.of_mode(mx: Cd.Mode, n: Re.Nums, +op: Ma.Op, +d: Cd.Word32, +m: Mm.Buffers, +pc: U32, +fp: Nat,
   hc: De.Code(De.Link.words(Cd.Modes.instr(mx, Cd.Mode{1, 0, 0, Nil{}}, Ma.Op.number(op), 0, d, Nil{}), n, Nil{}), m, pc)) ->
@@ -7985,11 +7419,6 @@ def any.arg.of_mode(mx: Cd.Mode, n: Re.Nums, +op: Ma.Op, +d: Cd.Word32, +m: Mm.B
       +w0 = U32.or(U32.or(Ma.Op.number(op), U32.shln(m0, 8n)), U32.or(U32.shln(1, 10n), U32.shln(ee, 12n)))
       Bl.any.arg(w0, a0, 0, Re.Number(Re.Nums{ps0, ls0}, d), m, ee, pc, U32.from_nat(fp), hc0)
 
-def any.arg.of_hc(+n: Re.Nums, +op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
-  hc: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))), Ma.Op.number(op), 0, d, Nil{}), n, Nil{}), m, pc)) ->
-  O.Arg(O.Mode.const{}, 0, InsE(x, Cd.Ref.any{}, pc, kc), pc, U32.from_nat(fp), m, InsW0(op, x, pc, kc), InsW1(x, pc, kc)):
-  any.arg.of_mode(Cd.Ref.mode(x, U32.sub(kc, pc)), n, op, d, m, pc, fp, hc)
-
 def decode.ins.one.of(+op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
   +xl: U32, +xh: U32, +nax: Ex.NotAny(x),
   +he: {N.fits(20n, U32.to_nat(InsE(x, Cd.Ref.any{}, pc, kc))) == True{} : Bool},
@@ -8000,15 +7429,12 @@ def decode.ins.one.of(+op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +n: Re.Nums, +m: Mm
   S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), Re.Number(n, d), xl, xh, InsW0(op, x, pc, kc), InsW1(x, pc, kc)):
   (+px, (+x1, (+x2, (vx, (hm, hx))))) = rx
   +qx = Ex.isval.eq(x, xl, xh, x1, x2, nax, vx)
-  +ex1 = K.p2.fst({x1 == xl : U32}, {x2 == xh : U32}, qx)
-  +ex2 = K.p2.snd({x1 == xl : U32}, {x2 == xh : U32}, qx)
   +at = U32.sub(kc, pc)
   +mx = Cd.Ref.mode(x, at)
-  +my = Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, Cd.Mode.size(mx)))
-  %ex1 : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), Re.Number(n, d), _, xh, InsW0(op, x, pc, kc), InsW1(x, pc, kc))
-  %ex2 : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), Re.Number(n, d), x1, _, InsW0(op, x, pc, kc), InsW1(x, pc, kc))
-  De.instr(m, pc, U32.from_nat(fp), op, mx, my, 0, d, Nil{}, n, px, O.Mode.const{}, x1, x2, InsW0(op, x, pc, kc), InsW1(x, pc, kc),
-    hm, {==}, he, hc, hx, any.arg.of_hc(n, op, x, d, m, pc, kc, fp, hc))
+  %K.p2.fst({x1 == xl : U32}, {x2 == xh : U32}, qx) : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), Re.Number(n, d), _, xh, InsW0(op, x, pc, kc), InsW1(x, pc, kc))
+  %K.p2.snd({x1 == xl : U32}, {x2 == xh : U32}, qx) : S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), Re.Number(n, d), x1, _, InsW0(op, x, pc, kc), InsW1(x, pc, kc))
+  De.instr(m, pc, U32.from_nat(fp), op, mx, Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, Cd.Mode.size(mx))), 0, d, Nil{}, n, px, O.Mode.const{}, x1, x2, InsW0(op, x, pc, kc), InsW1(x, pc, kc),
+    hm, {==}, he, hc, hx, any.arg.of_mode(mx, n, op, d, m, pc, fp, hc))
 
 def decode.ins.one(+op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
   +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat, +xl: U32, +xh: U32,
@@ -8021,18 +7447,41 @@ def decode.ins.one(+op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Ins
   +mx = Cd.Ref.mode(x, at)
   +a2 = U32.add(at, Cd.Mode.size(mx))
   +my = Cd.Ref.mode(Cd.Ref.any{}, a2)
-  +ee = InsE(x, Cd.Ref.any{}, pc, kc)
   +ins_ws = De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(op), 0, d, Nil{}), n, Nil{})
-  +hlen : {List.length(&2, U32, ins_ws) == 4n : Nat} =
-    Equal.trans(Nat, List.length(&2, U32, ins_ws), List.length(&2, Cd.Word32, Cd.Modes.instr(mx, my, Ma.Op.number(op), 0, d, Nil{})), 4n,
-      Ly.link.len.nil(Cd.Modes.instr(mx, my, Ma.Op.number(op), 0, d, Nil{}), n),
-      Ly.modes.instr.len(mx, my, Ma.Op.number(op), 0, d))
-  +sp_k = Ex.link.mode.split(x, Cd.Ref.any{}, at, n, m, kc, hk)
+  +hlen = Equal.trans(Nat, List.length(&2, U32, ins_ws), List.length(&2, Cd.Word32, Cd.Modes.instr(mx, my, Ma.Op.number(op), 0, d, Nil{})), 4n,
+    Ly.link.len.nil(Cd.Modes.instr(mx, my, Ma.Op.number(op), 0, d, Nil{}), n), Ly.modes.instr.len(mx, my, Ma.Op.number(op), 0, d))
   +hkx = K.p2.fst(De.Code(De.Link.words(Cd.Mode.words(mx, Nil{}), n, De.Link.words(Cd.Mode.words(my, Nil{}), n, Nil{})), m, kc),
-    De.Code(De.Link.words(Cd.Mode.words(my, Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(mx))), sp_k)
+    De.Code(De.Link.words(Cd.Mode.words(my, Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(mx))), Ex.link.mode.split(x, Cd.Ref.any{}, at, n, m, kc, hk))
   decode.ins.one.of(op, x, d, n, m, pc, kc, fp, xl, xh, nax, Ex.compat.e(x, Cd.Ref.any{}, at, a2, hcomp), hc,
-    Ex.ref.to.arg(x, at, ee, pc, fp, kc, n, m, xl, xh, De.Link.words(Cd.Mode.words(my, Nil{}), n, Nil{}), ins_ws,
+    Ex.ref.to.arg(x, at, InsE(x, Cd.Ref.any{}, pc, kc), pc, fp, kc, n, m, xl, xh, De.Link.words(Cd.Mode.words(my, Nil{}), n, Nil{}), ins_ws,
       Bl.u32.sub.cancel(pc, kc), Ex.compat.ex(x, Cd.Ref.any{}, at, a2, hcomp), hc, hlen, hkx, rmx))
+
+def decode.one.low(+ev: Env5, +fr: Fr5, +op: Ma.Op, +x: Cd.Ref, +dk: U32, +rest: List<&2, Cd.Instr>,
+  +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, U32>, +pc: U32, +kc: U32, +xl: U32, +xh: U32,
+  +lw: Bl.LowWrite(ws2, m1, m2), +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hsi1: SI5(ev, fr, m1),
+  +nax: Ex.NotAny(x), +rbx: Ex.RefBound(x, Env5.top(ev)), +rmx: Ex.RefMatch(x, Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh),
+  hb: Bl.Block(Con{Cd.Instr{op, x, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}, rest}, Env5.n(ev), m1, pc, kc)) ->
+  S.Ins(m2, pc, U32.from_nat(Fr5.fp(ev, fr)), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), dk, xl, xh, InsW0(op, x, pc, kc), InsW1(x, pc, kc)):
+  +hr1 = Ct.inv.room(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m1, si5.inv(ev, fr, m1, hsi1))
+  %Ex.number.k(Env5.n(ev), dk) : S.Ins(m2, pc, U32.from_nat(Fr5.fp(ev, fr)), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), _, xl, xh, InsW0(op, x, pc, kc), InsW1(x, pc, kc))
+  decode.ins.one(op, x, Cd.Word32.k{dk}, rest, Env5.n(ev), m2, pc, kc, Fr5.fp(ev, fr), xl, xh, nax, Ex.compat.any.r(x, Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh, rmx),
+    Ex.ref.match.low(x, Env5.n(ev), ws2, m1, m2, Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), xl, xh, lw, hr1, hsp, rbx, rmx),
+    Bl.block.same3(Con{Cd.Instr{op, x, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}, rest}, Env5.n(ev), m1, m2, pc, kc, Bl.same3.low(ws2, m1, m2, lw), hb))
+
+def decode.two.low(+ev: Env5, +fr: Fr5, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +dk: U32, +rest: List<&2, Cd.Instr>,
+  +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, U32>, +pc: U32, +kc: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +lw: Bl.LowWrite(ws2, m1, m2), +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hsi1: SI5(ev, fr, m1),
+  +nax: Ex.NotAny(x), +nay: Ex.NotAny(y), +hcomp: Ex.Compat(x, y),
+  +rbx: Ex.RefBound(x, Env5.top(ev)), +rby: Ex.RefBound(y, Env5.top(ev)),
+  +rmx: Ex.RefMatch(x, Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh), +rmy: Ex.RefMatch(y, Env5.n(ev), m1, Fr5.fp(ev, fr), yl, yh),
+  hb: Bl.Block(Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{dk}}, rest}, Env5.n(ev), m1, pc, kc)) ->
+  S.Ins(m2, pc, U32.from_nat(Fr5.fp(ev, fr)), Ma.Op.number(op), InsE(x, y, pc, kc), dk, xl, xh, yl, yh):
+  +hr1 = Ct.inv.room(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m1, si5.inv(ev, fr, m1, hsi1))
+  %Ex.number.k(Env5.n(ev), dk) : S.Ins(m2, pc, U32.from_nat(Fr5.fp(ev, fr)), Ma.Op.number(op), InsE(x, y, pc, kc), _, xl, xh, yl, yh)
+  decode.ins.two(op, x, y, Cd.Word32.k{dk}, rest, Env5.n(ev), m2, pc, kc, Fr5.fp(ev, fr), xl, xh, yl, yh, nax, nay, hcomp,
+    Ex.ref.match.low(x, Env5.n(ev), ws2, m1, m2, Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), xl, xh, lw, hr1, hsp, rbx, rmx),
+    Ex.ref.match.low(y, Env5.n(ev), ws2, m1, m2, Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), yl, yh, lw, hr1, hsp, rby, rmy),
+    Bl.block.same3(Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{dk}}, rest}, Env5.n(ev), m1, m2, pc, kc, Bl.same3.low(ws2, m1, m2, lw), hb))
 
 # Word representation helpers
 def mem.get.set.at1(ws: List<&2, Nt.Wd>, +w: Nt.Wd) ->
@@ -8074,52 +7523,401 @@ def step5.of_cells(+b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat,
   +two = U32.from_nat(Nat.double(top))
   (Nat.add(k1, k2), (m2, (pc2, (kc2,
     (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bt, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1),
+     (s3.tr(m, m1, m2, s3_1, s3_2),
       (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, pc2, kc2, s3_2, hbr1),
        (state_inv.of_cells(n, top, two, ws, ws2, gs_r, gs_r2, pg, U32.to_nat(most), vs, vs2, cs, bank, m1, m2, most, eflat, hgs2, sm2, hi5_2, hsi1),
         %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) :
           Aw.At(_, m2, pc2, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs);
         at2))))))))
 
-# 5b.1 step.set
-def step.set.of(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+def step5.of_flat(+b1: Nat, +bt: Nat, +ev: Env5, +fr: Fr5, +ws2: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
+  +fws_len: Nat, +r: Cd.Out, +mc: Mc5, +k1: Nat, +m1: Mm.Buffers, +pc2: U32, +kc2: U32,
+  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Mc5.m(mc), m1),
+  +eflen: {fws_len == List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at()))) : Nat},
+  +hsi1: SI5(ev, fr, m1), hbr1: Blk5(ev, r, m1, pc2, kc2),
+  fg: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
+    K.P2(L.Le(k2, 2n), K.P2(Bl.Same3(m1, m2), K.P2(Ce.SameFlat(m1, m2),
+      K.P2(Ce.Inv5(Env5.n(ev), Env5.top(ev), Env5.two(ev), Nt.State{ws2, Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)), Nil{}}, vs2, Fr5.cs(fr), Fr5.bank(fr), m2),
+        K.P2(Ce.FlatZero(m2, fws_len),
+          At5(ev, Fr5{ws2, Fr5.gs_r(fr), Fr5.pg(fr), vs2, Fr5.cs(fr), Fr5.bank(fr)}, Mc5.step(ev, Mc5.step(ev, mc, k1, m1), k2, m2), pc2))))))>>) ->
+  Step5E(bt, ev, Fr5{ws2, Fr5.gs_r(fr), Fr5.pg(fr), vs2, Fr5.cs(fr), Fr5.bank(fr)}, r, mc):
+  (+k2, (+m2, (+hk2, (+s3_2, (sf2, (hi5_2, (fz2, at2))))))) = fg
+  +fr2 : Fr5 = Fr5{ws2, Fr5.gs_r(fr), Fr5.pg(fr), vs2, Fr5.cs(fr), Fr5.bank(fr)}
+  +fz2p : Ce.FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))) = (%eflen : Ce.FlatZero(m2, _); fz2)
+  (Nat.add(k1, k2), (m2, (pc2, (kc2,
+    (K.le.trans(Nat.add(k1, k2), Nat.add(b1, 2n), bt, Ct.le.add(k1, b1, k2, 2n, hk1, hk2), hle),
+     (s3.tr(Mc5.m(mc), m1, m2, s3_1, s3_2),
+      (Bl.block.same3(Ex.Out.xs(r), Env5.n(ev), m1, m2, pc2, kc2, s3_2, hbr1),
+       (state_inv.of_flat(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), ws2, Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)),
+          Fr5.vs(fr), vs2, Fr5.cs(fr), Fr5.bank(fr), m1, m2, Env5.most(ev), sf2, hi5_2, fz2p, hsi1),
+        at5.steps_add(ev, fr2, mc, k1, k2, m2, pc2, at2)))))))))
+
+# 5a. `step.let`, `step.trap`, `step.test`, `step.fix.none_check`
+# ---------------------------------------------------------------
+
+def words.snoc.of_has(vs: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +b: U32, +base: Nat, +w: Nt.Wd,
+  hvs: St.Words(vs, n, m, b, base), hhas: St.Has(n, w, m, b, Nat.add(List.length(&2, Nt.Wd, vs), base))) ->
+  St.Words(Nt.Wds.snoc(vs, w), n, m, b, base):
+  match vs hvs hhas:
+    case Nil{} _ hh0:
+      (hh0, Unit{})
+    case Con{+v, +rest} Tuple{hv, hrest} hh0:
+      +hh1 : St.Has(n, w, m, b, Nat.add(List.length(&2, Nt.Wd, rest), 1n+base)) =
+        (%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+base), 1n+Nat.add(List.length(&2, Nt.Wd, rest), base), K.add.succ(List.length(&2, Nt.Wd, rest), base)) : St.Has(n, w, m, b, _); hh0)
+      (hv, words.snoc.of_has(rest, n, m, b, 1n+base, w, hrest, hh1))
+
+def inv.snoc.of_has(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>,
+  +cs: List<&2, Fr.Saved>, +bank: Bool, +w: Nt.Wd, +m: Mm.Buffers,
+  hi: Sp.Inv(n, top, two, s, vs, cs, bank, m),
+  hhas: St.Has(n, w, m, 0, Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)))) ->
+  Sp.Inv(n, top, two, s, Nt.Wds.snoc(vs, w), cs, bank, m):
+  (calm, (room, (his, (hvs, hcalls)))) = hi
+  (calm, (room, (his, (words.snoc.of_has(vs, n, m, 0, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), w, hvs, hhas), hcalls))))
+
+def step.let.of(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +w: Nt.Wd, +r: Cd.Out, +pc: U32,
+  +hsi: SI5(ev, fr, Mc5.m(mc)),
+  res: Ex.PutRes(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), w,
+    List.length(&2, Nt.Wd, Fr5.vs(fr)), List.length(&2, Nt.Wd, Fr5.vs(fr)), r, Cd.Exp.put(e, List.length(&2, Nt.Wd, Fr5.vs(fr)), List.length(&2, Nt.Wd, Fr5.vs(fr)), r),
+    Ex.Exp.budget(e), Mc5.c(mc), Mc5.m(mc), pc, Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev))) ->
+  Step5E(Ex.Exp.budget(e), ev, Fr5.snoc_vs(fr, w), r, mc):
+  (+k, (+m1, (+kc1, (hk, (s3, (sm, (_, (_, (hi1, (hhas, (hbr, at1))))))))))) = res
+  +t = List.length(&2, Nt.Wd, Fr5.vs(fr))
+  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.put(e, t, t, r)), Cd.Out.count(r))
+  +hi2 = inv.snoc.of_has(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), w, m1, hi1, hhas)
+  (k, (m1, (pc1, (kc1, (hk, (s3, (hbr, (si5.of_exp(ev, fr, Nt.Wds.snoc(Fr5.vs(fr), w), Mc5.m(mc), m1, sm, hi2, hsi), at1))))))))
+
+# LAW: Execute Nt.Ins.let's expression Cd.Exp.put(e, len(vs), len(vs), r) preserving StateInv in <= Ex.Exp.budget(e) steps
+def step.let(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +i: Nat, +e: Nt.Exp, +w: Nt.Wd, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hi8: Li.Le(1n+i, 8n), +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
+  +e: Nt.Exp, +w: Nt.Wd, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
+  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
+  +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
+  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), top),
   +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
+  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
+  +ev: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{w} : Maybe<&2, Nt.Wd>},
+  +hiw: InstrWordsOk(Ex.Out.xs(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), n),
   +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  ne: Ex.NeedRes(e, True{}, List.length(&2, Nt.Wd, vs), Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, List.length(&2, Nt.Wd, vs)), r),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, w, Ex.Exp.budget(e), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, Nt.Wds.set(gs_r, i, w), pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k1, (+m1, (+kc1, (+xl, (+xh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (rw, (+rmx1, (+rbx, (+nax, (_, (_, (+hut, (_, (+hb1, at1)))))))))))))))))))) = ne
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
+  hb: Bl.Block(Ex.Out.xs(Cd.Exp.put(e, List.length(&2, Nt.Wd, vs), List.length(&2, Nt.Wd, vs), r)), n, m, pc, kc),
+  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
+  K.P2(InstrWordsOk(Ex.Out.xs(r), n),
+    Step5(Ex.Exp.budget(e), n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), cs, bank, r, c, m, acc, gs, xs, qs, most)):
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
   +t = List.length(&2, Nt.Wd, vs)
-  +re = Cd.Exp.ref(e, True{}, t)
-  +r1 = Cd.Reg.put(U32.add(8, U32.from_nat(i)), re, r)
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, True{}, t, r1)), Cd.Out.count(r1))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.set{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{U32.add(8, U32.from_nat(i))}}
-  +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m1, pc1, kc1); hb1)
-  +hbr1 = block.tail(Ma.Op.set{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{U32.add(8, U32.from_nat(i))}, Ex.Out.xs(r), n, m1, pc1, kc1, hb1a)
-  +kc2 = U32.add(kc1, Bl.Mode.consts(Cd.Ref.mode(re, U32.sub(kc1, pc1)), Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc1, pc1), Cd.Mode.size(Cd.Ref.mode(re, U32.sub(kc1, pc1)))))))
-  +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m, m1, most, sm1, hi1, hsi)
-  +hgs8 = state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1)
-  +hgs2 = Ce.wds.set.len.le(gs_r, i, w, 8n, hgs8, hi8)
-  +hr1 = Ct.inv.room(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m1, hi1)
-  +rbx_top = ref_bound.mono(re, Cd.Exp.next(e, True{}, t), top, hut, rbx)
-  +hcomp = Ex.compat.any.r(re, n, m1, fp, xl, xh, rmx1)
-  step5.of_cells(Ex.Exp.budget(e), 2n, Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, ws, gs_r, Nt.Wds.set(gs_r, i, w), pg, vs, vs, cs, bank, r, c, k1, m, m1, U32.add(pc1, 4), kc2, acc, gs, xs, qs, most,
-    K.le.refl(Nat.add(Ex.Exp.budget(e), 2n)), hk1, s3_1, {==}, hgs2, hsi1, hbr1,
-    Ce.ins.set(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, i, w, InsE(re, Cd.Ref.any{}, pc1, kc1), xl, xh, InsW0(Ma.Op.set{}, re, pc1, kc1), InsW1(re, pc1, kc1),
-      Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most, hi8, hgs8, hvs_top, hsp, htop, rw,
-      state_inv.inv5(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), at1,
-      +m2 => +ws2 => +lw =>
-        (%Ex.number.k(n, U32.add(8, U32.from_nat(i))) : S.Ins(m2, pc1, U32.from_nat(fp), 58, InsE(re, Cd.Ref.any{}, pc1, kc1), _, xl, xh, InsW0(Ma.Op.set{}, re, pc1, kc1), InsW1(re, pc1, kc1));
-         decode.ins.one(Ma.Op.set{}, re, Cd.Word32.k{U32.add(8, U32.from_nat(i))}, Ex.Out.xs(r), n, m2, pc1, kc1, fp, xl, xh, nax, hcomp,
-           Ex.ref.match.low(re, n, ws2, m1, m2, sp, top, bank, xl, xh, lw, hr1, hsp, rbx_top, rmx1),
-           Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m1, m2, pc1, kc1, Bl.same3.low(ws2, m1, m2, lw), hb1a)))))
+  (K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), scrub.exp.ok(e, t, t, r, n, nv, hbool, hv, hiw)),
+   step.let.of(e5, f5, m5, e, w, r, pc, hsi,
+     exp.put.of_code(e, t, t, r, n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, w, c, m, pc, kc, acc, gs, xs, qs, most, nv,
+       si5.gs8(e5, f5, m, hsi), K.le.refl(t), K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hv, hiw, ev, si5.inv(e5, f5, m, hsi), hb, at)))
+
+def out.xs.ex_ct(o: Cd.Out) -> {Ex.Out.xs(o) == Ct.Out.xs(o) : List<&2, Cd.Instr>}:
+  match o:
+    case Cd.Out{_, _, _}: {==}
+
+# LAW: Execute Nt.Ins.trap -> Outcome.no_result in <= 3 steps
+def step.trap(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
+  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  +htop: Li.Le(1n, top), +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
+  hb: Bl.Block(Ex.Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc),
+  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
+  TrapOut5(3n, c, most):
+  +two = U32.from_nat(Nat.double(top))
+  +hb_ct : Bl.Block(Ct.Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc) =
+    (%out.xs.ex_ct(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)) : Bl.Block(_, n, m, pc, kc); hb)
+  Ct.trap.step(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, r, c, m, pc, kc, acc, gs, xs, qs, most,
+    htop, hsp, state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb_ct, at)
+
+# Shared test runner for Nt.Ins.if and Nt.Ins.fix
+def with.need_unused5.of(+use: Bool, +ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
+  +yw: Nt.Wd, +pc: U32, +kc: U32, +nv: Nat, -R: Type,
+  +hvs_t: Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), t), +ht_top: Li.Le(t, Env5.top(ev)),
+  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), Env5.top(ev)), +hsp: Li.Le(1n+Fr5.sp(fr), 16n),
+  +hbool: Ln.Bools(Ex.Nums.ls(Env5.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(Env5.n(ev))),
+  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool}, +hok: Ex.ExpOk(ScrubUnused(use, e), Env5.n(ev)),
+  +hsi: SI5(ev, fr, Mc5.m(mc)), hb: Blk5(ev, Cd.Exp.need(e, ok, t, r), Mc5.m(mc), pc, kc), at: At5(ev, fr, mc, pc),
+  sr: Sigma<&2, &2, Nt.Wd, yw2 =>
+    K.P2({Nt.Exp.run(ScrubUnused(use, e), Fr5.vs(fr), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr)) == Some{yw2} : Maybe<&2, Nt.Wd>},
+      Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit))>,
+  k: @+yw2: Nt.Wd -> Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit) ->
+    @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+yl: U32 -> @+yh: U32 ->
+    L.Le(k1, Ex.Exp.budget(e)) -> Bl.Same3(Mc5.m(mc), m1) -> Ex.SameMem(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr), Mc5.m(mc), m1) ->
+    Ex.SameRegs(Mc5.m(mc), m1) -> Ex.KeepBelow(t, Mc5.m(mc), m1, Fr5.fp(ev, fr)) ->
+    SI5(ev, fr, m1) -> Re.Is(Env5.n(ev), yw2, yl, yh) ->
+    Ex.RefMatch(Cd.Exp.ref(ScrubUnused(use, e), ok, t), Env5.n(ev), m1, Fr5.fp(ev, fr), yl, yh) ->
+    Ex.RefBound(Cd.Exp.ref(ScrubUnused(use, e), ok, t), Cd.Exp.next(ScrubUnused(use, e), ok, t)) ->
+    Ex.NotAny(Cd.Exp.ref(ScrubUnused(use, e), ok, t)) ->
+    Bool.pick(Data, ok, Unit, {Cd.Ref.leaves(Cd.Exp.ref(ScrubUnused(use, e), ok, t)) == True{} : Bool}) ->
+    Li.Le(Cd.Exp.next(ScrubUnused(use, e), ok, t), Env5.top(ev)) ->
+    Blk5(ev, r, m1, Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(ScrubUnused(use, e), ok, t, r)), Cd.Out.count(r)), kc1) ->
+    At5(ev, fr, Mc5.step(ev, mc, k1, m1), Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(ScrubUnused(use, e), ok, t, r)), Cd.Out.count(r))) -> R) -> R:
+  (+yw2, (ev2, hy2)) = sr
+  +sy = ScrubUnused(use, e)
+  +en = scrub.unused.need(use, e, ok, t, r, +d0 => +t0 => +r0 => scrub.exp.put(e, d0, t0, r0))
+  +eb = scrub.unused.budget(use, e, scrub.exp.budget(e))
+  +htop_s : Li.Le(Ex.Out.top(Cd.Exp.need(sy, ok, t, r)), Env5.top(ev)) =
+    (%Equal.sym(Cd.Out, Cd.Exp.need(sy, ok, t, r), Cd.Exp.need(e, ok, t, r), en) : Li.Le(Ex.Out.top(_), Env5.top(ev)); htop_o)
+  +hb_s : Blk5(ev, Cd.Exp.need(sy, ok, t, r), Mc5.m(mc), pc, kc) =
+    (%Equal.sym(Cd.Out, Cd.Exp.need(sy, ok, t, r), Cd.Exp.need(e, ok, t, r), en) : Blk5(ev, _, Mc5.m(mc), pc, kc); hb)
+  with.need5.of(ev, fr, mc, sy, ok, t, r, yw2, pc, R, hsi,
+    Ew.exp.need.real(sy, ok, t, r, Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+      U32.to_nat(Env5.most(ev)), Nil{}, Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), yw2, Mc5.c(mc), Mc5.m(mc), pc, kc,
+      Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev), nv,
+      si5.gs8(ev, fr, Mc5.m(mc), hsi), hvs_t, ht_top, htop_s, hsp, hbool, hu,
+      scrub.unused.valid(use, e, nv, scrub.exp.valid(e, nv, hv)), hok, ev2, si5.inv(ev, fr, Mc5.m(mc), hsi), hb_s, at),
+    +k1 => +m1 => +kc1 => +yl => +yh => +hk1 => s3 => sm => sr0 => kb => hsi1 => rwy => rmy => rby => nay => hlvy => _ => huty => _ => hb1 => at1 =>
+      k(yw2)(hy2)(k1)(m1)(kc1)(yl)(yh)((%eb : L.Le(k1, _); hk1))(s3)(sm)(sr0)(kb)(hsi1)(rwy)(rmy)(rby)(nay)(hlvy)(huty)(hb1)(at1))
+
+def peel.branch(res: Bool, +st: Cd.Out, +h0: Cd.Out, +m0: Cd.Out,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  psh: Ex.Peel(st, h0), phm: Ex.Peel(h0, m0), hb: Bl.Block(Ex.Out.xs(st), n, m, pc, kc)) ->
+  Sigma<&2, &2, U32, kc2 =>
+    Bl.Block(Ex.Out.xs(Bool.pick(Cd.Out, res, h0, m0)), n, m, Ex.JumpTarget(pc, Cd.Out.count(st), Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0))), kc2)>:
+  match res:
+    case True{}: psh(n)(m)(pc)(kc)(hb)
+    case False{}: Ex.peel.trans(st, h0, m0, psh, phm)(n)(m)(pc)(kc)(hb)
+
+# LAW: Execute test prefix of Nt.Ins.if / Nt.Ins.fix, landing at h0 (True) or m0 (False) in <= budget(x) + budget(y) + 4 steps
+def step.test(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out,
+  +xw: Nt.Wd, +yw: Nt.Wd, +res: Bool,
+  +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
+  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
+  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
+  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(x, True{}, List.length(&2, Nt.Wd, vs),
+    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
+      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)))), top),
+  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
+  +hvo: {Nt.Test.is_valid(o) == True{} : Bool},
+  +hvx: {Nt.Exp.is_valid(x, nv) == True{} : Bool}, +hvy: {Nt.Exp.is_valid(y, nv) == True{} : Bool},
+  +evx: {Nt.Exp.run(x, vs, ws, gs_r, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+  +evy: {Nt.Exp.run(y, vs, ws, gs_r, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
+  +hev: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
+  +hiw: InstrWordsOk(Ex.Out.xs(Cd.Exp.need(x, True{}, List.length(&2, Nt.Wd, vs),
+    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
+      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)))), n),
+  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
+  phm: Ex.Peel(h0, m0),
+  hb: Bl.Block(Ex.Out.xs(Cd.Exp.need(x, True{}, List.length(&2, Nt.Wd, vs),
+    Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)),
+      Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(x, True{}, List.length(&2, Nt.Wd, vs)))), Cd.Out.count(h0), Cd.Out.count(m0), h0)))), n, m, pc, kc),
+  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
+  K.P2(InstrWordsOk(Ex.Out.xs(h0), n),
+    Step5(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), n, top, ws, gs_r, pg, vs, cs, bank, Bool.pick(Cd.Out, res, h0, m0), c, m, acc, gs, xs, qs, most)):
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
+  +t = List.length(&2, Nt.Wd, vs)
+  +u = Cd.Exp.next(x, True{}, t)
+  +ok2 = Cd.Exp.ok2(x, True{}, t)
+  +rx = Cd.Exp.ref(x, True{}, t)
+  +ry = Cd.Exp.ref(y, ok2, u)
+  +ss = Cd.Test.steps(o, rx, ry)
+  +st = Cd.Steps.put(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0)
+  +r1 = Cd.Exp.need(y, ok2, u, st)
+  +usey = TestCodeUsesY(o)
+  +sy = ScrubUnused(usey, y)
+  +sc = scrub.need.ok(K.P2(Ex.ExpOk(sy, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))),
+    True{}, x, True{}, t, r1, n, nv, hbool, hvx, hiw,
+    hi_y =>
+      swap_x_y(Ex.ExpOk(sy, n), RefWordsOk(rx, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n)),
+        scrub.need.ok(K.P2(RefWordsOk(rx, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))),
+          usey, y, ok2, u, st, n, nv, hbool, hvy, hi_y,
+          hi_st =>
+            (+pt = scrub.test.ok(o, rx, ry, Cd.Out.count(h0), Cd.Out.count(m0), h0, n, hbool, hi_st);
+             +ht0 = K.p2.fst(Ex.TestOk(ScrubTest(o), n), K.P2(RefWordsOk(rx, n), K.P2(Bool.pick(Data, usey, RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n))), pt);
+             +pt1 = K.p2.snd(Ex.TestOk(ScrubTest(o), n), K.P2(RefWordsOk(rx, n), K.P2(Bool.pick(Data, usey, RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n))), pt);
+             +hx0 = K.p2.fst(RefWordsOk(rx, n), K.P2(Bool.pick(Data, usey, RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n)), pt1);
+             +pt2 = K.p2.snd(RefWordsOk(rx, n), K.P2(Bool.pick(Data, usey, RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n)), pt1);
+             (K.p2.fst(Bool.pick(Data, usey, RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n), pt2),
+              (hx0, (ht0, K.p2.snd(Bool.pick(Data, usey, RefWordsOk(ry, n), Unit), InstrWordsOk(Ex.Out.xs(h0), n), pt2))))))))
+  +hokx = K.p2.fst(Ex.ExpOk(ScrubExp(x), n), K.P2(Ex.ExpOk(sy, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))), sc)
+  +sc1 = K.p2.snd(Ex.ExpOk(ScrubExp(x), n), K.P2(Ex.ExpOk(sy, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n))), sc)
+  +hoky = K.p2.fst(Ex.ExpOk(sy, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n)), sc1)
+  +sc2 = K.p2.snd(Ex.ExpOk(sy, n), K.P2(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n)), sc1)
+  +htok = K.p2.fst(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n), sc2)
+  +hi_h0 = K.p2.snd(Ex.TestOk(ScrubTest(o), n), InstrWordsOk(Ex.Out.xs(h0), n), sc2)
+  +ac = inv.all_count_ok(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, m, si5.inv(e5, f5, m, hsi))
+  +ac_vs = K.p2.fst(AllCountOk(vs), K.P2(AllCountOk(ws), AllCountOk(gs_r)), ac)
+  +ac_wg = K.p2.snd(AllCountOk(vs), K.P2(AllCountOk(ws), AllCountOk(gs_r)), ac)
+  +ac_ws = K.p2.fst(AllCountOk(ws), AllCountOk(gs_r), ac_wg)
+  +ac_gs = K.p2.snd(AllCountOk(ws), AllCountOk(gs_r), ac_wg)
+  +hcx = K.p2.snd({Nt.Exp.run(ScrubExp(x), vs, ws, gs_r, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {WdCountOk(xw) == True{} : Bool},
+    scrub.exp.run(x, vs, ws, gs_r, pg, nv, xw, ac_vs, ac_ws, ac_gs, hvx, evx))
+  +ev_sy = K.p2.fst({Nt.Exp.run(ScrubExp(y), vs, ws, gs_r, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {WdCountOk(yw) == True{} : Bool},
+    scrub.exp.run(y, vs, ws, gs_r, pg, nv, yw, ac_vs, ac_ws, ac_gs, hvy, evy))
+  +bo = Bool.pick(Cd.Out, res, h0, m0)
+  (hi_h0,
+   with.need5(e5, f5, m5, x, True{}, t, r1, xw, pc, kc, nv,
+     Step5E(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), e5, f5, bo, m5),
+     K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hvx, hokx, evx, hsi, hb, at,
+     +k1 => +m1 => +kc1 => +xl => +xh => +hk1 => +s3_1 => _ => _ => _ => +hsi1 => rwx => +rmx1 => +rbx => +nax => _ => +htu => +hut_x => +htr1 => hb1 => at1 =>
+       +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(x, True{}, t, r1)), Cd.Out.count(r1))
+       with.need_unused5.of(usey, e5, f5, Mc5.step(e5, m5, k1, m1), y, ok2, u, st, yw, pc1, kc1, nv,
+         Step5E(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), e5, f5, bo, m5),
+         htu, hut_x, htr1, hsp, hbool, hu, hvy, hoky, hsi1, hb1, at1, scrub.unused.run(usey, y, vs, ws, gs_r, pg, yw, ev_sy),
+         +yw2 => hy2 => +k2 => +m2 => +kc2 => +yl => +yh => +hk2 => +s3_2 => +sm2 => +sr2 => +kb2 => +hsi2 => rwy2 => +rmy2 => +rby2 => +nay2 => +hlvy2 => +hut_y => hb2 => at2 =>
+           +fp = Fr5.fp(e5, f5)
+           +rsy = Cd.Exp.ref(sy, ok2, u)
+           +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(Cd.Exp.need(sy, ok2, u, st)), Cd.Out.count(st))
+           +rmx2 = Ex.ref.match.keep_below(rx, n, m1, m2, fp, u, xl, xh, Ex.same_mem.s1(Fr5.sp(f5), top, bank, m1, m2, sm2), sr2, kb2, rbx, rmx1)
+           +hcomp = Ex.compat.ok2(ok2, rx, rsy, n, m2, fp, xl, xh, yl, yh, {==}, hlvy2, rmx2, rmy2)
+           +hvo_s : {Nt.Test.is_valid(ScrubTest(o)) == True{} : Bool} = (%Equal.sym(Bool, Nt.Test.is_valid(ScrubTest(o)), Nt.Test.is_valid(o), scrub.test.valid(o)) : {_ == True{} : Bool}; hvo)
+           +hev_s = Equal.trans(Maybe<&2, Bool>, Nt.Test.run(ScrubTest(o), xw, yw2), Nt.Test.run(o, xw, yw), Some{res},
+             scrub.test.run.eq(usey, o, xw, yw, yw2, hcx, {==}, hy2), hev)
+           +hse_s = Ew.test.val1(ScrubTest(o), n, Ew.labels.inj(n, hu), hvo_s)(rx)(rsy)(xw)(yw2)(res)(xl)(xh)(yl)(yh)(m2)(fp)(top)(hbool)(htok)(nax)(nay2)(hcomp)(
+             ref_bound.mono(rx, u, top, hut_x, rbx))(ref_bound.mono(rsy, Cd.Exp.next(sy, ok2, u), top, hut_y, rby2))(rmx2)(rmy2)(rwx)(rwy2)(hev_s)
+           +hse : Ex.StepsEval(ss, n, m2, fp, top, res) = (%scrub.test.steps.eq(usey, o, rx, y, ok2, u, {==}) : Ex.StepsEval(_, n, m2, fp, top, res); hse_s)
+           +pc_out = Ex.JumpTarget(pc2, Cd.Out.count(st), Bool.pick(U32, res, Cd.Out.count(h0), Cd.Out.count(m0)))
+           +k12 = Nat.add(k1, k2)
+           +at2p = at5.steps_add(e5, f5, m5, k1, k2, m2, pc2, at2)
+           with.jump_res5(e5, f5, Mc5.step(e5, m5, k12, m2), pc_out, Nat.double(List.length(&2, Cd.Step, ss)),
+             Step5E(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), e5, f5, bo, m5), hsi2,
+             Ex.steps.put(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0, res, n, top, Env5.two(e5), Fr5.st(e5, f5), vs, cs, bank,
+               Md.Steps(k12, c, most), m2, pc2, kc2, acc, gs, xs, qs, most, si5.gs8(e5, f5, m2, hsi2), hvs_top, htop, hsp, {==}, hse, si5.inv(e5, f5, m2, hsi2), hb2, at2p),
+             +k3 => +m3 => +hk3 => +s3_3 => +hsi3 => at3 =>
+               +hk3_4 = K.le.trans(k3, Nat.double(List.length(&2, Cd.Step, ss)), 4n, hk3, Ex.test.steps.budget(o, rx, ry))
+               with.peel5(e5, bo, m3, pc_out, Step5E(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), e5, f5, bo, m5),
+                 peel.branch(res, st, h0, m0, n, m3, pc2, kc2, Ex.peel.steps(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0), phm,
+                   Bl.block.same3(Ex.Out.xs(st), n, m2, m3, pc2, kc2, s3_3, hb2)),
+                 +kc3 => hbr3 =>
+                   (Nat.add(k12, k3), (m3, (pc_out, (kc3,
+                     (Li.le([k1, Ex.Exp.budget(x), k2, Ex.Exp.budget(y), k3],
+                        [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}, Li.Two{Li.E.v{4n}, Li.E.k{4n}}],
+                        Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.v{4n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.k{4n}}},
+                        (hk1, (hk2, (hk3_4, Unit{}))), {==}),
+                      (s3.tr(m, m2, m3, s3.tr(m, m1, m2, s3_1, s3_2), s3_3),
+                       (hbr3, (hsi3, at5.steps_add(e5, f5, m5, k12, k3, m3, pc_out, at3))))))))))))))
+
+# Fix-call none-check: Test(eq, local(len(vs)), None64, count(q0), Put(return, Status.none, any, 0, q0))
+def FixNoneRes(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
+  +q0: Cd.Out, +b: Bool, -c: Md.Cfg, +m: Mm.Buffers, +acc: U32,
+  -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
+  match b:
+    case True{}:
+      RetOut5(4n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs2, Nt.Status.none()), rest_cs, bank2, pc2, c, m, acc, gs, xs, qs, most)
+    case False{}:
+      Step5(2n, n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, q0, c, m, acc, gs, xs, qs, most)
+
+def words.snoc.last(vs: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +b: U32, +base: Nat, +w: Nt.Wd,
+  hw: St.Words(Nt.Wds.snoc(vs, w), n, m, b, base)) -> St.Has(n, w, m, b, Nat.add(List.length(&2, Nt.Wd, vs), base)):
+  match vs hw:
+    case Nil{} Tuple{hh, _}: hh
+    case Con{_, +rest} Tuple{_, hrest}:
+      %K.add.succ(List.length(&2, Nt.Wd, rest), base) : St.Has(n, w, m, b, _)
+      words.snoc.last(rest, n, m, b, 1n+base, w, hrest)
+
+def step.fix.none_check.split(b: Bool, +ev: Env5, +fr: Fr5, +mc: Mc5,
+  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>,
+  +q0: Cd.Out, +pc: U32, +kc: U32,
+  +hvs1: Li.Le(List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), Env5.top(ev)),
+  +hvs2: Li.Le(1n+List.length(&2, Nt.Wd, vs2), Env5.top(ev)),
+  +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), 16n),
+  hdat: F.At(Mc5.m(mc), 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
+  +hsi: SI5(ev, fr, Mc5.m(mc)),
+  +hb: Blk5(ev, Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)), Mc5.m(mc), pc, kc),
+  jr: Ex.JumpRes(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr),
+    Ex.JumpTarget(pc, Cd.Out.count(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))),
+      Bool.pick(U32, b, Cd.Out.count(Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)), Cd.Out.count(q0))),
+    2n, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)),
+  efr: {fr == Fr5{Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr)} : Fr5}) ->
+  FixNoneRes(Env5.n(ev), Env5.top(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), vs, w, pc2, bank2, vs2, rest_cs, Fr5.bank(fr), q0, b, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)):
+  match b jr:
+    case True{} Tuple{+k1, Tuple{+m1, Tuple{+hk1, Tuple{+s3_1, Tuple{sm1, Tuple{_, Tuple{_, Tuple{hi1, at1t}}}}}}}}:
+      +t = List.length(&2, Nt.Wd, vs)
+      +n = Env5.n(ev)
+      +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
+      +tr = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
+      +pc1 = Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(p1))
+      +hsi1 = state_inv.of_exp(n, Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)),
+        Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr), Mc5.m(mc), m1, Env5.most(ev), sm1, hi1,
+        (%efr : SI5(ev, _, Mc5.m(mc)); hsi))
+      +hb1 = Bl.block.same3(Ex.Out.xs(tr), n, Mc5.m(mc), m1, pc, kc, s3_1, hb)
+      +hdat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(pc2, 3)), Me.Read(Mc5.m(mc), 3, U32.add(pc2, 3)), Some{U32.from_nat(List.length(&2, Nt.Wd, vs2))}, Bl.same3.read(Mc5.m(mc), m1, U32.add(pc2, 3), s3_1), hdat)
+      with.peel5(ev, p1, m1, pc1, RetOut5(4n, n, Env5.top(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), Nt.Wds.snoc(vs2, Nt.Status.none()), rest_cs, bank2, pc2, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)),
+        Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)(n)(m1)(pc)(kc)(hb1),
+        +kc1 => hbp1 =>
+          +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{0}}
+          +hbp1a : Bl.Block(Con{ins0, Ex.Out.xs(q0)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(q0, ins0) : Bl.Block(_, n, m1, pc1, kc1); hbp1)
+          +rnone : Re.Is(n, Nt.Status.none(), 2, 0) = (({==}, Unit{}), (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))
+          +he_none : Ct.RefHolds(Cd.Wd.ref(Nt.Status.none()), n, Nt.Status.none(), m1, Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), Env5.top(ev), Fr5.bank(fr))) =
+            (2, (0, (rnone, (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))))
+          ret.step5.fin(2n, n, Env5.top(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), Nt.Wds.snoc(vs, w), pc2, bank2, vs2, Nt.Status.none(), rest_cs, Fr5.bank(fr),
+            Mc5.c(mc), k1, Mc5.m(mc), m1, Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev), hk1, s3_1, hsi1,
+            return.step5(n, Env5.top(ev), Fr5.st(ev, fr), Nt.Wds.snoc(vs, w), pc2, bank2, vs2, rest_cs, Fr5.bank(fr),
+              Cd.Wd.ref(Nt.Status.none()), Cd.Word32.k{0}, Nt.Status.none(), Ex.Out.xs(q0),
+              Md.Steps(k1, Mc5.c(mc), Env5.most(ev)), m1, pc1, kc1, Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev),
+              state_inv.gs8(n, Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr), m1, Env5.most(ev), hsi1),
+              hvs1, hvs2, hsp,
+              state_inv.inv(n, Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr), m1, Env5.most(ev), hsi1),
+              state_inv.r5(n, Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr), m1, Env5.most(ev), hsi1),
+              he_none, hdat1, hbp1a, at1t)))
+    case False{} Tuple{+k1, Tuple{+m1, Tuple{+hk1, Tuple{+s3_1, Tuple{sm1, Tuple{_, Tuple{_, Tuple{hi1, at1f}}}}}}}}:
+      +t = List.length(&2, Nt.Wd, vs)
+      +n = Env5.n(ev)
+      +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
+      +tr = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
+      +pc1 = Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(q0))
+      +hsi1 = state_inv.of_exp(n, Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)),
+        Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr), Mc5.m(mc), m1, Env5.most(ev), sm1, hi1,
+        (%efr : SI5(ev, _, Mc5.m(mc)); hsi))
+      +hb1 = Bl.block.same3(Ex.Out.xs(tr), n, Mc5.m(mc), m1, pc, kc, s3_1, hb)
+      ptr_q0 = Ex.peel.trans(tr, p1, q0, Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1), Ex.peel.put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))
+      with.peel5(ev, q0, m1, pc1, Step5(2n, n, Env5.top(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Fr5.bank(fr), q0, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)),
+        ptr_q0(n)(m1)(pc)(kc)(hb1), +kc1 => hbq1 => (k1, (m1, (pc1, (kc1, (hk1, (s3_1, (hbq1, (hsi1, at1f)))))))))
+
+def with.has5(+n: Re.Nums, +w: Nt.Wd, +m: Mm.Buffers, +b: U32, +at: Nat, -R: Type,
+  hhas: St.Has(n, w, m, b, at),
+  k: @+wl: U32 -> @+wh: U32 -> Re.Is(n, w, wl, wh) -> W.Holds(m, b, St.At(at), wl, wh) -> R) -> R:
+  (+wl, (+wh, (rw, hh))) = hhas
+  k(wl)(wh)(rw)(hh)
+
+# LAW: Execute fix's none-check after recursive call: returns Status.none in <= 4 steps if none, else jumps to q0 in <= 2 steps
+def step.fix.none_check(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
+  +q0: Cd.Out, +b: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
+  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
+  +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
+  +hvs2: Li.Le(1n+List.length(&2, Nt.Wd, vs2), top),
+  +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), 16n),
+  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
+  +hev: {Nt.Test.run(Nt.Test.none{}, w, w) == Some{b} : Maybe<&2, Bool>},
+  hdat: F.At(m, 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
+  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most),
+  hb: Bl.Block(Ex.Out.xs(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))), n, m, pc, kc),
+  at: Aw.At(c, m, pc,
+    U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
+    U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
+    U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
+  FixNoneRes(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, b, c, m, acc, gs, xs, qs, most):
+  ((_, (_, (_, (hvs_w, _)))), _) = hsi
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
+  +t = List.length(&2, Nt.Wd, vs)
+  +fp = Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)
+  +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
+  +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hvs_top, Unit{}), {==})
+  +hvs1 : Li.Le(List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), top) =
+    (%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w)), 1n+t, Ct.snoc.len(vs, w)) : Li.Le(_, top); hvs_top)
+  with.has5(n, w, m, 0, Nat.add(t, fp), FixNoneRes(n, top, ws, gs_r, pg, vs, w, pc2, bank2, vs2, rest_cs, bank, q0, b, c, m, acc, gs, xs, qs, most),
+    words.snoc.last(vs, n, m, 0, fp, w, hvs_w),
+    +wl => +wh => +rw => +hh =>
+      +hse = Ew.test.val1(Nt.Test.none{}, n, Ew.labels.inj(n, hu), {==})(Cd.Ref.local{t})(Cd.Ref.local{t})(w)(w)(b)(wl)(wh)(wl)(wh)(m)(fp)(top)(hbool)(Unit{})(Unit{})(Unit{})(Unit{})(hvs_top)(hvs_top)(hh)(hh)(rw)(rw)(hev)
+      step.fix.none_check.split(b, e5, f5, m5, vs, w, pc2, bank2, vs2, rest_cs, q0, pc, kc, hvs1, hvs2, hsp, hdat, hsi, hb,
+        Ex.steps.put(Cd.Test.steps(Nt.Test.none{}, Cd.Ref.local{t}, Cd.Ref.local{t}), Cd.Out.count(p1), Cd.Out.count(q0), p1, b,
+          n, top, Env5.two(e5), Fr5.st(e5, f5), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank,
+          c, m, pc, kc, acc, gs, xs, qs, most, si5.gs8(e5, f5, m, hsi), hvs1, htop, hsp, {==}, hse, si5.inv(e5, f5, m, hsi), hb, at), {==}))
+
+# 5b. `step.set`, `step.store`, `step.put`, `step.flat_get`, `step.flat_set`
+# --------------------------------------------------------------------------
 
 # LAW: Execute Nt.Ins.set (Reg.put) preserving StateInv in <= Ex.Exp.budget(e) + 2 steps
 def step.set(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -8138,113 +7936,30 @@ def step.set(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
   K.P2(InstrWordsOk(Ex.Out.xs(r), n),
     Step5(Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, Nt.Wds.set(gs_r, i, w), pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
   +t = List.length(&2, Nt.Wd, vs)
-  +r1 = Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, t), r)
-  +sc = need.ok.one(e, True{}, t, Ma.Op.set{}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.add(8, U32.from_nat(i))}, r, n, nv, hbool, hv, hiw)
-  +hoke = K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc)
-  +hiw_r = K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc)
-  (hiw_r,
-   step.set.of(n, top, ws, gs_r, pg, vs, cs, bank, i, e, w, r, c, m, pc, acc, gs, xs, qs, most, hi8, htop, hvs_top, hsp, hsi,
-     exp.need.of_code(e, True{}, t, r1, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, w, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hv, hoke, ev,
-       state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at)))
-
-# 5b.2 step.store
-def step.store.step2(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +aw: Nt.Wd, +b: Nat, +ew: Nt.Wd, +al: U32, +ah: U32,
-  +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(a)), +s3_1: Bl.Same3(m, m1),
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hplus: {Nt.Wd.plus(Some{aw}, i) == Some{b} : Maybe<&2, Nat>},
-  +hhas: {Nt.Mem.has(b, pg) == True{} : Bool}, +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
-  +hut_a: Li.Le(Cd.Exp.next(a, False{}, List.length(&2, Nt.Wd, vs)), top),
-  raw: Re.Is(n, aw, al, ah),
-  +rma1: Ex.RefMatch(Cd.Exp.ref(a, False{}, List.length(&2, Nt.Wd, vs)), n, m1, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), al, ah),
-  +rba: Ex.RefBound(Cd.Exp.ref(a, False{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, False{}, List.length(&2, Nt.Wd, vs))),
-  +naa: Ex.NotAny(Cd.Exp.ref(a, False{}, List.length(&2, Nt.Wd, vs))),
-  +hlva: {Cd.Ref.leaves(Cd.Exp.ref(a, False{}, List.length(&2, Nt.Wd, vs))) == True{} : Bool},
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most),
-  ne: Ex.NeedRes(e, True{}, Cd.Exp.next(a, False{}, List.length(&2, Nt.Wd, vs)),
-    Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(e, True{}, Cd.Exp.next(a, False{}, List.length(&2, Nt.Wd, vs))), i, r),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, ew, Ex.Exp.budget(e), Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), n, top, Nt.Wds.set(ws, b, ew), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k2, (+m2, (+kc2, (+el, (+eh, (+hk2, (+s3_2, (+sm2, (+sr2, (+kb2, (+hi2, (rew, (+rme2, (+rbe, (+nae, (_, (_, (+hut_e, (_, (+hb2, at2)))))))))))))))))))) = ne
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(a, False{}, t)
-  +ra = Cd.Exp.ref(a, False{}, t)
-  +re = Cd.Exp.ref(e, True{}, u)
-  +r2 = Cd.Put(Ma.Op.store{}, ra, re, i, r)
-  +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(Cd.Exp.need(e, True{}, u, r2)), Cd.Out.count(r2))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.store{}, ra, re, 0, Cd.Word32.k{U32.from_nat(i)}}
-  +hb2a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m2, pc2, kc2) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m2, pc2, kc2); hb2)
-  +hbr2 = block.tail(Ma.Op.store{}, ra, re, 0, Cd.Word32.k{U32.from_nat(i)}, Ex.Out.xs(r), n, m2, pc2, kc2, hb2a)
-  +kc3 = U32.add(kc2, Bl.Mode.consts(Cd.Ref.mode(ra, U32.sub(kc2, pc2)), Cd.Ref.mode(re, U32.add(U32.sub(kc2, pc2), Cd.Mode.size(Cd.Ref.mode(ra, U32.sub(kc2, pc2)))))))
-  +hsi2 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m1, m2, most, sm2, hi2, hsi1)
-  +hr2 = Ct.inv.room(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m2, hi2)
-  +rma2 = Ex.ref.match.keep_below(ra, n, m1, m2, fp, u, al, ah, Ex.same_mem.s1(sp, top, bank, m1, m2, sm2), sr2, kb2, rba, rma1)
-  +rba_top = ref_bound.mono(ra, u, top, hut_a, rba)
-  +rbe_top = ref_bound.mono(re, Cd.Exp.next(e, True{}, u), top, hut_e, rbe)
-  +hcomp = Ex.compat.leaves.l(ra, re, n, m2, fp, el, eh, hlva, rme2)
-  +k12 = Nat.add(k1, k2)
-  +s3_12 = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1)
-  +at2p : Aw.At(Md.Steps(k12, c, most), m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs) =
-    (%Equal.sym(Md.Cfg, Md.Steps(k12, c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) : Aw.At(_, m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs); at2)
-  step5.of_cells(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e)), 2n, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)),
-    n, top, ws, Nt.Wds.set(ws, b, ew), gs_r, gs_r, pg, vs, vs, cs, bank, r, c, k12, m, m2, U32.add(pc2, 4), kc3, acc, gs, xs, qs, most,
-    Li.le([Ex.Exp.budget(a), Ex.Exp.budget(e)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{2n}}}, Unit{}, {==}),
-    Ct.le.add(k1, Ex.Exp.budget(a), k2, Ex.Exp.budget(e), hk1, hk2), s3_12, Ce.mem.get.set.ne1(ws, b, ew, hne1),
-    state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), hsi2, hbr2,
-    Ce.ins.store(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, aw, i, b, ew, InsE(ra, re, pc2, kc2), al, ah, el, eh,
-      Md.Steps(k12, c, most), m2, pc2, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), hvs_top, hsp, htop,
-      hplus, hhas, hne1, state_inv.ws_fits31(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2),
-      raw, rew, state_inv.inv5(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), at2p,
-      +m3 => +ws3 => +lw =>
-        (%Ex.number.k(n, U32.from_nat(i)) : S.Ins(m3, pc2, U32.from_nat(fp), 55, InsE(ra, re, pc2, kc2), _, al, ah, el, eh);
-         decode.ins.two(Ma.Op.store{}, ra, re, Cd.Word32.k{U32.from_nat(i)}, Ex.Out.xs(r), n, m3, pc2, kc2, fp, al, ah, el, eh, naa, nae, hcomp,
-           Ex.ref.match.low(ra, n, ws3, m2, m3, sp, top, bank, al, ah, lw, hr2, hsp, rba_top, rma2),
-           Ex.ref.match.low(re, n, ws3, m2, m3, sp, top, bank, el, eh, lw, hr2, hsp, rbe_top, rme2),
-           Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m2, m3, pc2, kc2, Bl.same3.low(ws3, m2, m3, lw), hb2a)))))
-
-def step.store.step1(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +aw: Nt.Wd, +b: Nat, +ew: Nt.Wd, +r: Cd.Out,
-  +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hve: {Nt.Exp.is_valid(e, nv) == True{} : Bool}, +hoke: Ex.ExpOk(ScrubExp(e), n),
-  +eve: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{ew} : Maybe<&2, Nt.Wd>},
-  +hplus: {Nt.Wd.plus(Some{aw}, i) == Some{b} : Maybe<&2, Nat>},
-  +hhas: {Nt.Mem.has(b, pg) == True{} : Bool}, +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  na: Ex.NeedRes(a, False{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(e, True{}, Cd.Exp.next(a, False{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(e, True{}, Cd.Exp.next(a, False{}, List.length(&2, Nt.Wd, vs))), i, r)),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, aw, Ex.Exp.budget(a), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), n, top, Nt.Wds.set(ws, b, ew), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k1, (+m1, (+kc1, (+al, (+ah, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (raw, (rma1, (+rba, (+naa, (+hlva, (+htu, (+hut_a, (+htr1, (+hb1, at1)))))))))))))))))))) = na
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(a, False{}, t)
-  +r2 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), i, r)
-  +r1 = Cd.Exp.need(e, True{}, u, r2)
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(a, False{}, t, r1)), Cd.Out.count(r1))
-  +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m, m1, most, sm1, hi1, hsi)
-  step.store.step2(n, top, ws, gs_r, pg, vs, cs, bank, a, i, e, aw, b, ew, al, ah, r, c, k1, m, m1, pc1, acc, gs, xs, qs, most,
-    hk1, s3_1, htop, hvs_top, hsp, hplus, hhas, hne1, hut_a, raw, rma1, rba, naa, hlva, hsi1,
-    exp.need.of_code(e, True{}, u, r2, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, ew,
-      Md.Steps(k1, c, most), m1, pc1, kc1, acc, gs, xs, qs, most, nv,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), htu, hut_a, htr1, hsp, hbool, hu, hve, hoke, eve, hi1, hb1, at1))
+  +re = Cd.Exp.ref(e, True{}, t)
+  +dk = U32.add(8, U32.from_nat(i))
+  +r1 = Cd.Reg.put(dk, re, r)
+  +sc = need.ok.one(e, True{}, t, Ma.Op.set{}, Cd.Ref.any{}, 0, Cd.Word32.k{dk}, r, n, nv, hbool, hv, hiw)
+  (K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc),
+   with.need5(e5, f5, m5, e, True{}, t, r1, w, pc, kc, nv,
+     Step5E(Nat.add(Ex.Exp.budget(e), 2n), e5, Fr5.with_gs(f5, Nt.Wds.set(gs_r, i, w)), r, m5),
+     K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hv, K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc), ev, hsi, hb, at,
+     +k1 => +m1 => +kc1 => +xl => +xh => +hk1 => +s3_1 => _ => _ => _ => +hsi1 => +rw => +rmx1 => +rbx => +nax => _ => _ => +hut => _ => hb1 => at1 =>
+       +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, True{}, t, r1)), Cd.Out.count(r1))
+       +ins0 : Cd.Instr = Cd.Instr{Ma.Op.set{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}
+       +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m1, pc1, kc1); hb1)
+       +hgs8 = si5.gs8(e5, f5, m1, hsi1)
+       step5.of_cells(Ex.Exp.budget(e), 2n, Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, ws, gs_r, Nt.Wds.set(gs_r, i, w), pg, vs, vs, cs, bank, r, c, k1, m, m1,
+         U32.add(pc1, 4), InsKc(re, Cd.Ref.any{}, pc1, kc1), acc, gs, xs, qs, most,
+         K.le.refl(Nat.add(Ex.Exp.budget(e), 2n)), hk1, s3_1, {==}, Ce.wds.set.len.le(gs_r, i, w, 8n, hgs8, hi8), hsi1,
+         block.tail(Ma.Op.set{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{dk}, Ex.Out.xs(r), n, m1, pc1, kc1, hb1a),
+         Ce.ins.set(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, i, w, InsE(re, Cd.Ref.any{}, pc1, kc1), xl, xh, InsW0(Ma.Op.set{}, re, pc1, kc1), InsW1(re, pc1, kc1),
+           Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most, hi8, hgs8, hvs_top, hsp, htop, rw, si5.inv5(e5, f5, m1, hsi1), at1,
+           +m2 => +ws2 => +lw => decode.one.low(e5, f5, Ma.Op.set{}, re, dk, Ex.Out.xs(r), m1, m2, ws2, pc1, kc1, xl, xh, lw, hsp, hsi1, nax, ref_bound.mono(re, Cd.Exp.next(e, True{}, t), top, hut, rbx), rmx1, hb1a)))))
 
 # LAW: Execute Nt.Ins.store preserving StateInv in <= budget(a) + budget(e) + 2 steps
 def step.store(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -8273,243 +7988,35 @@ def step.store(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
   K.P2(InstrWordsOk(Ex.Out.xs(r), n),
     Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), n, top, Nt.Wds.set(ws, b, ew), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
   +t = List.length(&2, Nt.Wd, vs)
   +u = Cd.Exp.next(a, False{}, t)
-  +r2 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), i, r)
-  +r1 = Cd.Exp.need(e, True{}, u, r2)
+  +ra = Cd.Exp.ref(a, False{}, t)
+  +re = Cd.Exp.ref(e, True{}, u)
+  +r2 = Cd.Put(Ma.Op.store{}, ra, re, i, r)
   +sc = need.ok.two(a, False{}, t, e, True{}, u, Ma.Op.store{}, 0, Cd.Word32.k{U32.from_nat(i)}, r, n, nv, hbool, hva, hve, hiw)
   +hoka = K.p2.fst(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n)), sc)
   +sc1 = K.p2.snd(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n)), sc)
-  +hoke = K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1)
-  +hiw_r = K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1)
-  (hiw_r,
-   step.store.step1(n, top, ws, gs_r, pg, vs, cs, bank, a, i, e, aw, b, ew, r, c, m, pc, acc, gs, xs, qs, most, nv,
-     htop, hvs_top, hsp, hbool, hu, hve, hoke, eve, hplus, hhas, hne1, hsi,
-     exp.need.of_code(a, False{}, t, r1, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, aw, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hva, hoka, eva,
-       state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at)))
-
-# 5b.3 step.put (add + need e + put byte)
-def step.put.step4(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +ah: U32,
-  +r: Cd.Out, +c: Md.Cfg, +k123: Nat, +m: Mm.Buffers, +m3: Mm.Buffers, +pc3: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk123: L.Le(k123, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), 2n))), +s3_123: Bl.Same3(m, m3),
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
-  +hhas: {Nt.Mem.has(b, pg) == True{} : Bool}, +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
-  +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
-  hhold3: W.Holds(m3, 0, St.At(Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), U32.add(Cd.Low8(a0), U32.from_nat(off)), ah),
-  +hsi3: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m3, most),
-  ne: Ex.NeedRes(e, True{}, 1n+List.length(&2, Nt.Wd, vs),
-    Cd.Put(Ma.Op.put{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.Exp.ref(e, True{}, 1n+List.length(&2, Nt.Wd, vs)), 0n, r),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, Nt.Wd.word{8n, byte}, Ex.Exp.budget(e), Md.Steps(k123, c, most), m3, pc3, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k4, (+m4, (+kc4, (+el, (+eh, (+hk4, (+s3_4, (+sm4, (_, (+kb4, (+hi4, (rew, (+rme4, (+rbe, (+nae, (_, (_, (+hut_e, (_, (+hb4, at4)))))))))))))))))))) = ne
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +re = Cd.Exp.ref(e, True{}, 1n+t)
-  +r4 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, re, 0n, r)
-  +pc4 = Ex.JumpTarget(pc3, Cd.Out.count(Cd.Exp.need(e, True{}, 1n+t, r4)), Cd.Out.count(r4))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Cd.Word32.k{0}}
-  +hb4a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m4, pc4, kc4) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m4, pc4, kc4); hb4)
-  +hbr4 = block.tail(Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Cd.Word32.k{0}, Ex.Out.xs(r), n, m4, pc4, kc4, hb4a)
-  +kc5 = U32.add(kc4, Bl.Mode.consts(Cd.Ref.mode(Cd.Ref.local{t}, U32.sub(kc4, pc4)), Cd.Ref.mode(re, U32.add(U32.sub(kc4, pc4), Cd.Mode.size(Cd.Ref.mode(Cd.Ref.local{t}, U32.sub(kc4, pc4)))))))
-  +hsi4 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m3, m4, most, sm4, hi4, hsi3)
-  +hr4 = Ct.inv.room(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m4, hi4)
-  +hhold4 = Ex.holds.same_slot(m3, m4, 0, Nat.add(t, fp), U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, Ex.keep.below.at(1n+t, t, m3, m4, fp, K.le.refl(1n+t), kb4), hhold3)
-  +eel = wd.byte.lo(n, byte, el, eh, rew)
-  +rbe_top = ref_bound.mono(re, Cd.Exp.next(e, True{}, 1n+t), top, hut_e, rbe)
-  +hcomp = Ex.compat.leaves.l(Cd.Ref.local{t}, re, n, m4, fp, el, eh, {==}, rme4)
-  +hvs_le = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hvs_top, Unit{}), {==})
-  +k1234 = Nat.add(k123, k4)
-  +s3_1234 = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m4, 3), Mm.Buffers.at(m3, 3), Mm.Buffers.at(m, 3), s3_4, s3_123)
-  +at4p : Aw.At(Md.Steps(k1234, c, most), m4, pc4, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs) =
-    (%Equal.sym(Md.Cfg, Md.Steps(k1234, c, most), Md.Steps(k4, Md.Steps(k123, c, most), most), Hs.steps.add(k123, k4, c, most)) : Aw.At(_, m4, pc4, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs); at4)
-  step5.of_cells(Nat.add(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), 2n)), Ex.Exp.budget(e)), 2n,
-    Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))),
-    n, top, ws, Nt.Wds.set(ws, b, w_new), gs_r, gs_r, pg, vs, vs, cs, bank, r, c, k1234, m, m4, U32.add(pc4, 4), kc5, acc, gs, xs, qs, most,
-    Li.le([Ex.Exp.budget(a), Ex.Exp.budget(x), Ex.Exp.budget(e)], [],
-      Li.E.a{Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{2n}}}, Li.E.v{2n}}, Li.E.k{2n}},
-      Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{4n}}}}, Unit{}, {==}),
-    Ct.le.add(k123, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), 2n)), k4, Ex.Exp.budget(e), hk123, hk4), s3_1234,
-    Ce.mem.get.set.ne1(ws, b, w_new, hne1),
-    state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m4, most, hsi4), hsi4, hbr4,
-    Ce.ins.put.byte(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, a0, off, b, j, byte, w_new, InsE(Cd.Ref.local{t}, re, pc4, kc4), ah, eh,
-      Md.Steps(k1234, c, most), m4, pc4, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m4, most, hsi4), hvs_le, hsp, htop,
-      epl, hhas, hne1, state_inv.ws_fits31(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m4, most, hsi4),
-      hput, state_inv.inv5(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m4, most, hsi4), at4p,
-      +m5 => +ws5 => +lw =>
-        (%eel : S.Ins(m5, pc4, U32.from_nat(fp), 56, InsE(Cd.Ref.local{t}, re, pc4, kc4), 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, _, eh);
-         %Ex.number.k(n, 0) : S.Ins(m5, pc4, U32.from_nat(fp), 56, InsE(Cd.Ref.local{t}, re, pc4, kc4), _, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, el, eh);
-         decode.ins.two(Ma.Op.put{}, Cd.Ref.local{t}, re, Cd.Word32.k{0}, Ex.Out.xs(r), n, m5, pc4, kc4, fp, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, el, eh, Unit{}, nae, hcomp,
-           Ex.ref.match.low(Cd.Ref.local{t}, n, ws5, m4, m5, sp, top, bank, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, lw, hr4, hsp, hvs_top, hhold4),
-           Ex.ref.match.low(re, n, ws5, m4, m5, sp, top, bank, el, eh, lw, hr4, hsp, rbe_top, rme4),
-           Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m4, m5, pc4, kc4, Bl.same3.low(ws5, m4, m5, lw), hb4a)))))
-
-def step.put.step3(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +ah: U32,
-  +r: Cd.Out, +c: Md.Cfg, +k12: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc2: U32, +kc3: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +hk12: L.Le(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x))), +s3_12: Bl.Same3(m, m2),
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +htop_n2: Li.Le(Ex.Out.top(Cd.Exp.need(e, True{}, 1n+List.length(&2, Nt.Wd, vs), Cd.Put(Ma.Op.put{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.Exp.ref(e, True{}, 1n+List.length(&2, Nt.Wd, vs)), 0n, r))), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hve: {Nt.Exp.is_valid(e, nv) == True{} : Bool}, +hoke: Ex.ExpOk(ScrubExp(e), n),
-  +eve: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{Nt.Wd.word{8n, byte}} : Maybe<&2, Nt.Wd>},
-  +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
-  +hhas: {Nt.Mem.has(b, pg) == True{} : Bool}, +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
-  +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
-  +hsi2: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most),
-  hb_n2: Bl.Block(Ex.Out.xs(Cd.Exp.need(e, True{}, 1n+List.length(&2, Nt.Wd, vs), Cd.Put(Ma.Op.put{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.Exp.ref(e, True{}, 1n+List.length(&2, Nt.Wd, vs)), 0n, r))), n, m2, U32.add(pc2, 4), kc3),
-  padd: Sigma<&2, &2, Nat, k3 => Sigma<&2, &2, Mm.Buffers, m3 =>
-    K.P2(L.Le(k3, 2n), K.P2(Bl.Same3(m2, m3), K.P2(Ce.SameMem(m2, m3),
-      K.P2({Mm.Buffers.at(m3, 1) == Mm.Buffers.at(m2, 1) : Maybe<&2, Mm.Buffer>},
-        K.P2(Ce.Inv5(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m3),
-          K.P2(W.Holds(m3, 0, St.At(Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), U32.add(Cd.Low8(a0), U32.from_nat(off)), ah),
-            Aw.At(Md.Steps(k3, Md.Steps(k12, c, most), most), m3, U32.add(pc2, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)))))))>>) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k3, (+m3, (+hk3, (+s3_3, (sm3, (_, (+hi5_3, (hhold3, at3)))))))) = padd
-  +sp = List.length(&2, Fr.Saved, cs)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +r4 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, r)
-  +n2 = Cd.Exp.need(e, True{}, 1n+t, r4)
-  +hsi3 = state_inv.of_cells(n, top, two, ws, ws, gs_r, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m2, m3, most, {==},
-    state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), sm3, hi5_3, hsi2)
-  +k123 = Nat.add(k12, k3)
-  +s3_123 = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m3, 3), Mm.Buffers.at(m2, 3), Mm.Buffers.at(m, 3), s3_3, s3_12)
-  +hk123 = K.le.trans(k123, Nat.add(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), 2n), Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), 2n)),
-    Ct.le.add(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), k3, 2n, hk12, hk3),
-    Li.le([Ex.Exp.budget(a), Ex.Exp.budget(x)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{2n}}}, Unit{}, {==}))
-  +at3p : Aw.At(Md.Steps(k123, c, most), m3, U32.add(pc2, 4), U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs) =
-    (%Equal.sym(Md.Cfg, Md.Steps(k123, c, most), Md.Steps(k3, Md.Steps(k12, c, most), most), Hs.steps.add(k12, k3, c, most)) : Aw.At(_, m3, U32.add(pc2, 4), U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs); at3)
-  step.put.step4(n, top, ws, gs_r, pg, vs, cs, bank, a, x, e, a0, off, b, j, byte, w_new, ah, r, c, k123, m, m3, U32.add(pc2, 4), acc, gs, xs, qs, most,
-    hk123, s3_123, htop, hvs_top, hsp, epl, hhas, hne1, hput, hhold3, hsi3,
-    exp.need.of_code(e, True{}, 1n+t, r4, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, Nt.Wd.word{8n, byte},
-      Md.Steps(k123, c, most), m3, U32.add(pc2, 4), kc3, acc, gs, xs, qs, most, nv,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m3, most, hsi3),
-      Li.le([t], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), hvs_top, htop_n2, hsp, hbool, hu, hve, hoke, eve,
-      state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m3, most, hsi3),
-      Bl.block.same3(Ex.Out.xs(n2), n, m2, m3, U32.add(pc2, 4), kc3, s3_3, hb_n2), at3p))
-
-def step.put.step2(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd, +al: U32, +ah: U32,
-  +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +hk1: L.Le(k1, Ex.Exp.budget(a)), +s3_1: Bl.Same3(m, m1),
-  +htop: Li.Le(1n, top), +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hve: {Nt.Exp.is_valid(e, nv) == True{} : Bool}, +hoke: Ex.ExpOk(ScrubExp(e), n),
-  +eve: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{Nt.Wd.word{8n, byte}} : Maybe<&2, Nt.Wd>},
-  +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
-  +hhas: {Nt.Mem.has(b, pg) == True{} : Bool}, +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
-  +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
-  +hut_a: Li.Le(Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs)), top),
-  +eal: {al == Cd.Low8(a0) : U32},
-  +rma1: Ex.RefMatch(Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), n, m1, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), al, ah),
-  +rba: Ex.RefBound(Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs))),
-  +naa: Ex.NotAny(Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs))),
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most),
-  nx: Ex.NeedRes(x, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs)),
-    Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(x, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs))),
-      List.length(&2, Nt.Wd, vs), Cd.Exp.need(e, True{}, 1n+List.length(&2, Nt.Wd, vs), Cd.Put(Ma.Op.put{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.Exp.ref(e, True{}, 1n+List.length(&2, Nt.Wd, vs)), 0n, r))),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, Nt.Wd.num{off}, Ex.Exp.budget(x), Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k2, (+m2, (+kc2, (+xl, (+xh, (+hk2, (+s3_2, (+sm2, (+sr2, (+kb2, (+hi2, (rwx, (+rmx2, (+rbx, (+nax, (+hlvx, (_, (+hut_x, (+htr_g1, (+hb2, at2)))))))))))))))))))) = nx
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(a, True{}, t)
-  +ok2 = Cd.Exp.ok2(a, True{}, t)
-  +ra = Cd.Exp.ref(a, True{}, t)
-  +rx = Cd.Exp.ref(x, ok2, u)
-  +r4 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, r)
-  +n2 = Cd.Exp.need(e, True{}, 1n+t, r4)
-  +g1 = Cd.Give(Ma.Op.add{}, ra, rx, t, n2)
-  +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(Cd.Exp.need(x, ok2, u, g1)), Cd.Out.count(g1))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.add{}, ra, rx, 0, Cd.Word32.k{U32.from_nat(t)}}
-  +e_g1 = Equal.trans(List<&2, Cd.Instr>, Ex.Out.xs(g1), Ex.Out.xs(Cd.Put(Ma.Op.add{}, ra, rx, t, n2)), Con{ins0, Ex.Out.xs(n2)},
-    Ex.out.xs.uses(Cd.Put(Ma.Op.add{}, ra, rx, t, n2), t), Ex.out.xs.ins(n2, ins0))
-  +hb2a : Bl.Block(Con{ins0, Ex.Out.xs(n2)}, n, m2, pc2, kc2) = (%e_g1 : Bl.Block(_, n, m2, pc2, kc2); hb2)
-  +hb_n2 = block.tail(Ma.Op.add{}, ra, rx, 0, Cd.Word32.k{U32.from_nat(t)}, Ex.Out.xs(n2), n, m2, pc2, kc2, hb2a)
-  +kc3 = U32.add(kc2, Bl.Mode.consts(Cd.Ref.mode(ra, U32.sub(kc2, pc2)), Cd.Ref.mode(rx, U32.add(U32.sub(kc2, pc2), Cd.Mode.size(Cd.Ref.mode(ra, U32.sub(kc2, pc2)))))))
-  +gg1 = out.top.give.ge(Ma.Op.add{}, ra, rx, t, n2)
-  +hvs_top = K.le.trans(1n+t, Ex.Out.top(g1), top, K.p2.fst(Li.Le(1n+t, Ex.Out.top(g1)), Li.Le(Ex.Out.top(n2), Ex.Out.top(g1)), gg1), htr_g1)
-  +htop_n2 = K.le.trans(Ex.Out.top(n2), Ex.Out.top(g1), top, K.p2.snd(Li.Le(1n+t, Ex.Out.top(g1)), Li.Le(Ex.Out.top(n2), Ex.Out.top(g1)), gg1), htr_g1)
-  +hsi2 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m1, m2, most, sm2, hi2, hsi1)
-  +hr2 = Ct.inv.room(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m2, hi2)
-  +rma2 = Ex.ref.match.keep_below(ra, n, m1, m2, fp, u, al, ah, Ex.same_mem.s1(sp, top, bank, m1, m2, sm2), sr2, kb2, rba, rma1)
-  +rba_top = ref_bound.mono(ra, u, top, hut_a, rba)
-  +rbx_top = ref_bound.mono(rx, Cd.Exp.next(x, ok2, u), top, hut_x, rbx)
-  +hcomp = Ex.compat.ok2(ok2, ra, rx, n, m2, fp, al, ah, xl, xh, {==}, hlvx, rma2, rmx2)
-  +exl = wd.num.lo(n, off, xl, xh, rwx)
-  +k12 = Nat.add(k1, k2)
-  +s3_12 = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1)
-  +at2p : Aw.At(Md.Steps(k12, c, most), m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs) =
-    (%Equal.sym(Md.Cfg, Md.Steps(k12, c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) : Aw.At(_, m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs); at2)
-  step.put.step3(n, top, ws, gs_r, pg, vs, cs, bank, a, x, e, a0, off, b, j, byte, w_new, ah, r, c, k12, m, m2, pc2, kc3, acc, gs, xs, qs, most, nv,
-    Ct.le.add(k1, Ex.Exp.budget(a), k2, Ex.Exp.budget(x), hk1, hk2), s3_12, htop, hvs_top, htop_n2, hsp, hbool, hu, hve, hoke, eve, epl, hhas, hne1, hput, hsi2, hb_n2,
-    Ce.put.add(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, t, InsE(ra, rx, pc2, kc2), Cd.Low8(a0), ah, U32.from_nat(off), xh,
-      Md.Steps(k12, c, most), m2, pc2, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), K.le.refl(t), hvs_top, hsp,
-      state_inv.inv5(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), at2p,
-      +m3 => +ws3 => +lw =>
-        (%eal : S.Ins(m3, pc2, U32.from_nat(fp), 7, InsE(ra, rx, pc2, kc2), U32.from_nat(t), _, ah, U32.from_nat(off), xh);
-         %exl : S.Ins(m3, pc2, U32.from_nat(fp), 7, InsE(ra, rx, pc2, kc2), U32.from_nat(t), al, ah, _, xh);
-         %Ex.number.k(n, U32.from_nat(t)) : S.Ins(m3, pc2, U32.from_nat(fp), 7, InsE(ra, rx, pc2, kc2), _, al, ah, xl, xh);
-         decode.ins.two(Ma.Op.add{}, ra, rx, Cd.Word32.k{U32.from_nat(t)}, Ex.Out.xs(n2), n, m3, pc2, kc2, fp, al, ah, xl, xh, naa, nax, hcomp,
-           Ex.ref.match.low(ra, n, ws3, m2, m3, sp, top, bank, al, ah, lw, hr2, hsp, rba_top, rma2),
-           Ex.ref.match.low(rx, n, ws3, m2, m3, sp, top, bank, xl, xh, lw, hr2, hsp, rbx_top, rmx2),
-           Bl.block.same3(Con{ins0, Ex.Out.xs(n2)}, n, m2, m3, pc2, kc2, Bl.same3.low(ws3, m2, m3, lw), hb2a)))))
-
-def step.put.step1(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd,
-  +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +htop: Li.Le(1n, top), +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hvx: {Nt.Exp.is_valid(x, nv) == True{} : Bool}, +hve: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
-  +hokx: Ex.ExpOk(ScrubExp(x), n), +hoke: Ex.ExpOk(ScrubExp(e), n),
-  +evx: {Nt.Exp.run(x, vs, ws, gs_r, pg) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>},
-  +eve: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{Nt.Wd.word{8n, byte}} : Maybe<&2, Nt.Wd>},
-  +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
-  +hhas: {Nt.Mem.has(b, pg) == True{} : Bool}, +hne1: {Nat.is_eq(b, 1n) == False{} : Bool},
-  +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  na: Ex.NeedRes(a, True{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(x, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(x, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs))),
-        List.length(&2, Nt.Wd, vs), Cd.Exp.need(e, True{}, 1n+List.length(&2, Nt.Wd, vs), Cd.Put(Ma.Op.put{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.Exp.ref(e, True{}, 1n+List.length(&2, Nt.Wd, vs)), 0n, r)))),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, Nt.Wd.adr{a0}, Ex.Exp.budget(a), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k1, (+m1, (+kc1, (+al, (+ah, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (raw, (rma1, (+rba, (+naa, (_, (+htu, (+hut_a, (+htr1, (+hb1, at1)))))))))))))))))))) = na
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(a, True{}, t)
-  +ok2 = Cd.Exp.ok2(a, True{}, t)
-  +n2 = Cd.Exp.need(e, True{}, 1n+t, Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, r))
-  +g1 = Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok2, u), t, n2)
-  +r1 = Cd.Exp.need(x, ok2, u, g1)
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(a, True{}, t, r1)), Cd.Out.count(r1))
-  +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m, m1, most, sm1, hi1, hsi)
-  step.put.step2(n, top, ws, gs_r, pg, vs, cs, bank, a, x, e, a0, off, b, j, byte, w_new, al, ah, r, c, k1, m, m1, pc1, acc, gs, xs, qs, most, nv,
-    hk1, s3_1, htop, hsp, hbool, hu, hve, hoke, eve, epl, hhas, hne1, hput, hut_a, wd.adr.lo(n, a0, al, ah, raw), rma1, rba, naa, hsi1,
-    exp.need.of_code(x, ok2, u, g1, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, Nt.Wd.num{off},
-      Md.Steps(k1, c, most), m1, pc1, kc1, acc, gs, xs, qs, most, nv,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), htu, hut_a, htr1, hsp, hbool, hu, hvx, hokx, evx, hi1, hb1, at1))
+  (K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1),
+   with.need2_5(e5, f5, m5, a, False{}, e, True{}, r2, aw, ew, pc, kc, nv,
+     Step5E(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), e5, Fr5.with_ws(f5, Nt.Wds.set(ws, b, ew)), r, m5),
+     hvs_top, htop_o, hsp, hbool, hu, hva, hve, hoka, K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1), eva, eve, hsi, hb, at,
+     +k12 => +m2 => +pc2 => +kc2 => +al => +ah => +el => +eh => +hk12 => +s3_12 => +hsi2 => raw => rew => +rma2 => +rme2 => +rba_top => +rbe_top => +naa => +nae => +hlva => _ => _ => hb2 => at2p =>
+       +ins0 : Cd.Instr = Cd.Instr{Ma.Op.store{}, ra, re, 0, Cd.Word32.k{U32.from_nat(i)}}
+       +hb2a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m2, pc2, kc2) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m2, pc2, kc2); hb2)
+       +hcomp = Ex.compat.leaves.l(ra, re, n, m2, Fr5.fp(e5, f5), el, eh, hlva, rme2)
+       step5.of_cells(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e)), 2n, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)),
+         n, top, ws, Nt.Wds.set(ws, b, ew), gs_r, gs_r, pg, vs, vs, cs, bank, r, c, k12, m, m2, U32.add(pc2, 4), InsKc(ra, re, pc2, kc2), acc, gs, xs, qs, most,
+         Li.le([Ex.Exp.budget(a), Ex.Exp.budget(e)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{2n}}}, Unit{}, {==}),
+         hk12, s3_12, Ce.mem.get.set.ne1(ws, b, ew, hne1), si5.gs8(e5, f5, m2, hsi2), hsi2,
+         block.tail(Ma.Op.store{}, ra, re, 0, Cd.Word32.k{U32.from_nat(i)}, Ex.Out.xs(r), n, m2, pc2, kc2, hb2a),
+         Ce.ins.store(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, aw, i, b, ew, InsE(ra, re, pc2, kc2), al, ah, el, eh,
+           Md.Steps(k12, c, most), m2, pc2, acc, gs, xs, qs, most, si5.gs8(e5, f5, m2, hsi2), hvs_top, hsp, htop,
+           hplus, hhas, hne1, state_inv.ws_fits31(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2),
+           raw, rew, si5.inv5(e5, f5, m2, hsi2), at2p,
+           +m3 => +ws3 => +lw => decode.two.low(e5, f5, Ma.Op.store{}, ra, re, U32.from_nat(i), Ex.Out.xs(r), m2, m3, ws3, pc2, kc2, al, ah, el, eh, lw, hsp, hsi2, naa, nae, hcomp, rba_top, rbe_top, rma2, rme2, hb2a)))))
 
 def need.ok.two.uses(+x: Nt.Exp, +ok1: Bool, +t: Nat, +y: Nt.Exp, +ok2: Bool, +u: Nat,
   +op: Ma.Op, +e: U32, +d: Cd.Word32, +ud: Nat, +r: Cd.Out, +n: Re.Nums, +nv: Nat,
@@ -8521,20 +8028,15 @@ def need.ok.two.uses(+x: Nt.Exp, +ok1: Bool, +t: Nat, +y: Nt.Exp, +ok2: Bool, +u
   +ry = Cd.Exp.ref(y, ok2, u)
   +ins0 : Cd.Instr = Cd.Instr{op, rx, ry, e, d}
   +r2 = Cd.Out.uses(Cd.Out.ins(r, ins0), ud)
-  +r1 = Cd.Exp.need(y, ok2, u, r2)
-  scrub.need.ok(K.P2(Ex.ExpOk(ScrubExp(y), n), InstrWordsOk(Ex.Out.xs(r), n)), True{}, x, ok1, t, r1, n, nv, hb, hvx, hi,
+  scrub.need.ok(K.P2(Ex.ExpOk(ScrubExp(y), n), InstrWordsOk(Ex.Out.xs(r), n)), True{}, x, ok1, t, Cd.Exp.need(y, ok2, u, r2), n, nv, hb, hvx, hi,
     hi1 =>
-      +sy = scrub.need.ok(K.P2(RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n)), True{}, y, ok2, u, r2, n, nv, hb, hvy, hi1,
-        hi2 =>
-          +p = instr_words_ok.ins(r, ins0, n, instr_words_ok.uses(Cd.Out.ins(r, ins0), ud, n, hi2))
-          +hio = K.p2.fst(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p)
-          +hr = K.p2.snd(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p)
-          +hxr = K.p2.fst(RefWordsOk(rx, n), K.P2(RefWordsOk(ry, n), Word32Ok(d, n)), hio)
-          +hyr = K.p2.fst(RefWordsOk(ry, n), Word32Ok(d, n), K.p2.snd(RefWordsOk(rx, n), K.P2(RefWordsOk(ry, n), Word32Ok(d, n)), hio))
-          (hyr, (hxr, hr)))
-      +hoky = K.p2.fst(Ex.ExpOk(ScrubExp(y), n), K.P2(RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n)), sy)
-      +rest = K.p2.snd(Ex.ExpOk(ScrubExp(y), n), K.P2(RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n)), sy)
-      (K.p2.fst(RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n), rest), (hoky, K.p2.snd(RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n), rest))))
+      swap_x_y(Ex.ExpOk(ScrubExp(y), n), RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n),
+        scrub.need.ok(K.P2(RefWordsOk(rx, n), InstrWordsOk(Ex.Out.xs(r), n)), True{}, y, ok2, u, r2, n, nv, hb, hvy, hi1,
+          hi2 =>
+            +p = instr_words_ok.ins(r, ins0, n, instr_words_ok.uses(Cd.Out.ins(r, ins0), ud, n, hi2))
+            +hio = K.p2.fst(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p)
+            (K.p2.fst(RefWordsOk(ry, n), Word32Ok(d, n), K.p2.snd(RefWordsOk(rx, n), K.P2(RefWordsOk(ry, n), Word32Ok(d, n)), hio)),
+             (K.p2.fst(RefWordsOk(rx, n), K.P2(RefWordsOk(ry, n), Word32Ok(d, n)), hio), K.p2.snd(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p))))))
 
 def need.ok.one.y(+y: Nt.Exp, +ok: Bool, +t: Nat, +op: Ma.Op, +rx: Cd.Ref, +e: U32, +d: Cd.Word32, +r: Cd.Out, +n: Re.Nums, +nv: Nat,
   +hb: Ln.Bools(Ex.Nums.ls(n)), +hv: {Nt.Exp.is_valid(y, nv) == True{} : Bool},
@@ -8546,8 +8048,24 @@ def need.ok.one.y(+y: Nt.Exp, +ok: Bool, +t: Nat, +op: Ma.Op, +rx: Cd.Ref, +e: U
     hi1 =>
       +p = instr_words_ok.ins(r, ins0, n, hi1)
       +hio = K.p2.fst(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p)
-      +hr = K.p2.snd(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p)
-      (K.p2.fst(RefWordsOk(ry, n), Word32Ok(d, n), K.p2.snd(RefWordsOk(rx, n), K.P2(RefWordsOk(ry, n), Word32Ok(d, n)), hio)), hr))
+      (K.p2.fst(RefWordsOk(ry, n), Word32Ok(d, n), K.p2.snd(RefWordsOk(rx, n), K.P2(RefWordsOk(ry, n), Word32Ok(d, n)), hio)),
+       K.p2.snd(InstrOk(ins0, n), InstrWordsOk(Ex.Out.xs(r), n), p)))
+
+def with.put_add5(+ev: Env5, +fr: Fr5, +mc: Mc5, +t: Nat, +pc2: U32, +al: U32, +ah: U32, -R: Type,
+  +hsi2: SI5(ev, fr, Mc5.m(mc)),
+  padd: Sigma<&2, &2, Nat, k3 => Sigma<&2, &2, Mm.Buffers, m3 =>
+    K.P2(L.Le(k3, 2n), K.P2(Bl.Same3(Mc5.m(mc), m3), K.P2(Ce.SameMem(Mc5.m(mc), m3),
+      K.P2({Mm.Buffers.at(m3, 1) == Mm.Buffers.at(Mc5.m(mc), 1) : Maybe<&2, Mm.Buffer>},
+        K.P2(Ce.Inv5(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m3),
+          K.P2(W.Holds(m3, 0, St.At(Nat.add(t, Fr5.fp(ev, fr))), al, ah),
+            At5(ev, fr, Mc5.step(ev, mc, k3, m3), U32.add(pc2, 4))))))))>>,
+  k: @+k3: Nat -> @+m3: Mm.Buffers -> L.Le(k3, 2n) -> Bl.Same3(Mc5.m(mc), m3) ->
+    SI5(ev, fr, m3) -> W.Holds(m3, 0, St.At(Nat.add(t, Fr5.fp(ev, fr))), al, ah) ->
+    At5(ev, fr, Mc5.step(ev, mc, k3, m3), U32.add(pc2, 4)) -> R) -> R:
+  (+k3, (+m3, (hk3, (s3_3, (sm3, (_, (hi5_3, (hhold3, at3)))))))) = padd
+  +hsi3 = state_inv.of_cells(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.gs_r(fr), Fr5.pg(fr),
+    U32.to_nat(Env5.most(ev)), Fr5.vs(fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), Mc5.m(mc), m3, Env5.most(ev), {==}, si5.gs8(ev, fr, Mc5.m(mc), hsi2), sm3, hi5_3, hsi2)
+  k(k3)(m3)(hk3)(s3_3)(hsi3)(hhold3)(at3)
 
 # LAW: Execute Nt.Ins.put (add + put byte) preserving StateInv in <= budget(a) + budget(x) + budget(e) + 4 steps
 def step.put(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -8581,100 +8099,80 @@ def step.put(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
   K.P2(InstrWordsOk(Ex.Out.xs(r), n),
     Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
   +t = List.length(&2, Nt.Wd, vs)
   +u = Cd.Exp.next(a, True{}, t)
   +ok2 = Cd.Exp.ok2(a, True{}, t)
   +ra = Cd.Exp.ref(a, True{}, t)
   +rx = Cd.Exp.ref(x, ok2, u)
-  +r4 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, r)
+  +re = Cd.Exp.ref(e, True{}, 1n+t)
+  +r4 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, re, 0n, r)
   +n2 = Cd.Exp.need(e, True{}, 1n+t, r4)
   +g1 = Cd.Give(Ma.Op.add{}, ra, rx, t, n2)
-  +r1 = Cd.Exp.need(x, ok2, u, g1)
   +sc1 = need.ok.two.uses(a, True{}, t, x, ok2, u, Ma.Op.add{}, 0, Cd.Word32.k{U32.from_nat(t)}, t, n2, n, nv, hbool, hva, hvx, hiw)
   +hoka = K.p2.fst(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(x), n), InstrWordsOk(Ex.Out.xs(n2), n)), sc1)
   +sc1_r = K.p2.snd(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(x), n), InstrWordsOk(Ex.Out.xs(n2), n)), sc1)
   +hokx = K.p2.fst(Ex.ExpOk(ScrubExp(x), n), InstrWordsOk(Ex.Out.xs(n2), n), sc1_r)
-  +hiw_n2 = K.p2.snd(Ex.ExpOk(ScrubExp(x), n), InstrWordsOk(Ex.Out.xs(n2), n), sc1_r)
-  +sc2 = need.ok.one.y(e, True{}, 1n+t, Ma.Op.put{}, Cd.Ref.local{t}, 0, Cd.Word32.k{0}, r, n, nv, hbool, hve, hiw_n2)
+  +sc2 = need.ok.one.y(e, True{}, 1n+t, Ma.Op.put{}, Cd.Ref.local{t}, 0, Cd.Word32.k{0}, r, n, nv, hbool, hve, K.p2.snd(Ex.ExpOk(ScrubExp(x), n), InstrWordsOk(Ex.Out.xs(n2), n), sc1_r))
   +hoke = K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc2)
-  +hiw_r = K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc2)
-  (hiw_r,
-   step.put.step1(n, top, ws, gs_r, pg, vs, cs, bank, a, x, e, a0, off, b, j, byte, w_new, r, c, m, pc, acc, gs, xs, qs, most, nv,
-     htop, hsp, hbool, hu, hvx, hve, hokx, hoke, evx, eve, epl, hhas, hne1, hput, hsi,
-     exp.need.of_code(a, True{}, t, r1, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, Nt.Wd.adr{a0}, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hva, hoka, eva,
-       state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at)))
-
-# 5b.4 step.flat_get
-def step.flat_get.fin(+b1: Nat, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +kc2: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most),
-  hbr1: Bl.Block(Ex.Out.xs(r), n, m1, U32.add(pc1, 4), kc2),
-  fg: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
-    K.P2(L.Le(k2, 2n), K.P2(Bl.Same3(m1, m2), K.P2(Ce.SameFlat(m1, m2), K.P2(Ce.Inv5(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, Nt.Wds.snoc(vs, w), cs, bank, m2),
-      K.P2(Ce.FlatZero(m2, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
-        Aw.At(Md.Steps(k2, Md.Steps(k1, c, most), most), m2, U32.add(pc1, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs))))))>>) ->
-  Step5(Nat.add(b1, 2n), n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k2, (+m2, (+hk2, (+s3_2, (sf2, (hi5_2, (fz2, at2))))))) = fg
-  +sp = List.length(&2, Fr.Saved, cs)
-  +two = U32.from_nat(Nat.double(top))
-  (Nat.add(k1, k2), (m2, (U32.add(pc1, 4), (kc2,
-    (Ct.le.add(k1, b1, k2, 2n, hk1, hk2),
-     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1),
-      (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 4), kc2, s3_2, hbr1),
-       (state_inv.of_flat(n, top, two, ws, ws, gs_r, pg, U32.to_nat(most), vs, Nt.Wds.snoc(vs, w), cs, bank, m1, m2, most, sf2, hi5_2, fz2, hsi1),
-        %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) :
-          Aw.At(_, m2, U32.add(pc1, 4), U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs);
-        at2))))))))
-
-def step.flat_get.of(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +e: Nt.Exp, +a: Nat, +w: Nt.Wd, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hhas: {Nt.Mem.has(a, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))) == True{} : Bool},
-  +ew: {Maybe.default(&2, Nt.Wd, Nt.Wds.get(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a), Nt.Flat.word()) == w : Nt.Wd},
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  ne: Ex.NeedRes(e, True{}, List.length(&2, Nt.Wd, vs), Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, List.length(&2, Nt.Wd, vs)), Cd.Ref.any{}, List.length(&2, Nt.Wd, vs), r),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, Nt.Wd.adr{a}, Ex.Exp.budget(e), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k1, (+m1, (+kc1, (+al, (+ah, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (raw, (+rma1, (+rba, (+naa, (_, (_, (+hut, (+htr1, (+hb1, at1)))))))))))))))))))) = ne
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +re = Cd.Exp.ref(e, True{}, t)
-  +g0 = Cd.Give(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r)
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, True{}, t, g0)), Cd.Out.count(g0))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.flat_get{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(t)}}
-  +e_g0 = Equal.trans(List<&2, Cd.Instr>, Ex.Out.xs(g0), Ex.Out.xs(Cd.Put(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r)), Con{ins0, Ex.Out.xs(r)},
-    Ex.out.xs.uses(Cd.Put(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r), t), Ex.out.xs.ins(r, ins0))
-  +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m1, pc1, kc1) = (%e_g0 : Bl.Block(_, n, m1, pc1, kc1); hb1)
-  +hbr1 = block.tail(Ma.Op.flat_get{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(t)}, Ex.Out.xs(r), n, m1, pc1, kc1, hb1a)
-  +kc2 = U32.add(kc1, Bl.Mode.consts(Cd.Ref.mode(re, U32.sub(kc1, pc1)), Cd.Ref.mode(Cd.Ref.any{}, U32.add(U32.sub(kc1, pc1), Cd.Mode.size(Cd.Ref.mode(re, U32.sub(kc1, pc1)))))))
-  +hvs_top = K.le.trans(1n+t, Ex.Out.top(g0), top, K.p2.fst(Li.Le(1n+t, Ex.Out.top(g0)), Li.Le(Ex.Out.top(r), Ex.Out.top(g0)), out.top.give.ge(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r)), htr1)
-  +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m, m1, most, sm1, hi1, hsi)
-  +hr1 = Ct.inv.room(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m1, hi1)
-  +rba_top = ref_bound.mono(re, Cd.Exp.next(e, True{}, t), top, hut, rba)
-  +hcomp = Ex.compat.any.r(re, n, m1, fp, al, ah, rma1)
-  +eal = wd.adr.lo(n, a, al, ah, raw)
-  step.flat_get.fin(Ex.Exp.budget(e), n, top, ws, gs_r, pg, vs, w, cs, bank, r, c, k1, m, m1, pc1, kc2, acc, gs, xs, qs, most, hk1, s3_1, hsi1, hbr1,
-    Ce.ins.flat_get(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, a, w, InsE(re, Cd.Ref.any{}, pc1, kc1), ah, InsW0(Ma.Op.flat_get{}, re, pc1, kc1), InsW1(re, pc1, kc1),
-      Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), hvs_top, hsp, hhas, ew,
-      state_inv.fz(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1),
-      state_inv.inv5(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), at1,
-      +m2 => +ws2 => +lw =>
-        (%eal : S.Ins(m2, pc1, U32.from_nat(fp), 43, InsE(re, Cd.Ref.any{}, pc1, kc1), U32.from_nat(t), _, ah, InsW0(Ma.Op.flat_get{}, re, pc1, kc1), InsW1(re, pc1, kc1));
-         %Ex.number.k(n, U32.from_nat(t)) : S.Ins(m2, pc1, U32.from_nat(fp), 43, InsE(re, Cd.Ref.any{}, pc1, kc1), _, al, ah, InsW0(Ma.Op.flat_get{}, re, pc1, kc1), InsW1(re, pc1, kc1));
-         decode.ins.one(Ma.Op.flat_get{}, re, Cd.Word32.k{U32.from_nat(t)}, Ex.Out.xs(r), n, m2, pc1, kc1, fp, al, ah, naa, hcomp,
-           Ex.ref.match.low(re, n, ws2, m1, m2, sp, top, bank, al, ah, lw, hr1, hsp, rba_top, rma1),
-           Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m1, m2, pc1, kc1, Bl.same3.low(ws2, m1, m2, lw), hb1a)))))
+  +bt = Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n)))
+  +fr_out = Fr5.with_ws(f5, Nt.Wds.set(ws, b, w_new))
+  (K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc2),
+   with.need2_5(e5, f5, m5, a, True{}, x, ok2, g1, Nt.Wd.adr{a0}, Nt.Wd.num{off}, pc, kc, nv, Step5E(bt, e5, fr_out, r, m5),
+     hvs_top, htop_o, hsp, hbool, hu, hva, hvx, hoka, hokx, eva, evx, hsi, hb, at,
+     +k12 => +m2 => +pc2 => +kc2 => +al => +ah => +xl => +xh => +hk12 => +s3_12 => +hsi2 => raw => rwx => +rma2 => +rmx2 => +rba_top => +rbx_top => +naa => +nax => _ => +hlvx => +htr_g1 => hb2 => at2p =>
+       +ins_add : Cd.Instr = Cd.Instr{Ma.Op.add{}, ra, rx, 0, Cd.Word32.k{U32.from_nat(t)}}
+       +e_g1 = Equal.trans(List<&2, Cd.Instr>, Ex.Out.xs(g1), Ex.Out.xs(Cd.Put(Ma.Op.add{}, ra, rx, t, n2)), Con{ins_add, Ex.Out.xs(n2)},
+         Ex.out.xs.uses(Cd.Put(Ma.Op.add{}, ra, rx, t, n2), t), Ex.out.xs.ins(n2, ins_add))
+       +hb2a : Bl.Block(Con{ins_add, Ex.Out.xs(n2)}, n, m2, pc2, kc2) = (%e_g1 : Bl.Block(_, n, m2, pc2, kc2); hb2)
+       +hb_n2 = block.tail(Ma.Op.add{}, ra, rx, 0, Cd.Word32.k{U32.from_nat(t)}, Ex.Out.xs(n2), n, m2, pc2, kc2, hb2a)
+       +kc3 = InsKc(ra, rx, pc2, kc2)
+       +gg1 = out.top.give.ge(Ma.Op.add{}, ra, rx, t, n2)
+       +hvs1 = K.le.trans(1n+t, Ex.Out.top(g1), top, K.p2.fst(Li.Le(1n+t, Ex.Out.top(g1)), Li.Le(Ex.Out.top(n2), Ex.Out.top(g1)), gg1), htr_g1)
+       +htop_n2 = K.le.trans(Ex.Out.top(n2), Ex.Out.top(g1), top, K.p2.snd(Li.Le(1n+t, Ex.Out.top(g1)), Li.Le(Ex.Out.top(n2), Ex.Out.top(g1)), gg1), htr_g1)
+       +hcomp_add = Ex.compat.ok2(ok2, ra, rx, n, m2, Fr5.fp(e5, f5), al, ah, xl, xh, {==}, hlvx, rma2, rmx2)
+       +eal = wd.adr.lo(n, a0, al, ah, raw)
+       +exl = wd.num.lo(n, off, xl, xh, rwx)
+       with.put_add5(e5, f5, Mc5.step(e5, m5, k12, m2), t, pc2, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, Step5E(bt, e5, fr_out, r, m5), hsi2,
+         Ce.put.add(n, top, Env5.two(e5), Fr5.st(e5, f5), vs, cs, bank, t, InsE(ra, rx, pc2, kc2), Cd.Low8(a0), ah, U32.from_nat(off), xh,
+           Md.Steps(k12, c, most), m2, pc2, acc, gs, xs, qs, most, si5.gs8(e5, f5, m2, hsi2), K.le.refl(t), hvs1, hsp, si5.inv5(e5, f5, m2, hsi2), at2p,
+           +m3 => +ws3 => +lw =>
+             (%eal : S.Ins(m3, pc2, U32.from_nat(Fr5.fp(e5, f5)), 7, InsE(ra, rx, pc2, kc2), U32.from_nat(t), _, ah, U32.from_nat(off), xh);
+              %exl : S.Ins(m3, pc2, U32.from_nat(Fr5.fp(e5, f5)), 7, InsE(ra, rx, pc2, kc2), U32.from_nat(t), al, ah, _, xh);
+              decode.two.low(e5, f5, Ma.Op.add{}, ra, rx, U32.from_nat(t), Ex.Out.xs(n2), m2, m3, ws3, pc2, kc2, al, ah, xl, xh, lw, hsp, hsi2, naa, nax, hcomp_add, rba_top, rbx_top, rma2, rmx2, hb2a))),
+         +k3 => +m3 => +hk3 => +s3_3 => +hsi3 => +hhold3 => at3 =>
+           +k123 = Nat.add(k12, k3)
+           +s3_123 = s3.tr(m, m2, m3, s3_12, s3_3)
+           +at3p = at5.steps_add(e5, f5, m5, k12, k3, m3, U32.add(pc2, 4), at3)
+           with.need5(e5, f5, Mc5.step(e5, m5, k123, m3), e, True{}, 1n+t, r4, Nt.Wd.word{8n, byte}, U32.add(pc2, 4), kc3, nv, Step5E(bt, e5, fr_out, r, m5),
+             Li.le([t], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), hvs1, htop_n2, hsp, hbool, hu, hve, hoke, eve, hsi3,
+             Bl.block.same3(Ex.Out.xs(n2), n, m2, m3, U32.add(pc2, 4), kc3, s3_3, hb_n2), at3p,
+             +k4 => +m4 => +kc4 => +el => +eh => +hk4 => +s3_4 => _ => _ => +kb4 => +hsi4 => rew => +rme4 => +rbe => +nae => _ => _ => +hut_e => _ => hb4 => at4 =>
+               +pc4 = Ex.JumpTarget(U32.add(pc2, 4), Cd.Out.count(n2), Cd.Out.count(r4))
+               +ins_put : Cd.Instr = Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Cd.Word32.k{0}}
+               +hb4a : Bl.Block(Con{ins_put, Ex.Out.xs(r)}, n, m4, pc4, kc4) = (%Ex.out.xs.ins(r, ins_put) : Bl.Block(_, n, m4, pc4, kc4); hb4)
+               +hhold4 = Ex.holds.same_slot(m3, m4, 0, Nat.add(t, Fr5.fp(e5, f5)), U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, Ex.keep.below.at(1n+t, t, m3, m4, Fr5.fp(e5, f5), K.le.refl(1n+t), kb4), hhold3)
+               +eel = wd.byte.lo(n, byte, el, eh, rew)
+               +hcomp_put = Ex.compat.leaves.l(Cd.Ref.local{t}, re, n, m4, Fr5.fp(e5, f5), el, eh, {==}, rme4)
+               +k1234 = Nat.add(k123, k4)
+               step5.of_cells(Nat.add(Nat.add(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), 2n), Ex.Exp.budget(e)), 2n, bt,
+                 n, top, ws, Nt.Wds.set(ws, b, w_new), gs_r, gs_r, pg, vs, vs, cs, bank, r, c, k1234, m, m4, U32.add(pc4, 4), InsKc(Cd.Ref.local{t}, re, pc4, kc4), acc, gs, xs, qs, most,
+                 Li.le([Ex.Exp.budget(a), Ex.Exp.budget(x), Ex.Exp.budget(e)], [],
+                   Li.E.a{Li.E.a{Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.v{2n}}, Li.E.k{2n}},
+                   Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{4n}}}}, Unit{}, {==}),
+                 Ct.le.add(k123, Nat.add(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), 2n), k4, Ex.Exp.budget(e),
+                   Ct.le.add(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), k3, 2n, hk12, hk3), hk4),
+                 s3.tr(m, m3, m4, s3_123, s3_4), Ce.mem.get.set.ne1(ws, b, w_new, hne1), si5.gs8(e5, f5, m4, hsi4), hsi4,
+                 block.tail(Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Cd.Word32.k{0}, Ex.Out.xs(r), n, m4, pc4, kc4, hb4a),
+                 Ce.ins.put.byte(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, a0, off, b, j, byte, w_new, InsE(Cd.Ref.local{t}, re, pc4, kc4), ah, eh,
+                   Md.Steps(k1234, c, most), m4, pc4, acc, gs, xs, qs, most, si5.gs8(e5, f5, m4, hsi4), hvs_top, hsp, htop,
+                   epl, hhas, hne1, state_inv.ws_fits31(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m4, most, hsi4),
+                   hput, si5.inv5(e5, f5, m4, hsi4), at5.steps_add(e5, f5, m5, k123, k4, m4, pc4, at4),
+                   +m5 => +ws5 => +lw =>
+                     (%eel : S.Ins(m5, pc4, U32.from_nat(Fr5.fp(e5, f5)), 56, InsE(Cd.Ref.local{t}, re, pc4, kc4), 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, _, eh);
+                      decode.two.low(e5, f5, Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Ex.Out.xs(r), m4, m5, ws5, pc4, kc4, U32.add(Cd.Low8(a0), U32.from_nat(off)), ah, el, eh, lw, hsp, hsi4, Unit{}, nae, hcomp_put, hvs1, ref_bound.mono(re, Cd.Exp.next(e, True{}, 1n+t), top, hut_e, rbe), hhold4, rme4, hb4a))))))))
 
 # LAW: Execute Nt.Ins.flat_get preserving StateInv in <= Ex.Exp.budget(e) + 2 steps
 def step.flat_get(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -8695,148 +8193,35 @@ def step.flat_get(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, 
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
   K.P2(InstrWordsOk(Ex.Out.xs(r), n),
     Step5(Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, gs_r, pg, Nt.Wds.snoc(vs, w), cs, bank, r, c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
   +t = List.length(&2, Nt.Wd, vs)
-  +g0 = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, r)
+  +re = Cd.Exp.ref(e, True{}, t)
+  +g0 = Cd.Give(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r)
   +sc = need.ok.one.uses(e, True{}, t, Ma.Op.flat_get{}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(t)}, t, r, n, nv, hbool, hv, hiw)
-  +hoke = K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc)
-  +hiw_r = K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc)
-  (hiw_r,
-   step.flat_get.of(n, top, ws, gs_r, pg, vs, cs, bank, e, a, w, r, c, m, pc, acc, gs, xs, qs, most, hsp, hhas, ew, hsi,
-     exp.need.of_code(e, True{}, t, g0, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, Nt.Wd.adr{a}, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hv, hoke, ev,
-       state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at)))
-
-# 5b.5 step.flat_set
-def step.flat_set.fin(+b1: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc2: U32, +kc3: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_12: Bl.Same3(m, m2),
-  +hsi2: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most),
-  hbr2: Bl.Block(Ex.Out.xs(r), n, m2, U32.add(pc2, 4), kc3),
-  fs: Sigma<&2, &2, Nat, k3 => Sigma<&2, &2, Mm.Buffers, m3 =>
-    K.P2(L.Le(k3, 2n), K.P2(Bl.Same3(m2, m3), K.P2(Ce.SameFlat(m2, m3),
-      K.P2(Ce.Inv5(n, top, U32.from_nat(Nat.double(top)), Nt.State{Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}), gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m3),
-        K.P2(Ce.FlatZero(m3, List.length(&2, Nt.Wd, Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a, w))),
-          Aw.At(Md.Steps(k3, Md.Steps(k1, c, most), most), m3, U32.add(pc2, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs))))))>>) ->
-  Step5(bt, n, top, Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a, w), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}), gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k3, (+m3, (+hk3, (+s3_3, (sf3, (hi5_3, (fz3, at3))))))) = fs
-  +sp = List.length(&2, Fr.Saved, cs)
-  +two = U32.from_nat(Nat.double(top))
-  +fws2 = Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a, w)
-  +ws2 = Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{fws2, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))})
-  +fz3p : Ce.FlatZero(m3, List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))) =
-    (%Equal.sym(Nt.Wd, Nt.Mem.get(ws2, Nt.Flat.at()), Nt.Wd.flat{fws2, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))},
-       mem.get.set.at1(ws, Nt.Wd.flat{fws2, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))})) : Ce.FlatZero(m3, List.length(&2, Nt.Wd, Nt.Flat.ws(_))); fz3)
-  (Nat.add(k1, k3), (m3, (U32.add(pc2, 4), (kc3,
-    (K.le.trans(Nat.add(k1, k3), Nat.add(b1, 2n), bt, Ct.le.add(k1, b1, k3, 2n, hk1, hk3), hle),
-     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m3, 3), Mm.Buffers.at(m2, 3), Mm.Buffers.at(m, 3), s3_3, s3_12),
-      (Bl.block.same3(Ex.Out.xs(r), n, m2, m3, U32.add(pc2, 4), kc3, s3_3, hbr2),
-       (state_inv.of_flat(n, top, two, ws, ws2, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m2, m3, most, sf3, hi5_3, fz3p, hsi2),
-        %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, k3), c, most), Md.Steps(k3, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k3, c, most)) :
-          Aw.At(_, m3, U32.add(pc2, 4), U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs);
-        at3))))))))
-
-def step.flat_set.step2(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +e: Nt.Exp, +a0: Nat, +ew: Nt.Wd, +al: U32, +ah: U32,
-  +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(a)), +s3_1: Bl.Same3(m, m1),
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hhas: {Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))) == True{} : Bool},
-  +hut_a: Li.Le(Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs)), top),
-  +eal: {al == Cd.Low8(a0) : U32},
-  +rma1: Ex.RefMatch(Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), n, m1, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), al, ah),
-  +rba: Ex.RefBound(Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs))),
-  +naa: Ex.NotAny(Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs))),
-  +hsi1: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most),
-  ne: Ex.NeedRes(e, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs)),
-    Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(e, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs))), 0n, r),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, ew, Ex.Exp.budget(e), Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), n, top,
-    Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0, ew), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}),
-    gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k2, (+m2, (+kc2, (+el, (+eh, (+hk2, (+s3_2, (+sm2, (+sr2, (+kb2, (+hi2, (rew, (+rme2, (+rbe, (+nae, (+hlve, (_, (+hut_e, (_, (+hb2, at2)))))))))))))))))))) = ne
-  +sp = List.length(&2, Fr.Saved, cs)
-  +fp = Fr.Fp(sp, top, bank)
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(a, True{}, t)
-  +ok2 = Cd.Exp.ok2(a, True{}, t)
-  +ra = Cd.Exp.ref(a, True{}, t)
-  +re = Cd.Exp.ref(e, ok2, u)
-  +r2 = Cd.Put(Ma.Op.flat_set{}, ra, re, 0n, r)
-  +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(Cd.Exp.need(e, ok2, u, r2)), Cd.Out.count(r2))
-  +ins0 : Cd.Instr = Cd.Instr{Ma.Op.flat_set{}, ra, re, 0, Cd.Word32.k{0}}
-  +hb2a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m2, pc2, kc2) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m2, pc2, kc2); hb2)
-  +hbr2 = block.tail(Ma.Op.flat_set{}, ra, re, 0, Cd.Word32.k{0}, Ex.Out.xs(r), n, m2, pc2, kc2, hb2a)
-  +kc3 = U32.add(kc2, Bl.Mode.consts(Cd.Ref.mode(ra, U32.sub(kc2, pc2)), Cd.Ref.mode(re, U32.add(U32.sub(kc2, pc2), Cd.Mode.size(Cd.Ref.mode(ra, U32.sub(kc2, pc2)))))))
-  +hsi2 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m1, m2, most, sm2, hi2, hsi1)
-  +hr2 = Ct.inv.room(n, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, m2, hi2)
-  +rma2 = Ex.ref.match.keep_below(ra, n, m1, m2, fp, u, al, ah, Ex.same_mem.s1(sp, top, bank, m1, m2, sm2), sr2, kb2, rba, rma1)
-  +rba_top = ref_bound.mono(ra, u, top, hut_a, rba)
-  +rbe_top = ref_bound.mono(re, Cd.Exp.next(e, ok2, u), top, hut_e, rbe)
-  +hcomp = Ex.compat.ok2(ok2, ra, re, n, m2, fp, al, ah, el, eh, {==}, hlve, rma2, rme2)
-  +k12 = Nat.add(k1, k2)
-  +s3_12 = Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m2, 3), Mm.Buffers.at(m1, 3), Mm.Buffers.at(m, 3), s3_2, s3_1)
-  +at2p : Aw.At(Md.Steps(k12, c, most), m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs) =
-    (%Equal.sym(Md.Cfg, Md.Steps(k12, c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) : Aw.At(_, m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs); at2)
-  step.flat_set.fin(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e)), Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)),
-    n, top, ws, gs_r, pg, vs, a0, ew, cs, bank, r, c, k12, m, m2, pc2, kc3, acc, gs, xs, qs, most,
-    Li.le([Ex.Exp.budget(a), Ex.Exp.budget(e)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{2n}}}, Unit{}, {==}),
-    Ct.le.add(k1, Ex.Exp.budget(a), k2, Ex.Exp.budget(e), hk1, hk2), s3_12, hsi2, hbr2,
-    Ce.ins.flat_set(n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, a0, ew, InsE(ra, re, pc2, kc2), ah, el, eh,
-      Md.Steps(k12, c, most), m2, pc2, acc, gs, xs, qs, most,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), hvs_top, hsp, htop,
-      state_inv.pg1(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), hhas,
-      state_inv.fws_fits31(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), rew,
-      state_inv.fz(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2),
-      state_inv.inv5(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), at2p,
-      +m3 => +ws3 => +lw =>
-        (%eal : S.Ins(m3, pc2, U32.from_nat(fp), 57, InsE(ra, re, pc2, kc2), 0, _, ah, el, eh);
-         %Ex.number.k(n, 0) : S.Ins(m3, pc2, U32.from_nat(fp), 57, InsE(ra, re, pc2, kc2), _, al, ah, el, eh);
-         decode.ins.two(Ma.Op.flat_set{}, ra, re, Cd.Word32.k{0}, Ex.Out.xs(r), n, m3, pc2, kc2, fp, al, ah, el, eh, naa, nae, hcomp,
-           Ex.ref.match.low(ra, n, ws3, m2, m3, sp, top, bank, al, ah, lw, hr2, hsp, rba_top, rma2),
-           Ex.ref.match.low(re, n, ws3, m2, m3, sp, top, bank, el, eh, lw, hr2, hsp, rbe_top, rme2),
-           Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m2, m3, pc2, kc2, Bl.same3.low(ws3, m2, m3, lw), hb2a)))))
-
-def step.flat_set.step1(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
-  +a: Nt.Exp, +e: Nt.Exp, +a0: Nat, +ew: Nt.Wd, +r: Cd.Out,
-  +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
-  +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +htop: Li.Le(1n, top), +hvs_top: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hve: {Nt.Exp.is_valid(e, nv) == True{} : Bool}, +hoke: Ex.ExpOk(ScrubExp(e), n),
-  +eve: {Nt.Exp.run(e, vs, ws, gs_r, pg) == Some{ew} : Maybe<&2, Nt.Wd>},
-  +hhas: {Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))) == True{} : Bool},
-  +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
-  na: Ex.NeedRes(a, True{}, List.length(&2, Nt.Wd, vs),
-    Cd.Exp.need(e, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs)),
-      Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.ref(e, Cd.Exp.ok2(a, True{}, List.length(&2, Nt.Wd, vs)), Cd.Exp.next(a, True{}, List.length(&2, Nt.Wd, vs))), 0n, r)),
-    n, top, U32.from_nat(Nat.double(top)), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, Nt.Wd.adr{a0}, Ex.Exp.budget(a), c, m, pc, acc, gs, xs, qs, most)) ->
-  Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), n, top,
-    Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0, ew), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}),
-    gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most):
-  (+k1, (+m1, (+kc1, (+al, (+ah, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (raw, (rma1, (+rba, (+naa, (_, (+htu, (+hut_a, (+htr1, (+hb1, at1)))))))))))))))))))) = na
-  +two = U32.from_nat(Nat.double(top))
-  +t = List.length(&2, Nt.Wd, vs)
-  +u = Cd.Exp.next(a, True{}, t)
-  +ok2 = Cd.Exp.ok2(a, True{}, t)
-  +r2 = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok2, u), 0n, r)
-  +r1 = Cd.Exp.need(e, ok2, u, r2)
-  +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(a, True{}, t, r1)), Cd.Out.count(r1))
-  +hsi1 = state_inv.of_exp(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, vs, cs, bank, m, m1, most, sm1, hi1, hsi)
-  step.flat_set.step2(n, top, ws, gs_r, pg, vs, cs, bank, a, e, a0, ew, al, ah, r, c, k1, m, m1, pc1, acc, gs, xs, qs, most,
-    hk1, s3_1, htop, hvs_top, hsp, hhas, hut_a, wd.adr.lo(n, a0, al, ah, raw), rma1, rba, naa, hsi1,
-    exp.need.of_code(e, ok2, u, r2, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, ew,
-      Md.Steps(k1, c, most), m1, pc1, kc1, acc, gs, xs, qs, most, nv,
-      state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), htu, hut_a, htr1, hsp, hbool, hu, hve, hoke, eve, hi1, hb1, at1))
+  (K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc),
+   with.need5(e5, f5, m5, e, True{}, t, g0, Nt.Wd.adr{a}, pc, kc, nv,
+     Step5E(Nat.add(Ex.Exp.budget(e), 2n), e5, Fr5.snoc_vs(f5, w), r, m5),
+     K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hv, K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc), ev, hsi, hb, at,
+     +k1 => +m1 => +kc1 => +al => +ah => +hk1 => +s3_1 => _ => _ => _ => +hsi1 => raw => +rma1 => +rba => +naa => _ => _ => +hut => +htr1 => hb1 => at1 =>
+       +pc1 = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, True{}, t, g0)), Cd.Out.count(g0))
+       +ins0 : Cd.Instr = Cd.Instr{Ma.Op.flat_get{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(t)}}
+       +e_g0 = Equal.trans(List<&2, Cd.Instr>, Ex.Out.xs(g0), Ex.Out.xs(Cd.Put(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r)), Con{ins0, Ex.Out.xs(r)},
+         Ex.out.xs.uses(Cd.Put(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r), t), Ex.out.xs.ins(r, ins0))
+       +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m1, pc1, kc1) = (%e_g0 : Bl.Block(_, n, m1, pc1, kc1); hb1)
+       +hvs1 = K.le.trans(1n+t, Ex.Out.top(g0), top, K.p2.fst(Li.Le(1n+t, Ex.Out.top(g0)), Li.Le(Ex.Out.top(r), Ex.Out.top(g0)), out.top.give.ge(Ma.Op.flat_get{}, re, Cd.Ref.any{}, t, r)), htr1)
+       +eal = wd.adr.lo(n, a, al, ah, raw)
+       step5.of_flat(Ex.Exp.budget(e), Nat.add(Ex.Exp.budget(e), 2n), e5, f5, ws, Nt.Wds.snoc(vs, w),
+         List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at()))), r, m5, k1, m1, U32.add(pc1, 4), InsKc(re, Cd.Ref.any{}, pc1, kc1),
+         K.le.refl(Nat.add(Ex.Exp.budget(e), 2n)), hk1, s3_1, {==}, hsi1,
+         block.tail(Ma.Op.flat_get{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(t)}, Ex.Out.xs(r), n, m1, pc1, kc1, hb1a),
+         Ce.ins.flat_get(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, a, w, InsE(re, Cd.Ref.any{}, pc1, kc1), ah, InsW0(Ma.Op.flat_get{}, re, pc1, kc1), InsW1(re, pc1, kc1),
+           Md.Steps(k1, c, most), m1, pc1, acc, gs, xs, qs, most, si5.gs8(e5, f5, m1, hsi1), hvs1, hsp, hhas, ew,
+           state_inv.fz(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), si5.inv5(e5, f5, m1, hsi1), at1,
+           +m2 => +ws2 => +lw =>
+             (%eal : S.Ins(m2, pc1, U32.from_nat(Fr5.fp(e5, f5)), 43, InsE(re, Cd.Ref.any{}, pc1, kc1), U32.from_nat(t), _, ah, InsW0(Ma.Op.flat_get{}, re, pc1, kc1), InsW1(re, pc1, kc1));
+              decode.one.low(e5, f5, Ma.Op.flat_get{}, re, U32.from_nat(t), Ex.Out.xs(r), m1, m2, ws2, pc1, kc1, al, ah, lw, hsp, hsi1, naa, ref_bound.mono(re, Cd.Exp.next(e, True{}, t), top, hut, rba), rma1, hb1a))))))
 
 # LAW: Execute Nt.Ins.flat_set preserving StateInv in <= budget(a) + budget(e) + 2 steps
 def step.flat_set(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -8866,24 +8251,44 @@ def step.flat_set(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, 
     Step5(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), n, top,
       Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0, ew), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}),
       gs_r, pg, vs, cs, bank, r, c, m, acc, gs, xs, qs, most)):
-  +two = U32.from_nat(Nat.double(top))
+  +e5 : Env5 = Env5{n, top, xs, qs, most}
+  +f5 : Fr5 = Fr5{ws, gs_r, pg, vs, cs, bank}
+  +m5 : Mc5 = Mc5{c, m, acc, gs}
   +t = List.length(&2, Nt.Wd, vs)
   +u = Cd.Exp.next(a, True{}, t)
   +ok2 = Cd.Exp.ok2(a, True{}, t)
-  +r2 = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok2, u), 0n, r)
-  +r1 = Cd.Exp.need(e, ok2, u, r2)
+  +ra = Cd.Exp.ref(a, True{}, t)
+  +re = Cd.Exp.ref(e, ok2, u)
+  +r2 = Cd.Put(Ma.Op.flat_set{}, ra, re, 0n, r)
+  +fws2 = Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0, ew)
+  +fw_new = Nt.Wd.flat{fws2, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}
+  +ws2 = Nt.Wds.set(ws, Nt.Flat.at(), fw_new)
   +sc = need.ok.two(a, True{}, t, e, ok2, u, Ma.Op.flat_set{}, 0, Cd.Word32.k{0}, r, n, nv, hbool, hva, hve, hiw)
   +hoka = K.p2.fst(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n)), sc)
   +sc1 = K.p2.snd(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n)), sc)
-  +hoke = K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1)
-  +hiw_r = K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1)
-  (hiw_r,
-   step.flat_set.step1(n, top, ws, gs_r, pg, vs, cs, bank, a, e, a0, ew, r, c, m, pc, acc, gs, xs, qs, most, nv,
-     htop, hvs_top, hsp, hbool, hu, hve, hoke, eve, hhas, hsi,
-     exp.need.of_code(a, True{}, t, r1, n, top, two, ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, Nt.Wd.adr{a0}, c, m, pc, kc, acc, gs, xs, qs, most, nv,
-       state_inv.gs8(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi),
-       K.le.refl(t), hvs_top, htop_o, hsp, hbool, hu, hva, hoka, eva,
-       state_inv.inv(n, top, two, ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most, hsi), hb, at)))
+  (K.p2.snd(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1),
+   with.need2_5(e5, f5, m5, a, True{}, e, ok2, r2, Nt.Wd.adr{a0}, ew, pc, kc, nv,
+     Step5E(Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)), e5, Fr5.with_ws(f5, ws2), r, m5),
+     hvs_top, htop_o, hsp, hbool, hu, hva, hve, hoka, K.p2.fst(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n), sc1), eva, eve, hsi, hb, at,
+     +k12 => +m2 => +pc2 => +kc2 => +al => +ah => +el => +eh => +hk12 => +s3_12 => +hsi2 => raw => rew => +rma2 => +rme2 => +rba_top => +rbe_top => +naa => +nae => _ => +hlve => _ => hb2 => at2p =>
+       +ins0 : Cd.Instr = Cd.Instr{Ma.Op.flat_set{}, ra, re, 0, Cd.Word32.k{0}}
+       +hb2a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m2, pc2, kc2) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m2, pc2, kc2); hb2)
+       +hcomp = Ex.compat.ok2(ok2, ra, re, n, m2, Fr5.fp(e5, f5), al, ah, el, eh, {==}, hlve, rma2, rme2)
+       +eal = wd.adr.lo(n, a0, al, ah, raw)
+       +eflen : {List.length(&2, Nt.Wd, fws2) == List.length(&2, Nt.Wd, Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at()))) : Nat} =
+         Equal.cong(Nt.Wd, Nat, z => List.length(&2, Nt.Wd, Nt.Flat.ws(z)), fw_new, Nt.Mem.get(ws2, Nt.Flat.at()), Equal.sym(Nt.Wd, Nt.Mem.get(ws2, Nt.Flat.at()), fw_new, mem.get.set.at1(ws, fw_new)))
+       step5.of_flat(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e)), Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n)),
+         e5, f5, ws2, vs, List.length(&2, Nt.Wd, fws2), r, m5, k12, m2, U32.add(pc2, 4), InsKc(ra, re, pc2, kc2),
+         Li.le([Ex.Exp.budget(a), Ex.Exp.budget(e)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{2n}}}, Unit{}, {==}),
+         hk12, s3_12, eflen, hsi2, block.tail(Ma.Op.flat_set{}, ra, re, 0, Cd.Word32.k{0}, Ex.Out.xs(r), n, m2, pc2, kc2, hb2a),
+         Ce.ins.flat_set(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), Nil{}, vs, cs, bank, a0, ew, InsE(ra, re, pc2, kc2), ah, el, eh,
+           Md.Steps(k12, c, most), m2, pc2, acc, gs, xs, qs, most, si5.gs8(e5, f5, m2, hsi2), hvs_top, hsp, htop,
+           state_inv.pg1(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), hhas,
+           state_inv.fws_fits31(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), rew,
+           state_inv.fz(n, top, Env5.two(e5), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m2, most, hsi2), si5.inv5(e5, f5, m2, hsi2), at2p,
+           +m3 => +ws3 => +lw =>
+             (%eal : S.Ins(m3, pc2, U32.from_nat(Fr5.fp(e5, f5)), 57, InsE(ra, re, pc2, kc2), 0, _, ah, el, eh);
+              decode.two.low(e5, f5, Ma.Op.flat_set{}, ra, re, 0, Ex.Out.xs(r), m2, m3, ws3, pc2, kc2, al, ah, el, eh, lw, hsp, hsi2, naa, nae, hcomp, rba_top, rbe_top, rma2, rme2, hb2a))))))
 
 # 5c. `step.grow` and `step.flat_grow`
 # ------------------------------------

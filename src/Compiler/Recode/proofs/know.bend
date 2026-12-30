@@ -10,6 +10,7 @@ import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as V
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Select/impl.bend as Sl
 import ../../Select/proofs/join_env.bend as E
@@ -225,137 +226,18 @@ def Ops(+o: Fl.Op, +p: Fl.Op, +e: Fl.Val, +g: Fl.Val) -> Data:
   Hp.Ex(Y.Atms(), +bs => K.P2(E.Vals(Sl.Op.atoms(o), e, bs, g), {Sl.Op.on(o, bs) == p : Fl.Op}))
 
 def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: Q.T(Rc.Op.is(ls, o, p))) -> Ops(o, p, e, g):
-  match o p:
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.tup{+q1, +a1, +b1}:
-      ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t)), Equal.cong(Bk.Quan, Fl.Op, z => Fl.Op.tup{z, a1, b1}, q0, q1, Q.quan.eq(q0, q1, K.and.l(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t)))))
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.con{+a1, +b1}:
-      ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, t), {==}))
-    case Fl.Op.con{+a0, +b0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.ctor{+k1, +l1}:
-      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(List<&2, Word(8n)>, Fl.Op, z => Fl.Op.ctor{z, l1}, k0, k1, Np.same.eq(k0, k1, K.and.l(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t)))))
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.fun{+f1, +l1}:
-      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.fun{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)))))
-    case Fl.Op.fun{+f0, +l0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.exp{+f1, +l1}:
-      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.exp{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t)))))
-    case Fl.Op.exp{+f0, +l0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.prim{+p1, +a1, +b1}:
-      ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Rc.Prim.same(p0, p1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t)), Equal.cong(Nt.Prim, Fl.Op, z => Fl.Op.prim{z, a1, b1}, p0, p1, Q.prim.eq(p0, p1, K.and.l(Rc.Prim.same(p0, p1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t)))))
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      +t1 = {K.and.r(Rc.Rel.same(r0, r1), (Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))), t) : Q.T((Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))))}
+  V.op.diag(o, p, o0 => p0 => Rc.Op.is(ls, o0, p0), o0 => p0 => Ops(o0, p0, e, g), t, {==},
+    +q0 => +a0 => +b0 => +q1 => +a1 => +b1 => +t0 => ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0)), Equal.cong(Bk.Quan, Fl.Op, z => Fl.Op.tup{z, a1, b1}, q0, q1, Q.quan.eq(q0, q1, K.and.l(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0))))),
+    +a0 => +b0 => +a1 => +b1 => +t0 => ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, t0), {==})),
+    +k0 => +l0 => +k1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(List<&2, Word(8n)>, Fl.Op, z => Fl.Op.ctor{z, l1}, k0, k1, Np.same.eq(k0, k1, K.and.l(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t0))))),
+    +f0 => +l0 => +f1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.fun{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0))))),
+    +f0 => +l0 => +f1 => +l1 => +t0 => (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0)), Equal.cong(Nt.Fn, Fl.Op, z => Fl.Op.exp{z, l1}, f0, f1, Sam.fn.eq(f0, f1, K.and.l(Nt.Fn.is_eq(f0, f1), Rc.Atoms.are(ls, l0, l1), t0))))),
+    +p0 => +a0 => +b0 => +p1 => +a1 => +b1 => +t0 => ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Rc.Prim.same(p0, p1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0)), Equal.cong(Nt.Prim, Fl.Op, z => Fl.Op.prim{z, a1, b1}, p0, p1, Q.prim.eq(p0, p1, K.and.l(Rc.Prim.same(p0, p1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t0))))),
+    +r0 => +a0 => +b0 => +x0 => +y0 => +r1 => +a1 => +b1 => +x1 => +y1 => +t0 =>
+      +t1 = {K.and.r(Rc.Rel.same(r0, r1), (Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))), t0) : Q.T((Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))))}
       +t2 = {K.and.r(Rc.Atom.is(ls, a0, a1), (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))), t1) : Q.T((Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))))}
-      ([a1, b1, x1, y1], ((held(ls, a0, a1, e, g, h, K.and.l(Rc.Atom.is(ls, a0, a1), (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))), t1)), (held(ls, b0, b1, e, g, h, K.and.l(Rc.Atom.is(ls, b0, b1), (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)), t2)), two(ls, x0, y0, x1, y1, e, g, h, K.and.r(Rc.Atom.is(ls, b0, b1), (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)), t2)))), Equal.cong(Nt.Rel, Fl.Op, z => Fl.Op.pick{z, a1, b1, x1, y1}, r0, r1, Q.rel.eq(r0, r1, K.and.l(Rc.Rel.same(r0, r1), (Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))), t)))))
-    case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.tup{q0, a0, b0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.tup{+q1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.tup{q1, a1, b1}, e, g), t)
-    case Fl.Op.con{+a0, +b0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.con{a0, b0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.con{+a1, +b1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.con{a1, b1}, e, g), t)
-    case Fl.Op.ctor{+k0, +l0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.ctor{k0, l0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.ctor{+k1, +l1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.ctor{k1, l1}, e, g), t)
-    case Fl.Op.fun{+f0, +l0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.fun{f0, l0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.fun{+f1, +l1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.fun{f1, l1}, e, g), t)
-    case Fl.Op.exp{+f0, +l0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.exp{f0, l0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.exp{+f1, +l1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.exp{f1, l1}, e, g), t)
-    case Fl.Op.prim{+p0, +a0, +b0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.prim{p0, a0, b0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.prim{+p1, +a1, +b1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.prim{p1, a1, b1}, e, g), t)
-    case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.whole{+x1}:
-      K.ff(Ops(Fl.Op.pick{r0, a0, b0, x0, y0}, Fl.Op.whole{x1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      K.ff(Ops(Fl.Op.whole{x0}, Fl.Op.pick{r1, a1, b1, x1, y1}, e, g), t)
-    case Fl.Op.whole{+x0} Fl.Op.whole{+x1}:
-      ([x1], ((held(ls, x0, x1, e, g, h, t), Unit{}), {==}))
+      ([a1, b1, x1, y1], ((held(ls, a0, a1, e, g, h, K.and.l(Rc.Atom.is(ls, a0, a1), (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))), t1)), (held(ls, b0, b1, e, g, h, K.and.l(Rc.Atom.is(ls, b0, b1), (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)), t2)), two(ls, x0, y0, x1, y1, e, g, h, K.and.r(Rc.Atom.is(ls, b0, b1), (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)), t2)))), Equal.cong(Nt.Rel, Fl.Op, z => Fl.Op.pick{z, a1, b1, x1, y1}, r0, r1, Q.rel.eq(r0, r1, K.and.l(Rc.Rel.same(r0, r1), (Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))), t0))))),
+    +x0 => +x1 => +t0 => ([x1], ((held(ls, x0, x1, e, g, h, t0), Unit{}), {==})))
 
 # what the operation gives is the same
 def ops.run(+o: Fl.Op, +p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +x: Fl.Val, h: Ops(o, p, e, g), r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}) -> {Fl.Op.run(p, g) == Some{x} : E.Mv()}:

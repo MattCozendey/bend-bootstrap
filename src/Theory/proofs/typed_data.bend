@@ -4,7 +4,6 @@ import ../../Eval/impl.bend as Ev
 import ../impl.bend as Th
 import ./subst.bend as Sb
 import ./meta_fits.bend as MF
-import ./meta_conv.bend as MC
 import ./meta_par.bend as MP
 
 # Typing as Data

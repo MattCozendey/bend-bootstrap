@@ -81,13 +81,31 @@ def hle.false(x: Bool, -y: Bool, h: {O.Hold.le(x, y) == True{} : Bool}, g: {y ==
     case False{}:
       {==}
 
+def labels.hold.l(ks: List<&2, List<&2, Word(8n)>>, hit: Bool, h: {F.Labels.hold.go(ks, hit) == False{} : Bool}) -> {hit == False{} : Bool}:
+  match ks hit:
+    case _ False{}:
+      {==}
+    case Nil{} True{}:
+      K.ft({True{} == False{} : Bool}, h)
+    case Con{_, _} True{}:
+      K.ft({True{} == False{} : Bool}, h)
+
+def labels.hold.r(ks: List<&2, List<&2, Word(8n)>>, hit: Bool, h: {F.Labels.hold.go(ks, hit) == False{} : Bool}) -> {F.Labels.hold(ks) == False{} : Bool}:
+  match ks hit:
+    case _ False{}:
+      h
+    case Nil{} True{}:
+      K.ft({F.Labels.hold(Nil{}) == False{} : Bool}, h)
+    case Con{x, r} True{}:
+      K.ft({F.Labels.hold(Con{x, r}) == False{} : Bool}, h)
+
 def labels.at(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +eb: {Sd.Name.is_eq(j, k) == b : Bool}, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
   +hl: {F.Labels.hold(Con{j, rest}) == False{} : Bool}, rec: {Th.Names.has(rest, k) == True{} : Bool} -> {F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}) -> {F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}:
   match b:
     case True{}:
       %Np.name.eq(j, k, eb) : {F.Labels.hold(Con{_, Nil{}}) == False{} : Bool}
-      %Equal.sym(Bool, Bool.or(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), False{}), Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), K.or.f(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())))) : {_ == False{} : Bool}
-      or.false.l(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), F.Labels.hold(rest), hl)
+      %Equal.sym(Bool, F.Label.holds(j), False{}, labels.hold.l(rest, F.Label.holds(j), hl)) : {F.Labels.hold.go(Nil{}, _) == False{} : Bool}
+      {==}
     case False{}:
       rec(hk)
 
@@ -97,7 +115,7 @@ def labels.one(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, hk: {Th
     case Nil{}:
       K.ff({F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}, hk)
     case Con{+j, +rest}:
-      labels.at(Sd.Name.is_eq(j, k), j, k, rest, {==}, hk, hl, h => labels.one(rest, k, h, or.false.r(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), F.Labels.hold(rest), hl)))
+      labels.at(Sd.Name.is_eq(j, k), j, k, rest, {==}, hk, hl, h => labels.one(rest, k, h, labels.hold.r(rest, F.Label.holds(j), hl)))
 
 # Liveness
 # --------

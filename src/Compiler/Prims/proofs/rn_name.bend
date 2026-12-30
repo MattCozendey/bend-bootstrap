@@ -74,32 +74,87 @@ def Head(-x: List<&2, Word(8n)>, -y: List<&2, Word(8n)>, -as: List<&2, List<&2, 
       K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}),
         K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}))))
 
+def fresh.if(hit: Bool, +z: List<&2, Word(8n)>, +bs: List<&2, List<&2, Word(8n)>>, h: {Pm.Ren.fresh.if(hit, z, bs) == True{} : Bool}) ->
+  K.P2({hit == False{} : Bool}, {Pm.Names.has(bs, z) == False{} : Bool}):
+  match hit:
+    case True{}:
+      K.ff(K.P2({True{} == False{} : Bool}, {Pm.Names.has(bs, z) == False{} : Bool}), h)
+    case False{}:
+      ({==}, not.t(Pm.Names.has(bs, z), h))
+
 def fresh.of(+z: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +bs: List<&2, List<&2, Word(8n)>>, h: {Pm.Ren.fresh(z, as, bs) == True{} : Bool}) ->
   K.P2({Pm.Names.has(as, z) == False{} : Bool}, {Pm.Names.has(bs, z) == False{} : Bool}):
-  +o = not.t(Bool.or(Pm.Names.has(as, z), Pm.Names.has(bs, z)), h)
-  (or.l(Pm.Names.has(as, z), Pm.Names.has(bs, z), o), or.r(Pm.Names.has(as, z), Pm.Names.has(bs, z), o))
+  fresh.if(Pm.Names.has(as, z), z, bs, h)
+
+def step.ok(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>, ok: Bool, h: {Pm.Ren.ok.step(a, b, ok) == True{} : Bool}) -> {ok == True{} : Bool}:
+  match a b ok:
+    case _ _ True{}:
+      {==}
+    case Nil{} Nil{} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case Nil{} Con{_, _} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case Con{_, _} Nil{} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+    case Con{_, _} Con{_, _} False{}:
+      K.ff({False{} == True{} : Bool}, h)
+
+def step.tail(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>, ok: Bool, h: {Pm.Ren.ok.step(a, b, ok) == True{} : Bool}) -> {Pm.Ren.ok.go(a, b) == True{} : Bool}:
+  match a b ok:
+    case _ _ True{}:
+      h
+    case Nil{} Nil{} False{}:
+      K.ff({Pm.Ren.ok.go(Nil{}, Nil{}) == True{} : Bool}, h)
+    case Nil{} Con{y, bs} False{}:
+      K.ff({Pm.Ren.ok.go(Nil{}, Con{y, bs}) == True{} : Bool}, h)
+    case Con{x, as} Nil{} False{}:
+      K.ff({Pm.Ren.ok.go(Con{x, as}, Nil{}) == True{} : Bool}, h)
+    case Con{x, as} Con{y, bs} False{}:
+      K.ff({Pm.Ren.ok.go(Con{x, as}, Con{y, bs}) == True{} : Bool}, h)
+
+def head.k1(hit: Bool, +y: List<&2, Word(8n)>, h: {Pm.Ren.ok.k1(hit, y) == True{} : Bool}) ->
+  K.P2({hit == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}):
+  match hit:
+    case True{}:
+      K.ff(K.P2({True{} == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}), h)
+    case False{}:
+      ({==}, not.t(Pm.Names.has(Pm.Ren.kept(), y), h))
+
+def head.fy(ok: Bool, +x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, h: {Pm.Ren.ok.fy(ok, x, y) == True{} : Bool}) ->
+  K.P2({ok == True{} : Bool}, K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})):
+  match ok:
+    case False{}:
+      K.ff(K.P2({False{} == True{} : Bool}, K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})), h)
+    case True{}:
+      ({==}, head.k1(Pm.Names.has(Pm.Ren.kept(), x), y, h))
+
+def head.fx(ok: Bool, +x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +bs: List<&2, List<&2, Word(8n)>>, h: {Pm.Ren.ok.fx(ok, x, y, as, bs) == True{} : Bool}) ->
+  K.P2({ok == True{} : Bool}, K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}))):
+  match ok:
+    case False{}:
+      K.ff(K.P2({False{} == True{} : Bool}, K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}))), h)
+    case True{}:
+      K.both({Pm.Ren.fresh(y, as, bs) == True{} : Bool}, K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}),
+        K.P2({True{} == True{} : Bool}, K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool}))),
+        head.fy(Pm.Ren.fresh(y, as, bs), x, y, h), hy => hk => ({==}, (fresh.of(y, as, bs, hy), hk)))
+
+def head.eq(eq: Bool, +x: List<&2, Word(8n)>, +y: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +bs: List<&2, List<&2, Word(8n)>>, h: {Pm.Ren.ok.head(eq, x, y, as, bs) == True{} : Bool}) ->
+  K.P2({eq == False{} : Bool}, K.P2(K.P2({Pm.Names.has(as, x) == False{} : Bool}, {Pm.Names.has(bs, x) == False{} : Bool}), K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})))):
+  match eq:
+    case True{}:
+      K.ff(K.P2({True{} == False{} : Bool}, K.P2(K.P2({Pm.Names.has(as, x) == False{} : Bool}, {Pm.Names.has(bs, x) == False{} : Bool}), K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})))), h)
+    case False{}:
+      K.both({Pm.Ren.fresh(x, as, bs) == True{} : Bool}, K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})),
+        K.P2({False{} == False{} : Bool}, K.P2(K.P2({Pm.Names.has(as, x) == False{} : Bool}, {Pm.Names.has(bs, x) == False{} : Bool}), K.P2(K.P2({Pm.Names.has(as, y) == False{} : Bool}, {Pm.Names.has(bs, y) == False{} : Bool}), K.P2({Pm.Names.has(Pm.Ren.kept(), x) == False{} : Bool}, {Pm.Names.has(Pm.Ren.kept(), y) == False{} : Bool})))),
+        head.fx(Pm.Ren.fresh(x, as, bs), x, y, as, bs, h), hx => rest => ({==}, (fresh.of(x, as, bs, hx), rest)))
 
 def head.of(+x: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +y: List<&2, Word(8n)>, +bs: List<&2, List<&2, Word(8n)>>,
   +h: {Pm.Ren.ok.go(Con{x, as}, Con{y, bs}) == True{} : Bool}) -> Head(x, y, as, bs):
-  +c1 = Bool.not(Sd.Name.is_eq(x, y))
-  +c2 = Pm.Ren.fresh(x, as, bs)
-  +c3 = Pm.Ren.fresh(y, as, bs)
-  +c4 = Bool.not(Pm.Names.has(Pm.Ren.kept(), x))
-  +c5 = Bool.not(Pm.Names.has(Pm.Ren.kept(), y))
-  +all = Bool.and(c1, Bool.and(c2, Bool.and(c3, Bool.and(c4, c5))))
-  +ha = S.then.l(all, u => Pm.Ren.ok.go(as, bs), h)
-  +h2 = K.and.r(c1, Bool.and(c2, Bool.and(c3, Bool.and(c4, c5))), ha)
-  +h3 = K.and.r(c2, Bool.and(c3, Bool.and(c4, c5)), h2)
-  +h4 = K.and.r(c3, Bool.and(c4, c5), h3)
-  (not.t(Sd.Name.is_eq(x, y), K.and.l(c1, Bool.and(c2, Bool.and(c3, Bool.and(c4, c5))), ha)),
-    (fresh.of(x, as, bs, K.and.l(c2, Bool.and(c3, Bool.and(c4, c5)), h2)),
-      (fresh.of(y, as, bs, K.and.l(c3, Bool.and(c4, c5), h3)),
-        (not.t(Pm.Names.has(Pm.Ren.kept(), x), K.and.l(c4, c5, h4)), not.t(Pm.Names.has(Pm.Ren.kept(), y), K.and.r(c4, c5, h4))))))
+  head.eq(Sd.Name.is_eq(x, y), x, y, as, bs, step.ok(as, bs, Pm.Ren.ok.head(Sd.Name.is_eq(x, y), x, y, as, bs), h))
 
 def tail.of(+x: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +y: List<&2, Word(8n)>, +bs: List<&2, List<&2, Word(8n)>>,
   +h: {Pm.Ren.ok.go(Con{x, as}, Con{y, bs}) == True{} : Bool}) -> {Pm.Ren.ok.go(as, bs) == True{} : Bool}:
-  +all = Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Pm.Ren.fresh(x, as, bs), Bool.and(Pm.Ren.fresh(y, as, bs), Bool.and(Bool.not(Pm.Names.has(Pm.Ren.kept(), x)), Bool.not(Pm.Names.has(Pm.Ren.kept(), y))))))
-  S.then.r(all, u => Pm.Ren.ok.go(as, bs), h)
+  step.tail(as, bs, Pm.Ren.ok.head(Sd.Name.is_eq(x, y), x, y, as, bs), h)
 
 # Ren.at
 # ------

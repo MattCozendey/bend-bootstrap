@@ -41,10 +41,7 @@ def float.if(b: Bool, +n: Nat, +w: Word(n), +a: Word(32n), h: {Nat.is_eq(n, 32n)
       K.none.some(Word(32n), {Nt.Wd.word{n, w} == Nt.Wd.word{32n, a} : Nt.Wd}, a, e)
 
 def float(w: Nt.Wd, +a: Word(32n), e: {Float(w) == Some{a} : Maybe<&2, Word(32n)>}) -> {w == Nt.Wd.word{32n, a} : Nt.Wd}:
-  Vw.any(Word(32n), w, v => Float(v), a, v => {v == Nt.Wd.word{32n, a} : Nt.Wd}, e,
-    _ => _ => _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, Vw.Miss{{==}}, _ => Vw.Miss{{==}},
-    +n => +x => Vw.Hit{+e => float.if(Nat.is_eq(n, 32n), n, x, a, {==}, e)}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}},
-    _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => Vw.Miss{{==}}, _ => _ => Vw.Miss{{==}}, _ => _ => _ => _ => Vw.Miss{{==}})
+  Vw.at(8n, Word(32n), w, v => Float(v), a, v => {v == Nt.Wd.word{32n, a} : Nt.Wd}, e, {==}, +n => +x => +e0 => float.if(Nat.is_eq(n, 32n), n, x, a, {==}, e0))
 
 # what the operation takes and gives
 def Reads(two: Bool, -o: F32.Flo, -x: Nt.Wd, -y: Nt.Wd, -w: Nt.Wd) -> Data:

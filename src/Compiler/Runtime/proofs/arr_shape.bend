@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
@@ -39,9 +40,6 @@ def Sort.is_value(s: Nt.Sort) -> Bool:
     case _:
       False{}
 
-def no.value(-A: Data, +s: Nt.Sort, e: {Sort.is_value(s) == False{} : Bool}, h: {s == Nt.Sort.value{} : Nt.Sort}) -> A:
-  K.ft(A, Equal.trans(Bool, True{}, Sort.is_value(s), False{}, Equal.sym(Bool, Sort.is_value(s), True{}, Equal.cong(Nt.Sort, Bool, x => Sort.is_value(x), s, Nt.Sort.value{}, h)), e))
-
 # a flat array is no scalar
 def and.false(b: Bool) -> {(b && False{}) == False{} : Bool}:
   match b:
@@ -57,150 +55,41 @@ def Scalar.test(+x: Nt.Wd) -> Maybe<&2, Bool>:
   Nt.State.test(Nt.State{Nil{}, Nil{}, 0n, 0n, Nil{}}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(0n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), [x])
 
 def scalar.test(x: Nt.Wd, h: Value(x)) -> {Scalar.test(x) == Some{Bool.not(A.Wd.is_scalar(x))} : Maybe<&2, Bool>}:
-  match x:
-    case Nt.Wd.ctor{+k}:
-      {==}
-    case Nt.Wd.lab{+k}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.nat{+n}:
-      {==}
-    case Nt.Wd.word{+n, +w}:
-      {==}
-    case Nt.Wd.u32{+w}:
-      {==}
-    case Nt.Wd.arr{+a, +s, +k, +uw1717}:
-      %Equal.sym(Bool, Nt.Nat.fits8(a) && False{}, False{}, and.false(Nt.Nat.fits8(a))) : {Some{True{}} == Some{Bool.not(_)} : Maybe<&2, Bool>}
-      {==}
-    case Nt.Wd.ptr{+t, True{}, +a, +uw1718}:
-      {==}
-    case Nt.Wd.ptr{+t, False{}, +a, +uw1719}:
-      {==}
-    case Nt.Wd.odd{+k}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.fun{+f}:
-      {==}
-    case Nt.Wd.exp{+f}:
-      {==}
-    case Nt.Wd.none{}:
-      no.value({Scalar.test(Nt.Wd.none{}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.none{}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.none{}), {==}, h)
-    case Nt.Wd.hdr{+n, +f}:
-      no.value({Scalar.test(Nt.Wd.hdr{n, f}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.hdr{n, f}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.hdr{n, f}), {==}, h)
-    case Nt.Wd.fwd{+a}:
-      no.value({Scalar.test(Nt.Wd.fwd{a}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.fwd{a}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.fwd{a}), {==}, h)
-    case Nt.Wd.adr{+a}:
-      no.value({Scalar.test(Nt.Wd.adr{a}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.adr{a}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.adr{a}), {==}, h)
-    case Nt.Wd.num{+n}:
-      no.value({Scalar.test(Nt.Wd.num{n}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.num{n}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.num{n}), {==}, h)
-    case Nt.Wd.flat{+ws, +p}:
-      no.value({Scalar.test(Nt.Wd.flat{ws, p}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.flat{ws, p}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.flat{ws, p}), {==}, h)
-    case Nt.Wd.slot{+a, +n}:
-      no.value({Scalar.test(Nt.Wd.slot{a, n}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.slot{a, n}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.slot{a, n}), {==}, h)
-    case Nt.Wd.raw{+bs}:
-      no.value({Scalar.test(Nt.Wd.raw{bs}) == Some{Bool.not(A.Wd.is_scalar(Nt.Wd.raw{bs}))} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.raw{bs}), {==}, h)
+  Nv.wd.at.f2(0n, 17n, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x,
+    u => Bool.pick(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Sort.is_value(Nt.Wd.sort(u)), (Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}), (None{}, None{})),
+    u => +v = Bool.pick(Maybe<&2, Bool>, Sort.is_value(Nt.Wd.sort(u)), Some{Bool.not(A.Wd.is_scalar(u))}, None{}); (v, v),
+    u => r => Value(u) -> {Bool.pick(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Sort.is_value(Nt.Wd.sort(u)), (Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}), (None{}, None{})) == r : K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)} -> {Scalar.test(u) == Some{Bool.not(A.Wd.is_scalar(u))} : Maybe<&2, Bool>},
+    +u => hv => eq =>
+      +iv = {Equal.cong(Nt.Sort, Bool, s => Sort.is_value(s), Nt.Wd.sort(u), Nt.Sort.value{}, hv) : {Sort.is_value(Nt.Wd.sort(u)) == True{} : Bool}}
+      +e = {(%iv : {Bool.pick(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), _, (Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}), (None{}, None{})) == (Bool.pick(Maybe<&2, Bool>, _, Some{Bool.not(A.Wd.is_scalar(u))}, None{}), Bool.pick(Maybe<&2, Bool>, _, Some{Bool.not(A.Wd.is_scalar(u))}, None{})) : K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)}; eq) : {(Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}) == (Some{Bool.not(A.Wd.is_scalar(u))}, Some{Bool.not(A.Wd.is_scalar(u))}) : K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>)}}
+      Equal.cong(K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), Maybe<&2, Bool>, p => K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, p), (Scalar.test(u), Some{Bool.not(A.Wd.is_scalar(u))}), (Some{Bool.not(A.Wd.is_scalar(u))}, Some{Bool.not(A.Wd.is_scalar(u))}), e),
+    {==},
+    +_ => \{True: +_ => +_ => _ => _ => {==}; False: +_ => +_ => _ => _ => {==}},
+    +a => +_ => +_ => +_ => _ => _ =>
+      (%Equal.sym(Bool, Nt.Nat.fits8(a) && False{}, False{}, and.false(Nt.Nat.fits8(a))) : {Some{True{}} == Some{Bool.not(_)} : Maybe<&2, Bool>}; {==}))(h, {==})
 
 def Ptr.no(+w: Nt.Wd) -> Data:
   {Nt.Test.run(Nt.Test.ptr{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}
 
 def scalar.ptr(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Ptr.no(w):
-  match w:
-    case Nt.Wd.ctor{+k}:
-      {==}
-    case Nt.Wd.lab{+k}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.nat{+n}:
-      {==}
-    case Nt.Wd.word{+n, +w}:
-      {==}
-    case Nt.Wd.u32{+w}:
-      {==}
-    case Nt.Wd.arr{+a, +s, +k, +uw1720}:
-      arr.no(Ptr.no(Nt.Wd.arr{a, s, k, uw1720}), Nt.Nat.fits8(a), h)
-    case Nt.Wd.ptr{+t, True{}, +a, +uw1721}:
-      K.ft(Ptr.no(Nt.Wd.ptr{t, True{}, a, uw1721}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.ptr{+t, False{}, +a, +uw1722}:
-      K.ft(Ptr.no(Nt.Wd.ptr{t, False{}, a, uw1722}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.odd{+k}:
-      K.ft(Ptr.no(Nt.Wd.odd{k}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.opq{}:
-      K.ft(Ptr.no(Nt.Wd.opq{}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.nil{}:
-      K.ft(Ptr.no(Nt.Wd.nil{}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.fun{+f}:
-      K.ft(Ptr.no(Nt.Wd.fun{f}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.exp{+f}:
-      K.ft(Ptr.no(Nt.Wd.exp{f}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.none{}:
-      K.ft(Ptr.no(Nt.Wd.none{}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.hdr{+n, +f}:
-      K.ft(Ptr.no(Nt.Wd.hdr{n, f}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.fwd{+a}:
-      K.ft(Ptr.no(Nt.Wd.fwd{a}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.adr{+a}:
-      K.ft(Ptr.no(Nt.Wd.adr{a}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.num{+n}:
-      K.ft(Ptr.no(Nt.Wd.num{n}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.flat{+ws, +p}:
-      K.ft(Ptr.no(Nt.Wd.flat{ws, p}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.slot{+a, +n}:
-      K.ft(Ptr.no(Nt.Wd.slot{a, n}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.raw{+bs}:
-      K.ft(Ptr.no(Nt.Wd.raw{bs}), Equal.sym(Bool, False{}, True{}, h))
+  Nv.wd.at.f2(0n, 17n, Maybe<&2, Bool>, w,
+    u => Bool.pick(Maybe<&2, Bool>, A.Wd.is_scalar(u), Nt.Test.run(Nt.Test.ptr{}, u, Nt.Wd.none{}), Some{False{}}),
+    _ => Some{False{}},
+    u => r => {A.Wd.is_scalar(u) == True{} : Bool} -> {Bool.pick(Maybe<&2, Bool>, A.Wd.is_scalar(u), Nt.Test.run(Nt.Test.ptr{}, u, Nt.Wd.none{}), Some{False{}}) == r : Maybe<&2, Bool>} -> Ptr.no(u),
+    +u => hs => eq => (%hs : {Bool.pick(Maybe<&2, Bool>, _, Nt.Test.run(Nt.Test.ptr{}, u, Nt.Wd.none{}), Some{False{}}) == Some{False{}} : Maybe<&2, Bool>}; eq),
+    {==},
+    +t => +d => +a => +o => hs => _ => arr.no(Ptr.no(Nt.Wd.ptr{t, d, a, o}), d, hs),
+    +a => +s => +k => +uw => hs => _ => arr.no(Ptr.no(Nt.Wd.arr{a, s, k, uw}), Nt.Nat.fits8(a), hs))(h, {==})
 
 # a scalar has no bit u
 def scalar.u(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> {Nt.Wd.u(w) == False{} : Bool}:
-  match w:
-    case Nt.Wd.ctor{+k}:
-      {==}
-    case Nt.Wd.lab{+k}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.nat{+n}:
-      {==}
-    case Nt.Wd.word{+n, +w}:
-      {==}
-    case Nt.Wd.u32{+w}:
-      {==}
-    case Nt.Wd.arr{+a, +s, +k, +uw1720}:
-      arr.no({Nt.Wd.u(Nt.Wd.arr{a, s, k, uw1720}) == False{} : Bool}, Nt.Nat.fits8(a), h)
-    case Nt.Wd.ptr{+t, True{}, +a, +uw1721}:
-      K.ft({Nt.Wd.u(Nt.Wd.ptr{t, True{}, a, uw1721}) == False{} : Bool}, Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.ptr{+t, False{}, +a, +uw1722}:
-      K.ft({Nt.Wd.u(Nt.Wd.ptr{t, False{}, a, uw1722}) == False{} : Bool}, Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.odd{+k}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.fun{+f}:
-      {==}
-    case Nt.Wd.exp{+f}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{+n, +f}:
-      {==}
-    case Nt.Wd.fwd{+a}:
-      {==}
-    case Nt.Wd.adr{+a}:
-      {==}
-    case Nt.Wd.num{+n}:
-      {==}
-    case Nt.Wd.flat{+ws, +p}:
-      {==}
-    case Nt.Wd.slot{+a, +n}:
-      {==}
-    case Nt.Wd.raw{+bs}:
-      {==}
+  Nv.wd.at.f2(0n, 17n, Bool, w,
+    u => A.Wd.is_scalar(u) && Nt.Wd.u(u), _ => False{},
+    u => r => {A.Wd.is_scalar(u) == True{} : Bool} -> {(A.Wd.is_scalar(u) && Nt.Wd.u(u)) == r : Bool} -> {Nt.Wd.u(u) == False{} : Bool},
+    +u => hs => eq => (%hs : {(_ && Nt.Wd.u(u)) == False{} : Bool}; eq),
+    {==},
+    +t => +d => +a => +o => hs => _ => arr.no({Nt.Wd.u(Nt.Wd.ptr{t, d, a, o}) == False{} : Bool}, d, hs),
+    +a => +s => +k => +uw => hs => _ => arr.no({Nt.Wd.u(Nt.Wd.arr{a, s, k, uw}) == False{} : Bool}, Nt.Nat.fits8(a), hs))(h, {==})
 
 # What is known of a value
 # ------------------------

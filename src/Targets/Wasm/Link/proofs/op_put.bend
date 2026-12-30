@@ -6,6 +6,7 @@
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 
 def Is() -> Data:
@@ -21,213 +22,110 @@ type Put<-o: Nt.Op, -x: Nt.Exp, -y: Nt.Exp, -at: Em.At, -ps: Is()> is Type:
   Put.minus{+j: Nat, eo: {o == Nt.Op.minus{} : Nt.Op}, ey: {y == Nt.Exp.imm{Nt.Wd.num{j}} : Nt.Exp}, ep: {Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps) == Em.Exp.put(x, at, Em.Eight.put(j, Em.Put.sub(ps))) : Is()}}
   Put.plain{ep: {Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps) == Em.Exp.put(x, at, After(o, y, at, ps)) : Is()}}
 
-def wd.shln(w: Nt.Wd, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{w}, at, ps>:
-  match w:
-    case Nt.Wd.nat{+j}: Put.shln{j, {==}, {==}, {==}}
-    case Nt.Wd.ptr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.ctor{_}: Put.plain{{==}}
-    case Nt.Wd.odd{_}: Put.plain{{==}}
-    case Nt.Wd.lab{_}: Put.plain{{==}}
-    case Nt.Wd.rfl{}: Put.plain{{==}}
-    case Nt.Wd.opq{}: Put.plain{{==}}
-    case Nt.Wd.nil{}: Put.plain{{==}}
-    case Nt.Wd.word{_, _}: Put.plain{{==}}
-    case Nt.Wd.u32{_}: Put.plain{{==}}
-    case Nt.Wd.fun{_}: Put.plain{{==}}
-    case Nt.Wd.exp{_}: Put.plain{{==}}
-    case Nt.Wd.none{}: Put.plain{{==}}
-    case Nt.Wd.hdr{_, _}: Put.plain{{==}}
-    case Nt.Wd.fwd{_}: Put.plain{{==}}
-    case Nt.Wd.adr{_}: Put.plain{{==}}
-    case Nt.Wd.num{_}: Put.plain{{==}}
-    case Nt.Wd.slot{_, _}: Put.plain{{==}}
-    case Nt.Wd.raw{_}: Put.plain{{==}}
-    case Nt.Wd.arr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.flat{_, _}: Put.plain{{==}}
+def exp.one(+o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(),
+  e: {Nv.exp.mask_f(1n, Is(), y0 => Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps), y0 => Em.Exp.put(x, at, After(o, y0, at, ps))) == Nv.exp.def_f(Is(), y0 => Em.Exp.put(x, at, After(o, y0, at, ps))) : Nt.Exp -> Is()},
+  hit: @+w: Nt.Wd -> Put<o, x, Nt.Exp.imm{w}, at, ps>) -> Put<o, x, y, at, ps>:
+  Nv.exp.at.f(1n, Is(), y, y0 => Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps), y0 => Em.Exp.put(x, at, After(o, y0, at, ps)),
+    y0 => r => {Em.Exp.put(Nt.Exp.op{o, x, y0}, at, ps) == r : Is()} -> Put<o, x, y0, at, ps>,
+    +y0 => ep => Put.plain{ep}, e, +w => _ => hit(w))({==})
+
+def wd.one(+idx: Nat, +o: Nt.Op, w: Nt.Wd, +x: Nt.Exp, +at: Em.At, +ps: Is(),
+  e: {Nv.wd.mask_f(idx, Is(), w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps))) == Nv.wd.def_f(Is(), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps))) : Nt.Wd -> Is()},
+  hit: Nv.Wd.HitF(idx, Is(), w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => r => {Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps) == r : Is()} -> Put<o, x, Nt.Exp.imm{w0}, at, ps>)) -> Put<o, x, Nt.Exp.imm{w}, at, ps>:
+  Nv.wd.at.f(idx, Is(), w, w0 => Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps), w0 => Em.Exp.put(x, at, After(o, Nt.Exp.imm{w0}, at, ps)),
+    w0 => r => {Em.Exp.put(Nt.Exp.op{o, x, Nt.Exp.imm{w0}}, at, ps) == r : Is()} -> Put<o, x, Nt.Exp.imm{w0}, at, ps>,
+    +w0 => ep => Put.plain{ep}, e, hit)({==})
 
 def exp.shln(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{Nt.Prim.u32_shln{}}, x, y, at, ps>:
-  match y:
-    case Nt.Exp.imm{w}: wd.shln(w, x, at, ps)
-    case Nt.Exp.loc{_}: Put.plain{{==}}
-    case Nt.Exp.reg{_}: Put.plain{{==}}
-    case Nt.Exp.load{_, _}: Put.plain{{==}}
-    case Nt.Exp.field{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.byte{_, _}: Put.plain{{==}}
-    case Nt.Exp.op{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.if{_, _, _, _, _}: Put.plain{{==}}
-
-def wd.shrn(w: Nt.Wd, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{w}, at, ps>:
-  match w:
-    case Nt.Wd.nat{+j}: Put.shrn{j, {==}, {==}, {==}}
-    case Nt.Wd.ptr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.ctor{_}: Put.plain{{==}}
-    case Nt.Wd.odd{_}: Put.plain{{==}}
-    case Nt.Wd.lab{_}: Put.plain{{==}}
-    case Nt.Wd.rfl{}: Put.plain{{==}}
-    case Nt.Wd.opq{}: Put.plain{{==}}
-    case Nt.Wd.nil{}: Put.plain{{==}}
-    case Nt.Wd.word{_, _}: Put.plain{{==}}
-    case Nt.Wd.u32{_}: Put.plain{{==}}
-    case Nt.Wd.fun{_}: Put.plain{{==}}
-    case Nt.Wd.exp{_}: Put.plain{{==}}
-    case Nt.Wd.none{}: Put.plain{{==}}
-    case Nt.Wd.hdr{_, _}: Put.plain{{==}}
-    case Nt.Wd.fwd{_}: Put.plain{{==}}
-    case Nt.Wd.adr{_}: Put.plain{{==}}
-    case Nt.Wd.num{_}: Put.plain{{==}}
-    case Nt.Wd.slot{_, _}: Put.plain{{==}}
-    case Nt.Wd.raw{_}: Put.plain{{==}}
-    case Nt.Wd.arr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.flat{_, _}: Put.plain{{==}}
+  exp.one(Nt.Op.prim{Nt.Prim.u32_shln{}}, y, x, at, ps, {==}, +w => wd.one(7n, Nt.Op.prim{Nt.Prim.u32_shln{}}, w, x, at, ps, {==}, +j => _ => Put.shln{j, {==}, {==}, {==}}))
 
 def exp.shrn(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, y, at, ps>:
-  match y:
-    case Nt.Exp.imm{w}: wd.shrn(w, x, at, ps)
-    case Nt.Exp.loc{_}: Put.plain{{==}}
-    case Nt.Exp.reg{_}: Put.plain{{==}}
-    case Nt.Exp.load{_, _}: Put.plain{{==}}
-    case Nt.Exp.field{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.byte{_, _}: Put.plain{{==}}
-    case Nt.Exp.op{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.if{_, _, _, _, _}: Put.plain{{==}}
-
-def wd.plus(w: Nt.Wd, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.plus{}, x, Nt.Exp.imm{w}, at, ps>:
-  match w:
-    case Nt.Wd.num{+j}: Put.plus{j, {==}, {==}, {==}}
-    case Nt.Wd.ptr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.ctor{_}: Put.plain{{==}}
-    case Nt.Wd.odd{_}: Put.plain{{==}}
-    case Nt.Wd.lab{_}: Put.plain{{==}}
-    case Nt.Wd.rfl{}: Put.plain{{==}}
-    case Nt.Wd.opq{}: Put.plain{{==}}
-    case Nt.Wd.nil{}: Put.plain{{==}}
-    case Nt.Wd.nat{_}: Put.plain{{==}}
-    case Nt.Wd.word{_, _}: Put.plain{{==}}
-    case Nt.Wd.u32{_}: Put.plain{{==}}
-    case Nt.Wd.fun{_}: Put.plain{{==}}
-    case Nt.Wd.exp{_}: Put.plain{{==}}
-    case Nt.Wd.none{}: Put.plain{{==}}
-    case Nt.Wd.hdr{_, _}: Put.plain{{==}}
-    case Nt.Wd.fwd{_}: Put.plain{{==}}
-    case Nt.Wd.adr{_}: Put.plain{{==}}
-    case Nt.Wd.slot{_, _}: Put.plain{{==}}
-    case Nt.Wd.raw{_}: Put.plain{{==}}
-    case Nt.Wd.arr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.flat{_, _}: Put.plain{{==}}
+  exp.one(Nt.Op.prim{Nt.Prim.u32_shrn{}}, y, x, at, ps, {==}, +w => wd.one(7n, Nt.Op.prim{Nt.Prim.u32_shrn{}}, w, x, at, ps, {==}, +j => _ => Put.shrn{j, {==}, {==}, {==}}))
 
 def exp.plus(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.plus{}, x, y, at, ps>:
-  match y:
-    case Nt.Exp.imm{w}: wd.plus(w, x, at, ps)
-    case Nt.Exp.loc{_}: Put.plain{{==}}
-    case Nt.Exp.reg{_}: Put.plain{{==}}
-    case Nt.Exp.load{_, _}: Put.plain{{==}}
-    case Nt.Exp.field{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.byte{_, _}: Put.plain{{==}}
-    case Nt.Exp.op{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.if{_, _, _, _, _}: Put.plain{{==}}
-
-def wd.minus(w: Nt.Wd, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.minus{}, x, Nt.Exp.imm{w}, at, ps>:
-  match w:
-    case Nt.Wd.num{+j}: Put.minus{j, {==}, {==}, {==}}
-    case Nt.Wd.ptr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.ctor{_}: Put.plain{{==}}
-    case Nt.Wd.odd{_}: Put.plain{{==}}
-    case Nt.Wd.lab{_}: Put.plain{{==}}
-    case Nt.Wd.rfl{}: Put.plain{{==}}
-    case Nt.Wd.opq{}: Put.plain{{==}}
-    case Nt.Wd.nil{}: Put.plain{{==}}
-    case Nt.Wd.nat{_}: Put.plain{{==}}
-    case Nt.Wd.word{_, _}: Put.plain{{==}}
-    case Nt.Wd.u32{_}: Put.plain{{==}}
-    case Nt.Wd.fun{_}: Put.plain{{==}}
-    case Nt.Wd.exp{_}: Put.plain{{==}}
-    case Nt.Wd.none{}: Put.plain{{==}}
-    case Nt.Wd.hdr{_, _}: Put.plain{{==}}
-    case Nt.Wd.fwd{_}: Put.plain{{==}}
-    case Nt.Wd.adr{_}: Put.plain{{==}}
-    case Nt.Wd.slot{_, _}: Put.plain{{==}}
-    case Nt.Wd.raw{_}: Put.plain{{==}}
-    case Nt.Wd.arr{_, _, _, _}: Put.plain{{==}}
-    case Nt.Wd.flat{_, _}: Put.plain{{==}}
+  exp.one(Nt.Op.plus{}, y, x, at, ps, {==}, +w => wd.one(16n, Nt.Op.plus{}, w, x, at, ps, {==}, +j => _ => Put.plus{j, {==}, {==}, {==}}))
 
 def exp.minus(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.minus{}, x, y, at, ps>:
-  match y:
-    case Nt.Exp.imm{w}: wd.minus(w, x, at, ps)
-    case Nt.Exp.loc{_}: Put.plain{{==}}
-    case Nt.Exp.reg{_}: Put.plain{{==}}
-    case Nt.Exp.load{_, _}: Put.plain{{==}}
-    case Nt.Exp.field{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.byte{_, _}: Put.plain{{==}}
-    case Nt.Exp.op{_, _, _}: Put.plain{{==}}
-    case Nt.Exp.if{_, _, _, _, _}: Put.plain{{==}}
+  exp.one(Nt.Op.minus{}, y, x, at, ps, {==}, +w => wd.one(16n, Nt.Op.minus{}, w, x, at, ps, {==}, +j => _ => Put.minus{j, {==}, {==}, {==}}))
+
+type PrimK is Data:
+  PrimK.shln{}
+  PrimK.shrn{}
+  PrimK.plain{}
+
+def Prim.k(p: Nt.Prim) -> PrimK:
+  match p:
+    case Nt.Prim.u32_shln{}: PrimK.shln{}
+    case Nt.Prim.u32_shrn{}: PrimK.shrn{}
+    case _: PrimK.plain{}
+
+def PrimK.eq(a: PrimK, b: PrimK) -> Bool:
+  match a b:
+    case PrimK.shln{} PrimK.shln{}: True{}
+    case PrimK.shrn{} PrimK.shrn{}: True{}
+    case PrimK.plain{} PrimK.plain{}: True{}
+    case _ _: False{}
+
+def Prim.d(k: PrimK, +p: Nt.Prim, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is()) -> Is():
+  match k:
+    case PrimK.shln{}: Em.Exp.put(Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, x, y}, at, ps)
+    case PrimK.shrn{}: Em.Exp.put(Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, y}, at, ps)
+    case PrimK.plain{}: Em.Exp.put(x, at, After(Nt.Op.prim{p}, y, at, ps))
+
+def prim.by(k: PrimK, +p: Nt.Prim, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), ek: {Prim.k(p) == k : PrimK}, ep: {Em.Exp.put(Nt.Exp.op{Nt.Op.prim{p}, x, y}, at, ps) == Prim.d(k, p, x, y, at, ps) : Is()}) -> Put<Nt.Op.prim{p}, x, y, at, ps>:
+  match k:
+    case PrimK.shln{}:
+      Nv.prim.at(19n, p, q => PrimK.eq(PrimK.shln{}, Prim.k(q)), q => Put<Nt.Op.prim{q}, x, y, at, ps>, Equal.cong(PrimK, Bool, k0 => PrimK.eq(PrimK.shln{}, k0), Prim.k(p), PrimK.shln{}, ek), {==}, _ => exp.shln(y, x, at, ps))
+    case PrimK.shrn{}:
+      Nv.prim.at(20n, p, q => PrimK.eq(PrimK.shrn{}, Prim.k(q)), q => Put<Nt.Op.prim{q}, x, y, at, ps>, Equal.cong(PrimK, Bool, k0 => PrimK.eq(PrimK.shrn{}, k0), Prim.k(p), PrimK.shrn{}, ek), {==}, _ => exp.shrn(y, x, at, ps))
+    case PrimK.plain{}:
+      Put.plain{ep}
 
 def prim(p: Nt.Prim, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{p}, x, y, at, ps>:
-  match p:
-    case Nt.Prim.u32_shln{}: exp.shln(y, x, at, ps)
-    case Nt.Prim.u32_shrn{}: exp.shrn(y, x, at, ps)
-    case Nt.Prim.nat_add{}: Put.plain{{==}}
-    case Nt.Prim.nat_sub{}: Put.plain{{==}}
-    case Nt.Prim.nat_mul{}: Put.plain{{==}}
-    case Nt.Prim.nat_div{}: Put.plain{{==}}
-    case Nt.Prim.nat_mod{}: Put.plain{{==}}
-    case Nt.Prim.u32_div{}: Put.plain{{==}}
-    case Nt.Prim.u32_mod{}: Put.plain{{==}}
-    case Nt.Prim.nat_double{}: Put.plain{{==}}
-    case Nt.Prim.nat_pred{}: Put.plain{{==}}
-    case Nt.Prim.u32_add{}: Put.plain{{==}}
-    case Nt.Prim.u32_sub{}: Put.plain{{==}}
-    case Nt.Prim.u32_mul{}: Put.plain{{==}}
-    case Nt.Prim.u32_and{}: Put.plain{{==}}
-    case Nt.Prim.u32_or{}: Put.plain{{==}}
-    case Nt.Prim.u32_xor{}: Put.plain{{==}}
-    case Nt.Prim.u32_not{}: Put.plain{{==}}
-    case Nt.Prim.u32_inc{}: Put.plain{{==}}
-    case Nt.Prim.u32_shl{}: Put.plain{{==}}
-    case Nt.Prim.u32_shr{}: Put.plain{{==}}
-    case Nt.Prim.u32_to_nat{}: Put.plain{{==}}
-    case Nt.Prim.u32_count{_}: Put.plain{{==}}
-    case Nt.Prim.u32_from_nat{}: Put.plain{{==}}
-    case Nt.Prim.u32_fit{_}: Put.plain{{==}}
-    case Nt.Prim.word_u32{_}: Put.plain{{==}}
-    case Nt.Prim.word_nat{_}: Put.plain{{==}}
-    case Nt.Prim.u32_word{}: Put.plain{{==}}
-    case Nt.Prim.word_tail{_}: Put.plain{{==}}
-    case Nt.Prim.f32{_}: Put.plain{{==}}
+  Nv.prim.at.f(99n, Is(), p, q => Em.Exp.put(Nt.Exp.op{Nt.Op.prim{q}, x, y}, at, ps), q => Prim.d(Prim.k(q), q, x, y, at, ps),
+    q => r => {Em.Exp.put(Nt.Exp.op{Nt.Op.prim{q}, x, y}, at, ps) == r : Is()} -> Put<Nt.Op.prim{q}, x, y, at, ps>,
+    +q => ep => prim.by(Prim.k(q), q, y, x, at, ps, {==}, ep), {==}, Unit{})({==})
+
+type OpK is Data:
+  OpK.prim{}
+  OpK.plus{}
+  OpK.minus{}
+  OpK.plain{}
+
+def Op.k(o: Nt.Op) -> OpK:
+  match o:
+    case Nt.Op.prim{_}: OpK.prim{}
+    case Nt.Op.plus{}: OpK.plus{}
+    case Nt.Op.minus{}: OpK.minus{}
+    case _: OpK.plain{}
+
+def OpK.eq(a: OpK, b: OpK) -> Bool:
+  match a b:
+    case OpK.prim{} OpK.prim{}: True{}
+    case OpK.plus{} OpK.plus{}: True{}
+    case OpK.minus{} OpK.minus{}: True{}
+    case OpK.plain{} OpK.plain{}: True{}
+    case _ _: False{}
+
+def Op.d(k: OpK, +o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is()) -> Is():
+  match k:
+    case OpK.prim{}: Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps)
+    case OpK.plus{}: Em.Exp.put(Nt.Exp.op{Nt.Op.plus{}, x, y}, at, ps)
+    case OpK.minus{}: Em.Exp.put(Nt.Exp.op{Nt.Op.minus{}, x, y}, at, ps)
+    case OpK.plain{}: Em.Exp.put(x, at, After(o, y, at, ps))
+
+def put.by(k: OpK, +o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), ek: {Op.k(o) == k : OpK}, ep: {Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps) == Op.d(k, o, x, y, at, ps) : Is()}) -> Put<o, x, y, at, ps>:
+  match k:
+    case OpK.prim{}:
+      Nv.op.at(9n, o, o0 => OpK.eq(OpK.prim{}, Op.k(o0)), o0 => Put<o0, x, y, at, ps>, Equal.cong(OpK, Bool, k0 => OpK.eq(OpK.prim{}, k0), Op.k(o), OpK.prim{}, ek), {==}, +p => _ => prim(p, y, x, at, ps))
+    case OpK.plus{}:
+      Nv.op.at(14n, o, o0 => OpK.eq(OpK.plus{}, Op.k(o0)), o0 => Put<o0, x, y, at, ps>, Equal.cong(OpK, Bool, k0 => OpK.eq(OpK.plus{}, k0), Op.k(o), OpK.plus{}, ek), {==}, _ => exp.plus(y, x, at, ps))
+    case OpK.minus{}:
+      Nv.op.at(15n, o, o0 => OpK.eq(OpK.minus{}, Op.k(o0)), o0 => Put<o0, x, y, at, ps>, Equal.cong(OpK, Bool, k0 => OpK.eq(OpK.minus{}, k0), Op.k(o), OpK.minus{}, ek), {==}, _ => exp.minus(y, x, at, ps))
+    case OpK.plain{}:
+      Put.plain{ep}
 
 def put(o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<o, x, y, at, ps>:
-  match o:
-    case Nt.Op.prim{p}: prim(p, y, x, at, ps)
-    case Nt.Op.plus{}: exp.plus(y, x, at, ps)
-    case Nt.Op.minus{}: exp.minus(y, x, at, ps)
-    case Nt.Op.q1{}: Put.plain{{==}}
-    case Nt.Op.succ{}: Put.plain{{==}}
-    case Nt.Op.cons{}: Put.plain{{==}}
-    case Nt.Op.snoc{}: Put.plain{{==}}
-    case Nt.Op.to_u32{}: Put.plain{{==}}
-    case Nt.Op.label{}: Put.plain{{==}}
-    case Nt.Op.build{}: Put.plain{{==}}
-    case Nt.Op.odd{}: Put.plain{{==}}
-    case Nt.Op.data{}: Put.plain{{==}}
-    case Nt.Op.move{}: Put.plain{{==}}
-    case Nt.Op.adr{}: Put.plain{{==}}
-    case Nt.Op.fwd{}: Put.plain{{==}}
-    case Nt.Op.u32_of_num{}: Put.plain{{==}}
-    case Nt.Op.size{}: Put.plain{{==}}
-    case Nt.Op.at{}: Put.plain{{==}}
-    case Nt.Op.span{}: Put.plain{{==}}
-    case Nt.Op.add{}: Put.plain{{==}}
-    case Nt.Op.sub{}: Put.plain{{==}}
-    case Nt.Op.half{}: Put.plain{{==}}
-    case Nt.Op.words{}: Put.plain{{==}}
-    case Nt.Op.slot{}: Put.plain{{==}}
-    case Nt.Op.mul{}: Put.plain{{==}}
-    case Nt.Op.num{}: Put.plain{{==}}
-    case Nt.Op.arr{}: Put.plain{{==}}
-    case Nt.Op.share{}: Put.plain{{==}}
-    case Nt.Op.keep{}: Put.plain{{==}}
-    case Nt.Op.own{}: Put.plain{{==}}
-    case Nt.Op.fresh{}: Put.plain{{==}}
-    case Nt.Op.count{}: Put.plain{{==}}
-    case Nt.Op.from{}: Put.plain{{==}}
-    case Nt.Op.right{}: Put.plain{{==}}
-    case Nt.Op.left{}: Put.plain{{==}}
+  Nv.op.at.f(99n, Is(), o, o0 => Em.Exp.put(Nt.Exp.op{o0, x, y}, at, ps), o0 => Op.d(Op.k(o0), o0, x, y, at, ps),
+    o0 => r => {Em.Exp.put(Nt.Exp.op{o0, x, y}, at, ps) == r : Is()} -> Put<o0, x, y, at, ps>,
+    +o0 => ep => put.by(Op.k(o0), o0, y, x, at, ps, {==}, ep), {==}, Unit{})({==})

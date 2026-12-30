@@ -183,41 +183,45 @@ def size.snoc(env: Sl.Env, +e: Nt.Exp) -> {Env.size(Sl.Env.snoc(env, e)) == 1n+E
 def lt.sum(+a: Nat, +i: Nat) -> Gc.Lt(i, 1n+Nat.add(a, i)):
   K.le.lt(i, 1n+Nat.add(a, i), Sh.le.up(a, i))
 
+type RelCtx is Data:
+  RelCtx{env: Sl.Env, ls: List<&2, Nt.Wd>, h: Ss.Here}
+
+def RelCtx.env(c: RelCtx) -> Sl.Env: match c: case RelCtx{env, _, _}: env
+def RelCtx.ls(c: RelCtx) -> List<&2, Nt.Wd>: match c: case RelCtx{_, ls, _}: ls
+def RelCtx.h(c: RelCtx) -> Ss.Here: match c: case RelCtx{_, _, h}: h
+
+def env.rel.rec(~C: Data, ~RC: C -> RelCtx, ~P: C -> Fl.Val -> Nat -> Type,
+  ~fcon: @+c: C -> @+v: Fl.Val -> @+rest: Fl.Val -> @+i: Nat -> Exp.holds(Sl.Env.at(RelCtx.env(RC(c)), i), Re.Tree.of(v), RelCtx.ls(RC(c)), RelCtx.h(RC(c))) -> Env.rel(rest, RelCtx.env(RC(c)), 1n+i, RelCtx.ls(RC(c)), RelCtx.h(RC(c))) -> P(c, rest, 1n+i) -> P(c, Fl.Val.con{v, rest}, i),
+  ~fnil: @+c: C -> @+i: Nat -> @+r: {i == Env.size(RelCtx.env(RC(c))) : Nat} -> P(c, Fl.Val.nil{}, i),
+  +c: C, e: Fl.Val, +i: Nat, rel: Env.rel(e, RelCtx.env(RC(c)), i, RelCtx.ls(RC(c)), RelCtx.h(RC(c)))) -> P(c, e, i):
+  match e rel:
+    case Fl.Val.con{+v, +rest} Tuple{hd, +tl}: fcon(c, v, rest, i, hd, tl, env.rel.rec(C, RC, P, fcon, fnil, c, rest, 1n+i, tl))
+    case Fl.Val.nil{} +r: fnil(c, i, r)
+    case Fl.Val.lab{_} r: match r:
+    case Fl.Val.rfl{} r: match r:
+    case Fl.Val.opq{} r: match r:
+    case Fl.Val.tup{_, _, _} r: match r:
+    case Fl.Val.ctor{_, _} r: match r:
+    case Fl.Val.nat{_} r: match r:
+    case Fl.Val.u32{_} r: match r:
+    case Fl.Val.word{_, _} r: match r:
+    case Fl.Val.odd{_} r: match r:
+    case Fl.Val.fun{_, _} r: match r:
+    case Fl.Val.exp{_, _} r: match r:
+
 # one more local, and new cells
 def rel.next(e: Fl.Val, +env: Sl.Env, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.Here, -a: Nat, +after: Ss.Here.after(a, h, k), +x: Nt.Wd, rel: Env.rel(e, env, i, ls, h)) -> Env.rel(e, env, i, Nt.Wds.snoc(ls, x), k):
-  match e rel:
-    case Fl.Val.con{+v, rest} Tuple{c, r}: (exp.next(Sl.Env.at(env, i), Re.Tree.of(v), ls, h, k, a, after, x, c), rel.next(rest, env, 1n+i, ls, h, k, a, after, x, r))
-    case Fl.Val.nil{} r: r
-    case Fl.Val.lab{+k1} _: Empty.absurd(Env.rel(Fl.Val.lab{k1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.rfl{} _: Empty.absurd(Env.rel(Fl.Val.rfl{}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.opq{} _: Empty.absurd(Env.rel(Fl.Val.opq{}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.tup{+q1, +a1, +b1} _: Empty.absurd(Env.rel(Fl.Val.tup{q1, a1, b1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.ctor{+k1, +vs1} _: Empty.absurd(Env.rel(Fl.Val.ctor{k1, vs1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.nat{+n1} _: Empty.absurd(Env.rel(Fl.Val.nat{n1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.u32{+u1} _: Empty.absurd(Env.rel(Fl.Val.u32{u1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.word{+n1, +w1} _: Empty.absurd(Env.rel(Fl.Val.word{n1, w1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.odd{+k1} _: Empty.absurd(Env.rel(Fl.Val.odd{k1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.fun{+f1, +vs1} _: Empty.absurd(Env.rel(Fl.Val.fun{f1, vs1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
-    case Fl.Val.exp{+f1, +vs1} _: Empty.absurd(Env.rel(Fl.Val.exp{f1, vs1}, env, i, Nt.Wds.snoc(ls, x), k), rel)
+  env.rel.rec(RelCtx, c => c, c => u => i0 => @+k0: Ss.Here -> @-a0: Nat -> @+af0: Ss.Here.after(a0, RelCtx.h(c), k0) -> @+x0: Nt.Wd -> Env.rel(u, RelCtx.env(c), i0, Nt.Wds.snoc(RelCtx.ls(c), x0), k0),
+    +c => +v => +_ => +i0 => hd => _ => ih => +k0 => a0 => +af0 => +x0 => (exp.next(Sl.Env.at(RelCtx.env(c), i0), Re.Tree.of(v), RelCtx.ls(c), RelCtx.h(c), k0, a0, af0, x0, hd), ih(k0, a0, af0, x0)),
+    +_ => +_ => r => +_ => _ => +_ => +_ => r,
+    RelCtx{env, ls, h}, e, i, rel)(k, a, after, x)
 
 # an environment has as many levels as values
 def rel.size(e: Fl.Val, +env: Sl.Env, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Env.rel(e, env, i, ls, h)) -> {Nat.add(Fl.Val.length(e), i) == Env.size(env) : Nat}:
-  match e rel:
-    case Fl.Val.con{_, +rest} Tuple{_, r}:
-      %K.add.succ(Fl.Val.length(rest), i) : {_ == Env.size(env) : Nat}
-      rel.size(rest, env, 1n+i, ls, h, r)
-    case Fl.Val.nil{} r: r
-    case Fl.Val.lab{+k1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.lab{k1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.rfl{} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.rfl{}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.opq{} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.opq{}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.tup{+q1, +a1, +b1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.tup{q1, a1, b1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.ctor{+k1, +vs1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.ctor{k1, vs1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.nat{+n1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.nat{n1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.u32{+u1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.u32{u1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.word{+n1, +w1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.word{n1, w1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.odd{+k1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.odd{k1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.fun{+f1, +vs1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.fun{f1, vs1}), i) == Env.size(env) : Nat}, rel)
-    case Fl.Val.exp{+f1, +vs1} _: Empty.absurd({Nat.add(Fl.Val.length(Fl.Val.exp{f1, vs1}), i) == Env.size(env) : Nat}, rel)
+  env.rel.rec(RelCtx, c => c, c => u => i0 => {Nat.add(Fl.Val.length(u), i0) == Env.size(RelCtx.env(c)) : Nat},
+    +c => +_ => +rest => +i0 => _ => _ => ih => (%K.add.succ(Fl.Val.length(rest), i0) : {_ == Env.size(RelCtx.env(c)) : Nat}; ih),
+    +_ => +_ => r => r,
+    RelCtx{env, ls, h}, e, i, rel)
 
 def rel.lt(+rest: Fl.Val, +env: Sl.Env, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, r: Env.rel(rest, env, 1n+i, ls, h)) -> Gc.Lt(i, Env.size(env)):
   %rel.size(rest, env, 1n+i, ls, h, r) : Gc.Lt(i, _)
@@ -242,20 +246,10 @@ def rel.end(+env: Sl.Env, +x: Nt.Exp, +i: Nat, r: {i == Env.size(env) : Nat}) ->
 # one more value v, which the expression x gives
 def rel.more(e: Fl.Val, +env: Sl.Env, +x: Nt.Exp, +v: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Env.rel(e, env, i, ls, h), +holds: Exp.holds(x, Re.Tree.of(v), ls, h)) ->
   Env.rel(Fl.Val.snoc(e, v), Sl.Env.snoc(env, x), i, ls, h):
-  match e rel:
-    case Fl.Val.con{+u, +rest} Tuple{c, +r}: (rel.old(u, env, x, i, ls, h, rel.lt(rest, env, i, ls, h, r), c), rel.more(rest, env, x, v, 1n+i, ls, h, r, holds))
-    case Fl.Val.nil{} +r: (rel.new(v, env, x, i, ls, h, r, holds), rel.end(env, x, i, r))
-    case Fl.Val.lab{+k1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.lab{k1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.rfl{} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.rfl{}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.opq{} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.opq{}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.tup{+q1, +a1, +b1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.tup{q1, a1, b1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.ctor{+k1, +vs1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.ctor{k1, vs1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.nat{+n1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.nat{n1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.u32{+u1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.u32{u1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.word{+n1, +w1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.word{n1, w1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.odd{+k1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.odd{k1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.fun{+f1, +vs1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.fun{f1, vs1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
-    case Fl.Val.exp{+f1, +vs1} _: Empty.absurd(Env.rel(Fl.Val.snoc(Fl.Val.exp{f1, vs1}, v), Sl.Env.snoc(env, x), i, ls, h), rel)
+  env.rel.rec(RelCtx, c => c, c => u => i0 => @+x0: Nt.Exp -> @+v0: Fl.Val -> @+ho0: Exp.holds(x0, Re.Tree.of(v0), RelCtx.ls(c), RelCtx.h(c)) -> Env.rel(Fl.Val.snoc(u, v0), Sl.Env.snoc(RelCtx.env(c), x0), i0, RelCtx.ls(c), RelCtx.h(c)),
+    +c => +u => +rest => +i0 => hd => r => ih => +x0 => +v0 => +ho0 => (rel.old(u, RelCtx.env(c), x0, i0, RelCtx.ls(c), RelCtx.h(c), rel.lt(rest, RelCtx.env(c), i0, RelCtx.ls(c), RelCtx.h(c), r), hd), ih(x0, v0, ho0)),
+    +c => +i0 => +r => +x0 => +v0 => +ho0 => (rel.new(v0, RelCtx.env(c), x0, i0, RelCtx.ls(c), RelCtx.h(c), r, ho0), rel.end(RelCtx.env(c), x0, i0, r)),
+    RelCtx{env, ls, h}, e, i, rel)(x, v, holds)
 
 def rel.at.fst(-A: Data, -B: Data, p: Gc.And(A, B)) -> A:
   match p:

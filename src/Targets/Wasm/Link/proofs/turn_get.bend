@@ -10,6 +10,7 @@ import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
 import ../../Model/impl.bend as Wm
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
@@ -74,7 +75,7 @@ def has.fits(+a: Nat, +k: Nat, +p: Nat, h: {Nt.Mem.has_bytes(a, k, p) == True{} 
 # -----
 
 # the byte i of the word c
-def byte.at(i: Nat, +c: Nat, +mem: Mm.Wasm.Bytes, +l: {Nat.is_lt(i, 8n) == True{} : Bool}) -> {Hs.At(Nat.add(i, Q.times2(3n, c)), mem) == Mw.nth(i, 8n, A.Mem.word(c, mem)) : Word(8n)}:
+def byte.at(i: Nat, +c: Nat, +mem: Mm.Wasm.Bytes(), +l: {Nat.is_lt(i, 8n) == True{} : Bool}) -> {Hs.At(Nat.add(i, Q.times2(3n, c)), mem) == Mw.nth(i, 8n, A.Mem.word(c, mem)) : Word(8n)}:
   match i:
     case 0n:
       Hs.at.word(False{}, False{}, False{}, c, mem)
@@ -103,7 +104,7 @@ def Byte(w: Maybe<&2, Nt.Wd>) -> Word(8n):
       Word.zero(8n)
 
 # the byte x after the address a. pl: the word and the place of this byte
-def byte.of(pl: Nt.Place, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +b: Word(8n), +h: Sa.Mems(m, 0n, mem, n), +ep: {Nt.Place.of(x, a) == pl : Nt.Place}, +e: {Nt.Mem.byte(m, p, pl) == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>}) ->
+def byte.of(pl: Nt.Place, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +b: Word(8n), +h: Sa.Mems(m, 0n, mem, n), +ep: {Nt.Place.of(x, a) == pl : Nt.Place}, +e: {Nt.Mem.byte(m, p, pl) == Some{Nt.Wd.word{8n, b}} : Maybe<&2, Nt.Wd>}) ->
   {Hs.At(Nat.add(x, Q.times2(3n, a)), mem) == b : Word(8n)}:
   match pl:
     case Nt.Place{+c, +i}:
@@ -124,6 +125,10 @@ def Joined(-x: Maybe<&2, Nt.Wd>, -y: Maybe<&2, Re.Bs()>, -bs: Re.Bs()) -> Data:
 
 def joined.word(k: Nat, +b: Word(k), y: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.Bytes.con(Some{Nt.Wd.word{k, b}}, y) == Some{bs} : Maybe<&2, Re.Bs()>}) -> Joined(Some{Nt.Wd.word{k, b}}, y, bs):
   match k y:
+    case 8n Some{+rest}:
+      (b, (rest, ({==}, ({==}, K.some.inj(Re.Bs(), Con{b, rest}, bs, e)))))
+    case 8n None{}:
+      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.word{8n, b}}, None{}, bs), bs, e)
     case 0n +y0:
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.word{0n, b}}, y0, bs), bs, e)
     case 1n +y0:
@@ -140,10 +145,6 @@ def joined.word(k: Nat, +b: Word(k), y: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.word{6n, b}}, y0, bs), bs, e)
     case 7n +y0:
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.word{7n, b}}, y0, bs), bs, e)
-    case 8n Some{+rest}:
-      (b, (rest, ({==}, ({==}, K.some.inj(Re.Bs(), Con{b, rest}, bs, e)))))
-    case 8n None{}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.word{8n, b}}, None{}, bs), bs, e)
     case 9n++j +y0:
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.word{9n+j, b}}, y0, bs), bs, e)
 
@@ -151,51 +152,13 @@ def joined(x: Maybe<&2, Nt.Wd>, +y: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.Byt
   match x:
     case None{}:
       K.none.some(Re.Bs(), Joined(None{}, y, bs), bs, e)
-    case Some{Nt.Wd.ptr{+a, +b, +c, +uw1692}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.ptr{a, b, c, uw1692}}, y, bs), bs, e)
-    case Some{Nt.Wd.ctor{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.ctor{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.odd{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.odd{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.lab{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.lab{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.rfl{}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.rfl{}}, y, bs), bs, e)
-    case Some{Nt.Wd.opq{}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.opq{}}, y, bs), bs, e)
-    case Some{Nt.Wd.nil{}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.nil{}}, y, bs), bs, e)
-    case Some{Nt.Wd.nat{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.nat{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.word{+k, +b}}:
-      joined.word(k, b, y, bs, e)
-    case Some{Nt.Wd.u32{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.u32{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.fun{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.fun{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.exp{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.exp{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.none{}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.none{}}, y, bs), bs, e)
-    case Some{Nt.Wd.hdr{+a, +b}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.hdr{a, b}}, y, bs), bs, e)
-    case Some{Nt.Wd.fwd{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.fwd{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.adr{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.adr{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.num{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.num{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.slot{+a, +b}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.slot{a, b}}, y, bs), bs, e)
-    case Some{Nt.Wd.raw{+a}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.raw{a}}, y, bs), bs, e)
-    case Some{Nt.Wd.flat{+ws, +pg}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.flat{ws, pg}}, y, bs), bs, e)
-    case Some{Nt.Wd.arr{+ax, +sx, +kx, +uw1693}}:
-      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.arr{ax, sx, kx, uw1693}}, y, bs), bs, e)
+    case Some{w}:
+      Nv.wd.at.f(8n, Maybe<&2, Re.Bs()>, w, u => Nt.Bytes.con(Some{u}, y), _ => None{}, u => r => {r == Some{bs} : Maybe<&2, Re.Bs()>} -> Joined(Some{u}, y, bs),
+        u => e0 => K.none.some(Re.Bs(), Joined(Some{u}, y, bs), bs, e0), {==},
+        k => b => e0 => joined.word(k, b, y, bs, e0))(e)
 
 # k bytes, from the byte x after the address a on
-def bytes.of(+k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, -bs: Re.Bs(), +h: Sa.Mems(m, 0n, mem, n), j: Joined(Nt.Mem.byte(m, p, Nt.Place.of(x, a)), Nt.Mem.bytes(k, 1n+x, a, m, p), bs),
+def bytes.of(+k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, -bs: Re.Bs(), +h: Sa.Mems(m, 0n, mem, n), j: Joined(Nt.Mem.byte(m, p, Nt.Place.of(x, a)), Nt.Mem.bytes(k, 1n+x, a, m, p), bs),
   ih: @+rest: Re.Bs() -> {Nt.Mem.bytes(k, 1n+x, a, m, p) == Some{rest} : Maybe<&2, Re.Bs()>} -> {Hs.Read(k, 1n+Nat.add(x, Q.times2(3n, a)), mem) == rest : Re.Bs()}) -> {Hs.Read(1n+k, Nat.add(x, Q.times2(3n, a)), mem) == bs : Re.Bs()}:
   (+b, j1) = j
   (+rest, j2) = j1
@@ -206,7 +169,7 @@ def bytes.of(+k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Byt
   %Equal.sym(Word(8n), Hs.At(c, mem), b, byte.of(Nt.Place.of(x, a), x, a, m, p, mem, n, b, h, {==}, eb)) : {Con{_, Hs.Read(k, 1n+c, mem)} == Con{b, rest} : Re.Bs()}
   Equal.cong(Re.Bs(), Re.Bs(), l => Con{b, l}, Hs.Read(k, 1n+c, mem), rest, ih(rest, er))
 
-def bytes(k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +h: Sa.Mems(m, 0n, mem, n), e: {Nt.Mem.bytes(k, x, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>}) -> {Hs.Read(k, Nat.add(x, Q.times2(3n, a)), mem) == bs : Re.Bs()}:
+def bytes(k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +h: Sa.Mems(m, 0n, mem, n), e: {Nt.Mem.bytes(k, x, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>}) -> {Hs.Read(k, Nat.add(x, Q.times2(3n, a)), mem) == bs : Re.Bs()}:
   match k:
     case 0n:
       K.some.inj(Re.Bs(), Nil{}, bs, e)
@@ -239,7 +202,7 @@ def read.if(b: Bool, -r: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.State.read.if(
       K.none.some(Re.Bs(), K.P2({False{} == True{} : Bool}, {r == Some{bs} : Maybe<&2, Re.Bs()>}), bs, e)
 
 # the two numbers of 32 bits that the host reads first
-def heads(+p: Nat, +mem: Mm.Wasm.Bytes, +a: Nat, +k: Nat, +few: A.Few(p), +h0: A.Has(p, 0n), +ea: {H.lo(A.Mem.word(0n, mem)) == U.U(Q.times2(3n, a)) : U32}, +ek: {H.hi(A.Mem.word(0n, mem)) == U.U(k) : U32}) ->
+def heads(+p: Nat, +mem: Mm.Wasm.Bytes(), +a: Nat, +k: Nat, +few: A.Few(p), +h0: A.Has(p, 0n), +ea: {H.lo(A.Mem.word(0n, mem)) == U.U(Q.times2(3n, a)) : U32}, +ek: {H.hi(A.Mem.word(0n, mem)) == U.U(k) : U32}) ->
   {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), mem, U.U(Q.times2(3n, a)), U.U(k)) : Maybe<&2, Re.Bs()>}:
   +x = U.U(Q.times2(3n, a))
   +y = U.U(k)
@@ -253,13 +216,13 @@ def heads(+p: Nat, +mem: Mm.Wasm.Bytes, +a: Nat, +k: Nat, +few: A.Few(p), +h0: A
   {==}
 
 # the k bytes from the address a on
-def body(+p: Nat, +mem: Mm.Wasm.Bytes, +a: Nat, +k: Nat, +bs: Re.Bs(), +few: A.Few(p), +ha: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +hk: {N.fits(32n, k) == True{} : Bool}, +r: {Nat.is_le(Nat.add(Q.times2(3n, a), k), Q.times2(16n, p)) == True{} : Bool},
+def body(+p: Nat, +mem: Mm.Wasm.Bytes(), +a: Nat, +k: Nat, +bs: Re.Bs(), +few: A.Few(p), +ha: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +hk: {N.fits(32n, k) == True{} : Bool}, +r: {Nat.is_le(Nat.add(Q.times2(3n, a), k), Q.times2(16n, p)) == True{} : Bool},
   eb: {Hs.Read(k, Q.times2(3n, a), mem) == bs : Re.Bs()}) -> {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), mem, U.U(Q.times2(3n, a)), U.U(k)) == Some{bs} : Maybe<&2, Re.Bs()>}:
   %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), True{}, Hs.fits(p, Q.times2(3n, a), k, few, ha, hk, r)) : {Wm.Wasm.run.output.if(_, mem, U.U(Q.times2(3n, a)), U.U(k)) == Some{bs} : Maybe<&2, Re.Bs()>}
   %Equal.sym(Nat, U32.to_nat(U.U(k)), k, U321.to.from(k, hk)) : {Some{Ex.Wasm.read.bytes(_, mem, U.U(Q.times2(3n, a)))} == Some{bs} : Maybe<&2, Re.Bs()>}
   Equal.cong(Re.Bs(), Maybe<&2, Re.Bs()>, l => Some{l}, Ex.Wasm.read.bytes(k, mem, U.U(Q.times2(3n, a))), bs, Equal.trans(Re.Bs(), Ex.Wasm.read.bytes(k, mem, U.U(Q.times2(3n, a))), Hs.Read(k, Q.times2(3n, a), mem), bs, Hs.read(k, Q.times2(3n, a), mem), eb))
 
-def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == Nt.Wd.slot{a, k} : Nt.Wd}, +iv: Re.Is(n, Nt.Wd.slot{a, k}, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, Nt.Wd.slot{a, k}) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
+def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == Nt.Wd.slot{a, k} : Nt.Wd}, +iv: Re.Is(n, Nt.Wd.slot{a, k}, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, Nt.Wd.slot{a, k}) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
   {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}:
   (+h1, +h2) = h
   (+ok, +iv2) = iv
@@ -279,52 +242,13 @@ def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nu
     body(p, mem, a, k, bs, few, ha, hk, room(a, k, p, has.room(a, k, p, has)), bytes(k, 0n, a, m, p, mem, n, bs, h1, K.p2.snd({Nt.Mem.has_bytes(a, k, p) == True{} : Bool}, {Nt.Mem.bytes(k, 0n, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>}, q))))
 
 # g: the word 0
-def word0(g: Nt.Wd, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == g : Nt.Wd}, +iv: Re.Is(n, g, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, g) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
+def word0(g: Nt.Wd, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == g : Nt.Wd}, +iv: Re.Is(n, g, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, g) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
   {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}:
-  match g:
-    case Nt.Wd.ptr{_, _, _, _}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.ctor{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.odd{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.lab{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.rfl{}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.opq{}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.nil{}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.nat{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.word{_, _}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.u32{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.fun{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.exp{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.none{}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.slot{+a, +k}:
-      slot(a, k, m, p, mem, n, bs, few, h, eg, iv, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e)
+  Nv.wd.at.f(19n, Maybe<&2, Re.Bs()>, g, u => Nt.Mem.read(m, p, u), _ => None{},
+    u => r => {Nt.Mem.get(m, 0n) == u : Nt.Wd} -> Re.Is(n, u, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))) -> {r == Some{bs} : Maybe<&2, Re.Bs()>} -> {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>},
+    _ => _ => _ => e0 => K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e0), {==},
+    a => k => eg0 => iv0 => e0 => slot(a, k, m, p, mem, n, bs, few, h, eg0, iv0, e0))(eg, iv, e)
 
-def output(+m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +e: {Nt.Mem.read(m, p, Nt.Mem.get(m, 0n)) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
+def output(+m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +e: {Nt.Mem.read(m, p, Nt.Mem.get(m, 0n)) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
   {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}:
   word0(Nt.Mem.get(m, 0n), m, p, mem, n, bs, few, h, {==}, Sa.mems.get(m, 0n, 0n, mem, n, K.p2.fst(Sa.Mems(m, 0n, mem, n), Sa.InMem(m, 0n, p), h)), e)
