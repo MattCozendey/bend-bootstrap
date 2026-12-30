@@ -4,6 +4,7 @@
 # made: the code Em.New.put pushes the pointer to the new cell.
 
 import Base
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/shared/memory.bend as Mm
 import ../../Model/shared/exec.bend as Ex
@@ -143,28 +144,12 @@ def fits.head(w: Nt.Wd, -rs: Sa.Wds(), -k: List<&2, Word(8n)>, -m: Nat, -n: Nat,
     {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{w, rs}) == (Nat.is_eq(n, 2n) && Nt.Wd.all_flagged(Con{w, rs})) : Bool} ->
     {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{w, rs}) == (Nat.is_eq(n, 2n) && Nt.Wd.all_flagged(Con{w, rs})) : Bool} ->
     {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{w, rs}) == (Nat.is_eq(n, 2n) && Nt.Wd.all_flagged(rs)) : Bool} -> R) -> R:
-  match w:
-    case Nt.Wd.ptr{_, _, _, _}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.ctor{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.odd{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.lab{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.rfl{}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.opq{}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.nil{}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.nat{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.word{_, _}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.u32{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.fun{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.exp{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.none{}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.hdr{_, _}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.fwd{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.adr{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.num{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.slot{_, _}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.raw{_}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.flat{_, _}: use({==}, {==}, {==}, {==})
-    case Nt.Wd.arr{_, _, _, _}: use({==}, {==}, {==}, {==})
+  +head = w
+  use(
+    Nv.wd.eq(Bool, head, x => Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{x, rs}), x => (Nat.is_eq(m, n) && Nat.is_lt(0n, n) && Nat.is_lt(n, 16n) && Nt.Wd.all_flagged(Con{x, rs})), {==}),
+    Nv.wd.eq(Bool, head, x => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{x, rs}), x => (Nat.is_eq(n, 2n) && Nt.Wd.all_flagged(Con{x, rs})), {==}),
+    Nv.wd.eq(Bool, head, x => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{x, rs}), x => (Nat.is_eq(n, 2n) && Nt.Wd.all_flagged(Con{x, rs})), {==}),
+    Nv.wd.eq(Bool, head, x => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{x, rs}), x => (Nat.is_eq(n, 2n) && Nt.Wd.all_flagged(rs)), {==}))
 
 def fits.ctor(us: Sa.Wds(), -k: List<&2, Word(8n)>, -m0: Nat, -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.ctor{k, m0}, k1, us) == True{} : Bool}) -> {(Nat.is_eq(m0, k1) && Nat.is_lt(0n, k1) && Nat.is_lt(k1, 16n) && Nt.Wd.all_flagged(us)) == True{} : Bool}:
   match us:
