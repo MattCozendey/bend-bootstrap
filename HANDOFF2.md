@@ -30,8 +30,16 @@ These counts cover tracked `src/**/*.bend` files. Count Unicode characters after
 | Parent d4dff66c | 2,058 | 694,938 | 39,633,109 | 587,936 | 36,332,923 |
 | First checkpoint 9a00fe28 | 2,059 | 695,147 | 39,514,366 | 588,072 | 36,213,191 |
 | Second checkpoint | 2,060 | 690,035 | 39,089,767 | 582,723 | 35,782,594 |
+| Third checkpoint | 2,064 | 687,647 | 38,923,367 | 580,302 | 35,627,812 |
 
-At the second checkpoint the branch removes 4,903 lines and 543,342 non-whitespace characters relative to the parent. The 30–50% target is still open.
+The third checkpoint removes 7,291 lines and 709,742 non-whitespace characters relative to the parent. Relative to main the reductions are 17.06% and 15.11%. Both measures remain below 30%.
+
+### Third checkpoint
+
+- Selection proofs pass one existing seven-field point through the simulation. The shared continuation and ordinary-operation proof cover tuple, constructor, list, function, expression and pick. Only proof modules changed in this pass. All 740 declarations in the 17 edited files passed the project checker, as did the seven surrounding files checked separately.
+- The compiler shares the induction for edits and swaps of numeric terms. The runtime, WASM linker and SPIR-V stages use native word and test views. The SPIR-V linker and build share the upper bound on emitted test steps.
+- The SPIR-V edit proof now follows linked steps, carrying the clean-slot and layout hypotheses and preserving old addresses on append. See the clean, patches and trail files under Link/proofs.
+- Built the front compiler with the seed in an isolated tree and paired it with its own float library. The 19 programs matched main's instruction and allocation counts. The same 18 programs had identical binaries. The float module was 2.3% smaller. On the fixed front input, the new compiler used 111,492,119,335 instructions and 1,085,521,095 words. The compiler itself was 26,179,017 bytes, 511,928 bytes above main. No Lean or kernel run was used for this batch.
 
 ### Second checkpoint
 
@@ -71,11 +79,10 @@ The small timing samples varied. In a separate run that rotated all six executio
 
 ### Blockers before release
 
-1. `FRESH=1 bun tools/verdict.ts WORK` refused the current solver because the Lean library did not match `bin/solver.json`. Start with the kernel. Do not edit metadata to make this pass.
+1. `FRESH=1 bun tools/verdict.ts WORK` refused the current solver because the Lean library did not match `bin/solver.json`. Do not edit metadata to make this pass.
 2. `KERNEL=1 FRESH=1 bun tools/verdict.ts WORK` stopped during emission with “an application past its head's known type”. A diagnostic run on `src/Theory/proofs/part_runs.bend` reported `Book/proofs/view_term:term.data_ind`. Investigate the uses in `swap_walk`, `swap_back`, `swap_run` and `run_rewrite`. Check emitted books as well as local proofs. A successful local check alone missed this failure.
 3. `BEND=1 KERNEL=1 FRESH=1 bun tools/verdict.ts WORK` exposed oversized template arguments in `alive_off` and `seen.cells`. Both were rewritten. The subsequent pinned-parser process exited 137 after 212 seconds on a 9.7 GiB host. The two whole-book attempts are diagnostic checkpoints. Neither accepted this branch. Further checks use the project checker.
-4. For SPIR-V, check the clean-slot and layout hypotheses against the actual edit path. The two-lane model comparisons are recorded above.
-5. The project checker is the requested judge. The earlier Lean and kernel results are historical diagnostics only. Generated sources, frozen statements and checked-in binaries remain as inherited.
+4. The project checker is the requested judge. The earlier Lean and kernel results are historical diagnostics only. Generated sources, frozen statements and checked-in binaries remain as inherited.
 
 ## Specifications and proofs
 
