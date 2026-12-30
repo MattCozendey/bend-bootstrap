@@ -11,7 +11,7 @@ type Worker is Data:
 
 type Service is Data:
   Service.off{}
-  Service.closed{jobs: J.Jobs}
+  Service.closed{slot: Nat, jobs: J.Jobs}
   Service.live{worker: Worker}
   Service.flight{worker: Worker}
   Service.short{}
@@ -40,6 +40,18 @@ def Service.start(slot: Nat, started: H.Answer) -> Service:
     case _:
       Service.wrong{}
 
+# A terminal role can still own ranges until the last pin is released.
+def Service.slot(s: Service) -> Maybe<&2, Nat>:
+  match s:
+    case Service.live{Worker{slot, _, _, _}}:
+      Some{slot}
+    case Service.flight{Worker{slot, _, _, _}}:
+      Some{slot}
+    case Service.closed{slot, _}:
+      Some{slot}
+    case _:
+      None{}
+
 def Service.present(s: Service) -> Bool:
   match s:
     case Service.live{_}:
@@ -62,7 +74,7 @@ def Service.job(s: Service, k: P.Key()) -> Maybe<&2, J.Job>:
       J.Jobs.get(js, k)
     case Service.flight{Worker{_, _, js, _}}:
       J.Jobs.get(js, k)
-    case Service.closed{js}:
+    case Service.closed{_, js}:
       J.Jobs.get(js, k)
     case _:
       None{}
@@ -116,23 +128,23 @@ def Service.close(s: Service, k: P.Key(), cancel: Bool) -> Service:
       Service.flight{Worker.close(w, k, cancel)}
     case Service.live{w}:
       Service.live{Worker.close(w, k, cancel)}
-    case Service.closed{js}:
-      Service.closed{J.Jobs.remove(js, k)}
+    case Service.closed{slot, js}:
+      Service.closed{slot, J.Jobs.remove(js, k)}
     case other:
       other
 
 def Dispatch.idle(s: Service, change: H.Change) -> Dispatch:
   Dispatch{s, D.Cmd.idle{}, change, False{}}
 
-def Service.closed.drop(sent: J.Sent) -> After:
+def Service.closed.drop(slot: Nat, sent: J.Sent) -> After:
   match sent:
     case J.Sent{js, _, change}:
-      After{Service.closed{js}, change}
+      After{Service.closed{slot, js}, change}
 
 def Worker.loss(w: Worker, change: H.Change) -> After:
   match w:
-    case Worker{_, g, js, _}:
-      Service.closed.drop(J.Jobs.flush(J.Jobs.shutdown(js), P.Graph.end(g, change)))
+    case Worker{slot, g, js, _}:
+      Service.closed.drop(slot, J.Jobs.flush(J.Jobs.shutdown(js), P.Graph.end(g, change)))
 
 # The machine has stopped. Pinned results may still be consumed.
 def Service.loss(s: Service, change: H.Change) -> After:
@@ -270,18 +282,18 @@ def Service.after(l: R.Links, s: Service, h: D.Hook, change: H.Change) -> After:
 def Service.finish(l: R.Links, s: Service, reply: H.Answer, change: H.Change) -> After:
   Service.after(l, s, D.Hook.of(reply), change)
 
-def Service.closed.drain(sent: J.Sent) -> Dispatch:
+def Service.closed.drain(slot: Nat, sent: J.Sent) -> Dispatch:
   match sent:
     case J.Sent{js, _, change}:
-      Dispatch.idle(Service.closed{js}, change)
+      Dispatch.idle(Service.closed{slot, js}, change)
 
 def Service.drain(s: Service, extra: D.Cmd, change: H.Change) -> Dispatch:
   match s:
     case Service.live{Worker{slot, g, +js, mail}}:
       notes = D.Cmd.plus(extra, J.Jobs.taken(js, J.Mail.control(mail)))
       Worker.sent(slot, g, J.Jobs.send(J.Jobs.drain(js), D.Cmd.drain{notes}, change))
-    case Service.closed{js}:
-      Service.closed.drain(J.Jobs.flush(J.Jobs.drain(js), change))
+    case Service.closed{slot, js}:
+      Service.closed.drain(slot, J.Jobs.flush(J.Jobs.drain(js), change))
     case Service.flight{_}:
       Dispatch.idle(Service.wrong{}, change)
     case other:
@@ -312,7 +324,7 @@ def Service.notice(s: Service, change: H.Change) -> Dispatch:
       Service.released(tasks => Service.live{Worker{slot, g, tasks, mail}}, J.Jobs.notice(js, change))
     case Service.flight{Worker{slot, g, js, mail}}:
       Service.released(tasks => Service.flight{Worker{slot, g, tasks, mail}}, J.Jobs.notice(js, change))
-    case Service.closed{js}:
-      Service.released(tasks => Service.closed{tasks}, J.Jobs.notice(js, change))
+    case Service.closed{slot, js}:
+      Service.released(tasks => Service.closed{slot, tasks}, J.Jobs.notice(js, change))
     case other:
       Dispatch.idle(other, change)
