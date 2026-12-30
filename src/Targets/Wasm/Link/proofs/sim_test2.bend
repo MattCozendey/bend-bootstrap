@@ -14,16 +14,13 @@ import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
-import ../../shared/proofs/fixed.bend as Fx
 import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/frag.bend as Fg
-import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./look.bend as Lk
 import ./range.bend as Ra
 import ./kinds.bend as Kd
-import ./equal.bend as Eq
 import ./compare.bend as Cm
 import ./rels.bend as Rl
 import ./ctors.bend as Ct
@@ -31,46 +28,23 @@ import ./finds.bend as Fi
 import ./place.bend as Pc
 import ./short.bend as Sh
 import ./seen.bend as Se
+import ./sim_test.bend as St
 import ../../../../Shared/proofs/u32.bend as U321
 
 # Whole words
 # -----------
 
-def rfl(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.rfl{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.rfl{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
-  +n = Pc.Pl.n(p)
-  +w = Se.whole(x, Nt.Test.rfl{}, y, n, hx, lx, b, rx, e)
-  +ee = {(%Equal.sym(U32, hx, Re.Hi(n, x), Fi.hx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(_, 272), U32.is_eq(lx, 0)) == b : Bool};
-      %Equal.sym(U32, lx, Re.Lw(n, x), Fi.lx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(Re.Hi(n, x), 272), U32.is_eq(_, 0)) == b : Bool};
-      Eq.rfl(x, n, y, b, m, Se.Whole.ok(n, x, hx, lx, w), e) : {Bool.and(U32.is_eq(hx, 272), U32.is_eq(lx, 0)) == b : Bool}) : {Bool.and(U32.is_eq(hx, 272), U32.is_eq(lx, 0)) == b : Bool}}
-  %ee : Sh.Fin(p, Em.Test.fin(Nt.Test.rfl{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
-  Sh.word(p, 272, 0, ps, hx, lx, st, h, l, r)
-
-def nil(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.nil{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.nil{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
-  +n = Pc.Pl.n(p)
-  +w = Se.whole(x, Nt.Test.nil{}, y, n, hx, lx, b, rx, e)
-  +ee = {(%Equal.sym(U32, hx, Re.Hi(n, x), Fi.hx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(_, 512), U32.is_eq(lx, 0)) == b : Bool};
-      %Equal.sym(U32, lx, Re.Lw(n, x), Fi.lx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(Re.Hi(n, x), 512), U32.is_eq(_, 0)) == b : Bool};
-      Eq.nil(x, n, y, b, m, Se.Whole.ok(n, x, hx, lx, w), e) : {Bool.and(U32.is_eq(hx, 512), U32.is_eq(lx, 0)) == b : Bool}) : {Bool.and(U32.is_eq(hx, 512), U32.is_eq(lx, 0)) == b : Bool}}
-  %ee : Sh.Fin(p, Em.Test.fin(Nt.Test.nil{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
-  Sh.word(p, 512, 0, ps, hx, lx, st, h, l, r)
-
-def none(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.none{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.none{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
-  +n = Pc.Pl.n(p)
-  +w = Se.whole(x, Nt.Test.none{}, y, n, hx, lx, b, rx, e)
-  +ee = {(%Equal.sym(U32, hx, Re.Hi(n, x), Fi.hx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(_, 4294967295), U32.is_eq(lx, 4294967295)) == b : Bool};
-      %Equal.sym(U32, lx, Re.Lw(n, x), Fi.lx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(Re.Hi(n, x), 4294967295), U32.is_eq(_, 4294967295)) == b : Bool};
-      Eq.none(x, n, y, b, m, Se.Whole.ok(n, x, hx, lx, w), e) : {Bool.and(U32.is_eq(hx, 4294967295), U32.is_eq(lx, 4294967295)) == b : Bool}) : {Bool.and(U32.is_eq(hx, 4294967295), U32.is_eq(lx, 4294967295)) == b : Bool}}
-  %ee : Sh.Fin(p, Em.Test.fin(Nt.Test.none{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
-  Sh.none(p, ps, hx, lx, st, h, l, r)
-
-def lab(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +k: Tb.Key(), +uk: Nu.Used(Pc.Pl.n(p), k), +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.lab{k}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.lab{k}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
-  +n = Pc.Pl.n(p)
-  +w = Se.whole(x, Nt.Test.lab{k}, y, n, hx, lx, b, rx, e)
-  +ee = {(%Equal.sym(U32, hx, Re.Hi(n, x), Fi.hx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(_, 656), U32.is_eq(lx, Fx.Cut(Nu.Lab(Pc.Pl.n(p), k)))) == b : Bool};
-      %Equal.sym(U32, lx, Re.Lw(n, x), Fi.lx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(Re.Hi(n, x), 656), U32.is_eq(_, Fx.Cut(Nu.Lab(Pc.Pl.n(p), k)))) == b : Bool};
-      Eq.lab(x, n, y, b, m, k, uk, Se.Whole.ok(n, x, hx, lx, w), e) : {Bool.and(U32.is_eq(hx, 656), U32.is_eq(lx, Fx.Cut(Nu.Lab(Pc.Pl.n(p), k)))) == b : Bool}) : {Bool.and(U32.is_eq(hx, 656), U32.is_eq(lx, Fx.Cut(Nu.Lab(Pc.Pl.n(p), k)))) == b : Bool}}
-  %ee : Sh.Fin(p, Em.Test.fin(Nt.Test.lab{k}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
-  Sh.lab(p, k, ps, hx, lx, st, h, l, r)
+def word(z: St.Trial, -read: U32 -> U32 -> Bool) ->
+  St.Trial.Run(z, read, n => x => read(Re.Hi(n, x), Re.Lw(n, x))):
+  match z:
+    case St.Trial{+p, +ps, +x, +y, +hx, +lx, +st, +h, +l, +b, +o}:
+      +rx => +e => decide => run =>
+        +n = Pc.Pl.n(p)
+        +w = Se.whole(x, o, y, n, hx, lx, b, rx, e)
+        %decide(Se.Whole.ok(n, x, hx, lx, w)) : Sh.Fin(p, Em.Test.fin(o, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
+        %Fi.hx.eq(x, n, hx, lx, w) : Sh.Fin(p, Em.Test.fin(o, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, read(_, Re.Lw(n, x)), st)
+        %Fi.lx.eq(x, n, hx, lx, w) : Sh.Fin(p, Em.Test.fin(o, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, read(hx, _), st)
+        run
 
 def small(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.small{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.small{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
   +n = Pc.Pl.n(p)
@@ -85,25 +59,11 @@ def small(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st
 # Two words
 # ---------
 
-def eq(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.eq{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.eq{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, b, st):
-  %Cm.eq(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.eq{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
-  Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r)
-
-def lt(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.lt{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.lt{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, b, st):
-  %Cm.lt(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.lt{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
-  Sh.lt(p, ps, hx, lx, hy, ly, st, h, l, r)
-
-def same(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.same{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.same{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, b, st):
-  %Cm.same(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.same{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
-  Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r)
-
-def rel.eq(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.eq{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, b, st):
-  %Rl.eq(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.eq{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
-  Sh.eq(p, ps, hx, lx, hy, ly, st, h, l, r)
-
-def rel.lt(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.lt{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, b, st):
-  %Rl.lt(x, y, Pc.Pl.n(p), hx, lx, hy, ly, b, m, rx, ry, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.lt{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
-  Sh.lt(p, ps, hx, lx, hy, ly, st, h, l, r)
+def compare(-p: Pc.Pl, -ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), -h: U32, -l: U32, -b: Bool, -code: Pc.Is(), -v: Bool,
+  same: {v == b : Bool}, run: Sh.Fin(p, code, Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, v, st)) ->
+  Sh.Fin(p, code, Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, b, st):
+  %same : Sh.Fin(p, code, Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, _, st)
+  run
 
 def rel.bit(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.bit{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
   %Rl.bit(x, Pc.Pl.n(p), hx, lx, y, b, rx, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
