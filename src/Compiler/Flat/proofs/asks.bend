@@ -588,30 +588,30 @@ def other(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa
   ih: @+env2: Fa.Env() -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, env2, m, bs, u), k, most)) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, env, n, bs, u), k, most):
   open.rm(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), k, most, +s => +t => +n2 => ih(Fa.Env.push(Fa.Env.push(env, s), t), n2))
 
-def StepIH.zs(zs: List<&2, Cd.Atom>, +d5: Cd.Code, w: Cd.Code -> Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+def StepIH.zs(zs: List<&2, Cd.Atom>, +d5: Cd.Code, +whole: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
   match zs:
     case Con{_, Con{_, Con{_, Nil{}}}}:
       @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d5, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), C.Code.cost(d5, True{}), most)
-    case +zs0:
-      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(w(Cd.Code.cut{zs0, d5}), Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(w(Cd.Code.cut{zs0, d5}), False{}), most)
+    case _:
+      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(whole, Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(whole, False{}), most)
 
-def StepIH(c: Cd.Code, step: Nat, w: Cd.Code -> Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+def StepIH(c: Cd.Code, step: Nat, +whole: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
   match c step:
-    case Cd.Code.split{+q1, +a3, +d1} 0n:
-      StepIH(d1, 1n, x => w(Cd.Code.split{q1, a3, x}), h, ns, bs, u, most)
-    case Cd.Code.con{+x1, +y1, +d2} 1n:
-      StepIH(d2, 2n, x => w(Cd.Code.con{x1, y1, x}), h, ns, bs, u, most)
-    case Cd.Code.con{+x2, +y2, +d3} 2n:
-      StepIH(d3, 3n, x => w(Cd.Code.con{x2, y2, x}), h, ns, bs, u, most)
-    case Cd.Code.con{+a5, +a8, +d4} 3n:
-      StepIH(d4, 4n, x => w(Cd.Code.con{a5, a8, x}), h, ns, bs, u, most)
+    case Cd.Code.split{_, _, +d1} 0n:
+      StepIH(d1, 1n, whole, h, ns, bs, u, most)
+    case Cd.Code.con{_, _, +d2} 1n:
+      StepIH(d2, 2n, whole, h, ns, bs, u, most)
+    case Cd.Code.con{_, _, +d3} 2n:
+      StepIH(d3, 3n, whole, h, ns, bs, u, most)
+    case Cd.Code.con{_, _, +d4} 3n:
+      StepIH(d4, 4n, whole, h, ns, bs, u, most)
     case Cd.Code.cut{+zs, +d5} 4n:
-      StepIH.zs(zs, d5, w, h, ns, bs, u, most)
-    case +c0 _:
-      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(w(c0), Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(w(c0), False{}), most)
+      StepIH.zs(zs, d5, whole, h, ns, bs, u, most)
+    case _ _:
+      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(whole, Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(whole, False{}), most)
 
 def OpenGoal(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
-  StepIH(d, 0n, x => x, h, ns, bs, u, most) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), C.Code.cost(Cd.Code.open{a, d}, True{}), most)
+  StepIH(d, 0n, d, h, ns, bs, u, most) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), C.Code.cost(Cd.Code.open{a, d}, True{}), most)
 
 def OpenDef(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
   (@+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(d, False{}), most)) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), C.Code.cost(d, False{}), most)
@@ -650,24 +650,24 @@ def open.near.rm(+a: Cd.Atom, d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s
 
 type Mode is Data:
   Mode.rm{v: View}
-  Mode.ih{step: Nat}
+  Mode.ih{step: Nat, whole: Cd.Code}
 
-def ModeArg(m: Mode, w: Cd.Code -> Cd.Code, c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+def ModeArg(m: Mode, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
   match m:
     case Mode.rm{_}:
       Unit
-    case Mode.ih{_}:
-      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(w(c), Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(w(c), False{}), most)
+    case Mode.ih{_, +whole}:
+      @+env: Fa.Env() -> @+n2: Nat -> Rm(Fa.Code.flat(whole, Fa.Place{h, ns}, env, n2, bs, u), C.Code.cost(whole, False{}), most)
 
-def ModeRet(m: Mode, w: Cd.Code -> Cd.Code, +c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
+def ModeRet(m: Mode, +c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat) -> Type:
   match m:
     case Mode.rm{+v}:
       Rm(Fa.Code.flat(c, Fa.Place{h, ns}, View.env(v), n, bs, u), C.Code.cost(c, View.is_near(v)), most)
-    case Mode.ih{step}:
-      StepIH(c, step, w, h, ns, bs, u, most)
+    case Mode.ih{step, +whole}:
+      StepIH(c, step, whole, h, ns, bs, u, most)
 
-def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, -w: Cd.Code -> Cd.Code, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, +l: Under(c, most), +b: Lows(bs, most), arg: ModeArg(m, w, c, h, ns, bs, u, most)) ->
-  ModeRet(m, w, c, h, ns, n, bs, u, most):
+def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, +l: Under(c, most), +b: Lows(bs, most), arg: ModeArg(m, h, ns, bs, u, most)) ->
+  ModeRet(m, c, h, ns, n, bs, u, most):
   match c m:
     case Cd.Code.ret{_} Mode.rm{_}:
       ({==}, b)
@@ -696,41 +696,41 @@ def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, -w: Cd.C
       (y, l2) = l
       (lf, ld) = l2
       push.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(v), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(v), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, x => x, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs2, u2, most, ld, z, Unit{}))
+        caps.of(View.env(v), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs2, u2, most, ld, z, Unit{}))
     case Cd.Code.clo{+q, +f, +as, +d} Mode.rm{+v}:
       (y, l2) = l
       (lf, ld) = l2
       clo.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(v), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, q, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(v), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, x => x, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => +z => +a => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.atom{a})}}, x => x, n2, bs2, u2, most, ld, z, Unit{}))
+        caps.of(View.env(v), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => +z => +a => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.atom{a})}}, n2, bs2, u2, most, ld, z, Unit{}))
     case Cd.Code.exp{+f, +as, +d} Mode.rm{+v}:
       (y, l2) = l
       (lf, ld) = l2
       exp.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(v), as), 0n, Nil{}), Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(v), as, 0n, Nil{}), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, x => x, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => +z => +a => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.atom{a})}}, x => x, n2, bs2, u2, most, ld, z, Unit{}))
+        caps.of(View.env(v), as, 0n, Nil{}), y, +as2 => +n2 => flat.rm.go(f, h, ns, Mode.rm{View.any{Fa.Env.of(as2)}}, n2, bs, u, most, lf, b, Unit{}), +bs2 => +u2 => +z => +a => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.atom{a})}}, n2, bs2, u2, most, ld, z, Unit{}))
     case Cd.Code.tup{+q, +a, +a2, +d} Mode.rm{+v}:
-      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(v), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(View.env(v), a), Fa.Atom.flat(View.env(v), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.level(View.env(v), n)}}, x => x, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
+      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(v), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(View.env(v), a), Fa.Atom.flat(View.env(v), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.level(View.env(v), n)}}, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
     case Cd.Code.con{+a, +a2, +d} Mode.rm{+v}:
-      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.list{n, Fa.Env.sym(View.env(v), a), Fa.Env.sym(View.env(v), a2)}), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(View.env(v), a), Fa.Atom.flat(View.env(v), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.list{n, Fa.Env.sym(View.env(v), a), Fa.Env.sym(View.env(v), a2)})}}, x => x, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
+      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(v), Fa.Sym.list{n, Fa.Env.sym(View.env(v), a), Fa.Env.sym(View.env(v), a2)}), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(View.env(v), a), Fa.Atom.flat(View.env(v), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(View.env(v), Fa.Sym.list{n, Fa.Env.sym(View.env(v), a), Fa.Env.sym(View.env(v), a2)})}}, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
     case Cd.Code.pap{+k, +q, +a, +d} Mode.rm{+v}:
-      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(v), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, q), [Fa.Atom.flat(View.env(v), a)]}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.level(View.env(v), n)}}, x => x, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
+      with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(v), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, q), [Fa.Atom.flat(View.env(v), a)]}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.level(View.env(v), n)}}, 1n+n, bs, u, most, l, b, Unit{}), +c2 => x => x)
     case Cd.Code.split{+q, +a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(2n, n, View.env(v)), 2n+n, bs, u)
       +k = C.Code.cost(d, False{})
       Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2)), ({==}, b),
-        with.rm(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2), k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(2n, n, View.env(v))}}, x => x, 2n+n, bs, u, most, l, b, Unit{}), +c2 => x => split.le(Fa.Code.needs_pair(c2, n, 8n), q, Fa.Atom.flat(View.env(v), a), c2, k, x)))
+        with.rm(r, d2 => Fa.Split.code(q, Fa.Atom.flat(View.env(v), a), n, d2), k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(2n, n, View.env(v))}}, 2n+n, bs, u, most, l, b, Unit{}), +c2 => x => split.le(Fa.Code.needs_pair(c2, n, 8n), q, Fa.Atom.flat(View.env(v), a), c2, k, x)))
     case Cd.Code.unpair{+a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(3n, n, View.env(v)), 3n+n, bs, u)
       +k = C.Code.cost(d, False{})
-      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}), ({==}, b), with.rm(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}, k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(3n, n, View.env(v))}}, x => x, 3n+n, bs, u, most, l, b, Unit{}), +c2 => x => x))
+      Fk.apart.any(z => Rm(z, Nat.add(32n, k), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.with(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}), ({==}, b), with.rm(r, d2 => Fl.Code.unpair{Fa.Atom.flat(View.env(v), a), d2}, k, Nat.add(32n, k), most, flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.levels(3n, n, View.env(v))}}, 3n+n, bs, u, most, l, b, Unit{}), +c2 => x => x))
     case Cd.Code.data{+a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k = C.Code.cost(d, False{})
-      +y = {flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l, b, Unit{}) : Rm(r, k, most)}
+      +y = {flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs, u, most, l, b, Unit{}) : Rm(r, k, most)}
       Fk.test.any(z => Rm(z, k, most), Fa.Atom.flat(View.env(v), a), v2 => Fl.Val.is_data(v2), bs, u, z => r, d2 => Fl.Code.data{Fa.Atom.flat(View.env(v), a), d2}, (K.le.of_zero(k), b), y, with.rm(r, d2 => Fl.Code.data{Fa.Atom.flat(View.env(v), a), d2}, k, k, most, y, +c2 => x => x))
     case Cd.Code.rfl{+a, +d} Mode.rm{+v}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, View.env(v), n, bs, u)
       +k = C.Code.cost(d, False{})
-      +y = {flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l, b, Unit{}) : Rm(r, k, most)}
+      +y = {flat.rm.go(d, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs, u, most, l, b, Unit{}) : Rm(r, k, most)}
       Fk.test.any(z => Rm(z, k, most), Fa.Atom.flat(View.env(v), a), v2 => Fa.Val.is_rfl(v2), bs, u, z => r, d2 => Fl.Code.rfl{Fa.Atom.flat(View.env(v), a), d2}, (K.le.of_zero(k), b), y, with.rm(r, d2 => Fl.Code.rfl{Fa.Atom.flat(View.env(v), a), d2}, k, k, most, y, +c2 => x => x))
     case Cd.Code.more{+a, +c1, +c2} Mode.rm{+v}:
       (l1, l20) = l
@@ -739,9 +739,9 @@ def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, -w: Cd.C
       +k1 = C.Code.cost(c1, False{})
       +k2 = C.Code.cost(c2, False{})
       +m0 = Nat.max(k1, k2)
-      +y = {flat.rm.go(c1, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l1, b, Unit{}) : Rm(r, k1, most)}
-      Fk.more.any(z => Rm(z, m0, most), Fa.Env.sym(View.env(v), a), z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(v), a), ch, cm}), up(r, k1, m0, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), k2, m0, most, flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l2, b, Unit{}), max.r(k1, k2)),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(v), a), ch, cm}, k1, k2, m0, most, y, +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs2, u2, most, l2, z, Unit{}), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
+      +y = {flat.rm.go(c1, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs, u, most, l1, b, Unit{}) : Rm(r, k1, most)}
+      Fk.more.any(z => Rm(z, m0, most), Fa.Env.sym(View.env(v), a), z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(v), a), ch, cm}), up(r, k1, m0, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), k2, m0, most, flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs, u, most, l2, b, Unit{}), max.r(k1, k2)),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(View.env(v), a), ch, cm}, k1, k2, m0, most, y, +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs2, u2, most, l2, z, Unit{}), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
     case Cd.Code.mat{+a, +j, +c1, +c2} Mode.rm{+v}:
       (l1, l20) = l
       +l2 = l20
@@ -749,9 +749,9 @@ def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, -w: Cd.C
       +k1 = C.Code.cost(c1, False{})
       +k2 = C.Code.cost(c2, False{})
       +m0 = Nat.max(k1, k2)
-      +y = {flat.rm.go(c1, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l1, b, Unit{}) : Rm(r, k1, most)}
-      Fk.mat.any(z => Rm(z, m0, most), Fa.Atom.flat(View.env(v), a), j, bs, u, z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(v), a), j, ch, cm}), (K.le.of_zero(m0), b), up(r, k1, m0, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), k2, m0, most, flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs, u, most, l2, b, Unit{}), max.r(k1, k2)),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(v), a), j, ch, cm}, k1, k2, m0, most, y, +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, n, bs2, u2, most, l2, z, Unit{}), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
+      +y = {flat.rm.go(c1, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs, u, most, l1, b, Unit{}) : Rm(r, k1, most)}
+      Fk.mat.any(z => Rm(z, m0, most), Fa.Atom.flat(View.env(v), a), j, bs, u, z => r, z => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(v), a), j, ch, cm}), (K.le.of_zero(m0), b), up(r, k1, m0, most, y, max.l(k1, k2)), up(Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs, u), k2, m0, most, flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs, u, most, l2, b, Unit{}), max.r(k1, k2)),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(View.env(v), a), j, ch, cm}, k1, k2, m0, most, y, +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, n, bs2, u2, most, l2, z, Unit{}), +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
     case Cd.Code.case{+a, +j, +i, +c1, +c2} Mode.rm{+v}:
       (l1, l2) = l
       +r = Fa.Code.flat(c1, Fa.Place{h, ns}, Fa.Env.levels(i, 1n+n, View.env(v)), Nat.add(i, 1n+n), bs, u)
@@ -760,83 +760,83 @@ def flat.rm.go(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, m: Mode, -w: Cd.C
       +x0 = Fl.Arm.room(j, i)
       +m0 = Nat.max(Nat.add(x0, k1), k2)
       Fk.apart.any(z => Rm(z, Nat.add(24n, m0), most), Fa.Atom.flat(View.env(v), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(24n, m0), most, flat.rm.go(c1, h, ns, Mode.rm{View.any{Fa.Env.levels(i, 1n+n, View.env(v))}}, x => x, Nat.add(i, 1n+n), bs, u, most, l1, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, x => x, 1n+n, bs2, u2, most, l2, z, Unit{}),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(v), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(v), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(24n, m0), most, flat.rm.go(c1, h, ns, Mode.rm{View.any{Fa.Env.levels(i, 1n+n, View.env(v))}}, Nat.add(i, 1n+n), bs, u, most, l1, b, Unit{}), +bs2 => +u2 => z => flat.rm.go(c2, h, ns, Mode.rm{View.any{View.env(v)}}, 1n+n, bs2, u2, most, l2, z, Unit{}),
           +ch => +cm => x => z => max.two(Nat.add(x0, Fl.Code.room(ch)), Fl.Code.room(cm), Nat.add(x0, k1), k2, K.le.mono(x0, Fl.Code.room(ch), k1, x), z)))
     case Cd.Code.cut{Nil{}, +d} Mode.rm{+v}:
-      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Nil{}, View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Nil{}, View.env(v), Lv.Levels.none(Fa.Sym))}}, n, bs, u, most, l, b, Unit{})
     case Cd.Code.cut{Con{+z1, Nil{}}, +d} Mode.rm{+v}:
-      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut([z1], View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut([z1], View.env(v), Lv.Levels.none(Fa.Sym))}}, n, bs, u, most, l, b, Unit{})
     case Cd.Code.cut{Con{+z1, Con{+z2, Nil{}}}, +d} Mode.rm{+v}:
-      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut([z1, z2], View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut([z1, z2], View.env(v), Lv.Levels.none(Fa.Sym))}}, n, bs, u, most, l, b, Unit{})
     case Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}, +d} Mode.rm{+v}:
-      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, View.env(v), Lv.Levels.none(Fa.Sym))}}, x => x, n, bs, u, most, l, b, Unit{})
+      flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.cut(Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, View.env(v), Lv.Levels.none(Fa.Sym))}}, n, bs, u, most, l, b, Unit{})
     case Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Nil{}}}}, +d} Mode.rm{+v}:
-      flat.rm.go(d, h, ns, Mode.rm{View.near{Fa.Env.sym(View.env(v), z1), Fa.Env.sym(View.env(v), z2), Fa.Env.sym(View.env(v), z3)}}, x => x, n, bs, u, most, l, b, Unit{})
+      flat.rm.go(d, h, ns, Mode.rm{View.near{Fa.Env.sym(View.env(v), z1), Fa.Env.sym(View.env(v), z2), Fa.Env.sym(View.env(v), z3)}}, n, bs, u, most, l, b, Unit{})
     case Cd.Code.open{+a, +d} Mode.rm{View.any{+env}}:
       %Equal.sym(Nat, C.Code.cost(Cd.Code.open{a, d}, False{}), C.Code.cost(d, False{}), open.far(a, d)) : Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, env, n, bs, u), _, most)
       open.rm(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), C.Code.cost(d, False{}), most,
-        +s => +t => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(Fa.Env.push(env, s), t)}}, x => x, n2, bs, u, most, l, b, Unit{}))
+        +s => +t => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{Fa.Env.push(Fa.Env.push(env, s), t)}}, n2, bs, u, most, l, b, Unit{}))
     case Cd.Code.open{+a, +d} Mode.rm{View.near{+s0, +s1, +s2}}:
       open.near.rm(a, d, h, ns, s0, s1, s2, n, bs, u, most, b,
-        flat.rm.go(d, h, ns, Mode.ih{0n}, x => x, n, bs, u, most, l, b,
-          +env => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{env}}, x => x, n2, bs, u, most, l, b, Unit{})))
-    case Cd.Code.split{+q1, +a3, +d1} Mode.ih{0n}:
-      flat.rm.go(d1, h, ns, Mode.ih{1n}, x => w(Cd.Code.split{q1, a3, x}), n, bs, u, most, l, b, arg)
-    case Cd.Code.split{_, _, _} Mode.ih{1n+_}:
+        flat.rm.go(d, h, ns, Mode.ih{0n, d}, n, bs, u, most, l, b,
+          +env => +n2 => flat.rm.go(d, h, ns, Mode.rm{View.any{env}}, n2, bs, u, most, l, b, Unit{})))
+    case Cd.Code.split{_, _, +d1} Mode.ih{0n, +whole}:
+      flat.rm.go(d1, h, ns, Mode.ih{1n, whole}, n, bs, u, most, l, b, arg)
+    case Cd.Code.split{_, _, _} Mode.ih{1n+_, _}:
       arg
-    case Cd.Code.con{+x1, +y1, +d2} Mode.ih{1n}:
-      flat.rm.go(d2, h, ns, Mode.ih{2n}, x => w(Cd.Code.con{x1, y1, x}), n, bs, u, most, l, b, arg)
-    case Cd.Code.con{+x2, +y2, +d3} Mode.ih{2n}:
-      flat.rm.go(d3, h, ns, Mode.ih{3n}, x => w(Cd.Code.con{x2, y2, x}), n, bs, u, most, l, b, arg)
-    case Cd.Code.con{+a5, +a8, +d4} Mode.ih{3n}:
-      flat.rm.go(d4, h, ns, Mode.ih{4n}, x => w(Cd.Code.con{a5, a8, x}), n, bs, u, most, l, b, arg)
-    case Cd.Code.con{_, _, _} Mode.ih{0n}:
+    case Cd.Code.con{_, _, +d2} Mode.ih{1n, +whole}:
+      flat.rm.go(d2, h, ns, Mode.ih{2n, whole}, n, bs, u, most, l, b, arg)
+    case Cd.Code.con{_, _, +d3} Mode.ih{2n, +whole}:
+      flat.rm.go(d3, h, ns, Mode.ih{3n, whole}, n, bs, u, most, l, b, arg)
+    case Cd.Code.con{_, _, +d4} Mode.ih{3n, +whole}:
+      flat.rm.go(d4, h, ns, Mode.ih{4n, whole}, n, bs, u, most, l, b, arg)
+    case Cd.Code.con{_, _, _} Mode.ih{0n, _}:
       arg
-    case Cd.Code.con{_, _, _} Mode.ih{4n+_}:
+    case Cd.Code.con{_, _, _} Mode.ih{4n+_, _}:
       arg
-    case Cd.Code.cut{Con{_, Con{_, Con{_, Nil{}}}}, +d5} Mode.ih{4n}:
+    case Cd.Code.cut{Con{_, Con{_, Con{_, Nil{}}}}, +d5} Mode.ih{4n, _}:
       +_ = arg(Lv.Levels.none(Fa.Sym), 0n)
-      +t0 => +t1 => +t2 => +m0 => flat.rm.go(d5, h, ns, Mode.rm{View.near{t0, t1, t2}}, x => x, m0, bs, u, most, l, b, Unit{})
-    case Cd.Code.cut{Nil{}, _} Mode.ih{4n}:
+      +t0 => +t1 => +t2 => +m0 => flat.rm.go(d5, h, ns, Mode.rm{View.near{t0, t1, t2}}, m0, bs, u, most, l, b, Unit{})
+    case Cd.Code.cut{Nil{}, _} Mode.ih{4n, _}:
       arg
-    case Cd.Code.cut{Con{_, Nil{}}, _} Mode.ih{4n}:
+    case Cd.Code.cut{Con{_, Nil{}}, _} Mode.ih{4n, _}:
       arg
-    case Cd.Code.cut{Con{_, Con{_, Nil{}}}, _} Mode.ih{4n}:
+    case Cd.Code.cut{Con{_, Con{_, Nil{}}}, _} Mode.ih{4n, _}:
       arg
-    case Cd.Code.cut{Con{_, Con{_, Con{_, Con{_, _}}}}, _} Mode.ih{4n}:
+    case Cd.Code.cut{Con{_, Con{_, Con{_, Con{_, _}}}}, _} Mode.ih{4n, _}:
       arg
-    case Cd.Code.cut{_, _} Mode.ih{0n}:
+    case Cd.Code.cut{_, _} Mode.ih{0n, _}:
       arg
-    case Cd.Code.cut{_, _} Mode.ih{1n}:
+    case Cd.Code.cut{_, _} Mode.ih{1n, _}:
       arg
-    case Cd.Code.cut{_, _} Mode.ih{2n}:
+    case Cd.Code.cut{_, _} Mode.ih{2n, _}:
       arg
-    case Cd.Code.cut{_, _} Mode.ih{3n}:
+    case Cd.Code.cut{_, _} Mode.ih{3n, _}:
       arg
-    case Cd.Code.cut{_, _} Mode.ih{5n+_}:
+    case Cd.Code.cut{_, _} Mode.ih{5n+_, _}:
       arg
-    case Cd.Code.ret{_} Mode.ih{_}: arg
-    case Cd.Code.lit{_} Mode.ih{_}: arg
-    case Cd.Code.eval{_} Mode.ih{_}: arg
-    case Cd.Code.app{_, _, _} Mode.ih{_}: arg
-    case Cd.Code.apply{_, _, _} Mode.ih{_}: arg
-    case Cd.Code.call{_, _} Mode.ih{_}: arg
-    case Cd.Code.jump{_} Mode.ih{_}: arg
-    case Cd.Code.push{_, _, _} Mode.ih{_}: arg
-    case Cd.Code.tup{_, _, _, _} Mode.ih{_}: arg
-    case Cd.Code.clo{_, _, _, _} Mode.ih{_}: arg
-    case Cd.Code.exp{_, _, _} Mode.ih{_}: arg
-    case Cd.Code.pap{_, _, _, _} Mode.ih{_}: arg
-    case Cd.Code.open{_, _} Mode.ih{_}: arg
-    case Cd.Code.unpair{_, _} Mode.ih{_}: arg
-    case Cd.Code.data{_, _} Mode.ih{_}: arg
-    case Cd.Code.mat{_, _, _, _} Mode.ih{_}: arg
-    case Cd.Code.case{_, _, _, _, _} Mode.ih{_}: arg
-    case Cd.Code.rfl{_, _} Mode.ih{_}: arg
-    case Cd.Code.min{_, _} Mode.ih{_}: arg
-    case Cd.Code.more{_, _, _} Mode.ih{_}: arg
-    case Cd.Code.stuck{} Mode.ih{_}: arg
+    case Cd.Code.ret{_} Mode.ih{_, _}: arg
+    case Cd.Code.lit{_} Mode.ih{_, _}: arg
+    case Cd.Code.eval{_} Mode.ih{_, _}: arg
+    case Cd.Code.app{_, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.apply{_, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.call{_, _} Mode.ih{_, _}: arg
+    case Cd.Code.jump{_} Mode.ih{_, _}: arg
+    case Cd.Code.push{_, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.tup{_, _, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.clo{_, _, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.exp{_, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.pap{_, _, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.open{_, _} Mode.ih{_, _}: arg
+    case Cd.Code.unpair{_, _} Mode.ih{_, _}: arg
+    case Cd.Code.data{_, _} Mode.ih{_, _}: arg
+    case Cd.Code.mat{_, _, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.case{_, _, _, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.rfl{_, _} Mode.ih{_, _}: arg
+    case Cd.Code.min{_, _} Mode.ih{_, _}: arg
+    case Cd.Code.more{_, _, _} Mode.ih{_, _}: arg
+    case Cd.Code.stuck{} Mode.ih{_, _}: arg
 
 def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, l: Under(c, most), +b: Lows(bs, most)) ->
   Rm(Fa.Code.flat(c, Fa.Place{h, ns}, View.env(v), n, bs, u), C.Code.cost(c, View.is_near(v)), most):
-  flat.rm.go(c, h, ns, Mode.rm{v}, x => x, n, bs, u, most, l, b, Unit{})
+  flat.rm.go(c, h, ns, Mode.rm{v}, n, bs, u, most, l, b, Unit{})
