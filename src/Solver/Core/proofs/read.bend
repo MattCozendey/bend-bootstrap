@@ -60,12 +60,9 @@ type Read<-bs: List<&2, Word(8n)>, -c: C.Core> is Data:
 
 def read_as(-bs: List<&2, Word(8n)>, -c: C.Core, h: Ro.Read<bs, c>) -> Read<bs, c>:
   match h:
-    case Ro.Read.shut{h}:
-      Read.shut{h}
-    case Ro.Read.lost{o, l}:
-      Read.lost{o, l}
-    case Ro.Read.on{h}:
-      Read.on{h}
+    case Ro.Read.shut{h}: Read.shut{h}
+    case Ro.Read.lost{o, l}: Read.lost{o, l}
+    case Ro.Read.on{h}: Read.on{h}
 
 def shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading(bs, c)) -> As.Shape<c>:
   Ro.shape(bs, c, h)

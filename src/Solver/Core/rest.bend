@@ -244,12 +244,14 @@ def Or.then(a: Bool, b: Unit -> Bool) -> Bool:
 def And.then(a: Bool, b: Unit -> Bool) -> Bool:
   Ct.And.then(a, b)
 
+def Names.meet.go(ks: List<&2, List<&2, Word(8n)>>, b: Bool, +s: Nm.Trie<Bool>) -> Bool:
+  match ks b:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{k, rest} False{}: Names.meet.go(rest, Marks.has(k, s), s)
+
 def Names.meet(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{k, rest}:
-      Or.then(Marks.has(k, s), u => Names.meet(rest, s))
+  Names.meet.go(ks, False{}, s)
 
 # free: names that rest on no one of the names s, so far
 type Free is Data:
@@ -265,7 +267,7 @@ def Free.if(hit: Bool, +k: List<&2, Word(8n)>, x: Free) -> Free:
 def Free.hit(x: Free, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match x:
     case Free{_, +s, _}:
-      Or.then(Marks.has(k, s), u => Names.meet(ks, s))
+      Names.meet.go(ks, Marks.has(k, s), s)
 
 def Free.pass(ks: List<&2, List<&2, Word(8n)>>, +refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +x: Free) -> Free:
   match ks:
@@ -288,12 +290,14 @@ def Index.free(x: Index, +ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) ->
     case Index{refs, _}:
       Free.close(List.length(&2, List<&2, Word(8n)>, ks), Free{ks, s, True{}}, refs)
 
+def Names.in.go(ks: List<&2, List<&2, Word(8n)>>, b: Bool, +s: Nm.Trie<Bool>) -> Bool:
+  match ks b:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{k, rest} True{}: Names.in.go(rest, Marks.has(k, s), s)
+
 def Names.in(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
-  match ks:
-    case Nil{}:
-      True{}
-    case Con{k, rest}:
-      And.then(Marks.has(k, s), u => Names.in(rest, s))
+  Names.in.go(ks, True{}, s)
 
 def Refs.are_in(m: Maybe<&2, List<&2, List<&2, Word(8n)>>>, s: Nm.Trie<Bool>) -> Bool:
   match m:
@@ -302,13 +306,15 @@ def Refs.are_in(m: Maybe<&2, List<&2, List<&2, Word(8n)>>>, s: Nm.Trie<Bool>) ->
     case None{}:
       False{}
 
+def Index.closed.go(ks: List<&2, List<&2, Word(8n)>>, b: Bool, +s: Nm.Trie<Bool>, +refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Bool:
+  match ks b:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{k, rest} True{}: Index.closed.go(rest, Refs.are_in(Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs), s), s, refs)
+
 # each name of ks has defs, and these name only names in s
 def Index.closed(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Bool:
-  match ks:
-    case Nil{}:
-      True{}
-    case Con{k, rest}:
-      And.then(Refs.are_in(Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs), s), u => Index.closed(rest, s, refs))
+  Index.closed.go(ks, True{}, s, refs)
 
 def Index.is_closed(x: Index, ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> Bool:
   match x:

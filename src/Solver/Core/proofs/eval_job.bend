@@ -146,37 +146,29 @@ type Stepped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data
 
 def stepped_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, -T0: Bk.Term, -j: E.Job, la: St.Later<w, m, w1, m1>, s: Stepped<c, w1, m1, T0, j>) -> Stepped<c, w, m, T0, j>:
   match s:
-    case Stepped{w2, m2, ok, la2, jo}:
-      Stepped{w2, m2, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, la2), jo}
+    case Stepped{w2, m2, ok, la2, jo}: Stepped{w2, m2, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, la2), jo}
 
 # Runs while there are steps
 # --------------------------
 
 def may_map(-m: St.M, -A: Data, -B: Data, a: St.May<m, A>, f: A -> B) -> St.May<m, B>:
   match a:
-    case St.May.dead{h}:
-      St.May.dead{h}
-    case St.May.yes{q}:
-      St.May.yes{f(q)}
+    case St.May.dead{h}: St.May.dead{h}
+    case St.May.yes{q}: St.May.yes{f(q)}
 
 def may_both(-m: St.M, -A: Data, -B: Data, -C: Data, a: St.May<m, A>, b: St.May<m, B>, f: A -> B -> C) -> St.May<m, C>:
   match a b:
-    case St.May.dead{h} _:
-      St.May.dead{h}
-    case St.May.yes{q} St.May.dead{h}:
-      St.May.dead{h}
-    case St.May.yes{q} St.May.yes{r}:
-      St.May.yes{f(q, r)}
+    case St.May.dead{h} _: St.May.dead{h}
+    case St.May.yes{q} St.May.dead{h}: St.May.dead{h}
+    case St.May.yes{q} St.May.yes{r}: St.May.yes{f(q, r)}
 
 def may_run(-c: St.Ctx, -m: St.M, -A: Bk.Term, -B: Bk.Term, -C: Bk.Term, a: St.May<m, Runs(c, A, B)>, b: St.May<m, Runs(c, B, C)>) -> St.May<m, Runs(c, A, C)>:
   may_both(m, Runs(c, A, B), Runs(c, B, C), Runs(c, A, C), a, b, p => q => Rn.trans(St.Ctx.ds(c), A, B, C, p, q))
 
 def run_calls(-ds: Rn.Ds, YS: List<&2, Sp.Call>, +T: Bk.Term, +U: Bk.Term, r: Rn.Run(ds, T, U)) -> Rn.Run(ds, Sp.Calls(YS, T), Sp.Calls(YS, U)):
   match YS:
-    case Nil{}:
-      r
-    case Con{Sp.Call{+q, +x}, rest}:
-      run_calls(ds, rest, Bk.Term.App{q, T, x}, Bk.Term.App{q, U, x}, Rn.app_f(ds, q, T, U, x, r))
+    case Nil{}: r
+    case Con{Sp.Call{+q, +x}, rest}: run_calls(ds, rest, Bk.Term.App{q, T, x}, Bk.Term.App{q, U, x}, Rn.app_f(ds, q, T, U, x, r))
 
 def may_calls(-c: St.Ctx, -m: St.M, +YS: List<&2, Sp.Call>, +T: Bk.Term, +U: Bk.Term, a: St.May<m, Runs(c, T, U)>) -> St.May<m, Runs(c, Sp.Calls(YS, T), Sp.Calls(YS, U))>:
   may_map(m, Runs(c, T, U), Runs(c, Sp.Calls(YS, T), Sp.Calls(YS, U)), a, r => run_calls(St.Ctx.ds(c), YS, T, U, r))
@@ -196,8 +188,7 @@ def here_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -T0: 
 
 def walk_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, +l: List<&2, U32>, -T: Bk.Term, +ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>, +la: St.Later<w, m, w2, m2>, wa: Walk<c, w, m, H, XS, t, l, T, ES, YS>) -> Walk<c, w2, m2, H, XS, t, l, T, ES, YS>:
   match wa:
-    case Walk{pt, pl, cv, q}:
-      Walk{Sl.is_later(c, w, m, w2, m2, la, t, T, pt), Su.env_later(c, w, m, w2, m2, la, l, ES, pl), cv, Sl.may_later(w, m, w2, m2, Runs(c, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n))), la, q)}
+    case Walk{pt, pl, cv, q}: Walk{Sl.is_later(c, w, m, w2, m2, la, t, T, pt), Su.env_later(c, w, m, w2, m2, la, l, ES, pl), cv, Sl.may_later(w, m, w2, m2, Runs(c, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n))), la, q)}
 
 # Results
 # -------
@@ -212,8 +203,7 @@ def Gives(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -Z: Bk.Term, -r: S.St & U32) -> Dat
 
 def ran_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, -r: S.St & U32, -P: Bk.Term -> Data, -G: Bk.Term -> Data, la: St.Later<w, m, w1, m1>, s: St.Ran<c, w1, m1, r, P, G>) -> St.Ran<c, w, m, r, P, G>:
   match s:
-    case St.Ran{w2, m2, t, T, e, ok, la2, pt, ol, p, q}:
-      St.Ran{w2, m2, t, T, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, la2), pt, ol, p, q}
+    case St.Ran{w2, m2, t, T, e, ok, la2, pt, ol, p, q}: St.Ran{w2, m2, t, T, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, la2), pt, ol, p, q}
 
 # T0 comes to Z, and r is Z
 def got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -Z: Bk.Term, -r: S.St & U32, q0: St.May<m, Runs(c, T0, Z)>, s: Gives(c, w, m, Z, r)) -> Got(c, w, m, T0, r):
@@ -235,15 +225,11 @@ def closed_eq(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -T: Bk.Term, -Z
   match s:
     case St.Ran{w2, m2, t, U, e, ok, +la, pt, ol, p, q}:
       St.Ran{w2, m2, t, U, e, ok, la, pt, ol, p,
-        may_both(m2, {T == Z : Bk.Term}, {U == Sp.Calls(XS, T) : Bk.Term}, {U == Sp.Calls(XS, Z) : Bk.Term}, Sl.may_later(w, m, w2, m2, {T == Z : Bk.Term}, la, q0), q,
-          a => b => (%a : {U == Sp.Calls(XS, _) : Bk.Term}; b))}
+        may_both(m2, {T == Z : Bk.Term}, {U == Sp.Calls(XS, T) : Bk.Term}, {U == Sp.Calls(XS, Z) : Bk.Term}, Sl.may_later(w, m, w2, m2, {T == Z : Bk.Term}, la, q0), q, a => b => (%a : {U == Sp.Calls(XS, _) : Bk.Term}; b))}
 
 # on arguments
 def closed(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), -r: S.St & U32, +Z: Bk.Term, +xs: E.Args, +XS: List<&2, Sp.Call>, px: Sp.Args.Is(c, w, xs, XS), s: Gives(c, w, m, Z, r)
 ) -> Gives(c, w, m, Sp.Calls(XS, Z), E.Spine.close(xs, r)):
   match s:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, p, q}:
-      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Gives(c, w, m, Sp.Calls(XS, Z), E.Spine.close(xs, _))
-      ran_later(c, w, m, w2, m2, E.Spine.close(xs, (St.st(m2), t)), X => Sl.Tight(X), X => {X == Sp.Calls(XS, Z) : Bk.Term}, la,
-        closed_eq(c, w2, m2, E.Spine.close(xs, (St.st(m2), t)), T, Z, XS, q, Sp.spine_close(c, w2, m2, ok, hc, t, xs, T, XS, pt, p, Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, px))))
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, p, q}: %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Gives(c, w, m, Sp.Calls(XS, Z), E.Spine.close(xs, _)); ran_later(c, w, m, w2, m2, E.Spine.close(xs, (St.st(m2), t)), X => Sl.Tight(X), X => {X == Sp.Calls(XS, Z) : Bk.Term}, la, closed_eq(c, w2, m2, E.Spine.close(xs, (St.st(m2), t)), T, Z, XS, q, Sp.spine_close(c, w2, m2, ok, hc, t, xs, T, XS, pt, p, Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, px))))

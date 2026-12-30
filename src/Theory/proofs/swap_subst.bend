@@ -157,10 +157,7 @@ def var.subst(b: Bool, -rs: List<&2, Sw.Rule>, +e: List<&2, Bk.Term>, +e2: List<
     case False{}: env.at(rs, e, e2, Nat.sub(i, d), d, h)
 
 def type.subst(t: Bk.Term, -e: List<&2, Bk.Term>, -d: Nat, h: {Sw.Term.is_type(t) == True{} : Bool}) -> {Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}:
-  Vt.term.at.type(Bool, t, Sw.Term.is_type, _ => False{},
-    z => b => ({b == True{} : Bool} -> {Sw.Term.is_type(Ev.Term.subst(z, e, d)) == True{} : Bool}),
-    +z => h0 => K.ff({Sw.Term.is_type(Ev.Term.subst(z, e, d)) == True{} : Bool}, h0), {==},
-    +_ => _ => {==}, +_ => +_ => +_ => _ => {==}, +_ => +_ => +_ => _ => {==}, +_ => _ => {==}, +_ => +_ => +_ => _ => {==})(h)
+  Vt.term.at.type(Bool, t, Sw.Term.is_type, _ => False{}, z => b => ({b == True{} : Bool} -> {Sw.Term.is_type(Ev.Term.subst(z, e, d)) == True{} : Bool}), +z => h0 => K.ff({Sw.Term.is_type(Ev.Term.subst(z, e, d)) == True{} : Bool}, h0), {==}, +_ => _ => {==}, +_ => +_ => +_ => _ => {==}, +_ => +_ => +_ => _ => {==}, +_ => _ => {==}, +_ => +_ => +_ => _ => {==})(h)
 
 def env.closed(+bs: List<&2, Sw.Bind>, +xs: List<&2, Ev.Arg>, -b: Bk.Term, full: {Sw.Binds.take(bs, xs) == True{} : Bool}, cb: {Th.Term.is_closed(b, List.length(&2, Sw.Bind, bs)) == True{} : Bool}) -> {Th.Term.is_closed(b, List.length(&2, Bk.Term, Sw.Args.env(xs, Nil{}))) == True{} : Bool}:
   %Equal.sym(Nat, List.length(&2, Bk.Term, Sw.Args.env(xs, Nil{})), Nat.add(List.length(&2, Ev.Arg, xs), 0n), env.len(xs, Nil{})) : {Th.Term.is_closed(b, _) == True{} : Bool}

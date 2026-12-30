@@ -38,27 +38,22 @@ type Same<-ds: Defs(), -ks: Names(), -p: V.Part> is Data:
 
 def same_seen(-ds: Defs(), -ks: Names(), -m: Maybe<&2, Y.Seen>, -rest: Unit -> V.Part, h: Lp.Reached<ds, ks, m>) -> Same<ds, ks, V.Part.seen(m, rest)>:
   match h:
-    case Lp.Reached{+r, e, less, more}:
-      %Equal.sym(Maybe<&2, Y.Seen>, m, Some{Y.Seen{r, V.Marks.of(r)}}, e) : Same<ds, ks, V.Part.seen(_, rest)>
-      Same{{==}, less, more}
+    case Lp.Reached{+r, e, less, more}: %Equal.sym(Maybe<&2, Y.Seen>, m, Some{Y.Seen{r, V.Marks.of(r)}}, e) : Same<ds, ks, V.Part.seen(_, rest)>; Same{{==}, less, more}
 
 def same(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> Same<ds, ks, P(x, ks)>:
   same_seen(ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks), u => V.Part.of(Y.Rest.names(Sh.Shelf.defs(x), V.Marks.of(ks))), Lp.reached(x, ds, sf, ks))
 
 def same_is(-ds: Defs(), -ks: Names(), -p: V.Part, x: Same<ds, ks, p>) -> {p == V.Part.of(Sp.Part.ks(p)) : V.Part}:
   match x:
-    case Same{e, _, _}:
-      e
+    case Same{e, _, _}: e
 
 def same_less(-ds: Defs(), -ks: Names(), -p: V.Part, x: Same<ds, ks, p>) -> O.In(Sp.Part.ks(p), R.Of(ds, ks)):
   match x:
-    case Same{_, l, _}:
-      l
+    case Same{_, l, _}: l
 
 def same_more(-ds: Defs(), -ks: Names(), -p: V.Part, x: Same<ds, ks, p>) -> O.In(R.Of(ds, ks), Sp.Part.ks(p)):
   match x:
-    case Same{_, _, m}:
-      m
+    case Same{_, _, m}: m
 
 def part_is(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> {P(x, ks) == V.Part.of(C(x, ks)) : V.Part}:
   same_is(ds, ks, P(x, ks), same(x, ds, sf, ks))
@@ -104,17 +99,13 @@ def inner(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names(), +al
 
 def keep_names_if(b: Bool, +n: List<&2, Word(8n)>, -T: Bk.Term, -v: Bk.Term, -o: Bool, +kept: Defs(), +r: Names(), e: {Th.Names.has(r, n) == b : Bool}, ih: O.In(Sl.Defs.names(kept), r)) -> O.In(Sl.Defs.names(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, kept)), r):
   match b:
-    case True{}:
-      K.and.i(Th.Names.has(r, n), Th.Names.within(Sl.Defs.names(kept), r), e, ih)
-    case False{}:
-      ih
+    case True{}: K.and.i(Th.Names.has(r, n), Th.Names.within(Sl.Defs.names(kept), r), e, ih)
+    case False{}: ih
 
 def keep_names(ds: Defs(), +r: Names()) -> O.In(Sl.Defs.names(D.Defs.keep(ds, r)), r):
   match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      keep_names_if(Th.Names.has(r, n), n, T, v, o, D.Defs.keep(rest, r), r, {==}, keep_names(rest, r))
+    case Nil{}: {==}
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}: keep_names_if(Th.Names.has(r, n), n, T, v, o, D.Defs.keep(rest, r), r, {==}, keep_names(rest, r))
 
 # All that the defs of a part name: they name nothing else, and each name of it that a def has is in the part
 # ----------------------------------------------------------------------------------------------------------

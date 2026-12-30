@@ -94,10 +94,8 @@ type Ticked<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool> is Data:
 
 def over(-m: St.M, b: Bool, +e: {U32.is_zero(St.M.left(m)) == b : Bool}) -> Over<m, b>:
   match b:
-    case True{}:
-      Over.yes{e}
-    case False{}:
-      Over.no{{==}}
+    case True{}: Over.yes{e}
+    case False{}: Over.no{{==}}
 
 def tick(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Ticked<c, w, m, S.St.tick(St.st(m))>:
   match m:
@@ -114,8 +112,7 @@ type Halted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
 
 def halted(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St, h: Si.Halts<c, w, m, r>) -> Halted<c, w, m, r>:
   match h:
-    case Si.Halts{m2, e, ok, la, o}:
-      Halted{m2, e, ok, la, o}
+    case Si.Halts{m2, e, ok, la, o}: Halted{m2, e, ok, la, o}
 
 def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Halted<c, w, m, S.St.halt(St.st(m))>:
   halted(c, w, m, S.St.halt(St.st(m)), Si.halts(c, w, m, ok))
@@ -131,8 +128,7 @@ def later_trans(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -w3: Mg.Rows, -m
 
 def is_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> St.Is(c, w2, t, T):
   match a:
-    case St.Later{x, dd, em, eo, ed}:
-      Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
+    case St.Later{x, dd, em, eo, ed}: Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
 
 def may_later(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -P: Data, a: St.Later<w, m, w2, m2>, p: St.May<m, P>) -> St.May<m2, P>:
   Si.may(w, m, w2, m2, P, a, p)
@@ -158,22 +154,17 @@ def made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -X: Bk.Term) -> Data
 
 def done(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -X: Bk.Term, x: Tw.Term<X>, g: Tw.Done<c, w, m, r, X>) -> made(c, w, m, r, X):
   match x g:
-    case _ Tw.Done.dead{w2, m2, e, ok, la, ol, el}:
-      St.Ran{w2, m2, S.RFL(), Bk.Term.Rfl{}, e, ok, la, is_rfl(c, w2), ol, Made.rfl{{==}}, St.May.dead{el}}
-    case Tw.Term{T, +eT} Tw.Done.yes{w2, m2, t, e, ok, la, ol, pt}:
-      St.Ran{w2, m2, t, T, e, ok, la, (%Equal.sym(Bk.Term, T, X, eT) : St.Is(c, w2, t, _); pt), ol, Made.is{eT}, St.May.yes{eT}}
+    case _ Tw.Done.dead{w2, m2, e, ok, la, ol, el}: St.Ran{w2, m2, S.RFL(), Bk.Term.Rfl{}, e, ok, la, is_rfl(c, w2), ol, Made.rfl{{==}}, St.May.dead{el}}
+    case Tw.Term{T, +eT} Tw.Done.yes{w2, m2, t, e, ok, la, ol, pt}: St.Ran{w2, m2, t, T, e, ok, la, (%Equal.sym(Bk.Term, T, X, eT) : St.Is(c, w2, t, _); pt), ol, Made.is{eT}, St.May.yes{eT}}
 
 def old_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U32, +T: Bk.Term, p: St.Is(c, w, t, T), e: {Mg.Ref.is_new(t) == b : Bool}) -> {Bool.or(b, Mg.Term.below(T, 0n)) == True{} : Bool}:
   match b:
-    case True{}:
-      {==}
-    case False{}:
-      is_old(c, w, no, t, T, p, e)
+    case True{}: {==}
+    case False{}: is_old(c, w, no, t, T, p, e)
 
 def old(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +t: U32, +T: Bk.Term, p: St.Is(c, w, t, T)) -> Tw.Old(t, T):
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
-      old_if(Mg.Ref.is_new(t), c, w, no, t, T, p, {==})
+    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}: old_if(Mg.Ref.is_new(t), c, w, no, t, T, p, {==})
 
 # two parts, a and b, at the kinds with Form 3
 def mk_two(
@@ -181,31 +172,27 @@ def mk_two(
   f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32}, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B),
   oa: St.Older(c, a), ob: St.Older(c, b), hb: {Mg.Row.ab.ok(k, q, a, B) == True{} : Bool}
 ) -> made(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B)):
-  done(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B),
-    Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), k, q, a, A, B), Tw.two(c, w, m, ok, k, q, a, b, A, B, f, hq, pa, pb, oa, ob, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), hb))
+  done(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B), Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), k, q, a, A, B), Tw.two(c, w, m, ok, k, q, a, b, A, B, f, hq, pa, pb, oa, ob, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), hb))
 
 def mk_app(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hq: {S.Mask.keep(q) == q : U32}, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.app(St.st(m), q, a, b), Bk.Term.App{Mg.Quan.of(q), A, B}):
-  done(c, w, m, S.Mk.app(St.st(m), q, a, b), Bk.Term.App{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.App{Mg.Quan.of(q), A, B}, {==}},
-    Op.app_if(Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())), c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), {==}))
+  done(c, w, m, S.Mk.app(St.st(m), q, a, b), Bk.Term.App{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.App{Mg.Quan.of(q), A, B}, {==}}, Op.app_if(Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())), c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), {==}))
 
 # one part a, at the kinds with Form 1
 def mk_one(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term,
   f: {Mg.Form(k) == 1n : Nat}, hq: {S.Mask.keep(q) == q : U32}, +pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.one(St.st(m), U32.from_nat(k), q, a, U32.from_nat(Dep(k))), Mg.Made1(St.Ctx.N(c), k, q, a, A)):
-  done(c, w, m, S.Mk.one(St.st(m), U32.from_nat(k), q, a, U32.from_nat(Dep(k))), Mg.Made1(St.Ctx.N(c), k, q, a, A),
-    Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), k, q, a, A), Op.one(c, w, m, ok, k, q, a, A, f, hq, pa, oa, old(c, w, m, ok, a, A, pa)))
+  done(c, w, m, S.Mk.one(St.st(m), U32.from_nat(k), q, a, U32.from_nat(Dep(k))), Mg.Made1(St.Ctx.N(c), k, q, a, A), Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), k, q, a, A), Op.one(c, w, m, ok, k, q, a, A, f, hq, pa, oa, old(c, w, m, ok, a, A, pa)))
 
 # three parts, at the kinds with Form 5
 def mk_three(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +a: U32, +b: U32, +d: U32, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term,
   f: {Mg.Form(k) == 5n : Nat}, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), +pd: St.Is(c, w, d, D), oa: St.Older(c, a), ob: St.Older(c, b), od: St.Older(c, d)
 ) -> made(c, w, m, S.Mk.three(St.st(m), U32.from_nat(k), a, b, d, U32.from_nat(Dep(k))), Mg.Made3(k, A, B, D)):
-  done(c, w, m, S.Mk.three(St.st(m), U32.from_nat(k), a, b, d, U32.from_nat(Dep(k))), Mg.Made3(k, A, B, D), Tw.Term{Mg.Made3(k, A, B, D), {==}},
-    Op.three(c, w, m, ok, k, a, b, d, A, B, D, f, pa, pb, pd, oa, ob, od, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), old(c, w, m, ok, d, D, pd)))
+  done(c, w, m, S.Mk.three(St.st(m), U32.from_nat(k), a, b, d, U32.from_nat(Dep(k))), Mg.Made3(k, A, B, D), Tw.Term{Mg.Made3(k, A, B, D), {==}}, Op.three(c, w, m, ok, k, a, b, d, A, B, D, f, pa, pb, pd, oa, ob, od, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), old(c, w, m, ok, d, D, pd)))
 
 def mk_mat(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
@@ -214,8 +201,7 @@ def mk_mat(
   +h = hj
   +p = pa
   +q = pb
-  done(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}, Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), 11n, 0, j, A, B),
-    Ma.mat(c, w, m, ok, j, a, b, A, B, h, p, q, oa, ob, old(c, w, m, ok, a, A, p), old(c, w, m, ok, b, B, q)))
+  done(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}, Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), 11n, 0, j, A, B), Ma.mat(c, w, m, ok, j, a, b, A, B, h, p, q, oa, ob, old(c, w, m, ok, a, A, p), old(c, w, m, ok, b, B, q)))
 
 # the variable of the level l with the value x
 def mk_flt(
@@ -223,8 +209,7 @@ def mk_flt(
   hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Tight(A), ba: {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}, oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
   +p = pa
-  done(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A, Tw.Term{A, {==}},
-    Ma.flt(c, w, m, ok, l, a, A, Ma.small_new(l, Si.shape_lt(l, hl)), p, ta, ba, oa, old(c, w, m, ok, a, A, p)))
+  done(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A, Tw.Term{A, {==}}, Ma.flt(c, w, m, ok, l, a, A, Ma.small_new(l, Si.shape_lt(l, hl)), p, ta, ba, oa, old(c, w, m, ok, a, A, p)))
 
 # n successors of X, with the names of N
 def Suced(+c: St.Ctx, n: U32, X: Bk.Term) -> Bk.Term:
@@ -235,15 +220,13 @@ def mk_suc(
   hn: {U32.is_lt(n, 2147483648) == True{} : Bool}, pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A)):
   +p = pa
-  done(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A), Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), 14n, 0, n, A),
-    Uc.suc(c, w, m, ok, n, a, A, hn, p, oa, old(c, w, m, ok, a, A, p)))
+  done(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A), Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), 14n, 0, n, A), Uc.suc(c, w, m, ok, n, a, A, hn, p, oa, old(c, w, m, ok, a, A, p)))
 
 def mk_tup(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}):
-  done(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.Tup{Mg.Quan.of(q), A, B}, {==}},
-    Uc.tup(c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob))
+  done(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.Tup{Mg.Quan.of(q), A, B}, {==}}, Uc.tup(c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob))
 
 # Pairs in parts
 # --------------
@@ -260,8 +243,7 @@ type Parted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.Parts, -X: Bk.Term> is Data
 
 def parts_two(b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +mm: U32, +a: U32, +b2: U32, +A: Bk.Term, +B: Bk.Term, +e: {U32.is_lt(S.Quan.of(mm), 3) == b : Bool}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b2, B)) -> Parted<c, w, m, S.Parts{St.st(m), S.Quan.of(mm), a, b2}, Bk.Term.Tup{Mg.Quan.of(mm), A, B}>:
   match b:
-    case False{}:
-      Parted.no{S.Quan.of(mm), a, b2, {==}, e}
+    case False{}: Parted.no{S.Quan.of(mm), a, b2, {==}, e}
     case True{}:
       Parted.yes{w, m, S.Quan.of(mm), a, b2, A, B, {==}, ok, later_refl(w, m), e, pa, pb,
         Pr.most_a(Mg.Term.loose(A), Mg.Term.loose(B)), Pr.most_b(Mg.Term.loose(A), Mg.Term.loose(B)),
@@ -269,37 +251,22 @@ def parts_two(b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +m
 
 def parts_tup(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, v: Mg.View2<St.Ctx.N(c), w, x, 13n, X>) -> Parted<c, w, m, S.Parts.tup(S.Row.view(St.st(m), x)), X>:
   match v:
-    case Mg.View2{+mm, +a, +b, +cc, +A, +B, Mg.Rowed{in, km, lm, cl, nf}, pa, pb, ko, eq}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), x), S.View{St.st(m), mm, a, b, cc}, La.view_in(c, w, m, ok, x, mm, a, b, cc, in)) : Parted<c, w, m, S.Parts.tup(_), X>
-      %Equal.sym(Bk.Term, X, Bk.Term.Tup{Mg.Quan.of(mm), A, B}, eq) : Parted<c, w, m, S.Parts{St.st(m), S.Quan.of(mm), a, b}, _>
-      parts_two(U32.is_lt(S.Quan.of(mm), 3), c, w, m, ok, mm, a, b, A, B, {==}, pa, pb)
+    case Mg.View2{+mm, +a, +b, +cc, +A, +B, Mg.Rowed{in, km, lm, cl, nf}, pa, pb, ko, eq}: %Equal.sym(S.View, S.Row.view(St.st(m), x), S.View{St.st(m), mm, a, b, cc}, La.view_in(c, w, m, ok, x, mm, a, b, cc, in)) : Parted<c, w, m, S.Parts.tup(_), X>; %Equal.sym(Bk.Term, X, Bk.Term.Tup{Mg.Quan.of(mm), A, B}, eq) : Parted<c, w, m, S.Parts{St.st(m), S.Quan.of(mm), a, b}, _>; parts_two(U32.is_lt(S.Quan.of(mm), 3), c, w, m, ok, mm, a, b, A, B, {==}, pa, pb)
 
 # the second part of a run: Y and ()
 def suc_le(+u: Mg.Name, +Y: Bk.Term, -T1: Bk.Term, -T2: Bk.Term, p1: Made<T1, Y>, p2: Made<T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}>) -> {Nat.is_le(Mg.Term.loose(T2), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}:
   match p1 p2:
-    case _ Made.rfl{e}:
-      %Equal.sym(Bk.Term, T2, Bk.Term.Rfl{}, e) : {Nat.is_le(Mg.Term.loose(_), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}
-      K2.le.of_zero(Mg.Most(Mg.Term.loose(Y), 0n))
-    case Made.rfl{e1} Made.is{e}:
-      %Equal.sym(Bk.Term, T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}, e) : {Nat.is_le(Mg.Term.loose(_), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}
-      %Equal.sym(Bk.Term, T1, Bk.Term.Rfl{}, e1) : {Nat.is_le(Mg.Most(Mg.Term.loose(_), 0n), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}
-      K2.le.of_zero(Mg.Most(Mg.Term.loose(Y), 0n))
-    case Made.is{e1} Made.is{e}:
-      %Equal.sym(Bk.Term, T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}, e) : {Nat.is_le(Mg.Term.loose(_), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}
-      %Equal.sym(Bk.Term, T1, Y, e1) : {Nat.is_le(Mg.Most(Mg.Term.loose(_), 0n), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}
-      K2.le.refl(Mg.Most(Mg.Term.loose(Y), 0n))
+    case _ Made.rfl{e}: %Equal.sym(Bk.Term, T2, Bk.Term.Rfl{}, e) : {Nat.is_le(Mg.Term.loose(_), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}; K2.le.of_zero(Mg.Most(Mg.Term.loose(Y), 0n))
+    case Made.rfl{e1} Made.is{e}: %Equal.sym(Bk.Term, T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}, e) : {Nat.is_le(Mg.Term.loose(_), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}; %Equal.sym(Bk.Term, T1, Bk.Term.Rfl{}, e1) : {Nat.is_le(Mg.Most(Mg.Term.loose(_), 0n), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}; K2.le.of_zero(Mg.Most(Mg.Term.loose(Y), 0n))
+    case Made.is{e1} Made.is{e}: %Equal.sym(Bk.Term, T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}, e) : {Nat.is_le(Mg.Term.loose(_), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}; %Equal.sym(Bk.Term, T1, Y, e1) : {Nat.is_le(Mg.Most(Mg.Term.loose(_), 0n), Mg.Most(Mg.Term.loose(Y), 0n)) == True{} : Bool}; K2.le.refl(Mg.Most(Mg.Term.loose(Y), 0n))
 
 def suc_may(-m: St.M, -s: Mg.Name, -u: Mg.Name, -Y: Bk.Term, -T1: Bk.Term, -T2: Bk.Term, p: St.May<m, {T1 == Y : Bk.Term}>, q: St.May<m, {T2 == Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}} : Bk.Term}>) -> St.May<m, {Mg.Suc(s, u, Y) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, T2} : Bk.Term}>:
   match p q:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case _ St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{e} _: St.May.dead{e}
+    case _ St.May.dead{e}: St.May.dead{e}
     case St.May.yes{x} St.May.yes{y}:
       St.May.yes{
-        (%Equal.sym(Bk.Term, T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}, y) : {Mg.Suc(s, u, Y) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, _} : Bk.Term};
-         %Equal.sym(Bk.Term, T1, Y, x) : {Mg.Suc(s, u, Y) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, Bk.Term.Tup{Bk.Quan.Q1{}, _, Bk.Term.Lab{u}}} : Bk.Term};
-         {==})}
+        (%Equal.sym(Bk.Term, T2, Bk.Term.Tup{Bk.Quan.Q1{}, T1, Bk.Term.Lab{u}}, y) : {Mg.Suc(s, u, Y) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, _} : Bk.Term}; %Equal.sym(Bk.Term, T1, Y, x) : {Mg.Suc(s, u, Y) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, Bk.Term.Tup{Bk.Quan.Q1{}, _, Bk.Term.Lab{u}}} : Bk.Term}; {==})}
 
 def parts_suc_b(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, la: St.Later<w, m, w1, m1>, +s: Mg.Name, +u: Mg.Name, es: {s == Mg.Names.get(St.Ctx.N(c), 5) : Mg.Name}, h5: {Mg.Names.has(St.Ctx.N(c), 5) == True{} : Bool}, +Y: Bk.Term, -T1: Bk.Term,
@@ -317,11 +284,7 @@ def parts_suc_a(
   -r: S.St & U32, a: made(c, w, m, r, Y)
 ) -> Parted<c, w, m, S.Parts.suc.a(r), Mg.Suc(s, u, Y)>:
   match a:
-    case St.Ran{w1, +m1, +t, +T1, e, ok, la, pt, ol, p1, q1}:
-      %Equal.sym(S.St & U32, r, (St.st(m1), t), e) : Parted<c, w, m, S.Parts.suc.a(_), Mg.Suc(s, u, Y)>
-      parts_suc_b(c, w, m, w1, m1, la, s, u, es, h5, Y, T1, p1, q1, S.Mk.two(St.st(m1), 13, 1, t, S.Lab.unit(), 0),
-        mk_two(c, w1, m1, ok, 13n, 1, t, S.Lab.unit(), T1, Bk.Term.Lab{u}, {==}, {==}, pt, (%Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : St.Is(c, w1, S.Lab.unit(), Bk.Term.Lab{_}); is_lab(c, w1, 4, h4, {==})),
-          ol, La.older_small(c, S.Lab.unit(), hc, {==}), {==}))
+    case St.Ran{w1, +m1, +t, +T1, e, ok, la, pt, ol, p1, q1}: %Equal.sym(S.St & U32, r, (St.st(m1), t), e) : Parted<c, w, m, S.Parts.suc.a(_), Mg.Suc(s, u, Y)>; parts_suc_b(c, w, m, w1, m1, la, s, u, es, h5, Y, T1, p1, q1, S.Mk.two(St.st(m1), 13, 1, t, S.Lab.unit(), 0), mk_two(c, w1, m1, ok, 13n, 1, t, S.Lab.unit(), T1, Bk.Term.Lab{u}, {==}, {==}, pt, (%Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : St.Is(c, w1, S.Lab.unit(), Bk.Term.Lab{_}); is_lab(c, w1, 4, h4, {==})), ol, La.older_small(c, S.Lab.unit(), hc, {==}), {==}))
 
 def named(-N: Mg.Names, -k0: Mg.Name, -more: Mg.Names, +j: U32, eq: {N == Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)} : Mg.Names}, h: {Mg.Names.has(Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, j) == True{} : Bool}) -> {Mg.Names.has(N, j) == True{} : Bool}:
   %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq) : {Mg.Names.has(_, j) == True{} : Bool}
@@ -330,13 +293,11 @@ def named(-N: Mg.Names, -k0: Mg.Name, -more: Mg.Names, +j: U32, eq: {N == Con{k0
 # .Succ and () have names
 def has_five(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>) -> {Mg.Names.has(St.Ctx.N(c), 5) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
-      named(St.Ctx.N(c), k0, more, 5, eq, {==})
+    case St.NamesOk{k0, more, eq, df, so}: named(St.Ctx.N(c), k0, more, 5, eq, {==})
 
 def has_four(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>) -> {Mg.Names.has(St.Ctx.N(c), 4) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
-      named(St.Ctx.N(c), k0, more, 4, eq, {==})
+    case St.NamesOk{k0, more, eq, df, so}: named(St.Ctx.N(c), k0, more, 4, eq, {==})
 
 def parts_suc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, n: Tw.Names<St.Ctx.N(c)>, v: Mg.View1b<St.Ctx.N(c), w, x, 14n, X>) -> Parted<c, w, m, S.Parts.suc(S.Row.view(St.st(m), x)), X>:
   match n v:
@@ -352,21 +313,14 @@ def parts_suc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -
       %es : Parted<c, w, m, S.Parts.suc.a(S.Mk.suc(St.st(m), U32.sub(a, 1), b)), Mg.Sucs(U32.to_nat(a), _, Mg.Names.get(St.Ctx.N(c), 4), A)>
       %eu : Parted<c, w, m, S.Parts.suc.a(S.Mk.suc(St.st(m), U32.sub(a, 1), b)), Mg.Sucs(U32.to_nat(a), s, _, A)>
       %Equal.sym(Nat, U32.to_nat(a), 1n+U32.to_nat(U32.sub(a, 1)), Gr.pred(a, nz)) : Parted<c, w, m, S.Parts.suc.a(S.Mk.suc(St.st(m), U32.sub(a, 1), b)), Mg.Sucs(_, s, u, A)>
-      parts_suc_a(c, w, m, Mk.knows(c, w, m, ok), s, u, es, eu, has_five(c, La.names_ok(c, w, m, ok)), has_four(c, La.names_ok(c, w, m, ok)), Y, S.Mk.suc(St.st(m), U32.sub(a, 1), b),
-        (%Equal.sym(Mg.Name, s, Mg.Names.get(St.Ctx.N(c), 5), es) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), _, u, A));
-         %Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), Mg.Names.get(St.Ctx.N(c), 5), _, A));
-         mk_suc(c, w, m, ok, U32.sub(a, 1), b, A, Pr.less_lt(a, 2147483648, nz, K2.and.r(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ko)), pb,
-           Pr.older_b(c, Mk.knows(c, w, m, ok), a, b, cc, Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), La.part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{Mg.Idx(x), mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok))))))
+      parts_suc_a(c, w, m, Mk.knows(c, w, m, ok), s, u, es, eu, has_five(c, La.names_ok(c, w, m, ok)), has_four(c, La.names_ok(c, w, m, ok)), Y, S.Mk.suc(St.st(m), U32.sub(a, 1), b), (%Equal.sym(Mg.Name, s, Mg.Names.get(St.Ctx.N(c), 5), es) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), _, u, A)); %Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : made(c, w, m, S.Mk.suc(St.st(m), U32.sub(a, 1), b), Mg.Sucs(U32.to_nat(U32.sub(a, 1)), Mg.Names.get(St.Ctx.N(c), 5), _, A)); mk_suc(c, w, m, ok, U32.sub(a, 1), b, A, Pr.less_lt(a, 2147483648, nz, K2.and.r(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ko)), pb, Pr.older_b(c, Mk.knows(c, w, m, ok), a, b, cc, Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), La.part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{Mg.Idx(x), mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok))))))
 
 # by the kind of x
 def parts_if(b: Bool, d: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), eb: {S.Ref.is(x, S.K.TUP()) == b : Bool}, ed: {S.Ref.is(x, S.K.SUC()) == d : Bool}) -> Parted<c, w, m, S.Parts.go(Bool.pick(Nat, b, 0n, Bool.pick(Nat, d, 1n, 2n)), St.st(m), x), X>:
   match b d:
-    case True{} _:
-      parts_tup(c, w, m, ok, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 13n, Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(x), 13, Q.eq.of(S.Ref.kind(x), 13, eb))))
-    case False{} True{}:
-      parts_suc(c, w, m, ok, x, X, Tw.names(c, w, m, ok), Mg.Is.view(St.Ctx.N(c), w, x, X, px, 14n, Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(x), 14, Q.eq.of(S.Ref.kind(x), 14, ed))))
-    case False{} False{}:
-      Parted.no{3, 0, 0, {==}, {==}}
+    case True{} _: parts_tup(c, w, m, ok, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 13n, Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(x), 13, Q.eq.of(S.Ref.kind(x), 13, eb))))
+    case False{} True{}: parts_suc(c, w, m, ok, x, X, Tw.names(c, w, m, ok), Mg.Is.view(St.Ctx.N(c), w, x, X, px, 14n, Equal.cong(U32, Nat, y => U32.to_nat(y), S.Ref.kind(x), 14, Q.eq.of(S.Ref.kind(x), 14, ed))))
+    case False{} False{}: Parted.no{3, 0, 0, {==}, {==}}
 
 def parts(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), ox: St.Older(c, x)
@@ -387,8 +341,7 @@ def labels_erase(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, +k: U32, -ks: List<&2, Mg.Name>, px: St.Is(c, w, x, Bk.Term.Enu{ks}),
   hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x), +hc: {St.Ctx.checks(c) == True{} : Bool}, hx: {S.Ref.is(x, S.K.ENU()) == True{} : Bool}
 ) -> St.Ran<c, w, m, S.Labels.erase(St.st(m), x, k), T => Tight(T), T => {T == Bk.Term.Enu{Th.Names.erase(ks, Mg.Names.get(St.Ctx.N(c), k))} : Bk.Term}>:
-  La.enum_ran(c, w, m, S.Labels.erase.go(S.Steps.of(x), S.Erase.at(S.Row.view(St.st(m), x), U32.is_zero(S.Ref.at(x)), k), k), Th.Names.erase(ks, Mg.Names.get(St.Ctx.N(c), k)), hc,
-    La.erase_go(S.Steps.of(x), c, w, m, ok, x, k, ks, La.labs_of(St.Ctx.N(c), w, x, ks, px, hx), hk, hc))
+  La.enum_ran(c, w, m, S.Labels.erase.go(S.Steps.of(x), S.Erase.at(S.Row.view(St.st(m), x), U32.is_zero(S.Ref.at(x)), k), k), Th.Names.erase(ks, Mg.Names.get(St.Ctx.N(c), k)), hc, La.erase_go(S.Steps.of(x), c, w, m, ok, x, k, ks, La.labs_of(St.Ctx.N(c), w, x, ks, px, hx), hk, hc))
 
 # k is the first label of a new list
 def mk_label(

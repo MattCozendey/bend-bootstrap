@@ -1417,10 +1417,15 @@ def Core.shown(ds: List<&2, Bk.Def>, +skip: Nm.Trie<Bool>, +at: Tells, +j: U32, 
 type Ran is Data:
   Ran{bs: List<&2, Word(8n)>, shown: List<&2, Shown>}
 
+def Skip.put.if(one: Bool, k: List<&2, Word(8n)>, skip: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match one:
+    case True{}: skip
+    case False{}: Y.Marks.put(k, skip)
+
 def Skip.put(b: Maybe<&2, Word(8n)>, k: List<&2, Word(8n)>, +skip: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match b:
     case Some{b}:
-      Ct.If(~Nm.Trie<Bool>, Byte.is_one(b), u => skip, u => Y.Marks.put(k, skip))
+      Skip.put.if(Byte.is_one(b), k, skip)
     case None{}:
       skip
 
@@ -1453,11 +1458,16 @@ def Ran.each(ds: List<&2, Bk.Def>, +small: Bool, +all: List<&2, Bk.Def>, +old: N
       +k = L.Def.name(d)
       Ran.next(Core.next(Y.Marks.has(k, old), j, c), k, skip, skip => c => Ran.each(rest, small, all, old, skip, U32.add(j, 1), c))
 
+def Ran.skip(small: Bool, ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>) -> Nm.Trie<Bool>:
+  match small:
+    case True{}: Nm.Trie.empty{}
+    case False{}: Skip.of(ds, bs, Nm.Trie.empty{})
+
 def Ran.all(r: C.Reply, +small: Bool, +ds: List<&2, Bk.Def>) -> Ran:
   match r:
     case C.Reply{bs, c}:
       +bs = Bytes.drop(12n, bs)
-      Ran{bs, Core.shown(ds, Ct.If(~Nm.Trie<Bool>, small, u => Nm.Trie.empty{}, u => Skip.of(ds, bs, Nm.Trie.empty{})), Tells.of(small, ds), 0, c)}
+      Ran{bs, Core.shown(ds, Ran.skip(small, ds, bs), Tells.of(small, ds), 0, c)}
 
 # the letters of the part, and what was read for the ones that it asked for
 def Part.ran(small: Bool, n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Ran:
@@ -1878,13 +1888,18 @@ def One.take(one: Bool, +k: List<&2, Word(8n)>, +real: Nm.Trie<Bool>, x: Sh.Shel
     case False{}:
       ones
 
+def One.take.if(bad: Bool, +k: List<&2, Word(8n)>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  match bad:
+    case True{}: ones
+    case False{}: One.take(Defs.is_one(Q.Shelf.names(x, [k])), k, real, x, ones)
+
 # each def of ks that the core accepted in the small book keeps its 1, with what it rests on there. bad: the others
 def Ones.take(ks: List<&2, List<&2, Word(8n)>>, +bad: Nm.Trie<Bool>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match ks:
     case Nil{}:
       ones
     case Con{+k, rest}:
-      One.take(Y.And.then(Bool.not(Y.Marks.has(k, bad)), u => Defs.is_one(Q.Shelf.names(x, [k]))), k, real, x, Ones.take(rest, bad, real, x, ones))
+      One.take.if(Y.Marks.has(k, bad), k, real, x, Ones.take(rest, bad, real, x, ones))
 
 def Ones.heard(h: Heard, ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>, x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match h:

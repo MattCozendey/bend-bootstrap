@@ -352,16 +352,8 @@ def ann(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_
 # (the other way of St.walk_rel)
 def walk_eq(-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term, w: St.Walk<t, e, xs, u>, +t1: Bk.Term, +e1: List<&2, Bk.Term>, +x1: List<&2, Ev.Arg>, +st: {t1 == t : Bk.Term}, +se: {e1 == e : List<&2, Bk.Term>}, +sx: {x1 == xs : List<&2, Ev.Arg>}) -> {Ev.Eval.walk(t, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}:
   match w:
-    case St.Walk.lam{+p, +f, +q, +x, +rest, +hb, w, +et, +ex}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Lam{p, f}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, x}, rest}, ex) : {Ev.Eval.walk(Bk.Term.Lam{p, f}, e, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      %Equal.sym(Bool, Ev.Quan.binds(p, q, x), True{}, hb) : {Ev.Eval.walk.if(_, Ev.Eval.walk(f, Con{x, e}, rest)) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      walk_eq(f, Con{x, e}, rest, u, w, f, Con{x, e1}, rest, {==}, (%se : {Con{x, e1} == Con{x, _} : List<&2, Bk.Term>}; {==}), {==})
-    case St.Walk.prj{+h, +q, +r, +a, +b, +rest, +hq, w, +et, +ex}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Prj{h}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, ex) : {Ev.Eval.walk(Bk.Term.Prj{h}, e, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      %Equal.sym(Bool, Ev.Quan.live(q), True{}, hq) : {Ev.Eval.walk.if(_, Ev.Eval.walk(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      walk_eq(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, h, e1, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==}, se, {==})
+    case St.Walk.lam{+p, +f, +q, +x, +rest, +hb, w, +et, +ex}: %Equal.sym(Bk.Term, t, Bk.Term.Lam{p, f}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, x}, rest}, ex) : {Ev.Eval.walk(Bk.Term.Lam{p, f}, e, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; %Equal.sym(Bool, Ev.Quan.binds(p, q, x), True{}, hb) : {Ev.Eval.walk.if(_, Ev.Eval.walk(f, Con{x, e}, rest)) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; walk_eq(f, Con{x, e}, rest, u, w, f, Con{x, e1}, rest, {==}, (%se : {Con{x, e1} == Con{x, _} : List<&2, Bk.Term>}; {==}), {==})
+    case St.Walk.prj{+h, +q, +r, +a, +b, +rest, +hq, w, +et, +ex}: %Equal.sym(Bk.Term, t, Bk.Term.Prj{h}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, ex) : {Ev.Eval.walk(Bk.Term.Prj{h}, e, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; %Equal.sym(Bool, Ev.Quan.live(q), True{}, hq) : {Ev.Eval.walk.if(_, Ev.Eval.walk(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; walk_eq(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, h, e1, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==}, se, {==})
     case St.Walk.hit{+k, +h, +m, +q, +rest, +hq, w, +et, +ex}:
       %Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h, m}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
       %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, Bk.Term.Lab{k}}, rest}, ex) : {Ev.Eval.walk(Bk.Term.Mat{k, h, m}, e, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}

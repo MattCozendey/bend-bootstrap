@@ -306,26 +306,10 @@ def short.app(b: Bool, -w: Bool, -l: Bool, eb: {b == False{} : Bool}, h: {Lv.Ter
     case False{}: h
 
 def short.leaf.app(+z0: Bk.Quan, +z1: Bk.Term, x: Bk.Term, +ds: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>, hn: {Lv.Term.node(Bk.Term.App{z0, z1, x}) == False{} : Bool}, h: {En.Term.is_short(Bk.Term.App{z0, z1, x}, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps) == True{} : Bool}) -> {Lv.Term.live(Bk.Term.App{z0, z1, x}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}:
-  Vt.term.at.f(0n, Bool, x,
-    z => En.Term.is_short(Bk.Term.App{z0, z1, z}, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps),
-    z => Lv.Term.live(Bk.Term.App{z0, z1, z}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}),
-    z => r => ({Lv.Term.node(Bk.Term.App{z0, z1, z}) == False{} : Bool} -> {r == True{} : Bool} -> {Lv.Term.live(Bk.Term.App{z0, z1, z}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}),
-    +z => _ => h0 => h0,
-    {==},
-    +y0 => hn0 => h0 => short.app(Ev.Term.takes(Ev.Term.head(z1)), En.Term.is_short(z1, 8n, Lv.Guard{ds, self, cols, ts, hits}, Con{Lv.Tags.at(ts, y0), ps}), Lv.Term.live(Bk.Term.App{z0, z1, Bk.Term.Var{y0}}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}), hn0, h0))(hn, h)
+  Vt.term.at.f(0n, Bool, x, z => En.Term.is_short(Bk.Term.App{z0, z1, z}, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps), z => Lv.Term.live(Bk.Term.App{z0, z1, z}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}), z => r => ({Lv.Term.node(Bk.Term.App{z0, z1, z}) == False{} : Bool} -> {r == True{} : Bool} -> {Lv.Term.live(Bk.Term.App{z0, z1, z}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}), +z => _ => h0 => h0, {==}, +y0 => hn0 => h0 => short.app(Ev.Term.takes(Ev.Term.head(z1)), En.Term.is_short(z1, 8n, Lv.Guard{ds, self, cols, ts, hits}, Con{Lv.Tags.at(ts, y0), ps}), Lv.Term.live(Bk.Term.App{z0, z1, Bk.Term.Var{y0}}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}), hn0, h0))(hn, h)
 
 def short.leaf(t: Bk.Term, +ds: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>, hn: {Lv.Term.node(t) == False{} : Bool}, h: {En.Term.is_short(t, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps) == True{} : Bool}) -> {Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}:
-  Vt.term.at.walk(Bool, t,
-    z => En.Term.is_short(z, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps),
-    z => Lv.Term.live(z, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}),
-    z => r => ({Lv.Term.node(z) == False{} : Bool} -> {r == True{} : Bool} -> {Lv.Term.live(z, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}),
-    +z => _ => h0 => h0,
-    {==},
-    +z0 => +z1 => hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Lam{z0, z1}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0),
-    +z0 => +z1 => +z2 => hn0 => h0 => short.leaf.app(z0, z1, z2, ds, self, cols, ts, hits, ps, hn0, h0),
-    +z0 => hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Prj{z0}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0),
-    +z0 => +z1 => +z2 => hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Mat{z0, z1, z2}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0),
-    hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Efq{}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0))(hn, h)
+  Vt.term.at.walk(Bool, t, z => En.Term.is_short(z, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps), z => Lv.Term.live(z, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}), z => r => ({Lv.Term.node(z) == False{} : Bool} -> {r == True{} : Bool} -> {Lv.Term.live(z, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}), +z => _ => h0 => h0, {==}, +z0 => +z1 => hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Lam{z0, z1}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0), +z0 => +z1 => +z2 => hn0 => h0 => short.leaf.app(z0, z1, z2, ds, self, cols, ts, hits, ps, hn0, h0), +z0 => hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Prj{z0}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0), +z0 => +z1 => +z2 => hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Mat{z0, z1, z2}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0), hn0 => _ => K.ft({Lv.Term.live(Bk.Term.Efq{}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn0))(hn, h)
 
 def take.columns(n: Nat, cols: List<&2, Bool>, X: List<&2, Ev.Arg>, -ds: List<&2, Bk.Def>, c: Z.Columns(cols, X, ds)) -> Z.Columns(En.Cols.take(n, cols), X, ds):
   match n cols X:

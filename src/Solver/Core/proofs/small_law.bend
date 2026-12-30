@@ -37,10 +37,8 @@ type Stands<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
 # the same for each of the first n defs, as L.Founds
 def StandsAll(-ds: List<&2, Bk.Def>, n: Nat) -> Data:
   match n:
-    case 0n:
-      Unit
-    case 1n++p:
-      Sigma<&2, &2, Stands<ds, p>, _ => StandsAll(ds, p)>
+    case 0n: Unit
+    case 1n++p: Sigma<&2, &2, Stands<ds, p>, _ => StandsAll(ds, p)>
 
 def Law.Stands() -> Type:
   @+ds: List<&2, Bk.Def> -> StandsAll(ds, List.length(&2, Bk.Def, ds)) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => L.Defs.Distinct(ds)>

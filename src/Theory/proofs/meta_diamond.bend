@@ -284,10 +284,7 @@ def Tri.beta(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +p: Bk.Quan, +g2: Bk.Term, +x2:
 
 def Tri.split(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +r: Bk.Quan, +h2: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, -DF: Bk.Term, -DX: Bk.Term, i1: InvPrj<ds, h2, DF>, i2: InvTup<ds, r, a2, b2, DX>) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, Bk.Term.Tup{r, a2, b2}}, Dev.prj(q, DF, DX)>:
   match i1 i2:
-    case InvPrj{+H, ph, e1} InvTup{+A, +B, pa, pb, e2}:
-      %Equal.sym(Bk.Term, DF, Bk.Term.Prj{H}, e1) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, Bk.Term.Tup{r, a2, b2}}, Dev.prj(q, _, DX)>
-      %Equal.sym(Bk.Term, DX, Bk.Term.Tup{r, A, B}, e2) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, Bk.Term.Tup{r, a2, b2}}, Dev.prj(q, Bk.Term.Prj{H}, _)>
-      Th.Par.split{q, r, h2, H, a2, A, b2, B, ph, pa, pb, {==}, {==}}
+    case InvPrj{+H, ph, e1} InvTup{+A, +B, pa, pb, e2}: %Equal.sym(Bk.Term, DF, Bk.Term.Prj{H}, e1) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, Bk.Term.Tup{r, a2, b2}}, Dev.prj(q, _, DX)>; %Equal.sym(Bk.Term, DX, Bk.Term.Tup{r, A, B}, e2) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, Bk.Term.Tup{r, a2, b2}}, Dev.prj(q, Bk.Term.Prj{H}, _)>; Th.Par.split{q, r, h2, H, a2, A, b2, B, ph, pa, pb, {==}, {==}}
 
 def Tri.case.if(b: Bool, -ds: List<&2, Bk.Def>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h2: Bk.Term, +m2: Bk.Term, +H: Bk.Term, +M: Bk.Term, ph: Th.Par<ds, h2, H>, pm: Th.Par<ds, m2, M>, +hb: {b == Sd.Name.is_eq(j, k) : Bool}) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.if(b, H, Bk.Term.App{q, M, Bk.Term.Lab{j}})>:
   match b:
@@ -327,10 +324,7 @@ def Tri.lams(p: Bk.Quan, q: Bk.Quan, ep: {Th.Quan.lams_as(p, q) == True{} : Bool
 # the meets of two steps make a step (Lean: qmin_par)
 def qmin_par(-ds: List<&2, Bk.Def>, +a: Bk.Term, +A: Bk.Term, +b: Bk.Term, +B: Bk.Term, pa: Th.Par<ds, a, A>, pb: Th.Par<ds, b, B>, v: MP.QV<a, b>) -> Th.Par<ds, Th.Term.qmin(a, b), Th.Term.qmin(A, B)>:
   match v:
-    case MP.QV.l2{+ea}:
-      %ea : Th.Par<ds, Th.Term.qmin(_, b), Th.Term.qmin(A, B)>
-      %Equal.sym(Bk.Term, A, Th.Term.quan(Bk.Quan.Q2{}), Inv.lab(ds, Ev.Quan.name(Bk.Quan.Q2{}), A, (%Equal.sym(Bk.Term, Th.Term.quan(Bk.Quan.Q2{}), a, ea) : Th.Par<ds, _, A>; pa))) : Th.Par<ds, b, Th.Term.qmin(_, B)>
-      pb
+    case MP.QV.l2{+ea}: %ea : Th.Par<ds, Th.Term.qmin(_, b), Th.Term.qmin(A, B)>; %Equal.sym(Bk.Term, A, Th.Term.quan(Bk.Quan.Q2{}), Inv.lab(ds, Ev.Quan.name(Bk.Quan.Q2{}), A, (%Equal.sym(Bk.Term, Th.Term.quan(Bk.Quan.Q2{}), a, ea) : Th.Par<ds, _, A>; pa))) : Th.Par<ds, b, Th.Term.qmin(_, B)>; pb
     case MP.QV.r2{+eb}:
       %eb : Th.Par<ds, Th.Term.qmin(a, _), Th.Term.qmin(A, B)>
       %Equal.sym(Bk.Term, B, Th.Term.quan(Bk.Quan.Q2{}), Inv.lab(ds, Ev.Quan.name(Bk.Quan.Q2{}), B, (%Equal.sym(Bk.Term, Th.Term.quan(Bk.Quan.Q2{}), b, eb) : Th.Par<ds, _, B>; pb))) : Th.Par<ds, Th.Term.qmin(a, Th.Term.quan(Bk.Quan.Q2{})), Th.Term.qmin(A, _)>

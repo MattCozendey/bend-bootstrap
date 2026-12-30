@@ -36,84 +36,46 @@ def In(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>) -> Data:
 # each term of e names only defs of ks
 def Terms.within(e: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match e:
-    case Nil{}:
-      True{}
-    case Con{x, rest}:
-      Bool.and(Lw.Term.within(x, ks), Terms.within(rest, ks))
+    case Nil{}: True{}
+    case Con{x, rest}: Bool.and(Lw.Term.within(x, ks), Terms.within(rest, ks))
 
 def shift_in(t: Bk.Term, +d: Nat, +c: Nat, +ks: List<&2, List<&2, Word(8n)>>, +w0: In(t, ks)) -> In(Ev.Term.shift(t, d, c), ks):
-  Vt.term.bool_imp(
-    ~K.P2(Nat, List<&2, List<&2, Word(8n)>>), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add,
-    ~(x => _ => u => Lw.Term.within(u, K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x))),
-    ~(x => c0 => u => Lw.Term.within(Ev.Term.shift(u, K.p2.fst(Nat, List<&2, List<&2, Word(8n)>>, x), c0), K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x))),
-    ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
-    ~(x => _ => k => Th.Names.has(K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x), k)),
-    ~(x => _ => k => Th.Names.has(K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x), k)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h => h),
-    t, (d, ks), Unit{}, c, w0)
+  Vt.term.bool_imp( ~K.P2(Nat, List<&2, List<&2, Word(8n)>>), ~(_ => Unit), ~Nat, ~False{}, ~False{}, ~Nat.add, ~(x => _ => u => Lw.Term.within(u, K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x))), ~(x => c0 => u => Lw.Term.within(Ev.Term.shift(u, K.p2.fst(Nat, List<&2, List<&2, Word(8n)>>, x), c0), K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x))), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(x => _ => k => Th.Names.has(K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x), k)), ~(x => _ => k => Th.Names.has(K.p2.snd(Nat, List<&2, List<&2, Word(8n)>>, x), k)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => _ => _ => {==}), ~(_ => _ => _ => _ => h => h), t, (d, ks), Unit{}, c, w0)
 
 def sub_in(e: List<&2, Bk.Term>, +i: Nat, +ks: List<&2, List<&2, Word(8n)>>, +he: {Terms.within(e, ks) == True{} : Bool}) -> In(Ev.Env.sub(e, i), ks):
   match e i:
-    case Nil{} _:
-      {==}
-    case Con{+x, +rest} 0n:
-      K.and.l(Lw.Term.within(x, ks), Terms.within(rest, ks), he)
-    case Con{+x, +rest} 1n+(+j):
-      sub_in(rest, j, ks, K.and.r(Lw.Term.within(x, ks), Terms.within(rest, ks), he))
+    case Nil{} _: {==}
+    case Con{+x, +rest} 0n: K.and.l(Lw.Term.within(x, ks), Terms.within(rest, ks), he)
+    case Con{+x, +rest} 1n+(+j): sub_in(rest, j, ks, K.and.r(Lw.Term.within(x, ks), Terms.within(rest, ks), he))
 
 def lift_at_in(b: Bool, -i: Nat, -v: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, hv: In(v, ks)) -> In(Ev.Term.lift.at(b, i, v), ks):
   match b:
-    case True{}:
-      {==}
-    case False{}:
-      hv
+    case True{}: {==}
+    case False{}: hv
 
 def lift_in(+e: List<&2, Bk.Term>, d: Nat, +i: Nat, +ks: List<&2, List<&2, Word(8n)>>, +he: {Terms.within(e, ks) == True{} : Bool}) -> In(Ev.Term.lift(e, d, i), ks):
   match d:
-    case 0n:
-      sub_in(e, i, ks, he)
-    case 1n+(+p):
-      lift_at_in(Nat.is_lt(i, 1n+p), i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), ks, shift_in(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n, ks, sub_in(e, Nat.sub(i, 1n+p), ks, he)))
+    case 0n: sub_in(e, i, ks, he)
+    case 1n+(+p): lift_at_in(Nat.is_lt(i, 1n+p), i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), ks, shift_in(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n, ks, sub_in(e, Nat.sub(i, 1n+p), ks, he)))
 
 # a substitution of terms that name only defs of ks keeps that
 def subst_in(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +ks: List<&2, List<&2, Word(8n)>>, +w0: In(t, ks), +he: {Terms.within(e, ks) == True{} : Bool}) -> In(Ev.Term.subst(t, e, d), ks):
-  Vt.term.bool_imp(
-    ~K.P2(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>),
-    ~(x => {Terms.within(K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x)) == True{} : Bool}),
-    ~Nat, ~False{}, ~False{}, ~Nat.add,
-    ~(x => _ => u => Lw.Term.within(u, K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x))),
-    ~(x => d0 => u => Lw.Term.within(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), d0), K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x))),
-    ~(_ => _ => _ => True{}),
-    ~(x => d0 => i => Lw.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), d0, i), K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x))),
-    ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), k)),
-    ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), k)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(x => w => d0 => i => _ => lift_in(K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), d0, i, K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), w)),
-    ~(_ => _ => _ => _ => h => h),
-    t, (e, ks), he, d, w0)
+  Vt.term.bool_imp( ~K.P2(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>), ~(x => {Terms.within(K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x)) == True{} : Bool}), ~Nat, ~False{}, ~False{}, ~Nat.add, ~(x => _ => u => Lw.Term.within(u, K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x))), ~(x => d0 => u => Lw.Term.within(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), d0), K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x))), ~(_ => _ => _ => True{}), ~(x => d0 => i => Lw.Term.within(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), d0, i), K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x))), ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), k)), ~(x => _ => k => Th.Names.has(K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), k)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(x => w => d0 => i => _ => lift_in(K.p2.fst(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), d0, i, K.p2.snd(List<&2, Bk.Term>, List<&2, List<&2, Word(8n)>>, x), w)), ~(_ => _ => _ => _ => h => h), t, (e, ks), he, d, w0)
 
 def inst_in(+f: Bk.Term, +v: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +hf: In(f, ks), +hv: In(v, ks)) -> In(Ev.Term.inst(f, v), ks):
   subst_in(f, Con{v, Nil{}}, 0n, ks, hf, K.and.i(Lw.Term.within(v, ks), True{}, hv, {==}))
 
 def pick_in(a2: Bool, b2: Bool, a0: Bool, b0: Bool, both1: Bool, +a: Bk.Term, +b: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +ha: In(a, ks), +hb: In(b, ks)) -> In(Th.Term.qmin.pick(a2, b2, a0, b0, both1, a, b), ks):
   match a2 b2 a0 b0 both1:
-    case True{} _ _ _ _:
-      hb
-    case False{} True{} _ _ _:
-      ha
-    case False{} False{} True{} _ _:
-      {==}
-    case False{} False{} False{} True{} _:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      K.and.i(Lw.Term.within(a, ks), Lw.Term.within(b, ks), ha, hb)
+    case True{} _ _ _ _: hb
+    case False{} True{} _ _ _: ha
+    case False{} False{} True{} _ _: {==}
+    case False{} False{} False{} True{} _: {==}
+    case False{} False{} False{} False{} True{}: {==}
+    case False{} False{} False{} False{} False{}: K.and.i(Lw.Term.within(a, ks), Lw.Term.within(b, ks), ha, hb)
 
 def qmin_in(+a: Bk.Term, +b: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +ha: In(a, ks), +hb: In(b, ks)) -> In(Th.Term.qmin(a, b), ks):
-  pick_in(Th.Term.is_quan(a, Bk.Quan.Q2{}), Th.Term.is_quan(b, Bk.Quan.Q2{}), Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}),
-    Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b, ks, ha, hb)
+  pick_in(Th.Term.is_quan(a, Bk.Quan.Q2{}), Th.Term.is_quan(b, Bk.Quan.Q2{}), Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b, ks, ha, hb)
 
 # A step
 # ------
@@ -121,12 +83,8 @@ def qmin_in(+a: Bk.Term, +b: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +ha: In
 # what a step gives names only defs of ks
 def within_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, +ht: In(t, ks)) -> In(u, ks):
   match p:
-    case MP.Step.var{+i, +et, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      {==}
-    case MP.Step.ref{+k, +et, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Ref{k}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+    case MP.Step.var{+i, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
+    case MP.Step.ref{+k, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Ref{k}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
     case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Ann{x, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Ann{x2, T2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
@@ -167,26 +125,18 @@ def within_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: C
       +h0 : {Lw.Term.within(Bk.Term.Prj{h}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Prj{h2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
       within_step(ds, ks, hw, h, h2, ph, h0)
-    case MP.Step.enu{+ks2, +et, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      {==}
-    case MP.Step.lab{+k, +et, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Lab{k}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      {==}
+    case MP.Step.enu{+ks2, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
+    case MP.Step.lab{+k, +et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Lab{k}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
     case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Mat{k, h, m}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Mat{k, h2, m2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
       K.and.i(Lw.Term.within(h2, ks), Lw.Term.within(m2, ks), within_step(ds, ks, hw, h, h2, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)), within_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)))
-    case MP.Step.efq{+et, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Efq{}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      {==}
+    case MP.Step.efq{+et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Efq{}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
     case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Eql{a, b, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Eql{a2, b2, T2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
       K.and.i(Bool.and(Lw.Term.within(a2, ks), Lw.Term.within(b2, ks)), Lw.Term.within(T2, ks), K.and.i(Lw.Term.within(a2, ks), Lw.Term.within(b2, ks), within_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0))), within_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0)))), within_step(ds, ks, hw, T, T2, pT, K.and.r(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0)))
-    case MP.Step.rfl{+et, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Rfl{}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
-      {==}
+    case MP.Step.rfl{+et, +eu}: %Equal.sym(Bk.Term, u, Bk.Term.Rfl{}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}; {==}
     case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Rwt{e, P, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Rwt{e2, P2, f2}, eu) : {Lw.Term.within(_, ks) == True{} : Bool}
@@ -228,10 +178,8 @@ def within_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: C
 # the step is one in the book with the other defs filled: it unfolds only defs of ks
 def filled_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, +ht: In(t, ks)) -> MP.Step<Pf.filled(ds, ks), t, u>:
   match p:
-    case MP.Step.var{+i, +et, +eu}:
-      MP.Step.var{i, et, eu}
-    case MP.Step.ref{+k, +et, +eu}:
-      MP.Step.ref{k, et, eu}
+    case MP.Step.var{+i, +et, +eu}: MP.Step.var{i, et, eu}
+    case MP.Step.ref{+k, +et, +eu}: MP.Step.ref{k, et, eu}
     case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Ann{x, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.ann{x, x2, T, T2, filled_step(ds, ks, hw, x, x2, px, K.and.l(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)), filled_step(ds, ks, hw, T, T2, pT, K.and.r(Lw.Term.within(x, ks), Lw.Term.within(T, ks), h0)), et, eu}
@@ -262,20 +210,16 @@ def filled_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: C
     case MP.Step.prj{+h, +h2, +ph, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Prj{h}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.prj{h, h2, filled_step(ds, ks, hw, h, h2, ph, h0), et, eu}
-    case MP.Step.enu{+ks2, +et, +eu}:
-      MP.Step.enu{ks2, et, eu}
-    case MP.Step.lab{+k, +et, +eu}:
-      MP.Step.lab{k, et, eu}
+    case MP.Step.enu{+ks2, +et, +eu}: MP.Step.enu{ks2, et, eu}
+    case MP.Step.lab{+k, +et, +eu}: MP.Step.lab{k, et, eu}
     case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Mat{k, h, m}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.mat{k, h, h2, m, m2, filled_step(ds, ks, hw, h, h2, ph, K.and.l(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)), filled_step(ds, ks, hw, m, m2, pm, K.and.r(Lw.Term.within(h, ks), Lw.Term.within(m, ks), h0)), et, eu}
-    case MP.Step.efq{+et, +eu}:
-      MP.Step.efq{et, eu}
+    case MP.Step.efq{+et, +eu}: MP.Step.efq{et, eu}
     case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Eql{a, b, T}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.eql{a, a2, b, b2, T, T2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0))), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), K.and.l(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0))), filled_step(ds, ks, hw, T, T2, pT, K.and.r(Bool.and(Lw.Term.within(a, ks), Lw.Term.within(b, ks)), Lw.Term.within(T, ks), h0)), et, eu}
-    case MP.Step.rfl{+et, +eu}:
-      MP.Step.rfl{et, eu}
+    case MP.Step.rfl{+et, +eu}: MP.Step.rfl{et, eu}
     case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}:
       +h0 : {Lw.Term.within(Bk.Term.Rwt{e, P, f}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.rwt{e, e2, P, P2, f, f2, filled_step(ds, ks, hw, e, e2, pe, K.and.l(Lw.Term.within(e, ks), Lw.Term.within(P, ks), K.and.l(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0))), filled_step(ds, ks, hw, P, P2, pP, K.and.r(Lw.Term.within(e, ks), Lw.Term.within(P, ks), K.and.l(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0))), filled_step(ds, ks, hw, f, f2, pf, K.and.r(Bool.and(Lw.Term.within(e, ks), Lw.Term.within(P, ks)), Lw.Term.within(f, ks), h0)), et, eu}
@@ -318,22 +262,17 @@ def step_filled(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Cl
 
 def within_run(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<ds, t, u>, +ht: In(t, ks)) -> In(u, ks):
   match p:
-    case MF.Run.refl{e}:
-      (%e : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
-    case MF.Run.step{+m, s, rest}:
-      within_run(ds, ks, hw, m, u, rest, within_step(ds, ks, hw, t, m, s, ht))
+    case MF.Run.refl{e}: (%e : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
+    case MF.Run.step{+m, s, rest}: within_run(ds, ks, hw, m, u, rest, within_step(ds, ks, hw, t, m, s, ht))
 
 def filled_run(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<ds, t, u>, +ht: In(t, ks)) -> MF.Run<Pf.filled(ds, ks), t, u>:
   match p:
-    case MF.Run.refl{e}:
-      MF.Run.refl{e}
-    case MF.Run.step{+m, +s, rest}:
-      MF.Run.step{m, filled_step(ds, ks, hw, t, m, s, ht), filled_run(ds, ks, hw, m, u, rest, within_step(ds, ks, hw, t, m, s, ht))}
+    case MF.Run.refl{e}: MF.Run.refl{e}
+    case MF.Run.step{+m, +s, rest}: MF.Run.step{m, filled_step(ds, ks, hw, t, m, s, ht), filled_run(ds, ks, hw, m, u, rest, within_step(ds, ks, hw, t, m, s, ht))}
 
 def filled_conv(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: Closed(ds, ks), -a: Bk.Term, -b: Bk.Term, c: TD.ConvD<ds, a, b>, ha: In(a, ks), hb: In(b, ks)) -> TD.ConvD<Pf.filled(ds, ks), a, b>:
   match c:
-    case TD.ConvD{+m, pa, pb}:
-      TD.ConvD{m, filled_run(ds, ks, hw, a, m, pa, ha), filled_run(ds, ks, hw, b, m, pb, hb)}
+    case TD.ConvD{+m, pa, pb}: TD.ConvD{m, filled_run(ds, ks, hw, a, m, pa, ha), filled_run(ds, ks, hw, b, m, pb, hb)}
 
 def run_within(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<ds, t, u>, ht: In(t, ks)) -> In(u, ks):
   within_run(ds, ks, hw, t, u, p, ht)
@@ -350,29 +289,21 @@ def conv_filled(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Cl
 def Dw(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   Lw.Defs.within(D.Defs.keep(ds, ks), ks)
 
-def seal_if(b: Bool, o: Bool, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, -rest: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +eb: {Th.Names.has(ks, k) == b : Bool},
-  +h: {Lw.Defs.within(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)), ks) == True{} : Bool},
-  ih: {Dw(rest, ks) == True{} : Bool} -> {Dw(Se.Sealed(rest), ks) == True{} : Bool}) ->
-  {Lw.Defs.within(D.Defs.keep.if(b, Se.Sealed.def(o, k, T, v), D.Defs.keep(Se.Sealed(rest), ks)), ks) == True{} : Bool}:
+def seal_if(b: Bool, o: Bool, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, -rest: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +eb: {Th.Names.has(ks, k) == b : Bool}, +h: {Lw.Defs.within(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)), ks) == True{} : Bool}, ih: {Dw(rest, ks) == True{} : Bool} -> {Dw(Se.Sealed(rest), ks) == True{} : Bool}) -> {Lw.Defs.within(D.Defs.keep.if(b, Se.Sealed.def(o, k, T, v), D.Defs.keep(Se.Sealed(rest), ks)), ks) == True{} : Bool}:
   match b o:
     case True{} True{}:
       +a = Bool.and(Lw.Term.within(T, ks), Lw.Term.within(v, ks))
-      K.and.i(Bool.and(Lw.Term.within(T, ks), Th.Names.has(ks, k)), Dw(Se.Sealed(rest), ks), K.and.i(Lw.Term.within(T, ks), Th.Names.has(ks, k), K.and.l(Lw.Term.within(T, ks), Lw.Term.within(v, ks), K.and.l(a, Dw(rest, ks), h)), eb),
-        ih(K.and.r(a, Dw(rest, ks), h)))
+      K.and.i(Bool.and(Lw.Term.within(T, ks), Th.Names.has(ks, k)), Dw(Se.Sealed(rest), ks), K.and.i(Lw.Term.within(T, ks), Th.Names.has(ks, k), K.and.l(Lw.Term.within(T, ks), Lw.Term.within(v, ks), K.and.l(a, Dw(rest, ks), h)), eb), ih(K.and.r(a, Dw(rest, ks), h)))
     case True{} False{}:
       +a = Bool.and(Lw.Term.within(T, ks), Lw.Term.within(v, ks))
       K.and.i(a, Dw(Se.Sealed(rest), ks), K.and.l(a, Dw(rest, ks), h), ih(K.and.r(a, Dw(rest, ks), h)))
-    case False{} _:
-      ih(h)
+    case False{} _: ih(h)
 
 def sealed_in(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +h: {Dw(ds, ks) == True{} : Bool}) -> {Dw(Se.Sealed(ds), ks) == True{} : Bool}:
   match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, True{}}, +rest}:
-      seal_if(Th.Names.has(ks, k), True{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
-    case Con{Bk.Def{+k, +T, +v, False{}}, +rest}:
-      seal_if(Th.Names.has(ks, k), False{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
+    case Nil{}: {==}
+    case Con{Bk.Def{+k, +T, +v, True{}}, +rest}: seal_if(Th.Names.has(ks, k), True{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
+    case Con{Bk.Def{+k, +T, +v, False{}}, +rest}: seal_if(Th.Names.has(ks, k), False{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
 
 def closed_sealed(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks)) -> Closed(Se.Sealed(ds), ks):
   sealed_in(ds, ks, hw)

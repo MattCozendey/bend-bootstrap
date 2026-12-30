@@ -50,94 +50,67 @@ def Has(ks: Names(), k: Name()) -> Data:
 # the def i of the book is good, but for a head
 def Fact(is_head: Bool, -ds: Defs(), -i: Nat) -> Data:
   match is_head:
-    case True{}:
-      Unit
-    case False{}:
-      I.Good<ds, i>
+    case True{}: Unit
+    case False{}: I.Good<ds, i>
 
 def Facts(-ds: Defs(), +hs: Names(), +i: Nat, rest: Defs()) -> Data:
   match rest:
-    case Nil{}:
-      Unit
-    case Con{Bk.Def{k, _, _, _}, more}:
-      Sp.And<Fact(Th.Names.has(hs, k), ds, i), Facts(ds, hs, 1n+i, more)>
+    case Nil{}: Unit
+    case Con{Bk.Def{k, _, _, _}, more}: Sp.And<Fact(Th.Names.has(hs, k), ds, i), Facts(ds, hs, 1n+i, more)>
 
 def of_known(+ds: Defs(), +i: Nat, x: Sp.Known<ds, i>) -> I.Good<ds, i>:
   match x:
-    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed, _}:
-      Sm.part_fact(ds, i, js, kd, (%er : I.Good<D.Defs.keep(ds, js), _>; He.fact(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), hd, Pb.rank(bs, j, ks), Pn.part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f)))))
+    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed, _}: Sm.part_fact(ds, i, js, kd, (%er : I.Good<D.Defs.keep(ds, js), _>; He.fact(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), hd, Pb.rank(bs, j, ks), Pn.part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f)))))
 
 # The part in the larger book
 # ---------------------------
 
 def moved_one(h: Bool, +S: Defs(), +ds: Defs(), +hd: Hd.Heads(S, ds), +i: Nat, x: Fact(h, S, i)) -> Fact(h, ds, i):
   match h:
-    case True{}:
-      Unit{}
-    case False{}:
-      He.fact(S, ds, hd, i, x)
+    case True{}: Unit{}
+    case False{}: He.fact(S, ds, hd, i, x)
 
 # the same with other bodies for the heads
 def moved(a: Defs(), b: Defs(), +S: Defs(), +ds: Defs(), +hd: Hd.Heads(S, ds), +hs: Names(), +i: Nat, h: Hd.Heads(a, b), fs: Facts(S, hs, i, a)) -> Facts(ds, hs, i, b):
   match a b h fs:
-    case Nil{} Nil{} _ _:
-      Unit{}
-    case Nil{} Con{_, _} h _:
-      Empty.absurd(Facts(ds, hs, i, b), h)
-    case Con{_, _} Nil{} h _:
-      Empty.absurd(Unit, h)
-    case Con{Bk.Def{+k, _, _, _}, +r} Con{Bk.Def{+k2, _, _, _}, +r2} Tuple{ek, Tuple{_, Tuple{_, h}}} Sp.And{x, more}:
-      %ek : Sp.And<Fact(Th.Names.has(hs, _), ds, i), Facts(ds, hs, 1n+i, r2)>
-      Sp.And{moved_one(Th.Names.has(hs, k), S, ds, hd, i, x), moved(r, r2, S, ds, hd, hs, 1n+i, h, more)}
+    case Nil{} Nil{} _ _: Unit{}
+    case Nil{} Con{_, _} h _: Empty.absurd(Facts(ds, hs, i, b), h)
+    case Con{_, _} Nil{} h _: Empty.absurd(Unit, h)
+    case Con{Bk.Def{+k, _, _, _}, +r} Con{Bk.Def{+k2, _, _, _}, +r2} Tuple{ek, Tuple{_, Tuple{_, h}}} Sp.And{x, more}: %ek : Sp.And<Fact(Th.Names.has(hs, _), ds, i), Facts(ds, hs, 1n+i, r2)>; Sp.And{moved_one(Th.Names.has(hs, k), S, ds, hd, i, x), moved(r, r2, S, ds, hd, hs, 1n+i, h, more)}
 
 # the def i is good when the part c has it, but for a head
 def FactIn(is_in: Bool, is_head: Bool, -ds: Defs(), -i: Nat) -> Data:
   match is_in:
-    case True{}:
-      Fact(is_head, ds, i)
-    case False{}:
-      Unit
+    case True{}: Fact(is_head, ds, i)
+    case False{}: Unit
 
 def FactsIn(-ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, rest: Defs()) -> Data:
   match rest:
-    case Nil{}:
-      Unit
-    case Con{Bk.Def{+k, _, _, _}, more}:
-      Sp.And<FactIn(Th.Names.has(c, k), Th.Names.has(hs, k), ds, i), FactsIn(ds, c, hs, 1n+i, more)>
+    case Nil{}: Unit
+    case Con{Bk.Def{+k, _, _, _}, more}: Sp.And<FactIn(Th.Names.has(c, k), Th.Names.has(hs, k), ds, i), FactsIn(ds, c, hs, 1n+i, more)>
 
 type Split<-b: Bool, -h: Bool, -ds: Defs(), -c: Names(), -hs: Names(), -i: Nat, -r: Defs()> is Data:
   Split{x: FactIn(b, h, ds, i), more: Facts(D.Defs.keep(ds, c), hs, Pb.rank.if(b, Pb.rank(ds, i, c)), r)}
 
 def up_one(h: Bool, +ds: Defs(), +c: Names(), +i: Nat, ek: {Pb.kept(ds, i, c) == True{} : Bool}, x: Fact(h, D.Defs.keep(ds, c), Pb.rank(ds, i, c))) -> Fact(h, ds, i):
   match h:
-    case True{}:
-      Unit{}
-    case False{}:
-      Sm.part_fact(ds, i, c, ek, x)
+    case True{}: Unit{}
+    case False{}: Sm.part_fact(ds, i, c, ek, x)
 
-def split(b: Bool, +ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Defs(), eb: {Pb.kept(ds, i, c) == b : Bool}, xs: Facts(D.Defs.keep(ds, c), hs, Pb.rank(ds, i, c), D.Defs.keep.if(b, Bk.Def{k, T, v, o}, r))) ->
-  Split<b, Th.Names.has(hs, k), ds, c, hs, i, r>:
+def split(b: Bool, +ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Defs(), eb: {Pb.kept(ds, i, c) == b : Bool}, xs: Facts(D.Defs.keep(ds, c), hs, Pb.rank(ds, i, c), D.Defs.keep.if(b, Bk.Def{k, T, v, o}, r))) -> Split<b, Th.Names.has(hs, k), ds, c, hs, i, r>:
   match b xs:
-    case True{} Sp.And{x, more}:
-      Split{up_one(Th.Names.has(hs, k), ds, c, i, eb, x), more}
-    case False{} more:
-      Split{Unit{}, more}
+    case True{} Sp.And{x, more}: Split{up_one(Th.Names.has(hs, k), ds, c, i, eb, x), more}
+    case False{} more: Split{Unit{}, more}
 
 def split_next(-b: Bool, -h: Bool, -ds: Defs(), -c: Names(), -hs: Names(), -i: Nat, -r: Defs(), -R: Data, x: Split<b, h, ds, c, hs, i, r>, go: Facts(D.Defs.keep(ds, c), hs, Pb.rank.if(b, Pb.rank(ds, i, c)), r) -> R) -> Sp.And<FactIn(b, h, ds, i), R>:
   match x:
-    case Split{x, more}:
-      Sp.And{x, go(more)}
+    case Split{x, more}: Sp.And{x, go(more)}
 
 # what is good in the part c is good in the book
 def up(+ds: Defs(), rest: Defs(), +c: Names(), +hs: Names(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, xs: Facts(D.Defs.keep(ds, c), hs, Pb.rank(ds, i, c), D.Defs.keep(rest, c))) -> FactsIn(ds, c, hs, i, rest):
   match rest:
-    case Nil{}:
-      Unit{}
-    case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      split_next(Th.Names.has(c, n), Th.Names.has(hs, n), ds, c, hs, i, D.Defs.keep(r, c), FactsIn(ds, c, hs, 1n+i, r),
-        split(Th.Names.has(c, n), ds, c, hs, i, n, T, v, o, D.Defs.keep(r, c), Pa.kept_drop(ds, i, c, n, T, v, o, r, e), xs),
-        more => up(ds, r, c, hs, 1n+i, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e),
-          (%Equal.sym(Nat, Pb.rank(ds, 1n+i, c), Pb.rank.if(Th.Names.has(c, n), Pb.rank(ds, i, c)), Pa.rank_drop(ds, i, c, n, T, v, o, r, e)) : Facts(D.Defs.keep(ds, c), hs, _, D.Defs.keep(r, c)); more)))
+    case Nil{}: Unit{}
+    case Con{Bk.Def{+n, +T, +v, +o}, +r}: split_next(Th.Names.has(c, n), Th.Names.has(hs, n), ds, c, hs, i, D.Defs.keep(r, c), FactsIn(ds, c, hs, 1n+i, r), split(Th.Names.has(c, n), ds, c, hs, i, n, T, v, o, D.Defs.keep(r, c), Pa.kept_drop(ds, i, c, n, T, v, o, r, e), xs), more => up(ds, r, c, hs, 1n+i, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), (%Equal.sym(Nat, Pb.rank(ds, 1n+i, c), Pb.rank.if(Th.Names.has(c, n), Pb.rank(ds, i, c)), Pa.rank_drop(ds, i, c, n, T, v, o, r, e)) : Facts(D.Defs.keep(ds, c), hs, _, D.Defs.keep(r, c)); more)))
 
 # With the proofs of the heads
 # ----------------------------
@@ -150,54 +123,35 @@ def of_at(+ds: Defs(), +i: Nat, +k: Name(), -n: Name(), -T: Bk.Term, -v: Bk.Term
       +ed : {dn == n : Name()} = Equal.cong(Maybe<&2, Bk.Def>, Name(), m => He.Name.at(m), Some{Bk.Def{dn, dT, dv, dfl}}, Some{Bk.Def{n, T, v, o}}, e)
       D.Proven{i, Bk.Def{dn, dT, dv, dfl}, at, (%Equal.trans(Name(), dn, n, k, ed, en) : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>}; first), good}
 
-def pick_if(b: Bool, +ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(),
-  +e: {Pa.drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : Defs()}, +eb: {Sd.Name.is_eq(n, k) == b : Bool}, +hc: Has(c, k), +hh: {Th.Names.has(hs, k) == False{} : Bool},
-  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, x: FactIn(Th.Names.has(c, n), Th.Names.has(hs, n), ds, i),
-  go: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(r, k)) == True{} : Bool} -> D.Proven<ds, k>) -> D.Proven<ds, k>:
+def pick_if(b: Bool, +ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(), +e: {Pa.drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : Defs()}, +eb: {Sd.Name.is_eq(n, k) == b : Bool}, +hc: Has(c, k), +hh: {Th.Names.has(hs, k) == False{} : Bool}, m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, x: FactIn(Th.Names.has(c, n), Th.Names.has(hs, n), ds, i), go: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(r, k)) == True{} : Bool} -> D.Proven<ds, k>) -> D.Proven<ds, k>:
   match b:
     case True{}:
       +en : {n == k : Name()} = Np.name.eq(n, k, eb)
       +g : FactIn(True{}, False{}, ds, i) = (%hc : FactIn(_, False{}, ds, i); %hh : FactIn(Th.Names.has(c, k), _, ds, i); %en : FactIn(Th.Names.has(c, _), Th.Names.has(hs, _), ds, i); x)
       of_at(ds, i, k, n, T, v, o, Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e), en, La.good_of(ds, i, g))
-    case False{}:
-      go(m)
+    case False{}: go(m)
 
 # the first def of the name k from the index i on is good, when the part c has the name and no head has it
-def pick(+ds: Defs(), rest: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), +e: {Pa.drop(ds, i) == rest : Defs()}, +hc: Has(c, k), +hh: {Th.Names.has(hs, k) == False{} : Bool},
-  m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, xs: FactsIn(ds, c, hs, i, rest)) -> D.Proven<ds, k>:
+def pick(+ds: Defs(), rest: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name(), +e: {Pa.drop(ds, i) == rest : Defs()}, +hc: Has(c, k), +hh: {Th.Names.has(hs, k) == False{} : Bool}, m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(rest, k)) == True{} : Bool}, xs: FactsIn(ds, c, hs, i, rest)) -> D.Proven<ds, k>:
   match rest xs:
-    case Nil{} _:
-      K.ff(D.Proven<ds, k>, m)
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} Sp.And{x, more}:
-      pick_if(Sd.Name.is_eq(n, k), ds, c, hs, i, k, n, T, v, o, r, e, {==}, hc, hh, m, x,
-        a => pick(ds, r, c, hs, 1n+i, k, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), hc, hh, a, more))
+    case Nil{} _: K.ff(D.Proven<ds, k>, m)
+    case Con{Bk.Def{+n, +T, +v, +o}, +r} Sp.And{x, more}: pick_if(Sd.Name.is_eq(n, k), ds, c, hs, i, k, n, T, v, o, r, e, {==}, hc, hh, m, x, a => pick(ds, r, c, hs, 1n+i, k, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), hc, hh, a, more))
 
-def goal_if(b: Bool, -ds: Defs(), +j: Name(), +k: Name(), -rest: Names(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
-  p: Sigma<D.Proven<ds, j>, _ => Sl.Goals.Proven(ds, rest)>, go: {Th.Names.has(rest, k) == True{} : Bool} -> Sl.Goals.Proven(ds, rest) -> D.Proven<ds, k>) -> D.Proven<ds, k>:
+def goal_if(b: Bool, -ds: Defs(), +j: Name(), +k: Name(), -rest: Names(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool}, p: Sigma<D.Proven<ds, j>, _ => Sl.Goals.Proven(ds, rest)>, go: {Th.Names.has(rest, k) == True{} : Bool} -> Sl.Goals.Proven(ds, rest) -> D.Proven<ds, k>) -> D.Proven<ds, k>:
   match b p:
-    case True{} Tuple{a, _}:
-      (%Np.name.eq(j, k, eb) : D.Proven<ds, _>; a)
-    case False{} Tuple{_, more}:
-      go(h, more)
+    case True{} Tuple{a, _}: (%Np.name.eq(j, k, eb) : D.Proven<ds, _>; a)
+    case False{} Tuple{_, more}: go(h, more)
 
 # the proof of one of the goals
 def goal(-ds: Defs(), hs: Names(), +k: Name(), h: Has(hs, k), p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
   match hs p:
-    case Nil{} _:
-      K.ff(D.Proven<ds, k>, h)
-    case Con{+j, rest} p:
-      goal_if(Sd.Name.is_eq(j, k), ds, j, k, rest, {==}, h, p, a => b => goal(ds, rest, k, a, b))
+    case Nil{} _: K.ff(D.Proven<ds, k>, h)
+    case Con{+j, rest} p: goal_if(Sd.Name.is_eq(j, k), ds, j, k, rest, {==}, h, p, a => b => goal(ds, rest, k, a, b))
 
-def proven_if(b: Bool, +ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, D.Defs.keep(ds, c)), +fs: Facts(S, hs, 0n, S), +k: Name(), +hk: Has(c, k), +hn: Has(Sl.Defs.names(ds), k),
-  +eb: {Th.Names.has(hs, k) == b : Bool}, p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
+def proven_if(b: Bool, +ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, D.Defs.keep(ds, c)), +fs: Facts(S, hs, 0n, S), +k: Name(), +hk: Has(c, k), +hn: Has(Sl.Defs.names(ds), k), +eb: {Th.Names.has(hs, k) == b : Bool}, p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
   match b:
-    case True{}:
-      goal(ds, hs, k, eb, p)
-    case False{}:
-      pick(ds, ds, c, hs, 0n, k, Pa.drop_zero(ds), hk, eb,
-        (%Equal.sym(Bool, Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)), Th.Names.has(Sl.Defs.names(ds), k), Kp.get_named(ds, k)) : {_ == True{} : Bool}; hn),
-        up(ds, ds, c, hs, 0n, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, c), 0n, Pa.rank_zero(ds, c)) : Facts(D.Defs.keep(ds, c), hs, _, D.Defs.keep(ds, c));
-          moved(S, D.Defs.keep(ds, c), S, D.Defs.keep(ds, c), hd, hs, 0n, hd, fs))))
+    case True{}: goal(ds, hs, k, eb, p)
+    case False{}: pick(ds, ds, c, hs, 0n, k, Pa.drop_zero(ds), hk, eb, (%Equal.sym(Bool, Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)), Th.Names.has(Sl.Defs.names(ds), k), Kp.get_named(ds, k)) : {_ == True{} : Bool}; hn), up(ds, ds, c, hs, 0n, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, c), 0n, Pa.rank_zero(ds, c)) : Facts(D.Defs.keep(ds, c), hs, _, D.Defs.keep(ds, c)); moved(S, D.Defs.keep(ds, c), S, D.Defs.keep(ds, c), hd, hs, 0n, hd, fs))))
 
 # each name of the part is proven: a head by its own proof, and each other def by what the core said of it with the heads
 def proven(+ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, D.Defs.keep(ds, c)), +fs: Facts(S, hs, 0n, S), +k: Name(), +hk: Has(c, k), +hn: Has(Sl.Defs.names(ds), k), p: Sl.Goals.Proven(ds, hs)) -> D.Proven<ds, k>:
@@ -206,15 +160,10 @@ def proven(+ds: Defs(), +c: Names(), +S: Defs(), +hs: Names(), +hd: Hd.Heads(S, 
 # what the core said of each def of a good part
 def knowns_facts(+ds: Defs(), rest: Defs(), +i: Nat, xs: Sp.Knowns(ds, i, rest)) -> Facts(ds, Nil{}, i, rest):
   match rest xs:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{+k, T, v, o}, r} Sp.And{x, more}:
-      Sp.And{of_known(ds, i, x), knowns_facts(ds, r, 1n+i, more)}
+    case Nil{} _: Unit{}
+    case Con{Bk.Def{+k, T, v, o}, r} Sp.And{x, more}: Sp.And{of_known(ds, i, x), knowns_facts(ds, r, 1n+i, more)}
 
 # a name of a good part is proven
 def piece_proven(+ds: Defs(), +ks: Names(), +k: Name(), +hk: Has(ks, k), m: {Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)) == True{} : Bool}, g: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> D.Proven<ds, k>:
   match g:
-    case Sp.Piece{_, all}:
-      pick(ds, ds, ks, Nil{}, 0n, k, Pa.drop_zero(ds), hk, {==}, m,
-        up(ds, ds, ks, Nil{}, 0n, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, ks), 0n, Pa.rank_zero(ds, ks)) : Facts(D.Defs.keep(ds, ks), Nil{}, _, D.Defs.keep(ds, ks));
-          knowns_facts(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks), 0n, all))))
+    case Sp.Piece{_, all}: pick(ds, ds, ks, Nil{}, 0n, k, Pa.drop_zero(ds), hk, {==}, m, up(ds, ds, ks, Nil{}, 0n, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, ks), 0n, Pa.rank_zero(ds, ks)) : Facts(D.Defs.keep(ds, ks), Nil{}, _, D.Defs.keep(ds, ks)); knowns_facts(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks), 0n, all))))

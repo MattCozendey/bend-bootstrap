@@ -84,20 +84,15 @@ def Uses.of(ds: List<&2, Bk.Def>, +cs: List<&2, Sl.Choice>) -> List<&2, Use>:
 type Placed is Data:
   Placed{new: List<&2, Sh.New>, uses: List<&2, Use>}
 
-def Use.if(is_it: Bool, j: List<&2, Word(8n)>, rest: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
-  match is_it:
-    case True{}:
-      Some{j}
-    case False{}:
-      rest
+def Uses.first.go(us: List<&2, Use>, hit: Bool, j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match us hit:
+    case _ True{}: Some{j}
+    case Nil{} False{}: None{}
+    case Con{Use{j2, ks}, rest} False{}: Uses.first.go(rest, Th.Names.has(ks, k), j2, k)
 
 # the first def with the name k in it
 def Uses.first(us: List<&2, Use>, +k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
-  match us:
-    case Nil{}:
-      None{}
-    case Con{Use{j, ks}, rest}:
-      Use.if(Th.Names.has(ks, k), j, Uses.first(rest, k))
+  Uses.first.go(us, False{}, Nil{}, k)
 
 def Use.put(is_it: Bool, u: Use, ks: List<&2, List<&2, Word(8n)>>) -> Use:
   match is_it u:
@@ -135,13 +130,15 @@ def Goals.place(gs: List<&2, Bk.Def>, us: List<&2, Use>) -> Placed:
       +x = Goals.place(rest, us)
       Placed.put(Uses.first(Placed.uses(x), k), k, T, x)
 
+def Goals.fit.go(gs: List<&2, Bk.Def>, seen: Bool, +s: Nm.Trie<Bool>) -> Bool:
+  match gs seen:
+    case _ True{}: False{}
+    case Nil{} False{}: True{}
+    case Con{Bk.Def{+k, _, _, _}, rest} False{}: Goals.fit.go(rest, Y.Marks.has(k, s), Y.Marks.put(k, s))
+
 # the names are new, and no two are the same. s: the names that are there
 def Goals.fit(gs: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
-  match gs:
-    case Nil{}:
-      True{}
-    case Con{Bk.Def{+k, _, _, _}, rest}:
-      Bool.and(Bool.not(Y.Marks.has(k, s)), Goals.fit(rest, Y.Marks.put(k, s)))
+  Goals.fit.go(gs, False{}, s)
 
 def Placed.new(x: Placed) -> List<&2, Sh.New>:
   match x:
@@ -276,8 +273,14 @@ def Headed.put(ok: Bool, choices: List<&2, Sl.Choice>, heads: List<&2, List<&2, 
       rest
 
 def Opaque.fits(plain: Bool, ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Bool:
-  +o = Sl.Defs.is_opaque(ds, k)
-  Bool.pick(Bool, plain, o, Bool.not(o))
+  match plain:
+    case True{}: Sl.Defs.is_opaque(ds, k)
+    case False{}: Bool.not(Sl.Defs.is_opaque(ds, k))
+
+def Headed.fits(ok: Bool, plain: Bool, ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Bool:
+  match ok:
+    case True{}: Opaque.fits(plain, ds, k)
+    case False{}: False{}
 
 # The refusals. plain is right for the defs that are opaque as it says (Sl.Headed.book)
 def Whys.headed(why: List<&2, V.Why>, +choices: List<&2, Sl.Choice>, +heads: List<&2, List<&2, Word(8n)>>, +plain: Bool, +ds: List<&2, Bk.Def>, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
@@ -286,7 +289,7 @@ def Whys.headed(why: List<&2, V.Why>, +choices: List<&2, Sl.Choice>, +heads: Lis
       rest
     case Con{V.Why{_, +k, +b}, more}:
       Whys.headed(more, choices, heads, plain, ds,
-        Headed.put(Y.And.then(Sl.Letter.refuses(Sd.Byte.to_u32(b)), u => Opaque.fits(plain, ds, k)), choices, heads, k, b, rest))
+        Headed.put(Headed.fits(Sl.Letter.refuses(Sd.Byte.to_u32(b)), plain, ds, k), choices, heads, k, b, rest))
 
 def Whys.hints.if(fit: Bool, why: List<&2, V.Why>, choices: List<&2, Sl.Choice>, heads: List<&2, List<&2, Word(8n)>>, plain: Bool, ds: List<&2, Bk.Def>) -> List<&2, Sl.Hint>:
   match fit:

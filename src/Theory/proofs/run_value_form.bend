@@ -94,20 +94,12 @@ def waits.lam(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +l: Bk.Quan, 
 def waits.prj(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +h: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Prj{h}, e, 0n)), T>, w: {Ev.Eval.walk(Bk.Term.Prj{h}, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}, rec: @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+ys: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(ys, Ev.Term.subst(h, e0, 0n)), T0> -> @w0: {Ev.Eval.walk(h, e0, ys) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>) -> Taker<ds, T>:
   match xs:
     case Nil{}: Taker{Ev.Term.subst(Bk.Term.Prj{h}, e, 0n), {==}, p}
-    case Con{Ev.Arg{+q, +x}, +rest}:
-      Vt.term.at.f(10n, Maybe<Maybe<Bk.Term>>, x, y => Ev.Eval.walk(Bk.Term.Prj{h}, e, Con{Ev.Arg{q, y}, rest}), _ => None{},
-        y => r => @p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(Con{Ev.Arg{q, y}, rest}, Ev.Term.subst(Bk.Term.Prj{h}, e, 0n)), T> -> @w0: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds, T>,
-        _ => _ => w0 => none_waits(Taker<ds, T>, w0), {==},
-        r => a => b => p0 => w0 => rec(ds, book, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, T, up_prj(ds, book, h, q, r, a, b, e, rest, T, p0), waits_if(Ev.Quan.live(q), Ev.Eval.walk(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}), w0)))(p, w)
+    case Con{Ev.Arg{+q, +x}, +rest}: Vt.term.at.f(10n, Maybe<Maybe<Bk.Term>>, x, y => Ev.Eval.walk(Bk.Term.Prj{h}, e, Con{Ev.Arg{q, y}, rest}), _ => None{}, y => r => @p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(Con{Ev.Arg{q, y}, rest}, Ev.Term.subst(Bk.Term.Prj{h}, e, 0n)), T> -> @w0: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds, T>, _ => _ => w0 => none_waits(Taker<ds, T>, w0), {==}, r => a => b => p0 => w0 => rec(ds, book, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, T, up_prj(ds, book, h, q, r, a, b, e, rest, T, p0), waits_if(Ev.Quan.live(q), Ev.Eval.walk(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}), w0)))(p, w)
 
 def waits.mat(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Mat{k, h, m}, e, 0n)), T>, w: {Ev.Eval.walk(Bk.Term.Mat{k, h, m}, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}, rec_h: @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+ys: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(ys, Ev.Term.subst(h, e0, 0n)), T0> -> @w0: {Ev.Eval.walk(h, e0, ys) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>, rec_m: @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+ys: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(ys, Ev.Term.subst(m, e0, 0n)), T0> -> @w0: {Ev.Eval.walk(m, e0, ys) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>) -> Taker<ds, T>:
   match xs:
     case Nil{}: Taker{Ev.Term.subst(Bk.Term.Mat{k, h, m}, e, 0n), {==}, p}
-    case Con{Ev.Arg{+q, +x}, +rest}:
-      Vt.term.at.f(13n, Maybe<Maybe<Bk.Term>>, x, y => Ev.Eval.walk(Bk.Term.Mat{k, h, m}, e, Con{Ev.Arg{q, y}, rest}), _ => None{},
-        y => r => @p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(Con{Ev.Arg{q, y}, rest}, Ev.Term.subst(Bk.Term.Mat{k, h, m}, e, 0n)), T> -> @w0: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds, T>,
-        _ => _ => w0 => none_waits(Taker<ds, T>, w0), {==},
-        j => p0 => w0 => waits.pick(Sd.Name.is_eq(j, k), ds, book, k, h, m, q, j, {==}, e, rest, T, p0, waits_if(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(h, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})), w0), y => z => rec_h(ds, book, e, rest, T, y, z), y => z => rec_m(ds, book, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, T, y, z)))(p, w)
+    case Con{Ev.Arg{+q, +x}, +rest}: Vt.term.at.f(13n, Maybe<Maybe<Bk.Term>>, x, y => Ev.Eval.walk(Bk.Term.Mat{k, h, m}, e, Con{Ev.Arg{q, y}, rest}), _ => None{}, y => r => @p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(Con{Ev.Arg{q, y}, rest}, Ev.Term.subst(Bk.Term.Mat{k, h, m}, e, 0n)), T> -> @w0: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds, T>, _ => _ => w0 => none_waits(Taker<ds, T>, w0), {==}, j => p0 => w0 => waits.pick(Sd.Name.is_eq(j, k), ds, book, k, h, m, q, j, {==}, e, rest, T, p0, waits_if(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(h, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})), w0), y => z => rec_h(ds, book, e, rest, T, y, z), y => z => rec_m(ds, book, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, T, y, z)))(p, w)
 
 def waits.efq(+ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Efq{}, e, 0n)), T>, w: {Ev.Eval.walk(Bk.Term.Efq{}, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
   match xs:
@@ -116,24 +108,7 @@ def waits.efq(+ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>
 
 # a case tree that waits for more arguments is, by reduction, a λ or a λ-match
 def waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), T>, w: {Ev.Eval.walk(t, e, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
-  Vt.term.walk_ind(
-    ~List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>,
-    ~(u => e0 => xs0 => Ev.Eval.walk(u, e0, xs0)),
-    ~(u => e0 => xs0 => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n))}}),
-    ~(u => r => @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @w0: {r(e0, xs0) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>),
-    ~(u => ds0 => _ => e0 => xs0 => T0 => _ => w0 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), w0)),
-    ~{==},
-    ~(l => f => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.lam(ds0, book0, l, f, e0, xs0, T0, p0, w0, ih)),
-    ~(q => f => a => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => Vt.term.at.f(0n, Maybe<Maybe<Bk.Term>>, a,
-      y => Ev.Eval.walk(Bk.Term.App{q, f, y}, e0, xs0),
-      y => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n))}},
-      y => r => @p1: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n)), T0> -> @w1: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>,
-      y => _ => w1 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n)), w1), {==},
-      v => p1 => w1 => waits.app(Ev.Term.takes(Ev.Term.head(f)), ds0, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e0, 0n)), Ev.Eval.walk(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}), T0, w1, z => ih(ds0, book0, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}, T0, p1, z)))(p0, w0)),
-    ~(h => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.prj(ds0, book0, h, e0, xs0, T0, p0, w0, ih)),
-    ~(k => h => m => ihh => ihm => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.mat(ds0, book0, k, h, m, e0, xs0, T0, p0, w0, ihh, ihm)),
-    ~(ds0 => _ => e0 => xs0 => T0 => p0 => w0 => waits.efq(ds0, e0, xs0, T0, p0, w0)),
-    t)(ds, book, e, xs, T, p, w)
+  Vt.term.walk_ind( ~List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Maybe<Maybe<Bk.Term>>, ~(u => e0 => xs0 => Ev.Eval.walk(u, e0, xs0)), ~(u => e0 => xs0 => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n))}}), ~(u => r => @+ds0: List<&2, Bk.Def> -> @+book0: Cl.Defs.Typed(ds0, ds0) -> @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> @+T0: Bk.Term -> @p0: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), T0> -> @w0: {r(e0, xs0) == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>), ~(u => ds0 => _ => e0 => xs0 => T0 => _ => w0 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), w0)), ~{==}, ~(l => f => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.lam(ds0, book0, l, f, e0, xs0, T0, p0, w0, ih)), ~(q => f => a => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => Vt.term.at.f(0n, Maybe<Maybe<Bk.Term>>, a, y => Ev.Eval.walk(Bk.Term.App{q, f, y}, e0, xs0), y => Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n))}}, y => r => @p1: TD.TypedD<ds0, Nil{}, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n)), T0> -> @w1: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds0, T0>, y => _ => w1 => leaf_waits(Taker<ds0, T0>, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, y}, e0, 0n)), w1), {==}, v => p1 => w1 => waits.app(Ev.Term.takes(Ev.Term.head(f)), ds0, Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e0, 0n)), Ev.Eval.walk(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}), T0, w1, z => ih(ds0, book0, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}, T0, p1, z)))(p0, w0)), ~(h => ih => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.prj(ds0, book0, h, e0, xs0, T0, p0, w0, ih)), ~(k => h => m => ihh => ihm => ds0 => book0 => e0 => xs0 => T0 => p0 => w0 => waits.mat(ds0, book0, k, h, m, e0, xs0, T0, p0, w0, ihh, ihm)), ~(ds0 => _ => e0 => xs0 => T0 => p0 => w0 => waits.efq(ds0, e0, xs0, T0, p0, w0)), t)(ds, book, e, xs, T, p, w)
 
 # a call with the body of its def in place of its name
 def body(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +D: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Bk.Term.Ref{k}), T>) -> TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(v, Nil{}, 0n)), T>:
@@ -145,10 +120,7 @@ def call_waits.def(m: Maybe<Bk.Def>, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed
     case Some{Bk.Def{+n, +D, +v, +o}}: waits(ds, book, v, Nil{}, xs, T, body(ds, book, live, k, n, D, v, o, em, xs, T, p), w)
 
 def call_waits.head(+hd: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, hd), T>, w: {Ev.Eval.callWalk.head(ds, hd, xs) == Some{None{}} : Maybe<Maybe<Bk.Term>>}) -> Taker<ds, T>:
-  Vt.term.at.f(1n, Maybe<Maybe<Bk.Term>>, hd, u => Ev.Eval.callWalk.head(ds, u, xs), _ => None{},
-    u => r => @p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, u), T> -> @w0: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds, T>,
-    _ => _ => w0 => none_waits(Taker<ds, T>, w0), {==},
-    k => p0 => w0 => call_waits.def(Ev.Book.get(ds, k), ds, book, live, k, {==}, xs, T, p0, w0))(p, w)
+  Vt.term.at.f(1n, Maybe<Maybe<Bk.Term>>, hd, u => Ev.Eval.callWalk.head(ds, u, xs), _ => None{}, u => r => @p0: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, u), T> -> @w0: {r == Some{None{}} : Maybe<Maybe<Bk.Term>>} -> Taker<ds, T>, _ => _ => w0 => none_waits(Taker<ds, T>, w0), {==}, k => p0 => w0 => call_waits.def(Ev.Book.get(ds, k), ds, book, live, k, {==}, xs, T, p0, w0))(p, w)
 
 # a typed term is its head on its arguments
 def unspine(-ds: List<&2, Bk.Def>, +t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>) -> TD.TypedD<ds, Nil{}, Ev.Term.spine(Ev.Term.args(t, Nil{}), Ev.Term.head(t)), T>:
@@ -214,14 +186,7 @@ def form_gen(+t: Bk.Term, -ds: List<&2, Bk.Def>, -T: Bk.Term, f: {Ev.Term.is_for
     case Bk.Term.Rwt{+z0, +z1, +z2} _: K.ff(Form<ds, T, Term.form(Bk.Term.Rwt{z0, z1, z2})>, f)
 
 def form_taker.at(+u: Bk.Term, -ds: List<&2, Bk.Def>, +T: Bk.Term, tk: {Ev.Term.takes(u) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, u, T>) -> Form<ds, T, 2n>:
-  Vt.term.at.walk(Bool, u, x => Ev.Term.takes(x), _ => False{},
-    x => r => @t0: {r == True{} : Bool} -> @p0: TD.TypedD<ds, Nil{}, x, T> -> Form<ds, T, 2n>,
-    _ => t0 => _ => K.ff(Form<ds, T, 2n>, t0), {==},
-    z0 => z1 => _ => p0 => form_gen(Bk.Term.Lam{z0, z1}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Lam{z0, z1}, T, p0, T, {==})),
-    _ => _ => _ => t0 => _ => K.ff(Form<ds, T, 2n>, t0),
-    z0 => _ => p0 => form_gen(Bk.Term.Prj{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Prj{z0}, T, p0, T, {==})),
-    z0 => z1 => z2 => _ => p0 => form_gen(Bk.Term.Mat{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Mat{z0, z1, z2}, T, p0, T, {==})),
-    _ => p0 => form_gen(Bk.Term.Efq{}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Efq{}, T, p0, T, {==})))(tk, p)
+  Vt.term.at.walk(Bool, u, x => Ev.Term.takes(x), _ => False{}, x => r => @t0: {r == True{} : Bool} -> @p0: TD.TypedD<ds, Nil{}, x, T> -> Form<ds, T, 2n>, _ => t0 => _ => K.ff(Form<ds, T, 2n>, t0), {==}, z0 => z1 => _ => p0 => form_gen(Bk.Term.Lam{z0, z1}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Lam{z0, z1}, T, p0, T, {==})), _ => _ => _ => t0 => _ => K.ff(Form<ds, T, 2n>, t0), z0 => _ => p0 => form_gen(Bk.Term.Prj{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Prj{z0}, T, p0, T, {==})), z0 => z1 => z2 => _ => p0 => form_gen(Bk.Term.Mat{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Mat{z0, z1, z2}, T, p0, T, {==})), _ => p0 => form_gen(Bk.Term.Efq{}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Efq{}, T, p0, T, {==})))(tk, p)
 
 def form_taker(-ds: List<&2, Bk.Def>, +T: Bk.Term, x: Taker<ds, T>) -> Form<ds, T, 2n>:
   match x:
@@ -235,17 +200,7 @@ def waits_true(m: Maybe<Maybe<Bk.Term>>, h: {Ev.Eval.waits(m) == True{} : Bool})
 
 # (Lean: value_fits)
 def form(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>, v: {Ev.Eval.vals(ds, t, False{}) == True{} : Bool}) -> Form<ds, T, Term.form(t)>:
-  Vt.term.at.step(Bool, t, x => Ev.Term.is_former(x), _ => True{},
-    x => r => @ef: {Ev.Term.is_former(x) == r : Bool} -> @p0: TD.TypedD<ds, Nil{}, x, T> -> @v0: {Ev.Eval.vals(ds, x, False{}) == True{} : Bool} -> Form<ds, T, Term.form(x)>,
-    x => ef => p0 => _ => form_gen(x, ds, T, ef, RG.gen(ds, Nil{}, x, T, p0, T, {==})), {==},
-    z0 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Var{z0})>, v0),
-    z0 => _ => p0 => v0 => form_taker(ds, T, call_waits(ds, book, live, Bk.Term.Ref{z0}, T, p0, waits_true(Ev.Eval.callWalk(ds, Bk.Term.Ref{z0}), v0))),
-    z0 => z1 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Ann{z0, z1})>, v0),
-    z0 => z1 => z2 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Let{z0, z1, z2})>, v0),
-    z0 => z1 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Min{z0, z1})>, v0),
-    z0 => z1 => z2 => _ => p0 => v0 => form_taker(ds, T, call_waits(ds, book, live, Bk.Term.App{z0, z1, z2}, T, p0, waits_true(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2}), K.and.r(Ev.Eval.vals(ds, Bk.Term.App{z0, z1, z2}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2})), v0)))),
-    z0 => z1 => z2 => _ => p0 => _ => form_gen(Bk.Term.Tup{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Tup{z0, z1, z2}, T, p0, T, {==})),
-    z0 => z1 => z2 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Rwt{z0, z1, z2})>, v0))({==}, p, v)
+  Vt.term.at.step(Bool, t, x => Ev.Term.is_former(x), _ => True{}, x => r => @ef: {Ev.Term.is_former(x) == r : Bool} -> @p0: TD.TypedD<ds, Nil{}, x, T> -> @v0: {Ev.Eval.vals(ds, x, False{}) == True{} : Bool} -> Form<ds, T, Term.form(x)>, x => ef => p0 => _ => form_gen(x, ds, T, ef, RG.gen(ds, Nil{}, x, T, p0, T, {==})), {==}, z0 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Var{z0})>, v0), z0 => _ => p0 => v0 => form_taker(ds, T, call_waits(ds, book, live, Bk.Term.Ref{z0}, T, p0, waits_true(Ev.Eval.callWalk(ds, Bk.Term.Ref{z0}), v0))), z0 => z1 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Ann{z0, z1})>, v0), z0 => z1 => z2 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Let{z0, z1, z2})>, v0), z0 => z1 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Min{z0, z1})>, v0), z0 => z1 => z2 => _ => p0 => v0 => form_taker(ds, T, call_waits(ds, book, live, Bk.Term.App{z0, z1, z2}, T, p0, waits_true(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2}), K.and.r(Ev.Eval.vals(ds, Bk.Term.App{z0, z1, z2}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2})), v0)))), z0 => z1 => z2 => _ => p0 => _ => form_gen(Bk.Term.Tup{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Tup{z0, z1, z2}, T, p0, T, {==})), z0 => z1 => z2 => _ => _ => v0 => K.ff(Form<ds, T, Term.form(Bk.Term.Rwt{z0, z1, z2})>, v0))({==}, p, v)
 
 def form_kind.at(+ds: List<&2, Bk.Def>, +T: Bk.Term, -n: Nat, +j: Nat, +k: Nat, eT: {RC.kind(T) == 1n+j : Nat}, en: {n == 1n+k : Nat}, x: RF.Kinded<ds, T, k>) -> {n == 1n+j : Nat}:
   match x:
@@ -269,22 +224,13 @@ def form_apart(-G: Type, +t: Bk.Term, +n: Nat, r: {Nat.is_eq(n, n) == True{} : B
   K.ft(G, Equal.trans(Bool, True{}, Nat.is_eq(Term.form(t), n), False{}, (%Equal.sym(Nat, Term.form(t), n, e) : {True{} == Nat.is_eq(_, n) : Bool}; Equal.sym(Bool, Nat.is_eq(n, n), True{}, r)), h))
 
 def is_lab.at(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, p: TD.TypedD<ds, Nil{}, t, Bk.Term.Enu{ks}>, e: {Term.form(t) == 4n : Nat}) -> IsLab<t, ks>:
-  Vt.term.at.f(13n, Bool, t, u => Nat.is_eq(Term.form(u), 4n), _ => False{},
-    u => r => @er: {Nat.is_eq(Term.form(u), 4n) == r : Bool} -> @p0: TD.TypedD<ds, Nil{}, u, Bk.Term.Enu{ks}> -> @e0: {Term.form(u) == 4n : Nat} -> IsLab<u, ks>,
-    u => er => _ => e0 => form_apart(IsLab<u, ks>, u, 4n, {==}, e0, er), {==},
-    z0 => _ => p0 => _ => IsLab{z0, RT.lab_in(ds, Nil{}, z0, ks, p0), {==}})({==}, p, e)
+  Vt.term.at.f(13n, Bool, t, u => Nat.is_eq(Term.form(u), 4n), _ => False{}, u => r => @er: {Nat.is_eq(Term.form(u), 4n) == r : Bool} -> @p0: TD.TypedD<ds, Nil{}, u, Bk.Term.Enu{ks}> -> @e0: {Term.form(u) == 4n : Nat} -> IsLab<u, ks>, u => er => _ => e0 => form_apart(IsLab<u, ks>, u, 4n, {==}, e0, er), {==}, z0 => _ => p0 => _ => IsLab{z0, RT.lab_in(ds, Nil{}, z0, ks, p0), {==}})({==}, p, e)
 
 def is_rfl.at(+t: Bk.Term, e: {Term.form(t) == 5n : Nat}) -> {t == Bk.Term.Rfl{} : Bk.Term}:
-  Vt.term.at.f(17n, Bool, t, u => Nat.is_eq(Term.form(u), 5n), _ => False{},
-    u => r => @er: {Nat.is_eq(Term.form(u), 5n) == r : Bool} -> @e0: {Term.form(u) == 5n : Nat} -> {u == Bk.Term.Rfl{} : Bk.Term},
-    u => er => e0 => form_apart({u == Bk.Term.Rfl{} : Bk.Term}, u, 5n, {==}, e0, er), {==},
-    _ => _ => {==})({==}, e)
+  Vt.term.at.f(17n, Bool, t, u => Nat.is_eq(Term.form(u), 5n), _ => False{}, u => r => @er: {Nat.is_eq(Term.form(u), 5n) == r : Bool} -> @e0: {Term.form(u) == 5n : Nat} -> {u == Bk.Term.Rfl{} : Bk.Term}, u => er => e0 => form_apart({u == Bk.Term.Rfl{} : Bk.Term}, u, 5n, {==}, e0, er), {==}, _ => _ => {==})({==}, e)
 
 def is_tup.at(+t: Bk.Term, e: {Term.form(t) == 3n : Nat}) -> IsTup<t>:
-  Vt.term.at.f(10n, Bool, t, u => Nat.is_eq(Term.form(u), 3n), _ => False{},
-    u => r => @er: {Nat.is_eq(Term.form(u), 3n) == r : Bool} -> @e0: {Term.form(u) == 3n : Nat} -> IsTup<u>,
-    u => er => e0 => form_apart(IsTup<u>, u, 3n, {==}, e0, er), {==},
-    z0 => z1 => z2 => _ => _ => IsTup{z0, z1, z2, {==}})({==}, e)
+  Vt.term.at.f(10n, Bool, t, u => Nat.is_eq(Term.form(u), 3n), _ => False{}, u => r => @er: {Nat.is_eq(Term.form(u), 3n) == r : Bool} -> @e0: {Term.form(u) == 3n : Nat} -> IsTup<u>, u => er => e0 => form_apart(IsTup<u>, u, 3n, {==}, e0, er), {==}, z0 => z1 => z2 => _ => _ => IsTup{z0, z1, z2, {==}})({==}, e)
 
 # (Lean: canon_enu)
 def is_lab(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +p: TD.TypedD<ds, Nil{}, t, Bk.Term.Enu{ks}>, v: {Ev.Eval.vals(ds, t, False{}) == True{} : Bool}) -> IsLab<t, ks>:

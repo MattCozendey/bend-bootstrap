@@ -28,10 +28,8 @@ def Cells() -> Data:
 
 def Cells.len(cs: Cells) -> Nat:
   match cs:
-    case Nil{}:
-      0n
-    case Con{_, rest}:
-      1n+Cells.len(rest)
+    case Nil{}: 0n
+    case Con{_, rest}: 1n+Cells.len(rest)
 
 # T with an index for each free variable below l, under d binders
 def Bd(+l: Nat, T: Bk.Term, +d: Nat) -> Bk.Term:
@@ -43,10 +41,8 @@ def Below(-l: Nat, -T: Bk.Term) -> Data:
 # the context of the kernel
 def Ctx(cs: Cells) -> List<&2, Bk.Term>:
   match cs:
-    case Nil{}:
-      Nil{}
-    case Con{Cell{_, T}, +rest}:
-      Con{Bd(Cells.len(rest), T, 0n), Ctx(rest)}
+    case Nil{}: Nil{}
+    case Con{Cell{_, T}, +rest}: Con{Bd(Cells.len(rest), T, 0n), Ctx(rest)}
 
 type GoodCell<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -l: Nat, -X: Bk.Term, -T: Bk.Term, -R: Data> is Data:
   GoodCell{
@@ -55,10 +51,8 @@ type GoodCell<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -l: Nat, -X: Bk.Term
 # the term of each cell has the cell's type
 def Good(-ds: List<&2, Bk.Def>, cs: Cells) -> Data:
   match cs:
-    case Nil{}:
-      Unit
-    case Con{Cell{+X, +T}, +rest}:
-      GoodCell<ds, Ctx(rest), Cells.len(rest), X, T, Good(ds, rest)>
+    case Nil{}: Unit
+    case Con{Cell{+X, +T}, +rest}: GoodCell<ds, Ctx(rest), Cells.len(rest), X, T, Good(ds, rest)>
 
 # Levels
 # ------
@@ -105,12 +99,9 @@ def good_value(+ds: List<&2, Bk.Def>, -cs: Cells, +l: Nat, el: {Cells.len(cs) ==
 
 def Cells.get(cs: Cells, i: Nat) -> Maybe<Cell>:
   match cs i:
-    case Nil{} _:
-      None{}
-    case Con{y, _} 0n:
-      Some{y}
-    case Con{_, rest} 1n+j:
-      Cells.get(rest, j)
+    case Nil{} _: None{}
+    case Con{y, _} 0n: Some{y}
+    case Con{_, rest} 1n+j: Cells.get(rest, j)
 
 # the variable of a cell, in the whole context
 type Got<-ds: List<&2, Bk.Def>, -cs: Cells, -X: Bk.Term, -T: Bk.Term> is Data:
@@ -118,17 +109,13 @@ type Got<-ds: List<&2, Bk.Def>, -cs: Cells, -X: Bk.Term, -T: Bk.Term> is Data:
 
 def Cell.x(m: Maybe<Cell>) -> Bk.Term:
   match m:
-    case Some{Cell{x, _}}:
-      x
-    case None{}:
-      Bk.Term.Rfl{}
+    case Some{Cell{x, _}}: x
+    case None{}: Bk.Term.Rfl{}
 
 def Cell.t(m: Maybe<Cell>) -> Bk.Term:
   match m:
-    case Some{Cell{_, t}}:
-      t
-    case None{}:
-      Bk.Term.Rfl{}
+    case Some{Cell{_, t}}: t
+    case None{}: Bk.Term.Rfl{}
 
 def good_get.next(+ds: List<&2, Bk.Def>, +X: Bk.Term, +T: Bk.Term, +Y: Bk.Term, +V: Bk.Term, +rest: Cells, g: Got<ds, rest, X, T>) -> Got<ds, Con{Cell{Y, V}, rest}, X, T>:
   match g:
@@ -139,14 +126,9 @@ def good_get.next(+ds: List<&2, Bk.Def>, +X: Bk.Term, +T: Bk.Term, +Y: Bk.Term, 
 
 def good_get(+ds: List<&2, Bk.Def>, cs: Cells, i: Nat, +X: Bk.Term, +T: Bk.Term, +e: {Cells.get(cs, i) == Some{Cell{X, T}} : Maybe<Cell>}, g: Good(ds, cs)) -> Got<ds, cs, X, T>:
   match cs i g:
-    case Nil{} _ _:
-      Empty.absurd(Got<ds, Nil{}, X, T>, (%e : {\{None: Unit; \{Some: _ => Empty; \{}}} : Maybe<Cell> -> Type}(_); Unit{}))
-    case Con{Cell{+Y, +V}, +rest} 0n GoodCell{+bx, +bt, p, r}:
-      %Equal.cong(Maybe<Cell>, Bk.Term, Cell.x, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, Con{Cell{Y, V}, rest}, _, T>
-      %Equal.cong(Maybe<Cell>, Bk.Term, Cell.t, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, Con{Cell{Y, V}, rest}, Y, _>
-      Got{bx, below_more(Cells.len(rest), V, bt), p}
-    case Con{Cell{+Y, +V}, +rest} 1n+j GoodCell{bx, bt, p, r}:
-      good_get.next(ds, X, T, Y, V, rest, good_get(ds, rest, j, X, T, e, r))
+    case Nil{} _ _: Empty.absurd(Got<ds, Nil{}, X, T>, (%e : {\{None: Unit; \{Some: _ => Empty; \{}}} : Maybe<Cell> -> Type}(_); Unit{}))
+    case Con{Cell{+Y, +V}, +rest} 0n GoodCell{+bx, +bt, p, r}: %Equal.cong(Maybe<Cell>, Bk.Term, Cell.x, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, Con{Cell{Y, V}, rest}, _, T>; %Equal.cong(Maybe<Cell>, Bk.Term, Cell.t, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, Con{Cell{Y, V}, rest}, Y, _>; Got{bx, below_more(Cells.len(rest), V, bt), p}
+    case Con{Cell{+Y, +V}, +rest} 1n+j GoodCell{bx, bt, p, r}: good_get.next(ds, X, T, Y, V, rest, good_get(ds, rest, j, X, T, e, r))
 
 # Conversion and fitting
 # ----------------------
@@ -184,19 +166,14 @@ def rule_all(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +l: Nat, +q: Bk.Quan,
 
 def kindof_bound(q: Bk.Quan, +l: Nat, +g: Bk.Term) -> {Bd(l, Th.Term.kindof(q, g), 0n) == Th.Term.kindof(q, Bd(l, g, 0n)) : Bk.Term}:
   match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
+    case Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{}: {==}
+    case Bk.Quan.Q2{}: {==}
 
 def rule_sig(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +l: Nat, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +g: Bk.Term, pA: TD.TypedD<ds, G, Bd(l, A, 0n), Bd(l, Th.Term.kindof(q, Bk.Term.Typ{g}), 0n)>, +hB: Below(l, B), +hg: Below(l, g), pB: TD.TypedD<ds, Con{Bd(l, A, 0n), G}, Bd(1n+l, Ev.Term.inst(B, Fr.Term.free(l)), 0n), Bd(1n+l, Bk.Term.Typ{g}, 0n)>) -> TD.TypedD<ds, G, Bd(l, Bk.Term.Sig{q, A, B}, 0n), Bd(l, Bk.Term.Typ{g}, 0n)>:
   TD.TypedD.sig{q, Bd(l, A, 0n), Bd(l, B, 1n), Bd(l, g, 0n),
     (%kindof_bound(q, l, Bk.Term.Typ{g}) : TD.TypedD<ds, G, Bd(l, A, 0n), _>; pA),
-    (%bound_more(l, g, hg) : TD.TypedD<ds, Con{Bd(l, A, 0n), G}, Bd(l, B, 1n), Bk.Term.Typ{_}>;
-     %open(l, B, hB) : TD.TypedD<ds, Con{Bd(l, A, 0n), G}, _, Bk.Term.Typ{Bd(1n+l, g, 0n)}>;
-     pB), {==}, {==}}
+    (%bound_more(l, g, hg) : TD.TypedD<ds, Con{Bd(l, A, 0n), G}, Bd(l, B, 1n), Bk.Term.Typ{_}>; %open(l, B, hB) : TD.TypedD<ds, Con{Bd(l, A, 0n), G}, _, Bk.Term.Typ{Bd(1n+l, g, 0n)}>; pB), {==}, {==}}
 
 # the body of a let has the value of its variable
 def rule_let(+ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), -G: List<&2, Bk.Term>, +l: Nat, +q: Bk.Quan, +X: Bk.Term, +V: Bk.Term, +V2: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +pv: TD.TypedD<ds, G, Bd(l, X, 0n), Bd(l, V, 0n)>, r: MF.Run<ds, V, V2>, pd: TD.TypedD.data(ds, G, q, Bd(l, V2, 0n)), +hX: Below(l, X), +hF: Below(l, F), +hY: Below(l, Y), pf: TD.TypedD<ds, Con{Bd(l, V, 0n), G}, Bd(1n+l, Ev.Term.inst(F, X), 0n), Bd(1n+l, Y, 0n)>) -> TD.TypedD<ds, G, Bd(l, Bk.Term.Let{q, X, F}, 0n), Bd(l, Y, 0n)>:
@@ -204,11 +181,7 @@ def rule_let(+ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), -G: List<&2, Bk.Term>, +l
     %Fr.bound_inst(F, X, 0n, l, 0n) : TD.TypedD<ds, G, _, Bd(l, Y, 0n)>
     %unup(Bd(l, Ev.Term.inst(F, X), 0n), Bd(l, X, 0n)) : TD.TypedD<ds, G, _, Bd(l, Y, 0n)>
     %unup(Bd(l, Y, 0n), Bd(l, X, 0n)) : TD.TypedD<ds, G, Ev.Term.inst(Th.Term.up(Bd(l, Ev.Term.inst(F, X), 0n)), Bd(l, X, 0n)), _>
-    TO.typed_inst(ds, G, Bd(l, V, 0n), Bd(l, X, 0n), Th.Term.up(Bd(l, Ev.Term.inst(F, X), 0n)), Th.Term.up(Bd(l, Y, 0n)), (
-      %bound_more(l, Ev.Term.inst(F, X), Fr.below_inst(F, X, l, hF, hX)) : TD.TypedD<ds, Con{Bd(l, V, 0n), G}, _, Th.Term.up(Bd(l, Y, 0n))>
-      %bound_more(l, Y, hY) : TD.TypedD<ds, Con{Bd(l, V, 0n), G}, Bd(1n+l, Ev.Term.inst(F, X), 0n), _>
-      pf
-    ), pv)
+    TO.typed_inst(ds, G, Bd(l, V, 0n), Bd(l, X, 0n), Th.Term.up(Bd(l, Ev.Term.inst(F, X), 0n)), Th.Term.up(Bd(l, Y, 0n)), ( %bound_more(l, Ev.Term.inst(F, X), Fr.below_inst(F, X, l, hF, hX)) : TD.TypedD<ds, Con{Bd(l, V, 0n), G}, _, Th.Term.up(Bd(l, Y, 0n))> %bound_more(l, Y, hY) : TD.TypedD<ds, Con{Bd(l, V, 0n), G}, Bd(1n+l, Ev.Term.inst(F, X), 0n), _> pf ), pv)
   ), {==}}
 
 # Calls and pairs
@@ -225,15 +198,13 @@ def at_pair_bound(+r: Bk.Quan, +P: Bk.Term, +l: Nat) -> {Bd(l, Th.Term.at_pair(r
   Fr.bound_inst(Ev.Term.shift(P, 2n, 1n), Bk.Term.Tup{r, Bk.Term.Var{1n}, Bk.Term.Var{0n}}, 0n, l, 2n)
 
 def rule_prj(+ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), -G: List<&2, Bk.Term>, +l: Nat, +q: Bk.Quan, +r: Bk.Quan, +H: Bk.Term, +D: Bk.Term, +A: Bk.Term, +B: Bk.Term, +P: Bk.Term, el: {Ev.Quan.live(q) == True{} : Bool}, rd: MF.Run<ds, D, Bk.Term.Sig{r, A, B}>, ph: TD.TypedD<ds, G, Bd(l, H, 0n), Bd(l, Bk.Term.All{Ev.Quan.fld(r, q), A, Bk.Term.All{q, B, Th.Term.at_pair(r, P)}}, 0n)>) -> TD.TypedD<ds, G, Bd(l, Bk.Term.Prj{H}, 0n), Bd(l, Bk.Term.All{q, D, P}, 0n)>:
-  typed_dom(ds, so, G, l, Bd(l, Bk.Term.Prj{H}, 0n), q, D, Bk.Term.Sig{r, A, B}, P, rd,
-    TD.TypedD.prj{q, r, Bd(l, H, 0n), Bd(l, A, 0n), Bd(l, B, 1n), Bd(l, P, 1n), el, (%at_pair_bound(r, P, l) : TD.TypedD<ds, G, Bd(l, H, 0n), Bk.Term.All{Ev.Quan.fld(r, q), Bd(l, A, 0n), Bk.Term.All{q, Bd(l, B, 1n), _}}>; ph), {==}, {==}})
+  typed_dom(ds, so, G, l, Bd(l, Bk.Term.Prj{H}, 0n), q, D, Bk.Term.Sig{r, A, B}, P, rd, TD.TypedD.prj{q, r, Bd(l, H, 0n), Bd(l, A, 0n), Bd(l, B, 1n), Bd(l, P, 1n), el, (%at_pair_bound(r, P, l) : TD.TypedD<ds, G, Bd(l, H, 0n), Bk.Term.All{Ev.Quan.fld(r, q), Bd(l, A, 0n), Bk.Term.All{q, Bd(l, B, 1n), _}}>; ph), {==}, {==}})
 
 # Enums
 # -----
 
 def rule_mat(+ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), -G: List<&2, Bk.Term>, +l: Nat, +q: Bk.Quan, +k: Mg.Name, +ks: List<&2, Mg.Name>, +H: Bk.Term, +M: Bk.Term, +D: Bk.Term, +P: Bk.Term, el: {Ev.Quan.live(q) == True{} : Bool}, ek: {Th.Names.has(ks, k) == True{} : Bool}, rd: MF.Run<ds, D, Bk.Term.Enu{ks}>, ph: TD.TypedD<ds, G, Bd(l, H, 0n), Bd(l, Ev.Term.inst(P, Bk.Term.Lab{k}), 0n)>, pm: TD.TypedD<ds, G, Bd(l, M, 0n), Bd(l, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(ks, k)}, P}, 0n)>) -> TD.TypedD<ds, G, Bd(l, Bk.Term.Mat{k, H, M}, 0n), Bd(l, Bk.Term.All{q, D, P}, 0n)>:
-  typed_dom(ds, so, G, l, Bd(l, Bk.Term.Mat{k, H, M}, 0n), q, D, Bk.Term.Enu{ks}, P, rd,
-    TD.TypedD.mat{q, k, ks, Bd(l, H, 0n), Bd(l, M, 0n), Bd(l, P, 1n), el, ek, (%Fr.bound_inst(P, Bk.Term.Lab{k}, 0n, l, 0n) : TD.TypedD<ds, G, Bd(l, H, 0n), _>; ph), pm, {==}, {==}})
+  typed_dom(ds, so, G, l, Bd(l, Bk.Term.Mat{k, H, M}, 0n), q, D, Bk.Term.Enu{ks}, P, rd, TD.TypedD.mat{q, k, ks, Bd(l, H, 0n), Bd(l, M, 0n), Bd(l, P, 1n), el, ek, (%Fr.bound_inst(P, Bk.Term.Lab{k}, 0n, l, 0n) : TD.TypedD<ds, G, Bd(l, H, 0n), _>; ph), pm, {==}, {==}})
 
 def rule_efq(+ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), -G: List<&2, Bk.Term>, +l: Nat, +q: Bk.Quan, +D: Bk.Term, +P: Bk.Term, el: {Ev.Quan.live(q) == True{} : Bool}, rd: MF.Run<ds, D, Bk.Term.Enu{Nil{}}>) -> TD.TypedD<ds, G, Bk.Term.Efq{}, Bd(l, Bk.Term.All{q, D, P}, 0n)>:
   typed_dom(ds, so, G, l, Bk.Term.Efq{}, q, D, Bk.Term.Enu{Nil{}}, P, rd, TD.TypedD.efq{q, Bd(l, P, 1n), el, {==}, {==}})
@@ -259,10 +230,6 @@ def at2_bound(+P: Bk.Term, +h: Bk.Term, +x: Bk.Term, +l: Nat) -> {Bd(l, At2(P, h
 # the context of a motive: x : A, and then {a == x : A}
 def rule_rwt(+ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), -G: List<&2, Bk.Term>, +l: Nat, +E: Bk.Term, +P: Bk.Term, +F: Bk.Term, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +Y: Bk.Term, pe: TD.TypedD<ds, G, Bd(l, E, 0n), Bd(l, Bk.Term.Eql{a, b, A}, 0n)>, +ha: Below(l, a), +hA: Below(l, A), +hP: Below(l, P), pP: TD.TypedD<ds, Con{Bd(1n+l, Bk.Term.Eql{a, Fr.Term.free(l), A}, 0n), Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>, pt: TD.FitsD<ds, At2(P, E, b), Y>, pf: TD.TypedD<ds, G, Bd(l, F, 0n), Bd(l, At2(P, Bk.Term.Rfl{}, a), 0n)>) -> TD.TypedD<ds, G, Bd(l, Bk.Term.Rwt{E, P, F}, 0n), Bd(l, Y, 0n)>:
   TD.TypedD.rwt{Bd(l, E, 0n), Bd(l, P, 2n), Bd(l, F, 0n), Bd(l, a, 0n), Bd(l, b, 0n), Bd(l, A, 0n), pe,
-    (%Fr.bound_open2(P, 0n, l, hP) : TD.TypedD<ds, Con{Bk.Term.Eql{Th.Term.up(Bd(l, a, 0n)), Bk.Term.Var{0n}, Th.Term.up(Bd(l, A, 0n))}, Con{Bd(l, A, 0n), G}}, _, Th.Term.T1()>;
-     %bound_more(l, a, ha) : TD.TypedD<ds, Con{Bk.Term.Eql{_, Bk.Term.Var{0n}, Th.Term.up(Bd(l, A, 0n))}, Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>;
-     %bound_more(l, A, hA) : TD.TypedD<ds, Con{Bk.Term.Eql{Bd(1n+l, a, 0n), Bk.Term.Var{0n}, _}, Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>;
-     %Equal.sym(Bk.Term, Bk.Term.Var{0n}, Bd(1n+l, Fr.Term.free(l), 0n), bound_free(l)) : TD.TypedD<ds, Con{Bk.Term.Eql{Bd(1n+l, a, 0n), _, Bd(1n+l, A, 0n)}, Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>;
-     pP),
+    (%Fr.bound_open2(P, 0n, l, hP) : TD.TypedD<ds, Con{Bk.Term.Eql{Th.Term.up(Bd(l, a, 0n)), Bk.Term.Var{0n}, Th.Term.up(Bd(l, A, 0n))}, Con{Bd(l, A, 0n), G}}, _, Th.Term.T1()>; %bound_more(l, a, ha) : TD.TypedD<ds, Con{Bk.Term.Eql{_, Bk.Term.Var{0n}, Th.Term.up(Bd(l, A, 0n))}, Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>; %bound_more(l, A, hA) : TD.TypedD<ds, Con{Bk.Term.Eql{Bd(1n+l, a, 0n), Bk.Term.Var{0n}, _}, Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>; %Equal.sym(Bk.Term, Bk.Term.Var{0n}, Bd(1n+l, Fr.Term.free(l), 0n), bound_free(l)) : TD.TypedD<ds, Con{Bk.Term.Eql{Bd(1n+l, a, 0n), _, Bd(1n+l, A, 0n)}, Con{Bd(l, A, 0n), G}}, Bd(2n+l, At2(P, Fr.Term.free(1n+l), Fr.Term.free(l)), 0n), Th.Term.T1()>; pP),
     (%at2_bound(P, E, b, l) : TD.FitsD<ds, _, Bd(l, Y, 0n)>; Fr.fits_bound(ds, At2(P, E, b), Y, pt, so, 0n, l, 0n)),
     (%at2_bound(P, Bk.Term.Rfl{}, a, l) : TD.TypedD<ds, G, Bd(l, F, 0n), _>; pf), {==}}

@@ -275,16 +275,10 @@ def settle_ref(b: Bool, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == Tr
     case False{}: Settled{Bk.Term.Ref{k}, SM.Moves.done{{==}}, g, Sw.Swap.ref{k, {==}, {==}}, called_waits(ds, live, rs, rc, es, defs, Bk.Term.Ref{k}, Bk.Term.Ref{k}, Called{k, Nil{}, Nil{}, {==}, {==}, Unit{}}, g, h), Unit{}}
 
 def type_vals(t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool, h: {Sw.Term.is_type(t) == True{} : Bool}) -> {Ev.Eval.vals(ds, t, b) == Ev.Eval.vals.other(b, True{}) : Bool}:
-  Vt.term.at.type(Bool, t, Sw.Term.is_type, _ => False{},
-    z => r => ({r == True{} : Bool} -> {Ev.Eval.vals(ds, z, b) == Ev.Eval.vals.other(b, True{}) : Bool}),
-    +z => h0 => K.ff({Ev.Eval.vals(ds, z, b) == Ev.Eval.vals.other(b, True{}) : Bool}, h0),
-    {==}, _ => _ => {==}, _ => _ => _ => _ => {==}, _ => _ => _ => _ => {==}, _ => _ => {==}, _ => _ => _ => _ => {==})(h)
+  Vt.term.at.type(Bool, t, Sw.Term.is_type, _ => False{}, z => r => ({r == True{} : Bool} -> {Ev.Eval.vals(ds, z, b) == Ev.Eval.vals.other(b, True{}) : Bool}), +z => h0 => K.ff({Ev.Eval.vals(ds, z, b) == Ev.Eval.vals.other(b, True{}) : Bool}, h0), {==}, _ => _ => {==}, _ => _ => _ => _ => {==}, _ => _ => _ => _ => {==}, _ => _ => {==}, _ => _ => _ => _ => {==})(h)
 
 def type_seen(-rs: List<&2, Sw.Rule>, t: Bk.Term, -s: Bk.Term, h: {Sw.Term.is_type(t) == True{} : Bool}) -> SW.Seen(rs, t, s):
-  Vt.term.at.type(Bool, t, Sw.Term.is_type, _ => False{},
-    z => r => ({r == True{} : Bool} -> SW.Seen(rs, z, s)),
-    +z => h0 => K.ff(SW.Seen(rs, z, s), h0),
-    {==}, _ => _ => Unit{}, _ => _ => _ => _ => Unit{}, _ => _ => _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => _ => _ => Unit{})(h)
+  Vt.term.at.type(Bool, t, Sw.Term.is_type, _ => False{}, z => r => ({r == True{} : Bool} -> SW.Seen(rs, z, s)), +z => h0 => K.ff(SW.Seen(rs, z, s), h0), {==}, _ => _ => Unit{}, _ => _ => _ => _ => Unit{}, _ => _ => _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => _ => _ => Unit{})(h)
 
 def settled.then(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, +s: Bk.Term, +c: Bk.Term, +P: Bk.Term, w: SK.Flip<ds, s, c, P>, -t: Bk.Term, -b: Bool, x: Settled<ds, rs, c, t, b>) -> Settled<ds, rs, s, t, b>:
   match x:

@@ -56,8 +56,7 @@ def N0() -> Mg.Names:
 
 def Def.rule(x: S.Def) -> U32:
   match x:
-    case S.Def{_, _, _, f}:
-      U32.shr(f)
+    case S.Def{_, _, _, f}: U32.shr(f)
 
 # no def has a fast rule yet
 def Plain(-m: St.M) -> Data:

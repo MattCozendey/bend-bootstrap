@@ -9,10 +9,8 @@ import ../../../Shared/proofs/kit.bend as K
 
 def pt(b: Bool, -f: Bool -> Bool, -g: Bool -> Bool, e1: {f(True{}) == g(True{}) : Bool}, e2: {f(False{}) == g(False{}) : Bool}) -> {f(b) == g(b) : Bool}:
   match b:
-    case True{}:
-      e1
-    case False{}:
-      e2
+    case True{}: e1
+    case False{}: e2
 
 # the place and bit 31 of a number with its parts
 def idx_w(+i0: Bool, +i1: Bool, +i2: Bool, +i3: Bool, +i4: Bool, +i5: Bool, +i6: Bool, +i7: Bool, +i8: Bool, +i9: Bool, +i10: Bool, +i11: Bool, +i12: Bool, +i13: Bool, +i14: Bool, +i15: Bool, +i16: Bool, +i17: Bool, +i18: Bool, +i19: Bool, +i20: Bool, +i21: Bool, +i22: Bool, +i23: Bool, +k0: Bool, +k1: Bool, +k2: Bool, +k3: Bool, +k4: Bool, +l0: Bool, +l1: Bool, +n: Bool) -> {Mg.Idx(B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, k0, k1, k2, k3, k4, l0, l1, n)) == U32.or(B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.W(False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, n)) : U32}:
@@ -36,27 +34,19 @@ def new_bw(+i0: Bool, +i1: Bool, +i2: Bool, +i3: Bool, +i4: Bool, +i5: Bool, +i6
 
 def at_c(-i: U32, s: B.Shape24<i>) -> {S.Ref.at(U32.or(i, 2147483648)) == i : U32}:
   match s:
-    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}:
-      %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {S.Ref.at(U32.or(_, 2147483648)) == _ : U32}
-      at_cw(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23)
+    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}: %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {S.Ref.at(U32.or(_, 2147483648)) == _ : U32}; at_cw(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23)
 
 def new_c(-i: U32, s: B.Shape24<i>) -> {Mg.Ref.is_new(U32.or(i, 2147483648)) == True{} : Bool}:
   match s:
-    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}:
-      %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {Mg.Ref.is_new(U32.or(_, 2147483648)) == True{} : Bool}
-      new_cw(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23)
+    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}: %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {Mg.Ref.is_new(U32.or(_, 2147483648)) == True{} : Bool}; new_cw(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23)
 
 def new_b(-i: U32, s: B.Shape24<i>) -> {Mg.Ref.is_new(i) == False{} : Bool}:
   match s:
-    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}:
-      %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {Mg.Ref.is_new(_) == False{} : Bool}
-      new_bw(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23)
+    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}: %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {Mg.Ref.is_new(_) == False{} : Bool}; new_bw(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23)
 
 def at_b(-i: U32, s: B.Shape24<i>) -> {S.Ref.at(i) == i : U32}:
   match s:
-    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}:
-      %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {S.Ref.at(_) == _ : U32}
-      B.at_w(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})
+    case B.Shape24{+i0, +i1, +i2, +i3, +i4, +i5, +i6, +i7, +i8, +i9, +i10, +i11, +i12, +i13, +i14, +i15, +i16, +i17, +i18, +i19, +i20, +i21, +i22, +i23, e}: %Equal.sym(U32, i, B.W(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {S.Ref.at(_) == _ : U32}; B.at_w(i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})
 
 def idx_new(+t: U32) -> {Mg.Ref.is_new(Mg.Idx(t)) == Mg.Ref.is_new(t) : Bool}:
   %Equal.sym(U32, U32.and(Mg.Idx(t), 2147483648), U32.and(t, U32.and(2164260863, 2147483648)), Mg.u_and_assoc(t, 2164260863, 2147483648)) : {Bool.not(U32.is_zero(_)) == Mg.Ref.is_new(t) : Bool}
@@ -75,23 +65,17 @@ def idx_raw(-k: U32, -i: U32, -l: U32, +n: Bool, sk: B.Shape5<k>, si: B.Shape24<
 
 def bor_f(a: Bool) -> {Bool.or(a, False{}) == a : Bool}:
   match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+    case True{}: {==}
+    case False{}: {==}
 
 def word_or_zero(n: Nat, x: Word(n)) -> {Word.or(n, x, Word.zero(n)) == x : Word(n)}:
   match n x:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{+a, +s}:
-      %Equal.sym(Bool, Bool.or(a, False{}), a, bor_f(a)) : {WCon{_, Word.or(p, s, Word.zero(p))} == WCon{a, s} : Word(1n+p)}
-      Equal.cong(Word(p), Word(1n+p), r => WCon{a, r}, Word.or(p, s, Word.zero(p)), s, word_or_zero(p, s))
+    case 0n WNil{}: {==}
+    case 1n++p WCon{+a, +s}: %Equal.sym(Bool, Bool.or(a, False{}), a, bor_f(a)) : {WCon{_, Word.or(p, s, Word.zero(p))} == WCon{a, s} : Word(1n+p)}; Equal.cong(Word(p), Word(1n+p), r => WCon{a, r}, Word.or(p, s, Word.zero(p)), s, word_or_zero(p, s))
 
 def or_zero(x: U32) -> {U32.or(x, 0) == x : U32}:
   match x:
-    case U32{+w}:
-      Equal.cong(Word(32n), U32, r => U32{r}, Word.or(32n, w, Word.zero(32n)), w, word_or_zero(32n, w))
+    case U32{+w}: Equal.cong(Word(32n), U32, r => U32{r}, Word.or(32n, w, Word.zero(32n)), w, word_or_zero(32n, w))
 
 def mask_w(+k0: Bool, +k1: Bool, +k2: Bool, +k3: Bool, +k4: Bool, +l0: Bool, +l1: Bool) -> {U32.and(B.W(False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, k0, k1, k2, k3, k4, l0, l1, True{}), 2147483647) == B.W(False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, k0, k1, k2, k3, k4, l0, l1, False{}) : U32}:
   B.w32(Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(False{}, True{}), Bool.and(k0, True{}), Bool.and(k1, True{}), Bool.and(k2, True{}), Bool.and(k3, True{}), Bool.and(k4, True{}), Bool.and(l0, True{}), Bool.and(l1, True{}), Bool.and(True{}, False{}), False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, k0, k1, k2, k3, k4, l0, l1, False{}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, pt(k0, x => Bool.and(x, True{}), x => x, {==}, {==}), pt(k1, x => Bool.and(x, True{}), x => x, {==}, {==}), pt(k2, x => Bool.and(x, True{}), x => x, {==}, {==}), pt(k3, x => Bool.and(x, True{}), x => x, {==}, {==}), pt(k4, x => Bool.and(x, True{}), x => x, {==}, {==}), pt(l0, x => Bool.and(x, True{}), x => x, {==}, {==}), pt(l1, x => Bool.and(x, True{}), x => x, {==}, {==}), {==})
@@ -114,45 +98,29 @@ def at_new_w(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +
 
 def idx_join(b31: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool, +b9: Bool, +b10: Bool, +b11: Bool, +b12: Bool, +b13: Bool, +b14: Bool, +b15: Bool, +b16: Bool, +b17: Bool, +b18: Bool, +b19: Bool, +b20: Bool, +b21: Bool, +b22: Bool, +b23: Bool) -> {U32.or(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.New(b31)) == B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31) : U32}:
   match b31:
-    case True{}:
-      at_new_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23)
-    case False{}:
-      or_zero(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))
+    case True{}: at_new_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23)
+    case False{}: or_zero(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))
 
 # a number with its place and bit 31 has the same Idx
 def idx_split(x: U32) -> {Mg.Idx(x) == U32.or(S.Ref.at(x), B.New(Mg.Ref.is_new(x))) : U32}:
   match x:
-    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(U32, Mg.Idx(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31), idx_w2(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {_ == U32.or(S.Ref.at(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.New(Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)))) : U32}
-      %Equal.sym(U32, S.Ref.at(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.at_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31) == U32.or(_, B.New(Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)))) : U32}
-      %Equal.sym(Bool, Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.Top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.is_top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31))) : {B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31) == U32.or(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.New(_)) : U32}
-      Equal.sym(U32, U32.or(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.New(b31)), B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31), idx_join(b31, b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23))
+    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}: %Equal.sym(U32, Mg.Idx(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31), idx_w2(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {_ == U32.or(S.Ref.at(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.New(Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)))) : U32}; %Equal.sym(U32, S.Ref.at(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.at_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31) == U32.or(_, B.New(Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)))) : U32}; %Equal.sym(Bool, Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.Top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.is_top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31))) : {B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31) == U32.or(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.New(_)) : U32}; Equal.sym(U32, U32.or(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.New(b31)), B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b31), idx_join(b31, b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23))
 
 def far_w(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool, +b9: Bool, +b10: Bool, +b11: Bool, +b12: Bool, +b13: Bool, +b14: Bool, +b15: Bool, +b16: Bool, +b17: Bool, +b18: Bool, +b19: Bool, +b20: Bool, +b21: Bool, +b22: Bool, +b23: Bool, +b24: Bool, +b25: Bool, +b26: Bool, +b27: Bool, +b28: Bool, +b29: Bool, +b30: Bool, +b31: Bool) -> {U32.and(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31), 3758096384) == B.W(False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b29, b30, b31) : U32}:
   B.w32(Bool.and(b0, False{}), Bool.and(b1, False{}), Bool.and(b2, False{}), Bool.and(b3, False{}), Bool.and(b4, False{}), Bool.and(b5, False{}), Bool.and(b6, False{}), Bool.and(b7, False{}), Bool.and(b8, False{}), Bool.and(b9, False{}), Bool.and(b10, False{}), Bool.and(b11, False{}), Bool.and(b12, False{}), Bool.and(b13, False{}), Bool.and(b14, False{}), Bool.and(b15, False{}), Bool.and(b16, False{}), Bool.and(b17, False{}), Bool.and(b18, False{}), Bool.and(b19, False{}), Bool.and(b20, False{}), Bool.and(b21, False{}), Bool.and(b22, False{}), Bool.and(b23, False{}), Bool.and(b24, False{}), Bool.and(b25, False{}), Bool.and(b26, False{}), Bool.and(b27, False{}), Bool.and(b28, False{}), Bool.and(b29, True{}), Bool.and(b30, True{}), Bool.and(b31, True{}), False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b29, b30, b31, B.bit1(b0), B.bit1(b1), B.bit1(b2), B.bit1(b3), B.bit1(b4), B.bit1(b5), B.bit1(b6), B.bit1(b7), B.bit1(b8), B.bit1(b9), B.bit1(b10), B.bit1(b11), B.bit1(b12), B.bit1(b13), B.bit1(b14), B.bit1(b15), B.bit1(b16), B.bit1(b17), B.bit1(b18), B.bit1(b19), B.bit1(b20), B.bit1(b21), B.bit1(b22), B.bit1(b23), B.bit1(b24), B.bit1(b25), B.bit1(b26), B.bit1(b27), B.bit1(b28), B.bit0(b29), B.bit0(b30), B.bit0(b31))
 
 def far_top(b29: Bool, b30: Bool, b31: Bool, h: {U32.is_zero(B.W(False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b29, b30, b31)) == True{} : Bool}) -> {b31 == False{} : Bool}:
   match b29 b30 b31:
-    case True{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case True{} True{} False{}:
-      {==}
-    case True{} False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case True{} False{} False{}:
-      {==}
-    case False{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{} True{} False{}:
-      {==}
-    case False{} False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{} False{} False{}:
-      {==}
+    case True{} True{} True{}: K.ff({True{} == False{} : Bool}, h)
+    case True{} True{} False{}: {==}
+    case True{} False{} True{}: K.ff({True{} == False{} : Bool}, h)
+    case True{} False{} False{}: {==}
+    case False{} True{} True{}: K.ff({True{} == False{} : Bool}, h)
+    case False{} True{} False{}: {==}
+    case False{} False{} True{}: K.ff({True{} == False{} : Bool}, h)
+    case False{} False{} False{}: {==}
 
 # a number of the book or of its arena has no bit 31
 def far_new(x: U32, h: {U32.is_zero(U32.and(x, 3758096384)) == True{} : Bool}) -> {Mg.Ref.is_new(x) == False{} : Bool}:
   match x:
-    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      Equal.trans(Bool, Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.Top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), False{}, B.is_top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)),
-        far_top(b29, b30, b31, (%far_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31) : {U32.is_zero(_) == True{} : Bool}; h)))
+    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}: Equal.trans(Bool, Mg.Ref.is_new(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.Top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), False{}, B.is_top(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), far_top(b29, b30, b31, (%far_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31) : {U32.is_zero(_) == True{} : Bool}; h)))

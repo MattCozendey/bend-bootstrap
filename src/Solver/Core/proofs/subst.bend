@@ -41,21 +41,15 @@ def Checks(-c: St.Ctx) -> Data:
 # the numbers e stand for the terms es, none of which needs an index
 def Env(-c: St.Ctx, -w: Mg.Rows, e: List<&2, U32>, es: List<&2, Bk.Term>) -> Data:
   match e es:
-    case Nil{} Nil{}:
-      Unit
-    case Con{t, rest} Con{+T, more}:
-      Both<Both<St.Is(c, w, t, T), Sl.Tight(T)>, Env(c, w, rest, more)>
-    case _ _:
-      Empty
+    case Nil{} Nil{}: Unit
+    case Con{t, rest} Con{+T, more}: Both<Both<St.Is(c, w, t, T), Sl.Tight(T)>, Env(c, w, rest, more)>
+    case _ _: Empty
 
 def env_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, e: List<&2, U32>, es: List<&2, Bk.Term>, p: Env(c, w, e, es)) -> Env(c, w2, e, es):
   match e es:
-    case Nil{} Nil{}:
-      Unit{}
-    case Nil{} Con{T, more}:
-      Empty.absurd(Env(c, w2, Nil{}, Con{T, more}), p)
-    case Con{t, rest} Nil{}:
-      Empty.absurd(Env(c, w2, Con{t, rest}, Nil{}), p)
+    case Nil{} Nil{}: Unit{}
+    case Nil{} Con{T, more}: Empty.absurd(Env(c, w2, Nil{}, Con{T, more}), p)
+    case Con{t, rest} Nil{}: Empty.absurd(Env(c, w2, Con{t, rest}, Nil{}), p)
     case Con{t, rest} Con{+T, more}:
       Both{Both{i, h}, r} = p
       Both{Both{Sl.is_later(c, w, m, w2, m2, a, t, T, i), h}, env_later(c, w, m, w2, m2, a, rest, more, r)}
@@ -66,12 +60,9 @@ def Covers(-T: Bk.Term, -es: List<&2, Bk.Term>) -> Data:
 
 def env_pairs(-c: St.Ctx, -w: Mg.Rows, e: List<&2, U32>, es: List<&2, Bk.Term>, p: Env(c, w, e, es)) -> Pe.Env(c, w, e, es):
   match e es:
-    case Nil{} Nil{}:
-      Unit{}
-    case Nil{} Con{T, more}:
-      Empty.absurd(Pe.Env(c, w, Nil{}, Con{T, more}), p)
-    case Con{t, rest} Nil{}:
-      Empty.absurd(Pe.Env(c, w, Con{t, rest}, Nil{}), p)
+    case Nil{} Nil{}: Unit{}
+    case Nil{} Con{T, more}: Empty.absurd(Pe.Env(c, w, Nil{}, Con{T, more}), p)
+    case Con{t, rest} Nil{}: Empty.absurd(Pe.Env(c, w, Con{t, rest}, Nil{}), p)
     case Con{t, rest} Con{T, more}:
       Both{Both{i, h}, r} = p
       ((i, h), env_pairs(c, w, rest, more, r))
@@ -88,11 +79,7 @@ def inst_if(
       +tT = Sl.is_tight(c, w, t, T, pt, eb)
       St.Ran{w, m, t, T, {==}, ok, Sl.later_refl(w, m), pt, Jo.old(c, hc, t), tT,
         St.May.yes{Tm.subst_low(T, es, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tT) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))}}
-    case False{}:
-      Mp.map_of(c, hc, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, t, T, pt, Pe.Subs.env{e, es, {==}, {==}, env_pairs(c, w, e, es, pe)}, cv,
-        R => Sl.Tight(R), R => {R == Ev.Term.subst(T, es, 0n) : Bk.Term},
-        R => s => Kt.le.zero(Mg.Term.loose(R), Pa.lo_of(Pa.Sb.env{es}, 0n, T, R, s)),
-        R => g => inst_eq(T, es, R, Pa.eq_of(Pa.Sb.env{es}, 0n, T, R, g)))
+    case False{}: Mp.map_of(c, hc, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, t, T, pt, Pe.Subs.env{e, es, {==}, {==}, env_pairs(c, w, e, es, pe)}, cv, R => Sl.Tight(R), R => {R == Ev.Term.subst(T, es, 0n) : Bk.Term}, R => s => Kt.le.zero(Mg.Term.loose(R), Pa.lo_of(Pa.Sb.env{es}, 0n, T, R, s)), R => g => inst_eq(T, es, R, Pa.eq_of(Pa.Sb.env{es}, 0n, T, R, g)))
 
 def inst(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Checks(c), +t: U32, +e: List<&2, U32>, +T: Bk.Term, +es: List<&2, Bk.Term>,
@@ -116,12 +103,9 @@ def picked_out(-v: U32, +top: U32, -T: Bk.Term, +R: Bk.Term, a: Bool, b: Bool, e
   h: {Bool.or(Bool.not(a), Pa.Imp(b, Mg.Term.below(R, U32.to_nat(top)))) == True{} : Bool}
 ) -> Out<v, top, T, R>:
   match a b:
-    case False{} _:
-      Out.other{ea}
-    case True{} False{}:
-      Out.more{eb}
-    case True{} True{}:
-      Out.yes{Pa.imp_get(True{}, Mg.Term.below(R, U32.to_nat(top)), h, {==})}
+    case False{} _: Out.other{ea}
+    case True{} False{}: Out.more{eb}
+    case True{} True{}: Out.yes{Pa.imp_get(True{}, Mg.Term.below(R, U32.to_nat(top)), h, {==})}
 
 def picked(+v: U32, +top: U32, +T: Bk.Term, -V: Bk.Term, +R: Bk.Term, +g: Pa.Good<Pa.Sb.pick{v, top, V}, 0n, T, R>) -> Picked<T, v, V, top, R>:
   Picked{
@@ -134,8 +118,4 @@ def pick(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Checks(c), +t: U32, +v: U32, +top: U32, +T: Bk.Term, +V: Bk.Term,
   pt: St.Is(c, w, t, T), tt: Sl.Tight(T), pv: St.Is(c, w, v, V), tv: Sl.Tight(V)
 ) -> St.Ran<c, w, m, E.Pick.of(St.st(m), t, v, top), R => {Nat.is_le(Mg.Term.loose(R), 1n) == True{} : Bool}, R => Picked<T, v, V, top, R>>:
-  Mp.map_of(c, hc, w, m, ok, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, t, T, pt, Pe.Subs.pick{v, top, V, {==}, {==}, pv, tv},
-    (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tt) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}),
-    R => {Nat.is_le(Mg.Term.loose(R), 1n) == True{} : Bool}, R => Picked<T, v, V, top, R>,
-    R => s => Pa.lo_of(Pa.Sb.pick{v, top, V}, 0n, T, R, s),
-    R => g => picked(v, top, T, V, R, g))
+  Mp.map_of(c, hc, w, m, ok, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, t, T, pt, Pe.Subs.pick{v, top, V, {==}, {==}, pv, tv}, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tt) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}), R => {Nat.is_le(Mg.Term.loose(R), 1n) == True{} : Bool}, R => Picked<T, v, V, top, R>, R => s => Pa.lo_of(Pa.Sb.pick{v, top, V}, 0n, T, R, s), R => g => picked(v, top, T, V, R, g))

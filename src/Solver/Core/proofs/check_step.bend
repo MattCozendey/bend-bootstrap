@@ -31,43 +31,35 @@ def ran_use(
     @+pt: St.Is(c, w2, t, T) -> @+ol: St.Older(c, t) -> @+p: P(T) -> @+q: St.May<m2, Q(T)> -> G
 ) -> G:
   match x:
-    case St.Ran{w2, +m2, +t, +T, +e, +ok, +la, +pt, +ol, +p, +q}:
-      k(w2, m2, t, T, e, ok, la, pt, ol, p, q)
+    case St.Ran{w2, +m2, +t, +T, +e, +ok, +la, +pt, +ol, +p, +q}: k(w2, m2, t, T, e, ok, la, pt, ol, p, q)
 
 def if_get(-Q: Data, h: St.If<True{}, Q>) -> Q:
   match h:
-    case St.If.no{e}:
-      K.ft(Q, e)
-    case St.If.yes{q}:
-      q
+    case St.If.no{e}: K.ft(Q, e)
+    case St.If.yes{q}: q
 
 # The terms that each book has
 # ----------------------------
 
 def first_is(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -t: U32, -T: Bk.Term, p: St.Is(c, St.Ctx.w0(c), t, T)) -> St.Is(c, w, t, T):
   match ok:
-    case St.Ok{_, x0, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x0, t, T, p)
+    case St.Ok{_, x0, _, _, _, _, _, _, _, _, _, _, _, _, _}: Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x0, t, T, p)
 
 def solid(-c: St.Ctx, ba: Sl.Base<c>) -> Fr.Solid(St.Ctx.ds(c)):
   match ba:
-    case Sl.Base{so, _, _, _, _}:
-      so
+    case Sl.Base{so, _, _, _, _}: so
 
 def is_t1(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, ba: Sl.Base<c>) -> St.Is(c, w, S.T1(), Th.Term.T1()):
   match ba:
-    case Sl.Base{_, t1, _, _, _}:
-      first_is(c, w, m, ok, S.T1(), Th.Term.T1(), t1)
+    case Sl.Base{_, t1, _, _, _}: first_is(c, w, m, ok, S.T1(), Th.Term.T1(), t1)
 
 def is_t2(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, ba: Sl.Base<c>) -> St.Is(c, w, S.T2(), Th.Term.T2()):
   match ba:
-    case Sl.Base{_, _, t2, _, _}:
-      first_is(c, w, m, ok, S.T2(), Th.Term.T2(), t2)
+    case Sl.Base{_, _, t2, _, _}: first_is(c, w, m, ok, S.T2(), Th.Term.T2(), t2)
 
 def is_qs(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, ba: Sl.Base<c>) -> St.Is(c, w, S.QS(), Bk.Term.Enu{Th.Names.quans()}):
   match ba:
-    case Sl.Base{_, _, _, qs, _}:
-      first_is(c, w, m, ok, S.QS(), Bk.Term.Enu{Th.Names.quans()}, qs)
+    case Sl.Base{_, _, _, qs, _}: first_is(c, w, m, ok, S.QS(), Bk.Term.Enu{Th.Names.quans()}, qs)
 
 # a type that needs no value
 def closed_ty(-c: St.Ctx, -w: Mg.Rows, -t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), h: Sl.Tight(T), e: {T == J.At(T, Nil{}) : Bk.Term}) -> B.Valued<c, w, t, Nil{}, T>:
@@ -103,8 +95,7 @@ def told(
   +t: U32, +e: List<&2, U32>, +R: Bk.Term, pr: B.Valued<c, w, t, e, R>, -Z: Data, so: St.May<m, Z>, -P: Data, f: Z -> P -> Su.Both<FT.Below(FT.Cells.len(cs), R), J.Holds(c, cs, X, R)>
 ) -> J.Back(w, m, P, Q, t, e):
   w2 => m2 => +la => p =>
-    b(w2, m2, t, e, la, J.Inferred{R, B.valued_later(c, w, m, w2, m2, la, t, e, R, pr),
-      B.may_two(m2, Z, P, Su.Both<FT.Below(FT.Cells.len(cs), R), J.Holds(c, cs, X, R)>, f, Sl.may_later(w, m, w2, m2, Z, la, so), p)})
+    b(w2, m2, t, e, la, J.Inferred{R, B.valued_later(c, w, m, w2, m2, la, t, e, R, pr), B.may_two(m2, Z, P, Su.Both<FT.Below(FT.Cells.len(cs), R), J.Holds(c, cs, X, R)>, f, Sl.may_later(w, m, w2, m2, Z, la, so), p)})
 
 # the claim P, with the facts Z, shows G
 def shown(
@@ -144,8 +135,7 @@ def low_body(+F: Bk.Term, +x: Bk.Term, +xs: List<&2, Bk.Term>, +l: Nat, hF: FT.B
   Fr.below_inst(Ev.Term.subst(F, xs, 1n), x, 1n+l, FT.below_more(l, Ev.Term.subst(F, xs, 1n), hF), hx)
 
 # the soft facts under a new variable of the type D
-def soft_bind(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +D: Bk.Term, +F: Bk.Term, +Y: Bk.Term, g: FT.Good(St.Ctx.ds(c), cs), bD: FT.Below(FT.Cells.len(cs), D), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bY: FT.Below(1n+FT.Cells.len(cs), Y)) ->
-  J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y>:
+def soft_bind(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +D: Bk.Term, +F: Bk.Term, +Y: Bk.Term, g: FT.Good(St.Ctx.ds(c), cs), bD: FT.Below(FT.Cells.len(cs), D), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bY: FT.Below(1n+FT.Cells.len(cs), Y)) -> J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y>:
   J.Soft{FT.good_free(St.Ctx.ds(c), cs, FT.Cells.len(cs), {==}, D, bD, g), low_body(F, Fr.Term.free(FT.Cells.len(cs)), xs, FT.Cells.len(cs), bF, Fr.below_free(FT.Cells.len(cs))), bY}
 
 # The kind that a binder asks of its domain
@@ -156,35 +146,24 @@ def kind_ty.at(
 ) -> B.Valued<c, w, Ch.Kind.of(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), k), Nil{},
   Th.Term.kindof(Mg.Quan.of(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})), G)>:
   match b0 b1:
-    case False{} False{}:
-      p1
-    case True{} False{}:
-      pk
-    case False{} True{}:
-      p2
-    case True{} True{}:
-      p2
+    case False{} False{}: p1
+    case True{} False{}: pk
+    case False{} True{}: p2
+    case True{} True{}: p2
 
-def kind_ty.go(+q: U32, s: SB.Shape2<q>, -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>) ->
-  B.Valued<c, w, Ch.Kind.of(q, k), Nil{}, Th.Term.kindof(Mg.Quan.of(q), G)>:
+def kind_ty.go(+q: U32, s: SB.Shape2<q>, -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>) -> B.Valued<c, w, Ch.Kind.of(q, k), Nil{}, Th.Term.kindof(Mg.Quan.of(q), G)>:
   match s:
-    case SB.Shape2{+b0, +b1, +e}:
-      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.Valued<c, w, Ch.Kind.of(_, k), Nil{}, Th.Term.kindof(Mg.Quan.of(_), G)>
-      kind_ty.at(b0, b1, c, w, k, G, pk, p1, p2)
+    case SB.Shape2{+b0, +b1, +e}: %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.Valued<c, w, Ch.Kind.of(_, k), Nil{}, Th.Term.kindof(Mg.Quan.of(_), G)>; kind_ty.at(b0, b1, c, w, k, G, pk, p1, p2)
 
-def kind_ty(+q: U32, hq: B.IsQuan(q), -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>) ->
-  B.Valued<c, w, Ch.Kind.of(q, k), Nil{}, Th.Term.kindof(Mg.Quan.of(q), G)>:
+def kind_ty(+q: U32, hq: B.IsQuan(q), -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>) -> B.Valued<c, w, Ch.Kind.of(q, k), Nil{}, Th.Term.kindof(Mg.Quan.of(q), G)>:
   kind_ty.go(q, Cd.quan_shape(q, hq), c, w, k, G, pk, p1, p2)
 
 # and it has no variable of a higher level
 def kindof_low(q: Bk.Quan, -G: Bk.Term, -l: Nat, h: FT.Below(l, G)) -> FT.Below(l, Th.Term.kindof(q, G)):
   match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{}:
-      {==}
+    case Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{}: h
+    case Bk.Quan.Q2{}: {==}
 
 # After a tick
 # ------------
@@ -194,8 +173,7 @@ def infer_later(
   u: ToInfer<c, w, m, cx, cs, xs, T, Q>
 ) -> ToInfer<c, w2, m2, cx, cs, xs, T, Q>:
   match u:
-    case ToInfer{px, cv, so, back}:
-      ToInfer{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T, xs), Bk.Term.Rfl{}>, la, so), J.fint_later(c, w, m, w2, m2, la, cs, J.At(T, xs), Q, back)}
+    case ToInfer{px, cv, so, back}: ToInfer{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T, xs), Bk.Term.Rfl{}>, la, so), J.fint_later(c, w, m, w2, m2, la, cs, J.At(T, xs), Q, back)}
 
 def check_later(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -208,31 +186,23 @@ def check_later(
 
 def not_not(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
   match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.ft({False{} == True{} : Bool}, h)
+    case True{}: {==}
+    case False{}: K.ft({False{} == True{} : Bool}, h)
 
 # a step that goes on has room for one binder more
 def not_deep(b: Bool, +cx: Ch.Cx, h: {Bool.or(b, Ch.Cx.is_deep(cx)) == False{} : Bool}) -> {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}:
   match b:
-    case True{}:
-      K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, h)
-    case False{}:
-      not_not(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
+    case True{}: K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, h)
+    case False{}: not_not(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
 
 # An answer of yes or no
 # ----------------------
 
 def answered.if(b0: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -P0: Data, x: St.If<b0, St.May<m, P0>>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, b: J.Fin(w, m, P0, Q)) -> J.Stepped<c, w, m, Ch.Job.done{St.st(m), Bool.pick(U32, b0, 1, 0), Nil{}}, Q>:
   match b0:
-    case False{}:
-      J.no(c, w, m, ok, Q)
-    case True{}:
-      J.step(c, w, m, ok, Ch.Job.done{St.st(m), 1, Nil{}}, Q, J.JobIs.done{1, Nil{}, {==}, J.nz_yes(1, Q(w, m, 1, Nil{}), shown_now(w, m, P0, Q, b, if_get(St.May<m, P0>, x), 1, Nil{}))})
+    case False{}: J.no(c, w, m, ok, Q)
+    case True{}: J.step(c, w, m, ok, Ch.Job.done{St.st(m), 1, Nil{}}, Q, J.JobIs.done{1, Nil{}, {==}, J.nz_yes(1, Q(w, m, 1, Nil{}), shown_now(w, m, P0, Q, b, if_get(St.May<m, P0>, x), 1, Nil{}))})
 
 def answered(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool, -P0: Data, p: St.Said<c, w, m, r, P0>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, b: J.Fin(w, m, P0, Q)) -> J.Stepped<c, w, m, Ch.Job.is(r), Q>:
   match p:
-    case St.Said{w2, +m2, +b0, er, ok, +la, x}:
-      %Equal.sym(S.St & Bool, r, (St.st(m2), b0), er) : J.Stepped<c, w, m, Ch.Job.is(_), Q>
-      J.step_from(c, w, m, w2, m2, la, Ch.Job.done{St.st(m2), Bool.pick(U32, b0, 1, 0), Nil{}}, Q, answered.if(b0, c, w2, m2, ok, P0, x, Q, J.fin_later(w, m, w2, m2, la, P0, Q, b)))
+    case St.Said{w2, +m2, +b0, er, ok, +la, x}: %Equal.sym(S.St & Bool, r, (St.st(m2), b0), er) : J.Stepped<c, w, m, Ch.Job.is(_), Q>; J.step_from(c, w, m, w2, m2, la, Ch.Job.done{St.st(m2), Bool.pick(U32, b0, 1, 0), Nil{}}, Q, answered.if(b0, c, w2, m2, ok, P0, x, Q, J.fin_later(w, m, w2, m2, la, P0, Q, b)))

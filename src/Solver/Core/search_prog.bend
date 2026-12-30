@@ -140,12 +140,14 @@ def Hole.name(h: Hole) -> U32:
     case Hole{k, _, _, _}:
       k
 
+def Holes.get.go(hs: List<&2, Hole>, eq: Bool, h: Hole, +k: U32) -> Hole:
+  match hs eq:
+    case _ True{}: h
+    case Nil{} False{}: Hole.none()
+    case Con{Hole{+j, t, marks, call}, rest} False{}: Holes.get.go(rest, U32.is_eq(j, k), Hole{j, t, marks, call}, k)
+
 def Holes.get(hs: List<&2, Hole>, +k: U32) -> Hole:
-  match hs:
-    case Nil{}:
-      Hole.none()
-    case Con{Hole{+j, t, marks, call}, rest}:
-      Ct.If(~Hole, U32.is_eq(j, k), u => Hole{j, t, marks, call}, u => Holes.get(rest, k))
+  Holes.get.go(hs, False{}, Hole.none(), k)
 
 def Holes.first(hs: List<&2, Hole>) -> Hole:
   match hs:
@@ -154,12 +156,16 @@ def Holes.first(hs: List<&2, Hole>) -> Hole:
     case Con{h, _}:
       h
 
+def Holes.less.go(hs: List<&2, Hole>, eq: Bool, h: Hole, +k: U32) -> List<&2, Hole>:
+  match hs eq:
+    case _ True{}: hs
+    case Nil{} False{}: Con{h, Nil{}}
+    case Con{Hole{+j, t, marks, call}, rest} False{}: Con{h, Holes.less.go(rest, U32.is_eq(j, k), Hole{j, t, marks, call}, k)}
+
 def Holes.less(hs: List<&2, Hole>, +k: U32) -> List<&2, Hole>:
   match hs:
-    case Nil{}:
-      Nil{}
-    case Con{Hole{+j, +t, +marks, +call}, +rest}:
-      Ct.If(~List<&2, Hole>, U32.is_eq(j, k), u => rest, u => Con{Hole{j, t, marks, call}, Holes.less(rest, k)})
+    case Nil{}: Nil{}
+    case Con{Hole{+j, t, marks, call}, rest}: Holes.less.go(rest, U32.is_eq(j, k), Hole{j, t, marks, call}, k)
 
 # the new holes, which have the names from k down; they have no body yet
 type Opened is Type:
@@ -207,19 +213,26 @@ def Next.on(-R: Type, x: Next, k: K.Q -> U32 -> List<&2, M.Due> -> R) -> R:
     case Next{q, to, ws}:
       k(q, to, ws)
 
+def Dues.first.go(ws: List<&2, M.Due>, ok: Bool, h: U32) -> U32:
+  match ws ok:
+    case _ True{}: h
+    case Nil{} False{}: 0
+    case Con{M.Due{_, _, +h2}, rest} False{}: Dues.first.go(rest, U32.is_lt(2, h2), h2)
+
 # the hole that the first case that waits for one waits for
 def Dues.first(ws: List<&2, M.Due>) -> U32:
-  match ws:
-    case Nil{}:
-      0
-    case Con{M.Due{_, _, +h}, rest}:
-      Ct.If(~U32, U32.is_lt(2, h), u => h, u => Dues.first(rest))
+  Dues.first.go(ws, False{}, 0)
+
+def Holes.cost.if(z: Bool, open: List<&2, Hole>) -> U32:
+  match z:
+    case True{}: 0
+    case False{}: Holes.cost(open)
 
 # k: the hole that got a body last, or 0 at the start
 def Next.of(q: K.Q, +w: Want, +open: List<&2, Hole>, +ws: List<&2, M.Due>, +some: U32, +size: U32, +k: U32) -> Next:
   match w:
     case Want{_, _, _, _, _, _, _, +all}:
-      +more = Ct.If(~U32, U32.is_zero(k), u => 0, u => Holes.cost(open))
+      +more = Holes.cost.if(U32.is_zero(k), open)
       +none = List.is_empty(&2, Hole, open)
       K.If(Next, Bool.or(U32.is_lt(size, U32.add(some, more)), Bool.and(none, U32.is_lt(some, size))), q,
         q => Next{q, 0, Nil{}},

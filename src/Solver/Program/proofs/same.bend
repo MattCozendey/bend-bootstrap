@@ -12,16 +12,12 @@ def bool(x: Bool, y: Bool, +h: {Same.Bool.same(x, y) == True{} : Bool}) -> {x ==
   match x:
     case False{}:
       match y:
-        case False{}:
-          {==}
-        case True{}:
-          h
+        case False{}: {==}
+        case True{}: h
     case True{}:
       match y:
-        case False{}:
-          Equal.sym(Bool, False{}, True{}, h)
-        case True{}:
-          {==}
+        case False{}: Equal.sym(Bool, False{}, True{}, h)
+        case True{}: {==}
 
 # defs of one name that the comparison takes for the same are the same
 def defn(d: Bk.Def, e: Bk.Def, n: {Sl.Def.name(d) == Sl.Def.name(e) : List<&2, Word(8n)>}, +h: {Same.Def.same(d, e) == True{} : Bool}) -> {d == e : Bk.Def}:

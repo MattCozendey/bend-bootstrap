@@ -41,37 +41,24 @@ type Moves<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
 
 def then(-ds: List<&2, Bk.Def>, -t: Bk.Term, +m: Bk.Term, -u: Bk.Term, x: Moves<ds, t, m>, y: Moves<ds, m, u>) -> Moves<ds, t, u>:
   match x:
-    case Moves.done{e}:
-      %Equal.sym(Bk.Term, t, m, e) : Moves<ds, _, u>
-      y
-    case Moves.run{+n, r, rest}:
-      Moves.run{n, r, then(ds, n, m, u, rest, y)}
-    case Moves.flip{+f, +a, +b, +P, w, et, rest}:
-      Moves.flip{f, a, b, P, w, et, then(ds, Ev.Term.inst(f, b), m, u, rest, y)}
+    case Moves.done{e}: %Equal.sym(Bk.Term, t, m, e) : Moves<ds, _, u>; y
+    case Moves.run{+n, r, rest}: Moves.run{n, r, then(ds, n, m, u, rest, y)}
+    case Moves.flip{+f, +a, +b, +P, w, et, rest}: Moves.flip{f, a, b, P, w, et, then(ds, Ev.Term.inst(f, b), m, u, rest, y)}
 
 def moves_type(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), -t: Bk.Term, -u: Bk.Term, x: Moves<ds, t, u>, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, t, T>) -> TD.TypedD<ds, Nil{}, u, T>:
   match x:
-    case Moves.done{e}:
-      %e : TD.TypedD<ds, Nil{}, _, T>
-      p
-    case Moves.run{+n, r, rest}:
-      moves_type(ds, book, n, u, rest, T, RW.run_typed(ds, book, t, n, r, T, p))
-    case Moves.flip{+f, +a, +b, +P, w, +et, rest}:
-      moves_type(ds, book, Ev.Term.inst(f, b), u, rest, T, SK.keeps(ds, a, b, P, w, Nil{}, t, T, p, T, {==}, f, 0n, Equal.sym(Bk.Term, t, Ev.Term.inst(f, a), et)))
+    case Moves.done{e}: %e : TD.TypedD<ds, Nil{}, _, T>; p
+    case Moves.run{+n, r, rest}: moves_type(ds, book, n, u, rest, T, RW.run_typed(ds, book, t, n, r, T, p))
+    case Moves.flip{+f, +a, +b, +P, w, +et, rest}: moves_type(ds, book, Ev.Term.inst(f, b), u, rest, T, SK.keeps(ds, a, b, P, w, Nil{}, t, T, p, T, {==}, f, 0n, Equal.sym(Bk.Term, t, Ev.Term.inst(f, a), et)))
 
 def conv_then(+ds: List<&2, Bk.Def>, -a: Bk.Term, +b: Bk.Term, -c: Bk.Term, x: TD.ConvD<ds, a, b>, y: TD.ConvD<ds, b, c>) -> TD.ConvD<ds, a, c>:
   TD.ConvD.of(ds, a, c, MD.conv_trans(ds, a, b, c, TD.ConvD.th(ds, a, b, x), TD.ConvD.th(ds, b, c, y)))
 
 def moves_conv(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, x: Moves<ds, t, u>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}) -> TD.ConvD<ds, t1, u>:
   match x:
-    case Moves.done{+e}:
-      %e : TD.ConvD<ds, t1, _>
-      %Equal.sym(Bk.Term, t, t1, e1) : TD.ConvD<ds, t1, _>
-      TD.ConvD.refl(ds, t1)
-    case Moves.run{+n, +r, rest}:
-      conv_then(ds, t1, n, u, TD.ConvD{n, (%e1 : MF.Run<ds, _, n>; r), MF.Run.refl{{==}}}, moves_conv(ds, n, u, rest, n, {==}))
-    case Moves.flip{+f, +a, +b, +P, +w, +et, rest}:
-      conv_then(ds, t1, Ev.Term.inst(f, b), u, (%e1 : TD.ConvD<ds, _, Ev.Term.inst(f, b)>; %Equal.sym(Bk.Term, t, Ev.Term.inst(f, a), et) : TD.ConvD<ds, _, Ev.Term.inst(f, b)>; SK.conv_hole(ds, a, b, P, w, f, 0n)), moves_conv(ds, Ev.Term.inst(f, b), u, rest, Ev.Term.inst(f, b), {==}))
+    case Moves.done{+e}: %e : TD.ConvD<ds, t1, _>; %Equal.sym(Bk.Term, t, t1, e1) : TD.ConvD<ds, t1, _>; TD.ConvD.refl(ds, t1)
+    case Moves.run{+n, +r, rest}: conv_then(ds, t1, n, u, TD.ConvD{n, (%e1 : MF.Run<ds, _, n>; r), MF.Run.refl{{==}}}, moves_conv(ds, n, u, rest, n, {==}))
+    case Moves.flip{+f, +a, +b, +P, +w, +et, rest}: conv_then(ds, t1, Ev.Term.inst(f, b), u, (%e1 : TD.ConvD<ds, _, Ev.Term.inst(f, b)>; %Equal.sym(Bk.Term, t, Ev.Term.inst(f, a), et) : TD.ConvD<ds, _, Ev.Term.inst(f, b)>; SK.conv_hole(ds, a, b, P, w, f, 0n)), moves_conv(ds, Ev.Term.inst(f, b), u, rest, Ev.Term.inst(f, b), {==}))
 
 def in_in(+g: Bk.Term, +f: Bk.Term, +a: Bk.Term) -> {Ev.Term.inst(g, Ev.Term.inst(f, a)) == Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(g, 1n, 1n), f), a) : Bk.Term}:
   %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(g, 1n, 1n), f), a), Ev.Term.inst(Ev.Term.subst(Ev.Term.shift(g, 1n, 1n), Con{a, Nil{}}, 1n), Ev.Term.inst(f, a)), MS.inst_subst(Ev.Term.shift(g, 1n, 1n), f, Con{a, Nil{}}, 0n)) : {Ev.Term.inst(g, Ev.Term.inst(f, a)) == _ : Bk.Term}
@@ -81,12 +68,8 @@ def in_in(+g: Bk.Term, +f: Bk.Term, +a: Bk.Term) -> {Ev.Term.inst(g, Ev.Term.ins
 # a move of a part is one of the whole
 def moves_in(+ds: List<&2, Bk.Def>, +g: Bk.Term, -t: Bk.Term, -u: Bk.Term, x: Moves<ds, t, u>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}) -> Moves<ds, Ev.Term.inst(g, t1), Ev.Term.inst(g, u)>:
   match x:
-    case Moves.done{+e}:
-      %e : Moves<ds, Ev.Term.inst(g, t1), Ev.Term.inst(g, _)>
-      %Equal.sym(Bk.Term, t, t1, e1) : Moves<ds, Ev.Term.inst(g, t1), Ev.Term.inst(g, _)>
-      Moves.done{{==}}
-    case Moves.run{+n, +r, rest}:
-      Moves.run{Ev.Term.inst(g, n), RT.run_inst(ds, g, t, n, r, t1, e1), moves_in(ds, g, n, u, rest, n, {==})}
+    case Moves.done{+e}: %e : Moves<ds, Ev.Term.inst(g, t1), Ev.Term.inst(g, _)>; %Equal.sym(Bk.Term, t, t1, e1) : Moves<ds, Ev.Term.inst(g, t1), Ev.Term.inst(g, _)>; Moves.done{{==}}
+    case Moves.run{+n, +r, rest}: Moves.run{Ev.Term.inst(g, n), RT.run_inst(ds, g, t, n, r, t1, e1), moves_in(ds, g, n, u, rest, n, {==})}
     case Moves.flip{+f, +a, +b, +P, +w, +et, rest}:
       Moves.flip{Ev.Term.inst(Ev.Term.shift(g, 1n, 1n), f), a, b, P, w, (%e1 : {Ev.Term.inst(g, _) == Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(g, 1n, 1n), f), a) : Bk.Term}; %Equal.sym(Bk.Term, t, Ev.Term.inst(f, a), et) : {Ev.Term.inst(g, _) == Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(g, 1n, 1n), f), a) : Bk.Term}; in_in(g, f, a)),
         (%in_in(g, f, b) : Moves<ds, _, Ev.Term.inst(g, u)>; moves_in(ds, g, Ev.Term.inst(f, b), u, rest, Ev.Term.inst(f, b), {==}))}
@@ -147,44 +130,25 @@ def one(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t
 # s has the form of u, and its parts go to those of u
 def Front(-rs: List<&2, Sw.Rule>, s: Bk.Term, u: Bk.Term) -> Data:
   match u:
-    case Bk.Term.Var{+i}:
-      {s == Bk.Term.Var{i} : Bk.Term}
-    case Bk.Term.Ref{+k}:
-      {s == Bk.Term.Ref{k} : Bk.Term}
-    case Bk.Term.Ann{+x2, +T2}:
-      Sigma<&2, &2, Bk.Term, x => Sigma<&2, &2, Bk.Term, T => K.P2({s == Bk.Term.Ann{x, T} : Bk.Term}, Sw.Swap<rs, x, x2>)>>
-    case Bk.Term.Let{+q, +v2, +f2}:
-      Sigma<&2, &2, Bk.Term, v => Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Let{q, v, f} : Bk.Term}, K.P2(Sw.Swap<rs, v, v2>, Sw.Swap<rs, f, f2>))>>
-    case Bk.Term.Typ{_}:
-      {Sw.Term.is_type(s) == True{} : Bool}
-    case Bk.Term.Min{+a2, +b2}:
-      Sigma<&2, &2, Bk.Term, a => Sigma<&2, &2, Bk.Term, b => K.P2({s == Bk.Term.Min{a, b} : Bk.Term}, K.P2(Sw.Swap<rs, a, a2>, Sw.Swap<rs, b, b2>))>>
-    case Bk.Term.All{_, _, _}:
-      {Sw.Term.is_type(s) == True{} : Bool}
-    case Bk.Term.Lam{+q, +f2}:
-      Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Lam{q, f} : Bk.Term}, Sw.Swap<rs, f, f2>)>
-    case Bk.Term.App{+q, +f2, +x2}:
-      Sigma<&2, &2, Bk.Term, f => Sigma<&2, &2, Bk.Term, x => K.P2({s == Bk.Term.App{q, f, x} : Bk.Term}, K.P2(Sw.Swap<rs, f, f2>, Sw.Swap<rs, x, x2>))>>
-    case Bk.Term.Sig{_, _, _}:
-      {Sw.Term.is_type(s) == True{} : Bool}
-    case Bk.Term.Tup{+q, +a2, +b2}:
-      Sigma<&2, &2, Bk.Term, a => Sigma<&2, &2, Bk.Term, b => K.P2({s == Bk.Term.Tup{q, a, b} : Bk.Term}, K.P2(Sw.Swap<rs, a, a2>, Sw.Swap<rs, b, b2>))>>
-    case Bk.Term.Prj{+h2}:
-      Sigma<&2, &2, Bk.Term, h => K.P2({s == Bk.Term.Prj{h} : Bk.Term}, Sw.Swap<rs, h, h2>)>
-    case Bk.Term.Enu{_}:
-      {Sw.Term.is_type(s) == True{} : Bool}
-    case Bk.Term.Lab{+k}:
-      {s == Bk.Term.Lab{k} : Bk.Term}
-    case Bk.Term.Mat{+k, +h2, +m2}:
-      Sigma<&2, &2, Bk.Term, h => Sigma<&2, &2, Bk.Term, m => K.P2({s == Bk.Term.Mat{k, h, m} : Bk.Term}, K.P2(Sw.Swap<rs, h, h2>, Sw.Swap<rs, m, m2>))>>
-    case Bk.Term.Efq{}:
-      {s == Bk.Term.Efq{} : Bk.Term}
-    case Bk.Term.Eql{_, _, _}:
-      {Sw.Term.is_type(s) == True{} : Bool}
-    case Bk.Term.Rfl{}:
-      {s == Bk.Term.Rfl{} : Bk.Term}
-    case Bk.Term.Rwt{+e2, +P2, +f2}:
-      Sigma<&2, &2, Bk.Term, e => Sigma<&2, &2, Bk.Term, P => Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Rwt{e, P, f} : Bk.Term}, K.P2(Sw.Swap<rs, e, e2>, Sw.Swap<rs, f, f2>))>>>
+    case Bk.Term.Var{+i}: {s == Bk.Term.Var{i} : Bk.Term}
+    case Bk.Term.Ref{+k}: {s == Bk.Term.Ref{k} : Bk.Term}
+    case Bk.Term.Ann{+x2, +T2}: Sigma<&2, &2, Bk.Term, x => Sigma<&2, &2, Bk.Term, T => K.P2({s == Bk.Term.Ann{x, T} : Bk.Term}, Sw.Swap<rs, x, x2>)>>
+    case Bk.Term.Let{+q, +v2, +f2}: Sigma<&2, &2, Bk.Term, v => Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Let{q, v, f} : Bk.Term}, K.P2(Sw.Swap<rs, v, v2>, Sw.Swap<rs, f, f2>))>>
+    case Bk.Term.Typ{_}: {Sw.Term.is_type(s) == True{} : Bool}
+    case Bk.Term.Min{+a2, +b2}: Sigma<&2, &2, Bk.Term, a => Sigma<&2, &2, Bk.Term, b => K.P2({s == Bk.Term.Min{a, b} : Bk.Term}, K.P2(Sw.Swap<rs, a, a2>, Sw.Swap<rs, b, b2>))>>
+    case Bk.Term.All{_, _, _}: {Sw.Term.is_type(s) == True{} : Bool}
+    case Bk.Term.Lam{+q, +f2}: Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Lam{q, f} : Bk.Term}, Sw.Swap<rs, f, f2>)>
+    case Bk.Term.App{+q, +f2, +x2}: Sigma<&2, &2, Bk.Term, f => Sigma<&2, &2, Bk.Term, x => K.P2({s == Bk.Term.App{q, f, x} : Bk.Term}, K.P2(Sw.Swap<rs, f, f2>, Sw.Swap<rs, x, x2>))>>
+    case Bk.Term.Sig{_, _, _}: {Sw.Term.is_type(s) == True{} : Bool}
+    case Bk.Term.Tup{+q, +a2, +b2}: Sigma<&2, &2, Bk.Term, a => Sigma<&2, &2, Bk.Term, b => K.P2({s == Bk.Term.Tup{q, a, b} : Bk.Term}, K.P2(Sw.Swap<rs, a, a2>, Sw.Swap<rs, b, b2>))>>
+    case Bk.Term.Prj{+h2}: Sigma<&2, &2, Bk.Term, h => K.P2({s == Bk.Term.Prj{h} : Bk.Term}, Sw.Swap<rs, h, h2>)>
+    case Bk.Term.Enu{_}: {Sw.Term.is_type(s) == True{} : Bool}
+    case Bk.Term.Lab{+k}: {s == Bk.Term.Lab{k} : Bk.Term}
+    case Bk.Term.Mat{+k, +h2, +m2}: Sigma<&2, &2, Bk.Term, h => Sigma<&2, &2, Bk.Term, m => K.P2({s == Bk.Term.Mat{k, h, m} : Bk.Term}, K.P2(Sw.Swap<rs, h, h2>, Sw.Swap<rs, m, m2>))>>
+    case Bk.Term.Efq{}: {s == Bk.Term.Efq{} : Bk.Term}
+    case Bk.Term.Eql{_, _, _}: {Sw.Term.is_type(s) == True{} : Bool}
+    case Bk.Term.Rfl{}: {s == Bk.Term.Rfl{} : Bk.Term}
+    case Bk.Term.Rwt{+e2, +P2, +f2}: Sigma<&2, &2, Bk.Term, e => Sigma<&2, &2, Bk.Term, P => Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Rwt{e, P, f} : Bk.Term}, K.P2(Sw.Swap<rs, e, e2>, Sw.Swap<rs, f, f2>))>>>
 
 type Pushed<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, -u: Bk.Term> is Data:
   Pushed{s2: Bk.Term, m: Moves<ds, s, s2>, g: {RL.Term.good(s2, ds) == True{} : Bool}, h: Front(rs, s2, u)}
@@ -194,8 +158,7 @@ def flipped(-ds: List<&2, Bk.Def>, +s: Bk.Term, +b: Bk.Term, +P: Bk.Term, w: SK.
 
 def pushed.then(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, +s: Bk.Term, +b: Bk.Term, +P: Bk.Term, w: SK.Flip<ds, s, b, P>, -u: Bk.Term, x: Pushed<ds, rs, b, u>) -> Pushed<ds, rs, s, u>:
   match x:
-    case Pushed{+s2, m, g, h}:
-      Pushed{s2, flipped(ds, s, b, P, w, s2, m), g, h}
+    case Pushed{+s2, m, g, h}: Pushed{s2, flipped(ds, s, b, P, w, s2, m), g, h}
 
 # the call Ev.Term.spine(xs, Bk.Term.Ref{k}) of a rule, at its other side
 def turned(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +i: Nat, +o: Bool, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +bs: List<&2, Sw.Bind>, +b: Bk.Term, +A1: Bk.Term, +R: Bk.Term, +xs: List<&2, Ev.Arg>, at: {Sw.Rules.at(rs, i) == Some{Sw.Rule{o, k, n, bs, b, A1, R}} : Maybe<&2, Sw.Rule>}, +full: {Sw.Binds.take(bs, xs) == True{} : Bool}, +s: Bk.Term, +es: {s == Ev.Term.spine(xs, Bk.Term.Ref{k}) : Bk.Term}, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, +g: {RL.Term.good(s, ds) == True{} : Bool}) -> SR.Turn<ds, s, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n)>:
@@ -204,15 +167,11 @@ def turned(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.
 
 def push.rule(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), -t: Bk.Term, +s: Bk.Term, +b: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, s, T>, x: SR.Turn<ds, s, b>, f: @+p: TD.TypedD<ds, Nil{}, b, T> -> @+g: {RL.Term.good(b, ds) == True{} : Bool} -> Pushed<ds, rs, b, t>) -> Pushed<ds, rs, s, t>:
   match x:
-    case SR.Turn{+P, +w, +g}:
-      pushed.then(ds, rs, s, b, P, w, t, f(SK.flip.type(ds, Nil{}, s, b, P, w, T, p), g))
+    case SR.Turn{+P, +w, +g}: pushed.then(ds, rs, s, b, P, w, t, f(SK.flip.type(ds, Nil{}, s, b, P, w, T, p), g))
 
 # after the flips at its front, s has the form of t
 def type_front.at(-rs: List<&2, Sw.Rule>, -s: Bk.Term, b: Bk.Term, hb: {Sw.Term.is_type(b) == True{} : Bool}, hs: {Sw.Term.is_type(s) == True{} : Bool}) -> Front(rs, s, b):
-  Vt.term.at.type(Bool, b, Sw.Term.is_type, _ => False{},
-    z => r => ({r == True{} : Bool} -> {Sw.Term.is_type(s) == True{} : Bool} -> Front(rs, s, z)),
-    +z => h0 => _ => K.ff(Front(rs, s, z), h0), {==},
-    +_ => _ => h1 => h1, +_ => +_ => +_ => _ => h1 => h1, +_ => +_ => +_ => _ => h1 => h1, +_ => _ => h1 => h1, +_ => +_ => +_ => _ => h1 => h1)(hb, hs)
+  Vt.term.at.type(Bool, b, Sw.Term.is_type, _ => False{}, z => r => ({r == True{} : Bool} -> {Sw.Term.is_type(s) == True{} : Bool} -> Front(rs, s, z)), +z => h0 => _ => K.ff(Front(rs, s, z), h0), {==}, +_ => _ => h1 => h1, +_ => +_ => +_ => _ => h1 => h1, +_ => +_ => +_ => _ => h1 => h1, +_ => _ => h1 => h1, +_ => +_ => +_ => _ => h1 => h1)(hb, hs)
 
 def type_front(-rs: List<&2, Sw.Rule>, -s: Bk.Term, +b: Bk.Term, -t: Bk.Term, hb: {Sw.Term.is_type(b) == True{} : Bool}, eu: {t == b : Bk.Term}, hs: {Sw.Term.is_type(s) == True{} : Bool}) -> Front(rs, s, t):
   %Equal.sym(Bk.Term, t, b, eu) : Front(rs, s, _)
@@ -220,36 +179,19 @@ def type_front(-rs: List<&2, Sw.Rule>, -s: Bk.Term, +b: Bk.Term, -t: Bk.Term, hb
 
 def push(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), -s0: Bk.Term, -t: Bk.Term, w: Sw.Swap<rs, s0, t>, +s: Bk.Term, +e0: {s == s0 : Bk.Term}, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, +g: {RL.Term.good(s, ds) == True{} : Bool}) -> Pushed<ds, rs, s, t>:
   match w:
-    case Sw.Swap.rule{+i, +o, +k, +n, +bs, +b, +A1, +R, +xs, +at, +full, +et, +sb}:
-      push.rule(ds, book, live, short, rs, hold, t, s, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n), T, p, turned(ds, book, live, short, rs, hold, i, o, k, n, bs, b, A1, R, xs, at, full, s, Equal.trans(Bk.Term, s, s0, Ev.Term.spine(xs, Bk.Term.Ref{k}), e0, et), T, p, g),
-        (p1 => g1 => push(ds, book, live, short, rs, hold, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n), t, sb, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n), {==}, T, p1, g1)))
-    case Sw.Swap.type{+a, +b, +ha, +hb, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, type_front(rs, s, b, t, hb, eu, (%Equal.sym(Bk.Term, s, a, Equal.trans(Bk.Term, s, s0, a, e0, et)) : {Sw.Term.is_type(_) == True{} : Bool}; ha))}
-    case Sw.Swap.var{+i, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Var{i}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Var{i}, e0, et))}
-    case Sw.Swap.ref{+k, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Ref{k}, e0, et))}
-    case Sw.Swap.lab{+k, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Lab{k}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Lab{k}, e0, et))}
-    case Sw.Swap.rfl{+et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Rfl{}, e0, et))}
-    case Sw.Swap.efq{+et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Efq{}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Efq{}, e0, et))}
-    case Sw.Swap.ann{+x, +x2, +T, +T2, +sx, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Ann{x2, T2}, eu) : Front(rs, s, _); (x, (T, (Equal.trans(Bk.Term, s, s0, Bk.Term.Ann{x, T}, e0, et), sx))))}
-    case Sw.Swap.lett{+q, +v, +v2, +f, +f2, +sv, +sf, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Let{q, v2, f2}, eu) : Front(rs, s, _); (v, (f, (Equal.trans(Bk.Term, s, s0, Bk.Term.Let{q, v, f}, e0, et), (sv, sf)))))}
-    case Sw.Swap.min{+a, +a2, +b, +b2, +sa, +sb, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Min{a2, b2}, eu) : Front(rs, s, _); (a, (b, (Equal.trans(Bk.Term, s, s0, Bk.Term.Min{a, b}, e0, et), (sa, sb)))))}
-    case Sw.Swap.lam{+q, +f, +f2, +sf, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Lam{q, f2}, eu) : Front(rs, s, _); (f, (Equal.trans(Bk.Term, s, s0, Bk.Term.Lam{q, f}, e0, et), sf)))}
-    case Sw.Swap.app{+q, +f, +f2, +x, +x2, +sf, +sx, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.App{q, f2, x2}, eu) : Front(rs, s, _); (f, (x, (Equal.trans(Bk.Term, s, s0, Bk.Term.App{q, f, x}, e0, et), (sf, sx)))))}
-    case Sw.Swap.tup{+q, +a, +a2, +b, +b2, +sa, +sb, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a2, b2}, eu) : Front(rs, s, _); (a, (b, (Equal.trans(Bk.Term, s, s0, Bk.Term.Tup{q, a, b}, e0, et), (sa, sb)))))}
-    case Sw.Swap.prj{+h, +h2, +sh, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Prj{h2}, eu) : Front(rs, s, _); (h, (Equal.trans(Bk.Term, s, s0, Bk.Term.Prj{h}, e0, et), sh)))}
-    case Sw.Swap.mat{+k, +h, +h2, +m, +m2, +sh, +sm, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h2, m2}, eu) : Front(rs, s, _); (h, (m, (Equal.trans(Bk.Term, s, s0, Bk.Term.Mat{k, h, m}, e0, et), (sh, sm)))))}
-    case Sw.Swap.rwt{+e, +e2, +P, +P2, +f, +f2, +se, +sf, +et, +eu}:
-      Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Rwt{e2, P2, f2}, eu) : Front(rs, s, _); (e, (P, (f, (Equal.trans(Bk.Term, s, s0, Bk.Term.Rwt{e, P, f}, e0, et), (se, sf))))))}
+    case Sw.Swap.rule{+i, +o, +k, +n, +bs, +b, +A1, +R, +xs, +at, +full, +et, +sb}: push.rule(ds, book, live, short, rs, hold, t, s, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n), T, p, turned(ds, book, live, short, rs, hold, i, o, k, n, bs, b, A1, R, xs, at, full, s, Equal.trans(Bk.Term, s, s0, Ev.Term.spine(xs, Bk.Term.Ref{k}), e0, et), T, p, g), (p1 => g1 => push(ds, book, live, short, rs, hold, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n), t, sb, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n), {==}, T, p1, g1)))
+    case Sw.Swap.type{+a, +b, +ha, +hb, +et, +eu}: Pushed{s, Moves.done{{==}}, g, type_front(rs, s, b, t, hb, eu, (%Equal.sym(Bk.Term, s, a, Equal.trans(Bk.Term, s, s0, a, e0, et)) : {Sw.Term.is_type(_) == True{} : Bool}; ha))}
+    case Sw.Swap.var{+i, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Var{i}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Var{i}, e0, et))}
+    case Sw.Swap.ref{+k, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Ref{k}, e0, et))}
+    case Sw.Swap.lab{+k, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Lab{k}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Lab{k}, e0, et))}
+    case Sw.Swap.rfl{+et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Rfl{}, e0, et))}
+    case Sw.Swap.efq{+et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Efq{}, eu) : Front(rs, s, _); Equal.trans(Bk.Term, s, s0, Bk.Term.Efq{}, e0, et))}
+    case Sw.Swap.ann{+x, +x2, +T, +T2, +sx, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Ann{x2, T2}, eu) : Front(rs, s, _); (x, (T, (Equal.trans(Bk.Term, s, s0, Bk.Term.Ann{x, T}, e0, et), sx))))}
+    case Sw.Swap.lett{+q, +v, +v2, +f, +f2, +sv, +sf, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Let{q, v2, f2}, eu) : Front(rs, s, _); (v, (f, (Equal.trans(Bk.Term, s, s0, Bk.Term.Let{q, v, f}, e0, et), (sv, sf)))))}
+    case Sw.Swap.min{+a, +a2, +b, +b2, +sa, +sb, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Min{a2, b2}, eu) : Front(rs, s, _); (a, (b, (Equal.trans(Bk.Term, s, s0, Bk.Term.Min{a, b}, e0, et), (sa, sb)))))}
+    case Sw.Swap.lam{+q, +f, +f2, +sf, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Lam{q, f2}, eu) : Front(rs, s, _); (f, (Equal.trans(Bk.Term, s, s0, Bk.Term.Lam{q, f}, e0, et), sf)))}
+    case Sw.Swap.app{+q, +f, +f2, +x, +x2, +sf, +sx, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.App{q, f2, x2}, eu) : Front(rs, s, _); (f, (x, (Equal.trans(Bk.Term, s, s0, Bk.Term.App{q, f, x}, e0, et), (sf, sx)))))}
+    case Sw.Swap.tup{+q, +a, +a2, +b, +b2, +sa, +sb, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a2, b2}, eu) : Front(rs, s, _); (a, (b, (Equal.trans(Bk.Term, s, s0, Bk.Term.Tup{q, a, b}, e0, et), (sa, sb)))))}
+    case Sw.Swap.prj{+h, +h2, +sh, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Prj{h2}, eu) : Front(rs, s, _); (h, (Equal.trans(Bk.Term, s, s0, Bk.Term.Prj{h}, e0, et), sh)))}
+    case Sw.Swap.mat{+k, +h, +h2, +m, +m2, +sh, +sm, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h2, m2}, eu) : Front(rs, s, _); (h, (m, (Equal.trans(Bk.Term, s, s0, Bk.Term.Mat{k, h, m}, e0, et), (sh, sm)))))}
+    case Sw.Swap.rwt{+e, +e2, +P, +P2, +f, +f2, +se, +sf, +et, +eu}: Pushed{s, Moves.done{{==}}, g, (%Equal.sym(Bk.Term, t, Bk.Term.Rwt{e2, P2, f2}, eu) : Front(rs, s, _); (e, (P, (f, (Equal.trans(Bk.Term, s, s0, Bk.Term.Rwt{e, P, f}, e0, et), (se, sf))))))}

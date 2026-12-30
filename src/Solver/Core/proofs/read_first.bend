@@ -62,10 +62,8 @@ type First<-e: Nat, -r: R.Names> is Data:
 
 def first_of(-e: Nat, -r: R.Names, h: Be.Added<Con{Nil{}, Kt.Kt.names()}, e, r>) -> First<e, r>:
   match h:
-    case Be.Added.no{n, eq, z}:
-      First.no{n, eq, z}
-    case Be.Added.on{n, l, eq, tb}:
-      First.on{n, l, eq, tb}
+    case Be.Added.no{n, eq, z}: First.no{n, eq, z}
+    case Be.Added.on{n, l, eq, tb}: First.on{n, l, eq, tb}
 
 def first(+letters: Nat, +names: Nat, +hl: {Nat.is_le(letters, 24n) == True{} : Bool}, +hn: {Nat.is_le(names, 24n) == True{} : Bool}) -> First<names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
   first_of(names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names)), Be.begun(letters, names, hl, hn))

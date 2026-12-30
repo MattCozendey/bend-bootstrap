@@ -45,16 +45,13 @@ def Both(c: St.Ctx, +ks: Pc.Ks()) -> St.Ctx:
 
 def both_checks(x: St.Ctx, -ks: Pc.Ks()) -> Su.Checks(Both(x, ks)):
   match x:
-    case St.Ctx{c, N, ds, w0, d}:
-      {==}
+    case St.Ctx{c, N, ds, w0, d}: {==}
 
 def both_base(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, b: Sl.Base<x>) -> Sl.Base<Both(x, ks)>:
   match x:
-    case St.Ctx{+c, +N, +ds, +w0, +d}:
-      Tl.base_shut(St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d}, Pc.names_cut(N, no, ks), Pd.base_cut(St.Ctx{c, N, ds, w0, d}, ks, no, b))
+    case St.Ctx{+c, +N, +ds, +w0, +d}: Tl.base_shut(St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d}, Pc.names_cut(N, no, ks), Pd.base_cut(St.Ctx{c, N, ds, w0, d}, ks, no, b))
 
-def both_def(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>)
-  -> St.DefOk<St.Ctx.N(Both(x, ks)), St.Ctx.ds(Both(x, ks)), St.Ctx.w0(Both(x, ks)), k, y>:
+def both_def(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>) -> St.DefOk<St.Ctx.N(Both(x, ks)), St.Ctx.ds(Both(x, ks)), St.Ctx.w0(Both(x, ks)), k, y>:
   match x:
     case St.Ctx{c, +N, +ds, +w0, d}:
       +no2 = Pc.names_cut(N, no, ks)
@@ -63,7 +60,5 @@ def both_def(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no:
 
 def both_meant(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, +k: U32, -y: S.Def, -self: U32, hk: {Mg.Names.has(St.Ctx.N(x), k) == True{} : Bool}, op: {I.Def.open(y) == False{} : Bool}, me: I.Meant<St.Ctx.N(Pd.Cut(x, ks)), k, y, self>) -> I.Meant<St.Ctx.N(Both(x, ks)), k, y, self>:
   match x me:
-    case St.Ctx{c, +N, +ds, +w0, d} I.Meant.open{cu, _}:
-      I.Meant.open{Sn.is_open(Pc.Cuts(N, ks), Pc.split(Pc.Cuts(N, ks), Pc.names_cut(N, no, ks)), k, Pc.has_cut(N, Pc.split(N, no), ks, k, hk), cu), Tl.no_open(Sn.Shuts(Pc.Cuts(N, ks)), y, op)}
-    case St.Ctx{c, +N, +ds, +w0, d} I.Meant.other{e}:
-      I.Meant.other{e}
+    case St.Ctx{c, +N, +ds, +w0, d} I.Meant.open{cu, _}: I.Meant.open{Sn.is_open(Pc.Cuts(N, ks), Pc.split(Pc.Cuts(N, ks), Pc.names_cut(N, no, ks)), k, Pc.has_cut(N, Pc.split(N, no), ks, k, hk), cu), Tl.no_open(Sn.Shuts(Pc.Cuts(N, ks)), y, op)}
+    case St.Ctx{c, +N, +ds, +w0, d} I.Meant.other{e}: I.Meant.other{e}

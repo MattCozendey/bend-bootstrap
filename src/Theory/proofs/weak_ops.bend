@@ -28,76 +28,40 @@ def E(t: Bk.Term, ks: W.Names()) -> Bk.Term:
 
 def Es(e: List<&2, Bk.Term>, +ks: W.Names()) -> List<&2, Bk.Term>:
   match e:
-    case Nil{}:
-      Nil{}
-    case Con{x, rest}:
-      Con{E(x, ks), Es(rest, ks)}
+    case Nil{}: Nil{}
+    case Con{x, rest}: Con{E(x, ks), Es(rest, ks)}
 
 def shift.ref(b: Bool, -k: W.Name(), -d: Nat, -c: Nat) -> {Hi.E.ref(b, k) == Ev.Term.shift(Hi.E.ref(b, k), d, c) : Bk.Term}:
   match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+    case True{}: {==}
+    case False{}: {==}
 
 def subst.ref(b: Bool, -k: W.Name(), -e: List<&2, Bk.Term>, -d: Nat) -> {Hi.E.ref(b, k) == Ev.Term.subst(Hi.E.ref(b, k), e, d) : Bk.Term}:
   match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+    case True{}: {==}
+    case False{}: {==}
 
 def shifts(t: Bk.Term, +ks: W.Names(), +d: Nat, +c: Nat) -> {E(Ev.Term.shift(t, d, c), ks) == Ev.Term.shift(E(t, ks), d, c) : Bk.Term}:
-  Vt.term.hom_eq(
-    ~K.P2(W.Names(), Nat), ~Nat, ~(n => c0 => Nat.add(n, c0)),
-    ~(p => c0 => u => E(Ev.Term.shift(u, K.p2.snd(W.Names(), Nat, p), c0), K.p2.fst(W.Names(), Nat, p))),
-    ~(p => c0 => u => Ev.Term.shift(E(u, K.p2.fst(W.Names(), Nat, p)), K.p2.snd(W.Names(), Nat, p), c0)),
-    ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}),
-    ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}),
-    ~(p => c0 => k => Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k)),
-    ~(p => c0 => k => Ev.Term.shift(Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k), K.p2.snd(W.Names(), Nat, p), c0)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(_ => _ => _ => {==}),
-    ~(p => c0 => k => shift.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k, K.p2.snd(W.Names(), Nat, p), c0)),
-    t, (ks, d), c)
+  Vt.term.hom_eq( ~K.P2(W.Names(), Nat), ~Nat, ~(n => c0 => Nat.add(n, c0)), ~(p => c0 => u => E(Ev.Term.shift(u, K.p2.snd(W.Names(), Nat, p), c0), K.p2.fst(W.Names(), Nat, p))), ~(p => c0 => u => Ev.Term.shift(E(u, K.p2.fst(W.Names(), Nat, p)), K.p2.snd(W.Names(), Nat, p), c0)), ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}), ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}), ~(p => c0 => k => Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k)), ~(p => c0 => k => Ev.Term.shift(Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k), K.p2.snd(W.Names(), Nat, p), c0)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(_ => _ => _ => {==}), ~(p => c0 => k => shift.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k, K.p2.snd(W.Names(), Nat, p), c0)), t, (ks, d), c)
 
 def sub(e: List<&2, Bk.Term>, +ks: W.Names(), i: Nat) -> {E(Ev.Env.sub(e, i), ks) == Ev.Env.sub(Es(e, ks), i) : Bk.Term}:
   match e i:
-    case Nil{} _:
-      {==}
-    case Con{x, _} 0n:
-      {==}
-    case Con{_, rest} 1n+j:
-      sub(rest, ks, j)
+    case Nil{} _: {==}
+    case Con{x, _} 0n: {==}
+    case Con{_, rest} 1n+j: sub(rest, ks, j)
 
 def lift.at(lt: Bool, +e: List<&2, Bk.Term>, +ks: W.Names(), +p: Nat, +i: Nat) -> {E(Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)), ks) == Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(Es(e, ks), Nat.sub(i, 1n+p)), 1n+p, 0n)) : Bk.Term}:
   match lt:
-    case True{}:
-      {==}
-    case False{}:
-      %sub(e, ks, Nat.sub(i, 1n+p)) : {E(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), ks) == Ev.Term.shift(_, 1n+p, 0n) : Bk.Term}
-      shifts(Ev.Env.sub(e, Nat.sub(i, 1n+p)), ks, 1n+p, 0n)
+    case True{}: {==}
+    case False{}: %sub(e, ks, Nat.sub(i, 1n+p)) : {E(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), ks) == Ev.Term.shift(_, 1n+p, 0n) : Bk.Term}; shifts(Ev.Env.sub(e, Nat.sub(i, 1n+p)), ks, 1n+p, 0n)
 
 def lift(+e: List<&2, Bk.Term>, +ks: W.Names(), d: Nat, +i: Nat) -> {E(Ev.Term.lift(e, d, i), ks) == Ev.Term.lift(Es(e, ks), d, i) : Bk.Term}:
   match d:
-    case 0n:
-      sub(e, ks, i)
-    case 1n++p:
-      lift.at(Nat.is_lt(i, 1n+p), e, ks, p, i)
+    case 0n: sub(e, ks, i)
+    case 1n++p: lift.at(Nat.is_lt(i, 1n+p), e, ks, p, i)
 
 def substs(t: Bk.Term, +y0: List<&2, Bk.Term>, +ks: W.Names(), +d: Nat) -> {E(Ev.Term.subst(t, y0, d), ks) == Ev.Term.subst(E(t, ks), Es(y0, ks), d) : Bk.Term}:
-  Vt.term.hom_eq(
-    ~K.P2(List<&2, Bk.Term>, W.Names()), ~Nat, ~(n => d0 => Nat.add(n, d0)),
-    ~(p => d0 => u => E(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
-    ~(p => d0 => u => Ev.Term.subst(E(u, K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
-    ~(p => d0 => i => E(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0, i), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
-    ~(p => d0 => i => Ev.Term.lift(Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0, i)),
-    ~(p => d0 => k => Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k)),
-    ~(p => d0 => k => Ev.Term.subst(Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
-    ~(p => d0 => i => lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p), d0, i)),
-    ~(p => d0 => k => subst.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k, Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
-    t, (y0, ks), d)
+  Vt.term.hom_eq( ~K.P2(List<&2, Bk.Term>, W.Names()), ~Nat, ~(n => d0 => Nat.add(n, d0)), ~(p => d0 => u => E(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))), ~(p => d0 => u => Ev.Term.subst(E(u, K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)), ~(p => d0 => i => E(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0, i), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))), ~(p => d0 => i => Ev.Term.lift(Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0, i)), ~(p => d0 => k => Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k)), ~(p => d0 => k => Ev.Term.subst(Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)), ~(_ => _ => {==}), ~(_ => _ => {==}), ~(p => d0 => i => lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p), d0, i)), ~(p => d0 => k => subst.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k, Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)), t, (y0, ks), d)
 
 def insts(+f: Bk.Term, +x: Bk.Term, +ks: W.Names()) -> {E(Ev.Term.inst(f, x), ks) == Ev.Term.inst(E(f, ks), E(x, ks)) : Bk.Term}:
   substs(f, Con{x, Nil{}}, ks, 0n)
@@ -111,33 +75,20 @@ def pairs(+r: Bk.Quan, +G: Bk.Term, +ks: W.Names()) -> {E(Th.Term.at_pair(r, G),
 
 def quan.ref(b: Bool, -k: W.Name(), -q: Bk.Quan) -> {Th.Term.is_quan(Hi.E.ref(b, k), q) == False{} : Bool}:
   match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+    case True{}: {==}
+    case False{}: {==}
 
 def quans(t: Bk.Term, +ks: W.Names(), +q0: Bk.Quan) -> {Th.Term.is_quan(t, q0) == Th.Term.is_quan(E(t, ks), q0) : Bool}:
-  Vt.term.at.f(1n, Bool -> Bool, t,
-    u => s => Vp.mask.f(s, Bool, Th.Term.is_quan(u, q0), Th.Term.is_quan(E(u, ks), q0)),
-    u => s => Vp.mask.f(s, Bool, Th.Term.is_quan(u, q0), Th.Term.is_quan(u, q0)),
-    u => r => {r(False{}) == r(True{}) : Bool},
-    _ => {==}, {==},
-    k => Equal.sym(Bool, Th.Term.is_quan(Hi.E.ref(Th.Names.has(ks, k), k), q0), False{}, quan.ref(Th.Names.has(ks, k), k, q0)))
+  Vt.term.at.f(1n, Bool -> Bool, t, u => s => Vp.mask.f(s, Bool, Th.Term.is_quan(u, q0), Th.Term.is_quan(E(u, ks), q0)), u => s => Vp.mask.f(s, Bool, Th.Term.is_quan(u, q0), Th.Term.is_quan(u, q0)), u => r => {r(False{}) == r(True{}) : Bool}, _ => {==}, {==}, k => Equal.sym(Bool, Th.Term.is_quan(Hi.E.ref(Th.Names.has(ks, k), k), q0), False{}, quan.ref(Th.Names.has(ks, k), k, q0)))
 
 def pick(a2: Bool, b2: Bool, a0: Bool, b0: Bool, c1: Bool, -a: Bk.Term, -b: Bk.Term, +ks: W.Names()) -> {E(Th.Term.qmin.pick(a2, b2, a0, b0, c1, a, b), ks) == Th.Term.qmin.pick(a2, b2, a0, b0, c1, E(a, ks), E(b, ks)) : Bk.Term}:
   match a2 b2 a0 b0 c1:
-    case True{} _ _ _ _:
-      {==}
-    case False{} True{} _ _ _:
-      {==}
-    case False{} False{} True{} _ _:
-      {==}
-    case False{} False{} False{} True{} _:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
+    case True{} _ _ _ _: {==}
+    case False{} True{} _ _ _: {==}
+    case False{} False{} True{} _ _: {==}
+    case False{} False{} False{} True{} _: {==}
+    case False{} False{} False{} False{} True{}: {==}
+    case False{} False{} False{} False{} False{}: {==}
 
 def qmins(+a: Bk.Term, +b: Bk.Term, +ks: W.Names()) -> {E(Th.Term.qmin(a, b), ks) == Th.Term.qmin(E(a, ks), E(b, ks)) : Bk.Term}:
   %quans(a, ks, Bk.Quan.Q2{}) : {E(Th.Term.qmin(a, b), ks) == Th.Term.qmin.pick(_, Th.Term.is_quan(E(b, ks), Bk.Quan.Q2{}), Th.Term.is_quan(E(a, ks), Bk.Quan.Q0{}), Th.Term.is_quan(E(b, ks), Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(E(a, ks), Bk.Quan.Q1{}), Th.Term.is_quan(E(b, ks), Bk.Quan.Q1{})), E(a, ks), E(b, ks)) : Bk.Term}

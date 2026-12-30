@@ -40,44 +40,25 @@ type GenRfl<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -U: Bk.Term> is Data:
 
 def Gen(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, t: Bk.Term, -U: Bk.Term) -> Data:
   match t:
-    case Bk.Term.Var{_}:
-      Unit
-    case Bk.Term.Ref{_}:
-      Unit
-    case Bk.Term.Ann{_, _}:
-      Unit
-    case Bk.Term.Let{_, _, _}:
-      Unit
-    case Bk.Term.Typ{_}:
-      {U == Th.Term.T1() : Bk.Term}
-    case Bk.Term.Min{_, _}:
-      Unit
-    case Bk.Term.All{_, _, _}:
-      {U == Th.Term.T1() : Bk.Term}
-    case Bk.Term.Lam{q, f}:
-      GenLam<ds, G, q, f, U>
-    case Bk.Term.App{q, f, x}:
-      GenApp<ds, G, q, f, x, U>
-    case Bk.Term.Sig{q, A, B}:
-      GenSig<ds, G, q, A, B, U>
-    case Bk.Term.Tup{q, a, b}:
-      GenTup<ds, G, q, a, b, U>
-    case Bk.Term.Prj{h}:
-      GenPrj<ds, G, h, U>
-    case Bk.Term.Enu{_}:
-      {U == Th.Term.T2() : Bk.Term}
-    case Bk.Term.Lab{k}:
-      GenLab<ds, G, k, U>
-    case Bk.Term.Mat{k, h, m}:
-      GenMat<ds, G, k, h, m, U>
-    case Bk.Term.Efq{}:
-      GenEfq<ds, G, U>
-    case Bk.Term.Eql{_, _, _}:
-      {U == Th.Term.T2() : Bk.Term}
-    case Bk.Term.Rfl{}:
-      GenRfl<ds, G, U>
-    case Bk.Term.Rwt{_, _, _}:
-      Unit
+    case Bk.Term.Var{_}: Unit
+    case Bk.Term.Ref{_}: Unit
+    case Bk.Term.Ann{_, _}: Unit
+    case Bk.Term.Let{_, _, _}: Unit
+    case Bk.Term.Typ{_}: {U == Th.Term.T1() : Bk.Term}
+    case Bk.Term.Min{_, _}: Unit
+    case Bk.Term.All{_, _, _}: {U == Th.Term.T1() : Bk.Term}
+    case Bk.Term.Lam{q, f}: GenLam<ds, G, q, f, U>
+    case Bk.Term.App{q, f, x}: GenApp<ds, G, q, f, x, U>
+    case Bk.Term.Sig{q, A, B}: GenSig<ds, G, q, A, B, U>
+    case Bk.Term.Tup{q, a, b}: GenTup<ds, G, q, a, b, U>
+    case Bk.Term.Prj{h}: GenPrj<ds, G, h, U>
+    case Bk.Term.Enu{_}: {U == Th.Term.T2() : Bk.Term}
+    case Bk.Term.Lab{k}: GenLab<ds, G, k, U>
+    case Bk.Term.Mat{k, h, m}: GenMat<ds, G, k, h, m, U>
+    case Bk.Term.Efq{}: GenEfq<ds, G, U>
+    case Bk.Term.Eql{_, _, _}: {U == Th.Term.T2() : Bk.Term}
+    case Bk.Term.Rfl{}: GenRfl<ds, G, U>
+    case Bk.Term.Rwt{_, _, _}: Unit
 
 type Typed<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term> is Data:
   Typed{U: Bk.Term, g: Gen(ds, G, t, U), fit: TD.FitsD<ds, U, T>}
@@ -89,51 +70,30 @@ def typed(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -s: Bk.Term
 
 def Typed.fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, +M: Bk.Term, -T: Bk.Term, x: Typed<ds, G, t, M>, f: TD.FitsD<ds, M, T>) -> Typed<ds, G, t, T>:
   match x:
-    case Typed{U, g, h}:
-      Typed{U, g, TD.FitsD.trans{M, h, f}}
+    case Typed{U, g, h}: Typed{U, g, TD.FitsD.trans{M, h, f}}
 
 def gen(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +T1: Bk.Term, +t1: {T == T1 : Bk.Term}) -> Typed<ds, G, t, T1>:
   match p:
-    case TD.TypedD.var{+i, +A, +eg, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Var{i}, T1, Ev.Term.shift(A, 1n+i, 0n), et, Equal.trans(Bk.Term, T1, T, Ev.Term.shift(A, 1n+i, 0n), Equal.sym(Bk.Term, T, T1, t1), eT), Unit{})
-    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Ref{k}, T1, D, et, Equal.trans(Bk.Term, T1, T, D, Equal.sym(Bk.Term, T, T1, t1), eT), Unit{})
-    case TD.TypedD.typ{+q, +pq, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Typ{q}, T1, Th.Term.T1(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T1(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Min{a, b}, T1, Bk.Term.Enu{Th.Names.quans()}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Enu{Th.Names.quans()}, Equal.sym(Bk.Term, T, T1, t1), eT), Unit{})
-    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
-      typed(ds, G, t, Bk.Term.All{q, A, B}, T1, Th.Term.T1(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T1(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
-    case TD.TypedD.lam{+q, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Lam{q, f}, T1, Bk.Term.All{p, A, B}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{p, A, B}, Equal.sym(Bk.Term, T, T1, t1), eT), GenLam{p, A, B, el, pd, pf, {==}})
-    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}:
-      typed(ds, G, t, Bk.Term.App{q, f, x}, T1, Ev.Term.inst(B, x), et, Equal.trans(Bk.Term, T1, T, Ev.Term.inst(B, x), Equal.sym(Bk.Term, T, T1, t1), eT), GenApp{A, B, pf, px, {==}})
-    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Sig{q, A, B}, T1, Bk.Term.Typ{g}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Typ{g}, Equal.sym(Bk.Term, T, T1, t1), eT), GenSig{g, pA, pB, {==}})
-    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Tup{q, a, b}, T1, Bk.Term.Sig{q, A, B}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Sig{q, A, B}, Equal.sym(Bk.Term, T, T1, t1), eT), GenTup{A, B, pa, pb, {==}})
-    case TD.TypedD.prj{+q, +r, +h, +A, +B, +P, +el, +ph, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Prj{h}, T1, Bk.Term.All{q, Bk.Term.Sig{r, A, B}, P}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{q, Bk.Term.Sig{r, A, B}, P}, Equal.sym(Bk.Term, T, T1, t1), eT), GenPrj{q, r, A, B, P, el, ph, {==}})
-    case TD.TypedD.enu{+ks, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Enu{ks}, T1, Th.Term.T2(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T2(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Lab{k}, T1, Bk.Term.Enu{ks}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Enu{ks}, Equal.sym(Bk.Term, T, T1, t1), eT), GenLab{ks, ek, {==}})
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +P, +el, +ek, +ph, +pm, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Mat{k, h, m}, T1, Bk.Term.All{q, Bk.Term.Enu{ks}, P}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{q, Bk.Term.Enu{ks}, P}, Equal.sym(Bk.Term, T, T1, t1), eT), GenMat{q, ks, P, el, ek, ph, pm, {==}})
-    case TD.TypedD.efq{+q, +P, +el, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Efq{}, T1, Bk.Term.All{q, Bk.Term.Enu{Nil{}}, P}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{q, Bk.Term.Enu{Nil{}}, P}, Equal.sym(Bk.Term, T, T1, t1), eT), GenEfq{q, P, el, {==}})
-    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Eql{a, b, A}, T1, Th.Term.T2(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T2(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
-    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:
-      typed(ds, G, t, Bk.Term.Rfl{}, T1, Bk.Term.Eql{a, b, A}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Eql{a, b, A}, Equal.sym(Bk.Term, T, T1, t1), eT), GenRfl{a, b, A, c, {==}})
-    case TD.TypedD.ann{+x, +pT, +px, +et}:
-      typed(ds, G, t, Bk.Term.Ann{x, T}, T1, T1, et, {==}, Unit{})
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
-      typed(ds, G, t, Bk.Term.Let{q, v, f}, T1, T1, et, {==}, Unit{})
-    case TD.TypedD.rwt{+e, +P, +f, +a, +b, +A, +pe, +pP, +pt, +pf, +et}:
-      typed(ds, G, t, Bk.Term.Rwt{e, P, f}, T1, T1, et, {==}, Unit{})
-    case TD.TypedD.conv{+U, +q, +c}:
-      Typed.fits(ds, G, t, U, T1, gen(ds, G, t, U, q, U, {==}), (%t1 : TD.FitsD<ds, U, _>; c))
+    case TD.TypedD.var{+i, +A, +eg, +et, +eT}: typed(ds, G, t, Bk.Term.Var{i}, T1, Ev.Term.shift(A, 1n+i, 0n), et, Equal.trans(Bk.Term, T1, T, Ev.Term.shift(A, 1n+i, 0n), Equal.sym(Bk.Term, T, T1, t1), eT), Unit{})
+    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}: typed(ds, G, t, Bk.Term.Ref{k}, T1, D, et, Equal.trans(Bk.Term, T1, T, D, Equal.sym(Bk.Term, T, T1, t1), eT), Unit{})
+    case TD.TypedD.typ{+q, +pq, +et, +eT}: typed(ds, G, t, Bk.Term.Typ{q}, T1, Th.Term.T1(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T1(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
+    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}: typed(ds, G, t, Bk.Term.Min{a, b}, T1, Bk.Term.Enu{Th.Names.quans()}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Enu{Th.Names.quans()}, Equal.sym(Bk.Term, T, T1, t1), eT), Unit{})
+    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}: typed(ds, G, t, Bk.Term.All{q, A, B}, T1, Th.Term.T1(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T1(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
+    case TD.TypedD.lam{+q, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}: typed(ds, G, t, Bk.Term.Lam{q, f}, T1, Bk.Term.All{p, A, B}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{p, A, B}, Equal.sym(Bk.Term, T, T1, t1), eT), GenLam{p, A, B, el, pd, pf, {==}})
+    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}: typed(ds, G, t, Bk.Term.App{q, f, x}, T1, Ev.Term.inst(B, x), et, Equal.trans(Bk.Term, T1, T, Ev.Term.inst(B, x), Equal.sym(Bk.Term, T, T1, t1), eT), GenApp{A, B, pf, px, {==}})
+    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}: typed(ds, G, t, Bk.Term.Sig{q, A, B}, T1, Bk.Term.Typ{g}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Typ{g}, Equal.sym(Bk.Term, T, T1, t1), eT), GenSig{g, pA, pB, {==}})
+    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}: typed(ds, G, t, Bk.Term.Tup{q, a, b}, T1, Bk.Term.Sig{q, A, B}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Sig{q, A, B}, Equal.sym(Bk.Term, T, T1, t1), eT), GenTup{A, B, pa, pb, {==}})
+    case TD.TypedD.prj{+q, +r, +h, +A, +B, +P, +el, +ph, +et, +eT}: typed(ds, G, t, Bk.Term.Prj{h}, T1, Bk.Term.All{q, Bk.Term.Sig{r, A, B}, P}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{q, Bk.Term.Sig{r, A, B}, P}, Equal.sym(Bk.Term, T, T1, t1), eT), GenPrj{q, r, A, B, P, el, ph, {==}})
+    case TD.TypedD.enu{+ks, +et, +eT}: typed(ds, G, t, Bk.Term.Enu{ks}, T1, Th.Term.T2(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T2(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
+    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}: typed(ds, G, t, Bk.Term.Lab{k}, T1, Bk.Term.Enu{ks}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Enu{ks}, Equal.sym(Bk.Term, T, T1, t1), eT), GenLab{ks, ek, {==}})
+    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +P, +el, +ek, +ph, +pm, +et, +eT}: typed(ds, G, t, Bk.Term.Mat{k, h, m}, T1, Bk.Term.All{q, Bk.Term.Enu{ks}, P}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{q, Bk.Term.Enu{ks}, P}, Equal.sym(Bk.Term, T, T1, t1), eT), GenMat{q, ks, P, el, ek, ph, pm, {==}})
+    case TD.TypedD.efq{+q, +P, +el, +et, +eT}: typed(ds, G, t, Bk.Term.Efq{}, T1, Bk.Term.All{q, Bk.Term.Enu{Nil{}}, P}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.All{q, Bk.Term.Enu{Nil{}}, P}, Equal.sym(Bk.Term, T, T1, t1), eT), GenEfq{q, P, el, {==}})
+    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}: typed(ds, G, t, Bk.Term.Eql{a, b, A}, T1, Th.Term.T2(), et, Equal.trans(Bk.Term, T1, T, Th.Term.T2(), Equal.sym(Bk.Term, T, T1, t1), eT), {==})
+    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}: typed(ds, G, t, Bk.Term.Rfl{}, T1, Bk.Term.Eql{a, b, A}, et, Equal.trans(Bk.Term, T1, T, Bk.Term.Eql{a, b, A}, Equal.sym(Bk.Term, T, T1, t1), eT), GenRfl{a, b, A, c, {==}})
+    case TD.TypedD.ann{+x, +pT, +px, +et}: typed(ds, G, t, Bk.Term.Ann{x, T}, T1, T1, et, {==}, Unit{})
+    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}: typed(ds, G, t, Bk.Term.Let{q, v, f}, T1, T1, et, {==}, Unit{})
+    case TD.TypedD.rwt{+e, +P, +f, +a, +b, +A, +pe, +pP, +pt, +pf, +et}: typed(ds, G, t, Bk.Term.Rwt{e, P, f}, T1, T1, et, {==}, Unit{})
+    case TD.TypedD.conv{+U, +q, +c}: Typed.fits(ds, G, t, U, T1, gen(ds, G, t, U, q, U, {==}), (%t1 : TD.FitsD<ds, U, _>; c))
 
 type GenVar<-G: List<&2, Bk.Term>, -i: Nat> is Data:
   GenVar{i0: Nat, A: Bk.Term, ei: {i == i0 : Nat}, eg: {Th.Ctx.get(G, i0) == Some{A} : Maybe<Bk.Term>}}

@@ -220,14 +220,7 @@ def prj_at(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +e: List<&2, Bk.Te
     case Nil{} Nil{}: {==}
     case Nil{} Con{Ev.Arg{+p9, +y}, +more}: Empty.absurd({VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{p9, y}, more})) == True{} : Bool}, ar)
     case Con{Ev.Arg{+p9, +y}, +more} Nil{}: Empty.absurd({VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Nil{})) == True{} : Bool}, ar)
-    case Con{Ev.Arg{+q, x}, +rest} Con{Ev.Arg{+q2, +x2}, +rest2}:
-      Vt.term.at.f(10n, Bool, x,
-        z => VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, z}, rest})),
-        _ => False{},
-        z => b => (Args(rs, Con{Ev.Arg{q, z}, rest}, Con{Ev.Arg{q2, x2}, rest2}) -> {b == True{} : Bool} -> {VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}),
-        +_ => _ => h0 => K.ff({VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}, h0),
-        {==},
-        +r => +a => +b => ar0 => h0 => prj_at.tup(rs, g, g2, e, e2, q, q2, r, a, b, x2, rest, rest2, ar0, h0, rec))(ar, h)
+    case Con{Ev.Arg{+q, x}, +rest} Con{Ev.Arg{+q2, +x2}, +rest2}: Vt.term.at.f(10n, Bool, x, z => VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, z}, rest})), _ => False{}, z => b => (Args(rs, Con{Ev.Arg{q, z}, rest}, Con{Ev.Arg{q2, x2}, rest2}) -> {b == True{} : Bool} -> {VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}), +_ => _ => h0 => K.ff({VL.Walk.is(Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}, h0), {==}, +r => +a => +b => ar0 => h0 => prj_at.tup(rs, g, g2, e, e2, q, q2, r, a, b, x2, rest, rest2, ar0, h0, rec))(ar, h)
 
 def pick_is(b: Bool, -rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +rest: List<&2, Ev.Arg>, +rest2: List<&2, Ev.Arg>, ar: Args(rs, rest, rest2), h: {VL.Walk.is(Ev.Eval.walk.pick(b, Ev.Eval.walk(g, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}))) == True{} : Bool}, rh: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Args(rs, xs, xs2) -> @h: {VL.Walk.is(Ev.Eval.walk(g, e, xs)) == True{} : Bool} -> {VL.Walk.is(Ev.Eval.walk(g2, e2, xs2)) == True{} : Bool}, rm: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Args(rs, xs, xs2) -> @h: {VL.Walk.is(Ev.Eval.walk(m, e, xs)) == True{} : Bool} -> {VL.Walk.is(Ev.Eval.walk(m2, e2, xs2)) == True{} : Bool}) -> {VL.Walk.is(Ev.Eval.walk.pick(b, Ev.Eval.walk(g2, e2, rest2), Ev.Eval.walk(m2, e2, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest2}))) == True{} : Bool}:
   match b:
@@ -250,14 +243,7 @@ def mat_at(-rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.
     case Nil{} Nil{}: {==}
     case Nil{} Con{Ev.Arg{+p9, +y}, +more}: Empty.absurd({VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{p9, y}, more})) == True{} : Bool}, ar)
     case Con{Ev.Arg{+p9, +y}, +more} Nil{}: Empty.absurd({VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Nil{})) == True{} : Bool}, ar)
-    case Con{Ev.Arg{+q, x}, +rest} Con{Ev.Arg{+q2, +x2}, +rest2}:
-      Vt.term.at.f(13n, Bool, x,
-        z => VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, z}, rest})),
-        _ => False{},
-        z => b => (Args(rs, Con{Ev.Arg{q, z}, rest}, Con{Ev.Arg{q2, x2}, rest2}) -> {b == True{} : Bool} -> {VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}),
-        +_ => _ => h0 => K.ff({VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}, h0),
-        {==},
-        +j => ar0 => h0 => mat_at.lab(rs, k, g, g2, m, m2, e, e2, q, q2, j, x2, rest, rest2, ar0, h0, rh, rm))(ar, h)
+    case Con{Ev.Arg{+q, x}, +rest} Con{Ev.Arg{+q2, +x2}, +rest2}: Vt.term.at.f(13n, Bool, x, z => VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, z}, rest})), _ => False{}, z => b => (Args(rs, Con{Ev.Arg{q, z}, rest}, Con{Ev.Arg{q2, x2}, rest2}) -> {b == True{} : Bool} -> {VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}), +_ => _ => h0 => K.ff({VL.Walk.is(Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{q2, x2}, rest2})) == True{} : Bool}, h0), {==}, +j => ar0 => h0 => mat_at.lab(rs, k, g, g2, m, m2, e, e2, q, q2, j, x2, rest, rest2, ar0, h0, rh, rm))(ar, h)
 
 def efq_at(-rs: List<&2, Sw.Rule>, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>, xs2: List<&2, Ev.Arg>, ar: Args(rs, xs, xs2), h: {VL.Walk.is(Ev.Eval.walk(Bk.Term.Efq{}, e, xs)) == True{} : Bool}) -> {VL.Walk.is(Ev.Eval.walk(Bk.Term.Efq{}, e2, xs2)) == True{} : Bool}:
   match xs xs2:

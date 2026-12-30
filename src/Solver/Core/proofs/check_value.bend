@@ -49,8 +49,7 @@ def at_any(-c: St.Ctx, -w: Mg.Rows, +p: U32, +e: List<&2, U32>, +K0: Bk.Term, k:
 
 def value_made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K0: Bk.Term, -Z: Bk.Term, p: St.Ran<c, w, m, r, X0 => Sl.Tight(X0), X0 => {X0 == Z : Bk.Term}>) -> Cd.Tupled<c, w, m, r, K0, Z>:
   match p:
-    case St.Ran{w2, +m2, +x, +X0, e, ok, la, px, _, tx, q}:
-      Cd.Tupled{w2, m2, x, X0, e, ok, la, px, tx, B.may_map(m2, {X0 == Z : Bk.Term}, {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, Z) : Bk.Term}, e => Equal.cong(Bk.Term, Bk.Term, x => Ev.Term.inst(K0, x), X0, Z, e), q)}
+    case St.Ran{w2, +m2, +x, +X0, e, ok, la, px, _, tx, q}: Cd.Tupled{w2, m2, x, X0, e, ok, la, px, tx, B.may_map(m2, {X0 == Z : Bk.Term}, {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, Z) : Bk.Term}, e => Equal.cong(Bk.Term, Bk.Term, x => Ev.Term.inst(K0, x), X0, Z, e), q)}
 
 # the value of the term a of cx, or none when K0 does not need it
 def cx_value(
@@ -58,10 +57,8 @@ def cx_value(
   +p: U32, +e: List<&2, U32>, +K0: Bk.Term, k: B.AtIs<c, w, named, p, e, K0>, +a: U32, +A: Bk.Term, pa: St.Is(c, w, a, A), cv: Su.Covers(A, xs)
 ) -> Cd.Tupled<c, w, m, Ch.Cx.value(named, St.st(m), cx, a), K0, J.At(A, xs)>:
   match named:
-    case True{}:
-      value_made(c, w, m, E.Inst.of(St.st(m), a, Ch.Cx.e(cx)), K0, J.At(A, xs), Su.inst(c, w, m, ok, hc, a, Ch.Cx.e(cx), A, xs, pa, X.cx_env(c, w, cx, cs, xs, px), cv))
-    case False{}:
-      Cd.Tupled{w, m, S.RFL(), Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), {==}, St.May.yes{at_any(c, w, p, e, K0, k, Bk.Term.Rfl{}, J.At(A, xs))}}
+    case True{}: value_made(c, w, m, E.Inst.of(St.st(m), a, Ch.Cx.e(cx)), K0, J.At(A, xs), Su.inst(c, w, m, ok, hc, a, Ch.Cx.e(cx), A, xs, pa, X.cx_env(c, w, cx, cs, xs, px), cv))
+    case False{}: Cd.Tupled{w, m, S.RFL(), Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), {==}, St.May.yes{at_any(c, w, p, e, K0, k, Bk.Term.Rfl{}, J.At(A, xs))}}
 
 # below a level
 def low_inst(+l: Nat, +K0: Bk.Term, +X0: Bk.Term, +Z: Bk.Term, e: {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, Z) : Bk.Term}, hK: FT.Below(l, K0), hZ: FT.Below(l, Z)) -> FT.Below(l, Ev.Term.inst(K0, X0)):
@@ -77,16 +74,12 @@ def is_nil(+x: U32, h: {U32.is_zero(x) == True{} : Bool}) -> {x == 0 : U32}:
 # no step is left: there is no new row
 def flt_dead(+m: St.M, +l: U32, +a: U32, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m), S.RFL()) : S.St & U32}:
   match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
-      %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.RFL()) : S.St & U32}
-      {==}
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}: %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.RFL()) : S.St & U32}; {==}
 
 def flt(
   -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
   hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Sl.Tight(A), ba: St.May<m, FT.Below(U32.to_nat(l), A)>
 ) -> Sl.made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
   match ba:
-    case St.May.yes{b}:
-      Sl.mk_flt(c, w, m, ok, l, a, A, hl, pa, ta, b, Cd.older(c, hc, a))
-    case St.May.dead{+e}:
-      St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, flt_dead(m, l, a, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, St.May.dead{e}}
+    case St.May.yes{b}: Sl.mk_flt(c, w, m, ok, l, a, A, hl, pa, ta, b, Cd.older(c, hc, a))
+    case St.May.dead{+e}: St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, flt_dead(m, l, a, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, St.May.dead{e}}

@@ -124,11 +124,7 @@ def nE2(e: List<&2, Bk.Term>) -> {nE(e) == nE(nE(e)) : List<&2, Bk.Term>}:
 def nX2(xs: List<&2, Ev.Arg>) -> {nX(xs) == nX(nX(xs)) : List<&2, Ev.Arg>}:
   match xs:
     case Nil{}: {==}
-    case Con{Ev.Arg{+q, +x}, +rest}:
-      %nq2(q) : {Con{Ev.Arg{nq(q), nrm(x)}, nX(rest)} == Con{Ev.Arg{_, nrm(nrm(x))}, nX(nX(rest))} : List<&2, Ev.Arg>}
-      %nrm2(x) : {Con{Ev.Arg{nq(q), nrm(x)}, nX(rest)} == Con{Ev.Arg{nq(q), _}, nX(nX(rest))} : List<&2, Ev.Arg>}
-      %nX2(rest) : {Con{Ev.Arg{nq(q), nrm(x)}, nX(rest)} == Con{Ev.Arg{nq(q), nrm(x)}, _} : List<&2, Ev.Arg>}
-      {==}
+    case Con{Ev.Arg{+q, +x}, +rest}: %nq2(q) : {Con{Ev.Arg{nq(q), nrm(x)}, nX(rest)} == Con{Ev.Arg{_, nrm(nrm(x))}, nX(nX(rest))} : List<&2, Ev.Arg>}; %nrm2(x) : {Con{Ev.Arg{nq(q), nrm(x)}, nX(rest)} == Con{Ev.Arg{nq(q), _}, nX(nX(rest))} : List<&2, Ev.Arg>}; %nX2(rest) : {Con{Ev.Arg{nq(q), nrm(x)}, nX(rest)} == Con{Ev.Arg{nq(q), nrm(x)}, _} : List<&2, Ev.Arg>}; {==}
 
 # Substitution
 # ------------
@@ -479,11 +475,7 @@ def run_same(n: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>) -> {nM(Ev.Eval.ru
     case 1n++m:
       match r:
         case None{}: {==}
-        case Some{+t}:
-          %Equal.sym(Maybe<Bk.Term>, nM(Ev.Eval.run(m, ds, Ev.Eval.step(ds, t))), nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, t)))), run_same(m, ds, Ev.Eval.step(ds, t))) : {_ == nM(Ev.Eval.run(m, ds, Ev.Eval.step(ds, nrm(t)))) : Maybe<Bk.Term>}
-          %Equal.sym(Maybe<Bk.Term>, nM(Ev.Eval.run(m, ds, Ev.Eval.step(ds, nrm(t)))), nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, nrm(t))))), run_same(m, ds, Ev.Eval.step(ds, nrm(t)))) : {nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, t)))) == _ : Maybe<Bk.Term>}
-          %step_same(t, ds) : {nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, t)))) == nM(Ev.Eval.run(m, ds, _)) : Maybe<Bk.Term>}
-          {==}
+        case Some{+t}: %Equal.sym(Maybe<Bk.Term>, nM(Ev.Eval.run(m, ds, Ev.Eval.step(ds, t))), nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, t)))), run_same(m, ds, Ev.Eval.step(ds, t))) : {_ == nM(Ev.Eval.run(m, ds, Ev.Eval.step(ds, nrm(t)))) : Maybe<Bk.Term>}; %Equal.sym(Maybe<Bk.Term>, nM(Ev.Eval.run(m, ds, Ev.Eval.step(ds, nrm(t)))), nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, nrm(t))))), run_same(m, ds, Ev.Eval.step(ds, nrm(t)))) : {nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, t)))) == _ : Maybe<Bk.Term>}; %step_same(t, ds) : {nM(Ev.Eval.run(m, ds, nM(Ev.Eval.step(ds, t)))) == nM(Ev.Eval.run(m, ds, _)) : Maybe<Bk.Term>}; {==}
 
 def steps_same(+n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, e: {nrm(t) == nrm(u) : Bk.Term}) -> {nM(Ev.Eval.steps(n, ds, t)) == nM(Ev.Eval.steps(n, ds, u)) : Maybe<Bk.Term>}:
   %Equal.sym(Maybe<Bk.Term>, nM(Ev.Eval.steps(n, ds, t)), nM(Ev.Eval.run(n, ds, Some{nrm(t)})), run_same(n, ds, Some{t})) : {_ == nM(Ev.Eval.steps(n, ds, u)) : Maybe<Bk.Term>}
@@ -518,11 +510,7 @@ def word_same(n: Nat, t: Bk.Term) -> {Pg.Program.unword(n, t) == Pg.Program.unwo
 def bytes_same.go(-t0: Bk.Term, s: Rt.Bytes<t0>, +t: Bk.Term, +et: {t == t0 : Bk.Term}) -> {Pg.Program.unbytes(t0) == Pg.Program.unbytes(nrm(t0)) : Maybe<&2, List<&2, Word(8n)>>}:
   match s:
     case Rt.Nought{+k, +u, +e}: (%e : {Pg.Program.unbytes(_) == Pg.Program.unbytes(nrm(_)) : Maybe<&2, List<&2, Word(8n)>>}; {==})
-    case Rt.More{+k, +w, +r, +u, +e, s1}:
-      %e : {Pg.Program.unbytes(_) == Pg.Program.unbytes(nrm(_)) : Maybe<&2, List<&2, Word(8n)>>}
-      %word_same(8n, w) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, w), Pg.Program.unbytes(r)) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), _, Pg.Program.unbytes(nrm(r))) : Maybe<&2, List<&2, Word(8n)>>}
-      %bytes_same.go(r, s1, r, {==}) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, w), Pg.Program.unbytes(r)) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, w), _) : Maybe<&2, List<&2, Word(8n)>>}
-      {==}
+    case Rt.More{+k, +w, +r, +u, +e, s1}: %e : {Pg.Program.unbytes(_) == Pg.Program.unbytes(nrm(_)) : Maybe<&2, List<&2, Word(8n)>>}; %word_same(8n, w) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, w), Pg.Program.unbytes(r)) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), _, Pg.Program.unbytes(nrm(r))) : Maybe<&2, List<&2, Word(8n)>>}; %bytes_same.go(r, s1, r, {==}) : {Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, w), Pg.Program.unbytes(r)) == Pg.Program.unbytes.con(Sd.Name.is_eq(k, Pg.Program.name.con()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Pg.Program.unword(8n, w), _) : Maybe<&2, List<&2, Word(8n)>>}; {==}
     case Rt.No{+he, +hc, +h}: (%et : {Pg.Program.unbytes(_) == Pg.Program.unbytes(nrm(_)) : Maybe<&2, List<&2, Word(8n)>>}; Rt.nothing(List<&2, Word(8n)>, Pg.Program.unbytes(t), Pg.Program.unbytes(nrm(t)), (%Equal.sym(Bk.Term, t, t0, et) : {Pg.Program.unbytes(_) == None{} : Maybe<&2, List<&2, Word(8n)>>}; h), Rt.bytes.none(nrm, t, Rt.bytes(nrm(t)), nrm.lab, nrm.lab, nrm.lab, nrm.lab, nrm.pair, nrm.pair, nrm.pair, nrm.pair, (%Equal.sym(Bk.Term, t, t0, et) : {Rt.end(_) == None{} : Maybe<&2, Rt.End>}; he), (%Equal.sym(Bk.Term, t, t0, et) : {Rt.cell(_) == None{} : Maybe<&2, Rt.Cell>}; hc))))
 
 def bytes_same(t: Bk.Term) -> {Pg.Program.unbytes(t) == Pg.Program.unbytes(nrm(t)) : Maybe<&2, List<&2, Word(8n)>>}:

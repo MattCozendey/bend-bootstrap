@@ -155,62 +155,31 @@ def bit(t: Bk.Term) -> Maybe<&2, Bit>:
 # A term has the shape that its reader takes, or the reader gives nothing.
 
 def on_tup(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term -> Maybe<&2, A>, -f2: Bk.Term -> Maybe<&2, B>, -P: Bk.Term -> Type, no: @+z: Bk.Term -> {f1(C(z)) == None{} : Maybe<&2, A>} -> {f2(C(z)) == None{} : Maybe<&2, B>} -> P(C(z)), e: {Vt.term.mask_f(10n, K.P2(Maybe<&2, A>, Maybe<&2, B>), z => (f1(C(z)), f2(C(z))), _ => (None{}, None{})) == Vt.term.def_f(K.P2(Maybe<&2, A>, Maybe<&2, B>), _ => (None{}, None{})) : Bk.Term -> K.P2(Maybe<&2, A>, Maybe<&2, B>)}, e0: @+a: Bk.Term -> @+b: Bk.Term -> {(f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))) == (None{}, None{}) : K.P2(Maybe<&2, A>, Maybe<&2, B>)}, e2: @+a: Bk.Term -> @+b: Bk.Term -> {(f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))) == (None{}, None{}) : K.P2(Maybe<&2, A>, Maybe<&2, B>)}, hit: @+a: Bk.Term -> @+b: Bk.Term -> P(C(Bk.Term.Tup{Bk.Quan.Q1{}, a, b}))) -> P(C(t)):
-  Vt.term.at.f(10n, K.P2(Maybe<&2, A>, Maybe<&2, B>), t,
-    z => (f1(C(z)), f2(C(z))),
-    _ => (None{}, None{}),
-    z => r => ((@+z0: Bk.Term -> {f1(C(z0)) == None{} : Maybe<&2, A>} -> {f2(C(z0)) == None{} : Maybe<&2, B>} -> P(C(z0))) -> {(f1(C(z)), f2(C(z))) == r : K.P2(Maybe<&2, A>, Maybe<&2, B>)} -> P(C(z))),
-    +z => no0 => +eq => no0(z, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq)),
-    e,
-    +q => +a => +b => no0 => _ => quan.by(q, u => ((@+z0: Bk.Term -> {f1(C(z0)) == None{} : Maybe<&2, A>} -> {f2(C(z0)) == None{} : Maybe<&2, B>} -> P(C(z0))) -> P(C(Bk.Term.Tup{u, a, b}))),
-      no1 => (+eq0 = e0(a, b); no1(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))), (None{}, None{}), eq0), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))), (None{}, None{}), eq0))),
-      _ => hit(a, b),
-      no1 => (+eq2 = e2(a, b); no1(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))), (None{}, None{}), eq2), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))), (None{}, None{}), eq2))))(no0))(no, {==})
+  Vt.term.at.f(10n, K.P2(Maybe<&2, A>, Maybe<&2, B>), t, z => (f1(C(z)), f2(C(z))), _ => (None{}, None{}), z => r => ((@+z0: Bk.Term -> {f1(C(z0)) == None{} : Maybe<&2, A>} -> {f2(C(z0)) == None{} : Maybe<&2, B>} -> P(C(z0))) -> {(f1(C(z)), f2(C(z))) == r : K.P2(Maybe<&2, A>, Maybe<&2, B>)} -> P(C(z))), +z => no0 => +eq => no0(z, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq)), e, +q => +a => +b => no0 => _ => quan.by(q, u => ((@+z0: Bk.Term -> {f1(C(z0)) == None{} : Maybe<&2, A>} -> {f2(C(z0)) == None{} : Maybe<&2, B>} -> P(C(z0))) -> P(C(Bk.Term.Tup{u, a, b}))), no1 => (+eq0 = e0(a, b); no1(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))), (None{}, None{}), eq0), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}))), (None{}, None{}), eq0))), _ => hit(a, b), no1 => (+eq2 = e2(a, b); no1(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))), (None{}, None{}), eq2), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})), f2(C(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}))), (None{}, None{}), eq2))))(no0))(no, {==})
 
 def on_lab(-A: Data, -B: Data, t: Bk.Term, -C: Bk.Term -> Bk.Term, -f1: Bk.Term -> Maybe<&2, A>, -f2: Bk.Term -> Maybe<&2, B>, -P: Bk.Term -> Type, no: @+z: Bk.Term -> {f1(C(z)) == None{} : Maybe<&2, A>} -> {f2(C(z)) == None{} : Maybe<&2, B>} -> P(C(z)), e: {Vt.term.mask_f(13n, K.P2(Maybe<&2, A>, Maybe<&2, B>), z => (f1(C(z)), f2(C(z))), _ => (None{}, None{})) == Vt.term.def_f(K.P2(Maybe<&2, A>, Maybe<&2, B>), _ => (None{}, None{})) : Bk.Term -> K.P2(Maybe<&2, A>, Maybe<&2, B>)}, hit: @+k: Bs() -> P(C(Bk.Term.Lab{k}))) -> P(C(t)):
-  Vt.term.at.f(13n, K.P2(Maybe<&2, A>, Maybe<&2, B>), t,
-    z => (f1(C(z)), f2(C(z))),
-    _ => (None{}, None{}),
-    z => r => ({(f1(C(z)), f2(C(z))) == r : K.P2(Maybe<&2, A>, Maybe<&2, B>)} -> P(C(z))),
-    +z => +eq => no(z, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq)),
-    e,
-    +k => _ => hit(k))({==})
+  Vt.term.at.f(13n, K.P2(Maybe<&2, A>, Maybe<&2, B>), t, z => (f1(C(z)), f2(C(z))), _ => (None{}, None{}), z => r => ({(f1(C(z)), f2(C(z))) == r : K.P2(Maybe<&2, A>, Maybe<&2, B>)} -> P(C(z))), +z => +eq => no(z, Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, A>, p => K.p2.fst(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq), Equal.cong(K.P2(Maybe<&2, A>, Maybe<&2, B>), Maybe<&2, B>, p => K.p2.snd(Maybe<&2, A>, Maybe<&2, B>, p), (f1(C(z)), f2(C(z))), (None{}, None{}), eq)), e, +k => _ => hit(k))({==})
 
 type Bare<-t: Bk.Term> is Data:
   Bare{k: Bs(), u: Bs(), e: {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}} == t : Bk.Term}}
   BareNo{hs: {end(t) == None{} : Maybe<&2, End>}, h: {Pg.Program.unword(0n, t) == None{} : Maybe<&2, Word(0n)>}}
 
 def is_bare(t: Bk.Term) -> Bare<t>:
-  on_tup(End, Word(0n), t, z => z, end, z => Pg.Program.unword(0n, z), z => Bare<z>, +z => hs => h => BareNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-    +a => +b => on_lab(End, Word(0n), a, z => Bk.Term.Tup{Bk.Quan.Q1{}, z, b}, end, z => Pg.Program.unword(0n, z), z => Bare<z>, +z => hs => h => BareNo{hs, h}, {==},
-      +k => on_lab(End, Word(0n), b, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, end, z => Pg.Program.unword(0n, z), z => Bare<z>, +z => hs => h => BareNo{hs, h}, {==},
-        +u => Bare{k, u, {==}})))
+  on_tup(End, Word(0n), t, z => z, end, z => Pg.Program.unword(0n, z), z => Bare<z>, +z => hs => h => BareNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +a => +b => on_lab(End, Word(0n), a, z => Bk.Term.Tup{Bk.Quan.Q1{}, z, b}, end, z => Pg.Program.unword(0n, z), z => Bare<z>, +z => hs => h => BareNo{hs, h}, {==}, +k => on_lab(End, Word(0n), b, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, end, z => Pg.Program.unword(0n, z), z => Bare<z>, +z => hs => h => BareNo{hs, h}, {==}, +u => Bare{k, u, {==}})))
 
 type Bits<-p: Nat, -t: Bk.Term> is Data:
   Bits{k: Bs(), b: Bs(), u1: Bs(), w: Bk.Term, u2: Bs(), e: {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}} == t : Bk.Term}}
   BitsNo{hs: {bit(t) == None{} : Maybe<&2, Bit>}, h: {Pg.Program.unword(1n+p, t) == None{} : Maybe<&2, Word(1n+p)>}}
 
 def is_bits(-p: Nat, t: Bk.Term) -> Bits<p, t>:
-  on_tup(Bit, Word(1n+p), t, z => z, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-    +a => +c => on_lab(Bit, Word(1n+p), a, z => Bk.Term.Tup{Bk.Quan.Q1{}, z, c}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==},
-      +k => on_tup(Bit, Word(1n+p), c, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-        +x => +y => on_tup(Bit, Word(1n+p), x, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, z, y}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-          +e => +g => on_lab(Bit, Word(1n+p), e, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, z, g}, y}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==},
-            +b => on_lab(Bit, Word(1n+p), g, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, z}, y}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==},
-              +u1 => on_tup(Bit, Word(1n+p), y, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, Bk.Term.Lab{u1}}, z}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-                +w => +d => on_lab(Bit, Word(1n+p), d, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==},
-                  +u2 => Bits{k, b, u1, w, u2, {==}}))))))))
+  on_tup(Bit, Word(1n+p), t, z => z, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +a => +c => on_lab(Bit, Word(1n+p), a, z => Bk.Term.Tup{Bk.Quan.Q1{}, z, c}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, +k => on_tup(Bit, Word(1n+p), c, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +x => +y => on_tup(Bit, Word(1n+p), x, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, z, y}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +e => +g => on_lab(Bit, Word(1n+p), e, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, z, g}, y}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, +b => on_lab(Bit, Word(1n+p), g, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, z}, y}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, +u1 => on_tup(Bit, Word(1n+p), y, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, Bk.Term.Lab{u1}}, z}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +w => +d => on_lab(Bit, Word(1n+p), d, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{b}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}}, bit, z => Pg.Program.unword(1n+p, z), z => Bits<p, z>, +z => hs => h => BitsNo{hs, h}, {==}, +u2 => Bits{k, b, u1, w, u2, {==}}))))))))
 
 type Do<-t: Bk.Term> is Data:
   Do{k: Bs(), w: Bk.Term, r: Bk.Term, u: Bs(), e: {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, Bk.Term.Lab{u}}}} == t : Bk.Term}}
   DoNo{hs: {cell(t) == None{} : Maybe<&2, Cell>}, h: {Ss.Session.unstep.as_do(t) == None{} : Maybe<&2, Ss.Session.DoPayload>}}
 
 def is_do(t: Bk.Term) -> Do<t>:
-  on_tup(Cell, Ss.Session.DoPayload, t, z => z, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-    +a => +b => on_lab(Cell, Ss.Session.DoPayload, a, z => Bk.Term.Tup{Bk.Quan.Q1{}, z, b}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==},
-      +k => on_tup(Cell, Ss.Session.DoPayload, b, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-        +w => +c => on_tup(Cell, Ss.Session.DoPayload, c, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==},
-          +r => +d => on_lab(Cell, Ss.Session.DoPayload, d, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==},
-            +u => Do{k, w, r, u, {==}})))))
+  on_tup(Cell, Ss.Session.DoPayload, t, z => z, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +a => +b => on_lab(Cell, Ss.Session.DoPayload, a, z => Bk.Term.Tup{Bk.Quan.Q1{}, z, b}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, +k => on_tup(Cell, Ss.Session.DoPayload, b, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +w => +c => on_tup(Cell, Ss.Session.DoPayload, c, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, _ => _ => {==}, _ => _ => {==}, +r => +d => on_lab(Cell, Ss.Session.DoPayload, d, z => Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}, cell, Ss.Session.unstep.as_do, z => Do<z>, +z => hs => h => DoNo{hs, h}, {==}, +u => Do{k, w, r, u, {==}})))))
 
 # as bytes nest, their shape is one to do induction on
 type Bytes<-t: Bk.Term> is Data:
@@ -253,39 +222,10 @@ def bytes_no(-t: Bk.Term, +e: {no_of(t) == NoR{None{}, None{}, None{}} : NoR}) -
     Equal.cong(NoR, Maybe<&2, List<&2, Word(8n)>>, NoR.u, no_of(t), NoR{None{}, None{}, None{}}, e)}
 
 def tail(+k: Bs(), b: Bk.Term) -> (Third(b) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b}>):
-  Vt.term.at.f2(10n, 13n, NoR, b,
-    z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}),
-    _ => NoR{None{}, None{}, None{}},
-    z => r => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}) == r : NoR} -> Third(z) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}>),
-    +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, e),
-    {==},
-    +q => +w => +c => _ => quan.by(q, u => (Third(Bk.Term.Tup{u, w, c}) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{u, w, c}}>), _ => No{{==}, {==}, {==}},
-      Vt.term.at.f(10n, NoR, c,
-        z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}),
-        _ => NoR{None{}, None{}, None{}},
-        z => r => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}) == r : NoR} -> First(z) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}>),
-        +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}, e),
-        {==},
-        +q => +r => +d => _ => quan.by(q, u => (First(Bk.Term.Tup{u, r, d}) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{u, r, d}}}>), _ => No{{==}, {==}, {==}},
-          Vt.term.at.f(13n, NoR, d,
-            z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}),
-            _ => NoR{None{}, None{}, None{}},
-            z => r0 => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}) == r0 : NoR} -> Bytes<r> -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}>),
-            +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}, e),
-            {==},
-            +u => _ => s => More{k, w, r, u, {==}, s})({==}),
-          _ => No{{==}, {==}, {==}}))({==}),
-      _ => No{{==}, {==}, {==}}),
-    +u => _ => _ => Nought{k, u, {==}})({==})
+  Vt.term.at.f2(10n, 13n, NoR, b, z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}), _ => NoR{None{}, None{}, None{}}, z => r => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}) == r : NoR} -> Third(z) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}>), +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, z}, e), {==}, +q => +w => +c => _ => quan.by(q, u => (Third(Bk.Term.Tup{u, w, c}) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{u, w, c}}>), _ => No{{==}, {==}, {==}}, Vt.term.at.f(10n, NoR, c, z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}), _ => NoR{None{}, None{}, None{}}, z => r => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}) == r : NoR} -> First(z) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}>), +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, z}}, e), {==}, +q => +r => +d => _ => quan.by(q, u => (First(Bk.Term.Tup{u, r, d}) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{u, r, d}}}>), _ => No{{==}, {==}, {==}}, Vt.term.at.f(13n, NoR, d, z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}), _ => NoR{None{}, None{}, None{}}, z => r0 => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}) == r0 : NoR} -> Bytes<r> -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}>), +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, r, z}}}, e), {==}, +u => _ => s => More{k, w, r, u, {==}, s})({==}), _ => No{{==}, {==}, {==}}))({==}), _ => No{{==}, {==}, {==}}), +u => _ => _ => Nought{k, u, {==}})({==})
 
 def first(a: Bk.Term, +b: Bk.Term) -> (Third(b) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, a, b}>):
-  Vt.term.at.f(13n, NoR, a,
-    z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, z, b}),
-    _ => NoR{None{}, None{}, None{}},
-    z => r => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, z, b}) == r : NoR} -> Third(b) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, z, b}>),
-    +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, z, b}, e),
-    {==},
-    +k => _ => tail(k, b))({==})
+  Vt.term.at.f(13n, NoR, a, z => no_of(Bk.Term.Tup{Bk.Quan.Q1{}, z, b}), _ => NoR{None{}, None{}, None{}}, z => r => ({no_of(Bk.Term.Tup{Bk.Quan.Q1{}, z, b}) == r : NoR} -> Third(b) -> Bytes<Bk.Term.Tup{Bk.Quan.Q1{}, z, b}>), +z => e => _ => bytes_no(Bk.Term.Tup{Bk.Quan.Q1{}, z, b}, e), {==}, +k => _ => tail(k, b))({==})
 
 def whole(q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, s: Third(b)) -> Bytes<Bk.Term.Tup{q, a, b}>:
   match q:

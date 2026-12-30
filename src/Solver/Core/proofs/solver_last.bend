@@ -16,7 +16,5 @@ def or_left(-a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == Tr
 
 def Last(hs: List<&2, Sl.Hint>) -> Bool:
   match hs:
-    case Nil{}:
-      False{}
-    case Con{h, rest}:
-      Bool.or(V.Hint.lasts(h), Last(rest))
+    case Nil{}: False{}
+    case Con{h, rest}: Bool.or(V.Hint.lasts(h), Last(rest))

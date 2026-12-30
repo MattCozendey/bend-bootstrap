@@ -64,8 +64,7 @@ def look_leaf(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, +ok: {Bool.and(Bool
 
 def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t) == k : Nat}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, X)) -> Look<c, w, t, X>:
   match k:
-    case 0n:
-      Empty.absurd(Look<c, w, t, X>, v)
+    case 0n: Empty.absurd(Look<c, w, t, X>, v)
     case 1n:
       Mg.View2{mm, a, b, cc, A, B, r, px, py, ok, eq} = v
       Look.row{1n, mm, a, b, cc, ek, {==}, r, Node.two{A, B, {==}, px, py, eq}}
@@ -136,8 +135,7 @@ def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
     case 23n:
       Mg.View0{ok, eq, cu0} = v
       look_var(c, w, t, X, ek, ok, eq)
-    case 24n+j:
-      Empty.absurd(Look<c, w, t, X>, v)
+    case 24n+j: Empty.absurd(Look<c, w, t, X>, v)
 
 def look(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, p: St.Is(c, w, t, X)) -> Look<c, w, t, X>:
   look_at(c, w, t, X, Mg.Knd(t), {==}, Mg.Is.view.at(St.Ctx.N(c), w, t, X, p))

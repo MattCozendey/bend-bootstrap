@@ -42,154 +42,86 @@ type KindOk<-k: Nat> is Data:
 
 def kind_ok(k: Nat, f: {Nat.is_eq(Mg.Form(k), 7n) == False{} : Bool}) -> KindOk<k>:
   match k:
-    case 0n:
-      Ar.no(KindOk<0n>, Equal.sym(Bool, True{}, False{}, f))
-    case 1n:
-      KindOk{{==}, {==}, {==}}
-    case 2n:
-      KindOk{{==}, {==}, {==}}
-    case 3n:
-      KindOk{{==}, {==}, {==}}
-    case 4n:
-      KindOk{{==}, {==}, {==}}
-    case 5n:
-      KindOk{{==}, {==}, {==}}
-    case 6n:
-      KindOk{{==}, {==}, {==}}
-    case 7n:
-      KindOk{{==}, {==}, {==}}
-    case 8n:
-      KindOk{{==}, {==}, {==}}
-    case 9n:
-      KindOk{{==}, {==}, {==}}
-    case 10n:
-      KindOk{{==}, {==}, {==}}
-    case 11n:
-      KindOk{{==}, {==}, {==}}
-    case 12n:
-      KindOk{{==}, {==}, {==}}
-    case 13n:
-      KindOk{{==}, {==}, {==}}
-    case 14n:
-      KindOk{{==}, {==}, {==}}
-    case 15n:
-      KindOk{{==}, {==}, {==}}
-    case 16n:
-      KindOk{{==}, {==}, {==}}
-    case 17n:
-      KindOk{{==}, {==}, {==}}
-    case 18n:
-      KindOk{{==}, {==}, {==}}
-    case 19n:
-      KindOk{{==}, {==}, {==}}
-    case 20n:
-      KindOk{{==}, {==}, {==}}
-    case 21n:
-      KindOk{{==}, {==}, {==}}
-    case 22n:
-      KindOk{{==}, {==}, {==}}
-    case 23n:
-      KindOk{{==}, {==}, {==}}
-    case 24n+j:
-      Ar.no(KindOk<24n+j>, Equal.sym(Bool, True{}, False{}, f))
+    case 0n: Ar.no(KindOk<0n>, Equal.sym(Bool, True{}, False{}, f))
+    case 1n: KindOk{{==}, {==}, {==}}
+    case 2n: KindOk{{==}, {==}, {==}}
+    case 3n: KindOk{{==}, {==}, {==}}
+    case 4n: KindOk{{==}, {==}, {==}}
+    case 5n: KindOk{{==}, {==}, {==}}
+    case 6n: KindOk{{==}, {==}, {==}}
+    case 7n: KindOk{{==}, {==}, {==}}
+    case 8n: KindOk{{==}, {==}, {==}}
+    case 9n: KindOk{{==}, {==}, {==}}
+    case 10n: KindOk{{==}, {==}, {==}}
+    case 11n: KindOk{{==}, {==}, {==}}
+    case 12n: KindOk{{==}, {==}, {==}}
+    case 13n: KindOk{{==}, {==}, {==}}
+    case 14n: KindOk{{==}, {==}, {==}}
+    case 15n: KindOk{{==}, {==}, {==}}
+    case 16n: KindOk{{==}, {==}, {==}}
+    case 17n: KindOk{{==}, {==}, {==}}
+    case 18n: KindOk{{==}, {==}, {==}}
+    case 19n: KindOk{{==}, {==}, {==}}
+    case 20n: KindOk{{==}, {==}, {==}}
+    case 21n: KindOk{{==}, {==}, {==}}
+    case 22n: KindOk{{==}, {==}, {==}}
+    case 23n: KindOk{{==}, {==}, {==}}
+    case 24n+j: Ar.no(KindOk<24n+j>, Equal.sym(Bool, True{}, False{}, f))
 
 def loose_two(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, +Y: Bk.Term, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Term.loose(Mg.Made2(N, k, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))) : Nat}:
   +z = Equal.cong(Nat, Nat, y => Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y))))
-  Kv.on_form3(k, k => {Mg.Term.loose(Mg.Made2(N, k, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))) : Nat}, f,
-    z, z, z, {==}, z, z, {==}, {==})
+  Kv.on_form3(k, k => {Mg.Term.loose(Mg.Made2(N, k, m, a, X, Y)) == Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))) : Nat}, f, z, z, z, {==}, z, z, {==}, {==})
 
 def loose_one(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(k)) : Nat}:
   +z = Equal.sym(Nat, Nat.sub(Mg.Term.loose(X), 0n), Mg.Term.loose(X), K.sub.zero(Mg.Term.loose(X)))
-  Kv.on_form1_eq(k, k => {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(k)) : Nat}, f,
-    {==}, z, z)
+  Kv.on_form1_eq(k, k => {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Mg.Dep(k)) : Nat}, f, {==}, z, z)
 
 def loose_three(+k: Nat, -X: Bk.Term, +Y: Bk.Term, -Z: Bk.Term, f: {Mg.Form(k) == 5n : Nat}) -> {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))), Mg.Term.loose(Z)) : Nat}:
-  Kv.on_form5_eq(k, k => {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))), Mg.Term.loose(Z)) : Nat}, f,
-    {==},
-    Equal.cong(Nat, Nat, y => Mg.Most(Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Z)), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y)))))
+  Kv.on_form5_eq(k, k => {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Mg.Dep(k))), Mg.Term.loose(Z)) : Nat}, f, {==}, Equal.cong(Nat, Nat, y => Mg.Most(Mg.Most(Mg.Term.loose(X), y), Mg.Term.loose(Z)), Mg.Term.loose(Y), Nat.sub(Mg.Term.loose(Y), 0n), Equal.sym(Nat, Nat.sub(Mg.Term.loose(Y), 0n), Mg.Term.loose(Y), K.sub.zero(Mg.Term.loose(Y)))))
 
 def below_two(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, -l: Nat, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}:
-  Kv.on_form3(k, k => {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f,
-    {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+  Kv.on_form3(k, k => {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 def below_one(+k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -l: Nat, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}:
-  Kv.on_form1_eq(k, k => {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f,
-    {==}, {==}, {==})
+  Kv.on_form1_eq(k, k => {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f, {==}, {==}, {==})
 
 def below_three(+k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -l: Nat, f: {Mg.Form(k) == 5n : Nat}) -> {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}:
-  Kv.on_form5_eq(k, k => {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f,
-    {==}, {==})
+  Kv.on_form5_eq(k, k => {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f, {==}, {==})
 
 def quan_two(+k: Nat, -N: Mg.Names, +m: U32, +q: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, +e: {S.Quan.of(m) == S.Quan.of(q) : U32}, f: {Mg.Form(k) == 3n : Nat}) -> {Mg.Made2(N, k, q, a, X, Y) == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}:
   +s = Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e)
-  Kv.on_form3(k, k => {Mg.Made2(N, k, q, a, X, Y) == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}, f,
-    Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
-    Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
-    {==},
-    Equal.cong(U32, Bk.Term, z => Bk.Term.Let{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
-    {==},
-    Equal.cong(U32, Bk.Term, z => Bk.Term.Tup{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
-    Equal.cong(U32, Bk.Term, z => Bk.Term.All{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s),
-    Equal.cong(U32, Bk.Term, z => Bk.Term.Sig{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s))
+  Kv.on_form3(k, k => {Mg.Made2(N, k, q, a, X, Y) == Mg.Made2(N, k, m, a, X, Y) : Bk.Term}, f, Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s), Equal.cong(U32, Bk.Term, z => Bk.Term.App{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s), {==}, Equal.cong(U32, Bk.Term, z => Bk.Term.Let{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s), {==}, Equal.cong(U32, Bk.Term, z => Bk.Term.Tup{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s), Equal.cong(U32, Bk.Term, z => Bk.Term.All{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s), Equal.cong(U32, Bk.Term, z => Bk.Term.Sig{Mg.Quan.up(U32.to_nat(z)), X, Y}, S.Quan.of(q), S.Quan.of(m), s))
 
 def quan_one(+k: Nat, -N: Mg.Names, +m: U32, +q: U32, -a: U32, -X: Bk.Term, e: {S.Quan.of(m) == S.Quan.of(q) : U32}, f: {Mg.Form(k) == 1n : Nat}) -> {Mg.Made1(N, k, q, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}:
-  Kv.on_form1_eq(k, k => {Mg.Made1(N, k, q, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}, f,
-    Equal.cong(U32, Bk.Term, z => Bk.Term.Lam{Mg.Quan.up(U32.to_nat(z)), X}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e)),
-    {==},
-    {==})
+  Kv.on_form1_eq(k, k => {Mg.Made1(N, k, q, a, X) == Mg.Made1(N, k, m, a, X) : Bk.Term}, f, Equal.cong(U32, Bk.Term, z => Bk.Term.Lam{Mg.Quan.up(U32.to_nat(z)), X}, S.Quan.of(q), S.Quan.of(m), Equal.sym(U32, S.Quan.of(m), S.Quan.of(q), e)), {==}, {==})
 
 def ab_named(k: Nat, -m: U32, -q: U32, -a: U32, -Y: Bk.Term, e: {S.Mask.named(m) == S.Mask.named(q) : Bool}, h: {Mg.Row.ab.ok(k, q, a, Y) == True{} : Bool}) -> {Mg.Row.ab.ok(k, m, a, Y) == True{} : Bool}:
   match k:
-    case 0n:
-      h
-    case 1n:
-      h
-    case 2n:
-      h
-    case 3n:
-      h
-    case 4n:
-      h
-    case 5n:
-      h
-    case 6n:
-      h
-    case 7n:
-      h
-    case 8n:
-      h
-    case 9n:
-      h
-    case 10n:
-      h
-    case 11n:
-      h
-    case 12n:
-      h
-    case 13n:
-      h
-    case 14n:
-      h
-    case 15n:
-      h
-    case 16n:
-      h
-    case 17n:
-      (%Equal.sym(Bool, S.Mask.named(m), S.Mask.named(q), e) : {Bool.or(_, Mg.Term.lacks(Y, 0n)) == True{} : Bool}; h)
-    case 18n:
-      (%Equal.sym(Bool, S.Mask.named(m), S.Mask.named(q), e) : {Bool.or(_, Mg.Term.lacks(Y, 0n)) == True{} : Bool}; h)
-    case 19n:
-      h
-    case 20n:
-      h
-    case 21n:
-      h
-    case 22n:
-      h
-    case 23n:
-      h
-    case 24n+j:
-      h
+    case 0n: h
+    case 1n: h
+    case 2n: h
+    case 3n: h
+    case 4n: h
+    case 5n: h
+    case 6n: h
+    case 7n: h
+    case 8n: h
+    case 9n: h
+    case 10n: h
+    case 11n: h
+    case 12n: h
+    case 13n: h
+    case 14n: h
+    case 15n: h
+    case 16n: h
+    case 17n: (%Equal.sym(Bool, S.Mask.named(m), S.Mask.named(q), e) : {Bool.or(_, Mg.Term.lacks(Y, 0n)) == True{} : Bool}; h)
+    case 18n: (%Equal.sym(Bool, S.Mask.named(m), S.Mask.named(q), e) : {Bool.or(_, Mg.Term.lacks(Y, 0n)) == True{} : Bool}; h)
+    case 19n: h
+    case 20n: h
+    case 21n: h
+    case 22n: h
+    case 23n: h
+    case 24n+j: h
 
 # Bit 31
 # ------
@@ -206,11 +138,8 @@ def new_or(+x: U32, +y: U32) -> {Mg.Ref.is_new(U32.or(x, y)) == Bool.or(Mg.Ref.i
 
 def old_bits(p: Bool, -q: Bool, -a: Bool, -b: Bool, h: {Bool.or(p, a) == True{} : Bool}, g: {Bool.or(q, b) == True{} : Bool}) -> {Bool.or(Bool.or(p, q), Bool.and(a, b)) == True{} : Bool}:
   match p:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Bool, a, True{}, h) : {Bool.or(q, Bool.and(_, b)) == True{} : Bool}
-      g
+    case True{}: {==}
+    case False{}: %Equal.sym(Bool, a, True{}, h) : {Bool.or(q, Bool.and(_, b)) == True{} : Bool}; g
 
 # of two numbers
 def old_or(+x: U32, +y: U32, -a: Bool, -b: Bool, h: {Bool.or(Mg.Ref.is_new(x), a) == True{} : Bool}, g: {Bool.or(Mg.Ref.is_new(y), b) == True{} : Bool}) -> {Bool.or(Mg.Ref.is_new(U32.or(x, y)), Bool.and(a, b)) == True{} : Bool}:
@@ -219,10 +148,8 @@ def old_or(+x: U32, +y: U32, -a: Bool, -b: Bool, h: {Bool.or(Mg.Ref.is_new(x), a
 
 def older_bits(p: Bool, -q: Bool, -k: Bool, h: {Bool.or(k, Bool.not(p)) == True{} : Bool}, g: {Bool.or(k, Bool.not(q)) == True{} : Bool}) -> {Bool.or(k, Bool.not(Bool.or(p, q))) == True{} : Bool}:
   match p:
-    case True{}:
-      h
-    case False{}:
-      g
+    case True{}: h
+    case False{}: g
 
 def older_or(+x: U32, +y: U32, -k: Bool, h: {Bool.or(k, Bool.not(Mg.Ref.is_new(x))) == True{} : Bool}, g: {Bool.or(k, Bool.not(Mg.Ref.is_new(y))) == True{} : Bool}) -> {Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(x, y)))) == True{} : Bool}:
   %Equal.sym(Bool, Mg.Ref.is_new(U32.or(x, y)), Bool.or(Mg.Ref.is_new(x), Mg.Ref.is_new(y)), new_or(x, y)) : {Bool.or(k, Bool.not(_)) == True{} : Bool}
@@ -231,23 +158,17 @@ def older_or(+x: U32, +y: U32, -k: Bool, h: {Bool.or(k, Bool.not(Mg.Ref.is_new(x
 # a part that is 0
 def older_zero(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>) -> St.Older(c, 0):
   match kn:
-    case Mk.Knows{x, e}:
-      %e : {Bool.or(_, True{}) == True{} : Bool}
-      Mk.or_true(x)
+    case Mk.Knows{x, e}: %e : {Bool.or(_, True{}) == True{} : Bool}; Mk.or_true(x)
 
 def new_no(q: Bool, -r: Bool, h: {Bool.not(q) == True{} : Bool}, g: {Bool.or(q, r) == True{} : Bool}) -> {r == True{} : Bool}:
   match q:
-    case True{}:
-      Ar.no({r == True{} : Bool}, h)
-    case False{}:
-      g
+    case True{}: Ar.no({r == True{} : Bool}, h)
+    case False{}: g
 
 def new_go(p: Bool, +q: Bool, -r: Bool, h: {Bool.or(p, Bool.not(q)) == True{} : Bool}, g: {Bool.or(q, r) == True{} : Bool}) -> {Bool.or(p, r) == True{} : Bool}:
   match p:
-    case True{}:
-      {==}
-    case False{}:
-      new_no(q, r, h, g)
+    case True{}: {==}
+    case False{}: new_no(q, r, h, g)
 
 # or with 0
 def old_right(+b: U32, -d: Bool, h: {Bool.or(Mg.Ref.is_new(b), d) == True{} : Bool}) -> {Bool.or(Mg.Ref.is_new(U32.or(b, 0)), d) == True{} : Bool}:
@@ -276,8 +197,7 @@ def built(
   nl: {U32.to_nat(l) == Mg.Term.loose(X) : Nat}, bl: Old(U32.or(a, U32.or(b, c3)), X), mi: B.MaskIs<B.Mask.of(q, l, ku), q, l, ku>, w1: Rw.Raw<c, w, m, r, B.Mask.of(q, l, ku), ku, l, a, b, c3>
 ) -> Built<c, w, m, r, q, k, a, b, c3, X>:
   match mi w1:
-    case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}:
-      Built.dead{w2, m2, (%et : {r == (St.st(m2), _) : S.St & U32}; e), ok, la, (%et : St.Older(c, _); ol), el}
+    case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}: Built.dead{w2, m2, (%et : {r == (St.st(m2), _) : S.St & U32}; e), ok, la, (%et : St.Older(c, _); ol), el}
     case B.MaskIs{ek, +em, eq, en} Rw.Raw{w2, m2, +t, e, ok, la, ol, Rw.Gave.yes{nz, in, +km, lm, nw}, _}:
       Built.yes{w2, m2, t, e, ok, la, ol,
         Row{B.Mask.of(q, l, ku), (%Equal.sym(U32, S.Ref.kind(t), ku, km) : {U32.to_nat(_) == k : Nat}; eku), eq, en,
@@ -293,14 +213,11 @@ def build(
   match kp:
     case KindOk{fi, +f5, no}:
       +hq2 = hq
-      built(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, c3, l), q, k, U.U(k), U321.to.from(k, fi), a, b, c3, l, X, nl, bl,
-        B.mask_is(q, l, U.U(k), hq2, B.shape24(l, fl, B.bits(l)), B.shape5(U.U(k), f5, B.bits(U.U(k)))),
-        Rw.raw(c, w, m, ok, q, a, b, c3, U.U(k), l, hq2, f5, fl, hn, (%Equal.sym(Bool, U32.is_eq(U.U(k), 24), False{}, no) : {Bool.or(Bool.not(_), S.Ref.is_closed(b)) == True{} : Bool}; {==})))
+      built(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, c3, l), q, k, U.U(k), U321.to.from(k, fi), a, b, c3, l, X, nl, bl, B.mask_is(q, l, U.U(k), hq2, B.shape24(l, fl, B.bits(l)), B.shape5(U.U(k), f5, B.bits(U.U(k)))), Rw.raw(c, w, m, ok, q, a, b, c3, U.U(k), l, hq2, f5, fl, hn, (%Equal.sym(Bool, U32.is_eq(U.U(k), 24), False{}, no) : {Bool.or(Bool.not(_), S.Ref.is_closed(b)) == True{} : Bool}; {==})))
 
 def up(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> St.Is(c, w2, t, T):
   match a:
-    case St.Later{x, dd, em, eo, ed}:
-      Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
+    case St.Later{x, dd, em, eo, ed}: Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
 
 def not7(-k: Nat, -j: Nat, f: {Mg.Form(k) == j : Nat}, e: {Nat.is_eq(j, 7n) == False{} : Bool}) -> {Nat.is_eq(Mg.Form(k), 7n) == False{} : Bool}:
   %Equal.sym(Nat, Mg.Form(k), j, f) : {Nat.is_eq(_, 7n) == False{} : Bool}
@@ -311,56 +228,31 @@ def not7(-k: Nat, -j: Nat, f: {Mg.Form(k) == j : Nat}, e: {Nat.is_eq(j, 7n) == F
 
 def dep_fits(k: Nat) -> {N.fits(32n, Mg.Dep(k)) == True{} : Bool}:
   match k:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n:
-      {==}
-    case 10n:
-      {==}
-    case 11n:
-      {==}
-    case 12n:
-      {==}
-    case 13n:
-      {==}
-    case 14n:
-      {==}
-    case 15n:
-      {==}
-    case 16n:
-      {==}
-    case 17n:
-      {==}
-    case 18n:
-      {==}
-    case 19n:
-      {==}
-    case 20n:
-      {==}
-    case 21n:
-      {==}
-    case 22n:
-      {==}
-    case 23n:
-      {==}
-    case 24n+j:
-      {==}
+    case 0n: {==}
+    case 1n: {==}
+    case 2n: {==}
+    case 3n: {==}
+    case 4n: {==}
+    case 5n: {==}
+    case 6n: {==}
+    case 7n: {==}
+    case 8n: {==}
+    case 9n: {==}
+    case 10n: {==}
+    case 11n: {==}
+    case 12n: {==}
+    case 13n: {==}
+    case 14n: {==}
+    case 15n: {==}
+    case 16n: {==}
+    case 17n: {==}
+    case 18n: {==}
+    case 19n: {==}
+    case 20n: {==}
+    case 21n: {==}
+    case 22n: {==}
+    case 23n: {==}
+    case 24n+j: {==}
 
 def two_row(
   -c: St.Ctx, -w: Mg.Rows, +t: U32, +q: U32, +k: Nat, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hb: {Mg.Row.ab.ok(k, q, a, D) == True{} : Bool},
@@ -377,10 +269,8 @@ def two_done(
   pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), g: Built<c, w, m, r, q, k, a, b, 0, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>
 ) -> Done<c, w, m, r, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
   match g:
-    case Built.dead{w2, m2, e, ok, la, ol, el}:
-      Done.dead{w2, m2, e, ok, la, ol, el}
-    case Built.yes{w2, +m2, +t, e, ok, +la, ol, g}:
-      Done.yes{w2, m2, t, e, ok, la, ol, two_row(c, w2, t, q, k, a, b, A, D, f, hb, up(c, w, m, w2, m2, la, a, A, pa), up(c, w, m, w2, m2, la, b, D, pb), g)}
+    case Built.dead{w2, m2, e, ok, la, ol, el}: Done.dead{w2, m2, e, ok, la, ol, el}
+    case Built.yes{w2, +m2, +t, e, ok, +la, ol, g}: Done.yes{w2, m2, t, e, ok, la, ol, two_row(c, w2, t, q, k, a, b, A, D, f, hb, up(c, w, m, w2, m2, la, a, A, pa), up(c, w, m, w2, m2, la, b, D, pb), g)}
 
 def two_pair(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32},
@@ -388,21 +278,13 @@ def two_pair(
   -r: S.St & U32, l: Lo.Loosed<m, r, Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k)))>
 ) -> Done<c, w, m, S.Mk.two.at(r, U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
   match l:
-    case Lo.Loosed{+l, e, nl, fl}:
-      %Equal.sym(S.St & U32, r, (St.st(m), l), e) : Done<c, w, m, S.Mk.two.at(_, U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>
-      two_done(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, 0, l), q, k, a, b, A, D, f, hb, pa, pb,
-        build(c, w, m, ok, k, q, a, b, 0, l, Mg.Made2(St.Ctx.N(c), k, q, a, A, D), hq, kind_ok(k, not7(k, 3n, f, {==})),
-          (%Equal.sym(Nat, Mg.Term.loose(Mg.Made2(St.Ctx.N(c), k, q, a, A, D)), Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k))), loose_two(k, St.Ctx.N(c), q, a, A, D, f)) : {U32.to_nat(l) == _ : Nat}; nl),
-          fl, older_or(a, U32.or(b, 0), St.Ctx.checks(c), oa, older_or(b, 0, St.Ctx.checks(c), ob, older_zero(c, Mk.knows(c, w, m, ok)))),
-          (%Equal.sym(Bool, Mg.Term.below(Mg.Made2(St.Ctx.N(c), k, q, a, A, D), 0n), Bool.and(Mg.Term.below(A, 0n), Mg.Term.below(D, 0n)), below_two(k, St.Ctx.N(c), q, a, A, D, 0n, f)) : {Bool.or(Mg.Ref.is_new(U32.or(a, U32.or(b, 0))), _) == True{} : Bool};
-           old_or(a, U32.or(b, 0), Mg.Term.below(A, 0n), Mg.Term.below(D, 0n), na, old_right(b, Mg.Term.below(D, 0n), nb)))))
+    case Lo.Loosed{+l, e, nl, fl}: %Equal.sym(S.St & U32, r, (St.st(m), l), e) : Done<c, w, m, S.Mk.two.at(_, U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>; two_done(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, 0, l), q, k, a, b, A, D, f, hb, pa, pb, build(c, w, m, ok, k, q, a, b, 0, l, Mg.Made2(St.Ctx.N(c), k, q, a, A, D), hq, kind_ok(k, not7(k, 3n, f, {==})), (%Equal.sym(Nat, Mg.Term.loose(Mg.Made2(St.Ctx.N(c), k, q, a, A, D)), Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k))), loose_two(k, St.Ctx.N(c), q, a, A, D, f)) : {U32.to_nat(l) == _ : Nat}; nl), fl, older_or(a, U32.or(b, 0), St.Ctx.checks(c), oa, older_or(b, 0, St.Ctx.checks(c), ob, older_zero(c, Mk.knows(c, w, m, ok)))), (%Equal.sym(Bool, Mg.Term.below(Mg.Made2(St.Ctx.N(c), k, q, a, A, D), 0n), Bool.and(Mg.Term.below(A, 0n), Mg.Term.below(D, 0n)), below_two(k, St.Ctx.N(c), q, a, A, D, 0n, f)) : {Bool.or(Mg.Ref.is_new(U32.or(a, U32.or(b, 0))), _) == True{} : Bool}; old_or(a, U32.or(b, 0), Mg.Term.below(A, 0n), Mg.Term.below(D, 0n), na, old_right(b, Mg.Term.below(D, 0n), nb)))))
 
 def two(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32},
   +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), oa: St.Older(c, a), ob: St.Older(c, b), na: Old(a, A), nb: Old(b, D), hb: {Mg.Row.ab.ok(k, q, a, D) == True{} : Bool}
 ) -> Done<c, w, m, S.Mk.two(St.st(m), U.U(k), q, a, b, U.U(Mg.Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
-  two_pair(c, w, m, ok, k, q, a, b, A, D, f, hq, pa, pb, oa, ob, na, nb, hb, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))),
-    Lo.pair(m, a, b, Mg.Dep(k), dep_fits(k), Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)))
+  two_pair(c, w, m, ok, k, q, a, b, A, D, f, hq, pa, pb, oa, ob, na, nb, hb, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))), Lo.pair(m, a, b, Mg.Dep(k), dep_fits(k), Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)))
 
 # The names of a good state
 # -------------------------
@@ -412,8 +294,7 @@ type Names<-N: Mg.Names> is Data:
 
 def names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Names<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{St.NamesOk{k0, more, eq, df, so}, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
-      Names{Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, Equal.sym(Mg.Names, St.Ctx.N(c), Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, eq)}
+    case St.Ok{St.NamesOk{k0, more, eq, df, so}, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}: Names{Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, Equal.sym(Mg.Names, St.Ctx.N(c), Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, eq)}
 
 # a term of these names
 type Term<-X: Bk.Term> is Data:
@@ -421,10 +302,8 @@ type Term<-X: Bk.Term> is Data:
 
 def term_two(-N: Mg.Names, n: Names<N>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term, +B: Bk.Term) -> Term<Mg.Made2(N, k, q, a, A, B)>:
   match n:
-    case Names{+M, e}:
-      Term{Mg.Made2(M, k, q, a, A, B), Equal.cong(Mg.Names, Bk.Term, z => Mg.Made2(z, k, q, a, A, B), M, N, e)}
+    case Names{+M, e}: Term{Mg.Made2(M, k, q, a, A, B), Equal.cong(Mg.Names, Bk.Term, z => Mg.Made2(z, k, q, a, A, B), M, N, e)}
 
 def term_one(-N: Mg.Names, n: Names<N>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term) -> Term<Mg.Made1(N, k, q, a, A)>:
   match n:
-    case Names{+M, e}:
-      Term{Mg.Made1(M, k, q, a, A), Equal.cong(Mg.Names, Bk.Term, z => Mg.Made1(z, k, q, a, A), M, N, e)}
+    case Names{+M, e}: Term{Mg.Made1(M, k, q, a, A), Equal.cong(Mg.Names, Bk.Term, z => Mg.Made1(z, k, q, a, A), M, N, e)}

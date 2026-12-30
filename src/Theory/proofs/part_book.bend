@@ -124,8 +124,7 @@ def by_same(c: Cmp, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}
     case GT{}: {==}
 
 # a call of a name of ks from a kept def is allowed in the part when it is in ds
-def called_keep(+ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Name()>, +k: Name(), +ek: {kept(ds, i, ks) == True{} : Bool}, +hk: {Th.Names.has(ks, k) == True{} : Bool}, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp})
-  -> {Lv.Term.called.at(Lv.Book.index(ds, k), i, f) == Lv.Term.called.at(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g) : Bool}:
+def called_keep(+ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Name()>, +k: Name(), +ek: {kept(ds, i, ks) == True{} : Bool}, +hk: {Th.Names.has(ks, k) == True{} : Bool}, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {Lv.Term.called.at(Lv.Book.index(ds, k), i, f) == Lv.Term.called.at(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g) : Bool}:
   %Equal.sym(Bool, Lv.Term.called.at(Lv.Book.index(ds, k), i, f), by_class(class(Lv.Book.index(ds, k), i), f), called_class(Lv.Book.index(ds, k), i, f)) : {_ == Lv.Term.called.at(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g) : Bool}
   %Equal.sym(Bool, Lv.Term.called.at(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g), by_class(class(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks)), g), called_class(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g)) : {by_class(class(Lv.Book.index(ds, k), i), f) == _ : Bool}
   %class_keep(ds, i, ks, k, ek, hk) : {by_class(class(Lv.Book.index(ds, k), i), f) == by_class(_, g) : Bool}

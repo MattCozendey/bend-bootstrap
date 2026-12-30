@@ -7,8 +7,7 @@ import ./sealed.bend as Se
 
 def sealed_twice(ds: Se.Defs()) -> {Se.Sealed(Se.Sealed(ds)) == Se.Sealed(ds) : Se.Defs()}:
   match ds:
-    case Nil{}:
-      {==}
+    case Nil{}: {==}
     case Con{head, tail}:
       match head:
         case Bk.Def{k, T, v, o}:

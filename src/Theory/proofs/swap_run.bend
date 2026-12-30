@@ -44,21 +44,16 @@ type Followed<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.De
 
 def follow.then(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -s: Bk.Term, +s1: Bk.Term, -u: Bk.Term, m: SM.Moves<ds, s, s1>, x: Followed<ds, rs, es, s1, u>) -> Followed<ds, rs, es, s, u>:
   match x:
-    case Followed{+s2, m2, g, w, g2}:
-      Followed{s2, SM.then(ds, s, s1, s2, m, m2), g, w, g2}
+    case Followed{+s2, m2, g, w, g2}: Followed{s2, SM.then(ds, s, s1, s2, m, m2), g, w, g2}
 
 def follow.on(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -s: Bk.Term, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, -v: Bk.Term, -u: Bk.Term, x: SP.Stepped<ds, rs, s, v>, rec: @+s1: Bk.Term -> @w: Sw.Swap<rs, s1, v> -> @p: TD.TypedD<ds, Nil{}, s1, T> -> @g: {RL.Term.good(s1, ds) == True{} : Bool} -> Followed<ds, rs, es, s1, u>) -> Followed<ds, rs, es, s, u>:
   match x:
-    case SP.Stepped{+s1, +m, g, w}:
-      follow.then(ds, rs, es, s, s1, u, m, rec(s1, w, SM.moves_type(ds, book, s, s1, m, T, p), g))
+    case SP.Stepped{+s1, +m, g, w}: follow.then(ds, rs, es, s, s1, u, m, rec(s1, w, SM.moves_type(ds, book, s, s1, m, T, p), g))
 
-def follow.at(m: Maybe<Bk.Term>, +n: Nat, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), -rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, -s: Bk.Term, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, -u: Bk.Term, st: @+v: Bk.Term -> @e: {m == Some{v} : Maybe<Bk.Term>} -> SP.Stepped<ds, rs, s, v>, kp: @+v: Bk.Term -> @e: {m == Some{v} : Maybe<Bk.Term>} -> {RL.Term.good(v, es) == True{} : Bool}, h: {Ev.Eval.run(n, es, m) == Some{u} : Maybe<Bk.Term>},
-    rec: @+v: Bk.Term -> @g2: {RL.Term.good(v, es) == True{} : Bool} -> @h: {Ev.Eval.run(n, es, Some{v}) == Some{u} : Maybe<Bk.Term>} -> @+s1: Bk.Term -> @w: Sw.Swap<rs, s1, v> -> @p: TD.TypedD<ds, Nil{}, s1, T> -> @g: {RL.Term.good(s1, ds) == True{} : Bool} -> Followed<ds, rs, es, s1, u>) -> Followed<ds, rs, es, s, u>:
+def follow.at(m: Maybe<Bk.Term>, +n: Nat, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), -rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, -s: Bk.Term, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, -u: Bk.Term, st: @+v: Bk.Term -> @e: {m == Some{v} : Maybe<Bk.Term>} -> SP.Stepped<ds, rs, s, v>, kp: @+v: Bk.Term -> @e: {m == Some{v} : Maybe<Bk.Term>} -> {RL.Term.good(v, es) == True{} : Bool}, h: {Ev.Eval.run(n, es, m) == Some{u} : Maybe<Bk.Term>}, rec: @+v: Bk.Term -> @g2: {RL.Term.good(v, es) == True{} : Bool} -> @h: {Ev.Eval.run(n, es, Some{v}) == Some{u} : Maybe<Bk.Term>} -> @+s1: Bk.Term -> @w: Sw.Swap<rs, s1, v> -> @p: TD.TypedD<ds, Nil{}, s1, T> -> @g: {RL.Term.good(s1, ds) == True{} : Bool} -> Followed<ds, rs, es, s1, u>) -> Followed<ds, rs, es, s, u>:
   match m:
-    case None{}:
-      RW.run_none(n, es, u, Followed<ds, rs, es, s, u>, h)
-    case Some{+v}:
-      follow.on(ds, book, rs, es, s, T, p, v, u, st(v, {==}), rec(v, kp(v, {==}), h))
+    case None{}: RW.run_none(n, es, u, Followed<ds, rs, es, s, u>, h)
+    case Some{+v}: follow.on(ds, book, rs, es, s, T, p, v, u, st(v, {==}), rec(v, kp(v, {==}), h))
 
 # s follows the run of t to u
 def follow(n: Nat, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +es: List<&2, Bk.Def>, +defs: Sw.Defs.Swapped(rs, es, ds), +rc: {SS.Rules.closed(rs) == True{} : Bool}, +live2: {Cl.Book.is_live(es) == True{} : Bool}, +t: Bk.Term, +g2: {RL.Term.good(t, es) == True{} : Bool}, -u: Bk.Term, h: {Ev.Eval.run(n, es, Some{t}) == Some{u} : Maybe<Bk.Term>}, +s: Bk.Term, +T: Bk.Term, +w: Sw.Swap<rs, s, t>, +p: TD.TypedD<ds, Nil{}, s, T>, +g: {RL.Term.good(s, ds) == True{} : Bool}) -> Followed<ds, rs, es, s, u>:
@@ -67,19 +62,13 @@ def follow(n: Nat, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {
       +e = {Equal.cong(Maybe<Bk.Term>, Bk.Term, m => RW.Got(m, t), Some{t}, Some{u}, h) : {t == u : Bk.Term}}
       %e : Followed<ds, rs, es, s, _>
       Followed{s, SM.Moves.done{{==}}, g, w, g2}
-    case 1n++m:
-      follow.at(Ev.Eval.step(es, t), m, ds, book, rs, es, s, T, p, u,
-        (v => e => SP.step(ds, book, live, short, rs, hold, es, defs, rc, t, v, St.step_rel(es, t, v, e), t, {==}, s, T, w, p, g, RL.good.c(t, es, g2))),
-        (v => e => RL.step.keeps(es, live2, t, v, St.step_rel(es, t, v, e), t, {==}, g2)), h,
-        (v => gv => hv => s1 => w1 => p1 => g1 => follow(m, ds, book, live, short, rs, hold, es, defs, rc, live2, v, gv, u, hv, s1, T, w1, p1, g1)))
+    case 1n++m: follow.at(Ev.Eval.step(es, t), m, ds, book, rs, es, s, T, p, u, (v => e => SP.step(ds, book, live, short, rs, hold, es, defs, rc, t, v, St.step_rel(es, t, v, e), t, {==}, s, T, w, p, g, RL.good.c(t, es, g2))), (v => e => RL.step.keeps(es, live2, t, v, St.step_rel(es, t, v, e), t, {==}, g2)), h, (v => gv => hv => s1 => w1 => p1 => g1 => follow(m, ds, book, live, short, rs, hold, es, defs, rc, live2, v, gv, u, hv, s1, T, w1, p1, g1)))
 
 # a run keeps a term good
 def good.at(m: Maybe<Bk.Term>, +n: Nat, +ds: List<&2, Bk.Def>, -u: Bk.Term, kp: @+v: Bk.Term -> @e: {m == Some{v} : Maybe<Bk.Term>} -> {RL.Term.good(v, ds) == True{} : Bool}, h: {Ev.Eval.run(n, ds, m) == Some{u} : Maybe<Bk.Term>}, rec: @+v: Bk.Term -> @g: {RL.Term.good(v, ds) == True{} : Bool} -> @h: {Ev.Eval.run(n, ds, Some{v}) == Some{u} : Maybe<Bk.Term>} -> {RL.Term.good(u, ds) == True{} : Bool}) -> {RL.Term.good(u, ds) == True{} : Bool}:
   match m:
-    case None{}:
-      RW.run_none(n, ds, u, {RL.Term.good(u, ds) == True{} : Bool}, h)
-    case Some{+v}:
-      rec(v, kp(v, {==}), h)
+    case None{}: RW.run_none(n, ds, u, {RL.Term.good(u, ds) == True{} : Bool}, h)
+    case Some{+v}: rec(v, kp(v, {==}), h)
 
 def good(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +g: {RL.Term.good(t, ds) == True{} : Bool}, -u: Bk.Term, h: {Ev.Eval.run(n, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) -> {RL.Term.good(u, ds) == True{} : Bool}:
   match n:
@@ -87,18 +76,15 @@ def good(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : 
       +e = {Equal.cong(Maybe<Bk.Term>, Bk.Term, m => RW.Got(m, t), Some{t}, Some{u}, h) : {t == u : Bk.Term}}
       %e : {RL.Term.good(_, ds) == True{} : Bool}
       g
-    case 1n++m:
-      good.at(Ev.Eval.step(ds, t), m, ds, u, (v => e => RL.step.keeps(ds, live, t, v, St.step_rel(ds, t, v, e), t, {==}, g)), h, (v => gv => hv => good(m, ds, live, v, gv, u, hv)))
+    case 1n++m: good.at(Ev.Eval.step(ds, t), m, ds, u, (v => e => RL.step.keeps(ds, live, t, v, St.step_rel(ds, t, v, e), t, {==}, g)), h, (v => gv => hv => good(m, ds, live, v, gv, u, hv)))
 
 # Plain terms
 # -----------
 
 def or.r(a: Bool, b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
   match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
+    case True{}: {==}
+    case False{}: h
 
 def tup_eq(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -c: Bk.Term, -d: Bk.Term, ea: {a == c : Bk.Term}, eb: {b == d : Bk.Term}) -> {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{q, c, d} : Bk.Term}:
   %ea : {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{q, _, d} : Bk.Term}
@@ -107,42 +93,23 @@ def tup_eq(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -c: Bk.Term, -d: Bk.Term, ea: 
 
 # a plain term is a value of any book
 def plain_vals(+ds: List<&2, Bk.Def>, u: Bk.Term, h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {Ev.Eval.vals(ds, u, False{}) == True{} : Bool}:
-  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{},
-    ~z => r => (@+ds0: List<&2, Bk.Def> -> {r == True{} : Bool} -> {Ev.Eval.vals(ds0, z, False{}) == True{} : Bool}),
-    ~+z => +ds0 => h0 => K.ff({Ev.Eval.vals(ds0, z, False{}) == True{} : Bool}, h0),
-    ~{==},
-    ~+z0 => +z1 => +z2 => iha => ihb => +ds0 => +h1 => K.and.i(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z1, False{})), Ev.Eval.vals(ds0, z2, False{}), or.r(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z1, False{}), iha(ds0, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), ihb(ds0, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1))),
-    ~+z0 => _ => _ => {==},
-    ~_ => _ => {==}, u)(ds, h)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{}, ~z => r => (@+ds0: List<&2, Bk.Def> -> {r == True{} : Bool} -> {Ev.Eval.vals(ds0, z, False{}) == True{} : Bool}), ~+z => +ds0 => h0 => K.ff({Ev.Eval.vals(ds0, z, False{}) == True{} : Bool}, h0), ~{==}, ~+z0 => +z1 => +z2 => iha => ihb => +ds0 => +h1 => K.and.i(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z1, False{})), Ev.Eval.vals(ds0, z2, False{}), or.r(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z1, False{}), iha(ds0, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), ihb(ds0, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1))), ~+z0 => _ => _ => {==}, ~_ => _ => {==}, u)(ds, h)
 
 def plain_to.tup(-rs: List<&2, Sw.Rule>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -t: Bk.Term, y: SB.Paired<rs, q, a, b, t>, fa: @+a2: Bk.Term -> @s: Sw.Swap<rs, a, a2> -> {a2 == a : Bk.Term}, fb: @+b2: Bk.Term -> @s: Sw.Swap<rs, b, b2> -> {b2 == b : Bk.Term}) -> {t == Bk.Term.Tup{q, a, b} : Bk.Term}:
   match y:
-    case SB.Paired{+a2, +b2, +e, sa, sb}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a2, b2}, e) : {_ == Bk.Term.Tup{q, a, b} : Bk.Term}
-      tup_eq(q, a2, b2, a, b, fa(a2, sa), fb(b2, sb))
+    case SB.Paired{+a2, +b2, +e, sa, sb}: %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a2, b2}, e) : {_ == Bk.Term.Tup{q, a, b} : Bk.Term}; tup_eq(q, a2, b2, a, b, fa(a2, sa), fb(b2, sb))
 
 # a plain term goes only to itself
 def plain_to(-rs: List<&2, Sw.Rule>, u: Bk.Term, -t: Bk.Term, w: Sw.Swap<rs, u, t>, h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {t == u : Bk.Term}:
-  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{},
-    ~z => r => (@-rs0: List<&2, Sw.Rule> -> @-t0: Bk.Term -> Sw.Swap<rs0, z, t0> -> {r == True{} : Bool} -> {t0 == z : Bk.Term}),
-    ~+z => rs0 => t0 => _ => h0 => K.ff({t0 == z : Bk.Term}, h0),
-    ~{==},
-    ~+z0 => +z1 => +z2 => iha => ihb => rs0 => t0 => w0 => +h1 => plain_to.tup(rs0, z0, z1, z2, t0, SB.tup(rs0, Bk.Term.Tup{z0, z1, z2}, t0, w0, z0, z1, z2, {==}), (a2 => sa => iha(rs0, a2, sa, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), (b2 => sb => ihb(rs0, b2, sb, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))),
-    ~+z0 => rs0 => t0 => w0 => _ => SB.lab(rs0, Bk.Term.Lab{z0}, t0, w0, z0, {==}),
-    ~rs0 => t0 => w0 => _ => SB.rfl(rs0, Bk.Term.Rfl{}, t0, w0, Unit{}, {==}), u)(rs, t, w, h)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{}, ~z => r => (@-rs0: List<&2, Sw.Rule> -> @-t0: Bk.Term -> Sw.Swap<rs0, z, t0> -> {r == True{} : Bool} -> {t0 == z : Bk.Term}), ~+z => rs0 => t0 => _ => h0 => K.ff({t0 == z : Bk.Term}, h0), ~{==}, ~+z0 => +z1 => +z2 => iha => ihb => rs0 => t0 => w0 => +h1 => plain_to.tup(rs0, z0, z1, z2, t0, SB.tup(rs0, Bk.Term.Tup{z0, z1, z2}, t0, w0, z0, z1, z2, {==}), (a2 => sa => iha(rs0, a2, sa, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), (b2 => sb => ihb(rs0, b2, sb, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), ~+z0 => rs0 => t0 => w0 => _ => SB.lab(rs0, Bk.Term.Lab{z0}, t0, w0, z0, {==}), ~rs0 => t0 => w0 => _ => SB.rfl(rs0, Bk.Term.Rfl{}, t0, w0, Unit{}, {==}), u)(rs, t, w, h)
 
 def seen_live(q: Bk.Quan, -rs: List<&2, Sw.Rule>, -u: Bk.Term, -x: Bk.Term, h: {Ev.Quan.live(q) == True{} : Bool}, w: SW.When(q, SW.Seen(rs, u, x))) -> SW.Seen(rs, u, x):
   match q:
-    case Bk.Quan.Q0{}:
-      K.ff(SW.Seen(rs, u, x), h)
-    case Bk.Quan.Q1{}:
-      w
-    case Bk.Quan.Q2{}:
-      w
+    case Bk.Quan.Q0{}: K.ff(SW.Seen(rs, u, x), h)
+    case Bk.Quan.Q1{}: w
+    case Bk.Quan.Q2{}: w
 
-def plain_of.tup(-rs0: List<&2, Sw.Rule>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, -y0: Bk.Term, r0: SW.Seen(rs0, Bk.Term.Tup{z0, z1, z2}, y0), +h1: {Sv.Term.is_plain(Bk.Term.Tup{z0, z1, z2}) == True{} : Bool},
-    iha: @-rs1: List<&2, Sw.Rule> -> @-y1: Bk.Term -> SW.Seen(rs1, z1, y1) -> {Sv.Term.is_plain(z1) == True{} : Bool} -> {y1 == z1 : Bk.Term},
-    ihb: @-rs1: List<&2, Sw.Rule> -> @-y1: Bk.Term -> SW.Seen(rs1, z2, y1) -> {Sv.Term.is_plain(z2) == True{} : Bool} -> {y1 == z2 : Bk.Term}) -> {y0 == Bk.Term.Tup{z0, z1, z2} : Bk.Term}:
+def plain_of.tup(-rs0: List<&2, Sw.Rule>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, -y0: Bk.Term, r0: SW.Seen(rs0, Bk.Term.Tup{z0, z1, z2}, y0), +h1: {Sv.Term.is_plain(Bk.Term.Tup{z0, z1, z2}) == True{} : Bool}, iha: @-rs1: List<&2, Sw.Rule> -> @-y1: Bk.Term -> SW.Seen(rs1, z1, y1) -> {Sv.Term.is_plain(z1) == True{} : Bool} -> {y1 == z1 : Bk.Term}, ihb: @-rs1: List<&2, Sw.Rule> -> @-y1: Bk.Term -> SW.Seen(rs1, z2, y1) -> {Sv.Term.is_plain(z2) == True{} : Bool} -> {y1 == z2 : Bk.Term}) -> {y0 == Bk.Term.Tup{z0, z1, z2} : Bk.Term}:
   (+a, r1) = r0
   (+b, r2) = r1
   (+e, r3) = r2
@@ -154,13 +121,7 @@ def plain_of.tup(-rs0: List<&2, Sw.Rule>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Te
 
 # what shows a plain term is that term
 def plain_of(-rs: List<&2, Sw.Rule>, u: Bk.Term, -y: Bk.Term, r: SW.Seen(rs, u, y), h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {y == u : Bk.Term}:
-  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{},
-    ~z => b => (@-rs0: List<&2, Sw.Rule> -> @-y0: Bk.Term -> SW.Seen(rs0, z, y0) -> {b == True{} : Bool} -> {y0 == z : Bk.Term}),
-    ~+z => rs0 => y0 => _ => h0 => K.ff({y0 == z : Bk.Term}, h0),
-    ~{==},
-    ~+z0 => +z1 => +z2 => iha => ihb => rs0 => y0 => r0 => h1 => plain_of.tup(rs0, z0, z1, z2, y0, r0, h1, iha, ihb),
-    ~+z0 => rs0 => y0 => r0 => _ => r0,
-    ~rs0 => y0 => r0 => _ => r0, u)(rs, y, r, h)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{}, ~z => b => (@-rs0: List<&2, Sw.Rule> -> @-y0: Bk.Term -> SW.Seen(rs0, z, y0) -> {b == True{} : Bool} -> {y0 == z : Bk.Term}), ~+z => rs0 => y0 => _ => h0 => K.ff({y0 == z : Bk.Term}, h0), ~{==}, ~+z0 => +z1 => +z2 => iha => ihb => rs0 => y0 => r0 => h1 => plain_of.tup(rs0, z0, z1, z2, y0, r0, h1, iha, ihb), ~+z0 => rs0 => y0 => r0 => _ => r0, ~rs0 => y0 => r0 => _ => r0, u)(rs, y, r, h)
 
 # Both runs
 # ---------
@@ -171,8 +132,7 @@ type Met<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -
 
 def met.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, +T: Bk.Term, -t: Bk.Term, -u: Bk.Term, +s: Bk.Term, +c: TD.ConvD<ds, t, s>, +p: TD.TypedD<ds, Nil{}, s, T>, g2: {RL.Term.good(u, es) == True{} : Bool}, v2: {Ev.Eval.vals(es, u, False{}) == True{} : Bool}, x: SV.Settled<ds, rs, s, u, False{}>) -> Met<ds, rs, es, T, t, u>:
   match x:
-    case SV.Settled{+y, +m, g, w, v, r}:
-      Met{y, RC.conv(ds, t, s, y, c, SM.moves_conv(ds, s, y, m, s, {==})), SM.moves_type(ds, book, s, y, m, T, p), g, v, w, r, g2, v2}
+    case SV.Settled{+y, +m, g, w, v, r}: Met{y, RC.conv(ds, t, s, y, c, SM.moves_conv(ds, s, y, m, s, {==})), SM.moves_type(ds, book, s, y, m, T, p), g, v, w, r, g2, v2}
 
 def met.at(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +es: List<&2, Bk.Def>, +defs: Sw.Defs.Swapped(rs, es, ds), +rc: {SS.Rules.closed(rs) == True{} : Bool}, +T: Bk.Term, -t: Bk.Term, +u: Bk.Term, +s: Bk.Term, +c: TD.ConvD<ds, t, s>, +p: TD.TypedD<ds, Nil{}, s, T>, vf: @+s: Bk.Term -> @+w: Sw.Swap<rs, s, u> -> @+p: TD.TypedD<ds, Nil{}, s, T> -> @+g: {RL.Term.good(s, ds) == True{} : Bool} -> @+c: {Th.Term.is_closed(u, 0n) == True{} : Bool} -> {Ev.Eval.vals(es, u, False{}) == True{} : Bool}, x: Followed<ds, rs, es, s, u>) -> Met<ds, rs, es, T, t, u>:
   match x:
@@ -184,8 +144,7 @@ def met.at(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.
 
 def met(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +es: List<&2, Bk.Def>, +defs: Sw.Defs.Swapped(rs, es, ds), +rc: {SS.Rules.closed(rs) == True{} : Bool}, +live2: {Cl.Book.is_live(es) == True{} : Bool}, +T: Bk.Term, -t: Bk.Term, +t2: Bk.Term, +u: Bk.Term, same: Sw.Same<ds, rs, es, T, t, t2>, +n: Nat, h: {Ev.Eval.steps(n, es, t2) == Some{u} : Maybe<Bk.Term>}, vf: @+s: Bk.Term -> @+w: Sw.Swap<rs, s, u> -> @+p: TD.TypedD<ds, Nil{}, s, T> -> @+g: {RL.Term.good(s, ds) == True{} : Bool} -> @+c: {Th.Term.is_closed(u, 0n) == True{} : Bool} -> {Ev.Eval.vals(es, u, False{}) == True{} : Bool}) -> Met<ds, rs, es, T, t, u>:
   match same:
-    case Sw.Same{+s, c, _, +ps, _, ls, l2, w}:
-      met.at(ds, book, live, short, rs, hold, es, defs, rc, T, t, u, s, c, ps, vf, follow(n, ds, book, live, short, rs, hold, es, defs, rc, live2, t2, RL.live.good(es, t2, l2), u, h, s, T, w, ps, RL.live.good(ds, s, ls)))
+    case Sw.Same{+s, c, _, +ps, _, ls, l2, w}: met.at(ds, book, live, short, rs, hold, es, defs, rc, T, t, u, s, c, ps, vf, follow(n, ds, book, live, short, rs, hold, es, defs, rc, live2, t2, RL.live.good(es, t2, l2), u, h, s, T, w, ps, RL.live.good(ds, s, ls)))
 
 # the run of the swapped term ends, at a value
 type Both<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -T: Bk.Term, -t: Bk.Term, -t2: Bk.Term> is Data:
@@ -197,42 +156,35 @@ def both.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book
       match y:
         case (+u, z):
           match z:
-            case (+e, +h):
-              Both{n, u, e, met(ds, book, live, short, rs, hold, es, defs, rc, live2, T, t, t2, u, same, n, e, (s => w => p => g => c => SE.value(ds, book, live, short, rs, hold, es, defs, rc, u, s, T, w, p, g, c, h)))}
+            case (+e, +h): Both{n, u, e, met(ds, book, live, short, rs, hold, es, defs, rc, live2, T, t, t2, u, same, n, e, (s => w => p => g => c => SE.value(ds, book, live, short, rs, hold, es, defs, rc, u, s, T, w, p, g, c, h)))}
 
 def same_live(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -T: Bk.Term, -t: Bk.Term, -t2: Bk.Term, x: Sw.Same<ds, rs, es, T, t, t2>) -> {Cl.Term.is_live(es, t2) == True{} : Bool}:
   match x:
-    case Sw.Same{_, _, _, _, _, _, l2, _}:
-      l2
+    case Sw.Same{_, _, _, _, _, _, l2, _}: l2
 
 def both(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, -t: Bk.Term, +t2: Bk.Term, +same: Sw.Same<ds, rs, es, T, t, t2>) -> Both<ds, rs, es, T, t, t2>:
   match book:
-    case Sw.Swapped{+typed, +live, +short, +hold, +defs, +live2, short2}:
-      both.of(ds, typed, live, short, rs, hold, es, defs, SR.rules_closed(ds, rs, hold), live2, T, t, t2, same, RE.halts()(es, live2, short2, t2, same_live(ds, rs, es, T, t, t2, same)))
+    case Sw.Swapped{+typed, +live, +short, +hold, +defs, +live2, short2}: both.of(ds, typed, live, short, rs, hold, es, defs, SR.rules_closed(ds, rs, hold), live2, T, t, t2, same, RE.halts()(es, live2, short2, t2, same_live(ds, rs, es, T, t, t2, same)))
 
 # the run of t ends, at a value
 def ended(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, +t: Bk.Term, -t2: Bk.Term, same: Sw.Same<ds, rs, es, T, t, t2>) -> RW.Ended<ds, t, T>:
   match book same:
-    case Sw.Swapped{+typed, +live, +short, _, _, _, _} Sw.Same{_, _, pt, _, +lt, _, _, _}:
-      RW.ended(ds, typed, live, t, T, pt, lt, RE.halts()(ds, live, short, t, lt))
+    case Sw.Swapped{+typed, +live, +short, _, _, _, _} Sw.Same{_, _, pt, _, +lt, _, _, _}: RW.ended(ds, typed, live, t, T, pt, lt, RE.halts()(ds, live, short, t, lt))
 
 # One result
 # ----------
 
 def book_typed(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, book: Sw.Swapped<ds, rs, es>) -> Cl.Defs.Typed(ds, ds):
   match book:
-    case Sw.Swapped{typed, _, _, _, _, _, _}:
-      typed
+    case Sw.Swapped{typed, _, _, _, _, _, _}: typed
 
 def book_live(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, book: Sw.Swapped<ds, rs, es>) -> {Cl.Book.is_live(ds) == True{} : Bool}:
   match book:
-    case Sw.Swapped{_, live, _, _, _, _, _}:
-      live
+    case Sw.Swapped{_, live, _, _, _, _, _}: live
 
 def same_ran(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, +book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, +t: Bk.Term, -t2: Bk.Term, same: Sw.Same<ds, rs, es, T, t, t2>, -u: Bk.Term, +n: Nat, h: {Ev.Eval.steps(n, ds, t) == Some{u} : Maybe<Bk.Term>}) -> RW.Ran<ds, t, u, T>:
   match same:
-    case Sw.Same{_, _, pt, _, lt, _, _, _}:
-      RW.ran(n, ds, book_typed(ds, rs, es, book), book_live(ds, rs, es, book), t, u, T, pt, lt, h)
+    case Sw.Same{_, _, pt, _, lt, _, _, _}: RW.ran(n, ds, book_typed(ds, rs, es, book), book_live(ds, rs, es, book), t, u, T, pt, lt, h)
 
 # from the slow book to the fast one
 def to(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, +book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, +t: Bk.Term, +t2: Bk.Term, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, r: RW.Ran<ds, t, u, T>, x: Both<ds, rs, es, T, t, t2>) -> Rw.Runs(es, t2, u):
@@ -251,18 +203,15 @@ def back.at(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>
 
 def back.met(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, -t: Bk.Term, +t2: Bk.Term, same: Sw.Same<ds, rs, es, T, t, t2>, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, +n: Nat, h: {Ev.Eval.steps(n, es, t2) == Some{u} : Maybe<Bk.Term>}) -> Met<ds, rs, es, T, t, u>:
   match book:
-    case Sw.Swapped{+typed, +live, +short, +hold, +defs, +live2, _}:
-      met(ds, typed, live, short, rs, hold, es, defs, SR.rules_closed(ds, rs, hold), live2, T, t, t2, u, same, n, h, (s => w => p => g => c => plain_vals(es, u, plain)))
+    case Sw.Swapped{+typed, +live, +short, +hold, +defs, +live2, _}: met(ds, typed, live, short, rs, hold, es, defs, SR.rules_closed(ds, rs, hold), live2, T, t, t2, u, same, n, h, (s => w => p => g => c => plain_vals(es, u, plain)))
 
 def back(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, +book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, +t: Bk.Term, +t2: Bk.Term, +same: Sw.Same<ds, rs, es, T, t, t2>, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, r: Rw.Runs(es, t2, u)) -> Rw.Runs(ds, t, u):
   match r:
-    case (+n, h):
-      back.at(ds, rs, es, book, T, t, u, plain, back.met(ds, rs, es, book, T, t, t2, same, u, plain, n, h), ended(ds, rs, es, book, T, t, t2, same))
+    case (+n, h): back.at(ds, rs, es, book, T, t, u, plain, back.met(ds, rs, es, book, T, t, t2, same, u, plain, n, h), ended(ds, rs, es, book, T, t, t2, same))
 
 def forth(+ds: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, +book: Sw.Swapped<ds, rs, es>, +T: Bk.Term, +t: Bk.Term, +t2: Bk.Term, +same: Sw.Same<ds, rs, es, T, t, t2>, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, r: Rw.Runs(ds, t, u)) -> Rw.Runs(es, t2, u):
   match r:
-    case (+n, h):
-      to(ds, rs, es, book, T, t, t2, u, plain, same_ran(ds, rs, es, book, T, t, t2, same, u, n, h), both(ds, rs, es, book, T, t, t2, same))
+    case (+n, h): to(ds, rs, es, book, T, t, t2, u, plain, same_ran(ds, rs, es, book, T, t, t2, same, u, n, h), both(ds, rs, es, book, T, t, t2, same))
 
 # Claim.same_run
 def same_run() -> Sw.Claim.same_run():
@@ -274,14 +223,11 @@ def same_run() -> Sw.Claim.same_run():
 
 def end.at(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, -T: Bk.Term, +t: Bk.Term, -t2: Bk.Term, +lt: {Cl.Term.is_live(ds, t) == True{} : Bool}, x: Both<ds, rs, es, T, t, t2>, y: RW.Ended<ds, t, T>) -> Sigma<Bk.Term, u => Sigma<Bk.Term, u2 => Sigma<Sw.Ends<ds, t, u>, _ => Sigma<Sw.Ends<es, t2, u2>, _ => Sw.Same<ds, rs, es, T, u, u2>>>>>:
   match x y:
-    case Both{+n2, +u2, e2, Met{+z, c, p, g, _, sw, _, g2, v2}} RW.Ended{+n, +w, +e, cw, pw, vw}:
-      (w, (u2, (Sw.Ends{n, e, vw}, (Sw.Ends{n2, e2, v2},
-        Sw.Same{z, RC.conv(ds, w, t, z, TD.ConvD.sym(ds, t, w, cw), c), pw, p, RL.good.live(ds, w, good(n, ds, live, t, RL.live.good(ds, t, lt), w, e)), RL.good.live(ds, z, g), RL.good.live(es, u2, g2), sw}))))
+    case Both{+n2, +u2, e2, Met{+z, c, p, g, _, sw, _, g2, v2}} RW.Ended{+n, +w, +e, cw, pw, vw}: (w, (u2, (Sw.Ends{n, e, vw}, (Sw.Ends{n2, e2, v2}, Sw.Same{z, RC.conv(ds, w, t, z, TD.ConvD.sym(ds, t, w, cw), c), pw, p, RL.good.live(ds, w, good(n, ds, live, t, RL.live.good(ds, t, lt), w, e)), RL.good.live(ds, z, g), RL.good.live(es, u2, g2), sw}))))
 
 def slow_live(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -T: Bk.Term, -t: Bk.Term, -t2: Bk.Term, x: Sw.Same<ds, rs, es, T, t, t2>) -> {Cl.Term.is_live(ds, t) == True{} : Bool}:
   match x:
-    case Sw.Same{_, _, _, _, lt, _, _, _}:
-      lt
+    case Sw.Same{_, _, _, _, lt, _, _, _}: lt
 
 # Claim.same_end
 def same_end() -> Sw.Claim.same_end():

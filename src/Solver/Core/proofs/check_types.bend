@@ -36,8 +36,7 @@ type Row2<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is D
 
 def row2.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View2<St.Ctx.N(c), w, t, k, T>) -> Row2<c, w, m, t, k, T>:
   match v:
-    case Mg.View2{+n, +a, +b, +d, +X, +Y, r, px, py, ko, eq}:
-      Row2{n, a, b, d, X, Y, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, ko, eq}
+    case Mg.View2{+n, +a, +b, +d, +X, +Y, r, px, py, ko, eq}: Row2{n, a, b, d, X, Y, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, ko, eq}
 
 def row2(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 3n : Nat}) -> Row2<c, w, m, t, k, T>:
   row2.of(c, w, m, ok, t, T, k, (%f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); Mg.Is.view(St.Ctx.N(c), w, t, T, p, k, ek)))
@@ -50,8 +49,7 @@ type Row1<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is D
 
 def row1.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View1<St.Ctx.N(c), w, t, k, T>) -> Row1<c, w, m, t, k, T>:
   match v:
-    case Mg.View1{+n, +a, +b, +d, +X, r, px, eq}:
-      Row1{n, a, b, d, X, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, eq}
+    case Mg.View1{+n, +a, +b, +d, +X, r, px, eq}: Row1{n, a, b, d, X, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, eq}
 
 def row1(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 1n : Nat}) -> Row1<c, w, m, t, k, T>:
   row1.of(c, w, m, ok, t, T, k, (%f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); Mg.Is.view(St.Ctx.N(c), w, t, T, p, k, ek)))
@@ -64,8 +62,7 @@ type Row1b<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is 
 
 def row1b.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View1b<St.Ctx.N(c), w, t, k, T>) -> Row1b<c, w, m, t, k, T>:
   match v:
-    case Mg.View1b{+n, +a, +b, +d, +X, r, px, ko, eq}:
-      Row1b{n, a, b, d, X, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, ko, eq}
+    case Mg.View1b{+n, +a, +b, +d, +X, r, px, ko, eq}: Row1b{n, a, b, d, X, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, ko, eq}
 
 def row1b(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 2n : Nat}) -> Row1b<c, w, m, t, k, T>:
   row1b.of(c, w, m, ok, t, T, k, (%f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); Mg.Is.view(St.Ctx.N(c), w, t, T, p, k, ek)))
@@ -78,8 +75,7 @@ type Row2b<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is 
 
 def row2b.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View2b<St.Ctx.N(c), w, t, k, T>) -> Row2b<c, w, m, t, k, T>:
   match v:
-    case Mg.View2b{+n, +a, +b, +d, +X, +Y, r, px, py, ko, eq}:
-      Row2b{n, a, b, d, X, Y, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, ko, eq}
+    case Mg.View2b{+n, +a, +b, +d, +X, +Y, r, px, py, ko, eq}: Row2b{n, a, b, d, X, Y, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, ko, eq}
 
 def row2b(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 4n : Nat}) -> Row2b<c, w, m, t, k, T>:
   row2b.of(c, w, m, ok, t, T, k, (%f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); Mg.Is.view(St.Ctx.N(c), w, t, T, p, k, ek)))
@@ -92,8 +88,7 @@ type Row3<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is D
 
 def row3.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View3<St.Ctx.N(c), w, t, k, T>) -> Row3<c, w, m, t, k, T>:
   match v:
-    case Mg.View3{+n, +a, +b, +d, +X, +Y, +Z, r, px, py, pz, eq}:
-      Row3{n, a, b, d, X, Y, Z, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, pz, eq}
+    case Mg.View3{+n, +a, +b, +d, +X, +Y, +Z, r, px, py, pz, eq}: Row3{n, a, b, d, X, Y, Z, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, pz, eq}
 
 def row3(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 5n : Nat}) -> Row3<c, w, m, t, k, T>:
   row3.of(c, w, m, ok, t, T, k, (%f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); Mg.Is.view(St.Ctx.N(c), w, t, T, p, k, ek)))
@@ -126,23 +121,16 @@ def weak_next(s: S.St, -t: U32) -> {E.Weak.of(s, t) == Ch.Weak.next((s, t)) : S.
 
 def got_weak(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), ba: Sl.Base<c>, -R: Bk.Term, -r: S.St & U32, p: St.Ran<c, w, m, r, X => Sl.Tight(X), X => {X == R : Bk.Term}>) -> GotIs<c, w, m, Ch.Got.of(Ch.Weak.next(r)), R>:
   match p:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, la, pt, ol, tt, so}:
-      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : GotIs<c, w, m, Ch.Got.of(Ch.Weak.next(_)), R>
-      %weak_next(St.st(m2), t) : GotIs<c, w, m, Ch.Got.of(_), R>
-      got_weak.b(c, w, m, w2, m2, la, R, T, so, E.Weak.of(St.st(m2), t), El.weak(c, w2, m2, ok, hc, ba, t, T, pt, tt))
+    case St.Ran{w2, +m2, +t, +T, e, +ok, la, pt, ol, tt, so}: %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : GotIs<c, w, m, Ch.Got.of(Ch.Weak.next(_)), R>; %weak_next(St.st(m2), t) : GotIs<c, w, m, Ch.Got.of(_), R>; got_weak.b(c, w, m, w2, m2, la, R, T, so, E.Weak.of(St.st(m2), t), El.weak(c, w2, m2, ok, hc, ba, t, T, pt, tt))
 
 def inst_valued(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> St.Ran<c, w, m, E.Inst.of(St.st(m), t, e), X => Sl.Tight(X), X => {X == R : Bk.Term}>:
   match p:
-    case B.Valued{+T, +es, pt, pe, cv, eT}:
-      %Equal.sym(Bk.Term, R, Ev.Term.subst(T, es, 0n), eT) : St.Ran<c, w, m, E.Inst.of(St.st(m), t, e), X => Sl.Tight(X), X => {X == _ : Bk.Term}>
-      Su.inst(c, w, m, ok, hc, t, e, T, es, pt, pe, cv)
+    case B.Valued{+T, +es, pt, pe, cv, eT}: %Equal.sym(Bk.Term, R, Ev.Term.subst(T, es, 0n), eT) : St.Ran<c, w, m, E.Inst.of(St.st(m), t, e), X => Sl.Tight(X), X => {X == _ : Bk.Term}>; Su.inst(c, w, m, ok, hc, t, e, T, es, pt, pe, cv)
 
 def got_go(way: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.go(way, St.st(m), t, e), R>:
   match way:
-    case 0n:
-      GotIs{w, m, t, e, R, {==}, ok, Sl.later_refl(w, m), p, St.May.yes{MF.Run.refl{{==}}}}
-    case 1n+_:
-      got_weak(c, w, m, hc, ba, R, E.Inst.of(St.st(m), t, e), inst_valued(c, w, m, ok, hc, t, e, R, p))
+    case 0n: GotIs{w, m, t, e, R, {==}, ok, Sl.later_refl(w, m), p, St.May.yes{MF.Run.refl{{==}}}}
+    case 1n+_: got_weak(c, w, m, hc, ba, R, E.Inst.of(St.st(m), t, e), inst_valued(c, w, m, ok, hc, t, e, R, p))
 
 def got_type(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.type(St.st(m), t, e), R>:
   got_go(Bool.pick(Nat, Ch.Kind.is_type(S.Ref.kind(t)), 0n, 1n), c, w, m, ok, hc, ba, t, e, R, p)
@@ -152,20 +140,14 @@ def got_type(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Che
 
 def quan_is.at(b0: Bool, b1: Bool) -> B.IsQuan(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})):
   match b0 b1:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
+    case True{} True{}: {==}
+    case True{} False{}: {==}
+    case False{} True{}: {==}
+    case False{} False{}: {==}
 
 def quan_is.go(+q: U32, s: SB.Shape2<q>) -> B.IsQuan(q):
   match s:
-    case SB.Shape2{+b0, +b1, +e}:
-      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.IsQuan(_)
-      quan_is.at(b0, b1)
+    case SB.Shape2{+b0, +b1, +e}: %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.IsQuan(_); quan_is.at(b0, b1)
 
 # the quantity of a row
 def quan_is(+n: U32) -> B.IsQuan(S.Quan.of(n)):
@@ -183,11 +165,8 @@ def bind_b(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: {Nat.is_le(Mg.Most(Mg.Term.loos
 
 def run_trans(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: MF.Run<ds, a, b>, s: MF.Run<ds, b, d>) -> MF.Run<ds, a, d>:
   match r:
-    case MF.Run.refl{e}:
-      %Equal.sym(Bk.Term, a, b, e) : MF.Run<ds, _, d>
-      s
-    case MF.Run.step{+m, p, rest}:
-      MF.Run.step{m, p, run_trans(ds, m, b, d, rest, s)}
+    case MF.Run.refl{e}: %Equal.sym(Bk.Term, a, b, e) : MF.Run<ds, _, d>; s
+    case MF.Run.step{+m, p, rest}: MF.Run.step{m, p, run_trans(ds, m, b, d, rest, s)}
 
 def run_next(-ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: St.May<m, MF.Run<ds, a, b>>, s: St.May<m2, MF.Run<ds, b, d>>) -> St.May<m2, MF.Run<ds, a, d>>:
   B.may_two(m2, MF.Run<ds, a, b>, MF.Run<ds, b, d>, MF.Run<ds, a, d>, r => s => run_trans(ds, a, b, d, r, s), Sl.may_later(w, m, w2, m2, MF.Run<ds, a, b>, la, r), s)
@@ -218,35 +197,28 @@ def fun_if(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, eb: {S.Ref.is(t, 17) == b : Bool}, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>
 ) -> FunGot<c, w, m, Ch.Fun.if(b, St.st(m), t, e), R>:
   match b p:
-    case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
-      fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, kind_is(t, 17, eb), {==}))
-    case False{} _:
-      FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
+    case True{} B.Valued{+T, +es, pt, pe, cv, eT}: fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, kind_is(t, 17, eb), {==}))
+    case False{} _: FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
 
 def fun_next(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -r: Ch.Fun, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, MF.Run<St.Ctx.ds(c), R, R1>>,
   p: FunGot<c, w1, m1, r, R1>
 ) -> FunGot<c, w, m, r, R>:
   match p:
-    case FunGot.no{w2, +m2, d, e, k, D, er, ok, l2, pd}:
-      FunGot.no{w2, m2, d, e, k, D, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pd}
+    case FunGot.no{w2, +m2, d, e, k, D, er, ok, l2, pd}: FunGot.no{w2, m2, d, e, k, D, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pd}
     case FunGot.yes{w2, +m2, +q0, +d, +e, +k, +D, +K0, er, ok, +l2, hq, pd, pk, so}:
       FunGot.yes{w2, m2, q0, d, e, k, D, K0, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), hq, pd, pk,
         run_next(St.Ctx.ds(c), w1, m1, w2, m2, l2, R, R1, Bk.Term.All{Mg.Quan.of(q0), D, K0}, q, so)}
 
 def fun_got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Got, -R: Bk.Term, p: GotIs<c, w, m, r, R>) -> FunGot<c, w, m, Ch.Fun.got(r), R>:
   match p:
-    case GotIs{w2, +m2, +t, +e, +R2, er, +ok, la, pv, so}:
-      %Equal.sym(Ch.Got, r, Ch.Got{St.st(m2), t, e}, er) : FunGot<c, w, m, Ch.Fun.got(_), R>
-      fun_next(c, w, m, w2, m2, la, Ch.Fun.if(S.Ref.is(t, 17), St.st(m2), t, e), R, R2, so, fun_if(S.Ref.is(t, 17), c, w2, m2, ok, t, {==}, e, R2, pv))
+    case GotIs{w2, +m2, +t, +e, +R2, er, +ok, la, pv, so}: %Equal.sym(Ch.Got, r, Ch.Got{St.st(m2), t, e}, er) : FunGot<c, w, m, Ch.Fun.got(_), R>; fun_next(c, w, m, w2, m2, la, Ch.Fun.if(S.Ref.is(t, 17), St.st(m2), t, e), R, R2, so, fun_if(S.Ref.is(t, 17), c, w2, m2, ok, t, {==}, e, R2, pv))
 
 # the type y as a ∀
 def fun_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, y: Ch.Ex, +Y: Bk.Term, p: B.ExIs(c, w, y, Y)) -> FunGot<c, w, m, Ch.Fun.of(St.st(m), y), Y>:
   match y p:
-    case Ch.Ex.ty{+t, +e} p:
-      fun_got(c, w, m, Ch.Got.type(St.st(m), t, e), Y, got_type(c, w, m, ok, hc, ba, t, e, Y, p))
-    case Ch.Ex.fun{+q, +d, +e, +k} B.FunIs{+D, +K0, hq, pd, pk, eY}:
-      FunGot.yes{w, m, q, d, e, k, D, K0, {==}, ok, Sl.later_refl(w, m), hq, pd, pk, St.May.yes{MF.Run.refl{eY}}}
+    case Ch.Ex.ty{+t, +e} p: fun_got(c, w, m, Ch.Got.type(St.st(m), t, e), Y, got_type(c, w, m, ok, hc, ba, t, e, Y, p))
+    case Ch.Ex.fun{+q, +d, +e, +k} B.FunIs{+D, +K0, hq, pd, pk, eY}: FunGot.yes{w, m, q, d, e, k, D, K0, {==}, ok, Sl.later_refl(w, m), hq, pd, pk, St.May.yes{MF.Run.refl{eY}}}
 
 # r is a Σ to which R runs, or it has the quantity 4
 type SigGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Sig, -R: Bk.Term> is Data:
@@ -274,24 +246,19 @@ def sig_if(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, eb: {S.Ref.is(t, 18) == b : Bool}, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>
 ) -> SigGot<c, w, m, Ch.Sig.if(b, St.st(m), t, e), R>:
   match b p:
-    case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
-      sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 18n, kind_is(t, 18, eb), {==}))
-    case False{} _:
-      SigGot.no{w, m, False{}, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
+    case True{} B.Valued{+T, +es, pt, pe, cv, eT}: sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 18n, kind_is(t, 18, eb), {==}))
+    case False{} _: SigGot.no{w, m, False{}, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 
 def sig_next(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -r: Ch.Sig, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, MF.Run<St.Ctx.ds(c), R, R1>>,
   p: SigGot<c, w1, m1, r, R1>
 ) -> SigGot<c, w, m, r, R>:
   match p:
-    case SigGot.no{w2, +m2, nm, d, k, e, er, ok, l2}:
-      SigGot.no{w2, m2, nm, d, k, e, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2)}
+    case SigGot.no{w2, +m2, nm, d, k, e, er, ok, l2}: SigGot.no{w2, m2, nm, d, k, e, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2)}
     case SigGot.yes{w2, +m2, +q0, +nm, +d, +k, +e, +D, +K0, er, ok, +l2, hq, pd, pk, so}:
       SigGot.yes{w2, m2, q0, nm, d, k, e, D, K0, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), hq, pd, pk,
         run_next(St.Ctx.ds(c), w1, m1, w2, m2, l2, R, R1, Bk.Term.Sig{Mg.Quan.of(q0), D, K0}, q, so)}
 
 def sig_got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Got, -R: Bk.Term, p: GotIs<c, w, m, r, R>) -> SigGot<c, w, m, Ch.Sig.of(r), R>:
   match p:
-    case GotIs{w2, +m2, +t, +e, +R2, er, +ok, la, pv, so}:
-      %Equal.sym(Ch.Got, r, Ch.Got{St.st(m2), t, e}, er) : SigGot<c, w, m, Ch.Sig.of(_), R>
-      sig_next(c, w, m, w2, m2, la, Ch.Sig.if(S.Ref.is(t, 18), St.st(m2), t, e), R, R2, so, sig_if(S.Ref.is(t, 18), c, w2, m2, ok, t, {==}, e, R2, pv))
+    case GotIs{w2, +m2, +t, +e, +R2, er, +ok, la, pv, so}: %Equal.sym(Ch.Got, r, Ch.Got{St.st(m2), t, e}, er) : SigGot<c, w, m, Ch.Sig.of(_), R>; sig_next(c, w, m, w2, m2, la, Ch.Sig.if(S.Ref.is(t, 18), St.st(m2), t, e), R, R2, so, sig_if(S.Ref.is(t, 18), c, w2, m2, ok, t, {==}, e, R2, pv))
