@@ -99,7 +99,9 @@ def sn_step(+_: Unit, +k: Name(), +l: Names()) -> Names():
 def sn_eq(t: Bk.Term, +l: Names()) -> {Sn(t, l) == Tr.rfold(~Unit, ~Names(), ~sn_step, Unit{}, Tr.rtree(t), l) : Names()}:
   Tr.fold_eq(~Unit, ~Names(), ~sn_step, ~(_ => t0 => l0 => Sn(t0, l0)), Unit{}, {==}, t, l)
 
-def seen_step(+k: Name(), +l: Names()) -> {Y.Seen.put(Y.Seen{l, V.Marks.of(l)}, k) == Y.Seen{sn_step(Unit{}, k, l), V.Marks.of(sn_step(Unit{}, k, l))} : Y.Seen}:
+def seen_step(+_: Unit, +_: Unit, +_: Unit, +_: Unit, +k: Name(), +s: Y.Seen, +l: Names(), h: {s == Y.Seen{l, V.Marks.of(l)} : Y.Seen}) ->
+  {Y.Seen.put(s, k) == Y.Seen{sn_step(Unit{}, k, l), V.Marks.of(sn_step(Unit{}, k, l))} : Y.Seen}:
+  %Equal.sym(Y.Seen, s, Y.Seen{l, V.Marks.of(l)}, h) : {Y.Seen.put(_, k) == Y.Seen{sn_step(Unit{}, k, l), V.Marks.of(sn_step(Unit{}, k, l))} : Y.Seen}
   %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(l)), Th.Names.has(l, k), Ck.marks(l, k)) : {Y.Seen.if(_, k, Y.Seen{l, V.Marks.of(l)}) == Y.Seen{Add(Th.Names.has(l, k), k, l), V.Marks.of(Add(Th.Names.has(l, k), k, l))} : Y.Seen}
   add_is(Th.Names.has(l, k), k, l)
 
@@ -108,8 +110,7 @@ def seen_is(t: Bk.Term, +l: Names()) -> {Y.Term.seen(t, Y.Seen{l, V.Marks.of(l)}
     (%Equal.sym(Y.Seen, Y.Term.seen(u, Y.Seen{l, V.Marks.of(l)}), Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{l, V.Marks.of(l)}), Tr.seen_eq(u, Y.Seen{l, V.Marks.of(l)})) : {_ == Y.Seen{Sn(u, l), V.Marks.of(Sn(u, l))} : Y.Seen}
       %Equal.sym(Names(), Sn(u, l), Tr.rfold(~Unit, ~Names(), ~sn_step, Unit{}, Tr.rtree(u), l), sn_eq(u, l)) : {Tr.rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, Tr.rtree(u), Y.Seen{l, V.Marks.of(l)}) == Y.Seen{_, V.Marks.of(_)} : Y.Seen}
       Tr.rfold_sim(~Unit, ~Unit, ~Unit, ~Y.Seen, ~Names(), ~(_ => _ => _ => Unit), ~(_ => k => s => Y.Seen.put(s, k)), ~sn_step, ~(_ => _ => _ => s => l0 => {s == Y.Seen{l0, V.Marks.of(l0)} : Y.Seen}),
-        ~(_ => _ => _ => _ => k => s => l0 => e => (%Equal.sym(Y.Seen, s, Y.Seen{l0, V.Marks.of(l0)}, e) : {Y.Seen.put(_, k) == Y.Seen{sn_step(Unit{}, k, l0), V.Marks.of(sn_step(Unit{}, k, l0))} : Y.Seen}; seen_step(k, l0))),
-        Unit{}, Unit{}, Unit{}, Unit{}, Tr.rtree(u), Y.Seen{l, V.Marks.of(l)}, l, {==})))
+        ~seen_step, Unit{}, Unit{}, Unit{}, Unit{}, Tr.rtree(u), Y.Seen{l, V.Marks.of(l)}, l, {==})))
 
 def add_tail(b: Bool, +k: Name(), +l: Names(), +js: Names(), h: O.In(Add(b, k, l), js)) -> O.In(l, js):
   match b:
