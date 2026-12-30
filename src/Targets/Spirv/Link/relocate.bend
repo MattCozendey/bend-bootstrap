@@ -6,6 +6,7 @@
 # of a call. The machine still sees direct addresses.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../../Shared/bittree.bend as Bt
 import ../../../Shared/ctrl.bend as Ct
 import ../../../Compiler/Build/impl.bend as Bd
@@ -258,6 +259,30 @@ def Relocation.news(bs: List<&2, Cd.Body>, d: Relocation) -> Relocation:
     case Con{+b, rest}:
       Relocation.news(rest, Relocation.new(b, Body.pieces(b), d))
 
+# A changed interface can make selection run again on a side whose
+# symbolic code stays the same. Keep that side and its incoming edges.
+def Word32.is_eq(x: Cd.Word32, y: Cd.Word32) -> Bool:
+  match x y:
+    case Cd.Word32.k{a} Cd.Word32.k{b}:
+      U32.is_eq(a, b)
+    case Cd.Word32.label{i} Cd.Word32.label{j}:
+      Sd.Name.is_eq(i, j)
+    case Cd.Word32.high{i, a} Cd.Word32.high{j, b}:
+      U32.is_eq(a, b) && Sd.Name.is_eq(i, j)
+    case Cd.Word32.fn{f} Cd.Word32.fn{g}:
+      Nt.Fn.is_eq(f, g)
+    case _ _:
+      False{}
+
+def Words.same(xs: List<&2, Cd.Word32>, ys: List<&2, Cd.Word32>, same: Bool) -> Bool:
+  match xs ys same:
+    case Nil{} Nil{} True{}:
+      True{}
+    case Con{x, as} Con{y, bs} True{}:
+      Words.same(as, bs, Word32.is_eq(x, y))
+    case _ _ _:
+      False{}
+
 def Relocation.replace(old: List<&2, Cd.Body>, new: List<&2, Cd.Body>, d: Relocation) -> Relocation:
   match old new d:
     case _ _ Relocation.duplicate{}:
@@ -272,7 +297,8 @@ def Relocation.replace(old: List<&2, Cd.Body>, new: List<&2, Cd.Body>, d: Reloca
       +b : Cd.Body = Cd.Body{g, k, n, vs}
       +next : Relocation = Relocation{s, js}
       Ct.If(~Relocation, Nt.Fn.is_eq(f, g),
-        u => Relocation.replace(xs, ys, Relocation.put.at(Store.find(s, Lk.Fn.key(f)), b, Body.pieces(b), next)),
+        u => Relocation.replace(xs, ys, Ct.If(~Relocation, Words.same(ws, vs, U32.is_eq(m, n) && Nat.is_eq(a, k)),
+          v => next, v => Relocation.put.at(Store.find(s, Lk.Fn.key(f)), b, Body.pieces(b), next))),
         u => Relocation.news(Con{b, ys}, Relocation.drop(Con{Cd.Body{f, a, m, ws}, xs}, next)))
 
 # Emission
