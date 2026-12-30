@@ -2537,18 +2537,18 @@ def turn.host.copy(+n: Re.Nums, +top: Nat, +two: U32,
                Equal.cong(Cmp, Bool, cm => Cmp.is_le(cm), U32.cmp(Gr.U(len), Gr.U(Q.times2(3n, Nt.Byte.words(len)))), Nat.cmp(len, Q.times2(3n, Nt.Byte.words(len))),
                  Nu.cmp(len, Q.times2(3n, Nt.Byte.words(len)), f32_len, f32_8bw)), len.le.byte_words8(len)))
           +hnot_short : {U32.is_lt(n8, len_u) == False{} : Bool} = Q.le.not(len_u, n8, hle_len_n8)
-          +hhas : {Sv.Spirv.has(b1, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)) == True{} : Bool} =
-            (%Equal.sym(U32, U32.and(U32.add(len_u, 3), 4294967292), Gr.U(Q.times2(2n, Q.halved(2n, Nat.add(len, 3n)))), mask4.eq(len)) :
+          +hhas : {Sv.Spirv.has(b1, Cd.Low8(a), len_u) == True{} : Bool} =
+            (%Equal.sym(U32, len_u, Gr.U(len), N.u32.from(len)) :
               {Sv.Spirv.has(b1, Cd.Low8(a), _) == True{} : Bool};
-             spirv.has.ok(b1, a, len, pg, q, Q.times2(2n, Q.halved(2n, Nat.add(len, 3n))), hsz_b1, hle_pq, hq_lt, hhb, mask4.le.byte_words8(len)))
+             spirv.has.ok(b1, a, len, pg, q, len, hsz_b1, hle_pq, hq_lt, hhb, len.le.byte_words8(len)))
           +b_wr = Sv.Spirv.write(x, St.At(a), b1)
           +m_wr = Mm.Buffers.with(m6, 1, b_wr)
           +eput : {Sv.Spirv.put(m5, Cd.Low8(a), n8, x) == Some{m_wr} : Maybe<&2, Mm.Buffers>} =
             (%Equal.sym(Bool, U32.is_lt(n8, len_u), False{}, hnot_short) :
-              {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{}))) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
+              {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), len_u), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{}))) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
              %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m6, 1), Some{b1}, hat1_6) :
-              {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, _, +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{})) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
-             %Equal.sym(Bool, Sv.Spirv.has(b1, Cd.Low8(a), U32.and(U32.add(len_u, 3), 4294967292)), True{}, hhas) :
+              {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, _, +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, Cd.Low8(a), len_u), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b))}, None{})) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
+             %Equal.sym(Bool, Sv.Spirv.has(b1, Cd.Low8(a), len_u), True{}, hhas) :
               {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(Cd.Low8(a)), b1))}, None{}) == Some{m_wr} : Maybe<&2, Mm.Buffers>};
              Equal.cong(U32, Maybe<&2, Mm.Buffers>, j => Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, j, b1))}, Ln.U32.div4(Cd.Low8(a)), St.At(a), div4.low8(a, hf8)))
           +hfits_len : {Sv.Spirv.input.fits(len) == True{} : Bool} =

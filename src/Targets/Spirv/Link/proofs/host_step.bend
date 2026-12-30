@@ -467,7 +467,7 @@ def serve.input.short(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32,
       Md.Next.if(Sv.Spirv.put(m5, a, n, x), Md.Rest{ts, gs, Bool.pick(Md.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest), qs}),
       Md.Next(m6, Md.Rest{ts, gs, Con{x, rest}, qs}), ec1,
       (%Equal.sym(Bool, U32.is_lt(n, lenx), True{}, hshort) :
-        {Md.Next.if(Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, a, U32.and(U32.add(lenx, 3), 4294967292)), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(a), b))}, None{}))),
+        {Md.Next.if(Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{m6}, Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(m6, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, a, lenx), Some{Mm.Buffers.with(m6, 1, Sv.Spirv.write(x, Ln.U32.div4(a), b))}, None{}))),
           Md.Rest{ts, gs, Bool.pick(Md.Bytes(), _, Con{x, rest}, rest), qs}) == Md.Next(m6, Md.Rest{ts, gs, Con{x, rest}, qs}) : Md.Cfg}; {==}))
   serve.input.short.fin(c, m, m5, m6, ws, k, pc, fp, alt, sp, two, acc, lenx, gs, x, rest, qs, most, hk, l, w4,
     next.at4(Md.Steps(k, c, most), m6, ts, gs, Con{x, rest}, qs, U32.add(pc, 4), fp, alt, sp, two, acc, lenx, ec2, g6, nz, one6, r4c6, r5_6, r4_6, hkept6))
