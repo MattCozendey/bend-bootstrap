@@ -128,8 +128,11 @@ def term.except(+idx: Nat, -R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -
   hit: Term.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
   term.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
 
+def term.Same(-R: Type, -f: Bk.Term -> R, -g: Bk.Term -> R) -> Data:
+  {term.sees(R, term.def_f(R, f)) == term.sees(R, term.def_f(R, g)) : Bk.Term -> R -> Type}
+
 def term.eq(-R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
-  e: {term.sees(R, term.def_f(R, f)) == term.sees(R, term.def_f(R, g)) : Bk.Term -> R -> Type}) -> {f(v) == g(v) : R}:
+  e: term.Same(R, f, g)) -> {f(v) == g(v) : R}:
   term.at.f(19n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
 
 def term.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:

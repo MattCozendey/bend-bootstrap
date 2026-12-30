@@ -133,7 +133,7 @@ def f_go2(-S: Data, -fa: @+s: S -> S, -x1: S, -x2: S, -y: S, e1: {x1 == x2 : S},
 
 def fold_eq(
   ~C: Data, ~S: Data, ~step: @+c: C -> @+k: Ctx.Name() -> @+s: S -> S, ~F: @+c: C -> Bk.Term -> @+s: S -> S,
-  +c: C, +eF: {Vt.term.sees(@+s: S -> S, Vt.term.def_f(@+s: S -> S, F(c))) == Vt.term.sees(@+s: S -> S, fstep(~C, ~S, ~step, ~F, c)) : Bk.Term -> (@+s: S -> S) -> Type},
+  +c: C, +eF: Vt.term.Same(@+s: S -> S, F(c), fstep(~C, ~S, ~step, ~F, c)),
   t: Bk.Term, -s: S) -> {F(c, t, s) == rfold(~C, ~S, ~step, c, rtree(t), s) : S}:
   match t:
     case Bk.Term.Var{+i}:
