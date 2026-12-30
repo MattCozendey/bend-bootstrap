@@ -101,6 +101,9 @@ def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: {Sd.Name.is_eq(a, 
       %name.eq(xs, ys, K.and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h)) : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
       {==}
 
+def same.eq(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: {Sd.Name.same(j, k) == True{} : Bool}) -> {j == k : List<&2, Word(8n)>}:
+  name.eq(j, k, (%name.and(j, True{}, k) : {_ == True{} : Bool}; h))
+
 def name.refl(a: List<&2, Word(8n)>) -> {Sd.Name.is_eq(a, a) == True{} : Bool}:
   match a:
     case Nil{}:

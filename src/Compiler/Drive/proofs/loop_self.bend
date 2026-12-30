@@ -346,4 +346,4 @@ def round.use(l: Dr.Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool
 def loop.use(cx: Dr.Ctx, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -G: Maybe<&2, Dr.Tpl> -> Type, no: G(None{}), yes: @+ks: Dr.Kinds() -> @b: R.True(Dr.Syms.are(ks, ss, t)) -> G(Some{Dr.Loop.tpl(k, ds, ks)})) -> G(Dr.Ctx.loop(cx, k, ds, ss, t)):
   match cx:
     case Dr.Ctx{_, +d, Dr.Infos{_, l}}:
-      round.use(l, Sd.Name.is_eq(Cd.Def.name(d), k), k, ds, ss, t, G, no, yes)
+      round.use(l, Sd.Name.same(Cd.Def.name(d), k), k, ds, ss, t, G, no, yes)

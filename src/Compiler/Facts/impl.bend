@@ -355,7 +355,7 @@ def Term.is_list(t: Bk.Term) -> Bool:
     case Bk.Term.App{_, f, _}:
       Term.is_list(f)
     case Bk.Term.Ref{k}:
-      Sd.Name.is_eq(k, Name.list())
+      Sd.Name.same(k, Name.list())
     case _:
       False{}
 
@@ -916,7 +916,7 @@ def Defs.begin(js: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>) -> Bool:
     case Nil{} _:
       True{}
     case Con{k, rest} Con{Bk.Def{j, _, _, _}, more}:
-      And.then(Sd.Name.is_eq(j, k), u => Defs.begin(rest, more))
+      And.then(Sd.Name.same(j, k), u => Defs.begin(rest, more))
     case Con{_, _} Nil{}:
       False{}
 

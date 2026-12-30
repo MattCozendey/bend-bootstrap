@@ -2,6 +2,7 @@
 # ===========================================
 
 import Base
+import ../../Names/proof.bend as Np
 import ../../../Shared/proofs/numop.bend as Num
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/same.bend as Same
@@ -116,7 +117,7 @@ def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : F
   match a:
     case Fl.Val.lab{+k}:
       Vf.val.at(0n, b, b0 => Dr.Val.is_eq(Fl.Val.lab{k}, b0), b0 => {Fl.Val.lab{k} == b0 : Fl.Val}, h, {==},
-        l => h0 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.lab{z}, k, l, K.name.eq(k, l, h0)))
+        l => h0 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.lab{z}, k, l, Np.same.eq(k, l, h0)))
     case Fl.Val.rfl{}:
       Vf.val.at(1n, b, b0 => Dr.Val.is_eq(Fl.Val.rfl{}, b0), b0 => {Fl.Val.rfl{} == b0 : Fl.Val}, h, {==}, _ => {==})
     case Fl.Val.opq{}:
@@ -137,7 +138,7 @@ def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : F
       Vf.val.at(11n, vs, u => Dr.Val.is_eq(Fl.Val.ctor{k, u}, b), u => {Fl.Val.ctor{k, u} == b : Fl.Val}, h, {==},
         h0 => Vf.val.at(4n, b, b0 => Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, b0), b0 => {Fl.Val.ctor{k, Fl.Val.nil{}} == b0 : Fl.Val}, h0, {==},
           l => us => h1 => Vf.val.at(11n, us, u => Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, Fl.Val.ctor{l, u}), u => {Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, u} : Fl.Val}, h1, {==},
-            h2 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.ctor{z, Fl.Val.nil{}}, k, l, K.name.eq(k, l, h2)))))
+            h2 => Equal.cong(List<&2, Word(8n)>, Fl.Val, z => Fl.Val.ctor{z, Fl.Val.nil{}}, k, l, Np.same.eq(k, l, h2)))))
     case Fl.Val.fun{+f, +vs}:
       Vf.val.at(11n, vs, u => Dr.Val.is_eq(Fl.Val.fun{f, u}, b), u => {Fl.Val.fun{f, u} == b : Fl.Val}, h, {==},
         h0 => Vf.val.at(9n, b, b0 => Dr.Val.is_eq(Fl.Val.fun{f, Fl.Val.nil{}}, b0), b0 => {Fl.Val.fun{f, Fl.Val.nil{}} == b0 : Fl.Val}, h0, {==},
