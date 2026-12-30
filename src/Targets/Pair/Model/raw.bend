@@ -124,12 +124,10 @@ def Raw.add(~X: Data, h: Raw.Host<X>, bs: Maybe<&2, T.Bytes()>) -> Maybe<&2, Raw
     case Raw.Host{ss, m, top, i, qs, vs, out} Some{more}: Some{Raw.Host{ss, m, top, List.append(&2, Word(8n), i, more), qs, vs, out}}
     case _ None{}: None{}
 
-def Raw.started(~X: Data, h: Raw.Host<X>, k: Nat, p: H.Pulse<X>) -> Maybe<&2, Raw.Host<X>>:
-  match p:
-    case H.Pulse.end{_, Oc.Outcome.unsupported{}}: None{}
-    case pulse: Some{Raw.set(~X, h, k, Raw.Slot.busy{pulse})}
+def Raw.started(~X: Data, h: Raw.Host<X>, k: Nat, p: Maybe<&2, H.Pulse<X>>) -> Maybe<&2, Raw.Host<X>>:
+  Maybe.map(&2, H.Pulse<X>, Raw.Host<X>, pulse => Raw.set(~X, h, k, Raw.Slot.busy{pulse}), p)
 
-def Raw.running(~X: Data, h: Raw.Host<X>, k: Nat, s: Maybe<&2, Raw.Slot<X>>, drive: X -> T.Bytes() -> H.Pulse<X>) -> Maybe<&2, Raw.Host<X>>:
+def Raw.running(~X: Data, h: Raw.Host<X>, k: Nat, s: Maybe<&2, Raw.Slot<X>>, drive: X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>) -> Maybe<&2, Raw.Host<X>>:
   match h s:
     case Raw.Host{ss, m, top, i, qs, vs, out} Some{Raw.Slot.idle{x}}: Raw.started(~X, Raw.Host{ss, m, top, Nil{}, qs, vs, out}, k, drive(x)(i))
     case _ _: None{}
@@ -193,8 +191,8 @@ def Raw.replayed(~X: Data, h: Raw.Host<X>, replay: List<&2, T.Bytes()> -> Oc.Out
 
 # one operation. None is unsupported.
 # live: the bytes of each slot that its steps may not write, as the coordinator counts on it. The real host does not check that:
-# a step that writes there ends the run as unsupported here, so that nothing is said of it
-def Raw.one(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> H.Pulse<X>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+# drive gives None for a step that writes there, which ends the run here, so that nothing is said of it
+def Raw.one(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, p: Raw.Plan<X>, live: Nat -> H.Live, +h: Raw.Host<X>, op: Raw) -> Maybe<&2, Raw.Host<X>>:
   match p op:
     case Raw.Plan{roles, _, _, _} Raw.open{+k}: Raw.opened(~X, h, k, Raw.slot(~X, h, k), Tn.Tree.nat.get(~X, roles, k))
@@ -252,7 +250,7 @@ def Raw.ops(ns: List<&2, Nat>) -> Maybe<&2, List<&2, Raw>>:
     case Con{12n, Con{k, Con{m, Con{t, r}}}}: Raw.then(Raw.until{k, m, t}, Raw.ops(r))
     case _: None{}
 
-def Raw.all(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> H.Pulse<X>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+def Raw.all(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~live: C -> Nat -> H.Live, +c: C, +p: Raw.Plan<X>,
   ops: List<&2, Raw>, h: Maybe<&2, Raw.Host<X>>) -> Maybe<&2, Raw.Host<X>>:
   match ops h:
@@ -284,7 +282,7 @@ def Raw.turn(~X: Data, h: Maybe<&2, Raw.Host<X>>, more: Raw.Host<X> -> T.Bytes()
     case None{}: Oc.Outcome.unsupported{}
 
 # next: the machine of the coordinator. fuel: at least the number of its requests
-def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> H.Pulse<X>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~live: C -> Nat -> H.Live, ~next: C -> T.Bytes() -> H.Pulse<C>,
   fuel: Nat, +p: Raw.Plan<X>, h: Raw.Host<X>, turn: H.Pulse<C>) -> Oc.Outcome:
   match fuel turn:
@@ -297,7 +295,7 @@ def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> H.Pulse<X>, ~read: X 
         g => answers => Raw.loop(~X, ~drive, ~read, ~replay, ~C, ~live, ~next, left, p, g, next(c)(answers)))
 
 # the coordinator starts with the size of the input
-def Raw.session(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> H.Pulse<X>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+def Raw.session(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~live: C -> Nat -> H.Live, ~next: C -> T.Bytes() -> H.Pulse<C>,
   fuel: Nat, c: C, p: Raw.Plan<X>, seen: List<&2, Raw.Seen>) -> Oc.Outcome:
   match p:
