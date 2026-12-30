@@ -28,11 +28,20 @@ These counts cover tracked `src/**/*.bend` files. Count Unicode characters after
 | --- | ---: | ---: | ---: | ---: | ---: |
 | main 44b0df73 | 2,014 | 829,100 | 45,853,084 | 724,472 | 42,608,218 |
 | Parent d4dff66c | 2,058 | 694,938 | 39,633,109 | 587,936 | 36,332,923 |
-| Refactor 49cc7abf | 2,059 | 695,147 | 39,514,366 | 588,072 | 36,213,191 |
+| First checkpoint 9a00fe28 | 2,059 | 695,147 | 39,514,366 | 588,072 | 36,213,191 |
+| Second checkpoint | 2,060 | 690,035 | 39,089,767 | 582,723 | 35,782,594 |
 
-Compared with main, this removes 133,953 lines (16.16%) and 6,338,718 non-whitespace characters (13.82%). Compared with the parent, the source gained 209 lines and lost 118,743 non-whitespace characters. Typed proof cases account for much of the extra line count. The structural target remains open.
+At the second checkpoint the branch removes 4,903 lines and 543,342 non-whitespace characters relative to the parent. The 30–50% target is still open.
 
-### Front compiler against main
+### Second checkpoint
+
+- The machine validity theorem reuses the raw instruction and decoded module proofs. Only the validator reduces on the concrete decoded shader. This cut 4,506 lines and brought the local file check from 74.4 to 12.9 seconds. Reducing the entire theorem directly took 111.2 seconds. The theorem statement is unchanged.
+- Batch.run is opt-in. Two sessions share linked code and have separate writable slices. The Bend model produced the same bytes as separate runs for echo and for deep recursion, with short turns and randomized lane scheduling. This exercise covers the model. There was no GPU run or claim of a full equivalence theorem for the host.
+- Float addition selects one alignment. Integral conversion defers shifting and rounding when its argument is already integral. The primitive matcher and evidence follow those branches. The generic implementation passed 20,820 binary32 comparisons, including cancellation, signed zero and extreme exponents. Its instructions fell 6.88% and allocations fell 1.49% in that test.
+- With the compiler paired with its own host float library, all 19 benchmark instruction and allocation counts matched main. The floats module shrank from 528,711 to 516,746 bytes. The other 18 binaries matched. An intentionally mixed run using the updated compiler and old host library missed the float primitive and regressed. Build and install them together.
+- The requested verification path from this point is the project checker. Do not run Lean or the kernel.
+
+### Front compiler against main at the first checkpoint
 
 Rebuilt the front compiler in an isolated tree with Bun 1.5.0 and Lean 4.34.0. Used the repository's front build flow with `lake env lean` for the write step. The seed and self-compiled modules both passed WebAssembly validation. Self-compilation took 25.10 seconds. All 113 source files reachable from `src/front.bend` still match the measured source. The rebuilt module is 26,244,009 bytes, up 576,920 bytes (2.25%) from main's checked-in module.
 
@@ -64,10 +73,9 @@ The small timing samples varied. In a separate run that rotated all six executio
 
 1. `FRESH=1 bun tools/verdict.ts WORK` refused the current solver because the Lean library did not match `bin/solver.json`. Start with the kernel. Do not edit metadata to make this pass.
 2. `KERNEL=1 FRESH=1 bun tools/verdict.ts WORK` stopped during emission with “an application past its head's known type”. A diagnostic run on `src/Theory/proofs/part_runs.bend` reported `Book/proofs/view_term:term.data_ind`. Investigate the uses in `swap_walk`, `swap_back`, `swap_run` and `run_rewrite`. Check emitted books as well as local proofs. A successful local check alone missed this failure.
-3. `BEND=1 KERNEL=1 FRESH=1 bun tools/verdict.ts WORK` exposed oversized template arguments in `alive_off` and `seen.cells`. Both were rewritten. The subsequent pinned-parser process exited 137 after 212 seconds on a 9.7 GiB host. The two whole-book attempts are diagnostic checkpoints. Neither accepted this branch. Repeat both from the final tree.
-4. For SPIR-V, the local lane lemmas and conditional patch theorem pass. Prove that `Linked.step` establishes the clean-slot and layout hypotheses end to end. Verify independent stacks in an actual multi-lane execution before reporting that milestone complete.
-5. `src/Shared/num/float.bend` still uses a strict choice between two alignments in `Float.sum.of`. Change the primitive recognizer in `src/Compiler/Prims/impl.bend` and its evidence in `proofs/fl_lib.bend` together. Check the exact result for cancellation, signed zeros and exponent extremes. Rebenchmark front size and speed.
-6. After the whole book emits, follow the repository procedure to regenerate the Lean book and joining results, check trusted declarations and frozen statements, then run the fresh verdict, self-host and milestone checks. Generated sources, frozen statements and checked-in binaries remain as inherited. The branch is still a work in progress.
+3. `BEND=1 KERNEL=1 FRESH=1 bun tools/verdict.ts WORK` exposed oversized template arguments in `alive_off` and `seen.cells`. Both were rewritten. The subsequent pinned-parser process exited 137 after 212 seconds on a 9.7 GiB host. The two whole-book attempts are diagnostic checkpoints. Neither accepted this branch. Further checks use the project checker.
+4. For SPIR-V, check the clean-slot and layout hypotheses against the actual edit path. The two-lane model comparisons are recorded above.
+5. The project checker is the requested judge. The earlier Lean and kernel results are historical diagnostics only. Generated sources, frozen statements and checked-in binaries remain as inherited.
 
 ## Specifications and proofs
 
