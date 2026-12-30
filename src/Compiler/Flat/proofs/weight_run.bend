@@ -6,6 +6,7 @@
 # less than the 150 bytes that the claim for the list keeps (call.block).
 
 import Base
+import ../../Code/proofs/view.bend as Vc
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -83,21 +84,10 @@ def at.le(env: Env(), i: Nat, +r: Nat, h: Cheap(env, r)) -> {Nat.is_le(By.Price(
       at.le(rest, p, r, b)
 
 def price.le(a: Cd.Atom, +env: Env(), +r: Nat, h: Cheap(env, r)) -> {Nat.is_le(By.Atom.price(a, env, r), 8n) == True{} : Bool}:
-  match a:
-    case Cd.Atom.loc{i}:
-      at.le(env, i, r, h)
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.glo{_}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
+  Vc.atom.except(0n, Bool, a,
+    a => Nat.is_le(By.Atom.price(a, env, r), 8n),
+    a => True{}, {==},
+    +i => at.le(env, i, r, h))
 
 def Many(as: Atoms()) -> Nat:
   List.length(&2, Cd.Atom, as)

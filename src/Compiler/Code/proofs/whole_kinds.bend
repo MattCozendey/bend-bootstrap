@@ -5,6 +5,7 @@
 # kinds of kinds.bend hold of the whole book as they hold of the book.
 
 import Base
+import ./view.bend as Vc
 import ../impl.bend as Cd
 import ./kinds.bend as K
 import ./whole.bend as W
@@ -35,21 +36,10 @@ def glo.whole(kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {K.Sort.glo(Cd.De
       glo.if(Sd.Name.is_eq(n, k), Cd.Def.run{n, c}, Cd.Def.run{n, Cd.Code.whole(c)}, u => Cd.Def.find(rest, k), u => Cd.Def.find(W.Defs.whole(rest), k), {==}, glo.whole(rest, k))
 
 def atom.whole(a: Cd.Atom, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>) -> {K.Atom.sort(a, W.Defs.whole(kd), ks) == K.Atom.sort(a, kd, ks) : Maybe<&2, K.Sort>}:
-  match a:
-    case Cd.Atom.glo{+k}:
-      glo.whole(kd, k)
-    case Cd.Atom.loc{_}:
-      {==}
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
+  Vc.atom.except(5n, Maybe<&2, K.Sort>, a,
+    a => K.Atom.sort(a, W.Defs.whole(kd), ks),
+    a => K.Atom.sort(a, kd, ks), {==},
+    +k => glo.whole(kd, k))
 
 def as.whole(+a: Cd.Atom, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, -k: K.Sort, h: K.As(a, kd, ks, k)) -> K.As(a, W.Defs.whole(kd), ks, k):
   Equal.trans(Maybe<&2, K.Sort>, K.Atom.sort(a, W.Defs.whole(kd), ks), K.Atom.sort(a, kd, ks), Some{k}, atom.whole(a, kd, ks), h)

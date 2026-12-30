@@ -5,6 +5,8 @@
 # code is written.
 
 import Base
+import ../../Flow/proofs/view.bend as Vf
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
@@ -66,83 +68,19 @@ def test.imm(b: Bool, +d: Cd.Code, -c2: Fl.Code, -p: Fs.Prog, +x: R.Cx, +ls: Lis
 # ----------------
 
 def flow.rfl(u: Fl.Val, -s: Fl.State) -> {Fl.Step.rfl(u, s) == Fl.Step.if(Fa.Val.is_rfl(u), s) : Fl.Step}:
-  match u:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
+  Vf.val.eq(Fl.Step, u,
+    u => Fl.Step.rfl(u, s),
+    u => Fl.Step.if(Fa.Val.is_rfl(u), s), {==})
 
 def k.rfl(y: Cd.Val, -s: Cd.State) -> {Cd.Step.rfl(y, s) == Cd.Step.if(Cr.is_rfl(y), s) : Cd.Step}:
-  match y:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Cd.Step, y,
+    y => Cd.Step.rfl(y, s),
+    y => Cd.Step.if(Cr.is_rfl(y), s), {==})
 
 def flat.rfl(u: Fl.Val) -> {Cr.Val.is_rfl(u) == Fa.Val.is_rfl(u) : Bool}:
-  match u:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
+  Vf.val.eq(Bool, u,
+    u => Cr.Val.is_rfl(u),
+    u => Fa.Val.is_rfl(u), {==})
 
 # a constant and its value
 def imm.den(+E: D.Env, +v: Fl.Val, +y: Cd.Val, -env: Fl.Val, i: Re.At.is(Fl.Atom.imm{v}, E, env, y)) -> R.Is(D.Val.den(E, v), y):

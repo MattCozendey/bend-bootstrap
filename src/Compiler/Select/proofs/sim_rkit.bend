@@ -2,6 +2,7 @@
 # =======================================================
 
 import Base
+import ../../Flow/proofs/view.bend as Vf
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../../Shared/shared.bend as Sd
@@ -81,33 +82,9 @@ def give.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, fs: List<&2, Fl.Frame>) -> {F
       {==}
 
 def eval.not(+bs: List<&2, Fl.Block>, v: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {Fl.Val.is_data(v) == False{} : Bool}) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v, fs)) : Fl.Step}:
-  match v:
-    case Fl.Val.lab{+k1}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      {==}
-    case Fl.Val.ctor{+k1, +vs1}:
-      {==}
-    case Fl.Val.nat{+n1}:
-      {==}
-    case Fl.Val.u32{+u1}:
-      {==}
-    case Fl.Val.word{+n1, +w1}:
-      {==}
-    case Fl.Val.odd{+k1}:
-      {==}
-    case Fl.Val.fun{+f1, +vs1}:
-      {==}
-    case Fl.Val.exp{+f1, +vs1}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a1, +b1}:
-      {==}
+  Vf.val.eq(Fl.Step, v,
+    v => Fl.Step.eval(bs, v, fs),
+    v => Ss.Call.step(bs, Ss.Eval.call(False{}, v, fs)), {==})
 
 def eval.if(b: Bool, +bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {Fl.Val.is_data(v) == b : Bool}) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(b, v, fs)) : Fl.Step}:
   match b:

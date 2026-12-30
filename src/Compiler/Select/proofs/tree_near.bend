@@ -2,6 +2,7 @@
 # ============================================================================
 
 import Base
+import ../../Native/proofs/view.bend as Vn
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
@@ -58,49 +59,9 @@ import ../../../Shared/proofs/double.bend as Dou
 # -----
 
 def none.any(w: Nt.Wd, -y: Nt.Wd, -z: Nt.Wd) -> {Nt.Test.run(Nt.Test.none{}, w, y) == Nt.Test.run(Nt.Test.none{}, w, z) : Maybe<&2, Bool>}:
-  match w:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      {==}
-    case Nt.Wd.num{_}:
-      {==}
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
-    case Nt.Wd.flat{_, _}:
-      {==}
-    case Nt.Wd.slot{_, _}:
-      {==}
-    case Nt.Wd.raw{_}:
-      {==}
+  Vn.wd.eq(Maybe<&2, Bool>, w,
+    w => Nt.Test.run(Nt.Test.none{}, w, y),
+    w => Nt.Test.run(Nt.Test.none{}, w, z), {==})
 
 def not.none(+w: Nt.Wd, g: {Nt.Test.run(Nt.Test.none{}, w, w) == Some{False{}} : Maybe<&2, Bool>}) -> {Nt.Test.run(Nt.Test.none{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
   Equal.trans(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.none{}, w, Nt.Wd.none{}), Nt.Test.run(Nt.Test.none{}, w, w), Some{False{}}, none.any(w, Nt.Wd.none{}, w), g)

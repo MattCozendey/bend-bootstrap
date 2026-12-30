@@ -9,6 +9,7 @@
 # slide, where f is a memory that only the proof has.
 
 import Base
+import ../../Native/proofs/view.bend as Vn
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
@@ -167,19 +168,9 @@ def same.fwd(-a: Nat, -b: Nat, h: {Nt.Wd.fwd{a} == Nt.Wd.fwd{b} : Nt.Wd}) -> {a 
 
 # the kind of the first word of a cell does not change, so its size neither
 def size.ptr(t: Nt.Cell, -u: Nt.Cell, -d: Bool, -a: Nat, -b: Nat, -o: Bool) -> {Nt.Op.size.of(t, Nt.Wd.ptr{u, d, a, o}) == Nt.Op.size.of(t, Nt.Wd.ptr{u, d, b, o}) : Maybe<&2, Nt.Wd>}:
-  match t:
-    case Nt.Cell.ctor{_, _}:
-      {==}
-    case Nt.Cell.pair{_}:
-      {==}
-    case Nt.Cell.con{}:
-      {==}
-    case Nt.Cell.fun{}:
-      {==}
-    case Nt.Cell.exp{}:
-      {==}
-    case Nt.Cell.frame{}:
-      {==}
+  Vn.cell.eq(Maybe<&2, Nt.Wd>, t,
+    t => Nt.Op.size.of(t, Nt.Wd.ptr{u, d, a, o}),
+    t => Nt.Op.size.of(t, Nt.Wd.ptr{u, d, b, o}), {==})
 
 def size.moved(+t: Nt.Cell, -lo: Nat, -hi: Nat, -f: List<&2, Nt.Wd>, -w: Nt.Wd, -v: Nt.Wd, h: Moved(lo, hi, f, w, v)) -> {Nt.Op.size.of(t, w) == Nt.Op.size.of(t, v) : Maybe<&2, Nt.Wd>}:
   match h:

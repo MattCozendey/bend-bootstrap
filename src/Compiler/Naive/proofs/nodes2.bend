@@ -2,6 +2,7 @@
 # ====================================================
 
 import Base
+import ../../Code/proofs/view.bend as Vc
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
@@ -93,25 +94,9 @@ def mat.nl(v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.V
 
 def case.dead(v: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, v, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Cd.Step, v,
+    v => Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, v, t}, k, n, h, m, X, fs),
+    v => Cd.Step.stuck{}, {==})
 
 def case.nl(q: Bk.Quan, v: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, e: {is_lab(v) == False{} : Bool}) ->
   {Cd.Step.case(Cd.Val.tup{q, v, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}:

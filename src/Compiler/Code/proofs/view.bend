@@ -293,6 +293,17 @@ def val.at.f(+idx: Nat, -R: Type, v: Cd.Val, -f: Cd.Val -> R, -d: Cd.Val -> R, -
     case Cd.Val.con{+a, +b}:
       P.at.f(idx, 8n, R, f(Cd.Val.con{a, b}), d(Cd.Val.con{a, b}), r => G(Cd.Val.con{a, b}, r), n => Val.HitF(n, R, f, G), hd(Cd.Val.con{a, b}), Equal.cong(Cd.Val -> R, R, g => g(Cd.Val.con{a, b}), val.mask_f(idx, R, f, d), val.def_f(R, d), e), hit, h => h(a, b))
 
+def val.except(+idx: Nat, -R: Type, v: Cd.Val, -f: Cd.Val -> R, -g: Cd.Val -> R,
+  e: {val.mask_f(idx, R, f, g) == val.def_f(R, g) : Cd.Val -> R},
+  hit: Val.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
+  val.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
+
+
+def val.eq(-R: Type, v: Cd.Val, -f: Cd.Val -> R, -g: Cd.Val -> R,
+  e: {val.def_f(R, f) == val.def_f(R, g) : Cd.Val -> R}) -> {f(v) == g(v) : R}:
+  val.at.f(9n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
+
+
 def val.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Cd.Val -> R, d: Cd.Val -> R) -> Cd.Val -> R:
   \{Cd.Val.lab: +k => P.mask.f(Bool.or(Nat.is_eq(i0, 0n), Nat.is_eq(i1, 0n)), R, f(Cd.Val.lab{k}), d(Cd.Val.lab{k}));
   \{Cd.Val.rfl: P.mask.f(Bool.or(Nat.is_eq(i0, 1n), Nat.is_eq(i1, 1n)), R, f(Cd.Val.rfl{}), d(Cd.Val.rfl{}));
@@ -369,6 +380,12 @@ def atom.at.f(+idx: Nat, -R: Type, a: Cd.Atom, -f: Cd.Atom -> R, -d: Cd.Atom -> 
     case Cd.Atom.nil{}: P.at.f(idx, 4n, R, f(Cd.Atom.nil{}), d(Cd.Atom.nil{}), r => G(Cd.Atom.nil{}, r), n => Atom.HitF(n, R, f, G), hd(Cd.Atom.nil{}), Equal.cong(Cd.Atom -> R, R, g => g(Cd.Atom.nil{}), atom.mask_f(idx, R, f, d), atom.def_f(R, d), e), hit, h => h)
     case Cd.Atom.glo{+k}: P.at.f(idx, 5n, R, f(Cd.Atom.glo{k}), d(Cd.Atom.glo{k}), r => G(Cd.Atom.glo{k}, r), n => Atom.HitF(n, R, f, G), hd(Cd.Atom.glo{k}), Equal.cong(Cd.Atom -> R, R, g => g(Cd.Atom.glo{k}), atom.mask_f(idx, R, f, d), atom.def_f(R, d), e), hit, h => h(k))
     case Cd.Atom.bad{}: P.at.f(idx, 6n, R, f(Cd.Atom.bad{}), d(Cd.Atom.bad{}), r => G(Cd.Atom.bad{}, r), n => Atom.HitF(n, R, f, G), hd(Cd.Atom.bad{}), Equal.cong(Cd.Atom -> R, R, g => g(Cd.Atom.bad{}), atom.mask_f(idx, R, f, d), atom.def_f(R, d), e), hit, h => h)
+
+def atom.except(+idx: Nat, -R: Type, v: Cd.Atom, -f: Cd.Atom -> R, -g: Cd.Atom -> R,
+  e: {atom.mask_f(idx, R, f, g) == atom.def_f(R, g) : Cd.Atom -> R},
+  hit: Atom.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
+  atom.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
+
 
 def atom.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Cd.Atom -> R, d: Cd.Atom -> R) -> Cd.Atom -> R:
   \{Cd.Atom.loc: +i => P.mask.f(Bool.or(Nat.is_eq(i0, 0n), Nat.is_eq(i1, 0n)), R, f(Cd.Atom.loc{i}), d(Cd.Atom.loc{i}));

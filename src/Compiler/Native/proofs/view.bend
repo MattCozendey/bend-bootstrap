@@ -55,6 +55,17 @@ def cell.at.f(+idx: Nat, -R: Type, t: Nt.Cell, -f: Nt.Cell -> R, -d: Nt.Cell -> 
     case Nt.Cell.exp{}: P.at.f(idx, 4n, R, f(Nt.Cell.exp{}), d(Nt.Cell.exp{}), r => G(Nt.Cell.exp{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.exp{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.exp{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
     case Nt.Cell.frame{}: P.at.f(idx, 5n, R, f(Nt.Cell.frame{}), d(Nt.Cell.frame{}), r => G(Nt.Cell.frame{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.frame{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.frame{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
 
+def cell.except(+idx: Nat, -R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -> R,
+  e: {cell.mask_f(idx, R, f, g) == cell.def_f(R, g) : Nt.Cell -> R},
+  hit: Cell.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
+  cell.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
+
+
+def cell.eq(-R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -> R,
+  e: {cell.def_f(R, f) == cell.def_f(R, g) : Nt.Cell -> R}) -> {f(v) == g(v) : R}:
+  cell.at.f(6n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
+
+
 type Cell.Unit is Data:
   Cell.Unit.con{}
   Cell.Unit.fun{}

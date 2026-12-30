@@ -110,6 +110,17 @@ def term.at.f(+idx: Nat, -R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> 
     case Bk.Term.Rwt{+e0, +P0, +fn}:
       P.at.f(idx, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(e0, P0, fn))
 
+def term.except(+idx: Nat, -R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
+  e: {term.mask_f(idx, R, f, g) == term.def_f(R, g) : Bk.Term -> R},
+  hit: Term.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
+  term.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
+
+
+def term.eq(-R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
+  e: {term.def_f(R, f) == term.def_f(R, g) : Bk.Term -> R}) -> {f(v) == g(v) : R}:
+  term.at.f(19n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
+
+
 def term.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
   \{Bk.Term.Var: +i => P.mask.f(Bool.or(Nat.is_eq(i0, 0n), Nat.is_eq(i1, 0n)), R, f(Bk.Term.Var{i}), d(Bk.Term.Var{i}));
   \{Bk.Term.Ref: +k => P.mask.f(Bool.or(Nat.is_eq(i0, 1n), Nat.is_eq(i1, 1n)), R, f(Bk.Term.Ref{k}), d(Bk.Term.Ref{k}));

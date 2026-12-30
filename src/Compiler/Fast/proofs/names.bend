@@ -6,6 +6,7 @@
 # defs too (as Facts' R.Agree asks).
 
 import Base
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
@@ -309,45 +310,10 @@ def quans.known(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +first: Bool, +k:
 
 def side.known(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +first: Bool, +l: F.Binders, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, h: Bk.Term, +N: List<&2, List<&2, Word(8n)>>, +hb: {N.known(b, N) == True{} : Bool}) ->
   {Rb.known(F.Rule.side(ds, n, first, l, a, b, A, h), N) == True{} : Bool}:
-  match h:
-    case Bk.Term.Ref{+k}:
-      quans.known(ds, n, first, k, l, F.Call.quans(a, k, 0n, Nil{}), b, A, N, hb)
-    case Bk.Term.Var{+i2}:
-      {==}
-    case Bk.Term.Ann{+x2, +T2}:
-      {==}
-    case Bk.Term.Let{+q2, +v2, +f2}:
-      {==}
-    case Bk.Term.Typ{+q2}:
-      {==}
-    case Bk.Term.Min{+a2, +b2}:
-      {==}
-    case Bk.Term.All{+q2, +A2, +B2}:
-      {==}
-    case Bk.Term.Lam{+q2, +f2}:
-      {==}
-    case Bk.Term.App{+q2, +f2, +x2}:
-      {==}
-    case Bk.Term.Sig{+q2, +A2, +B2}:
-      {==}
-    case Bk.Term.Tup{+q2, +a2, +b2}:
-      {==}
-    case Bk.Term.Prj{+h2}:
-      {==}
-    case Bk.Term.Enu{+ks2}:
-      {==}
-    case Bk.Term.Lab{+k2}:
-      {==}
-    case Bk.Term.Mat{+k2, +h2, +m2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+a2, +b2, +T2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+e2, +P2, +f2}:
-      {==}
+  Vt.term.except(1n, Bool, h,
+    h => Rb.known(F.Rule.side(ds, n, first, l, a, b, A, h), N),
+    h => True{}, {==},
+    +k => quans.known(ds, n, first, k, l, F.Call.quans(a, k, 0n, Nil{}), b, A, N, hb))
 
 def or.known(m: Maybe<&2, Sw.Rule>, -other: Unit -> Maybe<&2, Sw.Rule>, +N: List<&2, List<&2, Word(8n)>>, h: {Rb.known(m, N) == True{} : Bool}, g: {Rb.known(other(Unit{}), N) == True{} : Bool}) ->
   {Rb.known(F.Rule.or(m, other), N) == True{} : Bool}:

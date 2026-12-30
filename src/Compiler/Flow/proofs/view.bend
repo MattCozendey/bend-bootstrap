@@ -158,6 +158,11 @@ def val.at.f(+idx: Nat, -R: Type, v: Fl.Val, -f: Fl.Val -> R, -d: Fl.Val -> R, -
     case Fl.Val.con{+a, +b}:
       P.at.f(idx, 12n, R, f(Fl.Val.con{a, b}), d(Fl.Val.con{a, b}), r => G(Fl.Val.con{a, b}, r), n => Val.HitF(n, R, f, G), hd(Fl.Val.con{a, b}), Equal.cong(Fl.Val -> R, R, g => g(Fl.Val.con{a, b}), val.mask_f(idx, R, f, d), val.def_f(R, d), e), hit, h => h(a, b))
 
+def val.eq(-R: Type, v: Fl.Val, -f: Fl.Val -> R, -g: Fl.Val -> R,
+  e: {val.def_f(R, f) == val.def_f(R, g) : Fl.Val -> R}) -> {f(v) == g(v) : R}:
+  val.at.f(13n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
+
+
 # Two-hit function dispatch on Fl.Val (13 constructors)
 def val.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Fl.Val -> R, d: Fl.Val -> R) -> Fl.Val -> R:
   \{Fl.Val.lab: +k => P.mask.f(Bool.or(Nat.is_eq(i0, 0n), Nat.is_eq(i1, 0n)), R, f(Fl.Val.lab{k}), d(Fl.Val.lab{k}));

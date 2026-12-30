@@ -5,6 +5,7 @@
 # says of the value.
 
 import Base
+import ../../Native/proofs/view.bend as Vn
 import ../../../Shared/shared.bend as Sd
 import ../../../Program/impl.bend as Pg
 import ../../../Shared/proofs/kit.bend as K
@@ -123,13 +124,10 @@ def word.at(t: Sl.Tree, +a: Nat, +u: Bool, +w: Nt.Wd) -> {w == Ad.word(t, Ad.ptr
     case Sl.Tree.node{}: {==}
 
 def cell.at(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool) -> {Nt.Wd.ptr{t, d, a, u} == Cell.word(t, d, Ad.ptr(a, u)) : Nt.Wd}:
-  match t:
-    case Nt.Cell.ctor{+k, +n}: word.at(Sl.Tree.if(d, Sl.Tree.of(k, n)), a, u, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, a, u})
-    case Nt.Cell.pair{_}: {==}
-    case Nt.Cell.con{}: {==}
-    case Nt.Cell.fun{}: {==}
-    case Nt.Cell.exp{}: {==}
-    case Nt.Cell.frame{}: {==}
+  Vn.cell.except(0n, Nt.Wd, t,
+    t => Nt.Wd.ptr{t, d, a, u},
+    t => Cell.word(t, d, Ad.ptr(a, u)), {==},
+    +k => +n => word.at(Sl.Tree.if(d, Sl.Tree.of(k, n)), a, u, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, d, a, u}))
 
 def flat.at(k: Nat, +a: Nat, +s: Nat, +u: Bool) -> Is.word(Ah.Cell.flat(k), True{}, Nt.Wd.arr{a, s, k, u}):
   match k:
@@ -477,13 +475,10 @@ def seen.data(d: Bool, t: Sl.Tree, +c: Nt.Cell, +p: Ad) -> {Nt.Wd.is_data(Ad.wor
 
 # the word of a cell is Data when the cell is
 def cell.data(t: Nt.Cell, +d: Bool, +p: Ad) -> {Nt.Wd.is_data(Cell.word(t, d, p)) == d : Bool}:
-  match t:
-    case Nt.Cell.ctor{+k, +n}: seen.data(d, Sl.Tree.of(k, n), Nt.Cell.ctor{k, n}, p)
-    case Nt.Cell.pair{_}: {==}
-    case Nt.Cell.con{}: {==}
-    case Nt.Cell.fun{}: {==}
-    case Nt.Cell.exp{}: {==}
-    case Nt.Cell.frame{}: {==}
+  Vn.cell.except(0n, Bool, t,
+    t => Nt.Wd.is_data(Cell.word(t, d, p)),
+    t => d, {==},
+    +k => +n => seen.data(d, Sl.Tree.of(k, n), Nt.Cell.ctor{k, n}, p))
 
 # the list of the fields of a constructor is a list
 def fields.end(vs: Fl.Val, +k: List<&2, Word(8n)>, +a: Ad, good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) ->

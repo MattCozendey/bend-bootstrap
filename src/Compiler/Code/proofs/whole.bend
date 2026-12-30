@@ -6,6 +6,7 @@
 # def is the run of the book, with Quan.whole on each pair of each state.
 
 import Base
+import ./view.bend as Vc
 import ../../../Book/impl.bend as Bk
 import ../impl.bend as Cd
 import ../spec.bend as Ks
@@ -265,25 +266,9 @@ def is_data(v: Cd.Val) -> {Cd.Val.is_data(v) == Cd.Val.is_data(Val.all(v)) : Boo
       {==}
 
 def is_unit(v: Cd.Val) -> {Cd.Val.is_unit(v) == Cd.Val.is_unit(Val.all(v)) : Bool}:
-  match v:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bool, v,
+    v => Cd.Val.is_unit(v),
+    v => Cd.Val.is_unit(Val.all(v)), {==})
 
 def fields.end(ok: Bool) -> {Mb.all(Cd.Val.fields.end(ok)) == Cd.Val.fields.end(ok) : Maybe<&2, Cd.Val>}:
   match ok:
@@ -489,25 +474,9 @@ def app(+ds: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd
       {==}
 
 def apply.rest(t: Bool, xs: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Frames.whole(Cd.Step.apply.rest(t, xs, fs)) == Cd.Step.apply.rest(t, Val.all(xs), Frames.whole(fs)) : List<&2, Cd.Frame>}:
-  match xs:
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
+  Vc.val.eq(List<&2, Cd.Frame>, xs,
+    xs => Frames.whole(Cd.Step.apply.rest(t, xs, fs)),
+    xs => Cd.Step.apply.rest(t, Val.all(xs), Frames.whole(fs)), {==})
 
 def apply.if(+ds: List<&2, Cd.Def>, dead: Bool, t: Bool, +f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.apply.if(Defs.whole(ds), dead, t, Val.all(f), Val.all(x), Frames.whole(fs)) == Step.whole(Cd.Step.apply.if(ds, dead, t, f, x, fs)) : Cd.Step}:
@@ -581,25 +550,9 @@ def apply(+ds: List<&2, Cd.Def>, +t: Bool, +f: Cd.Val, xs: Cd.Val, +fs: List<&2,
 
 def more(v: Cd.Val, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   {Cd.Step.more(Val.all(v), Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.more(v, h, m, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Vc.val.eq(Cd.Step, v,
+    v => Cd.Step.more(Val.all(v), Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)),
+    v => Step.whole(Cd.Step.more(v, h, m, e, fs)), {==})
 
 def opens(v: Cd.Val, +c: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.open(Val.all(v), Cd.Code.whole(c), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.open(v, c, e, fs)) : Cd.Step}:
@@ -685,25 +638,10 @@ def pick(hit: Bool, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame
 
 def mat(v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.mat(Val.all(v), k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.mat(v, k, h, m, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.lab{+j}:
-      pick(Sd.Name.is_eq(j, k), h, m, e, fs)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Vc.val.except(0n, Cd.Step, v,
+    v => Cd.Step.mat(Val.all(v), k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)),
+    v => Step.whole(Cd.Step.mat(v, k, h, m, e, fs)), {==},
+    +j => pick(Sd.Name.is_eq(j, k), h, m, e, fs))
 
 def case.hit(vs: Maybe<&2, Cd.Val>, +h: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.case.hit(Mb.all(vs), Cd.Code.whole(h), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.case.hit(vs, h, e, fs)) : Cd.Step}:
@@ -800,25 +738,9 @@ def cases(v: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, 
       {==}
 
 def rfl(v: Cd.Val, -s: Cd.State) -> {Cd.Step.rfl(Val.all(v), State.whole(s)) == Step.whole(Cd.Step.rfl(v, s)) : Cd.Step}:
-  match v:
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Vc.val.eq(Cd.Step, v,
+    v => Cd.Step.rfl(Val.all(v), State.whole(s)),
+    v => Step.whole(Cd.Step.rfl(v, s)), {==})
 
 def min.of(m: Maybe<Bk.Term>, +fs: List<&2, Cd.Frame>) -> {Cd.Step.min.of(m, Frames.whole(fs)) == Step.whole(Cd.Step.min.of(m, fs)) : Cd.Step}:
   match m:
@@ -1009,46 +931,14 @@ def holds(m: Maybe<&2, Cd.Val>, -f: Cd.Val -> Bool, h: @+x: Cd.Val -> {f(Val.all
       {==}
 
 def is_term(v: Cd.Val) -> {Ks.Val.is_term(Val.all(v)) == Ks.Val.is_term(v) : Bool}:
-  match v:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bool, v,
+    v => Ks.Val.is_term(Val.all(v)),
+    v => Ks.Val.is_term(v), {==})
 
 def is_list(v: Cd.Val) -> {Ks.Val.is_list(Val.all(v)) == Ks.Val.is_list(v) : Bool}:
-  match v:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bool, v,
+    v => Ks.Val.is_list(Val.all(v)),
+    v => Ks.Val.is_list(v), {==})
 
 def are_terms(v: Cd.Val) -> {Ks.Val.are_terms(Val.all(v)) == Ks.Val.are_terms(v) : Bool}:
   match v:
@@ -1177,46 +1067,14 @@ def fine.whole(+ds: List<&2, Cd.Def>, +s: Cd.State) ->
 # -----
 
 def vwords.list(b: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.words(Val.all(b), n, r) == Sp.List.words(b, n, r) : Nat}:
-  match b:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, b,
+    b => Sp.List.words(Val.all(b), n, r),
+    b => Sp.List.words(b, n, r), {==})
 
 def vwords.entry(a: Cd.Val, -n: Nat, -r: Nat) -> {Sp.Entry.words(Val.all(a), n, r) == Sp.Entry.words(a, n, r) : Nat}:
-  match a:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, a,
+    a => Sp.Entry.words(Val.all(a), n, r),
+    a => Sp.Entry.words(a, n, r), {==})
 
 def vwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Val.all(v), env) == Sp.Val.words(v, env) : Nat}:
   match v:
@@ -1253,46 +1111,14 @@ def vwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Val.all(v), env) == Sp.Val.wor
       {==}
 
 def cwords.list(b: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.words(Cd.Val.whole(b), n, r) == Sp.List.words(b, n, r) : Nat}:
-  match b:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, b,
+    b => Sp.List.words(Cd.Val.whole(b), n, r),
+    b => Sp.List.words(b, n, r), {==})
 
 def cwords.entry(a: Cd.Val, -n: Nat, -r: Nat) -> {Sp.Entry.words(Cd.Val.whole(a), n, r) == Sp.Entry.words(a, n, r) : Nat}:
-  match a:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, a,
+    a => Sp.Entry.words(Cd.Val.whole(a), n, r),
+    a => Sp.Entry.words(a, n, r), {==})
 
 def cwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Cd.Val.whole(v), env) == Sp.Val.words(v, env) : Nat}:
   match v:
