@@ -103,6 +103,7 @@ def Place.needs(+k: Nat, +bs: List<&2, Fl.Block>, p: Place, +i: Nat) -> Bool:
     case Place{f, +hs}:
       Bool.not(Nc.Holes.has(hs, i)) && Beside.is_none(Nc.Frame.beside(1n+k, bs, Con{i, hs}, f, Fl.Val.opq{}))
 
+# Offer.holes and Offer.values say only what is right. Nobody runs them: the compiler makes the mask for each arm
 # of the values vs from the level i on: the levels that do not go over
 def Offer.holes(+k: Nat, +bs: List<&2, Fl.Block>, +p: Place, vs: Fl.Val, +i: Nat) -> Nc.Holes():
   match vs:
@@ -144,3 +145,35 @@ def Offer.beside(k: Nat, +bs: List<&2, Fl.Block>, t: Offer) -> Maybe<&2, Nc.Besi
 def Fork.at(+p: Fs.Prog, +i: T.Bytes(), +rs: List<&2, T.Bytes()>, path: Path, +k: Nat, t: Offer) -> Type:
   {Fs.Prog.is_ok(p) == True{} : Bool} & Fs.Safe(p, i, rs) &
   {Maybe.bind(&2, Place, Offer, Path.fork(Fs.Prog.blocks(p), path, i, rs), x => Place.offer(k, Fs.Prog.blocks(p), x)) == Some{t} : Maybe<&2, Offer>}
+
+# r is the call b, found with other values: the same code of B and the same frame g
+def Offer.is_like(b: Nc.Beside, r: Nc.Beside) -> Type:
+  match b r:
+    case Nc.Beside{+c, e, _, Fl.Frame{+g, vs}, _, _} Nc.Beside{d, u, +hs, Fl.Frame{h, ws}, +gs, _}:
+      {c == d : Fl.Code} & {g == h : Nt.Fn} & Nc.Alike(hs, e, u) & Nc.Alike(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws})
+
+def Offer.gaps(t: Offer) -> Nc.Holes():
+  match t:
+    case Offer{_, _, hs}:
+      hs
+
+# LAW: the values of an offer are enough. The other machine comes to the same call r, and for all real values of the
+# frame the program needs r: it comes to it, and goes on with the value that r gives. Only when a value for a hole of the
+# place is no term can the program be wrong before, as it is without a fork
+law an_offer_is_enough:
+  for +bs: List<&2, Fl.Block>
+  for +path: Path
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +k: Nat
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +hs: Nc.Holes()
+  for +b: Nc.Beside
+  for +t: Offer
+  for place: {Path.fork(bs, path, i, rs) == Some{Place{Fl.Frame{f, vs}, hs}} : Maybe<&2, Place>}
+  for found: {Place.beside(k, bs, Place{Fl.Frame{f, vs}, hs}) == Some{b} : Maybe<&2, Nc.Beside>}
+  for offered: {Place.offer(k, bs, Place{Fl.Frame{f, vs}, hs}) == Some{t} : Maybe<&2, Offer>}
+  Sigma<Nc.Beside, r => {Offer.beside(k, bs, t) == Some{r} : Maybe<&2, Nc.Beside>} & Offer.is_like(b, r) & Nc.Beside.is_one(bs, r) &
+    (@+ws: Fl.Val -> @+x: Fl.Val -> Nc.Alike(hs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{x, ws}) ->
+      Either<Nc.Frame.is_wrong(bs, hs, Fl.Frame{f, ws}, x), Nc.Beside.comes(1n+k, bs, Offer.gaps(t), r, Fl.Frame{f, ws}, x)>)>
