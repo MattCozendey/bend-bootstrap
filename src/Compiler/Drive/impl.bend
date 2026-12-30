@@ -1396,7 +1396,7 @@ def Abs.ent(e: Ent, bd: Bool, b: Abs, i: Nat) -> Visit:
       Abs.fail(b)
 
 # at most how many names a template has
-def Abs.limit(~limits: Cfg.Limits) -> Nat:
+def Abs.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, Cfg.Template{n, _, _, _}, _, _, _, _, _, _}:
       n
@@ -1404,7 +1404,7 @@ def Abs.limit(~limits: Cfg.Limits) -> Nat:
 def Abs.has_room(~limits: Cfg.Limits, b: Abs) -> Bool:
   match b:
     case Abs{_, _, t, _, _}:
-      Nat.is_lt(Tab.names(t), Abs.limit(~limits))
+      Nat.is_lt(Tab.names(t), Abs.limit(limits))
 
 def Abs.new(ok: Bool, t: Tab, bd: Bool, b: Abs, +i: Nat) -> Visit:
   match ok:
@@ -1517,7 +1517,7 @@ def Abs.syms(~limits: Cfg.Limits, n: Nat, +t: Tab, +bd: Bool, ss: List<&2, Sym>,
     case 0n _:
       Visit.end(Abs.fail(b), b2 => AbsSyms{Nil{}, b2})
 
-def Abs.fuel(~limits: Cfg.Limits) -> Nat:
+def Abs.fuel(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, Cfg.Template{_, n, _, _}, _, _, _, _, _, _}:
       n
@@ -1541,7 +1541,7 @@ def Abs.frs(~limits: Cfg.Limits, +t: Tab, fs: List<&2, Fr>, mk: Mark, b: Abs) ->
     case Nil{}:
       AbsFrs{Nil{}, b}
     case Con{Fr{f, vs, _}, rest}:
-      AbsFrs.then(Abs.syms(~limits, Abs.fuel(~limits), t, False{}, vs, b), f, mk, b2 => Abs.frs(~limits, t, rest, Mark.some{}, b2))
+      AbsFrs.then(Abs.syms(~limits, Abs.fuel(limits), t, False{}, vs, b), f, mk, b2 => Abs.frs(~limits, t, rest, Mark.some{}, b2))
 
 # a template with no names; with one for the value that the block gets
 def Abs.start() -> Abs:
@@ -1574,7 +1574,7 @@ def Fun.made(r: AbsSyms, d: Bool, f: Cd.Code) -> Made:
 
 # the block of a function that has the code f and the values vs
 def Fun.tpl(~limits: Cfg.Limits, t: Tab, d: Bool, f: Cd.Code, vs: List<&2, Sym>) -> Made:
-  Fun.made(Abs.syms(~limits, Abs.fuel(~limits), t, True{}, vs, Abs.hole()), d, f)
+  Fun.made(Abs.syms(~limits, Abs.fuel(limits), t, True{}, vs, Abs.hole()), d, f)
 
 def Pap.made(r: AbsSyms, k: List<&2, Word(8n)>, +d: Bool) -> Made:
   match r:
@@ -1585,7 +1585,7 @@ def Pap.made(r: AbsSyms, k: List<&2, Word(8n)>, +d: Bool) -> Made:
 
 # the block of the function that the def k is on the list p of arguments
 def Pap.tpl(~limits: Cfg.Limits, t: Tab, k: List<&2, Word(8n)>, d: Bool, p: Sym) -> Made:
-  Pap.made(Abs.syms(~limits, Abs.fuel(~limits), t, True{}, [p], Abs.hole()), k, d)
+  Pap.made(Abs.syms(~limits, Abs.fuel(limits), t, True{}, [p], Abs.hole()), k, d)
 
 # how many values the block captures so far
 def Abs.count(b: Abs) -> Nat:
@@ -1599,7 +1599,7 @@ def Exp.made(r: AbsSyms, f: Cd.Code) -> Made:
       Abs.made(b, Fl.Way.exp{}, Body.go{f, vs, Nil{}, Abs.count(b)}, False{})
 
 def Exp.tpl(~limits: Cfg.Limits, t: Tab, f: Cd.Code, vs: List<&2, Sym>) -> Made:
-  Exp.made(Abs.syms(~limits, Abs.fuel(~limits), t, True{}, vs, Abs.start()), f)
+  Exp.made(Abs.syms(~limits, Abs.fuel(limits), t, True{}, vs, Abs.start()), f)
 
 def Frs.made(r: AbsFrs, w: Fl.Way, sl: Bool) -> Made:
   match r:
@@ -1623,7 +1623,7 @@ def Go.made.env(~limits: Cfg.Limits, r: AbsSyms, t: Tab, w: Fl.Way, c: Cd.Code, 
 # the block that goes on with the code c and the environment e, for the frames
 # fs. b: what the block gets first
 def Go.tpl(~limits: Cfg.Limits, +t: Tab, w: Fl.Way, b: Abs, c: Cd.Code, e: List<&2, Sym>, fs: List<&2, Fr>, sl: Bool) -> Made:
-  Go.made.env(~limits, Abs.syms(~limits, Abs.fuel(~limits), t, False{}, e, b), t, w, c, fs, sl)
+  Go.made.env(~limits, Abs.syms(~limits, Abs.fuel(limits), t, False{}, e, b), t, w, c, fs, sl)
 
 def Mode.is_slow(o: Mode) -> Bool:
   match o:
@@ -1709,7 +1709,7 @@ def Memo.find(~limits: Cfg.Limits, ms: List<&2, Memo>, +t: Tpl) -> Hit:
       Hit.pick(Memo.is(~limits, m, t), Memo.num(m), u => Memo.find(~limits, rest, t))
 
 # how many codes the first one of these hashes reads
-def Read.first(~limits: Cfg.Limits) -> Nat:
+def Read.first(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, Cfg.Template{_, _, n, _}, _, _, _, _, _, _}:
       n
@@ -1756,7 +1756,7 @@ def Memos.split(ms: List<&2, Memo>, +n: Nat) -> Memos:
       Memos.put(Memos.split(rest, n), h, h, m)
 
 # at most how many memos wait in a list for the next hash
-def Memos.limit(~limits: Cfg.Limits) -> Nat:
+def Memos.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, Cfg.Template{_, _, _, n}, _, _, _, _, _, _}:
       n
@@ -1776,7 +1776,7 @@ def Memos.add(~limits: Cfg.Limits, ms: Memos, +b: U32, +r: Read, +n: Nat, +m: Me
       Memos.node{Read.hash(r), [m], Memos.none{}, Memos.none{}}
     case Memos.node{+i, +ms0, +lo, +hi}:
       Bit.pick(~Memos, U32.is_eq(i, Read.hash(r)),
-        x => Memos.join(Bool.or(Read.is_all(r), Nat.is_lt(List.length(&2, Memo, ms0), Memos.limit(~limits))), i, n, ms0, m, lo, hi),
+        x => Memos.join(Bool.or(Read.is_all(r), Nat.is_lt(List.length(&2, Memo, ms0), Memos.limit(limits))), i, n, ms0, m, lo, hi),
         x => Bit.pick(~Memos, Bit.is_zero(b), y => Memos.node{i, ms0, Memos.add(~limits, lo, U32.shr(b), r, n, m), hi}, y => Memos.node{i, ms0, lo, Memos.add(~limits, hi, U32.shr(b), r, n, m)}))
     case Memos.more{+i, +eq, +lo, +hi}:
       Bit.pick(~Memos, U32.is_eq(i, Read.hash(r)),
@@ -1787,7 +1787,7 @@ def World.find(~limits: Cfg.Limits, w: World, +t: Tpl) -> Hit:
   match w:
     case World{_, ms, _, _, _}:
       +h = Tpl.hash(t)
-      Memos.find(~limits, ms, h, h, Read.first(~limits), t)
+      Memos.find(~limits, ms, h, h, Read.first(limits), t)
 
 def World.has(w: World, +h: U32) -> Bool:
   match w:
@@ -1798,7 +1798,7 @@ def World.has(w: World, +h: U32) -> Bool:
 def World.memo(~limits: Cfg.Limits, w: World, +h: U32, +m: Memo) -> World:
   match w:
     case World{u, ms, td, z, pl}:
-      World{u, Memos.add(~limits, ms, h, Read{h, False{}}, Read.first(~limits), m), td, z, pl}
+      World{u, Memos.add(~limits, ms, h, Read{h, False{}}, Read.first(limits), m), td, z, pl}
 
 # the number of the block of a template
 type Placed is Data:
@@ -1808,7 +1808,7 @@ def World.new(~limits: Cfg.Limits, w: World, +t: Tpl) -> Placed:
   match w:
     case World{+u, ms, td, z, pl}:
       +h = Tpl.hash(t)
-      Placed{u, World{1n+u, Memos.add(~limits, ms, h, Read{h, False{}}, Read.first(~limits), Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z, pl}}
+      Placed{u, World{1n+u, Memos.add(~limits, ms, h, Read{h, False{}}, Read.first(limits), Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z, pl}}
 
 def World.place.of(~limits: Cfg.Limits, h: Hit, w: World, t: Tpl) -> Placed:
   match h:
@@ -1848,14 +1848,14 @@ def Lit.is_number(v: Cd.Val) -> Bool:
     case _:
       False{}
 
-def Lit.limit(~limits: Cfg.Limits) -> Nat:
+def Lit.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, Cfg.Calls{n, _, _, _, _, _}, _, _, _, _, _}:
       n
 
 # whether the constant v is made in one step: a number is one symbol, whatever its size
 def Lit.is_small(~limits: Cfg.Limits, +v: Cd.Val) -> Bool:
-  Bool.any(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, Lit.limit(~limits))))
+  Bool.any(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, Lit.limit(limits))))
 
 # n less the size of c, a code with no case; 0 when it has one
 def Code.left(c: Cd.Code, n: Nat) -> Nat:
@@ -1897,14 +1897,14 @@ def Code.left(c: Cd.Code, n: Nat) -> Nat:
     case _ 1n+p:
       1n+p
 
-def Code.limit(~limits: Cfg.Limits) -> Nat:
+def Code.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, Cfg.Calls{_, n, _, _, _, _}, _, _, _, _, _}:
       n
 
 # a copy of c costs no more than a jump to it
 def Code.is_small(~limits: Cfg.Limits, c: Cd.Code) -> Bool:
-  Nat.is_lt(0n, Code.left(c, Code.limit(~limits)))
+  Nat.is_lt(0n, Code.left(c, Code.limit(limits)))
 
 def Atom.is_loc(a: Cd.Atom, l: Nat) -> Bool:
   match a:
@@ -2237,16 +2237,16 @@ def Frs.count(fs: List<&2, Fr>, first: Bool, +room: Nat) -> Nat:
       +n = Nat.max(1n, Syms.weight(vs))
       Frs.count.if(Bool.any(Bool.any(first, u => Nat.is_le(n, room)), u => List.waits(f, List.length(&2, Sym, vs))), u => Frs.count(rest, False{}, Nat.sub(room, n)))
 
-def Frs.room(~limits: Cfg.Limits) -> Nat:
+def Frs.room(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, Cfg.Calls{_, _, n, _, _, _}, _, _, _, _, _}:
       n
 
 def Frs.top(~limits: Cfg.Limits, +fs: List<&2, Fr>) -> List<&2, Fr>:
-  List.take(&2, Fr, fs, Frs.count(fs, True{}, Frs.room(~limits)))
+  List.take(&2, Fr, fs, Frs.count(fs, True{}, Frs.room(limits)))
 
 def Frs.older(~limits: Cfg.Limits, +fs: List<&2, Fr>) -> List<&2, Fr>:
-  List.drop(&2, Fr, fs, Frs.count(fs, True{}, Frs.room(~limits)))
+  List.drop(&2, Fr, fs, Frs.count(fs, True{}, Frs.room(limits)))
 
 def St.with(s: St, fs: List<&2, Fr>) -> St:
   match s:
@@ -2263,7 +2263,7 @@ def Frs.pushes(~limits: Cfg.Limits, n: Nat, +t: Tab, +sl: Bool, fs: List<&2, Fr>
     case _ Nil{}:
       Pushes.ok{Nil{}}
     case 1n+p Con{+f, +rest}:
-      +k = Frs.count(Con{f, rest}, True{}, Frs.room(~limits))
+      +k = Frs.count(Con{f, rest}, True{}, Frs.room(limits))
       Made.push(Frs.tpl(~limits, t, Fl.Way.frame{}, List.take(&2, Fr, Con{f, rest}, k), sl), u => Frs.pushes(~limits, p, t, sl, List.drop(&2, Fr, Con{f, rest}, k)))
     case 0n _:
       Pushes.no{}
@@ -2280,7 +2280,7 @@ def St.end(r: Pushes, go: Bool, s: St, e: End) -> Act:
 
 # the same; the frames fs wait
 def St.push(~limits: Cfg.Limits, +s: St, go: Bool, fs: List<&2, Fr>, e: End) -> Act:
-  St.end(Frs.pushes(~limits, Abs.fuel(~limits), St.tab(s), St.is_slow(s), fs), go, s, e)
+  St.end(Frs.pushes(~limits, Abs.fuel(limits), St.tab(s), St.is_slow(s), fs), go, s, e)
 
 # what a block can end with, once some values are built
 type Fin is Data:
@@ -2330,7 +2330,7 @@ def St.tail(~limits: Cfg.Limits, +s: St, go: Bool, ss: List<&2, Sym>, f: Fin) ->
 # of one of its own.
 
 # how many values a jump may give
-def Jump.limit(~limits: Cfg.Limits) -> Nat:
+def Jump.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, Cfg.Calls{_, _, _, n, _, _}, _, _, _, _, _}:
       n
@@ -2380,7 +2380,7 @@ def AbsSyms.atoms(r: AbsSyms) -> List<&2, Fl.Atom>:
 # the values that the environment e holds, in the order in which a template takes them: so
 # Atoms.within finds each one among the first
 def Env.atoms(~limits: Cfg.Limits, +t: Tab, e: List<&2, Sym>) -> List<&2, Fl.Atom>:
-  List.reverse(&2, Fl.Atom, AbsSyms.atoms(Abs.syms(~limits, Abs.fuel(~limits), t, False{}, e, Abs.start())))
+  List.reverse(&2, Fl.Atom, AbsSyms.atoms(Abs.syms(~limits, Abs.fuel(limits), t, False{}, e, Abs.start())))
 
 def Tpl.env(h: Tpl, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match h:
@@ -2443,7 +2443,7 @@ def St.weight(s: St) -> Nat:
 # the same with a frame, which gets a value that it does not use: it can have
 # more values than a jump gives
 def St.box(~limits: Cfg.Limits, +s: St) -> Maybe<&2, Act>:
-  St.box.of(~limits, Frs.count(St.frames(s), False{}, Nat.sub(Frs.room(~limits), St.weight(s))), s)
+  St.box.of(~limits, Frs.count(St.frames(s), False{}, Nat.sub(Frs.room(limits), St.weight(s))), s)
 
 # few: a jump can give all the values
 def St.leave.if(~limits: Cfg.Limits, few: Bool, +s: St, h: Tpl, as: List<&2, Fl.Atom>) -> Maybe<&2, Act>:
@@ -2455,7 +2455,7 @@ def St.leave.if(~limits: Cfg.Limits, few: Bool, +s: St, h: Tpl, as: List<&2, Fl.
 
 # go on with the state s in the block of the template h; None{}: it cannot
 def St.leave(~limits: Cfg.Limits, +s: St, h: Tpl, +as: List<&2, Fl.Atom>) -> Maybe<&2, Act>:
-  St.leave.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Jump.limit(~limits)), s, h, as)
+  St.leave.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Jump.limit(limits)), s, h, as)
 
 # Shared states
 # -------------
@@ -2766,7 +2766,7 @@ def St.join.made(~limits: Cfg.Limits, m: Made, +s: St, x: Sym, as: List<&2, Fl.A
   match m:
     case Made.ok{h, bs}:
       +cs = List.append(&2, Fl.Atom, as, bs)
-      St.join.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, cs), Jump.limit(~limits)), s, x, h, cs)
+      St.join.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, cs), Jump.limit(limits)), s, x, h, cs)
     case Made.miss{i, _}:
       Act.step{St.task(s, i)}
     case Made.no{}:
@@ -3588,7 +3588,7 @@ def St.inline(~limits: Cfg.Limits, c: Maybe<&2, Cd.Code>, s: St, p: Sym) -> Act:
     case None{}:
       Act.fail{}
 
-def Closed.limit(~limits: Cfg.Limits) -> Nat:
+def Closed.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, Cfg.Calls{_, _, _, _, n, _}, _, _, _, _, _}:
       n
@@ -3597,7 +3597,7 @@ def Closed.limit(~limits: Cfg.Limits) -> Nat:
 def Sym.is_closed(~limits: Cfg.Limits, s: Sym) -> Bool:
   match s:
     case Sym.imm{Fl.Val.nat{n}}:
-      Nat.is_le(n, Closed.limit(~limits))
+      Nat.is_le(n, Closed.limit(limits))
     case Sym.imm{Fl.Val.u32{_}}:
       False{}
     case Sym.imm{_}:
@@ -3626,12 +3626,12 @@ def St.part.call(s: St, k: List<&2, Word(8n)>, +d: Bool, p: Sym, x: Sym) -> St:
 # Large bodies
 # ------------
 #
-# A body is in the book of what is known (Fc.Body) when it has at most Fc.Body.limit()
+# A body is in the book of what is known (Fc.Body) when it has at most Fc.Body.limit(limits)
 # instructions. A short one goes in place of its call wherever the oracle lets it. A
 # longer one does so only in a call that knows a number among its arguments: there its
 # arithmetic meets the arithmetic around it, and elsewhere it is only copied.
 
-def Body.short(~limits: Cfg.Limits) -> Nat:
+def Body.short(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, Cfg.Calls{_, _, _, _, _, n}, _, _, _, _, _}:
       n
@@ -3741,7 +3741,7 @@ def Ctx.runs(cx: Ctx, chain: Bool, d: Cd.Def) -> Bool:
 def Body.fit(~limits: Cfg.Limits, b: Maybe<&2, Fc.Body>, runs: Cd.Def -> Bool, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
   match b:
     case Some{Fc.Body{+z, +d}}:
-      Body.when(Bool.all(Bool.or(Nat.is_le(z, Body.short(~limits)), Bool.all(Nat.is_le(z, Fc.Body.limit(~limits)), u => num(u))), u => Bool.not(runs(d))), Fc.Body{z, d})
+      Body.when(Bool.all(Bool.or(Nat.is_le(z, Body.short(limits)), Bool.all(Nat.is_le(z, Fc.Body.limit(limits)), u => num(u))), u => Bool.not(runs(d))), Fc.Body{z, d})
     case b0:
       b0
 
@@ -4079,7 +4079,7 @@ def Tab.holds(n: Nat, +t: Tab, ss: List<&2, Sym>, +i: Nat) -> Bool:
     case _ _:
       False{}
 
-def Hold.limit(~limits: Cfg.Limits) -> Nat:
+def Hold.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, Cfg.Search{n, _, _, _, _, _}, _, _, _, _}:
       n
@@ -4089,7 +4089,7 @@ def Hold.limit(~limits: Cfg.Limits) -> Nat:
 def St.holds(~limits: Cfg.Limits, s: St, +i: Nat) -> Bool:
   match s:
     case St{_, _, +t, Mode{_, _, _, _, True{}, _, Some{e}}}:
-      Tab.holds(Hold.limit(~limits), t, e, i)
+      Tab.holds(Hold.limit(limits), t, e, i)
     case _:
       False{}
 
@@ -4239,7 +4239,7 @@ def St.unpair(~limits: Cfg.Limits, p: Parts, +s: St, c: Cd.Code, e: List<&2, Sym
       St.unpair.new(~limits, s, c, e, i, x, St.tab(s))
 
 # how many symbols to look at to see that a value is Data
-def Data.limit(~limits: Cfg.Limits) -> Nat:
+def Data.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, Cfg.Search{_, n, _, _, _, _}, _, _, _, _}:
       n
@@ -4421,7 +4421,7 @@ def St.eval.of(~limits: Cfg.Limits, l: Look, +s: St, +x: Sym) -> Act:
     case Look.nam{_, Ent{_, Node.pap{_, _, _}, _, _}}:
       St.ret(~limits, St.moved(s), x)
     case l0:
-      Eval.data(~limits, Tab.data(Data.limit(~limits), St.tab(s), [x]), l0, s, x)
+      Eval.data(~limits, Tab.data(Data.limit(limits), St.tab(s), [x]), l0, s, x)
 
 def St.eval(~limits: Cfg.Limits, +s: St, +x: Sym) -> Act:
   St.eval.of(~limits, Tab.look(St.tab(s), x), s, x)
@@ -4471,7 +4471,7 @@ def Tab.left(n: Nat, +t: Tab, ss: List<&2, Sym>) -> Nat:
       n0
 
 # at most how big a value is that is not built
-def Node.room(~limits: Cfg.Limits, nd: Node) -> Nat:
+def Node.room(limits: Cfg.Limits, nd: Node) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, Cfg.Search{_, _, +closure, row, node, _}, _, _, _, _}:
       match nd:
@@ -4500,7 +4500,7 @@ def Ent.node(e: Ent) -> Node:
 
 # s, once the name i is built when it is big
 def St.trim(~limits: Cfg.Limits, s: St, +t: Tab, +i: Nat) -> St:
-  St.big(Nat.is_eq(Tab.left(Node.room(~limits, Ent.node(Tab.at(t, i))), t, [Sym.nam{i}]), 0n), s, i)
+  St.big(Nat.is_eq(Tab.left(Node.room(limits, Ent.node(Tab.at(t, i))), t, [Sym.nam{i}]), 0n), s, i)
 
 # s, after a step to the code c, whose environment is e and then the value that r
 # names
@@ -4701,7 +4701,7 @@ def Sel.of(x: Maybe<&2, Sym>, y: Maybe<&2, Sym>, +s: St, r: Nt.Rel, a: Sym, b: S
     case _ _:
       None{}
 
-def Arm.steps(~limits: Cfg.Limits) -> Nat:
+def Arm.steps(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, Cfg.Search{_, _, _, _, _, n}, _, _, _, _}:
       n
@@ -4717,7 +4717,7 @@ def Sym.unit_of(x: Sym) -> Maybe<&2, List<&2, Word(8n)>>:
 def Sel.ways(~limits: Cfg.Limits, j: Maybe<&2, List<&2, Word(8n)>>, k: Maybe<&2, List<&2, Word(8n)>>, +cx: Ctx, +s: St, +c: Cd.Code, +e: List<&2, Sym>, +i: Nat, q: Nt.Rel, a: Sym, b: Sym) -> Maybe<&2, Act>:
   match j k:
     case Some{+j0} Some{+k0}:
-      Sel.of(Arm.end(Arm.steps(~limits), c, cx, e, i, j0), Arm.end(Arm.steps(~limits), c, cx, e, i, k0), s, q, a, b)
+      Sel.of(Arm.end(Arm.steps(limits), c, cx, e, i, j0), Arm.end(Arm.steps(limits), c, cx, e, i, k0), s, q, a, b)
     case _ _:
       None{}
 
@@ -4772,7 +4772,7 @@ def St.code(~limits: Cfg.Limits, c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>
       St.unpair(~limits, Look.parts(Tab.look(St.tab(s), Atom.sym(e, a)), St.tab(s)), s, c2, e)
     case Cd.Code.data{a, c2}:
       +x = Atom.sym(e, a)
-      St.data(~limits, Tab.data(Data.limit(~limits), St.tab(s), [x]), s, x, c2, e)
+      St.data(~limits, Tab.data(Data.limit(limits), St.tab(s), [x]), s, x, c2, e)
     case Cd.Code.mat{a, k, h, m}:
       St.mat(~limits, Tab.look(St.tab(s), Atom.sym(e, a)), s, k, h, m, e)
     case Cd.Code.case{+a, +k, +n, +h, +m}:
@@ -4807,7 +4807,7 @@ def St.do(~limits: Cfg.Limits, +cx: Ctx, s: St) -> Act:
       St.run(~limits, r, cx, St{r, fs, t, o})
 
 # how many values a block binds before the next block goes on
-def Block.limit(~limits: Cfg.Limits) -> Nat:
+def Block.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, Cfg.Budget{n, _, _, _}, _, _, _}:
       n
@@ -4869,7 +4869,7 @@ def St.can_leave(s: St) -> Bool:
 
 # what to do in the state s
 def St.act(~limits: Cfg.Limits, cx: Ctx, +s: St) -> Act:
-  St.act.if(~limits, Bool.any(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit(~limits)), u => Bool.not(St.can_leave(s))), cx, s)
+  St.act.if(~limits, Bool.any(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit(limits)), u => Bool.not(St.can_leave(s))), cx, s)
 
 # Code
 # ----
@@ -5146,7 +5146,7 @@ type Acted is Data:
 
 # at least how many acts are left when a path goes on with a copy of a block that it would
 # go to with frames of its own: a copy saves no frames, and costs only code
-def Recall.reserve(~limits: Cfg.Limits) -> Nat:
+def Recall.reserve(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, Cfg.Budget{_, n, _, _}, _, _, _}:
       n
@@ -5157,7 +5157,7 @@ def Recall.copies.of(~limits: Cfg.Limits, fs: List<&2, Fr>, w: World) -> Bool:
     case Nil{} _:
       False{}
     case _ World{_, _, _, z, _}:
-      Nat.is_lt(Recall.reserve(~limits), z)
+      Nat.is_lt(Recall.reserve(limits), z)
 
 def Recall.copies(~limits: Cfg.Limits, +s: St, w: World) -> Bool:
   Recall.copies.of(~limits, Frs.older(~limits, St.frames(s)), w)
@@ -5205,7 +5205,7 @@ def Recall.if(~limits: Cfg.Limits, few: Bool, +s: St, +t: Tpl, as: List<&2, Fl.A
 def Recall.made(~limits: Cfg.Limits, m: Made, +s: St, w: World) -> Acted:
   match m:
     case Made.ok{t, +as}:
-      Recall.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Jump.limit(~limits)), s, t, as, w)
+      Recall.if(~limits, Nat.is_le(List.length(&2, Fl.Atom, as), Jump.limit(limits)), s, t, as, w)
     case Made.miss{i, _}:
       Acted{Act.step{St.task(s, i)}, w}
     case Made.no{}:
@@ -5342,7 +5342,7 @@ def Plain.jump(~limits: Cfg.Limits, w: World, cx: Ctx, +t: Tpl, next: Fl.Code ->
     case w0:
       Plain.new(World.place(~limits, w0, Tpl.plain(t)), cx, t, next)
 
-def Guess.limit(~limits: Cfg.Limits) -> Nat:
+def Guess.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, Cfg.Budget{_, _, n, _}, _, _, _}:
       n
@@ -5366,7 +5366,7 @@ def Drive.run(~limits: Cfg.Limits, n: Nat, +cx: Ctx, +t: Tpl, r: Acted, +h: Choo
     case 1n+p Acted{Act.memo{s}, w}:
       Drive.run(~limits, p, cx, t, World.recall(~limits, s, w), h)
     case 1n+(+p) Acted{Act.shape{+a, +k, +x, +y, +z, +s, +m, +g}, +w}:
-      Shape.then(Drive.guess(~limits, Guess.limit(~limits), cx, St.act(~limits, cx, St.opened(s, y, z, k))),
+      Shape.then(Drive.guess(~limits, Guess.limit(limits), cx, St.act(~limits, cx, St.opened(s, y, z, k))),
         +r => Plain.jump(~limits, w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r}, o, Drive.run(~limits, p, cx, t, World.next(~limits, cx, St.shaped(s, a, k, x, y, z, r), w1), h),
           w2 => h2 => Drive.run(~limits, p, cx, t, World.next(~limits, cx, m, w2), h2))),
         u => Drive.run(~limits, p, cx, t, World.next(~limits, cx, g, w), h))
@@ -5486,7 +5486,7 @@ def Code.lists(n: Nat, c: Cd.Code) -> Bool:
 def St.walks(~limits: Cfg.Limits, s: St, e: List<&2, Sym>) -> Bool:
   match s:
     case St{_, _, t, Mode{Nil{}, _, _, _, _, True{}, ev}}:
-      Bool.any(Nat.is_lt(Tab.vals(t), Block.limit(~limits)),
+      Bool.any(Nat.is_lt(Tab.vals(t), Block.limit(limits)),
         u => Nat.is_lt(List.length(&2, Sym, Maybe.default(&2, List<&2, Sym>, ev, Nil{})), List.length(&2, Sym, e)))
     case _:
       False{}
@@ -5610,7 +5610,7 @@ def Pace.pick(~limits: Cfg.Limits, ok: Bool, n: Nat, z: Nat, +c: Cd.Code, +cx: C
 def Pace.from(~limits: Cfg.Limits, z: Nat, n: Nat, cx: Ctx, s: St, w: World) -> Pace:
   match s:
     case St{Run.code{+c, +e}, +fs, +t, +o}:
-      Pace.pick(~limits, Bool.all(Mode.runs(o), u => Nat.is_lt(Tab.vals(t), Block.limit(~limits))), n, z, c, cx, e, fs, t, o, w)
+      Pace.pick(~limits, Bool.all(Mode.runs(o), u => Nat.is_lt(Tab.vals(t), Block.limit(limits))), n, z, c, cx, e, fs, t, o, w)
     case s0:
       Pace.act{n, St.act(~limits, cx, s0), World.at(w, z)}
 
@@ -5666,7 +5666,7 @@ def Drive.fast(~limits: Cfg.Limits, m: Nat, +cx: Ctx, +t: Tpl, r: Pace, +h: Choo
     case 1n+l Pace.act{1n+p, Act.memo{s}, w}:
       Drive.fast(~limits, l, cx, t, Pace.of(p, World.recall(~limits, s, w)), h)
     case 1n+(+l) Pace.act{1n+(+p), Act.shape{+a, +k, +x, +y, +z, +s, +m2, +g}, +w}:
-      Shape.then(Drive.guess(~limits, Guess.limit(~limits), cx, St.act(~limits, cx, St.opened(s, y, z, k))),
+      Shape.then(Drive.guess(~limits, Guess.limit(limits), cx, St.act(~limits, cx, St.opened(s, y, z, k))),
         +r => Plain.jump(~limits, w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r}, o, Drive.fast(~limits, l, cx, t, Pace.next(~limits, p, cx, St.shaped(s, a, k, x, y, z, r), w1), h),
           w2 => h2 => Drive.fast(~limits, l, cx, t, Pace.next(~limits, p, cx, m2, w2), h2))),
         u => Drive.fast(~limits, l, cx, t, Pace.next(~limits, p, cx, g, w), h))
@@ -5691,7 +5691,7 @@ type Blocks is Data:
 
 # whether a block of n values has a plain version: a jump must give it its values
 def Plain.fits(~limits: Cfg.Limits, sl: Bool, n: Nat) -> Bool:
-  Bool.and(Bool.not(sl), Nat.is_le(n, Jump.limit(~limits)))
+  Bool.and(Bool.not(sl), Nat.is_le(n, Jump.limit(limits)))
 
 def First.if(ok: Bool, i: Nat, rest: List<&2, Sym>) -> List<&2, Sym>:
   match ok:
@@ -6305,7 +6305,7 @@ def Wished.kinds(w: Wished) -> Maybe<&2, Kinds()>:
       Kinds.if(Bool.all(Kinds.some(js), u => Kinds.loop(cs, js)), js)
 
 # at how many cases to look
-def Wish.cases(~limits: Cfg.Limits) -> Nat:
+def Wish.cases(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, Cfg.Budget{_, _, _, n}, _, _, _}:
       n
@@ -6316,7 +6316,7 @@ def Loop.find.if(~limits: Cfg.Limits, may: Bool, i: Fc.Info, cx: Ctx, d: Cd.Def)
     case True{} Fc.Info{_, _, _, Some{Fc.Arith{_, _}}, _}:
       None{}
     case True{} Fc.Info{+ds, _, _, _, _}:
-      Wished.kinds(Code.wish(1n, Def.code(d), [Args.own(ds, 0n)], 1n, cx, Wish{Kinds.none(ds), Wish.cases(~limits), Nil{}}))
+      Wished.kinds(Code.wish(1n, Def.code(d), [Args.own(ds, 0n)], 1n, cx, Wish{Kinds.none(ds), Wish.cases(limits), Nil{}}))
     case False{} _:
       None{}
 
@@ -6437,20 +6437,20 @@ def Blocks.replayed(b: Blocks) -> Maybe<&2, List<&2, Fl.Block>>:
       None{}
 
 # how much code of other defs a def of the size z may take
-def Growth.of(~limits: Cfg.Limits, +z: Nat) -> Nat:
+def Growth.of(limits: Cfg.Limits, +z: Nat) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, _, Cfg.Cost{initial, rate, _, _}, _, _}:
       Nat.add(initial, Nat.mul(rate, z))
 
 # how many acts a def of the size z may take
-def Acts.of(~limits: Cfg.Limits, +z: Nat) -> Nat:
+def Acts.of(limits: Cfg.Limits, +z: Nat) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, _, Cfg.Cost{_, _, initial, rate}, _, _}:
       Nat.add(initial, Nat.mul(rate, z))
 
 # the oracle of a def of the size z, for n defs in place of their calls
 def Oracle.of(~limits: Cfg.Limits, n: Nat, z: Nat) -> Oracle:
-  Oracle.fuel{n, Growth.of(~limits, z)}
+  Oracle.fuel{n, Growth.of(limits, z)}
 
 # own: what the scope of a def says of its own name. It has this name when the def can call itself
 def Loop.of(own: Maybe<&2, Fc.Info>) -> Loop:
@@ -6482,7 +6482,7 @@ def Call.opt(~limits: Cfg.Limits, n: Nat, +ns: Infos, +i: Fc.Info, +d: Cd.Def) -
       Opt{Fa.Def.call(Infos.defs(ns), Info.ds(i), d), None{}}
     case 1n+p:
       +z = Fc.Def.size(d)
-      Blocks.opt(Def.calls(~limits, d, i, Ctx{Def.home(d), d, ns}, Oracle.of(~limits, 1n+p, z), Acts.of(~limits, z)), u => Fa.Def.call(Infos.defs(ns), Info.ds(i), d))
+      Blocks.opt(Def.calls(~limits, d, i, Ctx{Def.home(d), d, ns}, Oracle.of(~limits, 1n+p, z), Acts.of(limits, z)), u => Fa.Def.call(Infos.defs(ns), Info.ds(i), d))
 
 def Value.opt(~limits: Cfg.Limits, n: Nat, +ns: Infos, +i: Fc.Info, +d: Cd.Def) -> Opt:
   match n:
@@ -6490,7 +6490,7 @@ def Value.opt(~limits: Cfg.Limits, n: Nat, +ns: Infos, +i: Fc.Info, +d: Cd.Def) 
       Opt{Fa.Def.value(Info.ds(i), d), None{}}
     case 1n+p:
       +z = Fc.Def.size(d)
-      Blocks.opt(Def.values(~limits, d, i, Ctx{Val.home(d), d, ns}, Oracle.of(~limits, 1n+p, z), Acts.of(~limits, z)), u => Fa.Def.value(Info.ds(i), d))
+      Blocks.opt(Def.values(~limits, d, i, Ctx{Val.home(d), d, ns}, Oracle.of(~limits, 1n+p, z), Acts.of(limits, z)), u => Fa.Def.value(Info.ds(i), d))
 
 # the best blocks for the calls of the def d that n defs in place of calls allow.
 # i: what is known of d; ns: what is known of the defs that it calls

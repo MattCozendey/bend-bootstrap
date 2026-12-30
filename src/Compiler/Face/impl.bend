@@ -653,12 +653,12 @@ def Def.size(d: Cd.Def) -> Nat:
       Code.size(c)
 
 # at most how much code goes in place of a call, and how large its term is
-def Body.limit(~limits: Cfg.Limits) -> Nat:
+def Body.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{Cfg.Inline{n, _, _, _}, _, _, _, _, _, _, _}:
       n
 
-def Term.limit(~limits: Cfg.Limits) -> Nat:
+def Term.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{Cfg.Inline{_, n, _, _}, _, _, _, _, _, _, _}:
       n
@@ -673,10 +673,10 @@ def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
 def Body.of(~limits: Cfg.Limits, copy: Bool, +d: Cd.Def) -> Maybe<&2, Body>:
   match copy:
     case True{}:
-      Some{Body{1n+Body.limit(~limits), d}}
+      Some{Body{1n+Body.limit(limits), d}}
     case False{}:
       +z = Def.size(d)
-      Body.fit(Nat.is_le(z, Body.limit(~limits)), z, d)
+      Body.fit(Nat.is_le(z, Body.limit(limits)), z, d)
 
 def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
   match v:
@@ -722,19 +722,19 @@ def Body.rec.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
 
 # at most how much code of a def that calls itself goes in place of a call, and how large its
 # term is
-def Body.rec.limit(~limits: Cfg.Limits) -> Nat:
+def Body.rec.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{Cfg.Inline{_, _, n, _}, _, _, _, _, _, _, _}:
       n
 
-def Term.rec.limit(~limits: Cfg.Limits) -> Nat:
+def Term.rec.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{Cfg.Inline{_, _, _, n}, _, _, _, _, _, _, _}:
       n
 
 def Body.rec.of(~limits: Cfg.Limits, +d: Cd.Def) -> Maybe<&2, Body>:
   +z = Def.size(d)
-  Body.rec.fit(Nat.is_le(z, Body.rec.limit(~limits)), z, d)
+  Body.rec.fit(Nat.is_le(z, Body.rec.limit(limits)), z, d)
 
 def Body.rec.if(~limits: Cfg.Limits, rec: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
   match rec:
@@ -783,8 +783,8 @@ def Def.body(~limits: Cfg.Limits, +d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&
   match d:
     case Bk.Def{+k, +t, +v, +o}:
       +c = Copy.is(k)
-      Body.const(Term.const(v, False{}), u => Body.pick(~limits, Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit(~limits)))), c,
-        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit(~limits))), Term.has(v, k)), z => code(Bk.Def{k, t, v, o})))
+      Body.const(Term.const(v, False{}), u => Body.pick(~limits, Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit(limits)))), c,
+        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit(limits))), Term.has(v, k)), z => code(Bk.Def{k, t, v, o})))
 
 # Chains
 #

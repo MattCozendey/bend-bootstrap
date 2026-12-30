@@ -1359,7 +1359,7 @@ def Held.code(ws: List<&2, Held>, old: Fl.Code, h: Nt.Home, all: List<&2, Fl.Blo
     case Con{Held{f, +as}, rest}:
       Ret.code(Frame.code(Block.at(all, f, h), 1n+List.length(&2, Fl.Atom, as)), old, c => go(c, as, rest))
 
-def Join.limit(~limits: Cfg.Limits) -> Nat:
+def Join.limit(limits: Cfg.Limits) -> Nat:
   match limits:
     case Cfg.Limits{_, _, _, _, _, _, _, n}:
       n
@@ -1398,7 +1398,7 @@ def Code.join(~limits: Cfg.Limits, z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, S
     case +z0 Fl.Code.more{a, x, y}:
       Got.code(Gots.of([a], env, n), +as => +m => Fl.Code.more{Atoms.nth(as, 0n), Code.join(~limits, z0, x, m, env, ks, ws, h, all), Code.join(~limits, z0, y, m, env, ks, ws, h, all)})
     case +z0 Fl.Code.num{+t, a, +x, y}:
-      Got.code(Gots.of([a], env, n), +as => +m => Bool.code(Nat.is_lt(z0, Join.limit(~limits)) && (Num.is_u32(t) && Atom.is_u32(ks, Atoms.nth(as, 0n))), u => Code.join(~limits, z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Atoms.nth(as, 0n), Code.join(~limits, z0, x, m, env, Known.num(ks, t, Atoms.nth(as, 0n)), ws, h, all), Code.join(~limits, z0, y, m, env, ks, ws, h, all)}))
+      Got.code(Gots.of([a], env, n), +as => +m => Bool.code(Nat.is_lt(z0, Join.limit(limits)) && (Num.is_u32(t) && Atom.is_u32(ks, Atoms.nth(as, 0n))), u => Code.join(~limits, z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Atoms.nth(as, 0n), Code.join(~limits, z0, x, m, env, Known.num(ks, t, Atoms.nth(as, 0n)), ws, h, all), Code.join(~limits, z0, y, m, env, ks, ws, h, all)}))
     case +z0 Fl.Code.test{r, a, b, x, y}:
       Got.code(Gots.of([a, b], env, n), +as => +m => Fl.Code.test{r, Atoms.nth(as, 0n), Atoms.nth(as, 1n), Code.join(~limits, z0, x, m, env, ks, ws, h, all), Code.join(~limits, z0, y, m, env, ks, ws, h, all)})
     case +z0 Fl.Code.len{a, x, y}:
@@ -1728,7 +1728,7 @@ def Walk.code(t: Walk, +c: Fl.Code) -> Fl.Code:
 def Block.join(~limits: Cfg.Limits, b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Fl.Block:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      Fl.Block{f, w, n, Walk.code(Walk.of(h, all, Fl.Block{f, w, n, c}), Code.join(~limits, Join.limit(~limits), c, n, Syms.atoms(Locs.from(n, 0n)), Nil{}, Nil{}, h, all))}
+      Fl.Block{f, w, n, Walk.code(Walk.of(h, all, Fl.Block{f, w, n, c}), Code.join(~limits, Join.limit(limits), c, n, Syms.atoms(Locs.from(n, 0n)), Nil{}, Nil{}, h, all))}
 
 def Blocks.join.go(~limits: Cfg.Limits, bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   match bs:
