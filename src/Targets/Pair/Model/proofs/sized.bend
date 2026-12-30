@@ -32,11 +32,11 @@ def sized.set(~X: Data, ~Sized: X -> Data, b: Bool, +xs: S.Actors(X), +j: Nat, +
 def sized.idle(~X: Data, ~Sized: X -> Data, -a: Re.MA(X), +x: X, e: {a == Some{H.Actor{x, None{}}} : Re.MA(X)}, h: F.Actor.sized(~X, ~Sized, a)) -> Sized(x):
   (%e : F.Actor.sized(~X, ~Sized, _); h : F.Actor.sized(~X, ~Sized, Some{H.Actor{x, None{}}}))
 
-def sized.launched(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~keeps: F.Drive.sized(E, X, drive, Sized), p: H.Pulse<X>, +e: E, +k: Nat, +t: H.Regions(), +ps: H.Ports(), +w: Bool, +x: X, +i: T.Bytes(), ran: {p == drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) : H.Pulse<X>}, +h: Sized(x)) ->
+def sized.launched(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~keeps: F.Drive.sized(E, X, drive, Sized), p: H.Pulse<X>, +e: E, +k: Nat, +t: H.Regions(), +ps: H.Ports(), +w: Bool, +x: X, +i: T.Bytes(), ran: {Some{p} == drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) : Maybe<&2, H.Pulse<X>>}, +h: Sized(x)) ->
   F.Actor.sized(~X, ~Sized, Some{H.Actor{x, Some{p}}}):
   match p:
     case H.Pulse.reply{+y, +q}:
-      (h, keeps(e)(k)(t)(ps)(w)(x)(i)(y)(q)(h)(Equal.sym(H.Pulse<X>, H.Pulse.reply{y, q}, drive(e)(k)(H.Live{k, t, ps})(w)(x)(i), ran)))
+      (h, keeps(e)(k)(t)(ps)(w)(x)(i)(y)(q)(h)(Equal.sym(Maybe<&2, H.Pulse<X>>, Some{H.Pulse.reply{y, q}}, drive(e)(k)(H.Live{k, t, ps})(w)(x)(i), ran)))
     case H.Pulse.end{_, _}:
       h
 
@@ -52,7 +52,7 @@ def AS(~X: Data, ~Sized: X -> Data, -E: Data, h: H.Host<E, X>, k: Nat) -> Data:
   F.Actor.sized(~X, ~Sized, S.actor(~X, S.Host.actors(E, X, h), k))
 
 # all: each actor before the request
-def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: H.Response<H.Host<E, X>>, m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, +k: Nat, fine: Fine(e),
+def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: H.Response<H.Host<E, X>>, m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, +k: Nat, fine: Fine(e),
   all: @+j: Nat -> F.Actor.sized(~X, ~Sized, S.actor(~X, xs, j)), old: F.Actor.sized(~X, ~Sized, S.actor(~X, xs, k))) -> AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, r), k):
   match m:
     case S.Move.none{+a, _, er}:
@@ -67,7 +67,7 @@ def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
     case S.Move.lost{_, +j, _, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), xs}, H.Answer.lost{}}, er) : AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, _), k)
       old
-    case S.Move.launch{+j, _, _, _, +e1, +e2, +y, +z, +w, +bs, +ys, +qs, _, _, _, cur, _, _, ran, _, er}:
+    case S.Move.launch{+j, _, _, _, +e1, +e2, +y, +z, +w, +bs, +ys, +qs, _, _, _, cur, _, _, ran, er}:
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e2, Po.Run(qs, j, ys), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, Some{z}})}, H.Answer.ok{}}, er) : AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, _), k)
       sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, Some{H.Actor{y, Some{z}}}, {==},
         sized.launched(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Sized, ~keeps, z, e1, j, registry(e1), ps, w, y, bs, ran, sized.idle(~X, ~Sized, S.actor(~X, xs, j), y, cur, all(j))), old)
@@ -78,7 +78,7 @@ def move.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
       %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : AS(~X, ~Sized, E, S.Response.host(H.Host<E, X>, _), k)
       sized.set(~X, ~Sized, Nat.is_eq(j, k), xs, j, k, None{}, {==}, Unit{}, old)
 
-def step.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), h: H.Host<E, X>, +q: H.Request, +k: Nat, fine: Fine(S.Host.env(E, X, h)),
+def step.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), h: H.Host<E, X>, +q: H.Request, +k: Nat, fine: Fine(S.Host.env(E, X, h)),
   all: @+j: Nat -> AS(~X, ~Sized, E, h, j), old: AS(~X, ~Sized, E, h, k)) -> AS(~X, ~Sized, E, S.Host.step(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q), k):
   match h:
     case H.Host{+e, +ps, +xs}:
@@ -92,7 +92,7 @@ def none.sized(~X: Data, ~Sized: X -> Data, k: Nat) -> F.Actor.sized(~X, ~Sized,
       Unit{}
 
 # LEMMA: at the start and after each request, each machine of the host is Sized
-def host.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), ~holds: F.Table.keeps(E, X, registry, change, route, read, local, start, drive, publish, ask, external, Fine), +e0: E, +fine: Fine(e0), qs: List<&2, H.Request>, +k: Nat) -> AS(~X, ~Sized, E, S.Host.after(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.Host.opened(E, X, e0), qs), k):
+def host.sized(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, ~Sized: X -> Data, ~Fine: E -> Data, ~from: F.Start.sized(E, X, start, Sized, Fine), ~keeps: F.Drive.sized(E, X, drive, Sized), ~holds: F.Table.keeps(E, X, registry, change, route, read, local, start, drive, publish, ask, external, Fine), +e0: E, +fine: Fine(e0), qs: List<&2, H.Request>, +k: Nat) -> AS(~X, ~Sized, E, S.Host.after(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, S.Host.opened(E, X, e0), qs), k):
   match qs:
     case Nil{}:
       none.sized(~X, ~Sized, k)
