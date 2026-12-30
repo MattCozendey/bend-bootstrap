@@ -63,36 +63,36 @@ def open.freed(pins: List<&2, H.Pin>, +ps: H.Ports(), +qs: H.Ports(), +o: Nat, f
       (+c, (_, g)) = f
       open.freed(rest, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), qs, o, g, open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{c}, o, {==}, h))
 
-def move.open(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: Fi.RR(E, X), m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, +o: Nat, h: Open(ps, o)) ->
+def move.open(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: Fi.RR(E, X), m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, +o: Nat, op: Open(ps, o)) ->
   Open(Fi.RP(E, X, r), o):
   match m:
     case S.Move.none{+an, _, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{e, ps, xs}, an}, er) : Open(Fi.RP(E, X, _), o)
-      h
+      op
     case S.Move.env{_, +g, +an, +mv, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{g, ps, xs}, an}, er) : Open(Fi.RP(E, X, _), o)
-      h
+      op
     case S.Move.open{_, +j, +y, +got, +no, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, None{}})}, H.Answer.ok{}}, er) : Open(Fi.RP(E, X, _), o)
-      open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, h)
+      open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, op)
     case S.Move.lost{_, +j, +no, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), xs}, H.Answer.lost{}}, er) : Open(Fi.RP(E, X, _), o)
-      open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, h)
+      open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, op)
     case S.Move.launch{+j, +c, +i, +qe, +e1, +e2, +x, +z, +w, +ib, +ys, +qs, +m1, +m2, +idle, +cur, +bound, +seen, +ran, +right, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{e2, Po.Run(qs, j, ys), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{x, Some{z}})}, H.Answer.ok{}}, er) : Open(Fi.RP(E, X, _), o)
-      open.add(Nat.is_eq(j, o), qs, j, H.Port.running{ys}, o, {==}, open.bound(ys, registry(e1), j, ps, qs, o, bound, h))
+      open.add(Nat.is_eq(j, o), qs, j, H.Port.running{ys}, o, {==}, open.bound(ys, registry(e1), j, ps, qs, o, bound, op))
     case S.Move.collect{_, +j, +qe, +x, +z, +ys, +qs, +g, +an, +cur, +runs, +freed, +by, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, x, z)}, an}, er) : Open(Fi.RP(E, X, _), o)
-      open.freed(ys, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), qs, o, freed, open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, h))
+      open.freed(ys, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), qs, o, freed, open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, op))
     case S.Move.stop{_, +j, +qe, +idle, +free, er}:
       %Equal.sym(Fi.RR(E, X), r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : Open(Fi.RP(E, X, _), o)
-      h
+      op
 
-def step.open(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, h: H.Host<E, X>, +q: H.Request, +o: Nat, h: Open(S.Host.ports(E, X, h), o)) ->
+def step.open(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, h: H.Host<E, X>, +q: H.Request, +o: Nat, op: Open(S.Host.ports(E, X, h), o)) ->
   Open(Fi.RP(E, X, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q)), o):
   match h:
     case H.Host{+e, +ps, +xs}:
-      move.open(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, e, ps, xs, q, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Host{e, ps, xs}, q), M.moves(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, e, ps, xs, q), o, h)
+      move.open(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, e, ps, xs, q, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Host{e, ps, xs}, q), M.moves(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, e, ps, xs, q), o, op)
 
 # What a slot shows
 # -----------------
