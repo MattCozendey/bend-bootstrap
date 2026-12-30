@@ -1,0 +1,141 @@
+import Base
+import ../Native/impl.bend as Nt
+import ../Select/impl.bend as Sl
+import ./impl.bend as Rt
+
+# The collector of a lane
+# =======================
+#
+# UNFINISHED: no proof yet.
+#
+# It is the one of ./impl.bend, with two of its places in registers: where the nursery starts, and where the
+# old space starts. A lane that shows cells to another one first collects, and then moves the start of its old
+# space to its end. So no later collection of its own moves them, or a cell of another lane.
+
+def Reg.start() -> Nat:
+  12n
+
+def Reg.old() -> Nat:
+  13n
+
+# the words before the nursery that hold the frames that the machine watches: how many, then the pointers
+def Watch.back() -> Nat:
+  960n
+
+def Watch.at(i: Nat) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.minus{}, Nt.Exp.reg{Reg.start()}, Nt.Exp.imm{Nt.Wd.num{Nat.sub(Watch.back(), i)}}}
+
+# the address a as a place in the memory of the lane
+def Place.if(is_start: Bool, is_lim: Bool, is_old: Bool, a: Nat, room: Nat) -> Nt.Exp:
+  match is_start is_lim is_old:
+    case True{} _ _:
+      Nt.Exp.reg{Reg.start()}
+    case _ True{} _:
+      Rt.Plus(Nt.Exp.reg{Reg.start()}, Rt.N(room))
+    case _ _ True{}:
+      Nt.Exp.reg{Reg.old()}
+    case _ _ _:
+      Rt.A(a)
+
+def Place.of(+y: Rt.Layout, +a: Nat) -> Nt.Exp:
+  +s = Rt.Layout.start(y)
+  +l = Rt.Layout.lim(y)
+  Place.if(Nat.is_eq(a, s), Nat.is_eq(a, l), Nat.is_eq(a, Rt.Layout.old(y)), a, Nat.sub(l, s))
+
+def Exp.at(e: Nt.Exp, +y: Rt.Layout) -> Nt.Exp:
+  match e:
+    case Nt.Exp.imm{Nt.Wd.adr{a}}:
+      Place.of(y, a)
+    case Nt.Exp.load{x, i}:
+      Nt.Exp.load{Exp.at(x, y), i}
+    case Nt.Exp.field{k, x, i}:
+      Nt.Exp.field{k, Exp.at(x, y), i}
+    case Nt.Exp.byte{x, z}:
+      Nt.Exp.byte{Exp.at(x, y), Exp.at(z, y)}
+    case Nt.Exp.op{o, x, z}:
+      Nt.Exp.op{o, Exp.at(x, y), Exp.at(z, y)}
+    case Nt.Exp.if{o, x, z, a, b}:
+      Nt.Exp.if{o, Exp.at(x, y), Exp.at(z, y), Exp.at(a, y), Exp.at(b, y)}
+    case x:
+      x
+
+def Exps.at(es: List<&2, Nt.Exp>, +y: Rt.Layout) -> List<&2, Nt.Exp>:
+  match es:
+    case Nil{}:
+      Nil{}
+    case Con{e, rest}:
+      Con{Exp.at(e, y), Exps.at(rest, y)}
+
+def Ins.at(c: Nt.Ins, +y: Rt.Layout) -> Nt.Ins:
+  match c:
+    case Nt.Ins.let{e, d}:
+      Nt.Ins.let{Exp.at(e, y), Ins.at(d, y)}
+    case Nt.Ins.if{o, x, z, h, m}:
+      Nt.Ins.if{o, Exp.at(x, y), Exp.at(z, y), Ins.at(h, y), Ins.at(m, y)}
+    case Nt.Ins.call{u, es, d}:
+      Nt.Ins.call{u, Exps.at(es, y), Ins.at(d, y)}
+    case Nt.Ins.store{a, i, e, d}:
+      Nt.Ins.store{Exp.at(a, y), i, Exp.at(e, y), Ins.at(d, y)}
+    case Nt.Ins.set{i, e, d}:
+      Nt.Ins.set{i, Exp.at(e, y), Ins.at(d, y)}
+    case Nt.Ins.jump{f, es}:
+      Nt.Ins.jump{f, Exps.at(es, y)}
+    case Nt.Ins.goto{e, es}:
+      Nt.Ins.goto{Exp.at(e, y), Exps.at(es, y)}
+    case Nt.Ins.ret{e}:
+      Nt.Ins.ret{Exp.at(e, y)}
+    case d:
+      d
+
+# Rt.collect of n words, which also keeps the frames that the machine watches, and says where they are then
+def Collect.code(+n: Nat) -> Nt.Ins:
+  +t = Rt.L(2n+n)
+  +m = Rt.L(3n+n)
+  +r = Rt.L(4n+n)
+  +q = Rt.L(6n+n)
+  Nt.Ins.let{Watch.at(1n), Nt.Ins.let{Nt.Exp.load{Watch.at(0n), 0n}, Nt.Ins.call{Rt.Rt.reserve(), [Rt.Add(Rt.N(n), m)],
+    Rt.If1(Nt.Test.none{}, r, Rt.Ret(Nt.Status.memory()), Rt.Ins.save(n, r, 0n, Nt.Ins.call{Rt.Rt.copy(), [t, Rt.Plus(r, Rt.N(n)), m],
+      Nt.Ins.call{Rt.Rt.tidy(), [r, Rt.Add(Rt.N(n), m), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, q, Rt.Ret(Nt.Status.memory()),
+        Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), t, m], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}))}}}
+
+def Fun.collect(b: Bool, n: Nat, c: Nt.Ins, f: Nt.Fn) -> Nt.Fun:
+  match b n:
+    case True{} 2n+(+p):
+      Nt.Fun{f, 2n+p, Collect.code(p)}
+    case _ m:
+      Nt.Fun{f, m, c}
+
+def Is.collect(+u: Nat, n: Nat) -> Bool:
+  match n:
+    case 2n+(+p):
+      Nat.is_eq(u, Sl.Rt.collect(p))
+    case _:
+      False{}
+
+# whether u starts a collection, moves the cells of the nursery, or moves the old space
+def Is.placed(+u: Nat) -> Bool:
+  Bool.or(Nat.is_eq(u, Rt.Rt.reserve()), Bool.or(Nat.is_eq(u, Rt.Rt.reserve.from()), Bool.or(Nat.is_eq(u, Rt.Rt.gather()), Nat.is_eq(u, Rt.Rt.major()))))
+
+def Fun.placed(b: Bool, c: Nt.Ins, +y: Rt.Layout) -> Nt.Ins:
+  match b:
+    case True{}:
+      Ins.at(c, y)
+    case False{}:
+      c
+
+def Fun.of(f: Nt.Fun, +y: Rt.Layout) -> Nt.Fun:
+  match f:
+    case Nt.Fun{Nt.Fn.rt{+u}, +n, c}:
+      Fun.collect(Is.collect(u, n), n, Fun.placed(Is.placed(u), c, y), Nt.Fn.rt{u})
+    case g:
+      g
+
+def Funs.of(fs: List<&2, Nt.Fun>, +y: Rt.Layout) -> List<&2, Nt.Fun>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{f, rest}:
+      Con{Fun.of(f, y), Funs.of(rest, y)}
+
+def Runtime.funs(+y: Rt.Layout) -> List<&2, Nt.Fun>:
+  Funs.of(Rt.Runtime.funs.of(y), y)

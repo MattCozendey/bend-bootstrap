@@ -6,6 +6,7 @@ import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Native/calls.bend as Nc
 import ../../../Compiler/Runtime/impl.bend as Rt
+import ../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../Compiler/Flow/impl.bend as Fl
 import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Drive/impl.bend as Dr
@@ -24,10 +25,10 @@ import ./impl.bend as Bui
 # ====================================
 #
 # UNFINISHED (../Machine/group.bend): ./impl.bend with the flags of forks in the headers of frames, with
-# room for the helpers, and with a nursery so large that a measurement needs no collection.
+# a mark on each jump to a function of a def, and with room for the helpers.
 
 def Layout() -> Rt.Layout:
-  Rt.Layout{1024, 4194304, 64, 65536, Gr.First.pages(), 16, 134217727}
+  Rt.Layout{1024, Gr.Nursery(), 64, Gr.Slack(), Gr.First.pages(), 16, 134217727}
 
 # Flags
 # -----
@@ -58,12 +59,33 @@ def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +gs: List<&2,
     case Con{w, rest}:
       Con{w, Words.flags(rest, t, gs)}
 
+# whether the first word x is of a jump that says where it goes
+def Word.is_jump(+x: U32) -> Bool:
+  U32.is_lt(U32.sub(U32.and(x, 255), 62), 3)
+
+# the instructions ws, with a mark on each jump to a function of a def
+def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{Cd.Word32.k{+o}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, rest}}}}:
+      Con{Cd.Word32.k{Bool.pick(U32, Word.is_jump(o), U32.or(o, 128), o)}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, Words.marks(rest)}}}}
+    case Con{o, Con{a, Con{b, Con{d, rest}}}}:
+      Con{o, Con{a, Con{b, Con{d, Words.marks(rest)}}}}
+    case vs:
+      vs
+
+def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{n, rest}:
+      Con{n, Words.marks(rest)}
+    case Nil{}:
+      Nil{}
+
 def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>) -> List<&2, Cd.Body>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, top, n, ws}, rest}:
-      Con{Cd.Body{f, top, n, Words.flags(ws, t, Fk.Frames.first(t, f))}, Bodies.flags(rest, t)}
+      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t)}
 
 def Obj.of(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
   Bodies.flags(Bui.Obj.of(Sl.Home.funs(bs)), Fk.Frames.index(Sl.Home.blocks(bs), Bt.BitTree.none{}))
@@ -126,14 +148,45 @@ def Slices.pages(n: U32) -> U32:
 def Boot.out(+n: U32) -> Cd.Out:
   +all = U32.add(Gr.First.pages(), U32.mul(U32.sub(Gr.Lanes(), 1), Gr.Helper.pages()))
   +one = Gr.First.pages()
-  +o1 = Lk.Regs.fill(Start.regs(Layout()), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+  +y = Layout()
+  +o1 = Lk.Regs.fill(Start.regs(y), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))))
   +o2 = Lk.Pages.ask(1, all, all, Cd.Reg.put(16, Cd.Const(one, 0), Cd.Reg.put(17, Cd.Const(one, 0),
     Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
   Lk.Pages.ask(0, n, U32.inc(n), o2)
 
+def Fn.collects() -> Nt.Fn:
+  Nt.Fn.rt{4002n}
+
+def Collects.words(n: Nat, +i: Nat) -> List<&2, Cd.Word32>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.collect(i)}}, Collects.words(p, 1n+i)}
+
+# where the collector is for each number of words, which the machine reads
+def Collects.body() -> Cd.Body:
+  Cd.Body.of(Fn.collects(), 0n, Con{Cd.Word32.k{0}, Collects.words(41n, 0n)})
+
+def Code.head(ws: List<&2, U32>) -> List<&2, U32>:
+  match ws:
+    case Con{a, Con{_, rest}}:
+      Con{a, Con{5, rest}}
+    case vs:
+      vs
+
+# the code starts at the function after the table of the collector
+def Code.skip(ws: List<&2, U32>) -> List<&2, U32>:
+  match ws:
+    case Con{a, Con{b, Con{c, Con{d, rest}}}}:
+      Con{a, Con{b, Con{c, Con{U32.add(d, 42), rest}}}}
+    case vs:
+      vs
+
 def Program.code(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, U32>>:
   +n = U32.from_nat(Lk.Bodies.top(bs, 8n))
-  Lk.Bodies.code(Con{Cd.Out.body(Boot.out(Slices.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, n)
+  Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
+    Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Slices.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
 
 def Bodies.bytes(bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
   Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Bui.Code.bytes(Gr.Group.words(), ws), Program.code(bs))
@@ -147,7 +200,7 @@ def Status(rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
 def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
   match o:
     case Bd.Own{}:
-      Rt.Runtime.funs.of(Layout())
+      Rl.Runtime.funs(Layout())
 
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Tb.Bytes.build(~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Fast, ~Status, Bd.Own{}, 1000n, p)
