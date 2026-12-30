@@ -223,7 +223,7 @@ def mk_flt(
 ) -> made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
   +p = pa
   done(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A, Tw.Term{A, {==}},
-    Ma.flt(c, w, m, ok, l, a, A, Ma.small_new(l, Si.shape_lt(l, hl)), p, ta, ba, oa, old(c, w, m, ok, a, A, p)))
+    Ma.flt(c, w, m, ok, l, a, A, B.fits24_new.go(l, Si.shape_lt(l, hl)), p, ta, ba, oa, old(c, w, m, ok, a, A, p)))
 
 # n successors of X, with the names of N
 def Suced(+c: St.Ctx, n: U32, X: Bk.Term) -> Bk.Term:
@@ -320,7 +320,7 @@ def parts_suc_a(
       %Equal.sym(S.St & U32, r, (St.st(m1), t), e) : Parted<c, w, m, S.Parts.suc.a(_), Mg.Suc(s, u, Y)>
       parts_suc_b(c, w, m, w1, m1, la, s, u, es, h5, Y, T1, p1, q1, S.Mk.two(St.st(m1), 13, 1, t, S.Lab.unit(), 0),
         mk_two(c, w1, m1, ok, 13n, 1, t, S.Lab.unit(), T1, Bk.Term.Lab{u}, {==}, {==}, pt, (%Equal.sym(Mg.Name, u, Mg.Names.get(St.Ctx.N(c), 4), eu) : St.Is(c, w1, S.Lab.unit(), Bk.Term.Lab{_}); is_lab(c, w1, 4, h4, {==})),
-          ol, La.older_small(c, S.Lab.unit(), hc, {==}), {==}))
+          ol, Ma.older_small(c, hc, S.Lab.unit(), {==}), {==}))
 
 def named(-N: Mg.Names, -k0: Mg.Name, -more: Mg.Names, +j: U32, eq: {N == Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)} : Mg.Names}, h: {Mg.Names.has(Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, j) == True{} : Bool}) -> {Mg.Names.has(N, j) == True{} : Bool}:
   %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq) : {Mg.Names.has(_, j) == True{} : Bool}

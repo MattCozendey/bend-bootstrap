@@ -32,17 +32,10 @@ def shape(-X: Type, held: P.Held(X)) -> Shape<X, held>:
 # the search has nothing to do for the question
 # ---------------------------------------------
 
-def none_put(a: Bool, -b: Bool, -ks: Ctx.Names(), -rest: List<&2, Ctx.Names()>) -> {T.Asks.put(Bool.and(a, Bool.and(False{}, b)), ks, rest) == rest : List<&2, Ctx.Names()>}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def none_of(+q: S.Question, +names: Ctx.Marks(), +over: Ctx.Marks(), +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), +nh: {Y.Names.meet(ks, over) == False{} : Bool}) -> {T.Asks.of([q], names, over, once, t, more) == Nil{} : List<&2, Ctx.Names()>}:
   %Equal.sym(V.Ask, V.Question.ask(q, names), V.Ask.goals{ks}, ea) : {T.Ask.wants(_, names, over, once, t, more, Nil{}) == Nil{} : List<&2, Ctx.Names()>}
-  %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, nh) : {T.Asks.put(Bool.and(Bool.not(T.Tried.any(Con{t, more}, ks)), Bool.and(_, T.Bool.else(once, u => V.Names.are_once(V.Part.ks(V.Names.part(ks, V.Tried.x(t))), names)))), ks, Nil{}) == Nil{} : List<&2, Ctx.Names()>}
-  none_put(Bool.not(T.Tried.any(Con{t, more}, ks)), T.Bool.else(once, u => V.Names.are_once(V.Part.ks(V.Names.part(ks, V.Tried.x(t))), names)), ks, Nil{})
+  %Equal.sym(Bool, Y.Names.meet(ks, over), False{}, nh) : {T.Asks.put(T.Ask.is_open(T.Ask.pending(Con{t, more}, _, ks), once, ks, names, t), ks, Nil{}) == Nil{} : List<&2, Ctx.Names()>}
+  {==}
 
 def none_if(whole: Bool, i: S.Instance, +q: S.Question, +names: Ctx.Marks(), +over: Ctx.Marks(), +t: V.Tried, +more: List<&2, V.Tried>, +ks: Ctx.Names(), +ea: Go.Asks(q, names, ks), +nh: {Y.Names.meet(ks, over) == False{} : Bool}) -> {T.Asks.if(whole, i, [q], names, over, t, more) == Nil{} : List<&2, Ctx.Names()>}:
   match whole i:

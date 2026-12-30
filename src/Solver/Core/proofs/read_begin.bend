@@ -157,21 +157,38 @@ def fixed_n(+r: Nat, +n: Nat) -> {C.Places.fixed(r, n) == n : Nat}:
     case 1n+a 1n+b:
       Equal.cong(Nat, Nat, z => 1n+z, Nat.min(Nat.max(a, b), b), b, fixed_n(a, b))
 
+def fill_size(-T: Data, +d: Nat, +x: T) -> {P.Size(T, Ar.Fill(T, d, x)) == U32.shln(1, d) : U32}:
+  match d:
+    case 0n:
+      {==}
+    case 1n++p:
+      Equal.cong(U32, U32, z => U32.shl(z), P.Size(T, Ar.Fill(T, p, x)), U32.shln(1, p), fill_size(T, p, x))
+
+def fixed_half(+r: Nat, +n: Nat) -> {C.Places.fixed(r, 1n+n) == 1n+C.Places.fixed(r, n) : Nat}:
+  %Equal.sym(Nat, C.Places.fixed(r, n), n, fixed_n(r, n)) : {C.Places.fixed(r, 1n+n) == 1n+_ : Nat}
+  fixed_n(r, 1n+n)
+
 def weaks0(-m: St.M, +rows: Nat) -> St.Weaks<Rr.N0(), Nil{}, Nil{}, 1, m, Ar.Fill(S.Weak, C.Places.fixed(rows, 21n), S.Weak{0, 0, 0})>:
   +z = {S.Weak{0, 0, 0} : S.Weak}
-  +xs = Ar.Fill(S.Weak, 20n, z)
-  St.Weaks{xs, xs, Equal.cong(Nat, Lf.Leaf<S.Weak>, d => Ar.Fill(S.Weak, d, z), C.Places.fixed(rows, 21n), 21n, fixed_n(rows, 21n)),
-    P.full_size(S.Weak, 20n, xs, fill_full(S.Weak, 20n, z)), P.full_size(S.Weak, 20n, xs, fill_full(S.Weak, 20n, z)),
-    Fz.weaks_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, 20n, z, {==})),
-    Fz.factws_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, 20n, z, {==}))}
+  +d = C.Places.fixed(rows, 20n)
+  +xs = Ar.Fill(S.Weak, d, z)
+  +size = Equal.trans(U32, P.Size(S.Weak, xs), U32.shln(1, d), U32.shln(1, 20n), fill_size(S.Weak, d, z),
+    Equal.cong(Nat, U32, a => U32.shln(1, a), d, 20n, fixed_n(rows, 20n)))
+  St.Weaks{xs, xs, Equal.cong(Nat, Lf.Leaf<S.Weak>, a => Ar.Fill(S.Weak, a, z), C.Places.fixed(rows, 21n), 1n+d, fixed_half(rows, 20n)),
+    size, size,
+    Fz.weaks_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, d, z, {==})),
+    Fz.factws_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, d, z, {==}))}
 
 def sames0(-m: St.M, +rows: Nat, -x: St.World, ex: {St.World.same(x) == Ar.Fill(S.Same, C.Places.fixed(rows, 20n), S.Same{0, 0, 0, 0}) : Lf.Leaf<S.Same>}, fo: St.Facts<Nil{}, x>) -> St.Sames<Rr.N0(), Nil{}, Nil{}, 1, m, x>:
   +z = {S.Same{0, 0, 0, 0} : S.Same}
-  +xs = Ar.Fill(S.Same, 19n, z)
-  St.Sames{xs, xs, Equal.trans(Lf.Leaf<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), z), Lf.Leaf.two{xs, xs}, ex, Equal.cong(Nat, Lf.Leaf<S.Same>, d => Ar.Fill(S.Same, d, z), C.Places.fixed(rows, 20n), 20n, fixed_n(rows, 20n))),
-    P.full_size(S.Same, 19n, xs, fill_full(S.Same, 19n, z)), P.full_size(S.Same, 19n, xs, fill_full(S.Same, 19n, z)),
-    Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, 19n, z, {==})),
-    Fz.factss_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, 19n, z, {==})), fo}
+  +d = C.Places.fixed(rows, 19n)
+  +xs = Ar.Fill(S.Same, d, z)
+  +size = Equal.trans(U32, P.Size(S.Same, xs), U32.shln(1, d), U32.shln(1, 19n), fill_size(S.Same, d, z),
+    Equal.cong(Nat, U32, a => U32.shln(1, a), d, 19n, fixed_n(rows, 19n)))
+  St.Sames{xs, xs, Equal.trans(Lf.Leaf<S.Same>, St.World.same(x), Ar.Fill(S.Same, C.Places.fixed(rows, 20n), z), Lf.Leaf.two{xs, xs}, ex, Equal.cong(Nat, Lf.Leaf<S.Same>, a => Ar.Fill(S.Same, a, z), C.Places.fixed(rows, 20n), 1n+d, fixed_half(rows, 19n))),
+    size, size,
+    Fz.sames_zero(Rr.N0(), Nil{}, Nil{}, 1, {==}, m, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, d, z, {==})),
+    Fz.factss_zero(Rr.N0(), Nil{}, Nil{}, xs, Ar.new_all(S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, d, z, {==})), fo}
 
 def ok0(
   +rows: Nat, +book: Nat, +names: Nat, +left: U32, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},

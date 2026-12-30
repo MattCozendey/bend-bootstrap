@@ -528,31 +528,32 @@ def Asks.put(ok: Bool, ks: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&2,
     case False{}:
       rest
 
-def Tried.any(ts: List<&2, V.Tried>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ts:
-    case Nil{}:
+# The question rests on a hole and no world so far has answered it.
+def Ask.pending(ts: List<&2, V.Tried>, open: Bool, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match ts open:
+    case _ False{}:
       False{}
-    case Con{t, rest}:
-      Bool.or(V.Tried.has(t, ks), Tried.any(rest, ks))
-
-def Bool.else(b: Bool, rest: Unit -> Bool) -> Bool:
-  match b:
-    case True{}:
+    case Nil{} True{}:
       True{}
-    case False{}:
-      rest(Unit{})
+    case Con{t, rest} True{}:
+      Ask.pending(rest, Bool.not(V.Tried.has(t, ks)), ks)
 
-# It rests on a hole, and no def that it rests on is there twice: else a hole could have two bodies. once: no def of the
-# book is there twice
-def Ask.is_open(ks: List<&2, List<&2, Word(8n)>>, over: Nm.Trie<Bool>, once: Bool, names: Nm.Trie<Bool>, t: V.Tried) -> Bool:
-  +ks = ks
-  Bool.and(Y.Names.meet(ks, over), Bool.else(once, u => V.Names.are_once(V.Part.ks(V.Names.part(ks, V.Tried.x(t))), names)))
+# A repeated def could give a hole two bodies. Check the question's dependencies only if the book has repeats.
+def Ask.is_open(pending: Bool, once: Bool, ks: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, t: V.Tried) -> Bool:
+  match pending once:
+    case False{} _:
+      False{}
+    case True{} True{}:
+      True{}
+    case True{} False{}:
+      V.Names.are_once(V.Part.ks(V.Names.part(ks, V.Tried.x(t))), names)
 
 # not found, and a search can help
 def Ask.wants(ask: V.Ask, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, once: Bool, +t: V.Tried, more: List<&2, V.Tried>, rest: List<&2, List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match ask:
     case V.Ask.goals{+ks}:
-      Asks.put(Bool.and(Bool.not(Tried.any(Con{t, more}, ks)), Ask.is_open(ks, over, once, names, t)), ks, rest)
+      pending = Ask.pending(Con{t, more}, Y.Names.meet(ks, over), ks)
+      Asks.put(Ask.is_open(pending, once, ks, names, t), ks, rest)
     case _:
       rest
 

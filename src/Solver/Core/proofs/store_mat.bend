@@ -18,9 +18,6 @@ import ./store_two.bend as Tw
 # Small numbers
 # -------------
 
-def fits_new(+j: U32, h: {B.Fits(24n, j) == True{} : Bool}) -> {Mg.Ref.is_new(j) == False{} : Bool}:
-  B.fits24_new(j, h)
-
 # the number of a name has 24 bits
 def name_len(-N: Mg.Names, n: Tw.Names<N>, +j: U32, h: {Mg.Names.has(N, j) == True{} : Bool}, +dn: Nat, fn: {Nat.is_le(dn, 24n) == True{} : Bool}, ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool}) -> {B.Fits(24n, j) == True{} : Bool}:
   match n:
@@ -83,7 +80,7 @@ def mat(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool},
   +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), oa: St.Older(c, a), ob: St.Older(c, b), na: Tw.Old(a, A), nb: Tw.Old(b, D)
 ) -> Tw.Done<c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, D}>:
-  mat_at(c, w, m, ok, j, a, b, A, D, hj, fits_new(j, name_fits(c, w, m, ok, j, hj)), pa, pb, oa, ob, na, nb, S.Loose.pair(St.st(m), a, b, U.U(0n)),
+  mat_at(c, w, m, ok, j, a, b, A, D, hj, B.fits24_new(j, name_fits(c, w, m, ok, j, hj)), pa, pb, oa, ob, na, nb, S.Loose.pair(St.st(m), a, b, U.U(0n)),
     Lo.pair(m, a, b, 0n, {==}, Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)))
 
 # The value of a variable

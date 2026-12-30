@@ -634,12 +634,10 @@ def Tick.call.done(ok: Bool, +es: List<&2, U32>, +f: U32, +g: G.Goal, +d: U32, +
     case False{}: Go.ways{g, d, ws}
     case True{}: Bool.pick(Go, Has.mv(es), Go.ways{g, d, ws}, Go.give{f})
 
-def Tick.call.mv(try_mv: Bool, +es: List<&2, U32>, +y0: U32) -> U32:
+def Tick.call.mv(try_mv: Bool, mc: U32, y0: U32) -> U32:
   match try_mv:
     case False{}: y0
-    case True{}:
-      +mc = Mv.count(es)
-      Bool.pick(U32, U32.is_lt(mc, 8), MV.at(mc), y0)
+    case True{}: MV.at(mc)
 
 def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: List<&2, U32>, +b: U32, +down: U32, +i: U32, +g: G.Goal, +d: U32, +ws: List<&2, Wy.Way>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   match ts later g:
@@ -668,14 +666,17 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: Li
           q => K.On(Told, K.Q.inst(q, a, es), q => +ty =>
           K.On(Told, Wy.Is.claim(64n, q, ty, new), q => +claim =>
           K.On(Told, K.Q.weak(q, ty), q => +wt =>
+          +mc = Mv.count(es)
+          +is_data = Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU()))
+          +can_mv = Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(mc, 8))
           # a value of data that the goal does not give is a meta variable, for the premises after it to say
-          K.If(Told, Bool.and(Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU())), Bool.and(Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV())), U32.is_lt(Mv.count(es), 8))), q,
-            q => +mv = MV.at(Mv.count(es))
+          K.If(Told, Bool.and(is_data, can_mv), q,
+            q => +mv = MV.at(mc)
             K.On(Told, K.Q.app(q, u, f, mv), q => +f2 =>
             Tick.call(rest, q, f2, Con{mv, es}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)),
           # the way with a guess takes data from the context only: to build a value of data is what the way with
           # meta variables leaves to the premises
-          q => K.If(Told, Bool.and(U32.is_eq(claim, 1), Bool.not(Bool.and(U32.is_le(NOMV(), i), Bool.or(S.Ref.is(wt, S.K.SIG()), S.Ref.is(wt, S.K.ENU()))))), q,
+          q => K.If(Told, Bool.and(U32.is_eq(claim, 1), Bool.not(Bool.and(U32.is_le(NOMV(), i), is_data))), q,
             q => +has = Has.mv(es)
             Uni.on(Told, Mv.of(q, has, ty), q => +eq => +bs =>
             K.If(Told, eq, q,
@@ -688,14 +689,14 @@ def Tick.call(ts: List<&2, U32>, q: K.Q, +f: U32, +es: List<&2, U32>, +later: Li
                 K.On(Told, K.Q.app(q, u, f1, v), q => +f2 =>
                 Tick.call(rest, q, f2, Con{v, es1}, later, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t))),
                 # a premise with a meta variable that no hypothesis gives is put off, for the premises after it to say it
-                q => K.If(Told, Bool.and(has, U32.is_lt(Mv.count(es), 8)), q,
-                  q => +pm = MV.at(Mv.count(es))
+                q => K.If(Told, Bool.and(has, U32.is_lt(mc, 8)), q,
+                  q => +pm = MV.at(mc)
                   K.On(Told, K.Q.app(q, u, f, pm), q => +f2 =>
                   Tick.call(rest, q, f2, Con{pm, es}, Con{pm, Con{a, Con{U32.from_nat(List.length(&2, U32, es)), later}}}, b2, down, U32.inc(i), G.Goal{vs, gt, args, new}, d, ws, fs, max, t)),
                   q => K.On(Told, K.Q.get(q, K.Reg.price()), q => +price =>
                   Search.at(q, Go.enter{G.Goal{vs, ty, args, new}, U32.sub(d, U32.min(d, price))}, Con{Frame.call{f, es, later, b2, rest, down, i, u, G.Goal{vs, gt, args, new}, d, ws}, fs}, max, t))))))),
             q => K.On(Told, Lw.Fact(q, vs, new, ty), q => +y0 =>
-            +y = Tick.call.mv(Bool.and(U32.is_zero(y0), Bool.and(U32.is_eq(down, 1), U32.is_lt(i, NOMV()))), es, y0)
+            +y = Tick.call.mv(Bool.and(U32.is_zero(y0), can_mv), mc, y0)
             K.On(Told, Lw.Arg.down(q, vs, args, u, y, i, down), q => +down2 =>
             K.If(Told, Bool.or(U32.is_zero(y), U32.is_eq(down2, 2)), q,
               q => Search.at(q, Go.ways{G.Goal{vs, gt, args, new}, d, ws}, fs, max, t),

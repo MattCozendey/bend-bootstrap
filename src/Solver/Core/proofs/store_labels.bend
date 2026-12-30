@@ -13,7 +13,7 @@ import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
-import ./store_keep.bend as Kp
+import ./store_mat.bend as Ma
 import ./store_rows.bend as R
 import ./store_mk.bend as Mk
 import ./store_raw.bend as Rw
@@ -31,32 +31,6 @@ def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesO
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       no
-
-def few_go(+n: Nat, +j: Nat, -k: Bool, -NN: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -x: St.World, e: {n == List.length(&2, Mg.Name, NN) : Nat}, h: {Nat.is_lt(j, n) == True{} : Bool}, wk: St.WorldOk<k, NN, ds, w, m, x>) -> {Nat.is_lt(j, P.Pow(24n)) == True{} : Bool}:
-  match wk:
-    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
-      K.lt.le.lt(j, P.Pow(dn), P.Pow(24n), K.lt.le.lt(j, n, P.Pow(dn), h, (%Equal.sym(Nat, n, List.length(&2, Mg.Name, NN), e) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; ln)), Kp.pow_le(dn, 24n, fn))
-
-def name_lt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, M: Tw.Names<St.Ctx.N(c)>, +j: U32, h: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(j), P.Pow(24n)) == True{} : Bool}:
-  match ok M:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk} Tw.Names{+M, +e}:
-      few_go(List.length(&2, Mg.Name, M), U32.to_nat(j), St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, St.M.w(m), Equal.cong(Mg.Names, Nat, z => List.length(&2, Mg.Name, z), M, St.Ctx.N(c), e),
-        (%Equal.sym(Mg.Names, M, St.Ctx.N(c), e) : {Nat.is_lt(U32.to_nat(j), List.length(&2, Mg.Name, _)) == True{} : Bool}; K.and.r(Bool.not(U32.is_zero(j)), Nat.is_lt(U32.to_nat(j), List.length(&2, Mg.Name, St.Ctx.N(c))), h)), wk)
-
-# the number of a name has 24 bits
-def name_fits(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +j: U32, h: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}) -> {B.Fits(24n, j) == True{} : Bool}:
-  B.fits_nat(24n, j, name_lt(c, w, m, ok, Tw.names(c, w, m, ok), j, h))
-
-# so it has no bit 31
-def small_old(+j: U32, h: {B.Fits(24n, j) == True{} : Bool}) -> {Mg.Ref.is_new(j) == False{} : Bool}:
-  B.fits24_new(j, h)
-
-def older_small(-c: St.Ctx, -j: U32, kn: Mk.Knows<St.Ctx.checks(c)>, h: {Mg.Ref.is_new(j) == False{} : Bool}) -> St.Older(c, j):
-  match kn:
-    case Mk.Knows{x, e}:
-      %e : {Bool.or(_, Bool.not(Mg.Ref.is_new(j))) == True{} : Bool}
-      %Equal.sym(Bool, Mg.Ref.is_new(j), False{}, h) : {Bool.or(x, Bool.not(_)) == True{} : Bool}
-      Mk.or_true(x)
 
 def older_check(-c: St.Ctx, -t: U32, hc: {St.Ctx.checks(c) == True{} : Bool}) -> St.Older(c, t):
   %Equal.sym(Bool, St.Ctx.checks(c), True{}, hc) : {Bool.or(_, Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
@@ -184,7 +158,7 @@ def label(
   +kn = Mk.knows(c, w, m, ok)
   labeled(c, w, m, S.Mk(St.st(m), 24, 0, k, x, 0, 0), k, x, ks, cons(St.Ctx.N(c), Tw.names(c, w, m, ok), k, ks), px, hk,
     Rw.raw(c, w, m, ok, 0, k, x, 0, 24, 0, {==}, {==}, {==},
-      Tw.older_or(k, U32.or(x, 0), St.Ctx.checks(c), older_small(c, k, kn, small_old(k, name_fits(c, w, m, ok, k, hk))), Tw.older_or(x, 0, St.Ctx.checks(c), ox, Tw.older_zero(c, kn))), tx))
+      Tw.older_or(k, U32.or(x, 0), St.Ctx.checks(c), Ma.older_small(c, kn, k, B.fits24_new(k, Ma.name_fits(c, w, m, ok, k, hk))), Tw.older_or(x, 0, St.Ctx.checks(c), ox, Tw.older_zero(c, kn))), tx))
 
 # Is k there
 # ----------

@@ -6,6 +6,7 @@ import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../turns.bend as T
+import ../rest.bend as Y
 import ../search.bend as F
 import ./solver_bare.bend as Ba
 import ./solver_search.bend as Se
@@ -130,13 +131,33 @@ def core(c: V.Compiled) -> V.Compiled:
 def Kin(c: V.Compiled, d: V.Compiled) -> Data:
   {core(c) == core(d) : V.Compiled}
 
-def want_bare(a: V.Ask, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, t: V.Tried, +more: List<&2, V.Tried>, -r: Asks()) -> {T.Ask.wants(a, names, over, once, Ba.bare(t), more, r) == T.Ask.wants(a, names, over, once, t, more, r) : Asks()}:
-  match a t:
-    case V.Ask.goals{_} V.Tried{_, _, _, _, _, _, _}:
+def pending_bare(open: Bool, t: V.Tried, -more: List<&2, V.Tried>, -ks: List<&2, List<&2, Word(8n)>>) -> {T.Ask.pending(Con{Ba.bare(t), more}, open, ks) == T.Ask.pending(Con{t, more}, open, ks) : Bool}:
+  match open t:
+    case False{} _:
       {==}
-    case V.Ask.bad{_} _:
+    case True{} V.Tried{_, _, _, _, _, _, _}:
       {==}
-    case V.Ask.open{_, _} _:
+
+def open_bare(pending: Bool, once: Bool, -ks: List<&2, List<&2, Word(8n)>>, -names: Nm.Trie<Bool>, t: V.Tried) -> {T.Ask.is_open(pending, once, ks, names, Ba.bare(t)) == T.Ask.is_open(pending, once, ks, names, t) : Bool}:
+  match pending once t:
+    case False{} _ _:
+      {==}
+    case True{} True{} _:
+      {==}
+    case True{} False{} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def want_bare(a: V.Ask, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>, -r: Asks()) -> {T.Ask.wants(a, names, over, once, Ba.bare(t), more, r) == T.Ask.wants(a, names, over, once, t, more, r) : Asks()}:
+  match a:
+    case V.Ask.goals{+ks}:
+      +open = Y.Names.meet(ks, over)
+      +pending = T.Ask.pending(Con{t, more}, open, ks)
+      %Equal.sym(Bool, T.Ask.pending(Con{Ba.bare(t), more}, open, ks), pending, pending_bare(open, t, more, ks)) :
+        {T.Asks.put(T.Ask.is_open(_, once, ks, names, Ba.bare(t)), ks, r) == T.Asks.put(T.Ask.is_open(pending, once, ks, names, t), ks, r) : Asks()}
+      Equal.cong(Bool, Asks(), b => T.Asks.put(b, ks, r), T.Ask.is_open(pending, once, ks, names, Ba.bare(t)), T.Ask.is_open(pending, once, ks, names, t), open_bare(pending, once, ks, names, t))
+    case V.Ask.bad{_}:
+      {==}
+    case V.Ask.open{_, _}:
       {==}
 
 def asks_of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>) -> {T.Asks.of(qs, names, over, once, Ba.bare(t), more) == T.Asks.of(qs, names, over, once, t, more) : Asks()}:
