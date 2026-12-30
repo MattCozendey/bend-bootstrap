@@ -89,7 +89,7 @@ def Spirv.lane(live: P.Live, l: Maybe<&2, Ln.Lane>, code: Ln.Code, lo: Nat, hi: 
         case Ln.Lane{_, _, _, _, _, Con{Sx.Ins.atomic{_, _, _, p, _, _}, _}, _, _, _}:
           Spirv.access(live, Ln.Lane.pointer(lane, code, p), lo, hi, True{})
         case _: True{}
-    case None{}: False{}
+    case None{}: True{}
 
 def Spirv.selected(live: P.Live, w: Spirv.Window, lane: Maybe<&2, Ln.Lane>, code: Ln.Code) -> Bool:
   match w:
@@ -106,64 +106,42 @@ def Spirv.allowed(live: P.Live, w: Spirv.Window, s: S.Spirv.State) -> Bool:
         P.Live.safe(live, U32.to_nat(S.Spirv.control(bs, 3)), Nat.mul(4n, Nat.div(3n+List.length(&2, Word(8n), xs), 4n)))
     case _: True{}
 
-def Spirv.guarded(ok: Bool, s: S.Spirv.State, h: S.Spirv.Host) -> S.Spirv.Next:
+def Spirv.guarded(ok: Bool, next: Unit -> Maybe<&2, P.Pulse<Spirv.Resident>>) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
   match ok:
-    case False{}: S.Spirv.bad()
-    case True{}: S.Spirv.step(s, h)
+    case False{}: None{}
+    case True{}: next(Unit{})
 
-def Spirv.denied(m: Maybe<&2, Mm.Buffer>, answer: Maybe<&2, Nat>, most: U32) -> Bool:
-  match m:
-    case Some{b}:
-      +old = S.Spirv.pages(b)
-      U32.is_eq(S.Spirv.grown(answer, old, 1, most), old)
-    case None{}: False{}
-
-def Spirv.last(s: S.Spirv.State, h: S.Spirv.Host, prior: Bool) -> Bool:
-  match s:
-    case S.Spirv.State{Ds.Run.on{Nil{}, +bs}, _, _, _, grows, _, _}:
-      +a = S.Spirv.control(bs, 3)
-      Bool.pick(Bool, U32.is_eq(S.Spirv.control(bs, 0), 4),
-        (U32.is_eq(a, 1) || U32.is_eq(a, 2)) && U32.is_eq(S.Spirv.control(bs, 4), 1) &&
-        Spirv.denied(Mm.Buffers.at(bs, a), S.Spirv.answer(grows), S.Spirv.Host.most(h)), prior)
-    case _: prior
-
-def Spirv.report(s: S.Spirv.State, denied: Bool) -> Bool:
-  match s:
-    case S.Spirv.State{Ds.Run.on{Nil{}, bs}, _, _, _, _, _, _}:
-      denied || Bool.not(U32.is_eq(S.Spirv.control(bs, 0), 5))
-    case _: True{}
-
-def Spirv.advance(+live: P.Live, f: Nat, +window: Spirv.Window, +h: S.Spirv.Host, n: S.Spirv.Next, +denied: Bool) -> P.Pulse<Spirv.Resident>:
+def Spirv.advance(+live: P.Live, f: Nat, +window: Spirv.Window, +h: S.Spirv.Host, n: S.Spirv.Next) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
   match f n:
-    case _ S.Spirv.Next.end{o}: Spirv.closed(o)
+    case _ S.Spirv.Next.end{o}: Some{Spirv.closed(o)}
     case _ S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, Nil{}, Con{req, Nil{}}}}:
-      Spirv.accept(h, Spirv.unmap(window, r), code, order, rounds, grows, req)
-    case _ S.Spirv.Next.go{S.Spirv.State{_, _, _, _, _, _, Con{_, _}}}: Spirv.closed(Oc.Outcome.unsupported{})
-    case 0n S.Spirv.Next.go{_}: Spirv.closed(Oc.Outcome.not_done{})
+      Some{Spirv.accept(h, Spirv.unmap(window, r), code, order, rounds, grows, req)}
+    case _ S.Spirv.Next.go{S.Spirv.State{_, _, _, _, _, _, Con{_, _}}}: Some{Spirv.closed(Oc.Outcome.unsupported{})}
+    case 0n S.Spirv.Next.go{_}: Some{Spirv.closed(Oc.Outcome.not_done{})}
     case 1n+rest S.Spirv.Next.go{+x}:
-      Spirv.advance(live, rest, Spirv.window(window, x), h, Spirv.guarded(Spirv.allowed(live, window, x) && Spirv.report(x, denied), x, h), Spirv.last(x, h, denied))
+      Spirv.guarded(Spirv.allowed(live, window, x), _ => Spirv.advance(live, rest, Spirv.window(window, x), h, S.Spirv.step(x, h)))
 
 def Spirv.begin(live: P.Live, window: Spirv.Window, f: Nat, +h: S.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>,
-  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
-  Spirv.advance(live, f, window, h, S.Spirv.dispatch(h, S.Spirv.first(code), order, rounds, grows, [bs], Nil{}), False{})
+  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
+  Spirv.advance(live, f, window, h, S.Spirv.dispatch(h, S.Spirv.first(code), order, rounds, grows, [bs], Nil{}))
 
 def Spirv.start(live: P.Live, window: Spirv.Window, p: Maybe<&2, S.Spirv.Program>, ok: Bool, f: Nat, m: Word(64n), groups: Word(16n), order: List<&2, Nat>,
-  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
   match p ok:
-    case None{} _: Spirv.closed(Oc.Outcome.unsupported{})
-    case Some{_} False{}: Spirv.closed(Oc.Outcome.refused{})
+    case None{} _: Some{Spirv.closed(Oc.Outcome.unsupported{})}
+    case Some{_} False{}: Some{Spirv.closed(Oc.Outcome.refused{})}
     case Some{S.Spirv.Program{ps, code}} True{}:
       Spirv.begin(live, window, f, S.Spirv.Host{ps, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), S.Spirv.most(m)}, code, order, rounds, grows, bs)
 
-def Spirv.drive(live: P.Live, window: Spirv.Window, f: Nat, x: Spirv.Resident, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+def Spirv.drive(live: P.Live, window: Spirv.Window, f: Nat, x: Spirv.Resident, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
   match x:
     case Spirv.Resident.new{w, S.Spirv.Driver{m, grows, ok, rounds, groups, order}}:
       Spirv.start(live, window, Maybe.bind(&2, List<&2, U32>, S.Spirv.Program, S.Spirv.words(w), ws => S.Spirv.program(ws)),
         ok, f, m, groups, order, rounds, grows, bs)
     case Spirv.Resident.live{h, S.Spirv.State{r, code, order, rounds, grows, Nil{}, Nil{}}}:
-      Spirv.advance(live, f, window, h, S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, [bs], Nil{}}}, False{})
-    case Spirv.Resident.live{_, _}: Spirv.closed(Oc.Outcome.unsupported{})
-    case Spirv.Resident.closed{o}: Spirv.closed(o)
+      Spirv.advance(live, f, window, h, S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, [bs], Nil{}}})
+    case Spirv.Resident.live{_, _}: Some{Spirv.closed(Oc.Outcome.unsupported{})}
+    case Spirv.Resident.closed{o}: Some{Spirv.closed(o)}
 
 # ins holds at most one public reply. A status-3 transition is intercepted
 # before a subsequent status-1 transition can see the next one.
