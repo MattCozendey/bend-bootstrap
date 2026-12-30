@@ -122,19 +122,19 @@ law a_run_ends_only_as_its_program_does:
   for +m: Word(64n)
   for +grows: List<&2, Maybe<&2, Nat>>
   for +ok: Bool
-  for +turns: List<&2, Nat>
+  for +rounds: List<&2, Sv.Spirv.Round>
   for +k: Word(16n)
   for +order: List<&2, Nat>
   exs f0: Nat
   exs oks: List<&2, Bool>
   {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
 
 # LAW, an end: when the Native program ends within n for every grow sequence oks, the SPIR-V
-# program ends within one fuel f for all drivers of m pages and k groups, in the same way,
+# program ends within one fuel f for all drivers of m pages and k groups by default, in the same way,
 # out of memory, or refused
 law a_run_ends_when_its_program_does:
   for +c: Rup.Source
@@ -151,13 +151,13 @@ law a_run_ends_when_its_program_does:
   exs f: Nat
   for +grows: List<&2, Maybe<&2, Nat>>
   for +ok: Bool
-  for +turns: List<&2, Nat>
+  for +rounds: List<&2, Sv.Spirv.Round>
   for +order: List<&2, Nat>
   exs oks: List<&2, Bool>
   for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
 
 # LAW, enough memory: when frames fit in Pages(m) and the driver is open (accepts modules
 # and grants every grow within m pages), the SPIR-V program gives what Native gives with Nil{}
@@ -177,10 +177,10 @@ law a_run_ends_with_enough_memory:
   for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) == True{} : Bool}
   exs f: Nat
   for +grows: List<&2, Maybe<&2, Nat>>
-  for +turns: List<&2, Nat>
+  for +rounds: List<&2, Sv.Spirv.Round>
   for +order: List<&2, Nat>
   for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
 
 # LAW, in the subset: a run of a valid compiled SPIR-V program that is never wrong is never unsupported
 law a_run_is_in_the_subset:
