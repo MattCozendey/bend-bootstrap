@@ -3,8 +3,8 @@
 #
 # Per-def incremental linking and patching on top of Targets/shared/{place,label,homes,walk,build,backend}.
 # Maintains stable function slots in Pl.Places (O(log N) size & prefix-sum updates), reference-counted
-# order-independent labels in Lb.Labels, and active bodies in a MonTree<Nat, Maybe<Cd.Body>> caching
-# max locals per subtree (O(1) top query, O(log N) updates, zero O(N) top rescan). Same-size edits
+# order-independent labels in Lb.Labels, and active bodies in a MonTree caching the
+# maximum locals and total word count (O(1) queries and O(log N) slot updates). Same-size edits
 # with unchanged colliding labels and unchanged max locals relink and emit patches for ONLY the edited
 # slots; size/label/top changes relink active slots without recompiling untouched defs and without
 # resending the machine shader.
@@ -157,8 +157,8 @@ def Patch.put(p: Patch, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       +n = U32.mul(4, U32.from_nat(List.length(&2, U32, ws)))
       Wi.Put(kind, Wi.Put.u32(index, Wi.Put.u32(n, Bui.Words.bytes(ws, r))))
 
-# Slot body store (MonTree caching max locals >= 8 in O(1))
-# ---------------------------------------------------------
+# Slot body store
+# ---------------
 
 def Places.slot(p: Pl.Places, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match p:
@@ -169,11 +169,6 @@ def Places.count(p: Pl.Places) -> Nat:
   match p:
     case Pl.Places{_, s}:
       Pl.Sums.count(s)
-
-def Places.total(p: Pl.Places) -> U32:
-  match p:
-    case Pl.Places{_, s}:
-      Pl.Sums.total(s)
 
 def Body.size(b: Maybe<&2, Cd.Body>) -> U32:
   match b:
@@ -189,37 +184,81 @@ def Body.top8(b: Maybe<&2, Cd.Body>) -> Nat:
     case None{}:
       8n
 
-def Bodies.Tree() -> Data:
-  Bt.MonTree<Nat, Maybe<&2, Cd.Body>>
+# Prefix offsets are U32. Count the actual words once when inserting a slot so that
+# neither individual lengths nor the sum can wrap before the code limit check.
+type Slot is Data:
+  Slot{body: Maybe<&2, Cd.Body>, count: Nat}
 
-def May.flat(m: Maybe<&2, Maybe<&2, Cd.Body>>) -> Maybe<&2, Cd.Body>:
+def Body.count(b: Maybe<&2, Cd.Body>) -> Nat:
+  match b:
+    case Some{Cd.Body{_, _, _, ws}}:
+      List.length(&2, Cd.Word32, ws)
+    case None{}:
+      0n
+
+def Slot.of(+b: Maybe<&2, Cd.Body>) -> Slot:
+  Slot{b, Body.count(b)}
+
+def Slot.body(s: Slot) -> Maybe<&2, Cd.Body>:
+  match s:
+    case Slot{b, _}:
+      b
+
+def Slot.count(s: Slot) -> Nat:
+  match s:
+    case Slot{_, n}:
+      n
+
+type Measure is Data:
+  Measure{top: Nat, count: Nat}
+
+def Measure.top(m: Measure) -> Nat:
   match m:
-    case Some{x}:
-      x
+    case Measure{k, _}:
+      k
+
+def Measure.count(m: Measure) -> Nat:
+  match m:
+    case Measure{_, n}:
+      n
+
+def Slot.measure(+s: Slot) -> Measure:
+  Measure{Body.top8(Slot.body(s)), Slot.count(s)}
+
+def Measure.join(+a: Measure, +b: Measure) -> Measure:
+  Measure{Nat.max(Measure.top(a), Measure.top(b)), Nat.add(Measure.count(a), Measure.count(b))}
+
+def Bodies.Tree() -> Data:
+  Bt.MonTree<Measure, Slot>
+
+def May.flat(m: Maybe<&2, Slot>) -> Maybe<&2, Cd.Body>:
+  match m:
+    case Some{s}:
+      Slot.body(s)
     case None{}:
       None{}
 
 def Bodies.get.u32(t: Bodies.Tree(), k: U32) -> Maybe<&2, Cd.Body>:
   match k:
     case U32{w}:
-      May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, 32n, w, t))
+      May.flat(Bt.MonTree.get(Measure, Slot, 32n, w, t))
 
 def Bodies.get(t: Bodies.Tree(), j: Nat) -> Maybe<&2, Cd.Body>:
   Bodies.get.u32(t, U32.from_nat(j))
 
-def Top.max(a: Nat, b: Nat) -> Nat:
-  Nat.max(a, b)
-
 def Bodies.set.u32(t: Bodies.Tree(), k: U32, b: Maybe<&2, Cd.Body>) -> Bodies.Tree():
   match k:
     case U32{w}:
-      Bt.MonTree.set(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Body.top8, ~Top.max, 32n, w, b, t)
+      Bt.MonTree.set(~Measure, ~Slot, ~Measure{8n, 0n}, ~(s => Slot.measure(s)), ~(a => b => Measure.join(a, b)), 32n, w, Slot.of(b), t)
 
 def Bodies.set(t: Bodies.Tree(), j: Nat, b: Maybe<&2, Cd.Body>) -> Bodies.Tree():
   Bodies.set.u32(t, U32.from_nat(j), b)
 
+def Bodies.measure(t: Bodies.Tree()) -> Measure:
+  Bt.MonTree.measure(~Measure, ~Slot, ~Measure{8n, 0n}, ~(s => Slot.measure(s)), t)
+
 def Bodies.top(t: Bodies.Tree()) -> Nat:
-  Bt.MonTree.measure(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Body.top8, t)
+  Measure.top(Bodies.measure(t))
 
 # Linked state
 # ------------
@@ -262,8 +301,10 @@ def Delta.write(+j: Nat, +b: Maybe<&2, Cd.Body>, d: Delta) -> Delta:
   match d:
     case Delta{ps, ls, +bs, shifted, dirty}:
       +n = Body.size(b)
-      +same = U32.is_eq(Body.size(Bodies.get(bs, j)), n)
-      Delta{Places.resize(same, ps, j, n), ls, Bodies.set(bs, j, b), Bool.or(shifted, Bool.not(same)), Con{j, dirty}}
+      +old = Bodies.get(bs, j)
+      +same = U32.is_eq(Body.size(old), n)
+      +removed = Maybe.is_some(&2, Cd.Body, old) && Maybe.is_none(&2, Cd.Body, b)
+      Delta{Places.resize(same, ps, j, n), ls, Bodies.set(bs, j, b), shifted || Bool.not(same) || removed, Con{j, dirty}}
 
 def Delta.put.at(slot: Maybe<&2, Nat>, key: List<&2, Word(8n)>, b: Cd.Body, n: U32, d: Delta) -> Delta:
   match slot:
@@ -386,10 +427,29 @@ def Slots.dirty(js: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places, +ls: Lb.L
       Con{Patch{70, U32.from_nat(j), Slot.words(Bodies.get(bs, j), ps, ls)},
         Slots.dirty(rest, bs, ps, ls, r)}
 
-def Body.lack(m: Maybe<&2, Cd.Body>, ps: Pl.Places) -> Bool:
+# A removed function keeps its slot for future edits. Only a live body resolves a reference.
+def Slot.lack(j: Maybe<&2, Nat>, bs: Bodies.Tree()) -> Bool:
+  match j:
+    case None{}:
+      True{}
+    case Some{i}:
+      Maybe.is_none(&2, Cd.Body, Bodies.get(bs, i))
+
+def Words.lack(ws: List<&2, Cd.Word32>, hit: Bool, +bs: Bodies.Tree(), +ps: Pl.Places) -> Bool:
+  match ws hit:
+    case Nil{} found:
+      found
+    case Con{_, _} True{}:
+      True{}
+    case Con{Cd.Word32.fn{f}, rest} False{}:
+      Words.lack(rest, Slot.lack(Places.slot(ps, Lk.Fn.key(f)), bs), bs, ps)
+    case Con{_, rest} False{}:
+      Words.lack(rest, False{}, bs, ps)
+
+def Body.lack(m: Maybe<&2, Cd.Body>, bs: Bodies.Tree(), ps: Pl.Places) -> Bool:
   match m:
     case Some{Cd.Body{_, _, _, ws}}:
-      Lk.Words.lack(ws, ps)
+      Words.lack(ws, False{}, bs, ps)
     case None{}:
       False{}
 
@@ -402,12 +462,12 @@ def Slots.lack.go(js: List<&2, Nat>, hit: Bool, +bs: Bodies.Tree(), +ps: Pl.Plac
         case True{}:
           True{}
         case False{}:
-          Slots.lack.go(rest, Body.lack(Bodies.get(bs, j), ps), bs, ps)
+          Slots.lack.go(rest, Body.lack(Bodies.get(bs, j), bs, ps), bs, ps)
 
 def Slots.lack.dirty(js: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places) -> Bool:
   Slots.lack.go(js, False{}, bs, ps)
 
-def Tree.lack.go(t: Bodies.Tree(), hit: Bool, +ps: Pl.Places) -> Bool:
+def Tree.lack.go(t: Bodies.Tree(), hit: Bool, +bs: Bodies.Tree(), +ps: Pl.Places) -> Bool:
   match t:
     case Bt.MonTree.none{}:
       hit
@@ -416,16 +476,16 @@ def Tree.lack.go(t: Bodies.Tree(), hit: Bool, +ps: Pl.Places) -> Bool:
         case True{}:
           True{}
         case False{}:
-          Body.lack(b, ps)
+          Body.lack(Slot.body(b), bs, ps)
     case Bt.MonTree.node{_, lo, hi}:
       match hit:
         case True{}:
           True{}
         case False{}:
-          Tree.lack.go(hi, Tree.lack.go(lo, False{}, ps), ps)
+          Tree.lack.go(hi, Tree.lack.go(lo, False{}, bs, ps), bs, ps)
 
-def Tree.lack(t: Bodies.Tree(), +ps: Pl.Places) -> Bool:
-  Tree.lack.go(t, False{}, ps)
+def Tree.lack(+t: Bodies.Tree(), +ps: Pl.Places) -> Bool:
+  Tree.lack.go(t, False{}, t, ps)
 
 def Patches.of(+full: Bool, send_m: Bool, top_changed: Bool, count_changed: Bool, b: Lk.Box, +top: U32, +count: Nat,
   +dirty: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels) -> List<&2, Patch>:
@@ -450,7 +510,7 @@ def Step.emit(d: Delta, +top: Nat, +old_count: Nat, +old_others: List<&2, List<&
       +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
       +full = Ct.Or.then(Bool.or(was_empty, shifted), u => Bool.not(Sm.Names.same(old_others, Lb.Labels.others(ls))))
       +room = Nt.Nat.fits(count) && Nat.is_le(top, U32.to_nat(cap)) &&
-        Nat.is_le(Nat.add(5n, U32.to_nat(Places.total(ps))), U32.to_nat(Lk.Box.limit(b)))
+        Nat.is_le(Nat.add(5n, Measure.count(Bodies.measure(bs))), U32.to_nat(Lk.Box.limit(b)))
       +fits = Ct.And.then(room, u => Ct.And.then(Lk.Labels.fit(ls),
         v => Bool.not(Ct.If(~Bool, full, w => Tree.lack(bs, ps), w => Slots.lack.dirty(dirty, bs, ps)))))
       +patches = Ct.If(~List<&2, Patch>, fits,

@@ -1,8 +1,7 @@
 # Incremental SPIR-V linker proofs
 # ================================
 #
-# Proves Targets/Spirv/Link/edit.bend matches fresh linking (Targets/Spirv/Link/impl.bend
-# and Targets/Spirv/Link/spec.bend):
+# Slot updates, lookup, and patch application in Targets/Spirv/Link/edit.bend.
 #   1. Short-circuiting helpers (Words.names, Bodies.names, Slots.lack.dirty, Tree.lack,
 #      Runtime.homes) match their boolean-or / append specifications.
 #   2. MonTree Bodies.top computes the exact max locals (>= 8) in O(1) and preserves
@@ -107,7 +106,7 @@ def bodies.names.eq(+bs: List<&2, Cd.Body>, +h: Nt.Home) -> {Ed.Bodies.names(bs,
 def Slots.lack.spec(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places) -> Bool:
   match js:
     case Nil{}: False{}
-    case Con{j, rest}: Ed.Body.lack(Ed.Bodies.get(bs, j), ps) || Slots.lack.spec(rest, bs, ps)
+    case Con{j, rest}: Ed.Body.lack(Ed.Bodies.get(bs, j), bs, ps) || Slots.lack.spec(rest, bs, ps)
 
 def slots.lack.go.eq(js: List<&2, Nat>, hit: Bool, +bs: Ed.Bodies.Tree(), +ps: Pl.Places) ->
   {Ed.Slots.lack.go(js, hit, bs, ps) == (hit || Slots.lack.spec(js, bs, ps)) : Bool}:
@@ -115,20 +114,23 @@ def slots.lack.go.eq(js: List<&2, Nat>, hit: Bool, +bs: Ed.Bodies.Tree(), +ps: P
     case Nil{} False{}: {==}
     case Nil{} True{}: {==}
     case Con{_, _} True{}: {==}
-    case Con{+j, +rest} False{}: slots.lack.go.eq(rest, Ed.Body.lack(Ed.Bodies.get(bs, j), ps), bs, ps)
+    case Con{+j, +rest} False{}: slots.lack.go.eq(rest, Ed.Body.lack(Ed.Bodies.get(bs, j), bs, ps), bs, ps)
 
 def slots.lack.eq(+js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places) ->
   {Ed.Slots.lack.dirty(js, bs, ps) == Slots.lack.spec(js, bs, ps) : Bool}:
   slots.lack.go.eq(js, False{}, bs, ps)
 
-def Tree.lack.spec(t: Ed.Bodies.Tree(), +ps: Pl.Places) -> Bool:
+def Tree.lack.spec.at(t: Ed.Bodies.Tree(), +bs: Ed.Bodies.Tree(), +ps: Pl.Places) -> Bool:
   match t:
     case Bt.MonTree.none{}: False{}
-    case Bt.MonTree.leaf{b}: Ed.Body.lack(b, ps)
-    case Bt.MonTree.node{_, lo, hi}: Tree.lack.spec(lo, ps) || Tree.lack.spec(hi, ps)
+    case Bt.MonTree.leaf{s}: Ed.Body.lack(Ed.Slot.body(s), bs, ps)
+    case Bt.MonTree.node{_, lo, hi}: Tree.lack.spec.at(lo, bs, ps) || Tree.lack.spec.at(hi, bs, ps)
 
-def tree.lack.go.eq(t: Ed.Bodies.Tree(), hit: Bool, +ps: Pl.Places) ->
-  {Ed.Tree.lack.go(t, hit, ps) == (hit || Tree.lack.spec(t, ps)) : Bool}:
+def Tree.lack.spec(+t: Ed.Bodies.Tree(), +ps: Pl.Places) -> Bool:
+  Tree.lack.spec.at(t, t, ps)
+
+def tree.lack.go.eq(t: Ed.Bodies.Tree(), hit: Bool, +bs: Ed.Bodies.Tree(), +ps: Pl.Places) ->
+  {Ed.Tree.lack.go(t, hit, bs, ps) == (hit || Tree.lack.spec.at(t, bs, ps)) : Bool}:
   match t hit:
     case Bt.MonTree.none{} False{}: {==}
     case Bt.MonTree.none{} True{}: {==}
@@ -136,25 +138,25 @@ def tree.lack.go.eq(t: Ed.Bodies.Tree(), hit: Bool, +ps: Pl.Places) ->
     case Bt.MonTree.leaf{_} False{}: {==}
     case Bt.MonTree.node{_, _, _} True{}: {==}
     case Bt.MonTree.node{_, +lo, +hi} False{}:
-      %Equal.sym(Bool, Ed.Tree.lack.go(lo, False{}, ps), Tree.lack.spec(lo, ps), tree.lack.go.eq(lo, False{}, ps)) :
-        {Ed.Tree.lack.go(hi, _, ps) == (Tree.lack.spec(lo, ps) || Tree.lack.spec(hi, ps)) : Bool}
-      tree.lack.go.eq(hi, Tree.lack.spec(lo, ps), ps)
+      %Equal.sym(Bool, Ed.Tree.lack.go(lo, False{}, bs, ps), Tree.lack.spec.at(lo, bs, ps), tree.lack.go.eq(lo, False{}, bs, ps)) :
+        {Ed.Tree.lack.go(hi, _, bs, ps) == (Tree.lack.spec.at(lo, bs, ps) || Tree.lack.spec.at(hi, bs, ps)) : Bool}
+      tree.lack.go.eq(hi, Tree.lack.spec.at(lo, bs, ps), bs, ps)
 
 def tree.lack.eq(+t: Ed.Bodies.Tree(), +ps: Pl.Places) -> {Ed.Tree.lack(t, ps) == Tree.lack.spec(t, ps) : Bool}:
-  tree.lack.go.eq(t, False{}, ps)
+  tree.lack.go.eq(t, False{}, t, ps)
 
 # 2. MonTree Bodies store & O(1) top invariant
 # --------------------------------------------
 
 def TreeOk(t: Ed.Bodies.Tree()) -> Data:
-  Btp.MonValid(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Ed.Body.top8, ~Ed.Top.max, t)
+  Btp.MonValid(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), t)
 
 def tree.ok.empty() -> TreeOk(Bt.MonTree.none{}):
   Unit{}
 
 def tree.ok.set.u32(+t: Ed.Bodies.Tree(), k: U32, +b: Maybe<&2, Cd.Body>, hv: TreeOk(t)) -> TreeOk(Ed.Bodies.set.u32(t, k, b)):
   match k:
-    case U32{w}: Btp.mon.valid.set(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Ed.Body.top8, ~Ed.Top.max, 32n, w, b, t, hv)
+    case U32{w}: Btp.mon.valid.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, w, Ed.Slot.of(b), t, hv)
 
 def tree.ok.set(+t: Ed.Bodies.Tree(), +j: Nat, +b: Maybe<&2, Cd.Body>, hv: TreeOk(t)) -> TreeOk(Ed.Bodies.set(t, j, b)):
   tree.ok.set.u32(t, U32.from_nat(j), b, hv)
@@ -162,18 +164,18 @@ def tree.ok.set(+t: Ed.Bodies.Tree(), +j: Nat, +b: Maybe<&2, Cd.Body>, hv: TreeO
 def bodies.get.none.u32(k: U32) -> {Ed.Bodies.get.u32(Bt.MonTree.none{}, k) == None{} : Maybe<&2, Cd.Body>}:
   match k:
     case U32{w}:
-      Equal.cong(Maybe<&2, Maybe<&2, Cd.Body>>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
-        Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, 32n, w, Bt.MonTree.none{}), None{},
-        Btp.mon.get.none(Nat, Maybe<&2, Cd.Body>, 32n, w))
+      Equal.cong(Maybe<&2, Ed.Slot>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, w, Bt.MonTree.none{}), None{},
+        Btp.mon.get.none(Ed.Measure, Ed.Slot, 32n, w))
 
 def bodies.get.set.u32(+t: Ed.Bodies.Tree(), k: U32, +b: Maybe<&2, Cd.Body>) ->
   {Ed.Bodies.get.u32(Ed.Bodies.set.u32(t, k, b), k) == b : Maybe<&2, Cd.Body>}:
   match k:
     case U32{w}:
-      Equal.cong(Maybe<&2, Maybe<&2, Cd.Body>>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
-        Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, 32n, w, Bt.MonTree.set(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Ed.Body.top8, ~Ed.Top.max, 32n, w, b, t)),
-        Some{b},
-        Btp.mon.get.set(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Ed.Body.top8, ~Ed.Top.max, 32n, w, b, t))
+      Equal.cong(Maybe<&2, Ed.Slot>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, w, Bt.MonTree.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, w, Ed.Slot.of(b), t)),
+        Some{Ed.Slot.of(b)},
+        Btp.mon.get.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, w, Ed.Slot.of(b), t))
 
 def bodies.get.set(+t: Ed.Bodies.Tree(), +j: Nat, +b: Maybe<&2, Cd.Body>) ->
   {Ed.Bodies.get(Ed.Bodies.set(t, j, b), j) == b : Maybe<&2, Cd.Body>}:
@@ -183,10 +185,10 @@ def bodies.get.other.u32(+t: Ed.Bodies.Tree(), i: U32, j: U32, +b: Maybe<&2, Cd.
   {Ed.Bodies.get.u32(Ed.Bodies.set.u32(t, j, b), i) == Ed.Bodies.get.u32(t, i) : Maybe<&2, Cd.Body>}:
   match i j:
     case U32{wi} U32{wj}:
-      Equal.cong(Maybe<&2, Maybe<&2, Cd.Body>>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
-        Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, 32n, wi, Bt.MonTree.set(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Ed.Body.top8, ~Ed.Top.max, 32n, wj, b, t)),
-        Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, 32n, wi, t),
-        Btp.mon.get.other(~Nat, ~Maybe<&2, Cd.Body>, ~8n, ~Ed.Body.top8, ~Ed.Top.max, 32n, wi, wj, b, t, hne))
+      Equal.cong(Maybe<&2, Ed.Slot>, Maybe<&2, Cd.Body>, m => Ed.May.flat(m),
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, wi, Bt.MonTree.set(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, wj, Ed.Slot.of(b), t)),
+        Bt.MonTree.get(Ed.Measure, Ed.Slot, 32n, wi, t),
+        Btp.mon.get.other(~Ed.Measure, ~Ed.Slot, ~Ed.Measure{8n, 0n}, ~(s => Ed.Slot.measure(s)), ~(a => b => Ed.Measure.join(a, b)), 32n, wi, wj, Ed.Slot.of(b), t, hne))
 
 def bodies.get.other(+t: Ed.Bodies.Tree(), +i: Nat, +j: Nat, +b: Maybe<&2, Cd.Body>,
   hne: {U32.is_eq(U32.from_nat(i), U32.from_nat(j)) == False{} : Bool}) ->
@@ -237,27 +239,27 @@ def body.top8.ge8(b: Maybe<&2, Cd.Body>) -> {Nat.is_le(8n, Ed.Body.top8(b)) == T
 def tree.top.ge8(t: Ed.Bodies.Tree(), hv: TreeOk(t)) -> {Nat.is_le(8n, Ed.Bodies.top(t)) == True{} : Bool}:
   match t hv:
     case Bt.MonTree.none{} _: {==}
-    case Bt.MonTree.leaf{b} _: body.top8.ge8(b)
+    case Bt.MonTree.leaf{b} _: body.top8.ge8(Ed.Slot.body(b))
     case Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{hl, _}}:
-      %Equal.sym(Nat, m, Ed.Top.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), em) : {Nat.is_le(8n, _) == True{} : Bool}
+      %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(8n, Ed.Measure.top(_)) == True{} : Bool}
       nat.le.trans(8n, Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), tree.top.ge8(lo, hl), nat.max.le.l(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
 
 def tree.top.ge_at(d: Nat, w: Word(d), t: Ed.Bodies.Tree(), hv: TreeOk(t)) ->
-  {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, d, w, t))), Ed.Bodies.top(t)) == True{} : Bool}:
+  {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, d, w, t))), Ed.Bodies.top(t)) == True{} : Bool}:
   match d w t hv:
     case 0n WNil{} Bt.MonTree.none{} _: {==}
-    case 0n WNil{} Bt.MonTree.leaf{b} _: K.le.refl(Ed.Body.top8(b))
+    case 0n WNil{} Bt.MonTree.leaf{b} _: K.le.refl(Ed.Body.top8(Ed.Slot.body(b)))
     case 0n WNil{} Bt.MonTree.node{+m, +lo, +hi} hv0: tree.top.ge8(Bt.MonTree.node{m, lo, hi}, hv0)
     case 1n++p WCon{False{}, +r} Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{hl, _}}:
-      %Equal.sym(Nat, m, Ed.Top.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), em) : {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, p, r, lo))), _) == True{} : Bool}
-      nat.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, p, r, lo))), Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
+      %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, lo))), Ed.Measure.top(_)) == True{} : Bool}
+      nat.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, lo))), Ed.Bodies.top(lo), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
         tree.top.ge_at(p, r, lo, hl), nat.max.le.l(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
     case 1n++p WCon{True{}, +r} Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{_, hr}}:
-      %Equal.sym(Nat, m, Ed.Top.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), em) : {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, p, r, hi))), _) == True{} : Bool}
-      nat.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Nat, Maybe<&2, Cd.Body>, p, r, hi))), Ed.Bodies.top(hi), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
+      %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, hi))), Ed.Measure.top(_)) == True{} : Bool}
+      nat.le.trans(Ed.Body.top8(Ed.May.flat(Bt.MonTree.get(Ed.Measure, Ed.Slot, p, r, hi))), Ed.Bodies.top(hi), Nat.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)),
         tree.top.ge_at(p, r, hi, hr), nat.max.le.r(Ed.Bodies.top(lo), Ed.Bodies.top(hi)))
     case 1n+_ WCon{_, _} Bt.MonTree.none{} _: {==}
-    case 1n+_ WCon{_, _} Bt.MonTree.leaf{b} _: body.top8.ge8(b)
+    case 1n+_ WCon{_, _} Bt.MonTree.leaf{b} _: body.top8.ge8(Ed.Slot.body(b))
 
 def bodies.top.ge_at.u32(+t: Ed.Bodies.Tree(), hv: TreeOk(t), k: U32) ->
   {Nat.is_le(Ed.Body.top8(Ed.Bodies.get.u32(t, k)), Ed.Bodies.top(t)) == True{} : Bool}:
@@ -271,7 +273,7 @@ def bodies.top.ge_at(+t: Ed.Bodies.Tree(), hv: TreeOk(t), +j: Nat) ->
 def TreeAllLe(t: Ed.Bodies.Tree(), +bound: Nat) -> Data:
   match t:
     case Bt.MonTree.none{}: Unit
-    case Bt.MonTree.leaf{b}: {Nat.is_le(Ed.Body.top8(b), bound) == True{} : Bool}
+    case Bt.MonTree.leaf{b}: {Nat.is_le(Ed.Body.top8(Ed.Slot.body(b)), bound) == True{} : Bool}
     case Bt.MonTree.node{_, lo, hi}: K.P2(TreeAllLe(lo, bound), TreeAllLe(hi, bound))
 
 def bodies.top.le_bound(t: Ed.Bodies.Tree(), hv: TreeOk(t), +bound: Nat, +h8: {Nat.is_le(8n, bound) == True{} : Bool}, hall: TreeAllLe(t, bound)) ->
@@ -280,7 +282,7 @@ def bodies.top.le_bound(t: Ed.Bodies.Tree(), hv: TreeOk(t), +bound: Nat, +h8: {N
     case Bt.MonTree.none{} _ _: h8
     case Bt.MonTree.leaf{_} _ hb: hb
     case Bt.MonTree.node{+m, +lo, +hi} Tuple{em, Tuple{hl, hr}} Tuple{al, ar}:
-      %Equal.sym(Nat, m, Ed.Top.max(Ed.Bodies.top(lo), Ed.Bodies.top(hi)), em) : {Nat.is_le(_, bound) == True{} : Bool}
+      %Equal.sym(Ed.Measure, m, Ed.Measure.join(Ed.Bodies.measure(lo), Ed.Bodies.measure(hi)), em) : {Nat.is_le(Ed.Measure.top(_), bound) == True{} : Bool}
       nat.max.lub(Ed.Bodies.top(lo), Ed.Bodies.top(hi), bound, bodies.top.le_bound(lo, hl, bound, h8, al), bodies.top.le_bound(hi, hr, bound, h8, ar))
 
 # Active body list extracted from slots 0..count-1
