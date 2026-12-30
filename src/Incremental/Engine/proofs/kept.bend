@@ -323,5 +323,5 @@ def kept.move(n: Nat, +js: Names(), +t: Fg.Defs(), +ke: Eg.Kept, -u: Fg.Defs(), 
       +ls = Eg.Kept.links(ke, js, t)
       +as = Eg.Kept.asks(ke, k)
       +q = Fx.Links.question(ls)
-      told.answer(Eg.Question.ask(q, k, as), Fx.Question.whole(q), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))), Fg.links.whole(ls, Fx.Trie.links(t), a), k, ls, t, Fx.Question.is_found(k, q), Fx.Question.is_found(k, Fx.Links.question(Fx.Trie.links(t))), Fg.links.found(k, ls, Fx.Trie.links(t), a), a,
+      told.answer(Eg.Question.ask(q, k, as), Fx.Question.whole(q), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))), Fg.links.whole(ls, t, a), k, ls, t, Fx.Question.is_found(k, q), Fx.Question.is_found(k, Fx.Links.question(Fx.Trie.links(t))), Fg.links.found(k, ls, t, a), a,
         question.ask(q, k, as, kept.asks(ke, k, u, h)))
