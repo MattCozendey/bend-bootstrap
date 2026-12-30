@@ -66,12 +66,20 @@ def rev.rev(a: Fl.Val, +r: Fl.Val, +t: Fl.Val) -> {rev(rev(a, r), t) == rev(r, F
     ~rev.rev.cons,
     a, Unit{})(r, t)
 
+def rev.list.Goal(ctx: Unit, a0: Fl.Val) -> Type:
+  @+r0: Fl.Val -> @+g0: R.True(is_list(r0)) -> R.True(is_list(rev(a0, r0)))
+
+def rev.list.cons(+ctx: Unit, +v: Fl.Val, +b: Fl.Val, +h0: {is_list(Fl.Val.con{v, b}) == True{} : Bool},
+  ih: @+c1: Unit -> @+h1: {is_list(b) == True{} : Bool} -> rev.list.Goal(c1, b)) ->
+  rev.list.Goal(ctx, Fl.Val.con{v, b}):
+  +r0 => +g0 => ih(Unit{}, K.and.r(Fl.Val.is_term(v), is_list(b), h0), Fl.Val.con{v, r0}, K.and.i(Fl.Val.is_term(v), is_list(r0), K.and.l(Fl.Val.is_term(v), is_list(b), h0), g0))
+
 def rev.list(a: Fl.Val, +r: Fl.Val, +h: R.True(is_list(a)), +g: R.True(is_list(r))) -> R.True(is_list(rev(a, r))):
   Fv.val.list.rec(~Unit, ~(_ => u => is_list(u)),
-    ~(_ => a0 => @+r0: Fl.Val -> @+g0: R.True(is_list(r0)) -> R.True(is_list(rev(a0, r0)))),
+    ~rev.list.Goal,
     ~(+_ => {==}),
     ~(+_ => +_ => +_ => +g0 => g0),
-    ~(+_ => +v => +b => +h0 => ih => +r0 => +g0 => ih(Unit{}, K.and.r(Fl.Val.is_term(v), is_list(b), h0), Fl.Val.con{v, r0}, K.and.i(Fl.Val.is_term(v), is_list(r0), K.and.l(Fl.Val.is_term(v), is_list(b), h0), g0))),
+    ~rev.list.cons,
     a, Unit{}, h)(r, g)
 
 def move(+v: Nat, +b: Nat, +r: Nat, +c: Nat) -> {Nat.add(b, Nat.add(2n+Nat.add(v, r), c)) == Nat.add(2n+Nat.add(v, b), Nat.add(r, c)) : Nat}:
