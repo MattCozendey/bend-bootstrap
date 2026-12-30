@@ -482,12 +482,6 @@ def Layout.fine(+y: Rt.Layout) -> Data:
 # Laws
 # ----
 
-# LAW: the layout of a module is fine, and its runs need 3 l + 2 m + 1050000
-# words at most
-law layout:
-  for ~memory: Rt.Layout
-  And(Layout.fine(memory), Le(Need.fixed(memory), U32.to_nat(1050000)))
-
 # LAW: before the first turn the heap is empty, and in the bounds of q
 law start:
   for +y: Rt.Layout

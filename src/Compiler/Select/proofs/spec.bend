@@ -8,6 +8,7 @@
 # memory at most max pages and has the answers oks to its grows.
 
 import Base
+import ./layout.bend as Lm
 import ../../shared.bend as Cfg
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
@@ -75,7 +76,7 @@ def Need.words(w: Nat, m: Nat, k: Nat) -> Nat:
 
 # LAW, no wrong end: what the run in the low language says, the run in Flow says too
 law a_run_says_what_flow_says:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
@@ -86,14 +87,14 @@ law a_run_says_what_flow_says:
   for +max: Nat
   for few: Pages.fit(max)
   for +oks: List<&2, Bool>
-  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) == True{} : Bool}
+  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) == True{} : Bool}
   exs m: Nat
-  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) : Nt.End}
+  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) : Nt.End}
 
 # LAW, no other end: what the run in Flow says, the run in the low language says too,
 # after one number of steps n for all engines, or it ends for want of memory
 law flow_says_what_a_run_says:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
@@ -105,15 +106,15 @@ law flow_says_what_a_run_says:
   for +max: Nat
   for few: Pages.fit(max)
   for +oks: List<&2, Bool>
-  {End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
-    {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+  {End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
 
 # LAW, enough memory: when the run in Flow says something within m steps for each turn,
 # the run in the low language never ends for want of memory on an engine that grants
 # each grow and has the memory for the most words that Flow's run holds. A block that Select
 # joins with others may ask for 262144 words (Sl.Join.room)
 law a_run_has_enough_memory:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
@@ -125,11 +126,11 @@ law a_run_has_enough_memory:
   for few: Pages.fit(max)
   for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
   for +n: Nat
-  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
 
 # LAW: the run in the low language never does what no code of the compiler does
 law a_run_is_never_wrong:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
@@ -140,17 +141,17 @@ law a_run_is_never_wrong:
   for +max: Nat
   for few: Pages.fit(max)
   for +oks: List<&2, Bool>
-  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
 
 # LAW: the program is valid, also in the code that never runs. ds: how many calls each
 # function of the runtime may be in
 law a_program_is_valid:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
   exs ds: List<&2, Nat>
-  {Nt.Program.is_valid(Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), ds) == True{} : Bool}
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), ds) == True{} : Bool}
 
 # Programs that end at once
 # -------------------------
@@ -178,7 +179,7 @@ def Status.source(~memory: Rt.Layout, none: Bool) -> Rup.Source:
 
 # LAW: it ends in no other way, but for want of memory for the input
 law a_status_ends_only_so:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for +none: Bool
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
@@ -186,13 +187,13 @@ law a_status_ends_only_so:
   for +max: Nat
   for few: Pages.fit(max)
   for +oks: List<&2, Bool>
-  {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
-    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
-    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
 
 # LAW: it ends, after one number of steps n for all engines
 law a_status_ends:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for +none: Bool
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
@@ -200,12 +201,12 @@ law a_status_ends:
   for +max: Nat
   for few: Pages.fit(max)
   for +oks: List<&2, Bool>
-  {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
-    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
 
 # LAW: it is valid
 law a_status_is_valid:
-  for ~memory: Rt.Layout
+  for ~memory: Lm.Memory
   for +none: Bool
   exs ds: List<&2, Nat>
-  {Nt.Program.is_valid(Rup.Source.program(~memory, Status.source(~memory, none)), ds) == True{} : Bool}
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), ds) == True{} : Bool}

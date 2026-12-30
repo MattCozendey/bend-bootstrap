@@ -4,6 +4,7 @@
 # For any layout y of the memory whose sums have 32 bits.
 
 import Base
+import ./layout.bend as Lm
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -115,7 +116,7 @@ def whole.valid(+r: List<&2, Nt.Fun>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.
   U.all.app(List.append(&2, Nt.Fun, r, Sl.Blocks.sel(st)), Nt.Parts.funs(Raw.Parts.sel(ps)), fs, U.all.app(r, Sl.Blocks.sel(st), fs, a, b), c)
 
 # all functions of the program
-def all.valid(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named: F.Named(st, ps), start: R.Start(st, ps),
+def all.valid(+y: Rt.Layout, +fits: V.T(Lm.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named: F.Named(st, ps), start: R.Start(st, ps),
   +ok: V.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   V.T(Nt.Fun.all_valid(F.Prog.funs(y, st, ps), F.Prog.funs(y, st, ps), V.Depths())):
   +all = Fs.Prog.blocks(Fs.Prog{st, ps})

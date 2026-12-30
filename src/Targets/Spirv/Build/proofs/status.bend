@@ -2,7 +2,7 @@
 # ==========================================================
 #
 # Proves that Status.source(none) compiles and links to Status.bytes(Status.word(none)),
-# abstracting Rt.Layout.main() as a variable so no checker evaluates large runtime addresses.
+# keeping the layout abstract to avoid evaluating large runtime addresses.
 
 import Base
 import ../../tuning.bend as Tune

@@ -266,9 +266,6 @@ def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y)
   (start.le(y, h1), (spare.le(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), (most.le(y, Sp.Pages.most(), h8),
     (turn.le(y, h9), again.le(y, Sp.Again.most(), h10))))))))))
 
-def fine.main(~memory: Rt.Layout) -> Sp.Layout.fine(memory):
-  fine(memory, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
-
 # The words that every run needs
 # ------------------------------
 
@@ -322,6 +319,3 @@ def fixed.eq(y: Rt.Layout, +h: {Fixed.test(y) == True{} : Bool}) -> {U32.to_nat(
 def fixed.le(+y: Rt.Layout, +k: U32, +h: {Fixed.test(y) == True{} : Bool}, g: {U32.is_le(Fixed.u32(y), k) == True{} : Bool}) -> Sp.Le(Sp.Need.fixed(y), U32.to_nat(k)):
   %fixed.eq(y, h) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
   M.lit.le(Fixed.u32(y), k, g)
-
-def Sp.layout(memory):
-  (fine.main(~memory), fixed.le(memory, 1050000, {==}, {==}))

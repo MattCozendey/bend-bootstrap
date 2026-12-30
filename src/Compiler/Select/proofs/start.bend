@@ -1,9 +1,7 @@
 # selection: the registers of a module at its start
 # =================================================
 #
-# The proofs are for any layout of the memory; a module has Rt.Layout.main(). Its numbers have
-# names of their own in Link (Start.regs), and Bend counts them up to compare them. That takes
-# 10 seconds, so it is done once, here.
+# Compare the initial registers of the module and the collector once for any layout.
 
 import Base
 import ../../Native/impl.bend as Nt

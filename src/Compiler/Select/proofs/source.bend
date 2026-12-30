@@ -1,10 +1,7 @@
 # selection: the program of a module
 # ==================================
 #
-# The proofs are for any layout of the memory; a module has Rt.Layout.main(). Bend may not
-# compare the functions of the runtime by evaluation: it would count up to the most bytes
-# of an input, which is 2^27. So they are compared one by one, where Bend finds that
-# they are written alike.
+# Compare runtime functions one by one so Bend need not evaluate the input limit.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K

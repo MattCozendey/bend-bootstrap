@@ -2,6 +2,7 @@
 # =================================
 
 import Base
+import ./layout.bend as Lm
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -22,7 +23,7 @@ def source.is(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) ->
   {==}
 
 # for any layout y whose sums have 32 bits
-def program.valid(~memory: Rt.Layout, +y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n1: V.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())),
+def program.valid(~memory: Rt.Layout, +y: Rt.Layout, +fits: V.T(Lm.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n1: V.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())),
   +n2: V.T(Fs.Parts.are_named(ps)), start: R.Start(st, ps), +ok: V.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   {Nt.Program.is_valid(Rup.Source.program(~memory, So.Source.of(y, st, ps)), V.Depths()) == True{} : Bool}:
   %Equal.sym(Rup.Source, So.Source.of(y, st, ps), Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, source.is(y, st, ps)) : {Nt.Program.is_valid(Rup.Source.program(~memory, _), V.Depths()) == True{} : Bool}
@@ -40,5 +41,5 @@ def Raw.a_program_is_valid(memory, p, ok):
       +h3 = K.and.l(t1 && t2 && t3, t4, h4)
       +h2 = K.and.l(t1 && t2, t3, h3)
       (V.Depths(),
-        (%Equal.sym(Rup.Source, Raw.Prog.sel(~memory, Fs.Prog{st, ps}), So.Source.of(memory, st, ps), So.source.eq(~memory, st, ps)) : {Nt.Program.is_valid(Rup.Source.program(~memory, _), V.Depths()) == True{} : Bool};
-         program.valid(~memory, memory, R.main.fits(~memory), st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))
+        (%Equal.sym(Rup.Source, Raw.Prog.sel(~Lm.Memory.layout(memory), Fs.Prog{st, ps}), So.Source.of(Lm.Memory.layout(memory), st, ps), So.source.eq(~Lm.Memory.layout(memory), st, ps)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), _), V.Depths()) == True{} : Bool};
+         program.valid(~Lm.Memory.layout(memory), Lm.Memory.layout(memory), Lm.Memory.fits(memory), st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))
