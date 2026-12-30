@@ -1,12 +1,15 @@
 //! spvhost: runs a program of our SPIR-V target on one Vulkan driver, on Windows and on Linux. ../../impl.bend is its contract.
 //! It never asks the driver for more than it can stop: a dispatch aims at 20 ms, and memory grows by copies up to a limit.
 //!
-//!   spvhost [--icd DRIVER.so] [--device NAME] [--groups K] [--turns N] [--rounds N:K,...] [--ms 20] [--max-pages N] [--stats]
-//!     PROGRAM [INPUT] > OUTPUT
+//!   spvhost [--icd DRIVER.so] [--device NAME] [--groups K] [--turns N] [--rounds N:K,...] [--batch N] [--ms 20] [--max-pages N]
+//!     [--stats] PROGRAM [INPUT] > OUTPUT
 //! INPUT: a file with the input, or nothing. A response to a request is a line of standard input.
 //! --groups: so many lanes in each dispatch. Without it, as many as the program offers work for (OFFER), up to what the device
 //! allows, and one when it offers none. --turns: so many turns for each lane in each dispatch, and no aim at a time.
 //! --rounds: the turns and the lanes of one dispatch after another, from the start again at the end of the list.
+//! --batch: so many dispatches in one submission, for a program that offers work to other lanes. Without it, as many as take
+//! about --ms together, and one with --turns or --rounds. Its lanes do nothing in a dispatch that finds a status in control, so
+//! those after the end of a submission's work change nothing.
 //! --stats: the last line of standard error is JSON.
 //! It exits with 0 at the end, 3 when no response is left, 4 out of memory, 5 with no result, 6 when the device allows less than
 //! the program or an option needs, 7 when the driver refuses the program, 1 for an error.
@@ -18,6 +21,9 @@ use std::time::Instant;
 
 const PAGE: u64 = 65536;
 const MOST_TURNS: u32 = 1 << 22;
+/// The turns of a dispatch of many lanes, which exchange work between two of them, and the most dispatches in a submission.
+const LANE_TURNS: u32 = 1000;
+const MOST_BATCH: u32 = 1024;
 /// The most groups and pages of the contract.
 const MOST_GROUPS: u32 = 65536;
 const MOST_PAGES: u64 = 65535;
@@ -185,7 +191,7 @@ impl<'a> Host<'a> {
 #[derive(Clone, Copy)]
 struct Round { turns: u32, groups: u32 }
 
-struct Args { icd: Option<String>, device: String, groups: Option<u32>, turns: Option<u32>, rounds: Vec<Round>, ms: f64, max_pages: Option<u64>, stats: bool, framed: bool, files: Vec<String> }
+struct Args { icd: Option<String>, device: String, groups: Option<u32>, turns: Option<u32>, rounds: Vec<Round>, batch: Option<u32>, ms: f64, max_pages: Option<u64>, stats: bool, framed: bool, files: Vec<String> }
 
 /// What the last dispatch says of the lanes in the words of control that it left, as JSON: nothing when the program never
 /// offered work to other lanes.
@@ -252,10 +258,15 @@ unsafe fn run(a: &Args) -> R<i32> {
     h.write(3, 0, &p[p.len() - code.len() * 4..])?;
     let (mut turns, mut c, mut out, mut n_disp, mut total) = (a.turns.unwrap_or(2000), [0u32; SEEN_WORDS], std::io::stdout().lock(), 0u64, 0u64);
     let (mut busy, mut ticks, mut useful, mut offered, mut said) = (0f64, 0u64, 0u64, false, vec![]);
+    let is_free = a.turns.is_none() && a.rounds.is_empty();
+    let mut fill = 1u32;
     let t1 = Instant::now();
     let end = loop {
+        // only a program that offers work says that its dispatches do nothing once there is a status
+        let is_many = c[OFFER] > 0;
+        let batch = if !is_many { 1 } else { a.batch.unwrap_or(if is_free { fill } else { 1 }) };
         let round = match a.rounds.len() {
-            0 => Round { turns, groups: a.groups.unwrap_or(c[OFFER].clamp(1, most_groups)) },
+            0 => Round { turns: if is_many && is_free { LANE_TURNS } else { turns }, groups: a.groups.unwrap_or(c[OFFER].clamp(1, most_groups)) },
             n => a.rounds[(n_disp % n as u64) as usize],
         };
         c[0] = 0;
@@ -271,7 +282,10 @@ unsafe fn run(a: &Args) -> R<i32> {
             d.cmd_bind_pipeline(cb, vk::PipelineBindPoint::COMPUTE, pipe);
             d.cmd_bind_descriptor_sets(cb, vk::PipelineBindPoint::COMPUTE, h.layout, 0, &[h.set], &[]);
             if let Some(q) = h.stamps { d.cmd_reset_query_pool(cb, q, 0, 2); d.cmd_write_timestamp(cb, S::COMPUTE_SHADER, q, 0) }
-            d.cmd_dispatch(cb, round.groups, 1, 1);
+            for k in 0..batch {
+                if k > 0 { bar(d, cb, S::COMPUTE_SHADER, S::COMPUTE_SHADER, A::SHADER_WRITE, A::SHADER_READ | A::SHADER_WRITE) }
+                d.cmd_dispatch(cb, round.groups, 1, 1);
+            }
             if let Some(q) = h.stamps { d.cmd_write_timestamp(cb, S::COMPUTE_SHADER, q, 1) }
             bar(d, cb, S::COMPUTE_SHADER, S::TRANSFER, A::SHADER_WRITE, A::TRANSFER_READ | A::TRANSFER_WRITE);
             d.cmd_copy_buffer(cb, h.bufs[0].b, h.stage, &[vk::BufferCopy::default().size(SEEN_WORDS as u64 * 4)]);
@@ -280,11 +294,11 @@ unsafe fn run(a: &Args) -> R<i32> {
         let was = c[USEFUL];
         std::ptr::copy_nonoverlapping(h.at, c.as_mut_ptr() as *mut u8, SEEN_WORDS * 4);
         let ms = t.elapsed().as_secs_f64() * 1e3;
-        n_disp += 1;
+        n_disp += batch as u64;
         busy += ms;
         offered |= c[OFFER] != 0;
         if a.stats {
-            said.push(round);
+            said.extend(std::iter::repeat_n(round, batch as usize));
             useful += c[USEFUL].wrapping_sub(was) as u64;
             if let Some(q) = h.stamps {
                 let mut at = [0u64; 2];
@@ -293,9 +307,11 @@ unsafe fn run(a: &Args) -> R<i32> {
             }
         }
         if c[0] == 0 {
-            total += round.turns as u64;
+            total += round.turns as u64 * batch as u64;
             // towards a.ms for each dispatch, at most twice as many turns as before
-            if a.turns.is_none() { turns = ((turns as f64 * (a.ms / ms).clamp(0.25, 2.0)) as u32).clamp(500, MOST_TURNS) }
+            let scale = (a.ms / ms).clamp(0.25, 2.0);
+            if is_many { fill = ((fill as f64 * scale) as u32).clamp(1, MOST_BATCH) }
+            else if a.turns.is_none() { turns = ((turns as f64 * scale) as u32).clamp(500, MOST_TURNS) }
         }
         match c[0] {
             0 => (),
@@ -367,7 +383,7 @@ unsafe fn run(a: &Args) -> R<i32> {
 }
 
 fn args() -> R<Args> {
-    let mut a = Args { icd: None, device: String::new(), groups: None, turns: None, rounds: vec![], ms: 20.0, max_pages: None, stats: false, framed: false, files: vec![] };
+    let mut a = Args { icd: None, device: String::new(), groups: None, turns: None, rounds: vec![], batch: None, ms: 20.0, max_pages: None, stats: false, framed: false, files: vec![] };
     let mut it = std::env::args().skip(1);
     // a number from 1 to most
     let count = |what: &str, x: &str, most: u32| x.parse().ok().filter(|n| (1..=most).contains(n)).ok_or(format!("{what} takes 1 to {most}, not {x}"));
@@ -382,6 +398,7 @@ fn args() -> R<Args> {
                 let (n, k) = r.split_once(':').ok_or(format!("--rounds takes turns:groups, not {r}"))?;
                 a.rounds.push(Round { turns: count("--rounds", n, MOST_TURNS)?, groups: count("--rounds", k, MOST_GROUPS)? })
             },
+            "--batch" => a.batch = Some(count("--batch", &v()?, MOST_BATCH)?),
             "--ms" => a.ms = v()?.parse::<f64>().map_err(|e| format!("--ms: {e}"))?.clamp(1.0, 200.0),
             "--max-pages" => a.max_pages = Some(v()?.parse().map_err(|e| format!("--max-pages: {e}"))?),
             "--stats" => a.stats = true,
