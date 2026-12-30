@@ -1,0 +1,39 @@
+import Base
+import ./Model/host.bend as H
+import ../shared/target.bend as T
+import ../shared/outcome.bend as O
+import ../Wasm/Model/host.bend as W
+import ../Spirv/Model/host.bend as S
+import ./Model/bind.bend as B
+import ./storage.bend as M
+
+type X is Data:
+  X.wasm{w: W.Wasm.Resident}
+  X.spirv{s: S.Spirv.Resident}
+
+def read(x: X, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case X.wasm{w}: W.Wasm.read(w, a, n)
+    case X.spirv{s}: S.Spirv.read(s, a, n)
+
+def wrap(~A: Data, p: H.Pulse<A>, f: A -> X) -> H.Pulse<X>:
+  match p:
+    case H.Pulse.reply{x, bs}: H.Pulse.reply{f(x), bs}
+    case H.Pulse.end{x, o}: H.Pulse.end{f(x), o}
+
+def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> H.Pulse<X>:
+  match e x:
+    case M.Env{M.Plan{_, _, _, f, _, _}, _, _, _, _} X.wasm{w}:
+      wrap(~W.Wasm.Resident, W.Wasm.drive(live, mapped, f, w, bs), y => X.wasm{y})
+    case M.Env{M.Plan{_, _, _, f, _, _}, _, _, _, _} X.spirv{s}:
+      window = Bool.pick(S.Spirv.Window, mapped, S.Spirv.Window.request{}, S.Spirv.Window.local{})
+      wrap(~S.Spirv.Resident, S.Spirv.drive(live, window, f, s, bs), y => X.spirv{y})
+
+def restore(x: X, f: Nat, i: T.Bytes(), rs: List<&2, T.Bytes()>, saved: List<&2, T.Bytes()>) -> O.Outcome:
+  match x:
+    case X.wasm{W.Wasm.Resident.new{w, d}}: W.Wasm.restore(f, w, i, rs, d, saved)
+    case X.spirv{S.Spirv.Resident.new{w, d}}: S.Spirv.restore(f, w, i, rs, d, saved)
+    case _: O.Outcome.unsupported{}
+
+def run(~State: Data, ~next: State -> H.Answer -> H.Action<State>, fuel: Nat, e: B.E(~X), action: H.Action<State>) -> O.Outcome:
+  B.run(~X, ~read, ~drive, ~restore, ~State, ~next, fuel, e, action)
