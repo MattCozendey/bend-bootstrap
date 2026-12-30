@@ -290,60 +290,33 @@ def Ids.all(ts: List<&2, X.Bytes>, +ns: X.Bytes, +al: List<&2, S.Alias>, +d: Dec
     case Con{+t, r}:
       Ids.all(r, ns, al, d, Ids.of(Names.of(ns, al, t), d, more))
 
-# seen: the items reached; texts: the bytes of each item of a file that the walk met; todo: the items to reach; edges: the
+# seen: the items reached; texts: the file suffix at each item of a file that the walk met; todo: the items to reach; edges: the
 # items that each item met so far can stand for
 type Walk is Data:
   Walk{seen: Se.Keys(), texts: Tr.Tree<Maybe<&2, X.Bytes>>, todo: List<&2, U32>, edges: Tr.Tree<Maybe<&2, List<&2, U32>>>}
 
-type Slice is Data:
-  Slice{hd: X.Bytes, tl: X.Bytes}
-
-def Slice.hd(s: Slice) -> X.Bytes:
-  match s:
-    case Slice{hd, _}:
-      hd
-
-def Slice.tl(s: Slice) -> X.Bytes:
-  match s:
-    case Slice{_, tl}:
-      tl
-
-def Slice.take(n: Nat, bs: X.Bytes, acc: X.Bytes) -> Slice:
-  match n bs:
-    case 0n rest:
-      Slice{List.reverse(&2, Word(8n), acc), rest}
-    case 1n+p Con{b, rest}:
-      Slice.take(p, rest, Con{b, acc})
-    case 1n+_ Nil{}:
-      Slice{List.reverse(&2, Word(8n), acc), Nil{}}
-
-def Slice.split(r: List<&2, I.Item>, +a: U32, +from: X.Bytes) -> Slice:
-  match r:
-    case Nil{}:
-      Slice{from, Nil{}}
-    case Con{I.Item{b, _}, _}:
-      Slice.take(U32.to_nat(U32.sub(b, a)), from, Nil{})
-
-def Slice.drop(n: Nat, bs: X.Bytes) -> X.Bytes:
-  match n bs:
-    case 0n bs:
+# Each index entry shares the file tail starting at the item. Only a visit needs
+# the prefix before the next item. The last item already has the right tail.
+def Slice.item(last: Bool, at: U32, next: U32, bs: X.Bytes) -> X.Bytes:
+  match last:
+    case True{}:
       bs
-    case 1n+p Con{_, r}:
-      Slice.drop(p, r)
-    case 1n+_ Nil{}:
-      Nil{}
+    case False{}:
+      List.take(&2, Word(8n), bs, U32.to_nat(U32.sub(next, at)))
 
-# the bytes of the items from the number i on, from the byte at on, which bs begins with, into t
+def Tokens.item(at: U32, +next: U32, end: U32, text: Maybe<&2, X.Bytes>) -> List<&2, X.Bytes>:
+  Tokens.go(1000000000n, Slice.item(U32.is_eq(next, end), at, next, Maybe.default(&2, X.Bytes, text, Nil{})), Nil{})
+
+# Index the items from i on. The first byte in bs has offset at.
 def Slices(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, t: Tr.Tree<Maybe<&2, X.Bytes>>) -> Tr.Tree<Maybe<&2, X.Bytes>>:
   match xs:
     case Nil{}:
       t
     case Con{I.Item{+a, _}, +r}:
-      +from = Slice.drop(U32.to_nat(U32.sub(a, at)), bs)
-      +sp = Slice.split(r, a, from)
-      Slices(r, U32.add(i, 1), Items.next(r, 4294967295), Slice.tl(sp), Tr.Tree.add(~X.Bytes, t, i, Slice.hd(sp)))
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
+      Slices(r, U32.add(i, 1), a, from, Tr.Tree.add(~X.Bytes, t, i, from))
 
-# the texts, with those of the items of the file of the item i when they are not there yet: first: the number of its first item
+# Index the file on the first miss. first is its first item number.
 def Texts.of(m: Maybe<&2, X.Bytes>, +i: U32, +first: U32, +xs: List<&2, I.Item>, +path: X.Bytes, +fs: Nm.Trie<X.Pack>, t: Tr.Tree<Maybe<&2, X.Bytes>>) -> Tr.Tree<Maybe<&2, X.Bytes>>:
   match m:
     case Some{_}:
@@ -354,9 +327,9 @@ def Texts.of(m: Maybe<&2, X.Bytes>, +i: U32, +first: U32, +xs: List<&2, I.Item>,
 # the item i of the file f, which it reaches now: the names that it writes are to reach next
 def Walk.visit(+i: U32, r: Maybe<&2, Ref>, m: Maybe<&2, Scan>, w: Walk, +d: Decls(), +fs: Nm.Trie<X.Pack>) -> Walk:
   match r m w:
-    case Some{Ref{_, _, _, +first}} Some{Scan{+path, +ns, +al, +xs, _}} Walk{seen, +texts, todo, edges}:
+    case Some{Ref{_, at, next, +first}} Some{Scan{+path, +ns, +al, +xs, end}} Walk{seen, +texts, todo, edges}:
       +t = Texts.of(Tr.Tree.get(~X.Bytes, texts, i), i, first, xs, path, fs, texts)
-      +ts = Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t, i), Nil{}), Nil{})
+      +ts = Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t, i))
       +es = Ids.all(ts, ns, al, d, Nil{})
       Walk{seen, t, List.append(&2, U32, es, todo), Tr.Tree.add(~List<&2, U32>, edges, i, es)}
     case _ _ w:

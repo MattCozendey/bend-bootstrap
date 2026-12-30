@@ -99,16 +99,14 @@ def slices.get.lt(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t: Tr.
     case Con{I.Item{+a, _}, +r}:
       +hi = K.and.l(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
       +hrr = K.and.r(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
-      +from = R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs)
-      +sp = R.Slice.split(r, a, from)
-      +sl = R.Slice.hd(sp)
-      +t1 = Tr.Tree.add(~X.Bytes, t, i, sl)
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
+      +t1 = Tr.Tree.add(~X.Bytes, t, i, from)
       Equal.trans(Maybe<&2, X.Bytes>,
-        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(sp), t1), k),
+        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, t1), k),
         Tr.Tree.get(~X.Bytes, t1, k),
         Tr.Tree.get(~X.Bytes, t, k),
-        slices.get.lt(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(sp), t1, k, hrr, Q.lt.trans(k, i, U32.add(i, 1), hlt, Oi.u32.lt_inc(i, hi))),
-        Tl.get.other(~X.Bytes, t, i, k, sl, Oi.u32.ne_gt(i, k, hlt)))
+        slices.get.lt(r, U32.add(i, 1), a, from, t1, k, hrr, Q.lt.trans(k, i, U32.add(i, 1), hlt, Oi.u32.lt_inc(i, hi))),
+        Tl.get.other(~X.Bytes, t, i, k, from, Oi.u32.ne_gt(i, k, hlt)))
 
 def slices.get.ge(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t: Tr.Tree<Maybe<&2, X.Bytes>>, +k: U32,
   +hrng: {Mb.Range.ok(xs, i) == True{} : Bool},
@@ -120,19 +118,17 @@ def slices.get.ge(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t: Tr.
     case Con{I.Item{+a, _}, +r}:
       +hi = K.and.l(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
       +hrr = K.and.r(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
-      +from = R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs)
-      +sp = R.Slice.split(r, a, from)
-      +sl = R.Slice.hd(sp)
-      +t1 = Tr.Tree.add(~X.Bytes, t, i, sl)
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
+      +t1 = Tr.Tree.add(~X.Bytes, t, i, from)
       +hge1 : {U32.is_le(U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), k) == True{} : Bool} =
         (%Equal.sym(U32, U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), U32.add(i, U32.from_nat(1n+List.length(&2, I.Item, r))), Oi.u32.add_succ(i, List.length(&2, I.Item, r))) : {U32.is_le(_, k) == True{} : Bool}; hge)
       +hik = Q.lt.le.trans(i, U32.add(i, 1), k, Oi.u32.lt_inc(i, hi), Oi.u32.le_trans(U32.add(i, 1), U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), k, Mb.range.le(r, U32.add(i, 1), hrr), hge1))
       Equal.trans(Maybe<&2, X.Bytes>,
-        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(sp), t1), k),
+        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, t1), k),
         Tr.Tree.get(~X.Bytes, t1, k),
         Tr.Tree.get(~X.Bytes, t, k),
-        slices.get.ge(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(sp), t1, k, hrr, hge1),
-        Tl.get.other(~X.Bytes, t, i, k, sl, Q.lt.ne(i, k, hik)))
+        slices.get.ge(r, U32.add(i, 1), a, from, t1, k, hrr, hge1),
+        Tl.get.other(~X.Bytes, t, i, k, from, Q.lt.ne(i, k, hik)))
 
 def slices.get.in.go(+a: U32, +r: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t1: Tr.Tree<Maybe<&2, X.Bytes>>, +t2: Tr.Tree<Maybe<&2, X.Bytes>>, +k: U32,
   sp: Either<{i == k : U32}, {U32.is_lt(i, k) == True{} : Bool}>,
@@ -140,44 +136,39 @@ def slices.get.in.go(+a: U32, +r: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.By
   +hrr: {Mb.Range.ok(r, U32.add(i, 1)) == True{} : Bool},
   +hlt: {U32.is_lt(k, U32.add(i, U32.from_nat(1n+List.length(&2, I.Item, r)))) == True{} : Bool},
   ih: @+tt1: Tr.Tree<Maybe<&2, X.Bytes>> -> @+tt2: Tr.Tree<Maybe<&2, X.Bytes>> -> @+hg: {U32.is_le(U32.add(i, 1), k) == True{} : Bool} -> @+hl: {U32.is_lt(k, U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r)))) == True{} : Bool} ->
-    {Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(R.Slice.split(r, a, R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs))), tt1), k) ==
-     Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(R.Slice.split(r, a, R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs))), tt2), k) : Maybe<&2, X.Bytes>})
-  -> {Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(R.Slice.split(r, a, R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs))), Tr.Tree.add(~X.Bytes, t1, i, R.Slice.hd(R.Slice.split(r, a, R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs))))), k) ==
-      Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(R.Slice.split(r, a, R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs))), Tr.Tree.add(~X.Bytes, t2, i, R.Slice.hd(R.Slice.split(r, a, R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs))))), k) : Maybe<&2, X.Bytes>}:
+    {Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at))), tt1), k) ==
+     Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at))), tt2), k) : Maybe<&2, X.Bytes>})
+  -> {Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at))), Tr.Tree.add(~X.Bytes, t1, i, List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at))))), k) ==
+      Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at))), Tr.Tree.add(~X.Bytes, t2, i, List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at))))), k) : Maybe<&2, X.Bytes>}:
   match sp:
     case Inl{ei}:
-      +from = R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs)
-      +cut = R.Slice.split(r, a, from)
-      +sl = R.Slice.hd(cut)
-      +bs2 = R.Slice.tl(cut)
-      +at2 = R.Items.next(r, 4294967295)
-      +p1 = Tr.Tree.add(~X.Bytes, t1, i, sl)
-      +p2 = Tr.Tree.add(~X.Bytes, t2, i, sl)
-      %ei : {Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p1), _) == Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p2), _) : Maybe<&2, X.Bytes>}
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
+      +p1 = Tr.Tree.add(~X.Bytes, t1, i, from)
+      +p2 = Tr.Tree.add(~X.Bytes, t2, i, from)
+      %ei : {Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p1), _) == Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p2), _) : Maybe<&2, X.Bytes>}
       Equal.trans(Maybe<&2, X.Bytes>,
-        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p1), i),
-        Some{sl},
-        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p2), i),
+        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p1), i),
+        Some{from},
+        Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p2), i),
         Equal.trans(Maybe<&2, X.Bytes>,
-          Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p1), i),
+          Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p1), i),
           Tr.Tree.get(~X.Bytes, p1, i),
-          Some{sl},
-          slices.get.lt(r, U32.add(i, 1), at2, bs2, p1, i, hrr, Oi.u32.lt_inc(i, hi)),
-          Tl.get.same(~X.Bytes, t1, i, sl)),
+          Some{from},
+          slices.get.lt(r, U32.add(i, 1), a, from, p1, i, hrr, Oi.u32.lt_inc(i, hi)),
+          Tl.get.same(~X.Bytes, t1, i, from)),
         Equal.sym(Maybe<&2, X.Bytes>,
-          Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p2), i),
-          Some{sl},
+          Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p2), i),
+          Some{from},
           Equal.trans(Maybe<&2, X.Bytes>,
-            Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), at2, bs2, p2), i),
+            Tr.Tree.get(~X.Bytes, R.Slices(r, U32.add(i, 1), a, from, p2), i),
             Tr.Tree.get(~X.Bytes, p2, i),
-            Some{sl},
-            slices.get.lt(r, U32.add(i, 1), at2, bs2, p2, i, hrr, Oi.u32.lt_inc(i, hi)),
-            Tl.get.same(~X.Bytes, t2, i, sl))))
+            Some{from},
+            slices.get.lt(r, U32.add(i, 1), a, from, p2, i, hrr, Oi.u32.lt_inc(i, hi)),
+            Tl.get.same(~X.Bytes, t2, i, from))))
     case Inr{hgt}:
-      +from = R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs)
-      +sl = R.Slice.hd(R.Slice.split(r, a, from))
-      +p1 = Tr.Tree.add(~X.Bytes, t1, i, sl)
-      +p2 = Tr.Tree.add(~X.Bytes, t2, i, sl)
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
+      +p1 = Tr.Tree.add(~X.Bytes, t1, i, from)
+      +p2 = Tr.Tree.add(~X.Bytes, t2, i, from)
       +hlt1 : {U32.is_lt(k, U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r)))) == True{} : Bool} =
         (%Equal.sym(U32, U32.add(U32.add(i, 1), U32.from_nat(List.length(&2, I.Item, r))), U32.add(i, U32.from_nat(1n+List.length(&2, I.Item, r))), Oi.u32.add_succ(i, List.length(&2, I.Item, r))) : {U32.is_lt(k, _) == True{} : Bool}; hlt)
       ih(p1, p2, Oi.u32.lt_to_le_inc(i, k, hi, hgt), hlt1)
@@ -195,9 +186,9 @@ def slices.get.in(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t1: Tr
     case Con{I.Item{+a, _}, +r}:
       +hi = K.and.l(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
       +hrr = K.and.r(U32.is_lt(i, 4294967295), Mb.Range.ok(r, U32.add(i, 1)), hrng)
-      +from = R.Slice.drop(U32.to_nat(U32.sub(a, at)), bs)
+      +from = List.drop(&2, Word(8n), bs, U32.to_nat(U32.sub(a, at)))
       slices.get.in.go(a, r, i, at, bs, t1, t2, k, Oi.u32.le_to_lt_or_eq(i, k, hge), hi, hrr, hlt,
-        +tt1 => +tt2 => +hg => +hl => slices.get.in(r, U32.add(i, 1), R.Items.next(r, 4294967295), R.Slice.tl(R.Slice.split(r, a, from)), tt1, tt2, k, hrr, hg, hl))
+        +tt1 => +tt2 => +hg => +hl => slices.get.in(r, U32.add(i, 1), a, from, tt1, tt2, k, hrr, hg, hl))
 
 # Reified Texts.ok and Edges.ok (unrestricted Data)
 # -------------------------------------------------
@@ -647,10 +638,10 @@ def visit.edges.some(+i: U32, +f: U32, +at: U32, +next: U32, +first: U32,
   +path: X.Bytes, +ns: X.Bytes, +al: List<&2, Ps.Alias>, +xs: List<&2, I.Item>, +end: U32,
   +seen: Se.Keys(), +todo: List<&2, U32>, +e0: Tr.Tree<Maybe<&2, List<&2, U32>>>, +d: R.Decls(), +all: Nm.Trie<X.Pack>)
   -> {R.Walk.edges(R.Walk.visit(i, Some{R.Ref{f, at, next, first}}, Some{R.Scan{path, ns, al, xs, end}}, R.Walk{seen, Tr.Tree.none{}, todo, e0}, d, all), i) ==
-      R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), Tr.Tree.none{}), i), Nil{}), Nil{}), ns, al, d, Nil{}) : List<&2, U32>}:
+      R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), Tr.Tree.none{}), i)), ns, al, d, Nil{}) : List<&2, U32>}:
   +pb = X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{})
   +t0 = R.Slices(xs, first, 0, pb, Tr.Tree.none{})
-  +es0 = R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t0, i), Nil{}), Nil{}), ns, al, d, Nil{})
+  +es0 = R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t0, i)), ns, al, d, Nil{})
   %Equal.sym(Maybe<&2, List<&2, U32>>, Tr.Tree.get(~List<&2, U32>, Tr.Tree.add(~List<&2, U32>, e0, i, es0), i), Some{es0}, Tl.get.same(~List<&2, U32>, e0, i, es0)) :
     {Maybe.default(&2, List<&2, U32>, _, Nil{}) == es0 : List<&2, U32>}
   {==}
@@ -660,12 +651,12 @@ def edges.of.some(+fs: List<&2, R.Scan>, +all: Nm.Trie<X.Pack>, +i: U32, +f: U32
   +hr: {R.Known.ref(Memo.b(R.Memo.of(fs)), i) == Some{R.Ref{f, at, next, first}} : Maybe<&2, R.Ref>},
   +hf: {Tr.Tree.get(~R.Scan, Memo.files(R.Memo.of(fs)), f) == Some{R.Scan{path, ns, al, xs, end}} : Maybe<&2, R.Scan>})
   -> {R.Edges.of(R.Memo.of(fs), all, i) ==
-      R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), Tr.Tree.none{}), i), Nil{}), Nil{}), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}) : List<&2, U32>}:
+      R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), Tr.Tree.none{}), i)), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}) : List<&2, U32>}:
   +b = Memo.b(R.Memo.of(fs))
   +files = Memo.files(R.Memo.of(fs))
   +pb = X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{})
   +t0 = R.Slices(xs, first, 0, pb, Tr.Tree.none{})
-  +es0 = R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t0, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{})
+  +es0 = R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t0, i)), ns, al, R.Known.decls(b), Nil{})
   %Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b, i), Some{R.Ref{f, at, next, first}}, hr) : {R.Walk.edges(R.Walk.visit(i, _, R.Ref.file(_, files), R.Walk{Se.Keys.empty(), Tr.Tree.none{}, Nil{}, Tr.Tree.none{}}, R.Known.decls(b), all), i) == es0 : List<&2, U32>}
   %Equal.sym(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, files, f), Some{R.Scan{path, ns, al, xs, end}}, hf) : {R.Walk.edges(R.Walk.visit(i, Some{R.Ref{f, at, next, first}}, _, R.Walk{Se.Keys.empty(), Tr.Tree.none{}, Nil{}, Tr.Tree.none{}}, R.Known.decls(b), all), i) == es0 : List<&2, U32>}
   visit.edges.some(i, f, at, next, first, path, ns, al, xs, end, Se.Keys.empty(), Nil{}, Tr.Tree.none{}, R.Known.decls(b), all)
@@ -705,8 +696,8 @@ def visit.some.uncached(+fs: List<&2, R.Scan>, +hok: {Mb.Files.ok(fs, 0, 0) == T
   info: Mb.Ref.Info(Mb.Known.refs(Memo.b(R.Memo.of(fs))), Memo.files(R.Memo.of(fs)), i, Some{R.Ref{f, at, next, first}}))
   -> Step.Res(fs, all, i, seen, todo,
        R.Walk{seen, R.Texts.of(None{}, i, first, xs, path, all, texts),
-         List.append(&2, U32, R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Texts.of(None{}, i, first, xs, path, all, texts), i), Nil{}), Nil{}), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}), todo),
-         Tr.Tree.add(~List<&2, U32>, edges, i, R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Texts.of(None{}, i, first, xs, path, all, texts), i), Nil{}), Nil{}), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}))}):
+         List.append(&2, U32, R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, R.Texts.of(None{}, i, first, xs, path, all, texts), i)), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}), todo),
+         Tr.Tree.add(~List<&2, U32>, edges, i, R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, R.Texts.of(None{}, i, first, xs, path, all, texts), i)), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}))}):
   Mb.Ex{+s0, (+hi1, (+hi2, (+hsget, (+hsrng, hrefs))))} = info
   +b = Memo.b(R.Memo.of(fs))
   +files = Memo.files(R.Memo.of(fs))
@@ -720,12 +711,12 @@ def visit.some.uncached(+fs: List<&2, R.Scan>, +hok: {Mb.Files.ok(fs, 0, 0) == T
   +t1 = R.Slices(xs, first, 0, pb, texts)
   +etxt = slices.get.in(xs, first, 0, pb, texts, Tr.Tree.none{}, i, hrng, hi1, hlti)
   +ees = Equal.trans(List<&2, U32>,
-    R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t1, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}),
-    R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t0, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}),
+    R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t1, i)), ns, al, R.Known.decls(b), Nil{}),
+    R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t0, i)), ns, al, R.Known.decls(b), Nil{}),
     R.Edges.of(R.Memo.of(fs), all, i),
-    Equal.cong(Maybe<&2, X.Bytes>, List<&2, U32>, m => R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, m, Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}), Tr.Tree.get(~X.Bytes, t1, i), Tr.Tree.get(~X.Bytes, t0, i), etxt),
-    Equal.sym(List<&2, U32>, R.Edges.of(R.Memo.of(fs), all, i), R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t0, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}), ees0))
-  +es = R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t1, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{})
+    Equal.cong(Maybe<&2, X.Bytes>, List<&2, U32>, m => R.Ids.all(R.Tokens.item(at, next, end, m), ns, al, R.Known.decls(b), Nil{}), Tr.Tree.get(~X.Bytes, t1, i), Tr.Tree.get(~X.Bytes, t0, i), etxt),
+    Equal.sym(List<&2, U32>, R.Edges.of(R.Memo.of(fs), all, i), R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t0, i)), ns, al, R.Known.decls(b), Nil{}), ees0))
+  +es = R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t1, i)), ns, al, R.Known.decls(b), Nil{})
   +ht1 = texts.slices.go(Texts.ok(b, files, all, t1), fs, hok, all, texts, i, f, at, next, first, path, ns, al, xs, end, {==}, hr, hf, hrng, ht)
   unit.then(Step.Res(fs, all, i, seen, todo, R.Walk{seen, t1, List.append(&2, U32, es, todo), Tr.Tree.add(~List<&2, U32>, edges, i, es)}),
     ref.owns.drop(Tr.Tree.get(~R.Ref, Mb.Known.refs(b), i), f, first, hrefs(i, hi1, hi2)),
@@ -743,8 +734,8 @@ def visit.some.cached(mt: Maybe<&2, X.Bytes>, +fs: List<&2, R.Scan>, +hok: {Mb.F
   +he: {Edges.ok(R.Memo.of(fs), all, edges) == True{} : Bool})
   -> Step.Res(fs, all, i, seen, todo,
        R.Walk{seen, R.Texts.of(mt, i, first, xs, path, all, texts),
-         List.append(&2, U32, R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Texts.of(mt, i, first, xs, path, all, texts), i), Nil{}), Nil{}), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}), todo),
-         Tr.Tree.add(~List<&2, U32>, edges, i, R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Texts.of(mt, i, first, xs, path, all, texts), i), Nil{}), Nil{}), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}))}):
+         List.append(&2, U32, R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, R.Texts.of(mt, i, first, xs, path, all, texts), i)), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}), todo),
+         Tr.Tree.add(~List<&2, U32>, edges, i, R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, R.Texts.of(mt, i, first, xs, path, all, texts), i)), ns, al, R.Known.decls(Memo.b(R.Memo.of(fs))), Nil{}))}):
   match mt:
     case Some{+bs}:
       +b = Memo.b(R.Memo.of(fs))
@@ -758,12 +749,12 @@ def visit.some.cached(mt: Maybe<&2, X.Bytes>, +fs: List<&2, R.Scan>, +hok: {Mb.F
          %Equal.sym(Maybe<&2, R.Scan>, Tr.Tree.get(~R.Scan, files, f), Some{R.Scan{path, ns, al, xs, end}}, hf) : {Text.at.file(_, first, all, i) == Tr.Tree.get(~X.Bytes, t0, i) : Maybe<&2, X.Bytes>}; {==})
       +etxt = Equal.trans(Maybe<&2, X.Bytes>, Tr.Tree.get(~X.Bytes, texts, i), Some{bs}, Tr.Tree.get(~X.Bytes, t0, i), emt, Equal.trans(Maybe<&2, X.Bytes>, Some{bs}, Text.at(R.Known.ref(b, i), files, all, i), Tr.Tree.get(~X.Bytes, t0, i), et1, et2))
       +ees = Equal.trans(List<&2, U32>,
-        R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, texts, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}),
-        R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t0, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}),
+        R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, texts, i)), ns, al, R.Known.decls(b), Nil{}),
+        R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t0, i)), ns, al, R.Known.decls(b), Nil{}),
         R.Edges.of(R.Memo.of(fs), all, i),
-        Equal.cong(Maybe<&2, X.Bytes>, List<&2, U32>, m => R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, m, Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}), Tr.Tree.get(~X.Bytes, texts, i), Tr.Tree.get(~X.Bytes, t0, i), etxt),
-        Equal.sym(List<&2, U32>, R.Edges.of(R.Memo.of(fs), all, i), R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, t0, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}), ees0))
-      +es = R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, texts, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{})
+        Equal.cong(Maybe<&2, X.Bytes>, List<&2, U32>, m => R.Ids.all(R.Tokens.item(at, next, end, m), ns, al, R.Known.decls(b), Nil{}), Tr.Tree.get(~X.Bytes, texts, i), Tr.Tree.get(~X.Bytes, t0, i), etxt),
+        Equal.sym(List<&2, U32>, R.Edges.of(R.Memo.of(fs), all, i), R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, t0, i)), ns, al, R.Known.decls(b), Nil{}), ees0))
+      +es = R.Ids.all(R.Tokens.item(at, next, end, Tr.Tree.get(~X.Bytes, texts, i)), ns, al, R.Known.decls(b), Nil{})
       Ta.Both{{==}, Ta.Both{Equal.cong(List<&2, U32>, List<&2, U32>, z => List.append(&2, U32, z, todo), es, R.Edges.of(R.Memo.of(fs), all, i), ees),
         Ta.Both{ht, edges.ok.put(R.Memo.of(fs), all, edges, i, es, he, ees)}}}
     case None{}:

@@ -849,8 +849,8 @@ def edges.of.same_outside.pack(+k: U32, +rf: U32, +rat: U32, +rnext: U32, +rfirs
       R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, Some{R.Scan{sp, sns, sal, sxs, send}}, R.Walk{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, e0}, d, all2), k) : List<&2, U32>}:
   %ep : {R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, Some{R.Scan{sp, sns, sal, sxs, send}}, R.Walk{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, e0}, d, all1), k) ==
          R.Walk.edges(R.Walk{Tr.Tree.none{}, R.Slices(sxs, rfirst, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, _, X.Pack.end{}), Nil{}), Tr.Tree.none{}),
-           List.append(&2, U32, R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Slices(sxs, rfirst, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, _, X.Pack.end{}), Nil{}), Tr.Tree.none{}), k), Nil{}), Nil{}), sns, sal, d, Nil{}), Nil{}),
-           Tr.Tree.add(~List<&2, U32>, e0, k, R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, Tr.Tree.get(~X.Bytes, R.Slices(sxs, rfirst, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, _, X.Pack.end{}), Nil{}), Tr.Tree.none{}), k), Nil{}), Nil{}), sns, sal, d, Nil{}))}, k) : List<&2, U32>}
+           List.append(&2, U32, R.Ids.all(R.Tokens.item(rat, rnext, send, Tr.Tree.get(~X.Bytes, R.Slices(sxs, rfirst, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, _, X.Pack.end{}), Nil{}), Tr.Tree.none{}), k)), sns, sal, d, Nil{}), Nil{}),
+           Tr.Tree.add(~List<&2, U32>, e0, k, R.Ids.all(R.Tokens.item(rat, rnext, send, Tr.Tree.get(~X.Bytes, R.Slices(sxs, rfirst, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, _, X.Pack.end{}), Nil{}), Tr.Tree.none{}), k)), sns, sal, d, Nil{}))}, k) : List<&2, U32>}
   {==}
 
 def edges.of.same_outside.s(ms: Maybe<&2, R.Scan>, +b1: R.Known, +files1: Tr.Tree<Maybe<&2, R.Scan>>, +b2: R.Known, +files2: Tr.Tree<Maybe<&2, R.Scan>>,
