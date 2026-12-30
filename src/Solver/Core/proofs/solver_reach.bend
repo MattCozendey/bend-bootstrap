@@ -179,6 +179,12 @@ def sn_cover(t: Bk.Term, +l: Names(), +r: Names(), +ds: Defs(), +c: Closed(t, r,
         ~(_ => p => _ => k => l0 => hp => hg => add_cover(Th.Names.has(l0, k), k, l0, K.p2.fst(Names(), Defs(), p), K.p2.snd(Names(), Defs(), p), one_cover(k, K.p2.fst(Names(), Defs(), p), K.p2.snd(Names(), Defs(), p), hp), hg)),
         Unit{}, (r, ds), Unit{}, Tr.rtree(u), l, (%Tr.and_eq(~K.P2(Names(), Defs()), ~True{}, ~sn_cover_c, ~(p => u0 => Cl.Term.closed(u0, V.Marks.of(K.p2.fst(Names(), Defs(), p)), H.Known(K.p2.snd(Names(), Defs(), p)))), (r, ds), u, {==}) : Bo.True(_); c0), g)))(c)
 
+def within_closed.ref(+x: K.P2(Names(), Defs()), +_: Unit, +_: Unit, +k: Name(), +h: Has(K.p2.fst(Names(), Defs(), x), k)) ->
+  Bo.True(sn_cover_c(x, k)):
+  match x:
+    case (+r, +ds):
+      has_one(k, r, ds, Bo.or.l(Th.Names.has(r, k), Bool.not(Y.Marks.has(k, H.Known(ds))), h))
+
 def within_closed(t: Bk.Term, +r: Names(), +ds: Defs(), +w: Bo.True(Sl.Term.within(t, r))) -> Closed(t, r, ds):
   Vt.term.bool_imp(
     ~K.P2(Names(), Defs()), ~(_ => Unit), ~Unit, ~False{}, ~True{}, ~(_ => e => e),
@@ -186,10 +192,8 @@ def within_closed(t: Bk.Term, +r: Names(), +ds: Defs(), +w: Bo.True(Sl.Term.with
     ~(x => _ => u => Cl.Term.closed(u, V.Marks.of(K.p2.fst(Names(), Defs(), x)), H.Known(K.p2.snd(Names(), Defs(), x)))),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(x => _ => k => Th.Names.has(K.p2.fst(Names(), Defs(), x), k)),
-    ~(x => _ => k => Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Names(), Defs(), x)), H.Known(K.p2.snd(Names(), Defs(), x)))),
-    ~(_ => _ => _ => _ => h => h),
-    ~(+x => _ => _ => +k => +h0 =>
-      has_one(k, K.p2.fst(Names(), Defs(), x), K.p2.snd(Names(), Defs(), x), Bo.or.l(Th.Names.has(K.p2.fst(Names(), Defs(), x), k), Bool.not(Y.Marks.has(k, H.Known(K.p2.snd(Names(), Defs(), x)))), h0))),
+    ~(x => _ => k => sn_cover_c(x, k)),
+    ~(_ => _ => _ => _ => h => h), ~within_closed.ref,
     t, (r, ds), Unit{}, Unit{}, w, {==}, {==})
 
 def one_more(b: Bool, +k: Name(), +a: Names(), +r: Names(), +ds: Defs(), +e: {Y.Marks.has(k, H.Known(ds)) == b : Bool}, +cv: Cov(a, r, ds), h: Bo.True(Bool.or(Th.Names.has(a, k), Bool.not(b)))) -> Bo.True(Bool.or(Th.Names.has(r, k), Bool.not(b))):
@@ -198,6 +202,15 @@ def one_more(b: Bool, +k: Name(), +a: Names(), +r: Names(), +ds: Defs(), +e: {Y.
       Bo.or.l(Th.Names.has(r, k), False{}, R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(a, r, Sl.Defs.names(ds), k, cv, R.cover_out(Th.Names.has(a, k), True{}, h, {==})), R.known_in(ds, k, e)))
     case False{}:
       Bo.or.r(Th.Names.has(r, k), True{}, {==})
+
+def closed_more.ref(+x: K.P2(Names(), K.P2(Names(), Defs())),
+  +w: Cov(K.p2.fst(Names(), K.P2(Names(), Defs()), x), K.p2.fst(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x)), K.p2.snd(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x))),
+  +_: Unit, +k: Name(),
+  +h: Bo.True(Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Names(), K.P2(Names(), Defs()), x)), H.Known(K.p2.snd(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x)))))) ->
+  Bo.True(sn_cover_c(K.p2.snd(Names(), K.P2(Names(), Defs()), x), k)):
+  match x:
+    case (+a, (+r, +ds)):
+      has_one(k, r, ds, one_more(Y.Marks.has(k, H.Known(ds)), k, a, r, ds, {==}, w, one_has(k, a, ds, h)))
 
 # more names keep it closed
 def closed_more(t: Bk.Term, +a: Names(), +r: Names(), +ds: Defs(), +cv: Cov(a, r, ds), +c: Closed(t, a, ds)) -> Closed(t, r, ds):
@@ -209,14 +222,8 @@ def closed_more(t: Bk.Term, +a: Names(), +r: Names(), +ds: Defs(), +cv: Cov(a, r
     ~(x => _ => u => Cl.Term.closed(u, V.Marks.of(K.p2.fst(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x))), H.Known(K.p2.snd(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x))))),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
     ~(x => _ => k => Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Names(), K.P2(Names(), Defs()), x)), H.Known(K.p2.snd(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x))))),
-    ~(x => _ => k => Cl.Name.is_closed(k, V.Marks.of(K.p2.fst(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x))), H.Known(K.p2.snd(Names(), Defs(), K.p2.snd(Names(), K.P2(Names(), Defs()), x))))),
-    ~(_ => _ => _ => _ => h => h),
-    ~(+x => +w0 => _ => +k => +h0 =>
-      +a0 = K.p2.fst(Names(), K.P2(Names(), Defs()), x)
-      +rd = K.p2.snd(Names(), K.P2(Names(), Defs()), x)
-      +r0 = K.p2.fst(Names(), Defs(), rd)
-      +d0 = K.p2.snd(Names(), Defs(), rd)
-      has_one(k, r0, d0, one_more(Y.Marks.has(k, H.Known(d0)), k, a0, r0, d0, {==}, w0, one_has(k, a0, d0, h0)))),
+    ~(x => _ => k => sn_cover_c(K.p2.snd(Names(), K.P2(Names(), Defs()), x), k)),
+    ~(_ => _ => _ => _ => h => h), ~closed_more.ref,
     t, (a, (r, ds)), cv, Unit{}, c, {==}, {==})
 
 def AllClosed(xs: Defs(), r: Names(), +ds: Defs()) -> Data:
