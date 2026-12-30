@@ -8949,53 +8949,13 @@ def mem.get.put.gt1(vals: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +h: Nat, +hgt1:
 
 def cell.fits.q0.con(+n: Nat, w0: Nt.Wd, +rest: List<&2, Nt.Wd>) ->
   {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{w0, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)) : Bool}:
-  match w0:
-    case Nt.Wd.ptr{_, _, _, _}: {==}
-    case Nt.Wd.ctor{_}: {==}
-    case Nt.Wd.odd{_}: {==}
-    case Nt.Wd.lab{_}: {==}
-    case Nt.Wd.rfl{}: {==}
-    case Nt.Wd.opq{}: {==}
-    case Nt.Wd.nil{}: {==}
-    case Nt.Wd.nat{_}: {==}
-    case Nt.Wd.word{_, _}: {==}
-    case Nt.Wd.u32{_}: {==}
-    case Nt.Wd.fun{_}: {==}
-    case Nt.Wd.exp{_}: {==}
-    case Nt.Wd.none{}: {==}
-    case Nt.Wd.hdr{_, _}: {==}
-    case Nt.Wd.adr{_}: {==}
-    case Nt.Wd.fwd{_}: {==}
-    case Nt.Wd.num{_}: {==}
-    case Nt.Wd.arr{_, _, _, _}: {==}
-    case Nt.Wd.flat{_, _}: {==}
-    case Nt.Wd.slot{_, _}: {==}
-    case Nt.Wd.raw{_}: {==}
+  Nv.wd.eq(Bool, w0, x => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{x, rest}),
+    x => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)), {==})
 
 def cell.fits.ctor.con(+k: Re.Bs(), +m: Nat, +n: Nat, w0: Nt.Wd, +rest: List<&2, Nt.Wd>) ->
   {Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{w0, rest}) == Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{w0, rest})) : Bool}:
-  match w0:
-    case Nt.Wd.ptr{_, _, _, _}: {==}
-    case Nt.Wd.ctor{_}: {==}
-    case Nt.Wd.odd{_}: {==}
-    case Nt.Wd.lab{_}: {==}
-    case Nt.Wd.rfl{}: {==}
-    case Nt.Wd.opq{}: {==}
-    case Nt.Wd.nil{}: {==}
-    case Nt.Wd.nat{_}: {==}
-    case Nt.Wd.word{_, _}: {==}
-    case Nt.Wd.u32{_}: {==}
-    case Nt.Wd.fun{_}: {==}
-    case Nt.Wd.exp{_}: {==}
-    case Nt.Wd.none{}: {==}
-    case Nt.Wd.hdr{_, _}: {==}
-    case Nt.Wd.adr{_}: {==}
-    case Nt.Wd.fwd{_}: {==}
-    case Nt.Wd.num{_}: {==}
-    case Nt.Wd.arr{_, _, _, _}: {==}
-    case Nt.Wd.flat{_, _}: {==}
-    case Nt.Wd.slot{_, _}: {==}
-    case Nt.Wd.raw{_}: {==}
+  Nv.wd.eq(Bool, w0, x => Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{x, rest}),
+    x => Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{x, rest})), {==})
 
 def cell.fits.ctor.eq(+k: Re.Bs(), +m: Nat, +n: Nat, ws: List<&2, Nt.Wd>) ->
   {Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, ws) == Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(ws)) : Bool}:
@@ -9005,53 +8965,13 @@ def cell.fits.ctor.eq(+k: Re.Bs(), +m: Nat, +n: Nat, ws: List<&2, Nt.Wd>) ->
 
 def cell.fits.pair.q1.con(+n: Nat, w0: Nt.Wd, +rest: List<&2, Nt.Wd>) ->
   {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{w0, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w0, rest})) : Bool}:
-  match w0:
-    case Nt.Wd.ptr{_, _, _, _}: {==}
-    case Nt.Wd.ctor{_}: {==}
-    case Nt.Wd.odd{_}: {==}
-    case Nt.Wd.lab{_}: {==}
-    case Nt.Wd.rfl{}: {==}
-    case Nt.Wd.opq{}: {==}
-    case Nt.Wd.nil{}: {==}
-    case Nt.Wd.nat{_}: {==}
-    case Nt.Wd.word{_, _}: {==}
-    case Nt.Wd.u32{_}: {==}
-    case Nt.Wd.fun{_}: {==}
-    case Nt.Wd.exp{_}: {==}
-    case Nt.Wd.none{}: {==}
-    case Nt.Wd.hdr{_, _}: {==}
-    case Nt.Wd.adr{_}: {==}
-    case Nt.Wd.fwd{_}: {==}
-    case Nt.Wd.num{_}: {==}
-    case Nt.Wd.arr{_, _, _, _}: {==}
-    case Nt.Wd.flat{_, _}: {==}
-    case Nt.Wd.slot{_, _}: {==}
-    case Nt.Wd.raw{_}: {==}
+  Nv.wd.eq(Bool, w0, x => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{x, rest}),
+    x => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{x, rest})), {==})
 
 def cell.fits.pair.q2.con(+n: Nat, w0: Nt.Wd, +rest: List<&2, Nt.Wd>) ->
   {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{w0, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w0, rest})) : Bool}:
-  match w0:
-    case Nt.Wd.ptr{_, _, _, _}: {==}
-    case Nt.Wd.ctor{_}: {==}
-    case Nt.Wd.odd{_}: {==}
-    case Nt.Wd.lab{_}: {==}
-    case Nt.Wd.rfl{}: {==}
-    case Nt.Wd.opq{}: {==}
-    case Nt.Wd.nil{}: {==}
-    case Nt.Wd.nat{_}: {==}
-    case Nt.Wd.word{_, _}: {==}
-    case Nt.Wd.u32{_}: {==}
-    case Nt.Wd.fun{_}: {==}
-    case Nt.Wd.exp{_}: {==}
-    case Nt.Wd.none{}: {==}
-    case Nt.Wd.hdr{_, _}: {==}
-    case Nt.Wd.adr{_}: {==}
-    case Nt.Wd.fwd{_}: {==}
-    case Nt.Wd.num{_}: {==}
-    case Nt.Wd.arr{_, _, _, _}: {==}
-    case Nt.Wd.flat{_, _}: {==}
-    case Nt.Wd.slot{_, _}: {==}
-    case Nt.Wd.raw{_}: {==}
+  Nv.wd.eq(Bool, w0, x => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{x, rest}),
+    x => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{x, rest})), {==})
 
 def cell.fits.pair.q1.eq(+n: Nat, ws: List<&2, Nt.Wd>) ->
   {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, ws) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(ws)) : Bool}:

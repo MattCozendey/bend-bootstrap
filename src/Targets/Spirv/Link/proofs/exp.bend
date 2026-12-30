@@ -11,6 +11,7 @@ import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Names/proof.bend as Nmp
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Shader/proofs/lane.bend as L
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../shared/word.bend as Wo
@@ -1824,6 +1825,15 @@ def mem.load.decode.step(+n: Re.Nums, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>
   (hhas, ew) = ht
   mem.load.decode.hit(n, ws, m, a, i, w, xl, elo, ew, mem.has.get(n, ws, gs, pg, cap, oks, m, Nat.add(i, a), hhas, his))
 
+def whole.lo(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Whole(n, w, lo, hi)) ->
+  {lo == Re.Lo(n, Cd.Wd.ref(w)) : U32}:
+  (_, (e, _)) = h
+  e
+
+def LoadBytes(+n: Re.Nums, +m: Mm.Buffers, +w: Nt.Wd, +xl: U32, +i: Nat) -> Data:
+  Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh =>
+    K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>
+
 def mem.load.decode(+n: Re.Nums, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +oks: List<&2, Bool>,
   +m: Mm.Buffers, xw: Nt.Wd, +i: Nat, +w: Nt.Wd, +xl: U32, +xh: U32,
   rx: Re.Is(n, xw, xl, xh),
@@ -1832,32 +1842,18 @@ def mem.load.decode(+n: Re.Nums, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg
   Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh =>
     K.P2(Re.Is(n, w, wl, wh),
       O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>:
-  match xw rx hl:
-    case Nt.Wd.ptr{_, _, +a, _} Tuple{_, Tuple{+elo, _}} hl0:
-      mem.load.decode.step(n, ws, gs, pg, cap, oks, m, a, i, w, xl, elo, his,
-        mem.load.if.true(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, hl0))
-    case Nt.Wd.adr{+a} Tuple{_, Tuple{+elo, _}} hl0:
-      mem.load.decode.step(n, ws, gs, pg, cap, oks, m, a, i, w, xl, elo, his,
-        mem.load.if.true(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, hl0))
-    case Nt.Wd.ctor{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.odd{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.lab{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.rfl{} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.opq{} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.nil{} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.nat{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.word{_, _} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.u32{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.fun{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.exp{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.none{} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.hdr{_, _} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.fwd{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.num{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.arr{_, _, _, _} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.flat{_, _} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.slot{_, _} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
-    case Nt.Wd.raw{_} _ hl0: K.none.some(Nt.Wd, Sigma<&2, &2, U32, wl => Sigma<&2, &2, U32, wh => K.P2(Re.Is(n, w, wl, wh), O.Two(m, 1, U32.add(O.Right(xl, 2n), O.Left(U32.from_nat(i), 1n)), wl, wh))>>, w, hl0)
+  Nv.wd.at.f2(0n, 15n, Maybe<&2, Nt.Wd>, xw, x => Nt.Mem.load(ws, pg, x, i), _ => None{},
+    x => r => Re.Is(n, x, xl, xh) -> {r == Some{w} : Maybe<&2, Nt.Wd>} ->
+      St.Is(n, Nt.State{ws, gs, pg, cap, oks}, m) -> LoadBytes(n, m, w, xl, i),
+    _ => _ => bad => _ => K.none.some(Nt.Wd, LoadBytes(n, m, w, xl, i), w, bad), {==},
+    +t => +d => +a => +u => h => got => hs =>
+      +elo = whole.lo(n, Nt.Wd.ptr{t, d, a, u}, xl, xh, h)
+      mem.load.decode.step(n, ws, gs, pg, cap, oks, m, a, i, w, xl, elo, hs,
+        mem.load.if.true(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, got)),
+    +a => h => got => hs =>
+      +elo = whole.lo(n, Nt.Wd.adr{a}, xl, xh, h)
+      mem.load.decode.step(n, ws, gs, pg, cap, oks, m, a, i, w, xl, elo, hs,
+        mem.load.if.true(Nt.Mem.has(Nat.add(i, a), pg), ws, Nat.add(i, a), w, got)))(rx)(hl)(his)
 
 def TestOk(o: Nt.Test, +n: Re.Nums) -> Data:
   match o:
@@ -1888,31 +1884,20 @@ def ExpOk(e: Nt.Exp, +n: Re.Nums) -> Data:
     case _:
       Unit
 
+def ok.is.empty(-P: Type, -A: Data, h: K.P2(A, Empty)) -> P:
+  (_, e) = h
+  Empty.absurd(P, e)
+
 def ok.is.whole(+n: Re.Nums, w: Nt.Wd, h: Re.Ok(n, w)) -> Re.Is(n, w, Re.Lo(n, Cd.Wd.ref(w)), Re.Hi(n, Cd.Wd.ref(w))):
-  match w h:
-    case Nt.Wd.raw{+bs} Tuple{_, e}:
-      Empty.absurd(Re.Is(n, Nt.Wd.raw{bs}, Re.Lo(n, Cd.Wd.ref(Nt.Wd.raw{bs})), Re.Hi(n, Cd.Wd.ref(Nt.Wd.raw{bs}))), e)
-    case Nt.Wd.flat{+fws, +fpg} Tuple{_, e}:
-      Empty.absurd(Re.Is(n, Nt.Wd.flat{fws, fpg}, Re.Lo(n, Cd.Wd.ref(Nt.Wd.flat{fws, fpg})), Re.Hi(n, Cd.Wd.ref(Nt.Wd.flat{fws, fpg}))), e)
-    case Nt.Wd.ptr{_, _, _, _} h0: (h0, ({==}, {==}))
-    case Nt.Wd.ctor{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.odd{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.lab{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.rfl{} h0: (h0, ({==}, {==}))
-    case Nt.Wd.opq{} h0: (h0, ({==}, {==}))
-    case Nt.Wd.nil{} h0: (h0, ({==}, {==}))
-    case Nt.Wd.nat{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.word{_, _} h0: (h0, ({==}, {==}))
-    case Nt.Wd.u32{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.fun{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.exp{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.none{} h0: (h0, ({==}, {==}))
-    case Nt.Wd.hdr{_, _} h0: (h0, ({==}, {==}))
-    case Nt.Wd.fwd{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.adr{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.num{_} h0: (h0, ({==}, {==}))
-    case Nt.Wd.arr{_, _, _, _} h0: (h0, ({==}, {==}))
-    case Nt.Wd.slot{_, _} h0: (h0, ({==}, {==}))
+  Nv.wd.at.f2(18n, 20n, Data, w,
+    x => Re.Is(n, x, Re.Lo(n, Cd.Wd.ref(x)), Re.Hi(n, Cd.Wd.ref(x))),
+    x => Re.Whole(n, x, Re.Lo(n, Cd.Wd.ref(x)), Re.Hi(n, Cd.Wd.ref(x))),
+    x => P => Re.Ok(n, x) -> P, _ => hx => (hx, ({==}, {==})), {==},
+    +ws => +pg => hx =>
+      ok.is.empty(Unit, {Nt.Wd.fit(Nt.Wd.flat{ws, pg}) == Some{Nt.Wd.flat{ws, pg}} : Maybe<&2, Nt.Wd>}, hx),
+    +bs => hx =>
+      ok.is.empty(Re.Is(n, Nt.Wd.raw{bs}, Re.Lo(n, Cd.Wd.ref(Nt.Wd.raw{bs})), Re.Hi(n, Cd.Wd.ref(Nt.Wd.raw{bs}))),
+        {Nt.Wd.fit(Nt.Wd.raw{bs}) == Some{Nt.Wd.raw{bs}} : Maybe<&2, Nt.Wd>}, hx))(h)
 
 def wd.ref.match.of(+n: Re.Nums, +w: Nt.Wd, +m: Mm.Buffers, +fp: Nat,
   hc: Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd.Word32, wh => {Cd.Wd.ref(w) == Cd.Ref.const{wl, wh} : Cd.Ref}>>) ->
@@ -4888,6 +4873,20 @@ def mem.byte.decode.word.got(+bs: Re.Bs(), +a: Nat, +rem: Nat, +w: Nt.Wd, +wl: U
   +hg4 = starts.get(bs, Re.Four(wl, Re.Four(wh, Nil{})), rem, by, hstarts, elg)
   mem.byte.decode.word.ext(a, rem, w, m, by, ew, byte.four.extract(rem, a, wl, wh, m, by, ha29, hholds, hg4, hrem))
 
+def ByteBits(+m: Mm.Buffers, +w: Nt.Wd, +a: Nat, +rem: Nat) -> Data:
+  Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l =>
+    K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd},
+      K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l),
+        {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>
+
+def mem.byte.decode.word.raw(+bs: Re.Bs(), +a: Nat, +rem: Nat, +w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers,
+  +ha29: {N.fits(29n, a) == True{} : Bool}, +hrem: {Nat.is_lt(rem, 8n) == True{} : Bool},
+  hhas: St.Has(n, Nt.Wd.raw{bs}, m, 1, a),
+  got: {Nt.Raw.get(Some{Nt.Wd.raw{bs}}, rem) == Some{w} : Maybe<&2, Nt.Wd>}) -> ByteBits(m, w, a, rem):
+  (+wl, (+wh, (hstarts, hholds))) = hhas
+  mem.byte.decode.word.got(bs, a, rem, w, wl, wh, m, ha29, hrem, hstarts, hholds,
+    raw.get.by(List.get(&2, Word(8n), bs, rem), w, got))
+
 def mem.byte.decode.word(mw: Nt.Wd, +a: Nat, +rem: Nat, +w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers,
   +ha29: {N.fits(29n, a) == True{} : Bool}, +hrem: {Nat.is_lt(rem, 8n) == True{} : Bool},
   hhas: St.Has(n, mw, m, 1, a),
@@ -4896,29 +4895,10 @@ def mem.byte.decode.word(mw: Nt.Wd, +a: Nat, +rem: Nat, +w: Nt.Wd, +n: Re.Nums, 
     K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd},
       K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l),
         {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>:
-  match mw hhas hrg:
-    case Nt.Wd.raw{+bs} Tuple{+wl, Tuple{+wh, Tuple{hstarts, hholds}}} hrg0:
-      mem.byte.decode.word.got(bs, a, rem, w, wl, wh, m, ha29, hrem, hstarts, hholds, raw.get.by(List.get(&2, Word(8n), bs, rem), w, hrg0))
-    case Nt.Wd.ptr{_, _, _, _} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.ctor{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.odd{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.lab{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.rfl{} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.opq{} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.nil{} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.nat{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.word{_, _} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.u32{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.fun{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.exp{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.none{} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.hdr{_, _} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.fwd{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.adr{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.num{_} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.arr{_, _, _, _} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.flat{_, _} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
-    case Nt.Wd.slot{_, _} _ h0: K.none.some(Nt.Wd, Sigma<&2, &2, Word(8n), by => Sigma<&2, &2, U32, l => K.P2({Nt.Wd.word{8n, by} == w : Nt.Wd}, K.P2(F.At(m, 1, O.Right(Gr.U(Nat.add(Q.times2(3n, a), rem)), 2n), l), {U32.and(O.Right(l, Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, a), rem)), 3n))), 255) == U32{Sd.Word.resize(8n, 32n, by)} : U32}))>>, w, h0)
+  Nv.wd.at.f(20n, Maybe<&2, Nt.Wd>, mw, x => Nt.Raw.get(Some{x}, rem), _ => None{},
+    x => r => St.Has(n, x, m, 1, a) -> {r == Some{w} : Maybe<&2, Nt.Wd>} -> ByteBits(m, w, a, rem),
+    _ => _ => bad => K.none.some(Nt.Wd, ByteBits(m, w, a, rem), w, bad), {==},
+    +bs => h => got => mem.byte.decode.word.raw(bs, a, rem, w, n, m, ha29, hrem, h, got))(hhas)(hrg)
 
 def mem.byte.if.true(ok: Bool, +ws: List<&2, Nt.Wd>, +a: Nat, +rem: Nat, +w: Nt.Wd,
   h: {Nt.Raw.get(Nt.Mem.load.if(ok, ws, a), rem) == Some{w} : Maybe<&2, Nt.Wd>}) ->
@@ -5067,58 +5047,22 @@ def byte.put.of(+xr: Cd.Ref, +yr: Cd.Ref, +d: Nat, +r: Cd.Out,
   hb: Bl.Block(Out.xs(Cd.Give(Ma.Op.byte{}, xr, yr, d, r)), n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, cs), top, bank)), U32.from_nat(List.length(&2, Fr.Saved, cs)), two, acc, mgs, mxs, mqs)) ->
   PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most):
-  match xw yw rx ry hb_run:
-    case Nt.Wd.adr{+b} Nt.Wd.num{+off} Tuple{_, Tuple{+exlo, _}} Tuple{_, Tuple{+eylo, _}} hb0:
-      (_, hi1) = hi
-      (_, hi2) = hi1
-      (his, _) = hi2
-      +exl : {xl == U32.shln(U32.from_nat(b), 3n) : U32} =
-        Equal.trans(U32, xl, Re.Number(n, Cd.Word32.k{U32.shln(U32.from_nat(b), 3n)}), U32.shln(U32.from_nat(b), 3n), exlo, number.k(n, U32.shln(U32.from_nat(b), 3n)))
-      +eyl : {yl == U32.from_nat(off) : U32} =
-        Equal.trans(U32, yl, Re.Number(n, Cd.Word32.k{U32.from_nat(off)}), U32.from_nat(off), eylo, number.k(n, U32.from_nat(off)))
-      byte.put.run(xr, yr, d, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, xl, xh, yl, yh, c, m, pc, kc, acc, mgs, mxs, mqs, most,
-        hgs, hvs_d, hd, hsp, nax, nay, hcomp, rbx, rby, rmx, rmy, hi, hb, at,
-        mem.byte.decode.place(Nt.Place.of(off, b), b, off, w, xl, yl, n, ws, gs, pg, cap, oks, m, {==}, exl, eyl, hb0, his))
-    case Nt.Wd.adr{_} Nt.Wd.ptr{_, _, _, _} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.ctor{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.odd{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.lab{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.rfl{} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.opq{} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.nil{} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.nat{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.word{_, _} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.u32{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.fun{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.exp{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.none{} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.hdr{_, _} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.fwd{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.adr{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _, _} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.flat{_, _} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.slot{_, _} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.adr{_} Nt.Wd.raw{_} _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.ptr{_, _, _, _} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.ctor{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.odd{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.lab{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.rfl{} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.opq{} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.nil{} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.nat{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.word{_, _} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.u32{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.fun{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.exp{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.none{} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.hdr{_, _} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.fwd{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.num{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.arr{_, _, _, _} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.flat{_, _} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.slot{_, _} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
-    case Nt.Wd.raw{_} _ _ _ h0: K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, h0)
+  (_, (_, (his, _))) = hi
+  Nv.wd.at.f(15n, Maybe<&2, Nt.Wd>, xw, x => Nt.Exp.byte.run(ws, pg, Some{x}, Some{yw}), _ => None{},
+    x => out => Re.Is(n, x, xl, xh) -> {out == Some{w} : Maybe<&2, Nt.Wd>} -> PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most),
+    _ => _ => bad => K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, bad), {==},
+    +b => h => got =>
+      +exlo = whole.lo(n, Nt.Wd.adr{b}, xl, xh, h)
+      Nv.wd.at.f(16n, Maybe<&2, Nt.Wd>, yw, y => Nt.Exp.byte.run(ws, pg, Some{Nt.Wd.adr{b}}, Some{y}), _ => None{},
+        y => out => Re.Is(n, y, yl, yh) -> {out == Some{w} : Maybe<&2, Nt.Wd>} -> PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most),
+        _ => _ => bad => K.none.some(Nt.Wd, PutRes(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, d, top, r, Cd.Give(Ma.Op.byte{}, xr, yr, d, r), 2n, c, m, pc, acc, mgs, mxs, mqs, most), w, bad), {==},
+        +off => h0 => hb0 =>
+          +eylo = whole.lo(n, Nt.Wd.num{off}, yl, yh, h0)
+          +exl = Equal.trans(U32, xl, Re.Number(n, Cd.Word32.k{U32.shln(U32.from_nat(b), 3n)}), U32.shln(U32.from_nat(b), 3n), exlo, number.k(n, U32.shln(U32.from_nat(b), 3n)))
+          +eyl = Equal.trans(U32, yl, Re.Number(n, Cd.Word32.k{U32.from_nat(off)}), U32.from_nat(off), eylo, number.k(n, U32.from_nat(off)))
+          byte.put.run(xr, yr, d, r, n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, w, xl, xh, yl, yh, c, m, pc, kc, acc, mgs, mxs, mqs, most,
+            hgs, hvs_d, hd, hsp, nax, nay, hcomp, rbx, rby, rmx, rmy, hi, hb, at,
+            mem.byte.decode.place(Nt.Place.of(off, b), b, off, w, xl, yl, n, ws, gs, pg, cap, oks, m, {==}, exl, eyl, hb0, his)))(ry)(got))(rx)(hb_run)
 
 # LAW: Execute Cd.Give(Ma.Op.byte{}, xr, yr, d, r) in <= 2 model steps
 def byte.put(+xr: Cd.Ref, +yr: Cd.Ref, +d: Nat, +r: Cd.Out,
@@ -5665,28 +5609,7 @@ def exp.field.some(mw: Maybe<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +pg: Nat, +k: Re.
     case None{} h0: K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, xw => K.P2({None{} == Some{xw} : Maybe<&2, Nt.Wd>}, {Nt.Exp.field.run(ws, pg, k, Some{xw}, i) == Some{w} : Maybe<&2, Nt.Wd>})>, w, h0)
 
 def byte.run.none(xw: Nt.Wd, +ws: List<&2, Nt.Wd>, +pg: Nat) -> {Nt.Exp.byte.run(ws, pg, Some{xw}, None{}) == None{} : Maybe<&2, Nt.Wd>}:
-  match xw:
-    case Nt.Wd.ptr{_, _, _, _}: {==}
-    case Nt.Wd.ctor{_}: {==}
-    case Nt.Wd.odd{_}: {==}
-    case Nt.Wd.lab{_}: {==}
-    case Nt.Wd.rfl{}: {==}
-    case Nt.Wd.opq{}: {==}
-    case Nt.Wd.nil{}: {==}
-    case Nt.Wd.nat{_}: {==}
-    case Nt.Wd.word{_, _}: {==}
-    case Nt.Wd.u32{_}: {==}
-    case Nt.Wd.fun{_}: {==}
-    case Nt.Wd.exp{_}: {==}
-    case Nt.Wd.none{}: {==}
-    case Nt.Wd.hdr{_, _}: {==}
-    case Nt.Wd.fwd{_}: {==}
-    case Nt.Wd.adr{_}: {==}
-    case Nt.Wd.num{_}: {==}
-    case Nt.Wd.arr{_, _, _, _}: {==}
-    case Nt.Wd.flat{_, _}: {==}
-    case Nt.Wd.slot{_, _}: {==}
-    case Nt.Wd.raw{_}: {==}
+  Nv.wd.eq(Maybe<&2, Nt.Wd>, xw, x => Nt.Exp.byte.run(ws, pg, Some{x}, None{}), _ => None{}, {==})
 
 def exp.byte.some(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
   h: {Nt.Exp.byte.run(ws, pg, mx, my) == Some{w} : Maybe<&2, Nt.Wd>}) ->
