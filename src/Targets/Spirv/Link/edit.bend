@@ -1,13 +1,10 @@
 # Incremental SPIR-V linker
 # =========================
 #
-# Per-def incremental linking and patching on top of Targets/shared/{place,label,homes,walk,build,backend}.
-# Maintains stable function slots in Pl.Places (O(log N) size & prefix-sum updates), reference-counted
-# order-independent labels in Lb.Labels, and active bodies in a MonTree caching the
-# maximum locals and total word count (O(1) queries and O(log N) slot updates). Same-size edits
-# with unchanged colliding labels and unchanged max locals relink and emit patches for ONLY the edited
-# slots; size/label/top changes relink active slots without recompiling untouched defs and without
-# resending the machine shader.
+# Relocation assigns physical ranges before this link. Pl.Places keeps
+# the address of each range. A move writes the changed ranges and the
+# one-word pieces of their callers. Only packing and renumbering labels
+# require a full link. Only a first link sends the machine.
 
 import Base
 import ../tuning.bend as Tune
@@ -27,6 +24,7 @@ import ../../shared/backend.bend as Be
 import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 import ./impl.bend as Lk
+import ./relocate.bend as Rl
 import ../Build/impl.bend as Bui
 
 # Objects & runtime
@@ -125,18 +123,18 @@ def Labels.words.less(ws: List<&2, Cd.Word32>, ls: Lb.Labels) -> Lb.Labels:
     case Con{_, rest}:
       Labels.words.less(rest, ls)
 
-def Labels.drop(bs: List<&2, Cd.Body>, ls: Lb.Labels) -> Lb.Labels:
-  match bs:
-    case Nil{}:
+def Labels.drop(b: Maybe<&2, Cd.Body>, ls: Lb.Labels) -> Lb.Labels:
+  match b:
+    case None{}:
       ls
-    case Con{Cd.Body{_, _, _, ws}, rest}:
-      Labels.drop(rest, Labels.words.less(ws, ls))
+    case Some{Cd.Body{_, _, _, ws}}:
+      Labels.words.less(ws, ls)
 
 # Patches
 # -------
 #
 # Host piece wire format (matching Session/Server):
-#   kind byte (M=77 machine shader, H=72 5-word code header, F=70 function slot, N=78 slot count)
+#   kind byte (M=77 machine shader, H=72 5-word code header, F=70 function piece, N=78 piece count)
 #   index (u32 LE), byte length (u32 LE), payload bytes.
 # Joining M[0] ++ H[0] ++ F[0] ++ ... ++ F[N-1] produces the exact SPIR-V program bytes.
 
@@ -164,13 +162,6 @@ def Places.count(p: Pl.Places) -> Nat:
   match p:
     case Pl.Places{_, s}:
       Pl.Sums.count(s)
-
-def Body.size(b: Maybe<&2, Cd.Body>) -> U32:
-  match b:
-    case Some{Cd.Body{_, _, n, _}}:
-      n
-    case None{}:
-      0
 
 def Body.top8(b: Maybe<&2, Cd.Body>) -> Nat:
   match b:
@@ -264,12 +255,12 @@ type Linked is Data:
     ls: Lb.Labels,
     bs: Bodies.Tree(),
     top: Nat,
-    start: List<&2, Cd.Body>,
+    plan: Rl.Plan,
     has_rt: Bool,
     box: Lk.Box}
 
 def Linked.empty(b: Lk.Box) -> Linked:
-  Linked{Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, Nil{}, False{}, b}
+  Linked{Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, 8n, Rl.Plan.empty(), False{}, b}
 
 # Incremental body updates
 # ------------------------
@@ -282,112 +273,36 @@ type Delta is Data:
     shifted: Bool,
     dirty: List<&2, Nat>}
 
-# The slot was resolved once by Places.slot. Only a change in length moves the following slots.
-def Places.resize(same: Bool, ps: Pl.Places, j: Nat, n: U32) -> Pl.Places:
-  match same:
-    case True{}:
-      ps
-    case False{}:
-      match ps:
-        case Pl.Places{ks, sums}:
-          Pl.Places.sized(Some{j}, ks, sums, n)
-
-def Delta.write(+j: Nat, +b: Maybe<&2, Cd.Body>, d: Delta) -> Delta:
+def Delta.write(+j: Nat, b: Cd.Body, d: Delta) -> Delta:
   match d:
-    case Delta{ps, ls, +bs, shifted, dirty}:
-      +n = Body.size(b)
-      +old = Bodies.get(bs, j)
-      +same = U32.is_eq(Body.size(old), n)
-      +removed = Maybe.is_some(&2, Cd.Body, old) && Maybe.is_none(&2, Cd.Body, b)
-      Delta{Places.resize(same, ps, j, n), ls, Bodies.set(bs, j, b), shifted || Bool.not(same) || removed, Con{j, dirty}}
+    case Delta{ps, ls, +bs, packed, dirty}:
+      Delta{ps, Labels.drop(Bodies.get(bs, j), ls), Bodies.set(bs, j, Some{b}), packed, Con{j, dirty}}
 
 def Delta.put.at(slot: Maybe<&2, Nat>, key: List<&2, Word(8n)>, b: Cd.Body, n: U32, d: Delta) -> Delta:
   match slot:
     case Some{j}:
-      Delta.write(j, Some{b}, d)
+      Delta.write(j, b, d)
     case None{}:
       match d:
-        case Delta{+ps, ls, bs, shifted, dirty}:
+        case Delta{+ps, ls, bs, packed, dirty}:
           +j = Places.count(ps)
-          Delta{Pl.Places.add(ps, key, n), ls, Bodies.set(bs, j, Some{b}), shifted, Con{j, dirty}}
+          Delta{Pl.Places.add(ps, key, n), ls, Bodies.set(bs, j, Some{b}), packed, Con{j, dirty}}
 
-def Delta.put.body(b: Cd.Body, d: Delta) -> Delta:
-  match b d:
-    case Cd.Body{+f, +k, +n, +ws} Delta{+ps, ls, bs, shifted, dirty}:
+def Delta.put.body(x: Rl.Fragment, names: Nm.Trie<Nat>, d: Delta) -> Delta:
+  match x d:
+    case Rl.Fragment{i, n, k, +ws} Delta{+ps, ls, bs, packed, dirty}:
+      +f = Rl.Fragment.fn(i)
       +key = Lk.Fn.key(f)
-      Delta.put.at(Places.slot(ps, key), key, Cd.Body{f, k, n, ws}, n,
-        Delta{ps, Lk.Labels.words(ws, ls), bs, shifted, dirty})
+      +b = Cd.Body.of(f, k, Rl.Fragment.words(ws, names))
+      Delta.put.at(Places.slot(ps, key), key, b, U32.from_nat(n),
+        Delta{ps, Lk.Labels.words(ws, ls), bs, packed, dirty})
 
-def Delta.put.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
-  match bs:
+def Delta.put.bodies(xs: List<&2, Rl.Fragment>, +names: Nm.Trie<Nat>, d: Delta) -> Delta:
+  match xs:
     case Nil{}:
       d
-    case Con{b, rest}:
-      Delta.put.bodies(rest, Delta.put.body(b, d))
-
-def Delta.drop.at(slot: Maybe<&2, Nat>, d: Delta) -> Delta:
-  match slot:
-    case Some{j}:
-      Delta.write(j, None{}, d)
-    case None{}:
-      d
-
-def Delta.drop.body(b: Cd.Body, d: Delta) -> Delta:
-  match b d:
-    case Cd.Body{f, _, _, ws} Delta{+ps, ls, bs, shifted, dirty}:
-      Delta.drop.at(Places.slot(ps, Lk.Fn.key(f)), Delta{ps, Labels.words.less(ws, ls), bs, shifted, dirty})
-
-def Delta.drop.bodies(bs: List<&2, Cd.Body>, d: Delta) -> Delta:
-  match bs:
-    case Nil{}:
-      d
-    case Con{b, rest}:
-      Delta.drop.bodies(rest, Delta.drop.body(b, d))
-
-# A replacement at the same function keys must compare sizes with the old slots.
-# Clearing those slots to zero first would force a full relink on every edit.
-def Bodies.same_keys(old: List<&2, Cd.Body>, new: List<&2, Cd.Body>, same: Bool) -> Bool:
-  match old new:
-    case Nil{} Nil{}:
-      same
-    case Con{Cd.Body{f, _, _, _}, os} Con{Cd.Body{g, _, _, _}, ns}:
-      match same:
-        case True{}:
-          Bodies.same_keys(os, ns, Nt.Fn.is_eq(f, g))
-        case False{}:
-          False{}
-    case _ _:
-      False{}
-
-def Delta.clear(same: Bool, old: List<&2, Cd.Body>, d: Delta) -> Delta:
-  match same:
-    case True{}:
-      match d:
-        case Delta{ps, ls, bs, shifted, dirty}:
-          Delta{ps, Labels.drop(old, ls), bs, shifted, dirty}
-    case False{}:
-      Delta.drop.bodies(old, d)
-
-def Delta.replace(+old: List<&2, Cd.Body>, +new: List<&2, Cd.Body>, d: Delta) -> Delta:
-  Delta.put.bodies(new, Delta.clear(Bodies.same_keys(old, new, True{}), old, d))
-
-def Delta.edit(e: Be.Edit<List<&2, Cd.Body>>, d: Delta) -> Delta:
-  match e:
-    case Be.Edit{_, None{}, None{}}:
-      d
-    case Be.Edit{_, Some{old}, None{}}:
-      Delta.drop.bodies(old, d)
-    case Be.Edit{_, None{}, Some{new}}:
-      Delta.put.bodies(new, d)
-    case Be.Edit{_, Some{old}, Some{new}}:
-      Delta.replace(old, new, d)
-
-def Delta.edits(es: List<&2, Be.Edit<List<&2, Cd.Body>>>, d: Delta) -> Delta:
-  match es:
-    case Nil{}:
-      d
-    case Con{e, rest}:
-      Delta.edits(rest, Delta.edit(e, d))
+    case Con{x, rest}:
+      Delta.put.bodies(rest, names, Delta.put.body(x, names, d))
 
 # Patch emission
 # --------------
@@ -422,7 +337,7 @@ def Slots.dirty(js: List<&2, Nat>, +bs: Bodies.Tree(), +ps: Pl.Places, +ls: Lb.L
       Con{Patch{70, U32.from_nat(j), Slot.words(Bodies.get(bs, j), ps, ls)},
         Slots.dirty(rest, bs, ps, ls, r)}
 
-# A removed function keeps its slot for future edits. Only a live body resolves a reference.
+# A reference after relocation must address an existing physical piece.
 def Slot.lack(j: Maybe<&2, Nat>, bs: Bodies.Tree()) -> Bool:
   match j:
     case None{}:
@@ -491,14 +406,8 @@ def Patches.of(+full: Bool, send_m: Bool, top_changed: Bool, count_changed: Bool
   +hdr = Ct.If(~List<&2, Patch>, Bool.or(full, top_changed), u => Con{Patch{72, 0, Header.words(top)}, body}, u => body)
   Ct.If(~List<&2, Patch>, send_m, u => Con{Machine.patch(b), hdr}, u => hdr)
 
-def Boot.body(b: Lk.Box, n: U32) -> Cd.Body:
-  Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(b), Lk.Frames.pages(n)), Lk.Fn.boot(), 0n)
-
-def Turn.body() -> Cd.Body:
-  Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)
-
 def Step.emit(d: Delta, +top: Nat, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)>>, +was_empty: Bool, +top_changed: Bool,
-  +b: Lk.Box, start: List<&2, Cd.Body>, +most: U32) -> Be.LinkOut<Linked, Patch>:
+  +b: Lk.Box, plan: Rl.Plan, +most: U32) -> Be.LinkOut<Linked, Patch>:
   match d:
     case Delta{+ps, +ls, +bs, +shifted, +dirty}:
       +count = Places.count(ps)
@@ -511,35 +420,42 @@ def Step.emit(d: Delta, +top: Nat, +old_count: Nat, +old_others: List<&2, List<&
       +patches = Ct.If(~List<&2, Patch>, fits,
         u => Patches.of(full, was_empty, top_changed, Bool.not(Nat.is_eq(count, old_count)), b, U32.from_nat(top), count, dirty, bs, ps, ls),
         u => Nil{})
-      Be.LinkOut{patches, Linked{ps, ls, bs, top, start, True{}, b}, Nil{}, fits}
-
-def Step.finish(d: Delta, +old_top: Nat, +old_count: Nat, +old_others: List<&2, List<&2, Word(8n)>>, +was_empty: Bool,
-  +b: Lk.Box, start: List<&2, Cd.Body>, +most: U32) -> Be.LinkOut<Linked, Patch>:
-  match d:
-    case Delta{+ps0, +ls0, +bs0, +shifted0, +dirty0}:
-      +top1 = Bodies.top(bs0)
-      +top_changed = Bool.or(was_empty, Bool.not(Nat.is_eq(top1, old_top)))
-      Step.emit(Ct.If(~Delta, top_changed,
-        u => Delta.put.body(Boot.body(b, U32.from_nat(top1)), Delta{ps0, ls0, bs0, shifted0, dirty0}),
-        u => Delta{ps0, ls0, bs0, shifted0, dirty0}),
-        top1, old_count, old_others, was_empty, top_changed, b, start, most)
+      Be.LinkOut{patches, Linked{ps, ls, bs, top, plan, True{}, b}, Nil{}, fits}
 
 def Delta.init(ps: Pl.Places, ls: Lb.Labels, bs: Bodies.Tree()) -> Delta:
   Delta{ps, ls, bs, False{}, Nil{}}
 
-# Incremental step from old linked state with started runtime r and per-home edits es
+def Delta.begin(packed: Bool, ps: Pl.Places, ls: Lb.Labels, bs: Bodies.Tree()) -> Delta:
+  match packed:
+    case False{}:
+      Delta.init(ps, ls, bs)
+    case True{}:
+      Delta{Pl.Places.none(), Lb.Labels.none(), Bt.MonTree.none{}, True{}, Nil{}}
+
+def Step.finish(d: Delta, old_top: Nat, old_count: Nat, others: List<&2, List<&2, Word(8n)>>, +empty: Bool,
+  b: Lk.Box, plan: Rl.Plan, most: U32) -> Be.LinkOut<Linked, Patch>:
+  match d:
+    case Delta{ps, ls, +bs, packed, dirty}:
+      +top = Bodies.top(bs)
+      Step.emit(Delta{ps, ls, bs, packed, dirty}, top, old_count, others, empty,
+        Bool.or(empty, Bool.not(Nat.is_eq(top, old_top))), b, plan, most)
+
+def Step.install(u: Rl.Update, +ps: Pl.Places, +ls: Lb.Labels, bs: Bodies.Tree(), old_top: Nat,
+  empty: Bool, b: Lk.Box, most: U32) -> Be.LinkOut<Linked, Patch>:
+  match u:
+    case Rl.Update.duplicate{}:
+      Be.LinkOut{Nil{}, Linked.empty(b), Nil{}, False{}}
+    case Rl.Update{Rl.Plan{st, hs, Rl.Store{+names, cs, t, count}}, packed, xs}:
+      +plan : Rl.Plan = Rl.Plan{st, hs, Rl.Store{names, cs, t, count}}
+      +next = Delta.put.bodies(xs, names, Delta.begin(packed, ps, ls, bs))
+      Step.finish(next, old_top, Places.count(ps), Lb.Labels.others(ls), empty, b, plan, most)
+
 def Linked.step(old: Linked, +r: Runtime, es: List<&2, Be.Edit<List<&2, Cd.Body>>>, most: U32) -> Be.LinkOut<Linked, Patch>:
   match old:
-    case Linked{+ps0, +ls0, bs0, +top0, old_start, +has_rt, +b}:
-      +was_empty = Bool.not(has_rt)
-      +old_count = Places.count(ps0)
-      +old_others = Lb.Labels.others(ls0)
-      +d0 = Delta.init(ps0, ls0, bs0)
-      +d1 = Ct.If(~Delta, was_empty,
-        u => Delta.put.bodies(Runtime.rt(r), Delta.put.body(Turn.body(), Delta.put.body(Boot.body(b, U32.from_nat(top0)), d0))),
-        u => d0)
-      +d2 = Delta.edits(es, Delta.replace(old_start, Runtime.start(r), d1))
-      Step.finish(d2, top0, old_count, old_others, was_empty, b, Runtime.start(r), most)
+    case Linked{ps, ls, bs, +top, plan, active, +b}:
+      +empty = Bool.not(active)
+      +next = Rl.Update.step(plan, empty, b, top, Runtime.rt(r), Runtime.start(r), es)
+      Step.install(next, ps, ls, bs, top, empty, b, most)
 
 # Full-program patches from raw linked code words (used by plain/status fallback ladder)
 def Code.patches(+b: Lk.Box, ws: List<&2, U32>) -> List<&2, Patch>:
