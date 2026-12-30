@@ -98,7 +98,7 @@ def miss.end(+w: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +lo: U32, -b: Bool, +m: N
   {Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)) == b : Bool}:
   Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, w), Em.Hi(j, g)), U32.is_eq(Re.Lw(n, w), lo)), False{}, b,
     no(w, n, j, g, m, o, ht, Q.lt.trans(j, 18, 33554432, hj, {==}), hg, U32.is_eq(Re.Lw(n, w), lo),
-      Equal.trans(Bool, U32.is_eq(Lk.Wd.kind(n, w), j), U32.is_eq(Kd.Wd.low(w), j), False{}, Kd.kind.eq.low(w, n, j, m, o, hj, h0, h15), hlow)),
+      Equal.trans(Bool, U32.is_eq(Lk.Wd.kind(n, w), j), U32.is_eq(Kd.Wd.low(w), j), False{}, Kd.kind.eq.low.k(w, n, j, m, o, hj, h0, h15), hlow)),
     K.some.inj(Bool, False{}, b, e))
 
 def miss.check(hit: Bool, +w: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +lo: U32, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n, w),

@@ -163,7 +163,7 @@ def exact.same0(x: Nt.Wd, +s: Nt.Special, +j: Tb.Key(), -y: Nt.Wd, -b: Bool, +n:
   h4: {Some{Bool.and(Sd.Name.is_eq(Nt.Name.u32(), j), False{})} == Some{b} : Maybe<&2, Bool>} -> {Bool.and(Bool.or(Ct.Is.num(4n, s), False{}), True{}) == b : Bool}) ->
   {Bool.and(Bool.or(Ct.Is(s, x), Ct.Lab(x, j)), Bool.or(Ct.Packed(x), Ct.Bare(x, j))) == b : Bool}:
   exact.by(x, M.same0{s, j}, j, 0n, y, b, n, o, e,
-    +k => +c => +d0 => +a0 => +u0 => o0 => e0 => Equal.trans(Bool, Bool.and(Sd.Name.is_eq(k, j), False{}), Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(0n, c)), b, Equal.cong(Bool, Bool, z => Bool.and(Sd.Name.is_eq(k, j), z), False{}, Nat.is_eq(0n, c), Co.zero.ne(c, Co.celled.some(n, k, c, d0, a0, u0, o0))), K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(0n, c)), b, e0)),
+    +k => +c => +d0 => +a0 => +u0 => o0 => e0 => Equal.trans(Bool, Bool.and(Sd.Name.is_eq(k, j), False{}), Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(0n, c)), b, Equal.cong(Bool, Bool, z => Bool.and(Sd.Name.is_eq(k, j), z), False{}, Nat.is_eq(0n, c), Co.celled.zero(n, k, c, d0, a0, u0, o0)), K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(0n, c)), b, e0)),
     +k => e0 => Equal.trans(Bool, Bool.and(Sd.Name.is_eq(k, j), Sd.Name.is_eq(k, j)), Bool.and(Sd.Name.is_eq(k, j), True{}), b, and.same(Sd.Name.is_eq(k, j)), K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, j), True{}), b, e0)),
     +k => e0 => Equal.trans(Bool, Bool.and(Sd.Name.is_eq(k, j), False{}), False{}, b, K.and.f(Sd.Name.is_eq(k, j)), K.some.inj(Bool, False{}, b, e0)),
     h0, _ => h1, h2, _ => _ => _ => h3, _ => h4)
@@ -220,58 +220,58 @@ def zero.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
   exact.same0(x, Nt.Special.zero{}, Nt.Name.zero(), y, b, n, o, e, same.t(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def zero.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(0n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.zero(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Nt.Name.zero()) == b : Bool}:
-  exact.bare(x, Nt.Name.zero(), y, b, n, o, e, e0 => Co.diff.num(0n, 0n, b, d, e0), same.f(b), same.f(b), same.f(b), same.f(b))
+  exact.bare(x, Nt.Name.zero(), y, b, n, o, e, Co.hit.one(True{}, 0n, 0n, b, False{}, Co.not.eq(0n, 0n, d)), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def zero.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.zero(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Nt.Name.zero(), 1n+p) == b : Bool}:
-  exact.celled(x, Nt.Name.zero(), p, y, b, n, o, e, e0 => Co.diff.num(0n, 1n+p, b, d, e0), same.f(b), same.f(b), same.f(b), same.f(b))
+  exact.celled(x, Nt.Name.zero(), p, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def zero.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.zero(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
-  exact.many(x, Nt.Name.zero(), p, hp, y, b, n, o, e, e0 => Co.diff.num(0n, 1n+p, b, d, e0), same.f(b), same.f(b), same.f(b), same.f(b))
+  exact.many(x, Nt.Name.zero(), p, hp, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def succ.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 1n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, Nt.Name.succ())), Bool.or(Ct.Packed(x), Ct.Celled(x, Nt.Name.succ(), 1n))) == b : Bool}:
   exact.sameN(x, Nt.Special.succ{}, Nt.Name.succ(), 1n, y, b, n, o, e, +k => e0 => K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, Nt.Name.succ()), False{}), b, e0), same.f(b), same.t(b), same.f(b), same.f(b), same.f(b))
 
 def succ.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(1n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Nt.Name.succ()) == b : Bool}:
-  exact.bare(x, Nt.Name.succ(), y, b, n, o, e, same.f(b), e0 => Co.diff.num(1n, 0n, b, d, e0), same.f(b), same.f(b), same.f(b))
+  exact.bare(x, Nt.Name.succ(), y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def succ.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Nt.Name.succ(), 1n+p) == b : Bool}:
-  exact.celled(x, Nt.Name.succ(), p, y, b, n, o, e, same.f(b), e0 => Co.diff.num(1n, 1n+p, b, d, e0), same.f(b), same.f(b), same.f(b))
+  exact.celled(x, Nt.Name.succ(), p, y, b, n, o, e, same.f(b), Co.hit.one(True{}, 1n, 1n+p, b, False{}, Co.not.eq(1n, 1n+p, d)), same.f(b), same.f(b), same.f(b))
 
 def succ.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
-  exact.many(x, Nt.Name.succ(), p, hp, y, b, n, o, e, same.f(b), e0 => Co.diff.num(1n, 1n+p, b, d, e0), same.f(b), same.f(b), same.f(b))
+  exact.many(x, Nt.Name.succ(), p, hp, y, b, n, o, e, same.f(b), Co.hit.one(True{}, 1n, 1n+p, b, False{}, Co.not.eq(1n, 1n+p, d)), same.f(b), same.f(b), same.f(b))
 
 def wnil.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, Pg.Program.name.wnil())), Bool.or(Ct.Packed(x), Ct.Bare(x, Pg.Program.name.wnil()))) == b : Bool}:
   exact.same0(x, Nt.Special.wnil{}, Pg.Program.name.wnil(), y, b, n, o, e, same.f(b), same.f(b), same.t(b), same.f(b), same.f(b))
 
 def wnil.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(0n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Pg.Program.name.wnil()) == b : Bool}:
-  exact.bare(x, Pg.Program.name.wnil(), y, b, n, o, e, same.f(b), same.f(b), e0 => Co.diff.num(0n, 0n, b, d, e0), same.f(b), same.f(b))
+  exact.bare(x, Pg.Program.name.wnil(), y, b, n, o, e, same.f(b), same.f(b), Co.hit.one(True{}, 0n, 0n, b, False{}, Co.not.eq(0n, 0n, d)), same.f(b), same.f(b))
 
 def wnil.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Pg.Program.name.wnil(), 1n+p) == b : Bool}:
-  exact.celled(x, Pg.Program.name.wnil(), p, y, b, n, o, e, same.f(b), same.f(b), e0 => Co.diff.num(0n, 1n+p, b, d, e0), same.f(b), same.f(b))
+  exact.celled(x, Pg.Program.name.wnil(), p, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def wnil.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
-  exact.many(x, Pg.Program.name.wnil(), p, hp, y, b, n, o, e, same.f(b), same.f(b), e0 => Co.diff.num(0n, 1n+p, b, d, e0), same.f(b), same.f(b))
+  exact.many(x, Pg.Program.name.wnil(), p, hp, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def wcon.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 2n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, Pg.Program.name.wcon())), Bool.or(Ct.Packed(x), Ct.Celled(x, Pg.Program.name.wcon(), 2n))) == b : Bool}:
   exact.sameN(x, Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n, y, b, n, o, e, +k => e0 => K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), False{}), b, e0), same.f(b), same.f(b), same.f(b), same.t(b), same.f(b))
 
 def wcon.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(2n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Pg.Program.name.wcon()) == b : Bool}:
-  exact.bare(x, Pg.Program.name.wcon(), y, b, n, o, e, same.f(b), same.f(b), same.f(b), e0 => Co.diff.num(2n, 0n, b, d, e0), same.f(b))
+  exact.bare(x, Pg.Program.name.wcon(), y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def wcon.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(2n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Pg.Program.name.wcon(), 1n+p) == b : Bool}:
-  exact.celled(x, Pg.Program.name.wcon(), p, y, b, n, o, e, same.f(b), same.f(b), same.f(b), e0 => Co.diff.num(2n, 1n+p, b, d, e0), same.f(b))
+  exact.celled(x, Pg.Program.name.wcon(), p, y, b, n, o, e, same.f(b), same.f(b), same.f(b), Co.hit.one(True{}, 2n, 1n+p, b, False{}, Co.not.eq(2n, 1n+p, d)), same.f(b))
 
 def wcon.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(2n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
-  exact.many(x, Pg.Program.name.wcon(), p, hp, y, b, n, o, e, same.f(b), same.f(b), same.f(b), e0 => Co.diff.num(2n, 1n+p, b, d, e0), same.f(b))
+  exact.many(x, Pg.Program.name.wcon(), p, hp, y, b, n, o, e, same.f(b), same.f(b), same.f(b), Co.hit.one(True{}, 2n, 1n+p, b, False{}, Co.not.eq(2n, 1n+p, d)), same.f(b))
 
 def u32.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 1n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, Nt.Name.u32())), Bool.or(Ct.Packed(x), Ct.Celled(x, Nt.Name.u32(), 1n))) == b : Bool}:
   exact.sameN(x, Nt.Special.u32{}, Nt.Name.u32(), 1n, y, b, n, o, e, +k => e0 => K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, Nt.Name.u32()), False{}), b, e0), same.f(b), same.f(b), same.f(b), same.f(b), same.t(b))
 
 def u32.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(1n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Nt.Name.u32()) == b : Bool}:
-  exact.bare(x, Nt.Name.u32(), y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), e0 => Co.diff.num(1n, 0n, b, d, e0))
+  exact.bare(x, Nt.Name.u32(), y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), same.f(b))
 
 def u32.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Nt.Name.u32(), 1n+p) == b : Bool}:
-  exact.celled(x, Nt.Name.u32(), p, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), e0 => Co.diff.num(1n, 1n+p, b, d, e0))
+  exact.celled(x, Nt.Name.u32(), p, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), Co.hit.one(True{}, 1n, 1n+p, b, False{}, Co.not.eq(1n, 1n+p, d)))
 
 def u32.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
-  exact.many(x, Nt.Name.u32(), p, hp, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), e0 => Co.diff.num(1n, 1n+p, b, d, e0))
+  exact.many(x, Nt.Name.u32(), p, hp, y, b, n, o, e, same.f(b), same.f(b), same.f(b), same.f(b), Co.hit.one(True{}, 1n, 1n+p, b, False{}, Co.not.eq(1n, 1n+p, d)))
