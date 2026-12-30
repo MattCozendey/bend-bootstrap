@@ -7164,22 +7164,22 @@ def Fr5.bank(fr: Fr5) -> Bool:
 def Fr5.sp(fr: Fr5) -> Nat:
   List.length(&2, Fr.Saved, Fr5.cs(fr))
 
-def Fr5.fp(ev: Env5, fr: Fr5) -> Nat:
+def Fr5.fp(ev: Env5, +fr: Fr5) -> Nat:
   Fr.Fp(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr))
 
-def Fr5.alt(ev: Env5, fr: Fr5) -> Nat:
+def Fr5.alt(ev: Env5, +fr: Fr5) -> Nat:
   Fr.Alt(Fr5.sp(fr), Env5.top(ev), Fr5.bank(fr))
 
-def Fr5.st(ev: Env5, fr: Fr5) -> Nt.State:
+def Fr5.st(ev: Env5, +fr: Fr5) -> Nt.State:
   Nt.State{Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), U32.to_nat(Env5.most(ev)), Nil{}}
 
-def Fr5.with_ws(fr: Fr5, ws2: List<&2, Nt.Wd>) -> Fr5:
+def Fr5.with_ws(+fr: Fr5, ws2: List<&2, Nt.Wd>) -> Fr5:
   Fr5{ws2, Fr5.gs_r(fr), Fr5.pg(fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr)}
 
-def Fr5.with_gs(fr: Fr5, gs2: List<&2, Nt.Wd>) -> Fr5:
+def Fr5.with_gs(+fr: Fr5, gs2: List<&2, Nt.Wd>) -> Fr5:
   Fr5{Fr5.ws(fr), gs2, Fr5.pg(fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr)}
 
-def Fr5.snoc_vs(fr: Fr5, w: Nt.Wd) -> Fr5:
+def Fr5.snoc_vs(+fr: Fr5, w: Nt.Wd) -> Fr5:
   Fr5{Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr), Nt.Wds.snoc(Fr5.vs(fr), w), Fr5.cs(fr), Fr5.bank(fr)}
 
 type Mc5 is Data:
@@ -7201,14 +7201,14 @@ def Mc5.gs(mc: Mc5) -> List<&2, Maybe<&2, Nat>>:
   match mc:
     case Mc5{_, _, _, gs}: gs
 
-def Mc5.step(ev: Env5, mc: Mc5, k: Nat, m1: Mm.Buffers) -> Mc5:
+def Mc5.step(ev: Env5, +mc: Mc5, k: Nat, m1: Mm.Buffers) -> Mc5:
   Mc5{Md.Steps(k, Mc5.c(mc), Env5.most(ev)), m1, Mc5.acc(mc), Mc5.gs(mc)}
 
-def SI5(ev: Env5, fr: Fr5, m: Mm.Buffers) -> Data:
+def SI5(+ev: Env5, +fr: Fr5, m: Mm.Buffers) -> Data:
   StateInv(Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
     U32.to_nat(Env5.most(ev)), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), m, Env5.most(ev))
 
-def At5(ev: Env5, fr: Fr5, mc: Mc5, pc: U32) -> Data:
+def At5(+ev: Env5, +fr: Fr5, +mc: Mc5, pc: U32) -> Data:
   Aw.At(Mc5.c(mc), Mc5.m(mc), pc, U32.from_nat(Fr5.fp(ev, fr)), U32.from_nat(Fr5.alt(ev, fr)),
     U32.from_nat(Fr5.sp(fr)), Env5.two(ev), Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev))
 
@@ -7228,7 +7228,7 @@ def Step5(+bound: Nat, +n: Re.Nums, +top: Nat, +ws2: List<&2, Nt.Wd>, +gs_r2: Li
           K.P2(StateInv(n, top, two, ws2, gs_r2, pg2, U32.to_nat(most), vs2, cs, bank, m2, most),
             Aw.At(Md.Steps(k, c, most), m2, pc2, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, gs, xs, qs)))))>>>>
 
-def Step5E(bound: Nat, ev: Env5, fr2: Fr5, r: Cd.Out, mc: Mc5) -> Data:
+def Step5E(bound: Nat, +ev: Env5, +fr2: Fr5, r: Cd.Out, +mc: Mc5) -> Data:
   Step5(bound, Env5.n(ev), Env5.top(ev), Fr5.ws(fr2), Fr5.gs_r(fr2), Fr5.pg(fr2),
     Fr5.vs(fr2), Fr5.cs(fr2), Fr5.bank(fr2), r, Mc5.c(mc), Mc5.m(mc), Mc5.acc(mc),
     Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev))
@@ -7273,6 +7273,7 @@ def with.peel5(+ev: Env5, +o: Cd.Out, +m: Mm.Buffers, +pc: U32, -R: Type,
   k(kc)(hb)
 
 def with.need5.of(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +w: Nt.Wd, +pc: U32, -R: Type,
+  hvs_t: Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), t),
   +hsi: SI5(ev, fr, Mc5.m(mc)),
   ne: Ex.NeedRes(e, ok, t, r, Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.st(ev, fr), Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr),
     w, Ex.Exp.budget(e), Mc5.c(mc), Mc5.m(mc), pc, Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev)),
@@ -7289,7 +7290,7 @@ def with.need5.of(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat,
     At5(ev, fr, Mc5.step(ev, mc, k1, m1), Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r))) -> R) -> R:
   (+k1, (+m1, (+kc1, (+xl, (+xh, (+hk1, (+s3_1, (+sm1, (+sr1, (+kb1, (+hi1, (rw, (rm1, (rb, (na, (hlv, (htu, (hut, (htr1, (hb1, at1)))))))))))))))))))) = ne
   +hsi1 = si5.of_exp(ev, fr, Fr5.vs(fr), Mc5.m(mc), m1, sm1, hi1, hsi)
-  k(k1)(m1)(kc1)(xl)(xh)(hk1)(s3_1)(sm1)(sr1)(kb1)(hsi1)(rw)(rm1)(rb)(na)(hlv)(htu)(hut)(htr1)(hb1)(at1)
+  k(k1)(m1)(kc1)(xl)(xh)(hk1)(s3_1)(sm1)(sr1)(kb1)(hsi1)(rw)(rm1)(rb)(na)(hlv)(K.le.trans(List.length(&2, Nt.Wd, Fr5.vs(fr)), t, Cd.Exp.next(e, ok, t), hvs_t, htu))(hut)(htr1)(hb1)(at1)
 
 def with.need5(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +w: Nt.Wd, +pc: U32, +kc: U32, +nv: Nat, -R: Type,
   +hvs_t: Li.Le(List.length(&2, Nt.Wd, Fr5.vs(fr)), t), +ht_top: Li.Le(t, Env5.top(ev)),
@@ -7309,7 +7310,7 @@ def with.need5(+ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, +ok: Bool, +t: Nat, +r
     Li.Le(Ex.Out.top(r), Env5.top(ev)) ->
     Blk5(ev, r, m1, Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r)), kc1) ->
     At5(ev, fr, Mc5.step(ev, mc, k1, m1), Ex.JumpTarget(pc, Cd.Out.count(Cd.Exp.need(e, ok, t, r)), Cd.Out.count(r))) -> R) -> R:
-  with.need5.of(ev, fr, mc, e, ok, t, r, w, pc, R, hsi,
+  with.need5.of(ev, fr, mc, e, ok, t, r, w, pc, R, hvs_t, hsi,
     exp.need.of_code(e, ok, t, r, Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
       U32.to_nat(Env5.most(ev)), Nil{}, Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), w, Mc5.c(mc), Mc5.m(mc), pc, kc,
       Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev), nv,
@@ -7457,8 +7458,8 @@ def decode.ins.one(+op: Ma.Op, +x: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Ins
       Bl.u32.sub.cancel(pc, kc), Ex.compat.ex(x, Cd.Ref.any{}, at, a2, hcomp), hc, hlen, hkx, rmx))
 
 def decode.one.low(+ev: Env5, +fr: Fr5, +op: Ma.Op, +x: Cd.Ref, +dk: U32, +rest: List<&2, Cd.Instr>,
-  +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, U32>, +pc: U32, +kc: U32, +xl: U32, +xh: U32,
-  +lw: Bl.LowWrite(ws2, m1, m2), +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hsi1: SI5(ev, fr, m1),
+  +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, Lo.Low>, +pc: U32, +kc: U32, +xl: U32, +xh: U32,
+  +lw: Lo.Lows(ws2, m1, m2), +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hsi1: SI5(ev, fr, m1),
   +nax: Ex.NotAny(x), +rbx: Ex.RefBound(x, Env5.top(ev)), +rmx: Ex.RefMatch(x, Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh),
   hb: Bl.Block(Con{Cd.Instr{op, x, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}, rest}, Env5.n(ev), m1, pc, kc)) ->
   S.Ins(m2, pc, U32.from_nat(Fr5.fp(ev, fr)), Ma.Op.number(op), InsE(x, Cd.Ref.any{}, pc, kc), dk, xl, xh, InsW0(op, x, pc, kc), InsW1(x, pc, kc)):
@@ -7469,8 +7470,8 @@ def decode.one.low(+ev: Env5, +fr: Fr5, +op: Ma.Op, +x: Cd.Ref, +dk: U32, +rest:
     Bl.block.same3(Con{Cd.Instr{op, x, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}, rest}, Env5.n(ev), m1, m2, pc, kc, Bl.same3.low(ws2, m1, m2, lw), hb))
 
 def decode.two.low(+ev: Env5, +fr: Fr5, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +dk: U32, +rest: List<&2, Cd.Instr>,
-  +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, U32>, +pc: U32, +kc: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  +lw: Bl.LowWrite(ws2, m1, m2), +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hsi1: SI5(ev, fr, m1),
+  +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, Lo.Low>, +pc: U32, +kc: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
+  +lw: Lo.Lows(ws2, m1, m2), +hsp: Li.Le(1n+Fr5.sp(fr), 16n), +hsi1: SI5(ev, fr, m1),
   +nax: Ex.NotAny(x), +nay: Ex.NotAny(y), +hcomp: Ex.Compat(x, y),
   +rbx: Ex.RefBound(x, Env5.top(ev)), +rby: Ex.RefBound(y, Env5.top(ev)),
   +rmx: Ex.RefMatch(x, Env5.n(ev), m1, Fr5.fp(ev, fr), xl, xh), +rmy: Ex.RefMatch(y, Env5.n(ev), m1, Fr5.fp(ev, fr), yl, yh),
@@ -7663,7 +7664,7 @@ def with.need_unused5.of(+use: Bool, +ev: Env5, +fr: Fr5, +mc: Mc5, +e: Nt.Exp, 
     (%Equal.sym(Cd.Out, Cd.Exp.need(sy, ok, t, r), Cd.Exp.need(e, ok, t, r), en) : Li.Le(Ex.Out.top(_), Env5.top(ev)); htop_o)
   +hb_s : Blk5(ev, Cd.Exp.need(sy, ok, t, r), Mc5.m(mc), pc, kc) =
     (%Equal.sym(Cd.Out, Cd.Exp.need(sy, ok, t, r), Cd.Exp.need(e, ok, t, r), en) : Blk5(ev, _, Mc5.m(mc), pc, kc); hb)
-  with.need5.of(ev, fr, mc, sy, ok, t, r, yw2, pc, R, hsi,
+  with.need5.of(ev, fr, mc, sy, ok, t, r, yw2, pc, R, hvs_t, hsi,
     Ew.exp.need.real(sy, ok, t, r, Env5.n(ev), Env5.top(ev), Env5.two(ev), Fr5.ws(fr), Fr5.gs_r(fr), Fr5.pg(fr),
       U32.to_nat(Env5.most(ev)), Nil{}, Fr5.vs(fr), Fr5.cs(fr), Fr5.bank(fr), yw2, Mc5.c(mc), Mc5.m(mc), pc, kc,
       Mc5.acc(mc), Mc5.gs(mc), Env5.xs(ev), Env5.qs(ev), Env5.most(ev), nv,
@@ -7762,7 +7763,7 @@ def step.test(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m0: Cd.Out,
        with.need_unused5.of(usey, e5, f5, Mc5.step(e5, m5, k1, m1), y, ok2, u, st, yw, pc1, kc1, nv,
          Step5E(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), e5, f5, bo, m5),
          htu, hut_x, htr1, hsp, hbool, hu, hvy, hoky, hsi1, hb1, at1, scrub.unused.run(usey, y, vs, ws, gs_r, pg, yw, ev_sy),
-         +yw2 => hy2 => +k2 => +m2 => +kc2 => +yl => +yh => +hk2 => +s3_2 => +sm2 => +sr2 => +kb2 => +hsi2 => rwy2 => +rmy2 => +rby2 => +nay2 => +hlvy2 => +hut_y => hb2 => at2 =>
+         +yw2 => hy2 => +k2 => +m2 => +kc2 => +yl => +yh => +hk2 => +s3_2 => +sm2 => +sr2 => +kb2 => +hsi2 => rwy2 => +rmy2 => +rby2 => +nay2 => +hlvy2 => +hut_y => +hb2 => at2 =>
            +fp = Fr5.fp(e5, f5)
            +rsy = Cd.Exp.ref(sy, ok2, u)
            +pc2 = Ex.JumpTarget(pc1, Cd.Out.count(Cd.Exp.need(sy, ok2, u, st)), Cd.Out.count(st))
@@ -7891,7 +7892,7 @@ def step.fix.none_check(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: Lis
   +hev: {Nt.Test.run(Nt.Test.none{}, w, w) == Some{b} : Maybe<&2, Bool>},
   hdat: F.At(m, 3, U32.add(pc2, 3), U32.from_nat(List.length(&2, Nt.Wd, vs2))),
   +hsi: StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most),
-  hb: Bl.Block(Ex.Out.xs(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))), n, m, pc, kc),
+  +hb: Bl.Block(Ex.Out.xs(Cd.Test(Ma.Op.eq{}, Cd.Ref.local{List.length(&2, Nt.Wd, vs)}, Cd.None64(), Cd.Out.count(q0), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))), n, m, pc, kc),
   at: Aw.At(c, m, pc,
     U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
     U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
@@ -8261,7 +8262,7 @@ def step.flat_set(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, 
   +re = Cd.Exp.ref(e, ok2, u)
   +r2 = Cd.Put(Ma.Op.flat_set{}, ra, re, 0n, r)
   +fws2 = Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0, ew)
-  +fw_new = Nt.Wd.flat{fws2, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}
+  +fw_new : Nt.Wd = Nt.Wd.flat{fws2, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))}
   +ws2 = Nt.Wds.set(ws, Nt.Flat.at(), fw_new)
   +sc = need.ok.two(a, True{}, t, e, ok2, u, Ma.Op.flat_set{}, 0, Cd.Word32.k{0}, r, n, nv, hbool, hva, hve, hiw)
   +hoka = K.p2.fst(Ex.ExpOk(ScrubExp(a), n), K.P2(Ex.ExpOk(ScrubExp(e), n), InstrWordsOk(Ex.Out.xs(r), n)), sc)

@@ -75,11 +75,6 @@ def nat.le.u32(+k: Nat, +lim: U32, hfits: {N.fits(32n, k) == True{} : Bool}, hle
   %e : {Nat.is_le(_, U32.to_nat(lim)) == True{} : Bool}
   Q.le.nat(U32.from_nat(k), lim, hle)
 
-def pick.true(-A: Data, b: Bool, +x: A, +y: A, h: {b == True{} : Bool}) -> {Bool.pick(A, b, x, y) == x : A}:
-  match b h:
-    case True{} _: {==}
-    case False{} e: K.ff({y == x : A}, e)
-
 def All(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
   Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(bs, 8n)))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}
 
@@ -105,13 +100,13 @@ def program.code.gen(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32,
     Boo.and.i(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls),
       Equal.cong(Bool, Bool, Bool.not, Lk.Bodies.lack(as, ps), False{}, hlack), hlab), hdis)
   +hbc : {Lk.Bodies.code(as, n) == Some{ws} : Maybe<&2, List<&2, U32>>} =
-    pick.true(Maybe<&2, List<&2, U32>>, Bool.and(Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Lk.Places.distinct(as, Nm.Trie.empty{})), Some{ws}, None{}, hok)
+    Boo.pick.t(Maybe<&2, List<&2, U32>>, Bool.and(Bool.and(Bool.not(Lk.Bodies.lack(as, ps)), Lk.Labels.fit(ls)), Lk.Places.distinct(as, Nm.Trie.empty{})), Some{ws}, None{}, hok)
   +elen : {List.length(&2, U32, ws) == Nat.add(Bodies.len(as), 5n) : Nat} =
     Equal.trans(Nat, 5n+List.length(&2, U32, Lk.Bodies.link(as, ps, ls)), 5n+Bodies.len(as), Nat.add(Bodies.len(as), 5n),
       Equal.cong(Nat, Nat, k => 5n+k, List.length(&2, U32, Lk.Bodies.link(as, ps, ls)), Bodies.len(as), bodies.link.len(as, ps, ls)),
       K.add.comm(5n, Bodies.len(as)))
   +hfit : {Lk.Code.fit.in(ws, lim) == Some{ws} : Maybe<&2, List<&2, U32>>} =
-    pick.true(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)), Some{ws}, None{},
+    Boo.pick.t(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)), Some{ws}, None{},
       (%Equal.sym(Nat, List.length(&2, U32, ws), Nat.add(Bodies.len(as), 5n), elen) : {Nat.is_le(_, U32.to_nat(lim)) == True{} : Bool}; hlen))
   +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
   (ws,

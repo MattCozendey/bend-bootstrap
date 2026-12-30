@@ -33,24 +33,24 @@ def u32.same(a: U32) -> Yes(U32.is_eq(a, a)):
 # Generic tree-all predicate (shared by Cells.own and Tree.own)
 # -------------------------------------------------------------
 
-def Tree.all(~V: Data, ~P: V -> Bool, t: Tr.Tree<V>) -> Bool:
+def Tree.all(~V: Data, ~P: @+lane: U32 -> V -> Bool, +l: U32, t: Tr.Tree<V>) -> Bool:
   match t:
     case Tr.Tree.none{}:
       True{}
     case Tr.Tree.leaf{x}:
-      P(x)
+      P(l, x)
     case Tr.Tree.node{a, b}:
-      Tree.all(V, P, a) && Tree.all(V, P, b)
+      Tree.all(~V, ~P, l, a) && Tree.all(~V, ~P, l, b)
 
-def Tree.all.at(~V: Data, ~P: V -> Bool, m: Maybe<&2, V>) -> Data:
+def Tree.all.at(~V: Data, ~P: @+lane: U32 -> V -> Bool, +l: U32, m: Maybe<&2, V>) -> Data:
   match m:
     case None{}:
       Unit
     case Some{x}:
-      Yes(P(x))
+      Yes(P(l, x))
 
-def tree.all.get(~V: Data, ~P: V -> Bool, d: Nat, w: Word(d), t: Tr.Tree<V>, +h: Yes(Tree.all(V, P, t))) ->
-  Tree.all.at(V, P, Tr.Tree.get.go(V, d, w, t)):
+def tree.all.get(~V: Data, ~P: @+lane: U32 -> V -> Bool, +l: U32, d: Nat, w: Word(d), t: Tr.Tree<V>, +h: Yes(Tree.all(~V, ~P, l, t))) ->
+  Tree.all.at(~V, ~P, l, Tr.Tree.get.go(V, d, w, t)):
   match d w t:
     case 0n WNil{} Tr.Tree.none{}:
       Unit{}
@@ -59,9 +59,9 @@ def tree.all.get(~V: Data, ~P: V -> Bool, d: Nat, w: Word(d), t: Tr.Tree<V>, +h:
     case 0n WNil{} Tr.Tree.node{_, _}:
       Unit{}
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
-      tree.all.get(V, P, p, r, a, K.and.l(Tree.all(V, P, a), Tree.all(V, P, b), h))
+      tree.all.get(~V, ~P, l, p, r, a, K.and.l(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, b), h))
     case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
-      tree.all.get(V, P, p, r, b, K.and.r(Tree.all(V, P, a), Tree.all(V, P, b), h))
+      tree.all.get(~V, ~P, l, p, r, b, K.and.r(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, b), h))
     case 1n+_ WCon{False{}, _} Tr.Tree.none{}:
       Unit{}
     case 1n+_ WCon{True{}, _} Tr.Tree.none{}:
@@ -71,27 +71,27 @@ def tree.all.get(~V: Data, ~P: V -> Bool, d: Nat, w: Word(d), t: Tr.Tree<V>, +h:
     case 1n+_ WCon{True{}, _} Tr.Tree.leaf{_}:
       Unit{}
 
-def tree.all.set(~V: Data, ~P: V -> Bool, d: Nat, w: Word(d), t: Tr.Tree<V>, +c: V, +h: Yes(Tree.all(V, P, t)), +g: Yes(P(c))) ->
-  Yes(Tree.all(V, P, Tr.Tree.set.go(V, d, w, c, t))):
+def tree.all.set(~V: Data, ~P: @+lane: U32 -> V -> Bool, +l: U32, d: Nat, w: Word(d), t: Tr.Tree<V>, +c: V, +h: Yes(Tree.all(~V, ~P, l, t)), +g: Yes(P(l, c))) ->
+  Yes(Tree.all(~V, ~P, l, Tr.Tree.set.go(V, d, w, c, t))):
   match d w t:
     case 0n WNil{} _:
       g
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
-      K.and.i(Tree.all(V, P, Tr.Tree.set.go(V, p, r, c, a)), Tree.all(V, P, b),
-        tree.all.set(V, P, p, r, a, c, K.and.l(Tree.all(V, P, a), Tree.all(V, P, b), h), g),
-        K.and.r(Tree.all(V, P, a), Tree.all(V, P, b), h))
+      K.and.i(Tree.all(~V, ~P, l, Tr.Tree.set.go(V, p, r, c, a)), Tree.all(~V, ~P, l, b),
+        tree.all.set(~V, ~P, l, p, r, a, c, K.and.l(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, b), h), g),
+        K.and.r(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, b), h))
     case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
-      K.and.i(Tree.all(V, P, a), Tree.all(V, P, Tr.Tree.set.go(V, p, r, c, b)),
-        K.and.l(Tree.all(V, P, a), Tree.all(V, P, b), h),
-        tree.all.set(V, P, p, r, b, c, K.and.r(Tree.all(V, P, a), Tree.all(V, P, b), h), g))
+      K.and.i(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, Tr.Tree.set.go(V, p, r, c, b)),
+        K.and.l(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, b), h),
+        tree.all.set(~V, ~P, l, p, r, b, c, K.and.r(Tree.all(~V, ~P, l, a), Tree.all(~V, ~P, l, b), h), g))
     case 1n++p WCon{False{}, +r} Tr.Tree.none{}:
-      K.and.i(Tree.all(V, P, Tr.Tree.set.go(V, p, r, c, Tr.Tree.none{})), True{}, tree.all.set(V, P, p, r, Tr.Tree.none{}, c, {==}, g), {==})
+      K.and.i(Tree.all(~V, ~P, l, Tr.Tree.set.go(V, p, r, c, Tr.Tree.none{})), True{}, tree.all.set(~V, ~P, l, p, r, Tr.Tree.none{}, c, {==}, g), {==})
     case 1n++p WCon{True{}, +r} Tr.Tree.none{}:
-      tree.all.set(V, P, p, r, Tr.Tree.none{}, c, {==}, g)
+      tree.all.set(~V, ~P, l, p, r, Tr.Tree.none{}, c, {==}, g)
     case 1n++p WCon{False{}, +r} Tr.Tree.leaf{_}:
-      K.and.i(Tree.all(V, P, Tr.Tree.set.go(V, p, r, c, Tr.Tree.none{})), True{}, tree.all.set(V, P, p, r, Tr.Tree.none{}, c, {==}, g), {==})
+      K.and.i(Tree.all(~V, ~P, l, Tr.Tree.set.go(V, p, r, c, Tr.Tree.none{})), True{}, tree.all.set(~V, ~P, l, p, r, Tr.Tree.none{}, c, {==}, g), {==})
     case 1n++p WCon{True{}, +r} Tr.Tree.leaf{_}:
-      tree.all.set(V, P, p, r, Tr.Tree.none{}, c, {==}, g)
+      tree.all.set(~V, ~P, l, p, r, Tr.Tree.none{}, c, {==}, g)
 
 # Marks
 # -----
@@ -244,10 +244,10 @@ def write.own(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, h: Yes(Cell.own(l, c))
 # A buffer
 # --------
 
-def Buffer.own(l: U32, b: Mm.Buffer) -> Bool:
+def Buffer.own(+l: U32, b: Mm.Buffer) -> Bool:
   match b:
     case Mm.Buffer{_, _, cs}:
-      Tree.all(Mm.Cell, c => Cell.own(l, c), cs)
+      Tree.all(~Mm.Cell, ~Cell.own, l, cs)
 
 def Buffer.read_by(+b: Mm.Buffer, +w: U32, s: Mm.Self) -> Mm.Buffer:
   Mm.Buffer.with_cell(b, w, Cell.read_by(Mm.Buffer.cell(b, w), s))
@@ -255,7 +255,7 @@ def Buffer.read_by(+b: Mm.Buffer, +w: U32, s: Mm.Self) -> Mm.Buffer:
 def Buffer.written_by(+b: Mm.Buffer, +w: U32, x: Word(32n), s: Mm.Self) -> Mm.Buffer:
   Mm.Buffer.with_word(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s)), w, x)
 
-def cell.or_new.own(m: Maybe<&2, Mm.Cell>, +l: U32, h: Tree.all.at(Mm.Cell, c => Cell.own(l, c), m)) ->
+def cell.or_new.own(m: Maybe<&2, Mm.Cell>, +l: U32, h: Tree.all.at(~Mm.Cell, ~Cell.own, l, m)) ->
   Yes(Cell.own(l, Maybe.default(&2, Mm.Cell, m, Mm.Cell.new()))):
   match m h:
     case None{} _:
@@ -266,7 +266,7 @@ def cell.or_new.own(m: Maybe<&2, Mm.Cell>, +l: U32, h: Tree.all.at(Mm.Cell, c =>
 def buffer.cell(b: Mm.Buffer, w: U32, +l: U32, h: Yes(Buffer.own(l, b))) -> Yes(Cell.own(l, Mm.Buffer.cell(b, w))):
   match b w:
     case Mm.Buffer{_, _, +cs} U32{+x}:
-      cell.or_new.own(Tr.Tree.get.go(Mm.Cell, 32n, x, cs), l, tree.all.get(Mm.Cell, c => Cell.own(l, c), 32n, x, cs, h))
+      cell.or_new.own(Tr.Tree.get.go(Mm.Cell, 32n, x, cs), l, tree.all.get(~Mm.Cell, ~Cell.own, l, 32n, x, cs, h))
 
 # LAW: what a lone lane reads
 def load(+b: Mm.Buffer, +w: U32, +l: U32, +n: Nat, +k: Mm.Clock, h: Yes(Buffer.own(l, b)), g: Yes(U32.is_lt(w, Mm.Buffer.size(b)))) ->
@@ -289,7 +289,7 @@ def store(+b: Mm.Buffer, +w: U32, +x: Word(32n), +l: U32, +n: Nat, +k: Mm.Clock,
 def buffer.with_cell(b: Mm.Buffer, w: U32, +c: Mm.Cell, +l: U32, h: Yes(Buffer.own(l, b)), g: Yes(Cell.own(l, c))) -> Yes(Buffer.own(l, Mm.Buffer.with_cell(b, w, c))):
   match b w:
     case Mm.Buffer{_, _, +cs} U32{+x}:
-      tree.all.set(Mm.Cell, c0 => Cell.own(l, c0), 32n, x, cs, c, h, g)
+      tree.all.set(~Mm.Cell, ~Cell.own, l, 32n, x, cs, c, h, g)
 
 def buffer.with_word(b: Mm.Buffer, +w: U32, +x: Word(32n), +l: U32, h: Yes(Buffer.own(l, b))) -> Yes(Buffer.own(l, Mm.Buffer.with_word(b, w, x))):
   match b:
@@ -348,7 +348,7 @@ def own.settle(b: Mm.Buffer, l: U32) -> Yes(Buffer.own(l, Mm.Buffer.settle(b))):
 def Buffers.own(l: U32, bs: Mm.Buffers) -> Bool:
   match bs:
     case Mm.Buffers{t}:
-      Tree.all(Mm.Buffer, b => Buffer.own(l, b), t)
+      Tree.all(~Mm.Buffer, ~Buffer.own, l, t)
 
 def Settled(m: Maybe<&2, Mm.Buffer>) -> Maybe<&2, Mm.Buffer>:
   Maybe.map(&2, Mm.Buffer, Mm.Buffer, b => Mm.Buffer.settle(b), m)
@@ -421,14 +421,14 @@ def settle.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer) ->
       Equal.cong(Tr.Tree<Mm.Buffer>, Mm.Buffers, x => Mm.Buffers{x}, Mm.Buffers.settle.go(Tr.Tree.set.go(Mm.Buffer, 32n, w, b, t)),
         Tr.Tree.set.go(Mm.Buffer, 32n, w, Mm.Buffer.settle(b), Mm.Buffers.settle.go(t)), settle.set(32n, w, t, b))
 
-def tree.settled(t: Tr.Tree<Mm.Buffer>, +l: U32) -> Yes(Tree.all(Mm.Buffer, b => Buffer.own(l, b), Mm.Buffers.settle.go(t))):
+def tree.settled(t: Tr.Tree<Mm.Buffer>, +l: U32) -> Yes(Tree.all(~Mm.Buffer, ~Buffer.own, l, Mm.Buffers.settle.go(t))):
   match t:
     case Tr.Tree.none{}:
       {==}
     case Tr.Tree.leaf{b}:
       own.settle(b, l)
     case Tr.Tree.node{+a, +b}:
-      K.and.i(Tree.all(Mm.Buffer, c => Buffer.own(l, c), Mm.Buffers.settle.go(a)), Tree.all(Mm.Buffer, c => Buffer.own(l, c), Mm.Buffers.settle.go(b)),
+      K.and.i(Tree.all(~Mm.Buffer, ~Buffer.own, l, Mm.Buffers.settle.go(a)), Tree.all(~Mm.Buffer, ~Buffer.own, l, Mm.Buffers.settle.go(b)),
         tree.settled(a, l), tree.settled(b, l))
 
 # a dispatch starts with no marks
@@ -438,17 +438,17 @@ def settled(bs: Mm.Buffers, +l: U32) -> Yes(Buffers.own(l, Mm.Buffers.settle(bs)
       tree.settled(t, l)
 
 def Own.at(+l: U32, m: Maybe<&2, Mm.Buffer>) -> Data:
-  Tree.all.at(Mm.Buffer, b => Buffer.own(l, b), m)
+  Tree.all.at(~Mm.Buffer, ~Buffer.own, l, m)
 
 def own.at(bs: Mm.Buffers, i: U32, +l: U32, h: Yes(Buffers.own(l, bs))) -> Own.at(l, Mm.Buffers.at(bs, i)):
   match bs i:
     case Mm.Buffers{t} U32{w}:
-      tree.all.get(Mm.Buffer, b => Buffer.own(l, b), 32n, w, t, h)
+      tree.all.get(~Mm.Buffer, ~Buffer.own, l, 32n, w, t, h)
 
 def own.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, +l: U32, h: Yes(Buffers.own(l, bs)), g: Yes(Buffer.own(l, b))) -> Yes(Buffers.own(l, Mm.Buffers.with(bs, i, b))):
   match bs i:
     case Mm.Buffers{t} U32{w}:
-      tree.all.set(Mm.Buffer, ~(c => Buffer.own(l, c)), 32n, w, t, b, h, g)
+      tree.all.set(~Mm.Buffer, ~Buffer.own, l, 32n, w, t, b, h, g)
 
 def with.same(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, h: {Mm.Buffers.at(bs, i) == Some{b} : Maybe<&2, Mm.Buffer>}) -> {Mm.Buffers.with(bs, i, b) == bs : Mm.Buffers}:
   match bs:

@@ -3,13 +3,17 @@
 #
 # Brings together the proofs of every law of the SPIR-V target:
 #   Machine/proofs/host/proof.bend (L1-L7, host model and floats),
+#   Machine/proofs/lanes.bend (lane stack layout and bounds),
+#   Link/proofs/edit.bend (slot updates and patch application),
 #   Link/proofs/laws.bend (L8, Native to the machine),
 #   Build/proofs/{walk_prog,plain_code,plain_frames,status}.bend (L9, Build/program.bend),
 #   proofs/laws.bend (the four laws of src/Targets/Spirv/spec.bend).
 
 import Base
 import ./Machine/proofs/host/proof.bend as HostProof
+import ./Machine/proofs/lanes.bend as LanesProof
 import ./Link/proofs/laws.bend as LinkProof
+import ./Link/proofs/edit.bend as EditProof
 import ./Build/proofs/walk_prog.bend as WalkProg
 import ./Build/proofs/plain_code.bend as PlainCode
 import ./Build/proofs/plain_frames.bend as PlainFrames
