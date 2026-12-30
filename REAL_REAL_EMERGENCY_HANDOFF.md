@@ -31,12 +31,12 @@ Words used here:
 ### Who works
 
 - **Codex** has handed over (`.cache/merge/HANDOVER.txt`). It has 5% of its weekly quota left, until January 6.
-- **Seven Claude subagents** each own one track. Only the Claude session that started them can continue them. Any other session starts new ones from the `state-*.txt` files, which the agents were told to write at 17:14. If a file is missing, read the last commits and the newest logs of that track.
+- **Seven Claude subagents** each own one track. The owner stopped the work on 2026-12-30 at 17:20; they only wrote their state. Each track has its file: `state-3a-lanes.txt`, `state-3b-pair.txt`, `state-3b-parts.txt`, `state-3b-roles.txt`, `state-3c-log.txt`, `state-4a.txt`, `state-5-pairhost.txt`. **Where such a file and this section disagree on a track, the file rules.** Only the Claude session that started them can continue them; any other session starts new ones from these files.
 - One supervisor audits, joins and pushes. Agents never push.
 
 ### Do this next
 
-1. **Read `.cache/merge/guardbbe18796.log`:** the check of the whole book for the newest join. It passes with exit 0, "the solver finds N of N defs" with equal numbers, and no missing route from `asked907.py`. If the log is missing or has no end, run it again: `pwsh .cache/merge/guard.ps1 bbe18796` (needs about 11.5 GB, about six minutes).
+1. **Run the check of the whole book for the newest join. It has never run for `bbe18796`:** `pwsh .cache/merge/guard.ps1 bbe18796` (needs about 11.5 GB, about six minutes, log `guardbbe18796.log`). It passes only with a line "the solver finds N of N defs" with equal numbers, and no missing route from `asked907.py`. "exit 0" alone is no pass: a stopped run ends with it too.
 2. **If it passes, push** `merge/main-line` to draft PR 52 (https://github.com/MattCozendey/bend-bootstrap/pull/52). The PR is at `932d709e`. The law texts of `1662594a` and `bbe18796` are already read: no law is weaker.
 3. Save each track: commit open work as UNFINISHED.
 4. Go on with the tracks below, joined in this order: lanes, then the pair (parts, pair, roles, host), then the server laws, then Lean and frozen, then the gates.
@@ -49,11 +49,11 @@ Percentages are rough estimates.
 |---|---|---|---|
 | Joined version (`main-line`) | `bbe18796` | | Check of the whole book, push |
 | Independent targets (1a, 1b, 1c) and small SPIR-V edits (2b) | in `bbe18796` | 90% | Times at the end. The compiler books are larger than on `main`: WASM +3.2%, SPIR-V +15.4%, by Codex's analysis nearly all longer names of moved files. Look at whether that costs checking time |
-| Many lanes (`3a-lanes`) | `c11f12a8`, unfinished | 55% | Garbage collection for each lane, less memory, equal results on all programs, all proofs |
-| Pair: host lemmas (`3b-parts`) | `6f21748a` | | Apply `approve-pair-4.txt` to `host.bend`; new lemma: a slice that nobody collects changes nothing for others |
+| Many lanes (`3a-lanes`) | `b2136908`, unfinished | 55% | Garbage collection for each lane, less memory, equal results on all programs, all proofs |
+| Pair: host lemmas (`3b-parts`) | `4d3d8c6a` | | It applies `approve-pair-4.txt` to `host.bend`; adapt the proofs to it; new lemma: a slice that nobody collects changes nothing for others |
 | Pair: coordinator and law (`3b-pair`) | `1fc42567`, unfinished | 35% (all pair rows) | Adapters of `approve-pair-4.txt`, main loop, the law itself, `approve-pair-5.txt` |
-| Pair: offering main and worker (`3b-roles`) | `6712ff30` | | Only the plan exists (`roles-plan.txt`, `roles-owed.txt`). Nothing is checked |
-| Pair: real host and gate (`5-pairhost`) | `7b951fa1`, open files | | `raw.bend` (needs approval as `approve-raw-1.txt`), loop, gate |
+| Pair: offering main and worker (`3b-roles`) | `6712ff30` | | No code exists, only the plan (`roles-plan.txt`, `roles-owed.txt`). The byte format of the blocks is not agreed yet |
+| Pair: real host and gate (`5-pairhost`) | `016b646b` or newer, unfinished | | `raw.bend` (needs approval as `approve-raw-1.txt`), loop, gate |
 | Server laws for any target (`3c-log`) | `46c89063`, unfinished | 60% | Six laws and the origin law for SPIR-V. Its check of the whole book ran out of memory (`c3mwhole2.log`), so it says nothing yet |
 | Lean and frozen laws (`4a`) | `5e1eb90d` | 65% | The trusted WASM model against `main`, the full Lean build (all changed files compile), `Trusted`, `MissingWhole`, the milestones job, the refreeze |
 | Gates (`5-gates`) | `425263b9` | 5% | All of "The end" below |
@@ -64,7 +64,7 @@ Measured on lanes, without garbage collection and unproven, 64 lanes against one
 
 - **No weakened law text was found.** `frozen-review.txt` compares each frozen text with `main`; `frozen-changes.txt` has old and new texts for the refreeze.
 - `.cache/merge/old-texts/` proves `main`'s old WASM and SPIR-V laws (one run and sessions) from the new law `right`. Our solver accepts it, the Lean kernel has not seen it. The old texts were compared with `main` line by line.
-- **Open, and it can block: the trusted WASM model.** `t4cmp1.log` finds 251 changed definitions in `num`/`simd` and 44 in `exec` against `main`, below the frozen laws. The scratch proofs use the model of this branch on both sides, so they do not cover this. "Same meaning" of the model rests on reading only. Prove old and new model equal, or compare each of the 295 definitions and list them for the owner. Until then no law on WASM runs counts as proven the same.
+- **Open, and it can block: both trusted machine models.** Against `main`, 251 definitions in `num`/`simd` and 44 in `exec` changed in the WASM model (`t4cmp1.log`), and 25 in the SPIR-V model. They stand below the frozen laws. The scratch proofs use the models of this branch on both sides, so they do not cover this. "Same meaning" rests on reading only. Prove old and new equal, or compare each one and list it for the owner. Until then laws 5, 6 and 8 to 11 (the runs on WASM and SPIR-V) do not count as proven the same.
 - `every_function_has_the_right_origin`: neither the old nor the new law has a bound on function numbers; the bound of 2^32 was only in a lemma. The proof of `main`'s text is written (`old-texts/proof_origin.bend`), and not checked yet.
 - Not read by the supervisor yet: seven laws in `Targets/Wasm/Link/numbers.bend` on `3c-log` that change the same constructor (`Nu.Part` to `Pt.Part`), `approve-raw-1.txt` and `pair-host-laws.txt`.
 - Approved text changes: the three laws of Q20 (settings of each target), `Work.is_new` on `Sc.Made`, and `Nu.Part` becoming the shared `Pt.Part`. The Lean names must follow.
