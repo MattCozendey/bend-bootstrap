@@ -8,8 +8,9 @@ import ./Model/host.bend as H
 type Table is Data:
   Table{live: H.Regions(), spare: List<&2, Nat>, next: Nat, stamp: Nat, top: Nat}
 
+# Generation zero denotes the empty retirement marker.
 def Table.new() -> Table:
-  Table{Tr.Tree.none{}, Nil{}, 0n, 0n, 0n}
+  Table{Tr.Tree.none{}, Nil{}, 0n, 1n, 0n}
 
 def Table.live(t: Table) -> H.Regions():
   match t:
