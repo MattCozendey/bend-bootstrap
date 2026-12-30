@@ -5,6 +5,7 @@
 # is done, the module that the client gets does not change until the next one (after.good).
 
 import Base
+import ../../../Shared/queue.bend as Qu
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Bo
@@ -84,15 +85,17 @@ def Module(rs: List.of(), +c: P.Pieces()) -> Sp.Bytes():
   Is.Host.join(Sp.Client.pieces(rs, c))
 
 # after a last part nothing waits
-def end.good(ps: P.Patches(), +c: P.Pieces(), +l: Sp.Bytes(), +p: Sp.Bytes(), e: {Is.Host.join(Is.Host.patches(ps, c)) == p : Sp.Bytes()}, z: Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), C.None.left(ps))), done: Yes(Sp.Reply.is_last(l))) -> {Is.Host.join(c) == p : Sp.Bytes()}:
+def end.good(ps: P.Pending(), +c: P.Pieces(), +l: Sp.Bytes(), +p: Sp.Bytes(), e: {Is.Host.join(Is.Host.patches(P.Waiting(ps), c)) == p : Sp.Bytes()}, z: Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), C.None.left(ps))), done: Yes(Sp.Reply.is_last(l))) -> {Is.Host.join(c) == p : Sp.Bytes()}:
   match ps:
-    case Nil{}: e
-    case Con{+x, +rest}:
+    case Qu.Queue{Nil{}, Nil{}}: e
+    case Qu.Queue{Nil{}, Con{_, _}}:
+      K.ff({Is.Host.join(c) == p : Sp.Bytes()}, (%done : Yes(Bool.or(Bool.not(_), False{})); z : Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), False{}))))
+    case Qu.Queue{Con{_, _}, _}:
       K.ff({Is.Host.join(c) == p : Sp.Bytes()}, (%done : Yes(Bool.or(Bool.not(_), False{})); z : Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), False{}))))
 
 # the turn tn, and then the requests rest
-def turn.good(tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +rest: List.of(), +m: Nat, +ps: P.Patches(), +c: P.Pieces(), +p: Sp.Bytes(), +e: {Is.Host.join(Is.Host.patches(ps, c)) == p : Sp.Bytes()}, g: C.Goes(tn, ps, c), +done: Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)})), +small: Yes(Sp.Replies.are_small(Turn.rest(tn, rest, m))),
-  ih: @+st: En.Engine -> @+rev: U32 -> @+qs: P.Patches() -> @+c2: P.Pieces() -> @+l: Sp.Bytes() -> @+e2: {Is.Host.join(Is.Host.patches(qs, c2)) == p : Sp.Bytes()} -> @+h2: P.All.sized(qs) -> @+z2: Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), C.None.left(qs))) ->
+def turn.good(tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +rest: List.of(), +m: Nat, +ps: P.Pending(), +c: P.Pieces(), +p: Sp.Bytes(), +e: {Is.Host.join(Is.Host.patches(P.Waiting(ps), c)) == p : Sp.Bytes()}, g: C.Goes(tn, ps, c), +done: Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)})), +small: Yes(Sp.Replies.are_small(Turn.rest(tn, rest, m))),
+  ih: @+st: En.Engine -> @+rev: U32 -> @+qs: P.Pending() -> @+c2: P.Pieces() -> @+l: Sp.Bytes() -> @+e2: {Is.Host.join(Is.Host.patches(P.Waiting(qs), c2)) == p : Sp.Bytes()} -> @+h2: P.All.sized(P.Waiting(qs)) -> @+z2: Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), C.None.left(qs))) ->
     @+d2: Yes(Sp.Replies.are_done(Con{l, Answers(rest, m, Sc.Server{st, rev, qs})})) -> @+s2: Yes(Sp.Replies.are_small(Answers(rest, m, Sc.Server{st, rev, qs}))) -> {Module(Answers(rest, m, Sc.Server{st, rev, qs}), c2) == p : Sp.Bytes()}) ->
   {Module(Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}, c) == p : Sp.Bytes()}:
   match tn:
@@ -101,12 +104,12 @@ def turn.good(tn: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +rest: List.of(), +m: N
     case Sc.Turn.do{+r, Sc.Server{+st, +rev, +qs}}:
       (e1, x) = g
       (h2, z2) = x
-      ih(st, rev, qs, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(r)), c), Sv.Reply.put(r), Equal.trans(Sp.Bytes(), Is.Host.join(Is.Host.patches(qs, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(r)), c))), Is.Host.join(Is.Host.patches(ps, c)), p,
-        Equal.cong(P.Pieces(), Sp.Bytes(), y => Is.Host.join(y), Is.Host.patches(qs, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(r)), c)), Is.Host.patches(ps, c), e1), e), h2, z2, done, small)
+      ih(st, rev, qs, Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(r)), c), Sv.Reply.put(r), Equal.trans(Sp.Bytes(), Is.Host.join(Is.Host.patches(P.Waiting(qs), Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(r)), c))), Is.Host.join(Is.Host.patches(P.Waiting(ps), c)), p,
+        Equal.cong(P.Pieces(), Sp.Bytes(), y => Is.Host.join(y), Is.Host.patches(P.Waiting(qs), Is.Host.pieces(Sp.Reply.pieces(Sv.Reply.put(r)), c)), Is.Host.patches(P.Waiting(ps), c), e1), e), h2, z2, done, small)
 
 # FACT: when all patches together make the module p, a client that has got a last part has p.
 # l: the last reply so far
-def after.good(qs: List.of(), t: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), +l: Sp.Bytes(), +p: Sp.Bytes(), +e: {Is.Host.join(Is.Host.patches(ps, c)) == p : Sp.Bytes()}, +h: P.All.sized(ps), +z: Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), C.None.left(ps))),
+def after.good(qs: List.of(), t: Nat, +st: En.Engine, +rev: U32, +ps: P.Pending(), +c: P.Pieces(), +l: Sp.Bytes(), +p: Sp.Bytes(), +e: {Is.Host.join(Is.Host.patches(P.Waiting(ps), c)) == p : Sp.Bytes()}, +h: P.All.sized(P.Waiting(ps)), +z: Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), C.None.left(ps))),
   +once: {Sp.Requests.have_compile(qs) == False{} : Bool}, +done: Yes(Sp.Replies.are_done(Con{l, Answers(qs, t, Sc.Server{st, rev, ps})})), +small: Yes(Sp.Replies.are_small(Answers(qs, t, Sc.Server{st, rev, ps})))) ->
   {Module(Answers(qs, t, Sc.Server{st, rev, ps}), c) == p : Sp.Bytes()}:
   match qs t:
@@ -150,7 +153,7 @@ def read.compile() -> {Sv.Cmd.read(Sp.Compile()) == Sc.Cmd.compile{} : Sc.Cmd}:
   {==}
 
 # the replies to C and to what comes after it
-def compile.step(+after: List.of(), +m: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches()) ->
+def compile.step(+after: List.of(), +m: Nat, +st: En.Engine, +rev: U32, +ps: P.Pending()) ->
   {Answers(Con{Sp.Compile(), after}, 1n+m, Sc.Server{st, rev, ps}) == Con{C.Turn.bytes(Sv.Server.compiled(En.Engine.compile(st), ps, rev)), Turn.rest(Sv.Server.compiled(En.Engine.compile(st), ps, rev), after, m)} : List.of()}:
   %read.compile() : {Answers(Con{Sp.Compile(), after}, 1n+m, Sc.Server{st, rev, ps}) == Con{C.Turn.bytes(Sv.Server.step(Sc.Server{st, rev, ps}, _)), Turn.rest(Sv.Server.step(Sc.Server{st, rev, ps}, _), after, m)} : List.of()}
   answers.step(Sp.Compile(), after, m, Sc.Server{st, rev, ps})
@@ -159,7 +162,7 @@ def read.next() -> {Sv.Cmd.read(Sp.Next()) == Sc.Cmd.next{} : Sc.Cmd}:
   {==}
 
 # the replies to N and to what comes after it
-def next.step(+qs: List.of(), +m: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches()) ->
+def next.step(+qs: List.of(), +m: Nat, +st: En.Engine, +rev: U32, +ps: P.Pending()) ->
   {Answers(Con{Sp.Next(), qs}, 1n+m, Sc.Server{st, rev, ps}) == Con{C.Turn.bytes(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev)), Turn.rest(Sv.Server.cut(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev), qs, m)} : List.of()}:
   %read.next() : {Answers(Con{Sp.Next(), qs}, 1n+m, Sc.Server{st, rev, ps}) == Con{C.Turn.bytes(Sv.Server.step(Sc.Server{st, rev, ps}, _)), Turn.rest(Sv.Server.step(Sc.Server{st, rev, ps}, _), qs, m)} : List.of()}
   answers.step(Sp.Next(), qs, m, Sc.Server{st, rev, ps})
