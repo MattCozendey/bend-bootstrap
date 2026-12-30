@@ -6,6 +6,7 @@
 # What is WASM's own is its linker: which homes to send again after a step moved functions.
 
 import Base
+import ../../Targets/Wasm/tuning.bend as Tune
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Book/Same/impl.bend as Sm
@@ -136,16 +137,16 @@ def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Co.Ifaces, +st: Engine, 
   Co.Engine.renew(Ob.Obj, Ob.Obj, Lk.Linked, js, r, st, ds, sg, fs, fd)
 
 def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Co.Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Co.Facts, +fd: Bool) -> Engine:
-  Co.Engine.move.of(Ob.Obj, Ob.Obj, Lk.Linked, js, ss, st, ds, sg, fs, fd)
+  Co.Engine.move.of(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, js, ss, st, ds, sg, fs, fd)
 
 def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>) -> Engine:
-  Co.Engine.move(Ob.Obj, Ob.Obj, Lk.Linked, js, st, ds, sg, ts)
+  Co.Engine.move(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, js, st, ds, sg, ts)
 
 def Engine.edit(+es: List<&2, Inc.DefDelta>, +st: Engine) -> Engine:
-  Co.Engine.edit(Ob.Obj, Ob.Obj, Lk.Linked, es, st)
+  Co.Engine.edit(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, es, st)
 
 def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
-  Co.Engine.load(Ob.Obj, Ob.Obj, Lk.Linked, ds, st)
+  Co.Engine.load(~Tune.limits(), Ob.Obj, Ob.Obj, Lk.Linked, ds, st)
 
 def Engine.keep.of(+new: Co.Picked, wide: Bool, o: Wk.Out<Ob.Obj>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
   Co.Engine.keep.of(Ob.Obj, Ob.Obj, Lk.Linked, new, wide, o, s, k, st)
@@ -160,13 +161,13 @@ def Engine.make(o: Maybe<&2, Wk.Out<Ob.Obj>>, s: Nt.Side, k: List<&2, Word(8n)>,
   Co.Engine.make(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Bui.Obj.homes, o, s, k, st)
 
 def Engine.look(o: Maybe<&2, Wk.Out<Ob.Obj>>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Wk.Got<Engine, Ob.Obj>:
-  Co.Engine.look(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, o, s, k, st)
+  Co.Engine.look(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, o, s, k, st)
 
 def Engine.made(+st: Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Wk.Got<Engine, Ob.Obj>:
-  Co.Engine.made(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, st, s, k)
+  Co.Engine.made(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, st, s, k)
 
 def Engine.get(st: Engine, h: Nt.Home) -> Wk.Got<Engine, Ob.Obj>:
-  Co.Engine.get(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, st, h)
+  Co.Engine.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, st, h)
 
 def Obj.names(o: Ob.Obj, h: Nt.Home) -> Bool:
   match o h:
@@ -219,7 +220,7 @@ def Reach.next(f: U32, la: Co.Last<Ob.Obj, Lk.Linked>, +st: Engine, +ss: List<&2
   Co.Reach.next(~Engine, ~Ob.Obj, ~Lk.Linked, ~Bui.Obj.homes, ~Obj.names, ~Nt.Home.is_eq, ~Engine.get, ~Engine.users, f, la, st, ss)
 
 def Engine.reach(+st: Engine, ss: List<&2, Nt.Home>) -> Wk.Walk<Engine, Ob.Obj>:
-  Co.Engine.reach(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, st, ss)
+  Co.Engine.reach(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, st, ss)
 
 def Homes.renew(ts: List<&2, Nt.Home>, +ns: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: Engine, hs: Hm.Homes<Wk.Seen<Ob.Obj>>) -> Hm.Homes<Wk.Seen<Ob.Obj>>:
   Co.Homes.renew(~Engine, ~Ob.Obj, ~Engine.object, ts, ns, st, hs)
@@ -386,7 +387,7 @@ type Compiled is Data:
   Compiled{ps: List<&2, Lk.Patch>, st: Engine, ok: Bool}
 
 def Engine.try(+st: Engine) -> Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>:
-  Co.Engine.try(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes,
+  Co.Engine.try(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes,
     ~Link.none, ~Edit.of, ~Link.step, st)
 
 def Compiled.end(c: Co.Compiled<Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch>) -> Compiled:

@@ -5,6 +5,7 @@
 # with the incremental SPIR-V linker (Targets/Spirv/Link/edit.bend) at compile time (~).
 
 import Base
+import ../../Targets/Spirv/tuning.bend as Tune
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
@@ -31,16 +32,16 @@ def Engine.open(+rt: Sp.Runtime, n: Nat) -> Engine():
   Co.Engine.open(Sp.Runtime, Obj(), Sp.Linked, rt, Sp.Linked.empty(Sp.Runtime.box(rt)), n)
 
 def Engine.edit(es: List<&2, Inc.DefDelta>, st: Engine()) -> Engine():
-  Co.Engine.edit(Sp.Runtime, Obj(), Sp.Linked, es, st)
+  Co.Engine.edit(~Tune.limits(), Sp.Runtime, Obj(), Sp.Linked, es, st)
 
 def Engine.load(ds: List<&2, Bk.Def>, st: Engine()) -> Engine():
-  Co.Engine.load(Sp.Runtime, Obj(), Sp.Linked, ds, st)
+  Co.Engine.load(~Tune.limits(), Sp.Runtime, Obj(), Sp.Linked, ds, st)
 
 def Link.step(l: Sp.Linked, rt: Sp.Runtime, es: List<&2, Be.Edit<Obj()>>, _us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, _os: List<&2, Nt.Home>) -> Be.LinkOut<Sp.Linked, Sp.Patch>:
   Sp.Linked.step(l, rt, es, Bui.Locals.few())
 
 def Engine.compile(st: Engine()) -> Compiled():
-  Co.Engine.compile(~Sp.Runtime, ~Obj(), ~Sp.Linked, ~Sp.Patch, ~Be.Edit<Obj()>, ~Compiled(),
+  Co.Engine.compile(~Tune.limits(), ~Sp.Runtime, ~Obj(), ~Sp.Linked, ~Sp.Patch, ~Be.Edit<Obj()>, ~Compiled(),
     ~Bui.Obj.of, ~Bui.Bodies.homes, ~(bs => h => Sp.Bodies.names(bs, h)),
     ~Sp.Runtime.with, ~Sp.Runtime.homes,
     ~(r => Sp.Linked.empty(Sp.Runtime.box(r))),

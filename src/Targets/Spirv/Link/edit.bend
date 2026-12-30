@@ -10,6 +10,7 @@
 # resending the machine shader.
 
 import Base
+import ../tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/ctrl.bend as Ct
 import ../../../Shared/wire.bend as Wi
@@ -38,7 +39,7 @@ type Runtime is Data:
     valid: {homes == Bui.Bodies.homes(rt) : List<&2, Nt.Home>}}
 
 def Runtime.own(b: Lk.Box, o: Bd.Own) -> Runtime:
-  +rt = Bui.Obj.of(Bd.Own.funs(o))
+  +rt = Bui.Obj.of(Bd.Own.funs(~Tune.layout(), o))
   Runtime{b, rt, Nil{}, Bui.Bodies.homes(rt), {==}}
 
 def Runtime.with(r: Runtime, fs: List<&2, Nt.Fun>) -> Runtime:
