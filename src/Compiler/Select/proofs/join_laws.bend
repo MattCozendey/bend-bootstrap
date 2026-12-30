@@ -175,9 +175,9 @@ def memory.of(~memory: Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: T(Fs.Pr
   Raw.a_run_has_enough_memory(~memory, J.Prog.join(~limits, p), Be.ok(~limits, p, ok), i, rs, b, (%Equal.sym(Nt.End, Fs.Flow.run(b, J.Prog.join(~limits, p), i, rs), Fs.Flow.run(m, p, i, rs), e) : T(Sp.End.is_said(_)); said), max, few,
     need(Fs.Flow.words(b, J.Prog.join(~limits, p), i, rs), Fs.Flow.words(m, p, i, rs), Fs.Prog.room(J.Prog.join(~limits, p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), l, Be.room(~limits, p, i, rs), big), n)
 
-def memory(~memory: Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: T(Sp.End.is_said(Fs.Flow.run(m, p, i, rs))), +max: Nat, few: Sp.Pages.fit(max),
+def memory.run(~memory: Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: T(Sp.End.is_said(Fs.Flow.run(m, p, i, rs))), +max: Nat, few: Sp.Pages.fit(max),
   big: {Nat.is_le(Sp.Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}, +n: Nat) -> {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Sp.Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}:
   memory.of(~memory, ~limits, p, ok, i, rs, m, said, max, few, big, n, Jt.says(~limits, p, ok, i, rs, m, said))
 
 def Sp.a_run_has_enough_memory(memory, limits, p, ok, i, rs, m, said, max, few, big, n):
-  memory(~memory, ~limits, p, ok, i, rs, m, said, max, few, big, n)
+  memory.run(~memory, ~limits, p, ok, i, rs, m, said, max, few, big, n)
