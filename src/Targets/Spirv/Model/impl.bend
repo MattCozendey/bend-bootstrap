@@ -369,7 +369,7 @@ def Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Mayb
   +k = U32.from_nat(List.length(&2, Word(8n), xs))
   +cs = Spirv.with_control(bs, 4, k)
   Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{cs},
-    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Spirv.has(b, a, U32.and(U32.add(k, 3), 4294967292)),
+    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Spirv.has(b, a, k),
       Some{Mm.Buffers.with(cs, 1, Spirv.write(xs, Ln.U32.div4(a), b))}, None{})))
 
 # whether n bytes are too few for the input: then the program asks for it again
