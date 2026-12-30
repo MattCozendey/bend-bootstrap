@@ -798,7 +798,7 @@ def fast.same(~limits: Cfg.Limits, m: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, q: Dr.Pace, 
           (%j : {Dr.Drive.fast(~limits, l, cx, t, Dr.Pace.of(p, r), h) == Dr.Drive.run(~limits, _, cx, t, Pace.acted(~limits, cx, Dr.Pace.of(p, r)), h) : Dr.Driven};
             fast.same(~limits, l, cx, t, Dr.Pace.of(p, r), h, g, (%Equal.sym(Nat, Pace.left(Dr.Pace.of(p, r)), p, j) : Ki.Le(_, l); k)))))
     case 1n+(+l) Dr.Pace.act{1n+(+p), Dr.Act.shape{+a, +k0, +x, +y, +z, +s, +m2, +g}, +w}:
-      shape.same(Dr.Drive.guess(~limits, U32.to_nat(400), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, z, k0))),
+      shape.same(Dr.Drive.guess(~limits, Cfg.limit(~Dr.Guess.limit(limits)), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, z, k0))),
         r => Dr.Plain.jump(~limits, w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k0, r}, o, Dr.Drive.fast(~limits, l, cx, t, Dr.Pace.next(~limits, p, cx, Dr.St.shaped(s, a, k0, x, y, z, r), w1), h), w2 => h2 => Dr.Drive.fast(~limits, l, cx, t, Dr.Pace.next(~limits, p, cx, m2, w2), h2))),
         r => Dr.Plain.jump(~limits, w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k0, r}, o, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k0, x, y, z, r), w1), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, m2, w2), h2))),
         u => Dr.Drive.fast(~limits, l, cx, t, Dr.Pace.next(~limits, p, cx, g, w), h), u => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, g, w), h),
