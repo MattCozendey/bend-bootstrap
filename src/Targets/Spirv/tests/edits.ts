@@ -10,7 +10,7 @@ import { FRONT, getResult } from "../../../Front/host.ts";
 import { getSources } from "../../../Front/sources.ts";
 import { getLongBook } from "../../../Front/short.ts";
 import { getMachine } from "../../../Compiler/bench/programs.ts";
-import { compile, getMade, getModule, getPieces, getSession, getTurn, type Pieces } from "../../../Session/host.ts";
+import { compile, getMade, getModule, getPieces, getSession, getTurn, type Pieces, type Session } from "../../../Session/host.ts";
 import { getArgs, getPosixPath, REPO, run, SEED } from "../../../Shared/shared.ts";
 import { getBookBytes, readBook, type Def, type Term } from "../../../Solver/scripts/protocol.ts";
 
@@ -191,6 +191,8 @@ def step(n: Nat, x: Word(8n)) -> Word(8n):
 
 ${getMix("mix", WIDTH)}
 ${getMix("hold", WIDTH)}
+${getMix("tiny2", 2)}
+${getMix("tiny3", 3)}
 ${Array.from({ length: EDITS / 4 }, (_, i) => getMix(`wide${i}`, getWidth(i))).join("\n")}
 ${Array.from({ length: n }, (_, i) => ["leaf", "variant"].map((prefix, extra) =>
     `def ${prefix}${i}(xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -314,13 +316,30 @@ const isBody = ({ at, size, refs }: Selected, source: Buffer, code: Buffer, star
     return source.subarray((at + lo) * 4, (at + hi) * 4).equals(code.subarray((start + lo) * 4, (start + hi) * 4));
   });
 
+const getInitial = (): Pieces => {
+  const rows = getPieces();
+  return new Map(["M", "H", "F"].map((kind) => [kind, rows.get(kind)!]));
+};
+
+const getEdit = (session: Session, before: Pieces, commands: readonly Bytes[], label: string) => {
+  const start = performance.now();
+  commands.forEach((q) => {
+    if (getTurn(session, q)[0] !== 65) throw Error(`${label} rejected`);
+  });
+  const { pieces, size: bytes } = compile(session, before);
+  const editMs = performance.now() - start;
+  const join = performance.now();
+  const module = getModule(pieces);
+  const joinMs = performance.now() - join;
+  return { pieces, bytes, editMs, module, joinMs, made: getMade(session) };
+};
+
 const getSequence = (
   server: WebAssembly.Module, label: string, revisions: readonly Revision[], refs: readonly Ref[],
   forced: boolean, round: number,
 ): Sequence => {
   const session = getSession(server);
-  const rows = getPieces();
-  const initial: Pieces = new Map(["M", "H", "F"].map((kind) => [kind, rows.get(kind)!]));
+  const initial = getInitial();
   type State = {
     readonly pieces: Pieces;
     readonly runs: readonly Run[];
@@ -329,16 +348,7 @@ const getSequence = (
     readonly fan?: Fan;
   };
   const state = revisions.reduce<State>(({ pieces: before, runs, saved, mixPc, fan }, { commands, program }, index) => {
-    const start = performance.now();
-    commands.forEach((q) => {
-      if (getTurn(session, q)[0] !== 65) throw Error(`${label} edit ${index} rejected`);
-    });
-    const { pieces, size: bytes } = compile(session, before);
-    const editMs = performance.now() - start;
-    const join = performance.now();
-    const module = getModule(pieces);
-    const joinMs = performance.now() - join;
-    const made = getMade(session);
+    const { pieces, bytes, editMs, module, joinMs, made } = getEdit(session, before, commands, `${label} edit ${index}`);
     const memory = session.memory.buffer.byteLength + session.flat.buffer.byteLength;
     const old = getBlocks(before);
     const now = getBlocks(pieces);
@@ -464,11 +474,43 @@ const results = cases.map(([count, callers]) => {
   const label = `fan${count}-${callers}`;
   const defs = readBook(getBook(getSource(label, getTemplate(count, callers))));
   const templates = new Map(defs.map((d) => [d.name, d]));
-  const used = defs.filter((d) => !/^(variant|wide)\d+$/.test(d.name));
+  const used = defs.filter((d) => !/^(variant|wide|tiny)\d+$/.test(d.name));
   const initial: Revision = {
     program: { leaves: Array.from({ length: count }, (_, i) => ({ name: `leaf${i}`, n: 1 + i % 7 })), callers, width: WIDTH },
     defs: used, commands: [Buffer.concat([Buffer.from("L"), getBytes(used)])],
   };
+  if (count === 256 && callers === count) {
+    const [before, after] = [2, 3].map((width) => {
+      const name = `tiny${width}`;
+      const def = getRenamed(templates.get(name)!, name, "mix");
+      const book = getBytes(used.map((d) => d.name === "mix" ? def : d));
+      const [selected] = getShape(Buffer.from(getTurn(getSession(shapes), book)));
+      return { def, book, words: selected.find((b) => b.mix)?.size };
+    });
+    const open = Buffer.concat([Buffer.from("L"), before!.book]);
+    const edit = Buffer.concat([Buffer.from("U"), getBytes([after!.def])]);
+    const getSmall = (server: WebAssembly.Module) => {
+      const session = getSession(server);
+      const first = getEdit(session, getInitial(), [open], "small load");
+      const { module, editMs, joinMs, bytes, made } = getEdit(session, first.pieces, [edit], "small edit");
+      return { module, editMs, joinMs, bytes, made };
+    };
+    const samples = Array.from({ length: REPEATS }, (_, i) =>
+      i % 2 === 0 ? { a: getSmall(edited), b: getSmall(packed) } : { b: getSmall(packed), a: getSmall(edited) });
+    const file = getFile("small.spirv");
+    const reference = getFile("small-fresh.spirv");
+    writeFileSync(reference, getTurn(getSession(fresh), after!.book));
+    const expected = getExpected({ ...initial.program, width: 3 });
+    samples.forEach(({ a, b }) => [a, b].forEach(({ module }) => {
+      writeFileSync(file, module);
+      DEVICES.forEach((device) => getPair(device, { file, fresh: reference, expected }, 1, false));
+    }));
+    console.log("Small function edit", {
+      count, callers, before: before!.words, after: after!.words, bytes: samples[0]!.a.bytes, made: samples[0]!.a.made,
+      joinMs: getQuantile(samples.map(({ a }) => a.joinMs)),
+      ...getDelta(getQuantile(samples.map(({ a }) => a.editMs)), getQuantile(samples.map(({ b }) => b.editMs))),
+    });
+  }
   const revisions = Array.from({ length: EDITS }).reduce<readonly Revision[]>(
     (rs, _, index) => [...rs, getRevision(templates, rs.at(-1)!, index)], [initial]);
   const refs = revisions.map((rev, index) => {
