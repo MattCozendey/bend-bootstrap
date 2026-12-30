@@ -196,7 +196,7 @@ def same_vals.on_tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 
 def same_vals(t: Bk.Term, +ds: List<&2, Bk.Def>, +ps: List<&2, Bk.Def>, +kt: Pt.Term.Kept(t, ds, ps), a: Bool) -> {Ev.Eval.vals(ds, t, a) == Ev.Eval.vals(ps, t, a) : Bool}:
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)), ~same_vals.view,
-    ~(u => ds0 => _ => a0 => (Ev.Eval.vals(ds0, u, a0), Ev.Eval.vals(ds0, u, a0))), ~same_vals.Goal,
+    ~(u => ds0 => _ => a0 => (+v = Ev.Eval.vals(ds0, u, a0); (v, v))), ~same_vals.Goal,
     ~(_ => _ => _ => _ => _ => {==}), ~{==},
     ~same_vals.ref,
     ~same_vals.app,

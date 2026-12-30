@@ -182,7 +182,7 @@ def args.app.on_app(+z0: Bk.Quan, +f: Bk.Term, +z2: Bk.Term,
 
 def args.app(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ys: List<&2, Ev.Arg>) -> {Ev.Term.args(t, List.append(&2, Ev.Arg, xs, ys)) == List.append(&2, Ev.Arg, Ev.Term.args(t, xs), ys) : List<&2, Ev.Arg>}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>)), ~args.app.view,
-    ~(_ => xs0 => ys0 => (List.append(&2, Ev.Arg, xs0, ys0), List.append(&2, Ev.Arg, xs0, ys0))), ~args.app.Goal,
+    ~(_ => xs0 => ys0 => (+zs = List.append(&2, Ev.Arg, xs0, ys0); (zs, zs))), ~args.app.Goal,
     ~(_ => _ => _ => {==}), ~{==},
     ~args.app.on_app, t)(xs, ys)
 

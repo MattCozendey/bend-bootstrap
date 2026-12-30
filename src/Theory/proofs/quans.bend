@@ -331,7 +331,7 @@ def args_nrm.app(+z0: Bk.Quan, +f: Bk.Term, +z2: Bk.Term,
 
 def args_nrm(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {nX(Ev.Term.args(t, xs)) == Ev.Term.args(nrm(t), nX(xs)) : List<&2, Ev.Arg>}:
   Vt.term.app_ind(~(List<&2, Ev.Arg> -> K.P2(List<&2, Ev.Arg>, List<&2, Ev.Arg>)), ~args_nrm.view,
-    ~(_ => xs0 => (nX(xs0), nX(xs0))), ~args_nrm.Goal,
+    ~(_ => xs0 => (+ys = nX(xs0); (ys, ys))), ~args_nrm.Goal,
     ~(_ => _ => {==}), ~{==},
     ~args_nrm.app, t)(xs)
 
@@ -395,7 +395,7 @@ def vals_same.on_tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
 # t is a value as nrm(t) is
 def vals_same(t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool) -> {Ev.Eval.vals(ds, t, b) == Ev.Eval.vals(ds, nrm(t), b) : Bool}:
   Vt.term.vals_ind(~(List<&2, Bk.Def> -> Bool -> K.P2(Bool, Bool)), ~vals_same.view,
-    ~(u => ds0 => b0 => (Ev.Eval.vals(ds0, u, b0), Ev.Eval.vals(ds0, u, b0))), ~vals_same.Goal,
+    ~(u => ds0 => b0 => (+v = Ev.Eval.vals(ds0, u, b0); (v, v))), ~vals_same.Goal,
     ~(_ => _ => _ => {==}), ~{==},
     ~(_ => _ => _ => {==}),
     ~vals_same.app,
