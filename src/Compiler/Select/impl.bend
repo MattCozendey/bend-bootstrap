@@ -1450,71 +1450,74 @@ def Lev.all(+env: List<&2, Fl.Atom>, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>
 def Lev.more(env: List<&2, Fl.Atom>, r: Nat, n: Nat) -> List<&2, Fl.Atom>:
   List.append(&2, Fl.Atom, env, Locs.from(r, n))
 
-# whether the level is in the r levels from n on
-def Atom.is_in(a: Fl.Atom, +n: Nat, r: Nat) -> Bool:
+def Atom.is_in(a: Fl.Atom, n: Nat, end: Nat) -> Bool:
   match a:
     case Fl.Atom.imm{_}:
       False{}
     case Fl.Atom.loc{+i}:
-      Nat.is_le(n, i) && Nat.is_lt(i, Nat.add(n, r))
+      Nat.is_le(n, i) && Nat.is_lt(i, end)
 
-def Atoms.are_in(as: List<&2, Fl.Atom>, +n: Nat, +r: Nat) -> Bool:
-  match as:
-    case Nil{}:
+def Atoms.are_in(as: List<&2, Fl.Atom>, hit: Bool, +n: Nat, +end: Nat) -> Bool:
+  match as hit:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{a, rest}:
-      Atom.is_in(a, n, r) || Atoms.are_in(rest, n, r)
+    case Con{a, rest} False{}:
+      Atoms.are_in(rest, Atom.is_in(a, n, end), n, end)
 
-# whether c looks at one of the r levels from n on
-def Code.looks(c: Fl.Code, +n: Nat, +r: Nat) -> Bool:
-  match c:
-    case Fl.Code.op{o, d}:
-      Atoms.are_in(Op.atoms(o), n, r) || Code.looks(d, n, r)
-    case Fl.Code.push{_, as, d}:
-      Atoms.are_in(as, n, r) || Code.looks(d, n, r)
-    case Fl.Code.open{a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.split{_, a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.unpair{a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.pair{_, a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.data{a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.rfl{a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.norm{a, d}:
-      Atom.is_in(a, n, r) || Code.looks(d, n, r)
-    case Fl.Code.mat{a, _, x, y}:
-      Atom.is_in(a, n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.more{a, x, y}:
-      Atom.is_in(a, n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.arm{a, _, _, x, o, y}:
-      Atom.is_in(a, n, r) || (Code.looks(x, n, r) || (Code.looks(o, n, r) || Code.looks(y, n, r)))
-    case Fl.Code.num{_, a, x, y}:
-      Atom.is_in(a, n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.test{_, a, b, x, y}:
-      Atoms.are_in([a, b], n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.len{a, x, y}:
-      Atom.is_in(a, n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.at{a, k, i, x, y}:
-      Atoms.are_in([a, k, i], n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.put{a, k, i, v, x, y}:
-      Atoms.are_in([a, k, i, v], n, r) || (Code.looks(x, n, r) || Code.looks(y, n, r))
-    case Fl.Code.ret{a}:
-      Atom.is_in(a, n, r)
-    case Fl.Code.jump{_, as}:
-      Atoms.are_in(as, n, r)
-    case Fl.Code.eval{a}:
-      Atom.is_in(a, n, r)
-    case Fl.Code.app{_, f, x}:
-      Atoms.are_in([f, x], n, r)
-    case Fl.Code.apply{_, f, p}:
-      Atoms.are_in([f, p], n, r)
-    case Fl.Code.min{a, b}:
-      Atoms.are_in([a, b], n, r)
-    case Fl.Code.stuck{}:
+# Stop at the first use of a level from n up to, but excluding, end.
+def Code.looks(c: Fl.Code, hit: Bool, +n: Nat, +end: Nat) -> Bool:
+  match c hit:
+    case _ True{}:
+      True{}
+    case Fl.Code.op{o, d} False{}:
+      Code.looks(d, Atoms.are_in(Op.atoms(o), False{}, n, end), n, end)
+    case Fl.Code.push{_, as, d} False{}:
+      Code.looks(d, Atoms.are_in(as, False{}, n, end), n, end)
+    case Fl.Code.open{a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.split{_, a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.unpair{a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.pair{_, a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.data{a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.rfl{a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.norm{a, d} False{}:
+      Code.looks(d, Atom.is_in(a, n, end), n, end)
+    case Fl.Code.mat{a, _, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atom.is_in(a, n, end), n, end), n, end)
+    case Fl.Code.more{a, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atom.is_in(a, n, end), n, end), n, end)
+    case Fl.Code.arm{a, _, _, x, o, y} False{}:
+      Code.looks(y, Code.looks(o, Code.looks(x, Atom.is_in(a, n, end), n, end), n, end), n, end)
+    case Fl.Code.num{_, a, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atom.is_in(a, n, end), n, end), n, end)
+    case Fl.Code.test{_, a, b, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atoms.are_in([a, b], False{}, n, end), n, end), n, end)
+    case Fl.Code.len{a, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atom.is_in(a, n, end), n, end), n, end)
+    case Fl.Code.at{a, k, i, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atoms.are_in([a, k, i], False{}, n, end), n, end), n, end)
+    case Fl.Code.put{a, k, i, v, x, y} False{}:
+      Code.looks(y, Code.looks(x, Atoms.are_in([a, k, i, v], False{}, n, end), n, end), n, end)
+    case Fl.Code.ret{a} False{}:
+      Atom.is_in(a, n, end)
+    case Fl.Code.jump{_, as} False{}:
+      Atoms.are_in(as, False{}, n, end)
+    case Fl.Code.eval{a} False{}:
+      Atom.is_in(a, n, end)
+    case Fl.Code.app{_, f, x} False{}:
+      Atoms.are_in([f, x], False{}, n, end)
+    case Fl.Code.apply{_, f, p} False{}:
+      Atoms.are_in([f, p], False{}, n, end)
+    case Fl.Code.min{a, b} False{}:
+      Atoms.are_in([a, b], False{}, n, end)
+    case Fl.Code.stuck{} False{}:
       False{}
 
 # c with its levels in the new code, where n is the next one
@@ -1596,17 +1599,19 @@ def Near.pick(b: Bool, x: Unit -> Fl.Code, y: Unit -> Fl.Code) -> Fl.Code:
 
 # whether the atoms are those of the index x0 & (n - 1) in the array a, whose size is at the level n
 def Near.fits(+n: Nat, +a: Fl.Atom, s1: Fl.Atom, s2: Fl.Atom, x0: Fl.Atom, l: Fl.Atom, b: Fl.Atom, k: Fl.Atom, i: Fl.Atom) -> Bool:
-  Atom.same(s1, Loc(n)) && (Atom.same(s2, Atom.u32(1)) && (Atom.same(l, Loc(1n+n)) && (Bool.not(Atom.is_in(x0, n, 2n)) && (Atom.same(b, a) && (Atom.same(k, Loc(n)) && Atom.same(i, Loc(2n+n)))))))
+  Atom.same(s1, Loc(n)) && (Atom.same(s2, Atom.u32(1)) && (Atom.same(l, Loc(1n+n)) && (Bool.not(Atom.is_in(x0, n, 2n+n)) && (Atom.same(b, a) && (Atom.same(k, Loc(n)) && Atom.same(i, Loc(2n+n)))))))
 
-# old: the code when the size of a is no use; c: what the array gives to its reader
+# c: what the array gives to its reader
 def Near.read(+n: Nat, +a: Fl.Atom, +x0: Fl.Atom, c: Fl.Code, +os: List<&2, Fl.Op>, +b: Fl.Atom, +k: Fl.Atom, +i: Fl.Atom, +w: Fl.Code, +y: Fl.Code) -> Fl.Code:
   match c:
     case Fl.Code.put{+b1, +k1, +i1, +v, +x, +w1}:
-      +old = {Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, Fl.Code.put{b1, k1, i1, v, x, w1}, w}), y} : Fl.Code}
-      Near.pick(Atom.same(b1, a) && (Atom.same(k1, Loc(n)) && (Atom.same(i1, Loc(2n+n)) && (Bool.not(Atom.is_in(v, n, 6n)) && Bool.not(Code.looks(x, n, 6n))))),
-        u => Fl.Code.put{a, Atom.nil(), x0, v, Code.lev(x, 1n+n, Lev.start(n, 6n)), Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, w1, w}), y}}, u => old)
+      +end = {6n+n : Nat}
+      same = Atom.same(b1, a) && (Atom.same(k1, Loc(n)) && Atom.same(i1, Loc(2n+n)))
+      Near.pick(Code.looks(x, Bool.not(same) || Atom.is_in(v, n, end), n, end),
+        u => Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, Fl.Code.put{b1, k1, i1, v, x, w1}, w}), y},
+        u => Fl.Code.put{a, Atom.nil(), x0, v, Code.lev(x, 1n+n, Lev.start(n, 6n)), Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, w1, w}), y}})
     case +x:
-      Near.pick(Code.looks(x, n, 5n), u => Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, x, w}), y},
+      Near.pick(Code.looks(x, False{}, n, 5n+n), u => Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, x, w}), y},
         u => Fl.Code.at{a, Atom.nil(), x0, Code.lev(x, 1n+n, Lev.start(n, 5n)), Fl.Code.len{a, Ops.code(os, w), y}})
 
 def Near.len(+n: Nat, +a: Fl.Atom, x: Fl.Code, +y: Fl.Code) -> Fl.Code:
@@ -1657,46 +1662,48 @@ def Code.near(c: Fl.Code, +n: Nat) -> Fl.Code:
     case d:
       d
 
-# whether Code.near can find something in c
-def Code.wraps(c: Fl.Code) -> Bool:
-  match c:
-    case Fl.Code.op{_, d}:
-      Code.wraps(d)
-    case Fl.Code.push{_, _, d}:
-      Code.wraps(d)
-    case Fl.Code.open{_, d}:
-      Code.wraps(d)
-    case Fl.Code.split{_, _, d}:
-      Code.wraps(d)
-    case Fl.Code.unpair{_, d}:
-      Code.wraps(d)
-    case Fl.Code.pair{_, _, d}:
-      Code.wraps(d)
-    case Fl.Code.data{_, d}:
-      Code.wraps(d)
-    case Fl.Code.rfl{_, d}:
-      Code.wraps(d)
-    case Fl.Code.norm{_, d}:
-      Code.wraps(d)
-    case Fl.Code.mat{_, _, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case Fl.Code.more{_, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case Fl.Code.arm{_, _, _, x, o, y}:
-      Code.wraps(x) || (Code.wraps(o) || Code.wraps(y))
-    case Fl.Code.num{_, _, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case Fl.Code.test{_, _, _, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case Fl.Code.len{_, Fl.Code.op{Fl.Op.prim{Nt.Prim.u32_sub{}, _, _}, _}, _}:
+# Whether Code.near can find anything, stopping at the first candidate.
+def Code.wraps(c: Fl.Code, hit: Bool) -> Bool:
+  match c hit:
+    case _ True{}:
       True{}
-    case Fl.Code.len{_, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case Fl.Code.at{_, _, _, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case Fl.Code.put{_, _, _, _, x, y}:
-      Code.wraps(x) || Code.wraps(y)
-    case _:
+    case Fl.Code.op{_, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.push{_, _, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.open{_, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.split{_, _, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.unpair{_, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.pair{_, _, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.data{_, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.rfl{_, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.norm{_, d} False{}:
+      Code.wraps(d, False{})
+    case Fl.Code.mat{_, _, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case Fl.Code.more{_, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case Fl.Code.arm{_, _, _, x, o, y} False{}:
+      Code.wraps(y, Code.wraps(o, Code.wraps(x, False{})))
+    case Fl.Code.num{_, _, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case Fl.Code.test{_, _, _, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case Fl.Code.len{_, Fl.Code.op{Fl.Op.prim{Nt.Prim.u32_sub{}, _, _}, _}, _} False{}:
+      True{}
+    case Fl.Code.len{_, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case Fl.Code.at{_, _, _, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case Fl.Code.put{_, _, _, _, x, y} False{}:
+      Code.wraps(y, Code.wraps(x, False{}))
+    case _ False{}:
       False{}
 
 # the first instruction of the walk itself
@@ -1863,7 +1870,7 @@ def Code.near.if(b: Bool, +c: Fl.Code, +n: Nat, m: U32) -> Fl.Code:
 def Block.recode(b: Fl.Block, m: U32) -> Fl.Block:
   match b:
     case Fl.Block{f, w, +n, +c}:
-      Fl.Block{f, w, n, Code.near.if(Code.wraps(c), c, n, m)}
+      Fl.Block{f, w, n, Code.near.if(Code.wraps(c, False{}), c, n, m)}
 
 def Blocks.recode(bs: List<&2, Fl.Block>, +m: U32) -> List<&2, Fl.Block>:
   match bs:

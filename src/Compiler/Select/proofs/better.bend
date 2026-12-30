@@ -77,7 +77,7 @@ def near.if(z: Bool, +m: U32, +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code) -> Be
 def block(b: Fl.Block, +m: U32) -> Better(b, Sl.Block.recode(b, m), m):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      near.if(Sl.Code.wraps(c), m, f, w, n, c)
+      near.if(Sl.Code.wraps(c, False{}), m, f, w, n, c)
 
 def self(b: Fl.Block, +m: U32) -> Better(b, b, m):
   match b:
