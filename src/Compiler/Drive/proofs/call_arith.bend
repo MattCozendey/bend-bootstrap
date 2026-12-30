@@ -342,10 +342,10 @@ def arith.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n
   K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}):
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no(K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, g), h))
+      Df.info.no(K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, Df.info.lookup(~limits, ds, k, None{}, g)), h))
     case Df.Found.def{+v, +b, _, g}:
       +j = Df.info(~limits, ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, Df.info.lookup(~limits, ds, k, Some{Df.core(k, v)}, g)), h)) : {j == i : Fc.Info}}
       +hp = {prim.of(Pm.Prims.at(Bd.Defs.of(ds), k), ds, k, a, {==}, (%Equal.sym(Fc.Info, j, i, ij) : {Info.arith(_) == Some{a} : Maybe<&2, Fc.Arith>}; ha : {Info.arith(j) == Some{a} : Maybe<&2, Fc.Arith>})) : Prim.is(ds, k, a)}
       %ij : K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{_})) == True{} : Bool})
       (hp, live.of(ds, k, v, a, b, hp))

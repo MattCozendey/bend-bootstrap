@@ -85,10 +85,10 @@ def size.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +a: Fc.A
 def size.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) -> {Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}:
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no({Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, g), h))
+      Df.info.no({Size.ok(Fc.Info.args(Some{i}), Some{a}) == True{} : Bool}, i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, Df.info.lookup(~limits, ds, k, None{}, g)), h))
     case Df.Found.def{+v, +b, _, g}:
       +j = Df.info(~limits, ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, Df.info.lookup(~limits, ds, k, Some{Df.core(k, v)}, g)), h)) : {j == i : Fc.Info}}
       +hp = {Ar.prim.of(Pm.Prims.at(Bd.Defs.of(ds), k), ds, k, a, {==}, (%Equal.sym(Fc.Info, j, i, ij) : {Ar.Info.arith(_) == Some{a} : Maybe<&2, Fc.Arith>}; ha : {Ar.Info.arith(j) == Some{a} : Maybe<&2, Fc.Arith>})) : Ar.Prim.is(ds, k, a)}
       %ij : {Size.ok(Fc.Info.args(Some{_}), Some{a}) == True{} : Bool}
       size.of(ds, k, v, a, b, hp)
