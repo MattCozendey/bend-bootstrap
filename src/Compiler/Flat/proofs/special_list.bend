@@ -110,36 +110,56 @@ def val.is_con(v: Fl.Val) -> Bool:
     case _:
       False{}
 
+def list.of.Goal(ctx: Unit, u: Fl.Val, b: Bool) -> Type:
+  {val.is_con(u) == b : Bool} -> @+E0: D.Env -> @+x0: Cd.Val -> @+d0: R.Is(D.Val.den(E0, u), x0) -> @+t0: R.True(Ks.Val.are_terms(x0)) -> R.True(J.is_list(u))
+
+def list.of.cons(+ctx: Unit, +v: Fl.Val, +b: Fl.Val, ih: list.of.Goal(ctx, b, val.is_con(b))) ->
+  list.of.Goal(ctx, Fl.Val.con{v, b}, val.is_con(Fl.Val.con{v, b})):
+  _ => +E0 => +x0 => +d0 => +t0 =>
+    Sy.con.use(D.Val.den(E0, v), D.Val.den(E0, b), z => @+t1: R.True(Ks.Val.are_terms(z)) -> R.True(J.is_list(Fl.Val.con{v, b})), x0, d0, y => zs => i => j => t1 =>
+      K.and.i(Fl.Val.is_term(v), J.is_list(b), Equal.trans(Bool, Fl.Val.is_term(v), Ks.Val.is_term(y), True{}, V.val.term(E0, v, y, i), K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t1)), ih({==}, E0, zs, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t1))))(t0)
+
+def list.of.base(+ctx: Unit, +u: Fl.Val) -> list.of.Goal(ctx, u, False{}):
+  hb => +E0 => +x0 => +d0 => +t0 =>
+    Fv.val.nonterm.elim(u, w => {val.is_con(w) == False{} : Bool} -> R.Is(D.Val.den(E0, w), x0) -> R.True(J.is_list(w)), val.nonterm(u, E0, x0, d0, t0),
+      +k => _ => d1 => Sy.no.use(R.True(J.is_list(Fl.Val.odd{k})), x0, d1),
+      _ => _ => {==},
+      +v => +b => h1 => _ => K.ft(R.True(J.is_list(Fl.Val.con{v, b})), h1))(hb, d0)
+
 def list.of(a: Fl.Val, +E: D.Env, +xs: Cd.Val, +da: R.Is(D.Val.den(E, a), xs), +ta: R.True(Ks.Val.are_terms(xs))) -> R.True(J.is_list(a)):
   Fv.val.con.rec(~Unit, ~Bool, ~(_ => u => val.is_con(u)), ~(_ => _ => False{}),
-    ~(_ => u => b => {val.is_con(u) == b : Bool} -> @+E0: D.Env -> @+x0: Cd.Val -> @+d0: R.Is(D.Val.den(E0, u), x0) -> @+t0: R.True(Ks.Val.are_terms(x0)) -> R.True(J.is_list(u))),
-    ~(_ => +u => hb => +E0 => +x0 => +d0 => +t0 =>
-      Fv.val.nonterm.elim(u, w => {val.is_con(w) == False{} : Bool} -> R.Is(D.Val.den(E0, w), x0) -> R.True(J.is_list(w)), val.nonterm(u, E0, x0, d0, t0),
-        +k => _ => d1 => Sy.no.use(R.True(J.is_list(Fl.Val.odd{k})), x0, d1),
-        _ => _ => {==},
-        +v => +b => h1 => _ => K.ft(R.True(J.is_list(Fl.Val.con{v, b})), h1))(hb, d0)),
-    ~(_ => +v => +b => ih => _ => +E0 => +x0 => +d0 => +t0 =>
-      Sy.con.use(D.Val.den(E0, v), D.Val.den(E0, b), z => @+t1: R.True(Ks.Val.are_terms(z)) -> R.True(J.is_list(Fl.Val.con{v, b})), x0, d0, y => zs => i => j => t1 =>
-        K.and.i(Fl.Val.is_term(v), J.is_list(b), Equal.trans(Bool, Fl.Val.is_term(v), Ks.Val.is_term(y), True{}, V.val.term(E0, v, y, i), K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t1)), ih({==}, E0, zs, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t1))))(t0)),
-    ~(_ => {==}), Unit{}, a)({==}, E, xs, da, ta)
+    ~list.of.Goal,
+    ~list.of.base,
+    ~list.of.cons,
+    ~(+_ => {==}), Unit{}, a)({==}, E, xs, da, ta)
+
+def den.append.Goal(ctx: Unit, u: Fl.Val, b: Bool) -> Type:
+  {val.is_con(u) == b : Bool} -> @+t0: Fl.Val -> @+E0: D.Env -> @+x0: Cd.Val -> @+ts0: Cd.Val -> @+d0: R.Is(D.Val.den(E0, u), x0) -> @+ta0: R.True(Ks.Val.are_terms(x0)) -> @+dt0: R.Is(D.Val.den(E0, t0), ts0) -> R.Is(D.Val.den(E0, Fl.Val.append(u, t0)), Cd.Val.append(x0, ts0))
+
+def den.append.cons(+ctx: Unit, +v: Fl.Val, +b: Fl.Val, ih: den.append.Goal(ctx, b, val.is_con(b))) ->
+  den.append.Goal(ctx, Fl.Val.con{v, b}, val.is_con(Fl.Val.con{v, b})):
+  _ => +t0 => +E0 => +x0 => +ts0 => +d0 => +ta0 => +dt0 =>
+    Sy.con.use(D.Val.den(E0, v), D.Val.den(E0, b), z => @+ta1: R.True(Ks.Val.are_terms(z)) -> R.Is(D.Val.den(E0, Fl.Val.append(Fl.Val.con{v, b}, t0)), Cd.Val.append(z, ts0)), x0, d0, y => zs => i => j => ta1 =>
+      Sy.con.mk(D.Val.den(E0, v), D.Val.den(E0, Fl.Val.append(b, t0)), y, Cd.Val.append(zs, ts0), i, ih({==}, t0, E0, zs, ts0, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), ta1), dt0)))(ta0)
+
+def den.append.base(+ctx: Unit, +u: Fl.Val) -> den.append.Goal(ctx, u, False{}):
+  hb => +t0 => +E0 => +x0 => +ts0 => +d0 => +ta0 => +dt0 =>
+    Fv.val.nonterm.elim(u, w => {val.is_con(w) == False{} : Bool} -> R.Is(D.Val.den(E0, w), x0) -> R.Is(D.Val.den(E0, Fl.Val.append(w, t0)), Cd.Val.append(x0, ts0)), val.nonterm(u, E0, x0, d0, ta0),
+      +k => _ => d1 => Sy.no.use(R.Is(D.Val.den(E0, Fl.Val.append(Fl.Val.odd{k}, t0)), Cd.Val.append(x0, ts0)), x0, d1),
+      _ => d1 => (%Ki.some.inj(Cd.Val, Cd.Val.nil{}, x0, d1) : R.Is(D.Val.den(E0, t0), Cd.Val.append(_, ts0)); dt0),
+      +v => +b => h1 => _ => K.ft(R.Is(D.Val.den(E0, Fl.Val.append(Fl.Val.con{v, b}, t0)), Cd.Val.append(x0, ts0)), h1))(hb, d0)
 
 def den.append(a: Fl.Val, +t: Fl.Val, +E: D.Env, +xs: Cd.Val, +ts: Cd.Val, +da: R.Is(D.Val.den(E, a), xs), +ta: R.True(Ks.Val.are_terms(xs)), +dt: R.Is(D.Val.den(E, t), ts)) -> R.Is(D.Val.den(E, Fl.Val.append(a, t)), Cd.Val.append(xs, ts)):
   Fv.val.con.rec(~Unit, ~Bool, ~(_ => u => val.is_con(u)), ~(_ => _ => False{}),
-    ~(_ => u => b => {val.is_con(u) == b : Bool} -> @+t0: Fl.Val -> @+E0: D.Env -> @+x0: Cd.Val -> @+ts0: Cd.Val -> @+d0: R.Is(D.Val.den(E0, u), x0) -> @+ta0: R.True(Ks.Val.are_terms(x0)) -> @+dt0: R.Is(D.Val.den(E0, t0), ts0) -> R.Is(D.Val.den(E0, Fl.Val.append(u, t0)), Cd.Val.append(x0, ts0))),
-    ~(_ => +u => hb => +t0 => +E0 => +x0 => +ts0 => +d0 => +ta0 => +dt0 =>
-      Fv.val.nonterm.elim(u, w => {val.is_con(w) == False{} : Bool} -> R.Is(D.Val.den(E0, w), x0) -> R.Is(D.Val.den(E0, Fl.Val.append(w, t0)), Cd.Val.append(x0, ts0)), val.nonterm(u, E0, x0, d0, ta0),
-        +k => _ => d1 => Sy.no.use(R.Is(D.Val.den(E0, Fl.Val.append(Fl.Val.odd{k}, t0)), Cd.Val.append(x0, ts0)), x0, d1),
-        _ => d1 => (%Ki.some.inj(Cd.Val, Cd.Val.nil{}, x0, d1) : R.Is(D.Val.den(E0, t0), Cd.Val.append(_, ts0)); dt0),
-        +v => +b => h1 => _ => K.ft(R.Is(D.Val.den(E0, Fl.Val.append(Fl.Val.con{v, b}, t0)), Cd.Val.append(x0, ts0)), h1))(hb, d0)),
-    ~(_ => +v => +b => ih => _ => +t0 => +E0 => +x0 => +ts0 => +d0 => +ta0 => +dt0 =>
-      Sy.con.use(D.Val.den(E0, v), D.Val.den(E0, b), z => @+ta1: R.True(Ks.Val.are_terms(z)) -> R.Is(D.Val.den(E0, Fl.Val.append(Fl.Val.con{v, b}, t0)), Cd.Val.append(z, ts0)), x0, d0, y => zs => i => j => ta1 =>
-        Sy.con.mk(D.Val.den(E0, v), D.Val.den(E0, Fl.Val.append(b, t0)), y, Cd.Val.append(zs, ts0), i, ih({==}, t0, E0, zs, ts0, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), ta1), dt0)))(ta0)),
-    ~(_ => {==}), Unit{}, a)({==}, t, E, xs, ts, da, ta, dt)
+    ~den.append.Goal,
+    ~den.append.base,
+    ~den.append.cons,
+    ~(+_ => {==}), Unit{}, a)({==}, t, E, xs, ts, da, ta, dt)
 
 def append.nil(a: Fl.Val, +h: R.True(J.is_list(a))) -> {Fl.Val.append(a, Fl.Val.nil{}) == a : Fl.Val}:
   Fv.val.list.rec(~Unit, ~(_ => u => J.is_list(u)), ~(_ => u => {Fl.Val.append(u, Fl.Val.nil{}) == u : Fl.Val}),
-    ~(_ => {==}), ~(_ => _ => {==}),
-    ~(_ => +v => +b => +h0 => ih => Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{v, z}, Fl.Val.append(b, Fl.Val.nil{}), b, ih(Unit{}, K.and.r(Fl.Val.is_term(v), J.is_list(b), h0)))),
+    ~(+_ => {==}), ~(+_ => +_ => {==}),
+    ~(+_ => +v => +b => +h0 => ih => Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{v, z}, Fl.Val.append(b, Fl.Val.nil{}), b, ih(Unit{}, K.and.r(Fl.Val.is_term(v), J.is_list(b), h0)))),
     a, Unit{}, h)
 
 def rev.two(+a: Fl.Val, h: R.True(J.is_list(a))) -> {J.rev(J.rev(a, Fl.Val.nil{}), Fl.Val.nil{}) == a : Fl.Val}:
