@@ -5,9 +5,7 @@
 # walk on the defs (Used.walk).
 
 import Base
-import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
-import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../impl.bend as F
@@ -16,61 +14,11 @@ import ./used_names.bend as Un
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
 
-def on.assoc(a: Names(), -b: Names(), -c: Names()) -> {F.Names.join(F.Names.join(a, b), c) == F.Names.join(a, F.Names.join(b, c)) : Names()}:
-  match a:
-    case Nil{}:
-      {==}
-    case Con{+k, +r}:
-      Equal.cong(Names(), Names(), l => Con{k, l}, F.Names.join(F.Names.join(r, b), c), F.Names.join(r, F.Names.join(b, c)), on.assoc(r, b, c))
-
-# The names of a term stand before those that come later
-# ------------------------------------------------------
-
-def on.two(+t: Bk.Term, +m: F.Part, +x: Names(), +y: Names(), +ks: Names(), h: {F.Term.names(t, m, x) == F.Names.join(F.Term.names(t, m, Nil{}), x) : Names()}, e: {x == F.Names.join(y, ks) : Names()},
-  g: {F.Term.names(t, m, y) == F.Names.join(F.Term.names(t, m, Nil{}), y) : Names()}) -> {F.Term.names(t, m, x) == F.Names.join(F.Term.names(t, m, y), ks) : Names()}:
-  +n = F.Term.names(t, m, Nil{})
-  Equal.trans(Names(), F.Term.names(t, m, x), F.Names.join(n, x), F.Names.join(F.Term.names(t, m, y), ks), h,
-    Equal.trans(Names(), F.Names.join(n, x), F.Names.join(n, F.Names.join(y, ks)), F.Names.join(F.Term.names(t, m, y), ks), Equal.cong(Names(), Names(), l => F.Names.join(n, l), x, F.Names.join(y, ks), e),
-      Equal.trans(Names(), F.Names.join(n, F.Names.join(y, ks)), F.Names.join(F.Names.join(n, y), ks), F.Names.join(F.Term.names(t, m, y), ks),
-        Equal.sym(Names(), F.Names.join(F.Names.join(n, y), ks), F.Names.join(n, F.Names.join(y, ks)), on.assoc(n, y, ks)),
-        Equal.cong(Names(), Names(), l => F.Names.join(l, ks), F.Names.join(n, y), F.Term.names(t, m, y), Equal.sym(Names(), F.Term.names(t, m, y), F.Names.join(n, y), g)))))
-
-def ref.on(m: F.Part, +k: List<&2, Word(8n)>, +a: Names(), +b: Names(), +ks: Names(), h: {a == F.Names.join(b, ks) : Names()}) -> {Un.ref_add(m, k, a) == F.Names.join(Un.ref_add(m, k, b), ks) : Names()}:
-  match m:
-    case F.Part.none{}:
-      h
-    case F.Part.rest{}:
-      h
-    case F.Part.runs{}:
-      Equal.cong(Names(), Names(), l => Con{k, l}, a, F.Names.join(b, ks), h)
-    case F.Part.all{}:
-      Equal.cong(Names(), Names(), l => Con{k, l}, a, F.Names.join(b, ks), h)
-
-def tnames2(+t: Bk.Term, +m: F.Part, +p: K.P2(Names(), Names())) -> K.P2(Names(), Names()):
-  Tuple{Un.tnames(t, m, K.p2.fst(Names(), Names(), p)), Un.tnames(t, m, K.p2.snd(Names(), Names(), p))}
-
-def tnames.on(t: Bk.Term, +m: F.Part, +ks: Names()) -> {Un.tnames(t, m, ks) == F.Names.join(Un.tnames(t, m, Nil{}), ks) : Names()}:
-  Vt.term.acc_ind(~Names(), ~F.Part, ~K.P2(Names(), Names()), ~F.Part.dead, ~Un.qpart,
-    ~(_ => _ => +p => Tuple{K.p2.fst(Names(), Names(), p), K.p2.snd(Names(), Names(), p)}),
-    ~(_ => _ => _ => +p => Tuple{K.p2.fst(Names(), Names(), p), K.p2.snd(Names(), Names(), p)}),
-    ~(_ => e => k => +p => Tuple{Un.ref_add(e, k, K.p2.fst(Names(), Names(), p)), Un.ref_add(e, k, K.p2.snd(Names(), Names(), p))}),
-    ~(_ => e => u => p => tnames2(u, e, p)),
-    ~(ks0 => a => ra => {K.p2.fst(Names(), Names(), a) == F.Names.join(K.p2.snd(Names(), Names(), a), ks0) : Names()} -> {K.p2.fst(Names(), Names(), ra) == F.Names.join(K.p2.snd(Names(), Names(), ra), ks0) : Names()}),
-    ~(_ => _ => _ => {==}), ~(_ => _ => _ => h => h), ~(_ => _ => _ => _ => h => h),
-    ~(+ks0 => +e => +k => +p => h => ref.on(e, k, K.p2.fst(Names(), Names(), p), K.p2.snd(Names(), Names(), p), ks0, h)),
-    ~(_ => _ => _ => _ => f => g => h => g(f(h))),
-    t, ks, m, Tuple{ks, Nil{}})({==})
-
-def names.on(+t: Bk.Term, +m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == F.Names.join(F.Term.names(t, m, Nil{}), ks) : Names()}:
-  Equal.trans(Names(), F.Term.names(t, m, ks), Un.tnames(t, m, ks), F.Names.join(F.Term.names(t, m, Nil{}), ks), Un.names.eq.go(t, m, ks),
-    Equal.trans(Names(), Un.tnames(t, m, ks), F.Names.join(Un.tnames(t, m, Nil{}), ks), F.Names.join(F.Term.names(t, m, Nil{}), ks), tnames.on(t, m, ks),
-      Equal.cong(Names(), Names(), l => F.Names.join(l, ks), Un.tnames(t, m, Nil{}), F.Term.names(t, m, Nil{}), Equal.sym(Names(), F.Term.names(t, m, Nil{}), Un.tnames(t, m, Nil{}), Un.names.eq.go(t, m, Nil{})))))
-
 def rest.on(d: Bk.Def, +ks: Names()) -> {F.Def.rest(d, ks) == F.Names.join(F.Def.rest(d, Nil{}), ks) : Names()}:
   match d:
     case Bk.Def{_, +T, +v, _}:
-      on.two(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, ks), F.Term.names(v, F.Part.rest{}, Nil{}), ks, names.on(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, ks)), names.on(v, F.Part.rest{}, ks),
-        names.on(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, Nil{})))
+      Un.names.prepend(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, ks), F.Term.names(v, F.Part.rest{}, Nil{}), ks,
+        Un.names.on(v, F.Part.rest{}, ks), Un.names.join(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, Nil{}), ks))
 
 # The link of a name
 # ------------------
