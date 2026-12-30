@@ -644,10 +644,10 @@ def le.add(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h1: L.Le(a, b), h2: L.Le(c, d)) -
 def EntryCode(two: U32, linked: List<&2, U32>) -> List<&2, U32>:
   Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{two, linked}}}}}
 
-def start.entry.of(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+def start.entry.of(+two: U32, +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +m_r: Mm.Buffers, +s3: Bl.Same3(Sv.Spirv.first(EntryCode(two, linked)), m_r),
-  +lr: Lo.Lows(Ov.Given(Sv.Spirv.turn(turns)), Sv.Spirv.first(EntryCode(two, linked)), m_r),
-  +emr: {m_r == Md.Ready(Sv.Spirv.first(EntryCode(two, linked)), Sv.Spirv.turn(turns)) : Mm.Buffers},
+  +lr: Lo.Lows(Ov.Given(Sv.Spirv.turn(rounds)), Sv.Spirv.first(EntryCode(two, linked)), m_r),
+  +emr: {m_r == Md.Ready(Sv.Spirv.first(EntryCode(two, linked)), Sv.Spirv.turn(rounds)) : Mm.Buffers},
   hcr: De.Code(EntryCode(two, linked), m_r, 0)) ->
   Sigma<&2, &2, Mm.Buffers, mr =>
     K.P2(Bl.Same3(Sv.Spirv.first(EntryCode(two, linked)), mr),
@@ -658,12 +658,12 @@ def start.entry.of(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +gr
               K.P2({W.Size(mr, 1) == Some{0} : Maybe<&2, U32>},
                 K.P2({W.Size(mr, 2) == Some{0} : Maybe<&2, U32>},
                   K.P2(De.Code(linked, mr, 5),
-                    Aw.At(Md.Step(Md.Start(EntryCode(two, linked), turns, grows, ins), most),
+                    Aw.At(Md.Step(Md.Start(EntryCode(two, linked), rounds, grows, ins), most),
                       mr, 6, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, grows, ins, Nil{})))))))))>:
   (+h0, (+h1, (h2, (h3, (+h4, hrest))))) = hcr
   +code = EntryCode(two, linked)
   +m0 = Sv.Spirv.first(code)
-  +t = Sv.Spirv.turn(turns)
+  +t = Sv.Spirv.turn(rounds)
   +g0 : Lo.Big(m0) = (16384, ({==}, {==}))
   +hcalm : Aw.Calm(m_r, two) =
     (%Equal.sym(Mm.Buffers, m_r, Md.Ready(m0, t), emr) : Aw.Calm(_, two);
@@ -677,12 +677,12 @@ def start.entry.of(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +gr
   +r9 : Ov.Reads(m_r, 0, 9, 0) = (%Equal.sym(Mm.Buffers, m_r, Md.Ready(m0, t), emr) : Ov.Reads(_, 0, 9, 0); Ov.after(m0, t, 9, 0, g0, {==}, {==}, first.read0(code, 9, {==})))
   +r10 : Ov.Reads(m_r, 0, 10, 0) = (%Equal.sym(Mm.Buffers, m_r, Md.Ready(m0, t), emr) : Ov.Reads(_, 0, 10, 0); Ov.after(m0, t, 10, 0, g0, {==}, {==}, first.read0(code, 10, {==})))
   +hload = load.start(m_r, U32.from_nat(t), two, r2, h4, r6, r7, r8, r9, r10)
-  +hlive : Lv.Live(Md.Start(code, turns, grows, ins), T.Kept{1, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, m_r}, 1n+t, Ov.Later(turns, grows, ins, Nil{})) =
-    (%emr : Lv.Live(Md.On(Md.Load(_), 1n+t, Ov.Later(turns, grows, ins, Nil{})), T.Kept{1, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, m_r}, 1n+t, Ov.Later(turns, grows, ins, Nil{}));
+  +hlive : Lv.Live(Md.Start(code, rounds, grows, ins), T.Kept{1, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, m_r}, 1n+t, Ov.Later(rounds, grows, ins, Nil{})) =
+    (%emr : Lv.Live(Md.On(Md.Load(_), 1n+t, Ov.Later(rounds, grows, ins, Nil{})), T.Kept{1, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, m_r}, 1n+t, Ov.Later(rounds, grows, ins, Nil{}));
      %Equal.sym(Maybe<&2, Me.St>, Md.Load(m_r), Some{Me.St{FirstVars(U32.from_nat(t), two), m_r}}, hload) :
-      Lv.Live(Md.On(_, 1n+t, Ov.Later(turns, grows, ins, Nil{})), T.Kept{1, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, m_r}, 1n+t, Ov.Later(turns, grows, ins, Nil{}));
+      Lv.Live(Md.On(_, 1n+t, Ov.Later(rounds, grows, ins, Nil{})), T.Kept{1, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, m_r}, 1n+t, Ov.Later(rounds, grows, ins, Nil{}));
      (Lv.Other{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {==}))
-  +hup : Aw.Up(Md.Start(code, turns, grows, ins), m_r, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, 1n+t, Ov.Later(turns, grows, ins, Nil{})) =
+  +hup : Aw.Up(Md.Start(code, rounds, grows, ins), m_r, U32.from_nat(t), 0, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, 1n+t, Ov.Later(rounds, grows, ins, Nil{})) =
     (hlive, Na.bits.le(t))
   +hins : S.Ins(m_r, 0, 64, 61, 0, 6, 1341, 0, 1341, 0) =
     (1341, (0, (0, (O.Mode.const{}, (O.Mode.const{},
@@ -690,8 +690,8 @@ def start.entry.of(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +gr
   hturn = D.none(61, two, 0, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, 0, 6, 1341, 0, 1341, 0, m_r,
     False{}, 6, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, 6, 1341, 0, 64, m_r, hins,
     Ch.go(two, 0, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, 0, 6, 1341, 0, 1341, 0, m_r), ({==}, {==}))
-  +hat6 = Aw.going(Md.Start(code, turns, grows, ins), U32.from_nat(t), two, 0, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, m_r,
-    6, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, m_r, 1n+t, Sv.Spirv.rest(Nat, turns), grows, ins, Nil{}, most, hup, hturn)
+  +hat6 = Aw.going(Md.Start(code, rounds, grows, ins), U32.from_nat(t), two, 0, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, m_r,
+    6, 64, U32.add(64, O.Right(two, 1n)), 0, 4294967295, m_r, 1n+t, Sv.Spirv.rest(Sv.Spirv.Round, rounds), grows, ins, Nil{}, most, hup, hturn)
   (m_r, (s3, (Bf.same2.low(Ov.Given(t), m0, m_r, lr), (hcalm, (r5,
     (Lo.size(Ov.Given(t), m0, m_r, 0, lr),
      (Lo.size(Ov.Given(t), m0, m_r, 1, lr),
@@ -699,7 +699,7 @@ def start.entry.of(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +gr
        (hrest, hat6)))))))))
 
 # LAW: Md.Start on a linked program executes Ma.Op.go at pc = 0 in 1 step and reaches pc = 6
-def start.entry(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+def start.entry(+two: U32, +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +lim: U32, +hl: {u32.hi30(lim) == Word.zero(2n) : Word(2n)},
   +hlim: {Nat.is_le(List.length(&2, U32, EntryCode(two, linked)), U32.to_nat(lim)) == True{} : Bool}) ->
   Sigma<&2, &2, Mm.Buffers, m_r =>
@@ -711,16 +711,16 @@ def start.entry(+two: U32, +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows
               K.P2({W.Size(m_r, 1) == Some{0} : Maybe<&2, U32>},
                 K.P2({W.Size(m_r, 2) == Some{0} : Maybe<&2, U32>},
                   K.P2(De.Code(linked, m_r, 5),
-                    Aw.At(Md.Step(Md.Start(EntryCode(two, linked), turns, grows, ins), most),
+                    Aw.At(Md.Step(Md.Start(EntryCode(two, linked), rounds, grows, ins), most),
                       m_r, 6, 64, U32.add(64, O.Right(two, 1n)), 0, two, 4294967295, grows, ins, Nil{})))))))))>:
   +code = EntryCode(two, linked)
   +m0 = Sv.Spirv.first(code)
-  +t = Sv.Spirv.turn(turns)
+  +t = Sv.Spirv.turn(rounds)
   +m_r = Md.Ready(m0, t)
   +g0 : Lo.Big(m0) = (16384, ({==}, {==}))
   +lr = Ov.ready(m0, t, g0)
   +s3 = Bl.same3.low(Ov.Given(t), m0, m_r, lr)
-  start.entry.of(two, linked, turns, grows, ins, most, m_r, s3, lr, {==}, Bl.code.same3(code, m0, m_r, 0, s3, first.code(code, lim, hl, hlim)))
+  start.entry.of(two, linked, rounds, grows, ins, most, m_r, s3, lr, {==}, Bl.code.same3(code, m0, m_r, 0, s3, first.code(code, lim, hl, hlim)))
 
 # Boot step primitives: grow, test, Stop(5), Reg.put, Regs.fill, Jump
 # -------------------------------------------------------------------
@@ -854,7 +854,7 @@ def boot.grow.fin.go(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res: Mm.Buf
        ((m5, (ws1, (m_res, (ws_post, (tws, (tcs, (l1, (emres, l_post)))))))), hat_f))))))))))))
 
 def boot.grow.fin(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res: Mm.Buffers, +m6: Mm.Buffers,
-  +ws1: List<&2, Lo.Low>, +ts: List<&2, Nat>, +k: Nat,
+  +ws1: List<&2, Lo.Low>, +ts: List<&2, Sv.Spirv.Round>, +k: Nat,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +szb: U32, +q2: U32, +sz0: U32, +sz1: U32, +sz2: U32,
   +tws: Tr.Tree<Word(32n)>, +tcs: Tr.Tree<Mm.Cell>, +io: Sp.Streams, +most: U32,
@@ -895,7 +895,7 @@ def boot.grow.fin(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res: Mm.Buffer
     Hs.next.at4(Md.Steps(k, c, most), m6, ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io), U32.add(pc, 4), fp, alt, sp, two, acc, q2, ec2, g6, nz, one6, r4c6, r5_6, r4_6, hkept6))
 
 def boot.grow.b0(is0: Bool, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res: Mm.Buffers, +m6: Mm.Buffers,
-  +ws1: List<&2, Lo.Low>, +ts: List<&2, Nat>, +k: Nat,
+  +ws1: List<&2, Lo.Low>, +ts: List<&2, Sv.Spirv.Round>, +k: Nat,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +szb: U32, +q2: U32, +sz0: U32, +sz1: U32, +sz2: U32,
   +tws: Tr.Tree<Word(32n)>, +tcs: Tr.Tree<Mm.Cell>, +io: Sp.Streams, +most: U32,
@@ -1010,7 +1010,7 @@ def host.const.ins(+b: U32, +req: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +
     (%e1 : O.Arg(O.Mode.const{}, at, 0, pc, fp, m, _, 0); %e2 : O.Arg(O.Mode.const{}, at, 0, pc, fp, m, Re.Number(n, Cd.Word32.k{b}), _); hx),
     (%e3 : O.Arg(O.Mode.const{}, a2, 0, pc, fp, m, _, 0); %e2 : O.Arg(O.Mode.const{}, a2, 0, pc, fp, m, Re.Number(n, Cd.Word32.k{req}), _); hy))
 
-def boot.grow.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws1: List<&2, Lo.Low>, +ts: List<&2, Nat>, +k: Nat,
+def boot.grow.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws1: List<&2, Lo.Low>, +ts: List<&2, Sv.Spirv.Round>, +k: Nat,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +old: U32, +szb: U32, +sz0: U32, +sz1: U32, +sz2: U32, +io: Sp.Streams, +most: U32,
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
@@ -1453,7 +1453,7 @@ def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, 19n)) -> {U32.is_lt(U32.add(St.At(i),
 def boot.reg.const.can(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +ws: List<&2, Lo.Low>, +k1: Nat,
   +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +left: U32, +b: Nat,
   +ans: U32, +i: Nat, +lo: Cd.Word32, +hi: Cd.Word32, +rest: List<&2, Cd.Instr>,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hi_lo: Li.Le(6n, i), +hi_hi: Li.Le(i, 19n),
   +hk1: L.Le(k1, 1n), +lw: Lo.Lows(ws, m, m2), hcalm2: Aw.Calm(m2, two), r4c2: Ov.Reads(m2, 0, 4, ans), r5_2: Ov.Reads(m2, 0, 5, 0),
   hup: Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)),
@@ -1522,7 +1522,7 @@ def boot.reg.const.cps(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U
 def boot.reg.ans.can(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +ws: List<&2, Lo.Low>, +k1: Nat,
   +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +left: U32, +b: Nat,
   +ans: U32, +i: Nat, +rest: List<&2, Cd.Instr>,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hi_lo: Li.Le(6n, i), +hi_hi: Li.Le(i, 19n),
   +hk1: L.Le(k1, 1n), +lw: Lo.Lows(ws, m, m2), hcalm2: Aw.Calm(m2, two), r4c2: Ov.Reads(m2, 0, 4, ans), +r5_2: Ov.Reads(m2, 0, 5, 0),
   hup: Aw.Up(Md.Steps(k1, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)),
@@ -2994,7 +2994,7 @@ def boot.out.block.of(o: Cd.Out, +n: Re.Nums, +m: Mm.Buffers,
        K.p2.snd(F.At(m, 3, 5, 0), Bl.Block(xs, n, m, 6, U32.add(6, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))), r))
 
 def start.boot.ok.cont(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+  +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +m_r: Mm.Buffers, +s3_e: Bl.Same3(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
   +s2_e: Bf.SameBuf2(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
   +hpl: Re.Place.at(n, Lk.Fn.turn(), at_turn),
@@ -3010,22 +3010,22 @@ def start.boot.ok.cont(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn:
   +hsz1_r: {W.Size(m_r, 1) == Some{0} : Maybe<&2, U32>},
   +hsz2_r: {W.Size(m_r, 2) == Some{0} : Maybe<&2, U32>},
   hcalm_r: Aw.Calm(m_r, U32.mul(2, U32.from_nat(top))), r5_r: Ov.Reads(m_r, 0, 5, 0),
-  hat6: Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins), most),
+  hat6: Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins), most),
     m_r, 6, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, U32.mul(2, U32.from_nat(top)), 4294967295, grows, ins, Nil{}),
   hbl_pair: Sigma<&2, &2, U32, kc_b => Bl.Block(Out.xs(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top)))), n, m_r, 6, kc_b)>) ->
   BootGranted.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
-    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins),
+    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
   (+kc_b, hbl_b) = hbl_pair
   +two = U32.mul(2, U32.from_nat(top))
-  +c0 = Md.Start(EntryCode(two, linked), turns, grows, ins)
+  +c0 = Md.Start(EntryCode(two, linked), rounds, grows, ins)
   boot.granted.weaken(42n, 48n, regs, n, top, two, at_turn, max, oks, c0, Sv.Spirv.first(EntryCode(two, linked)), ins, Nil{}, most, {==},
     boot.granted.chain(1n, 41n, regs, n, top, two, at_turn, max, oks, c0, 1n, Sv.Spirv.first(EntryCode(two, linked)), m_r, ins, Nil{}, most, {==}, s3_e, s2_e,
       boot.ok(regs, Md.Step(c0, most), n, m_r, 6, kc_b, top, two, at_turn, max, oks, grows, ins, Nil{}, most,
         hpl, hlen, hok, htop, hgrants, hmost_fp, hmost_33, hmost_1, hmost_lt, hsz0_r, hsz1_r, hsz2_r, hcalm_r, r5_r, hbl_b, hat6)))
 
 def start.boot.ok.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+  +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +hpl: Re.Place.at(n, Lk.Fn.turn(), at_turn),
   +hlen: {Nv.Wds.length(regs) == 8n : Nat},
   hok: AllOk(regs, n),
@@ -3045,18 +3045,18 @@ def start.boot.ok.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U
               K.P2({W.Size(m_r, 1) == Some{0} : Maybe<&2, U32>},
                 K.P2({W.Size(m_r, 2) == Some{0} : Maybe<&2, U32>},
                   K.P2(De.Code(linked, m_r, 5),
-                    Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins), most),
+                    Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins), most),
                       m_r, 6, 64, U32.add(64, O.Right(U32.mul(2, U32.from_nat(top)), 1n)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, grows, ins, Nil{})))))))))>) ->
   BootGranted.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
-    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins),
+    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
   (+m_r, (+s3_e, (+s2_e, (hcalm_r, (r5_r, (hsz0_r, (hsz1_r, (hsz2_r, (hlinked, hat6_0))))))))) = he
   +two = U32.mul(2, U32.from_nat(top))
-  +c0 = Md.Start(EntryCode(two, linked), turns, grows, ins)
+  +c0 = Md.Start(EntryCode(two, linked), rounds, grows, ins)
   +fp_u = Lk.Frames.pages(U32.from_nat(top))
   +hat6 : Aw.At(Md.Step(c0, most), m_r, 6, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, two, 4294967295, grows, ins, Nil{}) =
     (%alt.start.eq(top, htop) : Aw.At(Md.Step(c0, most), m_r, 6, 64, _, 0, two, 4294967295, grows, ins, Nil{}); hat6_0)
-  start.boot.ok.cont(regs, top, n, at_turn, max, oks, linked, turns, grows, ins, most, m_r, s3_e, s2_e, hpl, hlen, hok, htop, hgrants, hmost_fp, hmost_33, hmost_1, hmost_lt,
+  start.boot.ok.cont(regs, top, n, at_turn, max, oks, linked, rounds, grows, ins, most, m_r, s3_e, s2_e, hpl, hlen, hok, htop, hgrants, hmost_fp, hmost_33, hmost_1, hmost_lt,
     hsz0_r, hsz1_r, hsz2_r, hcalm_r, r5_r, hat6,
     boot.out.block.of(Lk.Boot.out.of(regs, fp_u), n, m_r,
       (%Equal.sym(Cd.Out, Lk.Boot.out.of(regs, fp_u), Bool.pick(Cd.Out, U32.is_lt(1, fp_u), Lk.Pages.ask(0, U32.sub(fp_u, 1), fp_u, Boot.o2.of(regs)), Boot.o2.of(regs)), boot.out.of.eq(regs, fp_u)) :
@@ -3067,7 +3067,7 @@ def start.boot.ok.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U
 # when grants(grows) == True and frames_pages, Rt.Start.pages(), 1 <= most < 65536,
 # the machine enters Boot.out.of(regs, ...) at pc = 6, never OOMs, and reaches Fn.turn() within 48 steps.
 def start.boot.ok(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+  +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +hpl: Re.Place.at(n, Lk.Fn.turn(), at_turn),
   +hlen: {Nv.Wds.length(regs) == 8n : Nat},
   hok: AllOk(regs, n),
@@ -3081,13 +3081,13 @@ def start.boot.ok(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32,
   +hlim: {Nat.is_le(List.length(&2, U32, EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.to_nat(lim)) == True{} : Bool},
   hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(La.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n)), n, Nil{}), m, 5)) ->
   BootGranted.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
-    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins),
+    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
-  start.boot.ok.in(regs, top, n, at_turn, max, oks, linked, turns, grows, ins, most, hpl, hlen, hok, htop, hgrants, hmost_fp, hmost_33, hmost_1, hmost_lt, hboot_code,
-    start.entry(U32.mul(2, U32.from_nat(top)), linked, turns, grows, ins, most, lim, hl, hlim))
+  start.boot.ok.in(regs, top, n, at_turn, max, oks, linked, rounds, grows, ins, most, hpl, hlen, hok, htop, hgrants, hmost_fp, hmost_33, hmost_1, hmost_lt, hboot_code,
+    start.entry(U32.mul(2, U32.from_nat(top)), linked, rounds, grows, ins, most, lim, hl, hlim))
 
 def start.boot.run.cont(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+  +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +m_r: Mm.Buffers, +s3_e: Bl.Same3(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
   +s2_e: Bf.SameBuf2(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
   +hpl: Re.Place.at(n, Lk.Fn.turn(), at_turn),
@@ -3099,22 +3099,22 @@ def start.boot.run.cont(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn
   +hsz1_r: {W.Size(m_r, 1) == Some{0} : Maybe<&2, U32>},
   +hsz2_r: {W.Size(m_r, 2) == Some{0} : Maybe<&2, U32>},
   hcalm_r: Aw.Calm(m_r, U32.mul(2, U32.from_nat(top))), r5_r: Ov.Reads(m_r, 0, 5, 0),
-  hat6: Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins), most),
+  hat6: Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins), most),
     m_r, 6, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, U32.mul(2, U32.from_nat(top)), 4294967295, grows, ins, Nil{}),
   hbl_pair: Sigma<&2, &2, U32, kc_b => Bl.Block(Out.xs(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top)))), n, m_r, 6, kc_b)>) ->
   BootEither.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
-    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins),
+    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
   (+kc_b, hbl_b) = hbl_pair
   +two = U32.mul(2, U32.from_nat(top))
-  +c0 = Md.Start(EntryCode(two, linked), turns, grows, ins)
+  +c0 = Md.Start(EntryCode(two, linked), rounds, grows, ins)
   boot.either.weaken(23n, 48n, 42n, 48n, regs, n, top, two, at_turn, max, oks, c0, Sv.Spirv.first(EntryCode(two, linked)), ins, Nil{}, most, {==}, {==},
     boot.either.chain(1n, 22n, 41n, regs, n, top, two, at_turn, max, oks, c0, 1n, Sv.Spirv.first(EntryCode(two, linked)), m_r, ins, Nil{}, most, {==}, s3_e, s2_e,
       boot.run(regs, Md.Step(c0, most), n, m_r, 6, kc_b, top, two, at_turn, max, oks, grows, ins, Nil{}, most,
         hpl, hlen, hok, htop, hmost_lt, hsz0_r, hsz1_r, hsz2_r, hcalm_r, r5_r, hbl_b, hat6)))
 
 def start.boot.run.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+  +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +hpl: Re.Place.at(n, Lk.Fn.turn(), at_turn),
   +hlen: {Nv.Wds.length(regs) == 8n : Nat},
   hok: AllOk(regs, n),
@@ -3130,18 +3130,18 @@ def start.boot.run.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: 
               K.P2({W.Size(m_r, 1) == Some{0} : Maybe<&2, U32>},
                 K.P2({W.Size(m_r, 2) == Some{0} : Maybe<&2, U32>},
                   K.P2(De.Code(linked, m_r, 5),
-                    Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins), most),
+                    Aw.At(Md.Step(Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins), most),
                       m_r, 6, 64, U32.add(64, O.Right(U32.mul(2, U32.from_nat(top)), 1n)), 0, U32.mul(2, U32.from_nat(top)), 4294967295, grows, ins, Nil{})))))))))>) ->
   BootEither.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
-    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins),
+    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
   (+m_r, (+s3_e, (+s2_e, (hcalm_r, (r5_r, (hsz0_r, (hsz1_r, (hsz2_r, (hlinked, hat6_0))))))))) = he
   +two = U32.mul(2, U32.from_nat(top))
-  +c0 = Md.Start(EntryCode(two, linked), turns, grows, ins)
+  +c0 = Md.Start(EntryCode(two, linked), rounds, grows, ins)
   +fp_u = Lk.Frames.pages(U32.from_nat(top))
   +hat6 : Aw.At(Md.Step(c0, most), m_r, 6, 64, U32.from_nat(Fr.Alt(0n, top, False{})), 0, two, 4294967295, grows, ins, Nil{}) =
     (%alt.start.eq(top, htop) : Aw.At(Md.Step(c0, most), m_r, 6, 64, _, 0, two, 4294967295, grows, ins, Nil{}); hat6_0)
-  start.boot.run.cont(regs, top, n, at_turn, max, oks, linked, turns, grows, ins, most, m_r, s3_e, s2_e, hpl, hlen, hok, htop, hmost_lt,
+  start.boot.run.cont(regs, top, n, at_turn, max, oks, linked, rounds, grows, ins, most, m_r, s3_e, s2_e, hpl, hlen, hok, htop, hmost_lt,
     hsz0_r, hsz1_r, hsz2_r, hcalm_r, r5_r, hat6,
     boot.out.block.of(Lk.Boot.out.of(regs, fp_u), n, m_r,
       (%Equal.sym(Cd.Out, Lk.Boot.out.of(regs, fp_u), Bool.pick(Cd.Out, U32.is_lt(1, fp_u), Lk.Pages.ask(0, U32.sub(fp_u, 1), fp_u, Boot.o2.of(regs)), Boot.o2.of(regs)), boot.out.of.eq(regs, fp_u)) :
@@ -3151,7 +3151,7 @@ def start.boot.run.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: 
 # LAW: From Md.Start on EntryCode(2*top, linked) where boot body for regs sits at pc = 5,
 # for any driver with most < 65536, within 48 steps the machine either OOMs or reaches Fn.turn() with Sp.Inv.
 def start.boot.run(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  +linked: List<&2, U32>, +turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
+  +linked: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>, +ins: Md.Bytes(), +most: U32,
   +hpl: Re.Place.at(n, Lk.Fn.turn(), at_turn),
   +hlen: {Nv.Wds.length(regs) == 8n : Nat},
   hok: AllOk(regs, n),
@@ -3161,7 +3161,7 @@ def start.boot.run(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32
   +hlim: {Nat.is_le(List.length(&2, U32, EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.to_nat(lim)) == True{} : Bool},
   hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(La.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n)), n, Nil{}), m, 5)) ->
   BootEither.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
-    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, ins),
+    Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
-  start.boot.run.in(regs, top, n, at_turn, max, oks, linked, turns, grows, ins, most, hpl, hlen, hok, htop, hmost_lt, hboot_code,
-    start.entry(U32.mul(2, U32.from_nat(top)), linked, turns, grows, ins, most, lim, hl, hlim))
+  start.boot.run.in(regs, top, n, at_turn, max, oks, linked, rounds, grows, ins, most, hpl, hlen, hok, htop, hmost_lt, hboot_code,
+    start.entry(U32.mul(2, U32.from_nat(top)), linked, rounds, grows, ins, most, lim, hl, hlim))

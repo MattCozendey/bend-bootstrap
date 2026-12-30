@@ -56,4 +56,23 @@ const failures = DRIVERS.flatMap((driver) =>
 );
 failures.forEach((failure) => console.log(failure));
 console.log(`${DRIVERS.length * TEXTS.length} runs of echo.spvasm; ${failures.length} failures`);
-process.exit(failures.length === 0 ? 0 : 1);
+const widthsFile = join(work, "widths.spv");
+run({ cmd: [join(programs, "spirv-as"), "--target-env", "spv1.5", join(import.meta.dir, "widths.spvasm"), "-o", widthsFile] });
+run({ cmd: [join(programs, "spirv-val"), "--target-env", "vulkan1.2", widthsFile] });
+const widthsModule = readFileSync(widthsFile);
+const widths = Buffer.concat([getWord(1), getWord(widthsModule.length / 4), widthsModule]);
+const schedules = [
+  { groups: 1, rounds: 3, words: [1, 2, 0, 0, 5, 0, 7, 8, 9, 0] },
+  { groups: 0, rounds: 4, words: [1, 0, 0, 0, 5, 6, 7, 0, 9, 10] },
+];
+const widthFailures = schedules.flatMap(({ groups, rounds, words }) =>
+  [0, 7].flatMap((seed) => {
+    const input = Buffer.concat([Buffer.from([groups, seed, rounds]), getWord(widths.length / 4), widths]);
+    const output = tryRunner(runner, input);
+    const expected = Buffer.concat([Buffer.from([HALT]), ...words.map(getWord)]);
+    return output && expected.equals(Buffer.from(output)) ? [] : [`FAILED widths ${rounds}, seed ${seed}, got ${output}`];
+  }),
+);
+widthFailures.forEach((failure) => console.log(failure));
+console.log(`${schedules.length * 2} runs of widths.spvasm, ${widthFailures.length} failures`);
+process.exit(failures.length === 0 && widthFailures.length === 0 ? 0 : 1);
