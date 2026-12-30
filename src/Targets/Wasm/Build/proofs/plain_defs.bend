@@ -37,6 +37,7 @@ import ./status_objs.bend as So
 import ./plain_walk.bend as Wa
 import ../../Flat/proofs/plain.bend as Pla
 import ../../Flat/proofs/whole_plain.bend as Who
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Measures
 # --------
@@ -59,16 +60,16 @@ def Long(d: Bk.Def, o: Ob.Obj) -> Nat:
 
 # the nodes of the def k with the body v, without its type
 def Least(+l: Nat, +v: Bk.Term) -> Nat:
-  Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(3n, Pg.Form.size.term(v))), 3n))
+  Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nu.n72(), l), Nat.add(3n, Pg.Form.size.term(v))), 3n))
 
 def Len(+k: Wa.Key()) -> Nat:
   List.length(&2, Word(8n), k)
 
-def load(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Wa.Three(~Load, all, Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v))) == True{} : Bool}:
+def load(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Wa.Three(~Load, all, Cf.core(k, v)), Nat.mul(Nu.n64(), Least(Len(k), v))) == True{} : Bool}:
   +fd = Bw.Book.found(all)
   +cd = Wp.Def.with(fd, Nv.Def.code(Nv.Sigs.of(all), Cf.core(k, v)))
   +args = Pl.Def.args(Cf.core(k, v))
-  Wd.funs.load(Wp.Blocks(fd, Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v)),
+  Wd.funs.load(Wp.Blocks(fd, Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Nat.mul(Nu.n64(), Least(Len(k), v)),
     Pe.side(~Tune.limits(), Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, all, k, v), args, cd), Pe.side(~Tune.limits(), Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, all, k, v), args, cd), Pe.side(~Tune.limits(), Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, all, k, v), args, cd),
     Who.total.le(fd, Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, Bk.Term.Efq{}, v))
 
@@ -131,7 +132,7 @@ def both(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> Both(all, k, v):
   few.to(Weigh(all, Nt.Side.call{}, k, v), Weigh(all, Nt.Side.value{}, k, v), Weigh(all, Nt.Side.tree{}, k, v), Least(Len(k), v),
     Fe.funs.few(Wp.Blocks(fd, Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Wp.Blocks(fd, Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Least(Len(k), v),
       Pe.side(~Tune.limits(), Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, all, k, v), args, cd), Pe.side(~Tune.limits(), Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, all, k, v), args, cd), Pe.side(~Tune.limits(), Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, all, k, v), args, cd),
-      Who.few.any(fd, Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, v, Least(Len(k), v), Li.lin([Pg.Form.size.term(v), Len(k)], Nil{}, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.k{3n}}}, {==}, {==}))))
+      Who.few.any(fd, Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, v, Least(Len(k), v), Li.lin([Pg.Form.size.term(v), Len(k)], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n21()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.k{3n}}}, {==}, {==}))))
 
 def funs(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Nat.mul(2n, Wa.Three(~Funs, all, Cf.core(k, v))), Least(Len(k), v)) == True{} : Bool}:
   Li.lin([Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v)), Least(Len(k), v), Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v))), Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v))), Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v)))], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Hy{2n, Li.Ex.v{5n}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.v{6n}, Li.Ex.v{2n}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Ex.v{3n}, {==}, (K.p2.fst({Nat.is_le(Nat.mul(2n, Nat.add(Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool}, {Nat.is_le(Nat.mul(4n, Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.labs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool}, both(all, k, v)), (le.eq(Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v))), Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), count.is(Sl.Home.funs(~Tune.limits(), Wa.Blocks(all, Nt.Side.call{}, Cf.core(k, v))))), (le.eq(Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v))), Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), count.is(Sl.Home.funs(~Tune.limits(), Wa.Blocks(all, Nt.Side.value{}, Cf.core(k, v))))), (le.eq(Funs(Cf.core(k, v), Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v))), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v)), count.is(Sl.Home.funs(~Tune.limits(), Wa.Blocks(all, Nt.Side.tree{}, Cf.core(k, v))))), {==})))))
@@ -140,35 +141,35 @@ def labs(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Nat.mu
   Li.lin([Fo.Weight.labs(Weigh(all, Nt.Side.call{}, k, v)), Fo.Weight.labs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.labs(Weigh(all, Nt.Side.tree{}, k, v)), Least(Len(k), v), Labs(Cf.core(k, v), Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v))), Labs(Cf.core(k, v), Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v))), Labs(Cf.core(k, v), Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v)))], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, Li.Hy{4n, Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Hy{4n, Li.Ex.v{5n}, Li.Ex.v{1n}}, Li.Hy{4n, Li.Ex.v{6n}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Ex.v{3n}, {==}, (K.p2.snd({Nat.is_le(Nat.mul(2n, Nat.add(Fo.Weight.funs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.funs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.funs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool}, {Nat.is_le(Nat.mul(4n, Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.call{}, k, v)), Nat.add(Fo.Weight.labs(Weigh(all, Nt.Side.value{}, k, v)), Fo.Weight.labs(Weigh(all, Nt.Side.tree{}, k, v))))), Least(Len(k), v)) == True{} : Bool}, both(all, k, v)), (le.eq(Labs(Cf.core(k, v), Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v))), Fo.Weight.labs(Weigh(all, Nt.Side.call{}, k, v)), labs.is(Wa.Obj(all, Nt.Side.call{}, Cf.core(k, v)))), (le.eq(Labs(Cf.core(k, v), Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v))), Fo.Weight.labs(Weigh(all, Nt.Side.value{}, k, v)), labs.is(Wa.Obj(all, Nt.Side.value{}, Cf.core(k, v)))), (le.eq(Labs(Cf.core(k, v), Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v))), Fo.Weight.labs(Weigh(all, Nt.Side.tree{}, k, v)), labs.is(Wa.Obj(all, Nt.Side.tree{}, Cf.core(k, v)))), {==})))))
 
 def long(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> {Nat.is_le(Wa.Three(~Long, all, Cf.core(k, v)), Nat.mul(2n, Least(Len(k), v))) == True{} : Bool}:
-  Li.lin([Len(k), Pg.Form.size.term(v)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{0n}}}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, {==})
+  Li.lin([Len(k), Pg.Form.size.term(v)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{0n}}}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n72(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, {==})
 
 # A book
 # ------
 
-def load.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> {Nat.is_le(Wa.Defs(~Load, all, ds), Nat.mul(64n, Pg.Form.size.defs(ds))) == True{} : Bool}:
+def load.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> {Nat.is_le(Wa.Defs(~Load, all, ds), Nat.mul(Nu.n64(), Pg.Form.size.defs(ds))) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, _}, +rest}:
-      Li.lin([Wa.Three(~Load, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Load, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.v{4n}}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}}, {==}, (load(all, k, v), (load.all(rest, all), (Te.size.three(T), {==}))))
+      Li.lin([Wa.Three(~Load, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Load, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{Nu.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{Nu.n64(), Li.Ex.v{4n}}}, Li.Hy{Nu.n64(), Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.mul{Nu.n64(), Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}}, {==}, (load(all, k, v), (load.all(rest, all), (Te.size.three(T), {==}))))
 
 def funs.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> {Nat.is_le(Nat.mul(2n, Wa.Defs(~Funs, all, ds)), Pg.Form.size.defs(ds)) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, _}, +rest}:
-      Li.lin([Wa.Three(~Funs, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Funs, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}, {==}, (funs(all, k, v), (funs.all(rest, all), (Te.size.three(T), {==}))))
+      Li.lin([Wa.Three(~Funs, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Funs, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}, {==}, (funs(all, k, v), (funs.all(rest, all), (Te.size.three(T), {==}))))
 
 def labs.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> {Nat.is_le(Nat.mul(4n, Wa.Defs(~Labs, all, ds)), Pg.Form.size.defs(ds)) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, _}, +rest}:
-      Li.lin([Wa.Three(~Labs, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Labs, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}, {==}, (labs(all, k, v), (labs.all(rest, all), (Te.size.three(T), {==}))))
+      Li.lin([Wa.Three(~Labs, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Labs, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}, {==}, (labs(all, k, v), (labs.all(rest, all), (Te.size.three(T), {==}))))
 
 def long.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> {Nat.is_le(Wa.Defs(~Long, all, ds), Nat.mul(2n, Pg.Form.size.defs(ds))) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, _}, +rest}:
-      Li.lin([Wa.Three(~Long, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Long, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, Li.Hy{2n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}}, {==}, (long(all, k, v), (long.all(rest, all), (Te.size.three(T), {==}))))
+      Li.lin([Wa.Three(~Long, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Long, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, Li.Hy{2n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}}, {==}, (long(all, k, v), (long.all(rest, all), (Te.size.three(T), {==}))))

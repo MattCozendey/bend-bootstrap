@@ -19,6 +19,7 @@ import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Contexts
 # ========
@@ -26,14 +27,14 @@ import ./ctx.bend as Ctx
 def inc_nat(+l: U32, h: Bo.True(U32.is_lt(l, 16777216))) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
   Nn.inc.to(l, 16777216, h)
 
-def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: Bo.True(N.fits(32n, n)), nz: Bo.False(U32.is_zero(l))) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
+def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: Bo.True(N.fits(Nu.n32(), n)), nz: Bo.False(U32.is_zero(l))) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
   match n:
     case 0n:
       K.ft({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, (%Equal.sym(U32, 0, l, e) : Bo.False(U32.is_zero(_)); nz))
     case 1n++p:
       %e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}
       %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
-      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
+      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, Nu.n32(), p, f))) : {1n+p == 1n+_ : Nat}
       {==}
 
 # one less

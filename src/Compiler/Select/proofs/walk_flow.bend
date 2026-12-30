@@ -15,6 +15,7 @@ import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/arr_tree.bend as At
 import ./walk_val.bend as W
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Steps
 # -----
@@ -216,9 +217,9 @@ def rest.lt(+i: Nat, +n: Nat, +le: W.T(Nat.is_le(n, i)), h: Lt(i, Nat.double(n))
 # --------
 
 def shl(+n: Nat) -> {U32.shl(U.U(n)) == U.U(Nat.double(n)) : U32}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
-  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(32n, Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(32n, n)}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.shl(32n, N.from(32n, n)), N.from(32n, Nat.double(n)), Q.shl.one(32n, n))
+  %Equal.sym(U32, U.U(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
+  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(Nu.n32(), Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(Nu.n32(), n)}) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.shl(Nu.n32(), N.from(Nu.n32(), n)), N.from(Nu.n32(), Nat.double(n)), Q.shl.one(Nu.n32(), n))
 
 def size.leaf(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +el: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>) -> Reach(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(W.Leaf(el), Fl.Val.nil{})), fs}}, W.Both(W.Leaf(el), W.Num(1n)), fs):
   (3n, (E1(ty, E1(W.Leaf(el), E1(W.Leaf(el), E1(el, E1(W.Both(W.Leaf(el), W.Num(1n)), Fl.Val.nil{}))))), (Sl.Loc(4n), ({==}, {==}))))

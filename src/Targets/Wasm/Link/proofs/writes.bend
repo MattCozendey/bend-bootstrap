@@ -17,6 +17,7 @@ import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./state.bend as Sa
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # How many words
 # --------------
@@ -99,7 +100,7 @@ def later(+j: Nat, +i: Nat, h: {Nat.is_lt(j, i) == True{} : Bool}) -> {Nat.is_eq
   Equal.trans(Bool, Nat.is_eq(i, j), Nat.is_eq(j, i), False{}, Q.neq.sym(i, j), K.lt.ne(j, i, h))
 
 # one more byte
-def bytes.snoc(bs: Re.Bs(), +j: Nat, +i: Nat, +v: Word(64n), +b: Word(8n), +e: {Nat.add(List.length(&2, Word(8n), bs), j) == i : Nat}, +l: {Nat.is_lt(i, 8n) == True{} : Bool}, h: Re.Bytes(bs, j, v)) -> Re.Bytes(List.append(&2, Word(8n), bs, [b]), j, Mw.nth.put(i, 8n, v, b)):
+def bytes.snoc(bs: Re.Bs(), +j: Nat, +i: Nat, +v: Word(Nms.n64()), +b: Word(8n), +e: {Nat.add(List.length(&2, Word(8n), bs), j) == i : Nat}, +l: {Nat.is_lt(i, 8n) == True{} : Bool}, h: Re.Bytes(bs, j, v)) -> Re.Bytes(List.append(&2, Word(8n), bs, [b]), j, Mw.nth.put(i, 8n, v, b)):
   match bs:
     case Nil{}:
       ((%Equal.sym(Nat, j, i, e) : {Mw.nth(_, 8n, Mw.nth.put(i, 8n, v, b)) == b : Word(8n)}; Mw.nth.same(i, 8n, v, b, l) : {Mw.nth(j, 8n, Mw.nth.put(i, 8n, v, b)) == b : Word(8n)}), Unit{})
@@ -113,12 +114,12 @@ def bytes.snoc(bs: Re.Bs(), +j: Nat, +i: Nat, +v: Word(64n), +b: Word(8n), +e: {
 # -----------------
 
 # the word j, with the byte b
-def New(b0: Bool, b1: Bool, b2: Bool, j: Nat, +mem: Mm.Wasm.Bytes(), b: Word(8n)) -> Word(64n):
+def New(b0: Bool, b1: Bool, b2: Bool, j: Nat, +mem: Mm.Wasm.Bytes(), b: Word(8n)) -> Word(Nms.n64()):
   Mw.nth.put(Mw.place(b0, b1, b2), 8n, A.Mem.word(j, mem), b)
 
 # it does not change another word
 def byte.other(+b0: Bool, +b1: Bool, +b2: Bool, +k: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +b: Word(8n), +few: A.Few(p), +hk: A.Has(p, k), +hj: A.Has(p, j), h: {Nat.is_eq(k, j) == False{} : Bool}) ->
-  {A.Mem.word(j, A.Mem.byte.set(b0, b1, b2, k, mem, b)) == A.Mem.word(j, mem) : Word(64n)}:
+  {A.Mem.word(j, A.Mem.byte.set(b0, b1, b2, k, mem, b)) == A.Mem.word(j, mem) : Word(Nms.n64())}:
   A.word.byte.other(b0, b1, b2, j, k, mem, b, A.index.fits(j, p, hj, few), A.index.fits(k, p, hk, few), h)
 
 def byte.new(-n: Nu.Nums, +w: Nt.Wd, +k: Nat, +mem: Mm.Wasm.Bytes(), +b: Word(8n), +b0: Bool, +b1: Bool, +b2: Bool, h: Re.Is(n, w, H.hi(New(b0, b1, b2, k, mem, b)), H.lo(New(b0, b1, b2, k, mem, b)))) ->

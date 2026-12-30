@@ -16,6 +16,7 @@ import ./check_job.bend as J
 import ./check_step.bend as P
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The type that a term is to have, in its weak head
 # =================================================
@@ -61,7 +62,7 @@ def cov3_c(+A: Bk.Term, +D: Bk.Term, +T0: Bk.Term, +n: Nat, h: Bo.True(Nat.is_le
 
 def eql_row(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, -R: Bk.Term, +T0: Bk.Term, +es: Ctx.Terms(), +pe: Su.Env(c, w, e, es),
-  +cv: Su.Covers(T0, es), eT: {R == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row3<c, w, m, t, 21n, T0>
+  +cv: Su.Covers(T0, es), eT: {R == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row3<c, w, m, t, Nu.n21(), T0>
 ) -> EqlGot<c, w, m, Ch.Eql.view(S.Row.view(St.st(m), t), e), R>:
   match r:
     case T.Row3{+n, +a, +b, +d, +V, +D, +Z, ev, pa, pb, pd, +eq}:
@@ -77,7 +78,7 @@ def eql_if(
 ) -> EqlGot<c, w, m, Ch.Eql.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T0, +es, pt, pe, cv, eT}:
-      eql_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row3(c, w, m, ok, t, T0, pt, 21n, T.kind_is(t, 21, eb), {==}))
+      eql_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row3(c, w, m, ok, t, T0, pt, Nu.n21(), T.kind_is(t, 21, eb), {==}))
     case False{} _:
       EqlGot.no{w, m, S.RFL(), S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 
@@ -121,7 +122,7 @@ def enum_view(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T0: Bk.Term, +pt: St.Is(c, w, t
 def enum_of(-c: St.Ctx, -w: Mg.Rows, +t: U32, -e: List<&2, U32>, -R: Bk.Term, h: Bo.True(S.Ref.is(t, 20)), p: B.Valued<c, w, t, e, R>) -> Enumed<c, w, t, R>:
   match p:
     case B.Valued{+T0, +es, +pt, _, _, eT}:
-      enum_view(c, w, t, T0, pt, es, R, eT, Mg.Is.view(St.Ctx.N(c), w, t, T0, pt, 20n, T.kind_is(t, 20, h)))
+      enum_view(c, w, t, T0, pt, es, R, eT, Mg.Is.view(St.Ctx.N(c), w, t, T0, pt, Nu.n20(), T.kind_is(t, 20, h)))
 
 # R is an enum with the label nm
 type Labeled<-ds: Ctx.Defs(), -R: Bk.Term, -nm: Mg.Name> is Data:

@@ -22,6 +22,7 @@ import ./access.bend as A
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The tree
 # --------
@@ -58,19 +59,19 @@ def peek.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes()) -> {Ex.Wasm.Bytes.peek(n, 
 # -----
 
 def At(a: Nat, m: Mm.Wasm.Bytes()) -> Word(8n):
-  M.Tree.get(32n, N.from(32n, a), m)
+  M.Tree.get(Nu.n32(), N.from(Nu.n32(), a), m)
 
 # m with the byte b at the address a
 def Put(a: Nat, m: Mm.Wasm.Bytes(), b: Word(8n)) -> Mm.Wasm.Bytes():
-  M.Tree.set(32n, N.from(32n, a), m, b)
+  M.Tree.set(Nu.n32(), N.from(Nu.n32(), a), m, b)
 
 def read8(+a: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read8(m, U.U(a)) == Seen(At(a, m), m) : Ex.Wasm.Peek<Word(8n)>}:
-  %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Ex.Wasm.read8(m, _) == Seen(At(a, m), m) : Ex.Wasm.Peek<Word(8n)>}
-  peek.tree(32n, N.from(32n, a), m)
+  %Equal.sym(U32, U.U(a), U32{N.from(Nu.n32(), a)}, N.u32.from(a)) : {Ex.Wasm.read8(m, _) == Seen(At(a, m), m) : Ex.Wasm.Peek<Word(8n)>}
+  peek.tree(Nu.n32(), N.from(Nu.n32(), a), m)
 
 def write8(+a: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {Ex.Wasm.write8(m, U.U(a), b) == Put(a, m, b) : Mm.Wasm.Bytes()}:
-  %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Ex.Wasm.write8(m, _, b) == Put(a, m, b) : Mm.Wasm.Bytes()}
-  set.tree(32n, N.from(32n, a), m, b)
+  %Equal.sym(U32, U.U(a), U32{N.from(Nu.n32(), a)}, N.u32.from(a)) : {Ex.Wasm.write8(m, _, b) == Put(a, m, b) : Mm.Wasm.Bytes()}
+  set.tree(Nu.n32(), N.from(Nu.n32(), a), m, b)
 
 # Lists of bytes
 # --------------
@@ -118,18 +119,18 @@ def up(+n: Nat, +a: Nat) -> {Nat.is_le(1n+a, 1n+Nat.add(n, a)) == True{} : Bool}
 # Bytes of words
 # --------------
 
-def addr(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat) -> {N.from(32n, A.Addr(b0, b1, b2, j)) == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}:
-  %Equal.sym(Word(32n), N.from(32n, A.Addr(b0, b1, b2, j)), WCon{b0, N.from(31n, Q.bit(b1, Q.bit(b2, j)))}, Q.from.bit(b0, Q.bit(b1, Q.bit(b2, j)), 31n)) : {_ == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
-  %Equal.sym(Word(31n), N.from(31n, Q.bit(b1, Q.bit(b2, j))), WCon{b1, N.from(30n, Q.bit(b2, j))}, Q.from.bit(b1, Q.bit(b2, j), 30n)) : {WCon{b0, _} == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
-  %Equal.sym(Word(30n), N.from(30n, Q.bit(b2, j)), WCon{b2, N.from(29n, j)}, Q.from.bit(b2, j, 29n)) : {WCon{b0, WCon{b1, _}} == Mw.addr(b0, b1, b2, N.from(29n, j)) : Word(32n)}
+def addr(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat) -> {N.from(Nu.n32(), A.Addr(b0, b1, b2, j)) == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}:
+  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), A.Addr(b0, b1, b2, j)), WCon{b0, N.from(Nu.n31(), Q.bit(b1, Q.bit(b2, j)))}, Q.from.bit(b0, Q.bit(b1, Q.bit(b2, j)), Nu.n31())) : {_ == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n31()), N.from(Nu.n31(), Q.bit(b1, Q.bit(b2, j))), WCon{b1, N.from(Nu.n30(), Q.bit(b2, j))}, Q.from.bit(b1, Q.bit(b2, j), Nu.n30())) : {WCon{b0, _} == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
+  %Equal.sym(Word(Nu.n30()), N.from(Nu.n30(), Q.bit(b2, j)), WCon{b2, N.from(Nu.n29(), j)}, Q.from.bit(b2, j, Nu.n29())) : {WCon{b0, WCon{b1, _}} == Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)) : Word(Nu.n32())}
   {==}
 
 def at.word(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes()) -> {At(A.Addr(b0, b1, b2, j), m) == A.Mem.byte(b0, b1, b2, j, m) : Word(8n)}:
-  %Equal.sym(Word(32n), N.from(32n, A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(29n, j)), addr(b0, b1, b2, j)) : {M.Tree.get(32n, _, m) == A.Mem.byte(b0, b1, b2, j, m) : Word(8n)}
-  Equal.sym(Word(8n), A.Mem.byte(b0, b1, b2, j, m), M.Tree.get(32n, Mw.addr(b0, b1, b2, N.from(29n, j)), m), Mw.get.nth(b0, b1, b2, N.from(29n, j), m))
+  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)), addr(b0, b1, b2, j)) : {M.Tree.get(Nu.n32(), _, m) == A.Mem.byte(b0, b1, b2, j, m) : Word(8n)}
+  Equal.sym(Word(8n), A.Mem.byte(b0, b1, b2, j, m), M.Tree.get(Nu.n32(), Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)), m), Mw.get.nth(b0, b1, b2, N.from(Nu.n29(), j), m))
 
 def put.word(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +m: Mm.Wasm.Bytes(), +b: Word(8n)) -> {Put(A.Addr(b0, b1, b2, j), m, b) == A.Mem.byte.set(b0, b1, b2, j, m, b) : Mm.Wasm.Bytes()}:
-  Equal.cong(Word(32n), Mm.Wasm.Bytes(), w => M.Tree.set(32n, w, m, b), N.from(32n, A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(29n, j)), addr(b0, b1, b2, j))
+  Equal.cong(Word(Nu.n32()), Mm.Wasm.Bytes(), w => M.Tree.set(Nu.n32(), w, m, b), N.from(Nu.n32(), A.Addr(b0, b1, b2, j)), Mw.addr(b0, b1, b2, N.from(Nu.n29(), j)), addr(b0, b1, b2, j))
 
 # Numbers of 32 bits
 # ------------------
@@ -141,7 +142,7 @@ def value(b: Word(8n)) -> {Sd.Byte.to_u32(b) == Pk.Of(b, Pk.Z(), Pk.Z(), Pk.Z())
 
 # four bytes, as read32 puts them together
 def Quad(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
-  U32.or(U32.or(U32.or(Sd.Byte.to_u32(a), U32.shln(Sd.Byte.to_u32(b), 8n)), U32.shln(Sd.Byte.to_u32(c), 16n)), U32.shln(Sd.Byte.to_u32(d), 24n))
+  U32.or(U32.or(U32.or(Sd.Byte.to_u32(a), U32.shln(Sd.Byte.to_u32(b), 8n)), U32.shln(Sd.Byte.to_u32(c), Nu.n16())), U32.shln(Sd.Byte.to_u32(d), Nu.n24()))
 
 def or.last(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +a1: Word(8n), +b1: Word(8n), +c1: Word(8n), +d1: Word(8n), +a2: Word(8n), +b2: Word(8n), +c2: Word(8n), +d2: Word(8n),
   ea: {Word.or(8n, a, a1) == a2 : Word(8n)}, eb: {Word.or(8n, b, b1) == b2 : Word(8n)}, ec: {Word.or(8n, c, c1) == c2 : Word(8n)}, ed: {Word.or(8n, d, d1) == d2 : Word(8n)}) ->
@@ -154,13 +155,13 @@ def or.last(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +a1: Word(8n
 
 def quad(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n)) -> {Quad(a, b, c, d) == Pk.Of(a, b, c, d) : U32}:
   +z = Pk.Z()
-  %Equal.sym(U32, Sd.Byte.to_u32(a), Pk.Of(a, z, z, z), value(a)) : {U32.or(U32.or(U32.or(_, U32.shln(Sd.Byte.to_u32(b), 8n)), U32.shln(Sd.Byte.to_u32(c), 16n)), U32.shln(Sd.Byte.to_u32(d), 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, Sd.Byte.to_u32(b), Pk.Of(b, z, z, z), value(b)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(_, 8n)), U32.shln(Sd.Byte.to_u32(c), 16n)), U32.shln(Sd.Byte.to_u32(d), 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, Sd.Byte.to_u32(c), Pk.Of(c, z, z, z), value(c)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(Pk.Of(b, z, z, z), 8n)), U32.shln(_, 16n)), U32.shln(Sd.Byte.to_u32(d), 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, Sd.Byte.to_u32(d), Pk.Of(d, z, z, z), value(d)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(Pk.Of(b, z, z, z), 8n)), U32.shln(Pk.Of(c, z, z, z), 16n)), U32.shln(_, 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Pk.Of(b, z, z, z), 8n), Pk.Of(z, b, z, z), Pk.up8(b, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), _), U32.shln(Pk.Of(c, z, z, z), 16n)), U32.shln(Pk.Of(d, z, z, z), 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Pk.Of(c, z, z, z), 16n), Pk.Of(z, z, c, z), Pk.up16(c, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), _), U32.shln(Pk.Of(d, z, z, z), 24n)) == Pk.Of(a, b, c, d) : U32}
-  %Equal.sym(U32, U32.shln(Pk.Of(d, z, z, z), 24n), Pk.Of(z, z, z, d), Pk.up24(d, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), Pk.Of(z, z, c, z)), _) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, Sd.Byte.to_u32(a), Pk.Of(a, z, z, z), value(a)) : {U32.or(U32.or(U32.or(_, U32.shln(Sd.Byte.to_u32(b), 8n)), U32.shln(Sd.Byte.to_u32(c), Nu.n16())), U32.shln(Sd.Byte.to_u32(d), Nu.n24())) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, Sd.Byte.to_u32(b), Pk.Of(b, z, z, z), value(b)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(_, 8n)), U32.shln(Sd.Byte.to_u32(c), Nu.n16())), U32.shln(Sd.Byte.to_u32(d), Nu.n24())) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, Sd.Byte.to_u32(c), Pk.Of(c, z, z, z), value(c)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(Pk.Of(b, z, z, z), 8n)), U32.shln(_, Nu.n16())), U32.shln(Sd.Byte.to_u32(d), Nu.n24())) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, Sd.Byte.to_u32(d), Pk.Of(d, z, z, z), value(d)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), U32.shln(Pk.Of(b, z, z, z), 8n)), U32.shln(Pk.Of(c, z, z, z), Nu.n16())), U32.shln(_, Nu.n24())) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Pk.Of(b, z, z, z), 8n), Pk.Of(z, b, z, z), Pk.up8(b, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), _), U32.shln(Pk.Of(c, z, z, z), Nu.n16())), U32.shln(Pk.Of(d, z, z, z), Nu.n24())) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Pk.Of(c, z, z, z), Nu.n16()), Pk.Of(z, z, c, z), Pk.up16(c, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), _), U32.shln(Pk.Of(d, z, z, z), Nu.n24())) == Pk.Of(a, b, c, d) : U32}
+  %Equal.sym(U32, U32.shln(Pk.Of(d, z, z, z), Nu.n24()), Pk.Of(z, z, z, d), Pk.up24(d, z, z, z)) : {U32.or(U32.or(U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), Pk.Of(z, z, c, z)), _) == Pk.Of(a, b, c, d) : U32}
   %Equal.sym(U32, U32.or(Pk.Of(a, z, z, z), Pk.Of(z, b, z, z)), Pk.Of(a, b, z, z), or.last(a, z, z, z, z, b, z, z, a, b, z, z, W.or.zero(8n, a), W.zero.or(8n, b), {==}, {==})) :
     {U32.or(U32.or(_, Pk.Of(z, z, c, z)), Pk.Of(z, z, z, d)) == Pk.Of(a, b, c, d) : U32}
   %Equal.sym(U32, U32.or(Pk.Of(a, b, z, z), Pk.Of(z, z, c, z)), Pk.Of(a, b, c, z), or.last(a, b, z, z, z, z, c, z, a, b, c, z, W.or.zero(8n, a), W.or.zero(8n, b), W.zero.or(8n, c), {==})) :
@@ -185,12 +186,12 @@ def read32.of(+a: Nat, +m: Mm.Wasm.Bytes()) -> {Ex.Wasm.read32(m, U.U(a)) == See
   %Equal.sym(U32, U32.add(U.U(a), 2), U.U(2n+a), next.u32(a, 2n)) : {Ex.Wasm.read32.b2(U32.or(Sd.Byte.to_u32(b0), U32.shln(Sd.Byte.to_u32(b1), 8n)), Ex.Wasm.read8(m, _), U.U(a)) == Seen32(Quad(b0, b1, b2, b3), m) : Ex.Wasm.Peek<U32>}
   %Equal.sym(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.read8(m, U.U(2n+a)), Seen(b2, m), read8(2n+a, m)) : {Ex.Wasm.read32.b2(U32.or(Sd.Byte.to_u32(b0), U32.shln(Sd.Byte.to_u32(b1), 8n)), _, U.U(a)) == Seen32(Quad(b0, b1, b2, b3), m) : Ex.Wasm.Peek<U32>}
   %Equal.sym(U32, U32.add(U.U(a), 3), U.U(3n+a), next.u32(a, 3n)) :
-    {Ex.Wasm.read32.b3(U32.or(U32.or(Sd.Byte.to_u32(b0), U32.shln(Sd.Byte.to_u32(b1), 8n)), U32.shln(Sd.Byte.to_u32(b2), 16n)), Ex.Wasm.read8(m, _)) == Seen32(Quad(b0, b1, b2, b3), m) : Ex.Wasm.Peek<U32>}
+    {Ex.Wasm.read32.b3(U32.or(U32.or(Sd.Byte.to_u32(b0), U32.shln(Sd.Byte.to_u32(b1), 8n)), U32.shln(Sd.Byte.to_u32(b2), Nu.n16())), Ex.Wasm.read8(m, _)) == Seen32(Quad(b0, b1, b2, b3), m) : Ex.Wasm.Peek<U32>}
   %Equal.sym(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.read8(m, U.U(3n+a)), Seen(b3, m), read8(3n+a, m)) :
-    {Ex.Wasm.read32.b3(U32.or(U32.or(Sd.Byte.to_u32(b0), U32.shln(Sd.Byte.to_u32(b1), 8n)), U32.shln(Sd.Byte.to_u32(b2), 16n)), _) == Seen32(Quad(b0, b1, b2, b3), m) : Ex.Wasm.Peek<U32>}
+    {Ex.Wasm.read32.b3(U32.or(U32.or(Sd.Byte.to_u32(b0), U32.shln(Sd.Byte.to_u32(b1), 8n)), U32.shln(Sd.Byte.to_u32(b2), Nu.n16())), _) == Seen32(Quad(b0, b1, b2, b3), m) : Ex.Wasm.Peek<U32>}
   {==}
 
-def halves(w: Word(64n)) -> K.P2({Pk.Of(Mw.nth(0n, 8n, w), Mw.nth(1n, 8n, w), Mw.nth(2n, 8n, w), Mw.nth(3n, 8n, w)) == H.lo(w) : U32}, {Pk.Of(Mw.nth(4n, 8n, w), Mw.nth(5n, 8n, w), Mw.nth(6n, 8n, w), Mw.nth(7n, 8n, w)) == H.hi(w) : U32}):
+def halves(w: Word(Nu.n64())) -> K.P2({Pk.Of(Mw.nth(0n, 8n, w), Mw.nth(1n, 8n, w), Mw.nth(2n, 8n, w), Mw.nth(3n, 8n, w)) == H.lo(w) : U32}, {Pk.Of(Mw.nth(4n, 8n, w), Mw.nth(5n, 8n, w), Mw.nth(6n, 8n, w), Mw.nth(7n, 8n, w)) == H.hi(w) : U32}):
   match w:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       ({==}, {==})
@@ -236,17 +237,17 @@ def le.anti(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le
       Equal.cong(Nat, Nat, n => 1n+n, p, q, le.anti(p, q, h, g))
 
 # the bytes end before 2^32
-def below(e: Nat, +p: Nat, +hp: {N.fits(32n, p) == True{} : Bool}, +he: {N.fits(32n, e) == True{} : Bool}, +h: {Nat.is_le(e, Q.times2(16n, p)) == True{} : Bool}) -> {Ex.Wasm.fits.end(False{}, U.U(p), U.U(e)) == True{} : Bool}:
+def below(e: Nat, +p: Nat, +hp: {N.fits(Nu.n32(), p) == True{} : Bool}, +he: {N.fits(Nu.n32(), e) == True{} : Bool}, +h: {Nat.is_le(e, Q.times2(Nu.n16(), p)) == True{} : Bool}) -> {Ex.Wasm.fits.end(False{}, U.U(p), U.U(e)) == True{} : Bool}:
   match e:
     case 0n:
       {==}
     case 1n++x:
-      +hx = N.fits.pred(32n, x, he)
-      +l = U321.halved.lt(16n, x, p, K.le.lt(x, Q.times2(16n, p), h))
-      %Equal.sym(Bool, U32.is_zero(U.U(1n+x)), False{}, U321.succ.zero(x, he)) : {Bool.or(_, U32.is_lt(U32.shrn(U32.sub(U.U(1n+x), 1), 16n), U.U(p))) == True{} : Bool}
-      %Equal.sym(U32, U32.sub(U.U(1n+x), 1), U.U(x), U321.succ.pred(x)) : {U32.is_lt(U32.shrn(_, 16n), U.U(p)) == True{} : Bool}
-      %Equal.sym(U32, U32.shrn(U.U(x), 16n), U.U(Q.halved(16n, x)), U321.shrn(16n, x, hx)) : {U32.is_lt(_, U.U(p)) == True{} : Bool}
-      %Equal.sym(Bool, U32.is_lt(U.U(Q.halved(16n, x)), U.U(p)), Nat.is_lt(Q.halved(16n, x), p), U321.lt.nat(Q.halved(16n, x), p, N.fits.le(32n, Q.halved(16n, x), p, K.lt.weak(Q.halved(16n, x), p, l), hp), hp)) : {_ == True{} : Bool}
+      +hx = N.fits.pred(Nu.n32(), x, he)
+      +l = U321.halved.lt(Nu.n16(), x, p, K.le.lt(x, Q.times2(Nu.n16(), p), h))
+      %Equal.sym(Bool, U32.is_zero(U.U(1n+x)), False{}, U321.succ.zero(x, he)) : {Bool.or(_, U32.is_lt(U32.shrn(U32.sub(U.U(1n+x), 1), Nu.n16()), U.U(p))) == True{} : Bool}
+      %Equal.sym(U32, U32.sub(U.U(1n+x), 1), U.U(x), U321.succ.pred(x)) : {U32.is_lt(U32.shrn(_, Nu.n16()), U.U(p)) == True{} : Bool}
+      %Equal.sym(U32, U32.shrn(U.U(x), Nu.n16()), U.U(Q.halved(Nu.n16(), x)), U321.shrn(Nu.n16(), x, hx)) : {U32.is_lt(_, U.U(p)) == True{} : Bool}
+      %Equal.sym(Bool, U32.is_lt(U.U(Q.halved(Nu.n16(), x)), U.U(p)), Nat.is_lt(Q.halved(Nu.n16(), x), p), U321.lt.nat(Q.halved(Nu.n16(), x), p, N.fits.le(Nu.n32(), Q.halved(Nu.n16(), x), p, K.lt.weak(Q.halved(Nu.n16(), x), p, l), hp), hp)) : {_ == True{} : Bool}
       l
 
 def times2.cmp(k: Nat, +a: Nat, +b: Nat) -> {Nat.cmp(Q.times2(k, a), Q.times2(k, b)) == Nat.cmp(a, b) : Cmp}:
@@ -258,59 +259,59 @@ def times2.cmp(k: Nat, +a: Nat, +b: Nat) -> {Nat.cmp(Q.times2(k, a), Q.times2(k,
 
 # 2^(k + 16): the checker never counts to it
 def Top(k: Nat) -> Nat:
-  Q.times2(Nat.add(k, 16n), 1n)
+  Q.times2(Nat.add(k, Nu.n16()), 1n)
 
-def top(+k: Nat) -> {Top(k) == Q.times2(16n, Q.times2(k, 1n)) : Nat}:
-  A.times2.twice(k, 16n, 1n)
+def top(+k: Nat) -> {Top(k) == Q.times2(Nu.n16(), Q.times2(k, 1n)) : Nat}:
+  A.times2.twice(k, Nu.n16(), 1n)
 
-def top.not(+k: Nat, +e: Nat, +g: {N.fits(Nat.add(k, 16n), e) == False{} : Bool}, c: Bool, +q: {Nat.is_lt(e, Top(k)) == c : Bool}) -> {c == False{} : Bool}:
+def top.not(+k: Nat, +e: Nat, +g: {N.fits(Nat.add(k, Nu.n16()), e) == False{} : Bool}, c: Bool, +q: {Nat.is_lt(e, Top(k)) == c : Bool}) -> {c == False{} : Bool}:
   match c:
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, N.fits(Nat.add(k, 16n), e), False{}, Equal.sym(Bool, N.fits(Nat.add(k, 16n), e), True{}, A.fits.lt(Nat.add(k, 16n), e, q)), g)
+      Equal.trans(Bool, True{}, N.fits(Nat.add(k, Nu.n16()), e), False{}, Equal.sym(Bool, N.fits(Nat.add(k, Nu.n16()), e), True{}, A.fits.lt(Nat.add(k, Nu.n16()), e, q)), g)
 
 # e has more than k + 16 bits and is at most 2^16 p, for p <= 2^k: it is 2^(k + 16), and p is 2^k
-def edge(+k: Nat, +e: Nat, +p: Nat, +hp: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}, +h: {Nat.is_le(e, Q.times2(16n, p)) == True{} : Bool}, +g: {N.fits(Nat.add(k, 16n), e) == False{} : Bool}) ->
+def edge(+k: Nat, +e: Nat, +p: Nat, +hp: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}, +h: {Nat.is_le(e, Q.times2(Nu.n16(), p)) == True{} : Bool}, +g: {N.fits(Nat.add(k, Nu.n16()), e) == False{} : Bool}) ->
   K.P2({e == Top(k) : Nat}, {Nat.is_le(Q.times2(k, 1n), p) == True{} : Bool}):
-  +up = K.le.trans(e, Q.times2(16n, p), Top(k), h, (%Equal.sym(Nat, Top(k), Q.times2(16n, Q.times2(k, 1n)), top(k)) : {Nat.is_le(Q.times2(16n, p), _) == True{} : Bool}; Dou.times2.le(16n, p, Q.times2(k, 1n), hp) : {Nat.is_le(Q.times2(16n, p), Top(k)) == True{} : Bool}))
+  +up = K.le.trans(e, Q.times2(Nu.n16(), p), Top(k), h, (%Equal.sym(Nat, Top(k), Q.times2(Nu.n16(), Q.times2(k, 1n)), top(k)) : {Nat.is_le(Q.times2(Nu.n16(), p), _) == True{} : Bool}; Dou.times2.le(Nu.n16(), p, Q.times2(k, 1n), hp) : {Nat.is_le(Q.times2(Nu.n16(), p), Top(k)) == True{} : Bool}))
   +dn = K.lt.not(e, Top(k), top.not(k, e, g, Nat.is_lt(e, Top(k)), {==}))
   (le.anti(e, Top(k), up, dn),
-    (%times2.cmp(16n, Q.times2(k, 1n), p) : {Cmp.is_le(_) == True{} : Bool};
-     %top(k) : {Nat.is_le(_, Q.times2(16n, p)) == True{} : Bool};
-     K.le.trans(Top(k), e, Q.times2(16n, p), dn, h)
+    (%times2.cmp(Nu.n16(), Q.times2(k, 1n), p) : {Cmp.is_le(_) == True{} : Bool};
+     %top(k) : {Nat.is_le(_, Q.times2(Nu.n16(), p)) == True{} : Bool};
+     K.le.trans(Top(k), e, Q.times2(Nu.n16(), p), dn, h)
      : {Nat.is_le(Q.times2(k, 1n), p) == True{} : Bool}))
 
-def top.zero(+k: Nat, h: {Sd.Word.shl_by(32n, Nat.add(k, 16n), N.from(32n, 1n)) == Word.zero(32n) : Word(32n)}) -> {U.U(Top(k)) == 0 : U32}:
-  Equal.trans(U32, U.U(Top(k)), U32{N.from(32n, Top(k))}, 0, N.u32.from(Top(k)),
-    Equal.cong(Word(32n), U32, w => U32{w}, N.from(32n, Top(k)), Word.zero(32n),
-      Equal.trans(Word(32n), N.from(32n, Top(k)), Sd.Word.shl_by(32n, Nat.add(k, 16n), N.from(32n, 1n)), Word.zero(32n),
-        Equal.sym(Word(32n), Sd.Word.shl_by(32n, Nat.add(k, 16n), N.from(32n, 1n)), N.from(32n, Top(k)), Q.shl(Nat.add(k, 16n), 32n, 1n)), h)))
+def top.zero(+k: Nat, h: {Sd.Word.shl_by(Nu.n32(), Nat.add(k, Nu.n16()), N.from(Nu.n32(), 1n)) == Word.zero(Nu.n32()) : Word(Nu.n32())}) -> {U.U(Top(k)) == 0 : U32}:
+  Equal.trans(U32, U.U(Top(k)), U32{N.from(Nu.n32(), Top(k))}, 0, N.u32.from(Top(k)),
+    Equal.cong(Word(Nu.n32()), U32, w => U32{w}, N.from(Nu.n32(), Top(k)), Word.zero(Nu.n32()),
+      Equal.trans(Word(Nu.n32()), N.from(Nu.n32(), Top(k)), Sd.Word.shl_by(Nu.n32(), Nat.add(k, Nu.n16()), N.from(Nu.n32(), 1n)), Word.zero(Nu.n32()),
+        Equal.sym(Word(Nu.n32()), Sd.Word.shl_by(Nu.n32(), Nat.add(k, Nu.n16()), N.from(Nu.n32(), 1n)), N.from(Nu.n32(), Top(k)), Q.shl(Nat.add(k, Nu.n16()), Nu.n32(), 1n)), h)))
 
-def to.bits(u: U32) -> {N.to(32n, H.bits(u)) == U32.to_nat(u) : Nat}:
+def to.bits(u: U32) -> {N.to(Nu.n32(), H.bits(u)) == U32.to_nat(u) : Nat}:
   match u:
     case U32{_}:
       {==}
 
 # u is at most p
-def le.nat(+u: U32, +p: Nat, +hp: {N.fits(32n, p) == True{} : Bool}, h: {Nat.is_le(U32.to_nat(u), p) == True{} : Bool}) -> {U32.is_le(u, U.U(p)) == True{} : Bool}:
+def le.nat(+u: U32, +p: Nat, +hp: {N.fits(Nu.n32(), p) == True{} : Bool}, h: {Nat.is_le(U32.to_nat(u), p) == True{} : Bool}) -> {U32.is_le(u, U.U(p)) == True{} : Bool}:
   %H.bits.eta(u) : {U32.is_le(_, U.U(p)) == True{} : Bool}
-  %Equal.sym(U32, U.U(p), U32{N.from(32n, p)}, N.u32.from(p)) : {U32.is_le(U32{H.bits(u)}, _) == True{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(32n, H.bits(u), N.from(32n, p)), Nat.cmp(N.to(32n, H.bits(u)), N.to(32n, N.from(32n, p))), Q.cmp.to(32n, H.bits(u), N.from(32n, p))) : {Cmp.is_le(_) == True{} : Bool}
-  %Equal.sym(Nat, N.to(32n, N.from(32n, p)), p, N.fits.eq(32n, p, hp)) : {Nat.is_le(N.to(32n, H.bits(u)), _) == True{} : Bool}
-  %Equal.sym(Nat, N.to(32n, H.bits(u)), U32.to_nat(u), to.bits(u)) : {Nat.is_le(_, p) == True{} : Bool}
+  %Equal.sym(U32, U.U(p), U32{N.from(Nu.n32(), p)}, N.u32.from(p)) : {U32.is_le(U32{H.bits(u)}, _) == True{} : Bool}
+  %Equal.sym(Cmp, Word.cmp(Nu.n32(), H.bits(u), N.from(Nu.n32(), p)), Nat.cmp(N.to(Nu.n32(), H.bits(u)), N.to(Nu.n32(), N.from(Nu.n32(), p))), Q.cmp.to(Nu.n32(), H.bits(u), N.from(Nu.n32(), p))) : {Cmp.is_le(_) == True{} : Bool}
+  %Equal.sym(Nat, N.to(Nu.n32(), N.from(Nu.n32(), p)), p, N.fits.eq(Nu.n32(), p, hp)) : {Nat.is_le(N.to(Nu.n32(), H.bits(u)), _) == True{} : Bool}
+  %Equal.sym(Nat, N.to(Nu.n32(), H.bits(u)), U32.to_nat(u), to.bits(u)) : {Nat.is_le(_, p) == True{} : Bool}
   h
 
-def not.zero(a: Nat, +n: Nat, +hn: {N.fits(32n, n) == True{} : Bool}, +ha: {N.fits(32n, a) == True{} : Bool}, +g: {N.fits(32n, Nat.add(a, n)) == False{} : Bool}) -> {U32.is_lt(0, U.U(a)) == True{} : Bool}:
+def not.zero(a: Nat, +n: Nat, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}, +ha: {N.fits(Nu.n32(), a) == True{} : Bool}, +g: {N.fits(Nu.n32(), Nat.add(a, n)) == False{} : Bool}) -> {U32.is_lt(0, U.U(a)) == True{} : Bool}:
   match a:
     case 0n:
-      K.ft({U32.is_lt(0, U.U(0n)) == True{} : Bool}, Equal.trans(Bool, True{}, N.fits(32n, n), False{}, Equal.sym(Bool, N.fits(32n, n), True{}, hn), g))
+      K.ft({U32.is_lt(0, U.U(0n)) == True{} : Bool}, Equal.trans(Bool, True{}, N.fits(Nu.n32(), n), False{}, Equal.sym(Bool, N.fits(Nu.n32(), n), True{}, hn), g))
     case 1n++x:
       Equal.trans(Bool, U32.is_lt(U.U(0n), U.U(1n+x)), Nat.is_lt(0n, 1n+x), True{}, U321.lt.nat(0n, 1n+x, {==}, ha), {==})
 
 # the bytes end at 2^32
-def at_top(+k: Nat, +a: Nat, +n: Nat, +p: Nat, +hp: {N.fits(32n, p) == True{} : Bool}, +ha: {N.fits(32n, a) == True{} : Bool}, +hn: {N.fits(32n, n) == True{} : Bool}, +g: {N.fits(32n, Nat.add(a, n)) == False{} : Bool},
-  hz: {Sd.Word.shl_by(32n, Nat.add(k, 16n), N.from(32n, 1n)) == Word.zero(32n) : Word(32n)}, hm: {U32.to_nat(65536) == Q.times2(k, 1n) : Nat}, r: K.P2({Nat.add(a, n) == Top(k) : Nat}, {Nat.is_le(Q.times2(k, 1n), p) == True{} : Bool})) ->
+def at_top(+k: Nat, +a: Nat, +n: Nat, +p: Nat, +hp: {N.fits(Nu.n32(), p) == True{} : Bool}, +ha: {N.fits(Nu.n32(), a) == True{} : Bool}, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}, +g: {N.fits(Nu.n32(), Nat.add(a, n)) == False{} : Bool},
+  hz: {Sd.Word.shl_by(Nu.n32(), Nat.add(k, Nu.n16()), N.from(Nu.n32(), 1n)) == Word.zero(Nu.n32()) : Word(Nu.n32())}, hm: {U32.to_nat(65536) == Q.times2(k, 1n) : Nat}, r: K.P2({Nat.add(a, n) == Top(k) : Nat}, {Nat.is_le(Q.times2(k, 1n), p) == True{} : Bool})) ->
   {Ex.Wasm.fits.end(U32.is_lt(U.U(Nat.add(a, n)), U.U(a)), U.U(p), U.U(Nat.add(a, n))) == True{} : Bool}:
   (e, l) = r
   %Equal.sym(U32, U.U(Nat.add(a, n)), 0, Equal.trans(U32, U.U(Nat.add(a, n)), U.U(Top(k)), 0, Equal.cong(Nat, U32, x => U.U(x), Nat.add(a, n), Top(k), e), top.zero(k, hz))) :
@@ -318,8 +319,8 @@ def at_top(+k: Nat, +a: Nat, +n: Nat, +p: Nat, +hp: {N.fits(32n, p) == True{} : 
   %Equal.sym(Bool, U32.is_lt(0, U.U(a)), True{}, not.zero(a, n, hn, ha, g)) : {Ex.Wasm.fits.end(_, U.U(p), 0) == True{} : Bool}
   le.nat(65536, p, hp, (%Equal.sym(Nat, U32.to_nat(65536), Q.times2(k, 1n), hm) : {Nat.is_le(_, p) == True{} : Bool}; l : {Nat.is_le(U32.to_nat(65536), p) == True{} : Bool}))
 
-def fits.if(b: Bool, +k: Nat, +p: Nat, +a: Nat, +n: Nat, +hp: {N.fits(32n, p) == True{} : Bool}, +ha: {N.fits(32n, a) == True{} : Bool}, +hn: {N.fits(32n, n) == True{} : Bool}, +h: {Nat.is_le(Nat.add(a, n), Q.times2(16n, p)) == True{} : Bool},
-  +g: {N.fits(Nat.add(k, 16n), Nat.add(a, n)) == b : Bool}, +g32: {N.fits(32n, Nat.add(a, n)) == b : Bool}, hz: {Sd.Word.shl_by(32n, Nat.add(k, 16n), N.from(32n, 1n)) == Word.zero(32n) : Word(32n)}, +hm: {U32.to_nat(65536) == Q.times2(k, 1n) : Nat},
+def fits.if(b: Bool, +k: Nat, +p: Nat, +a: Nat, +n: Nat, +hp: {N.fits(Nu.n32(), p) == True{} : Bool}, +ha: {N.fits(Nu.n32(), a) == True{} : Bool}, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}, +h: {Nat.is_le(Nat.add(a, n), Q.times2(Nu.n16(), p)) == True{} : Bool},
+  +g: {N.fits(Nat.add(k, Nu.n16()), Nat.add(a, n)) == b : Bool}, +g32: {N.fits(Nu.n32(), Nat.add(a, n)) == b : Bool}, hz: {Sd.Word.shl_by(Nu.n32(), Nat.add(k, Nu.n16()), N.from(Nu.n32(), 1n)) == Word.zero(Nu.n32()) : Word(Nu.n32())}, +hm: {U32.to_nat(65536) == Q.times2(k, 1n) : Nat},
   +hl: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}) ->
   {Ex.Wasm.fits.end(U32.is_lt(U.U(Nat.add(a, n)), U.U(a)), U.U(p), U.U(Nat.add(a, n))) == True{} : Bool}:
   match b:
@@ -330,15 +331,15 @@ def fits.if(b: Bool, +k: Nat, +p: Nat, +a: Nat, +n: Nat, +hp: {N.fits(32n, p) ==
     case False{}:
       at_top(k, a, n, p, hp, ha, hn, g32, hz, hm, edge(k, Nat.add(a, n), p, hl, h, g))
 
-def fits.of(+b: Bool, +k: Nat, +p: Nat, +a: Nat, +n: Nat, +hp: {N.fits(32n, p) == True{} : Bool}, +ha: {N.fits(32n, a) == True{} : Bool}, +hn: {N.fits(32n, n) == True{} : Bool}, +h: {Nat.is_le(Nat.add(a, n), Q.times2(16n, p)) == True{} : Bool},
-  +g: {N.fits(Nat.add(k, 16n), Nat.add(a, n)) == b : Bool}, hw: {Nat.add(k, 16n) == 32n : Nat}, hz: {Sd.Word.shl_by(32n, Nat.add(k, 16n), N.from(32n, 1n)) == Word.zero(32n) : Word(32n)}, +hm: {U32.to_nat(65536) == Q.times2(k, 1n) : Nat},
+def fits.of(+b: Bool, +k: Nat, +p: Nat, +a: Nat, +n: Nat, +hp: {N.fits(Nu.n32(), p) == True{} : Bool}, +ha: {N.fits(Nu.n32(), a) == True{} : Bool}, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}, +h: {Nat.is_le(Nat.add(a, n), Q.times2(Nu.n16(), p)) == True{} : Bool},
+  +g: {N.fits(Nat.add(k, Nu.n16()), Nat.add(a, n)) == b : Bool}, hw: {Nat.add(k, Nu.n16()) == Nu.n32() : Nat}, hz: {Sd.Word.shl_by(Nu.n32(), Nat.add(k, Nu.n16()), N.from(Nu.n32(), 1n)) == Word.zero(Nu.n32()) : Word(Nu.n32())}, +hm: {U32.to_nat(65536) == Q.times2(k, 1n) : Nat},
   +hl: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}) ->
   {Ex.Wasm.fits.end(U32.is_lt(U.U(Nat.add(a, n)), U.U(a)), U.U(p), U.U(Nat.add(a, n))) == True{} : Bool}:
-  +g32 = Equal.trans(Bool, N.fits(32n, Nat.add(a, n)), N.fits(Nat.add(k, 16n), Nat.add(a, n)), b, Equal.cong(Nat, Bool, w => N.fits(w, Nat.add(a, n)), 32n, Nat.add(k, 16n), Equal.sym(Nat, Nat.add(k, 16n), 32n, hw)), g)
+  +g32 = Equal.trans(Bool, N.fits(Nu.n32(), Nat.add(a, n)), N.fits(Nat.add(k, Nu.n16()), Nat.add(a, n)), b, Equal.cong(Nat, Bool, w => N.fits(w, Nat.add(a, n)), Nu.n32(), Nat.add(k, Nu.n16()), Equal.sym(Nat, Nat.add(k, Nu.n16()), Nu.n32(), hw)), g)
   fits.if(b, k, p, a, n, hp, ha, hn, h, g, g32, hz, hm, hl)
 
 # as the host asks it, when the memory has p pages
-def fits(+p: Nat, +a: Nat, +n: Nat, +hp: A.Few(p), +ha: {N.fits(32n, a) == True{} : Bool}, +hn: {N.fits(32n, n) == True{} : Bool}, +h: {Nat.is_le(Nat.add(a, n), Q.times2(16n, p)) == True{} : Bool}) ->
+def fits(+p: Nat, +a: Nat, +n: Nat, +hp: A.Few(p), +ha: {N.fits(Nu.n32(), a) == True{} : Bool}, +hn: {N.fits(Nu.n32(), n) == True{} : Bool}, +h: {Nat.is_le(Nat.add(a, n), Q.times2(Nu.n16(), p)) == True{} : Bool}) ->
   {Ex.Wasm.fits(U.U(p), U.U(a), U.U(n)) == True{} : Bool}:
   %Equal.sym(U32, U32.add(U.U(a), U.U(n)), U.U(Nat.add(a, n)), U.add(a, n)) : {Ex.Wasm.fits.end(U32.is_lt(_, U.U(a)), U.U(p), _) == True{} : Bool}
-  fits.of(N.fits(Nat.add(16n, 16n), Nat.add(a, n)), 16n, p, a, n, A.pages.fit(p, hp), ha, hn, h, {==}, {==}, {==}, A.most(), (%A.most() : {Nat.is_le(p, _) == True{} : Bool}; A.few.le(p, hp) : {Nat.is_le(p, Q.times2(16n, 1n)) == True{} : Bool}))
+  fits.of(N.fits(Nat.add(Nu.n16(), Nu.n16()), Nat.add(a, n)), Nu.n16(), p, a, n, A.pages.fit(p, hp), ha, hn, h, {==}, {==}, {==}, A.most(), (%A.most() : {Nat.is_le(p, _) == True{} : Bool}; A.few.le(p, hp) : {Nat.is_le(p, Q.times2(Nu.n16(), 1n)) == True{} : Bool}))

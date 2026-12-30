@@ -15,6 +15,7 @@ import ./live.bend as Li
 import ./low.bend as Lo
 import ./over.bend as Ov
 import ./act.bend as Ac
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # The machine from turn to turn
 # =============================
@@ -119,7 +120,7 @@ def down.of(+n: Nat, +left: U32, +e: {U32.to_nat(left) == 1n+n : Nat}) -> {1n+U3
   %Equal.sym(Nat, U32.to_nat(left), 1n+n, e) : {1n+U32.to_nat(U32.sub(left, 1)) == _ : Nat}
   Equal.cong(Nat, Nat, x => 1n+x, U32.to_nat(U32.sub(left, 1)), n, Equal.trans(Nat, U32.to_nat(U32.sub(left, 1)), U32.to_nat(U32.from_nat(n)), n,
     Equal.cong(U32, Nat, x => U32.to_nat(x), U32.sub(left, 1), U32.from_nat(n), (%from(left, 1n+n, e) : {U32.sub(_, 1) == U32.from_nat(n) : U32}; U.succ.pred(n))),
-    U.to.from(n, Nm.fits.pred(32n, n, (%e : {Nm.fits(32n, _) == True{} : Bool}; N.to.fits(left))))))
+    U.to.from(n, Nm.fits.pred(Nu.n32(), n, (%e : {Nm.fits(Nu.n32(), _) == True{} : Bool}; N.to.fits(left))))))
 
 # one turn less for the machine and for the driver
 def fewer(n: Nat, +left: U32, +b: Nat, +e: {U32.to_nat(left) == n : Nat}, h: L.Le(1n+U32.to_nat(left), 1n+b), nz: Ov.Yes(U32.is_ne(left, 0))) -> L.Le(1n+U32.to_nat(U32.sub(left, 1)), b):

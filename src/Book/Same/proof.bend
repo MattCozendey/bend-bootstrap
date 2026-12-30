@@ -5,6 +5,7 @@ import ../proofs/view_term.bend as Vt
 import ../../Compiler/Names/proof.bend as Np
 import ../../Compiler/Build/proofs/kit.bend as K
 import ./impl.bend as Sm
+import ../../Shared/proofs/nums.bend as Nu
 
 # Terms that are the same are equal
 # =================================
@@ -134,10 +135,10 @@ def term.eq(x: Bk.Term, y: Bk.Term, +h: {Sm.Term.same(x, y) == True{} : Bool}) -
     case Bk.Term.Efq{}:
       at(15n, Bk.Term.Efq{}, y, {==}, +h0 => {==}, h)
     case Bk.Term.Eql{+a0, +a1, +a2}:
-      at(16n, Bk.Term.Eql{a0, a1, a2}, y, {==}, +b0 => +b1 => +b2 => +h0 =>
+      at(Nu.n16(), Bk.Term.Eql{a0, a1, a2}, y, {==}, +b0 => +b1 => +b2 => +h0 =>
         eq3(Bk.Term, Bk.Term, Bk.Term, Bk.Term, u => v => w => Bk.Term.Eql{u, v, w}, a0, b0, a1, b1, a2, b2, Sm.Term.same(a0, b0), Sm.Term.same(a1, b1), _ => Sm.Term.same(a2, b2), h0, z => term.eq(a0, b0, z), z => term.eq(a1, b1, z), z => term.eq(a2, b2, z)), h)
     case Bk.Term.Rfl{}:
-      at(17n, Bk.Term.Rfl{}, y, {==}, +h0 => {==}, h)
+      at(Nu.n17(), Bk.Term.Rfl{}, y, {==}, +h0 => {==}, h)
     case Bk.Term.Rwt{+a0, +a1, +a2}:
-      at(18n, Bk.Term.Rwt{a0, a1, a2}, y, {==}, +b0 => +b1 => +b2 => +h0 =>
+      at(Nu.n18(), Bk.Term.Rwt{a0, a1, a2}, y, {==}, +b0 => +b1 => +b2 => +h0 =>
         eq3(Bk.Term, Bk.Term, Bk.Term, Bk.Term, u => v => w => Bk.Term.Rwt{u, v, w}, a0, b0, a1, b1, a2, b2, Sm.Term.same(a0, b0), Sm.Term.same(a1, b1), _ => Sm.Term.same(a2, b2), h0, z => term.eq(a0, b0, z), z => term.eq(a1, b1, z), z => term.eq(a2, b2, z)), h)

@@ -21,6 +21,7 @@ import ./conv_kinds.bend as Ck
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two runs of successors
 # ======================
@@ -50,7 +51,7 @@ def sub_to(+a: U32, +b: U32, +h: Bo.True(Nat.is_le(U32.to_nat(b), U32.to_nat(a))
   %Nn.from.to(a) : {U32.to_nat(U32.sub(_, b)) == Nat.sub(x, y) : Nat}
   %Nn.from.to(b) : {U32.to_nat(U32.sub(U32.from_nat(x), _)) == Nat.sub(x, y) : Nat}
   %Equal.sym(U32, U32.sub(U32.from_nat(x), U32.from_nat(y)), U32.from_nat(Nat.sub(x, y)), Us.sub(x, y, h)) : {U32.to_nat(_) == Nat.sub(x, y) : Nat}
-  U321.to.from(Nat.sub(x, y), N.fits.le(32n, Nat.sub(x, y), x, K.sub.le(x, y), Nn.to.fits(a)))
+  U321.to.from(Nat.sub(x, y), N.fits.le(Nu.n32(), Nat.sub(x, y), x, K.sub.le(x, y), Nn.to.fits(a)))
 
 # the number k without c is no larger, and with it again is k
 def sub_small(+k: U32, +c: U32, +top: U32, +h: Bo.True(Nat.is_le(U32.to_nat(c), U32.to_nat(k))), +t: Bo.True(U32.is_lt(k, top))) -> Bo.True(U32.is_lt(U32.sub(k, c), top)):

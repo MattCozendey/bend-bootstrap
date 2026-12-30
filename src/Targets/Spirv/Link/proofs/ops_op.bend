@@ -13,6 +13,7 @@ import ./ops_base.bend as Ob
 import ./ops_prim.bend as Op
 import ./ops_arr.bend as Oa
 import ./ops_tag.bend as Ot
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Pure word-level soundness for Nt.Op.run (all 35 ops)
 # ====================================================
@@ -127,7 +128,7 @@ def op.calc(o: Nt.Op, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, 
     case Nt.Op.build{}:
       on.wd(3n, x, u => Nt.Op.calc(Nt.Op.build{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         k => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.build{}, Nt.Wd.lab{k}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.build{}, Nt.Wd.lab{k}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => Ot.o.build(ps, ls, rx, ry, xl, xh, yl, yh, k, m, r, ir0, ir1, e1))(iry))(irx)
     case Nt.Op.odd{}:
       on.wd(3n, x, u => Nt.Op.calc(Nt.Op.odd{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.odd{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
@@ -137,7 +138,7 @@ def op.calc(o: Nt.Op, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, 
         t => d => a => u => e0 => ir0 => with.fit(Nt.Op.data{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.ptr{t, True{}, a, u}, r, e0, ef, ef0 => Ot.o.data(ps, ls, rx, ry, xl, xh, yl, yh, t, d, a, u, ir0, ef0)))(irx)
     case Nt.Op.prim{+p}: Op.prim.maybe(p, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, x, y, r, irx, iry, ec)
     case Nt.Op.move{}:
-      on.wd2(0n, 17n, x, u => Nt.Op.calc(Nt.Op.move{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd2(0n, Nu.n17(), x, u => Nt.Op.calc(Nt.Op.move{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         t => d => a0 => u => e0 => ir0 =>
           on.wd(15n, y, v => Nt.Op.calc(Nt.Op.move{}, Nt.Wd.ptr{t, d, a0, u}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             a => e1 => ir1 => with.fit(Nt.Op.move{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.ptr{t, d, a, u}, r, e1, ef, ef0 => Ot.o.move.ptr(ps, ls, rx, ry, xl, xh, yl, yh, t, d, a0, u, a, ir0, ir1, ef0)))(iry),
@@ -154,17 +155,17 @@ def op.calc(o: Nt.Op, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, 
     case Nt.Op.plus{}:
       on.wd(15n, x, u => Nt.Op.calc(Nt.Op.plus{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.plus{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.plus{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.plus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => with.fit(Nt.Op.plus{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.adr{Nat.add(m, a)}, r, e1, ef, ef0 => Oa.o.plus(ps, ls, rx, ry, xl, xh, yl, yh, a, m, ir0, ir1, ef0)))(iry))(irx)
     case Nt.Op.minus{}:
       on.wd(15n, x, u => Nt.Op.calc(Nt.Op.minus{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.minus{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.minus{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.minus{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => Oa.o.minus(ps, ls, rx, ry, xl, xh, yl, yh, a, m, r, ir0, ir1, e1, ef))(iry))(irx)
     case Nt.Op.at{}:
       on.wd(15n, x, u => Nt.Op.calc(Nt.Op.at{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.at{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.at{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.at{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => Oa.o.at(ps, ls, rx, ry, xl, xh, yl, yh, a, m, r, ir0, ir1, K.some.inj(Nt.Wd, Nt.Place.adr(Nt.Place.of(m, a)), r, e1), ef))(iry))(irx)
     case Nt.Op.span{}:
       on.wd(15n, x, u => Nt.Op.calc(Nt.Op.span{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
@@ -172,57 +173,57 @@ def op.calc(o: Nt.Op, +ps: Pl.Places, +ls: Lb.Labels, +rx: Cd.Ref, +ry: Cd.Ref, 
           on.wd(15n, y, v => Nt.Op.calc(Nt.Op.span{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.span{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             b => e1 => ir1 => Oa.o.span(ps, ls, rx, ry, xl, xh, yl, yh, a, b, r, ir0, ir1, e1, ef))(iry))(irx)
     case Nt.Op.add{}:
-      on.wd(16n, x, u => Nt.Op.calc(Nt.Op.add{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n16(), x, u => Nt.Op.calc(Nt.Op.add{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.add{}, Nt.Wd.num{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.add{}, Nt.Wd.num{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.add{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => with.fit(Nt.Op.add{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{Nat.add(m, a)}, r, e1, ef, ef0 => Ot.o.add(ps, ls, rx, ry, xl, xh, yl, yh, a, m, ir0, ir1, ef0)))(iry))(irx)
     case Nt.Op.sub{}:
-      on.wd(16n, x, u => Nt.Op.calc(Nt.Op.sub{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n16(), x, u => Nt.Op.calc(Nt.Op.sub{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.sub{}, Nt.Wd.num{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.sub{}, Nt.Wd.num{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.sub{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => Ot.o.sub(ps, ls, rx, ry, xl, xh, yl, yh, a, m, r, ir0, ir1, e1, ef))(iry))(irx)
     case Nt.Op.half{}:
-      on.wd(16n, x, u => Nt.Op.calc(Nt.Op.half{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.half{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n16(), x, u => Nt.Op.calc(Nt.Op.half{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.half{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 => with.fit(Nt.Op.half{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{Nt.Nat.half(a)}, r, e0, ef, ef0 => Ot.o.half(ps, ls, rx, ry, xl, xh, yl, yh, a, ir0, ef0)))(irx)
     case Nt.Op.words{}:
-      on.wd(16n, x, u => Nt.Op.calc(Nt.Op.words{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.words{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n16(), x, u => Nt.Op.calc(Nt.Op.words{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.words{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 => with.fit(Nt.Op.words{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{Nt.Byte.words(a)}, r, e0, ef, ef0 => Oa.o.words(ps, ls, rx, ry, xl, xh, yl, yh, a, ir0, ef0)))(irx)
     case Nt.Op.slot{}:
       on.wd(15n, x, u => Nt.Op.calc(Nt.Op.slot{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.slot{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.slot{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.slot{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => with.fit(Nt.Op.slot{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.slot{a, m}, r, e1, ef, ef0 => Ot.o.slot(ps, ls, rx, ry, xl, xh, yl, yh, a, m, ir0, ir1, ef0)))(iry))(irx)
     case Nt.Op.left{}:
-      on.wd(17n, x, u => Nt.Op.calc(Nt.Op.left{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n17(), x, u => Nt.Op.calc(Nt.Op.left{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => s => k => u => e0 => ir0 =>
           on.succ.nat(k, r, k0 => Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k0, u}, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.left{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), k0 => Nt.Op.calc(Nt.Op.left{}, Nt.Wd.arr{a, s, k0, u}, y), e0, {==},
             p => ep => ir1 => with.fit(Nt.Op.left{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.arr{a, s, p, False{}}, r, ep, ef, ef0 => Oa.o.left(ps, ls, rx, ry, xl, xh, yl, yh, a, s, p, u, ir1, ef0)))(ir0))(irx)
     case Nt.Op.right{}:
-      on.wd(17n, x, u => Nt.Op.calc(Nt.Op.right{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n17(), x, u => Nt.Op.calc(Nt.Op.right{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => s => k => u => e0 => ir0 =>
           on.succ.nat(k, r, k0 => Re.Is(Re.Nums{ps, ls}, Nt.Wd.arr{a, s, k0, u}, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.right{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), k0 => Nt.Op.calc(Nt.Op.right{}, Nt.Wd.arr{a, s, k0, u}, y), e0, {==},
             p => ep => ir1 => with.fit(Nt.Op.right{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.arr{a, Nat.add(Nt.Flat.size(p), s), p, False{}}, r, ep, ef, ef0 => Oa.o.right(ps, ls, rx, ry, xl, xh, yl, yh, a, s, p, u, ir1, ef0)))(ir0))(irx)
     case Nt.Op.from{}:
-      on.wd(17n, x, u => Nt.Op.calc(Nt.Op.from{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.from{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n17(), x, u => Nt.Op.calc(Nt.Op.from{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.from{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => s => k => u => e0 => ir0 => with.fit(Nt.Op.from{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{s}, r, e0, ef, ef0 => Oa.o.from(ps, ls, rx, ry, xl, xh, yl, yh, a, s, k, u, ir0, ef0)))(irx)
     case Nt.Op.count{}:
-      on.wd(17n, x, u => Nt.Op.calc(Nt.Op.count{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n17(), x, u => Nt.Op.calc(Nt.Op.count{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.count{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => s => k => u => e0 => ir0 => with.eq(Nt.Op.count{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Number.wd(Nt.Number.u32{U.U(Nt.Flat.size(k))}), r, e0, Oa.o.count(ps, ls, rx, ry, xl, xh, yl, yh, a, s, k, u, ir0)))(irx)
     case Nt.Op.arr{}:
       on.wd(15n, x, u => Nt.Op.calc(Nt.Op.arr{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.arr{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.arr{}, Nt.Wd.adr{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.arr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => Oa.o.arr(ps, ls, rx, ry, xl, xh, yl, yh, a, m, r, ir0, ir1, e1, ef))(iry))(irx)
     case Nt.Op.num{}:
       on.wd(9n, x, u => Nt.Op.calc(Nt.Op.num{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.num{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         w => e0 => ir0 => with.fit(Nt.Op.num{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{U32.to_nat(U32{w})}, r, e0, ef, ef0 => Ot.o.num(ps, ls, rx, ry, xl, xh, yl, yh, w, ir0, ef0)))(irx)
     case Nt.Op.mul{}:
-      on.wd(16n, x, u => Nt.Op.calc(Nt.Op.mul{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n16(), x, u => Nt.Op.calc(Nt.Op.mul{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         a => e0 => ir0 =>
-          on.wd(16n, y, v => Nt.Op.calc(Nt.Op.mul{}, Nt.Wd.num{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
+          on.wd(Nu.n16(), y, v => Nt.Op.calc(Nt.Op.mul{}, Nt.Wd.num{a}, v), v => Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.mul{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, e0, {==},
             m => e1 => ir1 => with.fit(Nt.Op.mul{}, Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.num{Nat.mul(m, a)}, r, e1, ef, ef0 => Ot.o.mul(ps, ls, rx, ry, xl, xh, yl, yh, a, m, ir0, ir1, ef0)))(iry))(irx)
     case Nt.Op.u32_of_num{}:
-      on.wd(16n, x, u => Nt.Op.calc(Nt.Op.u32_of_num{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.u32_of_num{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
+      on.wd(Nu.n16(), x, u => Nt.Op.calc(Nt.Op.u32_of_num{}, u, y), u => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Ob.CalcOk(Cd.Op.calc(Nt.Op.u32_of_num{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), r, ec, {==},
         m => e0 => ir0 => Ot.o.u32_of_num(ps, ls, rx, ry, xl, xh, yl, yh, m, r, ir0, e0))(irx)
     case Nt.Op.share{}: Ot.o.share(ps, ls, rx, ry, xl, xh, yl, yh, x, r, irx, ec)
     case Nt.Op.keep{}: Ot.o.keep(ps, ls, rx, ry, xl, xh, yl, yh, x, y, r, irx, iry, ec)

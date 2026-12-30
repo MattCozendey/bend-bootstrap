@@ -16,6 +16,7 @@ import ./state.bend as St
 import ./store_bits.bend as B
 import ./sealed.bend as Se
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Facts of all defs
 # =================
@@ -120,12 +121,12 @@ def or_ge(n: Nat, y: Word(n), c: Word(n)) -> Bo.False(Cmp.is_lt(Word.cmp(n, Word
 def u_and_assoc(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), and_assoc(32n, x, y, z))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.and(Nu.n32(), Word.and(Nu.n32(), x, y), z), Word.and(Nu.n32(), x, Word.and(Nu.n32(), y, z)), and_assoc(Nu.n32(), x, y, z))
 
 def u_and_or(y: U32, c: U32, m: U32) -> {U32.and(U32.or(y, c), m) == U32.or(U32.and(y, m), U32.and(c, m)) : U32}:
   match y c m:
     case U32{+a} U32{+b} U32{+d}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.or(32n, a, b), d), Word.or(32n, Word.and(32n, a, d), Word.and(32n, b, d)), and_or(32n, a, b, d))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.and(Nu.n32(), Word.or(Nu.n32(), a, b), d), Word.or(Nu.n32(), Word.and(Nu.n32(), a, d), Word.and(Nu.n32(), b, d)), and_or(Nu.n32(), a, b, d))
 
 def le_of(c: Cmp, h: Bo.False(Cmp.is_gt(c))) -> Bo.True(Cmp.is_le(c)):
   match c:
@@ -139,12 +140,12 @@ def le_of(c: Cmp, h: Bo.False(Cmp.is_gt(c))) -> Bo.True(Cmp.is_le(c)):
 def u_and_le(y: U32, m: U32) -> Bo.True(U32.is_le(U32.and(y, m), m)):
   match y m:
     case U32{+a} U32{+b}:
-      le_of(Word.cmp(32n, Word.and(32n, a, b), b), and_le(32n, a, b))
+      le_of(Word.cmp(Nu.n32(), Word.and(Nu.n32(), a, b), b), and_le(Nu.n32(), a, b))
 
 def u_or_ge(y: U32, c: U32) -> Bo.False(U32.is_lt(U32.or(y, c), c)):
   match y c:
     case U32{+a} U32{+b}:
-      or_ge(32n, a, b)
+      or_ge(Nu.n32(), a, b)
 
 # The places
 # ----------
@@ -162,25 +163,25 @@ def same_far(+h: U32) -> Bo.False(U32.is_lt(U32.and(U32.or(U32.and(h, 524286), 5
   %Equal.sym(U32, U32.and(U32.or(U32.and(h, 524286), 524288), 1048575), U32.or(U32.and(U32.and(h, 524286), 1048575), U32.and(524288, 1048575)), u_and_or(U32.and(h, 524286), 524288, 1048575)) : Bo.False(U32.is_lt(_, 524288))
   u_or_ge(U32.and(U32.and(h, 524286), 1048575), 524288)
 
-def shrn16(+lo: Word(16n), +hi: Word(16n)) -> {U32.shrn(U32{W.cat(16n, 16n, lo, hi)}, 16n) == U32{W.cat(16n, 16n, hi, Word.zero(16n))} : U32}:
-  %Equal.sym(U32, U32.shrn(U32{W.cat(16n, 16n, lo, hi)}, 16n), U32{Sd.Word.shr_by(32n, 16n, W.cat(16n, 16n, lo, hi))}, B.u_shrn_by(16n, W.cat(16n, 16n, lo, hi))) : {_ == U32{W.cat(16n, 16n, hi, Word.zero(16n))} : U32}
-  %Equal.sym(Word(32n), Sd.Word.shr_by(32n, 16n, W.cat(16n, 16n, lo, hi)), B.rpad(16n, 16n, hi), B.shr_by_cat(16n, 16n, lo, hi)) : {U32{_} == U32{W.cat(16n, 16n, hi, Word.zero(16n))} : U32}
-  B.u32_eq(B.rpad(16n, 16n, hi), W.cat(16n, 16n, hi, Word.zero(16n)), B.rpad_is_cat(16n, 16n, B.rpad(16n, 16n, hi), W.cat(16n, 16n, hi, Word.zero(16n)), hi, {==}, {==}))
+def shrn16(+lo: Word(Nu.n16()), +hi: Word(Nu.n16())) -> {U32.shrn(U32{W.cat(Nu.n16(), Nu.n16(), lo, hi)}, Nu.n16()) == U32{W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16()))} : U32}:
+  %Equal.sym(U32, U32.shrn(U32{W.cat(Nu.n16(), Nu.n16(), lo, hi)}, Nu.n16()), U32{Sd.Word.shr_by(Nu.n32(), Nu.n16(), W.cat(Nu.n16(), Nu.n16(), lo, hi))}, B.u_shrn_by(Nu.n16(), W.cat(Nu.n16(), Nu.n16(), lo, hi))) : {_ == U32{W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16()))} : U32}
+  %Equal.sym(Word(Nu.n32()), Sd.Word.shr_by(Nu.n32(), Nu.n16(), W.cat(Nu.n16(), Nu.n16(), lo, hi)), B.rpad(Nu.n16(), Nu.n16(), hi), B.shr_by_cat(Nu.n16(), Nu.n16(), lo, hi)) : {U32{_} == U32{W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16()))} : U32}
+  B.u32_eq(B.rpad(Nu.n16(), Nu.n16(), hi), W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16())), B.rpad_is_cat(Nu.n16(), Nu.n16(), B.rpad(Nu.n16(), Nu.n16(), hi), W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16())), hi, {==}, {==}))
 
-def same_near(h: U32) -> Bo.True(U32.is_lt(U32.and(U32.shrn(h, 16n), 1048575), 524288)):
+def same_near(h: U32) -> Bo.True(U32.is_lt(U32.and(U32.shrn(h, Nu.n16()), 1048575), 524288)):
   match h:
     case U32{+w}:
-      +lo: Word(16n) = Sd.Word.low(16n, 16n, w)
-      +hi: Word(16n) = Sd.Word.high(16n, 16n, w)
-      +m16: Word(16n) = W.cat(4n, 12n, W.ones(4n), Word.zero(12n))
-      +c16: Word(16n) = WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, Word.zero(12n)}}}}
-      %W.cat.eta(16n, 16n, w) : Bo.True(U32.is_lt(U32.and(U32.shrn(U32{_}, 16n), 1048575), 524288))
-      %Equal.sym(U32, U32.shrn(U32{W.cat(16n, 16n, lo, hi)}, 16n), U32{W.cat(16n, 16n, hi, Word.zero(16n))}, shrn16(lo, hi)) : Bo.True(U32.is_lt(U32.and(_, 1048575), 524288))
-      %Equal.sym(Word(32n), Word.and(32n, W.cat(16n, 16n, hi, Word.zero(16n)), W.cat(16n, 16n, W.ones(16n), m16)), W.cat(16n, 16n, hi, Word.zero(16n)),
-        B.u_and_cat(16n, 16n, hi, W.ones(16n), Word.zero(16n), m16, hi, Word.zero(16n), W.and.ones(16n, hi), {==})) : Bo.True(U32.is_lt(U32{_}, 524288))
-      %Equal.sym(Cmp, Word.cmp(32n, W.cat(16n, 16n, hi, Word.zero(16n)), W.cat(16n, 16n, Word.zero(16n), c16)),
-        W.seq(Word.cmp(16n, Word.zero(16n), c16), Word.cmp(16n, hi, Word.zero(16n))),
-        W.cmp.cat(16n, 16n, hi, Word.zero(16n), Word.zero(16n), c16)) : Bo.True(Cmp.is_lt(_))
+      +lo: Word(Nu.n16()) = Sd.Word.low(Nu.n16(), Nu.n16(), w)
+      +hi: Word(Nu.n16()) = Sd.Word.high(Nu.n16(), Nu.n16(), w)
+      +m16: Word(Nu.n16()) = W.cat(4n, 12n, W.ones(4n), Word.zero(12n))
+      +c16: Word(Nu.n16()) = WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, Word.zero(12n)}}}}
+      %W.cat.eta(Nu.n16(), Nu.n16(), w) : Bo.True(U32.is_lt(U32.and(U32.shrn(U32{_}, Nu.n16()), 1048575), 524288))
+      %Equal.sym(U32, U32.shrn(U32{W.cat(Nu.n16(), Nu.n16(), lo, hi)}, Nu.n16()), U32{W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16()))}, shrn16(lo, hi)) : Bo.True(U32.is_lt(U32.and(_, 1048575), 524288))
+      %Equal.sym(Word(Nu.n32()), Word.and(Nu.n32(), W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16())), W.cat(Nu.n16(), Nu.n16(), W.ones(Nu.n16()), m16)), W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16())),
+        B.u_and_cat(Nu.n16(), Nu.n16(), hi, W.ones(Nu.n16()), Word.zero(Nu.n16()), m16, hi, Word.zero(Nu.n16()), W.and.ones(Nu.n16(), hi), {==})) : Bo.True(U32.is_lt(U32{_}, 524288))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), W.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16())), W.cat(Nu.n16(), Nu.n16(), Word.zero(Nu.n16()), c16)),
+        W.seq(Word.cmp(Nu.n16(), Word.zero(Nu.n16()), c16), Word.cmp(Nu.n16(), hi, Word.zero(Nu.n16()))),
+        W.cmp.cat(Nu.n16(), Nu.n16(), hi, Word.zero(Nu.n16()), Word.zero(Nu.n16()), c16)) : Bo.True(Cmp.is_lt(_))
       {==}
 
 # The halves of a table
@@ -351,7 +352,7 @@ def mul_go_zero(+n: Nat, m: Nat, a: Word(m), +acc: Word(n)) -> {Word.mul.go(n, m
 def mul_zero(a: U32) -> {U32.mul(a, 0) == 0 : U32}:
   match a:
     case U32{+x}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.mul.go(32n, 32n, x, Word.zero(32n), Word.zero(32n)), Word.zero(32n), mul_go_zero(32n, 32n, x, Word.zero(32n)))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.mul.go(Nu.n32(), Nu.n32(), x, Word.zero(Nu.n32()), Word.zero(Nu.n32())), Word.zero(Nu.n32()), mul_go_zero(Nu.n32(), Nu.n32(), x, Word.zero(Nu.n32())))
 
 def mul_zero_l(b: U32) -> {U32.mul(0, b) == 0 : U32}:
   match b:

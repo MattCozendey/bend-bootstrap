@@ -13,6 +13,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./bytes.bend as By
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
@@ -300,11 +301,11 @@ def case.code(+me: Me(), o: Nv.Ops, +s: List<&2, Bool>, +s2: List<&2, Bool>, +ds
 def Few(o: Nv.Mode) -> Data:
   match o:
     case Nv.Mode.case{n}:
-      {Nat.is_lt(n, 16n) == True{} : Bool}
+      {Nat.is_lt(n, Nu.n16()) == True{} : Bool}
     case _:
       {True{} == True{} : Bool}
 
-def few.case(few: Bool, -n: Nat, e: {Nat.is_lt(n, 16n) == few : Bool}) -> Few(Nv.Mat.mode.case(few, n)):
+def few.case(few: Bool, -n: Nat, e: {Nat.is_lt(n, Nu.n16()) == few : Bool}) -> Few(Nv.Mat.mode.case(few, n)):
   match few:
     case True{}:
       e
@@ -316,7 +317,7 @@ def few(ds: List<&2, Nv.Pend>, n: Maybe<&2, Nat>) -> Few(Nv.Mat.mode(ds, n)):
     case Con{Nv.Pend.arg{_}, _} _:
       {==}
     case Con{Nv.Pend.two{_}, _} Some{+m}:
-      few.case(Nat.is_lt(m, 16n), m, {==})
+      few.case(Nat.is_lt(m, Nu.n16()), m, {==})
     case Con{Nv.Pend.two{_}, _} None{}:
       {==}
     case Con{Nv.Pend.fields{0n, _}, _} _:

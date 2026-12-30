@@ -14,6 +14,7 @@ import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ./val_view.bend as W
 import ../../Flow/proofs/view.bend as Vf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Names
 # -----
@@ -110,7 +111,7 @@ def con.has(small: Bool, +n: Nat, +w: Word(n), +h: List<&2, Word(8n)>, +k: List<
 
 def u32.has(n: Nat, w: Word(n), +k: List<&2, Word(8n)>, e: {k == Nt.Name.u32() : List<&2, Word(8n)>}) -> Has(Fl.Pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}), k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}):
   Vf.pack.u32.elim(n, w, k, m => u => Fl.Val.con{Fl.Val.word{m, u}, Fl.Val.nil{}}, m => u => r => Has(r, k, Fl.Val.con{Fl.Val.word{m, u}, Fl.Val.nil{}}),
-    u => (%Equal.sym(List<&2, Word(8n)>, k, Nt.Name.u32(), e) : Has(Fl.Val.u32{U32{u}}, _, Fl.Val.con{Fl.Val.word{32n, u}, Fl.Val.nil{}}); {==}),
+    u => (%Equal.sym(List<&2, Word(8n)>, k, Nt.Name.u32(), e) : Has(Fl.Val.u32{U32{u}}, _, Fl.Val.con{Fl.Val.word{Nu.n32(), u}, Fl.Val.nil{}}); {==}),
     m => u => _ => {==})
 
 # what Val.pack.of makes is the constructor k of the fields vs, as a value or as a number
@@ -119,7 +120,7 @@ def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) 
     e0 => (%Equal.sym(List<&2, Word(8n)>, k, Nt.Name.zero(), e0) : Has(Fl.Val.nat{0n}, _, Fl.Val.nil{}); {==}),
     n => e0 => nat.has(Nt.Nat.is_top(n), n, k, e0),
     e0 => (%Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), e0) : Has(Fl.Val.word{0n, WNil{}}, _, Fl.Val.nil{}); {==}),
-    h => n => w => e0 => con.has(Nat.is_lt(n, 32n), n, w, h, k, e0),
+    h => n => w => e0 => con.has(Nat.is_lt(n, Nu.n32()), n, w, h, k, e0),
     n => w => e0 => u32.has(n, w, k, e0),
     s0 => u => _ => {==})(e)
 

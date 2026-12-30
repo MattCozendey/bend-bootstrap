@@ -4,6 +4,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 import ./operand.bend as O
 import ./step.bend as S
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Operations that give a word
 # ===========================
@@ -45,8 +46,8 @@ def with_low(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> Value(25
 def slot(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> Value(26, x1, x2, y1, y2, m, x1, y1):
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (u, (w, {==}))
 
-def plus(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> Value(27, x1, x2, y1, y2, m, U32.add(x1, O.Left(y1, 3n)), U32.add(U32.add(x2, O.Right(y1, 29n)), Me.Bit(U32.is_lt(U32.add(x1, O.Left(y1, 3n)), x1)))):
+def plus(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> Value(27, x1, x2, y1, y2, m, U32.add(x1, O.Left(y1, 3n)), U32.add(U32.add(x2, O.Right(y1, Nu.n29())), Me.Bit(U32.is_lt(U32.add(x1, O.Left(y1, 3n)), x1)))):
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.add(x1, O.Left(y1, 3n)), (w, {==}))
 
-def minus(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> Value(28, x1, x2, y1, y2, m, U32.sub(x1, O.Left(y1, 3n)), U32.sub(U32.sub(x2, O.Right(y1, 29n)), Me.Bit(U32.is_lt(x1, U32.sub(x1, O.Left(y1, 3n)))))):
+def minus(+x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) -> Value(28, x1, x2, y1, y2, m, U32.sub(x1, O.Left(y1, 3n)), U32.sub(U32.sub(x2, O.Right(y1, Nu.n29())), Me.Bit(U32.is_lt(x1, U32.sub(x1, O.Left(y1, 3n)))))):
   +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (U32.sub(x1, O.Left(y1, 3n)), (w, {==}))

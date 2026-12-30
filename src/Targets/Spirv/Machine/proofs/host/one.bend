@@ -25,6 +25,7 @@ import ./law.bend as Lw
 import ./model.bend as M
 import ./cost.bend as Co
 import ./settle.bend as Se
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # One dispatch of the host
 # ========================
@@ -58,17 +59,17 @@ def cost(+n: Nat, +j: Nat, +h: L.Le(j, 1n+n)) -> L.Le(T.Cost(j), Nat.mul(1n+n, T
     T.cost.eq(j), T.cost.eq(1n),
     Co.turns(n, j, Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), h))
 
-def single.def(-u: Unit) -> {Lw.Single() == 28n+Nat.add(28n, T.Cost(1n)) : Nat}:
+def single.def(-u: Unit) -> {Lw.Single() == 28n+Nat.add(Nu.n28(), T.Cost(1n)) : Nat}:
   {==}
 
-def add.fifty_six(+c: Nat) -> {28n+Nat.add(28n, c) == Nat.add(56n, c) : Nat}:
+def add.fifty_six(+c: Nat) -> {28n+Nat.add(Nu.n28(), c) == Nat.add(Nu.n56(), c) : Nat}:
   {==}
 
-def room.of(+words: Nat, +n: Nat, +j: Nat, +c: Nat, +x: Nat, +few: L.Le(Nat.add(56n, c), words), +hc: L.Le(x, Nat.mul(1n+n, c))) -> L.Le(Nat.add(56n, x), Nat.mul(1n+n, words)):
-  fold(56n, c, words, n, x, hc, few, K.le.trans(c, Nat.add(56n, c), words, K.le.right(56n, c), few))
+def room.of(+words: Nat, +n: Nat, +j: Nat, +c: Nat, +x: Nat, +few: L.Le(Nat.add(Nu.n56(), c), words), +hc: L.Le(x, Nat.mul(1n+n, c))) -> L.Le(Nat.add(Nu.n56(), x), Nat.mul(1n+n, words)):
+  fold(Nu.n56(), c, words, n, x, hc, few, K.le.trans(c, Nat.add(Nu.n56(), c), words, K.le.right(Nu.n56(), c), few))
 
-def room(+words: Nat, +n: Nat, +j: Nat, +few: L.Le(Lw.Single(), words), +h: L.Le(j, 1n+n)) -> L.Le(Nat.add(56n, T.Cost(j)), Nat.mul(1n+n, words)):
-  +e = Equal.trans(Nat, Lw.Single(), 28n+Nat.add(28n, T.Cost(1n)), Nat.add(56n, T.Cost(1n)), single.def(Unit{}), add.fifty_six(T.Cost(1n)))
+def room(+words: Nat, +n: Nat, +j: Nat, +few: L.Le(Lw.Single(), words), +h: L.Le(j, 1n+n)) -> L.Le(Nat.add(Nu.n56(), T.Cost(j)), Nat.mul(1n+n, words)):
+  +e = Equal.trans(Nat, Lw.Single(), 28n+Nat.add(Nu.n28(), T.Cost(1n)), Nat.add(Nu.n56(), T.Cost(1n)), single.def(Unit{}), add.fifty_six(T.Cost(1n)))
   room.of(words, n, j, T.Cost(1n), T.Cost(j), (%e : L.Le(_, words); few), cost(n, j, h))
 
 def code.zero(+c: Sh.Code, +r: Nat) -> L.Le(C.Code.cost(c, 0n), C.Code.cost(c, r)):
@@ -82,24 +83,24 @@ def a.low() -> L.Le(15n, C.Code.cost(Ck.A(Ma.Machine.shader()), 0n)):
   {==}
 
 def single.of(+s: Nat, +c: Nat, +sc: Nat, +ac: Nat,
-  es: {s == 28n+Nat.add(28n, c) : Nat},
+  es: {s == 28n+Nat.add(Nu.n28(), c) : Nat},
   ec: {c == sc : Nat},
   h1: L.Le(15n, ac),
-  h2: L.Le(ac, sc)) -> L.Le(71n, s):
-  %Equal.sym(Nat, s, 28n+Nat.add(28n, c), es) : L.Le(71n, _)
-  %Equal.sym(Nat, 28n+Nat.add(28n, c), Nat.add(56n, c), add.fifty_six(c)) : L.Le(71n, _)
-  %Equal.sym(Nat, c, sc, ec) : L.Le(71n, Nat.add(56n, _))
-  K.le.mono(56n, 15n, sc, K.le.trans(15n, ac, sc, h1, h2))
+  h2: L.Le(ac, sc)) -> L.Le(Nu.n71(), s):
+  %Equal.sym(Nat, s, 28n+Nat.add(Nu.n28(), c), es) : L.Le(Nu.n71(), _)
+  %Equal.sym(Nat, 28n+Nat.add(Nu.n28(), c), Nat.add(Nu.n56(), c), add.fifty_six(c)) : L.Le(Nu.n71(), _)
+  %Equal.sym(Nat, c, sc, ec) : L.Le(Nu.n71(), Nat.add(Nu.n56(), _))
+  K.le.mono(Nu.n56(), 15n, sc, K.le.trans(15n, ac, sc, h1, h2))
 
-def single() -> L.Le(71n, Lw.Single()):
+def single() -> L.Le(Nu.n71(), Lw.Single()):
   single.of(Lw.Single(), T.Cost(1n),
     S.Shader.cost(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n),
     C.Code.cost(Ck.A(Ma.Machine.shader()), 0n),
     single.def(Unit{}), T.cost.eq(1n), a.low(),
     shader.low(Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), 1n))
 
-def quiet(+words: Nat, +n: Nat, +few: L.Le(Lw.Single(), words)) -> L.Le(71n, Nat.mul(1n+n, words)):
-  K.le.trans(71n, words, Nat.mul(1n+n, words), K.le.trans(71n, Lw.Single(), words, single(), few), K.le.add(words, Nat.mul(n, words)))
+def quiet(+words: Nat, +n: Nat, +few: L.Le(Lw.Single(), words)) -> L.Le(Nu.n71(), Nat.mul(1n+n, words)):
+  K.le.trans(Nu.n71(), words, Nat.mul(1n+n, words), K.le.trans(Nu.n71(), Lw.Single(), words, single(), few), K.le.add(words, Nat.mul(n, words)))
 
 # The lane 0
 # ----------
@@ -108,18 +109,18 @@ def number(+g: U32, +some: D.Yes(U32.is_lt(0, g))) -> {Ds.Which.input(Ds.Which.o
   %D.nought() : {Ds.Which.input(Ds.Which.of(_, D.Groups(g), D.One()), 28) == Some{St.Number(_, D.Zeros())} : Maybe<&2, Sx.Val>}
   D.number(0n, g, D.less.nat(0, g, some))
 
-def parts(+turns: Nat, +x: Nat, +le: L.Le(Nat.add(56n, x), turns)) -> {Nat.add(28n, Nat.add(28n, Nat.sub(turns, 56n))) == turns : Nat}:
-  K.le.sub(56n, turns, K.le.trans(56n, Nat.add(56n, x), turns, K.le.add(56n, x), le))
+def parts(+turns: Nat, +x: Nat, +le: L.Le(Nat.add(Nu.n56(), x), turns)) -> {Nat.add(Nu.n28(), Nat.add(Nu.n28(), Nat.sub(turns, Nu.n56()))) == turns : Nat}:
+  K.le.sub(Nu.n56(), turns, K.le.trans(Nu.n56(), Nat.add(Nu.n56(), x), turns, K.le.add(Nu.n56(), x), le))
 
-def rest(+turns: Nat, +x: Nat, +le: L.Le(Nat.add(56n, x), turns)) -> L.Le(x, Nat.sub(turns, 56n)):
-  %Equal.sym(Nat, Nat.add(28n, Nat.add(28n, Nat.sub(turns, 56n))), turns, parts(turns, x, le)) : L.Le(Nat.add(56n, x), _)
+def rest(+turns: Nat, +x: Nat, +le: L.Le(Nat.add(Nu.n56(), x), turns)) -> L.Le(x, Nat.sub(turns, Nu.n56())):
+  %Equal.sym(Nat, Nat.add(Nu.n28(), Nat.add(Nu.n28(), Nat.sub(turns, Nu.n56()))), turns, parts(turns, x, le)) : L.Le(Nat.add(Nu.n56(), x), _)
   le
 
-def goes(+j: Nat, +m: Mm.Buffers, +s: Me.St, +turns: Nat, +bs: Mm.Buffers, +h: {S.Shader.run(Ma.Machine.shader(), j, 0, m) == Some{s} : Maybe<&2, Me.St>}, +mem: E.Mem(0, bs, m), +le: L.Le(Nat.add(56n, T.Cost(j)), turns)) ->
-  L.Goes(Nat.add(28n, Nat.add(28n, T.Cost(j))), Ck.Code(), C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), turns), bs):
-  +left = Nat.sub(turns, 56n)
+def goes(+j: Nat, +m: Mm.Buffers, +s: Me.St, +turns: Nat, +bs: Mm.Buffers, +h: {S.Shader.run(Ma.Machine.shader(), j, 0, m) == Some{s} : Maybe<&2, Me.St>}, +mem: E.Mem(0, bs, m), +le: L.Le(Nat.add(Nu.n56(), T.Cost(j)), turns)) ->
+  L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Ck.Code(), C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), turns), bs):
+  +left = Nat.sub(turns, Nu.n56())
   +e = parts(turns, T.Cost(j), le)
-  %e : L.Goes(Nat.add(28n, Nat.add(28n, T.Cost(j))), Ck.Code(), C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), _), bs)
+  %e : L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Ck.Code(), C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), _), bs)
   T.lone(0, 0, D.Zeros(), j, m, s, left, bs, h, mem, rest(turns, T.Cost(j), le))
 
 def started(+words: Nat, +g: U32, +turns: Nat, +t: Mm.Buffers, +some: D.Yes(U32.is_lt(0, g))) ->
@@ -133,11 +134,11 @@ def started(+words: Nat, +g: U32, +turns: Nat, +t: Mm.Buffers, +some: D.Yes(U32.
 
 def done(+words: Nat, +g: U32, +n: Nat, +bs: Mm.Buffers, +order: List<&2, Nat>, +j: Nat, +s: Me.St, +few: L.Le(Lw.Single(), words), +some: D.Yes(U32.is_lt(0, g)), +h: L.Le(j, 1n+n),
   +run: {S.Shader.run(Ma.Machine.shader(), j, 0, Mm.Buffers.settle(bs)) == Some{s} : Maybe<&2, Me.St>}) ->
-  Od.Done(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Ds.Run.new(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), D.Groups(g), Nat.mul(1n+n, words), bs), order):
+  Od.Done(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Ds.Run.new(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), D.Groups(g), Nat.mul(1n+n, words), bs), order):
   +turns = Nat.mul(1n+n, words)
   +m = Mm.Buffers.settle(bs)
-  D.dispatch(words, g, turns, bs, order, Nat.add(28n, Nat.add(28n, T.Cost(j))), C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), turns), some, quiet(words, n, few), started(words, g, turns, C.St.bs(s), some),
-    (%Equal.sym(Ln.Code, Ds.Code.of(Ck.Tree(words)), Ck.Code(), D.code(words)) : L.Goes(Nat.add(28n, Nat.add(28n, T.Cost(j))), _, C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), turns), m);
+  D.dispatch(words, g, turns, bs, order, Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), turns), some, quiet(words, n, few), started(words, g, turns, C.St.bs(s), some),
+    (%Equal.sym(Ln.Code, Ds.Code.of(Ck.Tree(words)), Ck.Code(), D.code(words)) : L.Goes(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), _, C.St.bs(s), T.Start(0, 0, D.Zeros(), C.St.bs(s), turns), m);
       goes(j, m, s, turns, m, run, (Al.settled(bs, 0), Se.twice(bs)), room(words, n, j, few, h))))
 
 # Under the host
@@ -198,8 +199,8 @@ def host(+words: Nat, +g: U32, +most: U32) -> {Sv.Spirv.Host{[Sv.Spirv.Part{Ck.T
 def dispatch(+words: Nat, +g: U32, +most: U32, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Ho.Grows(), +xs: Ho.Bytes(), +qs: Ho.Bytes(), +j: Nat, +s: Me.St, +few: L.Le(Lw.Single(), words),
   +some: D.Yes(U32.is_lt(0, g)), +one: {Sv.Spirv.control(ds, 1) == 0 : U32}, +le: L.Le(j, 1n+Sv.Spirv.turn(ts)),
   +run: {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>}) ->
-  Served(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs):
-  %host(words, g, most) : Served(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), _, Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(_, ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs)
-  dispatch.of(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), words, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), C.St.bs(s), g, most, ds, order, ts, gs, xs, qs, one, size(words),
+  Served(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs):
+  %host(words, g, most) : Served(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), _, Ds.Code.of(Ck.Tree(words)), C.St.bs(s), Sv.Spirv.dispatch(_, ds, order, ts, gs, xs, qs), order, Sv.Spirv.rest(Nat, ts), gs, xs, qs)
+  dispatch.of(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), words, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), C.St.bs(s), g, most, ds, order, ts, gs, xs, qs, one, size(words),
     done(words, g, Sv.Spirv.turn(ts), Fresh(ds, Sv.Spirv.turn(ts)), order, j, s, few, some, le,
       (%ready(ds, Sv.Spirv.turn(ts)) : {S.Shader.run(Ma.Machine.shader(), j, 0, _) == Some{s} : Maybe<&2, Me.St>}; run)))

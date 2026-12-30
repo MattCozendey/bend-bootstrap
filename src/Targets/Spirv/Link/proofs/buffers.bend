@@ -4,6 +4,7 @@ import ../../Model/shared/shared/tree.bend as Tr
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/low.bend as Lo
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Untouched buffers
 # =================
@@ -51,25 +52,25 @@ def low(vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +t: U32, +hne: {U
 # Resizing the array buffer preserves its words but can change its size.
 # ---------------------------------------------------------------------
 
-def Buf.words(buf: Mm.Buffer) -> Tr.Tree<Word(32n)>:
+def Buf.words(buf: Mm.Buffer) -> Tr.Tree<Word(Nu.n32())>:
   match buf:
     case Mm.Buffer{_, ws, _}:
       ws
 
-def BufWords(m: Mm.Buffers, b: U32) -> Maybe<&2, Tr.Tree<Word(32n)>>:
-  Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(32n)>, buf => Buf.words(buf), Mm.Buffers.at(m, b))
+def BufWords(m: Mm.Buffers, b: U32) -> Maybe<&2, Tr.Tree<Word(Nu.n32())>>:
+  Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Buf.words(buf), Mm.Buffers.at(m, b))
 
 def SameBuf2(+m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
-  {BufWords(m2, 2) == BufWords(m, 2) : Maybe<&2, Tr.Tree<Word(32n)>>}
+  {BufWords(m2, 2) == BufWords(m, 2) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
 
 def same2.trans(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
   h1: SameBuf2(m, m1), h2: SameBuf2(m1, m2)) -> SameBuf2(m, m2):
-  Equal.trans(Maybe<&2, Tr.Tree<Word(32n)>>, BufWords(m2, 2), BufWords(m1, 2), BufWords(m, 2), h2, h1)
+  Equal.trans(Maybe<&2, Tr.Tree<Word(Nu.n32())>>, BufWords(m2, 2), BufWords(m1, 2), BufWords(m, 2), h2, h1)
 
 def same2.of.at(+m: Mm.Buffers, +m2: Mm.Buffers,
   e: Same(m, m2, 2)) -> SameBuf2(m, m2):
-  Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, Tr.Tree<Word(32n)>>,
-    mb => Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(32n)>, buf => Buf.words(buf), mb),
+  Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, Tr.Tree<Word(Nu.n32())>>,
+    mb => Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Buf.words(buf), mb),
     Mm.Buffers.at(m2, 2), Mm.Buffers.at(m, 2), e)
 
 def same2.put(+m: Mm.Buffers, +b: U32, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers,

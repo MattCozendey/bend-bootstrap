@@ -20,6 +20,7 @@ import ./check_cx.bend as X
 import ./conv.bend as Cv
 import ./check_lam.bend as Lm
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A type as a term
 # ================
@@ -215,7 +216,7 @@ def all_made(
   match t:
     case Bit{kq, nq, e}:
       %e : Sl.made(c, w, m, S.Mk.two(St.st(m), 17, U32.or(q, 67108864), d, b, 1), Bk.Term.All{_, D2, R0})
-      Sl.mk_two(c, w, m, ok, 17n, U32.or(q, 67108864), d, b, D2, R0, {==}, kq, pd, pb, Cd.older(c, hc, d), Cd.older(c, hc, b),
+      Sl.mk_two(c, w, m, ok, Nu.n17(), U32.or(q, 67108864), d, b, D2, R0, {==}, kq, pd, pb, Cd.older(c, hc, d), Cd.older(c, hc, b),
         (%Equal.sym(Bool, S.Mask.named(U32.or(q, 67108864)), True{}, nq) : Bo.True(Bool.or(_, Mg.Term.lacks(R0, 0n))); {==}))
 
 def fun_all(

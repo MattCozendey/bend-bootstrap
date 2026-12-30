@@ -18,6 +18,7 @@ import ./low.bend as Lo
 import ./tag.bend as Tg
 import ./rel.bend as Re
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Kinds and flags
 # ---------------
@@ -210,20 +211,20 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
 # Kinds are small
 # ---------------
 
-def word.few(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> Tg.Few(Em.Kind.word(m)):
-  Tg.at(33n, m, Bool, +i => U32.is_lt(Em.Kind.word(i), 33554432), +i => True{}, h,
-    Tg.same(33n, Bool, +i => True{}))
+def word.few(m: Nat, h: {Nat.is_le(m, Nms.n32()) == True{} : Bool}) -> Tg.Few(Em.Kind.word(m)):
+  Tg.at(Nms.n33(), m, Bool, +i => U32.is_lt(Em.Kind.word(i), 33554432), +i => True{}, h,
+    Tg.same(Nms.n33(), Bool, +i => True{}))
 
-def hdr.bits(a: Word(18n)) -> Tg.Few(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 6n))):
+def hdr.bits(a: Word(Nms.n18())) -> Tg.Few(U32.or(15, U32.shln(U32{W.cat(Nms.n18(), 14n, a, Word.zero(14n))}, 6n))):
   match a:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
       {==}
 
-def hdr.few(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> Tg.Few(Em.Kind.hdr(m)):
-  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : Tg.Few(U32.or(15, U32.shln(_, 6n)))
-  %N.pad(m, 18n, 14n, h) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
-  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
-  hdr.bits(N.from(18n, m))
+def hdr.few(+m: Nat, h: {N.fits(Nms.n18(), m) == True{} : Bool}) -> Tg.Few(Em.Kind.hdr(m)):
+  %Equal.sym(U32, U32.from_nat(m), U32{N.from(Nms.n32(), m)}, N.u32.from(m)) : Tg.Few(U32.or(15, U32.shln(_, 6n)))
+  %N.pad(m, Nms.n18(), 14n, h) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
+  %Equal.sym(Word(Nms.n32()), Sd.Word.pad(Nms.n18(), 14n, N.from(Nms.n18(), m)), W.cat(Nms.n18(), 14n, N.from(Nms.n18(), m), Word.zero(14n)), W.pad.cat(Nms.n18(), 14n, N.from(Nms.n18(), m))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
+  hdr.bits(N.from(Nms.n18(), m))
 
 def cell.few(t: Nt.Cell, +n: Nu.Nums, m: Nu.Made(n)) -> Tg.Few(Cell.kind(n, t)):
   match t:
@@ -261,8 +262,8 @@ def cell.seven(t: Nt.Cell, +d: Bool, +u: Bool, +n: Nu.Nums, h: Re.Held(n, t)) ->
     case Nt.Cell.frame{}:
       Tg.owned.seven(u, d, 0n, {==})
 
-def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nat.is_le(m, 32n) == True{} : Bool}:
-  Fit.cond(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, v, h)
+def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nat.is_le(m, Nms.n32()) == True{} : Bool}:
+  Fit.cond(Nat.is_le(m, Nms.n32()), Nt.Wd.word{m, w0}, v, h)
 
 def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(n, w)):
   match w:
@@ -317,7 +318,7 @@ def arr.seven(u: Bool) -> Tg.Seven(Tg.Owned(u, 16)):
     case False{}: {==}
 
 def seven(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Seven(Wd.flags(w)):
-  Nv.wd.at.f2(0n, 17n, Type, w, v => Tg.Seven(Wd.flags(v)), _ => {True{} == True{} : Bool},
+  Nv.wd.at.f2(0n, Nms.n17(), Type, w, v => Tg.Seven(Wd.flags(v)), _ => {True{} == True{} : Bool},
     v => T => Re.Ok(n, v) -> T, _ => _ => {==}, {==},
     +t => +d => +a => +u => ok => cell.seven(t, d, u, n, K.p2.snd({Nt.Wd.fit(Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}, Re.Held(n, t), ok)),
     _ => _ => _ => u => _ => arr.seven(u))(o)

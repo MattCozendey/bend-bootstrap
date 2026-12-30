@@ -25,6 +25,7 @@ import ./wrap.bend as Wr
 import ./write.bend as Wt
 import ./end.bend as En
 import ./last.bend as La
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The element before the size
 # ---------------------------
@@ -66,4 +67,4 @@ def write.next(d0: Fl.Code, +p: Js.Twin, +h: Fl.Code, +e0: Fl.Code, +a: Fl.Atom,
   V.code.at.m(14n, Rc.Wrap, d0, z => Rc.Mode.near(ls, a, Fl.Code.put{b, k, x, v0, d1, z}, m), w, z => Goal(p, h, e0, a, w, ls, m, ks, e, g, F, Fl.Code.put{b, k, x, v0, d1, z}), q, {==}, +a2 => +f => +d2 => +q0 => write.goal(p, h, e0, a, w, ls, m, ks, e, g, F, b, k, x, v0, a2, f, d1, d2, inv, wrap.if(Rc.Atom.is(ls, a, b) && (Fl.Atom.is_nil(k) && (Rc.Atom.is(ls, a, a2) && (Rc.Atom.is_there(x, m) && (Rc.Atom.is_there(v0, m))))), Rc.Wrap.start(Some{v0}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m), w, q0)))
 
 def near(d: Fl.Code, +p: Js.Twin, +h: Fl.Code, +e0: Fl.Code, +a: Fl.Atom, +w: Rc.Wrap, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), q: {Rc.Mode.near(ls, a, d, m) == Some{w} : Maybe<&2, Rc.Wrap>}) -> Goal(p, h, e0, a, w, ls, m, ks, e, g, F, d):
-  V.code.at.m2(15n, 16n, Rc.Wrap, d, z => Rc.Mode.near(ls, a, z, m), w, z => Goal(p, h, e0, a, w, ls, m, ks, e, g, F, z), q, {==}, +b => +k => +x => +d1 => +d0 => +q0 => read.next(d0, p, h, e0, a, w, ls, m, ks, e, g, F, b, k, x, d1, inv, q0), +b => +k => +x => +v0 => +d1 => +d0 => +q0 => write.next(d0, p, h, e0, a, w, ls, m, ks, e, g, F, b, k, x, v0, d1, inv, q0))
+  V.code.at.m2(15n, Nu.n16(), Rc.Wrap, d, z => Rc.Mode.near(ls, a, z, m), w, z => Goal(p, h, e0, a, w, ls, m, ks, e, g, F, z), q, {==}, +b => +k => +x => +d1 => +d0 => +q0 => read.next(d0, p, h, e0, a, w, ls, m, ks, e, g, F, b, k, x, d1, inv, q0), +b => +k => +x => +v0 => +d1 => +d0 => +q0 => write.next(d0, p, h, e0, a, w, ls, m, ks, e, g, F, b, k, x, v0, d1, inv, q0))

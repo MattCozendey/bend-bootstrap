@@ -21,6 +21,7 @@ import ./serve.bend as Sr
 import ./turns.bend as Tu
 import ./one.bend as On
 import ./run.bend as R
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # The run of the host is that of the model: the proof
 # ===================================================
@@ -29,39 +30,39 @@ import ./run.bend as R
 # --------------
 
 # u: the steps of the lanes; x: the cost of j turns; c: that of one; p and q: the steps of the lanes but the first one, and 71 for each
-def sum(+u: Nat, +x: Nat, +c: Nat, +jc: Nat, +p: Nat, +q: Nat, +jq: Nat, +kq: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.add(c, jc)), +h3: L.Le(p, q), +h4: L.Le(jc, jq)) ->
-  L.Le(Nat.add(1n+u, kq), Nat.add(1n+Nat.add(28n+Nat.add(28n, c), q), Nat.add(jq, kq))):
-  Li.lin([u, x, c, jc, p, q, jq, kq], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, {==}, (h1, (h2, (h3, (h4, {==})))))
+def sum(+u: Nat, +x: Nat, +c: Nat, +jc: Nat, +p: Nat, +q: Nat, +jq: Nat, +kq: Nat, +h1: L.Le(u, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), x)), p)), +h2: L.Le(x, Nat.add(c, jc)), +h3: L.Le(p, q), +h4: L.Le(jc, jq)) ->
+  L.Le(Nat.add(1n+u, kq), Nat.add(1n+Nat.add(28n+Nat.add(Nu.n28(), c), q), Nat.add(jq, kq))):
+  Li.lin([u, x, c, jc, p, q, jq, kq], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.v{2n}}}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, {==}, (h1, (h2, (h3, (h4, {==})))))
 
-def less(m: Nat) -> L.Le(Nat.mul(K.pred(m), 71n), Nat.mul(m, 71n)):
+def less(m: Nat) -> L.Le(Nat.mul(K.pred(m), Nu.n71()), Nat.mul(m, Nu.n71())):
   match m:
     case 0n:
       {==}
     case 1n++p:
-      K.le.right(71n, Nat.mul(p, 71n))
+      K.le.right(Nu.n71(), Nat.mul(p, Nu.n71()))
 
 # c: what a turn costs; q: 71 for each lane
-def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.mul(1n+j, c)), +h3: L.Le(p, q)) ->
-  L.Le(Nat.add(1n+u, Nat.mul(k, 1n+Nat.add(28n+Nat.add(28n, c), q))), Nat.mul(1n+Nat.add(j, k), 1n+Nat.add(28n+Nat.add(28n, c), q))):
-  +t : Nat = 1n+Nat.add(28n+Nat.add(28n, c), q)
+def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.Le(u, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), x)), p)), +h2: L.Le(x, Nat.mul(1n+j, c)), +h3: L.Le(p, q)) ->
+  L.Le(Nat.add(1n+u, Nat.mul(k, 1n+Nat.add(28n+Nat.add(Nu.n28(), c), q))), Nat.mul(1n+Nat.add(j, k), 1n+Nat.add(28n+Nat.add(Nu.n28(), c), q))):
+  +t : Nat = 1n+Nat.add(28n+Nat.add(Nu.n28(), c), q)
   %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t), Nat.add(Nat.mul(j, t), Nat.mul(k, t)), Li.mul.add.l(j, k, t)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), Nat.add(t, _))
-  sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.lin([c, q], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}}, {==}, {==})))
+  sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.lin([c, q], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}}, {==}, {==})))
 
-def bound.open(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), 71n))) : Nat}:
+def bound.open(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()))) : Nat}:
   {==}
 
-def bound.def(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))) : Nat}:
-  Equal.trans(Nat, Lw.Bound(m, g), Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), 71n))),
-    Nat.mul(m, 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))),
+def bound.def(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(28n+Nat.add(Nu.n28(), T.Cost(1n)), Nat.mul(U32.to_nat(g), Nu.n71()))) : Nat}:
+  Equal.trans(Nat, Lw.Bound(m, g), Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()))),
+    Nat.mul(m, 1n+Nat.add(28n+Nat.add(Nu.n28(), T.Cost(1n)), Nat.mul(U32.to_nat(g), Nu.n71()))),
     bound.open(m, g),
-    Equal.cong(Nat, Nat, s => Nat.mul(m, 1n+Nat.add(s, Nat.mul(U32.to_nat(g), 71n))), Lw.Single(), 28n+Nat.add(28n, T.Cost(1n)), On.single.def(Unit{})))
+    Equal.cong(Nat, Nat, s => Nat.mul(m, 1n+Nat.add(s, Nat.mul(U32.to_nat(g), Nu.n71()))), Lw.Single(), 28n+Nat.add(Nu.n28(), T.Cost(1n)), On.single.def(Unit{})))
 
 # a dispatch of j turns takes no more than what the bound has for it
-def bound(+g: U32, +j: Nat, +k: Nat, +u: Nat, +h: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)))) -> L.Le(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g)):
-  +t : Nat = 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))
+def bound(+g: U32, +j: Nat, +k: Nat, +u: Nat, +h: L.Le(u, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())))) -> L.Le(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g)):
+  +t : Nat = 1n+Nat.add(28n+Nat.add(Nu.n28(), T.Cost(1n)), Nat.mul(U32.to_nat(g), Nu.n71()))
   %Equal.sym(Nat, Lw.Bound(k, g), Nat.mul(k, t), bound.def(k, g)) : L.Le(Nat.add(1n+u, _), Lw.Bound(1n+Nat.add(j, k), g))
   %Equal.sym(Nat, Lw.Bound(1n+Nat.add(j, k), g), Nat.mul(1n+Nat.add(j, k), t), bound.def(1n+Nat.add(j, k), g)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), _)
-  sums(u, T.Cost(j), T.Cost(1n), j, k, Nat.mul(K.pred(U32.to_nat(g)), 71n), Nat.mul(U32.to_nat(g), 71n), h, On.cost(j, j, K.le.succ(j, j, K.le.refl(j))), less(U32.to_nat(g)))
+  sums(u, T.Cost(j), T.Cost(1n), j, k, Nat.mul(K.pred(U32.to_nat(g)), Nu.n71()), Nat.mul(U32.to_nat(g), Nu.n71()), h, On.cost(j, j, K.le.succ(j, j, K.le.refl(j))), less(U32.to_nat(g)))
 
 def cancel(a: Nat, +b: Nat, +c: Nat, h: L.Le(Nat.add(a, b), Nat.add(a, c))) -> L.Le(b, c):
   match a:
@@ -112,7 +113,7 @@ def ends.rel(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Oc.Outcome, +k: Nat,
       ih(k)(lt)(ds)(os)(ts)(gs)(xs)(qs)(f)((%b : {M.Steps(k, _, most) == M.Cfg.end{o} : M.Cfg}; e))(enough)
 
 def ends.step(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Oc.Outcome, +j: Nat, +k: Nat, +lt: L.Le(1n+k, n), +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +f: Nat, +enough: L.Le(Lw.Bound(1n+Nat.add(j, k), g), f), ih: Ih(n, words, g, most, o),
-  +u: Nat, +y: Sv.Spirv.Next, +d: M.Cfg, +os: List<&2, Nat>, p: K.P2(L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n))), K.P2(Sr.Rel(Lw.Host(words, g, most), os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(Lw.Host(words, g, most))) == M.Cfg.end{o} : M.Cfg})),
+  +u: Nat, +y: Sv.Spirv.Next, +d: M.Cfg, +os: List<&2, Nat>, p: K.P2(L.Le(u, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71()))), K.P2(Sr.Rel(Lw.Host(words, g, most), os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(Lw.Host(words, g, most))) == M.Cfg.end{o} : M.Cfg})),
   go: @+f2: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f2), x, Lw.Host(words, g, most)) == Sv.Spirv.go(f2, y, Lw.Host(words, g, most)) : Oc.Outcome}) -> {Sv.Spirv.go(f, x, Lw.Host(words, g, most)) == o : Oc.Outcome}:
   match p:
     case (+le, (rel, e)):
@@ -124,7 +125,7 @@ def ends.step(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Oc.Outcome, +j: Nat
         ends.rel(n, words, g, most, o, k, lt, os, ts, y, d, f2, (%R.most.is(words, g, most) : {M.Steps(k, d, _) == M.Cfg.end{o} : M.Cfg}; e), rest.le(1n+u, Lw.Bound(k, g), f, all), ih, rel))
 
 def ends.next(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Oc.Outcome, +j: Nat, +k: Nat, +lt: L.Le(1n+k, n), +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +f: Nat, +enough: L.Le(Lw.Bound(1n+Nat.add(j, k), g), f), ih: Ih(n, words, g, most, o),
-  h: R.Joined(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), Lw.Host(words, g, most), ts, x, k, M.Cfg.end{o})) -> {Sv.Spirv.go(f, x, Lw.Host(words, g, most)) == o : Oc.Outcome}:
+  h: R.Joined(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), Lw.Host(words, g, most), ts, x, k, M.Cfg.end{o})) -> {Sv.Spirv.go(f, x, Lw.Host(words, g, most)) == o : Oc.Outcome}:
   match h:
     case (+u, (+y, (+d, (+os, (p, go))))):
       ends.step(n, words, g, most, o, j, k, lt, ts, x, f, enough, ih, u, y, d, os, p, go)
@@ -231,7 +232,7 @@ def goes.whole(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw
   {Sv.Spirv.go(1n+f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Oc.Outcome.not_done{} : Oc.Outcome}:
   match p1 p2:
     case Tuple{+a, +run} Tuple{+d, +e}:
-      goes.next(f, words, g, most, c, on, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), k, Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
+      goes.next(f, words, g, most, c, on, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), k, Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
         long.rest(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts)), j, k, (%d : L.Le(2n+Nat.add(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts))), _); long), a), ih,
         R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, c, one, a, run, e))
 

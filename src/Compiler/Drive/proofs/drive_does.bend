@@ -18,6 +18,7 @@ import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_run.bend as Ru
 import ./drive_ops.bend as Op
+import ../../../Shared/proofs/nums.bend as Nu
 
 # from the values env and the frames fs on, the code c, written on the way to the world w,
 # does what K does in a block of the rank q that started where x does
@@ -224,6 +225,6 @@ def shape.does(r: Maybe<&2, Nat>, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven
   Does(Dr.Shape.then(r, yes, no), cx, x, q, p, env, fs):
   match r:
     case Some{+n}:
-      shape.if(Nat.is_lt(n, 16n), n, yes, no, cx, x, q, p, env, fs, h, g)
+      shape.if(Nat.is_lt(n, Nu.n16()), n, yes, no, cx, x, q, p, env, fs, h, g)
     case None{}:
       g

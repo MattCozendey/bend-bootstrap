@@ -17,6 +17,7 @@ import ./arr_get.bend as Ag
 import ./arr_dir.bend as Ad
 import ./arr_sweep.bend as Sw
 import ./gc_kept.bend as Ke
+import ../../../Shared/proofs/nums.bend as Nu
 
 # no leaf of the tree is a word of an array: the trees of Select's values have none
 def Pure(x: Sp.Tree) -> Data:
@@ -103,7 +104,7 @@ def Arr.of(+ds: List<&2, A.Blk>, +z: Sp.Tree, +w: Nt.Wd) -> Data:
   Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => Sp.And({w == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, A.Arr(ds, a, s, k, z))))))
 
 def arr.of(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, w: Nt.Wd, h: A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w})) -> Arr.of(ds, Sp.Tree.cell{t, d, xs}, w):
-  Nv.wd.at.f(17n, Data, w,
+  Nv.wd.at.f(Nu.n17(), Data, w,
     u => A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{u}), _ => Empty,
     u => R => R -> Arr.of(ds, Sp.Tree.cell{t, d, xs}, u),
     +u => e0 => Empty.absurd(Arr.of(ds, Sp.Tree.cell{t, d, xs}, u), e0),

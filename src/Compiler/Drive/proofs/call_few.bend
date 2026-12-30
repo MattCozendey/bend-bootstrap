@@ -26,6 +26,7 @@ import ./den.bend as D
 import ./call_on.bend as O
 import ./call_defs.bend as Df
 import ../../Build/proofs/whole.bend as Bw
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Runs
 # ----
@@ -308,13 +309,13 @@ def lams.ok(b: Bk.Term, -q: Bk.Quan, +n: Nat, eq: {is_two(q) == False{} : Bool},
 def lams.s(q: Bk.Quan, +b: Bk.Term, +n: Nat, h: {Nat.is_le(1n+n, Fc.Term.lams(Bk.Term.Lam{q, b})) == True{} : Bool}) -> More(q, b, n):
   match q:
     case Bk.Quan.Q0{}:
-      +eb = Tv.term.at.f(19n, Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q0{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
+      +eb = Tv.term.at.f(Nu.n19(), Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q0{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
       lams.ok(b, Bk.Quan.Q0{}, n, {==}, (%eb : {Nat.is_le(1n+n, _) == True{} : Bool}; h))
     case Bk.Quan.Q1{}:
-      +eb = Tv.term.at.f(19n, Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q1{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
+      +eb = Tv.term.at.f(Nu.n19(), Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q1{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
       lams.ok(b, Bk.Quan.Q1{}, n, {==}, (%eb : {Nat.is_le(1n+n, _) == True{} : Bool}; h))
     case Bk.Quan.Q2{}:
-      +eb = Tv.term.at.f(19n, Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q2{}, u}) == 0n : Nat}, _ => {0n == 0n : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
+      +eb = Tv.term.at.f(Nu.n19(), Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q2{}, u}) == 0n : Nat}, _ => {0n == 0n : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
       le.zero(More(Bk.Quan.Q2{}, b, n), n, (%eb : {Nat.is_le(1n+n, _) == True{} : Bool}; h))
 
 # K's walk of the node u with the list r of arguments, which has the flags ds; e: the

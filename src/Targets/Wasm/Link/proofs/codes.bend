@@ -25,6 +25,7 @@ import ./tests.bend as Te
 import ./exprs.bend as Ex
 import ./fits.bend as Fi
 import ./cells.bend as Ce
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Is() -> Data:
   Ad.Is()
@@ -205,7 +206,7 @@ def Me(me: Em.Self, +cx: Ad.Cx, +n: Nat) -> Data:
     case Em.Self.none{}:
       Unit
     case Em.Self.loop{_, +k, +d}:
-      K.P2({N.fits(32n, d) == True{} : Bool}, K.P2({List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, {Nat.is_le(k, n) == True{} : Bool}))
+      K.P2({N.fits(Nms.n32(), d) == True{} : Bool}, K.P2({List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, {Nat.is_le(k, n) == True{} : Bool}))
 
 def me.next(me: Em.Self, -cx: Ad.Cx, +n: Nat, h: Me(me, cx, n)) -> Me(me, cx, 1n+n):
   match me:
@@ -216,11 +217,11 @@ def me.next(me: Em.Self, -cx: Ad.Cx, +n: Nat, h: Me(me, cx, n)) -> Me(me, cx, 1n
       (b, c) = r
       (a, (b, K.le.succ(k, n, c)))
 
-def me.if(b: Bool, -f: Nt.Fn, -k: Nat, +d: Nat, -cx: Ad.Cx, -n: Nat, +e: {Nat.is_lt(d, 100n) == b : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, l: {Nat.is_le(k, n) == True{} : Bool}) ->
+def me.if(b: Bool, -f: Nt.Fn, -k: Nat, +d: Nat, -cx: Ad.Cx, -n: Nat, +e: {Nat.is_lt(d, Nms.n100()) == b : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, l: {Nat.is_le(k, n) == True{} : Bool}) ->
   Me(Em.Self.if(b, f, k, 1n+d), Ad.Cx.in(cx), n):
   match b:
     case True{}:
-      (N.fits.le(32n, 1n+d, 100n, K.lt.le(d, 100n, e), {==}), (g, l))
+      (N.fits.le(Nms.n32(), 1n+d, Nms.n100(), K.lt.le(d, Nms.n100(), e), {==}), (g, l))
     case False{}:
       Unit{}
 
@@ -231,7 +232,7 @@ def me.in(me: Em.Self, -cx: Ad.Cx, -n: Nat, h: Me(me, cx, n)) -> Me(Em.Self.in(m
     case Em.Self.loop{+f, +k, +d}:
       (_, r) = h
       (b, c) = r
-      me.if(Nat.is_lt(d, 100n), f, k, d, cx, n, {==}, b, c)
+      me.if(Nat.is_lt(d, Nms.n100()), f, k, d, cx, n, {==}, b, c)
 
 # the word of the local i
 def loc.is(e: Nt.Exp, +i: Nat, h: {Em.Loc.is(e, i) == True{} : Bool}) -> {e == Nt.Exp.loc{i} : Nt.Exp}:
@@ -299,7 +300,7 @@ def news.set(es: List<&2, Nt.Exp>, +i: Nat, +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, 
         Ex.has(i, n, c, K.le.lt(i, n, K.le.trans(1n+i, 1n+Nat.add(j, i), n, (%K.add.comm(i, j) : {Nat.is_le(i, _) == True{} : Bool}; K.le.add(i, j) : {Nat.is_le(1n+i, 1n+Nat.add(j, i)) == True{} : Bool}), h)), l),
         +vs => news.set(rest, 1n+i, Em.New.set(b, i, ps), vs, c, n, l, (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), K.add.succ(j, i)) : {Nat.is_le(_, n) == True{} : Bool}; h : {Nat.is_le(Nat.add(j, 1n+i), n) == True{} : Bool})))
 
-def br.end(+d: Nat, +c: Ad.Cx, +f: {N.fits(32n, d) == True{} : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}) -> End([Em.Instr.br{U32.from_nat(d)}], Nil{}, c):
+def br.end(+d: Nat, +c: Ad.Cx, +f: {N.fits(Nms.n32(), d) == True{} : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}) -> End([Em.Instr.br{U32.from_nat(d)}], Nil{}, c):
   (Equal.cong(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Bool, m => T.Ends.one(T.Br.typed(m), True{}), Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), Some{Nil{}},
     Equal.trans(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d), Some{Nil{}}, I.vat(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d, f), g)), ({==}, {==}))
 

@@ -35,6 +35,7 @@ import ./done_read.bend as Dr
 import ./strict_fields.bend as Sf
 import ./strict.bend as St
 import ../../Flow/proofs/view.bend as Fv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What Rt.strict makes
 # --------------------
@@ -249,20 +250,20 @@ def open.field(+u: Fl.Val, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.He
 # -------
 
 # the end of the memory is past the fields that Rt.strict makes
-def end.low(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h)) -> Gc.Le(24n, Rf.End(h)):
+def end.low(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h)) -> Gc.Le(Nu.n24(), Rf.End(h)):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       +lv = Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live)
-      %Gr.live.pages(y, q, max, r, g, new, old, lv) : Gc.Le(24n, _)
+      %Gr.live.pages(y, q, max, r, g, new, old, lv) : Gc.Le(Nu.n24(), _)
       Sf.end.low(y, layout, q, max, r, g, new, old, lv, spare)
 
-def made.of.ctor(+k0: List<&2, Word(8n)>, +vs: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(24n, Rf.End(h)), shape: Shape(Fl.Val.ctor{k0, vs}), fields: Ds.Here.fields(h, Fl.Val.ctor{k0, vs}, m, Rt.Strict.fields())) -> Made(Fl.Val.ctor{k0, vs}, Ds.Here.with(h, m), Rt.Strict.fields()):
+def made.of.ctor(+k0: List<&2, Word(8n)>, +vs: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(Nu.n24(), Rf.End(h)), shape: Shape(Fl.Val.ctor{k0, vs}), fields: Ds.Here.fields(h, Fl.Val.ctor{k0, vs}, m, Rt.Strict.fields())) -> Made(Fl.Val.ctor{k0, vs}, Ds.Here.with(h, m), Rt.Strict.fields()):
   match h shape:
     case Ss.Here{+m0, +r, +g, +new, +old} Tuple{+good, few}:
       +end = Nat.mul(Hp.Eng.pages(g), Nt.Page.words())
-      (good, (fields, L.lin([Fl.Val.length(vs), end], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], (few, (low, Unit{})), {==})))
+      (good, (fields, L.lin([Fl.Val.length(vs), end], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{Nu.n24()}, L.V{1n}}], (few, (low, Unit{})), {==})))
 
-def made.of(u: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(24n, Rf.End(h)), shape: Shape(u), fields: Ds.Here.fields(h, u, m, Rt.Strict.fields())) -> Made(u, Ds.Here.with(h, m), Rt.Strict.fields()):
+def made.of(u: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(Nu.n24(), Rf.End(h)), shape: Shape(u), fields: Ds.Here.fields(h, u, m, Rt.Strict.fields())) -> Made(u, Ds.Here.with(h, m), Rt.Strict.fields()):
   Fv.val.at.f2(4n, 8n, Data, u, z => Shape(z), _ => Empty,
     z => sh => sh -> Ds.Here.fields(h, z, m, Rt.Strict.fields()) -> Made(z, Ds.Here.with(h, m), Rt.Strict.fields()),
     z => no => _ => Empty.absurd(Made(z, Ds.Here.with(h, m), Rt.Strict.fields()), no), {==},

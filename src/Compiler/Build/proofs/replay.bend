@@ -16,6 +16,7 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Drive/impl.bend as Dr
 import ../../Drive/proofs/fast_run.bend as Fr
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists of choices
 # ----------------
@@ -233,7 +234,7 @@ def shape.ok(r: Maybe<&2, Nat>, -ys: Nat -> Dr.Chooser -> Dr.Driven, -nz: Dr.Cho
   Drives(Dr.Shape.then(r, r0 => ys(r0, With(m, z, lg)), u => nz(With(m, z, lg))), lg, h => Dr.Shape.then(r, r0 => ys(r0, h), u => nz(h))):
   match r:
     case Some{+r0}:
-      small.ok(Nat.is_lt(r0, 16n), r0, ys, nz, m, z, lg, y, n)
+      small.ok(Nat.is_lt(r0, Nu.n16()), r0, ys, nz, m, z, lg, y, n)
     case None{}:
       n
 

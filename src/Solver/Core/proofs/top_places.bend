@@ -15,6 +15,7 @@ import ./top_nums.bend as T
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A place of any number
 # =====================
@@ -41,23 +42,23 @@ def and_low(d: Nat, w: Nat, x: Word(w)) -> Bo.True(Nat.is_lt(Word.to_nat(w, Word
       %Equal.sym(Nat, N.to(1n+w, WCon{Bool.and(b, True{}), Word.and(w, t, N.from(w, P.Ones(p)))}), Q.bit(Bool.and(b, True{}), N.to(w, Word.and(w, t, N.from(w, P.Ones(p))))), Q.to.bit(w, Bool.and(b, True{}), Word.and(w, t, N.from(w, P.Ones(p))))) : Bo.True(Nat.is_lt(_, P.Pow(1n+p)))
       B.bit_lt(Bool.and(b, True{}), Word.to_nat(w, Word.and(w, t, N.from(w, P.Ones(p)))), P.Pow(p), and_low(p, w, t))
 
-def wrap_is(+d: Nat, x: U32) -> {P.Wrap(U.U(P.Pow(d)), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}:
-  %Equal.sym(Nat, P.Pow(d), 1n+P.Ones(d), P.pow_ones(d)) : {P.Wrap(U.U(_), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
-  %Equal.sym(U32, U32.sub(U.U(1n+P.Ones(d)), 1), U.U(P.Ones(d)), U321.succ.pred(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
-  %Equal.sym(U32, U.U(P.Ones(d)), U32{N.from(32n, P.Ones(d))}, N.u32.from(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
+def wrap_is(+d: Nat, x: U32) -> {P.Wrap(U.U(P.Pow(d)), x) == U32.and(x, U32{N.from(Nu.n32(), P.Ones(d))}) : U32}:
+  %Equal.sym(Nat, P.Pow(d), 1n+P.Ones(d), P.pow_ones(d)) : {P.Wrap(U.U(_), x) == U32.and(x, U32{N.from(Nu.n32(), P.Ones(d))}) : U32}
+  %Equal.sym(U32, U32.sub(U.U(1n+P.Ones(d)), 1), U.U(P.Ones(d)), U321.succ.pred(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(Nu.n32(), P.Ones(d))}) : U32}
+  %Equal.sym(U32, U.U(P.Ones(d)), U32{N.from(Nu.n32(), P.Ones(d))}, N.u32.from(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(Nu.n32(), P.Ones(d))}) : U32}
   {==}
 
-def cut_low(+d: Nat, x: U32) -> Bo.True(Nat.is_lt(U32.to_nat(U32.and(x, U32{N.from(32n, P.Ones(d))})), P.Pow(d))):
+def cut_low(+d: Nat, x: U32) -> Bo.True(Nat.is_lt(U32.to_nat(U32.and(x, U32{N.from(Nu.n32(), P.Ones(d))})), P.Pow(d))):
   match x:
     case U32{w}:
-      and_low(d, 32n, w)
+      and_low(d, Nu.n32(), w)
 
 # the place that the number k is
 def Place(d: Nat, k: U32) -> Nat:
   U32.to_nat(P.Wrap(U.U(P.Pow(d)), k))
 
 def place_low(+d: Nat, +x: U32) -> Bo.True(Nat.is_lt(Place(d, x), P.Pow(d))):
-  %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), x), U32.and(x, U32{N.from(32n, P.Ones(d))}), wrap_is(d, x)) : Bo.True(Nat.is_lt(U32.to_nat(_), P.Pow(d)))
+  %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), x), U32.and(x, U32{N.from(Nu.n32(), P.Ones(d))}), wrap_is(d, x)) : Bo.True(Nat.is_lt(U32.to_nat(_), P.Pow(d)))
   cut_low(d, x)
 
 def place_wrap(+d: Nat, +x: U32) -> {P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))) == P.Wrap(U.U(P.Pow(d)), x) : U32}:

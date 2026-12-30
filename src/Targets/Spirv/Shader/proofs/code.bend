@@ -18,6 +18,7 @@ import ./env.bend as E
 import ./slots.bend as S
 import ./exp.bend as X
 import ./jump.bend as J
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The blocks of a piece of code do what it means
 # ==============================================
@@ -268,7 +269,7 @@ def St.bs(s: Me.St) -> Mm.Buffers:
 
 # where the case with the number k is, when the first one has the number i and its label comes after j; g: where they go on
 def To(cs: Sh.Code, i: U32, k: U32, g: U32, j: U32) -> U32:
-  Ln.Case.find(Tt.Cases.list(cs, i, j), Sd.Word.pad(32n, 32n, Me.Word.of(k)), g)
+  Ln.Case.find(Tt.Cases.list(cs, i, j), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)), g)
 
 # what the lane does from c on: a chain of cases starts with a jump
 def Runs(is_cases: Bool, +c: Sh.Code, +f: F.Fix, +n: U32, +i: U32, +k: U32, +g: U32, +j: U32, +t: Tt.Tail, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat) -> Type:
@@ -322,7 +323,7 @@ def either(b: Bool, -N: Type, +f: F.Fix, +yes: U32, +no: U32, +vs: List<&2, U32>
     case False{}:
       J.jump.le(f, no, vs, m, r2, Nat.max(r1, r2), max.r(r1, r2), y(h)(z))
 
-def case.find.pick(cs: List<&2, Sx.Case>, b: Bool, +to: U32, +w: Word(64n), +d: U32) ->
+def case.find.pick(cs: List<&2, Sx.Case>, b: Bool, +to: U32, +w: Word(Nu.n64()), +d: U32) ->
   {Ln.Case.find.go(cs, b, to, w, d) == Bool.pick(U32, b, to, Ln.Case.find(cs, w, d)) : U32}:
   match cs b:
     case Nil{} True{}: {==}
@@ -333,9 +334,9 @@ def case.find.pick(cs: List<&2, Sx.Case>, b: Bool, +to: U32, +w: Word(64n), +d: 
 def to.case(-a: Sh.Code, +cs: Sh.Code, i: U32, +k: U32, +g: U32, +j: U32) -> {To(Sh.Code.case{a, cs}, i, k, g, j) == Bool.pick(U32, U32.is_eq(i, k), U32.inc(j), To(cs, U32.inc(i), k, g, U32.inc(j))) : U32}:
   match i:
     case U32{+w}:
-      +p = I.Int.is_eq(64n, Sd.Word.pad(32n, 32n, w), Sd.Word.pad(32n, 32n, Me.Word.of(k)))
+      +p = I.Int.is_eq(Nu.n64(), Sd.Word.pad(Nu.n32(), Nu.n32(), w), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)))
       Equal.trans(U32,
-        Ln.Case.find.go(Tt.Cases.list(cs, U32.inc(U32{w}), U32.inc(j)), p, U32.inc(j), Sd.Word.pad(32n, 32n, Me.Word.of(k)), g),
+        Ln.Case.find.go(Tt.Cases.list(cs, U32.inc(U32{w}), U32.inc(j)), p, U32.inc(j), Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)), g),
         Bool.pick(U32, p, U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
         Bool.pick(U32, U32.is_eq(U32{w}, k), U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
         case.find.pick(Tt.Cases.list(cs, U32.inc(U32{w}), U32.inc(j)), p, U32.inc(j), Sd.Word.pad(32n, 32n, Me.Word.of(k)), g),
@@ -355,7 +356,7 @@ def cond(+f: F.Fix, +x: U32, +yes: U32, +no: U32, +g: Sx.Merge, +b: Bool, +vs: L
   vt => q => vals => bs => left => env => le => J.cond.go(left, f, x, yes, no, b, vs, m, r, vt, q, vals, bs, env, le, next)
 
 def switch(+f: F.Fix, +x: U32, +d: U32, +cs: List<&2, Sx.Case>, +g: Sx.Merge, +k: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat,
-  next: J.Jump(f, Ln.Case.find(cs, Sd.Word.pad(32n, 32n, Me.Word.of(k)), d), vs, m, r)) -> From(f, Tt.Tail{Nil{}, g, Sx.Term.switch{x, d, cs}}, [x], [Sp.Lit(k)], vs, m, 1n+r):
+  next: J.Jump(f, Ln.Case.find(cs, Sd.Word.pad(Nu.n32(), Nu.n32(), Me.Word.of(k)), d), vs, m, r)) -> From(f, Tt.Tail{Nil{}, g, Sx.Term.switch{x, d, cs}}, [x], [Sp.Lit(k)], vs, m, 1n+r):
   vt => q => vals => bs => left => env => le => J.switch.go(left, f, x, d, cs, k, vs, m, r, vt, q, vals, bs, env, le, next)
 
 # whether the word x is not 0, and a jump by that

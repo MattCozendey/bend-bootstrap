@@ -5,6 +5,7 @@ import ../../../Model/shared/shared/tree.bend as Tr
 import ../../../Model/shared/memory.bend as Mm
 import ../../../Model/shared/lane.bend as Ln
 import ../../../Model/shared/proofs/alone.bend as Al
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # The host looks at no mark
 # =========================
@@ -48,7 +49,7 @@ def control.of(m: Maybe<&2, Mm.Buffer>, +n: U32) -> {Maybe.default(&2, U32, Mayb
     case None{}:
       {==}
     case Some{+b}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Mm.Buffer.word(Mm.Buffer.settle(b), n), Mm.Buffer.word(b, n), Al.word.settle(b, n))
+      Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Mm.Buffer.word(Mm.Buffer.settle(b), n), Mm.Buffer.word(b, n), Al.word.settle(b, n))
 
 # LAW
 def control(+bs: Mm.Buffers, +n: U32) -> {Sv.Spirv.control(Mm.Buffers.settle(bs), n) == Sv.Spirv.control(bs, n) : U32}:
@@ -86,15 +87,15 @@ def has(+b: Mm.Buffer, +a: U32, +n: U32) -> {Sv.Spirv.has(Mm.Buffer.settle(b), a
   Equal.cong(U32, Bool, s => Bool.and(Bool.and(Ln.U32.fits(a, 3), Bool.not(U32.is_lt(s, Ln.U32.div4(a)))), Bool.not(U32.is_lt(U32.mul(U32.sub(s, Ln.U32.div4(a)), 4), n))),
     Mm.Buffer.size(Mm.Buffer.settle(b)), Mm.Buffer.size(b), Al.size.settle(b))
 
-def bytes.of(k: Nat, +at: U32, +n: U32, +ws: Tr.Tree<Word(32n)>, +cs: Tr.Tree<Mm.Cell>) ->
+def bytes.of(k: Nat, +at: U32, +n: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>) ->
   {Sv.Spirv.bytes(k, at, Mm.Buffer{n, ws, Tr.Tree.none{}}) == Sv.Spirv.bytes(k, at, Mm.Buffer{n, ws, cs}) : List<&2, Word(8n)>}:
   match k:
     case 0n:
       {==}
     case 1n++p:
       +w = Mm.Buffer.word(Mm.Buffer{n, ws, cs}, at)
-      +l = Sd.Word.low(16n, 16n, w)
-      +h = Sd.Word.high(16n, 16n, w)
+      +l = Sd.Word.low(Nu.n16(), Nu.n16(), w)
+      +h = Sd.Word.high(Nu.n16(), Nu.n16(), w)
       Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, r => Con{Sd.Word.low(8n, 8n, l), Con{Sd.Word.high(8n, 8n, l), Con{Sd.Word.low(8n, 8n, h), Con{Sd.Word.high(8n, 8n, h), r}}}},
         Sv.Spirv.bytes(p, U32.inc(at), Mm.Buffer{n, ws, Tr.Tree.none{}}), Sv.Spirv.bytes(p, U32.inc(at), Mm.Buffer{n, ws, cs}), bytes.of(p, U32.inc(at), n, ws, cs))
 
@@ -133,7 +134,7 @@ def write(xs: List<&2, Word(8n)>, +at: U32, b: Mm.Buffer) -> {Sv.Spirv.write(xs,
     case Con{x, Con{y, Con{z, Nil{}}}} Mm.Buffer{n, ws, cs}:
       {==}
     case Con{+x, Con{+y, Con{+z, Con{+t, +rest}}}} Mm.Buffer{+n, +ws, +cs}:
-      write(rest, U32.inc(at), Mm.Buffer.with_word(Mm.Buffer{n, ws, cs}, at, Sd.Word.cat(8n, 24n, x, Sd.Word.cat(8n, 16n, y, Sd.Word.cat(8n, 8n, z, t)))))
+      write(rest, U32.inc(at), Mm.Buffer.with_word(Mm.Buffer{n, ws, cs}, at, Sd.Word.cat(8n, Nu.n24(), x, Sd.Word.cat(8n, Nu.n16(), y, Sd.Word.cat(8n, 8n, z, t)))))
 
 def Put(+cs: Mm.Buffers, +a: U32, +m: U32, +xs: List<&2, Word(8n)>, b: Maybe<&2, Mm.Buffer>) -> Maybe<&2, Mm.Buffers>:
   Maybe.bind(&2, Mm.Buffer, Mm.Buffers, b, +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, a, m), Some{Mm.Buffers.with(cs, 1, Sv.Spirv.write(xs, Ln.U32.div4(a), b))}, None{}))

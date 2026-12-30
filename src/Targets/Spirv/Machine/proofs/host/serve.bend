@@ -5,6 +5,7 @@ import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/memory.bend as Mm
 import ./model.bend as M
 import ./settle.bend as Se
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # What the host does after a dispatch is what the model says
 # ==========================================================
@@ -108,31 +109,31 @@ def constant(n: Nat, -x: M.Cfg) -> Cases(n, _ => {x == x : M.Cfg}):
     case 0n: {==}
     case 1n+p: (r => {==}, constant(p, x))
 
-def high(b0: Bool, b1: Bool, b2: Bool, w: Word(29n), +m: Mm.Buffers, +a: U32, +n: U32, +r: M.Rest, +most: U32, z: {Zero(29n, w) == False{} : Bool}) ->
+def high(b0: Bool, b1: Bool, b2: Bool, w: Word(Nu.n29()), +m: Mm.Buffers, +a: U32, +n: U32, +r: M.Rest, +most: U32, z: {Zero(Nu.n29(), w) == False{} : Bool}) ->
   {M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} False{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case False{} True{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} True{} False{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case False{} False{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} False{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case False{} True{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
     case True{} True{} True{}:
-      lowest(29n, w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(29n, M.Cfg.bad{}))
+      lowest(Nu.n29(), w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, constant(Nu.n29(), M.Cfg.bad{}))
 
 # The others
 # ----------
 
 def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes()) ->
-  Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(29n)}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(29n)}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
+  Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match b0 b1 b2:
     case False{} False{} False{}:
       Inr{Inr{(ds, (gs, (xs, (qs, ({==}, {==})))))}}
@@ -159,11 +160,11 @@ def low(b0: Bool, b1: Bool, b2: Bool, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U3
     case True{} True{} True{}:
       Inl{{==}}
 
-def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(29n), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), e: {Zero(29n, w) == z : Bool}) ->
+def by(z: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +w: Word(Nu.n29()), +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Grows(), +xs: M.Bytes(), +qs: M.Bytes(), e: {Zero(Nu.n29(), w) == z : Bool}) ->
   Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match z:
     case True{}:
-      %Equal.sym(Word(29n), w, Word.zero(29n), zero.is(29n, w, e)) :
+      %Equal.sym(Word(Nu.n29()), w, Word.zero(Nu.n29()), zero.is(Nu.n29(), w, e)) :
         Rel(h, order, ts, Sv.Spirv.serve(U32{WCon{b0, WCon{b1, WCon{b2, _}}}}, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, _}}}}, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
       low(b0, b1, b2, h, ds, a, n, order, ts, gs, xs, qs)
     case False{}:
@@ -174,4 +175,4 @@ def serve(s: U32, +h: Sv.Spirv.Host, +ds: Mm.Buffers, +a: U32, +n: U32, +order: 
   Rel(h, order, ts, Sv.Spirv.serve(s, h, ds, a, n, order, ts, gs, xs, qs), M.Serve(s, Mm.Buffers.settle(ds), a, n, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match s:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, +w}}}}:
-      by(Zero(29n, w), b0, b1, b2, w, h, ds, a, n, order, ts, gs, xs, qs, {==})
+      by(Zero(Nu.n29(), w), b0, b1, b2, w, h, ds, a, n, order, ts, gs, xs, qs, {==})

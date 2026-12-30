@@ -8,6 +8,7 @@ import ../impl.bend as Th
 import ./par.bend as P
 import ./meta_par.bend as MP
 import ../../Book/proofs/view_term.bend as Vt
+import ../../Shared/proofs/nums.bend as Nu
 
 # Confluence
 # ==========
@@ -407,7 +408,7 @@ def other_app(s: Bk.Term, +q: Bk.Quan, +x: Bk.Term, +DF: Bk.Term, +DX: Bk.Term, 
   Vt.term.at.redex(Bk.Term, s, u => Dev.app(q, u, x, DF, DX), _ => Bk.Term.App{q, DF, DX}, u => r => @h: {dev_tag(u) == 0n : Nat} -> {r == Bk.Term.App{q, DF, DX} : Bk.Term}, _ => _ => {==}, {==}, _ => _ => h => zero_ne({Dev.beta(q, DF, DX) == Bk.Term.App{q, DF, DX} : Bk.Term}, 1n, h, {==}), _ => h => zero_ne({Dev.prjx(q, DF, x, DX) == Bk.Term.App{q, DF, DX} : Bk.Term}, 2n, h, {==}), _ => _ => _ => h => zero_ne({Dev.mat(q, DF, x, DX) == Bk.Term.App{q, DF, DX} : Bk.Term}, 4n, h, {==}))(no)
 
 def other_rwt(s: Bk.Term, +De: Bk.Term, +DP: Bk.Term, +Df: Bk.Term, no: {dev_tag(s) == 0n : Nat}) -> {Dev.rwt(s, De, DP, Df) == Bk.Term.Rwt{De, DP, Df} : Bk.Term}:
-  Vt.term.at.f(17n, Bk.Term, s, u => Dev.rwt(u, De, DP, Df), _ => Bk.Term.Rwt{De, DP, Df}, u => r => @h: {dev_tag(u) == 0n : Nat} -> {r == Bk.Term.Rwt{De, DP, Df} : Bk.Term}, _ => _ => {==}, {==}, h => zero_ne({Df == Bk.Term.Rwt{De, DP, Df} : Bk.Term}, 6n, h, {==}))(no)
+  Vt.term.at.f(Nu.n17(), Bk.Term, s, u => Dev.rwt(u, De, DP, Df), _ => Bk.Term.Rwt{De, DP, Df}, u => r => @h: {dev_tag(u) == 0n : Nat} -> {r == Bk.Term.Rwt{De, DP, Df} : Bk.Term}, _ => _ => {==}, {==}, h => zero_ne({Df == Bk.Term.Rwt{De, DP, Df} : Bk.Term}, 6n, h, {==}))(no)
 
 def Tri.prj.go(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +h2: Bk.Term, -x: Bk.Term, +x2: Bk.Term, +DF: Bk.Term, +DX: Bk.Term, v: StepHead<x, x2>, ihf: Th.Par<ds, Bk.Term.Prj{h2}, DF>, ihx: Th.Par<ds, x2, DX>) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, x, DX)>:
   match v:

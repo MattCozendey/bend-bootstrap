@@ -20,6 +20,7 @@ import ../../shared/proofs/code.bend as C
 import ../../shared/proofs/frag.bend as Fg
 import ./place.bend as Pc
 import ./sim_op.bend as Op
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Bits
 # ----
@@ -32,8 +33,8 @@ def pick.same(b0: Bool, -x: U32) -> {Bool.pick(U32, b0, x, x) == x : U32}:
       {==}
 
 # an address of 32 bits has the high half 0
-def high0(+a: Nat, f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) -> {U32.shrn(U32.from_nat(a), 29n) == 0 : U32}:
-  K.p2.fst({U32.shrn(U.U(a), 29n) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32}, Ei.small(a, f))
+def high0(+a: Nat, f: {N.fits(Nu.n32(), Q.times2(3n, a)) == True{} : Bool}) -> {U32.shrn(U32.from_nat(a), Nu.n29()) == 0 : U32}:
+  K.p2.fst({U32.shrn(U.U(a), Nu.n29()) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32}, Ei.small(a, f))
 
 def w.or.assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.or(n, Word.or(n, a, b), c) == Word.or(n, a, Word.or(n, b, c)) : Word(n)}:
   match n a b c:
@@ -47,7 +48,7 @@ def w.or.assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.or(n, Word.o
 def or.assoc(a: U32, b: U32, c: U32) -> {U32.or(U32.or(a, b), c) == U32.or(a, U32.or(b, c)) : U32}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, Word.or(32n, x, y), z), Word.or(32n, x, Word.or(32n, y, z)), w.or.assoc(32n, x, y, z))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.or(Nu.n32(), Word.or(Nu.n32(), x, y), z), Word.or(Nu.n32(), x, Word.or(Nu.n32(), y, z)), w.or.assoc(Nu.n32(), x, y, z))
 
 # Kinds and flags
 # ---------------
@@ -76,19 +77,19 @@ def move.mid(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32
   Op.as(p, Em.Op.mid(Nt.Op.move{}, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, U32.and(hx, 4294967295), U32.and(lx, 0), hx, 0, H.u32.and.ones(hx), H.u32.and.zero(lx),
     Pc.frag(p, Em.Op.mid(Nt.Op.move{}, ps), ps, [Fg.Fr.as{C.As.mask{C.Mask.high{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{U32.and(hx, 4294967295), U32.and(lx, 0)}, st}, h, l, r, {==}, {==}))
 
-def move(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +a: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, hx, Op.Al(a), st):
+def move(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +a: Nat, +f: {N.fits(Nu.n32(), Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, hx, Op.Al(a), st):
   Op.as(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, st, U32.or(hx, Op.Ah(a)), U32.or(0, Op.Al(a)), hx, Op.Al(a), (%Equal.sym(U32, Op.Ah(a), 0, high0(a, f)) : {U32.or(hx, _) == hx : U32}; H.u32.or.zero(hx) : {U32.or(hx, Op.Ah(a)) == hx : U32}), H.u32.zero.or(Op.Al(a)),
     Pc.frag(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, Con{Fg.El.w{hx, 0}, st}}, h, l, Con{Fg.El.w{U32.or(hx, Op.Ah(a)), U32.or(0, Op.Al(a))}, st}, h, l, r, {==}, {==}))
 
-def adr(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +a: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.adr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, Op.Al(a)}, st}, h, l, ps, Op.Ah(a), Op.Al(a), st):
+def adr(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +a: Nat, +f: {N.fits(Nu.n32(), Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.adr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, Op.Al(a)}, st}, h, l, ps, Op.Ah(a), Op.Al(a), st):
   Op.as(p, Em.Op.fin(Nt.Op.adr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, Op.Al(a)}, st}, h, l, ps, st, U32.and(hx, 0), U32.and(Op.Al(a), 4294967295), Op.Ah(a), Op.Al(a), Equal.trans(U32, U32.and(hx, 0), 0, Op.Ah(a), H.u32.and.zero(hx), Equal.sym(U32, Op.Ah(a), 0, high0(a, f))), H.u32.and.ones(Op.Al(a)),
     Pc.frag(p, Em.Op.fin(Nt.Op.adr{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 4294967295}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, Op.Al(a)}, st}, h, l, Con{Fg.El.w{U32.and(hx, 0), U32.and(Op.Al(a), 4294967295)}, st}, h, l, r, {==}, {==}))
 
-def fwd(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.fwd{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, ps, 1664, Op.Al(a), st):
+def fwd(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +f: {N.fits(Nu.n32(), Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.fwd{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, ps, 1664, Op.Al(a), st):
   Op.as(p, Em.Op.fin(Nt.Op.fwd{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, ps, st, U32.or(Op.Ah(a), 1664), U32.or(Op.Al(a), 0), 1664, Op.Al(a), (%Equal.sym(U32, Op.Ah(a), 0, high0(a, f)) : {U32.or(_, 1664) == 1664 : U32}; {==} : {U32.or(Op.Ah(a), 1664) == 1664 : U32}), H.u32.or.zero(Op.Al(a)),
     Pc.frag(p, Em.Op.fin(Nt.Op.fwd{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{1664, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, Con{Fg.El.w{U32.or(Op.Ah(a), 1664), U32.or(Op.Al(a), 0)}, st}, h, l, r, {==}, {==}))
 
-def slot(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +i: Nat, +f: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.slot{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, ps, U32.from_nat(i), Op.Al(a), st):
+def slot(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +i: Nat, +f: {N.fits(Nu.n32(), Q.times2(3n, a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.slot{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, ps, U32.from_nat(i), Op.Al(a), st):
   Op.as(p, Em.Op.fin(Nt.Op.slot{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, ps, st, U32.or(Op.Ah(a), U32.from_nat(i)), U32.or(Op.Al(a), 0), U32.from_nat(i), Op.Al(a), (%Equal.sym(U32, Op.Ah(a), 0, high0(a, f)) : {U32.or(_, U32.from_nat(i)) == U32.from_nat(i) : U32}; H.u32.zero.or(U32.from_nat(i)) : {U32.or(Op.Ah(a), U32.from_nat(i)) == U32.from_nat(i) : U32}), H.u32.or.zero(Op.Al(a)),
     Pc.frag(p, Em.Op.fin(Nt.Op.slot{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 32}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shl{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}}, h, l, Con{Fg.El.w{U32.or(Op.Ah(a), U32.from_nat(i)), U32.or(Op.Al(a), 0)}, st}, h, l, r, {==}, {==}))
 
@@ -161,16 +162,16 @@ def build.cell(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +q: Nat, +g: {Nat.is_lt(q, 15n)
 # -------
 
 # one more, when it fits
-def next.carry(+c: Nat, +f: {N.fits(32n, 1n+c) == True{} : Bool}) -> {H.carry(U.U(c), 1) == False{} : Bool}:
-  %Equal.sym(Bool, H.carry(U.U(c), U.U(1n)), Bool.not(N.fits(32n, Nat.add(c, 1n))), U.carry(c, 1n, N.fits.pred(32n, c, f), {==})) : {_ == False{} : Bool}
-  %K.add.comm(1n, c) : {Bool.not(N.fits(32n, _)) == False{} : Bool}
-  %Equal.sym(Bool, N.fits(32n, 1n+c), True{}, f) : {Bool.not(_) == False{} : Bool}
+def next.carry(+c: Nat, +f: {N.fits(Nu.n32(), 1n+c) == True{} : Bool}) -> {H.carry(U.U(c), 1) == False{} : Bool}:
+  %Equal.sym(Bool, H.carry(U.U(c), U.U(1n)), Bool.not(N.fits(Nu.n32(), Nat.add(c, 1n))), U.carry(c, 1n, N.fits.pred(Nu.n32(), c, f), {==})) : {_ == False{} : Bool}
+  %K.add.comm(1n, c) : {Bool.not(N.fits(Nu.n32(), _)) == False{} : Bool}
+  %Equal.sym(Bool, N.fits(Nu.n32(), 1n+c), True{}, f) : {Bool.not(_) == False{} : Bool}
   {==}
 
 def next.add(+c: Nat) -> {U32.add(U.U(c), 1) == U.U(1n+c) : U32}:
   %K.add.comm(c, 1n) : {U32.add(U.U(c), 1) == U.U(_) : U32}
   U.add(c, 1n)
 
-def succ(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +c: Nat, +f: {N.fits(32n, 1n+c) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.I64(0, 1, Em.Put.add(ps)), Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, ps, hx, U32.from_nat(1n+c), st):
+def succ(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +c: Nat, +f: {N.fits(Nu.n32(), 1n+c) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.I64(0, 1, Em.Put.add(ps)), Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, ps, hx, U32.from_nat(1n+c), st):
   Op.as(p, Em.I64(0, 1, Em.Put.add(ps)), Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, ps, st, H.plus(hx, 0, H.carry(U32.from_nat(c), 1)), U32.add(U32.from_nat(c), 1), hx, U32.from_nat(1n+c), (%Equal.sym(Bool, H.carry(U.U(c), 1), False{}, next.carry(c, f)) : {H.plus(hx, 0, _) == hx : U32}; %Equal.sym(U32, H.plus(hx, 0, False{}), U32.add(hx, 0), H.plus.f(hx, 0)) : {_ == hx : U32}; H.u32.add.zero(hx) : {H.plus(hx, 0, H.carry(U32.from_nat(c), 1)) == hx : U32}), next.add(c),
     Pc.frag(p, Em.I64(0, 1, Em.Put.add(ps)), ps, [Fg.Fr.as{C.As.i64{0, 1}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, Con{Fg.El.w{H.plus(hx, 0, H.carry(U32.from_nat(c), 1)), U32.add(U32.from_nat(c), 1)}, st}, h, l, r, {==}, {==}))

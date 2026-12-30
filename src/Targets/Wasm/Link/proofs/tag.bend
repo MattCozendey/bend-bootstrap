@@ -16,6 +16,7 @@ import ../../shared/proofs/leb.bend as L
 import ../../shared/proofs/fixed.bend as Fx
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/word.bend as WoP
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # A table of equalities for the finite ranges of widths and flag values.
 # For concrete n the checker reduces one entry for each index below n.
@@ -53,13 +54,13 @@ def above(+n: Nat, +p: Nat, +a: Word(n), +b: Word(1n+p), h: {Cmp.is_lt(Word.cmp(
     (%W.cmp.cat(n, 1n+p, a, Word.zero(n), b, L.one(1n+p)) : {Cmp.is_lt(_) == True{} : Bool}; h : {Cmp.is_lt(W.seq(Word.cmp(1n+p, b, L.one(1n+p)), Word.cmp(n, a, Word.zero(n)))) == True{} : Bool})))
 
 # a kind of 25 bits; flags of 7 bits; and both
-def Kd(a: Word(25n)) -> U32:
+def Kd(a: Word(Nu.n25())) -> U32:
   U32{WoP.Pad25(a)}
 
 def Fl(f: Word(7n)) -> U32:
   U32{WoP.Pad7(f)}
 
-def Tag(a: Word(25n), f: Word(7n)) -> U32:
+def Tag(a: Word(Nu.n25()), f: Word(7n)) -> U32:
   U32{WoP.Cat7(f, a)}
 
 def Few(k: U32) -> Data:
@@ -68,21 +69,21 @@ def Few(k: U32) -> Data:
 def Seven(f: U32) -> Data:
   WoP.Seven(f)
 
-def kd.of(+k: U32, h: Few(k)) -> Sigma<&2, &2, Word(25n), a => {k == Kd(a) : U32}>:
-  (Sd.Word.low(25n, 7n, H.bits(k)), WoP.few.pad(k, h))
+def kd.of(+k: U32, h: Few(k)) -> Sigma<&2, &2, Word(Nu.n25()), a => {k == Kd(a) : U32}>:
+  (Sd.Word.low(Nu.n25(), 7n, H.bits(k)), WoP.few.pad(k, h))
 
-def kd.shl(a: Word(25n)) -> {U32.shln(Kd(a), 7n) == Tag(a, Word.zero(7n)) : U32}:
+def kd.shl(a: Word(Nu.n25())) -> {U32.shln(Kd(a), 7n) == Tag(a, Word.zero(7n)) : U32}:
   WoP.shl7.pad25(a)
 
-def kd.cut(a: Word(25n)) -> {Fx.Cut(Kd(a)) == Kd(a) : U32}:
+def kd.cut(a: Word(Nu.n25())) -> {Fx.Cut(Kd(a)) == Kd(a) : U32}:
   match a:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # the linker writes all of it as the low half of a word
 def few.cut(+k: U32, h: Few(k)) -> {Fx.Cut(k) == k : U32}:
-  %Equal.sym(U32, k, Kd(Sd.Word.low(25n, 7n, H.bits(k))), WoP.few.pad(k, h)) : {Fx.Cut(_) == _ : U32}
-  kd.cut(Sd.Word.low(25n, 7n, H.bits(k)))
+  %Equal.sym(U32, k, Kd(Sd.Word.low(Nu.n25(), 7n, H.bits(k))), WoP.few.pad(k, h)) : {Fx.Cut(_) == _ : U32}
+  kd.cut(Sd.Word.low(Nu.n25(), 7n, H.bits(k)))
 
 # Parts
 # -----
@@ -108,9 +109,9 @@ def orm(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.or(Em.Hi(k, f), 4294
 def mask(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Seven(m)) -> {U32.and(Em.Hi(k, f), m) == U32.and(f, m) : U32}:
   WoP.high.and.flags(k, f, m, WoP.few.to.fits25(k, hk), WoP.seven.to.fits7(f, hf), WoP.seven.to.fits7(m, hm))
 
-def tag.or(+a: Word(25n), +f: Word(7n), +g: Word(7n)) -> {U32.or(Tag(a, f), Fl(g)) == Tag(a, Word.or(7n, f, g)) : U32}:
-  %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, g, Word.zero(25n))), W.cat(7n, 25n, Word.or(7n, f, g), Word.or(25n, a, Word.zero(25n))), W.or.cat(7n, 25n, f, g, a, Word.zero(25n))) : {U32{_} == Tag(a, Word.or(7n, f, g)) : U32}
-  Equal.cong(Word(25n), U32, x => U32{W.cat(7n, 25n, Word.or(7n, f, g), x)}, Word.or(25n, a, Word.zero(25n)), a, W.or.zero(25n, a))
+def tag.or(+a: Word(Nu.n25()), +f: Word(7n), +g: Word(7n)) -> {U32.or(Tag(a, f), Fl(g)) == Tag(a, Word.or(7n, f, g)) : U32}:
+  %Equal.sym(Word(Nu.n32()), Word.or(Nu.n32(), W.cat(7n, Nu.n25(), f, a), W.cat(7n, Nu.n25(), g, Word.zero(Nu.n25()))), W.cat(7n, Nu.n25(), Word.or(7n, f, g), Word.or(Nu.n25(), a, Word.zero(Nu.n25()))), W.or.cat(7n, Nu.n25(), f, g, a, Word.zero(Nu.n25()))) : {U32{_} == Tag(a, Word.or(7n, f, g)) : U32}
+  Equal.cong(Word(Nu.n25()), U32, x => U32{W.cat(7n, Nu.n25(), Word.or(7n, f, g), x)}, Word.or(Nu.n25(), a, Word.zero(Nu.n25())), a, W.or.zero(Nu.n25(), a))
 
 def or(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Seven(m)) -> {U32.or(Em.Hi(k, f), m) == Em.Hi(k, U32.or(f, m)) : U32}:
   WoP.high.or.flags(k, f, m, WoP.few.to.fits25(k, hk), WoP.seven.to.fits7(f, hf), WoP.seven.to.fits7(m, hm))
@@ -163,43 +164,43 @@ def beq.eq(a: Bool, b: Bool, h: {beq(a, b) == True{} : Bool}) -> {a == b : Bool}
     case True{} False{}: K.ff({True{} == False{} : Bool}, h)
     case False{} True{}: K.ff({False{} == True{} : Bool}, h)
 
-def all.bm(~P: @+d: Bool -> @+m: Nat -> Bool, d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool},
-  ok: {all.go(~(+k => P(True{}, k)), 16n, 0n) && all.go(~(+k => P(False{}, k)), 16n, 0n) == True{} : Bool}) -> {P(d, m) == True{} : Bool}:
+def all.bm(~P: @+d: Bool -> @+m: Nat -> Bool, d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool},
+  ok: {all.go(~(+k => P(True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(False{}, k)), Nu.n16(), 0n) == True{} : Bool}) -> {P(d, m) == True{} : Bool}:
   match d:
-    case True{}: all.lt(~(+k => P(True{}, k)), 16n, m, h, K.and.l(all.go(~(+k => P(True{}, k)), 16n, 0n), all.go(~(+k => P(False{}, k)), 16n, 0n), ok))
-    case False{}: all.lt(~(+k => P(False{}, k)), 16n, m, h, K.and.r(all.go(~(+k => P(True{}, k)), 16n, 0n), all.go(~(+k => P(False{}, k)), 16n, 0n), ok))
+    case True{}: all.lt(~(+k => P(True{}, k)), Nu.n16(), m, h, K.and.l(all.go(~(+k => P(True{}, k)), Nu.n16(), 0n), all.go(~(+k => P(False{}, k)), Nu.n16(), 0n), ok))
+    case False{}: all.lt(~(+k => P(False{}, k)), Nu.n16(), m, h, K.and.r(all.go(~(+k => P(True{}, k)), Nu.n16(), 0n), all.go(~(+k => P(False{}, k)), Nu.n16(), 0n), ok))
 
-def all.bbm(~P: @+u: Bool -> @+d: Bool -> @+m: Nat -> Bool, u: Bool, d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool},
-  ok: {(all.go(~(+k => P(True{}, True{}, k)), 16n, 0n) && all.go(~(+k => P(True{}, False{}, k)), 16n, 0n)) && (all.go(~(+k => P(False{}, True{}, k)), 16n, 0n) && all.go(~(+k => P(False{}, False{}, k)), 16n, 0n)) == True{} : Bool}) -> {P(u, d, m) == True{} : Bool}:
+def all.bbm(~P: @+u: Bool -> @+d: Bool -> @+m: Nat -> Bool, u: Bool, d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool},
+  ok: {(all.go(~(+k => P(True{}, True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(True{}, False{}, k)), Nu.n16(), 0n)) && (all.go(~(+k => P(False{}, True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(False{}, False{}, k)), Nu.n16(), 0n)) == True{} : Bool}) -> {P(u, d, m) == True{} : Bool}:
   match u:
-    case True{}: all.bm(~(+d0 => +k => P(True{}, d0, k)), d, m, h, K.and.l(all.go(~(+k => P(True{}, True{}, k)), 16n, 0n) && all.go(~(+k => P(True{}, False{}, k)), 16n, 0n), all.go(~(+k => P(False{}, True{}, k)), 16n, 0n) && all.go(~(+k => P(False{}, False{}, k)), 16n, 0n), ok))
-    case False{}: all.bm(~(+d0 => +k => P(False{}, d0, k)), d, m, h, K.and.r(all.go(~(+k => P(True{}, True{}, k)), 16n, 0n) && all.go(~(+k => P(True{}, False{}, k)), 16n, 0n), all.go(~(+k => P(False{}, True{}, k)), 16n, 0n) && all.go(~(+k => P(False{}, False{}, k)), 16n, 0n), ok))
+    case True{}: all.bm(~(+d0 => +k => P(True{}, d0, k)), d, m, h, K.and.l(all.go(~(+k => P(True{}, True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(True{}, False{}, k)), Nu.n16(), 0n), all.go(~(+k => P(False{}, True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(False{}, False{}, k)), Nu.n16(), 0n), ok))
+    case False{}: all.bm(~(+d0 => +k => P(False{}, d0, k)), d, m, h, K.and.r(all.go(~(+k => P(True{}, True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(True{}, False{}, k)), Nu.n16(), 0n), all.go(~(+k => P(False{}, True{}, k)), Nu.n16(), 0n) && all.go(~(+k => P(False{}, False{}, k)), Nu.n16(), 0n), ok))
 
 def Owned(u: Bool, f: U32) -> U32:
   WoP.Owned(u, f)
 
-def owned.seven(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> Seven(Owned(u, Em.Wd.ptr.flags(d, m))):
+def owned.seven(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> Seven(Owned(u, Em.Wd.ptr.flags(d, m))):
   WoP.fits7.to.seven(Owned(u, Em.Wd.ptr.flags(d, m)), WoP.owned.fits7(u, d, m, h))
 
-def owned.data(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U321.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 4n)) == d : Bool}:
+def owned.data(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U321.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 4n)) == d : Bool}:
   WoP.owned.bit4(u, d, m, h)
 
-def owned.ptr(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U321.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 5n)) == True{} : Bool}:
+def owned.ptr(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U321.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 5n)) == True{} : Bool}:
   WoP.owned.bit5(u, d, m, h)
 
-def owned.count(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 47) == U32.or(Em.Flag.ptr(), U32.from_nat(m)) : U32}:
+def owned.count(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 47) == U32.or(Em.Flag.ptr(), U32.from_nat(m)) : U32}:
   WoP.owned.and47(u, d, m, h)
 
-def owned.words(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 15) == U32.from_nat(m) : U32}:
+def owned.words(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 15) == U32.from_nat(m) : U32}:
   WoP.owned.and15(u, d, m, h)
 
-def owned.no_cell(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.is_eq(U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 63), 16) == False{} : Bool}:
+def owned.no_cell(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U32.is_eq(U32.and(Owned(u, Em.Wd.ptr.flags(d, m)), 63), 16) == False{} : Bool}:
   WoP.owned.and63.ne16(u, d, m, h)
 
-def owned.more(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.or(Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Owned(u, Em.Wd.ptr.flags(True{}, m)) : U32}:
+def owned.more(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U32.or(Owned(u, Em.Wd.ptr.flags(d, m)), 16) == Owned(u, Em.Wd.ptr.flags(True{}, m)) : U32}:
   WoP.owned.or16(u, d, m, h)
 
-def owned.unique(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U321.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 6n)) == u : Bool}:
+def owned.unique(+u: Bool, +d: Bool, +m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U321.Bit(U32.shrn(Owned(u, Em.Wd.ptr.flags(d, m)), 6n)) == u : Bool}:
   WoP.owned.bit6(u, d, m, h)
 
 # Clearing Data and unique flags
@@ -220,17 +221,17 @@ def no_u(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.and(Em.Hi(k, f), 42
 def Count(m: Nat) -> U32:
   U32.or(Em.Flag.ptr(), U32.from_nat(m))
 
-def count.six(+m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> Seven(Count(m)):
-  all.lt(~(+k => U32.is_lt(Count(k), 128)), 16n, m, h, {==})
+def count.six(+m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> Seven(Count(m)):
+  all.lt(~(+k => U32.is_lt(Count(k), 128)), Nu.n16(), m, h, {==})
 
-def count.some(+m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.is_eq(0, Count(m)) == False{} : Bool}:
-  beq.eq(U32.is_eq(0, Count(m)), False{}, all.lt(~(+k => beq(U32.is_eq(0, Count(k)), False{})), 16n, m, h, {==}))
+def count.some(+m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {U32.is_eq(0, Count(m)) == False{} : Bool}:
+  beq.eq(U32.is_eq(0, Count(m)), False{}, all.lt(~(+k => beq(U32.is_eq(0, Count(k)), False{})), Nu.n16(), m, h, {==}))
 
-def count.sum(+m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {Count(m) == U.U(32n+m) : U32}:
-  U321.u32.eq(Count(m), U.U(32n+m), all.lt(~(+k => U32.is_eq(Count(k), U.U(32n+k))), 16n, m, h, {==}))
+def count.sum(+m: Nat, h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}) -> {Count(m) == U.U(32n+m) : U32}:
+  U321.u32.eq(Count(m), U.U(32n+m), all.lt(~(+k => U32.is_eq(Count(k), U.U(32n+k))), Nu.n16(), m, h, {==}))
 
-def count.eq(+m: Nat, +n: Nat, +h: {Nat.is_lt(m, 16n) == True{} : Bool}, +g: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {U32.is_eq(Count(m), Count(n)) == Nat.is_eq(m, n) : Bool}:
+def count.eq(+m: Nat, +n: Nat, +h: {Nat.is_lt(m, Nu.n16()) == True{} : Bool}, +g: {Nat.is_lt(n, Nu.n16()) == True{} : Bool}) -> {U32.is_eq(Count(m), Count(n)) == Nat.is_eq(m, n) : Bool}:
   %Equal.sym(U32, Count(m), U.U(32n+m), count.sum(m, h)) : {U32.is_eq(_, Count(n)) == Nat.is_eq(m, n) : Bool}
   %Equal.sym(U32, Count(n), U.U(32n+n), count.sum(n, g)) : {U32.is_eq(U.U(32n+m), _) == Nat.is_eq(m, n) : Bool}
-  %Equal.sym(Cmp, U32.cmp(U.U(32n+m), U.U(32n+n)), Nat.cmp(32n+m, 32n+n), U.cmp(32n+m, 32n+n, N.fits.le(32n, 32n+m, 48n, K.lt.weak(m, 16n, h), {==}), N.fits.le(32n, 32n+n, 48n, K.lt.weak(n, 16n, g), {==}))) : {Cmp.is_eq(_) == Nat.is_eq(m, n) : Bool}
+  %Equal.sym(Cmp, U32.cmp(U.U(32n+m), U.U(32n+n)), Nat.cmp(32n+m, 32n+n), U.cmp(32n+m, 32n+n, N.fits.le(Nu.n32(), 32n+m, Nu.n48(), K.lt.weak(m, Nu.n16(), h), {==}), N.fits.le(Nu.n32(), 32n+n, Nu.n48(), K.lt.weak(n, Nu.n16(), g), {==}))) : {Cmp.is_eq(_) == Nat.is_eq(m, n) : Bool}
   {==}

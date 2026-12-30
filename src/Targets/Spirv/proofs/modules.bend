@@ -35,6 +35,7 @@ import ../Link/spec.bend as Ls
 import ../Link/proofs/laws.bend as LinkFill
 import ../../shared/target.bend as T
 import ../../shared/proofs/modules.bend as Smo
+import ../../../Shared/proofs/nums.bend as Nms
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -53,14 +54,14 @@ def min.le.succ(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), 1n+b) == True{} : B
     case 1n+p 1n+q:
       min.le.succ(p, q)
 
-def pages.fit(+m: Word(64n)) -> Ss.Pages.fit(Ls.Pages(m)):
-  min.le.succ(Word.to_nat(64n, m), 65535n)
+def pages.fit(+m: Word(Nms.n64())) -> Ss.Pages.fit(Ls.Pages(m)):
+  min.le.succ(Word.to_nat(Nms.n64(), m), Nms.n65535())
 
 # The low run with SPIR-V's 65535-page cap
-def Low(f: Nat, p: Fs.Prog, i: Bytes(), rs: List<&2, Bytes()>, m: Word(64n), oks: List<&2, Bool>) -> Nt.End:
+def Low(f: Nat, p: Fs.Prog, i: Bytes(), rs: List<&2, Bytes()>, m: Word(Nms.n64()), oks: List<&2, Bool>) -> Nt.End:
   Nt.Program.run(f, Rup.Source.program(~Tune.layout(), Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p)), i, rs, Ls.Pages(m), oks)
 
-def Low.src(f: Nat, c: Rup.Source, i: Bytes(), rs: List<&2, Bytes()>, m: Word(64n), oks: List<&2, Bool>) -> Nt.End:
+def Low.src(f: Nat, c: Rup.Source, i: Bytes(), rs: List<&2, Bytes()>, m: Word(Nms.n64()), oks: List<&2, Bool>) -> Nt.End:
   Nt.Program.run(f, Rup.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks)
 
 # The laws, for a compiled SPIR-V program
@@ -115,7 +116,7 @@ def only.said(+e: Nt.End, +o: Oc.Outcome, +tr: Sn.Session.Trace, d: Only(e, o), 
       Smo.other({e == Nu.Trace.end(tr) : Nt.End}, o, Oc.Outcome.refused{}, tr, Nt.End.more{}, {==}, {==}, h, g)
 
 def low.flow(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>,
-  safe: Fs.Safe(p, i, rs), +f: Nat, +m: Word(64n), +oks: List<&2, Bool>, +e: Nt.End,
+  safe: Fs.Safe(p, i, rs), +f: Nat, +m: Word(Nms.n64()), +oks: List<&2, Bool>, +e: Nt.End,
   +h: {Low(f, p, i, rs, m, oks) == e : Nt.End}, +s: {Ss.End.is_said(e) == True{} : Bool}) ->
   &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(e) : Nt.End}:
   %h : &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(_) : Nt.End}
@@ -123,7 +124,7 @@ def low.flow(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(),
     (%Equal.sym(Nt.End, Low(f, p, i, rs, m, oks), e, h) : {Ss.End.is_said(_) == True{} : Bool}; s : {Ss.End.is_said(Low(f, p, i, rs, m, oks)) == True{} : Bool}))
 
 def prog.said.in(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>,
-  +m: Word(64n), +o: Oc.Outcome, +tr: Sn.Session.Trace, safe: Fs.Safe(p, i, rs),
+  +m: Word(Nms.n64()), +o: Oc.Outcome, +tr: Sn.Session.Trace, safe: Fs.Safe(p, i, rs),
   h: {o == T.Outcome.of(tr) : Oc.Outcome},
   q: Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks => Only(Low(f0, p, i, rs, m, oks), o)>>) ->
   Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks => {Low(f0, p, i, rs, m, oks) == Nu.Trace.end(tr) : Nt.End}>>:
@@ -133,8 +134,8 @@ def prog.said.in(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Byte
 
 def prog.said(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Bytes(),
   made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, v: Smo.Valued(~Tune.layout(), Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p)),
-  +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +acc: Bool,
-  +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>, +tr: Sn.Session.Trace, safe: Fs.Safe(p, i, rs),
+  +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(Nms.n64()), +grows: List<&2, Maybe<&2, Nat>>, +acc: Bool,
+  +turns: List<&2, Nat>, +k: Word(Nms.n16()), +order: List<&2, Nat>, +tr: Sn.Session.Trace, safe: Fs.Safe(p, i, rs),
   h: {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, k, order}) == T.Outcome.of(tr) : Oc.Outcome}) ->
   Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks => {Low(f0, p, i, rs, m, oks) == Nu.Trace.end(tr) : Nt.End}>>:
   (+ds, val) = v
@@ -143,7 +144,7 @@ def prog.said(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32,
 
 def sound.from(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
   +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>,
-  +m: Word(64n), +tr: Sn.Session.Trace,
+  +m: Word(Nms.n64()), +tr: Sn.Session.Trace,
   q: Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks => {Low(f0, Pr.Book.prog(~Tune.limits(), n, ds, hs), i, rs, m, oks) == Nu.Trace.end(tr) : Nt.End}>>) ->
   &ns: List<&2, Nat> -> {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}:
   (+f0, (+oks, e)) = q
@@ -177,10 +178,10 @@ def Outcomes(-o: Oc.Outcome, +tr: Sn.Session.Trace) -> Type:
 
 def Fine(-w: Bytes(), -r: Maybe<List<&2, Bk.Def>>) -> Type:
   @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace ->
-    @+m: Word(64n) -> @+k: Word(16n) ->
+    @+m: Word(Nms.n64()) -> @+k: Word(Nms.n16()) ->
     @h: {Sn.Session.gives.of(r, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
-    Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} ->
-      @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> Outcomes(Sv.Spirv.run(f, w, i, rs, d), tr)>
+    Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(Nms.n64())} ->
+      @ok: {Sv.Spirv.Driver.groups(d) == k : Word(Nms.n16())} -> Outcomes(Sv.Spirv.run(f, w, i, rs, d), tr)>
 
 def outcome.tr(tr: Sn.Session.Trace) -> {Ls.End.outcome(Nu.Trace.end(tr)) == T.Outcome.of(tr) : Oc.Outcome}:
   match tr:
@@ -228,7 +229,7 @@ def when.told(-e: Nt.End, -o: Oc.Outcome, +tr: Sn.Session.Trace, d: When(e, o), 
       Inr{Inr{g}}
 
 def Runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace) -> Type:
-  &f0: Nat -> @+m: Word(64n) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr)
+  &f0: Nat -> @+m: Word(Nms.n64()) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr)
 
 def low.each(+p: Fs.Prog, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, h: Co.Each(~Tune.layout(), ~Tune.limits(), p, i, rs, Nu.Trace.end(tr))) -> Runs(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), i, rs, tr):
   (+f0, q) = h
@@ -246,20 +247,20 @@ def complete(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.
   h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Runs(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), i, rs, tr):
   flow.low(Pr.Book.prog(~Tune.limits(), n, ds, hs), ok, i, rs, tr, Co.eval.flow(~Tune.limits(), n, ds, hs, hs.ok, i, rs, ns, tr, h))
 
-def Ends(-c: Rup.Source, -w: Bytes(), -i: Bytes(), -rs: List<&2, Bytes()>, -m: Word(64n), -k: Word(16n), -f0: Nat, -f: Nat) -> Type:
+def Ends(-c: Rup.Source, -w: Bytes(), -i: Bytes(), -rs: List<&2, Bytes()>, -m: Word(Nms.n64()), -k: Word(Nms.n16()), -f0: Nat, -f: Nat) -> Type:
   @+grows: List<&2, Maybe<&2, Nat>> -> @+acc: Bool -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
     Sigma<List<&2, Bool>, oks =>
       @known: {Ls.End.is_known(Low.src(f0, c, i, rs, m, oks)) == True{} : Bool} ->
       When(Low.src(f0, c, i, rs, m, oks), Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, k, order}))>
 
-def Kinds(-w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n)) -> Type:
-  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} ->
-    @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> Outcomes(Sv.Spirv.run(f, w, i, rs, d), tr)>
+def Kinds(-w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()), +k: Word(Nms.n16())) -> Type:
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(Nms.n64())} ->
+    @ok: {Sv.Spirv.Driver.groups(d) == k : Word(Nms.n16())} -> Outcomes(Sv.Spirv.run(f, w, i, rs, d), tr)>
 
 def fine.step(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +acc: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
+  +m: Word(Nms.n64()), +grows: List<&2, Maybe<&2, Nat>>, +acc: Bool, +turns: List<&2, Nat>, +k: Word(Nms.n16()), +order: List<&2, Nat>,
   +f0: Nat, +f: Nat,
-  q: @+m: Word(64n) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr),
+  q: @+m: Word(Nms.n64()) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr),
   s: Sigma<List<&2, Bool>, oks =>
     @known: {Ls.End.is_known(Low.src(f0, c, i, rs, m, oks)) == True{} : Bool} ->
     When(Low.src(f0, c, i, rs, m, oks), Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, k, order}))>) ->
@@ -271,26 +272,26 @@ def fine.step(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, 
     known => told => when.told(Low.src(f0, c, i, rs, m, oks), Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, k, order}), tr, step(known), told))
 
 def fine.driver(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
-  +m: Word(64n), +k: Word(16n), +f0: Nat, +f: Nat,
-  q: @+m: Word(64n) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr),
+  +m: Word(Nms.n64()), +k: Word(Nms.n16()), +f0: Nat, +f: Nat,
+  q: @+m: Word(Nms.n64()) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr),
   e: Ends(c, w, i, rs, m, k, f0, f),
-  d: Sv.Spirv.Driver, of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}, ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)}) ->
+  d: Sv.Spirv.Driver, of: {Sv.Spirv.Driver.pages(d) == m : Word(Nms.n64())}, ok: {Sv.Spirv.Driver.groups(d) == k : Word(Nms.n16())}) ->
   Outcomes(Sv.Spirv.run(f, w, i, rs, d), tr):
   match d of ok:
     case Sv.Spirv.Driver{+m0, +grows, +acc, +turns, +k0, +order} em ek:
-      %Equal.sym(Word(64n), m0, m, em) : Outcomes(Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{_, grows, acc, turns, k0, order}), tr)
-      %Equal.sym(Word(16n), k0, k, ek) : Outcomes(Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, _, order}), tr)
+      %Equal.sym(Word(Nms.n64()), m0, m, em) : Outcomes(Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{_, grows, acc, turns, k0, order}), tr)
+      %Equal.sym(Word(Nms.n16()), k0, k, ek) : Outcomes(Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, _, order}), tr)
       fine.step(c, w, i, rs, tr, m, grows, acc, turns, k, order, f0, f, q, e(grows, acc, turns, order))
 
 def fine.end(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
-  +m: Word(64n), +k: Word(16n), +f0: Nat,
-  q: @+m: Word(64n) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr),
+  +m: Word(Nms.n64()), +k: Word(Nms.n16()), +f0: Nat,
+  q: @+m: Word(Nms.n64()) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr),
   h: &f: Nat -> Ends(c, w, i, rs, m, k, f0, f)) -> Kinds(w, i, rs, tr, m, k):
   (+f, e) = h
   (f, d => of => ok => fine.driver(c, w, i, rs, tr, m, k, f0, f, q, e, d, of, ok))
 
 def fine.of(+c: Rup.Source, +most: U32, +w: Bytes(), made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
-  +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
+  +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()), +k: Word(Nms.n16()),
   v: Smo.Valued(~Tune.layout(), c), h: Runs(c, i, rs, tr)) -> Kinds(w, i, rs, tr, m, k):
   (+ds, val) = v
   (+f0, q) = h
@@ -308,17 +309,17 @@ def fine.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr
 
 def Holds(-w: Bytes(), -r: Maybe<List<&2, Bk.Def>>) -> Type:
   @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace ->
-    @+m: Word(64n) -> @+k: Word(16n) ->
+    @+m: Word(Nms.n64()) -> @+k: Word(Nms.n16()) ->
     @h: {Sn.Session.gives.of(r, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
-    @+big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(r), Sn.Session.largest.of(r, ns, i, rs))), 16777216n), Nat.mul(960n, Pg.Program.size.of(r))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool} ->
-    Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} ->
-      @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> @open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
+    @+big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Program.size.of(r), Sn.Session.largest.of(r, ns, i, rs))), Nms.n16777216()), Nat.mul(Nms.n960(), Pg.Program.size.of(r))), Nat.mul(Nms.n65536(), Ls.Pages(m))) == True{} : Bool} ->
+    Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(Nms.n64())} ->
+      @ok: {Sv.Spirv.Driver.groups(d) == k : Word(Nms.n16())} -> @open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
       {Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}>
 
-def Enough(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +tr: Sn.Session.Trace) -> Type:
+def Enough(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(Nms.n64()), +tr: Sn.Session.Trace) -> Type:
   &f: Nat -> {Low.src(f, c, i, rs, m, Nil{}) == Nu.Trace.end(tr) : Nt.End}
 
-def low.all(+p: Fs.Prog, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +tr: Sn.Session.Trace,
+def low.all(+p: Fs.Prog, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(Nms.n64()), +tr: Sn.Session.Trace,
   no: @+f: Nat -> {Low(f, p, i, An.used(rs, An.reqs(tr)), m, Nil{}) != Nt.End.memory{} : Nt.End},
   h: Runs(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), i, An.used(rs, An.reqs(tr)), tr)) -> Enough(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), i, rs, m, tr):
   (+f, q) = h
@@ -326,7 +327,7 @@ def low.all(+p: Fs.Prog, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +tr
     Me.decide(Low(f, p, i, An.used(rs, An.reqs(tr)), m, Nil{}), tr, q(m, Nil{}), no(f))))
 
 def never(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(), +us: List<&2, Bytes()>, +k: Nat,
-  said: {Ss.End.is_said(Fs.Flow.run(k, p, i, us)) == True{} : Bool}, +m: Word(64n),
+  said: {Ss.End.is_said(Fs.Flow.run(k, p, i, us)) == True{} : Bool}, +m: Word(Nms.n64()),
   big: Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(Ls.Pages(m), Nt.Page.words()))) ->
   @+f: Nat -> {Low(f, p, i, us, m, Nil{}) != Nt.End.memory{} : Nt.End}:
   f => Ss.a_run_has_enough_memory(~Lyt.memory, ~Tune.limits(), p, ok, i, us, k, said, Ls.Pages(m), pages.fit(m),
@@ -334,10 +335,10 @@ def never(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(), +u
 
 def enough.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
   +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace,
-  +m: Word(64n), +g: {Sn.Session.gives.of(Some{ds}, ns, i, An.used(rs, An.reqs(tr))) == Some{tr} : Maybe<&2, Sn.Session.Trace>},
+  +m: Word(Nms.n64()), +g: {Sn.Session.gives.of(Some{ds}, ns, i, An.used(rs, An.reqs(tr))) == Some{tr} : Maybe<&2, Sn.Session.Trace>},
   +L: Nat, +e: {Sn.Session.largest.of(Some{ds}, ns, i, An.used(rs, An.reqs(tr))) == L : Nat},
   hi: An.Few(Con{i, An.used(rs, An.reqs(tr))}, L),
-  big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(65536n, Ls.Pages(m))),
+  big: Li.Le(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Form.size.defs(ds), L)), Nms.n16777216()), Nat.mul(Nms.n65536(), Ls.Pages(m))),
   h: &k: Nat -> {Fs.Flow.run(k, Pr.Book.prog(~Tune.limits(), n, ds, hs), i, An.used(rs, An.reqs(tr))) == Nu.Trace.end(tr) : Nt.End}) ->
   Enough(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), i, rs, m, tr):
   (+k, r) = h
@@ -350,17 +351,17 @@ def enough.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr
       flow.low(p, ok, i, us, tr, (k, q))))
 
 def enough.used(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
-  +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +m: Word(64n),
-  big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs))), 16777216n), Nat.mul(65536n, Ls.Pages(m))),
+  +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()),
+  big: Li.Le(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs))), Nms.n16777216()), Nat.mul(Nms.n65536(), Ls.Pages(m))),
   u: An.Used(ds, ns, i, rs, An.used(rs, An.reqs(tr)), tr)) -> Enough(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), i, rs, m, tr):
   (+g, (+e, hi)) = u
   enough.at(n, ds, hs, hs.ok, ok, i, rs, ns, tr, m, g, Sn.Session.largest.of(Some{ds}, ns, i, rs), e, hi, big,
     Co.eval.flow(~Tune.limits(), n, ds, hs, hs.ok, i, An.used(rs, An.reqs(tr)), ns, tr, g))
 
 def enough(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
-  +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +m: Word(64n),
+  +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()),
   h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>},
-  big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs))), 16777216n), Nat.mul(65536n, Ls.Pages(m)))) ->
+  big: Li.Le(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs))), Nms.n16777216()), Nat.mul(Nms.n65536(), Ls.Pages(m)))) ->
   Enough(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), i, rs, m, tr):
   enough.used(n, ds, hs, hs.ok, ok, i, rs, ns, tr, m, big, An.eval.used(ds, ns, i, rs, tr, h))
 
@@ -370,27 +371,27 @@ def ended(-e: Nt.End, +tr: Sn.Session.Trace, -G: Type, r: {e == Nu.Trace.end(tr)
     (%Equal.sym(Nt.End, e, Nu.Trace.end(tr), r) : @f: (@k: {Ls.End.is_known(_) == True{} : Bool} -> @s: {Ls.End.outcome(_) == T.Outcome.of(tr) : Oc.Outcome} -> G) -> G;
      f => f(known.tr(tr), outcome.tr(tr)) : @f: (@k: {Ls.End.is_known(e) == True{} : Bool} -> @s: {Ls.End.outcome(e) == T.Outcome.of(tr) : Oc.Outcome} -> G) -> G), f)
 
-def Kept(-w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n)) -> Type:
-  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)} ->
-    @ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)} -> @open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
+def Kept(-w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()), +k: Word(Nms.n16())) -> Type:
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> @of: {Sv.Spirv.Driver.pages(d) == m : Word(Nms.n64())} ->
+    @ok: {Sv.Spirv.Driver.groups(d) == k : Word(Nms.n16())} -> @open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool} ->
     {Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}>
 
 def holds.driver(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
-  +m: Word(64n), +k: Word(16n), +f0: Nat, +f: Nat,
+  +m: Word(Nms.n64()), +k: Word(Nms.n16()), +f0: Nat, +f: Nat,
   s: {Ls.End.outcome(Low.src(f0, c, i, rs, m, Nil{})) == T.Outcome.of(tr) : Oc.Outcome},
   e: @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
      @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->
      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == Ls.End.outcome(Low.src(f0, c, i, rs, m, Nil{})) : Oc.Outcome},
-  d: Sv.Spirv.Driver, of: {Sv.Spirv.Driver.pages(d) == m : Word(64n)}, ok: {Sv.Spirv.Driver.groups(d) == k : Word(16n)},
+  d: Sv.Spirv.Driver, of: {Sv.Spirv.Driver.pages(d) == m : Word(Nms.n64())}, ok: {Sv.Spirv.Driver.groups(d) == k : Word(Nms.n16())},
   +open: {Sv.Spirv.Driver.is_open(d) == True{} : Bool}) ->
   {Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}:
   match d of ok open:
     case Sv.Spirv.Driver{+m0, +grows, +acc, +turns, +k0, +order} em ek +eop:
       +eacc : {acc == True{} : Bool} = Wk.and.l(acc, Sv.Spirv.grants(grows), eop)
       +egr : {Sv.Spirv.grants(grows) == True{} : Bool} = Wk.and.r(acc, Sv.Spirv.grants(grows), eop)
-      %Equal.sym(Word(64n), m0, m, em) : {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{_, grows, acc, turns, k0, order}) == T.Outcome.of(tr) : Oc.Outcome}
+      %Equal.sym(Word(Nms.n64()), m0, m, em) : {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{_, grows, acc, turns, k0, order}) == T.Outcome.of(tr) : Oc.Outcome}
       %Equal.sym(Bool, acc, True{}, eacc) : {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, _, turns, k0, order}) == T.Outcome.of(tr) : Oc.Outcome}
-      %Equal.sym(Word(16n), k0, k, ek) : {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, _, order}) == T.Outcome.of(tr) : Oc.Outcome}
+      %Equal.sym(Word(Nms.n16()), k0, k, ek) : {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, _, order}) == T.Outcome.of(tr) : Oc.Outcome}
       Equal.trans(Oc.Outcome,
         Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}),
         Ls.End.outcome(Low.src(f0, c, i, rs, m, Nil{})),
@@ -398,7 +399,7 @@ def holds.driver(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()
         e(grows, turns, order, egr), s)
 
 def holds.end(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
-  +m: Word(64n), +k: Word(16n), +f0: Nat,
+  +m: Word(Nms.n64()), +k: Word(Nms.n16()), +f0: Nat,
   s: {Ls.End.outcome(Low.src(f0, c, i, rs, m, Nil{})) == T.Outcome.of(tr) : Oc.Outcome},
   h: &f: Nat -> @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
      @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->
@@ -408,7 +409,7 @@ def holds.end(+c: Rup.Source, +w: Bytes(), +i: Bytes(), +rs: List<&2, Bytes()>, 
   (f, d => of => ok => open => holds.driver(c, w, i, rs, tr, m, k, f0, f, s, e, d, of, ok, open))
 
 def holds.of(+c: Rup.Source, +most: U32, +w: Bytes(), made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
-  +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
+  +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()), +k: Word(Nms.n16()),
   frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(c), 8n)))), Ls.Pages(m)) == True{} : Bool},
   v: Smo.Valued(~Tune.layout(), c), h: &f0: Nat -> {Low.src(f0, c, i, rs, m, Nil{}) == Nu.Trace.end(tr) : Nt.End}) -> Kept(w, i, rs, tr, m, k):
   (+ds, val) = v
@@ -422,29 +423,29 @@ def le.add.drop(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(Nat.add(a, b), c) == Tr
 
 def holds.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Bytes(),
   made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
-  +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
+  +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(Nms.n64()), +k: Word(Nms.n16()),
   frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p)), 8n)))), Ls.Pages(m)) == True{} : Bool},
   h: Enough(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), i, rs, m, tr)) -> Kept(w, i, rs, tr, m, k):
   holds.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most, w, made, i, rs, tr, m, k, frames_fit, Smo.valid(~Lyt.memory, ~Tune.limits(), p, ok), h)
 
 def big.drop(+s: Nat, +l: Nat, +b: Nat, +y: Nat,
-  big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(65536n, y)) == True{} : Bool}) ->
-  Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(65536n, y)):
-  Me.le.of(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(65536n, y),
-    le.add.drop(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s), Nat.mul(65536n, y), big))
+  big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(Nms.n64(), Nat.add(s, l)), b), Nat.mul(Nms.n960(), s)), Nat.mul(Nms.n65536(), y)) == True{} : Bool}) ->
+  Li.Le(Nat.add(Nat.mul(Nms.n64(), Nat.add(s, l)), b), Nat.mul(Nms.n65536(), y)):
+  Me.le.of(Nat.add(Nat.mul(Nms.n64(), Nat.add(s, l)), b), Nat.mul(Nms.n65536(), y),
+    le.add.drop(Nat.add(Nat.mul(Nms.n64(), Nat.add(s, l)), b), Nat.mul(Nms.n960(), s), Nat.mul(Nms.n65536(), y), big))
 
 def holds.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
   +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +most: U32, +w: Bytes(),
   +made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
-  frames_fit: @+m: Word(64n) -> @+L: Nat ->
-    {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool} ->
+  frames_fit: @+m: Word(Nms.n64()) -> @+L: Nat ->
+    {Nat.is_le(Nat.add(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Form.size.defs(ds), L)), Nms.n16777216()), Nat.mul(Nms.n960(), Pg.Form.size.defs(ds))), Nat.mul(Nms.n65536(), Ls.Pages(m))) == True{} : Bool} ->
     {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}) ->
   Holds(w, Some{ds}):
   i => rs => ns => tr => m => k => h => +big =>
     holds.low(Pr.Book.prog(~Tune.limits(), n, ds, hs), ok, most, w, made, i, rs, tr, m, k,
       frames_fit(m, Sn.Session.largest.of(Some{ds}, ns, i, rs), big),
       enough(n, ds, hs, hs.ok, ok, i, rs, ns, tr, m, h,
-        big.drop(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs), 16777216n, Ls.Pages(m), big)))
+        big.drop(Pg.Form.size.defs(ds), Sn.Session.largest.of(Some{ds}, ns, i, rs), Nms.n16777216(), Ls.Pages(m), big)))
 
 # In the subset
 # -------------
@@ -455,7 +456,7 @@ def Inside(-w: Bytes()) -> Type:
 
 def inside.of(+c: Rup.Source, +most: U32, +w: Bytes(), +made: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   v: Smo.Valued(~Tune.layout(), c),
-  safe: @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+m: Word(64n) -> @+f0: Nat -> @+oks: List<&2, Bool> ->
+  safe: @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+m: Word(Nms.n64()) -> @+f0: Nat -> @+oks: List<&2, Bool> ->
     {Low.src(f0, c, i, rs, m, oks) != Nt.End.wrong{} : Nt.End}) -> Inside(w):
   (+ds, val) = v
   f => i => rs => d => Ls.a_run_is_in_the_subset(c, ds, most, w, val, made, f, i, rs, d,
@@ -464,18 +465,18 @@ def inside.of(+c: Rup.Source, +most: U32, +w: Bytes(), +made: {Ls.Source.bytes(c
 # Programs that end at once
 # -------------------------
 
-def quits.run(-c: Rup.Source, -none: Bool, -i: Bytes(), -rs: List<&2, Bytes()>, -f: Nat, -m: Word(64n), -oks: List<&2, Bool>,
+def quits.run(-c: Rup.Source, -none: Bool, -i: Bytes(), -rs: List<&2, Bytes()>, -f: Nat, -m: Word(Nms.n64()), -oks: List<&2, Bool>,
   h: {Nt.Program.run(f, Rup.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks) == Ss.Status.end(none) : Nt.End} |
     {Nt.Program.run(f, Rup.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks) == Nt.End.memory{} : Nt.End} |
     {Nt.Program.run(f, Rup.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks) == Nt.End.more{} : Nt.End}) ->
   Smo.Quits(Low.src(f, c, i, rs, m, oks), none):
   h
 
-def status.only(+none: Bool, +i: Bytes(), +rs: List<&2, Bytes()>, +f: Nat, +m: Word(64n), +oks: List<&2, Bool>) ->
+def status.only(+none: Bool, +i: Bytes(), +rs: List<&2, Bytes()>, +f: Nat, +m: Word(Nms.n64()), +oks: List<&2, Bool>) ->
   Smo.Quits(Low.src(f, Ss.Status.source(~Tune.layout(), none), i, rs, m, oks), none):
   quits.run(Ss.Status.source(~Tune.layout(), none), none, i, rs, f, m, oks, Ss.a_status_ends_only_so(~Lyt.memory, none, i, rs, f, Ls.Pages(m), pages.fit(m), oks))
 
-def quits.in(+none: Bool, +c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +o: Oc.Outcome, +tr: Sn.Session.Trace, -X: Type,
+def quits.in(+none: Bool, +c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(Nms.n64()), +o: Oc.Outcome, +tr: Sn.Session.Trace, -X: Type,
   only: @+f0: Nat -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
   again: @+f0: Nat -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
   h: {o == T.Outcome.of(tr) : Oc.Outcome},
@@ -488,8 +489,8 @@ def quits.at(+none: Bool, +c: Rup.Source, +most: U32, +w: Bytes(),
   q: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, +ds: List<&2, Nat>,
   val: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
   +f: Nat, +i: Bytes(), +rs: List<&2, Bytes()>, d: Sv.Spirv.Driver, +tr: Sn.Session.Trace, -X: Type,
-  only: @+f0: Nat -> @+m: Word(64n) -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
-  again: @+f0: Nat -> @+m: Word(64n) -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
+  only: @+f0: Nat -> @+m: Word(Nms.n64()) -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
+  again: @+f0: Nat -> @+m: Word(Nms.n64()) -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
   h: {Sv.Spirv.run(f, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}) -> X:
   match d:
     case Sv.Spirv.Driver{+m, +grows, +acc, +turns, +k, +order}:
@@ -529,7 +530,7 @@ def status.fine(+most: U32, +w: Bytes(),
 def status.inside.of(+none: Bool, +c: Rup.Source, +most: U32, +w: Bytes(),
   +q: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   v: Smo.Valued(~Tune.layout(), c),
-  only: @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+m: Word(64n) -> @+f0: Nat -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none)) -> Inside(w):
+  only: @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+m: Word(Nms.n64()) -> @+f0: Nat -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none)) -> Inside(w):
   inside.of(c, most, w, q, v,
     i => rs => m => f0 => oks => k => Smo.not.wrong(Low.src(f0, c, i, rs, m, oks), none, only(i, rs, m, f0, oks), k))
 

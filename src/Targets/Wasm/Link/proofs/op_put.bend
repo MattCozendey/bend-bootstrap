@@ -8,6 +8,7 @@ import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Is() -> Data:
   List<&2, Em.Instr>
@@ -43,10 +44,10 @@ def exp.shrn(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{Nt.
   exp.one(Nt.Op.prim{Nt.Prim.u32_shrn{}}, y, x, at, ps, {==}, +w => wd.one(7n, Nt.Op.prim{Nt.Prim.u32_shrn{}}, w, x, at, ps, {==}, +j => _ => Put.shrn{j, {==}, {==}, {==}}))
 
 def exp.plus(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.plus{}, x, y, at, ps>:
-  exp.one(Nt.Op.plus{}, y, x, at, ps, {==}, +w => wd.one(16n, Nt.Op.plus{}, w, x, at, ps, {==}, +j => _ => Put.plus{j, {==}, {==}, {==}}))
+  exp.one(Nt.Op.plus{}, y, x, at, ps, {==}, +w => wd.one(Nu.n16(), Nt.Op.plus{}, w, x, at, ps, {==}, +j => _ => Put.plus{j, {==}, {==}, {==}}))
 
 def exp.minus(y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.minus{}, x, y, at, ps>:
-  exp.one(Nt.Op.minus{}, y, x, at, ps, {==}, +w => wd.one(16n, Nt.Op.minus{}, w, x, at, ps, {==}, +j => _ => Put.minus{j, {==}, {==}, {==}}))
+  exp.one(Nt.Op.minus{}, y, x, at, ps, {==}, +w => wd.one(Nu.n16(), Nt.Op.minus{}, w, x, at, ps, {==}, +j => _ => Put.minus{j, {==}, {==}, {==}}))
 
 type PrimK is Data:
   PrimK.shln{}
@@ -75,14 +76,14 @@ def Prim.d(k: PrimK, +p: Nt.Prim, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is())
 def prim.by(k: PrimK, +p: Nt.Prim, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), ek: {Prim.k(p) == k : PrimK}, ep: {Em.Exp.put(Nt.Exp.op{Nt.Op.prim{p}, x, y}, at, ps) == Prim.d(k, p, x, y, at, ps) : Is()}) -> Put<Nt.Op.prim{p}, x, y, at, ps>:
   match k:
     case PrimK.shln{}:
-      Nv.prim.at(19n, p, q => PrimK.eq(PrimK.shln{}, Prim.k(q)), q => Put<Nt.Op.prim{q}, x, y, at, ps>, Equal.cong(PrimK, Bool, k0 => PrimK.eq(PrimK.shln{}, k0), Prim.k(p), PrimK.shln{}, ek), {==}, _ => exp.shln(y, x, at, ps))
+      Nv.prim.at(Nu.n19(), p, q => PrimK.eq(PrimK.shln{}, Prim.k(q)), q => Put<Nt.Op.prim{q}, x, y, at, ps>, Equal.cong(PrimK, Bool, k0 => PrimK.eq(PrimK.shln{}, k0), Prim.k(p), PrimK.shln{}, ek), {==}, _ => exp.shln(y, x, at, ps))
     case PrimK.shrn{}:
-      Nv.prim.at(20n, p, q => PrimK.eq(PrimK.shrn{}, Prim.k(q)), q => Put<Nt.Op.prim{q}, x, y, at, ps>, Equal.cong(PrimK, Bool, k0 => PrimK.eq(PrimK.shrn{}, k0), Prim.k(p), PrimK.shrn{}, ek), {==}, _ => exp.shrn(y, x, at, ps))
+      Nv.prim.at(Nu.n20(), p, q => PrimK.eq(PrimK.shrn{}, Prim.k(q)), q => Put<Nt.Op.prim{q}, x, y, at, ps>, Equal.cong(PrimK, Bool, k0 => PrimK.eq(PrimK.shrn{}, k0), Prim.k(p), PrimK.shrn{}, ek), {==}, _ => exp.shrn(y, x, at, ps))
     case PrimK.plain{}:
       Put.plain{ep}
 
 def prim(p: Nt.Prim, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<Nt.Op.prim{p}, x, y, at, ps>:
-  Nv.prim.at.f(99n, Is(), p, q => Em.Exp.put(Nt.Exp.op{Nt.Op.prim{q}, x, y}, at, ps), q => Prim.d(Prim.k(q), q, x, y, at, ps),
+  Nv.prim.at.f(Nu.n99(), Is(), p, q => Em.Exp.put(Nt.Exp.op{Nt.Op.prim{q}, x, y}, at, ps), q => Prim.d(Prim.k(q), q, x, y, at, ps),
     q => r => {Em.Exp.put(Nt.Exp.op{Nt.Op.prim{q}, x, y}, at, ps) == r : Is()} -> Put<Nt.Op.prim{q}, x, y, at, ps>,
     +q => ep => prim.by(Prim.k(q), q, y, x, at, ps, {==}, ep), {==}, Unit{})({==})
 
@@ -126,6 +127,6 @@ def put.by(k: OpK, +o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), ek:
       Put.plain{ep}
 
 def put(o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is()) -> Put<o, x, y, at, ps>:
-  Nv.op.at.f(99n, Is(), o, o0 => Em.Exp.put(Nt.Exp.op{o0, x, y}, at, ps), o0 => Op.d(Op.k(o0), o0, x, y, at, ps),
+  Nv.op.at.f(Nu.n99(), Is(), o, o0 => Em.Exp.put(Nt.Exp.op{o0, x, y}, at, ps), o0 => Op.d(Op.k(o0), o0, x, y, at, ps),
     o0 => r => {Em.Exp.put(Nt.Exp.op{o0, x, y}, at, ps) == r : Is()} -> Put<o0, x, y, at, ps>,
     +o0 => ep => put.by(Op.k(o0), o0, y, x, at, ps, {==}, ep), {==}, Unit{})({==})

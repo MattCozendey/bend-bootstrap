@@ -10,6 +10,7 @@ import ../spec.bend as Ls
 import ./rel.bend as Re
 import ./session.bend as Ss
 import ./ins.bend as In
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Link: proofs of the four laws of src/Targets/Spirv/Link/spec.bend
 # ===================================================================
@@ -25,7 +26,7 @@ def exec.pool(rs: Md.Bytes(), +c: Rp.Source, +nf: Nat) -> Ss.ExecPool(rs, c, nf,
       (exec.pair(c, nf), exec.pool(rest, c, nf))
 
 def repack.only(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +rs: Md.Bytes(),
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
+  +m: Word(Nu.n64()), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(Nu.n16()), +order: List<&2, Nat>,
   h: Ss.EndsOnlyGoal(c, w, f, i, rs, m, grows, ok, turns, k, order)) ->
   Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks =>
     {Nt.Program.run(f0, Rp.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
@@ -38,7 +39,7 @@ def repack.only(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +rs
       (f0, (oks, body))
 
 def repack.when.inner(+f: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(),
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
+  +m: Word(Nu.n64()), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(Nu.n16()), +order: List<&2, Nat>,
   h: Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order)) ->
   Sigma<List<&2, Bool>, oks =>
     @known: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), oks)) == True{} : Bool} ->
@@ -49,7 +50,7 @@ def repack.when.inner(+f: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, 
     case Tuple{+oks, body}:
       (oks, body)
 
-def repack.when(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
+def repack.when(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(Nu.n64()), +k: Word(Nu.n16()),
   h: Sigma<&2, &1, Nat, f =>
     @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
     Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order)>) ->
@@ -65,7 +66,7 @@ def repack.when(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +r
       (f, +grows => +ok => +turns => +order =>
         repack.when.inner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order, rest(grows)(ok)(turns)(order)))
 
-def repack.enough(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
+def repack.enough(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(Nu.n64()), +k: Word(Nu.n16()),
   h: Sigma<&2, &1, Nat, f =>
     @+grows: List<&2, Maybe<&2, Nat>> -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
     @grants: {Sv.Spirv.grants(grows) == True{} : Bool} ->

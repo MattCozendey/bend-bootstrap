@@ -9,6 +9,7 @@ import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def at(+idx: Nat, -A: Data, x: Nt.Wd, -F: Nt.Wd -> Maybe<&2, A>, -w: A, -P: Nt.Wd -> Type,
   +e: {F(x) == Some{w} : Maybe<&2, A>},
@@ -26,7 +27,7 @@ def at2(+i0: Nat, +i1: Nat, -A: Data, x: Nt.Wd, -F: Nt.Wd -> Maybe<&2, A>, -w: A
     +u => +h => K.none.some(A, P(u), w, h), em, h0, h1)(e)
 
 # P at each word, from P at each kind of number, and at the words with no number
-def by(x: Nt.Wd, -P: Nt.Wd -> Type, nat: @+n: Nat -> P(Nt.Wd.nat{n}), u32: @+w: Word(32n) -> P(Nt.Wd.u32{w}), word: @+n: Nat -> @+w: Word(n) -> P(Nt.Wd.word{n, w}),
+def by(x: Nt.Wd, -P: Nt.Wd -> Type, nat: @+n: Nat -> P(Nt.Wd.nat{n}), u32: @+w: Word(Nu.n32()) -> P(Nt.Wd.u32{w}), word: @+n: Nat -> @+w: Word(n) -> P(Nt.Wd.word{n, w}),
   no: @+v: Nt.Wd -> {Nt.Wd.number(v) == None{} : Maybe<&2, Nt.Number>} -> P(v)) -> P(x):
   match x:
     case Nt.Wd.nat{+n}:
@@ -110,7 +111,7 @@ def no.both(-G: Type, +p: Nt.Prim, +a: Nt.Number, +b: Nt.Number, -w: Nt.Wd, t: {
 
 # P at x, when p takes a Nat there
 def one.nat(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type, 
-  n0: @+v: Word(32n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.u32{U32{v}}, b) == None{} : Maybe<&2, Nt.Number>},
+  n0: @+v: Word(Nu.n32()) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.u32{U32{v}}, b) == None{} : Maybe<&2, Nt.Number>},
   n1: @+n: Nat -> @+v: Word(n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.word{n, v}, b) == None{} : Maybe<&2, Nt.Number>},
   hit: @+n: Nat -> P(Nt.Wd.nat{n}), e: {Nt.Op.calc(Nt.Op.prim{p}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> P(x):
   by(x, u => {Nt.Op.calc(Nt.Op.prim{p}, u, y) == Some{w} : Maybe<&2, Nt.Wd>} -> P(u),
@@ -123,7 +124,7 @@ def one.nat(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type,
 def one.u32(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type, 
   n0: @+n: Nat -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.nat{n}, b) == None{} : Maybe<&2, Nt.Number>},
   n1: @+n: Nat -> @+v: Word(n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.word{n, v}, b) == None{} : Maybe<&2, Nt.Number>},
-  hit: @+v: Word(32n) -> P(Nt.Wd.u32{v}), e: {Nt.Op.calc(Nt.Op.prim{p}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> P(x):
+  hit: @+v: Word(Nu.n32()) -> P(Nt.Wd.u32{v}), e: {Nt.Op.calc(Nt.Op.prim{p}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> P(x):
   by(x, u => {Nt.Op.calc(Nt.Op.prim{p}, u, y) == Some{w} : Maybe<&2, Nt.Wd>} -> P(u),
     +n => f => no.one(P(Nt.Wd.nat{n}), p, Nt.Number.nat{n}, Nt.Wd.number(y), w, +b => n0(n, b), f),
     +v => f => hit(v),
@@ -133,7 +134,7 @@ def one.u32(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type,
 # P at x, when p takes a Word there
 def one.word(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type, 
   n0: @+n: Nat -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.nat{n}, b) == None{} : Maybe<&2, Nt.Number>},
-  n1: @+v: Word(32n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.u32{U32{v}}, b) == None{} : Maybe<&2, Nt.Number>},
+  n1: @+v: Word(Nu.n32()) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.u32{U32{v}}, b) == None{} : Maybe<&2, Nt.Number>},
   hit: @+n: Nat -> @+v: Word(n) -> P(Nt.Wd.word{n, v}), e: {Nt.Op.calc(Nt.Op.prim{p}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> P(x):
   by(x, u => {Nt.Op.calc(Nt.Op.prim{p}, u, y) == Some{w} : Maybe<&2, Nt.Wd>} -> P(u),
     +n => f => no.one(P(Nt.Wd.nat{n}), p, Nt.Number.nat{n}, Nt.Wd.number(y), w, +b => n0(n, b), f),
@@ -148,7 +149,7 @@ def one.word(x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type,
 def two.u32(y: Nt.Wd, +a: Nt.Number, +w: Nt.Wd, +p: Nt.Prim, -P: Nt.Wd -> Type, t: {Nt.Prim.is_two(p) == True{} : Bool}, 
   n0: @+n: Nat -> {Nt.Prim.run(p, a, Nt.Number.nat{n}) == None{} : Maybe<&2, Nt.Number>},
   n1: @+n: Nat -> @+v: Word(n) -> {Nt.Prim.run(p, a, Nt.Number.word{n, v}) == None{} : Maybe<&2, Nt.Number>},
-  hit: @+v: Word(32n) -> P(Nt.Wd.u32{v}), e: Gives(p, Some{a}, Nt.Wd.number(y), w)) -> P(y):
+  hit: @+v: Word(Nu.n32()) -> P(Nt.Wd.u32{v}), e: Gives(p, Some{a}, Nt.Wd.number(y), w)) -> P(y):
   by(y, u => {Nt.Prim.is_two(p) == True{} : Bool} -> Gives(p, Some{a}, Nt.Wd.number(u), w) -> P(u),
     +n => t => f => no.both(P(Nt.Wd.nat{n}), p, a, Nt.Number.nat{n}, w, t, n0(n), f),
     +v => t => f => hit(v),

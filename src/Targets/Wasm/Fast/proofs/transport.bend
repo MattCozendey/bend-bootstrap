@@ -25,6 +25,7 @@ import ../../../../Compiler/Fast/proofs/names.bend as Na
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../proofs/modules.bend as Mo
 import ../../Model/impl.bend as Wa
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # From the swapped book back to the book
 # ======================================
@@ -409,7 +410,7 @@ def right_of(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&
 def fast.right(+ds: List<&2, Bk.Def>, +w: Mo.Bytes(), h: Mo.Right(w, Some{F.Fast.book(ds)})) -> Mo.Right(w, Some{ds}):
   +f => +i => +rs => +eng => +tr => hr => right_of(ds, i, rs, tr, h(f, i, rs, eng, tr, hr))
 
-def fine_at(-w: Mo.Bytes(), -ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +tr: Ss.Session.Trace, +m: Word(64n),
+def fine_at(-w: Mo.Bytes(), -ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +tr: Ss.Session.Trace, +m: Word(Nu.n64()),
   h: Mo.Fine(w, Some{F.Fast.book(ds)}), x: T(F.Fast.book(ds), i, rs, tr)) ->
   Sigma<Nat, f => @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> Mo.Outcomes(Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr)>:
   match x:
