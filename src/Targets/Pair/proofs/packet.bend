@@ -138,3 +138,60 @@ def receiver(+first: T.Bytes(), rev: List<&2, Q.Entry>, +before: T.Bytes(), h: P
       Unit{}
     case Some{F.Field{r, +x}}:
       address(first, rev, before, h, r, x, e, F.Field.read(x), {==})
+
+# A complete packet starts with a header. Its entries cover all the rest.
+def Well(bs: T.Bytes(), p: Q.Packet) -> Type:
+  match p:
+    case Q.Packet{head, entries}:
+      Sigma<T.Bytes(), +first => Header(bs, head, first) & Prefix(first, List.reverse(&2, Q.Entry, entries), Nil{})>
+
+def Accept(bs: T.Bytes(), m: Maybe<&2, Q.Packet>) -> Type:
+  match m:
+    case Some{p}:
+      Well(bs, p)
+    case None{}:
+      Unit
+
+def complete(+first: T.Bytes(), +rev: List<&2, Q.Entry>, seen: Prefix(first, rev, Nil{})) ->
+  Prefix(first, List.reverse(&2, Q.Entry, List.reverse(&2, Q.Entry, rev)), Nil{}):
+  %Equal.sym(List<&2, Q.Entry>, K.rev(Q.Entry, K.rev(Q.Entry, rev, []), []),
+    K.rev(Q.Entry, [], K.app(Q.Entry, rev, [])), K.rev.rev(Q.Entry, rev, [], [])) :
+    Prefix(first, _, [])
+  %Equal.sym(List<&2, Q.Entry>, K.app(Q.Entry, rev, []), rev, K.app.nil(Q.Entry, rev)) :
+    Prefix(first, _, [])
+  seen
+
+def entries(left: T.Bytes(), +bs: T.Bytes(), +head: T.Bytes(), +first: T.Bytes(),
+  next: Maybe<&2, Q.Read>, hd: Header(bs, head, first), seen: Seen(first, next)) ->
+  Accept(bs, Q.Packet.entries(left, head, next)):
+  match left next:
+    case _ Some{Q.Read{+rev, Nil{}}}:
+      (first, (hd, complete(first, rev, seen)))
+    case Con{_, rest} Some{Q.Read{+rev, Con{+b, +xs}}}:
+      +tail = {Con{b, xs} : T.Bytes()}
+      entries(rest, bs, head, first, Q.Read.receiver(rev, F.Field.read(tail)), hd,
+        receiver(first, rev, tail, seen, F.Field.read(tail), {==}))
+    case Nil{} Some{Q.Read{_, Con{_, _}}}:
+      Unit{}
+    case _ None{}:
+      Unit{}
+
+def packet(+bs: T.Bytes(), cut: Maybe<&2, Q.Cut>, h: Got(bs, cut)) ->
+  Accept(bs, Q.Packet.of(cut)):
+  match cut:
+    case Some{Q.Cut{head, +tail}}:
+      entries(tail, bs, head, tail, Some{Q.Read{Nil{}, tail}}, h, {==})
+    case None{}:
+      Unit{}
+
+def reject(+bs: T.Bytes(), m: Maybe<&2, Q.Packet>, bad: @p: Q.Packet -> Well(bs, p) -> Empty, ok: Accept(bs, m)) ->
+  {m == None{} : Maybe<&2, Q.Packet>}:
+  match m:
+    case None{}:
+      {==}
+    case Some{+p}:
+      Empty.absurd({Some{p} == None{} : Maybe<&2, Q.Packet>}, bad(p)(ok))
+
+def malformed(+bs: T.Bytes(), bad: @p: Q.Packet -> Well(bs, p) -> Empty) ->
+  {Q.Packet.read(bs) == None{} : Maybe<&2, Q.Packet>}:
+  reject(bs, Q.Packet.read(bs), bad, packet(bs, Q.Cut.read(F.Field.read(bs)), header(bs, F.Field.read(bs), {==})))
