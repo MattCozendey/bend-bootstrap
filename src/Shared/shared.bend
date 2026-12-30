@@ -1,4 +1,5 @@
 import Base
+import ./ctrl.bend as Ct
 
 # Words
 # =====
@@ -229,15 +230,12 @@ def Name.is_eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
     case _ _:
       False{}
 
-# Stop as soon as the previous bytes differ.
-def Name.same.go(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) -> Bool:
-  match a hit b:
-    case Nil{} True{} Nil{}:
-      True{}
-    case Con{x, xs} True{} Con{y, ys}:
-      Name.same.go(xs, Byte.is_eq(x, y), ys)
-    case _ _ _:
-      False{}
-
+# Stop at the first unequal byte.
 def Name.same(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
-  Name.same.go(a, True{}, b)
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      Ct.And.then(Byte.is_eq(x, y), u => Name.same(xs, ys))
+    case _ _:
+      False{}
