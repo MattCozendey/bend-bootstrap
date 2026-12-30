@@ -63,7 +63,7 @@ def Stop.at(l: F.Look) -> F.Stop:
     case F.Look.none{}:
       F.Stop.none{}
     case F.Look.new{+d}:
-      F.Stop.new{d, F.Def.runs(d), F.Def.rest(d, Nil{})}
+      F.Stop.new{d, F.Runs.of(F.Def.runs(d)), F.Def.rest(d, Nil{})}
 
 def stop.may(m: Maybe<&2, Bk.Def>) -> {F.Stop.of(F.Link.may(m)) == Stop.at(F.Look.of(m)) : F.Stop}:
   match m:
@@ -81,7 +81,7 @@ def stop.if(b: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> {F.Stop.if(
       %Equal.sym(Found(), Nm.Trie.get(F.Link, k, F.Trie.links(t)), F.Link.may(Nm.Trie.get(Bk.Def, k, t)), get.links(t, k)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}
       stop.may(Nm.Trie.get(Bk.Def, k, t))
 
-def stop.runs(l: F.Look) -> {F.Stop.runs(Stop.at(l)) == F.Look.names(l) : Names()}:
+def stop.runs(l: F.Look) -> {F.Stop.runs(Stop.at(l)) == F.Runs.of(F.Look.names(l)) : F.Runs}:
   match l:
     case F.Look.old{}:
       {==}
@@ -108,7 +108,7 @@ def stop.leave(l: F.Look, w: F.Walk) -> {F.Stop.leave(Stop.at(l), w) == F.Walk.l
     case F.Look.new{_} F.Walk{_, _, _, _}:
       {==}
 
-def go(n: Nat, ks: Names(), +t: Nm.Trie<Bk.Def>, +w: F.Walk) -> {F.Links.go(n, ks, F.Trie.links(t), w) == F.Walk.go(n, ks, t, w) : F.Walk}:
+def go(n: Nat, ks: Names(), +t: Nm.Trie<Bk.Def>, +w: F.Walk) -> {F.Links.go(n, F.Runs.of(ks), F.Trie.links(t), w) == F.Walk.go(n, ks, t, w) : F.Walk}:
   match n ks:
     case 0n Nil{}:
       {==}
@@ -121,15 +121,15 @@ def go(n: Nat, ks: Names(), +t: Nm.Trie<Bk.Def>, +w: F.Walk) -> {F.Links.go(n, k
       +l = F.Walk.look(w, k, t)
       +z = F.Walk.leave(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))
       %Equal.sym(F.Stop, F.Stop.if(F.Walk.seen(w, k), k, g), Stop.at(l), stop.if(F.Walk.seen(w, k), k, t)) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(_, F.Links.go(p, F.Stop.runs(_), g, F.Stop.enter(_, k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(Names(), F.Stop.runs(Stop.at(l)), F.Look.names(l), stop.runs(l)) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, _, g, F.Stop.enter(Stop.at(l), k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
+        {F.Links.go(1n+p, F.Runs.of(rest), g, F.Stop.leave(_, F.Links.go(p, F.Stop.runs(_), g, F.Stop.enter(_, k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
+      %Equal.sym(F.Runs, F.Stop.runs(Stop.at(l)), F.Runs.of(F.Look.names(l)), stop.runs(l)) :
+        {F.Links.go(1n+p, F.Runs.of(rest), g, F.Stop.leave(Stop.at(l), F.Links.go(p, _, g, F.Stop.enter(Stop.at(l), k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
       %Equal.sym(F.Walk, F.Stop.enter(Stop.at(l), k, w), F.Walk.enter(l, k, w), stop.enter(l, k, w)) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, F.Look.names(l), g, _))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(F.Walk, F.Links.go(p, F.Look.names(l), g, F.Walk.enter(l, k, w)), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)), go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), _)) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
+        {F.Links.go(1n+p, F.Runs.of(rest), g, F.Stop.leave(Stop.at(l), F.Links.go(p, F.Runs.of(F.Look.names(l)), g, _))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
+      %Equal.sym(F.Walk, F.Links.go(p, F.Runs.of(F.Look.names(l)), g, F.Walk.enter(l, k, w)), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)), go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))) :
+        {F.Links.go(1n+p, F.Runs.of(rest), g, F.Stop.leave(Stop.at(l), _)) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
       %Equal.sym(F.Walk, F.Stop.leave(Stop.at(l), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))), z, stop.leave(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))) :
-        {F.Links.go(1n+p, rest, g, _) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
+        {F.Links.go(1n+p, F.Runs.of(rest), g, _) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
       go(1n+p, rest, t, z)
 
 def rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: F.Walk) -> {F.Links.rounds(m, n, F.Trie.links(t), w) == F.Walk.rounds(m, n, t, w) : F.Walk}:
@@ -141,7 +141,7 @@ def rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: F.Walk) -> {F.Links.rounds(m
     case 0n F.Walk{_, _, Con{_, _}, _}:
       {==}
     case 1n++l F.Walk{+seen, +out, Con{+k, +ks}, +ok}:
-      %Equal.sym(F.Walk, F.Links.go(n, Con{k, ks}, F.Trie.links(t), F.Walk{seen, out, Nil{}, ok}), F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok}), go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})) :
+      %Equal.sym(F.Walk, F.Links.go(n, F.Runs.of(Con{k, ks}), F.Trie.links(t), F.Walk{seen, out, Nil{}, ok}), F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok}), go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})) :
         {F.Links.rounds(l, n, F.Trie.links(t), _) == F.Walk.rounds(l, n, t, F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})) : F.Walk}
       rounds(l, n, t, F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok}))
 
