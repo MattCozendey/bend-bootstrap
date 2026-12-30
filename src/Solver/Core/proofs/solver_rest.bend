@@ -69,7 +69,7 @@ def refs_step(+_: Unit, +k: Ctx.Name(), +l: Ctx.Names()) -> Ctx.Names():
   Con{k, l}
 
 def refs_eq(t: Bk.Term, +l: Ctx.Names()) -> {Term.refs(t, l) == Tr.rfold(~Unit, ~Ctx.Names(), ~refs_step, Unit{}, Tr.rtree(t), l) : Ctx.Names()}:
-  Tr.fold_eq(~Unit, ~Ctx.Names(), ~refs_step, ~(_ => t0 => l0 => Term.refs(t0, l0)), ~(_ => {==}), Unit{}, t, l)
+  Tr.fold_eq(~Unit, ~Ctx.Names(), ~refs_step, ~(_ => t0 => l0 => Term.refs(t0, l0)), Unit{}, {==}, t, l)
 
 def mark_refs(t: Bk.Term, +l: Ctx.Names()) -> {Y.Term.mark(t, V.Marks.of(l)) == V.Marks.of(Term.refs(t, l)) : Nm.Trie<Bool>}:
   Tr.with_term(t, u => {Y.Term.mark(u, V.Marks.of(l)) == V.Marks.of(Term.refs(u, l)) : Nm.Trie<Bool>}, +u =>

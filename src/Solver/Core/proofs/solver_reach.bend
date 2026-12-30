@@ -96,7 +96,7 @@ def sn_step(+_: Unit, +k: Name(), +l: Names()) -> Names():
   Add(Th.Names.has(l, k), k, l)
 
 def sn_eq(t: Bk.Term, +l: Names()) -> {Sn(t, l) == Tr.rfold(~Unit, ~Names(), ~sn_step, Unit{}, Tr.rtree(t), l) : Names()}:
-  Tr.fold_eq(~Unit, ~Names(), ~sn_step, ~(_ => t0 => l0 => Sn(t0, l0)), ~(_ => {==}), Unit{}, t, l)
+  Tr.fold_eq(~Unit, ~Names(), ~sn_step, ~(_ => t0 => l0 => Sn(t0, l0)), Unit{}, {==}, t, l)
 
 def seen_step(+k: Name(), +l: Names()) -> {Y.Seen.put(Y.Seen{l, V.Marks.of(l)}, k) == Y.Seen{sn_step(Unit{}, k, l), V.Marks.of(sn_step(Unit{}, k, l))} : Y.Seen}:
   %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(l)), Th.Names.has(l, k), Ck.marks(l, k)) : {Y.Seen.if(_, k, Y.Seen{l, V.Marks.of(l)}) == Y.Seen{Add(Th.Names.has(l, k), k, l), V.Marks.of(Add(Th.Names.has(l, k), k, l))} : Y.Seen}
@@ -175,7 +175,7 @@ def sn_cover(t: Bk.Term, +l: Names(), +r: Names(), +ds: Defs(), +c: Closed(t, r,
       Tr.rfold_and_fwd(~Unit, ~K.P2(Names(), Defs()), ~Unit, ~Names(), ~True{}, ~sn_step, ~sn_cover_c,
         ~(_ => p => _ => l0 => Cov(l0, K.p2.fst(Names(), Defs(), p), K.p2.snd(Names(), Defs(), p))),
         ~(_ => p => _ => k => l0 => hp => hg => add_cover(Th.Names.has(l0, k), k, l0, K.p2.fst(Names(), Defs(), p), K.p2.snd(Names(), Defs(), p), one_cover(k, K.p2.fst(Names(), Defs(), p), K.p2.snd(Names(), Defs(), p), hp), hg)),
-        Unit{}, (r, ds), Unit{}, Tr.rtree(u), l, (%Tr.and_eq(~K.P2(Names(), Defs()), ~True{}, ~sn_cover_c, ~(p => u0 => Cl.Term.closed(u0, V.Marks.of(K.p2.fst(Names(), Defs(), p)), H.Known(K.p2.snd(Names(), Defs(), p)))), ~(_ => {==}), (r, ds), u) : {_ == True{} : Bool}; c0), g)))(c)
+        Unit{}, (r, ds), Unit{}, Tr.rtree(u), l, (%Tr.and_eq(~K.P2(Names(), Defs()), ~True{}, ~sn_cover_c, ~(p => u0 => Cl.Term.closed(u0, V.Marks.of(K.p2.fst(Names(), Defs(), p)), H.Known(K.p2.snd(Names(), Defs(), p)))), (r, ds), u, {==}) : {_ == True{} : Bool}; c0), g)))(c)
 
 def within_closed(t: Bk.Term, +r: Names(), +ds: Defs(), +w: {Sl.Term.within(t, r) == True{} : Bool}) -> Closed(t, r, ds):
   Vt.term.bool_imp(

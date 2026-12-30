@@ -270,7 +270,7 @@ def both_within(t: Bk.Term, +cs: R.Names(), +ns: R.Names(), +n: R.Within(t, ns),
           (%K.p2.fst({K.p2.fst(R.Names(), R.Names(), p) == cs0 : R.Names()}, {K.p2.snd(R.Names(), R.Names(), p) == ns0 : R.Names()}, w) : {Th.Names.has(_, k) == True{} : Bool}
             known_in(K.p2.fst(R.Names(), R.Names(), p), K.p2.snd(R.Names(), R.Names(), p), k, (%Equal.sym(R.Names(), K.p2.snd(R.Names(), R.Names(), p), ns0, K.p2.snd({K.p2.fst(R.Names(), R.Names(), p) == cs0 : R.Names()}, {K.p2.snd(R.Names(), R.Names(), p) == ns0 : R.Names()}, w)) : {Th.Names.has(_, k) == True{} : Bool}; hn), hc))),
         ns, (cs, ns), cs, Unit{}, ({==}, {==}), Tr.rtree(u), (%Tr.within_eq(ns, u) : {_ == True{} : Bool}; n0),
-        (%Tr.and_eq(~K.P2(R.Names(), R.Names()), ~True{}, ~both_c, ~(p => u0 => Cl.Term.closed(u0, V.Marks.of(K.p2.fst(R.Names(), R.Names(), p)), V.Names.of(K.p2.snd(R.Names(), R.Names(), p)))), ~(_ => {==}), (cs, ns), u) : {_ == True{} : Bool}; h0))))(n, h)
+        (%Tr.and_eq(~K.P2(R.Names(), R.Names()), ~True{}, ~both_c, ~(p => u0 => Cl.Term.closed(u0, V.Marks.of(K.p2.fst(R.Names(), R.Names(), p)), V.Names.of(K.p2.snd(R.Names(), R.Names(), p)))), (cs, ns), u, {==}) : {_ == True{} : Bool}; h0))))(n, h)
 
 def def_of(m: Maybe<&2, Bk.Def>) -> Bk.Def:
   match m:

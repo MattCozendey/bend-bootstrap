@@ -88,7 +88,7 @@ def out_step(+names: Nm.Trie<Bool>, +k: Ctx.Name(), +rest: Ctx.Names()) -> Ctx.N
   Out.if(Y.Marks.has(k, names), k, rest)
 
 def out_eq(+names: Nm.Trie<Bool>, t: Bk.Term, +rest: Ctx.Names()) -> {Term.out(t, names, rest) == Tr.rfold(~Nm.Trie<Bool>, ~Ctx.Names(), ~out_step, names, Tr.rtree(t), rest) : Ctx.Names()}:
-  Tr.fold_eq(~Nm.Trie<Bool>, ~Ctx.Names(), ~out_step, ~(ns => t0 => r => Term.out(t0, ns, r)), ~(_ => {==}), names, t, rest)
+  Tr.fold_eq(~Nm.Trie<Bool>, ~Ctx.Names(), ~out_step, ~(ns => t0 => r => Term.out(t0, ns, r)), names, {==}, t, rest)
 
 def tail_go(x: Tr.RTree, +names: Nm.Trie<Bool>, +rest: Ctx.Names(), +js: Ctx.Names(), h: In(Tr.rfold(~Nm.Trie<Bool>, ~Ctx.Names(), ~out_step, names, x, rest), js)) -> In(rest, js):
   Tr.rfold_back(~Nm.Trie<Bool>, ~Ctx.Names(), ~Ctx.Names(), ~out_step, ~(_ => js0 => r => In(r, js0)),

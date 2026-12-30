@@ -132,99 +132,99 @@ def f_go2(-S: Data, -fa: @+s: S -> S, -x1: S, -x2: S, -y: S, e1: {x1 == x2 : S},
 
 def fold_eq(
   ~C: Data, ~S: Data, ~step: @+c: C -> @+k: Ctx.Name() -> @+s: S -> S, ~F: @+c: C -> Bk.Term -> @+s: S -> S,
-  ~eF: @+c: C -> {Vt.term.def_f(@+s: S -> S, F(c)) == fstep(~C, ~S, ~step, ~F, c) : Bk.Term -> (@+s: S -> S)},
-  +c: C, t: Bk.Term, -s: S) -> {F(c, t, s) == rfold(~C, ~S, ~step, c, rtree(t), s) : S}:
+  +c: C, +eF: {Vt.term.def_f(@+s: S -> S, F(c)) == fstep(~C, ~S, ~step, ~F, c) : Bk.Term -> (@+s: S -> S)},
+  t: Bk.Term, -s: S) -> {F(c, t, s) == rfold(~C, ~S, ~step, c, rtree(t), s) : S}:
   match t:
     case Bk.Term.Var{+i}:
-      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Var{i}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c))
+      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Var{i}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF)
     case Bk.Term.Ref{+k}:
-      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Ref{k}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c))
+      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Ref{k}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF)
     case Bk.Term.Ann{+a, +b}:
       f_at(S, F(c, Bk.Term.Ann{a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Ann{a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Ann{a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Let{+q, +a, +b}:
       f_at(S, F(c, Bk.Term.Let{q, a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Let{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Let{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Typ{+a}:
       f_at(S, F(c, Bk.Term.Typ{a}, s), F(c, a, s), rfold(~C, ~S, ~step, c, rtree(a), s),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Typ{a}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
-        fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, s))
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Typ{a}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
+        fold_eq(~C, ~S, ~step, ~F, c, eF, a, s))
     case Bk.Term.Min{+a, +b}:
       f_at(S, F(c, Bk.Term.Min{a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Min{a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Min{a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.All{+q, +a, +b}:
       f_at(S, F(c, Bk.Term.All{q, a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.All{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.All{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Lam{+q, +a}:
       f_at(S, F(c, Bk.Term.Lam{q, a}, s), F(c, a, s), rfold(~C, ~S, ~step, c, rtree(a), s),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Lam{q, a}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
-        fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, s))
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Lam{q, a}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
+        fold_eq(~C, ~S, ~step, ~F, c, eF, a, s))
     case Bk.Term.App{+q, +a, +b}:
       f_at(S, F(c, Bk.Term.App{q, a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.App{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.App{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Sig{+q, +a, +b}:
       f_at(S, F(c, Bk.Term.Sig{q, a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Sig{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Sig{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Tup{+q, +a, +b}:
       f_at(S, F(c, Bk.Term.Tup{q, a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Tup{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Tup{q, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Prj{+a}:
       f_at(S, F(c, Bk.Term.Prj{a}, s), F(c, a, s), rfold(~C, ~S, ~step, c, rtree(a), s),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Prj{a}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
-        fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, s))
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Prj{a}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
+        fold_eq(~C, ~S, ~step, ~F, c, eF, a, s))
     case Bk.Term.Enu{+ks}:
-      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Enu{ks}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c))
+      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Enu{ks}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF)
     case Bk.Term.Lab{+k}:
-      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Lab{k}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c))
+      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Lab{k}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF)
     case Bk.Term.Mat{+k, +a, +b}:
       f_at(S, F(c, Bk.Term.Mat{k, a, b}, s), F(c, a, F(c, b, s)), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Mat{k, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Mat{k, a, b}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, s), rfold(~C, ~S, ~step, c, rtree(b), s), rfold(~C, ~S, ~step, c, rtree(a), rfold(~C, ~S, ~step, c, rtree(b), s)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
+          fold_eq(~C, ~S, ~step, ~F, c, eF, b, s), fold_eq(~C, ~S, ~step, ~F, c, eF, a, rfold(~C, ~S, ~step, c, rtree(b), s))))
     case Bk.Term.Efq{}:
-      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Efq{}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c))
+      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Efq{}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF)
     case Bk.Term.Eql{+a, +b, +c0}:
       -rc = rfold(~C, ~S, ~step, c, rtree(c0), s)
       -rb = rfold(~C, ~S, ~step, c, rtree(b), rc)
       -ra = rfold(~C, ~S, ~step, c, rtree(a), rb)
       f_at(S, F(c, Bk.Term.Eql{a, b, c0}, s), F(c, a, F(c, b, F(c, c0, s))), ra,
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Eql{a, b, c0}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Eql{a, b, c0}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, F(c, c0, s)), rb, ra,
-          f_go2(S, F(c, b), F(c, c0, s), rc, rb, fold_eq(~C, ~S, ~step, ~F, ~eF, c, c0, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, rc)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rb)))
+          f_go2(S, F(c, b), F(c, c0, s), rc, rb, fold_eq(~C, ~S, ~step, ~F, c, eF, c0, s), fold_eq(~C, ~S, ~step, ~F, c, eF, b, rc)),
+          fold_eq(~C, ~S, ~step, ~F, c, eF, a, rb)))
     case Bk.Term.Rfl{}:
-      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Rfl{}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c))
+      Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Rfl{}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF)
     case Bk.Term.Rwt{+a, +b, +c0}:
       -rc = rfold(~C, ~S, ~step, c, rtree(c0), s)
       -rb = rfold(~C, ~S, ~step, c, rtree(b), rc)
       -ra = rfold(~C, ~S, ~step, c, rtree(a), rb)
       f_at(S, F(c, Bk.Term.Rwt{a, b, c0}, s), F(c, a, F(c, b, F(c, c0, s))), ra,
-        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Rwt{a, b, c0}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF(c)),
+        Equal.cong(Bk.Term -> (@+s: S -> S), S, g => g(Bk.Term.Rwt{a, b, c0}, s), Vt.term.def_f(@+s: S -> S, F(c)), fstep(~C, ~S, ~step, ~F, c), eF),
         f_go2(S, F(c, a), F(c, b, F(c, c0, s)), rb, ra,
-          f_go2(S, F(c, b), F(c, c0, s), rc, rb, fold_eq(~C, ~S, ~step, ~F, ~eF, c, c0, s), fold_eq(~C, ~S, ~step, ~F, ~eF, c, b, rc)),
-          fold_eq(~C, ~S, ~step, ~F, ~eF, c, a, rb)))
+          f_go2(S, F(c, b), F(c, c0, s), rc, rb, fold_eq(~C, ~S, ~step, ~F, c, eF, c0, s), fold_eq(~C, ~S, ~step, ~F, c, eF, b, rc)),
+          fold_eq(~C, ~S, ~step, ~F, c, eF, a, rb)))
 
 def and_eq(
   ~C: Data, ~r: Bool, ~p: @+c: C -> @+k: Ctx.Name() -> Bool, ~P: @+c: C -> Bk.Term -> Bool,
-  ~eP: @+c: C -> {Vt.term.def_f(Bool, P(c)) == Vt.term.bstep(~C, ~Unit, ~r, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => t0 => P(c0, t0)), c, Unit{}) : Bk.Term -> Bool},
-  +c: C, t: Bk.Term) -> {P(c, t) == rand(~C, ~r, ~p, c, rtree(t)) : Bool}:
+  +c: C, t: Bk.Term,
+  eP: {Vt.term.def_f(Bool, P(c)) == Vt.term.bstep(~C, ~Unit, ~r, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => t0 => P(c0, t0)), c, Unit{}) : Bk.Term -> Bool}) -> {P(c, t) == rand(~C, ~r, ~p, c, rtree(t)) : Bool}:
   Vt.term.bool_eq(~C, ~Unit, ~r, ~(_ => u => u), ~(c0 => _ => t0 => P(c0, t0)), ~(c0 => _ => t0 => rand(~C, ~r, ~p, c0, rtree(t0))),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => k => p(c0, k)),
-    ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), t, c, Unit{}, Equal.cong(Bk.Term -> Bool, @+z: Unit -> Bk.Term -> Bool, f => _ => f, Vt.term.def_f(Bool, P(c)), Vt.term.bstep(~C, ~Unit, ~r, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => t0 => P(c0, t0)), c, Unit{}), eP(c)), {==})
+    ~(_ => _ => _ => {==}), ~(_ => _ => _ => {==}), t, c, Unit{}, Equal.cong(Bk.Term -> Bool, @+z: Unit -> Bk.Term -> Bool, f => _ => f, Vt.term.def_f(Bool, P(c)), Vt.term.bstep(~C, ~Unit, ~r, ~(_ => u => u), ~(_ => _ => _ => True{}), ~(c0 => _ => k => p(c0, k)), ~(c0 => _ => t0 => P(c0, t0)), c, Unit{}), eP), {==})
 
 def ostep(~C: Data, ~p: @+c: C -> @+k: Ctx.Name() -> Bool, ~P: @+c: C -> Bk.Term -> Bool, +c: C) -> Bk.Term -> Bool:
   \{Bk.Term.Var: _ => False{};
@@ -254,81 +254,81 @@ def or_cg(-a0: Bool, -b0: Bool, -a1: Bool, -b1: Bool, e0: {a0 == b0 : Bool}, e1:
 
 def or_eq(
   ~C: Data, ~p: @+c: C -> @+k: Ctx.Name() -> Bool, ~P: @+c: C -> Bk.Term -> Bool,
-  ~eP: @+c: C -> {Vt.term.def_f(Bool, P(c)) == ostep(~C, ~p, ~P, c) : Bk.Term -> Bool},
-  +c: C, t: Bk.Term) -> {P(c, t) == ror(~C, ~p, c, rtree(t)) : Bool}:
+  +c: C, +eP: {Vt.term.def_f(Bool, P(c)) == ostep(~C, ~p, ~P, c) : Bk.Term -> Bool},
+  t: Bk.Term) -> {P(c, t) == ror(~C, ~p, c, rtree(t)) : Bool}:
   match t:
     case Bk.Term.Var{+i}:
-      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Var{i}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c))
+      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Var{i}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP)
     case Bk.Term.Ref{+k}:
-      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Ref{k}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c))
+      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Ref{k}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP)
     case Bk.Term.Ann{+a, +b}:
       f_at(Bool, P(c, Bk.Term.Ann{a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Ann{a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Ann{a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Let{+q, +a, +b}:
       f_at(Bool, P(c, Bk.Term.Let{q, a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Let{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Let{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Typ{+a}:
       f_at(Bool, P(c, Bk.Term.Typ{a}), P(c, a), ror(~C, ~p, c, rtree(a)),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Typ{a}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_eq(~C, ~p, ~P, ~eP, c, a))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Typ{a}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_eq(~C, ~p, ~P, c, eP, a))
     case Bk.Term.Min{+a, +b}:
       f_at(Bool, P(c, Bk.Term.Min{a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Min{a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Min{a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.All{+q, +a, +b}:
       f_at(Bool, P(c, Bk.Term.All{q, a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.All{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.All{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Lam{+q, +a}:
       f_at(Bool, P(c, Bk.Term.Lam{q, a}), P(c, a), ror(~C, ~p, c, rtree(a)),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Lam{q, a}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_eq(~C, ~p, ~P, ~eP, c, a))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Lam{q, a}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_eq(~C, ~p, ~P, c, eP, a))
     case Bk.Term.App{+q, +a, +b}:
       f_at(Bool, P(c, Bk.Term.App{q, a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.App{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.App{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Sig{+q, +a, +b}:
       f_at(Bool, P(c, Bk.Term.Sig{q, a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Sig{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Sig{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Tup{+q, +a, +b}:
       f_at(Bool, P(c, Bk.Term.Tup{q, a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Tup{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Tup{q, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Prj{+a}:
       f_at(Bool, P(c, Bk.Term.Prj{a}), P(c, a), ror(~C, ~p, c, rtree(a)),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Prj{a}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_eq(~C, ~p, ~P, ~eP, c, a))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Prj{a}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_eq(~C, ~p, ~P, c, eP, a))
     case Bk.Term.Enu{+ks}:
-      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Enu{ks}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c))
+      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Enu{ks}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP)
     case Bk.Term.Lab{+k}:
-      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Lab{k}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c))
+      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Lab{k}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP)
     case Bk.Term.Mat{+k, +a, +b}:
       f_at(Bool, P(c, Bk.Term.Mat{k, a, b}), Bool.or(P(c, a), P(c, b)), Bool.or(ror(~C, ~p, c, rtree(a)), ror(~C, ~p, c, rtree(b))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Mat{k, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
-        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, ~eP, c, a), or_eq(~C, ~p, ~P, ~eP, c, b)))
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Mat{k, a, b}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
+        or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), P(c, b), ror(~C, ~p, c, rtree(b)), or_eq(~C, ~p, ~P, c, eP, a), or_eq(~C, ~p, ~P, c, eP, b)))
     case Bk.Term.Efq{}:
-      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Efq{}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c))
+      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Efq{}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP)
     case Bk.Term.Eql{+a, +b, +c0}:
       f_at(Bool, P(c, Bk.Term.Eql{a, b, c0}), Bool.or(P(c, a), Bool.or(P(c, b), P(c, c0))), Bool.or(ror(~C, ~p, c, rtree(a)), Bool.or(ror(~C, ~p, c, rtree(b)), ror(~C, ~p, c, rtree(c0)))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Eql{a, b, c0}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Eql{a, b, c0}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
         or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), Bool.or(P(c, b), P(c, c0)), Bool.or(ror(~C, ~p, c, rtree(b)), ror(~C, ~p, c, rtree(c0))),
-          or_eq(~C, ~p, ~P, ~eP, c, a), or_cg(P(c, b), ror(~C, ~p, c, rtree(b)), P(c, c0), ror(~C, ~p, c, rtree(c0)), or_eq(~C, ~p, ~P, ~eP, c, b), or_eq(~C, ~p, ~P, ~eP, c, c0))))
+          or_eq(~C, ~p, ~P, c, eP, a), or_cg(P(c, b), ror(~C, ~p, c, rtree(b)), P(c, c0), ror(~C, ~p, c, rtree(c0)), or_eq(~C, ~p, ~P, c, eP, b), or_eq(~C, ~p, ~P, c, eP, c0))))
     case Bk.Term.Rfl{}:
-      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Rfl{}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c))
+      Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Rfl{}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP)
     case Bk.Term.Rwt{+a, +b, +c0}:
       f_at(Bool, P(c, Bk.Term.Rwt{a, b, c0}), Bool.or(P(c, a), Bool.or(P(c, b), P(c, c0))), Bool.or(ror(~C, ~p, c, rtree(a)), Bool.or(ror(~C, ~p, c, rtree(b)), ror(~C, ~p, c, rtree(c0)))),
-        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Rwt{a, b, c0}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP(c)),
+        Equal.cong(Bk.Term -> Bool, Bool, g => g(Bk.Term.Rwt{a, b, c0}), Vt.term.def_f(Bool, P(c)), ostep(~C, ~p, ~P, c), eP),
         or_cg(P(c, a), ror(~C, ~p, c, rtree(a)), Bool.or(P(c, b), P(c, c0)), Bool.or(ror(~C, ~p, c, rtree(b)), ror(~C, ~p, c, rtree(c0))),
-          or_eq(~C, ~p, ~P, ~eP, c, a), or_cg(P(c, b), ror(~C, ~p, c, rtree(b)), P(c, c0), ror(~C, ~p, c, rtree(c0)), or_eq(~C, ~p, ~P, ~eP, c, b), or_eq(~C, ~p, ~P, ~eP, c, c0))))
+          or_eq(~C, ~p, ~P, c, eP, a), or_cg(P(c, b), ror(~C, ~p, c, rtree(b)), P(c, c0), ror(~C, ~p, c, rtree(c0)), or_eq(~C, ~p, ~P, c, eP, b), or_eq(~C, ~p, ~P, c, eP, c0))))
 
 # Pre-packaged bridges for Solver/Core's standard ref-only functions
 # ------------------------------------------------------------------
 
 def within_eq(+ks: List<&2, Ctx.Name()>, t: Bk.Term) -> {Sl.Term.within(t, ks) == rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, rtree(t)) : Bool}:
-  and_eq(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ~(ks0 => t0 => Sl.Term.within(t0, ks0)), ~(_ => {==}), ks, t)
+  and_eq(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ~(ks0 => t0 => Sl.Term.within(t0, ks0)), ks, t, {==})
 
 def closed_p(+p: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), +k: Ctx.Name()) -> Bool:
   (+s, +ns) = p
@@ -343,23 +343,23 @@ def closed_e(+p: K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>)) -> {Vt.term.def_f(Bool, clo
   {==}
 
 def closed_eq(+s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>, t: Bk.Term) -> {Cl.Term.closed(t, s, names) == rand(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~closed_p, (s, names), rtree(t)) : Bool}:
-  and_eq(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~closed_p, ~closed_f, ~closed_e, (s, names), t)
+  and_eq(~K.P2(Nm.Trie<Bool>, Nm.Trie<Bool>), ~True{}, ~closed_p, ~closed_f, (s, names), t, closed_e((s, names)))
 
 def names_it_eq(+k: Ctx.Name(), t: Bk.Term) -> {Sp.Term.names_it(t, k) == ror(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), k, rtree(t)) : Bool}:
-  or_eq(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), ~(k0 => t0 => Sp.Term.names_it(t0, k0)), ~(_ => {==}), k, t)
+  or_eq(~Ctx.Name(), ~(k0 => n => Sd.Name.is_eq(n, k0)), ~(k0 => t0 => Sp.Term.names_it(t0, k0)), k, {==}, t)
 
 def hits_eq(+s: Nm.Trie<Bool>, t: Bk.Term) -> {E.Term.hits(t, s) == ror(~Nm.Trie<Bool>, ~(s0 => k => Y.Marks.has(k, s0)), s, rtree(t)) : Bool}:
-  or_eq(~Nm.Trie<Bool>, ~(s0 => k => Y.Marks.has(k, s0)), ~(s0 => t0 => E.Term.hits(t0, s0)), ~(_ => {==}), s, t)
+  or_eq(~Nm.Trie<Bool>, ~(s0 => k => Y.Marks.has(k, s0)), ~(s0 => t0 => E.Term.hits(t0, s0)), s, {==}, t)
 
 def seen_eq(t: Bk.Term, -x: Y.Seen) -> {Y.Term.seen(t, x) == rfold(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), Unit{}, rtree(t), x) : Y.Seen}:
-  fold_eq(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), ~(_ => t0 => s => Y.Term.seen(t0, s)), ~(_ => {==}), Unit{}, t, x)
+  fold_eq(~Unit, ~Y.Seen, ~(_ => k => s => Y.Seen.put(s, k)), ~(_ => t0 => s => Y.Term.seen(t0, s)), Unit{}, {==}, t, x)
 
 def mark_eq(t: Bk.Term, -s: Nm.Trie<Bool>) -> {Y.Term.mark(t, s) == rfold(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), Unit{}, rtree(t), s) : Nm.Trie<Bool>}:
-  fold_eq(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), ~(_ => t0 => m => Y.Term.mark(t0, m)), ~(_ => {==}), Unit{}, t, s)
+  fold_eq(~Unit, ~Nm.Trie<Bool>, ~(_ => k => m => Y.Marks.put(k, m)), ~(_ => t0 => m => Y.Term.mark(t0, m)), Unit{}, {==}, t, s)
 
 def bad_eq(+names: Nm.Trie<Bool>, t: Bk.Term, -rest: Maybe<&2, V.Misnamed>) ->
   {V.Term.bad(t, names, rest) == rfold(~Nm.Trie<Bool>, ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), names, rtree(t), rest) : Maybe<&2, V.Misnamed>}:
-  fold_eq(~Nm.Trie<Bool>, ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), ~(ns => t0 => r => V.Term.bad(t0, ns, r)), ~(_ => {==}), names, t, rest)
+  fold_eq(~Nm.Trie<Bool>, ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), ~(ns => t0 => r => V.Term.bad(t0, ns, r)), names, {==}, t, rest)
 
 # RTree proof combinators (4 cases each)
 # --------------------------------------
