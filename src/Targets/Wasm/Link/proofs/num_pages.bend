@@ -4,6 +4,7 @@
 # After a step each page has exactly the functions of the homes that are for it (step).
 
 import Base
+import ../../../../Shared/proofs/list.bend as Ls
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -435,14 +436,9 @@ def new.page(+deep: Nat, +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: Lis
   %R.range.ch(deep, U32.to_nat(b), U32.to_nat(c), x, p) : {R.Fs(deep, New(deep, b, c, y, w, es), p) == Lk.Funcs.edit(_, R.Fs(deep, w, p)) : F.Fns()}
   R.change.funcs(deep, w, Lk.Pages.changes(w, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), U32.to_nat(c), 0, y, deep, p, hp)
 
-def get.some(-A: Data, xs: List<&2, A>, u: Nat, h: {Nat.is_lt(u, List.length(&2, A, xs)) == True{} : Bool}, e: {List.get(&2, A, xs, u) == None{} : Maybe<&2, A>}) -> {True{} == False{} : Bool}:
-  match xs u:
-    case Nil{} +v:
-      K.lt.zero({True{} == False{} : Bool}, v, h)
-    case Con{x, _} 0n:
-      K.none.some(A, {True{} == False{} : Bool}, x, Equal.sym(Maybe<&2, A>, Some{x}, None{}, e))
-    case Con{_, rest} 1n+v:
-      get.some(A, rest, v, h, e)
+def get.some(-A: Data, +xs: List<&2, A>, +u: Nat, h: {Nat.is_lt(u, List.length(&2, A, xs)) == True{} : Bool}, e: {List.get(&2, A, xs, u) == None{} : Maybe<&2, A>}) -> {True{} == False{} : Bool}:
+  Equal.trans(Bool, True{}, Nat.is_lt(u, List.length(&2, A, xs)), False{}, Equal.sym(Bool, Nat.is_lt(u, List.length(&2, A, xs)), True{}, h), Ls.get.past(A, xs, u, e))
+
 
 def its.none(m: Maybe<&2, Ob.Body>, +h: Nt.Home, +u: Nat, e: {E.Its(h, u, m) == None{} : E.One()}) -> {m == None{} : Maybe<&2, Ob.Body>}:
   match m:
@@ -467,14 +463,9 @@ def late.all(l: Bool, +q: G.Obj(), +h: Nt.Home, +u: Nat, -old: E.One(), el: {Nat
     case False{}:
       {==}
 
-def get.there(-A: Data, xs: List<&2, A>, u: Nat, h: {Maybe.is_some(&2, A, List.get(&2, A, xs, u)) == True{} : Bool}) -> {Nat.is_lt(u, List.length(&2, A, xs)) == True{} : Bool}:
-  match xs u:
-    case Nil{} +v:
-      K.ff({Nat.is_lt(v, 0n) == True{} : Bool}, h)
-    case Con{_, _} 0n:
-      {==}
-    case Con{_, rest} 1n+v:
-      get.there(A, rest, v, h)
+def get.there(-A: Data, +xs: List<&2, A>, +u: Nat, h: {Maybe.is_some(&2, A, List.get(&2, A, xs, u)) == True{} : Bool}) -> {Nat.is_lt(u, List.length(&2, A, xs)) == True{} : Bool}:
+  Equal.trans(Bool, Nat.is_lt(u, List.length(&2, A, xs)), Maybe.is_some(&2, A, List.get(&2, A, xs, u)), True{}, Ls.get.bound(A, xs, u), h)
+
 
 def late.there(l: Bool, -m: E.One(), h: {l == True{} : Bool}) -> {E.Late(l, m) == None{} : E.One()}:
   match l:

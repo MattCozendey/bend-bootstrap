@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/live.bend as Lv
@@ -82,7 +83,7 @@ def held(+ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +
   +g: {List.get(&2, Bk.Def, Kept(ds, ks, real), Nat.add(a, q)) == Some{d} : Maybe<&2, Bk.Def>}, ek: {La.Def.name(d) == k : Tr.Name()}, m: {La.Bytes.at(As.Answer(rows, e, Kept(ds, ks, real), a, n), q) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}) -> Gr.Held(es, k):
   +S = Kept(ds, ks, real)
   +i = Nat.add(a, q)
-  +w = one(S, rows, e, a, n, q, N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Lp.get_lt(Bk.Def, S, i, d, g)), f), m)
+  +w = one(S, rows, e, a, n, q, N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Ls.get.lt(Bk.Def, S, i, d, g)), f), m)
   Sp.kept_go(S, i, es, ks, k, w, hd, (%ek : {Lv.Book.index(S, _) == Some{i} : Maybe<&2, Nat>}; Lp.first_of(S, i, d, g, Lp.found_good(S, i, w))))
 
 # js: the names that are asked for. When the ones that are left are good, all are

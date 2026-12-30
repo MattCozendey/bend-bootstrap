@@ -6,6 +6,7 @@
 # may name something that moved.
 
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
@@ -92,7 +93,7 @@ def le.zero(n: Nat, +m: Nat, e: Yes(Nat.is_le(n, m)), z: {m == 0n : Nat}) -> {n 
 def len.nil(bs: List<&2, Ob.Body>, +v: Nat, +b: Ob.Body, -G: Data, e: {List.get(&2, Ob.Body, bs, v) == Some{b} : Maybe<&2, Ob.Body>}, z: {List.length(&2, Ob.Body, bs) == 0n : Nat}) -> G:
   match bs:
     case Nil{}:
-      K.none.some(Ob.Body, G, b, Equal.trans(Maybe<&2, Ob.Body>, None{}, List.get(&2, Ob.Body, Nil{}, v), Some{b}, Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Nil{}, v), None{}, E.get.none(Ob.Body, Nil{}, v, K.le.of_zero(v))), e))
+      K.none.some(Ob.Body, G, b, Equal.trans(Maybe<&2, Ob.Body>, None{}, List.get(&2, Ob.Body, Nil{}, v), Some{b}, Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Nil{}, v), None{}, Ls.get.none(Ob.Body, Nil{}, v, K.le.of_zero(v))), e))
     case Con{+c, +rest}:
       K.zero.succ(G, List.length(&2, Ob.Body, rest), Equal.sym(Nat, 1n+List.length(&2, Ob.Body, rest), 0n, z))
 

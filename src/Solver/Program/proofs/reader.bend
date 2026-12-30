@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
@@ -273,41 +274,24 @@ def Here(ps: Opens(), i: Nat) -> Bool:
     case Con{_, rest}:
       Nat.is_eq(i, Len(rest))
 
-def Got(ps: Opens(), i: Nat, t: J.Table()) -> Data:
-  Sigma<&2, &2, Bytes(), p => Sigma<&2, &2, {Cp.Unpack.part(i, ps) == Some{p} : Maybe<&2, Bytes()>}, _ => {Run(p, Cp.Unpack.empty()) == On([J.Table.get(U.U(i), t)]) : Cp.Run}>>
+# Later parts in the accumulator do not affect the lookup of an earlier one.
+def Got(ps: Opens(), i: Nat, t: J.Table(), later: Opens()) -> Data:
+  Sigma<&2, &2, Bytes(), p => Sigma<&2, &2, {List.get(&2, Bytes(), List.reverse.go(&2, Bytes(), ps, later), i) == Some{p} : Maybe<&2, Bytes()>}, _ => {Run(p, Cp.Unpack.empty()) == On([J.Table.get(U.U(i), t)]) : Cp.Run}>>
 
-def got_up(-p: Bytes(), +rest: Opens(), +i: Nat, -t: J.Table(), eb: {Nat.is_eq(i, Len(rest)) == False{} : Bool}, g: Got(rest, i, t)) -> Got(Con{p, rest}, i, t):
-  match g:
-    case Tuple{q, Tuple{eq, er}}:
-      Tuple{q, Tuple{(%Equal.sym(Bool, Nat.is_eq(i, Len(rest)), False{}, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == Some{q} : Maybe<&2, Bytes()>}; eq), er}}
-
-# a part that ended is there, with its item
-def part_got(ps: Opens(), +i: Nat, +t: J.Table(), h: Parts(t, ps), lt: {Nat.is_lt(i, Len(ps)) == True{} : Bool}, b: Bool, eb: {Here(ps, i) == b : Bool}) -> Got(ps, i, t):
+def part_got(ps: Opens(), +i: Nat, +t: J.Table(), h: Parts(t, ps), lt: {Nat.is_lt(i, Len(ps)) == True{} : Bool}, b: Bool, eb: {Here(ps, i) == b : Bool}, +later: Opens()) -> Got(ps, i, t, later):
   match ps h b eb:
     case Nil{} _ _ _:
-      K.lt.zero(Got(Nil{}, i, t), i, lt)
-    case Con{+p, +rest} Tuple{e, _} True{} +eb:
+      K.lt.zero(Got(Nil{}, i, t, later), i, lt)
+    case Con{+p, +rest} Tuple{e, _} True{} eb:
       +ei = K.eq.nat(i, Len(rest), eb)
-      Tuple{p, Tuple{(%Equal.sym(Bool, Nat.is_eq(i, Len(rest)), True{}, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == Some{p} : Maybe<&2, Bytes()>}; {==}),
+      Tuple{p, Tuple{(%Equal.sym(Nat, i, Len(rest), ei) : {List.get(&2, Bytes(), List.reverse.go(&2, Bytes(), rest, Con{p, later}), _) == Some{p} : Maybe<&2, Bytes()>}; Ls.get.rev.at(Bytes(), rest, p, later)),
         (%Equal.sym(Nat, i, Len(rest), ei) : {Run(p, Cp.Unpack.empty()) == On([J.Table.get(U.U(_), t)]) : Cp.Run}; e)}}
-    case Con{+p, +rest} Tuple{_, h2} False{} +eb:
-      got_up(p, rest, i, t, eb, part_got(rest, i, t, h2, lt_up(i, Len(rest), lt, eb), Here(rest, i), {==}))
+    case Con{p, +rest} Tuple{_, h2} False{} +eb:
+      part_got(rest, i, t, h2, lt_up(i, Len(rest), lt, eb), Here(rest, i), {==}, Con{p, later})
 
-# no part has a number that high
-def part_none(ps: Opens(), +i: Nat, lt: {Nat.is_lt(i, Len(ps)) == False{} : Bool}, b: Bool, eb: {Here(ps, i) == b : Bool}) -> {Cp.Unpack.part(i, ps) == None{} : Maybe<&2, Bytes()>}:
-  match ps b eb:
-    case Nil{} _ _:
-      {==}
-    case Con{p, +rest} True{} eb:
-      +n = Len(rest)
-      K.ff({Cp.Unpack.part(i, Con{p, rest}) == None{} : Maybe<&2, Bytes()>},
-        Equal.trans(Bool, False{}, Nat.is_lt(n, 1n+n), True{},
-          Equal.sym(Bool, Nat.is_lt(n, 1n+n), False{}, (%K.eq.nat(i, n, eb) : {Nat.is_lt(_, 1n+n) == False{} : Bool}; lt)),
-          K.le.lt(n, 1n+n, K.le.refl(1n+n))))
-    case Con{p, +rest} False{} eb:
-      +n = Len(rest)
-      %Equal.sym(Bool, Nat.is_eq(i, n), False{}, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == None{} : Maybe<&2, Bytes()>}
-      part_none(rest, i, U321.lt.no(i, n, K.le.trans(n, 1n+n, i, K.le.succ(n, n, K.le.refl(n)), K.lt.not(i, 1n+n, lt))), Here(rest, i), {==})
+def part_none(+ps: Opens(), +i: Nat, lt: {Nat.is_lt(i, Len(ps)) == False{} : Bool}) -> {Cp.Unpack.part(i, ps) == None{} : Maybe<&2, Bytes()>}:
+  Ls.get.none(Bytes(), List.reverse(&2, Bytes(), ps), i,
+    (%Equal.sym(Nat, Len(List.reverse(&2, Bytes(), ps)), Len(ps), Ls.rev.len(Bytes(), ps)) : {Nat.is_le(_, i) == True{} : Bool}; K.lt.not(i, Len(ps), lt)))
 
 # Doomed
 # ------
@@ -526,7 +510,7 @@ def token_means(res: Maybe<List<&2, Bk.Item>>, +tag: Word(8n), +x: Word(8n), +t:
       frames_stuck(outer, opens, st, out, [tag, x], fr, Equal.cong(Maybe<List<&2, Bk.Item>>, Cp.Run, r => Cp.Run{r, None{}}, Bk.Book.read.step(Some{st}, tag, x), None{}, er))
 
 def ref_some(+j: Nat, +i: U32, +t: J.Table(), +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(),
-  ei: {U.U(j) == i : U32}, en: {n == U.U(Len(parts)) : U32}, +d: Nat, ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out), g: Got(parts, j, t)) ->
+  ei: {U.U(j) == i : U32}, en: {n == U.U(Len(parts)) : U32}, +d: Nat, ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out), g: Got(parts, j, t, Nil{})) ->
   Means(J.Reader{t, n, Con{J.Table.get(i, t), st}, outer, Cp.Mode.idle{}}, Cp.Unpack.copy(Cp.Unpack.part(j, parts), out, parts, opens)):
   match g:
     case Tuple{+p, Tuple{ep, er}}:
@@ -539,9 +523,9 @@ def ref_got(b: Bool, +j: Nat, +i: U32, +t: J.Table(), +n: U32, +st: Items(), +ou
   Means(J.Reader.got(b, i, t, n, st, outer), Cp.Unpack.copy(Cp.Unpack.part(j, parts), out, parts, opens)):
   match b k:
     case True{} Tuple{en, Tuple{+d, Tuple{ed, Tuple{le, Tuple{+ph, fr}}}}}:
-      ref_some(j, i, t, n, st, outer, out, parts, opens, ei, en, d, ed, le, ph, fr, part_got(parts, j, t, ph, eb, Here(parts, j), {==}))
+      ref_some(j, i, t, n, st, outer, out, parts, opens, ei, en, d, ed, le, ph, fr, part_got(parts, j, t, ph, eb, Here(parts, j), {==}, Nil{}))
     case False{} _:
-      %Equal.sym(Maybe<&2, Bytes()>, Cp.Unpack.part(j, parts), None{}, part_none(parts, j, eb, Here(parts, j), {==})) : Means(J.Reader.lost{}, Cp.Unpack.copy(_, out, parts, opens))
+      %Equal.sym(Maybe<&2, Bytes()>, Cp.Unpack.part(j, parts), None{}, part_none(parts, j, eb)) : Means(J.Reader.lost{}, Cp.Unpack.copy(_, out, parts, opens))
       Unit{}
 
 def ref_means(+i: U32, +t: J.Table(), +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(), k: Kept(t, n, st, outer, out, parts, opens)) ->

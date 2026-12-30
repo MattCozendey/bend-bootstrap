@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
@@ -147,7 +148,7 @@ def stands_at(n: Nat, -ds: Ds(), ss: Sm.StandsAll(ds, n), +i: Nat, h: {Nat.is_lt
 def Law.Stands() -> Sm.Law.Stands():
   +ds => +ss => (
     defs_good(List.length(&2, Bk.Def, ds), ds, ss, (%Equal.sym(Ds(), La.drop(List.length(&2, Bk.Def, ds), ds), Nil{}, La.drop_all(ds)) : D.Defs.Good(ds, List.length(&2, Bk.Def, ds), _); Unit{})),
-    +i => +d => +h => La.first_of(ds, i, d, h, stands_good(ds, i, stands_at(List.length(&2, Bk.Def, ds), ds, ss, i, La.get_lt(Bk.Def, ds, i, d, h)))))
+    +i => +d => +h => La.first_of(ds, i, d, h, stands_good(ds, i, stands_at(List.length(&2, Bk.Def, ds), ds, ss, i, Ls.get.lt(Bk.Def, ds, i, d, h)))))
 
 # By its name
 # -----------

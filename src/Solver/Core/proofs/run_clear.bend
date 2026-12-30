@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -183,7 +184,7 @@ def fact_if(b: Bool, +ds: Ctx.Defs(), +ps: R.Names(), +old: R.Names(), +why: Why
     case True{}:
       +bs = D.Defs.keep(ds, ps)
       +at2 = at_part(ds, ps, i, Bk.Def{k, T, v, o}, Equal.trans(Bool, Pb.kept(ds, i, ps), Th.Names.has(ps, k), True{}, ek, Pk.within_has(cs, ps, k, hp, eb)), at)
-      fact_of(ds, ps, old, why, i, k, T, v, o, cs, eb, at, at2, m, xs, judged_at(List.length(&2, Bk.Def, bs), bs, V.Marks.of(old), why, js, Pb.rank(ds, i, ps), Lp.get_lt(Bk.Def, bs, Pb.rank(ds, i, ps), Bk.Def{k, T, v, o}, at2)))
+      fact_of(ds, ps, old, why, i, k, T, v, o, cs, eb, at, at2, m, xs, judged_at(List.length(&2, Bk.Def, bs), bs, V.Marks.of(old), why, js, Pb.rank(ds, i, ps), Ls.get.lt(Bk.Def, bs, Pb.rank(ds, i, ps), Bk.Def{k, T, v, o}, at2)))
     case False{}:
       Unit{}
 

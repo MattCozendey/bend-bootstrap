@@ -6,6 +6,7 @@
 # src/Solver/Core/proofs/small_made.bend).
 
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/live.bend as Lv
@@ -119,7 +120,7 @@ def placed.con(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +l
   +i = Nat.add(a, q)
   +g = K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, G.get.drop(i, S, d, more, es))
   named.at(S, i, d, k, g, ek, one(S, rows, e, a, n, q, m,
-    N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Lp.get_lt(Bk.Def, S, i, d, g)), f), less(q, l, n, en)))
+    N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Ls.get.lt(Bk.Def, S, i, d, g)), f), less(q, l, n, en)))
 
 def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool},
   +en: {Nat.add(q, List.length(&2, Tr.Name(), js)) == n : Nat}, +es: {Lp.drop(Nat.add(a, q), S) == rest : Tr.Defs()}, h: {F.Defs.begin(js, rest) == True{} : Bool}) -> Placed(js, S):

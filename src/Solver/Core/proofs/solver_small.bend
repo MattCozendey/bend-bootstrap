@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ./ones_known.bend as Ok
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -130,11 +131,6 @@ def small_there(+x: Sh.Shelf, +ds: Ctx.Defs(), +p: Sp.Shelf.For<x, ds>, +js: Ctx
   +o = Q.Defs.is_open(ns, real)
   there(S, k, (%Equal.sym(Ctx.Defs(), S, Q.Defs.made(ns, real), Sb.book_is(x, ds, p, js, real)) : Ctx.Is(Nat.is_lt(0n, Sl.Defs.count(_, k))); %Equal.sym(Nat, Sl.Defs.count(Q.Defs.small(ns, real, o), k), 1n, Equal.trans(Nat, Sl.Defs.count(Q.Defs.small(ns, real, o), k), Sl.Defs.count(ns, k), 1n, count_small(ns, real, o, k), Equal.trans(Nat, Sl.Defs.count(ns, k), Sl.Defs.count(ds, k), 1n, count_keep(ds, js, k, hk), c))) : Ctx.Is(Nat.is_lt(0n, _)); {==}))
 
-def get_lt(ds: Ctx.Defs(), j: Nat, -d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}) -> Ctx.Is(Nat.is_lt(j, List.length(&2, Bk.Def, ds))):
-  match ds j:
-    case Nil{} j: K.none.some(Bk.Def, Ctx.Is(Nat.is_lt(j, 0n)), d, h)
-    case Con{_, _} 0n: {==}
-    case Con{_, r} 1n+i: get_lt(r, i, d, h)
 
 # What a small run accepts
 # ------------------------
@@ -179,7 +175,7 @@ def found_of(+S: Ctx.Defs(), +js: Ctx.Names(), +asked: Ctx.Names(), +why: Rc.Why
 
 def at_lt(+S: Ctx.Defs(), +j: Nat, -k: Ctx.Name(), x: Sp.Def.At<S, j, k>) -> Ctx.Is(Nat.is_lt(j, List.length(&2, Bk.Def, S))):
   match x:
-    case Sp.Def.At{d, g, _}: get_lt(S, j, d, g)
+    case Sp.Def.At{d, g, _}: Ls.get.lt(Bk.Def, S, j, d, g)
 
 # The run of the small book of the names js, for the defs asked
 type Try<-x: Sh.Shelf, -ds: Ctx.Defs(), -asked: Ctx.Names(), -real: Real(), -js: Ctx.Names(), -why: Rc.Whys()> is Data:

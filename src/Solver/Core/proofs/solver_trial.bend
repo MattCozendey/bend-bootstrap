@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -135,7 +136,7 @@ def found_at(+ds: Fi.Defs(), +old: Fi.Names(), +why: List<&2, V.Why>, +heads: Fi
   js: Rn.AllJudged(ds, V.Marks.of(old), why, List.length(&2, Bk.Def, ds)), +h: Pl.Has(V.Names.left(V.Names.left(ns, heads), z), k)) -> L.Found<ds, i>:
   +l = V.Names.left(ns, heads)
   judged_found(ds, old, why, i, Bk.Def{k, T, v, o}, heads, z, at, left_not(ns, heads, k, Pk.within_has(V.Names.left(l, z), l, k, left_in(l, z), h)), left_not(l, z, k, h), ho, x => none_head(why, heads, k, hn, x),
-    Cr.judged_at(List.length(&2, Bk.Def, ds), ds, V.Marks.of(old), why, js, i, Lp.get_lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at)))
+    Cr.judged_at(List.length(&2, Bk.Def, ds), ds, V.Marks.of(old), why, js, i, Ls.get.lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at)))
 
 def founds(+ds: Fi.Defs(), rest: Fi.Defs(), +old: Fi.Names(), +why: List<&2, V.Why>, +heads: Fi.Names(), +z: Fi.Names(), +ns: Fi.Names(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Fi.Defs()}, +ho: Pl.In(old, Pl.Join(heads, z)), +hn: Ctx.Is(T.Whys.none(T.Whys.out(why, heads))), +js: Rn.AllJudged(ds, V.Marks.of(old), why, List.length(&2, Bk.Def, ds))) ->
   Sp.Founds.in(ds, V.Names.left(V.Names.left(ns, heads), z), i, rest):

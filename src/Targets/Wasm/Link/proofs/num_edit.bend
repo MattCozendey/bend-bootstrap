@@ -4,6 +4,7 @@
 # What the lists of functions that come and go say of the function u of the home h.
 
 import Base
+import ../../../../Shared/proofs/list.bend as Ls
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
@@ -169,14 +170,6 @@ def in.nth(bs: List<&2, Ob.Body>, k: Nat, +h: Nt.Home, +n: Nat, +r: F.Fns(), +c:
 # Bodies by their numbers
 # -----------------------
 
-def get.none(-A: Data, xs: List<&2, A>, u: Nat, h: {Nat.is_le(List.length(&2, A, xs), u) == True{} : Bool}) -> {List.get(&2, A, xs, u) == None{} : Maybe<&2, A>}:
-  match xs u:
-    case Nil{} _:
-      {==}
-    case Con{x, rest} 0n:
-      K.ff({Some{x} == None{} : Maybe<&2, A>}, h)
-    case Con{_, rest} 1n+v:
-      get.none(A, rest, v, h)
 
 # the function u of the home h with the object p
 def Of(p: G.Obj(), +h: Nt.Home, +u: Nat) -> One():
@@ -203,7 +196,7 @@ def count.len(o: Ob.Obj) -> {List.length(&2, Ob.Body, Lk.Obj.bodies(o)) == Lk.Ob
 def of.past(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {Nat.is_le(Lk.Maybe.count(p), u) == True{} : Bool}) -> {Of(p, h, u) == None{} : One()}:
   match p:
     case Some{+q}:
-      %Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), None{}, get.none(Ob.Body, Lk.Obj.bodies(q), u, (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(q)), Lk.Obj.count(q), count.len(q)) : {Nat.is_le(_, u) == True{} : Bool}; e))) :
+      %Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), None{}, Ls.get.none(Ob.Body, Lk.Obj.bodies(q), u, (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(q)), Lk.Obj.count(q), count.len(q)) : {Nat.is_le(_, u) == True{} : Bool}; e))) :
         {Its(h, u, _) == None{} : One()}
       {==}
     case None{}:

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -36,14 +37,6 @@ def place_index(+x: U32, +d: U32, +n: Nat, +i: U32, +j: Nat, em: {U32.add(d, 1) 
      %h : {Nat.is_eq(Nat.add(U32.to_nat(U32.sub(d, U32.sub(U32.sub(U.U(n), 1), i))), n), _) == True{} : Bool};
      K.eq.refl(Nat.add(U32.to_nat(U32.sub(d, U32.sub(U32.sub(U.U(n), 1), i))), n))))
 
-def get_lt(-A: Data, ds: List<&2, A>, j: Nat, -d: A, h: {List.get(&2, A, ds, j) == Some{d} : Maybe<&2, A>}) -> {Nat.is_lt(j, List.length(&2, A, ds)) == True{} : Bool}:
-  match ds j:
-    case Nil{} j:
-      K.none.some(A, {Nat.is_lt(j, 0n) == True{} : Bool}, d, h)
-    case Con{_, _} 0n:
-      {==}
-    case Con{_, t} 1n+p:
-      get_lt(A, t, p, d, h)
 
 # A def
 # -----
@@ -95,7 +88,7 @@ def good_of(+ds: List<&2, Bk.Def>, +i: Nat, g: I.Good<ds, i>) -> La.Good<ds, i>:
 def good_lt(-ds: List<&2, Bk.Def>, +i: Nat, g: I.Good<ds, i>, +dl: List<&2, Bk.Def>, el: {ds == dl : List<&2, Bk.Def>}) -> {Nat.is_lt(i, List.length(&2, Bk.Def, dl)) == True{} : Bool}:
   match g:
     case I.Good{k, T, v, o, at, fi, pT, pv, ec, lv}:
-      get_lt(Bk.Def, dl, i, Bk.Def{k, T, v, o}, (%el : {List.get(&2, Bk.Def, _, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at))
+      Ls.get.lt(Bk.Def, dl, i, Bk.Def{k, T, v, o}, (%el : {List.get(&2, Bk.Def, _, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at))
 
 def told_at(+ds: List<&2, Bk.Def>, +i: U32, nb: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, +j: Nat, ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>) -> I.Good<ds, U32.to_nat(i)>:
   %Equal.sym(Nat, U32.to_nat(i), j, place_index(16777216, R.DEFS(), List.length(&2, Bk.Def, ds), i, j, {==},
@@ -250,4 +243,4 @@ def first_of(-ds: List<&2, Bk.Def>, -i: Nat, -d: Bk.Def, h: {List.get(&2, Bk.Def
 def Law.Book() -> La.Law.Book():
   +ds => +fs => (
     defs_good(List.length(&2, Bk.Def, ds), ds, fs, (%Equal.sym(List<&2, Bk.Def>, drop(List.length(&2, Bk.Def, ds), ds), Nil{}, drop_all(ds)) : D.Defs.Good(ds, List.length(&2, Bk.Def, ds), _); Unit{})),
-    +i => +d => +h => first_of(ds, i, d, h, found_good(ds, i, founds_at(List.length(&2, Bk.Def, ds), ds, fs, i, get_lt(Bk.Def, ds, i, d, h)))))
+    +i => +d => +h => first_of(ds, i, d, h, found_good(ds, i, founds_at(List.length(&2, Bk.Def, ds), ds, fs, i, Ls.get.lt(Bk.Def, ds, i, d, h)))))

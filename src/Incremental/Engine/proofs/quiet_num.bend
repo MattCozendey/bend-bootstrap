@@ -5,6 +5,7 @@
 # it cuts the function (stays).
 
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
@@ -67,14 +68,6 @@ def late.false(b: Bool, -m: E.One(), e: {b == False{} : Bool}, h: {E.Late(b, m) 
     case False{}:
       h
 
-def get.past(-A: Data, xs: List<&2, A>, u: Nat, e: {List.get(&2, A, xs, u) == None{} : Maybe<&2, A>}) -> {Nat.is_lt(u, List.length(&2, A, xs)) == False{} : Bool}:
-  match xs u:
-    case Nil{} +v:
-      Pa.zero.not(v)
-    case Con{+x, _} 0n:
-      K.none.some(A, {True{} == False{} : Bool}, x, Equal.sym(Maybe<&2, A>, Some{x}, None{}, e))
-    case Con{_, rest} 1n+v:
-      get.past(A, rest, v, e)
 
 # the object p has no function u, so u is past its functions
 def past.of(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.One()}) -> {Nat.is_lt(u, Lk.Maybe.count(p)) == False{} : Bool}:
@@ -83,7 +76,7 @@ def past.of(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.On
       Pa.zero.not(u)
     case Some{+q}:
       %E.count.len(q) : {Nat.is_lt(u, _) == False{} : Bool}
-      get.past(Ob.Body, Lk.Obj.bodies(q), u, Pa.its.none(List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), h, u, e))
+      Ls.get.past(Ob.Body, Lk.Obj.bodies(q), u, Pa.its.none(List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), h, u, e))
 
 # m: the edit of the home h
 def gone.if(m: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), s: E.Says(es, g, h, u, c, m), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) ->

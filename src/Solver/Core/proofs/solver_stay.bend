@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -115,7 +116,7 @@ def index_back(+n: Nat, h: Ctx.Is(V.Index.fits(n))) -> {Nu.fits(32n, n) == True{
 
 def fit_at(+ds: Ctx.Defs(), +n: Nat, -d: Bk.Def, get: {List.get(&2, Bk.Def, ds, n) == Some{d} : Maybe<&2, Bk.Def>}, f: Fit(ds)) -> Ctx.Is(V.Index.fits(n)):
   +l = List.length(&2, Bk.Def, ds)
-  Lt.index_fits(n, Nu.fits.le(32n, n, l, K.lt.weak(n, l, Lp.get_lt(Bk.Def, ds, n, d, get)), index_back(l, f)))
+  Lt.index_fits(n, Nu.fits.le(32n, n, l, K.lt.weak(n, l, Ls.get.lt(Bk.Def, ds, n, d, get)), index_back(l, f)))
 
 # the index m of the name k, in a trie of the defs ds from the index j on
 type At.Of<-ds: Ctx.Defs(), -k: Ctx.Name(), -m: U32, -j: Nat> is Data:

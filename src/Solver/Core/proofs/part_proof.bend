@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
@@ -191,7 +192,7 @@ def live_step(h: Bool, -ds: List<&2, Bk.Def>, -ks: Pc.Ks(), -i: Nat, -T: Bk.Term
 def mine_at(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +fs: La.Founds(ds, List.length(&2, Bk.Def, ds)), +i: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: List<&2, Bk.Def>, e: {Pa.drop(ds, i) == Con{Bk.Def{k, T, v, o}, r} : List<&2, Bk.Def>})
   -> Some.mine<Th.Names.has(ks, k), ds, ks, i, T, v>:
   +at = drop_get(ds, i, Bk.Def{k, T, v, o}, r, e)
-  mine_if(Th.Names.has(ks, k), ds, ks, hw, i, k, T, v, o, {==}, at, Lp.founds_at(List.length(&2, Bk.Def, ds), ds, fs, i, Lp.get_lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at)))
+  mine_if(Th.Names.has(ks, k), ds, ks, hw, i, k, T, v, o, {==}, at, Lp.founds_at(List.length(&2, Bk.Def, ds), ds, fs, i, Ls.get.lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at)))
 
 def typeds_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: Pc.Ks(), +e: {Pa.drop(ds, i) == rest : List<&2, Bk.Def>}, +hw: Rc.Closed.in(ds, ks), +fs: La.Founds(ds, List.length(&2, Bk.Def, ds))) -> Pa.Typeds(D.Defs.keep(ds, ks), D.Defs.keep(rest, ks)):
   match rest:

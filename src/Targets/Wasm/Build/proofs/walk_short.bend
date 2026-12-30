@@ -6,6 +6,7 @@
 # its full name there (Sp.Name.full).
 
 import Base
+import ../../../../Shared/proofs/list.bend as Ls
 import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Shared/proofs/num.bend as Nw
 import ../../../../Shared/proofs/numop.bend as Q
@@ -100,14 +101,9 @@ def slot.eq(+s: Nu.Slot, +t: Nu.Slot, e: {Some{s} == Some{t} : Maybe<&2, Nu.Slot
   Equal.cong(Maybe<&2, Nu.Slot>, Nu.Slot, m => Maybe.default(&2, Nu.Slot, m, s), Some{s}, Some{t}, e)
 
 # ss has more than p functions when it has the function p
-def get.lt(ss: List<&2, Nu.Slot>, p: Nat, +s: Nu.Slot, e: {List.get(&2, Nu.Slot, ss, p) == Some{s} : Maybe<&2, Nu.Slot>}) -> {Nat.is_le(1n+p, List.length(&2, Nu.Slot, ss)) == True{} : Bool}:
-  match ss p:
-    case Nil{} +q:
-      Nk.some.no({Nat.is_le(1n+q, 0n) == True{} : Bool}, Nu.Slot, s, e)
-    case Con{_, +rest} 0n:
-      Kt.le.of_zero(List.length(&2, Nu.Slot, rest))
-    case Con{_, +rest} 1n+q:
-      get.lt(rest, q, s, e)
+
+def walk.bound(+ss: List<&2, Nu.Slot>, +p: Nat, +s: Nu.Slot, e: {List.get(&2, Nu.Slot, ss, p) == Some{s} : Maybe<&2, Nu.Slot>}) -> {Nat.is_le(1n+p, List.length(&2, Nu.Slot, ss)) == True{} : Bool}:
+  Kt.lt.le(p, List.length(&2, Nu.Slot, ss), Ls.get.lt(Nu.Slot, ss, p, s, e))
 
 def short.zero(h: Nt.Home, +l: Lk.Linked) -> {Rd.Short(h, 0n, l) == Lb.Label(h, 0n) : Bs()}:
   match h:
@@ -136,7 +132,7 @@ def short.at(ss: List<&2, Nu.Slot>, p: Nat, +m: Nat, +h: Nt.Home, +b: Ob.Body, +
       Equal.cong(Bs(), Maybe<&2, Bs()>, k => Some{k}, Rd.Short(h, 0n, l), Lb.Label(h, 0n), short.zero(h, l))
     case Con{Nu.Slot.fn{+g, +v, +c}, +rest} 1n++q:
       +n = List.length(&2, Nu.Slot, rest)
-      %Equal.sym(Bool, U32.is_eq(U32.from_nat(m), U32.from_nat(Nat.add(m, 1n+q))), False{}, next.ne(m, q, Nw.fits.le(32n, Nat.add(m, 1n+q), Nat.add(m, 1n+n), Kt.le.mono(m, 1n+q, 1n+n, Kt.le.succ(1n+q, n, get.lt(rest, q, Nu.Slot.fn{h, 0n, b}, e))), f))) :
+      %Equal.sym(Bool, U32.is_eq(U32.from_nat(m), U32.from_nat(Nat.add(m, 1n+q))), False{}, next.ne(m, q, Nw.fits.le(32n, Nat.add(m, 1n+q), Nat.add(m, 1n+n), Kt.le.mono(m, 1n+q, 1n+n, Kt.le.succ(1n+q, n, walk.bound(rest, q, Nu.Slot.fn{h, 0n, b}, e))), f))) :
         {Sp.Names.at.if(_, Rd.Short(g, v, l), u => Sp.Names.at(Rd.Shorts(rest, U32.inc(U32.from_nat(m)), l), U32.from_nat(Nat.add(m, 1n+q)))) == Some{Lb.Label(h, 0n)} : Maybe<&2, Bs()>}
       %Equal.sym(Nat, Nat.add(m, 1n+q), 1n+Nat.add(m, q), Kt.add.succ(m, q)) : {Sp.Names.at(Rd.Shorts(rest, U32.from_nat(1n+m), l), U32.from_nat(_)) == Some{Lb.Label(h, 0n)} : Maybe<&2, Bs()>}
       short.at(rest, q, 1n+m, h, b, l, Zp.fits.next(m, n, f), e)
