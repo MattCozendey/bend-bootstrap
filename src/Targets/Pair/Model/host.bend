@@ -128,9 +128,7 @@ type Response<-H: Data> is Data:
 def Answer.next(~H: Data, h: H, a: Answer, more: H -> Answer -> Response<H>) -> Response<H>:
   match a:
     case Answer.unsupported{}: Response{h, Answer.unsupported{}}
-    case Answer.trap{}: Response{h, Answer.trap{}}
     case Answer.not_done{}: Response{h, Answer.not_done{}}
-    case Answer.no_result{}: Response{h, Answer.no_result{}}
     case other: more(h)(other)
 
 def Response.next(~H: Data, r: Response<H>, more: H -> Answer -> Response<H>) -> Response<H>:
@@ -334,10 +332,10 @@ type Launch<-X: Data> is Data:
   Launch{ports: Ports(), pending: Pulse<X>}
 
 def Port.launch(~X: Data, slot: Nat, p: Maybe<&2, Port>, input: Maybe<&2, InputImage>,
-  step: Bool -> T.Bytes() -> Pulse<X>) -> Maybe<&2, Launch<X>>:
+  step: Bool -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Maybe<&2, Launch<X>>:
   match p input:
     case Some{Port.idle{0n}} Some{InputImage{mapped, bs, ps, pins}}:
-      Some{Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), step(mapped)(bs)}}
+      Maybe.map(&2, Pulse<X>, Launch<X>, r => Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), r}, step(mapped)(bs))
     case _ _: None{}
 
 def Port.public(p: Maybe<&2, Port>, read: Unit -> Maybe<&2, T.Bytes()>) -> Maybe<&2, T.Bytes()>:
@@ -424,10 +422,6 @@ def Host.expose(~E: Data, ~X: Data, h: Host<E, X>, +ps: Ports(), xs: Tr.Tree<May
 def Host.record(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat, x: X,
   result: Maybe<&2, Launch<X>>, after: Maybe<&2, E>) -> Response<Host<E, X>>:
   match result after:
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.trap{}}}} _: Response{h, Answer.trap{}}
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.unsupported{}}}} _: Host.bad(~E, ~X, h)
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.not_done{}}}} _: Response{h, Answer.not_done{}}
-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.no_result{}}}} _: Response{h, Answer.no_result{}}
     case Some{Launch{ps, pending}} Some{env}:
       Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, Some{pending}})}, Answer.ok{}}
     case _ _: Host.bad(~E, ~X, h)
@@ -445,11 +439,11 @@ def InputImage.of(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Rea
       InputImage.part(slot, Range.lookup(r, t), False{}, InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, slot, ps, t),
         owner => a => n => Host.read(~X, xs, read, local(e), owner, a, n), route(e))
 
-# drive: A step that writes where Live.safe is false must not run and must end the slice with trap or unsupported.
+# drive: A step that writes where Live.safe is false must not run. drive then gives None, and the run ends here.
 def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Host<E, X>, +ps: Ports(), +xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat,
   current: Maybe<&2, Actor<X>>, e: Maybe<&2, E>, i: Input, drops: List<&2, Range>,
-  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>) -> Response<Host<E, X>>:
+  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Response<Host<E, X>>:
   match current e:
     case Some{Actor{+x, None{}}} Some{+env}:
       +t = registry(env)
@@ -470,7 +464,7 @@ def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<
 def Host.perform(~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
   ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
   +h: Host<E, X>, q: Request) -> Response<Host<E, X>>:
   match h:
@@ -498,7 +492,7 @@ def Loop(~C: Data, ~next: C -> Answer -> Action<C>,
   ~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
   ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
   fuel: Nat, h: Host<E, X>, action: Action<C>) -> Response<Host<E, X>>:
   match fuel action:
