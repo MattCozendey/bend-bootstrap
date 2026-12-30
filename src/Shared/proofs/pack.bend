@@ -5,6 +5,7 @@
 # more1, more2 and more3 add one byte after 1, 2 and 3. Four emits all four bytes.
 
 import Base
+import ../wire.bend as Wi
 import ../shared.bend as Sd
 import ./word.bend as W
 import ./u32.bend as U321
@@ -110,6 +111,19 @@ def byte16.of(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> {Sd.Byte.fr
 def byte24.of(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> {Sd.Byte.from_u32(U32.shrn(Of(a, b, c, d), Nu.n24())) == d : Word(8n)}:
   match a b c d:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
+      {==}
+
+def Halves(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match x:
+    case U32{+w}:
+      +l = Sd.Word.low(16n, 16n, w)
+      +h = Sd.Word.high(16n, 16n, w)
+      Con{Sd.Word.low(8n, 8n, l), Con{Sd.Word.high(8n, 8n, l), Con{Sd.Word.low(8n, 8n, h), Con{Sd.Word.high(8n, 8n, h), r}}}}
+
+# the bytes that shifts give are those of the halves of halves
+def put.u32(x: U32, -r: List<&2, Word(8n)>) -> {Wi.Put.u32(x, r) == Halves(x, r) : List<&2, Word(8n)>}:
+  match x:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def more1.of(+a: Word(8n), +b: Word(8n), +c: Word(8n), +d: Word(8n), +e: Word(8n), +f: Word(8n), +g: Word(8n), +h: Word(8n)) -> {More1(Of(a, b, c, d), Of(e, f, g, h)) == Of(a, e, f, g) : U32}:
