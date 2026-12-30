@@ -60,20 +60,7 @@ const LIMIT = 1.02;
 const REPEATS = 5;
 const FRONT_END = new WebAssembly.Module(readFileSync(FRONT));
 const SEED_MODULE = new WebAssembly.Module(readFileSync(SEED));
-const SERVER = `import Base
-import ${SRC}/Compiler/Build/impl.bend as Bd
-import ${SRC}/Targets/Spirv/impl.bend as C
-import ${SRC}/Targets/Spirv/Link/impl.bend as Lk
-import ${SRC}/Session/Server/spirv.bend as Sv
-
-type Live is Type:
-  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
-  End{}
-
-def main(i: List<&2, Word(8n)>) -> Live:
-  Sv.Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, U32.to_nat(4294967295),
-    Sv.Server.open(Lk.Box{}, Bd.Own{}, C.Compiler.fuel()), i)
-`;
+const SERVER = join(REPO, "src/server_spirv.bend");
 
 // Record the sizes and symbolic references in fresh order, before relocation.
 const SHAPE = `import Base
@@ -462,10 +449,9 @@ const getTiming = (device: string, result: Result, copies: number, samples: read
 mkdirSync(WORK, { recursive: true });
 console.log(getMachine(), "The current shared host copies changed row block maps during patch application.");
 if (!existsSync(HOST)) run({ cmd: ["cargo", "build", "--manifest-path", join(HOST_DIR, "Cargo.toml"), "--release", "--locked"] });
-const file = getSource("spirv-server", SERVER);
-const release = getCompiled(file);
-const packed = new WebAssembly.Module(getCompiled(file, true));
-if (!Buffer.from(release).equals(getCompiled(file))) throw Error("the forced build changed the release server");
+const release = getCompiled(SERVER);
+const packed = new WebAssembly.Module(getCompiled(SERVER, true));
+if (!Buffer.from(release).equals(getCompiled(SERVER))) throw Error("the forced build changed the release server");
 console.log("Release server bytes agree before and after the full packing build", release.length);
 const edited = new WebAssembly.Module(release);
 const fresh = new WebAssembly.Module(getCompiled(join(import.meta.dir, "compile.bend")));
