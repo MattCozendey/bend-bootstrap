@@ -8,6 +8,7 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
@@ -106,20 +107,14 @@ def Wd.flags(w: Nt.Wd) -> U32:
       0
 
 # the words that have a kind
+def Sort.is_tagged(s: Nt.Sort) -> Bool:
+  match s:
+    case Nt.Sort.other{}: False{}
+    case Nt.Sort.raw{}: False{}
+    case _: True{}
+
 def Wd.is_tagged(w: Nt.Wd) -> Bool:
-  match w:
-    case Nt.Wd.adr{_}:
-      False{}
-    case Nt.Wd.num{_}:
-      False{}
-    case Nt.Wd.slot{_, _}:
-      False{}
-    case Nt.Wd.raw{_}:
-      False{}
-    case Nt.Wd.flat{_, _}:
-      False{}
-    case _:
-      True{}
+  Sort.is_tagged(Nt.Wd.sort(w))
 
 def cell.hi(t: Nt.Cell, +d: Bool, +a: Nat, u: Bool, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == Em.Hi(Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Cell.count(t)))) : U32}:
   match t u:
@@ -315,50 +310,13 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
     case Nt.Wd.flat{_, _}:
       {==}
 
+def arr.seven(u: Bool) -> Tg.Seven(Tg.Owned(u, 16)):
+  match u:
+    case True{}: {==}
+    case False{}: {==}
+
 def seven(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Seven(Wd.flags(w)):
-  match w:
-    case Nt.Wd.ptr{+t, +d, _, +u}:
-      (_, h) = o
-      cell.seven(t, d, u, n, h)
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      {==}
-    case Nt.Wd.num{_}:
-      {==}
-    case Nt.Wd.slot{_, _}:
-      {==}
-    case Nt.Wd.raw{_}:
-      {==}
-    case Nt.Wd.flat{_, _}:
-      {==}
-    case Nt.Wd.arr{_, _, _, False{}}:
-      {==}
-    case Nt.Wd.arr{_, _, _, True{}}:
-      {==}
+  Nv.wd.at.f2(0n, 17n, Type, w, v => Tg.Seven(Wd.flags(v)), _ => {True{} == True{} : Bool},
+    v => T => Re.Ok(n, v) -> T, _ => _ => {==}, {==},
+    +t => +d => +a => +u => ok => cell.seven(t, d, u, n, K.p2.snd({Nt.Wd.fit(Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}, Re.Held(n, t), ok)),
+    _ => _ => _ => u => _ => arr.seven(u))(o)

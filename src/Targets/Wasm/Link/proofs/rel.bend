@@ -9,6 +9,7 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Names/proof.bend as Np
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
@@ -120,55 +121,10 @@ def Is(+n: Nu.Nums, w: Nt.Wd, +hi: U32, +lo: U32) -> Data:
 
 # a word that a code makes, with its own halves
 def own(+n: Nu.Nums, w: Nt.Wd, h: Ok(n, w)) -> Is(n, w, Hi(n, w), Lw(n, w)):
-  match w:
-    case Nt.Wd.ptr{_, _, _, _}:
-      (h, ({==}, {==}))
-    case Nt.Wd.ctor{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.odd{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.lab{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.rfl{}:
-      (h, ({==}, {==}))
-    case Nt.Wd.opq{}:
-      (h, ({==}, {==}))
-    case Nt.Wd.nil{}:
-      (h, ({==}, {==}))
-    case Nt.Wd.nat{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.word{_, _}:
-      (h, ({==}, {==}))
-    case Nt.Wd.u32{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.fun{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.exp{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.none{}:
-      (h, ({==}, {==}))
-    case Nt.Wd.hdr{_, _}:
-      (h, ({==}, {==}))
-    case Nt.Wd.fwd{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.adr{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.num{_}:
-      (h, ({==}, {==}))
-    case Nt.Wd.slot{_, _}:
-      (h, ({==}, {==}))
-    case Nt.Wd.arr{_, _, _, _}:
-      (h, ({==}, {==}))
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.raw{+bs}:
-      (_, x) = h
-      K.ff(Is(n, Nt.Wd.raw{bs}, Hi(n, Nt.Wd.raw{bs}), Lw(n, Nt.Wd.raw{bs})), x)
-    case Nt.Wd.flat{+ws, +pg}:
-      (_, x) = h
-      K.ff(Is(n, Nt.Wd.flat{ws, pg}, Hi(n, Nt.Wd.flat{ws, pg}), Lw(n, Nt.Wd.flat{ws, pg})), x)
-    case Nt.Wd.arr{_, _, _, _}:
-      (h, ({==}, {==}))
+  Nv.wd.at.f2(18n, 20n, Type, w, x => Is(n, x, Hi(n, x), Lw(n, x)), x => Whole(n, x, Hi(n, x), Lw(n, x)),
+    x => T => Ok(n, x) -> T, _ => ok => (ok, ({==}, {==})), {==},
+    _ => _ => _ => Unit{},
+    +bs => ok => K.ff(Is(n, Nt.Wd.raw{bs}, Hi(n, Nt.Wd.raw{bs}), Lw(n, Nt.Wd.raw{bs})), K.p2.snd({Nt.Wd.fit(Nt.Wd.raw{bs}) == Some{Nt.Wd.raw{bs}} : Maybe<&2, Nt.Wd>}, {False{} == True{} : Bool}, ok)))(h)
 
 # What fits
 # ---------

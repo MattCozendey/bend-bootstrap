@@ -10,6 +10,7 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
@@ -122,49 +123,9 @@ def unbit.if(a: Bool, b: Bool) -> {Bool.or(a, b) == Maybe.is_some(&2, Bool, Pg.P
 
 # x is the constructor True or the constructor False
 def bool.of(x: Nt.Wd) -> {Bool.or(Ct.Bare(x, Nt.Name.bool(True{})), Ct.Bare(x, Nt.Name.bool(False{}))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{+k}:
-      unbit.if(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false()))
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      {==}
-    case Nt.Wd.num{_}:
-      {==}
-    case Nt.Wd.slot{_, _}:
-      {==}
-    case Nt.Wd.raw{_}:
-      {==}
-    case Nt.Wd.flat{_, _}:
-      {==}
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
+  Nv.wd.at.f(1n, Bool, x, v => Bool.or(Ct.Bare(v, Nt.Name.bool(True{})), Ct.Bare(v, Nt.Name.bool(False{}))), v => Maybe.is_some(&2, Bool, Nt.Wd.bit(v)),
+    v => b => {b == Maybe.is_some(&2, Bool, Nt.Wd.bit(v)) : Bool}, _ => {==}, {==},
+    +k => unbit.if(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())))
 
 def ok.out(c: Bool, -a: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(c, a) == Some{b} : Maybe<&2, Bool>}) -> {a == Some{b} : Maybe<&2, Bool>}:
   match c:
@@ -173,50 +134,16 @@ def ok.out(c: Bool, -a: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(c, a) == S
     case False{}:
       K.none.some(Bool, {a == Some{b} : Maybe<&2, Bool>}, b, e)
 
+def sort.bits(s: Nt.Sort, -v: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.bits{}, s), v) == Some{b} : Maybe<&2, Bool>}) -> {Nt.Sort.is_value(s) == True{} : Bool}:
+  match s:
+    case Nt.Sort.value{}: {==}
+    case Nt.Sort.head{}: K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Sort.none{}: K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Sort.raw{}: K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Sort.other{}: K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+
 def vis.bits(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
+  sort.bits(Nt.Wd.sort(x), Nt.Test.calc(Nt.Test.bits{}, x, y), b, e)
 
 def bits.mid(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, +ut: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), +uf: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(False{}))) -> Sh.Fin(p, Em.Is.bool(Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), st):
   +n = Pc.Pl.n(p)

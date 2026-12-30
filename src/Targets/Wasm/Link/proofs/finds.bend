@@ -23,50 +23,16 @@ import ../../../../Shared/proofs/u32.bend as U321
 # The word
 # --------
 
+def sort.tagged(s: Nt.Sort, h: {Ct.Sort.is_seen(s) == True{} : Bool}) -> {Lk.Sort.is_tagged(s) == True{} : Bool}:
+  match s:
+    case Nt.Sort.none{}: {==}
+    case Nt.Sort.value{}: {==}
+    case Nt.Sort.head{}: {==}
+    case Nt.Sort.other{}: h
+    case Nt.Sort.raw{}: h
+
 def seen.tagged(x: Nt.Wd, h: {Ct.is_seen(x) == True{} : Bool}) -> {Lk.Wd.is_tagged(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      h
-    case Nt.Wd.num{_}:
-      h
-    case Nt.Wd.slot{_, _}:
-      h
-    case Nt.Wd.raw{_}:
-      h
-    case Nt.Wd.flat{_, _}:
-      h
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
+  sort.tagged(Nt.Wd.sort(x), h)
 
 def hx.eq(-x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, w: Re.Whole(n, x, hx, lx)) -> {hx == Re.Hi(n, x) : U32}:
   (_, r) = w

@@ -30,78 +30,28 @@ import ../../../../Shared/proofs/u32.bend as U321
 # -----
 
 def is_value(x: Nt.Wd) -> Bool:
-  match x:
-    case Nt.Wd.none{}:
-      False{}
-    case Nt.Wd.hdr{_, _}:
-      False{}
-    case Nt.Wd.fwd{_}:
-      False{}
-    case Nt.Wd.adr{_}:
-      False{}
-    case Nt.Wd.num{_}:
-      False{}
-    case Nt.Wd.slot{_, _}:
-      False{}
-    case Nt.Wd.raw{_}:
-      False{}
-    case Nt.Wd.flat{_, _}:
-      False{}
-    case _:
-      True{}
+  Nt.Wd.is_value(x)
 
 # or none{}
+def Sort.is_seen(s: Nt.Sort) -> Bool:
+  match s:
+    case Nt.Sort.none{}: True{}
+    case Nt.Sort.value{}: True{}
+    case _: False{}
+
 def is_seen(x: Nt.Wd) -> Bool:
-  match x:
-    case Nt.Wd.none{}:
-      True{}
-    case +x0:
-      is_value(x0)
+  Sort.is_seen(Nt.Wd.sort(x))
+
+def sort.seen(s: Nt.Sort, h: {Nt.Sort.is_value(s) == True{} : Bool}) -> {Sort.is_seen(s) == True{} : Bool}:
+  match s:
+    case Nt.Sort.none{}: {==}
+    case Nt.Sort.value{}: {==}
+    case Nt.Sort.other{}: h
+    case Nt.Sort.raw{}: h
+    case Nt.Sort.head{}: h
 
 def seen(x: Nt.Wd, h: {is_value(x) == True{} : Bool}) -> {is_seen(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      h
-    case Nt.Wd.fwd{_}:
-      h
-    case Nt.Wd.adr{_}:
-      h
-    case Nt.Wd.num{_}:
-      h
-    case Nt.Wd.slot{_, _}:
-      h
-    case Nt.Wd.raw{_}:
-      h
-    case Nt.Wd.flat{_, _}:
-      h
-    case Nt.Wd.arr{_, _, _, _}:
-      h
+  sort.seen(Nt.Wd.sort(x), h)
 
 # x has the label j
 def Lab(x: Nt.Wd, +j: Tb.Key()) -> Bool:

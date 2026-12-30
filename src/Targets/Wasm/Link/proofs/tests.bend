@@ -6,6 +6,7 @@
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/kit.bend as K
 import ../../shared/proofs/fixed.bend as Fx
@@ -206,61 +207,11 @@ def Two(two: Bool, v: Bool, us: Vs()) -> Vs():
       Con{v, us}
 
 def test.mid(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Test.mid(o, t, ps), ps, Con{True{}, us}, Con{Test.wide(o), us}, c):
-  match o:
-    case Nt.Test.eq{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.lt{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.is_ctor{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.ctor{_}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.count{_, _}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.exact{_, _}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.is_pair{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.pair{_}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.live{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.fun{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.exp{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.is_lab{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.lab{_}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.same{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.rfl{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.nil{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.con{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.none{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.small{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.bits{}:
-      ({==}, (t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Test.num{_}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.rel{_}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.ptr{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.data{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.fwd{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.arr{}:
-      Ad.none(ps, Con{True{}, us}, c)
-    case Nt.Test.unique{}:
-      Ad.none(ps, Con{True{}, us}, c)
+  Nv.test.at.f(19n, Type, o,
+    v => Ad.Adds(Em.Test.mid(v, t, ps), ps, Con{True{}, us}, Con{Test.wide(v), us}, c),
+    _ => Ad.Adds(ps, ps, Con{True{}, us}, Con{True{}, us}, c),
+    _ => T => T, _ => Ad.none(ps, Con{True{}, us}, c), {==},
+    ({==}, (t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==})))))
 
 def rel(r: Nt.Rel, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Rel.fin(r, ps), ps, Two(Nt.Rel.is_two(r), True{}, us), Con{False{}, us}, c):
   match r:
