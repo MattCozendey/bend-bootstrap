@@ -358,9 +358,12 @@ def seen_eq(t: Bk.Term, -x: Y.Seen) -> {Y.Term.seen(t, x) == rfold(~Unit, ~Y.See
 def mark_eq(t: Bk.Term, -s: Ctx.Marks()) -> {Y.Term.mark(t, s) == rfold(~Unit, ~Ctx.Marks(), ~(_ => k => m => Y.Marks.put(k, m)), Unit{}, rtree(t), s) : Ctx.Marks()}:
   fold_eq(~Unit, ~Ctx.Marks(), ~(_ => k => m => Y.Marks.put(k, m)), ~(_ => t0 => m => Y.Term.mark(t0, m)), Unit{}, {==}, t, s)
 
+def bad_step(+ns: Ctx.Marks(), +k: Ctx.Name(), +r: Maybe<&2, V.Misnamed>) -> Maybe<&2, V.Misnamed>:
+  V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)
+
 def bad_eq(+names: Ctx.Marks(), t: Bk.Term, -rest: Maybe<&2, V.Misnamed>) ->
-  {V.Term.bad(t, names, rest) == rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), names, rtree(t), rest) : Maybe<&2, V.Misnamed>}:
-  fold_eq(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), ~(ns => t0 => r => V.Term.bad(t0, ns, r)), names, {==}, t, rest)
+  {V.Term.bad(t, names, rest) == rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~bad_step, names, rtree(t), rest) : Maybe<&2, V.Misnamed>}:
+  fold_eq(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~bad_step, ~(ns => t0 => r => V.Term.bad(t0, ns, r)), names, {==}, t, rest)
 
 # RTree proof combinators (4 cases each)
 # --------------------------------------

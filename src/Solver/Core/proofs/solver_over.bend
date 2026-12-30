@@ -176,7 +176,7 @@ def add_in(b: Bool, +k: Ctx.Name(), +l: Ctx.Names(), +r: Ctx.Names(), hk: Bo.Tru
     case False{}: K.and.i(Th.Names.has(r, k), Th.Names.within(l, r), hk, h)
 
 def sn_in(t: Bk.Term, +l: Ctx.Names(), +r: Ctx.Names(), +w: Bo.True(Sl.Term.within(t, r)), +h: O.In(l, r)) -> O.In(Re.Sn(t, l), r):
-  Tr.with_term(t, u => @+w0: Bo.True(Sl.Term.within(u, r)) -> @+h0: O.In(l, r) -> O.In(Re.Sn(u, l), r), +u => +w0 => +h0 => (%Equal.sym(Ctx.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Ctx.Names(), ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : O.In(_, r) Tr.rfold_and_fwd(~Unit, ~Ctx.Names(), ~Unit, ~Ctx.Names(), ~False{}, ~(_ => k => l0 => Re.Add(Th.Names.has(l0, k), k, l0)), ~(r0 => k => Th.Names.has(r0, k)), ~(_ => r0 => _ => l0 => O.In(l0, r0)), ~(_ => r0 => _ => k => l0 => hw => hl => add_in(Th.Names.has(l0, k), k, l0, r0, hw, hl)), Unit{}, r, Unit{}, Tr.rtree(u), l, (%Tr.within_eq(r, u) : Bo.True(_); w0), h0)))(w, h)
+  Tr.with_term(t, u => @+w0: Bo.True(Sl.Term.within(u, r)) -> @+h0: O.In(l, r) -> O.In(Re.Sn(u, l), r), +u => +w0 => +h0 => (%Equal.sym(Ctx.Names(), Re.Sn(u, l), Tr.rfold(~Unit, ~Ctx.Names(), ~Re.sn_step, Unit{}, Tr.rtree(u), l), Re.sn_eq(u, l)) : O.In(_, r) Tr.rfold_and_fwd(~Unit, ~Ctx.Names(), ~Unit, ~Ctx.Names(), ~False{}, ~Re.sn_step, ~(r0 => k => Th.Names.has(r0, k)), ~(_ => r0 => _ => l0 => O.In(l0, r0)), ~(_ => r0 => _ => k => l0 => hw => hl => add_in(Th.Names.has(l0, k), k, l0, r0, hw, hl)), Unit{}, r, Unit{}, Tr.rtree(u), l, (%Tr.within_eq(r, u) : Bo.True(_); w0), h0)))(w, h)
 
 def ns_in(+T: Bk.Term, +v: Bk.Term, +r: Ctx.Names(), hT: Bo.True(Sl.Term.within(T, r)), hv: Bo.True(Sl.Term.within(v, r))) -> O.In(Re.Ns(T, v), r):
   sn_in(T, Re.Sn(v, Nil{}), r, hT, sn_in(v, Nil{}, r, hv, {==}))
