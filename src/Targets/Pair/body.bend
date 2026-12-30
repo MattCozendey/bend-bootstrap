@@ -1,29 +1,18 @@
-# What a published block means
+# What a block of a role means
 # ============================
 #
-# A block is a piece of a heap in 64-bit words, each with its low half first, in the format of shared/word.bend. The word 0 is
-# its value. Then come cells and arrays, in any order. Where a word in memory has an address, here it has the place of the cell in bytes, from
-# the start of the block. In place of a label or a function it has the number of its name (Names). The bit of one owner is 0.
-#
-# Two kinds mean something else here: 13 is another block, the one at this place in the edges; 14 is an array.
-# An array of 2^k elements starts with k, and in the high half r: 0 for scalars, else how many fields its rows have. With r > 0 a word follows with the
-# number of the constructor, and in the high half the flags of a pointer to a row. Then one word for each column: the high half that all values of the
-# column have, or 0 when they differ. Then the columns, each up to a full word: only the low halves, or whole words when they differ.
+# A block is a row of words of 8 bytes: lo, then hi, both with the little end first. hi = tag + 256 * n. They are read once from first
+# to last with a stack: a word pushes a value, or takes n of them and pushes one. At the end one is left. In each target the same bytes mean the same.
 
 import Base
 import ../../Shared/shared.bend as Sd
-import ../../Shared/tree.bend as Tr
-import ../../Shared/tree_nat.bend as Tn
 import ../shared/target.bend as T
-import ../shared/word.bend as Tw
 import ../../Compiler/Native/impl.bend as Nt
-import ../../Compiler/Native/calls.bend as Nc
 import ../../Compiler/Flow/impl.bend as Fl
 import ../../Book/impl.bend as Bk
+import ./partner.bend as Pa
 
-# Names
-# -----
-
+# the numbers of the labels and of the functions of a program
 type Label is Data:
   Label{n: U32, k: List<&2, Word(8n)>}
 
@@ -54,157 +43,124 @@ def Names.fn(ns: Names, n: U32) -> Maybe<&2, Nt.Fn>:
 # Words
 # -----
 
-type W64 is Data:
-  W64{lo: U32, hi: U32}
+type Cell is Data:
+  Cell{lo: U32, hi: U32}
 
-def Words.four(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
+def Cells() -> Data:
+  List<&2, Cell>
+
+def Bytes.word(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
   U32.or(Sd.Byte.to_u32(a), U32.or(U32.shln(Sd.Byte.to_u32(b), 8n), U32.or(U32.shln(Sd.Byte.to_u32(c), 16n), U32.shln(Sd.Byte.to_u32(d), 24n))))
 
-def Words.of(bs: T.Bytes()) -> Maybe<&2, List<&2, W64>>:
+def Cells.of(bs: T.Bytes()) -> Maybe<&2, Cells()>:
   match bs:
     case Nil{}: Some{Nil{}}
     case Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, rest}}}}}}}}:
-      Maybe.map(&2, List<&2, W64>, List<&2, W64>, ws => Con{W64{Words.four(a, b, c, d), Words.four(e, f, g, h)}, ws}, Words.of(rest))
+      Maybe.map(&2, Cells(), Cells(), ws => Con{Cell{Bytes.word(a, b, c, d), Bytes.word(e, f, g, h)}, ws}, Cells.of(rest))
     case _: None{}
 
-# n words from the byte lo on
-def Words.at(+ws: List<&2, W64>, +lo: U32, +n: Nat) -> Maybe<&2, List<&2, W64>>:
-  +xs = List.take(&2, W64, List.drop(&2, W64, ws, U32.to_nat(U32.shrn(lo, 3n))), n)
-  Bool.pick(Maybe<&2, List<&2, W64>>, U32.is_eq(U32.and(lo, 7), 0) && Nat.is_eq(List.length(&2, W64, xs), n), Some{xs}, None{})
+def Word.tag(hi: U32) -> Nat:
+  U32.to_nat(U32.and(hi, 255))
 
-type Sort is Data:
-  Sort.rfl{}
-  Sort.opq{}
-  Sort.nil{}
-  Sort.lab{}
-  Sort.pair{q: Bk.Quan}
-  Sort.con{}
-  Sort.fun{}
-  Sort.exp{}
-  Sort.edge{}
-  Sort.array{}
-  Sort.nat{}
-  Sort.u32{}
-  Sort.word{n: Nat}
-  Sort.ctor{n: U32}
-  Sort.bad{}
+def Word.count(hi: U32) -> Nat:
+  U32.to_nat(U32.shrn(hi, 8n))
 
-def Sort.large(+k: U32) -> Sort:
-  Bool.pick(Sort, U32.is_lt(k, 18), Sort.bad{}, Bool.pick(Sort, U32.is_lt(k, 51), Sort.word{U32.to_nat(U32.sub(k, 18))},
-    Bool.pick(Sort, U32.is_lt(k, Tw.Kind.label()) || U32.is_le(16777216, k), Sort.bad{}, Sort.ctor{k})))
-
-def Sort.of(k: U32) -> Sort:
-  match k:
-    case 2: Sort.rfl{}
-    case 3: Sort.opq{}
-    case 4: Sort.nil{}
-    case 5: Sort.lab{}
-    case 6: Sort.pair{Bk.Quan.Q0{}}
-    case 7: Sort.pair{Bk.Quan.Q1{}}
-    case 8: Sort.pair{Bk.Quan.Q2{}}
-    case 9: Sort.con{}
-    case 10: Sort.fun{}
-    case 11: Sort.exp{}
-    case 13: Sort.edge{}
-    case 14: Sort.array{}
-    case 16: Sort.nat{}
-    case 17: Sort.u32{}
-    case other: Sort.large(other)
-
-def Sort.high(hi: U32) -> Sort:
-  Sort.of(U32.shrn(hi, 7n))
-
-def Flags.of(hi: U32) -> U32:
-  U32.and(hi, 127)
-
-# the value v, when its word has these flags
-def Val.flagged(v: Fl.Val, want: U32, flags: U32) -> Maybe<&2, Fl.Val>:
-  Bool.pick(Maybe<&2, Fl.Val>, U32.is_eq(want, flags), Some{v}, None{})
+# Scalars: the values of one word
+# -------------------------------
 
 def Val.bits(+n: Nat, x: U32) -> Fl.Val:
   match x:
     case U32{w}: Fl.Val.word{n, Sd.Word.resize(32n, n, w)}
 
-# a constructor with no fields: with the flag of Data, or one that fits no test
-def Ctor.plain(k: List<&2, Word(8n)>, flags: U32) -> Maybe<&2, Fl.Val>:
-  match flags:
-    case 16: Some{Fl.Val.ctor{k, Fl.Val.nil{}}}
-    case 0: Some{Fl.Val.odd{k}}
-    case _: None{}
-
-# a value that has no cell
-def Scalar.value(+ns: Names, s: Sort, +flags: U32, +lo: U32) -> Maybe<&2, Fl.Val>:
-  match s:
-    case Sort.rfl{}: Val.flagged(Fl.Val.rfl{}, 16, flags)
-    case Sort.opq{}: Val.flagged(Fl.Val.opq{}, 0, flags)
-    case Sort.nil{}: Val.flagged(Fl.Val.nil{}, 0, flags)
-    case Sort.lab{}: Maybe.bind(&2, List<&2, Word(8n)>, Fl.Val, Names.label(ns, lo), k => Val.flagged(Fl.Val.lab{k}, 16, flags))
-    case Sort.fun{}: Maybe.bind(&2, Nt.Fn, Fl.Val, Names.fn(ns, lo), f => Val.flagged(Fl.Val.fun{f, Fl.Val.nil{}}, 0, flags))
-    case Sort.exp{}: Maybe.bind(&2, Nt.Fn, Fl.Val, Names.fn(ns, lo), f => Val.flagged(Fl.Val.exp{f, Fl.Val.nil{}}, 0, flags))
-    case Sort.nat{}: Val.flagged(Fl.Val.nat{U32.to_nat(lo)}, 16, flags)
-    case Sort.u32{}: Val.flagged(Fl.Val.u32{lo}, 16, flags)
-    case Sort.word{n}: Val.flagged(Val.bits(n, lo), 16, flags)
-    case Sort.ctor{n}: Maybe.bind(&2, List<&2, Word(8n)>, Fl.Val, Names.label(ns, n), k => Ctor.plain(k, flags))
-    case _: None{}
+def Scalar.value(ns: Names, tag: Nat, n: Nat, lo: U32) -> Maybe<&2, Fl.Val>:
+  match tag n:
+    case 0n 0n: Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.lab{k}, Names.label(ns, lo))
+    case 1n 0n: Some{Fl.Val.rfl{}}
+    case 2n 0n: Some{Fl.Val.opq{}}
+    case 6n 0n: Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.ctor{k, Fl.Val.nil{}}, Names.label(ns, lo))
+    case 7n 0n: Some{Fl.Val.nat{U32.to_nat(lo)}}
+    case 8n 0n: Some{Fl.Val.u32{lo}}
+    case 9n +m: Bool.pick(Maybe<&2, Fl.Val>, Nat.is_le(m, 32n), Some{Val.bits(m, lo)}, None{})
+    case 10n 0n: Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.fun{f, Fl.Val.nil{}}, Names.fn(ns, lo))
+    case 11n 0n: Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.exp{f, Fl.Val.nil{}}, Names.fn(ns, lo))
+    case 12n 0n: Some{Fl.Val.nil{}}
+    case 14n 0n: Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.odd{k}, Names.label(ns, lo))
+    case _ _: None{}
 
 # Arrays
 # ------
+#
+# 2^k elements: after the word with the tag 16 comes one word for each column with the hi that all its values have, or 2^32 - 1 when they differ. Then
+# the columns: only the lo of each value, up to a full word, or whole words when they differ.
 
 def Vals() -> Data:
   List<&2, Fl.Val>
 
-def Scalar.word(ns: Names, w: W64) -> Maybe<&2, Fl.Val>:
+def Cell.value(ns: Names, w: Cell) -> Maybe<&2, Fl.Val>:
   match w:
-    case W64{lo, +hi}: Scalar.value(ns, Sort.high(hi), Flags.of(hi), lo)
+    case Cell{lo, +hi}: Scalar.value(ns, Word.tag(hi), Word.count(hi), lo)
 
-def Scalars.whole(+ns: Names, ws: List<&2, W64>) -> Maybe<&2, Vals()>:
+def Cells.values(+ns: Names, ws: Cells()) -> Maybe<&2, Vals()>:
   match ws:
     case Nil{}: Some{Nil{}}
-    case Con{w, rest}: Maybe.bind(&2, Fl.Val, Vals(), Scalar.word(ns, w), v => Maybe.map(&2, Vals(), Vals(), vs => Con{v, vs}, Scalars.whole(ns, rest)))
+    case Con{w, rest}: Maybe.bind(&2, Fl.Val, Vals(), Cell.value(ns, w), v => Maybe.map(&2, Vals(), Vals(), vs => Con{v, vs}, Cells.values(ns, rest)))
 
-def Words.halves(ws: List<&2, W64>, +hi: U32) -> List<&2, W64>:
+def Cells.halves(ws: Cells(), +hi: U32) -> Cells():
   match ws:
     case Nil{}: Nil{}
-    case Con{W64{a, b}, rest}: Con{W64{a, hi}, Con{W64{b, hi}, Words.halves(rest, hi)}}
+    case Con{Cell{a, b}, rest}: Con{Cell{a, hi}, Con{Cell{b, hi}, Cells.halves(rest, hi)}}
 
-# a column of n values, and the words after it
-type Column is Data:
-  Column{vs: Vals(), rest: List<&2, W64>}
+type Cut is Data:
+  Cut{xs: Cells(), rest: Cells()}
 
-def Column.of(ns: Names, hi: U32, +n: Nat, +ws: List<&2, W64>) -> Maybe<&2, Column>:
-  match hi:
-    case 0: Maybe.map(&2, Vals(), Column, vs => Column{vs, List.drop(&2, W64, ws, n)}, Scalars.whole(ns, List.take(&2, W64, ws, n)))
-    case h:
-      +m = Nat.div(1n+n, 2n)
-      Maybe.map(&2, Vals(), Column, vs => Column{vs, List.drop(&2, W64, ws, m)}, Scalars.whole(ns, List.take(&2, W64, Words.halves(List.take(&2, W64, ws, m), h), n)))
-
-# the columns with the high halves hs
-def Columns.of(+ns: Names, hs: List<&2, W64>, +n: Nat, ws: List<&2, W64>) -> Maybe<&2, List<&2, Vals()>>:
-  match hs:
-    case Nil{}: Some{Nil{}}
-    case Con{W64{hi, 0}, rest}:
-      Maybe.bind(&2, Column, List<&2, Vals()>, Column.of(ns, hi, n, ws), c => Columns.next(c, xs => Columns.of(ns, rest, n, xs)))
-    case _: None{}
-
-def Columns.next(c: Column, more: List<&2, W64> -> Maybe<&2, List<&2, Vals()>>) -> Maybe<&2, List<&2, Vals()>>:
+def Cut.add(w: Cell, c: Maybe<&2, Cut>) -> Maybe<&2, Cut>:
   match c:
-    case Column{vs, rest}: Maybe.map(&2, List<&2, Vals()>, List<&2, Vals()>, cs => Con{vs, cs}, more(rest))
+    case Some{Cut{xs, rest}}: Some{Cut{Con{w, xs}, rest}}
+    case None{}: None{}
 
-# the lists of the fields of n rows, from their columns
-def Column.zip(vs: Vals(), rows: Vals()) -> Vals():
-  match vs rows:
-    case Con{v, a} Con{r, b}: Con{Fl.Val.con{v, r}, Column.zip(a, b)}
-    case _ _: Nil{}
+# the first n words, and the others
+def Cells.cut(n: Nat, ws: Cells()) -> Maybe<&2, Cut>:
+  match n ws:
+    case 0n rest: Some{Cut{Nil{}, rest}}
+    case 1n+m Con{w, rest}: Cut.add(w, Cells.cut(m, rest))
+    case _ Nil{}: None{}
+
+type Columns is Data:
+  Columns{cs: List<&2, Vals()>, rest: Cells()}
+
+def Columns.add(vs: Maybe<&2, Vals()>, c: Maybe<&2, Columns>) -> Maybe<&2, Columns>:
+  match vs c:
+    case Some{v} Some{Columns{cs, rest}}: Some{Columns{Con{v, cs}, rest}}
+    case _ _: None{}
+
+def Columns.next(+ns: Names, whole: Bool, +hi: U32, +n: Nat, c: Maybe<&2, Cut>, more: Cells() -> Maybe<&2, Columns>) -> Maybe<&2, Columns>:
+  match whole c:
+    case True{} Some{Cut{xs, rest}}: Columns.add(Cells.values(ns, xs), more(rest))
+    case False{} Some{Cut{xs, rest}}: Columns.add(Cells.values(ns, List.take(&2, Cell, Cells.halves(xs, hi), n)), more(rest))
+    case _ None{}: None{}
+
+# the columns of n values with the words hs in front of them
+def Columns.of(+ns: Names, hs: Cells(), +n: Nat, ws: Cells()) -> Maybe<&2, Columns>:
+  match hs:
+    case Nil{}: Some{Columns{Nil{}, ws}}
+    case Con{Cell{+hi, _}, more}:
+      +whole = U32.is_eq(hi, 4294967295)
+      Columns.next(ns, whole, hi, n, Cells.cut(Bool.pick(Nat, whole, n, Nat.div(1n+n, 2n)), ws), rest => Columns.of(ns, more, n, rest))
 
 def Rows.none(n: Nat) -> Vals():
   match n:
     case 0n: Nil{}
     case 1n+m: Con{Fl.Val.nil{}, Rows.none(m)}
 
+def Column.join(vs: Vals(), rows: Vals()) -> Vals():
+  match vs rows:
+    case Con{v, a} Con{r, b}: Con{Fl.Val.con{v, r}, Column.join(a, b)}
+    case _ _: Nil{}
+
 def Rows.of(cs: List<&2, Vals()>, +n: Nat) -> Vals():
   match cs:
     case Nil{}: Rows.none(n)
-    case Con{c, rest}: Column.zip(c, Rows.of(rest, n))
+    case Con{c, rest}: Column.join(c, Rows.of(rest, n))
 
 def Rows.ctor(+k: List<&2, Word(8n)>, rows: Vals()) -> Vals():
   match rows:
@@ -213,10 +169,6 @@ def Rows.ctor(+k: List<&2, Word(8n)>, rows: Vals()) -> Vals():
 
 type Part is Data:
   Part{v: Fl.Val, rest: Vals()}
-
-def Part.value(p: Part) -> Fl.Val:
-  match p:
-    case Part{v, _}: v
 
 def Part.node(a: Fl.Val, b: Maybe<&2, Part>) -> Maybe<&2, Part>:
   match b:
@@ -235,134 +187,121 @@ def Array.tree(k: Nat, es: Vals()) -> Maybe<&2, Part>:
     case 0n Nil{}: None{}
     case 1n++p xs: Part.next(Array.tree(p, xs), rest => Array.tree(p, rest))
 
-def Array.value(k: Nat, es: Vals()) -> Maybe<&2, Fl.Val>:
-  Maybe.map(&2, Part, Fl.Val, p => Part.value(p), Array.tree(k, es))
+type Read is Data:
+  Read{v: Fl.Val, rest: Cells()}
 
-def Vals.first(cs: List<&2, Vals()>) -> Vals():
-  match cs:
-    case Con{c, _}: c
-    case Nil{}: Nil{}
+def Array.read(rest: Cells(), p: Maybe<&2, Part>) -> Maybe<&2, Read>:
+  match p:
+    case Some{Part{v, _}}: Some{Read{v, rest}}
+    case None{}: None{}
 
-def Array.scalars(+ns: Names, +k: Nat, +ws: List<&2, W64>) -> Maybe<&2, Fl.Val>:
-  Maybe.bind(&2, List<&2, Vals()>, Fl.Val, Columns.of(ns, List.take(&2, W64, ws, 1n), Nt.Flat.size(k), List.drop(&2, W64, ws, 1n)), cs => Array.value(k, Vals.first(cs)))
-
-def Array.rows(+ns: Names, +k: Nat, +r: Nat, ws: List<&2, W64>) -> Maybe<&2, Fl.Val>:
-  match ws:
-    case Con{W64{n, flags}, +rest}:
-      Bool.pick(Maybe<&2, Fl.Val>, Nat.is_lt(r, 16n) && U32.is_eq(flags, Tw.Ptr.flags(True{}, r)),
-        Maybe.bind(&2, List<&2, Word(8n)>, Fl.Val, Names.label(ns, n), name =>
-          Maybe.bind(&2, List<&2, Vals()>, Fl.Val, Columns.of(ns, List.take(&2, W64, rest, r), Nt.Flat.size(k), List.drop(&2, W64, rest, r)),
-            cs => Array.value(k, Rows.ctor(name, Rows.of(cs, Nt.Flat.size(k)))))), None{})
-    case Nil{}: None{}
-
-def Array.at(ns: Names, ws: List<&2, W64>) -> Maybe<&2, Fl.Val>:
-  match ws:
-    case Con{W64{k, 0}, rest}: Array.scalars(ns, U32.to_nat(k), rest)
-    case Con{W64{k, r}, rest}: Array.rows(ns, U32.to_nat(k), U32.to_nat(r), rest)
-    case Nil{}: None{}
-
-# Cells
-# -----
-
-# a word that has a cell. The flag of Data must be right, since the reader keeps it
-def Val.held(+v: Fl.Val, n: Nat, flags: U32) -> Maybe<&2, Fl.Val>:
-  Val.flagged(v, Tw.Ptr.flags(Fl.Val.is_data(v), n), flags)
-
-def Vals.list(vs: Vals()) -> Fl.Val:
-  match vs:
-    case Nil{}: Fl.Val.nil{}
-    case Con{v, rest}: Fl.Val.con{v, Vals.list(rest)}
-
-def Cell.pair(q: Bk.Quan, vs: Vals(), flags: U32) -> Maybe<&2, Fl.Val>:
-  match vs:
-    case Con{a, Con{b, Nil{}}}: Val.held(Fl.Val.tup{q, a, b}, 2n, flags)
-    case _: None{}
-
-# a list of two values or more. Its tail is such a list, or the last value itself
-def List.tail(a: Fl.Val, b: Fl.Val) -> Maybe<&2, Fl.Val>:
-  match b:
-    case Fl.Val.nil{}: None{}
-    case Fl.Val.con{x, y}: Some{Fl.Val.con{a, Fl.Val.con{x, y}}}
-    case v: Some{Fl.Val.con{a, Fl.Val.con{v, Fl.Val.nil{}}}}
-
-def Cell.list(vs: Vals(), flags: U32) -> Maybe<&2, Fl.Val>:
-  match vs:
-    case Con{a, Con{b, Nil{}}}: Maybe.bind(&2, Fl.Val, Fl.Val, List.tail(a, b), v => Val.flagged(v, Tw.Ptr.flags(False{}, 2n), flags))
-    case _: None{}
-
-# how many words the cell of a function has, from its first word
-def Head.size(hi: U32) -> Nat:
-  U32.to_nat(U32.shrn(hi, 13n))
-
-def Head.fn(ns: Names, w: W64) -> Maybe<&2, Nt.Fn>:
-  match w:
-    case W64{lo, +hi}: Bool.pick(Maybe<&2, Nt.Fn>, U32.is_eq(hi, Tw.High.hdr(Head.size(hi))) && Nat.is_lt(1n, Head.size(hi)), Names.fn(ns, lo), None{})
-
-def Head.words(ws: Maybe<&2, List<&2, W64>>) -> Nat:
-  match ws:
-    case Some{Con{W64{_, hi}, _}}: Head.size(hi)
-    case _: 0n
-
-# the cell at lo that starts with a head
-def Words.headed(+ws: List<&2, W64>, +lo: U32) -> Maybe<&2, List<&2, W64>>:
-  Words.at(ws, lo, Head.words(Words.at(ws, lo, 1n)))
-
-type Held is Data:
-  Held{f: Nt.Fn, vs: Vals()}
-
-def Held.of(ns: Names, ws: Maybe<&2, List<&2, W64>>, all: List<&2, W64> -> Maybe<&2, Vals()>) -> Maybe<&2, Held>:
-  match ws:
-    case Some{Con{h, rest}}: Maybe.bind(&2, Nt.Fn, Held, Head.fn(ns, h), f => Maybe.map(&2, Vals(), Held, vs => Held{f, vs}, all(rest)))
-    case _: None{}
-
-def Held.value(exp: Bool, flags: U32, h: Held) -> Maybe<&2, Fl.Val>:
-  match exp h:
-    case True{} Held{f, vs}: Val.flagged(Fl.Val.exp{f, Vals.list(vs)}, Tw.Flag.ptr(), flags)
-    case False{} Held{f, vs}: Val.flagged(Fl.Val.fun{f, Vals.list(vs)}, Tw.Flag.ptr(), flags)
-
-# the value of a word that has a cell, or that is another block. all: the values of some words
-def Sort.value(+ns: Names, kids: Vals(), +ws: List<&2, W64>, s: Sort, +flags: U32, +lo: U32, all: List<&2, W64> -> Maybe<&2, Vals()>) -> Maybe<&2, Fl.Val>:
-  match s:
-    case Sort.edge{}: Maybe.bind(&2, Fl.Val, Fl.Val, List.get(&2, Fl.Val, kids, U32.to_nat(lo)), v => Val.flagged(v, 0, flags))
-    case Sort.array{}: Maybe.bind(&2, Fl.Val, Fl.Val, Maybe.bind(&2, List<&2, W64>, Fl.Val, Words.at(ws, lo, 1n), _ => Array.at(ns, List.drop(&2, W64, ws, U32.to_nat(U32.shrn(lo, 3n))))),
-      v => Val.flagged(v, 16, flags))
-    case Sort.pair{q}: Maybe.bind(&2, Vals(), Fl.Val, Maybe.bind(&2, List<&2, W64>, Vals(), Words.at(ws, lo, 2n), all), vs => Cell.pair(q, vs, flags))
-    case Sort.con{}: Maybe.bind(&2, Vals(), Fl.Val, Maybe.bind(&2, List<&2, W64>, Vals(), Words.at(ws, lo, 2n), all), vs => Cell.list(vs, flags))
-    case Sort.fun{}: Maybe.bind(&2, Held, Fl.Val, Held.of(ns, Words.headed(ws, lo), all), h => Held.value(False{}, flags, h))
-    case Sort.exp{}: Maybe.bind(&2, Held, Fl.Val, Held.of(ns, Words.headed(ws, lo), all), h => Held.value(True{}, flags, h))
-    case Sort.ctor{n}:
-      +r = U32.to_nat(U32.and(flags, 15))
-      Maybe.bind(&2, List<&2, Word(8n)>, Fl.Val, Bool.pick(Maybe<&2, List<&2, Word(8n)>>, Nat.is_eq(r, 0n), None{}, Names.label(ns, n)), k =>
-        Maybe.bind(&2, Vals(), Fl.Val, Maybe.bind(&2, List<&2, W64>, Vals(), Words.at(ws, lo, r), all), vs => Val.held(Fl.Val.ctor{k, Vals.list(vs)}, r, flags)))
-    case _: None{}
-
-def Sort.is_far(s: Sort, flags: U32) -> Bool:
-  match s:
-    case Sort.edge{}: True{}
-    case Sort.array{}: True{}
-    case _: Bool.not(U32.is_eq(U32.and(flags, 32), 0))
-
-def Vals.next(v: Maybe<&2, Fl.Val>, vs: Maybe<&2, Vals()>) -> Maybe<&2, Vals()>:
-  match v vs:
-    case Some{x} Some{xs}: Some{Con{x, xs}}
+# the elements from the columns: the values of the only one, or rows
+def Array.made(ns: Names, k: Nat, r: Nat, name: U32, +n: Nat, c: Maybe<&2, Columns>) -> Maybe<&2, Read>:
+  match r c:
+    case 0n Some{Columns{Con{vs, Nil{}}, rest}}: Array.read(rest, Array.tree(k, vs))
+    case 1n+_ Some{Columns{cs, rest}}:
+      Maybe.bind(&2, List<&2, Word(8n)>, Read, Names.label(ns, name), s => Array.read(rest, Array.tree(k, Rows.ctor(s, Rows.of(cs, n)))))
     case _ _: None{}
 
-def Word.value(far: Bool, +ns: Names, kids: Vals(), ws: List<&2, W64>, lo: U32, +hi: U32, all: List<&2, W64> -> Maybe<&2, Vals()>) -> Maybe<&2, Fl.Val>:
-  match far:
-    case True{}: Sort.value(ns, kids, ws, Sort.high(hi), Flags.of(hi), lo, all)
-    case False{}: Scalar.value(ns, Sort.high(hi), Flags.of(hi), lo)
+def Array.cut(+ns: Names, k: Nat, r: Nat, name: U32, +n: Nat, c: Maybe<&2, Cut>) -> Maybe<&2, Read>:
+  match c:
+    case Some{Cut{hs, rest}}: Array.made(ns, k, r, name, n, Columns.of(ns, hs, n, rest))
+    case None{}: None{}
 
-def W64.value(ns: Names, kids: Vals(), ws: List<&2, W64>, w: W64, all: List<&2, W64> -> Maybe<&2, Vals()>) -> Maybe<&2, Fl.Val>:
-  match w:
-    case W64{lo, +hi}: Word.value(Sort.is_far(Sort.high(hi), Flags.of(hi)), ns, kids, ws, lo, hi, all)
+# c = k + 32 * r
+def Array.of(ns: Names, +c: Nat, name: U32, rest: Cells()) -> Maybe<&2, Read>:
+  +k = Nat.mod(c, 32n)
+  +r = Nat.div(c, 32n)
+  Array.cut(ns, k, r, name, Nt.Flat.size(k), Cells.cut(Nat.max(r, 1n), rest))
 
-# the values of the words xs, all. deep: how many cells may lie below each other
-def Words.values(deep: Nat, +ns: Names, +kids: Vals(), +ws: List<&2, W64>, xs: List<&2, W64>) -> Maybe<&2, Vals()>:
-  match deep:
-    case 0n: None{}
-    case 1n++d: Words.each(ns, kids, ws, xs, ys => Words.values(d, ns, kids, ws, ys))
+# The stack
+# ---------
 
-def Words.each(+ns: Names, +kids: Vals(), +ws: List<&2, W64>, xs: List<&2, W64>, +all: List<&2, W64> -> Maybe<&2, Vals()>) -> Maybe<&2, Vals()>:
-  match xs:
-    case Nil{}: Some{Nil{}}
-    case Con{x, rest}: Vals.next(W64.value(ns, kids, ws, x, all), Words.each(ns, kids, ws, rest, all))
+type Item is Data:
+  Item.val{v: Fl.Val}
+  # stands in an offer for a value that does not go over
+  Item.hole{}
+  # a call with the values that it needs
+  Item.call{t: Pa.Offer}
+
+def Stack() -> Data:
+  List<&2, Item>
+
+type Took is Data:
+  Took{vs: Fl.Val, hs: List<&2, Nat>, st: Stack()}
+
+# the n things on top as a list. The one on top is the last one, at the level n. holes: whether there may be holes
+def Stack.take(+n: Nat, st: Stack(), holes: Bool, vs: Fl.Val, hs: List<&2, Nat>) -> Maybe<&2, Took>:
+  match n st holes:
+    case 0n rest _: Some{Took{vs, hs, rest}}
+    case 1n+m Con{Item.val{v}, rest} +h: Stack.take(m, rest, h, Fl.Val.con{v, vs}, hs)
+    case 1n+(+m) Con{Item.hole{}, rest} True{}: Stack.take(m, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+m, hs})
+    case _ _ _: None{}
+
+type Got is Data:
+  Got{st: Stack(), rest: Cells()}
+
+def Got.val(st: Stack(), rest: Cells(), v: Maybe<&2, Fl.Val>) -> Maybe<&2, Got>:
+  Maybe.map(&2, Fl.Val, Got, x => Got{Con{Item.val{x}, st}, rest}, v)
+
+def Got.with(rest: Cells(), f: Fl.Val -> Maybe<&2, Fl.Val>, t: Maybe<&2, Took>) -> Maybe<&2, Got>:
+  match t:
+    case Some{Took{vs, _, st}}: Got.val(st, rest, f(vs))
+    case None{}: None{}
+
+def Got.array(st: Stack(), r: Maybe<&2, Read>) -> Maybe<&2, Got>:
+  match r:
+    case Some{Read{v, rest}}: Some{Got{Con{Item.val{v}, st}, rest}}
+    case None{}: None{}
+
+def Got.offer(f: Maybe<&2, Nt.Fn>, rest: Cells(), t: Maybe<&2, Took>) -> Maybe<&2, Got>:
+  match f t:
+    case Some{g} Some{Took{vs, hs, st}}: Some{Got{Con{Item.call{Pa.Offer{g, vs, Con{0n, hs}}}, st}, rest}}
+    case _ _: None{}
+
+def Pair.made(q: Bk.Quan, vs: Fl.Val) -> Maybe<&2, Fl.Val>:
+  match vs:
+    case Fl.Val.con{a, Fl.Val.con{b, _}}: Some{Fl.Val.tup{q, a, b}}
+    case _: None{}
+
+def List.made(vs: Fl.Val) -> Maybe<&2, Fl.Val>:
+  match vs:
+    case Fl.Val.con{a, Fl.Val.con{b, _}}: Some{Fl.Val.con{a, b}}
+    case _: None{}
+
+# one more word, with this tag and count. kids: the values of the blocks that this one refers to
+def Word.read(+ns: Names, kids: Vals(), tag: Nat, n: Nat, +lo: U32, +st: Stack(), +rest: Cells()) -> Maybe<&2, Got>:
+  match tag n:
+    case 3n 0n: Got.with(rest, vs => Pair.made(Bk.Quan.Q0{}, vs), Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 4n 0n: Got.with(rest, vs => Pair.made(Bk.Quan.Q1{}, vs), Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 5n 0n: Got.with(rest, vs => Pair.made(Bk.Quan.Q2{}, vs), Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 6n 1n+m: Got.with(rest, vs => Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.ctor{k, vs}, Names.label(ns, lo)), Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 10n 1n+m: Got.with(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.fun{f, vs}, Names.fn(ns, lo)), Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 11n 1n+m: Got.with(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.exp{f, vs}, Names.fn(ns, lo)), Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 13n 0n: Got.with(rest, List.made, Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 15n m: Got.offer(Names.fn(ns, lo), rest, Stack.take(m, st, True{}, Fl.Val.nil{}, Nil{}))
+    case 16n c: Got.array(st, Array.of(ns, c, lo, rest))
+    case 17n 0n: Got.val(st, rest, List.get(&2, Fl.Val, kids, U32.to_nat(lo)))
+    case 18n 0n: Some{Got{Con{Item.hole{}, st}, rest}}
+    case t m: Got.val(st, rest, Scalar.value(ns, t, m, lo))
+
+def Got.end(g: Maybe<&2, Got>) -> Maybe<&2, Item>:
+  match g:
+    case Some{Got{Con{Item.val{v}, Nil{}}, Nil{}}}: Some{Item.val{v}}
+    case Some{Got{Con{Item.call{t}, Nil{}}, Nil{}}}: Some{Item.call{t}}
+    case _: None{}
+
+# left: one for each word that can still come
+def Body.go(left: Cells(), +ns: Names, +kids: Vals(), g: Maybe<&2, Got>) -> Maybe<&2, Item>:
+  match left g:
+    case Con{_, more} Some{Got{st, Con{Cell{lo, +hi}, rest}}}: Body.go(more, ns, kids, Word.read(ns, kids, Word.tag(hi), Word.count(hi), lo, st, rest))
+    case _ end: Got.end(end)
+
+def Body.read(ns: Names, kids: Vals(), ws: Maybe<&2, Cells()>) -> Maybe<&2, Item>:
+  match ws:
+    case Some{+xs}: Body.go(xs, ns, kids, Some{Got{Nil{}, xs}})
+    case None{}: None{}
+
+# what the bytes bs mean: a value or a call. None: nothing
+def Body.is(ns: Names, kids: Vals(), bs: T.Bytes()) -> Maybe<&2, Item>:
+  Body.read(ns, kids, Cells.of(bs))
