@@ -503,48 +503,44 @@ def step_rel.min(m: Maybe<Bk.Term>, va: Bool, n: Maybe<Bk.Term>, vb: Bool, -ds: 
     case None{} True{} None{} True{}: step_rel.meet(a, b, ds, u, h)
     case None{} True{} None{} False{}: no_step(Step<ds, Bk.Term.Min{a, b}, u>, u, h)
 
-def step_rel.view(x: Bk.Term) -> List<&2, Bk.Def> -> Maybe<Bk.Term>:
-  ds0 =>
-    Ev.Eval.step(ds0, x)
-
-def step_rel.Goal(x: Bk.Term, r: List<&2, Bk.Def> -> Maybe<Bk.Term>) -> Type:
-  @+ds0: List<&2, Bk.Def> -> @+u0: Bk.Term -> @h0: {r(ds0) == Some{u0} : Maybe<Bk.Term>} -> Step<ds0, x, u0>
-
-def step_rel.on_let(+q: Bk.Quan, +v: Bk.Term, +f: Bk.Term,
-  ihv: step_rel.Goal(v, step_rel.view(v))) -> step_rel.Goal(Bk.Term.Let{q, v, f}, step_rel.view(Bk.Term.Let{q, v, f})):
-  +ds0 => +u0 => h0 =>
-    step_rel.let(Ev.Quan.live(q), Ev.Eval.step(ds0, v), Ev.Eval.vals(ds0, v, False{}), ds0, u0, q, v, f, {==}, {==}, {==}, h0, y => z => ihv(ds0, y, z))
-
-def step_rel.on_min(+a: Bk.Term, +b: Bk.Term,
-  iha: step_rel.Goal(a, step_rel.view(a)), ihb: step_rel.Goal(b, step_rel.view(b))) -> step_rel.Goal(Bk.Term.Min{a, b}, step_rel.view(Bk.Term.Min{a, b})):
-  +ds0 => +u0 => h0 =>
-    step_rel.min(Ev.Eval.step(ds0, a), Ev.Eval.vals(ds0, a, False{}), Ev.Eval.step(ds0, b), Ev.Eval.vals(ds0, b, False{}), ds0, u0, a, b, {==}, {==}, {==}, h0, y => z => iha(ds0, y, z), y => z => ihb(ds0, y, z))
-
-def step_rel.on_app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
-  ihf: step_rel.Goal(f, step_rel.view(f)), ihx: step_rel.Goal(x, step_rel.view(x))) -> step_rel.Goal(Bk.Term.App{q, f, x}, step_rel.view(Bk.Term.App{q, f, x})):
-  +ds0 => +u0 => h0 =>
-    step_rel.app(Ev.Eval.step(ds0, f), Ev.Eval.vals(ds0, f, False{}), ds0, q, f, x, u0, {==}, {==}, h0, y => z => ihf(ds0, y, z), y => z => ihx(ds0, y, z))
-
-def step_rel.on_tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term,
-  iha: step_rel.Goal(a, step_rel.view(a)), ihb: step_rel.Goal(b, step_rel.view(b))) -> step_rel.Goal(Bk.Term.Tup{q, a, b}, step_rel.view(Bk.Term.Tup{q, a, b})):
-  +ds0 => +u0 => h0 =>
-    step_rel.tup(Ev.Quan.live(q), Ev.Eval.step(ds0, a), Ev.Eval.vals(ds0, a, False{}), ds0, u0, q, a, b, {==}, {==}, {==}, h0, y => z => iha(ds0, y, z), y => z => ihb(ds0, y, z))
-
-def step_rel.on_rwt(+e: Bk.Term, +P: Bk.Term, +f: Bk.Term,
-  ihe: step_rel.Goal(e, step_rel.view(e))) -> step_rel.Goal(Bk.Term.Rwt{e, P, f}, step_rel.view(Bk.Term.Rwt{e, P, f})):
-  +ds0 => +u0 => h0 =>
-    step_rel.rwt(Ev.Eval.step(ds0, e), Ev.Eval.vals(ds0, e, False{}), ds0, u0, e, P, f, {==}, h0, y => z => ihe(ds0, y, z))
-
 # a step of Eval.step is a derivation
 def step_rel(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, h: {Ev.Eval.step(ds, t) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, t, u>:
-  Vt.term.step_ind(~(List<&2, Bk.Def> -> Maybe<Bk.Term>), ~step_rel.view,
-    ~(_ => _ => None{}), ~step_rel.Goal,
-    ~(x => ds0 => u0 => h0 => no_step(Step<ds0, x, u0>, u0, h0)), ~{==},
-    ~(z0 => ds0 => u0 => h0 => no_step(Step<ds0, Bk.Term.Var{z0}, u0>, u0, h0)),
-    ~(k => ds0 => u0 => h0 => step_rel.call(ds0, Bk.Term.Ref{k}, u0, h0)),
-    ~(x => T => _ => u0 => h0 => Step.ann{x, T, {==}, step_inj(x, u0, h0)}),
-    ~step_rel.on_let,
-    ~step_rel.on_min,
-    ~step_rel.on_app,
-    ~step_rel.on_tup,
-    ~step_rel.on_rwt, t)(ds, u, h)
+  match t:
+    case Bk.Term.Ann{+x, +T}:
+      Step.ann{x, T, {==}, step_inj(x, u, h)}
+    case Bk.Term.Ref{+k}:
+      step_rel.call(ds, Bk.Term.Ref{k}, u, h)
+    case Bk.Term.App{+q, +f, +x}:
+      step_rel.app(Ev.Eval.step(ds, f), Ev.Eval.vals(ds, f, False{}), ds, q, f, x, u, {==}, {==}, h, y => z => step_rel(ds, f, y, z), y => z => step_rel(ds, x, y, z))
+    case Bk.Term.Let{+q, +v, +f}:
+      step_rel.let(Ev.Quan.live(q), Ev.Eval.step(ds, v), Ev.Eval.vals(ds, v, False{}), ds, u, q, v, f, {==}, {==}, {==}, h, y => z => step_rel(ds, v, y, z))
+    case Bk.Term.Tup{+q, +a, +b}:
+      step_rel.tup(Ev.Quan.live(q), Ev.Eval.step(ds, a), Ev.Eval.vals(ds, a, False{}), ds, u, q, a, b, {==}, {==}, {==}, h, y => z => step_rel(ds, a, y, z), y => z => step_rel(ds, b, y, z))
+    case Bk.Term.Rwt{+e, +P, +f}:
+      step_rel.rwt(Ev.Eval.step(ds, e), Ev.Eval.vals(ds, e, False{}), ds, u, e, P, f, {==}, h, y => z => step_rel(ds, e, y, z))
+    case Bk.Term.Min{+a, +b}:
+      step_rel.min(Ev.Eval.step(ds, a), Ev.Eval.vals(ds, a, False{}), Ev.Eval.step(ds, b), Ev.Eval.vals(ds, b, False{}), ds, u, a, b, {==}, {==}, {==}, h, y => z => step_rel(ds, a, y, z), y => z => step_rel(ds, b, y, z))
+    case Bk.Term.Var{+z0}:
+      no_step(Step<ds, Bk.Term.Var{z0}, u>, u, h)
+    case Bk.Term.Typ{+z0}:
+      no_step(Step<ds, Bk.Term.Typ{z0}, u>, u, h)
+    case Bk.Term.All{+z0, +z1, +z2}:
+      no_step(Step<ds, Bk.Term.All{z0, z1, z2}, u>, u, h)
+    case Bk.Term.Lam{+z0, +z1}:
+      no_step(Step<ds, Bk.Term.Lam{z0, z1}, u>, u, h)
+    case Bk.Term.Sig{+z0, +z1, +z2}:
+      no_step(Step<ds, Bk.Term.Sig{z0, z1, z2}, u>, u, h)
+    case Bk.Term.Prj{+z0}:
+      no_step(Step<ds, Bk.Term.Prj{z0}, u>, u, h)
+    case Bk.Term.Enu{+z0}:
+      no_step(Step<ds, Bk.Term.Enu{z0}, u>, u, h)
+    case Bk.Term.Lab{+z0}:
+      no_step(Step<ds, Bk.Term.Lab{z0}, u>, u, h)
+    case Bk.Term.Mat{+z0, +z1, +z2}:
+      no_step(Step<ds, Bk.Term.Mat{z0, z1, z2}, u>, u, h)
+    case Bk.Term.Efq{}:
+      no_step(Step<ds, Bk.Term.Efq{}, u>, u, h)
+    case Bk.Term.Eql{+z0, +z1, +z2}:
+      no_step(Step<ds, Bk.Term.Eql{z0, z1, z2}, u>, u, h)
+    case Bk.Term.Rfl{}:
+      no_step(Step<ds, Bk.Term.Rfl{}, u>, u, h)

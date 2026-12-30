@@ -236,51 +236,37 @@ def same_step.rwt(+z0: Bk.Term, +z1: Bk.Term, +z2: Bk.Term, +ds: List<&2, Bk.Def
   %same_vals(z0, ds, ps, k0, False{}) : {Ev.Eval.step.rwt(z0, z1, z2, Ev.Eval.step(ds, z0), Ev.Eval.vals(ds, z0, False{})) == Ev.Eval.step.rwt(z0, z1, z2, Ev.Eval.step(ds, z0), _) : Maybe<Bk.Term>}
   {==}
 
-def same_step.view(u: Bk.Term) -> List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>:
-  ds0 => ps0 => s =>
-    +u = u
-    Vp.mask.f(s, Maybe<Bk.Term>, Ev.Eval.step(ds0, u), Ev.Eval.step(ps0, u))
-
-def same_step.Goal(u: Bk.Term, r: List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>) -> Type:
-  @+ds0: List<&2, Bk.Def> -> @+ps0: List<&2, Bk.Def> -> @+kt0: Pt.Term.Kept(u, ds0, ps0) -> {r(ds0, ps0, False{}) == r(ds0, ps0, True{}) : Maybe<Bk.Term>}
-
-def same_step.on_let(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
-  ihv: same_step.Goal(z1, same_step.view(z1))) -> same_step.Goal(Bk.Term.Let{z0, z1, z2}, same_step.view(Bk.Term.Let{z0, z1, z2})):
-  +ds0 => +ps0 => +kt0 =>
-    same_step.let(z0, z1, z2, ds0, ps0, fst(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0), ihv(ds0, ps0, fst(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0)))
-
-def same_step.on_min(+z0: Bk.Term, +z1: Bk.Term,
-  iha: same_step.Goal(z0, same_step.view(z0)), ihb: same_step.Goal(z1, same_step.view(z1))) -> same_step.Goal(Bk.Term.Min{z0, z1}, same_step.view(Bk.Term.Min{z0, z1})):
-  +ds0 => +ps0 => +kt0 =>
-    same_step.min(z0, z1, ds0, ps0, fst(Pt.Term.Kept(z0, ds0, ps0), Pt.Term.Kept(z1, ds0, ps0), kt0), snd(Pt.Term.Kept(z0, ds0, ps0), Pt.Term.Kept(z1, ds0, ps0), kt0), iha(ds0, ps0, fst(Pt.Term.Kept(z0, ds0, ps0), Pt.Term.Kept(z1, ds0, ps0), kt0)), ihb(ds0, ps0, snd(Pt.Term.Kept(z0, ds0, ps0), Pt.Term.Kept(z1, ds0, ps0), kt0)))
-
-def same_step.on_app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
-  ihf: same_step.Goal(z1, same_step.view(z1)), ihx: same_step.Goal(z2, same_step.view(z2))) -> same_step.Goal(Bk.Term.App{z0, z1, z2}, same_step.view(Bk.Term.App{z0, z1, z2})):
-  +ds0 => +ps0 => +kt0 =>
-    same_step.app(z0, z1, z2, ds0, ps0, fst(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0), snd(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0), ihf(ds0, ps0, fst(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0)), ihx(ds0, ps0, snd(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0)))
-
-def same_step.on_tup(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
-  iha: same_step.Goal(z1, same_step.view(z1)), ihb: same_step.Goal(z2, same_step.view(z2))) -> same_step.Goal(Bk.Term.Tup{z0, z1, z2}, same_step.view(Bk.Term.Tup{z0, z1, z2})):
-  +ds0 => +ps0 => +kt0 =>
-    same_step.tup(z0, z1, z2, ds0, ps0, fst(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0), iha(ds0, ps0, fst(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0)), ihb(ds0, ps0, snd(Pt.Term.Kept(z1, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0)))
-
-def same_step.on_rwt(+z0: Bk.Term, +z1: Bk.Term, +z2: Bk.Term,
-  ihe: same_step.Goal(z0, same_step.view(z0))) -> same_step.Goal(Bk.Term.Rwt{z0, z1, z2}, same_step.view(Bk.Term.Rwt{z0, z1, z2})):
-  +ds0 => +ps0 => +kt0 =>
-    same_step.rwt(z0, z1, z2, ds0, ps0, fst(Pt.Term.Kept(z0, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0), ihe(ds0, ps0, fst(Pt.Term.Kept(z0, ds0, ps0), Pt.Term.Kept(z2, ds0, ps0), kt0)))
-
 def same_step(t: Bk.Term, +ds: List<&2, Bk.Def>, +ps: List<&2, Bk.Def>, +kt: Pt.Term.Kept(t, ds, ps)) -> {Ev.Eval.step(ds, t) == Ev.Eval.step(ps, t) : Maybe<Bk.Term>}:
-  Vt.term.step_ind(~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> Maybe<Bk.Term>), ~same_step.view,
-    ~(_ => _ => _ => s => Vp.mask.f(s, Maybe<Bk.Term>, None{}, None{})), ~same_step.Goal,
-    ~(_ => _ => _ => _ => {==}), ~{==},
-    ~(_ => _ => _ => _ => {==}),
-    ~(z0 => ds0 => ps0 => kt0 => same_call(Bk.Term.Ref{z0}, ds0, ps0, kt0)),
-    ~(_ => _ => _ => _ => _ => {==}),
-    ~same_step.on_let,
-    ~same_step.on_min,
-    ~same_step.on_app,
-    ~same_step.on_tup,
-    ~same_step.on_rwt, t)(ds, ps, kt)
+  match t:
+    case Bk.Term.Var{_}: {==}
+    case Bk.Term.Ref{+k}: same_call(Bk.Term.Ref{k}, ds, ps, kt)
+    case Bk.Term.Ann{_, _}: {==}
+    case Bk.Term.Let{+q, +v, +f}:
+      (+kv, _) = kt
+      same_step.let(q, v, f, ds, ps, kv, same_step(v, ds, ps, kv))
+    case Bk.Term.Typ{_}: {==}
+    case Bk.Term.Min{+a, +b}:
+      (+ka, +kb) = kt
+      same_step.min(a, b, ds, ps, ka, kb, same_step(a, ds, ps, ka), same_step(b, ds, ps, kb))
+    case Bk.Term.All{_, _, _}: {==}
+    case Bk.Term.Lam{_, _}: {==}
+    case Bk.Term.App{+q, +f, +x}:
+      (+kf, +kx) = kt
+      same_step.app(q, f, x, ds, ps, kf, kx, same_step(f, ds, ps, kf), same_step(x, ds, ps, kx))
+    case Bk.Term.Sig{_, _, _}: {==}
+    case Bk.Term.Tup{+q, +a, +b}:
+      (+ka, kb) = kt
+      same_step.tup(q, a, b, ds, ps, ka, same_step(a, ds, ps, ka), same_step(b, ds, ps, kb))
+    case Bk.Term.Prj{_}: {==}
+    case Bk.Term.Enu{_}: {==}
+    case Bk.Term.Lab{_}: {==}
+    case Bk.Term.Mat{_, _, _}: {==}
+    case Bk.Term.Efq{}: {==}
+    case Bk.Term.Eql{_, _, _}: {==}
+    case Bk.Term.Rfl{}: {==}
+    case Bk.Term.Rwt{+e, +P, +f}:
+      (+ke, _) = kt
+      same_step.rwt(e, P, f, ds, ps, ke, same_step(e, ds, ps, ke))
 
 # Kept through a step
 # -------------------

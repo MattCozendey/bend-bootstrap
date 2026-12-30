@@ -992,56 +992,6 @@ def term.walk_ind(
     case Bk.Term.Rwt{+e0, +P0, +fn}:
       walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
 
-def term.walk_ind2(
-  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
-  ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_walk(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
-  ~hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
-  ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih1: G(fn, f(fn)) -> @ih2: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
-  ~hprj: @+h: Bk.Term -> @ih1: G(h, f(h)) -> @ih2: G(h, f(h)) -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
-  ~hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> @ihh: G(h, f(h)) -> @ihm: G(m, f(m)) -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m})),
-  ~hefq: G(Bk.Term.Efq{}, f(Bk.Term.Efq{})),
-  t: Bk.Term) -> G(t, f(t)):
-  match t:
-    case Bk.Term.Lam{+q, +fn}:
-      hlam(q, fn, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
-    case Bk.Term.App{+q, +fn, +x}:
-      happ(q, fn, x, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn), term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
-    case Bk.Term.Prj{+h}:
-      hprj(h, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h), term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h))
-    case Bk.Term.Mat{+k, +h, +m}:
-      hmat(k, h, m, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h), term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, m))
-    case Bk.Term.Efq{}:
-      hefq
-    case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Ref{+k}:
-      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Tup{+q, +a, +b}:
-      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
-
 def term.step_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),

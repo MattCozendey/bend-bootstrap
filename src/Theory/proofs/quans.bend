@@ -265,9 +265,52 @@ def walk_same.efq(xs: List<&2, Ev.Arg>, +e: List<&2, Bk.Term>) -> {nW(Ev.Eval.wa
     case Nil{}: {==}
     case Con{Ev.Arg{_, _}, _}: {==}
 
+def walk_same.leaf(+u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) ->
+  {nW(Some{Some{Ev.Term.spine(xs, Ev.Term.subst(u, e, 0n))}}) == nW(Some{Some{Ev.Term.spine(nX(xs), Ev.Term.subst(u, nE(e), 0n))}}) : Maybe<Maybe<Bk.Term>>}:
+  some_same(Ev.Term.spine(xs, Ev.Term.subst(u, e, 0n)), Ev.Term.spine(nX(xs), Ev.Term.subst(u, nE(e), 0n)), leaf_same(u, e, xs))
+
 # the walk of a case tree goes to the same leaf
 def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.walk(b, e, xs)) == nW(Ev.Eval.walk(b, nE(e), nX(xs))) : Maybe<Maybe<Bk.Term>>}:
-  Vt.term.walk_ind2(~List<&2, Bk.Term> -> List<&2, Ev.Arg> -> Bool -> Maybe<Maybe<Bk.Term>>, ~(u => e0 => xs0 => s => Vp.mask.f(s, Maybe<Maybe<Bk.Term>>, nW(Ev.Eval.walk(u, e0, xs0)), nW(Ev.Eval.walk(u, nE(e0), nX(xs0))))), ~(u => e0 => xs0 => s => Vp.mask.f(s, Maybe<Maybe<Bk.Term>>, nW(Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n))}}), nW(Some{Some{Ev.Term.spine(nX(xs0), Ev.Term.subst(u, nE(e0), 0n))}}))), ~(_ => r => @+e0: List<&2, Bk.Term> -> @+xs0: List<&2, Ev.Arg> -> {r(e0, xs0, False{}) == r(e0, xs0, True{}) : Maybe<Maybe<Bk.Term>>}), ~(u => e0 => xs0 => some_same(Ev.Term.spine(xs0, Ev.Term.subst(u, e0, 0n)), Ev.Term.spine(nX(xs0), Ev.Term.subst(u, nE(e0), 0n)), leaf_same(u, e0, xs0))), ~{==}, ~(z0 => z1 => ih => e0 => xs0 => walk_same.lam(z0, z1, e0, xs0, ih)), ~(z0 => z1 => z2 => ih1 => ih2 => e0 => xs0 => Vt.term.at.f(0n, Bool -> Maybe<Maybe<Bk.Term>>, z2, u => s => Vp.mask.f(s, Maybe<Maybe<Bk.Term>>, nW(Ev.Eval.walk(Bk.Term.App{z0, z1, u}, e0, xs0)), nW(Ev.Eval.walk(Bk.Term.App{z0, z1, u}, nE(e0), nX(xs0)))), u => s => Vp.mask.f(s, Maybe<Maybe<Bk.Term>>, nW(Some{Some{Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{z0, z1, u}, e0, 0n))}}), nW(Some{Some{Ev.Term.spine(nX(xs0), Ev.Term.subst(Bk.Term.App{z0, z1, u}, nE(e0), 0n))}})), _ => r => {r(False{}) == r(True{}) : Maybe<Maybe<Bk.Term>>}, u => some_same(Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{z0, z1, u}, e0, 0n)), Ev.Term.spine(nX(xs0), Ev.Term.subst(Bk.Term.App{z0, z1, u}, nE(e0), 0n)), leaf_same(Bk.Term.App{z0, z1, u}, e0, xs0)), {==}, w0 => app_same(Ev.Term.takes(Ev.Term.head(z1)), Ev.Eval.walk(z1, e0, Con{Ev.Arg{z0, Ev.Env.sub(e0, w0)}, xs0}), Ev.Eval.walk(z1, nE(e0), Con{Ev.Arg{z0, Ev.Env.sub(nE(e0), w0)}, nX(xs0)}), Ev.Term.spine(xs0, Ev.Term.subst(Bk.Term.App{z0, z1, Bk.Term.Var{w0}}, e0, 0n)), Ev.Term.spine(nX(xs0), Ev.Term.subst(Bk.Term.App{z0, z1, Bk.Term.Var{w0}}, nE(e0), 0n)), near(z1, e0, nE(e0), Con{Ev.Arg{z0, Ev.Env.sub(e0, w0)}, xs0}, Con{Ev.Arg{z0, Ev.Env.sub(nE(e0), w0)}, nX(xs0)}, ih1(e0, Con{Ev.Arg{z0, Ev.Env.sub(e0, w0)}, xs0}), ih2(nE(e0), Con{Ev.Arg{z0, Ev.Env.sub(nE(e0), w0)}, nX(xs0)}), nE2(e0), var_same(z0, e0, w0, xs0)), leaf_same(Bk.Term.App{z0, z1, Bk.Term.Var{w0}}, e0, xs0)))), ~(z0 => ih1 => ih2 => e0 => xs0 => walk_same.prj(z0, e0, xs0, ih1, ih2)), ~(z0 => z1 => z2 => ihh => ihm => e0 => xs0 => walk_same.mat(z0, z1, z2, e0, xs0, ihh, ihm)), ~(e0 => xs0 => walk_same.efq(xs0, e0)), b)(e, xs)
+  match b:
+    case Bk.Term.Var{i}: walk_same.leaf(Bk.Term.Var{i}, e, xs)
+    case Bk.Term.Ref{k}: walk_same.leaf(Bk.Term.Ref{k}, e, xs)
+    case Bk.Term.Ann{x, T}: walk_same.leaf(Bk.Term.Ann{x, T}, e, xs)
+    case Bk.Term.Let{q, v, f}: walk_same.leaf(Bk.Term.Let{q, v, f}, e, xs)
+    case Bk.Term.Typ{a}: walk_same.leaf(Bk.Term.Typ{a}, e, xs)
+    case Bk.Term.Min{a, c}: walk_same.leaf(Bk.Term.Min{a, c}, e, xs)
+    case Bk.Term.All{q, A, B}: walk_same.leaf(Bk.Term.All{q, A, B}, e, xs)
+    case Bk.Term.Lam{+q, +f}:
+      walk_same.lam(q, f, e, xs, +env => +args => walk_same(f, env, args))
+    case Bk.Term.App{+q, +f, x}:
+      Vt.term.at.f(0n, Bool -> Maybe<Maybe<Bk.Term>>, x,
+        u => s => Vp.mask.f(s, Maybe<Maybe<Bk.Term>>,
+          nW(Ev.Eval.walk(Bk.Term.App{q, f, u}, e, xs)),
+          nW(Ev.Eval.walk(Bk.Term.App{q, f, u}, nE(e), nX(xs)))),
+        u => s => Vp.mask.f(s, Maybe<Maybe<Bk.Term>>,
+          nW(Some{Some{Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.App{q, f, u}, e, 0n))}}),
+          nW(Some{Some{Ev.Term.spine(nX(xs), Ev.Term.subst(Bk.Term.App{q, f, u}, nE(e), 0n))}})),
+        _ => r => {r(False{}) == r(True{}) : Maybe<Maybe<Bk.Term>>},
+        u => walk_same.leaf(Bk.Term.App{q, f, u}, e, xs), {==},
+        +i =>
+          +left : List<&2, Ev.Arg> = Con{Ev.Arg{q, Ev.Env.sub(e, i)}, xs}
+          +right : List<&2, Ev.Arg> = Con{Ev.Arg{q, Ev.Env.sub(nE(e), i)}, nX(xs)}
+          app_same(Ev.Term.takes(Ev.Term.head(f)), Ev.Eval.walk(f, e, left), Ev.Eval.walk(f, nE(e), right),
+            Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i}}, e, 0n)),
+            Ev.Term.spine(nX(xs), Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{i}}, nE(e), 0n)),
+            near(f, e, nE(e), left, right, walk_same(f, e, left), walk_same(f, nE(e), right), nE2(e), var_same(q, e, i, xs)),
+            leaf_same(Bk.Term.App{q, f, Bk.Term.Var{i}}, e, xs)))
+    case Bk.Term.Sig{q, A, B}: walk_same.leaf(Bk.Term.Sig{q, A, B}, e, xs)
+    case Bk.Term.Tup{q, a, c}: walk_same.leaf(Bk.Term.Tup{q, a, c}, e, xs)
+    case Bk.Term.Prj{+h}:
+      walk_same.prj(h, e, xs, +env => +args => walk_same(h, env, args), +env => +args => walk_same(h, env, args))
+    case Bk.Term.Enu{ks}: walk_same.leaf(Bk.Term.Enu{ks}, e, xs)
+    case Bk.Term.Lab{k}: walk_same.leaf(Bk.Term.Lab{k}, e, xs)
+    case Bk.Term.Mat{+k, +h, +m}:
+      walk_same.mat(k, h, m, e, xs, +env => +args => walk_same(h, env, args), +env => +args => walk_same(m, env, args))
+    case Bk.Term.Efq{}: walk_same.efq(xs, e)
+    case Bk.Term.Eql{a, c, T}: walk_same.leaf(Bk.Term.Eql{a, c, T}, e, xs)
+    case Bk.Term.Rfl{}: walk_same.leaf(Bk.Term.Rfl{}, e, xs)
+    case Bk.Term.Rwt{a, P, f}: walk_same.leaf(Bk.Term.Rwt{a, P, f}, e, xs)
 
 def head_nrm(t: Bk.Term) -> {nrm(Ev.Term.head(t)) == Ev.Term.head(nrm(t)) : Bk.Term}:
   Vt.term.app_ind(~K.P2(Bk.Term, Bk.Term), ~(u => (nrm(Ev.Term.head(u)), Ev.Term.head(nrm(u)))), ~(u => (nrm(u), nrm(u))), ~(_ => r => {K.p2.fst(Bk.Term, Bk.Term, r) == K.p2.snd(Bk.Term, Bk.Term, r) : Bk.Term}), ~(_ => {==}), ~{==}, ~(_ => _ => _ => ih => ih), t)
