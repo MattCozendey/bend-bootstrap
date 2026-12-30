@@ -35,42 +35,76 @@ def Sums.total(t: Sums) -> U32:
 def Sums.join(+lo: Sums, +hi: Sums) -> Sums:
   Sums.node{Nat.add(Sums.count(lo), Sums.count(hi)), U32.add(Sums.total(lo), Sums.total(hi)), lo, hi}
 
-def Sums.if(-A: Data, lo: Bool, x: Unit -> A, y: Unit -> A) -> A:
-  match lo:
-    case True{}:
-      x(Unit{})
-    case False{}:
-      y(Unit{})
+def Sums.is_full(t: Sums) -> Bool:
+  match t:
+    case Sums.node{_, _, lo, hi}:
+      Nat.is_eq(Sums.count(lo), Sums.count(hi))
+    case _:
+      False{}
 
-# t, then a part of the size n. The first side of a node is full, so a tree of c parts is no deeper than the bits of c
-def Sums.add(t: Sums, +n: U32) -> Sums:
+def Sums.add.go(t: Sums, full: Bool, +n: U32) -> Sums:
   match t:
     case Sums.none{}:
       Sums.leaf{n}
     case Sums.leaf{m}:
       Sums.join(Sums.leaf{m}, Sums.leaf{n})
-    case Sums.node{+c, +m, +lo, +hi}:
-      Sums.if(Sums, Nat.is_eq(Sums.count(lo), Sums.count(hi)), u => Sums.join(Sums.node{c, m, lo, hi}, Sums.leaf{n}), u => Sums.join(lo, Sums.add(hi, n)))
+    case Sums.node{c, m, lo, +hi}:
+      match full:
+        case True{}:
+          Sums.join(Sums.node{c, m, lo, hi}, Sums.leaf{n})
+        case False{}:
+          Sums.join(lo, Sums.add.go(hi, Sums.is_full(hi), n))
 
-# the sum of the sizes of the first i parts
-def Sums.at(t: Sums, +i: Nat) -> U32:
+# t, then a part of the size n. The first side of a node is full, so a tree of c parts is no deeper than the bits of c
+def Sums.add(+t: Sums, +n: U32) -> Sums:
+  Sums.add.go(t, Sums.is_full(t), n)
+
+def Sums.go_lo(t: Sums, i: Nat) -> Bool:
+  match t:
+    case Sums.node{_, _, lo, _}:
+      Nat.is_lt(i, Sums.count(lo))
+    case _:
+      False{}
+
+def Sums.at.go(t: Sums, in_lo: Bool, +i: Nat) -> U32:
   match t:
     case Sums.none{}:
       0
     case Sums.leaf{n}:
-      Sums.if(U32, Nat.is_eq(i, 0n), u => 0, u => n)
-    case Sums.node{_, _, +lo, hi}:
-      Sums.if(U32, Nat.is_lt(i, Sums.count(lo)), u => Sums.at(lo, i), u => U32.add(Sums.total(lo), Sums.at(hi, Nat.sub(i, Sums.count(lo)))))
+      match i:
+        case 0n:
+          0
+        case 1n+_:
+          n
+    case Sums.node{_, _, +lo, +hi}:
+      match in_lo:
+        case True{}:
+          Sums.at.go(lo, Sums.go_lo(lo, i), i)
+        case False{}:
+          +j = Nat.sub(i, Sums.count(lo))
+          U32.add(Sums.total(lo), Sums.at.go(hi, Sums.go_lo(hi, j), j))
 
-# t, where the part i has the size n
-def Sums.set(t: Sums, +i: Nat, +n: U32) -> Sums:
+# the sum of the sizes of the first i parts
+def Sums.at(+t: Sums, +i: Nat) -> U32:
+  Sums.at.go(t, Sums.go_lo(t, i), i)
+
+def Sums.set.go(t: Sums, in_lo: Bool, +i: Nat, +n: U32) -> Sums:
   match t:
     case Sums.none{}:
       Sums.none{}
     case Sums.leaf{m}:
-      Sums.leaf{Sums.if(U32, Nat.is_eq(i, 0n), u => n, u => m)}
+      Sums.leaf{Bool.pick(U32, Nat.is_eq(i, 0n), n, m)}
     case Sums.node{_, _, +lo, +hi}:
-      Sums.if(Sums, Nat.is_lt(i, Sums.count(lo)), u => Sums.join(Sums.set(lo, i, n), hi), u => Sums.join(lo, Sums.set(hi, Nat.sub(i, Sums.count(lo)), n)))
+      match in_lo:
+        case True{}:
+          Sums.join(Sums.set.go(lo, Sums.go_lo(lo, i), i, n), hi)
+        case False{}:
+          +j = Nat.sub(i, Sums.count(lo))
+          Sums.join(lo, Sums.set.go(hi, Sums.go_lo(hi, j), j, n))
+
+# t, where the part i has the size n
+def Sums.set(+t: Sums, +i: Nat, +n: U32) -> Sums:
+  Sums.set.go(t, Sums.go_lo(t, i), i, n)
 
 # Names
 # -----

@@ -74,13 +74,39 @@ def Num.kind(t: Nt.Num) -> U32:
 def Kind.label() -> U32:
   64
 
+# the kind of the first word of a cell of n words: 15 + 64n
+def Kind.hdr(n: Nat) -> U32:
+  U32.or(15, U32.shln(U32.from_nat(n), 6n))
+
+# the kind of a flat array
+def Flat.kind(s: Nat, k: Nat) -> U32:
+  U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k)))
+
+# the flag bits in the high half of a word
+def Flag.data() -> U32:
+  16
+
+def Flag.ptr() -> U32:
+  32
+
+def Flag.unique() -> U32:
+  64
+
+# the flags of a pointer to a cell of n < 16 words, with Data bit d
+def Ptr.flags(d: Bool, n: Nat) -> U32:
+  match d:
+    case False{}:
+      U32.or(Flag.ptr(), U32.from_nat(n))
+    case True{}:
+      U32.or(48, U32.from_nat(n))
+
 # the high half of a word
 def High(kind: U32, flags: U32) -> U32:
   U32.or(U32.shln(kind, 7n), flags)
 
 # the high half of the first word of a cell of n words
 def High.hdr(n: Nat) -> U32:
-  High(U32.or(15, U32.shln(U32.from_nat(n), 6n)), 0)
+  High(Kind.hdr(n), 0)
 
 # the constructors False and True, which have the first two labels
 def Word.false() -> U32:

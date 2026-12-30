@@ -141,7 +141,7 @@ def ok.join(+lo: Pl.Sums, +hi: Pl.Sums, hl: Ok(lo), hh: Ok(hi)) -> Ok(Pl.Sums.jo
   ({==}, ({==}, (hl, hh)))
 
 def ok.add.if(b: Bool, +c: Nat, +m: U32, +lo: Pl.Sums, +hi: Pl.Sums, +n: U32, +h: Ok(Pl.Sums.node{c, m, lo, hi}), hl: Ok(lo), ih: Ok(Pl.Sums.add(hi, n))) ->
-  Ok(Pl.Sums.if(Pl.Sums, b, u => Pl.Sums.join(Pl.Sums.node{c, m, lo, hi}, Pl.Sums.leaf{n}), u => Pl.Sums.join(lo, Pl.Sums.add(hi, n)))):
+  Ok(Pl.Sums.add.go(Pl.Sums.node{c, m, lo, hi}, b, n)):
   match b:
     case True{}:
       ok.join(Pl.Sums.node{c, m, lo, hi}, Pl.Sums.leaf{n}, h, Unit{})
@@ -158,7 +158,7 @@ def ok.add(t: Pl.Sums, +n: U32, +h: Ok(t)) -> Ok(Pl.Sums.add(t, n)):
       ok.add.if(Nat.is_eq(Pl.Sums.count(lo), Pl.Sums.count(hi)), c, m, lo, hi, n, (ec, (en, (hl, hh))), hl, ok.add(hi, n, hh))
 
 def flat.add.if(b: Bool, +c: Nat, +m: U32, +lo: Pl.Sums, +hi: Pl.Sums, +n: U32, ih: {Flat(Pl.Sums.add(hi, n)) == K.app(U32, Flat(hi), [n]) : Xs()}) ->
-  {Flat(Pl.Sums.if(Pl.Sums, b, u => Pl.Sums.join(Pl.Sums.node{c, m, lo, hi}, Pl.Sums.leaf{n}), u => Pl.Sums.join(lo, Pl.Sums.add(hi, n)))) == K.app(U32, K.app(U32, Flat(lo), Flat(hi)), [n]) : Xs()}:
+  {Flat(Pl.Sums.add.go(Pl.Sums.node{c, m, lo, hi}, b, n)) == K.app(U32, K.app(U32, Flat(lo), Flat(hi)), [n]) : Xs()}:
   match b:
     case True{}:
       {==}
@@ -183,9 +183,9 @@ def at.leaf(i: Nat, +n: U32) -> {Pl.Sums.at(Pl.Sums.leaf{n}, i) == Upto([n], i) 
     case 1n+_:
       Equal.sym(U32, U32.add(n, 0), n, Gr.zero(n))
 
-def at.if(b: Bool, +lo: Pl.Sums, +hi: Pl.Sums, +i: Nat, +hl: Ok(lo), e: {Nat.is_lt(i, Pl.Sums.count(lo)) == b : Bool},
+def at.if(b: Bool, +c: Nat, +m: U32, +lo: Pl.Sums, +hi: Pl.Sums, +i: Nat, +hl: Ok(lo), e: {Nat.is_lt(i, Pl.Sums.count(lo)) == b : Bool},
   il: {Pl.Sums.at(lo, i) == Upto(Flat(lo), i) : U32}, ih: {Pl.Sums.at(hi, Nat.sub(i, Pl.Sums.count(lo))) == Upto(Flat(hi), Nat.sub(i, Pl.Sums.count(lo))) : U32}) ->
-  {Pl.Sums.if(U32, b, u => Pl.Sums.at(lo, i), u => U32.add(Pl.Sums.total(lo), Pl.Sums.at(hi, Nat.sub(i, Pl.Sums.count(lo))))) == Upto(K.app(U32, Flat(lo), Flat(hi)), i) : U32}:
+  {Pl.Sums.at.go(Pl.Sums.node{c, m, lo, hi}, b, i) == Upto(K.app(U32, Flat(lo), Flat(hi)), i) : U32}:
   match b:
     case True{}:
       +e1 : {Nat.is_lt(i, K.len(U32, Flat(lo))) == True{} : Bool} = (%count.is(lo, hl) : {Nat.is_lt(i, _) == True{} : Bool}; e)
@@ -206,8 +206,8 @@ def at.is(t: Pl.Sums, +i: Nat, +h: Ok(t)) -> {Pl.Sums.at(t, i) == Upto(Flat(t), 
       {==}
     case Pl.Sums.leaf{+n} _:
       at.leaf(i, n)
-    case Pl.Sums.node{_, _, +lo, +hi} Tuple{+ec, Tuple{+en, Tuple{+hl, +hh}}}:
-      at.if(Nat.is_lt(i, Pl.Sums.count(lo)), lo, hi, i, hl, {==}, at.is(lo, i, hl), at.is(hi, Nat.sub(i, Pl.Sums.count(lo)), hh))
+    case Pl.Sums.node{+c, +m, +lo, +hi} Tuple{+ec, Tuple{+en, Tuple{+hl, +hh}}}:
+      at.if(Nat.is_lt(i, Pl.Sums.count(lo)), c, m, lo, hi, i, hl, {==}, at.is(lo, i, hl), at.is(hi, Nat.sub(i, Pl.Sums.count(lo)), hh))
 
 def set.leaf(i: Nat, +m: U32, +n: U32) -> {Flat(Pl.Sums.set(Pl.Sums.leaf{m}, i, n)) == Put([m], i, n) : Xs()}:
   match i:
@@ -216,13 +216,13 @@ def set.leaf(i: Nat, +m: U32, +n: U32) -> {Flat(Pl.Sums.set(Pl.Sums.leaf{m}, i, 
     case 1n+_:
       {==}
 
-def ok.set.if(b: Bool, +lo: Pl.Sums, +hi: Pl.Sums, +i: Nat, +j: Nat, +n: U32, hl: Ok(lo), hh: Ok(hi), il: Ok(Pl.Sums.set(lo, i, n)), ih: Ok(Pl.Sums.set(hi, j, n))) ->
-  Ok(Pl.Sums.if(Pl.Sums, b, u => Pl.Sums.join(Pl.Sums.set(lo, i, n), hi), u => Pl.Sums.join(lo, Pl.Sums.set(hi, j, n)))):
+def ok.set.if(b: Bool, +c: Nat, +m: U32, +lo: Pl.Sums, +hi: Pl.Sums, +i: Nat, +n: U32, hl: Ok(lo), hh: Ok(hi), il: Ok(Pl.Sums.set(lo, i, n)), ih: Ok(Pl.Sums.set(hi, Nat.sub(i, Pl.Sums.count(lo)), n))) ->
+  Ok(Pl.Sums.set.go(Pl.Sums.node{c, m, lo, hi}, b, i, n)):
   match b:
     case True{}:
       ok.join(Pl.Sums.set(lo, i, n), hi, il, hh)
     case False{}:
-      ok.join(lo, Pl.Sums.set(hi, j, n), hl, ih)
+      ok.join(lo, Pl.Sums.set(hi, Nat.sub(i, Pl.Sums.count(lo)), n), hl, ih)
 
 def ok.set(t: Pl.Sums, +i: Nat, +n: U32, +h: Ok(t)) -> Ok(Pl.Sums.set(t, i, n)):
   match t h:
@@ -230,13 +230,12 @@ def ok.set(t: Pl.Sums, +i: Nat, +n: U32, +h: Ok(t)) -> Ok(Pl.Sums.set(t, i, n)):
       Unit{}
     case Pl.Sums.leaf{_} _:
       Unit{}
-    case Pl.Sums.node{_, _, +lo, +hi} Tuple{+ec, Tuple{+en, Tuple{+hl, +hh}}}:
-      +j = Nat.sub(i, Pl.Sums.count(lo))
-      ok.set.if(Nat.is_lt(i, Pl.Sums.count(lo)), lo, hi, i, j, n, hl, hh, ok.set(lo, i, n, hl), ok.set(hi, j, n, hh))
+    case Pl.Sums.node{+c, +m, +lo, +hi} Tuple{+ec, Tuple{+en, Tuple{+hl, +hh}}}:
+      ok.set.if(Nat.is_lt(i, Pl.Sums.count(lo)), c, m, lo, hi, i, n, hl, hh, ok.set(lo, i, n, hl), ok.set(hi, Nat.sub(i, Pl.Sums.count(lo)), n, hh))
 
-def set.if(b: Bool, +lo: Pl.Sums, +hi: Pl.Sums, +i: Nat, +n: U32, +hl: Ok(lo), e: {Nat.is_lt(i, Pl.Sums.count(lo)) == b : Bool},
+def set.if(b: Bool, +c: Nat, +m: U32, +lo: Pl.Sums, +hi: Pl.Sums, +i: Nat, +n: U32, +hl: Ok(lo), e: {Nat.is_lt(i, Pl.Sums.count(lo)) == b : Bool},
   il: {Flat(Pl.Sums.set(lo, i, n)) == Put(Flat(lo), i, n) : Xs()}, ih: {Flat(Pl.Sums.set(hi, Nat.sub(i, Pl.Sums.count(lo)), n)) == Put(Flat(hi), Nat.sub(i, Pl.Sums.count(lo)), n) : Xs()}) ->
-  {Flat(Pl.Sums.if(Pl.Sums, b, u => Pl.Sums.join(Pl.Sums.set(lo, i, n), hi), u => Pl.Sums.join(lo, Pl.Sums.set(hi, Nat.sub(i, Pl.Sums.count(lo)), n)))) == Put(K.app(U32, Flat(lo), Flat(hi)), i, n) : Xs()}:
+  {Flat(Pl.Sums.set.go(Pl.Sums.node{c, m, lo, hi}, b, i, n)) == Put(K.app(U32, Flat(lo), Flat(hi)), i, n) : Xs()}:
   match b:
     case True{}:
       +e1 : {Nat.is_lt(i, K.len(U32, Flat(lo))) == True{} : Bool} = (%count.is(lo, hl) : {Nat.is_lt(i, _) == True{} : Bool}; e)
@@ -257,5 +256,5 @@ def set.is(t: Pl.Sums, +i: Nat, +n: U32, +h: Ok(t)) -> {Flat(Pl.Sums.set(t, i, n
       {==}
     case Pl.Sums.leaf{+m} _:
       set.leaf(i, m, n)
-    case Pl.Sums.node{_, _, +lo, +hi} Tuple{+ec, Tuple{+en, Tuple{+hl, +hh}}}:
-      set.if(Nat.is_lt(i, Pl.Sums.count(lo)), lo, hi, i, n, hl, {==}, set.is(lo, i, n, hl), set.is(hi, Nat.sub(i, Pl.Sums.count(lo)), n, hh))
+    case Pl.Sums.node{+c, +m, +lo, +hi} Tuple{+ec, Tuple{+en, Tuple{+hl, +hh}}}:
+      set.if(Nat.is_lt(i, Pl.Sums.count(lo)), c, m, lo, hi, i, n, hl, {==}, set.is(lo, i, n, hl), set.is(hi, Nat.sub(i, Pl.Sums.count(lo)), n, hh))
