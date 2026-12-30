@@ -1,6 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Book/proofs/view_term.bend as Vt
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
@@ -30,45 +31,15 @@ def par_spine(-ds: List<&2, Bk.Def>, xs: List<&2, Ev.Arg>, +f: Bk.Term, +g: Bk.T
 
 # a term is its head on its arguments
 def spine_args(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {Ev.Term.spine(Ev.Term.args(t, xs), Ev.Term.head(t)) == Ev.Term.spine(xs, t) : Bk.Term}:
-  match t:
-    case Bk.Term.App{+q, f, +x}:
-      spine_args(f, Con{Ev.Arg{q, x}, xs})
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.app_ind(
+    ~List<&2, Ev.Arg> -> Bk.Term,
+    ~(u => xs0 => Ev.Term.spine(Ev.Term.args(u, xs0), Ev.Term.head(u))),
+    ~(u => xs0 => Ev.Term.spine(xs0, u)),
+    ~(u => r => @+xs0: List<&2, Ev.Arg> -> {r(xs0) == Ev.Term.spine(xs0, u) : Bk.Term}),
+    ~(_ => _ => {==}),
+    ~{==},
+    ~(q => _ => x => ih => xs0 => ih(Con{Ev.Arg{q, x}, xs0})),
+    t)(xs)
 
 # Walks
 # -----

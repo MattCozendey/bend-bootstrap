@@ -77,3 +77,24 @@ def Term.same(t: Bk.Term, u: Bk.Term) -> Bool:
       Bool.then(Term.same(e, d), _ => Bool.then(Term.same(p, q), _ => Term.same(f, g)))
     case _ _:
       False{}
+
+def Bool.same(a: Bool, b: Bool) -> Bool:
+  match a b:
+    case True{} True{}:
+      True{}
+    case False{} False{}:
+      True{}
+    case _ _:
+      False{}
+
+# body and type first (without name): a filled hole differs in the body
+def Def.same_body(d: Bk.Def, e: Bk.Def) -> Bool:
+  match d e:
+    case Bk.Def{_, T, v, o} Bk.Def{_, U, w, p}:
+      Bool.then(Bool.same(o, p), _ => Bool.then(Term.same(v, w), _ => Term.same(T, U)))
+
+def Def.same(d: Bk.Def, e: Bk.Def) -> Bool:
+  match d e:
+    case Bk.Def{k, T, v, o} Bk.Def{j, U, w, p}:
+      Bool.then(Bool.same(o, p), _ => Bool.then(Term.same(v, w), _ => Bool.then(Term.same(T, U), _ => Sd.Name.is_eq(k, j))))
+

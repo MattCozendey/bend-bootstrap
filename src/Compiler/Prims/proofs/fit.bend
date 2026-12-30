@@ -8,7 +8,7 @@ import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./rn_name.bend as N

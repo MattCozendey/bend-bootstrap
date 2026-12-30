@@ -3,6 +3,7 @@
 
 import Base
 import ../impl.bend as Bk
+import ../../Shared/proofs/kit.bend as K
 import ../../Shared/proofs/view_pick.bend as P
 
 # Single-hit function dispatch on Bk.Term (19 constructors)
@@ -222,4 +223,1102 @@ def term.tup.ind(~G: Bk.Term -> Type, ~step: @+x: Bk.Term -> Tup.Sub(~G, x) -> G
     case Bk.Term.Rwt{+e0, +P0, +fn}:
       step(Bk.Term.Rwt{e0, P0, fn}, Unit{})
 
+# 5-case child-shape view on Bk.Term: var | k0 | k1(d) | k2(d1,d2) | k3(d1,d2,d3)
+# -------------------------------------------------------------------------------
 
+type Term.K0 is Data:
+  K0.Ref{k: List<&2, Word(8n)>}
+  K0.Enu{ks: List<&2, List<&2, Word(8n)>>}
+  K0.Lab{k: List<&2, Word(8n)>}
+  K0.Efq{}
+  K0.Rfl{}
+
+def Term.K0.term(k: Term.K0) -> Bk.Term:
+  match k:
+    case K0.Ref{n}:
+      Bk.Term.Ref{n}
+    case K0.Enu{ks}:
+      Bk.Term.Enu{ks}
+    case K0.Lab{n}:
+      Bk.Term.Lab{n}
+    case K0.Efq{}:
+      Bk.Term.Efq{}
+    case K0.Rfl{}:
+      Bk.Term.Rfl{}
+
+def term.shape_ind(
+  ~E: Data,
+  ~up: Nat -> E -> E,
+  ~G: E -> Bk.Term -> Type,
+  ~hvar: @+e: E -> @+i: Nat -> G(e, Bk.Term.Var{i}),
+  ~hk0: @+e: E -> @+k: Term.K0 -> G(e, Term.K0.term(k)),
+  ~hk1: @+e: E -> @+d: Nat -> @+a: Bk.Term -> @-mk: (Bk.Term -> Bk.Term) -> G(up(d, e), a) -> G(e, mk(a)),
+  ~hk2: @+e: E -> @+d1: Nat -> @+d2: Nat -> @+a: Bk.Term -> @+b: Bk.Term -> @-mk: (Bk.Term -> Bk.Term -> Bk.Term) -> G(up(d1, e), a) -> G(up(d2, e), b) -> G(e, mk(a, b)),
+  ~hk3: @+e: E -> @+d1: Nat -> @+d2: Nat -> @+d3: Nat -> @+a: Bk.Term -> @+b: Bk.Term -> @+c: Bk.Term -> @-mk: (Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term) -> G(up(d1, e), a) -> G(up(d2, e), b) -> G(up(d3, e), c) -> G(e, mk(a, b, c)),
+  t: Bk.Term, +e: E) -> G(e, t):
+  match t:
+    case Bk.Term.Var{+i}:
+      hvar(e, i)
+    case Bk.Term.Ref{+k}:
+      hk0(e, K0.Ref{k})
+    case Bk.Term.Ann{+x, +T}:
+      hk2(e, 0n, 0n, x, T, u => v => Bk.Term.Ann{u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, x, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, T, up(0n, e)))
+    case Bk.Term.Let{+q, +v, +fn}:
+      hk2(e, 0n, 1n, v, fn, u => w => Bk.Term.Let{q, u, w}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, v, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(1n, e)))
+    case Bk.Term.Typ{+q}:
+      hk1(e, 0n, q, u => Bk.Term.Typ{u}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, q, up(0n, e)))
+    case Bk.Term.Min{+a, +b}:
+      hk2(e, 0n, 0n, a, b, u => v => Bk.Term.Min{u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, a, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, b, up(0n, e)))
+    case Bk.Term.All{+q, +A, +B}:
+      hk2(e, 0n, 1n, A, B, u => v => Bk.Term.All{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, A, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, B, up(1n, e)))
+    case Bk.Term.Lam{+q, +fn}:
+      hk1(e, 1n, fn, u => Bk.Term.Lam{q, u}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(1n, e)))
+    case Bk.Term.App{+q, +fn, +x}:
+      hk2(e, 0n, 0n, fn, x, u => v => Bk.Term.App{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, x, up(0n, e)))
+    case Bk.Term.Sig{+q, +A, +B}:
+      hk2(e, 0n, 1n, A, B, u => v => Bk.Term.Sig{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, A, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, B, up(1n, e)))
+    case Bk.Term.Tup{+q, +a, +b}:
+      hk2(e, 0n, 0n, a, b, u => v => Bk.Term.Tup{q, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, a, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, b, up(0n, e)))
+    case Bk.Term.Prj{+h}:
+      hk1(e, 0n, h, u => Bk.Term.Prj{u}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, h, up(0n, e)))
+    case Bk.Term.Enu{+ks}:
+      hk0(e, K0.Enu{ks})
+    case Bk.Term.Lab{+k}:
+      hk0(e, K0.Lab{k})
+    case Bk.Term.Mat{+k, +h, +m}:
+      hk2(e, 0n, 0n, h, m, u => v => Bk.Term.Mat{k, u, v}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, h, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, m, up(0n, e)))
+    case Bk.Term.Efq{}:
+      hk0(e, K0.Efq{})
+    case Bk.Term.Eql{+a, +b, +T}:
+      hk3(e, 0n, 0n, 0n, a, b, T, u => v => w => Bk.Term.Eql{u, v, w}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, a, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, b, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, T, up(0n, e)))
+    case Bk.Term.Rfl{}:
+      hk0(e, K0.Rfl{})
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      hk3(e, 0n, 2n, 0n, e0, P0, fn, u => v => w => Bk.Term.Rwt{u, v, w}, term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, e0, up(0n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, P0, up(2n, e)), term.shape_ind(~E, ~up, ~G, ~hvar, ~hk0, ~hk1, ~hk2, ~hk3, fn, up(0n, e)))
+
+# Structural Term -> Term and Term -> Bool homomorphism combinators
+# -----------------------------------------------------------------
+
+def and3(r: Bool, a: Bool, b: Bool, c: Bool) -> Bool:
+  match r:
+    case False{}:
+      Bool.and(Bool.and(a, b), c)
+    case True{}:
+      Bool.and(a, Bool.and(b, c))
+
+def term.step(~C: Data, ~E: Data, ~up: Nat -> E -> E, ~var: C -> E -> Nat -> Bk.Term, ~ref: C -> E -> List<&2, Word(8n)> -> Bk.Term, ~qa: Bk.Quan -> Bk.Quan, ~f: C -> E -> Bk.Term -> Bk.Term, +c: C, +e: E) -> Bk.Term -> Bk.Term:
+  \{Bk.Term.Var: i => var(c, e, i);
+  \{Bk.Term.Ref: k => ref(c, e, k);
+  \{Bk.Term.Ann: x => T => Bk.Term.Ann{f(c, e, x), f(c, e, T)};
+  \{Bk.Term.Let: q => v => fn => Bk.Term.Let{q, f(c, e, v), f(c, up(1n, e), fn)};
+  \{Bk.Term.Typ: q => Bk.Term.Typ{f(c, e, q)};
+  \{Bk.Term.Min: a => b => Bk.Term.Min{f(c, e, a), f(c, e, b)};
+  \{Bk.Term.All: q => A => B => Bk.Term.All{q, f(c, e, A), f(c, up(1n, e), B)};
+  \{Bk.Term.Lam: q => fn => Bk.Term.Lam{q, f(c, up(1n, e), fn)};
+  \{Bk.Term.App: q => fn => x => Bk.Term.App{qa(q), f(c, e, fn), f(c, e, x)};
+  \{Bk.Term.Sig: q => A => B => Bk.Term.Sig{q, f(c, e, A), f(c, up(1n, e), B)};
+  \{Bk.Term.Tup: q => a => b => Bk.Term.Tup{q, f(c, e, a), f(c, e, b)};
+  \{Bk.Term.Prj: h => Bk.Term.Prj{f(c, e, h)};
+  \{Bk.Term.Enu: ks => Bk.Term.Enu{ks};
+  \{Bk.Term.Lab: k => Bk.Term.Lab{k};
+  \{Bk.Term.Mat: k => h => m => Bk.Term.Mat{k, f(c, e, h), f(c, e, m)};
+  \{Bk.Term.Efq: Bk.Term.Efq{};
+  \{Bk.Term.Eql: a => b => T => Bk.Term.Eql{f(c, e, a), f(c, e, b), f(c, e, T)};
+  \{Bk.Term.Rfl: Bk.Term.Rfl{};
+  \{Bk.Term.Rwt: e0 => P0 => fn => Bk.Term.Rwt{f(c, e, e0), f(c, up(2n, e), P0), f(c, e, fn)}; \{}}}}}}}}}}}}}}}}}}}}
+
+def term.bstep(~C: Data, ~E: Data, ~r: Bool, ~up: Nat -> E -> E, ~bv: C -> E -> Nat -> Bool, ~br: C -> E -> List<&2, Word(8n)> -> Bool, ~P: C -> E -> Bk.Term -> Bool, +c: C, +e: E) -> Bk.Term -> Bool:
+  \{Bk.Term.Var: i => bv(c, e, i);
+  \{Bk.Term.Ref: k => br(c, e, k);
+  \{Bk.Term.Ann: x => T => Bool.and(P(c, e, x), P(c, e, T));
+  \{Bk.Term.Let: _ => v => fn => Bool.and(P(c, e, v), P(c, up(1n, e), fn));
+  \{Bk.Term.Typ: q => P(c, e, q);
+  \{Bk.Term.Min: a => b => Bool.and(P(c, e, a), P(c, e, b));
+  \{Bk.Term.All: _ => A => B => Bool.and(P(c, e, A), P(c, up(1n, e), B));
+  \{Bk.Term.Lam: _ => fn => P(c, up(1n, e), fn);
+  \{Bk.Term.App: _ => fn => x => Bool.and(P(c, e, fn), P(c, e, x));
+  \{Bk.Term.Sig: _ => A => B => Bool.and(P(c, e, A), P(c, up(1n, e), B));
+  \{Bk.Term.Tup: _ => a => b => Bool.and(P(c, e, a), P(c, e, b));
+  \{Bk.Term.Prj: h => P(c, e, h);
+  \{Bk.Term.Enu: _ => True{};
+  \{Bk.Term.Lab: _ => True{};
+  \{Bk.Term.Mat: _ => h => m => Bool.and(P(c, e, h), P(c, e, m));
+  \{Bk.Term.Efq: True{};
+  \{Bk.Term.Eql: a => b => T => and3(r, P(c, e, a), P(c, e, b), P(c, e, T));
+  \{Bk.Term.Rfl: True{};
+  \{Bk.Term.Rwt: e0 => P0 => fn => and3(r, P(c, e, e0), P(c, up(2n, e), P0), P(c, e, fn)); \{}}}}}}}}}}}}}}}}}}}}
+
+def eq_wrap(-A: Data, -l: A, -ls: A, -r: A, -rs: A, el: {l == ls : A}, er: {r == rs : A}, h: {ls == rs : A}) -> {l == r : A}:
+  %Equal.sym(A, l, ls, el) : {_ == r : A}
+  %Equal.sym(A, r, rs, er) : {ls == _ : A}
+  h
+
+def cg1(-mk: Bk.Term -> Bk.Term, -a0: Bk.Term, -b0: Bk.Term, e0: {a0 == b0 : Bk.Term}) -> {mk(a0) == mk(b0) : Bk.Term}:
+  %e0 : {mk(a0) == mk(_) : Bk.Term}
+  {==}
+
+def cg2(-mk: Bk.Term -> Bk.Term -> Bk.Term, -a0: Bk.Term, -b0: Bk.Term, -a1: Bk.Term, -b1: Bk.Term, e0: {a0 == b0 : Bk.Term}, e1: {a1 == b1 : Bk.Term}) -> {mk(a0, a1) == mk(b0, b1) : Bk.Term}:
+  %e0 : {mk(a0, a1) == mk(_, b1) : Bk.Term}
+  %e1 : {mk(a0, a1) == mk(a0, _) : Bk.Term}
+  {==}
+
+def cg3(-mk: Bk.Term -> Bk.Term -> Bk.Term -> Bk.Term, -a0: Bk.Term, -b0: Bk.Term, -a1: Bk.Term, -b1: Bk.Term, -a2: Bk.Term, -b2: Bk.Term, e0: {a0 == b0 : Bk.Term}, e1: {a1 == b1 : Bk.Term}, e2: {a2 == b2 : Bk.Term}) -> {mk(a0, a1, a2) == mk(b0, b1, b2) : Bk.Term}:
+  %e0 : {mk(a0, a1, a2) == mk(_, b1, b2) : Bk.Term}
+  %e1 : {mk(a0, a1, a2) == mk(a0, _, b2) : Bk.Term}
+  %e2 : {mk(a0, a1, a2) == mk(a0, a1, _) : Bk.Term}
+  {==}
+
+def cg_app(-q0: Bk.Quan, -q1: Bk.Quan, -a0: Bk.Term, -b0: Bk.Term, -a1: Bk.Term, -b1: Bk.Term, eq: {q0 == q1 : Bk.Quan}, e0: {a0 == b0 : Bk.Term}, e1: {a1 == b1 : Bk.Term}) -> {Bk.Term.App{q0, a0, a1} == Bk.Term.App{q1, b0, b1} : Bk.Term}:
+  %eq : {Bk.Term.App{q0, a0, a1} == Bk.Term.App{_, b0, b1} : Bk.Term}
+  %e0 : {Bk.Term.App{q0, a0, a1} == Bk.Term.App{q0, _, b1} : Bk.Term}
+  %e1 : {Bk.Term.App{q0, a0, a1} == Bk.Term.App{q0, a0, _} : Bk.Term}
+  {==}
+
+def bg_at(-gt: Bool, -gst: Bool, e: {gt == gst : Bool}, h: {gt == True{} : Bool}) -> {gst == True{} : Bool}:
+  %e : {_ == True{} : Bool}
+  h
+
+def bg2(+a: Bool, +b: Bool, -R: Type, +h: {Bool.and(a, b) == True{} : Bool}, f: @+ha: {a == True{} : Bool} -> @+hb: {b == True{} : Bool} -> R) -> R:
+  f(K.and.l(a, b, h), K.and.r(a, b, h))
+
+def bg3(r: Bool, +a: Bool, +b: Bool, +c: Bool, -R: Type, +h: {and3(r, a, b, c) == True{} : Bool}, f: @+ha: {a == True{} : Bool} -> @+hb: {b == True{} : Bool} -> @+hc: {c == True{} : Bool} -> R) -> R:
+  match r:
+    case False{}:
+      +hab = K.and.l(Bool.and(a, b), c, h)
+      f(K.and.l(a, b, hab), K.and.r(a, b, hab), K.and.r(Bool.and(a, b), c, h))
+    case True{}:
+      +hbc = K.and.r(a, Bool.and(b, c), h)
+      f(K.and.l(a, Bool.and(b, c), h), K.and.l(b, c, hbc), K.and.r(b, c, hbc))
+
+def and_eq(-a0: Bool, -b0: Bool, -a1: Bool, -b1: Bool, e0: {a0 == b0 : Bool}, e1: {a1 == b1 : Bool}) -> {Bool.and(a0, a1) == Bool.and(b0, b1) : Bool}:
+  %e0 : {Bool.and(a0, a1) == Bool.and(_, b1) : Bool}
+  %e1 : {Bool.and(a0, a1) == Bool.and(a0, _) : Bool}
+  {==}
+
+def and_i(a: Bool, -b: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
+  %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
+  hb
+
+def and3_eq(r: Bool, -a0: Bool, -b0: Bool, -a1: Bool, -b1: Bool, -a2: Bool, -b2: Bool, e0: {a0 == b0 : Bool}, e1: {a1 == b1 : Bool}, e2: {a2 == b2 : Bool}) -> {and3(r, a0, a1, a2) == and3(r, b0, b1, b2) : Bool}:
+  match r:
+    case False{}:
+      and_eq(Bool.and(a0, a1), Bool.and(b0, b1), a2, b2, and_eq(a0, b0, a1, b1, e0, e1), e2)
+    case True{}:
+      and_eq(a0, b0, Bool.and(a1, a2), Bool.and(b1, b2), e0, and_eq(a1, b1, a2, b2, e1, e2))
+
+def and3_i(r: Bool, +a: Bool, +b: Bool, -c: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}, hc: {c == True{} : Bool}) -> {and3(r, a, b, c) == True{} : Bool}:
+  match r:
+    case False{}:
+      and_i(Bool.and(a, b), c, and_i(a, b, ha, hb), hc)
+    case True{}:
+      and_i(a, Bool.and(b, c), ha, and_i(b, c, hb, hc))
+
+# Master structural Term equality under up to 2 structural Bool guards (pass _ => _ => _ => True{} for unused guards)
+def term.hom_eq_g2(
+  ~C: Data, ~E: Data, ~up: Nat -> E -> E,
+  ~L: C -> E -> Bk.Term -> Bk.Term, ~R: C -> E -> Bk.Term -> Bk.Term,
+  ~lv: C -> E -> Nat -> Bk.Term, ~rv: C -> E -> Nat -> Bk.Term,
+  ~lr: C -> E -> List<&2, Word(8n)> -> Bk.Term, ~rr: C -> E -> List<&2, Word(8n)> -> Bk.Term,
+  ~lq: Bk.Quan -> Bk.Quan, ~rq: Bk.Quan -> Bk.Quan,
+  ~r1: Bool, ~G1: C -> E -> Bk.Term -> Bool, ~bv1: C -> E -> Nat -> Bool, ~br1: C -> E -> List<&2, Word(8n)> -> Bool,
+  ~r2: Bool, ~G2: C -> E -> Bk.Term -> Bool, ~bv2: C -> E -> Nat -> Bool, ~br2: C -> E -> List<&2, Word(8n)> -> Bool,
+  ~eL: @+c: C -> @+e: E -> {term.def_f(Bk.Term, L(c, e)) == term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e) : Bk.Term -> Bk.Term},
+  ~eR: @+c: C -> @+e: E -> {term.def_f(Bk.Term, R(c, e)) == term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e) : Bk.Term -> Bk.Term},
+  ~eG1: @+c: C -> @+e: E -> {term.def_f(Bool, G1(c, e)) == term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e) : Bk.Term -> Bool},
+  ~eG2: @+c: C -> @+e: E -> {term.def_f(Bool, G2(c, e)) == term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e) : Bk.Term -> Bool},
+  ~hv: @+c: C -> @+e: E -> @+i: Nat -> @+h1: {bv1(c, e, i) == True{} : Bool} -> @+h2: {bv2(c, e, i) == True{} : Bool} -> {lv(c, e, i) == rv(c, e, i) : Bk.Term},
+  ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> @+h1: {br1(c, e, k) == True{} : Bool} -> @+h2: {br2(c, e, k) == True{} : Bool} -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
+  ~hq: @+q: Bk.Quan -> {lq(q) == rq(q) : Bk.Quan},
+  t: Bk.Term, +c: C, +e: E, +h1: {G1(c, e, t) == True{} : Bool}, +h2: {G2(c, e, t) == True{} : Bool}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  match t:
+    case Bk.Term.Var{+i}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Var{i}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Var{i}), R(c, e, Bk.Term.Var{i}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Var{i}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Var{i}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Var{i}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), hv(c, e, i, bg_at(G1(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Var{i}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Var{i}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), bg_at(G2(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Var{i}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Var{i}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2)))
+    case Bk.Term.Ref{+k}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Ref{k}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Ref{k}), R(c, e, Bk.Term.Ref{k}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Ref{k}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Ref{k}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), hr(c, e, k, bg_at(G1(c, e, Bk.Term.Ref{k}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ref{k}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), bg_at(G2(c, e, Bk.Term.Ref{k}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ref{k}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2)))
+    case Bk.Term.Ann{+a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Ann{a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Ann{a, b}), R(c, e, Bk.Term.Ann{a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Ann{a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Ann{a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Ann{a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, e, b), {Bk.Term.Ann{L(c, e, a), L(c, e, b)} == Bk.Term.Ann{R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Ann{a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Ann{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ann{a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, e, b), {Bk.Term.Ann{L(c, e, a), L(c, e, b)} == Bk.Term.Ann{R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Ann{a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Ann{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ann{a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.Ann{u, v}, L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, e, q1, q2)))))
+    case Bk.Term.Let{+q, +a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Let{q, a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Let{q, a, b}), R(c, e, Bk.Term.Let{q, a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Let{q, a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, up(1n, e), b), {Bk.Term.Let{q, L(c, e, a), L(c, up(1n, e), b)} == Bk.Term.Let{q, R(c, e, a), R(c, up(1n, e), b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Let{q, a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Let{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, up(1n, e), b), {Bk.Term.Let{q, L(c, e, a), L(c, up(1n, e), b)} == Bk.Term.Let{q, R(c, e, a), R(c, up(1n, e), b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Let{q, a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Let{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.Let{q, u, v}, L(c, e, a), R(c, e, a), L(c, up(1n, e), b), R(c, up(1n, e), b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, up(1n, e), q1, q2)))))
+    case Bk.Term.Typ{+a}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Typ{a}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Typ{a}), R(c, e, Bk.Term.Typ{a}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Typ{a}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Typ{a}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Typ{a}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), cg1(u => Bk.Term.Typ{u}, L(c, e, a), R(c, e, a), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, bg_at(G1(c, e, Bk.Term.Typ{a}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Typ{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Typ{a}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), bg_at(G2(c, e, Bk.Term.Typ{a}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Typ{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Typ{a}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2))))
+    case Bk.Term.Min{+a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Min{a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Min{a, b}), R(c, e, Bk.Term.Min{a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Min{a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Min{a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, e, b), {Bk.Term.Min{L(c, e, a), L(c, e, b)} == Bk.Term.Min{R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Min{a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Min{a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, e, b), {Bk.Term.Min{L(c, e, a), L(c, e, b)} == Bk.Term.Min{R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Min{a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Min{a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.Min{u, v}, L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, e, q1, q2)))))
+    case Bk.Term.All{+q, +a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.All{q, a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.All{q, a, b}), R(c, e, Bk.Term.All{q, a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.All{q, a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.All{q, a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.All{q, a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, up(1n, e), b), {Bk.Term.All{q, L(c, e, a), L(c, up(1n, e), b)} == Bk.Term.All{q, R(c, e, a), R(c, up(1n, e), b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.All{q, a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.All{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.All{q, a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, up(1n, e), b), {Bk.Term.All{q, L(c, e, a), L(c, up(1n, e), b)} == Bk.Term.All{q, R(c, e, a), R(c, up(1n, e), b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.All{q, a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.All{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.All{q, a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.All{q, u, v}, L(c, e, a), R(c, e, a), L(c, up(1n, e), b), R(c, up(1n, e), b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, up(1n, e), q1, q2)))))
+    case Bk.Term.Lam{+q, +a}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Lam{q, a}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Lam{q, a}), R(c, e, Bk.Term.Lam{q, a}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Lam{q, a}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Lam{q, a}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Lam{q, a}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), cg1(u => Bk.Term.Lam{q, u}, L(c, up(1n, e), a), R(c, up(1n, e), a), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, up(1n, e), bg_at(G1(c, e, Bk.Term.Lam{q, a}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Lam{q, a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lam{q, a}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), bg_at(G2(c, e, Bk.Term.Lam{q, a}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Lam{q, a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lam{q, a}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2))))
+    case Bk.Term.App{+q, +a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.App{q, a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.App{q, a, b}), R(c, e, Bk.Term.App{q, a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.App{q, a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.App{q, a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.App{q, a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, e, b), {Bk.Term.App{lq(q), L(c, e, a), L(c, e, b)} == Bk.Term.App{rq(q), R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.App{q, a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.App{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.App{q, a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, e, b), {Bk.Term.App{lq(q), L(c, e, a), L(c, e, b)} == Bk.Term.App{rq(q), R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.App{q, a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.App{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.App{q, a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg_app(lq(q), rq(q), L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), hq(q), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, e, q1, q2)))))
+    case Bk.Term.Sig{+q, +a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Sig{q, a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Sig{q, a, b}), R(c, e, Bk.Term.Sig{q, a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Sig{q, a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, up(1n, e), b), {Bk.Term.Sig{q, L(c, e, a), L(c, up(1n, e), b)} == Bk.Term.Sig{q, R(c, e, a), R(c, up(1n, e), b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Sig{q, a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Sig{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, up(1n, e), b), {Bk.Term.Sig{q, L(c, e, a), L(c, up(1n, e), b)} == Bk.Term.Sig{q, R(c, e, a), R(c, up(1n, e), b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Sig{q, a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Sig{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.Sig{q, u, v}, L(c, e, a), R(c, e, a), L(c, up(1n, e), b), R(c, up(1n, e), b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, up(1n, e), q1, q2)))))
+    case Bk.Term.Tup{+q, +a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Tup{q, a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Tup{q, a, b}), R(c, e, Bk.Term.Tup{q, a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, e, b), {Bk.Term.Tup{q, L(c, e, a), L(c, e, b)} == Bk.Term.Tup{q, R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Tup{q, a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, e, b), {Bk.Term.Tup{q, L(c, e, a), L(c, e, b)} == Bk.Term.Tup{q, R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Tup{q, a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.Tup{q, u, v}, L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, e, q1, q2)))))
+    case Bk.Term.Prj{+a}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Prj{a}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Prj{a}), R(c, e, Bk.Term.Prj{a}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Prj{a}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Prj{a}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Prj{a}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), cg1(u => Bk.Term.Prj{u}, L(c, e, a), R(c, e, a), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, bg_at(G1(c, e, Bk.Term.Prj{a}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Prj{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Prj{a}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), bg_at(G2(c, e, Bk.Term.Prj{a}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Prj{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Prj{a}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2))))
+    case Bk.Term.Enu{+ks}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Enu{ks}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Enu{ks}), R(c, e, Bk.Term.Enu{ks}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Enu{ks}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Enu{ks}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Enu{ks}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Lab{+k}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Lab{k}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Lab{k}), R(c, e, Bk.Term.Lab{k}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Lab{k}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Lab{k}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Lab{k}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Mat{+k, +a, +b}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Mat{k, a, b}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Mat{k, a, b}), R(c, e, Bk.Term.Mat{k, a, b}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Mat{k, a, b}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg2(G1(c, e, a), G1(c, e, b), {Bk.Term.Mat{k, L(c, e, a), L(c, e, b)} == Bk.Term.Mat{k, R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Mat{k, a, b}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Mat{k, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => bg2(G2(c, e, a), G2(c, e, b), {Bk.Term.Mat{k, L(c, e, a), L(c, e, b)} == Bk.Term.Mat{k, R(c, e, a), R(c, e, b)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Mat{k, a, b}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Mat{k, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => cg2(u => v => Bk.Term.Mat{k, u, v}, L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, e, q1, q2)))))
+    case Bk.Term.Efq{}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Efq{}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Efq{}), R(c, e, Bk.Term.Efq{}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Efq{}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Efq{}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Efq{}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Eql{+a, +b, +c0}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Eql{a, b, c0}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Eql{a, b, c0}), R(c, e, Bk.Term.Eql{a, b, c0}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Eql{a, b, c0}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg3(r1, G1(c, e, a), G1(c, e, b), G1(c, e, c0), {Bk.Term.Eql{L(c, e, a), L(c, e, b), L(c, e, c0)} == Bk.Term.Eql{R(c, e, a), R(c, e, b), R(c, e, c0)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Eql{a, b, c0}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Eql{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => +r1a => bg3(r2, G2(c, e, a), G2(c, e, b), G2(c, e, c0), {Bk.Term.Eql{L(c, e, a), L(c, e, b), L(c, e, c0)} == Bk.Term.Eql{R(c, e, a), R(c, e, b), R(c, e, c0)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Eql{a, b, c0}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Eql{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => +r2a => cg3(u => v => w => Bk.Term.Eql{u, v, w}, L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), L(c, e, c0), R(c, e, c0), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, e, q1, q2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, c0, c, e, r1a, r2a)))))
+    case Bk.Term.Rfl{}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Rfl{}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Rfl{}), R(c, e, Bk.Term.Rfl{}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Rfl{}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Rfl{}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Rfl{}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Rwt{+a, +b, +c0}:
+      eq_wrap(Bk.Term, L(c, e, Bk.Term.Rwt{a, b, c0}), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e)(Bk.Term.Rwt{a, b, c0}), R(c, e, Bk.Term.Rwt{a, b, c0}), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e)(Bk.Term.Rwt{a, b, c0}), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bk.Term, L(c, e)), term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bk.Term, Bk.Term, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bk.Term, R(c, e)), term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e), eR(c, e)), bg3(r1, G1(c, e, a), G1(c, up(2n, e), b), G1(c, e, c0), {Bk.Term.Rwt{L(c, e, a), L(c, up(2n, e), b), L(c, e, c0)} == Bk.Term.Rwt{R(c, e, a), R(c, up(2n, e), b), R(c, e, c0)} : Bk.Term}, bg_at(G1(c, e, Bk.Term.Rwt{a, b, c0}), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e)(Bk.Term.Rwt{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bool, G1(c, e)), term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e), eG1(c, e)), h1), +p1 => +q1 => +r1a => bg3(r2, G2(c, e, a), G2(c, up(2n, e), b), G2(c, e, c0), {Bk.Term.Rwt{L(c, e, a), L(c, up(2n, e), b), L(c, e, c0)} == Bk.Term.Rwt{R(c, e, a), R(c, up(2n, e), b), R(c, e, c0)} : Bk.Term}, bg_at(G2(c, e, Bk.Term.Rwt{a, b, c0}), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e)(Bk.Term.Rwt{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bool, G2(c, e)), term.bstep(~C, ~E, ~r2, ~up, ~bv2, ~br2, ~G2, c, e), eG2(c, e)), h2), +p2 => +q2 => +r2a => cg3(u => v => w => Bk.Term.Rwt{u, v, w}, L(c, e, a), R(c, e, a), L(c, up(2n, e), b), R(c, up(2n, e), b), L(c, e, c0), R(c, e, c0), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, a, c, e, p1, p2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, b, c, up(2n, e), q1, q2), term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~r1, ~G1, ~bv1, ~br1, ~r2, ~G2, ~bv2, ~br2, ~eL, ~eR, ~eG1, ~eG2, ~hv, ~hr, ~hq, c0, c, e, r1a, r2a)))))
+
+def term.hom_eq_g(
+  ~C: Data, ~E: Data, ~up: Nat -> E -> E,
+  ~L: C -> E -> Bk.Term -> Bk.Term, ~R: C -> E -> Bk.Term -> Bk.Term,
+  ~lv: C -> E -> Nat -> Bk.Term, ~rv: C -> E -> Nat -> Bk.Term,
+  ~lr: C -> E -> List<&2, Word(8n)> -> Bk.Term, ~rr: C -> E -> List<&2, Word(8n)> -> Bk.Term,
+  ~r1: Bool, ~G1: C -> E -> Bk.Term -> Bool, ~bv1: C -> E -> Nat -> Bool, ~br1: C -> E -> List<&2, Word(8n)> -> Bool,
+  ~eL: @+c: C -> @+e: E -> {term.def_f(Bk.Term, L(c, e)) == term.step(~C, ~E, ~up, ~lv, ~lr, ~(q => q), ~L, c, e) : Bk.Term -> Bk.Term},
+  ~eR: @+c: C -> @+e: E -> {term.def_f(Bk.Term, R(c, e)) == term.step(~C, ~E, ~up, ~rv, ~rr, ~(q => q), ~R, c, e) : Bk.Term -> Bk.Term},
+  ~eG1: @+c: C -> @+e: E -> {term.def_f(Bool, G1(c, e)) == term.bstep(~C, ~E, ~r1, ~up, ~bv1, ~br1, ~G1, c, e) : Bk.Term -> Bool},
+  ~hv: @+c: C -> @+e: E -> @+i: Nat -> @+h1: {bv1(c, e, i) == True{} : Bool} -> {lv(c, e, i) == rv(c, e, i) : Bk.Term},
+  ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> @+h1: {br1(c, e, k) == True{} : Bool} -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
+  t: Bk.Term, +c: C, +e: E, +h1: {G1(c, e, t) == True{} : Bool}) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~(q => q), ~(q => q), ~r1, ~G1, ~bv1, ~br1, ~False{}, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
+    ~eL, ~eR, ~eG1, ~(_ => _ => {==}), ~(c0 => e0 => i => h0 => _ => hv(c0, e0, i, h0)), ~(c0 => e0 => k => h0 => _ => hr(c0, e0, k, h0)), ~(_ => {==}), t, c, e, h1, {==})
+
+def term.hom_eq_q(
+  ~C: Data, ~E: Data, ~up: Nat -> E -> E,
+  ~L: C -> E -> Bk.Term -> Bk.Term, ~R: C -> E -> Bk.Term -> Bk.Term,
+  ~lv: C -> E -> Nat -> Bk.Term, ~rv: C -> E -> Nat -> Bk.Term,
+  ~lr: C -> E -> List<&2, Word(8n)> -> Bk.Term, ~rr: C -> E -> List<&2, Word(8n)> -> Bk.Term,
+  ~lq: Bk.Quan -> Bk.Quan, ~rq: Bk.Quan -> Bk.Quan,
+  ~eL: @+c: C -> @+e: E -> {term.def_f(Bk.Term, L(c, e)) == term.step(~C, ~E, ~up, ~lv, ~lr, ~lq, ~L, c, e) : Bk.Term -> Bk.Term},
+  ~eR: @+c: C -> @+e: E -> {term.def_f(Bk.Term, R(c, e)) == term.step(~C, ~E, ~up, ~rv, ~rr, ~rq, ~R, c, e) : Bk.Term -> Bk.Term},
+  ~hv: @+c: C -> @+e: E -> @+i: Nat -> {lv(c, e, i) == rv(c, e, i) : Bk.Term},
+  ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
+  ~hq: @+q: Bk.Quan -> {lq(q) == rq(q) : Bk.Quan},
+  t: Bk.Term, +c: C, +e: E) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  term.hom_eq_g2(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~lq, ~rq, ~False{}, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~False{}, ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
+    ~eL, ~eR, ~(_ => _ => {==}), ~(_ => _ => {==}), ~(c0 => e0 => i => _ => _ => hv(c0, e0, i)), ~(c0 => e0 => k => _ => _ => hr(c0, e0, k)), ~hq, t, c, e, {==}, {==})
+
+def term.hom_eq(
+  ~C: Data, ~E: Data, ~up: Nat -> E -> E,
+  ~L: C -> E -> Bk.Term -> Bk.Term, ~R: C -> E -> Bk.Term -> Bk.Term,
+  ~lv: C -> E -> Nat -> Bk.Term, ~rv: C -> E -> Nat -> Bk.Term,
+  ~lr: C -> E -> List<&2, Word(8n)> -> Bk.Term, ~rr: C -> E -> List<&2, Word(8n)> -> Bk.Term,
+  ~eL: @+c: C -> @+e: E -> {term.def_f(Bk.Term, L(c, e)) == term.step(~C, ~E, ~up, ~lv, ~lr, ~(q => q), ~L, c, e) : Bk.Term -> Bk.Term},
+  ~eR: @+c: C -> @+e: E -> {term.def_f(Bk.Term, R(c, e)) == term.step(~C, ~E, ~up, ~rv, ~rr, ~(q => q), ~R, c, e) : Bk.Term -> Bk.Term},
+  ~hv: @+c: C -> @+e: E -> @+i: Nat -> {lv(c, e, i) == rv(c, e, i) : Bk.Term},
+  ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> {lr(c, e, k) == rr(c, e, k) : Bk.Term},
+  t: Bk.Term, +c: C, +e: E) -> {L(c, e, t) == R(c, e, t) : Bk.Term}:
+  term.hom_eq_q(~C, ~E, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~(q => q), ~(q => q), ~eL, ~eR, ~hv, ~hr, ~(_ => {==}), t, c, e)
+
+def term.bool_eq(
+  ~C: Data, ~E: Data, ~r: Bool, ~up: Nat -> E -> E,
+  ~L: C -> E -> Bk.Term -> Bool, ~R: C -> E -> Bk.Term -> Bool,
+  ~lv: C -> E -> Nat -> Bool, ~rv: C -> E -> Nat -> Bool,
+  ~lr: C -> E -> List<&2, Word(8n)> -> Bool, ~rr: C -> E -> List<&2, Word(8n)> -> Bool,
+  ~eL: @+c: C -> @+e: E -> {term.def_f(Bool, L(c, e)) == term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e) : Bk.Term -> Bool},
+  ~eR: @+c: C -> @+e: E -> {term.def_f(Bool, R(c, e)) == term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e) : Bk.Term -> Bool},
+  ~hv: @+c: C -> @+e: E -> @+i: Nat -> {lv(c, e, i) == rv(c, e, i) : Bool},
+  ~hr: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> {lr(c, e, k) == rr(c, e, k) : Bool},
+  t: Bk.Term, +c: C, +e: E) -> {L(c, e, t) == R(c, e, t) : Bool}:
+  match t:
+    case Bk.Term.Var{+i}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Var{i}), R(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Var{i}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Var{i}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Var{i}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), hv(c, e, i))
+    case Bk.Term.Ref{+k}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Ref{k}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Ref{k}), R(c, e, Bk.Term.Ref{k}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ref{k}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ref{k}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), hr(c, e, k))
+    case Bk.Term.Ann{+a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Ann{a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Ann{a, b}), R(c, e, Bk.Term.Ann{a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Ann{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ann{a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ann{a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, e)))
+    case Bk.Term.Let{+q, +a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Let{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Let{q, a, b}), R(c, e, Bk.Term.Let{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Let{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, up(1n, e), b), R(c, up(1n, e), b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, up(1n, e))))
+    case Bk.Term.Typ{+a}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Typ{a}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Typ{a}), R(c, e, Bk.Term.Typ{a}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Typ{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Typ{a}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Typ{a}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e))
+    case Bk.Term.Min{+a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Min{a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Min{a, b}), R(c, e, Bk.Term.Min{a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Min{a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Min{a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, e)))
+    case Bk.Term.All{+q, +a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.All{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.All{q, a, b}), R(c, e, Bk.Term.All{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.All{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.All{q, a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.All{q, a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, up(1n, e), b), R(c, up(1n, e), b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, up(1n, e))))
+    case Bk.Term.Lam{+q, +a}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Lam{q, a}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Lam{q, a}), R(c, e, Bk.Term.Lam{q, a}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Lam{q, a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lam{q, a}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lam{q, a}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, up(1n, e)))
+    case Bk.Term.App{+q, +a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.App{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.App{q, a, b}), R(c, e, Bk.Term.App{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.App{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.App{q, a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.App{q, a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, e)))
+    case Bk.Term.Sig{+q, +a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Sig{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Sig{q, a, b}), R(c, e, Bk.Term.Sig{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Sig{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, up(1n, e), b), R(c, up(1n, e), b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, up(1n, e))))
+    case Bk.Term.Tup{+q, +a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Tup{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Tup{q, a, b}), R(c, e, Bk.Term.Tup{q, a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, e)))
+    case Bk.Term.Prj{+a}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Prj{a}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Prj{a}), R(c, e, Bk.Term.Prj{a}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Prj{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Prj{a}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Prj{a}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e))
+    case Bk.Term.Enu{+ks}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Enu{ks}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Enu{ks}), R(c, e, Bk.Term.Enu{ks}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Enu{ks}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Enu{ks}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Enu{ks}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Lab{+k}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Lab{k}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Lab{k}), R(c, e, Bk.Term.Lab{k}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Lab{k}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lab{k}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lab{k}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Mat{+k, +a, +b}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Mat{k, a, b}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Mat{k, a, b}), R(c, e, Bk.Term.Mat{k, a, b}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Mat{k, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and_eq(L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, e)))
+    case Bk.Term.Efq{}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Efq{}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Efq{}), R(c, e, Bk.Term.Efq{}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Efq{}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Efq{}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Efq{}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Eql{+a, +b, +c0}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Eql{a, b, c0}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Eql{a, b, c0}), R(c, e, Bk.Term.Eql{a, b, c0}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Eql{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and3_eq(r, L(c, e, a), R(c, e, a), L(c, e, b), R(c, e, b), L(c, e, c0), R(c, e, c0), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, c0, c, e)))
+    case Bk.Term.Rfl{}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Rfl{}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Rfl{}), R(c, e, Bk.Term.Rfl{}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Rfl{}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rfl{}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rfl{}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), {==})
+    case Bk.Term.Rwt{+a, +b, +c0}:
+      eq_wrap(Bool, L(c, e, Bk.Term.Rwt{a, b, c0}), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e)(Bk.Term.Rwt{a, b, c0}), R(c, e, Bk.Term.Rwt{a, b, c0}), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e)(Bk.Term.Rwt{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bool, L(c, e)), term.bstep(~C, ~E, ~r, ~up, ~lv, ~lr, ~L, c, e), eL(c, e)), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bool, R(c, e)), term.bstep(~C, ~E, ~r, ~up, ~rv, ~rr, ~R, c, e), eR(c, e)), and3_eq(r, L(c, e, a), R(c, e, a), L(c, up(2n, e), b), R(c, up(2n, e), b), L(c, e, c0), R(c, e, c0), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, a, c, e), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, b, c, up(2n, e)), term.bool_eq(~C, ~E, ~r, ~up, ~L, ~R, ~lv, ~rv, ~lr, ~rr, ~eL, ~eR, ~hv, ~hr, c0, c, e)))
+
+def term.bool_imp(
+  ~C: Data, ~W: C -> Data, ~E: Data, ~rp: Bool, ~rq: Bool, ~up: Nat -> E -> E,
+  ~P: C -> E -> Bk.Term -> Bool, ~Q: C -> E -> Bk.Term -> Bool,
+  ~pv: C -> E -> Nat -> Bool, ~qv: C -> E -> Nat -> Bool,
+  ~pr: C -> E -> List<&2, Word(8n)> -> Bool, ~qr: C -> E -> List<&2, Word(8n)> -> Bool,
+  ~eP: @+c: C -> @+e: E -> {term.def_f(Bool, P(c, e)) == term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e) : Bk.Term -> Bool},
+  ~eQ: @+c: C -> @+e: E -> {term.def_f(Bool, Q(c, e)) == term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e) : Bk.Term -> Bool},
+  ~hv: @+c: C -> @+w: W(c) -> @+e: E -> @+i: Nat -> @+h: {pv(c, e, i) == True{} : Bool} -> {qv(c, e, i) == True{} : Bool},
+  ~hr: @+c: C -> @+w: W(c) -> @+e: E -> @+k: List<&2, Word(8n)> -> @+h: {pr(c, e, k) == True{} : Bool} -> {qr(c, e, k) == True{} : Bool},
+  t: Bk.Term, +c: C, +w: W(c), +e: E, +h: {P(c, e, t) == True{} : Bool}) -> {Q(c, e, t) == True{} : Bool}:
+  match t:
+    case Bk.Term.Var{+i}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Var{i}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Var{i}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, hv(c, w, e, i, bg_at(P(c, e, Bk.Term.Var{i}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Var{i}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Var{i}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h)))
+    case Bk.Term.Ref{+k}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Ref{k}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Ref{k}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ref{k}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, hr(c, w, e, k, bg_at(P(c, e, Bk.Term.Ref{k}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ref{k}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h)))
+    case Bk.Term.Ann{+a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Ann{a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Ann{a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ann{a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, e, b), {Bool.and(Q(c, e, a), Q(c, e, b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Ann{a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Ann{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Ann{a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, e, b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, e, hb))))
+    case Bk.Term.Let{+q, +a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Let{q, a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Let{q, a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, up(1n, e), b), {Bool.and(Q(c, e, a), Q(c, up(1n, e), b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Let{q, a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Let{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Let{q, a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, up(1n, e), b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, up(1n, e), hb))))
+    case Bk.Term.Typ{+a}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Typ{a}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Typ{a}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Typ{a}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, bg_at(P(c, e, Bk.Term.Typ{a}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Typ{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Typ{a}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h)))
+    case Bk.Term.Min{+a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Min{a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Min{a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Min{a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, e, b), {Bool.and(Q(c, e, a), Q(c, e, b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Min{a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Min{a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, e, b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, e, hb))))
+    case Bk.Term.All{+q, +a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.All{q, a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.All{q, a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.All{q, a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, up(1n, e), b), {Bool.and(Q(c, e, a), Q(c, up(1n, e), b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.All{q, a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.All{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.All{q, a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, up(1n, e), b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, up(1n, e), hb))))
+    case Bk.Term.Lam{+q, +a}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Lam{q, a}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Lam{q, a}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lam{q, a}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, up(1n, e), bg_at(P(c, e, Bk.Term.Lam{q, a}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Lam{q, a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lam{q, a}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h)))
+    case Bk.Term.App{+q, +a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.App{q, a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.App{q, a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.App{q, a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, e, b), {Bool.and(Q(c, e, a), Q(c, e, b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.App{q, a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.App{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.App{q, a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, e, b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, e, hb))))
+    case Bk.Term.Sig{+q, +a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Sig{q, a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Sig{q, a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, up(1n, e), b), {Bool.and(Q(c, e, a), Q(c, up(1n, e), b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Sig{q, a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Sig{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, up(1n, e), b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, up(1n, e), hb))))
+    case Bk.Term.Tup{+q, +a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Tup{q, a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Tup{q, a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, e, b), {Bool.and(Q(c, e, a), Q(c, e, b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Tup{q, a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Tup{q, a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, e, b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, e, hb))))
+    case Bk.Term.Prj{+a}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Prj{a}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Prj{a}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Prj{a}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, bg_at(P(c, e, Bk.Term.Prj{a}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Prj{a}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Prj{a}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h)))
+    case Bk.Term.Enu{+ks}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Enu{ks}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Enu{ks}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Enu{ks}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, {==})
+    case Bk.Term.Lab{+k}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Lab{k}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Lab{k}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Lab{k}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, {==})
+    case Bk.Term.Mat{+k, +a, +b}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Mat{k, a, b}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Mat{k, a, b}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg2(P(c, e, a), P(c, e, b), {Bool.and(Q(c, e, a), Q(c, e, b)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Mat{k, a, b}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Mat{k, a, b}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => and_i(Q(c, e, a), Q(c, e, b), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, e, hb))))
+    case Bk.Term.Efq{}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Efq{}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Efq{}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Efq{}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, {==})
+    case Bk.Term.Eql{+a, +b, +c0}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Eql{a, b, c0}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Eql{a, b, c0}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg3(rp, P(c, e, a), P(c, e, b), P(c, e, c0), {and3(rq, Q(c, e, a), Q(c, e, b), Q(c, e, c0)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Eql{a, b, c0}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Eql{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Eql{a, b, c0}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => +hc => and3_i(rq, Q(c, e, a), Q(c, e, b), Q(c, e, c0), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, e, hb), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, c0, c, w, e, hc))))
+    case Bk.Term.Rfl{}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Rfl{}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Rfl{}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rfl{}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, {==})
+    case Bk.Term.Rwt{+a, +b, +c0}:
+      eq_wrap(Bool, Q(c, e, Bk.Term.Rwt{a, b, c0}), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e)(Bk.Term.Rwt{a, b, c0}), True{}, True{}, Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bool, Q(c, e)), term.bstep(~C, ~E, ~rq, ~up, ~qv, ~qr, ~Q, c, e), eQ(c, e)), {==}, bg3(rp, P(c, e, a), P(c, up(2n, e), b), P(c, e, c0), {and3(rq, Q(c, e, a), Q(c, up(2n, e), b), Q(c, e, c0)) == True{} : Bool}, bg_at(P(c, e, Bk.Term.Rwt{a, b, c0}), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e)(Bk.Term.Rwt{a, b, c0}), Equal.cong(Bk.Term -> Bool, Bool, f => f(Bk.Term.Rwt{a, b, c0}), term.def_f(Bool, P(c, e)), term.bstep(~C, ~E, ~rp, ~up, ~pv, ~pr, ~P, c, e), eP(c, e)), h), +ha => +hb => +hc => and3_i(rq, Q(c, e, a), Q(c, up(2n, e), b), Q(c, e, c0), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, a, c, w, e, ha), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, b, c, w, up(2n, e), hb), term.bool_imp(~C, ~W, ~E, ~rp, ~rq, ~up, ~P, ~Q, ~pv, ~qv, ~pr, ~qr, ~eP, ~eQ, ~hv, ~hr, c0, c, w, e, hc))))
+
+# 5-hit case-tree walk dispatch on Bk.Term (hits: Lam, App, Prj, Mat, Efq; else default d)
+# ----------------------------------------------------------------------------------------
+
+def term.mask_walk(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
+  \{Bk.Term.Var: i => f(Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => f(Bk.Term.Ref{k});
+  \{Bk.Term.Ann: x => T => f(Bk.Term.Ann{x, T});
+  \{Bk.Term.Let: q => v => fn => f(Bk.Term.Let{q, v, fn});
+  \{Bk.Term.Typ: q => f(Bk.Term.Typ{q});
+  \{Bk.Term.Min: a => b => f(Bk.Term.Min{a, b});
+  \{Bk.Term.All: q => A => B => f(Bk.Term.All{q, A, B});
+  \{Bk.Term.Lam: q => fn => d(Bk.Term.Lam{q, fn});
+  \{Bk.Term.App: q => fn => x => d(Bk.Term.App{q, fn, x});
+  \{Bk.Term.Sig: q => A => B => f(Bk.Term.Sig{q, A, B});
+  \{Bk.Term.Tup: q => a => b => f(Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: h => d(Bk.Term.Prj{h});
+  \{Bk.Term.Enu: ks => f(Bk.Term.Enu{ks});
+  \{Bk.Term.Lab: k => f(Bk.Term.Lab{k});
+  \{Bk.Term.Mat: k => h => m => d(Bk.Term.Mat{k, h, m});
+  \{Bk.Term.Efq: d(Bk.Term.Efq{});
+  \{Bk.Term.Eql: a => b => T => f(Bk.Term.Eql{a, b, T});
+  \{Bk.Term.Rfl: f(Bk.Term.Rfl{});
+  \{Bk.Term.Rwt: e => P0 => fn => f(Bk.Term.Rwt{e, P0, fn}); \{}}}}}}}}}}}}}}}}}}}}
+
+def walk_def(-R: Type, +t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
+  hd: @+x: Bk.Term -> G(x, d(x)), e: {f(t) == d(t) : R}) -> G(t, f(t)):
+  %Equal.sym(R, f(t), d(t), e) : G(t, _)
+  hd(t)
+
+def term.at.walk(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
+  hd: @+x: Bk.Term -> G(x, d(x)),
+  e: {term.mask_walk(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
+  happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  hprj: @+h: Bk.Term -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
+  hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m})),
+  hefq: G(Bk.Term.Efq{}, f(Bk.Term.Efq{}))) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Lam{+q, +fn}:
+      hlam(q, fn)
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x)
+    case Bk.Term.Prj{+h}:
+      hprj(h)
+    case Bk.Term.Mat{+k, +h, +m}:
+      hmat(k, h, m)
+    case Bk.Term.Efq{}:
+      hefq
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}:
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Tup{+q, +a, +b}:
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+
+# 3-hit redex dispatch on Bk.Term (hits: Lam, Prj, Mat; else default d)
+# ---------------------------------------------------------------------
+
+def term.mask_redex(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
+  \{Bk.Term.Var: i => f(Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => f(Bk.Term.Ref{k});
+  \{Bk.Term.Ann: x => T => f(Bk.Term.Ann{x, T});
+  \{Bk.Term.Let: q => v => fn => f(Bk.Term.Let{q, v, fn});
+  \{Bk.Term.Typ: q => f(Bk.Term.Typ{q});
+  \{Bk.Term.Min: a => b => f(Bk.Term.Min{a, b});
+  \{Bk.Term.All: q => A => B => f(Bk.Term.All{q, A, B});
+  \{Bk.Term.Lam: q => fn => d(Bk.Term.Lam{q, fn});
+  \{Bk.Term.App: q => fn => x => f(Bk.Term.App{q, fn, x});
+  \{Bk.Term.Sig: q => A => B => f(Bk.Term.Sig{q, A, B});
+  \{Bk.Term.Tup: q => a => b => f(Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: h => d(Bk.Term.Prj{h});
+  \{Bk.Term.Enu: ks => f(Bk.Term.Enu{ks});
+  \{Bk.Term.Lab: k => f(Bk.Term.Lab{k});
+  \{Bk.Term.Mat: k => h => m => d(Bk.Term.Mat{k, h, m});
+  \{Bk.Term.Efq: f(Bk.Term.Efq{});
+  \{Bk.Term.Eql: a => b => T => f(Bk.Term.Eql{a, b, T});
+  \{Bk.Term.Rfl: f(Bk.Term.Rfl{});
+  \{Bk.Term.Rwt: e => P0 => fn => f(Bk.Term.Rwt{e, P0, fn}); \{}}}}}}}}}}}}}}}}}}}}
+
+def term.at.redex(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
+  hd: @+x: Bk.Term -> G(x, d(x)),
+  e: {term.mask_redex(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
+  hprj: @+h: Bk.Term -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
+  hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m}))) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Lam{+q, +fn}:
+      hlam(q, fn)
+    case Bk.Term.Prj{+h}:
+      hprj(h)
+    case Bk.Term.Mat{+k, +h, +m}:
+      hmat(k, h, m)
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}:
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.App{+q, +fn, +x}:
+      walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Tup{+q, +a, +b}:
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}:
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+
+# 8-hit step/non-former dispatch on Bk.Term (hits: Var, Ref, Ann, Let, Min, App, Tup, Rwt; else default d)
+# --------------------------------------------------------------------------------------------------------
+
+def term.mask_step(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
+  \{Bk.Term.Var: i => d(Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => d(Bk.Term.Ref{k});
+  \{Bk.Term.Ann: x => T => d(Bk.Term.Ann{x, T});
+  \{Bk.Term.Let: q => v => fn => d(Bk.Term.Let{q, v, fn});
+  \{Bk.Term.Typ: q => f(Bk.Term.Typ{q});
+  \{Bk.Term.Min: a => b => d(Bk.Term.Min{a, b});
+  \{Bk.Term.All: q => A => B => f(Bk.Term.All{q, A, B});
+  \{Bk.Term.Lam: q => fn => f(Bk.Term.Lam{q, fn});
+  \{Bk.Term.App: q => fn => x => d(Bk.Term.App{q, fn, x});
+  \{Bk.Term.Sig: q => A => B => f(Bk.Term.Sig{q, A, B});
+  \{Bk.Term.Tup: q => a => b => d(Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: h => f(Bk.Term.Prj{h});
+  \{Bk.Term.Enu: ks => f(Bk.Term.Enu{ks});
+  \{Bk.Term.Lab: k => f(Bk.Term.Lab{k});
+  \{Bk.Term.Mat: k => h => m => f(Bk.Term.Mat{k, h, m});
+  \{Bk.Term.Efq: f(Bk.Term.Efq{});
+  \{Bk.Term.Eql: a => b => T => f(Bk.Term.Eql{a, b, T});
+  \{Bk.Term.Rfl: f(Bk.Term.Rfl{});
+  \{Bk.Term.Rwt: e => P0 => fn => d(Bk.Term.Rwt{e, P0, fn}); \{}}}}}}}}}}}}}}}}}}}}
+
+def term.at.step(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
+  hd: @+x: Bk.Term -> G(x, d(x)),
+  e: {term.mask_step(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  hvar: @+i: Nat -> G(Bk.Term.Var{i}, f(Bk.Term.Var{i})),
+  href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
+  hann: @+x: Bk.Term -> @+T: Bk.Term -> G(Bk.Term.Ann{x, T}, f(Bk.Term.Ann{x, T})),
+  hlet: @+q: Bk.Quan -> @+v: Bk.Term -> @+fn: Bk.Term -> G(Bk.Term.Let{q, v, fn}, f(Bk.Term.Let{q, v, fn})),
+  hmin: @+a: Bk.Term -> @+b: Bk.Term -> G(Bk.Term.Min{a, b}, f(Bk.Term.Min{a, b})),
+  happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  hrwt: @+e0: Bk.Term -> @+P0: Bk.Term -> @+fn: Bk.Term -> G(Bk.Term.Rwt{e0, P0, fn}, f(Bk.Term.Rwt{e0, P0, fn}))) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Var{+i}:
+      hvar(i)
+    case Bk.Term.Ref{+k}:
+      href(k)
+    case Bk.Term.Ann{+x, +T}:
+      hann(x, T)
+    case Bk.Term.Let{+q, +v, +fn}:
+      hlet(q, v, fn)
+    case Bk.Term.Min{+a, +b}:
+      hmin(a, b)
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x)
+    case Bk.Term.Tup{+q, +a, +b}:
+      htup(q, a, b)
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      hrwt(e0, P0, fn)
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}:
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}:
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}:
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}:
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+
+# Inductive Bk.Term dispatch combinators (structural recursion on hit children, default hd elsewhere)
+# ---------------------------------------------------------------------------------------------------
+
+def term.app_ind(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_f(8n, R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x, term.app_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~happ, fn))
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}:
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}:
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Tup{+q, +a, +b}:
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}:
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}:
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}:
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+
+def term.tup_ind(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_f(10n, R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Tup{+q, +a, +b}:
+      htup(q, a, b, term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, a), term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, b))
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}:
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}:
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.App{+q, +fn, +x}:
+      walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}:
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}:
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}:
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+
+def term.mask_vals(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
+  \{Bk.Term.Var: i => f(Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => d(Bk.Term.Ref{k});
+  \{Bk.Term.Ann: x => T => f(Bk.Term.Ann{x, T});
+  \{Bk.Term.Let: q => v => fn => f(Bk.Term.Let{q, v, fn});
+  \{Bk.Term.Typ: q => f(Bk.Term.Typ{q});
+  \{Bk.Term.Min: a => b => f(Bk.Term.Min{a, b});
+  \{Bk.Term.All: q => A => B => f(Bk.Term.All{q, A, B});
+  \{Bk.Term.Lam: q => fn => f(Bk.Term.Lam{q, fn});
+  \{Bk.Term.App: q => fn => x => d(Bk.Term.App{q, fn, x});
+  \{Bk.Term.Sig: q => A => B => f(Bk.Term.Sig{q, A, B});
+  \{Bk.Term.Tup: q => a => b => d(Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: h => f(Bk.Term.Prj{h});
+  \{Bk.Term.Enu: ks => f(Bk.Term.Enu{ks});
+  \{Bk.Term.Lab: k => f(Bk.Term.Lab{k});
+  \{Bk.Term.Mat: k => h => m => f(Bk.Term.Mat{k, h, m});
+  \{Bk.Term.Efq: f(Bk.Term.Efq{});
+  \{Bk.Term.Eql: a => b => T => f(Bk.Term.Eql{a, b, T});
+  \{Bk.Term.Rfl: f(Bk.Term.Rfl{});
+  \{Bk.Term.Rwt: e => P0 => fn => f(Bk.Term.Rwt{e, P0, fn}); \{}}}}}}}}}}}}}}}}}}}}
+
+def term.vals_ind(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_vals(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
+  ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ihf: G(fn, f(fn)) -> @ihx: G(x, f(x)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Ref{+k}:
+      href(k)
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, fn), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, x))
+    case Bk.Term.Tup{+q, +a, +b}:
+      htup(q, a, b, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, a), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, b))
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}:
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}:
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}:
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}:
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+
+def term.walk_ind(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_walk(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
+  ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  ~hprj: @+h: Bk.Term -> @ih: G(h, f(h)) -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
+  ~hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> @ihh: G(h, f(h)) -> @ihm: G(m, f(m)) -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m})),
+  ~hefq: G(Bk.Term.Efq{}, f(Bk.Term.Efq{})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Lam{+q, +fn}:
+      hlam(q, fn, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
+    case Bk.Term.Prj{+h}:
+      hprj(h, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h))
+    case Bk.Term.Mat{+k, +h, +m}:
+      hmat(k, h, m, term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h), term.walk_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, m))
+    case Bk.Term.Efq{}:
+      hefq
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}:
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Tup{+q, +a, +b}:
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+
+def term.walk_ind2(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_walk(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
+  ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih1: G(fn, f(fn)) -> @ih2: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  ~hprj: @+h: Bk.Term -> @ih1: G(h, f(h)) -> @ih2: G(h, f(h)) -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
+  ~hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> @ihh: G(h, f(h)) -> @ihm: G(m, f(m)) -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m})),
+  ~hefq: G(Bk.Term.Efq{}, f(Bk.Term.Efq{})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Lam{+q, +fn}:
+      hlam(q, fn, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn), term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, fn))
+    case Bk.Term.Prj{+h}:
+      hprj(h, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h), term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h))
+    case Bk.Term.Mat{+k, +h, +m}:
+      hmat(k, h, m, term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, h), term.walk_ind2(~R, ~f, ~d, ~G, ~hd, ~e, ~hlam, ~happ, ~hprj, ~hmat, ~hefq, m))
+    case Bk.Term.Efq{}:
+      hefq
+    case Bk.Term.Var{+i}:
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}:
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}:
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}:
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}:
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Tup{+q, +a, +b}:
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+
+def term.step_ind(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_step(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~hvar: @+i: Nat -> G(Bk.Term.Var{i}, f(Bk.Term.Var{i})),
+  ~href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
+  ~hann: @+x: Bk.Term -> @+T: Bk.Term -> G(Bk.Term.Ann{x, T}, f(Bk.Term.Ann{x, T})),
+  ~hlet: @+q: Bk.Quan -> @+v: Bk.Term -> @+fn: Bk.Term -> @ihv: G(v, f(v)) -> G(Bk.Term.Let{q, v, fn}, f(Bk.Term.Let{q, v, fn})),
+  ~hmin: @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Min{a, b}, f(Bk.Term.Min{a, b})),
+  ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ihf: G(fn, f(fn)) -> @ihx: G(x, f(x)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
+  ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  ~hrwt: @+e0: Bk.Term -> @+P0: Bk.Term -> @+fn: Bk.Term -> @ihe: G(e0, f(e0)) -> G(Bk.Term.Rwt{e0, P0, fn}, f(Bk.Term.Rwt{e0, P0, fn})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Var{+i}:
+      hvar(i)
+    case Bk.Term.Ref{+k}:
+      href(k)
+    case Bk.Term.Ann{+x, +T}:
+      hann(x, T)
+    case Bk.Term.Let{+q, +v, +fn}:
+      hlet(q, v, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, v))
+    case Bk.Term.Min{+a, +b}:
+      hmin(a, b, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, a), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, b))
+    case Bk.Term.App{+q, +fn, +x}:
+      happ(q, fn, x, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, fn), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, x))
+    case Bk.Term.Tup{+q, +a, +b}:
+      htup(q, a, b, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, a), term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, b))
+    case Bk.Term.Rwt{+e0, +P0, +fn}:
+      hrwt(e0, P0, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e0))
+    case Bk.Term.Typ{+q}:
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}:
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}:
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}:
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}:
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}:
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}:
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}:
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}:
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}:
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_step(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}:
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+
+# 5-hit type-former dispatch on Bk.Term (hits: Typ, All, Sig, Enu, Eql; else default d)
+# -------------------------------------------------------------------------------------
+
+def term.mask_type(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
+  \{Bk.Term.Var: i => f(Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => f(Bk.Term.Ref{k});
+  \{Bk.Term.Ann: x => T => f(Bk.Term.Ann{x, T});
+  \{Bk.Term.Let: q => v => fn => f(Bk.Term.Let{q, v, fn});
+  \{Bk.Term.Typ: q => d(Bk.Term.Typ{q});
+  \{Bk.Term.Min: a => b => f(Bk.Term.Min{a, b});
+  \{Bk.Term.All: q => A => B => d(Bk.Term.All{q, A, B});
+  \{Bk.Term.Lam: q => fn => f(Bk.Term.Lam{q, fn});
+  \{Bk.Term.App: q => fn => x => f(Bk.Term.App{q, fn, x});
+  \{Bk.Term.Sig: q => A => B => d(Bk.Term.Sig{q, A, B});
+  \{Bk.Term.Tup: q => a => b => f(Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: h => f(Bk.Term.Prj{h});
+  \{Bk.Term.Enu: ks => d(Bk.Term.Enu{ks});
+  \{Bk.Term.Lab: k => f(Bk.Term.Lab{k});
+  \{Bk.Term.Mat: k => h => m => f(Bk.Term.Mat{k, h, m});
+  \{Bk.Term.Efq: f(Bk.Term.Efq{});
+  \{Bk.Term.Eql: a => b => T => d(Bk.Term.Eql{a, b, T});
+  \{Bk.Term.Rfl: f(Bk.Term.Rfl{});
+  \{Bk.Term.Rwt: e => P0 => fn => f(Bk.Term.Rwt{e, P0, fn}); \{}}}}}}}}}}}}}}}}}}}}
+
+def term.at.type(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
+  hd: @+x: Bk.Term -> G(x, d(x)),
+  e: {term.mask_type(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  htyp: @+q: Bk.Term -> G(Bk.Term.Typ{q}, f(Bk.Term.Typ{q})),
+  hall: @+q: Bk.Quan -> @+A: Bk.Term -> @+B: Bk.Term -> G(Bk.Term.All{q, A, B}, f(Bk.Term.All{q, A, B})),
+  hsig: @+q: Bk.Quan -> @+A: Bk.Term -> @+B: Bk.Term -> G(Bk.Term.Sig{q, A, B}, f(Bk.Term.Sig{q, A, B})),
+  henu: @+ks: List<&2, List<&2, Word(8n)>> -> G(Bk.Term.Enu{ks}, f(Bk.Term.Enu{ks})),
+  heql: @+a: Bk.Term -> @+b: Bk.Term -> @+T: Bk.Term -> G(Bk.Term.Eql{a, b, T}, f(Bk.Term.Eql{a, b, T}))) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Typ{+q}: htyp(q)
+    case Bk.Term.All{+q, +A, +B}: hall(q, A, B)
+    case Bk.Term.Sig{+q, +A, +B}: hsig(q, A, B)
+    case Bk.Term.Enu{+ks}: henu(ks)
+    case Bk.Term.Eql{+a, +b, +T}: heql(a, b, T)
+    case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}: walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}: walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}: walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}: walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}: walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.App{+q, +fn, +x}: walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Tup{+q, +a, +b}: walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}: walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lab{+k}: walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}: walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}: walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rfl{}: walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}: walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_type(R, f, d), term.def_f(R, d), e))
+
+# 3-hit data induction on Bk.Term (hits: Tup recursive, Lab, Rfl; else default d)
+# -------------------------------------------------------------------------------
+
+def term.mask_data(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
+  \{Bk.Term.Var: i => f(Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => f(Bk.Term.Ref{k});
+  \{Bk.Term.Ann: x => T => f(Bk.Term.Ann{x, T});
+  \{Bk.Term.Let: q => v => fn => f(Bk.Term.Let{q, v, fn});
+  \{Bk.Term.Typ: q => f(Bk.Term.Typ{q});
+  \{Bk.Term.Min: a => b => f(Bk.Term.Min{a, b});
+  \{Bk.Term.All: q => A => B => f(Bk.Term.All{q, A, B});
+  \{Bk.Term.Lam: q => fn => f(Bk.Term.Lam{q, fn});
+  \{Bk.Term.App: q => fn => x => f(Bk.Term.App{q, fn, x});
+  \{Bk.Term.Sig: q => A => B => f(Bk.Term.Sig{q, A, B});
+  \{Bk.Term.Tup: q => a => b => d(Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: h => f(Bk.Term.Prj{h});
+  \{Bk.Term.Enu: ks => f(Bk.Term.Enu{ks});
+  \{Bk.Term.Lab: k => d(Bk.Term.Lab{k});
+  \{Bk.Term.Mat: k => h => m => f(Bk.Term.Mat{k, h, m});
+  \{Bk.Term.Efq: f(Bk.Term.Efq{});
+  \{Bk.Term.Eql: a => b => T => f(Bk.Term.Eql{a, b, T});
+  \{Bk.Term.Rfl: d(Bk.Term.Rfl{});
+  \{Bk.Term.Rwt: e => P0 => fn => f(Bk.Term.Rwt{e, P0, fn}); \{}}}}}}}}}}}}}}}}}}}}
+
+def term.data_ind(
+  ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
+  ~hd: @+u: Bk.Term -> G(u, d(u)),
+  ~e: {term.mask_data(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
+  ~hlab: @+k: List<&2, Word(8n)> -> G(Bk.Term.Lab{k}, f(Bk.Term.Lab{k})),
+  ~hrfl: G(Bk.Term.Rfl{}, f(Bk.Term.Rfl{})),
+  t: Bk.Term) -> G(t, f(t)):
+  match t:
+    case Bk.Term.Tup{+q, +a, +b}: htup(q, a, b, term.data_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, ~hlab, ~hrfl, a), term.data_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, ~hlab, ~hrfl, b))
+    case Bk.Term.Lab{+k}: hlab(k)
+    case Bk.Term.Rfl{}: hrfl
+    case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ref{+k}: walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Ann{+x, +T}: walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Let{+q, +v, +fn}: walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Typ{+q}: walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Min{+a, +b}: walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.All{+q, +A, +B}: walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Lam{+q, +fn}: walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.App{+q, +fn, +x}: walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Sig{+q, +A, +B}: walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Prj{+h}: walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Enu{+ks}: walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Mat{+k, +h, +m}: walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Efq{}: walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Eql{+a, +b, +T}: walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Rwt{+e0, +P0, +fn}: walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_data(R, f, d), term.def_f(R, d), e))
+
+# Live-code induction on Bk.Term (8 dead -> h0, Ann/Prj -> h1, Min/Mat/Rwt -> h2, plus Var/Ref/Let/Lam/App/Tup)
+# --------------------------------------------------------------------------------------------------------------
+
+def cast_t(-A: Type, -B: Type, e: {A == B : Type}, x: B) -> A:
+  %Equal.sym(Type, A, B, e) : _
+  x
+
+def term.live_step(
+  ~C: Data, ~E: Data, ~G: C -> E -> Bk.Term -> Type,
+  ~g0: C -> E -> Type, ~g1: C -> E -> Bk.Term -> Type, ~g2: C -> E -> Bk.Term -> Bk.Term -> Type,
+  +c: C, +e: E) -> Bk.Term -> Type:
+  \{Bk.Term.Var: i => G(c, e, Bk.Term.Var{i});
+  \{Bk.Term.Ref: k => G(c, e, Bk.Term.Ref{k});
+  \{Bk.Term.Ann: a => _ => g1(c, e, a);
+  \{Bk.Term.Let: q => a => b => G(c, e, Bk.Term.Let{q, a, b});
+  \{Bk.Term.Typ: _ => g0(c, e);
+  \{Bk.Term.Min: a => b => g2(c, e, a, b);
+  \{Bk.Term.All: _ => _ => _ => g0(c, e);
+  \{Bk.Term.Lam: q => a => G(c, e, Bk.Term.Lam{q, a});
+  \{Bk.Term.App: q => a => b => G(c, e, Bk.Term.App{q, a, b});
+  \{Bk.Term.Sig: _ => _ => _ => g0(c, e);
+  \{Bk.Term.Tup: q => a => b => G(c, e, Bk.Term.Tup{q, a, b});
+  \{Bk.Term.Prj: a => g1(c, e, a);
+  \{Bk.Term.Enu: _ => g0(c, e);
+  \{Bk.Term.Lab: _ => g0(c, e);
+  \{Bk.Term.Mat: _ => a => b => g2(c, e, a, b);
+  \{Bk.Term.Efq: g0(c, e);
+  \{Bk.Term.Eql: _ => _ => _ => g0(c, e);
+  \{Bk.Term.Rfl: g0(c, e);
+  \{Bk.Term.Rwt: a => _ => b => g2(c, e, a, b); \{}}}}}}}}}}}}}}}}}}}}
+
+def term.live_ind(
+  ~C: Data, ~E: Data, ~G: C -> E -> Bk.Term -> Type,
+  ~g0: C -> E -> Type, ~g1: C -> E -> Bk.Term -> Type, ~g2: C -> E -> Bk.Term -> Bk.Term -> Type,
+  ~eG: @+c: C -> @+e: E -> {term.def_f(Type, G(c, e)) == term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e) : Bk.Term -> Type},
+  ~h0: @+c: C -> @+e: E -> g0(c, e),
+  ~hvar: @+c: C -> @+e: E -> @+i: Nat -> G(c, e, Bk.Term.Var{i}),
+  ~href: @+c: C -> @+e: E -> @+k: List<&2, Word(8n)> -> G(c, e, Bk.Term.Ref{k}),
+  ~h1: @+c: C -> @+e: E -> @+a: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> g1(c, e, a),
+  ~h2: @+c: C -> @+e: E -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> g2(c, e, a, b),
+  ~hlet: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.Let{q, a, b}),
+  ~hlam: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> G(c, e, Bk.Term.Lam{q, a}),
+  ~happ: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.App{q, a, b}),
+  ~htup: @+c: C -> @+e: E -> @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: (@+e1: E -> G(c, e1, a)) -> @ihb: (@+e2: E -> G(c, e2, b)) -> G(c, e, Bk.Term.Tup{q, a, b}),
+  t: Bk.Term, +c: C, +e: E) -> G(c, e, t):
+  match t:
+    case Bk.Term.Var{+i}: hvar(c, e, i)
+    case Bk.Term.Ref{+k}: href(c, e, k)
+    case Bk.Term.Ann{+a, +b}: cast_t(G(c, e, Bk.Term.Ann{a, b}), g1(c, e, a), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Ann{a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h1(c, e, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1)))
+    case Bk.Term.Let{+q, +a, +b}: hlet(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2))
+    case Bk.Term.Typ{+a}: cast_t(G(c, e, Bk.Term.Typ{a}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Typ{a}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Min{+a, +b}: cast_t(G(c, e, Bk.Term.Min{a, b}), g2(c, e, a, b), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Min{a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2)))
+    case Bk.Term.All{+q, +a, +b}: cast_t(G(c, e, Bk.Term.All{q, a, b}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.All{q, a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Lam{+q, +a}: hlam(c, e, q, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1))
+    case Bk.Term.App{+q, +a, +b}: happ(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2))
+    case Bk.Term.Sig{+q, +a, +b}: cast_t(G(c, e, Bk.Term.Sig{q, a, b}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Sig{q, a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Tup{+q, +a, +b}: htup(c, e, q, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2))
+    case Bk.Term.Prj{+a}: cast_t(G(c, e, Bk.Term.Prj{a}), g1(c, e, a), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Prj{a}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h1(c, e, a, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1)))
+    case Bk.Term.Enu{+ks}: cast_t(G(c, e, Bk.Term.Enu{ks}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Enu{ks}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Lab{+k}: cast_t(G(c, e, Bk.Term.Lab{k}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Lab{k}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Mat{+k, +a, +b}: cast_t(G(c, e, Bk.Term.Mat{k, a, b}), g2(c, e, a, b), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Mat{k, a, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2)))
+    case Bk.Term.Efq{}: cast_t(G(c, e, Bk.Term.Efq{}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Efq{}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Eql{+a, +b, +T}: cast_t(G(c, e, Bk.Term.Eql{a, b, T}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Eql{a, b, T}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Rfl{}: cast_t(G(c, e, Bk.Term.Rfl{}), g0(c, e), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Rfl{}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h0(c, e))
+    case Bk.Term.Rwt{+a, +P0, +b}: cast_t(G(c, e, Bk.Term.Rwt{a, P0, b}), g2(c, e, a, b), Equal.cong(Bk.Term -> Type, Type, f => f(Bk.Term.Rwt{a, P0, b}), term.def_f(Type, G(c, e)), term.live_step(~C, ~E, ~G, ~g0, ~g1, ~g2, c, e), eG(c, e)), h2(c, e, a, b, +e1 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, a, c, e1), +e2 => term.live_ind(~C, ~E, ~G, ~g0, ~g1, ~g2, ~eG, ~h0, ~hvar, ~href, ~h1, ~h2, ~hlet, ~hlam, ~happ, ~htup, b, c, e2)))

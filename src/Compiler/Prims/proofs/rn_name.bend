@@ -9,7 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Names/proof.bend as Np
 import ../impl.bend as Pm
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 
 def Ok(-r: Pm.Ren) -> Data:
   {Pm.Ren.ok(r) == True{} : Bool}
@@ -87,7 +87,7 @@ def head.of(+x: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +y: List<
   +c4 = Bool.not(Pm.Names.has(Pm.Ren.kept(), x))
   +c5 = Bool.not(Pm.Names.has(Pm.Ren.kept(), y))
   +all = Bool.and(c1, Bool.and(c2, Bool.and(c3, Bool.and(c4, c5))))
-  +ha = S.all.l(all, u => Pm.Ren.ok.go(as, bs), h)
+  +ha = S.then.l(all, u => Pm.Ren.ok.go(as, bs), h)
   +h2 = K.and.r(c1, Bool.and(c2, Bool.and(c3, Bool.and(c4, c5))), ha)
   +h3 = K.and.r(c2, Bool.and(c3, Bool.and(c4, c5)), h2)
   +h4 = K.and.r(c3, Bool.and(c4, c5), h3)
@@ -99,7 +99,7 @@ def head.of(+x: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +y: List<
 def tail.of(+x: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +y: List<&2, Word(8n)>, +bs: List<&2, List<&2, Word(8n)>>,
   +h: {Pm.Ren.ok.go(Con{x, as}, Con{y, bs}) == True{} : Bool}) -> {Pm.Ren.ok.go(as, bs) == True{} : Bool}:
   +all = Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Pm.Ren.fresh(x, as, bs), Bool.and(Pm.Ren.fresh(y, as, bs), Bool.and(Bool.not(Pm.Names.has(Pm.Ren.kept(), x)), Bool.not(Pm.Names.has(Pm.Ren.kept(), y))))))
-  S.all.r(all, u => Pm.Ren.ok.go(as, bs), h)
+  S.then.r(all, u => Pm.Ren.ok.go(as, bs), h)
 
 # Ren.at
 # ------

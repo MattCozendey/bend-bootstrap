@@ -1,6 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Book/Same/impl.bend as Sm
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
 
@@ -1272,11 +1273,7 @@ def Maybe.if(c: Bool, a: Unit -> Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) ->
 
 # a && b, where b is only looked at when a is True
 def Bool.all(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      False{}
+  Sm.Bool.then(a, b)
 
 # whether the name k has the letters cs
 def Name.has(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
@@ -1757,44 +1754,9 @@ def Prim.id(p: Prim) -> Nat:
     case Prim.flt{f}:
       Nat.add(97n, Flt.id(f))
 
-def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
-  match p q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      True{}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      True{}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      True{}
-    case _ _:
-      False{}
-
-# whether a is the term b, which has no other forms than these
+# whether a is the term b
 def Term.is_eq(a: Bk.Term, b: Bk.Term) -> Bool:
-  match a b:
-    case Bk.Term.Var{i} Bk.Term.Var{j}:
-      Nat.is_eq(i, j)
-    case Bk.Term.Ref{k} Bk.Term.Ref{l}:
-      Sd.Name.is_eq(k, l)
-    case Bk.Term.Ann{x, T} Bk.Term.Ann{y, U}:
-      Bool.all(Term.is_eq(x, y), u => Term.is_eq(T, U))
-    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
-      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(v, w), u => Term.is_eq(f, g)))
-    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
-      Bool.all(Quan.is_eq(p, q), u => Term.is_eq(f, g))
-    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
-      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(f, g), u => Term.is_eq(x, y)))
-    case Bk.Term.Tup{p, x, y} Bk.Term.Tup{q, v, w}:
-      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(x, v), u => Term.is_eq(y, w)))
-    case Bk.Term.Prj{h} Bk.Term.Prj{g}:
-      Term.is_eq(h, g)
-    case Bk.Term.Lab{k} Bk.Term.Lab{l}:
-      Sd.Name.is_eq(k, l)
-    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{l, g, n}:
-      Bool.all(Sd.Name.is_eq(k, l), u => Bool.all(Term.is_eq(h, g), u => Term.is_eq(m, n)))
-    case Bk.Term.Efq{} Bk.Term.Efq{}:
-      True{}
-    case _ _:
-      False{}
+  Sm.Term.same(a, b)
 
 # the names in the parts of the term t that run, in the order in which they come,
 # then ns

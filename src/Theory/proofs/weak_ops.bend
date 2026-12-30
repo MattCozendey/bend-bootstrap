@@ -13,6 +13,8 @@ import ./part_book.bend as Pb
 import ./par.bend as P
 import ./weak_rel.bend as W
 import ./weak_hide.bend as Hi
+import ../../Book/proofs/view_term.bend as Vt
+import ../../Shared/proofs/view_pick.bend as Vp
 import ./weak_view.bend as V
 
 # E and the operations on terms
@@ -46,45 +48,18 @@ def subst.ref(b: Bool, -k: W.Name(), -e: List<&2, Bk.Term>, -d: Nat) -> {Hi.E.re
       {==}
 
 def shifts(t: Bk.Term, +ks: W.Names(), +d: Nat, +c: Nat) -> {E(Ev.Term.shift(t, d, c), ks) == Ev.Term.shift(E(t, ks), d, c) : Bk.Term}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      shift.ref(Th.Names.has(ks, k), k, d, c)
-    case Bk.Term.Var{+i}:
-      {==}
-    case Bk.Term.Enu{+ns}:
-      {==}
-    case Bk.Term.Lab{+k}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Ann{+x, +T}:
-      MS.Cg.Ann(E(Ev.Term.shift(x, d, c), ks), Ev.Term.shift(E(x, ks), d, c), E(Ev.Term.shift(T, d, c), ks), Ev.Term.shift(E(T, ks), d, c), shifts(x, ks, d, c), shifts(T, ks, d, c))
-    case Bk.Term.Let{+q, +v, +f}:
-      MS.Cg.Let(q, E(Ev.Term.shift(v, d, c), ks), Ev.Term.shift(E(v, ks), d, c), E(Ev.Term.shift(f, d, 1n+c), ks), Ev.Term.shift(E(f, ks), d, 1n+c), shifts(v, ks, d, c), shifts(f, ks, d, 1n+c))
-    case Bk.Term.Typ{+g}:
-      MS.Cg.Typ(E(Ev.Term.shift(g, d, c), ks), Ev.Term.shift(E(g, ks), d, c), shifts(g, ks, d, c))
-    case Bk.Term.Min{+a, +b}:
-      MS.Cg.Min(E(Ev.Term.shift(a, d, c), ks), Ev.Term.shift(E(a, ks), d, c), E(Ev.Term.shift(b, d, c), ks), Ev.Term.shift(E(b, ks), d, c), shifts(a, ks, d, c), shifts(b, ks, d, c))
-    case Bk.Term.All{+q, +A, +B}:
-      MS.Cg.All(q, E(Ev.Term.shift(A, d, c), ks), Ev.Term.shift(E(A, ks), d, c), E(Ev.Term.shift(B, d, 1n+c), ks), Ev.Term.shift(E(B, ks), d, 1n+c), shifts(A, ks, d, c), shifts(B, ks, d, 1n+c))
-    case Bk.Term.Lam{+q, +f}:
-      MS.Cg.Lam(q, E(Ev.Term.shift(f, d, 1n+c), ks), Ev.Term.shift(E(f, ks), d, 1n+c), shifts(f, ks, d, 1n+c))
-    case Bk.Term.App{+q, +f, +x}:
-      MS.Cg.App(q, E(Ev.Term.shift(f, d, c), ks), Ev.Term.shift(E(f, ks), d, c), E(Ev.Term.shift(x, d, c), ks), Ev.Term.shift(E(x, ks), d, c), shifts(f, ks, d, c), shifts(x, ks, d, c))
-    case Bk.Term.Sig{+q, +A, +B}:
-      MS.Cg.Sig(q, E(Ev.Term.shift(A, d, c), ks), Ev.Term.shift(E(A, ks), d, c), E(Ev.Term.shift(B, d, 1n+c), ks), Ev.Term.shift(E(B, ks), d, 1n+c), shifts(A, ks, d, c), shifts(B, ks, d, 1n+c))
-    case Bk.Term.Tup{+q, +a, +b}:
-      MS.Cg.Tup(q, E(Ev.Term.shift(a, d, c), ks), Ev.Term.shift(E(a, ks), d, c), E(Ev.Term.shift(b, d, c), ks), Ev.Term.shift(E(b, ks), d, c), shifts(a, ks, d, c), shifts(b, ks, d, c))
-    case Bk.Term.Prj{+h}:
-      MS.Cg.Prj(E(Ev.Term.shift(h, d, c), ks), Ev.Term.shift(E(h, ks), d, c), shifts(h, ks, d, c))
-    case Bk.Term.Mat{+k, +h, +m}:
-      MS.Cg.Mat(k, E(Ev.Term.shift(h, d, c), ks), Ev.Term.shift(E(h, ks), d, c), E(Ev.Term.shift(m, d, c), ks), Ev.Term.shift(E(m, ks), d, c), shifts(h, ks, d, c), shifts(m, ks, d, c))
-    case Bk.Term.Eql{+a, +b, +T}:
-      MS.Cg.Eql(E(Ev.Term.shift(a, d, c), ks), Ev.Term.shift(E(a, ks), d, c), E(Ev.Term.shift(b, d, c), ks), Ev.Term.shift(E(b, ks), d, c), E(Ev.Term.shift(T, d, c), ks), Ev.Term.shift(E(T, ks), d, c), shifts(a, ks, d, c), shifts(b, ks, d, c), shifts(T, ks, d, c))
-    case Bk.Term.Rwt{+e, +P, +f}:
-      MS.Cg.Rwt(E(Ev.Term.shift(e, d, c), ks), Ev.Term.shift(E(e, ks), d, c), E(Ev.Term.shift(P, d, 2n+c), ks), Ev.Term.shift(E(P, ks), d, 2n+c), E(Ev.Term.shift(f, d, c), ks), Ev.Term.shift(E(f, ks), d, c), shifts(e, ks, d, c), shifts(P, ks, d, 2n+c), shifts(f, ks, d, c))
+  Vt.term.hom_eq(
+    ~K.P2(W.Names(), Nat), ~Nat, ~(n => c0 => Nat.add(n, c0)),
+    ~(p => c0 => u => E(Ev.Term.shift(u, K.p2.snd(W.Names(), Nat, p), c0), K.p2.fst(W.Names(), Nat, p))),
+    ~(p => c0 => u => Ev.Term.shift(E(u, K.p2.fst(W.Names(), Nat, p)), K.p2.snd(W.Names(), Nat, p), c0)),
+    ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}),
+    ~(p => c0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, c0), i, K.p2.snd(W.Names(), Nat, p))}),
+    ~(p => c0 => k => Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k)),
+    ~(p => c0 => k => Ev.Term.shift(Hi.E.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k), K.p2.snd(W.Names(), Nat, p), c0)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(_ => _ => _ => {==}),
+    ~(p => c0 => k => shift.ref(Th.Names.has(K.p2.fst(W.Names(), Nat, p), k), k, K.p2.snd(W.Names(), Nat, p), c0)),
+    t, (ks, d), c)
 
 def sub(e: List<&2, Bk.Term>, +ks: W.Names(), i: Nat) -> {E(Ev.Env.sub(e, i), ks) == Ev.Env.sub(Es(e, ks), i) : Bk.Term}:
   match e i:
@@ -111,45 +86,18 @@ def lift(+e: List<&2, Bk.Term>, +ks: W.Names(), d: Nat, +i: Nat) -> {E(Ev.Term.l
       lift.at(Nat.is_lt(i, 1n+p), e, ks, p, i)
 
 def substs(t: Bk.Term, +y0: List<&2, Bk.Term>, +ks: W.Names(), +d: Nat) -> {E(Ev.Term.subst(t, y0, d), ks) == Ev.Term.subst(E(t, ks), Es(y0, ks), d) : Bk.Term}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      subst.ref(Th.Names.has(ks, k), k, Es(y0, ks), d)
-    case Bk.Term.Var{+i}:
-      lift(y0, ks, d, i)
-    case Bk.Term.Enu{+ns}:
-      {==}
-    case Bk.Term.Lab{+k}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Ann{+x, +T}:
-      MS.Cg.Ann(E(Ev.Term.subst(x, y0, d), ks), Ev.Term.subst(E(x, ks), Es(y0, ks), d), E(Ev.Term.subst(T, y0, d), ks), Ev.Term.subst(E(T, ks), Es(y0, ks), d), substs(x, y0, ks, d), substs(T, y0, ks, d))
-    case Bk.Term.Let{+q, +v, +f}:
-      MS.Cg.Let(q, E(Ev.Term.subst(v, y0, d), ks), Ev.Term.subst(E(v, ks), Es(y0, ks), d), E(Ev.Term.subst(f, y0, 1n+d), ks), Ev.Term.subst(E(f, ks), Es(y0, ks), 1n+d), substs(v, y0, ks, d), substs(f, y0, ks, 1n+d))
-    case Bk.Term.Typ{+g}:
-      MS.Cg.Typ(E(Ev.Term.subst(g, y0, d), ks), Ev.Term.subst(E(g, ks), Es(y0, ks), d), substs(g, y0, ks, d))
-    case Bk.Term.Min{+a, +b}:
-      MS.Cg.Min(E(Ev.Term.subst(a, y0, d), ks), Ev.Term.subst(E(a, ks), Es(y0, ks), d), E(Ev.Term.subst(b, y0, d), ks), Ev.Term.subst(E(b, ks), Es(y0, ks), d), substs(a, y0, ks, d), substs(b, y0, ks, d))
-    case Bk.Term.All{+q, +A, +B}:
-      MS.Cg.All(q, E(Ev.Term.subst(A, y0, d), ks), Ev.Term.subst(E(A, ks), Es(y0, ks), d), E(Ev.Term.subst(B, y0, 1n+d), ks), Ev.Term.subst(E(B, ks), Es(y0, ks), 1n+d), substs(A, y0, ks, d), substs(B, y0, ks, 1n+d))
-    case Bk.Term.Lam{+q, +f}:
-      MS.Cg.Lam(q, E(Ev.Term.subst(f, y0, 1n+d), ks), Ev.Term.subst(E(f, ks), Es(y0, ks), 1n+d), substs(f, y0, ks, 1n+d))
-    case Bk.Term.App{+q, +f, +x}:
-      MS.Cg.App(q, E(Ev.Term.subst(f, y0, d), ks), Ev.Term.subst(E(f, ks), Es(y0, ks), d), E(Ev.Term.subst(x, y0, d), ks), Ev.Term.subst(E(x, ks), Es(y0, ks), d), substs(f, y0, ks, d), substs(x, y0, ks, d))
-    case Bk.Term.Sig{+q, +A, +B}:
-      MS.Cg.Sig(q, E(Ev.Term.subst(A, y0, d), ks), Ev.Term.subst(E(A, ks), Es(y0, ks), d), E(Ev.Term.subst(B, y0, 1n+d), ks), Ev.Term.subst(E(B, ks), Es(y0, ks), 1n+d), substs(A, y0, ks, d), substs(B, y0, ks, 1n+d))
-    case Bk.Term.Tup{+q, +a, +b}:
-      MS.Cg.Tup(q, E(Ev.Term.subst(a, y0, d), ks), Ev.Term.subst(E(a, ks), Es(y0, ks), d), E(Ev.Term.subst(b, y0, d), ks), Ev.Term.subst(E(b, ks), Es(y0, ks), d), substs(a, y0, ks, d), substs(b, y0, ks, d))
-    case Bk.Term.Prj{+h}:
-      MS.Cg.Prj(E(Ev.Term.subst(h, y0, d), ks), Ev.Term.subst(E(h, ks), Es(y0, ks), d), substs(h, y0, ks, d))
-    case Bk.Term.Mat{+k, +h, +m}:
-      MS.Cg.Mat(k, E(Ev.Term.subst(h, y0, d), ks), Ev.Term.subst(E(h, ks), Es(y0, ks), d), E(Ev.Term.subst(m, y0, d), ks), Ev.Term.subst(E(m, ks), Es(y0, ks), d), substs(h, y0, ks, d), substs(m, y0, ks, d))
-    case Bk.Term.Eql{+a, +b, +T}:
-      MS.Cg.Eql(E(Ev.Term.subst(a, y0, d), ks), Ev.Term.subst(E(a, ks), Es(y0, ks), d), E(Ev.Term.subst(b, y0, d), ks), Ev.Term.subst(E(b, ks), Es(y0, ks), d), E(Ev.Term.subst(T, y0, d), ks), Ev.Term.subst(E(T, ks), Es(y0, ks), d), substs(a, y0, ks, d), substs(b, y0, ks, d), substs(T, y0, ks, d))
-    case Bk.Term.Rwt{+e, +P, +f}:
-      MS.Cg.Rwt(E(Ev.Term.subst(e, y0, d), ks), Ev.Term.subst(E(e, ks), Es(y0, ks), d), E(Ev.Term.subst(P, y0, 2n+d), ks), Ev.Term.subst(E(P, ks), Es(y0, ks), 2n+d), E(Ev.Term.subst(f, y0, d), ks), Ev.Term.subst(E(f, ks), Es(y0, ks), d), substs(e, y0, ks, d), substs(P, y0, ks, 2n+d), substs(f, y0, ks, d))
+  Vt.term.hom_eq(
+    ~K.P2(List<&2, Bk.Term>, W.Names()), ~Nat, ~(n => d0 => Nat.add(n, d0)),
+    ~(p => d0 => u => E(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
+    ~(p => d0 => u => Ev.Term.subst(E(u, K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
+    ~(p => d0 => i => E(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), d0, i), K.p2.snd(List<&2, Bk.Term>, W.Names(), p))),
+    ~(p => d0 => i => Ev.Term.lift(Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0, i)),
+    ~(p => d0 => k => Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k)),
+    ~(p => d0 => k => Ev.Term.subst(Hi.E.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k), Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
+    ~(_ => _ => {==}), ~(_ => _ => {==}),
+    ~(p => d0 => i => lift(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p), d0, i)),
+    ~(p => d0 => k => subst.ref(Th.Names.has(K.p2.snd(List<&2, Bk.Term>, W.Names(), p), k), k, Es(K.p2.fst(List<&2, Bk.Term>, W.Names(), p), K.p2.snd(List<&2, Bk.Term>, W.Names(), p)), d0)),
+    t, (y0, ks), d)
 
 def insts(+f: Bk.Term, +x: Bk.Term, +ks: W.Names()) -> {E(Ev.Term.inst(f, x), ks) == Ev.Term.inst(E(f, ks), E(x, ks)) : Bk.Term}:
   substs(f, Con{x, Nil{}}, ks, 0n)
@@ -169,45 +117,12 @@ def quan.ref(b: Bool, -k: W.Name(), -q: Bk.Quan) -> {Th.Term.is_quan(Hi.E.ref(b,
       {==}
 
 def quans(t: Bk.Term, +ks: W.Names(), +q0: Bk.Quan) -> {Th.Term.is_quan(t, q0) == Th.Term.is_quan(E(t, ks), q0) : Bool}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      Equal.sym(Bool, Th.Term.is_quan(Hi.E.ref(Th.Names.has(ks, k), k), q0), False{}, quan.ref(Th.Names.has(ks, k), k, q0))
-    case Bk.Term.Var{+i}:
-      {==}
-    case Bk.Term.Enu{+ns}:
-      {==}
-    case Bk.Term.Lab{+k}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Ann{+x, +T}:
-      {==}
-    case Bk.Term.Let{+q, +v, +f}:
-      {==}
-    case Bk.Term.Typ{+g}:
-      {==}
-    case Bk.Term.Min{+a, +b}:
-      {==}
-    case Bk.Term.All{+q, +A, +B}:
-      {==}
-    case Bk.Term.Lam{+q, +f}:
-      {==}
-    case Bk.Term.App{+q, +f, +x}:
-      {==}
-    case Bk.Term.Sig{+q, +A, +B}:
-      {==}
-    case Bk.Term.Tup{+q, +a, +b}:
-      {==}
-    case Bk.Term.Prj{+h}:
-      {==}
-    case Bk.Term.Mat{+k, +h, +m}:
-      {==}
-    case Bk.Term.Eql{+a, +b, +T}:
-      {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
-      {==}
+  Vt.term.at.f(1n, Bool -> Bool, t,
+    u => s => Vp.mask.f(s, Bool, Th.Term.is_quan(u, q0), Th.Term.is_quan(E(u, ks), q0)),
+    u => s => Vp.mask.f(s, Bool, Th.Term.is_quan(u, q0), Th.Term.is_quan(u, q0)),
+    u => r => {r(False{}) == r(True{}) : Bool},
+    _ => {==}, {==},
+    k => Equal.sym(Bool, Th.Term.is_quan(Hi.E.ref(Th.Names.has(ks, k), k), q0), False{}, quan.ref(Th.Names.has(ks, k), k, q0)))
 
 def pick(a2: Bool, b2: Bool, a0: Bool, b0: Bool, c1: Bool, -a: Bk.Term, -b: Bk.Term, +ks: W.Names()) -> {E(Th.Term.qmin.pick(a2, b2, a0, b0, c1, a, b), ks) == Th.Term.qmin.pick(a2, b2, a0, b0, c1, E(a, ks), E(b, ks)) : Bk.Term}:
   match a2 b2 a0 b0 c1:

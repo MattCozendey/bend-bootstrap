@@ -1,6 +1,7 @@
 import Base
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
+import ../Book/Same/impl.bend as Sm
 import ../Eval/impl.bend as Ev
 import ../Program/impl.bend as Pg
 import ../Session/impl.bend as Ss
@@ -115,57 +116,8 @@ def Rules.Hold(+ds: List<&2, Bk.Def>, rs: List<&2, Rule>) -> Data:
 # Rule.Holds as a test: the types in the book are the types of the rule as written, and so is A
 # the type R. A conversion between them is not looked for.
 
-def Names.are_eq(ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ks js:
-    case Nil{} Nil{}:
-      True{}
-    case Con{k, r} Con{j, s}:
-      Sd.Name.is_eq(k, j) && Names.are_eq(r, s)
-    case _ _:
-      False{}
-
 def Term.is_eq(t: Bk.Term, u: Bk.Term) -> Bool:
-  match t u:
-    case Bk.Term.Var{i} Bk.Term.Var{j}:
-      Nat.is_eq(i, j)
-    case Bk.Term.Ref{k} Bk.Term.Ref{j}:
-      Sd.Name.is_eq(k, j)
-    case Bk.Term.Ann{x, a} Bk.Term.Ann{y, b}:
-      Term.is_eq(x, y) && Term.is_eq(a, b)
-    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(v, w) && Term.is_eq(f, g)
-    case Bk.Term.Typ{x} Bk.Term.Typ{y}:
-      Term.is_eq(x, y)
-    case Bk.Term.Min{a, b} Bk.Term.Min{c, d}:
-      Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.All{p, a, b} Bk.Term.All{q, c, d}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(f, g)
-    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(f, g) && Term.is_eq(x, y)
-    case Bk.Term.Sig{p, a, b} Bk.Term.Sig{q, c, d}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.Tup{p, a, b} Bk.Term.Tup{q, c, d}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.Prj{h} Bk.Term.Prj{i}:
-      Term.is_eq(h, i)
-    case Bk.Term.Enu{ks} Bk.Term.Enu{js}:
-      Names.are_eq(ks, js)
-    case Bk.Term.Lab{k} Bk.Term.Lab{j}:
-      Sd.Name.is_eq(k, j)
-    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{j, i, n}:
-      Sd.Name.is_eq(k, j) && Term.is_eq(h, i) && Term.is_eq(m, n)
-    case Bk.Term.Efq{} Bk.Term.Efq{}:
-      True{}
-    case Bk.Term.Eql{a, b, t2} Bk.Term.Eql{c, d, u2}:
-      Term.is_eq(a, c) && Term.is_eq(b, d) && Term.is_eq(t2, u2)
-    case Bk.Term.Rfl{} Bk.Term.Rfl{}:
-      True{}
-    case Bk.Term.Rwt{e, p, f} Bk.Term.Rwt{d, q, g}:
-      Term.is_eq(e, d) && Term.is_eq(p, q) && Term.is_eq(f, g)
-    case _ _:
-      False{}
+  Sm.Term.same(t, u)
 
 # the def d has the type T
 def Def.is_of(d: Maybe<Bk.Def>, T: Bk.Term) -> Bool:

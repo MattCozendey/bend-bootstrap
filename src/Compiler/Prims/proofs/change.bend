@@ -9,7 +9,7 @@ import ../../Names/impl.bend as Nm
 import ../impl.bend as Pm
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./ids.bend as I
@@ -252,8 +252,8 @@ def are.same(+px: List<&2, Word(8n)>, +ok: N.Ok(Pm.Px.ren(px)), n: Nat, +t: Nm.T
       (h1, h2) = h
       +d = D.le(I.depth(p), m)
       D.all.same(Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es)), Pm.Fit.is(So.fit(px, u, c), p, vs => es => Pm.Prims.are(px, m, u, vs, es)), Pm.Prims.are(px, 1n+m, t, ps2, cs2), Pm.Prims.are(px, 1n+m, u, ps2, cs2),
-        one.same(px, ok, m, t, u, c, p, S.all.l(d, x => D.ranks(ps2, 1n+m), hn), h1, vs => es => r => s => are.same(px, ok, m, t, u, vs, es, r, s)),
-        are.same(px, ok, 1n+m, t, u, ps2, cs2, S.all.r(d, x => D.ranks(ps2, 1n+m), hn), h2))
+        one.same(px, ok, m, t, u, c, p, S.then.l(d, x => D.ranks(ps2, 1n+m), hn), h1, vs => es => r => s => are.same(px, ok, m, t, u, vs, es, r, s)),
+        are.same(px, ok, 1n+m, t, u, ps2, cs2, S.then.r(d, x => D.ranks(ps2, 1n+m), hn), h2))
 
 def prim.same(f: Maybe<&2, Pm.Fit>, -ga: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -gb: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -R: List<&2, List<&2, Word(8n)>> -> Data,
   hf: F.Us(f), hr: R(So.calls(f)), ih: @+us: List<&2, Pm.Prim> -> @+es: List<&2, List<&2, Word(8n)>> -> @+q: Pm.Prim -> R(es) -> {us == G.us(q) : List<&2, Pm.Prim>} -> {ga(us, es) == gb(us, es) : Bool}) ->

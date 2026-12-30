@@ -31,106 +31,33 @@ import ./swap_vals.bend as SV
 
 def Sub(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, t: Bk.Term) -> Data:
   match t:
-    case Bk.Term.Var{+z0}:
-      Unit
-    case Bk.Term.Ref{+z0}:
-      Unit
-    case Bk.Term.Ann{+z0, +z1}:
-      Unit
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      Sigma<&2, &2, Bk.Term, V => K.P2(TD.TypedD<ds, G, z1, V>, TD.TypedD.data(ds, G, z0, V))>
-    case Bk.Term.Typ{+z0}:
-      Unit
-    case Bk.Term.Min{+z0, +z1}:
-      K.P2(TD.TypedD<ds, G, z0, Bk.Term.Enu{Th.Names.quans()}>, TD.TypedD<ds, G, z1, Bk.Term.Enu{Th.Names.quans()}>)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      Unit
-    case Bk.Term.Lam{+z0, +z1}:
-      Unit
-    case Bk.Term.App{+z0, +z1, +z2}:
-      Unit
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      Unit
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      Unit
-    case Bk.Term.Prj{+z0}:
-      Unit
-    case Bk.Term.Enu{+z0}:
-      Unit
-    case Bk.Term.Lab{+z0}:
-      Unit
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      Unit
-    case Bk.Term.Efq{}:
-      Unit
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      Unit
-    case Bk.Term.Rfl{}:
-      Unit
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      Sigma<&2, &2, Bk.Term, a => Sigma<&2, &2, Bk.Term, b => Sigma<&2, &2, Bk.Term, V => TD.TypedD<ds, G, z0, Bk.Term.Eql{a, b, V}>>>>
+    case Bk.Term.Let{+z0, +z1, +z2}: Sigma<&2, &2, Bk.Term, V => K.P2(TD.TypedD<ds, G, z1, V>, TD.TypedD.data(ds, G, z0, V))>
+    case Bk.Term.Min{+z0, +z1}: K.P2(TD.TypedD<ds, G, z0, Bk.Term.Enu{Th.Names.quans()}>, TD.TypedD<ds, G, z1, Bk.Term.Enu{Th.Names.quans()}>)
+    case Bk.Term.Rwt{+z0, +z1, +z2}: Sigma<&2, &2, Bk.Term, a => Sigma<&2, &2, Bk.Term, b => Sigma<&2, &2, Bk.Term, V => TD.TypedD<ds, G, z0, Bk.Term.Eql{a, b, V}>>>>
+    case _: Unit
 
 def sub(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>) -> Sub(ds, G, t):
   match p:
-    case TD.TypedD.var{+i, +A, +eg, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.ann{+x, +pT, +px, +et}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Let{q, v, f}, et) : Sub(ds, G, _)
-      (V, (pv, pd))
-    case TD.TypedD.typ{+q, +pq, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Typ{q}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Sub(ds, G, _)
-      (pa, pb)
-    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.All{q, A, B}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.lam{+q, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Lam{q, f}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Sig{q, A, B}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.prj{+q, +r, +h, +A, +B, +P, +el, +ph, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Prj{h}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.enu{+ks, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Enu{ks}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Lab{k}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +P, +el, +ek, +ph, +pm, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h, m}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.efq{+q, +P, +el, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Efq{}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Eql{a, b, A}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, et) : Sub(ds, G, _)
-      Unit{}
-    case TD.TypedD.rwt{+e, +P, +f, +a, +b, +A, +pe, +pP, +pt, +pf, +et}:
-      %Equal.sym(Bk.Term, t, Bk.Term.Rwt{e, P, f}, et) : Sub(ds, G, _)
-      (a, (b, (A, pe)))
-    case TD.TypedD.conv{+U, +p1, +c}:
-      sub(ds, G, t, U, p1)
+    case TD.TypedD.var{+i, +A, +eg, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.ann{+x, +pT, +px, +et}: (%Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}: (%Equal.sym(Bk.Term, t, Bk.Term.Let{q, v, f}, et) : Sub(ds, G, _); (V, (pv, pd)))
+    case TD.TypedD.typ{+q, +pq, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Typ{q}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : Sub(ds, G, _); (pa, pb))
+    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.All{q, A, B}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.lam{+q, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Lam{q, f}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Sig{q, A, B}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.prj{+q, +r, +h, +A, +B, +P, +el, +ph, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Prj{h}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.enu{+ks, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Enu{ks}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Lab{k}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +P, +el, +ek, +ph, +pm, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h, m}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.efq{+q, +P, +el, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Efq{}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Eql{a, b, A}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}: (%Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, et) : Sub(ds, G, _); Unit{})
+    case TD.TypedD.rwt{+e, +P, +f, +a, +b, +A, +pe, +pP, +pt, +pf, +et}: (%Equal.sym(Bk.Term, t, Bk.Term.Rwt{e, P, f}, et) : Sub(ds, G, _); (a, (b, (A, pe))))
+    case TD.TypedD.conv{+U, +p1, +c}: sub(ds, G, t, U, p1)
 
 # Open terms
 # ----------
@@ -140,8 +67,7 @@ type OpenApp<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, -q: Bk.
 
 def opened_app(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +f2: Bk.Term, +x2: Bk.Term, -T: Bk.Term, m: SM.Moves<ds, s, Bk.Term.App{q, f, x}>, +g: {RL.Term.good(Bk.Term.App{q, f, x}, ds) == True{} : Bool}, sf: Sw.Swap<rs, f, f2>, sx: Sw.Swap<rs, x, x2>, y: RG.Typed<ds, Nil{}, Bk.Term.App{q, f, x}, T>) -> OpenApp<ds, rs, s, q, f2, x2>:
   match y:
-    case RG.Typed{_, RG.GenApp{+D, +E, pf, px, _}, _}:
-      OpenApp{f, x, D, E, m, g, pf, px, RL.good.of(f, ds, K.and.l(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), RL.good.c(Bk.Term.App{q, f, x}, ds, g)), K.and.l(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), RL.good.a(Bk.Term.App{q, f, x}, ds, g))), K.and.r(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), RL.good.c(Bk.Term.App{q, f, x}, ds, g)), K.and.r(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), RL.good.a(Bk.Term.App{q, f, x}, ds, g)), sf, sx}
+    case RG.Typed{_, RG.GenApp{+D, +E, pf, px, _}, _}: OpenApp{f, x, D, E, m, g, pf, px, RL.good.of(f, ds, K.and.l(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), RL.good.c(Bk.Term.App{q, f, x}, ds, g)), K.and.l(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), RL.good.a(Bk.Term.App{q, f, x}, ds, g))), K.and.r(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), RL.good.c(Bk.Term.App{q, f, x}, ds, g)), K.and.r(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), RL.good.a(Bk.Term.App{q, f, x}, ds, g)), sf, sx}
 
 def open_app(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +s: Bk.Term, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, +q: Bk.Quan, +f2: Bk.Term, +x2: Bk.Term, y: SM.Pushed<ds, rs, s, Bk.Term.App{q, f2, x2}>) -> OpenApp<ds, rs, s, q, f2, x2>:
   match y:
@@ -159,8 +85,7 @@ type OpenTup<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, -q: Bk.
 
 def opened_tup(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, -T: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Tup{q, a, b}>, +g: {RL.Term.good(Bk.Term.Tup{q, a, b}, ds) == True{} : Bool}, sa: Sw.Swap<rs, a, a2>, sb: Sw.Swap<rs, b, b2>, y: RG.Typed<ds, Nil{}, Bk.Term.Tup{q, a, b}, T>) -> OpenTup<ds, rs, s, q, a2, b2>:
   match y:
-    case RG.Typed{_, RG.GenTup{+D, +E, pa, pb, _}, _}:
-      OpenTup{a, b, D, Ev.Term.inst(E, a), m, g, pa, pb, K.and.l(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), RL.good.c(Bk.Term.Tup{q, a, b}, ds, g)), K.and.l(A.Quan.when(q, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), RL.good.a(Bk.Term.Tup{q, a, b}, ds, g)), RL.good.of(b, ds, K.and.r(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), RL.good.c(Bk.Term.Tup{q, a, b}, ds, g)), K.and.r(A.Quan.when(q, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), RL.good.a(Bk.Term.Tup{q, a, b}, ds, g))), sa, sb}
+    case RG.Typed{_, RG.GenTup{+D, +E, pa, pb, _}, _}: OpenTup{a, b, D, Ev.Term.inst(E, a), m, g, pa, pb, K.and.l(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), RL.good.c(Bk.Term.Tup{q, a, b}, ds, g)), K.and.l(A.Quan.when(q, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), RL.good.a(Bk.Term.Tup{q, a, b}, ds, g)), RL.good.of(b, ds, K.and.r(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), RL.good.c(Bk.Term.Tup{q, a, b}, ds, g)), K.and.r(A.Quan.when(q, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), RL.good.a(Bk.Term.Tup{q, a, b}, ds, g))), sa, sb}
 
 def open_tup(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +s: Bk.Term, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, s, T>, +q: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term, y: SM.Pushed<ds, rs, s, Bk.Term.Tup{q, a2, b2}>) -> OpenTup<ds, rs, s, q, a2, b2>:
   match y:
@@ -240,20 +165,16 @@ type Stepped<-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, -u: Bk.
 
 def after(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +s1: Bk.Term, -u: Bk.Term, m: SM.Moves<ds, s, s1>, x: Stepped<ds, rs, s1, u>) -> Stepped<ds, rs, s, u>:
   match x:
-    case Stepped{+s2, m1, g, w}:
-      Stepped{s2, SM.then(ds, s, s1, s2, m, m1), g, w}
+    case Stepped{+s2, m1, g, w}: Stepped{s2, SM.then(ds, s, s1, s2, m, m1), g, w}
 
 def fire(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, -rs: List<&2, Sw.Rule>, +s: Bk.Term, +s1: Bk.Term, -u: Bk.Term, +g: {RL.Term.good(s, ds) == True{} : Bool}, +st: St.Step<ds, s, s1>, w: Sw.Swap<rs, s1, u>) -> Stepped<ds, rs, s, u>:
   Stepped{s1, SM.one(ds, live, s, s1, st), RL.step.keeps(ds, live, s, s1, st, s, {==}, g), w}
 
 def when_true(q: Bk.Quan, -b: Bool, h: {Ev.Quan.live(q) == True{} : Bool}, w: {A.Quan.when(q, b) == True{} : Bool}) -> {b == True{} : Bool}:
   match q:
-    case Bk.Quan.Q0{}:
-      K.ff({b == True{} : Bool}, h)
-    case Bk.Quan.Q1{}:
-      w
-    case Bk.Quan.Q2{}:
-      w
+    case Bk.Quan.Q0{}: K.ff({b == True{} : Bool}, h)
+    case Bk.Quan.Q1{}: w
+    case Bk.Quan.Q2{}: w
 
 def good_live(+ds: List<&2, Bk.Def>, q: Bk.Quan, +x: Bk.Term, h: {Ev.Quan.live(q) == True{} : Bool}, c: {Th.Term.is_closed(x, 0n) == True{} : Bool}, a: {A.Quan.when(q, A.Term.alive(x, ds, Nil{})) == True{} : Bool}) -> {RL.Term.good(x, ds) == True{} : Bool}:
   RL.good.of(x, ds, c, when_true(q, A.Term.alive(x, ds, Nil{}), h, a))
@@ -263,83 +184,67 @@ def good_live(+ds: List<&2, Bk.Def>, q: Bk.Quan, +x: Bk.Term, h: {Ev.Quan.live(q
 
 def in_fun.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +x2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.App{q, f, x}>, +cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, +ax: {A.Quan.when(q, A.Term.alive(x, ds, Nil{})) == True{} : Bool}, sx: Sw.Swap<rs, x, x2>, xx: Stepped<ds, rs, f, z2>) -> Stepped<ds, rs, s, Bk.Term.App{q, z2, x2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.App{q, y, x}, SM.then(ds, s, Bk.Term.App{q, f, x}, Bk.Term.App{q, y, x}, m, SM.moves_fun(ds, q, x, f, y, my, cx)), RL.good.app(q, y, x, ds, gy, cx, ax), Sw.Swap.app{q, y, z2, x, x2, sy, sx, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.App{q, y, x}, SM.then(ds, s, Bk.Term.App{q, f, x}, Bk.Term.App{q, y, x}, m, SM.moves_fun(ds, q, x, f, y, my, cx)), RL.good.app(q, y, x, ds, gy, cx, ax), Sw.Swap.app{q, y, z2, x, x2, sy, sx, {==}, {==}}}
 
 def in_fun(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +f2: Bk.Term, +x2: Bk.Term, +z2: Bk.Term, w: OpenApp<ds, rs, s, q, f2, x2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, f2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.App{q, z2, x2}>:
   match w:
-    case OpenApp{+f, +x, +D, +E, m, _, +pf, +px, +gf, +cx, +ax, sf, sx}:
-      in_fun.with(ds, rs, s, q, f, x, x2, z2, m, cx, ax, sx, rec(f, Bk.Term.All{q, D, E}, sf, pf, gf))
+    case OpenApp{+f, +x, +D, +E, m, _, +pf, +px, +gf, +cx, +ax, sf, sx}: in_fun.with(ds, rs, s, q, f, x, x2, z2, m, cx, ax, sx, rec(f, Bk.Term.All{q, D, E}, sf, pf, gf))
 
 def in_arg.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +f2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.App{q, f, x}>, +gf: {RL.Term.good(f, ds) == True{} : Bool}, sf: Sw.Swap<rs, f, f2>, xx: Stepped<ds, rs, x, z2>) -> Stepped<ds, rs, s, Bk.Term.App{q, f2, z2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.App{q, f, y}, SM.then(ds, s, Bk.Term.App{q, f, x}, Bk.Term.App{q, f, y}, m, SM.moves_arg(ds, q, f, x, y, my, RL.good.c(f, ds, gf))), RL.good.app(q, f, y, ds, gf, RL.good.c(y, ds, gy), SV.when_in(q, A.Term.alive(y, ds, Nil{}), RL.good.a(y, ds, gy))), Sw.Swap.app{q, f, f2, y, z2, sf, sy, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.App{q, f, y}, SM.then(ds, s, Bk.Term.App{q, f, x}, Bk.Term.App{q, f, y}, m, SM.moves_arg(ds, q, f, x, y, my, RL.good.c(f, ds, gf))), RL.good.app(q, f, y, ds, gf, RL.good.c(y, ds, gy), SV.when_in(q, A.Term.alive(y, ds, Nil{}), RL.good.a(y, ds, gy))), Sw.Swap.app{q, f, f2, y, z2, sf, sy, {==}, {==}}}
 
 def in_arg(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +f2: Bk.Term, +x2: Bk.Term, +z2: Bk.Term, hq: {Ev.Quan.live(q) == True{} : Bool}, w: OpenApp<ds, rs, s, q, f2, x2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, x2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.App{q, f2, z2}>:
   match w:
-    case OpenApp{+f, +x, +D, +E, m, _, +pf, +px, +gf, +cx, +ax, sf, sx}:
-      in_arg.with(ds, rs, s, q, f, x, f2, z2, m, gf, sf, rec(x, D, sx, px, good_live(ds, q, x, hq, cx, ax)))
+    case OpenApp{+f, +x, +D, +E, m, _, +pf, +px, +gf, +cx, +ax, sf, sx}: in_arg.with(ds, rs, s, q, f, x, f2, z2, m, gf, sf, rec(x, D, sx, px, good_live(ds, q, x, hq, cx, ax)))
 
 def in_fst.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +b2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Tup{q, a, b}>, +gb: {RL.Term.good(b, ds) == True{} : Bool}, sb: Sw.Swap<rs, b, b2>, xx: Stepped<ds, rs, a, z2>) -> Stepped<ds, rs, s, Bk.Term.Tup{q, z2, b2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.Tup{q, y, b}, SM.then(ds, s, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, y, b}, m, SM.moves_fst(ds, q, b, a, y, my, RL.good.c(b, ds, gb))), RL.good.of(Bk.Term.Tup{q, y, b}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(b, 0n), RL.good.c(y, ds, gy), RL.good.c(b, ds, gb)), K.and.i(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(b, ds, Nil{}), SV.when_in(q, A.Term.alive(y, ds, Nil{}), RL.good.a(y, ds, gy)), RL.good.a(b, ds, gb))), Sw.Swap.tup{q, y, z2, b, b2, sy, sb, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.Tup{q, y, b}, SM.then(ds, s, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, y, b}, m, SM.moves_fst(ds, q, b, a, y, my, RL.good.c(b, ds, gb))), RL.good.of(Bk.Term.Tup{q, y, b}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(b, 0n), RL.good.c(y, ds, gy), RL.good.c(b, ds, gb)), K.and.i(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(b, ds, Nil{}), SV.when_in(q, A.Term.alive(y, ds, Nil{}), RL.good.a(y, ds, gy)), RL.good.a(b, ds, gb))), Sw.Swap.tup{q, y, z2, b, b2, sy, sb, {==}, {==}}}
 
 def in_fst(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term, +z2: Bk.Term, hq: {Ev.Quan.live(q) == True{} : Bool}, w: OpenTup<ds, rs, s, q, a2, b2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, a2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.Tup{q, z2, b2}>:
   match w:
-    case OpenTup{+a, +b, +D, +E, m, _, +pa, +pb, +ca, +aa, +gb, sa, sb}:
-      in_fst.with(ds, rs, s, q, a, b, b2, z2, m, gb, sb, rec(a, D, sa, pa, good_live(ds, q, a, hq, ca, aa)))
+    case OpenTup{+a, +b, +D, +E, m, _, +pa, +pb, +ca, +aa, +gb, sa, sb}: in_fst.with(ds, rs, s, q, a, b, b2, z2, m, gb, sb, rec(a, D, sa, pa, good_live(ds, q, a, hq, ca, aa)))
 
 def in_snd.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +a2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Tup{q, a, b}>, +ca: {Th.Term.is_closed(a, 0n) == True{} : Bool}, +aa: {A.Quan.when(q, A.Term.alive(a, ds, Nil{})) == True{} : Bool}, sa: Sw.Swap<rs, a, a2>, xx: Stepped<ds, rs, b, z2>) -> Stepped<ds, rs, s, Bk.Term.Tup{q, a2, z2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.Tup{q, a, y}, SM.then(ds, s, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a, y}, m, SM.moves_snd(ds, q, a, b, y, my, ca)), RL.good.of(Bk.Term.Tup{q, a, y}, ds, K.and.i(Th.Term.is_closed(a, 0n), Th.Term.is_closed(y, 0n), ca, RL.good.c(y, ds, gy)), K.and.i(A.Quan.when(q, A.Term.alive(a, ds, Nil{})), A.Term.alive(y, ds, Nil{}), aa, RL.good.a(y, ds, gy))), Sw.Swap.tup{q, a, a2, y, z2, sa, sy, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.Tup{q, a, y}, SM.then(ds, s, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a, y}, m, SM.moves_snd(ds, q, a, b, y, my, ca)), RL.good.of(Bk.Term.Tup{q, a, y}, ds, K.and.i(Th.Term.is_closed(a, 0n), Th.Term.is_closed(y, 0n), ca, RL.good.c(y, ds, gy)), K.and.i(A.Quan.when(q, A.Term.alive(a, ds, Nil{})), A.Term.alive(y, ds, Nil{}), aa, RL.good.a(y, ds, gy))), Sw.Swap.tup{q, a, a2, y, z2, sa, sy, {==}, {==}}}
 
 def in_snd(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +a2: Bk.Term, +b2: Bk.Term, +z2: Bk.Term, w: OpenTup<ds, rs, s, q, a2, b2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, b2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.Tup{q, a2, z2}>:
   match w:
-    case OpenTup{+a, +b, +D, +E, m, _, +pa, +pb, +ca, +aa, +gb, sa, sb}:
-      in_snd.with(ds, rs, s, q, a, b, a2, z2, m, ca, aa, sa, rec(b, E, sb, pb, gb))
+    case OpenTup{+a, +b, +D, +E, m, _, +pa, +pb, +ca, +aa, +gb, sa, sb}: in_snd.with(ds, rs, s, q, a, b, a2, z2, m, ca, aa, sa, rec(b, E, sb, pb, gb))
 
 def in_minl.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +a: Bk.Term, +b: Bk.Term, +b2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Min{a, b}>, +gb: {RL.Term.good(b, ds) == True{} : Bool}, sb: Sw.Swap<rs, b, b2>, xx: Stepped<ds, rs, a, z2>) -> Stepped<ds, rs, s, Bk.Term.Min{z2, b2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.Min{y, b}, SM.then(ds, s, Bk.Term.Min{a, b}, Bk.Term.Min{y, b}, m, SM.moves_minl(ds, b, a, y, my, RL.good.c(b, ds, gb))), RL.good.of(Bk.Term.Min{y, b}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(b, 0n), RL.good.c(y, ds, gy), RL.good.c(b, ds, gb)), K.and.i(A.Term.alive(y, ds, Nil{}), A.Term.alive(b, ds, Nil{}), RL.good.a(y, ds, gy), RL.good.a(b, ds, gb))), Sw.Swap.min{y, z2, b, b2, sy, sb, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.Min{y, b}, SM.then(ds, s, Bk.Term.Min{a, b}, Bk.Term.Min{y, b}, m, SM.moves_minl(ds, b, a, y, my, RL.good.c(b, ds, gb))), RL.good.of(Bk.Term.Min{y, b}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(b, 0n), RL.good.c(y, ds, gy), RL.good.c(b, ds, gb)), K.and.i(A.Term.alive(y, ds, Nil{}), A.Term.alive(b, ds, Nil{}), RL.good.a(y, ds, gy), RL.good.a(b, ds, gb))), Sw.Swap.min{y, z2, b, b2, sy, sb, {==}, {==}}}
 
 def in_minl(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, +z2: Bk.Term, w: OpenMin<ds, rs, s, a2, b2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, a2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.Min{z2, b2}>:
   match w:
-    case OpenMin{+a, +b, m, _, +pa, +pb, +ga, +gb, sa, sb}:
-      in_minl.with(ds, rs, s, a, b, b2, z2, m, gb, sb, rec(a, Bk.Term.Enu{Th.Names.quans()}, sa, pa, ga))
+    case OpenMin{+a, +b, m, _, +pa, +pb, +ga, +gb, sa, sb}: in_minl.with(ds, rs, s, a, b, b2, z2, m, gb, sb, rec(a, Bk.Term.Enu{Th.Names.quans()}, sa, pa, ga))
 
 def in_minr.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +a: Bk.Term, +b: Bk.Term, +a2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Min{a, b}>, +ga: {RL.Term.good(a, ds) == True{} : Bool}, sa: Sw.Swap<rs, a, a2>, xx: Stepped<ds, rs, b, z2>) -> Stepped<ds, rs, s, Bk.Term.Min{a2, z2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.Min{a, y}, SM.then(ds, s, Bk.Term.Min{a, b}, Bk.Term.Min{a, y}, m, SM.moves_minr(ds, a, b, y, my, RL.good.c(a, ds, ga))), RL.good.of(Bk.Term.Min{a, y}, ds, K.and.i(Th.Term.is_closed(a, 0n), Th.Term.is_closed(y, 0n), RL.good.c(a, ds, ga), RL.good.c(y, ds, gy)), K.and.i(A.Term.alive(a, ds, Nil{}), A.Term.alive(y, ds, Nil{}), RL.good.a(a, ds, ga), RL.good.a(y, ds, gy))), Sw.Swap.min{a, a2, y, z2, sa, sy, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.Min{a, y}, SM.then(ds, s, Bk.Term.Min{a, b}, Bk.Term.Min{a, y}, m, SM.moves_minr(ds, a, b, y, my, RL.good.c(a, ds, ga))), RL.good.of(Bk.Term.Min{a, y}, ds, K.and.i(Th.Term.is_closed(a, 0n), Th.Term.is_closed(y, 0n), RL.good.c(a, ds, ga), RL.good.c(y, ds, gy)), K.and.i(A.Term.alive(a, ds, Nil{}), A.Term.alive(y, ds, Nil{}), RL.good.a(a, ds, ga), RL.good.a(y, ds, gy))), Sw.Swap.min{a, a2, y, z2, sa, sy, {==}, {==}}}
 
 def in_minr(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, +z2: Bk.Term, w: OpenMin<ds, rs, s, a2, b2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, b2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.Min{a2, z2}>:
   match w:
-    case OpenMin{+a, +b, m, _, +pa, +pb, +ga, +gb, sa, sb}:
-      in_minr.with(ds, rs, s, a, b, a2, z2, m, ga, sa, rec(b, Bk.Term.Enu{Th.Names.quans()}, sb, pb, gb))
+    case OpenMin{+a, +b, m, _, +pa, +pb, +ga, +gb, sa, sb}: in_minr.with(ds, rs, s, a, b, a2, z2, m, ga, sa, rec(b, Bk.Term.Enu{Th.Names.quans()}, sb, pb, gb))
 
 def in_let.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +v: Bk.Term, +f: Bk.Term, +f2: Bk.Term, +z2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Let{q, v, f}>, +cf: {Th.Term.is_closed(f, 1n) == True{} : Bool}, +uf: {Lv.Quan.allows(q, Lv.Term.uses(f, 0n)) == True{} : Bool}, +af: {A.Term.alive(f, ds, Con{True{}, Nil{}}) == True{} : Bool}, sf: Sw.Swap<rs, f, f2>, xx: Stepped<ds, rs, v, z2>) -> Stepped<ds, rs, s, Bk.Term.Let{q, z2, f2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.Let{q, y, f}, SM.then(ds, s, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, y, f}, m, SM.moves_lett(ds, q, f, v, y, my, cf)), RL.good.of(Bk.Term.Let{q, y, f}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(f, 1n), RL.good.c(y, ds, gy), cf), K.and.i(Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Bool.and(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}})), uf, K.and.i(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}}), SV.when_in(q, A.Term.alive(y, ds, Nil{}), RL.good.a(y, ds, gy)), af))), Sw.Swap.lett{q, y, z2, f, f2, sy, sf, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.Let{q, y, f}, SM.then(ds, s, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, y, f}, m, SM.moves_lett(ds, q, f, v, y, my, cf)), RL.good.of(Bk.Term.Let{q, y, f}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(f, 1n), RL.good.c(y, ds, gy), cf), K.and.i(Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Bool.and(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}})), uf, K.and.i(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}}), SV.when_in(q, A.Term.alive(y, ds, Nil{}), RL.good.a(y, ds, gy)), af))), Sw.Swap.lett{q, y, z2, f, f2, sy, sf, {==}, {==}}}
 
 def in_let(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: Bk.Quan, +v2: Bk.Term, +f2: Bk.Term, +z2: Bk.Term, hq: {Ev.Quan.live(q) == True{} : Bool}, w: OpenLet<ds, rs, s, q, v2, f2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, v2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.Let{q, z2, f2}>:
   match w:
-    case OpenLet{+v, +f, +D, m, _, +pv, _, +cv, +av, +cf, +uf, +af, sv, sf}:
-      in_let.with(ds, rs, s, q, v, f, f2, z2, m, cf, uf, af, sf, rec(v, D, sv, pv, good_live(ds, q, v, hq, cv, av)))
+    case OpenLet{+v, +f, +D, m, _, +pv, _, +cv, +av, +cf, +uf, +af, sv, sf}: in_let.with(ds, rs, s, q, v, f, f2, z2, m, cf, uf, af, sf, rec(v, D, sv, pv, good_live(ds, q, v, hq, cv, av)))
 
 def in_rwt.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +e: Bk.Term, +P: Bk.Term, +f: Bk.Term, +f2: Bk.Term, +z2: Bk.Term, +P2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Rwt{e, P, f}>, +cP: {Th.Term.is_closed(P, 2n) == True{} : Bool}, +gf: {RL.Term.good(f, ds) == True{} : Bool}, sf: Sw.Swap<rs, f, f2>, xx: Stepped<ds, rs, e, z2>) -> Stepped<ds, rs, s, Bk.Term.Rwt{z2, P2, f2}>:
   match xx:
-    case Stepped{+y, my, +gy, sy}:
-      Stepped{Bk.Term.Rwt{y, P, f}, SM.then(ds, s, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{y, P, f}, m, SM.moves_rwt(ds, P, f, e, y, my, cP, RL.good.c(f, ds, gf))), RL.good.of(Bk.Term.Rwt{y, P, f}, ds, K.and.i(Bool.and(Th.Term.is_closed(y, 0n), Th.Term.is_closed(P, 2n)), Th.Term.is_closed(f, 0n), K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(P, 2n), RL.good.c(y, ds, gy), cP), RL.good.c(f, ds, gf)), K.and.i(A.Term.alive(y, ds, Nil{}), A.Term.alive(f, ds, Nil{}), RL.good.a(y, ds, gy), RL.good.a(f, ds, gf))), Sw.Swap.rwt{y, z2, P, P2, f, f2, sy, sf, {==}, {==}}}
+    case Stepped{+y, my, +gy, sy}: Stepped{Bk.Term.Rwt{y, P, f}, SM.then(ds, s, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{y, P, f}, m, SM.moves_rwt(ds, P, f, e, y, my, cP, RL.good.c(f, ds, gf))), RL.good.of(Bk.Term.Rwt{y, P, f}, ds, K.and.i(Bool.and(Th.Term.is_closed(y, 0n), Th.Term.is_closed(P, 2n)), Th.Term.is_closed(f, 0n), K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(P, 2n), RL.good.c(y, ds, gy), cP), RL.good.c(f, ds, gf)), K.and.i(A.Term.alive(y, ds, Nil{}), A.Term.alive(f, ds, Nil{}), RL.good.a(y, ds, gy), RL.good.a(f, ds, gf))), Sw.Swap.rwt{y, z2, P, P2, f, f2, sy, sf, {==}, {==}}}
 
 def in_rwt(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +e2: Bk.Term, +f2: Bk.Term, +z2: Bk.Term, +P2: Bk.Term, w: OpenRwt<ds, rs, s, e2, f2>, rec: @+t: Bk.Term -> @+T: Bk.Term -> @w: Sw.Swap<rs, t, e2> -> @+p: TD.TypedD<ds, Nil{}, t, T> -> @+g: {RL.Term.good(t, ds) == True{} : Bool} -> Stepped<ds, rs, t, z2>) -> Stepped<ds, rs, s, Bk.Term.Rwt{z2, P2, f2}>:
   match w:
-    case OpenRwt{+e, +P, +f, +a0, +b0, +D, m, _, +pe, +ge, +cP, +gf, se, sf}:
-      in_rwt.with(ds, rs, s, e, P, f, f2, z2, P2, m, cP, gf, sf, rec(e, Bk.Term.Eql{a0, b0, D}, se, pe, ge))
+    case OpenRwt{+e, +P, +f, +a0, +b0, +D, m, _, +pe, +ge, +cP, +gf, se, sf}: in_rwt.with(ds, rs, s, e, P, f, f2, z2, P2, m, cP, gf, sf, rec(e, Bk.Term.Eql{a0, b0, D}, se, pe, ge))
 
 # Redexes
 # -------
@@ -356,9 +261,7 @@ def ready.with(+ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +q: B
 
 def ready(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +es: List<&2, Bk.Def>, +defs: Sw.Defs.Swapped(rs, es, ds), +rc: {SS.Rules.closed(rs) == True{} : Bool}, -s: Bk.Term, +q: Bk.Quan, +f2: Bk.Term, +x2: Bk.Term, +c2: {Th.Term.is_closed(x2, 0n) == True{} : Bool}, +v2: {A.Quan.when(q, Ev.Eval.vals(es, x2, False{})) == True{} : Bool}, w: OpenApp<ds, rs, s, q, f2, x2>) -> Fired<ds, rs, s, q, f2, x2>:
   match w:
-    case OpenApp{+f, +x, +D, +E, m, _, +pf, +px, +gf, +cx, +ax, +sf, +sx}:
-      ready.with(ds, rs, s, q, f, f2, x, x2, m, cx, SM.push(ds, book, live, short, rs, hold, f, f2, sf, f, {==}, Bk.Term.All{q, D, E}, pf, gf),
-        SV.part(q, ds, rs, es, x, x2, D, px, cx, ax, sx, v2, (p1 => g1 => v1 => SV.settle(ds, book, live, short, rs, hold, es, defs, rc, x, x2, sx, x, {==}, x2, {==}, False{}, D, p1, g1, c2, v1))))
+    case OpenApp{+f, +x, +D, +E, m, _, +pf, +px, +gf, +cx, +ax, +sf, +sx}: ready.with(ds, rs, s, q, f, f2, x, x2, m, cx, SM.push(ds, book, live, short, rs, hold, f, f2, sf, f, {==}, Bk.Term.All{q, D, E}, pf, gf), SV.part(q, ds, rs, es, x, x2, D, px, cx, ax, sx, v2, (p1 => g1 => v1 => SV.settle(ds, book, live, short, rs, hold, es, defs, rc, x, x2, sx, x, {==}, x2, {==}, False{}, D, p1, g1, c2, v1))))
 
 def beta(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +rc: {SS.Rules.closed(rs) == True{} : Bool}, -s: Bk.Term, +q: Bk.Quan, +p: Bk.Quan, +f2: Bk.Term, +x2: Bk.Term, +hb: {Ev.Quan.binds(p, q, x2) == True{} : Bool}, +c2: {Th.Term.is_closed(x2, 0n) == True{} : Bool}, w: Fired<ds, rs, s, q, Bk.Term.Lam{p, f2}, x2>) -> Stepped<ds, rs, s, Ev.Term.inst(f2, x2)>:
   match w:
@@ -411,40 +314,29 @@ def miss(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +
 
 def unlet.with(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +rc: {SS.Rules.closed(rs) == True{} : Bool}, -s: Bk.Term, +q: Bk.Quan, +v: Bk.Term, +v2: Bk.Term, +f: Bk.Term, +f2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Let{q, v, f}>, +c2: {Th.Term.is_closed(v2, 0n) == True{} : Bool}, +hf: {Ev.Quan.fits(q, v2) == True{} : Bool}, +cf: {Th.Term.is_closed(f, 1n) == True{} : Bool}, +uf: {Lv.Quan.allows(q, Lv.Term.uses(f, 0n)) == True{} : Bool}, +af: {A.Term.alive(f, ds, Con{True{}, Nil{}}) == True{} : Bool}, sf: Sw.Swap<rs, f, f2>, k: SV.Kept<ds, rs, q, v, v2>) -> Stepped<ds, rs, s, Ev.Term.inst(f2, v2)>:
   match k:
-    case SV.Kept{+y, my, +c, +a, sy, vy, +r}:
-      after(ds, rs, s, Bk.Term.Let{q, y, f}, Ev.Term.inst(f2, v2), SM.then(ds, s, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, y, f}, m, SM.moves_lett(ds, q, f, v, y, my, cf)),
-        fire(ds, live, rs, Bk.Term.Let{q, y, f}, Ev.Term.inst(f, y), Ev.Term.inst(f2, v2), RL.good.of(Bk.Term.Let{q, y, f}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(f, 1n), c, cf), K.and.i(Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Bool.and(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}})), uf, K.and.i(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}}), a, af))), St.Step.unlet{q, y, f, vy, SW.fits_same(rs, q, y, v2, r, hf), {==}, {==}}, SS.swap.subst(rs, f, f2, sf, Con{y, Nil{}}, Con{v2, Nil{}}, 0n, (sy, (c, (c2, Unit{}))), rc)))
+    case SV.Kept{+y, my, +c, +a, sy, vy, +r}: after(ds, rs, s, Bk.Term.Let{q, y, f}, Ev.Term.inst(f2, v2), SM.then(ds, s, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, y, f}, m, SM.moves_lett(ds, q, f, v, y, my, cf)), fire(ds, live, rs, Bk.Term.Let{q, y, f}, Ev.Term.inst(f, y), Ev.Term.inst(f2, v2), RL.good.of(Bk.Term.Let{q, y, f}, ds, K.and.i(Th.Term.is_closed(y, 0n), Th.Term.is_closed(f, 1n), c, cf), K.and.i(Lv.Quan.allows(q, Lv.Term.uses(f, 0n)), Bool.and(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}})), uf, K.and.i(A.Quan.when(q, A.Term.alive(y, ds, Nil{})), A.Term.alive(f, ds, Con{True{}, Nil{}}), a, af))), St.Step.unlet{q, y, f, vy, SW.fits_same(rs, q, y, v2, r, hf), {==}, {==}}, SS.swap.subst(rs, f, f2, sf, Con{y, Nil{}}, Con{v2, Nil{}}, 0n, (sy, (c, (c2, Unit{}))), rc)))
 
 def unlet(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +es: List<&2, Bk.Def>, +defs: Sw.Defs.Swapped(rs, es, ds), +rc: {SS.Rules.closed(rs) == True{} : Bool}, -s: Bk.Term, +q: Bk.Quan, +v2: Bk.Term, +f2: Bk.Term, +c2: {Th.Term.is_closed(v2, 0n) == True{} : Bool}, +vv: {A.Quan.when(q, Ev.Eval.vals(es, v2, False{})) == True{} : Bool}, +hf: {Ev.Quan.fits(q, v2) == True{} : Bool}, w: OpenLet<ds, rs, s, q, v2, f2>) -> Stepped<ds, rs, s, Ev.Term.inst(f2, v2)>:
   match w:
-    case OpenLet{+v, +f, +D, m, _, +pv, _, +cv, +av, +cf, +uf, +af, +sv, sf}:
-      unlet.with(ds, live, rs, rc, s, q, v, v2, f, f2, m, c2, hf, cf, uf, af, sf,
-        SV.part(q, ds, rs, es, v, v2, D, pv, cv, av, sv, vv, (p1 => g1 => v1 => SV.settle(ds, book, live, short, rs, hold, es, defs, rc, v, v2, sv, v, {==}, v2, {==}, False{}, D, p1, g1, c2, v1))))
+    case OpenLet{+v, +f, +D, m, _, +pv, _, +cv, +av, +cf, +uf, +af, +sv, sf}: unlet.with(ds, live, rs, rc, s, q, v, v2, f, f2, m, c2, hf, cf, uf, af, sf, SV.part(q, ds, rs, es, v, v2, D, pv, cv, av, sv, vv, (p1 => g1 => v1 => SV.settle(ds, book, live, short, rs, hold, es, defs, rc, v, v2, sv, v, {==}, v2, {==}, False{}, D, p1, g1, c2, v1))))
 
 # a cast by {==} is its body
 def cast.with(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +e: Bk.Term, +P: Bk.Term, +f: Bk.Term, -f2: Bk.Term, m: SM.Moves<ds, s, Bk.Term.Rwt{e, P, f}>, +cP: {Th.Term.is_closed(P, 2n) == True{} : Bool}, +gf: {RL.Term.good(f, ds) == True{} : Bool}, sf: Sw.Swap<rs, f, f2>, y: SM.Pushed<ds, rs, e, Bk.Term.Rfl{}>) -> Stepped<ds, rs, s, f2>:
   match y:
-    case SM.Pushed{+z, my, _, ez}:
-      after(ds, rs, s, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, f2, SM.then(ds, s, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, m, SM.moves_rwt(ds, P, f, e, Bk.Term.Rfl{}, (%ez : SM.Moves<ds, e, _>; my), cP, RL.good.c(f, ds, gf))),
-        fire(ds, live, rs, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, f, f2, RL.good.of(Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, ds, K.and.i(Bool.and(Th.Term.is_closed(Bk.Term.Rfl{}, 0n), Th.Term.is_closed(P, 2n)), Th.Term.is_closed(f, 0n), K.and.i(Th.Term.is_closed(Bk.Term.Rfl{}, 0n), Th.Term.is_closed(P, 2n), {==}, cP), RL.good.c(f, ds, gf)), K.and.i(A.Term.alive(Bk.Term.Rfl{}, ds, Nil{}), A.Term.alive(f, ds, Nil{}), {==}, RL.good.a(f, ds, gf))), St.Step.cast{P, f, {==}, {==}}, sf))
+    case SM.Pushed{+z, my, _, ez}: after(ds, rs, s, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, f2, SM.then(ds, s, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, m, SM.moves_rwt(ds, P, f, e, Bk.Term.Rfl{}, (%ez : SM.Moves<ds, e, _>; my), cP, RL.good.c(f, ds, gf))), fire(ds, live, rs, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, f, f2, RL.good.of(Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, ds, K.and.i(Bool.and(Th.Term.is_closed(Bk.Term.Rfl{}, 0n), Th.Term.is_closed(P, 2n)), Th.Term.is_closed(f, 0n), K.and.i(Th.Term.is_closed(Bk.Term.Rfl{}, 0n), Th.Term.is_closed(P, 2n), {==}, cP), RL.good.c(f, ds, gf)), K.and.i(A.Term.alive(Bk.Term.Rfl{}, ds, Nil{}), A.Term.alive(f, ds, Nil{}), {==}, RL.good.a(f, ds, gf))), St.Step.cast{P, f, {==}, {==}}, sf))
 
 def cast(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), -s: Bk.Term, -f2: Bk.Term, w: OpenRwt<ds, rs, s, Bk.Term.Rfl{}, f2>) -> Stepped<ds, rs, s, f2>:
   match w:
-    case OpenRwt{+e, +P, +f, +a0, +b0, +D, m, _, +pe, +ge, +cP, +gf, se, sf}:
-      cast.with(ds, live, rs, s, e, P, f, f2, m, cP, gf, sf, SM.push(ds, book, live, short, rs, hold, e, Bk.Term.Rfl{}, se, e, {==}, Bk.Term.Eql{a0, b0, D}, pe, ge))
+    case OpenRwt{+e, +P, +f, +a0, +b0, +D, m, _, +pe, +ge, +cP, +gf, se, sf}: cast.with(ds, live, rs, s, e, P, f, f2, m, cP, gf, sf, SM.push(ds, book, live, short, rs, hold, e, Bk.Term.Rfl{}, se, e, {==}, Bk.Term.Eql{a0, b0, D}, pe, ge))
 
 # the smaller one of two quantities
 def meet.with(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, -rs: List<&2, Sw.Rule>, -s: Bk.Term, +a: Bk.Term, +b: Bk.Term, +i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +p: Bk.Quan, +q: Bk.Quan, +hi: {Ev.Quan.read(i) == Some{p} : Maybe<Bk.Quan>}, +hj: {Ev.Quan.read(j) == Some{q} : Maybe<Bk.Quan>}, m: SM.Moves<ds, s, Bk.Term.Min{a, b}>, +gb: {RL.Term.good(b, ds) == True{} : Bool}, y: SM.Pushed<ds, rs, a, Bk.Term.Lab{i}>, z: SM.Pushed<ds, rs, b, Bk.Term.Lab{j}>) -> Stepped<ds, rs, s, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}>:
   match y z:
-    case SM.Pushed{+a1, ma, _, ea} SM.Pushed{+b1, mb, _, eb}:
-      after(ds, rs, s, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))},
-        SM.then(ds, s, Bk.Term.Min{a, b}, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, m, SM.then(ds, Bk.Term.Min{a, b}, Bk.Term.Min{Bk.Term.Lab{i}, b}, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, SM.moves_minl(ds, b, a, Bk.Term.Lab{i}, (%ea : SM.Moves<ds, a, _>; ma), RL.good.c(b, ds, gb)), SM.moves_minr(ds, Bk.Term.Lab{i}, b, Bk.Term.Lab{j}, (%eb : SM.Moves<ds, b, _>; mb), {==}))),
-        fire(ds, live, rs, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, {==}, St.Step.meet{i, j, p, q, hi, hj, {==}, {==}}, Sw.Swap.lab{Ev.Quan.name(Ev.Quan.min(p, q)), {==}, {==}}))
+    case SM.Pushed{+a1, ma, _, ea} SM.Pushed{+b1, mb, _, eb}: after(ds, rs, s, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, SM.then(ds, s, Bk.Term.Min{a, b}, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, m, SM.then(ds, Bk.Term.Min{a, b}, Bk.Term.Min{Bk.Term.Lab{i}, b}, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, SM.moves_minl(ds, b, a, Bk.Term.Lab{i}, (%ea : SM.Moves<ds, a, _>; ma), RL.good.c(b, ds, gb)), SM.moves_minr(ds, Bk.Term.Lab{i}, b, Bk.Term.Lab{j}, (%eb : SM.Moves<ds, b, _>; mb), {==}))), fire(ds, live, rs, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, {==}, St.Step.meet{i, j, p, q, hi, hj, {==}, {==}}, Sw.Swap.lab{Ev.Quan.name(Ev.Quan.min(p, q)), {==}, {==}}))
 
 def meet(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), -s: Bk.Term, +i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +p: Bk.Quan, +q: Bk.Quan, +hi: {Ev.Quan.read(i) == Some{p} : Maybe<Bk.Quan>}, +hj: {Ev.Quan.read(j) == Some{q} : Maybe<Bk.Quan>}, w: OpenMin<ds, rs, s, Bk.Term.Lab{i}, Bk.Term.Lab{j}>) -> Stepped<ds, rs, s, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}>:
   match w:
-    case OpenMin{+a, +b, m, _, +pa, +pb, +ga, +gb, sa, sb}:
-      meet.with(ds, live, rs, s, a, b, i, j, p, q, hi, hj, m, gb, SM.push(ds, book, live, short, rs, hold, a, Bk.Term.Lab{i}, sa, a, {==}, Bk.Term.Enu{Th.Names.quans()}, pa, ga), SM.push(ds, book, live, short, rs, hold, b, Bk.Term.Lab{j}, sb, b, {==}, Bk.Term.Enu{Th.Names.quans()}, pb, gb))
+    case OpenMin{+a, +b, m, _, +pa, +pb, +ga, +gb, sa, sb}: meet.with(ds, live, rs, s, a, b, i, j, p, q, hi, hj, m, gb, SM.push(ds, book, live, short, rs, hold, a, Bk.Term.Lab{i}, sa, a, {==}, Bk.Term.Enu{Th.Names.quans()}, pa, ga), SM.push(ds, book, live, short, rs, hold, b, Bk.Term.Lab{j}, sb, b, {==}, Bk.Term.Enu{Th.Names.quans()}, pb, gb))
 
 def ann(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +hold: Sw.Rules.Hold(ds, rs), +s: Bk.Term, -x2: Bk.Term, -T2: Bk.Term, y: SM.Pushed<ds, rs, s, Bk.Term.Ann{x2, T2}>) -> Stepped<ds, rs, s, x2>:
   match y:
@@ -482,10 +374,7 @@ def walk_eq(-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Te
       %Equal.sym(Bool, Ev.Quan.live(q), True{}, hq) : {Ev.Eval.walk.if(_, Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(h, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}))) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
       %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, hj) : {Ev.Eval.walk.pick(_, Ev.Eval.walk(h, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
       walk_eq(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u, w, m, e1, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, {==}, se, {==})
-    case St.Walk.app{+q, +f, +v, +hn, w, +et}:
-      %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, Bk.Term.Var{v}}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      %Equal.sym(Bool, Ev.Term.takes(Ev.Term.head(f)), True{}, hn) : {Ev.Eval.walk.app(_, Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}), Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n))) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
-      walk_eq(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}, u, w, f, e1, Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, x1}, {==}, se, (%se : {Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, x1} == Con{Ev.Arg{q, Ev.Env.sub(_, v)}, xs} : List<&2, Ev.Arg>}; %sx : {Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, x1} == Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, _} : List<&2, Ev.Arg>}; {==}))
+    case St.Walk.app{+q, +f, +v, +hn, w, +et}: (%Equal.sym(Bk.Term, t, Bk.Term.App{q, f, Bk.Term.Var{v}}, et) : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; %Equal.sym(Bool, Ev.Term.takes(Ev.Term.head(f)), True{}, hn) : {Ev.Eval.walk.app(_, Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}), Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n))) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; walk_eq(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}, u, w, f, e1, Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, x1}, {==}, se, (%se : {Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, x1} == Con{Ev.Arg{q, Ev.Env.sub(_, v)}, xs} : List<&2, Ev.Arg>}; %sx : {Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, x1} == Con{Ev.Arg{q, Ev.Env.sub(e1, v)}, _} : List<&2, Ev.Arg>}; {==})))
     case St.Walk.done{+hn, +eu}:
       %st : {Ev.Eval.walk(_, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
       %se : {Ev.Eval.walk(t1, _, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}
@@ -508,18 +397,12 @@ def some_inj(-a: Bk.Term, -b: Bk.Term, h: {Some{a} == Some{b} : Maybe<Bk.Term>})
 # the call of ds goes to its leaf, which goes to that of es
 def call.leaf(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, -rs: List<&2, Sw.Rule>, +s: Bk.Term, -u: Bk.Term, +g: {RL.Term.good(s, ds) == True{} : Bool}, +v: {Ev.Eval.vals(ds, s, True{}) == True{} : Bool}, x: SW.Walked<rs, Ev.Eval.callWalk(ds, s), Some{u}>) -> Stepped<ds, rs, s, u>:
   match x:
-    case SW.Walked.more{_, er}:
-      St.no_step(Stepped<ds, rs, s, u>, u, Equal.sym(Maybe<Bk.Term>, Some{u}, None{}, er))
-    case SW.Walked.leaf{+u1, +u2, +e, er, +w}:
-      fire(ds, live, rs, s, u1, u, g, St.step_rel.called(ds, s, u1, (v, e)), (%some_inj(u, u2, er) : Sw.Swap<rs, u1, _>; w))
+    case SW.Walked.more{_, er}: St.no_step(Stepped<ds, rs, s, u>, u, Equal.sym(Maybe<Bk.Term>, Some{u}, None{}, er))
+    case SW.Walked.leaf{+u1, +u2, +e, er, +w}: fire(ds, live, rs, s, u1, u, g, St.step_rel.called(ds, s, u1, (v, e)), (%some_inj(u, u2, er) : Sw.Swap<rs, u1, _>; w))
 
 def call.with(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +rs: List<&2, Sw.Rule>, +rc: {SS.Rules.closed(rs) == True{} : Bool}, +es: List<&2, Bk.Def>, +defs: Sw.Defs.Swapped(rs, es, ds), -s: Bk.Term, +t: Bk.Term, -u: Bk.Term, h: {Ev.Eval.callWalk(es, t) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, x: SV.Settled<ds, rs, s, t, True{}>) -> Stepped<ds, rs, s, u>:
   match x:
-    case SV.Settled{+s2, m, +g, w, +v, SV.Called{+k, +ys, +ys2, +e1, +e2, ar}}:
-      after(ds, rs, s, s2, u, m, call.leaf(ds, live, rs, s2, u, g, v,
-        (%Equal.sym(Bk.Term, s2, Ev.Term.spine(ys, Bk.Term.Ref{k}), e1) : SW.Walked<rs, Ev.Eval.callWalk(ds, _), Some{u}>;
-          SV.call_same(ds, rs, rc, es, k, ys, ys2, Some{u}, SV.body(ds, live, rs, es, defs, k, SV.alive_head(ys, Bk.Term.Ref{k}, ds, (%e1 : {A.Term.alive(_, ds, Nil{}) == True{} : Bool}; RL.good.a(s2, ds, g)))), ar,
-            (%e2 : {Ev.Eval.callWalk(es, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; h)))))
+    case SV.Settled{+s2, m, +g, w, +v, SV.Called{+k, +ys, +ys2, +e1, +e2, ar}}: after(ds, rs, s, s2, u, m, call.leaf(ds, live, rs, s2, u, g, v, (%Equal.sym(Bk.Term, s2, Ev.Term.spine(ys, Bk.Term.Ref{k}), e1) : SW.Walked<rs, Ev.Eval.callWalk(ds, _), Some{u}>; SV.call_same(ds, rs, rc, es, k, ys, ys2, Some{u}, SV.body(ds, live, rs, es, defs, k, SV.alive_head(ys, Bk.Term.Ref{k}, ds, (%e1 : {A.Term.alive(_, ds, Nil{}) == True{} : Bool}; RL.good.a(s2, ds, g)))), ar, (%e2 : {Ev.Eval.callWalk(es, _) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; h)))))
 
 # Steps
 # -----
@@ -569,10 +452,7 @@ def step(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is
       +c1 = {(%tf : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ct) : {Th.Term.is_closed(Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, 0n) == True{} : Bool}}
       %Equal.sym(Bk.Term, u, Bk.Term.App{q, m, Bk.Term.Lab{j}}, eu) : Stepped<ds, rs, s, _>
       miss(ds, live, rs, rc, s, q, k, h, m, j, hj, hq, ready(ds, book, live, short, rs, hold, es, defs, rc, s, q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}, K.and.r(Th.Term.is_closed(Bk.Term.Mat{k, h, m}, 0n), Th.Term.is_closed(Bk.Term.Lab{j}, 0n), c1), SV.when_in(q, True{}, {==}), open_app(ds, book, live, short, rs, hold, s, T, p, q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}, SM.push(ds, book, live, short, rs, hold, s, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, w1, s, {==}, T, p, g))))
-    case St.Step.call{+k, +n, +T0, +v, +o, +hh, +hd, +va, +wk}:
-      call.with(ds, live, rs, rc, es, defs, s, t, u,
-        call_eq(es, t, u, k, n, T0, v, o, (%Equal.sym(Bk.Term, t, t0, e1) : {Ev.Term.head(_) == Bk.Term.Ref{k} : Bk.Term}; hh), hd, (%Equal.sym(Bk.Term, t, t0, e1) : St.Walk<v, Nil{}, Ev.Term.args(_, Nil{}), u>; wk)),
-        SV.settle(ds, book, live, short, rs, hold, es, defs, rc, s, t, w, s, {==}, t, {==}, True{}, T, p, g, ct, (%Equal.sym(Bk.Term, t, t0, e1) : {Ev.Eval.vals(es, _, True{}) == True{} : Bool}; va)))
+    case St.Step.call{+k, +n, +T0, +v, +o, +hh, +hd, +va, +wk}: call.with(ds, live, rs, rc, es, defs, s, t, u, call_eq(es, t, u, k, n, T0, v, o, (%Equal.sym(Bk.Term, t, t0, e1) : {Ev.Term.head(_) == Bk.Term.Ref{k} : Bk.Term}; hh), hd, (%Equal.sym(Bk.Term, t, t0, e1) : St.Walk<v, Nil{}, Ev.Term.args(_, Nil{}), u>; wk)), SV.settle(ds, book, live, short, rs, hold, es, defs, rc, s, t, w, s, {==}, t, {==}, True{}, T, p, g, ct, (%Equal.sym(Bk.Term, t, t0, e1) : {Ev.Eval.vals(es, _, True{}) == True{} : Bool}; va)))
     case St.Step.let_v{+q, +v, +y, +f, +hq, st, +et, +eu}:
       +tf = {Equal.trans(Bk.Term, t, t0, Bk.Term.Let{q, v, f}, e1, et) : {t == Bk.Term.Let{q, v, f} : Bk.Term}}
       +w1 = {(%tf : Sw.Swap<rs, s, _>; w) : Sw.Swap<rs, s, Bk.Term.Let{q, v, f}>}

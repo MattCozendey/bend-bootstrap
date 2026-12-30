@@ -11,7 +11,7 @@ import ../../Names/impl.bend as Nm
 import ../impl.bend as Pm
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./ids.bend as I
@@ -57,8 +57,8 @@ def ranks.up(ps: List<&2, Pm.Prim>, +a: Nat, +b: Nat, +h: {ranks(ps, a) == True{
     case Con{+p, +rest} 1n++x 0n:
       K.ff({False{} == True{} : Bool}, g)
     case Con{+p, +rest} 1n++x 1n++y:
-      +h1 = S.all.l(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
-      +h2 = S.all.r(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
+      +h1 = S.then.l(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
+      +h2 = S.then.r(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
       %Equal.sym(Bool, le(I.depth(p), y), True{}, le.trans(I.depth(p), x, y, h1, g)) : {Pm.Bool.all(_, u => ranks(rest, 1n+y)) == True{} : Bool}
       ranks.up(rest, 1n+x, 1n+y, h2, g)
 
@@ -143,9 +143,9 @@ def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<
     case 1n++x 1n++y Con{+p, +ps2} Con{+c, +cs2}:
       +dx = le(I.depth(p), x)
       +dy = le(I.depth(p), y)
-      +rx = us.ranks(p, x, S.all.l(dx, u => ranks(ps2, 1n+x), hn))
-      +ry = us.ranks(p, y, S.all.l(dy, u => ranks(ps2, 1n+y), hm))
+      +rx = us.ranks(p, x, S.then.l(dx, u => ranks(ps2, 1n+x), hn))
+      +ry = us.ranks(p, y, S.then.l(dy, u => ranks(ps2, 1n+y), hm))
       all.same(Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, x, t, vs, es)), Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, y, t, vs, es)), Pm.Prims.are(px, 1n+x, t, ps2, cs2), Pm.Prims.are(px, 1n+y, t, ps2, cs2),
         is.same(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, x, t, vs, es), vs => es => Pm.Prims.are(px, y, t, vs, es), c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Unit, F.fit.us(px, Nm.Trie.get(Bk.Def, c, t), c), Unit{},
           vs => es => r => e => fuel(px, x, y, t, vs, es, ranks.of(vs, p, x, rx, e), ranks.of(vs, p, y, ry, e))),
-        fuel(px, 1n+x, 1n+y, t, ps2, cs2, S.all.r(dx, u => ranks(ps2, 1n+x), hn), S.all.r(dy, u => ranks(ps2, 1n+y), hm)))
+        fuel(px, 1n+x, 1n+y, t, ps2, cs2, S.then.r(dx, u => ranks(ps2, 1n+x), hn), S.then.r(dy, u => ranks(ps2, 1n+y), hm)))

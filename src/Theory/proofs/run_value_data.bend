@@ -1,6 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Book/proofs/view_term.bend as Vt
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
 import ../../Compiler/Prims/proofs/kit.bend as Pk
@@ -69,45 +70,14 @@ def no_low.all(+ds: List<&2, Bk.Def>, -G: Type, -q: Bk.Quan, -A: Bk.Term, -B: Bk
 
 # a type of the kind of Data is no kind and no function type
 def no_low(+Y: Bk.Term, +ds: List<&2, Bk.Def>, -G: Type, +k: Nat, e: {RC.kind(Y) == 1n+k : Nat}, lo: {Nat.is_le(k, 1n) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, Y, Th.Term.T2()>) -> G:
-  match Y:
-    case Bk.Term.Var{+z0}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Ref{+z0}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Ann{+z0, +z1}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Typ{+z0}:
-      no_low.typ(ds, G, z0, RG.gen(ds, Nil{}, Bk.Term.Typ{z0}, Th.Term.T2(), p, Th.Term.T2(), {==}))
-    case Bk.Term.Min{+z0, +z1}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      no_low.all(ds, G, z0, z1, z2, RG.gen(ds, Nil{}, Bk.Term.All{z0, z1, z2}, Th.Term.T2(), p, Th.Term.T2(), {==}))
-    case Bk.Term.Lam{+z0, +z1}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo), (%RC.succ_inj(2n, k, e) : {Nat.is_le(_, 1n) == False{} : Bool}; {==})))
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Prj{+z0}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Enu{+z0}:
-      K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo), (%RC.succ_inj(3n, k, e) : {Nat.is_le(_, 1n) == False{} : Bool}; {==})))
-    case Bk.Term.Lab{+z0}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Efq{}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo), (%RC.succ_inj(4n, k, e) : {Nat.is_le(_, 1n) == False{} : Bool}; {==})))
-    case Bk.Term.Rfl{}:
-      RC.no_succ(G, k, e)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      RC.no_succ(G, k, e)
+  Vt.term.at.type(Nat, Y, RC.kind, _ => 0n,
+    z => n => ({n == 1n+k : Nat} -> {Nat.is_le(k, 1n) == True{} : Bool} -> TD.TypedD<ds, Nil{}, z, Th.Term.T2()> -> G),
+    +_ => e0 => _ => _ => RC.no_succ(G, k, e0), {==},
+    +z0 => _ => _ => p0 => no_low.typ(ds, G, z0, RG.gen(ds, Nil{}, Bk.Term.Typ{z0}, Th.Term.T2(), p0, Th.Term.T2(), {==})),
+    +z0 => +z1 => +z2 => _ => _ => p0 => no_low.all(ds, G, z0, z1, z2, RG.gen(ds, Nil{}, Bk.Term.All{z0, z1, z2}, Th.Term.T2(), p0, Th.Term.T2(), {==})),
+    +_ => +_ => +_ => e0 => lo0 => _ => K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo0), (%RC.succ_inj(2n, k, e0) : {Nat.is_le(_, 1n) == False{} : Bool}; {==}))),
+    +_ => e0 => lo0 => _ => K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo0), (%RC.succ_inj(3n, k, e0) : {Nat.is_le(_, 1n) == False{} : Bool}; {==}))),
+    +_ => +_ => +_ => e0 => lo0 => _ => K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo0), (%RC.succ_inj(4n, k, e0) : {Nat.is_le(_, 1n) == False{} : Bool}; {==}))))(e, lo, p)
 
 def low_form.kind(+ds: List<&2, Bk.Def>, -G: Type, -T: Bk.Term, +k: Nat, lo: {Nat.is_le(k, 1n) == True{} : Bool}, x: OfKind<ds, T, Th.Term.T2(), k>) -> G:
   match x:
@@ -154,45 +124,10 @@ def two.gen(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk
           two.sig(ds, q, a, b, A, B, pa, pb, q1, A1, B1, RC.same_sig(ds, q, A, B, q1, A1, B1, c), g, pA, pB, RF.fits_two(ds, Bk.Term.Typ{g}, Th.Term.T2(), (%eU : TD.FitsD<ds, _, Th.Term.T2()>; fit), Th.Term.T2(), {==}, TD.ConvD.refl(ds, Th.Term.T2())))
 
 def two.kind(+Y: Bk.Term, +ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk.Term, +B: Bk.Term, pa: TD.TypedD<ds, Nil{}, a, A>, pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)>, e: {RC.kind(Y) == 3n : Nat}, c: TD.ConvD<ds, Bk.Term.Sig{q, A, B}, Y>, p: TD.TypedD<ds, Nil{}, Y, Th.Term.T2()>) -> Two<ds, q, a, b>:
-  match Y:
-    case Bk.Term.Var{+z0}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Ref{+z0}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Ann{+z0, +z1}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Typ{+z0}:
-      VF.apart(Two<ds, q, a, b>, 1n, 3n, {==}, e, {==})
-    case Bk.Term.Min{+z0, +z1}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.All{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 2n, 3n, {==}, e, {==})
-    case Bk.Term.Lam{+z0, +z1}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.App{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      two.gen(ds, q, a, b, A, B, pa, pb, z0, z1, z2, c, RG.gen(ds, Nil{}, Bk.Term.Sig{z0, z1, z2}, Th.Term.T2(), p, Th.Term.T2(), {==}))
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Prj{+z0}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Enu{+z0}:
-      VF.apart(Two<ds, q, a, b>, 4n, 3n, {==}, e, {==})
-    case Bk.Term.Lab{+z0}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Efq{}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 5n, 3n, {==}, e, {==})
-    case Bk.Term.Rfl{}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
+  Vt.term.at.f(9n, Bool, Y, z => Nat.is_eq(RC.kind(z), 3n), _ => False{},
+    z => b0 => ({b0 == True{} : Bool} -> TD.ConvD<ds, Bk.Term.Sig{q, A, B}, z> -> TD.TypedD<ds, Nil{}, z, Th.Term.T2()> -> Two<ds, q, a, b>),
+    +_ => h0 => _ => _ => K.ff(Two<ds, q, a, b>, h0), {==},
+    +z0 => +z1 => +z2 => _ => c0 => p0 => two.gen(ds, q, a, b, A, B, pa, pb, z0, z1, z2, c0, RG.gen(ds, Nil{}, Bk.Term.Sig{z0, z1, z2}, Th.Term.T2(), p0, Th.Term.T2(), {==})))(Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), RC.kind(Y), 3n, e), c, p)
 
 def two.of(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk.Term, +B: Bk.Term, pa: TD.TypedD<ds, Nil{}, a, A>, pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)>, +T: Bk.Term, c: TD.ConvD<ds, T, Bk.Term.Sig{q, A, B}>, x: OfKind<ds, T, Th.Term.T2(), 2n>) -> Two<ds, q, a, b>:
   match x:

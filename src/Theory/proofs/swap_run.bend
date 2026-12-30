@@ -1,6 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Book/proofs/view_term.bend as Vt
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
@@ -106,46 +107,13 @@ def tup_eq(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -c: Bk.Term, -d: Bk.Term, ea: 
 
 # a plain term is a value of any book
 def plain_vals(+ds: List<&2, Bk.Def>, u: Bk.Term, h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {Ev.Eval.vals(ds, u, False{}) == True{} : Bool}:
-  match u:
-    case Bk.Term.Var{+z0}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Var{z0}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Ref{z0}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Ann{z0, z1}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Let{z0, z1, z2}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Typ{z0}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Min{z0, z1}, False{}) == True{} : Bool}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.All{z0, z1, z2}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Lam{z0, z1}, False{}) == True{} : Bool}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.App{z0, z1, z2}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Sig{z0, z1, z2}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      +h1 = h
-      K.and.i(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{})), Ev.Eval.vals(ds, z2, False{}), or.r(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{}), plain_vals(ds, z1, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), plain_vals(ds, z2, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))
-    case Bk.Term.Prj{+z0}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Prj{z0}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Enu{z0}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Mat{z0, z1, z2}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Efq{}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Efq{}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Eql{z0, z1, z2}, False{}) == True{} : Bool}, h)
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Ev.Eval.vals(ds, Bk.Term.Rwt{z0, z1, z2}, False{}) == True{} : Bool}, h)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{},
+    ~z => r => (@+ds0: List<&2, Bk.Def> -> {r == True{} : Bool} -> {Ev.Eval.vals(ds0, z, False{}) == True{} : Bool}),
+    ~+z => +ds0 => h0 => K.ff({Ev.Eval.vals(ds0, z, False{}) == True{} : Bool}, h0),
+    ~{==},
+    ~+z0 => +z1 => +z2 => iha => ihb => +ds0 => +h1 => K.and.i(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z1, False{})), Ev.Eval.vals(ds0, z2, False{}), or.r(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds0, z1, False{}), iha(ds0, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), ihb(ds0, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1))),
+    ~+z0 => _ => _ => {==},
+    ~_ => _ => {==}, u)(ds, h)
 
 def plain_to.tup(-rs: List<&2, Sw.Rule>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -t: Bk.Term, y: SB.Paired<rs, q, a, b, t>, fa: @+a2: Bk.Term -> @s: Sw.Swap<rs, a, a2> -> {a2 == a : Bk.Term}, fb: @+b2: Bk.Term -> @s: Sw.Swap<rs, b, b2> -> {b2 == b : Bk.Term}) -> {t == Bk.Term.Tup{q, a, b} : Bk.Term}:
   match y:
@@ -155,46 +123,13 @@ def plain_to.tup(-rs: List<&2, Sw.Rule>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, 
 
 # a plain term goes only to itself
 def plain_to(-rs: List<&2, Sw.Rule>, u: Bk.Term, -t: Bk.Term, w: Sw.Swap<rs, u, t>, h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {t == u : Bk.Term}:
-  match u:
-    case Bk.Term.Var{+z0}:
-      K.ff({t == Bk.Term.Var{z0} : Bk.Term}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({t == Bk.Term.Ref{z0} : Bk.Term}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({t == Bk.Term.Ann{z0, z1} : Bk.Term}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.Let{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({t == Bk.Term.Typ{z0} : Bk.Term}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({t == Bk.Term.Min{z0, z1} : Bk.Term}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.All{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({t == Bk.Term.Lam{z0, z1} : Bk.Term}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.App{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.Sig{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      +h1 = h
-      plain_to.tup(rs, z0, z1, z2, t, SB.tup(rs, Bk.Term.Tup{z0, z1, z2}, t, w, z0, z1, z2, {==}), (a2 => sa => plain_to(rs, z1, a2, sa, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), (b2 => sb => plain_to(rs, z2, b2, sb, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1))))
-    case Bk.Term.Prj{+z0}:
-      K.ff({t == Bk.Term.Prj{z0} : Bk.Term}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({t == Bk.Term.Enu{z0} : Bk.Term}, h)
-    case Bk.Term.Lab{+z0}:
-      SB.lab(rs, Bk.Term.Lab{z0}, t, w, z0, {==})
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.Mat{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Efq{}:
-      K.ff({t == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.Eql{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Rfl{}:
-      SB.rfl(rs, Bk.Term.Rfl{}, t, w, Unit{}, {==})
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({t == Bk.Term.Rwt{z0, z1, z2} : Bk.Term}, h)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{},
+    ~z => r => (@-rs0: List<&2, Sw.Rule> -> @-t0: Bk.Term -> Sw.Swap<rs0, z, t0> -> {r == True{} : Bool} -> {t0 == z : Bk.Term}),
+    ~+z => rs0 => t0 => _ => h0 => K.ff({t0 == z : Bk.Term}, h0),
+    ~{==},
+    ~+z0 => +z1 => +z2 => iha => ihb => rs0 => t0 => w0 => +h1 => plain_to.tup(rs0, z0, z1, z2, t0, SB.tup(rs0, Bk.Term.Tup{z0, z1, z2}, t0, w0, z0, z1, z2, {==}), (a2 => sa => iha(rs0, a2, sa, K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))), (b2 => sb => ihb(rs0, b2, sb, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))),
+    ~+z0 => rs0 => t0 => w0 => _ => SB.lab(rs0, Bk.Term.Lab{z0}, t0, w0, z0, {==}),
+    ~rs0 => t0 => w0 => _ => SB.rfl(rs0, Bk.Term.Rfl{}, t0, w0, Unit{}, {==}), u)(rs, t, w, h)
 
 def seen_live(q: Bk.Quan, -rs: List<&2, Sw.Rule>, -u: Bk.Term, -x: Bk.Term, h: {Ev.Quan.live(q) == True{} : Bool}, w: SW.When(q, SW.Seen(rs, u, x))) -> SW.Seen(rs, u, x):
   match q:
@@ -205,55 +140,27 @@ def seen_live(q: Bk.Quan, -rs: List<&2, Sw.Rule>, -u: Bk.Term, -x: Bk.Term, h: {
     case Bk.Quan.Q2{}:
       w
 
+def plain_of.tup(-rs0: List<&2, Sw.Rule>, +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term, -y0: Bk.Term, r0: SW.Seen(rs0, Bk.Term.Tup{z0, z1, z2}, y0), +h1: {Sv.Term.is_plain(Bk.Term.Tup{z0, z1, z2}) == True{} : Bool},
+    iha: @-rs1: List<&2, Sw.Rule> -> @-y1: Bk.Term -> SW.Seen(rs1, z1, y1) -> {Sv.Term.is_plain(z1) == True{} : Bool} -> {y1 == z1 : Bk.Term},
+    ihb: @-rs1: List<&2, Sw.Rule> -> @-y1: Bk.Term -> SW.Seen(rs1, z2, y1) -> {Sv.Term.is_plain(z2) == True{} : Bool} -> {y1 == z2 : Bk.Term}) -> {y0 == Bk.Term.Tup{z0, z1, z2} : Bk.Term}:
+  (+a, r1) = r0
+  (+b, r2) = r1
+  (+e, r3) = r2
+  (_, r4) = r3
+  (wa, r5) = r4
+  (_, sb) = r5
+  %Equal.sym(Bk.Term, y0, Bk.Term.Tup{z0, a, b}, e) : {_ == Bk.Term.Tup{z0, z1, z2} : Bk.Term}
+  tup_eq(z0, a, b, z1, z2, iha(rs0, a, seen_live(z0, rs0, z1, a, K.and.l(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)), wa), K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1))), ihb(rs0, b, sb, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))
+
 # what shows a plain term is that term
 def plain_of(-rs: List<&2, Sw.Rule>, u: Bk.Term, -y: Bk.Term, r: SW.Seen(rs, u, y), h: {Sv.Term.is_plain(u) == True{} : Bool}) -> {y == u : Bk.Term}:
-  match u:
-    case Bk.Term.Var{+z0}:
-      K.ff({y == Bk.Term.Var{z0} : Bk.Term}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({y == Bk.Term.Ref{z0} : Bk.Term}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({y == Bk.Term.Ann{z0, z1} : Bk.Term}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.Let{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({y == Bk.Term.Typ{z0} : Bk.Term}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({y == Bk.Term.Min{z0, z1} : Bk.Term}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.All{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({y == Bk.Term.Lam{z0, z1} : Bk.Term}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.App{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.Sig{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      (+a, r1) = r
-      (+b, r2) = r1
-      (+e, r3) = r2
-      (_, r4) = r3
-      (wa, r5) = r4
-      (_, sb) = r5
-      +h1 = h
-      %Equal.sym(Bk.Term, y, Bk.Term.Tup{z0, a, b}, e) : {_ == Bk.Term.Tup{z0, z1, z2} : Bk.Term}
-      tup_eq(z0, a, b, z1, z2, plain_of(rs, z1, a, seen_live(z0, rs, z1, a, K.and.l(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)), wa), K.and.r(Ev.Quan.live(z0), Sv.Term.is_plain(z1), K.and.l(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1))), plain_of(rs, z2, b, sb, K.and.r(Bool.and(Ev.Quan.live(z0), Sv.Term.is_plain(z1)), Sv.Term.is_plain(z2), h1)))
-    case Bk.Term.Prj{+z0}:
-      K.ff({y == Bk.Term.Prj{z0} : Bk.Term}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({y == Bk.Term.Enu{z0} : Bk.Term}, h)
-    case Bk.Term.Lab{+z0}:
-      r
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.Mat{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Efq{}:
-      K.ff({y == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.Eql{z0, z1, z2} : Bk.Term}, h)
-    case Bk.Term.Rfl{}:
-      r
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({y == Bk.Term.Rwt{z0, z1, z2} : Bk.Term}, h)
+  Vt.term.data_ind(~Bool, ~Sv.Term.is_plain, ~_ => False{},
+    ~z => b => (@-rs0: List<&2, Sw.Rule> -> @-y0: Bk.Term -> SW.Seen(rs0, z, y0) -> {b == True{} : Bool} -> {y0 == z : Bk.Term}),
+    ~+z => rs0 => y0 => _ => h0 => K.ff({y0 == z : Bk.Term}, h0),
+    ~{==},
+    ~+z0 => +z1 => +z2 => iha => ihb => rs0 => y0 => r0 => h1 => plain_of.tup(rs0, z0, z1, z2, y0, r0, h1, iha, ihb),
+    ~+z0 => rs0 => y0 => r0 => _ => r0,
+    ~rs0 => y0 => r0 => _ => r0, u)(rs, y, r, h)
 
 # Both runs
 # ---------
