@@ -497,7 +497,7 @@ def run.go(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +h
         w2 => h2 => f2 => run.go(~limits, p, cx, t, Dr.World.next(~limits, cx, m, w2), h2, lo, w2, U.next.of(~limits, w2, cx, m, t, lo, w2, f2, G.grows.refl(w2))))
     case 1n+(+p) Dr.Acted{Dr.Act.shape{+a, +k, +x, +y, +z, +s, +m, +g}, +w}:
       Ki.p2.use(W.World.fits(w, t, lo), W.World.grows(w0, w), Driven.good(Dr.Drive.run(~limits, 1n+p, cx, t, Dr.Acted{Dr.Act.shape{a, k, x, y, z, s, m, g}, w}, h), cx, t, lo, w0), f,
-        f1 => g1 => shape.then(Dr.Drive.guess(~limits, U32.to_nat(400), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, z, k))),
+        f1 => g1 => shape.then(Dr.Drive.guess(~limits, Cfg.limit(~Dr.Guess.limit(limits)), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, z, k))),
           q => Dr.Plain.jump(~limits, w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, m, w2), h2))),
           u => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, g, w), h), cx, t, lo, w0,
           q => plain.jump(~limits, w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(~limits, p, cx, t, Dr.World.next(~limits, cx, m, w2), h2)), lo, w0, f1, g1,

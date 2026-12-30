@@ -226,7 +226,7 @@ def run.go(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +c
         r2 => w2 => c2 => f2 => run.go(~limits, n0, cx, t, Dr.World.next(~limits, cx, s2, w2), c2, lo, x, g, p, env0, env, fs, h, m, next.fine(~limits, w2, cx, s2, t, lo, f2), next.right(~limits, w2, cx, s2, x, env, here.real(~limits, cx, t, lo, x, env0, fs, h), here.made(~limits, cx, t, lo, x, env0, fs, h), r2)))
     case 1n+(+n0) Dr.Acted{Dr.Act.shape{+a, +k, +v, +y, +z, +s, +s2, +s3}, +w}:
       Ki.p3.use(R.True(R.Cx.plain(x)), R.Shape.is(Fl.Atom.val(env, a), x, env, a, k, v, y, z, s, s2), R.Right(s3, x, env), Do.Does(Dr.Drive.run(~limits, 1n+n0, cx, t, Dr.Acted{Dr.Act.shape{a, k, v, y, z, s, s2, s3}, w}, c), cx, x, N.Rank.of(g, t), p, env, fs), i,
-        yes => i2 => r3 => Do.shape.does(Dr.Drive.guess(~limits, U32.to_nat(400), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, z, k))),
+        yes => i2 => r3 => Do.shape.does(Dr.Drive.guess(~limits, Cfg.limit(~Dr.Guess.limit(limits)), cx, Dr.St.act(~limits, cx, Dr.St.opened(s, y, z, k))),
           j => Dr.Plain.jump(~limits, w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, j}, o, Dr.Drive.run(~limits, n0, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, v, y, z, j), w1), c), w2 => c2 => Dr.Drive.run(~limits, n0, cx, t, Dr.World.next(~limits, cx, s2, w2), c2))),
           _ => Dr.Drive.run(~limits, n0, cx, t, Dr.World.next(~limits, cx, s3, w), c), cx, x, N.Rank.of(g, t), p, env, fs,
           j => shape.at(~limits, j, a, k, v, y, z, s, s2, n0, cx, t, c, lo, w, x, g, p, env0, env, fs, h, f, yes, i2, m,

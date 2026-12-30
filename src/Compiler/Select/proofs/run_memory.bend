@@ -54,9 +54,9 @@ def grants.of(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +a: Nat, +k: Nat, big:
     [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{178n}, L.V{5n}}, L.V{2n}}], (big, (few, (le, Unit{}))), {==}))
 
 # LAW: the collector has its memory
-def grants(~memory: Lm.Memory, +w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(Lm.Memory.layout(memory), Bounds(w, r), max, Nil{}):
-  grants.of(Lm.Memory.layout(memory), w, r, max, U32.to_nat(1050000), U32.to_nat(1051000), big,
-    Lm.Memory.bound(memory), fixed.le())
+def grants(~memory: Unit -> Lm.Memory, +w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(Lm.Memory.layout(memory(Unit{})), Bounds(w, r), max, Nil{}):
+  grants.of(Lm.Memory.layout(memory(Unit{})), w, r, max, U32.to_nat(1050000), U32.to_nat(1051000), big,
+    Lm.Memory.bound(memory(Unit{})), fixed.le())
 
 def three(+a: Nat, +b: Nat, +c: Nat, h: Gc.Le(a, b)) -> Gc.Le(a, Nat.add(c, Nat.add(b, b))):
   L.lin([a, b, c], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (h, Unit{}), {==})
@@ -76,23 +76,25 @@ def lt.no(a: Nat, h: Gc.Lt(a, a)) -> Empty:
 def few.no(+k: Nat, +max: Nat, +w: Nat, +a: Nat, +b: Nat, e: {a == Nat.mul(k, w) : Nat}, lt: Gc.Lt(a, b), le: Gc.Le(b, Nat.mul(max, w)), few: Gc.Le(max, k)) -> Empty:
   lt.no(a, K.lt.le.lt(a, b, a, lt, K.le.trans(b, Nat.mul(max, w), a, le, (%Equal.sym(Nat, a, Nat.mul(k, w), e) : Gc.Le(Nat.mul(max, w), _); L.le.mul(max, k, w, few)))))
 
-# two tests of numbers, without parameters: there the Lean kernel shares what it computes
-def pages.fit() -> {Nm.Twice.fits(13n, 32) == True{} : Bool}:
-  {==}
+def start(+k: U32, fit: {Nm.Twice.fits(13n, k) == True{} : Bool}, less: {U32.is_lt(Nm.Twice(13n, k), 1051000) == True{} : Bool}) -> Gc.Lt(Nat.mul(U32.to_nat(k), Nt.Page.words()), U32.to_nat(1051000)):
+  %Ft.words.eq(k, fit) : Gc.Lt(_, U32.to_nat(1051000))
+  Nm.lit.lt(Nm.Twice(13n, k), 1051000, less)
 
-def pages.less() -> {U32.is_lt(Nm.Twice(13n, 32), 1051000) == True{} : Bool}:
-  {==}
-
-def pages.or(+max: Nat, le: Gc.Le(U32.to_nat(1051000), Nat.mul(max, Nt.Page.words())), o: Gc.Alt(Gc.Le(1n+U32.to_nat(32), max), Gc.Le(1n+max, 1n+U32.to_nat(32)))) -> Gc.Le(1n+U32.to_nat(32), max):
-  match o:
-    case Inl{g}:
+def pages.or(p: Nat, +max: Nat, +words: Nat, +fixed: Nat, lt: Gc.Lt(Nat.mul(Nat.sub(p, 1n), words), fixed), le: Gc.Le(fixed, Nat.mul(max, words)), o: Gc.Alt(Gc.Le(p, max), Gc.Le(1n+max, p))) -> Gc.Le(p, max):
+  match p o:
+    case _ Inl{g}:
       g
-    case Inr{few}:
-      Empty.absurd(Gc.Le(1n+U32.to_nat(32), max), few.no(U32.to_nat(32), max, Nt.Page.words(), U32.to_nat(Nm.Twice(13n, 32)), U32.to_nat(1051000), Ft.words.eq(32, pages.fit()), Nm.lit.lt(Nm.Twice(13n, 32), 1051000, pages.less()), le, few))
+    case 0n Inr{_}:
+      K.le.of_zero(max)
+    case 1n++k Inr{few}:
+      Empty.absurd(Gc.Le(1n+k, max), few.no(k, max, words, Nat.mul(k, words), fixed, {==},
+        (%K.sub.zero(k) : Gc.Lt(Nat.mul(_, words), fixed); lt), le, few))
 
-# LAW: a module starts with 33 pages
-def pages(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Le(1n+U32.to_nat(32), max):
-  pages.or(max, part.k(w, r, U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), big), M.le.or(1n+U32.to_nat(32), max))
+# The fixed allowance covers all the pages that the module asks for at the start.
+def pages(memory: Lm.Memory, +w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Le(Rt.Layout.pages(Lm.Memory.layout(memory)), max):
+  match memory:
+    case Lm.Memory{+y, _, _, lt}:
+      pages.or(Rt.Layout.pages(y), max, Nt.Page.words(), U32.to_nat(1051000), lt, part.k(w, r, U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), big), M.le.or(Rt.Layout.pages(y), max))
 
 # What is known of the memory
 # ---------------------------

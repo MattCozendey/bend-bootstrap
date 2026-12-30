@@ -130,7 +130,7 @@ def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed
     case Con{+j, +rest}:
       (a, r) = c
       Tuple{(%Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, j, Ag.Ifs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Oj.ifs.ok(h, n, j)) : St.Sub(Gr.Iface.names(_), ks);
-          Gr.iface.names(Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
+          Gr.iface.names(~Tune.limits(), Ag.Def.at(Op.run(h, n), j), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n)), ks, a)), known.all(rest, ks, h, n, r)}
 
 # Objects
 # -------
@@ -139,7 +139,7 @@ def made.sub(d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Wk.Out<Ob.Obj
   match d:
     case Some{+d0}:
       %Equal.sym(Names(), Wk.Out.names(Ob.Obj, o), Na.Scoped(d0, kn), Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, Bui.Known.made(Some{d0}, kn, s), e))) : St.Sub(_, ks)
-      Gr.scoped.sub(Bd.Def.names(d0), Bd.Known.ifaces(kn), ks, c, u)
+      Gr.scoped.sub(~Tune.limits(), Bd.Def.names(d0), Bd.Known.ifaces(kn), ks, c, u)
     case None{}:
       Kt.none.some(Wk.Out<Ob.Obj>, St.Sub(Wk.Out.names(Ob.Obj, o), ks), o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, None{}, e))
 

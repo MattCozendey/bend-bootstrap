@@ -119,7 +119,7 @@ def low.flow(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(),
   +h: {Low(f, p, i, rs, m, oks) == e : Nt.End}, +s: {Ss.End.is_said(e) == True{} : Bool}) ->
   &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(e) : Nt.End}:
   %h : &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(_) : Nt.End}
-  Ss.a_run_says_what_flow_says(~Lyt.memory(), ~Tune.limits(), p, ok, i, rs, safe, f, Ls.Pages(m), pages.fit(m), oks,
+  Ss.a_run_says_what_flow_says(~Lyt.memory, ~Tune.limits(), p, ok, i, rs, safe, f, Ls.Pages(m), pages.fit(m), oks,
     (%Equal.sym(Nt.End, Low(f, p, i, rs, m, oks), e, h) : {Ss.End.is_said(_) == True{} : Bool}; s : {Ss.End.is_said(Low(f, p, i, rs, m, oks)) == True{} : Bool}))
 
 def prog.said.in(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(), +rs: List<&2, Bytes()>,
@@ -129,7 +129,7 @@ def prog.said.in(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Byte
   Sigma<Nat, f0 => Sigma<List<&2, Bool>, oks => {Low(f0, p, i, rs, m, oks) == Nu.Trace.end(tr) : Nt.End}>>:
   (+f0, (+oks, d)) = q
   (f0, (oks, only.said(Low(f0, p, i, rs, m, oks), o, tr, d,
-    Ss.a_run_is_never_wrong(~Lyt.memory(), ~Tune.limits(), p, ok, i, rs, safe, f0, Ls.Pages(m), pages.fit(m), oks), h)))
+    Ss.a_run_is_never_wrong(~Lyt.memory, ~Tune.limits(), p, ok, i, rs, safe, f0, Ls.Pages(m), pages.fit(m), oks), h)))
 
 def prog.said(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Bytes(),
   made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, v: Smo.Valued(~Tune.layout(), Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p)),
@@ -159,7 +159,7 @@ def right.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.
   match d:
     case Sv.Spirv.Driver{+m, +grows, +acc, +turns, +k, +order}:
       sound.from(n, ds, hs, hs.ok, ok, i, rs, m, tr,
-        prog.said(Pr.Book.prog(~Tune.limits(), n, ds, hs), ok, most, w, made, Smo.valid(~Lyt.memory(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs), ok),
+        prog.said(Pr.Book.prog(~Tune.limits(), n, ds, hs), ok, most, w, made, Smo.valid(~Lyt.memory, ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs), ok),
           f, i, rs, m, grows, acc, turns, k, order, tr, Pr.prog.safe(~Tune.limits(), n, ds, hs, hs.ok, i, rs), h))
 
 def right.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
@@ -238,7 +238,7 @@ def flow.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(),
   h: &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Runs(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), i, rs, tr):
   (+k, e) = h
   low.each(p, i, rs, tr, Co.use({Ss.End.is_said(Nu.Trace.end(tr)) == True{} : Bool}, Co.Each(~Tune.layout(), ~Tune.limits(), p, i, rs, Nu.Trace.end(tr)),
-    (%e : @s: {Ss.End.is_said(_) == True{} : Bool} -> Co.Each(~Tune.layout(), ~Tune.limits(), p, i, rs, _); s => Ss.flow_says_what_a_run_says(~Lyt.memory(), ~Tune.limits(), p, ok, i, rs, k, s)
+    (%e : @s: {Ss.End.is_said(_) == True{} : Bool} -> Co.Each(~Tune.layout(), ~Tune.limits(), p, i, rs, _); s => Ss.flow_says_what_a_run_says(~Lyt.memory, ~Tune.limits(), p, ok, i, rs, k, s)
       : @s: {Ss.End.is_said(Nu.Trace.end(tr)) == True{} : Bool} -> Co.Each(~Tune.layout(), ~Tune.limits(), p, i, rs, Nu.Trace.end(tr))), Co.said(tr)))
 
 def complete(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
@@ -301,7 +301,7 @@ def fine.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr
   +made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Fine(w, Some{ds}):
   i => rs => ns => tr => m => k => h =>
     fine.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most, w, made, i, rs, tr, m, k,
-      Smo.valid(~Lyt.memory(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs), ok), complete(n, ds, hs, hs.ok, ok, i, rs, ns, tr, h))
+      Smo.valid(~Lyt.memory, ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs), ok), complete(n, ds, hs, hs.ok, ok, i, rs, ns, tr, h))
 
 # Enough memory
 # -------------
@@ -329,7 +329,7 @@ def never(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: Bytes(), +u
   said: {Ss.End.is_said(Fs.Flow.run(k, p, i, us)) == True{} : Bool}, +m: Word(64n),
   big: Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(Ls.Pages(m), Nt.Page.words()))) ->
   @+f: Nat -> {Low(f, p, i, us, m, Nil{}) != Nt.End.memory{} : Nt.End}:
-  f => Ss.a_run_has_enough_memory(~Lyt.memory(), ~Tune.limits(), p, ok, i, us, k, said, Ls.Pages(m), pages.fit(m),
+  f => Ss.a_run_has_enough_memory(~Lyt.memory, ~Tune.limits(), p, ok, i, us, k, said, Ls.Pages(m), pages.fit(m),
     Me.le.to(Ss.Need.words(Fs.Flow.words(k, p, i, us), Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(Ls.Pages(m), Nt.Page.words()), big), f)
 
 def enough.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
@@ -425,7 +425,7 @@ def holds.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32,
   +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, +m: Word(64n), +k: Word(16n),
   frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p)), 8n)))), Ls.Pages(m)) == True{} : Bool},
   h: Enough(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), i, rs, m, tr)) -> Kept(w, i, rs, tr, m, k):
-  holds.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most, w, made, i, rs, tr, m, k, frames_fit, Smo.valid(~Lyt.memory(), ~Tune.limits(), p, ok), h)
+  holds.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most, w, made, i, rs, tr, m, k, frames_fit, Smo.valid(~Lyt.memory, ~Tune.limits(), p, ok), h)
 
 def big.drop(+s: Nat, +l: Nat, +b: Nat, +y: Nat,
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(65536n, y)) == True{} : Bool}) ->
@@ -473,7 +473,7 @@ def quits.run(-c: Rup.Source, -none: Bool, -i: Bytes(), -rs: List<&2, Bytes()>, 
 
 def status.only(+none: Bool, +i: Bytes(), +rs: List<&2, Bytes()>, +f: Nat, +m: Word(64n), +oks: List<&2, Bool>) ->
   Smo.Quits(Low.src(f, Ss.Status.source(~Tune.layout(), none), i, rs, m, oks), none):
-  quits.run(Ss.Status.source(~Tune.layout(), none), none, i, rs, f, m, oks, Ss.a_status_ends_only_so(~Lyt.memory(), none, i, rs, f, Ls.Pages(m), pages.fit(m), oks))
+  quits.run(Ss.Status.source(~Tune.layout(), none), none, i, rs, f, m, oks, Ss.a_status_ends_only_so(~Lyt.memory, none, i, rs, f, Ls.Pages(m), pages.fit(m), oks))
 
 def quits.in(+none: Bool, +c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +m: Word(64n), +o: Oc.Outcome, +tr: Sn.Session.Trace, -X: Type,
   only: @+f0: Nat -> @+oks: List<&2, Bool> -> Smo.Quits(Low.src(f0, c, i, rs, m, oks), none),
@@ -510,7 +510,7 @@ def status.right.of(+none: Bool, +most: U32, +w: Bytes(),
 def status.right(+none: Bool, +most: U32, +w: Bytes(),
   +q: {Ls.Source.bytes(Ss.Status.source(~Tune.layout(), none), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   -r: Maybe<List<&2, Bk.Def>>) -> Right(w, r):
-  status.right.of(none, most, w, q, r, Smo.valued(~Tune.layout(), Ss.Status.source(~Tune.layout(), none), Ss.a_status_is_valid(~Lyt.memory(), none)))
+  status.right.of(none, most, w, q, r, Smo.valued(~Tune.layout(), Ss.Status.source(~Tune.layout(), none), Ss.a_status_is_valid(~Lyt.memory, none)))
 
 def status.runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
   h: &n: Nat -> @+max: Nat -> @few: Ss.Pages.fit(max) -> @+oks: List<&2, Bool> ->
@@ -524,7 +524,7 @@ def status.fine(+most: U32, +w: Bytes(),
   -r: Maybe<List<&2, Bk.Def>>) -> Fine(w, r):
   i => rs => ns => tr => m => k => h =>
     fine.of(Ss.Status.source(~Tune.layout(), False{}), most, w, q, i, rs, tr, m, k,
-      Smo.valued(~Tune.layout(), Ss.Status.source(~Tune.layout(), False{}), Ss.a_status_is_valid(~Lyt.memory(), False{})), status.runs(Ss.Status.source(~Tune.layout(), False{}), i, rs, tr, Ss.a_status_ends(~Lyt.memory(), False{}, i, rs)))
+      Smo.valued(~Tune.layout(), Ss.Status.source(~Tune.layout(), False{}), Ss.a_status_is_valid(~Lyt.memory, False{})), status.runs(Ss.Status.source(~Tune.layout(), False{}), i, rs, tr, Ss.a_status_ends(~Lyt.memory, False{}, i, rs)))
 
 def status.inside.of(+none: Bool, +c: Rup.Source, +most: U32, +w: Bytes(),
   +q: {Ls.Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
@@ -535,5 +535,5 @@ def status.inside.of(+none: Bool, +c: Rup.Source, +most: U32, +w: Bytes(),
 
 def status.inside(+none: Bool, +most: U32, +w: Bytes(),
   +q: {Ls.Source.bytes(Ss.Status.source(~Tune.layout(), none), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Inside(w):
-  status.inside.of(none, Ss.Status.source(~Tune.layout(), none), most, w, q, Smo.valued(~Tune.layout(), Ss.Status.source(~Tune.layout(), none), Ss.a_status_is_valid(~Lyt.memory(), none)),
+  status.inside.of(none, Ss.Status.source(~Tune.layout(), none), most, w, q, Smo.valued(~Tune.layout(), Ss.Status.source(~Tune.layout(), none), Ss.a_status_is_valid(~Lyt.memory, none)),
     i => rs => m => f0 => oks => status.only(none, i, rs, f0, m, oks))

@@ -59,16 +59,16 @@ def call.bare(~limits: Cfg.Limits, n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.De
     case 0n:
       k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), O.call.eq(~limits, p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
-      opt.bare(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
+      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), O.call.eq(~limits, p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
+      opt.bare(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
 
 def value.bare(~limits: Cfg.Limits, n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.value(Dr.Info.ds(i), d))) -> Bare(Bp.Opt.blocks(Dr.Value.opt(~limits, n, ns, i, d))):
   match n:
     case 0n:
       k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), O.value.eq(~limits, p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
-      opt.bare(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d), k)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), O.value.eq(~limits, p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
+      opt.bare(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d), k)
 
 def plain.bare.with(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Bare(Wp.Blocks(fd, s, sg, ns, d)):
   B.goods(Wp.Blocks(fd, s, sg, ns, d), Gd.Sigs{True{}, sg}, ns, Wp.goods(fd, s, sg, ns, d))

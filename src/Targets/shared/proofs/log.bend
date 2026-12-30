@@ -111,14 +111,14 @@ def values.ok(~limits: Cfg.Limits, +d: Cd.Def, +i: Fc.Info, +ns: Dr.Infos, +m: N
 # The sides of a def
 # ------------------
 
-def call.again(~limits: Cfg.Limits, lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(~limits, Nt.Side.call{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(limits, Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
+def call.again(~limits: Cfg.Limits, lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(~limits, Nt.Side.call{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(~limits, Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
   match lg:
     case Some{cs}:
       {==}
     case None{}:
       {==}
 
-def value.again(~limits: Cfg.Limits, lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(~limits, Nt.Side.value{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(limits, Fc.Def.size(d)))), Fa.Def.value(Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
+def value.again(~limits: Cfg.Limits, lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(~limits, Nt.Side.value{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(~limits, Fc.Def.size(d)))), Fa.Def.value(Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
   match lg:
     case Some{cs}:
       {==}
@@ -133,17 +133,17 @@ def Told.right(~limits: Cfg.Limits, s: Nt.Side, -o: Dr.Opt, +ns: Nm.Trie<Fc.Info
 def told(~limits: Cfg.Limits, +s: Nt.Side, +o: Dr.Opt, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def, h: {Sp.Side.replay(~limits, s, Opt.log(o), ns, i, d) == Some{Sp.Opt.blocks(o)} : Maybe<&2, List<&2, Fl.Block>>}) -> Told.right(~limits, s, o, ns, i, d):
   h
 
-def call.ok(~limits: Cfg.Limits, +m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(~limits, Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d):
-  told(~limits, Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d,
-    Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(~limits, Nt.Side.call{}, Opt.log(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), ns, i, d),
-    Again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(limits, Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)))},
-    call.again(~limits, Opt.log(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), ns, i, d), calls.ok(~limits, d, i, Dr.Info.own(ns, i, d), m, a, Dr.Acts.of(limits, Fc.Def.size(d)))))
+def call.ok(~limits: Cfg.Limits, +m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(~limits, Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d):
+  told(~limits, Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d,
+    Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(~limits, Nt.Side.call{}, Opt.log(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), ns, i, d),
+    Again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(~limits, Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)))},
+    call.again(~limits, Opt.log(Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), ns, i, d), calls.ok(~limits, d, i, Dr.Info.own(ns, i, d), m, a, Dr.Acts.of(~limits, Fc.Def.size(d)))))
 
-def value.ok(~limits: Cfg.Limits, +m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(~limits, Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d):
-  told(~limits, Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d,
-    Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(~limits, Nt.Side.value{}, Opt.log(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), ns, i, d),
-    Again(Opt.log(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(limits, Fc.Def.size(d)))), Fa.Def.value(Dr.Info.ds(i), d)), Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)))},
-    value.again(~limits, Opt.log(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), ns, i, d), values.ok(~limits, d, i, Dr.Info.own(ns, i, d), m, a, Dr.Acts.of(limits, Fc.Def.size(d)))))
+def value.ok(~limits: Cfg.Limits, +m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(~limits, Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d):
+  told(~limits, Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d,
+    Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(~limits, Nt.Side.value{}, Opt.log(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), ns, i, d),
+    Again(Opt.log(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(~limits, Fc.Def.size(d)))), Fa.Def.value(Dr.Info.ds(i), d)), Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)))},
+    value.again(~limits, Opt.log(Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), ns, i, d), values.ok(~limits, d, i, Dr.Info.own(ns, i, d), m, a, Dr.Acts.of(~limits, Fc.Def.size(d)))))
 
 # the side of n defs is that of the optimizer; Bend counts to no number while n is unknown
 def side.call(~limits: Cfg.Limits, +n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Dr.Call.opt(~limits, n, Dr.Info.own(ns, i, d), i, d) == Bd.Side.opt(~limits, Nt.Side.call{}, n, ns, i, d) : Dr.Opt}:
@@ -152,7 +152,7 @@ def side.call(~limits: Cfg.Limits, +n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, 
 def side.value(~limits: Cfg.Limits, +n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Dr.Value.opt(~limits, n, Dr.Info.own(ns, i, d), i, d) == Bd.Side.opt(~limits, Nt.Side.value{}, n, ns, i, d) : Dr.Opt}:
   {==}
 
-def oracle.is(~limits: Cfg.Limits, +n: Nat, +z: Nat) -> {Dr.Oracle.fuel{n, Dr.Growth.of(limits, z)} == Dr.Oracle.of(~limits, n, z) : Dr.Oracle}:
+def oracle.is(~limits: Cfg.Limits, +n: Nat, +z: Nat) -> {Dr.Oracle.fuel{n, Dr.Growth.of(~limits, z)} == Dr.Oracle.of(~limits, n, z) : Dr.Oracle}:
   {==}
 
 # FACT: the log of each side of a def gives the blocks of this side again
@@ -166,14 +166,14 @@ def side.ok(~limits: Cfg.Limits, s: Nt.Side, n: Nat, +ns: Nm.Trie<Fc.Info>, +i: 
       {==}
     case Nt.Side.call{} 1n+(+p):
       %side.call(~limits, 1n+p, ns, i, d) : Told.right(~limits, Nt.Side.call{}, _, ns, i, d)
-      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Po.call.eq(~limits, p, Dr.Info.own(ns, i, d), i, d)) : Told.right(~limits, Nt.Side.call{}, _, ns, i, d)
-      %oracle.is(~limits, 1n+p, Fc.Def.size(d)) : Told.right(~limits, Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d)
-      call.ok(~limits, 1n+p, Dr.Growth.of(limits, Fc.Def.size(d)), ns, i, d)
+      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Po.call.eq(~limits, p, Dr.Info.own(ns, i, d), i, d)) : Told.right(~limits, Nt.Side.call{}, _, ns, i, d)
+      %oracle.is(~limits, 1n+p, Fc.Def.size(d)) : Told.right(~limits, Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d)
+      call.ok(~limits, 1n+p, Dr.Growth.of(~limits, Fc.Def.size(d)), ns, i, d)
     case Nt.Side.value{} 1n+(+p):
       %side.value(~limits, 1n+p, ns, i, d) : Told.right(~limits, Nt.Side.value{}, _, ns, i, d)
-      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), Po.value.eq(~limits, p, Dr.Info.own(ns, i, d), i, d)) : Told.right(~limits, Nt.Side.value{}, _, ns, i, d)
-      %oracle.is(~limits, 1n+p, Fc.Def.size(d)) : Told.right(~limits, Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d)
-      value.ok(~limits, 1n+p, Dr.Growth.of(limits, Fc.Def.size(d)), ns, i, d)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), Po.value.eq(~limits, p, Dr.Info.own(ns, i, d), i, d)) : Told.right(~limits, Nt.Side.value{}, _, ns, i, d)
+      %oracle.is(~limits, 1n+p, Fc.Def.size(d)) : Told.right(~limits, Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d)
+      value.ok(~limits, 1n+p, Dr.Growth.of(~limits, Fc.Def.size(d)), ns, i, d)
 
 # The object of a def
 # -------------------

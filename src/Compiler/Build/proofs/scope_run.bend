@@ -52,8 +52,8 @@ def run.is(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r: 
 
 # the scope that Scope.go gives
 def Of(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, f: Nm.Trie<Bd.Iface>) -> Bd.Scope:
-  Bd.Scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room(limits)), js, f, Bd.Scope.empty())
+  Bd.Scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Bd.Scope.room(limits))), js, f, Bd.Scope.empty())
 
 # FACT: Scope.of is Scope.go from nothing
 def of.is(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>) -> {Bd.Scope.of(~limits, js, f) == Of(~limits, js, f) : Bd.Scope}:
-  run.is(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room(limits)), js, f, Bd.Scope.empty())
+  run.is(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Bd.Scope.room(limits))), js, f, Bd.Scope.empty())

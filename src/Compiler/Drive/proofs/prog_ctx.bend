@@ -127,7 +127,7 @@ def go.ok(~limits: Cfg.Limits, n: Nat, js: List<&2, List<&2, Word(8n)>>, +r: Bd.
 # what a scope says is true
 def scope.ok(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> True.of(~limits, Bd.Scope.infos(Bd.Scope.of(~limits, js, S.Defs.ifaces(~limits, ds))), ds):
   %Equal.sym(Bd.Scope, Bd.Scope.of(~limits, js, S.Defs.ifaces(~limits, ds)), Srn.Of(~limits, js, S.Defs.ifaces(~limits, ds)), Srn.of.is(~limits, js, S.Defs.ifaces(~limits, ds))) : True.of(~limits, Bd.Scope.infos(_), ds)
-  go.ok(~limits, Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room(limits)), js, Bd.Scope.empty(), ds, +k => Unit{})
+  go.ok(~limits, Nat.add(List.length(&2, List<&2, Word(8n)>, js), Cfg.limit(~Bd.Scope.room(limits))), js, Bd.Scope.empty(), ds, +k => Unit{})
 
 # The law
 # -------

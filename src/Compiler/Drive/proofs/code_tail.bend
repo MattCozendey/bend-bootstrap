@@ -144,8 +144,8 @@ def tail.got(~limits: Cfg.Limits, g: Dr.Got, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +
   match g:
     case Dr.Got.ok{+as}:
       Ki.p2.use(Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>, R.True(Ks.Val.are_terms(xs)), R.Act.is(Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), x, env), k,
-        i => w => (%Equal.sym(Dr.Act, Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), Dr.St.end(Dr.Frs.pushes(~limits, Dr.Abs.fuel(limits), t, Dr.St.is_slow(Dr.St{u, fs, t, o}), fs), go, Dr.St{u, fs, t, o}, Dr.Fin.end(f, as)), Fu.tail.is(~limits, as, u, fs, t, o, go, f)) : R.Act.is(_, x, env);
-          push.ok(~limits, Dr.Abs.fuel(limits), u, fs, t, o, go, fs, Dr.Fin.end(f, as), x, env, r, n, h, gs, a, en(as, each.got(as, R.Cx.env(x), env, xs, i), w))))
+        i => w => (%Equal.sym(Dr.Act, Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f), Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{u, fs, t, o}), fs), go, Dr.St{u, fs, t, o}, Dr.Fin.end(f, as)), Fu.tail.is(~limits, as, u, fs, t, o, go, f)) : R.Act.is(_, x, env);
+          push.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), u, fs, t, o, go, fs, Dr.Fin.end(f, as), x, env, r, n, h, gs, a, en(as, each.got(as, R.Cx.env(x), env, xs, i), w))))
     case Dr.Got.miss{+i}:
       Ac.task.act(Dr.St{u, fs, t, o}, x, env, r, n, h, i, k)
     case Dr.Got.no{}:

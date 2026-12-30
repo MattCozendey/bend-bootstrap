@@ -62,7 +62,7 @@ def sigs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: L
 
 def iface.same(+h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h), +k: List<&2, Word(8n)>) ->
   {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))) : Maybe<&2, Bd.Iface>}:
-  %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))), Co.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Tb.ifs.fresh(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), k)) :
+  %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))), Co.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Tb.ifs.fresh(~Tune.limits(), ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), k)) :
     {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == _ : Maybe<&2, Bd.Iface>}
   %def.same(h, n, ds, e, k) : {Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))) == Co.Iface.of(~Tune.limits(), _, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)) : Maybe<&2, Bd.Iface>}
   Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Ag.Sigs(Op.run(h, n)), Eg.Engine.defs(Op.run(h, n))), Co.Iface.of(~Tune.limits(), Ag.Def.at(Op.run(h, n), k), Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Oj.ifs.ok(h, n, k),

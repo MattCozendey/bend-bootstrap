@@ -544,25 +544,25 @@ def opt.fit(r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, k: Object.fit(flat(
     case Dr.Blocks{None{}, _, _}: k
 
 # what the optimizer does when it may put defs in place of calls
-def call.eq(~limits: Cfg.Limits, +p: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def) -> {Dr.Call.opt(~limits, 1n+p, ns, i, d) == Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)) : Dr.Opt}:
+def call.eq(~limits: Cfg.Limits, +p: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def) -> {Dr.Call.opt(~limits, 1n+p, ns, i, d) == Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)) : Dr.Opt}:
   {==}
 
-def value.eq(~limits: Cfg.Limits, +p: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def) -> {Dr.Value.opt(~limits, 1n+p, ns, i, d) == Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)) : Dr.Opt}:
+def value.eq(~limits: Cfg.Limits, +p: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def) -> {Dr.Value.opt(~limits, 1n+p, ns, i, d) == Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)) : Dr.Opt}:
   {==}
 
 def call.fit(~limits: Cfg.Limits, n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Object.fit(Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d))) -> Object.fit(Bp.Opt.blocks(Dr.Call.opt(~limits, n, ns, i, d))):
   match n:
     case 0n: k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), call.eq(~limits, p, ns, i, d)) : Object.fit(Bp.Opt.blocks(_))
-      opt.fit(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
+      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), call.eq(~limits, p, ns, i, d)) : Object.fit(Bp.Opt.blocks(_))
+      opt.fit(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
 
 def value.fit(~limits: Cfg.Limits, n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Object.fit(Fa.Def.value(Dr.Info.ds(i), d))) -> Object.fit(Bp.Opt.blocks(Dr.Value.opt(~limits, n, ns, i, d))):
   match n:
     case 0n: k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), value.eq(~limits, p, ns, i, d)) : Object.fit(Bp.Opt.blocks(_))
-      opt.fit(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d), k)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), value.eq(~limits, p, ns, i, d)) : Object.fit(Bp.Opt.blocks(_))
+      opt.fit(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d), k)
 
 # The first block of the calls
 # ----------------------------
@@ -686,17 +686,17 @@ def call.good(~limits: Cfg.Limits, n: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2
   match n:
     case 0n: k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, Call.infos(~limits, d, i, js, ds, l), i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Call.infos(~limits, d, i, js, ds, l)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Call.infos(~limits, d, i, js, ds, l)), Dr.Info.ds(i), d)),
+      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, Call.infos(~limits, d, i, js, ds, l), i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Call.infos(~limits, d, i, js, ds, l)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Call.infos(~limits, d, i, js, ds, l)), Dr.Info.ds(i), d)),
         call.eq(~limits, p, Call.infos(~limits, d, i, js, ds, l), i, d)) : Object.good(~limits, Bp.Opt.blocks(_), Dr.Def.home(d), ds)
-      calls.good(~limits, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d)), i, d, js, ds, l, u => Fa.Def.call(Dr.Infos.defs(Call.infos(~limits, d, i, js, ds, l)), Dr.Info.ds(i), d), e, k)
+      calls.good(~limits, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d)), i, d, js, ds, l, u => Fa.Def.call(Dr.Infos.defs(Call.infos(~limits, d, i, js, ds, l)), Dr.Info.ds(i), d), e, k)
 
 def call.entry(~limits: Cfg.Limits, n: Nat, +i: Fc.Info, +d: Cd.Def, +ns: Dr.Infos, k: Takes(Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i)))) ->
   Takes(Bp.Opt.blocks(Dr.Call.opt(~limits, n, ns, i, d)), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i))):
   match n:
     case 0n: k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), call.eq(~limits, p, ns, i, d)) : Takes(Bp.Opt.blocks(_), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i)))
-      calls.entry(~limits, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d)), i, d, ns, u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
+      %Equal.sym(Dr.Opt, Dr.Call.opt(~limits, 1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), call.eq(~limits, p, ns, i, d)) : Takes(Bp.Opt.blocks(_), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i)))
+      calls.entry(~limits, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d)), i, d, ns, u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
 
 # The value of a def
 # ------------------
@@ -751,5 +751,5 @@ def value.good(~limits: Cfg.Limits, n: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&
   match n:
     case 0n: k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, Call.infos(~limits, d, i, js, ds, l), i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Call.infos(~limits, d, i, js, ds, l)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), value.eq(~limits, p, Call.infos(~limits, d, i, js, ds, l), i, d)) : Object.good(~limits, Bp.Opt.blocks(_), Dr.Val.home(d), ds)
-      values.good(~limits, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(limits, Fc.Def.size(d)), i, d, js, ds, l, u => Fa.Def.value(Dr.Info.ds(i), d), e, k)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(~limits, 1n+p, Call.infos(~limits, d, i, js, ds, l), i, d), Dr.Blocks.opt(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Call.infos(~limits, d, i, js, ds, l)}, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), value.eq(~limits, p, Call.infos(~limits, d, i, js, ds, l), i, d)) : Object.good(~limits, Bp.Opt.blocks(_), Dr.Val.home(d), ds)
+      values.good(~limits, Dr.Oracle.of(~limits, 1n+p, Fc.Def.size(d)), Dr.Acts.of(~limits, Fc.Def.size(d)), i, d, js, ds, l, u => Fa.Def.value(Dr.Info.ds(i), d), e, k)

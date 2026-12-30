@@ -65,10 +65,10 @@ def Low(~memory: Rt.Layout, ~limits: Cfg.Limits, f: Nat, p: Fs.Prog, i: List<&2,
 # -----
 
 # what a run in the low language says, the run in Flow says
-def low.flow(~memory: Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, safe: Fs.Safe(p, i, rs), +f: Nat, +m: Word(64n), +gs: List<&2, Bool>, +e: Nt.End,
-  +h: {Low(~Lm.Memory.layout(memory), ~limits, f, p, i, rs, m, gs) == e : Nt.End}, +s: {Ss.End.is_said(e) == True{} : Bool}) -> &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(e) : Nt.End}:
+def low.flow(~memory: Unit -> Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, safe: Fs.Safe(p, i, rs), +f: Nat, +m: Word(64n), +gs: List<&2, Bool>, +e: Nt.End,
+  +h: {Low(~Lm.Memory.layout(memory(Unit{})), ~limits, f, p, i, rs, m, gs) == e : Nt.End}, +s: {Ss.End.is_said(e) == True{} : Bool}) -> &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(e) : Nt.End}:
   %h : &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Ss.End.said(_) : Nt.End}
-  Ss.a_run_says_what_flow_says(~memory, ~limits, p, ok, i, rs, safe, f, Nat.min(Word.to_nat(64n, m), 65536n), pages.fit(m), gs, (%Equal.sym(Nt.End, Low(~Lm.Memory.layout(memory), ~limits, f, p, i, rs, m, gs), e, h) : {Ss.End.is_said(_) == True{} : Bool}; s : {Ss.End.is_said(Low(~Lm.Memory.layout(memory), ~limits, f, p, i, rs, m, gs)) == True{} : Bool}))
+  Ss.a_run_says_what_flow_says(~memory, ~limits, p, ok, i, rs, safe, f, Nat.min(Word.to_nat(64n, m), 65536n), pages.fit(m), gs, (%Equal.sym(Nt.End, Low(~Lm.Memory.layout(memory(Unit{})), ~limits, f, p, i, rs, m, gs), e, h) : {Ss.End.is_said(_) == True{} : Bool}; s : {Ss.End.is_said(Low(~Lm.Memory.layout(memory(Unit{})), ~limits, f, p, i, rs, m, gs)) == True{} : Bool}))
 
 # what the run in Flow says of the book ds, Eval says
 def flow.k(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +tr: Sn.Session.Trace, +E: Nt.End, +e: {E == Nu.Trace.end(tr) : Nt.End},
@@ -87,8 +87,8 @@ def flow.eval.of(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<
   flow.eval(~limits, n, ds, hs, ok, i, rs, tr, m, Equal.trans(Nt.End, Fs.Flow.run(m, Pr.Book.prog(~limits, n, ds, hs), i, rs), Ss.End.said(Nu.Trace.end(tr)), Nu.Trace.end(tr), e, said.same(tr)))
 
 # what the program of the book ds says, Eval says
-def sound(~memory: Lm.Memory, ~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~limits, n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(~limits, n, ds, hs)) == True{} : Bool}, +f: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
-  +m: Word(64n), +gs: List<&2, Bool>, +tr: Sn.Session.Trace, +e: {Low(~Lm.Memory.layout(memory), ~limits, f, Pr.Book.prog(~limits, n, ds, hs), i, rs, m, gs) == Nu.Trace.end(tr) : Nt.End}) -> &ns: List<&2, Nat> -> {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}:
+def sound(~memory: Unit -> Lm.Memory, ~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~limits, n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(~limits, n, ds, hs)) == True{} : Bool}, +f: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
+  +m: Word(64n), +gs: List<&2, Bool>, +tr: Sn.Session.Trace, +e: {Low(~Lm.Memory.layout(memory(Unit{})), ~limits, f, Pr.Book.prog(~limits, n, ds, hs), i, rs, m, gs) == Nu.Trace.end(tr) : Nt.End}) -> &ns: List<&2, Nat> -> {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}:
   flow.eval.of(~limits, n, ds, hs, hs.ok, i, rs, tr, low.flow(~memory, ~limits, Pr.Book.prog(~limits, n, ds, hs), ok, i, rs, Pr.prog.safe(~limits, n, ds, hs, hs.ok, i, rs), f, m, gs, Nu.Trace.end(tr), e, said(tr)))
 
 # Complete
@@ -164,13 +164,13 @@ def low.each(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog, +i: List<&2, 
   (+f, k) = h
   (f, m => gs => says.of(Low(~memory, ~limits, f, p, i, rs, m, gs), tr, k(Nat.min(Word.to_nat(64n, m), 65536n), pages.fit(m), gs)))
 
-def flow.low(~memory: Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +tr: Sn.Session.Trace, h: &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Lows(~Lm.Memory.layout(memory), ~limits, p, i, rs, tr):
+def flow.low(~memory: Unit -> Lm.Memory, ~limits: Cfg.Limits, +p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +tr: Sn.Session.Trace, h: &k: Nat -> {Fs.Flow.run(k, p, i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Lows(~Lm.Memory.layout(memory(Unit{})), ~limits, p, i, rs, tr):
   (+k, e) = h
-  low.each(~Lm.Memory.layout(memory), ~limits, p, i, rs, tr, use({Ss.End.is_said(Nu.Trace.end(tr)) == True{} : Bool}, Each(~Lm.Memory.layout(memory), ~limits, p, i, rs, Nu.Trace.end(tr)),
-    (%e : @s: {Ss.End.is_said(_) == True{} : Bool} -> Each(~Lm.Memory.layout(memory), ~limits, p, i, rs, _); s => Ss.flow_says_what_a_run_says(~memory, ~limits, p, ok, i, rs, k, s) : @s: {Ss.End.is_said(Nu.Trace.end(tr)) == True{} : Bool} -> Each(~Lm.Memory.layout(memory), ~limits, p, i, rs, Nu.Trace.end(tr))), said(tr)))
+  low.each(~Lm.Memory.layout(memory(Unit{})), ~limits, p, i, rs, tr, use({Ss.End.is_said(Nu.Trace.end(tr)) == True{} : Bool}, Each(~Lm.Memory.layout(memory(Unit{})), ~limits, p, i, rs, Nu.Trace.end(tr)),
+    (%e : @s: {Ss.End.is_said(_) == True{} : Bool} -> Each(~Lm.Memory.layout(memory(Unit{})), ~limits, p, i, rs, _); s => Ss.flow_says_what_a_run_says(~memory, ~limits, p, ok, i, rs, k, s) : @s: {Ss.End.is_said(Nu.Trace.end(tr)) == True{} : Bool} -> Each(~Lm.Memory.layout(memory(Unit{})), ~limits, p, i, rs, Nu.Trace.end(tr))), said(tr)))
 
 # what Eval says of the book ds, its program says too, or it ends for want of memory; in
 # one number of steps for all engines
-def complete(~memory: Lm.Memory, ~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~limits, n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(~limits, n, ds, hs)) == True{} : Bool}, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace,
-  h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Lows(~Lm.Memory.layout(memory), ~limits, Pr.Book.prog(~limits, n, ds, hs), i, rs, tr):
+def complete(~memory: Unit -> Lm.Memory, ~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~limits, n, ds, hs), +ok: {Fs.Prog.is_ok(Pr.Book.prog(~limits, n, ds, hs)) == True{} : Bool}, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace,
+  h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Lows(~Lm.Memory.layout(memory(Unit{})), ~limits, Pr.Book.prog(~limits, n, ds, hs), i, rs, tr):
   flow.low(~memory, ~limits, Pr.Book.prog(~limits, n, ds, hs), ok, i, rs, tr, eval.flow(~limits, n, ds, hs, hs.ok, i, rs, ns, tr, h))

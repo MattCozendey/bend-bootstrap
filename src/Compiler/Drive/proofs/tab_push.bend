@@ -67,9 +67,9 @@ def push.step(~limits: Cfg.Limits, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.M
 
 # how many frames go with the first one
 def More(~limits: Cfg.Limits, +vs: List<&2, Dr.Sym>, +rest: List<&2, Dr.Fr>) -> Nat:
-  Dr.Frs.count(rest, False{}, Nat.sub(Dr.Frs.room(limits), Nat.max(1n, Dr.Syms.weight(vs))))
+  Dr.Frs.count(rest, False{}, Nat.sub(Cfg.limit(~Dr.Frs.room(limits)), Nat.max(1n, Dr.Syms.weight(vs))))
 
-def count.is(~limits: Cfg.Limits, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>) -> {Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, rest}, True{}, Dr.Frs.room(limits)) == 1n+More(~limits, vs, rest) : Nat}:
+def count.is(~limits: Cfg.Limits, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>) -> {Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, rest}, True{}, Cfg.limit(~Dr.Frs.room(limits))) == 1n+More(~limits, vs, rest) : Nat}:
   {==}
 
 def take.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.take(&2, Dr.Fr, Con{f, rest}, 1n+k) == Con{f, List.take(&2, Dr.Fr, rest, k)} : List<&2, Dr.Fr>}:

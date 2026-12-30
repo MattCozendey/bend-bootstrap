@@ -293,9 +293,9 @@ def round.got(~limits: Cfg.Limits, g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Boo
   match g:
     case Dr.Got.ok{+as}:
       (i, w) = c
-      %Equal.sym(Dr.Act, Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(~limits, Dr.Abs.fuel(limits), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(~limits, as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
-      %Equal.sym(Dr.End, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as), Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, goto.is(Dr.Loop.tpl(k, ds, ks), as)) : R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Dr.Abs.fuel(limits), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, _), x, env)
-      Tl.push.ok(~limits, Dr.Abs.fuel(limits), Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, x, env, r, n, h, gs, a,
+      %Equal.sym(Dr.Act, Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(~limits, as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
+      %Equal.sym(Dr.End, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as), Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, goto.is(Dr.Loop.tpl(k, ds, ks), as)) : R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, _), x, env)
+      Tl.push.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, x, env, r, n, h, gs, a,
         go => round.end(ks, ds, k, t, x, env, r, n, tb, vs, gs, k0, m, (%go : R.Went(_, x, n); went), ss, dv, s, b, as, e, i, w))
     case Dr.Got.miss{+i}:
       Ac.task.act(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n, h, i, c)

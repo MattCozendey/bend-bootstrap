@@ -2,7 +2,7 @@
 # ==============================================
 
 import Base
-import ../../../Targets/Wasm/tuning.bend as Tune
+import ../../../Compiler/shared.bend as Cfg
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
@@ -63,31 +63,31 @@ def core.name(d: Bk.Def) -> {Bd.Def.name(Bd.Def.core(d)) == Bd.Def.name(d) : Lis
     case Bk.Def{_, _, _, _}:
       {==}
 
-def ifs.fresh.if(b: Bool, +d: Bk.Def, +rest: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(Bd.Def.name(d), k) == b : Bool},
-  ih: {Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t)) == Eg.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), fd, sg, t) : Maybe<&2, Bd.Iface>}) ->
-  {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))) == Eg.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}:
+def ifs.fresh.if(~limits: Cfg.Limits, b: Bool, +d: Bk.Def, +rest: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(Bd.Def.name(d), k) == b : Bool},
+  ih: {Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~limits, rest, fd, sg, t)) == Eg.Iface.of(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), fd, sg, t) : Maybe<&2, Bd.Iface>}) ->
+  {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))) == Eg.Iface.of(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}:
   match b:
     case True{}:
-      %Np.name.eq(Bd.Def.name(d), k, e) : {Nm.Trie.get(Bd.Iface, _, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))) == Eg.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, _, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}
+      %Np.name.eq(Bd.Def.name(d), k, e) : {Nm.Trie.get(Bd.Iface, _, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))) == Eg.Iface.of(~limits, Nm.Trie.get(Bk.Def, _, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, Bd.Def.name(d), Bd.Defs.of(Con{d, rest})), Some{Bd.Def.core(d)}, def.here(d, rest)) :
-        {Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))) == Eg.Iface.of(~Tune.limits(), _, fd, sg, t) : Maybe<&2, Bd.Iface>}
-      Np.get.same(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))
+        {Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))) == Eg.Iface.of(~limits, _, fd, sg, t) : Maybe<&2, Bd.Iface>}
+      Np.get.same(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))
     case False{}:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), def.rest(d, rest, k, e)) :
-        {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))) == Eg.Iface.of(~Tune.limits(), _, fd, sg, t) : Maybe<&2, Bd.Iface>}
-      %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))), Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t)),
-        Np.get.other(Bd.Iface, k, Bd.Def.name(d), Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t), Np.name.sym(Bd.Def.name(d), k, e))) : {_ == Eg.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), fd, sg, t) : Maybe<&2, Bd.Iface>}
+        {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))) == Eg.Iface.of(~limits, _, fd, sg, t) : Maybe<&2, Bd.Iface>}
+      %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))), Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~limits, rest, fd, sg, t)),
+        Np.get.other(Bd.Iface, k, Bd.Def.name(d), Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t), Np.name.sym(Bd.Def.name(d), k, e))) : {_ == Eg.Iface.of(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), fd, sg, t) : Maybe<&2, Bd.Iface>}
       ih
 
 # and so are the Iface
-def ifs.fresh(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~Tune.limits(), ds, fd, sg, t)) == Eg.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), fd, sg, t) : Maybe<&2, Bd.Iface>}:
+def ifs.fresh(~limits: Cfg.Limits, ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(Bd.Iface, k, Bd.Defs.ifaces(~limits, ds, fd, sg, t)) == Eg.Iface.of(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), fd, sg, t) : Maybe<&2, Bd.Iface>}:
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
       %Equal.sym(List<&2, Word(8n)>, Bd.Def.name(Bd.Def.core(d)), Bd.Def.name(d), core.name(d)) :
-        {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, _, Some{Bd.Def.iface(~Tune.limits(), fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~Tune.limits(), rest, fd, sg, t))) == Eg.Iface.of(~Tune.limits(), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}
-      ifs.fresh.if(Sd.Name.is_eq(Bd.Def.name(d), k), d, rest, fd, sg, t, k, {==}, ifs.fresh(rest, fd, sg, t, k))
+        {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, _, Some{Bd.Def.iface(~limits, fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(~limits, rest, fd, sg, t))) == Eg.Iface.of(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}
+      ifs.fresh.if(~limits, Sd.Name.is_eq(Bd.Def.name(d), k), d, rest, fd, sg, t, k, {==}, ifs.fresh(~limits, rest, fd, sg, t, k))
 
 # Names that are nowhere
 # ----------------------

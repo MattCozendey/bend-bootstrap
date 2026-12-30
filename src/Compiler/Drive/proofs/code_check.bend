@@ -114,5 +114,5 @@ def data.of(~limits: Cfg.Limits, d: Dr.Dat, +a: Cd.Atom, +c2: Cd.Code, +e: List<
 def code.data(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Se.at(Cd.Code.data{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.data{a, c2}, e, fs, t, o, cx, x, env):
   Se.one.use(Cd.Code.data{a, c2}, a, xs => gs => v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{c2, xs, gs}), e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.data{a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => v => p => b => k0 => d => s => k => data.of(~limits, Dr.Tab.data(Dr.Data.limit(limits), t, [Dr.Atom.sym(e, a)]), a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, s, k,
-      Da.dat.all(Dr.Data.limit(limits), [Dr.Atom.sym(e, a)], t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.data{a, c2}, e}, fs, t, o, x, env, r, n, h), Sy.one(v), Sy.syms.one(Dr.Atom.sym(e, a), R.Cx.defs(x), r, v, s))))
+    xs => gs => v => p => b => k0 => d => s => k => data.of(~limits, Dr.Tab.data(Cfg.limit(~Dr.Data.limit(limits)), t, [Dr.Atom.sym(e, a)]), a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, s, k,
+      Da.dat.all(Cfg.limit(~Dr.Data.limit(limits)), [Dr.Atom.sym(e, a)], t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.data{a, c2}, e}, fs, t, o, x, env, r, n, h), Sy.one(v), Sy.syms.one(Dr.Atom.sym(e, a), R.Cx.defs(x), r, v, s))))

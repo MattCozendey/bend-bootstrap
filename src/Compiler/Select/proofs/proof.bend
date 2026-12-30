@@ -41,5 +41,5 @@ def Raw.a_program_is_valid(memory, p, ok):
       +h3 = K.and.l(t1 && t2 && t3, t4, h4)
       +h2 = K.and.l(t1 && t2, t3, h3)
       (V.Depths(),
-        (%Equal.sym(Rup.Source, Raw.Prog.sel(~Lm.Memory.layout(memory), Fs.Prog{st, ps}), So.Source.of(Lm.Memory.layout(memory), st, ps), So.source.eq(~Lm.Memory.layout(memory), st, ps)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), _), V.Depths()) == True{} : Bool};
-         program.valid(~Lm.Memory.layout(memory), Lm.Memory.layout(memory), Lm.Memory.fits(memory), st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))
+        (%Equal.sym(Rup.Source, Raw.Prog.sel(~Lm.Memory.layout(memory(Unit{})), Fs.Prog{st, ps}), So.Source.of(Lm.Memory.layout(memory(Unit{})), st, ps), So.source.eq(~Lm.Memory.layout(memory(Unit{})), st, ps)) : {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), _), V.Depths()) == True{} : Bool};
+         program.valid(~Lm.Memory.layout(memory(Unit{})), Lm.Memory.layout(memory(Unit{})), Lm.Memory.fits(memory(Unit{})), st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))

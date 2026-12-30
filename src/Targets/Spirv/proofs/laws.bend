@@ -492,8 +492,8 @@ def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
 def inside.prog.of(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Mo.Bytes(),
   +made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},
   safe: @+i: Mo.Bytes() -> @+rs: List<&2, Mo.Bytes()> -> Fs.Safe(p, i, rs)) -> Mo.Inside(w):
-  Mo.inside.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most, w, made, Smo.valid(~Lyt.memory(), ~Tune.limits(), p, ok),
-    i => rs => m => f0 => oks => Ss.a_run_is_never_wrong(~Lyt.memory(), ~Tune.limits(), p, ok, i, rs, safe(i, rs), f0, Ls.Pages(m), Mo.pages.fit(m), oks))
+  Mo.inside.of(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), p), most, w, made, Smo.valid(~Lyt.memory, ~Tune.limits(), p, ok),
+    i => rs => m => f0 => oks => Ss.a_run_is_never_wrong(~Lyt.memory, ~Tune.limits(), p, ok, i, rs, safe(i, rs), f0, Ls.Pages(m), Mo.pages.fit(m), oks))
 
 def inside.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs),
   +ok: {Fs.Prog.is_ok(Pr.Book.prog(~Tune.limits(), n, ds, hs)) == True{} : Bool}, +most: U32, +w: Mo.Bytes(),

@@ -6,7 +6,7 @@
 # that say whether it is a primitive (prims.sub).
 
 import Base
-import ../../../Targets/Wasm/tuning.bend as Tune
+import ../../../Compiler/shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -373,9 +373,9 @@ def within.names(r: Bd.Scope, -ks: Names(), w: Within(r, ks)) -> St.Sub(Bd.Scope
       x
 
 # FACT: the scope of a def of the group looks at names of the group alone
-def scoped.sub(+js: Names(), +ifs: Nm.Trie<Bd.Iface>, +ks: Names(), +c: Known(ks, ks, ifs), +s: St.Sub(js, ks)) -> St.Sub(Bd.Scope.names(Bd.Scope.of(~Tune.limits(), js, ifs)), ks):
-  %Equal.sym(Bd.Scope, Bd.Scope.of(~Tune.limits(), js, ifs), Srn.Of(~Tune.limits(), js, ifs), Srn.of.is(~Tune.limits(), js, ifs)) : St.Sub(Bd.Scope.names(_), ks)
-  within.names(Srn.Of(~Tune.limits(), js, ifs), ks, scope.go(Nat.add(List.length(&2, Name(), js), Bd.Scope.room(Tune.limits())), js, ifs, Bd.Scope.empty(), ks, c, s, Tuple{Unit{}, Unit{}}))
+def scoped.sub(~limits: Cfg.Limits, +js: Names(), +ifs: Nm.Trie<Bd.Iface>, +ks: Names(), +c: Known(ks, ks, ifs), +s: St.Sub(js, ks)) -> St.Sub(Bd.Scope.names(Bd.Scope.of(~limits, js, ifs)), ks):
+  %Equal.sym(Bd.Scope, Bd.Scope.of(~limits, js, ifs), Srn.Of(~limits, js, ifs), Srn.of.is(~limits, js, ifs)) : St.Sub(Bd.Scope.names(_), ks)
+  within.names(Srn.Of(~limits, js, ifs), ks, scope.go(Nat.add(List.length(&2, Name(), js), Cfg.limit(~Bd.Scope.room(limits))), js, ifs, Bd.Scope.empty(), ks, c, s, Tuple{Unit{}, Unit{}}))
 
 def info.names(i: Fc.Info, +d: Bk.Def, +ks: Names(), s: St.Sub(Bd.Def.names(d), ks)) -> St.Sub(Iface.names(Some{Bd.Iface.of(i, d)}), ks):
   match i:
@@ -384,7 +384,7 @@ def info.names(i: Fc.Info, +d: Bk.Def, +ks: Names(), s: St.Sub(Bd.Def.names(d), 
     case Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}: s
     case Fc.Info{_, _, None{}, _, _}: Unit{}
 
-def iface.names(d: Maybe<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(~Tune.limits(), d, fd, sg, t)), ks):
+def iface.names(~limits: Cfg.Limits, d: Maybe<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(~limits, d, fd, sg, t)), ks):
   match d:
-    case Some{+d0}: info.names(Fc.Def.info(~Tune.limits(), d0, u => Bd.Def.code(fd, sg, d0), Pm.Prims.at(t, Bd.Def.name(d0))), d0, ks, s)
+    case Some{+d0}: info.names(Fc.Def.info(~limits, d0, u => Bd.Def.code(fd, sg, d0), Pm.Prims.at(t, Bd.Def.name(d0))), d0, ks, s)
     case None{}: Unit{}

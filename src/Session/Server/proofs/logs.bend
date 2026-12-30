@@ -57,7 +57,7 @@ def try.is(+st: En.Engine) -> {Co.Engine.try(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~
 # FACT: a compile ends with a program without changes
 def try.quiet(+st: En.Engine) -> An.Quiet(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, En.Engine.try(st)):
   %try.is(st) : An.Quiet(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, _)
-  An.try.quiet(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st)
+  An.try.quiet(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st)
 
 # What the engine keeps of a compile
 # ----------------------------------
