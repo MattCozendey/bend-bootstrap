@@ -5,6 +5,7 @@
 # words. The laws of spec.bend follow from these and from those of raw_spec.bend.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -13,18 +14,18 @@ import ../impl.bend as Sl
 # Programs
 # --------
 
-def Parts.mid(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+def Parts.mid(~limits: Cfg.Limits, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match ps:
     case Nil{}:
       Nil{}
     case Con{Fs.Part{h, +bs}, rest}:
-      Con{Fs.Part{h, Sl.Home.joined(bs)}, Parts.mid(rest)}
+      Con{Fs.Part{h, Sl.Home.joined(~limits, bs)}, Parts.mid(~limits, rest)}
 
 # p with its homes joined
-def Prog.mid(p: Fs.Prog) -> Fs.Prog:
+def Prog.mid(~limits: Cfg.Limits, p: Fs.Prog) -> Fs.Prog:
   match p:
     case Fs.Prog{+st, ps}:
-      Fs.Prog{Sl.Home.joined(st), Parts.mid(ps)}
+      Fs.Prog{Sl.Home.joined(~limits, st), Parts.mid(~limits, ps)}
 
 def Parts.recode(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match ps:
@@ -40,21 +41,21 @@ def Prog.recode(p: Fs.Prog) -> Fs.Prog:
       Fs.Prog{Sl.Home.recode(st), Parts.recode(ps)}
 
 # what Select compiles (Sl.Home.blocks)
-def Parts.join(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
-  Parts.recode(Parts.mid(ps))
+def Parts.join(~limits: Cfg.Limits, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+  Parts.recode(Parts.mid(~limits, ps))
 
-def Prog.join(p: Fs.Prog) -> Fs.Prog:
-  Prog.recode(Prog.mid(p))
+def Prog.join(~limits: Cfg.Limits, p: Fs.Prog) -> Fs.Prog:
+  Prog.recode(Prog.mid(~limits, p))
 
 # the blocks of p, those of p joined, and those that Select compiles
 def Raw(p: Fs.Prog) -> List<&2, Fl.Block>:
   Fs.Prog.blocks(p)
 
-def Mid(p: Fs.Prog) -> List<&2, Fl.Block>:
-  Fs.Prog.blocks(Prog.mid(p))
+def Mid(~limits: Cfg.Limits, p: Fs.Prog) -> List<&2, Fl.Block>:
+  Fs.Prog.blocks(Prog.mid(~limits, p))
 
-def New(p: Fs.Prog) -> List<&2, Fl.Block>:
-  Fs.Prog.blocks(Prog.join(p))
+def New(~limits: Cfg.Limits, p: Fs.Prog) -> List<&2, Fl.Block>:
+  Fs.Prog.blocks(Prog.join(~limits, p))
 
 # Blocks
 # ------
@@ -73,15 +74,15 @@ def In(p: Fs.Prog, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Data:
       Among(ps, h, all)
 
 # b2 is the block b, or b joined with the others of its home
-def Becomes(+p: Fs.Prog, +b: Fl.Block, +b2: Fl.Block) -> Data:
-  Either<&2, &2, {b == b2 : Fl.Block}, Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, List<&2, Fl.Block>, +all => Sigma<&2, &2, In(p, h, all), _ => {Sl.Block.join(b, h, all) == b2 : Fl.Block}>>>>
+def Becomes(~limits: Cfg.Limits, +p: Fs.Prog, +b: Fl.Block, +b2: Fl.Block) -> Data:
+  Either<&2, &2, {b == b2 : Fl.Block}, Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, List<&2, Fl.Block>, +all => Sigma<&2, &2, In(p, h, all), _ => {Sl.Block.join(~limits, b, h, all) == b2 : Fl.Block}>>>>
 
-def Pairs(+p: Fs.Prog, a: Maybe<&2, Fl.Block>, b: Maybe<&2, Fl.Block>) -> Data:
+def Pairs(~limits: Cfg.Limits, +p: Fs.Prog, a: Maybe<&2, Fl.Block>, b: Maybe<&2, Fl.Block>) -> Data:
   match a b:
     case None{} None{}:
       Unit
     case Some{+x} Some{+y}:
-      Becomes(p, x, y)
+      Becomes(~limits, p, x, y)
     case _ _:
       Empty
 
@@ -111,10 +112,11 @@ def Goes(+n: Nat, +bs: List<&2, Fl.Block>, +k: Maybe<&2, Fl.Val>, +i: List<&2, W
 
 # LAW: the block f of p joined is that of p, or this one joined
 law a_joined_block_is_the_block:
+  for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
   for +f: Nt.Fn
-  Pairs(p, Fl.Block.find(Raw(p), f), Fl.Block.find(Mid(p), f))
+  Pairs(~limits, p, Fl.Block.find(Raw(p), f), Fl.Block.find(Mid(~limits, p), f))
 
 # LAW: the blocks that joining takes from a home are those of p
 law a_block_of_a_home_is_there:
@@ -131,11 +133,12 @@ law a_block_of_a_home_is_there:
 # LAW: a turn of p goes wrong, or after n or more steps a turn of p joined is as far, and
 # has held no more words
 law a_joined_turn_goes_the_same:
+  for ~limits: Cfg.Limits
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
   for +k: Maybe<&2, Fl.Val>
   for +i: List<&2, Word(8n)>
   for +n: Nat
   Either<&2, &2, Sigma<&2, &2, Nat, m => {Goes(m, Raw(p), k, i) == Fl.Step.wrong{} : Fl.Step}>,
-    Sigma<&2, &2, Nat, +a => Sigma<&2, &2, Nat, +b => Sigma<&2, &2, Ends(Goes(Nat.add(n, a), Raw(p), k, i), Goes(Nat.add(n, b), Mid(p), k, i)), _ =>
-      {Nat.is_le(Fs.Turn.words(Nat.add(n, b), Mid(p), k, i), Fs.Turn.words(Nat.add(n, a), Raw(p), k, i)) == True{} : Bool}>>>>
+    Sigma<&2, &2, Nat, +a => Sigma<&2, &2, Nat, +b => Sigma<&2, &2, Ends(Goes(Nat.add(n, a), Raw(p), k, i), Goes(Nat.add(n, b), Mid(~limits, p), k, i)), _ =>
+      {Nat.is_le(Fs.Turn.words(Nat.add(n, b), Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(n, a), Raw(p), k, i)) == True{} : Bool}>>>>

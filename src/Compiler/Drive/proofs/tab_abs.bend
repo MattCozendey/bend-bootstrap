@@ -11,6 +11,7 @@
 # not end well.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -387,21 +388,21 @@ def new.ok(room: Bool, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +en
     case False{}:
       fail.any(b, x, env, r, hole, q, w, y, h)
 
-def nam.ok(hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), tk: R.TabOk(t, x, env, r), e: {Dr.Abs.seen(b, i) == hit : Maybe<&2, Dr.Sym>},
-  h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.nam(hit, t, bd, b, i), x, env, r, hole, q, w, y):
+def nam.ok(~limits: Cfg.Limits, hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Rho.at(r, i), y), tk: R.TabOk(t, x, env, r), e: {Dr.Abs.seen(b, i) == hit : Maybe<&2, Dr.Sym>},
+  h: Out(b, p => Any(p), x, env, r, hole, q, w)) -> Visits(Dr.Abs.nam(~limits, hit, t, bd, b, i), x, env, r, hole, q, w, y):
   match hit:
     case Some{+s}:
       weak(b, p => Named(s, x, y, p), p => Named(s, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), seen.out(b, i, s, x, env, r, hole, q, w, y, hy, e, h), p => g => g)
     case None{}:
-      new.ok(Dr.Abs.has_room(b), t, bd, b, i, x, env, r, hole, q, w, y, hy, tk, h)
+      new.ok(Dr.Abs.has_room(~limits, b), t, bd, b, i, x, env, r, hole, q, w, y, hy, tk, h)
 
 # a symbol that stands for y
-def visit.ok(s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Sym.den(R.Cx.defs(x), r, s), y), tk: R.TabOk(t, x, env, r), h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->
-  Visits(Dr.Abs.visit(s, t, bd, b), x, env, r, hole, q, w, y):
+def visit.ok(~limits: Cfg.Limits, s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w: Nat, +y: Cd.Val, +hy: R.Is(D.Sym.den(R.Cx.defs(x), r, s), y), tk: R.TabOk(t, x, env, r), h: Out(b, p => Any(p), x, env, r, hole, q, w)) ->
+  Visits(Dr.Abs.visit(~limits, s, t, bd, b), x, env, r, hole, q, w, y):
   match s:
     case Dr.Sym.imm{+u}:
       weak(b, p => Any(p), p => Named(Dr.Sym.imm{u}, x, y, p), x, env, r, hole, q, w, Nat.add(W.one(y), w), W.le.more(W.one(y), w), h, p => g => hy)
     case Dr.Sym.con{+a, +c}:
       N.con.look(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, c), y, hy)
     case Dr.Sym.nam{+i}:
-      nam.ok(Dr.Abs.seen(b, i), t, bd, b, i, x, env, r, hole, q, w, y, hy, tk, {==}, h)
+      nam.ok(~limits, Dr.Abs.seen(b, i), t, bd, b, i, x, env, r, hole, q, w, y, hy, tk, {==}, h)

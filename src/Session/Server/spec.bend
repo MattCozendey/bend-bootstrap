@@ -251,12 +251,12 @@ law a_module_has_a_last_part:
 def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
   match fits:
     case True{}:
-      Bd.Known.of(n, ds)
+      Bui.Known.fresh(n, ds)
     case False{}:
-      Bd.Known.of(0n, ds)
+      Bui.Known.fresh(0n, ds)
 
 def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
-  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
+  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bui.Known.fresh(n, ds))), n, ds)
 
 def Walk.has(w: Wk.Walk<Bd.Book, Ob.Obj>, h: Nt.Home) -> Bool:
   match w:
@@ -314,7 +314,7 @@ def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: 
   Either<&2, &2,
     Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
       Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
-        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
           {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
     Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
 
@@ -376,7 +376,7 @@ def Book.is_apart(ds: Book(), +ks: Names()) -> Bool:
 
 # whether our solver finds the book ds, as a compile of it says; the code of each def depends on it
 def Book.found(+ds: Book()) -> Bool:
-  Bd.Known.found(Bd.Known.of(0n, ds))
+  Bd.Known.found(Bui.Known.fresh(0n, ds))
 
 # the book es has the defs of the book ds with the names ks as they were: the same terms, or
 # none for a name that had none; and our solver says of es what it says of ds
@@ -430,4 +430,4 @@ law an_untouched_group_is_not_optimized_again:
   for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
   exs ms: List<&2, Sv.Made>
   exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
-  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}

@@ -6,6 +6,7 @@
 # (Few). So the program fits (status_fits.bend), and Status.module is its module.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Compiler/Native/proofs/limits.bend as Li
 import ../../../../Shared/proofs/num.bend as N
@@ -177,9 +178,9 @@ def status.bytes(+rt: Ob.Obj, +s: Nt.Wd) -> {Bui.Status.module(rt, s) == Lk.Link
 def layout.few(+y: Rt.Layout) -> {Few(Oj.Funs.put(Rt.Runtime.funs.of(y))) == True{} : Bool}:
   {==}
 
-def runtime.few() -> {Few(Oj.Funs.put(Rt.Runtime.funs())) == True{} : Bool}:
-  %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) : {Few(Oj.Funs.put(_)) == True{} : Bool}
-  layout.few(Rt.Layout.main())
+def runtime.few() -> {Few(Oj.Funs.put(Rt.Runtime.funs(~Tune.layout()))) == True{} : Bool}:
+  %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), Se.runtime.eq(~Tune.layout())) : {Few(Oj.Funs.put(_)) == True{} : Bool}
+  layout.few(Tune.layout())
 
 # the last number alone (plain_rt.bend)
 def few.small(+fs: List<&2, Em.Body>, h: {Few(fs) == True{} : Bool}) -> {Small(Sm.Funs.most(fs)) == True{} : Bool}:
@@ -232,8 +233,8 @@ def own.module(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: {Few(Oj.Funs.put(rs)) == Tru
       both.fit(Oj.Funs.put(rs), Status.rest(s), h, g)))
 
 # the program as Link and Select speak of it
-def status.source(+none: Bool) -> {Rup.Source{Rt.Runtime.funs(), Status.start(Ss.Status.word(none)), Nil{}} == Ss.Status.source(none) : Rup.Source}:
-  Se.source.same(Rup.Source{Rt.Runtime.funs(), Status.start(Ss.Status.word(none)), Nil{}}, Ss.Status.source(none), ({==}, ({==}, {==})))
+def status.source(+none: Bool) -> {Rup.Source{Rt.Runtime.funs(~Tune.layout()), Status.start(Ss.Status.word(none)), Nil{}} == Ss.Status.source(~Tune.layout(), none) : Rup.Source}:
+  Se.source.same(Rup.Source{Rt.Runtime.funs(~Tune.layout()), Status.start(Ss.Status.word(none)), Nil{}}, Ss.Status.source(~Tune.layout(), none), ({==}, ({==}, {==})))
 
 def objs.nil() -> {Nil{} == Ls.Parts.objs(Nil{}) : List<&2, Nu.Part>}:
   {==}
@@ -241,11 +242,11 @@ def objs.nil() -> {Nil{} == Ls.Parts.objs(Nil{}) : List<&2, Nu.Part>}:
 # LAW
 def Bup.module.status(none):
   +s = Ss.Status.word(none)
-  +c = {Rup.Source{Rt.Runtime.funs(), Status.start(s), Nil{}} : Rup.Source}
-  %status.source(none) : {Ls.Source.module(_) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), s)} : Maybe<&2, List<&2, Word(8n)>>}
-  %Wp.source.module(c) : {_ == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), s)} : Maybe<&2, List<&2, Word(8n)>>}
-  %Wp.source.linked(Rt.Runtime.funs(), Status.start(s), Nil{}) : {Lk.Linked.module(_) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), s)} : Maybe<&2, List<&2, Word(8n)>>}
-  %objs.nil() : {Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs()), Status.start(s)), _)) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), s)} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(Ob.Obj, Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs()), Status.start(s)), Bui.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), s), status.own(Ob.Obj.of(Rt.Runtime.funs()), s)) :
-    {Lk.Linked.module(Nu.Parts.linked(_, Nil{})) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), s)} : Maybe<&2, List<&2, Word(8n)>>}
-  own.module(Rt.Runtime.funs(), s, runtime.few(), rest.little(none))
+  +c = {Rup.Source{Rt.Runtime.funs(~Tune.layout()), Status.start(s), Nil{}} : Rup.Source}
+  %status.source(none) : {Ls.Source.module(_) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s)} : Maybe<&2, List<&2, Word(8n)>>}
+  %Wp.source.module(c) : {_ == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s)} : Maybe<&2, List<&2, Word(8n)>>}
+  %Wp.source.linked(Rt.Runtime.funs(~Tune.layout()), Status.start(s), Nil{}) : {Lk.Linked.module(_) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s)} : Maybe<&2, List<&2, Word(8n)>>}
+  %objs.nil() : {Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Status.start(s)), _)) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s)} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(Ob.Obj, Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Status.start(s)), Bui.Status.runtime(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s), status.own(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s)) :
+    {Lk.Linked.module(Nu.Parts.linked(_, Nil{})) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), s)} : Maybe<&2, List<&2, Word(8n)>>}
+  own.module(Rt.Runtime.funs(~Tune.layout()), s, runtime.few(), rest.little(none))

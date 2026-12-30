@@ -2,6 +2,7 @@
 # ===============================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -33,25 +34,25 @@ import ./name_parts.bend as Nr
 # -----
 
 # asks: the code looks for a constructor
-def split.ask(d: Bool, asks: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
+def split.ask(~limits: Cfg.Limits, d: Bool, asks: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +v: Cd.Val, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(e0, x, i, env, r, v),
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}, w: {Dr.Code.is_mat(c2, List.length(&2, Dr.Sym, e)) == asks : Bool}, f1: R.Fine(x, 2n+n), f2: R.Fine(x, 3n+n)) ->
-  R.Act.is(Dr.St.split.ask(d, asks, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), c2, e, i, e0), x, env):
+  R.Act.is(Dr.St.split.ask(~limits, d, asks, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), c2, e, i, e0), x, env):
   match d asks:
     case False{} True{}:
-      Ma.norm.if(R.Node.is_closure(Dr.Ent.node(e0)), e0, i, Dr.Run.code{Cd.Code.split{False{}, a0, c2}, e}, fs, t, o, x, env, r, n, h, v, m, en, {==},
+      Ma.norm.if(~limits, R.Node.is_closure(Dr.Ent.node(e0)), e0, i, Dr.Run.code{Cd.Code.split{False{}, a0, c2}, e}, fs, t, o, x, env, r, n, h, v, m, en, {==},
         nv => Ma.split.stuck(c2, e, x, r, 1n+n, v, xs, gs, b, w, nv, k, f1, f2))
     case False{} False{}:
-      Pa.split.new(False{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      Pa.split.new(~limits, False{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
     case True{} True{}:
-      Pa.split.new(True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      Pa.split.new(~limits, True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
     case True{} False{}:
-      Pa.split.new(True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      Pa.split.new(~limits, True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
 
 # what the optimizer knows of the components
-def split.of(q: Dr.Parts, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
+def split.of(~limits: Cfg.Limits, q: Dr.Parts, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}, +s0: Dr.Sym, l: A.Parts.is(q, s0, x, env, r, v),
-  f1: R.Fine(x, 2n+n), f2: R.Fine(x, 3n+n)) -> R.Act.is(Dr.St.split(q, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e), x, env):
+  f1: R.Fine(x, 2n+n), f2: R.Fine(x, 3n+n)) -> R.Act.is(Dr.St.split(~limits, q, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e), x, env):
   match q:
     case Dr.Parts.ok{+sl, +sy, +sz, +t2}:
       (+p2, l1) = l
@@ -71,12 +72,12 @@ def split.of(q: Dr.Parts, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.
     case Dr.Parts.ask{+i, +e0}:
       (_, l1) = l
       (m, en) = l1
-      split.ask(d, Dr.Code.is_mat(c2, List.length(&2, Dr.Sym, e)), a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k, {==}, f1, f2)
+      split.ask(~limits, d, Dr.Code.is_mat(c2, List.length(&2, Dr.Sym, e)), a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k, {==}, f1, f2)
 
-def code.split(+x: R.Cx, +cx: Dr.Ctx, +d: Bool, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Se.at(Cd.Code.split{d, a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n), +hm: A.Sane(x, 1n+n), +hk: A.Sane(x, 2n+n)) -> A.Code.right(Cd.Code.split{d, a, c2}, e, fs, t, o, cx, x, env):
-  Se.one.use(Cd.Code.split{d, a, c2}, a, xs => gs => v => Cd.Step.split(d, v, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.split{d, a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => v => p => b => k0 => d0 => s => k => split.of(Dr.Look.parts(Dr.Tab.look(t, Dr.Atom.sym(e, a)), t), d, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, Dr.Atom.sym(e, a),
+def code.split(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +d: Bool, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+  +h: R.StOk(Se.at(Cd.Code.split{d, a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n), +hm: A.Sane(x, 1n+n), +hk: A.Sane(x, 2n+n)) -> A.Code.right(~limits, Cd.Code.split{d, a, c2}, e, fs, t, o, cx, x, env):
+  Se.one.use(Cd.Code.split{d, a, c2}, a, xs => gs => v => Cd.Step.split(d, v, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.split{d, a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
+    xs => gs => v => p => b => k0 => d0 => s => k => split.of(~limits, Dr.Look.parts(Dr.Tab.look(t, Dr.Atom.sym(e, a)), t), d, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, Dr.Atom.sym(e, a),
       A.parts.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.split{d, a, c2}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), v, s), Se.fine.next(x, 1n+n, hm), Se.fine.next(x, 2n+n, hk)))
 
 # unpair
@@ -137,17 +138,17 @@ def unpair.two(w: Maybe<&2, Fl.Two>, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr
     case None{}:
       (1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.unpair(v, c2, xs, gs), Cd.Step.stuck{}, k, Pa.unpair.off(v, c2, xs, gs, l)))
 
-def unpair.new(+a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), x, env, r, n),
+def unpair.new(~limits: Cfg.Limits, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +v: Cd.Val, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(e0, x, i, env, r, v),
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.unpair(v, c2, xs, gs) : Cd.Step}) -> R.Act.is(Dr.St.unpair.new(Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), c2, e, i, e0, t), x, env):
-  Ac.use.ok(e0, Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.unpair{a}, unpair.next(a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.unpair(v, c2, xs, gs) : Cd.Step}) -> R.Act.is(Dr.St.unpair.new(~limits, Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), c2, e, i, e0, t), x, env):
+  Ac.use.ok(~limits, e0, Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.unpair{a}, unpair.next(a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
     a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.unpair{a}, unpair.next(a0, c2, e, fs, t, o, i, e0)}, x, env), en, q,
       u => p1 => d0 => tt => ((%Lo.ran.unpair(a, env, u, p1, tt) : R.Ran.is(_, x, unpair.next(a0, c2, e, fs, t, o, i, e0));
         unpair.two(Fl.Val.two(u), a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k, V.val.two(R.Cx.env(x), u, v, d0))), Ru.ever.none(x))))
 
-def unpair.of(q: Dr.Parts, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), x, env, r, n),
+def unpair.of(~limits: Cfg.Limits, q: Dr.Parts, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.unpair(v, c2, xs, gs) : Cd.Step}, +s0: Dr.Sym, l: A.Parts.is(q, s0, x, env, r, v)) ->
-  R.Act.is(Dr.St.unpair(q, Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), c2, e), x, env):
+  R.Act.is(Dr.St.unpair(~limits, q, Se.at(Cd.Code.unpair{a0, c2}, e, fs, t, o), c2, e), x, env):
   match q:
     case Dr.Parts.ok{+sl, +sy, +sz, +t2}:
       (+p2, l1) = l
@@ -166,10 +167,10 @@ def unpair.of(q: Dr.Parts, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs
     case Dr.Parts.ask{+i, +e0}:
       (_, l1) = l
       (m, en) = l1
-      unpair.new(a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      unpair.new(~limits, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
 
-def code.unpair(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Se.at(Cd.Code.unpair{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.unpair{a, c2}, e, fs, t, o, cx, x, env):
-  Se.one.use(Cd.Code.unpair{a, c2}, a, xs => gs => v => Cd.Step.unpair(v, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.unpair{a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => v => p => b => k0 => d0 => s => k => unpair.of(Dr.Look.parts(Dr.Tab.look(t, Dr.Atom.sym(e, a)), t), a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, Dr.Atom.sym(e, a),
+def code.unpair(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+  +h: R.StOk(Se.at(Cd.Code.unpair{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.unpair{a, c2}, e, fs, t, o, cx, x, env):
+  Se.one.use(Cd.Code.unpair{a, c2}, a, xs => gs => v => Cd.Step.unpair(v, c2, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.unpair{a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
+    xs => gs => v => p => b => k0 => d0 => s => k => unpair.of(~limits, Dr.Look.parts(Dr.Tab.look(t, Dr.Atom.sym(e, a)), t), a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, Dr.Atom.sym(e, a),
       A.parts.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.unpair{a, c2}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), v, s)))

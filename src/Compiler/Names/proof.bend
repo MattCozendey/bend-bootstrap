@@ -2,6 +2,7 @@
 # =======================
 
 import Base
+import ../../Shared/ctrl.bend as Ct
 import ../../Shared/shared.bend as Sd
 import ./impl.bend as Nm
 import ../../Shared/proofs/kit.bend as K
@@ -72,7 +73,7 @@ def u32.refl(h: U32) -> {U32.is_eq(h, h) == True{} : Bool}:
 # -----
 
 def name.and(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) ->
-  {Sd.Name.same.go(a, hit, b) == Bool.and(hit, Sd.Name.is_eq(a, b)) : Bool}:
+  {Ct.And.then(hit, u => Sd.Name.same(a, b)) == Bool.and(hit, Sd.Name.is_eq(a, b)) : Bool}:
   match a hit b:
     case Nil{} False{} _:
       {==}

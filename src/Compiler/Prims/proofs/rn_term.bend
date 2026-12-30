@@ -11,6 +11,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
+import ../../Names/proof.bend as Np
 import ../impl.bend as Pm
 import ./rn_name.bend as N
 
@@ -349,9 +350,13 @@ def add.ren(+r: Pm.Ren, +h: N.Ok(r), ms: List<&2, List<&2, Word(8n)>>, +n: List<
     case Nil{}:
       {==}
     case Con{+m, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, m), Pm.Ren.name(r, n)), Sd.Name.is_eq(m, n), N.inj(r, h, m, n)) :
+      +x = Pm.Ren.name(r, m)
+      +y = Pm.Ren.name(r, n)
+      +eq = Equal.trans(Bool, Sd.Name.same(x, y), Sd.Name.is_eq(x, y), Sd.Name.is_eq(m, n), Np.name.and(x, True{}, y), N.inj(r, h, m, n))
+      %Equal.trans(Bool, Sd.Name.same(m, n), Sd.Name.is_eq(m, n), Sd.Name.same(x, y), Np.name.and(m, True{}, n),
+        Equal.sym(Bool, Sd.Name.same(x, y), Sd.Name.is_eq(m, n), eq)) :
         {Pm.Names.add.if(_, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add(Con{m, rest}, n)) : List<&2, List<&2, Word(8n)>>}
-      add.if.ren(Sd.Name.is_eq(m, n), r, m, rest, n, add.ren(r, h, rest, n))
+      add.if.ren(Sd.Name.same(m, n), r, m, rest, n, add.ren(r, h, rest, n))
 
 # FACT
 def join.ren(+r: Pm.Ren, +h: N.Ok(r), ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>) ->

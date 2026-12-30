@@ -2,6 +2,7 @@
 # =================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Code/proofs/view.bend as Cv
@@ -222,53 +223,53 @@ def rfl.if(u: Fl.Val, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
         En.known.ok(e0, Fl.Val.rfl{}, x, i, env, r, v, en, d0, Sy.is.use(Cd.Val.rfl{}, z => R.True(Cd.Val.is_data(z)), v, d0, {==}))),
       gs, p, xs, b, Sy.is.use(Cd.Val.rfl{}, z => @k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(z, Cd.State{c2, xs, gs}) : Cd.Step} -> {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, xs, gs}} : Cd.Step}, v, d0, k => k)(k)))(d, {==})
 
-def rfl.name(+at: Fl.Atom, +so: Dr.Sort, +up: Maybe<&2, Nat>, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
+def rfl.name(~limits: Cfg.Limits, +at: Fl.Atom, +so: Dr.Sort, +up: Maybe<&2, Nat>, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(v, Cd.State{c2, xs, gs}) : Cd.Step},
   +i: Nat, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, x, i, env, r, v)) ->
-  R.Act.is(Dr.St.rfl(Dr.Look.nam{i, Dr.Ent{Some{at}, Dr.Node.any{}, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
-  Ac.emit.ok(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), z => Dr.Act.bind{Dr.Bind.rfl{at}, Dr.St.go(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e, Dr.Tab.set(t, i, Dr.Ent.known(Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, Fl.Val.rfl{})))}, x, env, (r, (n, h)),
+  R.Act.is(Dr.St.rfl(~limits, Dr.Look.nam{i, Dr.Ent{Some{at}, Dr.Node.any{}, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
+  Ac.emit.ok(~limits, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), z => Dr.Act.bind{Dr.Bind.rfl{at}, Dr.St.go(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e, Dr.Tab.set(t, i, Dr.Ent.known(Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, Fl.Val.rfl{})))}, x, env, (r, (n, h)),
     Lo.place.use(Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, at, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.rfl{at}, Dr.St.go(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e, Dr.Tab.set(t, i, Dr.Ent.known(Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, Fl.Val.rfl{})))}, x, env), en, {==},
       u => p1 => d => tt => ((%Lo.ran.rfl(at, env, u, p1, tt) : R.Ran.is(_, x, Dr.St.go(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e, Dr.Tab.set(t, i, Dr.Ent.known(Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, Fl.Val.rfl{}))));
         rfl.if(u, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, i, Dr.Ent{Some{at}, Dr.Node.any{}, so, up}, m, en, d)), Ru.ever.none(x))))
 
-def rfl.imm(u: Fl.Val, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
+def rfl.imm(~limits: Cfg.Limits, u: Fl.Val, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(v, Cd.State{c2, xs, gs}) : Cd.Step},
-  +y0: Dr.Sym, i: T.Look.is(Dr.Look.imm{u}, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(Dr.Look.imm{u}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
-  Fv.val.at.f(1n, Dr.Act, u, z => Rfl.act(Val.is_rfl(z), Dr.St.rfl(Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e)), _ => Dr.Act.stuck(),
-    z => act0 => T.Look.is(Dr.Look.imm{z}, y0, x, env, r, v) -> {Rfl.act(Val.is_rfl(z), Dr.St.rfl(Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e)) == act0 : Dr.Act} -> R.Act.is(Dr.St.rfl(Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env),
+  +y0: Dr.Sym, i: T.Look.is(Dr.Look.imm{u}, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(~limits, Dr.Look.imm{u}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
+  Fv.val.at.f(1n, Dr.Act, u, z => Rfl.act(Val.is_rfl(z), Dr.St.rfl(~limits, Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e)), _ => Dr.Act.stuck(),
+    z => act0 => T.Look.is(Dr.Look.imm{z}, y0, x, env, r, v) -> {Rfl.act(Val.is_rfl(z), Dr.St.rfl(~limits, Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e)) == act0 : Dr.Act} -> R.Act.is(Dr.St.rfl(~limits, Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env),
     z => i0 => +e0a =>
-      +er = rfl.act.false(Val.is_rfl(z), Dr.St.rfl(Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), e0a)
-      %Equal.sym(Dr.Act, Dr.St.rfl(Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), Dr.Act.stuck(), (%er : {Rfl.act(_, Dr.St.rfl(Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e)) == Dr.Act.stuck() : Dr.Act}; e0a)) : R.Act.is(_, x, env)
+      +er = rfl.act.false(Val.is_rfl(z), Dr.St.rfl(~limits, Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), e0a)
+      %Equal.sym(Dr.Act, Dr.St.rfl(~limits, Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), Dr.Act.stuck(), (%er : {Rfl.act(_, Dr.St.rfl(~limits, Dr.Look.imm{z}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e)) == Dr.Act.stuck() : Dr.Act}; e0a)) : R.Act.is(_, x, env)
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, Equal.trans(Bool, is_rfl(v), Val.is_rfl(z), False{}, den.rfl(z, R.Cx.env(x), v, V.val.imm(R.Cx.env(x), z, v, i0)), er)),
     {==},
     i0 => _ => St.go.same(Cd.Code.rfl{a, c2}, e, fs, t, o, x, env, r, n, h, c2, e, gs, p, xs, b,
       Sy.is.use(Cd.Val.rfl{}, z => @k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(z, Cd.State{c2, xs, gs}) : Cd.Step} -> {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, xs, gs}} : Cd.Step}, v, i0, k => k)(k)))(i, {==})
 
-def rfl.bad(m: Maybe<&2, Fl.Atom>, +i0: Nat, +nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def rfl.bad(~limits: Cfg.Limits, m: Maybe<&2, Fl.Atom>, +i0: Nat, +nd: Dr.Node, +so: Dr.Sort, +up: Maybe<&2, Nat>, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(v, Cd.State{c2, xs, gs}) : Cd.Step}, +y0: Dr.Sym,
   c: {Node.is_loose(nd) == False{} : Bool},
-  es: @+at: Fl.Atom -> {Dr.St.rfl(Dr.Look.nam{i0, Dr.Ent{Some{at}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e) == Dr.Act.stuck() : Dr.Act},
-  en: {Dr.St.rfl(Dr.Look.nam{i0, Dr.Ent{None{}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e) == Dr.Act.stuck() : Dr.Act},
-  i: T.Look.is(Dr.Look.nam{i0, Dr.Ent{m, nd, so, up}}, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(Dr.Look.nam{i0, Dr.Ent{m, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
+  es: @+at: Fl.Atom -> {Dr.St.rfl(~limits, Dr.Look.nam{i0, Dr.Ent{Some{at}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e) == Dr.Act.stuck() : Dr.Act},
+  en: {Dr.St.rfl(~limits, Dr.Look.nam{i0, Dr.Ent{None{}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e) == Dr.Act.stuck() : Dr.Act},
+  i: T.Look.is(Dr.Look.nam{i0, Dr.Ent{m, nd, so, up}}, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(~limits, Dr.Look.nam{i0, Dr.Ent{m, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
   match m:
     case Some{+at}:
       (_, (_, (_, (_, (kn, _))))) = i
-      %Equal.sym(Dr.Act, Dr.St.rfl(Dr.Look.nam{i0, Dr.Ent{Some{at}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), Dr.Act.stuck(), es(at)) : R.Act.is(_, x, env)
+      %Equal.sym(Dr.Act, Dr.St.rfl(~limits, Dr.Look.nam{i0, Dr.Ent{Some{at}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), Dr.Act.stuck(), es(at)) : R.Act.is(_, x, env)
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(nd, x, env, r, v, c, kn))
     case None{}:
       (_, (_, (_, (_, (kn, _))))) = i
-      %Equal.sym(Dr.Act, Dr.St.rfl(Dr.Look.nam{i0, Dr.Ent{None{}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), Dr.Act.stuck(), en) : R.Act.is(_, x, env)
+      %Equal.sym(Dr.Act, Dr.St.rfl(~limits, Dr.Look.nam{i0, Dr.Ent{None{}, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), Dr.Act.stuck(), en) : R.Act.is(_, x, env)
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(nd, x, env, r, v, c, kn))
 
-def rfl.nam(+j: Nat, nd: Dr.Node, m: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
+def rfl.nam(~limits: Cfg.Limits, +j: Nat, nd: Dr.Node, m: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(v, Cd.State{c2, xs, gs}) : Cd.Step},
-  +y0: Dr.Sym, i: T.Look.is(Dr.Look.nam{j, Dr.Ent{m, nd, so, up}}, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(Dr.Look.nam{j, Dr.Ent{m, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
+  +y0: Dr.Sym, i: T.Look.is(Dr.Look.nam{j, Dr.Ent{m, nd, so, up}}, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(~limits, Dr.Look.nam{j, Dr.Ent{m, nd, so, up}}, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
   match nd:
     case Dr.Node.any{}:
       match m:
         case Some{+at}:
           (_, (m0, en)) = i
-          rfl.name(at, so, up, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, j, m0, en)
+          rfl.name(~limits, at, so, up, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, j, m0, en)
         case None{}:
           (_, (_, (_, (no, _)))) = i
           Empty.absurd(R.Act.is(Dr.Act.stuck(), x, env), no)
@@ -284,30 +285,30 @@ def rfl.nam(+j: Nat, nd: Dr.Node, m: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Mayb
       match m:
         case Some{_}: Unit{}
         case None{}: Unit{}
-    case Dr.Node.tup{+q, +y, +z}: rfl.bad(m, j, Dr.Node.tup{q, y, z}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.row{+as}: rfl.bad(m, j, Dr.Node.row{as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.ctor{+j0, +as}: rfl.bad(m, j, Dr.Node.ctor{j0, as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.norm{+y}: rfl.bad(m, j, Dr.Node.norm{y}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.view{+j0, +as}: rfl.bad(m, j, Dr.Node.view{j0, as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.two{+l0, +y, +z}: rfl.bad(m, j, Dr.Node.two{l0, y, z}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.fun{+d, +f, +vs}: rfl.bad(m, j, Dr.Node.fun{d, f, vs}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.pap{+j0, +d, +y}: rfl.bad(m, j, Dr.Node.pap{j0, d, y}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.exp{+f, +vs}: rfl.bad(m, j, Dr.Node.exp{f, vs}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.tail{+y, +j0, +as}: rfl.bad(m, j, Dr.Node.tail{y, j0, as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.open{+j0}: rfl.bad(m, j, Dr.Node.open{j0}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.prim{+q, +y, +z}: rfl.bad(m, j, Dr.Node.prim{q, y, z}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
-    case Dr.Node.pick{+q, +y, +z, +y2, +z2}: rfl.bad(m, j, Dr.Node.pick{q, y, z, y2, z2}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.tup{+q, +y, +z}: rfl.bad(~limits, m, j, Dr.Node.tup{q, y, z}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.row{+as}: rfl.bad(~limits, m, j, Dr.Node.row{as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.ctor{+j0, +as}: rfl.bad(~limits, m, j, Dr.Node.ctor{j0, as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.norm{+y}: rfl.bad(~limits, m, j, Dr.Node.norm{y}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.view{+j0, +as}: rfl.bad(~limits, m, j, Dr.Node.view{j0, as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.two{+l0, +y, +z}: rfl.bad(~limits, m, j, Dr.Node.two{l0, y, z}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.fun{+d, +f, +vs}: rfl.bad(~limits, m, j, Dr.Node.fun{d, f, vs}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.pap{+j0, +d, +y}: rfl.bad(~limits, m, j, Dr.Node.pap{j0, d, y}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.exp{+f, +vs}: rfl.bad(~limits, m, j, Dr.Node.exp{f, vs}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.tail{+y, +j0, +as}: rfl.bad(~limits, m, j, Dr.Node.tail{y, j0, as}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.open{+j0}: rfl.bad(~limits, m, j, Dr.Node.open{j0}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.prim{+q, +y, +z}: rfl.bad(~limits, m, j, Dr.Node.prim{q, y, z}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
+    case Dr.Node.pick{+q, +y, +z, +y2, +z2}: rfl.bad(~limits, m, j, Dr.Node.pick{q, y, z, y2, z2}, so, up, a, c2, e, fs, t, o, x, env, r, n, xs, gs, v, k, y0, {==}, _ => {==}, {==}, i)
 
-def rfl.of(l: Dr.Look, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
+def rfl.of(~limits: Cfg.Limits, l: Dr.Look, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +v: Cd.Val, +k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(v, Cd.State{c2, xs, gs}) : Cd.Step},
-  +y0: Dr.Sym, i: T.Look.is(l, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(l, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
+  +y0: Dr.Sym, i: T.Look.is(l, y0, x, env, r, v)) -> R.Act.is(Dr.St.rfl(~limits, l, Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e), x, env):
   match l:
-    case Dr.Look.imm{u}: rfl.imm(u, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, y0, i)
+    case Dr.Look.imm{u}: rfl.imm(~limits, u, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, y0, i)
     case Dr.Look.con{_, _}: Unit{}
-    case Dr.Look.nam{+j, Dr.Ent{m, nd, +so, +up}}: rfl.nam(j, nd, m, so, up, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, y0, i)
+    case Dr.Look.nam{+j, Dr.Ent{m, nd, +so, +up}}: rfl.nam(~limits, j, nd, m, so, up, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, y0, i)
 
-def code.rfl(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
-  +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.rfl{a, c2}, e, fs, t, o, cx, x, env):
-  Se.one.use(Cd.Code.rfl{a, c2}, a, xs => gs => v => Cd.Step.rfl(v, Cd.State{c2, xs, gs}), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.rfl{a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => v => p => b => k0 => d => s => k => rfl.of(Dr.Tab.look(t, Dr.Atom.sym(e, a)), a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, Dr.Atom.sym(e, a),
+def code.rfl(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+  +h: R.StOk(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(~limits, Cd.Code.rfl{a, c2}, e, fs, t, o, cx, x, env):
+  Se.one.use(Cd.Code.rfl{a, c2}, a, xs => gs => v => Cd.Step.rfl(v, Cd.State{c2, xs, gs}), e, fs, t, o, x, env, r, n, A.Code.right(~limits, Cd.Code.rfl{a, c2}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
+    xs => gs => v => p => b => k0 => d => s => k => rfl.of(~limits, Dr.Tab.look(t, Dr.Atom.sym(e, a)), a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, Dr.Atom.sym(e, a),
       T.look.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.rfl{a, c2}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), v, s)))

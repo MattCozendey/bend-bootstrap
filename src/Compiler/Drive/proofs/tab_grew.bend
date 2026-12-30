@@ -5,6 +5,7 @@
 # first, and the names of these.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
@@ -203,21 +204,21 @@ def new.grew(room: Bool, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +lo: Nat, +
     case False{}:
       fail.grew(b, lo, hi)
 
-def nam.grew(hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +lo: Nat, +hi: Nat, h: W.Le(hi, vals(b))) -> Visits(Dr.Abs.nam(hit, t, bd, b, i), b, lo, hi):
+def nam.grew(~limits: Cfg.Limits, hit: Maybe<&2, Dr.Sym>, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +i: Nat, +lo: Nat, +hi: Nat, h: W.Le(hi, vals(b))) -> Visits(Dr.Abs.nam(~limits, hit, t, bd, b, i), b, lo, hi):
   match hit:
     case Some{_}:
       grew.refl(b, lo, hi)
     case None{}:
-      new.grew(Dr.Abs.has_room(b), t, bd, b, i, lo, hi, h)
+      new.grew(Dr.Abs.has_room(~limits, b), t, bd, b, i, lo, hi, h)
 
-def visit.grew(s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +lo: Nat, +hi: Nat, h: W.Le(hi, vals(b))) -> Visits(Dr.Abs.visit(s, t, bd, b), b, lo, hi):
+def visit.grew(~limits: Cfg.Limits, s: Dr.Sym, +t: Dr.Tab, +bd: Bool, +b: Dr.Abs, +lo: Nat, +hi: Nat, h: W.Le(hi, vals(b))) -> Visits(Dr.Abs.visit(~limits, s, t, bd, b), b, lo, hi):
   match s:
     case Dr.Sym.imm{_}:
       grew.refl(b, lo, hi)
     case Dr.Sym.con{_, _}:
       Unit{}
     case Dr.Sym.nam{+i}:
-      nam.grew(Dr.Abs.seen(b, i), t, bd, b, i, lo, hi, h)
+      nam.grew(~limits, Dr.Abs.seen(b, i), t, bd, b, i, lo, hi, h)
 
 # Lists of symbols, and frames
 # ----------------------------
@@ -284,7 +285,7 @@ def fail.end(b: Dr.Abs, -lo: Nat, -hi: Nat) -> Syms(Dr.Visit.end(Dr.Abs.fail(b),
     case Dr.Abs{_, _, +t, _, _}:
       ((Nil{}, {==}), (W.le.refl(Dr.Tab.vals(t)), {==}))
 
-def syms.grew(n: Nat, +t: Dr.Tab, +bd: Bool, ss: List<&2, Dr.Sym>, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Syms(Dr.Abs.syms(n, t, bd, ss, b), b, lo, hi):
+def syms.grew(~limits: Cfg.Limits, n: Nat, +t: Dr.Tab, +bd: Bool, ss: List<&2, Dr.Sym>, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Syms(Dr.Abs.syms(~limits, n, t, bd, ss, b), b, lo, hi):
   match n ss:
     case 0n Nil{}:
       grew.refl(b, lo, hi)
@@ -293,8 +294,8 @@ def syms.grew(n: Nat, +t: Dr.Tab, +bd: Bool, ss: List<&2, Dr.Sym>, +b: Dr.Abs, +
     case 0n Con{_, _}:
       fail.end(b, lo, hi)
     case 1n+(+m) Con{+s, +rest}:
-      then.grew(Dr.Abs.visit(s, t, bd, b), b, ks => c => Dr.Abs.syms(m, t, bd, ks, c), c => Dr.Abs.syms(m, t, bd, rest, c), lo, hi, h, visit.grew(s, t, bd, b, lo, hi, h),
-        ks => syms.grew(m, t, bd, ks, b, lo, hi, h), c => l => syms.grew(m, t, bd, rest, c, lo, hi, l))
+      then.grew(Dr.Abs.visit(~limits, s, t, bd, b), b, ks => c => Dr.Abs.syms(~limits, m, t, bd, ks, c), c => Dr.Abs.syms(~limits, m, t, bd, rest, c), lo, hi, h, visit.grew(~limits, s, t, bd, b, lo, hi, h),
+        ks => syms.grew(~limits, m, t, bd, ks, b, lo, hi, h), c => l => syms.grew(~limits, m, t, bd, rest, c, lo, hi, l))
 
 def frs.con(a: Dr.AbsFrs, -f: Dr.Fr, +b: Dr.Abs, +c: Dr.Abs, -lo: Nat, -hi: Nat, h: Grew(b, c, lo, hi), g: Frs(a, c, lo, hi)) -> Frs(Dr.AbsFrs.con(f, a), b, lo, hi):
   match a:
@@ -307,11 +308,11 @@ def frs.next(a: Dr.AbsSyms, -f: Cd.Code, -mk: Dr.Mark, next: Dr.Abs -> Dr.AbsFrs
     case Dr.AbsSyms{vs, +c}:
       frs.con(next(c), Dr.Fr{f, vs, mk}, b, c, lo, hi, g, k(c, le.grew(b, c, lo, hi, h, g)))
 
-def frs.grew(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Frs(Dr.Abs.frs(t, fs, mk, b), b, lo, hi):
+def frs.grew(~limits: Cfg.Limits, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Frs(Dr.Abs.frs(~limits, t, fs, mk, b), b, lo, hi):
   match fs:
     case Nil{}:
       grew.refl(b, lo, hi)
     case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
-      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
-      frs.next(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, c => Dr.Abs.frs(t, rest, Dr.Mark.some{}, c), b, lo, hi, h, syms.grew(Dr.Abs.fuel(), t, False{}, vs, b, lo, hi, h),
-        c => l => frs.grew(rest, t, Dr.Mark.some{}, c, lo, hi, l))
+      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(~limits, t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(~limits, t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
+      frs.next(Dr.Abs.syms(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, vs, b), f, mk, c => Dr.Abs.frs(~limits, t, rest, Dr.Mark.some{}, c), b, lo, hi, h, syms.grew(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, False{}, vs, b, lo, hi, h),
+        c => l => frs.grew(~limits, rest, t, Dr.Mark.some{}, c, lo, hi, l))

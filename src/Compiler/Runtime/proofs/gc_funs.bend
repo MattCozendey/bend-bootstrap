@@ -94,7 +94,7 @@ def at.collect(k: Nat, +i: Nat, j: Nat, lt: Sp.Le(1n+j, k)) -> {Fun.at(Rt.Funs.c
 
 # the functions after Rt.collect
 def Funs.last(+y: Rt.Layout, +z: Nat) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Rt.Fun.head(), Con{Rt.Fun.tail(), Con{Rt.Fun.cons(), List.append(&2, Nt.Fun, Rt.Funs.array(y, z), Rt.Funs.collect(16n, 25n))}}})
+  List.append(&2, Nt.Fun, Sl.Blocks.sel(Fl.Rt.lists()), Con{Rt.Fun.head(), Con{Rt.Fun.tail(), Con{Rt.Fun.cons(), List.append(&2, Nt.Fun, Rt.Funs.array(y, z), Rt.Funs.collect(16n, 25n))}}})
 
 # n up to 24: the first entries, from Rt.collect(0n)
 def collect.lo(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), +n: Nat, few: Sp.Le(n, 24n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:

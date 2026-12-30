@@ -237,7 +237,7 @@ def entry.begins(+k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +ds: List<&2,
   entry.fits(k, dead, c, ds, p, x, n, env, fs, kf, Tr.zero.of(R.Cx.env(x), k, dead, c, (%i : S.Fun.tree(_, k, dead, c); tree)), (%g1 : N.Below(R.Cx.env(x), _, fs, kf); bl), (%g2 : N.Place(_, Dr.Def.entry(ds, c), x, n, env, kf); pl), some.one(ds, one), h)
 
 def S.entry.right(E, k, dead, c, fun, tree, ds, args, one, calls, p):
-  %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(D.Env.book(E), k)), ds, args) : N.Block.right(p, E, Nt.Fn.call(k), Dr.Def.entry(_, c), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds)))
+  %Equal.sym(List<&2, Bool>, D.Args.of(D.Env.book(E), k), ds, args) : N.Block.right(p, E, Nt.Fn.call(k), Dr.Def.entry(_, c), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds)))
   x => n => env => fs => kf => e => b => real => entry.begins(k, dead, c, ds, p, x, n, env, fs, kf, E, e, tree, one, calls(k, Cd.Def.fun{k, dead, c}, fun), b)
 
 # The value of a function
