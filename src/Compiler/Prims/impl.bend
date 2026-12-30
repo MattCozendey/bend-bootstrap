@@ -2151,11 +2151,50 @@ def Fit.back(s: Swap, m: Maybe<&2, Fit>) -> Maybe<&2, Fit>:
     case _ None{}:
       None{}
 
+# The strict forms of the same arithmetic choose between computed values.
+# Check both the body and its own complete set of dependencies.
+def Pat.aligned(sa: Nat, ga: Nat, qa: Nat, sb: Nat, gb: Nat, qb: Nat) -> Pat:
+  first = {Pat.on2{Pat.on{Pat.shared(3n, 6n, sa), ga}, qa} : Pat}
+  Pat.on{Pat.on{Pat.on2{first, sb}, gb}, qb}
+
+def Pat.pick_real(width: Pat, test: Pat, yes: Pat, no: Pat) -> Pat:
+  ty = {Pat.app{Bk.Quan.Q0{}, Pat.ref(Name.fl_real()), width} : Pat}
+  Pat.app1(Pat.app1(Pat.app1(Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, ty}, test), yes), no)
+
+def Prim.strict(p: Prim) -> Maybe<&2, Row>:
+  match p:
+    case Prim.flt{Flt.sum_of{}}:
+      choice = Pat.pick_real(Pat.succ(Pat.var(6n)), Pat.call2(2n, 3n, 0n),
+        Pat.aligned(5n, 4n, 3n, 2n, 1n, 0n), Pat.aligned(2n, 1n, 0n, 5n, 4n, 3n))
+      Some{Row{[Prim.bool_pick{}, Prim.u32_is_ge{}, Prim.flt{Flt.sum_align{}}],
+        Pat.lam2(1n, Pat.one{Name.fl_real(), 3n, Bk.Quan.Q2{}, Pat.one{Name.fl_real(), 3n, Bk.Quan.Q2{}, choice}})}}
+    case Prim.flt{Flt.real_integral{}}:
+      +wide = Pat.succ(Pat.succ(Pat.var(3n)))
+      shift = Pat.app1(Pat.def{6n}, Pat.app1(Pat.app1(Pat.def{7n},
+        Pat.on{Pat.app1(Pat.def{8n}, Pat.def{3n}), 0n}), Pat.app1(Pat.def{9n}, wide)))
+      bits = Pat.app1(Pat.app2(Pat.app1(Pat.def{5n}, shift), wide),
+        Pat.wcon(Pat.bit(False{}), Pat.wcon(Pat.bit(False{}), Pat.var(1n))))
+      choice = Pat.pick_real(Pat.var(3n), Pat.app1(Pat.call1(2n, 0n), Pat.def{3n}),
+        Pat.con3(Name.fl_real(), Pat.var(2n), Pat.var(1n), Pat.var(0n)), Pat.app1(Pat.on2{Pat.on2{Pat.call1(4n, 4n), 3n}, 2n}, bits))
+      Some{Row{[Prim.bool_pick{}, Prim.u32_is_ge{}, Prim.flt{Flt.offset{}}, Prim.flt{Flt.real_integral_of{}},
+        Prim.flt{Flt.shr_jam{}}, Prim.u32_to_nat{}, Prim.u32_min{}, Prim.u32_sub{}, Prim.u32_from_nat{}],
+        Pat.lam1(1n, Pat.lam2(1n, Pat.one{Name.fl_real(), 3n, Bk.Quan.Q2{}, choice}))}}
+    case _:
+      None{}
+
+def Fit.strict(f: Maybe<&2, Fit>, +p: Prim, ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term) -> Maybe<&2, Fit>:
+  match f:
+    case Some{ok}:
+      Some{ok}
+    case None{}:
+      Maybe.bind(&2, Row, Fit, Prim.strict(p), r => Row.fit(r, p, ns, b))
+
 def Swap.fit(s: Swap, +p: Prim, k: List<&2, Word(8n)>, b: Bk.Term) -> Maybe<&2, Fit>:
   match s:
     case Swap{+r, ok}:
       +v = Term.ren(r, b)
-      Fit.back(Swap{r, ok}, Row.fit(Prim.row(p), p, Names.join(Term.names(v, Nil{}), [Ren.name(r, k)]), v))
+      +ns = Names.join(Term.names(v, Nil{}), [Ren.name(r, k)])
+      Fit.back(Swap{r, ok}, Fit.strict(Row.fit(Prim.row(p), p, ns, v), p, ns, v))
 
 # Only build a swap if the name or body can be a primitive.
 def Guess.fit(rename: Unit -> Swap, g: Maybe<&2, Prim>, k: List<&2, Word(8n)>, b: Bk.Term) -> Maybe<&2, Fit>:
