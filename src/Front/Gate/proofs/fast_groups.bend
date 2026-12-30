@@ -380,24 +380,23 @@ def need_sealed_ks(b: Bool, need: F.Need, +ls: F.Links) -> {Need.ks(F.Need.seale
     case False{} F.Need{_, _, _}:
       {==}
 
-def need_group_from(+js: Names(), +ls: F.Links, +w: F.Width, +M: Names(),
-  h: {N.sub(Need.ks(F.Need.go(F.Links.room(ls), F.Next{F.Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
-    F.Rule{Sb.Names.all(js, F.Links.types(js, ls, F.Width.near(w, js, ls))), F.Links.labels(js, ls), w}, ls)), M) == True{} : Bool}) ->
+# Keep the links abstract here to avoid reducing a whole book during the rewrite.
+def need_group_from(+js: Names(), +ls: F.Links, +w: F.Width, +M: Names(), hjs: {N.sub(js, M) == True{} : Bool},
+  go: @+n: Nat -> @+l: F.Next -> @+r: F.Rule -> Next.sub(l, M) -> {N.sub(Need.ks(F.Need.go(n, l, r, ls)), M) == True{} : Bool}) ->
   {N.sub(Need.ks(F.Need.group(js, ls, w)), M) == True{} : Bool}:
   +need = F.Need.of(js, ls, w)
   +sealed = F.Names.are_sealed(js, ls)
   %Equal.sym(Names(), Need.ks(F.Need.sealed(sealed, need, ls)), Need.ks(need), need_sealed_ks(sealed, need, ls)) :
     {N.sub(_, M) == True{} : Bool}
-  h
+  go(F.Links.room(ls), F.Next{F.Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
+    F.Rule{Sb.Names.all(js, F.Links.types(js, ls, F.Width.near(w, js, ls))), F.Links.labels(js, ls), w}, ({==}, hjs))
 
 def need_group_sub(+js: Names(), +w: F.Width, +ds: Defs(), +T0: Bk.Term, +out: Defs(),
   +ho: {Fa.Defs.order(ds, Nm.Trie.empty{}) == True{} : Bool}, +wh: Wk.Wholes(out, ds, Wk.names(out)),
   hjs: {N.sub(js, Wk.names(out)) == True{} : Bool}) ->
   {N.sub(Need.ks(F.Need.group(js, F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds))), w)), Wk.names(out)) == True{} : Bool}:
-  +ls = F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds)))
-  need_group_from(js, ls, w, Wk.names(out),
-    need_go_sub(F.Links.room(ls), F.Next{F.Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
-      F.Rule{Sb.Names.all(js, F.Links.types(js, ls, F.Width.near(w, js, ls))), F.Links.labels(js, ls), w}, ds, T0, out, ho, wh, ({==}, hjs)))
+  need_group_from(js, F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds))), w, Wk.names(out), hjs,
+    n => l => r => h => need_go_sub(n, l, r, ds, T0, out, ho, wh, h))
 
 # Building Ft.Covers(As.Kept(used, ks, real), es)
 # -----------------------------------------------

@@ -435,10 +435,10 @@ def top.add(m: List<&2, List<&2, Nat>>, +x: List<&2, Nat>, +y: List<&2, Nat>, h:
     case Con{+z, +r}: top.ins(Cmp.is_lt(Z.Label.cmp(y, z)), x, y, z, r, Labels.ins(y, r), h, t)
 
 def top.sort(xs: List<&2, List<&2, Nat>>, +x: List<&2, Nat>, b: Below(xs, x)) -> Top(Labels.sort(xs), x):
-  match xs:
-    case Nil{}: Unit{}
-    case Con{+y, +rest}:
-      (h, t) = b; top.add(Labels.sort(rest), x, y, h, top.sort(rest, x, t))
+  match xs b:
+    case Nil{} _: Unit{}
+    case Con{+y, +rest} Tuple{h, t}:
+      top.add(Labels.sort(rest), x, y, h, top.sort(rest, x, t))
 
 def top.lt(m: List<&2, List<&2, Nat>>, -x: List<&2, Nat>, t: Top(m, x)) -> {Labels.cmp(m, Con{x, Nil{}}) == LT{} : Cmp}:
   match m:
@@ -450,7 +450,7 @@ def lt.one(+xs: List<&2, List<&2, Nat>>, +x: List<&2, Nat>, b: Below(xs, x)) -> 
   top.lt(Labels.sort(xs), x, top.sort(xs, x, b))
 
 def below.app(xs: List<&2, List<&2, Nat>>, +ys: List<&2, List<&2, Nat>>, -x: List<&2, Nat>, b: Below(xs, x), c: Below(ys, x)) -> Below(List.append(&2, List<&2, Nat>, xs, ys), x):
-  match xs:
-    case Nil{}: c
-    case Con{_, +rest}:
-      (h, t) = b; (h, below.app(rest, ys, x, t, c))
+  match xs b:
+    case Nil{} _: c
+    case Con{_, +rest} Tuple{h, t}:
+      (h, below.app(rest, ys, x, t, c))

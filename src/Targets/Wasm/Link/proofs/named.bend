@@ -45,8 +45,8 @@ def subs.refl(t: Ob.Tables) -> Subs(t, t):
 def subs.trans(t: Ob.Tables, u: Ob.Tables, v: Ob.Tables, p: Subs(t, u), q: Subs(u, v)) -> Subs(t, v):
   match t u v:
     case Ob.Tables{l1, c1, v1, t1} Ob.Tables{l2, c2, v2, t2} Ob.Tables{l3, c3, v3, t3}:
-      (pl, pr) = p; (pc, ps) = pr; (pv, pt) = ps
-      (ql, qr) = q; (qc, qs) = qr; (qv, qt) = qs
+      (pl, (pc, (pv, pt))) = p
+      (ql, (qc, (qv, qt))) = q
       (Tb.sub.trans(l1, l2, l3, pl, ql), (Tb.sub.trans(c1, c2, c3, pc, qc), (Tb.sub.trans(v1, v2, v3, pv, qv), Tb.sub.trans(t1, t2, t3, pt, qt))))
 
 # b comes from a, whose tables are fine
@@ -146,33 +146,37 @@ def Slot.out(sl: Slot, k: Tb.Key(), f0: Ob.Place -> Ob.Part, o: Ob.Out) -> Ob.Ou
 
 def Slot.owns(sl: Slot, tb: Ob.Tables, w: Owns(tb)) -> Tb.Fine(Slot.get(sl, tb)):
   match sl tb:
-    case Slot.lab{} Ob.Tables{_, _, _, _}: (w0, _) = w; w0
-    case Slot.fn{Nt.Side.call{}} Ob.Tables{_, _, _, _}: (_, w1) = w; (w2, _) = w1; w2
-    case Slot.fn{Nt.Side.value{}} Ob.Tables{_, _, _, _}: (_, w1) = w; (_, w3) = w1; (w4, _) = w3; w4
-    case Slot.fn{Nt.Side.tree{}} Ob.Tables{_, _, _, _}: (_, w1) = w; (_, w3) = w1; (_, w5) = w3; w5
+    case Slot.lab{} Ob.Tables{_, _, _, _}: (labels, _) = w; labels
+    case Slot.fn{Nt.Side.call{}} Ob.Tables{_, _, _, _}: (_, (calls, _)) = w; calls
+    case Slot.fn{Nt.Side.value{}} Ob.Tables{_, _, _, _}: (_, (_, (values, _))) = w; values
+    case Slot.fn{Nt.Side.tree{}} Ob.Tables{_, _, _, _}: (_, (_, (_, trees))) = w; trees
 
 def Slot.sub(sl: Slot, tb: Ob.Tables, tf: Ob.Tables, g: Subs(tb, tf)) -> Tb.Sub(Slot.get(sl, tb), Slot.get(sl, tf)):
   match sl tb tf:
-    case Slot.lab{} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (g0, _) = g; g0
-    case Slot.fn{Nt.Side.call{}} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (_, g1) = g; (g2, _) = g1; g2
-    case Slot.fn{Nt.Side.value{}} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (_, g1) = g; (_, g3) = g1; (g4, _) = g3; g4
-    case Slot.fn{Nt.Side.tree{}} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (_, g1) = g; (_, g3) = g1; (_, g5) = g3; g5
+    case Slot.lab{} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (labels, _) = g; labels
+    case Slot.fn{Nt.Side.call{}} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (_, (calls, _)) = g; calls
+    case Slot.fn{Nt.Side.value{}} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (_, (_, (values, _))) = g; values
+    case Slot.fn{Nt.Side.tree{}} Ob.Tables{_, _, _, _} Ob.Tables{_, _, _, _}: (_, (_, (_, trees))) = g; trees
 
 def Slot.fwd.of(sl: Slot, a: Ob.Added, tb: Ob.Tables, -k: Tb.Key(), -f0: Ob.Place -> Ob.Part, -m: Nat, -w9: U32, -ps: List<&2, Ob.Part>, -z: Nat, w: Owns(tb), h: Tb.Added(Slot.get(sl, tb), k, a)) ->
   Fwd(Ob.Out{m, w9, ps, z, tb}, Ob.Out.part(Ob.Added.named(a, x => Slot.set(sl, x, tb), f0), m, w9, ps, z)):
   match sl a tb:
     case Slot.lab{} Ob.Added{_, _} Ob.Tables{+ls, +cs, +vs, +ts}:
-      (_, w1) = w; (w2, w3) = w1; (w4, w5) = w3; (f, r) = h; (s, _) = r
-      ((f, (w2, (w4, w5))), (s, (Tb.sub.refl(cs), (Tb.sub.refl(vs), Tb.sub.refl(ts)))))
+      (_, rest) = w
+      (f, (s, _)) = h
+      ((f, rest), (s, (Tb.sub.refl(cs), (Tb.sub.refl(vs), Tb.sub.refl(ts)))))
     case Slot.fn{Nt.Side.call{}} Ob.Added{_, _} Ob.Tables{+ls, +cs, +vs, +ts}:
-      (w0, w1) = w; (_, w3) = w1; (w4, w5) = w3; (f, r) = h; (s, _) = r
-      ((w0, (f, (w4, w5))), (Tb.sub.refl(ls), (s, (Tb.sub.refl(vs), Tb.sub.refl(ts)))))
+      (labels, (_, rest)) = w
+      (f, (s, _)) = h
+      ((labels, (f, rest)), (Tb.sub.refl(ls), (s, (Tb.sub.refl(vs), Tb.sub.refl(ts)))))
     case Slot.fn{Nt.Side.value{}} Ob.Added{_, _} Ob.Tables{+ls, +cs, +vs, +ts}:
-      (w0, w1) = w; (w2, w3) = w1; (_, w5) = w3; (f, r) = h; (s, _) = r
-      ((w0, (w2, (f, w5))), (Tb.sub.refl(ls), (Tb.sub.refl(cs), (s, Tb.sub.refl(ts)))))
+      (labels, (calls, (_, trees))) = w
+      (f, (s, _)) = h
+      ((labels, (calls, (f, trees))), (Tb.sub.refl(ls), (Tb.sub.refl(cs), (s, Tb.sub.refl(ts)))))
     case Slot.fn{Nt.Side.tree{}} Ob.Added{_, _} Ob.Tables{+ls, +cs, +vs, +ts}:
-      (w0, w1) = w; (w2, w3) = w1; (w4, _) = w3; (f, r) = h; (s, _) = r
-      ((w0, (w2, (w4, f))), (Tb.sub.refl(ls), (Tb.sub.refl(cs), (Tb.sub.refl(vs), s))))
+      (labels, (calls, (values, _))) = w
+      (f, (s, _)) = h
+      ((labels, (calls, (values, f))), (Tb.sub.refl(ls), (Tb.sub.refl(cs), (Tb.sub.refl(vs), s))))
 
 def Slot.out.step(+sl: Slot, k: Tb.Key(), f0: Ob.Place -> Ob.Part, o: Ob.Out) -> Ob.Out:
   match o:
@@ -232,7 +236,7 @@ def Slot.bck.of(+sl: Slot, a: Ob.Added, +tb: Ob.Tables, +k: Tb.Key(), +y: Nat, f
   Bck(Ob.Out{m, w9, ps, z, tb}, Ob.Out.part(Ob.Added.named(a, x => Slot.set(sl, x, tb), f0), m, w9, ps, z), n, tf, r, s):
   match a:
     case Ob.Added{+u, +p}:
-      (_, h2) = h; (_, ha) = h2
+      (_, (_, ha)) = h
       part.bck(m, w9, ps, z, tb, Slot.set(sl, u, tb), f0(p), n, tf, r, s, mk_e(p, Slot.num(sl, p, u, tb, k, y, n, tf, ha, g, o)), mk_f(p))
 
 def slot.bck(+sl: Slot, +k: Tb.Key(), +y: Nat, f0: Ob.Place -> Ob.Part, o: Ob.Out, +n: Nu.Nums, +tf: Ob.Tables, +r: Bs(), +s: Bs(),
