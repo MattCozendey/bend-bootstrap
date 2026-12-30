@@ -7,7 +7,7 @@
 #   2. MonTree Bodies.top computes the exact max locals (>= 8) in O(1) and preserves
 #      slot get/set/other semantics across updates.
 #   3. Applying Code.patches, full Patches.of(True{}, ...), or minimal incremental
-#      Patches.of(False{}, ...) to a synced Host yields the exact same SPIR-V code words
+#      Patches.of(False{}, ...) to a synced H.Host yields the exact same SPIR-V code words
 #      and program bytes as fresh linking (Lk.Bodies.link / Spc.Code.bytes.box).
 
 import Base
@@ -28,6 +28,7 @@ import ../../Build/impl.bend as Bui
 import ../impl.bend as Lk
 import ../spec.bend as Spc
 import ../edit.bend as Ed
+import ../host.bend as H
 
 # 1. Short-circuiting helper equivalences
 # ---------------------------------------
@@ -264,41 +265,8 @@ def bodies.top.eq_list(+count: Nat, +bs: Ed.Bodies.Tree(), +hv: TreeOk(bs),
     bodies.top.le_bound(bs, hv, Lk.Bodies.top(Slots.bodies(count, 0n, bs), 8n), lk.top.ge_init(Slots.bodies(count, 0n, bs), 8n), hall),
     slots.bodies.top.le(count, 0n, bs, hv, 8n, tree.top.ge8(bs, hv)))
 
-# 3. Host piece assembly model & Patch soundness
+# 3. H.Host piece assembly model & Patch soundness
 # ----------------------------------------------
-
-type Host is Data:
-  Host{machine: List<&2, U32>, header: List<&2, U32>, slots: Bt.BitTree<List<&2, U32>>, count: Nat}
-
-def Host.apply(p: Ed.Patch, h: Host) -> Host:
-  match p h:
-    case Ed.Patch{+kind, +idx, +ws} Host{+ms, +hd, +sl, +cnt}:
-      Bool.pick(Host, U32.is_eq(kind, 77), Host{ws, hd, sl, cnt},
-      Bool.pick(Host, U32.is_eq(kind, 72), Host{ms, ws, sl, cnt},
-      Bool.pick(Host, U32.is_eq(kind, 70), Host{ms, hd, Bt.BitTree.set32(List<&2, U32>, sl, idx, ws), cnt},
-      Bool.pick(Host, U32.is_eq(kind, 78), Host{ms, hd, sl, U32.to_nat(idx)},
-        Host{ms, hd, sl, cnt}))))
-
-def Host.applies(ps: List<&2, Ed.Patch>, h: Host) -> Host:
-  match ps:
-    case Nil{}: h
-    case Con{p, rest}: Host.applies(rest, Host.apply(p, h))
-
-def Host.slot(sl: Bt.BitTree<List<&2, U32>>, i: Nat) -> List<&2, U32>:
-  Maybe.default(&2, List<&2, U32>, Bt.BitTree.get32(List<&2, U32>, sl, U32.from_nat(i)), Nil{})
-
-def Host.slots.words(n: Nat, +i: Nat, +sl: Bt.BitTree<List<&2, U32>>) -> List<&2, U32>:
-  match n:
-    case 0n: Nil{}
-    case 1n+m: K.app(U32, Host.slot(sl, i), Host.slots.words(m, 1n+i, sl))
-
-def Host.code(h: Host) -> List<&2, U32>:
-  match h:
-    case Host{_, hd, sl, cnt}: K.app(U32, hd, Host.slots.words(cnt, 0n, sl))
-
-def Host.bytes(h: Host) -> List<&2, Word(8n)>:
-  match h:
-    case Host{ms, hd, sl, cnt}: Spc.Words.bytes(K.app(U32, ms, K.app(U32, hd, Host.slots.words(cnt, 0n, sl))), Nil{})
 
 def words.bytes.app(xs: List<&2, U32>, +ys: List<&2, U32>, +r: List<&2, Word(8n)>) ->
   {Spc.Words.bytes(K.app(U32, xs, ys), r) == Spc.Words.bytes(xs, Spc.Words.bytes(ys, r)) : List<&2, Word(8n)>}:
@@ -314,35 +282,35 @@ def code.bytes.eq(+b: Lk.Box, code: List<&2, U32>) ->
     case Con{_, _}: {==}
 
 def host.bytes.is(+b: Lk.Box, +code: List<&2, U32>, +sl: Bt.BitTree<List<&2, U32>>, +hd: List<&2, U32>, +cnt: Nat,
-  ec: {K.app(U32, hd, Host.slots.words(cnt, 0n, sl)) == code : List<&2, U32>}) ->
-  {Host.bytes(Host{Con{1, Con{U32.from_nat(List.length(&2, U32, Lk.Box.words(b))), Lk.Box.words(b)}}, hd, sl, cnt}) == Spc.Code.bytes.box(b, code) : List<&2, Word(8n)>}:
-  %Equal.sym(List<&2, U32>, K.app(U32, hd, Host.slots.words(cnt, 0n, sl)), code, ec) :
+  ec: {K.app(U32, hd, H.Host.slots.words(cnt, 0n, sl)) == code : List<&2, U32>}) ->
+  {H.Host.bytes(H.Host{Con{1, Con{U32.from_nat(List.length(&2, U32, Lk.Box.words(b))), Lk.Box.words(b)}}, hd, sl, cnt}) == Spc.Code.bytes.box(b, code) : List<&2, Word(8n)>}:
+  %Equal.sym(List<&2, U32>, K.app(U32, hd, H.Host.slots.words(cnt, 0n, sl)), code, ec) :
     {Spc.Words.bytes(Con{1, Con{U32.from_nat(List.length(&2, U32, Lk.Box.words(b))), K.app(U32, Lk.Box.words(b), _)}}, Nil{}) == Spc.Code.bytes.box(b, code) : List<&2, Word(8n)>}
   %Equal.sym(List<&2, Word(8n)>, Spc.Words.bytes(K.app(U32, Lk.Box.words(b), code), Nil{}), Spc.Words.bytes(Lk.Box.words(b), Spc.Words.bytes(code, Nil{})), words.bytes.app(Lk.Box.words(b), code, Nil{})) :
     {Spc.U32.bytes(1, Spc.U32.bytes(U32.from_nat(List.length(&2, U32, Lk.Box.words(b))), _)) == Spc.Code.bytes.box(b, code) : List<&2, Word(8n)>}
   code.bytes.eq(b, code)
 
 # LAW: Code.patches (used by Plain.patches fallback ladder) reproduces exact Spirv/Link/spec.bend bytes
-def code.patches.sound(+b: Lk.Box, +w0: U32, +w1: U32, +w2: U32, +w3: U32, +w4: U32, +rest: List<&2, U32>, h: Host) ->
-  K.P2({Host.code(Host.applies(Ed.Code.patches(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}), h)) == Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}} : List<&2, U32>},
-       {Host.bytes(Host.applies(Ed.Code.patches(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}), h)) == Spc.Code.bytes.box(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}) : List<&2, Word(8n)>}):
+def code.patches.sound(+b: Lk.Box, +w0: U32, +w1: U32, +w2: U32, +w3: U32, +w4: U32, +rest: List<&2, U32>, h: H.Host) ->
+  K.P2({H.Host.code(H.Host.applies(Ed.Code.patches(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}), h)) == Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}} : List<&2, U32>},
+       {H.Host.bytes(H.Host.applies(Ed.Code.patches(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}), h)) == Spc.Code.bytes.box(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}) : List<&2, Word(8n)>}):
   match h:
-    case Host{_, _, +sl, _}:
-      +eslot : {Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0n) == rest : List<&2, U32>} =
+    case H.Host{_, _, +sl, _}:
+      +eslot : {H.Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0n) == rest : List<&2, U32>} =
         Equal.cong(Maybe<&2, List<&2, U32>>, List<&2, U32>, m => Maybe.default(&2, List<&2, U32>, m, Nil{}),
           Bt.BitTree.get32(List<&2, U32>, Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0), Some{rest},
           Btp.get32.set(List<&2, U32>, 0, rest, sl))
-      +ec : {K.app(U32, [w0, w1, w2, w3, w4], K.app(U32, Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0n), Nil{})) == Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}} : List<&2, U32>} =
-        (%Equal.sym(List<&2, U32>, Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0n), rest, eslot) :
+      +ec : {K.app(U32, [w0, w1, w2, w3, w4], K.app(U32, H.Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0n), Nil{})) == Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}} : List<&2, U32>} =
+        (%Equal.sym(List<&2, U32>, H.Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), 0n), rest, eslot) :
           {Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, K.app(U32, _, Nil{})}}}}} == Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}} : List<&2, U32>};
          Equal.cong(List<&2, U32>, List<&2, U32>, xs => Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, xs}}}}}, K.app(U32, rest, Nil{}), rest, K.app.nil(U32, rest)))
       (ec, host.bytes.is(b, Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, rest}}}}}, Bt.BitTree.set32(List<&2, U32>, sl, 0, rest), [w0, w1, w2, w3, w4], 1n, ec))
 
-# Slot-level equivalence between Host.slots and linked Ed.Bodies.Tree()
+# Slot-level equivalence between H.Host.slots and linked Ed.Bodies.Tree()
 def SlotsMatch(n: Nat, +i: Nat, +sl: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels) -> Data:
   match n:
     case 0n: Unit
-    case 1n+m: K.P2({Host.slot(sl, i) == Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls) : List<&2, U32>}, SlotsMatch(m, 1n+i, sl, bs, ps, ls))
+    case 1n+m: K.P2({H.Host.slot(sl, i) == Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls) : List<&2, U32>}, SlotsMatch(m, 1n+i, sl, bs, ps, ls))
 
 def words.link.app(ws: List<&2, Cd.Word32>, +ps: Pl.Places, +ls: Lb.Labels, +r: List<&2, U32>) ->
   {Lk.Words.link(ws, ps, ls, r) == K.app(U32, Lk.Words.link(ws, ps, ls, Nil{}), r) : List<&2, U32>}:
@@ -364,18 +332,18 @@ def slot.link.body(mb: Maybe<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +r: L
 
 def slots.words.eq_link(n: Nat, +i: Nat, +sl: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   hm: SlotsMatch(n, i, sl, bs, ps, ls)) ->
-  {Host.slots.words(n, i, sl) == Lk.Bodies.link(Slots.bodies(n, i, bs), ps, ls) : List<&2, U32>}:
+  {H.Host.slots.words(n, i, sl) == Lk.Bodies.link(Slots.bodies(n, i, bs), ps, ls) : List<&2, U32>}:
   match n hm:
     case 0n _: {==}
     case 1n++m Tuple{e0, hrest}:
-      %Equal.sym(List<&2, U32>, Host.slot(sl, i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls), e0) :
-        {K.app(U32, _, Host.slots.words(m, 1n+i, sl)) == Lk.Bodies.link(Slots.bodies(1n+m, i, bs), ps, ls) : List<&2, U32>}
-      slot.link.body(Ed.Bodies.get(bs, i), ps, ls, Host.slots.words(m, 1n+i, sl), Slots.bodies(m, 1n+i, bs), slots.words.eq_link(m, 1n+i, sl, bs, ps, ls, hrest))
+      %Equal.sym(List<&2, U32>, H.Host.slot(sl, i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls), e0) :
+        {K.app(U32, _, H.Host.slots.words(m, 1n+i, sl)) == Lk.Bodies.link(Slots.bodies(1n+m, i, bs), ps, ls) : List<&2, U32>}
+      slot.link.body(Ed.Bodies.get(bs, i), ps, ls, H.Host.slots.words(m, 1n+i, sl), Slots.bodies(m, 1n+i, bs), slots.words.eq_link(m, 1n+i, sl, bs, ps, ls, hrest))
 
-# LAW: Any Host whose slots 0..count-1 match Ed.Slot.words has Host.slots.words == Lk.Bodies.link
+# LAW: Any H.Host whose slots 0..count-1 match Ed.Slot.words has H.Host.slots.words == Lk.Bodies.link
 def host.slots.eq_link(+count: Nat, +sl: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   hm: SlotsMatch(count, 0n, sl, bs, ps, ls)) ->
-  {Host.slots.words(count, 0n, sl) == Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls) : List<&2, U32>}:
+  {H.Host.slots.words(count, 0n, sl) == Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls) : List<&2, U32>}:
   slots.words.eq_link(count, 0n, sl, bs, ps, ls, hm)
 
 # Unchanged word-linking lemma: if places and labels agree on a body's words, Slot.words is identical
@@ -421,7 +389,7 @@ def slot.words.same(mb: Maybe<&2, Cd.Body>, +ps0: Pl.Places, +ps1: Pl.Places, +l
     case None{} _: {==}
     case Some{Cd.Body{_, _, _, +ws}} hws: words.link.same(ws, ps0, ps1, ls0, ls1, Nil{}, hws)
 
-# Applying Slots.all.go and Slots.dirty to Host
+# Applying Slots.all.go and Slots.dirty to H.Host
 def nat.ne.u32(+i: Nat, +j: Nat, hi: {N.fits(32n, i) == True{} : Bool}, hj: {N.fits(32n, j) == True{} : Bool},
   hne: {Nat.is_eq(i, j) == False{} : Bool}) -> {U32.is_eq(U32.from_nat(i), U32.from_nat(j)) == False{} : Bool}:
   %Equal.sym(U32, U32.from_nat(i), U32{N.from(32n, i)}, N.u32.from(i)) : {U32.is_eq(_, U32.from_nat(j)) == False{} : Bool}
@@ -431,8 +399,8 @@ def nat.ne.u32(+i: Nat, +j: Nat, hi: {N.fits(32n, i) == True{} : Bool}, hj: {N.f
 
 def slots.all.step(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +r: List<&2, Ed.Patch>,
   +ms: List<&2, U32>, +hd: List<&2, U32>, +sl: Bt.BitTree<List<&2, U32>>, +cnt: Nat) ->
-  {Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, r), Host{ms, hd, sl, cnt}) ==
-   Host.applies(r, Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, Nil{}), Host{ms, hd, sl, cnt})) : Host}:
+  {H.Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, r), H.Host{ms, hd, sl, cnt}) ==
+   H.Host.applies(r, H.Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, Nil{}), H.Host{ms, hd, sl, cnt})) : H.Host}:
   match n:
     case 0n: {==}
     case 1n+m:
@@ -445,20 +413,20 @@ def Slots.put_all(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: L
 
 def slots.all.host(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   +ms: List<&2, U32>, +hd: List<&2, U32>, +sl: Bt.BitTree<List<&2, U32>>, +cnt: Nat) ->
-  {Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, Nil{}), Host{ms, hd, sl, cnt}) == Host{ms, hd, Slots.put_all(n, i, bs, ps, ls, sl), cnt} : Host}:
+  {H.Host.applies(Ed.Slots.all.go(n, i, bs, ps, ls, Nil{}), H.Host{ms, hd, sl, cnt}) == H.Host{ms, hd, Slots.put_all(n, i, bs, ps, ls, sl), cnt} : H.Host}:
   match n:
     case 0n: {==}
     case 1n+m: slots.all.host(m, 1n+i, bs, ps, ls, ms, hd, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls)), cnt)
 
 def host.slot.set(+sl: Bt.BitTree<List<&2, U32>>, +i: Nat, +ws: List<&2, U32>) ->
-  {Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), i) == ws : List<&2, U32>}:
+  {H.Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), i) == ws : List<&2, U32>}:
   Equal.cong(Maybe<&2, List<&2, U32>>, List<&2, U32>, x => Maybe.default(&2, List<&2, U32>, x, Nil{}),
     Bt.BitTree.get32(List<&2, U32>, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), U32.from_nat(i)), Some{ws},
     Btp.get32.set(List<&2, U32>, U32.from_nat(i), ws, sl))
 
 def host.slot.other(+sl: Bt.BitTree<List<&2, U32>>, +k: Nat, +i: Nat, +ws: List<&2, U32>,
   hfk: {N.fits(32n, k) == True{} : Bool}, hfi: {N.fits(32n, i) == True{} : Bool}, hne: {Nat.is_eq(k, i) == False{} : Bool}) ->
-  {Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), k) == Host.slot(sl, k) : List<&2, U32>}:
+  {H.Host.slot(Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), k) == H.Host.slot(sl, k) : List<&2, U32>}:
   Equal.cong(Maybe<&2, List<&2, U32>>, List<&2, U32>, x => Maybe.default(&2, List<&2, U32>, x, Nil{}),
     Bt.BitTree.get32(List<&2, U32>, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), ws), U32.from_nat(k)),
     Bt.BitTree.get32(List<&2, U32>, sl, U32.from_nat(k)),
@@ -466,7 +434,7 @@ def host.slot.other(+sl: Bt.BitTree<List<&2, U32>>, +k: Nat, +i: Nat, +ws: List<
 
 def slots.all.lt(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
   +hf: {N.fits(32n, Nat.add(i, n)) == True{} : Bool}, +hk: {Nat.is_lt(k, i) == True{} : Bool}) ->
-  {Host.slot(Slots.put_all(n, i, bs, ps, ls, sl), k) == Host.slot(sl, k) : List<&2, U32>}:
+  {H.Host.slot(Slots.put_all(n, i, bs, ps, ls, sl), k) == H.Host.slot(sl, k) : List<&2, U32>}:
   match n:
     case 0n: {==}
     case 1n++m:
@@ -474,7 +442,7 @@ def slots.all.lt(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb
       +hf1 : {N.fits(32n, Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(32n, _) == True{} : Bool}; hf)
       +hfi = N.fits.le(32n, i, Nat.add(i, 1n+m), K.le.add(i, 1n+m), hf)
       +hfk = N.fits.le(32n, k, i, K.lt.weak(k, i, hk), hfi)
-      Equal.trans(List<&2, U32>, Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), k), Host.slot(sl0, k), Host.slot(sl, k),
+      Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), k), H.Host.slot(sl0, k), H.Host.slot(sl, k),
         slots.all.lt(m, 1n+i, bs, ps, ls, sl0, k, hf1, K.lt.succ(k, i, hk)),
         host.slot.other(sl, k, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls), hfk, hfi, K.lt.ne(k, i, hk)))
 
@@ -485,28 +453,28 @@ def patches.full.fin(send_m: Bool, +top_changed: Bool, +count_changed: Bool, +b:
   +dirty: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   +ms0: List<&2, U32>, +hd0: List<&2, U32>, +sl0: Bt.BitTree<List<&2, U32>>, +cnt0: Nat,
   ecnt: {U32.to_nat(U32.from_nat(count)) == count : Nat}) ->
-  {Host.applies(Ed.Patches.of(True{}, send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), Host{ms0, hd0, sl0, cnt0}) ==
-   Host{Bool.pick(List<&2, U32>, send_m, Machine.words(b), ms0), Ed.Header.words(top), Slots.put_all(count, 0n, bs, ps, ls, sl0), count} : Host}:
+  {H.Host.applies(Ed.Patches.of(True{}, send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), H.Host{ms0, hd0, sl0, cnt0}) ==
+   H.Host{Bool.pick(List<&2, U32>, send_m, Machine.words(b), ms0), Ed.Header.words(top), Slots.put_all(count, 0n, bs, ps, ls, sl0), count} : H.Host}:
   match send_m:
     case True{}:
       +ms1 = Machine.words(b)
       +sl1 = Slots.put_all(count, 0n, bs, ps, ls, sl0)
-      %Equal.sym(Host, Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), Host{ms1, Ed.Header.words(top), sl0, cnt0}),
-        Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), Host{ms1, Ed.Header.words(top), sl0, cnt0})),
-        slots.all.step(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms1, Ed.Header.words(top), sl0, cnt0)) : {_ == Host{ms1, Ed.Header.words(top), sl1, count} : Host}
-      %Equal.sym(Host, Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), Host{ms1, Ed.Header.words(top), sl0, cnt0}), Host{ms1, Ed.Header.words(top), sl1, cnt0},
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), H.Host{ms1, Ed.Header.words(top), sl0, cnt0}),
+        H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], H.Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), H.Host{ms1, Ed.Header.words(top), sl0, cnt0})),
+        slots.all.step(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms1, Ed.Header.words(top), sl0, cnt0)) : {_ == H.Host{ms1, Ed.Header.words(top), sl1, count} : H.Host}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), H.Host{ms1, Ed.Header.words(top), sl0, cnt0}), H.Host{ms1, Ed.Header.words(top), sl1, cnt0},
         slots.all.host(count, 0n, bs, ps, ls, ms1, Ed.Header.words(top), sl0, cnt0)) :
-        {Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == Host{ms1, Ed.Header.words(top), sl1, count} : Host}
-      Equal.cong(Nat, Host, c => Host{ms1, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
+        {H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == H.Host{ms1, Ed.Header.words(top), sl1, count} : H.Host}
+      Equal.cong(Nat, H.Host, c => H.Host{ms1, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
     case False{}:
       +sl1 = Slots.put_all(count, 0n, bs, ps, ls, sl0)
-      %Equal.sym(Host, Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), Host{ms0, Ed.Header.words(top), sl0, cnt0}),
-        Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), Host{ms0, Ed.Header.words(top), sl0, cnt0})),
-        slots.all.step(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms0, Ed.Header.words(top), sl0, cnt0)) : {_ == Host{ms0, Ed.Header.words(top), sl1, count} : Host}
-      %Equal.sym(Host, Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), Host{ms0, Ed.Header.words(top), sl0, cnt0}), Host{ms0, Ed.Header.words(top), sl1, cnt0},
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), H.Host{ms0, Ed.Header.words(top), sl0, cnt0}),
+        H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], H.Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), H.Host{ms0, Ed.Header.words(top), sl0, cnt0})),
+        slots.all.step(count, 0n, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms0, Ed.Header.words(top), sl0, cnt0)) : {_ == H.Host{ms0, Ed.Header.words(top), sl1, count} : H.Host}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.all.go(count, 0n, bs, ps, ls, Nil{}), H.Host{ms0, Ed.Header.words(top), sl0, cnt0}), H.Host{ms0, Ed.Header.words(top), sl1, cnt0},
         slots.all.host(count, 0n, bs, ps, ls, ms0, Ed.Header.words(top), sl0, cnt0)) :
-        {Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == Host{ms0, Ed.Header.words(top), sl1, count} : Host}
-      Equal.cong(Nat, Host, c => Host{ms0, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
+        {H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == H.Host{ms0, Ed.Header.words(top), sl1, count} : H.Host}
+      Equal.cong(Nat, H.Host, c => H.Host{ms0, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
 
 def slots.all.match(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>,
   +hf: {N.fits(32n, Nat.add(i, n)) == True{} : Bool}) ->
@@ -516,7 +484,7 @@ def slots.all.match(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls:
     case 1n++m:
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))
       +hf1 : {N.fits(32n, Nat.add(1n+i, m)) == True{} : Bool} = (%K.add.succ(i, m) : {N.fits(32n, _) == True{} : Bool}; hf)
-      (Equal.trans(List<&2, U32>, Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), i), Host.slot(sl0, i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls),
+      (Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_all(m, 1n+i, bs, ps, ls, sl0), i), H.Host.slot(sl0, i), Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls),
          slots.all.lt(m, 1n+i, bs, ps, ls, sl0, i, hf1, K.lt.next(i)),
          host.slot.set(sl, i, Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls))),
        slots.all.match(m, 1n+i, bs, ps, ls, sl0, hf1))
@@ -524,38 +492,38 @@ def slots.all.match(n: Nat, +i: Nat, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls:
 # LAW: Full patch emission reproduces exact Lk.Bodies.link code words
 def patches.full.code(+send_m: Bool, +top_changed: Bool, +count_changed: Bool, +b: Lk.Box, +top: U32, +count: Nat,
   +dirty: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
-  +hcnt: {Nt.Nat.fits(count) == True{} : Bool}, h: Host) ->
-  {Host.code(Host.applies(Ed.Patches.of(True{}, send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), h)) ==
+  +hcnt: {Nt.Nat.fits(count) == True{} : Bool}, h: H.Host) ->
+  {H.Host.code(H.Host.applies(Ed.Patches.of(True{}, send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), h)) ==
    K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>}:
   match h:
-    case Host{+ms0, +hd0, +sl0, +cnt0}:
+    case H.Host{+ms0, +hd0, +sl0, +cnt0}:
       +hf32 : {N.fits(32n, count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
       +ecnt : {U32.to_nat(U32.from_nat(count)) == count : Nat} = U321.to.from(count, hf32)
       +ms1 = Bool.pick(List<&2, U32>, send_m, Machine.words(b), ms0)
       +sl1 = Slots.put_all(count, 0n, bs, ps, ls, sl0)
       +hfin = patches.full.fin(send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls, ms0, hd0, sl0, cnt0, ecnt)
-      %Equal.sym(Host, Host.applies(Ed.Patches.of(True{}, send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), Host{ms0, hd0, sl0, cnt0}), Host{ms1, Ed.Header.words(top), sl1, count}, hfin) :
-        {Host.code(_) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>}
-      Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Ed.Header.words(top), xs), Host.slots.words(count, 0n, sl1), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls),
+      %Equal.sym(H.Host, H.Host.applies(Ed.Patches.of(True{}, send_m, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), H.Host{ms0, hd0, sl0, cnt0}), H.Host{ms1, Ed.Header.words(top), sl1, count}, hfin) :
+        {H.Host.code(_) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>}
+      Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Ed.Header.words(top), xs), H.Host.slots.words(count, 0n, sl1), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls),
         host.slots.eq_link(count, sl1, bs, ps, ls, slots.all.match(count, 0n, bs, ps, ls, sl0, hf32)))
 
 # LAW: Full patch emission with send_m == True reproduces exact Spc.Code.bytes.box program bytes
 def patches.full.bytes(+top_changed: Bool, +count_changed: Bool, +b: Lk.Box, +top: U32, +count: Nat,
   +dirty: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
-  +hcnt: {Nt.Nat.fits(count) == True{} : Bool}, h: Host) ->
-  {Host.bytes(Host.applies(Ed.Patches.of(True{}, True{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), h)) ==
+  +hcnt: {Nt.Nat.fits(count) == True{} : Bool}, h: H.Host) ->
+  {H.Host.bytes(H.Host.applies(Ed.Patches.of(True{}, True{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), h)) ==
    Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>}:
   match h:
-    case Host{+ms0, +hd0, +sl0, +cnt0}:
+    case H.Host{+ms0, +hd0, +sl0, +cnt0}:
       +hf32 : {N.fits(32n, count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
       +ecnt : {U32.to_nat(U32.from_nat(count)) == count : Nat} = U321.to.from(count, hf32)
       +sl1 = Slots.put_all(count, 0n, bs, ps, ls, sl0)
       +hfin = patches.full.fin(True{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls, ms0, hd0, sl0, cnt0, ecnt)
-      +ecode : {K.app(U32, Ed.Header.words(top), Host.slots.words(count, 0n, sl1)) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>} =
-        Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Ed.Header.words(top), xs), Host.slots.words(count, 0n, sl1), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls),
+      +ecode : {K.app(U32, Ed.Header.words(top), H.Host.slots.words(count, 0n, sl1)) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>} =
+        Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Ed.Header.words(top), xs), H.Host.slots.words(count, 0n, sl1), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls),
           host.slots.eq_link(count, sl1, bs, ps, ls, slots.all.match(count, 0n, bs, ps, ls, sl0, hf32)))
-      %Equal.sym(Host, Host.applies(Ed.Patches.of(True{}, True{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), Host{ms0, hd0, sl0, cnt0}), Host{Machine.words(b), Ed.Header.words(top), sl1, count}, hfin) :
-        {Host.bytes(_) == Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Patches.of(True{}, True{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), H.Host{ms0, hd0, sl0, cnt0}), H.Host{Machine.words(b), Ed.Header.words(top), sl1, count}, hfin) :
+        {H.Host.bytes(_) == Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>}
       host.bytes.is(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)), sl1, Ed.Header.words(top), count, ecode)
 
 # Minimal incremental patches (Slots.dirty) preserve SlotsMatch & match fresh Lk.Bodies.link
@@ -571,15 +539,15 @@ def Slots.put_dirty(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +l
 
 def slots.dirty.host(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   +ms: List<&2, U32>, +hd: List<&2, U32>, +sl: Bt.BitTree<List<&2, U32>>, +cnt: Nat) ->
-  {Host.applies(Ed.Slots.dirty(js, bs, ps, ls, Nil{}), Host{ms, hd, sl, cnt}) == Host{ms, hd, Slots.put_dirty(js, bs, ps, ls, sl), cnt} : Host}:
+  {H.Host.applies(Ed.Slots.dirty(js, bs, ps, ls, Nil{}), H.Host{ms, hd, sl, cnt}) == H.Host{ms, hd, Slots.put_dirty(js, bs, ps, ls, sl), cnt} : H.Host}:
   match js:
     case Nil{}: {==}
     case Con{+j, rest}: slots.dirty.host(rest, bs, ps, ls, ms, hd, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls)), cnt)
 
 def slots.dirty.step(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +r: List<&2, Ed.Patch>,
   +ms: List<&2, U32>, +hd: List<&2, U32>, +sl: Bt.BitTree<List<&2, U32>>, +cnt: Nat) ->
-  {Host.applies(Ed.Slots.dirty(js, bs, ps, ls, r), Host{ms, hd, sl, cnt}) ==
-   Host.applies(r, Host.applies(Ed.Slots.dirty(js, bs, ps, ls, Nil{}), Host{ms, hd, sl, cnt})) : Host}:
+  {H.Host.applies(Ed.Slots.dirty(js, bs, ps, ls, r), H.Host{ms, hd, sl, cnt}) ==
+   H.Host.applies(r, H.Host.applies(Ed.Slots.dirty(js, bs, ps, ls, Nil{}), H.Host{ms, hd, sl, cnt})) : H.Host}:
   match js:
     case Nil{}: {==}
     case Con{+j, +rest}:
@@ -592,7 +560,7 @@ def dirty.all_fit(js: List<&2, Nat>) -> Data:
 
 def slots.dirty.out(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
   hfit: dirty.all_fit(js), +hfk: {N.fits(32n, k) == True{} : Bool}, +hout: {InDirty(js, k) == False{} : Bool}) ->
-  {Host.slot(Slots.put_dirty(js, bs, ps, ls, sl), k) == Host.slot(sl, k) : List<&2, U32>}:
+  {H.Host.slot(Slots.put_dirty(js, bs, ps, ls, sl), k) == H.Host.slot(sl, k) : List<&2, U32>}:
   match js hfit:
     case Nil{} _: {==}
     case Con{+j, +rest} Tuple{+hfj, hfr}:
@@ -600,7 +568,7 @@ def slots.dirty.out(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +l
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), ws_j)
       +hne = Bls.or.f.l(Nat.is_eq(k, j), InDirty(rest, k), hout)
       +hnr = Bls.or.f.r(Nat.is_eq(k, j), InDirty(rest, k), hout)
-      Equal.trans(List<&2, U32>, Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), k), Host.slot(sl0, k), Host.slot(sl, k),
+      Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), k), H.Host.slot(sl0, k), H.Host.slot(sl, k),
         slots.dirty.out(rest, bs, ps, ls, sl0, k, hfr, hfk, hnr),
         host.slot.other(sl, k, j, ws_j, hfk, hfj, hne))
 
@@ -608,28 +576,28 @@ def dirty.in.step(+rest: List<&2, Nat>, +k: Nat, +j: Nat, eq: Bool, eeq: {Nat.is
   +sl: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   hfr: dirty.all_fit(rest), hfk: {N.fits(32n, k) == True{} : Bool}, hi: {(Nat.is_eq(k, j) || InDirty(rest, k)) == True{} : Bool},
   rec: {InDirty(rest, k) == True{} : Bool} ->
-    {Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}) ->
-  {Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
+    {H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}) ->
+  {H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
   match eq eeq inr einr:
     case _ _ True{} einr0: rec(einr0)
     case True{} eeq0 False{} einr0:
       +ekj = K.eq.nat(k, j, eeq0)
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))
       +es1 = slots.dirty.out(rest, bs, ps, ls, sl0, k, hfr, hfk, einr0)
-      %Equal.sym(Nat, k, j, ekj) : {Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), _) == Ed.Slot.words(Ed.Bodies.get(bs, _), ps, ls) : List<&2, U32>}
-      Equal.trans(List<&2, U32>, Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), j), Host.slot(sl0, j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls),
-        (%ekj : {Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), _) == Host.slot(sl0, _) : List<&2, U32>}; es1),
+      %Equal.sym(Nat, k, j, ekj) : {H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), _) == Ed.Slot.words(Ed.Bodies.get(bs, _), ps, ls) : List<&2, U32>}
+      Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), j), H.Host.slot(sl0, j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls),
+        (%ekj : {H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, sl0), _) == H.Host.slot(sl0, _) : List<&2, U32>}; es1),
         host.slot.set(sl, j, Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls)))
     case False{} eeq0 False{} einr0:
       +h1 : {InDirty(rest, k) == True{} : Bool} = (%eeq0 : {(_ || InDirty(rest, k)) == True{} : Bool}; hi)
       +h0 : {False{} == True{} : Bool} = (%einr0 : {_ == True{} : Bool}; h1)
-      K.ff({Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}, h0)
+      K.ff({H.Host.slot(Slots.put_dirty(rest, bs, ps, ls, Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}, h0)
 
 def slots.dirty.in(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels, +sl: Bt.BitTree<List<&2, U32>>, +k: Nat,
   hfit: dirty.all_fit(js), +hfk: {N.fits(32n, k) == True{} : Bool}, hin: {InDirty(js, k) == True{} : Bool}) ->
-  {Host.slot(Slots.put_dirty(js, bs, ps, ls, sl), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
+  {H.Host.slot(Slots.put_dirty(js, bs, ps, ls, sl), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
   match js hfit:
-    case Nil{} _: K.ff({Host.slot(sl, k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}, hin)
+    case Nil{} _: K.ff({H.Host.slot(sl, k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}, hin)
     case Con{+j, +rest} Tuple{_, +hfr}:
       +sl0 = Bt.BitTree.set32(List<&2, U32>, sl, U32.from_nat(j), Ed.Slot.words(Ed.Bodies.get(bs, j), ps, ls))
       dirty.in.step(rest, k, j, Nat.is_eq(k, j), {==}, InDirty(rest, k), {==}, sl, bs, ps, ls, hfr, hfk, hin,
@@ -638,7 +606,7 @@ def slots.dirty.in(js: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls
 def CleanSlot(b: Bool, +i: Nat, +sl0: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels) -> Data:
   match b:
     case True{}: Unit
-    case False{}: {Host.slot(sl0, i) == Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls) : List<&2, U32>}
+    case False{}: {H.Host.slot(sl0, i) == Ed.Slot.words(Ed.Bodies.get(bs, i), ps, ls) : List<&2, U32>}
 
 def CleanMatch(n: Nat, +i: Nat, +dirty: List<&2, Nat>, +sl0: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels) -> Data:
   match n:
@@ -649,11 +617,11 @@ def patches.inc.slot(+dirty: List<&2, Nat>, +k: Nat, b: Bool, eb: {InDirty(dirty
   +sl0: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
   hfit: dirty.all_fit(dirty), hfk: {N.fits(32n, k) == True{} : Bool},
   hc: CleanSlot(b, k, sl0, bs, ps, ls)) ->
-  {Host.slot(Slots.put_dirty(dirty, bs, ps, ls, sl0), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
+  {H.Host.slot(Slots.put_dirty(dirty, bs, ps, ls, sl0), k) == Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls) : List<&2, U32>}:
   match b eb hc:
     case True{} eb0 _: slots.dirty.in(dirty, bs, ps, ls, sl0, k, hfit, hfk, eb0)
     case False{} eb0 hc0:
-      Equal.trans(List<&2, U32>, Host.slot(Slots.put_dirty(dirty, bs, ps, ls, sl0), k), Host.slot(sl0, k), Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls),
+      Equal.trans(List<&2, U32>, H.Host.slot(Slots.put_dirty(dirty, bs, ps, ls, sl0), k), H.Host.slot(sl0, k), Ed.Slot.words(Ed.Bodies.get(bs, k), ps, ls),
         slots.dirty.out(dirty, bs, ps, ls, sl0, k, hfit, hfk, eb0), hc0)
 
 def slots.dirty.match(n: Nat, +i: Nat, +dirty: List<&2, Nat>, +sl0: Bt.BitTree<List<&2, U32>>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
@@ -673,41 +641,41 @@ def patches.inc.fin(top_changed: Bool, count_changed: Bool, +b: Lk.Box, +top: U3
   ecnt: {U32.to_nat(U32.from_nat(count)) == count : Nat},
   hhd: {top_changed == False{} : Bool} -> {hd0 == Ed.Header.words(top) : List<&2, U32>},
   hcc: {count_changed == False{} : Bool} -> {cnt0 == count : Nat}) ->
-  {Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), Host{ms, hd0, sl0, cnt0}) ==
-   Host{ms, Ed.Header.words(top), Slots.put_dirty(dirty, bs, ps, ls, sl0), count} : Host}:
+  {H.Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), H.Host{ms, hd0, sl0, cnt0}) ==
+   H.Host{ms, Ed.Header.words(top), Slots.put_dirty(dirty, bs, ps, ls, sl0), count} : H.Host}:
   match top_changed count_changed:
     case True{} True{}:
       +sl1 = Slots.put_dirty(dirty, bs, ps, ls, sl0)
       +esl = slots.dirty.host(dirty, bs, ps, ls, ms, Ed.Header.words(top), sl0, cnt0)
-      %Equal.sym(Host, Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), Host{ms, Ed.Header.words(top), sl0, cnt0}),
-        Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, Ed.Header.words(top), sl0, cnt0})),
-        slots.dirty.step(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms, Ed.Header.words(top), sl0, cnt0)) : {_ == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      %Equal.sym(Host, Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, Ed.Header.words(top), sl0, cnt0}), Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) :
-        {Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      Equal.cong(Nat, Host, c => Host{ms, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), H.Host{ms, Ed.Header.words(top), sl0, cnt0}),
+        H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, Ed.Header.words(top), sl0, cnt0})),
+        slots.dirty.step(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms, Ed.Header.words(top), sl0, cnt0)) : {_ == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, Ed.Header.words(top), sl0, cnt0}), H.Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) :
+        {H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      Equal.cong(Nat, H.Host, c => H.Host{ms, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
     case True{} False{}:
       +sl1 = Slots.put_dirty(dirty, bs, ps, ls, sl0)
       +esl = slots.dirty.host(dirty, bs, ps, ls, ms, Ed.Header.words(top), sl0, cnt0)
-      %Equal.sym(Host, Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, Ed.Header.words(top), sl0, cnt0}), Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) : {_ == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      Equal.cong(Nat, Host, c => Host{ms, Ed.Header.words(top), sl1, c}, cnt0, count, hcc({==}))
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, Ed.Header.words(top), sl0, cnt0}), H.Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) : {_ == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      Equal.cong(Nat, H.Host, c => H.Host{ms, Ed.Header.words(top), sl1, c}, cnt0, count, hcc({==}))
     case False{} True{}:
       +sl1 = Slots.put_dirty(dirty, bs, ps, ls, sl0)
       +esl = slots.dirty.host(dirty, bs, ps, ls, ms, Ed.Header.words(top), sl0, cnt0)
-      %Equal.sym(List<&2, U32>, hd0, Ed.Header.words(top), hhd({==})) : {Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), Host{ms, _, sl0, cnt0}) == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      %Equal.sym(Host, Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), Host{ms, Ed.Header.words(top), sl0, cnt0}),
-        Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, Ed.Header.words(top), sl0, cnt0})),
-        slots.dirty.step(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms, Ed.Header.words(top), sl0, cnt0)) : {_ == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      %Equal.sym(Host, Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, Ed.Header.words(top), sl0, cnt0}), Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) :
-        {Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      Equal.cong(Nat, Host, c => Host{ms, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
+      %Equal.sym(List<&2, U32>, hd0, Ed.Header.words(top), hhd({==})) : {H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), H.Host{ms, _, sl0, cnt0}) == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}]), H.Host{ms, Ed.Header.words(top), sl0, cnt0}),
+        H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, Ed.Header.words(top), sl0, cnt0})),
+        slots.dirty.step(dirty, bs, ps, ls, [Ed.Patch{78, U32.from_nat(count), Nil{}}], ms, Ed.Header.words(top), sl0, cnt0)) : {_ == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, Ed.Header.words(top), sl0, cnt0}), H.Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) :
+        {H.Host.applies([Ed.Patch{78, U32.from_nat(count), Nil{}}], _) == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      Equal.cong(Nat, H.Host, c => H.Host{ms, Ed.Header.words(top), sl1, c}, U32.to_nat(U32.from_nat(count)), count, ecnt)
     case False{} False{}:
       +sl1 = Slots.put_dirty(dirty, bs, ps, ls, sl0)
       +esl = slots.dirty.host(dirty, bs, ps, ls, ms, Ed.Header.words(top), sl0, cnt0)
-      %Equal.sym(List<&2, U32>, hd0, Ed.Header.words(top), hhd({==})) : {Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, _, sl0, cnt0}) == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      %Equal.sym(Host, Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), Host{ms, Ed.Header.words(top), sl0, cnt0}), Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) : {_ == Host{ms, Ed.Header.words(top), sl1, count} : Host}
-      Equal.cong(Nat, Host, c => Host{ms, Ed.Header.words(top), sl1, c}, cnt0, count, hcc({==}))
+      %Equal.sym(List<&2, U32>, hd0, Ed.Header.words(top), hhd({==})) : {H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, _, sl0, cnt0}) == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      %Equal.sym(H.Host, H.Host.applies(Ed.Slots.dirty(dirty, bs, ps, ls, Nil{}), H.Host{ms, Ed.Header.words(top), sl0, cnt0}), H.Host{ms, Ed.Header.words(top), sl1, cnt0}, esl) : {_ == H.Host{ms, Ed.Header.words(top), sl1, count} : H.Host}
+      Equal.cong(Nat, H.Host, c => H.Host{ms, Ed.Header.words(top), sl1, c}, cnt0, count, hcc({==}))
 
-# LAW: Minimal incremental patches (full == False{}) on a synced Host yield the EXACT same
+# LAW: Minimal incremental patches (full == False{}) on a synced H.Host yield the EXACT same
 # SPIR-V code words and program bytes as fresh full linking (Lk.Bodies.link / Spc.Code.bytes.box)
 def patches.inc.sound(top_changed: Bool, count_changed: Bool, +b: Lk.Box, +top: U32, +count: Nat,
   +dirty: List<&2, Nat>, +bs: Ed.Bodies.Tree(), +ps: Pl.Places, +ls: Lb.Labels,
@@ -716,22 +684,22 @@ def patches.inc.sound(top_changed: Bool, count_changed: Bool, +b: Lk.Box, +top: 
   hhd: {top_changed == False{} : Bool} -> {hd0 == Ed.Header.words(top) : List<&2, U32>},
   hcc: {count_changed == False{} : Bool} -> {cnt0 == count : Nat},
   hclean: CleanMatch(count, 0n, dirty, sl0, bs, ps, ls)) ->
-  K.P2({Host.code(Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls),
-          Host{Machine.words(b), hd0, sl0, cnt0})) ==
+  K.P2({H.Host.code(H.Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls),
+          H.Host{Machine.words(b), hd0, sl0, cnt0})) ==
         K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>},
-       {Host.bytes(Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls),
-          Host{Machine.words(b), hd0, sl0, cnt0})) ==
+       {H.Host.bytes(H.Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls),
+          H.Host{Machine.words(b), hd0, sl0, cnt0})) ==
         Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>}):
   +ms = Machine.words(b)
   +hf32 : {N.fits(32n, count) == True{} : Bool} = (%N.u32.from(count) : {Nat.is_eq(U32.to_nat(_), count) == True{} : Bool}; hcnt)
   +ecnt : {U32.to_nat(U32.from_nat(count)) == count : Nat} = U321.to.from(count, hf32)
   +sl1 = Slots.put_dirty(dirty, bs, ps, ls, sl0)
   +hfin = patches.inc.fin(top_changed, count_changed, b, top, count, dirty, bs, ps, ls, ms, hd0, sl0, cnt0, ecnt, hhd, hcc)
-  +ecode : {Host.code(Host{ms, Ed.Header.words(top), sl1, count}) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>} =
-    Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Ed.Header.words(top), xs), Host.slots.words(count, 0n, sl1), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls),
+  +ecode : {H.Host.code(H.Host{ms, Ed.Header.words(top), sl1, count}) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>} =
+    Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Ed.Header.words(top), xs), H.Host.slots.words(count, 0n, sl1), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls),
       host.slots.eq_link(count, sl1, bs, ps, ls, slots.dirty.match(count, 0n, dirty, sl0, bs, ps, ls, hf32, hfit, hclean)))
-  ((%Equal.sym(Host, Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), Host{ms, hd0, sl0, cnt0}), Host{ms, Ed.Header.words(top), sl1, count}, hfin) :
-      {Host.code(_) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>}; ecode),
-   (%Equal.sym(Host, Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), Host{ms, hd0, sl0, cnt0}), Host{ms, Ed.Header.words(top), sl1, count}, hfin) :
-      {Host.bytes(_) == Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>};
+  ((%Equal.sym(H.Host, H.Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), H.Host{ms, hd0, sl0, cnt0}), H.Host{ms, Ed.Header.words(top), sl1, count}, hfin) :
+      {H.Host.code(_) == K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)) : List<&2, U32>}; ecode),
+   (%Equal.sym(H.Host, H.Host.applies(Ed.Patches.of(False{}, False{}, top_changed, count_changed, b, top, count, dirty, bs, ps, ls), H.Host{ms, hd0, sl0, cnt0}), H.Host{ms, Ed.Header.words(top), sl1, count}, hfin) :
+      {H.Host.bytes(_) == Spc.Code.bytes.box(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls))) : List<&2, Word(8n)>};
     host.bytes.is(b, K.app(U32, Ed.Header.words(top), Lk.Bodies.link(Slots.bodies(count, 0n, bs), ps, ls)), sl1, Ed.Header.words(top), count, ecode)))

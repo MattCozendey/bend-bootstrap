@@ -8,13 +8,13 @@
 import Base
 import ../tuning.bend as Tune
 import ../../shared/outcome.bend as Oc
-import ../../../Shared/shared.bend as Sd
 import ../Model/impl.bend as Sv
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/program.bend as Rup
 import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 import ./impl.bend as Lk
+import ./words.bend as W
 
 # Sources
 # -------
@@ -39,18 +39,10 @@ def Source.bodies(c: Rup.Source) -> List<&2, Cd.Body>:
       Parts.bodies(ps, Funs.bodies(rs, Funs.bodies(ss, Nil{})))
 
 def U32.bytes(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match x:
-    case U32{+w}:
-      +l = Sd.Word.low(16n, 16n, w)
-      +h = Sd.Word.high(16n, 16n, w)
-      Con{Sd.Word.low(8n, 8n, l), Con{Sd.Word.high(8n, 8n, l), Con{Sd.Word.low(8n, 8n, h), Con{Sd.Word.high(8n, 8n, h), r}}}}
+  W.U32.bytes(x, r)
 
 def Words.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ws:
-    case Nil{}:
-      r
-    case Con{x, rest}:
-      U32.bytes(x, Words.bytes(rest, r))
+  W.Words.bytes(ws, r)
 
 def Code.bytes(+ms: List<&2, U32>, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match code:

@@ -20,6 +20,7 @@ import ../../../shared/proofs/label_laws.bend as Ll
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../edit.bend as Ed
+import ../host.bend as H
 import ./edit.bend as J
 import ./trail.bend as Tr
 
@@ -131,7 +132,7 @@ def Old(+n: Nat, +i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l:
   K.P2(J.SlotsMatch(n, i, sl, t, p, l), K.P2(Resolved(n, i, t, p), Accounted(n, i, t, l)))
 
 def Entry(+i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels) -> Data:
-  K.P2({J.Host.slot(sl, i) == Ed.Slot.words(Ed.Bodies.get(t, i), p, l) : List<&2, U32>},
+  K.P2({H.Host.slot(sl, i) == Ed.Slot.words(Ed.Bodies.get(t, i), p, l) : List<&2, U32>},
     K.P2({Ed.Body.lack(Ed.Bodies.get(t, i), t, p) == False{} : Bool}, Uses(Ed.Bodies.get(t, i), l)))
 
 def old.at(n: Nat, +i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, j: Nat,
@@ -153,13 +154,13 @@ def old.at(n: Nat, +i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +
 def reuse(+i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   h: Tr.Trail<Tr.Slots{p, t, Nil{}}, Tr.Slots{q, u, js}>, eq: {Lb.Labels.others(l) == Lb.Labels.others(r) : La.Names()},
   old: Entry(i, sl, p, t, l), +same: {Ed.Bodies.get(t, i) == Ed.Bodies.get(u, i) : Maybe<&2, Cd.Body>}, b: Uses(Ed.Bodies.get(u, i), r)) ->
-  {J.Host.slot(sl, i) == Ed.Slot.words(Ed.Bodies.get(u, i), q, r) : List<&2, U32>}:
+  {H.Host.slot(sl, i) == Ed.Slot.words(Ed.Bodies.get(u, i), q, r) : List<&2, U32>}:
   match old:
     case Tuple{slot, Tuple{live, a}}:
       +x = Ed.Bodies.get(t, i)
       +g = body.same(x, p, t, l, q, u, r, js, h, eq, live, a, (%Equal.sym(Maybe<&2, Cd.Body>, x, Ed.Bodies.get(u, i), same) : Uses(_, r); b))
-      %same : {J.Host.slot(sl, i) == Ed.Slot.words(_, q, r) : List<&2, U32>}
-      Equal.trans(List<&2, U32>, J.Host.slot(sl, i), Ed.Slot.words(x, p, l), Ed.Slot.words(x, q, r), slot, J.slot.words.same(x, p, q, l, r, g))
+      %same : {H.Host.slot(sl, i) == Ed.Slot.words(_, q, r) : List<&2, U32>}
+      Equal.trans(List<&2, U32>, H.Host.slot(sl, i), Ed.Slot.words(x, p, l), Ed.Slot.words(x, q, r), slot, J.slot.words.same(x, p, q, l, r, g))
 
 def clean.slot(+i: Nat, +sl: Store(), +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   +h: Tr.Trail<Tr.Slots{p, t, Nil{}}, Tr.Slots{q, u, js}>, eq: {Lb.Labels.others(l) == Lb.Labels.others(r) : La.Names()},

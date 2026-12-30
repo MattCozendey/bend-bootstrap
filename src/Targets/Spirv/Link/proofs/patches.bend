@@ -21,6 +21,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../spec.bend as Spc
 import ../edit.bend as Ed
+import ../host.bend as H
 import ./edit.bend as J
 import ./trail.bend as Tr
 import ./clean.bend as C
@@ -28,13 +29,13 @@ import ./clean.bend as C
 def Header(top: Nat) -> List<&2, U32>:
   Ed.Header.words(U32.from_nat(top))
 
-def Host(+b: Lk.Box, top: Nat, sl: C.Store(), p: Pl.Places) -> J.Host:
-  J.Host{J.Machine.words(b), Header(top), sl, Ed.Places.count(p)}
+def Host(+b: Lk.Box, top: Nat, sl: C.Store(), p: Pl.Places) -> H.Host:
+  H.Host{J.Machine.words(b), Header(top), sl, Ed.Places.count(p)}
 
-type Synced<-h: J.Host, -b: Lk.Box, -top: Nat, -p: Pl.Places, -t: Ed.Bodies.Tree(), -l: Lb.Labels> is Data:
-  Synced{sl: C.Store(), host: {Host(b, top, sl, p) == h : J.Host}, slots: J.SlotsMatch(Ed.Places.count(p), 0n, sl, t, p, l)}
+type Synced<-h: H.Host, -b: Lk.Box, -top: Nat, -p: Pl.Places, -t: Ed.Bodies.Tree(), -l: Lb.Labels> is Data:
+  Synced{sl: C.Store(), host: {Host(b, top, sl, p) == h : H.Host}, slots: J.SlotsMatch(Ed.Places.count(p), 0n, sl, t, p, l)}
 
-def Ready(empty: Bool, -h: J.Host, -b: Lk.Box, -top: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels) -> Data:
+def Ready(empty: Bool, -h: H.Host, -b: Lk.Box, -top: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels) -> Data:
   match empty:
     case True{}: Unit
     case False{}: K.P2(Synced<h, b, top, p, t, l>, K.P2(C.Resolved(Ed.Places.count(p), 0n, t, p), C.Accounted(Ed.Places.count(p), 0n, t, l)))
@@ -42,16 +43,16 @@ def Ready(empty: Bool, -h: J.Host, -b: Lk.Box, -top: Nat, +p: Pl.Places, +t: Ed.
 def Code(top: Nat, +p: Pl.Places, t: Ed.Bodies.Tree(), l: Lb.Labels) -> List<&2, U32>:
   K.app(U32, Header(top), Lk.Bodies.link(J.Slots.bodies(Ed.Places.count(p), 0n, t), p, l))
 
-def Exact(+h: J.Host, b: Lk.Box, +top: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels) -> Data:
-  K.P2({J.Host.code(h) == Code(top, p, t, l) : List<&2, U32>}, {J.Host.bytes(h) == Spc.Code.bytes.box(b, Code(top, p, t, l)) : List<&2, Word(8n)>})
+def Exact(+h: H.Host, b: Lk.Box, +top: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels) -> Data:
+  K.P2({H.Host.code(h) == Code(top, p, t, l) : List<&2, U32>}, {H.Host.bytes(h) == Spc.Code.bytes.box(b, Code(top, p, t, l)) : List<&2, Word(8n)>})
 
-def exact(-h: J.Host, +b: Lk.Box, +top: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, s: Synced<h, b, top, p, t, l>) ->
+def exact(-h: H.Host, +b: Lk.Box, +top: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, s: Synced<h, b, top, p, t, l>) ->
   Exact(h, b, top, p, t, l):
   match s:
     case Synced{+sl, e, slots}:
       %e : Exact(_, b, top, p, t, l)
       +n = Ed.Places.count(p)
-      +code = Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Header(top), xs), J.Host.slots.words(n, 0n, sl),
+      +code = Equal.cong(List<&2, U32>, List<&2, U32>, xs => K.app(U32, Header(top), xs), H.Host.slots.words(n, 0n, sl),
         Lk.Bodies.link(J.Slots.bodies(n, 0n, t), p, l), J.host.slots.eq_link(n, sl, t, p, l, slots))
       (code, J.host.bytes.is(b, Code(top, p, t, l), sl, Header(top), n, code))
 
@@ -73,7 +74,7 @@ def incremental(+b: Lk.Box, +old: Nat, +sl: C.Store(), +p: Pl.Places, +t: Ed.Bod
   +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   +trail: Tr.Trail<Tr.Slots{p, t, Nil{}}, Tr.Slots{q, u, js}>, eq: {Lb.Labels.others(l) == Lb.Labels.others(r) : List<&2, List<&2, Word(8n)>>},
   before: C.Old(Ed.Places.count(p), 0n, sl, p, t, l), uses: C.Accounted(Ed.Places.count(q), 0n, u, r), +fit: Fits(Ed.Places.count(q))) ->
-  Synced<J.Host.applies(Ed.Patches.of(False{}, False{}, changed(False{}, top, old), Bool.not(Nat.is_eq(Ed.Places.count(q), Ed.Places.count(p))),
+  Synced<H.Host.applies(Ed.Patches.of(False{}, False{}, changed(False{}, top, old), Bool.not(Nat.is_eq(Ed.Places.count(q), Ed.Places.count(p))),
     b, U32.from_nat(top), Ed.Places.count(q), js, u, q, r), Host(b, old, sl, p)), b, top, q, u, r>:
   +n = Ed.Places.count(q)
   +m = Ed.Places.count(p)
@@ -83,13 +84,13 @@ def incremental(+b: Lk.Box, +old: Nat, +sl: C.Store(), +p: Pl.Places, +t: Ed.Bod
   +next = J.Slots.put_dirty(js, u, q, r, sl)
   +e = J.patches.inc.fin(changed(False{}, top, old), Bool.not(Nat.is_eq(n, m)), b, U32.from_nat(top), n, js, u, q, r,
     J.Machine.words(b), Header(old), sl, m, U.to.from(n, fit), a => header.same(top, old, a), a => same(n, m, a))
-  Synced{next, Equal.sym(J.Host, J.Host.applies(bytes, Host(b, old, sl, p)), Host(b, top, next, q), e), J.slots.dirty.match(n, 0n, js, sl, u, q, r, fit, indices, clean)}
+  Synced{next, Equal.sym(H.Host, H.Host.applies(bytes, Host(b, old, sl, p)), Host(b, top, next, q), e), J.slots.dirty.match(n, 0n, js, sl, u, q, r, fit, indices, clean)}
 
-def Machine(h: J.Host) -> List<&2, U32>:
+def Machine(h: H.Host) -> List<&2, U32>:
   match h:
-    case J.Host{ms, _, _, _}: ms
+    case H.Host{ms, _, _, _}: ms
 
-def machine(empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, ready: Ready(empty, h, b, old, p, t, l)) ->
+def machine(empty: Bool, +h: H.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels, ready: Ready(empty, h, b, old, p, t, l)) ->
   {J.Machine.words(b) == Bool.pick(List<&2, U32>, empty, J.Machine.words(b), Machine(h)) : List<&2, U32>}:
   match empty ready:
     case True{} _: {==}
@@ -97,18 +98,18 @@ def machine(empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: E
       %e : {J.Machine.words(b) == Machine(_) : List<&2, U32>}
       {==}
 
-def full(h: J.Host, +empty: Bool, +hdr: Bool, +cnt: Bool, +b: Lk.Box, +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
+def full(h: H.Host, +empty: Bool, +hdr: Bool, +cnt: Bool, +b: Lk.Box, +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   ms: {J.Machine.words(b) == Bool.pick(List<&2, U32>, empty, J.Machine.words(b), Machine(h)) : List<&2, U32>}, +fit: Fits(Ed.Places.count(q))) ->
-  Synced<J.Host.applies(Ed.Patches.of(True{}, empty, hdr, cnt, b, U32.from_nat(top), Ed.Places.count(q), js, u, q, r), h), b, top, q, u, r>:
+  Synced<H.Host.applies(Ed.Patches.of(True{}, empty, hdr, cnt, b, U32.from_nat(top), Ed.Places.count(q), js, u, q, r), h), b, top, q, u, r>:
   match h:
-    case J.Host{+ws, +hd, +sl, +c}:
+    case H.Host{+ws, +hd, +sl, +c}:
       +n = Ed.Places.count(q)
       +bytes = Ed.Patches.of(True{}, empty, hdr, cnt, b, U32.from_nat(top), n, js, u, q, r)
       +next = J.Slots.put_all(n, 0n, u, q, r, sl)
       +e = J.patches.full.fin(empty, hdr, cnt, b, U32.from_nat(top), n, js, u, q, r, ws, hd, sl, c, U.to.from(n, fit))
       Synced{next,
-        Equal.sym(J.Host, J.Host.applies(bytes, J.Host{ws, hd, sl, c}), Host(b, top, next, q),
-          (%Equal.sym(List<&2, U32>, J.Machine.words(b), Bool.pick(List<&2, U32>, empty, J.Machine.words(b), ws), ms) : {J.Host.applies(bytes, J.Host{ws, hd, sl, c}) == J.Host{_, Header(top), next, n} : J.Host}; e)),
+        Equal.sym(H.Host, H.Host.applies(bytes, H.Host{ws, hd, sl, c}), Host(b, top, next, q),
+          (%Equal.sym(List<&2, U32>, J.Machine.words(b), Bool.pick(List<&2, U32>, empty, J.Machine.words(b), ws), ms) : {H.Host.applies(bytes, H.Host{ws, hd, sl, c}) == H.Host{_, Header(top), next, n} : H.Host}; e)),
         J.slots.all.match(n, 0n, u, q, r, sl, fit)}
 
 # Choose the branch using the same flags as Step.emit.
@@ -118,36 +119,36 @@ def rebuild(empty: Bool, shifted: Bool, l: Lb.Labels, r: Lb.Labels) -> Bool:
 def Patches(all: Bool, +empty: Bool, old: Nat, p: Pl.Places, b: Lk.Box, +top: Nat, +q: Pl.Places, u: Ed.Bodies.Tree(), r: Lb.Labels, js: List<&2, Nat>) -> List<&2, Ed.Patch>:
   Ed.Patches.of(all, empty, changed(empty, top, old), Bool.not(Nat.is_eq(Ed.Places.count(q), Ed.Places.count(p))), b, U32.from_nat(top), Ed.Places.count(q), js, u, q, r)
 
-def select(all: Bool, +empty: Bool, +shifted: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
+def select(all: Bool, +empty: Bool, +shifted: Bool, +h: H.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
   +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>,
   ready: Ready(empty, h, b, old, p, t, l), history: Tr.History(Tr.Slots{p, t, Nil{}}, shifted, Tr.Slots{q, u, js}),
   uses: C.Accounted(Ed.Places.count(q), 0n, u, r), fit: Fits(Ed.Places.count(q)), e: {rebuild(empty, shifted, l, r) == all : Bool}) ->
-  Synced<J.Host.applies(Patches(all, empty, old, p, b, top, q, u, r, js), h), b, top, q, u, r>:
+  Synced<H.Host.applies(Patches(all, empty, old, p, b, top, q, u, r, js), h), b, top, q, u, r>:
   match all:
     case True{}:
       full(h, empty, changed(empty, top, old), Bool.not(Nat.is_eq(Ed.Places.count(q), Ed.Places.count(p))), b, top, q, u, r, js, machine(empty, h, b, old, p, t, l, ready), fit)
     case False{}:
       match empty shifted:
-        case True{} _: K.ft(Synced<J.Host.applies(Patches(False{}, True{}, old, p, b, top, q, u, r, js), h), b, top, q, u, r>, e)
-        case False{} True{}: K.ft(Synced<J.Host.applies(Patches(False{}, False{}, old, p, b, top, q, u, r, js), h), b, top, q, u, r>, e)
+        case True{} _: K.ft(Synced<H.Host.applies(Patches(False{}, True{}, old, p, b, top, q, u, r, js), h), b, top, q, u, r>, e)
+        case False{} True{}: K.ft(Synced<H.Host.applies(Patches(False{}, False{}, old, p, b, top, q, u, r, js), h), b, top, q, u, r>, e)
         case False{} False{}:
           match ready:
             case Tuple{Synced{+sl, host, slots}, refs}:
-              %host : Synced<J.Host.applies(Patches(False{}, False{}, old, p, b, top, q, u, r, js), _), b, top, q, u, r>
+              %host : Synced<H.Host.applies(Patches(False{}, False{}, old, p, b, top, q, u, r, js), _), b, top, q, u, r>
               +eq = Sp.names.eq(Lb.Labels.others(l), Lb.Labels.others(r), Bls.not.f(Sm.Names.same(Lb.Labels.others(l), Lb.Labels.others(r)), e))
               incremental(b, old, sl, p, t, l, top, q, u, r, js, history, eq, (slots, refs), uses, fit)
 
-def Applied(+h: J.Host, +b: Lk.Box, +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels) -> Data:
+def Applied(+h: H.Host, +b: Lk.Box, +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels) -> Data:
   K.P2(Tr.Indexed(q), K.P2(Synced<h, b, top, q, u, r>, Exact(h, b, top, q, u, r)))
 
-def Outcome(h: J.Host, out: Be.LinkOut<Ed.Linked, Ed.Patch>) -> Type:
+def Outcome(h: H.Host, out: Be.LinkOut<Ed.Linked, Ed.Patch>) -> Type:
   match out:
     case Be.LinkOut{ps, Ed.Linked{+q, +r, +u, top, _, _, b}, _, True{}}:
-      C.Accounted(Ed.Places.count(q), 0n, u, r) -> Applied(J.Host.applies(ps, h), b, top, q, u, r)
+      C.Accounted(Ed.Places.count(q), 0n, u, r) -> Applied(H.Host.applies(ps, h), b, top, q, u, r)
     case Be.LinkOut{ps, Ed.Linked{q, _, _, _, _, _, _}, _, False{}}:
       K.P2(Tr.Indexed(q), {ps == Nil{} : List<&2, Ed.Patch>})
 
-def result(fits: Bool, +empty: Bool, +shifted: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
+def result(fits: Bool, +empty: Bool, +shifted: Bool, +h: H.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
   +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>, -start: List<&2, Cd.Body>,
   ready: Ready(empty, h, b, old, p, t, l), valid: Tr.Valid(Tr.Slots{p, t, Nil{}}, Ed.Delta{q, r, u, shifted, js}),
   room: {fits == True{} : Bool} -> Fits(Ed.Places.count(q))) ->
@@ -159,7 +160,7 @@ def result(fits: Bool, +empty: Bool, +shifted: Bool, +h: J.Host, +b: Lk.Box, +ol
       uses =>
         +all = rebuild(empty, shifted, l, r)
         +s = select(all, empty, shifted, h, b, old, p, t, l, top, q, u, r, js, ready, history, uses, room({==}), {==})
-        (idx, (s, exact(J.Host.applies(Patches(all, empty, old, p, b, top, q, u, r, js), h), b, top, q, u, r, s)))
+        (idx, (s, exact(H.Host.applies(Patches(all, empty, old, p, b, top, q, u, r, js), h), b, top, q, u, r, s)))
 
 def room.count(+n: Nat, +top: Bool, +size: Bool, -other: Bool, h: {Ct.And.then(Nt.Nat.fits(n) && top && size, u => other) == True{} : Bool}) ->
   Fits(n):
@@ -167,7 +168,7 @@ def room.count(+n: Nat, +top: Bool, +size: Bool, -other: Bool, h: {Ct.And.then(N
   %N.u32.from(n) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
   K.and.l(Nt.Nat.fits(n), top, K.and.l(Nt.Nat.fits(n) && top, size, room))
 
-def emit(+empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
+def emit(+empty: Bool, +h: H.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
   +top: Nat, d: Ed.Delta, +start: List<&2, Cd.Body>, +most: U32,
   ready: Ready(empty, h, b, old, p, t, l), valid: Tr.Valid(Tr.Slots{p, t, Nil{}}, d)) ->
   Outcome(h, Ed.Step.emit(d, top, Ed.Places.count(p), Lb.Labels.others(l), empty, changed(empty, top, old), b, start, most)):
@@ -188,7 +189,7 @@ def boot(-s: Tr.Slots, update: Bool, +b: Lk.Box, +top: Nat, +d: Ed.Delta, h: Tr.
     case True{}: Tr.valid.put(s, Ed.Boot.body(b, U32.from_nat(top)), d, h)
     case False{}: h
 
-def finish(+empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
+def finish(+empty: Bool, +h: H.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
   d: Ed.Delta, +start: List<&2, Cd.Body>, +most: U32,
   ready: Ready(empty, h, b, old, p, t, l), valid: Tr.Valid(Tr.Slots{p, t, Nil{}}, d)) ->
   Outcome(h, Ed.Step.finish(d, old, Ed.Places.count(p), Lb.Labels.others(l), empty, b, start, most)):
@@ -213,14 +214,14 @@ def first(-s: Tr.Slots, empty: Bool, +b: Lk.Box, +top: Nat, +rt: List<&2, Cd.Bod
       +d2 = Ed.Delta.put.body(Ed.Turn.body(), d1)
       Tr.valid.puts(s, rt, d2, Tr.valid.put(s, Ed.Turn.body(), d1, Tr.valid.put(s, body, d, h)))
 
-def Before(h: J.Host, state: Ed.Linked) -> Data:
+def Before(h: H.Host, state: Ed.Linked) -> Data:
   match state:
     case Ed.Linked{+p, l, t, old, _, active, b}:
       K.P2(Tr.Indexed(p), Ready(Bool.not(active), h, b, old, p, t, l))
 
 # A synchronized host and the accepted next program's label accounting suffice.
 # No assumption about patch flags, dirty indices, clean slots, or word addresses.
-def step(+h: J.Host, state: Ed.Linked, +runtime: Ed.Runtime, +es: List<&2, Be.Edit<List<&2, Cd.Body>>>, +most: U32, before: Before(h, state)) ->
+def step(+h: H.Host, state: Ed.Linked, +runtime: Ed.Runtime, +es: List<&2, Be.Edit<List<&2, Cd.Body>>>, +most: U32, before: Before(h, state)) ->
   Outcome(h, Ed.Linked.step(state, runtime, es, most)):
   match state before:
     case Ed.Linked{+p, +l, +t, +old, +xs, +active, +b} Tuple{idx, ready}:
@@ -234,6 +235,6 @@ def step(+h: J.Host, state: Ed.Linked, +runtime: Ed.Runtime, +es: List<&2, Be.Ed
       +valid = first(s, empty, b, old, rt, d0, Tr.valid.init(p, l, t, idx))
       finish(empty, h, b, old, p, t, l, Ed.Delta.edits(es, d2), ys, most, ready, Tr.valid.edits(s, es, d2, Tr.valid.replace(s, xs, ys, d1, valid)))
 
-def initial(+h: J.Host, +b: Lk.Box, +runtime: Ed.Runtime, +es: List<&2, Be.Edit<List<&2, Cd.Body>>>, +most: U32) ->
+def initial(+h: H.Host, +b: Lk.Box, +runtime: Ed.Runtime, +es: List<&2, Be.Edit<List<&2, Cd.Body>>>, +most: U32) ->
   Outcome(h, Ed.Linked.step(Ed.Linked.empty(b), runtime, es, most)):
   step(h, Ed.Linked.empty(b), runtime, es, most, (Tr.indexed.none(), Unit{}))
