@@ -3016,7 +3016,25 @@ def Wasm.Bytes.peek(n: Nat, w: Word(n), m: Mm.Wasm.Bytes()) -> Wasm.Peek<Word(8n
 
 # the bytes with b at the address of the n bits w
 def Wasm.Bytes.set(n: Nat, w: Word(n), m: Mm.Wasm.Bytes(), b: Word(8n)) -> Mm.Wasm.Bytes():
-  Bt.BitTree.set(Word(8n), n, w, b, m)
+  match n:
+    case 0n:
+      Bt.BitTree.leaf{b}
+    case 1n+p:
+      match w:
+        case WCon{bit, t}:
+          match bit:
+            case False{}:
+              match m:
+                case Bt.BitTree.node{lo, hi}:
+                  Bt.BitTree.node{Wasm.Bytes.set(p, t, lo, b), hi}
+                case _:
+                  Bt.BitTree.node{Wasm.Bytes.set(p, t, Bt.BitTree.none{}, b), Bt.BitTree.none{}}
+            case True{}:
+              match m:
+                case Bt.BitTree.node{lo, hi}:
+                  Bt.BitTree.node{lo, Wasm.Bytes.set(p, t, hi, b)}
+                case _:
+                  Bt.BitTree.node{Bt.BitTree.none{}, Wasm.Bytes.set(p, t, Bt.BitTree.none{}, b)}
 
 def Wasm.read8(m: Mm.Wasm.Bytes(), a: U32) -> Wasm.Peek<Word(8n)>:
   match a:
