@@ -46,7 +46,7 @@ def Engine.compile(st: Engine()) -> Compiled():
     ~Sp.Runtime.with, ~Sp.Runtime.homes,
     ~(r => Sp.Linked.empty(Sp.Runtime.box(r))),
     ~(h => o => n => Be.Edit{h, o, n}), ~Link.step,
-    ~(r => ds => kn => Sp.Plain.patches(r, ds, kn)),
+    ~Sp.Plain.patches,
     ~(ps => s => ok => Co.Compiled{ps, s, ok}), st)
 
 def Engine.log(st: Engine(), s: Nt.Side, k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:

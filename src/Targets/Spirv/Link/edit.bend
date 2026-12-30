@@ -473,7 +473,8 @@ def Plain.of(m: Maybe<&2, List<&2, U32>>, +b: Lk.Box, rt: List<&2, Cd.Body>) -> 
       Code.patches(b, Maybe.default(&2, List<&2, U32>, Lk.Program.code.box(b, List.append(&2, Cd.Body, rt, Bui.Obj.of(Tb.Status.funs(Nt.Status.memory()))), Bui.Locals.few()), Nil{}))
 
 # Fallback ladder: plain code with Locals.most, or status memory error if even plain does not fit
-def Plain.patches(+r: Runtime, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> List<&2, Patch>:
-  +b = Runtime.box(r)
-  +pkn = Bd.Known.plain(kn)
-  Plain.of(Lk.Program.code.box(b, Bui.Start.bodies(List.append(&2, Cd.Body, Runtime.rt(r), Bui.Obj.of(Bd.Start.funs(pkn))), Bd.Book{ds, pkn}), Bui.Locals.most.of(b)), b, Runtime.rt(r))
+def Plain.patches(r: Runtime, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> List<&2, Patch>:
+  match r:
+    case Runtime{+b, +rt, _, _, _}:
+      +pkn = Bd.Known.plain(kn)
+      Plain.of(Lk.Program.code.box(b, Bui.Start.bodies(List.append(&2, Cd.Body, rt, Bui.Obj.of(Bd.Start.funs(pkn))), Bd.Book{ds, pkn}), Bui.Locals.most.of(b)), b, rt)
