@@ -263,6 +263,10 @@ def bound_none(+t: Bk.Term, +lo: Nat, +d: Nat) -> {t == Term.bound(t, lo, 0n, d)
 def bound_same.var(-i: Nat, -d: Nat, -n: Nat, h: {Nat.is_lt(i, d) == True{} : Bool}) -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d), i, n)} : Bk.Term}:
   (%is_t_of(Nat.is_lt(i, d), h) : {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(_, i, n)} : Bk.Term}; {==})
 
+def bound_same.index(+x: K.P2(Nat, Nat), +e: Nat, +i: Nat,
+  +h: {Nat.is_lt(i, e) == True{} : Bool}, +u: {True{} == True{} : Bool}) -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, e), i, K.p2.snd(Nat, Nat, x))} : Bk.Term}:
+  bound_same.var(i, e, K.p2.snd(Nat, Nat, x), h)
+
 # a term with no other index and no variable of these levels or above stays
 def bound_same(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +hc: {Th.Term.is_closed(t, d) == True{} : Bool}, +hb: {Mg.Term.below(t, lo) == True{} : Bool}) -> {t == Term.bound(t, lo, n, d) : Bk.Term}:
   Vt.term.hom_eq_g2(
@@ -276,7 +280,7 @@ def bound_same(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +hc: {Th.Term.is_closed(
     ~(q => q), ~(q => q),
     ~False{}, ~(_ => e => u => Th.Term.is_closed(u, e)), ~(_ => e => i => Nat.is_lt(i, e)), ~(_ => _ => _ => True{}),
     ~True{}, ~(x => _ => u => Mg.Term.below(u, K.p2.fst(Nat, Nat, x))), ~(_ => _ => _ => True{}), ~(x => _ => a => Mg.Name.below(a, K.p2.fst(Nat, Nat, x))),
-    ~(x => e => i => h1 => _ => bound_same.var(i, e, K.p2.snd(Nat, Nat, x), h1)),
+    ~bound_same.index,
     ~(x => e => a => _ => h2 => bound_none.ref(Index(a, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x)), index_below(a, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x), h2), a, e)),
     ~(_ => {==}),
     t, (lo, n), d, hc, hb, {==}, {==}, {==}, {==})
@@ -334,6 +338,12 @@ def below_up.name(k: Mg.Name, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{
     case Nil{}: {==}
     case Con{+b, +rest}: below_up.or(Bool.not(Nat.is_eq(Word.to_nat(8n, b), 0n)), Nat.is_lt(List.length(&2, Word(8n), rest), l), Nat.is_lt(List.length(&2, Word(8n), rest), l2), h, g => K.lt.le.lt(List.length(&2, Word(8n), rest), l, l2, g, le))
 
+def below_up.ref(+x: K.P2(Nat, Nat),
+  +w: {Nat.is_le(K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x)) == True{} : Bool},
+  +e: Unit, +k: Mg.Name, +h: {Mg.Name.below(k, K.p2.fst(Nat, Nat, x)) == True{} : Bool}) -> {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == Mg.Name.below(k, K.p2.fst(Nat, Nat, x)) : Bool}:
+  %Equal.sym(Bool, Mg.Name.below(k, K.p2.fst(Nat, Nat, x)), True{}, h) : {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == _ : Bool}
+  below_up.name(k, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x), w, h)
+
 # a level more is no harm
 def below_up(+t: Bk.Term, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{} : Bool}, +h: {Mg.Term.below(t, l) == True{} : Bool}) -> {Mg.Term.below(t, l2) == True{} : Bool}:
   Vt.term.bool_imp(
@@ -344,9 +354,7 @@ def below_up(+t: Bk.Term, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{} : 
     ~(x => _ => k => Mg.Name.below(k, K.p2.fst(Nat, Nat, x))),
     ~(x => _ => k => Mg.Name.below(k, K.p2.snd(Nat, Nat, x))),
     ~(_ => _ => _ => _ => _ => {==}),
-    ~(+x => +w => _ => +k => +h1 =>
-      %Equal.sym(Bool, Mg.Name.below(k, K.p2.fst(Nat, Nat, x)), True{}, h1) : {Mg.Name.below(k, K.p2.snd(Nat, Nat, x)) == _ : Bool}
-      below_up.name(k, K.p2.fst(Nat, Nat, x), K.p2.snd(Nat, Nat, x), w, h1)),
+    ~below_up.ref,
     t, (l, l2), le, Unit{}, h, {==}, {==})
 
 def below_shift(+t: Bk.Term, +l: Nat, +d: Nat, +c: Nat, +h: {Mg.Term.below(t, l) == True{} : Bool}) -> {Mg.Term.below(Ev.Term.shift(t, d, c), l) == True{} : Bool}:
@@ -496,6 +504,11 @@ def bound_open2(+f: Bk.Term, +lo: Nat, +n: Nat, +h: {Mg.Term.below(f, Nat.add(lo
 def undo2(+f: Bk.Term, +l: Nat, +h: {Mg.Term.below(f, l) == True{} : Bool}) -> {f == Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n) : Bk.Term}:
   (%K.add.zero(l) : {f == Term.bound(Ev.Term.subst(f, Con{Term.free(1n+_), Con{Term.free(_), Nil{}}}, 0n), l, 2n, 0n) : Bk.Term}; %Equal.sym(Bk.Term, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+Nat.add(l, 0n)), Con{Term.free(Nat.add(l, 0n)), Nil{}}}, 0n), l, 2n, 0n), Term.bound(f, l, 0n, 2n), bound_open2(f, l, 0n, (%Equal.sym(Nat, Nat.add(l, 0n), l, K.add.zero(l)) : {Mg.Term.below(f, _) == True{} : Bool}; h))) : {f == _ : Bk.Term}; bound_none(f, l, 2n))
 
+def closed_add.var(+d: Nat, +w: Unit, +e: Nat, +i: Nat, +h: {Nat.is_lt(i, e) == True{} : Bool}) -> {Nat.is_lt(i, Nat.add(e, d)) == Nat.is_lt(i, e) : Bool}:
+  +lt = is_t_of(Nat.is_lt(i, e), h)
+  %lt : {Nat.is_lt(i, Nat.add(e, d)) == _ : Bool}
+  Equal.sym(Bool, True{}, Nat.is_lt(i, Nat.add(e, d)), S.lt_add(i, e, d, lt))
+
 # more binders around a term are no harm
 def closed_add(+t: Bk.Term, +a: Nat, +d: Nat, +h: {Th.Term.is_closed(t, a) == True{} : Bool}) -> {Th.Term.is_closed(t, Nat.add(a, d)) == True{} : Bool}:
   Vt.term.bool_imp(
@@ -505,9 +518,7 @@ def closed_add(+t: Bk.Term, +a: Nat, +d: Nat, +h: {Th.Term.is_closed(t, a) == Tr
     ~(_ => e => i => Nat.is_lt(i, e)),
     ~(d0 => e => i => Nat.is_lt(i, Nat.add(e, d0))),
     ~(_ => _ => _ => True{}), ~(_ => _ => _ => True{}),
-    ~(+d0 => _ => +e => +i => +h1 =>
-      %Equal.sym(Bool, Nat.is_lt(i, e), True{}, h1) : {Nat.is_lt(i, Nat.add(e, d0)) == _ : Bool}
-      Equal.sym(Bool, True{}, Nat.is_lt(i, Nat.add(e, d0)), S.lt_add(i, e, d0, is_t_of(Nat.is_lt(i, e), h1)))),
+    ~closed_add.var,
     ~(_ => _ => _ => _ => _ => {==}),
     t, d, Unit{}, a, h, {==}, {==})
 
@@ -561,12 +572,11 @@ def par_bound(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
     ~(p0 => d0 => k => Ref.bound(Index(k, K.p2.fst(Nat, Nat, p0), K.p2.snd(Nat, Nat, p0)), k, d0)),
     ~(p0 => d0 => i => Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d0), i, K.p2.snd(Nat, Nat, p0))}),
     ~(p0 => d0 => k => Ref.bound(Index(k, K.p2.fst(Nat, Nat, p0), K.p2.snd(Nat, Nat, p0)), k, d0)),
-    ~(_ => _ => {==}), ~(_ => _ => {==}),
     ~(_ => p0 => _ => d0 => i => Th.Par.var{Ev.Term.shift.at(Nat.is_lt(i, d0), i, K.p2.snd(Nat, Nat, p0)), {==}, {==}}),
     ~(ds0 => p0 => _ => d0 => k => P.refl(ds0, Term.bound(Bk.Term.Ref{k}, K.p2.fst(Nat, Nat, p0), K.p2.snd(Nat, Nat, p0), d0))),
     ~(ds0 => p0 => w0 => d0 => k => n0 => T => u0 => o => eg => ec => par_bound.delta(ds0, K.p2.fst(Nat, Nat, p0), K.p2.snd(Nat, Nat, p0), w0, d0, k, n0, T, u0, o, eg, ec)),
     ~(p0 => d0 => f2 => v2 => bound_inst(f2, v2, K.p2.fst(Nat, Nat, p0), K.p2.snd(Nat, Nat, p0), d0)),
-    ds, t, u, p, (lo, n), so, c)
+    ds, t, u, p, (lo, n), so, c, {==}, {==})
 
 # What is kept
 # ------------
