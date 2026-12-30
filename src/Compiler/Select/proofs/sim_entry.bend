@@ -17,6 +17,7 @@ import ./sim_pt.bend as Sp
 import ./sim_arm.bend as Sm
 import ./sim_open.bend as Op
 import ./sim_atoms.bend as Sa
+import ../../Flow/proofs/view.bend as Vf
 
 # Words that hold a list of trees
 # -------------------------------
@@ -109,41 +110,30 @@ def Each(vs: Fl.Val, es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here) ->
     case _ _:
       Empty
 
-def rel.with(vs: Fl.Val, es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Each(vs, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, vs), Sl.Env.with(es, env0), 0n, ls, h):
-  match vs es each:
-    case Fl.Val.con{+u, +rest} Con{+x, +more} Tuple{+one, r}:
-      %Op.append.snoc(e0, u, rest) : Se.Env.rel(_, Sl.Env.with(more, Sl.Env.snoc(env0, x)), 0n, ls, h)
-      rel.with(rest, more, Fl.Val.snoc(e0, u), Sl.Env.snoc(env0, x), ls, h, Se.rel.more(e0, env0, x, u, 0n, ls, h, rel, one), Sp.good.snoc(e0, u, ge, K.and.l(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good)),
-        K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good), r)
-    case Fl.Val.nil{} Nil{} _:
+def rel.with.nil(es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), each: Each(Fl.Val.nil{}, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, Fl.Val.nil{}), Sl.Env.with(es, env0), 0n, ls, h):
+  match es each:
+    case Nil{} _:
       %Equal.sym(Fl.Val, Fl.Val.append(e0, Fl.Val.nil{}), e0, Op.append.nil(e0, ge)) : Se.Env.rel(_, env0, 0n, ls, h)
       rel
-    case Fl.Val.con{+u, +rest} Nil{} r:
-      Empty.absurd(Se.Env.rel(Fl.Val.append(e0, Fl.Val.con{u, rest}), Sl.Env.with(Nil{}, env0), 0n, ls, h), r)
-    case Fl.Val.nil{} Con{+x, +more} r:
+    case Con{+x, +more} r:
       Empty.absurd(Se.Env.rel(Fl.Val.append(e0, Fl.Val.nil{}), Sl.Env.with(Con{x, more}, env0), 0n, ls, h), r)
-    case Fl.Val.lab{+k1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.lab{k1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.rfl{} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.rfl{}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.opq{} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.opq{}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.tup{+q1, +a1, +b1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.tup{q1, a1, b1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.ctor{+k1, +vs1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.ctor{k1, vs1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.nat{+n1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.nat{n1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.u32{+u1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.u32{u1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.word{+n1, +w1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.word{n1, w1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.odd{+k1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.odd{k1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.fun{+f1, +vs1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.fun{f1, vs1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
-    case Fl.Val.exp{+f1, +vs1} +es0 _:
-      K.ff(Se.Env.rel(Fl.Val.append(e0, Fl.Val.exp{f1, vs1}), Sl.Env.with(es0, env0), 0n, ls, h), good)
+
+def rel.with.con(+u: Fl.Val, +rest: Fl.Val, es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, rest}, Re.Place.held{})), each: Each(Fl.Val.con{u, rest}, es, ls, h),
+  ih: @+c1: Unit -> @+h1: Ss.T(Re.Val.is_good(rest, Re.Place.held{})) -> @+es1: List<&2, Nt.Exp> -> @+e1: Fl.Val -> @+env1: Sl.Env -> @+ls1: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Se.Env.rel(e1, env1, 0n, ls1, h2) -> @+ge1: Ss.T(Re.Val.is_good(e1, Re.Place.held{})) -> Each(rest, es1, ls1, h2) -> Se.Env.rel(Fl.Val.append(e1, rest), Sl.Env.with(es1, env1), 0n, ls1, h2)) -> Se.Env.rel(Fl.Val.append(e0, Fl.Val.con{u, rest}), Sl.Env.with(es, env0), 0n, ls, h):
+  match es each:
+    case Con{+x, +more} Tuple{+one, r}:
+      %Op.append.snoc(e0, u, rest) : Se.Env.rel(_, Sl.Env.with(more, Sl.Env.snoc(env0, x)), 0n, ls, h)
+      ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good), more, Fl.Val.snoc(e0, u), Sl.Env.snoc(env0, x), ls, h, Se.rel.more(e0, env0, x, u, 0n, ls, h, rel, one), Sp.good.snoc(e0, u, ge, K.and.l(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good)), r)
+    case Nil{} r:
+      Empty.absurd(Se.Env.rel(Fl.Val.append(e0, Fl.Val.con{u, rest}), Sl.Env.with(Nil{}, env0), 0n, ls, h), r)
+
+def rel.with(vs: Fl.Val, es: List<&2, Nt.Exp>, +e0: Fl.Val, +env0: Sl.Env, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Se.Env.rel(e0, env0, 0n, ls, h), +ge: Ss.T(Re.Val.is_good(e0, Re.Place.held{})), +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Each(vs, es, ls, h)) -> Se.Env.rel(Fl.Val.append(e0, vs), Sl.Env.with(es, env0), 0n, ls, h):
+  Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
+    ~(_ => u => @+es1: List<&2, Nt.Exp> -> @+e1: Fl.Val -> @+env1: Sl.Env -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> Se.Env.rel(e1, env1, 0n, ls1, h1) -> @+ge1: Ss.T(Re.Val.is_good(e1, Re.Place.held{})) -> Each(u, es1, ls1, h1) -> Se.Env.rel(Fl.Val.append(e1, u), Sl.Env.with(es1, env1), 0n, ls1, h1)),
+    ~(_ => {==}),
+    ~(_ => _ => es1 => e1 => env1 => ls1 => h1 => rel1 => ge1 => each1 => rel.with.nil(es1, e1, env1, ls1, h1, rel1, ge1, each1)),
+    ~(_ => u => rest => g0 => ih => es1 => e1 => env1 => ls1 => h1 => rel1 => ge1 => each1 => rel.with.con(u, rest, es1, e1, env1, ls1, h1, rel1, ge1, g0, each1, ih)),
+    vs, Unit{}, good)(es, e0, env0, ls, h, rel, ge, each)
 
 def rel.of(+vs: Fl.Val, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Each(vs, es, ls, h)) -> Se.Env.rel(vs, Sl.Env.of(es), 0n, ls, h):
   rel.with(vs, es, Fl.Val.nil{}, Sl.Env{0n, Nil{}}, ls, h, {==}, {==}, good, each)
@@ -173,34 +163,13 @@ def locs.con(+u: Fl.Val, +rest: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.He
         next(more, drop.next(ls, i, w, more, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w, more}, e, q)), hs))
 
 def locs.each(vs: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(vs, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws)) -> Locs(vs, i, ls, h, zk, ws):
-  match vs:
-    case Fl.Val.con{+u, +rest}:
-      locs.con(u, rest, i, ls, h, zk, ws, e, head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws, all),
-        +more => e2 => hs => locs.each(rest, 1n+i, ls, h, zk, more, e2, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good), hs))
-    case Fl.Val.nil{}:
-      locs.last(i, ls, h, zk, ws, e, head(h, zk, Gc.Tree.nil{}, ws, all))
-    case Fl.Val.lab{+k1}:
-      K.ff(Locs(Fl.Val.lab{k1}, i, ls, h, zk, ws), good)
-    case Fl.Val.rfl{}:
-      K.ff(Locs(Fl.Val.rfl{}, i, ls, h, zk, ws), good)
-    case Fl.Val.opq{}:
-      K.ff(Locs(Fl.Val.opq{}, i, ls, h, zk, ws), good)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Locs(Fl.Val.tup{q1, a1, b1}, i, ls, h, zk, ws), good)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Locs(Fl.Val.ctor{k1, vs1}, i, ls, h, zk, ws), good)
-    case Fl.Val.nat{+n1}:
-      K.ff(Locs(Fl.Val.nat{n1}, i, ls, h, zk, ws), good)
-    case Fl.Val.u32{+u1}:
-      K.ff(Locs(Fl.Val.u32{u1}, i, ls, h, zk, ws), good)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff(Locs(Fl.Val.word{n1, w1}, i, ls, h, zk, ws), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Locs(Fl.Val.odd{k1}, i, ls, h, zk, ws), good)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Locs(Fl.Val.fun{f1, vs1}, i, ls, h, zk, ws), good)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Locs(Fl.Val.exp{f1, vs1}, i, ls, h, zk, ws), good)
+  Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
+    ~(_ => u => @+i1: Nat -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> @+zk1: Gc.Tree -> @+ws1: List<&2, Nt.Wd> -> @+e1: {Wds.drop(ls1, i1) == ws1 : List<&2, Nt.Wd>} -> Ss.Here.all(h1, Re.Trees.append(Re.Val.tree(u, True{}), Gc.Tree.con{zk1, Gc.Tree.nil{}}), ws1) -> Locs(u, i1, ls1, h1, zk1, ws1)),
+    ~(_ => {==}),
+    ~(_ => _ => i1 => ls1 => h1 => zk1 => ws1 => e1 => all1 => locs.last(i1, ls1, h1, zk1, ws1, e1, head(h1, zk1, Gc.Tree.nil{}, ws1, all1))),
+    ~(_ => u => rest => g0 => ih => i1 => ls1 => h1 => zk1 => ws1 => e1 => all1 => locs.con(u, rest, i1, ls1, h1, zk1, ws1, e1, head(h1, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk1, Gc.Tree.nil{}}), ws1, all1),
+      +more => e2 => hs => ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0), 1n+i1, ls1, h1, zk1, more, e2, hs))),
+    vs, Unit{}, good)(i, ls, h, zk, ws, e, all)
 
 # Values in a cell
 # ----------------
@@ -243,26 +212,16 @@ def tree.nil(i: Nat, +zs: Gc.Tree, e: {Trees.rest(zs) == Gc.Tree.nil{} : Gc.Tree
 
 def tree.at(zs: Gc.Tree, i: Nat) -> {Hp.Tree.at(zs, i) == Trees.head(Trees.drop(zs, i)) : Maybe<&2, Gc.Tree>}:
   match zs i:
-    case Gc.Tree.con{_, _} 0n:
-      {==}
+    case Gc.Tree.con{_, _} 0n: {==}
     case Gc.Tree.con{+z, +more} 1n+(+j):
       %Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.con{z, more}, 1n+j), Trees.drop(more, j), tree.con(j, z, more)) : {Hp.Tree.at(more, j) == Trees.head(_) : Maybe<&2, Gc.Tree>}
       tree.at(more, j)
-    case Gc.Tree.leaf{+w} 0n:
-      {==}
-    case Gc.Tree.leaf{+w} 1n+(+j):
-      %Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.leaf{w}, 1n+j), Gc.Tree.nil{}, tree.nil(j, Gc.Tree.leaf{w}, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}
-      {==}
-    case Gc.Tree.cell{+t, +d, +xs} 0n:
-      {==}
-    case Gc.Tree.cell{+t, +d, +xs} 1n+(+j):
-      %Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.cell{t, d, xs}, 1n+j), Gc.Tree.nil{}, tree.nil(j, Gc.Tree.cell{t, d, xs}, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}
-      {==}
-    case Gc.Tree.nil{} 0n:
-      {==}
-    case Gc.Tree.nil{} 1n+(+j):
-      %Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.nil{}, 1n+j), Gc.Tree.nil{}, tree.nil(j, Gc.Tree.nil{}, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}
-      {==}
+    case Gc.Tree.leaf{_} 0n: {==}
+    case Gc.Tree.leaf{+w} 1n+(+j): (%Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.leaf{w}, 1n+j), Gc.Tree.nil{}, tree.nil(j, Gc.Tree.leaf{w}, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}; {==})
+    case Gc.Tree.cell{_, _, _} 0n: {==}
+    case Gc.Tree.cell{+t, +d, +xs} 1n+(+j): (%Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.cell{t, d, xs}, 1n+j), Gc.Tree.nil{}, tree.nil(j, Gc.Tree.cell{t, d, xs}, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}; {==})
+    case Gc.Tree.nil{} 0n: {==}
+    case Gc.Tree.nil{} 1n+(+j): (%Equal.sym(Gc.Tree, Trees.drop(Gc.Tree.nil{}, 1n+j), Gc.Tree.nil{}, tree.nil(j, Gc.Tree.nil{}, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}; {==})
 
 def tree.get(+zs: Gc.Tree, +i: Nat, +z: Gc.Tree, +more: Gc.Tree, e: {Trees.drop(zs, i) == Gc.Tree.con{z, more} : Gc.Tree}) -> {Hp.Tree.at(zs, i) == Some{z} : Maybe<&2, Gc.Tree>}:
   %Equal.sym(Maybe<&2, Gc.Tree>, Hp.Tree.at(zs, i), Trees.head(Trees.drop(zs, i)), tree.at(zs, i)) : {_ == Some{z} : Maybe<&2, Gc.Tree>}
@@ -272,96 +231,30 @@ def tree.get(+zs: Gc.Tree, +i: Nat, +z: Gc.Tree, +more: Gc.Tree, e: {Trees.drop(
 # the values vs are in the cell of the local l, from its word i on
 def loads.each(vs: Fl.Val, +l: Nat, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, +solid: {Ah.Cell.is_solid(t) == True{} : Bool}, +holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w),
   +e: {Trees.drop(zs, i) == Re.Val.tree(vs, True{}) : Gc.Tree}, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> Each(vs, Sl.Exp.loads(Fl.Val.length(vs), l, i), ls, h):
-  match vs:
-    case Fl.Val.con{+u, +rest}:
-      ((w, (t, (d, (zs, (g, (solid, (holds, tree.get(zs, i, Re.Tree.of(u), Re.Val.tree(rest, True{}), e)))))))),
-        loads.each(rest, l, 1n+i, ls, h, w, t, d, zs, g, solid, holds, Equal.cong(Gc.Tree, Gc.Tree, y => Trees.rest(y), Trees.drop(zs, i), Gc.Tree.con{Re.Tree.of(u), Re.Val.tree(rest, True{})}, e), K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good)))
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.lab{+k1}:
-      K.ff(Each(Fl.Val.lab{k1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.lab{k1}), l, i), ls, h), good)
-    case Fl.Val.rfl{}:
-      K.ff(Each(Fl.Val.rfl{}, Sl.Exp.loads(Fl.Val.length(Fl.Val.rfl{}), l, i), ls, h), good)
-    case Fl.Val.opq{}:
-      K.ff(Each(Fl.Val.opq{}, Sl.Exp.loads(Fl.Val.length(Fl.Val.opq{}), l, i), ls, h), good)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Each(Fl.Val.tup{q1, a1, b1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.tup{q1, a1, b1}), l, i), ls, h), good)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Each(Fl.Val.ctor{k1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.ctor{k1, vs1}), l, i), ls, h), good)
-    case Fl.Val.nat{+n1}:
-      K.ff(Each(Fl.Val.nat{n1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.nat{n1}), l, i), ls, h), good)
-    case Fl.Val.u32{+u1}:
-      K.ff(Each(Fl.Val.u32{u1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.u32{u1}), l, i), ls, h), good)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff(Each(Fl.Val.word{n1, w1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.word{n1, w1}), l, i), ls, h), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Each(Fl.Val.odd{k1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.odd{k1}), l, i), ls, h), good)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Each(Fl.Val.fun{f1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.fun{f1, vs1}), l, i), ls, h), good)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Each(Fl.Val.exp{f1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.exp{f1, vs1}), l, i), ls, h), good)
+  Vf.val.list.rec(~Unit, ~(_ => u => Re.Val.is_good(u, Re.Place.held{})),
+    ~(_ => u => @+l1: Nat -> @+i1: Nat -> @+ls1: List<&2, Nt.Wd> -> @+h1: Ss.Here -> @+w1: Nt.Wd -> @+t1: Nt.Cell -> @+d1: Bool -> @+zs1: Gc.Tree -> @+g1: {Nt.Wds.get(ls1, l1) == Some{w1} : Maybe<&2, Nt.Wd>} -> @+s1: {Ah.Cell.is_solid(t1) == True{} : Bool} -> @+hl1: Ss.Here.holds(h1, Gc.Tree.cell{t1, d1, zs1}, w1) -> @+e1: {Trees.drop(zs1, i1) == Re.Val.tree(u, True{}) : Gc.Tree} -> Each(u, Sl.Exp.loads(Fl.Val.length(u), l1, i1), ls1, h1)),
+    ~(_ => {==}),
+    ~(_ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => Unit{}),
+    ~(_ => u => rest => g0 => ih => l1 => i1 => ls1 => h1 => w1 => t1 => d1 => zs1 => g1 => s1 => hl1 => e1 =>
+      ((w1, (t1, (d1, (zs1, (g1, (s1, (hl1, tree.get(zs1, i1, Re.Tree.of(u), Re.Val.tree(rest, True{}), e1)))))))),
+        ih(Unit{}, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), g0), l1, 1n+i1, ls1, h1, w1, t1, d1, zs1, g1, s1, hl1, Equal.cong(Gc.Tree, Gc.Tree, y => Trees.rest(y), Trees.drop(zs1, i1), Gc.Tree.con{Re.Tree.of(u), Re.Val.tree(rest, True{})}, e1)))),
+    vs, Unit{}, good)(l, i, ls, h, w, t, d, zs, g, solid, holds, e)
 
 # what a function captured, in its cell
 def fun.each(vs: Fl.Val, +f: Nt.Fn, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +g: {Nt.Wds.get(ls, 0n) == Some{w} : Maybe<&2, Nt.Wd>}, holds: Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f, vs}), w), +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) ->
   Each(vs, Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n), ls, h):
-  match vs:
-    case Fl.Val.con{+u, +rest}:
-      loads.each(Fl.Val.con{u, rest}, 0n, 1n, ls, h, w, Nt.Cell.fun{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(rest), f}}, Re.Val.tree(Fl.Val.con{u, rest}, True{})}, g, {==}, holds, {==}, good)
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.lab{+k1}:
-      K.ff(Each(Fl.Val.lab{k1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.lab{k1}), 0n, 1n), ls, h), good)
-    case Fl.Val.rfl{}:
-      K.ff(Each(Fl.Val.rfl{}, Sl.Exp.loads(Fl.Val.length(Fl.Val.rfl{}), 0n, 1n), ls, h), good)
-    case Fl.Val.opq{}:
-      K.ff(Each(Fl.Val.opq{}, Sl.Exp.loads(Fl.Val.length(Fl.Val.opq{}), 0n, 1n), ls, h), good)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Each(Fl.Val.tup{q1, a1, b1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.tup{q1, a1, b1}), 0n, 1n), ls, h), good)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Each(Fl.Val.ctor{k1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.ctor{k1, vs1}), 0n, 1n), ls, h), good)
-    case Fl.Val.nat{+n1}:
-      K.ff(Each(Fl.Val.nat{n1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.nat{n1}), 0n, 1n), ls, h), good)
-    case Fl.Val.u32{+u1}:
-      K.ff(Each(Fl.Val.u32{u1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.u32{u1}), 0n, 1n), ls, h), good)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff(Each(Fl.Val.word{n1, w1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.word{n1, w1}), 0n, 1n), ls, h), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Each(Fl.Val.odd{k1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.odd{k1}), 0n, 1n), ls, h), good)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Each(Fl.Val.fun{f1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.fun{f1, vs1}), 0n, 1n), ls, h), good)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Each(Fl.Val.exp{f1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.exp{f1, vs1}), 0n, 1n), ls, h), good)
+  Vf.val.list_elim(vs, u => Re.Val.is_good(u, Re.Place.held{}),
+    u => Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f, u}), w) -> Each(u, Sl.Exp.loads(Fl.Val.length(u), 0n, 1n), ls, h),
+    good, {==}, _ => _ => Unit{},
+    u => rest => g0 => h0 => loads.each(Fl.Val.con{u, rest}, 0n, 1n, ls, h, w, Nt.Cell.fun{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(rest), f}}, Re.Val.tree(Fl.Val.con{u, rest}, True{})}, g, {==}, h0, {==}, g0))(holds)
 
 # what a thunk captured, in its cell
 def exp.each(vs: Fl.Val, +f: Nt.Fn, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +g: {Nt.Wds.get(ls, 0n) == Some{w} : Maybe<&2, Nt.Wd>}, holds: Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f, vs}), w), +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) ->
   Each(vs, Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n), ls, h):
-  match vs:
-    case Fl.Val.con{+u, +rest}:
-      loads.each(Fl.Val.con{u, rest}, 0n, 1n, ls, h, w, Nt.Cell.exp{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(rest), f}}, Re.Val.tree(Fl.Val.con{u, rest}, True{})}, g, {==}, holds, {==}, good)
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.lab{+k1}:
-      K.ff(Each(Fl.Val.lab{k1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.lab{k1}), 0n, 1n), ls, h), good)
-    case Fl.Val.rfl{}:
-      K.ff(Each(Fl.Val.rfl{}, Sl.Exp.loads(Fl.Val.length(Fl.Val.rfl{}), 0n, 1n), ls, h), good)
-    case Fl.Val.opq{}:
-      K.ff(Each(Fl.Val.opq{}, Sl.Exp.loads(Fl.Val.length(Fl.Val.opq{}), 0n, 1n), ls, h), good)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Each(Fl.Val.tup{q1, a1, b1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.tup{q1, a1, b1}), 0n, 1n), ls, h), good)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Each(Fl.Val.ctor{k1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.ctor{k1, vs1}), 0n, 1n), ls, h), good)
-    case Fl.Val.nat{+n1}:
-      K.ff(Each(Fl.Val.nat{n1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.nat{n1}), 0n, 1n), ls, h), good)
-    case Fl.Val.u32{+u1}:
-      K.ff(Each(Fl.Val.u32{u1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.u32{u1}), 0n, 1n), ls, h), good)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff(Each(Fl.Val.word{n1, w1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.word{n1, w1}), 0n, 1n), ls, h), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Each(Fl.Val.odd{k1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.odd{k1}), 0n, 1n), ls, h), good)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Each(Fl.Val.fun{f1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.fun{f1, vs1}), 0n, 1n), ls, h), good)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Each(Fl.Val.exp{f1, vs1}, Sl.Exp.loads(Fl.Val.length(Fl.Val.exp{f1, vs1}), 0n, 1n), ls, h), good)
+  Vf.val.list_elim(vs, u => Re.Val.is_good(u, Re.Place.held{}),
+    u => Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f, u}), w) -> Each(u, Sl.Exp.loads(Fl.Val.length(u), 0n, 1n), ls, h),
+    good, {==}, _ => _ => Unit{},
+    u => rest => g0 => h0 => loads.each(Fl.Val.con{u, rest}, 0n, 1n, ls, h, w, Nt.Cell.exp{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(rest), f}}, Re.Val.tree(Fl.Val.con{u, rest}, True{})}, g, {==}, h0, {==}, g0))(holds)
 
 # The four ways
 # -------------
@@ -518,59 +411,16 @@ def start(w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.H
       run.point(x, room, h, live, space, fs, gf, vs0, ws, good, locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
     case Fl.Way.exp{} +vs0:
       exp.point(x, room, h, live, space, fs, gf, f, vs0, ws, good, two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
-    case Fl.Way.fun{+d} Fl.Val.con{+u, +cs}:
-      fun.point(x, room, h, live, space, fs, gf, d, f, u, cs, ws, good, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws,
-        head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
-    case Fl.Way.frame{} Fl.Val.con{+v, +hs}:
-      frame.point(x, room, h, live, space, fs, gf, f, v, hs, ws, good, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, all)))
-    case Fl.Way.fun{+d} Fl.Val.lab{+k1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.lab{k1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.lab{k1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.lab{k1})), ws, h, Fl.Val.lab{k1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.rfl{}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.rfl{})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.rfl{})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.rfl{})), ws, h, Fl.Val.rfl{}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.opq{}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.opq{})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.opq{})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.opq{})), ws, h, Fl.Val.opq{}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), ws, h, Fl.Val.tup{q1, a1, b1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.ctor{k1, vs1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.ctor{k1, vs1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.ctor{k1, vs1})), ws, h, Fl.Val.ctor{k1, vs1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.nat{+n1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nat{n1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nat{n1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nat{n1})), ws, h, Fl.Val.nat{n1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.u32{+u1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.u32{u1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.u32{u1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.u32{u1})), ws, h, Fl.Val.u32{u1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.word{+n1, +w1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.word{n1, w1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.word{n1, w1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.word{n1, w1})), ws, h, Fl.Val.word{n1, w1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.odd{+k1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.odd{k1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.odd{k1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.odd{k1})), ws, h, Fl.Val.odd{k1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.fun{+f1, +vs1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.fun{f1, vs1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.fun{f1, vs1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.fun{f1, vs1})), ws, h, Fl.Val.fun{f1, vs1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.exp{+f1, +vs1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.exp{f1, vs1})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.exp{f1, vs1})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.exp{f1, vs1})), ws, h, Fl.Val.exp{f1, vs1}, fs}, room), suits)
-    case Fl.Way.fun{+d} Fl.Val.nil{}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nil{})), Way.frame(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nil{})), Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nil{})), ws, h, Fl.Val.nil{}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.lab{+k1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.lab{k1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.lab{k1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.lab{k1})), ws, h, Fl.Val.lab{k1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.rfl{}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.rfl{})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.rfl{})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.rfl{})), ws, h, Fl.Val.rfl{}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.opq{}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.opq{})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.opq{})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.opq{})), ws, h, Fl.Val.opq{}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), ws, h, Fl.Val.tup{q1, a1, b1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.ctor{k1, vs1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.ctor{k1, vs1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.ctor{k1, vs1})), ws, h, Fl.Val.ctor{k1, vs1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.nat{+n1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nat{n1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nat{n1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nat{n1})), ws, h, Fl.Val.nat{n1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.u32{+u1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.u32{u1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.u32{u1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.u32{u1})), ws, h, Fl.Val.u32{u1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.word{+n1, +w1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.word{n1, w1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.word{n1, w1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.word{n1, w1})), ws, h, Fl.Val.word{n1, w1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.odd{+k1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.odd{k1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.odd{k1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.odd{k1})), ws, h, Fl.Val.odd{k1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.fun{+f1, +vs1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.fun{f1, vs1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.fun{f1, vs1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.fun{f1, vs1})), ws, h, Fl.Val.fun{f1, vs1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.exp{+f1, +vs1}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})), ws, h, Fl.Val.exp{f1, vs1}, fs}, room), suits)
-    case Fl.Way.frame{} Fl.Val.nil{}:
-      K.ff(Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})), Way.frame(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})), Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})), ws, h, Fl.Val.nil{}, fs}, room), suits)
+    case Fl.Way.fun{+d} +vs0:
+      Vf.val.at(12n, vs0, u => Ss.Way.suits(Fl.Way.fun{d}, u),
+        u => @+g0: Ss.T(Re.Val.is_good(u, Re.Place.held{})) -> Ss.Here.all(h, Re.Block.trees(Fl.Way.fun{d}, f, u, fs), ws) -> Sp.At(x, Sp.Pt{Way.env(Fl.Way.fun{d}, Fl.Val.length(u)), Way.frame(Fl.Way.fun{d}, Fl.Val.length(u)), Way.words(Fl.Way.fun{d}, Fl.Val.length(u)), ws, h, u, fs}, room),
+        suits, {==},
+        u => cs => _ => g0 => a0 => fun.point(x, room, h, live, space, fs, gf, d, f, u, cs, ws, g0, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, a0))))(good, all)
+    case Fl.Way.frame{} +vs0:
+      Vf.val.at(12n, vs0, u => Ss.Way.suits(Fl.Way.frame{}, u),
+        u => @+g0: Ss.T(Re.Val.is_good(u, Re.Place.held{})) -> Ss.Here.all(h, Re.Block.trees(Fl.Way.frame{}, f, u, fs), ws) -> Sp.At(x, Sp.Pt{Way.env(Fl.Way.frame{}, Fl.Val.length(u)), Way.frame(Fl.Way.frame{}, Fl.Val.length(u)), Way.words(Fl.Way.frame{}, Fl.Val.length(u)), ws, h, u, fs}, room),
+        suits, {==},
+        v => hs => _ => g0 => a0 => frame.point(x, room, h, live, space, fs, gf, f, v, hs, ws, g0, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, a0))))(good, all)
 
 # How many words
 # --------------
@@ -599,60 +449,16 @@ def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn
       count.run(vs0, ws, h, Re.Frames.tree(fs), ws, locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
     case Fl.Way.exp{} +vs0:
       count.two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
-    case Fl.Way.fun{+d} Fl.Val.con{+u, +cs}:
-      count.three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws,
-        head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
-    case Fl.Way.frame{} Fl.Val.con{+v, +hs}:
-      count.two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws,
-        head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, all)))
-    case Fl.Way.fun{+d} Fl.Val.lab{+k1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.lab{k1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.rfl{}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.rfl{})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.opq{}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.opq{})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.ctor{+k1, +vs1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.ctor{k1, vs1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.nat{+n1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nat{n1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.u32{+u1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.u32{u1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.word{+n1, +w1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.word{n1, w1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.odd{+k1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.odd{k1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.fun{+f1, +vs1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.fun{f1, vs1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.exp{+f1, +vs1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.exp{f1, vs1})) : Nat}, suits)
-    case Fl.Way.fun{+d} Fl.Val.nil{}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(Fl.Val.nil{})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.lab{+k1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.lab{k1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.rfl{}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.rfl{})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.opq{}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.opq{})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.tup{q1, a1, b1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.ctor{+k1, +vs1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.ctor{k1, vs1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.nat{+n1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nat{n1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.u32{+u1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.u32{u1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.word{+n1, +w1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.word{n1, w1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.odd{+k1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.odd{k1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.fun{+f1, +vs1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.fun{f1, vs1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.exp{+f1, +vs1}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.exp{f1, vs1})) : Nat}, suits)
-    case Fl.Way.frame{} Fl.Val.nil{}:
-      K.ff({List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(Fl.Val.nil{})) : Nat}, suits)
+    case Fl.Way.fun{+d} +vs0:
+      Vf.val.at(12n, vs0, u => Ss.Way.suits(Fl.Way.fun{d}, u),
+        u => Ss.Here.all(h, Re.Block.trees(Fl.Way.fun{d}, f, u, fs), ws) -> {List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.fun{d}, Fl.Val.length(u)) : Nat},
+        suits, {==},
+        u => cs => _ => a0 => count.three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, a0))))(all)
+    case Fl.Way.frame{} +vs0:
+      Vf.val.at(12n, vs0, u => Ss.Way.suits(Fl.Way.frame{}, u),
+        u => Ss.Here.all(h, Re.Block.trees(Fl.Way.frame{}, f, u, fs), ws) -> {List.length(&2, Nt.Wd, ws) == Way.words(Fl.Way.frame{}, Fl.Val.length(u)) : Nat},
+        suits, {==},
+        v => hs => _ => a0 => count.two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, a0))))(all)
 
 # the function of a block, from the way w and the number n of its values
 def few(w: Fl.Way, +n: Nat, h: Ss.T(Fl.Way.fits(w, n))) -> Gc.Le(Way.words(w, n), Gc.Roots.most()):

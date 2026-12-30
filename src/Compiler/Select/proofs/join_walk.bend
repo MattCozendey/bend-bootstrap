@@ -23,6 +23,7 @@ import ./walk_flow.bend as Wf
 import ./walk_wrong.bend as Wr
 import ./join_env.bend as E
 import ../../../Shared/proofs/u32.bend as U321
+import ../../Flow/proofs/view.bend as Fv
 
 def E1(+a: Fl.Val, rest: Fl.Val) -> Fl.Val:
   Fl.Val.con{a, rest}
@@ -320,110 +321,20 @@ def gt.two(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Bloc
   %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.node(), ek) : Comes(bs, gt.st(h, l, r, Fl.Val.ctor{_, E1(a, E1(b, Fl.Val.nil{}))}, n, i, ty, fs), W.Both(Fl.Val.ctor{_, E1(a, E1(b, Fl.Val.nil{}))}, x), fs)
   go(q)
 
+def GtGoal(v: Fl.Val) -> Type:
+  @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+r: Nt.Fn -> @+n: Nat -> @+i: Nat -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+x: Fl.Val -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)) -> @+fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})) -> @+fr: Wf.Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})) -> @+f: W.Fits(n) -> @+g: W.Fits(i) -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> Comes(bs, gt.st(h, l, r, v, n, i, ty, fs), W.Both(v, x), fs)
+
 # LAW: the element that Val.look finds
 def gt(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +n: Nat, +i: Nat, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +x: Fl.Val, +find: Wf.Is.at(bs, h, Fl.Way.run{}, 5n, Sl.Code.get(h, l, r)), +fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fr: Wf.Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})), +f: W.Fits(n), +g: W.Fits(i), +q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()}) -> Comes(bs, gt.st(h, l, r, v, n, i, ty, fs), W.Both(v, x), fs):
-  match v:
-    case Fl.Val.ctor{+k, Fl.Val.con{+e, Fl.Val.nil{}}}:
-      three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x : Fl.Val}, Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, x), fs), leaf.is(k, e, n, i, x, q), +ek => +de => +ex => gt.one(k, e, bs, h, l, r, n, i, ty, fs, x, ek, de, ex))
-    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
-      gt.two(k, a, b, bs, h, l, r, n, i, ty, fs, x, node.is(k, Fl.Pick.val(Nat.is_lt(i, Hf(n)), Fl.Val.look(a, Hf(n), i), Fl.Val.look(b, Hf(n), Nat.sub(i, Hf(n)))), n, x, q),
-        +q1 => gt.go(Nat.is_lt(i, Hf(n)), bs, h, l, r, a, b, n, i, ty, fs, x, find, fl, fr, f, g, {==}, q1,
-          p => gt(a, bs, h, l, r, Hf(n), i, ty, Con{Fl.Frame{l, E1(b, E1(ty, Fl.Val.nil{}))}, fs}, x, find, fl, fr, fits.hf(n, f), g, p),
-          p => +j => gt(b, bs, h, l, r, Hf(n), Nat.sub(i, Hf(n)), ty, Con{Fl.Frame{r, E1(a, E1(ty, Fl.Val.nil{}))}, fs}, x, find, fl, fr, fits.hf(n, f), j, p)))
-    case Fl.Val.lab{+a1}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.lab{a1}, n, i, ty, fs), W.Both(Fl.Val.lab{a1}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+a1}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.lab{a1}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.lab{a1}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.lab{+a1}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.lab{a1}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.lab{a1}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.lab{+a1}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.lab{a1}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.lab{a1}}}}, x), fs), x, q)
-    case Fl.Val.rfl{}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.rfl{}, n, i, ty, fs), W.Both(Fl.Val.rfl{}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.rfl{}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.rfl{}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.rfl{}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.rfl{}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.rfl{}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.rfl{}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.rfl{}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.rfl{}}}}, x), fs), x, q)
-    case Fl.Val.opq{}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.opq{}, n, i, ty, fs), W.Both(Fl.Val.opq{}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.opq{}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.opq{}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.opq{}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.opq{}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.opq{}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.opq{}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.opq{}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.opq{}}}}, x), fs), x, q)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.tup{a1, a2, a3}, n, i, ty, fs), W.Both(Fl.Val.tup{a1, a2, a3}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+a1, +a2, +a3}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.tup{a1, a2, a3}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.tup{a1, a2, a3}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.tup{+a1, +a2, +a3}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.tup{a1, a2, a3}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.tup{a1, a2, a3}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.tup{+a1, +a2, +a3}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.tup{a1, a2, a3}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.tup{a1, a2, a3}}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+a1, +a2}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.ctor{a1, a2}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.ctor{a1, a2}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.ctor{+a1, +a2}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.ctor{a1, a2}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.ctor{a1, a2}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.ctor{+a1, +a2}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.ctor{a1, a2}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.ctor{a1, a2}}}}, x), fs), x, q)
-    case Fl.Val.nat{+a1}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.nat{a1}, n, i, ty, fs), W.Both(Fl.Val.nat{a1}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+a1}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.nat{a1}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.nat{a1}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.nat{+a1}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.nat{a1}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.nat{a1}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.nat{+a1}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.nat{a1}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.nat{a1}}}}, x), fs), x, q)
-    case Fl.Val.u32{+a1}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.u32{a1}, n, i, ty, fs), W.Both(Fl.Val.u32{a1}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+a1}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.u32{a1}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.u32{a1}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.u32{+a1}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.u32{a1}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.u32{a1}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.u32{+a1}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.u32{a1}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.u32{a1}}}}, x), fs), x, q)
-    case Fl.Val.word{+a1, +a2}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.word{a1, a2}, n, i, ty, fs), W.Both(Fl.Val.word{a1, a2}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.word{+a1, +a2}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.word{a1, a2}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.word{a1, a2}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.word{+a1, +a2}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.word{a1, a2}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.word{a1, a2}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.word{+a1, +a2}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.word{a1, a2}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.word{a1, a2}}}}, x), fs), x, q)
-    case Fl.Val.odd{+a1}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.odd{a1}, n, i, ty, fs), W.Both(Fl.Val.odd{a1}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+a1}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.odd{a1}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.odd{a1}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.odd{+a1}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.odd{a1}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.odd{a1}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.odd{+a1}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.odd{a1}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.odd{a1}}}}, x), fs), x, q)
-    case Fl.Val.fun{+a1, +a2}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.fun{a1, a2}, n, i, ty, fs), W.Both(Fl.Val.fun{a1, a2}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+a1, +a2}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.fun{a1, a2}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.fun{a1, a2}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.fun{+a1, +a2}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.fun{a1, a2}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.fun{a1, a2}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.fun{+a1, +a2}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.fun{a1, a2}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.fun{a1, a2}}}}, x), fs), x, q)
-    case Fl.Val.exp{+a1, +a2}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.exp{a1, a2}, n, i, ty, fs), W.Both(Fl.Val.exp{a1, a2}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+a1, +a2}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.exp{a1, a2}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.exp{a1, a2}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.exp{+a1, +a2}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.exp{a1, a2}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.exp{a1, a2}}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.exp{+a1, +a2}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.exp{a1, a2}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.exp{a1, a2}}}}, x), fs), x, q)
-    case Fl.Val.nil{}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.nil{}, n, i, ty, fs), W.Both(Fl.Val.nil{}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.nil{}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.nil{}}, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.con{+b3, +b4}}}}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.con{b3, b4}}}}, n, i, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.con{b3, b4}}}}, x), fs), x, q)
-    case Fl.Val.con{+b1, +b2}:
-      E.none.at(Comes(bs, gt.st(h, l, r, Fl.Val.con{b1, b2}, n, i, ty, fs), W.Both(Fl.Val.con{b1, b2}, x), fs), x, q)
+  Fv.val.ind(~GtGoal, ~(u => sub => bs0 => h0 => l0 => r0 => n0 => i0 => ty0 => fs0 => x0 => find0 => fl0 => fr0 => f0 => g0 => q0 =>
+    Fv.look.elim(u, n0, i0, z => res => Fv.Sub(~GtGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> Comes(bs0, gt.st(h0, l0, r0, z, n0, i0, ty0, fs0), W.Both(z, x0), fs0),
+      k => e => _ => e0 => three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, Comes(bs0, gt.st(h0, l0, r0, Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, n0, i0, ty0, fs0), W.Both(Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, x0), fs0), leaf.is(k, e, n0, i0, x0, e0), +ek => +de => +ex => gt.one(k, e, bs0, h0, l0, r0, n0, i0, ty0, fs0, x0, ek, de, ex)),
+      k => a => b => s0 => e0 => Fv.sub.node(~GtGoal, k, a, b, Comes(bs0, gt.st(h0, l0, r0, Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, n0, i0, ty0, fs0), W.Both(Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, x0), fs0), s0, ga => gb =>
+        gt.two(k, a, b, bs0, h0, l0, r0, n0, i0, ty0, fs0, x0, node.is(k, Fl.Pick.val(Nat.is_lt(i0, Hf(n0)), Fl.Val.look(a, Hf(n0), i0), Fl.Val.look(b, Hf(n0), Nat.sub(i0, Hf(n0)))), n0, x0, e0),
+          +q1 => gt.go(Nat.is_lt(i0, Hf(n0)), bs0, h0, l0, r0, a, b, n0, i0, ty0, fs0, x0, find0, fl0, fr0, f0, g0, {==}, q1,
+            p => ga(bs0, h0, l0, r0, Hf(n0), i0, ty0, Con{Fl.Frame{l0, E1(b, E1(ty0, Fl.Val.nil{}))}, fs0}, x0, find0, fl0, fr0, fits.hf(n0, f0), g0, p),
+            p => +j => gb(bs0, h0, l0, r0, Hf(n0), Nat.sub(i0, Hf(n0)), ty0, Con{Fl.Frame{r0, E1(a, E1(ty0, Fl.Val.nil{}))}, fs0}, x0, find0, fl0, fr0, fits.hf(n0, f0), j, p)))),
+      z => _ => e0 => E.none.at(Comes(bs0, gt.st(h0, l0, r0, z, n0, i0, ty0, fs0), W.Both(z, x0), fs0), x0, e0))(sub, q0)), v)(bs, h, l, r, n, i, ty, fs, x, find, fl, fr, f, g, q)
 
 def pt.at(+lo: Bool, +bs: List<&2, Fl.Block>, +l: Nt.Fn, +a: Fl.Val, +b: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +x: Fl.Val, +u: Fl.Val, +m: Maybe<&2, Fl.Val>, +find: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(lo)), +t: Fl.Step,
   e: Hp.Ex(Fl.Val, +y => K.P2({m == Some{y} : E.Mv()}, {Wf.Halves(lo, y, b) == u : Fl.Val})), go: @+y: Fl.Val -> @+p: {m == Some{y} : E.Mv()} -> Comes(bs, t, W.Both(y, x), Con{Fl.Frame{l, E1(b, E1(ty, Fl.Val.nil{}))}, fs})) -> Comes(bs, t, W.Both(u, x), fs):
@@ -462,110 +373,20 @@ def pt.two(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Bloc
   %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.node(), ek) : Comes(bs, pt.st(h, l, r, Fl.Val.ctor{_, E1(a, E1(b, Fl.Val.nil{}))}, n, i, w, ty, fs), W.Both(u, x), fs)
   go(q, q2)
 
+def PtGoal(v: Fl.Val) -> Type:
+  @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+r: Nt.Fn -> @+n: Nat -> @+i: Nat -> @+w: Fl.Val -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+x: Fl.Val -> @+u: Fl.Val -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)) -> @+fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})) -> @+fr: Wf.Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})) -> @+f: W.Fits(n) -> @+g: W.Fits(i) -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> @+k0: {Fl.Val.write(v, n, i, w) == Some{u} : E.Mv()} -> Comes(bs, pt.st(h, l, r, v, n, i, w, ty, fs), W.Both(u, x), fs)
+
 # LAW: the array that Val.write makes, and the element that Val.look finds
 def pt(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +n: Nat, +i: Nat, +w: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +x: Fl.Val, +u: Fl.Val, +find: Wf.Is.at(bs, h, Fl.Way.run{}, 6n, Sl.Code.set(h, l, r)), +fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fr: Wf.Is.at(bs, r, Fl.Way.frame{}, 3n, Sl.Code.back(False{})), +f: W.Fits(n), +g: W.Fits(i), +q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()}, +k0: {Fl.Val.write(v, n, i, w) == Some{u} : E.Mv()}) -> Comes(bs, pt.st(h, l, r, v, n, i, w, ty, fs), W.Both(u, x), fs):
-  match v:
-    case Fl.Val.ctor{+k, Fl.Val.con{+e, Fl.Val.nil{}}}:
-      three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x : Fl.Val}, Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, n, i, w, ty, fs), W.Both(u, x), fs), leaf.is(k, e, n, i, x, q), +ek => +de => +ex => pt.one(k, e, bs, h, l, r, n, i, w, ty, fs, x, u, ek, ex, leaf.put(k, e, n, i, w, u, k0)))
-    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
-      pt.two(k, a, b, bs, h, l, r, n, i, w, ty, fs, x, u, node.is(k, Fl.Pick.val(Nat.is_lt(i, Hf(n)), Fl.Val.look(a, Hf(n), i), Fl.Val.look(b, Hf(n), Nat.sub(i, Hf(n)))), n, x, q), node.is(k, Fl.Pick.val(Nat.is_lt(i, Hf(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Hf(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Hf(n), Nat.sub(i, Hf(n)), w))), n, u, k0),
-        +q1 => +k1 => pt.go(Nat.is_lt(i, Hf(n)), bs, h, l, r, a, b, n, i, w, ty, fs, x, u, find, fl, fr, f, g, {==}, q1, k1,
-          p => +y => +k2 => pt(a, bs, h, l, r, Hf(n), i, w, ty, Con{Fl.Frame{l, E1(b, E1(ty, Fl.Val.nil{}))}, fs}, x, y, find, fl, fr, fits.hf(n, f), g, p, k2),
-          p => +j => +y => +k2 => pt(b, bs, h, l, r, Hf(n), Nat.sub(i, Hf(n)), w, ty, Con{Fl.Frame{r, E1(a, E1(ty, Fl.Val.nil{}))}, fs}, x, y, find, fl, fr, fits.hf(n, f), j, p, k2)))
-    case Fl.Val.lab{+a1}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.lab{a1}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+a1}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.lab{a1}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.lab{+a1}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.lab{a1}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.lab{+a1}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.lab{a1}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.rfl{}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.rfl{}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.rfl{}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.rfl{}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.rfl{}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.rfl{}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.rfl{}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.opq{}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.opq{}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.opq{}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.opq{}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.opq{}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.opq{}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.opq{}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.tup{a1, a2, a3}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+a1, +a2, +a3}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.tup{a1, a2, a3}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.tup{+a1, +a2, +a3}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.tup{a1, a2, a3}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.tup{+a1, +a2, +a3}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.tup{a1, a2, a3}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+a1, +a2}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.ctor{a1, a2}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.ctor{+a1, +a2}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.ctor{a1, a2}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.ctor{+a1, +a2}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.ctor{a1, a2}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.nat{+a1}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.nat{a1}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+a1}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.nat{a1}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.nat{+a1}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.nat{a1}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.nat{+a1}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.nat{a1}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.u32{+a1}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.u32{a1}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+a1}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.u32{a1}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.u32{+a1}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.u32{a1}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.u32{+a1}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.u32{a1}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.word{+a1, +a2}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.word{a1, a2}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.word{+a1, +a2}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.word{a1, a2}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.word{+a1, +a2}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.word{a1, a2}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.word{+a1, +a2}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.word{a1, a2}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.odd{+a1}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.odd{a1}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+a1}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.odd{a1}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.odd{+a1}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.odd{a1}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.odd{+a1}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.odd{a1}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.fun{+a1, +a2}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.fun{a1, a2}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+a1, +a2}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.fun{a1, a2}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.fun{+a1, +a2}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.fun{a1, a2}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.fun{+a1, +a2}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.fun{a1, a2}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.exp{+a1, +a2}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.exp{a1, a2}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+a1, +a2}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.exp{a1, a2}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.exp{+a1, +a2}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.exp{a1, a2}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.exp{+a1, +a2}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.exp{a1, a2}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.nil{}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.nil{}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.nil{}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.con{+b3, +b4}}}}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.con{b3, b4}}}}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
-    case Fl.Val.con{+b1, +b2}:
-      E.none.at(Comes(bs, pt.st(h, l, r, Fl.Val.con{b1, b2}, n, i, w, ty, fs), W.Both(u, x), fs), x, q)
+  Fv.val.ind(~PtGoal, ~(v0 => sub => bs0 => h0 => l0 => r0 => n0 => i0 => w0 => ty0 => fs0 => x0 => u0 => find0 => fl0 => fr0 => f0 => g0 => q0 => k00 =>
+    Fv.look.elim(v0, n0, i0, z => res => Fv.Sub(~PtGoal, z) -> @+e0: {res == Some{x0} : E.Mv()} -> @+kw: {Fl.Val.write(z, n0, i0, w0) == Some{u0} : E.Mv()} -> Comes(bs0, pt.st(h0, l0, r0, z, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0),
+      k => e => _ => e0 => kw => three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, Comes(bs0, pt.st(h0, l0, r0, Fl.Val.ctor{k, E1(e, Fl.Val.nil{})}, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0), leaf.is(k, e, n0, i0, x0, e0), +ek => +de => +ex => pt.one(k, e, bs0, h0, l0, r0, n0, i0, w0, ty0, fs0, x0, u0, ek, ex, leaf.put(k, e, n0, i0, w0, u0, kw))),
+      k => a => b => s0 => e0 => kw => Fv.sub.node(~PtGoal, k, a, b, Comes(bs0, pt.st(h0, l0, r0, Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0), s0, ga => gb =>
+        pt.two(k, a, b, bs0, h0, l0, r0, n0, i0, w0, ty0, fs0, x0, u0, node.is(k, Fl.Pick.val(Nat.is_lt(i0, Hf(n0)), Fl.Val.look(a, Hf(n0), i0), Fl.Val.look(b, Hf(n0), Nat.sub(i0, Hf(n0)))), n0, x0, e0), node.is(k, Fl.Pick.val(Nat.is_lt(i0, Hf(n0)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Hf(n0), i0, w0)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Hf(n0), Nat.sub(i0, Hf(n0)), w0))), n0, u0, kw),
+          +q1 => +k1 => pt.go(Nat.is_lt(i0, Hf(n0)), bs0, h0, l0, r0, a, b, n0, i0, w0, ty0, fs0, x0, u0, find0, fl0, fr0, f0, g0, {==}, q1, k1,
+            p => +y => +k2 => ga(bs0, h0, l0, r0, Hf(n0), i0, w0, ty0, Con{Fl.Frame{l0, E1(b, E1(ty0, Fl.Val.nil{}))}, fs0}, x0, y, find0, fl0, fr0, fits.hf(n0, f0), g0, p, k2),
+            p => +j => +y => +k2 => gb(bs0, h0, l0, r0, Hf(n0), Nat.sub(i0, Hf(n0)), w0, ty0, Con{Fl.Frame{r0, E1(a, E1(ty0, Fl.Val.nil{}))}, fs0}, x0, y, find0, fl0, fr0, fits.hf(n0, f0), j, p, k2)))),
+      z => _ => e0 => _ => E.none.at(Comes(bs0, pt.st(h0, l0, r0, z, n0, i0, w0, ty0, fs0), W.Both(u0, x0), fs0), x0, e0))(sub, q0, k00)), v)(bs, h, l, r, n, i, w, ty, fs, x, u, find, fl, fr, f, g, q, k0)
 
 # How many
 # --------
@@ -630,108 +451,18 @@ def sz.node(+k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +bs: List<&2, Fl.Blo
       comes.run(5n, bs, sz.st(h, l, W.Node(a, b), ty, fs), sz.st(h, l, a, ty, Con{Fl.Frame{l, E1(b, E1(ty, Fl.Val.nil{}))}, fs}), W.Both(W.Node(a, b), W.Num(W.Size(1n+p))), fs, Wf.size.node(bs, h, l, a, b, ty, fs, find),
         sized.back(bs, l, g, a, b, W.Size(p), ty, fs, fl, sz.st(h, l, a, ty, Con{Fl.Frame{l, E1(b, E1(ty, Fl.Val.nil{}))}, fs}), go(p, q)))
 
+def SzGoal(v: Fl.Val) -> Type:
+  @+bs: List<&2, Fl.Block> -> @+h: Nt.Fn -> @+l: Nt.Fn -> @+g: Nt.Fn -> @+ty: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+d: Nat -> @+find: Wf.Is.at(bs, h, Fl.Way.run{}, 2n, Sl.Code.size(h, l)) -> @+fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.sized(g)) -> @+q: {Fl.Val.depth(v) == Some{d} : Dm()} -> Comes(bs, sz.st(h, l, v, ty, fs), W.Both(v, W.Num(W.Size(d))), fs)
+
 # LAW: the number of elements that Val.depth finds
 def sz(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +g: Nt.Fn, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +d: Nat, +find: Wf.Is.at(bs, h, Fl.Way.run{}, 2n, Sl.Code.size(h, l)), +fl: Wf.Is.at(bs, l, Fl.Way.frame{}, 3n, Sl.Code.sized(g)), +q: {Fl.Val.depth(v) == Some{d} : Dm()}) -> Comes(bs, sz.st(h, l, v, ty, fs), W.Both(v, W.Num(W.Size(d))), fs):
-  match v:
-    case Fl.Val.ctor{+k, Fl.Val.con{+e, Fl.Val.nil{}}}:
-      sz.leaf(k, e, bs, h, l, ty, fs, d, depth.leaf(Sd.Name.is_eq(k, Fl.Name.leaf()), d, q))
-    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
-      sz.node(k, a, b, bs, h, l, g, ty, fs, d, find, fl, depth.node(Sd.Name.is_eq(k, Fl.Name.node()), Fl.Val.depth(a), d, q),
-        +p => q1 => sz(a, bs, h, l, g, ty, Con{Fl.Frame{l, E1(b, E1(ty, Fl.Val.nil{}))}, fs}, p, find, fl, q1))
-    case Fl.Val.lab{+a1}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.lab{a1}, ty, fs), W.Both(Fl.Val.lab{a1}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+a1}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.lab{a1}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.lab{a1}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.lab{+a1}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.lab{a1}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.lab{a1}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.lab{+a1}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.lab{a1}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.lab{a1}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.rfl{}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.rfl{}, ty, fs), W.Both(Fl.Val.rfl{}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.rfl{}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.rfl{}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.rfl{}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.rfl{}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.rfl{}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.rfl{}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.rfl{}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.rfl{}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.opq{}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.opq{}, ty, fs), W.Both(Fl.Val.opq{}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.opq{}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.opq{}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.opq{}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.opq{}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.opq{}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.opq{}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.opq{}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.opq{}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.tup{a1, a2, a3}, ty, fs), W.Both(Fl.Val.tup{a1, a2, a3}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+a1, +a2, +a3}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.tup{a1, a2, a3}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.tup{a1, a2, a3}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.tup{+a1, +a2, +a3}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.tup{a1, a2, a3}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.tup{a1, a2, a3}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.tup{+a1, +a2, +a3}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.tup{a1, a2, a3}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.tup{a1, a2, a3}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+a1, +a2}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.ctor{a1, a2}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.ctor{a1, a2}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.ctor{+a1, +a2}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.ctor{a1, a2}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.ctor{a1, a2}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.ctor{+a1, +a2}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.ctor{a1, a2}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.ctor{a1, a2}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.nat{+a1}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.nat{a1}, ty, fs), W.Both(Fl.Val.nat{a1}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+a1}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.nat{a1}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.nat{a1}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.nat{+a1}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.nat{a1}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.nat{a1}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.nat{+a1}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.nat{a1}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.nat{a1}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.u32{+a1}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.u32{a1}, ty, fs), W.Both(Fl.Val.u32{a1}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+a1}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.u32{a1}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.u32{a1}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.u32{+a1}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.u32{a1}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.u32{a1}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.u32{+a1}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.u32{a1}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.u32{a1}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.word{+a1, +a2}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.word{a1, a2}, ty, fs), W.Both(Fl.Val.word{a1, a2}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.word{+a1, +a2}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.word{a1, a2}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.word{a1, a2}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.word{+a1, +a2}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.word{a1, a2}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.word{a1, a2}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.word{+a1, +a2}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.word{a1, a2}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.word{a1, a2}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.odd{+a1}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.odd{a1}, ty, fs), W.Both(Fl.Val.odd{a1}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+a1}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.odd{a1}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.odd{a1}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.odd{+a1}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.odd{a1}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.odd{a1}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.odd{+a1}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.odd{a1}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.odd{a1}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.fun{+a1, +a2}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.fun{a1, a2}, ty, fs), W.Both(Fl.Val.fun{a1, a2}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+a1, +a2}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.fun{a1, a2}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.fun{a1, a2}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.fun{+a1, +a2}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.fun{a1, a2}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.fun{a1, a2}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.fun{+a1, +a2}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.fun{a1, a2}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.fun{a1, a2}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.exp{+a1, +a2}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.exp{a1, a2}, ty, fs), W.Both(Fl.Val.exp{a1, a2}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+a1, +a2}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.exp{a1, a2}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.exp{a1, a2}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.exp{+a1, +a2}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.exp{a1, a2}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.exp{a1, a2}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.exp{+a1, +a2}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.exp{a1, a2}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.exp{a1, a2}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.nil{}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.nil{}, ty, fs), W.Both(Fl.Val.nil{}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.nil{}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.nil{}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.con{+b3, +b4}}}}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.con{b3, b4}}}}, ty, fs), W.Both(Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.con{b3, b4}}}}, W.Num(W.Size(d))), fs), d, q)
-    case Fl.Val.con{+b1, +b2}:
-      none.nat(Comes(bs, sz.st(h, l, Fl.Val.con{b1, b2}, ty, fs), W.Both(Fl.Val.con{b1, b2}, W.Num(W.Size(d))), fs), d, q)
+  Fv.val.ind(~SzGoal, ~(u => sub => bs0 => h0 => l0 => g0 => ty0 => fs0 => d0 => find0 => fl0 => q0 =>
+    Fv.depth.elim(u, z => res => Fv.Sub(~SzGoal, z) -> @+e0: {res == Some{d0} : Dm()} -> Comes(bs0, sz.st(h0, l0, z, ty0, fs0), W.Both(z, W.Num(W.Size(d0))), fs0),
+      k => e => _ => e0 => sz.leaf(k, e, bs0, h0, l0, ty0, fs0, d0, depth.leaf(Sd.Name.is_eq(k, Fl.Name.leaf()), d0, e0)),
+      k => a => b => s0 => e0 => Fv.sub.node(~SzGoal, k, a, b, Comes(bs0, sz.st(h0, l0, Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, ty0, fs0), W.Both(Fl.Val.ctor{k, E1(a, E1(b, Fl.Val.nil{}))}, W.Num(W.Size(d0))), fs0), s0, ga => _ =>
+        sz.node(k, a, b, bs0, h0, l0, g0, ty0, fs0, d0, find0, fl0, depth.node(Sd.Name.is_eq(k, Fl.Name.node()), Fl.Val.depth(a), d0, e0),
+          +p => q1 => ga(bs0, h0, l0, g0, ty0, Con{Fl.Frame{l0, E1(b, E1(ty0, Fl.Val.nil{}))}, fs0}, p, find0, fl0, q1))),
+      z => _ => e0 => none.nat(Comes(bs0, sz.st(h0, l0, z, ty0, fs0), W.Both(z, W.Num(W.Size(d0))), fs0), d0, e0))(sub, q0)), v)(bs, h, l, g, ty, fs, d, find, fl, q)
 
 def size.of(m: Dm(), +x: Fl.Val, h: {Fl.Size.of(m) == Some{x} : E.Mv()}) -> Hp.Ex(Nat, +d => K.P2({m == Some{d} : Dm()}, {W.Num(W.Size(d)) == x : Fl.Val})):
   match m:

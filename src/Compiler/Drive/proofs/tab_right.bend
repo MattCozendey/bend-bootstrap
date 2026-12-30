@@ -11,7 +11,9 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Dr
+import ./view_dr.bend as Dv
 import ./tab_view.bend as Tv
 import ./den.bend as D
 import ./rel.bend as R
@@ -50,59 +52,33 @@ def at.next(-E: D.Env, -a: Fl.Val, -b: Fl.Val, -j: Nat, +v: Cd.Val, +y: Cd.Val, 
   (u, (e, (d, (t, W.le.trans(W.own(v), W.cost(zs), W.cost(Cd.Val.con{y, zs}), l, W.le.to(W.cost(zs), Nat.add(W.one(y), W.cost(zs)), W.cost(Cd.Val.con{y, zs}), W.le.more(W.one(y), W.cost(zs)),
     Equal.sym(Nat, W.cost(Cd.Val.con{y, zs}), Nat.add(W.one(y), W.cost(zs)), W.entry.add(y, W.own(y), W.cost(zs)))))))))
 
+def env.at.con(j: Nat, +a: Fl.Val, +b: Fl.Val, +y: Cd.Val, +zs: Cd.Val, +E: D.Env, +v: Cd.Val, d: R.Is(D.Val.den(E, Fl.Val.con{a, b}), Cd.Val.con{y, zs}), +t: R.True(Ks.Val.are_terms(Cd.Val.con{y, zs})), h: R.Is(D.Rho.at(D.Rho.of(Cd.Val.con{y, zs}), j), v),
+  rec: @i: Nat -> R.Is(D.Val.den(E, b), zs) -> R.True(Ks.Val.are_terms(zs)) -> R.Is(D.Rho.at(D.Rho.of(zs), i), v) -> At(E, b, i, v, zs)) -> At(E, Fl.Val.con{a, b}, j, v, Cd.Val.con{y, zs}):
+  match j:
+    case 0n:
+      +e = {S.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d) : R.P2(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs))}
+      %K.some.inj(Cd.Val, y, v, h) : At(E, Fl.Val.con{a, b}, 0n, _, Cd.Val.con{y, zs})
+      (a, ({==}, (K.fst(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), e), (K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t), one.cost(y, zs, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t))))))
+    case 1n+i:
+      at.next(E, a, b, i, v, y, zs, rec(i, K.snd(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), S.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d)), K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t), h))
+
 def env.at(ys: Cd.Val, env: Fl.Val, j: Nat, +E: D.Env, +v: Cd.Val, d: R.Is(D.Val.den(E, env), ys), +t: R.True(Ks.Val.are_terms(ys)), h: R.Is(D.Rho.at(D.Rho.of(ys), j), v)) -> At(E, env, j, v, ys):
   match ys:
     case Cd.Val.con{+y, +zs}:
-      match env:
-        case Fl.Val.con{+a, +b}:
-          match j:
-            case 0n:
-              +e = {S.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d) : R.P2(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs))}
-              +i = {K.some.inj(Cd.Val, y, v, h) : {y == v : Cd.Val}}
-              %i : At(E, Fl.Val.con{a, b}, 0n, _, Cd.Val.con{y, zs})
-              (a, ({==}, (K.fst(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), e), (K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t), one.cost(y, zs, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t))))))
-            case 1n+i:
-              at.next(E, a, b, i, v, y, zs, env.at(zs, b, i, E, v, K.snd(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), S.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d)), K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t), h))
-        case Fl.Val.nil{}:
-          S.nil.con(At(E, Fl.Val.nil{}, j, v, Cd.Val.con{y, zs}), y, zs, d)
-        case Fl.Val.odd{k}:
-          K.no(At(E, Fl.Val.odd{k}, j, v, Cd.Val.con{y, zs}), Cd.Val.con{y, zs}, d)
-        case Fl.Val.lab{+k}:
-          not.con(Fl.Val.lab{k}, E, y, zs, At(E, Fl.Val.lab{k}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.rfl{}:
-          not.con(Fl.Val.rfl{}, E, y, zs, At(E, Fl.Val.rfl{}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.opq{}:
-          not.con(Fl.Val.opq{}, E, y, zs, At(E, Fl.Val.opq{}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.tup{+q, +a, +b}:
-          not.con(Fl.Val.tup{q, a, b}, E, y, zs, At(E, Fl.Val.tup{q, a, b}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.ctor{+k, +vs}:
-          not.con(Fl.Val.ctor{k, vs}, E, y, zs, At(E, Fl.Val.ctor{k, vs}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.nat{+n}:
-          not.con(Fl.Val.nat{n}, E, y, zs, At(E, Fl.Val.nat{n}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.u32{+z}:
-          not.con(Fl.Val.u32{z}, E, y, zs, At(E, Fl.Val.u32{z}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.word{+n, +w}:
-          not.con(Fl.Val.word{n, w}, E, y, zs, At(E, Fl.Val.word{n, w}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.fun{+f, +vs}:
-          not.con(Fl.Val.fun{f, vs}, E, y, zs, At(E, Fl.Val.fun{f, vs}, j, v, Cd.Val.con{y, zs}), d, {==})
-        case Fl.Val.exp{+f, +vs}:
-          not.con(Fl.Val.exp{f, vs}, E, y, zs, At(E, Fl.Val.exp{f, vs}, j, v, Cd.Val.con{y, zs}), d, {==})
-    case Cd.Val.nil{}:
-      K.no(At(E, env, j, v, Cd.Val.nil{}), v, h)
-    case Cd.Val.lab{+k}:
-      K.no(At(E, env, j, v, Cd.Val.lab{k}), v, h)
-    case Cd.Val.rfl{}:
-      K.no(At(E, env, j, v, Cd.Val.rfl{}), v, h)
-    case Cd.Val.opq{}:
-      K.no(At(E, env, j, v, Cd.Val.opq{}), v, h)
-    case Cd.Val.tup{+q, +a, +b}:
-      K.no(At(E, env, j, v, Cd.Val.tup{q, a, b}), v, h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      K.no(At(E, env, j, v, Cd.Val.fun{d, f, vs}), v, h)
-    case Cd.Val.exp{+f, +vs}:
-      K.no(At(E, env, j, v, Cd.Val.exp{f, vs}), v, h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      K.no(At(E, env, j, v, Cd.Val.pap{k, d, vs}), v, h)
+      +e0 = env
+      +d0 = d
+      Fv.val.nonterm.elim(e0, u => R.Is(D.Val.den(E, u), Cd.Val.con{y, zs}) -> At(E, u, j, v, Cd.Val.con{y, zs}), V.val.term(E, e0, Cd.Val.con{y, zs}, d0),
+        +k => d1 => K.no(At(E, Fl.Val.odd{k}, j, v, Cd.Val.con{y, zs}), Cd.Val.con{y, zs}, d1),
+        d1 => S.nil.con(At(E, Fl.Val.nil{}, j, v, Cd.Val.con{y, zs}), y, zs, d1),
+        +a => +b => d1 => env.at.con(j, a, b, y, zs, E, v, d1, t, h, i => d2 => t2 => h2 => env.at(zs, b, i, E, v, d2, t2, h2)))(d0)
+    case Cd.Val.nil{}: K.no(At(E, env, j, v, Cd.Val.nil{}), v, h)
+    case Cd.Val.lab{+k}: K.no(At(E, env, j, v, Cd.Val.lab{k}), v, h)
+    case Cd.Val.rfl{}: K.no(At(E, env, j, v, Cd.Val.rfl{}), v, h)
+    case Cd.Val.opq{}: K.no(At(E, env, j, v, Cd.Val.opq{}), v, h)
+    case Cd.Val.tup{+q, +a, +b}: K.no(At(E, env, j, v, Cd.Val.tup{q, a, b}), v, h)
+    case Cd.Val.fun{+d0, +f, +vs}: K.no(At(E, env, j, v, Cd.Val.fun{d0, f, vs}), v, h)
+    case Cd.Val.exp{+f, +vs}: K.no(At(E, env, j, v, Cd.Val.exp{f, vs}), v, h)
+    case Cd.Val.pap{+k, +d0, +vs}: K.no(At(E, env, j, v, Cd.Val.pap{k, d0, vs}), v, h)
 
 # Numbers
 # -------
@@ -123,10 +99,8 @@ def few.of(z: Nt.Number, -x: R.Cx, +i: Nat, +w: Nat, r: R.Ever(x, w), l: W.Le(W.
     case Nt.Number.nat{+n}:
       (w, (r, W.le.trans(Nat.double(n), w, Nat.add(w, Nat.double(i)), W.le.trans(Nat.double(n), Nat.mul(4n, n), w, double.four(n), W.le.trans(Nat.mul(4n, n), W.own(D.K.nat(n)), w, V.num.words(n), l)),
         W.le.to(w, Nat.add(Nat.double(i), w), Nat.add(w, Nat.double(i)), W.le.more(Nat.double(i), w), W.add.comm(Nat.double(i), w)))))
-    case Nt.Number.u32{_}:
-      Unit{}
-    case Nt.Number.word{_, _}:
-      Unit{}
+    case Nt.Number.u32{_}: Unit{}
+    case Nt.Number.word{_, _}: Unit{}
 
 # a value that is stored as a number is this number
 def num.of(m: Maybe<&2, Nt.Number>, +u: Fl.Val, +E: D.Env, +t: Nt.Num, +v: Cd.Val, e: {Fl.Val.number(u) == m : Maybe<&2, Nt.Number>}, d: R.Is(D.Val.den(E, u), v), h: R.True(Nt.Number.has(m, t))) ->
@@ -147,14 +121,10 @@ def sort.num(-t: Nt.Num, -x: R.Cx, +i: Nat, -env: Fl.Val, -j: Nat, -u: Fl.Val, -
 def sort.loc(so: Dr.Sort, +x: R.Cx, +i: Nat, -env: Fl.Val, +j: Nat, +u: Fl.Val, +v: Cd.Val, +w: Nat, r: R.Ever(x, w), l: W.Le(W.own(v), w), e: {Fl.Val.at(env, j) == Some{u} : Maybe<&2, Fl.Val>}, d: R.Is(D.Val.den(R.Cx.env(x), u), v), h: R.True(D.Sort.has(so, Some{u}))) ->
   R.Sorted(so, Some{Fl.Atom.loc{j}}, x, i, env, v):
   match so:
-    case Dr.Sort.any{}:
-      Unit{}
-    case Dr.Sort.free{}:
-      Unit{}
-    case Dr.Sort.data{}:
-      Equal.trans(Bool, Cd.Val.is_data(v), Fl.Val.is_data(u), True{}, Equal.sym(Bool, Fl.Val.is_data(u), Cd.Val.is_data(v), V.val.data(R.Cx.env(x), u, v, d)), h)
-    case Dr.Sort.num{+t}:
-      sort.num(t, x, i, env, j, u, v, w, r, l, e, num.of(Fl.Val.number(u), u, R.Cx.env(x), t, v, {==}, d, h))
+    case Dr.Sort.any{}: Unit{}
+    case Dr.Sort.free{}: Unit{}
+    case Dr.Sort.data{}: Equal.trans(Bool, Cd.Val.is_data(v), Fl.Val.is_data(u), True{}, Equal.sym(Bool, Fl.Val.is_data(u), Cd.Val.is_data(v), V.val.data(R.Cx.env(x), u, v, d)), h)
+    case Dr.Sort.num{+t}: sort.num(t, x, i, env, j, u, v, w, r, l, e, num.of(Fl.Val.number(u), u, R.Cx.env(x), t, v, {==}, d, h))
 
 # Clean values
 # ------------
@@ -171,12 +141,9 @@ def ent.clean(e: Dr.Ent, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Va
 # a symbol that stands for no list stands for a value with no list inside
 def sym.clean(s: Dr.Sym, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +v: Cd.Val, +d: R.Is(D.Sym.den(R.Cx.defs(x), r, s), v), c: R.True(Ks.Val.is_term(v))) -> Clean(v):
   match s:
-    case Dr.Sym.nam{+i}:
-      ent.clean(Dr.Tab.at(t, i), x, i, env, r, v, N.tab.at(t, x, env, r, h, i, v, d))
-    case Dr.Sym.imm{+u}:
-      V.val.clean(R.Cx.env(x), u, v, V.val.imm(R.Cx.env(x), u, v, d), c)
-    case Dr.Sym.con{+a, +b}:
-      {N.cons.use(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => R.True(Ks.Val.is_term(z)) -> Clean(z), v, d, y => z => i => j => k => K.ff(Clean(Cd.Val.con{y, z}), k)) : R.True(Ks.Val.is_term(v)) -> Clean(v)}(c)
+    case Dr.Sym.nam{+i}: ent.clean(Dr.Tab.at(t, i), x, i, env, r, v, N.tab.at(t, x, env, r, h, i, v, d))
+    case Dr.Sym.imm{+u}: V.val.clean(R.Cx.env(x), u, v, V.val.imm(R.Cx.env(x), u, v, d), c)
+    case Dr.Sym.con{+a, +b}: {N.cons.use(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => R.True(Ks.Val.is_term(z)) -> Clean(z), v, d, y => z => i => j => k => K.ff(Clean(Cd.Val.con{y, z}), k)) : R.True(Ks.Val.is_term(v)) -> Clean(v)}(c)
 
 def syms.clean(ss: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +xs: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs), +c: R.True(Ks.Val.are_terms(xs))) -> Clean(D.K.row(xs)):
   match ss:
@@ -193,107 +160,63 @@ def node.clean(nd: Dr.Node, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h:
     case Dr.Node.tup{+q, +a, +b}:
       Vk.pair.use(q, D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => Clean(z), v, d, y => z => i => j => +k => K.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(z),
         sym.clean(a, t, x, env, r, h, y, i, K.and.l(Ks.Val.is_term(y), Ks.Val.is_term(z), k)), sym.clean(b, t, x, env, r, h, z, j, K.and.r(Ks.Val.is_term(y), Ks.Val.is_term(z), k))))
-    case Dr.Node.row{Con{+a, +as}}:
-      S.row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => Clean(z), v, d, zs => i => +k => syms.clean(Con{a, as}, t, x, env, r, h, zs, i, k))
-    case Dr.Node.ctor{+k0, +as}:
-      Vk.ctor.use(k0, D.Syms.den(R.Cx.defs(x), r, as), z => Clean(z), v, d, zs => i => +k => syms.clean(as, t, x, env, r, h, zs, i, k))
-    case Dr.Node.fun{e, f, +vs}:
-      S.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{e, f, z}, z => Clean(z), v, d, zs => i => {==})
-    case Dr.Node.pap{k, e, +a}:
-      S.map.use(D.Sym.den(R.Cx.defs(x), r, a), z => Cd.Val.pap{k, e, z}, z => Clean(z), v, d, zs => i => {==})
-    case Dr.Node.exp{f, +vs}:
-      S.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => Clean(z), v, d, zs => i => {==})
-    case Dr.Node.any{}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.row{Nil{}}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.norm{_}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.view{_, _}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.two{_, _, _}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.part{_, _, _}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.rest{_, _}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.tail{_, _, _}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.open{_}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.prim{_, _, _}:
-      K.no(Clean(v), v, d)
-    case Dr.Node.pick{_, _, _, _, _}:
-      K.no(Clean(v), v, d)
+    case Dr.Node.row{Con{+a, +as}}: S.row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => Clean(z), v, d, zs => i => +k => syms.clean(Con{a, as}, t, x, env, r, h, zs, i, k))
+    case Dr.Node.ctor{+k0, +as}: Vk.ctor.use(k0, D.Syms.den(R.Cx.defs(x), r, as), z => Clean(z), v, d, zs => i => +k => syms.clean(as, t, x, env, r, h, zs, i, k))
+    case Dr.Node.fun{e, f, +vs}: S.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{e, f, z}, z => Clean(z), v, d, zs => i => {==})
+    case Dr.Node.pap{k, e, +a}: S.map.use(D.Sym.den(R.Cx.defs(x), r, a), z => Cd.Val.pap{k, e, z}, z => Clean(z), v, d, zs => i => {==})
+    case Dr.Node.exp{f, +vs}: S.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => Clean(z), v, d, zs => i => {==})
+    case Dr.Node.any{}: K.no(Clean(v), v, d)
+    case Dr.Node.row{Nil{}}: K.no(Clean(v), v, d)
+    case Dr.Node.norm{_}: K.no(Clean(v), v, d)
+    case Dr.Node.view{_, _}: K.no(Clean(v), v, d)
+    case Dr.Node.two{_, _, _}: K.no(Clean(v), v, d)
+    case Dr.Node.part{_, _, _}: K.no(Clean(v), v, d)
+    case Dr.Node.rest{_, _}: K.no(Clean(v), v, d)
+    case Dr.Node.tail{_, _, _}: K.no(Clean(v), v, d)
+    case Dr.Node.open{_}: K.no(Clean(v), v, d)
+    case Dr.Node.prim{_, _, _}: K.no(Clean(v), v, d)
+    case Dr.Node.pick{_, _, _, _, _}: K.no(Clean(v), v, d)
 
 # Names that are not built
 # ------------------------
 
 def num.eq(a: Nt.Num, b: Nt.Num, h: R.True(Nt.Num.is_eq(a, b))) -> {a == b : Nt.Num}:
   match a b:
-    case Nt.Num.nat{} Nt.Num.nat{}:
-      {==}
-    case Nt.Num.u32{} Nt.Num.u32{}:
-      {==}
-    case Nt.Num.word{+m} Nt.Num.word{+n}:
-      Equal.cong(Nat, Nt.Num, i => Nt.Num.word{i}, m, n, P.nat.eq(m, n, h))
-    case Nt.Num.nat{} Nt.Num.u32{}:
-      K.ff({Nt.Num.nat{} == Nt.Num.u32{} : Nt.Num}, h)
-    case Nt.Num.nat{} Nt.Num.word{n}:
-      K.ff({Nt.Num.nat{} == Nt.Num.word{n} : Nt.Num}, h)
-    case Nt.Num.u32{} Nt.Num.nat{}:
-      K.ff({Nt.Num.u32{} == Nt.Num.nat{} : Nt.Num}, h)
-    case Nt.Num.u32{} Nt.Num.word{n}:
-      K.ff({Nt.Num.u32{} == Nt.Num.word{n} : Nt.Num}, h)
-    case Nt.Num.word{m} Nt.Num.nat{}:
-      K.ff({Nt.Num.word{m} == Nt.Num.nat{} : Nt.Num}, h)
-    case Nt.Num.word{m} Nt.Num.u32{}:
-      K.ff({Nt.Num.word{m} == Nt.Num.u32{} : Nt.Num}, h)
+    case Nt.Num.nat{} Nt.Num.nat{}: {==}
+    case Nt.Num.u32{} Nt.Num.u32{}: {==}
+    case Nt.Num.word{+m} Nt.Num.word{+n}: Equal.cong(Nat, Nt.Num, i => Nt.Num.word{i}, m, n, P.nat.eq(m, n, h))
+    case Nt.Num.nat{} Nt.Num.u32{}: K.ff({Nt.Num.nat{} == Nt.Num.u32{} : Nt.Num}, h)
+    case Nt.Num.nat{} Nt.Num.word{n}: K.ff({Nt.Num.nat{} == Nt.Num.word{n} : Nt.Num}, h)
+    case Nt.Num.u32{} Nt.Num.nat{}: K.ff({Nt.Num.u32{} == Nt.Num.nat{} : Nt.Num}, h)
+    case Nt.Num.u32{} Nt.Num.word{n}: K.ff({Nt.Num.u32{} == Nt.Num.word{n} : Nt.Num}, h)
+    case Nt.Num.word{m} Nt.Num.nat{}: K.ff({Nt.Num.word{m} == Nt.Num.nat{} : Nt.Num}, h)
+    case Nt.Num.word{m} Nt.Num.u32{}: K.ff({Nt.Num.word{m} == Nt.Num.u32{} : Nt.Num}, h)
 
 def sort.eq(a: Dr.Sort, b: Dr.Sort, h: R.True(Dr.Sort.is_eq(a, b))) -> {a == b : Dr.Sort}:
   match a b:
-    case Dr.Sort.any{} Dr.Sort.any{}:
-      {==}
-    case Dr.Sort.free{} Dr.Sort.free{}:
-      {==}
-    case Dr.Sort.data{} Dr.Sort.data{}:
-      {==}
-    case Dr.Sort.num{+t} Dr.Sort.num{+u}:
-      Equal.cong(Nt.Num, Dr.Sort, i => Dr.Sort.num{i}, t, u, num.eq(t, u, h))
-    case Dr.Sort.any{} Dr.Sort.free{}:
-      K.ff({Dr.Sort.any{} == Dr.Sort.free{} : Dr.Sort}, h)
-    case Dr.Sort.any{} Dr.Sort.data{}:
-      K.ff({Dr.Sort.any{} == Dr.Sort.data{} : Dr.Sort}, h)
-    case Dr.Sort.any{} Dr.Sort.num{u}:
-      K.ff({Dr.Sort.any{} == Dr.Sort.num{u} : Dr.Sort}, h)
-    case Dr.Sort.free{} Dr.Sort.any{}:
-      K.ff({Dr.Sort.free{} == Dr.Sort.any{} : Dr.Sort}, h)
-    case Dr.Sort.free{} Dr.Sort.data{}:
-      K.ff({Dr.Sort.free{} == Dr.Sort.data{} : Dr.Sort}, h)
-    case Dr.Sort.free{} Dr.Sort.num{u}:
-      K.ff({Dr.Sort.free{} == Dr.Sort.num{u} : Dr.Sort}, h)
-    case Dr.Sort.data{} Dr.Sort.any{}:
-      K.ff({Dr.Sort.data{} == Dr.Sort.any{} : Dr.Sort}, h)
-    case Dr.Sort.data{} Dr.Sort.free{}:
-      K.ff({Dr.Sort.data{} == Dr.Sort.free{} : Dr.Sort}, h)
-    case Dr.Sort.data{} Dr.Sort.num{u}:
-      K.ff({Dr.Sort.data{} == Dr.Sort.num{u} : Dr.Sort}, h)
-    case Dr.Sort.num{t} Dr.Sort.any{}:
-      K.ff({Dr.Sort.num{t} == Dr.Sort.any{} : Dr.Sort}, h)
-    case Dr.Sort.num{t} Dr.Sort.free{}:
-      K.ff({Dr.Sort.num{t} == Dr.Sort.free{} : Dr.Sort}, h)
-    case Dr.Sort.num{t} Dr.Sort.data{}:
-      K.ff({Dr.Sort.num{t} == Dr.Sort.data{} : Dr.Sort}, h)
+    case Dr.Sort.any{} Dr.Sort.any{}: {==}
+    case Dr.Sort.free{} Dr.Sort.free{}: {==}
+    case Dr.Sort.data{} Dr.Sort.data{}: {==}
+    case Dr.Sort.num{+t} Dr.Sort.num{+u}: Equal.cong(Nt.Num, Dr.Sort, i => Dr.Sort.num{i}, t, u, num.eq(t, u, h))
+    case Dr.Sort.any{} Dr.Sort.free{}: K.ff({Dr.Sort.any{} == Dr.Sort.free{} : Dr.Sort}, h)
+    case Dr.Sort.any{} Dr.Sort.data{}: K.ff({Dr.Sort.any{} == Dr.Sort.data{} : Dr.Sort}, h)
+    case Dr.Sort.any{} Dr.Sort.num{u}: K.ff({Dr.Sort.any{} == Dr.Sort.num{u} : Dr.Sort}, h)
+    case Dr.Sort.free{} Dr.Sort.any{}: K.ff({Dr.Sort.free{} == Dr.Sort.any{} : Dr.Sort}, h)
+    case Dr.Sort.free{} Dr.Sort.data{}: K.ff({Dr.Sort.free{} == Dr.Sort.data{} : Dr.Sort}, h)
+    case Dr.Sort.free{} Dr.Sort.num{u}: K.ff({Dr.Sort.free{} == Dr.Sort.num{u} : Dr.Sort}, h)
+    case Dr.Sort.data{} Dr.Sort.any{}: K.ff({Dr.Sort.data{} == Dr.Sort.any{} : Dr.Sort}, h)
+    case Dr.Sort.data{} Dr.Sort.free{}: K.ff({Dr.Sort.data{} == Dr.Sort.free{} : Dr.Sort}, h)
+    case Dr.Sort.data{} Dr.Sort.num{u}: K.ff({Dr.Sort.data{} == Dr.Sort.num{u} : Dr.Sort}, h)
+    case Dr.Sort.num{t} Dr.Sort.any{}: K.ff({Dr.Sort.num{t} == Dr.Sort.any{} : Dr.Sort}, h)
+    case Dr.Sort.num{t} Dr.Sort.free{}: K.ff({Dr.Sort.num{t} == Dr.Sort.free{} : Dr.Sort}, h)
+    case Dr.Sort.num{t} Dr.Sort.data{}: K.ff({Dr.Sort.num{t} == Dr.Sort.data{} : Dr.Sort}, h)
 
 # the sort of a constructor does not look at how many values the code has bound
 def look.any(s: Dr.Sym, -es: Tr.Tree<Maybe<&2, Dr.Ent>>, -m: Nat, -n: Nat, -n2: Nat) -> {Dr.Tab.look(Dr.Tab{es, m, n}, s) == Dr.Tab.look(Dr.Tab{es, m, n2}, s) : Dr.Look}:
   match s:
-    case Dr.Sym.nam{_}:
-      {==}
-    case Dr.Sym.imm{_}:
-      {==}
-    case Dr.Sym.con{_, _}:
-      {==}
+    case Dr.Sym.nam{_}: {==}
+    case Dr.Sym.imm{_}: {==}
+    case Dr.Sym.con{_, _}: {==}
 
 def sort.any(s: Nt.Special, as: List<&2, Dr.Sym>, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +n2: Nat) -> {Dr.Ctor.sort(s, as, Dr.Tab{es, m, n}) == Dr.Ctor.sort(s, as, Dr.Tab{es, m, n2}) : Dr.Sort}:
   match s as:
@@ -305,26 +228,16 @@ def sort.any(s: Nt.Special, as: List<&2, Dr.Sym>, +es: Tr.Tree<Maybe<&2, Dr.Ent>
       %look.any(b, es, m, n, n2) : {Dr.Ctor.sort.word(Dr.Look.is_bool(Dr.Tab.look(Dr.Tab{es, m, n}, b)), Dr.Look.sort(Dr.Tab.look(Dr.Tab{es, m, n}, p))) == Dr.Ctor.sort.word(Dr.Look.is_bool(_), Dr.Look.sort(Dr.Tab.look(Dr.Tab{es, m, n2}, p))) : Dr.Sort}
       %look.any(p, es, m, n, n2) : {Dr.Ctor.sort.word(Dr.Look.is_bool(Dr.Tab.look(Dr.Tab{es, m, n}, b)), Dr.Look.sort(Dr.Tab.look(Dr.Tab{es, m, n}, p))) == Dr.Ctor.sort.word(Dr.Look.is_bool(Dr.Tab.look(Dr.Tab{es, m, n}, b)), Dr.Look.sort(_)) : Dr.Sort}
       {==}
-    case Nt.Special.succ{} Nil{}:
-      {==}
-    case Nt.Special.succ{} Con{_, Con{_, _}}:
-      {==}
-    case Nt.Special.u32{} Nil{}:
-      {==}
-    case Nt.Special.u32{} Con{_, Con{_, _}}:
-      {==}
-    case Nt.Special.wcon{} Nil{}:
-      {==}
-    case Nt.Special.wcon{} Con{_, Nil{}}:
-      {==}
-    case Nt.Special.wcon{} Con{_, Con{_, Con{_, _}}}:
-      {==}
-    case Nt.Special.zero{} _:
-      {==}
-    case Nt.Special.wnil{} _:
-      {==}
-    case Nt.Special.none{} _:
-      {==}
+    case Nt.Special.succ{} Nil{}: {==}
+    case Nt.Special.succ{} Con{_, Con{_, _}}: {==}
+    case Nt.Special.u32{} Nil{}: {==}
+    case Nt.Special.u32{} Con{_, Con{_, _}}: {==}
+    case Nt.Special.wcon{} Nil{}: {==}
+    case Nt.Special.wcon{} Con{_, Nil{}}: {==}
+    case Nt.Special.wcon{} Con{_, Con{_, Con{_, _}}}: {==}
+    case Nt.Special.zero{} _: {==}
+    case Nt.Special.wnil{} _: {==}
+    case Nt.Special.none{} _: {==}
 
 # the sort so of a name that is not built, whose node nd makes v of the names of a right table
 def Sorts(so: Dr.Sort, -x: R.Cx, -i: Nat, -env: Fl.Val, -v: Cd.Val) -> Data:
@@ -339,171 +252,48 @@ def kind.ctor(+k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +es: 
   Vk.ctor.use(k, D.Syms.den(R.Cx.defs(x), r, as), z => Sorts(Dr.Ctor.sort(Nt.Special.of(k), as, Dr.Tab{es, m, n2}), x, D.Rho.length(r), env, z), v, d,
     zs => i => t => Ns.ctor.claim(Nt.Special.of(k), as, Dr.Tab{es, m, n2}, x, env, r, h, k, Vp.special.named(k), zs, i))
 
+def kind.of.go(so: Dr.Sort, nd: Dr.Node, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +n2: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(Dr.Tab{es, m, n2}, x, env, r), -v: Cd.Val, e: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}))), d: R.Is(D.Node.den(R.Cx.defs(x), r, nd), v)) ->
+  Sorts(so, x, D.Rho.length(r), env, v):
+  match so:
+    case Dr.Sort.any{}:
+      Dv.node.at.f(3n, Dr.Sort, nd, u => Dr.Node.sort(u, Dr.Sort.any{}, Dr.Tab{es, m, n}), _ => Dr.Sort.any{}, u => s0 => R.True(Dr.Sort.is_eq(Dr.Sort.any{}, s0)) -> R.Is(D.Node.den(R.Cx.defs(x), r, u), v) -> Sorts(Dr.Sort.any{}, x, D.Rho.length(r), env, v),
+        +_ => _ => _ => Unit{}, {==}, +k => +as => e0 => d0 => kind.ctor(k, as, Dr.Sort.any{}, es, m, n, n2, x, env, r, h, v, e0, d0))(e, d)
+    case Dr.Sort.free{}:
+      Dv.node.at.f(3n, Dr.Sort, nd, u => Dr.Node.sort(u, Dr.Sort.free{}, Dr.Tab{es, m, n}), _ => Dr.Sort.free{}, u => s0 => R.True(Dr.Sort.is_eq(Dr.Sort.free{}, s0)) -> R.Is(D.Node.den(R.Cx.defs(x), r, u), v) -> Sorts(Dr.Sort.free{}, x, D.Rho.length(r), env, v),
+        +_ => _ => _ => Unit{}, {==}, +k => +as => e0 => d0 => kind.ctor(k, as, Dr.Sort.free{}, es, m, n, n2, x, env, r, h, v, e0, d0))(e, d)
+    case Dr.Sort.data{}:
+      Dv.node.at.f(3n, Dr.Sort, nd, u => Dr.Node.sort(u, Dr.Sort.data{}, Dr.Tab{es, m, n}), _ => Dr.Sort.any{}, u => s0 => R.True(Dr.Sort.is_eq(Dr.Sort.data{}, s0)) -> R.Is(D.Node.den(R.Cx.defs(x), r, u), v) -> Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v),
+        +_ => e0 => _ => K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e0), {==}, +k => +as => e0 => d0 => kind.ctor(k, as, Dr.Sort.data{}, es, m, n, n2, x, env, r, h, v, e0, d0))(e, d)
+    case Dr.Sort.num{+t}:
+      Dv.node.at.f(3n, Dr.Sort, nd, u => Dr.Node.sort(u, Dr.Sort.num{t}, Dr.Tab{es, m, n}), _ => Dr.Sort.any{}, u => s0 => R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, s0)) -> R.Is(D.Node.den(R.Cx.defs(x), r, u), v) -> Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v),
+        +_ => e0 => _ => K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e0), {==}, +k => +as => e0 => d0 => kind.ctor(k, as, Dr.Sort.num{t}, es, m, n, n2, x, env, r, h, v, e0, d0))(e, d)
+
 def kind.of(nd: Dr.Node, so: Dr.Sort, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +n2: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(Dr.Tab{es, m, n2}, x, env, r), -v: Cd.Val, e: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}))), d: R.Is(D.Node.den(R.Cx.defs(x), r, nd), v)) ->
   Sorts(so, x, D.Rho.length(r), env, v):
-  match nd so:
-    case Dr.Node.ctor{+k, +as} +so0:
-      kind.ctor(k, as, so0, es, m, n, n2, x, env, r, h, v, e, d)
-    case Dr.Node.tup{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.tup{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.tup{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.tup{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.row{_} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.row{_} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.row{_} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.row{_} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.fun{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.fun{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.fun{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.fun{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.pap{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.pap{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.pap{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.pap{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.exp{_, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.exp{_, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.exp{_, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.exp{_, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.any{} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.any{} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.any{} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.any{} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.norm{_} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.norm{_} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.norm{_} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.norm{_} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.view{_, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.view{_, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.view{_, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.view{_, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.two{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.two{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.two{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.two{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.part{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.part{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.part{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.part{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.rest{_, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.rest{_, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.rest{_, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.rest{_, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.tail{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.tail{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.tail{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.tail{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.open{_} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.open{_} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.open{_} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.open{_} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.prim{_, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.prim{_, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.prim{_, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.prim{_, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.any{}:
-      Unit{}
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.free{}:
-      Unit{}
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.data{}:
-      K.ff(Sorts(Dr.Sort.data{}, x, D.Rho.length(r), env, v), e)
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.num{t}:
-      K.ff(Sorts(Dr.Sort.num{t}, x, D.Rho.length(r), env, v), e)
+  kind.of.go(so, nd, es, m, n, n2, x, env, r, h, v, e, d)
 
 # Entries
 # -------
 
 def none.ent(nd: Dr.Node, +so: Dr.Sort, +x: R.Cx, -i: Nat, -env: Fl.Val, +r: D.Rho(), +r2: D.Rho(), +l: L.Less(r, r2), +v: Cd.Val, h: R.Is(D.Node.den(R.Cx.defs(x), r, nd), v), c: Clean(v), k: Sorts(so, x, i, env, v)) -> R.EntOk(Dr.Ent{None{}, nd, so, None{}}, x, i, env, r2, v):
   match nd:
-    case Dr.Node.tup{+q, +a, +b}:
-      (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.tup{q, a, b}, v, h), (k, (Unit{}, Unit{})))))
-    case Dr.Node.row{Con{+a, +as}}:
-      (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.row{Con{a, as}}, v, h), (k, (Unit{}, Unit{})))))
-    case Dr.Node.ctor{+k0, +as}:
-      (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.ctor{k0, as}, v, h), (k, (Unit{}, Unit{})))))
-    case Dr.Node.fun{+q, +f, +vs}:
-      (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.fun{q, f, vs}, v, h), (k, (Unit{}, Unit{})))))
-    case Dr.Node.pap{+k0, +q, +a}:
-      (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.pap{k0, q, a}, v, h), (k, (Unit{}, Unit{})))))
-    case Dr.Node.exp{+f, +vs}:
-      (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.exp{f, vs}, v, h), (k, (Unit{}, Unit{})))))
-    case Dr.Node.any{}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.any{}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.row{Nil{}}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.row{Nil{}}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.norm{a1}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.norm{a1}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.view{a1, a2}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.view{a1, a2}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.two{a1, a2, a3}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.two{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.part{a1, a2, a3}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.part{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.rest{a1, a2}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.rest{a1, a2}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.tail{a1, a2, a3}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.tail{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.open{a1}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.open{a1}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.prim{a1, a2, a3}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.prim{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
-    case Dr.Node.pick{a1, a2, a3, a4, a5}:
-      K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.pick{a1, a2, a3, a4, a5}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.tup{+q, +a, +b}: (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.tup{q, a, b}, v, h), (k, (Unit{}, Unit{})))))
+    case Dr.Node.row{Con{+a, +as}}: (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.row{Con{a, as}}, v, h), (k, (Unit{}, Unit{})))))
+    case Dr.Node.ctor{+k0, +as}: (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.ctor{k0, as}, v, h), (k, (Unit{}, Unit{})))))
+    case Dr.Node.fun{+q, +f, +vs}: (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.fun{q, f, vs}, v, h), (k, (Unit{}, Unit{})))))
+    case Dr.Node.pap{+k0, +q, +a}: (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.pap{k0, q, a}, v, h), (k, (Unit{}, Unit{})))))
+    case Dr.Node.exp{+f, +vs}: (c, (Unit{}, (L.node(R.Cx.defs(x), r, r2, l, Dr.Node.exp{f, vs}, v, h), (k, (Unit{}, Unit{})))))
+    case Dr.Node.any{}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.any{}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.row{Nil{}}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.row{Nil{}}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.norm{a1}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.norm{a1}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.view{a1, a2}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.view{a1, a2}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.two{a1, a2, a3}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.two{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.part{a1, a2, a3}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.part{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.rest{a1, a2}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.rest{a1, a2}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.tail{a1, a2, a3}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.tail{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.open{a1}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.open{a1}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.prim{a1, a2, a3}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.prim{a1, a2, a3}, so, None{}}, x, i, env, r2, v), v, h)
+    case Dr.Node.pick{a1, a2, a3, a4, a5}: K.no(R.EntOk(Dr.Ent{None{}, Dr.Node.pick{a1, a2, a3, a4, a5}, so, None{}}, x, i, env, r2, v), v, h)
 
 def loc.ent(+j: Nat, +so: Dr.Sort, +x: R.Cx, +i: Nat, +env: Fl.Val, -r: D.Rho(), +v: Cd.Val, +ys: Cd.Val, +w: Nat, m: R.Ever(x, w), l: W.Le(W.cost(ys), w), h: At(R.Cx.env(x), env, j, v, ys), f: R.True(D.Sort.has(so, Fl.Val.at(env, j)))) ->
   R.EntOk(Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}, x, i, env, r, v):

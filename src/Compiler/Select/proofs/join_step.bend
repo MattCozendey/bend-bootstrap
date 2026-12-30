@@ -21,6 +21,7 @@ import ./join_run.bend as Rn
 import ./join_last.bend as La
 
 import ./join_base.bend as Ba
+import ../../Flow/proofs/view.bend as Fv
 
 def pick(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, +kc: La.Ks(), hc: @t: E.T(b) -> Y.Knowns(kc, g), ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.pick(b, c, d, e, F), Fl.Step.pick(b, Sl.Code.join(z, c, n, env, kc, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match b:
@@ -30,33 +31,9 @@ def pick(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(),
       ihd(n, env, ks, ws, e, g, F, i)
 
 def open(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.open(v, c, e, F), Fl.Step.open(v, Sl.Code.join(z, c, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), g, G)):
-  match v:
-    case Fl.Val.con{+x, +y}:
-      ihc(2n+n, Sl.Syms.more(env, 2n, n), ks, ws, Ba.Snoc2(e, x, y), Ba.Snoc2(g, x, y), F, Ba.inv.two(p, G, x, y, n, env, ks, ws, e, g, F, i))
-    case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.nil{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+  Fv.val.at.f(12n, Data, v, u => Rn.Seg(p, Fl.Step.open(u, c, e, F), Fl.Step.open(u, Sl.Code.join(z, c, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), g, G)),
+    _ => Rn.Seg(p, Fl.Step.wrong{}, Fl.Step.wrong{}), _ => r => r, _ => Rn.seg.wrong(p, Fl.Step.wrong{}), {==},
+    x => y => ihc(2n+n, Sl.Syms.more(env, 2n, n), ks, ws, Ba.Snoc2(e, x, y), Ba.Snoc2(g, x, y), F, Ba.inv.two(p, G, x, y, n, env, ks, ws, e, g, F, i)))
 
 def if(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.if(b, Fl.State{c, e, F}), Fl.Step.if(b, Fl.State{Sl.Code.join(z, c, n, env, ks, ws, h, all), g, G})):
   match b:
@@ -87,62 +64,13 @@ def unpair(t: Maybe<&2, Fl.Two>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(
       Rn.seg.stuck(p)
 
 def rfl(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.rfl(v, Fl.State{c, e, F}), Fl.Step.rfl(v, Fl.State{Sl.Code.join(z, c, n, env, ks, ws, h, all), g, G})):
-  match v:
-    case Fl.Val.rfl{}:
-      ihc(n, env, ks, ws, e, g, F, i)
-    case Fl.Val.lab{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.opq{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nat{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.u32{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.word{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.odd{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.fun{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.exp{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nil{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.con{_, _}:
-      Rn.seg.stuck(p)
+  Fv.val.at.f(1n, Data, v, u => Rn.Seg(p, Fl.Step.rfl(u, Fl.State{c, e, F}), Fl.Step.rfl(u, Fl.State{Sl.Code.join(z, c, n, env, ks, ws, h, all), g, G})),
+    _ => Rn.Seg(p, Fl.Step.stuck{}, Fl.Step.stuck{}), _ => r => r, _ => Rn.seg.stuck(p), {==}, ihc(n, env, ks, ws, e, g, F, i))
 
 def mat(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +k: List<&2, Word(8n)>, +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.mat(v, k, c, d, e, F), Fl.Step.mat(v, k, Sl.Code.join(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
-  match v:
-    case Fl.Val.lab{+j}:
-      pick(Sd.Name.is_eq(j, k), p, z, h, all, G, n, env, ks, ws, e, g, F, i, c, d, ks, t => La.inv.ks(n, env, ks, ws, e, g, F, G, i), ihc, ihd)
-    case Fl.Val.rfl{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.opq{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nat{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.u32{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.word{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.odd{_}:
-      Rn.seg.stuck(p)
-    case Fl.Val.fun{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.exp{_, _}:
-      Rn.seg.stuck(p)
-    case Fl.Val.nil{}:
-      Rn.seg.stuck(p)
-    case Fl.Val.con{_, _}:
-      Rn.seg.stuck(p)
+  Fv.val.at.f(0n, Data, v, u => Rn.Seg(p, Fl.Step.mat(u, k, c, d, e, F), Fl.Step.mat(u, k, Sl.Code.join(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)),
+    _ => Rn.Seg(p, Fl.Step.stuck{}, Fl.Step.stuck{}), _ => r => r, _ => Rn.seg.stuck(p), {==},
+    j => pick(Sd.Name.is_eq(j, k), p, z, h, all, G, n, env, ks, ws, e, g, F, i, c, d, ks, t => La.inv.ks(n, env, ks, ws, e, g, F, G, i), ihc, ihd))
 
 def bind(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.bind(v, c, e, F), Fl.Step.bind(v, Sl.Code.join(z, c, 1n+n, Sl.Syms.more(env, 1n, n), ks, ws, h, all), g, G)):
   match v:
@@ -152,33 +80,9 @@ def bind(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(),
       Rn.seg.stuck(p)
 
 def more(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.more(v, c, d, e, F), Fl.Step.more(v, Sl.Code.join(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
-  match v:
-    case Fl.Val.con{_, _}:
-      ihc(n, env, ks, ws, e, g, F, i)
-    case Fl.Val.nil{}:
-      ihd(n, env, ks, ws, e, g, F, i)
-    case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
-    case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+  Fv.val.at.f2(11n, 12n, Data, v, u => Rn.Seg(p, Fl.Step.more(u, c, d, e, F), Fl.Step.more(u, Sl.Code.join(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)),
+    _ => Rn.Seg(p, Fl.Step.wrong{}, Fl.Step.wrong{}), _ => r => r, _ => Rn.seg.wrong(p, Fl.Step.wrong{}), {==},
+    ihd(n, env, ks, ws, e, g, F, i), _ => _ => ihc(n, env, ks, ws, e, g, F, i))
 
 def found(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.found(v, c, d, e, F), Fl.Step.found(v, Sl.Code.join(z, c, 1n+n, Sl.Syms.more(env, 1n, n), ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match v:
@@ -223,31 +127,9 @@ def arm.of(v: Maybe<&2, Fl.View>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs
       Rn.seg.wrong(p, Fl.Step.wrong{})
 
 def arm(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), iho: Ba.Ih(p, z, o, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.arm(v, k, r, c, o, d, e, F), Fl.Step.arm(v, k, r, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
-  match v:
-    case Fl.Val.odd{+j}:
-      pick(Sd.Name.is_eq(j, k), p, z, h, all, G, n, env, ks, ws, e, g, F, i, o, d, ks, t => La.inv.ks(n, env, ks, ws, e, g, F, G, i), iho, ihd)
-    case Fl.Val.lab{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.lab{a1}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.rfl{}:
-      arm.of(Fl.Val.view(Fl.Val.rfl{}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.opq{}:
-      arm.of(Fl.Val.view(Fl.Val.opq{}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      arm.of(Fl.Val.view(Fl.Val.tup{a1, a2, a3}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.ctor{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.ctor{a1, a2}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.nat{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.nat{a1}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.u32{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.u32{a1}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.word{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.word{a1, a2}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.fun{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.fun{a1, a2}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.exp{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.exp{a1, a2}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.nil{}:
-      arm.of(Fl.Val.view(Fl.Val.nil{}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
-    case Fl.Val.con{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.con{a1, a2}), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ihc, iho, ihd)
+  Fv.val.at.f(8n, Data, v, u => Rn.Seg(p, Fl.Step.arm(u, k, r, c, o, d, e, F), Fl.Step.arm(u, k, r, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)),
+    u => Rn.Seg(p, Fl.Step.arm.of(Fl.Val.view(u), k, r, c, o, d, e, F), Fl.Step.arm.of(Fl.Val.view(u), k, r, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)),
+    _ => s => Ba.Ih(p, z, c, h, all, G) -> Ba.Ih(p, z, o, h, all, G) -> Ba.Ih(p, z, d, h, all, G) -> s,
+    u => ic => io => id => arm.of(Fl.Val.view(u), p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, r, c, o, d, ic, io, id), {==},
+    j => _ => io => id => pick(Sd.Name.is_eq(j, k), p, z, h, all, G, n, env, ks, ws, e, g, F, i, o, d, ks, t => La.inv.ks(n, env, ks, ws, e, g, F, G, i), io, id))(ihc, iho, ihd)
 

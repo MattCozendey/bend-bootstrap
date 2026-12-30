@@ -35,6 +35,7 @@ import ./done_spec.bend as Ds
 import ./done_read.bend as Dr
 import ./strict_fields.bend as Sf
 import ./strict.bend as St
+import ../../Flow/proofs/view.bend as Fv
 
 # What Rt.strict makes
 # --------------------
@@ -82,63 +83,29 @@ def few.view(c: Maybe<&2, Fl.View>, +n: Nat, g: Ss.T(Sg.Fields.good(c))) -> Few(
     case None{}:
       Unit{}
 
+def few.tup(q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +p: Nat, +good: Ss.T(Re.Val.is_good(Fl.Val.tup{q, a, b}, Re.Place.value{})),
+  rec: @+gb: Ss.T(Re.Val.is_good(b, Re.Place.value{})) -> Few(Ds.Strict.fields(p, b), p)) -> Few(Ds.Strict.fields(1n+p, Fl.Val.tup{q, a, b}), 1n+p):
+  match q:
+    case Bk.Quan.Q1{}:
+      few.con(Ds.Strict.fields(p, b), a, p, Rf.tup.a(a, b, good), Rf.tup.ga(a, b, good), rec(Rf.tup.gb(a, b, good)))
+    case Bk.Quan.Q0{}: Unit{}
+    case Bk.Quan.Q2{}: Unit{}
+
 # the fields that the pairs of a good value hold
 def few.fields(n: Nat, v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Few(Ds.Strict.fields(n, v), n):
-  match n v:
-    case +n0 Fl.Val.lab{+k}:
-      few.end(Sd.Name.is_eq(k, Rf.Unit.name()), n0)
-    case 1n+(+p) Fl.Val.tup{Bk.Quan.Q1{}, +a, +b}:
-      few.con(Ds.Strict.fields(p, b), a, p, Rf.tup.a(a, b, good), Rf.tup.ga(a, b, good), few.fields(p, b, Rf.tup.gb(a, b, good)))
-    case 1n+(+p) Fl.Val.tup{Bk.Quan.Q0{}, +a, +b}:
-      Unit{}
-    case 1n+(+p) Fl.Val.tup{Bk.Quan.Q2{}, +a, +b}:
-      Unit{}
-    case 0n Fl.Val.tup{+q, +a, +b}:
-      Unit{}
-    case 0n Fl.Val.rfl{}:
-      few.view(Fl.Val.view(Fl.Val.rfl{}), 0n, Sg.view.good(Fl.Val.rfl{}, good))
-    case 1n+(+p) Fl.Val.rfl{}:
-      few.view(Fl.Val.view(Fl.Val.rfl{}), 1n+p, Sg.view.good(Fl.Val.rfl{}, good))
-    case 0n Fl.Val.opq{}:
-      few.view(Fl.Val.view(Fl.Val.opq{}), 0n, Sg.view.good(Fl.Val.opq{}, good))
-    case 1n+(+p) Fl.Val.opq{}:
-      few.view(Fl.Val.view(Fl.Val.opq{}), 1n+p, Sg.view.good(Fl.Val.opq{}, good))
-    case 0n Fl.Val.ctor{+k0, +vs0}:
-      few.view(Fl.Val.view(Fl.Val.ctor{k0, vs0}), 0n, Sg.view.good(Fl.Val.ctor{k0, vs0}, good))
-    case 1n+(+p) Fl.Val.ctor{+k0, +vs0}:
-      few.view(Fl.Val.view(Fl.Val.ctor{k0, vs0}), 1n+p, Sg.view.good(Fl.Val.ctor{k0, vs0}, good))
-    case 0n Fl.Val.nat{+n0}:
-      few.view(Fl.Val.view(Fl.Val.nat{n0}), 0n, Sg.view.good(Fl.Val.nat{n0}, good))
-    case 1n+(+p) Fl.Val.nat{+n0}:
-      few.view(Fl.Val.view(Fl.Val.nat{n0}), 1n+p, Sg.view.good(Fl.Val.nat{n0}, good))
-    case 0n Fl.Val.u32{+u0}:
-      few.view(Fl.Val.view(Fl.Val.u32{u0}), 0n, Sg.view.good(Fl.Val.u32{u0}, good))
-    case 1n+(+p) Fl.Val.u32{+u0}:
-      few.view(Fl.Val.view(Fl.Val.u32{u0}), 1n+p, Sg.view.good(Fl.Val.u32{u0}, good))
-    case 0n Fl.Val.word{+n0, +w0}:
-      few.view(Fl.Val.view(Fl.Val.word{n0, w0}), 0n, Sg.view.good(Fl.Val.word{n0, w0}, good))
-    case 1n+(+p) Fl.Val.word{+n0, +w0}:
-      few.view(Fl.Val.view(Fl.Val.word{n0, w0}), 1n+p, Sg.view.good(Fl.Val.word{n0, w0}, good))
-    case 0n Fl.Val.odd{+k0}:
-      few.view(Fl.Val.view(Fl.Val.odd{k0}), 0n, Sg.view.good(Fl.Val.odd{k0}, good))
-    case 1n+(+p) Fl.Val.odd{+k0}:
-      few.view(Fl.Val.view(Fl.Val.odd{k0}), 1n+p, Sg.view.good(Fl.Val.odd{k0}, good))
-    case 0n Fl.Val.fun{+f0, +vs0}:
-      few.view(Fl.Val.view(Fl.Val.fun{f0, vs0}), 0n, Sg.view.good(Fl.Val.fun{f0, vs0}, good))
-    case 1n+(+p) Fl.Val.fun{+f0, +vs0}:
-      few.view(Fl.Val.view(Fl.Val.fun{f0, vs0}), 1n+p, Sg.view.good(Fl.Val.fun{f0, vs0}, good))
-    case 0n Fl.Val.exp{+f0, +vs0}:
-      few.view(Fl.Val.view(Fl.Val.exp{f0, vs0}), 0n, Sg.view.good(Fl.Val.exp{f0, vs0}, good))
-    case 1n+(+p) Fl.Val.exp{+f0, +vs0}:
-      few.view(Fl.Val.view(Fl.Val.exp{f0, vs0}), 1n+p, Sg.view.good(Fl.Val.exp{f0, vs0}, good))
-    case 0n Fl.Val.nil{}:
-      few.view(Fl.Val.view(Fl.Val.nil{}), 0n, Sg.view.good(Fl.Val.nil{}, good))
-    case 1n+(+p) Fl.Val.nil{}:
-      few.view(Fl.Val.view(Fl.Val.nil{}), 1n+p, Sg.view.good(Fl.Val.nil{}, good))
-    case 0n Fl.Val.con{+a0, +b0}:
-      few.view(Fl.Val.view(Fl.Val.con{a0, b0}), 0n, Sg.view.good(Fl.Val.con{a0, b0}, good))
-    case 1n+(+p) Fl.Val.con{+a0, +b0}:
-      few.view(Fl.Val.view(Fl.Val.con{a0, b0}), 1n+p, Sg.view.good(Fl.Val.con{a0, b0}, good))
+  match n:
+    case 0n:
+      Fv.val.at.f2(0n, 3n, Maybe<&2, Fl.Val>, v, u => Ds.Strict.fields(0n, u), u => Ds.Fields.open(Fl.Val.view(u), 0n),
+        u => r => @+g0: Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> Few(r, 0n),
+        u => g0 => few.view(Fl.Val.view(u), 0n, Sg.view.good(u, g0)), {==},
+        k => _ => few.end(Sd.Name.is_eq(k, Rf.Unit.name()), 0n),
+        _ => _ => _ => _ => Unit{})(good)
+    case 1n+(+p):
+      Fv.val.at.f2(0n, 3n, Maybe<&2, Fl.Val>, v, u => Ds.Strict.fields(1n+p, u), u => Ds.Fields.open(Fl.Val.view(u), 1n+p),
+        u => r => @+g0: Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> Few(r, 1n+p),
+        u => g0 => few.view(Fl.Val.view(u), 1n+p, Sg.view.good(u, g0)), {==},
+        k => _ => few.end(Sd.Name.is_eq(k, Rf.Unit.name()), 1n+p),
+        q => a => b => g0 => few.tup(q, a, b, p, g0, gb => few.fields(p, b, gb)))(good)
 
 # a constructor with at most 15 good fields, or none
 def Shape(u: Fl.Val) -> Data:
@@ -158,66 +125,18 @@ def shape.of(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, h: Few(m, 15n)) -> Sh
       Unit{}
 
 def shape.tup(a: Fl.Val, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> Shape(Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a, b})):
-  match a:
-    case Fl.Val.lab{+k}:
-      shape.of(Ds.Strict.fields(15n, b), k, few.fields(15n, b, good))
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
+  Fv.val.at.f(0n, Data, a, u => Shape(Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, u, b})), _ => Unit, _ => r => r, _ => Unit{}, {==},
+    k => shape.of(Ds.Strict.fields(15n, b), k, few.fields(15n, b, good)))
+
+def strict.shape.tup(q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(Fl.Val.tup{q, a, b}, Re.Place.value{}))) -> Shape(Ds.Val.strict(Fl.Val.tup{q, a, b})):
+  match q:
+    case Bk.Quan.Q1{}: shape.tup(a, b, Rf.tup.gb(a, b, good))
+    case Bk.Quan.Q0{}: Unit{}
+    case Bk.Quan.Q2{}: Unit{}
 
 def strict.shape(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Shape(Ds.Val.strict(v)):
-  match v:
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a, +b}:
-      shape.tup(a, b, Rf.tup.gb(a, b, good))
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      Unit{}
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
+  Fv.val.at.f(3n, Data, v, u => Shape(Ds.Val.strict(u)), _ => Unit, u => r => @+g0: Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> r, _ => _ => Unit{}, {==},
+    q => a => b => g0 => strict.shape.tup(q, a, b, g0))(good)
 
 # The word of the constructor
 # ---------------------------
@@ -268,33 +187,11 @@ def Is.exact(+c: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>, +n: Nat) -> Bool:
   Bool.and(Nt.Label.is(Sv.View.label(c), k), Nat.is_eq(n, Sv.View.count(c)))
 
 def made.exact(u: Fl.Val, +c: Ss.Here, +j: Nat, +k: List<&2, Word(8n)>, +n: Nat, m: Made(u, c, j)) -> {Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(u, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(u), k, n)} : Maybe<&2, Bool>}:
-  match u:
-    case Fl.Val.ctor{+k0, +vs0}:
-      Sv.test.exact(Fl.Val.ctor{k0, vs0}, k, n, j, False{}, {==})
-    case Fl.Val.odd{+k0}:
-      {==}
-    case Fl.Val.lab{+k0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.lab{k0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.lab{k0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.rfl{}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.rfl{}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.rfl{}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.opq{}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.opq{}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.opq{}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.tup{q0, a0, b0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.tup{q0, a0, b0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.nat{+n0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.nat{n0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.nat{n0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.u32{+u0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.u32{u0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.u32{u0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.word{+n0, +w0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.word{n0, w0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.word{n0, w0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.fun{+f0, +vs0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.fun{f0, vs0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.fun{f0, vs0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.exp{+f0, +vs0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.exp{f0, vs0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.exp{f0, vs0}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.nil{}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.nil{}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.nil{}), k, n)} : Maybe<&2, Bool>}, m)
-    case Fl.Val.con{+a0, +b0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(Fl.Val.con{a0, b0}, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(Fl.Val.con{a0, b0}), k, n)} : Maybe<&2, Bool>}, m)
+  Fv.val.at.f2(4n, 8n, Data, u, z => Made(z, c, j), _ => Empty,
+    z => m0 => m0 -> {Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(z, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(z), k, n)} : Maybe<&2, Bool>},
+    z => no => Empty.absurd({Nt.Test.run(Nt.Test.exact{k, n}, Sv.Val.cell(z, j, False{}), Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(z), k, n)} : Maybe<&2, Bool>}, no), {==},
+    k0 => vs0 => _ => Sv.test.exact(Fl.Val.ctor{k0, vs0}, k, n, j, False{}, {==}),
+    _ => _ => {==})(m)
 
 # LEMMA: the test of its name and of the number of its fields
 def open.exact(+u: Fl.Val, +c: Ss.Here, +w: Nt.Wd, +k: List<&2, Word(8n)>, +n: Nat, +nn: {Sl.Tree.named(k) == Sl.Tree.none{} : Sl.Tree}, o: Opened(c, u, w)) -> {Nt.Test.run(Nt.Test.exact{k, n}, w, Nt.Wd.none{}) == Some{Is.exact(Fl.Val.view(u), k, n)} : Maybe<&2, Bool>}:
@@ -334,33 +231,11 @@ def made.same(c: Ss.Here, -k: List<&2, Word(8n)>, -k2: List<&2, Word(8n)>, +vs: 
 
 def made.field(u: Fl.Val, +c: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +k: List<&2, Word(8n)>, +i: Nat, +f: Fl.Val, +j: Nat, +g: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{Sv.Val.cell(u, j, False{})} : Maybe<&2, Nt.Wd>}, +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(u)), k)), +at: {Fl.Val.at(Sm.Val.fields(u), i) == Some{f} : Maybe<&2, Fl.Val>},
   m: Made(u, c, j)) -> Sm.Field(c, ls, e, k, i, f):
-  match u:
-    case Fl.Val.ctor{+k0, +vs0}:
-      ctor.field(Fl.Val.length(vs0), c, ls, e, k0, k, i, vs0, f, j, Fl.Val.is_data(Fl.Val.ctor{k0, vs0}), {==}, g, label, at, made.same(c, k0, Rf.Unit.name(), vs0, j, m))
-    case Fl.Val.odd{+k0}:
-      K.ff(Sm.Field(c, ls, e, k, i, f), label)
-    case Fl.Val.lab{+k0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.rfl{}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.opq{}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.nat{+n0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.u32{+u0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.word{+n0, +w0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.fun{+f0, +vs0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.exp{+f0, +vs0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.nil{}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
-    case Fl.Val.con{+a0, +b0}:
-      Empty.absurd(Sm.Field(c, ls, e, k, i, f), m)
+  Fv.val.at.f2(4n, 8n, Data, u, z => Made(z, c, j), _ => Empty,
+    z => m0 => @+g0: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{Sv.Val.cell(z, j, False{})} : Maybe<&2, Nt.Wd>} -> @+l0: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(z)), k)) -> @+a0: {Fl.Val.at(Sm.Val.fields(z), i) == Some{f} : Maybe<&2, Fl.Val>} -> m0 -> Sm.Field(c, ls, e, k, i, f),
+    _ => _ => _ => _ => no => Empty.absurd(Sm.Field(c, ls, e, k, i, f), no), {==},
+    k0 => vs0 => g0 => l0 => a0 => m0 => ctor.field(Fl.Val.length(vs0), c, ls, e, k0, k, i, vs0, f, j, Fl.Val.is_data(Fl.Val.ctor{k0, vs0}), {==}, g0, l0, a0, made.same(c, k0, Rf.Unit.name(), vs0, j, m0)),
+    _ => _ => l0 => _ => _ => K.ff(Sm.Field(c, ls, e, k, i, f), l0))(g, label, at, m)
 
 # LEMMA: its field i, by an instruction that asks for a constructor of the name k
 def open.field(+u: Fl.Val, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.Here, +live: Ss.Here.live(x, c), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +k: List<&2, Word(8n)>, +f: Fl.Val, +w: Nt.Wd, +g: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +label: Ss.T(Nt.Label.is(Sv.View.label(Fl.Val.view(u)), k)),
@@ -382,35 +257,18 @@ def end.low(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h
       %Gr.live.pages(y, q, max, r, g, new, old, lv) : Gc.Le(24n, _)
       Sf.end.low(y, layout, q, max, r, g, new, old, lv, spare)
 
-def made.of(u: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(24n, Rf.End(h)), shape: Shape(u), fields: Ds.Here.fields(h, u, m, Rt.Strict.fields())) -> Made(u, Ds.Here.with(h, m), Rt.Strict.fields()):
-  match u h shape:
-    case Fl.Val.ctor{_, +vs} Ss.Here{+m0, +r, +g, +new, +old} Tuple{+good, few}:
+def made.of.ctor(+k0: List<&2, Word(8n)>, +vs: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(24n, Rf.End(h)), shape: Shape(Fl.Val.ctor{k0, vs}), fields: Ds.Here.fields(h, Fl.Val.ctor{k0, vs}, m, Rt.Strict.fields())) -> Made(Fl.Val.ctor{k0, vs}, Ds.Here.with(h, m), Rt.Strict.fields()):
+  match h shape:
+    case Ss.Here{+m0, +r, +g, +new, +old} Tuple{+good, few}:
       +end = Nat.mul(Hp.Eng.pages(g), Nt.Page.words())
       (good, (fields, L.lin([Fl.Val.length(vs), end], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], (few, (low, Unit{})), {==})))
-    case Fl.Val.odd{_} Ss.Here{_, _, _, _, _} _:
-      Unit{}
-    case Fl.Val.lab{+k0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.lab{k0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.rfl{} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.rfl{}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.opq{} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.opq{}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.tup{+q0, +a0, +b0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.tup{q0, a0, b0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.nat{+n0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.nat{n0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.u32{+u0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.u32{u0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.word{+n0, +w0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.word{n0, w0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.fun{+f0, +vs0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.fun{f0, vs0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.exp{+f0, +vs0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.exp{f0, vs0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.nil{} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.nil{}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
-    case Fl.Val.con{+a0, +b0} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Made(Fl.Val.con{a0, b0}, Ds.Here.with(h, m), Rt.Strict.fields()), no)
+
+def made.of(u: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(24n, Rf.End(h)), shape: Shape(u), fields: Ds.Here.fields(h, u, m, Rt.Strict.fields())) -> Made(u, Ds.Here.with(h, m), Rt.Strict.fields()):
+  Fv.val.at.f2(4n, 8n, Data, u, z => Shape(z), _ => Empty,
+    z => sh => sh -> Ds.Here.fields(h, z, m, Rt.Strict.fields()) -> Made(z, Ds.Here.with(h, m), Rt.Strict.fields()),
+    z => no => _ => Empty.absurd(Made(z, Ds.Here.with(h, m), Rt.Strict.fields()), no), {==},
+    k0 => vs => sh => fl => made.of.ctor(k0, vs, h, m, low, sh, fl),
+    _ => _ => _ => Unit{})(shape, fields)
 
 def ctor.some.at(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +j: Nat) -> {Nt.Test.run(Nt.Test.none{}, Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), j, False{}), Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), j, False{})) == Some{False{}} : Maybe<&2, Bool>}:
   match n:
@@ -421,33 +279,11 @@ def ctor.some.at(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +j: Nat
 
 # the word of what Rt.strict makes is not none
 def made.some(u: Fl.Val, +j: Nat, shape: Shape(u)) -> {Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(u, j, False{}), Sv.Val.cell(u, j, False{})) == Some{False{}} : Maybe<&2, Bool>}:
-  match u:
-    case Fl.Val.ctor{+k0, +vs0}:
-      ctor.some.at(Fl.Val.length(vs0), k0, Fl.Val.is_data(Fl.Val.ctor{k0, vs0}), Re.Val.tree(vs0, True{}), j)
-    case Fl.Val.odd{+k0}:
-      {==}
-    case Fl.Val.lab{+k0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.lab{k0}, j, False{}), Sv.Val.cell(Fl.Val.lab{k0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.rfl{}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.rfl{}, j, False{}), Sv.Val.cell(Fl.Val.rfl{}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.opq{}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.opq{}, j, False{}), Sv.Val.cell(Fl.Val.opq{}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.tup{q0, a0, b0}, j, False{}), Sv.Val.cell(Fl.Val.tup{q0, a0, b0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.nat{+n0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.nat{n0}, j, False{}), Sv.Val.cell(Fl.Val.nat{n0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.u32{+u0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.u32{u0}, j, False{}), Sv.Val.cell(Fl.Val.u32{u0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.word{+n0, +w0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.word{n0, w0}, j, False{}), Sv.Val.cell(Fl.Val.word{n0, w0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.fun{+f0, +vs0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.fun{f0, vs0}, j, False{}), Sv.Val.cell(Fl.Val.fun{f0, vs0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.exp{+f0, +vs0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.exp{f0, vs0}, j, False{}), Sv.Val.cell(Fl.Val.exp{f0, vs0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.nil{}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.nil{}, j, False{}), Sv.Val.cell(Fl.Val.nil{}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
-    case Fl.Val.con{+a0, +b0}:
-      Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(Fl.Val.con{a0, b0}, j, False{}), Sv.Val.cell(Fl.Val.con{a0, b0}, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, shape)
+  Fv.val.at.f2(4n, 8n, Data, u, z => Shape(z), _ => Empty,
+    z => sh => sh -> {Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(z, j, False{}), Sv.Val.cell(z, j, False{})) == Some{False{}} : Maybe<&2, Bool>},
+    z => no => Empty.absurd({Nt.Test.run(Nt.Test.none{}, Sv.Val.cell(z, j, False{}), Sv.Val.cell(z, j, False{})) == Some{False{}} : Maybe<&2, Bool>}, no), {==},
+    k0 => vs0 => _ => ctor.some.at(Fl.Val.length(vs0), k0, Fl.Val.is_data(Fl.Val.ctor{k0, vs0}), Re.Val.tree(vs0, True{}), j),
+    _ => _ => {==})(shape)
 
 def with.self(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h), +a: Nat, +k: Nat) -> Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ds.Here.with(h, m) == h : Ss.Here}, Ds.Here.keeps(h, m, a, k))):
   match h:

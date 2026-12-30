@@ -20,6 +20,8 @@ import ./join_sym.bend as Y
 import ./join_got.bend as G
 import ./join_run.bend as Rn
 import ../../Native/proofs/same.bend as Sam
+import ../../Flow/proofs/view.bend as Fv
+import ../../../Book/proofs/view_term.bend as Tv
 
 def Mb() -> Data:
   Maybe<&2, Fl.Block>
@@ -151,64 +153,18 @@ def two(t: Maybe<&2, Fl.Two>, +p: Fs.Prog, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) 
       Inl{{==}}
 
 def eval.if(z: Bool, v: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval.if(z, Js.Raw(p), v, F), Fl.Step.eval.if(z, Js.Mid(p), v, F)):
-  match z v:
-    case True{} +v0:
-      ret(F, p, ok, v0)
-    case False{} Fl.Val.exp{+f, +vs}:
-      enter(p, ok, f, Fl.Way.exp{}, vs, F)
-    case False{} Fl.Val.lab{+a1}:
-      two(Fl.Val.two(Fl.Val.lab{a1}), p, ok, Fl.Val.lab{a1}, F)
-    case False{} Fl.Val.rfl{}:
-      two(Fl.Val.two(Fl.Val.rfl{}), p, ok, Fl.Val.rfl{}, F)
-    case False{} Fl.Val.opq{}:
-      two(Fl.Val.two(Fl.Val.opq{}), p, ok, Fl.Val.opq{}, F)
-    case False{} Fl.Val.tup{+a1, +a2, +a3}:
-      two(Fl.Val.two(Fl.Val.tup{a1, a2, a3}), p, ok, Fl.Val.tup{a1, a2, a3}, F)
-    case False{} Fl.Val.ctor{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.ctor{a1, a2}), p, ok, Fl.Val.ctor{a1, a2}, F)
-    case False{} Fl.Val.nat{+a1}:
-      two(Fl.Val.two(Fl.Val.nat{a1}), p, ok, Fl.Val.nat{a1}, F)
-    case False{} Fl.Val.u32{+a1}:
-      two(Fl.Val.two(Fl.Val.u32{a1}), p, ok, Fl.Val.u32{a1}, F)
-    case False{} Fl.Val.word{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.word{a1, a2}), p, ok, Fl.Val.word{a1, a2}, F)
-    case False{} Fl.Val.odd{+a1}:
-      two(Fl.Val.two(Fl.Val.odd{a1}), p, ok, Fl.Val.odd{a1}, F)
-    case False{} Fl.Val.fun{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.fun{a1, a2}), p, ok, Fl.Val.fun{a1, a2}, F)
-    case False{} Fl.Val.nil{}:
-      two(Fl.Val.two(Fl.Val.nil{}), p, ok, Fl.Val.nil{}, F)
-    case False{} Fl.Val.con{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.con{a1, a2}), p, ok, Fl.Val.con{a1, a2}, F)
+  match z:
+    case True{}:
+      ret(F, p, ok, v)
+    case False{}:
+      Fv.val.at.f(10n, Data, v, u => Rn.R(p, Fl.Step.eval.if(False{}, Js.Raw(p), u, F), Fl.Step.eval.if(False{}, Js.Mid(p), u, F)),
+        u => Rn.R(p, Fl.Step.eval.two(Js.Raw(p), Fl.Val.two(u), u, F), Fl.Step.eval.two(Js.Mid(p), Fl.Val.two(u), u, F)),
+        _ => r => r, u => two(Fl.Val.two(u), p, ok, u, F), {==}, f => vs => enter(p, ok, f, Fl.Way.exp{}, vs, F))
 
 def app(f: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.app(Js.Raw(p), d, f, x, F), Fl.Step.app(Js.Mid(p), d, f, x, F)):
-  match f:
-    case Fl.Val.fun{+g, +vs}:
-      app.of(Fl.Block.find(Js.Raw(p), g), Fl.Block.find(Js.Mid(p), g), p, g, d, Fl.Val.con{x, vs}, F, {==}, Js.a_joined_block_is_the_block(p, ok, g))
-    case Fl.Val.lab{_}:
-      Inl{{==}}
-    case Fl.Val.rfl{}:
-      Inl{{==}}
-    case Fl.Val.opq{}:
-      Inl{{==}}
-    case Fl.Val.tup{_, _, _}:
-      Inl{{==}}
-    case Fl.Val.ctor{_, _}:
-      Inl{{==}}
-    case Fl.Val.nat{_}:
-      Inl{{==}}
-    case Fl.Val.u32{_}:
-      Inl{{==}}
-    case Fl.Val.word{_, _}:
-      Inl{{==}}
-    case Fl.Val.odd{_}:
-      Inl{{==}}
-    case Fl.Val.exp{_, _}:
-      Inl{{==}}
-    case Fl.Val.nil{}:
-      Inl{{==}}
-    case Fl.Val.con{_, _}:
-      Inl{{==}}
+  Fv.val.at.f(9n, Data, f, u => Rn.R(p, Fl.Step.app(Js.Raw(p), d, u, x, F), Fl.Step.app(Js.Mid(p), d, u, x, F)),
+    _ => Rn.R(p, Fl.Step.stuck{}, Fl.Step.stuck{}), _ => r => r, _ => Inl{{==}}, {==},
+    g => vs => app.of(Fl.Block.find(Js.Raw(p), g), Fl.Block.find(Js.Mid(p), g), p, g, d, Fl.Val.con{x, vs}, F, {==}, Js.a_joined_block_is_the_block(p, ok, g)))
 
 def apply.if(z: Bool, t: Bool, +p: Fs.Prog, +ok: Ok(p), +f: Fl.Val, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply.if(z, t, Js.Raw(p), f, x, F), Fl.Step.apply.if(z, t, Js.Mid(p), f, x, F)):
   match z t:
@@ -221,176 +177,28 @@ def apply.if(z: Bool, t: Bool, +p: Fs.Prog, +ok: Ok(p), +f: Fl.Val, +x: Fl.Val, 
 
 def min.of(m: Maybe<Bk.Term>, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min.of(m, Js.Raw(p), F), Fl.Step.min.of(m, Js.Mid(p), F)):
   match m:
-    case Some{Bk.Term.Lab{+k}}:
-      ret(F, p, ok, Fl.Val.lab{k})
     case None{}:
       Inl{{==}}
-    case Some{Bk.Term.Var{_}}:
-      Inl{{==}}
-    case Some{Bk.Term.Ref{_}}:
-      Inl{{==}}
-    case Some{Bk.Term.Ann{_, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Let{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Typ{_}}:
-      Inl{{==}}
-    case Some{Bk.Term.Min{_, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.All{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Lam{_, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.App{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Sig{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Tup{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Prj{_}}:
-      Inl{{==}}
-    case Some{Bk.Term.Enu{_}}:
-      Inl{{==}}
-    case Some{Bk.Term.Mat{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Efq{}}:
-      Inl{{==}}
-    case Some{Bk.Term.Eql{_, _, _}}:
-      Inl{{==}}
-    case Some{Bk.Term.Rfl{}}:
-      Inl{{==}}
-    case Some{Bk.Term.Rwt{_, _, _}}:
-      Inl{{==}}
+    case Some{+t}:
+      Tv.term.at.f(13n, Data, t, u => Rn.R(p, Fl.Step.min.of(Some{u}, Js.Raw(p), F), Fl.Step.min.of(Some{u}, Js.Mid(p), F)),
+        _ => Rn.R(p, Fl.Step.stuck{}, Fl.Step.stuck{}), _ => r => r, _ => Inl{{==}}, {==}, k => ret(F, p, ok, Fl.Val.lab{k}))
 
 def eval(+p: Fs.Prog, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval(Js.Raw(p), v, F), Fl.Step.eval(Js.Mid(p), v, F)):
   eval.if(Fl.Val.is_data(v), v, p, ok, F)
 
 def apply(xs: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +t: Bool, +f: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, xs, F), Fl.Step.apply(Js.Mid(p), t, f, xs, F)):
-  match xs:
-    case Fl.Val.nil{}:
-      ret(F, p, ok, f)
-    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.con{+x, +rest}}:
-      apply.if(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, p, ok, f, x, Fl.Step.apply.rest(t, rest, F))
-    case Fl.Val.con{Fl.Val.rfl{}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.opq{}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.tup{_, _, _}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.ctor{_, _}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.nat{_}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.u32{_}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.word{_, _}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.odd{_}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.fun{_, _}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.exp{_, _}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.nil{}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.con{_, _}, _}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.lab{_}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.rfl{}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.opq{}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.tup{_, _, _}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.ctor{_, _}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.nat{_}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.u32{_}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.word{_, _}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.odd{_}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.fun{_, _}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.exp{_, _}}:
-      Inl{{==}}
-    case Fl.Val.con{Fl.Val.lab{_}, Fl.Val.nil{}}:
-      Inl{{==}}
-    case Fl.Val.lab{_}:
-      Inl{{==}}
-    case Fl.Val.rfl{}:
-      Inl{{==}}
-    case Fl.Val.opq{}:
-      Inl{{==}}
-    case Fl.Val.tup{_, _, _}:
-      Inl{{==}}
-    case Fl.Val.ctor{_, _}:
-      Inl{{==}}
-    case Fl.Val.nat{_}:
-      Inl{{==}}
-    case Fl.Val.u32{_}:
-      Inl{{==}}
-    case Fl.Val.word{_, _}:
-      Inl{{==}}
-    case Fl.Val.odd{_}:
-      Inl{{==}}
-    case Fl.Val.fun{_, _}:
-      Inl{{==}}
-    case Fl.Val.exp{_, _}:
-      Inl{{==}}
+  Fv.val.at.f2(11n, 12n, Data, xs, u => Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, u, F), Fl.Step.apply(Js.Mid(p), t, f, u, F)),
+    _ => Rn.R(p, Fl.Step.wrong{}, Fl.Step.wrong{}), _ => r => r, _ => Inl{{==}}, {==},
+    ret(F, p, ok, f),
+    a => b => Fv.val.at.f(0n, Data, a, u => Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, Fl.Val.con{u, b}, F), Fl.Step.apply(Js.Mid(p), t, f, Fl.Val.con{u, b}, F)),
+      _ => Rn.R(p, Fl.Step.wrong{}, Fl.Step.wrong{}), _ => r => r, _ => Inl{{==}}, {==},
+      q => Fv.val.at.f(12n, Data, b, u => Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, Fl.Val.con{Fl.Val.lab{q}, u}, F), Fl.Step.apply(Js.Mid(p), t, f, Fl.Val.con{Fl.Val.lab{q}, u}, F)),
+        _ => Rn.R(p, Fl.Step.wrong{}, Fl.Step.wrong{}), _ => r => r, _ => Inl{{==}}, {==},
+        x => rest => apply.if(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, p, ok, f, x, Fl.Step.apply.rest(t, rest, F)))))
 
 def min(a: Fl.Val, b: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min(a, b, Js.Raw(p), F), Fl.Step.min(a, b, Js.Mid(p), F)):
-  match a b:
-    case Fl.Val.lab{+i} Fl.Val.lab{+j}:
-      min.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), p, ok, F)
-    case Fl.Val.rfl{} _:
-      Inl{{==}}
-    case Fl.Val.opq{} _:
-      Inl{{==}}
-    case Fl.Val.tup{_, _, _} _:
-      Inl{{==}}
-    case Fl.Val.ctor{_, _} _:
-      Inl{{==}}
-    case Fl.Val.nat{_} _:
-      Inl{{==}}
-    case Fl.Val.u32{_} _:
-      Inl{{==}}
-    case Fl.Val.word{_, _} _:
-      Inl{{==}}
-    case Fl.Val.odd{_} _:
-      Inl{{==}}
-    case Fl.Val.fun{_, _} _:
-      Inl{{==}}
-    case Fl.Val.exp{_, _} _:
-      Inl{{==}}
-    case Fl.Val.nil{} _:
-      Inl{{==}}
-    case Fl.Val.con{_, _} _:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.rfl{}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.opq{}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.tup{_, _, _}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.ctor{_, _}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.nat{_}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.u32{_}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.word{_, _}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.odd{_}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.fun{_, _}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.exp{_, _}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.nil{}:
-      Inl{{==}}
-    case Fl.Val.lab{_} Fl.Val.con{_, _}:
-      Inl{{==}}
+  Fv.val.at.f(0n, Data, a, u => Rn.R(p, Fl.Step.min(u, b, Js.Raw(p), F), Fl.Step.min(u, b, Js.Mid(p), F)),
+    _ => Rn.R(p, Fl.Step.stuck{}, Fl.Step.stuck{}), _ => r => r, _ => Inl{{==}}, {==},
+    i => Fv.val.at.f(0n, Data, b, u => Rn.R(p, Fl.Step.min(Fl.Val.lab{i}, u, Js.Raw(p), F), Fl.Step.min(Fl.Val.lab{i}, u, Js.Mid(p), F)),
+      _ => Rn.R(p, Fl.Step.stuck{}, Fl.Step.stuck{}), _ => r => r, _ => Inl{{==}}, {==},
+      j => min.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), p, ok, F)))

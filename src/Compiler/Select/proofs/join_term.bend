@@ -21,6 +21,7 @@ import ./walk_wrong.bend as Wr
 import ./join_env.bend as E
 
 import ./join_walk.bend as Wk
+import ../../Flow/proofs/view.bend as Fv
 
 def pick(c: Bool, +a: E.Mv(), +b: E.Mv(), +x: Fl.Val, q: {Fl.Pick.val(c, a, b) == Some{x} : E.Mv()}, f: {a == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x)), g: {b == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x))) -> E.T(Fl.Val.is_term(x)):
   match c:
@@ -62,108 +63,20 @@ def one(+e: Fl.Val, +x: Fl.Val, d: E.T(Fl.Val.is_data(e)), q: {e == x : Fl.Val})
   %q : E.T(Fl.Val.is_term(_))
   data.term(e, d)
 
+def LookGoal(v: Fl.Val) -> Type:
+  @+n: Nat -> @+i: Nat -> @+x: Fl.Val -> @+q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x))
+
 # LAW: an element is a term
 def look(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
-  match v:
-    case Fl.Val.ctor{+k, Fl.Val.con{+e, Fl.Val.nil{}}}:
-      Wk.three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x : Fl.Val}, E.T(Fl.Val.is_term(x)), Wk.leaf.is(k, e, n, i, x, q), ek => de => ex => one(e, x, de, ex))
-    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
-      pick(Nat.is_lt(i, Nt.Nat.half(n)), Fl.Val.look(a, Nt.Nat.half(n), i), Fl.Val.look(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n))), x, K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Fl.Val.look(a, Nt.Nat.half(n), i), Fl.Val.look(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)))) == Some{x} : E.Mv()}, Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Fl.Val.look(a, Nt.Nat.half(n), i), Fl.Val.look(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)))), n, x, q)),
-        p => look(a, Nt.Nat.half(n), i, x, p), p => look(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), x, p))
-    case Fl.Val.lab{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.rfl{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.opq{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.nat{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.u32{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.word{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.odd{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.fun{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.exp{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.nil{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.con{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+a1, +a2, +a3}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.word{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.lab{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.rfl{}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.opq{}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.tup{+a1, +a2, +a3}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.ctor{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.nat{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.u32{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.word{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.odd{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.fun{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.exp{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.lab{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.rfl{}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.opq{}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.tup{+a1, +a2, +a3}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.ctor{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.nat{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.u32{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.word{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.odd{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.fun{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.exp{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.con{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
+  Fv.val.ind(~LookGoal, ~(u => sub => n0 => i0 => x0 => q0 =>
+    Fv.look.elim(u, n0, i0, z => r => Fv.Sub(~LookGoal, z) -> @+e0: {r == Some{x0} : E.Mv()} -> E.T(Fl.Val.is_term(x0)),
+      k => e => _ => e0 => Wk.three({k == Sl.Name.leaf() : List<&2, Word(8n)>}, W.T(Fl.Val.is_data(e)), {e == x0 : Fl.Val}, E.T(Fl.Val.is_term(x0)), Wk.leaf.is(k, e, n0, i0, x0, e0), ek => de => ex => one(e, x0, de, ex)),
+      k => a => b => s0 => e0 => Fv.sub.node(~LookGoal, k, a, b, E.T(Fl.Val.is_term(x0)), s0, ga => gb =>
+        pick(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0))), x0,
+          K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)))) == Some{x0} : E.Mv()},
+            Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i0, Nt.Nat.half(n0)), Fl.Val.look(a, Nt.Nat.half(n0), i0), Fl.Val.look(b, Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)))), n0, x0, e0)),
+          p => ga(Nt.Nat.half(n0), i0, x0, p), p => gb(Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)), x0, p))),
+      _ => _ => e0 => E.none.at(E.T(Fl.Val.is_term(x0)), x0, e0))(sub, q0)), v)(n, i, x, q)
 
 def left(m: E.Mv(), +b: Fl.Val, +x: Fl.Val, q: {Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), m) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
   match m:
@@ -183,104 +96,11 @@ def right(m: E.Mv(), +a: Fl.Val, +x: Fl.Val, q: {Maybe.map(&2, Fl.Val, Fl.Val, b
 
 # LAW: an array with a new element is a term
 def write(v: Fl.Val, +n: Nat, +i: Nat, +w: Fl.Val, +x: Fl.Val, +q: {Fl.Val.write(v, n, i, w) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
-  match v:
-    case Fl.Val.ctor{+k, Fl.Val.con{+e, Fl.Val.nil{}}}:
-      %Wk.leaf.put(k, e, n, i, w, x, q) : E.T(Fl.Val.is_term(_))
-      {==}
-    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
+  Fv.write.elim(v, n, i, w, _ => r => @+e0: {r == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x)),
+    k => e => e0 => (%Wk.leaf.put(k, e, n, i, w, x, e0) : E.T(Fl.Val.is_term(_)); {==}),
+    k => a => b => e0 =>
       pick(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w)), x,
-        K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))) == Some{x} : E.Mv()}, Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))), n, x, q)), p => left(Fl.Val.write(a, Nt.Nat.half(n), i, w), b, x, p), p => right(Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w), a, x, p))
-    case Fl.Val.lab{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.rfl{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.opq{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.nat{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.u32{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.word{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.odd{+a1}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.fun{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.exp{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.nil{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.con{+a1, +a2}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+a1, +a2, +a3}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.word{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+a1}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+a1, +a2}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.lab{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.rfl{}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.opq{}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.tup{+a1, +a2, +a3}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.ctor{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.nat{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.u32{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.word{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.odd{+a1}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.fun{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.exp{+a1, +a2}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.lab{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.rfl{}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.opq{}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.tup{+a1, +a2, +a3}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.ctor{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.nat{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.u32{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.word{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.odd{+a1}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.fun{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.exp{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-    case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.con{+a1, +a2}}}}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
+        K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))) == Some{x} : E.Mv()},
+          Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))), n, x, e0)),
+        p => left(Fl.Val.write(a, Nt.Nat.half(n), i, w), b, x, p), p => right(Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w), a, x, p)),
+    _ => e0 => E.none.at(E.T(Fl.Val.is_term(x)), x, e0))(q)

@@ -14,6 +14,7 @@ import ../../../Shared/proofs/tree_nat.bend as Ix
 import ./tab_kit.bend as Tk
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ./view_dr.bend as Dv
 
 def Ents() -> Type:
   List<&2, Dr.Ent>
@@ -190,138 +191,22 @@ def ctor.same(s: Nt.Special, as: List<&2, Dr.Sym>, +es: Tr.Tree<Maybe<&2, Dr.Ent
     case Nt.Special.none{} _:
       {==}
 
+def sort.same.go(so: Dr.Sort, +nd: Dr.Node, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +es2: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +n2: Nat, +e: {D.Ix.list(es, m) == D.Ix.list(es2, m) : Ents()}) ->
+  {Dr.Node.sort(nd, so, Dr.Tab{es, m, n}) == Dr.Node.sort(nd, so, Dr.Tab{es2, m, n2}) : Dr.Sort}:
+  match so:
+    case Dr.Sort.any{}:
+      Dv.node.at.f(3n, Data, nd, u => {Dr.Node.sort(u, Dr.Sort.any{}, Dr.Tab{es, m, n}) == Dr.Node.sort(u, Dr.Sort.any{}, Dr.Tab{es2, m, n2}) : Dr.Sort}, _ => {Dr.Sort.any{} == Dr.Sort.any{} : Dr.Sort}, u => T => T, +_ => {==}, {==}, +k => +as => ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e))
+    case Dr.Sort.free{}:
+      Dv.node.at.f(3n, Data, nd, u => {Dr.Node.sort(u, Dr.Sort.free{}, Dr.Tab{es, m, n}) == Dr.Node.sort(u, Dr.Sort.free{}, Dr.Tab{es2, m, n2}) : Dr.Sort}, _ => {Dr.Sort.free{} == Dr.Sort.free{} : Dr.Sort}, u => T => T, +_ => {==}, {==}, +k => +as => ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e))
+    case Dr.Sort.data{}:
+      Dv.node.at.f(3n, Data, nd, u => {Dr.Node.sort(u, Dr.Sort.data{}, Dr.Tab{es, m, n}) == Dr.Node.sort(u, Dr.Sort.data{}, Dr.Tab{es2, m, n2}) : Dr.Sort}, _ => {Dr.Sort.any{} == Dr.Sort.any{} : Dr.Sort}, u => T => T, +_ => {==}, {==}, +k => +as => ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e))
+    case Dr.Sort.num{+t}:
+      Dv.node.at.f(3n, Data, nd, u => {Dr.Node.sort(u, Dr.Sort.num{t}, Dr.Tab{es, m, n}) == Dr.Node.sort(u, Dr.Sort.num{t}, Dr.Tab{es2, m, n2}) : Dr.Sort}, _ => {Dr.Sort.any{} == Dr.Sort.any{} : Dr.Sort}, u => T => T, +_ => {==}, {==}, +k => +as => ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e))
+
 # the sort of a node does not look past the m names, nor at how many values there are
 def sort.same(nd: Dr.Node, so: Dr.Sort, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +es2: Tr.Tree<Maybe<&2, Dr.Ent>>, +m: Nat, +n: Nat, +n2: Nat, +e: {D.Ix.list(es, m) == D.Ix.list(es2, m) : Ents()}) ->
   {Dr.Node.sort(nd, so, Dr.Tab{es, m, n}) == Dr.Node.sort(nd, so, Dr.Tab{es2, m, n2}) : Dr.Sort}:
-  match nd so:
-    case Dr.Node.ctor{+k, +as} Dr.Sort.any{}:
-      ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e)
-    case Dr.Node.ctor{+k, +as} Dr.Sort.free{}:
-      ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e)
-    case Dr.Node.ctor{+k, +as} Dr.Sort.data{}:
-      ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e)
-    case Dr.Node.ctor{+k, +as} Dr.Sort.num{_}:
-      ctor.same(Nt.Special.of(k), as, es, es2, m, n, n2, e)
-    case Dr.Node.any{} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.any{} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.any{} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.any{} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.tup{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.tup{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.tup{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.tup{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.row{_} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.row{_} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.row{_} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.row{_} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.norm{_} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.norm{_} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.norm{_} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.norm{_} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.view{_, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.view{_, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.view{_, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.view{_, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.two{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.two{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.two{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.two{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.fun{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.fun{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.fun{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.fun{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.pap{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.pap{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.pap{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.pap{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.exp{_, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.exp{_, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.exp{_, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.exp{_, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.part{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.part{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.part{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.part{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.rest{_, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.rest{_, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.rest{_, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.rest{_, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.tail{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.tail{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.tail{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.tail{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.open{_} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.open{_} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.open{_} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.open{_} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.prim{_, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.prim{_, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.prim{_, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.prim{_, _, _} Dr.Sort.num{_}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.any{}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.free{}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.data{}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _} Dr.Sort.num{_}:
-      {==}
+  sort.same.go(so, nd, es, es2, m, n, n2, e)
 
 # Tries that agree
 # ----------------
@@ -352,52 +237,23 @@ def agree.set(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +i: Nat, +e: Dr.Ent, p: Nat, +h: 
     case 1n+(+q):
       (Ix.get.other(~Dr.Ent, es, i, q, e, gt.ne(q, i, Wk.le.lt(q, i, h))), agree.set(es, i, e, q, Wk.lt.weak(q, i, Wk.le.lt(q, i, h))))
 
+def right.at.loc(u: Maybe<&2, Nat>, +j: Nat, +n: Nat, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +es2: Tr.Tree<Maybe<&2, Dr.Ent>>, +q: Nat, +so: Dr.Sort, -k1: Nat -> Bool, -k2: Nat -> Bool, ih: @+i: Nat -> {k1(i) == k2(i) : Bool}) ->
+  {D.Ent.right(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, u}}, es, q, n, k1) == D.Ent.right(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, u}}, es2, q, n, k2) : Bool}:
+  match u:
+    case None{}: Equal.cong(Bool, Bool, z => Bool.and(Nat.is_eq(n, 1n+j), z), k1(j), k2(j), ih(j))
+    case Some{_}: {==}
+
 def right.at(e: Maybe<&2, Dr.Ent>, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +es2: Tr.Tree<Maybe<&2, Dr.Ent>>, +q: Nat, +n: Nat, +el: {D.Ix.list(es, q) == D.Ix.list(es2, q) : Ents()}, -k1: Nat -> Bool, -k2: Nat -> Bool, ih: @+j: Nat -> {k1(j) == k2(j) : Bool}) ->
   {D.Ent.right(e, es, q, n, k1) == D.Ent.right(e, es2, q, n, k2) : Bool}:
   match e:
-    case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, None{}}}:
-      Equal.cong(Bool, Bool, z => Bool.and(Nat.is_eq(n, 1n+j), z), k1(j), k2(j), ih(j))
+    case None{}: {==}
     case Some{Dr.Ent{None{}, +nd, +so, None{}}}:
       %sort.same(nd, so, es, es2, q, n, n, el) : {Bool.and(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, q, n})), k1(n)) == Bool.and(Dr.Sort.is_eq(so, _), k2(n)) : Bool}
       Equal.cong(Bool, Bool, z => Bool.and(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, q, n})), z), k1(n), k2(n), ih(n))
-    case None{}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.any{}, _, Some{_}}}:
-      {==}
-    case Some{Dr.Ent{None{}, _, _, Some{_}}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tup{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.row{_}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.ctor{_, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.norm{_}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.view{_, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.two{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.fun{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pap{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.exp{_, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.part{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.rest{_, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.tail{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.open{_}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.prim{_, _, _}, _, _}}:
-      {==}
-    case Some{Dr.Ent{Some{Fl.Atom.loc{_}}, Dr.Node.pick{_, _, _, _, _}, _, _}}:
-      {==}
+    case Some{Dr.Ent{None{}, _, _, Some{_}}}: {==}
+    case Some{Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}}: {==}
+    case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, +nd, +so, +u}}:
+      Dv.node.at.f(0n, Data, nd, w => {D.Ent.right(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, w, so, u}}, es, q, n, k1) == D.Ent.right(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, w, so, u}}, es2, q, n, k2) : Bool}, _ => {False{} == False{} : Bool}, w => T => T, +_ => {==}, {==}, right.at.loc(u, j, n, es, es2, q, so, k1, k2, ih))
 
 # whether a table is right does not look past its names
 def right.agree(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, +es2: Tr.Tree<Maybe<&2, Dr.Ent>>, p: Nat, +n: Nat, +g: Agree(es, es2, p)) -> {D.Ents.are_right(es, p, n) == D.Ents.are_right(es2, p, n) : Bool}:

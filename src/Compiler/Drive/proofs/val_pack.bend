@@ -111,7 +111,7 @@ def con.has(small: Bool, +n: Nat, +w: Word(n), +h: List<&2, Word(8n)>, +k: List<
 def u32.has(n: Nat, w: Word(n), +k: List<&2, Word(8n)>, e: {k == Nt.Name.u32() : List<&2, Word(8n)>}) -> Has(Fl.Pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}), k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}):
   Vf.pack.u32.elim(n, w, k, m => u => Fl.Val.con{Fl.Val.word{m, u}, Fl.Val.nil{}}, m => u => r => Has(r, k, Fl.Val.con{Fl.Val.word{m, u}, Fl.Val.nil{}}),
     u => (%Equal.sym(List<&2, Word(8n)>, k, Nt.Name.u32(), e) : Has(Fl.Val.u32{U32{u}}, _, Fl.Val.con{Fl.Val.word{32n, u}, Fl.Val.nil{}}); {==}),
-    m => u => {==})
+    m => u => _ => {==})
 
 # what Val.pack.of makes is the constructor k of the fields vs, as a value or as a number
 def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) -> Has(Fl.Val.pack.of(s, k, vs), k, vs):

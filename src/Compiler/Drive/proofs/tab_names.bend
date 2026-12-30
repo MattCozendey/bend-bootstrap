@@ -5,9 +5,11 @@ import Base
 import ../../../Shared/tree_nat.bend as Tn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -16,6 +18,7 @@ import ./val_spec.bend as V
 import ./tab_kit.bend as K
 import ./tab_view.bend as Tv
 import ./tab_less.bend as L
+import ./view_dr.bend as Dv
 # the laws of other packages that the proofs use are filled in these files
 import ./val_den.bend as Vd
 import ./val_imm.bend as Vi
@@ -146,51 +149,22 @@ def up.less(up: Maybe<&2, Nat>, +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), h: R
     case None{}:
       h
 
-def picked.grow(at: Maybe<&2, Fl.Atom>, nd: Dr.Node, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), h: R.Picked(at, nd, env)) -> R.Picked(at, nd, env2):
-  match at nd:
-    case None{} _:
-      Unit{}
-    case Some{a} Dr.Node.pick{_, _, _, Dr.Sym.imm{x}, Dr.Sym.imm{y}}:
+def picked.syms(s1: Dr.Sym, s2: Dr.Sym, +a: Fl.Atom, +r: Nt.Rel, +x0: Dr.Sym, +y0: Dr.Sym, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), h: R.Picked(Some{a}, Dr.Node.pick{r, x0, y0, s1, s2}, env)) -> R.Picked(Some{a}, Dr.Node.pick{r, x0, y0, s1, s2}, env2):
+  match s1 s2:
+    case Dr.Sym.imm{x} Dr.Sym.imm{y}:
       (+c, e) = h
       (c, K.atom.grow(a, env, env2, R.Val.pick(c, x, y), m, e))
-    case Some{_} Dr.Node.any{}:
-      Unit{}
-    case Some{_} Dr.Node.tup{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.row{_}:
-      Unit{}
-    case Some{_} Dr.Node.ctor{_, _}:
-      Unit{}
-    case Some{_} Dr.Node.norm{_}:
-      Unit{}
-    case Some{_} Dr.Node.view{_, _}:
-      Unit{}
-    case Some{_} Dr.Node.two{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.fun{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.pap{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.exp{_, _}:
-      Unit{}
-    case Some{_} Dr.Node.part{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.rest{_, _}:
-      Unit{}
-    case Some{_} Dr.Node.tail{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.open{_}:
-      Unit{}
-    case Some{_} Dr.Node.prim{_, _, _}:
-      Unit{}
-    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.nam{_}, _}:
-      Unit{}
-    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.con{_, _}, _}:
-      Unit{}
-    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.nam{_}}:
-      Unit{}
-    case Some{_} Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.con{_, _}}:
-      Unit{}
+    case Dr.Sym.imm{_} Dr.Sym.nam{_}: Unit{}
+    case Dr.Sym.imm{_} Dr.Sym.con{_, _}: Unit{}
+    case Dr.Sym.nam{_} _: Unit{}
+    case Dr.Sym.con{_, _} _: Unit{}
+
+def picked.grow(at: Maybe<&2, Fl.Atom>, nd: Dr.Node, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), h: R.Picked(at, nd, env)) -> R.Picked(at, nd, env2):
+  match at:
+    case None{}: Unit{}
+    case Some{+a}:
+      Dv.node.at.f(15n, Data, nd, x => R.Picked(Some{a}, x, env2), _ => Unit, x => T => R.Picked(Some{a}, x, env) -> T, +_ => _ => Unit{}, {==},
+        +r => +x0 => +y0 => +s1 => +s2 => h0 => picked.syms(s1, s2, a, r, x0, y0, env, env2, m, h0))(h)
 
 def ent.grow(e: Dr.Ent, +x: R.Cx, -i: Nat, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), -v: Cd.Val, h: R.EntOk(e, x, i, env, p, v)) -> R.EntOk(e, x, i, env2, q, v):
   match e:
@@ -208,10 +182,8 @@ def T.ent.grow(e, x, i, env, env2, l, r, p, g, v, h):
 
 def name.grow(w: Maybe<&2, Cd.Val>, e: Dr.Ent, +x: R.Cx, -i: Nat, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), h: R.NameOk(w, e, x, i, env, p)) -> R.NameOk(w, e, x, i, env2, q):
   match w:
-    case Some{v}:
-      ent.grow(e, x, i, env, env2, m, p, q, l, v, h)
-    case None{}:
-      h
+    case Some{v}: ent.grow(e, x, i, env, env2, m, p, q, l, v, h)
+    case None{}: h
 
 # the entry of a name that stands for v
 def name.use(-m: Maybe<&2, Cd.Val>, -e: Dr.Ent, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, q: R.Is(m, v), h: R.NameOk(m, e, x, i, env, r)) -> R.EntOk(e, x, i, env, r, v):
@@ -224,20 +196,16 @@ def name.mk(-m: Maybe<&2, Cd.Val>, -e: Dr.Ent, -x: R.Cx, -i: Nat, -env: Fl.Val, 
 
 def ents.grow(es: List<&2, Dr.Ent>, +x: R.Cx, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), +r: D.Rho(), h: R.EntsOk(es, x, env, r)) -> R.EntsOk(es, x, env2, r):
   match es:
-    case Nil{}:
-      h
+    case Nil{}: h
     case Con{e, +rest}:
       (a, b) = h
       (name.grow(D.Rho.at(r, List.length(&2, Dr.Ent, rest)), e, x, List.length(&2, Dr.Ent, rest), env, env2, m, r, r, L.less.refl(r), a), ents.grow(rest, x, env, env2, m, r, b))
 
 def length.at(r: D.Rho(), i: Nat, -v: Cd.Val, h: R.Is(D.Rho.at(r, i), v)) -> R.True(Nat.is_lt(i, D.Rho.length(r))):
   match r i:
-    case Nil{} _:
-      K.no(R.True(Nat.is_lt(i, 0n)), v, h)
-    case Con{_, _} 0n:
-      {==}
-    case Con{_, s} 1n+j:
-      length.at(s, j, v, h)
+    case Nil{} _: K.no(R.True(Nat.is_lt(i, 0n)), v, h)
+    case Con{_, _} 0n: {==}
+    case Con{_, s} 1n+j: length.at(s, j, v, h)
 
 def Entry.of(es: List<&2, Dr.Ent>, k: Nat) -> Dr.Ent:
   Maybe.default(&2, Dr.Ent, List.get(&2, Dr.Ent, es, k), Dr.Ent.none())
@@ -258,8 +226,7 @@ def ents.at.if(-e: Dr.Ent, +rest: List<&2, Dr.Ent>, -x: R.Cx, -env: Fl.Val, -r: 
 def ents.at(es: List<&2, Dr.Ent>, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), +i: Nat, -v: Cd.Val, h: R.EntsOk(es, x, env, r), +q: R.Is(D.Rho.at(r, i), v), l: R.True(Nat.is_lt(i, List.length(&2, Dr.Ent, es)))) ->
   R.EntOk(Entry.of(es, Nat.sub(List.length(&2, Dr.Ent, es), 1n+i)), x, i, env, r, v):
   match es:
-    case Nil{}:
-      K.lt.zero(R.EntOk(Entry.of(Nil{}, Nat.sub(0n, 1n+i)), x, i, env, r, v), i, l)
+    case Nil{}: K.lt.zero(R.EntOk(Entry.of(Nil{}, Nat.sub(0n, 1n+i)), x, i, env, r, v), i, l)
     case Con{e, +rest}:
       (a, b) = h
       ents.at.if(e, rest, x, env, r, i, v, q, a, K.spot(List.length(&2, Dr.Ent, rest), i, l), m => ents.at(rest, x, env, r, i, v, b, q, m))
@@ -287,46 +254,19 @@ def T.tab.at(t, x, env, r, h, i, v, e):
 # What the optimizer sees of a symbol
 # -----------------------------------
 
+def ent.built(-u: Fl.Val, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(Dr.Ent{Some{Fl.Atom.imm{u}}, Dr.Node.any{}, so, up}, x, i, env, r, v)) -> R.Is(D.Imm.den(R.Cx.defs(x), u), v):
+  (_, (b, _)) = h
+  b
+
 # a name whose value is a constant is that constant; else it is the name
 def look.of(e: Dr.Ent, +i: Nat, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, q: R.Is(D.Rho.at(r, i), v), h: R.EntOk(e, x, i, env, r, v)) -> T.Look.is(Dr.Look.of(i, e), Dr.Sym.nam{i}, x, env, r, v):
   match e:
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.any{}, _, _}:
-      (_, (b, _)) = h
-      b
-    case Dr.Ent{None{}, nd, so, up}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.loc{j}}, nd, so, up}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.tup{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.row{_}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.ctor{_, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.norm{_}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.view{_, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.two{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.fun{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.pap{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.exp{_, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.part{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.rest{_, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.tail{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.open{_}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.prim{_, _, _}, _, _}:
-      ({==}, (q, h))
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.pick{_, _, _, _, _}, _, _}:
-      ({==}, (q, h))
+    case Dr.Ent{None{}, _, _, _}: ({==}, (q, h))
+    case Dr.Ent{Some{Fl.Atom.loc{_}}, _, _, _}: ({==}, (q, h))
+    case Dr.Ent{Some{Fl.Atom.imm{+u}}, nd, +so, +up}:
+      Dv.node.at.f(0n, Dr.Look, nd, nd0 => Dr.Look.of(i, Dr.Ent{Some{Fl.Atom.imm{u}}, nd0, so, up}), nd0 => Dr.Look.nam{i, Dr.Ent{Some{Fl.Atom.imm{u}}, nd0, so, up}},
+        nd0 => lk => R.EntOk(Dr.Ent{Some{Fl.Atom.imm{u}}, nd0, so, up}, x, i, env, r, v) -> T.Look.is(lk, Dr.Sym.nam{i}, x, env, r, v),
+        _ => h0 => ({==}, (q, h0)), {==}, h0 => ent.built(u, so, up, x, i, env, r, v, h0))(h)
 
 def con.look(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, -v: Cd.Val, h: R.Is(Cd.Atom.vals.con(m, n), v)) -> Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.Is(m, y), R.Is(n, z))>>:
   match m n:
@@ -610,25 +550,9 @@ def T.st.task(s, x, env, r, n, h, i, k):
 # -----
 
 def clean.term(v: Cd.Val, h: R.True(Ks.Val.is_clean(v))) -> R.True(Ks.Val.is_term(v)):
-  match v:
-    case Cd.Val.nil{}:
-      h
-    case Cd.Val.con{_, _}:
-      h
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cv.val.at.f2(7n, 8n, Bool, v, Ks.Val.is_term, _ => True{},
+    u => b => R.True(Ks.Val.is_clean(u)) -> R.True(b),
+    _ => _ => {==}, {==}, h0 => h0, _ => _ => h0 => h0)(h)
 
 # the value y is at the atom a, and it is no list
 def At(-a: Fl.Atom, -x: R.Cx, -env: Fl.Val, -y: Cd.Val) -> Data:
@@ -637,21 +561,15 @@ def At(-a: Fl.Atom, -x: R.Cx, -env: Fl.Val, -y: Cd.Val) -> Data:
 # the same for the atom of one symbol
 def One(g: Dr.Got, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -y: Cd.Val) -> Data:
   match g:
-    case Dr.Got.ok{Con{a, Nil{}}}:
-      At(a, x, env, y)
-    case Dr.Got.ok{_}:
-      Empty
-    case Dr.Got.miss{i}:
-      R.Named(r, i)
-    case Dr.Got.no{}:
-      Unit
+    case Dr.Got.ok{Con{a, Nil{}}}: At(a, x, env, y)
+    case Dr.Got.ok{_}: Empty
+    case Dr.Got.miss{i}: R.Named(r, i)
+    case Dr.Got.no{}: Unit
 
 def vals.at(m: Maybe<&2, Fl.Val>, -E: D.Env, -y: Cd.Val, h: R.Is(D.Vals.den(m, E), y)) -> Sigma<&2, &2, Fl.Val, u => R.P2({m == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y))>:
   match m:
-    case Some{u}:
-      (u, ({==}, h))
-    case None{}:
-      K.no(Sigma<&2, &2, Fl.Val, u => R.P2({None{} == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y))>, y, h)
+    case Some{u}: (u, ({==}, h))
+    case None{}: K.no(Sigma<&2, &2, Fl.Val, u => R.P2({None{} == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y))>, y, h)
 
 def at.mk(-a: Fl.Atom, -x: R.Cx, -env: Fl.Val, -y: Cd.Val, c: R.True(Ks.Val.is_term(y)), h: Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y))>) -> At(a, x, env, y):
   (u, (e, d)) = h
@@ -659,43 +577,30 @@ def at.mk(-a: Fl.Atom, -x: R.Cx, -env: Fl.Val, -y: Cd.Val, c: R.True(Ks.Val.is_t
 
 def imm.den(clo: Bool, +E: D.Env, +u: Fl.Val, +y: Cd.Val, h: R.Imm.is(clo, E, u, y)) -> R.Is(D.Val.den(E, u), y):
   match clo:
-    case True{}:
-      h
-    case False{}:
-      V.val.imm(E, u, y, h)
+    case True{}: h
+    case False{}: V.val.imm(E, u, y, h)
 
 def imm.one(+v: Fl.Val, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +y: Cd.Val, h: R.Is(D.Imm.den(R.Cx.defs(x), v), y), t: R.True(Fl.Val.is_term(v))) -> At(Fl.Atom.imm{v}, x, env, y):
   +d = {V.val.imm(R.Cx.env(x), v, y, h) : R.Is(D.Val.den(R.Cx.env(x), v), y)}
   (v, ({==}, (d, (%V.val.term(R.Cx.env(x), v, y, d) : R.True(_); t))))
 
+def look.imm(b: Bool, v: Fl.Val, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: Cd.Val, e: {Fl.Val.is_term(v) == b : Bool}, h: R.Is(D.Imm.den(R.Cx.defs(x), v), y)) -> One(Dr.Look.atom(Dr.Look.imm{v}), x, env, r, y):
+  match b:
+    case True{}:
+      Fv.val.at.f(11n, Dr.Got, v, u => Dr.Look.atom(Dr.Look.imm{u}), u => Dr.Got.ok{[Fl.Atom.imm{u}]},
+        u => g => R.True(Fl.Val.is_term(u)) -> R.Is(D.Imm.den(R.Cx.defs(x), u), y) -> One(g, x, env, r, y),
+        u => t0 => h0 => imm.one(u, x, env, r, y, h0, t0),
+        {==},
+        t0 => _ => K.ff(Unit, t0))(e, h)
+    case False{}:
+      Fv.val.nonterm.elim(v, u => R.Is(D.Imm.den(R.Cx.defs(x), u), y) -> One(Dr.Look.atom(Dr.Look.imm{u}), x, env, r, y), e,
+        j => h0 => K.no(At(Fl.Atom.imm{Fl.Val.odd{j}}, x, env, y), y, h0),
+        _ => Unit{},
+        a => b0 => h0 => K.no(At(Fl.Atom.imm{Fl.Val.con{a, b0}}, x, env, y), y, h0))(h)
+
 def look.one(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: Cd.Val, h: T.Look.is(l, s, x, env, r, y)) -> One(Dr.Look.atom(l), x, env, r, y):
   match l:
-    case Dr.Look.imm{Fl.Val.lab{+k}}:
-      imm.one(Fl.Val.lab{k}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.rfl{}}:
-      imm.one(Fl.Val.rfl{}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.opq{}}:
-      imm.one(Fl.Val.opq{}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.tup{+q, +a, +b}}:
-      imm.one(Fl.Val.tup{q, a, b}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.ctor{+k, +vs}}:
-      imm.one(Fl.Val.ctor{k, vs}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.nat{+n}}:
-      imm.one(Fl.Val.nat{n}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.u32{+z}}:
-      imm.one(Fl.Val.u32{z}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.word{+n, +w}}:
-      imm.one(Fl.Val.word{n, w}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.fun{+f, +vs}}:
-      imm.one(Fl.Val.fun{f, vs}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.exp{+f, +vs}}:
-      imm.one(Fl.Val.exp{f, vs}, x, env, r, y, h, {==})
-    case Dr.Look.imm{Fl.Val.nil{}}:
-      Unit{}
-    case Dr.Look.imm{Fl.Val.odd{+k}}:
-      K.no(At(Fl.Atom.imm{Fl.Val.odd{k}}, x, env, y), y, h)
-    case Dr.Look.imm{Fl.Val.con{+a, +b}}:
-      K.no(At(Fl.Atom.imm{Fl.Val.con{a, b}}, x, env, y), y, h)
+    case Dr.Look.imm{+v}: look.imm(Fl.Val.is_term(v), v, x, env, r, y, {==}, h)
     case Dr.Look.nam{i, Dr.Ent{Some{Fl.Atom.loc{+j}}, _, _, _}}:
       (_, (_, (c, (b, _)))) = h
       at.mk(Fl.Atom.loc{j}, x, env, y, clean.term(y, c), vals.at(Fl.Val.at(env, j), R.Cx.env(x), y, b))
@@ -705,8 +610,7 @@ def look.one(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: Cd
     case Dr.Look.nam{i, Dr.Ent{None{}, _, _, _}}:
       (_, (q, _)) = h
       (y, q)
-    case Dr.Look.con{_, _}:
-      Unit{}
+    case Dr.Look.con{_, _}: Unit{}
 
 # the values at some atoms, and one more before them
 def vals.con(-a: Fl.Atom, -bs: List<&2, Fl.Atom>, -x: R.Cx, -env: Fl.Val, -y: Cd.Val, -ys: Cd.Val, h: At(a, x, env, y), g: Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, bs, vs, ys)>) ->

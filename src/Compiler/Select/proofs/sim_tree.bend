@@ -36,6 +36,7 @@ import ./tree_at.bend as Ta
 import ./tree_num.bend as Tn
 import ./tree_view.bend as Tv
 import ./tree_near.bend as Tr
+import ../../Flow/proofs/view.bend as Fv
 
 # After the word
 # --------------
@@ -216,62 +217,12 @@ def Nums(+y: Fl.Val, +z: Fl.Val, -f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Data:
   Gc.Alt({Fl.Val.two_u32(y, z, f) == None{} : Maybe<&2, Maybe<&2, Fl.Val>>}, Both(y, z))
 
 def nums.right(z: Fl.Val, +a: U32, -f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Nums(Fl.Val.u32{a}, z, f):
-  match z:
-    case Fl.Val.lab{+k1}:
-      Inl{{==}}
-    case Fl.Val.rfl{}:
-      Inl{{==}}
-    case Fl.Val.opq{}:
-      Inl{{==}}
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      Inl{{==}}
-    case Fl.Val.ctor{+k1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.nat{+n1}:
-      Inl{{==}}
-    case Fl.Val.u32{+u1}:
-      Inr{(a, (u1, ({==}, {==})))}
-    case Fl.Val.word{+n1, +w1}:
-      Inl{{==}}
-    case Fl.Val.odd{+k1}:
-      Inl{{==}}
-    case Fl.Val.fun{+f1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.exp{+f1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.nil{}:
-      Inl{{==}}
-    case Fl.Val.con{+a1, +b1}:
-      Inl{{==}}
+  Fv.val.at.f(6n, Maybe<&2, Maybe<&2, Fl.Val>>, z, u => Fl.Val.two_u32(Fl.Val.u32{a}, u, f), _ => None{},
+    u => r => Gc.Alt({r == None{} : Maybe<&2, Maybe<&2, Fl.Val>>}, Both(Fl.Val.u32{a}, u)), _ => Inl{{==}}, {==}, u1 => Inr{(a, (u1, ({==}, {==})))})
 
 def nums(y: Fl.Val, +z: Fl.Val, -f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Nums(y, z, f):
-  match y:
-    case Fl.Val.lab{+k1}:
-      Inl{{==}}
-    case Fl.Val.rfl{}:
-      Inl{{==}}
-    case Fl.Val.opq{}:
-      Inl{{==}}
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      Inl{{==}}
-    case Fl.Val.ctor{+k1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.nat{+n1}:
-      Inl{{==}}
-    case Fl.Val.u32{+u1}:
-      nums.right(z, u1, f)
-    case Fl.Val.word{+n1, +w1}:
-      Inl{{==}}
-    case Fl.Val.odd{+k1}:
-      Inl{{==}}
-    case Fl.Val.fun{+f1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.exp{+f1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.nil{}:
-      Inl{{==}}
-    case Fl.Val.con{+a1, +b1}:
-      Inl{{==}}
+  Fv.val.at.f(6n, Maybe<&2, Maybe<&2, Fl.Val>>, y, u => Fl.Val.two_u32(u, z, f), _ => None{},
+    u => r => Gc.Alt({r == None{} : Maybe<&2, Maybe<&2, Fl.Val>>}, Both(u, z)), _ => Inl{{==}}, {==}, u1 => nums.right(z, u1, f))
 
 def num.exp(+env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +b: Fl.Atom, +y: Fl.Val, +a: U32, +ey: {y == Fl.Val.u32{a} : Fl.Val}, +j: Sv.Ad, g: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, y, j)) -> {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, b), ls) == Some{Ts.Wu(a)} : Maybe<&2, Nt.Wd>}:
   match g:
@@ -314,98 +265,25 @@ def look.far(a: Fl.Atom, +env: Sl.Env, +b: Fl.Atom, +i: Fl.Atom, +c: Nt.Ins, e: 
     case Fl.Atom.loc{+j}:
       {==}
     case Fl.Atom.imm{v}:
-      match v:
-        case Fl.Val.lab{+k1}:
-          {==}
-        case Fl.Val.rfl{}:
-          {==}
-        case Fl.Val.opq{}:
-          {==}
-        case Fl.Val.tup{+q1, +a1, +b1}:
-          {==}
-        case Fl.Val.ctor{+k1, +vs1}:
-          {==}
-        case Fl.Val.nat{+n1}:
-          {==}
-        case Fl.Val.u32{+u1}:
-          {==}
-        case Fl.Val.word{+n1, +w1}:
-          {==}
-        case Fl.Val.odd{+k1}:
-          {==}
-        case Fl.Val.fun{+f1, +vs1}:
-          {==}
-        case Fl.Val.exp{+f1, +vs1}:
-          {==}
-        case Fl.Val.nil{}:
-          K.ft({Sl.Look.call(Fl.Atom.imm{Fl.Val.nil{}}, env, b, i, c) == Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{Fl.Val.nil{}}), Sl.Atom.exp(env, i)], c} : Nt.Ins}, e)
-        case Fl.Val.con{+a1, +b1}:
-          {==}
+      Fv.val.at.f(11n, Nt.Ins, v, u => Sl.Look.call(Fl.Atom.imm{u}, env, b, i, c), u => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{u}), Sl.Atom.exp(env, i)], c},
+        u => r => {Fl.Atom.is_nil(Fl.Atom.imm{u}) == False{} : Bool} -> {r == Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{u}), Sl.Atom.exp(env, i)], c} : Nt.Ins},
+        _ => _ => {==}, {==}, e0 => K.ft({Sl.Look.call(Fl.Atom.imm{Fl.Val.nil{}}, env, b, i, c) == Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{Fl.Val.nil{}}), Sl.Atom.exp(env, i)], c} : Nt.Ins}, e0))(e)
 
 def write.far(a: Fl.Atom, +env: Sl.Env, +b: Fl.Atom, +i: Fl.Atom, +x: Fl.Atom, +c: Nt.Ins, e: {Fl.Atom.is_nil(a) == False{} : Bool}) -> {Sl.Write.call(a, env, b, i, x, c) == Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], c} : Nt.Ins}:
   match a:
     case Fl.Atom.loc{+j}:
       {==}
     case Fl.Atom.imm{v}:
-      match v:
-        case Fl.Val.lab{+k1}:
-          {==}
-        case Fl.Val.rfl{}:
-          {==}
-        case Fl.Val.opq{}:
-          {==}
-        case Fl.Val.tup{+q1, +a1, +b1}:
-          {==}
-        case Fl.Val.ctor{+k1, +vs1}:
-          {==}
-        case Fl.Val.nat{+n1}:
-          {==}
-        case Fl.Val.u32{+u1}:
-          {==}
-        case Fl.Val.word{+n1, +w1}:
-          {==}
-        case Fl.Val.odd{+k1}:
-          {==}
-        case Fl.Val.fun{+f1, +vs1}:
-          {==}
-        case Fl.Val.exp{+f1, +vs1}:
-          {==}
-        case Fl.Val.nil{}:
-          K.ft({Sl.Write.call(Fl.Atom.imm{Fl.Val.nil{}}, env, b, i, x, c) == Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{Fl.Val.nil{}}), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], c} : Nt.Ins}, e)
-        case Fl.Val.con{+a1, +b1}:
-          {==}
+      Fv.val.at.f(11n, Nt.Ins, v, u => Sl.Write.call(Fl.Atom.imm{u}, env, b, i, x, c), u => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{u}), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], c},
+        u => r => {Fl.Atom.is_nil(Fl.Atom.imm{u}) == False{} : Bool} -> {r == Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{u}), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], c} : Nt.Ins},
+        _ => _ => {==}, {==}, e0 => K.ft({Sl.Write.call(Fl.Atom.imm{Fl.Val.nil{}}, env, b, i, x, c) == Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, Fl.Atom.imm{Fl.Val.nil{}}), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], c} : Nt.Ins}, e0))(e)
 
 def Alone(+s: Fl.Val, +v: Fl.Val, +z: Fl.Val, -f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Data:
   Gc.Alt({Fl.Val.near(Some{s}, v, z, f) == None{} : Maybe<&2, Maybe<&2, Fl.Val>>}, Hp.Ex(U32, b => {z == Fl.Val.u32{b} : Fl.Val}))
 
 def one.num(z: Fl.Val, +s: Fl.Val, +v: Fl.Val, -f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Alone(s, v, z, f):
-  match z:
-    case Fl.Val.lab{+k1}:
-      Inl{{==}}
-    case Fl.Val.rfl{}:
-      Inl{{==}}
-    case Fl.Val.opq{}:
-      Inl{{==}}
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      Inl{{==}}
-    case Fl.Val.ctor{+k1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.nat{+n1}:
-      Inl{{==}}
-    case Fl.Val.u32{+u1}:
-      Inr{(u1, {==})}
-    case Fl.Val.word{+n1, +w1}:
-      Inl{{==}}
-    case Fl.Val.odd{+k1}:
-      Inl{{==}}
-    case Fl.Val.fun{+f1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.exp{+f1, +vs1}:
-      Inl{{==}}
-    case Fl.Val.nil{}:
-      Inl{{==}}
-    case Fl.Val.con{+a1, +b1}:
-      Inl{{==}}
+  Fv.val.at.f(6n, Maybe<&2, Maybe<&2, Fl.Val>>, z, u => Fl.Val.near(Some{s}, v, u, f), _ => None{},
+    u => r => Gc.Alt({r == None{} : Maybe<&2, Maybe<&2, Fl.Val>>}, Hp.Ex(U32, b => {u == Fl.Val.u32{b} : Fl.Val})), _ => Inl{{==}}, {==}, u1 => Inr{(u1, {==})})
 
 def given.exp(-env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, -h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, -b: Fl.Atom, -v: Fl.Val, -a: Sv.Ad, -g: Data, given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, v, a), go: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, b), ls) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>} -> g) -> g:
   match given:

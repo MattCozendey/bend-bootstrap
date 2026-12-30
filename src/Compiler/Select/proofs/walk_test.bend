@@ -25,6 +25,7 @@ import ./sim_node.bend as Nd
 import ./sim_make.bend as Mk
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ../../Runtime/proofs/arr_spec.bend as A
+import ../../Flow/proofs/view.bend as Fv
 
 def None1() -> Maybe<&2, Nt.Wd>:
   Some{Nt.Wd.none{}}
@@ -39,65 +40,13 @@ def Is.u32(+v: Fl.Val) -> Data:
   Hp.Ex(U32, u => {v == Fl.Val.u32{u} : Fl.Val})
 
 def u32.of(v: Fl.Val, h: {Fl.Val.is_num(Nt.Num.u32{}, v) == True{} : Bool}) -> Is.u32(v):
-  match v:
-    case Fl.Val.u32{+u}:
-      (u, {==})
-    case Fl.Val.lab{+a}:
-      K.ff(Is.u32(Fl.Val.lab{a}), h)
-    case Fl.Val.rfl{}:
-      K.ff(Is.u32(Fl.Val.rfl{}), h)
-    case Fl.Val.opq{}:
-      K.ff(Is.u32(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+q, +a, +b}:
-      K.ff(Is.u32(Fl.Val.tup{q, a, b}), h)
-    case Fl.Val.ctor{+k, +vs}:
-      K.ff(Is.u32(Fl.Val.ctor{k, vs}), h)
-    case Fl.Val.nat{+n}:
-      K.ff(Is.u32(Fl.Val.nat{n}), h)
-    case Fl.Val.word{+n, +w}:
-      K.ff(Is.u32(Fl.Val.word{n, w}), h)
-    case Fl.Val.odd{+k}:
-      K.ff(Is.u32(Fl.Val.odd{k}), h)
-    case Fl.Val.fun{+f, +vs}:
-      K.ff(Is.u32(Fl.Val.fun{f, vs}), h)
-    case Fl.Val.exp{+f, +vs}:
-      K.ff(Is.u32(Fl.Val.exp{f, vs}), h)
-    case Fl.Val.nil{}:
-      K.ff(Is.u32(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a, +b}:
-      K.ff(Is.u32(Fl.Val.con{a, b}), h)
+  Fv.val.at(6n, v, u => Fl.Val.is_num(Nt.Num.u32{}, u), u => Is.u32(u), h, {==}, u => _ => (u, {==}))
 
 def Is.nat(+v: Fl.Val) -> Data:
   Hp.Ex(Nat, u => {v == Fl.Val.nat{u} : Fl.Val})
 
 def nat.of(v: Fl.Val, h: {Fl.Val.is_num(Nt.Num.nat{}, v) == True{} : Bool}) -> Is.nat(v):
-  match v:
-    case Fl.Val.nat{+u}:
-      (u, {==})
-    case Fl.Val.lab{+a}:
-      K.ff(Is.nat(Fl.Val.lab{a}), h)
-    case Fl.Val.rfl{}:
-      K.ff(Is.nat(Fl.Val.rfl{}), h)
-    case Fl.Val.opq{}:
-      K.ff(Is.nat(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+q, +a, +b}:
-      K.ff(Is.nat(Fl.Val.tup{q, a, b}), h)
-    case Fl.Val.ctor{+k, +vs}:
-      K.ff(Is.nat(Fl.Val.ctor{k, vs}), h)
-    case Fl.Val.u32{+n}:
-      K.ff(Is.nat(Fl.Val.u32{n}), h)
-    case Fl.Val.word{+n, +w}:
-      K.ff(Is.nat(Fl.Val.word{n, w}), h)
-    case Fl.Val.odd{+k}:
-      K.ff(Is.nat(Fl.Val.odd{k}), h)
-    case Fl.Val.fun{+f, +vs}:
-      K.ff(Is.nat(Fl.Val.fun{f, vs}), h)
-    case Fl.Val.exp{+f, +vs}:
-      K.ff(Is.nat(Fl.Val.exp{f, vs}), h)
-    case Fl.Val.nil{}:
-      K.ff(Is.nat(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a, +b}:
-      K.ff(Is.nat(Fl.Val.con{a, b}), h)
+  Fv.val.at(5n, v, u => Fl.Val.is_num(Nt.Num.nat{}, u), u => Is.nat(u), h, {==}, u => _ => (u, {==}))
 
 # whether v is the constructor b of Bool
 def Exact(+b: Bool, +v: Fl.Val) -> Bool:
@@ -114,68 +63,40 @@ def bool.ctor(+b: Bool, +k: List<&2, Word(8n)>, +vs: Fl.Val, +good: Ss.T(Re.Val.
   %Np.name.eq(k, Nt.Name.bool(b), K.and.l(Sd.Name.is_eq(k, Nt.Name.bool(b)), Nat.is_eq(0n, Fl.Val.length(vs)), h)) : {Fl.Val.ctor{k, vs} == Fl.Val.ctor{_, Fl.Val.nil{}} : Fl.Val}
   Equal.cong(Fl.Val, Fl.Val, x => Fl.Val.ctor{k, x}, vs, Fl.Val.nil{}, So.no.fields(vs, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good), len.zero(Fl.Val.length(vs), K.and.r(Sd.Name.is_eq(k, Nt.Name.bool(b)), Nat.is_eq(0n, Fl.Val.length(vs)), h))))
 
+def bool.nat(b: Bool, n: Nat, h: {Exact(b, Fl.Val.nat{n}) == True{} : Bool}) -> {False{} == True{} : Bool}:
+  match b n:
+    case True{} 0n: h
+    case False{} 0n: h
+    case True{} 1n+_: h
+    case False{} 1n+_: h
+
+def bool.u32(b: Bool, w: Word(32n), h: {Exact(b, Fl.Val.u32{U32{w}}) == True{} : Bool}) -> {False{} == True{} : Bool}:
+  match b:
+    case True{}: h
+    case False{}: h
+
+def bool.word(b: Bool, n: Nat, w: Word(n), h: {Exact(b, Fl.Val.word{n, w}) == True{} : Bool}) -> {False{} == True{} : Bool}:
+  match b n w:
+    case True{} 0n _: h
+    case False{} 0n _: h
+    case True{} 1n+_ WCon{_, _}: h
+    case False{} 1n+_ WCon{_, _}: h
+
 def bool.of(b: Bool, v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +h: {Exact(b, v) == True{} : Bool}) -> {v == Fl.Val.bool(b) : Fl.Val}:
-  match b v:
-    case True{} Fl.Val.ctor{+k, +vs}:
-      bool.ctor(True{}, k, vs, good, h)
-    case False{} Fl.Val.ctor{+k, +vs}:
-      bool.ctor(False{}, k, vs, good, h)
-    case True{} Fl.Val.lab{+a}:
-      K.ff({Fl.Val.lab{a} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.lab{+a}:
-      K.ff({Fl.Val.lab{a} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.rfl{}:
-      K.ff({Fl.Val.rfl{} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.rfl{}:
-      K.ff({Fl.Val.rfl{} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.opq{}:
-      K.ff({Fl.Val.opq{} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.opq{}:
-      K.ff({Fl.Val.opq{} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.tup{+q, +a, +c}:
-      K.ff({Fl.Val.tup{q, a, c} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.tup{+q, +a, +c}:
-      K.ff({Fl.Val.tup{q, a, c} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.nat{0n}:
-      K.ff({Fl.Val.nat{0n} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.nat{0n}:
-      K.ff({Fl.Val.nat{0n} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.nat{1n+(+n)}:
-      K.ff({Fl.Val.nat{1n+n} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.nat{1n+(+n)}:
-      K.ff({Fl.Val.nat{1n+n} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.u32{U32{+w}}:
-      K.ff({Fl.Val.u32{U32{w}} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.u32{U32{+w}}:
-      K.ff({Fl.Val.u32{U32{w}} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.word{0n, +w}:
-      K.ff({Fl.Val.word{0n, w} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.word{0n, +w}:
-      K.ff({Fl.Val.word{0n, w} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.word{1n+(+n), WCon{+c, +w}}:
-      K.ff({Fl.Val.word{1n+n, WCon{c, w}} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.word{1n+(+n), WCon{+c, +w}}:
-      K.ff({Fl.Val.word{1n+n, WCon{c, w}} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.odd{+k}:
-      K.ff({Fl.Val.odd{k} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.odd{+k}:
-      K.ff({Fl.Val.odd{k} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.fun{+f, +vs}:
-      K.ff({Fl.Val.fun{f, vs} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.fun{+f, +vs}:
-      K.ff({Fl.Val.fun{f, vs} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.exp{+f, +vs}:
-      K.ff({Fl.Val.exp{f, vs} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.exp{+f, +vs}:
-      K.ff({Fl.Val.exp{f, vs} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.nil{}:
-      K.ff({Fl.Val.nil{} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.nil{}:
-      K.ff({Fl.Val.nil{} == Fl.Val.bool(False{}) : Fl.Val}, h)
-    case True{} Fl.Val.con{+a, +c}:
-      K.ff({Fl.Val.con{a, c} == Fl.Val.bool(True{}) : Fl.Val}, h)
-    case False{} Fl.Val.con{+a, +c}:
-      K.ff({Fl.Val.con{a, c} == Fl.Val.bool(False{}) : Fl.Val}, h)
+  match v:
+    case Fl.Val.ctor{+k, +vs}: bool.ctor(b, k, vs, good, h)
+    case Fl.Val.nat{+n}: K.ff({Fl.Val.nat{n} == Fl.Val.bool(b) : Fl.Val}, bool.nat(b, n, h))
+    case Fl.Val.u32{U32{+w}}: K.ff({Fl.Val.u32{U32{w}} == Fl.Val.bool(b) : Fl.Val}, bool.u32(b, w, h))
+    case Fl.Val.word{+n, +w}: K.ff({Fl.Val.word{n, w} == Fl.Val.bool(b) : Fl.Val}, bool.word(b, n, w, h))
+    case Fl.Val.lab{+a}: K.ff({Fl.Val.lab{a} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.rfl{}: K.ff({Fl.Val.rfl{} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.opq{}: K.ff({Fl.Val.opq{} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.tup{+q, +a, +c}: K.ff({Fl.Val.tup{q, a, c} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.odd{+k}: K.ff({Fl.Val.odd{k} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.fun{+f, +vs}: K.ff({Fl.Val.fun{f, vs} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.exp{+f, +vs}: K.ff({Fl.Val.exp{f, vs} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.nil{}: K.ff({Fl.Val.nil{} == Fl.Val.bool(b) : Fl.Val}, h)
+    case Fl.Val.con{+a, +c}: K.ff({Fl.Val.con{a, c} == Fl.Val.bool(b) : Fl.Val}, h)
 
 # The test
 # --------
@@ -623,33 +544,7 @@ def kept.exp(h: Ss.Here, +a: Nt.Exp, +x: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd
 # -----------------------
 
 def number.no(v: Fl.Val, h: {Fl.Val.is_term(v) == False{} : Bool}) -> {Fl.Val.number(v) == None{} : Maybe<&2, Nt.Number>}:
-  match v:
-    case Fl.Val.lab{+a}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +a, +c}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      {==}
-    case Fl.Val.nat{+n}:
-      K.ft({Fl.Val.number(Fl.Val.nat{n}) == None{} : Maybe<&2, Nt.Number>}, h)
-    case Fl.Val.word{+n, +w}:
-      K.ft({Fl.Val.number(Fl.Val.word{n, w}) == None{} : Maybe<&2, Nt.Number>}, h)
-    case Fl.Val.u32{+n}:
-      K.ft({Fl.Val.number(Fl.Val.u32{n}) == None{} : Maybe<&2, Nt.Number>}, h)
-    case Fl.Val.odd{+k}:
-      {==}
-    case Fl.Val.fun{+f, +vs}:
-      {==}
-    case Fl.Val.exp{+f, +vs}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +c}:
-      {==}
+  Fv.val.nonterm.elim(v, u => {Fl.Val.number(u) == None{} : Maybe<&2, Nt.Number>}, h, _ => {==}, {==}, _ => _ => {==})
 
 def Wd.w32(w: Nt.Wd) -> Word(32n):
   match w:
