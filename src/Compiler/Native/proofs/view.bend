@@ -21,6 +21,15 @@ def Wds.length(xs: List<&2, Nt.Wd>) -> Nat:
 # 0:ctor 1:pair 2:con 3:fun 4:exp 5:frame
 # =========================================================================
 
+def cell.sees(-R: Type, -d: Nt.Cell -> R) -> Nt.Cell -> R -> Type:
+  P.cases(Nt.Cell -> R -> Type,
+    \{Nt.Cell.ctor: k => n => P.Mark(R, d(Nt.Cell.ctor{k, n}));
+    \{Nt.Cell.pair: q => P.Mark(R, d(Nt.Cell.pair{q}));
+    \{Nt.Cell.con: P.Mark(R, d(Nt.Cell.con{}));
+    \{Nt.Cell.fun: P.Mark(R, d(Nt.Cell.fun{}));
+    \{Nt.Cell.exp: P.Mark(R, d(Nt.Cell.exp{}));
+    \{Nt.Cell.frame: P.Mark(R, d(Nt.Cell.frame{})); \{}}}}}}})
+
 def cell.def_f(-R: Type, d: Nt.Cell -> R) -> Nt.Cell -> R:
   \{Nt.Cell.ctor: k => n => d(Nt.Cell.ctor{k, n});
   \{Nt.Cell.pair: q => d(Nt.Cell.pair{q});
@@ -49,23 +58,23 @@ def Cell.HitF(idx: Nat, -R: Type, f: Nt.Cell -> R, G: Nt.Cell -> R -> Type) -> T
 
 def cell.at.f(+idx: Nat, -R: Type, t: Nt.Cell, -f: Nt.Cell -> R, -d: Nt.Cell -> R, -G: Nt.Cell -> R -> Type,
   hd: @+x: Nt.Cell -> G(x, d(x)),
-  e: {cell.mask_f(idx, R, f, d) == cell.def_f(R, d) : Nt.Cell -> R},
+  e: {cell.sees(R, cell.mask_f(idx, R, f, d)) == cell.sees(R, cell.def_f(R, d)) : Nt.Cell -> R -> Type},
   hit: Cell.HitF(idx, R, f, G)) -> G(t, f(t)):
   match t:
-    case Nt.Cell.ctor{+k, +n}: P.at.f(idx, 0n, R, f(Nt.Cell.ctor{k, n}), d(Nt.Cell.ctor{k, n}), r => G(Nt.Cell.ctor{k, n}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.ctor{k, n}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.ctor{k, n}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h(k, n))
-    case Nt.Cell.pair{+q}: P.at.f(idx, 1n, R, f(Nt.Cell.pair{q}), d(Nt.Cell.pair{q}), r => G(Nt.Cell.pair{q}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.pair{q}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.pair{q}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h(q))
-    case Nt.Cell.con{}: P.at.f(idx, 2n, R, f(Nt.Cell.con{}), d(Nt.Cell.con{}), r => G(Nt.Cell.con{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.con{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.con{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
-    case Nt.Cell.fun{}: P.at.f(idx, 3n, R, f(Nt.Cell.fun{}), d(Nt.Cell.fun{}), r => G(Nt.Cell.fun{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.fun{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.fun{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
-    case Nt.Cell.exp{}: P.at.f(idx, 4n, R, f(Nt.Cell.exp{}), d(Nt.Cell.exp{}), r => G(Nt.Cell.exp{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.exp{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.exp{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
-    case Nt.Cell.frame{}: P.at.f(idx, 5n, R, f(Nt.Cell.frame{}), d(Nt.Cell.frame{}), r => G(Nt.Cell.frame{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.frame{}), Equal.cong(Nt.Cell -> R, R, g => g(Nt.Cell.frame{}), cell.mask_f(idx, R, f, d), cell.def_f(R, d), e), hit, h => h)
+    case Nt.Cell.ctor{+k, +n}: P.at.f(idx, 0n, R, f(Nt.Cell.ctor{k, n}), d(Nt.Cell.ctor{k, n}), r => G(Nt.Cell.ctor{k, n}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.ctor{k, n}), P.point(Nt.Cell, R, Nt.Cell.ctor{k, n}, cell.sees(R, cell.mask_f(idx, R, f, d)), cell.sees(R, cell.def_f(R, d)), e, d(Nt.Cell.ctor{k, n}), {==}), hit, h => h(k, n))
+    case Nt.Cell.pair{+q}: P.at.f(idx, 1n, R, f(Nt.Cell.pair{q}), d(Nt.Cell.pair{q}), r => G(Nt.Cell.pair{q}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.pair{q}), P.point(Nt.Cell, R, Nt.Cell.pair{q}, cell.sees(R, cell.mask_f(idx, R, f, d)), cell.sees(R, cell.def_f(R, d)), e, d(Nt.Cell.pair{q}), {==}), hit, h => h(q))
+    case Nt.Cell.con{}: P.at.f(idx, 2n, R, f(Nt.Cell.con{}), d(Nt.Cell.con{}), r => G(Nt.Cell.con{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.con{}), P.point(Nt.Cell, R, Nt.Cell.con{}, cell.sees(R, cell.mask_f(idx, R, f, d)), cell.sees(R, cell.def_f(R, d)), e, d(Nt.Cell.con{}), {==}), hit, h => h)
+    case Nt.Cell.fun{}: P.at.f(idx, 3n, R, f(Nt.Cell.fun{}), d(Nt.Cell.fun{}), r => G(Nt.Cell.fun{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.fun{}), P.point(Nt.Cell, R, Nt.Cell.fun{}, cell.sees(R, cell.mask_f(idx, R, f, d)), cell.sees(R, cell.def_f(R, d)), e, d(Nt.Cell.fun{}), {==}), hit, h => h)
+    case Nt.Cell.exp{}: P.at.f(idx, 4n, R, f(Nt.Cell.exp{}), d(Nt.Cell.exp{}), r => G(Nt.Cell.exp{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.exp{}), P.point(Nt.Cell, R, Nt.Cell.exp{}, cell.sees(R, cell.mask_f(idx, R, f, d)), cell.sees(R, cell.def_f(R, d)), e, d(Nt.Cell.exp{}), {==}), hit, h => h)
+    case Nt.Cell.frame{}: P.at.f(idx, 5n, R, f(Nt.Cell.frame{}), d(Nt.Cell.frame{}), r => G(Nt.Cell.frame{}, r), j => Cell.HitF(j, R, f, G), hd(Nt.Cell.frame{}), P.point(Nt.Cell, R, Nt.Cell.frame{}, cell.sees(R, cell.mask_f(idx, R, f, d)), cell.sees(R, cell.def_f(R, d)), e, d(Nt.Cell.frame{}), {==}), hit, h => h)
 
 def cell.except(+idx: Nat, -R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -> R,
-  e: {cell.mask_f(idx, R, f, g) == cell.def_f(R, g) : Nt.Cell -> R},
+  e: {cell.sees(R, cell.mask_f(idx, R, f, g)) == cell.sees(R, cell.def_f(R, g)) : Nt.Cell -> R -> Type},
   hit: Cell.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
   cell.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
 
 def cell.eq(-R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -> R,
-  e: {cell.def_f(R, f) == cell.def_f(R, g) : Nt.Cell -> R}) -> {f(v) == g(v) : R}:
+  e: {cell.sees(R, cell.def_f(R, f)) == cell.sees(R, cell.def_f(R, g)) : Nt.Cell -> R -> Type}) -> {f(v) == g(v) : R}:
   cell.at.f(6n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
 
 # =========================================================================
@@ -74,6 +83,30 @@ def cell.eq(-R: Type, v: Nt.Cell, -f: Nt.Cell -> R, -g: Nt.Cell -> R,
 # 10:fun 11:exp 12:none 13:hdr 14:fwd 15:adr 16:num 17:arr 18:flat
 # 19:slot 20:raw
 # =========================================================================
+
+def wd.sees(-R: Type, -d: Nt.Wd -> R) -> Nt.Wd -> R -> Type:
+  P.cases(Nt.Wd -> R -> Type,
+    \{Nt.Wd.ptr: t => b => a => u => P.Mark(R, d(Nt.Wd.ptr{t, b, a, u}));
+    \{Nt.Wd.ctor: k => P.Mark(R, d(Nt.Wd.ctor{k}));
+    \{Nt.Wd.odd: k => P.Mark(R, d(Nt.Wd.odd{k}));
+    \{Nt.Wd.lab: k => P.Mark(R, d(Nt.Wd.lab{k}));
+    \{Nt.Wd.rfl: P.Mark(R, d(Nt.Wd.rfl{}));
+    \{Nt.Wd.opq: P.Mark(R, d(Nt.Wd.opq{}));
+    \{Nt.Wd.nil: P.Mark(R, d(Nt.Wd.nil{}));
+    \{Nt.Wd.nat: n => P.Mark(R, d(Nt.Wd.nat{n}));
+    \{Nt.Wd.word: n => w => P.Mark(R, d(Nt.Wd.word{n, w}));
+    \{Nt.Wd.u32: w => P.Mark(R, d(Nt.Wd.u32{w}));
+    \{Nt.Wd.fun: fn => P.Mark(R, d(Nt.Wd.fun{fn}));
+    \{Nt.Wd.exp: fn => P.Mark(R, d(Nt.Wd.exp{fn}));
+    \{Nt.Wd.none: P.Mark(R, d(Nt.Wd.none{}));
+    \{Nt.Wd.hdr: n => fn => P.Mark(R, d(Nt.Wd.hdr{n, fn}));
+    \{Nt.Wd.fwd: a => P.Mark(R, d(Nt.Wd.fwd{a}));
+    \{Nt.Wd.adr: a => P.Mark(R, d(Nt.Wd.adr{a}));
+    \{Nt.Wd.num: n => P.Mark(R, d(Nt.Wd.num{n}));
+    \{Nt.Wd.arr: a => s => k => u => P.Mark(R, d(Nt.Wd.arr{a, s, k, u}));
+    \{Nt.Wd.flat: ws => ps => P.Mark(R, d(Nt.Wd.flat{ws, ps}));
+    \{Nt.Wd.slot: a => n => P.Mark(R, d(Nt.Wd.slot{a, n}));
+    \{Nt.Wd.raw: bs => P.Mark(R, d(Nt.Wd.raw{bs})); \{}}}}}}}}}}}}}}}}}}}}}})
 
 def wd.def_f(-R: Type, d: Nt.Wd -> R) -> Nt.Wd -> R:
   \{Nt.Wd.ptr: t => b => a => u => d(Nt.Wd.ptr{t, b, a, u});
@@ -171,73 +204,73 @@ def Wd.HitF(idx: Nat, -R: Type, f: Nt.Wd -> R, G: Nt.Wd -> R -> Type) -> Type:
 
 def wd.at.f(+idx: Nat, -R: Type, w: Nt.Wd, -f: Nt.Wd -> R, -d: Nt.Wd -> R, -G: Nt.Wd -> R -> Type,
   hd: @+x: Nt.Wd -> G(x, d(x)),
-  e: {wd.mask_f(idx, R, f, d) == wd.def_f(R, d) : Nt.Wd -> R},
+  e: {wd.sees(R, wd.mask_f(idx, R, f, d)) == wd.sees(R, wd.def_f(R, d)) : Nt.Wd -> R -> Type},
   hit: Wd.HitF(idx, R, f, G)) -> G(w, f(w)):
   match w:
-    case Nt.Wd.ptr{+t, +b, +a, +u}: P.at.f(idx, 0n, R, f(Nt.Wd.ptr{t, b, a, u}), d(Nt.Wd.ptr{t, b, a, u}), r => G(Nt.Wd.ptr{t, b, a, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ptr{t, b, a, u}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.ptr{t, b, a, u}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(t, b, a, u))
-    case Nt.Wd.ctor{+k}: P.at.f(idx, 1n, R, f(Nt.Wd.ctor{k}), d(Nt.Wd.ctor{k}), r => G(Nt.Wd.ctor{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ctor{k}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.ctor{k}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(k))
-    case Nt.Wd.odd{+k}: P.at.f(idx, 2n, R, f(Nt.Wd.odd{k}), d(Nt.Wd.odd{k}), r => G(Nt.Wd.odd{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.odd{k}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.odd{k}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(k))
-    case Nt.Wd.lab{+k}: P.at.f(idx, 3n, R, f(Nt.Wd.lab{k}), d(Nt.Wd.lab{k}), r => G(Nt.Wd.lab{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.lab{k}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.lab{k}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(k))
-    case Nt.Wd.rfl{}: P.at.f(idx, 4n, R, f(Nt.Wd.rfl{}), d(Nt.Wd.rfl{}), r => G(Nt.Wd.rfl{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.rfl{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.rfl{}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h)
-    case Nt.Wd.opq{}: P.at.f(idx, 5n, R, f(Nt.Wd.opq{}), d(Nt.Wd.opq{}), r => G(Nt.Wd.opq{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.opq{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.opq{}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h)
-    case Nt.Wd.nil{}: P.at.f(idx, 6n, R, f(Nt.Wd.nil{}), d(Nt.Wd.nil{}), r => G(Nt.Wd.nil{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nil{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.nil{}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h)
-    case Nt.Wd.nat{+n}: P.at.f(idx, 7n, R, f(Nt.Wd.nat{n}), d(Nt.Wd.nat{n}), r => G(Nt.Wd.nat{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nat{n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.nat{n}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(n))
-    case Nt.Wd.word{+n, +w0}: P.at.f(idx, 8n, R, f(Nt.Wd.word{n, w0}), d(Nt.Wd.word{n, w0}), r => G(Nt.Wd.word{n, w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.word{n, w0}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.word{n, w0}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(n, w0))
-    case Nt.Wd.u32{+w0}: P.at.f(idx, 9n, R, f(Nt.Wd.u32{w0}), d(Nt.Wd.u32{w0}), r => G(Nt.Wd.u32{w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.u32{w0}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.u32{w0}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(w0))
-    case Nt.Wd.fun{+fn}: P.at.f(idx, 10n, R, f(Nt.Wd.fun{fn}), d(Nt.Wd.fun{fn}), r => G(Nt.Wd.fun{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fun{fn}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.fun{fn}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(fn))
-    case Nt.Wd.exp{+fn}: P.at.f(idx, 11n, R, f(Nt.Wd.exp{fn}), d(Nt.Wd.exp{fn}), r => G(Nt.Wd.exp{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.exp{fn}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.exp{fn}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(fn))
-    case Nt.Wd.none{}: P.at.f(idx, 12n, R, f(Nt.Wd.none{}), d(Nt.Wd.none{}), r => G(Nt.Wd.none{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.none{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.none{}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h)
-    case Nt.Wd.hdr{+n, +fn}: P.at.f(idx, 13n, R, f(Nt.Wd.hdr{n, fn}), d(Nt.Wd.hdr{n, fn}), r => G(Nt.Wd.hdr{n, fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.hdr{n, fn}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.hdr{n, fn}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(n, fn))
-    case Nt.Wd.fwd{+a}: P.at.f(idx, 14n, R, f(Nt.Wd.fwd{a}), d(Nt.Wd.fwd{a}), r => G(Nt.Wd.fwd{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fwd{a}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.fwd{a}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(a))
-    case Nt.Wd.adr{+a}: P.at.f(idx, 15n, R, f(Nt.Wd.adr{a}), d(Nt.Wd.adr{a}), r => G(Nt.Wd.adr{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.adr{a}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.adr{a}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(a))
-    case Nt.Wd.num{+n}: P.at.f(idx, 16n, R, f(Nt.Wd.num{n}), d(Nt.Wd.num{n}), r => G(Nt.Wd.num{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.num{n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.num{n}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(n))
-    case Nt.Wd.arr{+a, +s, +k, +u}: P.at.f(idx, 17n, R, f(Nt.Wd.arr{a, s, k, u}), d(Nt.Wd.arr{a, s, k, u}), r => G(Nt.Wd.arr{a, s, k, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.arr{a, s, k, u}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.arr{a, s, k, u}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(a, s, k, u))
-    case Nt.Wd.flat{+ws, +ps}: P.at.f(idx, 18n, R, f(Nt.Wd.flat{ws, ps}), d(Nt.Wd.flat{ws, ps}), r => G(Nt.Wd.flat{ws, ps}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.flat{ws, ps}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.flat{ws, ps}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(ws, ps))
-    case Nt.Wd.slot{+a, +n}: P.at.f(idx, 19n, R, f(Nt.Wd.slot{a, n}), d(Nt.Wd.slot{a, n}), r => G(Nt.Wd.slot{a, n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.slot{a, n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.slot{a, n}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(a, n))
-    case Nt.Wd.raw{+bs}: P.at.f(idx, 20n, R, f(Nt.Wd.raw{bs}), d(Nt.Wd.raw{bs}), r => G(Nt.Wd.raw{bs}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.raw{bs}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.raw{bs}), wd.mask_f(idx, R, f, d), wd.def_f(R, d), e), hit, h => h(bs))
+    case Nt.Wd.ptr{+t, +b, +a, +u}: P.at.f(idx, 0n, R, f(Nt.Wd.ptr{t, b, a, u}), d(Nt.Wd.ptr{t, b, a, u}), r => G(Nt.Wd.ptr{t, b, a, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ptr{t, b, a, u}), P.point(Nt.Wd, R, Nt.Wd.ptr{t, b, a, u}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.ptr{t, b, a, u}), {==}), hit, h => h(t, b, a, u))
+    case Nt.Wd.ctor{+k}: P.at.f(idx, 1n, R, f(Nt.Wd.ctor{k}), d(Nt.Wd.ctor{k}), r => G(Nt.Wd.ctor{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ctor{k}), P.point(Nt.Wd, R, Nt.Wd.ctor{k}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.ctor{k}), {==}), hit, h => h(k))
+    case Nt.Wd.odd{+k}: P.at.f(idx, 2n, R, f(Nt.Wd.odd{k}), d(Nt.Wd.odd{k}), r => G(Nt.Wd.odd{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.odd{k}), P.point(Nt.Wd, R, Nt.Wd.odd{k}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.odd{k}), {==}), hit, h => h(k))
+    case Nt.Wd.lab{+k}: P.at.f(idx, 3n, R, f(Nt.Wd.lab{k}), d(Nt.Wd.lab{k}), r => G(Nt.Wd.lab{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.lab{k}), P.point(Nt.Wd, R, Nt.Wd.lab{k}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.lab{k}), {==}), hit, h => h(k))
+    case Nt.Wd.rfl{}: P.at.f(idx, 4n, R, f(Nt.Wd.rfl{}), d(Nt.Wd.rfl{}), r => G(Nt.Wd.rfl{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.rfl{}), P.point(Nt.Wd, R, Nt.Wd.rfl{}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.rfl{}), {==}), hit, h => h)
+    case Nt.Wd.opq{}: P.at.f(idx, 5n, R, f(Nt.Wd.opq{}), d(Nt.Wd.opq{}), r => G(Nt.Wd.opq{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.opq{}), P.point(Nt.Wd, R, Nt.Wd.opq{}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.opq{}), {==}), hit, h => h)
+    case Nt.Wd.nil{}: P.at.f(idx, 6n, R, f(Nt.Wd.nil{}), d(Nt.Wd.nil{}), r => G(Nt.Wd.nil{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nil{}), P.point(Nt.Wd, R, Nt.Wd.nil{}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.nil{}), {==}), hit, h => h)
+    case Nt.Wd.nat{+n}: P.at.f(idx, 7n, R, f(Nt.Wd.nat{n}), d(Nt.Wd.nat{n}), r => G(Nt.Wd.nat{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nat{n}), P.point(Nt.Wd, R, Nt.Wd.nat{n}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.nat{n}), {==}), hit, h => h(n))
+    case Nt.Wd.word{+n, +w0}: P.at.f(idx, 8n, R, f(Nt.Wd.word{n, w0}), d(Nt.Wd.word{n, w0}), r => G(Nt.Wd.word{n, w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.word{n, w0}), P.point(Nt.Wd, R, Nt.Wd.word{n, w0}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.word{n, w0}), {==}), hit, h => h(n, w0))
+    case Nt.Wd.u32{+w0}: P.at.f(idx, 9n, R, f(Nt.Wd.u32{w0}), d(Nt.Wd.u32{w0}), r => G(Nt.Wd.u32{w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.u32{w0}), P.point(Nt.Wd, R, Nt.Wd.u32{w0}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.u32{w0}), {==}), hit, h => h(w0))
+    case Nt.Wd.fun{+fn}: P.at.f(idx, 10n, R, f(Nt.Wd.fun{fn}), d(Nt.Wd.fun{fn}), r => G(Nt.Wd.fun{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fun{fn}), P.point(Nt.Wd, R, Nt.Wd.fun{fn}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.fun{fn}), {==}), hit, h => h(fn))
+    case Nt.Wd.exp{+fn}: P.at.f(idx, 11n, R, f(Nt.Wd.exp{fn}), d(Nt.Wd.exp{fn}), r => G(Nt.Wd.exp{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.exp{fn}), P.point(Nt.Wd, R, Nt.Wd.exp{fn}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.exp{fn}), {==}), hit, h => h(fn))
+    case Nt.Wd.none{}: P.at.f(idx, 12n, R, f(Nt.Wd.none{}), d(Nt.Wd.none{}), r => G(Nt.Wd.none{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.none{}), P.point(Nt.Wd, R, Nt.Wd.none{}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.none{}), {==}), hit, h => h)
+    case Nt.Wd.hdr{+n, +fn}: P.at.f(idx, 13n, R, f(Nt.Wd.hdr{n, fn}), d(Nt.Wd.hdr{n, fn}), r => G(Nt.Wd.hdr{n, fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.hdr{n, fn}), P.point(Nt.Wd, R, Nt.Wd.hdr{n, fn}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.hdr{n, fn}), {==}), hit, h => h(n, fn))
+    case Nt.Wd.fwd{+a}: P.at.f(idx, 14n, R, f(Nt.Wd.fwd{a}), d(Nt.Wd.fwd{a}), r => G(Nt.Wd.fwd{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fwd{a}), P.point(Nt.Wd, R, Nt.Wd.fwd{a}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.fwd{a}), {==}), hit, h => h(a))
+    case Nt.Wd.adr{+a}: P.at.f(idx, 15n, R, f(Nt.Wd.adr{a}), d(Nt.Wd.adr{a}), r => G(Nt.Wd.adr{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.adr{a}), P.point(Nt.Wd, R, Nt.Wd.adr{a}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.adr{a}), {==}), hit, h => h(a))
+    case Nt.Wd.num{+n}: P.at.f(idx, 16n, R, f(Nt.Wd.num{n}), d(Nt.Wd.num{n}), r => G(Nt.Wd.num{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.num{n}), P.point(Nt.Wd, R, Nt.Wd.num{n}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.num{n}), {==}), hit, h => h(n))
+    case Nt.Wd.arr{+a, +s, +k, +u}: P.at.f(idx, 17n, R, f(Nt.Wd.arr{a, s, k, u}), d(Nt.Wd.arr{a, s, k, u}), r => G(Nt.Wd.arr{a, s, k, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.arr{a, s, k, u}), P.point(Nt.Wd, R, Nt.Wd.arr{a, s, k, u}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.arr{a, s, k, u}), {==}), hit, h => h(a, s, k, u))
+    case Nt.Wd.flat{+ws, +ps}: P.at.f(idx, 18n, R, f(Nt.Wd.flat{ws, ps}), d(Nt.Wd.flat{ws, ps}), r => G(Nt.Wd.flat{ws, ps}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.flat{ws, ps}), P.point(Nt.Wd, R, Nt.Wd.flat{ws, ps}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.flat{ws, ps}), {==}), hit, h => h(ws, ps))
+    case Nt.Wd.slot{+a, +n}: P.at.f(idx, 19n, R, f(Nt.Wd.slot{a, n}), d(Nt.Wd.slot{a, n}), r => G(Nt.Wd.slot{a, n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.slot{a, n}), P.point(Nt.Wd, R, Nt.Wd.slot{a, n}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.slot{a, n}), {==}), hit, h => h(a, n))
+    case Nt.Wd.raw{+bs}: P.at.f(idx, 20n, R, f(Nt.Wd.raw{bs}), d(Nt.Wd.raw{bs}), r => G(Nt.Wd.raw{bs}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.raw{bs}), P.point(Nt.Wd, R, Nt.Wd.raw{bs}, wd.sees(R, wd.mask_f(idx, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.raw{bs}), {==}), hit, h => h(bs))
 
 # Mask beyond the final constructor to compare on every wd shape.
 def wd.eq(-R: Type, w: Nt.Wd, -f: Nt.Wd -> R, -d: Nt.Wd -> R,
-  e: {wd.mask_f(21n, R, f, d) == wd.def_f(R, d) : Nt.Wd -> R}) -> {f(w) == d(w) : R}:
+  e: {wd.sees(R, wd.mask_f(21n, R, f, d)) == wd.sees(R, wd.def_f(R, d)) : Nt.Wd -> R -> Type}) -> {f(w) == d(w) : R}:
   wd.at.f(21n, R, w, f, d, x => r => {r == d(x) : R}, +_ => {==}, e, Unit{})
 
 def wd.at(+idx: Nat, w: Nt.Wd, -pr: Nt.Wd -> Bool, -G: Nt.Wd -> Type,
   +h: {pr(w) == True{} : Bool},
-  e: {wd.mask_f(idx, Bool, pr, _ => False{}) == wd.def_f(Bool, _ => False{}) : Nt.Wd -> Bool},
+  e: {wd.sees(Bool, wd.mask_f(idx, Bool, pr, _ => False{})) == wd.sees(Bool, wd.def_f(Bool, _ => False{})) : Nt.Wd -> Bool -> Type},
   hit: Wd.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(w):
   wd.at.f(idx, Bool, w, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
 
 def wd.at.f2(+i0: Nat, +i1: Nat, -R: Type, w: Nt.Wd, -f: Nt.Wd -> R, -d: Nt.Wd -> R, -G: Nt.Wd -> R -> Type,
   hd: @+x: Nt.Wd -> G(x, d(x)),
-  e: {wd.mask_f2(i0, i1, R, f, d) == wd.def_f(R, d) : Nt.Wd -> R},
+  e: {wd.sees(R, wd.mask_f2(i0, i1, R, f, d)) == wd.sees(R, wd.def_f(R, d)) : Nt.Wd -> R -> Type},
   h0: Wd.HitF(i0, R, f, G),
   h1: Wd.HitF(i1, R, f, G)) -> G(w, f(w)):
   match w:
-    case Nt.Wd.ptr{+t, +b, +a, +u}: P.at.f2(i0, i1, 0n, R, f(Nt.Wd.ptr{t, b, a, u}), d(Nt.Wd.ptr{t, b, a, u}), r => G(Nt.Wd.ptr{t, b, a, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ptr{t, b, a, u}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.ptr{t, b, a, u}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(t, b, a, u))
-    case Nt.Wd.ctor{+k}: P.at.f2(i0, i1, 1n, R, f(Nt.Wd.ctor{k}), d(Nt.Wd.ctor{k}), r => G(Nt.Wd.ctor{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ctor{k}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.ctor{k}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(k))
-    case Nt.Wd.odd{+k}: P.at.f2(i0, i1, 2n, R, f(Nt.Wd.odd{k}), d(Nt.Wd.odd{k}), r => G(Nt.Wd.odd{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.odd{k}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.odd{k}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(k))
-    case Nt.Wd.lab{+k}: P.at.f2(i0, i1, 3n, R, f(Nt.Wd.lab{k}), d(Nt.Wd.lab{k}), r => G(Nt.Wd.lab{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.lab{k}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.lab{k}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(k))
-    case Nt.Wd.rfl{}: P.at.f2(i0, i1, 4n, R, f(Nt.Wd.rfl{}), d(Nt.Wd.rfl{}), r => G(Nt.Wd.rfl{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.rfl{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.rfl{}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h)
-    case Nt.Wd.opq{}: P.at.f2(i0, i1, 5n, R, f(Nt.Wd.opq{}), d(Nt.Wd.opq{}), r => G(Nt.Wd.opq{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.opq{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.opq{}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h)
-    case Nt.Wd.nil{}: P.at.f2(i0, i1, 6n, R, f(Nt.Wd.nil{}), d(Nt.Wd.nil{}), r => G(Nt.Wd.nil{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nil{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.nil{}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h)
-    case Nt.Wd.nat{+n}: P.at.f2(i0, i1, 7n, R, f(Nt.Wd.nat{n}), d(Nt.Wd.nat{n}), r => G(Nt.Wd.nat{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nat{n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.nat{n}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(n))
-    case Nt.Wd.word{+n, +w0}: P.at.f2(i0, i1, 8n, R, f(Nt.Wd.word{n, w0}), d(Nt.Wd.word{n, w0}), r => G(Nt.Wd.word{n, w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.word{n, w0}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.word{n, w0}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(n, w0))
-    case Nt.Wd.u32{+w0}: P.at.f2(i0, i1, 9n, R, f(Nt.Wd.u32{w0}), d(Nt.Wd.u32{w0}), r => G(Nt.Wd.u32{w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.u32{w0}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.u32{w0}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(w0))
-    case Nt.Wd.fun{+fn}: P.at.f2(i0, i1, 10n, R, f(Nt.Wd.fun{fn}), d(Nt.Wd.fun{fn}), r => G(Nt.Wd.fun{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fun{fn}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.fun{fn}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(fn))
-    case Nt.Wd.exp{+fn}: P.at.f2(i0, i1, 11n, R, f(Nt.Wd.exp{fn}), d(Nt.Wd.exp{fn}), r => G(Nt.Wd.exp{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.exp{fn}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.exp{fn}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(fn))
-    case Nt.Wd.none{}: P.at.f2(i0, i1, 12n, R, f(Nt.Wd.none{}), d(Nt.Wd.none{}), r => G(Nt.Wd.none{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.none{}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.none{}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h)
-    case Nt.Wd.hdr{+n, +fn}: P.at.f2(i0, i1, 13n, R, f(Nt.Wd.hdr{n, fn}), d(Nt.Wd.hdr{n, fn}), r => G(Nt.Wd.hdr{n, fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.hdr{n, fn}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.hdr{n, fn}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(n, fn))
-    case Nt.Wd.fwd{+a}: P.at.f2(i0, i1, 14n, R, f(Nt.Wd.fwd{a}), d(Nt.Wd.fwd{a}), r => G(Nt.Wd.fwd{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fwd{a}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.fwd{a}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(a))
-    case Nt.Wd.adr{+a}: P.at.f2(i0, i1, 15n, R, f(Nt.Wd.adr{a}), d(Nt.Wd.adr{a}), r => G(Nt.Wd.adr{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.adr{a}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.adr{a}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(a))
-    case Nt.Wd.num{+n}: P.at.f2(i0, i1, 16n, R, f(Nt.Wd.num{n}), d(Nt.Wd.num{n}), r => G(Nt.Wd.num{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.num{n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.num{n}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(n))
-    case Nt.Wd.arr{+a, +s, +k, +u}: P.at.f2(i0, i1, 17n, R, f(Nt.Wd.arr{a, s, k, u}), d(Nt.Wd.arr{a, s, k, u}), r => G(Nt.Wd.arr{a, s, k, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.arr{a, s, k, u}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.arr{a, s, k, u}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(a, s, k, u))
-    case Nt.Wd.flat{+ws, +ps}: P.at.f2(i0, i1, 18n, R, f(Nt.Wd.flat{ws, ps}), d(Nt.Wd.flat{ws, ps}), r => G(Nt.Wd.flat{ws, ps}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.flat{ws, ps}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.flat{ws, ps}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(ws, ps))
-    case Nt.Wd.slot{+a, +n}: P.at.f2(i0, i1, 19n, R, f(Nt.Wd.slot{a, n}), d(Nt.Wd.slot{a, n}), r => G(Nt.Wd.slot{a, n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.slot{a, n}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.slot{a, n}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(a, n))
-    case Nt.Wd.raw{+bs}: P.at.f2(i0, i1, 20n, R, f(Nt.Wd.raw{bs}), d(Nt.Wd.raw{bs}), r => G(Nt.Wd.raw{bs}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.raw{bs}), Equal.cong(Nt.Wd -> R, R, g => g(Nt.Wd.raw{bs}), wd.mask_f2(i0, i1, R, f, d), wd.def_f(R, d), e), h0, h1, h => h(bs))
+    case Nt.Wd.ptr{+t, +b, +a, +u}: P.at.f2(i0, i1, 0n, R, f(Nt.Wd.ptr{t, b, a, u}), d(Nt.Wd.ptr{t, b, a, u}), r => G(Nt.Wd.ptr{t, b, a, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ptr{t, b, a, u}), P.point(Nt.Wd, R, Nt.Wd.ptr{t, b, a, u}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.ptr{t, b, a, u}), {==}), h0, h1, h => h(t, b, a, u))
+    case Nt.Wd.ctor{+k}: P.at.f2(i0, i1, 1n, R, f(Nt.Wd.ctor{k}), d(Nt.Wd.ctor{k}), r => G(Nt.Wd.ctor{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.ctor{k}), P.point(Nt.Wd, R, Nt.Wd.ctor{k}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.ctor{k}), {==}), h0, h1, h => h(k))
+    case Nt.Wd.odd{+k}: P.at.f2(i0, i1, 2n, R, f(Nt.Wd.odd{k}), d(Nt.Wd.odd{k}), r => G(Nt.Wd.odd{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.odd{k}), P.point(Nt.Wd, R, Nt.Wd.odd{k}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.odd{k}), {==}), h0, h1, h => h(k))
+    case Nt.Wd.lab{+k}: P.at.f2(i0, i1, 3n, R, f(Nt.Wd.lab{k}), d(Nt.Wd.lab{k}), r => G(Nt.Wd.lab{k}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.lab{k}), P.point(Nt.Wd, R, Nt.Wd.lab{k}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.lab{k}), {==}), h0, h1, h => h(k))
+    case Nt.Wd.rfl{}: P.at.f2(i0, i1, 4n, R, f(Nt.Wd.rfl{}), d(Nt.Wd.rfl{}), r => G(Nt.Wd.rfl{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.rfl{}), P.point(Nt.Wd, R, Nt.Wd.rfl{}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.rfl{}), {==}), h0, h1, h => h)
+    case Nt.Wd.opq{}: P.at.f2(i0, i1, 5n, R, f(Nt.Wd.opq{}), d(Nt.Wd.opq{}), r => G(Nt.Wd.opq{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.opq{}), P.point(Nt.Wd, R, Nt.Wd.opq{}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.opq{}), {==}), h0, h1, h => h)
+    case Nt.Wd.nil{}: P.at.f2(i0, i1, 6n, R, f(Nt.Wd.nil{}), d(Nt.Wd.nil{}), r => G(Nt.Wd.nil{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nil{}), P.point(Nt.Wd, R, Nt.Wd.nil{}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.nil{}), {==}), h0, h1, h => h)
+    case Nt.Wd.nat{+n}: P.at.f2(i0, i1, 7n, R, f(Nt.Wd.nat{n}), d(Nt.Wd.nat{n}), r => G(Nt.Wd.nat{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.nat{n}), P.point(Nt.Wd, R, Nt.Wd.nat{n}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.nat{n}), {==}), h0, h1, h => h(n))
+    case Nt.Wd.word{+n, +w0}: P.at.f2(i0, i1, 8n, R, f(Nt.Wd.word{n, w0}), d(Nt.Wd.word{n, w0}), r => G(Nt.Wd.word{n, w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.word{n, w0}), P.point(Nt.Wd, R, Nt.Wd.word{n, w0}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.word{n, w0}), {==}), h0, h1, h => h(n, w0))
+    case Nt.Wd.u32{+w0}: P.at.f2(i0, i1, 9n, R, f(Nt.Wd.u32{w0}), d(Nt.Wd.u32{w0}), r => G(Nt.Wd.u32{w0}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.u32{w0}), P.point(Nt.Wd, R, Nt.Wd.u32{w0}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.u32{w0}), {==}), h0, h1, h => h(w0))
+    case Nt.Wd.fun{+fn}: P.at.f2(i0, i1, 10n, R, f(Nt.Wd.fun{fn}), d(Nt.Wd.fun{fn}), r => G(Nt.Wd.fun{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fun{fn}), P.point(Nt.Wd, R, Nt.Wd.fun{fn}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.fun{fn}), {==}), h0, h1, h => h(fn))
+    case Nt.Wd.exp{+fn}: P.at.f2(i0, i1, 11n, R, f(Nt.Wd.exp{fn}), d(Nt.Wd.exp{fn}), r => G(Nt.Wd.exp{fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.exp{fn}), P.point(Nt.Wd, R, Nt.Wd.exp{fn}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.exp{fn}), {==}), h0, h1, h => h(fn))
+    case Nt.Wd.none{}: P.at.f2(i0, i1, 12n, R, f(Nt.Wd.none{}), d(Nt.Wd.none{}), r => G(Nt.Wd.none{}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.none{}), P.point(Nt.Wd, R, Nt.Wd.none{}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.none{}), {==}), h0, h1, h => h)
+    case Nt.Wd.hdr{+n, +fn}: P.at.f2(i0, i1, 13n, R, f(Nt.Wd.hdr{n, fn}), d(Nt.Wd.hdr{n, fn}), r => G(Nt.Wd.hdr{n, fn}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.hdr{n, fn}), P.point(Nt.Wd, R, Nt.Wd.hdr{n, fn}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.hdr{n, fn}), {==}), h0, h1, h => h(n, fn))
+    case Nt.Wd.fwd{+a}: P.at.f2(i0, i1, 14n, R, f(Nt.Wd.fwd{a}), d(Nt.Wd.fwd{a}), r => G(Nt.Wd.fwd{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.fwd{a}), P.point(Nt.Wd, R, Nt.Wd.fwd{a}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.fwd{a}), {==}), h0, h1, h => h(a))
+    case Nt.Wd.adr{+a}: P.at.f2(i0, i1, 15n, R, f(Nt.Wd.adr{a}), d(Nt.Wd.adr{a}), r => G(Nt.Wd.adr{a}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.adr{a}), P.point(Nt.Wd, R, Nt.Wd.adr{a}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.adr{a}), {==}), h0, h1, h => h(a))
+    case Nt.Wd.num{+n}: P.at.f2(i0, i1, 16n, R, f(Nt.Wd.num{n}), d(Nt.Wd.num{n}), r => G(Nt.Wd.num{n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.num{n}), P.point(Nt.Wd, R, Nt.Wd.num{n}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.num{n}), {==}), h0, h1, h => h(n))
+    case Nt.Wd.arr{+a, +s, +k, +u}: P.at.f2(i0, i1, 17n, R, f(Nt.Wd.arr{a, s, k, u}), d(Nt.Wd.arr{a, s, k, u}), r => G(Nt.Wd.arr{a, s, k, u}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.arr{a, s, k, u}), P.point(Nt.Wd, R, Nt.Wd.arr{a, s, k, u}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.arr{a, s, k, u}), {==}), h0, h1, h => h(a, s, k, u))
+    case Nt.Wd.flat{+ws, +ps}: P.at.f2(i0, i1, 18n, R, f(Nt.Wd.flat{ws, ps}), d(Nt.Wd.flat{ws, ps}), r => G(Nt.Wd.flat{ws, ps}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.flat{ws, ps}), P.point(Nt.Wd, R, Nt.Wd.flat{ws, ps}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.flat{ws, ps}), {==}), h0, h1, h => h(ws, ps))
+    case Nt.Wd.slot{+a, +n}: P.at.f2(i0, i1, 19n, R, f(Nt.Wd.slot{a, n}), d(Nt.Wd.slot{a, n}), r => G(Nt.Wd.slot{a, n}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.slot{a, n}), P.point(Nt.Wd, R, Nt.Wd.slot{a, n}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.slot{a, n}), {==}), h0, h1, h => h(a, n))
+    case Nt.Wd.raw{+bs}: P.at.f2(i0, i1, 20n, R, f(Nt.Wd.raw{bs}), d(Nt.Wd.raw{bs}), r => G(Nt.Wd.raw{bs}, r), j => Wd.HitF(j, R, f, G), hd(Nt.Wd.raw{bs}), P.point(Nt.Wd, R, Nt.Wd.raw{bs}, wd.sees(R, wd.mask_f2(i0, i1, R, f, d)), wd.sees(R, wd.def_f(R, d)), e, d(Nt.Wd.raw{bs}), {==}), h0, h1, h => h(bs))
 
 def wd.at2(+i0: Nat, +i1: Nat, w: Nt.Wd, -pr: Nt.Wd -> Bool, -G: Nt.Wd -> Type,
   +h: {pr(w) == True{} : Bool},
-  e: {wd.mask_f2(i0, i1, Bool, pr, _ => False{}) == wd.def_f(Bool, _ => False{}) : Nt.Wd -> Bool},
+  e: {wd.sees(Bool, wd.mask_f2(i0, i1, Bool, pr, _ => False{})) == wd.sees(Bool, wd.def_f(Bool, _ => False{})) : Nt.Wd -> Bool -> Type},
   h0: Wd.HitF(i0, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u)),
   h1: Wd.HitF(i1, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(w):
   wd.at.f2(i0, i1, Bool, w, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, h0, h1)(h)
@@ -282,6 +315,17 @@ def wd.u_elim(-G: Nt.Wd -> Type, w: Nt.Wd,
 # 0:loc 1:imm 2:reg 3:load 4:field 5:byte 6:op 7:if
 # =========================================================================
 
+def exp.sees(-R: Type, -d: Nt.Exp -> R) -> Nt.Exp -> R -> Type:
+  P.cases(Nt.Exp -> R -> Type,
+    \{Nt.Exp.loc: i => P.Mark(R, d(Nt.Exp.loc{i}));
+    \{Nt.Exp.imm: w => P.Mark(R, d(Nt.Exp.imm{w}));
+    \{Nt.Exp.reg: i => P.Mark(R, d(Nt.Exp.reg{i}));
+    \{Nt.Exp.load: e => i => P.Mark(R, d(Nt.Exp.load{e, i}));
+    \{Nt.Exp.field: k => e => i => P.Mark(R, d(Nt.Exp.field{k, e, i}));
+    \{Nt.Exp.byte: e => x => P.Mark(R, d(Nt.Exp.byte{e, x}));
+    \{Nt.Exp.op: o => x => y => P.Mark(R, d(Nt.Exp.op{o, x, y}));
+    \{Nt.Exp.if: o => x => y => a => b => P.Mark(R, d(Nt.Exp.if{o, x, y, a, b})); \{}}}}}}}}})
+
 def exp.def_f(-R: Type, d: Nt.Exp -> R) -> Nt.Exp -> R:
   \{Nt.Exp.loc: i => d(Nt.Exp.loc{i});
   \{Nt.Exp.imm: w => d(Nt.Exp.imm{w});
@@ -316,17 +360,17 @@ def Exp.HitF(idx: Nat, -R: Type, f: Nt.Exp -> R, G: Nt.Exp -> R -> Type) -> Type
 
 def exp.at.f(+idx: Nat, -R: Type, ex: Nt.Exp, -f: Nt.Exp -> R, -d: Nt.Exp -> R, -G: Nt.Exp -> R -> Type,
   hd: @+x: Nt.Exp -> G(x, d(x)),
-  e: {exp.mask_f(idx, R, f, d) == exp.def_f(R, d) : Nt.Exp -> R},
+  e: {exp.sees(R, exp.mask_f(idx, R, f, d)) == exp.sees(R, exp.def_f(R, d)) : Nt.Exp -> R -> Type},
   hit: Exp.HitF(idx, R, f, G)) -> G(ex, f(ex)):
   match ex:
-    case Nt.Exp.loc{+i}: P.at.f(idx, 0n, R, f(Nt.Exp.loc{i}), d(Nt.Exp.loc{i}), r => G(Nt.Exp.loc{i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.loc{i}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.loc{i}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(i))
-    case Nt.Exp.imm{+w}: P.at.f(idx, 1n, R, f(Nt.Exp.imm{w}), d(Nt.Exp.imm{w}), r => G(Nt.Exp.imm{w}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.imm{w}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.imm{w}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(w))
-    case Nt.Exp.reg{+i}: P.at.f(idx, 2n, R, f(Nt.Exp.reg{i}), d(Nt.Exp.reg{i}), r => G(Nt.Exp.reg{i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.reg{i}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.reg{i}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(i))
-    case Nt.Exp.load{+e0, +i}: P.at.f(idx, 3n, R, f(Nt.Exp.load{e0, i}), d(Nt.Exp.load{e0, i}), r => G(Nt.Exp.load{e0, i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.load{e0, i}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.load{e0, i}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(e0, i))
-    case Nt.Exp.field{+k, +e0, +i}: P.at.f(idx, 4n, R, f(Nt.Exp.field{k, e0, i}), d(Nt.Exp.field{k, e0, i}), r => G(Nt.Exp.field{k, e0, i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.field{k, e0, i}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.field{k, e0, i}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(k, e0, i))
-    case Nt.Exp.byte{+e0, +x}: P.at.f(idx, 5n, R, f(Nt.Exp.byte{e0, x}), d(Nt.Exp.byte{e0, x}), r => G(Nt.Exp.byte{e0, x}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.byte{e0, x}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.byte{e0, x}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(e0, x))
-    case Nt.Exp.op{+o, +x, +y}: P.at.f(idx, 6n, R, f(Nt.Exp.op{o, x, y}), d(Nt.Exp.op{o, x, y}), r => G(Nt.Exp.op{o, x, y}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.op{o, x, y}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.op{o, x, y}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(o, x, y))
-    case Nt.Exp.if{+o, +x, +y, +a, +b}: P.at.f(idx, 7n, R, f(Nt.Exp.if{o, x, y, a, b}), d(Nt.Exp.if{o, x, y, a, b}), r => G(Nt.Exp.if{o, x, y, a, b}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.if{o, x, y, a, b}), Equal.cong(Nt.Exp -> R, R, g => g(Nt.Exp.if{o, x, y, a, b}), exp.mask_f(idx, R, f, d), exp.def_f(R, d), e), hit, h => h(o, x, y, a, b))
+    case Nt.Exp.loc{+i}: P.at.f(idx, 0n, R, f(Nt.Exp.loc{i}), d(Nt.Exp.loc{i}), r => G(Nt.Exp.loc{i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.loc{i}), P.point(Nt.Exp, R, Nt.Exp.loc{i}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.loc{i}), {==}), hit, h => h(i))
+    case Nt.Exp.imm{+w}: P.at.f(idx, 1n, R, f(Nt.Exp.imm{w}), d(Nt.Exp.imm{w}), r => G(Nt.Exp.imm{w}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.imm{w}), P.point(Nt.Exp, R, Nt.Exp.imm{w}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.imm{w}), {==}), hit, h => h(w))
+    case Nt.Exp.reg{+i}: P.at.f(idx, 2n, R, f(Nt.Exp.reg{i}), d(Nt.Exp.reg{i}), r => G(Nt.Exp.reg{i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.reg{i}), P.point(Nt.Exp, R, Nt.Exp.reg{i}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.reg{i}), {==}), hit, h => h(i))
+    case Nt.Exp.load{+e0, +i}: P.at.f(idx, 3n, R, f(Nt.Exp.load{e0, i}), d(Nt.Exp.load{e0, i}), r => G(Nt.Exp.load{e0, i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.load{e0, i}), P.point(Nt.Exp, R, Nt.Exp.load{e0, i}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.load{e0, i}), {==}), hit, h => h(e0, i))
+    case Nt.Exp.field{+k, +e0, +i}: P.at.f(idx, 4n, R, f(Nt.Exp.field{k, e0, i}), d(Nt.Exp.field{k, e0, i}), r => G(Nt.Exp.field{k, e0, i}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.field{k, e0, i}), P.point(Nt.Exp, R, Nt.Exp.field{k, e0, i}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.field{k, e0, i}), {==}), hit, h => h(k, e0, i))
+    case Nt.Exp.byte{+e0, +x}: P.at.f(idx, 5n, R, f(Nt.Exp.byte{e0, x}), d(Nt.Exp.byte{e0, x}), r => G(Nt.Exp.byte{e0, x}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.byte{e0, x}), P.point(Nt.Exp, R, Nt.Exp.byte{e0, x}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.byte{e0, x}), {==}), hit, h => h(e0, x))
+    case Nt.Exp.op{+o, +x, +y}: P.at.f(idx, 6n, R, f(Nt.Exp.op{o, x, y}), d(Nt.Exp.op{o, x, y}), r => G(Nt.Exp.op{o, x, y}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.op{o, x, y}), P.point(Nt.Exp, R, Nt.Exp.op{o, x, y}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.op{o, x, y}), {==}), hit, h => h(o, x, y))
+    case Nt.Exp.if{+o, +x, +y, +a, +b}: P.at.f(idx, 7n, R, f(Nt.Exp.if{o, x, y, a, b}), d(Nt.Exp.if{o, x, y, a, b}), r => G(Nt.Exp.if{o, x, y, a, b}, r), j => Exp.HitF(j, R, f, G), hd(Nt.Exp.if{o, x, y, a, b}), P.point(Nt.Exp, R, Nt.Exp.if{o, x, y, a, b}, exp.sees(R, exp.mask_f(idx, R, f, d)), exp.sees(R, exp.def_f(R, d)), e, d(Nt.Exp.if{o, x, y, a, b}), {==}), hit, h => h(o, x, y, a, b))
 
 # =========================================================================
 # 4. Nt.Ins (16 constructors)
@@ -340,6 +384,36 @@ def exp.at.f(+idx: Nat, -R: Type, ex: Nt.Exp, -f: Nt.Exp -> R, -d: Nt.Exp -> R, 
 # 9:fun 10:exp 11:is_lab 12:lab 13:same 14:rfl 15:nil 16:con 17:none
 # 18:small 19:bits 20:num 21:rel 22:ptr 23:data 24:fwd 25:arr 26:unique
 # =========================================================================
+
+def test.sees(-R: Type, -d: Nt.Test -> R) -> Nt.Test -> R -> Type:
+  P.cases(Nt.Test -> R -> Type,
+    \{Nt.Test.eq: P.Mark(R, d(Nt.Test.eq{}));
+    \{Nt.Test.lt: P.Mark(R, d(Nt.Test.lt{}));
+    \{Nt.Test.is_ctor: P.Mark(R, d(Nt.Test.is_ctor{}));
+    \{Nt.Test.ctor: k => P.Mark(R, d(Nt.Test.ctor{k}));
+    \{Nt.Test.count: k => n => P.Mark(R, d(Nt.Test.count{k, n}));
+    \{Nt.Test.exact: k => n => P.Mark(R, d(Nt.Test.exact{k, n}));
+    \{Nt.Test.is_pair: P.Mark(R, d(Nt.Test.is_pair{}));
+    \{Nt.Test.pair: q => P.Mark(R, d(Nt.Test.pair{q}));
+    \{Nt.Test.live: P.Mark(R, d(Nt.Test.live{}));
+    \{Nt.Test.fun: P.Mark(R, d(Nt.Test.fun{}));
+    \{Nt.Test.exp: P.Mark(R, d(Nt.Test.exp{}));
+    \{Nt.Test.is_lab: P.Mark(R, d(Nt.Test.is_lab{}));
+    \{Nt.Test.lab: k => P.Mark(R, d(Nt.Test.lab{k}));
+    \{Nt.Test.same: P.Mark(R, d(Nt.Test.same{}));
+    \{Nt.Test.rfl: P.Mark(R, d(Nt.Test.rfl{}));
+    \{Nt.Test.nil: P.Mark(R, d(Nt.Test.nil{}));
+    \{Nt.Test.con: P.Mark(R, d(Nt.Test.con{}));
+    \{Nt.Test.none: P.Mark(R, d(Nt.Test.none{}));
+    \{Nt.Test.small: P.Mark(R, d(Nt.Test.small{}));
+    \{Nt.Test.bits: P.Mark(R, d(Nt.Test.bits{}));
+    \{Nt.Test.num: t => P.Mark(R, d(Nt.Test.num{t}));
+    \{Nt.Test.rel: r => P.Mark(R, d(Nt.Test.rel{r}));
+    \{Nt.Test.ptr: P.Mark(R, d(Nt.Test.ptr{}));
+    \{Nt.Test.data: P.Mark(R, d(Nt.Test.data{}));
+    \{Nt.Test.fwd: P.Mark(R, d(Nt.Test.fwd{}));
+    \{Nt.Test.arr: P.Mark(R, d(Nt.Test.arr{}));
+    \{Nt.Test.unique: P.Mark(R, d(Nt.Test.unique{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}})
 
 def test.def_f(-R: Type, d: Nt.Test -> R) -> Nt.Test -> R:
   \{Nt.Test.eq: d(Nt.Test.eq{});
@@ -432,40 +506,40 @@ def Test.HitF(idx: Nat, -R: Type, f: Nt.Test -> R, G: Nt.Test -> R -> Type) -> T
 
 def test.at.f(+idx: Nat, -R: Type, o: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> R, -G: Nt.Test -> R -> Type,
   hd: @+x: Nt.Test -> G(x, d(x)),
-  e: {test.mask_f(idx, R, f, d) == test.def_f(R, d) : Nt.Test -> R},
+  e: {test.sees(R, test.mask_f(idx, R, f, d)) == test.sees(R, test.def_f(R, d)) : Nt.Test -> R -> Type},
   hit: Test.HitF(idx, R, f, G)) -> G(o, f(o)):
   match o:
-    case Nt.Test.eq{}: P.at.f(idx, 0n, R, f(Nt.Test.eq{}), d(Nt.Test.eq{}), r => G(Nt.Test.eq{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.eq{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.eq{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.lt{}: P.at.f(idx, 1n, R, f(Nt.Test.lt{}), d(Nt.Test.lt{}), r => G(Nt.Test.lt{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.lt{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.lt{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.is_ctor{}: P.at.f(idx, 2n, R, f(Nt.Test.is_ctor{}), d(Nt.Test.is_ctor{}), r => G(Nt.Test.is_ctor{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.is_ctor{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.is_ctor{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.ctor{+k}: P.at.f(idx, 3n, R, f(Nt.Test.ctor{k}), d(Nt.Test.ctor{k}), r => G(Nt.Test.ctor{k}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.ctor{k}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.ctor{k}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(k))
-    case Nt.Test.count{+k, +n}: P.at.f(idx, 4n, R, f(Nt.Test.count{k, n}), d(Nt.Test.count{k, n}), r => G(Nt.Test.count{k, n}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.count{k, n}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.count{k, n}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(k, n))
-    case Nt.Test.exact{+k, +n}: P.at.f(idx, 5n, R, f(Nt.Test.exact{k, n}), d(Nt.Test.exact{k, n}), r => G(Nt.Test.exact{k, n}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.exact{k, n}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.exact{k, n}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(k, n))
-    case Nt.Test.is_pair{}: P.at.f(idx, 6n, R, f(Nt.Test.is_pair{}), d(Nt.Test.is_pair{}), r => G(Nt.Test.is_pair{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.is_pair{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.is_pair{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.pair{+q}: P.at.f(idx, 7n, R, f(Nt.Test.pair{q}), d(Nt.Test.pair{q}), r => G(Nt.Test.pair{q}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.pair{q}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.pair{q}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(q))
-    case Nt.Test.live{}: P.at.f(idx, 8n, R, f(Nt.Test.live{}), d(Nt.Test.live{}), r => G(Nt.Test.live{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.live{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.live{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.fun{}: P.at.f(idx, 9n, R, f(Nt.Test.fun{}), d(Nt.Test.fun{}), r => G(Nt.Test.fun{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.fun{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.fun{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.exp{}: P.at.f(idx, 10n, R, f(Nt.Test.exp{}), d(Nt.Test.exp{}), r => G(Nt.Test.exp{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.exp{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.exp{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.is_lab{}: P.at.f(idx, 11n, R, f(Nt.Test.is_lab{}), d(Nt.Test.is_lab{}), r => G(Nt.Test.is_lab{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.is_lab{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.is_lab{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.lab{+k}: P.at.f(idx, 12n, R, f(Nt.Test.lab{k}), d(Nt.Test.lab{k}), r => G(Nt.Test.lab{k}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.lab{k}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.lab{k}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(k))
-    case Nt.Test.same{}: P.at.f(idx, 13n, R, f(Nt.Test.same{}), d(Nt.Test.same{}), r => G(Nt.Test.same{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.same{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.same{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.rfl{}: P.at.f(idx, 14n, R, f(Nt.Test.rfl{}), d(Nt.Test.rfl{}), r => G(Nt.Test.rfl{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.rfl{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.rfl{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.nil{}: P.at.f(idx, 15n, R, f(Nt.Test.nil{}), d(Nt.Test.nil{}), r => G(Nt.Test.nil{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.nil{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.nil{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.con{}: P.at.f(idx, 16n, R, f(Nt.Test.con{}), d(Nt.Test.con{}), r => G(Nt.Test.con{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.con{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.con{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.none{}: P.at.f(idx, 17n, R, f(Nt.Test.none{}), d(Nt.Test.none{}), r => G(Nt.Test.none{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.none{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.none{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.small{}: P.at.f(idx, 18n, R, f(Nt.Test.small{}), d(Nt.Test.small{}), r => G(Nt.Test.small{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.small{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.small{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.bits{}: P.at.f(idx, 19n, R, f(Nt.Test.bits{}), d(Nt.Test.bits{}), r => G(Nt.Test.bits{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.bits{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.bits{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.num{+t}: P.at.f(idx, 20n, R, f(Nt.Test.num{t}), d(Nt.Test.num{t}), r => G(Nt.Test.num{t}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.num{t}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.num{t}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(t))
-    case Nt.Test.rel{+r0}: P.at.f(idx, 21n, R, f(Nt.Test.rel{r0}), d(Nt.Test.rel{r0}), r => G(Nt.Test.rel{r0}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.rel{r0}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.rel{r0}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h(r0))
-    case Nt.Test.ptr{}: P.at.f(idx, 22n, R, f(Nt.Test.ptr{}), d(Nt.Test.ptr{}), r => G(Nt.Test.ptr{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.ptr{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.ptr{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.data{}: P.at.f(idx, 23n, R, f(Nt.Test.data{}), d(Nt.Test.data{}), r => G(Nt.Test.data{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.data{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.data{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.fwd{}: P.at.f(idx, 24n, R, f(Nt.Test.fwd{}), d(Nt.Test.fwd{}), r => G(Nt.Test.fwd{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.fwd{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.fwd{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.arr{}: P.at.f(idx, 25n, R, f(Nt.Test.arr{}), d(Nt.Test.arr{}), r => G(Nt.Test.arr{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.arr{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.arr{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
-    case Nt.Test.unique{}: P.at.f(idx, 26n, R, f(Nt.Test.unique{}), d(Nt.Test.unique{}), r => G(Nt.Test.unique{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.unique{}), Equal.cong(Nt.Test -> R, R, g => g(Nt.Test.unique{}), test.mask_f(idx, R, f, d), test.def_f(R, d), e), hit, h => h)
+    case Nt.Test.eq{}: P.at.f(idx, 0n, R, f(Nt.Test.eq{}), d(Nt.Test.eq{}), r => G(Nt.Test.eq{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.eq{}), P.point(Nt.Test, R, Nt.Test.eq{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.eq{}), {==}), hit, h => h)
+    case Nt.Test.lt{}: P.at.f(idx, 1n, R, f(Nt.Test.lt{}), d(Nt.Test.lt{}), r => G(Nt.Test.lt{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.lt{}), P.point(Nt.Test, R, Nt.Test.lt{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.lt{}), {==}), hit, h => h)
+    case Nt.Test.is_ctor{}: P.at.f(idx, 2n, R, f(Nt.Test.is_ctor{}), d(Nt.Test.is_ctor{}), r => G(Nt.Test.is_ctor{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.is_ctor{}), P.point(Nt.Test, R, Nt.Test.is_ctor{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.is_ctor{}), {==}), hit, h => h)
+    case Nt.Test.ctor{+k}: P.at.f(idx, 3n, R, f(Nt.Test.ctor{k}), d(Nt.Test.ctor{k}), r => G(Nt.Test.ctor{k}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.ctor{k}), P.point(Nt.Test, R, Nt.Test.ctor{k}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.ctor{k}), {==}), hit, h => h(k))
+    case Nt.Test.count{+k, +n}: P.at.f(idx, 4n, R, f(Nt.Test.count{k, n}), d(Nt.Test.count{k, n}), r => G(Nt.Test.count{k, n}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.count{k, n}), P.point(Nt.Test, R, Nt.Test.count{k, n}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.count{k, n}), {==}), hit, h => h(k, n))
+    case Nt.Test.exact{+k, +n}: P.at.f(idx, 5n, R, f(Nt.Test.exact{k, n}), d(Nt.Test.exact{k, n}), r => G(Nt.Test.exact{k, n}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.exact{k, n}), P.point(Nt.Test, R, Nt.Test.exact{k, n}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.exact{k, n}), {==}), hit, h => h(k, n))
+    case Nt.Test.is_pair{}: P.at.f(idx, 6n, R, f(Nt.Test.is_pair{}), d(Nt.Test.is_pair{}), r => G(Nt.Test.is_pair{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.is_pair{}), P.point(Nt.Test, R, Nt.Test.is_pair{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.is_pair{}), {==}), hit, h => h)
+    case Nt.Test.pair{+q}: P.at.f(idx, 7n, R, f(Nt.Test.pair{q}), d(Nt.Test.pair{q}), r => G(Nt.Test.pair{q}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.pair{q}), P.point(Nt.Test, R, Nt.Test.pair{q}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.pair{q}), {==}), hit, h => h(q))
+    case Nt.Test.live{}: P.at.f(idx, 8n, R, f(Nt.Test.live{}), d(Nt.Test.live{}), r => G(Nt.Test.live{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.live{}), P.point(Nt.Test, R, Nt.Test.live{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.live{}), {==}), hit, h => h)
+    case Nt.Test.fun{}: P.at.f(idx, 9n, R, f(Nt.Test.fun{}), d(Nt.Test.fun{}), r => G(Nt.Test.fun{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.fun{}), P.point(Nt.Test, R, Nt.Test.fun{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.fun{}), {==}), hit, h => h)
+    case Nt.Test.exp{}: P.at.f(idx, 10n, R, f(Nt.Test.exp{}), d(Nt.Test.exp{}), r => G(Nt.Test.exp{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.exp{}), P.point(Nt.Test, R, Nt.Test.exp{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.exp{}), {==}), hit, h => h)
+    case Nt.Test.is_lab{}: P.at.f(idx, 11n, R, f(Nt.Test.is_lab{}), d(Nt.Test.is_lab{}), r => G(Nt.Test.is_lab{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.is_lab{}), P.point(Nt.Test, R, Nt.Test.is_lab{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.is_lab{}), {==}), hit, h => h)
+    case Nt.Test.lab{+k}: P.at.f(idx, 12n, R, f(Nt.Test.lab{k}), d(Nt.Test.lab{k}), r => G(Nt.Test.lab{k}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.lab{k}), P.point(Nt.Test, R, Nt.Test.lab{k}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.lab{k}), {==}), hit, h => h(k))
+    case Nt.Test.same{}: P.at.f(idx, 13n, R, f(Nt.Test.same{}), d(Nt.Test.same{}), r => G(Nt.Test.same{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.same{}), P.point(Nt.Test, R, Nt.Test.same{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.same{}), {==}), hit, h => h)
+    case Nt.Test.rfl{}: P.at.f(idx, 14n, R, f(Nt.Test.rfl{}), d(Nt.Test.rfl{}), r => G(Nt.Test.rfl{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.rfl{}), P.point(Nt.Test, R, Nt.Test.rfl{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.rfl{}), {==}), hit, h => h)
+    case Nt.Test.nil{}: P.at.f(idx, 15n, R, f(Nt.Test.nil{}), d(Nt.Test.nil{}), r => G(Nt.Test.nil{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.nil{}), P.point(Nt.Test, R, Nt.Test.nil{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.nil{}), {==}), hit, h => h)
+    case Nt.Test.con{}: P.at.f(idx, 16n, R, f(Nt.Test.con{}), d(Nt.Test.con{}), r => G(Nt.Test.con{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.con{}), P.point(Nt.Test, R, Nt.Test.con{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.con{}), {==}), hit, h => h)
+    case Nt.Test.none{}: P.at.f(idx, 17n, R, f(Nt.Test.none{}), d(Nt.Test.none{}), r => G(Nt.Test.none{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.none{}), P.point(Nt.Test, R, Nt.Test.none{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.none{}), {==}), hit, h => h)
+    case Nt.Test.small{}: P.at.f(idx, 18n, R, f(Nt.Test.small{}), d(Nt.Test.small{}), r => G(Nt.Test.small{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.small{}), P.point(Nt.Test, R, Nt.Test.small{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.small{}), {==}), hit, h => h)
+    case Nt.Test.bits{}: P.at.f(idx, 19n, R, f(Nt.Test.bits{}), d(Nt.Test.bits{}), r => G(Nt.Test.bits{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.bits{}), P.point(Nt.Test, R, Nt.Test.bits{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.bits{}), {==}), hit, h => h)
+    case Nt.Test.num{+t}: P.at.f(idx, 20n, R, f(Nt.Test.num{t}), d(Nt.Test.num{t}), r => G(Nt.Test.num{t}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.num{t}), P.point(Nt.Test, R, Nt.Test.num{t}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.num{t}), {==}), hit, h => h(t))
+    case Nt.Test.rel{+r0}: P.at.f(idx, 21n, R, f(Nt.Test.rel{r0}), d(Nt.Test.rel{r0}), r => G(Nt.Test.rel{r0}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.rel{r0}), P.point(Nt.Test, R, Nt.Test.rel{r0}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.rel{r0}), {==}), hit, h => h(r0))
+    case Nt.Test.ptr{}: P.at.f(idx, 22n, R, f(Nt.Test.ptr{}), d(Nt.Test.ptr{}), r => G(Nt.Test.ptr{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.ptr{}), P.point(Nt.Test, R, Nt.Test.ptr{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.ptr{}), {==}), hit, h => h)
+    case Nt.Test.data{}: P.at.f(idx, 23n, R, f(Nt.Test.data{}), d(Nt.Test.data{}), r => G(Nt.Test.data{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.data{}), P.point(Nt.Test, R, Nt.Test.data{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.data{}), {==}), hit, h => h)
+    case Nt.Test.fwd{}: P.at.f(idx, 24n, R, f(Nt.Test.fwd{}), d(Nt.Test.fwd{}), r => G(Nt.Test.fwd{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.fwd{}), P.point(Nt.Test, R, Nt.Test.fwd{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.fwd{}), {==}), hit, h => h)
+    case Nt.Test.arr{}: P.at.f(idx, 25n, R, f(Nt.Test.arr{}), d(Nt.Test.arr{}), r => G(Nt.Test.arr{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.arr{}), P.point(Nt.Test, R, Nt.Test.arr{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.arr{}), {==}), hit, h => h)
+    case Nt.Test.unique{}: P.at.f(idx, 26n, R, f(Nt.Test.unique{}), d(Nt.Test.unique{}), r => G(Nt.Test.unique{}, r), j => Test.HitF(j, R, f, G), hd(Nt.Test.unique{}), P.point(Nt.Test, R, Nt.Test.unique{}, test.sees(R, test.mask_f(idx, R, f, d)), test.sees(R, test.def_f(R, d)), e, d(Nt.Test.unique{}), {==}), hit, h => h)
 
 # Mask beyond the final constructor to compare on every test shape.
 def test.eq(-R: Type, w: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> R,
-  e: {test.mask_f(27n, R, f, d) == test.def_f(R, d) : Nt.Test -> R}) -> {f(w) == d(w) : R}:
+  e: {test.sees(R, test.mask_f(27n, R, f, d)) == test.sees(R, test.def_f(R, d)) : Nt.Test -> R -> Type}) -> {f(w) == d(w) : R}:
   test.at.f(27n, R, w, f, d, x => r => {r == d(x) : R}, +_ => {==}, e, Unit{})
 
 # =========================================================================
@@ -475,6 +549,44 @@ def test.eq(-R: Type, w: Nt.Test, -f: Nt.Test -> R, -d: Nt.Test -> R,
 # 20:half 21:words 22:slot 23:left 24:right 25:from 26:count 27:arr 28:num
 # 29:mul 30:u32_of_num 31:share 32:keep 33:own 34:fresh
 # =========================================================================
+
+def op.sees(-R: Type, -d: Nt.Op -> R) -> Nt.Op -> R -> Type:
+  P.cases(Nt.Op -> R -> Type,
+    \{Nt.Op.q1: P.Mark(R, d(Nt.Op.q1{}));
+    \{Nt.Op.succ: P.Mark(R, d(Nt.Op.succ{}));
+    \{Nt.Op.cons: P.Mark(R, d(Nt.Op.cons{}));
+    \{Nt.Op.snoc: P.Mark(R, d(Nt.Op.snoc{}));
+    \{Nt.Op.to_u32: P.Mark(R, d(Nt.Op.to_u32{}));
+    \{Nt.Op.label: P.Mark(R, d(Nt.Op.label{}));
+    \{Nt.Op.build: P.Mark(R, d(Nt.Op.build{}));
+    \{Nt.Op.odd: P.Mark(R, d(Nt.Op.odd{}));
+    \{Nt.Op.data: P.Mark(R, d(Nt.Op.data{}));
+    \{Nt.Op.prim: p => P.Mark(R, d(Nt.Op.prim{p}));
+    \{Nt.Op.move: P.Mark(R, d(Nt.Op.move{}));
+    \{Nt.Op.adr: P.Mark(R, d(Nt.Op.adr{}));
+    \{Nt.Op.fwd: P.Mark(R, d(Nt.Op.fwd{}));
+    \{Nt.Op.size: P.Mark(R, d(Nt.Op.size{}));
+    \{Nt.Op.plus: P.Mark(R, d(Nt.Op.plus{}));
+    \{Nt.Op.minus: P.Mark(R, d(Nt.Op.minus{}));
+    \{Nt.Op.at: P.Mark(R, d(Nt.Op.at{}));
+    \{Nt.Op.span: P.Mark(R, d(Nt.Op.span{}));
+    \{Nt.Op.add: P.Mark(R, d(Nt.Op.add{}));
+    \{Nt.Op.sub: P.Mark(R, d(Nt.Op.sub{}));
+    \{Nt.Op.half: P.Mark(R, d(Nt.Op.half{}));
+    \{Nt.Op.words: P.Mark(R, d(Nt.Op.words{}));
+    \{Nt.Op.slot: P.Mark(R, d(Nt.Op.slot{}));
+    \{Nt.Op.left: P.Mark(R, d(Nt.Op.left{}));
+    \{Nt.Op.right: P.Mark(R, d(Nt.Op.right{}));
+    \{Nt.Op.from: P.Mark(R, d(Nt.Op.from{}));
+    \{Nt.Op.count: P.Mark(R, d(Nt.Op.count{}));
+    \{Nt.Op.arr: P.Mark(R, d(Nt.Op.arr{}));
+    \{Nt.Op.num: P.Mark(R, d(Nt.Op.num{}));
+    \{Nt.Op.mul: P.Mark(R, d(Nt.Op.mul{}));
+    \{Nt.Op.u32_of_num: P.Mark(R, d(Nt.Op.u32_of_num{}));
+    \{Nt.Op.share: P.Mark(R, d(Nt.Op.share{}));
+    \{Nt.Op.keep: P.Mark(R, d(Nt.Op.keep{}));
+    \{Nt.Op.own: P.Mark(R, d(Nt.Op.own{}));
+    \{Nt.Op.fresh: P.Mark(R, d(Nt.Op.fresh{})); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}})
 
 def op.def_f(-R: Type, d: Nt.Op -> R) -> Nt.Op -> R:
   \{Nt.Op.q1: d(Nt.Op.q1{});
@@ -591,48 +703,48 @@ def Op.HitF(idx: Nat, -R: Type, f: Nt.Op -> R, G: Nt.Op -> R -> Type) -> Type:
 
 def op.at.f(+idx: Nat, -R: Type, o: Nt.Op, -f: Nt.Op -> R, -d: Nt.Op -> R, -G: Nt.Op -> R -> Type,
   hd: @+x: Nt.Op -> G(x, d(x)),
-  e: {op.mask_f(idx, R, f, d) == op.def_f(R, d) : Nt.Op -> R},
+  e: {op.sees(R, op.mask_f(idx, R, f, d)) == op.sees(R, op.def_f(R, d)) : Nt.Op -> R -> Type},
   hit: Op.HitF(idx, R, f, G)) -> G(o, f(o)):
   match o:
-    case Nt.Op.q1{}: P.at.f(idx, 0n, R, f(Nt.Op.q1{}), d(Nt.Op.q1{}), r => G(Nt.Op.q1{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.q1{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.q1{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.succ{}: P.at.f(idx, 1n, R, f(Nt.Op.succ{}), d(Nt.Op.succ{}), r => G(Nt.Op.succ{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.succ{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.succ{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.cons{}: P.at.f(idx, 2n, R, f(Nt.Op.cons{}), d(Nt.Op.cons{}), r => G(Nt.Op.cons{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.cons{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.cons{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.snoc{}: P.at.f(idx, 3n, R, f(Nt.Op.snoc{}), d(Nt.Op.snoc{}), r => G(Nt.Op.snoc{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.snoc{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.snoc{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.to_u32{}: P.at.f(idx, 4n, R, f(Nt.Op.to_u32{}), d(Nt.Op.to_u32{}), r => G(Nt.Op.to_u32{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.to_u32{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.to_u32{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.label{}: P.at.f(idx, 5n, R, f(Nt.Op.label{}), d(Nt.Op.label{}), r => G(Nt.Op.label{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.label{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.label{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.build{}: P.at.f(idx, 6n, R, f(Nt.Op.build{}), d(Nt.Op.build{}), r => G(Nt.Op.build{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.build{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.build{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.odd{}: P.at.f(idx, 7n, R, f(Nt.Op.odd{}), d(Nt.Op.odd{}), r => G(Nt.Op.odd{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.odd{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.odd{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.data{}: P.at.f(idx, 8n, R, f(Nt.Op.data{}), d(Nt.Op.data{}), r => G(Nt.Op.data{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.data{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.data{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.prim{+p}: P.at.f(idx, 9n, R, f(Nt.Op.prim{p}), d(Nt.Op.prim{p}), r => G(Nt.Op.prim{p}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.prim{p}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.prim{p}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h(p))
-    case Nt.Op.move{}: P.at.f(idx, 10n, R, f(Nt.Op.move{}), d(Nt.Op.move{}), r => G(Nt.Op.move{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.move{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.move{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.adr{}: P.at.f(idx, 11n, R, f(Nt.Op.adr{}), d(Nt.Op.adr{}), r => G(Nt.Op.adr{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.adr{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.adr{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.fwd{}: P.at.f(idx, 12n, R, f(Nt.Op.fwd{}), d(Nt.Op.fwd{}), r => G(Nt.Op.fwd{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.fwd{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.fwd{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.size{}: P.at.f(idx, 13n, R, f(Nt.Op.size{}), d(Nt.Op.size{}), r => G(Nt.Op.size{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.size{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.size{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.plus{}: P.at.f(idx, 14n, R, f(Nt.Op.plus{}), d(Nt.Op.plus{}), r => G(Nt.Op.plus{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.plus{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.plus{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.minus{}: P.at.f(idx, 15n, R, f(Nt.Op.minus{}), d(Nt.Op.minus{}), r => G(Nt.Op.minus{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.minus{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.minus{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.at{}: P.at.f(idx, 16n, R, f(Nt.Op.at{}), d(Nt.Op.at{}), r => G(Nt.Op.at{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.at{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.at{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.span{}: P.at.f(idx, 17n, R, f(Nt.Op.span{}), d(Nt.Op.span{}), r => G(Nt.Op.span{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.span{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.span{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.add{}: P.at.f(idx, 18n, R, f(Nt.Op.add{}), d(Nt.Op.add{}), r => G(Nt.Op.add{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.add{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.add{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.sub{}: P.at.f(idx, 19n, R, f(Nt.Op.sub{}), d(Nt.Op.sub{}), r => G(Nt.Op.sub{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.sub{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.sub{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.half{}: P.at.f(idx, 20n, R, f(Nt.Op.half{}), d(Nt.Op.half{}), r => G(Nt.Op.half{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.half{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.half{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.words{}: P.at.f(idx, 21n, R, f(Nt.Op.words{}), d(Nt.Op.words{}), r => G(Nt.Op.words{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.words{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.words{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.slot{}: P.at.f(idx, 22n, R, f(Nt.Op.slot{}), d(Nt.Op.slot{}), r => G(Nt.Op.slot{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.slot{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.slot{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.left{}: P.at.f(idx, 23n, R, f(Nt.Op.left{}), d(Nt.Op.left{}), r => G(Nt.Op.left{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.left{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.left{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.right{}: P.at.f(idx, 24n, R, f(Nt.Op.right{}), d(Nt.Op.right{}), r => G(Nt.Op.right{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.right{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.right{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.from{}: P.at.f(idx, 25n, R, f(Nt.Op.from{}), d(Nt.Op.from{}), r => G(Nt.Op.from{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.from{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.from{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.count{}: P.at.f(idx, 26n, R, f(Nt.Op.count{}), d(Nt.Op.count{}), r => G(Nt.Op.count{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.count{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.count{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.arr{}: P.at.f(idx, 27n, R, f(Nt.Op.arr{}), d(Nt.Op.arr{}), r => G(Nt.Op.arr{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.arr{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.arr{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.num{}: P.at.f(idx, 28n, R, f(Nt.Op.num{}), d(Nt.Op.num{}), r => G(Nt.Op.num{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.num{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.num{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.mul{}: P.at.f(idx, 29n, R, f(Nt.Op.mul{}), d(Nt.Op.mul{}), r => G(Nt.Op.mul{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.mul{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.mul{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.u32_of_num{}: P.at.f(idx, 30n, R, f(Nt.Op.u32_of_num{}), d(Nt.Op.u32_of_num{}), r => G(Nt.Op.u32_of_num{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.u32_of_num{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.u32_of_num{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.share{}: P.at.f(idx, 31n, R, f(Nt.Op.share{}), d(Nt.Op.share{}), r => G(Nt.Op.share{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.share{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.share{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.keep{}: P.at.f(idx, 32n, R, f(Nt.Op.keep{}), d(Nt.Op.keep{}), r => G(Nt.Op.keep{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.keep{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.keep{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.own{}: P.at.f(idx, 33n, R, f(Nt.Op.own{}), d(Nt.Op.own{}), r => G(Nt.Op.own{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.own{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.own{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
-    case Nt.Op.fresh{}: P.at.f(idx, 34n, R, f(Nt.Op.fresh{}), d(Nt.Op.fresh{}), r => G(Nt.Op.fresh{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.fresh{}), Equal.cong(Nt.Op -> R, R, g => g(Nt.Op.fresh{}), op.mask_f(idx, R, f, d), op.def_f(R, d), e), hit, h => h)
+    case Nt.Op.q1{}: P.at.f(idx, 0n, R, f(Nt.Op.q1{}), d(Nt.Op.q1{}), r => G(Nt.Op.q1{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.q1{}), P.point(Nt.Op, R, Nt.Op.q1{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.q1{}), {==}), hit, h => h)
+    case Nt.Op.succ{}: P.at.f(idx, 1n, R, f(Nt.Op.succ{}), d(Nt.Op.succ{}), r => G(Nt.Op.succ{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.succ{}), P.point(Nt.Op, R, Nt.Op.succ{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.succ{}), {==}), hit, h => h)
+    case Nt.Op.cons{}: P.at.f(idx, 2n, R, f(Nt.Op.cons{}), d(Nt.Op.cons{}), r => G(Nt.Op.cons{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.cons{}), P.point(Nt.Op, R, Nt.Op.cons{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.cons{}), {==}), hit, h => h)
+    case Nt.Op.snoc{}: P.at.f(idx, 3n, R, f(Nt.Op.snoc{}), d(Nt.Op.snoc{}), r => G(Nt.Op.snoc{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.snoc{}), P.point(Nt.Op, R, Nt.Op.snoc{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.snoc{}), {==}), hit, h => h)
+    case Nt.Op.to_u32{}: P.at.f(idx, 4n, R, f(Nt.Op.to_u32{}), d(Nt.Op.to_u32{}), r => G(Nt.Op.to_u32{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.to_u32{}), P.point(Nt.Op, R, Nt.Op.to_u32{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.to_u32{}), {==}), hit, h => h)
+    case Nt.Op.label{}: P.at.f(idx, 5n, R, f(Nt.Op.label{}), d(Nt.Op.label{}), r => G(Nt.Op.label{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.label{}), P.point(Nt.Op, R, Nt.Op.label{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.label{}), {==}), hit, h => h)
+    case Nt.Op.build{}: P.at.f(idx, 6n, R, f(Nt.Op.build{}), d(Nt.Op.build{}), r => G(Nt.Op.build{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.build{}), P.point(Nt.Op, R, Nt.Op.build{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.build{}), {==}), hit, h => h)
+    case Nt.Op.odd{}: P.at.f(idx, 7n, R, f(Nt.Op.odd{}), d(Nt.Op.odd{}), r => G(Nt.Op.odd{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.odd{}), P.point(Nt.Op, R, Nt.Op.odd{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.odd{}), {==}), hit, h => h)
+    case Nt.Op.data{}: P.at.f(idx, 8n, R, f(Nt.Op.data{}), d(Nt.Op.data{}), r => G(Nt.Op.data{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.data{}), P.point(Nt.Op, R, Nt.Op.data{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.data{}), {==}), hit, h => h)
+    case Nt.Op.prim{+p}: P.at.f(idx, 9n, R, f(Nt.Op.prim{p}), d(Nt.Op.prim{p}), r => G(Nt.Op.prim{p}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.prim{p}), P.point(Nt.Op, R, Nt.Op.prim{p}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.prim{p}), {==}), hit, h => h(p))
+    case Nt.Op.move{}: P.at.f(idx, 10n, R, f(Nt.Op.move{}), d(Nt.Op.move{}), r => G(Nt.Op.move{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.move{}), P.point(Nt.Op, R, Nt.Op.move{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.move{}), {==}), hit, h => h)
+    case Nt.Op.adr{}: P.at.f(idx, 11n, R, f(Nt.Op.adr{}), d(Nt.Op.adr{}), r => G(Nt.Op.adr{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.adr{}), P.point(Nt.Op, R, Nt.Op.adr{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.adr{}), {==}), hit, h => h)
+    case Nt.Op.fwd{}: P.at.f(idx, 12n, R, f(Nt.Op.fwd{}), d(Nt.Op.fwd{}), r => G(Nt.Op.fwd{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.fwd{}), P.point(Nt.Op, R, Nt.Op.fwd{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.fwd{}), {==}), hit, h => h)
+    case Nt.Op.size{}: P.at.f(idx, 13n, R, f(Nt.Op.size{}), d(Nt.Op.size{}), r => G(Nt.Op.size{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.size{}), P.point(Nt.Op, R, Nt.Op.size{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.size{}), {==}), hit, h => h)
+    case Nt.Op.plus{}: P.at.f(idx, 14n, R, f(Nt.Op.plus{}), d(Nt.Op.plus{}), r => G(Nt.Op.plus{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.plus{}), P.point(Nt.Op, R, Nt.Op.plus{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.plus{}), {==}), hit, h => h)
+    case Nt.Op.minus{}: P.at.f(idx, 15n, R, f(Nt.Op.minus{}), d(Nt.Op.minus{}), r => G(Nt.Op.minus{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.minus{}), P.point(Nt.Op, R, Nt.Op.minus{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.minus{}), {==}), hit, h => h)
+    case Nt.Op.at{}: P.at.f(idx, 16n, R, f(Nt.Op.at{}), d(Nt.Op.at{}), r => G(Nt.Op.at{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.at{}), P.point(Nt.Op, R, Nt.Op.at{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.at{}), {==}), hit, h => h)
+    case Nt.Op.span{}: P.at.f(idx, 17n, R, f(Nt.Op.span{}), d(Nt.Op.span{}), r => G(Nt.Op.span{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.span{}), P.point(Nt.Op, R, Nt.Op.span{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.span{}), {==}), hit, h => h)
+    case Nt.Op.add{}: P.at.f(idx, 18n, R, f(Nt.Op.add{}), d(Nt.Op.add{}), r => G(Nt.Op.add{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.add{}), P.point(Nt.Op, R, Nt.Op.add{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.add{}), {==}), hit, h => h)
+    case Nt.Op.sub{}: P.at.f(idx, 19n, R, f(Nt.Op.sub{}), d(Nt.Op.sub{}), r => G(Nt.Op.sub{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.sub{}), P.point(Nt.Op, R, Nt.Op.sub{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.sub{}), {==}), hit, h => h)
+    case Nt.Op.half{}: P.at.f(idx, 20n, R, f(Nt.Op.half{}), d(Nt.Op.half{}), r => G(Nt.Op.half{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.half{}), P.point(Nt.Op, R, Nt.Op.half{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.half{}), {==}), hit, h => h)
+    case Nt.Op.words{}: P.at.f(idx, 21n, R, f(Nt.Op.words{}), d(Nt.Op.words{}), r => G(Nt.Op.words{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.words{}), P.point(Nt.Op, R, Nt.Op.words{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.words{}), {==}), hit, h => h)
+    case Nt.Op.slot{}: P.at.f(idx, 22n, R, f(Nt.Op.slot{}), d(Nt.Op.slot{}), r => G(Nt.Op.slot{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.slot{}), P.point(Nt.Op, R, Nt.Op.slot{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.slot{}), {==}), hit, h => h)
+    case Nt.Op.left{}: P.at.f(idx, 23n, R, f(Nt.Op.left{}), d(Nt.Op.left{}), r => G(Nt.Op.left{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.left{}), P.point(Nt.Op, R, Nt.Op.left{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.left{}), {==}), hit, h => h)
+    case Nt.Op.right{}: P.at.f(idx, 24n, R, f(Nt.Op.right{}), d(Nt.Op.right{}), r => G(Nt.Op.right{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.right{}), P.point(Nt.Op, R, Nt.Op.right{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.right{}), {==}), hit, h => h)
+    case Nt.Op.from{}: P.at.f(idx, 25n, R, f(Nt.Op.from{}), d(Nt.Op.from{}), r => G(Nt.Op.from{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.from{}), P.point(Nt.Op, R, Nt.Op.from{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.from{}), {==}), hit, h => h)
+    case Nt.Op.count{}: P.at.f(idx, 26n, R, f(Nt.Op.count{}), d(Nt.Op.count{}), r => G(Nt.Op.count{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.count{}), P.point(Nt.Op, R, Nt.Op.count{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.count{}), {==}), hit, h => h)
+    case Nt.Op.arr{}: P.at.f(idx, 27n, R, f(Nt.Op.arr{}), d(Nt.Op.arr{}), r => G(Nt.Op.arr{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.arr{}), P.point(Nt.Op, R, Nt.Op.arr{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.arr{}), {==}), hit, h => h)
+    case Nt.Op.num{}: P.at.f(idx, 28n, R, f(Nt.Op.num{}), d(Nt.Op.num{}), r => G(Nt.Op.num{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.num{}), P.point(Nt.Op, R, Nt.Op.num{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.num{}), {==}), hit, h => h)
+    case Nt.Op.mul{}: P.at.f(idx, 29n, R, f(Nt.Op.mul{}), d(Nt.Op.mul{}), r => G(Nt.Op.mul{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.mul{}), P.point(Nt.Op, R, Nt.Op.mul{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.mul{}), {==}), hit, h => h)
+    case Nt.Op.u32_of_num{}: P.at.f(idx, 30n, R, f(Nt.Op.u32_of_num{}), d(Nt.Op.u32_of_num{}), r => G(Nt.Op.u32_of_num{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.u32_of_num{}), P.point(Nt.Op, R, Nt.Op.u32_of_num{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.u32_of_num{}), {==}), hit, h => h)
+    case Nt.Op.share{}: P.at.f(idx, 31n, R, f(Nt.Op.share{}), d(Nt.Op.share{}), r => G(Nt.Op.share{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.share{}), P.point(Nt.Op, R, Nt.Op.share{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.share{}), {==}), hit, h => h)
+    case Nt.Op.keep{}: P.at.f(idx, 32n, R, f(Nt.Op.keep{}), d(Nt.Op.keep{}), r => G(Nt.Op.keep{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.keep{}), P.point(Nt.Op, R, Nt.Op.keep{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.keep{}), {==}), hit, h => h)
+    case Nt.Op.own{}: P.at.f(idx, 33n, R, f(Nt.Op.own{}), d(Nt.Op.own{}), r => G(Nt.Op.own{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.own{}), P.point(Nt.Op, R, Nt.Op.own{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.own{}), {==}), hit, h => h)
+    case Nt.Op.fresh{}: P.at.f(idx, 34n, R, f(Nt.Op.fresh{}), d(Nt.Op.fresh{}), r => G(Nt.Op.fresh{}, r), j => Op.HitF(j, R, f, G), hd(Nt.Op.fresh{}), P.point(Nt.Op, R, Nt.Op.fresh{}, op.sees(R, op.mask_f(idx, R, f, d)), op.sees(R, op.def_f(R, d)), e, d(Nt.Op.fresh{}), {==}), hit, h => h)
 
 def op.at(+idx: Nat, o: Nt.Op, -pr: Nt.Op -> Bool, -G: Nt.Op -> Type,
   +h: {pr(o) == True{} : Bool},
-  e: {op.mask_f(idx, Bool, pr, _ => False{}) == op.def_f(Bool, _ => False{}) : Nt.Op -> Bool},
+  e: {op.sees(Bool, op.mask_f(idx, Bool, pr, _ => False{})) == op.sees(Bool, op.def_f(Bool, _ => False{})) : Nt.Op -> Bool -> Type},
   hit: Op.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(o):
   op.at.f(idx, Bool, o, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)
 
@@ -644,6 +756,39 @@ def op.at(+idx: Nat, o: Nt.Op, -pr: Nt.Op -> Bool, -G: Nt.Op -> Type,
 # 20:u32_shrn 21:u32_to_nat 22:u32_count 23:u32_from_nat 24:u32_fit
 # 25:word_u32 26:word_nat 27:u32_word 28:word_tail 29:f32
 # =========================================================================
+
+def prim.sees(-R: Type, -d: Nt.Prim -> R) -> Nt.Prim -> R -> Type:
+  P.cases(Nt.Prim -> R -> Type,
+    \{Nt.Prim.nat_add: P.Mark(R, d(Nt.Prim.nat_add{}));
+    \{Nt.Prim.nat_sub: P.Mark(R, d(Nt.Prim.nat_sub{}));
+    \{Nt.Prim.nat_mul: P.Mark(R, d(Nt.Prim.nat_mul{}));
+    \{Nt.Prim.nat_double: P.Mark(R, d(Nt.Prim.nat_double{}));
+    \{Nt.Prim.nat_pred: P.Mark(R, d(Nt.Prim.nat_pred{}));
+    \{Nt.Prim.nat_div: P.Mark(R, d(Nt.Prim.nat_div{}));
+    \{Nt.Prim.nat_mod: P.Mark(R, d(Nt.Prim.nat_mod{}));
+    \{Nt.Prim.u32_add: P.Mark(R, d(Nt.Prim.u32_add{}));
+    \{Nt.Prim.u32_sub: P.Mark(R, d(Nt.Prim.u32_sub{}));
+    \{Nt.Prim.u32_mul: P.Mark(R, d(Nt.Prim.u32_mul{}));
+    \{Nt.Prim.u32_div: P.Mark(R, d(Nt.Prim.u32_div{}));
+    \{Nt.Prim.u32_mod: P.Mark(R, d(Nt.Prim.u32_mod{}));
+    \{Nt.Prim.u32_and: P.Mark(R, d(Nt.Prim.u32_and{}));
+    \{Nt.Prim.u32_or: P.Mark(R, d(Nt.Prim.u32_or{}));
+    \{Nt.Prim.u32_xor: P.Mark(R, d(Nt.Prim.u32_xor{}));
+    \{Nt.Prim.u32_not: P.Mark(R, d(Nt.Prim.u32_not{}));
+    \{Nt.Prim.u32_inc: P.Mark(R, d(Nt.Prim.u32_inc{}));
+    \{Nt.Prim.u32_shl: P.Mark(R, d(Nt.Prim.u32_shl{}));
+    \{Nt.Prim.u32_shr: P.Mark(R, d(Nt.Prim.u32_shr{}));
+    \{Nt.Prim.u32_shln: P.Mark(R, d(Nt.Prim.u32_shln{}));
+    \{Nt.Prim.u32_shrn: P.Mark(R, d(Nt.Prim.u32_shrn{}));
+    \{Nt.Prim.u32_to_nat: P.Mark(R, d(Nt.Prim.u32_to_nat{}));
+    \{Nt.Prim.u32_count: c => P.Mark(R, d(Nt.Prim.u32_count{c}));
+    \{Nt.Prim.u32_from_nat: P.Mark(R, d(Nt.Prim.u32_from_nat{}));
+    \{Nt.Prim.u32_fit: n => P.Mark(R, d(Nt.Prim.u32_fit{n}));
+    \{Nt.Prim.word_u32: n => P.Mark(R, d(Nt.Prim.word_u32{n}));
+    \{Nt.Prim.word_nat: n => P.Mark(R, d(Nt.Prim.word_nat{n}));
+    \{Nt.Prim.u32_word: P.Mark(R, d(Nt.Prim.u32_word{}));
+    \{Nt.Prim.word_tail: n => P.Mark(R, d(Nt.Prim.word_tail{n}));
+    \{Nt.Prim.f32: o => P.Mark(R, d(Nt.Prim.f32{o})); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}})
 
 def prim.def_f(-R: Type, d: Nt.Prim -> R) -> Nt.Prim -> R:
   \{Nt.Prim.nat_add: d(Nt.Prim.nat_add{});
@@ -745,42 +890,42 @@ def Prim.HitF(idx: Nat, -R: Type, f: Nt.Prim -> R, G: Nt.Prim -> R -> Type) -> T
 
 def prim.at.f(+idx: Nat, -R: Type, p: Nt.Prim, -f: Nt.Prim -> R, -d: Nt.Prim -> R, -G: Nt.Prim -> R -> Type,
   hd: @+x: Nt.Prim -> G(x, d(x)),
-  e: {prim.mask_f(idx, R, f, d) == prim.def_f(R, d) : Nt.Prim -> R},
+  e: {prim.sees(R, prim.mask_f(idx, R, f, d)) == prim.sees(R, prim.def_f(R, d)) : Nt.Prim -> R -> Type},
   hit: Prim.HitF(idx, R, f, G)) -> G(p, f(p)):
   match p:
-    case Nt.Prim.nat_add{}: P.at.f(idx, 0n, R, f(Nt.Prim.nat_add{}), d(Nt.Prim.nat_add{}), r => G(Nt.Prim.nat_add{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_add{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_add{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.nat_sub{}: P.at.f(idx, 1n, R, f(Nt.Prim.nat_sub{}), d(Nt.Prim.nat_sub{}), r => G(Nt.Prim.nat_sub{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_sub{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_sub{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.nat_mul{}: P.at.f(idx, 2n, R, f(Nt.Prim.nat_mul{}), d(Nt.Prim.nat_mul{}), r => G(Nt.Prim.nat_mul{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_mul{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_mul{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.nat_double{}: P.at.f(idx, 3n, R, f(Nt.Prim.nat_double{}), d(Nt.Prim.nat_double{}), r => G(Nt.Prim.nat_double{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_double{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_double{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.nat_pred{}: P.at.f(idx, 4n, R, f(Nt.Prim.nat_pred{}), d(Nt.Prim.nat_pred{}), r => G(Nt.Prim.nat_pred{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_pred{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_pred{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.nat_div{}: P.at.f(idx, 5n, R, f(Nt.Prim.nat_div{}), d(Nt.Prim.nat_div{}), r => G(Nt.Prim.nat_div{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_div{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_div{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.nat_mod{}: P.at.f(idx, 6n, R, f(Nt.Prim.nat_mod{}), d(Nt.Prim.nat_mod{}), r => G(Nt.Prim.nat_mod{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_mod{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.nat_mod{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_add{}: P.at.f(idx, 7n, R, f(Nt.Prim.u32_add{}), d(Nt.Prim.u32_add{}), r => G(Nt.Prim.u32_add{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_add{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_add{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_sub{}: P.at.f(idx, 8n, R, f(Nt.Prim.u32_sub{}), d(Nt.Prim.u32_sub{}), r => G(Nt.Prim.u32_sub{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_sub{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_sub{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_mul{}: P.at.f(idx, 9n, R, f(Nt.Prim.u32_mul{}), d(Nt.Prim.u32_mul{}), r => G(Nt.Prim.u32_mul{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_mul{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_mul{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_div{}: P.at.f(idx, 10n, R, f(Nt.Prim.u32_div{}), d(Nt.Prim.u32_div{}), r => G(Nt.Prim.u32_div{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_div{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_div{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_mod{}: P.at.f(idx, 11n, R, f(Nt.Prim.u32_mod{}), d(Nt.Prim.u32_mod{}), r => G(Nt.Prim.u32_mod{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_mod{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_mod{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_and{}: P.at.f(idx, 12n, R, f(Nt.Prim.u32_and{}), d(Nt.Prim.u32_and{}), r => G(Nt.Prim.u32_and{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_and{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_and{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_or{}: P.at.f(idx, 13n, R, f(Nt.Prim.u32_or{}), d(Nt.Prim.u32_or{}), r => G(Nt.Prim.u32_or{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_or{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_or{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_xor{}: P.at.f(idx, 14n, R, f(Nt.Prim.u32_xor{}), d(Nt.Prim.u32_xor{}), r => G(Nt.Prim.u32_xor{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_xor{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_xor{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_not{}: P.at.f(idx, 15n, R, f(Nt.Prim.u32_not{}), d(Nt.Prim.u32_not{}), r => G(Nt.Prim.u32_not{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_not{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_not{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_inc{}: P.at.f(idx, 16n, R, f(Nt.Prim.u32_inc{}), d(Nt.Prim.u32_inc{}), r => G(Nt.Prim.u32_inc{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_inc{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_inc{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_shl{}: P.at.f(idx, 17n, R, f(Nt.Prim.u32_shl{}), d(Nt.Prim.u32_shl{}), r => G(Nt.Prim.u32_shl{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shl{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_shl{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_shr{}: P.at.f(idx, 18n, R, f(Nt.Prim.u32_shr{}), d(Nt.Prim.u32_shr{}), r => G(Nt.Prim.u32_shr{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shr{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_shr{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_shln{}: P.at.f(idx, 19n, R, f(Nt.Prim.u32_shln{}), d(Nt.Prim.u32_shln{}), r => G(Nt.Prim.u32_shln{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shln{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_shln{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_shrn{}: P.at.f(idx, 20n, R, f(Nt.Prim.u32_shrn{}), d(Nt.Prim.u32_shrn{}), r => G(Nt.Prim.u32_shrn{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shrn{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_shrn{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_to_nat{}: P.at.f(idx, 21n, R, f(Nt.Prim.u32_to_nat{}), d(Nt.Prim.u32_to_nat{}), r => G(Nt.Prim.u32_to_nat{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_to_nat{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_to_nat{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_count{+c}: P.at.f(idx, 22n, R, f(Nt.Prim.u32_count{c}), d(Nt.Prim.u32_count{c}), r => G(Nt.Prim.u32_count{c}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_count{c}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_count{c}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h(c))
-    case Nt.Prim.u32_from_nat{}: P.at.f(idx, 23n, R, f(Nt.Prim.u32_from_nat{}), d(Nt.Prim.u32_from_nat{}), r => G(Nt.Prim.u32_from_nat{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_from_nat{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_from_nat{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.u32_fit{+n}: P.at.f(idx, 24n, R, f(Nt.Prim.u32_fit{n}), d(Nt.Prim.u32_fit{n}), r => G(Nt.Prim.u32_fit{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_fit{n}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_fit{n}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h(n))
-    case Nt.Prim.word_u32{+n}: P.at.f(idx, 25n, R, f(Nt.Prim.word_u32{n}), d(Nt.Prim.word_u32{n}), r => G(Nt.Prim.word_u32{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.word_u32{n}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.word_u32{n}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h(n))
-    case Nt.Prim.word_nat{+n}: P.at.f(idx, 26n, R, f(Nt.Prim.word_nat{n}), d(Nt.Prim.word_nat{n}), r => G(Nt.Prim.word_nat{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.word_nat{n}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.word_nat{n}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h(n))
-    case Nt.Prim.u32_word{}: P.at.f(idx, 27n, R, f(Nt.Prim.u32_word{}), d(Nt.Prim.u32_word{}), r => G(Nt.Prim.u32_word{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_word{}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.u32_word{}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h)
-    case Nt.Prim.word_tail{+n}: P.at.f(idx, 28n, R, f(Nt.Prim.word_tail{n}), d(Nt.Prim.word_tail{n}), r => G(Nt.Prim.word_tail{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.word_tail{n}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.word_tail{n}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h(n))
-    case Nt.Prim.f32{+o}: P.at.f(idx, 29n, R, f(Nt.Prim.f32{o}), d(Nt.Prim.f32{o}), r => G(Nt.Prim.f32{o}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.f32{o}), Equal.cong(Nt.Prim -> R, R, g => g(Nt.Prim.f32{o}), prim.mask_f(idx, R, f, d), prim.def_f(R, d), e), hit, h => h(o))
+    case Nt.Prim.nat_add{}: P.at.f(idx, 0n, R, f(Nt.Prim.nat_add{}), d(Nt.Prim.nat_add{}), r => G(Nt.Prim.nat_add{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_add{}), P.point(Nt.Prim, R, Nt.Prim.nat_add{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_add{}), {==}), hit, h => h)
+    case Nt.Prim.nat_sub{}: P.at.f(idx, 1n, R, f(Nt.Prim.nat_sub{}), d(Nt.Prim.nat_sub{}), r => G(Nt.Prim.nat_sub{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_sub{}), P.point(Nt.Prim, R, Nt.Prim.nat_sub{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_sub{}), {==}), hit, h => h)
+    case Nt.Prim.nat_mul{}: P.at.f(idx, 2n, R, f(Nt.Prim.nat_mul{}), d(Nt.Prim.nat_mul{}), r => G(Nt.Prim.nat_mul{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_mul{}), P.point(Nt.Prim, R, Nt.Prim.nat_mul{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_mul{}), {==}), hit, h => h)
+    case Nt.Prim.nat_double{}: P.at.f(idx, 3n, R, f(Nt.Prim.nat_double{}), d(Nt.Prim.nat_double{}), r => G(Nt.Prim.nat_double{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_double{}), P.point(Nt.Prim, R, Nt.Prim.nat_double{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_double{}), {==}), hit, h => h)
+    case Nt.Prim.nat_pred{}: P.at.f(idx, 4n, R, f(Nt.Prim.nat_pred{}), d(Nt.Prim.nat_pred{}), r => G(Nt.Prim.nat_pred{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_pred{}), P.point(Nt.Prim, R, Nt.Prim.nat_pred{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_pred{}), {==}), hit, h => h)
+    case Nt.Prim.nat_div{}: P.at.f(idx, 5n, R, f(Nt.Prim.nat_div{}), d(Nt.Prim.nat_div{}), r => G(Nt.Prim.nat_div{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_div{}), P.point(Nt.Prim, R, Nt.Prim.nat_div{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_div{}), {==}), hit, h => h)
+    case Nt.Prim.nat_mod{}: P.at.f(idx, 6n, R, f(Nt.Prim.nat_mod{}), d(Nt.Prim.nat_mod{}), r => G(Nt.Prim.nat_mod{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.nat_mod{}), P.point(Nt.Prim, R, Nt.Prim.nat_mod{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.nat_mod{}), {==}), hit, h => h)
+    case Nt.Prim.u32_add{}: P.at.f(idx, 7n, R, f(Nt.Prim.u32_add{}), d(Nt.Prim.u32_add{}), r => G(Nt.Prim.u32_add{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_add{}), P.point(Nt.Prim, R, Nt.Prim.u32_add{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_add{}), {==}), hit, h => h)
+    case Nt.Prim.u32_sub{}: P.at.f(idx, 8n, R, f(Nt.Prim.u32_sub{}), d(Nt.Prim.u32_sub{}), r => G(Nt.Prim.u32_sub{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_sub{}), P.point(Nt.Prim, R, Nt.Prim.u32_sub{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_sub{}), {==}), hit, h => h)
+    case Nt.Prim.u32_mul{}: P.at.f(idx, 9n, R, f(Nt.Prim.u32_mul{}), d(Nt.Prim.u32_mul{}), r => G(Nt.Prim.u32_mul{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_mul{}), P.point(Nt.Prim, R, Nt.Prim.u32_mul{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_mul{}), {==}), hit, h => h)
+    case Nt.Prim.u32_div{}: P.at.f(idx, 10n, R, f(Nt.Prim.u32_div{}), d(Nt.Prim.u32_div{}), r => G(Nt.Prim.u32_div{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_div{}), P.point(Nt.Prim, R, Nt.Prim.u32_div{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_div{}), {==}), hit, h => h)
+    case Nt.Prim.u32_mod{}: P.at.f(idx, 11n, R, f(Nt.Prim.u32_mod{}), d(Nt.Prim.u32_mod{}), r => G(Nt.Prim.u32_mod{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_mod{}), P.point(Nt.Prim, R, Nt.Prim.u32_mod{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_mod{}), {==}), hit, h => h)
+    case Nt.Prim.u32_and{}: P.at.f(idx, 12n, R, f(Nt.Prim.u32_and{}), d(Nt.Prim.u32_and{}), r => G(Nt.Prim.u32_and{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_and{}), P.point(Nt.Prim, R, Nt.Prim.u32_and{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_and{}), {==}), hit, h => h)
+    case Nt.Prim.u32_or{}: P.at.f(idx, 13n, R, f(Nt.Prim.u32_or{}), d(Nt.Prim.u32_or{}), r => G(Nt.Prim.u32_or{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_or{}), P.point(Nt.Prim, R, Nt.Prim.u32_or{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_or{}), {==}), hit, h => h)
+    case Nt.Prim.u32_xor{}: P.at.f(idx, 14n, R, f(Nt.Prim.u32_xor{}), d(Nt.Prim.u32_xor{}), r => G(Nt.Prim.u32_xor{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_xor{}), P.point(Nt.Prim, R, Nt.Prim.u32_xor{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_xor{}), {==}), hit, h => h)
+    case Nt.Prim.u32_not{}: P.at.f(idx, 15n, R, f(Nt.Prim.u32_not{}), d(Nt.Prim.u32_not{}), r => G(Nt.Prim.u32_not{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_not{}), P.point(Nt.Prim, R, Nt.Prim.u32_not{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_not{}), {==}), hit, h => h)
+    case Nt.Prim.u32_inc{}: P.at.f(idx, 16n, R, f(Nt.Prim.u32_inc{}), d(Nt.Prim.u32_inc{}), r => G(Nt.Prim.u32_inc{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_inc{}), P.point(Nt.Prim, R, Nt.Prim.u32_inc{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_inc{}), {==}), hit, h => h)
+    case Nt.Prim.u32_shl{}: P.at.f(idx, 17n, R, f(Nt.Prim.u32_shl{}), d(Nt.Prim.u32_shl{}), r => G(Nt.Prim.u32_shl{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shl{}), P.point(Nt.Prim, R, Nt.Prim.u32_shl{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_shl{}), {==}), hit, h => h)
+    case Nt.Prim.u32_shr{}: P.at.f(idx, 18n, R, f(Nt.Prim.u32_shr{}), d(Nt.Prim.u32_shr{}), r => G(Nt.Prim.u32_shr{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shr{}), P.point(Nt.Prim, R, Nt.Prim.u32_shr{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_shr{}), {==}), hit, h => h)
+    case Nt.Prim.u32_shln{}: P.at.f(idx, 19n, R, f(Nt.Prim.u32_shln{}), d(Nt.Prim.u32_shln{}), r => G(Nt.Prim.u32_shln{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shln{}), P.point(Nt.Prim, R, Nt.Prim.u32_shln{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_shln{}), {==}), hit, h => h)
+    case Nt.Prim.u32_shrn{}: P.at.f(idx, 20n, R, f(Nt.Prim.u32_shrn{}), d(Nt.Prim.u32_shrn{}), r => G(Nt.Prim.u32_shrn{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_shrn{}), P.point(Nt.Prim, R, Nt.Prim.u32_shrn{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_shrn{}), {==}), hit, h => h)
+    case Nt.Prim.u32_to_nat{}: P.at.f(idx, 21n, R, f(Nt.Prim.u32_to_nat{}), d(Nt.Prim.u32_to_nat{}), r => G(Nt.Prim.u32_to_nat{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_to_nat{}), P.point(Nt.Prim, R, Nt.Prim.u32_to_nat{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_to_nat{}), {==}), hit, h => h)
+    case Nt.Prim.u32_count{+c}: P.at.f(idx, 22n, R, f(Nt.Prim.u32_count{c}), d(Nt.Prim.u32_count{c}), r => G(Nt.Prim.u32_count{c}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_count{c}), P.point(Nt.Prim, R, Nt.Prim.u32_count{c}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_count{c}), {==}), hit, h => h(c))
+    case Nt.Prim.u32_from_nat{}: P.at.f(idx, 23n, R, f(Nt.Prim.u32_from_nat{}), d(Nt.Prim.u32_from_nat{}), r => G(Nt.Prim.u32_from_nat{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_from_nat{}), P.point(Nt.Prim, R, Nt.Prim.u32_from_nat{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_from_nat{}), {==}), hit, h => h)
+    case Nt.Prim.u32_fit{+n}: P.at.f(idx, 24n, R, f(Nt.Prim.u32_fit{n}), d(Nt.Prim.u32_fit{n}), r => G(Nt.Prim.u32_fit{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_fit{n}), P.point(Nt.Prim, R, Nt.Prim.u32_fit{n}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_fit{n}), {==}), hit, h => h(n))
+    case Nt.Prim.word_u32{+n}: P.at.f(idx, 25n, R, f(Nt.Prim.word_u32{n}), d(Nt.Prim.word_u32{n}), r => G(Nt.Prim.word_u32{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.word_u32{n}), P.point(Nt.Prim, R, Nt.Prim.word_u32{n}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.word_u32{n}), {==}), hit, h => h(n))
+    case Nt.Prim.word_nat{+n}: P.at.f(idx, 26n, R, f(Nt.Prim.word_nat{n}), d(Nt.Prim.word_nat{n}), r => G(Nt.Prim.word_nat{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.word_nat{n}), P.point(Nt.Prim, R, Nt.Prim.word_nat{n}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.word_nat{n}), {==}), hit, h => h(n))
+    case Nt.Prim.u32_word{}: P.at.f(idx, 27n, R, f(Nt.Prim.u32_word{}), d(Nt.Prim.u32_word{}), r => G(Nt.Prim.u32_word{}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.u32_word{}), P.point(Nt.Prim, R, Nt.Prim.u32_word{}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.u32_word{}), {==}), hit, h => h)
+    case Nt.Prim.word_tail{+n}: P.at.f(idx, 28n, R, f(Nt.Prim.word_tail{n}), d(Nt.Prim.word_tail{n}), r => G(Nt.Prim.word_tail{n}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.word_tail{n}), P.point(Nt.Prim, R, Nt.Prim.word_tail{n}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.word_tail{n}), {==}), hit, h => h(n))
+    case Nt.Prim.f32{+o}: P.at.f(idx, 29n, R, f(Nt.Prim.f32{o}), d(Nt.Prim.f32{o}), r => G(Nt.Prim.f32{o}, r), j => Prim.HitF(j, R, f, G), hd(Nt.Prim.f32{o}), P.point(Nt.Prim, R, Nt.Prim.f32{o}, prim.sees(R, prim.mask_f(idx, R, f, d)), prim.sees(R, prim.def_f(R, d)), e, d(Nt.Prim.f32{o}), {==}), hit, h => h(o))
 
 def prim.at(+idx: Nat, p: Nt.Prim, -pr: Nt.Prim -> Bool, -G: Nt.Prim -> Type,
   +h: {pr(p) == True{} : Bool},
-  e: {prim.mask_f(idx, Bool, pr, _ => False{}) == prim.def_f(Bool, _ => False{}) : Nt.Prim -> Bool},
+  e: {prim.sees(Bool, prim.mask_f(idx, Bool, pr, _ => False{})) == prim.sees(Bool, prim.def_f(Bool, _ => False{})) : Nt.Prim -> Bool -> Type},
   hit: Prim.HitF(idx, Bool, pr, u => b => @+e0: {b == True{} : Bool} -> G(u))) -> G(p):
   prim.at.f(idx, Bool, p, pr, _ => False{}, u => b => @+e0: {b == True{} : Bool} -> G(u), u => hb => K.ff(G(u), hb), e, hit)(h)

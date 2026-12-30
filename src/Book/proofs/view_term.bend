@@ -10,6 +10,19 @@ import ../../Shared/proofs/view_pick.bend as P
 # 0:Var 1:Ref 2:Ann 3:Let 4:Typ 5:Min 6:All 7:Lam 8:App 9:Sig
 # 10:Tup 11:Prj 12:Enu 13:Lab 14:Mat 15:Efq 16:Eql 17:Rfl 18:Rwt
 
+def term.sees(-R: Type, -d: Bk.Term -> R) -> Bk.Term -> R -> Type:
+  P.cases(Bk.Term -> R -> Type,
+    \{Bk.Term.Var: i => P.Mark(R, d(Bk.Term.Var{i})); \{Bk.Term.Ref: k => P.Mark(R, d(Bk.Term.Ref{k}));
+    \{Bk.Term.Ann: x => T => P.Mark(R, d(Bk.Term.Ann{x, T})); \{Bk.Term.Let: q => v => f => P.Mark(R, d(Bk.Term.Let{q, v, f}));
+    \{Bk.Term.Typ: q => P.Mark(R, d(Bk.Term.Typ{q})); \{Bk.Term.Min: a => b => P.Mark(R, d(Bk.Term.Min{a, b}));
+    \{Bk.Term.All: q => A => B => P.Mark(R, d(Bk.Term.All{q, A, B})); \{Bk.Term.Lam: q => f => P.Mark(R, d(Bk.Term.Lam{q, f}));
+    \{Bk.Term.App: q => f => x => P.Mark(R, d(Bk.Term.App{q, f, x})); \{Bk.Term.Sig: q => A => B => P.Mark(R, d(Bk.Term.Sig{q, A, B}));
+    \{Bk.Term.Tup: q => a => b => P.Mark(R, d(Bk.Term.Tup{q, a, b})); \{Bk.Term.Prj: h => P.Mark(R, d(Bk.Term.Prj{h}));
+    \{Bk.Term.Enu: ks => P.Mark(R, d(Bk.Term.Enu{ks})); \{Bk.Term.Lab: k => P.Mark(R, d(Bk.Term.Lab{k}));
+    \{Bk.Term.Mat: k => h => m => P.Mark(R, d(Bk.Term.Mat{k, h, m})); \{Bk.Term.Efq: P.Mark(R, d(Bk.Term.Efq{}));
+    \{Bk.Term.Eql: a => b => T => P.Mark(R, d(Bk.Term.Eql{a, b, T})); \{Bk.Term.Rfl: P.Mark(R, d(Bk.Term.Rfl{}));
+    \{Bk.Term.Rwt: e => P0 => f => P.Mark(R, d(Bk.Term.Rwt{e, P0, f})); \{}}}}}}}}}}}}}}}}}}}})
+
 def term.def_f(-R: Type, d: Bk.Term -> R) -> Bk.Term -> R:
   \{Bk.Term.Var: i => d(Bk.Term.Var{i}); \{Bk.Term.Ref: k => d(Bk.Term.Ref{k});
   \{Bk.Term.Ann: x => T => d(Bk.Term.Ann{x, T}); \{Bk.Term.Let: q => v => f => d(Bk.Term.Let{q, v, f});
@@ -68,55 +81,55 @@ def Term.HitF(idx: Nat, -R: Type, f: Bk.Term -> R, G: Bk.Term -> R -> Type) -> T
 
 def term.at.f(+idx: Nat, -R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
-  e: {term.mask_f(idx, R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_f(idx, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   hit: Term.HitF(idx, R, f, G)) -> G(t, f(t)):
   match t:
     case Bk.Term.Var{+i}:
-      P.at.f(idx, 0n, R, f(Bk.Term.Var{i}), d(Bk.Term.Var{i}), r => G(Bk.Term.Var{i}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Var{i}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(i))
+      P.at.f(idx, 0n, R, f(Bk.Term.Var{i}), d(Bk.Term.Var{i}), r => G(Bk.Term.Var{i}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Var{i}), P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}), hit, h => h(i))
     case Bk.Term.Ref{+k}:
-      P.at.f(idx, 1n, R, f(Bk.Term.Ref{k}), d(Bk.Term.Ref{k}), r => G(Bk.Term.Ref{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(k))
+      P.at.f(idx, 1n, R, f(Bk.Term.Ref{k}), d(Bk.Term.Ref{k}), r => G(Bk.Term.Ref{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ref{k}), P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}), hit, h => h(k))
     case Bk.Term.Ann{+x, +T}:
-      P.at.f(idx, 2n, R, f(Bk.Term.Ann{x, T}), d(Bk.Term.Ann{x, T}), r => G(Bk.Term.Ann{x, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ann{x, T}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(x, T))
+      P.at.f(idx, 2n, R, f(Bk.Term.Ann{x, T}), d(Bk.Term.Ann{x, T}), r => G(Bk.Term.Ann{x, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ann{x, T}), P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}), hit, h => h(x, T))
     case Bk.Term.Let{+q, +v, +fn}:
-      P.at.f(idx, 3n, R, f(Bk.Term.Let{q, v, fn}), d(Bk.Term.Let{q, v, fn}), r => G(Bk.Term.Let{q, v, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Let{q, v, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q, v, fn))
+      P.at.f(idx, 3n, R, f(Bk.Term.Let{q, v, fn}), d(Bk.Term.Let{q, v, fn}), r => G(Bk.Term.Let{q, v, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Let{q, v, fn}), P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}), hit, h => h(q, v, fn))
     case Bk.Term.Typ{+q}:
-      P.at.f(idx, 4n, R, f(Bk.Term.Typ{q}), d(Bk.Term.Typ{q}), r => G(Bk.Term.Typ{q}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Typ{q}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q))
+      P.at.f(idx, 4n, R, f(Bk.Term.Typ{q}), d(Bk.Term.Typ{q}), r => G(Bk.Term.Typ{q}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Typ{q}), P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}), hit, h => h(q))
     case Bk.Term.Min{+a, +b}:
-      P.at.f(idx, 5n, R, f(Bk.Term.Min{a, b}), d(Bk.Term.Min{a, b}), r => G(Bk.Term.Min{a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(a, b))
+      P.at.f(idx, 5n, R, f(Bk.Term.Min{a, b}), d(Bk.Term.Min{a, b}), r => G(Bk.Term.Min{a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Min{a, b}), P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}), hit, h => h(a, b))
     case Bk.Term.All{+q, +A, +B}:
-      P.at.f(idx, 6n, R, f(Bk.Term.All{q, A, B}), d(Bk.Term.All{q, A, B}), r => G(Bk.Term.All{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.All{q, A, B}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q, A, B))
+      P.at.f(idx, 6n, R, f(Bk.Term.All{q, A, B}), d(Bk.Term.All{q, A, B}), r => G(Bk.Term.All{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.All{q, A, B}), P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}), hit, h => h(q, A, B))
     case Bk.Term.Lam{+q, +fn}:
-      P.at.f(idx, 7n, R, f(Bk.Term.Lam{q, fn}), d(Bk.Term.Lam{q, fn}), r => G(Bk.Term.Lam{q, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lam{q, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q, fn))
+      P.at.f(idx, 7n, R, f(Bk.Term.Lam{q, fn}), d(Bk.Term.Lam{q, fn}), r => G(Bk.Term.Lam{q, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lam{q, fn}), P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}), hit, h => h(q, fn))
     case Bk.Term.App{+q, +fn, +x}:
-      P.at.f(idx, 8n, R, f(Bk.Term.App{q, fn, x}), d(Bk.Term.App{q, fn, x}), r => G(Bk.Term.App{q, fn, x}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.App{q, fn, x}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q, fn, x))
+      P.at.f(idx, 8n, R, f(Bk.Term.App{q, fn, x}), d(Bk.Term.App{q, fn, x}), r => G(Bk.Term.App{q, fn, x}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.App{q, fn, x}), P.point(Bk.Term, R, Bk.Term.App{q, fn, x}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.App{q, fn, x}), {==}), hit, h => h(q, fn, x))
     case Bk.Term.Sig{+q, +A, +B}:
-      P.at.f(idx, 9n, R, f(Bk.Term.Sig{q, A, B}), d(Bk.Term.Sig{q, A, B}), r => G(Bk.Term.Sig{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Sig{q, A, B}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q, A, B))
+      P.at.f(idx, 9n, R, f(Bk.Term.Sig{q, A, B}), d(Bk.Term.Sig{q, A, B}), r => G(Bk.Term.Sig{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Sig{q, A, B}), P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}), hit, h => h(q, A, B))
     case Bk.Term.Tup{+q, +a, +b}:
-      P.at.f(idx, 10n, R, f(Bk.Term.Tup{q, a, b}), d(Bk.Term.Tup{q, a, b}), r => G(Bk.Term.Tup{q, a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(q, a, b))
+      P.at.f(idx, 10n, R, f(Bk.Term.Tup{q, a, b}), d(Bk.Term.Tup{q, a, b}), r => G(Bk.Term.Tup{q, a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Tup{q, a, b}), P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}), hit, h => h(q, a, b))
     case Bk.Term.Prj{+h0}:
-      P.at.f(idx, 11n, R, f(Bk.Term.Prj{h0}), d(Bk.Term.Prj{h0}), r => G(Bk.Term.Prj{h0}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Prj{h0}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h0}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(h0))
+      P.at.f(idx, 11n, R, f(Bk.Term.Prj{h0}), d(Bk.Term.Prj{h0}), r => G(Bk.Term.Prj{h0}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Prj{h0}), P.point(Bk.Term, R, Bk.Term.Prj{h0}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h0}), {==}), hit, h => h(h0))
     case Bk.Term.Enu{+ks}:
-      P.at.f(idx, 12n, R, f(Bk.Term.Enu{ks}), d(Bk.Term.Enu{ks}), r => G(Bk.Term.Enu{ks}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Enu{ks}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(ks))
+      P.at.f(idx, 12n, R, f(Bk.Term.Enu{ks}), d(Bk.Term.Enu{ks}), r => G(Bk.Term.Enu{ks}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Enu{ks}), P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}), hit, h => h(ks))
     case Bk.Term.Lab{+k}:
-      P.at.f(idx, 13n, R, f(Bk.Term.Lab{k}), d(Bk.Term.Lab{k}), r => G(Bk.Term.Lab{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lab{k}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(k))
+      P.at.f(idx, 13n, R, f(Bk.Term.Lab{k}), d(Bk.Term.Lab{k}), r => G(Bk.Term.Lab{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lab{k}), P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}), hit, h => h(k))
     case Bk.Term.Mat{+k, +h0, +m}:
-      P.at.f(idx, 14n, R, f(Bk.Term.Mat{k, h0, m}), d(Bk.Term.Mat{k, h0, m}), r => G(Bk.Term.Mat{k, h0, m}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Mat{k, h0, m}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h0, m}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(k, h0, m))
+      P.at.f(idx, 14n, R, f(Bk.Term.Mat{k, h0, m}), d(Bk.Term.Mat{k, h0, m}), r => G(Bk.Term.Mat{k, h0, m}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Mat{k, h0, m}), P.point(Bk.Term, R, Bk.Term.Mat{k, h0, m}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h0, m}), {==}), hit, h => h(k, h0, m))
     case Bk.Term.Efq{}:
-      P.at.f(idx, 15n, R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}), r => G(Bk.Term.Efq{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Efq{}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h)
+      P.at.f(idx, 15n, R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}), r => G(Bk.Term.Efq{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Efq{}), P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}), hit, h => h)
     case Bk.Term.Eql{+a, +b, +T}:
-      P.at.f(idx, 16n, R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(a, b, T))
+      P.at.f(idx, 16n, R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}), hit, h => h(a, b, T))
     case Bk.Term.Rfl{}:
-      P.at.f(idx, 17n, R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h)
+      P.at.f(idx, 17n, R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}), hit, h => h)
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      P.at.f(idx, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f(idx, R, f, d), term.def_f(R, d), e), hit, h => h(e0, P0, fn))
+      P.at.f(idx, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f(idx, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}), hit, h => h(e0, P0, fn))
 
 def term.except(+idx: Nat, -R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
-  e: {term.mask_f(idx, R, f, g) == term.def_f(R, g) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_f(idx, R, f, g)) == term.sees(R, term.def_f(R, g)) : Bk.Term -> R -> Type},
   hit: Term.HitF(idx, R, f, x => y => {y == g(x) : R})) -> {f(v) == g(v) : R}:
   term.at.f(idx, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, hit)
 
 def term.eq(-R: Type, v: Bk.Term, -f: Bk.Term -> R, -g: Bk.Term -> R,
-  e: {term.def_f(R, f) == term.def_f(R, g) : Bk.Term -> R}) -> {f(v) == g(v) : R}:
+  e: {term.sees(R, term.def_f(R, f)) == term.sees(R, term.def_f(R, g)) : Bk.Term -> R -> Type}) -> {f(v) == g(v) : R}:
   term.at.f(19n, R, v, f, g, x => y => {y == g(x) : R}, _ => {==}, e, Unit{})
 
 def term.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
@@ -142,47 +155,47 @@ def term.mask_f2(+i0: Nat, +i1: Nat, -R: Type, f: Bk.Term -> R, d: Bk.Term -> R)
 
 def term.at.f2(+i0: Nat, +i1: Nat, -R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
-  e: {term.mask_f2(i0, i1, R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_f2(i0, i1, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   h0: Term.HitF(i0, R, f, G), h1: Term.HitF(i1, R, f, G)) -> G(t, f(t)):
   match t:
     case Bk.Term.Var{+i}:
-      P.at.f2(i0, i1, 0n, R, f(Bk.Term.Var{i}), d(Bk.Term.Var{i}), r => G(Bk.Term.Var{i}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Var{i}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(i))
+      P.at.f2(i0, i1, 0n, R, f(Bk.Term.Var{i}), d(Bk.Term.Var{i}), r => G(Bk.Term.Var{i}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Var{i}), P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}), h0, h1, h => h(i))
     case Bk.Term.Ref{+k}:
-      P.at.f2(i0, i1, 1n, R, f(Bk.Term.Ref{k}), d(Bk.Term.Ref{k}), r => G(Bk.Term.Ref{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ref{k}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(k))
+      P.at.f2(i0, i1, 1n, R, f(Bk.Term.Ref{k}), d(Bk.Term.Ref{k}), r => G(Bk.Term.Ref{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ref{k}), P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}), h0, h1, h => h(k))
     case Bk.Term.Ann{+x, +T}:
-      P.at.f2(i0, i1, 2n, R, f(Bk.Term.Ann{x, T}), d(Bk.Term.Ann{x, T}), r => G(Bk.Term.Ann{x, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ann{x, T}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(x, T))
+      P.at.f2(i0, i1, 2n, R, f(Bk.Term.Ann{x, T}), d(Bk.Term.Ann{x, T}), r => G(Bk.Term.Ann{x, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Ann{x, T}), P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}), h0, h1, h => h(x, T))
     case Bk.Term.Let{+q, +v, +fn}:
-      P.at.f2(i0, i1, 3n, R, f(Bk.Term.Let{q, v, fn}), d(Bk.Term.Let{q, v, fn}), r => G(Bk.Term.Let{q, v, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Let{q, v, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q, v, fn))
+      P.at.f2(i0, i1, 3n, R, f(Bk.Term.Let{q, v, fn}), d(Bk.Term.Let{q, v, fn}), r => G(Bk.Term.Let{q, v, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Let{q, v, fn}), P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}), h0, h1, h => h(q, v, fn))
     case Bk.Term.Typ{+q}:
-      P.at.f2(i0, i1, 4n, R, f(Bk.Term.Typ{q}), d(Bk.Term.Typ{q}), r => G(Bk.Term.Typ{q}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Typ{q}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q))
+      P.at.f2(i0, i1, 4n, R, f(Bk.Term.Typ{q}), d(Bk.Term.Typ{q}), r => G(Bk.Term.Typ{q}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Typ{q}), P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}), h0, h1, h => h(q))
     case Bk.Term.Min{+a, +b}:
-      P.at.f2(i0, i1, 5n, R, f(Bk.Term.Min{a, b}), d(Bk.Term.Min{a, b}), r => G(Bk.Term.Min{a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Min{a, b}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(a, b))
+      P.at.f2(i0, i1, 5n, R, f(Bk.Term.Min{a, b}), d(Bk.Term.Min{a, b}), r => G(Bk.Term.Min{a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Min{a, b}), P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}), h0, h1, h => h(a, b))
     case Bk.Term.All{+q, +A, +B}:
-      P.at.f2(i0, i1, 6n, R, f(Bk.Term.All{q, A, B}), d(Bk.Term.All{q, A, B}), r => G(Bk.Term.All{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.All{q, A, B}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q, A, B))
+      P.at.f2(i0, i1, 6n, R, f(Bk.Term.All{q, A, B}), d(Bk.Term.All{q, A, B}), r => G(Bk.Term.All{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.All{q, A, B}), P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}), h0, h1, h => h(q, A, B))
     case Bk.Term.Lam{+q, +fn}:
-      P.at.f2(i0, i1, 7n, R, f(Bk.Term.Lam{q, fn}), d(Bk.Term.Lam{q, fn}), r => G(Bk.Term.Lam{q, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lam{q, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q, fn))
+      P.at.f2(i0, i1, 7n, R, f(Bk.Term.Lam{q, fn}), d(Bk.Term.Lam{q, fn}), r => G(Bk.Term.Lam{q, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lam{q, fn}), P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}), h0, h1, h => h(q, fn))
     case Bk.Term.App{+q, +fn, +x}:
-      P.at.f2(i0, i1, 8n, R, f(Bk.Term.App{q, fn, x}), d(Bk.Term.App{q, fn, x}), r => G(Bk.Term.App{q, fn, x}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.App{q, fn, x}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q, fn, x))
+      P.at.f2(i0, i1, 8n, R, f(Bk.Term.App{q, fn, x}), d(Bk.Term.App{q, fn, x}), r => G(Bk.Term.App{q, fn, x}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.App{q, fn, x}), P.point(Bk.Term, R, Bk.Term.App{q, fn, x}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.App{q, fn, x}), {==}), h0, h1, h => h(q, fn, x))
     case Bk.Term.Sig{+q, +A, +B}:
-      P.at.f2(i0, i1, 9n, R, f(Bk.Term.Sig{q, A, B}), d(Bk.Term.Sig{q, A, B}), r => G(Bk.Term.Sig{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Sig{q, A, B}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q, A, B))
+      P.at.f2(i0, i1, 9n, R, f(Bk.Term.Sig{q, A, B}), d(Bk.Term.Sig{q, A, B}), r => G(Bk.Term.Sig{q, A, B}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Sig{q, A, B}), P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}), h0, h1, h => h(q, A, B))
     case Bk.Term.Tup{+q, +a, +b}:
-      P.at.f2(i0, i1, 10n, R, f(Bk.Term.Tup{q, a, b}), d(Bk.Term.Tup{q, a, b}), r => G(Bk.Term.Tup{q, a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Tup{q, a, b}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(q, a, b))
+      P.at.f2(i0, i1, 10n, R, f(Bk.Term.Tup{q, a, b}), d(Bk.Term.Tup{q, a, b}), r => G(Bk.Term.Tup{q, a, b}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Tup{q, a, b}), P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}), h0, h1, h => h(q, a, b))
     case Bk.Term.Prj{+h}:
-      P.at.f2(i0, i1, 11n, R, f(Bk.Term.Prj{h}), d(Bk.Term.Prj{h}), r => G(Bk.Term.Prj{h}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Prj{h}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h2 => h2(h))
+      P.at.f2(i0, i1, 11n, R, f(Bk.Term.Prj{h}), d(Bk.Term.Prj{h}), r => G(Bk.Term.Prj{h}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Prj{h}), P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}), h0, h1, h2 => h2(h))
     case Bk.Term.Enu{+ks}:
-      P.at.f2(i0, i1, 12n, R, f(Bk.Term.Enu{ks}), d(Bk.Term.Enu{ks}), r => G(Bk.Term.Enu{ks}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Enu{ks}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(ks))
+      P.at.f2(i0, i1, 12n, R, f(Bk.Term.Enu{ks}), d(Bk.Term.Enu{ks}), r => G(Bk.Term.Enu{ks}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Enu{ks}), P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}), h0, h1, h => h(ks))
     case Bk.Term.Lab{+k}:
-      P.at.f2(i0, i1, 13n, R, f(Bk.Term.Lab{k}), d(Bk.Term.Lab{k}), r => G(Bk.Term.Lab{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lab{k}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(k))
+      P.at.f2(i0, i1, 13n, R, f(Bk.Term.Lab{k}), d(Bk.Term.Lab{k}), r => G(Bk.Term.Lab{k}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Lab{k}), P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}), h0, h1, h => h(k))
     case Bk.Term.Mat{+k, +h, +m}:
-      P.at.f2(i0, i1, 14n, R, f(Bk.Term.Mat{k, h, m}), d(Bk.Term.Mat{k, h, m}), r => G(Bk.Term.Mat{k, h, m}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Mat{k, h, m}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h2 => h2(k, h, m))
+      P.at.f2(i0, i1, 14n, R, f(Bk.Term.Mat{k, h, m}), d(Bk.Term.Mat{k, h, m}), r => G(Bk.Term.Mat{k, h, m}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Mat{k, h, m}), P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}), h0, h1, h2 => h2(k, h, m))
     case Bk.Term.Efq{}:
-      P.at.f2(i0, i1, 15n, R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}), r => G(Bk.Term.Efq{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Efq{}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h)
+      P.at.f2(i0, i1, 15n, R, f(Bk.Term.Efq{}), d(Bk.Term.Efq{}), r => G(Bk.Term.Efq{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Efq{}), P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}), h0, h1, h => h)
     case Bk.Term.Eql{+a, +b, +T}:
-      P.at.f2(i0, i1, 16n, R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(a, b, T))
+      P.at.f2(i0, i1, 16n, R, f(Bk.Term.Eql{a, b, T}), d(Bk.Term.Eql{a, b, T}), r => G(Bk.Term.Eql{a, b, T}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Eql{a, b, T}), P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}), h0, h1, h => h(a, b, T))
     case Bk.Term.Rfl{}:
-      P.at.f2(i0, i1, 17n, R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h)
+      P.at.f2(i0, i1, 17n, R, f(Bk.Term.Rfl{}), d(Bk.Term.Rfl{}), r => G(Bk.Term.Rfl{}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rfl{}), P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}), h0, h1, h => h)
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      P.at.f2(i0, i1, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f2(i0, i1, R, f, d), term.def_f(R, d), e), h0, h1, h => h(e0, P0, fn))
+      P.at.f2(i0, i1, 18n, R, f(Bk.Term.Rwt{e0, P0, fn}), d(Bk.Term.Rwt{e0, P0, fn}), r => G(Bk.Term.Rwt{e0, P0, fn}, r), n => Term.HitF(n, R, f, G), hd(Bk.Term.Rwt{e0, P0, fn}), P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f2(i0, i1, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}), h0, h1, h => h(e0, P0, fn))
 
 def Tup.Sub(~G: Bk.Term -> Type, t: Bk.Term) -> Type:
   match t:
@@ -585,7 +598,7 @@ def walk_def(-R: Type, +t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.T
 
 def term.at.walk(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
-  e: {term.mask_walk(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_walk(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
   happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   hprj: @+h: Bk.Term -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
@@ -603,33 +616,33 @@ def term.at.walk(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: B
     case Bk.Term.Efq{}:
       hefq
     case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
-      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
     case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
     case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Tup{+q, +a, +b}:
-      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 # 3-hit redex dispatch on Bk.Term (hits: Lam, Prj, Mat; else default d)
 # ---------------------------------------------------------------------
@@ -657,7 +670,7 @@ def term.mask_redex(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
 
 def term.at.redex(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
-  e: {term.mask_redex(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_redex(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
   hprj: @+h: Bk.Term -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
   hmat: @+k: List<&2, Word(8n)> -> @+h: Bk.Term -> @+m: Bk.Term -> G(Bk.Term.Mat{k, h, m}, f(Bk.Term.Mat{k, h, m}))) -> G(t, f(t)):
@@ -669,37 +682,37 @@ def term.at.redex(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: 
     case Bk.Term.Mat{+k, +h, +m}:
       hmat(k, h, m)
     case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
-      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
     case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
     case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.App{+q, +fn, +x}:
-      walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.App{q, fn, x}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.App{q, fn, x}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Tup{+q, +a, +b}:
-      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Efq{}:
-      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_redex(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_redex(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 # 8-hit step/non-former dispatch on Bk.Term (hits: Var, Ref, Ann, Let, Min, App, Tup, Rwt; else default d)
 # --------------------------------------------------------------------------------------------------------
@@ -727,7 +740,7 @@ def term.mask_step(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
 
 def term.at.step(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
-  e: {term.mask_step(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_step(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   hvar: @+i: Nat -> G(Bk.Term.Var{i}, f(Bk.Term.Var{i})),
   href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
   hann: @+x: Bk.Term -> @+T: Bk.Term -> G(Bk.Term.Ann{x, T}, f(Bk.Term.Ann{x, T})),
@@ -754,27 +767,27 @@ def term.at.step(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: B
     case Bk.Term.Rwt{+e0, +P0, +fn}:
       hrwt(e0, P0, fn)
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Lam{+q, +fn}:
-      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Prj{+h}:
-      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Mat{+k, +h, +m}:
-      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
     case Bk.Term.Efq{}:
-      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
 
 # Inductive Bk.Term dispatch combinators (structural recursion on hit children, default hd elsewhere)
 # ---------------------------------------------------------------------------------------------------
@@ -782,94 +795,94 @@ def term.at.step(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: B
 def term.app_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_f(8n, R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~e: {term.sees(R, term.mask_f(8n, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.App{+q, +fn, +x}:
       happ(q, fn, x, term.app_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~happ, fn))
     case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
-      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
     case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
     case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Lam{+q, +fn}:
-      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Tup{+q, +a, +b}:
-      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}))
     case Bk.Term.Prj{+h}:
-      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Mat{+k, +h, +m}:
-      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
     case Bk.Term.Efq{}:
-      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f(8n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f(8n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 def term.tup_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_f(10n, R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~e: {term.sees(R, term.mask_f(10n, R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
   t: Bk.Term) -> G(t, f(t)):
   match t:
     case Bk.Term.Tup{+q, +a, +b}:
       htup(q, a, b, term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, a), term.tup_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, b))
     case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
-      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
     case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
     case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Lam{+q, +fn}:
-      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
     case Bk.Term.App{+q, +fn, +x}:
-      walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.App{q, fn, x}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.App{q, fn, x}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Prj{+h}:
-      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Mat{+k, +h, +m}:
-      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
     case Bk.Term.Efq{}:
-      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_f(10n, R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_f(10n, R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 def term.mask_vals(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
   \{Bk.Term.Var: i => f(Bk.Term.Var{i});
@@ -895,7 +908,7 @@ def term.mask_vals(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
 def term.vals_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_vals(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~e: {term.sees(R, term.mask_vals(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ihf: G(fn, f(fn)) -> @ihx: G(x, f(x)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
@@ -908,42 +921,42 @@ def term.vals_ind(
     case Bk.Term.Tup{+q, +a, +b}:
       htup(q, a, b, term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, a), term.vals_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~href, ~happ, ~htup, b))
     case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
     case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Lam{+q, +fn}:
-      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Prj{+h}:
-      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Mat{+k, +h, +m}:
-      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
     case Bk.Term.Efq{}:
-      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_vals(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_vals(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 def term.walk_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_walk(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~e: {term.sees(R, term.mask_walk(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~hlam: @+q: Bk.Quan -> @+fn: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.Lam{q, fn}, f(Bk.Term.Lam{q, fn})),
   ~happ: @+q: Bk.Quan -> @+fn: Bk.Term -> @+x: Bk.Term -> @ih: G(fn, f(fn)) -> G(Bk.Term.App{q, fn, x}, f(Bk.Term.App{q, fn, x})),
   ~hprj: @+h: Bk.Term -> @ih: G(h, f(h)) -> G(Bk.Term.Prj{h}, f(Bk.Term.Prj{h})),
@@ -962,38 +975,38 @@ def term.walk_ind(
     case Bk.Term.Efq{}:
       hefq
     case Bk.Term.Var{+i}:
-      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
     case Bk.Term.Ref{+k}:
-      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
     case Bk.Term.Ann{+x, +T}:
-      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
     case Bk.Term.Let{+q, +v, +fn}:
-      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.Min{+a, +b}:
-      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Tup{+q, +a, +b}:
-      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
     case Bk.Term.Rwt{+e0, +P0, +fn}:
-      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_walk(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_walk(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 def term.step_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_step(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~e: {term.sees(R, term.mask_step(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~hvar: @+i: Nat -> G(Bk.Term.Var{i}, f(Bk.Term.Var{i})),
   ~href: @+k: List<&2, Word(8n)> -> G(Bk.Term.Ref{k}, f(Bk.Term.Ref{k})),
   ~hann: @+x: Bk.Term -> @+T: Bk.Term -> G(Bk.Term.Ann{x, T}, f(Bk.Term.Ann{x, T})),
@@ -1021,27 +1034,27 @@ def term.step_ind(
     case Bk.Term.Rwt{+e0, +P0, +fn}:
       hrwt(e0, P0, fn, term.step_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~hvar, ~href, ~hann, ~hlet, ~hmin, ~happ, ~htup, ~hrwt, e0))
     case Bk.Term.Typ{+q}:
-      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
     case Bk.Term.All{+q, +A, +B}:
-      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
     case Bk.Term.Lam{+q, +fn}:
-      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
     case Bk.Term.Prj{+h}:
-      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
     case Bk.Term.Enu{+ks}:
-      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
     case Bk.Term.Lab{+k}:
-      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
     case Bk.Term.Mat{+k, +h, +m}:
-      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
     case Bk.Term.Efq{}:
-      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
     case Bk.Term.Rfl{}:
-      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_step(R, f, d), term.def_f(R, d), e))
+      walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_step(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
 
 # 5-hit type-former dispatch on Bk.Term (hits: Typ, All, Sig, Enu, Eql; else default d)
 # -------------------------------------------------------------------------------------
@@ -1069,7 +1082,7 @@ def term.mask_type(-R: Type, f: Bk.Term -> R, d: Bk.Term -> R) -> Bk.Term -> R:
 
 def term.at.type(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: Bk.Term -> R -> Type,
   hd: @+x: Bk.Term -> G(x, d(x)),
-  e: {term.mask_type(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  e: {term.sees(R, term.mask_type(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   htyp: @+q: Bk.Term -> G(Bk.Term.Typ{q}, f(Bk.Term.Typ{q})),
   hall: @+q: Bk.Quan -> @+A: Bk.Term -> @+B: Bk.Term -> G(Bk.Term.All{q, A, B}, f(Bk.Term.All{q, A, B})),
   hsig: @+q: Bk.Quan -> @+A: Bk.Term -> @+B: Bk.Term -> G(Bk.Term.Sig{q, A, B}, f(Bk.Term.Sig{q, A, B})),
@@ -1081,20 +1094,20 @@ def term.at.type(-R: Type, t: Bk.Term, -f: Bk.Term -> R, -d: Bk.Term -> R, -G: B
     case Bk.Term.Sig{+q, +A, +B}: hsig(q, A, B)
     case Bk.Term.Enu{+ks}: henu(ks)
     case Bk.Term.Eql{+a, +b, +T}: heql(a, b, T)
-    case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Ref{+k}: walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Ann{+x, +T}: walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Let{+q, +v, +fn}: walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Min{+a, +b}: walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Lam{+q, +fn}: walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.App{+q, +fn, +x}: walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Tup{+q, +a, +b}: walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Tup{q, a, b}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Prj{+h}: walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Lab{+k}: walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lab{k}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Mat{+k, +h, +m}: walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Efq{}: walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Rfl{}: walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rfl{}), term.mask_type(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Rwt{+e0, +P0, +fn}: walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_type(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
+    case Bk.Term.Ref{+k}: walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
+    case Bk.Term.Ann{+x, +T}: walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
+    case Bk.Term.Let{+q, +v, +fn}: walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
+    case Bk.Term.Min{+a, +b}: walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
+    case Bk.Term.Lam{+q, +fn}: walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
+    case Bk.Term.App{+q, +fn, +x}: walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.App{q, fn, x}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.App{q, fn, x}), {==}))
+    case Bk.Term.Tup{+q, +a, +b}: walk_def(R, Bk.Term.Tup{q, a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Tup{q, a, b}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Tup{q, a, b}), {==}))
+    case Bk.Term.Prj{+h}: walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
+    case Bk.Term.Lab{+k}: walk_def(R, Bk.Term.Lab{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lab{k}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lab{k}), {==}))
+    case Bk.Term.Mat{+k, +h, +m}: walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
+    case Bk.Term.Efq{}: walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
+    case Bk.Term.Rfl{}: walk_def(R, Bk.Term.Rfl{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rfl{}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rfl{}), {==}))
+    case Bk.Term.Rwt{+e0, +P0, +fn}: walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_type(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 # 3-hit data induction on Bk.Term (hits: Tup recursive, Lab, Rfl; else default d)
 # -------------------------------------------------------------------------------
@@ -1126,7 +1139,7 @@ def term.no_data(u: Bk.Term) -> Bool:
 def term.data_ind(
   ~R: Type, ~f: Bk.Term -> R, ~d: Bk.Term -> R, ~G: Bk.Term -> R -> Type,
   ~hd: @+u: Bk.Term -> G(u, d(u)),
-  ~e: {term.mask_data(R, f, d) == term.def_f(R, d) : Bk.Term -> R},
+  ~e: {term.sees(R, term.mask_data(R, f, d)) == term.sees(R, term.def_f(R, d)) : Bk.Term -> R -> Type},
   ~htup: @+q: Bk.Quan -> @+a: Bk.Term -> @+b: Bk.Term -> @iha: G(a, f(a)) -> @ihb: G(b, f(b)) -> G(Bk.Term.Tup{q, a, b}, f(Bk.Term.Tup{q, a, b})),
   ~hlab: @+k: List<&2, Word(8n)> -> G(Bk.Term.Lab{k}, f(Bk.Term.Lab{k})),
   ~hrfl: Unit -> G(Bk.Term.Rfl{}, f(Bk.Term.Rfl{})),
@@ -1135,22 +1148,22 @@ def term.data_ind(
     case Bk.Term.Tup{+q, +a, +b}: htup(q, a, b, term.data_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, ~hlab, ~hrfl, a), term.data_ind(~R, ~f, ~d, ~G, ~hd, ~e, ~htup, ~hlab, ~hrfl, b))
     case Bk.Term.Lab{+k}: hlab(k)
     case Bk.Term.Rfl{}: hrfl(Unit{})
-    case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Var{i}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Ref{+k}: walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ref{k}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Ann{+x, +T}: walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Ann{x, T}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Let{+q, +v, +fn}: walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Let{q, v, fn}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Typ{+q}: walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Typ{q}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Min{+a, +b}: walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Min{a, b}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.All{+q, +A, +B}: walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.All{q, A, B}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Lam{+q, +fn}: walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Lam{q, fn}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.App{+q, +fn, +x}: walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.App{q, fn, x}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Sig{+q, +A, +B}: walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Sig{q, A, B}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Prj{+h}: walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Prj{h}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Enu{+ks}: walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Enu{ks}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Mat{+k, +h, +m}: walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Mat{k, h, m}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Efq{}: walk_def(R, Bk.Term.Efq{}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Efq{}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Eql{+a, +b, +T}: walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Eql{a, b, T}), term.mask_data(R, f, d), term.def_f(R, d), e))
-    case Bk.Term.Rwt{+e0, +P0, +fn}: walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, Equal.cong(Bk.Term -> R, R, g => g(Bk.Term.Rwt{e0, P0, fn}), term.mask_data(R, f, d), term.def_f(R, d), e))
+    case Bk.Term.Var{+i}: walk_def(R, Bk.Term.Var{i}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Var{i}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Var{i}), {==}))
+    case Bk.Term.Ref{+k}: walk_def(R, Bk.Term.Ref{k}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ref{k}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ref{k}), {==}))
+    case Bk.Term.Ann{+x, +T}: walk_def(R, Bk.Term.Ann{x, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Ann{x, T}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Ann{x, T}), {==}))
+    case Bk.Term.Let{+q, +v, +fn}: walk_def(R, Bk.Term.Let{q, v, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Let{q, v, fn}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Let{q, v, fn}), {==}))
+    case Bk.Term.Typ{+q}: walk_def(R, Bk.Term.Typ{q}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Typ{q}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Typ{q}), {==}))
+    case Bk.Term.Min{+a, +b}: walk_def(R, Bk.Term.Min{a, b}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Min{a, b}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Min{a, b}), {==}))
+    case Bk.Term.All{+q, +A, +B}: walk_def(R, Bk.Term.All{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.All{q, A, B}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.All{q, A, B}), {==}))
+    case Bk.Term.Lam{+q, +fn}: walk_def(R, Bk.Term.Lam{q, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Lam{q, fn}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Lam{q, fn}), {==}))
+    case Bk.Term.App{+q, +fn, +x}: walk_def(R, Bk.Term.App{q, fn, x}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.App{q, fn, x}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.App{q, fn, x}), {==}))
+    case Bk.Term.Sig{+q, +A, +B}: walk_def(R, Bk.Term.Sig{q, A, B}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Sig{q, A, B}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Sig{q, A, B}), {==}))
+    case Bk.Term.Prj{+h}: walk_def(R, Bk.Term.Prj{h}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Prj{h}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Prj{h}), {==}))
+    case Bk.Term.Enu{+ks}: walk_def(R, Bk.Term.Enu{ks}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Enu{ks}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Enu{ks}), {==}))
+    case Bk.Term.Mat{+k, +h, +m}: walk_def(R, Bk.Term.Mat{k, h, m}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Mat{k, h, m}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Mat{k, h, m}), {==}))
+    case Bk.Term.Efq{}: walk_def(R, Bk.Term.Efq{}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Efq{}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Efq{}), {==}))
+    case Bk.Term.Eql{+a, +b, +T}: walk_def(R, Bk.Term.Eql{a, b, T}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Eql{a, b, T}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Eql{a, b, T}), {==}))
+    case Bk.Term.Rwt{+e0, +P0, +fn}: walk_def(R, Bk.Term.Rwt{e0, P0, fn}, f, d, G, hd, P.point(Bk.Term, R, Bk.Term.Rwt{e0, P0, fn}, term.sees(R, term.mask_data(R, f, d)), term.sees(R, term.def_f(R, d)), e, d(Bk.Term.Rwt{e0, P0, fn}), {==}))
 
 # Live-code induction on Bk.Term (8 dead -> h0, Ann/Prj -> h1, Min/Mat/Rwt -> h2, plus Var/Ref/Let/Lam/App/Tup)
 # --------------------------------------------------------------------------------------------------------------
@@ -1223,7 +1236,7 @@ def term.live_ind(
 
 def term.at.type.b(t: Bk.Term, -pr: Bk.Term -> Bool, -G: Bk.Term -> Type,
   +h: {pr(t) == True{} : Bool},
-  e: {term.mask_type(Bool, pr, _ => False{}) == term.def_f(Bool, _ => False{}) : Bk.Term -> Bool},
+  e: {term.sees(Bool, term.mask_type(Bool, pr, _ => False{})) == term.sees(Bool, term.def_f(Bool, _ => False{})) : Bk.Term -> Bool -> Type},
   htyp: @+q: Bk.Term -> @+e0: {pr(Bk.Term.Typ{q}) == True{} : Bool} -> G(Bk.Term.Typ{q}),
   hall: @+q: Bk.Quan -> @+A: Bk.Term -> @+B: Bk.Term -> @+e0: {pr(Bk.Term.All{q, A, B}) == True{} : Bool} -> G(Bk.Term.All{q, A, B}),
   hsig: @+q: Bk.Quan -> @+A: Bk.Term -> @+B: Bk.Term -> @+e0: {pr(Bk.Term.Sig{q, A, B}) == True{} : Bool} -> G(Bk.Term.Sig{q, A, B}),
