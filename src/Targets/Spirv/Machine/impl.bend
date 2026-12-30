@@ -867,14 +867,18 @@ def Kept(i: U32, x: Sh.Exp) -> Sh.Exp:
   Pick(V(U()), Sh.Exp.at{0, K(i)}, x)
 
 # one lane runs the code
+def Machine.resume(turns: Sh.Exp) -> Sh.Code:
+  Let(Run(), K(1), Let(Left(), turns, Let(Two(), Sh.Exp.at{3, K(4)}, Let(U(), Sh.Exp.at{0, K(7)}, Let(Pc(), Sh.Exp.at{0, K(6)}, Let(Fp(), Kept(7, K(64)),
+    Let(Alt(), Kept(8, Add(K(64), Shr(V(Two()), 1))), Let(Sp(), Sh.Exp.at{0, K(9)}, Let(Acc(), Kept(10, K(4294967295)), End())))))))))
+
+def Machine.save() -> Sh.Code:
+  Put(0, K(6), V(Pc()), Put(0, K(7), V(Fp()), Put(0, K(8), V(Alt()), Put(0, K(9), V(Sp()), Put(0, K(10), V(Acc()), End())))))
+
 def Machine.shader() -> Sh.Shader:
   Sh.Shader{Vars.count(),
-    Sh.Code.if{Sh.Exp.lane{}, End(),
-      Let(Run(), K(1), Let(Left(), Sh.Exp.at{0, K(2)}, Let(Two(), Sh.Exp.at{3, K(4)}, Let(U(), Sh.Exp.at{0, K(7)}, Let(Pc(), Sh.Exp.at{0, K(6)}, Let(Fp(), Kept(7, K(64)),
-        Let(Alt(), Kept(8, Add(K(64), Shr(V(Two()), 1))), Let(Sp(), Sh.Exp.at{0, K(9)}, Let(Acc(), Kept(10, K(4294967295)), End()))))))))), End()},
+    Sh.Code.if{Sh.Exp.lane{}, End(), Machine.resume(Sh.Exp.at{0, K(2)}), End()},
     V(Run()), Turn(),
-    Sh.Code.if{Sh.Exp.lane{}, End(),
-      Put(0, K(6), V(Pc()), Put(0, K(7), V(Fp()), Put(0, K(8), V(Alt()), Put(0, K(9), V(Sp()), Put(0, K(10), V(Acc()), End()))))), End()}}
+    Sh.Code.if{Sh.Exp.lane{}, End(), Machine.save(), End()}}
 
 def Machine.words() -> List<&2, U32>:
   Sh.Shader.words(Machine.shader())
@@ -934,35 +938,35 @@ def Lane.index(b: U32, i: Sh.Exp) -> Sh.Exp:
 
 # Relocate accesses, including accesses inside addresses. The program's
 # pointers, frame positions and saved registers remain relative to its slice.
-def Lane.exp(e: Sh.Exp) -> Sh.Exp:
+def Lane.exp(~index: U32 -> Sh.Exp -> Sh.Exp, e: Sh.Exp) -> Sh.Exp:
   match e:
     case Sh.Exp.at{+b, i}:
-      Sh.Exp.at{b, Lane.index(b, Lane.exp(i))}
+      Sh.Exp.at{b, index(b, Lane.exp(~index, i))}
     case Sh.Exp.op{o, x, y}:
-      Sh.Exp.op{o, Lane.exp(x), Lane.exp(y)}
+      Sh.Exp.op{o, Lane.exp(~index, x), Lane.exp(~index, y)}
     case Sh.Exp.ones{x}:
-      Sh.Exp.ones{Lane.exp(x)}
+      Sh.Exp.ones{Lane.exp(~index, x)}
     case Sh.Exp.pick{c, x, y}:
-      Sh.Exp.pick{Lane.exp(c), Lane.exp(x), Lane.exp(y)}
+      Sh.Exp.pick{Lane.exp(~index, c), Lane.exp(~index, x), Lane.exp(~index, y)}
     case Sh.Exp.lane{}:
       V(Lane.idle_var())
     case x:
       x
 
-def Lane.code(c: Sh.Code) -> Sh.Code:
+def Lane.code(~index: U32 -> Sh.Exp -> Sh.Exp, c: Sh.Code) -> Sh.Code:
   match c:
     case Sh.Code.end{}:
       End()
     case Sh.Code.set{v, e, d}:
-      Let(v, Lane.exp(e), Lane.code(d))
+      Let(v, Lane.exp(~index, e), Lane.code(~index, d))
     case Sh.Code.put{+b, i, e, d}:
-      Put(b, Lane.index(b, Lane.exp(i)), Lane.exp(e), Lane.code(d))
+      Put(b, index(b, Lane.exp(~index, i)), Lane.exp(~index, e), Lane.code(~index, d))
     case Sh.Code.if{t, a, b, d}:
-      Sh.Code.if{Lane.exp(t), Lane.code(a), Lane.code(b), Lane.code(d)}
+      Sh.Code.if{Lane.exp(~index, t), Lane.code(~index, a), Lane.code(~index, b), Lane.code(~index, d)}
     case Sh.Code.switch{e, cs, d}:
-      Sh.Code.switch{Lane.exp(e), Lane.code(cs), Lane.code(d)}
+      Sh.Code.switch{Lane.exp(~index, e), Lane.code(~index, cs), Lane.code(~index, d)}
     case Sh.Code.case{a, cs}:
-      Sh.Code.case{Lane.code(a), Lane.code(cs)}
+      Sh.Code.case{Lane.code(~index, a), Lane.code(~index, cs)}
 
 # The original shader skips nonzero lanes at entry and exit. Here it skips
 # sessions which had already stopped at entry, even if another lane resumes.
@@ -972,8 +976,8 @@ def Lane.shader(s: Sh.Shader) -> Sh.Shader:
       +outside = Ge(Sh.Exp.lane{}, Or1(Sh.Exp.at{0, K(Lane.count())}))
       Sh.Shader{U32.inc(Lane.idle_var()),
         Sh.Code.if{outside, End(), Let(Lane.base_var(), Lane.offset(),
-          Let(Lane.idle_var(), Sh.Exp.at{0, V(Lane.base_var())}, Lane.code(a))), End()},
-        Lane.exp(t), Lane.code(b), Sh.Code.if{outside, End(), Lane.code(c), End()}}
+          Let(Lane.idle_var(), Sh.Exp.at{0, V(Lane.base_var())}, Lane.code(~(b => i => Lane.index(b, i)), a))), End()},
+        Lane.exp(~(b => i => Lane.index(b, i)), t), Lane.code(~(b => i => Lane.index(b, i)), b), Sh.Code.if{outside, End(), Lane.code(~(b => i => Lane.index(b, i)), c), End()}}
 
 def Machine.lanes.shader() -> Sh.Shader:
   Lane.shader(Machine.shader())
