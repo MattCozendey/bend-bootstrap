@@ -45,6 +45,10 @@ import ../../shared/roles/slots.bend as Sl
 import ../../shared/roles/proofs/valid_fine.bend as F
 import ../../shared/roles/proofs/cut_ok.bend as Ck
 import ../../../Compiler/Select/proofs/valid.bend as V
+import ../../../Compiler/proofs/core.bend as Co
+import ../../Wasm/Link/proofs/session_of.bend as So
+import ../../Spirv/Link/proofs/session.bend as QSs
+import ../../Wasm/Link/proofs/linked.bend as Lk0
 import ../tuning.bend as Pt
 import ../body.bend as B
 import ../role.bend as Ro
@@ -132,15 +136,38 @@ def low(+src: Rup.Source, +main: Bool, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes()
   (+n => +max => +oks => l => u => Rp.goes.plain(n, Ro.Run{q, p, i, rs}, main, False{}, 0n, 0n, 0n, Na.Prog.names(q), Rr.First(src, max, oks), Ro.Talk.new(main, rs), a(i)(rs)(n)(max)(fits(max, l, u))(oks)),
     +us => +tr => +max => g => l => u => ends.plain(src, main, q, p, i, rs, max, b(i)(rs)(us)(tr)(max)(fits(max, l, u))(g)))
 
-# The facts for any program q: with the program of the book in each type the compiler needs much memory
+# right.of of the two role_right.bend, with the names as a value. As a template they need more memory: 4074 MB against 3474 for the main alone. With all
+# three roles this file still needs 4066 MB (small book)
+
+def wasm.plain(+ns0: B.Names, +c: Rup.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +main: Bool, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +k: Rr.Known(c, ds, w),
+  h: Rr.Safe(c, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs)) &
+    (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+max: Nat -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} -> {Nat.is_le(Rr.Pages(), max) == True{} : Bool} -> {Nat.is_le(max, U32.to_nat(Gc.Pages.most())) == True{} : Bool} ->
+      Rr.Ends(c, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), max))) ->
+  (@+n: Nat -> @+d: W.Wasm.Engine -> Rr.Wasm(n, Ro.Run{q, p, i, rs}, main, Ro.Due{False{}, 0n, 0n, 0n}, ns0, Wh.Wasm.resident(w, d), Ro.Talk.new(main, rs))) &
+    (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Word(64n) -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} -> Rr.Ends.of(w, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), m)):
+  (a, b) = h
+  (+n => +d => Rr.safe.at(Rr.Holds(d), n, c, ds, w, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), k, a, d, {==}),
+    +ns => +tr => +m => g => Rr.ends.of(Nat.is_le(Rr.Pages(), So.Most(m)), c, ds, w, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), m, k, {==}, el => b(ns)(tr)(So.Most(m))(g)(el)(Co.pages.fit(m))))
+
+def spirv.plain(+ns0: B.Names, +c: Rup.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +main: Bool, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +k: QSs.CompiledProg(c, ds, w),
+  h: Rs.Safe(c, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs)) &
+    (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+max: Nat -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} -> {Nat.is_le(Rs.Pages(), max) == True{} : Bool} -> {Nat.is_le(max, U32.to_nat(Gc.Pages.most())) == True{} : Bool} ->
+      Rs.Ends(c, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), max))) ->
+  (@+n: Nat -> @+d: S.Spirv.Driver -> Rs.Spirv(n, Ro.Run{q, p, i, rs}, main, Ro.Due{False{}, 0n, 0n, 0n}, ns0, Sh.Spirv.resident(w, d), Ro.Talk.new(main, rs))) &
+    (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+z: Ss.Size -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} -> Rs.Ends.of(w, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), z)):
+  (a, b) = h
+  (+n => +d => Rs.safe.at(Rs.Holds(d), n, c, ds, w, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), k, a, d, {==}),
+    +ns => +tr => +z => g => Rs.ends.of(Nat.is_le(Rs.Pages(), Rs.Size.max(z)), c, ds, w, Ro.Run{q, p, i, rs}, main, ns0, Ro.Talk.new(main, rs), z, k, {==}, el => b(ns)(tr)(Rs.Size.max(z))(g)(el)(Rs.size.fits(z))))
+
+# The facts for any program q
 
 # FACT
 def wasm.main.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{} : Bool}, gd: V.T(Ck.Apart(q)) -> Sp.Run.good(~Wt.limits(), Ro.Run{q, p, Nil{}, Nil{}}), +a: T.Bytes(),
   h: Made(Ma.Prog.main(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), q), a), lw: Sp.Main.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(True{}, a, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  Rr.right(~Na.Prog.names, src, Vm.Depths(~Wt.limits(), q), a, Vr.main.wasm(q, ok, src, e), made, True{}, q, p,
-    +i => +rs => low(src, True{}, q, p, i, rs, lw(src)(q)(p)(gd(Vr.main.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
+  +i => +rs => wasm.plain(Na.Prog.names(q), src, Vm.Depths(~Wt.limits(), q), a, True{}, q, p, i, rs, Rr.known.of(src, Vm.Depths(~Wt.limits(), q), a, Vr.main.wasm(q, ok, src, e), Lk0.of(src, Vm.Depths(~Wt.limits(), q), a, Vr.main.wasm(q, ok, src, e), made)),
+    low(src, True{}, q, p, i, rs, lw(src)(q)(p)(gd(Vr.main.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
 
 def wasm.main(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +a: T.Bytes(),
   +e: {M.Wasm.main(M.Book.prog(n, ds)) == Some{a} : MB()}, lw: Sp.Main.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(True{}, a, M.Book.prog(n, ds), p):
@@ -150,8 +177,8 @@ def wasm.helper.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{} 
   h: Made(Wo.Prog.worker(~Wt.layout(), ~Wt.limits(), ~Pt.pays(), q), b), lw: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(False{}, b, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  Rr.right(~Na.Prog.names, src, Vw.Depths(~Wt.limits(), q), b, Vr.worker.wasm(q, ok, src, e), made, False{}, q, p,
-    +i => +rs => low(src, False{}, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
+  +i => +rs => wasm.plain(Na.Prog.names(q), src, Vw.Depths(~Wt.limits(), q), b, False{}, q, p, i, rs, Rr.known.of(src, Vw.Depths(~Wt.limits(), q), b, Vr.worker.wasm(q, ok, src, e), Lk0.of(src, Vw.Depths(~Wt.limits(), q), b, Vr.worker.wasm(q, ok, src, e), made)),
+    low(src, False{}, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~Wt.layout(), ~Wt.limits(), q, src, e)))(e)))
 
 def wasm.helper(+n: Nat, +p: T.Bytes(), +ds: List<&2, Bk.Def>, +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +b: T.Bytes(),
   +e: {M.Wasm.helper(M.Book.prog(n, ds)) == Some{b} : MB()}, lw: Sp.Work.law(~Wt.layout(), ~Wt.limits())) -> Wasm.role(False{}, b, M.Book.prog(n, ds), p):
@@ -194,8 +221,8 @@ def spirv.helper.of(+q: Fs.Prog, +p: T.Bytes(), +ok: {Fs.Prog.is_ok(q) == True{}
   h: Bound(Wo.Prog.worker(~St.layout(), ~St.limits(), ~Pt.pays(), q), b), lw: Sp.Work.law(~St.layout(), ~St.limits())) -> Spirv.role(b, q, p):
   (+src, h1) = h
   (+e, +made) = h1
-  Rs.right(~Na.Prog.names, src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Vr.worker(~St.layout(), ~St.limits(), {==}, spirv.fine(), q, ok, src, e), made, False{}, q, p,
-    +i => +rs => spirv.low(src, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~St.layout(), ~St.limits(), q, src, e)))(e)))
+  +i => +rs => spirv.plain(Na.Prog.names(q), src, Vw.Depths(~St.limits(), q), b, False{}, q, p, i, rs, QSs.compiled.prog.of(src, Vw.Depths(~St.limits(), q), Sb.Locals.few(), b, Vr.worker(~St.layout(), ~St.limits(), {==}, spirv.fine(), q, ok, src, e), made),
+    spirv.low(src, q, p, i, rs, lw(src)(q)(p)(gd(Vr.worker.apart(~St.layout(), ~St.limits(), q, src, e)))(e)))
 
 # FACT
 def spirv.helper() -> Spirv.is_helper():
