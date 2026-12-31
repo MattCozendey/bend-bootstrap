@@ -14,6 +14,7 @@ import ../../Model/shared/proofs/alone.bend as Al
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/tree.bend as Tt
 import ../../Shader/proofs/spot.bend as Sp
+import ../../Shader/proofs/env.bend as E
 import ./together.bend as T
 import ./together_writes.bend as Wr
 import ./together_marks.bend as Ma
@@ -80,12 +81,14 @@ def Ins.fair(i: Sx.Ins, +l: Ln.Lane, +c: Ln.Code, ts: T.Touches(), bs: Mm.Buffer
 # the next step of l is one of the lane me, and touches only ts
 def Fair(+l: Ln.Lane, +c: Ln.Code, me: Mm.Self, ts: T.Touches(), bs: Mm.Buffers) -> Data:
   match l:
-    case Ln.Lane{+a, +vs, +xs, +fs, +b, code, +e, +x, +n}:
-      match code:
-        case Nil{}:
+    case Ln.Lane{+a, +vs, +xs, +fs, +b, code, +e, +x, n}:
+      match code n:
+        case Nil{} _:
           {a == me : Mm.Self}
-        case Con{i, +rest}:
-          K.P2({a == me : Mm.Self}, Ins.fair(i, Ln.Lane{a, vs, xs, fs, b, rest, e, x, n}, c, ts, bs))
+        case Con{_, _} 0n:
+          {a == me : Mm.Self}
+        case Con{i, +rest} 1n++p:
+          K.P2({a == me : Mm.Self}, Ins.fair(i, Ln.Lane{a, vs, xs, fs, b, rest, e, x, p}, c, ts, bs))
 
 def Ev.load(p: Maybe<&2, Ln.Pointer>) -> Wr.Ev:
   match p:
@@ -114,11 +117,13 @@ def Ins.ev(i: Sx.Ins, +l: Ln.Lane, +c: Ln.Code) -> Wr.Ev:
 def Ev(l: Ln.Lane, +c: Ln.Code) -> Wr.Ev:
   match l:
     case Ln.Lane{a, vs, xs, fs, b, code, e, x, n}:
-      match code:
-        case Nil{}:
+      match code n:
+        case Nil{} _:
           Wr.Ev.none{}
-        case Con{i, rest}:
-          Ins.ev(i, Ln.Lane{a, vs, xs, fs, b, rest, e, x, n}, c)
+        case Con{_, _} 0n:
+          Wr.Ev.none{}
+        case Con{i, rest} 1n+p:
+          Ins.ev(i, Ln.Lane{a, vs, xs, fs, b, rest, e, x, p}, c)
 
 # A step with other buffers
 # -------------------------
@@ -423,3 +428,190 @@ def store.word(+b: U32, +i: U32, +w: Word(32n), +d: Mm.Buffer, +l: Ln.Lane, +bs:
     {Maybe.map(&2, Mm.Buffer, Ln.Stepped, z => Ln.Stepped{Some{l}, Mm.Buffers.with(bs, b, z)}, Maybe.bind(&2, Mm.Buffer, Mm.Buffer, _, z => Ln.Buffer.put_leaves(Nil{}, Nil{}, z, Sp.Four(i), me, True{})))
       == Some{Ln.Stepped{Some{l}, Mm.Buffers.with(bs, b, Al.Buffer.written_by(d, i, w, me))}} : Maybe<&2, Ln.Stepped>}
   {==}
+
+# The two together
+# ----------------
+
+# the word i of the buffer b of bs is there and has the value x, and the lane a may touch it
+def There(+a: U32, w: Bool, +bs: Mm.Buffers, +b: U32, +i: U32, +x: U32) -> Data:
+  Sigma<&2, &2, Mm.Buffer, +d => K.P2(K.P2({Mm.Buffers.at(bs, b) == Some{d} : Maybe<&2, Mm.Buffer>}, Yes(U32.is_lt(i, Mm.Buffer.size(d)))),
+    K.P2({U32{Mm.Buffer.word(d, i)} == x : U32}, Yes(Ma.Cell.fine(a, w, Mm.Buffer.cell(d, i)))))>
+
+def there.of(q: Maybe<&2, Mm.Buffer>, +a: U32, +w: Bool, +bs: Mm.Buffers, +b: U32, +i: U32, +x: U32, e: {Mm.Buffers.at(bs, b) == q : Maybe<&2, Mm.Buffer>},
+  h: {Ma.Reads(q, i) == Some{x} : Maybe<&2, U32>}, m: Ma.Mark(a, w, i, q)) -> There(a, w, bs, b, i, x):
+  match q:
+    case None{}:
+      Tp.none.some(There(a, w, bs, b, i, x), U32, x, h)
+    case Some{+d}:
+      +p = E.pick.is(U32, Me.Has(d, i), U32{Mm.Buffer.word(d, i)}, x, h)
+      (d, ((e, K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, Mm.Buffer.size(d)), K.p2.fst(Yes(Me.Has(d, i)), {U32{Mm.Buffer.word(d, i)} == x : U32}, p))),
+        (K.p2.snd(Yes(Me.Has(d, i)), {U32{Mm.Buffer.word(d, i)} == x : U32}, p), m)))
+
+def find(ts: T.Touches(), +t: T.Touch, +a: U32, +bs: Mm.Buffers, +rs: Mm.Buffers, h: Ma.All(ts, a, bs, rs), g: In(t, ts)) -> Ma.One(t, a, bs, rs):
+  match ts h g:
+    case Nil{} _ z:
+      Empty.absurd(Ma.One(t, a, bs, rs), z)
+    case Con{+y, rest} Tuple{x, _} Inl{e}:
+      %Equal.sym(T.Touch, t, y, e) : Ma.One(_, a, bs, rs)
+      x
+    case Con{+y, rest} Tuple{_, more} Inr{z}:
+      find(rest, t, a, bs, rs, more, z)
+
+# what the lane finds in rs, when it reads x alone
+def there(+ts: T.Touches(), +a: U32, +w: Bool, +bs: Mm.Buffers, +rs: Mm.Buffers, +b: U32, +i: U32, +x: U32, h: Ma.View(ts, a, bs, rs), g: In(T.Touch{w, b, i}, ts), +e: {Me.Read(bs, b, i) == Some{x} : Maybe<&2, U32>}) ->
+  There(a, w, rs, b, i, x):
+  match h:
+    case (_, y):
+      +o = find(ts, T.Touch{w, b, i}, a, bs, rs, y, g)
+      there.of(Mm.Buffers.at(rs, b), a, w, rs, b, i, x, {==},
+        Equal.trans(Maybe<&2, U32>, Me.Read(rs, b, i), Me.Read(bs, b, i), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Read(bs, b, i), Me.Read(rs, b, i),
+          K.p2.fst({Me.Read(bs, b, i) == Me.Read(rs, b, i) : Maybe<&2, U32>}, Ma.Mark(a, w, i, Mm.Buffers.at(rs, b)), o)), e),
+        K.p2.snd({Me.Read(bs, b, i) == Me.Read(rs, b, i) : Maybe<&2, U32>}, Ma.Mark(a, w, i, Mm.Buffers.at(rs, b)), o))
+
+def Lit(x: U32) -> Sx.Val:
+  Sx.Val.w32{Me.Word.of(x)}
+
+def Load(+r: U32, +l: Ln.Lane, +bs: Mm.Buffers, q: Ln.Pointer, s: Bool) -> Maybe<&2, Ln.Stepped>:
+  Maybe.map(&2, Ln.Got, Ln.Stepped, g => Ln.Got.load(g, l, r), Ln.Pointer.load(q, l, bs, s))
+
+def loaded(+r: U32, +l: Ln.Lane, +a: U32, +me: Mm.Self, +bs: Mm.Buffers, +b: U32, +i: U32, +x: U32, +m: {Ln.Lane.me(l) == me : Mm.Self}, +o: {Mm.Self.lane(me) == a : U32},
+  +f: Yes(U32.is_lt(i, 1073741824)), h: There(a, False{}, bs, b, i, x)) ->
+  {Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}) == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Lit(x))}, Wr.Act(Wr.Ev.read{b, i}, me, bs)}} : Maybe<&2, Ln.Stepped>}:
+  match h:
+    case (+d, ((+e, g), (v, z))):
+      %v : {Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}) == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Lit(_))}, Wr.Act(Wr.Ev.read{b, i}, me, bs)}} : Maybe<&2, Ln.Stepped>}
+      Equal.trans(Maybe<&2, Ln.Stepped>, Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}),
+        Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Sx.Val.w32{Mm.Buffer.word(d, i)})}, Wr.Read.at(Some{d}, bs, b, i, me)}},
+        Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Sx.Val.w32{Mm.Buffer.word(d, i)})}, Wr.Act(Wr.Ev.read{b, i}, me, bs)}},
+        load.word(r, b, i, d, l, bs, me, m, e, loads(d, i, a, me, o, g, z), f),
+        Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, Ln.Stepped>, q => Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Sx.Val.w32{Mm.Buffer.word(d, i)})}, Wr.Read.at(q, bs, b, i, me)}}, Some{d}, Mm.Buffers.at(bs, b),
+          Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(bs, b), Some{d}, e)))
+
+def stored(+l: Ln.Lane, +a: U32, +me: Mm.Self, +bs: Mm.Buffers, +b: U32, +i: U32, -x: U32, +w: Word(32n), +m: {Ln.Lane.me(l) == me : Mm.Self}, +o: {Mm.Self.lane(me) == a : U32},
+  +f: Yes(U32.is_lt(i, 1073741824)), h: There(a, True{}, bs, b, i, x)) ->
+  {Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, Sx.Val.w32{w}, l, bs, True{}) == Some{Ln.Stepped{Some{l}, Wr.Act(Wr.Ev.write{b, i, w}, me, bs)}} : Maybe<&2, Ln.Stepped>}:
+  match h:
+    case (+d, ((+e, g), (_, z))):
+      Equal.trans(Maybe<&2, Ln.Stepped>, Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, Sx.Val.w32{w}, l, bs, True{}),
+        Some{Ln.Stepped{Some{l}, Wr.Write.at(Some{d}, bs, b, i, w, me)}}, Some{Ln.Stepped{Some{l}, Wr.Act(Wr.Ev.write{b, i, w}, me, bs)}},
+        store.word(b, i, w, d, l, bs, me, m, e, stores(d, i, w, a, me, o, g, z), f),
+        Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, Ln.Stepped>, q => Some{Ln.Stepped{Some{l}, Wr.Write.at(q, bs, b, i, w, me)}}, Some{d}, Mm.Buffers.at(bs, b),
+          Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(bs, b), Some{d}, e)))
+
+def some.of(m: Maybe<&2, U32>, h: Yes(Maybe.is_some(&2, U32, m))) -> Sigma<&2, &2, U32, x => {m == Some{x} : Maybe<&2, U32>}>:
+  match m:
+    case None{}:
+      K.ff(Sigma<&2, &2, U32, x => {None{} == Some{x} : Maybe<&2, U32>}>, h)
+    case Some{+x}:
+      (x, {==})
+
+# two steps that are known, with the same lane
+def same.known(-p: Maybe<&2, Ln.Stepped>, -q: Maybe<&2, Ln.Stepped>, +l: Maybe<&2, Ln.Lane>, +bs: Mm.Buffers, +rs: Mm.Buffers, h: {p == Some{Ln.Stepped{l, bs}} : Maybe<&2, Ln.Stepped>},
+  g: {q == Some{Ln.Stepped{l, rs}} : Maybe<&2, Ln.Stepped>}) -> Same(p, q, rs):
+  %Equal.sym(Maybe<&2, Ln.Stepped>, p, Some{Ln.Stepped{l, bs}}, h) : {q == Turn(_, rs) : Maybe<&2, Ln.Stepped>}
+  g
+
+def load.same(+ts: T.Touches(), +a: U32, +me: Mm.Self, +l: Ln.Lane, +r: U32, +bs: Mm.Buffers, +rs: Mm.Buffers, +b: U32, +i: U32, +m: {Ln.Lane.me(l) == me : Mm.Self}, +o: {Mm.Self.lane(me) == a : U32},
+  +f: Yes(U32.is_lt(i, 1073741824)), +g: In(T.Touch{False{}, b, i}, ts), y: Sigma<&2, &2, U32, x => {Me.Read(bs, b, i) == Some{x} : Maybe<&2, U32>}>, +self: Ma.View(ts, a, bs, bs), +view: Ma.View(ts, a, bs, rs)) ->
+  Same(Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}), Load(r, l, rs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}), Wr.Act(Wr.Ev.read{b, i}, me, rs)):
+  match y:
+    case (+x, +e):
+      same.known(Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}), Load(r, l, rs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, True{}),
+        Some{Ln.Lane.with(l, r, Lit(x))}, Wr.Act(Wr.Ev.read{b, i}, me, bs), Wr.Act(Wr.Ev.read{b, i}, me, rs),
+        loaded(r, l, a, me, bs, b, i, x, m, o, f, there(ts, a, False{}, bs, bs, b, i, x, self, g, e)), loaded(r, l, a, me, rs, b, i, x, m, o, f, there(ts, a, False{}, bs, rs, b, i, x, view, g, e)))
+
+def store.same(+ts: T.Touches(), +a: U32, +me: Mm.Self, +l: Ln.Lane, +bs: Mm.Buffers, +rs: Mm.Buffers, +b: U32, +i: U32, +w: Word(32n), +m: {Ln.Lane.me(l) == me : Mm.Self}, +o: {Mm.Self.lane(me) == a : U32},
+  +f: Yes(U32.is_lt(i, 1073741824)), +g: In(T.Touch{True{}, b, i}, ts), y: Sigma<&2, &2, U32, x => {Me.Read(bs, b, i) == Some{x} : Maybe<&2, U32>}>, +self: Ma.View(ts, a, bs, bs), +view: Ma.View(ts, a, bs, rs)) ->
+  Same(Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, Sx.Val.w32{w}, l, bs, True{}), Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, Sx.Val.w32{w}, l, rs, True{}),
+    Wr.Act(Wr.Ev.write{b, i, w}, me, rs)):
+  match y:
+    case (+x, +e):
+      same.known(Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, Sx.Val.w32{w}, l, bs, True{}), Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(i)}, Tt.Ty.word()}, Sx.Val.w32{w}, l, rs, True{}),
+        Some{l}, Wr.Act(Wr.Ev.write{b, i, w}, me, bs), Wr.Act(Wr.Ev.write{b, i, w}, me, rs),
+        stored(l, a, me, bs, b, i, x, w, m, o, f, there(ts, a, True{}, bs, bs, b, i, x, self, g, e)), stored(l, a, me, rs, b, i, x, w, m, o, f, there(ts, a, True{}, bs, rs, b, i, x, view, g, e)))
+
+def ins.load(q: Maybe<&2, Ln.Pointer>, +s: Bool, +ts: T.Touches(), +a: U32, +me: Mm.Self, +l: Ln.Lane, +r: U32, +bs: Mm.Buffers, +rs: Mm.Buffers, +m: {Ln.Lane.me(l) == me : Mm.Self}, +o: {Mm.Self.lane(me) == a : U32},
+  +self: Ma.View(ts, a, bs, bs), +view: Ma.View(ts, a, bs, rs), h: Near(q, False{}, s, ts, bs)) ->
+  Same(Maybe.bind(&2, Ln.Pointer, Ln.Stepped, q, p => Load(r, l, bs, p, s)), Maybe.bind(&2, Ln.Pointer, Ln.Stepped, q, p => Load(r, l, rs, p, s)), Wr.Act(Ev.load(q), me, rs)):
+  match q h:
+    case None{} z:
+      {==}
+    case Some{Ln.Pointer{Sx.Place.local{+v, +path}, _}} _:
+      local.load(Ln.Vars.at(Ln.Lane.vars(l), v), path, l, r, bs, rs)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Tuple{((e1, e2), (e3, f)), (g, y)}:
+      %e1 : Same(Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, _}, of}, s), Load(r, l, rs, Ln.Pointer{Sx.Place.buffer{b, _}, of}, s), Wr.Act(Wr.Ev.read{b, At(at)}, me, rs))
+      %Equal.sym(Sx.Ty, of, Tt.Ty.word(), e2) : Same(Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, _}, s), Load(r, l, rs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, _}, s), Wr.Act(Wr.Ev.read{b, At(at)}, me, rs))
+      %Equal.sym(Bool, s, True{}, e3) : Same(Load(r, l, bs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, Tt.Ty.word()}, _), Load(r, l, rs, Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, Tt.Ty.word()}, _), Wr.Act(Wr.Ev.read{b, At(at)}, me, rs))
+      load.same(ts, a, me, l, r, bs, rs, b, At(at), m, o, f, g, some.of(Me.Read(bs, b, At(at)), y), self, view)
+
+def Store(v: Maybe<&2, Sx.Val>, +l: Ln.Lane, +bs: Mm.Buffers, +q: Ln.Pointer, +s: Bool) -> Maybe<&2, Ln.Stepped>:
+  Maybe.bind(&2, Sx.Val, Ln.Stepped, v, x => Ln.Pointer.store(q, x, l, bs, s))
+
+def ins.store(q: Maybe<&2, Ln.Pointer>, v: Maybe<&2, Sx.Val>, +s: Bool, +ts: T.Touches(), +a: U32, +me: Mm.Self, +l: Ln.Lane, +bs: Mm.Buffers, +rs: Mm.Buffers, +m: {Ln.Lane.me(l) == me : Mm.Self},
+  +o: {Mm.Self.lane(me) == a : U32}, +self: Ma.View(ts, a, bs, bs), +view: Ma.View(ts, a, bs, rs), h: Near(q, True{}, s, ts, bs), z: Whole(q, v)) ->
+  Same(Maybe.bind(&2, Ln.Pointer, Ln.Stepped, q, p => Store(v, l, bs, p, s)), Maybe.bind(&2, Ln.Pointer, Ln.Stepped, q, p => Store(v, l, rs, p, s)), Wr.Act(Ev.store(q, v), me, rs)):
+  match q v h z:
+    case None{} _ _ _:
+      {==}
+    case Some{Ln.Pointer{Sx.Place.local{+i, +path}, +of}} None{} _ _:
+      {==}
+    case Some{Ln.Pointer{Sx.Place.local{+i, +path}, +of}} Some{+x} _ _:
+      local.store(i, path, x, l, bs, rs, of, s)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.w32{+w}} Tuple{((e1, e2), (e3, f)), (g, y)} _:
+      %e1 : Same(Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, _}, of}, Sx.Val.w32{w}, l, bs, s), Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, _}, of}, Sx.Val.w32{w}, l, rs, s), Wr.Act(Wr.Ev.write{b, At(at), w}, me, rs))
+      %Equal.sym(Sx.Ty, of, Tt.Ty.word(), e2) :
+        Same(Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, _}, Sx.Val.w32{w}, l, bs, s), Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, _}, Sx.Val.w32{w}, l, rs, s), Wr.Act(Wr.Ev.write{b, At(at), w}, me, rs))
+      %Equal.sym(Bool, s, True{}, e3) :
+        Same(Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, Tt.Ty.word()}, Sx.Val.w32{w}, l, bs, _), Ln.Pointer.store(Ln.Pointer{Sx.Place.buffer{b, Sp.Four(At(at))}, Tt.Ty.word()}, Sx.Val.w32{w}, l, rs, _), Wr.Act(Wr.Ev.write{b, At(at), w}, me, rs))
+      store.same(ts, a, me, l, bs, rs, b, At(at), w, m, o, f, g, some.of(Me.Read(bs, b, At(at)), y), self, view)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} None{} _ _:
+      {==}
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.undef{}} _ y:
+      Empty.absurd(Same(Store(Some{Sx.Val.undef{}}, l, bs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), Store(Some{Sx.Val.undef{}}, l, rs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), rs), y)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.bool{+x}} _ y:
+      Empty.absurd(Same(Store(Some{Sx.Val.bool{x}}, l, bs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), Store(Some{Sx.Val.bool{x}}, l, rs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), rs), y)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.w64{+x}} _ y:
+      Empty.absurd(Same(Store(Some{Sx.Val.w64{x}}, l, bs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), Store(Some{Sx.Val.w64{x}}, l, rs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), rs), y)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.f32{+x}} _ y:
+      Empty.absurd(Same(Store(Some{Sx.Val.f32{x}}, l, bs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), Store(Some{Sx.Val.f32{x}}, l, rs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), rs), y)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.parts{+x}} _ y:
+      Empty.absurd(Same(Store(Some{Sx.Val.parts{x}}, l, bs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), Store(Some{Sx.Val.parts{x}}, l, rs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), rs), y)
+    case Some{Ln.Pointer{Sx.Place.buffer{+b, +at}, +of}} Some{Sx.Val.pointer{+x, +y2}} _ y:
+      Empty.absurd(Same(Store(Some{Sx.Val.pointer{x, y2}}, l, bs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), Store(Some{Sx.Val.pointer{x, y2}}, l, rs, Ln.Pointer{Sx.Place.buffer{b, at}, of}, s), rs), y)
+
+def ins(i: Sx.Ins, +ts: T.Touches(), +a: U32, +me: Mm.Self, +l: Ln.Lane, +c: Ln.Code, +bs: Mm.Buffers, +rs: Mm.Buffers, +m: {Ln.Lane.me(l) == me : Mm.Self}, +o: {Mm.Self.lane(me) == a : U32},
+  +self: Ma.View(ts, a, bs, bs), +view: Ma.View(ts, a, bs, rs), +h: Ins.fair(i, l, c, ts, bs)) -> Same(Ln.Lane.run(i, l, c, bs), Ln.Lane.run(i, l, c, rs), Wr.Act(Ins.ev(i, l, c), me, rs)):
+  match i:
+    case Sx.Ins.pure{+r, +t, +op, +xs, +ns}:
+      pure(r, t, op, xs, ns, l, c, bs, rs)
+    case Sx.Ins.chain{+r, +t, +p, +path}:
+      chain(r, t, p, path, l, c, bs, rs)
+    case Sx.Ins.variable{+r, +t, +x}:
+      variable(r, t, x, l, c, bs, rs)
+    case Sx.Ins.length{+r, +t, +p, +n}:
+      length(r, t, p, n, l, c, bs, rs, K.p2.fst({Ma.Sizes(bs) == Ma.Sizes(rs) : Tr.Tree<U32>}, Ma.All(ts, a, bs, rs), view))
+    case Sx.Ins.load{+r, _, +p, +s}:
+      ins.load(Ln.Lane.pointer(l, c, p), s, ts, a, me, l, r, bs, rs, m, o, self, view, h)
+    case Sx.Ins.store{+p, +x, +s}:
+      ins.store(Ln.Lane.pointer(l, c, p), Ln.Lane.val(l, c, x), s, ts, a, me, l, bs, rs, m, o, self, view,
+        K.p2.fst(Near(Ln.Lane.pointer(l, c, p), True{}, s, ts, bs), Whole(Ln.Lane.pointer(l, c, p), Ln.Lane.val(l, c, x)), h),
+        K.p2.snd(Near(Ln.Lane.pointer(l, c, p), True{}, s, ts, bs), Whole(Ln.Lane.pointer(l, c, p), Ln.Lane.val(l, c, x)), h))
+    case Sx.Ins.copy{+p, +q, +s}:
+      Empty.absurd(Same(Ln.Lane.run(Sx.Ins.copy{p, q, s}, l, c, bs), Ln.Lane.run(Sx.Ins.copy{p, q, s}, l, c, rs), rs), h)
+    case Sx.Ins.atomic{+r, +t, +op, +p, +s, +xs}:
+      Empty.absurd(Same(Ln.Lane.run(Sx.Ins.atomic{r, t, op, p, s, xs}, l, c, bs), Ln.Lane.run(Sx.Ins.atomic{r, t, op, p, s, xs}, l, c, rs), rs), h)
+    case Sx.Ins.call{+r, +t, +g, +xs}:
+      Empty.absurd(Same(Ln.Lane.run(Sx.Ins.call{r, t, g, xs}, l, c, bs), Ln.Lane.run(Sx.Ins.call{r, t, g, xs}, l, c, rs), rs), h)
+
+# LAW: a lane does the same step among others that it does alone, and leaves in the buffers only what Ev says
+def step(l: Ln.Lane, +ts: T.Touches(), +a: U32, +me: Mm.Self, +c: Ln.Code, +bs: Mm.Buffers, +rs: Mm.Buffers, +o: {Mm.Self.lane(me) == a : U32}, +self: Ma.View(ts, a, bs, bs), +view: Ma.View(ts, a, bs, rs),
+  h: Fair(l, c, me, ts, bs)) -> {Ln.Lane.step(l, c, rs) == Turn(Ln.Lane.step(l, c, bs), Wr.Act(Ev(l, c), me, rs)) : Maybe<&2, Ln.Stepped>}:
+  match l h:
+    case Ln.Lane{+x, +vs, +xs, +fs, +b, Nil{}, +e, +y, 0n} _:
+      {==}
+    case Ln.Lane{+x, +vs, +xs, +fs, +b, Con{+i, +rest}, +e, +y, 0n} _:
+      {==}
+    case Ln.Lane{+x, +vs, +xs, +fs, +b, Nil{}, +e, +y, 1n++p} _:
+      finish(e, Ln.Lane{x, vs, xs, fs, b, Nil{}, e, y, p}, c, bs, rs)
+    case Ln.Lane{+x, +vs, +xs, +fs, +b, Con{+i, +rest}, +e, +y, 1n++p} Tuple{m, f}:
+      ins(i, ts, a, me, Ln.Lane{x, vs, xs, fs, b, rest, e, y, p}, c, bs, rs, m, o, self, view, f)
