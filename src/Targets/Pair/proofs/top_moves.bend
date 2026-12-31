@@ -66,9 +66,16 @@ def set.runs(+l: L.Link, +w: L.Who, +b: Bool) -> {F.flags(L.Link.set(l, w, L.Sid
   %runs.flag(L.Link.side(l, w), b) : {F.flags(L.Link.set(l, w, L.Side.with_runs(L.Link.side(l, w), b))) == put(F.flags(l), w, _) : F.Flags}
   set.at(l, w, L.Side.with_runs(L.Link.side(l, w), b))
 
+def ended.flag(s: L.Side) -> {F.flag(L.Side.rests(L.Side.with_runs(s, False{}), L.Wait.none{}, Tr.Tree.none{}, Nil{})) == F.Flag{False{}, Flag.dead(F.flag(s))} : F.Flag}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}: {==}
+
 # LEMMA: a take
 def taken(+l: L.Link, +w: L.Who) -> {F.flags(L.Link.taken(l, w)) == put(F.flags(l), w, F.Flag{False{}, Flag.dead(at(F.flags(l), w))}) : F.Flags}:
-  set.runs(l, w, False{})
+  +t: L.Side = L.Side.rests(L.Side.with_runs(L.Link.side(l, w), False{}), L.Wait.none{}, Tr.Tree.none{}, Nil{})
+  %side.at(l, w) : {F.flags(L.Link.set(l, w, t)) == put(F.flags(l), w, F.Flag{False{}, Flag.dead(_)}) : F.Flags}
+  %ended.flag(L.Link.side(l, w)) : {F.flags(L.Link.set(l, w, t)) == put(F.flags(l), w, _) : F.Flags}
+  set.at(l, w, t)
 
 # A launch
 # --------

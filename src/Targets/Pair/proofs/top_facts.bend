@@ -126,19 +126,23 @@ def heard(+x: X.P(), row: List<&2, Ro.Say<T.Bytes()>>, places: Nat, rest: List<&
 def cleaned(+x: X.P()) -> X.P():
   N.Both.with_link(~I.X, ~I.X, x, L.Link.clean(link(x)))
 
-# main goes on: it runs, or a call wakes it that it waits for
-def Act.goes_on(a: L.Acting) -> Type:
+# the pair after it started its roles
+def started(+x: X.P()) -> X.P():
+  N.Both.one(~I.X, ~I.X, N.Both.two(~I.X, ~I.X, cleaned(x)))
+
+# main goes on: it runs, or a call wakes it that it waits for, and it runs when the pair y started its roles after that
+def Act.goes_on(+y: X.P(), a: L.Acting) -> Type:
   match a:
     case L.Acting{_, L.Act.take{L.Who.one{}}}: Unit
-    case L.Acting{_, L.Act.wake{_}}: Unit
+    case L.Acting{+l, L.Act.wake{+c}}: {L.Side.runs(L.Link.side(link(started(N.Both.with_link(~I.X, ~I.X, y, L.Link.wake(l, c)))), L.Who.one{})) == True{} : Bool}
     case _: Empty
 
-# what the pair says when nobody but the user is outside
+# what the pair says when nobody but the user is outside: a request, or that it goes on. It has no note, since only the user is outside, and never waits
 def Told.goes_on(+y: X.P(), t: Maybe<&2, Ro.Tell>) -> Type:
   match t:
-    case Some{Ro.Tell{_, _, Ro.Last.ask{Ro.Spot{+a, +n}}}}: Sigma<T.Bytes(), bs => {N.Both.read(~I.X, ~I.X, y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}>
-    case Some{_}: Act.goes_on(L.Link.act(link(y), L.Who.one{}))
-    case None{}: Empty
+    case Some{Ro.Tell{_, Nil{}, Ro.Last.ask{Ro.Spot{+a, +n}}}}: Sigma<T.Bytes(), bs => {N.Both.read(~I.X, ~I.X, y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}>
+    case Some{Ro.Tell{_, Nil{}, Ro.Last.go{}}}: Act.goes_on(y, L.Link.act(link(y), L.Who.one{}))
+    case _: Empty
 
 # the pair y goes on with the next response, or with an empty row. rs: the responses that are left
 def Told.next(F: List<&2, T.Bytes()> -> X.P() -> Type, +y: X.P(), t: Maybe<&2, Ro.Tell>, rs: List<&2, T.Bytes()>) -> Type:
@@ -166,10 +170,6 @@ def Said.goes_on(F: List<&2, T.Bytes()> -> X.P() -> Type, rs: List<&2, T.Bytes()
 def Runs.fine(+x: X.P(), +w: L.Who) -> Data:
   {Bool.not(L.Side.runs(L.Link.side(link(x), w))) || Maybe.is_some(&2, H.Pulse<I.X>, step(x, w)) == True{} : Bool}
 
-# the pair after it started its roles
-def started(+x: X.P()) -> X.P():
-  N.Both.one(~I.X, ~I.X, N.Both.two(~I.X, ~I.X, cleaned(x)))
-
 # F: what holds of the pair each time before it starts its roles, with the responses that are left. places: only the helper gets calls.
 # A proof uses F(rs)(x) once: for a take or for the start
 def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
@@ -177,12 +177,12 @@ def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(rs)(x) ->
     ({L.Side.runs(L.Link.side(link(x), w)) == True{} : Bool} -> Pulse.is_fair(w, step(x, w))) & Took.keeps(F(rs), take(x, w, is_lost))) &
   # (2) each body of a row that starts is in the heap (D5), the steps that start are fine, and the pair gives each body up once.
-  # (3) After the message the asked body is in the heap, or main goes on (D6), and F holds after the next row
+  # (3) After the message the asked body is in the heap, or main goes on (D6), and F holds after the next row. is_last: no choice is left
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) ->
     Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
     Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x)) &
     Runs.fine(started(x), L.Who.one{}) & Runs.fine(started(x), L.Who.two{}) & He.Once(gone(x)) &
-    Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, False{})))
+    (@+is_last: Bool -> Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, is_last))))
 
 # the pair at its begin has F
 def Begins(F: List<&2, T.Bytes()> -> X.P() -> Type, +a: I.X, +b: I.X, +i: T.Bytes(), +rs: List<&2, T.Bytes()>) -> Type:
