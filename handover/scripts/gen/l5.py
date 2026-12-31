@@ -396,7 +396,126 @@ def KB(n,q):
     m=re.fullmatch(pt,q); return ''.join(', '+m.group(g) for g in sorted(m.groupdict()))
 add(Oper('alike',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +m: L.Link, "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hl: Lo.Alike(l, m)",[],[alike()],{},[],
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +m: L.Link",sargs="l, m",ctx=CT,consts=[],xold={}))
-USES={'to_look':'import ./queues.bend as Qu\n','begins':'import ./queues.bend as Qu\n','unheard':'import ./queues.bend as Qu\n','keep':'import ./queues.bend as Qu\n','to_run':'import ./queues.bend as Qu\n','take':'import ./view.bend as Vw\n','unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
+# ---- what a role or the outside gives: a node, a key, a call
+def bare_stage(name,args,text,shapes_=None):
+    st=Step(name,args,text,{})
+    st.main=lambda op,i:f"Nb.{name}.main({op.T(i-1)}, {st.args})"
+    st.shapes=lambda op,i:f"Nb.{name}.shapes({op.T(i-1)}, {st.args})"
+    st.call=lambda op,i,c,q:f"At.of.to({op.T(i-1)}, {op.T(i)}, {c}, {q}, Nb.{name}.calls({op.T(i-1)}, {st.args}))"
+    st.side=lambda op,i,n,v,q:f"At.side.eq(Bool, L.Link.side({op.T(i)}, {v}), L.Link.side({op.T(i-1)}, {v}), {q}, Nb.{name}.side({op.T(i-1)}, {st.args}, {v}))"
+    return st
+def noded():
+    st=bare_stage('noded','n1, sh',lambda p:f"Nb.noded({p}, n1, sh)")
+    def late(op):
+        p=op.T(op.stages.index(st))
+        return {'Nd':lambda A,j:(ite(E('n1',j),T,A('Nd',j)),f"Nb.noded.node({p}, n1, sh, {uterm(j)})"),'Kd':lambda A,j,k:(ite(E('n1',j),C2('ks0',k),A('Kd',j,k)),f"Nb.noded.kid({p}, n1, sh, {uterm(j)}, {uterm(k)})")}
+    return step_at(st,late)
+HK='Tt.so(I.has(L.Shape.kids(sh), j), I.l.node(l, j) && I.d.value(d, j))'
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +n1: U32, +sh: L.Shape, "+LISTS
+add(Oper('add_node',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), "+EV('hk',HK)+", "+hb('hi','I.d.item(d, n1)'),[],[noded()],{},
+ [(['j'],so(C('ks0','j'),an(a('Nd','j'),a('Vl','j'))),f"Ev.out(j => {{{HK} == True{{}} : Bool}}, hk, {{j}})"),([],a('It','n1'),'hi')],
+ xx='',xt=(xt(),xt()),sparams="+l: L.Link, +n1: U32, +sh: L.Shape",sargs="l, n1, sh",ctx=dict(CT,ks0='I.has(L.Shape.kids(sh), {0})'),consts=['n1'],xold={}))
+def keyed(name,txt,val,lem):
+    st=Set('w0',txt,{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        def f(A,v,a_,b_):
+            w=[uterm(a_),uterm(b_)]; u=ite(E('k1',a_),val(b_),A('Ky','w0',a_,b_))
+            return ite(W('w0',v),u,A('Ky',v,a_,b_)),f"At.set.new2({p}, w0, {st.new(p)}, {uterm(v)}, {QS['Ky'].format(*w)}, {btxt(op,u)}, {lem}{w[0]}, {w[1]}))"
+        return {'Ky':f}
+    return step_at(st,late)
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, +k1: U32, +n1: U32, "+LISTS
+add(Oper('add_key',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), "+hb('hd','Bool.not(I.s.dead(l, w0))')+", "+hb('hn','I.l.node(l, n1)'),[],
+ [keyed('add_key',lambda s:f"L.Side.with_keys({s}, Tr.Tree.add(~U32, L.Side.keys({s}), k1, n1))",lambda b_:E('n1',b_),"Nb.key.in(L.Link.side(l, w0), k1, n1, ")],{},
+ [([],no(a('D','w0')),'hd'),([],a('Nd','n1'),'hn')],xx='',xt=(xt(),xt()),sparams="+l: L.Link, +w0: L.Who, +k1: U32, +n1: U32",sargs="l, w0, k1, n1",ctx=CT,consts=['w0','k1','n1'],xold={}))
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, +k1: U32, "+LISTS
+add(Oper('del_key',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y))",[],
+ [keyed('del_key',lambda s:f"L.Side.with_keys({s}, Tr.Tree.del(~U32, L.Side.keys({s}), k1))",lambda b_:F,"Nb.key.out(L.Link.side(l, w0), k1, ")],{},
+ [],xx='',xt=(xt(),xt()),sparams="+l: L.Link, +w0: L.Who, +k1: U32",sargs="l, w0, k1",ctx=CT,consts=['w0','k1'],xold={}))
+# a new call e of w1, with the ticket t0. Nobody has it yet
+NEWC="L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, Tr.Tree.none{}, Tr.Tree.none{}}"
+def born():
+    st=bare_stage('born','s0, e, '+NEWC,lambda p:f"Nb.born({p}, s0, e, {NEWC})")
+    vals=dict(P=lambda:T,O=lambda:T,F=lambda v:W('w1',v),T=lambda k:E('t0',k),U=lambda k:C2('u0',k),Ui=lambda:C2('ui0'),R=lambda k:C2('r0',k),Ri=lambda:C2('ri0'),Z=lambda:T,G=lambda:F,Sp=lambda:F,Nr0=lambda:F,An=lambda:T,
+      K=lambda k:E('node',k),Of=lambda:C2('of0'),Avok=lambda:T,**{n:(lambda x:F) for n in ('N','A','S','Av','Pt','Aw')})
+    def late(op):
+        p=op.T(op.stages.index(st))
+        def ch(n):
+            def f(A,j,*r):
+                w=[uterm(z_) for z_ in r]
+                t_=f"Nb.born.has({p}, s0, e, {NEWC}, {uterm(j)})" if n=='P' else f"Nb.born.of({p}, s0, e, {NEWC}, {uterm(j)}, {QC[n].format(*w)})"
+                return ite(E(e,j),vals[n](*r),A(n,j,*r)),t_
+            return f
+        return {n:ch(n) for n in vals}
+    return step_at(st,late)
+def opened():
+    st=Set('w1',lambda s:f"L.Side.with_open({s}, Tr.Tree.add(~U32, L.Side.open({s}), t0, e))",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        def f(A,v,t,j):
+            u=ite(E('t0',t),E(e,j),A('Tk','w1',t,j))
+            return ite(W('w1',v),u,A('Tk',v,t,j)),f"At.set.new2({p}, w1, {st.new(p)}, {uterm(v)}, {QS['Tk'].format(uterm(t),uterm(j))}, {btxt(op,u)}, Nb.open.in(L.Link.side({p}, w1), t0, e, {uterm(t)}, {uterm(j)}))"
+        return {'Tk':f}
+    return step_at(st,late)
+def hung():
+    st=Step('part','under, e',lambda p:f"L.Link.part({p}, under, e)",{})
+    st.main=lambda op,i:f"Nb.part.main({op.T(i-1)}, under, e)"
+    st.shapes=lambda op,i:f"Nb.part.shapes({op.T(i-1)}, under, e)"
+    st.call=lambda op,i,c,q:f"Nb.part.keep({op.T(i-1)}, under, e, {c}, {q}, {LAM10})"
+    st.side=lambda op,i,n,v,q:f"At.side.eq(Bool, L.Link.side({op.T(i)}, {v}), L.Link.side({op.T(i-1)}, {v}), {q}, Nb.part.side({op.T(i-1)}, under, e, {v}))"
+    def late(op):
+        i=op.stages.index(st)+1
+        return {'Pt':lambda A,k,j:(ite(C2('u0',k),ite(E(e,j),A('P',k),A('Pt',k,j)),A('Pt',k,j)),f"Nb.part.parts({op.T(i-1)}, under, e, {uterm(k)}, {uterm(j)})")}
+    return step_at(st,late)
+X0="I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, ov, di}"; X1="I.X{[e], [e], Nil{}, Nil{}, Nil{}, Nil{}, ov, di}"
+SP="+l: L.Link, +e: U32, +s0: L.Supply, +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>"
+HF=[('hn','Bool.not(I.c.has(l, e))',[],no(a('P',e)),None),
+ ('ht','Bool.not(I.s.open(l, w1, t0, j))',['j'],no(a('Tk','w1','t0','j')),1),
+ ('hl','Bool.not(I.s.dead(l, w1))',[],no(a('D','w1')),None),
+ ('ho','Maybe.is_some(&2, Pa.Offer, Ro.Item.offer(I.item(d, node)))',[],C('of0'),None),
+ ('hd','I.l.node(l, node)',[],a('Nd','node'),None),
+ ('hu','Tt.so(I.is_at(under, j), I.c.at(l, j, w1) || I.c.stop(l, j, w1))',['j'],so(C('u0','j'),orr(a('A','j','w1'),a('S','j','w1'))),1),
+ ('hg','Tt.so(I.is_at(under, j), I.g.less(g, j, e))',['j'],so(C('u0','j'),a('Lw','j',e)),1),
+ ('hw','Bool.pick(Bool, L.Who.is_same(w1, L.Who.out{}), Bool.not(L.Link.main(l)) && (Bool.not(Maybe.is_some(&2, U32, under)) && Bool.not(Maybe.is_some(&2, U32, root))), Tt.same(Maybe.is_some(&2, U32, root), Bool.not(L.Link.main(l))) && Tt.same(Maybe.is_some(&2, U32, under), Bool.not(L.Link.main(l) && L.Who.is_same(w1, L.Who.one{}))))',[],
+   ite(a('W','w1','out'),an(no(a('M')),an(no(C('ui0')),no(C('ri0')))),an(same(C('ri0'),no(a('M'))),same(C('ui0'),no(an(a('M'),a('W','w1','one')))))),None)]
+HF=[(n,t.replace('Bool.pick(Bool, ','Tt.pick('),vs,f,q) for n,t,vs,f,q in HF]
+HR2='{Tt.so(I.is_at(under, k), Tt.same(I.is_at(root, r), Tt.pick(I.c.from(l, k, L.Who.out{}), U32.is_eq(k, r), I.c.root(l, k, r)))) == True{} : Bool}'
+class_pre=[(vs,f,n if not q else f"Ev.out(j => {{{t} == True{{}} : Bool}}, {n}, {{j}})") for n,t,vs,f,q in HF]+[(['k','r'],so(C('u0','k'),same(C('r0','r'),ite(a('F','k','out'),a('E','k','r'),a('R','k','r')))),f"Ev.out(r => {HR2}, Ev.out(k => Ev.Every(r => {HR2}), hr, {{k}}), {{r}})")]
+op_=Oper('add_call',SP.replace("+l: L.Link, ","+l: L.Link, +d: I.Items(), +g: I.Ranks(), ")+", "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {X0}, y)), "+", ".join(EV(n,t) if q else hb(n,t) for n,t,_,_,q in HF)+f", +hr: Ev.Every(k => Ev.Every(r => {HR2}))",[],[born(),opened(),hung()],{},class_pre,
+ xx='',xt=(X0,X1),sparams=SP,sargs="l, e, s0, node, w1, t0, under, root",ctx=dict(CT,of0='Maybe.is_some(&2, Pa.Offer, Ro.Item.offer(I.item(d, node)))'),consts=['e','w1','t0','node'],rs='Nil{}',
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),**{n:(lambda A,j:F) for n in ('Xs','Xt','Xp','Xa','Xb','Xf')}},
+ xch={'Xs':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':lambda A,j:(orr(E(e,j),F),'{==}'),'Xr':lambda A,j:(F,f"Ed.freed.none({op_.T(3)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xp','Xa','Xb','Xf')}})
+add(op_)
+# the role that offered e hears when the other role gives it on
+def nearer():
+    st=Set('w0',lambda s:f"L.Side.with_near({s}, L.Marks.add(L.Side.near({s}), e))",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        def f(A,v,j):
+            u=ite(E(e,j),T,A('Nr','w0',j))
+            return ite(W('w0',v),u,A('Nr',v,j)),f"At.set.new2({p}, w0, {st.new(p)}, {uterm(v)}, {QS['Nr'].format(uterm(j))}, {btxt(op,u)}, Nb.near.in(L.Link.side({p}, w0), e, {uterm(j)}))"
+        return {'Nr':f}
+    return step_at(st,late)
+add(Oper('add_near',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, +e: U32, "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y))",[],[nearer()],{},[],xx='',xt=(xt(),xt()),sparams="+l: L.Link, +w0: L.Who, +e: U32",sargs="l, w0, e",ctx=CT,consts=['w0','e'],xold={}))
+# e goes to w0
+def worked(w):
+    st=Set(w,lambda s:f"L.Side.add_work({s}, e)",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        def f(A,v,j):
+            u=ite(E(e,j),T,A('Wk',w,j))
+            return ite(W(w,v),u,A('Wk',v,j)),f"At.set.new2({p}, {w}, {st.new(p)}, {uterm(v)}, {QS['Wk'].format(uterm(j))}, {btxt(op,u)}, Nb.work.in(L.Link.side({p}, {w}), e, {uterm(j)}))"
+        return {'Wk':f}
+    return step_at(st,late)
+X=call('True{}','L.Runs.none{}','L.Answer.none{}'); Y=call('True{}','L.Runs.new{w0}','L.Answer.none{}')
+add(mk('sends',common(X,FLD.format(o='+w0: L.Who, ')+', '),X,(X1,X0),
+ [put(X,Y,{'N':lambda v:W('w0',v),'G':lambda:T,'Nr0':lambda:C2('nra'),'Z':lambda:F}),worked('w0'),push('w0','L.What.submit{}','Qs')],dict(base(T,T),**runs_('none')),
+ [([],no(W('w1','w0')),'hw'),([],no(a('D','w0')),'hd'),([],so(W('w0','one'),no(a('M'))),'hm'),([],orr(W('w0','out'),a('Nr','w1',e)),'hr'),([],same(C('nra'),no(W('w0','out'))),'Qu.near.is(w0)'),(['j'],so(C('u0','j'),no(a('Sp','j'))),"Ev.out(j => {Tt.so(I.is_at(under, j), Bool.not(I.c.stops(l, j))) == True{} : Bool}, hu, {j})"),([],no(a('Nm','w1',e)),'hn')],
+ [hb('hw','Bool.not(L.Who.is_same(w1, w0))'),hb('hd','Bool.not(I.s.dead(l, w0))'),hb('hm','Tt.so(L.Who.is_same(w0, L.Who.one{}), Bool.not(L.Link.main(l)))'),hb('hr','L.Who.is_same(w0, L.Who.out{}) || I.s.near(l, w1, e)'),EV('hu','Tt.so(I.is_at(under, j), Bool.not(I.c.stops(l, j)))'),hb('hn','Bool.not(I.s.named(l, w1, e))')],
+ consts=['e','w0','w1','t0'],rs='Nil{}',ctx={'nra':'L.Runs.is_near(L.Runs.new{{w0}})'},
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xs':lambda A,j:orr(E(e,j),F),'Xt':lambda A,j:orr(E(e,j),F),**{n:(lambda A,j:F) for n in ('Xp','Xa','Xb','Xf')}},
+ xch={'Xr':lambda A,j:(F,f"Ed.freed.none({OPS['sends'].T(3)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xs','Xt','Xp','Xa','Xb','Xf')}}))
+USES={**{n:'import ./build.bend as Nb\n' for n in ('add_node','add_key','del_key','add_call','add_near')},'sends':'import ./build.bend as Nb\nimport ./queues.bend as Qu\n','to_look':'import ./queues.bend as Qu\n','begins':'import ./queues.bend as Qu\n','unheard':'import ./queues.bend as Qu\n','keep':'import ./queues.bend as Qu\n','to_run':'import ./queues.bend as Qu\n','take':'import ./view.bend as Vw\n','unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''

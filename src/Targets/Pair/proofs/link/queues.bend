@@ -63,6 +63,15 @@ def near.new(w: L.Who, h: {Bool.not(L.Who.is_same(w, L.Who.out{})) == True{} : B
     case L.Who.out{}:
       h
 
+def near.is(w: L.Who) -> {Tt.same(L.Runs.is_near(L.Runs.new{w}), Bool.not(L.Who.is_same(w, L.Who.out{}))) == True{} : Bool}:
+  match w:
+    case L.Who.one{}:
+      {==}
+    case L.Who.two{}:
+      {==}
+    case L.Who.out{}:
+      {==}
+
 def near.at(w: L.Who, h: {Bool.not(L.Who.is_same(w, L.Who.out{})) == True{} : Bool}) -> {L.Runs.is_near(L.Runs.at{w}) == True{} : Bool}:
   match w:
     case L.Who.one{}:
