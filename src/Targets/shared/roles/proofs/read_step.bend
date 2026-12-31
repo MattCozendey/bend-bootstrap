@@ -65,7 +65,7 @@ def Shows(x: B.Item, +cs: List<&2, Cu.Cut>, +m: I.Mem(), +new: St.Spots(), +old:
   match x:
     case B.Item.val{v}: Ah.Holds(Re.Tree.of(v), m, new, old, w)
     case B.Item.hole{}: Empty
-    case B.Item.call{Pa.Offer{+f, +vs, _}}: Hp.Ex(Nt.Fn, k => Gc.And(Cs1.Cuts.has(cs, f, k), Ah.Holds(Re.Tree.of(Fl.Val.fun{k, vs}), m, new, old, w)))
+    case B.Item.call{Pa.Offer{+f, +vs, _}}: Hp.Ex(Nt.Fn, k => Gc.And(Cs1.Cuts.has(cs, f, k, Fl.Val.length(vs)), Ah.Holds(Re.Tree.of(Fl.Val.fun{k, vs}), m, new, old, w)))
 
 # where the cells can end: the cell of a call is in the stack
 def Top(x: B.Item, +n: Nat, +hp: Nat, +s: Nat) -> Nat:
