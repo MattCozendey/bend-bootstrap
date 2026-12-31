@@ -30,6 +30,7 @@ WHEN A HELPER PAYS (base 4971a868; numbers and patches in handover/pays; exact i
 - A word costs main about 700 instructions to send and 250 to read (keep 10). There is no Native instruction that puts or reads more than a byte of a row.
 - ARRAYS ARE LATER WORK (decided). To go on: the list of depths of block.valid, nine lemmas (below), and the change of commands.bend in df56bd28.
 
+THE ARRAY CODE IS NOT IN THE SOURCE ANY MORE. It is at 4616cb6456d08bcd18d6a1c72d56206233e90a99 of wip/codec (array.bend, block.bend, commands.bend), taken out after it with git revert.
 ARRAYS IN A BLOCK (tag 16), IN WORK. The last commit with all proofs is 2dfa4b12
 - Code: src/Targets/shared/roles/array.bend, 15 functions, called from Leaf.value and Fun.read of block.bend. The functions for the labels come after them, so Code.label(b) is 22 + b now.
 - The laws stay as they are, with two limits of the code: the writer takes only the newest version of an array (a search in the log could take more steps than block.write allows), and the reader never grows the

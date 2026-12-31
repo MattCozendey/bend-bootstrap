@@ -5,7 +5,6 @@ import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ./names.bend as Nm
 import ./codec.bend as Cd
-import ./array.bend as Ar
 
 # Blocks
 # ======
@@ -139,14 +138,8 @@ def Code.ctor(b: Nat) -> Nat:
 def Code.bits(b: Nat) -> Nat:
   Nat.add(6n, b)
 
-def Code.array(b: Nat) -> Nat:
-  Nat.add(7n, b)
-
 def Code.label(b: Nat) -> Nat:
-  Nat.add(Ar.Code.count(), Code.array(b))
-
-def Code.arrays(+b: Nat) -> Ar.Codes:
-  Ar.Codes{Code.array(b), Code.next(b), Code.read(b), Code.label(b), Code.name(b)}
+  Nat.add(7n, b)
 
 def No() -> Nt.Ins:
   Rt.Ret(Nt.Wd.none{})
@@ -204,7 +197,7 @@ def Leaf.value(+b: Nat) -> Nt.Ins:
         Rt.If1(Nt.Test.is_lab{}, w, Leaf.label(b, w, 8n, Cd.Exp.u32(Tag.lab())),
           Nt.Ins.if{Nt.Test.bits{}, Rt.W(Nt.Wd.ctor{Nt.Name.bool(True{})}), w, Words.put(32n, b, w),
             Rt.If1(Nt.Test.num{Nt.Num.word{32n}}, w, Leaf(b, Low(Nt.Prim.word_u32{32n}, w), Cd.Exp.u32(Tag.word(32n))),
-              Rt.If1(Nt.Test.arr{}, w, Rt.Go(Ar.Code.write(Code.arrays(b)), [Rt.L(0n), Rt.L(1n), Rt.L(5n), Rt.L(3n), Rt.L(4n), w]), Rt.If1(Nt.Test.is_ctor{}, w, ctor, rest)))}))))
+              Rt.If1(Nt.Test.arr{}, w, No(), Rt.If1(Nt.Test.is_ctor{}, w, ctor, rest)))}))))
 
 # p, x, s, z, m: the row of the entries from z to s goes to the place x from the address p on.
 # Gives the place after it; or none when it has a value that does not go over or too many words
@@ -335,7 +328,7 @@ def Fun.read(+b: Nat, offer: Nt.Ins) -> Nt.Fun:
     Rt.Go(Code.bits(b), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.L(4n), Rt.L(6n)]))) : Nt.Ins}
   +rest = {Tag.is(Tag.nil(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.nil{})), Tag.is(Tag.con(), Read.con(b),
     Tag.is(Tag.odd(), Read.name(b, Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.odd{}, Rt.L(7n)))), Tag.is(Tag.hole(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.opq{})),
-      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.share{}, Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n})), Tag.is(Tag.offer(), offer, Tag.is(Ar.Tag.array(), Rt.Go(Ar.Code.read(Code.arrays(b)), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.L(4n), Rt.L(6n)]), No()))))))) : Nt.Ins}
+      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.share{}, Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n})), Tag.is(Tag.offer(), offer, No())))))) : Nt.Ins}
   Rt.Def(Code.read(b), 4n, Rt.Eq(Rt.L(1n), Rt.L(2n), Nt.Ins.ret{Nt.Exp.load{Read.top(1n), 0n}},
     Nt.Ins.let{Cd.Half.get(Rt.L(0n), Rt.L(1n)), Nt.Ins.let{Cd.Byte.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), Nt.Ins.let{Cd.Exp.right(Cd.Half.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), 8n),
       Tag.is(Tag.ctor(), Read.ctor(b), Tag.below(Tag.ctor(), Tag.below(3, one, pair), Tag.below(Tag.fun(), num, rest)))}}}))
@@ -371,4 +364,4 @@ def Block.funs(+b: Nat, +ns: Nm.Names, offer: Nt.Ins) -> List<&2, Nt.Fun>:
   match ns:
     case Nm.Names{_, _, +ks, _}:
       Con{Fun.next(b), Con{Fun.push(b), Con{Fun.last(b), Con{Rt.Def(Code.name(b), 1n, Name.tests(24n, 1, Names.numbered(ks, ns))),
-        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), List.append(&2, Nt.Fun, Ar.Array.funs(Code.arrays(b)), Label.all(ks, ns, Code.label(b)))}}}}}}}
+        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), Label.all(ks, ns, Code.label(b))}}}}}}}
