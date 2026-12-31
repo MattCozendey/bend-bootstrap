@@ -140,13 +140,13 @@ def issue.free(table: Ct.Table, +n: Nat, h: Ta.All(H.Backing, Ct.Table.live(tabl
 
 def ok.fresh(~X: Data, f: Co.Fix<X>, k: Co.Core<X>, +bs: T.Bytes(), +n: Nat, h: Co.Ok(~X, f, k)) -> Co.Ok(~X, f, fresh(X, k, bs, n)):
   match f k h:
-    case Co.Fix{+roles, +x, +i, +rs, +ls} Co.Core{+table, +ps, +hs, +cs, +as, +ss, +marks, 0n, +asked, +row} Co.Fine{_, _, lt, _, _, _}: K.ff(Co.Ok(~X, Co.Fix{roles, x, i, rs, ls}, fresh(X, Co.Core{table, ps, hs, cs, as, ss, marks, 0n, asked, row}, bs, n)), lt)
-    case Co.Fix{+roles, +x, +i, +rs, +ls} Co.Core{+table, +ps, +hs, +cs, +as, +ss, +marks, 1n+(+top), +asked, +row} Co.Fine{privs, input, lt, cells, covers, frees}:
+    case Co.Fix{+roles, +x, +i, +rs, +ls} Co.Core{+table, +ps, +hs, +cs, +as, +ss, +marks, 0n, +asked, +row} Co.Fine{_, _, lt, _, _, _, _}: K.ff(Co.Ok(~X, Co.Fix{roles, x, i, rs, ls}, fresh(X, Co.Core{table, ps, hs, cs, as, ss, marks, 0n, asked, row}, bs, n)), lt)
+    case Co.Fix{+roles, +x, +i, +rs, +ls} Co.Core{+table, +ps, +hs, +cs, +as, +ss, +marks, 1n+(+top), +asked, +row} Co.Fine{privs, input, lt, cells, covers, actors, frees}:
       Co.Fine{Fi.new.all(i, hs, top, ps, Ct.Table.dest(table), bs, privs),
         Equal.trans(Maybe<&2, Co.Hold>, Tn.Tree.nat.get(~Co.Hold, Tn.Tree.nat.add(~Co.Hold, hs, 1n+top, Co.Hold{bs, Ct.Table.dest(table)}), 0n), Tn.Tree.nat.get(~Co.Hold, hs, 0n), Some{Co.Hold{i, 0n}}, Tp.get.other(~Co.Hold, hs, 1n+top, 0n, Co.Hold{bs, Ct.Table.dest(table)}, {==}), input),
-        {==}, cells, covers, issue.free(table, n, frees)}
+        {==}, cells, covers, actors, issue.free(table, n, frees)}
 
 def ok.again(~X: Data, f: Co.Fix<X>, k: Co.Core<X>, +n: Nat, h: Co.Ok(~X, f, k)) -> Co.Ok(~X, f, again(X, input.of(X, f), k, n)):
   match f k h:
-    case Co.Fix{+roles, +x, +i, +rs, +ls} Co.Core{+table, +ps, +hs, +cs, +as, +ss, +marks, +top, +asked, +row} Co.Fine{privs, input, lt, cells, covers, frees}:
-      Co.Fine{Ta.set.all(~Co.Priv, ps, Co.PrivOk(i, hs, top), Ct.Table.dest(table), Some{Co.Priv{0n, i}}, ({==}, Unit{}), privs), input, lt, cells, covers, issue.free(table, n, frees)}
+    case Co.Fix{+roles, +x, +i, +rs, +ls} Co.Core{+table, +ps, +hs, +cs, +as, +ss, +marks, +top, +asked, +row} Co.Fine{privs, input, lt, cells, covers, actors, frees}:
+      Co.Fine{Ta.set.all(~Co.Priv, ps, Co.PrivOk(i, hs, top), Ct.Table.dest(table), Some{Co.Priv{0n, i}}, ({==}, Unit{}), privs), input, lt, cells, covers, actors, issue.free(table, n, frees)}

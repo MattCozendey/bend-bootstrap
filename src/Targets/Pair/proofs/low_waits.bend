@@ -65,3 +65,9 @@ def waits.empty(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive
       %ea : {Some{g} == _ : Maybe<&2, Raw.Raw.Host<X>>}
       %Equal.sym(List<&2, Raw.Raw>, os, Nil{}, nil.codes(os, er)) : {Some{g} == Co.All(~X, ~read, ~drive, ~restore, f, _, Some{g}) : Maybe<&2, Raw.Raw.Host<X>>}
       {==}
+
+# one more operation, when what it gives is known
+def waits.to(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, +ops: List<&2, Nat>, +h: Raw.Raw.Host<X>, +o: Raw.Raw, +m: Maybe<&2, Raw.Raw.Host<X>>, e: {Co.One(~X, ~read, ~drive, ~restore, f, h, o) == m : Maybe<&2, Raw.Raw.Host<X>>}, w: Co.Waits(~X, ~read, ~drive, ~restore, f, g, ops, Some{h})) ->
+  Co.Waits(~X, ~read, ~drive, ~restore, f, g, K.rev(Nat, Op.code(o), ops), m):
+  %e : Co.Waits(~X, ~read, ~drive, ~restore, f, g, K.rev(Nat, Op.code(o), ops), _)
+  waits.one(~X, ~read, ~drive, ~restore, f, g, ops, Some{h}, o, w)

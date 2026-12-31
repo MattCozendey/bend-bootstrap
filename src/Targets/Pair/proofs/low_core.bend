@@ -139,22 +139,22 @@ def PrivOk(+i: T.Bytes(), +holds: Tr.Tree<Maybe<&2, Hold>>, +top: Nat, +a: Nat, 
 def CellOk(~X: Data, +actors: Tr.Tree<Maybe<&2, H.Actor<X>>>, +raws: Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, +k: Nat, +c: Cell<X>) -> Data:
   K.P2({Tn.Tree.nat.get(~H.Actor<X>, actors, k) == Cell.actor(X, c) : Maybe<&2, H.Actor<X>>}, {Tn.Tree.nat.get(~Raw.Raw.Slot<X>, raws, k) == Cell.raw(X, c) : Maybe<&2, Raw.Raw.Slot<X>>})
 
-# the raw host has no slot that the tables do not have
-def Cover(~X: Data, +cells: Tr.Tree<Maybe<&2, Cell<X>>>, +k: Nat, s: Raw.Raw.Slot<X>) -> Data:
+# neither the raw host nor the loop has a slot that the tables do not have
+def Cover(~X: Data, ~V: Data, +cells: Tr.Tree<Maybe<&2, Cell<X>>>, +k: Nat, s: V) -> Data:
   {Maybe.is_some(&2, Cell<X>, Tn.Tree.nat.get(~Cell<X>, cells, k)) == True{} : Bool}
 
 def Free(-k: Nat, b: H.Backing) -> Data:
   match b:
     case H.Backing{+o, _, _, _}: {o == None{} : Maybe<&2, Nat>}
 
-type Fine<-Privs: Data, -Input: Data, -Top: Data, -Cells: Data, -Covers: Data, -Frees: Data> is Data:
-  Fine{privs: Privs, input: Input, top: Top, cells: Cells, covers: Covers, frees: Frees}
+type Fine<-Privs: Data, -Input: Data, -Top: Data, -Cells: Data, -Covers: Data, -Actors: Data, -Frees: Data> is Data:
+  Fine{privs: Privs, input: Input, top: Top, cells: Cells, covers: Covers, actors: Actors, frees: Frees}
 
 def Ok(~X: Data, f: Fix<X>, k: Core<X>) -> Data:
   match f k:
     case Fix{_, _, +i, _, _} Core{+table, +ps, +hs, +cs, +as, +ss, _, +top, _, _}:
       Fine<Ta.All(Priv, ps, PrivOk(i, hs, top)), {Tn.Tree.nat.get(~Hold, hs, 0n) == Some{Hold{i, 0n}} : Maybe<&2, Hold>}, {Nat.is_lt(0n, top) == True{} : Bool},
-        Ta.All(Cell<X>, cs, CellOk(~X, as, ss)), Ta.All(Raw.Raw.Slot<X>, ss, Cover(~X, cs)), Ta.All(H.Backing, Ct.Table.live(table), Free)>
+        Ta.All(Cell<X>, cs, CellOk(~X, as, ss)), Ta.All(Raw.Raw.Slot<X>, ss, Cover(~X, ~Raw.Raw.Slot<X>, cs)), Ta.All(H.Actor<X>, as, Cover(~X, ~H.Actor<X>, cs)), Ta.All(H.Backing, Ct.Table.live(table), Free)>
 
 # The operations that wait
 # ------------------------

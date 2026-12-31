@@ -272,24 +272,24 @@ def turn.all(~X: Data, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +as: Tr.Tree<Maybe<&
 # The cover
 # ---------
 
-type Lid<-X: Data> is Data:
-  Lid{cells: Tr.Tree<Maybe<&2, Co.Cell<X>>>, raws: Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, k: Nat, c: Co.Cell<X>, es: Edit<Raw.Raw.Slot<X>>}
+type Lid<-X: Data, -V: Data> is Data:
+  Lid{cells: Tr.Tree<Maybe<&2, Co.Cell<X>>>, raws: Tr.Tree<Maybe<&2, V>>, k: Nat, c: Co.Cell<X>, es: Edit<V>}
 
-def Lid.Old(~X: Data, t: Lid<X>) -> Data:
+def Lid.Old(~X: Data, ~V: Data, t: Lid<X, V>) -> Data:
   match t:
-    case Lid{+cs, +ss, _, _, _}: Ta.All(Raw.Raw.Slot<X>, ss, Co.Cover(~X, cs))
+    case Lid{+cs, +ss, _, _, _}: Ta.All(V, ss, Co.Cover(~X, ~V, cs))
 
-def Lid.tree(~X: Data, c: Know<Lid<X>, t => Lid.Old(~X, t)>) -> Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>:
+def Lid.tree(~X: Data, ~V: Data, c: Know<Lid<X, V>, t => Lid.Old(~X, ~V, t)>) -> Tr.Tree<Maybe<&2, V>>:
   match c:
-    case Know{Lid{_, ss, k, _, es}, _}: edit(~Raw.Raw.Slot<X>, ss, k, es)
+    case Know{Lid{_, ss, k, _, es}, _}: edit(~V, ss, k, es)
 
-def Lid.Ok(~X: Data, c: Know<Lid<X>, t => Lid.Old(~X, t)>, +j: Nat, v: Raw.Raw.Slot<X>) -> Data:
+def Lid.Ok(~X: Data, ~V: Data, c: Know<Lid<X, V>, t => Lid.Old(~X, ~V, t)>, +j: Nat, v: V) -> Data:
   match c:
-    case Know{Lid{+cs, _, +k, +c, _}, _}: Co.Cover(~X, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), j, v)
+    case Know{Lid{+cs, _, +k, +c, _}, _}: Co.Cover(~X, ~V, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), j, v)
 
-def lid.at(~X: Data, b: Bool, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +ss: Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, +k: Nat, +c: Co.Cell<X>, +es: Edit<Raw.Raw.Slot<X>>, +j: Nat, +v: Raw.Raw.Slot<X>,
-  +eb: {Nat.is_eq(k, j) == b : Bool}, e: {Tn.Tree.nat.get(~Raw.Raw.Slot<X>, edit(~Raw.Raw.Slot<X>, ss, k, es), j) == Some{v} : Maybe<&2, Raw.Raw.Slot<X>>},
-  old: Ta.All(Raw.Raw.Slot<X>, ss, Co.Cover(~X, cs))) -> {Maybe.is_some(&2, Co.Cell<X>, Tn.Tree.nat.get(~Co.Cell<X>, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), j)) == True{} : Bool}:
+def lid.at(~X: Data, ~V: Data, b: Bool, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +ss: Tr.Tree<Maybe<&2, V>>, +k: Nat, +c: Co.Cell<X>, +es: Edit<V>, +j: Nat, +v: V,
+  +eb: {Nat.is_eq(k, j) == b : Bool}, e: {Tn.Tree.nat.get(~V, edit(~V, ss, k, es), j) == Some{v} : Maybe<&2, V>},
+  old: Ta.All(V, ss, Co.Cover(~X, ~V, cs))) -> {Maybe.is_some(&2, Co.Cell<X>, Tn.Tree.nat.get(~Co.Cell<X>, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), j)) == True{} : Bool}:
   match b:
     case True{}:
       %K.eq.nat(k, j, eb) : {Maybe.is_some(&2, Co.Cell<X>, Tn.Tree.nat.get(~Co.Cell<X>, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), _)) == True{} : Bool}
@@ -297,32 +297,32 @@ def lid.at(~X: Data, b: Bool, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +ss: Tr.Tree<
     case False{}:
       Equal.trans(Bool, Maybe.is_some(&2, Co.Cell<X>, Tn.Tree.nat.get(~Co.Cell<X>, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), j)), Maybe.is_some(&2, Co.Cell<X>, Tn.Tree.nat.get(~Co.Cell<X>, cs, j)), True{},
         Equal.cong(Maybe<&2, Co.Cell<X>>, Bool, z => Maybe.is_some(&2, Co.Cell<X>, z), Tn.Tree.nat.get(~Co.Cell<X>, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c), j), Tn.Tree.nat.get(~Co.Cell<X>, cs, j), Tp.get.other(~Co.Cell<X>, cs, k, j, c, eb)),
-        Tg.one.got(~Raw.Raw.Slot<X>, ss, Co.Cover(~X, cs), j, v,
-          Equal.trans(Maybe<&2, Raw.Raw.Slot<X>>, Tn.Tree.nat.get(~Raw.Raw.Slot<X>, ss, j), Tn.Tree.nat.get(~Raw.Raw.Slot<X>, edit(~Raw.Raw.Slot<X>, ss, k, es), j), Some{v},
-            Equal.sym(Maybe<&2, Raw.Raw.Slot<X>>, Tn.Tree.nat.get(~Raw.Raw.Slot<X>, edit(~Raw.Raw.Slot<X>, ss, k, es), j), Tn.Tree.nat.get(~Raw.Raw.Slot<X>, ss, j), edit.other(~Raw.Raw.Slot<X>, ss, k, es, j, eb)), e), old))
+        Tg.one.got(~V, ss, Co.Cover(~X, ~V, cs), j, v,
+          Equal.trans(Maybe<&2, V>, Tn.Tree.nat.get(~V, ss, j), Tn.Tree.nat.get(~V, edit(~V, ss, k, es), j), Some{v},
+            Equal.sym(Maybe<&2, V>, Tn.Tree.nat.get(~V, edit(~V, ss, k, es), j), Tn.Tree.nat.get(~V, ss, j), edit.other(~V, ss, k, es, j, eb)), e), old))
 
-def lid.each(~X: Data, +c: Know<Lid<X>, t => Lid.Old(~X, t)>, +j: Nat, +v: Raw.Raw.Slot<X>, e: {Tn.Tree.nat.get(~Raw.Raw.Slot<X>, Lid.tree(~X, c), j) == Some{v} : Maybe<&2, Raw.Raw.Slot<X>>}) -> Lid.Ok(~X, c, j, v):
+def lid.each(~X: Data, ~V: Data, +c: Know<Lid<X, V>, t => Lid.Old(~X, ~V, t)>, +j: Nat, +v: V, e: {Tn.Tree.nat.get(~V, Lid.tree(~X, ~V, c), j) == Some{v} : Maybe<&2, V>}) -> Lid.Ok(~X, ~V, c, j, v):
   match c:
-    case Know{Lid{+cs, +ss, +k, +c, +es}, +old}: lid.at(~X, Nat.is_eq(k, j), cs, ss, k, c, es, j, v, {==}, e, old)
+    case Know{Lid{+cs, +ss, +k, +c, +es}, +old}: lid.at(~X, ~V, Nat.is_eq(k, j), cs, ss, k, c, es, j, v, {==}, e, old)
 
-def lid.here(~X: Data, x: Maybe<&2, Raw.Raw.Slot<X>>, +i: Nat, +c: Know<Lid<X>, t => Lid.Old(~X, t)>, at: {Tn.Tree.nat.get(~Raw.Raw.Slot<X>, Lid.tree(~X, c), i) == x : Maybe<&2, Raw.Raw.Slot<X>>}) -> Ta.Holds(Raw.Raw.Slot<X>, x, v => Lid.Ok(~X, c, i, v)):
+def lid.here(~X: Data, ~V: Data, x: Maybe<&2, V>, +i: Nat, +c: Know<Lid<X, V>, t => Lid.Old(~X, ~V, t)>, at: {Tn.Tree.nat.get(~V, Lid.tree(~X, ~V, c), i) == x : Maybe<&2, V>}) -> Ta.Holds(V, x, v => Lid.Ok(~X, ~V, c, i, v)):
   match x:
     case None{}: Unit{}
-    case Some{+v}: (lid.each(~X, c, i, v, at), Unit{})
+    case Some{+v}: (lid.each(~X, ~V, c, i, v, at), Unit{})
 
-def lid.go(~X: Data, t: Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, +c: Know<Lid<X>, t => Lid.Old(~X, t)>, +cs: List<&2, Bool>, +e: {Tg.part(~Raw.Raw.Slot<X>, Lid.tree(~X, c), cs) == t : Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>}) -> Ta.All(Raw.Raw.Slot<X>, t, k => v => Lid.Ok(~X, c, Tg.climb(cs, k), v)):
+def lid.go(~X: Data, ~V: Data, t: Tr.Tree<Maybe<&2, V>>, +c: Know<Lid<X, V>, t => Lid.Old(~X, ~V, t)>, +cs: List<&2, Bool>, +e: {Tg.part(~V, Lid.tree(~X, ~V, c), cs) == t : Tr.Tree<Maybe<&2, V>>}) -> Ta.All(V, t, k => v => Lid.Ok(~X, ~V, c, Tg.climb(cs, k), v)):
   match t:
     case Tr.Tree.none{}: Unit{}
     case Tr.Tree.node{+x, +l, +r}:
-      (lid.here(~X, x, Tg.climb(cs, 0n), c, Equal.trans(Maybe<&2, Raw.Raw.Slot<X>>, Tn.Tree.nat.get(~Raw.Raw.Slot<X>, Lid.tree(~X, c), Tg.climb(cs, 0n)), Tn.Tree.nat.get(~Raw.Raw.Slot<X>, Tg.part(~Raw.Raw.Slot<X>, Lid.tree(~X, c), cs), 0n), x, Tg.get.part(~Raw.Raw.Slot<X>, Lid.tree(~X, c), cs, 0n),
-          Equal.cong(Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, Maybe<&2, Raw.Raw.Slot<X>>, z => Tn.Tree.nat.get(~Raw.Raw.Slot<X>, z, 0n), Tg.part(~Raw.Raw.Slot<X>, Lid.tree(~X, c), cs), Tr.Tree.node{x, l, r}, e))),
-        (lid.go(~X, l, c, Con{False{}, cs}, Equal.cong(Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, z => Tg.side(~Raw.Raw.Slot<X>, False{}, z), Tg.part(~Raw.Raw.Slot<X>, Lid.tree(~X, c), cs), Tr.Tree.node{x, l, r}, e)),
-          lid.go(~X, r, c, Con{True{}, cs}, Equal.cong(Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, z => Tg.side(~Raw.Raw.Slot<X>, True{}, z), Tg.part(~Raw.Raw.Slot<X>, Lid.tree(~X, c), cs), Tr.Tree.node{x, l, r}, e))))
+      (lid.here(~X, ~V, x, Tg.climb(cs, 0n), c, Equal.trans(Maybe<&2, V>, Tn.Tree.nat.get(~V, Lid.tree(~X, ~V, c), Tg.climb(cs, 0n)), Tn.Tree.nat.get(~V, Tg.part(~V, Lid.tree(~X, ~V, c), cs), 0n), x, Tg.get.part(~V, Lid.tree(~X, ~V, c), cs, 0n),
+          Equal.cong(Tr.Tree<Maybe<&2, V>>, Maybe<&2, V>, z => Tn.Tree.nat.get(~V, z, 0n), Tg.part(~V, Lid.tree(~X, ~V, c), cs), Tr.Tree.node{x, l, r}, e))),
+        (lid.go(~X, ~V, l, c, Con{False{}, cs}, Equal.cong(Tr.Tree<Maybe<&2, V>>, Tr.Tree<Maybe<&2, V>>, z => Tg.side(~V, False{}, z), Tg.part(~V, Lid.tree(~X, ~V, c), cs), Tr.Tree.node{x, l, r}, e)),
+          lid.go(~X, ~V, r, c, Con{True{}, cs}, Equal.cong(Tr.Tree<Maybe<&2, V>>, Tr.Tree<Maybe<&2, V>>, z => Tg.side(~V, True{}, z), Tg.part(~V, Lid.tree(~X, ~V, c), cs), Tr.Tree.node{x, l, r}, e))))
 
-def lid.of(~X: Data, +c: Know<Lid<X>, t => Lid.Old(~X, t)>) -> Ta.All(Raw.Raw.Slot<X>, Lid.tree(~X, c), k => v => Lid.Ok(~X, c, k, v)):
-  lid.go(~X, Lid.tree(~X, c), c, Nil{}, {==})
+def lid.of(~X: Data, ~V: Data, +c: Know<Lid<X, V>, t => Lid.Old(~X, ~V, t)>) -> Ta.All(V, Lid.tree(~X, ~V, c), k => v => Lid.Ok(~X, ~V, c, k, v)):
+  lid.go(~X, ~V, Lid.tree(~X, ~V, c), c, Nil{}, {==})
 
-# LAW: the raw host still has no slot that the tables do not have
-def lid.all(~X: Data, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +ss: Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, +k: Nat, +c: Co.Cell<X>, +es: Edit<Raw.Raw.Slot<X>>, old: Ta.All(Raw.Raw.Slot<X>, ss, Co.Cover(~X, cs))) ->
-  Ta.All(Raw.Raw.Slot<X>, edit(~Raw.Raw.Slot<X>, ss, k, es), Co.Cover(~X, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c))):
-  lid.of(~X, Know{Lid{cs, ss, k, c, es}, old})
+# LAW: there is still no slot that the tables do not have
+def lid.all(~X: Data, ~V: Data, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +ss: Tr.Tree<Maybe<&2, V>>, +k: Nat, +c: Co.Cell<X>, +es: Edit<V>, old: Ta.All(V, ss, Co.Cover(~X, ~V, cs))) ->
+  Ta.All(V, edit(~V, ss, k, es), Co.Cover(~X, ~V, Tn.Tree.nat.add(~Co.Cell<X>, cs, k, c))):
+  lid.of(~X, ~V, Know{Lid{cs, ss, k, c, es}, old})
