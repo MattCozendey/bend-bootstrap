@@ -175,3 +175,28 @@ def on.ask(+m: Maybe<&2, Me.St>, +t: Sh.Exp, +a: Sh.Code, +e: Sh.Code, z1: R.Sta
   match z1:
     case R.State{+u1, +p1}:
       on.ask.of(m, t, a, e, u1, p1, n, vs, fs, bs, rs, s, b, j, v, r, fi, h, x)
+
+# a question whose answer q is not a number that is written down
+def go.either(q: Bool, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +us: V.Facts(), +fs: V.Facts(), +ps: V.Cells(), +rs: A.Areas(), +z: R.State, +w: R.State, hz: {R.Go(Bool.pick(Sh.Code, q, a, b), us, fs, ps, rs) == Some{z} : Maybe<&2, R.State>}, +hw: {R.Go(d, R.State.us(z), fs, R.State.ps(z), rs) == Some{w} : Maybe<&2, R.State>}) ->
+    {Maybe.bind(&2, R.State, R.State, Bool.pick(Maybe<&2, R.State>, q, R.Go(a, us, fs, ps, rs), R.Go(b, us, fs, ps, rs)), +z => R.Go(d, R.State.us(z), fs, R.State.ps(z), rs)) == Some{w} : Maybe<&2, R.State>}:
+  match q:
+    case True{}:
+      %Equal.sym(Maybe<&2, R.State>, R.Go(a, us, fs, ps, rs), Some{z}, hz) : {Maybe.bind(&2, R.State, R.State, _, +z => R.Go(d, R.State.us(z), fs, R.State.ps(z), rs)) == Some{w} : Maybe<&2, R.State>}
+      hw
+    case False{}:
+      %Equal.sym(Maybe<&2, R.State>, R.Go(b, us, fs, ps, rs), Some{z}, hz) : {Maybe.bind(&2, R.State, R.State, _, +z => R.Go(d, R.State.us(z), fs, R.State.ps(z), rs)) == Some{w} : Maybe<&2, R.State>}
+      hw
+
+def go.if(+q: Bool, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +us: V.Facts(), +fs: V.Facts(), +ps: V.Cells(), +rs: A.Areas(), +v: A.Val, +z: R.State, +w: R.State, +ht: {V.Sx(t, us, fs, ps, rs) == Some{v} : Maybe<&2, A.Val>}, +hq: {U32.is_ne(A.Real(v, rs), 0) == q : Bool},
+    hz: {R.Go(Bool.pick(Sh.Code, q, a, b), us, fs, ps, rs) == Some{z} : Maybe<&2, R.State>}, +hw: {R.Go(d, R.State.us(z), fs, R.State.ps(z), rs) == Some{w} : Maybe<&2, R.State>}) -> {R.Go(Sh.Code.if{t, a, b, d}, us, fs, ps, rs) == Some{w} : Maybe<&2, R.State>}:
+  %Equal.sym(Maybe<&2, A.Val>, V.Sx(t, us, fs, ps, rs), Some{v}, ht) : {Maybe.bind(&2, A.Val, R.State, _, +v => Maybe.bind(&2, R.State, R.State, Bool.pick(Maybe<&2, R.State>, U32.is_ne(A.Real(v, rs), 0), R.Go(a, us, fs, ps, rs), R.Go(b, us, fs, ps, rs)), +z => R.Go(d, R.State.us(z), fs, R.State.ps(z), rs))) == Some{w} : Maybe<&2, R.State>}
+  %Equal.sym(Bool, U32.is_ne(A.Real(v, rs), 0), q, hq) : {Maybe.bind(&2, R.State, R.State, Bool.pick(Maybe<&2, R.State>, _, R.Go(a, us, fs, ps, rs), R.Go(b, us, fs, ps, rs)), +z => R.Go(d, R.State.us(z), fs, R.State.ps(z), rs)) == Some{w} : Maybe<&2, R.State>}
+  go.either(q, a, b, d, us, fs, ps, rs, z, w, hz, hw)
+
+# the answer of a comparison
+def bit(q: Bool) -> {U32.is_ne(Me.Bit(q), 0) == q : Bool}:
+  match q:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
