@@ -223,6 +223,8 @@ import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
 import ./Targets/shared/roles/proofs/enter_law.bend as RolesEnterLaw
+import ./Targets/shared/roles/proofs/label_table.bend as RolesLabelTable
+import ./Targets/shared/roles/proofs/label_turn.bend as RolesLabelTurn
 import ./Targets/shared/roles/proofs/work_few.bend as RolesWorkFew
 import ./Targets/shared/roles/proofs/work_collect.bend as RolesWorkCollect
 import ./Targets/shared/roles/proofs/work_uses.bend as RolesWorkUses
@@ -268,6 +270,7 @@ import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
 import ./Targets/shared/roles/proofs/main_step.bend as MainStepP
 import ./Targets/Spirv/proofs/role_try.bend as RoleSpirvProof
+import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
