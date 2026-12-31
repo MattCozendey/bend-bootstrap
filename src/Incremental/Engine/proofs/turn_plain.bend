@@ -117,10 +117,15 @@ def step.eq(c: Lk.Step, d: Lk.Step, h: Step.same(c, d)) -> {c == d : Lk.Step}:
 def edits.of(-O: Data, -ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<O>>, -k: Nat, +ts: List<&2, Nt.Home>, -st: Bd.Book) -> {Be.Edits.new(O, ts, hs, Nil{}) == La.Walk.edits(O, Bd.Book, Wk.Walk{ns, hs, k, ts, st}) : List<&2, Be.Edit<O>>}:
   {==}
 
+# the edits under their two names, before the linker sees them
+def edits.is(+ts: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>) -> {Bui.Edits.new(ts, hs, Nil{}) == Be.Edits.new(Ob.Obj, ts, hs, Nil{}) : List<&2, Be.Edit<Ob.Obj>>}:
+  {==}
+
 def step.of(w: Wk.Walk<Bd.Book, Ob.Obj>, +rt: Ob.Obj) -> {Bui.Walk.step(w, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, La.Walk.edits(Ob.Obj, Bd.Book, w)) : Lk.Step}:
   match w:
     case Wk.Walk{+ns, +hs, +k, +ts, +st}:
       %edits.of(Ob.Obj, ns, hs, k, ts, st) : {Bui.Walk.step(Wk.Walk{ns, hs, k, ts, st}, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, _) : Lk.Step}
+      %edits.is(ts, hs) : {Bui.Walk.step(Wk.Walk{ns, hs, k, ts, st}, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, _) : Lk.Step}
       step.eq(Bui.Walk.step(Wk.Walk{ns, hs, k, ts, st}, rt), Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{})), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 # the runtime rt with its start
@@ -137,6 +142,14 @@ def bare.walk(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.F
 def start.is(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~str: R -> List<&2, Nt.Fun> -> R, ~emp: R -> L, +n: Op.Seed<R>, +h: Op.Ops(O, L), +ds: List<&2, Bk.Def>, +e: Op.Same(O, L, ds, h)) -> {Rt(~R, ~O, ~str, Co.Engine.runtime(R, O, L, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n)), Bd.Known.plain(Co.Engine.known(R, O, L, Op.run(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, h, n)))) == La.Start(~lim, ~R, ~O, ~str, Op.Seed.runtime(R, n), 0n, ds) : R}:
   La.the_plain_start(~lim, ~R, ~O, ~L, ~mk, ~hom, ~str, ~emp, n, h, ds, e)
 
+# the engine of WASM under its two names, for any state, so that a checker does not run it
+def walk.named(+st: En.Engine, +ss: List<&2, Nt.Home>) -> {Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~(u0 => u1 => Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, u0, u1)), En.Engine.defs(st), ss, Bd.Book{En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))}) == Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~(u0 => u1 => Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, u0, u1)), Co.Engine.defs(Ob.Obj, Ob.Obj, Lk.Linked, st), ss, Bd.Book{Co.Engine.defs(Ob.Obj, Ob.Obj, Lk.Linked, st), Bd.Known.plain(Co.Engine.known(Ob.Obj, Ob.Obj, Lk.Linked, st))}) : Wk.Walk<Bd.Book, Ob.Obj>}:
+  {==}
+
+def bare.named(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +ss: List<&2, Nt.Home>) -> {Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~(u0 => u1 => Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, u0, u1)), En.Engine.defs(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), ss, Bd.Book{En.Engine.defs(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), Bd.Known.plain(En.Engine.known(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)))}) == Lo.Src.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Lo.Src.bare{n, h}, ss) : Wk.Walk<Bd.Book, Ob.Obj>}:
+  Equal.trans(Wk.Walk<Bd.Book, Ob.Obj>, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~(u0 => u1 => Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, u0, u1)), En.Engine.defs(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), ss, Bd.Book{En.Engine.defs(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), Bd.Known.plain(En.Engine.known(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)))}), Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~(u0 => u1 => Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, u0, u1)), Co.Engine.defs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), ss, Bd.Book{Co.Engine.defs(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), Bd.Known.plain(Co.Engine.known(Ob.Obj, Ob.Obj, Lk.Linked, Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)))}), Lo.Src.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Lo.Src.bare{n, h}, ss),
+    walk.named(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n), ss), bare.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, n, h, ss))
+
 def plain.step(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +q: Ob.Obj, +e: {Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, En.Engine.runtime(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), Bd.Known.plain(En.Engine.known(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)))) == q : Ob.Obj}) ->
   {Bui.Book.step(En.Engine.runtime(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), En.Engine.defs(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)), Bd.Known.plain(En.Engine.known(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)))) == Lk.Linked.step(Lk.Linked.empty(), q, La.Walk.edits(Ob.Obj, Bd.Book, Lo.Src.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Lo.Src.bare{n, h}, Ob.Obj.homes(q, Nil{})))) : Lk.Step}:
   +rt = En.Engine.runtime(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n))
@@ -144,7 +157,7 @@ def plain.step(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +q: Ob.Obj, +
   +kn = Bd.Known.plain(En.Engine.known(Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, h, n)))
   +w = Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, dt, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{}), Bd.Book{dt, kn})
   %e : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), _, La.Walk.edits(Ob.Obj, Bd.Book, Lo.Src.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Lo.Src.bare{n, h}, Ob.Obj.homes(_, Nil{})))) : Lk.Step}
-  %bare.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, n, h, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{})) : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, _)) : Lk.Step}
+  %bare.named(n, h, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{})) : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, _)) : Lk.Step}
   %Wg.walk.same(dt, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{}), Bd.Book{dt, kn}) : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, _)) : Lk.Step}
   Equal.trans(Lk.Step, Bui.Book.step(rt, dt, kn), Bui.Walk.step(w, Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn)), Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, w)), book.step(rt, dt, kn), step.of(w, Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn)))
 

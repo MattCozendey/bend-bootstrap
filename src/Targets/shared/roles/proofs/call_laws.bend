@@ -7,7 +7,6 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
 import ../../../Pair/body.bend as B
 import ../names.bend as Nm
@@ -22,7 +21,6 @@ import ./call_spec.bend as C
 
 # LAW: for a block bs that the law reads as the offer of the frame f with the values vs, of which those at hs are holes, a
 # helper gets none, or the cut of f with these values. So it gets none when f has no cut, or has another number of values.
-# good: as in block.read
 law call.read:
   for +fs: List<&2, Nt.Fun>
   for +b: Nat
@@ -60,7 +58,6 @@ law call.read:
   for +vs: Fl.Val
   for +hs: Nc.Holes()
   for +means: {B.Body.is(Ns.Names.of(ns, us), kids, bs) == Some{B.Item.call{Pa.Offer{f, vs, hs}}} : Maybe<&2, B.Item>}
-  for +good: {Re.Val.is_good(vs, Re.Place.held{}) == True{} : Bool}
   for +k: Nat
   for +steps: Gc.Le(Nat.add(Nat.mul(16n, n), 32n), k)
   C.Called(cs, f, vs, y, q, max, m, new, old, r, g, Nat.add(n, s), Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.read(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(xs)}, Nt.Wd.num{Nat.add(By.len(xs), By.len(bs))}, Nt.Wd.adr{s}], Hp.State.of(m, r, g), fs))

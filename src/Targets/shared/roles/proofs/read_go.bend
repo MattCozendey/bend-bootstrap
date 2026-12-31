@@ -24,6 +24,7 @@ import ./read_step.bend as Sp
 import ./read_take.bend as Tk
 import ./read_ctor.bend as Ct
 import ./read_word.bend as Wo
+import ./read_good.bend as Gd
 import ../../../Pair/partner.bend as Pa
 
 # The end of the row
@@ -44,8 +45,8 @@ def end.of(+c: St.Ctx, +q: Nat, +h: Nat, +i: Nat, +j: Nat, +v: Fl.Val, +m: I.Mem
   match inv n:
     case Tuple{Tuple{+live, Tuple{+keeps, _}}, Tuple{+rows, Tuple{_, Tuple{_, Tuple{+hv, _}}}}} Tuple{+lo, Tuple{+top, _}}:
       +e = end.run(c, q, h, i, m, ei, L.lin([h, j, St.C.n(c), St.C.hp(c), St.C.s(c), St.C.end(c)], L.P{L.C{1n}, L.V{4n}}, L.V{5n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{3n}, L.V{0n}}, L.F{L.P{L.V{2n}, L.V{4n}}, L.V{5n}}], (top, (lo, (Sp.end.s(c), Unit{}))), {==}))
-      ((%ev : Sp.Full.at(c, _, Sp.Top(_, St.C.n(c), St.C.hp(c), St.C.s(c)), Rc.Run(c, 1n+q, h, i, 1n+St.C.s(c), m));
-        (Nt.Mem.get(m, St.C.s(c)), (m, (h, (new, (old, (e, (L.lin([h, j, Nat.add(St.C.n(c), St.C.hp(c))], L.V{0n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], (top, Unit{}), {==}), (live, (keeps, (Inr{hv}, rows))))))))))),
+      ((%ev : Sp.Full.at(c, _, Sp.Top(_, St.C.cs(c), St.C.n(c), St.C.hp(c), St.C.s(c)), Rc.Run(c, 1n+q, h, i, 1n+St.C.s(c), m));
+        (Nt.Mem.get(m, St.C.s(c)), (m, (h, (new, (old, (e, ((lo, L.lin([h, j, Nat.add(St.C.n(c), St.C.hp(c))], L.V{0n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], (top, Unit{}), {==})), (live, (keeps, (Inr{hv}, rows))))))))))),
         cond.yes(St.C.u(c), S.Gives(Rc.Run(c, 1n+q, h, i, 1n+St.C.s(c), m)), (Nt.Mem.get(m, St.C.s(c)), (Hp.State.of(m, St.Rg(c, h), St.C.g(c)), (e, Rw.some(Re.Tree.of(v), m, new, old, Nt.Mem.get(m, St.C.s(c)), hv))))))
 
 def end.call(+c: St.Ctx, +h: Nat, +t: Pa.Offer, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), -d: Data, inv: St.Inv(c, h, m, new, old, Con{B.Item.call{t}, Nil{}})) -> d:
@@ -55,10 +56,11 @@ def end.call(+c: St.Ctx, +h: Nat, +t: Pa.Offer, +m: I.Mem(), +new: St.Spots(), +
 # FACT: at the end of the row
 def end(st: B.Stack(), +c: St.Ctx, +q: Nat, +h: Nat, +i: Nat, +j: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ei: {i == St.C.e(c) : Nat}, mean: Sp.Means(c, Nil{}, Sp.Got(st, Nil{})), inv: St.Inv(c, h, m, new, old, st), n: St.Num(c, 1n+q, h, j, St.Len(st))) -> Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   match st mean inv n:
-    case Con{B.Item.val{+v}, Nil{}} +e1 v1 n1: end.of(c, q, h, i, j, v, m, new, old, ei, K.some.inj(B.Item, B.Item.val{v}, St.C.x(c), e1), v1, n1)
+    case Con{B.Item.val{+v}, Nil{}} +e1 v1 n1: end.of(c, q, h, i, j, v, m, new, old, ei, Gd.kept.is(B.Item.val{v}, St.C.x(c), e1), v1, n1)
     case Nil{} +e1 _ _: K.none.some(B.Item, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Nil{}), St.C.s(c)), m)), St.C.x(c), e1)
     case Con{B.Item.val{+v1}, Con{+i1, +s1}} +e1 _ _: K.none.some(B.Item, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Con{B.Item.val{v1}, Con{i1, s1}}), St.C.s(c)), m)), St.C.x(c), e1)
-    case Con{B.Item.hole{}, +s1} +e1 _ _: K.none.some(B.Item, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Con{B.Item.hole{}, s1}), St.C.s(c)), m)), St.C.x(c), e1)
+    case Con{B.Item.hole{}, Nil{}} +e1 _ _: K.none.some(B.Item, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Con{B.Item.hole{}, Nil{}}), St.C.s(c)), m)), St.C.x(c), e1)
+    case Con{B.Item.hole{}, Con{+i1, +s1}} +e1 _ _: K.none.some(B.Item, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Con{B.Item.hole{}, Con{i1, s1}}), St.C.s(c)), m)), St.C.x(c), e1)
     case Con{B.Item.call{+t1}, Con{+i1, +s1}} +e1 _ _: K.none.some(B.Item, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Con{B.Item.call{t1}, Con{i1, s1}}), St.C.s(c)), m)), St.C.x(c), e1)
     case Con{B.Item.call{+t1}, Nil{}} _ v1 _: end.call(c, h, t1, m, new, old, Sp.Res(c, Rc.Run(c, 1n+q, h, i, Nat.add(St.Len(Con{B.Item.call{t1}, Nil{}}), St.C.s(c)), m)), v1)
 

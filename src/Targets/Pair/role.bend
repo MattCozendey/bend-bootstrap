@@ -262,9 +262,49 @@ def Offer.is_like(sent: Pa.Offer, real: Pa.Offer) -> Type:
     case Pa.Offer{+f, vs, +hs} Pa.Offer{g, us, ks}: {f == g : Nt.Fn} & {hs == ks : Nc.Holes()} & Levels.are_like(vs, us)
 
 # some place of the run needs this call
-def Offer.is_real(r: Run, +o: Pa.Offer) -> Type:
+def Offer.is_needed(r: Run, +o: Pa.Offer) -> Type:
   match r:
     case Run{+q, _, +i, +rs}: Sigma<Pa.Path, path => Sigma<Nat, k => Sigma<Pa.Offer, t => Pa.Fork.at(q, i, rs, path, k, t) & Offer.is_like(o, t)>>>
+
+# the values vs of a frame from the level i on, and nothing at the holes
+def Values.left(vs: Fl.Val, +hs: Nc.Holes(), +i: Nat) -> Fl.Val:
+  match vs:
+    case Fl.Val.con{x, rest}: Fl.Val.con{Bool.pick(Fl.Val, Nc.Holes.has(hs, i), Fl.Val.opq{}, x), Values.left(rest, hs, 1n+i)}
+    case _: Fl.Val.nil{}
+
+def Holes.are_in(gs: Nc.Holes(), +hs: Nc.Holes()) -> Bool:
+  match gs:
+    case Nil{}: True{}
+    case Con{j, rest}: Nc.Holes.has(hs, j) && Holes.are_in(rest, hs)
+
+def Holes.go(b: Maybe<&2, Nc.Beside>, hs: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Bool) -> Bool:
+  match b hs:
+    case None{} Some{h}: more(h)
+    case _ _: False{}
+
+# the code from s on gets stuck in at most k steps. It uses no hole and does not leave its block before, and it does not
+# come to a call beside. So it gets stuck whatever the values of the holes are
+def Step.sticks(k: Nat, +bs: List<&2, Fl.Block>, s: Fl.Step, +hs: Nc.Holes()) -> Bool:
+  match k s:
+    case _ Fl.Step.stuck{}: True{}
+    case 1n+m Fl.Step.next{Fl.State{+c, +e, +js}}:
+      Holes.go(Nc.Beside.here(c, e, hs, js), Nc.Code.holes(c, Fl.Val.length(e), hs), h => Step.sticks(m, bs, Fl.State.step(bs, Fl.State{c, e, js}), h))
+    case _ _: False{}
+
+# a frame of the run gets stuck before it comes to this call. A program can go on without an end before it gives this frame
+# its value. So the program is not stuck, and nobody needs the call. us: the values of the frame that go over
+def Offer.is_stuck(r: Run, o: Pa.Offer) -> Type:
+  match r o:
+    case Run{+q, _, +i, +rs} Pa.Offer{+f, us, +hs}:
+      Sigma<Pa.Path, path => Sigma<Fl.Val, vs => Sigma<Nc.Holes(), gs => Sigma<Nat, k =>
+        {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} &
+          {Holes.are_in(gs, hs) == True{} : Bool} &
+          Levels.are_like(us, Values.left(vs, hs, 1n)) &
+          {Step.sticks(k, Fs.Prog.blocks(q), Fl.Step.ret(Fs.Prog.blocks(q), Fl.Val.opq{}, [Fl.Frame{f, vs}]), hs) == True{} : Bool}>>>>
+
+# a place of the run needs this call, or its frame gets stuck before it
+def Offer.is_real(+r: Run, +o: Pa.Offer) -> Type:
+  Offer.is_needed(r, o) | Offer.is_stuck(r, o)
 
 # the call b is never wrong while the frames f and fs wait for it. When the call before b ends, the run without
 # helpers comes to b, so this holds for its frames
