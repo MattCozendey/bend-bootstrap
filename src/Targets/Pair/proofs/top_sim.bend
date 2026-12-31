@@ -148,6 +148,9 @@ def Sim(~Ctx: Data, ~F: Ctx -> Bytes() -> X.P() -> Type, +g: Nat) -> Type:
 def Below(~Ctx: Data, ~F: Ctx -> Bytes() -> X.P() -> Type, +n: Nat) -> Type:
   @+g: Nat -> {Nat.is_lt(g, n) == True{} : Bool} -> Sim(~Ctx, ~F, g)
 
+def lower(~Ctx: Data, ~F: Ctx -> Bytes() -> X.P() -> Type, +k: Nat, +n: Nat, +lt: {Nat.is_lt(k, n) == True{} : Bool}, below: Below(~Ctx, ~F, n)) -> Below(~Ctx, ~F, k):
+  +g => lg => below(g)(K.lt.le.lt(g, k, n, lg, K.lt.weak(k, n, lt)))
+
 # what the pair y owes after it asked for bs
 def Asked(+f: Ho.Fix, +o: Oc.Outcome, +y: Ne.Y, +bs: T.Bytes(), rs: Bytes(), +seen: Bytes()) -> Data:
   match rs:
