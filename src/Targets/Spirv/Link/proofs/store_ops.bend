@@ -27,9 +27,8 @@ import ./store_state.bend as Ss
 import ./trace.bend as Tc
 
 type St<-d: Rl.Relocation, -cs: R.Cells(), -xs: P.Fs(), -m0: R.Names(), -q: Maybe<&2, S.Name()>> is Data:
-  St{names: R.Names(), cl: Rl.Callers(), t: Rl.Table(), count: Nat, js: Cl.Tr(), at: {Fi.Store.at(names, cl, t, count, js) == d : Rl.Relocation},
-    row: R.Row(cs, 0n, count), tab: {Ce.Tab(cs, Bt.MonTree.none{}) == t : Rl.Table()}, tr: Tc.Trace<names, cl, cs>, wj: T.Wf(js), pj: Ss.Path<js>, reals: L.Reals(cs),
-    marks: Mk.Marked(R.Frags(cs), js, xs, m0, names, q)}
+  St{names: R.Names(), cl: Rl.Callers(), count: Nat, js: Cl.Tr(), small: P.Small(count), at: {Fi.Store.at(names, cl, Ce.Tab(cs, Bt.MonTree.none{}), count, js) == d : Rl.Relocation},
+    row: R.Row(cs, 0n, count), tr: Tc.Trace<names, cl, cs>, wj: T.Wf(js), pj: Ss.Path<js>, reals: L.Reals(cs), marks: Mk.Marked(R.Frags(cs), js, xs, m0, names, q)}
 
 # Rows
 # ----
