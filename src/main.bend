@@ -79,6 +79,9 @@ import ./Targets/Spirv/Machine/proofs/marked_slide.bend as SlideNextProof
 import ./Targets/Spirv/Link/proofs/marked_real.bend as SlideNextRealProof
 import ./Targets/Spirv/Machine/proofs/spared.bend as SparedProof
 import ./Targets/Spirv/Link/proofs/turn_border.bend as ScanBorderProof
+import ./Targets/Spirv/Machine/proofs/lane_same.bend as LaneSameProof
+import ./Targets/Spirv/Build/proofs/lanes_walk_more.bend as LanesWalkMoreProof
+import ./Targets/Spirv/Build/proofs/lanes_bulk.bend as LanesBulkProof
 import ./Targets/Spirv/Build/proofs/back.bend as BackProof
 import ./Targets/Spirv/Machine/proofs/dispatch_tree.bend as LaneTreeProof
 import ./Targets/Spirv/Machine/proofs/turn_same.bend as LaneTurnSameProof
