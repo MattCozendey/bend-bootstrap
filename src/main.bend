@@ -111,6 +111,8 @@ import ./Targets/Pair/proofs/link/looks_call.bend as PairLooksToldProof
 import ./Targets/Pair/proofs/link/looks_step.bend as PairLooksProof
 import ./Targets/Pair/proofs/link/alone_link.bend as PairAloneProof
 import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
+import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
+import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
