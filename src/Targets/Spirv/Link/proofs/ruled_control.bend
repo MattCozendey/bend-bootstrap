@@ -66,6 +66,16 @@ def stop6.none(+ru: Qr.Rule, +c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +
   stop6.words(ru, c, k1, m2, pc2, fp2, alt2, sp2, two, acc2, left2, b2, ts2, io, most, hk1, g2, r0, hlive,
     Aw.word(m2, 3, g2, {==}), Aw.word(m2, 4, g2, {==}))
 
+def GoStep(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +pc2: U32, -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -io: Sp.Streams, -most: U32) -> Data:
+  +sp = Fr.Depth(cs)
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
+    K.P2(L.Le(k, 2n),
+      K.P2(Bl.Same3(m, m2),
+        K.P2(Own.Same125(m, m2),
+          K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m2),
+            Sp.InFrame(Sure.Steps(ru, k, c, most), m2, pc2, sp, top, bank, two, acc, io)))))>>
+
 def TrapStep(+ru: Qr.Rule, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32) -> Data:
   Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hsq.Stop(ru, c, k, Oc.Outcome.no_result{}, qs, most))>
 

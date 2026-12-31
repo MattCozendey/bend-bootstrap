@@ -2,7 +2,7 @@
 # They are the lemmas on the steps of an instruction once more, for the steps of Machine/proofs/host/rule.bend: steps that keep a rule. fix.py says what is not the same.
 import re,os,sys
 D='src/Targets/Spirv/Link/proofs/'
-MODS=['host_step','step','exp','exp_wits','control','grow','cells','ins_step']
+MODS=['host_step','step','exp','exp_wits','control','grow','cells','ins_step','lead','ins']
 SURE='src/Targets/Spirv/Machine/proofs/host/sure.bend'
 def read(n):
     s=open(D+n+'.bend').read(); imps=[]; defs={}; order=[]
@@ -35,7 +35,7 @@ def deps(m,k):
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
 T={('!',x) for x in('Steps','Step','going','ending','over','Served')}
-T|={('step','Advance')}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
+T|={('step','Advance')}|{('ins',k) for k in R['ins'][2] if re.search(r'Nt\.Ins\.run\(|Nt\.State\.(exp|exps|test|store|put|cell)\(|Nt\.Exp\.runs?\(',R['ins'][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
     go=False
@@ -51,16 +51,18 @@ def copy(m,k):
     if (m,k) in HAND: p=HAND[(m,k)]
     else: p=R[m][1][k]
     p=change(m,k,p)
+    if m=='ins': p=ins_text(k,p)
     p=PRE.get((m,k),lambda x:x)(p)
+    PAR='nr' if m=='ins' else 'ru'; TY='Ck.Rule' if m=='ins' else 'Qr.Rule'; HOST='Host(nr)' if m=='ins' else 'ru'
     def f(w):
         t=w[1]; a,_,r=t.partition('.'); o=w[2]
         if a in AL[m] and r:
             q=AL[m][a]
-            if q in MOF and (MOF[q],r) in S: return a+'q.'+r+(o+'ru, ' if o else '')
-            if q==SURE and o: return t+o+'ru, '
+            if q in MOF and (MOF[q],r) in S: return a+'q.'+r+(o+HOST+', ' if o else '')
+            if q==SURE and o: return t+o+HOST+', '
             return t+o
         if t in CON[m] and p[w.end():w.end()+1]=='{': return 'Own.'+t+o
-        if t in R[m][1] and (m,t) in S and o: return t+o+('+ru: Qr.Rule, ' if p[:w.start()].endswith('def ') else 'ru, ')
+        if t in R[m][1] and (m,t) in S and o: return t+o+(f'+{PAR}: {TY}, ' if p[:w.start()].endswith('def ') else PAR+', ')
         if t in R[m][1] and (m,t) not in S and not re.search(r'(?<![\w])[+-]$',p[:w.start()]) : return 'Own.'+t+o
         return t+o
     p=re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p)
@@ -73,14 +75,16 @@ for m in MODS:
     ks=[k for k in R[m][2] if (m,k) in S]
     if not ks: continue
     body='\n'.join(copy(m,k) for k in ks)
+    if m=='ins': body=INS_HEAD+body
     imps=[]
     for p,a in R[m][0]:
         q=path(p)
         if q==SURE: imps.append('import '+p.replace('sure.bend','rule.bend')+' as '+a)
         else: imps.append(f'import {p} as {a}')
         if q in MOF and re.search(r'(?<![\w.])'+a+r'q\.',body): imps.append(f'import ./ruled_{MOF[q]}.bend as {a}q')
-    imps+=['import ../../Machine/proofs/host/rule.bend as Qr','import ../../Machine/proofs/host/quiet.bend as Qu','import ../../Machine/proofs/host/cell.bend as Qc','import ../../Machine/proofs/host/sure.bend as Sl0','import ../../Machine/proofs/host/awake.bend as Aw0','import ./ruled_ops.bend as Qo']
+    imps+=['import ../../Machine/proofs/host/rule.bend as Qr','import ../../Machine/proofs/host/quiet.bend as Qu','import ../../Machine/proofs/host/cell.bend as Qc','import ../../Machine/proofs/host/sure.bend as Sl0','import ../../Machine/proofs/host/awake.bend as Aw0','import ./ruled_ops.bend as Qo','import ../../../../Compiler/Native/proofs/checked.bend as Ck','import ../../../../Compiler/Native/proofs/checked_plain.bend as Cp','import ../../Machine/proofs/may.bend as My','import ./ruled_host_step.bend as Hsq']
     if re.search(r'(?<![\w.])Own\.',body): imps.append(f'import ./{m}.bend as Own')
+    imps=[l for i,l in enumerate(imps) if l not in imps[:i]]
     imps=[l for l in imps if l=='import Base' or re.search(r'(?<![\w.])'+re.escape(l.split(' as ')[-1])+r'\.',body)]
     t=f'import Base\n'+'\n'.join(imps)+f'\n\n# Generated from {m}.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)\n\n'+body
     open(D+f'ruled_{m}.bend','w').write(t); n+=t.count('\n')
