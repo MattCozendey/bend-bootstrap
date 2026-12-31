@@ -1,4 +1,11 @@
 Track workroom: the pair proof, how a helper asks for room
+NO CALLER BELOW A LANE (for turnsend's walk of a lane; base wip/simspirv 5e4d7f1c5), ebd166b4a
+- src/Targets/Spirv/Link/proofs/frames.bend: Floor{}, a saved frame of which nothing is known (Call.at is Unit). Machine/proofs/host/low.bend: Big asks for more than 127 words, not for a page. No law changed.
+- Link/proofs/lane_floor.bend: floor, room, big: a lane with one slice has what the walk asks for.
+- Judged: a small book for each file under src/Targets/Spirv that stands on them. Refused there, and on simspirv's branch without this change: walk_sel.bend op.has, few_select.bend Op.only and op (src/Compiler).
+  lanes_board_real.bend makes no book: it imports lanes_real_now.bend, which is not there.
+- For the review sweep: frames, writes, cells, grow, turn, alike, boot of Link/proofs, and low and awake of Machine/proofs/host were proven code before.
+
 MAIN.BLOCK.LAW (steps.bend), the newest part (P = src/Targets/shared/roles/proofs)
 - Done up to the end of the code of a call: P/main_comes.bend, comes (wasm, spirv). From Main.is_of, Main.runs and Now.is_call, for each n: the call names no block of the main (Foreign), is wrong in
   Flow, traps, the step ends (no steps left, no memory), or the main is at the code of the call at most 3 steps later, Main.runs holds there again, and Does says what the code does:
