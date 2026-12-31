@@ -31,6 +31,7 @@ import ../../../Targets/Wasm/tuning.bend as Tune
 import ./facts.bend as Fa
 import ./prog_laws.bend as Pf
 import ./prog_names.bend as Pn
+import ./walk_get.bend as Wg
 
 def fair.of(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~nam: O -> Nt.Home -> Bool, ~emp: R -> L, -w: Wk.Walk<Co.Engine<R, O, L>, O>, -n: Op.Seed<R>, -h: Op.Ops(O, L), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(~lim, ~R, ~O, ~L, ~mk, ~hom, ~nam, ~emp, w, as, n, h, ds, ss)>) -> Tu.Fair(O, La.Walk.edits(O, Co.Engine<R, O, L>, w), Nil{}):
   (_, r1) = q
@@ -68,10 +69,10 @@ def program(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun
 # Bend would evaluate the code of the start, and the linker, to compare two forms of a program.
 # So each step is stated for any runtime r or any homes ss, where it stops at once.
 
-def fresh.edits(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~sth: R -> List<&2, Nt.Home>, ~emp: R -> L, +f: Nat, +rt: R, +ds: List<&2, Bk.Def>, +r: O) -> {La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, hom(r))) == La.Book.edits(~lim, ~R, ~O, ~mk, ~hom, ~sth, r, Op.Fresh.book(~lim, f, ds)) : List<&2, Be.Edit<O>>}:
+def fresh.edits(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~sth: R -> List<&2, Nt.Home>, ~emp: R -> L, +f: Nat, +rt: R, +ds: List<&2, Bk.Def>, +r: R) -> {La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, sth(r))) == La.Book.edits(~lim, ~R, ~O, ~mk, ~hom, ~sth, r, Op.Fresh.book(~lim, f, ds)) : List<&2, Be.Edit<O>>}:
   {==}
 
-def fresh.homes(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~sth: R -> List<&2, Nt.Home>, ~emp: R -> L, +f: Nat, +rt: R, +ds: List<&2, Bk.Def>, +r: O) -> {G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, hom(r))), Nil{}) == La.Book.homes(~lim, ~R, ~O, ~mk, ~hom, ~sth, r, Op.Fresh.book(~lim, f, ds)) : G.Reg(O)}:
+def fresh.homes(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~sth: R -> List<&2, Nt.Home>, ~emp: R -> L, +f: Nat, +rt: R, +ds: List<&2, Bk.Def>, +r: R) -> {G.Reg.edits(O, La.Walk.edits(O, Bd.Book, Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, sth(r))), Nil{}) == La.Book.homes(~lim, ~R, ~O, ~mk, ~hom, ~sth, r, Op.Fresh.book(~lim, f, ds)) : G.Reg(O)}:
   {==}
 
 def fresh.walk(~lim: Cfg.Limits, ~R: Data, ~O: Data, ~L: Data, ~mk: List<&2, Nt.Fun> -> O, ~hom: O -> List<&2, Nt.Home>, ~emp: R -> L, +f: Nat, +rt: R, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> {Lo.Src.walk(~lim, ~R, ~O, ~L, ~mk, ~hom, ~emp, Lo.Src.fresh{f, rt, ds}, ss) == Wk.Program.walk(~Bd.Book, ~O, ~hom, ~(u0 => u1 => Wk.Book.get(~lim, ~O, ~mk, u0, u1)), Bd.Defs.of(ds), ss, Op.Fresh.book(~lim, f, ds)) : Wk.Walk<Bd.Book, O>}:
@@ -144,6 +145,7 @@ def plain.step(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +q: Ob.Obj, +
   +w = Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, dt, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{}), Bd.Book{dt, kn})
   %e : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), _, La.Walk.edits(Ob.Obj, Bd.Book, Lo.Src.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Lo.Src.bare{n, h}, Ob.Obj.homes(_, Nil{})))) : Lk.Step}
   %bare.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, n, h, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{})) : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, _)) : Lk.Step}
+  %Wg.walk.same(dt, Ob.Obj.homes(Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), Nil{}), Bd.Book{dt, kn}) : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, _)) : Lk.Step}
   Equal.trans(Lk.Step, Bui.Book.step(rt, dt, kn), Bui.Walk.step(w, Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn)), Lk.Linked.step(Lk.Linked.empty(), Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn), La.Walk.edits(Ob.Obj, Bd.Book, w)), book.step(rt, dt, kn), step.of(w, Rt(~Ob.Obj, ~Ob.Obj, ~Lk.Runtime.with, rt, kn)))
 
 def Li.the_plain_program(n, h, ds, same):

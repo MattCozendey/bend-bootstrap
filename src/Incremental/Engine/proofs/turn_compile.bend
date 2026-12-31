@@ -49,7 +49,7 @@ def asks.more(-O: Data, -L: Data, +as: List<&2, Nt.Home>, +c: Op.Ops(O, L), +h: 
 
 # the start is no part of the empty program
 def none.same(~lim: Cfg.Limits, ~R: Data, ~TO: Data, ~TL: Data, ~str: R -> List<&2, Nt.Fun> -> R, ~emp: R -> TL, ~none0: @r: R -> @-fs: List<&2, Nt.Fun> -> {emp(str(r, fs)) == emp(r) : TL}, +rt: R, +r0: R, +f: Nat, +ds: List<&2, Bk.Def>, er: {rt == La.Start(~lim, ~R, ~TO, ~str, r0, f, ds) : R}) -> {emp(rt) == emp(r0) : TL}:
-  %Equal.sym(TO, rt, La.Start(~lim, ~R, ~TO, ~str, r0, f, ds), er) : {emp(_) == emp(r0) : TL}
+  %Equal.sym(R, rt, La.Start(~lim, ~R, ~TO, ~str, r0, f, ds), er) : {emp(_) == emp(r0) : TL}
   none0(r0, Bd.Start.funs(Op.Fresh(~lim, f, ds)))
 
 # c: the operations of the engine; h: those before the compile, with the same book

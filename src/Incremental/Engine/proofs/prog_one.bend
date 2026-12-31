@@ -278,9 +278,6 @@ def into(~lim: Cfg.Limits, ~TO: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> L
 # Lists in their order
 # --------------------
 
-def Part() -> Data:
-  Maybe<&2, Pt.Part<TO>>
-
 # more than the rank of m
 def Over(-TO: Data, m: Maybe<&2, Wk.Seen<TO>>) -> Nat:
   match m:

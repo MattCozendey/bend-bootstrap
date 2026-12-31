@@ -32,6 +32,7 @@ import ../../../Targets/shared/parts.bend as Pt
 import ../../../Targets/shared/proofs/turns.bend as Tu
 import ../../../Compiler/shared.bend as Cfg
 import ./tab_laws.bend as Pf
+import ../../../Targets/shared/backend.bend as Be
 
 # What the engine is asked for
 # ----------------------------

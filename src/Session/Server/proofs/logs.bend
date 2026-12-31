@@ -45,6 +45,7 @@ import ../../../Targets/Wasm/Build/proof.bend as Bup
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Incremental/Engine/proofs/wasm_after.bend as Wf
 import ../../../Incremental/Engine/proofs/prog_names.bend as Pn
+import ../../../Incremental/Engine/proofs/walk_get.bend as Wg
 
 # A compile leaves no changes
 # ---------------------------
@@ -199,7 +200,7 @@ def prog.has(+h: Nt.Home, +rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book()) -> {Sp.Pro
   {==}
 
 def prog.walk(+rt: Ob.Obj, +f: Nat, +ds: Sp.Book()) -> {Prog.walk(rt, Op.Fresh(~Tune.limits(), f, ds), ds) == La.Fresh.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, rt, f, ds) : Wk.Walk<Bd.Book, Ob.Obj>}:
-  {==}
+  Wg.walk.same(Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(~Tune.limits(), f, ds))), Nil{}), Op.Fresh.book(~Tune.limits(), f, ds))
 
 def walk.has(+n: Op.Seed<Ob.Obj>, +f: Nat, +ds: Sp.Book(), +h: Nt.Home, has: {Sp.Program.has(h, Op.Seed.runtime(Ob.Obj, n), Op.Fresh(~Tune.limits(), f, ds), ds) == True{} : Bool}) -> {Wk.Homes.has(Wk.Seen<Ob.Obj>, h, La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds))) == True{} : Bool}:
   %has.table(La.Fresh.walk(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, ~Lk.Runtime.with, Op.Seed.runtime(Ob.Obj, n), f, ds), h) : {_ == True{} : Bool}

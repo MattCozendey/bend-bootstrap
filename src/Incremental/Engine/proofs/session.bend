@@ -36,6 +36,7 @@ import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/proofs/turns.bend as Tu
 import ./prog_names.bend as Pn
+import ./walk_get.bend as Wg
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -215,7 +216,7 @@ def book.module(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> {Bui.Book.mo
   {==}
 
 def edits.is(+rt: Ob.Obj, +b: Bd.Book) -> {La.Walk.edits(Ob.Obj, Bd.Book, Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b)) == La.Book.edits(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, rt, b) : List<&2, Be.Edit<Ob.Obj>>}:
-  {==}
+  Equal.cong(Wk.Walk<Bd.Book, Ob.Obj>, List<&2, Be.Edit<Ob.Obj>>, w => La.Walk.edits(Ob.Obj, Bd.Book, w), Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~(u0 => u1 => Wk.Book.get(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, u0, u1)), Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), Wg.walk.same(Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b))
 
 # the program of the book b is a first turn. rt: the runtime with its start
 def fresh.linked(+rt: Ob.Obj, +b: Bd.Book) -> {Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt) == Tn.Turns.linked(Con{First(rt, La.Book.edits(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Bui.Obj.homes, ~Bui.Obj.homes, rt, b)), Nil{}}) : Lk.Linked}:
