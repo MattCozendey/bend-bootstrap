@@ -180,11 +180,11 @@ def says(x: S.Board, +w: U32, +e: U32, +ts: List<&2, S.Task>, +bs: Mm.Buffers, +
       (ew, (fi, ((%Equal.sym(U32, w, Low(free, full, n, pages, e), ew) : {A.Free(_) == free : Bool}; z1), ((%Equal.sym(U32, w, Low(free, full, n, pages, e), ew) : {A.Open(_) == n : Nat}; z2), re))))
 
 def lane.alt(+l: Nat, +e: U32, +ts: List<&2, S.Task>, +bs: Mm.Buffers, +two: Nat, +b: Bool, +v: Mm.Buffers, +w: U32, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, l, two, v), +sl: Bt.Slot.is(bs, two, l, Bt.Place(b, 0n), w),
-    a: Gc.Alt(Gc.And(N.Board.epoch(w, U32.sub(e, 1)), S.Yes(U32.is_lt(0, e))), Gc.And(N.Board.epoch(w, e), Hp.Ex(S.Board, x => Gc.And({w == S.Board.word(x, e) : U32}, Gc.And(S.Board.ids.fine(x, ts, l), S.Board.records(S.Board.offers(x), v, two, U32.add(110, U32.mul(5, Me.Bit(b)))))))))) -> Lane(l, e, ts, bs, two, b):
+    a: Gc.Alt(Gc.And(N.Board.epoch(w, U32.sub(e, 1)), S.Yes(U32.is_lt(0, e))), Gc.And(N.Board.epoch(w, e), Hp.Ex(S.Board, x => Gc.And({w == S.Board.word(x, e) : U32}, Gc.And(Gc.And(S.Board.ids.fine(x, ts, l), N.Board.small(x)), S.Board.records(S.Board.offers(x), v, two, U32.add(110, U32.mul(5, Me.Bit(b)))))))))) -> Lane(l, e, ts, bs, two, b):
   match a:
     case Inl{(+q, _)}:
       (0, ((w, (sl, counted.no(w, e, q))), Inl{{==}}))
-    case Inr{(+q, (+x, (+ew, (+fi, re))))}:
+    case Inr{(+q, (+x, (+ew, ((+fi, _), re))))}:
       (w, ((w, (sl, counted.yes(w, e, q))), Inr{(x, says(x, w, e, ts, bs, two, l, b, ew, fi, records(S.Board.offers(x), bs, two, l, v, b, 0n, f, vw, (%place.one(b) : S.Board.records(S.Board.offers(x), v, two, _); re))))}))
 
 def lane(+l: Nat, +e: U32, +ts: List<&2, S.Task>, +bs: Mm.Buffers, +two: Nat, +b: Bool, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), h: N.Board.now(bs, two, Me.Bit(b), e, ts, l)) -> Lane(l, e, ts, bs, two, b):

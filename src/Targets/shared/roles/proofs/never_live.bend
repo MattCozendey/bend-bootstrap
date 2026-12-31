@@ -719,7 +719,7 @@ def never(~limits: Cfg.Limits, +q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.
   w: {Nv.Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   Nh.never(~limits, q, ok, ap, i, rs, u, r, all(Fs.Prog.blocks(q), has.app(q), i, rs, h), g, cut, m, w)
 
-# What is left to prove: each turn of a program of a book is Live at its start. Never needs it without kd, and Kinds.law with it (kinds_live.bend)
+# Each turn of a program of a book is Live at its start (turns_live.bend). Never needs it without kd, and Kinds.law with it (kinds_live.bend)
 def Turns.live(~limits: Cfg.Limits, +kd: Bool) -> Type:
   @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+q: Fs.Prog -> @+p: Tg.Bytes() -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) ->
     @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: T(Ck.Apart(q)) -> @+fine: T(Fs.Prog.is_ok(q)) -> @+i: Tg.Bytes() -> @+rs: Bs() -> Starts(kd, Fs.Prog.blocks(q), i, rs)
