@@ -2,38 +2,38 @@
 
 import Base
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../rt_fields.bend as Rf
 import ../../../Runtime/impl.bend as Rt
-import ../../../Runtime/proofs/gc_lin.bend as L
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_spec.bend as SsQ
 import ./sim_heap.bend as ShQ
 import ./sim_pt.bend as SpQ
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/arr_hold.bend as Ah
-import ../rel.bend as Re
-import ../sim_spec.bend as Ss
+import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
-import ../../impl.bend as Sl
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Native/impl.bend as Nt
+import ../rel.bend as Re
+import ../../impl.bend as Sl
+import ../sim_spec.bend as Ss
 import ./rt_fields.bend as RfQ
-import ../../../Runtime/proofs/gc_layout.bend as Y
 import ../../../Runtime/proofs/gc_size.bend as Gz
+import ../../../Runtime/proofs/gc_layout.bend as Y
 import ../../../Flow/proofs/view.bend as Fv
 import ../rt_norm.bend as Me9
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ./rt_kit.bend as RkQ
-import ../rt_kit.bend as Rk
 import ../../../Runtime/proofs/gc_ops.bend as O
+import ../rt_kit.bend as Rk
 import ../sim_run.bend as Sr
 import ./sim_val.bend as SvQ
-import ../sim_val.bend as Sv
 import ../sim_pt.bend as Sp
-import ../sim_heap.bend as Sh
+import ../sim_val.bend as Sv
 import ../../../../Book/impl.bend as Bk
+import ../sim_heap.bend as Sh
 
 def top.live(+own9: Ow.Own, +y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live0: Ow.Live(own9, y, q, max, r, g, new, old), +room: Gc.Regs.room(r, Nu.n16())) -> Ow.Live(own9, y, q, max, Hp.Regs.at(r, Nat.add(Nu.n16(), Gc.Regs.hp(r))), g, new, old):
   Ow.up(own9, y, layout, q, max, r, g, new, old, live0, Nat.add(Nu.n16(), Gc.Regs.hp(r)), L.le.up(Nu.n16(), Gc.Regs.hp(r)), Rf.top.le(Gc.Regs.hp(r), Hp.Regs.lim(r), Rt.Layout.spare(y), Rf.room.of(r, room)))

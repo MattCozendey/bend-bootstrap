@@ -221,7 +221,9 @@ def see.end(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm
     case (+ws, (+e, _)):
       +us = Kn(l, two, w, b)
       +k1 = {ran.knows(See(), us, l, two, b, u, vs, bs, ws, cs, k, e, {==}, lite.of(l, two, b, u, cs, h)) : Sr.Knows(us, l, two, ws, cs)}
-      came.eq(Sr.Far1(), Sr.Far3(), us, l, two, b, u, vs, bs, ws, cs, Le.seq(See(), Sr.Far3(), Gr.U(l), vs, bs, ws, cs, e), last(l, two, b, u, w, ws, cs, k1, h))
+      +x = G.Mode.none()
+      came.eq(Sr.Far1(), Sr.Far2(), us, l, two, b, u, vs, bs, ws, cs, Le.seq(See(), Sr.Far2(), Gr.U(l), vs, bs, ws, cs, e),
+        came.eq(Sr.Far2(), Sr.Far3(), us, l, two, b, u, ws, cs, Me.With(U32, ws, G.Mode(), 0, x), cs, Tu.set.of(G.Mode(), G.K(x), Sr.Far3(), Gr.U(l), ws, cs, x, {==}), last(l, two, b, u, w, Me.With(U32, ws, G.Mode(), 0, x), cs, Sr.knows.set(us, l, two, ws, cs, G.Mode(), x, k1, {==}), h)))
 
 def see.known(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Sr.Knows(Kn(l, two, w, b), l, two, vs, bs)) -> Le.Has.all(He.Known(l, two, b), vs):
   ((_, ((hb, (hr, _)), _)), (h1, _)) = k

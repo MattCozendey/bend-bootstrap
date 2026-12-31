@@ -598,9 +598,161 @@ def e0.pick(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm
     case Inr{q}:
       ok.then(Eq.Quits(), Eq.Rest1(), Eq.Ke(l, two, w, b, 0n), l, two, vs, bs, q, +ws => +ds => +kd => rest1(l, two, w, b, 0n, ws, ds, kd, {==}))
 
+# A wrong jump in the work of an offer
+# ------------------------------------
+
+def Whole() -> Sh.Code:
+  G.Group.slice(G.Group.end())
+
+def Wrongs() -> Sh.Code:
+  Ps.First(Whole())
+
+def First.at() -> Sh.Exp:
+  Ma.Add(G.V(G.Base()), G.K(0))
+
+def Wrong.ask() -> Sh.Exp:
+  Ma.And(Ma.Ne(Eq.Lending(), G.K(0)), Ma.Eq(Sh.Exp.at{0, First.at()}, G.K(6)))
+
+def Ended() -> Sh.Code:
+  Ma.Put(0, First.at(), G.K(0), Ma.Let(G.Fail(), G.K(1), Ma.End()))
+
+def wrongs.is() -> {Wrongs() == G.When(Wrong.ask(), Ended()) : Sh.Code}:
+  {==}
+
+def whole.end.is() -> {Whole() == Sh.Code.if{Sh.Exp.k{1}, Wrongs(), Ma.End(), Eq.E0()} : Sh.Code}:
+  {==}
+
+# the first word of the slice of the lane l: how its program ended
+def P0(+l: Nat, +two: Nat) -> Nat:
+  Nat.add(Nat.mul(l, Sl.Slice.size(two)), 0n)
+
+def Status(+l: Nat, +two: Nat) -> U32:
+  Gr.U(P0(l, two))
+
+def status.at(+l: Nat, +two: Nat, +n: U32, +vs: Vals(), +bs: Mm.Buffers, hb: Ps.Held(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two))))) -> {Me.Exp.eval(First.at(), n, vs, bs) == Some{Status(l, two)} : Maybe<&2, U32>}:
+  Pw.op(Sh.Bin.add{}, G.V(G.Base()), G.K(0), n, vs, bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), 0, Status(l, two), hb, {==}, Pw.sum(Nat.mul(l, Sl.Slice.size(two)), 0n))
+
+def status.lt(+l: Nat, +two: Nat) -> Li.Le(1n+P0(l, two), Sm.Spot(l, two, 0n)):
+  Li.lin([Nat.mul(l, Sl.Slice.size(two)), two], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{128n}, Li.Ex.mul{32n, Li.Ex.v{1n}}}, Li.Ex.k{0n}}}, {==}, {==})
+
+def status.need(+l: Nat, +two: Nat, +hl: Li.Le(1n+l, 64n)) -> Li.Le(1n+P0(l, two), Su.Need(two)):
+  K.le.trans(1n+P0(l, two), Sm.Spot(l, two, 0n), Su.Need(two), status.lt(l, two), K.lt.weak(Sm.Spot(l, two, 0n), Su.Need(two), K.le.lt(Sm.Spot(l, two, 0n), Su.Need(two), Sm.spot.lt(l, two, 0n, hl, {==}))))
+
+def status.in(+l: Nat, +two: Nat, +bs: Mm.Buffers, +r: Pw.Room(bs, 0, Su.Need(two)), +hl: Li.Le(1n+l, 64n)) -> W.In(bs, 0, Status(l, two)):
+  Pw.room.in(bs, 0, Su.Need(two), r, P0(l, two), status.need(l, two, hl))
+
+# the program did not come to a wrong jump, or the lane works for no other one
+def Quiet(+l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
+  Either<&2, &2, Sigma<&2, &2, U32, x => K.P2({Me.Read(bs, 0, Status(l, two)) == Some{x} : Maybe<&2, U32>}, {U32.is_eq(x, 6) == False{} : Bool})>, K.P2({l == 0n : Nat}, Ps.Held(vs, G.Aside(), 0))>
+
+# the lane did not fail, or the records of its offers and its own record are there
+def Fair(+l: Nat, +two: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
+  Either<&2, &2, K.P2(Ps.Held(vs, G.Fail(), 0), Quiet(l, two, vs, bs)), K.P2(Eq.Recs(8n, 0n, f, bs, two, l, b), Eq.Own(bs, two, l, b))>
+
+# the first word of control is in no slot
+def spot.some(+l: Nat, +two: Nat, +i: Nat) -> Li.Le(1n+P0(l, two), Sm.Spot(l, two, i)):
+  Li.lin([Nat.mul(l, Sl.Slice.size(two)), two, i], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{128n}, Li.Ex.mul{32n, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}, {==}, {==})
+
+def slot.zero(+bs: Mm.Buffers, +two: Nat, +l: Nat, +i: Nat, +r: Pw.Room(bs, 0, Su.Need(two)), +hl: Li.Le(1n+l, 64n), +hi: Li.Le(1n+i, 128n)) -> {Bt.Slot(St.Do(bs, 0, Status(l, two), 0), two, l, i) == Bt.Slot(bs, two, l, i) : Maybe<&2, U32>}:
+  +p = Sm.Spot(l, two, i)
+  +f = {Sm.need.fits(two, bs, r) : Pc.Fits(Su.Need(two))}
+  +lt = {status.need(l, two, hl) : Li.Le(1n+P0(l, two), Su.Need(two))}
+  Pp.stays(bs, 0, Status(l, two), 0, 0, Gr.U(p), status.in(l, two, bs, r, hl), Pt.word.no(True{}, U32.is_eq(Status(l, two), Gr.U(p)),
+    Pp.other.word(P0(l, two), p, N.fits.le(Nu.n32(), P0(l, two), Su.Need(two), K.lt.weak(P0(l, two), Su.Need(two), K.le.lt(P0(l, two), Su.Need(two), lt)), f), Sm.spot.fits(l, two, i, f, hl, hi), Pp.lt.ne(P0(l, two), p, spot.some(l, two, i)))))
+
+def record.zero(+bs: Mm.Buffers, +l: Nat, +two: Nat, +x: U32, +k: U32, +b: Bool, +h0: W.In(bs, 0, Status(l, two)), h: Eq.Record(bs, x, k, b)) -> Eq.Record(St.Do(bs, 0, Status(l, two), 0), x, k, b):
+  W.in.move(bs, St.Do(bs, 0, Status(l, two), 0), 1, U32.add(O.Right(x, 2n), U32.add(k, Eq.Other(b))), St.do.size(bs, 0, Status(l, two), 0, 1, h0), h)
+
+def entry.lt(+i: Nat, +hi: Li.Le(1n+i, 8n)) -> Li.Le(1n+Nat.add(64n, Ps.Two(i)), 128n):
+  Li.lin([i], [Li.Hy{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{64n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}}, Li.Ex.k{128n}, {==}, (hi, {==}))
+
+def rec.zero(+bs: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +i: Nat, +f: Nat, +r: Pw.Room(bs, 0, Su.Need(two)), +h0: W.In(bs, 0, Status(l, two)), +hl: Li.Le(1n+l, 64n), +hi: Li.Le(1n+i, 8n), h: Either<&2, &2, {Nat.is_lt(i, f) == False{} : Bool}, Eq.Rec.at(bs, two, l, b, i)>) -> Either<&2, &2, {Nat.is_lt(i, f) == False{} : Bool}, Eq.Rec.at(St.Do(bs, 0, Status(l, two), 0), two, l, b, i)>:
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Tuple{+x, Tuple{ex, q}}}:
+      +m = Nat.add(64n, Ps.Two(i))
+      Inr{(x, (Equal.trans(Maybe<&2, U32>, Bt.Slot(St.Do(bs, 0, Status(l, two), 0), two, l, m), Bt.Slot(bs, two, l, m), Some{x}, slot.zero(bs, two, l, m, r, hl, entry.lt(i, hi)), ex), record.zero(bs, l, two, x, 9, b, h0, q)))}
+
+def recs.zero(n: Nat, +i: Nat, +f: Nat, +bs: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +r: Pw.Room(bs, 0, Su.Need(two)), +h0: W.In(bs, 0, Status(l, two)), +hl: Li.Le(1n+l, 64n), +hi: Li.Le(Nat.add(n, i), 8n), h: Eq.Recs(n, i, f, bs, two, l, b)) -> Eq.Recs(n, i, f, St.Do(bs, 0, Status(l, two), 0), two, l, b):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n+(+p) Tuple{g, more}:
+      (rec.zero(bs, two, l, b, i, f, r, h0, hl, K.le.trans(1n+i, Nat.add(1n+p, i), 8n, Li.lin([p, i], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==}), hi), g), recs.zero(p, 1n+i, f, bs, two, l, b, r, h0, hl, Tw.later(p, i, 8n, hi), more))
+
+def own.zero(+bs: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +r: Pw.Room(bs, 0, Su.Need(two)), +h0: W.In(bs, 0, Status(l, two)), +hl: Li.Le(1n+l, 64n), h: Eq.Own(bs, two, l, b)) -> Eq.Own(St.Do(bs, 0, Status(l, two), 0), two, l, b):
+  (+x, (ex, q)) = h
+  (x, (Equal.trans(Maybe<&2, U32>, Bt.Slot(St.Do(bs, 0, Status(l, two), 0), two, l, 102n), Bt.Slot(bs, two, l, 102n), Some{x}, slot.zero(bs, two, l, 102n, r, hl, {==}), ex), record.zero(bs, l, two, x, 2, b, h0, q)))
+
+# after the first part the lane can give up
+def Wronged(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
+  Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, ds => K.P2({Me.Code.run(Wrongs(), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, K.P2(Sr.Knows(Eq.Ke(l, two, w, b, f), l, two, ws, ds), Eq.Quit(l, two, b, f, ws, ds)))>>
+
+def wrong.arm(q: Bool, +l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Sr.Knows(Eq.Ke(l, two, w, b, f), l, two, vs, bs), +rs: Eq.Recs(8n, 0n, f, bs, two, l, b), +o: Eq.Own(bs, two, l, b), +e: {Me.Code.run(Wrongs(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(Ps.Arm(q, Ended(), Ma.End()), Gr.U(l), 0, 0, vs, bs) : Maybe<&2, Me.St>}) -> Wronged(l, two, w, b, f, vs, bs):
+  match q:
+    case True{}:
+      +us = Eq.Ke(l, two, w, b, f)
+      +r = {Sr.room.bufs(us, l, two, vs, bs, k) : Pw.Room(bs, 0, Su.Need(two))}
+      +hl = {Sr.lane.of(us, l, two, vs, bs, k) : Li.Le(1n+l, 64n)}
+      +h0 = {status.in(l, two, bs, r, hl) : W.In(bs, 0, Status(l, two))}
+      +ds = St.Do(bs, 0, Status(l, two), 0)
+      (Me.With(U32, vs, G.Fail(), 0, 1), (ds, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Wrongs(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Ended(), Gr.U(l), 0, 0, vs, bs), Some{Me.St{Me.With(U32, vs, G.Fail(), 0, 1), ds}}, e, Tu.put.of(0, First.at(), G.K(0), Ma.Let(G.Fail(), G.K(1), Ma.End()), Gr.U(l), vs, bs, Status(l, two), 0, status.at(l, two, Gr.U(l), vs, bs, Sr.base.of(us, l, two, vs, bs, k)), {==}, h0)),
+        (Sr.knows.set(us, l, two, vs, ds, G.Fail(), 1, knows.put(us, l, two, vs, bs, Status(l, two), 0, k, h0), {==}), Inr{(recs.zero(8n, 0n, f, bs, two, l, b, r, h0, hl, {==}, rs), own.zero(bs, two, l, b, r, h0, hl, o))}))))
+    case False{}:
+      (vs, (bs, (e, (k, Inr{(rs, o)}))))
+
+def no.right(p: Bool) -> {U32.is_ne(U32.and(Me.Bit(p), 0), 0) == False{} : Bool}:
+  match p:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def status.read(+l: Nat, +two: Nat, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +y: U32, hb: Ps.Held(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), h: {Me.Read(bs, 0, Status(l, two)) == Some{y} : Maybe<&2, U32>}) -> {Me.Exp.eval(Sh.Exp.at{0, First.at()}, n, vs, bs) == Some{y} : Maybe<&2, U32>}:
+  Pro.word(First.at(), n, vs, bs, 0, Status(l, two), y, status.at(l, two, n, vs, bs, hb), h)
+
+def quiet.of(+l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, +x: U32, h: Quiet(l, two, vs, bs), +hm: Ps.Held(vs, G.Me(), Gr.U(l)), +hb: Ps.Held(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), +ex: {Me.Exp.eval(Wrong.ask(), Gr.U(l), vs, bs) == Some{x} : Maybe<&2, U32>}, sl: Su.Some.of(Me.Exp.eval(Eq.Lending(), Gr.U(l), vs, bs)), sr: Su.Some.of(Me.Read(bs, 0, Status(l, two)))) -> {U32.is_ne(x, 0) == False{} : Bool}:
+  match h sl sr:
+    case Inl{Tuple{+y, Tuple{+ry, +ny}}} Tuple{+z, +hz} _:
+      +c = Gr.U(l)
+      +p = U32.is_ne(z, 0)
+      +g = {Pw.op(Sh.Bin.and{}, Ma.Ne(Eq.Lending(), G.K(0)), Ma.Eq(Sh.Exp.at{0, First.at()}, G.K(6)), c, vs, bs, Me.Bit(p), 0, U32.and(Me.Bit(p), 0), Pw.op(Sh.Bin.ne{}, Eq.Lending(), G.K(0), c, vs, bs, z, 0, Me.Bit(p), hz, {==}, {==}),
+        Pw.op(Sh.Bin.eq{}, Sh.Exp.at{0, First.at()}, G.K(6), c, vs, bs, y, 6, 0, status.read(l, two, c, vs, bs, y, hb, ry), {==}, (%Equal.sym(Bool, U32.is_eq(y, 6), False{}, ny) : {Some{Me.Bit(_)} == Some{0} : Maybe<&2, U32>}; {==})), {==}) : {Me.Exp.eval(Wrong.ask(), c, vs, bs) == Some{U32.and(Me.Bit(p), 0)} : Maybe<&2, U32>}}
+      (%K.some.inj(U32, U32.and(Me.Bit(p), 0), x, Equal.trans(Maybe<&2, U32>, Some{U32.and(Me.Bit(p), 0)}, Me.Exp.eval(Wrong.ask(), c, vs, bs), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Exp.eval(Wrong.ask(), c, vs, bs), Some{U32.and(Me.Bit(p), 0)}, g), ex)) : {U32.is_ne(_, 0) == False{} : Bool}; no.right(p))
+    case Inr{Tuple{+e0, +ha}} _ Tuple{+y, +ry}:
+      +c = Gr.U(l)
+      +q = U32.is_eq(y, 6)
+      +h0 = {(%e0 : Ps.Held(vs, G.Me(), Gr.U(_)); hm) : Ps.Held(vs, G.Me(), 0)}
+      +g = {Pw.op(Sh.Bin.and{}, Ma.Ne(Eq.Lending(), G.K(0)), Ma.Eq(Sh.Exp.at{0, First.at()}, G.K(6)), c, vs, bs, 0, Me.Bit(q), U32.and(0, Me.Bit(q)), Pw.op(Sh.Bin.ne{}, Eq.Lending(), G.K(0), c, vs, bs, 0, 0, 0, Pw.op(Sh.Bin.or{}, G.V(G.Me()), G.V(G.Aside()), c, vs, bs, 0, 0, 0, h0, ha, {==}), {==}, {==}),
+        Pw.op(Sh.Bin.eq{}, Sh.Exp.at{0, First.at()}, G.K(6), c, vs, bs, y, 6, Me.Bit(q), status.read(l, two, c, vs, bs, y, hb, ry), {==}, {==}), {==}) : {Me.Exp.eval(Wrong.ask(), c, vs, bs) == Some{U32.and(0, Me.Bit(q))} : Maybe<&2, U32>}}
+      (%K.some.inj(U32, U32.and(0, Me.Bit(q)), x, Equal.trans(Maybe<&2, U32>, Some{U32.and(0, Me.Bit(q))}, Me.Exp.eval(Wrong.ask(), c, vs, bs), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Exp.eval(Wrong.ask(), c, vs, bs), Some{U32.and(0, Me.Bit(q))}, g), ex)) : {U32.is_ne(_, 0) == False{} : Bool}; Eq.none.and(q))
+
+def me.of(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), h: Le.Has.all(Eq.Ke(l, two, w, b, f), vs)) -> Ps.Held(vs, G.Me(), Gr.U(l)):
+  (_, (_, (_, (h4, _)))) = h
+  h4
+
+def wrong.if(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Sr.Knows(Eq.Ke(l, two, w, b, f), l, two, vs, bs), h: Fair(l, two, b, f, vs, bs), s: Su.Some.of(Me.Exp.eval(Wrong.ask(), Gr.U(l), vs, bs)), sl: Su.Some.of(Me.Exp.eval(Eq.Lending(), Gr.U(l), vs, bs)), sr: Su.Some.of(Me.Read(bs, 0, Status(l, two)))) -> Wronged(l, two, w, b, f, vs, bs):
+  match h s:
+    case Inl{Tuple{+hf, hq}} Tuple{+x, +ex}:
+      (vs, (bs, (Pw.way(Wrong.ask(), Ended(), Ma.End(), Gr.U(l), vs, bs, x, False{}, ex, quiet.of(l, two, vs, bs, x, hq, me.of(l, two, w, b, f, vs, Sr.has.of(Eq.Ke(l, two, w, b, f), l, two, vs, bs, k)), Sr.base.of(Eq.Ke(l, two, w, b, f), l, two, vs, bs, k), ex, sl, sr)), (k, Inl{hf}))))
+    case Inr{Tuple{+rs, +o}} Tuple{+x, +ex}:
+      wrong.arm(U32.is_ne(x, 0), l, two, w, b, f, vs, bs, k, rs, o, Pw.way(Wrong.ask(), Ended(), Ma.End(), Gr.U(l), vs, bs, x, U32.is_ne(x, 0), ex, {==}))
+
+def wrong(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Sr.Knows(Eq.Ke(l, two, w, b, f), l, two, vs, bs), h: Fair(l, two, b, f, vs, bs)) -> Wronged(l, two, w, b, f, vs, bs):
+  +us = Eq.Ke(l, two, w, b, f)
+  wrong.if(l, two, w, b, f, vs, bs, k, h, Eq.lent.sure(l, two, us, vs, bs, k, Wrong.ask(), {==}), Eq.lent.sure(l, two, us, vs, bs, k, Eq.Lending(), {==}), (Pw.Val(Me.Read(bs, 0, Status(l, two))), Pw.read.some(bs, 0, Status(l, two), status.in(l, two, bs, Sr.room.bufs(us, l, two, vs, bs, k), Sr.lane.of(us, l, two, vs, bs, k)))))
+
+def whole.ok(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers, +hf: Li.Le(f, 8n), r: Wronged(l, two, w, b, f, vs, bs)) -> Sm.Ok(Me.Code.run(Whole(), Gr.U(l), 0, 0, vs, bs)):
+  (+ws, (+ds, (+e, (+k, +q)))) = r
+  Sm.ok.eq(Me.Code.run(Whole(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Eq.E0(), Gr.U(l), 0, 0, ws, ds), Le.seq(Wrongs(), Eq.E0(), Gr.U(l), vs, bs, ws, ds, e), e0.pick(l, two, w, b, f, ws, ds, hf, Eq.quits(l, two, w, b, f, ws, ds, k, q, N.fits.le(Nu.n32(), f, 8n, hf, {==}))))
+
+# The whole last code
+# -------------------
+
 # what the lane l knows after its loop. w: how many lanes take part; f: how many offers it has
 def Ending(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
-  K.P2(Sr.Knows(Eq.Ke(l, two, w, b, f), l, two, vs, bs), K.P2(Li.Le(f, 8n), Eq.Quit(l, two, b, f, vs, bs)))
+  K.P2(Sr.Knows(Eq.Ke(l, two, w, b, f), l, two, vs, bs), K.P2(Li.Le(f, 8n), Fair(l, two, b, f, vs, bs)))
 
 def Last.code() -> Sh.Code:
   G.When(Ma.Lt(Sh.Exp.lane{}, G.Width()), G.Group.slice(G.Group.end()))
@@ -618,5 +770,5 @@ def ends(+l: Nat, +two: Nat, +w: Nat, +b: Bool, +f: Nat, +vs: Vals(), +bs: Mm.Bu
   (+k, (+hf, +hq)) = h
   +us = Eq.Ke(l, two, w, b, f)
   +x = Me.Bit(U32.is_lt(Gr.U(l), Gr.U(w)))
-  Sr.when.ok(Ma.Lt(Sh.Exp.lane{}, G.Width()), Eq.E0(), Gr.U(l), vs, bs, (x, Pw.op(Sh.Bin.lt{}, Sh.Exp.lane{}, G.Width(), Gr.U(l), vs, bs, Gr.U(l), Gr.U(w), x, {==}, width.of(l, two, w, b, f, vs, Sr.has.of(us, l, two, vs, bs, k)), {==})),
-    e0.pick(l, two, w, b, f, vs, bs, hf, Eq.quits(l, two, w, b, f, vs, bs, k, hq, N.fits.le(Nu.n32(), f, 8n, hf, {==}))))
+  Sr.when.ok(Ma.Lt(Sh.Exp.lane{}, G.Width()), Whole(), Gr.U(l), vs, bs, (x, Pw.op(Sh.Bin.lt{}, Sh.Exp.lane{}, G.Width(), Gr.U(l), vs, bs, Gr.U(l), Gr.U(w), x, {==}, width.of(l, two, w, b, f, vs, Sr.has.of(us, l, two, vs, bs, k)), {==})),
+    whole.ok(l, two, w, b, f, vs, bs, hf, wrong(l, two, w, b, f, vs, bs, k, hq)))

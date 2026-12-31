@@ -10,7 +10,7 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
         Build/proofs/lanes_owner_real.bend 3020: all premises hold together on the memory of lanes_real_offer.bend. There the board of the first lane has no new offer; the case that it marks offers is not shown on a memory with all premises
         generators: mk_lanes_owner_last.py, mk_lanes_owner_done.py, mk_lanes_owner_real.py. Three false variants of the statements are refused, as they must be
   next  THE STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). (1) the premises of lanes_owner_done from Decides and N.Within. (2) Works, Over from its Goal: Knows, Watches. (3) Open after Save.code: the clauses of N stay when the words of
-        Lo.End.words, the marks and the two words of Top change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with other lists of words. They stand on clauses that lanescells has to add first.
+        Lo.End.words, the marks and the two words of Top change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with other lists of words. Its clauses are in the base since 3fad10b3.
   found Decides missed a clause: the variables of Group.start (Fail 0 ..); repaired by simrow (d42c1d5b). In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
 
 Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.
