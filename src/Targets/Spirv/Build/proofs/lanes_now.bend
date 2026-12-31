@@ -1250,11 +1250,16 @@ def Call.goes(c: Ss.Call) -> Data:
     case _:
       Unit
 
-# n words of the call stand at the word a, inside the checkpoint. This has more words than the spare ones of a nursery: a stop that collects it has the room. The bottom frame is as it was then, and there was no array
+def Regs.top(r: Gc.Regs) -> Nat:
+  match r:
+    case Gc.Regs{_, _, _, _, top, _, _, _}:
+      top
+
+# n words of the call stand at the word a, in the old space of then. The checkpoint has more words than the spare ones of a nursery: a stop that collects it has the room. The bottom frame is as it was then, and there was no array
 def Check.sure(+y: Rt.Layout, h: Ss.Here, +m: List<&2, Nt.Wd>, +a: Nat, +n: Nat, +b: Nat) -> Data:
   match h:
-    case Ss.Here{+k, Gc.Regs{_, _, _, _, +top, _, _, _}, _, _, _}:
-      Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.And(Gc.Le(Nat.add(n, a), top), Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b))),
+    case Ss.Here{+k, +r, _, _, _}:
+      Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.And(Gc.Le(Nat.add(n, a), Regs.top(r)), Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b))),
         Gc.And({Hp.Mem.words(2n, m, Rt.Bottom.frame()) == Hp.Mem.words(2n, k, Rt.Bottom.frame()) : List<&2, Nt.Wd>}, Ho.Flat.none(k)))
 
 def Check.at(g: Prog, +q: Ss.Fix, cs: S.Cells, +v: Mm.Buffers, ck: Maybe<&2, Ss.Call>, +b: Nat) -> Data:

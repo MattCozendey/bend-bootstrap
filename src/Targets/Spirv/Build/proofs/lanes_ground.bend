@@ -42,6 +42,11 @@ def Here.mem(h: Ss.Here) -> H.Mem():
     case Ss.Here{m, _, _, _, _}:
       m
 
+def Here.regs(h: Ss.Here) -> Gc.Regs:
+  match h:
+    case Ss.Here{_, r, _, _, _}:
+      r
+
 def Here.old(h: Ss.Here) -> H.Spots():
   match h:
     case Ss.Here{_, _, _, _, old}:
@@ -65,7 +70,7 @@ def Kept(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +v: Mm.
 
 # and what makes them stay: N.Check.sure
 def Sure(+y: Rt.Layout, +m: H.Mem(), +b: Nat, +h: Ss.Here, +a: Nat, +ws: H.Mem()) -> Data:
-  Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.And(Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), b), Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b))),
+  Gc.And(Gc.And(Gc.Le(Rt.Layout.old(y), a), Gc.And(Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), N.Regs.top(Here.regs(h))), Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.old(y)), b))),
     Gc.And({Hp.Mem.words(2n, m, Rt.Bottom.frame()) == Hp.Mem.words(2n, Here.mem(h), Rt.Bottom.frame()) : List<&2, Nt.Wd>}, H.Flat.none(Here.mem(h))))
 
 # the checkpoint of the call c below the word b, in the memory m of now
@@ -251,9 +256,10 @@ def stays.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +k:
       Tuple{Tuple{+t0, +ne}, Tuple{+t1, Tuple{+t2, Tuple{+pl, Tuple{+wm, Tuple{+ti, Tuple{+al, Tuple{+go, Tuple{+r1, Tuple{+r2, Tuple{+r3, Tuple{+r4, Tuple{+t3, Tuple{+t4, Tuple{+t5, Tuple{+t6, +was}}}}}}}}}}}}}}}} Tuple{Tuple{+s1, Tuple{+s2, +s3}}, Tuple{+bot, +none}}:
       +lo = Rt.Layout.old(y)
       +ln = List.length(&2, Nt.Wd, ws)
-      +lb = K.le.trans(lo, a, b, s1, K.le.trans(a, Nat.add(ln, a), b, K.le.right(ln, a), s2))
+      +sb = {K.le.trans(Nat.add(ln, a), top, b, s2, r4) : Gc.Le(Nat.add(ln, a), b)}
+      +lb = K.le.trans(lo, a, b, s1, K.le.trans(a, Nat.add(ln, a), b, K.le.right(ln, a), sb))
       +far = {K.le.trans(b, Nat.add(lo, Nat.sub(b, lo)), Nat.add(Nat.sub(b, lo), lo), (%Equal.sym(Nat, Nat.add(lo, Nat.sub(b, lo)), b, K.le.sub(lo, b, lb)) : Gc.Le(b, _); K.le.refl(b)), (%K.add.comm(lo, Nat.sub(b, lo)) : Gc.Le(Nat.add(lo, Nat.sub(b, lo)), _); K.le.refl(Nat.add(lo, Nat.sub(b, lo))))) : Gc.Le(b, Nat.add(Below(y, b), lo))}
-      +kw = {(%Equal.sym(H.Mem(), k, S.Puts.on(vs, m), e) : {Hp.Mem.words(ln, _, a) == Hp.Mem.words(ln, m, a) : List<&2, Nt.Wd>}; Ap.puts.same(vs, m, ls, a, ln, Ap.one.within(lo, b, Below(y, b), a, ln, ls, s1, s2, far, clear), g)) : {Hp.Mem.words(ln, k, a) == Hp.Mem.words(ln, m, a) : List<&2, Nt.Wd>}}
+      +kw = {(%Equal.sym(H.Mem(), k, S.Puts.on(vs, m), e) : {Hp.Mem.words(ln, _, a) == Hp.Mem.words(ln, m, a) : List<&2, Nt.Wd>}; Ap.puts.same(vs, m, ls, a, ln, Ap.one.within(lo, b, Below(y, b), a, ln, ls, s1, sb, far, clear), g)) : {Hp.Mem.words(ln, k, a) == Hp.Mem.words(ln, m, a) : List<&2, Nt.Wd>}}
       +n0 = Nat.sub(top, lo)
       +ko = {(%Equal.sym(H.Mem(), k, S.Puts.on(vs, m), e) : {Hp.Mem.words(n0, _, lo) == Hp.Mem.words(n0, m, lo) : List<&2, Nt.Wd>}; Ap.puts.same(vs, m, ls, lo, n0, Ap.one.within(lo, b, Below(y, b), lo, n0, ls, K.le.refl(lo), part.le(lo, top, b, r4, lb, M.le.or(lo, top)), far, clear), g))
         : {Hp.Mem.words(n0, k, lo) == Hp.Mem.words(n0, m, lo) : List<&2, Nt.Wd>}}
@@ -338,12 +344,7 @@ def spots.same(ps: H.Spots(), +k: H.Mem(), +m: H.Mem(), +lo: Nat, +top: Nat, +wa
     case Con{Gc.Spot{+a, +n}, rest} Tuple{Tuple{+l, +r}, t}:
       (part(n, Nat.sub(top, lo), k, m, lo, a, was, l, K.le.trans(Nat.add(n, a), top, Nat.add(Nat.sub(top, lo), lo), r, Ap.end.up(lo, top))), spots.same(rest, k, m, lo, top, was, t))
 
-def Regs.top(r: Gc.Regs) -> Nat:
-  match r:
-    case Gc.Regs{_, _, _, _, top, _, _, _}:
-      top
-
-def old.within(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: H.Spots(), +old: H.Spots(), e: {Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, fit: Gc.Regs.fit(y, r, new, old)) -> Ap.Within(old, Rt.Layout.old(y), Regs.top(r)):
+def old.within(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: H.Spots(), +old: H.Spots(), e: {Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, fit: Gc.Regs.fit(y, r, new, old)) -> Ap.Within(old, Rt.Layout.old(y), N.Regs.top(r)):
   match r e fit:
     case Gc.Regs{+hp, +lim, +from, +to, +top, _, +end, _} _ Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, _}}}}}:
       Ap.aged.within(old, Rt.Layout.old(y), top, Gc.Wd.place(from), aged)
@@ -436,17 +437,17 @@ def regs.on(+y: Rt.Layout, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +m: H.Mem(), +
 
 # what the state says of the registers
 def regs.facts(+y: Rt.Layout, +two: Nat, +k: H.Mem(), r: Gc.Regs, +g: Hp.Eng, +new: H.Spots(), +old: H.Spots(), +v: Mm.Buffers, +m: H.Mem(), +b: Nat, x: N.Check.regs(y, two, Ss.Here{k, r, g, new, old}, v, m, b)) ->
-  Gc.And({Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, Gc.And({new == Nil{} : H.Spots()}, {Hp.Mem.words(Nat.sub(Regs.top(r), Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(Regs.top(r), Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>})):
+  Gc.And({Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, Gc.And({new == Nil{} : H.Spots()}, {Hp.Mem.words(Nat.sub(N.Regs.top(r), Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(N.Regs.top(r), Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>})):
   match r x:
     case Gc.Regs{_, _, _, _, _, _, _, _} Tuple{_, Tuple{r2, Tuple{r3, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, w}}}}}}}}:
       (r2, (r3, w))
 
 # all that the old space holds
 def held.on(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +zs: Gc.Tree, +m: H.Mem(), +k: H.Mem(), +r: Gc.Regs, +new: H.Spots(), +old: H.Spots(), +ws: H.Mem(), fit: Gc.Regs.fit(y, r, new, old), none: H.Flat.none(k), bot: {Hp.Mem.words(2n, m, Rt.Bottom.frame()) == Hp.Mem.words(2n, k, Rt.Bottom.frame()) : List<&2, Nt.Wd>},
-  x: Gc.And({Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, Gc.And({new == Nil{} : H.Spots()}, {Hp.Mem.words(Nat.sub(Regs.top(r), Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(Regs.top(r), Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>})),
+  x: Gc.And({Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, Gc.And({new == Nil{} : H.Spots()}, {Hp.Mem.words(Nat.sub(N.Regs.top(r), Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(N.Regs.top(r), Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>})),
   al: Ah.Holds.all(zs, k, new, old, ws)) -> Gc.And({new == Nil{} : H.Spots()}, Gc.Holds.all(zs, m, new, old, ws)):
   (e1, (+e2, +was)) = x
-  (e2, Hp.keep.all(zs, k, new, old, m, new, old, ((%Equal.sym(H.Spots(), new, Nil{}, e2) : Hp.Spots.same(_, k, m); Unit{}), (spots.same(old, k, m, Rt.Layout.old(y), Regs.top(r), was, old.within(y, fine, r, new, old, e1, fit)), (Kp.more.refl(new), (Kp.more.refl(old), bot)))),
+  (e2, Hp.keep.all(zs, k, new, old, m, new, old, ((%Equal.sym(H.Spots(), new, Nil{}, e2) : Hp.Spots.same(_, k, m); Unit{}), (spots.same(old, k, m, Rt.Layout.old(y), N.Regs.top(r), was, old.within(y, fine, r, new, old, e1, fit)), (Kp.more.refl(new), (Kp.more.refl(old), bot)))),
     ws, plain.all(zs, k, new, old, ws, none, Ah.all.each(zs, k, new, old, ws, al))))
 
 def back.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +v: Mm.Buffers, +c: Ss.Call, +b: Nat, +k: H.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: H.Spots(), +old: H.Spots(), +a: Nat, +fw: U32, +ws: H.Mem(), +fine: Gc.Layout.fine(y), +ey: {Fix.layout(q) == y : Rt.Layout},
