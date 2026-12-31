@@ -73,7 +73,7 @@ def jump(+own9: Ow.Own, +gs: Cl.Funs(), +p: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.He
               StQ.run.one(own9, p, False{}, Nt.Test.exact{Pg.Program.name.con(), 2n}, Rt.L(4n), c, d, Me9.Ls(), h, gs, nil, RkQ.exp.loc(own9, h, 4n, Me9.Ls(), nil, {==}), {==}),
               tail(own9, gs, p, h, d, t)))))
 
-def end(+own9: Ow.Own, +gs: Cl.Funs(), +o: Hv.Output(gs), x: Ss.Fix, h: Ss.Here, fine: Ss.Fix.fine(x), live: SsQ.Here.live(own9, x, h), +p: Nat, +ls: List<&2, Nt.Wd>) ->
+def end(+own9: Ow.Own, +gs: Cl.Funs(), +o: Hv.Output(gs), x: Ss.Fix, h: Ss.Here, fine: SsQ.Fix.fine(own9, x), live: SsQ.Here.live(own9, x, h), +p: Nat, +ls: List<&2, Nt.Wd>) ->
   Hp.Ex(Nt.State, s => {Nt.Ins.run(1n+p, Sl.Ins.memory(), ls, SsQ.Here.state(own9, h), gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}):
   match x h fine live:
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old} Tuple{+yf, _} Tuple{+lv, _}:

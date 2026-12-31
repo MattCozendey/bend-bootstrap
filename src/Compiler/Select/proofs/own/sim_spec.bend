@@ -2,14 +2,19 @@
 
 import Base
 import ../sim_spec.bend as Me9
-import ../../../Native/impl.bend as Nt
-import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/proofs/own_heap.bend as Ow
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Flow/impl.bend as Fl
 import ../rel.bend as Re
 import ../../impl.bend as Sl
+
+def Fix.fine(own9: Ow.Own, x: Me9.Fix) -> Data:
+  match x:
+    case Me9.Fix{+y, _, _, _, _}:
+      Gc.And(Gc.Layout.fine(y), Unit)
 
 def Here.state(+own9: Ow.Own, h: Me9.Here) -> Nt.State:
   match h:
@@ -55,7 +60,7 @@ def Gives.maybe(+own9: Ow.Own, +x: Me9.Fix, +a: Nat, +h: Me9.Here, v: Maybe<&2, 
 law head:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +a: Fl.Val
@@ -70,7 +75,7 @@ law head:
 law tail:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +a: Fl.Val
@@ -85,7 +90,7 @@ law tail:
 law cons:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +room: Me9.Here.room(h, 2n)
@@ -102,7 +107,7 @@ law cons:
 law box:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +k: List<&2, Word(8n)>
@@ -119,7 +124,7 @@ law box:
 law min:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +a: Fl.Val
@@ -136,7 +141,7 @@ law min:
 law split:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +room: Me9.Here.room(h, Fl.Split.room())
@@ -152,7 +157,7 @@ law split:
 law norm:
   for +own9: Ow.Own
   for +x: Me9.Fix
-  for +fine: Me9.Fix.fine(x)
+  for +fine: Fix.fine(own9, x)
   for +h: Me9.Here
   for +live: Here.live(own9, x, h)
   for +room: Me9.Here.room(h, Fl.Norm.room())

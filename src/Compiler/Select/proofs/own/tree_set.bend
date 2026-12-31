@@ -8,6 +8,7 @@ import ../../../Native/impl.bend as Nt
 import ../../../Runtime/impl.bend as Rt
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
+import ./sim_spec.bend as SsQ
 import ./sim_node.bend as NdQ
 import ../tree_set.bend as Me9
 import ../../../Runtime/proofs/arr_spec.bend as A
@@ -17,7 +18,6 @@ import ../../../../Shared/leaf.bend as Lf
 import ../tree_num.bend as Tn
 import ../walk_val.bend as W
 import ../walk_test.bend as Wx
-import ./sim_spec.bend as SsQ
 import ./walk_fast.bend as FaQ
 import ./walk_test.bend as WxQ
 
@@ -27,7 +27,7 @@ def Split(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job) -> Type:
 law call:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +j: Jb.Job
   for +ok: JbQ.Ok(own9, x, j)
   for +ds: List<&2, A.Blk>
