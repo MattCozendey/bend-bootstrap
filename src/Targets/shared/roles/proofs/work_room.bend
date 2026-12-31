@@ -116,5 +116,5 @@ def Ends(+r: Sa.Role, +t: Ro.Talk, +run: List<&2, Th.Call>, +ds: List<&2, Th.Cal
 def Law() -> Type:
   @+y: Rt.Layout -> @+r: Sa.Role -> Role.asks(y, r) ->
   @+t: Ro.Talk -> @+run: List<&2, Th.Call> -> @+ds: List<&2, Th.Call> -> @+vs: List<&2, Maybe<&2, Fl.Val>> -> @+qs: Th.Nexts() -> @+f: Nt.Fn -> @+zs: Gc.Tree -> Ak.Pure(zs) -> Gc.Le(Gc.Tree.count(zs), 40n) ->
-  @+ws: Ws() -> @+h: Ss.Here -> Holding(r, t, run, ds, vs, qs, zs, ws, h) -> Based(run, h) -> @+a: Nat -> Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())) -> @+n: Nat ->
+  @+ws: Ws() -> @+h: Ss.Here -> Holding(r, t, run, ds, vs, qs, zs, ws, h) -> Based(run, h) -> @+a: Nat -> Gc.Le(a, U32.to_nat(Gc.Ask.most())) -> @+n: Nat ->
   Ends(r, t, run, ds, vs, qs, f, zs, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(zs))}, Cl.Ls(ws, a, f), Ss.Here.state(h), Role.funs(r)))

@@ -53,12 +53,12 @@ def code.ret(~limits: Cfg.Limits, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +e: List<&
 
 # the block ends with the two values, which K meets next
 def min.end(as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, +n: Nat, +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>, i: Ta.Each(as, R.Cx.env(x), env, Sy.two(u, v)), +w: R.True(Ks.Val.are_terms(Sy.two(u, v))), l: Ki.Lt(R.Cx.start(x), n),
-  k: {R.Cx.at(x, n) == Cd.Step.min(u, v, gs) : Cd.Step}, m: R.Held(x, n, 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)))) -> R.End.is(Dr.Fin.end(Dr.Fin.min{}, as), x, env, gs):
+  k: {R.Cx.at(x, n) == Cd.Step.min(u, v, gs) : Cd.Step}, m: R.Held(x, n, 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs))), hd: R.Had(x, Cd.Step.min(u, v, gs), gs)) -> R.End.is(Dr.Fin.end(Dr.Fin.min{}, as), x, env, gs):
   match as:
     case Con{+a, Con{+b, _}}:
       (p, q) = i
       (p2, _) = q
-      (u, (v, ((p, K.and.l(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w)), ((p2, K.and.l(Ks.Val.is_term(v), True{}, K.and.r(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w))), (n, (l, (k, m)))))))
+      (u, (v, ((p, K.and.l(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w)), ((p2, K.and.l(Ks.Val.is_term(v), True{}, K.and.r(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w))), ((n, (l, (k, m))), hd)))))
     case Nil{}:
       Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.min{}, Nil{}), x, env, gs), i)
     case Con{+a, Nil{}}:
@@ -80,7 +80,7 @@ def min.tail(~limits: Cfg.Limits, +a: Cd.Atom, +b: Cd.Atom, +e: List<&2, Dr.Sym>
     _ => _ => w => _ => _ => _ => Ta.tail.ok(~limits, Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, True{}, [Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)], Dr.Fin.min{}, x, env, r, n, h, gs, p, Sy.two(u, v),
       Sy.syms.two(Dr.Atom.sym(e, a), Dr.Atom.sym(e, b), R.Cx.defs(x), r, u, v, s1, s2),
       as => i => z => q => min.end(as, x, env, 1n+n, u, v, gs, i, z, St.went.next(Dr.Mode.goes(o), x, n, w), k,
-        Ru.held.now(x, n, Cd.State{Cd.Code.min{a, b}, xs, gs}, k0, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), min.words(R.Cx.defs(x), a, b, xs, gs, u, v, d1, d2)))))
+        Ru.held.now(x, n, Cd.State{Cd.Code.min{a, b}, xs, gs}, k0, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), min.words(R.Cx.defs(x), a, b, xs, gs, u, v, d1, d2)), (False{}, (n, (Cd.State{Cd.Code.min{a, b}, xs, gs}, (Nil{}, (k0, {==}))))))))
 
 # two labels, whose quantities are p and q, if they name any
 def min.meet(~limits: Cfg.Limits, p: Maybe<Bk.Quan>, q: Maybe<Bk.Quan>, +i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +a: Cd.Atom, +b: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,

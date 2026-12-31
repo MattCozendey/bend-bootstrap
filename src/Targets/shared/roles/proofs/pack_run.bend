@@ -63,18 +63,18 @@ def ended.two(r: Gc.Regs, +a: Nat, +b: Nat) -> {Hp.Regs.ended(Hp.Regs.ended(r, a
 
 # how a call of Rt.ensure ends, for the registers r with the end a
 def Grew(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, +a: Nat, +g: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +fs: R.Funs()) -> Data:
-  Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), h, new, old),
+  Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), h, new, old), Gc.And(Gc.Le(a, end),
     Gc.Alt(Gc.And(Gc.Le(e, end), {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res}),
-      Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res})))))
+      Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res}))))))
 
 def grew.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, +a: Nat, +g: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +fs: R.Funs(), h: Sb.Grew(y, l, max, q, e, m, Hp.Regs.ended(r, a), g, new, old, fs)) -> Grew(y, l, max, q, e, m, r, a, g, new, old, fs):
   match h:
-    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inl{Tuple{+le, +run}}}}}}:
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{+up, Inl{Tuple{+le, +run}}}}}}:
       +t = ended.two(r, a, end)
-      (i, (end, ((%t : Hp.Live(y, l, max, _, i, new, old); live), Inl{(le, (%t : {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(m, _, i)} : Nt.Res}; run))})))
-    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inr{Tuple{+no, +run}}}}}}:
+      (i, (end, ((%t : Hp.Live(y, l, max, _, i, new, old); live), ((%En.ended.end(r, a) : Gc.Le(_, end); up), Inl{(le, (%t : {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(m, _, i)} : Nt.Res}; run))}))))
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{+up, Inr{Tuple{+no, +run}}}}}}:
       +t = ended.two(r, a, end)
-      (i, (end, ((%t : Hp.Live(y, l, max, _, i, new, old); live), Inr{(no, (%t : {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, _, i)} : Nt.Res}; run))})))
+      (i, (end, ((%t : Hp.Live(y, l, max, _, i, new, old); live), ((%En.ended.end(r, a) : Gc.Le(_, end); up), Inr{(no, (%t : {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, _, i)} : Nt.Res}; run))}))))
 
 def near.sum(+k: Nat, +p: Nat, +end: Nat, +cap: Nat, +ask: Nat, +a: Gc.Le(k, ask), +b: Gc.Le(p, end), +c: Gc.Le(end, cap)) -> Gc.Le(Nat.add(k, p), Nat.add(ask, Nat.add(cap, cap))):
   L.lin([k, p, end, cap, ask], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{4n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], (a, (b, (c, Unit{}))), {==})
@@ -108,7 +108,7 @@ def last.alt(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
   +fz: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.size(Wk.Code.tell(b))}) == Some{Ms.Fun.size(Wk.Code.tell(b))} : Maybe<&2, Nt.Fun>}, +ff: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.fields(Wk.Code.tell(b))}) == Some{Ms.Fun.fields(Wk.Code.tell(b), Wk.Code.codec(b))} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Wk.Code.codec(b), fs),
   +kk: Nat, +k1: Gc.Le(2n+max, kk), +k2: Gc.Le(S.Steps(Pw.V(), nm), kk), +k3: Gc.Le(Nat.add(Pe.Fields(), 7n), kk), +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +k: Nat, +j: Nat, +x: Nat, +e: Nat, +p: Nat, +mid: Nat, +m: T.Mem(), +end: Nat, +g: Hp.Eng, +live0: Hp.Live(y, l, max, Hp.Regs.ended(r0, end), g, new, old),
   +ws: Mf.Words(Pi.Row(ns, es), m, 1n+x), +eh: {Nat.add(Mf.len(Mb.Notes.nums(ns)), 1n+x) == mid : Nat}, +eg: {Nat.add(Mf.len(Mb.Entries.nums(es)), mid) == e : Nat}, +qx: Gc.Le(Hp.Regs.free(y, r0), x), +eb0: Gc.Le(e, b0), +eb: {Nat.add(j, b0) == p : Nat}, +fes: Mb.Entries.fits(es),
-  +few: Gc.Le(1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es))), Pe.Fields()), +pr: Gc.Le(p, end), +i: Hp.Eng, +end2: Nat, +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end2), i, new, old),
+  +few: Gc.Le(1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es))), Pe.Fields()), +pr: Gc.Le(p, end), +i: Hp.Eng, +end2: Nat, +up2: Gc.Le(Gc.Regs.end(r0), end2), +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end2), i, new, old),
   alt: Gc.Alt(Gc.And(Gc.Le(Nat.add(Pe.Asks(), p), end2), {En.Ensure(kk, Nat.add(Pe.Asks(), p), Nt.Wds.set(m, x, Fs.Wd.u32(7)), Hp.Regs.ended(r0, end), g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(Nt.Wds.set(m, x, Fs.Wd.u32(7)), Hp.Regs.ended(r0, end2), i)} : Nt.Res}),
       Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, {En.Ensure(kk, Nat.add(Pe.Asks(), p), Nt.Wds.set(m, x, Fs.Wd.u32(7)), Hp.Regs.ended(r0, end), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(Nt.Wds.set(m, x, Fs.Wd.u32(7)), Hp.Regs.ended(r0, end2), i)} : Nt.Res}))) ->
   Ps.Packs(y, l, max, Bn(nm, us), Nil{}, k, ns, es, j, b0, m, r0, new, old, Pp.Pack(b, 1n+kk, Nt.Wd.nil{}, 1n+x, e, p, mid, k, m, Hp.Regs.ended(r0, end), g, fs)):
@@ -178,8 +178,8 @@ def last.alt(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
       +kb = {Pd.put.keeps(y, fine, r0, new, old, fit, [seven], m, x, qx) : Ah.Keeps(m, new, old, m1, new, old)}
       Inr{(Nil{}, (i, (end2, (n, (p, ((%ex : {Pp.Pack(b, 1n+kk, Nt.Wd.nil{}, 1n+x, e, p, mid, k, m, r, g, fs) == Nt.Res.ret{Nt.Status.more(), R.St(Sb.Sent(_, m1, p), r2, i)} : Nt.Res}; go),
         ((%ex : {Nt.State.read(R.St(Sb.Sent(_, m1, p), r2, i)) == Some{cs} : Maybe<&2, Fs.Bytes()>}; %ex : {Nt.State.read(R.St(Sb.Sent(xs, m1, p), r2, i)) == Some{_} : Maybe<&2, Fs.Bytes()>}; Sb.read.sent(xs, m1, p, r2, i, end2, room, f8)),
-          (live, (Unit{}, ((%Equal.sym(Nat, Nat.add(j, b0), p, eb) : Gc.Le(_, end2); K.le.trans(p, 1n+p, end2, L.le.up(1n, p), pe)), (Equal.trans(T.Mem(), Hp.Mem.words(j, n, b0), Hp.Mem.words(j, m1, b0), Hp.Mem.words(j, m, b0), Me.put.low(Nt.Bytes.words(cs), j, m1, p, b0, L.le.eq(Nat.add(j, b0), p, eb)), Me.words.high(j, m, x, seven, b0, K.le.trans(1n+x, e, b0, xe1, eb0))),
-            Ah.keeps.trans(m, new, old, m1, new, old, n, new, old, kb, Pd.put.keeps(y, fine, r0, new, old, fit, Nt.Bytes.words(cs), m1, p, K.le.trans(Hp.Regs.free(y, r0), x, p, qx, xp))))))))))))))}
+          (live, (Unit{}, (((%Equal.sym(Nat, Nat.add(j, b0), p, eb) : Gc.Le(_, end2); K.le.trans(p, 1n+p, end2, L.le.up(1n, p), pe)), up2), (Equal.trans(T.Mem(), Hp.Mem.words(j, n, b0), Hp.Mem.words(j, m1, b0), Hp.Mem.words(j, m, b0), Me.put.low(Nt.Bytes.words(cs), j, m1, p, b0, L.le.eq(Nat.add(j, b0), p, eb)), Me.words.high(j, m, x, seven, b0, K.le.trans(1n+x, e, b0, xe1, eb0))),
+            (Ah.keeps.trans(m, new, old, m1, new, old, n, new, old, kb, Pd.put.keeps(y, fine, r0, new, old, fit, Nt.Bytes.words(cs), m1, p, K.le.trans(Hp.Regs.free(y, r0), x, p, qx, xp))), Om.below.trans(Hp.Regs.free(y, r0), m, m1, n, Pd.put.below([seven], m, x, Hp.Regs.free(y, r0), qx), Pd.put.below(Nt.Bytes.words(cs), m1, p, Hp.Regs.free(y, r0), K.le.trans(Hp.Regs.free(y, r0), x, p, qx, xp)))))))))))))))}
 
 # LEMMA: no call is left and the head starts at 1 + x, by how Rt.ensure ends
 def last.with(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +fs: R.Funs(), +nm: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(Wk.Code.block(b), nm, o), fs), +nf: Ns.Names.fine(nm), +us: List<&2, B.Func>, +b0: Nat, +new: Lv.Spots(), +old: Lv.Spots(), +r0: Gc.Regs, +fit: Gc.Regs.fit(y, r0, new, old),
@@ -187,8 +187,8 @@ def last.with(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b
   +fz: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.size(Wk.Code.tell(b))}) == Some{Ms.Fun.size(Wk.Code.tell(b))} : Maybe<&2, Nt.Fun>}, +ff: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.fields(Wk.Code.tell(b))}) == Some{Ms.Fun.fields(Wk.Code.tell(b), Wk.Code.codec(b))} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Wk.Code.codec(b), fs),
   +kk: Nat, +k1: Gc.Le(2n+max, kk), +k2: Gc.Le(S.Steps(Pw.V(), nm), kk), +k3: Gc.Le(Nat.add(Pe.Fields(), 7n), kk), +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +k: Nat, +j: Nat, +x: Nat, +e: Nat, +p: Nat, +mid: Nat, +m: T.Mem(), +end: Nat, +g: Hp.Eng, +live0: Hp.Live(y, l, max, Hp.Regs.ended(r0, end), g, new, old),
   +ws: Mf.Words(Pi.Row(ns, es), m, 1n+x), +eh: {Nat.add(Mf.len(Mb.Notes.nums(ns)), 1n+x) == mid : Nat}, +eg: {Nat.add(Mf.len(Mb.Entries.nums(es)), mid) == e : Nat}, +qx: Gc.Le(Hp.Regs.free(y, r0), x), +eb0: Gc.Le(e, b0), +eb: {Nat.add(j, b0) == p : Nat}, +fes: Mb.Entries.fits(es),
-  +few: Gc.Le(1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es))), Pe.Fields()), +pr: Gc.Le(p, end), grew: Grew(y, l, max, kk, Nat.add(Pe.Asks(), p), Nt.Wds.set(m, x, Fs.Wd.u32(7)), r0, end, g, new, old, fs)) ->
+  +few: Gc.Le(1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es))), Pe.Fields()), +pr: Gc.Le(p, end), +up: Gc.Le(Gc.Regs.end(r0), end), grew: Grew(y, l, max, kk, Nat.add(Pe.Asks(), p), Nt.Wds.set(m, x, Fs.Wd.u32(7)), r0, end, g, new, old, fs)) ->
   Ps.Packs(y, l, max, Bn(nm, us), Nil{}, k, ns, es, j, b0, m, r0, new, old, Pp.Pack(b, 1n+kk, Nt.Wd.nil{}, 1n+x, e, p, mid, k, m, Hp.Regs.ended(r0, end), g, fs)):
   match grew:
-    case Tuple{+i, Tuple{+end2, Tuple{+live, +alt}}}:
-      last.alt(y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, ns, es, k, j, x, e, p, mid, m, end, g, live0, ws, eh, eg, qx, eb0, eb, fes, few, pr, i, end2, live, alt)
+    case Tuple{+i, Tuple{+end2, Tuple{+live, Tuple{+gr, +alt}}}}:
+      last.alt(y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, ns, es, k, j, x, e, p, mid, m, end, g, live0, ws, eh, eg, qx, eb0, eb, fes, few, pr, i, end2, K.le.trans(Gc.Regs.end(r0), end, end2, up, gr), live, alt)

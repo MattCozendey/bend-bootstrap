@@ -120,7 +120,7 @@ def run.of(+y: Rt.Layout, +s: Ss.Slots, +q: Nat, +big: Nat, +fs: Cr.Fs(), +m: Ws
 
 # LEMMA: collect.run with 1 + q steps, for any q. k: those that are enough for the collector
 def run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +pz: Ak.Pure(z), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +hz: Ah.Holds(z, m, new, old, Sp.Regs.next(r)), +t: Ct.Table(s, ss, sl, m, new, old), +room: Ct.Room(y, s, Sp.Tree.count(xs)), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())), +q: Nat) ->
+  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +pz: Ak.Pure(z), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +hz: Ah.Holds(z, m, new, old, Sp.Regs.next(r)), +t: Ct.Table(s, ss, sl, m, new, old), +room: Ct.Room(y, s, Sp.Tree.count(xs)), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())), +q: Nat) ->
   Ends(y, s, q, 4n+k, fs, m, g, xs, z, ss, Nat.add(e, a), Cl.Ls(ws, a, f), 4n+Sp.Tree.count(xs), c, Nt.Ins.run(1n+q, Cd.Code(Sp.Tree.count(xs), s, e, c), Cl.Ls(ws, a, f), Cr.St(m, r, g), fs)):
   +n = Sp.Tree.count(xs)
   run.of(y, s, q, 4n+k, fs, m, r, g, xs, z, ss, Nat.add(e, a), Cl.Ls(ws, a, f), e, c,

@@ -46,7 +46,7 @@ import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_settled.bend as Sd
 import ./main_act.bend as Mac
-import ./main_law.bend as Ml
+import ./main_ways.bend as Ml
 import ./main_go.bend as Go
 import ./main_anew.bend as An
 import ./main_room.bend as Jr

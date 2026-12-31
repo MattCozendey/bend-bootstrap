@@ -39,7 +39,7 @@ import ./main_offerless.bend as Mt
 import ./main_settled.bend as Sd
 import ./main_act.bend as Mac
 import ./main_joined.bend as Jd
-import ./main_law.bend as Ml
+import ./main_ways.bend as Ml
 
 # One step more
 # -------------
