@@ -246,7 +246,7 @@ def Talk.new(main: Bool, rs: List<&2, T.Bytes()>) -> Talk:
 type Run is Data:
   Run{q: Fs.Prog, p: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>}
 
-# In memory a list of one value looks like this value. So a level of an offer can stand for either
+# In memory a list of one value looks like this value. So a level of an offer, or a value, can stand for either
 def Level.is_like(sent: Fl.Val, +real: Fl.Val) -> Type:
   {sent == real : Fl.Val} | {Fl.Val.con{sent, Fl.Val.nil{}} == real : Fl.Val}
 
@@ -266,13 +266,20 @@ def Offer.is_real(r: Run, +o: Pa.Offer) -> Type:
   match r:
     case Run{+q, _, +i, +rs}: Sigma<Pa.Path, path => Sigma<Nat, k => Sigma<Pa.Offer, t => Pa.Fork.at(q, i, rs, path, k, t) & Offer.is_like(o, t)>>>
 
-# v is right for each place that it can stand for
+# the call b is never wrong while the frames f and fs wait for it. When the call before b ends, the run without
+# helpers comes to b, so this holds for its frames
+def Beside.is_safe(+bs: List<&2, Fl.Block>, +b: Nc.Beside, +f: Fl.Frame, +fs: List<&2, Fl.Frame>) -> Type:
+  @+n: Nat -> {Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Con{f, fs})) == Fl.Step.wrong{} : Fl.Step} -> Empty
+
+# v is right for each place that it can stand for, when some frames can wait for it there. u: the value there. A
+# helper reads v from a word in memory, and v and the list [v] are one word: so u is v or [v]
 def Offer.gives(r: Run, +o: Pa.Offer, +v: Fl.Val) -> Type:
   match r:
     case Run{+q, _, +i, +rs}:
       {Fl.Val.is_term(v) == True{} : Bool} &
       (@+path: Pa.Path -> @+k: Nat -> @+t: Pa.Offer -> Pa.Fork.at(q, i, rs, path, k, t) -> Offer.is_like(o, t) ->
-        Sigma<Nc.Beside, b => {Pa.Offer.beside(k, Fs.Prog.blocks(q), t) == Some{b} : Maybe<&2, Nc.Beside>} & Nc.Beside.gives(Fs.Prog.blocks(q), b, v)>)
+        Sigma<Nc.Beside, b => {Pa.Offer.beside(k, Fs.Prog.blocks(q), t) == Some{b} : Maybe<&2, Nc.Beside>} &
+          (@+f: Fl.Frame -> @+fs: List<&2, Fl.Frame> -> Beside.is_safe(Fs.Prog.blocks(q), b, f, fs) -> Sigma<Fl.Val, u => Level.is_like(v, u) & Nc.Beside.gives(Fs.Prog.blocks(q), b, u)>)>)
 
 # What a role may count on
 # ------------------------
