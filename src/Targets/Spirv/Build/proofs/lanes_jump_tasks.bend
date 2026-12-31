@@ -29,14 +29,12 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
-import ../../../../Compiler/Select/proofs/lanes_fork.bend as Fo
 import ./lanes_state.bend as T
 import ./lanes_tasks.bend as S
 import ./lanes_all.bend as A
 import ./lanes_far.bend as Fr
-import ./lanes_offer_real.bend as Of
 import ./lanes_now.bend as N
-import ./lanes_wrong.bend as Wr
+import ./lanes_live.bend as V
 
 def Entries() -> Data:
   List<&2, T.Entry>
@@ -197,10 +195,9 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
     case Jump.gets{+own, +h, +id, _, _, _, _, +l, +q, +y, +vs, +ws}:
       Gc.And({ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}, Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l)))
     case Jump.alone{_, _, _, +r, +fs, _, +d}:
-      Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)), Gc.And(N.On(T.Call.frames(d), Nc.Beside.frames(r, fs)), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Lane.none(ts, 0n))))
+      Gc.And(N.Makes(bs, r, fs, d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Lane.none(ts, 0n)))
     case Jump.again{+own, +h, _, _, +r, +fs, _, +l, +d}:
-      Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)), Gc.And(N.On(T.Call.frames(d), Nc.Beside.frames(r, fs)), Gc.And({Ss.Call.is_good(d) == True{} : Bool},
-        Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l)))))
+      Gc.And(N.Makes(bs, r, fs, d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l))))
     case Jump.late{_, _, +id, _, _, _, _, +q, +y, +vs, +ws}:
       {ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}
     case Jump.offers{+own, _, +c, +es, +id, +o, +fs}:
@@ -223,15 +220,7 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
 
 # what the lanes do is what the program does, as N.Means
 def Means(+bs: T.Blocks(), +s: Fl.Step, +a: T.All) -> Type:
-  T.All.fine(bs, s, a) & N.Owns.real(N.All.tasks(a), bs, s)
-
-# What is true of a program that is right. From its start s it never comes to a wrong step. And for each offer o of it: the call beside is not one that is wrong on all frames,
-# before it gives its value (Beside.is_wrong of Compiler/Select/proofs/lanes_fork.bend); and the frame of the call beside takes a value. The run of a helper after this value
-# goes on with a hole, and may be wrong there: so nothing is said of it. That such a program is there: lanes_jump_shown.bend
-def Right(+bs: T.Blocks(), +s: Fl.Step) -> Type:
-  (@+n: Nat -> {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step} -> Empty) &
-    (@+o: T.Offer -> Of.Real(bs, s, o) -> Fo.Beside.is_wrong(bs, T.Offer.beside(o)) -> Empty) &
-      (@+o: T.Offer -> Of.Real(bs, s, o) -> Wr.Takes(bs, o))
+  T.All.fine(bs, s, a) & N.All.real(a, bs, s)
 
 # the hand of a task that begins to wait: the first lane parks the program, and a helper leaves
 def Hand.waits(own: Maybe<&2, T.Own>, +l: Nat) -> T.Hand:
@@ -279,7 +268,7 @@ def Jump.gives(k: Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tas
       Becomes(bs, s, xs, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{d}, es}, ys, ss, ck)
     case Jump.waits{+own, +l, +x, +id, +o, _, +fs, +d, _, _, +es}:
       Sigma<&2, &1, Nc.Beside, r => Becomes(bs, s, xs, T.Task{own, Hand.waits(own, l), T.Point.waits{id, o, r, fs}, es}, ys, ss, ck) &
-        N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) & N.On(T.Call.frames(d), Nc.Beside.frames(r, fs)) &
+        N.Makes(bs, r, fs, d) &
           Hp.Ex(Nat, n => {Nc.Frame.beside(n, bs, [0n], T.Offer.frame(o), x) == Some{r} : Maybe<&2, Nc.Beside>}) & Hand.away(own, A.Tasks.at(xs, T.Task{own, Hand.waits(own, l), T.Point.waits{id, o, r, fs}, es}, ys))>
     case Jump.gets{+own, _, +id, _, +r, +fs, +es, +l, _, +y, +vs, +ws}:
       Becomes(bs, s, xs, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es}, ys, List.append(&2, T.Said, vs, ws), ck) &
@@ -309,7 +298,7 @@ def Jump.gives(k: Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tas
 # LAW: AT EACH JUMP THE LANES STILL DO WHAT THE PROGRAM DOES. s: the start of the turn
 def Jump.law() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+k: Jump -> @+xs: A.Tasks() -> @+ys: A.Tasks() -> @+ss: Saids() -> @+ck: Maybe<&2, Ss.Call> ->
-    Right(bs, s) -> Means(bs, s, T.All{A.Tasks.at(xs, Jump.task(k), ys), ss, ck}) -> Jump.asks(k, bs, A.Tasks.at(xs, Jump.task(k), ys), ss) -> Jump.gives(k, bs, s, xs, ys, ss, ck)
+    V.Right(bs, s) -> Means(bs, s, T.All{A.Tasks.at(xs, Jump.task(k), ys), ss, ck}) -> Jump.asks(k, bs, A.Tasks.at(xs, Jump.task(k), ys), ss) -> Jump.gives(k, bs, s, xs, ys, ss, ck)
 
 # A stop, the way back and a new checkpoint change all tasks, or none
 # --------------------------------------------------------------------
