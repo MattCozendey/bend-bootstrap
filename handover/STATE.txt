@@ -8,22 +8,21 @@ GOAL (the GPU lanes: what a lane does in Native and in Flow)
 
 DONE (found / refused, small books, on the base for all: wip/lanesbase 2415c22c4 merged)
  Block.law: lane_law.bend, block(): 11667 / 0. lane_enter 5315 / 0, lane_start 4699 / 0, lanes_block 2479 / 0.
+ lane_law_shown.bend 11879 / 0: its premises hold together on a written lane (holds). lane_watches.bend 407 / 0: Where.fine holds for the trees of any lists of frames (fine, now), so Watches(zs) is no premise.
  Part E: lanes_jump_proof 2450, lanes_jump_shown 2483 (its premises on a program), lanes_jump_held 1359, lanes_tasks_above 1163. Frame.hop: lanes_hop_proof 8418.
  F2 to F4: lanes_all_proof 898, lanes_all_more 917, lanes_shown 2203 (premises on a program), lanes_far 816, lanes_main 3539, lanes_joined 3397, lanes_live_proof 1559, all 0 refused.
  The files lanes_halt_* here are those of lanesmajor 59de62b55, not mine.
 
 OPEN
- The premises of Block.law are not shown on a real lane state yet (mine). So nothing proves yet that they can hold together.
- Watches(zs) in Where.fine of lanes_block.bend: does it follow from N.State? If not, it stays a named premise and lanescells gets it (mine to look).
  simwasm asks for other own places: He.Own in lane_here.bend fixes ts to [Spot{w, 960}] (mine).
  F4 for a table with both versions of a hoisted block: waits for the text of the track stop.
  any/ in place as Own.all, by handover/inside/own.py: later. Turns.law belongs to turnsend, First.law to simsteps.
  The whole book is not judged since 978d5ab95. Lean's kernel has not judged any of this.
 
 NEXT
- 1. A new file lane_law_shown.bend: compute Lane.tight, Lane.all, Where.fine, Fix.lanes and Nm.Fix.fine on the state of lane 1 in lanes_real_offer.bend, then give them to block() of lane_law.bend.
- 2. Watches(zs) from N.State (lanes_now.bend, the watched frames).
- 3. ts as a parameter of Own in lane_here.bend and $O2 of handover/inside/lane_law.py.
+ 1. simwasm: ts of Own.lane (Compiler/Runtime/proofs/own_heap.bend) is free already; only He.Own of lane_here.bend and $O2 of handover/inside/lane_law.py fix it. Make it a parameter there only if simwasm uses He.Own.
+ 2. The callers of block(): lane_called.bend of wip/rolecall gives Lane.tight from the state, lane_watches.bend gives Where.fine; join both when rolecall is on the base.
+ 3. any/ in place, as Own.all of handover/inside/own.py; F4 for both versions of a hoisted block when stop has the text.
 
 TRAPS
  GENERATED, never edit by hand: lane_law.bend (handover/inside/lane_law.py from lane_law.tmpl), noted/ (logged.py, then noted.py with noted_hand.py), lane/ and Select/proofs/own (own.py), lane_ruled (ruled.py), lane_mute (mute.py), lane_quiets (quiets.py).
