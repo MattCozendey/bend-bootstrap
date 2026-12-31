@@ -117,9 +117,12 @@ import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
 import ./Compiler/Runtime/proofs/lane_down.bend as LaneDown
+import ./Compiler/Runtime/proofs/lane_majored.bend as LaneMajored
 import ./Compiler/Runtime/proofs/lane_sweep.bend as LaneSweep
 import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
-import ./Compiler/Runtime/proofs/lane_gather.bend as LaneGather
+import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
+import ./Compiler/Runtime/proofs/lane_tidied.bend as LaneTidied
+import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
