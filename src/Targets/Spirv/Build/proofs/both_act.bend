@@ -92,7 +92,7 @@ def ret.if(z: Bool, +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +g: Nt.Fn,
 def ret.early(+st: Bls(), +ps: Pts(), +f: Nt.Fn, +g: Nt.Fn, +as: E.Atoms(), +v: Fl.Val, +vs: Fl.Val, +us: Fl.Val, +fr: Frs(), +gr: Frs(), +wn: Nat, +u: {B.Under(vs, as) == us : Fl.Val}, +k: B.Stacks(Fs.Prog{st, ps}, fr, gr), +n: {2n+S.Len(gr) == Nat.add(wn, 1n+S.Len(fr)) : Nat}, r: Eb.Early(st, ps, f, g, as)) ->
   S.Rel(st, ps, wn, Fl.Step.enter(Fl.Block.find(O(st, ps), f), Fl.Way.frame{}, Fl.Val.con{v, vs}, fr), Fl.Step.enter(Fl.Block.find(N(st, ps), Gb.Fn.early(f)), Fl.Way.frame{}, Fl.Val.con{v, vs}, Con{Fl.Frame{g, us}, gr})):
   match r:
-    case Tuple{+m, Tuple{+c, Tuple{+h, Tuple{+all, Tuple{Tuple{+i, +o}, Tuple{Tuple{+ie, +ib}, Tuple{+eo, +en}}}}}}}:
+    case Tuple{+m, Tuple{+c, Tuple{+h, Tuple{+all, Tuple{Tuple{+i, +o}, Tuple{Tuple{+ie, Tuple{+ib, _}}, Tuple{+eo, +en}}}}}}}:
       %Equal.sym(May(), Fl.Block.find(O(st, ps), f), Some{Fl.Block{f, Fl.Way.frame{}, m, Fl.Code.push{g, as, c}}}, eo) :
         S.Rel(st, ps, wn, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{v, vs}, fr), Fl.Step.enter(Fl.Block.find(N(st, ps), Gb.Fn.early(f)), Fl.Way.frame{}, Fl.Val.con{v, vs}, Con{Fl.Frame{g, us}, gr}))
       %Equal.sym(May(), Fl.Block.find(N(st, ps), Gb.Fn.early(f)), Some{Fl.Block{Gb.Fn.early(f), Fl.Way.frame{}, m, C(c, H.Home.hoists(all))}}, en) :

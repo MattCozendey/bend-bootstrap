@@ -184,18 +184,31 @@ def new.same(+st: Bls(), +ps: Pts(), +g: Good(st, ps), +h: Nt.Home, +all: Bls(),
   +n = Fl.Block.find(Gb.Blocks.early(all, H.Home.hoists(all)), f)
   Equal.trans(May(), Fl.Block.find(N(st, ps), f), P.Find.or(Fl.Block.find(all, f), n), Some{x}, new.at(st, ps, g, h, all, i, u), or.some(Fl.Block.find(all, f), n, x, e))
 
+# p has nothing under a new name
+def past.at(+st: Bls(), +ps: Pts(), +g: Good(st, ps), +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +u: Nat) -> {Fl.Block.find(all, Nt.Home.fn(h, Nat.add(F.Big(), u))) == None{} : May()}:
+  +n = List.length(&2, Fl.Block, all)
+  +v = Nat.add(F.Big(), u)
+  F.find.past(all, h, 0n, v, K.p2.fst(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), Jb.among.of(ps, h, all, i, named(st, ps, g))),
+    (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : Tr(Nat.is_le(_, v)); K.le.trans(n, F.Big(), v, few.at(ps, h, all, i, good.few(st, ps, g)), K.le.add(F.Big(), u))))
+
+def early.name(+st: Bls(), +ps: Pts(), +g: Good(st, ps), +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +f: Nt.Fn, +o: Tr(H.Fn.is_of(f, h))) -> {Gb.Fn.early(f) == Nt.Home.fn(h, Nat.add(F.Big(), Sl.Fn.num(f))) : Nt.Fn}:
+  +u = Sl.Fn.num(f)
+  Equal.trans(Nt.Fn, Gb.Fn.early(f), Gb.Fn.early(Nt.Home.fn(h, u)), Nt.Home.fn(h, Nat.add(F.Big(), u)), Equal.cong(Nt.Fn, Nt.Fn, z => Gb.Fn.early(z), f, Nt.Home.fn(h, u), Equal.sym(Nt.Fn, Nt.Home.fn(h, u), f, is.fn(f, h, o))),
+    F.early.fn(h, u, K.p2.snd(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), Jb.among.of(ps, h, all, i, named(st, ps, g)))))
+
+def old.none(+st: Bls(), +ps: Pts(), +g: Good(st, ps), +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +f: Nt.Fn, +o: Tr(H.Fn.is_of(f, h))) -> {Fl.Block.find(O(st, ps), Gb.Fn.early(f)) == None{} : May()}:
+  +v = Nat.add(F.Big(), Sl.Fn.num(f))
+  %Equal.sym(Nt.Fn, Gb.Fn.early(f), Nt.Home.fn(h, v), early.name(st, ps, g, h, all, i, f, o)) : {Fl.Block.find(O(st, ps), _) == None{} : May()}
+  Equal.trans(May(), Fl.Block.find(O(st, ps), Nt.Home.fn(h, v)), Fl.Block.find(all, Nt.Home.fn(h, v)), None{}, old.at(st, ps, g, h, all, i, v), past.at(st, ps, g, h, all, i, Sl.Fn.num(f)))
+
 # LAW: and its new block, under the new name
 def new.early(+st: Bls(), +ps: Pts(), +g: Good(st, ps), +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +f: Nt.Fn, +x: Fl.Block, +o: Tr(H.Fn.is_of(f, h)), +e: {Fl.Block.find(all, f) == Some{x} : May()}, +has: Tr(F.Has(Gb.Block.early(x, H.Home.hoists(all))))) ->
   {Fl.Block.find(N(st, ps), Gb.Fn.early(f)) == Some{Gb.Block.hoist(x, H.Home.hoists(all))} : May()}:
   +t = H.Home.hoists(all)
   +u = Sl.Fn.num(f)
-  +w = Jb.among.of(ps, h, all, i, named(st, ps, g))
-  +r = K.p2.snd(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), w)
-  +l = few.at(ps, h, all, i, good.few(st, ps, g))
   +v = Nat.add(F.Big(), u)
-  +a = {Equal.trans(Nt.Fn, Gb.Fn.early(f), Gb.Fn.early(Nt.Home.fn(h, u)), Nt.Home.fn(h, v), Equal.cong(Nt.Fn, Nt.Fn, z => Gb.Fn.early(z), f, Nt.Home.fn(h, u), Equal.sym(Nt.Fn, Nt.Home.fn(h, u), f, is.fn(f, h, o))), F.early.fn(h, u, r)) : {Gb.Fn.early(f) == Nt.Home.fn(h, v) : Nt.Fn}}
-  +n = List.length(&2, Fl.Block, all)
-  +past = F.find.past(all, h, 0n, v, K.p2.fst(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), w), (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : Tr(Nat.is_le(_, v)); K.le.trans(n, F.Big(), v, l, K.le.add(F.Big(), u))))
+  +a = early.name(st, ps, g, h, all, i, f, o)
+  +past = past.at(st, ps, g, h, all, i, u)
   Equal.trans(May(), Fl.Block.find(N(st, ps), Gb.Fn.early(f)), Fl.Block.find(Gb.Blocks.early(all, t), Gb.Fn.early(f)), Some{Gb.Block.hoist(x, t)},
     (%Equal.sym(Nt.Fn, Gb.Fn.early(f), Nt.Home.fn(h, v), a) : {Fl.Block.find(N(st, ps), _) == Fl.Block.find(Gb.Blocks.early(all, t), _) : May()};
       Equal.trans(May(), Fl.Block.find(N(st, ps), Nt.Home.fn(h, v)), P.Find.or(Fl.Block.find(all, Nt.Home.fn(h, v)), Fl.Block.find(Gb.Blocks.early(all, t), Nt.Home.fn(h, v))), Fl.Block.find(Gb.Blocks.early(all, t), Nt.Home.fn(h, v)), new.at(st, ps, g, h, all, i, v), or.none(Fl.Block.find(all, Nt.Home.fn(h, v)), Fl.Block.find(Gb.Blocks.early(all, t), Nt.Home.fn(h, v)), past))),
@@ -266,7 +279,7 @@ def plain(x: Fl.Block, +ps: Pts(), +f: Nt.Fn, h: F.Twin(ps, f, x)) -> Plain(ps, 
 # f pushes g with as first. Its new block does not
 def Early(+st: Bls(), +ps: Pts(), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>) -> Data:
   Sigma<&2, &2, Nat, +n => Sigma<&2, &2, Fl.Code, +c => Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, Bls(), +all =>
-    K.P2(K.P2(J.Among(ps, h, all), Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all))), K.P2(K.P2(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n))),
+    K.P2(K.P2(J.Among(ps, h, all), Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all))), K.P2(K.P2(Tr(H.Atoms.are_early(as)), K.P2(Tr(H.Atoms.are_below(as, n)), {H.Parts.at(ps, g) == None{} : Hm()})),
       K.P2({Fl.Block.find(O(st, ps), f) == Some{Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}} : May()}, {Fl.Block.find(N(st, ps), Gb.Fn.early(f)) == Some{Fl.Block{Gb.Fn.early(f), Fl.Way.frame{}, n, Gb.Code.hoist(c, H.Home.hoists(all))}} : May()})))>>>>
 
 def Listed(+ps: Pts(), +f: Nt.Fn, +x: Gb.Hoist) -> Data:
@@ -295,6 +308,15 @@ def frame.has(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +t: Gb.Hoists(), +x: 
   %Equal.sym(Hm(), E.Get(t, f), Some{x}, e) : Tr(F.Has(Bool.pick(Unit -> Gb.Early, Maybe.is_some(&2, Gb.Hoist, _), u => Gb.Early.frame{}, u => Bool.pick(Gb.Early, Gb.Code.does(c, t), Gb.Early.block{}, Gb.Early.none{}))(Unit{})))
   {==}
 
+def early.atoms(+as: List<&2, Fl.Atom>, +n: Nat, -G: Data, g: G, h: K.P2(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n)))) -> K.P2(Tr(H.Atoms.are_early(as)), K.P2(Tr(H.Atoms.are_below(as, n)), G)):
+  (a, b) = h
+  (a, (b, g))
+
+# g has no new block
+def last.none(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +n: Nat, +c: Fl.Code, +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +v: Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all)), +l: Tr(Ta.Is.last(n, Ta.All(all), f, g, as))) -> {H.Parts.at(ps, g) == None{} : Hm()}:
+  Equal.trans(Hm(), H.Parts.at(ps, g), E.Get(H.Home.hoists(all), g), None{}, E.push.at(ps, g, List.length(&2, Fl.Atom, as), h, all, H.Home.hoists(all), Inr{(i, {==})}, named(st, ps, good), K.and.l(H.Push.is_framed(g, List.length(&2, Fl.Atom, as), h, all), H.Code.is_framed(c, h, all), v)),
+    Ta.entry.last(n, all, h, K.p2.fst(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), Jb.among.of(ps, h, all, i, named(st, ps, good))), f, g, as, l))
+
 def early.go(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +o: Tr(H.Fn.is_of(f, h)), +f0: Nt.Fn, +q: {E.Get(H.Home.hoists(all), f) == Some{Gb.Hoist{f0, g, as}} : Hm()}, +x: Fl.Block, +fd: {Fl.Block.find(all, f) == Some{x} : May()}, +u: Tr(H.Block.is_framed(x, h, all)), w: K.P2({f0 == f : Nt.Fn}, E.Fact(f, g, as, all, x))) -> Early(st, ps, f, g, as):
   (_, r) = w
   (+s, +l) = r
@@ -302,7 +324,7 @@ def early.go(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +f: Nt.Fn, +g: Nt.Fn, 
   +m = is.fn(f, h, o)
   +old = {(%m : {Fl.Block.find(O(st, ps), _) == Some{x} : May()}; Equal.trans(May(), Fl.Block.find(O(st, ps), Nt.Home.fn(h, Sl.Fn.num(f))), Fl.Block.find(all, Nt.Home.fn(h, Sl.Fn.num(f))), Some{x}, old.at(st, ps, good, h, all, i, Sl.Fn.num(f)), (%Equal.sym(Nt.Fn, Nt.Home.fn(h, Sl.Fn.num(f)), f, m) : {Fl.Block.find(all, _) == Some{x} : May()}; fd))) : {Fl.Block.find(O(st, ps), f) == Some{x} : May()}}
   Ta.start.is(x, z => @u: Tr(H.Block.is_framed(z, h, all)) -> @+l: Tr(Ta.Is.last(Ta.Size(z), Ta.All(all), f, g, as)) -> @fd: {Fl.Block.find(all, f) == Some{z} : May()} -> @old: {Fl.Block.find(O(st, ps), f) == Some{z} : May()} -> Early(st, ps, f, g, as), f, g, as, s,
-    +n => +c => v => +l1 => +fd1 => old1 => (n, (c, (h, (all, ((i, v), (E.last.split(n, f, g, as, all, l1), (old1,
+    +n => +c => +v => +l1 => +fd1 => old1 => (n, (c, (h, (all, ((i, v), (early.atoms(as, n, {H.Parts.at(ps, g) == None{} : Hm()}, last.none(st, ps, good, f, g, as, n, c, h, all, i, v, l1), E.last.split(n, f, g, as, all, l1)), (old1,
       Equal.trans(May(), Fl.Block.find(N(st, ps), Gb.Fn.early(f)), Some{Gb.Block.hoist(Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, t)}, Some{Fl.Block{Gb.Fn.early(f), Fl.Way.frame{}, n, Gb.Code.hoist(c, t)}},
         new.early(st, ps, good, h, all, i, f, Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, o, fd1, frame.has(f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}, t, Gb.Hoist{f0, g, as}, q)),
         Equal.cong(Fl.Block, May(), z => Some{z}, Gb.Block.hoist(Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, t), Fl.Block{Gb.Fn.early(f), Fl.Way.frame{}, n, Gb.Code.hoist(c, t)}, E.body.some(f, n, g, as, c, t, Gb.Hoist{f0, g, as}, q)))))))))))(u, l, fd, old)
