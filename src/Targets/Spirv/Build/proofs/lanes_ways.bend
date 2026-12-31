@@ -17,6 +17,7 @@ import ../../Link/proofs/control.bend as Ct
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_hop.bend as H
 import ../../Link/proofs/ins_walk.bend as Wk
+import ../../Link/proofs/layout.bend as Ly
 import ../../Link/proofs/ruled_ins_hop.bend as Hr
 import ../../Link/proofs/ruled_ins_walk.bend as Wr
 import ../../Link/proofs/lane_start.bend as Ls
@@ -33,10 +34,14 @@ import ./lanes_says.bend as Sy
 # UNFINISHED: Ways.law is a statement without a proof. It is `follows` of ../../Link/proofs/ruled_ins_turns.bend for the way that a lane really makes: a schedule that it has made since the start of a function f, and one that goes on from it. Turns.law of
 # ./lanes_turns.bend comes from it for the calls of a program; the functions of the runtime take it as it is.
 
+# f is no function with a mark, and no scan is open. A lane is never where Rt.scan is after some of its rounds, and a scan that starts beside an open one goes on with that one (../../Link/proofs/scan_rounds.bend)
+def Fresh(+f: Nt.Fn, +two: Nat, +v: Mm.Buffers) -> Data:
+  Gc.And({Ly.Fn.is_bulk(f) == False{} : Bool}, N.Scan.none(v, two))
+
 # the machine z with the slice v is before the first instruction of f, with the words us and the memory st
 def Begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(Ls.Stands(ev, st, v), Gc.And(I.Env.pe(ev, v), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
-    {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}))))))
+  Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(I.Env.pe(ev, v), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
+    {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu})))))))
 
 # it is before the return of the word w, in some function
 def Returns(+ev: I.Env, +st: I.St, +w: Nt.Wd, +z: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -54,11 +59,11 @@ def Meets(a: Wk.Aim, +ev: I.Env, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:
     case Wk.Aim.trap{}:
       Qt.Quits(I.Env.n(ev), two, z, v, Nt.Res.trap{})
 
-# another function comes in one step or more
-def Far(a: Wk.Aim, +n: Nat) -> Data:
+# another function comes in one step or more, and the last one is a turn with no mark
+def Far(a: Wk.Aim, +bs: Tr.Acts()) -> Data:
   match a:
     case Wk.Aim.stop{_}:
-      Gc.Le(1n, n)
+      Gc.And(Gc.Le(1n, List.length(&2, Tr.Act, bs)), {Tr.Ends.turn(bs) == True{} : Bool})
     case Wk.Aim.last{_, _}:
       Unit
     case Wk.Aim.trap{}:
@@ -66,7 +71,7 @@ def Far(a: Wk.Aim, +n: Nat) -> Data:
 
 # along the schedule as from z and v, or a longer one, and with Says on the way
 def Reaches(+a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts()) -> Data:
-  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Sy.Along(as, bs), Gc.And(Far(a, List.length(&2, Tr.Act, bs)), Gc.And(Tr.Track(bs, two, z, v, z2, u, hs),
+  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Sy.Along(as, bs), Gc.And(Far(a, bs), Gc.And(Tr.Track(bs, two, z, v, z2, u, hs),
     Gc.And(Meets(a, ev, two, z2, u), Sy.Says(bs, List.length(&2, Tr.Act, as), q, ps, two, z, v)))))))))
 
 # LAW, open. l: the lane; c: the code of f; nf: steps of Native. The lane made the steps as since the start of f. Then Native has some answers oks, the same for all aims: where its run under the rule q goes, there the lane is on the way as, or on one that

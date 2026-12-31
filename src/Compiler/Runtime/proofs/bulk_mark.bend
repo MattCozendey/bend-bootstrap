@@ -147,7 +147,7 @@ def Asks.ok(n: Nat, +ws: Words(), +i: Nat) -> Bool:
       Is.some(Bool, Nt.Test.run(Nt.Test.ptr{}, Nt.Mem.get(ws, i), Nt.Wd.none{})) && Asks.ok(p, ws, 1n+i)
 
 def Slide.right(+m: Words(), +i: Nat, +j: Nat, +to: Nat, +top: Nat, +end: Nat) -> Bool:
-  (Nat.is_le(2n, j) && Nat.is_le(j, i)) && ((Nat.is_le(i, top) && Nat.is_le(top, end)) && ((Nat.is_le(Nat.sub(i, j), to) && Nat.is_le(to, top)) && Asks.ok(Nat.sub(top, i), m, i)))
+  (Nat.is_le(2n, j) && Nat.is_le(j, i)) && ((Nat.is_le(i, top) && Nat.is_le(top, end)) && (((Nat.is_le(1n, to) && Nat.is_le(Nat.sub(i, j), to)) && Nat.is_le(to, top)) && Asks.ok(Nat.sub(top, i), m, i)))
 
 def Slide.at(+i: Nat, +j: Nat, s: Nt.State) -> Maybe<&2, Entry>:
   match s:
