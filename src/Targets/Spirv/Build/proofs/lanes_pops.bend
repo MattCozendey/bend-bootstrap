@@ -134,7 +134,7 @@ def after(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>
     next(Tops.vars())(idle())(Late(ps))(between(zs, ps, j)))
 
 def pops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +fs: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32, +yl: U32, +q: U32, +l: Long(vs), +j: J.Sets(vs, fs, Jo.Known()), +f: First(vs, yl, q), +hq: S.Vars.has(vs, G.Late.var(), q), +ev: {U32.and(q, 1) == 0 : U32}, +tk: S.Vars.has(fs, G.Taken(), 0), +go: S.Vars.has(fs, G.Goes(), 1),
-  run: @+ds: List<&2, U32> -> @+u: Mm.Buffers -> J.Runs(G.Back(), fs, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> J.Runs(G.Before(), Lj.Start(vs), v, ds, u), h: P.Held(own, es, xs, fs, v, n, ms, two, cs, s, b)) -> Pops(own, es, xs, vs, v, n, ms, two, cs, s, b):
+  run: @+ds: List<&2, U32> -> @+u: Mm.Buffers -> J.Runs(G.Back(), fs, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> J.Runs(G.Before(), Lj.Start(vs), v, ds, u), h: P.Held(G.Back(), own, es, xs, fs, v, n, ms, two, cs, s, b)) -> Pops(own, es, xs, vs, v, n, ms, two, cs, s, b):
   (+zs, h1) = h
   (+u, h2) = h1
   (back, h3) = h2
@@ -161,7 +161,7 @@ def pops.from(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: L
   match a h:
     case Tuple{Tuple{+rm, Tuple{+st, Tuple{+nu, Tuple{+fw, +kp}}}}, Tuple{Tuple{ha, Tuple{hb, bb}}, Tuple{Tuple{hp, hw}, Tuple{+n1, +n3}}}} Tuple{+ws, Tuple{+j, Tuple{+tk, Tuple{+go, Tuple{+kl, Tuple{_, run}}}}}}:
       +r = {T.room(vs, l) : Le.Room(vs)}
-      pops.of(own, es, xs, vs, v, ws, n, ms, two, cs, s, b, yl, q, l, j, fi, hq, ev, tk, go, run, P.banked(own, es, xs, lane, f, fs, yh, ws, v, n, ms, two, cs, s, yl, x, T.room(ws, Jo.long.sets(vs, ws, Jo.Known(), l, j)), T.sets.stay(vs, ws, Jo.Known(), G.Again(), 0, r, {==}, j, ha), kl,
+      pops.of(own, es, xs, vs, v, ws, n, ms, two, cs, s, b, yl, q, l, j, fi, hq, ev, tk, go, run, P.held(own, es, xs, lane, f, fs, yh, ws, v, n, ms, two, cs, s, yl, x, T.room(ws, Jo.long.sets(vs, ws, Jo.Known(), l, j)), T.sets.stay(vs, ws, Jo.Known(), G.Again(), 0, r, {==}, j, ha), kl,
         (T.sets.stay(vs, ws, Jo.Known(), G.Phase(), x, r, {==}, j, hp), T.sets.stay(vs, ws, Jo.Known(), G.Watch(), yl, r, {==}, j, hw)), n1, n3, rm, kp, st, Jo.tracks(own, es, xs, False{}, False{}, vs, ws, Jo.Known(), v, n, ms, two, cs, s, r, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), j, t), nu, fw, b, bb)(T.sets.stay(vs, ws, Jo.Known(), G.Bank(), b, r, {==}, j, hb)))
 
 # LEMMA
