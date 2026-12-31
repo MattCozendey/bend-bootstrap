@@ -229,3 +229,79 @@ def put.here(x: Rl.Fragment, +t: Rl.Changes(), +i: Nat, e: Numbered([x], i)) -> 
     case Rl.Fragment{+j, +w, +top, +ws} Tuple{+q, _}:
       %q : {At(Rl.Changes.set(t, j, w, top, ws), _) == Some{Rl.Fragment{j, w, top, ws}} : Maybe<&2, Rl.Fragment>}
       Btp.get32.set(Rl.Fragment, U32.from_nat(j), Rl.Fragment{j, w, top, ws}, t)
+
+# the pieces xs have the indices from i on, all of them below n
+def Fit(xs: Fs(), +i: Nat, +n: Nat) -> Data:
+  match xs:
+    case Nil{}:
+      {Nat.is_le(i, n) == True{} : Bool}
+    case Con{Rl.Fragment{j, _, _, _}, rest}:
+      K.P2({j == i : Nat}, Fit(rest, 1n+i, n))
+
+def fit.le(xs: Fs(), +i: Nat, +n: Nat, f: Fit(xs, i, n)) -> {Nat.is_le(i, n) == True{} : Bool}:
+  match xs f:
+    case Nil{} f0:
+      f0
+    case Con{Rl.Fragment{_, _, _, _}, +rest} Tuple{_, +more}:
+      K.lt.weak(i, n, K.le.lt(i, n, fit.le(rest, 1n+i, n, more)))
+
+def fit.of(xs: Fs(), +i: Nat, +n: Nat, m: Numbered(xs, i), +le: {Nat.is_le(Nat.add(List.length(&2, Rl.Fragment, xs), i), n) == True{} : Bool}) -> Fit(xs, i, n):
+  match xs m:
+    case Nil{} _:
+      le
+    case Con{Rl.Fragment{_, _, _, _}, +rest} Tuple{+q, +more}:
+      (q, fit.of(rest, 1n+i, n, more,
+        (%Equal.sym(Nat, Nat.add(List.length(&2, Rl.Fragment, rest), 1n+i), 1n+Nat.add(List.length(&2, Rl.Fragment, rest), i), K.add.succ(List.length(&2, Rl.Fragment, rest), i)) :
+          {Nat.is_le(_, n) == True{} : Bool}; le)))
+
+# what stands before the first index stays
+def puts.other(xs: Fs(), +t: Rl.Changes(), +i: Nat, +k: Nat, +n: Nat, +small: Small(n), f: Fit(xs, i, n), +lt: {Nat.is_lt(k, i) == True{} : Bool}) ->
+  {At(Puts(xs, t), k) == At(t, k) : Maybe<&2, Rl.Fragment>}:
+  match xs f:
+    case Nil{} _:
+      {==}
+    case Con{Rl.Fragment{+j, +w, +top, +ws}, +rest} Tuple{+q, +more}:
+      +x : Rl.Fragment = Rl.Fragment{j, w, top, ws}
+      %put.other(x, t, i, k, n, small, (q, Unit{}), lt, K.le.lt(i, n, fit.le(rest, 1n+i, n, more))) : {At(Puts(rest, Put(x, t)), k) == _ : Maybe<&2, Rl.Fragment>}
+      puts.other(rest, Put(x, t), 1n+i, k, n, small, more, K.lt.succ(k, i, lt))
+
+# each piece is at its index
+def puts.holds(xs: Fs(), +t: Rl.Changes(), +i: Nat, +n: Nat, +small: Small(n), f: Fit(xs, i, n)) -> Holds(Puts(xs, t), i, xs):
+  match xs f:
+    case Nil{} _:
+      Unit{}
+    case Con{Rl.Fragment{+j, +w, +top, +ws}, +rest} Tuple{+q, +more}:
+      +x : Rl.Fragment = Rl.Fragment{j, w, top, ws}
+      (Equal.trans(Maybe<&2, Rl.Fragment>, At(Puts(rest, Put(x, t)), i), At(Put(x, t), i), Some{x},
+        puts.other(rest, Put(x, t), 1n+i, i, n, small, more, K.lt.next(i)), put.here(x, t, i, (q, Unit{}))),
+        puts.holds(rest, Put(x, t), 1n+i, n, small, more))
+
+# pieces before the first index stay
+def holds.puts(ys: Fs(), +t: Rl.Changes(), +k: Nat, +xs: Fs(), +i: Nat, +n: Nat, +small: Small(n), +f: Fit(xs, i, n),
+  +le: {Nat.is_le(Nat.add(List.length(&2, Rl.Fragment, ys), k), i) == True{} : Bool}, h: Holds(t, k, ys)) -> Holds(Puts(xs, t), k, ys):
+  match ys h:
+    case Nil{} _:
+      Unit{}
+    case Con{+y, +rest} Tuple{+e, +more}:
+      +m = List.length(&2, Rl.Fragment, rest)
+      (Equal.trans(Maybe<&2, Rl.Fragment>, At(Puts(xs, t), k), At(t, k), Some{y},
+        puts.other(xs, t, i, k, n, small, f, K.le.lt(k, i, K.le.trans(1n+k, 1n+Nat.add(m, k), i, K.le.right(m, k), le))), e),
+        holds.puts(rest, t, 1n+k, xs, i, n, small, f, (%Equal.sym(Nat, Nat.add(m, 1n+k), 1n+Nat.add(m, k), K.add.succ(m, k)) : {Nat.is_le(_, i) == True{} : Bool}; le), more))
+
+def holds.app(xs: Fs(), +t: Rl.Changes(), +i: Nat, +ys: Fs(), a: Holds(t, i, xs), +b: Holds(t, Nat.add(List.length(&2, Rl.Fragment, xs), i), ys)) ->
+  Holds(t, i, K.app(Rl.Fragment, xs, ys)):
+  match xs a:
+    case Nil{} _:
+      b
+    case Con{+x, +rest} Tuple{+e, +more}:
+      (e, holds.app(rest, t, 1n+i, ys, more,
+        (%Equal.sym(Nat, Nat.add(List.length(&2, Rl.Fragment, rest), 1n+i), 1n+Nat.add(List.length(&2, Rl.Fragment, rest), i), K.add.succ(List.length(&2, Rl.Fragment, rest), i)) : Holds(t, _, ys); b)))
+
+# the list that goes to the host is the list of the pieces
+def new.holds(xs: Fs(), +t: Rl.Changes(), +i: Nat, h: Holds(t, i, xs)) -> {Rl.Changes.new(List.length(&2, Rl.Fragment, xs), i, t) == xs : Fs()}:
+  match xs h:
+    case Nil{} _:
+      {==}
+    case Con{+x, +rest} Tuple{+e, +more}:
+      %Equal.sym(Maybe<&2, Rl.Fragment>, At(t, i), Some{x}, e) : {Rl.Changes.cons(_, Rl.Changes.new(List.length(&2, Rl.Fragment, rest), 1n+i, t)) == Con{x, rest} : Fs()}
+      Equal.cong(Fs(), Fs(), l => Con{x, l}, Rl.Changes.new(List.length(&2, Rl.Fragment, rest), 1n+i, t), rest, new.holds(rest, t, 1n+i, more))
