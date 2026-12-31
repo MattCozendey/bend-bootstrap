@@ -27,6 +27,7 @@ import ./talks.bend as Ta
 import ./rows.bend as R
 import ./row_start.bend as Rw
 import ./says_law.bend as Sl
+import ./sizes.bend as Sz
 import ./pair_state.bend as Ps
 import ./pair_parts.bend as Pp
 
@@ -254,6 +255,14 @@ def small(all: Ro.Due, one: Ro.Due, +main: Bool, +cap: Nat, +slots: U32) -> Ps.S
     case Ro.Due{False{}, _, _, _} Ro.Due{False{}, _, _, _}:
       Unit{}
 
+# there is no word yet, so its bytes are right
+def wordless(main: Bool, +cap: Nat, +slots: U32) -> Sz.Word.fits(Ne.Heap{L.Supply.new(), Tr.Tree.none{}}, L.Side.user(L.Link.side(new(main, cap, slots), L.Who.one{}))):
+  match main:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 # LAW: the exact text of pair_parts.bend
 def proven(-u: Unit) -> Pp.First(u):
-  +r => +main => +ns => +rs => +cap => +slots => +all => +one => +two => Tuple{Tr.Tree.none{}, Tuple{Tr.Tree.none{}, Tuple{Tr.Tree.none{}, Tuple{Tr.Tree.none{}, Tuple{start(r, main, ns, rs, cap, slots), small(all, one, main, cap, slots)}}}}}
+  +r => +main => +ns => +rs => +cap => +slots => +all => +one => +two => Tuple{Tr.Tree.none{}, Tuple{Tr.Tree.none{}, Tuple{Tr.Tree.none{}, Tuple{Tr.Tree.none{}, Tuple{start(r, main, ns, rs, cap, slots), Tuple{small(all, one, main, cap, slots), wordless(main, cap, slots)}}}}}}

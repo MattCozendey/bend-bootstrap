@@ -136,3 +136,13 @@ Ph9 ./pair_heap.bend
 Sw9 ./says_law.bend
 Ps9 ./pair_state.bend
 Sp9 ./pair_say.bend
+Pl9 ./pair_look.bend
+Pr9 ./pair_free.bend
+Du9 ./dues.bend
+Sz9 ./sizes.bend
+Pf9 ./pair_fit.bend
+Gb9 ./grows_bodies.bend
+Ph1 ./pair_p_hear.bend
+As9 ./asks.bend
+Pg9 ./pair_grow.bend
+Th9 ./told_heap.bend

@@ -20,6 +20,10 @@ import ./rows.bend as R
 import ./roles.bend as Rk
 import ./says_law.bend as Sl
 import ./told_law.bend as Tl
+import ./pair_fit.bend as Pf
+import ./pair_free.bend as Pr
+import ./pair_heap.bend as Ph
+import ./pair_grow.bend as Pg
 import ./told_names.bend as Na
 import ./told_stand.bend as Sd
 import ./told_mid.bend as Mi
@@ -100,8 +104,41 @@ def small.two(+d: Ps.Dues, +last: Ro.Last, +l: L.Link, +m: L.Link, h: Ps.Small(d
     case Tuple{a, Tuple{b, Tuple{c, e}}}:
       Sm.two(d, l, m, h, a, b, c, e)
 
+def SizedIn(d: Ps.Dues, x: Tl.Now) -> Data:
+  match x:
+    case Tl.Now{+m, h}:
+      Ps.Sized(d, h, m)
+
+def sized.one(x: Tl.Now, +d: Ps.Dues, +last: Ro.Last, +l: L.Link, a: Ps.Small(d, Sm.Now.link(x)), s: Sm.Stays(L.Who.one{}, last, l, Sm.Now.link(x))) -> SizedIn(d, x):
+  match x a s:
+    case Tl.Now{+m, +h} a Tuple{_, Tuple{w, _}}:
+      Tuple{a, Pf.quiet(h, m, w)}
+
+def sized.two(x: Tl.Now, +d: Ps.Dues, +last: Ro.Last, +l: L.Link, +z: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), a: Ps.Small(d, Sm.Now.link(x)), s: Sm.Stays(L.Who.two{}, last, l, Sm.Now.link(x)), +nd: Ph.Nodes(l, z), +sz: Ph.Sizes(bs, z), g: Pg.InNow(bs, x), k: Pf.Worded(Ne.Heap{names, bs}, l)) -> SizedIn(d, x):
+  match x a s g:
+    case Tl.Now{+m, Ne.Heap{+nm, +c}} a Tuple{_, Tuple{u, _}} +g:
+      Tuple{a, Pf.same(Ne.Heap{nm, c}, l, m, u, Pf.more(l, names, bs, nm, c, z, nd, sz, g, k))}
+
+def grown(+f: R.Fix, +m: Tl.Message, +w: L.Who, +room: Tl.Room(Tl.now(m, R.Fix.l0(f), w, Sl.heap(f))), h: Sl.Stands(f)) -> K.P2(Ph.Nodes(R.Fix.l0(f), R.Fix.h(f)), K.P2(Ph.Sizes(R.Fix.b(f), R.Fix.h(f)), Pg.InNow(R.Fix.b(f), Tl.now(m, R.Fix.l0(f), w, Sl.heap(f))))):
+  match h:
+    case Tuple{fl, Tuple{_, Tuple{Tuple{+fr, sz}, _}}}:
+      Tuple{Pr.nodes.of(R.Fix.l0(f), R.Fix.d(f), R.Fix.g(f), R.Fix.h(f), fl), Tuple{sz, Pg.now(m, R.Fix.l0(f), w, R.Fix.names(f), R.Fix.b(f), fr, room)}}
+
+def two.sized(+f: R.Fix, +ds: Ps.Dues, +m: Tl.Message, sm: Ps.Sized(ds, Sl.heap(f), R.Fix.l0(f)), g: K.P2(Ph.Nodes(R.Fix.l0(f), R.Fix.h(f)), K.P2(Ph.Sizes(R.Fix.b(f), R.Fix.h(f)), Pg.InNow(R.Fix.b(f), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))))),
+  +s: Sm.Stays(L.Who.two{}, Tl.Message.last(m), R.Fix.l0(f), Sm.Now.link(Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))))) -> SizedIn(ds, Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))):
+  match sm g:
+    case Tuple{a, k} Tuple{+nd, Tuple{+sz, gr}}:
+      +x = {Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)) : Tl.Now}
+      sized.two(x, ds, Tl.Message.last(m), R.Fix.l0(f), R.Fix.h(f), R.Fix.names(f), R.Fix.b(f), small.two(ds, Tl.Message.last(m), R.Fix.l0(f), Sm.Now.link(x), a, s), s, nd, sz, gr, k)
+
+# the state gives what the clause needs, and is given back
+def stands.fst(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, h: Ps.Mid(f, a, b)) -> Sl.Stands(f) & Ps.Mid(f, a, b):
+  match h:
+    case Tuple{Tuple{t, Tuple{+st, r}}, z}:
+      Tuple{st, Tuple{Tuple{t, Tuple{st, r}}, z}}
+
 def good(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +t: Ro.Talk, +l: L.Link, +ow: L.Who, +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +ps: List<&2, Tl.Piece>, +last: Ro.Last, x: Tl.Now, -N: (Ro.Talk -> Type),
-  k: Sm.Stays(w, last, l, Sm.Now.link(x)) -> Ps.Small(ds, Sm.Now.link(x)), h: Mi.Got(R.Fix{r, main, t, l, ow, d, g, z, o, ns, names, bs}, a, b, w, ps, last, x, N)) -> Out(Pp.Env{r, main, ns, ds}, t, a, b, w, Tl.lends(ps, Ro.Talk.lent(Pp.pick(w, a, b))), out(x), N):
+  k: Sm.Stays(w, last, l, Sm.Now.link(x)) -> SizedIn(ds, x), h: Mi.Got(R.Fix{r, main, t, l, ow, d, g, z, o, ns, names, bs}, a, b, w, ps, last, x, N)) -> Out(Pp.Env{r, main, ns, ds}, t, a, b, w, Tl.lends(ps, Ro.Talk.lent(Pp.pick(w, a, b))), out(x), N):
   match x k h:
     case Tl.Now{+m, Ne.Heap{+nm, +b2}} k1 Tuple{+v, Tuple{n, Tuple{s, Tuple{le, Tuple{+d2, Tuple{+g2, Tuple{+z2, Tuple{+o2, md}}}}}}}}:
       Tuple{v, Tuple{n, Tuple{le, Tuple{d2, Tuple{g2, Tuple{z2, Tuple{o2, Tuple{md, k1(s)}}}}}}}}
@@ -123,20 +160,26 @@ def mid.two(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -N: (Ro.Talk ->
     case Tuple{st, g1}:
       Mi.two(f, a, b, m, N, g1, Sd.of.runs(f, L.Who.two{}, hr, st), fr, h)
 
+def two.at(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, +l: L.Link, +d: I.Items(), +k: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +ds: Ps.Dues, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -N: (Ro.Talk -> Type), +hr: {I.s.runs(l, L.Who.two{}) == True{} : Bool}, +fr: Tl.Room(Tl.now(m, l, L.Who.two{}, Ne.Heap{names, bs})), h: Tl.Right(m, r, False{}, ns, b, N), sm: Ps.Sized(ds, Ne.Heap{names, bs}, l), g: Sl.Stands(R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs}) & Ps.Mid(R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs}, a, b)) ->
+  Out(Pp.Env{r, main, ns, ds}, t, a, b, L.Who.two{}, Tl.lends(Tl.Message.ps(m), Ro.Talk.lent(b)), out(Tl.now(m, l, L.Who.two{}, Ne.Heap{names, bs})), N):
+  match g:
+    case Tuple{st, g1}:
+      +f = {R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs} : R.Fix}
+      good(r, main, ns, ds, t, l, L.Who.out{}, d, k, z, o, names, bs, a, b, L.Who.two{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)), N,
+        s => two.sized(f, ds, m, sm, grown(f, m, L.Who.two{}, fr, st), s), mid.two(f, a, b, m, N, hr, fr, h, stand(f, a, b, Mi.before(f, a, b, g1))))
+
 # the role w spoke. n: the size of its message
 def at(w: L.Who, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +t: Ro.Talk, +l: L.Link, +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, +n: Nat, -N: (Ro.Talk -> Type), rl: Rk.is.role(w), g: Pp.Good(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b), +hr: {I.s.runs(l, w) == True{} : Bool},
   +fr: Tl.Room(Tl.now(m, l, w, Ne.Heap{names, bs})), kp: {Ro.Due.is_kept(Pp.due(Pp.Env{r, main, ns, ds}, w), n) == True{} : Bool}, ft: Le(Du.need(Tl.Message.last(m)), n), h: Tl.Right(m, r, Pp.leads(Pp.Env{r, main, ns, ds}, w), ns, Pp.pick(w, a, b), N)) ->
   Out(Pp.Env{r, main, ns, ds}, t, a, b, w, Tl.lends(Tl.Message.ps(m), Ro.Talk.lent(Pp.pick(w, a, b))), out(Tl.now(m, l, w, Ne.Heap{names, bs})), N):
   match w rl g kp:
-    case L.Who.one{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{g1, sm}}}}} kp1:
+    case L.Who.one{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{g1, Tuple{sm, _}}}}}} kp1:
       +f = {R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs} : R.Fix}
-      good(r, main, ns, ds, t, l, L.Who.out{}, d, k, z, o, names, bs, a, b, L.Who.one{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, l, L.Who.one{}, Ne.Heap{names, bs}), N, s => small.one(ds, l, m, Ne.Heap{names, bs}, n, sm, kp1, ft, s),
+      good(r, main, ns, ds, t, l, L.Who.out{}, d, k, z, o, names, bs, a, b, L.Who.one{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, l, L.Who.one{}, Ne.Heap{names, bs}), N, +s => sized.one(Tl.now(m, l, L.Who.one{}, Ne.Heap{names, bs}), ds, Tl.Message.last(m), l, small.one(ds, l, m, Ne.Heap{names, bs}, n, sm, kp1, ft, s), s),
         mid.one(f, a, b, m, N, hr, fr, h, stand(f, a, b, Mi.before(f, a, b, g1))))
     case L.Who.two{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{g1, sm}}}}} _:
       +f = {R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs} : R.Fix}
-      +x = {Tl.now(m, l, L.Who.two{}, Ne.Heap{names, bs}) : Tl.Now}
-      good(r, main, ns, ds, t, l, L.Who.out{}, d, k, z, o, names, bs, a, b, L.Who.two{}, Tl.Message.ps(m), Tl.Message.last(m), x, N, s => small.two(ds, Tl.Message.last(m), l, Sm.Now.link(x), sm, s),
-        mid.two(f, a, b, m, N, hr, fr, h, stand(f, a, b, Mi.before(f, a, b, g1))))
+      two.at(r, main, ns, t, l, d, k, z, o, names, bs, ds, a, b, m, N, hr, fr, h, sm, stands.fst(f, a, b, g1))
     case L.Who.out{} e _ _:
       Empty.absurd(Out(Pp.Env{r, main, ns, ds}, t, a, b, L.Who.out{}, Tl.lends(Tl.Message.ps(m), Ro.Talk.lent(Pp.pick(L.Who.out{}, a, b))), out(Tl.now(m, l, L.Who.out{}, Ne.Heap{names, bs})), N), e)
 

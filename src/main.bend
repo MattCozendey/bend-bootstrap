@@ -108,6 +108,9 @@ import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
 import ./Targets/Pair/proofs/link/below_row.bend as PairBelowProof
 import ./Targets/Pair/proofs/link/pair_calm.bend as PairCalmProof
+import ./Targets/Pair/proofs/link/pair_say.bend as PairSayProof
+import ./Targets/Pair/proofs/link/pair_fit.bend as PairFitProof
+import ./Targets/Pair/proofs/link/pair_grow.bend as PairGrowProof
 import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
 import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
 import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
@@ -131,7 +134,8 @@ import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
 import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
 import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
 import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
-import ./Targets/Pair/proofs/link/pair_p_quiet.bend as PairStateQuietProof
+import ./Targets/Pair/proofs/link/pair_p_small.bend as PairStateQuietProof
+import ./Targets/Pair/proofs/link/pair_p_hear.bend as PairHearProof
 import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
 import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
