@@ -9,3 +9,8 @@ RULES OF THIS PART
  Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
  Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
  The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
+
+STATE 2026-12-31
+ PROVEN: a (lane_regs, lane_base), the scan with cells that stay past the memory of the lane, b (lane_slide, lane_down), of g: lane_low (code with low addresses only), lane_sweep (Rt.tidy.sweep of a lane).
+ OPEN: c Gather (lane_gather, on lane_room and lane_major of lanesmajor), of g: Rt.tidy itself, which calls Gather.
+ PROVEN FILES THAT I CHANGED, for the review at the end (no law, no executed code): gc_all, gc_done, gc_fresh, gc_gather, gc_inv, gc_look, gc_low, gc_major, gc_pass, gc_scan, gc_sim, all in src/Compiler/Runtime/proofs.
