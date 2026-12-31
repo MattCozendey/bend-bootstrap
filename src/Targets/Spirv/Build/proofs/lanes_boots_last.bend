@@ -9,7 +9,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
-import ./lanes_last.bend as La
+import ./lanes_over.bend as La
 import ./lanes_boots.bend as B
 
 # the turn after this one, when it ended with v and the host has xs

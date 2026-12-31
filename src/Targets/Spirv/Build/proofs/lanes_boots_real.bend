@@ -154,11 +154,18 @@ def Low(+l: Nat) -> Data:
   Gc.Le(1n+l, 64n)
 
 def Rested(+l: Nat) -> Data:
-  Sigma<&2, &2, Mm.Buffers, v => Gc.And(S.View.of(Bs(), l, Two(), v), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), l, Two(), v), N.Status.right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+
+# the status of the lane is 0
+def Zero(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), Gr.U(0n)), 0)
+
+def calm(+l: Nat, +hl: Low(l), h: Yes(Zero(l))) -> N.Status.right(V(l)):
+  (0, (at(l, 0n, 0, hl, {==}, h), {==}))
 
 # a lane of the last dispatch. m: the word 86
-def young(+l: Nat, +m: U32, +hl: Low(l), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2))) -> Rested(l):
-  (V(l), (view(l, hl), Inr{(link(l, 47n, 1, hl, {==}, a), (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e)))))}))
+def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2))) -> Rested(l):
+  (V(l), ((view(l, hl), calm(l, hl, hs)), Inr{(link(l, 47n, 1, hl, {==}, a), (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e)))))}))
 
 # a lane that has never been there
 def Old(+l: Nat) -> Bool:
@@ -169,22 +176,23 @@ def Olds(n: Nat) -> Bool:
     case 0n:
       True{}
     case 1n++p:
-      Old(8n+p) && Olds(p)
+      (Old(8n+p) && Zero(8n+p)) && Olds(p)
 
-def old(+l: Nat, +h: Yes(Old(l))) -> Rested(l):
+def old(+l: Nat, +h0: Yes(Old(l) && Zero(l))) -> Rested(l):
+  +h = K.and.l(Old(l), Zero(l), h0)
   +hl = K.and.l(Nat.is_le(1n+l, 64n), T(l, 47n, 0) && (T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1))), h)
   +h1 = K.and.r(Nat.is_le(1n+l, 64n), T(l, 47n, 0) && (T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1))), h)
   +h2 = K.and.r(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)
-  (V(l), (view(l, hl), Inl{((0, (link(l, 47n, 0, hl, {==}, K.and.l(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)), {==})),
+  (V(l), ((view(l, hl), calm(l, hl, K.and.r(Old(l), Zero(l), h0))), Inl{((0, (link(l, 47n, 0, hl, {==}, K.and.l(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)), {==})),
     (0, (link(l, 86n, 0, hl, {==}, K.and.l(T(l, 86n, 0), T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1), h2)), {==})))}))
 
 def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(Nat.add(n, 7n), Two(), 1, Bs()):
   match n:
     case 0n:
-      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
+      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
+        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
     case 1n++p:
-      ((%K.add.comm(7n, p) : Rested(1n+_); old(8n+p, K.and.l(Old(8n+p), Olds(p), h))), quiet(p, K.and.r(Old(8n+p), Olds(p), h)))
+      ((%K.add.comm(7n, p) : Rested(1n+_); old(8n+p, K.and.l(Old(8n+p) && Zero(8n+p), Olds(p), h))), quiet(p, K.and.r(Old(8n+p) && Zero(8n+p), Olds(p), h)))
 
 def board(+l: Nat, +hl: Low(l), e: Yes(T(l, 114n, 65536))) -> N.Board.quiet(Bs(), Two(), 1, 1, l):
   (V(l), (view(l, hl), (65536, (link(l, 114n, 65536, hl, {==}, e), Inr{({==}, {==})}))))
@@ -219,7 +227,7 @@ def banks(n: Nat, +h: Yes(Olds(n))) -> N.Banks.next(Nat.add(n, 7n), Bs(), Two(),
       (bank(7n, 1, 0, {==}, {==}, {==}, {==}), (bank(6n, 1, 0, {==}, {==}, {==}, {==}), (bank(5n, 1, 0, {==}, {==}, {==}, {==}), (bank(4n, 1, 0, {==}, {==}, {==}, {==}),
         (bank(3n, 1, 0, {==}, {==}, {==}, {==}), (bank(2n, 1, 0, {==}, {==}, {==}, {==}), (bank(1n, 1, 0, {==}, {==}, {==}, {==}), Unit{})))))))
     case 1n++p:
-      ((%K.add.comm(7n, p) : S.Bank.of(Bs(), Two(), N.Bank.next(1, 8n, 8n, 1n+_), 1n+_); %next(p) : S.Bank.of(Bs(), Two(), _, 8n+p); bank.old(8n+p, K.and.l(Old(8n+p), Olds(p), h))), banks(p, K.and.r(Old(8n+p), Olds(p), h)))
+      ((%K.add.comm(7n, p) : S.Bank.of(Bs(), Two(), N.Bank.next(1, 8n, 8n, 1n+_), 1n+_); %next(p) : S.Bank.of(Bs(), Two(), _, 8n+p); bank.old(8n+p, K.and.l(Old(8n+p), Zero(8n+p), K.and.l(Old(8n+p) && Zero(8n+p), Olds(p), h)))), banks(p, K.and.r(Old(8n+p) && Zero(8n+p), Olds(p), h)))
 
 # The state
 # ---------
@@ -244,7 +252,7 @@ def olds() -> Yes(Olds(56n)):
   {==}
 
 def rest() -> A.Rest(Prog(), 1, 1, 8n, Bs()):
-  (((fits(), {==}), (quiet(56n, olds()), boards())), ((first(51, 1, {==}), (Inl{{==}}, first(53, 0, {==}))), ({==}, (first(48, 1, {==}), banks(56n, olds())))))
+  (((fits(), {==}), (quiet(56n, olds()), boards())), ((first(51, 1, {==}), (Inr{first(83, 8, {==})}, first(53, 0, {==}))), ({==}, (first(48, 1, {==}), banks(56n, olds())))))
 
 def reg(+p: Nat, +x: U32, +hp: Yes(Nat.is_lt(p, 3392n)), e: Yes(Is(U32.add(Start(0n), Gr.U(p)), x))) -> S.Control.is(V(0n), Gr.U(p), x):
   at(0n, p, x, {==}, hp, e)

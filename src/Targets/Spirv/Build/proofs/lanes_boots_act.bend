@@ -219,7 +219,7 @@ def Quiet(k: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers) -> Data:
     case 0n:
       Unit
     case 1n++l:
-      Gc.And(Sigma<&2, &2, Mm.Buffers, v => Gc.And(S.View.of(bs, 1n+l, two, v), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e))))>, Quiet(l, two, e, bs))
+      Gc.And(Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, two, v), N.Status.right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e))))>, Quiet(l, two, e, bs))
 
 def quiet.of(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: N.Lanes.now(k, t, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0)) -> Quiet(k, N.Prog.two(g), e, bs):
   match k h:
@@ -261,9 +261,13 @@ def ages.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u),
     case Inr{Tuple{m, r}}:
       Inr{(link.at(v, u, two, G.At.epoch(), e, a, m), rests.at(v, u, two, e, a, r))}
 
-def quiet.lane(+a: Act, +bs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: Ages(v, two, e), n: View.new(a, bs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(S.View.of(Act.do(a, bs), 1n+l, two, u), Ages(u, two, e))>:
+def right.at(+v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u), h: N.Status.right(v)) -> N.Status.right(u):
+  (+x, (c, n)) = h
+  (x, (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{x}, read.at(v, u, a, 0), c), n))
+
+def quiet.lane(+a: Act, +bs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: Ages(v, two, e), c: N.Status.right(v), n: View.new(a, bs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(Act.do(a, bs), 1n+l, two, u), N.Status.right(u)), Ages(u, two, e))>:
   (+u, (w, +s)) = n
-  (u, (w, ages.at(v, u, two, e, s, h)))
+  (u, ((w, right.at(v, u, s, c)), ages.at(v, u, two, e, s, h)))
 
 def below(+l: Nat, h: Gc.Le(2n+l, 64n)) -> Gc.Le(1n+l, 64n):
   K.le.trans(1n+l, 2n+l, 64n, K.lt.weak(1n+l, 2n+l, K.le.lt(1n+l, 2n+l, K.le.refl(2n+l))), h)
@@ -273,8 +277,8 @@ def quiet(k: Nat, +a: Act, +bs: Mm.Buffers, +two: Nat, +e: U32, +fine: Act.fine(
   match k h:
     case 0n _:
       Unit{}
-    case 1n++l Tuple{Tuple{+v, Tuple{+w, x}}, rest}:
-      (quiet.lane(a, bs, l, two, e, v, x, view(a, bs, l, two, v, fine, f, hk, w)), quiet(l, a, bs, two, e, fine, f, below(l, hk), rest))
+    case 1n++l Tuple{Tuple{+v, Tuple{Tuple{+w, c}, x}}, rest}:
+      (quiet.lane(a, bs, l, two, e, v, x, c, view(a, bs, l, two, v, fine, f, hk, w)), quiet(l, a, bs, two, e, fine, f, below(l, hk), rest))
 
 # The first lane
 # --------------
@@ -380,6 +384,9 @@ def bit(+r: U32, -P: U32 -> Data, h: S.Yes(U32.is_lt(r, 2)), a: P(0), b: P(1)) -
 def Near.link(+i: U32) -> Data:
   S.Yes(Nat.is_lt(U32.to_nat(i), 128n))
 
+def near.width(+r: U32, h: S.Yes(U32.is_lt(r, 2))) -> Near.link(U32.add(G.At.width(), r)):
+  bit(r, r => Near.link(U32.add(G.At.width(), r)), h, {==}, {==})
+
 def near.epochs(+r: U32, h: S.Yes(U32.is_lt(r, 2))) -> Near.link(U32.add(G.At.epochs(), r)):
   bit(r, r => Near.link(U32.add(G.At.epochs(), r)), h, {==}, {==})
 
@@ -446,9 +453,19 @@ def banks(+a: Act, +bs: Mm.Buffers, +two: Nat, +r: U32, +o: Nat, +w: Nat, +fine:
   (lt, (root(a, bs, two, G.At.parity(), N.Bank.next(r, o, w, 0n), fine, f, {==}, p), banks.next(63n, a, bs, two, r, o, w, fine, f, {==}, {==}, n)))
 
 # LEMMA: what the first lane says to all, with the mode none
+def First.width(+bs: Mm.Buffers, +two: Nat, +r: U32, +w: Nat) -> Data:
+  Gc.Alt(Gc.And({U32.is_eq(0, G.Mode.many()) == False{} : Bool}, Sigma<&2, &2, U32, x => Gc.And(S.Link.is(bs, two, U32.add(G.At.width(), r), x), Gc.Le(U32.to_nat(x), w))>), S.Link.is(bs, two, U32.add(G.At.width(), r), Gr.U(w)))
+
+def first.width(+a: Act, +bs: Mm.Buffers, +two: Nat, +r: U32, +w: Nat, +fine: Act.fine(a, bs), +f: Fits(two), +hr: S.Yes(U32.is_lt(r, 2)), h: First.width(bs, two, r, w)) -> First.width(Act.do(a, bs), two, r, w):
+  match h:
+    case Inl{Tuple{m, Tuple{+x, Tuple{l, n}}}}:
+      Inl{(m, (x, (root(a, bs, two, U32.add(G.At.width(), r), x, fine, f, near.width(r, hr), l), n)))}
+    case Inr{l}:
+      Inr{root(a, bs, two, U32.add(G.At.width(), r), Gr.U(w), fine, f, near.width(r, hr), l)}
+
 def firsts(+a: Act, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +w: Nat, +fine: Act.fine(a, bs), +f: Fits(two), +hr: S.Yes(U32.is_lt(r, 2)), h: N.Firsts(bs, two, r, e, w, 0, 0, 0, 0)) -> N.Firsts(Act.do(a, bs), two, r, e, w, 0, 0, 0, 0):
-  (x, (_, z)) = h
-  (root(a, bs, two, U32.add(G.At.epochs(), r), e, fine, f, near.epochs(r, hr), x), (Inl{{==}}, root(a, bs, two, U32.add(G.At.pieces(), r), N.Pieces.word(0, 0, 0, 0), fine, f, near.pieces(r, hr), z)))
+  (x, (y, z)) = h
+  (root(a, bs, two, U32.add(G.At.epochs(), r), e, fine, f, near.epochs(r, hr), x), (first.width(a, bs, two, r, w, fine, f, hr, y), root(a, bs, two, U32.add(G.At.pieces(), r), N.Pieces.word(0, 0, 0, 0), fine, f, near.pieces(r, hr), z)))
 
 # All of this at once
 # -------------------

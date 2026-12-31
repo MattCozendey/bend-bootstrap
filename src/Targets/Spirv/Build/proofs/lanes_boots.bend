@@ -39,7 +39,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
-import ./lanes_last.bend as La
+import ./lanes_over.bend as La
 
 def Vars() -> Data:
   List<&2, U32>
@@ -329,11 +329,11 @@ def Sizes(+bs: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
   Hp.Ex(U32, n => Hp.Ex(U32, m => Gc.And(Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, {W.Size(v, 2) == Some{m} : Maybe<&2, U32>}), Gc.And(Gc.Le(U32.to_nat(U32.shrn(n, 14n)), U32.to_nat(most)), Gc.Le(U32.to_nat(U32.shrn(m, 14n)), U32.to_nat(most))))))
 
-# A DISPATCH KEEPS THE STATE, with fewer steps to go, or the call came in it. As M.X1.law. No buffer gets longer in it
+# A DISPATCH KEEPS THE STATE, with fewer steps to go, or the call came in it, and then the turn may even be over (La.Ends). As M.X1.law. No buffer gets longer in it, and no lane writes the word 1, which names the module (LAW module of ../../Machine/proofs/flow_rest.bend)
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
     M.Right(t) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
-      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>} & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
         Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & La.Ends(M.Turn.next(t, e), u)>)>>
 
 # What the host does with the status q, as Serve of ../../Machine/proofs/host/model.bend: the buffers for the next dispatch, the end of the run, or what the specs do not define
