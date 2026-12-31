@@ -7,6 +7,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
@@ -25,6 +26,9 @@ import ./read_bytes.bend as Rb
 import ./read_state.bend as St
 import ./read_ops.bend as Op
 import ./read_code.bend as Rc
+import ./call_spec.bend as Cs1
+import ../cut.bend as Cu
+import ../../../Pair/partner.bend as Pa
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -56,13 +60,40 @@ def Means(+c: St.Ctx, +cs: B.Cells(), +g: Gd.Got()) -> Data:
 def Ok(+c: St.Ctx, +q: Nat, +h: Nat, +i: Nat, +bs: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots()) -> Data:
   Gc.And(St.Inv(c, h, m, new, old, st), Gc.And(St.Num(c, q, h, j, St.Len(st)), Gc.And(Where(c, i, bs, j), Means(c, Cs(bs), Got(st, Cs(bs))))))
 
-# S.Took, and what stays as it was
-def Full(+c: St.Ctx, +r: Nt.Res) -> Data:
-  Hp.Ex(Nt.Wd, w => Hp.Ex(I.Mem(), n => Hp.Ex(Nat, h => Hp.Ex(St.Spots(), new2 => Hp.Ex(St.Spots(), old2 =>
-    Gc.And({r == Nt.Res.ret{w, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.Le(h, Nat.add(St.C.n(c), Gc.Regs.hp(St.C.r(c)))), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
-      Gc.And(Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), n, new2, old2), Gc.And(Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Ah.Holds(Re.Tree.of(St.C.x(c)), n, new2, old2, w)), St.Rows(c, n)))))))))))
+# the word w is what the row means
+def Shows(x: B.Item, +cs: List<&2, Cu.Cut>, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +w: Nt.Wd) -> Data:
+  match x:
+    case B.Item.val{v}: Ah.Holds(Re.Tree.of(v), m, new, old, w)
+    case B.Item.hole{}: Empty
+    case B.Item.call{Pa.Offer{+f, +vs, _}}: Hp.Ex(Nt.Fn, k => Gc.And(Cs1.Cuts.has(cs, f, k, Fl.Val.length(vs)), Ah.Holds(Re.Tree.of(Fl.Val.fun{k, vs}), m, new, old, w)))
 
-def took.of(+c: St.Ctx, +r: Nt.Res, h: Full(c, r)) -> S.Took(St.C.x(c), St.C.y(c), St.C.l(c), St.C.max(c), St.C.m0(c), St.C.new(c), St.C.old(c), St.C.r(c), St.C.g(c), St.C.n(c), r):
+# where the cells can end: the cell of a call is in the stack
+def Top(x: B.Item, +n: Nat, +hp: Nat, +s: Nat) -> Nat:
+  match x:
+    case B.Item.val{_}: Nat.add(n, hp)
+    case B.Item.hole{}: Nat.add(n, hp)
+    case B.Item.call{_}: Nat.add(n, s)
+
+def room.le(+r: Gc.Regs, +n: Nat, +s: Nat, +e: {Nat.add(n, Gc.Regs.hp(r)) == s : Nat}) -> Gc.Le(Nat.add(n, Gc.Regs.hp(r)), Nat.add(n, s)):
+  K.le.trans(Nat.add(n, Gc.Regs.hp(r)), s, Nat.add(n, s), L.le.eq(Nat.add(n, Gc.Regs.hp(r)), s, e), L.le.up(n, s))
+
+def top.le(+c: St.Ctx, x: B.Item, e: St.Ext(x, St.C.o(c), St.C.fs(c), St.C.ns(c), St.C.us(c), St.C.d(c), St.C.cs(c), St.C.r(c), St.C.y(c), St.C.n(c), St.C.s(c))) -> Gc.Le(Nat.add(St.C.n(c), St.C.hp(c)), Top(x, St.C.n(c), St.C.hp(c), St.C.s(c))):
+  match x e:
+    case B.Item.val{_} _: K.le.refl(Nat.add(St.C.n(c), St.C.hp(c)))
+    case B.Item.hole{} _: K.le.refl(Nat.add(St.C.n(c), St.C.hp(c)))
+    case B.Item.call{_} Tuple{Tuple{+a, _}, _}: room.le(St.C.r(c), St.C.n(c), St.C.s(c), a)
+
+# S.Took, and what stays as it was
+def Full.at(+c: St.Ctx, x: B.Item, +top: Nat, +r: Nt.Res) -> Data:
+  Hp.Ex(Nt.Wd, w => Hp.Ex(I.Mem(), n => Hp.Ex(Nat, h => Hp.Ex(St.Spots(), new2 => Hp.Ex(St.Spots(), old2 =>
+    Gc.And({r == Nt.Res.ret{w, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.Le(h, top), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
+      Gc.And(Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), n, new2, old2), Gc.And(Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Shows(x, St.C.cs(c), n, new2, old2, w)), St.Rows(c, n)))))))))))
+
+def Full(+c: St.Ctx, +r: Nt.Res) -> Data:
+  +x = St.C.x(c)
+  Full.at(c, x, Top(x, St.C.n(c), Gc.Regs.hp(St.C.r(c)), St.C.s(c)), r)
+
+def took.of(+c: St.Ctx, +x: Fl.Val, +r: Nt.Res, h: Full.at(c, B.Item.val{x}, Nat.add(St.C.n(c), Gc.Regs.hp(St.C.r(c))), r)) -> S.Took(x, St.C.y(c), St.C.l(c), St.C.max(c), St.C.m0(c), St.C.new(c), St.C.old(c), St.C.r(c), St.C.g(c), St.C.n(c), r):
   match h:
     case Tuple{+w, Tuple{+n, Tuple{+h, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{le, Tuple{live, Tuple{keeps, Tuple{a, _}}}}}}}}}}:
       (w, (n, (h, (new2, (old2, (e, (le, (live, (keeps, a)))))))))
@@ -82,11 +113,14 @@ def absurd(u: Bool, -d: Data, h: I.Cond(u, Empty)) -> I.Cond(u, d):
     case True{} e: Empty.absurd(d, e)
     case False{} _: Unit{}
 
+def top.of(+c: St.Ctx, +h: Nat, le: Gc.Le(h, Nat.add(St.C.n(c), St.C.hp(c)))) -> Gc.Le(h, Top(St.C.x(c), St.C.n(c), St.C.hp(c), St.C.s(c))):
+  K.le.trans(h, Nat.add(St.C.n(c), St.C.hp(c)), Top(St.C.x(c), St.C.n(c), St.C.hp(c), St.C.s(c)), le, top.le(c, St.C.x(c), St.C.call(c)))
+
 # FACT: the reader may give none
 def none(+c: St.Ctx, +r: Nt.Res, +h: Nat, +j: Nat, +q: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), inv: St.Inv(c, h, m, new, old, st), num: St.Num(c, q, h, j, St.Len(st)), +e: {r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}, no: I.Cond(St.C.u(c), Empty)) -> Res(c, r):
   match inv num:
     case Tuple{Tuple{live, Tuple{keeps, _}}, Tuple{rows, _}} Tuple{_, Tuple{+top, _}}:
-      ((Nt.Wd.none{}, (m, (h, (new, (old, (e, (K.le.trans(h, Nat.add(h, Nat.add(St.Len(st), j)), Nat.add(St.C.n(c), St.C.hp(c)), K.le.add(h, Nat.add(St.Len(st), j)), top), (live, (keeps, (Inl{{==}}, rows)))))))))), absurd(St.C.u(c), S.Gives(r), no))
+      ((Nt.Wd.none{}, (m, (h, (new, (old, (e, (top.of(c, h, K.le.trans(h, Nat.add(h, Nat.add(St.Len(st), j)), Nat.add(St.C.n(c), St.C.hp(c)), K.le.add(h, Nat.add(St.Len(st), j)), top)), (live, (keeps, (Inl{{==}}, rows)))))))))), absurd(St.C.u(c), S.Gives(r), no))
 
 # Numbers
 # -------
@@ -203,14 +237,18 @@ def ok.where(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n)
 def ok.site(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Ok(c, p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old)) -> Rc.Site(c, i, Nat.add(St.Len(st), St.C.s(c)), m, b0, b1, b2, b3, b4, b5, b6, b7):
   site(c, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, 1n+j, st, m, new, old, num.room(c, p, h, j, St.Len(st), ok.num(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)), ok.inv(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok), ok.where(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok))
 
-# FACT: a word that pushes the value v, whose word is w, in d steps
-def pushed(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +pp: Nat, +le: Gc.Le(p, pp), +d: Nat, +few: Gc.Le(d, 14n), +v: Fl.Val, +w: Nt.Wd, +hold: Ah.Holds(Re.Tree.of(v), m, new, old, w), +ok: Ok(c, Nat.add(d, p), h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +mean: Means(c, Cs(rest), Got(Con{B.Item.val{v}, st}, Cs(rest))), next: Next(c, pp),
+# FACT: a word that pushes v, whose word is w, in d steps
+def pushes(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +pp: Nat, +le: Gc.Le(p, pp), +d: Nat, +few: Gc.Le(d, 14n), +v: B.Item, +w: Nt.Wd, +hold: St.Itm(v, m, new, old, w), +ok: Ok(c, Nat.add(d, p), h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +mean: Means(c, Cs(rest), Got(Con{v, st}, Cs(rest))), next: Next(c, pp),
   e: {Rc.Run(c, Nat.add(d, p), h, i, Nat.add(St.Len(st), St.C.s(c)), m) == Rc.Run(c, p, h, 8n+i, 1n+Nat.add(St.Len(st), St.C.s(c)), Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w)) : Nt.Res}) -> Res(c, Rc.Run(c, Nat.add(d, p), h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   +q = Nat.add(d, p)
   +nm = ok.num(c, q, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)
   move(c, Rc.Run(c, q, h, i, Nat.add(St.Len(st), St.C.s(c)), m), Rc.Run(c, p, h, 8n+i, 1n+Nat.add(St.Len(st), St.C.s(c)), Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w)), e,
-    next(p, le, h, 8n+i, rest, j, Con{B.Item.val{v}, st}, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old,
+    next(p, le, h, 8n+i, rest, j, Con{v, st}, Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w), new, old,
       (Op.push(c, h, m, new, old, st, v, w, num.room(c, q, h, j, St.Len(st), nm), hold, ok.inv(c, q, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)), (num.push(c, d, p, h, j, St.Len(st), few, nm), (where.next(c, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, ok.where(c, q, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)), mean)))))
+
+def pushed(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +pp: Nat, +le: Gc.Le(p, pp), +d: Nat, +few: Gc.Le(d, 14n), +v: Fl.Val, +w: Nt.Wd, +hold: Ah.Holds(Re.Tree.of(v), m, new, old, w), +ok: Ok(c, Nat.add(d, p), h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +mean: Means(c, Cs(rest), Got(Con{B.Item.val{v}, st}, Cs(rest))), next: Next(c, pp),
+  e: {Rc.Run(c, Nat.add(d, p), h, i, Nat.add(St.Len(st), St.C.s(c)), m) == Rc.Run(c, p, h, 8n+i, 1n+Nat.add(St.Len(st), St.C.s(c)), Nt.Wds.set(m, Nat.add(St.Len(st), St.C.s(c)), w)) : Nt.Res}) -> Res(c, Rc.Run(c, Nat.add(d, p), h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
+  pushes(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, pp, le, d, few, B.Item.val{v}, w, hold, ok, mean, next, e)
 
 # FACT: a word where it gives none
 def stopped(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Ok(c, p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +e: {Rc.Run(c, p, h, i, Nat.add(St.Len(st), St.C.s(c)), m) == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}, no: I.Cond(St.C.u(c), Empty)) -> Res(c, Rc.Run(c, p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
