@@ -25,6 +25,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../Pair/Model/host.bend as H
@@ -125,7 +126,8 @@ def Turns.at(t: Nat, +n: Nat, +bs: List<&2, Fl.Block>, +k0: Maybe<&2, Fl.Val>, +
     case _ _ _:
       Empty
 
-# where the run of the source program is: in the turn t of the function k on j, after m steps, at s
+# where the run of the source program is: in the turn t of the function k on j, after m steps, at s. The last of these steps is a real one: the
+# program goes on before it
 type Place is Data:
   Place{t: Nat, m: Nat, k: Maybe<&2, Fl.Val>, j: T.Bytes(), us: List<&2, T.Bytes()>, asked: List<&2, T.Bytes()>}
 
@@ -133,7 +135,8 @@ def Run.at(r: Ro.Run, p: Place, +s: Fl.Step) -> Data:
   match r p:
     case Ro.Run{+q, _, +i, +rs} Place{+t, +m, +k, +j, +us, +asked}:
       Hp.Ex(Nat, n => Gc.And(Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j),
-        {Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step}))
+        Gc.And({Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step},
+          Ss.T(Rf.is_next(Fl.State.run(Nat.sub(m, 1n), Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}))))))
 
 # The frames of a main
 # --------------------
@@ -507,13 +510,13 @@ def Talk.first(run: Ro.Run, +main: Bool, +t: Ro.Talk) -> Data:
     case Ro.Run{_, _, _, rs}:
       {t == Ro.Talk.new(main, rs) : Ro.Talk}
 
-# nothing ran yet. y: the layout of the target, whose nursery has the slots too
-def Role.starts(+y: Rt.Layout, +main: Bool, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Data:
-  Gc.And(Talk.first(run, main, t), Hp.Ex(Nat, max => Hp.Ex(List<&2, Bool>, oks => Gc.And({st == Gc.Start.state(y, max, oks) : Nt.State}, Gc.And(Gc.Le(Rt.Layout.pages(y), max), Gc.Le(max, U32.to_nat(Gc.Pages.most())))))))
+# nothing ran yet. y: the layout of the target, whose nursery has the slots too; max: the pages that the engine can give
+def Role.starts(+y: Rt.Layout, +max: Nat, +main: Bool, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Data:
+  Gc.And(Talk.first(run, main, t), Hp.Ex(List<&2, Bool>, oks => Gc.And({st == Gc.Start.state(y, max, oks) : Nt.State}, Gc.And(Gc.Le(Rt.Layout.pages(y), max), Gc.Le(max, U32.to_nat(Gc.Pages.most()))))))
 
 # THE STATE st OF A MAIN STANDS FOR THE TALK t
 def Main.state(+y: Rt.Layout, +r: Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Type:
-  Either<Role.starts(y, True{}, run, t, st),
+  Either<Role.starts(y, Ss.Fix.max(Role.fix(r)), True{}, run, t, st),
     Sigma<Place, p => Sigma<Rest, s => Sigma<List<&2, Row>, rs => Sigma<Ss.Here, h =>
       {st == Ss.Here.state(h) : Nt.State} & Main.rests(r, run, t, p, s, rs, h) & Th.Mines.right(run, Rows.mines(rs))>>>>>
 
@@ -847,5 +850,5 @@ def Works.stand(+run: Ro.Run, work: Ro.Table(Pa.Offer)) -> Data:
 
 # THE STATE st OF A HELPER STANDS FOR THE TALK t: for all calls that those of the talk can stand for, but those that are wrong
 def Work.state(+y: Rt.Layout, +r: Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Type:
-  Either<Role.starts(y, False{}, run, t, st),
+  Either<Role.starts(y, Ss.Fix.max(Role.fix(r)), False{}, run, t, st),
     Work.talk(t) & Works.stand(run, Talk.work(t)) & Work.all(Works.likes(Talk.work(t)), r, t, st)>
