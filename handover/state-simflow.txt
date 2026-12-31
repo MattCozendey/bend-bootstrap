@@ -160,5 +160,6 @@ WORK.BLOCK.LAW (2026-12-31, in work)
   work_enter.bend enter: a call runs the code c0 of its function (Sl.Fun.of) with the room, at once or after a collection, or an end of Work.next.
   work_turn.bend turn: from Turn (Round of any/sim_round.bend with After) to an end of Work.next, or the same place at a call of a lower rank (Passed).
   NEXT: Turn from the bodies of any/ (needs Since with hp), Funs.has for each call, then the chain: enter, turn, and again while the rank goes down (at most 3 calls).
-  OPEN PREMISES: Wr.Role.asks and Rk.Covers of the helper of each target; at most 40 words for the function of a call.
+  work_place.bend covers: Rk.Covers from Wr.Role.asks.
+  OPEN PREMISES: Wr.Role.asks of the helper of each target; at most 40 words for the function of a call.
   A call can pass to the hook without a step of Flow. Near is not less then: use Reply.law there, it starts at the same Near.
