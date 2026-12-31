@@ -1,0 +1,31 @@
+Track lanesflow: the proof of the GPU lanes, what the calls of the tasks do (Flow only)
+The owner keeps the GPU lanes in this PR. The track stop (session_01S71dGkyjgTTWQmzQwwwE6F, branch wip/stop) wrote the program for many lanes, its state as Bend text and the list of all lemmas (handover/lemmas.txt). READ FIRST: src/Targets/Spirv/Machine/group.bend and src/Targets/Spirv/Build/group.bend whole, then the two texts: T = src/Targets/Spirv/Machine/proofs/together.bend, S = src/Targets/Spirv/Build/proofs/lanes_state.bend, then handover/lemmas.txt whole.
+TASKS, in this order: F2 (each step of a task keeps All.fine: one lemma for each function of S from Task.with to All.back, and for "a call goes on by Flow"), F3 (the flags of the headers), F4 (the end of a turn).
+
+RULES OF THIS PART
+ Statement first for each lemma, pushed, a few lines to me and to stop (send_message). Then the proof.
+ When a definition of S or T is false or not what a proof can give, tell stop and me with the case: the text changes, not the truth. You do not change S, T or the executed code yourself.
+ If the executed code is wrong for some program or some schedule, that is the most important report.
+ Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
+ Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
+ The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
+
+STATE (written by the track lanesflow)
+ All files are in src/Targets/Spirv/Build/proofs/. Judge: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME (small book, seconds). The last whole book was 66af269: 114,145 of 114,145. Later commits are judged only by small books.
+ F2 DONE. One task: lanes_tasks.bend (statements), proofs in lanes_tasks_*.bend. All tasks: lanes_all.bend (statements), proofs in lanes_all_lists, _proof, _more. Premises shown on a program: lanes_shown.bend.
+ F3 DONE. lanes_marks (Word.fine, Table.fine: bits and table), lanes_walk (Walk.fine: the last frame with flag 2 is the G of the call beside), lanes_quiet (Quiet.fine: a quiet frame has a call beside, or the helper does what the owner does to the end of the block),
+   lanes_quiet_choice (Quiet.choice: at the time of the offer it is settled which of the two; so S needs no case for a frame without a call beside), lanes_flags_shown (premises on a program).
+ The flag 1 is the one of the compiler (Select/forks.bend, and Loud of Build/group.bend): Flag.fine in lanes_marks.
+   Gives.up (lanes_quiet_choice): an offer without a call beside is given up at the end of the block, and the state of the lanes does not change.
+ F4 DONE. lanes_end.bend: End.fine (a value), Over.fine (stuck or wrong while others work), Start.fine (the next turn). Proof lanes_end_proof, premises in lanes_shown.
+ lanes_offer_real.bend: Entry.real, New.real: each offer that a lane takes is one of the program, when the own offer of each task is one. S has no word for this yet: Own.real.
+ lanes_far.bend: Goes.far: a call goes on by Flow with only what the law block says. "A hop stays inside one block" is FALSE for Array.new: Fun.fast (Select/impl.bend) makes a
+   flat array in one step, and Flow calls itself for each half. Use Goes.far for a task that is past the call beside, and for the program.
+ lanes_hop.bend, Frame.hop DONE: the law block for a block of kind frame, with Flow in this block all the time. Proof: lanes_hop_proof.bend, small book 8339 of 8339. It stands on inside/, copies of the
+   defs of Select/proofs that say something of Ends (handover/inside/how.txt). 464,482 bytes.
+   Its premises hold on a real state: lanes_hop_shown.bend, 8418 of 8418. NOT imported in src/main.bend: import lanes_hop_shown.bend there when the supervisor says that the new front end is in.
+ OPEN: F4 for a table with both versions of a hoisted block, when stop has written them: End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with
+   one version does what Flow with the other one does.
+ lanes_quiet_only.bend: Quiet.only: a helper in a frame without a call beside is wrong or stuck only when the owner is, with any value that comes.
+ lanes_names.bend: Prog.once and Home.once (a block that stands in a program that is_ok, or in a home, is the one that Flow finds), Flag.finds (so the flag 1 is of the block that runs),
+   Hoist.names (the hoist keeps the names of a home), Frame.fun (the function of the block of a frame is Block.fun, never Fun.fast).

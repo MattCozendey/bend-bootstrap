@@ -127,6 +127,8 @@ import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Compiler/Runtime/proofs/lane_gather.bend as LaneGather
 import ./Compiler/Runtime/proofs/lane_real_collect.bend as LaneRealCollect
 import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
+import ./Compiler/Runtime/proofs/lane_own.bend as LaneOwn
+import ./Compiler/Runtime/proofs/lane_paged.bend as LanePaged
 import ./Compiler/Runtime/proofs/lane_due.bend as LaneDue
 import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
 import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses
@@ -168,6 +170,7 @@ import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
+import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
