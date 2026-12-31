@@ -27,6 +27,10 @@ import ./valid_main.bend as Vm
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Select/proofs/find.bend as F
+import ../../../../Compiler/Select/proofs/sim_block.bend as Bk
+import ../../../../Compiler/Select/proofs/sim_entry.bend as E
+import ../../../../Compiler/Select/proofs/walk_start.bend as Wk
+import ../../../../Compiler/Select/proofs/walks.bend as Ws
 import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ../../../../Compiler/Select/proofs/layout.bend as Lm
@@ -61,9 +65,19 @@ def Funs() -> Data:
 def MB() -> Data:
   Maybe<&2, Fl.Block>
 
+def Fast(+m: Nat, +d: Fl.Code) -> Nt.Ins:
+  Se.New.fast(Wk.Slow(d, m, 1n+m), Wk.Slow(d, m, 2n+m))
+
+# the code of the function that Select makes of the block x, with room for a words and n locals: that of the block, or the one that tries a flat array first
+def Coded(+all: Bls(), x: Fl.Block, +a: Nat, +n: Nat, +c: Nt.Ins) -> Data:
+  match x:
+    case Fl.Block{+f, +w, +m, +d}:
+      Gc.And({a == Fl.Code.room(d) : Nat}, Gc.And({n == E.Way.words(w, m) : Nat}, Gc.Alt({c == Sn.Gen.code(E.Way.gen(w, m, d)) : Nt.Ins},
+        Hp.Ex(Ws.New, t => Gc.And(Fd.Blks(t, all), Gc.And({w == Fl.Way.run{} : Fl.Way}, Gc.And({Fl.Block{f, Fl.Way.run{}, m, d} == Ws.Start(t) : Fl.Block}, {c == Fast(m, d) : Nt.Ins})))))))
+
 # gs has the function of the block x under its name f. b: the first number of the role, bs: how many functions its blocks have
 def Has(+all: List<&2, Fl.Block>, +gs: List<&2, Nt.Fun>, +cuts: List<&2, Cu.Cut>, +f: Nt.Fn, +x: Fl.Block, +b: Nat, +bs: Nat, +ns: Nm.Names) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nat, n => Hp.Ex(Nt.Ins, c => Gc.And(Fd.Fun.of(all, x, Se.Fun.of(a, f, n, c)), Hp.Ex(Nt.Home, h => Hp.Ex(List<&2, Cu.Cut>, cs => Gc.And(Hs.Mid(cs, cuts), H.There(gs, f, a, n, c, h, b, bs, Ma.Cuts.waits(cs, ns)))))))))
+  Hp.Ex(Nat, a => Hp.Ex(Nat, n => Hp.Ex(Nt.Ins, c => Gc.And(Coded(all, x, a, n, c), Hp.Ex(Nt.Home, h => Hp.Ex(List<&2, Cu.Cut>, cs => Gc.And(Hs.Mid(cs, cuts), H.There(gs, f, a, n, c, h, b, bs, Ma.Cuts.waits(cs, ns)))))))))
 
 # the main src of the program q
 def Main.has(~memory: Rt.Layout, ~limits: Cfg.Limits, +q: Fs.Prog, +src: Rup.Source, +f: Nt.Fn, +x: Fl.Block) -> Data:
@@ -83,43 +97,30 @@ def Fn.is_def(f: Nt.Fn) -> Bool:
 # What Select makes
 # -----------------
 
-# g is a function with the name f, for a code that does not look at the limit first
-def Form(+f: Nt.Fn, +g: Nt.Fun) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nat, n => Hp.Ex(Nt.Ins, c => Gc.And({g == Se.Fun.of(a, f, n, c) : Nt.Fun}, H.No.lim(c)))))
+# g is a function with the name f, for a code of the block x that does not look at the limit first
+def Form(+all: Bls(), +x: Fl.Block, +f: Nt.Fn, +g: Nt.Fun) -> Data:
+  Hp.Ex(Nat, a => Hp.Ex(Nat, n => Hp.Ex(Nt.Ins, c => Gc.And({g == Se.Fun.of(a, f, n, c) : Nt.Fun}, Gc.And(H.No.lim(c), Coded(all, x, a, n, c))))))
 
-def gen.form(g: Se.Gen, +f: Nt.Fn, +n: Nat, no: H.No.lim(Sn.Gen.code(g))) -> Form(f, Se.Gen.fun(g, f, n)):
-  match g no:
-    case Se.Gen{+c, +m} no:
-      (m, (n, (c, ({==}, no))))
-
-def block.form(x: Fl.Block) -> Form(F.Name.of(x), Se.Block.fun(x)):
+def block.form(+all: Bls(), x: Fl.Block) -> Form(all, x, F.Name.of(x), Se.Block.fun(x)):
   match x:
-    case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
-      gen.form(Se.Code.gen(c, Se.Env.of(Se.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n, H.gen.head(c, Se.Env.of(Se.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n))
-    case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
-      +m = Se.Fun.words(d)
-      gen.form(Se.Code.gen(c, Se.Env.of(Se.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m), f, m, H.gen.head(c, Se.Env.of(Se.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m))
-    case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
-      gen.form(Se.Code.gen(c, Se.Env.of(Se.Exp.loads(n, 0n, 1n)), Nt.Exp.loc{1n}, 2n), f, 2n, H.gen.head(c, Se.Env.of(Se.Exp.loads(n, 0n, 1n)), Nt.Exp.loc{1n}, 2n))
-    case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
-      gen.form(Se.Code.gen(c, Se.Env.of(Se.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n, H.gen.head(c, Se.Env.of(Se.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n))
+    case Fl.Block{+f, +w, +m, +d}:
+      (Fl.Code.room(d), (E.Way.words(w, m), (Sn.Gen.code(E.Way.gen(w, m, d)), (Bk.fun.of(f, w, m, d), (H.gen.head(d, E.Way.env(w, m), E.Way.frame(w, m), E.Way.words(w, m)), ({==}, ({==}, Inl{{==}})))))))
 
-def fast.form(x: Fl.Block) -> Form(F.Name.of(x), Se.Fun.fast(x)):
+def fast.form(+all: Bls(), x: Fl.Block, +t: Ws.New, +bl: Fd.Blks(t, all), +e: {x == Ws.Start(t) : Fl.Block}) -> Form(all, x, F.Name.of(x), Se.Fun.fast(x)):
   match x:
-    case Fl.Block{+f, _, +n, +c}:
-      +env = Se.Env.of(Se.Exp.locs(n, 0n, Nil{}))
-      +g1 = Se.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n)
-      +g2 = Se.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n)
-      gen.form(Se.Gen.or(g1, g2, i => j => Se.New.fast(i, j)), f, 1n+n, H.or.head(g1, g2, i => j => Se.New.fast(i, j), +i => +j => {==}))
+    case Fl.Block{+f, +w, +m, +d}:
+      +ew = Bk.start.way(t, f, w, m, d, e)
+      %Equal.sym(Fl.Way, w, Fl.Way.run{}, ew) : Form(all, Fl.Block{f, _, m, d}, f, Se.Fun.fast(Fl.Block{f, _, m, d}))
+      (Fl.Code.room(d), (E.Way.words(Fl.Way.run{}, m), (Fast(m, d), (Bk.fast.of(f, m, d), ({==}, ({==}, ({==}, Inr{(t, (bl, ({==}, ((%ew : {Fl.Block{f, _, m, d} == Ws.Start(t) : Fl.Block}; e), {==}))))})))))))
 
-def form(+all: Bls(), +x: Fl.Block, +g: Nt.Fun, h: Fd.Fun.of(all, x, g)) -> Form(F.Name.of(x), g):
+def form(+all: Bls(), +x: Fl.Block, +g: Nt.Fun, h: Fd.Fun.of(all, x, g)) -> Form(all, x, F.Name.of(x), g):
   match h:
     case Inl{e}:
-      %Equal.sym(Nt.Fun, g, Se.Block.fun(x), e) : Form(F.Name.of(x), _)
-      block.form(x)
-    case Inr{Tuple{+t, Tuple{_, Tuple{_, e}}}}:
-      %Equal.sym(Nt.Fun, g, Se.Fun.fast(x), e) : Form(F.Name.of(x), _)
-      fast.form(x)
+      %Equal.sym(Nt.Fun, g, Se.Block.fun(x), e) : Form(all, x, F.Name.of(x), _)
+      block.form(all, x)
+    case Inr{Tuple{+t, Tuple{+bl, Tuple{+eb, e}}}}:
+      %Equal.sym(Nt.Fun, g, Se.Fun.fast(x), e) : Form(all, x, F.Name.of(x), _)
+      fast.form(all, x, t, bl, eb)
 
 def name.if(z: Bool, +d: Fl.Block, +rest: Bls(), +f: Nt.Fn, +x: Fl.Block, +q: {Fl.Block.is_at(d, f) == z : Bool}, +e: {Fl.Block.find.if(z, d, _ => Fl.Block.find(rest, f)) == Some{x} : MB()}, more: {Fl.Block.find(rest, f) == Some{x} : MB()} -> {F.Name.of(x) == f : Nt.Fn}) -> {F.Name.of(x) == f : Nt.Fn}:
   match z:
@@ -272,17 +273,17 @@ def away.def(f: Nt.Fn, d: {Fn.is_def(f) == True{} : Bool}) -> G.Away(f, Nt.Home.
 
 # FACT: whatever has the form of a function of x
 def Shape(+all: Bls(), +r: Maybe<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Block) -> Data:
-  Hp.Ex(Nat, a => Hp.Ex(Nat, n => Hp.Ex(Nt.Ins, c => Gc.And(Fd.Fun.of(all, x, Se.Fun.of(a, f, n, c)), Gc.And(H.No.lim(c), {r == Some{Se.Fun.of(a, f, n, c)} : Maybe<&2, Nt.Fun>})))))
+  Hp.Ex(Nat, a => Hp.Ex(Nat, n => Hp.Ex(Nt.Ins, c => Gc.And(Coded(all, x, a, n, c), Gc.And(H.No.lim(c), {r == Some{Se.Fun.of(a, f, n, c)} : Maybe<&2, Nt.Fun>})))))
 
-def shape.of(+all: Bls(), +r: Maybe<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Block, +g: Nt.Fun, +i: {r == Some{g} : Maybe<&2, Nt.Fun>}, +of: Fd.Fun.of(all, x, g), z: Form(f, g)) -> Shape(all, r, f, x):
+def shape.of(+all: Bls(), +r: Maybe<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Block, +g: Nt.Fun, +i: {r == Some{g} : Maybe<&2, Nt.Fun>}, z: Form(all, x, f, g)) -> Shape(all, r, f, x):
   match z:
-    case Tuple{+a, Tuple{+n, Tuple{+c, Tuple{+q, lim}}}}:
-      (a, (n, (c, ((%q : Fd.Fun.of(all, x, _); of), (lim, (%q : {r == Some{_} : Maybe<&2, Nt.Fun>}; i))))))
+    case Tuple{+a, Tuple{+n, Tuple{+c, Tuple{+q, Tuple{lim, kd}}}}}:
+      (a, (n, (c, (kd, (lim, (%q : {r == Some{_} : Maybe<&2, Nt.Fun>}; i))))))
 
 def shape(+all: Bls(), +r: Maybe<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Block, +g: {Fl.Block.find(all, f) == Some{x} : MB()}, got: Fd.Got(all, r, x)) -> Shape(all, r, f, x):
   match got:
-    case Tuple{+u, Tuple{+i, +of}}:
-      shape.of(all, r, f, x, u, i, of, (%name(all, f, x, g) : Form(_, u); form(all, x, u, of)))
+    case Tuple{+u, Tuple{+i, of}}:
+      shape.of(all, r, f, x, u, i, (%name(all, f, x, g) : Form(all, x, _, u); form(all, x, u, of)))
 
 def Out(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +f: Nt.Fn, +x: Fl.Block) -> Data:
   Main.has(~memory, ~limits, Fs.Prog{st, ps}, src, f, x)
