@@ -1,0 +1,7 @@
+Trial scripts for the role programs. They are not a part of the pull request.
+1. mkdir -p made .cache/merge/out ; copy the .ts and .book files (not t.ts) to .cache/merge/out, and wbook.bend and t.ts to made
+2. UNCHECKED=1 REACH=1 bun tools/compile.ts made/wbook.bend made/wbook.book
+3. bun made/t.ts bin/seed.wasm made/wbook.book .cache/merge/out/wbook.wasm      (15 s of CPU; about 18,186,000 bytes)
+4. in .cache/merge/out: bun sizes.ts ; bun one.ts
+The input of wbook.wasm is one byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None or a link error.
+Expected at 7fc6500c:  work 125797 209008 184808 253    keep 106606 186118 163381 245    share 126921 210728 185924 268 ; one.ts ends with ALL OK
