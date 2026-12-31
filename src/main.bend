@@ -169,6 +169,16 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
+import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
+import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
+import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
+import ./Targets/shared/roles/proofs/main_pays.bend as RolesMainPays
+import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
+import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
+import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
+import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
+import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
+import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
