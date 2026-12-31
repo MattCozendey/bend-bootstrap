@@ -89,6 +89,7 @@ import ./Targets/Pair/proofs/link/evict.bend as PairEvictProof
 import ./Targets/Pair/proofs/link/cut_go.bend as PairCutProof
 import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Targets/Pair/proofs/link/row_go.bend as PairRowProof
+import ./Targets/Pair/proofs/link/out_law.bend as PairOutProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
