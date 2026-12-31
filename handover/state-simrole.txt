@@ -19,6 +19,8 @@ SECOND LIST (decisions of the supervisor)
     What was tried on paper: 1. Kinds (Code/proofs/kinds.bend) do not say that a called def is there, nor how a list of arguments is built. A def that is no function can also have arms that nobody reaches and that
     name it as a function. 2. The shapes of Flat/proofs/run_kind.bend know the arms, but not the lists. 3. The states Cf and Fr of Naive/proofs/state.bend say it at the end of each coarse step (St.step). But inside one
     coarse step a dead argument runs (rawk.bend, const.bend), over frames that are pushed and popped in between. So K.KE, K.KP and Pk.KB would have to say that all frames on the way are good.
+    DONE of it: Compiler/Naive/proofs/good.bend (2,062 of 2,062 in its small book). FACT good.never: a state of K that stands for a Cf that is right is never wrong, with no turn before it. FACT opq.good: all frames of
+    such a Cf take opq. OPEN: the frames inside a coarse step.
     (ii) N.Real gets a second case, a start that is any state of (i). (iii) with run_long.bend: a frame that the program pushed goes on right with some value. (iv) the paths of partner.bend, the code of a cut, the joined blocks.
  2  role_form.bend, FACTS main, worker: 927 of 927 in its small book.
  3  src/Targets/Pair/proofs/make_homes.bend, FACTS ok, is_ok (premises: the book is read, and its bytes are few). The defs of this file are written with those of make.bend, which is not on this branch.
