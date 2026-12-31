@@ -200,3 +200,140 @@ def major.none(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.
   +rg1 = Regs.at(start, lim, b, to, t, full, end1, next)
   (Rm.Got.full{m, rg1, h}, ((Nt.Wd.adr{t}, ({==}, (Nt.Wd.adr{b}, ({==}, ([Nt.Wd.adr{Arg(n, t, b, gp)}], (Nt.Wd.none{}, (Lm.St(m, rg1, h, us), (arg.exp(us, n, t, b, gp, end, En.cap.of(g, end, ok, pg), few, te, bt, gt, eg), (run,
     Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))))), why))
+
+def major.two(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: W.Fixed(y, lq, f0, fs, xs, a), +m: Words(), +cs: Spots(), +us: Words(), +gp: Nat, +g: Hp.Eng, +r: Nat, +b: Nat, +to: Nt.Wd, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +th: There(k, y, start, lim, o, lq, fl, dn, ks, m0, m, cs, us, gp, g, xs, a, r, b, t, full, end),
+  re: Lm.Reach(y, lq, 1n+k, Arg(Sp.Tree.count(xs), t, b, gp), m, Regs.at(start, lim, b, to, t, full, end, next), g, us, fs)) -> Sp.Alt(Majored(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, 2n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), xs, fs), Majored(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, 2n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, us, xs, fs)):
+  (+fine, ((+old, (+new0, (+froom, (+fslide, +fmajor)))), (+few, (+asks, +ask)))) = fx
+  match re:
+    case Inl{(+h, (+end1, (+run, (+pg1, (+gr, (+up, +le))))))}:
+      Inl{majored(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, 1n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), xs, fs, fmajor,
+        major.there(k, y, start, lim, o, lq, fl, dn, ks, m0, f0, fs, xs, a, (fine, ((old, (new0, (froom, (fslide, fmajor)))), (few, (asks, ask)))), m, cs, us, gp, g, r, b, to, t, full, end, next, th, h, end1, run, pg1, gr, up, le))}
+    case Inr{(+h, (+end1, (+run, +why)))}:
+      Inr{majored(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, 1n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, us, xs, fs, fmajor,
+        major.none(k, y, start, lim, o, lq, fl, dn, ks, m0, f0, fs, xs, a, (fine, ((old, (new0, (froom, (fslide, fmajor)))), (few, (asks, ask)))), m, cs, us, gp, g, r, b, to, t, full, end, next, th, h, end1, run, why))}
+
+# LEMMA MAJOR, in a stop and outside of one: all goes to the places R.Places{start, lim, M.Olds(y, b, o)}, and the registers from 8 on have them and no gaps; or there is
+# no more memory, and they are what they were
+def major.run(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: W.Fixed(y, lq, f0, fs, xs, a), +m: Words(), +cs: Spots(), +us: Words(), +gp: Nat, +g: Hp.Eng, +r: Nat, +b: Nat, +to: Nt.Wd, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +th: There(k, y, start, lim, o, lq, fl, dn, ks, m0, m, cs, us, gp, g, xs, a, r, b, t, full, end)) -> Sp.Alt(Majored(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, 2n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, M.With.old(M.With.gaps(us), M.Olds(y, b, o)), xs, fs), Majored(y, R.Places{start, lim, M.Olds(y, b, o)}, lq, fl, dn, ks, m0, 2n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, us, xs, fs)):
+  (+fine, ((+old, (+new0, (+froom, (+fslide, +fmajor)))), (+few, (+asks, +ask)))) = fx
+  (+placed, (+eg, (+al, ((+hs, +se), (+pg, (+ok, (+enough, (+sp, (((+fo, +fo2), (+od, +dt)), (+ages, (+shut2, (+fr, (+held, ((+te, +rn), ((+co, (+bd, (+lt, +room))), ((+out, (+ck, +hk)), (+st, (+wf, +see)))))))))))))))))) = th
+  +rg = Regs.at(start, lim, b, to, t, full, end, next)
+  major.two(k, y, start, lim, o, lq, fl, dn, ks, m0, f0, fs, xs, a, (fine, ((old, (new0, (froom, (fslide, fmajor)))), (few, (asks, ask)))), m, cs, us, gp, g, r, b, to, t, full, end, next, (placed, (eg, (al, ((hs, se), (pg, (ok, (enough, (sp, (((fo, fo2), (od, dt)), (ages, (shut2, (fr, (held, ((te, rn), ((co, (bd, (lt, room))), ((out, (ck, hk)), (st, (wf, see)))))))))))))))))),
+    Lm.ensures.of(y, lq, 1n+k, us, f0, fs, Fu.ensure(y, f0, old), Mj.fine.grow(y, fine), +e => +mm => +rr => +gg => W.lane.run(8n, 1n+k, [Nt.Wd.adr{e}], mm, rr, gg, us, R.Places{start, lim, o}, placed, y, f0, fs, (old, (new0, (froom, (fslide, fmajor)))), {==}),
+      Arg(Sp.Tree.count(xs), t, b, gp), m, rg, g, pg, ok, K.le.succ(2n+Hp.Eng.max(g), k, Mj.steps.max(g, k, enough)), room))
+
+# Outside of a stop
+# -----------------
+
+# memory is counted only where the roots and the young cells have room
+def Sized(lq: Sp.Lim, +ys: Spots(), +n: Nat, +b: Nat, +t: Nat) -> Data:
+  match lq:
+    case Sp.Lim.none{}:
+      Unit
+    case Sp.Lim.most{_, _}:
+      Sp.Le(Nat.add(Mk.Size(ys), Nat.add(n, b)), t)
+
+def ne.sym(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+_ 0n:
+      {==}
+    case 1n+p 1n+q:
+      ne.sym(p, q)
+
+def ne.up(+b: Nat, +s: Nat, h: Sp.Le(1n+s, b)) -> {Nat.is_eq(b, s) == False{} : Bool}:
+  %ne.sym(s, b) : {_ == False{} : Bool}
+  K.lt.ne(s, b, K.le.lt(s, b, h))
+
+# the same premises when the old space is where it was: it starts past the start of the memory of one lane, and there are no gaps. Nothing here names M.Dest
+def Young.there(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +m: Words(), +cs: Spots(), +us: Words(), +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +r: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat) -> Data:
+  +q = {R.Places{start, lim, o} : R.Places}
+  Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, Sp.And(Lm.Alone(lq, y, q), Sp.And(Lm.Places.fine(y, q, end), Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
+    Sp.And(En.Engine(g), Sp.And(Rm.Enough(g, k), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.And(Sp.And(Sp.Le(4n, o), Sp.Le(1n+Rt.Layout.start(y), o)), Sp.And(Sp.Spots.aged(cs, o, t, b), Sp.And(M.Fresh(dn, o, b), Sp.And(Sp.And(Sp.Le(t, end), Sp.Le(Nat.add(Sp.Tree.count(xs), r), t)),
+      Sp.And(Sp.And(Sized(lq, Yo.Young(cs), Sp.Tree.count(xs), b, t), Sp.And(Re.Bound(y, lq, g, full), Sp.And(Mj.Later(y, lq, b, a, t, end), Re.Roomy(y, lq, g, Mj.Major.arg(Sp.Tree.count(xs), t, b))))),
+        Sp.And(Sp.And(W.Outside(ks, o, Most(g)), Sp.And(Sh.Cells(ks), Sh.High(ks))), Sp.And(Sh.Stays(ks, m0, m), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sh.Sees.list(xs, m, Nil{}, cs, ks, r)))))))))))))))))
+
+def dest.young(+y: Rt.Layout, +b: Nat, +h: Sp.Le(1n+Rt.Layout.start(y), b)) -> {M.Dest(y, b) == b : Nat}:
+  %Equal.sym(Bool, Nat.is_eq(b, Rt.Layout.start(y)), False{}, ne.up(b, Rt.Layout.start(y), h)) : {Bool.pick(Nat, _, Rt.Layout.old(y), b) == b : Nat}
+  {==}
+
+def olds.if(c: Bool, +b: Nat, +o: Nat, e: {Nat.is_eq(b, o) == c : Bool}) -> {Bool.pick(Nat, c, b, o) == o : Nat}:
+  match c:
+    case True{}:
+      K.eq.nat(b, o, e)
+    case False{}:
+      {==}
+
+def olds.young(+y: Rt.Layout, +b: Nat, +o: Nat, +h: Sp.Le(1n+Rt.Layout.start(y), b)) -> {M.Olds(y, b, o) == o : Nat}:
+  %Equal.sym(Nat, M.Dest(y, b), b, dest.young(y, b, h)) : {Bool.pick(Nat, Nat.is_eq(b, o), _, o) == o : Nat}
+  olds.if(Nat.is_eq(b, o), b, o, {==})
+
+# a register that has the word already
+def set.same(us: Words(), i: Nat, +w: Nt.Wd, e: {Nt.Wds.get(us, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.Wds.set(us, i, w) == us : Words()}:
+  match us i:
+    case Nil{} +i0:
+      K.none.some(Nt.Wd, {Nt.Wds.set(Nil{}, i0, w) == Nil{} : Words()}, w, e)
+    case Con{+x, +rest} 0n:
+      Equal.cong(Nt.Wd, Words(), z => Con{z, rest}, w, x, Equal.sym(Nt.Wd, x, w, K.some.inj(Nt.Wd, x, w, e)))
+    case Con{+x, +rest} 1n+p:
+      Equal.cong(Words(), Words(), zs => Con{x, zs}, Nt.Wds.set(rest, p, w), rest, set.same(rest, p, w, e))
+
+def counted.young(+y: Rt.Layout, lq: Sp.Lim, +ys: Spots(), +n: Nat, +b: Nat, +start: Nat, +lim: Nat, +o: Nat, +t: Nat, +ed: {M.Dest(y, b) == b : Nat}, al: Lm.Alone(lq, y, R.Places{start, lim, o}), z: Sized(lq, ys, n, b, t)) -> M.Counted(lq, y, ys, n, b, o, t):
+  match lq al z:
+    case Sp.Lim.none{} _ _:
+      Unit{}
+    case Sp.Lim.most{_, _} e z0:
+      (ed, (Lm.places.of(y, R.Places{start, lim, o}, e), z0))
+
+def young.held(+z: Nat, +b: Nat, +t: Nat, +h: Sp.Le(Nat.add(z, b), t)) -> Sp.Le(z, Nat.sub(t, b)):
+  size.held(b, z, t, (%K.add.comm(z, b) : Sp.Le(_, t); h))
+
+# the registers of the lane do not change
+def regs.young(+us: Words(), +start: Nat, +lim: Nat, +o: Nat, +placed: R.Placed(us, R.Places{start, lim, o}), eg: {Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}) -> {M.With.old(M.With.gaps(us), o) == us : Words()}:
+  %Equal.sym(Words(), M.With.gaps(us), us, set.same(us, 6n, Nt.Wd.num{0n}, eg)) : {M.With.old(_, o) == us : Words()}
+  set.same(us, 5n, Nt.Wd.adr{o}, W.old.get(us, start, lim, o, placed))
+
+def ends.at(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +k: Nat, +r: Nat, +a: Nat, +m: Words(), +rg: Sp.Regs, +g: Hp.Eng, +us: Words(), +xs: Sp.Tree, +fs: List<&2, Nt.Fun>, +vs: Words(), +ws: Words(), e: {vs == ws : Words()},
+  h: Majored(y, R.Places{start, lim, o}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, vs, xs, fs)) -> Majored(y, R.Places{start, lim, o}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, ws, xs, fs):
+  %e : Majored(y, R.Places{start, lim, o}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, _, xs, fs)
+  h
+
+def young.end(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +k: Nat, +r: Nat, +a: Nat, +m: Words(), +rg: Sp.Regs, +g: Hp.Eng, +us: Words(), +xs: Sp.Tree, +fs: List<&2, Nt.Fun>, +o2: Nat, +vs: Words(), +eo: {o2 == o : Nat}, +ev: {vs == us : Words()},
+  h: Sp.Alt(Majored(y, R.Places{start, lim, o2}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, vs, xs, fs), Majored(y, R.Places{start, lim, o2}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, us, xs, fs))) ->
+  Majored(y, R.Places{start, lim, o}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, us, xs, fs):
+  match h:
+    case Inl{x}:
+      %eo : Majored(y, R.Places{start, lim, _}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, us, xs, fs)
+      ends.at(y, start, lim, o2, lq, fl, dn, ks, m0, k, r, a, m, rg, g, us, xs, fs, vs, us, ev, x)
+    case Inr{x}:
+      %eo : Majored(y, R.Places{start, lim, _}, lq, fl, dn, ks, m0, k, r, Sp.Tree.count(xs), a, m, rg, g, us, us, xs, fs)
+      x
+
+# LEMMA MAJOR OUTSIDE OF A STOP: the young cells move down to b, the places and the registers of the lane stay
+def major.young(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +f0: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +fx: W.Fixed(y, lq, f0, fs, xs, a), +m: Words(), +cs: Spots(), +us: Words(), +g: Hp.Eng, +r: Nat, +b: Nat, +to: Nt.Wd, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+  +th: Young.there(k, y, start, lim, o, lq, fl, dn, ks, m0, m, cs, us, g, xs, a, r, b, t, full, end)) -> Majored(y, R.Places{start, lim, o}, lq, fl, dn, ks, m0, 2n+k, r, Sp.Tree.count(xs), a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, us, xs, fs):
+  (+placed, (+eg, (+al, (+pf, (+pg, (+ok, (+enough, (+sp, ((+fo, +so), (+ages, (+fr, (+tr, ((+sz, (+bd, (+lt, +room))), (+outs, (+st, (+wf, +see)))))))))))))))) = th
+  +n = Sp.Tree.count(xs)
+  +fb = Wr.aged.from(cs, o, t, b, ages)
+  +ob = L.fst(Sp.Le(o, b), Sp.Le(b, t), fb)
+  +bt = L.snd(Sp.Le(o, b), Sp.Le(b, t), fb)
+  +sb = K.le.trans(1n+Rt.Layout.start(y), o, b, so, ob)
+  +ed = dest.young(y, b, sb)
+  +eo = olds.young(y, b, o, sb)
+  +sd = {Equal.sym(Nat, M.Dest(y, b), b, ed) : {b == M.Dest(y, b) : Nat}}
+  +so2 = {Equal.sym(Nat, M.Olds(y, b, o), o, eo) : {o == M.Olds(y, b, o) : Nat}}
+  +al2 = {(%so2 : Lm.Alone(lq, y, R.Places{start, lim, _}); al) : Lm.Alone(lq, y, R.Places{start, lim, M.Olds(y, b, o)})}
+  +pf2 = {(%so2 : Lm.Places.fine(y, R.Places{start, lim, _}, end); pf) : Lm.Places.fine(y, R.Places{start, lim, M.Olds(y, b, o)}, end)}
+  +fo2 = {(%so2 : Sp.Le(4n, _); fo) : Sp.Le(4n, M.Olds(y, b, o))}
+  +od = {(%sd : Sp.Le(o, _); ob) : Sp.Le(o, M.Dest(y, b))}
+  +bt2 = {(%sd : Sp.Le(_, t); bt) : Sp.Le(M.Dest(y, b), t)}
+  +shut2 = {(%so2 : Yo.Shut(Yo.Under(cs), _, M.Dest(y, b)); %sd : Yo.Shut(Yo.Under(cs), o, _); Yo.parts.under(cs, o, t, b, ages)) : Yo.Shut(Yo.Under(cs), M.Olds(y, b, o), M.Dest(y, b))}
+  +fr2 = {(%so2 : M.Fresh(dn, _, M.Dest(y, b)); %sd : M.Fresh(dn, o, _); fr) : M.Fresh(dn, M.Olds(y, b, o), M.Dest(y, b))}
+  +held = young.held(Mk.Size(Yo.Young(cs)), b, t, Mk.size.le(Yo.Young(cs), b, t, Yo.parts.young(cs, o, t, b, ages)))
+  +room2 = {(%Equal.sym(Nat, Nat.sub(Nat.sub(t, b), 0n), Nat.sub(t, b), K.sub.zero(Nat.sub(t, b))) : Re.Roomy(y, lq, g, Nat.add(_, Nat.add(n, t))); room) : Re.Roomy(y, lq, g, Arg(n, t, b, 0n))}
+  +ev = {(%so2 : {M.With.old(M.With.gaps(us), _) == us : Words()}; regs.young(us, start, lim, o, placed, eg)) : {M.With.old(M.With.gaps(us), M.Olds(y, b, o)) == us : Words()}}
+  young.end(y, start, lim, o, lq, fl, dn, ks, m0, 2n+k, r, a, m, Regs.at(start, lim, b, to, t, full, end, next), g, us, xs, fs, M.Olds(y, b, o), M.With.old(M.With.gaps(us), M.Olds(y, b, o)), eo, ev,
+    major.run(k, y, start, lim, o, lq, fl, dn, ks, m0, f0, fs, xs, a, fx, m, cs, us, 0n, g, r, b, to, t, full, end, next, (placed, (eg, (al2, (pf2, (pg, (ok, (enough, (sp, (((fo, fo2), (od, bt2)), (ages, (shut2, (fr2, (held, (tr, ((counted.young(y, lq, Yo.Young(cs), n, b, start, lim, o, t, ed, al, sz), (bd, (lt, room2))), (outs, (st, (wf, see))))))))))))))))))))
