@@ -187,10 +187,15 @@ def Read.call(+b: Nat) -> Nt.Ins:
 def Exp.refused() -> Nt.Exp:
   Rt.W(Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}})
 
-# what the call that runs made up to the address e, and it makes the next words from Reg.hp on
-def Exp.made(e: Nt.Exp) -> Nt.Exp:
-  Nt.Exp.op{Nt.Op.add{}, Ma.Low.get(Made.at()), Rt.Span(Ma.Low.get(Base.at()), e)}
+# what the call that runs made, up to Reg.hp
+def Exp.made() -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.add{}, Ma.Low.get(Made.at()), Rt.Span(Ma.Low.get(Base.at()), Rt.Reg(Nt.Reg.hp()))}
 
+# before a collection, which can also come when no call runs
+def Collect.first(c: Nt.Ins) -> Nt.Ins:
+  Ma.Low.put(Made.at(), Nt.Exp.if{Nt.Test.eq{}, Ma.Low.get(Busy.at()), Rt.N(1n), Exp.made(), Rt.N(0n)}, c)
+
+# the next words start at Reg.hp
 def Base.set(c: Nt.Ins) -> Nt.Ins:
   Ma.Low.put(Base.at(), Rt.Reg(Nt.Reg.hp()), c)
 
@@ -205,7 +210,7 @@ def Ins.start(+w: Nt.Exp, l: Nat) -> Nt.Ins:
 
 # the hook v, k: the call that runs is done, with the value v, which may have so many words
 def Fun.reply(+b: Nat, pays: Py.Pays) -> Nt.Fun:
-  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Ma.Exp.halves(Py.Pays.gain(pays), Exp.made(Rt.Reg(Nt.Reg.hp())))],
+  Sl.Fun.of(5n, Cu.Hook.fn(), 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n), Ma.Exp.halves(Py.Pays.gain(pays), Exp.made())],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(Busy.at(), Rt.N(0n), Ma.Low.put(Done.at(), Exp.inc(Ma.Low.get(Done.at())),
       Rt.Eq(Ma.Low.get(Done.at()), Rt.N(Done.most()), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Code.next(b), []))))}})
 
@@ -232,9 +237,9 @@ def Collect.then(alloc: Nat, +n: Nat, +a: Nt.Exp) -> Nt.Ins:
   +c = Rt.L(6n+n)
   +stop = {Nt.Ins.let{Rt.Reg(Nt.Reg.hp()), Nt.Ins.store{c, 0n, Rt.W(Nt.Wd.hdr{2n+n, Nt.Fn.rt{Code.resume(b, n)}}), Nt.Ins.store{c, 1n, f,
     Words.keep(n, c, a, 0n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(c, Rt.N(2n+n)), Rt.Go(Code.finish(b), [Exp.cell(Nt.Cell.frame{}, c)])})}}} : Nt.Ins}
-  Ma.Low.put(Made.at(), Exp.made(Rt.Reg(Nt.Reg.lim())), Base.set(Ma.Low.put(Turns.at(), Exp.inc(Ma.Low.get(Turns.at())),
+  Base.set(Ma.Low.put(Turns.at(), Exp.inc(Ma.Low.get(Turns.at())),
     Rt.Lt(Nt.Exp.if{Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Sl.Exp.any(), Ma.Low.get(Turns.at()), Rt.N(Turns.most())}, Rt.N(Turns.most()),
-      Nt.Ins.goto{f, Rt.Exp.loads(n, a, 0n)}, stop))))
+      Nt.Ins.goto{f, Rt.Exp.loads(n, a, 0n)}, stop)))
 
 # w: go on with the call w
 def Fun.resume(b: Nat, +n: Nat) -> Nt.Fun:
@@ -436,7 +441,7 @@ def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List
 
 # hs: the homes of the role, which has the cuts cs
 def Worker.of(~memory: Rt.Layout, st: List<&2, Nt.Fun>, hs: List<&2, Nt.Part>, cs: List<&2, Cu.Cut>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
-  Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(c => c), ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
+  Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(c => Collect.first(c)), ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
 
 def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, ~pays: Py.Pays, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
