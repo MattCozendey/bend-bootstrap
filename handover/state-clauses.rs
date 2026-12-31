@@ -35,3 +35,24 @@
             }
             if m(l, 104) != 0 { is("an echo says 2 or 3", matches!(m(l, 105), 2 | 3), format!("lane {l}: {}", m(l, 105))) }
         }
+// Check.now, Hole.now and the start of a stop: these stand before "for l in 0..lanes". const OLD: u32 = 8192 + 262144 * 8; None is false on 385d4080 in the same runs
+    // the checkpoint
+    {
+        let (g, hole, last, top) = (m(0, 124), m(0, 125), m(0, 127), m(0, 62));
+        if g != 0 { hit(["checkpoint, mode none", "checkpoint, mode asked", "checkpoint, mode many", "checkpoint, mode off", "checkpoint, mode stop"][mode.min(4) as usize], format!("ground {g:#x} hole {hole:#x} last {last} top {top:#x}")); }
+        is("with pieces there is a checkpoint", mode != 2 || g != 0, String::new());
+        is("no checkpoint: hole and last are 0", g != 0 || (hole == 0 && last == 0), format!("{hole} {last}"));
+        is("last is 0, but in a stop", mode == 4 || last == 0, format!("mode {mode}: {last}"));
+        is("the checkpoint ends before the ground", g == 0 || top <= g, format!("{top:#x} {g:#x}"));
+        is("the hole is there only with pieces", mode == 4 || hole == 0 || mode == 2, format!("mode {mode}: {hole:#x}"));
+        if g != 0 && mode != 4 { for l in 0..lanes { if m(l, 47) == epoch && (l == 0 || m(l, 48 + 0) != 0 || c(l, 40) != 0) && c(l, 40) != 0 && (l == 0 || m(l, 17) != 0) {
+            is("no lane writes before the ground and the hole", c(l, 40) >= g + hole && c(l, 42) >= g + hole, format!("lane {l}: {:#x} {:#x}, ground {g:#x} hole {hole:#x}", c(l, 40), c(l, 42))); } } }
+        if mode == 4 { is("a stop: the watched words are before the start of one lane", c(0, 54) <= 8192, format!("{:#x}", c(0, 54)));
+            hit(["stop, last 0", "stop, last 1", "stop, last 2"][last.min(2) as usize], format!("ground {g:#x}, 40 = {:#x} 42 = {:#x} 44 = {:#x} 50 = {:#x} 56 = {:#x} 24 = {:#x} top {top:#x}", c(0, 40), c(0, 42), c(0, 44), c(0, 50), c(0, 56), c(0, 24)));
+            is("a stop: the new old space is behind a room", if g != 0 && last != 1 { c(0, 56) >= g + 512 } else { c(0, 56) == OLD }, format!("ground {g:#x} last {last}: {:#x}", c(0, 56))); }
+        if g != 0 && last != 1 && top > OLD {
+            let x = h.read(1, OLD as u64, (top - OLD) as u64)?; let mut a: u64 = 1469598103934665603; for y in x.iter() { a = (a ^ *y as u64).wrapping_mul(1099511628211) }
+            let k = format!("sum of the checkpoint {g:#x} {top:#x} {:#x} {:#x}", m(0, 58), m(0, 59)); let old = SEEN.with(|x| *x.borrow_mut().entry(k.clone()).or_insert(a));
+            is("nobody writes into the checkpoint", old == a, format!("mode {mode} last {last}: {k}"));
+        }
+    }

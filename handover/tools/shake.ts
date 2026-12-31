@@ -58,6 +58,10 @@ for (const [p, s] of kept) {
   writeFileSync(join(to, p), ["import Base", ...im, "", ...cs.map((c) => c.text + "\n")].join("\n"));
 }
 const lawFiles = new Set([...kept].flatMap(([p, s]) => [...s].filter((c) => c.kind === "law").map((c) => proofs.get(`${p}:${c.name}`)?.[0]).filter((x): x is string => !!x)));
-const all = [...[...lawFiles].filter((p) => !roots.includes(p)), ...roots];
+const place = new Map<string, number>(); const seen = new Set<string>();
+const visit = (p: string): void => { if (seen.has(p) || !existsSync(join(from, p))) return; seen.add(p); for (const q of get(p).imports.values()) visit(q); place.set(p, place.size); };
+visit("src/main.bend");
+roots.forEach(visit);
+const all = [...[...lawFiles].filter((p) => !roots.includes(p)).sort((x, y) => (place.get(x) ?? 1e9) - (place.get(y) ?? 1e9)), ...roots];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);
