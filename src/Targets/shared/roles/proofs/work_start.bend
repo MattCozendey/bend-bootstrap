@@ -26,6 +26,8 @@ import ../../../../Compiler/Select/proofs/sim_env.bend as Sv
 import ../../../../Compiler/Select/proofs/sim_val.bend as Va
 import ../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../Compiler/Select/proofs/sim_tail.bend as Tl
+import ../../../../Compiler/Select/proofs/sim_call.bend as Sc
+import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Select/proofs/rt_kit.bend as Rk
 import ../../../../Compiler/Select/proofs/turn_spec.bend as Tu
 import ../../../Pair/partner.bend as Pa
@@ -42,6 +44,7 @@ import ./call_spec.bend as C
 import ./state.bend as St
 import ./main_kept.bend as Ke
 import ./main_mark.bend as Mm
+import ./main_cell.bend as Mc
 import ./main_goes.bend as Mg
 import ./main_rests.bend as Mr
 import ./main_settle.bend as Se
@@ -194,3 +197,96 @@ def start.steps(+ds: List<&2, Th.Call>, +m: T.Mem(), +r: Gc.Regs, +new: Ke.Spots
 def start.makes(+m: T.Mem(), +r: Gc.Regs) -> Wk.Makes(Mem.start(m, r), r):
   (0n, (Gc.Regs.hp(r), ((Equal.trans(Nt.Wd, Nt.Mem.get(Mem.start(m, r), 38n), Nt.Mem.get(Mem.two(m), 38n), Nt.Wd.num{0n}, Me.get.other(Mem.two(m), 39n, 38n, Nt.Wd.adr{Gc.Regs.hp(r)}, {==}), Me.get.same(Mem.one(m), 38n, Nt.Wd.num{0n})), K.le.of_zero(U32.to_nat(Gc.Ask.most()))),
     (Me.get.same(Mem.two(m), 39n, Nt.Wd.adr{Gc.Regs.hp(r)}), K.le.refl(Gc.Regs.hp(r))))))
+
+# The hook's frame
+# ----------------
+
+def Hook.words() -> T.Mem():
+  [Nt.Wd.hdr{2n, Cu.Hook.fn()}, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}]
+
+def Hook.trees() -> Gc.Tree:
+  Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n, Cu.Hook.fn()}}, Gc.Tree.con{Re.Frames.tree(Nil{}), Gc.Tree.nil{}}}
+
+def Hook.mem(+m: T.Mem(), +r: Gc.Regs) -> T.Mem():
+  Nt.Mem.put(Hook.words(), m, Gc.Regs.hp(r))
+
+def Hook.regs(+r: Gc.Regs) -> Gc.Regs:
+  Ke.Up(r, Hook.words())
+
+def Hook.wd(+r: Gc.Regs) -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Gc.Regs.hp(r), True{}}
+
+# the heap with it
+def Hook.here(+y: Rt.Layout, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots()) -> Ss.Here:
+  Ss.Here{Hook.mem(m, r), Hook.regs(r), g, Ke.New(y, r, new, Hook.words()), Ke.Old(y, r, old, Hook.words())}
+
+def Hook.made(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots()) -> Data:
+  Gc.And({Nt.State.cell(R.St(m, r, g), Nt.Cell.frame{}, Hook.words()) == Nt.Made{Hook.wd(r), R.St(Hook.mem(m, r), Hook.regs(r), g)} : Nt.Made}, Gc.And(Ah.Keeps(m, new, old, Hook.mem(m, r), Ke.New(y, r, new, Hook.words()), Ke.Old(y, r, old, Hook.words())),
+    Gc.And(Ah.Holds(Re.Frames.tree([St.Hook.frame()]), Hook.mem(m, r), Ke.New(y, r, new, Hook.words()), Ke.Old(y, r, old, Hook.words()), Hook.wd(r)), Ke.Stand(y, q, max, a, c, ss, xs, Hook.mem(m, r), Hook.regs(r), g, Ke.New(y, r, new, Hook.words()), Ke.Old(y, r, old, Hook.words())))))
+
+def hook.made.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(),
+  h: Gc.And(Ah.Cell.made(y, q, max, m, r, g, new, old, Nt.Cell.frame{}, Hook.words(), Hook.trees()), Ke.Stand(y, q, max, a, c, ss, xs, Hook.mem(m, r), Hook.regs(r), g, Ke.New(y, r, new, Hook.words()), Ke.Old(y, r, old, Hook.words())))) -> Hook.made(y, q, max, a, c, ss, xs, m, r, g, new, old):
+  ((e, (_, (k, w))), s) = h
+  (e, (k, (w, s)))
+
+def hook.made(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +bt: Wk.Bottom(m), +room: Gc.Le(2n+Gc.Regs.hp(r), Hp.Regs.lim(r))) ->
+  Hook.made(y, q, max, a, c, ss, xs, m, r, g, new, old):
+  hook.made.of(y, q, max, a, c, ss, xs, m, r, g, new, old, Ke.cell.stand(y, fine, q, max, a, c, ss, xs, m, r, g, new, old, in, h, Nt.Cell.frame{}, Hook.words(), Hook.trees(), (Inl{({==}, {==})}, (Wk.bottom.holds(m, new, old, bt), Unit{})), ({==}, ({==}, {==})), room))
+
+def up.hp(r: Gc.Regs, +ws: T.Mem()) -> {Gc.Regs.hp(Ke.Up(r, ws)) == Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)) : Nat}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
+
+def up.next(r: Gc.Regs, +ws: T.Mem()) -> {Mk.Regs.next(Ke.Up(r, ws)) == Mk.Regs.next(r) : Nt.Wd}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
+
+def up.lim(r: Gc.Regs, +ws: T.Mem(), h: Gc.Le(Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), Hp.Regs.lim(r))) -> Gc.Le(Gc.Regs.hp(Ke.Up(r, ws)), Hp.Regs.lim(Ke.Up(r, ws))):
+  match r h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} h: h
+
+# FACT: a new cell leaves what the helper has. More words are made
+def cell.makes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +ws: T.Mem(), h: Wk.Makes(m, r)) -> Wk.Makes(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Ke.Up(r, ws)):
+  match h:
+    case Tuple{+k, Tuple{+e, Tuple{Tuple{a1, sm}, Tuple{b1, le}}}}:
+      +n = {Nt.Mem.put(ws, m, Gc.Regs.hp(r)) : T.Mem()}
+      (k, (e, ((Equal.trans(Nt.Wd, Nt.Mem.get(n, 38n), Nt.Mem.get(m, 38n), Nt.Wd.num{k}, Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 38n, low.made()), a1), sm), (Equal.trans(Nt.Wd, Nt.Mem.get(n, 39n), Nt.Mem.get(m, 39n), Nt.Wd.adr{e}, Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 39n, low.base()), b1),
+        (%Equal.sym(Nat, Gc.Regs.hp(Ke.Up(r, ws)), Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), up.hp(r, ws)) : Gc.Le(e, _); K.le.trans(e, Gc.Regs.hp(r), Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), le, L.le.up(Nv.Wds.length(ws), Gc.Regs.hp(r))))))))
+
+def cell.has(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +ws: T.Mem(), +t: Ro.Talk, +cs: List<&2, Cu.Cut>, +run: List<&2, Th.Call>, +ds: List<&2, Th.Call>, +qs: Th.Nexts(), +ss: Th.Seens(), h: Th.Worker.has(t, cs, run, ds, qs, ss, m)) ->
+  Th.Worker.has(t, cs, run, ds, qs, ss, Nt.Mem.put(ws, m, Gc.Regs.hp(r))):
+  Wk.has.keep(t, cs, run, ds, qs, ss, m, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 32n, ({==}, ({==}, {==}))), Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 33n, low.busy()), Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 36n, ({==}, ({==}, {==}))),
+    Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 37n, ({==}, ({==}, {==}))), h)
+
+def cell.steps(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +ws: T.Mem(), +new2: Ke.Spots(), +old2: Ke.Spots(), +k: Ah.Keeps(m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), new2, old2), +ds: List<&2, Th.Call>, +h: Wk.Steps(ds, m)) ->
+  Wk.Steps(ds, Nt.Mem.put(ws, m, Gc.Regs.hp(r))):
+  Wk.steps.keep(ds, m, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 34n, ({==}, ({==}, {==}))), Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, 35n, ({==}, ({==}, {==}))),
+    Wk.bottom.keep(m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), new2, old2, k, Wk.steps.bottom(ds, m, h)), h)
+
+# The function
+# ------------
+
+# the code from the test on. w: the word of the function g with the values vs
+def Began(+x: Ss.Fix, +g: Nt.Fn, +vs: Fl.Val, +ls: T.Mem(), +s: Nt.State, +h: Ss.Here, +gs: R.Funs(), +u: Nat) -> Data:
+  Hp.Ex(Ss.Go, go => Hp.Ex(T.Mem(), ws => Gc.And(Do.Does(Start.code(Rt.L(3n), 5n), u, ls, s, gs, Ss.Go.run(u, go, ws, Ss.Here.state(h), gs)), Gc.And(Gc.And({Ss.Go.fn(go) == Some{g} : Maybe<&2, Nt.Fn>}, Ss.T(Ss.Go.suits(go, First.call(g, vs)))), Ss.Here.all(h, First.trees(g, vs), ws)))))
+
+def fun.does(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +m: T.Mem(), +r: Gc.Regs, +e: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h2: Ss.Here, +tight: Ss.Here.tight(x, h2), +g: Nt.Fn, +vs: Fl.Val, +w: Nt.Wd, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +w4: Nt.Wd, +kw: Nt.Wd, +gs: R.Funs(), +u: Nat,
+  +ec: {Nt.State.cell(R.St(m, r, e), Nt.Cell.frame{}, Hook.words()) == Nt.Made{kw, Ss.Here.state(h2)} : Nt.Made}, +hw: Ss.Here.holds(h2, Re.Tree.of(Fl.Val.fun{g, vs}), w), +hk: Ss.Here.holds(h2, Re.Frames.tree([St.Hook.frame()]), kw), j: Hp.Ex(Va.Ad, i => {w == Va.Tree.word(Re.Tree.of(Fl.Val.fun{g, vs}), i) : Nt.Wd})) ->
+  Began(x, g, vs, [w0, w1, w2, w, w4], R.St(m, r, e), h2, gs, u):
+  match j:
+    case Tuple{+i, +ew}:
+      +v = {Fl.Val.fun{g, vs} : Fl.Val}
+      +n = Fl.Val.length(vs)
+      +ls = {[w0, w1, w2, w, w4] : T.Mem()}
+      +l6 = {[w0, w1, w2, w, w4, kw] : T.Mem()}
+      +h1 = {Ss.Here{m, r, e, new, old} : Ss.Here}
+      +nw = {Nt.Wd.ctor{Pg.Program.name.nil()} : Nt.Wd}
+      +hd = {Tl.Held.head(n, Nt.Wd.fun{g}, g) : Nt.Wd}
+      +ws = {[w, nw, kw] : T.Mem()}
+      +l3 = {Sv.exp.loc(h2, 3n, l6, w, {==}) : {Nt.State.exp(Ss.Here.state(h2), Rt.L(3n), l6) == Some{w} : Maybe<&2, Nt.Wd>}}
+      (Ss.Go.goto{hd}, (ws, (Inl{(Rk.test.one(h1, Nt.Test.fun{}, Rt.L(3n), ls, w, True{}, Sv.exp.loc(h1, 3n, ls, w, {==}), (%Equal.sym(Nt.Wd, w, Va.Val.word(v, i), ew) : {Nt.Test.run(Nt.Test.fun{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; Va.test.fun(v, i, Nt.Wd.none{}, {==}))),
+        (Hook.words(), (kw, (Ss.Here.state(h2), (Se.two.exps(h1, Rt.W(Nt.Wd.hdr{2n, Cu.Hook.fn()}), Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}), ls, Nt.Wd.hdr{2n, Cu.Hook.fn()}, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}, Sv.exp.imm(h1, Nt.Wd.hdr{2n, Cu.Hook.fn()}, ls), Sv.exp.imm(h1, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}, ls)), (ec,
+          (ws, (hd, (Sc.exps.con(h2, Rt.L(3n), [Rt.W(nw), Rt.L(5n)], l6, w, [nw, kw], l3, Se.two.exps(h2, Rt.W(nw), Rt.L(5n), l6, nw, kw, Sv.exp.imm(h2, nw, l6), Sv.exp.loc(h2, 5n, l6, kw, {==}))),
+            (Tl.fun.code(n, g, Re.Val.tree(vs, True{}), x, fine, h2, tight, Rt.L(3n), l6, i, (%ew : {Nt.State.exp(Ss.Here.state(h2), Rt.L(3n), l6) == Some{_} : Maybe<&2, Nt.Wd>}; l3), (%ew : Ss.Here.holds(h2, Re.Tree.of(v), _); hw)), {==}))))))))))},
+        ((Tl.fun.fn(n, g), {==}), Mc.all.con(h2, Re.Tree.of(v), Gc.Tree.con{Re.Tree.of(Fl.Val.nullary(Pg.Program.name.nil())), Gc.Tree.con{Re.Frames.tree([St.Hook.frame()]), Gc.Tree.nil{}}}, w, [nw, kw], hw,
+          Mc.all.con(h2, Re.Tree.of(Fl.Val.nullary(Pg.Program.name.nil())), Gc.Tree.con{Re.Frames.tree([St.Hook.frame()]), Gc.Tree.nil{}}, nw, [kw], Sp.leaf.here(h2, nw, {==}), Mc.all.con(h2, Re.Frames.tree([St.Hook.frame()]), Gc.Tree.nil{}, kw, Nil{}, hk, Mc.all.nil(h2))))))))
