@@ -8,5 +8,6 @@ The state: Main.cuts. The role runs the cut g of the frame f on the value v; the
  6 the hook                    main_answer.answer [is]
  7 the end                     cut_hook.hooked [is]
 The join, in the text of Cut.law: cut_law.bend wasm, spirv [is, small book]. Its only premise is Safe.law, four times (a function is used once). cut_done.bend: with no premise, from run_safe.bend.
+JUDGED: small book cut_law 16101 of 16101 on the text of c7643f08; whole book 122286 of 122296, with cut_done.bend found. The ten that are refused are in main_chain, main_pulse, work_one, work_chain, done_law and end_main, which other tracks have.
 The steps: Cs.Big(r) of cut_step.bend: Gc.Steps(max) + 9 + the number of the slots.
 For Main.block.law: since_here.bend (keeps, same, marked), cut_step.bend (run.at and asks.at: the test for room of a function in a main), collect_here.runs.
