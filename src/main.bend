@@ -545,7 +545,6 @@ import ./Targets/Spirv/Build/proofs/lanes_touch.bend as SpirvLanesTouch
 import ./Targets/Spirv/Build/proofs/lanes_turn_fails.bend as SpirvLanesTurnFails
 import ./Targets/Spirv/Build/proofs/lanes_walk_forks.bend as SpirvLanesWalkForks
 import ./Targets/Spirv/Build/proofs/lanes_walk_quiet.bend as SpirvLanesWalkQuiet
-import ./Targets/Spirv/Link/proofs/quiet_ins_step.bend as LinkQuietInsStep
 import ./Targets/Spirv/Link/proofs/valid_lane.bend as LinkValidLane
 import ./Targets/Spirv/Machine/proofs/learn_end.bend as MachineLearnEnd
 import ./Targets/Spirv/Machine/proofs/pass_slice.bend as MachinePassSlice
