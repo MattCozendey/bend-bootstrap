@@ -1,257 +1,330 @@
-# A helper that asks for pages: two steps of its walk
-# ===================================================
-#
-# LEMMA steps: in the turn of ../../Machine/proofs/asks_turn.bend the lane leaves the words 4 and 5 of its slice 0. For its walk (lanes_now.bend) this is a turn of the machine, which asks (Turned), and an answer of the host, which gives
-# nothing (Break.puts). Both come to the same place, one instruction further.
-
 import Base
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/lin.bend as Li
-import ../../../../Shared/proofs/num.bend as Nu
-import ../../../../Shared/proofs/nums.bend as Nm
-import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/numop.bend as No
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Shader/impl.bend as Sh
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
-import ../../Machine/proofs/ks.bend as Ks
-import ../../Machine/proofs/run.bend as R
+import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/passes_count.bend as Pc
-import ../../Machine/proofs/park_twin.bend as Pt
-import ../../Machine/proofs/sure.bend as Su
-import ../../Machine/proofs/group_turn.bend as Gt
-import ../../Machine/proofs/turn_same.bend as Ts
-import ../../Machine/proofs/asks_turn.bend as At
-import ../../Machine/proofs/lets.bend as Le
+import ../../Machine/proofs/lets.bend as L
+import ../../Machine/proofs/operand.bend as O
+import ../../Machine/proofs/areas.bend as Ar
+import ../../Machine/proofs/areas_eval.bend as V
+import ../../Machine/proofs/areas_run.bend as R
+import ../../Machine/proofs/ones.bend as On
+import ../../Machine/proofs/near.bend as Nr
+import ../../Machine/proofs/owner_start_text.bend as Y
+import ../../Machine/proofs/pieces_text.bend as Pt
+import ../../Machine/proofs/owner_asked.bend as Oa
 import ./lanes_state.bend as S
+import ./lanes_links.bend as Ln
+import ./lanes_epoch.bend as Le
 import ./lanes_now.bend as N
+import ./lanes_main.bend as Mn
 
-def Mu() -> Data:
-  Maybe<&2, U32>
+# The first lane starts, after it asked for the memory of its pieces, said of the state
+# =====================================================================================
+#
+# Owner.start of ../../Machine/group.bend in Mode.asked, all of it. ./lanes_starts.bend has the other modes. The host has answered (Answered of ./lanes_main.bend): the memory has p pages now.
 
-def MB() -> Data:
-  Maybe<&2, Mm.Buffer>
+# What becomes of the pieces. fits: there is memory for them. Else they get smaller (t) or fewer: then there is memory for these, or the lane asks for it again, or there are none left and no lanes in this turn
+type How is Data:
+  How.fits{}
+  How.less{t: Bool}
+  How.again{t: Bool}
+  How.off{t: Bool}
 
-# Words
+def How.class(how: How, +cl: U32) -> U32:
+  match how:
+    case How.fits{}:
+      cl
+    case How.less{t}:
+      Bool.pick(U32, t, U32.add(cl, 1), cl)
+    case How.again{t}:
+      Bool.pick(U32, t, U32.add(cl, 1), cl)
+    case How.off{t}:
+      Bool.pick(U32, t, U32.add(cl, 1), cl)
+
+def Half(t: Bool, +many: U32) -> U32:
+  Bool.pick(U32, t, many, O.Right(many, 1n))
+
+def How.many(how: How, +many: U32) -> U32:
+  match how:
+    case How.fits{}:
+      many
+    case How.less{t}:
+      Half(t, many)
+    case How.again{t}:
+      Half(t, many)
+    case How.off{t}:
+      Half(t, many)
+
+# with fewer pieces, this many bits fewer than lanes
+def Bits(t: Bool, +many: U32, +le: U32) -> U32:
+  Bool.pick(U32, t, le, U32.sub(6, Me.Ones(O.Right(many, 1n))))
+
+def How.bits(how: How, +many: U32, +le: U32) -> U32:
+  match how:
+    case How.fits{}:
+      le
+    case How.less{t}:
+      Bits(t, many, le)
+    case How.again{t}:
+      Bits(t, many, le)
+    case How.off{t}:
+      Bits(t, many, le)
+
+def How.mode(how: How) -> U32:
+  match how:
+    case How.fits{}:
+      G.Mode.none()
+    case How.less{_}:
+      G.Mode.none()
+    case How.again{_}:
+      G.Mode.asked()
+    case How.off{_}:
+      G.Mode.off()
+
+# the pages that the pieces, the copies and the nursery take
+def How.need(+how: How, +ba: U32, +cl: U32, +many: U32) -> U32:
+  Pt.Need(ba, How.class(how, cl), How.many(how, many), Pt.Piece.of(How.class(how, cl)))
+
+# there was not enough, and t says whether they can still be smaller
+def Short(+t: Bool, +p: U32, +ba: U32, +cl: U32, +many: U32) -> Data:
+  Gc.And({U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))) == False{} : Bool}, {U32.is_lt(cl, 3) == t : Bool})
+
+# when it is so
+def How.why(how: How, +p: U32, +ba: U32, +cl: U32, +many: U32) -> Data:
+  match how:
+    case How.fits{}:
+      {U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))) == True{} : Bool}
+    case How.less{+t}:
+      Gc.And(Short(t, p, ba, cl, many), Gc.And({U32.is_ne(Half(t, many), 0) == True{} : Bool}, {U32.is_ge(p, How.need(How.less{t}, ba, cl, many)) == True{} : Bool}))
+    case How.again{+t}:
+      Gc.And(Short(t, p, ba, cl, many), Gc.And({U32.is_ne(Half(t, many), 0) == True{} : Bool}, {U32.is_ge(p, How.need(How.again{t}, ba, cl, many)) == False{} : Bool}))
+    case How.off{+t}:
+      Gc.And(Short(t, p, ba, cl, many), {U32.is_ne(Half(t, many), 0) == False{} : Bool})
+
+# what the lane says to the host: nothing, and the words 3 and 4 are as before; or it asks for the pages that are missing
+def How.said(how: How, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +ba: U32, +cl: U32, +many: U32) -> Data:
+  match how:
+    case How.again{+t}:
+      Gc.And(S.Control.is(cs, 0, 4), Gc.And(S.Control.is(cs, 3, 1), S.Control.is(cs, 4, U32.sub(How.need(How.again{t}, ba, cl, many), p))))
+    case _:
+      Gc.And(S.Control.is(cs, 0, 0), Gc.And({Me.Read(cs, 0, 3) == Me.Read(bs, 0, 3) : Maybe<&2, U32>}, S.Control.is(cs, 4, p)))
+
+# the variables that change, the last one first: no offer goes out; it goes on with no turns when it asks; the mode and the pages of a piece
+def Piece.set(t: Bool, +cl: U32) -> V.Facts():
+  match t:
+    case True{}:
+      [V.Fact{G.Piece(), Ar.Num{Pt.Piece.of(U32.add(cl, 1))}}, V.Fact{G.Mode(), Ar.Num{G.Mode.none()}}]
+    case False{}:
+      [V.Fact{G.Mode(), Ar.Num{G.Mode.none()}}]
+
+def How.sets(how: How, +cl: U32) -> V.Facts():
+  match how:
+    case How.fits{}:
+      [V.Fact{G.Allowed(), Ar.Num{0}}, V.Fact{G.Mode(), Ar.Num{G.Mode.none()}}]
+    case How.less{t}:
+      Con{V.Fact{G.Allowed(), Ar.Num{0}}, Piece.set(t, cl)}
+    case How.again{t}:
+      Con{V.Fact{G.Allowed(), Ar.Num{0}}, Con{V.Fact{Ma.Run(), Ar.Num{0}}, Con{V.Fact{G.Mode(), Ar.Num{G.Mode.asked()}}, Piece.set(t, cl)}}}
+    case How.off{t}:
+      Con{V.Fact{G.Allowed(), Ar.Num{0}}, Con{V.Fact{G.Mode(), Ar.Num{G.Mode.off()}}, Piece.set(t, cl)}}
+
+# the word i of control is the pages of the buffer b
+def Pages.are(+cs: Mm.Buffers, +i: U32, +b: U32, +p: U32) -> Data:
+  Gc.And(S.Control.is(cs, i, p), {W.Size(cs, b) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>})
+
+# the words of the lane: no question for a buffer is open, the pieces, and how many pages the memory and the arrays have. The word 4 may hold a new question, so the pages are not said by it
+def After(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +how: How, +p: U32, +ba: U32, +cl: U32, +many: U32, +le: U32, +q: U32) -> Data:
+  Gc.And(S.Link.is(cs, two, G.At.asks(), 0), Gc.And(S.Link.is(cs, two, G.At.mode(), How.mode(how)), Gc.And(S.Link.is(cs, two, G.At.base(), ba), Gc.And(S.Link.is(cs, two, G.At.class(), How.class(how, cl)), Gc.And(S.Link.is(cs, two, G.At.many(), How.many(how, many)),
+    Gc.And(S.Link.is(cs, two, G.At.less(), How.bits(how, many, le)), Gc.And(S.Link.is(cs, two, G.At.short(), q), Gc.And(Pages.are(cs, 34, 1, p), Gc.Alt({Me.Read(cs, 0, 38) == Me.Read(bs, 0, 38) : Maybe<&2, U32>}, Pages.are(cs, 38, 2, p))))))))))
+
+def Said(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +ba: U32, +cl: U32, +many: U32, +le: U32, +q: U32) -> Data:
+  Hp.Ex(How, how => Gc.And({Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs) == Some{Me.St{L.Puts(V.Un(How.sets(how, cl), Ln.Areas(Ln.Halves(two))), vs), cs}} : Maybe<&2, Me.St>},
+    Gc.And(How.why(how, p, ba, cl, many), Gc.And(How.said(how, bs, cs, p, ba, cl, many), After(two, bs, cs, how, p, ba, cl, many, le, q)))))
+
+# the words that it may write. Each other word stays (Nr.kept)
+def Written() -> V.Cells():
+  [V.Cell{0n, 0, Ar.Num{0}}, V.Cell{0n, 3, Ar.Num{0}}, V.Cell{0n, 4, Ar.Num{0}}, V.Cell{0n, 34, Ar.Num{0}}, V.Cell{0n, 38, Ar.Num{0}}, V.Cell{1n, G.At.asks(), Ar.Num{0}}, V.Cell{1n, G.At.many(), Ar.Num{0}}, V.Cell{1n, G.At.mode(), Ar.Num{0}}, V.Cell{1n, G.At.class(), Ar.Num{0}}, V.Cell{1n, G.At.less(), Ar.Num{0}}]
+
+def Goal(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +ba: U32, +cl: U32, +many: U32, +le: U32, +q: U32) -> Data:
+  Hp.Ex(U32, p => Gc.And({Me.Read(bs, 0, 4) == Some{p} : Maybe<&2, U32>}, Hp.Ex(Mm.Buffers, cs => Gc.And(Said(n, vs, two, bs, cs, p, ba, cl, many, le, q), Nr.Near(1n, Ln.Areas(Ln.Halves(two)), 0, Written(), bs, cs)))))
+
+# STATEMENT. ba, cl, many, le: the pieces that it asked for, as its words say. q: it does not wait for memory of its own: a lane asks for one thing at a time (N.Question.now)
+def Law() -> Type:
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+n: U32 -> @+v: Mm.Buffers -> @+ba: U32 -> @+cl: U32 -> @+many: U32 -> @+le: U32 -> @+q: U32 -> Sw.Small(two) -> L.Room(vs) -> L.Has.all(V.Un(Oa.Facts(Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(two))), vs) -> S.View.of(bs, 0n, two, v) ->
+    S.Link.is(bs, two, G.At.mode(), G.Mode.asked()) -> S.Link.is(bs, two, G.At.base(), ba) -> S.Link.is(bs, two, G.At.class(), cl) -> S.Link.is(bs, two, G.At.many(), many) -> S.Link.is(bs, two, G.At.less(), le) -> S.Link.is(bs, two, G.At.short(), q) -> {U32.is_eq(q, 2) == False{} : Bool} ->
+      N.Asks.now(bs, two) -> Mn.Answered(two, bs) -> Goal(n, vs, two, bs, ba, cl, many, le, q)
+
+# Proof
 # -----
 
-# what the machine writes, w, and what the lane writes, u. x and y: the request
-type Both is Data:
-  Both{x: U32, y: U32, a3: Mm.Buffers, a4: Mm.Buffers, w: Mm.Buffers, u5: Mm.Buffers, u: Mm.Buffers}
+def reg(+bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +p: Nat, +h: {Nat.is_lt(p, Sl.Slice.size(two)) == True{} : Bool}, sm: Sw.Small(two), vw: S.View.of(bs, 0n, two, v)) -> Sigma<&2, &2, U32, x => {Me.Read(bs, 0, Gr.U(p)) == Some{x} : Maybe<&2, U32>}>:
+  match sm vw:
+    case Tuple{+f, +g} Tuple{+w, (+s, _)}:
+      %Gr.zero.l(Gr.U(p)) : Sigma<&2, &2, U32, x => {Me.Read(bs, 0, _) == Some{x} : Maybe<&2, U32>}>
+      Sw.there.word(v, bs, bs, 0, Sl.Slice.size(two), p, f, g, h, w, s, {==})
 
-def Both.is(+v: Mm.Buffers, b: Both) -> Data:
-  match b:
-    case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
-      Gc.And(Gc.And(At.Writes(v, 3, x, a3), Gc.And(At.Writes(a3, 4, y, a4), At.Writes(a4, 0, 4, w))), Gc.And(At.Writes(v, 4, 0, u5), At.Writes(u5, 5, 0, u)))
+def one(+m: Maybe<&2, U32>, +x: U32, +y: U32, hx: {m == Some{x} : Maybe<&2, U32>}, hy: {m == Some{y} : Maybe<&2, U32>}) -> {y == x : U32}:
+  K.some.inj(U32, y, x, Equal.trans(Maybe<&2, U32>, Some{y}, m, Some{x}, Equal.sym(Maybe<&2, U32>, m, Some{y}, hy), hx))
 
-def Both.w(b: Both) -> Mm.Buffers:
-  match b:
-    case Both{_, _, _, _, w, _, _}:
-      w
+def Paged(+bs: Mm.Buffers, +b: U32, +p: U32) -> Data:
+  {W.Size(bs, b) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}
 
-def Both.u(b: Both) -> Mm.Buffers:
-  match b:
-    case Both{_, _, _, _, _, _, u}:
-      u
+def paged(+bs: Mm.Buffers, +b: U32, +p: U32, +h4: {Me.Read(bs, 0, 4) == Some{p} : Maybe<&2, U32>}, h: N.Pages.said(bs, b)) -> Paged(bs, b, p):
+  match h:
+    case (+x, (+a, +c)):
+      %one(Me.Read(bs, 0, 4), p, x, h4, a) : Paged(bs, b, _)
+      c
 
-def far(+q: Nat, +y: Nat, +f: Pc.Fits(Nat.add(6n, q)), +fy: Pc.Fits(y), ne: {Nat.is_eq(Nat.add(6n, q), y) == False{} : Bool}) -> {W.Apart(0, Gr.U(y), 0, Gr.U(Nat.add(6n, q))) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_eq(Gr.U(Nat.add(6n, q)), Gr.U(y)), False{}, Su.other.word(Nat.add(6n, q), y, f, fy, ne)) : {Bool.or(False{}, Bool.not(_)) == True{} : Bool}
-  {==}
+# the mode is that of a question for pieces, so the answer is for the memory
+def due(+bs: Mm.Buffers, +two: Nat, +hm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), h: Mn.Answered(two, bs)) -> N.Pages.said(bs, 1):
+  match h:
+    case (_, ((+m, (_, (+e, (_, Inl{(+a, _)})))), _)):
+      K.ft(N.Pages.said(bs, 1), (%one(S.Link(bs, two, G.At.mode()), G.Mode.asked(), m, hm, e) : {U32.is_eq(_, G.Mode.asked()) == False{} : Bool}; a))
+    case (_, ((_, (_, (_, (_, Inr{p})))), _)):
+      p
 
-# the word 6 + q is the same in both
-def word(+v: Mm.Buffers, b: Both, +q: Nat, +f: Pc.Fits(Nat.add(6n, q)), h: Both.is(v, b)) -> {Me.Read(Both.w(b), 0, Gr.U(Nat.add(6n, q))) == Me.Read(Both.u(b), 0, Gr.U(Nat.add(6n, q))) : Mu()}:
-  match b:
-    case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
-      ((+w3, (+w4, +w0)), (+z4, +z5)) = h
-      +j = Gr.U(Nat.add(6n, q))
-      +l = Equal.trans(Mu(), Me.Read(w, 0, j), Me.Read(a4, 0, j), Me.Read(v, 0, j), W.other(a4, 0, 0, 4, w, 0, j, w0, far(q, 0n, f, {==}, {==})),
-        Equal.trans(Mu(), Me.Read(a4, 0, j), Me.Read(a3, 0, j), Me.Read(v, 0, j), W.other(a3, 0, 4, y, a4, 0, j, w4, far(q, 4n, f, {==}, {==})), W.other(v, 0, 3, x, a3, 0, j, w3, far(q, 3n, f, {==}, {==}))))
-      +r = Equal.trans(Mu(), Me.Read(u, 0, j), Me.Read(u5, 0, j), Me.Read(v, 0, j), W.other(u5, 0, 5, 0, u, 0, j, z5, far(q, 5n, f, {==}, {==})), W.other(v, 0, 4, 0, u5, 0, j, z4, far(q, 4n, f, {==}, {==})))
-      Equal.trans(Mu(), Me.Read(w, 0, j), Me.Read(v, 0, j), Me.Read(u, 0, j), l, Equal.sym(Mu(), Me.Read(u, 0, j), Me.Read(v, 0, j), r))
+def quiet(+bs: Mm.Buffers, +two: Nat, h: Mn.Answered(two, bs)) -> S.Control.is(bs, 0, 0):
+  match h:
+    case ((c, _), _):
+      c
 
-def less(a: Nat, b: Nat, h: Li.Le(1n+a, b)) -> Li.Le(a, b):
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+q:
-      {==}
-    case 1n+p 0n:
-      h
-    case 1n+p 1n+q:
-      less(p, q, h)
+def Told(k: Y.Ask, +bs: Mm.Buffers, +p: U32) -> Data:
+  match k:
+    case Y.Ask.none{}:
+      Unit
+    case Y.Ask.memory{}:
+      Unit
+    case Y.Ask.flat{}:
+      Paged(bs, 2, p)
 
-# n of the m words from 6 + q on
-def words(n: Nat, +m: Nat, +v: Mm.Buffers, +b: Both, +q: Nat, +f: Pc.Fits(Nat.add(Nat.add(6n, q), m)), +le: Li.Le(n, m), +h: Both.is(v, b)) -> S.Words.both(n, Both.w(b), 0, Nat.add(6n, q), Both.u(b), 0, Nat.add(6n, q)):
+def told(k: Y.Ask, +bs: Mm.Buffers, +p: U32, +h4: {Me.Read(bs, 0, 4) == Some{p} : Maybe<&2, U32>}, h: Gc.Alt({Y.Ask.num(k) == 0 : U32}, N.Pages.said(bs, Y.Ask.num(k)))) -> Told(k, bs, p):
+  match k h:
+    case Y.Ask.none{} _:
+      Unit{}
+    case Y.Ask.memory{} _:
+      Unit{}
+    case Y.Ask.flat{} Inl{e}:
+      K.ft(Paged(bs, 2, p), Equal.cong(U32, Bool, x => U32.is_eq(x, 2), 2, 0, e))
+    case Y.Ask.flat{} Inr{x}:
+      paged(bs, 2, p, h4, x)
+
+def asked(+bs: Mm.Buffers, +two: Nat, +k: Y.Ask, +p: U32, +h4: {Me.Read(bs, 0, 4) == Some{p} : Maybe<&2, U32>}, +hk: S.Link.is(bs, two, G.At.asks(), Y.Ask.num(k)), h: Mn.Answered(two, bs)) -> Told(k, bs, p):
+  match h:
+    case (_, (_, (+i, (+e, +a)))):
+      told(k, bs, p, h4, (%one(S.Link(bs, two, G.At.asks()), Y.Ask.num(k), i, hk, e) : Gc.Alt({_ == 0 : U32}, N.Pages.said(bs, _)); a))
+
+# the number of the buffer
+def ask.of(+x: U32, n: Nat, e: {Gr.U(n) == x : U32}, h: {Nat.is_lt(n, 3n) == True{} : Bool}) -> Sigma<&2, &2, Y.Ask, k => {Y.Ask.num(k) == x : U32}>:
   match n:
     case 0n:
-      Unit{}
-    case 1n++p:
-      (word(v, b, Nat.add(q, p), Pt.fits.at(m, Nat.add(6n, q), p, f, le), h), words(p, m, v, b, q, f, less(p, m, le), h))
+      (Y.Ask.none{}, e)
+    case 1n+(0n):
+      (Y.Ask.memory{}, e)
+    case 1n+(1n+(0n)):
+      (Y.Ask.flat{}, e)
+    case 1n+(1n+(1n+(+p))):
+      K.lt.zero((Sigma<&2, &2, Y.Ask, k => {Y.Ask.num(k) == x : U32}>), p, h)
 
-def refl(a: Nat) -> Li.Le(a, a):
-  match a:
-    case 0n:
+# the pages of the arrays
+def flats(k: Y.Ask, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +tw: U32, +h: {Me.Read(bs, 0, 38) == Some{tw} : Maybe<&2, U32>}, +g: {Me.Read(cs, 0, 38) == Some{Y.Two(k, p, tw)} : Maybe<&2, U32>}, +e2: {W.Size(cs, 2) == W.Size(bs, 2) : Maybe<&2, U32>}, t: Told(k, bs, p)) -> Gc.Alt({Me.Read(cs, 0, 38) == Me.Read(bs, 0, 38) : Maybe<&2, U32>}, Pages.are(cs, 38, 2, p)):
+  match k:
+    case Y.Ask.none{}:
+      Inl{Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 38), Some{tw}, Me.Read(bs, 0, 38), g, Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 38), Some{tw}, h))}
+    case Y.Ask.memory{}:
+      Inl{Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 38), Some{tw}, Me.Read(bs, 0, 38), g, Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 38), Some{tw}, h))}
+    case Y.Ask.flat{}:
+      Inr{(g, Equal.trans(Maybe<&2, U32>, W.Size(cs, 2), W.Size(bs, 2), Some{U32.mul(p, 16384)}, e2, t))}
+
+def word(+cs: Mm.Buffers, +two: Nat, +i: U32, +x: U32, h: K.P2({Me.Read(cs, 0, i) == Some{x} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, i) == True{} : Bool})) -> S.Control.is(cs, i, x):
+  K.p2.fst({Me.Read(cs, 0, i) == Some{x} : Maybe<&2, U32>}, {Ar.Has(Ln.Areas(Ln.Halves(two)), 0n, i) == True{} : Bool}, h)
+
+def back(+cs: Mm.Buffers, +two: Nat, +i: U32, +x: U32, h: V.Holds(1n, i, x, Ln.Areas(Ln.Halves(two)), 0, cs)) -> S.Link.is(cs, two, i, x):
+  Le.root.back(cs, two, Ln.Halves(two), i, x, Ln.halves(two), h)
+
+# the answer to each question
+def ends(k: Bool, t: Bool, e: Bool, h: Bool, +ka: Y.Ask, +n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +c3: U32, +p: U32, +al: U32, +tw: U32, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +e1: {U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))) == k : Bool}, +e2: {U32.is_lt(cl, 3) == t : Bool}, +e3: {U32.is_ne(Bool.pick(U32, t, many, O.Right(many, 1n)), 0) == e : Bool}, +e4: {Oa.Fits(p, ba, Bool.pick(U32, t, U32.add(cl, 1), cl), Bool.pick(U32, t, many, O.Right(many, 1n))) == h : Bool}, +h3: {Me.Read(bs, 0, 3) == Some{c3} : Maybe<&2, U32>}, +s1: Paged(cs, 1, p), +h38: {Me.Read(bs, 0, 38) == Some{tw} : Maybe<&2, U32>}, +s2: {W.Size(cs, 2) == W.Size(bs, 2) : Maybe<&2, U32>}, +tk: Told(ka, bs, p), +run: {Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs) == Some{Me.St{L.Puts(V.Un(R.State.us(Oa.Started(k, t, e, h, Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), Ln.Areas(Ln.Halves(two))), vs), cs}} : Maybe<&2, Me.St>}, al1: V.All(R.State.ps(Oa.Started(k, t, e, h, Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), Ln.Areas(Ln.Halves(two)), 0, cs)) -> Said(n, vs, two, bs, cs, p, ba, cl, many, le, q):
+  match k t e h al1:
+    case True{} _ _ _ Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.fits{}, (run, (e1, ((word(cs, two, 0, 0, w0), (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 3), Some{c3}, Me.Read(bs, 0, 3), word(cs, two, 3, c3, w3), Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 3), Some{c3}, h3)), word(cs, two, 4, p, w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.fits{}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.fits{}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.fits{}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.fits{}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+    case False{} True{} True{} True{} Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.less{True{}}, (run, (((e1, e2), (e3, e4)), ((word(cs, two, 0, 0, w0), (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 3), Some{c3}, Me.Read(bs, 0, 3), word(cs, two, 3, c3, w3), Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 3), Some{c3}, h3)), word(cs, two, 4, p, w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.less{True{}}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.less{True{}}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.less{True{}}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.less{True{}}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+    case False{} True{} True{} False{} Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.again{True{}}, (run, (((e1, e2), (e3, e4)), ((word(cs, two, 0, 4, w0), (word(cs, two, 3, 1, w3), word(cs, two, 4, U32.sub(How.need(How.again{True{}}, ba, cl, many), p), w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.again{True{}}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.again{True{}}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.again{True{}}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.again{True{}}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+    case False{} True{} False{} _ Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.off{True{}}, (run, (((e1, e2), e3), ((word(cs, two, 0, 0, w0), (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 3), Some{c3}, Me.Read(bs, 0, 3), word(cs, two, 3, c3, w3), Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 3), Some{c3}, h3)), word(cs, two, 4, p, w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.off{True{}}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.off{True{}}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.off{True{}}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.off{True{}}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+    case False{} False{} True{} True{} Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.less{False{}}, (run, (((e1, e2), (e3, e4)), ((word(cs, two, 0, 0, w0), (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 3), Some{c3}, Me.Read(bs, 0, 3), word(cs, two, 3, c3, w3), Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 3), Some{c3}, h3)), word(cs, two, 4, p, w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.less{False{}}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.less{False{}}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.less{False{}}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.less{False{}}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+    case False{} False{} True{} False{} Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.again{False{}}, (run, (((e1, e2), (e3, e4)), ((word(cs, two, 0, 4, w0), (word(cs, two, 3, 1, w3), word(cs, two, 4, U32.sub(How.need(How.again{False{}}, ba, cl, many), p), w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.again{False{}}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.again{False{}}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.again{False{}}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.again{False{}}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+    case False{} False{} False{} _ Tuple{+w0, (+w3, (+w4, (+w34, (+w38, (+las, (+lmany, (+lbase, (+lmode, (+lclass, (+lless, (+lshort, _)))))))))))}:
+      (How.off{False{}}, (run, (((e1, e2), e3), ((word(cs, two, 0, 0, w0), (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 3), Some{c3}, Me.Read(bs, 0, 3), word(cs, two, 3, c3, w3), Equal.sym(Maybe<&2, U32>, Me.Read(bs, 0, 3), Some{c3}, h3)), word(cs, two, 4, p, w4))), (back(cs, two, G.At.asks(), 0, las), (back(cs, two, G.At.mode(), How.mode(How.off{False{}}), lmode), (back(cs, two, G.At.base(), ba, lbase), (back(cs, two, G.At.class(), How.class(How.off{False{}}, cl), lclass), (back(cs, two, G.At.many(), How.many(How.off{False{}}, many), lmany), (back(cs, two, G.At.less(), How.bits(How.off{False{}}, many, le), lless), (back(cs, two, G.At.short(), q, lshort), ((word(cs, two, 34, p, w34), s1), flats(ka, bs, cs, p, tw, h38, word(cs, two, 38, Y.Two(ka, p, tw), w38), s2, tk)))))))))))))
+
+def pair(x: R.State) -> {x == R.State{R.State.us(x), R.State.ps(x)} : R.State}:
+  match x:
+    case R.State{us, ps}:
       {==}
-    case 1n+p:
-      refl(p)
 
-# The other buffers
-# -----------------
+def runs(+two: Nat, +ka: Y.Ask, +c3: U32, +p: U32, +al: U32, +tw: U32, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +hq: {U32.is_eq(q, 2) == False{} : Bool}) -> {R.Go(G.Owner.start(), Nil{}, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), Ln.Areas(Ln.Halves(two))) == Some{R.State{R.State.us(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), R.State.ps(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q))}} : Maybe<&2, R.State>}:
+  %pair(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)) : {R.Go(G.Owner.start(), Nil{}, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), Ln.Areas(Ln.Halves(two))) == Some{_} : Maybe<&2, R.State>}
+  Oa.start(ka, U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q, {==}, {==}, {==}, {==}, hq)
 
-def buffer.of(+m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, +c: U32, +n: {U32.is_eq(c, 0) == False{} : Bool}, h: W.Changed(m, 0, i, x, m2)) -> {Mm.Buffers.at(m2, c) == Mm.Buffers.at(m, c) : MB()}:
-  (+d, (_, (_, e))) = h
-  %e : {Mm.Buffers.at(_, c) == Mm.Buffers.at(m, c) : MB()}
-  W.with.other(m, 0, Mm.Buffer.with_word(d, i, Me.Word.of(x)), c, n)
+# each word is a written one, or as it was
+def same(k: Bool, t: Bool, e: Bool, h: Bool, +two: Nat, +ka: Y.Ask, +c3: U32, +p: U32, +al: U32, +tw: U32, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32) -> On.Same.but(Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), R.State.ps(Oa.Started(k, t, e, h, Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), Written()):
+  match k t e h:
+    case True{} _ _ _:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
+    case False{} True{} True{} True{}:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
+    case False{} True{} True{} False{}:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
+    case False{} True{} False{} _:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
+    case False{} False{} True{} True{}:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
+    case False{} False{} True{} False{}:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
+    case False{} False{} False{} _:
+      (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Unit{}))))))))))))
 
-def buffer(+m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, +c: U32, +n: {U32.is_eq(c, 0) == False{} : Bool}, h: At.Writes(m, i, x, m2)) -> {Mm.Buffers.at(m2, c) == Mm.Buffers.at(m, c) : MB()}:
-  buffer.of(m, i, x, m2, c, n, W.changed(m, 0, i, x, m2, h))
+def sure(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +ka: Y.Ask, +c3: U32, +p: U32, +al: U32, +tw: U32, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(Oa.Facts(Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(two))), vs), +hq: {U32.is_eq(q, 2) == False{} : Bool}, +h0: S.Control.is(bs, 0, 0), +h3: S.Control.is(bs, 3, c3), +h4: S.Control.is(bs, 4, p), +h34: S.Control.is(bs, 34, al), +h38: S.Control.is(bs, 38, tw), +gk: S.Link.is(bs, two, G.At.asks(), Y.Ask.num(ka)), +gm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), +gb: S.Link.is(bs, two, G.At.base(), ba), +gc: S.Link.is(bs, two, G.At.class(), cl), +gn: S.Link.is(bs, two, G.At.many(), many), +gl: S.Link.is(bs, two, G.At.less(), le), +gq: S.Link.is(bs, two, G.At.short(), q)) -> R.Sure(Nil{}, vs, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), bs, Ln.Areas(Ln.Halves(two)), 0):
+  (ha, ({==}, (V.known(Oa.Facts(Pt.Piece.of(cl)), vs, G.Base(), Ar.Num{0}, Ln.Areas(Ln.Halves(two)), ha, {==}), ((h0, {==}), ((h3, {==}), ((h4, {==}), ((h34, {==}), ((h38, {==}), (Le.root(bs, two, Ln.Halves(two), G.At.asks(), Y.Ask.num(ka), Ln.halves(two), {==}, gk), (Le.root(bs, two, Ln.Halves(two), G.At.many(), many, Ln.halves(two), {==}, gn), (Le.root(bs, two, Ln.Halves(two), G.At.base(), ba, Ln.halves(two), {==}, gb), (Le.root(bs, two, Ln.Halves(two), G.At.mode(), G.Mode.asked(), Ln.halves(two), {==}, gm), (Le.root(bs, two, Ln.Halves(two), G.At.class(), cl, Ln.halves(two), {==}, gc), (Le.root(bs, two, Ln.Halves(two), G.At.less(), le, Ln.halves(two), {==}, gl), (Le.root(bs, two, Ln.Halves(two), G.At.short(), q, Ln.halves(two), {==}, gq), Unit{})))))))))))))))
 
-def buffers(+v: Mm.Buffers, b: Both, +c: U32, +n: {U32.is_eq(c, 0) == False{} : Bool}, h: Both.is(v, b)) -> Gc.And({Mm.Buffers.at(Both.w(b), c) == Mm.Buffers.at(v, c) : MB()}, {Mm.Buffers.at(Both.u(b), c) == Mm.Buffers.at(v, c) : MB()}):
-  match b:
-    case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
-      ((+w3, (+w4, +w0)), (+z4, +z5)) = h
-      (Equal.trans(MB(), Mm.Buffers.at(w, c), Mm.Buffers.at(a4, c), Mm.Buffers.at(v, c), buffer(a4, 0, 4, w, c, n, w0),
-        Equal.trans(MB(), Mm.Buffers.at(a4, c), Mm.Buffers.at(a3, c), Mm.Buffers.at(v, c), buffer(a3, 4, y, a4, c, n, w4), buffer(v, 3, x, a3, c, n, w3))),
-        Equal.trans(MB(), Mm.Buffers.at(u, c), Mm.Buffers.at(u5, c), Mm.Buffers.at(v, c), buffer(u5, 5, 0, u, c, n, z5), buffer(v, 4, 0, u5, c, n, z4)))
+def law.at(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +ka: Y.Ask, +c3: U32, +p: U32, +al: U32, +tw: U32, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(Oa.Facts(Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(two))), vs), +hq: {U32.is_eq(q, 2) == False{} : Bool}, +h0: S.Control.is(bs, 0, 0), +h3: S.Control.is(bs, 3, c3), +h4: S.Control.is(bs, 4, p), +h34: S.Control.is(bs, 34, al), +h38: S.Control.is(bs, 38, tw), +gk: S.Link.is(bs, two, G.At.asks(), Y.Ask.num(ka)), +gm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), +gb: S.Link.is(bs, two, G.At.base(), ba), +gc: S.Link.is(bs, two, G.At.class(), cl), +gn: S.Link.is(bs, two, G.At.many(), many), +gl: S.Link.is(bs, two, G.At.less(), le), +gq: S.Link.is(bs, two, G.At.short(), q), +s1: Paged(bs, 1, p), +tk: Told(ka, bs, p), x: On.Whole(G.Owner.start(), Ma.End(), n, Nil{}, R.State.us(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), vs, Oa.Facts(Pt.Piece.of(cl)), R.State.ps(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), bs, Ln.Areas(Ln.Halves(two)), 0)) -> Goal(n, vs, two, bs, ba, cl, many, le, q):
+  match x:
+    case (+cs, (+run, (_, (_, (_, (_, +ac)))))):
+      +su = {sure(n, vs, two, bs, ka, c3, p, al, tw, many, ba, cl, le, q, sm, r, ha, hq, h0, h3, h4, h34, h38, gk, gm, gb, gc, gn, gl, gq) : R.Sure(Nil{}, vs, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), bs, Ln.Areas(Ln.Halves(two)), 0)}
+      +z1 = {K.p2.snd({Me.Read(cs, 1, 0) == Me.Read(bs, 1, 0) : Maybe<&2, U32>}, {W.Size(cs, 1) == W.Size(bs, 1) : Maybe<&2, U32>}, On.stays(G.Owner.start(), n, Nil{}, R.State.us(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), vs, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), R.State.ps(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), bs, Ln.Areas(Ln.Halves(two)), 0, cs, 1, 0, r, Ln.fine(two, sm), su, runs(two, ka, c3, p, al, tw, many, ba, cl, le, q, hq), run, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))) : {W.Size(cs, 1) == W.Size(bs, 1) : Maybe<&2, U32>}}
+      +z2 = {K.p2.snd({Me.Read(cs, 2, 0) == Me.Read(bs, 2, 0) : Maybe<&2, U32>}, {W.Size(cs, 2) == W.Size(bs, 2) : Maybe<&2, U32>}, On.stays(G.Owner.start(), n, Nil{}, R.State.us(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), vs, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), R.State.ps(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), bs, Ln.Areas(Ln.Halves(two)), 0, cs, 2, 0, r, Ln.fine(two, sm), su, runs(two, ka, c3, p, al, tw, many, ba, cl, le, q, hq), run, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))) : {W.Size(cs, 2) == W.Size(bs, 2) : Maybe<&2, U32>}}
+      (p, (h4, (cs, (ends(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), ka, n, vs, two, bs, cs, c3, p, al, tw, many, ba, cl, le, q, {==}, {==}, {==}, {==}, h3, Equal.trans(Maybe<&2, U32>, W.Size(cs, 1), W.Size(bs, 1), Some{U32.mul(p, 16384)}, z1, s1), h38, z2, tk, run, ac),
+        (cs, (Written(), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))), ((G.Owner.start(), (n, (R.State.us(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), (vs, (Oa.Facts(Pt.Piece.of(cl)), (Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), (R.State.ps(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), (run, (su, (runs(two, ka, c3, p, al, tw, many, ba, cl, le, q, hq), (same(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), two, ka, c3, p, al, tw, many, ba, cl, le, q), (ac, (r, {==}))))))))))))), {==}))))))))
 
-def meet(+w: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +c: U32, h: Gc.And({Mm.Buffers.at(w, c) == Mm.Buffers.at(v, c) : MB()}, {Mm.Buffers.at(u, c) == Mm.Buffers.at(v, c) : MB()})) -> {Mm.Buffers.at(w, c) == Mm.Buffers.at(u, c) : MB()}:
-  (+a, +b) = h
-  Equal.trans(MB(), Mm.Buffers.at(w, c), Mm.Buffers.at(v, c), Mm.Buffers.at(u, c), a, Equal.sym(MB(), Mm.Buffers.at(u, c), Mm.Buffers.at(v, c), b))
+def law.words(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +ka: Y.Ask, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(Oa.Facts(Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(two))), vs), +hq: {U32.is_eq(q, 2) == False{} : Bool}, +gk: S.Link.is(bs, two, G.At.asks(), Y.Ask.num(ka)), +gm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), +gb: S.Link.is(bs, two, G.At.base(), ba), +gc: S.Link.is(bs, two, G.At.class(), cl), +gn: S.Link.is(bs, two, G.At.many(), many), +gl: S.Link.is(bs, two, G.At.less(), le), +gq: S.Link.is(bs, two, G.At.short(), q), +an: Mn.Answered(two, bs), x3: Sigma<&2, &2, U32, x => {Me.Read(bs, 0, 3) == Some{x} : Maybe<&2, U32>}>, x4: Sigma<&2, &2, U32, x => {Me.Read(bs, 0, 4) == Some{x} : Maybe<&2, U32>}>, x34: Sigma<&2, &2, U32, x => {Me.Read(bs, 0, 34) == Some{x} : Maybe<&2, U32>}>, x38: Sigma<&2, &2, U32, x => {Me.Read(bs, 0, 38) == Some{x} : Maybe<&2, U32>}>) -> Goal(n, vs, two, bs, ba, cl, many, le, q):
+  match x3 x4 x34 x38:
+    case Tuple{+c3, +h3} Tuple{+p, +h4} Tuple{+al, +h34} Tuple{+tw, +h38}:
+      +h0 = {quiet(bs, two, an) : S.Control.is(bs, 0, 0)}
+      law.at(n, vs, two, bs, ka, c3, p, al, tw, many, ba, cl, le, q, sm, r, ha, hq, h0, h3, h4, h34, h38, gk, gm, gb, gc, gn, gl, gq, paged(bs, 1, p, h4, due(bs, two, gm, an)), asked(bs, two, ka, p, h4, gk, an),
+        On.whole(G.Owner.start(), n, Nil{}, R.State.us(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), vs, Oa.Facts(Pt.Piece.of(cl)), Oa.Words(ka, 0, c3, p, al, tw, many, ba, G.Mode.asked(), cl, le, q), R.State.ps(Oa.Started(U32.is_ge(p, Pt.Need(ba, cl, many, Pt.Piece.of(cl))), U32.is_lt(cl, 3), U32.is_ne(Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n)), 0), Oa.Fits(p, ba, Bool.pick(U32, U32.is_lt(cl, 3), U32.add(cl, 1), cl), Bool.pick(U32, U32.is_lt(cl, 3), many, O.Right(many, 1n))), Ln.Halves(two), 0, c3, p, Y.All(ka, p, al), Y.Two(ka, p, tw), many, ba, G.Mode.asked(), cl, le, q)), bs, Ln.Areas(Ln.Halves(two)), 0, Ma.End(), r, Ln.fine(two, sm), sure(n, vs, two, bs, ka, c3, p, al, tw, many, ba, cl, le, q, sm, r, ha, hq, h0, h3, h4, h34, h38, gk, gm, gb, gc, gn, gl, gq), {==}, runs(two, ka, c3, p, al, tw, many, ba, cl, le, q, hq)))
 
-def alike(n: Nat, +w: Mm.Buffers, +u: Mm.Buffers, +c: U32, +e: {Mm.Buffers.at(w, c) == Mm.Buffers.at(u, c) : MB()}) -> S.Words.both(n, w, c, 0n, u, c, 0n):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n++p:
-      (Equal.cong(MB(), Mu(), d => W.Read.at(d, Gr.U(p)), Mm.Buffers.at(w, c), Mm.Buffers.at(u, c), e), alike(p, w, u, c, e))
+def law.ask(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(Oa.Facts(Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(two))), vs), +hq: {U32.is_eq(q, 2) == False{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +gm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), +gb: S.Link.is(bs, two, G.At.base(), ba), +gc: S.Link.is(bs, two, G.At.class(), cl), +gn: S.Link.is(bs, two, G.At.many(), many), +gl: S.Link.is(bs, two, G.At.less(), le), +gq: S.Link.is(bs, two, G.At.short(), q), +an: Mn.Answered(two, bs), +x: U32, +hx: S.Link.is(bs, two, G.At.asks(), x), s: Sigma<&2, &2, Y.Ask, k => {Y.Ask.num(k) == x : U32}>) -> Goal(n, vs, two, bs, ba, cl, many, le, q):
+  match s:
+    case (+k, +e):
+      law.words(n, vs, two, bs, k, many, ba, cl, le, q, sm, r, ha, hq, (%Equal.sym(U32, Y.Ask.num(k), x, e) : S.Link.is(bs, two, G.At.asks(), _); hx), gm, gb, gc, gn, gl, gq, an, reg(bs, two, v, 3n, {==}, sm, vw), reg(bs, two, v, 4n, {==}, sm, vw), reg(bs, two, v, 34n, {==}, sm, vw), reg(bs, two, v, 38n, {==}, sm, vw))
 
-def longer(+w: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +c: U32, +n: U32, +s: {W.Size(v, c) == Some{n} : Mu()}, +h: Gc.And({Mm.Buffers.at(w, c) == Mm.Buffers.at(v, c) : MB()}, {Mm.Buffers.at(u, c) == Mm.Buffers.at(v, c) : MB()})) -> N.Longer(w, u, c):
-  +e = K.p2.fst({Mm.Buffers.at(w, c) == Mm.Buffers.at(v, c) : MB()}, {Mm.Buffers.at(u, c) == Mm.Buffers.at(v, c) : MB()}, h)
-  (n, (Equal.trans(Mu(), W.Size(w, c), W.Size(v, c), Some{n}, Equal.cong(MB(), Mu(), d => W.Size.of(d), Mm.Buffers.at(w, c), Mm.Buffers.at(v, c), e), s), alike(U32.to_nat(n), w, u, c, meet(w, u, v, c, h))))
+def law.of(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(Oa.Facts(Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(two))), vs), +hq: {U32.is_eq(q, 2) == False{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +gm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), +gb: S.Link.is(bs, two, G.At.base(), ba), +gc: S.Link.is(bs, two, G.At.class(), cl), +gn: S.Link.is(bs, two, G.At.many(), many), +gl: S.Link.is(bs, two, G.At.less(), le), +gq: S.Link.is(bs, two, G.At.short(), q), +an: Mn.Answered(two, bs), ak: N.Asks.now(bs, two)) -> Goal(n, vs, two, bs, ba, cl, many, le, q):
+  match ak:
+    case (+x, (+hx, +l)):
+      law.ask(n, vs, two, bs, v, many, ba, cl, le, q, sm, r, ha, hq, vw, gm, gb, gc, gn, gl, gq, an, x, hx, ask.of(x, U32.to_nat(x), Ar.as.nat(x), No.lt.nat(x, 3, l)))
 
-# The answer
-# ----------
-
-def zero(+v: Mm.Buffers, b: Both, +z: S.Control.is(v, 0, 0), h: Both.is(v, b)) -> S.Control.is(Both.u(b), 0, 0):
-  match b:
-    case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
-      (_, (+z4, +z5)) = h
-      Equal.trans(Mu(), Me.Read(u, 0, 0), Me.Read(u5, 0, 0), Some{0}, W.other(u5, 0, 5, 0, u, 0, 0, z5, {==}), Equal.trans(Mu(), Me.Read(u5, 0, 0), Me.Read(v, 0, 0), Some{0}, W.other(v, 0, 4, 0, u5, 0, 0, z4, {==}), z))
-
-def four(+v: Mm.Buffers, b: Both, h: Both.is(v, b)) -> S.Control.is(Both.w(b), 0, 4):
-  match b:
-    case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
-      ((_, (_, w0)), _) = h
-      W.there(a4, 0, 0, 4, w, w0)
-
-# LEMMA. n1, n2: the lengths of the memory and of the arrays
-def answer(+two: Nat, +v: Mm.Buffers, +b: Both, +n1: U32, +n2: U32, +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +s1: {W.Size(v, 1) == Some{n1} : Mu()}, +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +h: Both.is(v, b)) -> N.Break.puts(Both.w(b), Both.u(b), two):
-  +w = Both.w(b)
-  +u = Both.u(b)
-  +r = Nat.sub(Sl.Slice.size(two), 39n)
-  (zero(v, b, z, h), (words(23n, 23n, v, b, 5n, {==}, {==}, h), (Inr{four(v, b, h)}, (words(3n, 3n, v, b, 29n, {==}, {==}, h), (words(r, r, v, b, 33n, fits, refl(r), h),
-    (Inl{Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h))}, (Inl{Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))},
-      (longer(w, u, v, 1, n1, s1, buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h))))))))))))
-
-# Both ends are at the same place
-# -------------------------------
-
-# the machine at the instruction after the one of c
-def Then(c: S.Cpu, +nx: U32) -> S.Cpu:
-  match c:
-    case S.Cpu{_, +fp, +alt, +sp, +acc}:
-      S.Cpu{nx, fp, alt, sp, acc}
-
-def keeps(+vs: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +ys: Gt.Vars(), +nx: U32, +le: U32, +j: U32, +x: U32, +k: Ts.Yes(Ts.Code.keeps(Ks.Turn.head(), j)), +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +y: {Me.At(U32, ys, j, 0) == Me.At(U32, xs, j, 0) : Mu()},
-  +p: {U32.is_eq(Ma.Pc(), j) == False{} : Bool}, +m: {U32.is_eq(Ma.Left(), j) == False{} : Bool}, +r: {U32.is_eq(Ma.Run(), j) == False{} : Bool}, a: S.Vars.has(vs, j, x)) -> S.Vars.has(At.Last(ys, nx, le), j, x):
-  Equal.trans(Mu(), Me.At(U32, At.Last(ys, nx, le), j, 0), Me.At(U32, ys, j, 0), Some{x}, At.stays(ys, nx, le, j, p, m, r),
-    Equal.trans(Mu(), Me.At(U32, ys, j, 0), Me.At(U32, xs, j, 0), Some{x}, y, Equal.trans(Mu(), Me.At(U32, xs, j, 0), Me.At(U32, vs, j, 0), Some{x}, Ts.stays(Ks.Turn.head(), 0, 0, j, vs, v, Me.St{xs, v}, k, h), a)))
-
-def lane.at(+vs: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +nx: U32, +le: U32, c: S.Cpu, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), a: S.Vars.cpu(vs, c)) -> S.Vars.cpu(At.Last(xs, nx, le), Then(c, nx)):
-  match c:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
-      (+a1, (+a2, (+a3, (+a4, +a5)))) = a
-      (At.next(xs, nx, le, pc, Equal.trans(Mu(), Me.At(U32, xs, Ma.Pc(), 0), Me.At(U32, vs, Ma.Pc(), 0), Some{pc}, Ts.stays(Ks.Turn.head(), 0, 0, Ma.Pc(), vs, v, Me.St{xs, v}, {==}, h), a1)),
-        (keeps(vs, v, xs, xs, nx, le, Ma.Fp(), fp, {==}, h, {==}, {==}, {==}, {==}, a2), (keeps(vs, v, xs, xs, nx, le, Ma.Alt(), alt, {==}, h, {==}, {==}, {==}, {==}, a3),
-          (keeps(vs, v, xs, xs, nx, le, Ma.Sp(), sp, {==}, h, {==}, {==}, {==}, {==}, a4), keeps(vs, v, xs, xs, nx, le, Ma.Acc(), acc, {==}, h, {==}, {==}, {==}, {==}, a5)))))
-
-def machine.at(+vs: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +nx: U32, +le: U32, c: S.Cpu, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), a: S.Vars.cpu(vs, c)) -> S.Vars.cpu(At.Last(At.Stopped(xs), nx, le), Then(c, nx)):
-  match c:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
-      (+a1, (+a2, (+a3, (+a4, +a5)))) = a
-      +ys = At.Stopped(xs)
-      (At.next(ys, nx, le, pc, Equal.trans(Mu(), Me.At(U32, ys, Ma.Pc(), 0), Me.At(U32, xs, Ma.Pc(), 0), Some{pc}, Le.with.other(xs, Ma.Run(), Ma.Pc(), 0, 0, {==}),
-          Equal.trans(Mu(), Me.At(U32, xs, Ma.Pc(), 0), Me.At(U32, vs, Ma.Pc(), 0), Some{pc}, Ts.stays(Ks.Turn.head(), 0, 0, Ma.Pc(), vs, v, Me.St{xs, v}, {==}, h), a1))),
-        (keeps(vs, v, xs, ys, nx, le, Ma.Fp(), fp, {==}, h, Le.with.other(xs, Ma.Run(), Ma.Fp(), 0, 0, {==}), {==}, {==}, {==}, a2), (keeps(vs, v, xs, ys, nx, le, Ma.Alt(), alt, {==}, h, Le.with.other(xs, Ma.Run(), Ma.Alt(), 0, 0, {==}), {==}, {==}, {==}, a3),
-          (keeps(vs, v, xs, ys, nx, le, Ma.Sp(), sp, {==}, h, Le.with.other(xs, Ma.Run(), Ma.Sp(), 0, 0, {==}), {==}, {==}, {==}, a4), keeps(vs, v, xs, ys, nx, le, Ma.Acc(), acc, {==}, h, Le.with.other(xs, Ma.Run(), Ma.Acc(), 0, 0, {==}), {==}, {==}, {==}, a5)))))
-
-# The two steps
-# -------------
-
-def Asked(+v: Mm.Buffers, +x: U32, +y: U32) -> Data:
-  Hp.Ex(Mm.Buffers, a3 => Hp.Ex(Mm.Buffers, a4 => Hp.Ex(Mm.Buffers, w => Hp.Ex(Mm.Buffers, u5 => Hp.Ex(Mm.Buffers, u => Both.is(v, Both{x, y, a3, a4, w, u5, u}))))))
-
-def asked.u(+v: Mm.Buffers, +x: U32, +y: U32, +a3: Mm.Buffers, +a4: Mm.Buffers, +w: Mm.Buffers, +w3: At.Writes(v, 3, x, a3), +w4: At.Writes(a3, 4, y, a4), +w0: At.Writes(a4, 0, 4, w), +u5: Mm.Buffers, +z4: At.Writes(v, 4, 0, u5), h: W.Can(u5, 0, 5, 0)) -> Asked(v, x, y):
-  (+u, z5) = h
-  (a3, (a4, (w, (u5, (u, ((w3, (w4, w0)), (z4, z5)))))))
-
-def asked.u5(+v: Mm.Buffers, +x: U32, +y: U32, +i5: W.In(v, 0, 5), +a3: Mm.Buffers, +a4: Mm.Buffers, +w: Mm.Buffers, +w3: At.Writes(v, 3, x, a3), +w4: At.Writes(a3, 4, y, a4), +w0: At.Writes(a4, 0, 4, w), h: W.Can(v, 0, 4, 0)) -> Asked(v, x, y):
-  (+u5, +z4) = h
-  asked.u(v, x, y, a3, a4, w, w3, w4, w0, u5, z4, W.can(u5, 0, 5, 0, W.in.move(v, u5, 0, 5, W.size(v, 0, 4, 0, u5, 0, z4), i5)))
-
-def asked.w(+v: Mm.Buffers, +x: U32, +y: U32, +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5), +a3: Mm.Buffers, +a4: Mm.Buffers, +w3: At.Writes(v, 3, x, a3), +w4: At.Writes(a3, 4, y, a4), h: W.Can(a4, 0, 0, 4)) -> Asked(v, x, y):
-  (+w, +w0) = h
-  asked.u5(v, x, y, i5, a3, a4, w, w3, w4, w0, W.can(v, 0, 4, 0, i4))
-
-def asked.a4(+v: Mm.Buffers, +x: U32, +y: U32, +i0: W.In(v, 0, 0), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5), +a3: Mm.Buffers, +w3: At.Writes(v, 3, x, a3), h: W.Can(a3, 0, 4, y)) -> Asked(v, x, y):
-  (+a4, +w4) = h
-  asked.w(v, x, y, i4, i5, a3, a4, w3, w4, W.can(a4, 0, 0, 4, W.in.move(a3, a4, 0, 0, W.size(a3, 0, 4, y, a4, 0, w4), W.in.move(v, a3, 0, 0, W.size(v, 0, 3, x, a3, 0, w3), i0))))
-
-def asked.a3(+v: Mm.Buffers, +x: U32, +y: U32, +i0: W.In(v, 0, 0), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5), h: W.Can(v, 0, 3, x)) -> Asked(v, x, y):
-  (+a3, +w3) = h
-  asked.a4(v, x, y, i0, i4, i5, a3, w3, W.can(a3, 0, 4, y, W.in.move(v, a3, 0, 4, W.size(v, 0, 3, x, a3, 0, w3), i4)))
-
-# the lane goes from vs and v to ls and u in one pass; the machine goes from there to ws and w, and asks; the host answers with u; and both are at the next instruction nx
-def Steps(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +c: S.Cpu) -> Data:
-  Hp.Ex(Gt.Vars(), ls => Hp.Ex(Mm.Buffers, u => Hp.Ex(Gt.Vars(), ws => Hp.Ex(Mm.Buffers, w => Hp.Ex(U32, nx =>
-    Gc.And(Gc.And(Gt.Runs(G.Group.pass(), 0, 0, Gt.Lane.vars(vs, more), v, Gt.Lane.vars(ls, more), u), S.Vars.cpu(ls, Then(c, nx))), Gc.And(Gc.And(N.Turned(vs, v, ws, w), S.Vars.cpu(ws, Then(c, nx))), N.Break.puts(w, u, two))))))))
-
-def steps.of(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +nx: U32, +le: U32, +x: U32, +y: U32, +a3: Mm.Buffers, +a4: Mm.Buffers, +w: Mm.Buffers, +u5: Mm.Buffers, +u: Mm.Buffers, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
-  +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +n: R.Is(Ma.V(Ma.Next()), xs, v, nx), +e: R.Is(Ma.V(Ma.Left()), xs, v, le), +hx: R.Is(Ma.X(), xs, v, x), +hy: R.Is(Ma.Y(), xs, v, y), +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +s1: {W.Size(v, 1) == Some{n1} : Mu()}, +s2: {W.Size(v, 2) == Some{n2} : Mu()},
-  +q: Both.is(v, Both{x, y, a3, a4, w, u5, u})) -> Steps(two, vs, more, v, c):
-  ((+w3, (+w4, +w0)), (+z4, +z5)) = q
-  (At.Last(xs, nx, le), (u, (At.Last(At.Stopped(xs), nx, le), (w, (nx, ((At.lane(vs, more, v, xs, u5, u, l, nx, le, full, goes, again, stage, me, nz, h, a, d, n, e, z4, z5), lane.at(vs, v, xs, nx, le, c, h, cp)),
-    (((z, At.machine(vs, v, xs, x, y, a3, a4, w, nx, le, full, h, a, d, n, e, hx, hy, w3, w4, w0)), machine.at(vs, v, xs, nx, le, c, h, cp)), answer(two, v, Both{x, y, a3, a4, w, u5, u}, n1, n2, fits, z, s1, s2, ((w3, (w4, w0)), (z4, z5))))))))))
-
-def Some.at(+xs: Gt.Vars(), +i: U32) -> Data:
-  Sigma<&2, &2, U32, x => {Me.At(U32, xs, i, 0) == Some{x} : Mu()}>
-
-def some.at(+xs: Gt.Vars(), +i: U32, +full: Gt.Full(xs), +h: {Gt.Has(Gt.First(), i, 0) == True{} : Bool}) -> Some.at(xs, i):
-  Ts.some(xs, i, 0, (%Equal.sym(Gt.Vars(), Gt.Shape(xs), Gt.First(), full) : {Gt.Has(_, i, 0) == True{} : Bool}; h))
-
-def steps.all(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
-  +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +s1: {W.Size(v, 1) == Some{n1} : Mu()}, +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +x: U32, +y: U32, +hx: R.Is(Ma.X(), xs, v, x), +hy: R.Is(Ma.Y(), xs, v, y), n: Some.at(xs, Ma.Next()), e: Some.at(xs, Ma.Left()), q: Asked(v, x, y)) -> Steps(two, vs, more, v, c):
-  (+nx, +n0) = n
-  (+le, +e0) = e
-  (+a3, (+a4, (+w, (+u5, (+u, +b))))) = q
-  steps.of(two, vs, more, v, xs, c, l, n1, n2, nx, le, x, y, a3, a4, w, u5, u, full, cp, goes, again, stage, me, nz, h, a, d, n0, e0, hx, hy, fits, z, s1, s2, b)
-
-def steps.xy(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +full: Gt.Full(vs), +fx: Gt.Full(xs), +cp: S.Vars.cpu(vs, c),
-  +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +s1: {W.Size(v, 1) == Some{n1} : Mu()}, +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +i0: W.In(v, 0, 0), +i3: W.In(v, 0, 3), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5), x: Some.at(xs, Ma.XL()), y: Some.at(xs, Ma.YL())) -> Steps(two, vs, more, v, c):
-  (+x0, +hx) = x
-  (+y0, +hy) = y
-  steps.all(two, vs, more, v, xs, c, l, n1, n2, full, cp, goes, again, stage, me, nz, h, a, d, fits, z, s1, s2, x0, y0, hx, hy, some.at(xs, Ma.Next(), fx, {==}), some.at(xs, Ma.Left(), fx, {==}), asked.a3(v, x0, y0, i0, i4, i5, W.can(v, 0, 3, x0, i3)))
-
-# LEMMA. The lane l > 0 is at c on its slice v, with the variables vs and more; after the head of the turn it has xs; the operation is `host` with the status 4. n1, n2: the lengths of the memory and of the arrays
-def steps(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
-  +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +s1: {W.Size(v, 1) == Some{n1} : Mu()}, +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +i0: W.In(v, 0, 0), +i3: W.In(v, 0, 3), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5)) -> Steps(two, vs, more, v, c):
-  +fx = Gt.wide.full(Ks.Turn.head(), 0, 0, vs, v, xs, v, {==}, full, h)
-  steps.xy(two, vs, more, v, xs, c, l, n1, n2, full, fx, cp, goes, again, stage, me, nz, h, a, d, fits, z, s1, s2, i0, i3, i4, i5, some.at(xs, Ma.XL(), fx, {==}), some.at(xs, Ma.YL(), fx, {==}))
+def asks() -> Law():
+  +vs => +bs => +two => +n => +v => +ba => +cl => +many => +le => +q => +sm => +r => +ha => +vw => +gm => +gb => +gc => +gn => +gl => +gq => +hq => ak => +an => law.of(n, vs, two, bs, v, many, ba, cl, le, q, sm, r, ha, hq, vw, gm, gb, gc, gn, gl, gq, an, ak)

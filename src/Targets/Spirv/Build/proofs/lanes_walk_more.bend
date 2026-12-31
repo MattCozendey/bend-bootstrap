@@ -272,3 +272,24 @@ def more(j: Nat, +tw: Nat, +two: U32, +vs: Vars(), +v: Mm.Buffers, +d: S.Cpu, +w
       Inr{Inl{(ws, (u, (b, more(k, tw, two, ws, u, d, w, hs, d2, w2, gs, fw, two.marked(tw, vs, v, ws, u, two, t, fw, b), q, rest, f))))}}
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{b, rest}}}}:
       Inr{Inr{(u, (b, more(k, tw, two, vs, u, d, w, hs, d2, w2, gs, full, t, q, rest, f)))}}
+
+# any one step
+def Step(+tw: Nat, +two: U32, +d: S.Cpu, +w: Mm.Buffers, +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs()) -> Type:
+  @+us: Vars() -> Gt.Full(us) -> S.Vars.cpu(us, d) -> Two.is(us, two) -> N.Walk.go(1n, tw, us, w, d2, w2, gs)
+
+# LEMMA: the same for any one step
+def step(j: Nat, +tw: Nat, +two: U32, +vs: Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: Two.is(vs, two), h: N.Walk.go(j, tw, vs, v, d, w, hs), f: Step(tw, two, d, w, d2, w2, gs)) ->
+  N.Walk.go(1n+j, tw, vs, v, d2, w2, List.append(&2, N.Half, hs, gs)):
+  match j h:
+    case 0n Tuple{+e, Tuple{+e2, c}}:
+      %Equal.sym(N.Halfs(), hs, Nil{}, e) : N.Walk.go(1n, tw, vs, v, d2, w2, List.append(&2, N.Half, _, gs))
+      %e2 : N.Walk.go(1n, tw, vs, _, d2, w2, gs)
+      f(vs)(full)(c)(t)
+    case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+ps, Tuple{Tuple{+q0, +r}, Tuple{+e, rest}}}}}}:
+      Inl{(ws, (u, (List.append(&2, N.Half, ps, gs), ((q0, r), ((%Equal.sym(N.Halfs(), hs, List.append(&2, N.Half, N.Turn.half(ws, u), ps), e) : {List.append(&2, N.Half, _, gs) == List.append(&2, N.Half, N.Turn.half(ws, u), List.append(&2, N.Half, ps, gs)) : N.Halfs()}; app.app(N.Turn.half(ws, u), ps, gs)),
+        step(k, tw, two, ws, u, d, w, ps, d2, w2, gs, Gt.turn.full(vs, v, ws, u, full, r), two.turn(vs, v, ws, u, two, t, r), rest, f))))))}
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}:
+      +fw = full.bulk(tw, vs, v, ws, u, full, b)
+      Inr{Inl{(ws, (u, (b, step(k, tw, two, ws, u, d, w, hs, d2, w2, gs, fw, two.marked(tw, vs, v, ws, u, two, t, fw, b), rest, f))))}}
+    case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{b, rest}}}}:
+      Inr{Inr{(u, (b, step(k, tw, two, vs, u, d, w, hs, d2, w2, gs, full, t, rest, f)))}}
